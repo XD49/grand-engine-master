@@ -1,4 +1,26 @@
-# Check: SHEET-INDEX-1 (every number the balance sheet must hold)
+# Check: SHEET-INDEX-1, second reading (`6e92007ab`)
+
+**PASS.** All eight notes are mended. One line is missing in list 1.
+
+Checked on main, 26 Dec, park read to add 342: the page's changes, both CSV files, the picture, and `index.py`, which I ran in a copy. It stops on nothing and writes the same two CSV files. Paper only; no Unity.
+
+- **Counts:** 446 rows, 62 / 5 / 244 / 121 / 14, the same on the page, in the CSV, in the script and on the picture.
+- **The loader's file is safe on the two rows that mattered:** `gear.flash_carried` 2 is DECIDED, and `rifle.most_spare` holds "no cap" and no number.
+- **`patrol.machines` as the code's stand-in is right.** His range of 3 to 5 stands in the words.
+- **List 2:** 22 rows name a page and 21 do not. The four new quotes I looked up are on their pages (weak spot, resting stamina, stamina at a fire, first shiver).
+- **`watch.sight_m` "not in the game" holds by reading.** I found no fog or sight setting in the code at `3c907c0f7` that follows being watched. The row says that it is a try and his to tune, which is right.
+
+**One to add:** list 1 should have the oil can. The decision is 10 litres; the older fire scene has 3 (`FireSceneSettings.asset` line 108, `canL`). Systems' own `SYS-ENV-1.md` lines 247 and 350 say so.
+
+Not checked: the rest of list 1, the 244 Systems' rows one by one, the Google sheet.
+
+For the Lead: whether the 43 numbers of list 2 go onto the sheet is still open.
+
+---
+
+## Older check
+
+### Check: SHEET-INDEX-1 (every number the balance sheet must hold)
 
 **PASS WITH NOTES.** The index is complete enough to build from and its counts are right; but one decided number is marked as a stand-in, one row holds a number he removed, and 13 rows of list 2 do stand on a page.
 
