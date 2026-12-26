@@ -1,4 +1,40 @@
-# Check: ART-COMPOUND-1, third version: the fortress on posts and steps (Art)
+# Check: ART-COMPOUND-1, fourth version, with the machine beam of ART-KIT-2 (Art)
+
+**PASS WITH NOTES.** All five things Art asked me to count again come out. One picture does not show what the page says, and changed fog is no longer written on the page.
+
+Checked at `09468f4c0`, 26 Dec 2026, park read to add 449. I opened all 20 pictures. I ran `fortress.py` on seeds 1 to 12, `bite.py 1`, `states.py` on seeds 1 to 3, `count.py` and `order.py`, and three counts of my own. Nothing was run in the game.
+
+1. **The boss room picture does not show the boss room.** `eye_boss_room_seed12.jpg` shows a yard between two high walls, with open sky, a saw-toothed roof and a stack behind. There is no ceiling and no beam in it. So the ceiling is proved by the script's test only, and by no picture.
+2. **The page does not say that the fog was changed.** `fortress_scene.py` lines 111 to 113 use half the usual fog for every fortress view at eye height, and almost none from the side and from above. The view of a compound from above has almost none too (`compound_scene.py` line 107). The third version wrote this under each picture. The rule is that anything forced is written with the still.
+3. **So "depth on the white day" is not shown for a normal white day.** The line stands at the top of the page as something new. The script's own remark says the top does not show in the usual fog.
+4. **Weak point 10 is too mild.** It names two seeds where the melt house is not the deepest place. By the same runs it is six of twelve: the watch house on seeds 2, 5, 8 and 11, the power house on seeds 4 and 9.
+5. **Weak point 15 does not match the code.** It says the work of a left-out station is not drawn in the neighbour. `stations.py` has it (`BREAK_in`, `STORE_in`, `COLD_in`), and both the compound and the fortress build it. One of the two is out of date.
+6. **The blocks taken away before the test are not on the page any more.** The fortress build removes 90 to 168 blocks that hung out too far, 110 on seed 1. The third version said its number. "Nothing hangs in the air" is true after that step.
+7. **The beam rule on the page leaves out two things the code allows.** A beam may rest on a wall that another beam carries: 25 beams on seed 1 do. And 3 of 1,033 beam runs on seed 1 have one end that does not rest on a standing block. They pass as an ordinary overhang of up to 3 m. Systems has not taken the rule in, as weak point 20 says.
+8. **"816 orders" and "39 different daughters" count different things.** The 816 leave out which links are yards, and the 39 count it. Without the yards, seeds 1 to 40 give 33 different orders.
+9. **Two differences from SYS-LANDMARKS-1 version 4 are not in the weak points.** Systems says half of a crippled one's lamps are dark. Here 28 of 41 lamps, eyes and ears are out on seed 1, 32 of 40 on seed 2, and 23 of 38 on seed 3. Systems also has a second kind of dead one: shut down, tidy, gates closed. Only the beaten kind is drawn, and the page does not say so.
+
+## Holds up
+
+- **Beams:** the longest is 15 m on all twelve seeds, so none breaks the 16 m limit. Nothing hangs out more than 3 m.
+- **Lone posts:** at most 4 m on all twelve seeds. Posts with a neighbour were also counted: none stands more than 1 m past its neighbour.
+- **Bite, seed 1:** 91 stretches, the middle one drops 207, the worst 1,088, and 56 blocks to get through. Systems' 125 for the old posts is quoted correctly.
+- **States, seed 1:** cold stations, holes, breaches, dark lamps and block counts match. Seeds 2 and 3 also end with no fault.
+- **The change after the twelve runs:** on the final code seeds 1 to 11 need 0 to 3 throws, and seed 12 needs 12. All twelve end with no fault.
+- **Tables:** blocks, triangles, chunks, terrace heights and walks match for the three fortresses and the five compounds. There are only two sets of terrace heights in twelve seeds, as said.
+
+## Not checked
+
+- The 40 compound layouts, the 1,774 thrown away, the 23 % and the build times.
+- The walk from the low flap and the smallest circle, which Art did not count again either.
+- The bite on any seed but 1.
+- Park add 445 (connection rule, variants of three stations, mixed layouts) is a later order and is not in this version.
+
+---
+
+## Older check
+
+### Check: ART-COMPOUND-1, third version: the fortress on posts and steps (Art)
 
 **Mends read at `850252a7d`, 26 Dec: PASS.** Notes 1 to 5 and 7 are on the page with the right numbers. Note 6 is mended in the scene script, and all four new pictures were opened: the ground is bare earth under the floors, the rail and the gate steps. I did not run the scene again. Still open, and said on the page: the boss room's ceiling, the terrace depth, the lift, the drain and the heart test.
 
