@@ -185,7 +185,7 @@
 - [Raid never ends, escape gym](raid-never-ends-escape-gym.md) — 25 Dec DECIDED: raid ends only by escape; siege+escape gym proposed, waits for his yes
 - [Trail packs each pass](trail-packs-each-pass.md) — 25 Dec: own trail easier (approved, was lost with the new body); every pass packs deeper; Coder 5 first in queue
 - [Map: heat points + contours](map-heat-points-and-contours.md) — 25 Dec DECIDED: black map, many contours, heat points only colour, frost line, range grows with gear; machines as heat = try
-- [Stage unlock is a boss](stage-unlock-is-a-boss.md) — 25 Dec: crafting + gear next; sieges repeat many times; a stage unlocks by a special Valheim-boss-like one-off
+- [Stage unlock is a boss](stage-unlock-is-a-boss.md) — 25 Dec: stage unlocks by a Valheim-like boss; 26 Dec DECIDED: 3 daughters of each of 8 types = 24 per world, first kill unlocks, rest are repeat raids
 - [Two tracks: up and out](two-tracks-up-and-out.md) — 25 Dec DECIDED: UP = cold/heat gear, OUT = harder enemies/better cores; the tracks feed each other
 - [Giant is a massif](giant-is-a-massif.md) — 25 Dec: Everest-type massif (wide high base, ridges, steep dark crown, high basins), not one sharp peak; LD-GIANT-2 studies it
 - [Biomes by rule in four tiers](biomes-by-rule-in-four-tiers.md) — 25 Dec DECIDED: no chance, rule + seed only; 4 far-AND-high tiers as base; sub-biomes with different resources inside; outposts + monorail later
