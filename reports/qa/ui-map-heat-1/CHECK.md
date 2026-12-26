@@ -1,4 +1,27 @@
-# Check: UI-MAP-HEAT-1 version 3
+# Check: UI-MAP-HEAT-1, the approved block
+
+**PASS WITH NOTES.** The table names the right pictures, and every row matches the director's answers in add 368. Three things could lead a builder wrong.
+
+Checked at `e893fc9ad`, 26 Dec, park read to add 370: the new block, and all thirteen pictures. No picture changed. Nothing was run in Unity.
+
+1. **Picture 2 gives the old reason.** Its label says "No frost line: it is midnight". The decision is gone all night. A builder who reads the picture may hide the line at midnight only. The block says it counts over the text below; it should say over the labels too.
+2. **Picture 9 has a fourth panel, 300 m, marked "MY IDEA".** The table names the whole picture as the range. It should say: the first three panels now, the fourth later.
+3. **The open list leaves out two things from further down the page:**
+   - Rivers and ponds are not drawn. Nobody has decided whether the map shows them.
+   - On a windy day the heights are 15, 40 and 110 m. Nobody has decided whether the line moves with the wind.
+
+**Holds up:**
+- Pictures 1, 2 and 3 show no machines. Pictures 1, 4, 5 and 6 show one line with teeth by day. Picture 2 and panel A of 12 show none.
+- Pictures 7, 8, 11 and panels B and C of 12 are rightly kept out.
+- "I know of no decision on the numbers themselves": I know of none either.
+
+**For the Lead:** his yes to all contours from the start replaces the old rule that ground he has not walked stays dark. That closes one of my older questions.
+
+---
+
+## Older check
+
+### Check: UI-MAP-HEAT-1 version 3
 
 **PASS.** The missing con is on the page, in the weak points and in question 1.
 

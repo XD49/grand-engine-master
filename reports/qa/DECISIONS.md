@@ -9,6 +9,13 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The full map (ui-map-heat-1), yes to all picks: frost line gone all night; all contours from the start (this replaces "unwalked ground stays dark"); heat only within his range; no machines on the map; a 300 m step later. Not decided: the heights of the frost line. | park add 368 |
+| Crafting and gear (ui-craft-1): gear is a list on the left; when comparing a find, green numbers for better and red for worse; only gear on a heap has a name. | park add 368 |
+| Crafting (sys-craft-1), yes to all eight. Materials within 5 m of the bench count, chests included. Loot lies until night. | park add 368 |
+| The raid sound as it plays now (snd-raid-7) is approved. | park add 368 |
+| Three daughter foundries of each of the eight types, 24 in the world ("3 each"). The first kill of a type unlocks the stage, the rest are repeat raids. This replaces "no type twice". | park add 363, stage-unlock-is-a-boss |
+| The map study ld-world-1, yes to all four: dip B, the crown needs climbing gear, a hand-drawn main shape, the sub-biome split. He asks to see the new top. | park add 368 |
+| The two sides and the daughter (art-sides-1, art-daughter-1): the looks are right, the method changes. Everything is made from 1x1x1 blocks grown from the built wall mechanic; a daughter from small modules that each do one task and can be swapped. | park add 368, one-building-kit |
 | Swimming and current, "I agree with all": wade to the waist, swim deeper than about the chest. Swimming costs stamina; empty = he goes under and loses health. In water he is fully wet at once, and cold is the real killer. A river moves everything in it (him, logs, bodies, loot, machines), stronger in the middle; past the knee it drags him, past the waist it can take him off his feet. No shooting while swimming. He cannot swim with a log or a core. Machines do not swim; the current carries small ones away. Being pulled under the ice is out for now. Not decided: whether a core sinks or floats, and every number. | swimming-and-current, park add 353 |
 | Order (the Lead, reversible): water step A before the first play (he floats and swims at the surface, never under). Stamina, drowning, current, carrying and the ice edge come after. | park add 355, swimming-and-current |
 | Worn clothes, two guns and the tool weigh nothing. Only metal and stone blocks are heavy on purpose. "Yes to all ABC", 23 Dec. | inventory-direction-12-16 |
@@ -31,7 +38,7 @@ I read the newest files in full. For older files I read the description and the 
 | The mountain is the mother foundry; the eight boss biomes are daughter foundries. No living human besides the player; corpses are allowed. The prisoner idea is parked. | story-holy-foundry, park add 264 |
 | The map's story is the holy foundry: Earth after the machines won, a holy foundry-fortress at an old front line, thousands of dead humans and their robots, the shield already up. Not decided: "heat is sin" (the Lead's idea). | story-holy-foundry, park add 261 |
 | The Lead's ruling, not the director's: the limit of the forest test CostOfABurningStand goes from 0.20 to 0.45 ms. | park add 262 |
-| Eight different bosses, spread round the whole world, no type twice. Not decided: whether all eight must be beaten, and whether the keeper is a ninth. | stage-unlock-is-a-boss, park add 257 |
+| Eight different bosses, spread round the whole world, no type twice (**replaced** 26 Dec: three of each). Not decided: whether all eight must be beaten, and whether the keeper is a ninth. | stage-unlock-is-a-boss, park add 257 |
 | One or two rare small boss biomes in each tier, about 8 bosses round the world. Not decided: one gate boss and one optional boss a tier (the Lead's proposal). | stage-unlock-is-a-boss, park add 256 |
 | The top of the mountain is its own biome, the last one. Not decided: that tier 4 keeps its own boss below it, and where its edge is (the Lead's reading). | the-watcher-idea, park add 255 |
 | The Lead's rulings, not the director's: saddle B (35 to 49 %), a third sub-biome in tier 4, and rail cuts and banks up to 8 m as a study limit. The mountain top is a question to the director on card ld-world-1. | park add 254 |
