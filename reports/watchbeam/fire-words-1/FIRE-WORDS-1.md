@@ -257,10 +257,37 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    The table of the calm fires above was measured before the mend; its numbers for the 12 cm gap must be read again after it.
 
    **The Checker on the mend (b153983fe): PASS WITH NOTES; still open from it:**
-   - The side is also lost when a log's body is made anew: after a load, or when its page of the world comes back. By reading, such a log can tip once at its first wake. Test written (4b4a689f2), not run yet, expected red; no mend before it has shown.
+   - The side is also lost when a log's body is made anew: after a load, or when its page of the world comes back. By reading, such a log can tip once at its first wake. **Shown (test at 4b4a689f2, `facts/body_made_new_before.txt`):** red in 5 of 8 directions, the log goes 1 to 7 cm each time its body is made anew, 5 to 18 cm after five times. So every load could shift the wood. **Mended in its own commit, not run yet and not read by the Checker:** a new body begins on a flat side. Weak point: "flat" is by the level, not by the ground, so a log lying along a slope's side may still tip once after a load. It also takes away the one tip of a newly laid log.
    - At 0 and 34 degrees the gap still closes from 5 to 0 cm: the count still meets moves it cannot know.
    - The wood pile tips differently. Tips over 2 cm, seeds 1 to 5: before 0, 6, 1, 196, 1; after 25, 4, 4, 3, 52. The highest was 6.2 cm, now 12.0 (seed 4). A tip is one end going up as the piece turns, not a pop; why the highest grew is not looked into, and goes with the pop's cause.
    - Before a merge: the calm fires with and without the mend, the wind rounds, the full tests, the hull mouth walk again, the log after a load.
+
+   **THE CALM FIRES WITH AND WITHOUT THE LOG MEND (b153983fe against 7bc6c9141; `facts/calm_*.txt`).** Two logs on burning sticks, no wind, watched 40 min, 12 fires a set.
+   **Weak points first.**
+   - Logs still part sometimes. With the mend 4 of 20 fires went out before 40 min. In two of them the logs lay 13 to 19 cm apart from the start (22 and 37 min); in one they stayed close and it still went out at 10.2 min; no count said too long there (the first said 5.0). The fourth is the real one: on ground that falls 31 cm in a metre a log slid 52 cm and the fire was out after 10.5 min, with 164 min said at first.
+   - "Same laying" is the same four ways of laying at the same places, not the same fire twice: the logs did not point the same way in both sets. So read the sets, not pairs.
+   - Four fires give no measure (their logs did not catch): 1 of 12 before, 1 and 3 of 12 after. The mend makes no wood catch less by its code; the numbers are too few to show it.
+   - Calm only. Wind, four logs and the 47 cm fire are still to run.
+
+   | | out before 40 min | because the logs parted as they burnt | counts too long | a log moved while the sticks burnt, middle and most |
+   |---|---|---|---|---|
+   | before the mend | 5 of 11 | 5 | in 5 fires, worst 2.6 h | 38 and 62 cm |
+   | with it, same laying | 1 of 11 | 0 | none | 8 and 18 cm |
+   | with it, new fires | 3 of 9 | 1, on the slope | in 3 fires, worst 2.3 h | 16 and 58 cm |
+
+   No kind of laying that lasted before failed after, except that one on the slope and those whose logs lay wide apart from the start.
+
+   **IS THE GUARD STILL NEEDED? (Lead: "measure again how often A's gloomy five minutes are wrong"; `facts/guard_worked_out.txt`.)** A = no "Lasts the night" while the sticks under the logs burn (330 s), then only if the count also holds with the logs 12 cm apart. Worked out from the 20 fires with the mend, not built. A yes here is the count x 0.92 against dawn plus 15 s.
+
+   | dawn in | plain count: wrong yes / wrong no | A: wrong yes / wrong no in the first 330 s |
+   |---|---|---|
+   | 180 s | 0 / 44 of 2180 | 0 / 1294 of 1294 |
+   | 370 s (a whole night here) | 0 / 59 of 2164 | 0 / 1285 of 1294 |
+   | 600 s | 56, all in the slope fire / 25 of 2148 | 0 / 1171 of 1294 |
+   | 1200 s | 60, the same fire / 35 of 2116 | 0 / 1144 of 1294 |
+
+   In the game a night is about 370 s long, from nightfall near 180 s to dawn near 550. The sticks and the outsides of the logs alone burn over 600 s, so every one of the 31 fires here outlasted a whole night, also those whose logs parted. For this night A would be wrong almost every time, in all 20 fires, and guard against nothing that happened. Before the mend the plain count was wrong once in 1119 at 370 s. A milder guard (while the sticks burn, a yes only if the count also holds with the logs 30 cm apart; after that the plain count) gives no wrong yes at any of the four lengths, and at 370 s a wrong no in 160 of 1294.
+   My pick, for the Lead to rule: the milder guard instead of A; not built until ruled. If the night is ever made longer than about 10 min this must be read again.
 
    **RED: A SHELTERED FIRE AT THE HULL'S MOUTH, 270 S SAID, 210 REAL (the walk of ROOF-1 at 399ce7671; `facts/hull_mouth_end_told.txt`).** Two branches; a blizzard blew, but no snow fell on them and the wind at the fire was 0.00 m/s all its time; 72 of 210 counts over 10 % too long. The words may err short, never long, so this stays red.
    What the log shows: the end the count told stood still for seconds and then jumped, from 491 s in eleven steps down to 437 (real 431). At each of the eleven the heat the branches give each other changed in the same second, on parts burning steadily: the branches had shifted. At 233 to 235 s they swung apart and back, and the told end went 476, 489, 494, 471. Lying closer, their outer ends burn faster. So the wood's own moves again, which the count cannot know; the walk has no log of the moves themselves, so that is read from the heat, not seen. Whether these shifts are the same fault as the travelling logs (a branch is woken as it burns thinner too) is not known: the walk is done again, twice without the mend and twice with it (survival/roof-mouth-1, af378db69, for the run only), and now writes where each branch's ends lie every second. Queued.
