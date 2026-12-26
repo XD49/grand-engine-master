@@ -1,4 +1,19 @@
-# Check: FIRE-WORDS-1, the guard and the third state (b2384fe64, with 3b13d13bb and f920560c4) (Coder 2)
+# Check: FIRE-WORDS-1, the page with the right night (e81e38443) (Coder 2)
+
+**The numbers are right now. The verdict of `b2384fe64` stands: PASS WITH NOTES for the runs, no merge pass.**
+
+Checked at `e81e38443`, 27 Dec: the page and `facts/night.txt`. No game code changed.
+
+1. The new table has the night at 600 s and dawn at one fixed moment. All five of my rows come out the same.
+2. The old tables stay and are marked wrong.
+3. The page says it plainly: at nightfall "too soon" shows for about 5 of the 10 minutes in 14 of 20 fires, and all of those fires lasted. The guard changes the outcome of one fire only, the slope fire, with dawn 700 s or more off.
+4. The third state is still a stand-in until the director has seen the card. The card needs these numbers.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the guard and the third state (b2384fe64, with 3b13d13bb and f920560c4) (Coder 2)
 
 **PASS WITH NOTES for the runs, by reading. No merge pass: no test of the guard has run. The table under the Lead's ruling uses the wrong night, and part of that is my fault.**
 

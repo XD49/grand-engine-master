@@ -1,4 +1,20 @@
-# Check: CRIB-1, a rise counted anew (15b13ca54) and seed 4 (64a53f156) (Coder 2)
+# Check: CRIB-1, the follow-up (8f680492f) (Coder 2)
+
+**PASS WITH NOTES by reading: it may be run. Notes 1 to 3 of my last check are mended. It still counts only when all 72 push outs are caught.**
+
+Checked at `8f680492f`, 27 Dec: the change in `WoodRise.cs`, the new test, the page. Not run.
+
+1. The named exception compares with the whole rise from the lowest again (`k.H - k.Low`), so it gets no easier. The printed list uses the same number.
+2. The new test lifts one log in one go: 29 mm before it is inside, then 10 to 40 mm. It expects 10, 20 and 29 to pass, 32 and 40 to be caught, and all five caught the old way. It reads right.
+3. The wider weak side is in the comment and on the page.
+4. After the run, still to be written: branch 22 of seed 2, old and new number, and how many of the 72 logs count less than before.
+5. A narrower rule that would close the weak side is on the page, not built. Whether it is wanted is the Lead's call.
+
+---
+
+## Older check
+
+### Check: CRIB-1, a rise counted anew (15b13ca54) and seed 4 (64a53f156) (Coder 2)
 
 **PASS WITH NOTES by reading: it may be run. It counts only when the 72 push outs are all caught again.** The code does what the Lead ruled (add 457). It is test code only.
 

@@ -1,4 +1,24 @@
-# Check: WATER-1 step A, the six answers and the changed demand (Coder 4)
+# Check: WATER-1 step A, the Loop repeats (af309a888) (Coder 4)
+
+**The Loop gate is no longer a reason to hold step A. This is not the final pass: the Legs repeats are still open.**
+
+Checked at `af309a888`, 27 Dec, park read to add 457: the page, the six full Loop logs, every changed line of game code from `3c907c0f7` to `37435edc8`. I ran no Unity.
+
+1. **The claim holds: step A's swim, slope and fall code does nothing in the Loop gate.** The line "ONE player" is in none of the six Loop logs and in every Legs log. Only `PlayerRig.cs:73` sets `Player.CanSwim` true. Every changed line in the walker, the body, the acts and the climber is behind `CanSwim` or `Swimming`, or sits in the new body's rig. With it off, the slope rule returns the same height as before.
+2. **"The swim is not in that scene" is the wrong word.** Loop and Legs load the same scene file, `Survival_Loop.unity`. What differs is the player: Loop runs without the one-player switch (`WorldPlayer.cs`). Please write "the old body stands in it".
+3. **So this gate can't clear step A either.** It says nothing about the player he will play with. Legs, the swim gate and the crash-world runs carry that.
+4. **The focus idea is weaker than the page says.** The fist check is not the last reading before the tree. The axe check comes about half a minute later. In new 3 and old 1 it reads 29 of 29 and 59 of 59 frames without focus, and both runs still took a tree later. In new 3 F took it at 0, missed at 110, and took it at -110. Focus may come and go; one reading minutes earlier can't show it. Put the axe row in the table, or drop the sentence.
+5. **The tree that stops 3 m short at bearing 0 did so in both new runs that took it (3.05 and 3.04 m).** That is a steady miss, not chance. No old run took the tree there, so it has no comparison. Notes 1 and 2 say it is not step A. It is an open fault of the gate or of the old body, with no owner.
+
+**Holds up:** the table of six runs, row by row, against the full logs: twig, F at three bearings, groove, fist frames.
+
+**Not proved:** why Q once left the twig in his hand; the 3 m; the six slopes that end lower (Legs).
+
+---
+
+## Older check
+
+### Check: WATER-1 step A, the six answers and the changed demand (Coder 4)
 
 **PASS WITH NOTES, not ready to merge.** The hanging is mended and shown. The changed demand at the old bank is fair. The old gates are still running.
 
