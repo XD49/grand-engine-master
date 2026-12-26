@@ -119,13 +119,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  {name}: sounds that started ({heard76.Count}): {(heard76.Count == 0 ? "none" : string.Join(" / ", heard76.Take(20)))}");
             Say($"  {name}: the game's log lines ({logs76.Count}): {(logs76.Count == 0 ? "none" : string.Join(" / ", logs76.Take(20)))}");
         }
-        static LoopGun.Tgt? Machine76(float within)
+        // the nearest living machine of the swarm (its own position array)
+        static Vector3? Machine76()
         {
-            var pt = CrashWatchPatrol.I; if (!pt || !pt.Gun) return null; var me = Me76; LoopGun.Tgt? best = null; float bd = 1e9f;
-            foreach (var d in pt.Gun.TargetsNear(me, within).ToList()) { float m = (d.Flat - new Vector3(me.x, 0f, me.z)).magnitude; if (m < bd) { bd = m; best = d; } }
+            var sw = CrashWatchPatrol.I ? CrashWatchPatrol.I.Swarm : null; if (!sw) return null; var me = Me76; Vector3? best = null; float bd = 1e9f;
+            for (int k = 0; k < sw.Count; k++) { if (!sw.IsAlive(k)) continue; float m = new Vector2(sw.Pos[k].x - me.x, sw.Pos[k].z - me.z).magnitude; if (m < bd) { bd = m; best = sw.Pos[k]; } }
             return best;
         }
-
         static IEnumerator Run76()
         {
             dir55 = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/retest-5/{Game64}/axe_step1/seed{seed}/")); Directory.CreateDirectory(dir55); File.WriteAllText(dir55 + "stills.txt", ""); shots55 = 0;
@@ -153,8 +153,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 // B: far wood, no machine near
                 var axe = Object.FindAnyObjectByType<WoodAxe>(); me = Me76; WoodAxe.Standing far = null; float fd = 1e9f;
-                if (axe) foreach (var t in axe.Trees) { if (t == null || !t.Go || t.Falling) continue; float m = new Vector2(t.At.x - me.x, t.At.z - me.z).magnitude; if (m >= 4f && m <= 20f && m < fd && Machine76(8f) == null) { fd = m; far = t; } }
-                if (far == null) Say("  B: no standing tree 4-20 m away: not run");
+                if (axe) foreach (var t in axe.Trees) { if (t == null || !t.Go || t.Falling) continue; float m = new Vector2(t.At.x - me.x, t.At.z - me.z).magnitude; if (m >= 4f && m <= 30f && m < fd) { fd = m; far = t; } }
+                if (far == null) Say("  B: no standing tree 4-30 m away: not run");
                 else
                 {
                     Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 1 m up");
@@ -164,14 +164,16 @@ namespace GE.Survival.CrashWatch.EditorTools
                 // C and D: machines
                 string[] names = { "C, a machine in the arc, standing", "D1, the same while diving (Ctrl+W 0.10 s after the press)", "D2, diving (0.25 s)", "D3, diving (0.40 s)" };
                 float[] dives = { -1f, 0.10f, 0.25f, 0.40f };
+                { var pt = CrashWatchPatrol.I; float w0 = Time.time; while (Machine76() == null && Time.time - w0 < 200f) yield return null;
+                  Say($"  C/D: waited {Time.time - w0:0.0} game s for a machine; the first patrol came {(pt ? pt.Patrol1AtS : -1f):0.0} s after waking; {Swarm76()}"); }
                 for (int i = 0; i < names.Length; i++)
                 {
-                    var m = Machine76(400f);
-                    if (m == null) { Say($"  {names[i]}: NO MACHINE within 400 m: not run"); continue; }
-                    var c = m.Value.Flat; me = Me76; var off = (new Vector3(me.x, 0f, me.z) - c); off.y = 0f; off = off.sqrMagnitude < 0.01f ? Vector3.back : off.normalized;
+                    var m = Machine76();
+                    if (m == null) { Say($"  {names[i]}: NO LIVING MACHINE: not run"); continue; }
+                    var c = new Vector3(m.Value.x, 0f, m.Value.z); me = Me76; var off = (new Vector3(me.x, 0f, me.z) - c); off.y = 0f; off = off.sqrMagnitude < 0.01f ? Vector3.back : off.normalized;
                     var at = c + off * 1.8f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
-                    Say($"  {names[i]}: the nearest machine '{m.Value.C.name}' at ({c.x:0.0}, {c.z:0.0}); FORCED: placed 1.8 m from it, facing it");
-                    yield return Place76(at, yaw); yield return Aim76(m.Value.Centre); Say($"  {names[i]}: the aim {aimNote76}");
+                    Say($"  {names[i]}: the nearest machine at ({c.x:0.0}, {c.z:0.0}); FORCED: placed 1.8 m from it, facing it");
+                    yield return Place76(at, yaw); var now = Machine76(); yield return Aim76((now ?? m.Value) + Vector3.up * 0.5f); Say($"  {names[i]}: the aim {aimNote76}");
                     yield return Swing76(names[i], dives[i]);
                     yield return Snap55($"{names[i].Substring(0, 2).Trim(',')}_machine", $"{names[i]}: {Cross76()}");
                     yield return Seconds(2f);
