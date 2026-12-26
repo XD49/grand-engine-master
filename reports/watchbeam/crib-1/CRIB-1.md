@@ -1,18 +1,18 @@
 # CRIB-1: the crib test and the "pop over 3 cm"
 
-**The Lead's ruling (27 December): the new count stays and the limit stays 3 cm; 2.5 is not built. Seed 4 is still NOT green.** It may count green when the Checker has read d2c64f9e0 and agrees
-that the second rise is not a push out, and when the third rise (85.5 s) has the same print of what the others did (being run). If nothing fell beside that one, seed 4 stays not green.
+**The Lead's ruling (27 December): the new count stays and the limit stays 3 cm; 2.5 is not built. Seed 4 is still NOT green.** It may count green when the Checker agrees that the second rise is not a push out (it does, 27 December), and when the third rise (85.5 s) has the same print of what the others did (being run). If nothing fell beside that one, seed 4 stays not green.
 **What the test no longer catches:** a push out of less than 3.0 cm after a clean tip (the old way caught it from 1 mm); and one lift that gets inside another piece on its way: it loses the part before, so 5.8 cm can pass.
-**Seed 4 passes with a seesaw in it:** branch 30 tips up 2.6 to 2.7 cm in 0.68 s, twice, which a player may see. The Lead's reason: it is weight moving, not wood thrown out of other wood.
+**Seed 4 passes with a seesaw in it:** branch 30 tips up 2.6 cm in 0.68 s and later at least 2.7, which a player may see. The Lead's reason: it is weight moving, not wood thrown out of other wood.
 **Open, for later:** why branches 28 and 30 go up and down against each other three times in 90 s. A pile that never comes to rest costs frames.
 
 1. **Branch 30's second rise is quick, and a player could see it.** 2.6 cm at its middle in 0.68 s (48.66 to 49.34 s). It is one end that comes up, about 5 cm; the other lies still. At most 0.3 cm of it is inside another piece.
    Just before, the same end had dropped about 7 cm in 0.4 s. **It is not alone:** in the same 0.68 s branch 28 came down 2.8 cm, branch 23 1.6 and log 20 0.6. Before and after it, when branch 30 sinks 3.9 cm, branch 28 goes UP 2.4 and 3.0 cm.
-   So the two go up and down against each other, like a seesaw; that is my reading, the cause was not looked for. It does so a third time at 85.5 s (2.7 cm in 0.68 s; what the others did then was not printed).
+   So the two go up and down against each other, like a seesaw; that is my reading, the cause was not looked for. It does so a third time from 85.48 s: 2.7 cm in 0.68 s by 86.16 s, where the print stops with the branch still going up, so it may be more. The print shows a part of what the others did:
+   branch 21 fell 1.7 and 3.5 cm just before the turn (85.40 and 85.48 s), branch 22 fell 1.2 and 0.9 cm as it began (85.56 and 85.60 s) (the Checker). The whole of it is being run.
    For scale, its first rise: 5.4 cm while 21 others moved, branch 28 and 23 down 22.7 and 20.8. (`facts/branch30.txt`)
 2. **The old known pop (62cea2067) is still red with the new count,** on seeds 1, 2 and 3, with the same numbers both ways: 4.2, 4.0 and 8.6 cm. Seeds 4 and 5 are green both ways. (`facts/old_pop_new_count.txt`)
 
-**A limit that would catch the second rise: 2.5 cm in place of 3.** The new count gives it 2.7. Its price: seed 2 goes red too, on branch 22 (2.8 cm at 3.3 min, passed today without its name), unless its name covers that as well. The next highest is twig 4 of seed 4 (2.0). And it is chosen after seeing this one number, so it would need new piles to prove it. The Lead: not built, the 3 cm stays.
+**A limit that would catch both: 2.5 cm in place of 3.** The second rise is 2.6 cm; the new count's 2.7 is the third's (logged at 1.4 min). Its price: seed 2 goes red too, on branch 22 (2.8 cm at 3.3 min, passed today without its name), unless its name covers that as well. The next highest is twig 4 of seed 4 (2.0). And it is chosen after seeing this one number, so it would need new piles to prove it. The Lead: not built, the 3 cm stays.
 
 Branch `survival/crib-1`. The stricter rule the Lead asked for is built. **Newest: with the count built on 12-27 the test passes on all five seeds (next part), but see
 above.** Before that count, and everywhere further down: it hid no real push out, but the test was red. Seed 1 was
