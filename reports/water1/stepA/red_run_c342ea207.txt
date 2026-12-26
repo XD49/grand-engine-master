@@ -1,0 +1,53 @@
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === WATER-1 step A, the swim gate, seed 1 ===
+CWPROBE   ok   the world, his body and the sleepers are up
+CWPROBE   the numbers (WaterSettings): knee 0.28, swim from 0.72, stand from 0.67 of his height 1.8 m; 0.8 m/s; out: 1.6 m near, 0.6 m high, 0.35 s
+CWPROBE   FORCED: the clock at 12:00; FORCED: every start place; FORCED: warmth back to 100 at every start
+CWPROBE   1: the crash (8.2, -129.5) to sleeper 1 (28.2, 230.5), 361 m: open water from 173.0 to 179.8 m of it, 1.67 m at the deepest (looked at as far as 180 m)
+CWPROBE   1: 12.3 s; he is at (18.2, 11.76, 51.5); 371 frames, 279 swimming (fastest 0.80 m/s), deepest 1.91 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.58 m over it, under it in 0; health 100 -> 100, warmth 100 -> 77; way out 'no edge within 1.6 m'
+CWPROBE   FAIL 1: he crosses the lake on the straight line with W and stands on the far side
+CWPROBE   ok   1: his head is never under water
+CWPROBE   ok   1: the camera is never under water
+CWPROBE   2: the deepest place near the line: (27.5, 54.6), 4.93 m
+CWPROBE   2: side 0 deg, edge 2.0 m off, ICE 7.3 cm, water 0.2 m deep 0.75 m in: in after 3.9 s (13.10 -> 11.76), NOT OUT after 3.5 s (climbed); 245 frames, 147 swimming (fastest 0.80 m/s), deepest 4.92 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.51 m over it, under it in 0; health 100 -> 100; 'out, 0.03 m over the water'
+CWPROBE   FAIL 2: side 0 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 0 deg: the drop into the water hurts nothing
+CWPROBE   2: side 30 deg, edge 1.3 m off, ICE 8.5 cm, water 2.7 m deep 0.75 m in: in after 14.1 s (13.10 -> 11.76), NOT OUT after 30.2 s (walked); 1353 frames, 1216 swimming (fastest 0.00 m/s), deepest 4.85 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.25 m over it, under it in 0; health 100 -> 98; 'out, 0.03 m over the water'
+CWPROBE   FAIL 2: side 30 deg: in, out again, head and camera never under
+CWPROBE   FAIL 2: side 30 deg: the drop into the water hurts nothing
+CWPROBE   2: side 60 deg, edge 0.8 m off, ICE 8.7 cm, water 4.9 m deep 0.75 m in: in after 3.7 s (13.10 -> 11.76), NOT OUT after 3.5 s (climbed); 240 frames, 144 swimming (fastest 0.80 m/s), deepest 4.94 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.48 m over it, under it in 0; health 97 -> 97; 'out, 0.03 m over the water'
+CWPROBE   FAIL 2: side 60 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 60 deg: the drop into the water hurts nothing
+CWPROBE   2: side 90 deg, edge 0.8 m off, ICE 8.5 cm, water 4.9 m deep 0.75 m in: in after 3.6 s (13.10 -> 11.76), NOT OUT after 3.3 s (climbed); 231 frames, 135 swimming (fastest 0.80 m/s), deepest 4.91 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; health 97 -> 97; 'out, 0.03 m over the water'
+CWPROBE   FAIL 2: side 90 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 90 deg: the drop into the water hurts nothing
+CWPROBE   2: side 120 deg, edge 0.8 m off, ICE 7.5 cm, water 4.9 m deep 0.75 m in: in after 3.7 s (13.10 -> 11.76), NOT OUT after 4.2 s (climbed); 261 frames, 172 swimming (fastest 0.80 m/s), deepest 4.89 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.54 m over it, under it in 0; health 97 -> 97; 'out, 0.03 m over the water'
+CWPROBE   FAIL 2: side 120 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 120 deg: the drop into the water hurts nothing
+CWPROBE   2: side 150 deg, edge 2.3 m off, ICE 6.7 cm, water 2.6 m deep 0.75 m in: in after 4.1 s (13.10 -> 11.76), NOT OUT after 3.8 s (climbed); 263 frames, 175 swimming (fastest 0.80 m/s), deepest 4.87 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.58 m over it, under it in 0; health 97 -> 97; 'out, 0.03 m over the water'
+CWPROBE   FAIL 2: side 150 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 150 deg: the drop into the water hurts nothing
+CWPROBE   2: side 180 deg, edge 10.0 m off, ICE 7.2 cm, water 0.2 m deep 0.75 m in: in after 4.0 s (13.10 -> 11.76), NOT OUT after 3.7 s (climbed); 254 frames, 157 swimming (fastest 0.80 m/s), deepest 4.22 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.47 m over it, under it in 0; health 97 -> 97; 'out, 0.03 m over the water'
+CWPROBE   FAIL 2: side 180 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 180 deg: the drop into the water hurts nothing
+CWPROBE   2: side 210 deg, edge 14.5 m off, bank, water 1.3 m deep 0.75 m in: in after 5.5 s (13.08 -> 11.76), OUT after 4.8 s (climbed); 334 frames, 188 swimming (fastest 0.80 m/s), deepest 1.58 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; health 97 -> 97; 'out, 0.20 m over the water'
+CWPROBE   ok   2: side 210 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 210 deg: the drop into the water hurts nothing
+CWPROBE   2: side 240 deg, edge 14.5 m off, bank, water 1.5 m deep 0.75 m in: in after 5.3 s (12.35 -> 11.76), OUT after 3.5 s (climbed); 288 frames, 138 swimming (fastest 0.80 m/s), deepest 1.53 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; health 97 -> 97; 'out, 0.10 m over the water'
+CWPROBE   ok   2: side 240 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 240 deg: the drop into the water hurts nothing
+CWPROBE   2: side 270 deg, edge 15.0 m off, bank, water 0.8 m deep 0.75 m in: in after 4.3 s (12.71 -> 11.76), OUT after 3.5 s (climbed); 260 frames, 129 swimming (fastest 0.80 m/s), deepest 1.55 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; health 97 -> 97; 'out, 0.09 m over the water'
+CWPROBE   ok   2: side 270 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 270 deg: the drop into the water hurts nothing
+CWPROBE   2: side 300 deg, edge 17.5 m off, bank, water 0.7 m deep 0.75 m in: in after 4.9 s (13.19 -> 11.76), OUT after 5.3 s (climbed); 331 frames, 60 swimming (fastest 0.80 m/s), deepest 1.61 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; health 97 -> 97; 'out, 0.08 m over the water'
+CWPROBE   ok   2: side 300 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 300 deg: the drop into the water hurts nothing
+CWPROBE   2: side 330 deg, edge 7.5 m off, ICE 7.2 cm, water 0.6 m deep 0.75 m in: in after 5.3 s (13.10 -> 11.76), NOT OUT after 3.6 s (climbed); 292 frames, 134 swimming (fastest 0.80 m/s), deepest 4.51 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.25 m over it, under it in 0; health 97 -> 97; 'out, 0.03 m over the water'
+CWPROBE   FAIL 2: side 330 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 330 deg: the drop into the water hurts nothing
+CWPROBE   2: 12 sides, went in over his chest on 12, out again on 4
+CWPROBE   3: put into 4.9 m of water: swims True, feet 1.30 m under the surface; the rifle 43 -> 39
+CWPROBE   ok   3: put on the bed, he comes up and swims
+CWPROBE   ok   3: the rifle fires as before (step A leaves it)
+CWPROBE RESULT cwSwim seed 1: 10 RED
+CWPROBE seed 1 done, exit 1

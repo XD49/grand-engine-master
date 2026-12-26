@@ -1,0 +1,10 @@
+2026-12-26T04:56:13.301Z|0x8f58|CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+2026-12-26T04:56:13.303Z|0x8f58|CWPROBE === WATER-1 step A, the swim gate, seed 1 (-cwSwimOff: FORCED, swimming is off: how it was) ===
+2026-12-26T04:56:13.303Z|0x8f58|CWPROBE   ok   the world, his body and the sleepers are up
+2026-12-26T04:56:13.304Z|0x8f58|CWPROBE   FORCED: no patrol comes in this run (one killed him in the water in run a3)
+2026-12-26T04:56:13.305Z|0x8f58|CWPROBE   the numbers (WaterSettings): knee 0.28, swim from 0.72, stand from 0.67 of his height 1.8 m; 0.8 m/s; out: 1.6 m near, 0.6 m high, 0.35 s
+2026-12-26T04:56:13.305Z|0x8f58|CWPROBE   FORCED: the clock at 12:00; FORCED: every start place; FORCED: warmth back to 100 at every start
+2026-12-26T04:56:30.405Z|0x8f58|CWPROBE   1: the crash (8.2, -129.5) to sleeper 1 (28.2, 230.5), 361 m: open water from 173.0 to 192.8 m of it, 3.32 m at the deepest (looked at as far as 199 m)
+2026-12-26T04:57:41.348Z|0x8f58|WOODFIRE you froze
+2026-12-26T04:57:43.274Z|0x8f58|CW death: the world stands still; the line reads: You died (you froze).
+2026-12-26T04:57:46.664Z|0x8f58|CWPROBE seed 1 done, exit 3

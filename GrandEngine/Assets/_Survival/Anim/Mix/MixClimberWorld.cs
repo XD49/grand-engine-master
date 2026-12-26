@@ -140,7 +140,7 @@ namespace GE.Survival.AnimMix
             if (hd != Vector3.zero)
             {
                 var ft = Player.transform.position; var dr = LedgeFind.FindDrop(Query(), ft, hd);
-                if (dr.Ok || dr.Fall) { var n = Flat(dr.FaceNormal); float ang = n.sqrMagnitude > 1e-4f ? Vector3.Angle(hd, n) : 0f; if (ang > 90f) ang = 180f - ang; atEdge = ft.y - dr.Floor.y >= Rl.downFromM && ang <= Rl.downAtDeg; near = Vector3.Dot(dr.Edge - ft, dr.Out) <= Rl.downNearM; if (atEdge && near && Rl.downClearM > 0f) for (float y = 0.3f; y <= 1.71f && atEdge; y += 0.7f) if (LedgeFind.Ray(Query(), dr.Edge + dr.Out * 0.05f + Vector3.down * y, dr.Out, Rl.downClearM, out _)) { atEdge = false; WorldNote = $"no climb down: less than {Rl.downClearM:0.0} m clear out from the edge (a gap: he walks off, or Space jumps it)"; } /* ANIM-3 (Lead 12-23): a 1.0 m gap between 2.2 m blocks: he climbed down into it and the camera showed a wall for 3 s */ /* the hold counts from where the drop is first read (1 m ahead): at a walk the last 0.45 m take 0.2 s */ }
+                if (dr.Ok || dr.Fall) { var n = Flat(dr.FaceNormal); float ang = n.sqrMagnitude > 1e-4f ? Vector3.Angle(hd, n) : 0f; if (ang > 90f) ang = 180f - ang; atEdge = ft.y - DropFloor(dr.Floor) >= Rl.downFromM && ang <= Rl.downAtDeg; near = Vector3.Dot(dr.Edge - ft, dr.Out) <= Rl.downNearM; if (atEdge && near && Rl.downClearM > 0f) for (float y = 0.3f; y <= 1.71f && atEdge; y += 0.7f) if (LedgeFind.Ray(Query(), dr.Edge + dr.Out * 0.05f + Vector3.down * y, dr.Out, Rl.downClearM, out _)) { atEdge = false; WorldNote = $"no climb down: less than {Rl.downClearM:0.0} m clear out from the edge (a gap: he walks off, or Space jumps it)"; } /* ANIM-3 (Lead 12-23): a 1.0 m gap between 2.2 m blocks: he climbed down into it and the camera showed a wall for 3 s */ /* the hold counts from where the drop is first read (1 m ahead): at a walk the last 0.45 m take 0.2 s */ }
                 if (atEdge && near && downHeldT + Time.deltaTime >= Rl.downHoldS && TryDown(ft, hd)) { Starts++; AutoDowns++; autoDown = true; tapT = -9f; atEdge = false; }
             }
             downHeldT = atEdge ? downHeldT + Time.deltaTime : 0f;
@@ -187,6 +187,14 @@ namespace GE.Survival.AnimMix
         float flowT = -1f; bool gapStart, gapPull, hangPull; float gapSlow = 1f; /* caught slantwise he turns as well: a little longer */
         readonly object turnKey = new object(); float turnLeft; Vector3 turnInto; /// <summary>He is turning round to a wall behind or beside him, to climb it; how often he has</summary>
         public bool TurningRound => turnLeft > 0f; public int TurnRounds { get; private set; }
+        /// <summary>WATER-1: nobody ticks this driver now (he swims, his hands are full): nothing of it may go on holding his speed (he climbed down an ice edge into the lake and could not move a stroke)</summary>
+        public void LetGo()
+        {
+            if (turnLeft > 0f) TurnOff(); narrowHold = heldAll = autoDown = airHold = false; downHeldT = 0f; Player.Held = false;
+            Player.SetSpeedShare(climbKey, 1f); if (HandsCap < 1f) { HandsCap = 1f; Player.SetSpeedShare(handsKey, 1f); }
+        }
+        /// <summary>WATER-1: how high the ground a drop ends on is to him: over water he can swim in it is the water's top, not the bed (an ice edge over 5 m of water is no 5 m drop)</summary>
+        float DropFloor(Vector3 f) => Player.CanSwim && Player.Ground is IWaterGround g && g.WaterDepth(f.x, f.z) > WaterSettings.Live.swimFrom * Player.Settings.height && g.WaterLevel(f.x, f.z, out float l) ? Mathf.Max(f.y, l) : f.y;
         void TurnOff() { turnLeft = 0f; Player.SetSpeedShare(turnKey, 1f); Mix.FaceFree(); }
         // a wall behind or beside him, within the same reach as one in front, that he can climb: he turns to it first. A low step is the plain jump and needs no turn
         bool TurnFirst(Vector3 feet, Vector3 fwd)

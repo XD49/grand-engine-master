@@ -61,7 +61,7 @@ namespace GE.Survival.Loop
             // SNOW-PLATE (Lead 12-25): prints stop where he can no longer stand, whatever the move rules' number becomes (bare hands, climbing gear); 0 = the limit is off
             if (body && body.Prints && body.Settings && body.Prints.SteepDeg > 0f) { float top = Mathf.Max(body.Settings.slope.walkCapDeg, body.Settings.climb.handsToDeg); if (top > 0f) body.Prints.SteepDeg = top; }
             float dt = Time.deltaTime; if (dt <= 0f) return;
-            bool onFeet = w.Grounded && !mix.Climbing && !mix.ClimbExiting && !(rig.Free && rig.Free.OnWall) && !mix.Dead;
+            bool onFeet = w.Grounded && !w.Swimming && !mix.Climbing && !mix.ClimbExiting && !(rig.Free && rig.Free.OnWall) && !mix.Dead;
             float low = Mathf.Min(l.Toe.position.y, r.Toe.position.y);
             Step(ref l, w, onFeet, low, dt); Step(ref r, w, onFeet, low, dt);
         }

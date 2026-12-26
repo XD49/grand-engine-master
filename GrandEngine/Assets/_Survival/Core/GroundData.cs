@@ -18,7 +18,12 @@ namespace GE.Survival.Core
     }
 
     // BIOME-1: a ground with open water on it (you wade through it: Walker slows by its depth)
-    public interface IWaterGround { float WaterDepth(float x, float z); }
+    public interface IWaterGround
+    {
+        float WaterDepth(float x, float z);
+        /// <summary>WATER-1: the height of the open water's surface here; false = no open water (dry, or ice that carries)</summary>
+        bool WaterLevel(float x, float z, out float level);
+    }
 
     // S0-MOVE-2: a ground that also knows what will hold a body up. Firm = ground + packed snow (+ walkable lake ice);
     // loose = the snow on top of that, which legs sink into. A walker that opts in (Walker.SinkInLooseSnow) stands on FirmHeight.
@@ -486,6 +491,18 @@ namespace GE.Survival.Core
         public float FirmHeight(float x, float z) => Bilinear(x, z, FirmAt);
         public float LooseDepth(float x, float z) => Bilinear(x, z, LooseAt);
         public float WaterDepth(float x, float z) => Bilinear(x, z, WaterDepthAt);
+        // WATER-1: the level of the open points round here, by nearness (a dry or iced point has no say: a river's level falls along it)
+        public bool WaterLevel(float x, float z, out float level)
+        {
+            float fx = Mathf.Clamp((x - Origin.x) / Cell, 0f, Nx - 1), fz = Mathf.Clamp((z - Origin.y) / Cell, 0f, Nz - 1);
+            int i0 = Mathf.Min((int)fx, Nx - 2), j0 = Mathf.Min((int)fz, Nz - 2); float tx = fx - i0, tz = fz - j0, sum = 0f, w = 0f;
+            for (int b = 0; b <= 1; b++) for (int a = 0; a <= 1; a++)
+            {
+                float k = (a == 0 ? 1f - tx : tx) * (b == 0 ? 1f - tz : tz); if (k <= 1e-5f || WaterDepthAt(i0 + a, j0 + b) <= 0f) continue;
+                sum += k * WaterAt(i0 + a, j0 + b); w += k;
+            }
+            level = w > 0f ? sum / w : NoWater; return w > 0f;
+        }
         public float PackedDepth(float x, float z) => Bilinear(x, z, PackedAt);
         public float PressedDepth(float x, float z) => Bilinear(x, z, PressedAt);
         // IPointGround: the grid's own indices

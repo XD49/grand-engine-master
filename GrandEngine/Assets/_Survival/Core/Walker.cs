@@ -84,6 +84,32 @@ namespace GE.Survival.Core
         }
         public CharacterController Controller => cc ? cc : cc = GetComponent<CharacterController>();
         public bool Grounded => Controller.isGrounded || riding;
+        // WATER-1 (director 12-26): deeper than about his chest he floats and swims at the surface; he never walks under water. Held by the
+        // water as loose snow holds a sledge (riding). Only bodies that can swim (the player); every number is in WaterSettings
+        [System.NonSerialized] public bool CanSwim;
+        public bool Swimming { get; private set; }
+        /// <summary>While he swims: the water's surface at him, world height, m</summary>
+        public float SwimLevel { get; private set; }
+        const float SlipOver = 0.15f; // m over his swimming height; a body on a bank it can walk stands lower than this
+        /// <summary>Frames he slipped off something under the water (for the gate)</summary>
+        public int Slips { get; private set; }
+        void SwimStep()
+        {
+            bool was = Swimming; Swimming = false; if (!CanSwim || !(Ground is IWaterGround wg)) return;
+            var ws = WaterSettings.Live; var q = transform.position; float h = Settings.height, floats = ws.swimFrom * h;
+            if (wg.WaterDepth(q.x, q.z) < (was ? Mathf.Min(ws.standFrom, ws.swimFrom) * h : floats) || !wg.WaterLevel(q.x, q.z, out float level)) return;
+            float hold = level - floats; bool caught = (was || Controller.isGrounded) && HeldSpeedShare > 0.05f && q.y < level - 0.05f; // his feet caught on the steep side of the ice under the water: he stood there and could not leave (seed 2)
+            if (!caught && q.y > hold + (was ? 0.3f : 0f)) return; // still falling toward it, or climbed out over it
+            Swimming = true; SwimLevel = level; riding = true; vy = 0f; arc = false;
+            float up = Mathf.Max(hold - q.y, -2f * Time.deltaTime); if (Mathf.Abs(up) > 0.0005f) Controller.Move(Vector3.up * up); // up at once: his head is never under
+            q = transform.position;
+            if (hold - q.y > 0.1f && up > 0f) { q.y = hold; transform.position = q; Physics.SyncTransforms(); }
+            else if (q.y > hold + SlipOver) // something under the water holds him up (the steep side of the ice): he slips off it, toward the deeper water
+            {
+                Vector3 off = Vector3.zero; for (int k = 0; k < 8; k++) { var o = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward; off += o * wg.WaterDepth(q.x + o.x * 0.5f, q.z + o.z * 0.5f); }
+                if (off.sqrMagnitude > 1e-4f) { Slips++; Controller.Move(off.normalized * (ws.swimMs * 0.5f * Time.deltaTime)); }
+            }
+        }
         bool Sinks => SinkInLooseSnow && Ground is IFirmGround;
         // S0-MOVE-3: the share of the loose snow this body sinks through when it sinks. 1 (default) = down to the firm support, as
         // before; under 1 the loose snow holds it up (a wide low load: a sledge rides on top up to its bearing limit).
@@ -106,7 +132,7 @@ namespace GE.Survival.Core
         {
             var c = Controller; var s = Settings; if (s == null) return;
             c.height = s.height; c.radius = s.radius; c.center = new Vector3(0f, s.height * 0.5f, 0f);
-            c.slopeLimit = Mathf.Max(s.slopeLimitDeg, MinSlopeLimitDeg); c.stepOffset = s.stepOffset; c.skinWidth = 0.04f; c.minMoveDistance = 0f;
+            c.slopeLimit = Mathf.Max(s.slopeLimitDeg, MinSlopeLimitDeg); c.stepOffset = Swimming ? 0f : s.stepOffset; c.skinWidth = 0.04f; c.minMoveDistance = 0f;
         }
 
         // put the feet on the surface at (x, z), facing yaw
@@ -164,7 +190,7 @@ namespace GE.Survival.Core
             bool run = airSprint && m.y > 0.1f, sprinting = run;
             float top = (sprinting ? s.sprintSpeed : s.walkSpeed) * SpeedFactor;
             var want = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y) * top;
-            if (Held) { HeldFrames++; flatVel = Vector3.zero; vy = 0f; arc = false; Speed = 0f; return; }
+            if (Held) { HeldFrames++; Swimming = false; flatVel = Vector3.zero; vy = 0f; arc = false; Speed = 0f; return; }
             float rate = Mathf.Max(s.walkSpeed, s.sprintSpeed) / Mathf.Max(0.01f, s.accelTime);
             float turn = s.turnSpeedDeg;
             if (Rules != null)
@@ -175,6 +201,7 @@ namespace GE.Survival.Core
                 want = st.Target; rate = st.Rate; turn = st.TurnDeg; sprinting = st.Sprinting;
             }
             if (!ground && run) want = Vector3.ClampMagnitude(want, Mathf.Max(airTop, s.walkSpeed)); // the run-up had not reached the full sprint: it is not reached in the air
+            if (Swimming) { var ws = WaterSettings.Live; want = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y) * ws.swimMs; rate = ws.swimMs / Mathf.Max(0.02f, ws.swimAccelS); sprinting = false; } // WATER-1: one speed, whatever he stands over
             if (speedShares.Count > 0) want *= HeldSpeedShare;
             if (AirBrake >= 0f && !Controller.isGrounded && !riding && m.sqrMagnitude < 1e-4f && HeldSpeedShare > 0.99f) { rate = AirBrake; want = Vector3.zero; }
             flatVel = Vector3.MoveTowards(flatVel, want, rate * Time.deltaTime);
@@ -189,7 +216,7 @@ namespace GE.Survival.Core
                 float up = ArcStep(ref vy, s.gravity, arcV, arcG, Time.deltaTime);
                 if ((c.Move(flatVel * Time.deltaTime + Vector3.up * up) & CollisionFlags.Above) != 0 && vy > 0f) { vy = 0f; arc = false; } // his head at a ceiling: down at once, no hanging under it
             }
-            else { vy -= s.gravity * Time.deltaTime; c.Move((flatVel + Vector3.up * vy) * Time.deltaTime); }
+            else { vy = Swimming ? 0f : vy - s.gravity * Time.deltaTime; c.Move((flatVel + Vector3.up * vy) * Time.deltaTime); }
             var v = c.velocity; v.y = 0f; Speed = v.magnitude;
             // riding on loose snow: the collider is the firm support below, so the snow's bearing holds the body here instead
             riding = false;
@@ -198,6 +225,8 @@ namespace GE.Survival.Core
                 var q = transform.position; float hold = SupportHeight(q.x, q.z);
                 if (q.y <= hold + 0.02f) { q.y = hold; transform.position = q; Physics.SyncTransforms(); if (vy < 0f) vy = 0f; riding = true; }
             }
+
+            SwimStep(); // WATER-1
 
             if (flatVel.sqrMagnitude > 0.04f)
             {
