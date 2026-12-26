@@ -211,6 +211,28 @@ namespace GE.Survival.Snow.Tests
             Assert.AreEqual(0, missed, "changed points left unmarked by the shift");
         }
 
+        // a step dropped while its snow is put back: every cell has the snowfall once, whatever dropped it
+        [TestCase("move")] [TestCase("wall")] [TestCase("unwall")] [TestCase("shift")]
+        public void AStepDroppedWhilePuttingBackSnowsOnce(string by)
+        {
+            const float fall = 1e-3f, dt = 2f; int rows = 0;
+            float[] Run(bool drop)
+            {
+                var g = Ground(121, 0.3f); var f = new SnowField(g, 2, 10f); f.SetFocus(new Vector3(30f, 0f, 30f));
+                int id = by == "unwall" ? f.SetWall(new Vector3(30f, 0f, 30f), 0f, 4f, 0.5f, 5f) : 0; double was = f.Fallen;
+                f.BeginStep(Drift, dt, Vector2.zero, 0f, fall, 0.01f); while (f.Fallen == was) f.WorkStep(1);
+                if (drop) { f.WorkStep(5); Assert.IsTrue(f.Stepping && !f.Showing); rows++; } else while (!f.WorkStep(1)) { }
+                if (by == "move") f.SetFocus(new Vector3(42f, 0f, 30f)); else if (by == "wall") f.SetWall(new Vector3(30f, 0f, 30f), 0f, 4f, 0.5f, 5f); else if (by == "unwall") f.RemoveWall(id); else g.Shift(16, 0);
+                Assert.IsFalse(f.Stepping);
+                f.BeginStep(Drift, dt + f.TakeAbortedDt(), Vector2.zero, 0f, fall, 0.01f); while (!f.WorkStep(1)) { }
+                f.CatchUpSome(f.LatticeX * f.LatticeZ, 0f); return f.DepthSnapshot();
+            }
+            var whole = Run(false); var cut = Run(true); Assert.AreEqual(1, rows); float most = 0f; int off = 0;
+            for (int n = 0; n < whole.Length; n++) { float d = Mathf.Abs(cut[n] - whole[n]); most = Mathf.Max(most, d); if (d > fall * dt * 0.1f) off++; }
+            Debug.Log($"GATES-3 dropped while putting back ({by}): {off} of {whole.Length} points off by more than a tenth of a step's snowfall, {most * 1000f:0.000} mm at most (a step's fall is {fall * dt * 1000f:0.0} mm)");
+            Assert.AreEqual(0, off, "points with the step's snowfall twice, or without it");
+        }
+
         // a window move while the marks go out: they go out over the next calls, none lost; the step's snow stays, its time is not given to the next step too
         [Test]
         public void AStepDroppedWhileShowingIsDone()

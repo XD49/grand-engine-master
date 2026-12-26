@@ -312,7 +312,10 @@ namespace GE.Survival.Snow
         {
             if (!Stepping) return;
             if (stage == Stage.Show) { stage = Stage.Idle; return; } // its snow is all put back: the marks left go out with CatchUpSome or the next step's
-            AbortedDt += sdt; stage = Stage.Idle; Drift.Abort();
+            // GATES-3 (the Checker 12-26): dropped while its snow is put back, its snowfall is in Fallen already: the rows left get it when
+            // they are caught up. Its time is spent (given back, the same snow fell twice). Those rows miss its wind change only.
+            if (stage == Stage.Write) written += sdt; else AbortedDt += sdt;
+            stage = Stage.Idle; Drift.Abort();
         }
         // the layer was put back from a save: every cell counts as up to date, no step in flight
         public void ResetClocks()
