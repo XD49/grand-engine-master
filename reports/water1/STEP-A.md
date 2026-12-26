@@ -1,7 +1,7 @@
 # WATER-1, step A: he swims, and he never walks under water
 
 Branch `survival/water-1`, from 3c907c0f7. Game code as run: **1e82b7274** (37435edc8 changes only the gate).
-Swim gate on 37435edc8: seed 1 PASS, seed 2 PASS. The old gates are at the end, with what is still missing.
+Swim gate on 37435edc8: seed 1 PASS, seed 2 PASS. The old gates are at the end. Still missing: the Legs repeats.
 
 ## Weak points first
 
@@ -99,7 +99,7 @@ Run on 26 December, new code **37435edc8** first, then the old code **3c907c0f7*
 | Free climb | **did not finish**: my limit of 3300 s | **did not finish**: the same limit | The first 700 lines have the same outcomes on both; the measured numbers differ by a little, and so does which limb it names as worst off the rock. What comes after them is not compared |
 | cw30, the walk from the crash and back | **red**: 5 (the carried tree lies 20.3 m from the fire), 6 (the world started over) | **red** at the same two (15.0 m) | It stops before the way home on both, so **the way home by swimming is not shown by cw30**. On the way out he crosses the same ice and wades 0.03 m at most; nothing changed there |
 | cw39, the Watcher and the fog | ends by itself, exit 0 | the same | |
-| Loop | **red**, two checks more than the old code | **red**, and it ran into its own time limit | See below |
+| Loop, three runs each | **red** | **red** | No red belongs to the new code: the swim is not in this scene. See below |
 
 **The Legs gate.** One run each. The heights differ by a few cm on most lines. These end differently ("off" = the fix that lets him pass the capsule is off, "on" = as in the game):
 
@@ -114,10 +114,20 @@ Run on 26 December, new code **37435edc8** first, then the old code **3c907c0f7*
 
 On all six he ends lower on the new code, on none higher (the Checker): that points away from pure chance, one run each does not prove it. Read from the code only, not tested: on dry ground, far from water, step A changes nothing in the walk or the climb, so no cause is known. p13 "on" weighs most: it is a slope he got up before. The gate runs twice more on each commit; if it stays on the new code only, the cause comes before the merge.
 
-**The Loop gate.** Red on both: hands only, far ridges in the fog, the thrown stick, the soft rim, the lying tree (0 of 3), cobbles, slow frames at the night fire. **Red only on the new code:** "the twig set down rests on the snow top" (124 cm off) and "the dragged tree ploughs a groove" (0 presses; F did not take that tree, so nothing was dragged). One run each cannot say whether that is the water work or chance. The gate is being run twice more on each commit; until that is here, these two are **open**.
+**The Loop gate.** Three runs on each commit. It is red on both, and **step A's swim, slope and fall code does not run in it**. That scene uses the old body, not the one player: the line "ONE player: the PlayerRig is this world's player" is in none of the six Loop logs (it is in both Legs logs), and only `PlayerRig.Build` switches the swimming on (`Player.CanSwim`). The log lines are measured; that nothing else sets it is read from the code. So this gate says nothing for or against the swim.
 
-Also from the two Loop logs (the Checker's reading):
-- The twig was never put down: the new log says "held True", so 124 cm is the twig in his hand. The Q press did not take. The window may have been without focus (the next mouse check says 50 of 50 frames unfocused, the old run 0); not proved.
-- F refused the tree at bearings 0 and 110 on the old code too. Only the refusal at -110 is new.
-- The two nights were not alike (fog 0.050 against 0.100, felt -9 C against -31 C), so the slow-frame numbers of the two runs cannot be compared.
-- On the new code Alt+J did not turn the flashlight on at night. The old run ended by its time limit before that check, so there is nothing to compare it with.
+| | New 1 | New 2 | New 3 | Old 1 | Old 2 | Old 3 |
+|---|---|---|---|---|---|---|
+| Twig still in hand after Q | **yes, red** | no, ok | no, ok | no, ok | no, ok | no, ok |
+| F takes the near end at 0 / 110 / -110 | no / no / no | yes / yes / no | yes / no / yes | no / no / yes | no / no / no | no / no / no |
+| Groove | red, 0 presses | ok, 3.1 cm | not reached | ok | red, 0 presses | red, 0 presses |
+| Fist check, frames without focus | 50 of 50 | 0 of 370 | 0 of 219 | 0 of 295 | 171 of 171 | 37 of 37 |
+| Ended by its own time limit | no | yes | yes | yes | no | no |
+
+- The two reds of the first new run: the groove is red on the old code too (runs 2 and 3). The twig stayed in the hand once in six runs, on the new code; the cause of that one press is not shown.
+- F took a tree only in the three runs that had the focus at the fist check, and in none of the three without. That fits the window's focus as the cause; it was not tested by itself.
+- New 2, bearing -110: the walk never came near (20.8 m from the tree's end on all seven tries), so F was never pressed there.
+- Seen on the new code only, and **not compared**: pushing the tree to the fire at bearings 0 and 110 did not arrive (inner end 3.05 m and 3.04 m off at 0, 16.08 m off at 110). No old run took the tree at those bearings, so no old push exists. At -110 it came to 0.73 m (new) and 0.14 m (old). The code above does not run here, so it is not put down to step A.
+- Alt+J does not turn the flashlight on in old runs 2 and 3 either.
+- The thin tree's axe contacts are red once on each commit (new 3, old 3).
+- New 2 ended at 22:19 and old 2 ran from 22:19 to 22:46, so both lie partly in the 22:15 to 22:35 window whose reds are not to be believed. New 3 and old 3 are after it.
