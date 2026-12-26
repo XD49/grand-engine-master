@@ -93,6 +93,7 @@ namespace GE.Survival.FireScene
             l.Sort((x, y) => y.d.CompareTo(x.d)); who = $"{c}: " + string.Join(", ", l.GetRange(0, Mathf.Min(5, l.Count)).ConvertAll(x => x.s)); return c;
         }
 
+        public int Followed => all.Count;
         public bool Fail => PopMax > PopFailM;
         public string Line => $"rises over 2 cm: tips {Tips} (most {TipMax:0.000} m, at most {TipInMax:0.000} m inside another), carried up by a falling pile {Falls} (most {FallMax:0.000} m), pops {Pops} (most {PopMax:0.000} m {PopWho})" + (FallEvents.Count > 0 ? "; carried over 3 cm: " + string.Join("; ", FallEvents) : "") + (NamedEvents.Count > 0 ? "; NAMED, let off: " + string.Join("; ", NamedEvents) : "") + (PopEvents.Count > 0 ? "; popped: " + string.Join("; ", PopEvents) : "");
     }
