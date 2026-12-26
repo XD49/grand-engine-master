@@ -970,3 +970,12 @@ Run 1 (mend7_load_seed3_run1_loaded_pc.txt): NOT a quiet PC. Two other Unity pro
 | restart 2 | 36.2 s | 32.6 s | 38.2 s (14.7 s that same step) |
 
 The silent step lies between the old scene's unload and the lines TERRAIN / BIOME / WATER, which come together at its end (on restart 2: terrain 22.9 s, biome map 17.6 s, river 4.1 s by their own count). From "scene loaded" to "the scene is in again" is about 2 s. So the scene load is the land being made, not my restart code. In the 619.9 s run those three counted about 52 s; the other 530 s have no clock time and stay unexplained until a timed run catches it.
+
+### The Checker's notes on mend 7 (67556663d, PASS WITH NOTES), answered
+
+1. The timed load files now keep the clock time of every line and the TERRAIN, BIOME, WATER, ITEMS and "Loaded scene" lines: load_seed3_run1_timed_loaded_pc.txt, load_seed3_run2_timed.txt, load_seed3_run3_timed_red_old_wakeup.txt. The first file without clock times is taken out.
+2. My sentence "W held 2.40 m against 0.8 to 1.4 elsewhere" was WRONG. Other deaths have W held 2.85, 3.73, 3.83 and 4.36 m and lie 0.00 m from the fall. It explains nothing. The 0.94 m line stays unexplained.
+3. mend7_firstblack_seed1.txt came from the gate one step before the committed one (its line says "begun within 60.93 s"; the committed gate says "the frames of the key took"). The game code was the same. Seed 1 is run again on the committed gate; see below.
+4. Not said before: in the first-black gate the first black was past its 90 s mark on seeds 1 and 2 when Alt+R came. On seed 1 the second restart took 39.1 s to load and 64.7 s more of black, past its 45 s mark. Both lifted ready. Other Unity worked on the PC.
+5. The dive strike came due while he was PRONE in all three seeds (0.56 to 0.57 s after the swing began), never in the air. The dive takes 0.45 s, so a strike in the air needs a swing begun before it by more than the strike time; the gate does not stage that. The gate's comment said 1.05 s; the logs say 0.56 to 0.57 s. The comment was wrong.
+6. Not run on 67556663d: the night, rifle, sound and gaps gates.
