@@ -64,7 +64,23 @@ These are the middle seed. Great Step is short of ground: with my pick she stand
 | A low gap between two hills | 47 seeds |
 | A low lone hill | 12 seeds |
 
+**Only the ledge was tested on the level ground where she would stand.** The low gap and the low lone hill were not. So 47 and 12 can only stay or fall.
+
 I would take the ledge. It would be a ninth kind of place, with no boss. [Its own page](../ld-ledge-1/README.md) has a picture and the splits with it.
+
+**The same slip is in the eight types.** She moves to level ground, often 150 to 260 m from the spot I picked. I counted how many squares, or ground within 40 m of them, still show the full landform, with 14 / 6 / 2 / 2:
+
+| Type | Still on her own landform |
+|---|---|
+| The Cut | 291 of 355 |
+| Great Step | 97 of 122 |
+| White Table | 38 of 50 |
+| Closed Bowl | 35 of 50 |
+| Lone Hill | 75 of 178 |
+| Wind Gap | 14 of 50 |
+| Long Spur | 4 of 50 |
+
+Still Lake always stands on the shore, not on the ice, so this test does not fit it. The new count for compounds asks for the landform inside the compound: see [LD-DAUGHTER-BIOME-1](../ld-daughter-biome-1/README.md).
 
 ## 4. Patrols and rail near home
 
@@ -95,7 +111,7 @@ A patrol circle is 800 m. That is my own guess, and every patrol number hangs on
 
 **New rule in the rail tool: no rail nearer to home than 250 m.** The tool wished for that before, but it could break it. On seed 33 the rail ran right through home.
 
-Why 250 m: it leaves a circle 500 m across for him to build in, and it costs nothing I can count. 400 m is where a daughter loses her rail. That he needs 500 m is my guess.
+Why 250 m: it leaves a circle 500 m across for him to build in, and no daughter loses her rail. It adds up to 7 km of rail on one seed (seed 4), and none on the middle seed. 400 m is where a daughter loses her rail. That he needs 500 m is my guess.
 
 | 50 seeds, my pick | Before | **250 m** | 400 m |
 |---|---|---|---|

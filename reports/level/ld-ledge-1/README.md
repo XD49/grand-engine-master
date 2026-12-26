@@ -30,6 +30,7 @@ The test: on her level square, the land 150 m behind is at least 15 m higher, an
 | Fits on | 46 seeds | 46 seeds | 50 seeds | 50 seeds |
 
 - One of each of The Cut and Still Lake is the boss's. The ledges are all repeat raids.
+- **With a stricter test, 30 m on both sides,** both splits still fit on the same number of seeds. But there are fewer ledges: 14 / 6 / 2 / 2 then gets fewer than four on 13 seeds, and one seed gets none.
 - 12 / 7 / 3 / 2 fails on seeds 7, 8, 40 and 49, with or without the ledge. Tier 3 has no room there for a third.
 - Tiers 2, 3 and 4 keep their numbers. In tier 2 the mix shifts a little: with 14 / 6 / 2 / 2, Great Step stands only once on 10 seeds, not 6.
 - All old rules are kept, and new daughters stand 2 km or more from home.
