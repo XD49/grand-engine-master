@@ -1,0 +1,47 @@
+fw_t1 = 169fdcde0, FireScene and Fire tests, 188 of 190
+fw_t3 = acba21bca, FireWordsTests, 7 of 7
+
+fw_t11 = ab71f77f4, all FireScene and Fire tests: 200 of 208 passed, 2 failed, 6 without a result
+Failed ACribBurnsDownWithoutPopping(0,1)
+    a pop over 3 cm: log 16 at 3.4 min
+Failed AColdLogAddsNothingUntilItHasCaught
+    the test's own fire has no flame
+Passed AColdLogThatNeverCatchesDoesNotShortenTheFire(5.0f,False)
+    FIREWORDS a cold dry 20 cm log on 5 kW: the count without it 50 s; the fire lit the log after 21 s: no measure
+Passed AColdLogThatNeverCatchesDoesNotShortenTheFire(5.0f,True)
+    FIREWORDS a cold soaked 20 cm log on 5 kW: the count without it 50 s; the fire was out after 51 s, the count -1 s; the log's heat at the end 0.93
+Inconclusive AColdLogThatNeverCatchesDoesNotShortenTheFire(2.0f,False)
+    no such fire: most 12.8 kW
+Inconclusive AColdLogThatNeverCatchesDoesNotShortenTheFire(2.0f,True)
+    no such fire: most 12.8 kW
+Inconclusive AColdLogThatNeverCatchesDoesNotShortenTheFire(1.2f,False)
+    no such fire: most 12.8 kW
+Inconclusive AColdLogThatNeverCatchesDoesNotShortenTheFire(1.2f,True)
+    no such fire: most 12.8 kW
+Inconclusive AColdLogThatNeverCatchesDoesNotShortenTheFire(0.7f,False)
+    no such fire: most 12.8 kW
+Inconclusive AColdLogThatNeverCatchesDoesNotShortenTheFire(0.7f,True)
+    no such fire: most 12.8 kW
+Passed AtTheEdgeTheWordsDoNotBlink
+Passed EachFireKeepsItsLastWords
+Passed EmbersSaySoAndFreshWoodOnThemIsCatching(0.4f)
+    FIREWORDS embers 0.4 kW: fed, it says 'Catching.' (the count: last flame at 217 s); it flamed after 31.1 s
+Passed EmbersSaySoAndFreshWoodOnThemIsCatching(0.2f)
+    FIREWORDS embers 0.2 kW: fed, it says 'Catching.' (the count: last flame at 199 s); it flamed after 34.1 s
+Passed EmbersSaySoAndFreshWoodOnThemIsCatching(0.15f)
+    FIREWORDS embers 0.15 kW: fed, it says 'Catching.' (the count: last flame at 198 s); it flamed after 34.2 s
+Passed EmbersWordsGoOnceItFlames
+Passed LookingAtTheHottestWoodFromTheEdgeIsLookingAtTheFire(1.15f)
+    FIREWORDS 1.15 kW: 720 looks, no fire 0 times, at most 8.3 deg off its hot wood; the old rule had no fire 248 times
+Passed LookingAtTheHottestWoodFromTheEdgeIsLookingAtTheFire(1.0f)
+    FIREWORDS 1 kW: 720 looks, no fire 0 times, at most 8.3 deg off its hot wood; the old rule had no fire 184 times
+Passed LookingAtTheHottestWoodFromTheEdgeIsLookingAtTheFire(0.6f)
+    FIREWORDS 0.6 kW: 720 looks, no fire 0 times, at most 8.2 deg off its hot wood; the old rule had no fire 0 times
+Passed OldWordsStandOnlyOnTheSameFire(9.0f,3,True)
+Passed OldWordsStandOnlyOnTheSameFire(12.0f,5,True)
+Passed OldWordsStandOnlyOnTheSameFire(6.1f,1,True)
+Passed OldWordsStandOnlyOnTheSameFire(5.9f,3,False)
+Passed OldWordsStandOnlyOnTheSameFire(9.0f,0,False)
+Passed OldWordsStandOnlyOnTheSameFire(0.0f,0,False)
+Passed SlowWoodOnAFlamelessFireOverHalfAKilowattCounts
+    FIREWORDS no flame, 1.01 kW, a wet branch laid on: it flamed after 48.3 s; the count: last flame at 260 s; with the old 20 s: 0 s

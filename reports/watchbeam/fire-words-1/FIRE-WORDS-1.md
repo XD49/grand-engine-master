@@ -1,49 +1,69 @@
-# FIRE-WORDS-1: the fire's words when he looks at it, and words for embers
+# FIRE-WORDS-1: what the fire says when he looks at it
 
-Branch `survival/fire-words-1`, off build-1. Not merged. The words show only behind F12.
+Branch `survival/fire-words-1`, off build-1. Not merged; nothing of it enters the play build before the director's first play.
+The words show only behind F12. This page replaces the one the Checker read at 8619e6590.
 
 ## Weak points first
 
-1. **The look test does not repeat the old fault at 0.6 kW.** The old rule lost the fire 0 times there, so at 0.6 kW the test
-   only proves that the new rule holds, not that it mended anything. At 1.0 and 1.15 kW the old rule lost it 184 and 248 times of 720.
-2. **The first look test proved nothing** (`tests.txt`, run fw_t1): it looked straight at the wood and the old rule passed too.
-   It now looks 0.27 m past the hot wood, which is the miss seen in the build walk.
-3. **The FIRE-STATUS gate had been blind since e8fe272f2 (12-25)**, which put the words behind F12. The gate did not turn F12 on, so it
-   read '' everywhere (`gate_blind.txt`). It turns them on now (caedd3cea, one line in `Loop/Editor/FireStatusGate.cs`) and passes.
-4. **One gate line moved a lot between two runs:** line 6, how long the fire really holds against the count, was 12 % off in the blind run
-   (limit 10 %, red) and 1 % off in the run that passed. In the blind run no count was made in play, so the two are not the same case,
-   but I have not run it often enough to say it is always under 10 %.
-5. A fire of about 0.1 kW can stop being a fire at all in the test (no group), so the ember test goes down to 0.15 kW.
-6. After the last change to the look or the words, the FireScene and Fire tests gave 188 of 190. The two red ones: the crib (seed 1, known, CRIB-1)
-   and an ember case at 0.1 kW (point 5, now 0.15). After that only the test file and the gate changed; I reran the 7 tests of this
-   branch (7 of 7) and the gate, not all 190.
-7. **The words are still empty now and then while a count is running:** 5 readings in the two walks (3 in the night one, 2 in the
-   low-fire one), always marked "counting", with the look on the fire. Two are the first count after the load; three are later in the walk
-   (22:38, 01:24, 13:03), on fires of 1.5 to 8.6 kW. How long each lasted is not measured. Not mended here: it is the count, not the look.
+1. **One small fire was counted about 60 % too long.** Night walk, 01:25: a stick was fed, the count said 208 s, the flames were gone after
+   about 130 s (04:05 to 04:09). At 04:05 it still said 91 s. The words were right only because dawn was 279 s away; with dawn 150 s away it
+   would have said "Lasts the night" and been wrong. The gate's line 6 does not see this: it burns four big logs, never sticks.
+   Cause not known. The pile went from 4 pieces to 2 in the same minutes, so moved wood is likely, not shown (`walk_night_2.txt`).
+2. **A sixth burn can break the numbers.** 0.92 and 35 % are the Lead's stand-ins, fitted to five burns. The cause is logs that move as they
+   burn, which the count cannot know ahead. Five new runs with these numbers are queued; they are the proof, not the five below.
+3. **It may say "Will not last the night" at a fire that just lasts.** Four of the five burns held longer than the count, by 18 to 34 %.
+   At such a fire, with dawn between the count and the real end, the words are wrong on the safe side.
+4. **The old 26.6 min burn is not explained.** The count said 14.1 min. It would still be red at 35 % (`gate_old_26min.txt`).
+   In one earlier run two logs caught late (43 s). That did not come back in five runs and is not explained either.
+5. **Two of my own tests were wrong.** Full FireScene and Fire tests at ab71f77f4: 200 of 208 passed, 2 failed, 6 gave no result.
+   Failed: the crib on seed 1 (known, CRIB-1) and "a cold log adds nothing", which started from a fire with no flame. The 6 are the
+   cold log test below 5 kW, where the test's fire never flames. Both mended in 9ef25cccc (test file only), **not run yet**.
+6. **Worst frame 2.61 ms, over the 2.5 ms limit**, in the five runs. The share of a frame is now 2.2 ms instead of 2.5. Not measured yet with 2.2.
+7. **Forced silence is up to 1.4 s.** If the game forgets a fire he is already looking at, the words are gone for 1.1 to 1.4 s. The gate makes
+   this happen; it did not come up in the walks. Walking up to a fire: 0.0 s in all five runs.
+8. The look test does not repeat the old fault at 0.6 kW (the old rule lost it 0 of 720 times there). The first walk does show it near there:
+   08:18, 0.58 kW, 13.2 degrees by the old way, and the words are up.
 
-## What changed
+## The five runs (19c2117a0, share 0.95, limits then 10 % long, 30 % short)
 
-- **a. The look** (e5ebcf15e, `FireScene/WoodFireLast.cs`): the angle is measured to the nearest hot wood, not to the fire's middle.
-  It starts within 12 degrees and holds 3 degrees past that, so it does not blink at the edge.
-- **b. The embers** (a6eb5e848, own commit): under 0.5 kW it says "Embers. Will not last.", and "Catching." when wood lies on them that
-  will flame. Stand-in words: the wording is the director's, for the FIRE-STATUS card.
-- The fire model, the heat step and the count itself are not touched.
+| run | count at 0.95, min | real, min | | gate | the same count at 0.92 |
+|---|---|---|---|---|---|
+| 1 | 13.3 | 15.7 | 16 % short | passed | 18 % short |
+| 2 | 12.6 | 17.0 | 26 % short | passed | 28 % short |
+| 3 | 15.2 | 13.5 | **12 % long** | **red** | 9 % long |
+| 4 | 16.9 | 24.8 | **32 % short** | **red** | 34 % short |
+| 5 | 13.3 | 15.9 | 16 % short | passed | 19 % short |
 
-## What was run
+The last column is arithmetic on the same burns, not new runs. When the same wood is burnt again with the logs moved as they really moved,
+the end comes within 0.1 min of the real one in all five. Wind and shelter do not close the gap.
+Every line of all five runs, that second burn included: `gate_095_run1.txt` to `run5.txt`.
 
-| run | result |
-|---|---|
-| Look, 720 looks each at 0.6 / 1.0 / 1.15 kW | new rule: no fire 0 / 0 / 0 times; old rule 0 / 184 / 248 |
-| Embers fed at 0.4 / 0.2 / 0.15 kW | says "Catching."; flamed after 31.1 / 34.1 / 34.2 s |
-| Edge test (no blinking) | passed |
-| Build walk, night, 19 min | 52 word lines, "not looked at" 0 times, also where the earlier walk lost the words (1.2 and 0.6 kW) |
-| Build walk, low fire, 19.6 min | "Embers. Will not last." and "Catching." both seen, from 0.50 down to 0.06 kW; the fed wood caught after 28 and 29 s; no errors |
-| FIRE-STATUS gate, windowed | passed, 0 red lines (first run red, blind: point 3) |
+**For the balance sheet, two rows, both marked "fitted to five burns":** share of the count believed 0.92; line 6, too short allowed 35 %.
 
-The build walks were made with acba21bca; only the gate's one line came after.
+## What changed since 8619e6590
 
-## Merging
+- **Empty words.** The cause was a new look, not a running count: looking away dropped the answer. A fire now keeps its last words while it
+  still burns, has not lost its flame and has not fallen by more than a third. Gate line 7: a fire that burnt down while he was away never
+  said "Lasts the night" (0 frames in five runs). In both new walks 0 of 121 readings were empty.
+- **Counted before he looks.** Only the nearest fire within 10.5 m, again after 5 s. With 30 fires burning: 0.12 to 0.28 ms a frame on the
+  mean, 2.42 to 2.61 ms in the worst frame.
+- **Only wood that is already hot counts.** New logs were hot after 21 to 30 s in the five runs; until then it never said "Lasts the night".
+  In those seconds he hears the log drop, sees it darken, wet wood smokes, and he hears it catch. What the fire should say then is a
+  question for the director.
+- **A cold log draws nothing from the count:** it fell by exactly the seconds that passed, in all five runs.
+- **A flameless fire over 0.5 kW** gives new wood 90 s to flame, not 20. Test: a wet branch on 1.01 kW flamed after 48 s. With cold wood
+  no longer counted this rule has no say in play over 0.5 kW, so such a fire says "Will not last the night", as the Lead ruled.
+- **Each log with its own shelter** was tried and taken out: up to 16 % too long.
+- Line 6 is a share of the real time, both ways. Words: "Embers. Will not last." and "Catching." stay stand-ins behind F12.
 
-Trial merge with `survival/sleeper-1` @ fbb1c412a: clean. This branch does not touch `WoodFireRig.cs`, so Coder 3's `KeysOff` line stays.
+## Other gates
 
-Facts: `facts/tests.txt`, `gate_pass.txt`, `gate_blind.txt`, `walk_night.txt`, `walk_low.txt`.
+The gate was blind since e8fe272f2 put the words behind F12; mended in caedd3cea. No other gate reads anything that commit hid.
+That is by reading the code, not by running them.
+
+## Still to come
+
+The five new gate runs, the full tests again, and how often the shown words turn back and forth on an edge night (measured only).
+
+Facts: `facts/tests_2.txt` (with the commits of fw_t1 and fw_t3), `walk_night_2.txt`, `walk_low_2.txt`, `gate_095_run1..5.txt`, `gate_old_26min.txt`.
+The files without `_2` belong to 8619e6590.
