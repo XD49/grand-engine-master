@@ -73,13 +73,13 @@ namespace GE.Survival.FireScene
         }
     }
 
-    // ROOF-1 (director 12-26: the hull counts as a roof): is something solid straight over this point? One ray up from it, kept 2 s for each
+    // ROOF-1 (director 12-26: the hull counts as a roof): is something solid straight over this point? One ray up from it (triggers are not met), kept 0.5 s for each
     // 25 cm. General: a hull, a rock, a built roof. What moves is no roof: he, what he carries, a monster, a loose body. The ray
     // never meets the wood (its bodies are in a physics scene of their own), so BUILT wood is asked of the wood itself: a piece held in a
     // structure (WoodPiece.Fixed: a lean-to's poles and cover) is a roof for the squares it passes over; loose firewood never is. Snow the wind drives in from the side is not looked at.
     public sealed class SnowOverhead
     {
-        public const float UpM = 20f, CellM = 0.25f, KeepS = 2f;
+        public const float UpM = 20f, CellM = 0.25f, KeepS = 0.5f;
         readonly Transform him; readonly RaycastHit[] hits = new RaycastHit[16];
         readonly System.Collections.Generic.Dictionary<(int, int, int), (float t, bool v)> kept = new System.Collections.Generic.Dictionary<(int, int, int), (float, bool)>();
         public WoodFire Wood; public System.Func<float> Clock = () => Time.time; // the clock: the tests turn it

@@ -170,6 +170,7 @@ namespace GE.Survival.WatchBeam
             Loop.GunPlay.LoopGun.GateHold = true; yield return Wait(0.25f); Loop.GunPlay.LoopGun.GateHold = false; yield return Wait(0.5f); Say($"FORCED trigger 0.25 s: {(pat.Gun ? pat.Gun.InMag : -1)} rounds left");
             yield return Go("his place in the hull", R.HullBodyAt, 0.4f, 90f); Look(R.HullFireAt, 25f); yield return Wait(1f); Say($"the hull fire {HullKw():0.0} kW, {R.HullFireWood.Count} pieces"); yield return Still("4_hull_fire"); Count(); RoofMap();
             if (System.Environment.GetCommandLineArgs().Contains("-geMouthFire")) { yield return MouthFire(wf); yield break; }
+            if (System.Environment.GetCommandLineArgs().Contains("-geGridRoof")) { yield return GridRoof(wf); yield break; }
             int trip = 0; bool prints = false; var fed = new HashSet<WoodPiece>(); { var ca = System.Environment.GetCommandLineArgs(); int fi = System.Array.IndexOf(ca, "-geFeedAt"); if (fi >= 0) feedAt = ca[fi + 1].Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); }
             while (Time.time - play0 < minutes * 60f)
             {
@@ -219,15 +220,32 @@ namespace GE.Survival.WatchBeam
         {
             if (!mouthFound) { Say("no mouth: nothing laid"); Finish(3); yield break; }
             float t1 = Time.time; while (O.Snow.Weather.Kind != GE.Survival.Snow.WeatherKind.Blizzard && Time.time - t1 < 600f) yield return null; yield return Wait(10f);
-            hfAt = mouthAt; hfLast.Clear(); hfWas.Clear(); var S = R.S;
-            for (int k = 0; k < 2; k++)
-            {
-                var dir = Quaternion.Euler(0f, k == 0 ? -12f : 12f, 0f) * mouthIn; var p = wf.W.MakeOf("branch", S.wreckWoodCm, S.wreckWoodLenM, 0.1f, mouthAt, mouthAt + dir * S.wreckWoodLenM); wf.W.Pieces.Add(p); wf.PlaceAt(p, mouthAt, dir, true);
-                for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Heat = 1f; g.Charred = true; g.S = SegState.Burning; p.S[i] = g; }
-            }
+            hfAt = mouthAt; hfLast.Clear(); hfWas.Clear();
+            LayTwo(wf, mouthAt, mouthIn);
             Say("FORCED: two lit branches laid across the hull's edge"); yield return Wait(3f); Look(mouthAt, 25f); yield return Wait(1f); yield return Still("m1_mouth_fire");
             float q = Time.time, last = q; while (Time.time - q < 700f && Time.time - last < 40f) { foreach (var g in wf.W.Groups) if (!g.Held && g.Burning > 0 && Flat(g.At - mouthAt).magnitude < 2f) last = Time.time; yield return null; }
             Say(Inv($"the mouth fire flamed {last - q + 4f:0} s")); Finish(0);
+        }
+        void LayTwo(WoodFireRig wf, Vector3 at, Vector3 along)
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                var dir = Quaternion.Euler(0f, k == 0 ? -12f : 12f, 0f) * along; var p = wf.W.MakeOf("branch", R.S.wreckWoodCm, R.S.wreckWoodLenM, 0.1f, at, at + dir * R.S.wreckWoodLenM); wf.W.Pieces.Add(p); wf.PlaceAt(p, at, dir, true);
+                for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Heat = 1f; g.Charred = true; g.S = SegState.Burning; p.S[i] = g; }
+            }
+        }
+        // the roof he builds in the play: the grid's own floor (GridFloor) over a fire in the open in the blizzard; after 30 s it falls. FORCED: no player builds this
+        IEnumerator GridRoof(WoodFireRig wf)
+        {
+            float t1 = Time.time; while (O.Snow.Weather.Kind != GE.Survival.Snow.WeatherKind.Blizzard && Time.time - t1 < 600f) yield return null; yield return Wait(10f);
+            var at = On(R.SpawnAt); var roof = new SnowOverhead(O.Valley.Player ? O.Valley.Player.transform : null); if (roof.At(at + Vector3.up * 0.1f)) { Say("where he woke something is overhead already: nothing laid"); Finish(3); yield break; }
+            hfAt = at; hfLast.Clear(); hfWas.Clear(); var tiles = new List<Loop.Grid.GridFloor>(); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) tiles.Add(Loop.Grid.GridFloor.Make(null, at + new Vector3(i, 0f, j), at.y + 2.6f, 0f, 1f, null)); yield return Wait(1f); LayTwo(wf, at, Vector3.forward);
+            (int under, int hot) Parts() { int u = 0, n = 0; foreach (var p in wf.W.Pieces) { if (p.Held || Flat(p.Mid - at).magnitude > 2f) continue; foreach (var g in p.S) if (g.S == SegState.Burning || g.S == SegState.Ember) { n++; if (wf.W.NoFallOn(p, g)) u++; } } return (u, n); }
+            WoodGroup Fire() { WoodGroup b = null; foreach (var g in wf.W.Groups) if (!g.Held && Flat(g.At - at).magnitude < 2f && (b == null || g.Kw > b.Kw)) b = g; return b; }
+            float Count() { var g = Fire(); return g == null ? -1f : wf.LastWhole(g, wf.LastWindAt(g), wf.LastDawnInS()).T; }
+            yield return Wait(30f); var a = Parts(); float c0 = Count(); Say(Inv($"FORCED: nine grid floor tiles of 1 m, 2.6 m over a fire of two lit branches in the open: {a.under} of {a.hot} hot parts under it; falls {hfRig.FallCmH:0.0} cm/h, wind there {(Fire() != null ? wf.LastWindAt(Fire()) : -1f):0.0} m/s; the count {c0:0} s"));
+            float f0 = Time.time; foreach (var x in tiles) x.Fall(at.y); while (Time.time - f0 < 10f && Parts().under > 0) yield return null; float late = Time.time - f0; float c1 = Count(), q = Time.time, last = q; Say(Inv($"FORCED: they fall; no hot part is told as under it any more after {late:0.00} s; the count then {c1:0} s"));
+            while (Time.time - q < 400f && Time.time - last < 40f) { var g = Fire(); if (g != null && g.Burning > 0) last = Time.time; yield return null; } Say(Inv($"the fire flamed {last - q:0} s more after that count")); Finish(0);
         }
         Vector3? hfAt; Vector3 HfAt => hfAt ?? R.HullFireAt; // the fire the log below is about
         // ---- the hull fire, second by second (Lead 12-26): every piece within 2 m of it, the snow over it, and the count with its inputs, to hullfire.txt. It runs from the start to the end, he near or away. OUT: a part that lost its flame, told in the frame it is seen ----

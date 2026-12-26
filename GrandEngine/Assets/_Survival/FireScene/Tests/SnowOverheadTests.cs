@@ -74,6 +74,18 @@ namespace GE.Survival.FireScene.Tests
             float said = Count(w, Fall), real = Burn(w, Fall); Debug.Log($"ROOF1 just outside the mouth: {real:0.0} s, in the open {open:0.0} s, dry {dry:0.0} s; the count {said:0.0} s"); Assert.AreEqual(open, real, 0.01f); Assert.AreEqual(real, said, 1f);
         }
 
+        // the count's copy holds only the wood near the fire: a roof whose wood lies far outside it is still a roof for the count
+        [Test]
+        public void ABuiltRoofOutsideTheCountsCopyStillCounts()
+        {
+            var w = One(); for (int k = 0; k < 9; k++) { var p = w.MakeOf("log", 20f, 6f, 0.1f, new Vector3(-3f, 6f, -0.8f + 0.2f * k), new Vector3(3f, 6f, -0.8f + 0.2f * k)); p.Fixed = true; w.Pieces.Add(p); } w.Overhead = new SnowOverhead(null) { Wood = w }.At;
+            var go = new GameObject("rig"); go.SetActive(false); int inCopy = 0; float said;
+            try { var rig = go.AddComponent<WoodFireRig>(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); rig.TonightFallCmH = () => Fall; rig.Last.coldCounts = true; var sim = rig.LastWhole(FireWordsTests.Big(w), 0f, 7200f, Dt); said = sim.FlameS; foreach (var p in sim.F.Pieces) if (p.Fixed) inCopy++; }
+            finally { Object.DestroyImmediate(go); }
+            float dry = Burn(One(), 0f), open = Burn(One(), Fall), real = Burn(w, Fall); Debug.Log($"ROOF1 a built roof 6 m up: {inCopy} of its 9 logs in the count's copy; the count {said:0.0} s, the fire {real:0.0} s, dry {dry:0.0} s, in the snow {open:0.0} s");
+            Assert.AreEqual(0, inCopy, "the roof is in the copy: the case proves nothing"); Assert.Greater(dry, open + 5f); Assert.AreEqual(dry, real, 0.11f); Assert.AreEqual(real, said, 1f);
+        }
+
         // built wood is a roof, loose wood is none: the lean-to's own 21 pieces, built and then all let loose where they are
         [Test]
         public void ABuiltLeanToIsARoofAndLooseWoodIsNone()
@@ -88,7 +100,7 @@ namespace GE.Survival.FireScene.Tests
         [Test]
         public void WhatMovesIsNoRoof()
         {
-            var at = new Vector3(0.1f, 0.1f, 0.1f); var g = Slab(-4f, 4f); Assert.IsTrue(new SnowOverhead(null).At(at), "a still slab"); Assert.IsFalse(new SnowOverhead(g.transform).At(at), "he himself, or what he carries");
+            var at = new Vector3(0.1f, 0.1f, 0.1f); var g = Slab(-4f, 4f); Assert.IsTrue(new SnowOverhead(null).At(at), "a still slab"); var box = g.GetComponent<BoxCollider>(); box.isTrigger = true; Physics.SyncTransforms(); Assert.IsFalse(new SnowOverhead(null).At(at), "a trigger: the wind boxes, an item's box"); box.isTrigger = false; Physics.SyncTransforms(); Assert.IsFalse(new SnowOverhead(g.transform).At(at), "he himself, or what he carries");
             var rb = g.AddComponent<Rigidbody>(); Physics.SyncTransforms(); Assert.IsFalse(new SnowOverhead(null).At(at), "a loose body"); rb.isKinematic = true; Assert.IsTrue(new SnowOverhead(null).At(at), "a body held still");
             g.AddComponent<Animator>(); Assert.IsFalse(new SnowOverhead(null).At(at), "a monster");
         }
