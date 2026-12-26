@@ -53,6 +53,8 @@ namespace GE.Survival.Hud.EditorTools
         static string KeyDrawn => DrawnIn("prompt key");
         static string WordDrawn => DrawnIn("prompt word");
         static string LineDrawn => DrawnIn("message");
+        // the hold's bar, as drawn
+        static bool BarDrawn => H.GetComponentsInChildren<Graphic>().Any(g => g.isActiveAndEnabled && (g.name == HudParts.PromptHold || g.transform.parent.name == HudParts.PromptHold));
         static string Drawn => $"[{KeyDrawn}] {WordDrawn} / line '{LineDrawn}'";
         static bool Plate(string key, string word) => KeyDrawn == key && WordDrawn == word;
         static IEnumerator MendStill(string name)
@@ -82,6 +84,10 @@ namespace GE.Survival.Hud.EditorTools
         {
             var search = CrashWatchSearch.I;
             var axe = Object.FindAnyObjectByType<WoodAxe>();
+            int uneven = 0, wood = 0, tree = 0, find = 0, thing = 0;
+            // smaller each time round; the snow over the ground is asked first, then let go
+            foreach (bool snow in new[] { true, false })
+            foreach (float room in new[] { clear, clear * 0.7f })
             for (float r = 14f; r < 90f; r += 3f)
             for (int k = 0; k < 24; k++)
             {
@@ -89,19 +95,22 @@ namespace GE.Survival.Hud.EditorTools
                 bool flat = true;
                 for (int j = 0; j < 16 && flat; j++)
                 {
-                    var q = On(p + Quaternion.Euler(0f, j * 45f, 0f) * Vector3.forward * (j < 8 ? clear * 0.5f : clear));
-                    flat = Mathf.Abs(q.y - p.y) < 0.35f && Mathf.Abs(O.Valley.Ground.SurfaceHeight(q.x, q.z) - q.y) < 0.2f;
+                    var q = On(p + Quaternion.Euler(0f, j * 45f, 0f) * Vector3.forward * (j < 8 ? room * 0.5f : room));
+                    flat = Mathf.Abs(q.y - p.y) < 0.35f && (!snow || Mathf.Abs(O.Valley.Ground.SurfaceHeight(q.x, q.z) - q.y) < 0.2f);
                 }
-                if (!flat) continue;
-                bool Far(Vector3 q) => new Vector2(q.x - p.x, q.z - p.z).magnitude > clear + 2f;
-                if (!Wood.W.Pieces.All(w => Far(w.Mid))) continue;
-                if (!axe.Trees.All(t => t == null || Far(t.At))) continue;
-                if (search && !search.Spots.All(s => Far(s.At))) continue;
-                if (FrozenDead.I && !FrozenDead.I.Bodies.All(b => Far(b.At))) continue;
-                if (Physics.CheckSphere(p + Vector3.up * 2.2f, 1.5f)) continue;
-                return p;
+                bool Far(Vector3 q) => new Vector2(q.x - p.x, q.z - p.z).magnitude > room + 2f;
+                if (!flat) uneven++;
+                else if (!Wood.W.Pieces.All(w => Far(w.Mid))) wood++;
+                else if (!axe.Trees.All(t => t == null || Far(t.At))) tree++;
+                else if (search && !search.Spots.All(s => Far(s.At)) || FrozenDead.I && !FrozenDead.I.Bodies.All(b => Far(b.At))) find++;
+                else if (Physics.CheckSphere(p + Vector3.up * 2.2f, 1.5f)) thing++;
+                else
+                {
+                    Log($"   open ground: {room:0.0} m of room, by the snow's own height {snow}");
+                    return p;
+                }
             }
-            Log("   no open ground found, he stays where he is");
+            Log($"   no open ground found, he stays where he is (uneven {uneven}, wood {wood}, trees {tree}, finds {find}, other things {thing})");
             return from;
         }
         static WoodPiece Piece(string kind, float cm, float len, Vector3 at, Vector3 dir)
@@ -204,7 +213,11 @@ namespace GE.Survival.Hud.EditorTools
             yield return StandAt(open, open + Vector3.forward * 6f + Vector3.up);
             yield return Kept(5);
             int r0 = Refused;
-            yield return GateInput.Click();
+            var loop = Object.FindAnyObjectByType<LoopRig>();
+            Log($"   the editor has the focus: {Application.isFocused}; the hold is given to the hands by the test, the game drops a click without the focus; a tree seen {(loop.Seen == null ? "none" : $"{loop.SeenM:0.0} m off")}");
+            loop.GateHold = true;
+            yield return Kept(0.1);
+            loop.GateHold = false;
             yield return Kept(0.3);
             Say(LineDrawn == "", $"row 3: no line: '{LineDrawn}'");
             Say(Refused > r0, $"row 3: the refusing sound stays ({Refused - r0})");
@@ -342,7 +355,7 @@ namespace GE.Survival.Hud.EditorTools
                 if (LineDrawn != "" && !lines.Contains(LineDrawn)) lines += $"'{LineDrawn}' ";
             }
             Say(fd.SearchT >= half, $"F held: the search runs ({fd.SearchT:0.00} s)");
-            Say(Plate("F", "searching") && H.State.PromptHold > 0.3f, $"row 15: in the middle of it: {Drawn}, the bar at {H.State.PromptHold:0.00}");
+            Say(Plate("F", "searching") && BarDrawn, $"row 15: in the middle of it: {Drawn}, the bar drawn {BarDrawn}");
             Say(lines == "", $"row 15: no line during the hold: {lines}");
             yield return MendStill("5_soldier_middle");
             yield return Until(() => fd.SearchT == 0f, 5);
@@ -380,11 +393,12 @@ namespace GE.Survival.Hud.EditorTools
             yield return BenchTry("row 16a, nothing with him", "lay the wood", false);
 
             // wood that it refuses
-            var bad = Piece("log", 18f, 0.6f, On(by + Vector3.right * 1.1f), Vector3.forward);
+            var bad = Piece("log", 10f, 0.45f, On(by + Vector3.right * 1.1f), Vector3.forward);
             yield return LookAt(bad.Mid);
             yield return GateInput.Tap(Key.F);
             yield return Kept(0.4);
             Log($"   a log in the arms: {Wood.Hands.Contains(bad)}; the bench would take it: {craftM.BenchPiece(bad, out var why)} ({why})");
+            Say(Wood.Hands.Contains(bad) && !craftM.BenchPiece(bad, out _), "he has wood in the arms that the bench refuses");
             int f0 = b.Filled;
             yield return BenchTry("row 16a, wood it refuses in the arms", "lay the wood", false);
             yield return MendStill("6_bench_refused_wood");
