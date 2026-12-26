@@ -32,3 +32,8 @@ metadata:
 - Ordered on paper: SYS-DAUGHTER-2 (Systems: foundry flow, what the player can do at each station, wall security, build order); Art told to show the loading yard, production order and security as built things, and to count plain cubes vs shaped pieces.
 
 **26 Dec DECIDED (director):** "study block technique later after the combined world" -> BLOCK-TECH-1 (coder paper study of chunked blocks) waits until the combined world is pushed.
+
+**26 Dec DECIDED (director):** "Compound size 250" and "higher daughter need different configuration. Not compound butbcould be more like fortress".
+- The walled compound is about 250 m across (low daughters, tiers 1 and 2, wide ground).
+- HIGH daughters (Lead reads this as tiers 3 and 4, steep ground) are a FORTRESS from the same blocks: tight, stacked, stepped up the slope. Still a working foundry with rail loading and security.
+- Lead's reading, not yet his word: steep landforms (Lone Hill, Wind Gap) take the fortress form instead of cut steps. Ordered: one fortress layout from Art; LD-FORTRESS-1 (footprint, slope rule, counts).
