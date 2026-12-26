@@ -1,4 +1,36 @@
-# Check: WATER-1 step A, he swims and never walks under water
+# Check: WATER-1 step A, the mends and seed 2 (Coder 4)
+
+**PASS WITH NOTES, not ready to merge.** The fall mend works and both seeds pass. One of the new mends is not shown to work at the place that needed it, and the old gates are still running.
+
+Checked 26 Dec at `ac76b3526` (game code `07ca85fa6`, gate `80839018b`), park read to add 406: the game code since `fcd68c07d`, the swim gate's changes, both passing logs, the seed 2 run with swimming off, the four red seed 2 runs, all ten stills. I ran no Unity.
+
+1. **"Now he swims off it" (fault 4) is not shown.** The mend marks him as swimming when his feet catch on the steep side of the ice. No passing run shows him leave a place where he was caught like that.
+   - In seed 2's 3 m drop he counts as swimming for 45 frames. His head never comes lower than 1.47 m over the water. A swimmer's head is at 0.50 m. So his feet hang about 0.33 m under the surface, the same depth as in the fault.
+   - The gate passes this, because it asks only "swimming True". No key is pressed there.
+   - The red runs failed at another place, a bank where he ended at (-96.4, 23). The gate now picks a different bank, (-101.0, 5.8). The old one was not walked again on the mended code, and the page does not say the bank changed.
+   - Owed: at the drop place on seed 2, hold W away from the ice, then W toward it. Both must end at the normal depth or out. Also walk the old bank once more.
+2. **The forced start on the two banks can hide a later fault.** It is fair for these two sides: the refusal is real, it is the same with swimming off, and it is printed. But it runs for any dry side where the slope rule refuses him, on any seed. If a later change made every bank refuse him, the gate would still pass. It should name the two sides, or go red on a third.
+3. **The log's words on those two sides are wrong.** They say "in after 0.6 s with 14 Space at a bank too steep for W", and the total says "went in over his chest on 12". He was placed in the water on two. The page has it right.
+4. **The fall rule asks only how deep the water is, not what he landed on.** Read from the code: a fall onto anything that stands over water deeper than 1 m, or onto the ice within one grid step of open water, also costs nothing. No run covers it.
+5. **"Proved by going in on every side" is too wide.** The 12 sides print no count of falls, and most of the Office's walks print 0, on ground and in water. The proof is four falls the water took on seed 1 (Space off the edge, the south channel, the way home, the 3 m drop) and one on seed 2 (the 3 m drop). That is enough for the claim.
+6. **It clashes with Coder 3's mends.** `survival/water-1` merges cleanly into `3c907c0f7`. Against `b9b50e217` it has one clash, in the gate file `CwProbe.cs`.
+
+**My old notes:**
+- 1 and 2 (the fall, the climb-down): mended. The Space jump off the ice edge, my own case, costs no health.
+- 3 (the landing thud): the page is corrected. By the code no landing is sent, so no thud and no dip. Nobody has listened.
+- 4 (the Office's list): answered. Rows 20 and 21 are map only. Row 1's turns are not walked, and the page says so. The way home was walked without the core.
+- 5 (cw30, cw39): on the list, still running.
+- 6 and 7 (game time, forced things on the stills): mended. All ten stills carry the line.
+
+**Holds up:** head and camera under water in 0 frames on both seeds. Seed 1: 12 of 12 sides in and out. Seed 2: 12 of 12 out, 10 walked in. No health lost. The flicker of fault 5 is gone in the drop: 22 counted falls became 1. The slope change does not touch dry land away from water.
+
+**Not proved:** the old gates before and after, the new water level test, a river, night, a full pack, a log, a sledge, the core in his hands.
+
+---
+
+## Older check
+
+### Check: WATER-1 step A, he swims and never walks under water
 
 **PASS WITH NOTES, not ready to merge.** The swimming does what the Lead ordered on seed 1. Note 1 is a bug to mend first, and four old gates are still running.
 
