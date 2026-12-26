@@ -294,6 +294,7 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    | 1200 s | 60, one fire | 0 | 45 of 2111 | 14 of 20, 4 to 5 min |
    | 1800 s (laid at dawn) | 60, one fire | 0 | 11 of 2146 | 15 of 20, 4 to 5 min |
 
+   **This table steps over a second fire with a wrong yes, on flat ground, with dawn 1350 to 1550 s off: up to 10 counts of the plain count, none with three states.**
    Flat 15 s margin, as the game now; the ruled 10 % changes the 550 s row as told, and the wrong no at 1200 s to 60.
    - **A fire laid at nightfall says "too soon" for the first 5 of the night's 10 minutes, in 14 of 20.** All of those fires did last. It is not "by day only", as this page said.
    - On the crash night the guard and the third state do nothing with the margin the game has now, and nothing was wrong there without them.
@@ -355,7 +356,7 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    | 600 s | 56 / 30 | 0 / 1171 | 0 / 823 |
    | 1200 s | 60 / 43 | 0 / 1144 | 0 / 804 |
 
-   Every wrong yes of the plain count is the one slope fire. "No wrong yes" of the milder guard holds only with the log mend: before it, 1 at 370 to 550 s, 2 at 600, 8 at 1200, in one fire. **So for a fire laid by day the milder guard says no wrongly in about two of three counts while the sticks burn**, not in one of eight. The Lead ruled on the 160 at 370 s and is told. The margin itself is not built yet: the game still has the flat 15 s.
+   Every wrong yes of the plain count in this table is the slope fire. **Not at every dawn (corrected 12-27): a second fire, on flat ground, says one with dawn 1350 to 1550 s off; this table steps over it.** "No wrong yes" of the milder guard holds only with the log mend: before it, 1 at 370 to 550 s, 2 at 600, 8 at 1200, in one fire. **So for a fire laid by day the milder guard says no wrongly in about two of three counts while the sticks burn**, not in one of eight. The Lead ruled on the 160 at 370 s and is told. The margin itself is not built yet: the game still has the flat 15 s.
 
    **THREE STATES (the Lead's reversible pick, 12-27; it goes to the director as a card). BUILT, NOT RUN YET.** It changes what the guard below does: when only the guard disagrees, the fire no longer says no.
    - Plain count yes and guard yes: "Lasts the night". Plain count no: "Will not last the night". **Plain count yes, guard no: "Still catching. Too soon to tell."** It ends when no stick under 5 cm burns there; then the plain count speaks.
@@ -374,7 +375,7 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    | 550 s | ruled | 0 | 33 / 7 | 860 (66 %) | 40 % |
 
    **Weak points.**
-   - (Not by day only, see READ THIS FIRST.) Two of three counts while the sticks burn say "not known yet": up to about five minutes after each laying with sticks. Most of those fires did last: of the 860 at 550 s the fire fell short in 39, all the slope fire.
+   - (Not by day only, see READ THIS FIRST.) Two of three counts while the sticks burn say "not known yet": up to about five minutes after each laying with sticks. Most of those fires did last: of the 860 at 550 s the fire fell short in 39, all the slope fire (at 550 s; a second fire, on flat ground, falls short with dawn 1350 to 1550 s off).
    - The wrong no that is left comes from the plain count itself, not from the guard: 33 to 66 of 1294.
    - "The sticks burn" is taken as the first 330 s here; the game asks for a burning stick. The same calm fires as before, with the log mend b153983fe; no wind, no four logs, no 47 cm fire yet.
    - Out of "too soon to tell" a yes needs the whole margin past dawn, as after a no. So at the very edge it can go from "too soon" to no though the count had not changed.
