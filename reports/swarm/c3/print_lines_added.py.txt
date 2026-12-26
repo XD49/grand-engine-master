@@ -1,0 +1,31 @@
+# local print lines for the swarm life gate's C3 (never committed)
+p='GrandEngine/Assets/_Survival/Swarm/Editor/SwarmGate.cs'
+raw=open(p,'rb').read(); crlf=b'\r\n' in raw; s=raw.decode('utf-8-sig').replace('\r\n','\n'); bom=raw.startswith(b'\xef\xbb\xbf')
+a='            SwarmSleeper.GateTake = true; float th = Time.time; while (!slp.Taken && Time.time - th < 4f) yield return null; SwarmSleeper.GateTake = false;\n'
+assert s.count(a)==1
+b='''            for (int c3k = 0; c3k < 8; c3k++) { C3Facts("before", rig, slp, pl, core); yield return null; }
+            var c3a = pl.transform.position + pl.transform.forward * 0.9f; c3a.y = host.Ground.SurfaceHeight(c3a.x, c3a.z) + 0.05f; var c3r = pl.transform.right * 0.35f;
+            var c3s = new List<GE.Survival.Fire.WoodPiece>(); for (int c3k = 0; c3k < 2; c3k++) { var o = pl.transform.forward * (0.15f * c3k); var q = W.W.MakeOf("stick", 2f, 0.7f, W.startWet, c3a + o - c3r, c3a + o + c3r); W.W.Pieces.Add(q); W.PlaceAt(q, c3a + o, c3r); c3s.Add(q); }
+            yield return Frames(20); for (int c3k = 0; c3k < 3; c3k++) { C3Facts("two sticks laid 0.9 m before him", rig, slp, pl, core); yield return null; }
+            int c3h = W.Hands.Count, c3n = W.W.Pieces.Count(q => c3s.Contains(q) && !q.Held && !q.Carried);
+            float th = Time.time; GateInput.Hold(UnityEngine.InputSystem.Key.F, true); int c3f = 0;
+            while (!slp.Taken && Time.time - th < 4f) { if (c3f++ % 10 == 0) C3Facts("F held " + (Time.time - th).ToString("0.00") + " s", rig, slp, pl, core); yield return null; }
+            GateInput.Hold(UnityEngine.InputSystem.Key.F, false); yield return Frames(4); bool c3real = slp.Taken;
+            Debug.Log($"SWARMB C3F the real F key held: core taken {c3real} after {Time.time - th:0.00} s; hands {c3h} -> {W.Hands.Count}; of the two sticks on the ground {c3n} -> {W.W.Pieces.Count(q => c3s.Contains(q) && !q.Held && !q.Carried)}; last word \\"{W.LastSay}\\"");
+            if (!slp.Taken) { th = Time.time; SwarmSleeper.GateTake = true; while (!slp.Taken && Time.time - th < 4f) yield return null; SwarmSleeper.GateTake = false; }
+'''
+s=s.replace(a,b)
+m='        static void Check(bool ok, string what) {'
+assert s.count(m)==1
+f='''        static void C3Facts(string when, SwarmRig rig, SwarmSleeper slp, Component pl, Vector3 core)
+        {
+            string hud = "no HUD"; foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb.GetType().Name == "GameHud")
+            { var st = mb.GetType().GetField("State").GetValue(mb); var ty = st.GetType(); object G(string n) => ty.GetField(n) != null ? ty.GetField(n).GetValue(st) : ty.GetProperty(n)?.GetValue(st); hud = $"key \\"{G("PromptKey")}\\" word \\"{G("PromptWord")}\\" hold {G("PromptHold")}"; }
+            var cam = Camera.main.transform; var cf = cam.forward; cf.y = 0f; var tc = core - cam.position; tc.y = 0f; var W = Object.FindAnyObjectByType<WoodFireRig>(); var a = W.Aimed;
+            Debug.Log($"SWARMB C3F frame {Time.frameCount} t {Time.time:0.00} [{when}]: core {Flat(core - pl.transform.position):0.00} m off, {Vector3.Angle(cf, tc):0.0} deg off the aim, aimed {slp.Aimed}, hold {slp.TakeHold:0.00} s; new HUD on (old off) {GE.Survival.Core.OldHud.Off}, prompt drawn: {hud}; old line: last word \\"{W.LastSay}\\", still shown \\"{W.SayNow}\\"; wood aimed {(a != null ? a.Name + $" {Flat(a.Mid - pl.transform.position):0.00} m" : "none")}");
+        }
+'''
+s=s.replace(m,f+m)
+s=s.replace('using System.IO;\n','using System.IO;\nusing System.Linq;\n',1) if 'using System.Linq;' not in s else s
+s=s.replace('t0 > 2000)','t0 > 3000)')
+open(p,'wb').write((b'\xef\xbb\xbf' if bom else b'')+(s.replace('\n','\r\n') if crlf else s).encode('utf-8')); print('patched')
