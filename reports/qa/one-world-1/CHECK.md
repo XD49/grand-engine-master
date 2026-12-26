@@ -1,4 +1,32 @@
-# Check: ONE-WORLD-1, the six mends, survival/sleeper-1-read at b9b50e217 (Coder 3)
+# Check: ONE-WORLD-1, the five reruns on the mends, survival/sleeper-1-read at 321f8f238 (Coder 3)
+
+**PASS WITH NOTES. The ONE push may go.** The five gates ordered in add 402 are all rerun, and no log shows a game fault that is proved. The 619.9 s load stays open, and the Lead wants it proved before the director plays (add 449).
+
+Checked at `321f8f238`, 26 Dec, park read to add 449: the code since `b9b50e217`, the page's two new sections, all 24 `rerun_*` files and the restart gate's own code. I ran no Unity.
+
+1. **OPEN: the 619.9 s load (seed 3 run 4) could still be the game's fault.** The file gives no clock times inside the load. The same run was slow all through: 77.5 s for the first scene, 77.2 s for the first restart. That fits a loaded PC and does not prove it.
+2. **In that run the second fresh start was not checked at all.** The gate gave up before the scene came in. 78 checks pass in every green run, 57 in this one. The page says the wait ran out, but not that the checks after it are missing.
+3. **One of that run's two red lines is not explained on the page.** It came BEFORE the restart: "he lies 0.94 m from where he fell". The gate allows 0.5 m. The other 28 deaths that the gate read in time give 0.00 to 0.44 m. A long frame may explain it; nobody has shown that.
+4. **The axe walk on the page is not the walk in the file.** The page says 50 m at 20 s, 25 m at 40 s and 7 m at 50 s. `rerun_cw19_seed3.txt` says 53.6, 32.0 and 19.8 m, and 5.3 m at 60 s. The page's numbers must come from another run, whose file I did not find on the branch. The conclusion holds in both: the old 60 s wait was too short.
+5. **The page counts 61 blacks; the files hold 50.** That is 15 first and 29 restart blacks in the thaw-raid runs, and 6 first blacks in the night and sound runs. The four over 90 s and the range 9.0 to 57.2 s are right.
+6. **The files are cut to the gate's and the crash world's own lines.** So they cannot show whether an exception was thrown. The page makes no claim about exceptions for this round.
+
+**Holds up:**
+- Since `b9b50e217` only `CwProbe.cs` in the Editor folder changed, besides the page and the result files. No game code differs.
+- `survival/sleeper-1` is still `3c907c0f7`, and the push is a plain step forward from it.
+- Thaw, raid, death, restart: 13 of 15 pass. The other 29 restarts took 13.2 to 77.2 s.
+- Seed 1 run 2 is the gate's timing. The restart began 3.9 s after the line, and the new scene was in before the gate read "2 s after the fall". So its four red lines read the new world. All its later checks pass.
+- Axe seed 3, cw22 and sound pass. cw16+17 ends with exit 0.
+- Night: seeds 1, 2, 3 and 13 pass. Seed 7 has the one red line the page quotes, the accepted case at the hull wall.
+- My six notes on `b9b50e217` are on the page and are told correctly.
+
+**Not proved:** the cause of the 619.9 s load; the real cursor lock, mend 4 with far wood and mend 5 in a dive (Office's window). Notes 1 and 4 of the last check come in their own commit after this push.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, the six mends, survival/sleeper-1-read at b9b50e217 (Coder 3)
 
 **PASS WITH NOTES.** All six mends are in the code and do what the page says; one case of the cursor mend is missed. I found nothing in them that should stop the push. The Lead's own condition still stands: five gates to rerun on this commit first (add 402).
 
