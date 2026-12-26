@@ -95,7 +95,7 @@ Lone Hill is the hard case. This is a good one. On two of the four on seed 1, my
 **What the 800 m patrol circle then means:** it is not the biome. It is her reach outside it.
 
 - I would keep counting it **from her middle.** At 250 m her outer stations stand 125 m out, so patrols go 675 m past her edge.
-- Counted from her edge it would reach home. Home may be 900 m from her middle, so only 775 m from her nearest station. Then home would need to be 1050 m away.
+- Counted from her edge it would reach home. Home may be 900 m from her middle, so only 775 m from her nearest station. Then home would need to be 1025 m away, to keep today's 100 m to spare.
 - Two daughters may stand 900 m apart, middle to middle. Their outer stations are then 650 m apart. Their dirty snow does not touch, their patrols do.
 - Within 1 km of home, 15 % of the ground is patrolled on the middle seed, 46 % at worst.
 
