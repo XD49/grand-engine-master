@@ -9,6 +9,7 @@ namespace GE.Survival.Core
     public sealed class WaterSettings : ScriptableObject
     {
         [Tooltip("water.knee: in water deeper than this the bed's slope does not stop him, share of his height")] [Range(0.05f, 0.6f)] public float knee = 0.28f;
+        [Tooltip("water.waist: a fall into water deeper than this hurts nothing, share of his height (SYS-WATER-1: his own rule)")] [Range(0.2f, 0.85f)] public float waist = 0.55f;
         [Tooltip("water.swim_from: deeper than this he swims, share of his height. He also floats this deep, so nothing jumps when he starts")] [Range(0.4f, 0.85f)] public float swimFrom = 0.72f;
         [Tooltip("water.stand_from: swimming, he stands again when it is shallower than this, share of his height (keep it under swim_from)")] [Range(0.3f, 0.85f)] public float standFrom = 0.67f;
         [Tooltip("water.swim_ms: how fast he swims, m/s")] [Range(0.1f, 3f)] public float swimMs = 0.8f;

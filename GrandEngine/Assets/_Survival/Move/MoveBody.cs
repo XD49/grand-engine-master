@@ -35,7 +35,8 @@ namespace GE.Survival.Move
         public bool NearFire;             // the refill runs faster (read only)
         float fallTop = float.NaN, fallGround = float.NaN; Vector3 fallLastP = new Vector3(float.NaN, 0f, 0f);
         /* FALL-1: a drop landed: the drop, m; the loose snow under the landing, m; the hurt by the fall rules */
-        public event System.Action<float, float, float> Fell; public float LastDropM { get; private set; } public float LastFallHurt { get; private set; } public int Falls { get; private set; }
+        public event System.Action<float, float, float> Fell; public float LastDropM { get; private set; } public float LastFallHurt { get; private set; } public int Falls { get; private set; } /// <summary>falls the water took (the gate reads it)</summary>
+        public int WaterFalls { get; private set; }
         float workHold, warmth = 100f, refillWait, lastY = float.NaN; // STAM-2: the refill delay left
         float IStamina.Value => Stamina;
         float IStamina.Max => Settings ? Settings.stamina.max : 100f;
@@ -232,6 +233,8 @@ namespace GE.Survival.Move
             if (!w.Grounded) { float top0 = float.IsNaN(fallGround) ? p.y : Mathf.Max(p.y, fallGround); fallTop = float.IsNaN(fallTop) ? top0 : Mathf.Max(fallTop, p.y); return; }
             fallGround = p.y;
             if (float.IsNaN(fallTop)) return;
+            // WATER-1: water deeper than his waist takes the fall: no landing, no hurt (he fell 4 m to the bed off thin ice)
+            if (w.CanSwim && (w.Swimming || w.Ground is IWaterGround wg && wg.WaterDepth(p.x, p.z) > WaterSettings.Live.waist * w.Settings.height)) { fallTop = float.NaN; WaterFalls++; return; }
             float drop = fallTop - p.y; fallTop = float.NaN; if (drop < 0.5f || Settings == null) return;
             float loose = LooseUnder(p.x, p.z), hurt = Settings.fall.Hurt(drop, loose);
             LastDropM = drop; LastFallHurt = hurt; Falls++; Fell?.Invoke(drop, loose, hurt);

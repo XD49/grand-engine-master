@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Water
   m_EditorClassIdentifier: GE.Survival.Core::GE.Survival.Core.WaterSettings
   knee: 0.28
+  waist: 0.55
   swimFrom: 0.72
   standFrom: 0.67
   swimMs: 0.8
