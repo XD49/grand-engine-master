@@ -71,6 +71,13 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void K76(Key k, bool down) { if (down) In64.Down.Add(k); else In64.Down.Remove(k); }
         // the crosshair onto a point by mouse moves only: yaw by FollowCamera's own rule (Yaw += dx * sens); the elevation's sign learnt from its first move
         static string aimNote76 = "";
+        static int ArcN76()
+        {
+            var pt = CrashWatchPatrol.I; var c = Camera.main; if (!pt || !pt.Gun || !c) return 0; var me = Me76; var f = Vector3.ProjectOnPlane(c.transform.forward, Vector3.up).normalized; int n = 0;
+            foreach (var d in pt.Gun.TargetsNear(me + Vector3.up * 0.8f, pt.Gun.axeReachM + 1f)) { var to = d.Flat - new Vector3(me.x, 0f, me.z); if (to.magnitude <= pt.Gun.axeReachM && Vector3.Angle(f, to) <= pt.Gun.axeConeDeg * 0.5f) n++; }
+            return n;
+        }
+        static int arcAtPress76, tries76;
         static IEnumerator Aim76(Vector3 at)
         {
             var fc = T ? T.Camera : null; aimNote76 = "no camera"; if (!fc) yield break; float sens = Mathf.Max(1e-4f, fc.Settings.mouseSens); float k = 0f; float ey = 0f, ee = 0f;
@@ -108,7 +115,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float seen = Time.time - d0; while (Time.time - d0 < seen + diveAfter) yield return null;
                 atDive = $"W held, then Left Ctrl: the dive seen {(MoveAct.I && MoveAct.I.Now == MoveAct.Act.Dive || MoveAct.I && MoveAct.I.Now == MoveAct.Act.Prone ? "" : "NOT ")}going; {seen:0.000} s from Ctrl to the dive state; LMB pressed {Time.time - d0:0.000} s after Ctrl; {Act76()}; {Arc76()}";
             }
-            float t0 = Time.time; In64.Buttons = 1;
+            arcAtPress76 = ArcN76(); float t0 = Time.time; In64.Buttons = 1;
             var rows = new List<string>(); int sw0 = DigI76("Swings"), st0 = DigI76("Strikes"), mh0 = CrashWatchPatrol.I ? CrashWatchPatrol.I.AxeMachineHits : 0;
             while (Time.time - t0 < 1.5f)
             {
@@ -120,6 +127,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             In64.Buttons = 0; K76(Key.W, false); K76(Key.LeftCtrl, false);
             yield return Seconds(1.5f); keep76 = false; ear76 = false;
             if (dived) Say($"  {name}: THE DIVE: {atDive}");
+            Say($"  {name}: machines IN the arc at the press: {arcAtPress76}{(arcAtPress76 == 0 ? " (NOT VALID as a strike on a machine)" : "")}");
             Say($"  {name}: WHILE LMB WAS HELD (game s from the press): {(rows.Count == 0 ? "no swing and no strike counted" : string.Join(" / ", rows))}");
             Say($"  {name}: AFTER (1.5 s after the release): {Dig76s()}; {Swarm76()}; {Act76()}");
             Say($"  {name}: sounds that started ({heard76.Count}): {(heard76.Count == 0 ? "none" : string.Join(" / ", heard76.Take(20)))}");
@@ -165,8 +173,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     if (fd > 25f) { var off = new Vector3(me.x - far.At.x, 0f, me.z - far.At.z).normalized; var at = far.At + off * 12f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
                         Say($"  B: the nearest standing tree is {fd:0.0} m away: FORCED: placed 12 m from it, facing it"); yield return Place76(at, yaw); me = Me76; fd = new Vector2(far.At.x - me.x, far.At.z - me.z).magnitude; }
-                    Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 1 m up");
-                    yield return Aim76(far.At + Vector3.up * 1f); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
+                    Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 3 m up");
+                    yield return Aim76(far.At + Vector3.up * 3f); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
                     yield return Snap55("B_far_wood", $"B: {Cross76()}");
                 }
                 // C and D: machines
@@ -179,10 +187,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                     var m = Machine76();
                     if (m == null) { Say($"  {names[i]}: NO LIVING MACHINE: not run"); continue; }
                     var c = new Vector3(m.Value.x, 0f, m.Value.z); me = Me76; var off = (new Vector3(me.x, 0f, me.z) - c); off.y = 0f; off = off.sqrMagnitude < 0.01f ? Vector3.back : off.normalized;
-                    var at = c + off * 1.6f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
-                    Say($"  {names[i]}: the nearest machine at ({c.x:0.0}, {c.z:0.0}); FORCED: placed 1.6 m from it, facing it");
+                    var at = c + off * (dives[i] >= 0f ? 1.0f : 1.6f); float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
+                    Say($"  {names[i]}: the nearest machine at ({c.x:0.0}, {c.z:0.0}); FORCED: placed {(dives[i] >= 0f ? 1.0f : 1.6f):0.0} m from it, facing it");
                     yield return Place76(at, yaw, 0.3f); var now = Machine76(); yield return Aim76((now ?? m.Value) + Vector3.up * 0.5f); Say($"  {names[i]}: the aim {aimNote76}");
                     yield return Swing76(names[i], dives[i]);
+                    if (arcAtPress76 == 0 && dives[i] >= 0f && tries76 < 2) { tries76++; Say($"  {names[i]}: no machine in the arc at the press: again (try {tries76 + 1} of 3)"); i--; yield return Seconds(1f); continue; }
+                    tries76 = 0;
                     yield return Snap55($"{names[i].Substring(0, 2).Trim(',')}_machine", $"{names[i]}: {Cross76()}");
                     yield return Seconds(2f);
                 }
