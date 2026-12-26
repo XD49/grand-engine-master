@@ -6,7 +6,11 @@ Seed 1 is left out. It holds 23, because its tier 2 has room for five and not si
 
 "Lead" and "LD" (Level Designer) are our own picks, and each can be undone. The older count, with six daughters in each tier, is in this file's history at `c2f27edc7`.
 
-**This is the new placement.** The last one broke two of our own rules, lines 5 and 6. Both hold now on all 49 seeds, and no rule had to be eased for it.
+**This is the new placement.** The last one broke two of our own rules, lines 5 and 6. The Cut's distance and the 1.5 steps now hold on all 49 seeds. They cost no seed, so a looser step than 1.5 would save none.
+
+**What the mend costs:** 123 daughters on weaker ground, not 113, and 39 without rail, not 34.
+
+**Do not use the older numbers.** Every count of the version `7ad5fbec7` was made on the old placement: the walks, the forms, the rail and the distances. All of them are replaced below, except the lines marked "old count".
 
 ![The 24 daughters, seed 29](places_map.png)
 
