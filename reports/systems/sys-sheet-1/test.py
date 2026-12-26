@@ -116,7 +116,7 @@ ok("Crafting: the cloth is the number of the tab Finds",[r[7] for r in rc if r[6
 ok("Crafting: one recipe has one place, one count and one time",all(len({tuple(r[3:6]) for r in rc if r[0]==k})==1 for k in {r[0] for r in rc}) and len({r[3] for r in rc})==len({r[0] for r in rc})==4)
 sheetneed={r[0]:load_workbook("sheet_v1.xlsx",data_only=True)[CP.TAB][f"H{CE.rows_at()['item']+i}"].value for i,r in enumerate(it)} if 1 else 0
 ok("Crafting: needed for all four, added again",all(abs(sheetneed[k]-sum(float(r[7]) for r in rc if r[6]==k and r[2]!="no_coat"))<1e-9 for k in ids),{k:v for k,v in sheetneed.items() if v})
-ok("Crafting: the three files say what the sheet says, five plain signs only",all([r for r in csv.reader(open(f"../craft-1/{f}.csv",encoding="utf-8"))]==t and not [1 for r in t for c in r if "," in c or '"' in c] for f,t in QC.items()))
+ok("Crafting: the four files say what the sheet says, five plain signs only",all([r for r in csv.reader(open(f"../craft-1/{f}.csv",encoding="utf-8"))]==t and not [1 for r in t for c in r if "," in c or '"' in c] for f,t in QC.items()))
 r5=CE.rows_at()["rec"]; w7=gear(TMP+"/g6.xlsx",{f"{CP.TAB}!H{r5+5}":8,f"{CP.TAB}!E{CE.rows_at()['drop']}":10}); pk=G0+[x["key"] for x in GP.ITEMS].index("pick")
 ok("Crafting: a price or a drop changed there moves the tab Gear tier 1 too, and its counts still agree",w7[f"E{pk}"].value==8 and w7[AT["sm"]].value==math.floor(N["check.raid_total"]/10) and same(w7),[w7[f"E{pk}"].value,w7[AT["sm"]].value])
 w8=gear(TMP+"/g7.xlsx",{CP.TAB+"!"+CP.AT["metal"] if hasattr(CP,"AT") else CP.TAB+"!D37":10}); ok("Crafting: 10 metal in the plane takes away the low wreck trip of the dearest way",same(w8) and show(w8)[1]==[7,2,0,10],show(w8))

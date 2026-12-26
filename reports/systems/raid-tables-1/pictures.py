@@ -53,7 +53,7 @@ def page_c():
     def bar(y,a,b,c,t,s=""): return f'<rect x={X(a)} y={y} width={X(b)-X(a)} height=54 fill={c} /><text x={X(a)+12} y={y+24} style="fill:#fff">{t}</text><text x={X(a)+12} y={y+45} style="fill:#dfe5e8;font-size:16px">{s}</text>'
     g="".join(f'<text x={X(m)} y=318 text-anchor=middle>{m}</text>' for m in range(0,33,4))
     svg=f'<svg width=1800 height={H}><rect x={X(20)} y=0 width={X(32)-X(20)} height=290 fill=#0c1013 /><text x={X(20)+12} y=24>DARK</text><text x={X(0)} y=24>DAY</text>'+bar(40,2,4,"#8a3f38","Raid","84 bodies")+bar(40,4,22,"#46606e","The bodies lie there","4 of them hold a machine's part. The charger's part comes on top")+bar(120,7,20,"#a8612a","2 scavengers strip them, one body in 30 s each","52 bodies by dark, if he does not fight them")+bar(200,22,23.6,"#6b5a86","Hauler","")+f'<text x={X(23.6)+12} y=232>takes the rest in under 2 minutes</text>'+g+f'<text x={X(30)} y=318 text-anchor=middle>minutes</text></svg>'
-    return f"""{CSS}<h1>The dead: the bodies are the loot</h1><div class=g style="margin-top:8px">Counted, not played. Orange = Systems' stand-ins. That the loot lies until night is not confirmed by the director.</div>
+    return f"""{CSS}<h1>The dead: the bodies are the loot</h1><div class=g style="margin-top:8px">Counted, not played. Orange = Systems' stand-ins. The loot lies until night, decided on 26 December.</div>
 <h2>One day after a raid in the morning, as long as today's</h2>{svg}
 <h2>Who comes for the loot</h2><div class=r>
 <div class=c><b>The player</b><div class=t>He walks over a part and has it.</div><div class="t g">A raid ends only when he escapes. So he picks up during the raid, or he comes back.</div></div>

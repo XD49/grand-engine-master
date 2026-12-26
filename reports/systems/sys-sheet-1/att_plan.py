@@ -36,7 +36,7 @@ T={ATT:[
 DEAD:[
 ("1. The bodies",[
  (None,"A killed machine does not vanish. Its body is the loot","yes","",D,"Decided on 26 December. Today a body sinks away after 8 seconds."),
- (None,"The loot lies until","night","",O,"His words were 'loot stay until day'. Night is the Lead's reading. Scavengers by day do not fit it, so both are asked."),
+ (None,"The loot lies until","night","",D,"Decided on 26 December, when the hauler takes it. Whether scavengers may take some by day is still asked."),
  ("dead.most","Bodies the game keeps at once, at most",384,"bodies",S,"The drawing limit in the code today. The count of what the game can hold is not back yet (CORPSE-COUNT-1)."),
  (None,"Over that, the oldest body goes first, but its part stays lying","yes","",S,"So a long raid never eats the loot.")]),
 ("2. The hauler: a colossus that collects the bodies",[

@@ -1,0 +1,4 @@
+name,what,number,unit,status
+craft.near_m,A material this near the bench counts / loose or in a chest,5,m,stand-in
+craft.in_chests,What lies in a chest that near counts too,yes,,decided
+craft.chest_places,Places in one chest,20,places,stand-in

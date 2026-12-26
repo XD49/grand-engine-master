@@ -9,7 +9,7 @@ The table stands in the [Balance sheet v1](https://docs.google.com/spreadsheets/
 1. **Two rules work against each other.** A raid ends only when he escapes, so he must run away from his loot. He picks up during the fight, or he comes back later.
 2. **We do not know how many bodies the game can hold.** 384 is the drawing limit in the code today. The count (CORPSE-COUNT-1) is not back.
 3. **The new curve makes more bodies.** A siege of 3 minutes sends 203 machines. Two such fights pass 384.
-4. **How long the loot lies is not confirmed.** The director said "loot stay until day". Night is the Lead's reading. My scavengers also take loot by day, which that reading does not allow. See question 1.
+4. **Loot lies until night.** The director decided it on 26 December. My scavengers take some of it by day. He has not said yes or no to that. See question 1.
 5. **Scavengers could become a chore.** After every fight he must guard the field or lose parts.
 6. **Neither machine exists.** The hauler and the scavenger have no model, no moves and no sound.
 7. **"Hauler" is now two machines.** The big raid machine has the same name. One needs a new one.
@@ -65,7 +65,7 @@ The most bodies at once is not a question of taste. CORPSE-COUNT-1 will give it.
 
 ## Questions for the director
 
-1. **Does the loot lie until night, or until the next day? And may scavengers carry it off by day?** The Lead read "loot stay until day" as nothing carried off by day. With my numbers the scavengers take 52 of 84 bodies by dark, if he does not fight them. He also said that scavengers come and try to loot, and that they must be fought. My pick: until night, and scavengers may take it by day, because then there is something to fight for. The first half is already on the CRAFT-1 card.
+1. **May scavengers carry loot off by day?** The first half of this question is answered: loot lies until night. With my numbers the scavengers take 52 of 84 bodies by dark, if he does not fight them. He also said that scavengers come and try to loot, and that they must be fought. My pick: yes, because then there is something to fight for.
 2. **Can he fight the hauler?** Nothing is decided. My pick: no, not in tier 1. He hides and watches it.
 3. **Does a taken daughter foundry stay taken?** My pick: yes.
 

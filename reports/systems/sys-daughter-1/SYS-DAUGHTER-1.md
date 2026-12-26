@@ -147,7 +147,7 @@ It goes to the one place with the most bodies, if 20 or more lie there. It takes
 
 ### How long is loot safe?
 
-He said "loot stay until day". That can be read in three ways. This is the time from the end of the fight until the hauler starts, for 84 bodies:
+**He chose A, until night, on 26 December.** Before that he had said "loot stay until day", which can be read in three ways. This is the time from the end of the fight until the hauler starts, for 84 bodies:
 
 | The fight ends | A. Until night | B. Until day | C. Until the next night |
 |---|---|---|---|
@@ -204,7 +204,7 @@ New ones:
 
 Asked before on [THE-DEAD-1](../raid-tables-1/THE-DEAD-1.md), so they need only one answer:
 
-9. **Until night, until day, or until the next night? And may scavengers take loot by day?** My picks: until night, and yes.
+9. **May scavengers take loot by day?** My pick: yes. That loot lies until night is answered: yes, on 26 December.
 10. **Can he fight the hauler?** My pick: not in tier 1.
 11. **Does a taken daughter stay taken?** My pick: yes, for the whole game.
 
