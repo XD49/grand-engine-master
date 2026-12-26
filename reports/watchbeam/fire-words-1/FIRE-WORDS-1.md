@@ -194,6 +194,26 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    - **The slow single step is not one event.** The longest steps are 2.51, 8.60, 2.76, 1.16 and 2.82 ms: in four of five runs one step alone breaks 2.5 ms, so giving the count less of a frame cannot mend it.
    - **Check 7, runs 1 and 4: too gloomy.** At half power the first words were "Will not last the night", and those fires burnt 12 and 20 min past dawn. That is the safe side, but it is wrong.
 
+   **THE FLIP, CAUSE FOUND (two logs burnt alone to the end, code 0e72c4671, one run of eight fires; `facts/two_logs_run1.txt`).** Weak points first:
+   - **The count can be wrong by ten times when a log rolls.** At 6 m/s, two logs laid as the gate lays them: the count said 61.8 min with the logs 11 cm apart, then they rolled to 1 m apart and the fire was out after 6.0 min. This one kills him.
+   - 3 of 8 fires were counted too long (over 10 % and 15 s) at some time. The second one: 7.0 min said, 5.2 real, with the logs 47 cm apart and no roll of the logs seen. **That one is not explained yet.** The third: 32 min said, 28 real, two hours into a calm burn.
+   - The gate's own hint "not the wood's move" compares with one sample before only (up to 60 s), so the 11 jumps it did not give to the wood are not all explained.
+   - One run. Nothing is mended.
+
+   **The cause.** A 20 cm log does not keep its own flame: it needs 1.08 kW, and most of that must come from the other log. The heat between them falls fast with the gap. The fire rule run alone (outside Unity, `facts/two_logs_map.txt`) gives the edge, two logs on six sticks in a calm:
+
+   | gap at the near end | the fire lasts |
+   |---|---|
+   | 0 to 6 cm | 146 to 187 min |
+   | 13 cm | 93 to 11 min, by how far the far ends lie apart |
+   | 16 cm or more | 10 min (the sticks' own life), 23 to 55 min if the far ends are within 20 cm |
+
+   The real burns agree: 12.8 cm apart, out after 10.5 min (said 10.2); close together 161 and 165 min; a pair laid 40 cm apart rolled together after 3 min and lasted 166 (said 10.2 at first), and one at 6 m/s did the same: said 5.7, real 130. **So both answers of the five burns were right for the wood as it lay at that moment.** At the great jumps (minutes to hours, or back) the count of the same moment with the wood put back where it lay before gave the old answer again. The wood moves most while the sticks under the logs burn: one pair went from 3 to 24 cm in 6 s and was back at 0.4 cm 90 s later.
+
+   **What follows for the mend.** No share of the time can cover this: the fall is ten times. The open question is a safety gap: say "Lasts the night" only if the count still reaches dawn with the wood set a few cm further apart. A run on 36 new fires tries 4, 6, 8 and 12 cm.
+
+   **The slow step, measured one by one (233 thousand steps of 2,650 counts, up to 11 pieces).** The middle step takes 0.04 ms; 17 took over 2.5 ms, the longest 10.3. The processor really worked in them, so nothing else on the computer took the time. All of it sits in one part of the step, the heat passed between pieces. In the five longest (8.7 to 10.3 ms) memory was collected in that step. The twelve of 2.5 to 4.6 ms had no finished collection. The size of the fire does not matter: 2 pieces took 3.2 ms. My reading, not proved: that part asks for a little memory each step (a sort), and that starts the clean-up. The next run measures the bytes, and the same steps without the sort.
+
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
    by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
    A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
@@ -291,7 +311,7 @@ That is by reading the code, not by running them.
 
 ## Still to come
 
-The cause of the over 130 min on two logs; the 8.6 ms step; the share, margin and hold built and shown on new runs; checks 4 and 7 set to the game's wood life; how often the words turn at x3.
+The mend for logs that roll; the 47 cm fire counted 7.0 for 5.2 min; the mend for the slow step; the share, margin and hold built and shown on new runs; checks 4 and 7 set to the game's wood life; how often the words turn at x3.
 
 Facts: `facts/tests_2.txt` (with the commits of fw_t1 and fw_t3), `walk_night_2.txt`, `walk_low_2.txt`, `gate_095_run1..5.txt`, `gate_old_26min.txt`.
 `gate_095_run1..5.txt` are from 19c2117a0. The other files without `_2` belong to 8619e6590.

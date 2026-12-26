@@ -1,0 +1,561 @@
+LOOPC ok: as in the game: wood lasts x3.0; two logs of 20 cm, 1.0 m, on six sticks of 2.5 cm
+LOOPC TWO wind 0, close (3 cm): 22 s, 48.8 kW, 8 flaming, gap 1.1 cm, the count 9078 s
+LOOPC TWO wind 0, apart (40 cm): 22 s, 48.8 kW, 8 flaming, gap 40.2 cm, the count 609 s
+LOOPC TWO wind 0, as the gate lays them, 1: 22 s, 40.1 kW, 8 flaming, gap 12.8 cm, the count 610 s
+LOOPC TWO wind 0, close (3 cm): 25 s, 48.7 kW, 8 flaming, gap 1.1 cm, the count 9075 s
+LOOPC TWO wind 0, apart (40 cm): 25 s, 48.7 kW, 8 flaming, gap 41.6 cm, the count 606 s
+LOOPC TWO wind 0, as the gate lays them, 1: 25 s, 39.9 kW, 8 flaming, gap 12.8 cm, the count 607 s
+LOOPC TWO wind 0, close (3 cm): 28 s, 48.5 kW, 8 flaming, gap 1.1 cm, the count 9072 s
+LOOPC TWO wind 0, apart (40 cm): 28 s, 48.5 kW, 8 flaming, gap 41.6 cm, the count 603 s
+LOOPC TWO wind 0, as the gate lays them, 1: 28 s, 39.8 kW, 8 flaming, gap 12.8 cm, the count 604 s
+LOOPC TWO wind 0, close (3 cm): 31 s, 48.3 kW, 8 flaming, gap 1.1 cm, the count 9069 s
+LOOPC TWO wind 0, apart (40 cm): 31 s, 48.3 kW, 8 flaming, gap 43.0 cm, the count 600 s
+LOOPC TWO wind 0, as the gate lays them, 1: 31 s, 39.6 kW, 8 flaming, gap 12.8 cm, the count 601 s
+LOOPC TWO wind 0, close (3 cm): 34 s, 48.1 kW, 8 flaming, gap 0.7 cm, the count 9067 s
+LOOPC TWO wind 0, apart (40 cm): 34 s, 48.1 kW, 8 flaming, gap 43.0 cm, the count 597 s
+LOOPC TWO wind 0, as the gate lays them, 1: 34 s, 39.5 kW, 8 flaming, gap 12.8 cm, the count 598 s
+LOOPC TWO wind 0, close (3 cm): 37 s, 48.0 kW, 8 flaming, gap 0.7 cm, the count 9068 s
+LOOPC TWO wind 0, apart (40 cm): 37 s, 48.0 kW, 8 flaming, gap 44.9 cm, the count 594 s
+LOOPC TWO wind 0, as the gate lays them, 1: 37 s, 39.3 kW, 8 flaming, gap 12.8 cm, the count 595 s
+LOOPC TWO wind 0, close (3 cm): 40 s, 47.8 kW, 8 flaming, gap -0.1 cm, the count 9054 s
+LOOPC TWO wind 0, apart (40 cm): 40 s, 47.8 kW, 8 flaming, gap 44.0 cm, the count 591 s
+LOOPC TWO wind 0, as the gate lays them, 1: 40 s, 39.1 kW, 8 flaming, gap 12.8 cm, the count 592 s
+LOOPC TWO wind 0, close (3 cm): 43 s, 47.6 kW, 8 flaming, gap -0.1 cm, the count 9051 s
+LOOPC TWO wind 0, apart (40 cm): 43 s, 47.6 kW, 8 flaming, gap 44.0 cm, the count 588 s
+LOOPC TWO wind 0, as the gate lays them, 1: 43 s, 39.0 kW, 8 flaming, gap 12.8 cm, the count 589 s
+LOOPC TWO wind 0, close (3 cm): 46 s, 47.5 kW, 8 flaming, gap -0.1 cm, the count 9048 s
+LOOPC TWO wind 0, apart (40 cm): 46 s, 47.5 kW, 8 flaming, gap 44.0 cm, the count 585 s
+LOOPC TWO wind 0, as the gate lays them, 1: 46 s, 38.8 kW, 8 flaming, gap 12.8 cm, the count 586 s
+LOOPC TWO wind 0, close (3 cm): 49 s, 47.3 kW, 8 flaming, gap -0.1 cm, the count 9045 s
+LOOPC TWO wind 0, apart (40 cm): 49 s, 47.2 kW, 8 flaming, gap 46.3 cm, the count 582 s
+LOOPC TWO wind 0, as the gate lays them, 1: 49 s, 38.7 kW, 8 flaming, gap 12.8 cm, the count 583 s
+LOOPC TWO wind 0, close (3 cm): 52 s, 47.1 kW, 8 flaming, gap -0.1 cm, the count 9042 s
+LOOPC TWO wind 0, apart (40 cm): 52 s, 47.0 kW, 8 flaming, gap 46.2 cm, the count 579 s
+LOOPC TWO wind 0, as the gate lays them, 1: 52 s, 38.5 kW, 8 flaming, gap 12.8 cm, the count 580 s
+LOOPC TWO wind 0, close (3 cm): 55 s, 47.0 kW, 8 flaming, gap 0.1 cm, the count 9039 s
+LOOPC TWO wind 0, apart (40 cm): 55 s, 47.0 kW, 8 flaming, gap 45.4 cm, the count 576 s
+LOOPC TWO wind 0, as the gate lays them, 1: 55 s, 38.4 kW, 8 flaming, gap 12.8 cm, the count 577 s
+LOOPC TWO wind 0, close (3 cm): 58 s, 46.8 kW, 8 flaming, gap 0.2 cm, the count 9044 s
+LOOPC TWO wind 0, apart (40 cm): 58 s, 46.8 kW, 8 flaming, gap 41.8 cm, the count 573 s
+LOOPC TWO wind 0, as the gate lays them, 1: 58 s, 38.2 kW, 8 flaming, gap 12.8 cm, the count 574 s
+LOOPC TWO wind 0, close (3 cm): 61 s, 46.6 kW, 8 flaming, gap 0.2 cm, the count 9041 s
+LOOPC TWO wind 0, apart (40 cm): 61 s, 46.6 kW, 8 flaming, gap 39.3 cm, the count 570 s
+LOOPC TWO wind 0, as the gate lays them, 1: 61 s, 38.0 kW, 8 flaming, gap 12.8 cm, the count 571 s
+LOOPC TWO wind 0, close (3 cm): 64 s, 46.5 kW, 8 flaming, gap 0.2 cm, the count 9038 s
+LOOPC TWO wind 0, apart (40 cm): 64 s, 46.5 kW, 8 flaming, gap 39.3 cm, the count 567 s
+LOOPC TWO wind 0, as the gate lays them, 1: 64 s, 37.9 kW, 8 flaming, gap 12.8 cm, the count 568 s
+LOOPC TWO wind 0, close (3 cm): 67 s, 46.3 kW, 8 flaming, gap 0.2 cm, the count 9035 s
+LOOPC TWO wind 0, apart (40 cm): 67 s, 46.3 kW, 8 flaming, gap 39.3 cm, the count 564 s
+LOOPC TWO wind 0, as the gate lays them, 1: 67 s, 37.7 kW, 8 flaming, gap 12.8 cm, the count 565 s
+LOOPC TWO wind 0, close (3 cm): 70 s, 46.1 kW, 8 flaming, gap 0.2 cm, the count 9032 s
+LOOPC TWO wind 0, apart (40 cm): 70 s, 46.1 kW, 8 flaming, gap 39.3 cm, the count 561 s
+LOOPC TWO wind 0, as the gate lays them, 1: 70 s, 37.5 kW, 8 flaming, gap 12.8 cm, the count 562 s
+LOOPC TWO wind 0, close (3 cm): 73 s, 46.0 kW, 8 flaming, gap 0.2 cm, the count 9029 s
+LOOPC TWO wind 0, apart (40 cm): 73 s, 46.0 kW, 8 flaming, gap 39.3 cm, the count 558 s
+LOOPC TWO wind 0, as the gate lays them, 1: 73 s, 37.3 kW, 8 flaming, gap 12.8 cm, the count 559 s
+LOOPC TWO wind 0, close (3 cm): 76 s, 45.8 kW, 8 flaming, gap 0.2 cm, the count 9026 s
+LOOPC TWO wind 0, apart (40 cm): 76 s, 45.8 kW, 8 flaming, gap 39.3 cm, the count 555 s
+LOOPC TWO wind 0, as the gate lays them, 1: 76 s, 37.2 kW, 8 flaming, gap 12.8 cm, the count 556 s
+LOOPC TWO wind 0, close (3 cm): 79 s, 45.6 kW, 8 flaming, gap 0.2 cm, the count 9023 s
+LOOPC TWO wind 0, apart (40 cm): 79 s, 45.6 kW, 8 flaming, gap 39.3 cm, the count 552 s
+LOOPC TWO wind 0, as the gate lays them, 1: 79 s, 37.0 kW, 8 flaming, gap 12.8 cm, the count 553 s
+LOOPC TWO wind 0, close (3 cm): 82 s, 45.5 kW, 8 flaming, gap 0.2 cm, the count 9020 s
+LOOPC TWO wind 0, apart (40 cm): 82 s, 45.5 kW, 8 flaming, gap 39.3 cm, the count 549 s
+LOOPC TWO wind 0, as the gate lays them, 1: 82 s, 36.9 kW, 8 flaming, gap 12.8 cm, the count 550 s
+LOOPC TWO wind 0, close (3 cm): 85 s, 45.3 kW, 8 flaming, gap 0.2 cm, the count 9017 s
+LOOPC TWO wind 0, apart (40 cm): 85 s, 45.3 kW, 8 flaming, gap 39.3 cm, the count 546 s
+LOOPC TWO wind 0, as the gate lays them, 1: 85 s, 36.7 kW, 8 flaming, gap 12.8 cm, the count 547 s
+LOOPC TWO wind 0, close (3 cm): 88 s, 45.1 kW, 8 flaming, gap 0.2 cm, the count 9014 s
+LOOPC TWO wind 0, apart (40 cm): 88 s, 45.1 kW, 8 flaming, gap 39.3 cm, the count 543 s
+LOOPC TWO wind 0, as the gate lays them, 1: 88 s, 36.5 kW, 8 flaming, gap 12.8 cm, the count 544 s
+LOOPC TWO wind 0, close (3 cm): 91 s, 45.0 kW, 8 flaming, gap 0.2 cm, the count 9011 s
+LOOPC TWO wind 0, apart (40 cm): 91 s, 45.0 kW, 8 flaming, gap 39.3 cm, the count 540 s
+LOOPC TWO wind 0, as the gate lays them, 1: 91 s, 36.4 kW, 8 flaming, gap 12.8 cm, the count 541 s
+LOOPC TWO wind 0, close (3 cm): 94 s, 44.8 kW, 8 flaming, gap 0.2 cm, the count 9008 s
+LOOPC TWO wind 0, apart (40 cm): 94 s, 44.8 kW, 8 flaming, gap 39.3 cm, the count 537 s
+LOOPC TWO wind 0, as the gate lays them, 1: 94 s, 36.2 kW, 8 flaming, gap 12.8 cm, the count 538 s
+LOOPC TWO wind 0, close (3 cm): 97 s, 44.6 kW, 8 flaming, gap 0.2 cm, the count 9005 s
+LOOPC TWO wind 0, apart (40 cm): 97 s, 44.6 kW, 8 flaming, gap 39.3 cm, the count 534 s
+LOOPC TWO wind 0, as the gate lays them, 1: 97 s, 36.1 kW, 8 flaming, gap 12.8 cm, the count 535 s
+LOOPC TWO wind 0, close (3 cm): 100 s, 44.5 kW, 8 flaming, gap 0.3 cm, the count 9004 s
+LOOPC TWO wind 0, apart (40 cm): 100 s, 44.5 kW, 8 flaming, gap 36.2 cm, the count 531 s
+LOOPC TWO wind 0, as the gate lays them, 1: 100 s, 35.8 kW, 8 flaming, gap 12.8 cm, the count 532 s
+LOOPC TWO wind 0, close (3 cm): 103 s, 44.3 kW, 8 flaming, gap 0.2 cm, the count 8991 s
+LOOPC TWO wind 0, apart (40 cm): 103 s, 44.3 kW, 8 flaming, gap 33.4 cm, the count 528 s
+LOOPC TWO wind 0, as the gate lays them, 1: 103 s, 35.6 kW, 8 flaming, gap 12.8 cm, the count 529 s
+LOOPC TWO wind 0, close (3 cm): 106 s, 44.1 kW, 8 flaming, gap 1.6 cm, the count 8994 s
+LOOPC TWO wind 0, apart (40 cm): 106 s, 44.1 kW, 8 flaming, gap 33.4 cm, the count 525 s
+LOOPC TWO wind 0, as the gate lays them, 1: 106 s, 35.3 kW, 8 flaming, gap 12.8 cm, the count 526 s
+LOOPC TWO wind 0, close (3 cm): 109 s, 43.9 kW, 8 flaming, gap 0.7 cm, the count 8986 s
+LOOPC TWO wind 0, apart (40 cm): 109 s, 43.9 kW, 8 flaming, gap 33.4 cm, the count 522 s
+LOOPC TWO wind 0, as the gate lays them, 1: 109 s, 35.0 kW, 8 flaming, gap 12.8 cm, the count 523 s
+LOOPC TWO wind 0, close (3 cm): 112 s, 43.8 kW, 8 flaming, gap 0.7 cm, the count 8983 s
+LOOPC TWO wind 0, apart (40 cm): 112 s, 43.8 kW, 8 flaming, gap 33.4 cm, the count 519 s
+LOOPC TWO wind 0, as the gate lays them, 1: 112 s, 34.8 kW, 8 flaming, gap 12.8 cm, the count 520 s
+LOOPC TWO wind 0, close (3 cm): 115 s, 43.6 kW, 8 flaming, gap 0.7 cm, the count 8980 s
+LOOPC TWO wind 0, apart (40 cm): 115 s, 43.6 kW, 8 flaming, gap 33.4 cm, the count 516 s
+LOOPC TWO wind 0, as the gate lays them, 1: 115 s, 34.7 kW, 8 flaming, gap 12.8 cm, the count 517 s
+LOOPC TWO wind 0, close (3 cm): 118 s, 43.4 kW, 8 flaming, gap 0.7 cm, the count 8977 s
+LOOPC TWO wind 0, apart (40 cm): 118 s, 43.4 kW, 8 flaming, gap 33.4 cm, the count 513 s
+LOOPC TWO wind 0, as the gate lays them, 1: 118 s, 34.5 kW, 8 flaming, gap 12.8 cm, the count 514 s
+LOOPC TWO wind 0, close (3 cm): 121 s, 43.3 kW, 8 flaming, gap 0.7 cm, the count 8974 s
+LOOPC TWO wind 0, apart (40 cm): 121 s, 43.3 kW, 8 flaming, gap 33.4 cm, the count 510 s
+LOOPC TWO wind 0, as the gate lays them, 1: 121 s, 34.4 kW, 8 flaming, gap 12.8 cm, the count 511 s
+LOOPC TWO wind 0, close (3 cm): 124 s, 43.1 kW, 8 flaming, gap 0.7 cm, the count 8971 s
+LOOPC TWO wind 0, apart (40 cm): 124 s, 43.1 kW, 8 flaming, gap 33.4 cm, the count 508 s
+LOOPC TWO wind 0, as the gate lays them, 1: 124 s, 34.2 kW, 8 flaming, gap 12.8 cm, the count 509 s
+LOOPC TWO wind 0, close (3 cm): 127 s, 42.9 kW, 8 flaming, gap 0.7 cm, the count 8968 s
+LOOPC TWO wind 0, apart (40 cm): 127 s, 42.9 kW, 8 flaming, gap 33.4 cm, the count 505 s
+LOOPC TWO wind 0, as the gate lays them, 1: 127 s, 34.1 kW, 8 flaming, gap 12.8 cm, the count 506 s
+LOOPC TWO wind 0, close (3 cm): 130 s, 42.8 kW, 8 flaming, gap 0.7 cm, the count 8965 s
+LOOPC TWO wind 0, apart (40 cm): 130 s, 42.8 kW, 8 flaming, gap 33.4 cm, the count 502 s
+LOOPC TWO wind 0, as the gate lays them, 1: 130 s, 33.9 kW, 8 flaming, gap 12.8 cm, the count 503 s
+LOOPC TWO wind 0, close (3 cm): 133 s, 42.6 kW, 8 flaming, gap 0.7 cm, the count 8962 s
+LOOPC TWO wind 0, apart (40 cm): 133 s, 42.6 kW, 8 flaming, gap 33.4 cm, the count 499 s
+LOOPC TWO wind 0, as the gate lays them, 1: 133 s, 33.7 kW, 8 flaming, gap 12.8 cm, the count 500 s
+LOOPC TWO wind 0, close (3 cm): 136 s, 42.4 kW, 8 flaming, gap 0.7 cm, the count 8959 s
+LOOPC TWO wind 0, apart (40 cm): 136 s, 42.4 kW, 8 flaming, gap 33.4 cm, the count 496 s
+LOOPC TWO wind 0, as the gate lays them, 1: 136 s, 33.6 kW, 8 flaming, gap 12.8 cm, the count 497 s
+LOOPC TWO wind 0, close (3 cm): 139 s, 42.3 kW, 8 flaming, gap 0.7 cm, the count 8956 s
+LOOPC TWO wind 0, apart (40 cm): 139 s, 42.3 kW, 8 flaming, gap 33.4 cm, the count 493 s
+LOOPC TWO wind 0, as the gate lays them, 1: 139 s, 33.4 kW, 8 flaming, gap 12.8 cm, the count 494 s
+LOOPC TWO wind 0, close (3 cm): 142 s, 42.1 kW, 8 flaming, gap 2.9 cm, the count 9295 s
+LOOPC TWO wind 0, apart (40 cm): 142 s, 42.1 kW, 8 flaming, gap 31.4 cm, the count 490 s
+LOOPC TWO wind 0, as the gate lays them, 1: 142 s, 33.3 kW, 8 flaming, gap 12.8 cm, the count 491 s
+LOOPC TWO wind 0, close (3 cm): 145 s, 41.9 kW, 8 flaming, gap 16.5 cm, the count 4823 s JUMP: the end told moved from 9437 to 4968 s; with the wood where it lay before 9437 s: the wood moved
+LOOPC TWO wind 0, apart (40 cm): 145 s, 41.9 kW, 8 flaming, gap 28.3 cm, the count 487 s
+LOOPC TWO wind 0, as the gate lays them, 1: 145 s, 33.1 kW, 8 flaming, gap 12.8 cm, the count 488 s
+LOOPC TWO wind 0, close (3 cm): 148 s, 41.3 kW, 8 flaming, gap 24.2 cm, the count 486 s JUMP: the end told moved from 4968 to 634 s; with the wood where it lay before 4968 s: the wood moved
+LOOPC TWO wind 0, apart (40 cm): 148 s, 41.8 kW, 8 flaming, gap 19.8 cm, the count 855 s JUMP: the end told moved from 632 to 1003 s; with the wood where it lay before 632 s: the wood moved
+LOOPC TWO wind 0, as the gate lays them, 1: 148 s, 30.1 kW, 8 flaming, gap 12.8 cm, the count 485 s
+LOOPC TWO wind 0, close (3 cm): 151 s, 41.2 kW, 8 flaming, gap 22.8 cm, the count 483 s
+LOOPC TWO wind 0, apart (40 cm): 151 s, 41.6 kW, 8 flaming, gap 19.6 cm, the count 1003 s JUMP: the end told moved from 1003 to 1154 s; with the wood where it lay before 1003 s: the wood moved
+LOOPC TWO wind 0, as the gate lays them, 1: 151 s, 30.0 kW, 8 flaming, gap 12.8 cm, the count 482 s
+LOOPC TWO wind 0, close (3 cm): 154 s, 41.0 kW, 8 flaming, gap 22.8 cm, the count 480 s
+LOOPC TWO wind 0, apart (40 cm): 154 s, 41.4 kW, 8 flaming, gap 19.6 cm, the count 1000 s
+LOOPC TWO wind 0, as the gate lays them, 1: 154 s, 32.6 kW, 8 flaming, gap 12.8 cm, the count 479 s
+LOOPC TWO wind 0, close (3 cm): 157 s, 40.8 kW, 8 flaming, gap 22.8 cm, the count 477 s
+LOOPC TWO wind 0, apart (40 cm): 157 s, 41.3 kW, 8 flaming, gap 19.6 cm, the count 997 s
+LOOPC TWO wind 0, as the gate lays them, 1: 157 s, 32.5 kW, 8 flaming, gap 12.8 cm, the count 476 s
+LOOPC TWO wind 0, close (3 cm): 160 s, 40.6 kW, 8 flaming, gap 22.8 cm, the count 474 s
+LOOPC TWO wind 0, apart (40 cm): 160 s, 41.1 kW, 8 flaming, gap 19.6 cm, the count 994 s
+LOOPC TWO wind 0, as the gate lays them, 1: 160 s, 32.3 kW, 8 flaming, gap 12.8 cm, the count 473 s
+LOOPC TWO wind 0, close (3 cm): 163 s, 40.5 kW, 8 flaming, gap 22.8 cm, the count 471 s
+LOOPC TWO wind 0, apart (40 cm): 163 s, 40.9 kW, 8 flaming, gap 19.6 cm, the count 991 s
+LOOPC TWO wind 0, as the gate lays them, 1: 163 s, 32.1 kW, 8 flaming, gap 12.8 cm, the count 470 s
+LOOPC TWO wind 0, as the gate lays them, 2: 163 s, 20.6 kW, 5 flaming, gap 0.5 cm, the count 9751 s
+LOOPC TWO wind 0, close (3 cm): 166 s, 40.3 kW, 8 flaming, gap 22.8 cm, the count 468 s
+LOOPC TWO wind 0, apart (40 cm): 166 s, 40.7 kW, 8 flaming, gap 19.6 cm, the count 988 s
+LOOPC TWO wind 0, as the gate lays them, 1: 166 s, 32.0 kW, 8 flaming, gap 12.8 cm, the count 467 s
+LOOPC TWO wind 0, as the gate lays them, 2: 166 s, 20.5 kW, 5 flaming, gap 0.5 cm, the count 9748 s
+LOOPC TWO wind 0, close (3 cm): 169 s, 40.1 kW, 8 flaming, gap 22.8 cm, the count 465 s
+LOOPC TWO wind 0, apart (40 cm): 169 s, 40.6 kW, 8 flaming, gap 19.6 cm, the count 985 s
+LOOPC TWO wind 0, as the gate lays them, 1: 169 s, 31.8 kW, 8 flaming, gap 12.8 cm, the count 464 s
+LOOPC TWO wind 0, as the gate lays them, 2: 169 s, 20.4 kW, 5 flaming, gap 2.2 cm, the count 9739 s
+LOOPC TWO wind 0, close (3 cm): 172 s, 39.9 kW, 8 flaming, gap 22.8 cm, the count 462 s
+LOOPC TWO wind 0, apart (40 cm): 172 s, 40.4 kW, 8 flaming, gap 19.6 cm, the count 982 s
+LOOPC TWO wind 0, as the gate lays them, 1: 172 s, 31.7 kW, 8 flaming, gap 12.8 cm, the count 461 s
+LOOPC TWO wind 0, as the gate lays them, 2: 172 s, 20.3 kW, 5 flaming, gap 2.2 cm, the count 9736 s
+LOOPC TWO wind 0, close (3 cm): 175 s, 39.7 kW, 8 flaming, gap 22.8 cm, the count 459 s
+LOOPC TWO wind 0, apart (40 cm): 175 s, 40.2 kW, 8 flaming, gap 19.6 cm, the count 979 s
+LOOPC TWO wind 0, as the gate lays them, 1: 175 s, 31.5 kW, 8 flaming, gap 12.8 cm, the count 458 s
+LOOPC TWO wind 0, as the gate lays them, 2: 175 s, 23.8 kW, 5 flaming, gap 2.2 cm, the count 9734 s
+LOOPC TWO wind 0, close (3 cm): 178 s, 39.6 kW, 8 flaming, gap 22.8 cm, the count 456 s
+LOOPC TWO wind 0, apart (40 cm): 178 s, 40.1 kW, 8 flaming, gap 19.6 cm, the count 976 s
+LOOPC TWO wind 0, as the gate lays them, 1: 178 s, 31.4 kW, 8 flaming, gap 12.8 cm, the count 455 s
+LOOPC TWO wind 0, as the gate lays them, 2: 178 s, 23.8 kW, 5 flaming, gap 2.2 cm, the count 9731 s
+LOOPC TWO wind 0, close (3 cm): 196 s, 38.4 kW, 8 flaming, gap 16.0 cm, the count 3282 s JUMP: the end told moved from 634 to 3478 s; with the wood where it lay before 633 s: the wood moved
+LOOPC TWO wind 0, apart (40 cm): 196 s, 39.1 kW, 8 flaming, gap 1.0 cm, the count 8901 s JUMP: the end told moved from 1154 to 9097 s; with the wood where it lay before 1154 s: the wood moved
+LOOPC TWO wind 0, close (3 cm): 226 s, 37.0 kW, 8 flaming, gap 9.8 cm, the count 7753 s JUMP: the end told moved from 3478 to 7979 s; with the wood where it lay before 3478 s: the wood moved
+LOOPC TWO wind 0, close (3 cm): 241 s, 36.5 kW, 8 flaming, gap 0.4 cm, the count 9286 s JUMP: the end told moved from 7979 to 9527 s; with the wood where it lay before 7979 s: the wood moved
+LOOPC TWO wind 0, close (3 cm): 301 s, 33.2 kW, 8 flaming, gap 0.8 cm, the count 8834 s
+LOOPC TWO wind 0, apart (40 cm): 301 s, 33.1 kW, 8 flaming, gap 0.8 cm, the count 8795 s
+LOOPC TWO wind 0, as the gate lays them, 1: 301 s, 25.6 kW, 8 flaming, gap 12.8 cm, the count 332 s
+LOOPC TWO wind 0, as the gate lays them, 2: 301 s, 25.7 kW, 5 flaming, gap 0.7 cm, the count 9596 s
+LOOPC TWO wind 0, close (3 cm): the sticks are out at 319 s, the logs 0.8 cm apart
+LOOPC TWO wind 0, as the gate lays them, 2: the sticks are out at 323 s, the logs 0.7 cm apart
+LOOPC TWO wind 0, apart (40 cm): the sticks are out at 330 s, the logs 0.8 cm apart
+LOOPC TWO wind 0, as the gate lays them, 1: the sticks are out at 362 s, the logs 12.8 cm apart
+LOOPC TWO wind 0, close (3 cm): 601 s, 22.0 kW, 2 flaming, gap 0.8 cm, the count 8534 s
+LOOPC TWO wind 0, apart (40 cm): 601 s, 22.0 kW, 2 flaming, gap 0.8 cm, the count 8495 s
+LOOPC TWO wind 0, as the gate lays them, 1: 601 s, 10.5 kW, 2 flaming, gap 12.8 cm, the count 33 s
+LOOPC TWO wind 0, as the gate lays them, 2: 601 s, 17.9 kW, 2 flaming, gap -0.1 cm, the count 9303 s
+LOOPC TWO wind 0, close (3 cm): 901 s, 20.4 kW, 2 flaming, gap 0.7 cm, the count 8234 s
+LOOPC TWO wind 0, apart (40 cm): 901 s, 20.4 kW, 2 flaming, gap 0.8 cm, the count 8195 s
+LOOPC TWO wind 0, as the gate lays them, 2: 901 s, 16.5 kW, 2 flaming, gap 0.4 cm, the count 9022 s
+LOOPC TWO wind 0, close (3 cm): 1201 s, 19.9 kW, 2 flaming, gap 0.7 cm, the count 7934 s
+LOOPC TWO wind 0, apart (40 cm): 1201 s, 19.9 kW, 2 flaming, gap 0.8 cm, the count 7895 s
+LOOPC TWO wind 0, as the gate lays them, 2: 1201 s, 16.2 kW, 2 flaming, gap 0.3 cm, the count 8714 s
+LOOPC TWO wind 0, close (3 cm): 1501 s, 19.5 kW, 2 flaming, gap 0.7 cm, the count 7648 s
+LOOPC TWO wind 0, apart (40 cm): 1501 s, 19.5 kW, 2 flaming, gap 0.4 cm, the count 7595 s
+LOOPC TWO wind 0, as the gate lays them, 2: 1501 s, 15.9 kW, 2 flaming, gap 0.3 cm, the count 8414 s
+LOOPC TWO wind 0, close (3 cm): 1801 s, 19.0 kW, 2 flaming, gap 0.7 cm, the count 7348 s
+LOOPC TWO wind 0, apart (40 cm): 1801 s, 19.0 kW, 2 flaming, gap 0.4 cm, the count 7295 s
+LOOPC TWO wind 0, as the gate lays them, 2: 1801 s, 15.6 kW, 2 flaming, gap -1.7 cm, the count 8197 s
+LOOPC TWO wind 0, close (3 cm): 2101 s, 18.6 kW, 2 flaming, gap 0.7 cm, the count 7048 s
+LOOPC TWO wind 0, apart (40 cm): 2101 s, 18.6 kW, 2 flaming, gap 0.4 cm, the count 6995 s
+LOOPC TWO wind 0, as the gate lays them, 2: 2101 s, 15.2 kW, 2 flaming, gap -1.7 cm, the count 7897 s
+LOOPC TWO wind 0, close (3 cm): 2401 s, 18.1 kW, 2 flaming, gap 0.7 cm, the count 6748 s
+LOOPC TWO wind 0, apart (40 cm): 2401 s, 18.1 kW, 2 flaming, gap 0.4 cm, the count 6695 s
+LOOPC TWO wind 0, as the gate lays them, 2: 2401 s, 14.9 kW, 2 flaming, gap -1.7 cm, the count 7597 s
+LOOPC TWO wind 0, close (3 cm): 2701 s, 17.7 kW, 2 flaming, gap 0.7 cm, the count 6448 s
+LOOPC TWO wind 0, apart (40 cm): 2701 s, 17.7 kW, 2 flaming, gap 0.4 cm, the count 6395 s
+LOOPC TWO wind 0, as the gate lays them, 2: 2701 s, 14.5 kW, 2 flaming, gap -1.8 cm, the count 7298 s
+LOOPC TWO wind 0, close (3 cm): 3001 s, 17.2 kW, 2 flaming, gap 2.3 cm, the count 6306 s
+LOOPC TWO wind 0, apart (40 cm): 3001 s, 17.2 kW, 2 flaming, gap 2.7 cm, the count 6147 s
+LOOPC TWO wind 0, as the gate lays them, 2: 3001 s, 14.2 kW, 2 flaming, gap -3.5 cm, the count 6928 s
+LOOPC TWO wind 0, close (3 cm): 3301 s, 16.8 kW, 2 flaming, gap 2.3 cm, the count 6006 s
+LOOPC TWO wind 0, apart (40 cm): 3301 s, 16.8 kW, 2 flaming, gap 2.7 cm, the count 5847 s
+LOOPC TWO wind 0, as the gate lays them, 2: 3301 s, 13.9 kW, 2 flaming, gap -3.5 cm, the count 6628 s
+LOOPC TWO wind 0, close (3 cm): 3601 s, 16.3 kW, 2 flaming, gap 2.3 cm, the count 5706 s
+LOOPC TWO wind 0, apart (40 cm): 3601 s, 16.3 kW, 2 flaming, gap 2.7 cm, the count 5547 s
+LOOPC TWO wind 0, as the gate lays them, 2: 3601 s, 13.6 kW, 2 flaming, gap -3.5 cm, the count 6328 s
+LOOPC TWO wind 0, close (3 cm): 3901 s, 15.9 kW, 2 flaming, gap 2.3 cm, the count 5406 s
+LOOPC TWO wind 0, apart (40 cm): 3901 s, 15.9 kW, 2 flaming, gap 2.7 cm, the count 5247 s
+LOOPC TWO wind 0, as the gate lays them, 2: 3901 s, 12.4 kW, 2 flaming, gap -3.5 cm, the count 6028 s
+LOOPC TWO wind 0, close (3 cm): 4202 s, 15.4 kW, 2 flaming, gap 3.7 cm, the count 5280 s
+LOOPC TWO wind 0, apart (40 cm): 4202 s, 15.4 kW, 2 flaming, gap 5.2 cm, the count 5247 s
+LOOPC TWO wind 0, as the gate lays them, 2: 4202 s, 12.0 kW, 2 flaming, gap -5.2 cm, the count 5719 s
+LOOPC TWO wind 0, close (3 cm): 4502 s, 15.0 kW, 2 flaming, gap 3.7 cm, the count 4980 s
+LOOPC TWO wind 0, apart (40 cm): 4502 s, 15.0 kW, 2 flaming, gap 5.2 cm, the count 4947 s
+LOOPC TWO wind 0, as the gate lays them, 2: 4502 s, 11.6 kW, 2 flaming, gap -5.2 cm, the count 5419 s
+LOOPC TWO wind 0, close (3 cm): 4802 s, 14.5 kW, 2 flaming, gap 3.7 cm, the count 4681 s
+LOOPC TWO wind 0, apart (40 cm): 4802 s, 14.5 kW, 2 flaming, gap 5.2 cm, the count 4647 s
+LOOPC TWO wind 0, as the gate lays them, 2: 4802 s, 11.2 kW, 2 flaming, gap -5.2 cm, the count 5119 s
+LOOPC TWO wind 0, close (3 cm): 5102 s, 13.6 kW, 2 flaming, gap 5.1 cm, the count 4536 s
+LOOPC TWO wind 0, apart (40 cm): 5102 s, 12.9 kW, 2 flaming, gap 7.2 cm, the count 4741 s
+LOOPC TWO wind 0, as the gate lays them, 2: 5102 s, 10.8 kW, 2 flaming, gap -5.2 cm, the count 4819 s
+LOOPC TWO wind 0, close (3 cm): 5402 s, 13.1 kW, 2 flaming, gap 5.1 cm, the count 4236 s
+LOOPC TWO wind 0, apart (40 cm): 5402 s, 12.2 kW, 2 flaming, gap 7.2 cm, the count 4441 s
+LOOPC TWO wind 0, as the gate lays them, 2: 5402 s, 10.4 kW, 2 flaming, gap -3.1 cm, the count 4525 s
+LOOPC TWO wind 0, close (3 cm): 5702 s, 12.4 kW, 2 flaming, gap 5.1 cm, the count 3936 s
+LOOPC TWO wind 0, apart (40 cm): 5702 s, 11.6 kW, 2 flaming, gap 7.2 cm, the count 4142 s
+LOOPC TWO wind 0, as the gate lays them, 2: 5702 s, 10.0 kW, 2 flaming, gap -3.2 cm, the count 4226 s
+LOOPC TWO wind 0, close (3 cm): 6002 s, 12.1 kW, 2 flaming, gap 4.7 cm, the count 3712 s
+LOOPC TWO wind 0, apart (40 cm): 6002 s, 11.0 kW, 2 flaming, gap 7.2 cm, the count 3842 s
+LOOPC TWO wind 0, as the gate lays them, 2: 6002 s, 9.7 kW, 2 flaming, gap -6.7 cm, the count 3914 s
+LOOPC TWO wind 0, close (3 cm): 6302 s, 11.3 kW, 2 flaming, gap 4.7 cm, the count 3254 s
+LOOPC TWO wind 0, apart (40 cm): 6302 s, 10.7 kW, 2 flaming, gap 6.4 cm, the count 3605 s
+LOOPC TWO wind 0, as the gate lays them, 2: 6302 s, 9.3 kW, 2 flaming, gap -3.8 cm, the count 3622 s
+LOOPC TWO wind 0, close (3 cm): 6602 s, 10.7 kW, 2 flaming, gap 4.7 cm, the count 2954 s
+LOOPC TWO wind 0, apart (40 cm): 6602 s, 10.1 kW, 2 flaming, gap 6.4 cm, the count 3305 s
+LOOPC TWO wind 0, as the gate lays them, 2: 6602 s, 9.0 kW, 2 flaming, gap -3.8 cm, the count 3322 s
+LOOPC TWO wind 0, close (3 cm): 6902 s, 9.6 kW, 2 flaming, gap 5.5 cm, the count 2815 s
+LOOPC TWO wind 0, apart (40 cm): 6902 s, 9.6 kW, 2 flaming, gap 6.4 cm, the count 3005 s
+LOOPC TWO wind 0, as the gate lays them, 2: 6902 s, 8.7 kW, 2 flaming, gap -3.8 cm, the count 3022 s
+LOOPC TWO wind 0, close (3 cm): 7202 s, 9.8 kW, 2 flaming, gap 4.2 cm, the count 2507 s
+LOOPC TWO wind 0, apart (40 cm): 7202 s, 10.4 kW, 2 flaming, gap 4.7 cm, the count 2652 s
+LOOPC TWO wind 0, as the gate lays them, 2: 7202 s, 8.4 kW, 2 flaming, gap -3.8 cm, the count 2722 s
+LOOPC TWO wind 0, close (3 cm): 7502 s, 9.3 kW, 2 flaming, gap 4.2 cm, the count 2207 s
+LOOPC TWO wind 0, apart (40 cm): 7502 s, 8.8 kW, 2 flaming, gap 6.2 cm, the count 2441 s
+LOOPC TWO wind 0, as the gate lays them, 2: 7502 s, 8.1 kW, 2 flaming, gap -2.8 cm, the count 2423 s
+LOOPC TWO wind 0, close (3 cm): 7802 s, 8.9 kW, 2 flaming, gap 3.9 cm, the count 1849 s
+LOOPC TWO wind 0, apart (40 cm): 7802 s, 8.3 kW, 2 flaming, gap 6.2 cm, the count 2142 s
+LOOPC TWO wind 0, as the gate lays them, 2: 7802 s, 7.7 kW, 2 flaming, gap -2.8 cm, the count 2123 s
+LOOPC TWO wind 0, close (3 cm): 8102 s, 8.8 kW, 2 flaming, gap 2.9 cm, the count 1821 s
+LOOPC TWO wind 0, apart (40 cm): 8102 s, 7.1 kW, 2 flaming, gap 7.5 cm, the count 1682 s
+LOOPC TWO wind 0, as the gate lays them, 2: 8102 s, 7.4 kW, 2 flaming, gap -2.8 cm, the count 1823 s
+LOOPC TWO wind 0, close (3 cm): 8402 s, 7.8 kW, 2 flaming, gap 4.0 cm, the count 1270 s
+LOOPC TWO wind 0, apart (40 cm): 8402 s, 7.6 kW, 2 flaming, gap 5.9 cm, the count 1558 s
+LOOPC TWO wind 0, as the gate lays them, 2: 8402 s, 7.1 kW, 2 flaming, gap -2.7 cm, the count 1521 s
+LOOPC TWO wind 0, close (3 cm): 8702 s, 7.4 kW, 2 flaming, gap 4.0 cm, the count 970 s
+LOOPC TWO wind 0, apart (40 cm): 8702 s, 7.2 kW, 2 flaming, gap 5.9 cm, the count 1258 s
+LOOPC TWO wind 0, as the gate lays them, 2: 8702 s, 6.7 kW, 2 flaming, gap -2.7 cm, the count 1221 s
+LOOPC TWO wind 0, close (3 cm): 9002 s, 6.9 kW, 2 flaming, gap 4.0 cm, the count 670 s
+LOOPC TWO wind 0, apart (40 cm): 9002 s, 6.8 kW, 2 flaming, gap 5.9 cm, the count 958 s
+LOOPC TWO wind 0, as the gate lays them, 2: 9002 s, 6.4 kW, 2 flaming, gap -2.7 cm, the count 921 s
+LOOPC TWO wind 0, close (3 cm): 9302 s, 5.8 kW, 2 flaming, gap 4.0 cm, the count 371 s
+LOOPC TWO wind 0, apart (40 cm): 9302 s, 6.5 kW, 2 flaming, gap 5.9 cm, the count 658 s
+LOOPC TWO wind 0, as the gate lays them, 2: 9302 s, 6.0 kW, 2 flaming, gap -2.7 cm, the count 621 s
+LOOPC TWO wind 0, close (3 cm): 9602 s, 5.2 kW, 1 flaming, gap 4.0 cm, the count 71 s
+LOOPC TWO wind 0, apart (40 cm): 9602 s, 5.7 kW, 2 flaming, gap 5.9 cm, the count 358 s
+LOOPC TWO wind 0, as the gate lays them, 2: 9602 s, 5.7 kW, 2 flaming, gap -2.7 cm, the count 321 s
+LOOPC TWO wind 0, apart (40 cm): 9902 s, 5.3 kW, 2 flaming, gap 5.9 cm, the count 58 s
+LOOPC TWO wind 0, as the gate lays them, 2: 9902 s, 4.7 kW, 1 flaming, gap -2.7 cm, the count 22 s
+LOOPC ok: wind 0, apart (40 cm): out after 166.0 min; the logs caught at 19 s, the sticks out at 330 s; gap 40.2 -> 5.9 cm (least 0.4, most 46.3); 0 of 253 counts over 10% and 15 s too long, the worst at 8222 s: said 29.2 min, real 29.0; the first count 10.2, real 165.6; the last count too long at 0 s
+LOOPC ok: wind 0, as the gate lays them, 1: out after 10.5 min; the logs caught at 19 s, the sticks out at 362 s; gap 12.8 -> 12.8 cm (least 12.8, most 12.8); 0 of 85 counts over 10% and 15 s too long, the worst at 586 s: said 0.8 min, real 0.8; the first count 10.2, real 10.2; the last count too long at 0 s
+LOOPC ok: wind 0, as the gate lays them, 2: out after 165.4 min; the logs caught at 161 s, the sticks out at 323 s; gap 0.5 -> -2.7 cm (least -6.7, most 3.1); 0 of 205 counts over 10% and 15 s too long, the worst at 1621 s: said 140.0 min, real 138.4; the first count 162.5, real 162.7; the last count too long at 0 s
+LOOPC TWO wind 6, close (3 cm): 16 s, 56.6 kW, 8 flaming, gap 0.3 cm, the count 5074 s
+LOOPC TWO wind 6, apart (40 cm): 16 s, 55.9 kW, 8 flaming, gap 48.5 cm, the count 339 s
+LOOPC TWO wind 6, as the gate lays them, 1: 16 s, 55.0 kW, 8 flaming, gap 10.8 cm, the count 3710 s
+LOOPC TWO wind 6, close (3 cm): 19 s, 56.3 kW, 8 flaming, gap 0.3 cm, the count 5055 s
+LOOPC TWO wind 6, apart (40 cm): 19 s, 55.6 kW, 8 flaming, gap 48.5 cm, the count 335 s
+LOOPC TWO wind 6, as the gate lays them, 1: 19 s, 54.7 kW, 8 flaming, gap 13.2 cm, the count 1477 s JUMP: the end told moved from 3726 to 1496 s; with the wood where it lay before 3720 s: the wood moved
+LOOPC TWO wind 6, close (3 cm): 22 s, 55.9 kW, 8 flaming, gap 0.3 cm, the count 5040 s
+LOOPC TWO wind 6, apart (40 cm): 22 s, 55.2 kW, 8 flaming, gap 48.5 cm, the count 331 s
+LOOPC TWO wind 6, as the gate lays them, 1: 22 s, 54.4 kW, 8 flaming, gap 13.2 cm, the count 1478 s
+LOOPC TWO wind 6, close (3 cm): 25 s, 55.6 kW, 8 flaming, gap 0.3 cm, the count 5028 s
+LOOPC TWO wind 6, apart (40 cm): 25 s, 54.9 kW, 8 flaming, gap 48.5 cm, the count 328 s
+LOOPC TWO wind 6, as the gate lays them, 1: 25 s, 54.1 kW, 8 flaming, gap 13.2 cm, the count 1474 s
+LOOPC TWO wind 6, close (3 cm): 28 s, 55.2 kW, 8 flaming, gap 0.3 cm, the count 5017 s
+LOOPC TWO wind 6, apart (40 cm): 28 s, 54.6 kW, 8 flaming, gap 48.5 cm, the count 324 s
+LOOPC TWO wind 6, as the gate lays them, 1: 28 s, 53.8 kW, 8 flaming, gap 13.2 cm, the count 1471 s
+LOOPC TWO wind 6, close (3 cm): 31 s, 54.8 kW, 8 flaming, gap 0.1 cm, the count 5008 s
+LOOPC TWO wind 6, apart (40 cm): 31 s, 54.2 kW, 8 flaming, gap 48.6 cm, the count 321 s
+LOOPC TWO wind 6, as the gate lays them, 1: 31 s, 53.5 kW, 8 flaming, gap 13.2 cm, the count 1467 s
+LOOPC TWO wind 6, close (3 cm): 34 s, 54.5 kW, 8 flaming, gap 0.1 cm, the count 5000 s
+LOOPC TWO wind 6, apart (40 cm): 34 s, 53.9 kW, 8 flaming, gap 48.5 cm, the count 317 s
+LOOPC TWO wind 6, as the gate lays them, 1: 34 s, 53.1 kW, 8 flaming, gap 18.5 cm, the count 346 s JUMP: the end told moved from 1498 to 380 s; with the wood where it lay before 1498 s: the wood moved
+LOOPC TWO wind 6, close (3 cm): 37 s, 54.1 kW, 8 flaming, gap 0.1 cm, the count 4993 s
+LOOPC TWO wind 6, apart (40 cm): 37 s, 53.6 kW, 8 flaming, gap 48.5 cm, the count 314 s
+LOOPC TWO wind 6, as the gate lays them, 1: 37 s, 52.8 kW, 8 flaming, gap 21.0 cm, the count 342 s
+LOOPC TWO wind 6, close (3 cm): 40 s, 53.8 kW, 8 flaming, gap 0.1 cm, the count 4986 s
+LOOPC TWO wind 6, apart (40 cm): 40 s, 53.2 kW, 8 flaming, gap 48.5 cm, the count 311 s
+LOOPC TWO wind 6, as the gate lays them, 1: 40 s, 52.5 kW, 8 flaming, gap 21.0 cm, the count 339 s
+LOOPC TWO wind 6, close (3 cm): 43 s, 53.4 kW, 8 flaming, gap 0.1 cm, the count 4980 s
+LOOPC TWO wind 6, apart (40 cm): 43 s, 52.9 kW, 8 flaming, gap 48.5 cm, the count 308 s
+LOOPC TWO wind 6, as the gate lays them, 1: 43 s, 52.2 kW, 8 flaming, gap 21.0 cm, the count 336 s
+LOOPC TWO wind 6, close (3 cm): 46 s, 53.1 kW, 8 flaming, gap 0.1 cm, the count 4974 s
+LOOPC TWO wind 6, apart (40 cm): 46 s, 52.6 kW, 8 flaming, gap 48.5 cm, the count 305 s
+LOOPC TWO wind 6, as the gate lays them, 1: 46 s, 51.9 kW, 8 flaming, gap 21.0 cm, the count 333 s
+LOOPC TWO wind 6, close (3 cm): 49 s, 52.7 kW, 8 flaming, gap 0.1 cm, the count 4968 s
+LOOPC TWO wind 6, apart (40 cm): 49 s, 52.2 kW, 8 flaming, gap 48.5 cm, the count 302 s
+LOOPC TWO wind 6, as the gate lays them, 1: 49 s, 51.6 kW, 8 flaming, gap 21.0 cm, the count 330 s
+LOOPC TWO wind 6, close (3 cm): 52 s, 52.3 kW, 8 flaming, gap 0.1 cm, the count 4963 s
+LOOPC TWO wind 6, apart (40 cm): 52 s, 51.9 kW, 8 flaming, gap 48.5 cm, the count 298 s
+LOOPC TWO wind 6, as the gate lays them, 1: 52 s, 51.3 kW, 8 flaming, gap 21.0 cm, the count 327 s
+LOOPC TWO wind 6, close (3 cm): 55 s, 52.0 kW, 8 flaming, gap 0.0 cm, the count 4958 s
+LOOPC TWO wind 6, apart (40 cm): 55 s, 51.6 kW, 8 flaming, gap 48.5 cm, the count 295 s
+LOOPC TWO wind 6, as the gate lays them, 1: 55 s, 51.0 kW, 8 flaming, gap 21.0 cm, the count 324 s
+LOOPC TWO wind 6, close (3 cm): 58 s, 51.6 kW, 8 flaming, gap 0.0 cm, the count 4919 s
+LOOPC TWO wind 6, apart (40 cm): 58 s, 51.2 kW, 8 flaming, gap 48.1 cm, the count 290 s
+LOOPC TWO wind 6, as the gate lays them, 1: 58 s, 50.7 kW, 8 flaming, gap 21.0 cm, the count 319 s
+LOOPC TWO wind 6, close (3 cm): 61 s, 51.3 kW, 8 flaming, gap 0.0 cm, the count 4916 s
+LOOPC TWO wind 6, apart (40 cm): 61 s, 50.9 kW, 8 flaming, gap 47.8 cm, the count 288 s
+LOOPC TWO wind 6, as the gate lays them, 1: 61 s, 50.3 kW, 8 flaming, gap 26.0 cm, the count 316 s
+LOOPC TWO wind 6, close (3 cm): 64 s, 50.9 kW, 8 flaming, gap 0.0 cm, the count 4913 s
+LOOPC TWO wind 6, apart (40 cm): 64 s, 50.6 kW, 8 flaming, gap 47.8 cm, the count 285 s
+LOOPC TWO wind 6, as the gate lays them, 1: 64 s, 50.0 kW, 8 flaming, gap 28.7 cm, the count 313 s
+LOOPC TWO wind 6, close (3 cm): 67 s, 50.6 kW, 8 flaming, gap 0.0 cm, the count 4910 s
+LOOPC TWO wind 6, apart (40 cm): 67 s, 50.2 kW, 8 flaming, gap 47.8 cm, the count 282 s
+LOOPC TWO wind 6, as the gate lays them, 1: 67 s, 49.7 kW, 8 flaming, gap 28.7 cm, the count 310 s
+LOOPC TWO wind 6, close (3 cm): 70 s, 50.2 kW, 8 flaming, gap 0.0 cm, the count 4907 s
+LOOPC TWO wind 6, apart (40 cm): 70 s, 49.9 kW, 8 flaming, gap 47.8 cm, the count 279 s
+LOOPC TWO wind 6, as the gate lays them, 1: 70 s, 49.4 kW, 8 flaming, gap 28.7 cm, the count 307 s
+LOOPC TWO wind 6, close (3 cm): 73 s, 49.8 kW, 8 flaming, gap 0.0 cm, the count 4904 s
+LOOPC TWO wind 6, apart (40 cm): 73 s, 49.5 kW, 8 flaming, gap 47.8 cm, the count 276 s
+LOOPC TWO wind 6, as the gate lays them, 1: 73 s, 49.1 kW, 8 flaming, gap 28.7 cm, the count 304 s
+LOOPC TWO wind 6, close (3 cm): 76 s, 49.5 kW, 8 flaming, gap 0.0 cm, the count 4901 s
+LOOPC TWO wind 6, apart (40 cm): 76 s, 49.2 kW, 8 flaming, gap 47.8 cm, the count 273 s
+LOOPC TWO wind 6, as the gate lays them, 1: 76 s, 48.8 kW, 8 flaming, gap 28.7 cm, the count 301 s
+LOOPC TWO wind 6, close (3 cm): 79 s, 49.1 kW, 8 flaming, gap 0.0 cm, the count 4898 s
+LOOPC TWO wind 6, apart (40 cm): 79 s, 48.9 kW, 8 flaming, gap 47.8 cm, the count 270 s
+LOOPC TWO wind 6, as the gate lays them, 1: 79 s, 48.5 kW, 8 flaming, gap 28.7 cm, the count 298 s
+LOOPC TWO wind 6, as the gate lays them, 2: 79 s, 33.6 kW, 8 flaming, gap 47.0 cm, the count 421 s
+LOOPC TWO wind 6, close (3 cm): 82 s, 48.8 kW, 8 flaming, gap 0.0 cm, the count 4895 s
+LOOPC TWO wind 6, apart (40 cm): 82 s, 48.5 kW, 8 flaming, gap 47.4 cm, the count 267 s
+LOOPC TWO wind 6, as the gate lays them, 1: 82 s, 48.2 kW, 8 flaming, gap 28.7 cm, the count 295 s
+LOOPC TWO wind 6, as the gate lays them, 2: 82 s, 33.5 kW, 8 flaming, gap 47.0 cm, the count 418 s
+LOOPC TWO wind 6, close (3 cm): 85 s, 48.4 kW, 8 flaming, gap 0.0 cm, the count 4892 s
+LOOPC TWO wind 6, apart (40 cm): 85 s, 48.2 kW, 8 flaming, gap 47.1 cm, the count 264 s
+LOOPC TWO wind 6, as the gate lays them, 1: 85 s, 47.9 kW, 8 flaming, gap 28.7 cm, the count 293 s
+LOOPC TWO wind 6, as the gate lays them, 2: 85 s, 33.3 kW, 8 flaming, gap 47.4 cm, the count 404 s
+LOOPC TWO wind 6, close (3 cm): 88 s, 48.1 kW, 8 flaming, gap 0.0 cm, the count 4889 s
+LOOPC TWO wind 6, apart (40 cm): 88 s, 47.9 kW, 8 flaming, gap 47.1 cm, the count 262 s
+LOOPC TWO wind 6, as the gate lays them, 1: 88 s, 47.6 kW, 8 flaming, gap 36.2 cm, the count 290 s
+LOOPC TWO wind 6, as the gate lays them, 2: 88 s, 33.2 kW, 8 flaming, gap 47.0 cm, the count 401 s
+LOOPC TWO wind 6, close (3 cm): 91 s, 47.7 kW, 8 flaming, gap 0.0 cm, the count 4886 s
+LOOPC TWO wind 6, apart (40 cm): 91 s, 47.5 kW, 8 flaming, gap 47.1 cm, the count 259 s
+LOOPC TWO wind 6, as the gate lays them, 1: 91 s, 47.2 kW, 8 flaming, gap 36.4 cm, the count 287 s
+LOOPC TWO wind 6, as the gate lays them, 2: 91 s, 33.0 kW, 8 flaming, gap 47.0 cm, the count 398 s
+LOOPC TWO wind 6, close (3 cm): 94 s, 47.3 kW, 8 flaming, gap 0.0 cm, the count 4883 s
+LOOPC TWO wind 6, apart (40 cm): 94 s, 47.2 kW, 8 flaming, gap 47.1 cm, the count 256 s
+LOOPC TWO wind 6, as the gate lays them, 1: 94 s, 46.9 kW, 8 flaming, gap 38.7 cm, the count 284 s
+LOOPC TWO wind 6, as the gate lays them, 2: 94 s, 32.9 kW, 8 flaming, gap 47.0 cm, the count 395 s
+LOOPC TWO wind 6, close (3 cm): 97 s, 47.0 kW, 8 flaming, gap 0.0 cm, the count 4880 s
+LOOPC TWO wind 6, apart (40 cm): 97 s, 46.9 kW, 8 flaming, gap 47.1 cm, the count 253 s
+LOOPC TWO wind 6, as the gate lays them, 1: 97 s, 46.6 kW, 8 flaming, gap 38.6 cm, the count 281 s
+LOOPC TWO wind 6, as the gate lays them, 2: 97 s, 32.7 kW, 8 flaming, gap 47.0 cm, the count 392 s
+LOOPC TWO wind 6, close (3 cm): 100 s, 46.6 kW, 8 flaming, gap 0.0 cm, the count 4877 s
+LOOPC TWO wind 6, apart (40 cm): 100 s, 46.5 kW, 8 flaming, gap 47.1 cm, the count 250 s
+LOOPC TWO wind 6, as the gate lays them, 1: 100 s, 46.3 kW, 8 flaming, gap 38.6 cm, the count 278 s
+LOOPC TWO wind 6, as the gate lays them, 2: 100 s, 32.6 kW, 8 flaming, gap 47.0 cm, the count 390 s
+LOOPC TWO wind 6, close (3 cm): 103 s, 46.3 kW, 8 flaming, gap 0.2 cm, the count 4874 s
+LOOPC TWO wind 6, apart (40 cm): 103 s, 46.2 kW, 8 flaming, gap 48.4 cm, the count 247 s
+LOOPC TWO wind 6, as the gate lays them, 1: 103 s, 46.0 kW, 8 flaming, gap 38.6 cm, the count 275 s
+LOOPC TWO wind 6, as the gate lays them, 2: 103 s, 32.6 kW, 8 flaming, gap 46.8 cm, the count 388 s
+LOOPC TWO wind 6, close (3 cm): 106 s, 45.9 kW, 8 flaming, gap 4.6 cm, the count 5333 s
+LOOPC TWO wind 6, apart (40 cm): 106 s, 45.9 kW, 8 flaming, gap 61.2 cm, the count 244 s
+LOOPC TWO wind 6, as the gate lays them, 1: 106 s, 45.7 kW, 8 flaming, gap 38.6 cm, the count 272 s
+LOOPC TWO wind 6, as the gate lays them, 2: 106 s, 32.4 kW, 8 flaming, gap 46.8 cm, the count 377 s
+LOOPC TWO wind 6, close (3 cm): 109 s, 45.5 kW, 8 flaming, gap 3.1 cm, the count 5019 s
+LOOPC TWO wind 6, apart (40 cm): 109 s, 45.5 kW, 8 flaming, gap 57.8 cm, the count 241 s
+LOOPC TWO wind 6, as the gate lays them, 1: 109 s, 45.4 kW, 8 flaming, gap 38.6 cm, the count 269 s
+LOOPC TWO wind 6, as the gate lays them, 2: 109 s, 32.3 kW, 8 flaming, gap 46.8 cm, the count 374 s
+LOOPC TWO wind 6, close (3 cm): 112 s, 45.2 kW, 8 flaming, gap 3.1 cm, the count 5016 s
+LOOPC TWO wind 6, apart (40 cm): 112 s, 45.2 kW, 8 flaming, gap 53.9 cm, the count 238 s
+LOOPC TWO wind 6, as the gate lays them, 1: 112 s, 45.1 kW, 8 flaming, gap 51.7 cm, the count 266 s
+LOOPC TWO wind 6, as the gate lays them, 2: 112 s, 32.1 kW, 8 flaming, gap 46.8 cm, the count 371 s
+LOOPC TWO wind 6, close (3 cm): 115 s, 44.8 kW, 8 flaming, gap 3.1 cm, the count 5013 s
+LOOPC TWO wind 6, apart (40 cm): 115 s, 44.9 kW, 8 flaming, gap 51.2 cm, the count 236 s
+LOOPC TWO wind 6, as the gate lays them, 1: 115 s, 44.8 kW, 8 flaming, gap 59.5 cm, the count 263 s
+LOOPC TWO wind 6, as the gate lays them, 2: 115 s, 32.0 kW, 8 flaming, gap 46.8 cm, the count 368 s
+LOOPC TWO wind 6, close (3 cm): 118 s, 44.4 kW, 8 flaming, gap 3.1 cm, the count 5010 s
+LOOPC TWO wind 6, apart (40 cm): 118 s, 44.5 kW, 8 flaming, gap 51.2 cm, the count 233 s
+LOOPC TWO wind 6, as the gate lays them, 1: 118 s, 44.6 kW, 8 flaming, gap 67.5 cm, the count 260 s
+LOOPC TWO wind 6, as the gate lays them, 2: 118 s, 31.8 kW, 8 flaming, gap 46.8 cm, the count 365 s
+LOOPC TWO wind 6, close (3 cm): 121 s, 44.1 kW, 8 flaming, gap 3.1 cm, the count 5007 s
+LOOPC TWO wind 6, apart (40 cm): 121 s, 44.2 kW, 8 flaming, gap 51.2 cm, the count 230 s
+LOOPC TWO wind 6, as the gate lays them, 1: 121 s, 44.2 kW, 8 flaming, gap 71.6 cm, the count 265 s
+LOOPC TWO wind 6, as the gate lays them, 2: 121 s, 31.6 kW, 8 flaming, gap 46.8 cm, the count 363 s
+LOOPC TWO wind 6, close (3 cm): 124 s, 43.6 kW, 8 flaming, gap 1.7 cm, the count 4938 s
+LOOPC TWO wind 6, apart (40 cm): 124 s, 43.9 kW, 8 flaming, gap 51.2 cm, the count 227 s
+LOOPC TWO wind 6, as the gate lays them, 1: 124 s, 43.9 kW, 8 flaming, gap 72.4 cm, the count 262 s
+LOOPC TWO wind 6, as the gate lays them, 2: 124 s, 31.4 kW, 8 flaming, gap 46.8 cm, the count 360 s
+LOOPC TWO wind 6, close (3 cm): 127 s, 43.3 kW, 8 flaming, gap 0.6 cm, the count 4868 s
+LOOPC TWO wind 6, apart (40 cm): 127 s, 43.5 kW, 8 flaming, gap 49.5 cm, the count 224 s
+LOOPC TWO wind 6, as the gate lays them, 1: 127 s, 43.5 kW, 8 flaming, gap 72.4 cm, the count 259 s
+LOOPC TWO wind 6, as the gate lays them, 2: 127 s, 31.2 kW, 8 flaming, gap 47.2 cm, the count 340 s
+LOOPC TWO wind 6, close (3 cm): 130 s, 42.9 kW, 8 flaming, gap 1.4 cm, the count 4906 s
+LOOPC TWO wind 6, apart (40 cm): 130 s, 43.2 kW, 8 flaming, gap 48.2 cm, the count 221 s
+LOOPC TWO wind 6, as the gate lays them, 1: 130 s, 43.2 kW, 8 flaming, gap 72.4 cm, the count 256 s
+LOOPC TWO wind 6, as the gate lays them, 2: 130 s, 31.1 kW, 8 flaming, gap 47.2 cm, the count 340 s
+LOOPC TWO wind 6, close (3 cm): 133 s, 42.6 kW, 8 flaming, gap 1.7 cm, the count 4946 s
+LOOPC TWO wind 6, apart (40 cm): 133 s, 42.8 kW, 8 flaming, gap 43.5 cm, the count 218 s
+LOOPC TWO wind 6, as the gate lays them, 1: 133 s, 42.8 kW, 8 flaming, gap 72.4 cm, the count 253 s
+LOOPC TWO wind 6, as the gate lays them, 2: 133 s, 30.9 kW, 8 flaming, gap 47.2 cm, the count 337 s
+LOOPC TWO wind 6, close (3 cm): 136 s, 42.2 kW, 8 flaming, gap 1.7 cm, the count 4943 s
+LOOPC TWO wind 6, apart (40 cm): 136 s, 42.4 kW, 8 flaming, gap 40.0 cm, the count 216 s
+LOOPC TWO wind 6, as the gate lays them, 1: 136 s, 42.2 kW, 8 flaming, gap 74.7 cm, the count 243 s
+LOOPC TWO wind 6, as the gate lays them, 2: 136 s, 30.8 kW, 8 flaming, gap 47.2 cm, the count 334 s
+LOOPC TWO wind 6, close (3 cm): 139 s, 41.9 kW, 8 flaming, gap 1.7 cm, the count 4940 s
+LOOPC TWO wind 6, apart (40 cm): 139 s, 42.2 kW, 8 flaming, gap 35.9 cm, the count 213 s
+LOOPC TWO wind 6, as the gate lays them, 1: 139 s, 41.9 kW, 8 flaming, gap 75.9 cm, the count 240 s
+LOOPC TWO wind 6, as the gate lays them, 2: 139 s, 30.6 kW, 8 flaming, gap 47.2 cm, the count 331 s
+LOOPC TWO wind 6, close (3 cm): 142 s, 41.5 kW, 8 flaming, gap 1.7 cm, the count 4937 s
+LOOPC TWO wind 6, apart (40 cm): 142 s, 41.9 kW, 8 flaming, gap 35.9 cm, the count 210 s
+LOOPC TWO wind 6, as the gate lays them, 1: 142 s, 41.1 kW, 8 flaming, gap 80.1 cm, the count 237 s
+LOOPC TWO wind 6, as the gate lays them, 2: 142 s, 30.4 kW, 8 flaming, gap 47.2 cm, the count 323 s
+LOOPC TWO wind 6, close (3 cm): 145 s, 41.1 kW, 8 flaming, gap 0.7 cm, the count 4893 s
+LOOPC TWO wind 6, apart (40 cm): 145 s, 41.6 kW, 8 flaming, gap 35.9 cm, the count 207 s
+LOOPC TWO wind 6, as the gate lays them, 1: 145 s, 40.4 kW, 8 flaming, gap 84.6 cm, the count 234 s
+LOOPC TWO wind 6, as the gate lays them, 2: 145 s, 30.5 kW, 8 flaming, gap 47.2 cm, the count 321 s
+LOOPC TWO wind 6, close (3 cm): 148 s, 40.8 kW, 8 flaming, gap -0.1 cm, the count 4840 s
+LOOPC TWO wind 6, apart (40 cm): 148 s, 41.2 kW, 8 flaming, gap 35.9 cm, the count 204 s
+LOOPC TWO wind 6, as the gate lays them, 1: 148 s, 40.2 kW, 8 flaming, gap 88.3 cm, the count 231 s
+LOOPC TWO wind 6, as the gate lays them, 2: 148 s, 30.3 kW, 8 flaming, gap 46.9 cm, the count 319 s
+LOOPC TWO wind 6, close (3 cm): 151 s, 40.4 kW, 8 flaming, gap 0.0 cm, the count 4827 s
+LOOPC TWO wind 6, apart (40 cm): 151 s, 40.9 kW, 8 flaming, gap 34.1 cm, the count 201 s
+LOOPC TWO wind 6, as the gate lays them, 1: 151 s, 39.8 kW, 8 flaming, gap 88.3 cm, the count 228 s
+LOOPC TWO wind 6, as the gate lays them, 2: 151 s, 30.1 kW, 8 flaming, gap 46.9 cm, the count 316 s
+LOOPC TWO wind 6, close (3 cm): 154 s, 40.0 kW, 8 flaming, gap 0.1 cm, the count 4823 s
+LOOPC TWO wind 6, apart (40 cm): 154 s, 40.5 kW, 8 flaming, gap 32.3 cm, the count 198 s
+LOOPC TWO wind 6, as the gate lays them, 1: 154 s, 39.5 kW, 8 flaming, gap 88.3 cm, the count 225 s
+LOOPC TWO wind 6, as the gate lays them, 2: 154 s, 29.6 kW, 8 flaming, gap 47.5 cm, the count 296 s
+LOOPC TWO wind 6, close (3 cm): 157 s, 39.7 kW, 8 flaming, gap 0.1 cm, the count 4820 s
+LOOPC TWO wind 6, apart (40 cm): 157 s, 40.2 kW, 8 flaming, gap 29.3 cm, the count 196 s
+LOOPC TWO wind 6, as the gate lays them, 1: 157 s, 39.1 kW, 8 flaming, gap 88.3 cm, the count 222 s
+LOOPC TWO wind 6, as the gate lays them, 2: 157 s, 29.4 kW, 8 flaming, gap 47.5 cm, the count 293 s
+LOOPC TWO wind 6, close (3 cm): 160 s, 39.3 kW, 8 flaming, gap 0.1 cm, the count 4817 s
+LOOPC TWO wind 6, apart (40 cm): 160 s, 39.9 kW, 8 flaming, gap 24.1 cm, the count 194 s
+LOOPC TWO wind 6, as the gate lays them, 1: 160 s, 38.8 kW, 8 flaming, gap 88.3 cm, the count 220 s
+LOOPC TWO wind 6, as the gate lays them, 2: 160 s, 29.2 kW, 8 flaming, gap 47.5 cm, the count 290 s
+LOOPC TWO wind 6, close (3 cm): 163 s, 39.0 kW, 8 flaming, gap 0.1 cm, the count 4814 s
+LOOPC TWO wind 6, apart (40 cm): 163 s, 39.5 kW, 8 flaming, gap 22.3 cm, the count 192 s
+LOOPC TWO wind 6, as the gate lays them, 1: 163 s, 38.4 kW, 8 flaming, gap 97.9 cm, the count 210 s
+LOOPC TWO wind 6, as the gate lays them, 2: 163 s, 29.0 kW, 8 flaming, gap 47.5 cm, the count 287 s
+LOOPC TWO wind 6, close (3 cm): 166 s, 38.6 kW, 8 flaming, gap 0.1 cm, the count 4811 s
+LOOPC TWO wind 6, apart (40 cm): 166 s, 39.2 kW, 8 flaming, gap 22.3 cm, the count 189 s
+LOOPC TWO wind 6, as the gate lays them, 1: 166 s, 38.1 kW, 8 flaming, gap 97.9 cm, the count 207 s
+LOOPC TWO wind 6, as the gate lays them, 2: 166 s, 30.7 kW, 8 flaming, gap 47.5 cm, the count 284 s
+LOOPC TWO wind 6, close (3 cm): 169 s, 38.3 kW, 8 flaming, gap 0.1 cm, the count 4808 s
+LOOPC TWO wind 6, apart (40 cm): 169 s, 38.9 kW, 8 flaming, gap 22.3 cm, the count 186 s
+LOOPC TWO wind 6, as the gate lays them, 1: 169 s, 37.8 kW, 8 flaming, gap 99.5 cm, the count 204 s
+LOOPC TWO wind 6, as the gate lays them, 2: 169 s, 30.5 kW, 8 flaming, gap 47.5 cm, the count 281 s
+LOOPC TWO wind 6, close (3 cm): 172 s, 37.9 kW, 8 flaming, gap 0.1 cm, the count 4805 s
+LOOPC TWO wind 6, apart (40 cm): 172 s, 38.5 kW, 8 flaming, gap 22.3 cm, the count 183 s
+LOOPC TWO wind 6, as the gate lays them, 1: 172 s, 37.4 kW, 8 flaming, gap 99.5 cm, the count 201 s
+LOOPC TWO wind 6, as the gate lays them, 2: 172 s, 30.4 kW, 8 flaming, gap 47.5 cm, the count 278 s
+LOOPC TWO wind 6, close (3 cm): 175 s, 35.5 kW, 5 flaming, gap 0.1 cm, the count 4802 s
+LOOPC TWO wind 6, apart (40 cm): 175 s, 38.2 kW, 8 flaming, gap 22.3 cm, the count 180 s
+LOOPC TWO wind 6, as the gate lays them, 1: 175 s, 37.1 kW, 8 flaming, gap 99.5 cm, the count 198 s
+LOOPC TWO wind 6, as the gate lays them, 2: 175 s, 30.2 kW, 8 flaming, gap 47.5 cm, the count 275 s
+LOOPC TWO wind 6, close (3 cm): 178 s, 34.5 kW, 4 flaming, gap 0.1 cm, the count 4799 s
+LOOPC TWO wind 6, apart (40 cm): 178 s, 37.9 kW, 8 flaming, gap 22.3 cm, the count 177 s
+LOOPC TWO wind 6, as the gate lays them, 1: 178 s, 36.8 kW, 8 flaming, gap 99.5 cm, the count 195 s
+LOOPC TWO wind 6, as the gate lays them, 2: 178 s, 30.0 kW, 8 flaming, gap 47.5 cm, the count 272 s
+LOOPC TWO wind 6, close (3 cm): the sticks are out at 184 s, the logs 0.1 cm apart
+LOOPC TWO wind 6, apart (40 cm): the sticks are out at 189 s, the logs 22.3 cm apart
+LOOPC TWO wind 6, as the gate lays them, 1: the sticks are out at 203 s, the logs 99.5 cm apart
+LOOPC TWO wind 6, close (3 cm): 301 s, 26.3 kW, 2 flaming, gap 0.1 cm, the count 4676 s
+LOOPC TWO wind 6, apart (40 cm): 301 s, 22.3 kW, 2 flaming, gap 22.3 cm, the count 60 s
+LOOPC TWO wind 6, as the gate lays them, 1: 301 s, 15.2 kW, 2 flaming, gap 99.5 cm, the count 73 s
+LOOPC TWO wind 6, as the gate lays them, 2: 301 s, 20.5 kW, 8 flaming, gap 48.4 cm, the count 118 s
+LOOPC TWO wind 6, as the gate lays them, 2: 316 s, 19.1 kW, 8 flaming, gap 49.9 cm, the count 75 s JUMP: the end told moved from 419 to 391 s; with the wood where it lay before 419 s: the wood moved
+LOOPC TWO wind 6, as the gate lays them, 2: the sticks are out at 333 s, the logs 49.9 cm apart
+LOOPC TWO wind 6, apart (40 cm): 361 s, 16.2 kW, 2 flaming, gap 16.1 cm, the count 1157 s JUMP: the end told moved from 364 to 1518 s; with the wood where it lay before 364 s: the wood moved
+LOOPC TWO wind 6, apart (40 cm): 376 s, 12.8 kW, 2 flaming, gap 13.0 cm, the count 2155 s JUMP: the end told moved from 1518 to 2531 s; with the wood where it lay before 408 s: the wood moved
+LOOPC TWO wind 6, close (3 cm): 601 s, 23.5 kW, 2 flaming, gap 0.0 cm, the count 4376 s
+LOOPC TWO wind 6, apart (40 cm): 601 s, 12.5 kW, 2 flaming, gap 13.0 cm, the count 1907 s
+LOOPC TWO wind 6, apart (40 cm): 661 s, 11.5 kW, 2 flaming, gap 13.0 cm, the count 1167 s JUMP: the end told moved from 2530 to 1828 s; with the wood where it lay before 1828 s: not the wood's move
+LOOPC TWO wind 6, close (3 cm): 901 s, 22.5 kW, 2 flaming, gap 0.0 cm, the count 4076 s
+LOOPC TWO wind 6, apart (40 cm): 901 s, 11.3 kW, 2 flaming, gap 13.0 cm, the count 869 s
+LOOPC TWO wind 6, close (3 cm): 1201 s, 21.5 kW, 2 flaming, gap 0.0 cm, the count 3776 s
+LOOPC TWO wind 6, apart (40 cm): 1201 s, 11.9 kW, 2 flaming, gap 11.3 cm, the count 2696 s JUMP: the end told moved from 1716 to 3897 s; with the wood where it lay before 2863 s: not the wood's move
+LOOPC TWO wind 6, apart (40 cm): 1261 s, 13.2 kW, 2 flaming, gap 10.3 cm, the count 3649 s JUMP: the end told moved from 3897 to 4910 s; with the wood where it lay before 3894 s: the wood moved
+LOOPC TWO wind 6, apart (40 cm): 1321 s, 12.1 kW, 2 flaming, gap 11.1 cm, the count 2809 s JUMP: the end told moved from 4910 to 4130 s; with the wood where it lay before 4912 s: the wood moved
+LOOPC TWO wind 6, close (3 cm): 1501 s, 20.6 kW, 2 flaming, gap 0.0 cm, the count 3476 s
+LOOPC TWO wind 6, apart (40 cm): 1501 s, 11.7 kW, 2 flaming, gap 11.4 cm, the count 2727 s
+LOOPC TWO wind 6, close (3 cm): 1801 s, 19.6 kW, 2 flaming, gap 0.1 cm, the count 3176 s
+LOOPC TWO wind 6, apart (40 cm): 1801 s, 11.3 kW, 2 flaming, gap 11.4 cm, the count 1938 s JUMP: the end told moved from 4219 to 3739 s; with the wood where it lay before 3739 s: not the wood's move
+LOOPC TWO wind 6, apart (40 cm): 1981 s, 11.9 kW, 2 flaming, gap 10.0 cm, the count 2974 s JUMP: the end told moved from 3752 to 4955 s; with the wood where it lay before 4205 s: the wood moved
+LOOPC TWO wind 6, close (3 cm): 2101 s, 18.7 kW, 2 flaming, gap 0.1 cm, the count 2876 s
+LOOPC TWO wind 6, apart (40 cm): 2101 s, 11.7 kW, 2 flaming, gap 10.0 cm, the count 2849 s
+LOOPC TWO wind 6, apart (40 cm): 2341 s, 12.6 kW, 2 flaming, gap 8.7 cm, the count 4042 s JUMP: the end told moved from 4942 to 6383 s; with the wood where it lay before 4933 s: the wood moved
+LOOPC TWO wind 6, close (3 cm): 2401 s, 17.7 kW, 2 flaming, gap 0.2 cm, the count 2576 s
+LOOPC TWO wind 6, apart (40 cm): 2401 s, 12.5 kW, 2 flaming, gap 8.7 cm, the count 3978 s
+LOOPC TWO wind 6, close (3 cm): 2701 s, 16.8 kW, 2 flaming, gap 0.2 cm, the count 2276 s
+LOOPC TWO wind 6, apart (40 cm): 2701 s, 12.5 kW, 2 flaming, gap 8.2 cm, the count 4178 s
+LOOPC TWO wind 6, close (3 cm): 3001 s, 15.8 kW, 2 flaming, gap 0.1 cm, the count 1976 s
+LOOPC TWO wind 6, apart (40 cm): 3001 s, 11.6 kW, 2 flaming, gap 8.6 cm, the count 3689 s
+LOOPC TWO wind 6, close (3 cm): 3301 s, 14.9 kW, 2 flaming, gap 0.1 cm, the count 1676 s
+LOOPC TWO wind 6, apart (40 cm): 3301 s, 12.1 kW, 2 flaming, gap 7.6 cm, the count 4074 s
+LOOPC TWO wind 6, close (3 cm): 3601 s, 13.8 kW, 2 flaming, gap 0.1 cm, the count 1377 s
+LOOPC TWO wind 6, apart (40 cm): 3601 s, 11.7 kW, 2 flaming, gap 7.4 cm, the count 3689 s
+LOOPC TWO wind 6, close (3 cm): 3901 s, 12.8 kW, 2 flaming, gap 0.1 cm, the count 1077 s
+LOOPC TWO wind 6, apart (40 cm): 3901 s, 12.0 kW, 2 flaming, gap 6.8 cm, the count 3267 s
+LOOPC TWO wind 6, close (3 cm): 4201 s, 11.8 kW, 2 flaming, gap 0.1 cm, the count 780 s
+LOOPC TWO wind 6, apart (40 cm): 4201 s, 11.0 kW, 2 flaming, gap 7.1 cm, the count 2799 s
+LOOPC TWO wind 6, close (3 cm): 4501 s, 10.3 kW, 2 flaming, gap 0.1 cm, the count 480 s
+LOOPC TWO wind 6, apart (40 cm): 4501 s, 11.3 kW, 2 flaming, gap 6.0 cm, the count 2816 s
+LOOPC TWO wind 6, close (3 cm): 4801 s, 9.0 kW, 2 flaming, gap 0.1 cm, the count 181 s
+LOOPC TWO wind 6, apart (40 cm): 4801 s, 11.3 kW, 2 flaming, gap 5.3 cm, the count 2686 s
+LOOPC TWO wind 6, apart (40 cm): 5101 s, 10.8 kW, 2 flaming, gap 5.3 cm, the count 2287 s
+LOOPC TWO wind 6, apart (40 cm): 5401 s, 10.0 kW, 2 flaming, gap 5.3 cm, the count 1987 s
+LOOPC TWO wind 6, apart (40 cm): 5701 s, 9.7 kW, 2 flaming, gap 4.9 cm, the count 2046 s
+LOOPC TWO wind 6, apart (40 cm): 6001 s, 8.8 kW, 2 flaming, gap 5.1 cm, the count 1673 s
+LOOPC TWO wind 6, apart (40 cm): 6301 s, 8.4 kW, 2 flaming, gap 4.7 cm, the count 1626 s
+LOOPC TWO wind 6, apart (40 cm): 6601 s, 7.3 kW, 2 flaming, gap 4.9 cm, the count 1266 s
+LOOPC TWO wind 6, apart (40 cm): 6901 s, 6.7 kW, 2 flaming, gap 4.9 cm, the count 968 s
+LOOPC TWO wind 6, apart (40 cm): 7201 s, 6.2 kW, 2 flaming, gap 5.0 cm, the count 604 s
+LOOPC TWO wind 6, apart (40 cm): 7381 s, 6.1 kW, 1 flaming, gap 5.0 cm, the count 0 s JUMP: the end told moved from 7805 to 7381 s; with the wood where it lay before 7381 s: not the wood's move
+LOOPC TWO wind 6, apart (40 cm): 7441 s, 5.9 kW, 1 flaming, gap 5.0 cm, the count 0 s JUMP: the end told moved from 7381 to 7441 s; with the wood where it lay before 7441 s: not the wood's move
+LOOPC TWO wind 6, apart (40 cm): 7501 s, 5.8 kW, 1 flaming, gap 5.0 cm, the count 0 s JUMP: the end told moved from 7441 to 7501 s; with the wood where it lay before 7501 s: not the wood's move
+LOOPC TWO wind 6, apart (40 cm): 7561 s, 5.7 kW, 1 flaming, gap 5.0 cm, the count 0 s JUMP: the end told moved from 7501 to 7561 s; with the wood where it lay before 7561 s: not the wood's move
+LOOPC TWO wind 6, apart (40 cm): 7621 s, 5.6 kW, 1 flaming, gap 5.0 cm, the count 0 s JUMP: the end told moved from 7561 to 7621 s; with the wood where it lay before 7621 s: not the wood's move
+LOOPC TWO wind 6, apart (40 cm): 7681 s, 5.5 kW, 1 flaming, gap 5.0 cm, the count 0 s JUMP: the end told moved from 7621 to 7681 s; with the wood where it lay before 7681 s: not the wood's move
+LOOPC TWO wind 6, apart (40 cm): 7741 s, 5.4 kW, 1 flaming, gap 5.0 cm, the count 0 s JUMP: the end told moved from 7681 to 7741 s; with the wood where it lay before 7741 s: not the wood's move
+LOOPC TWO wind 6, apart (40 cm): 7801 s, 5.3 kW, 1 flaming, gap 5.0 cm, the count 0 s JUMP: the end told moved from 7741 to 7801 s; with the wood where it lay before 7801 s: not the wood's move
+LOOPC ok: wind 6, close (3 cm): out after 83.0 min; the logs caught at 15 s, the sticks out at 184 s; gap 0.3 -> 0.1 cm (least -0.1, most 4.6); 0 of 172 counts over 10% and 15 s too long, the worst at 106 s: said 88.9 min, real 81.3; the first count 84.6, real 82.8; the last count too long at 0 s
+LOOPC ok: wind 6, apart (40 cm): out after 130.1 min; the logs caught at 15 s, the sticks out at 189 s; gap 48.5 -> 5.0 cm (least 4.7, most 61.2); 0 of 219 counts over 10% and 15 s too long, the worst at 6301 s: said 27.1 min, real 25.1; the first count 5.7, real 129.8; the last count too long at 0 s
+LOOPC TWO STEP 232961 steps of 2650 counts, up to 11 pieces: middle 0.038 ms (0.13 M cycles), 1 in 1000 over 0.68 ms; over 1 ms: 20, over 2.5 ms: 17
+LOOPC TWO SLOW 10.30 ms, 32.66 M cycles (3.17 M a ms; the middle step 3.35): step 22, 6 pieces, 18 hot parts, parts of the step 0.01 10.19 0.02 0.09 ms, collections 1
+LOOPC TWO SLOW 9.80 ms, 31.34 M cycles (3.20 M a ms; the middle step 3.35): step 28, 6 pieces, 18 hot parts, parts of the step 0.00 9.72 0.01 0.06 ms, collections 1
+LOOPC TWO SLOW 9.43 ms, 30.12 M cycles (3.19 M a ms; the middle step 3.35): step 7, 11 pieces, 33 hot parts, parts of the step 0.01 9.24 0.02 0.16 ms, collections 1
+LOOPC TWO SLOW 9.10 ms, 28.20 M cycles (3.10 M a ms; the middle step 3.35): step 38, 6 pieces, 18 hot parts, parts of the step 0.00 9.01 0.01 0.08 ms, collections 1
+LOOPC TWO SLOW 8.74 ms, 27.92 M cycles (3.19 M a ms; the middle step 3.35): step 31, 6 pieces, 18 hot parts, parts of the step 0.00 8.67 0.01 0.05 ms, collections 1
+LOOPC TWO SLOW 4.60 ms, 13.50 M cycles (2.94 M a ms; the middle step 3.35): step 45, 4 pieces, 12 hot parts, parts of the step 0.00 4.53 0.01 0.05 ms, collections 0
+LOOPC TWO SLOW 4.49 ms, 14.62 M cycles (3.26 M a ms; the middle step 3.35): step 1, 6 pieces, 18 hot parts, parts of the step 0.01 4.42 0.01 0.05 ms, collections 0
+LOOPC TWO SLOW 4.40 ms, 13.36 M cycles (3.04 M a ms; the middle step 3.35): step 65, 4 pieces, 12 hot parts, parts of the step 0.00 4.35 0.01 0.04 ms, collections 0
+LOOPC TWO SLOW 4.13 ms, 12.61 M cycles (3.05 M a ms; the middle step 3.35): step 2, 6 pieces, 18 hot parts, parts of the step 0.01 4.04 0.01 0.08 ms, collections 0
+LOOPC TWO SLOW 3.35 ms, 9.51 M cycles (2.84 M a ms; the middle step 3.35): step 35, 6 pieces, 18 hot parts, parts of the step 0.00 3.24 0.01 0.08 ms, collections 0
+LOOPC TWO SLOW 3.29 ms, 9.75 M cycles (2.96 M a ms; the middle step 3.35): step 28, 6 pieces, 18 hot parts, parts of the step 0.01 3.23 0.01 0.05 ms, collections 0
+LOOPC TWO SLOW 3.29 ms, 9.94 M cycles (3.02 M a ms; the middle step 3.35): step 37, 6 pieces, 18 hot parts, parts of the step 0.00 3.23 0.01 0.05 ms, collections 0
+LOOPC TWO SLOW 3.23 ms, 9.23 M cycles (2.86 M a ms; the middle step 3.35): step 171, 2 pieces, 6 hot parts, parts of the step 0.00 3.21 0.00 0.01 ms, collections 0
+LOOPC TWO SLOW 3.20 ms, 9.62 M cycles (3.00 M a ms; the middle step 3.35): step 5, 4 pieces, 12 hot parts, parts of the step 0.00 3.16 0.01 0.03 ms, collections 0
+LOOPC TWO SLOW 3.17 ms, 9.24 M cycles (2.91 M a ms; the middle step 3.35): step 51, 2 pieces, 6 hot parts, parts of the step 0.00 3.15 0.00 0.01 ms, collections 0
+LOOPC TWO 3 of 8 fires counted too long at some time; 28 jumps of the count, 17 by the wood's move
+LOOPC FAIL wind 0, close (3 cm): out after 161.2 min; the logs caught at 19 s, the sticks out at 319 s; gap 1.1 -> 4.0 cm (least -0.1, most 24.2); 3 of 248 counts over 10% and 15 s too long, the worst at 7982 s: said 32.4 min, real 28.2; the first count 151.3, real 160.9; the last count too long at 8102 s
+LOOPC FAIL wind 6, as the gate lays them, 1: out after 6.2 min; the logs caught at 16 s, the sticks out at 203 s; gap 10.8 -> 99.5 cm (least 10.8, most 101.8); 6 of 70 counts over 10% and 15 s too long, the worst at 16 s: said 61.8 min, real 6.0; the first count 61.8, real 6.0; the last count too long at 31 s
+LOOPC FAIL wind 6, as the gate lays them, 2: out after 6.5 min; the logs caught at 77 s, the sticks out at 333 s; gap 47.0 -> 49.1 cm (least 46.8, most 49.9); 43 of 50 counts over 10% and 15 s too long, the worst at 79 s: said 7.0 min, real 5.2; the first count 7.0, real 5.2; the last count too long at 301 s
+LOOPC GATE FAILED
