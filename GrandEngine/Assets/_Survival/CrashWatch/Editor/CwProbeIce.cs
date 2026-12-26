@@ -43,6 +43,17 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             return all;
         }
+        // from the ground's heights, 1 cm steps along a way: where the ice stops carrying him, and where its surface goes under the water sheet
+        // (WaterSurfaces draws a frozen lake's or pond's sheet 2 cm under its level)
+        static void EdgeIc(Vector3 from, Vector3 way, float to, out float carried, out float drawn)
+        {
+            carried = drawn = 0f; bool dry = true;
+            for (float m = 0f; m <= to + 1.5f; m += 0.01f)
+            {
+                var q = from + way * m; if (CmIc(q) < 0f) break; carried = m; GSw.Nearest(q.x, q.z, out int i, out int j);
+                if (dry && GSw.SurfaceHeight(q.x, q.z) > GSw.WaterAt(i, j) - 0.02f) drawn = m; else dry = false;
+            }
+        }
         static string SeenIc(ThinIce t, int c0, int k0, int b0) => $"creaks {t.Creaks - c0}, cracks {t.Cracks - k0}, breaks {t.Breaks - b0}, lines {t.LinesNow}, hole cells drawn {t.HoleQuads}";
 
         // turns the view up or down by the mouse; 12 deg down is the view a new game starts with
@@ -71,6 +82,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var cam = T.Camera; var pl = T.Player.transform; var mid = T.Seed == 2 ? new Vector3(-106f, 0f, 12f) : new Vector3(23f, 0f, 52f);
             yield return PutSw(cam, mid, Vector3.forward); yield return Seconds(2f); watchSw = false; var ps = PlacesIc(mid, 45f, 6);
             Say($"  places: {ps.Count} straight ways of thinning ice into deep water within 45 m of ({mid.x:0}, {mid.z:0})"); foreach (var a in ps) Say($"     from ({a.From.x:0.0}, {a.From.z:0.0}) {CmIc(a.From):0.0} cm, warns after {a.WarnM:0.0} m, breaks after {a.ThinM:0.0} m, open after {a.OpenM:0.0} m");
+            foreach (var a in ps) { EdgeIc(a.From, a.Way, a.OpenM, out float ca, out float dr); Say($"     edge from ({a.From.x:0.0}, {a.From.z:0.0}): carries him to {ca:0.00} m, drawn to {dr:0.00} m: {(ca - dr) * 100f:0} cm carried past the drawn ice"); }
             Check22(ps.Count >= 5, "five places of their own"); if (ps.Count < 5) { watchSw = false; GateInput.End(); Say($"RESULT cwIce seed {T.Seed}: {fails22} RED"); Done(1); yield break; }
 
             // ===== 1. he walks out and stops at the crack =====
@@ -78,7 +90,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var a = ps[0]; yield return PutSw(cam, a.From, a.Way); int c0 = ti.Creaks, k0 = ti.Cracks, b0 = ti.Breaks; float h0 = cb30.Health, tc = -1f, cmC = 0f, cmK = 0f, tk = -1f, tb = -1f, t0 = Time.time; yield return Seconds(1.5f);
                 Check22(ti.Creaks == c0 && ti.Cracks == k0, $"1: on {CmIc(pl.position):0.0} cm: silent and whole");
                 yield return UntilSw(cam, () => a.Way, 20f, () => { if (tc < 0f && ti.Creaks > c0) { tc = Time.time; cmC = CmIc(pl.position); } if (ti.Cracks > k0) { tk = Time.time; cmK = CmIc(pl.position); return true; } return false; });
-                Say($"  1: a creak on {cmC:0.0} cm, the crack on {cmK:0.0} cm, {tk - tc:0.0} s after the first creak; {SeenIc(ti, c0, k0, b0)}"); Check22(tc > 0f && tk > tc, "1: it creaks first, then it cracks"); Check22(ti.LinesNow > 0, "1: lines under him");
+                Say($"  1: a creak on {cmC:0.0} cm, the crack on {cmK:0.0} cm, {tk - tc:0.0} s after the first creak; {SeenIc(ti, c0, k0, b0)}"); { EdgeIc(a.From, a.Way, a.OpenM, out float ca, out float dr); float me = Vector3.Dot(Flat(pl.position - a.From), a.Way); GSw.Nearest(pl.position.x, pl.position.z, out int wi, out int wj); Say($"  1: at the crack he is {me:0.00} m along; drawn to {dr:0.00} m, carried to {ca:0.00} m: he stands {(me - dr) * 100f:0} cm past the drawn ice (minus = on it); his feet {(pl.position.y - GSw.WaterAt(wi, wj)) * 100f:0} cm over the water level"); }
+                Check22(tc > 0f && tk > tc, "1: it creaks first, then it cracks"); Check22(ti.LinesNow > 0, "1: lines under him");
                 float s0 = Time.time; yield return Seconds(0.3f); yield return LookIc(cam, ti, "1_crack", "FORCED: he lets go of W at the crack, under 1.2 s after it."); Check22(startSeen > 0, "1: at the start view a line is in the picture"); while (ti.Breaks == b0 && Time.time - s0 < 4f) yield return null; tb = Time.time;
                 yield return Seconds(1.5f); ViewSw("1_hole", "1.5 s after the break"); GSw.Nearest(ti.LastHole.x, ti.LastHole.z, out int hi, out int hj);
                 Say($"  1: broke {tb - tk:0.0} s after the crack; {SeenIc(ti, c0, k0, b0)}; {(T.Player.Swimming ? "swimming" : "NOT swimming")}, feet {pl.position.y:0.00}, water {GSw.WaterAt(hi, hj):0.00}, deep {GSw.WaterDepth(pl.position.x, pl.position.z):0.00}; {SeenSw()}; health {h0:0} -> {cb30.Health:0}");
