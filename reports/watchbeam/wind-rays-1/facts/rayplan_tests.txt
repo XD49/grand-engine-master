@@ -1,0 +1,77 @@
+RayPlanTests, 19 tests. FIRST: places / 20 (3948b0ab7): 15 passed, 4 failed
+ name="ALongFrameIsNotAnsweredWithOldNews"	result="Passed"
+ name="ItAsksNoMoreThanBefore"	result="Passed"
+ name="ManyNewPlacesAtOnceDoNotMakeOthersLate"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(1,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(1,False)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(4,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(4,False)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(30,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(30,False)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(40,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(40,False)"	result="Failed"
+ name="NoAnswerIsOlderThanTwoSeconds(41,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(41,False)"	result="Failed"
+ name="NoAnswerIsOlderThanTwoSeconds(64,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(64,False)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(120,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(120,False)"	result="Failed"
+ name="NoAnswerIsOlderThanTwoSeconds(300,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(300,False)"	result="Failed"
+RAYPLAN 30 places, even steps: at most 2 in a step (after the first), 9028 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 30 places + 90, even steps: at most 6 in a step (after the first), 31614 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 1 places, even steps: at most 1 in a step (after the first), 300 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 1 places, uneven steps: at most 1 in a step (after the first), 307 asked, the oldest 1.902 s, over its share 0 times
+RAYPLAN 4 places, even steps: at most 2 in a step (after the first), 1202 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 4 places, uneven steps: at most 4 in a step (after the first), 1228 asked, the oldest 1.902 s, over its share 13 times
+RAYPLAN 30 places, even steps: at most 2 in a step (after the first), 9028 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 30 places, uneven steps: at most 4 in a step (after the first), 9310 asked, the oldest 1.902 s, over its share 599 times
+RAYPLAN 40 places, even steps: at most 2 in a step (after the first), 12038 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 40 places, uneven steps: at most 10 in a step (after the first), 13127 asked, the oldest 1.901 s, over its share 1498 times
+RAYPLAN 41 places, even steps: at most 3 in a step (after the first), 12338 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 41 places, uneven steps: at most 9 in a step (after the first), 12763 asked, the oldest 1.903 s, over its share 725 times
+RAYPLAN 64 places, even steps: at most 4 in a step (after the first), 19260 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 64 places, uneven steps: at most 8 in a step (after the first), 19904 asked, the oldest 1.902 s, over its share 732 times
+RAYPLAN 120 places, even steps: at most 6 in a step (after the first), 36114 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 120 places, uneven steps: at most 19 in a step (after the first), 39339 asked, the oldest 1.902 s, over its share 1601 times
+RAYPLAN 300 places, even steps: at most 15 in a step (after the first), 90285 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 300 places, uneven steps: at most 33 in a step (after the first), 99297 asked, the oldest 1.902 s, over its share 1735 times
+
+SECOND: places / 18 (c33a0f16c): 19 passed
+ name="ALongFrameIsNotAnsweredWithOldNews"	result="Passed"
+ name="ItAsksNoMoreThanBefore"	result="Passed"
+ name="ManyNewPlacesAtOnceDoNotMakeOthersLate"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(1,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(1,False)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(4,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(4,False)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(30,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(30,False)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(40,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(40,False)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(41,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(41,False)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(64,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(64,False)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(120,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(120,False)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(300,True)"	result="Passed"
+ name="NoAnswerIsOlderThanTwoSeconds(300,False)"	result="Passed"
+RAYPLAN 30 places, even steps: at most 2 in a step (after the first), 9028 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 30 places + 90, even steps: at most 7 in a step (after the first), 31613 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 1 places, even steps: at most 1 in a step (after the first), 300 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 1 places, uneven steps: at most 1 in a step (after the first), 307 asked, the oldest 1.902 s, over its share 0 times
+RAYPLAN 4 places, even steps: at most 2 in a step (after the first), 1202 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 4 places, uneven steps: at most 4 in a step (after the first), 1228 asked, the oldest 1.902 s, over its share 13 times
+RAYPLAN 30 places, even steps: at most 2 in a step (after the first), 9028 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 30 places, uneven steps: at most 4 in a step (after the first), 9310 asked, the oldest 1.902 s, over its share 599 times
+RAYPLAN 40 places, even steps: at most 3 in a step (after the first), 12037 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 40 places, uneven steps: at most 6 in a step (after the first), 12376 asked, the oldest 1.902 s, over its share 504 times
+RAYPLAN 41 places, even steps: at most 3 in a step (after the first), 12338 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 41 places, uneven steps: at most 6 in a step (after the first), 12692 asked, the oldest 1.902 s, over its share 504 times
+RAYPLAN 64 places, even steps: at most 4 in a step (after the first), 19260 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 64 places, uneven steps: at most 8 in a step (after the first), 19904 asked, the oldest 1.902 s, over its share 732 times
+RAYPLAN 120 places, even steps: at most 7 in a step (after the first), 36113 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 120 places, uneven steps: at most 14 in a step (after the first), 37451 asked, the oldest 1.902 s, over its share 1140 times
+RAYPLAN 300 places, even steps: at most 17 in a step (after the first), 90283 asked, the oldest 1.900 s, over its share 0 times
+RAYPLAN 300 places, uneven steps: at most 34 in a step (after the first), 93808 asked, the oldest 1.903 s, over its share 1411 times

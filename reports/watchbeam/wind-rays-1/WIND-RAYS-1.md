@@ -4,7 +4,7 @@ Branch `survival/wind-rays-1`. **Not merged.** The switch (`GridWoodSnow.SpreadR
 
 ## The version to judge: places / 18 a step, oldest first (Lead, 12-26)
 
-**No answer was older than 1.9 s in any of 13 nights (the limit is 2 s), and the worst step of the rays falls to a fifth to a half of what it was. But one
+**No answer was older than 1.9 s in any of 13 runs of six different nights (day_0, day_16, the made-up 120 places, three edge nights; the limit is 2 s), and the worst step of the rays falls to a fifth to a half of what it was. But one
 condition of the first wording is NOT met: on one night made to be on the edge, "does the fire last the night" came out different at 1 of 120 counts.**
 
 Weak points first:
@@ -13,14 +13,15 @@ Weak points first:
    to 3 it is the other way round: spread and game agree, and asking in every step differs from both at 145 s. On all four the game asked 1 s later
    differs from itself at 1 of 120. So near the edge the answer hangs on which second is asked; neither way is more right.
 2. **The time left was up to 360 s off on edge nights 1 and 2, with the same answer.** The limit was one step of the count, 4 s. The game asked 1 s later is
-   off by the same 360 s. On edge night 3 and the nine ordinary nights it was 0 s.
-3. Edge nights 1 and 2 are nearly one night: the tenth log comes only at the end. Count them as one.
-4. In the nine ordinary nights the answer turned once in each, though the wind turned six times. "The same at every count" is a weak test there.
+   off by the same 360 s. On edge night 3 and the nine ordinary runs it was 0 s.
+3. Edge nights 1 and 2 are the same night: the tenth log was never laid on (`r5_edge2.txt`: 9 logs), every reading is equal. So there are three edge nights.
+4. In the nine ordinary runs (three nights, three times each) the answer turned once in each, though the wind turned six times. "The same at every count" is a weak test there.
 5. The first step after a load still asks all places at once: 30 places 3.9 to 6.8 ms, 65 places 9 to 12, 102 places 16 to 20. Chosen so: a fire that does
    not know its wind for a second would burn wrong behind a wall.
 6. The mean does not fall (day_16: 0.60 as it is, 0.61 spread). The work is moved, not saved.
 7. The whole step of the fire has other work in it. On edge night 3 one whole step took 20.8 ms with the spread rays (12.7 as it is); the rays were at most 3.5
-   of it. Seen once, not explained.
+   of it. **Not seen only once (Checker):** 20.6 and 20.2 ms with the spread rays in `r4_turn6` and `7`, and 20.9, 21.3 and 26.5 ms in the game as it is in
+   `r4_turn1`, `3` and `7`. So it comes both ways and is not made by the spreading. The cause is not known.
 8. The 120 places are made up: 72 cold branches laid round the fire of day_0. No save has that many.
 
 Three runs of each; 600 s; a log of 11 cm every 45 s; six wind turns; a wall at 400 s; 120 counts.
@@ -41,15 +42,17 @@ The edge nights are the save night_clean (30 places at the start), one run each.
 
 | night | the answer differs, spread, of 120 | the same game asked 1 s later | time left, spread | 1 s later |
 |---|---|---|---|---|
-| nine ordinary nights | 0 | 0 | 0 s | 0 s |
+| nine ordinary runs | 0 | 0 | 0 s | 0 s |
 | edge 1: 9 logs of 5 cm, one a minute | 0 | 1 (at 145 s) | 360 s | 360 s |
-| edge 2: 10 logs of 5 cm, one a minute | 0 | 1 (at 145 s) | 360 s | 360 s |
+| edge 2: the same night again (9 logs) | 0 | 1 (at 145 s) | 360 s | 360 s |
 | edge 3: 8 logs of 5 cm, one in 45 s | 0 | 1 (at 145 s) | 0 s | 148 s |
 | edge 4: 8 logs of 6 cm, one a minute | **1 (at 125 s)** | 1 (at 125 s) | 484 s | 484 s |
 
 **Why / 18 and not / 20.** With places / 20 every place gets its turn in exactly 2 s and there is nothing left for a frame that is late: 4 of the 19 tests went over
-2 s with uneven frames (40, 120 and 300 places). / 18 aims at 1.8 s. All 19 tests pass, up to 300 places, oldest 1.90 s. The seven nights `r4_turn*` (day_0,
-other feedings) were still run with / 20: the answer never differed there, the time left by one step of the count (4 s) in four of them.
+2 s with uneven frames (40, 41, 120 and 300 places; `facts/rayplan_tests.txt`). / 18 aims at 1.8 s. All 19 tests pass, up to 300 places, oldest 1.90 s. The seven nights `r4_turn*` (day_0,
+other feedings) were still run with / 20: the answer never differed there, the time left by one step of the count (4 s)
+in turn 2, 3, 4 and 6. The game asked 1 s later was up to 36 s off in turn 1, 2, 5 and 7, but 0 s in 3, 4 and 6: there the spread rays were 4 s worse than the
+1 s shift. That is with / 20; with / 18 it was not worse on any night.
 
 **"30 places" is only the start (Checker).** On day_0 the wood burns down to 13 to 15 places for most of the night: the game as it is asks 30 at once 19 times
 and 13 to 15 in 235 of its 299 rounds.
@@ -163,8 +166,8 @@ First wording: no answer older than 2 s; never a different "lasts the night"; th
 the edge nights. **Read again by the Lead: no more different than the game itself asked 1 s later. By that it is met, if the Checker agrees with the counts.**
 The switch stays OFF until the Checker's pass and until after the director's first play; then `survival/build-1` only.
 
-**Still RED, both open:** the first step after a load asks all places at once (up to 20 ms at 102 places); one whole fire step of 20.8 ms on edge night 3 that
-nobody has explained.
+**Still RED, both open:** the first step after a load asks all places at once (up to 20 ms at 102 places); whole fire steps of 20 to 26 ms, spread or not, that nobody has
+explained.
 
 **Asked, not measured yet:** on an edge night, how often do the words he SEES turn back and forth while he looks at the fire for five minutes?
 
