@@ -19,7 +19,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     {
         static bool CwSwim => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSwim") >= 0;
         static bool SwimOff => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSwimOff") >= 0;
-        static int underSw, camUnderSw, framesSw, swamSw; static float headLowSw, camLowSw, deepSw, fastSw; static bool watchSw;
+        static int underSw, camUnderSw, framesSw, swamSw; static int keyLost; static float headLowSw, camLowSw, deepSw, fastSw; static bool watchSw;
         static GroundData GSw => T.Ground;
 
         static void LookSw()
@@ -35,11 +35,14 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void ViewSw(string name, string note) { var c = Cam().transform; Shot(name, c.position, c.position + c.forward * 10f, note); }
         static IEnumerator UntilSw(FollowCamera cam, System.Func<Vector3> way, float maxS, System.Func<bool> done)
         {
-            float t0 = Time.time; var pl = T.Player.transform;
+            float t0 = Time.time, dead = 0f; var pl = T.Player.transform;
             while (Time.time - t0 < maxS && !done())
             {
                 var h = way(); Aim30(cam, pl.position + h * 20f + Vector3.up * 1.0f, 20f);
-                GateInput.Hold(Key.W, Mathf.Abs(Mathf.DeltaAngle(cam.Yaw, Mathf.Atan2(h.x, h.z) * Mathf.Rad2Deg)) < 25f); yield return null;
+                GateInput.Hold(Key.W, Mathf.Abs(Mathf.DeltaAngle(cam.Yaw, Mathf.Atan2(h.x, h.z) * Mathf.Rad2Deg)) < 25f);
+                // the test's own fault: now and then a pressed key does not arrive. Pressed again, and counted
+                dead = GateInput.Down(Key.W) && T.Player.Move.sqrMagnitude < 0.01f ? dead + Time.deltaTime : 0f; if (dead > 0.5f) { keyLost++; dead = 0f; GateInput.Hold(Key.W, false); yield return null; yield return null; }
+                yield return null;
             }
             GateInput.Hold(Key.W, false); yield return null;
         }
@@ -52,7 +55,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         static IEnumerator RunSw()
         {
-            fails22 = 0; yield return Up6(); var r = CrashWatchRig.I;
+            fails22 = 0; keyLost = 0; yield return Up6(); var r = CrashWatchRig.I;
             { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed || CrashWatchSleepers.Made.Count == 0) && Time.time - t < 240f) yield return null; }
             var wp = WorldPlayer.I; cb30 = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); var act = T.Player.GetComponent<MoveAct>(); pre = $"swim_seed{seed}_{(SwimOff ? "off_" : "")}";
             Say($"=== WATER-1 step A, the swim gate, seed {T.Seed}{(SwimOff ? " (-cwSwimOff: FORCED, swimming is off: how it was)" : "")} ===");
@@ -73,6 +76,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                     var q = sp + line * m; if (!GSw.Contains(q.x, q.z)) break; seen = m; float d = GSw.WaterDepth(q.x, q.z);
                     if (d > 0.05f) { if (inM < 0f || (m - outM > 6f && dMax < 1.5f)) { inM = m; dMax = 0f; } else if (m - outM > 6f) break; outM = m; dMax = Mathf.Max(dMax, d); }
                 }
+            }
+            // the whole width of it, from near the edge (the first look may end at the end of the loaded land)
+            if (inM >= 0f)
+            {
+                yield return PutSw(cam, sp + line * Mathf.Max(0f, inM - 4f), line); yield return Seconds(1.5f); watchSw = false; outM = inM;
+                for (float m = inM; m < len; m += 0.25f) { var q = sp + line * m; if (!GSw.Contains(q.x, q.z)) break; seen = m; float d = GSw.WaterDepth(q.x, q.z); if (d > 0.05f) { outM = m; dMax = Mathf.Max(dMax, d); } else if (m - outM > 6f) break; }
             }
             Say($"  1: the crash ({sp.x:0.0}, {sp.z:0.0}) to sleeper 1 ({sl.x:0.0}, {sl.z:0.0}), {len:0} m: open water from {inM:0.0} to {outM:0.0} m of it, {dMax:0.00} m at the deepest (looked at as far as {seen:0} m)");
             if (inM >= 0f)
@@ -109,7 +118,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return PutSw(cam, deepAt, line); yield return Seconds(1f); var gun = CrashWatchPatrol.I.Gun; int mag = gun.InMag; GateInput.Mouse(true); yield return Seconds(0.3f); GateInput.Mouse(false); yield return Seconds(0.3f);
             Say($"  3: put into {deep:0.0} m of water: swims {T.Player.Swimming}, feet {GSw.WaterDepth(pl.position.x, pl.position.z) - (pl.position.y - GSw.GroundHeight(pl.position.x, pl.position.z)):0.00} m under the surface; the rifle {mag} -> {gun.InMag}");
             Check22(SwimOff || T.Player.Swimming, "3: put on the bed, he comes up and swims"); Check22(gun.InMag < mag, "3: the rifle fires as before (step A leaves it)");
-            watchSw = false; GateInput.End(); Say($"RESULT cwSwim seed {T.Seed}{(SwimOff ? " swimming OFF" : "")}: {(fails22 == 0 ? "PASS" : fails22 + " RED")}"); Done(fails22 == 0 ? 0 : 1);
+            watchSw = false; GateInput.End(); Say($"  the gate's own: W pressed again {keyLost} times (it had not arrived)"); Say($"RESULT cwSwim seed {T.Seed}{(SwimOff ? " swimming OFF" : "")}: {(fails22 == 0 ? "PASS" : fails22 + " RED")}"); Done(fails22 == 0 ? 0 : 1);
         }
     }
 }

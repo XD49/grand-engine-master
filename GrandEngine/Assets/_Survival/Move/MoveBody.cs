@@ -54,6 +54,16 @@ namespace GE.Survival.Move
         public float SwingTimeMul => Exhausted && Settings ? Mathf.Max(1f, Settings.stamina.exhaustedSwingTimeMul) : 1f;
         public float Warmth { set => warmth = value; }
 
+        // WATER-1: what the slope rules read. Deep open water beside him is the water's top, not the bed: flat ice by a hole is flat (it read as a
+        // steep fall 1 m from the edge, and he slid in), and the way up from the water's edge is no climb from the bed. Shallow water: the bed, as before
+        Walker slopeW; System.Func<float, float, float> slopeH;
+        float SlopeAt(float x, float z)
+        {
+            float y = slopeW.SupportHeight(x, z); if (!slopeW.CanSwim || !(slopeW.Ground is IWaterGround g)) return y;
+            float d = g.WaterDepth(x, z), knee = WaterSettings.Live.knee * slopeW.Settings.height; if (d <= knee * 0.5f || !g.WaterLevel(x, z, out float l)) return y;
+            return Mathf.Lerp(y, Mathf.Max(y, l), Mathf.InverseLerp(knee * 0.5f, knee, d));
+        }
+
         public void Step(Walker w, Vector3 wantDir, bool sprintAsked, float dt, ref WalkStep st)
         {
             if (!Settings || Data == null || Spec == null) return;
@@ -91,7 +101,7 @@ namespace GE.Survival.Move
             var c0 = Settings.climb; SnowshoesHelp = Snowshoes && c0 != null && Mathf.Abs(SlopeDeg) <= c0.snowshoeSlopeMaxDeg; // PLAY-1 bench: SlopeDeg of the last step
             var g = MoveRules.Ground(gs, Spec, SnowshoesHelp ? Loose * c0.snowshoeDepthMul : Loose, Kind); OnIce = g.Ice; Plough = g.Plough;
             // heights are what the feet stand on: the firm support when the walker sinks (a drift edge is not a slope), else the surface
-            System.Func<float, float, float> H = w.SupportHeight;
+            slopeW = w; System.Func<float, float, float> H = slopeH ??= SlopeAt;
             float ahead = H(p.x + dir.x * ss.probe, p.z + dir.z * ss.probe), behind = H(p.x - dir.x * ss.probe, p.z - dir.z * ss.probe);
             SlopeDeg = Mathf.Atan2(ahead - behind, 2f * ss.probe) * Mathf.Rad2Deg;
             // PLAY-1: refuse and hands read the steeper of the centred and the forward probe (the centred one straddles a slope's

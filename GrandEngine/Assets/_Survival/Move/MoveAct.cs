@@ -128,8 +128,8 @@ namespace GE.Survival.Move
             if (!w.CanSwim || !(w.Ground is IWaterGround wg)) return false;
             var d = HeldDir(); var me = transform.position; var ws = WaterSettings.Live;
             if (d == Vector3.zero || Held || Time.time < KnockedUntil || w.WaterHere < 0.3f || (!w.Swimming && (w.Speed > 0.2f || !w.Grounded)) || !wg.WaterLevel(me.x, me.z, out float level)) { outT = 0f; return false; }
-            OutNote = $"no edge within {ws.outReachM:0.0} m"; Vector3 top = default; bool found = false;
-            for (float r = 0.3f; r <= ws.outReachM + (found ? 0.6f : 0f); r += 0.1f)
+            OutNote = $"no edge within {ws.outReachM:0.0} m"; Vector3 top = default; bool found = false; float worst = 0f; var side = new Vector3(d.z, 0f, -d.x);
+            for (float r = 0.3f; r <= ws.outReachM + (found ? 1f : 0f); r += 0.1f)
             {
                 var q = me + d * r; if (wg.WaterDepth(q.x, q.z) > 0.02f) { if (found) break; continue; }
                 q.y = w.SupportHeight(q.x, q.z); if (q.y < level - 0.08f) continue;
@@ -137,8 +137,9 @@ namespace GE.Survival.Move
                 var t = q + d * 0.3f; if (wg.WaterDepth(t.x, t.z) > 0.02f) { OutNote = $"a scrap at {r:0.0} m, water behind it"; continue; }
                 t.y = w.SupportHeight(t.x, t.z); if (t.y > level + ws.outHighM + 0.3f) continue;
                 if (Physics.CheckCapsule(t + Vector3.up * 0.9f, t + Vector3.up * (cc.height - cc.radius), cc.radius * 0.8f, ~0, QueryTriggerInteraction.Ignore)) { OutNote = $"no room at {r:0.0} m"; continue; }
-                float rise = Mathf.Max(w.SupportHeight(t.x + d.x * 0.3f, t.z + d.z * 0.3f) - t.y, t.y - q.y); bool level2 = rise < 0.27f; // under about 42 degrees: he can stand there
-                if (!found || level2) top = t; found = true; if (level2) break;
+                // where he can stand: half a metre round it nothing falls away or rises much (right at an ice edge the bed beside it reads as a slope, and he slid back in)
+                float off = 0f; for (int k = 0; k < 4; k++) { var a = t + (k == 0 ? d : k == 1 ? -d : k == 2 ? side : -side) * 0.5f; off = Mathf.Max(off, Mathf.Abs(w.SupportHeight(a.x, a.z) - t.y)); }
+                if (!found || off < worst) { top = t; worst = off; } found = true; if (off < 0.08f) break;
             }
             if (!found) { outT = 0f; return false; }
             outT += dt; if (outT < ws.outHoldS) return false;
