@@ -1,5 +1,7 @@
 # Check: ART-KIT-2, the page after my notes
 
+**Slope part read at `28c43fe5d`, 26 Dec: PASS.** The new pieces, the six small buildings and the post depth come out of the script. Details are in `reports/qa/art-compound-1/CHECK.md`.
+
 **PASS.** All six notes are settled. One small new note on a number.
 
 Checked at `137f96a4c`, 26 Dec, park read to add 412. I ran `import_list.py` on a copy, tested its list my own way, ran the rays again, and opened the Blender files by script.

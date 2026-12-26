@@ -1,4 +1,47 @@
-# Check: ART-COMPOUND-1, second version: compound and fortress (Art)
+# Check: ART-COMPOUND-1, third version: the fortress on posts and steps (Art)
+
+**PASS WITH NOTES.** The fortress now follows "posts and steps", and every number I ran comes out. The boss room's ceiling is a real open fault in both forms, and the page is honest about it.
+
+Checked 26 Dec 2026: `28c43fe5d`, park read to add 429. I opened the four fortress pictures and the slope picture. I ran the fortress test, `extra.py`, `depth.py`, `count.py F` and the kit's `posts.py`, and four counts of my own. Nothing was run in the game.
+
+1. **The boss room's ceiling breaks the 3 m rule in the compounds too, and the page gives no size for it there** (weak point 1). By my count about 250 blocks would fall in seed 1 and seed 2 and 240 in seed 3. In the fortress it is 1,262, as the page says. My two earlier checks missed this as well. The compounds' own test line, "Nothing hangs in the air", is not true until this is settled.
+2. **Weak point 3 reads SYS-POSTS-1 too hard for most posts and too soft for some.** The mended Systems page (`4cde3d5e4`) says that columns side by side tie each other all the way up. So the piers of 2 x 3 blocks keep full reach at any height. The posts that break the length rule are the ones that stand alone. I count 78 of 2,045 columns. 75 are over 4 m, 63 are over 8 m, and the longest is 32 m.
+3. **The other clash with Systems stays.** Systems asks for floors no deeper than about 7 m up the slope at 35 degrees, or blocks. The four terraces here are 18 to 35 m deep. The page names both ways out and has built neither.
+4. **What falls when a post goes can already be said** (weak point 5). I took out 25 single columns one at a time: nothing fell in 18 cases, and at most 3 blocks. I took out 25 whole piers: nothing fell in 4 cases. For piers of up to 8 columns the worst were 108 and 100 blocks. One joined group of 63 columns took 537. This is the same 3 m rule, not a game run.
+5. **The open space under the floors has no way up on foot** (weak point 4). With the three gates shut, no station is reached from the snow or from under the floors. Almost all of that space can be walked, 5,283 of 5,312 standing places. I did not count climbing or digging.
+6. **The ground under the floors is drawn as snow.** It is decided that a roof keeps snow off everything under it, everywhere (park add 425). In `fortress_under_floors.jpg` and `fortress_scene.py` the snow runs on under the terraces, and the page does not say so.
+7. **The build takes away 102 blocks before the test passes.** They are roof and wall pieces that hung out too far. For the compound this is rule 11. For the fortress the page does not say it.
+8. **Three old notes stay open, now named as weak points 9, 10 and 11:** the lift, the drain against the breaking yard, and the heart test.
+
+## The slope part of ART-KIT-2
+
+- 25 new pieces, 248 in all, with triangles as listed. The six small buildings give the blocks, triangles and posts in the table, and all six are walked through.
+- By the script every post foot stands at least 0.5 m deep.
+- The weak points name what is missing: the import list, `place()`, a rebel stair, and bare rock.
+
+## Holds up
+
+- Blocks 68,877, posts 28,457 (41 %), longest 34 m, mean 14 m, 398 more posts under walls, wall 354 m, 177 chunks, and all triangle counts.
+- The posts go in 0.69 to 1.62 m at the shallow edge. No foot is under half a metre, and none stands on another block.
+- The walks: melt house 347 m, power house 391 m, 215 m from inside the drain. At most 4 % of the next station is seen.
+- The test repeats with no fault. The ceiling is let through on purpose, and the page says so first.
+- The title and the table now go by the ground. The row over 35 degrees is marked as the Lead's proposal.
+- Changed fog is said for three of the four fortress pictures.
+
+## Not checked
+
+The compounds were not run again in full, because they did not change. The slag tip on the right wall was not counted again, as weak point 15 says.
+
+## For the Lead
+
+- Who settles the boss room's ceiling: more pillars, or a machine beam that reaches further? It changes the 3 m rule for machines, and it touches the compounds too.
+- May the fortress keep terraces of 18 to 35 m on long piers, or must it be stepped as Systems asks?
+
+---
+
+## Older check
+
+### Check: ART-COMPOUND-1, second version: compound and fortress (Art)
 
 **Mends read at `ec6f87501`, 26 Dec: still PASS WITH NOTES. Notes 1, 2 and 8 are mended, and note 7 is on the page.** I ran `openings.py` on seeds 1 to 40 and the fortress, and its numbers hold. They replace my walks below. I started from a wide strip along the wall, and in the fortress partly inside the joining hall, so my walks came out too short. The right ones: low flap 165, 182 and 170 m on seeds 1 to 3, fortress drain 210 m, not 187. The slag climb beats the gate on 5 of 40 seeds, not 8. The flap beats it on 39, not 40. The circle is 251 to 320 m. Still open: note 3 (title), 5 (lift), 6 (drain and breaking yard) and 9 (heart test of the fortress).
 
