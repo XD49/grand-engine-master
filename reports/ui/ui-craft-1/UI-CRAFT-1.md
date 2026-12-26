@@ -1,6 +1,6 @@
 # UI-CRAFT-1: crafting, gear, a found coat, loot on a heap
 
-UI Designer, 26 Dec 2026. **Version 4: approved, with green and red (v3) and what is in reach of the bench (v4). Version 2 came after the Checker's notes** (`reports/qa/ui-craft-1/CHECK.md`): the wind rule, the weight, the heat pack and the labels are corrected. Pictures only. Nothing was run in Unity, and nothing here asks for code before he has played the combined world.
+UI Designer, 26 Dec 2026. **Version 4.** The director approved version 2 on 26 December. New since then: green and red as he asked (v3), and what is in reach of the bench (v4). He has not seen the new pictures yet. **Version 2 came after the Checker's notes** (`reports/qa/ui-craft-1/CHECK.md`): the wind rule, the weight, the heat pack and the labels are corrected. Pictures only. Nothing was run in Unity, and nothing here asks for code before he has played the combined world.
 
 ## APPROVED by the director, 26 Dec (his answers came through the Lead)
 
@@ -18,6 +18,7 @@ UI Designer, 26 Dec 2026. **Version 4: approved, with green and red (v3) and wha
 1. **The game has no chest, and none is ordered.** The box in the picture is an old stand-in of Art's. The build has no bench panel either, and counts only logs, within 4.5 m.
 2. **"Chest 3" does not say which chest.** With five chests he must look for himself. For crafting he never needs to know.
 3. **It is one more line of small text on the card.** So it shows only when he needs it.
+4. **It adds a line to a card he has approved.** The number is his decision. The small line is the Lead's pick and mine, so he should see it once.
 
 **One number, and where it lies only when he points.** That is the Lead's pick and mine.
 - He points at the picture on the bench and the card opens, as approved. It says *Cloth 5 / 3*.
