@@ -6,6 +6,8 @@ using System.Reflection;
 using GE.Survival.Loop;
 using GE.Survival.FireScene;
 using GE.Survival.Move;
+using GE.Survival.Dig2;
+using GE.Survival.Loop.GunPlay;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
