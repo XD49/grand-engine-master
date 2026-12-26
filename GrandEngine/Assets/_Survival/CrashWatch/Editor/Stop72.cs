@@ -165,8 +165,8 @@ namespace GE.Survival.OfficeRetest5
             Time.captureFramerate = 60;
             string only = Environment.GetEnvironmentVariable("STOP72_WAYS") ?? "012";
             if (only.Contains("0")) yield return UnderShot();
-            string[] ways = { "back: S 1 s, the mouse 180 deg, W", "aside: the mouse 90 deg toward the nearest dry ground or ice, W", "Space again and again with W held, up to 15 s" };
-            for (int w = 0; w < 3 && !dead; w++)
+            string[] ways = { "back: S 1 s, the mouse 180 deg, W", "aside: the mouse 90 deg toward the nearest dry ground or ice, W", "Space again and again with W held, up to 15 s", "aside the other way: the mouse 90 deg east (toward the ice), W" };
+            for (int w = 0; w < 4 && !dead; w++)
             {
                 if (!only.Contains(w.ToString())) continue;
                 int good = 0, runs = 0;
@@ -257,12 +257,12 @@ namespace GE.Survival.OfficeRetest5
                     for (ff = 0; ff < 30 * 60; ff++) { yield return F(); if (ff > 5 && Lost()) lost = true; far = new Vector2(Me.x - h0.x, Me.z - h0.z).magnitude; if (far >= 10f) break; }
                     res = far >= 10f ? $"10 m away from the hold in {(ff + 180) / 60f:0.0} s (S 1 s and the turn 1 s included), at {P(Me)}" : $"NOT 10 m away in 30 s: {far:0.0} m, at {P(Me)}, refused {MB.Refused}, water {W.WaterHere:0.00}";
                 }
-                else if (way == 1)
+                else if (way == 1 || way == 3)
                 {
                     // the nearest dry ground or ice, searched round him in 5 deg steps out to 20 m
                     float best = 99f, bdeg = 0f;
                     for (float d = 0f; d < 360f; d += 5f) for (float m = 0.5f; m <= 20f; m += 0.5f) { var q = new Vector2(h0.x + Mathf.Sin(d * Mathf.Deg2Rad) * m, h0.z + Mathf.Cos(d * Mathf.Deg2Rad) * m); if (Water(q.x, q.y) < 0.005f) { if (m < best) { best = m; bdeg = d; } break; } }
-                    float turn = Mathf.DeltaAngle(fc.Yaw, bdeg) >= 0f ? 90f : -90f;
+                    float turn = way == 3 ? -90f : Mathf.DeltaAngle(fc.Yaw, bdeg) >= 0f ? 90f : -90f;
                     phase = "turn 90"; for (int i = 0; i < 30; i++) { GateInput.MoveDelta(new Vector2(turn / 30f / sens, 0f)); yield return F(); }
                     phase = "W out"; GateInput.Hold(Key.W, true);
                     for (ff = 0; ff < 30 * 60; ff++) { yield return F(); if (ff > 5 && Lost()) lost = true; if (W.WaterHere < 0.005f) { outW = true; tOut = (ff + 30) / 60f; break; } }
