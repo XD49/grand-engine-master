@@ -42,7 +42,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (Cw30 || Cw40 || Cw34 || Cw37 || Cw38 || Cw39) { CrashWatchRig.ForceOn = false; CrashWatchPatrol.ProbeOff = false; CrashWatchRig.DayStartHour = 0f; GE.Survival.Loop.EditorTools.SleeperStart.Set(true); } // the walk gate: the director's start line throws the switches, nothing else
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; siteWas = land.startSiteOn; if (Cw23) land.startSiteOn = !OldCamp; // in memory only
             EditorSceneManager.OpenScene(ScenePath);
-            saidRifle = false; running = true; jobs.Clear(); jobs.Push(System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFallSave") >= 0 ? RunFallSave() : CrashWatchRig.ProbeNoHullSpot ? RunNoHull() : Cw41 ? Run41() : Cw40 ? Run40() : Cw33 ? Run33() : Cw32 ? Run32() : Cw31 ? Run31() : Cw30 ? Run30() : Cw29 ? Run29() : Cw28 ? Run28() : Cw27 ? Run27() : Cw25 ? Run25() : Cw24 ? Run24() : Cw23 ? Run23() : Cw22 ? Run22(1) : Cw21 ? Run21() : cw20 ? Run20() : cw19 && Cold19On ? Cold19() : cw19 ? Run19() : cw18 ? Run18() : cw17 ? Run17() : cw16 ? Run16() : cw15 ? Run15() : cw14 ? Run14() : cw13 ? Run13() : cw10 ? Run10() : cw9 ? Run9() : cw8 ? Run8() : cw6walk ? Run6Walk() : cw6 ? Run6() : cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
+            saidRifle = false; running = true; jobs.Clear(); jobs.Push(System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFirstBlack") >= 0 ? RunFirstBlack() : System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFallSave") >= 0 ? RunFallSave() : CrashWatchRig.ProbeNoHullSpot ? RunNoHull() : Cw41 ? Run41() : Cw40 ? Run40() : Cw33 ? Run33() : Cw32 ? Run32() : Cw31 ? Run31() : Cw30 ? Run30() : Cw29 ? Run29() : Cw28 ? Run28() : Cw27 ? Run27() : Cw25 ? Run25() : Cw24 ? Run24() : Cw23 ? Run23() : Cw22 ? Run22(1) : Cw21 ? Run21() : cw20 ? Run20() : cw19 && Cold19On ? Cold19() : cw19 ? Run19() : cw18 ? Run18() : cw17 ? Run17() : cw16 ? Run16() : cw15 ? Run15() : cw14 ? Run14() : cw13 ? Run13() : cw10 ? Run10() : cw9 ? Run9() : cw8 ? Run8() : cw6walk ? Run6Walk() : cw6 ? Run6() : cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -1271,6 +1271,47 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float hp1Ax = k0Ax >= 0 && sw.IsAlive(k0Ax) ? sw.Hp[k0Ax] : 0f;
                 Check(otherAx, $"the axe, the Checker's note 12-26: while the machine stood in the arc the dig rig was told 'something else the axe would hit' (AxeOtherTarget read true: {otherAx}), so 'wood too far' cannot refuse the swing. Read from the hook; a swing with far wood under the crosshair is NOT staged here");
                 Check(madeAx == 1 && slotAx >= 0 && gunOffAx && p.AxeMachineHits > hits0Ax && (hp1Ax < hp0Ax || sw.Kills > kills0Ax), $"the axe on a small machine: {madeAx} came, it was {nearAx:0.0} m off; the axe in his hand (bar place {slotAx + 1}), the rifle's script off {gunOffAx}; the swing asked for by the gate (FORCED: LoopCraft.GateChop stands in for the left mouse, which needs a locked cursor, and the gate turned the camera to it; the swing, its hit moment and the hit are the game's own): swings that landed on a machine {hits0Ax} -> {p.AxeMachineHits}; its health {hp0Ax:0} -> {hp1Ax:0}, kills {kills0Ax} -> {sw.Kills}");
+                // ---- the Lead 12-26 (the Checker's note 4): a strike that comes due while he dives or is down does nothing, wood or machine ----
+                {
+                    var wfD = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); var lcD = Object.FindAnyObjectByType<GE.Survival.Loop.LoopCraft>(); var actD = Object.FindAnyObjectByType<GE.Survival.Move.MoveAct>();
+                    sw.Clear(); O.Move.Place(sp, 0f); cb.Warmth = 100f; cb.Health = 100f; liAx.Inv.Selected = slotAx; yield return Seconds(0.8f);
+                    System.Func<Vector3> fwD = () => { var c = Camera.main ? Flat(Camera.main.transform.forward) : Vector3.forward; return c.sqrMagnitude > 1e-4f ? c.normalized : Vector3.forward; };
+                    System.Func<WoodPiece> layD = () => { var f = fwD(); return r.WreckWood(false, pt.position + f * 0.35f, Vector3.Cross(Vector3.up, f)); };
+                    // the control: he stands, the strike lands on the wood
+                    var c1 = layD(); yield return Seconds(0.6f); wfD.AimTest = c1; yield return null; yield return null;
+                    int sa0 = ax.SwingsAll, st0 = O.Dig.Strikes, bn0 = p.AxeBusyNos; if (lcD) lcD.GateChop = true;
+                    { float t = Time.time; while (Time.time - t < 5f && O.Dig.Strikes == st0) { cb.Warmth = 100f; cb.Health = 100f; In5.Tick(); yield return null; } }
+                    if (lcD) lcD.GateChop = false; yield return Seconds(1.0f);
+                    int ctlWood = ax.SwingsAll - sa0, ctlStr = O.Dig.Strikes - st0, ctlNo = p.AxeBusyNos - bn0; bool gunOffD = p.Gun && !p.Gun.enabled;
+                    Check(ctlStr == 1 && ctlWood == 1 && ctlNo == 0 && gunOffD, $"the axe on wood, the control (he stands, the rifle's script off {gunOffD}): a wreck piece 0.35 m ahead under the crosshair (FORCED: the wood rig's AimTest and LoopCraft.GateChop stand in for the crosshair and the left mouse); strikes that came due {ctlStr}, strikes the wood rule counted {ctlWood}, swallowed {ctlNo}");
+                    // the dive: the swing starts on the wood, then Left Ctrl + W; the strike comes due 1.05 s after the swing began, while he lies
+                    if (!wfD.W.Pieces.Contains(c1)) { c1 = layD(); yield return Seconds(0.6f); } wfD.AimTest = c1; yield return null; yield return null;
+                    sa0 = ax.SwingsAll; st0 = O.Dig.Strikes; bn0 = p.AxeBusyNos; int sg0 = O.Dig.Swings, dv0 = actD ? actD.Dives : 0; if (lcD) lcD.GateChop = true;
+                    { float t = Time.time; while (Time.time - t < 3f && O.Dig.Swings == sg0) { In5.Tick(); yield return null; } }
+                    float tSw = Time.time; if (lcD) lcD.GateChop = false; bool swung = O.Dig.Swings > sg0;
+                    In5.Hold(Key.W, true); In5.Tick(); yield return null; In5.Hold(Key.LeftCtrl, true); In5.Tick(); yield return null; In5.Tick(); yield return null; In5.Hold(Key.LeftCtrl, false); In5.Tick(); yield return null;
+                    bool keyDive = actD && actD.Dives > dv0; if (!keyDive && actD) actD.Dive(fwD(), "the gate"); float diveAfter = Time.time - tSw;
+                    WoodPiece c2 = null; bool busyAtStrike = false; string actAtStrike = "-"; float strikeAt = -1f; string acts = "";
+                    while (Time.time - tSw < 2.4f)
+                    {
+                        cb.Warmth = 100f; cb.Health = 100f; string now = actD ? actD.Now.ToString() : "-"; if (!acts.EndsWith(now)) acts += (acts.Length > 0 ? " > " : "") + now;
+                        if (c2 == null && actD && actD.Now == GE.Survival.Move.MoveAct.Act.Prone) { In5.Hold(Key.W, false); c2 = layD(); wfD.AimTest = c2; } // the wood where he lies: the strike has wood in reach
+                        bool busy = GE.Survival.Move.MoveAct.Busy; int s0 = O.Dig.Strikes; In5.Tick(); yield return null;
+                        if (O.Dig.Strikes > s0 && strikeAt < 0f) { strikeAt = Time.time - tSw; busyAtStrike = busy && GE.Survival.Move.MoveAct.Busy; actAtStrike = now; }
+                    }
+                    In5.Hold(Key.W, false); In5.Tick(); wfD.AimTest = null;
+                    int dvWood = ax.SwingsAll - sa0, dvStr = O.Dig.Strikes - st0, dvNo = p.AxeBusyNos - bn0;
+                    Check(swung && dvStr == 1 && busyAtStrike && dvWood == 0 && dvNo == 1, $"the axe on wood, the strike comes due in a dive: the swing began on the wood, Left Ctrl + W {diveAfter:0.00} s after ({(keyDive ? "the dive came by the keys" : "FORCED: the keys gave no dive, the gate called the dive")}; he went {acts}); the strike came due {strikeAt:0.00} s after the swing began, while he was {actAtStrike} (busy {busyAtStrike}), a wreck piece 0.35 m ahead of where he lay (laid by the gate as he landed); strikes that came due {dvStr}, strikes the wood rule counted {dvWood} (wanted 0), swallowed {dvNo} (wanted 1)");
+                    // knocked down (FORCED by the body's own switch): the same in place
+                    { float t = Time.time; while (GE.Survival.Move.MoveAct.Busy && Time.time - t < 4f) yield return null; }
+                    O.Move.Place(sp, 0f); yield return Seconds(0.6f); var c3 = layD(); yield return Seconds(0.6f); wfD.AimTest = c3; yield return null; yield return null;
+                    sa0 = ax.SwingsAll; st0 = O.Dig.Strikes; bn0 = p.AxeBusyNos; sg0 = O.Dig.Swings; if (lcD) lcD.GateChop = true;
+                    { float t = Time.time; while (Time.time - t < 3f && O.Dig.Swings == sg0) { In5.Tick(); yield return null; } }
+                    if (lcD) lcD.GateChop = false; bool swung3 = O.Dig.Swings > sg0; GE.Survival.Move.MoveAct.KnockedUntil = Time.time + 2.0f;
+                    { float t = Time.time; while (Time.time - t < 2.3f) { cb.Warmth = 100f; cb.Health = 100f; In5.Tick(); yield return null; } }
+                    wfD.AimTest = null; int kdWood = ax.SwingsAll - sa0, kdStr = O.Dig.Strikes - st0, kdNo = p.AxeBusyNos - bn0;
+                    Check(swung3 && kdStr == 1 && kdWood == 0 && kdNo == 1, $"the axe on wood, the strike comes due while he is knocked down (FORCED: MoveAct.KnockedUntil set for 2 s as the swing began): strikes that came due {kdStr}, strikes the wood rule counted {kdWood} (wanted 0), swallowed {kdNo} (wanted 1)");
+                }
                 liAx.Inv.Selected = -1; sw.Clear(); yield return Seconds(0.5f);
             }
             // ---- the second group and midnight (forced here: the switch is off by default) ----

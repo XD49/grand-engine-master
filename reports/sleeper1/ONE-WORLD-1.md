@@ -925,3 +925,81 @@ The Lead 12-26: notes 1 and 4 are mended in one follow-up commit after this push
 - My batch Unity hung once in its own shutdown, after cw16+17 had written its result and "exit 0" (the editor's licence lines were the last in the log). The round stood still from 15:05 to 19:58 until I stopped that process. The editor, not the game.
 
 First and restart blacks in this round (batch): 61 read. Over 90 s: 106.1, 119.9, 131.0 and 179.5 s, all first starts, all in the slow runs. Two are over 120 s (131.0 s seed 1 run 2; 179.5 s seed 3 run 1). All lifted ready. The restart blacks: 9.0 to 57.2 s after the scene was in.
+
+### The push, and the Checker's notes on 321f8f238 (PASS WITH NOTES)
+
+survival/sleeper-1 on origin is 321f8f238 since 12-26 night. This is the play commit.
+
+The Checker's notes, answered:
+
+- Note 2: in seed 3 run 4 (the 619.9 s load) the second fresh start was NOT checked at all. 57 checks passed there, against 78 in a green run. The gate's wait ran out before the scene was in, and it ended.
+- Note 3: one of that run's two red lines came BEFORE the restart: he lay 0.94 m from where he fell, and the gate allows 0.5. In the other deaths read in time the most is 0.44 m. NOT explained. That run's frames were long (the PC was loaded), and W was held 2.40 m into the fall against 0.8 to 1.4 m elsewhere. I do not call it a bug or clear it; the timed runs below read the same line again.
+- Note 4: the axe walk on this page (65 m at 10 s, 50 at 20, 39 at 30, 25 at 40, 7 at 50) is from the first trace run, kept now as mends_cw19_seed3_trace_run.txt. The rerun's file rerun_cw19_seed3.txt is another run of the same seed: 53.6 m at 20 s, 32.0, 19.8, and 5.3 m at 60 s. Both walk in without a stop; the times differ by the run.
+- Note 5: the count of blacks was wrong. The rerun files hold 50: 15 first and 29 restart blacks in the thaw-raid runs, 6 first blacks in night and sound.
+- Note 6: exceptions. The result files hold the CW lines only. Counted in the full logs of the round: 0 lines with "Exception" in each of the 24 runs.
+
+### The follow-up: mend 7 (branch survival/sleeper-1-mend7; 042a4f729 the two mends, 5a60d68f4 the gate code)
+
+Two places only, by the Lead's ruling on the Checker's notes 1 and 4.
+
+- Note 1, CrashWatchRestart.cs: a restart begun in the FIRST start's black asks for the cursor lock at its lift by the first start's rule (the game has focus, no test panel open). Before, it asked only if the cursor had been read as locked, and in the first black it never had been.
+- Note 4, CrashWatchPatrol.cs: an axe strike that comes due while he dives, lies or is knocked down is swallowed, wood or machine. Before, a strike on wood alone still landed.
+
+Gates, seeds 1 to 3, all PASS, 0 exceptions (files mend7_firstblack_seed{1,2,3}.txt, mend7_cw19_seed{1,2,3}.txt):
+
+- Alt+R in the first start's black: the log prints "a restart took the black over; the first wait ends"; one scene load; the black lifts once, as ready; the lock is asked for with no click.
+- The view after that lift: 48.0 degrees in 10 frames of mouse with no button down; 0.0 without the lock.
+- Alt+R while he plays with a locked mouse: the lock is read as the key is pressed and asked for again at the lift.
+- The axe on wood: standing, the strike lands (control). In a real dive by Left Ctrl + W, the strike comes due 0.56 to 0.57 s after the swing began, while he lies: swallowed. Knocked down: swallowed.
+
+FORCED, said plainly:
+
+- A batch run has no cursor and no focus. "The game has focus" is CrashWatchRestart.ProbeFocus (off by default, only the gate sets it). "Locked" is the game's batch switch CursorGate.Driven. That the editor grants the asked lock with no click is the office's to prove in a window. Until then note 1 is mended by the code's reading, not proved.
+- The knock-down is set by the gate (MoveAct.KnockedUntil). The wood piece in front of him is laid by the gate; the crosshair and the left mouse are the wood rig's AimTest and LoopCraft.GateChop.
+
+The death gate now reads its facts on the restart's own event (every frame until the restart begins; the last reading is checked), not after a fixed 2 s. This was the cause of the red gate-timing lines on seed 1 run 2.
+
+### The 619.9 s load: timed runs on seed 3 (thaw-raid-death-restart, Unity's -timestamps on every log line)
+
+Run 1 (mend7_load_seed3_run1_loaded_pc.txt): NOT a quiet PC. Two other Unity processes worked; one used 542 s of CPU in my 13 minutes. All 78 checks pass. The long load did not show.
+
+| | scene in after | the silent step before the world's first lines | black after the scene was in |
+|---|---|---|---|
+| first start | 48.0 s | 36.5 s | 96.9 s (61.4 s of it one silent step in the crash site's lay) |
+| restart 1 | 51.4 s | 47.1 s | 34.0 s (12.3 s that same step) |
+| restart 2 | 36.2 s | 32.6 s | 38.2 s (14.7 s that same step) |
+
+The silent step lies between the old scene's unload and the lines TERRAIN / BIOME / WATER, which come together at its end (on restart 2: terrain 22.9 s, biome map 17.6 s, river 4.1 s by their own count). From "scene loaded" to "the scene is in again" is about 2 s. So the scene load is the land being made, not my restart code. In the 619.9 s run those three counted about 52 s; the other 530 s have no clock time and stay unexplained until a timed run catches it.
+
+### The Checker's notes on mend 7 (67556663d, PASS WITH NOTES), answered
+
+1. The timed load files now keep the clock time of every line and the TERRAIN, BIOME, WATER, ITEMS and "Loaded scene" lines: load_seed3_run1_timed_loaded_pc.txt, load_seed3_run2_timed.txt, load_seed3_run3_timed_red_old_wakeup.txt. The first file without clock times is taken out.
+2. My sentence "W held 2.40 m against 0.8 to 1.4 elsewhere" was WRONG. Other deaths have W held 2.85, 3.73, 3.83 and 4.36 m and lie 0.00 m from the fall. It explains nothing. The 0.94 m line stays unexplained.
+3. mend7_firstblack_seed1.txt came from the gate one step before the committed one (its line says "begun within 60.93 s"; the committed gate says "the frames of the key took"). The game code was the same. Seed 1 is run again on the committed gate; see below.
+4. Not said before: in the first-black gate the first black was past its 90 s mark on seeds 1 and 2 when Alt+R came. On seed 1 the second restart took 39.1 s to load and 64.7 s more of black, past its 45 s mark. Both lifted ready. Other Unity worked on the PC.
+5. The dive strike came due while he was PRONE in all three seeds (0.56 to 0.57 s after the swing began), never in the air. The dive takes 0.45 s, so a strike in the air needs a swing begun before it by more than the strike time; the gate does not stage that. The gate's comment said 1.05 s; the logs say 0.56 to 0.57 s. The comment was wrong.
+6. Not run on 67556663d: the night, rifle, sound and gaps gates.
+
+### The timed load runs on seed 3, five runs (12-26 23:00 to 12-27 00:24), and a bug they caught
+
+The PC was never quiet: other coders' Unity worked in every run (the process list and its CPU seconds are read at the start and end of each run). So none of these is one of the five quiet runs the Lead asked for. The 619.9 s load did not show in any.
+
+| run | other Unity at work (CPU s used meanwhile) | scene in after (first, restart 1, restart 2) | first black in all | checks |
+|---|---|---|---|---|
+| 1 | one, 542 s | 48.0, 51.4, 36.2 s | 143.8 s | 78 ok |
+| 2 | three, about 950 s together | 15.2, 16.5, 15.1 s | 28.7 s | 78 ok |
+| 3 | one, about 1000 s | 52.0, 41.5, 45.3 s | 121.5 s | 75 ok, 3 red |
+| 4 | three, about 1600 s together | 74.5, 75.0, 25.7 s | 120.6 s | 72 ok, 6 red |
+| 5 | one, 857 s | 33.8, 48.1, 27.6 s | 132.3 s | 78 ok |
+
+Which step eats the time (the same in all 15 loads): one silent step between the old scene's unload and the lines TERRAIN, BIOME and WATER, 12.5 to 66.1 s. It is the land being made. From "Loaded scene" to "the scene is in again" is 1 to 2 s. After the scene is in, the black waits for the crash site's lay and the hull fire; one silent step there, just before the drift-look line, took 12 to 61 s.
+
+Run 4, restart 1: the black stayed 146.2 s after the scene was in (56.8 s of it Unity's own import worker timing out as it connects to the editor, an editor matter). The gate's wait ran out before the lift, so three of its six red lines are the gate's (the first picture, the held keys, the cursor at the lift were read before the black lifted).
+
+THE BUG (runs 3 and 4, three red lines each; 2 of 5 runs on a loaded PC): the old wake-up by the fire came BEFORE my death stop. The world stopped 2.56 game s after the fall; the old wake-up comes at 2.5. He was moved 25.8 m to the wake spot, his pack went from 4 things to 1 and one death was counted, then the world stood and the line showed. The restart 3 s later gave a fresh start as it should, so nothing of it outlives the black. What he would see: about 3 s at the wake spot under "You died".
+
+Why: my stop counted 2.2 s on my own clock, which began a frame or two after his fall's clock, and one frame may count for 0.33 game s. On long frames the two clocks were up to 0.67 s apart, more than the 0.3 s between the stop and the wake-up.
+
+Mend 8 (branch survival/sleeper-1-mend8, CrashWatchRestart.cs only): the stop reads his fall's own clock (ColdBody's private dieT, read by reflection, never written; ColdBody is not edited), and while he falls no frame counts for more than 0.1 game s; the engine's own limit is put back as the world stops. The seen fall stays 2.2 s. No balance number changed.
+
+Mend 8's gate (992426945 the mend, 882317b0d the gate; files mend8_death_seed{1,2,3}_timed.txt, clock times kept): thaw-raid-death-restart on seeds 1, 2 and 3, two deaths each. FORCED: the gate sleeps 0.5 real s in every frame of the fall from 1.2 game s on (10 frames), the loaded PC that broke it. All six deaths: the world stops at 2.20 to 2.23 s of his fall's own clock, before 2.5; no frame of the fall counts for more than 0.100 game s; deaths counted 0; the engine's own frame limit is back (0.333 s). 78 of 78 checks on each seed, 0 exceptions. Other Unity worked on the PC in all three.

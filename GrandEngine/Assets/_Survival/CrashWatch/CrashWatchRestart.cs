@@ -25,7 +25,7 @@ namespace GE.Survival.CrashWatch
         static CrashWatchRestart driver; static List<MethodInfo> resets, before, after; string why;
 
         // not SubsystemRegistration: a restart runs those, and the count must live through it
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { firstUp = false; CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; AgainInBlack = 0; lockWas = false; lockTryUntil = -1; LockWasReads = 0; LockAsks.Clear(); firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { firstUp = false; CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; AgainInBlack = 0; lockWas = false; firstTaken = false; FirstTakenOver = 0; lockTryUntil = -1; LockWasReads = 0; LockAsks.Clear(); firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; KeysHook(); /* the office 12-26: a dead man took a tree (F worked in the 2.2 s of his fall); the wood's keys are dead while he is down and while the black is up */ if (CrashWatchRig.PlayOn) FirstStart(); /* the office 12-25: the first 0.3 s of a Play showed the world before the start line (daylight, a rifle on him). The black now comes before the scene loads; the rig's first frame asks too, for a Play switched on later */ }
         static bool FromKey() => Go("Alt+R");
 
@@ -152,7 +152,7 @@ namespace GE.Survival.CrashWatch
             bool lateSaid = false; // the Lead 12-26: the black never lifts as 'not ready'; past FirstMaxS it stays black and waits (said once)
             while (true)
             {
-                if (driver) { /* the Checker 12-26: Alt+R in the first start's black began a restart BESIDE this wait. The restart takes the black over; this wait ends */ Debug.Log("CW first start: a restart took the black over; the first wait ends"); firstUp = false; Destroy(gameObject); yield break; }
+                if (driver) { /* the Checker 12-26: Alt+R in the first start's black began a restart BESIDE this wait. The restart takes the black over; this wait ends */ Debug.Log("CW first start: a restart took the black over; the first wait ends"); firstTaken = true; FirstTakenOver++; firstUp = false; Destroy(gameObject); yield break; }
                 if (!lateSaid && Time.realtimeSinceStartup - h0 >= FirstMaxS) { lateSaid = true; Debug.LogWarning($"CW first start: not ready after {FirstMaxS:0} s; the black stays and waits ({state})"); }
                 foreach (var wi in FindObjectsByType<GE.Survival.Core.WalkerInput>(FindObjectsSortMode.None)) if (wi.enabled) { wi.enabled = false; held.Add(wi); }
                 foreach (var wi in held) if (wi && wi.Walker) { wi.Walker.Move = Vector2.zero; wi.Walker.Sprint = false; }
@@ -169,16 +169,18 @@ namespace GE.Survival.CrashWatch
         // The Lead 12-26 (the office: after every lift the mouse did not turn the view until a left click). Only a left click locks the cursor (Core/WalkerInput), and the camera turns only while it is locked;
         // a restart unloads the scene and the first start switches WalkerInput off and on, and both free the cursor. As the black lifts the lock is put back: after a death or Alt+R when it was locked
         // at the moment he fell or the key was pressed; at the first start when the game has focus. Never while the test panel is open. Esc frees it as before (WalkerInput), and then it is not asked for again.
-        static bool lockWas; static int lockTryUntil = -1; /// <summary>a gate reads these: how often the lock state was read as he fell, and each lift's request</summary>
-        public static int LockWasReads { get; private set; } public struct LockFact { public string When; public bool WasLocked, Focus, PanelOpen, Asked; public CursorLockMode Read; }
+        static bool lockWas; static int lockTryUntil = -1; /* the Checker + the Lead 12-26: Alt+R in the FIRST start's black. The keys were dead already, so the lock was never read; that lift asks as the first start does (the game has focus) */ static bool firstTaken; public static int FirstTakenOver { get; private set; } /// <summary>a gate only (a batch run never has focus): stands for "the game has focus". Off by default; no key or panel sets it</summary>
+        public static bool ProbeFocus;
+        /// <summary>a gate reads these: how often the lock state was read as he fell, and each lift's request</summary>
+        public static int LockWasReads { get; private set; } public struct LockFact { public string When; public bool ViaFirst, WasLocked, Focus, PanelOpen, Asked; public CursorLockMode Read; }
         public static readonly List<LockFact> LockAsks = new List<LockFact>();
         static bool PanelOpen() { var pn = FindAnyObjectByType<CrashWatchPanel>(); return pn && pn.Open && GE.Survival.Core.OldHud.Tests; }
         static void LockAtLift(string when)
         {
-            bool isFirst = when == "the first start", panel = PanelOpen(), focus = Application.isFocused, ask = (isFirst ? focus : lockWas) && !panel;
+            bool isFirst = when == "the first start", viaFirst = !isFirst && firstTaken, panel = PanelOpen(), focus = Application.isFocused || ProbeFocus, ask = (isFirst || viaFirst ? focus : lockWas) && !panel; firstTaken = false;
             if (ask) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; lockTryUntil = Time.frameCount + 30; }
-            LockAsks.Add(new LockFact { When = when, WasLocked = lockWas, Focus = focus, PanelOpen = panel, Asked = ask, Read = Cursor.lockState });
-            Debug.Log($"CW cursor: as the black lifts ({when}): {(ask ? "the cursor is locked again" : "the cursor is left as it is")} ({(isFirst ? $"the first start, the game has focus {focus}" : $"locked when he fell or the key was pressed: {lockWas}")}, the test panel open {panel}); it reads {Cursor.lockState} now");
+            LockAsks.Add(new LockFact { When = when, ViaFirst = viaFirst, WasLocked = lockWas, Focus = focus, PanelOpen = panel, Asked = ask, Read = Cursor.lockState });
+            Debug.Log($"CW cursor: as the black lifts ({when}): {(ask ? "the cursor is locked again" : "the cursor is left as it is")} ({(isFirst ? $"the first start, the game has focus {focus}" : viaFirst ? $"a restart begun in the first start's black, the game has focus {focus}" : $"locked when he fell or the key was pressed: {lockWas}")}, the test panel open {panel}); it reads {Cursor.lockState} now");
         }
         // the editor may take the lock a frame late (or refuse it until the Game view has focus): asked again for 30 frames, never after Esc, a panel or a new black
         static void LockTick()
@@ -279,17 +281,27 @@ namespace GE.Survival.CrashWatch
         public const float StopAfterS = 2.2f;               // game seconds of the fall he sees (the old wake-up came at 2.5)
         ColdBody cb; float diedAt = -1f, nextFind; GUIStyle st;
         public static bool Down { get; private set; }     // from the moment he falls: every prompt of mine is off (the office 12-25: a search line stood beside the death line)
-        public static void Clear() { Stopped = false; Line = ""; Down = false; }
-        void OnDestroy() { if (Stopped && !CrashWatchRestart.Busy) { Time.timeScale = 1f; Clear(); } }
+        // mend 8 (12-27, the timed load runs on seed 3): one frame longer than 0.3 game s jumped over BOTH the stop (2.2 s) and the old wake-up (2.5 s):
+        // he was moved to the wake spot, his pack was emptied and a death counted before the world stood still. While he falls no frame may count
+        // for more than FallFrameS of game time, so the stop always comes first. The engine's own limit is put back as the world stops.
+        public const float FallFrameS = 0.1f; static float maxDt0 = -1f; public static int FallCaps;
+        // his fall's own clock (ColdBody.dieT, private there; read, never written): my own count began a frame or two late, and on long frames that was up to 0.67 s
+        static readonly System.Reflection.FieldInfo dieTF = typeof(ColdBody).GetField("dieT", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        public static float LastStopAt = -1f; public static bool FallClockRead => dieTF != null;
+        float FallS() { if (dieTF != null && cb) { float v = (float)dieTF.GetValue(cb); if (v >= 0f) return v; } return Time.time - diedAt + 0.25f; /* no clock to read: stop a quarter second early rather than late */ }
+        static void CapOn() { if (maxDt0 >= 0f) return; maxDt0 = Time.maximumDeltaTime; Time.maximumDeltaTime = Mathf.Min(maxDt0, FallFrameS); FallCaps++; }
+        static void CapOff() { if (maxDt0 < 0f) return; Time.maximumDeltaTime = maxDt0; maxDt0 = -1f; }
+        public static void Clear() { Stopped = false; Line = ""; Down = false; CapOff(); }
+        void OnDestroy() { CapOff(); if (Stopped && !CrashWatchRestart.Busy) { Time.timeScale = 1f; Clear(); } }
 
         void Update()
         {
             if (!CrashWatchRig.PlayOn || CrashWatchRestart.Busy) return;
             if (!cb) { if (Time.unscaledTime < nextFind) return; nextFind = Time.unscaledTime + 0.5f; cb = FindAnyObjectByType<ColdBody>(); if (!cb) return; }
-            if (diedAt < 0f) { if (cb.Dying) { diedAt = Time.time; Down = true; } return; }
-            if (!Stopped && Time.time - diedAt >= StopAfterS)
+            if (diedAt < 0f) { if (cb.Dying) { diedAt = Time.time; Down = true; CapOn(); } return; }
+            if (!Stopped && FallS() >= StopAfterS)
             {
-                Stopped = true; string cause = string.IsNullOrEmpty(cb.Cause) ? "" : $" ({cb.Cause})";
+                LastStopAt = FallS(); Stopped = true; CapOff(); string cause = string.IsNullOrEmpty(cb.Cause) ? "" : $" ({cb.Cause})";
                 Line = AutoRestart ? $"You died{cause}." : $"You died{cause}. Press Alt+R to start again."; stoppedReal = Time.unscaledTime;
                 Debug.Log($"CW death: the world stands still; the line reads: {Line}");
             }
