@@ -113,10 +113,19 @@ namespace GE.Survival.FireScene
             Rays++; int n = Physics.RaycastNonAlloc(from, Vector3.up, hits, UpM, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++) if (Still(hits[i].collider)) return true; return Built(from);
         }
-        bool Built(Vector3 from)
+        // the ground's own look (GroundRoof keeps its answers): the same rule, from a point on the snow. The built pieces are picked out once a frame (GatherBuilt), not once a look
+        readonly System.Collections.Generic.List<WoodPiece> builtNow = new System.Collections.Generic.List<WoodPiece>();
+        public void GatherBuilt() { builtNow.Clear(); if (Wood != null) foreach (var p in Wood.Pieces) if (p.Fixed && !p.Held && !p.Carried) builtNow.Add(p); }
+        public bool OverGround(Vector3 from)
         {
-            if (Wood == null) return false; var o = new Vector2(from.x, from.z);
-            foreach (var p in Wood.Pieces)
+            int n = Physics.RaycastNonAlloc(from, Vector3.up, hits, UpM, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (Still(hits[i].collider)) return true; return BuiltOver(builtNow, from);
+        }
+        bool Built(Vector3 from) => Wood != null && BuiltOver(Wood.Pieces, from);
+        bool BuiltOver(System.Collections.Generic.List<WoodPiece> pieces, Vector3 from)
+        {
+            var o = new Vector2(from.x, from.z);
+            foreach (var p in pieces)
             {
                 if (!p.Fixed || p.Held || p.Carried) continue; float reach = p.R + SideM;
                 {   // the whole piece first: most lie nowhere near
@@ -137,6 +146,58 @@ namespace GE.Survival.FireScene
             if (c.attachedRigidbody) return false; // a body, held still or not: raiders' boxes, items, what he carries. Nothing built or wrecked has one
             if (c.GetComponentInParent<GE.Survival.Core.IHit>() != null) return false; // what the gun can hit: the breaker, the raiders
             return !c.GetComponentInParent<Animator>() && !c.GetComponentInParent<CharacterController>();
+        }
+    }
+
+    // ROOF-1, the ground (director 12-26: "that is how roof work everywhere"): no snow FALLS on ground under a roof. Snow the wind drives in, and snow that lay there before, are left alone.
+    // One look for each drift cell (1 m), from the snow at its middle, by the roof rule above. The answers are kept by their place in the world, so a window that moves finds them.
+    // The live window (DriftGrid.Covered) is filled from them, at most Looks a frame: half on the square round him (a roof he builds counts within a second), half on the rest and
+    // on a margin round the window, places not yet known first. Far ground that catches up (SnowField.Roofed) is answered from the same store, or looked at then and there.
+    public sealed class GroundRoof
+    {
+        public const int Looks = 32, NearCells = 12, MarginCells = 32, WalkCells = 2048, MostCells = 512; // a frame; half the near square; past the window's edge; places passed over a frame; no bigger a store than this squared
+        readonly SnowOverhead roof; SnowField f; int n, near, seek, again; int[] gx, gz; byte[] ans; bool[] cov; Vector2Int corner; DriftSim drift;
+        public int Looked { get; private set; } public int LookedFar { get; private set; } public long Ticks { get; private set; } public long TicksFar { get; private set; } // looks and time: the store's filling, and the ground that asked for itself
+        public int Under { get { int c = 0; if (cov != null) foreach (var b in cov) if (b) c++; return c; } } // cells of the window under a roof now
+        public GroundRoof(SnowOverhead r) { roof = r; }
+
+        // the lattice cell's place in the world, in whole cells: the same land keeps it when the ground's window moves
+        Vector2Int Base() { float dc = f.Data.Cell * f.K; return new Vector2Int(Mathf.FloorToInt(f.Data.Origin.x / dc + 0.1f), Mathf.FloorToInt(f.Data.Origin.y / dc + 0.1f)); }
+        int Slot(int x, int z) => ((z % n + n) % n) * n + (x % n + n) % n;
+        bool Look(int lx, int lz)
+        {
+            var D = f.Data; float mid = (f.K - 1) * 0.5f, x = D.Origin.x + Mathf.Min(lx * f.K + mid, D.Nx - 1) * D.Cell, z = D.Origin.y + Mathf.Min(lz * f.K + mid, D.Nz - 1) * D.Cell;
+            return roof.OverGround(new Vector3(x, D.SurfaceHeight(x, z) + 0.05f, z));
+        }
+        void Keep(int wx, int wz, bool v)
+        {
+            int s = Slot(wx, wz); gx[s] = wx; gz[s] = wz; ans[s] = v ? (byte)2 : (byte)1;
+            int i = wx - corner.x, j = wz - corner.y; if (i >= 0 && j >= 0 && i < drift.Nx && j < drift.Nz) cov[j * drift.Nx + i] = v;
+        }
+        byte Known(int wx, int wz) { int s = Slot(wx, wz); return ans[s] != 0 && gx[s] == wx && gz[s] == wz ? ans[s] : (byte)0; }
+        bool Far(int lx, int lz)
+        {
+            var b = Base(); int wx = b.x + lx, wz = b.y + lz; byte k = Known(wx, wz); if (k != 0) return k == 2;
+            long t = System.Diagnostics.Stopwatch.GetTimestamp(); bool v = Look(lx, lz); TicksFar += System.Diagnostics.Stopwatch.GetTimestamp() - t; LookedFar++; return v; // (not kept: a slot far off would push out one near him)
+        }
+        // once a frame, after the snow has taken its step and moved its window
+        public void Tick(SnowField field, Vector3 him)
+        {
+            if (field == null || field.Drift == null) return; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); roof.GatherBuilt();
+            if (field != f || field.Drift != drift)
+            {
+                f = field; drift = f.Drift; n = Mathf.Max(drift.Nx, drift.Nz) + 2 * MarginCells + 8; if (n > MostCells) { f = null; drift = null; return; }
+                gx = new int[n * n]; gz = new int[n * n]; ans = new byte[n * n]; cov = new bool[drift.Nx * drift.Nz]; near = seek = again = 0; corner = new Vector2Int(int.MinValue, 0); drift.Grid.Covered = cov; f.Roofed = Far;
+            }
+            var b = Base(); var c = new Vector2Int(b.x + f.WinX0, b.y + f.WinZ0);
+            if (c != corner) { corner = c; for (int j = 0; j < drift.Nz; j++) for (int i = 0; i < drift.Nx; i++) cov[j * drift.Nx + i] = Known(c.x + i, c.y + j) == 2; } // the window moved: its cells anew from the store
+            float dc = f.Data.Cell * f.K; int hx = Mathf.FloorToInt((him.x - f.Data.Origin.x) / dc), hz = Mathf.FloorToInt((him.z - f.Data.Origin.y) / dc);
+            int side = 2 * NearCells; for (int k = 0; k < Looks / 2; k++) { int q = near = (near + 1) % (side * side); At(hx - NearCells + q % side, hz - NearCells + q / side); }
+            int w = Mathf.Max(drift.Nx, drift.Nz) + 2 * MarginCells, x0 = hx - w / 2, z0 = hz - w / 2, left = Looks / 2;
+            for (int k = 0; k < WalkCells && left > 0; k++) { int q = seek = (seek + 1) % (w * w), lx = x0 + q % w, lz = z0 + q / w; if (Known(b.x + lx, b.y + lz) == 0 && At(lx, lz)) left--; }
+            for (; left > 0; left--) { int q = again = (again + 1) % (w * w); At(x0 + q % w, z0 + q / w); }
+            Ticks += System.Diagnostics.Stopwatch.GetTimestamp() - t0;
+            bool At(int lx, int lz) { if (lx < 0 || lz < 0 || lx >= f.LatticeX || lz >= f.LatticeZ) return false; Keep(b.x + lx, b.y + lz, Look(lx, lz)); Looked++; return true; }
         }
     }
 }

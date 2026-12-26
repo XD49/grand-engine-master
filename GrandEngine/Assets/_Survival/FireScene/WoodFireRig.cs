@@ -157,6 +157,7 @@ namespace GE.Survival.FireScene
         void OnDestroy() { UnhookShift(); if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
         public SnowOverhead SnowRoof { get; private set; } // ROOF-1: what keeps the falling snow off the fires
+        public GroundRoof GroundRoof { get; private set; } // ROOF-1: and off the ground
         // ---------------- the start ----------------
         public void Setup()
         {
@@ -166,7 +167,7 @@ namespace GE.Survival.FireScene
             caps.Clear(); draw?.Dispose(); draw = null; slotOf.Clear(); dirtyWood.Clear(); wasInst = false;
             if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
             draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat });
-            W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; SnowRoof = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null) { Wood = W }; W.Overhead = SnowRoof.At; W.OverheadStored = SnowRoof.AtStored; Matches = startMatches; SceneS = 0f;
+            W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; SnowRoof = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null) { Wood = W }; W.Overhead = SnowRoof.At; W.OverheadStored = SnowRoof.AtStored; GroundRoof = new GroundRoof(SnowRoof); Matches = startMatches; SceneS = 0f;
             bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => g.SurfaceHeight(x, z), () => Dragged); bodies.Rest.Hook(bound);
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;
@@ -241,7 +242,7 @@ namespace GE.Survival.FireScene
         void FixedUpdate() { if (bodies != null && W != null) bodies.Fixed(Time.fixedDeltaTime); }
 
         // ---------------- the frame ----------------
-        void LateUpdate() { if (helpSet && Snow && !Snow.HelpShown) Snow.HelpShown = true; }
+        void LateUpdate() { if (helpSet && Snow && !Snow.HelpShown) Snow.HelpShown = true; if (GroundRoof != null && one && one.Ready && Snow && bound == one.Valley.Ground && one.Valley.Player) GroundRoof.Tick(Snow.Field, one.Valley.Player.transform.position); }
         void Update()
         {
             if (!one || !one.Ready || one.Clock == null) return;
