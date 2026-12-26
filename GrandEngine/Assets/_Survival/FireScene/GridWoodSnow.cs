@@ -74,18 +74,21 @@ namespace GE.Survival.FireScene
     }
 
     // ROOF-1 (director 12-26: the hull counts as a roof): is something solid straight over this point? One ray up from it, kept 2 s for each
-    // 25 cm. General: a hull, a rock, a built roof. What moves is no roof: he, what he carries, a monster, a loose body. The wood itself is
-    // never met (its bodies are in a physics scene of their own). Snow the wind drives in from the side is not looked at.
+    // 25 cm. General: a hull, a rock, a built roof. What moves is no roof: he, what he carries, a monster, a loose body. The ray
+    // never meets the wood (its bodies are in a physics scene of their own), so BUILT wood is asked of the wood itself: a piece held in a
+    // structure (WoodPiece.Fixed: a lean-to's poles and cover) is a roof for the squares it passes over; loose firewood never is. Snow the wind drives in from the side is not looked at.
     public sealed class SnowOverhead
     {
         public const float UpM = 20f, CellM = 0.25f, KeepS = 2f;
         readonly Transform him; readonly RaycastHit[] hits = new RaycastHit[16];
         readonly System.Collections.Generic.Dictionary<(int, int, int), (float t, bool v)> kept = new System.Collections.Generic.Dictionary<(int, int, int), (float, bool)>();
+        public WoodFire Wood; public System.Func<float> Clock = () => Time.time; // the clock: the tests turn it
+        const float OverM = 0.3f; // built wood must pass this much higher than the asker (a built piece is no roof for itself)
         public int Rays { get; private set; } // cast so far (the gates)
         public SnowOverhead(Transform player) { him = player; }
         public bool At(Vector3 at)
         {
-            var k = (Mathf.FloorToInt(at.x / CellM), Mathf.FloorToInt(at.y / CellM), Mathf.FloorToInt(at.z / CellM)); float now = Time.time;
+            var k = (Mathf.FloorToInt(at.x / CellM), Mathf.FloorToInt(at.y / CellM), Mathf.FloorToInt(at.z / CellM)); float now = Clock();
             if (kept.TryGetValue(k, out var e) && now - e.t < KeepS) return e.v;
             if (kept.Count > 4096) kept.Clear();
             bool v = Look(new Vector3((k.Item1 + 0.5f) * CellM, at.y, (k.Item3 + 0.5f) * CellM)); kept[k] = (now, v); return v; // from the square's middle: every part in it has one answer, whoever asks first
@@ -93,7 +96,22 @@ namespace GE.Survival.FireScene
         bool Look(Vector3 from)
         {
             Rays++; int n = Physics.RaycastNonAlloc(from, Vector3.up, hits, UpM, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++) if (Still(hits[i].collider)) return true; return false;
+            for (int i = 0; i < n; i++) if (Still(hits[i].collider)) return true; return Built(from);
+        }
+        bool Built(Vector3 from)
+        {
+            if (Wood == null) return false; var o = new Vector2(from.x, from.z);
+            foreach (var p in Wood.Pieces)
+            {
+                if (!p.Fixed || p.Held || p.Carried) continue; float reach = p.R + CellM * 0.5f;
+                for (int i = 0; i < p.S.Length; i++)
+                {
+                    if (p.S[i].S == SegState.Ash) continue; WoodFire.SegEnds(p, i, out var a, out var b); var a2 = new Vector2(a.x, a.z); var ab = new Vector2(b.x, b.z) - a2;
+                    float k = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector2.Dot(o - a2, ab) / ab.sqrMagnitude) : 0f; float y = Mathf.Lerp(a.y, b.y, k);
+                    if (y >= from.y + OverM && y <= from.y + UpM && (a2 + ab * k - o).sqrMagnitude <= reach * reach) return true;
+                }
+            }
+            return false;
         }
         bool Still(Collider c)
         {

@@ -54,6 +54,37 @@ namespace GE.Survival.FireScene.Tests
             for (int i = 0; i < a.S.Length; i++) { Assert.AreEqual(a.S[i].SnowKg, b.S[i].SnowKg, "snow on it"); Assert.AreEqual(a.S[i].Water, b.S[i].Water, "water in it"); Assert.IsFalse(b.S[i].Roofed); }
         }
 
+        // the roof goes while the fire burns (taken down, or burnt away): the fire is snowed on from then, and a count made after says so
+        [Test]
+        public void TheRoofGoesAndTheFireAndTheCountFollow()
+        {
+            float t = 0f; var slab = Slab(-4f, 4f); var w = One(); w.Overhead = new SnowOverhead(null) { Clock = () => t }.At; float before = Count(w, Fall);
+            for (; t < 20f; t += Dt) w.Step(Dt, Vector2.zero, 0f, Fall); Assert.IsTrue(w.Pieces[0].AnyBurning, "out under the roof"); float still = Count(w, Fall);
+            Object.DestroyImmediate(slab); Physics.SyncTransforms(); t += SnowOverhead.KeepS; float after = Count(w, Fall), gone = t, last = t;
+            for (; t < last + 30f && t < 7200f; t += Dt) { w.Step(Dt, Vector2.zero, 0f, Fall); if (w.Pieces[0].AnyBurning) last = t + Dt; }
+            Debug.Log($"ROOF1 the roof goes at 20 s: the count at the start {before:0.0} s, just before {still:0.0} s, after {after:0.0} s; the fire burnt {last - gone:0.0} s more");
+            Assert.Greater(still, after + 5f, "the roof made no difference: the case proves nothing"); Assert.AreEqual(last - gone, after, 1f, "the count without the roof");
+        }
+
+        // a fire just outside the mouth: the edge 20 cm from its nearest end
+        [Test]
+        public void JustOutsideTheMouthItTakesAllTheSnow()
+        {
+            float open = Burn(One(), Fall), dry = Burn(One(), 0f); Slab(-4f, -0.5f); var w = One(); w.Overhead = new SnowOverhead(null).At; foreach (var g in w.Pieces[0].S) Assert.IsFalse(w.NoFallOn(w.Pieces[0], g), $"a part at x {g.At.x:0.00}");
+            float said = Count(w, Fall), real = Burn(w, Fall); Debug.Log($"ROOF1 just outside the mouth: {real:0.0} s, in the open {open:0.0} s, dry {dry:0.0} s; the count {said:0.0} s"); Assert.AreEqual(open, real, 0.01f); Assert.AreEqual(real, said, 1f);
+        }
+
+        // built wood is a roof, loose wood is none: the lean-to's own 21 pieces, built and then all let loose where they are
+        [Test]
+        public void ABuiltLeanToIsARoofAndLooseWoodIsNone()
+        {
+            var lt = new Build.LeanTo(Vector3.zero, 0f, (x, z) => 0f); var w = new WoodFire(null); foreach (var s in lt.Slots) { var p = w.MakeOf("log", s.MinCm, s.LenM, 0.1f, s.A, s.B); p.Fixed = true; w.Pieces.Add(p); }
+            string Map(out int under, out int all) { var o = new SnowOverhead(null) { Wood = w }; var sb = new System.Text.StringBuilder(); under = all = 0; for (float z = 1.125f; z > -0.6f; z -= 0.25f) { for (float x = -1.375f; x < 1.5f; x += 0.25f) { bool u = o.At(new Vector3(x, 0.05f, z)); bool inside = Mathf.Abs(x) < 1f && z > 0.2f && z < 0.8f; if (inside) { all++; if (u) under++; } sb.Append(u ? '#' : '.'); } sb.Append('\n'); } return sb.ToString(); }
+            string built = Map(out int n, out int of); foreach (var p in w.Pieces) if (p.Cm <= Build.LeanTo.CoverCm + 0.01f) p.Fixed = false; Map(out int bare, out _); foreach (var p in w.Pieces) p.Fixed = false; string loose = Map(out int none, out _);
+            Debug.Log($"ROOF1 a lean-to: {n} of {of} squares inside are under it, {bare} with no cover on the poles, {none} when all its wood is loose\n{built}");
+            Assert.AreEqual(of, n, "inside a finished lean-to"); Assert.AreEqual(0, none); Assert.IsFalse(loose.Contains("#"), "loose wood is no roof");
+        }
+
         [Test]
         public void WhatMovesIsNoRoof()
         {
