@@ -37,6 +37,8 @@ Checked at `d98e38068` (`survival/hull-cam-1-r2`), 26 Dec, park read to add 409:
 - In a fast mouse turn the wall covers part of the picture for up to about a quarter of a second at a time, on three of five seeds. Round 3 makes it shorter and does not end it. Whether that is good enough is the director's to say.
 - Who looks at what stops him in the hull mouth (note 5)?
 
+**Update, 26 Dec:** all five notes are on the page at `cf435869c`, and the numbers are right. Only the page changed. The early shoulder change is not mended.
+
 ---
 
 ## Older check
