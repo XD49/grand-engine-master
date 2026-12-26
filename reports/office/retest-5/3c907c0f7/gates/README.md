@@ -68,3 +68,7 @@ FORCED (the gate's own):
 **The three runs are one case repeated**: their numbers match to the hundredth of a second, so they are not three different tries.
 
 `runlines/cw30_rN.txt` and `runlines/cw39_rN.txt` hold each run's lines, scrubbed.
+
+## Note (12-26, the lake run)
+
+cw30's way home on seed 1 went **58 s through the lake, up to 4.73 m deep, on its bed**, from (27.7, 53.5) to (22.6, 35.6) (`../lake/cw30_way_trace.csv`). Its places A, B and C are where it comes out of that water. cw30 reaching HOME there does not show that a player gets home that way.

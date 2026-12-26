@@ -32,7 +32,9 @@ The clock was **NOT set**. The first start is at night: T 1250 of an 1800 s cycl
 - 275 cells read live ice 0 where the born ice was 0.001–0.049 m. All of these were already under 0.05. **No cell with walkable ice was changed.**
 - Placing him and setting the clock did not open it. The clock was not set for part 1, and `lake_map_later.csv`, 6 min later, is the same: 1210 cells of ice, 451 open, the same 275.
 - From the code (ValleyMapNet / ValleyMap.WaterLevelM), pond ice = 0.30 m × (0.25 at the shore rising to 1 in the middle) × MouthShare. MouthShare is 0 within 6 m of where a river or creek enters or leaves the pond, and it grows to full over the next 25 m.
-- My reading: the open strip has the shape of the river's line through the pond. Ice has no clock rule in the code.
+- The mouths are a private list in ValleyMap, and this test did not read their positions. So "it follows a river's line" is **not shown**, and I drop it. Ice has no clock rule in the code.
+- **Why ice in the east and none in the strip:** by the rule above, ice is thin near the shore and thicker toward the pond's middle, and MouthShare takes it to 0 near a mouth. The east side lies toward the pond's middle (x 35+ has 0.30 m). The strip is where the rule gives under 0.05 m. Which mouth does it is not shown.
+- **A warning before the drop from the ice?** None. The frames' MoveNote shows only snow, wind and load. There is no ice sound or message outside the separate ice play scene (IcePlay), and ValleyMap's own comment says that for thin ice "the crack warns, later".
 
 **Walking in with W from each side** (placed FORCED; warmth held):
 
@@ -203,7 +205,7 @@ Every 5 s is in `runlines/lake_s1.txt`.
 | Way | Result |
 |---|---|
 | W to the west shore | **OUT on dry ground at (14.4, 51.0) in 43.6 s.** Refused at (15.3, 51.7) at 40.6 s (slope 28°, 1.54 m of water); 6 taps took him up. |
-| Back: S 1 s, the mouse 180°, W (west here too) | **Not out in 45 s.** Refused at the same bank, (15.0, 52.0), at 38.3 s (slope 31°); 13 taps; at 45 s in 1.19 m of water at (14.4, 52.2). |
+| Back: S 1 s, the mouse 180°, W (west here too) | **Ran out of time** (45 s limit) at the same bank: refused at (15.0, 52.0) at 38.3 s (slope 31°), 13 taps, and at 45 s in 1.19 m of water at (14.4, 52.2), 0.6 m from where the west try got out. Not held for good. |
 | W to the north shore | **Not out.** Refused at (25.6, 57.1) at 10.7 s, slope 25°, 4.7 m of water; 68 taps; at 45 s in 3.98 m. |
 | W to the east shore (the ice) | **Not out.** Refused at once at (27.3, 52.1): slope −1°, 4.6 m of water, under the ice edge. 86 taps; did not move. |
 | W to the south shore | **Not out.** Refused at (25.7, 44.1) at 22.3 s, slope 26°, 3 m of water; 45 taps; at 45 s in 2.51 m. |
@@ -230,7 +232,7 @@ From the deepest open water, only the west bank lets him out, and it takes about
 | 2 | (−281.7, 90.4), 363 m | 1 | A pond west of the crash: 21576 m², deepest 5.04 m at (−68, −116), ice 0–0.30 m (part open). The line crosses it (0 m). |
 | 3 | (27.7, −530.4), 400 m | 0 | none |
 
-For seeds 2 and 3 I logged neither the line's own depths nor a walked way. Those maps are in `seed2_map/` and `seed3_map/`.
+**Not known for seed 2:** how long and how deep the water is ON the straight line, and whether it is walkable ice or open. The map run logged the deep places within 60 m of the line, but not the line's own depths, and no more runs are allowed now. A map-only run of about 1 min would give it. Those maps are in `seed2_map/` and `seed3_map/`.
 
 ## 4. Stills from his own camera
 
@@ -244,7 +246,7 @@ By day, from the shore, the open water shows as blue among the snow. Under it, h
 
 ## My reading (after the numbers)
 
-- The arm's open strip is open by the generator's own rule (thin ice by a mouth), not by anything the tests did. It is over his head and has steep banks.
+- The arm's open strip is open by the generator's own rule (ice under 0.05 m), not by anything the tests did. It is over his head and has steep banks.
 - cw30's way home walks its bed for about 58 s. The straight line a player would take crosses it too.
 - Under it at night, warmth is gone in about 45 s and health follows.
 - From its deepest point, only the west bank lets him out, at about 44 s.
@@ -267,3 +269,29 @@ All the moving is real keys and mouse through GateInput.
 - `frames/`: Move, focus, refusal, water and ice for every frame of every try.
 - `cw30_way_trace.csv` and `runlines/cw30_trace.txt`: cw30's way.
 - `seed2_map/` and `seed3_map/`.
+
+## The test list for step A (swimming)
+
+One row per place, all on seed 1, game 3c907c0f7.
+- **Depth and ice** are taken from the walk's own frame at that place where there was one. Otherwise they come from `lake_map_start.csv` (1 m grid).
+- **Ice** means live ice. Under 0.05 m it counts as open water.
+
+| # | Seed | x, z | Water depth | Ice | How he gets there | What happened on 3c907c0f7 |
+|---|---|---|---|---|---|---|
+| 1 | 1 | (15.75, 46.80) | 1.52 m | 0 | the west line (−8 m from the channel line), walking south with W from 12 m north | **refused** (MoveBody, slope 31°); Space gets him up the bank in 2.9 s; 90° west is refused again (46°); S + 180° gets 10 m away in 14.4 s, still in 2.51 m of water |
+| 2 | 1 | (26.65, 45.89) | 3.9 m | 0 | from #1, the mouse 90° east, W | walked 10.9 m east on the bed, then **refused** (22° rise, fall 34°) under the water |
+| 3 | 1 | (23.2, 47.0) | 2.5 m | 0 | the channel line, south with W from 12 m north | Stop70 try 4 stood there 10 s: a **lost key**, not the game; 16 tries on Stop71 went through |
+| 4 | 1 | (23.3, 37.8) → (22.7, 37.6) (cw30 A) | 0.72–0.8 m | 0 | cw30's way home with the core, coming out of the strip south | **slow wade**: speed factor 0.14; stuck 6 s in cw30 runs 2 and 3; W alone goes on (13 of 14), S backs out |
+| 5 | 1 | (22.2, 42.1) → (22.0, 42.0) (cw30 B) | about 1.2 m | 0 | cw30's way home | stuck about 6 s, cw30 run 3; the 2nd Space and 60° left got him on |
+| 6 | 1 | (23.9, 41.3) (cw30 C) | about 1.3 m | 0 | cw30's way home | stuck about 3 s, cw30 run 1; the 1st Space and 60° right |
+| 7 | 1 | (27.6, 55.5) | 5.04 m | 0.048 | from the north on ice, W toward (28, 52) | **drop from thin ice** to the bed, 4–5 m down, with no warning |
+| 8 | 1 | (27.7, 45.5) | 4.18 m | 0.051 → 0.048 | from the south on ice | **drop from thin ice** to the bed, with no warning |
+| 9 | 1 | (14.3, 52.0) | 1.54 m at once | 0 | from the west, off the bank | steps in off the bank, then walks the bed to (27.0, 52.0), 4.52 m down |
+| 10 | 1 | (27.0, 52.0) | 4.52 m (deepest open 4.78 at (28, 52)) | 0 | #9 on with W | head 2.67 m under; warmth 0 at 45 s and health 36.5 at 60 s (night, not held); out only to the west, in 43.6 s with 6 Space taps at (15.3, 51.7) |
+| 11 | 1 | (17.3, 44.6) | 1.43 m | 0 | the straight line crash → sleeper 1, 175 m out | the line **enters** the open strip |
+| 12 | 1 | (18.1, 58.6) | 3.16–3.19 m | 0.01 (open) | the straight line, 189 m out | the line's **deepest**, over his head |
+| 13 | 1 | (19.0, 73.5) | 0 (the bank) | 0 | the straight line, 204 m out | the line **comes out** of the water (my interpolation of 204 m on the line; not walked) |
+| 14 | 1 | (27.7, 53.5) → (22.6, 35.6) | up to 4.73 m | 0 | cw30's way home with the core | cw30 walked the bed for **58 s** |
+| 15 | 2 | (−68, −116) | 5.04 m | 0–0.30, part open | near the straight line to sleeper 1 (−281.7, 90.4) | map only: the deepest point of a 21576 m² deep place across the line; the line's own water is **not known** |
+
+Rows 1–3 come from Stop71 and Stop72 (`../stop_channel/`, `../stop_walkout/`). Rows 4–6 come from `../gates/`.
