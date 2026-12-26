@@ -1,0 +1,97 @@
+=== t1 on 9bf323ef8 (gates-3 alone, F held 3 frames)
+LOOPA NOT: SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA catch take [0]: body 0.56 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.64 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA ok: CATCH [0]: 4 sticks fed first (16.8 kW at the let-go), dragged in and let go, it lights: flame 2 s after the let-go; inner end 0.62 m from the mark at the let-go, 0.62 m after (no slide), camp 16.67 kW
+LOOPA catch take [0]: body 0.61 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.61 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA ok: CATCH [110]: 4 sticks fed first (17.7 kW at the let-go), dragged in and let go, it lights: flame 12 s after the let-go; inner end 0.65 m from the mark at the let-go, 0.64 m after (no slide), camp 17.12 kW
+LOOPA catch take [0]: body 0.61 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.61 m from the end, aimed thin tree (it), hands 0, dragged -
+ITEMS took Cobble -> cobble (pack: cobble 1)
+LOOPA catch take [0]: F did not take it, body 0.61 m from the end
+LOOPA catch take [0] again: body 0.50 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [30]: body 0.57 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA NOT: CATCH [-110]: 4 sticks fed first (17.6 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.65 m from the mark at the let-go, 0.64 m after (no slide), camp 11.92 kW
+LOOPA NOT: CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+LOOPA frames by day at the fire (16:02, night False): 2257 in 45 s, middle 17.8 ms, p95 27.9, worst 89, over 50 ms 32
+LOOPA frames by night at the fire (00:48, night True): 1943 in 45 s, middle 21.1 ms, p95 36.0, worst 145, over 50 ms 42
+LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA FAIL CATCH [-110]: 4 sticks fed first (17.6 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.65 m from the mark at the let-go, 0.64 m after (no slide), camp 11.92 kW
+LOOPA FAIL CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+LOOPA GATE seed 1 FAILED
+=== t2 on 51e7774ff (9bf323ef8 + Coder 2's f779b292b, F held 3 frames)
+LOOPA NOT: SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA catch take [0]: body 0.52 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [30]: body 0.57 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree is too long for one hand (4.0 m): haul it
+LOOPA catch take [30]: F did not take it, body 0.57 m from the end
+LOOPA catch take [30] again: body 0.43 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [-30]: body 0.45 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree is too long for one hand (4.0 m): haul it
+LOOPA catch take [-30]: F did not take it, body 0.45 m from the end
+LOOPA catch take [-30] again: body 0.45 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.66 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA ok: CATCH [0]: 4 sticks fed first (15.5 kW at the let-go), dragged in and let go, it lights: flame 2 s after the let-go; inner end 0.68 m from the mark at the let-go, 0.68 m after (no slide), camp 15.38 kW
+LOOPA catch take [0]: body 0.54 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.58 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA ok: CATCH [110]: 4 sticks fed first (17.6 kW at the let-go), dragged in and let go, it lights: flame 12 s after the let-go; inner end 0.68 m from the mark at the let-go, 0.68 m after (no slide), camp 19.89 kW
+LOOPA catch take [0]: body 0.58 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.46 m from the end, aimed thin tree (it), hands 0, dragged -
+ITEMS took Cobble -> cobble (pack: cobble 1)
+LOOPA catch take [0]: F did not take it, body 0.46 m from the end
+LOOPA catch take [0] again: body 0.46 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA ok: CATCH [-110]: 4 sticks fed first (16.3 kW at the let-go), dragged in and let go, it lights: flame 6 s after the let-go; inner end 0.72 m from the mark at the let-go, 0.72 m after (no slide), camp 15.94 kW
+LOOPA ok: CATCH: the lying tree catches 3 / 3 bearings (Lead: three of three)
+LOOPA frames by day at the fire (15:25, night False): 651 in 45 s, middle 56.2 ms, p95 154.9, worst 366, over 50 ms 389
+LOOPA frames by night at the fire (00:48, night True): 2085 in 45 s, middle 19.1 ms, p95 34.9, worst 471, over 50 ms 37
+LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA GATE seed 1 FAILED
+=== t3 on 51e7774ff (9bf323ef8 + Coder 2's f779b292b, F held 3 frames)
+LOOPA NOT: SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA catch take [0]: body 0.68 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.68 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA ok: CATCH [0]: 4 sticks fed first (16.6 kW at the let-go), dragged in and let go, it lights: flame 3 s after the let-go; inner end 0.63 m from the mark at the let-go, 0.63 m after (no slide), camp 16.43 kW
+LOOPA catch take [0]: body 0.56 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [30]: body 0.58 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.62 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA ok: CATCH [110]: 4 sticks fed first (17.6 kW at the let-go), dragged in and let go, it lights: flame 46 s after the let-go; inner end 0.65 m from the mark at the let-go, 0.63 m after (no slide), camp 17.78 kW
+LOOPA catch take [0]: body 0.45 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.58 m from the end, aimed thin tree (it), hands 0, dragged -
+ITEMS took Cobble -> cobble (pack: cobble 1)
+LOOPA catch take [0]: F did not take it, body 0.58 m from the end
+LOOPA catch take [0] again: body 0.39 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree is too long for one hand (4.0 m): haul it
+LOOPA catch take [0]: F did not take it, body 0.39 m from the end
+LOOPA catch take [30]: body 0.51 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree is too long for one hand (4.0 m): haul it
+LOOPA catch take [30]: F did not take it, body 0.51 m from the end
+LOOPA catch take [30] again: body 0.51 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [-30]: body 0.58 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA NOT: CATCH [-110]: 4 sticks fed first (16.0 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.74 m from the mark at the let-go, 0.74 m after (no slide), camp 10.69 kW
+LOOPA NOT: CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+LOOPA frames by day at the fire (16:53, night False): 1022 in 45 s, middle 40.0 ms, p95 68.6, worst 207, over 50 ms 241
+LOOPA frames by night at the fire (00:48, night True): 1195 in 45 s, middle 31.3 ms, p95 69.0, worst 686, over 50 ms 163
+LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA FAIL CATCH [-110]: 4 sticks fed first (16.0 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.74 m from the mark at the let-go, 0.74 m after (no slide), camp 10.69 kW
+LOOPA FAIL CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+LOOPA GATE seed 1 FAILED
+=== t4 on 8cd00f0be (4ad6f1238 + Coder 2's f779b292b, F down one frame)
+LOOPA NOT: SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA catch take [0]: body 0.59 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.61 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA ok: CATCH [0]: 4 sticks fed first (16.5 kW at the let-go), dragged in and let go, it lights: flame 2 s after the let-go; inner end 0.63 m from the mark at the let-go, 0.63 m after (no slide), camp 16.40 kW
+LOOPA catch take [0]: body 0.60 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.59 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA ok: CATCH [110]: 4 sticks fed first (17.6 kW at the let-go), dragged in and let go, it lights: flame 10 s after the let-go; inner end 0.66 m from the mark at the let-go, 0.66 m after (no slide), camp 17.06 kW
+LOOPA catch take [0]: body 0.60 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.48 m from the end, aimed thin tree (it), hands 0, dragged -
+ITEMS took Cobble -> cobble (pack: cobble 1)
+LOOPA catch take [0]: F did not take it, body 0.48 m from the end
+LOOPA catch take [0] again: body 0.48 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA ok: CATCH [-110]: 4 sticks fed first (16.9 kW at the let-go), dragged in and let go, it lights: flame 8 s after the let-go; inner end 0.70 m from the mark at the let-go, 0.70 m after (no slide), camp 19.46 kW
+LOOPA ok: CATCH: the lying tree catches 3 / 3 bearings (Lead: three of three)
+LOOPA frames by day at the fire (15:04, night False): 773 in 45 s, middle 49.8 ms, p95 125.3, worst 318, over 50 ms 382
+LOOPA frames by night at the fire (00:48, night True): 1214 in 45 s, middle 31.5 ms, p95 67.0, worst 239, over 50 ms 164
+LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA GATE seed 1 FAILED

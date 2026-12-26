@@ -1,5 +1,42 @@
 # GATES-3 (Coder 4, 12-26)
 
+# Fourth pass: the tester takes the tree's end
+Code 4ad6f1238. Test code only (`LoopScene/Editor/LoopGate.cs`). The game's 0.95 m reach is not touched. The older passes follow below.
+
+## Weak points first
+- **The Loop gate is still red in all four new runs.** The axe swing and the night frames are red every time.
+- **The upwind side (-110) is not settled.** With Coder 2's mend (f779b292b) it lit in 2 of 3 runs. In the red one the hottest part stayed at 0.95 for 120 s, as before the mend. Without the mend: red, one run.
+- The second mend (a short F press) has one run only, t4.
+- 5 to 7 Unity processes were open, so the frame times say nothing about the game.
+
+## What was wrong
+- The tester stopped 0.93 to 0.94 m from the end, right at the game's limit of 0.95 m.
+- It gave up after one refusal.
+- It held F for three frames. On slow frames that is a long press, and the game then tries to lift the whole tree: "too long for one hand".
+
+## What it does now
+- It walks to 0.7 m from the end. If F is refused, it tries once more at 0.55 m.
+- It presses F for one frame.
+
+## Result
+- Every end was taken in all four runs, from 0.39 to 0.68 m. None was refused as out of reach.
+- F was refused 8 times. Four were the long press (runs t2 and t3). Four were a cobble picked up in place of the tree, once in every run.
+- With the short press (t4) no long-press refusal came. The cobble still did, and the second try took the tree.
+
+## Which earlier reds this explains
+- **Yes:** Coder 2's PIT-DROP-1 runs 4 and 6, "not taken" at 110 (0.93 and 0.94 m).
+- **Partly:** my CATCH [0] red on 7abc8ed3c. Its seventh try aimed at a stick.
+- **No:** the 3 m and 16 m reds. There the tester pressed F to let go; that was mended before (8f6e23c48).
+- **No:** the -110 reds at "20.8 m, standing still". Still open.
+- **No:** the -110 reds at heat 0.95. That is the fire, with Coder 2.
+
+## A small fault in the game, not mended
+When a cobble lies by the tree's end, the prompt on the screen can name the tree while F picks up the cobble. `WorldHud.cs` shows an item only when no wood is aimed at. `LoopInventory.TapF` takes whichever is nearer the aim. From reading the code and the four cobbles above; the prompt itself was not looked at.
+
+Output: `tree_end_takes.txt`.
+
+---
+
 # Third pass: the drift window's burst, and day against night
 Code 441c5a5d6. The timed runs are on 56161b61a and 7dced2dfa, before the dropped-step mend (section 5); they were not run again. For the Lead's four points. The older page follows below; where the two differ, this part is right.
 
