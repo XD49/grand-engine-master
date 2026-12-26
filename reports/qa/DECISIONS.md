@@ -396,6 +396,7 @@ I read the newest files in full. For older files I read the description and the 
 - Which states get a sign (SYS-STATE-1). The four rules on them were decided on 24 Dec.
 - Whether edge parts other than the item bar also stand on the edges. The Lead's reading, shown for his check.
 - The Watcher: +10 wanted for a new lock, and 5 s on the lost spot (SYS-WATCH-1).
+- The climbing price (25 stamina for 25 m), and machines that leave when they cannot reach him (SYS-CLIMB-1). Held by the Lead, 27 Dec: asked only after he has played the combined world. The machine rule stays off until then.
 - What the lock light costs with a real raid in the pool. Not measured.
 - Where the sleeper raid sits in the crash world.
 - The blue flame: hotter, and hurts machines. His idea, 23 Dec. SYS-ENV-1 section 6a is a proposal.

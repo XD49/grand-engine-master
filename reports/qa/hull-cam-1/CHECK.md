@@ -1,4 +1,42 @@
-# Check: HULL-CAM-1 round 6, aiming in the hull and the hang on seed 1 (Coder 5)
+# Check: HULL-CAM-1 round 7, the overhang rock, the snow bank and the bad aim turn (Coder 5)
+
+**PASS WITH NOTES. The numbers agree with the logs. The proposal for the rock rests on a sentence that the hull's own readings contradict, so it is not ready to be ruled on.**
+
+Checked at `2da409b40` (`survival/hull-cam-1-r2`), 27 December, park read to add 486. I read the nine logs, the new probe code and `FollowCameraClip.cs`. I ran no Unity. No camera code changed since `081593b4d`: only the probes.
+
+1. **The proposal says a roof covers the camera's calm place "on every side" in the hull. The logs do not show that.** At chest height the hull is open to one or two sides on all four seeds: seed 1 at 0 and 180 degrees, seed 2 at 270, seed 3 at 45, seed 4 at 315. The code's own note at `UnderRoof` says that it is there so the camera "does not go out through a gap in the wall". With the proposal the rule could switch off just when he stands with the mouth behind him. The page must say this beside the proposal.
+2. **The page names the wrong part of the rule for the rock, or only half of it.** By the code two things work together.
+   - The roof is felt with a ball 0.2 m wide to each side (`roomRoofR`). At 0.9 m from the rock it still touches the lip, which is 0.75 m out. So the camera says "a roof" with no rock over his head.
+   - The keep-in part (`roomKeepIn`, `UnderRoof`) then looks for a place under a roof behind him. When it finds none it takes an arm of 0.3 m. With the 0.6 m to the side that gives about 0.67 m; the log has 0.66 m.
+   - This is from reading the code, not from a run. One run with `roomKeepIn` off would show it.
+3. **The rock log's "no rock over the camera in 0 frames" at 0.9 m and 2.5 m is not a reading.** The probe counts it only when rock is over his head. It looks like the opposite of what the page says. The page is right by the rock's size, but this line does not prove it.
+4. **The bank: 64 of the 80 turns are under a roof, not 80.** Seed 4's 8 turns are named on the page. Seed 1's 8 turns at "the stop going out" have no roof in any frame either, and the page does not say so. They test the camera at the bank, but not the room rule.
+5. **The aim turn: the 1 to 2 cm is there before he aims.** It is 0.69 m in the full runs and 0.68 m alone. So the difference comes from how he stands or from what came before, not from the aim. The page has both numbers but does not draw this out. Printing his place, as it plans, is the right next step.
+6. **A forced value is not on the page.** On seed 1 the probe held his health and warmth at 60 in 13 frames.
+
+**Holds up**
+
+- The table at the rock, all 24 distances. No wall between his head and the camera in 48 readings, and nothing looked through.
+- The bank: 0 of 80 turns with a wall, a blocked picture or a shoulder change. The nearest is 0.53 m on seed 1.
+- The bad aim turn: 1.13 s and 1.15 s in the two full runs, 0.00 s twice alone. The wall comes on the line from 0.77 m, and alone the camera stops at 0.76 m.
+- My seven notes on round 6 are all taken.
+
+**Not proved**
+
+- What the picture looks like at the rock, at the bank and in the bad aim turn. There is no still.
+- A climb under the overhang with gear, and a built shelter.
+- One run at each place.
+
+**For the Lead**
+
+- Coder 5 asks for your word on the proposal. I would wait until point 1 is answered.
+- Any change to this rule needs the hull lines of rounds 3 to 5 again. The hull camera stays out of the play branch, so none of this holds up the first play.
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1 round 6, aiming in the hull and the hang on seed 1 (Coder 5)
 
 **PASS WITH NOTES.** The table and the trace agree with the logs. The shot's line is a real fault to look at. Two causes are worded wider than the runs show.
 

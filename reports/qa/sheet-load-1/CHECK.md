@@ -1,4 +1,31 @@
-# Check: SHEET-LOAD-1 joined with the settled play commit `321f8f238`
+# Check: SHEET-LOAD-1 joined with `395e1f927`, and cw34's new check 7
+
+**PASS WITH NOTES. The loader changes nothing in the game with today's file, and I found no fault of its own. cw34 is red on purpose until the climb is mended.**
+
+Checked at `f8db1673c` (`survival/sheet-load-1`), 27 December, park read to add 486. I read the page, the four gate logs, the cw34 night with check 7, the nine walks, the code against `395e1f927`, and two panel pictures. I ran no Unity.
+
+1. **The five cw41 runs on this join have no run log in the folder.** The older joins have theirs (`runs/cw41_321f8f238_*.txt`). Here the proof is a line in `gates.txt`, new panel pictures, and facts files that are the same as the old ones to the byte. Files that did not change cannot show that a new run was made. Please add the five logs.
+2. **The page counts nine walks, but there were eleven.** The two full nights are first walks too, both with the loader and the file: stuck 3 times and once. So with the file it is 1, 1, 0, 3, 1. This is still too few to say that the loader makes it more frequent. It belongs beside the table.
+3. **Check 7 has never said ok.** The page says so. Until it does, it is not shown that the check can go green. It should be run again on the build with the climb mend.
+4. **A red check 7 must be read by its place.** The page gives the rule: check 7 alone, at one of the two places on the bank. A stick at any other place is a new fault.
+5. **It is not joined with today's play branch `4ec04a121`.** I looked: three files differ, one game file (`CrashWatchRestart.cs`) and two test files. None has a loader hook. Coder 3's join `343d49fe9` has both, but not check 7.
+
+**Holds up**
+
+- The join: one clash, one line in `CwProbe.cs`, both sides kept.
+- The loader's code is the same as in the join I passed (`0b8a037ba`). Its lines in `CrashWatchPatrol.cs` are the same too.
+- cw22 32 ok, cw29 22, cw31 16, cw34 6 and to 07:12. No red line and no exception.
+- cw34 with check 7: checks 1 to 6 ok, check 7 red, 1 stick at (-21.2, -153.5).
+- The walks: 1, 1, 0 with the file; 0, 2, 1 with it off; 0, 0, 1 without the loader. At all six sticks the free climb was on, with "no hold that way", and he touched `COL_BERM_Wedge_Nose_Open`.
+- The game's `numbers.csv` is the same file as Systems' on `main`.
+
+**Not proved (the page says so):** any seed but 1; cw30 on a joined build; a bad file in the real place; the F keys.
+
+---
+
+## Older check
+
+### Check: SHEET-LOAD-1 joined with the settled play commit `321f8f238`
 
 **PASS WITH NOTES. The loader may be merged as far as this check goes. The hold on it is the Lead's (add 223).**
 
