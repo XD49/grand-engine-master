@@ -42,9 +42,11 @@ if __name__ == "__main__":
         print("starved per land:", Counter(stv), "sum", sum(stv), "| causes", dict(one)); print("walk from home, km:", {k: m(v) for k, v in W.items()}); print("the three nearest daughters:", dict(n3), "| the nearest of all is of type", dict(order))
         print("first running of each type, km:"); [print("  ", NAME[b], m(first[b]), " nearest of that type in any state", m(old[b])) for b in NAME]
         up = sum(1 for i in range(len(al)) if min(first[b][i] for b in (27, 28)) < min(first[b][i] for b in (37, 38)) and first[17][i] < min(first[b][i] for b in (27, 28))); print("lands where the first running one of tier 1, 2 and 3 come in this order from home:", up)
+        n = range(len(al)); lo = lambda T, i: min(first[b][i] for b in T); hi = lambda T, i: max(first[b][i] for b in T); t1, t2, t3, t4 = (17, 18), (27, 28), (37, 38), (47, 48)
+        print("both types counted, lands where every running boss of the lower tier is nearer: 1 before 2:", sum(hi(t1, i) < lo(t2, i) for i in n), "| 2 before 3:", sum(hi(t2, i) < lo(t3, i) for i in n), "| 3 before 4:", sum(hi(t3, i) < lo(t4, i) for i in n), "| 1, 2 and 3 in order:", sum(hi(t1, i) < lo(t2, i) and hi(t2, i) < lo(t3, i) for i in n), "| all four:", sum(hi(t1, i) < lo(t2, i) and hi(t2, i) < lo(t3, i) and hi(t3, i) < lo(t4, i) for i in n))
         print("the nearest one of each type is:", {NAME[b]: {k[1]: v for k, v in meet.items() if k[0] == b} for b in NAME if b < 30})
         print("types among the dead ones:", Counter(types)); print("the Level Designer's bases would now stand over:", dict(base))
-        if LOOK and how == "second":
+        if LOOK and how == "nearest":
             S = {"running": [], "struck": [], "starved": [], "dead": []}; ok = Counter(); same = [0, 0]; dealt = Counter()
             for f, A in zip(F, al):
                 DD = [q for q in A if q["layer"] == "daughter"]; l = LOOK[int(os.path.basename(f)[1:-5])]

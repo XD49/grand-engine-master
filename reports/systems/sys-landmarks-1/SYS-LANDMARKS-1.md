@@ -1,6 +1,6 @@
 # SYS-LANDMARKS-1: crippled daughter, dead daughter, scavenger nest, old rebel base
 
-26 December 2026, Systems Designer. Version 3, after the Lead's three rulings of the same day. A proposal on paper. Nothing is built, and nothing is built before the director has played the combined world. **Every number is my stand-in, unless it says decided.** The three rulings are the Lead's picks. They can be turned back, and the director has not decided them.
+26 December 2026, Systems Designer. Version 4, after the Lead's three rulings and the Checker's notes on them. A proposal on paper. Nothing is built, and nothing is built before the director has played the combined world. **Every number is my stand-in, unless it says decided.** The three rulings are the Lead's picks. They can be turned back, and the director has not decided them.
 
 ![The four places](SYS-LANDMARKS-1_sheet.png)
 
@@ -13,9 +13,9 @@
 5. **A nest could become his bank.** It gathers loot for him while he does other things. A limit on its store holds that down.
 6. **Repeats give less.** A middle land has nine of The Cut and five of the other tier 1 type. Tier 2 has four and two. A recipe is new only once.
 7. **The old rebel base is the thinnest of the four.** It is a place to look, sleep and take things. After the first visit little is left to do.
-8. **Dead ones near home hand out recipes early.** On 44 of 49 lands the nearest daughter of the first tier 2 type is dead, about 2.5 km from home. He can carry her recipe home before he has beaten anyone.
-9. **"Danger grows with distance" is true on average only.** The nearest one of all is mostly The Cut, and she runs. So his first daughter is a full raid, and the easy ones come after her.
-10. **Most crippled ones have no rebel base beside them.** Each land has about six crippled ones and only two to four bases that look at daughters. The others show only the traces of the strike.
+8. **The bosses do not stand in order of distance yet.** That order is decided: tier 1 nearest. With my rule tiers 1, 2 and 3 come in full order on only 10 of 49 lands. The states cannot mend that. The places must.
+9. **"Danger grows with distance" is weak for crippled ones.** Middle walk 5.7 km, against 5.9 for running ones. Only the dead ones really lean near home, with 3.3. And his first daughter is mostly a running The Cut, so a full raid comes first.
+10. **Most crippled ones have no rebel base beside them.** Each land has six crippled ones. The stored runs hold four bases that look at daughters, and half of those go to running ones. The others show only the traces of the strike.
 11. **The four types of tiers 3 and 4 can never be crippled or dead** (the Lead's ruling). There is only one of each. So their recipes are only had by a fight.
 12. **Nobody has played any of it.** The nest needs a machine that has no model yet.
 
@@ -60,7 +60,7 @@ This follows play, not story: **danger grows with distance** (the Lead's ruling,
 Do the steps in this order. An earlier step wins.
 
 1. **Tiers 3 and 4 all run.**
-2. **One of each type runs (decided).** Of The Cut it is the nearest to home that he can walk to. Of the other three types it is the **second** nearest one that has rail. If only one has rail, it is that one. If none has rail, it is the second nearest of all. *The second is my pick, see the table.*
+2. **One of each type runs (decided).** Of The Cut it is the nearest to home that he can walk to (the Lead's ruling). Of the other three types it is the nearest one that has rail. If none has rail, it is the nearest of all. *The other three are my pick, see the last table.*
 3. **Any other daughter without rail is starved. Starved is crippled,** not a state of its own.
 4. Take the others of tiers 1 and 2 in order of the walk from home. The nearest **6 are dead**.
 5. The next ones are **struck by the rebels, so crippled,** until starved and struck make **6** together.
@@ -79,33 +79,35 @@ Do the steps in this order. An earlier step wins.
 
 ### What the rules give
 
-I counted this on the Level Designer's stored runs: 49 lands of 12 km, slope limit 35 degrees, split 14/6/2/2 (both decided). It is study land, not the game's. The Level Designer is placing the daughters again now, so the numbers will move a little.
+I counted this on the Level Designer's stored runs: 49 lands of 12 km, slope limit 35 degrees, split 14/6/2/2 (both decided). It is study land, not the game's. **These runs break two placing rules.** The nearest The Cut should lie 800 to 1,400 m from home, and on 34 lands it does not. The steps of 1.5 times are broken on 42. The Level Designer is placing the daughters again. Every number here must then be counted again, and I do not know how far it will move.
 
 | | Middle land | Least and most |
 |---|---|---|
 | Running, crippled, dead | 12, 6, 6 | the same on all 49 |
 | Starved among the crippled | 0 | 0 to 3. Only 16 lands have one at all, 21 daughters together |
-| Walk from home to a dead one | 2.9 km | 1.4 to 5.1 |
-| To a crippled one | 5.5 km | 2.3 to 7.5 |
-| To a running one | 6.2 km | 0.9 to 11.2 |
-| Struck ones with a height that sees them | 6 | 3 to 6 |
-| Running ones with such a height | 10 | 7 to 12 |
+| Walk from home to a dead one | 3.3 km | 2.1 to 5.3 |
+| To a crippled one | 5.7 km | 2.3 to 7.5 |
+| To a running one | 5.9 km | 0.9 to 11.2 |
+| Struck ones with a height that sees them | 6 | 2 to 6 |
+| Running ones with such a height | 10 | 7 to 11 |
 
-- **Two or four bases can always be dealt half and half,** on all 49 lands. I did not test the distance between two bases.
+- **Two or four bases can always be dealt half and half,** on all 49 lands. I did not test the distance between two bases. The bases in the stored runs were placed for other states, and 74 of 196 would now look on a dead one. They must be placed again.
 - 34 of 1,176 daughters have no rail. 12 are the only one of their type, on 10 lands. One more is a nearest The Cut, on seed 14. The Checker counted the 34 and the 12.
 - **On seed 14 two rulings clash.** The nearest The Cut has no rail, but other Cuts run too. My pick: she runs by her masts. The next one with rail is 1 km farther, 2.5 km from home and not 1.5.
 
-**Why the second one of a type, and not the nearest or the farthest**
+**Which one of a type must run: the nearest, the second or the farthest**
 
-| The one that must run is | Dead among the three nearest daughters | First running one of tier 2, middle land | Lands where the first running ones of tiers 1, 2 and 3 come in that order from home |
-|---|---|---|---|
-| The nearest | 35 of 147 | 2.6 and 4.8 km | 46 of 49 |
-| **The second** | **89 of 147** | **2.9 and 6.4 km** | **41 of 49** |
-| The farthest | 94 of 147 | 7.2 and 6.5 km | 7 of 49 |
+Only a running daughter has a boss (question 2). So this choice also sets the order in which he meets the bosses. "In order" means that both types of a tier run nearer to home than any running one of the next tier.
 
-- With the nearest, almost no dead one lies near home. That breaks the ruling.
-- With the farthest, he meets a running tier 3 before a running tier 2. That breaks the tiers.
-- **With the second he mostly meets her dead or crippled first and living later.** He learns her halls in peace, and then he needs that. Weak side: 8 lands still have the wrong order.
+| The one that must run is | Tier 1 before tier 2 | Tier 2 before tier 3 | Tiers 1, 2 and 3 in order | Dead among the three nearest daughters | Middle walk to a dead one |
+|---|---|---|---|---|---|
+| **The nearest** | **21 of 49** | **22 of 49** | **10 of 49** | 35 of 147 | 3.3 km |
+| The second | 8 | 5 | 0 | **89 of 147** | 2.9 km |
+| The farthest | 12 | 0 | 0 | 94 of 147 | 2.8 km |
+
+- **My pick is now the nearest. In version 3 it was the second.** The Checker showed that the second works against a decision: bosses are met in order of distance.
+- **What it costs:** he seldom meets a dead one first. So he does not learn her halls in peace before he needs that.
+- The dead ones still lean near home, as the Lead ruled.
 
 ## 1. The crippled daughter
 
@@ -245,7 +247,7 @@ He carries 500 and one metal weighs 20 (decided, and approved to try). So 40 met
 | 7 | **Does a nest that he empties stay empty for good?** | Yes. Another one starts elsewhere | The world has fewer near his home in time |
 | 8 | **Does he learn a recipe by carrying a thing home to the bench?** | Yes. No words are needed | He must carry the mould, weight 100, all the way |
 | 9 | **Are his binoculars found in a rebel base?** | Yes | He may find the first base late |
-| 11 | *Held back by the Lead.* **Some daughters stand where no rail can reach. May one of them run all the same, fed only along her masts?** It is 12 of 1,176, on 10 of 49 lands, and each is the only one of her type | Yes, and the Lead has ruled so for now. Else that type would have no boss on that land | He cannot starve her by cutting a rail. On SYS-DAUGHTER-2 a mast line carries no goods, so that page must change. The other choice: the land must give her a place that rail reaches |
+| 11 | *Held back by the Lead.* **Some daughters stand where no rail can reach. May one of them run all the same, fed only along her masts?** It is 12 of 1,176, on 10 of 49 lands, and each is the only one of her type. One more is the nearest The Cut on seed 14, by my pick | Yes, and the Lead has ruled so for now. Else that type would have no boss on that land | He cannot starve her by cutting a rail. On SYS-DAUGHTER-2 a mast line carries no goods, so that page must change. The other choice: the land must give her a place that rail reaches |
 
 Question 10 has fallen away. The state follows play, so nobody needs to say what "sleep" means.
 
