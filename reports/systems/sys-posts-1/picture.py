@@ -9,7 +9,7 @@ def card(x,y,w,h,t,sub,c):
 def man(x,g,P): o.append(f'<circle cx="{x}" cy="{g-1.62*P}" r="{.14*P}" fill="#e8edf0"/>'); R(x-.17*P,g-1.45*P,.34*P,.75*P,"#e8edf0"); R(x-.14*P,g-.72*P,.12*P,.72*P,"#e8edf0"); R(x+.02*P,g-.72*P,.12*P,.72*P,"#e8edf0")
 # row 1: slopes
 P=36
-for i,(a,t,s,c) in enumerate([(25,"25 degrees",["Easy. Longest post 2.1 m above the ground.","A floor can be 8 m deep before the posts are long."],GO),(35,"35 degrees: my pick for the world's works",["Works. Longest post 3.2 m above the ground.","Deeper than 5.7 m, he must step the floor."],GO),(45,"45 degrees",["Longest post 4.5 m: over 4 m it is weak without a brace.","The ground is bare rock here, so no post can go in."],BAD)]):
+for i,(a,t,s,c) in enumerate([(25,"25 degrees",["Easy. Longest post 2.1 m above the ground.","A floor can be 10 m deep before a post passes 4 m."],GO),(35,"35 degrees: my pick for the world's works",["Works. Longest post 3.2 m above the ground.","Deeper than about 7 m, he ties the posts or steps the floor."],GO),(45,"45 degrees",["Longest post 4.5 m: over 4 m it is weak without a brace.","The ground is bare rock here, so no post can go in."],BAD)]):
     x=30+i*620; y=100; card(x,y,600,440,t,s,c); t_=math.tan(math.radians(a)); x0=x+150; yb=y+(150 if a>40 else 175); f=lambda q: yb+q*P*t_*1
     L=-3.4; Rr=11.2
     lim=y+375; pts=[(x0+q*P,f(q)) for q in (L,Rr)]
