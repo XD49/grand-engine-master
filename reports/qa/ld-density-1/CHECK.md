@@ -1,5 +1,12 @@
 # Check: LD-DENSITY-1, 16, 24 or 32 daughters and the other landmarks
 
+**CORRECTION, 26 Dec: my pass no longer covers any number "on a walk".** The Level Designer found the fault and I confirmed it. In `density_count.py` line 18, a cell that needs the hands gets time 0, so the walk jumps. In the stored runs behind the page at least 154 of 294 walks jump. My check missed this. I compared the page with the tool's output and did not test the walk itself.
+
+- **Do not use:** the walk strip; lines 23, 34, 36 and 37 of the page (share of a walk inside a circle, walks that never enter one, one in view); the time from one circle to the next; the fog and night sight on a walk; the table "How the walk changes" (lines 126 to 131), because `density_layers.py` uses the same walks; and the walk reasons in the picks (lines 135 and 137).
+- **Still stands:** the places, the km² per daughter, the share of land inside a circle, and the walk to the nearest other daughter (14.5, 12.9, 12.2 min), which comes from another function.
+- **In my own text below:** note 8 and "share of a walk 17 and 28 %" fall away.
+- A corrected page is coming. I will read it as a new delivery.
+
 **PASS WITH NOTES.** The tables and the pictures match the numbers. The rules for the three states do not agree with Systems' page of the same day, and that needs one ruling before anyone builds on either.
 
 Checked at `92106eb5e`, 26 December 2026, park read to add 443. I read four of the five tools (not the drawing one), opened all three pictures, and counted again from numbers.json and the Level Designer's stored runs. I did not run the land tools again.
