@@ -9,6 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The walled compound is about 250 m across. "Compound size 250". | one-building-kit, park add 422 |
+| Higher daughters are not a compound but "more like fortress". OPEN: which tiers and landforms. The Lead reads it as tiers 3 and 4 and the steep landforms; the director has not said so. | one-building-kit, park add 422 |
 | The plane hull counts as a roof: falling snow does not reach a fire inside it. "Agree. Hull count as roof". Built as a general rule, ready for the lean-to. Unchanged: wind cover, the cold rules, and that the hull alone does not save him. | first-night-fire-and-shelter, park add 421 |
 | The mountain top keeps the deep dip. Dip B is dropped, which replaces the dip B answer on card ld-world-1. | giant-is-a-massif, park add 419 |
 | The director's requirement: inside the wall there is rail loading and a whole working foundry, and the compound has its own security system. "we should try have this one pass." Mechanic details come later. | one-building-kit, park add 415 |

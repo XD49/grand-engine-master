@@ -1,5 +1,7 @@
 # Check: FIRE-WORDS-1, three hull walks on the new count (Coder 2)
 
+**Read again at `511a3b176`, 26 Dec:** the page now says that the cold dry 20 cm log has no measure. Settled.
+
 **The rewritten tests read at `18195f1d7`, 26 Dec: the page matches the stored file.** 211 of 212 pass, the red one is the crib on seed 1. In the tests, snow changes only the single branch, and the page says so. Three cases have no measure, which the page does not say: a cold dry 20 cm log on 5, 7 and 10 kW, because the fire lit the log after 20 to 21 s. The stored file is a summary of the run, not its full log. Still owed: the five burns at x3 (the first one failed checks 3 and 4, says Coder 2), the red small-fires gate, the crib.
 
 **Read again at `0549f08f9`, 26 Dec: notes 1, 2 and 3 are settled.** Walk 3 has its blizzard measure on the page, the 22 % stands beside 120/110, and the counts just over 10 % are named. Coder 2 counts 11 or 12 a walk with 10 s or more left; my 20 took in the last seconds too. The tests and the five burns are still owed.
