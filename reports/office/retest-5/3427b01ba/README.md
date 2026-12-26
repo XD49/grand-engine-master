@@ -4,37 +4,53 @@
 - Test: office/retest-5, `CwProbeRetest64.cs`. Seed 1's results are from test **9b523ccdb** (run 3). Runs 1 and 2 were on bb163f92a and 23509228b; they are kept in `runlines/`.
 - Unity 6000.6.10f1, a window (never batch mode), one Unity at a time. Every Play comes from the director's menu. The input is scripted events, **not a hand play**.
 - Bugs only.
+- **3427b01ba against 3c907c0f7, the next build tested:**
+  - No hull, bank, walking or leg code differs (MoveBody, WalkerInput and the hull files are the same).
+  - The game code that differs: the camera (`FollowCameraClip.cs`); the axe and its hit on machines (`WoodAxe.cs`, `LoopSwing.cs`, `Dig2Rig.cs`, `CrashWatchPatrol.cs`); the gun (`LoopGun.cs`); and the restart (`CrashWatchRestart.cs`). The rest are test files.
+  - Because the camera differs, **no picture findings from 3427b01ba count**: the hull camera and the beam's place in the frame.
 
 ## How the test sends keys and the mouse
 
 - The test adds its own keyboard and mouse to the Input System (`Office64Keyboard`, `Office64Mouse`). Every editor frame it queues a whole `KeyboardState` and `MouseState` on them: keys down, buttons, the mouse's move, the wheel.
 - These events go through the game's own switch (`CrashWatchRestart.KeysFilter` on `InputSystem.onEvent`), the same as a real keyboard's. The test does not touch the game's flags or its input code.
 - Proof that the input gets through comes from **what changes in the game**, not from reading the devices back. The read-back in the lines ("READ DOWN 0") shows 0 even when the keys act. It reads the editor's own state, not the game's, so it is no proof either way.
-  - **Before the fall** (alive), every run: key 2 changes the selected slot (−1 → 1), and W with the mouse moves him 0.94–1.25 m and turns the view 27.7–30.6°.
-  - **After he wakes**, the same storm as in the fall, for 1 s, less P and Escape: he moved 2.09 m, the view turned 64.2°, and the digit keys changed the selected slot (to 9).
+  - **Before the fall** (alive), in every run, key 2 changes the selected slot (−1 → 1), and W with the mouse moves him and turns the view. Each run's own figures:
+    - seed 1 run 1 (bb163f92a): 0.75 m and 33.6°
+    - seed 1 run 2 (23509228b): 1.25 m and 30.6°
+    - seed 1 run 3 (9b523ccdb): 0.94 m and 27.7°
+    - seed 2 (aa2321ade): 1.11 m and 21.7°
+    - seed 3 (aa2321ade): 1.07 m and 27.6°
+  - **After he wakes** from death 1, the same storm as in the fall runs for 1 s, less P and Escape. He moved and the view turned:
+    - seed 1 run 3: 2.34 m and 64.2° (run 2: 2.09 m and 64.2°)
+    - seed 2: 1.68 m and 53.4°
+    - seed 3: 1.53 m and 73.4°
+    - The digit keys changed the selected slot (to 9).
+    - The storm's clicks lock the cursor, which is why the mouse turns him here (see "the mouse after a death" below).
+  - **The full storm ran in one death only** (death 1 on each seed). Deaths 2–5 had no input, or the Alt key only.
 
 ## Seed 1 (game 3427b01ba, test 9b523ccdb)
 
 ### e: the first start
 
-- The black lasted 19.6 real s and lifted **ready True**.
+- The black lasted 19.80 s by the game's own count (20.13 real s from the test's first step), run 3, and lifted **ready True**. Runs 1 and 2: 19.69 s and 19.24 s.
 - With no input he was set down once by the game (1.3 m), walked 0.50 m, and the view turned 126.3°.
 - At the lift he stood at (6.97, −130.06). Every later lift below is measured from this place.
 
 ### a: all input dead from the fall's first frame until he wakes
 
-FORCED in every death: the hold let go, his warmth set to 0 and his health to 3. His warmth was then kept at 0 every frame until the fall began, so that he falls there. What kills him is not a finding.
+FORCED in every death: the hold let go, his warmth set to 0 and his health to 3. His warmth was then kept at 0 every frame **until the fall began**, so that he falls there. What kills him is not a finding. Every row on seed 1 is test 9b523ccdb (run 3); seeds 2 and 3 are test aa2321ade.
 
 | death | input from the fall's first frame to the wake | first frame → last frame before the black | live key |
 |---|---|---|---|
 | 1 | every key but Alt, R, F5, F9; mouse buttons 1–3; the wheel; the mouse moved; W/A/S/D one at a time | pack, selected, hands, place the same; the view within 0.1° (run 2: 0.3°) | – |
 | 2 | **nothing** | the same | – |
-| 3 | Alt+F5, 0.5 s in | the same (the view 0.2°) | **"ONE saved (debug, world): 644 KB, 13 pages"** |
+| 3 | Alt+F5, 0.5 s in | the same (the view 0.2°) | **"ONE saved (debug, world): 643 KB, 13 pages"** (run 3; run 2: 644 KB) |
 | 4 | Alt+F9, 0.5 s in | he moved to the place saved in death 3, (6.78, −129.01), and the pitch went 22.0 → 12.0 | **"ONE loaded (debug save)"** |
 | 5 | Alt+R, 0.5 s in | the same | **the black at 0.57 s, why 'Alt+R'** |
 
 - KeysDead was True on the first Dying frame. The death line came 0.01–0.02 s after the fall began.
-- In P and Escape the storm hit the game's own test pause (PlayLog, "P to go on") only after he woke. It never did while he fell. Run 1 stalled there; that was my test's fault.
+- P and Escape: while he fell, these keys did nothing, like every other key. After he woke, P (in run 1's storm) opened the game's own test pause (PlayLog, "P to go on"), and run 1 stood still there. That was my test's fault: from run 2 on, the storm after he wakes leaves P and Escape out.
+- **Loading the fall save while he lives was not tested on 3427b01ba.** It is tested on 3c907c0f7: see `../3c907c0f7/short/` (he stays alive, and the keys work).
 
 ### b: the black, with and without input
 
@@ -43,19 +59,28 @@ FORCED in every death: the hold let go, his warmth set to 0 and his health to 3.
 | first start | none | 0.50 m / once, 1.3 m | 126.3° | – (this is the place) |
 | death 1 | the storm (W/A/S/D one at a time, mouse moved) | 0.50 m / once, 1.3 m | 126.3° | **0.00 m** |
 | death 2 | **none** | 0.50 m / once, 1.3 m | 126.4° | **0.00 m** |
-| deaths 3, 4, 5 | the Alt key only | 0.50 m / once, 1.3 m | 126.3–126.4° | 0.00 m |
+| deaths 3, 4, 5 | the Alt key only: **no W, no mouse** | 0.50 m / once, 1.3 m | 126.3–126.4° | 0.00 m, at (6.97, −130.06) |
 | Alt+R alive | W/A/S/D one at a time + mouse | 0.00 m / 0 | 0.0° | **0.00 m** |
 | Alt+R alive | **none** | 0.00 m / 0 | 0.0° | **0.00 m** |
 
-- With input and without, the numbers are the same, and every lift puts him on the first start's place to the hundredth. **W and the mouse did nothing in any black.**
+- With input and without, the numbers are the same, and every lift puts him on the first start's place to the hundredth.
+- **In the deaths' black, W and the mouse did nothing.**
+- **In Alt+R's black, W did nothing.** The mouse there proves nothing: Alt+R's black frees the cursor in its first frames, and a free cursor stops the mouse anyway (shown on 3c907c0f7, `../3c907c0f7/mouse/`).
+- Deaths 3 and 5 (no W, no mouse) give the same distance in the black (0.50 m, set down once 1.3 m) and the same place at the lift (0.00 m) as death 2, which had no input at all.
 - Part 1's extra 1.0° after a death (fbb1c412a) does not come back: 126.3° with the mouse moving, 126.4° without. So on fbb1c412a it was the mouse.
-- After each restart, the proof's mouse turned the view 0.0° (W still walked him 1.0–1.2 m). The storm had opened the game's test panel ("the Watcher", a tests-only panel), which keeps the cursor free. That is not the player's game, and those turns are not counted.
+- **The mouse after a death (a bug).** Before death 1 the proof's mouse turned the view 27.7° / 21.7° / 27.6° (seeds 1 / 2 / 3). After deaths 1 and 2 it turned it **0.0°, 6 of 6**, while W still walked him 1.0–1.2 m.
+  - The cause, from the code: the cursor is free after every black until a left click. `WalkerInput.cs:26-27` locks it only on a click and turns the view only while it is locked. The walker input is switched off in the black (`CrashWatchRestart.cs:145, 149` on 3427b01ba; 149, 153 on 3c907c0f7), and switching it off frees the cursor (`WalkerInput.cs:36`).
+  - I first put the 0.0° down to the game's test panel, which the storm had opened. That may add to it, but the free cursor alone gives 0.0°.
+  - On 3c907c0f7, with no panel and no storm, it is 9 of 9 on seeds 1–3: `../3c907c0f7/mouse/`.
 
-### c: the beam and RIFLE (night, 20:06–20:42, nothing forced)
+### c: the beam and RIFLE (night, 20:06–20:42)
+
+FORCED: his warmth and health were held at 100 from before c (from the start, after the first lift). Nothing else was forced in c.
+
 
 - As he wakes (not turned): **0 % of the beam is in the frame**. Turned to the rifle: 100 % of its 13.9 m, from 49 % to 77 % of the frame's height.
 - The beam's alpha is 0.40 at its weakest and 0.90 at its brightest (width 1.28 → 0.90 m).
-- RIFLE on screen: 6×3 px at 8.4 m, 7×5 at 5.5 m, 17×12 at 2.5 m, and 8×38 at 1.1 m (seen from the side). Stills `04`–`07`.
+- RIFLE on screen (run 3): 6×3 px at 8.4 m, 7×5 at 5.5 m, 17×12 at 2.5 m, and 8×36 at 1.1 m (seen from the side; run 2: 8×38). Stills `04`–`07`.
 - The rifle's hull fire stands 5.1 m from the rifle.
 - **F at the rifle (1.1 m): he took it.** The game said "took the rifle: 45 rounds in it, 1 magazine", and the pack gained a magazine.
 - **No F prompt is drawn there** (judged by eye; my prompt reader is broken, see seed 2). Still `08_c_rifle_F_try1.png` shows RIFLE and the beam but no prompt, while the HUD draws "F take stick, burning" in still `09`.
@@ -68,7 +93,9 @@ FORCED in every death: the hold let go, his warmth set to 0 and his health to 3.
 ### d: no "F take kindling" while dragging
 
 - The whole seed 1 world has **one** loose tree he can only drag: 'thin tree' (18 kg) at (15.3, −126.3). No light pieces lie within 8 m of it; the nearest kindling is 25 m away.
-- F at the tree's end took it ("took the thin tree by one end…"), and Q let it go ("let the thin tree go").
+- At the tree's end, 0.7 m from it: aimed 'thin tree'; the prompt reader said "(no prompt)". Then F took it ("took the thin tree by one end…"), and Q let it go ("let the thin tree go").
+  - The reader is broken (see seed 2), so "no prompt" here proves nothing.
+  - On 3c907c0f7 the still settles it: at 0.69 m the prompt "[F] take thin tree, dry" is drawn and F takes it. At 1.09 m the prompt is drawn and **F refuses** ("out of reach (1.1 m)"). See `../3c907c0f7/short/`.
 - The straight walk with the tree gave up after about 3 m. So he was never beside the light pieces while dragging: **d is NOT TESTED on seed 1**. The test now walks the game's way (aa2321ade), and seeds 2 and 3 use that.
 
 ### Errors

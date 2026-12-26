@@ -63,7 +63,7 @@ All runs are scripted input events in a windowed editor, never batch mode and no
 - At the first start, input and no input give the same numbers to the hundredth. So the 0.50 m and the turn are the game's own, not from W or the mouse: **0 m walked by W, 0° turned by the mouse.**
 - After Alt+R the view did not turn at all. He began at the first start's lift place, was set down 0 times, and moved 0.61 / 0.50 / 0.62 m north (seeds 1 / 2 / 3). That points to W, not to settling. There is no Alt+R run without input on fbb1c412a.
 - After the death, see weak point 2: by the places, W walked him 2.8 / 2.8 / 3.2 m north.
-- After a death the view turned 1.0° more than at the first start, on all three seeds (127.3 / 126.3, 210.5 / 209.5, 221.9 / 220.9). Cause not known. The no-input death on 3427b01ba should show whether it is the mouse.
+- After a death the view turned 1.0° more than at the first start, on all three seeds (127.3 / 126.3, 210.5 / 209.5, 221.9 / 220.9). This points to the mouse: on 3427b01ba it does not come back (126.3° with the mouse moving, 126.4° with no input; see `3427b01ba/`).
 - The 1 s control after each lift (same input) shows input works again: 2.17 m after the death and 2.65 m after Alt+R on seed 1; 0 m after the first start, where there was no input.
 
 ## C: the beam and the word RIFLE (night on all seeds; the view 1101×506)
