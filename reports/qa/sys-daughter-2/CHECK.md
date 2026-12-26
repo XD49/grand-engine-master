@@ -1,4 +1,35 @@
-# Check: SYS-DAUGHTER-2, the working foundry inside the wall (Systems)
+# Check: SYS-DAUGHTER-2, the mended page (Systems, `7c82b6d4b`)
+
+**PASS WITH NOTES.** All ten notes are mended, on the page and in the picture. The new hauler numbers bring one clash with a decision. Mend notes 1 and 2 before question 11 goes to the director.
+
+Checked 26 Dec: the change since `f4f585bf2`, the picture, SYS-DAUGHTER-1, THE-DEAD-1 and the decision list. Park read to add 418. I counted the walking table again. Nothing was run in the game.
+
+1. **The hauler now walks by day.** Decided: it "comes only at night" (park add 296). The page says "It walks home in the morning light".
+   - At 5 m/s, with 84 bodies, it is home before the night's 10 minutes end only if they lie within about 870 m.
+   - From 1,000 m it is home 0.9 minutes after dawn, from 1,500 m 4.2 minutes, from 2,500 m 8.3 minutes.
+   - The rail gate stays open until then, but the page's own table gives that gate to the trains by day.
+   - This is not named as touching the decision, and no question asks it.
+2. **Question 11 leaves out its biggest weak side.** It says "loot nearby lies longer". The page itself says that loot far from every running daughter is never collected. There the decided cost, losing the loot, is gone. It belongs in the question.
+3. **The last column hides the slow case.** It counts bodies only at 5 m/s, which is a stand-in. At 2.6 m/s it takes about 72 of 84 from 1,000 m and 8 from 1,500 m.
+4. **The scavenger pair has two gaps.** Only one pair roams near him (THE-DEAD-1). The page does not say who comes after a fight if he has killed that pair. It also does not say who comes after a fight at night, when the scavengers "are back" at dark.
+5. **The 5 safe minutes are not mentioned.** SYS-DAUGHTER-1 question 6 keeps loot safe for at least 5 minutes, also at dusk. Here the hauler can start 1.7 minutes after dark. Say whether that rule still holds.
+
+## Holds up
+
+- Every start time in the table is right, and so are 33 bodies at 2,500 m and none from 3,000 m.
+- The boss's room and the pause now agree with SYS-DAUGHTER-1.
+- Questions 3 and 7 now say what he approved earlier.
+- The broken rail is named as not fitting the Level Designer's rule. That is still open between the two.
+- The starving rules are complete. The day to mend the track is marked as a stand-in.
+- The picture now shows the cores' way and the masts.
+
+**Known and not mended:** SYS-DAUGHTER-1 and THE-DEAD-1 still carry the old hauler and scavenger lines. The new page names only SYS-DAUGHTER-1.
+
+---
+
+## Older check
+
+### Check: SYS-DAUGHTER-2, the working foundry inside the wall (Systems)
 
 **PASS WITH NOTES.** The page covers the director's three requirements, and most "decided" marks hold. Notes 1 to 5 should be mended before the questions go to him.
 
