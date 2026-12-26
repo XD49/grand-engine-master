@@ -7,7 +7,7 @@
 ## Weak points first
 1. **There is no door piece today.** The build grid has the wall, floor, stair, ammo box and slab. A room he can walk into always has an open gap. So smoke matters only a little until a door exists.
 2. **The camera may sit in the smoke.** He is seen from behind and above, and smoke gathers under the roof. If it is drawn thick, the player sees nothing. This needs a try in the Lab before anything else.
-3. **The answer is tuned, not found.** I set how much smoke a fire gives so that one roof hole carries two logs. At twice as much, one hole only just does it and the wreck's back room is smoky. At 2.7 times, one hole fails. **A hut only 2 m high has almost nothing to spare:** 1.1 times. The first version of this page was wrong here: its fires were far smaller than the game's.
+3. **The answer is tuned, not found.** I set how much smoke a fire gives so that one roof hole carries two logs. At twice as much, one hole only just does it, and the wreck's back room is smoky if the slit above its wall does not count. At 2.7 times, one hole fails. **A hut only 2 m high has almost nothing to spare:** 1.1 times. The first version of this page was wrong here: its fires were far smaller than the game's.
 4. **An open doorway alone does not work for a log fire.** Smoke is at his face after about 36 s. A first hut can feel like a fault of the game.
 5. **The wreck has a back room behind an inner wall.** On seed 1 his fire most likely lies there. Whether it gets smoky hangs on a 12 cm slit above that wall. See part 4.
 6. **The rule needs to know what a room is.** On the build grid that is easy. In the hull, or in a hut that mixes grid pieces and poles, it is not.
@@ -131,9 +131,9 @@ Without the slit named below, on level ground:
 | Thin wood, calm / storm | 1.9 / 1.7 m | 3.3 / 3.0 m | 3.3 / 3.1 m |
 | Two logs, calm / storm | 1.6 / 1.2 m | 2.1 / 1.6 m | 3.0 / 2.6 m |
 
-- **My pick: the slit counts, and the model stays as it is.** The wreck's openings are given by hand anyway, so the slit is one of them. The weak side: the cracks in stick walls do not count and this one does. The line between them is mine: a gap he can see as a gap, 10 cm or more. Then thin wood is clean, and two logs are clean except in a storm, where the smoke hangs right at his face.
+- **My pick: the slit counts, and the model stays as it is.** The wreck's openings are given by hand anyway, so the slit is one of them. The weak side: the cracks in stick walls do not count and this one does. The line between them is mine: a gap he can see as a gap, 10 cm or more. Then thin wood is clean, and two logs are clean on level ground in calm air. In a storm, or when the hull leans, their smoke comes to his face.
 - **If the slit does not count,** thin wood still stays off his face on level ground, by only 14 cm in a storm. Logs do not.
-- **The hull leans, up to 28 degrees.** If its closed end lies uphill, smoke collects there. For a man 2 m behind the wall, without the slit, the 14 cm are gone at a lean of about 4 degrees. With the slit, thin wood stays off his face there at any lean the game allows. At the far end, 6 m in, it reaches him from about 13 degrees.
+- **The hull leans, up to 28 degrees.** If its closed end lies uphill, smoke collects there. For a man 2 m behind the wall, without the slit, the 14 cm are gone at a lean of about 4 degrees. With the slit, thin wood stays off his face there at any lean the game allows. At the far end, 6 m in, it reaches him from about 13 degrees. **Two logs get smoky there without a storm too:** from about 13 degrees at 2 m behind the wall, and from about 4 degrees at the far end.
 - **A torn gap is only the second choice.** It is for logs in a storm. It changes the model, and it could change his shelter and the flame's shelter. It is decided that hull and fed fire get him through the first night, so that night must be run again after any such change.
 - If he walls up the mouth, the hull becomes a room and needs a gap at the top. He meets that only by his own choice.
 
@@ -159,7 +159,7 @@ Two other ways I looked at:
 4. **Does falling snow come in through an open smoke hole?** Pick: yes. It is the reason to build a cap.
 5. **Does a shut room also hold the fire's warmth?** Pick: yes, as a second step after smoke works.
 6. **Is a door piece made together with smoke?** Pick: yes. Without a door the rule has little to do.
-7. **Two logs in the wreck's back room in a storm are smoky. Leave it so, or tear a gap above the inner wall?** Pick: leave it. Thin wood stays clean, and the smoke is a gentle first lesson. A gap changes the model and maybe the warmth of the first night.
+7. **Two logs in the wreck's back room are smoky in a storm, or when the hull leans. Leave it so, or tear a gap above the inner wall?** Pick: leave it. Thin wood stays clean, and the smoke is a gentle first lesson. A gap changes the model and maybe the warmth of the first night.
 8. **Do the machines' own houses follow the same rule?** Pick: later, not in the first build.
 
 ## Sources
