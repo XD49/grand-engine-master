@@ -28,7 +28,7 @@ R(x+8,g-44,236,44,"#3a444b"); R(x+300,g-44,252,44,"#3a444b"); G([(x+244,g-44),(x
 for i,a in enumerate((30,95,160,225,320,385,450,515)): C(x+a,g-52,5,WA if i>4 else "#111"); 
 for a in (385,450,515): G([(x+a,g-50),(x+a-34,g+30),(x+a+34,g+30)],"rgba(255,157,74,.25)")
 man(x+262,g+18); dead(x+190,g+22); dead(x+226,g+27); T(x+14,y+24,"dark stretch: his way in",GO,15.5); T(x+546,y+24,"still works: she sees him",BAD,15.5,"end")
-diff(x,y,[("Starved: no rail",["Wall is whole, yard is empty,","she burns the trees around her.","Only one land in three has any."]),("Struck by the rebels",["A breach, dead rebels in it,","a burnt melt house. Only some","have a rebel base above them."])])
+diff(x,y,[("Starved: no rail",["Wall is whole, yard is empty,","she burns the trees around her.","19 of 49 lands have one."]),("Struck by the rebels",["A breach, dead rebels in it,","a burnt melt house. Only some","have a rebel base above them."])])
 facts(x,y,[("He does","finds the dark side, puts out the last fire, gets away",GO),("It gives","20 metal, 4 crates of her part, 1 core or none, her recipe",MID),("Danger","a raid from level 2 or 3, not 4",BAD)])
 # 2 dead
 x,y=card(1,"2. Dead daughter: no smoke, no lamp",0); g=y+218; R(x,g,560,32,SN); halls(x,y,g,(),1); R(x+200,g-190,16,80,ST); G([(x+290,g-67),(x+330,g-40),(x+370,g-67)],"#27323a"); [G([(x+a,g),(x+a+w/2,g-h),(x+a+w,g)],SN) for a,w,h in((20,80,16),(250,70,22),(480,80,20))]

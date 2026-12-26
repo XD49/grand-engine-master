@@ -1,8 +1,15 @@
 # SYS-LANDMARKS-1: crippled daughter, dead daughter, scavenger nest, old rebel base
 
-26 December 2026, Systems Designer. Version 4, after the Lead's three rulings and the Checker's notes on them. A proposal on paper. Nothing is built, and nothing is built before the director has played the combined world. **Every number is my stand-in, unless it says decided.** The three rulings are the Lead's picks. They can be turned back, and the director has not decided them.
+27 December 2026, Systems Designer. Version 5: every daughter is counted again on the Level Designer's new places (`fab109ff1`). **No rule is changed.** All counts of version 4 (`4302d3d66`) and older are replaced, see [the list of old figures](#old-figures-all-replaced). A proposal on paper. Nothing is built, and nothing is built before the director has played the combined world. **Every number is my stand-in, unless it says decided.** The three rulings are the Lead's picks. They can be turned back, and the director has not decided them.
 
 ![The four places](SYS-LANDMARKS-1_sheet.png)
+
+## The new count in short
+
+- **One rule does not hold on the new places: bosses in order of distance, if both types of a tier count.** It holds on 9 of 49 lands, and no choice of states can give more. See weak point 8. I stop there and propose no change.
+- **Every type keeps a running daughter on all 49 lands. But on 13 of them only by an exception.** 14 daughters without rail are the only one of their type. They run by their masts, as the Lead ruled. Without that ruling, those 13 lands would lose a boss.
+- **So "no rail means crippled" is true for 25 of the 39 without rail,** not for all.
+- 12 running, 6 crippled and 6 dead come out on all 49.
 
 ## Weak points first
 
@@ -13,10 +20,11 @@
 5. **A nest could become his bank.** It gathers loot for him while he does other things. A limit on its store holds that down.
 6. **Repeats give less.** A middle land has nine of The Cut and five of the other tier 1 type. Tier 2 has four and two. A recipe is new only once.
 7. **The old rebel base is the thinnest of the four.** It is a place to look, sleep and take things. After the first visit little is left to do.
-8. **The bosses do not stand in order of distance yet.** That order is decided: tier 1 nearest. With my rule tiers 1, 2 and 3 come in full order on only 10 of 49 lands. The states cannot mend that. The places must.
-9. **"Danger grows with distance" is weak for crippled ones.** Middle walk 5.7 km, against 5.9 for running ones. Only the dead ones really lean near home, with 3.3. And his first daughter is mostly a running The Cut, so a full raid comes first.
-10. **A tier 2 recipe can still be had without a fight.** 45 of 49 lands have a dead tier 2 daughter (the Checker's count). She always lies farther out than the first running one of tier 2, but nothing makes him beat that one first.
-11. **Most crippled ones have no rebel base beside them.** Each land has six crippled ones. The stored runs hold four bases that look at daughters, and half of those go to running ones. The others show only the traces of the strike.
+8. **The bosses do not stand in full order of distance, and the new places did not mend it.** That order is decided: tier 1 nearest. Both types of tiers 1, 2 and 3 come in full order on only 9 of 49 lands. No choice of running tier 2 daughters gives more. Two types cause most of it. On 30 lands the first Still Lake (tier 1) is a longer walk than the first Great Step (tier 2). On 27 the first Lone Hill (tier 2) is longer than Closed Bowl (tier 3).
+   - **What does hold:** The Cut, Great Step, Closed Bowl and White Table come in this order on all 49. [FOUNDRY-RULES-1](../../level/foundry-rules-1/README.md), line 4, says that Still Lake may be a longer walk, and marks it decided. If the order means only the first boss of each tier, it holds on every land, for all four tiers. Which one is meant is not for me to say.
+9. **"Danger grows with distance" is weak for crippled ones.** Middle walk 5.7 km, against 6.1 for running ones. Only the dead ones really lean near home, with 3.3. And his first daughter is a running The Cut on every land, so a full raid comes first.
+10. **A tier 2 recipe can still be had without a fight.** 46 of 49 lands have a dead tier 2 daughter. She always lies farther out than the first running one of tier 2, but nothing makes him beat that one first.
+11. **Most crippled ones have no rebel base beside them.** Each land has six crippled ones. The Level Designer's new runs hold two bases that look at daughters, one over a struck one and one over a running one. The others show only the traces of the strike.
 12. **The four types of tiers 3 and 4 can never be crippled or dead** (the Lead's ruling). There is only one of each. So their recipes are only had by a fight.
 13. **Nobody has played any of it.** The nest needs a machine that has no model yet.
 
@@ -80,21 +88,44 @@ Do the steps in this order. An earlier step wins.
 
 ### What the rules give
 
-I counted this on the Level Designer's stored runs: 49 lands of 12 km, slope limit 35 degrees, split 14/6/2/2 (both decided). It is study land, not the game's. **These runs break two placing rules.** The nearest The Cut should lie 800 to 1,400 m from home, and on 34 lands it does not. The steps of 1.5 times are broken on 42. The Level Designer is placing the daughters again. Every number here must then be counted again, and I do not know how far it will move.
+I counted this on the Level Designer's new places (`fab109ff1`): 49 lands of 12 km, slope limit 35 degrees, split 14/6/2/2 (both decided). It is study land, not the game's. The two placing rules that the old places broke now hold on every land, by the Level Designer's count. The Level Designer worked out the states with their own tool. **Both counts give the same state for all 1,176 daughters.**
+
+**By tier and type**
+
+Each cell shows all 49 lands together, then in brackets the least, middle and most on one land.
+
+| | Daughters | Running | Crippled | Dead |
+|---|---|---|---|---|
+| **Tier 1** | 686 | **244** (4, 5, 6) | **228** (3, 5, 6) | **214** (3, 4, 6) |
+| The Cut | 431 | 129 (1, 3, 4) | 116 (0, 2, 5) | 186 (2, 4, 5) |
+| Still Lake | 255 | 115 (1, 2, 4) | 112 (0, 2, 4) | 28 (0, 1, 2) |
+| **Tier 2** | 294 | **148** (2, 3, 4) | **66** (0, 1, 3) | **80** (0, 2, 3) |
+| Great Step | 204 | 80 (1, 2, 3) | 50 (0, 1, 3) | 74 (0, 2, 3) |
+| Lone Hill | 90 | 68 (1, 1, 3) | 16 (0, 0, 2) | 6 (0, 0, 1) |
+| **Tier 3:** Closed Bowl, Wind Gap | 98 | **98** (one of each) | 0 | 0 |
+| **Tier 4:** White Table, Long Spur | 98 | **98** (one of each) | 0 | 0 |
+| **All** | 1,176 | **588** | **294** | **294** |
+
+- **The least number of running ones is 1 for every type.** So no type is without one on any land.
+- **A dead Lone Hill is rare:** 6 on 49 lands. Most players will never walk through one.
+- Of the 294 crippled ones, 25 are starved and 269 are struck.
+
+**On one land**
 
 | | Middle land | Least and most |
 |---|---|---|
 | Running, crippled, dead | 12, 6, 6 | the same on all 49 |
-| Starved among the crippled | 0 | 0 to 3. Only 16 lands have one at all, 21 daughters together |
+| Starved among the crippled | 0 | 0 to 3. Only 19 lands have one at all, 25 daughters together |
 | Walk from home to a dead one | 3.3 km | 2.1 to 5.3 |
-| To a crippled one | 5.7 km | 2.3 to 7.5 |
-| To a running one | 5.9 km | 0.9 to 11.2 |
-| Struck ones with a height that sees them | 6 | 2 to 6 |
-| Running ones with such a height | 10 | 7 to 11 |
+| To a crippled one | 5.7 km | 1.6 to 8.1 |
+| To a running one | 6.1 km | 1.0 to 11.2 |
+| Struck ones with a height that sees them | 5 | 3 to 6 |
+| Running ones with such a height | 10 | 7 to 12 |
 
-- **Two or four bases can always be dealt half and half,** on all 49 lands. I did not test the distance between two bases. The bases in the stored runs were placed for other states, and 74 of 196 would now look on a dead one. They must be placed again.
-- 34 of 1,176 daughters have no rail. 12 are the only one of their type, on 10 lands. One more is a nearest The Cut, on seed 14. The Checker counted the 34 and the 12.
-- **On seed 14 two rulings clash.** The nearest The Cut has no rail, but other Cuts run too. My pick: she runs by her masts. The next one with rail is 1 km farther, 2.5 km from home and not 1.5.
+- **Two or four bases can always be dealt half and half,** on all 49 lands.
+- In the Level Designer's new runs the two bases on each land already stand right: 49 over a struck daughter and 49 over a running one. I did not test the distance between two bases.
+- **39 of 1,176 daughters have no rail, on 25 lands.** 25 of them are starved. The other 14, on 13 lands, are the only one of their type and run by their masts. 9 of these stand in tier 3 and 5 in tier 4.
+- **The clash on seed 14 is gone.** The nearest The Cut has rail on all 49 lands.
 
 **Which one of a type must run: the nearest, the second or the farthest**
 
@@ -102,13 +133,36 @@ Only a running daughter has a boss (question 2). So this choice also sets the or
 
 | The one that must run is | Tier 1 before tier 2 | Tier 2 before tier 3 | Tiers 1, 2 and 3 in order | Dead among the three nearest daughters | Middle walk to a dead one |
 |---|---|---|---|---|---|
-| **The nearest** | **21 of 49** | **22 of 49** | **10 of 49** | 35 of 147 | 3.3 km |
-| The second | 8 | 5 | 0 | **89 of 147** | 2.9 km |
-| The farthest | 12 | 0 | 0 | 94 of 147 | 2.8 km |
+| **The nearest** | **18 of 49** | **21 of 49** | **9 of 49** | 34 of 147 | 3.3 km |
+| The second | 4 | 8 | 1 | 87 of 147 | 2.9 km |
+| The farthest | 13 | 0 | 0 | **91 of 147** | 2.8 km |
 
-- **My pick is now the nearest. In version 3 it was the second.** The Checker showed that the second works against a decision: bosses are met in order of distance.
+- **My pick stays the nearest. In version 3 it was the second.** The Checker showed that the second works against a decision: bosses are met in order of distance.
 - **What it costs:** he seldom meets a dead one first. So he does not learn her halls in peace before he needs that.
 - The dead ones still lean near home, as the Lead ruled.
+
+### Old figures, all replaced
+
+Use none of the figures in the middle column.
+
+| What | Version 4, on the old places | Now |
+|---|---|---|
+| Middle walk to a running one | 5.9 km | 6.1 km |
+| Range of walks, crippled | 2.3 to 7.5 km | 1.6 to 8.1 km |
+| Range of walks, running | 0.9 to 11.2 km | 1.0 to 11.2 km |
+| Starved ones | 21 on 16 lands | 25 on 19 |
+| Without rail | 34 | 39 on 25 lands |
+| The only one of her type, without rail | 12 on 10 lands | 14 on 13 |
+| Tier 1 before 2, 2 before 3, all three in order | 21, 22, 10 lands | 18, 21, 9 |
+| The same, if the second one must run | 8, 5, 0 | 4, 8, 1 |
+| The same, if the farthest one must run | 12, 0, 0 | 13, 0, 0 |
+| Dead among the three nearest: nearest, second, farthest | 35, 89, 94 of 147 | 34, 87, 91 |
+| Lands with a dead tier 2 daughter | 45 | 46 |
+| Bases that look on a dead one | 74 of 196 | 0 of 98 |
+| Struck ones with a height | 6 (2 to 6) | 5 (3 to 6) |
+| Running ones with a height | 10 (7 to 11) | 10 (7 to 12) |
+
+Counted again and the same: 12, 6 and 6 on every land, the middle walk to a crippled one (5.7 km), and the walks to a dead one (3.3 km, 2.1 to 5.3).
 
 ## 1. The crippled daughter
 
@@ -242,13 +296,13 @@ He carries 500 and one metal weighs 20 (decided, and approved to try). So 40 met
 | 1 | **Does a raid start lower when fewer of her parts work, also when he stopped them himself?** You decided that entering a running daughter starts the big raid at once. This would bend it: a running one that he starved first sends 55 machines in 3 minutes, not 228 | Yes, read once when he crosses. The raid still starts at once | Days of waiting outside become the cheap way to take her. The other choice: a running one always starts at 4, and only the crippled ones start lower |
 | 2 | **Has only a running daughter a boss?** Until now every one of the 24 held her boss, the first kill for the stage and the rest as repeat fights. With your three states and the Lead's stand-in of 12 running, 12 would have one | Yes. The heart is cold in the others | Half as many boss fights, and crippled ones have no great last moment |
 | 3 | **What do world pieces give when he takes them apart?** | Only cast steel pieces give metal, 1 for 10 seconds of work with the pickaxe. Concrete gives stones | He may find it odd that a huge wall gives stones only |
-| 4 | *Held back by the Lead.* **If he mends the rail past a daughter that stands still for want of it, may she start to run again?** | Yes. The world answers what he builds | It can feel like a punishment for building. Only 21 such daughters stand on 49 lands, so most players never see it |
+| 4 | *Held back by the Lead.* **If he mends the rail past a daughter that stands still for want of it, may she start to run again?** | Yes. The world answers what he builds | It can feel like a punishment for building. Only 25 such daughters stand on 49 lands, so most players never see it |
 | 5 | **May a sleeper stand inside a dead daughter?** | Yes, one at most | On SYS-DAUGHTER-2 I say that machines in her yard have no core. This one is a wild sleeper that went there |
 | 6 | **Do raid machines and nest machines fight each other?** | Yes, but later. It costs the most code of all | Without it the two walk past each other, and that looks wrong |
 | 7 | **Does a nest that he empties stay empty for good?** | Yes. Another one starts elsewhere | The world has fewer near his home in time |
 | 8 | **Does he learn a recipe by carrying a thing home to the bench?** | Yes. No words are needed | He must carry the mould, weight 100, all the way |
 | 9 | **Are his binoculars found in a rebel base?** | Yes | He may find the first base late |
-| 11 | *Held back by the Lead.* **Some daughters stand where no rail can reach. May one of them run all the same, fed only along her masts?** It is 12 of 1,176, on 10 of 49 lands, and each is the only one of her type. One more is the nearest The Cut on seed 14, by my pick | Yes, and the Lead has ruled so for now. Else that type would have no boss on that land | He cannot starve her by cutting a rail. On SYS-DAUGHTER-2 a mast line carries no goods, so that page must change. The other choice: the land must give her a place that rail reaches |
+| 11 | *Held back by the Lead.* **Some daughters stand where no rail can reach. May one of them run all the same, fed only along her masts?** It is 14 of 1,176, on 13 of 49 lands, and each is the only one of her type | Yes, and the Lead has ruled so for now. Else that type would have no boss on that land | He cannot starve her by cutting a rail. On SYS-DAUGHTER-2 a mast line carries no goods, so that page must change. The other choice: the land must give her a place that rail reaches |
 
 Question 10 has fallen away. The state follows play, so nobody needs to say what "sleep" means.
 
@@ -269,7 +323,7 @@ Question 10 has fallen away. The state follows play, so nobody needs to say what
 
 - Nothing was run. The raid lines are the wave numbers of RAID-CURVE-2, added up by hand.
 - "Three quarters" in weak point 3 is 12 circles of 1.5 km against a circle of 12 km across, with no overlap.
-- The state count is mine, on the Level Designer's data. [states.py](states.py) and [lookouts.py](lookouts.py) make it. As a control, my height test gives the same share seen as the stored runs for all 196 bases there.
+- The state count is mine, on the Level Designer's data. The Checker has not counted the new places yet. [states.py](states.py) and [lookouts.py](lookouts.py) make it. As a control, my height test gives the same share seen as the stored runs for all 196 bases there.
 - I did not count again how the new states change the patrol ground, the nests or the empty walks on LD-DENSITY-1.
 - **SYS-DAUGHTER-1, SYS-DAUGHTER-2 and THE-DEAD-1 still treat every daughter as running.** They need mending after the director's answers.
 - "Finds add recipes" was agreed on 16 December. How they do it is mine.
