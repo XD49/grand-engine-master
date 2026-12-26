@@ -833,3 +833,27 @@ Other changes.
 - Coder 6's d0b677cf0 is not in (waits for the Lead's word).
 
 Runs on this code so far: cw36 seeds 1, 2, 3 PASS; cw38 seed 1 PASS, seeds 2 and 3 failed on time as above; cw44 seed 1 PASS. Owed, running now in one round: cw44 and cw34 on seeds 1, 2, 3, 7, 13, cw22, cw39, cw16+17, the thaw-raid restart gate five times on seeds 1 to 3.
+
+## 12-26 night: the Lead's rulings and the Checker's send-back on 3427b01ba
+
+Weak points first.
+
+- The full round on this code is not finished. Done and PASS: the restart gate (cw36) and the rifle gate (cw38) on seeds 1, 2, 3; cw44 seed 1. Still running: cw44 + cw34 on seeds 2, 3, 7, 13 (cw34 seed 1 too), cw19, cw22, cw39, cw16+17, the thaw-raid restart gate five times on seeds 1 to 3.
+- My last page left out that seed 2's RESTART lifted as "not ready" (hull night not laid, hull fire 0.00 kW, the rifle's parts drawn on him with no rifle). The Checker found it. "Every part read ready" was true of the first start only.
+- The false take prompt while he drags a tree has no batch proof. It is on the Office's window list.
+- The axe proof is FORCED in two places: the gate asks for the swing (LoopCraft.GateChop stands in for the left mouse, which needs a locked cursor) and turns the camera to the machine. The swing, its hit moment and the hit are the game's own.
+- Seed 2's beam: no mend. A taller column does not help, the frame's top edge already cuts it. The wake camera a few degrees up would; not done, the Lead's to say.
+- Alt+F5 saves while he falls (the Office saw it). What a load of that save gives is not tested by me.
+- Padcarry gate: Coder 5 says the red is not from this tip (the gate's pick of the log's end flips run to run; the axe is silent beyond about 0.8 m from his feet). The Lead's to rule.
+
+What changed.
+
+1. The black never lifts as "not ready" (the Lead). Past the limit (first start 90 s, restart 45 s) it stays black and waits, said once in the log. Alt+R stays live. The gates' own waits are longer now, and the rifle gate's 60 s limit on the first-start black is gone.
+2. The axe hurts machines in the crash world (the Lead: a bug, my file). With the axe in hand the rifle's script is off here, and the axe's hit on a machine lived in that script. CrashWatchPatrol now asks for the hit itself, with the gun's own reach, cone and axe damage (no new numbers), before the wood rule. Proof, seed 1: one small machine 1.8 m off, one swing, its health 20 -> 0 (final_cw19_seed1_axe.txt). The CrashWatch asmdef now references Dig2.
+3. R, F5, F9 are live only WITH Alt while he is dead (the Checker: R alone reloads the rifle).
+4. Keys down BEFORE the fall (the Checker): the gate walks him with W and R down, kills him, the keys stay down. Seeds 1 to 3: pack and hands unchanged 2 s after, key read down in 0 frames. The dead keys in the gate are now W, R, F5, F9 (no Alt), F, 1, 2, 3, Space, Q, C, E, Tab, the left mouse and the mouse moving.
+5. Seed 7 at (45.7, -133.0): not a bug. Where W does not move him he pushes into the hull's own wall: 'CrashSite_v02/HULL_Nose' 0.11 m ahead, its face 71 degrees. The still is filled by the dark hull panel (gaps_seed7_3_where_w_does_not_move_him_1.png). By hand: W with A moves him 5.5 m, W with D 9.9 m. The night bot's 14 sticks are its route; not changed.
+6. Hull camera round 2 is OUT (the Lead, after the Checker's send-back): revert b12c5e765 of merge 809d9662a, its own commit.
+7. Axe round 4 (0f1b95144) is in as merge fa647477d. Round 3 was in already by other hashes, so six files conflicted; they are taken as Coder 5 has them (mine were round 3 unchanged). The trail gate (11a00edb4) is in as merge fcde25bb2.
+
+Runs on this code (seeds 1, 2, 3): cw36 PASS, PASS, PASS; cw38 PASS, PASS, PASS. Files: final_cw36_seed1..3.txt, final_cw38_seed1..3.txt.

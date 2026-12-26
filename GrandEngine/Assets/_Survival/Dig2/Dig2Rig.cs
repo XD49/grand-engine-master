@@ -62,7 +62,7 @@ namespace GE.Survival.Dig2
         // CUT-1b: the wood the axe is on (the wood scene's held target, where its guide line shows), or null. While it is set the
         // axe swings at it with the crosshair anywhere; AxeTimeMul slows the axe's whole swing (the director's 1.5)
         public System.Func<Vector3?> AxeTarget; public float AxeTimeMul = 1f;
-        public System.Func<bool> AxeWoodTooFar; public int AxeTooFarHolds; // AXE-MIX-1 (Lead 12-25): the crosshair is on wood the axe does not reach: no swing, no words, no sound (the count is for the gate)
+        public System.Func<bool> AxeWoodTooFar; public System.Func<bool> AxeOtherTarget; /* something else the axe would hit now (the gun rig: an enemy in its arc); it comes before "wood too far" */ public int AxeTooFarHolds; // AXE-MIX-1 (Lead 12-25): the crosshair is on wood the axe does not reach: no swing, no words, no sound (the count is for the gate)
         public float Soil, SnowMoved;
         public int Swings, Strikes;
         public bool HasAim, AimInReach; public Vector3 AimPoint;
@@ -403,7 +403,7 @@ namespace GE.Survival.Dig2
             if (swingT < 0f)
             {
                 if (!Hold) return;
-                if (Tool == Dig2Tool.Axe && AxeWoodTooFar != null && AxeWoodTooFar()) { AxeTooFarHolds++; return; }
+                if (Tool == Dig2Tool.Axe && (AxeOtherTarget == null || !AxeOtherTarget()) && AxeWoodTooFar != null && AxeWoodTooFar()) { AxeTooFarHolds++; return; }
                 bool onWood = Tool == Dig2Tool.Axe && AxeTarget?.Invoke() != null;
                 if (!onWood && (!HasAim || !AimInReach)) { if (HasAim) Say("too far"); return; }
                 swingT = 0f; struck = false; swingTool = Tool; Swings++; SpendSwing(Tool);

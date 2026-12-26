@@ -64,10 +64,11 @@ namespace GE.Survival.CrashWatch
             // the black stays until the world is laid and the hull fire burns (the office 12-25: after a death the first picture came
             // with the fire rig not yet set up: no fire, near black, the gauge at -32; about 10 s later it was right). Longest: HoldMaxS.
             float h0 = Time.realtimeSinceStartup; int okFrames = 0; string state = "";
-            while (Time.realtimeSinceStartup - h0 < HoldMaxS) { okFrames = WorldReady(out state) ? okFrames + 1 : 0; if (okFrames >= 20) break; yield return null; }
+            bool lateSaid = false; // the Lead 12-26: the black never lifts as 'not ready'. Past HoldMaxS it stays black and waits (said once); Alt+R is live
+            while (true) { okFrames = WorldReady(out state) ? okFrames + 1 : 0; if (okFrames >= 20) break; if (!lateSaid && Time.realtimeSinceStartup - h0 >= HoldMaxS) { lateSaid = true; Debug.LogWarning($"CW restart {Count}: not ready after {HoldMaxS:0} s; the black stays and waits ({state})"); } yield return null; }
             LastHeldS = Time.realtimeSinceStartup - h0; LastHeldOk = okFrames >= 20;
             Lift($"restart {Count} ({why})", LastHeldOk, state);
-            Debug.Log($"CW restart {Count}: the black screen stayed {LastHeldS:0.0} real s more, until the world was ready ({(LastHeldOk ? "ready for 20 frames" : "NOT ready, the longest wait is over")}: {state})");
+            Debug.Log($"CW restart {Count}: the black screen stayed {LastHeldS:0.0} real s more, until the world was ready ({(LastHeldOk ? "ready for 20 frames" : "NOT ready")}: {state})");
             driver = null; shown = true; { var bc = GetComponent<Camera>(); if (bc) Destroy(bc); } yield return Watch(); Destroy(gameObject);
         }
         // The first start of a Play (the Lead + the Checker 12-25): black until the world is ready, the same rule as after a death. Asked for by the rig's first frame in the sleeper world.
@@ -100,7 +101,8 @@ namespace GE.Survival.CrashWatch
             var se = UnityEngine.InputSystem.LowLevel.StateEvent.From(ev); byte* st = (byte*)se->state; uint n = se->stateSizeInBytes; bool changed = false;
             if (dev is Keyboard && se->stateFormat == UnityEngine.InputSystem.LowLevel.KeyboardState.Format)
             {
-                for (uint b = 0; b < n; b++) { byte keep = 0; foreach (var k in liveKeys) { uint bit = (uint)k; if (bit / 8 == b) keep |= (byte)(1 << (int)(bit % 8)); } byte v = (byte)(st[b] & keep); if (v != st[b]) { st[b] = v; changed = true; } }
+                bool alt = false; foreach (var k in new[] { Key.LeftAlt, Key.RightAlt }) { uint bit = (uint)k; if (bit / 8 < n && (st[bit / 8] & (1 << (int)(bit % 8))) != 0) alt = true; } // the Checker 12-26: R, F5 and F9 pass only WITH Alt (R alone reloaded the rifle)
+                for (uint b = 0; b < n; b++) { byte keep = 0; if (alt) foreach (var k in liveKeys) { uint bit = (uint)k; if (bit / 8 == b) keep |= (byte)(1 << (int)(bit % 8)); } byte v = (byte)(st[b] & keep); if (v != st[b]) { st[b] = v; changed = true; } }
             }
             else if (dev is Mouse && se->stateFormat == UnityEngine.InputSystem.LowLevel.MouseState.Format)
             {
@@ -115,7 +117,7 @@ namespace GE.Survival.CrashWatch
             {
                 bool dead = Application.isPlaying && CrashWatchRig.PlayOn && KeysDead; if (dead == keysWereDead) return; keysWereDead = dead; Debug.Log($"CW keys: {(dead ? "dead" : "live again")} at frame {Time.frameCount} (he lies {CrashWatchDeath.Down}, the black up {BlackUp})"); if (!dead) return;
                 // what he holds at that moment is let go (W held as he fell walked him on)
-                var kb = Keyboard.current; if (kb != null) InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(System.Array.FindAll(liveKeys, k => kb[k].isPressed)));
+                var kb = Keyboard.current; if (kb != null) InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(kb.leftAltKey.isPressed || kb.rightAltKey.isPressed ? System.Array.FindAll(liveKeys, k => kb[k].isPressed) : new Key[0]));
                 var ms = Mouse.current; if (ms != null) InputSystem.QueueStateEvent(ms, new UnityEngine.InputSystem.LowLevel.MouseState { position = ms.position.ReadValue() });
             };
             InputSystem.onEvent += KeysFilter;
@@ -140,15 +142,17 @@ namespace GE.Survival.CrashWatch
 #endif
             // the Lead 12-25 late: no move or look input until the black lifts (a key held from frame one walked him off the start fire, and the black then held its whole 90 s)
             var held = new List<GE.Survival.Core.WalkerInput>();
-            while (Time.realtimeSinceStartup - h0 < FirstMaxS)
+            bool lateSaid = false; // the Lead 12-26: the black never lifts as 'not ready'; past FirstMaxS it stays black and waits (said once)
+            while (true)
             {
+                if (!lateSaid && Time.realtimeSinceStartup - h0 >= FirstMaxS) { lateSaid = true; Debug.LogWarning($"CW first start: not ready after {FirstMaxS:0} s; the black stays and waits ({state})"); }
                 foreach (var wi in FindObjectsByType<GE.Survival.Core.WalkerInput>(FindObjectsSortMode.None)) if (wi.enabled) { wi.enabled = false; held.Add(wi); }
                 foreach (var wi in held) if (wi && wi.Walker) { wi.Walker.Move = Vector2.zero; wi.Walker.Sprint = false; }
                 okFrames = WorldReady(out state) ? okFrames + 1 : 0; if (okFrames >= 20) break; yield return null;
             }
             foreach (var wi in held) if (wi) wi.enabled = true; FirstInputHeld = held.Count;
             FirstHeldS = Time.realtimeSinceStartup - h0; FirstHeldOk = okFrames >= 20;
-            Debug.Log($"CW first start: the black screen stayed {FirstHeldS:0.0} real s from the rig's first frame, until the world was ready ({(FirstHeldOk ? "ready for 20 frames" : "NOT ready, the longest wait is over")}: {state})");
+            Debug.Log($"CW first start: the black screen stayed {FirstHeldS:0.0} real s from the rig's first frame, until the world was ready ({(FirstHeldOk ? "ready for 20 frames" : "NOT ready")}: {state})");
             firstUp = false; Lift("the first start", FirstHeldOk, state); shown = true; Destroy(gameObject);
         }
         /// <summary>the facts of the picture he gets as the black goes, on the real path (a gate reads them; nothing here is set by a gate). The gap rule's last reading of this life is made here</summary>

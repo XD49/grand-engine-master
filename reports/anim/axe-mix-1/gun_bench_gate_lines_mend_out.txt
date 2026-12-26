@@ -1,0 +1,72 @@
+LOOPC ok: 0: the cursor locked (Locked); 42 dummies (12 of them the rush, parked); the pistol 14/14, 6 magazines; the fist off
+LOOPC ok: 0: the click that locked the cursor fired nothing (shots 0)
+LOOPC still gp2_0_range: GUN-PLAY-2: the range: three clumps and two lines of dummies, the ammo pile right of the start
+LOOPC ok: 0b: F with a stick in the hand, the crosshair on the sky: the stick stays (1 -> 1 in the hands), says 'nothing there to take'
+LOOPC ok: 0b: Q puts it down (1 -> 0)
+LOOPC ok: 0b: FClaimed set: hold F gathers nothing (0 -> 0)
+LOOPC still gp2_1_pistol_shot: GUN-PLAY-2: the pistol in the right hand (arm IK), one pull: the flash, the tracer, the spark
+LOOPC ok: 1: a press held 11 frames fired once (shots 1); the magazine 13/14
+LOOPC ok: 1: seen: the flash; the dummy hit, hp 20 -> 10 (a full flash and lean)
+LOOPC NOT: 1: heard: rifle_shot x0 (the real CC0 clip, unjudged placeholder)
+LOOPC ok: 1: heard: bullet_hit x1 (the real CC0 clip, unjudged placeholder)
+LOOPC ok: 1: a plain dummy falls in 2 pistol hits (down True, hp 0)
+LOOPC ok: 1: the eye: one pistol shot, a weak-point hit (0 -> 1), the dummy down in 1 (True, 20 damage)
+LOOPC still gp2_1_eye_kill: GUN-PLAY-2: the eye shot: the dummy tips over from one hit
+LOOPC ok: 2: R reloads: 14/14, magazines 10 -> 9
+LOOPC ok: 2: heard: rifle_reload x1 (the real CC0 clip, unjudged placeholder)
+LOOPC ok: 2: an empty pull clicks (empties 1) and says 'empty, and no magazines: walk over the pile'
+LOOPC ok: 2: heard: rifle_empty x1 (the real CC0 clip, unjudged placeholder)
+LOOPC ok: 2: walking over the pile takes ammo: 4 magazines, 16 shells ('reloading')
+LOOPC still gp3_2_refill: GUN-PLAY-3: the refill: the magazines fly off the crate to you
+LOOPC ok: 2: heard: pickup_rustle x2 (the real CC0 clip, unjudged placeholder)
+LOOPC ok: 2: back at the emptied pile: answers 'the pile is empty: one comes back every 5 s' (empty visits 1)
+LOOPC NOT: 2: Alt+M ammo OFF: reload fills (14) without a magazine (3 -> 2)
+LOOPC ok: 3: K opens the mod panel, the cursor free (None)
+LOOPC ok: 3: a click on the panel fires nothing
+LOOPC ok: 3: bigger area does not fit the pistol alone: greyed, refused ('bigger area: an area only: blast, slash, or with burst')
+LOOPC ok: 3: K closes it; a click locks the cursor again; the line reads 'spread x3 55%'
+LOOPC ok: 3: spread: one pull, 3 pellets, hits of [5.5] (55% of 10; x2 on an eye)
+LOOPC ok: 3: pierce: one pellet through two in a row: 10.0 then 8.0 (the body passed costs 20%); line 'pierce -20%/body'
+LOOPC ok: 3: bounce: 1 jump, hits [10.0, 5.5] (the jump 55%, GUN-3)
+LOOPC ok: 3: burst: 1 blast, hits [8.0, 3.6] (the hit 80%, the blast to others 45% of it)
+LOOPC ok: 3: heard: blast_small x1 (the real CC0 clip, unjudged placeholder)
+LOOPC ok: 3: with burst in, bigger area fits ('burst hit 80% blast 45% | area x1.5 70%'); burst out takes it out too ('- - - - - -')
+LOOPC still gp2_3_spread_bounce_burst: GUN-PLAY-2: pistol spread + bounce + burst, every hit weaker (55%, the jump 55%, the hit 80%)
+LOOPC ok: 3: they stack (a pellet that misses the clump hits nothing): 3 pellets, 3 bounces, 6 hits, 6 blasts
+LOOPC ok: 3: the one line reads 'spread x3 55% | bounce 55% | burst hit 80% blast 45%'
+LOOPC ok: 4: 2 takes the launcher, its own empty slots ('- - - - - -'); heard pickup_rustle
+LOOPC ok: 4: 1 back to the pistol, its slots kept ('spread bounce burst - - -')
+LOOPC ok: 4: the launcher (projectile + blast) takes spread and bigger area; pierce and bounce greyed: 'a bullet mod: the launcher takes explosive mods' (GUN-3)
+LOOPC still gp2_4_launcher_shell: GUN-PLAY-2: the launcher in the hand, the shell in flight
+LOOPC ok: 4: launcher: 1 shell, 1 blast, 4 dummies down, hits [30, 30, 30, 30]
+LOOPC ok: 4: the launcher reloads by itself (2.6 s, heard rifle_reload)
+LOOPC ok: 4: a shell at your feet hurts you: hp 100 -> 95 ('your own blast: -5 (95 left)'; seen the red edge, heard grunt_ledge)
+LOOPC ok: 4: launcher + spread ('spread x3 55%'): 3 shells, 0 blasts, 0 passed through, 0 skips, 0 second blasts, hits []
+LOOPC ok: 4: launcher + burst ('burst hit 80% blast 45%'): 1 shells, 4 blasts, 0 passed through, 0 skips, 3 second blasts, hits [24.0, 24.0, 24.0, 24.0, 24.0]
+LOOPC ok: 4: launcher + biggerarea ('area x1.5 70%'): 1 shells, 1 blasts, 0 passed through, 0 skips, 0 second blasts, hits [21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0]
+LOOPC ok: 5: 3 takes the axe: the bar's axe in the hand (slot 1), the guns away
+LOOPC ok: 5: the axe (slash): spread greyed 'projectile only'; pierce, bounce, burst, bigger area fit
+LOOPC still gp2_5_axe_swing: GUN-PLAY-2: the axe frame: the game's own swing on a dummy
+LOOPC ok: 5: axe plain ('plain'): 1 swings on dummies, hits [30.0], 0 behind, 0 jumps, 0 shocks, 0 sweeps; heard axe_chop_wood x1
+LOOPC ok: 5: axe + pierce ('pierce -20%/body'): 1 swings on dummies, hits [30.0, 24.0], 1 behind, 0 jumps, 0 shocks, 0 sweeps; heard axe_chop_wood x1
+LOOPC ok: 5: axe + bounce ('bounce 55%'): 1 swings on dummies, hits [30.0, 16.5], 0 behind, 1 jumps, 0 shocks, 0 sweeps; heard axe_chop_wood x1
+LOOPC ok: 5: axe + burst ('burst hit 80% blast 45%'): 1 swings on dummies, hits [24.0, 10.8], 0 behind, 0 jumps, 1 shocks, 0 sweeps; heard axe_chop_wood x1
+LOOPC ok: 5: axe + biggerarea ('area x1.5 70%'): 1 swings on dummies, hits [21.0, 21.0, 21.0], 0 behind, 0 jumps, 0 shocks, 1 sweeps; heard axe_chop_wood x1
+LOOPC ok: 5b: heard: the real axe_whoosh (CC0 sword swing, 0.43 s, pitched 0.82-0.92)
+LOOPC ok: 5b: the axe at the air, held 3.2 s: 3 full swings, 3 misses, 3 whooshes; swing 1.50 s, reach 2.6 m
+LOOPC still gp3b_5c_tree_down: GUN-PLAY-3b: the axe frame fells a tree (the wood rule, unchanged)
+LOOPC ok: 5c: the axe frame fells a tree in 8 s: 4 chops through WoodAxe's own Hit (its point asked again at the hit), no enemy hit
+LOOPC ok: 5c: heard: axe_chop_wood x6 (the real CC0 clip, unjudged placeholder)
+LOOPC ok: 5c: an enemy and a tree both in the arc: the enemy takes it (down: 1, chops 0); enemy strikes wear the axe (1 counted)
+LOOPC NOT: 5d: the crosshair on a tree out of the axe's reach (2.30 m, reach 1.50; the far-wood rule read True) and an enemy in the arc (1.36 m from him): he swings and the enemy takes it (0 swings started, 0 taken by an enemy, hits on dummies 0; the press held back in 90 frames; blows on the far tree 0, chops 0)
+LOOPC still gp2_6_rush: GUN-PLAY-2: the rushing clump runs at you
+LOOPC ok: 6: the rushers run at most 0.00 m/s (slider 3.6; the player walks 1.8, runs 4.8)
+LOOPC NOT: 6: Alt+R: a rush of 0, they close in (0.0 m -> 0.0 m), 'pistol'
+LOOPC exception System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+LOOPC errors logged: 0
+LOOPC FAIL 1: heard: rifle_shot x0 (the real CC0 clip, unjudged placeholder)
+LOOPC FAIL 2: Alt+M ammo OFF: reload fills (14) without a magazine (3 -> 2)
+LOOPC FAIL 5d: the crosshair on a tree out of the axe's reach (2.30 m, reach 1.50; the far-wood rule read True) and an enemy in the arc (1.36 m from him): he swings and the enemy takes it (0 swings started, 0 taken by an enemy, hits on dummies 0; the press held back in 90 frames; blows on the far tree 0, chops 0)
+LOOPC FAIL 6: Alt+R: a rush of 0, they close in (0.0 m -> 0.0 m), 'pistol'
+LOOPC FAIL exception
+LOOPC GATE FAILED

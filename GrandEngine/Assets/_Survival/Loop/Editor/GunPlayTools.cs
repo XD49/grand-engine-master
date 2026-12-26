@@ -262,6 +262,17 @@ namespace GE.Survival.Loop.EditorTools
                 int chAtHit = gun.WoodChops; GateInput.Mouse(false); yield return Seconds(1.5f);
                 Check(GunDummy.Kills > kc0 && gun.EnemySwings > es0 && chAtHit == ch0 && LoopCraft.ExtraStrikes > ex0, $"5c: an enemy and a tree both in the arc: the enemy takes it (down: {GunDummy.Kills - kc0}, chops {gun.WoodChops - ch0}); enemy strikes wear the axe ({LoopCraft.ExtraStrikes - ex0} counted)");
                 d0.Home = home0;
+                // AXE-MIX-1 (Coder 5; the Checker's bug, check 6dd5f3665): the crosshair on a tree OUT of the axe's reach and an enemy in the arc:
+                // the far-wood rule (quiet, no swing) must not hold the press back; the enemy takes the swing
+                pl.Place(new Vector3(14f, 0f, -16f) + Vector3.up * 0.3f, 180f); yield return Frames(6);
+                var at3 = pl.transform.position + new Vector3(0f, 0f, -(wa.treeReach + 0.8f)); at3.y = O.Valley.Ground.SurfaceHeight(at3.x, at3.z); var far = wa.PlantAt(at3, 20f, 3f, 4f, "gate tree 3 (out of reach)");
+                var d1 = GunDummy.All.FirstOrDefault(x => !x.Rusher && !x.Down && x != d0) ?? GunDummy.All.FirstOrDefault(x => !x.Rusher && !x.Down);
+                var home1 = d1.Home; float path1 = d1.PathM; d1.Home = pl.transform.position + new Vector3(0.4f, 0f, -1.3f); d1.PathM = 0f; yield return Seconds(1.5f);
+                yield return GateInput.LookAt(cam, at3 + Vector3.up * 0.8f, 2f); yield return Seconds(0.5f);
+                var dg = Object.FindAnyObjectByType<GE.Survival.Dig2.Dig2Rig>(); bool tooFar = wa.WoodTooFar(); int sw5 = dg.Swings, held5 = dg.AxeTooFarHolds, hit5 = GunDummy.HitsTaken; es0 = gun.EnemySwings; ch0 = gun.WoodChops;
+                GateInput.Mouse(true); t5 = Time.time; while (gun.EnemySwings == es0 && Time.time - t5 < 3f) { yield return GateInput.LookAt(cam, at3 + Vector3.up * 0.8f, 4f, 3); yield return null; } GateInput.Mouse(false); yield return Seconds(1.5f);
+                Check(tooFar && gun.EnemySwings > es0 && GunDummy.HitsTaken > hit5 && far.Swings == 0 && gun.WoodChops == ch0, $"5d: the crosshair on a tree out of the axe's reach ({(pl.transform.position - at3).magnitude:0.00} m, reach {wa.treeReach:0.00}; the far-wood rule read {tooFar}) and an enemy in the arc ({Vector3.Distance(d1.transform.position, pl.transform.position):0.00} m from him): he swings and the enemy takes it ({dg.Swings - sw5} swings started, {gun.EnemySwings - es0} taken by an enemy, hits on dummies {GunDummy.HitsTaken - hit5}; the press held back in {dg.AxeTooFarHolds - held5} frames; blows on the far tree {far.Swings}, chops {gun.WoodChops - ch0})");
+                d1.Home = home1; d1.PathM = path1;
             }
 
             // ===== 6. the rush: a dense clump runs at you, then resets =====
