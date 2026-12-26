@@ -220,8 +220,12 @@ namespace GE.Survival.CrashWatch
             if (axeMine == null) axeMine = AxeOnMachine;
             if (dig.AxeHit != axeMine) { axeOrig = dig.AxeHit; dig.AxeHit = axeMine; }
             if (axeTgtMine == null) axeTgtMine = AxeMachineTarget;
-            if (dig.AxeTarget != axeTgtMine) { axeTgtOrig = dig.AxeTarget; dig.AxeTarget = axeTgtMine; } // without a target the swing never reaches the hit (Dig2Rig.Strike: 'nothing in reach')
+            if (dig.AxeTarget != axeTgtMine) { axeTgtOrig = dig.AxeTarget; dig.AxeTarget = axeTgtMine; }
+            // the Checker 12-26: with a machine in the arc and the crosshair on wood out of reach the swing was refused (Dig2Rig asks AxeOtherTarget before 'wood too far'; the gun's script clears its own when it goes off)
+            if (axeOtherMine == null) axeOtherMine = () => AxeArc(out _, out _).Count > 0;
+            if (dig.AxeOtherTarget != axeOtherMine) dig.AxeOtherTarget = axeOtherMine; // without a target the swing never reaches the hit (Dig2Rig.Strike: 'nothing in reach')
         }
+        System.Func<bool> axeOtherMine;
         System.Func<Vector3?> axeTgtOrig, axeTgtMine; readonly List<LoopGun.Tgt> axeArc = new List<LoopGun.Tgt>();
         // the machines in the axe's arc now (the gun's own reach and cone), nearest first; empty when the axe is not in his hand
         List<LoopGun.Tgt> AxeArc(out Vector3 chest, out Vector3 f)
