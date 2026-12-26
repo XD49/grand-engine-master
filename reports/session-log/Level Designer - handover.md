@@ -527,3 +527,13 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Trap: in the split files a pick is (code, level square z x, found spot z x). Test the level square, not the spot.
 - Rail with 14/6/2/2 and the 250 m rule: worst grade stays 25 %.
 - Open for the director: the split. Next: LD-FORTRESS-1, if the Lead's order stands. Nothing is running.
+
+## 26 Dec 2026, night: LD-FORTRESS-1 and the mended daughter page
+
+- One page: reports/level/ld-daughter-biome-1. A place counts only when a whole drawing of Art's stands on it, wall and rail yard included. daughter_place.py counts, the other daughter_*.py read its folder.
+- 24 fit on all 50 seeds at 40 and 45 degrees with each split; at 35 on 38 / 41 / 49; level only on none. About 4 fortresses of 24, none in tier 4.
+- My old "24 fit" was wrong. It counted plots in a circle.
+- Everything stands on posts, nothing is dug. A fortress floor is one whole terrace, as in Art's fortress_v02.
+- Trap: daughter_fit.py is an OLDER tool (LD-REBUILD-2). The new one is daughter_place.py.
+- Deep dip and fortress are written on ld-crown-1, ld-crown-2 and foundry-rules-1. The tables of foundry-rules-1 are still the old count.
+- Open for the director: the slope limit and the split. Nothing is running.

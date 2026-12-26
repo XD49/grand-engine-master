@@ -6,6 +6,14 @@ Nothing here is in the game. This page replaces `ld-rebuild-1`, `ld-rebuild-2` a
 
 **Answered on 26 December: the director said yes to all six lines,** 4, 8, 11, 15, 20 and 24. They are marked **Decided** below. "Lead" and "LD" (Level Designer) are our own picks, and each can be undone. The only open question is line 31. [The page of the 24](../ld-daughters-24/README.md) has the costs of 24 daughters.
 
+**Decided since this page was counted, 26 December.** The numbers below are still the old ones.
+
+- **The top is a peak with the deep dip.** Dip B is dropped. See [LD-CROWN-1](../ld-crown-1/README.md).
+- **A daughter is a walled compound of about 250 m, or a fortress on steep ground.** The ground picks the form, not the tier. Her wall is her edge, and crossing it starts the big raid. This replaces the sizes in lines 14 and 16.
+- **Lone Hill and Wind Gap always take the fortress.**
+- **She stands on posts and steps.** Nothing has to be cut. This replaces the cut step in line 15.
+- What the land then holds, and the rail with it, is on [LD-DAUGHTER-BIOME-1](../ld-daughter-biome-1/README.md).
+
 **The placement rests now.** The 50 maps were built once more, with 24 daughters. Only the rails were laid again after that, for line 23. Nothing is built again without a new order.
 
 **The split is being counted again.** The director wants more daughters in tier 1 and fewer high up. This page keeps six in each tier until a split is picked. See [LD-TIER-SPLIT-1](../ld-tier-split-1/README.md).
@@ -74,7 +82,7 @@ Lines 1, 2, 5, 16, 18, 19, 25, 26 and 27 have the same cost as before. Line 11 w
 | 12 | A daughter keeps 600 m from the gate | Lead | None break it, the nearest is 657 m |
 | 13 | A daughter may stand up to 200 m beside her place, but not on Lone Hill and Wind Gap | Lead | 212 of 1200 do: Still Lake 147 of 150, Great Step 19, Long Spur 16, The Cut 13, White Table 11, Closed Bowl 6 |
 | 14 | She stands on the flattest square of 80 m. 80 m is kept free, 40 m is levelled | Lead | On 117 of 900 the 80 m square climbs more than 8 m: Great Step 57, White Table 18, Long Spur 17, Closed Bowl 14, The Cut 9, Still Lake 2. Lone Hill and Wind Gap are not in the 900, see line 15 |
-| 15 | On Lone Hill and Wind Gap a flat step is cut into the hill | **Decided** | Every seed, six times. The middle one cuts 10 m deep, builds up 16 m and moves about 18,000 m³. The 21,000 I wrote before was counted another way. Counted this way, one hill costs the same as before |
+| 15 | On Lone Hill and Wind Gap a flat step is cut into the hill. **Replaced on 26 December:** a fortress on posts and steps | **Decided**, now replaced | Every seed, six times. The middle one cuts 10 m deep, builds up 16 m and moves about 18,000 m³. The 21,000 I wrote before was counted another way. Counted this way, one hill costs the same as before |
 | 16 | A daughter is about 25 m wide in tier 1 and up to about 60 m in tier 4 | Lead | Not tested. A 60 m daughter does not fit on 40 m of levelled ground |
 | 17 | Patrols go 800 m from a daughter | LD, a guess | They cover 40 % of the land. They reach the mother's gate on 30 seeds |
 | 18 | The mother's wall closes the valley below the high pocket. It is 40 m high | The wall: **Decided**. The spot and 40 m: LD | 80 to 550 m long, the middle one 358 m. Under 250 m on 9 seeds. Only 35 m high on seed 11 |

@@ -59,13 +59,13 @@ def model(d,o):
             while m.any(): v=int((m&(U[i]|U[j]) if (m&(U[i]|U[j])).any() else m).argmax()); q.append(v); m=m&X[v]
             q=np.array(q); U[np.ix_(q,q)]=False; r+=[L]*len(q); c+=q.tolist(); L+=1
     return P,r,c,L
-def solve(M,caps,home,every=True,types=None,limit=40):   # caps = most in each tier; every = one of each type or nothing; types = {type: most}
+def solve(M,caps,home,every=True,types=None,limit=40,cost=None,gap=.004):   # caps = most in each tier; every = one of each type or nothing; types = {type: most}
     P,r,c,L=M; r=list(r);c=list(c); up=[1.]*L; lo=[-np.inf]*L; n=len(P); near=np.hypot(P[:,3]-home[0],P[:,4]-home[1])*C_<FAR
     def row(m,a,b): nonlocal L; q=np.flatnonzero(m); r.extend([L]*len(q)); c.extend(q.tolist()); lo.append(a); up.append(b); L+=1
     for t in(1,2,3,4): row(P[:,0]//10==t,-np.inf,caps[t-1])
     for b in T.T8:
         m=P[:,0]==b; row(m,1 if every and caps[b//10-1] else -np.inf,(types or {}).get(b,99)); row(m&near,-np.inf,1); row(m&(P[:,7]>0),-np.inf,1)
-    A=coo_matrix((np.ones(len(r)),(r,c)),shape=(L,n)).tocsr(); W=1+.001*np.minimum(P[:,5],2)-.01*P[:,7]; z=milp(-W,constraints=LinearConstraint(A,lo,up),integrality=np.ones(n),bounds=Bounds(0,1),options=dict(time_limit=limit,mip_rel_gap=.004))
+    A=coo_matrix((np.ones(len(r)),(r,c)),shape=(L,n)).tocsr(); W=1+.001*np.minimum(P[:,5],2)-.01*P[:,7]-(cost(P) if cost else 0); z=milp(-W,constraints=LinearConstraint(A,lo,up),integrality=np.ones(n),bounds=Bounds(0,1),options=dict(time_limit=limit,mip_rel_gap=gap))
     return ([],False) if z.x is None else (P[z.x>.5].tolist(),z.status==0)
 def setup(bio,sp,s): d=field('n',s); return d,np.load(f'{bio}/b{s}.npz')['k'],forms(d),pickle.load(open(f'{sp}/s{s}.pkl','rb'))
 if __name__=='__main__':
