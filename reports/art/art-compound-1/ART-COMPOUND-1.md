@@ -26,11 +26,11 @@ The first version is kept in `v01/`.
 **The compound**
 
 9. **The order of the stations never changes.** The seed changes turns, distances, yards, gates and wall. A player will learn the order after a few daughters. My proposal is to let the seed leave out up to three stations and swap some side branches. This is not built and waits for an answer.
-10. **250 m is the long side only.** The short side is 154 to 240 m over 40 seeds. The larger size adds yard and wall, not stations.
+10. **250 m is the long side only.** The short side is 154 to 240 m over 40 seeds. A flat circle of 250 m is too small for every one of the 40. They need 251 to 320 m, with 288 m in the middle. The Level Designer must count with that. The larger size adds yard and wall, not stations.
 11. **The metal and the man do not take the same way.** Scrap and power go to the melt house by an overhead pipe. The man walks round through the product and casting halls, so the melt house stays deep. The power house therefore joins the melt house by pipe, not by a covered way as Systems asked.
 12. **The product hall, casting hall and melt house make one long dark run.** No yard breaks it.
 13. **From the back lots he can see two stations at once.** The rule "he does not see what comes next" is tested at the doors only.
-14. **Crates from the loading yard to the parts store have no route of their own.**
+14. **Three goods have no route of their own.** They are the crates from the loading yard to the parts store, the coal to the power house and the melt house, and her finished part back to the loading yard. The fortress lacks them too.
 
 **Both**
 
@@ -54,7 +54,10 @@ Same flat ground, same scale. A man is circled in red. The bar is 100 m. The mas
 |---|---|---|---|
 | Box round the wall | 227 x 255 m | 154 x 256 m | 255 x 205 m |
 | Length of the outer wall | 1,162 m | 994 m | 1,064 m |
-| Walk from outside to the melt house | 220 m | 230 m | 242 m |
+| Walk from a gate to the melt house | 220 m | 230 m | 242 m |
+| The same from the low flap, counted from its inner side | 165 m | 182 m | 170 m |
+| The same from the slag climb, counted from its inner side | 230 m | 252 m | 255 m |
+| Smallest circle that holds it with its wall | 310 m | 277 m | 289 m |
 | Blocks | 44,648 | 43,290 | 43,018 |
 | Sensors on the wall | 48 | 43 | 44 |
 
@@ -90,7 +93,7 @@ From the rail bench at eye height. The rail enters low, through the gate on the 
 - **Size:** 70 x 109 m on the map. The outer wall is 354 m long.
 - **It works as a foundry.** The charge goes up once, by the lift, to the furnace. The hot metal then falls a terrace at a time: down a throat in the tall wall to the casting hall, and on.
 - **He goes up against the metal.** One covered stair inside the rock leads to each terrace. The melt house is 269 m of walking from outside.
-- **Few ways in:** the main gate, the rail gate, and one low drain he must crouch through.
+- **Few ways in:** the main gate, the rail gate, and one low drain he must crouch through. The drain is the short way: 210 m to the melt house instead of 269 m.
 - **Its own security:** 11 lamps, 5 eyes and 4 ears.
 - **The walls:** the front is 14 m high. The sides are 7 m over the floor inside or 6 m over the hill outside, whichever is higher.
 
@@ -135,8 +138,8 @@ The wall is 7 m high, about four men, and 1 m thick. It follows the stations 7 m
 |---|---|
 | Rail gate | 5 m wide, at the loading yard, always beside the rail |
 | Main gate | 7 m wide between two 12 m towers, with sliding leaves, at the waking house |
-| Low flap | 2 m wide and 1.5 m high, crouch only, at the breaking yard. It is the one opening under the 2.4 m rule |
-| Slag climb | a slag heap on both sides of the wall behind the melt house. It is a short way to the heart, so Systems may want to guard it or cut it |
+| Low flap | 2 m wide and 1.5 m high, crouch only, at the breaking yard. It is the short way to the heart, 152 to 263 m over 40 seeds. It is the one opening under the 2.4 m rule, and nobody has allowed that yet |
+| Slag climb | a slag heap on both sides of the wall behind the melt house. It is not a short way to the heart: no door opens there, so he walks about as far as from a gate. This counts walking only, not climbing the melt house's own 11 m wall |
 | Over the wall | the boss feels a step on any block of the wall, and that calls the raid (Systems). This includes the slag climb |
 | Breach | proposal for a dead daughter only, not drawn |
 
@@ -161,7 +164,7 @@ A post stands about every 26 m along the wall. The posts carry lamp, eye, lamp, 
 **The tests:**
 - Every door is reached on foot.
 - The next door is not seen from a door.
-- The melt house is the deepest place.
+- The melt house is the deepest place, counted from the two gates. Counted from the low flap it is not: the cold yard or the watch house is farther.
 - Both pipes and all masts are there.
 - The boss room is reached and has a whole ceiling.
 - The wall is whole except at the gates.
@@ -199,6 +202,7 @@ The fortress passes the same kind of tests, with no fault.
 - `compound.py`: the compound's rules and tests.
 - `fortress.py`: the fortress and its tests.
 - `count.py`: the counts.
+- `openings.py`: the walks from the two small openings, and the circle round the wall.
 - `map.py`, `find_view.py`: a quick map of a seed, and viewpoints.
 - `compound_scene.py`, `eyes.py`, `sheet.py`: the pictures.
 - `Compound_seed2_v02.blend`, `Fortress_v02.blend`: the scenes.
