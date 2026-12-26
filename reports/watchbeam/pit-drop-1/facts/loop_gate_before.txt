@@ -1,0 +1,5 @@
+The Loop gate before the mend (580e4eb6b), the one run with the same extra prints:
+LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA FAIL CATCH [-110]: 4 sticks fed first (17.1 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.56 m from the mark at the let-go, 0.16 m after (slid 0.55 m onto the hot wood), camp 11.44 kW
+LOOPA FAIL CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+LOOPA FAIL 45 s of night at the fire: 26 of 1889 frames over 50 ms (worst 118 ms)

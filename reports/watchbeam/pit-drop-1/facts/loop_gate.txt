@@ -1,0 +1,327 @@
+== run 1
+LOOPA catch take [0]: body 1.75 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.8 m): walk to its end
+LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [-30]: body 1.47 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.3 m): walk to its end
+LOOPA catch take [-60]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 0.98 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.92 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE pit drop: the thin tree's end down 0.08 m into the pit
+LOOPA BANK [0] 0.0 s: deepest under the snow top 0.024 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.52 / 17.59
+LOOPA BANK [0] 0.0 s: deepest under the snow top 0.024 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.52 / 17.59
+LOOPA BANK [0] 5.0 s: deepest under the snow top 0.024 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.52 / 17.59
+LOOPA BANK [0] 10.0 s: deepest under the snow top 0.024 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.52 / 17.59
+LOOPA BANK [0] 12.3 s: deepest under the snow top 0.024 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.52 / 17.59
+LOOPA ok: CATCH [0]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: flame 12 s after the let-go; inner end 0.50 m from the mark at the let-go, 0.15 m after (slid 0.48 m onto the hot wood), camp 16.59 kW
+LOOPA catch take [0]: body 1.75 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.7 m): walk to its end
+LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [-30]: body 1.46 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.3 m): walk to its end
+LOOPA catch take [-60]: body 1.13 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 1.06 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [-90]: body 0.89 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.89 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA BANK [110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.59 / 17.19
+LOOPA BANK [110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.59 / 17.19
+LOOPA BANK [110] 5.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.59 / 17.18
+LOOPA BANK [110] 10.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.40 / 17.30
+LOOPA BANK [110] 12.6 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.41 / 17.30
+LOOPA ok: CATCH [110]: 4 sticks fed first (17.3 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.57 m from the mark at the let-go, 0.14 m after (slid 0.55 m onto the hot wood), camp 16.63 kW
+LOOPA catch take [0]: body 1.18 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [30]: body 1.18 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [-30]: body 1.22 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [60]: body 1.23 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 0.98 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.83 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE pit drop: the thin tree's end down 0.37 m into the pit
+LOOPA BANK [-110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.61
+LOOPA BANK [-110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.61
+LOOPA BANK [-110] 5.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.61
+LOOPA BANK [-110] 10.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.61
+LOOPA BANK [-110] 12.5 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.61
+LOOPA ok: CATCH [-110]: 4 sticks fed first (17.1 kW at the let-go), dragged in and let go, it lights: flame 12 s after the let-go; inner end 0.45 m from the mark at the let-go, 0.15 m after (slid 0.43 m onto the hot wood), camp 16.50 kW
+LOOPA ok: CATCH: the lying tree catches 3 / 3 bearings (Lead: three of three)
+LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA FAIL 45 s of night at the fire: 45 of 1812 frames over 50 ms (worst 82 ms)
+LOOPA GATE seed 1 FAILED
+== run 3
+LOOPA catch take [0]: body 1.74 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.7 m): walk to its end
+LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [-30]: body 1.47 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [60]: body 1.33 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.3 m): walk to its end
+LOOPA catch take [-60]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 0.98 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.94 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE pit drop: the thin tree's end down 0.10 m into the pit
+LOOPA BANK [0] 0.0 s: deepest under the snow top 0.034 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.49 / 17.59
+LOOPA BANK [0] 0.0 s: deepest under the snow top 0.034 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.49 / 17.59
+LOOPA BANK [0] 5.0 s: deepest under the snow top 0.034 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.49 / 17.59
+LOOPA BANK [0] 10.0 s: deepest under the snow top 0.034 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.49 / 17.59
+LOOPA BANK [0] 12.4 s: deepest under the snow top 0.034 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.49 / 17.59
+LOOPA ok: CATCH [0]: 4 sticks fed first (17.1 kW at the let-go), dragged in and let go, it lights: flame 12 s after the let-go; inner end 0.52 m from the mark at the let-go, 0.15 m after (slid 0.51 m onto the hot wood), camp 16.52 kW
+LOOPA catch take [0]: body 1.75 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.7 m): walk to its end
+LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [-30]: body 1.46 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.3 m): walk to its end
+LOOPA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 1.03 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.90 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.86 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA BANK [110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.56 / 17.21
+LOOPA BANK [110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.56 / 17.21
+LOOPA BANK [110] 5.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.44 / 17.29
+LOOPA BANK [110] 10.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.39 / 17.31
+LOOPA BANK [110] 12.5 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.37 / 17.31
+LOOPA ok: CATCH [110]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: flame 12 s after the let-go; inner end 0.60 m from the mark at the let-go, 0.13 m after (slid 0.56 m onto the hot wood), camp 16.63 kW
+LOOPA catch take [0]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [30]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [-30]: body 1.20 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [60]: body 1.21 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [-60]: body 1.10 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 1.08 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [-90]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.81 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE pit drop: the thin tree's end down 0.58 m into the pit
+LOOPA BANK [-110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.40
+LOOPA BANK [-110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.40
+LOOPA BANK [-110] 5.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.40
+LOOPA BANK [-110] 10.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.40
+LOOPA BANK [-110] 12.6 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.40
+LOOPA ok: CATCH [-110]: 4 sticks fed first (17.1 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.59 m from the mark at the let-go, 0.15 m after (slid 0.56 m onto the hot wood), camp 16.47 kW
+LOOPA ok: CATCH: the lying tree catches 3 / 3 bearings (Lead: three of three)
+LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA FAIL 45 s of night at the fire: 51 of 1675 frames over 50 ms (worst 92 ms)
+LOOPA GATE seed 1 FAILED
+== run 4
+LOOPA catch take [0]: body 1.74 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.7 m): walk to its end
+LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [-30]: body 1.47 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.3 m): walk to its end
+LOOPA catch take [-60]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 1.01 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.91 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.89 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE pit drop: the thin tree's end down 0.15 m into the pit
+LOOPA BANK [0] 0.0 s: deepest under the snow top 0.058 m, 2.30 m along from end A of 4.0; over 5 cm along 0.20 m; tree 0.108 m thick; ends 17.44 / 17.60
+LOOPA BANK [0] 0.0 s: deepest under the snow top 0.058 m, 2.30 m along from end A of 4.0; over 5 cm along 0.20 m; tree 0.108 m thick; ends 17.44 / 17.60
+LOOPA BANK [0] 5.0 s: deepest under the snow top 0.058 m, 2.30 m along from end A of 4.0; over 5 cm along 0.20 m; tree 0.108 m thick; ends 17.44 / 17.60
+LOOPA BANK [0] 10.0 s: deepest under the snow top 0.058 m, 2.30 m along from end A of 4.0; over 5 cm along 0.15 m; tree 0.108 m thick; ends 17.44 / 17.60
+LOOPA BANK [0] 12.3 s: deepest under the snow top 0.058 m, 2.30 m along from end A of 4.0; over 5 cm along 0.15 m; tree 0.108 m thick; ends 17.44 / 17.60
+LOOPA ok: CATCH [0]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: flame 12 s after the let-go; inner end 0.56 m from the mark at the let-go, 0.15 m after (slid 0.55 m onto the hot wood), camp 16.55 kW
+LOOPA catch take [0]: body 1.74 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.7 m): walk to its end
+LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [-30]: body 1.47 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.3 m): walk to its end
+LOOPA catch take [-60]: body 1.13 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 1.00 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.93 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [0]: body 1.22 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [30]: body 1.22 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [-30]: body 1.24 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [60]: body 1.24 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 1.03 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.90 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.84 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE pit drop: the thin tree's end down 0.46 m into the pit
+LOOPA BANK [-110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.51
+LOOPA BANK [-110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.98 / 17.51
+LOOPA BANK [-110] 5.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 18.03 / 17.42
+LOOPA BANK [-110] 10.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 18.02 / 17.41
+LOOPA BANK [-110] 12.5 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 18.02 / 17.41
+LOOPA ok: CATCH [-110]: 4 sticks fed first (17.0 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.59 m from the mark at the let-go, 0.14 m after (slid 0.56 m onto the hot wood), camp 16.40 kW
+LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA FAIL CATCH [110]: F on the tree's end takes it to drag
+LOOPA FAIL CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+LOOPA FAIL 45 s of night at the fire: 39 of 1719 frames over 50 ms (worst 138 ms)
+LOOPA GATE seed 1 FAILED
+== run 5
+LOOPA catch take [0]: body 1.75 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.7 m): walk to its end
+LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [-30]: body 1.47 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.3 m): walk to its end
+LOOPA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 1.01 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.89 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE pit drop: the thin tree's end down 0.10 m into the pit
+LOOPA BANK [0] 0.0 s: deepest under the snow top 0.033 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.50 / 17.59
+LOOPA BANK [0] 0.0 s: deepest under the snow top 0.033 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.50 / 17.59
+LOOPA BANK [0] 5.0 s: deepest under the snow top 0.033 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.50 / 17.59
+LOOPA BANK [0] 10.0 s: deepest under the snow top 0.033 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.50 / 17.59
+LOOPA BANK [0] 12.7 s: deepest under the snow top 0.033 m, 2.30 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.50 / 17.59
+LOOPA ok: CATCH [0]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.55 m from the mark at the let-go, 0.15 m after (slid 0.54 m onto the hot wood), camp 16.54 kW
+LOOPA catch take [0]: body 1.75 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.7 m): walk to its end
+LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [-30]: body 1.46 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.3 m): walk to its end
+LOOPA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 1.00 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.89 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE pit drop: the thin tree's end down 0.03 m into the pit
+LOOPA BANK [110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.52 / 17.55
+LOOPA BANK [110] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.52 / 17.55
+LOOPA BANK [110] 5.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.44 / 17.28
+LOOPA BANK [110] 10.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.40 / 17.31
+LOOPA BANK [110] 12.6 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.40 / 17.30
+LOOPA ok: CATCH [110]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.62 m from the mark at the let-go, 0.15 m after (slid 0.60 m onto the hot wood), camp 16.60 kW
+LOOPA catch take [0]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [30]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [-30]: body 1.20 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [60]: body 1.23 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [-60]: body 1.09 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 0.99 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.77 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE pit drop: the thin tree's end down 0.67 m into the pit
+LOOPA BANK [-110] 0.0 s: deepest under the snow top 0.074 m, 2.55 m along from end A of 4.0; over 5 cm along 0.64 m; tree 0.108 m thick; ends 18.05 / 17.38
+LOOPA BANK [-110] 0.0 s: deepest under the snow top 0.074 m, 2.55 m along from end A of 4.0; over 5 cm along 0.64 m; tree 0.108 m thick; ends 18.05 / 17.38
+LOOPA BANK [-110] 5.0 s: deepest under the snow top 0.074 m, 2.55 m along from end A of 4.0; over 5 cm along 0.64 m; tree 0.108 m thick; ends 18.05 / 17.38
+LOOPA BANK [-110] 10.0 s: deepest under the snow top 0.074 m, 2.55 m along from end A of 4.0; over 5 cm along 0.64 m; tree 0.108 m thick; ends 18.05 / 17.38
+LOOPA BANK [-110] 15.0 s: deepest under the snow top 0.074 m, 2.55 m along from end A of 4.0; over 5 cm along 0.64 m; tree 0.108 m thick; ends 18.05 / 17.38
+LOOPA BANK [-110] 16.4 s: deepest under the snow top 0.074 m, 2.55 m along from end A of 4.0; over 5 cm along 0.64 m; tree 0.108 m thick; ends 18.05 / 17.38
+LOOPA ok: CATCH [-110]: 4 sticks fed first (17.1 kW at the let-go), dragged in and let go, it lights: flame 16 s after the let-go; inner end 0.61 m from the mark at the let-go, 0.59 m after (no slide), camp 16.30 kW
+LOOPA ok: CATCH: the lying tree catches 3 / 3 bearings (Lead: three of three)
+LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA FAIL 45 s of night at the fire: 30 of 1668 frames over 50 ms (worst 147 ms)
+LOOPA GATE seed 1 FAILED
+== run 6
+LOOPA catch take [0]: body 1.74 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.7 m): walk to its end
+LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [-30]: body 1.47 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.3 m): walk to its end
+LOOPA catch take [-60]: body 1.13 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 0.99 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.90 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.92 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE pit drop: the thin tree's end down 0.09 m into the pit
+LOOPA BANK [0] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.54 / 17.63
+LOOPA BANK [0] 0.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.54 / 17.63
+LOOPA BANK [0] 5.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.54 / 17.63
+LOOPA BANK [0] 10.0 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.54 / 17.63
+LOOPA BANK [0] 12.5 s: deepest under the snow top 0.000 m, 0.00 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 17.54 / 17.63
+LOOPA ok: CATCH [0]: 4 sticks fed first (17.1 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.55 m from the mark at the let-go, 0.15 m after (slid 0.53 m onto the hot wood), camp 16.52 kW
+LOOPA catch take [0]: body 1.74 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.7 m): walk to its end
+LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [-30]: body 1.47 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.5 m): walk to its end
+LOOPA catch take [60]: body 1.33 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.3 m): walk to its end
+LOOPA catch take [-60]: body 1.13 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 1.05 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.94 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [0]: body 1.21 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [30]: body 1.21 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [-30]: body 1.24 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [60]: body 1.24 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.2 m): walk to its end
+LOOPA catch take [-60]: body 1.10 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+LOOPA catch take [90]: body 0.99 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE the thin tree's end is out of reach (1.0 m): walk to its end
+LOOPA catch take [-90]: body 0.90 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [0]: body 0.82 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE pit drop: the thin tree's end down 0.65 m into the pit
+LOOPA BANK [-110] 0.0 s: deepest under the snow top 0.049 m, 2.40 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 18.05 / 17.40
+LOOPA BANK [-110] 0.0 s: deepest under the snow top 0.049 m, 2.40 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 18.05 / 17.40
+LOOPA BANK [-110] 5.0 s: deepest under the snow top 0.049 m, 2.40 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 18.05 / 17.40
+LOOPA BANK [-110] 10.0 s: deepest under the snow top 0.049 m, 2.40 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 18.05 / 17.40
+LOOPA BANK [-110] 14.0 s: deepest under the snow top 0.049 m, 2.40 m along from end A of 4.0; over 5 cm along 0.00 m; tree 0.108 m thick; ends 18.05 / 17.40
+LOOPA ok: CATCH [-110]: 4 sticks fed first (17.0 kW at the let-go), dragged in and let go, it lights: flame 14 s after the let-go; inner end 0.48 m from the mark at the let-go, 0.46 m after (no slide), camp 16.34 kW
+LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+LOOPA FAIL CATCH [110]: F on the tree's end takes it to drag
+LOOPA FAIL CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+LOOPA FAIL 45 s of night at the fire: 28 of 1710 frames over 50 ms (worst 139 ms)
+LOOPA GATE seed 1 FAILED

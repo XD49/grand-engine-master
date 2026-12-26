@@ -1,0 +1,29 @@
+FireScene + Fire tests. RED = 14e23a215 (the test alone), MENDED = d0b87537f
+== red
+total 188 passed 183 failed 5
+Failed ForestStandTests.CostOfABurningStand | 100 of 100 burning: 0.232 ms a tick; 1000 trees, 171 burning: 0.778 ms a tick Expected: less than 0.20000000000000001d But was: 0.2318908333333333d
+Failed CribProbeTests.ACribBurnsDownWithoutPopping(0,1) | a pop over 3 cm: log 16 at 3.4 min crib built: top 1.01 m, settled inside each other 0.010 m (twig 4 seg 0 in stick 7 seg 0) 1 min | 26 left | 26 burning | 0 awake | top 0.87 | woken 80 | pushed up by
+Failed PitDropTests.AFallingStemIsFrozenWhereItIsPut | end A stays where it was put Expected: 0.0d +/- 0.0010000000474974513d But was: 0.48127889633178711d
+Failed PitDropTests.AnAwakeStemsLoweredEndStaysDown(True) | end A stays where it was put Expected: 0.0d +/- 0.0010000000474974513d But was: 0.53999990224838257d
+Failed PitDropTests.AnAwakeStemsLoweredEndStaysDown(False) | end B stays where it was put Expected: 0.0d +/- 0.0010000000474974513d But was: 0.54000014066696167d
+Passed PitDropTests.ASleepingStemsLoweredEndStaysDown(True) | 
+Passed PitDropTests.ASleepingStemsLoweredEndStaysDown(False) | 
+PITDROP: put at 0.060 / 0.600 m, lies at 0.541 / 0.541 m; frozen True
+PITDROP: put at 0.060 / 0.600 m, lies at 0.600 / 0.600 m; frozen True
+PITDROP: put at 0.600 / 0.060 m, lies at 0.600 / 0.600 m; frozen True
+PITDROP: put at 0.060 / 0.600 m, lies at 0.060 / 0.600 m; frozen True
+PITDROP: put at 0.600 / 0.060 m, lies at 0.600 / 0.060 m; frozen True
+== green
+total 188 passed 186 failed 2
+Failed ForestStandTests.CostOfABurningStand | 100 of 100 burning: 0.296 ms a tick; 1000 trees, 171 burning: 0.609 ms a tick Expected: less than 0.20000000000000001d But was: 0.29585d
+Failed CribProbeTests.ACribBurnsDownWithoutPopping(0,1) | a pop over 3 cm: log 16 at 3.4 min crib built: top 1.01 m, settled inside each other 0.010 m (twig 4 seg 0 in stick 7 seg 0) 1 min | 26 left | 26 burning | 0 awake | top 0.87 | woken 80 | pushed up by
+Passed PitDropTests.AFallingStemIsFrozenWhereItIsPut | 
+Passed PitDropTests.AnAwakeStemsLoweredEndStaysDown(True) | 
+Passed PitDropTests.AnAwakeStemsLoweredEndStaysDown(False) | 
+Passed PitDropTests.ASleepingStemsLoweredEndStaysDown(True) | 
+Passed PitDropTests.ASleepingStemsLoweredEndStaysDown(False) | 
+PITDROP: put at 0.060 / 0.600 m, lies at 0.060 / 0.600 m; frozen True
+PITDROP: put at 0.060 / 0.600 m, lies at 0.060 / 0.600 m; frozen True
+PITDROP: put at 0.600 / 0.060 m, lies at 0.600 / 0.060 m; frozen True
+PITDROP: put at 0.060 / 0.600 m, lies at 0.060 / 0.600 m; frozen True
+PITDROP: put at 0.600 / 0.060 m, lies at 0.600 / 0.060 m; frozen True

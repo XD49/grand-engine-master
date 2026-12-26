@@ -1,0 +1,15 @@
+Run 2 crashed in the graphics driver's present call, 1 minute in:
+(dxgi) DXGIReportAdapterConfiguration
+(dxgi) DXGIReportAdapterConfiguration
+(dxgi) (function-name not available)
+(dxgi) (function-name not available)
+(dxgi) (function-name not available)
+(dxgi) (function-name not available)
+(dxgi) (function-name not available)
+(Unity) D3D12SwapChain::Present
+(Unity) GfxTaskExecutorD3D12::DoPresent
+(Unity) GfxTaskExecutorD3D12::RunTask
+(Unity) GfxTaskExecutorD3D12::Task
+(Unity) Thread::RunThreadWrapper
+(KERNEL32) BaseThreadInitThunk
+(ntdll) RtlUserThreadStart

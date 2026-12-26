@@ -1,0 +1,40 @@
+The shelter's own gate (LeanToGate) before the mend, 14e23a215. Lines that differ after it, d0b87537f: 0
+LEANTO OK   while placing, the wind shows on the ground under the ghost
+LEANTO OK   placed: the wind streaks go
+LEANTO OK   the ghost shows all 21 slots
+LEANTO OK   the ridge waits for the posts; too short and too thin are refused, the slot stays open, the piece stays in the hands
+LEANTO OK   two posts in: the long one trimmed to 1.4 m, its 0.2 m off-cut on the ground as wood; the near-length one in as it is
+LEANTO OK   the ridge in (trimmed to 2.4 m); the poles are offered next; 18 rods left
+LEANTO OK   the posts and the ridge stay where they were put
+LEANTO OK   six poles in, leaning from the ground over the ridge; the cover offered from the third, the wall on from the fourth
+LEANTO OK   the cover in: the lean-to is whole, no rods left
+LEANTO OK   the frame takes shovel loads and fills in 12-22 loads
+LEANTO OK   the snow on the frame is drawn as one bank
+LEANTO OK   the shelter grows with each load: bare lattice small, half clearly leaks, full the most (felt and drift)
+LEANTO OK   a fire close to the frame eats the wall next to it (over 15% in 20 min); the far end loses under a quarter of that
+LEANTO OK   a pole burns through: its slot opens and it comes down; whatever else burnt through came down too; nothing left hanging
+LEANTO OK   a burning frame drops its snow (it lies on the ground as a bank)
+LEANTO OK   the full wall shelters at least as well as the bank it falls into
+LEANTO OK   a post out: the ridge, the poles and the cover come down as loose wood on the ground, nothing launched
+LEANTO OK   the lean-to down: its wall is gone from the snow and the felt cold (the snow it dropped stays as a bank on the ground)
+LEANTO PASSED
+== after
+LEANTO OK   while placing, the wind shows on the ground under the ghost
+LEANTO OK   placed: the wind streaks go
+LEANTO OK   the ghost shows all 21 slots
+LEANTO OK   the ridge waits for the posts; too short and too thin are refused, the slot stays open, the piece stays in the hands
+LEANTO OK   two posts in: the long one trimmed to 1.4 m, its 0.2 m off-cut on the ground as wood; the near-length one in as it is
+LEANTO OK   the ridge in (trimmed to 2.4 m); the poles are offered next; 18 rods left
+LEANTO OK   the posts and the ridge stay where they were put
+LEANTO OK   six poles in, leaning from the ground over the ridge; the cover offered from the third, the wall on from the fourth
+LEANTO OK   the cover in: the lean-to is whole, no rods left
+LEANTO OK   the frame takes shovel loads and fills in 12-22 loads
+LEANTO OK   the snow on the frame is drawn as one bank
+LEANTO OK   the shelter grows with each load: bare lattice small, half clearly leaks, full the most (felt and drift)
+LEANTO OK   a fire close to the frame eats the wall next to it (over 15% in 20 min); the far end loses under a quarter of that
+LEANTO OK   a pole burns through: its slot opens and it comes down; whatever else burnt through came down too; nothing left hanging
+LEANTO OK   a burning frame drops its snow (it lies on the ground as a bank)
+LEANTO OK   the full wall shelters at least as well as the bank it falls into
+LEANTO OK   a post out: the ridge, the poles and the cover come down as loose wood on the ground, nothing launched
+LEANTO OK   the lean-to down: its wall is gone from the snow and the felt cold (the snow it dropped stays as a bank on the ground)
+LEANTO PASSED
