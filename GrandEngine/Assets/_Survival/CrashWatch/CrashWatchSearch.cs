@@ -200,7 +200,7 @@ namespace GE.Survival.CrashWatch
             if (!laid) { if (S.hullNight && !r.HullNightLaid && !r.HullNightGivenUp && Time.time - beganAt < 40f) return; LaySpots(); if (r.HullNightLaid) r.LayPlugs(); /* 12-25: the gaps read again with the search spots guarded */ }
             if (CrashWatchDeath.Down) { if (moving && Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); moving = false; Aimed = null; HoldT = 0f; return; } // no prompt and no search while he lies dead
             var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (LoopInventory.CoreOwnsF) needUp = true;
-            if (moving && (best != Aimed || !hold)) { moving = false; if (Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); }
+            if (moving && (best != Aimed || !hold || needUp)) { moving = false; if (Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); }
             if (best != Aimed) HoldT = 0f; Aimed = best;
             if (Aimed == null || !hold || needUp) { HoldT = 0f; return; }
             FrozenDead.Searching(Aimed.At, S.searchHoldS, Mathf.Clamp01(HoldT / Mathf.Max(0.01f, S.searchHoldS))); moving = true;

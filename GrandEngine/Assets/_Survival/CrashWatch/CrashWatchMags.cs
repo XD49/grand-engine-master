@@ -205,7 +205,7 @@ namespace GE.Survival.CrashWatch
             }
             else if (box != null)
             {
-                holdBeatT = Time.time; if (AddMags(1) <= 0) { Say("no room in the pack"); fDownT = -1f; return; }
+                holdBeatT = Time.time; tookFrame = Time.frameCount; if (AddMags(1) <= 0) { Say("no room in the pack"); fDownT = -1f; return; }
                 box.Rifle--; BoxBeats++; Say($"from the box: a rifle magazine ({PackMags} in the pack); it has {box.Rifle} left"); GE.Survival.Core.Sfx.Play("reload_end", box.Root.position + Vector3.up * 0.4f, 0.55f);
                 if (box.Rifle == 0) { if (box.Closed) box.Closed.SetActive(false); if (box.Open) box.Open.SetActive(true); }
             }
