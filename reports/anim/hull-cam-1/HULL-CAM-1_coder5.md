@@ -19,6 +19,11 @@ r5-5. **What stops him, seed 1: the free climber takes hold of the berm wedge an
    - "Nothing in front of him at any height" was wrong twice: in round 5's leg 1 the wedge stood 0.31 m ahead at 0.35 m up, and in leg 4 a swarm body ("swarm hit 1") 0.70 m ahead.
    - "A slow crawl on hands" is withdrawn; nothing showed it.
    - The straight walk on seed 1 arrived, 2 of 2, in both runs. Along the rig's way on foot he reached 2 of 6 and then 1 of 6 (round 3 on), 4 of 6 and 1 of 6 (round 2): it differs from run to run.
+   - **Added after the Checker's check `1eb225588`:**
+     - **The play branch probably has this too.** `survival/sleeper-1` at `4ec04a121` has the same `slope: 1` and nearly the same free climber. The walk was not run there.
+     - **Why the climber finds no hold there is not in the log.** The note says "no hold that way" and no more; I did not look further.
+     - **Two of the ten stops have a swarm machine ahead:** round 2, leg 1 (0.81 m) and leg 2 (0.49 m). In those two the machine may be part of why he does not move on.
+     - **HANG-PORT-1:** Coder 6 is mending a hang with W held on slopes in the same climber. Whether that mend frees him on this wedge is not run. The Checker has asked the Lead who owns it; I start no second mend before the answer.
    - **Whose file: mine, but not the camera.** `Anim/Mix/FreeClimb` (the free climber; `FreeClimbSettings.asset` has `slope: 1`, bare slopes are climbable). It takes a 46 to 49 degree wedge in the hull's mouth for a face to hold while he only walks. The wedge itself is Art's hull collider, placed by Coder 3. **Not mended: the Lead's order says mend only in the camera files.** What the director would find on seed 1: walking in or out over the lip of the mouth he sometimes catches hold of the wedge and stops until he lets go or turns. I did not watch it and took no film; which key frees him is not tried.
 
 r5-6. **On seed 1 the picture was blocked for 4.18 s in one stretch with round 3 on (round 2: 0.09 s), and a wall stood between his head and the camera for 0.86 s (round 2: 0.22 s).** I did not split the time by leg, so how much of it falls where he hangs on the wedge is not known. On seeds 3 and 4 round 3 is better (blocked 0.30 and 0.00 s against 2.67 and 3.43 s); on seed 2 worse (0.30 against 0.00 s).
