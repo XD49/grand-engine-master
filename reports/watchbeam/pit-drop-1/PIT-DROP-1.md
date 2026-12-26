@@ -53,6 +53,9 @@ The gate file had extra print lines and one picture for these runs, put in at ru
      | with the mend, as the game has it | 5, two of them awake by themselves | none | none |
 
      So the mend also ends the slips while a stick is dragged, which I had not foreseen. The gate's check 4 passes in all three (4 of 6, 4 of 6 and 5 of 6 sticks moved over 1.5 m, the farthest 4.5, 4.4 and 4.1 m).
+     **The gate as a whole is red in all three runs, with and without the mend, on one line: C3, the take of the core** (`facts/monster_gate_lines.txt`, all result lines). It wants the word "the core: hold F to take it" on the screen
+     and reads another there ("the fire is down to embers: feed it" without the mend, "machine scrap" twice with it); the core is taken all the same. 29 other lines pass in each run. The mend did not make it; why another word stands there I did not look into (the gate is Coder 4's).
+     All three runs went to the end. The run without the mend has no drag line after frame 8397 because the probe writes only a piece's first four calls and calls on a body still awake, and none came later there.
      Weak: one run each; no run without the mend and without the probe's waking, so how often he would have seen it before is not known. A stick still goes from where it lies to the jaws in one frame, over a metre at times;
      that was so before (one frame later) and is in the monster's code, Coder 4's. Read from numbers, not seen.
   5. CrashWatchRig.cs:637, settle passed in (found by the Checker): the piece is new there, so no change is expected. Not run on its own.

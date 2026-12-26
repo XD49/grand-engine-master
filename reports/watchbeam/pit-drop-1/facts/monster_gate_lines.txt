@@ -1,0 +1,96 @@
+== without the mend (14e23a215), woken by the probe
+SWARMB ok: 1: groups hold on the run: clump of 12 radius 2.7 -> 3.9 m after 3.5 s; line of 10 half-width 7.0 -> 6.4 m
+SWARMB ok: 1b: with the fan on (0.40) a line still spreads wider than a clump: clump of 12 radius 3.9 m, line of 10 half-width 9.0 m after 3.5 s
+SWARMB ok: 2: the rifle (pierce x2, bounce, burst) at two standing in line, 40 health: shots 5, hits 10, went through 5, killed 2 (the first dead, the one behind dead), the first shot hit 2 | again: shots 5, hits 10, went through 5, killed 2 (the first dead, the one behind dead), the first shot hit 2
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 31 far ones aimed at (beyond the nearest 96, out to 86 m) 25 hit, 6 hit one in front, 0 passed through; 9 hidden by the ground; choosing the pool at 200 took at most 0.080 ms a frame
+SWARMB ok: 3: melee: 4 bites in 6.9 s; health 100 -> 45, warmth 100 -> 100 (health on True)
+SWARMB ok: 4: biters at the fire: 5 drags; 4 of 6 sticks moved over 1.5 m (farthest 4.5 m); hot now 6
+SWARMB ok: 5a: the wall row, climb height 1.5 m: 10 of 10 over in 16.6 s, climbs 10 (1.0 s each), gnawed 0 frames, broken 0
+SWARMB ok: 5: the wall row (ends closed, climbing off): gnawed 928 frames, cells broken 1, first after 18.1 s; 0 of 10 through
+SWARMB ok: 6: ledges: 119 alive after 25 s, at the player 45, still on the plateau 0, unreachable now 0 (most at once 0)
+SWARMB ok: C1: the thaw stalls: no fire 0.000 -> 0.000 in 4 s; one kindling burning 5.4 m from the face (felt there at most 0.0 C, stall below 10) 0.000 -> 0.000 in 5 s; pulses 0
+SWARMB ok: C2: thawed True after 192 s (game); face warmth avg 58 C; 14 pulses, gaps 22.1 21.1 19.5 17.7 15.8 13.9 12.0 18.3 8.9 7.6 6.4 5.4 4.5 s; waves 2 3 4 5 7 8 10 11 12 13 12 15 15 16; spawned 133 (max 240), most alive at once 67 (max 80); the gate killed 68 at the fire, removed 1 breakers and fed 1 logs; knock heard at 0 of the pulses; breakers sent 2
+SWARMB ok: C2b: the crowd, no defence: thawed True; waves 2 3 4 5 7 8 10 11 12 13 5 0 0 0 16 (the last minute: 10 11 12 13 5 0 0 0 16); spawned 96; most alive at once 80 (cap 80); alive by time 0s:0 20s:2 40s:5 60s:9 80s:14 100s:21 120s:29 140s:50 160s:75 180s:80; breakers sent 1
+SWARMB ok: C2c day: approach stills taken (7 of 7; 30 m and 15 m needed)
+SWARMB ok: C2c night: approach stills taken (7 of 7; 30 m and 15 m needed)
+SWARMB NOT: C3: the take: aimed True, the word "the fire is down to embers: feed it", taken True after holding 1.2 s
+SWARMB ok: C4: the carry: 3 carried pulses, gaps 7.4 9.1 s (slowing toward 20); most chasing at once 15; escaped True at 150 m from the sleeper after 27 s; after: no more pulses (True), chasing 0, the swarm 87 -> 105 m from him (14 alive)
+SWARMB ok: D1: stood still: wound up True (crouched to 1.00, vent glow 1.00), the whine heard True; charged 17.9 m and hit him: health 100 -> 55; knocked down True, thrown 4.0 m, walking share 0.00 while down
+SWARMB ok: D1b: up again after 1.8 s: down False, walking share 1.00 (health reset to 100 first)
+SWARMB ok: D2: side-stepped at 5.5 m/s as it charged: missed True; the charge ran 34.0 m in 2.8 s and turned only 0.0 deg (turn rate 14 deg/s; a man running across at 18 m needs about 17 deg/s)
+SWARMB ok: D3: him behind the wall row: the breaker smashed 1 cell (wall cells broken by the charge 1), stopped at z -13.7 (wall at -16.0), him not hit True; still True
+SWARMB ok: D4: walking, 6 of 6 shots hit the shell: health 100 -> 95.2 (armour x0.08); in the wind-up 4 vent hits killed it after 1.0 s of its 2.4 s wind-up (dead True)
+SWARMB ok: E: two sleepers 62 m apart, B lit: B pulses 3, thaw 0.32, leads True; A (unlit) pulses 0, thaw 0.000, leads False; both blocks closed to the flow True True; B spawned 9
+SWARMB ok: FG: charges along a side slope, no crash at under 0.5 m: 8 places, 8 ran, 0 crashed at once, 0 never charged: [-43,61 side rise 0.71 m: ran 3.2 m] [-39,30 side rise 0.93 m: ran 3.0 m] [-39,35 side rise 0.92 m: ran 3.1 m] [-39,40 side rise 0.93 m: ran 3.1 m] [-39,45 side rise 0.94 m: ran 3.1 m] [-39,50 side rise 0.94 m: ran 3.2 m] [-39,55 side rise 0.94 m: ran 3.1 m] [-38,61 side rise 0.93 m: ran 3.1 m]
+SWARMB ok: FT: a 9 cm tree 7 m ahead: smashed 1, crashes 0, it ran on to 8.6 m, the tree is down, 4 pieces of wood lie there
+SWARMB ok: FT: a 14 cm tree 7 m ahead: smashed 1, crashes 0, it ran on to 8.5 m, the tree is down, 6 pieces of wood lie there
+SWARMB ok: FT: a 16 cm tree 7 m ahead: crashed into a tree after 4.8 m, the tree stands
+SWARMB ok: FT: a 32 cm tree 7 m ahead: crashed into a tree after 4.6 m, the tree stands
+SWARMB ok: FS: the swarm kills him with a breaker on him: it drops him in 6 of 6
+SWARMB ok: F: three breaker deaths in a row, two sleepers: 3 of 3 clean; lines said after the wakes: you wake at the first camp, in the morning
+SWARMB ok: X: no exception while it played: 0, of them from the swarm's code 0
+SWARMB DONE: 1 NOT: C3: the take: aimed True, the word "the fire is down to embers: feed it", taken True after holding 1.2 s
+== with the mend (96e833a68), woken by the probe
+SWARMB ok: 1: groups hold on the run: clump of 12 radius 2.7 -> 3.5 m after 3.5 s; line of 10 half-width 7.0 -> 7.3 m
+SWARMB ok: 1b: with the fan on (0.40) a line still spreads wider than a clump: clump of 12 radius 4.2 m, line of 10 half-width 8.3 m after 3.5 s
+SWARMB ok: 2: the rifle (pierce x2, bounce, burst) at two standing in line, 40 health: shots 5, hits 10, went through 5, killed 2 (the first dead, the one behind dead), the first shot hit 2 | again: shots 5, hits 10, went through 5, killed 2 (the first dead, the one behind dead), the first shot hit 2
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 28 far ones aimed at (beyond the nearest 96, out to 85 m) 25 hit, 3 hit one in front, 0 passed through; 12 hidden by the ground; choosing the pool at 200 took at most 0.073 ms a frame
+SWARMB ok: 3: melee: 4 bites in 5.9 s; health 100 -> 45, warmth 100 -> 100 (health on True)
+SWARMB ok: 4: biters at the fire: 5 drags; 4 of 6 sticks moved over 1.5 m (farthest 4.4 m); hot now 6
+SWARMB ok: 5a: the wall row, climb height 1.5 m: 10 of 10 over in 16.6 s, climbs 10 (1.0 s each), gnawed 0 frames, broken 0
+SWARMB ok: 5: the wall row (ends closed, climbing off): gnawed 947 frames, cells broken 1, first after 18.1 s; 0 of 10 through
+SWARMB ok: 6: ledges: 119 alive after 25 s, at the player 54, still on the plateau 0, unreachable now 0 (most at once 0)
+SWARMB ok: C1: the thaw stalls: no fire 0.000 -> 0.000 in 4 s; one kindling burning 5.4 m from the face (felt there at most 0.0 C, stall below 10) 0.000 -> 0.000 in 5 s; pulses 0
+SWARMB ok: C2: thawed True after 184 s (game); face warmth avg 60 C; 14 pulses, gaps 22.1 21.1 19.5 17.7 15.8 13.8 12.0 10.3 8.8 7.5 6.3 5.3 4.4 s; waves 2 3 4 5 7 8 10 11 12 13 13 15 13 16; spawned 132 (max 240), most alive at once 63 (max 80); the gate killed 77 at the fire, removed 1 breakers and fed 0 logs; knock heard at 0 of the pulses; breakers sent 2
+SWARMB ok: C2b: the crowd, no defence: thawed True; waves 2 3 4 5 7 8 10 11 12 13 5 0 0 0 16 (the last minute: 10 11 12 13 5 0 0 0 16); spawned 96; most alive at once 80 (cap 80); alive by time 0s:0 20s:2 40s:5 60s:9 80s:14 100s:21 120s:29 140s:50 160s:75 180s:80; breakers sent 1
+SWARMB ok: C2c day: approach stills taken (7 of 7; 30 m and 15 m needed)
+SWARMB ok: C2c night: approach stills taken (7 of 7; 30 m and 15 m needed)
+SWARMB NOT: C3: the take: aimed True, the word "machine scrap", taken True after holding 1.2 s
+SWARMB ok: C4: the carry: 3 carried pulses, gaps 7.4 9.1 s (slowing toward 20); most chasing at once 15; escaped True at 150 m from the sleeper after 27 s; after: no more pulses (True), chasing 0, the swarm 87 -> 105 m from him (14 alive)
+SWARMB ok: D1: stood still: wound up True (crouched to 1.00, vent glow 1.00), the whine heard True; charged 17.9 m and hit him: health 100 -> 55; knocked down True, thrown 3.9 m, walking share 0.00 while down
+SWARMB ok: D1b: up again after 1.8 s: down False, walking share 1.00 (health reset to 100 first)
+SWARMB ok: D2: side-stepped at 5.5 m/s as it charged: missed True; the charge ran 34.1 m in 2.8 s and turned only 0.0 deg (turn rate 14 deg/s; a man running across at 18 m needs about 17 deg/s)
+SWARMB ok: D3: him behind the wall row: the breaker smashed 1 cell (wall cells broken by the charge 1), stopped at z -13.8 (wall at -16.0), him not hit True; still True
+SWARMB ok: D4: walking, 6 of 6 shots hit the shell: health 100 -> 95.2 (armour x0.08); in the wind-up 4 vent hits killed it after 0.9 s of its 2.4 s wind-up (dead True)
+SWARMB ok: E: two sleepers 62 m apart, B lit: B pulses 3, thaw 0.32, leads True; A (unlit) pulses 0, thaw 0.000, leads False; both blocks closed to the flow True True; B spawned 9
+SWARMB ok: FG: charges along a side slope, no crash at under 0.5 m: 8 places, 8 ran, 0 crashed at once, 0 never charged: [-43,61 side rise 0.71 m: ran 3.0 m] [-39,30 side rise 0.93 m: ran 3.0 m] [-39,35 side rise 0.92 m: ran 3.1 m] [-39,40 side rise 0.93 m: ran 3.0 m] [-39,45 side rise 0.94 m: ran 3.1 m] [-39,50 side rise 0.94 m: ran 3.0 m] [-39,55 side rise 0.94 m: ran 3.1 m] [-38,61 side rise 0.93 m: ran 3.1 m]
+SWARMB ok: FT: a 9 cm tree 7 m ahead: smashed 1, crashes 0, it ran on to 8.5 m, the tree is down, 4 pieces of wood lie there
+SWARMB ok: FT: a 14 cm tree 7 m ahead: smashed 1, crashes 0, it ran on to 8.7 m, the tree is down, 6 pieces of wood lie there
+SWARMB ok: FT: a 16 cm tree 7 m ahead: crashed into a tree after 4.7 m, the tree stands
+SWARMB ok: FT: a 32 cm tree 7 m ahead: crashed into a tree after 4.6 m, the tree stands
+SWARMB ok: FS: the swarm kills him with a breaker on him: it drops him in 6 of 6
+SWARMB ok: F: three breaker deaths in a row, two sleepers: 3 of 3 clean; lines said after the wakes: 
+SWARMB ok: X: no exception while it played: 0, of them from the swarm's code 0
+SWARMB DONE: 1 NOT: C3: the take: aimed True, the word "machine scrap", taken True after holding 1.2 s
+== with the mend (96e833a68), as the game has it
+SWARMB ok: 1: groups hold on the run: clump of 12 radius 2.7 -> 2.8 m after 3.5 s; line of 10 half-width 7.0 -> 6.9 m
+SWARMB ok: 1b: with the fan on (0.40) a line still spreads wider than a clump: clump of 12 radius 5.9 m, line of 10 half-width 7.9 m after 3.5 s
+SWARMB ok: 2: the rifle (pierce x2, bounce, burst) at two standing in line, 40 health: shots 5, hits 10, went through 5, killed 2 (the first dead, the one behind dead), the first shot hit 2 | again: shots 5, hits 10, went through 5, killed 2 (the first dead, the one behind dead), the first shot hit 2
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 36 far ones aimed at (beyond the nearest 96, out to 87 m) 26 hit, 10 hit one in front, 0 passed through; 4 hidden by the ground; choosing the pool at 200 took at most 0.100 ms a frame
+SWARMB ok: 3: melee: 4 bites in 6.7 s; health 100 -> 45, warmth 100 -> 100 (health on True)
+SWARMB ok: 4: biters at the fire: 6 drags; 5 of 6 sticks moved over 1.5 m (farthest 4.1 m); hot now 6
+SWARMB ok: 5a: the wall row, climb height 1.5 m: 10 of 10 over in 18.0 s, climbs 10 (1.0 s each), gnawed 0 frames, broken 0
+SWARMB ok: 5: the wall row (ends closed, climbing off): gnawed 1153 frames, cells broken 3, first after 17.1 s; 0 of 10 through
+SWARMB ok: 6: ledges: 117 alive after 25 s, at the player 46, still on the plateau 0, unreachable now 0 (most at once 0)
+SWARMB ok: C1: the thaw stalls: no fire 0.000 -> 0.000 in 4 s; one kindling burning 5.4 m from the face (felt there at most 0.0 C, stall below 10) 0.000 -> 0.000 in 5 s; pulses 0
+SWARMB ok: C2: thawed True after 184 s (game); face warmth avg 59 C; 14 pulses, gaps 22.1 21.1 19.6 17.7 15.8 13.8 12.0 10.3 8.8 7.4 6.3 5.3 4.4 s; waves 2 3 4 5 7 8 10 11 12 13 14 15 14 16; spawned 134 (max 240), most alive at once 72 (max 80); the gate killed 65 at the fire, removed 1 breakers and fed 0 logs; knock heard at 0 of the pulses; breakers sent 2
+SWARMB ok: C2b: the crowd, no defence: thawed True; waves 2 3 4 5 7 8 10 11 12 13 5 0 0 0 16 (the last minute: 10 11 12 13 5 0 0 0 16); spawned 96; most alive at once 80 (cap 80); alive by time 0s:0 20s:2 40s:5 60s:9 80s:14 100s:21 120s:29 140s:50 160s:75 180s:80; breakers sent 1
+SWARMB ok: C2c day: approach stills taken (7 of 7; 30 m and 15 m needed)
+SWARMB ok: C2c night: approach stills taken (7 of 7; 30 m and 15 m needed)
+SWARMB NOT: C3: the take: aimed True, the word "machine scrap", taken True after holding 1.2 s
+SWARMB ok: C4: the carry: 3 carried pulses, gaps 7.4 9.1 s (slowing toward 20); most chasing at once 15; escaped True at 150 m from the sleeper after 27 s; after: no more pulses (True), chasing 0, the swarm 86 -> 105 m from him (14 alive)
+SWARMB ok: D1: stood still: wound up True (crouched to 1.00, vent glow 1.00), the whine heard True; charged 17.9 m and hit him: health 100 -> 55; knocked down True, thrown 4.0 m, walking share 0.00 while down
+SWARMB ok: D1b: up again after 1.8 s: down False, walking share 1.00 (health reset to 100 first)
+SWARMB ok: D2: side-stepped at 5.5 m/s as it charged: missed True; the charge ran 34.0 m in 2.8 s and turned only 0.0 deg (turn rate 14 deg/s; a man running across at 18 m needs about 17 deg/s)
+SWARMB ok: D3: him behind the wall row: the breaker smashed 1 cell (wall cells broken by the charge 1), stopped at z -13.8 (wall at -16.0), him not hit True; still True
+SWARMB ok: D4: walking, 6 of 6 shots hit the shell: health 100 -> 95.2 (armour x0.08); in the wind-up 4 vent hits killed it after 0.9 s of its 2.4 s wind-up (dead True)
+SWARMB ok: E: two sleepers 62 m apart, B lit: B pulses 3, thaw 0.32, leads True; A (unlit) pulses 0, thaw 0.000, leads False; both blocks closed to the flow True True; B spawned 9
+SWARMB ok: FG: charges along a side slope, no crash at under 0.5 m: 8 places, 8 ran, 0 crashed at once, 0 never charged: [-43,61 side rise 0.71 m: ran 3.0 m] [-39,30 side rise 0.93 m: ran 3.1 m] [-39,35 side rise 0.92 m: ran 3.2 m] [-39,40 side rise 0.93 m: ran 3.0 m] [-39,45 side rise 0.94 m: ran 3.1 m] [-39,50 side rise 0.94 m: ran 3.0 m] [-39,55 side rise 0.94 m: ran 3.0 m] [-38,61 side rise 0.93 m: ran 3.1 m]
+SWARMB ok: FT: a 9 cm tree 7 m ahead: smashed 1, crashes 0, it ran on to 8.6 m, the tree is down, 4 pieces of wood lie there
+SWARMB ok: FT: a 14 cm tree 7 m ahead: smashed 1, crashes 0, it ran on to 8.6 m, the tree is down, 6 pieces of wood lie there
+SWARMB ok: FT: a 16 cm tree 7 m ahead: crashed into a tree after 4.6 m, the tree stands
+SWARMB ok: FT: a 32 cm tree 7 m ahead: crashed into a tree after 4.7 m, the tree stands
+SWARMB ok: FS: the swarm kills him with a breaker on him: it drops him in 6 of 6
+SWARMB ok: F: three breaker deaths in a row, two sleepers: 3 of 3 clean; lines said after the wakes: the fire is down to embers: feed it / you wake at the first camp, in the morning
+SWARMB ok: X: no exception while it played: 0, of them from the swarm's code 0
+SWARMB DONE: 1 NOT: C3: the take: aimed True, the word "machine scrap", taken True after holding 1.2 s
