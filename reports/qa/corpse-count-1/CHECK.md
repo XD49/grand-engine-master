@@ -2,6 +2,12 @@
 
 **PASS WITH NOTES.** The table, the trap counts and the loot counts match the logs. The headline counts are the best of four noisy runs, and the page should say how few runs reach them.
 
+**Update, 27 December, `816a302c1`: all seven notes are on the page, and only the page changed.** The new table of four runs matches the files within 0.2 ms. The count to plan on is now 800 swarm machines or 400 chargers, and 400 or 200 with heavy stand-ins.
+
+- One line is still owed: heavy chargers in heaps held 200 in one run only (2.9, 11.0, 4.9, 9.3 ms). The page does not say so yet; the coder told me this.
+- A count on a quiet PC is still not done.
+- The time left during a raid is not known. The old 8 to 13 ms came from two timings of 20 December added up, at 1280 x 720, with no raid named.
+
 Checked at `34045ea63`, 27 December, park read to add 476. I rebuilt the batch and live rows from the four count files, read the four fact logs and the three test scripts, and opened the three pictures.
 
 1. **Each headline count is reached in only one run of the four.** (page lines 8 and 19) At 1,600 swarm machines in batches, spread, the four runs added 3.0, 10.7, 13.3 and 3.7 ms. In heaps they added 2.8, 38.3, 12.9 and 3.8 ms. "1,600 or more" needs 3.5 ms or less. About 700 chargers also fit in one run only, spread or heaped. Taking the lowest run is explained, but these ranges are not shown. A run on a quiet PC would settle it.
