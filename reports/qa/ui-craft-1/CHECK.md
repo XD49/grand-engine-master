@@ -1,4 +1,36 @@
-# Check: UI-CRAFT-1 version 3, green and red numbers
+# Check: UI-CRAFT-1 version 4, what is in reach of the bench
+
+**PASS WITH NOTES.** It agrees with the director's answer and with CRAFT-1, also in the order pack, ground, chest. Nothing else on the approved bench panel or card changed.
+
+Checked at `902fab2d9`, 26 Dec, park read to add 409: the new block, the script, pictures 1, 3 and 11, and CRAFT-1 at `33a18c54e`. Nothing was run in Unity.
+
+1. **One rule of CRAFT-1 is missing: the bench never takes a coat or gun with good modifiers by itself** (`CRAFT-1.md:59`, Systems' pick). He must put it in his pack first. So such a coat in a chest may not be counted in the first number. The page does not say so. A builder who counts everything in reach would show a number the bench then refuses.
+2. **Large numbers are not drawn.** Picture 11 shows one digit each. I measured the line in the picture and worked out a long one: "Pack 12, ground 20, chest 120" would end about where "5 / 3" starts, and a wide number such as "152 / 10" starts further left. So the two may touch. That is an estimate, not a drawing.
+3. **The crate has no word.** In CRAFT-1 the box he can lift counts like a chest while it stands within 5 m (`CRAFT-1.md:39`, Systems' pick). The page does not say whether the line then says "chest".
+4. **CRAFT-1 words the line in another way.** It says the screen shows "in the chest" beside the number (`CRAFT-1.md:47`). This page has "chest 3" under the name. One of the two pages should follow the other.
+
+**Holds up:**
+- **Pictures 1 and 11, compared pixel by pixel.** These differ:
+  - in the world: the chest and the loose cloth
+  - the panel Worn, there on purpose
+  - the word "Cloth", a little higher, with the small line under it
+  - the cloth in the pack, 1 and not 5, and the weight, 115 and not 119
+  - the label at the top left
+- The weight fits: four cloth less is 4 less, at 1 each.
+- Pack 1, ground 1 and chest 3 make the 5.
+- The picture says on it that it is a mock-up, and that the build has no bench panel, no panel Worn and no chest.
+- The page says that he has not seen this picture, and that the small line is the Lead's pick and the UI Designer's.
+- **My five older notes are settled** (`cb5d71b10`): two on the colours here, three on UI-MAP-HEAT-1.
+
+**Not drawn, and the page says so:** the grey line when he lacks something.
+
+**For the Lead:** the small line is new on a card the director has approved, so he should see it once. Whether a chest behind a wall counts is still open with him (CRAFT-1, question 1).
+
+---
+
+## Older check
+
+### Check: UI-CRAFT-1 version 3, green and red numbers
 
 **PASS WITH NOTES.** Nothing approved changed besides the colours. Two sentences of the colour rule are too wide.
 
