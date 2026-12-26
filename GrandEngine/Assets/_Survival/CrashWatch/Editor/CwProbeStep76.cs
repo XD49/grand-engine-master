@@ -99,7 +99,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             burnWas76 = on;
         }
         static int arcAtPress76, tries76; static float firstSwing76 = -1f;
-        public static bool only2_76;
+        public static bool only2_76, picked76;
         static IEnumerator Aim76(Vector3 at, bool yawOnly = false)
         {
             var fc = T ? T.Camera : null; aimNote76 = "no camera"; if (!fc) yield break; float sens = Mathf.Max(1e-4f, fc.Settings.mouseSens); float k = 0f; float ey = 0f, ee = 0f;
@@ -250,8 +250,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 // No tree stands near the camp, and with the axe in hand the view looks 12 deg down (the ray meets the snow about 8.6 m out), so:
                 // FORCED, he is placed 5 m from a standing tree, facing it, on its far side from the machines; they come to him round the tree.
                 // The press comes only in a frame where a machine is IN the arc and the crosshair's ray ends on that tree (checked every frame).
-                yield return C2_76("rifle lying");
-                { var pt = CrashWatchPatrol.I; Machine76();
+                if (!picked76) yield return C2_76("rifle lying");
+                if (picked76) { var pt = CrashWatchPatrol.I; Machine76();
                   if (pt && pt.RifleLies)
                   { var ra = pt.RifleAt; var me2 = Me76; var off = new Vector3(me2.x - ra.x, 0f, me2.z - ra.z).normalized; if (off.sqrMagnitude < 0.5f) off = Vector3.back; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
                     Say($"  C2: the rifle lies at ({ra.x:0.0}, {ra.z:0.0}): FORCED: placed 1.0 m from it, facing it, to take it with F");

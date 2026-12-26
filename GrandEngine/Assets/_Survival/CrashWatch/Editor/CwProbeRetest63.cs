@@ -136,7 +136,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (mode63 == "v2") { yield return Run64(); yield break; }
             if (mode63 == "mouse") { yield return Run66(); yield break; }
             if (mode63 == "mouseblack") { yield return Run74(); yield break; }
-            if (mode63 == "axe" || mode63 == "axe2") { only2_76 = mode63 == "axe2"; yield return Run76(); yield break; }
+            if (mode63 == "axe" || mode63 == "axe2" || mode63 == "axe2p") { only2_76 = mode63 != "axe"; picked76 = mode63 == "axe2p"; yield return Run76(); yield break; }
             if (mode63 == "nohull") { yield return Run77(); yield break; }
             if (mode63 == "short") { yield return Run67(); yield break; }
             yield return First63("first_play", mode63 == "wm");
