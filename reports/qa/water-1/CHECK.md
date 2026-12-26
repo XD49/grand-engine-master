@@ -6,11 +6,11 @@ Checked at `ce7ce5f74`, 27 December, park read to add 474: the page and the six 
 
 1. **The merged build is not tested by any of this.** All gates ran on the base `3c907c0f7`. The play branch is now at `395e1f927`. No game file was changed on both sides; only the test probe `CwProbe.cs` clashes, and it is resolved by hand. Owed on the merged commit: the swim gate on both seeds, and cw30, which walks this lake.
 2. **p13 "on" is an open fault without a cause.** Once in six runs he stayed held on the wall at 0.64 m, on a slope of 41 degrees that he got up five times. That run was on the new code. It does not show that step A did it.
-3. **New run 1 stands out, and the page does not say it in one sentence.** Five of the six low slopes and the wheel line have a low end there. New 3 has none besides p03, and new 2 has only p01 "on" besides p03. So something about that one run may have differed. What it was is not known.
+3. **New run 1 stands out, and the page does not say it in one sentence.** Five of the six low slopes and the wheel line have a low end there. New 3 has no low end at all, and new 2 has p01 "on" and p03 "on". So something about that one run may have differed. What it was is not known.
 4. **Old run 3 is a failed gate.** Its log ends "GATE FAILED", with the timeout as the only line. The page's table says it timed out. Four lines are missing: p23 and p24, each "off" and "on".
 5. **The knee and toe lines were not compared,** as the page says. So this gate says nothing yet on how his legs look on the two commits.
 
-**Holds up:** both tables, value by value; no line outside them differs by more than 15 cm or in its end word; "no low end came back on every new run except p03's", which two old runs give too.
+**Holds up:** both tables, value by value; no line outside them differs by more than 15 cm or in its end word; no slope ends low on all three new runs. p03 "on" ends at 2.65 m on new 1 and 2, and on two old runs too. So the page's "no low end came back on the new code" is a little too wide: p03's did come back once.
 
 **Not proved:** that the chance of a low end is the same on both commits; a river, night, a blizzard, a full pack, a log or a sledge in the water; a fall onto ice.
 
