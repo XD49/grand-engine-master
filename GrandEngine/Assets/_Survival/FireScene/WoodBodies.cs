@@ -148,9 +148,12 @@ namespace GE.Survival.FireScene
             }
             return shrank;
         }
+        // the turn that lays a body along the axis and keeps the side it lies on. Worked out from the axis alone, its side was lost at every wake:
+        // the eight-sided wood stood up on an edge, tipped over onto a flat again and went 1 to 6 cm, each time a stick under it burnt thinner (WoodRollTests)
+        static Quaternion Along(Quaternion now, Vector3 axis) => Quaternion.FromToRotation(now * Vector3.up, axis) * now;
         internal void PoseFromModel(WoodBody b)
         {
-            var axis = b.P.B - b.P.A; var rot = Quaternion.FromToRotation(Vector3.up, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
+            var axis = b.P.B - b.P.A; var rot = Along(b.Rb.rotation, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
             var at = (b.P.A + b.P.B) * 0.5f;
             b.Go.transform.SetPositionAndRotation(at, rot); b.Rb.position = at; b.Rb.rotation = rot;
             if (!b.Rb.isKinematic) { b.Rb.linearVelocity = Vector3.zero; b.Rb.angularVelocity = Vector3.zero; }
@@ -341,7 +344,7 @@ namespace GE.Survival.FireScene
             if (dA <= 0f && dB <= 0f) return;
             FloorHits++;
             a.y += dA; bb.y += dB; var axis = bb - a; float L = axis.magnitude; axis = L > 1e-6f ? axis / L : up;
-            var mid = (a + bb) * 0.5f; rb.position = mid; rb.rotation = Quaternion.FromToRotation(Vector3.up, axis); rb.transform.SetPositionAndRotation(mid, rb.rotation);
+            var mid = (a + bb) * 0.5f; rb.position = mid; rb.rotation = Along(rb.rotation, axis); rb.transform.SetPositionAndRotation(mid, rb.rotation);
             a = mid - axis * h; bb = mid + axis * h;
             for (int k = 0; k < 4; k++) { Contact(rb, a, dA > 0f); Contact(rb, bb, dB > 0f); }
         }
