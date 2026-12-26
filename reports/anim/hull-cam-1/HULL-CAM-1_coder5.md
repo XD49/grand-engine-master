@@ -4,6 +4,31 @@ Branch `survival/hull-cam-1`, made from `survival/sleeper-1` @ `044c93a59`. Seed
 
 ## Weak points first
 
+### Round 6 (27 December): aiming from the left shoulder, and the cause of the hang on seed 1. Probe only, no camera code changed.
+
+r6-1. **Aiming in the hull the shot's line is often stopped by the hull before it reaches the crosshair's point, from both shoulders, and more often from the left.** The gun shoots from the muzzle to the point under the crosshair (`Loop/GunPlay/LoopGun.cs`); in the narrow hull a wall stands in that line. Turns where the line is stopped more than 0.3 m short, of the turns on that shoulder:
+
+| seed | LEFT shoulder | right shoulder |
+|---|---|---|
+| 1 | 0 of 4 | 1 of 12 |
+| 2 | 2 of 5 (up to 5.9 m short, the whole 2 s) | 0 of 11 |
+| 3 | 1 of 5 (0.02 s, 0.4 m short) | 3 of 11 |
+| 4 | 3 of 8 (up to 3.1 m short, the whole 2 s) | 1 of 8 |
+| all | 6 of 22 | 5 of 42 |
+
+   What the director would see in those turns: the crosshair is on a far wall, the shot hits a near wall (`HULL_Nose`, `HULL_Nose_BulkR`) beside him. **This is not the camera's file; `LoopGun.cs` is not mine and I do not know its owner.** I did not fire a shot; the line is read by a ray from the muzzle. Lines A5 are red on all four seeds.
+r6-2. **Seed 4, right shoulder, turn 315: a wall (`HULL_Nose_BulkR`) between his head and the camera for 1.13 s while he aims.** Line A3 right is red there. On the left shoulder: never, 0 of 22 turns.
+r6-3. **Seed 4, left shoulder, turn 337.5: his own body on the crosshair's line for 0.05 s.** Line A4 LEFT red. Elsewhere never; his head comes no nearer than 0.12 of the picture's height to the crosshair.
+r6-4. **The crosshair after a shoulder change is not shown:** the camera did not change shoulder while he aimed in any of 64 turns (A6 ok), so that case never came up.
+r6-5. **Weak in the probe:** the rifle is FORCED into his hands (he is set down at it and takes it); aim by the gate's switch, not the mouse; one view height only (12 deg down); 2 s of aim a turn; one run a seed; at night; no still, no film. The camera was on the left shoulder in 4, 5, 5 and 8 of 16 turns.
+r6-6. **The hang on seed 1: the cause is in the climb code, not the camera and not the animation.** New trace `hull_cam_lines_r5c_seed1.txt`, 8 stops (he reached 2 of 6 ends with both forms):
+   - At every stop the free climber holds a face of 43 to 47 deg (the berm wedge, normal about (-0.7, 0.7, 0.1)), all four limbs planted.
+   - His way does not go up that face. It goes across it: 71 deg to the left of straight into the face (going out, at (-20.4, 16.7, -153.4)) or 109 deg to the right (going in, at (-21.3, 15.8, -153.6)).
+   - So the climber takes his W for a move sideways along the face, finds no face to hold there ("no hold that way", `FreeClimber.cs` `Climb()`, the sideways part), does not walk him off to the side (`FreeClimberSlope.cs` `OffSide()`), and sets the move to nothing. He hangs.
+   - Not shown: why `OffSide()` finds no ground to stand on beside him, with the floor 0.07 to 0.10 m lower 0.4 m ahead; and which key frees him. Handed to Coder 6 (place, seed, trace), by the Lead's ruling. Not mended here.
+r6-7. **Still not run:** a built shelter, a natural overhang.
+
+
 ### Round 5 (27 December): the shoulder rule mended, the walk through the mouth, what stops him (the Lead's order of 26 December). Files `hull_cam_lines_r5_seed1..4.txt`
 
 r5-1. **Mended (`Core/FollowCameraClip.cs`): no shoulder change sooner than the 1.5 s hold after the last one, also when the roof is lost or the keep-in is off (a climb).** It went back to his own shoulder at once. I saw no reason for the exception: a wall beside him outside the roof is handled by the side rule that stood before round 3 (it pulls the camera in toward his head). One line more: the shoulder now also holds once the room rule has eased out; without it the side would have jumped back whole in one frame. New probe line 2d judges it and can go red.
