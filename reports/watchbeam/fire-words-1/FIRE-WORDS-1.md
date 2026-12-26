@@ -52,7 +52,7 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    one fire): **the logs settle by 2 to 9 cm.** Counted again with the wood lying as it lay a second before, the jump is gone (within 1 s); with
    the old wind, or the old state of the wood, it stays. So it is the fire's own rule, very touchy to how logs lie, and not a fault in the count's inputs.
    With dawn just inside those jumps the words would turn twice (a band of 140 s of dawns; worst case back in 3 s); at the dawn shown they turned 0 times.
-   Limits: one fire, one run, wood life x1 and sticks joined (the Checker). Not proved for a gusty night. No more runs for it now (Lead). `facts/flicker_cause_run1.txt` (the jumps are all in this run; the second, `run2.txt`, had none over the 50 s that gets a line).
+   Limits: one fire, one run, wood life x1 and sticks joined (the Checker). Not proved for a gusty night. No more runs for it now (Lead). `facts/flicker_cause_run1.txt` (the jumps are all in this run; the second, `run2.txt`, had none over the 20 s from which the gate writes a line).
     **Proposed against it, not built; the Lead takes both as stand-ins, to be built after the five x3 burns and the fit:**
     (a) it says "Lasts the night" only when the count reaches past dawn by 10 % of the time to dawn, **and never by less than 15 s** (now: 15 s);
     (b) a better word must hold 10 s before it shows; a worse one shows at once.
