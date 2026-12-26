@@ -163,10 +163,12 @@ namespace GE.Survival.OfficeRetest5
             Log("FORCED: the rifle in his hands from the start (ProbeRifleInHand); warmth held at 70 or more and health at 85 or more every frame; the clock set to midday; placed 12 m north of the stop on the line -8 m at each try; no core; frames stepped at a fixed 1/60 s");
             Log("VALID: a try is NOT valid when the walker's Move is 0 while the test holds W (the lost key); it is then run again (at most 3 more per way)");
             Time.captureFramerate = 60;
-            yield return UnderShot();
+            if (only.Contains("0")) yield return UnderShot();
             string[] ways = { "back: S 1 s, the mouse 180 deg, W", "aside: the mouse 90 deg toward the nearest dry ground or ice, W", "Space again and again with W held, up to 15 s" };
+            string only = Environment.GetEnvironmentVariable("STOP72_WAYS") ?? "012";
             for (int w = 0; w < 3 && !dead; w++)
             {
+                if (!only.Contains(w.ToString())) continue;
                 int good = 0, runs = 0;
                 while (good < 3 && runs < 6 && !dead) { runs++; bool ok = false; yield return Try(w, ways[w], v => ok = v); if (ok) good++; }
             }
@@ -272,7 +274,7 @@ namespace GE.Survival.OfficeRetest5
                     phase = "Space taps with W"; int taps = 0; bool up = false;
                     for (ff = 0; ff < 15 * 60; ff++)
                     {
-                        if (ff % 30 == 0) { GateInput.Down(Key.Space); taps++; }
+                        if (ff % 30 == 0) { GateInput.Hold(Key.Space, true); taps++; }
                         if (ff % 30 == 4) GateInput.Hold(Key.Space, false);
                         yield return F(); if (ff > 5 && Lost()) lost = true;
                         if (Vector2.Dot(new Vector2(Me.x - h0.x, Me.z - h0.z), HomeDir(new Vector2(h0.x, h0.z))) >= 3f && !MB.Refused) { up = true; break; }
