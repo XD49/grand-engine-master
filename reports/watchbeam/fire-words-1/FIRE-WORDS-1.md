@@ -18,8 +18,10 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    | day and cold | held at noon, cold held (the gate moves the clock) | run |
    | wood | the camp's logs and the gate's sticks | wreck wood, branches, what he finds |
 
-   So **0.92 and 35 % were fitted to five fires whose wood burns three times as fast as the game's.** Whether they hold at x3 is not known.
-   The five new runs have to be made at x3. The small-fires gate now sets x3 itself, from the camp's settings; its first run was at x1. Joins happened in every FIRE-STATUS and flicker log that was looked at (1 to 5 a run,
+   So **0.92 and 35 % were fitted to five fires whose wood burns three times as fast as the game's.** **The Lead has declared both void** until
+   they are fitted again on five new burns at x3. The fire-status and flicker gate now take the wood life from CampSettings and join no sticks, and
+   are red if that does not take (compiled, not run). Left open: the hull and its roof, the game's own weather and clock. The gate needs a
+   held wind to compare a count with a burn, and a hull stand-in would be a new thing to build. The small-fires gate now sets x3 itself, from the camp's settings; its first run was at x1. Joins happened in every FIRE-STATUS and flicker log that was looked at (1 to 5 a run,
    the first always 6 pieces into 3 bundles).
    The night walks run in Survival_Loop, so they do have the game's values.
 1. **One small fire was counted about 60 % too long.** Night walk, 01:25: a stick was fed, the count said 208 s, the flames were gone after
@@ -51,6 +53,21 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    the old wind, or the old state of the wood, it stays. So it is the fire's own rule, very touchy to how logs lie, and not a fault in the count's inputs.
    With dawn just inside those jumps the words would turn twice (a band of 140 s of dawns; worst case back in 3 s); at the dawn shown they turned 0 times.
    Not proved for a gusty night. No more runs for it now (Lead). `facts/flicker_cause_run1.txt` (one run; a second is under way).
+    **Proposed against it, not built:** (a) it says "Lasts the night" only when the count reaches past dawn by 10 % of the time to dawn (now 15 s);
+    (b) a better word must hold 10 s before it shows; a worse one shows at once. Tried by arithmetic on the four long looks we have (every fifth
+    second kept, wood life x1, so only a first guess); dawns, in seconds of width, at which the words turn twice or more:
+
+    | rule | look 1 | look 2 | look 3 | look 4 |
+    |---|---|---|---|---|
+    | now | 137 | 0 | 8 | 114 |
+    | hold 10 s only | 34 | 0 | 7 | 113 |
+    | hold 60 s only | 31 | 0 | 7 | 105 |
+    | margin 5 % only | 60 | 0 | 0 | 74 |
+    | margin 8 % only | 9 | 0 | 0 | 19 |
+    | **margin 10 % only** | **0** | **0** | **0** | **0** |
+
+    So a waiting time alone does not do it; the margin does. The 10 s is for the "Catching." flash and is a guess, no run tests it.
+    The price: a fire that would last by less than 10 % says "Will not last the night".
 10. **The 70 frames without words and the 0.6 s of "Catching." did not come back** in that run, so their cause is still open.
     Its third look, at a fire near 1 kW, never ran because its count was 0 s.
 

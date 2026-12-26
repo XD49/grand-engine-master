@@ -108,6 +108,9 @@ namespace GE.Survival.Loop.EditorTools
             var wsT = System.Type.GetType("GE.Survival.Camp.WindShelter, GE.Survival.Camp"); var campSet = UnityEditor.AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Survival/Camp/Settings/CampSettings.asset");
             if (wsT == null || !campSet) { Check(false, "the camp's wind rule (Camp/WindShelter) or its settings were not found"); Done(); yield break; }
             var ws = rig.GetComponent(wsT) ?? rig.gameObject.AddComponent(wsT); wsT.GetField("settings").SetValue(ws, campSet);
+            // as in Survival_Loop: wood lasts as the camp sets it (CampRig; the Playground burns it x1) and sticks are not joined
+            float lasts0 = rig.Fire.fuelLastsMul; rig.Fire.fuelLastsMul = (float)campSet.GetType().GetField("fuelLastsMul").GetValue(campSet); var joiner = rig.GetComponent<LoopWood>(); if (joiner) joiner.settings.stickBundles = false;
+            Check(rig.W.Set.fuelLastsMul > 1.5f && (!joiner || !joiner.settings.stickBundles), $"as in the game: wood lasts x{rig.W.Set.fuelLastsMul:0.0} (the Playground's own x{lasts0:0.0}), sticks are not joined");
             const float windWant = 6f; // the night's wind in the world (NightSettings.nightWindMs)
             // the wind held by the gate: a weather kind the night scene does not drive keeps the wind it is given
             void HoldWind(float ms)
