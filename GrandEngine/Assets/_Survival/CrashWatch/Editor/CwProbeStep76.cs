@@ -203,6 +203,15 @@ namespace GE.Survival.CrashWatch.EditorTools
                   Say($"  C/D: waited {Time.time - w0:0.0} game s for a machine; the first patrol came {(pt ? pt.Patrol1AtS : -1f):0.0} s after waking; {Swarm76()}"); }
                 // C2 (the Lead 12-26): a machine in the arc AND far wood under the crosshair: the mend says he swings and hits the machine
                 { var pt = CrashWatchPatrol.I; float half = pt && pt.Gun ? pt.Gun.axeConeDeg * 0.5f : 45f; int valid = 0;
+                  // no tree stands near the camp: FORCED, he is placed 6 m from the standing tree nearest the machine, and the machines come to him
+                  { var m0 = Machine76(); var axe0 = Object.FindAnyObjectByType<WoodAxe>(); WoodAxe.Standing t0 = null; float d0 = 1e9f;
+                    if (m0 != null && axe0) foreach (var t in axe0.Trees) { if (t == null || !t.Go || t.Falling) continue; float d = new Vector2(t.At.x - m0.Value.x, t.At.z - m0.Value.z).magnitude; if (d < d0) { d0 = d; t0 = t; } }
+                    if (t0 != null && d0 > 20f)
+                    { var off = new Vector3(m0.Value.x - t0.At.x, 0f, m0.Value.z - t0.At.z).normalized; var at0 = t0.At + off * 6f; float yaw0 = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
+                      Say($"  C2: the standing tree nearest the machine is {d0:0.0} m from it, at ({t0.At.x:0.0}, {t0.At.z:0.0}): FORCED: he is placed 6 m from that tree, on the machine's side, to let the machines come to him");
+                      yield return Place76(at0, yaw0); float w1 = Time.time; float near = 1e9f;
+                      while (Time.time - w1 < 150f) { var mm = Machine76(); near = mm == null ? 1e9f : new Vector2(mm.Value.x - t0.At.x, mm.Value.z - t0.At.z).magnitude; if (near < 18f) break; yield return null; }
+                      Say($"  C2: waited {Time.time - w1:0.0} game s; the nearest machine is now {near:0.0} m from the tree; {Swarm76()}"); } }
                   for (int a = 0; a < 10 && valid < 3; a++)
                   {
                     var m = Machine76(); if (m == null) { Say("  C2: NO LIVING MACHINE: stopped"); break; }
