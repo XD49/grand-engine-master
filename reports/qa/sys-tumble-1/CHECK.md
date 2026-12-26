@@ -1,4 +1,22 @@
-# Check: SYS-TUMBLE-1, what a tumble down a slope costs (Systems)
+# Check: SYS-TUMBLE-1, the mends (Systems)
+
+**PASS.** All eight notes are mended, on the page and in the picture. The card item can go to the director.
+
+Checked at `c68d2837d`, 27 December, park read to add 480. Only the page, the picture and its script changed. I opened the new picture: it has the left Ctrl row, and it says ways 2 and 3 both fit his yes. Coder 6's mend `e3e52a707` is not in `4ec04a121`, as the page says.
+
+**Still true for whoever builds the link**
+
+- The tumble at (20.2, -229.0) is not read yet. The card says the cost waits for it.
+- The deep water gap is by reading, and must be mended with the link.
+- His yes does not name a push off the slope. With one link the push would cost health too. The card does not tell him that.
+
+Nothing was run.
+
+---
+
+## Older check
+
+### Check: SYS-TUMBLE-1, what a tumble down a slope costs (Systems)
 
 **PASS WITH NOTES.** That a tumble costs health is decided, the code reading holds, and the numbers count again. Notes 1 to 3 should be mended before the card goes to the director.
 
