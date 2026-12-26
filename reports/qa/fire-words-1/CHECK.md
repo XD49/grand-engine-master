@@ -28,6 +28,8 @@ Checked 26 Dec at `634a57461` (`survival/fire-words-1`; the walks ran on `0872d3
 
 **For the Lead:** nothing to decide. The words still stay out of the play branch.
 
+**Update, 26 Dec:** both notes are on the page at `6b410b2f1`. The 27 to 43 % is right too: it stands in the logs' OUT lines (0.270 to 0.426), which I had missed.
+
 ---
 
 ## Older check
