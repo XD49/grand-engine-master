@@ -1,0 +1,21 @@
+# cw30 seed 1: the raw log lines from the taken tree to the first death, and the restarts counted in each log
+
+w1_cw30_before.log = 3c907c0f7 (before WATER-1). w1_cw30_after3.log = 37435edc8 (WATER-1). join9_cw30.log = 343d49fe9 (the join).
+
+## w1_cw30_before.log: 21 restarts
+2026-12-26T13:39:17.079Z|0x941c|WOODFIRE took the thin tree
+2026-12-26T13:39:17.320Z|0x941c|CWPROBE   ok   5: F takes a piece of the felled tree (a thin tree, 2.1 m, 12.9 kg, in his arms)
+2026-12-26T13:39:29.493Z|0x941c|WOODFIRE the machines tore you down
+2026-12-26T13:39:30.466Z|0x941c|CW death: the world stands still; the line reads: You died (the machines tore you down).
+
+## w1_cw30_after3.log: 19 restarts
+2026-12-26T10:50:21.846Z|0x8484|WOODFIRE took the thin tree
+2026-12-26T10:50:22.224Z|0x8484|CWPROBE   ok   5: F takes a piece of the felled tree (a thin tree, 2.1 m, 12.9 kg, in his arms)
+2026-12-26T10:50:38.726Z|0x8484|WOODFIRE you froze
+2026-12-26T10:50:40.320Z|0x8484|CW death: the world stands still; the line reads: You died (you froze).
+
+## join9_cw30.log: 26 restarts
+2026-12-26T22:27:07.149Z|0x7e80|WOODFIRE took the thin tree
+2026-12-26T22:27:07.370Z|0x7e80|CWPROBE   ok   5: F takes a piece of the felled tree (a thin tree, 2.1 m, 12.9 kg, in his arms)
+2026-12-26T22:27:07.962Z|0x7e80|WOODFIRE the machines tore you down
+2026-12-26T22:27:09.003Z|0x7e80|CW death: the world stands still; the line reads: You died (the machines tore you down).
