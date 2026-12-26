@@ -1,4 +1,22 @@
-# Check: PIT-DROP-1, second reading (Coder 2)
+# Check: PIT-DROP-1, a new red after my PASS (Coder 2)
+
+**PASS WITH NOTES. This replaces my PASS.** The mend helps, but bearing -110 is not settled.
+
+Checked at `4fbde0de7` (page only; code still `f779b292b`), 26 Dec: the new line on the page against `tree_end_takes.txt` on `coder4/gates-3` `ec9dbbb1b`. I ran no Unity.
+
+- **With the mend, 2 of Coder 4's 3 runs lit at -110** (6 and 8 s). One did not light in 120 s: hottest part 0.95, no slide, the inner end 0.74 m from the mark.
+- **It looks the same as the fault before the mend:** hot, not lit.
+- **"13 of 13" holds only for the let-gos in those runs.** At -110 they lay 0.45 to 0.61 m from the mark. The page now says so.
+- **Distance alone does not explain it.** 0.72 m lit, 0.74 m did not.
+- The cause is not known.
+
+**For the Lead:** a player's tree at the fire can still stay hot and unlit. Coder 2 asks whether to look for the cause now or after the fire words.
+
+---
+
+## Older check
+
+### Check: PIT-DROP-1, second reading (Coder 2)
 
 **PASS.** All four of my notes are on the page. The new claims match the logs and the code.
 

@@ -1,4 +1,27 @@
-# Check: GATES-3, the dropped-step mend (Coder 4)
+# Check: GATES-3, fourth pass: the tester takes the tree's end (Coder 4)
+
+**PASS WITH NOTES.** The tester's reach is mended: no take was refused as out of reach in four runs. The Loop gate itself is still red, and the page says so first.
+
+Checked at `ec9dbbb1b` on `coder4/gates-3` (code `4ad6f1238`), 26 Dec, park read to add 365: both code changes, `tree_end_takes.txt` against every number on the page, and the game's F code. I ran no Unity.
+
+1. **The upwind side (-110) is a fire fault, not a tester fault.** With Coder 2's mend it lit in 2 of 3 runs. The page says so. Coder 2 has put the red run on the PIT-DROP-1 page too (`4fbde0de7`).
+2. **The cobble fault is in the game, and the player can meet it.** The code confirms it. `WorldHud.cs:297` looks for a cobble only when no wood is aimed at, so the prompt names the tree. `LoopInventory.cs:128` gives F to the cobble when it is nearer the aim. So the prompt can name one thing while F takes another. Nobody is named to mend it.
+3. **The tester's second try now steps over that fault.** The gate can be green with it still there. All four cobbles came at the same place, bearing -110.
+4. **The nearest take was at 0.45 m, not 0.43.** At 0.43 m he aimed at nothing and went to the next side.
+5. **The one-frame press rests on one run**, as the page says.
+
+**Holds up:**
+- Only `LoopGate.cs` changed. The game's 0.95 m reach is the same.
+- 8 refusals: 4 long presses (two each in t2 and t3) and 4 cobbles (one in each run).
+- The axe line is red in all four runs, and so are the slow night frames.
+
+**For the Lead:** who mends the prompt that names the tree while F takes the cobble, and is it before or after the first play?
+
+---
+
+## Older check
+
+### Check: GATES-3, the dropped-step mend (Coder 4)
 
 **PASS.** The double snowfall is mended, and the new test shows it for all four ways a step is dropped. My four page points from the third pass are worked in.
 
