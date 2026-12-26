@@ -1,4 +1,26 @@
-# Check: SYS-SMOKE-1 second version, an indoor fire needs a way out for its smoke
+# Check: SYS-SMOKE-1 third version, an indoor fire needs a way out for its smoke
+
+**PASS.** All seven notes are mended. Two small lines are left. They need no new check.
+
+Checked 26 Dec 2026: `d1154fad0`, the page, the picture and `smoke.py` (run again). Park read to add 429.
+
+1. **Two logs in the back room can be smoky without a storm** (lines 134 and 162). The page says that with the slit two logs are clean except in a storm. That holds on level ground. If the closed end lies uphill, smoke is at his face from about 12 degrees of lean at 2 m behind the wall, and from about 4 degrees at the far end, in calm air. The hull may lean up to 28. Question 7 should say "in a storm, or when the hull leans".
+2. **Weak point 3 is still written for a slit that does not count** (line 10). At twice the smoke the back room with thin wood is smoky only then. With the slit it holds 3.8 times, as the page's own table says.
+
+Holds up:
+- The two numbers that differ from mine are right, and mine were a little too high: 1.3 for the lean-to and 1.6 for the back room.
+- The slit table, the torn gap table and the 51 kW come out of the script.
+- The lean numbers for thin wood are right: 4 degrees without the slit. With it, never at 2 m, and about 13 degrees at the far end.
+- The page says that the slit counting is a pick, names its weak side, and says the 10 cm line is its own.
+- The first night must be run again after any change to the model. That is now on the page.
+
+Not proved: nothing was run in Unity. The seed 1 place is my fit. The fire's side on the other seeds is unknown.
+
+---
+
+## Older check
+
+### Check: SYS-SMOKE-1 second version, an indoor fire needs a way out for its smoke
 
 **PASS WITH NOTES.** All ten points of the first check are answered, and the numbers follow from the script. Notes 1 to 4 should be mended before the director reads it.
 
