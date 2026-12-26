@@ -16,4 +16,4 @@ Checked at `c190d24a6`, 26 Dec, park read to add 429. I recounted all 50 seeds f
 - Rail: 34 lines on 13 seeds steeper, 6 gentler, one reaches 25 %, 179 of 1179 lines at 25 %, no seed's worst grade changes, 6 km over 15 % on the middle seed.
 - First line, weak points first and the picture labels are right.
 
-**Not checked:** the rock share itself, drawn again from the land (my run did not finish in time). "Only 2 of 22" Cliff Tops, "none on 10 seeds" for Knolls and the 9 and 25 m fall of her ground are not in `numbers.json`. Any seed's picture but 1.
+**Not checked:** the rock share on 16 of the 18 seeds. I drew seeds 1 and 5 again from the land, and all 30 places come out the same. "Only 2 of 22" Cliff Tops, "none on 10 seeds" for Knolls and the 9 and 25 m fall of her ground are not in `numbers.json`. Any seed's picture but 1.
