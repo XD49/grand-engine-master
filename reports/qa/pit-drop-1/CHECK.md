@@ -1,0 +1,25 @@
+# Check: PIT-DROP-1, the tree let go at the fire pit (Coder 2)
+
+**PASS WITH NOTES.** The cause is proved, the mend is small, and every tree let go at the fire lit, 13 of 13. The page needs three additions.
+
+Checked at `49741eaa1` (mend `d0b87537f`), 26 Dec, park read to add 345: the diff, the tests, all gate lines, the shelter lines and all three pictures. I ran no Unity.
+
+1. **The mend was used in 11 of the 13 let-gos.** At bearing 110 in runs 1 and 3 there is no "pit drop" line. Those two trees lit without it. The page's "13 of 13" is true for the fire, but only 11 are proof of the mend.
+2. **The deep cut at bearing -110 goes with a tree that did not slide.** Runs 5 and 6 are the only two let-gos with "no slide". Their ends drop most, 0.67 and 0.65 m, and they cut 7.4 and 4.9 cm. They also light last, in 16 and 14 s. The page does not say this. Why they did not slide is not known.
+3. **The mend also touches pieces that already lie still.** `Put` now always calls `Moved`, which makes the fire work out that piece's heat again. Before, a stopped piece skipped it. No fire rule changes, but "no other line changed" is not the whole story.
+4. **One caller is missing from the list.** `CrashWatchRig.cs:637` lays the wreck's wood with a `settle` switch. The piece is new there, so I expect no change. It was not run.
+
+**Holds up:**
+- The three pit tests are red before and green after: 183, then 186 of 188. The two that stay red are the same two.
+- The shelter's gate has 18 OK lines before and after.
+- Both cuts over 5 cm are named on the page with the right numbers. The Lead has ruled the picture is not a bug (add 345).
+- The swing line and the night frames were red before the mend too, in one run.
+- The mend makes fire more dependable, as decided.
+
+**Not proved:**
+- Three clean runs in a row. Three of five finished runs were clean, and in the other two the tester never took the tree.
+- What crashed run 2.
+- The monster dragging awake wood: read, not run.
+- The mend on the play branch. It was tested on `coder4/gates-3`.
+
+**For the Lead:** nothing new. It waits for after the first play, by your order.
