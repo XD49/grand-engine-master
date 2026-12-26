@@ -143,6 +143,8 @@ Lines 10, 13 and 29 are gone. They belonged to the older way of placing a daught
 
 ![The rail on two lands](rail_map.png)
 
+**Some lines seem to stop short of a daughter. That is the drawing only.** Each line ends 60 m outside her rail gate, and that is up to 300 m from her middle, where the mark stands. Her own track goes on from there and is not drawn. A daughter without rail has a black ring.
+
 Seed 8 is one of the three worst lands. Seed 29 is a good one: 27 of the 49 lands give every daughter rail.
 
 | Steepest part of the line | Daughters |
@@ -161,7 +163,7 @@ Seed 8 is one of the three worst lands. Seed 29 is a good one: 27 of the 49 land
 | 4 | 98 | 4 |
 
 - **Seeds 5 and 21 are the worst,** with four daughters without rail. Seed 8 has three, five seeds have two, and fourteen have one.
-- A plain train that climbs 6 % at most reaches only the 219 in the first row.
+- A plain train that climbs 6 % at most reaches only the 219 in the first row. It was 227 before the walking rules were mended, and 220 before the boss order.
 - I did not look for cleverer routes.
 
 ### Without rail, who still runs

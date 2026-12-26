@@ -94,6 +94,7 @@ The director decided: something he can explore is in sight about 60 to 70 % of t
 - **What he passes there is mostly old wrecks.** Three stand near home by rule, the first one 4 to 8 minutes out.
 - **After those, the nearest daughter is his next big sight,** 7 to 12 minutes out. On every seed she is The Cut, and she runs.
 - **Clear day means within 400 m, day fog within 135 m.** A daughter is measured from her wall. Fog is the usual weather, so the fog row is the one to judge by.
+- **Over the whole walk in fog,** 28 % of the walks pass nothing. Before it was 52 %.
 - **In fog the first 15 minutes are still empty on more than half of the walks.** Sound, smoke and tracks must lead him there.
 - Not counted here: the wreck of the start, the old front beside home, and all small things. The front is not decided yet.
 
@@ -103,7 +104,7 @@ The director decided: something he can explore is in sight about 60 to 70 % of t
 
 - **Every one of them lost a landmark that I moved away.** 20 natural ones, 9 nests and 2 rebel bases went from these walks. What came instead stands elsewhere, or early on the walk.
 - **11 of the 25 are the climb,** from home up to the highest ground he reaches on foot. That is 11 of all 49 climbs, but only 14 of the 245 walks outward.
-- **A climb has little room for a landmark.** On the empty stretch only 16 % of the ground within 400 m can take one. On the walks outward it is 42 %. The rest is too steep, a river, ice, or too near a daughter.
+- **A climb has little room for a landmark.** On the empty stretch only 16 % of the ground within 400 m can take one. On the walks outward it is 42 %. Those two are for all walks. Beside the ones that got worse it is 16 % and 26 %. The rest is too steep, a river, ice, or too near a daughter.
 - **My rule does not look at climbs.** Wrecks and nests go where many trips from home run. Few trips go high up, so nothing is sent there.
 
 **The worst one is the climb on seed 36: 49 minutes.** It was 4 minutes before. A hot vent stood on it after 19 minutes, and I moved it. Now nothing comes from minute 21 to the top at minute 70. Half of the steps there are on ground of 49 degrees or steeper, and half need the hands. Only 16 % of the ground beside it could take a landmark.
@@ -120,6 +121,14 @@ The director decided: something he can explore is in sight about 60 to 70 % of t
 | The worst walk | 49 min | 49 min | 49 min | 49 min |
 
 **More wrecks do not mend the worst walk.** It is a climb, and wrecks do not go there.
+
+| Old wrecks | 12 | 24 | 36 | 48 |
+|---|---|---|---|---|
+| Longest stretch, middle climb | 18 min | 15 min | 14 min | 13 min |
+| Climbs with more than 20 min of nothing | 33 % | 31 % | 31 % | 31 % |
+| Longest stretch, middle walk outward | 13 min | 11 min | 9 min | 8 min |
+
+So more wrecks help the middle climb a little, and the long climbs hardly at all.
 
 ## All landmarks on one map
 
@@ -228,7 +237,7 @@ Sources: [Valheim places](https://valheim.weirdgloop.org/w/Point_of_interest), [
 
 1. **Keep 24 daughters.** It fits on every seed but one. 32 does not fit on half the lands. With 16, three walks in ten never meet a patrol.
 2. **Keep the new spread.** The pairs that remain are halved, so they surprise again, and the empty parts are smaller.
-3. **Place 36 old wrecks, not 12.** It brings the middle walk to 10 minutes. 48 adds less than two minutes more. They do little for the climbs. A wreck is also a stop with loot out of the wind, so it is worth the walk.
+3. **Place 36 old wrecks, not 12.** It brings the middle walk to 10 minutes. 48 adds less than two minutes more. They shorten the middle climb from 18 to 14 minutes, but hardly touch the long ones. A wreck is also a stop with loot out of the wind, so it is worth the walk.
 4. **Leave the states at 12, 6 and 6.** If tiers 3 and 4 need a dead one too, they need a third daughter. That would change the split of 14/6/2/2, which the director has decided, so it is his call.
 
 ## Rules I used
