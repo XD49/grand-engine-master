@@ -1,4 +1,34 @@
-# Check: ART-COMPOUND-1, fourth version, with the machine beam of ART-KIT-2 (Art)
+# Check: ART-COMPOUND-1, fifth version: modules that connect by rule (Art)
+
+**PASS WITH NOTES.** What the Lead ordered is there: a rule in plain words, three variants of three stations, three mixed layouts, eye views. Every number I ran comes out. My nine notes on version 4 are mended.
+
+Checked at `33fb5bb9c`, 27 Dec, park read to add 461. I opened the 13 new pictures. I ran `joints.py`, `variants.py`, `compound.py` on seeds 2, 12 and 22, and `count.py 2`. Nothing was run in the game.
+
+1. **"Any two fit in any order" is wider than the rule.** By the page's own table the loading yard has doors at its back only. Product hall, casting hall and melt house must follow each other. Pipe ends are kept only at the loading yard, the breaking yard, the power house and the melt house (`joints.py`, `PIPE`); the table does not name them.
+2. **1,156 door places counts some twice.** 361 of them are the same doors again with a neighbour's work inside. Without the repeats it is 795. No fault in either.
+3. **The test does not cover all seven joints.** It tests the door, the room behind it, the pipe end, and the rail for the loading yard. The hot end, the covered way and the yard hood are not in it. They are only tested when a layout is built.
+4. **The number of blocks that fall is tried at three places on each side, not at all 1,156.** The worst is 12, at loading yard A. That is exactly the limit Art set, so there is no room left there.
+5. **Melt house A breaks the 3 m rule by itself.** `variants.py` finds 26 blocks that hang too far out in it, and none in the other eight variants. The clean-up takes them away later. Weak point 22 gives the clean-up's totals, not that one hand-made module causes some of them. The 7,015 blocks in the table include the 26.
+6. **The states and the fortress are still version 4.** The page says so. Crippled and dead have no picture with the new variants.
+
+## Holds up
+
+- Seeds 2, 12 and 22: variants, stations left out, wall box, blocks, walks (259, 255, 200 m) and cleaned-up blocks (68, 79, 56) are the same. No fault.
+- The three together show all nine variants, as the page says.
+- Seed 2: triangles 223,922 as drawn, 109,708 merged, 215 chunks.
+- All nine variants: size, top, blocks and triangles.
+- The boss room picture now shows the room, its ceiling and its beams.
+- Every fog that was changed is written on the page. The numbers in the scene scripts fit it.
+
+## Not checked
+
+The 40 seeds, the 26 not run again, the 1,629 thrown away, the times, the 26 % seen from a door, the states on seeds 2, 12 and 22.
+
+---
+
+## Older check
+
+### Check: ART-COMPOUND-1, fourth version, with the machine beam of ART-KIT-2 (Art)
 
 **PASS WITH NOTES.** All five things Art asked me to count again come out. One picture does not show what the page says, and changed fog is no longer written on the page.
 
