@@ -1,4 +1,18 @@
-# Check: LD-SOUND-LAND-1, does the 12 km land drain, fit its grid and repeat (Level Designer)
+# Check: LD-SOUND-LAND-1, mended lands (Level Designer)
+
+**PASS WITH NOTES.** The dry holes, home's hollows and the cut coast are gone on all 50 lands by my own count. My five notes are worked in.
+
+Checked at `2ef30f6c1`, 26 Dec, park read to add 397.
+
+1. **"A mended land is a little different" is too small.** About 14 % of the middle land moved by more than 1 m, 31 % on seed 9. Seeds that had no plug changed as much. Details: [LD-DAUGHTERS-24](../ld-daughters-24/CHECK.md), findings 3 and 4.
+
+**Not tested:** the mended land on Mono, two PCs, a built game.
+
+---
+
+## Older check
+
+### Check: LD-SOUND-LAND-1, does the 12 km land drain, fit its grid and repeat (Level Designer)
 
 **PASS WITH NOTES.** The three faults are real and my own count finds the same numbers. The named cause of the .NET and Mono difference is not proved, and one run that bears on it is missing from the page.
 
