@@ -1,4 +1,28 @@
-# Check: LD-LOOK-1, Rock Wall as a third tier 1 landform, and the rail's steepness (Level Designer)
+# Check: LD-LOOK-1, mended after my notes (Level Designer)
+
+**PASS.** All four notes are settled. With Art's real compound, Rock Wall gets its fair share on 39 of 50 seeds, not 45.
+
+Checked at `3c141c040`, 26 Dec, park read to add 433. I recounted every changed number from `numbers.json`, measured the rivers again on the stored lands of seeds 1, 5, 12, 30 and 42, and opened `five.png`. I did not run the compound test again.
+
+1. **The river difference is explained: it was my limit.** I counted rivers that drain 150 ha or more, LD counts from 25 ha. With 25 ha I also get 19 of 19 on my five seeds, with 150 ha 16. My older note should have named the limit. LD's number stands for its own limit, and the page should name it: the README does not say 25 ha.
+2. **Still open, and the page says so:** the rock in his view is not counted for the places that hold Art's compound, and the compound may stand up to 100 m from the counted spot. The Cut and Still Lake are still today's places in this count, so 39 is not the number for all three landforms with real compounds.
+
+**Holds up:**
+- 39 and 39 seeds; 42 and 43 with a fortress allowed; 45 and 45 for the 250 m circle. All 24 fit on 50 and 46 seeds.
+- With 14 / 6 / 2 / 2 the 11 other seeds hold one to four Rock Walls, seed 42 one.
+- Of 217 places 174 hold a compound, 32 only a fortress, 11 neither.
+- A river within 125 m: 211 of 217, 197 of 206 and 119 of 177.
+- Her wall crosses a river bed on 167 of the 174 compounds.
+- Cliff Top: 75 of 394 spots on 13 seeds. No Knolls on 10 seeds. The ground falls 9 m at the middle and 25 m at the steepest tenth.
+- "331 of 1158" is on foundry-rules-1 with its numbers under `rail_250m`.
+
+**Not checked:** "no station stands on a river bed", and the 11 km of today's steep track.
+
+---
+
+## Older check
+
+### Check: LD-LOOK-1, Rock Wall as a third tier 1 landform, and the rail's steepness (Level Designer)
 
 **PASS WITH NOTES.** The split and the rock table match my recount of the stored numbers. But the 250 m of room is now too small for the compound Art has drawn, and the fog claim is wider than the count.
 
