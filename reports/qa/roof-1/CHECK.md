@@ -1,5 +1,9 @@
 # Check: ROOF-1, the hull as a roof over the fire (Coder 2)
 
+**Test read at `2e58fa1c9`, 26 Dec: not run, no verdict.** It can show whether a sleeper is a roof. My sleeper line below is too wide: it holds on level ground only. The box is 3.6 m wide and its bottom is level, set from the height at its middle. Where the ground falls more than 0.1 m, or a fire has melted down into the snow, the wood can lie under the box, and then the sleeper would count. So all sleepers in the world should be asked, not one.
+
+**Read again at `d759f68ec`, 26 Dec: still no verdict, no run yet. Note 1 is mended by reading:** anything with a rigid body or that the gun can hit is no roof. The new run tries a real breaker and a real raider box. The mouth and grid runs now also print the heat the snow takes with and without the roof (note 3). The sleeper box has neither mark, but it starts below the snow (`SwarmSleeper.cs:151`), so wood beside it lies inside the box and a ray from there should not meet it. One case in the same run would show that.
+
 **No verdict yet: the code is read, nothing has run.** The rule fits the director's decision. One fault to mend before the runs: a machine over the fire counts as a roof.
 
 Checked at `71eb0f6e3` on `survival/roof-1`, 26 Dec, park read to add 422. I read all seven changed files, and the hull, the raid machines and the snow ground they touch. It is compiled outside Unity only, says Coder 2.
