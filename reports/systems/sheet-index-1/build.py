@@ -35,6 +35,7 @@ L1=[
 ("Healing from cold food","SYS-STATE-1: 0.2 health a second","The code: 0.4, hot or cold","0.4"),
 ("Pond ice at the shore","SYS-ENV-1 and the ice playground: 6 cm","SYS-ENV-1 on the game's own scene: 7.5 cm","6"),
 ("Matches in one place","SYS-CARRY-1: 50","The loop's code: 20","50, the pack's own list"),
+("The oil can holds","Decided: 10 litres","The older fire scene: 3 litres","10"),
 ("Sticks in one place","Decided: 50","The loop's code: 10","50"),
 ]
 def tb(h,rows): return "| "+" | ".join(h)+" |\n|"+"---|"*len(h)+"\n"+"\n".join("| "+" | ".join(str(x) for x in r)+" |" for r in rows)

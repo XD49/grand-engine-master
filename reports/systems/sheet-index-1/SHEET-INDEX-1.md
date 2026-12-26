@@ -76,7 +76,7 @@ Each row has a table, key, value, unit, source page and mark. Four more columns 
 | `dead.d_makes` | What each of the eight daughters makes, and how much | Asked in SYS-DAUGHTER-1 |
 | `sleeper.back_days` | A raided sleeper comes back, elsewhere, after | That they come back is decided, memory/sleepers-many-and-respawn |
 
-## List 1: two places give it differently (27)
+## List 1: two places give it differently (28)
 
 | Number | One place | The other | What the index holds |
 |---|---|---|---|
@@ -106,6 +106,7 @@ Each row has a table, key, value, unit, source page and mark. Four more columns 
 | Healing from cold food | SYS-STATE-1: 0.2 health a second | The code: 0.4, hot or cold | 0.4 |
 | Pond ice at the shore | SYS-ENV-1 and the ice playground: 6 cm | SYS-ENV-1 on the game's own scene: 7.5 cm | 6 |
 | Matches in one place | SYS-CARRY-1: 50 | The loop's code: 20 | 50, the pack's own list |
+| The oil can holds | Decided: 10 litres | The older fire scene: 3 litres | 10 |
 | Sticks in one place | Decided: 50 | The loop's code: 10 | 50 |
 
 **Names that clash:**
