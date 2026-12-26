@@ -160,7 +160,7 @@ The wall is 7 m high, about four men, and 1 m thick. It follows the stations 7 m
 |---|---|
 | Rail gate | 5 m wide, at the loading yard, always beside the rail |
 | Main gate | 7 m wide between two 12 m towers, with sliding leaves, at the waking house |
-| Low flap | 2 m wide and 1.5 m high, crouch only, at the breaking yard. It is the short way to the heart, 152 to 263 m over 40 seeds. It is the one opening under the 2.4 m rule, and nobody has allowed that yet |
+| Low flap | 2 m wide and 1.5 m high, crouch only, at the breaking yard. It is the short way to the heart on 39 of 40 seeds, 152 to 263 m. On seed 27 a gate is 5 m shorter. It is the one opening under the 2.4 m rule, and nobody has allowed that yet |
 | Slag climb | a slag heap on both sides of the wall behind the melt house. It is not a short way to the heart: no door opens there, so he walks about as far as from a gate. This counts walking only, not climbing the melt house's own 11 m wall |
 | Over the wall | the boss feels a step on any block of the wall, and that calls the raid (Systems). This includes the slag climb |
 | Breach | proposal for a dead daughter only, not drawn |
