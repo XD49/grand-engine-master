@@ -1,0 +1,41 @@
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE the sound gate runs on a fixed step of 1/30 s (the Lead 12-26: at 8 frames a second on a busy PC its one-frame allowances of 0.045 s failed; a test fault, not the game)
+CWPROBE === cw39, seed 1: the raid's sounds (SND-PULSE-2) and the rule 'the blast is the last beat'. Thaw 120 s at full warmth, beats every 22.0 to 3.5 s, blast on, quiet after it 10 s, stun 2 s; proposals switch on, ringing on ===
+CWPROBE   FORCED: he is set down 2.3 m from the core and kept alive and warm; the face is held at 80 C; the thaw is set by the sleeper's gate calls; the take is the gate's held F
+CWPROBE   beats at (s after the thaw was set): 0.03 9.23 16.33 21.73; gaps 9.20 7.10 5.40 ; the blast at 25.83, 4.10 s after the last beat
+CWPROBE   ok   1: the ice came off and the blast came (25.8 s after the thaw was set to 0.80)
+CWPROBE   ok   1: the blast came at the time fixed at beat 4: fixed 4.07 s after that beat, came 4.10 s after it; no beat between (4 beats in all)
+CWPROBE   ok   1: the blast is in the rhythm: the gap before it 4.10 s, the gap before that 5.40 s (never shorter than the last beat's 3.5 s)
+CWPROBE   the thaw was full 1.80 s before the blast: the ice held that long
+CWPROBE   ok   2: with F held (FORCED) from the start to the blast the core did not come out through the ice (taken False, the take's hold reached 0.00 s)
+CWPROBE   ok   3: every beat has its pulse file, the two taking turns, started so the hit lands on the beat: 4 files for 4 beats (file:seconds before the beat: 3:0.000 1:0.218 3:0.118 1:0.227 ; wanted 0.12 for pulse_3, 0.25 for pulse_1, the first on the beat; a frame is 0.033 s), wrong turn 0, wrong start 0
+CWPROBE   ok   3: the core's energy and the endless rise ran (energy said True, rise said True)
+CWPROBE   ok   4: the breath started 3.001 s before the blast (wanted 3.02); the rise, the energy and the world stopped 0.101 s before it (wanted 0.12)
+CWPROBE   ok   5: at the blast the ringing starts (he is within 40 m)
+CWPROBE   ok   5: the pulse goes through the world factor, read at the pulse sources themselves in the 16 s after the blast: a pulse file was playing in 480 frames, in 344 of them the world factor was under 0.5; the most a pulse source stood over the world factor 0.000 (wanted 0.01 at most); the loudest 0.600
+CWPROBE   ok   5: the world is silent 1 s and 7.8 s after the blast (volume 0.00, 0.00); the ringing plays: True
+CWPROBE   ok   5: it comes back muffled: at 10 s volume 0.22 through 1102 Hz; at 14 s volume 1.00, whole
+CWPROBE   ok   6: the beats go on 10.0 s after the blast (quiet 10 s) and the rise comes back with them (it reached 1.00 of full by 16 s)
+CWPROBE   ok   7: after the blast the take works (FORCED: F held): taken True
+CWPROBE still sound_seed1_1_after_the_blast: FORCED: thaw set, face 80 C. After the blast and the take
+CWPROBE   part B: thaw set to 0.975; the blast was fixed 0.03 s later, due in 4.24 s, thaw 0.975
+CWPROBE   ok   8: FORCED: the fire put out 3.14 s before the blast, thaw 0.984: the blast is called off (1 time, the fixed time cleared: True); the breath was playing: False
+CWPROBE   ok   8: 6 s with the fire out: no blast, the ice on, no beat (1 beat in all), the breath silent, the world's volume 1.00
+CWPROBE   ok   8: FORCED: lit again: the first beat plays pulse_3_big on the beat (True), and the blast comes 4.0 s after the lighting (2 beats in all)
+CWPROBE     sound: 46.16 pulse file pulse_3_big started 0.000 s before beat 1
+CWPROBE     sound: 46.16 beat 1 (file turn 1), 4 m away, volume x1.00
+CWPROBE     sound: 46.16 the rise is due 2.7 s after this first beat, in over 6 s
+CWPROBE     sound: 46.16 the energy starts (thaw 0.975), in over 3 s
+CWPROBE     sound: 47.19 the fire is out: the rise fades out in 2 s
+CWPROBE     sound: 48.86 the rise loop starts (it runs on under the beats)
+CWPROBE     sound: 53.29 pulse file pulse_3_big started 0.000 s before beat 1
+CWPROBE     sound: 53.29 beat 2 (file turn 1), 4 m away, volume x1.00
+CWPROBE     sound: 54.26 the breath starts 3.017 s before the blast
+CWPROBE     sound: 57.16 0.117 s before the blast: the rise and the energy stop (0.05 s), the world goes silent
+CWPROBE     sound: 57.29 BLAST core_blast_big, volume x1.00, 5 m away; the ringing starts 0.05 s later, the world silent 8 s
+CWPROBE   ok   9: 2 s after the blast the sound player has the world at 0.00, the gun and the machines at 0.25 through 350 Hz; the listener itself is not touched (1.00), so his gasps stay
+CWPROBE   ok   9: a step now plays at volume 0.00, a shot at 0.15 (a shot is 0.60 in a whole world)
+CWPROBE   ok   9: FORCED death 2 s into the silence: 0.8 real s later the world's sound is whole (world 1.00, gun and machines 1.00, low-pass 0) and the ringing has stopped
+CWPROBE   ok   9: after the restart that came by itself (1 restart) the world's sound is whole: world 1.00, gun and machines 1.00, low-pass 0
+CWPROBE RESULT cw39 seed 1: PASS
+CWPROBE seed 1 done, exit 0
