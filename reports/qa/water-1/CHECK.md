@@ -1,4 +1,37 @@
-# Check: WATER-1 step A, the mends and seed 2 (Coder 4)
+# Check: WATER-1 step A, the six answers and the changed demand (Coder 4)
+
+**PASS WITH NOTES, not ready to merge.** The hanging is mended and shown. The changed demand at the old bank is fair. The old gates are still running.
+
+Checked 26 Dec at `d718c69b5` (game code `1e82b7274`, gate `37435edc8`), park read to add 409: the code and gate changes since `ac76b3526`, both passing logs, the red seed 2 run on `1e82b7274`, the old bank's lines in the earlier red runs, two of the stills. I ran no Unity.
+
+**The question: was it right to change the demand at the old bank?** Yes.
+- The old demand was "ends swimming". He ends in water 0.9 m deep. He swims only from 1.3 m. So it could not go green there, whatever the code did.
+- The printed depths show this on three lines side by side, and the red run's own profile shows the same 0.9 m.
+- The page says that the demand was changed and why, and the red run is kept.
+
+1. **The new demand at that bank catches little.** In the earlier red runs (`8228bc814`, `aa724dad1`) he also got about 22 m on, so "22 m on" would have passed then too. Only the new line "never held for 1 s" could catch the old fault, and it was never run on the old code. The real proof that the hanging is mended is the 3 m drop on seed 2, not this bank.
+2. **The new "held too high" line has a blind spot.** It counts only when his feet are more than 5 cm under the surface. The mend has the same limit (`Walker.cs`, `q.y < level - 0.05f`). If something holds him with his feet at the surface over deep water, he does not slip off and the gate does not see it. No run shows this happening.
+3. **Weak point 9 is too narrow.** It says he stands too high when he drops in at the steep side of an ice edge. The logs show the same at open banks: seed 2 sides 30 and 120 for 0.57 s, seed 1's west bank for 0.50 s.
+4. **The hole at the old bank is deeper than the page says.** The page has "up to 1.6 m deep on his line". The log of the same walk says 2.30 m at the deepest under him.
+5. **For a moment he moves in the water at up to 1.98 m/s.** The page gives 0.8 m/s. The logs print more than that on 6 of 12 sides on seed 1 and on 4 on seed 2, and the page does not mention it. It was the same before this mend. It may be speed carried in from the edge; no line says so.
+
+**My old notes:**
+- 1 (the hanging): settled. On seed 2 he is held for 0.43 s after the drop, then floats at 1.30 m with no key. W away ends at 1.30 m, W toward the edge takes him out. On seed 1 he was not held at all after the drop, so seed 1 does not test the mend there.
+- 2 (the forced start): settled. Only seed 2's sides 60 and 90 are allowed; a third goes red.
+- 3 (the log's words): settled. 10 by himself, 2 put.
+- 4 (the fall rule): mended in the code, as he says. A fall onto the ice's top or onto something over water is not tested, and the page says so.
+- 5 (the wide claim): gone. The logs show four falls the water took on seed 1 and one on seed 2.
+- 6 (the clash with `b9b50e217`): still there, in `CwProbe.cs` only. It merges cleanly into `3c907c0f7`.
+
+**Holds up:** head and camera under water in 0 frames on both seeds; 12 of 12 sides out on both; no health lost; the longest hold 0.63 s on each seed.
+
+**Not proved:** the old gates before and after, the water level test, a fall onto ice or onto something over water, a river, night, a full pack, a log, a sledge, the core in his hands.
+
+---
+
+## Older check
+
+### Check: WATER-1 step A, the mends and seed 2 (Coder 4)
 
 **PASS WITH NOTES, not ready to merge.** The fall mend works and both seeds pass. One of the new mends is not shown to work at the place that needed it, and the old gates are still running.
 
