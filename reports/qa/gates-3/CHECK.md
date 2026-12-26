@@ -1,4 +1,41 @@
-# Check: GATES-3, second pass
+# Check: GATES-3, third pass (Coder 4)
+
+**PASS WITH NOTES.** The burst is mended, and by reading the code no snow is lost when a step is dropped. One small double count stays, as the page says.
+
+Checked at `b68604d95` on `coder4/gates-3` (code `7dced2dfa`), 26 Dec, park read to add 321: the code change since `d7556def4`, the whole of `SnowField.cs`, both log files. I ran no Unity.
+
+**Dropped steps, which you asked about:**
+- **Dropped while it gathers or drifts: counted once.** The fall total rises only when the drift part is done, so catching a row up adds only older snowfall. The step's time then goes to the next step.
+- **Dropped while its marks go out: nothing lost.** All its snow is back in the ground by then. The marks wait and go out later.
+- **Dropped while it puts snow back: that step's snowfall is counted twice.** The total has already risen, and the same time is given to the next step.
+  - The page names only the window move. A world shift, a new wall and a removed wall drop a step the same way.
+  - After those three, the rows not yet put back were right before this job. Now they are caught up too, so they also get it twice.
+  - The size is one step of snowfall, a sixth of a second at normal speed.
+
+**Notes:**
+
+1. **The "after" runs never had land behind him to catch up.** In all three, every window move reads "cells caught up 0". So 0.18 to 0.25 ms is the price of a move with nothing to do. The run on `b189004af` had 625 cells to catch up near him: 0.92 to 1.03 ms. That is the better figure for a move onto land that is behind, and the page does not give it.
+2. **The log has a red drift run that the page leaves out.** With mend 1 alone (`b189004af`) the gate's drift line read 18.93 ms, 349 frames at 2 ms or more. The later runs read 2.61, 1.92 and 1.89. The page should list it, with its cause if known.
+3. **"The night was a little faster each time" holds for the middle frame and the share of slow frames, not for the worst frame.** In run 2 the worst was at night: 516 ms against 178.
+4. **The shift is still not tested with the redraw of the ground pieces** (`GroundChunks`). This is note 4 of my second check. The page says that no game run was timed.
+
+**Holds up:**
+- Both tables match the logs. So do the four older gate runs (1.87 to 1.99) and the 14 to 20 ms for 14,400 cells, about 70 % of it marks.
+- The timed runs are on `56161b61a`. After it only the gate and a test changed, so they count for the final code.
+- Tests: 622, 613 passed, 9 skipped, 0 failed at `7dced2dfa`. The three that failed once are named in the log.
+- The new window test: 0.0000 mm difference, 0 changed points unmarked.
+- The upwind catch is red the same way in all three runs, and 0 errors are logged.
+- The branch joins `0f1b95144` and today's `survival/sleeper-1` (`3c907c0f7`) with no clash.
+
+**Not proved, and the page says so:** the drift line and the slow frames on a quiet PC, the time of a world shift, a long walk, land just loaded.
+
+**For the Lead:** nothing to decide. The upwind catch is with Coder 2 (add 321).
+
+---
+
+## Older check
+
+### Check: GATES-3, second pass
 
 **PASS WITH NOTES.** The world shift is mended, and the test shows it. All my earlier notes are worked in. The gates themselves are still red, and the page says so first.
 
@@ -33,7 +70,7 @@ Checked at `d7556def4` on `coder4/gates-3` (code `64b934dd3`): the code change s
 
 ---
 
-## Older check
+### Older check
 
 ### Check: GATES-3, the Loop gate repairs and the drift marks
 
