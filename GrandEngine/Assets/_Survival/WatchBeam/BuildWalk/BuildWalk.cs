@@ -170,6 +170,7 @@ namespace GE.Survival.WatchBeam
             Loop.GunPlay.LoopGun.GateHold = true; yield return Wait(0.25f); Loop.GunPlay.LoopGun.GateHold = false; yield return Wait(0.5f); Say($"FORCED trigger 0.25 s: {(pat.Gun ? pat.Gun.InMag : -1)} rounds left");
             yield return Go("his place in the hull", R.HullBodyAt, 0.4f, 90f); Look(R.HullFireAt, 25f); yield return Wait(1f); Say($"the hull fire {HullKw():0.0} kW, {R.HullFireWood.Count} pieces"); yield return Still("4_hull_fire"); Count(); RoofMap();
             if (System.Environment.GetCommandLineArgs().Contains("-geMouthFire")) { yield return MouthFire(wf); yield break; }
+            if (System.Environment.GetCommandLineArgs().Contains("-geRoofCost")) { yield return RoofCost(wf); yield break; }
             if (System.Environment.GetCommandLineArgs().Contains("-geGridRoof")) { yield return GridRoof(wf); yield break; }
             int trip = 0; bool prints = false; var fed = new HashSet<WoodPiece>(); { var ca = System.Environment.GetCommandLineArgs(); int fi = System.Array.IndexOf(ca, "-geFeedAt"); if (fi >= 0) feedAt = ca[fi + 1].Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); }
             while (Time.time - play0 < minutes * 60f)
@@ -233,6 +234,22 @@ namespace GE.Survival.WatchBeam
                 var dir = Quaternion.Euler(0f, k == 0 ? -12f : 12f, 0f) * along; var p = wf.W.MakeOf("branch", R.S.wreckWoodCm, R.S.wreckWoodLenM, 0.1f, at, at + dir * R.S.wreckWoodLenM); wf.W.Pieces.Add(p); wf.PlaceAt(p, at, dir, true);
                 for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Heat = 1f; g.Charred = true; g.S = SegState.Burning; p.S[i] = g; }
             }
+        }
+        // what the roof check costs a frame, in the blizzard, a count under way: a big fire in the open, then the same with a lean-to (its own 21 pieces) over it. FORCED: no player lays this
+        IEnumerator RoofCost(WoodFireRig wf)
+        {
+            float t1 = Time.time; while (O.Snow.Weather.Kind != GE.Survival.Snow.WeatherKind.Blizzard && Time.time - t1 < 600f) yield return null; yield return Wait(10f); var roof = wf.SnowRoof; double per = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            var at = On(R.SpawnAt); hfAt = at + Vector3.forward * 0.6f; hfLast.Clear(); hfWas.Clear(); for (int k = 0; k < 8; k++) LayTwo(wf, at + new Vector3(-0.35f + 0.1f * k, 0f, 0.6f), k % 2 == 0 ? Vector3.forward : Vector3.right); yield return Wait(5f);
+            for (int phase = 0; phase < 2; phase++)
+            {
+                if (phase == 1) { var lt = new FireScene.Build.LeanTo(at, 0f, (x, z) => T.Gen.Height(x, z)); foreach (var s in lt.Slots) { var p = wf.W.MakeOf("log", s.MinCm, s.LenM, 0.1f, s.A, s.B); p.Fixed = true; p.Layout(); wf.W.Pieces.Add(p); } yield return Wait(2f); }
+                double sum = 0, worst = 0; int frames = 0, rays0 = roof.Rays, asked0 = roof.Asked, worstRays = 0; float f0 = Time.time;
+                while (Time.time - f0 < 20f) { long a = roof.Ticks; int r = roof.Rays; yield return null; double ms = (roof.Ticks - a) * per; sum += ms; frames++; if (ms > worst) { worst = ms; worstRays = roof.Rays - r; } }
+                int hot = 0, pieces = 0, built = 0; foreach (var p in wf.W.Pieces) { if (p.Fixed) built++; if (p.Held || Flat(p.Mid - at).magnitude > 3f) continue; pieces++; foreach (var g in p.S) if (g.S == SegState.Burning || g.S == SegState.Ember) hot++; }
+                int asked = roof.Asked - asked0; const int N = 20000; var sw = System.Diagnostics.Stopwatch.StartNew(); var here = at + Vector3.up * 0.1f; for (int i = 0; i < N; i++) roof.At(here); double kept = sw.Elapsed.TotalMilliseconds / N;
+                Say(Inv($"ROOFCOST {(phase == 0 ? "a big fire in the open" : "the same fire, a lean-to over it")}: {hot} hot parts in {pieces} pieces near, {built} built of {wf.W.Pieces.Count} in the world; {frames} frames in 20 s; the looks {sum / frames:0.0000} ms a frame on the mean, {worst:0.000} ms in the worst ({worstRays} looks); {roof.Rays - rays0} looks for {asked} askings; an asking answered from the kept ones {kept * 1000:0.000} us, so {asked * kept / frames:0.0000} ms a frame more on the mean"));
+            }
+            Finish(0);
         }
         // the roof he builds in the play: the grid's own floor (GridFloor) over a fire in the open in the blizzard; after 30 s it falls. FORCED: no player builds this
         IEnumerator GridRoof(WoodFireRig wf)

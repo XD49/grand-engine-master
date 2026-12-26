@@ -84,14 +84,15 @@ namespace GE.Survival.FireScene
         readonly System.Collections.Generic.Dictionary<(int, int, int), (float t, bool v)> kept = new System.Collections.Generic.Dictionary<(int, int, int), (float, bool)>();
         public WoodFire Wood; public System.Func<float> Clock = () => Time.time; // the clock: the tests turn it
         const float OverM = 0.3f; // built wood must pass this much higher than the asker (a built piece is no roof for itself)
-        public int Rays { get; private set; } // cast so far (the gates)
+        public int Rays { get; private set; } public int Asked { get; private set; } public long Ticks { get; private set; } // cast so far, asked so far, the time the looks took (the gates)
         public SnowOverhead(Transform player) { him = player; }
         public bool At(Vector3 at)
         {
+            Asked++;
             var k = (Mathf.FloorToInt(at.x / CellM), Mathf.FloorToInt(at.y / CellM), Mathf.FloorToInt(at.z / CellM)); float now = Clock();
             if (kept.TryGetValue(k, out var e) && now - e.t < KeepS) return e.v;
             if (kept.Count > 4096) kept.Clear();
-            bool v = Look(new Vector3((k.Item1 + 0.5f) * CellM, at.y, (k.Item3 + 0.5f) * CellM)); kept[k] = (now, v); return v; // from the square's middle: every part in it has one answer, whoever asks first
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); bool v = Look(new Vector3((k.Item1 + 0.5f) * CellM, at.y, (k.Item3 + 0.5f) * CellM)); Ticks += System.Diagnostics.Stopwatch.GetTimestamp() - t0; kept[k] = (now, v); return v; // from the square's middle: every part in it has one answer, whoever asks first
         }
         bool Look(Vector3 from)
         {

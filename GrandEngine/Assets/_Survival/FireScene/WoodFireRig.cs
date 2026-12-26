@@ -156,6 +156,7 @@ namespace GE.Survival.FireScene
         }
         void OnDestroy() { UnhookShift(); if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
+        public SnowOverhead SnowRoof { get; private set; } // ROOF-1: what keeps the falling snow off the fires
         // ---------------- the start ----------------
         public void Setup()
         {
@@ -165,7 +166,7 @@ namespace GE.Survival.FireScene
             caps.Clear(); draw?.Dispose(); draw = null; slotOf.Clear(); dirtyWood.Clear(); wasInst = false;
             if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
             draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat });
-            W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; W.Overhead = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null) { Wood = W }.At; Matches = startMatches; SceneS = 0f;
+            W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; SnowRoof = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null) { Wood = W }; W.Overhead = SnowRoof.At; Matches = startMatches; SceneS = 0f;
             bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => g.SurfaceHeight(x, z), () => Dragged); bodies.Rest.Hook(bound);
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;
