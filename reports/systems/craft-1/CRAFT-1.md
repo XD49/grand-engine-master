@@ -8,8 +8,9 @@ The numbers are on the tab **Crafting** of the [Balance sheet v1](https://docs.g
 
 ## Weak points
 
-- **There is no chest in the game.** The chest rule can do nothing until someone builds one. Nobody has ordered it, and it has no model and no price.
-- **The chest rule clashes with seven other things.** They stand in one table below, each with my pick.
+- **There is no chest in the survival game.** The chest rule can do nothing until someone builds one, and nobody has ordered it. The old factory game has a grey box that could stand in: `ArtSource/Buildings/Chest/PH_Chest_s0_v01.fbx`.
+- **"Until night" is not true after a small fight.** My hauler visits only the biggest place, with 20 bodies or more. All other loot lies on. See question 5.
+- **The chest rule clashes with nine other things.** They stand in one table below, each with my pick.
 - **Only the clothes can surely be made in the crash world today.** The magazine and the pickaxe need metal, and no place there gives metal. So the first job is a source of metal, not a recipe.
 - **The pickaxe has nothing to open yet.** Stone and coal cannot be mined in the crash world.
 - **I did not check that reeds grow in the crash world.** Without them there is no sledge.
@@ -34,7 +35,8 @@ The numbers are on the tab **Crafting** of the [Balance sheet v1](https://docs.g
 - He does not open the chest or carry anything. He clicks the picture on the bench. (The click is decided)
 - The bench takes from his pack first, then from the ground, then from the chest. (Systems' pick)
 - The 5 m go in a straight line, from the middle of the bench to the middle of the thing. Height counts. (Systems' pick)
-- A chest has 20 places and no weight limit. (Systems' pick, new)
+- A chest has 24 places, no weight limit, and costs 10 sticks. (Systems' pick, from [SYS-CARRY-1](../sys-carry-1/SYS-CARRY-1.md), where it is called the storage box)
+- A crate (the box he can lift, SYS-CARRY-1) counts like a chest while it stands within 5 m. (Systems' pick)
 
 ### What it clashes with
 
@@ -46,6 +48,8 @@ The numbers are on the tab **Crafting** of the [Balance sheet v1](https://docs.g
 | **Co-op: whose chest** | One player can use up what another one saved | All chests belong to everyone. Another player's pack never counts |
 | **Co-op: the same metal twice** | Two players click at once and there is metal for one | The host takes the things at the click, not after the 3 s. The second player's picture turns grey |
 | **Raids** | Raiders break the nearest building. A chest is one, and it may hold everything he owns | Broken, it spills everything on the ground. Nothing is lost by that, and it still counts |
+| **Building** | He was asked about the bench only. On 11 December he spoke of one rule for crafting and building | Building may take from chests too, within 5 m of the piece he sets. Else he carries wood from the chest to the wall |
+| **The ammo box** | The game already has a box he builds, for 2 sticks. It holds only ammunition (`Loop/Grid/GridBuild.cs:26` and `:49`) | It stays its own thing. The bench takes nothing from it. Ammunition is no material |
 | **The hauler at night** | "Loot lies until night" would also clear a pile he laid by his own bench | The hauler takes bodies and what fell from them. It never takes what he put down himself, and never anything in his home |
 
 - **What does not clash:** scavengers never open his chests. My page SYS-DAUGHTER-1 already says so. The director has not said yes to that.
@@ -80,6 +84,7 @@ The crash holds the coat, 4 cloth and 5 powder. So the clothes are always the fi
 
 - Killed machines do not vanish. Their bodies are the loot.
 - The loot lies until night. Then a hauler collects it. Losing the loot is the only cost.
+- My stand-in on top: the hauler visits one place a night, the biggest, and only with 20 bodies or more. So `lies_until` says "hauler comes", not "night".
 - Not answered yet: may scavengers take some of it by day? That stays question 1 on [THE-DEAD-1](../raid-tables-1/THE-DEAD-1.md).
 - Scavenger robots also come for the loot.
 - A taken daughter foundry gives loot and fewer patrols nearby. It may become an outpost.
@@ -111,7 +116,7 @@ Code facts are read from `survival/sleeper-1` at `fbb1c412a`, unless a line says
 
 ## The numbers
 
-He agreed to start with these on 26 December. Row 13 is new and he has not seen it.
+On 26 December he agreed to start with rows 1 to 5 and 9 to 11. **The card did not ask him rows 6, 7, 8, 12, 13 and 14.**
 | # | Number | Stand-in | If it is higher |
 |---|---|---|---|
 | 1 | Powder and metal in a magazine | 1 and 1 | Each raid costs more wreck trips |
@@ -126,7 +131,8 @@ He agreed to start with these on 26 December. Row 13 is new and he has not seen 
 | 10 | How near the bench a material counts, loose or in a chest | 5 m. The game has 4.5 m, for logs only | He sorts less at home |
 | 11 | Seconds to make a thing | 3 | More waiting at the bench |
 | 12 | Wood in the bench | 4 pieces of thin dead wood, as in the crash world today | A later first craft |
-| 13 | Places in one chest | 20, no weight limit | Fewer chests to build |
+| 13 | Places in one chest | 24, no weight limit | Fewer chests to build |
+| 14 | Sticks in one chest | 10 | He sorts by hand for longer |
 
 The weights of the other things follow SYS-CARRY-1 and need no new answer.
 
@@ -137,4 +143,6 @@ Nothing waits for these before the first play.
 1. **Does a chest behind a wall count?** My pick: yes. The weak side: it looks a little like magic.
 2. **When raiders break a chest, does it spill or is everything lost?** My pick: it spills. The weak side: a raid on his home then costs less.
 3. **In co-op, does every chest belong to everyone?** My pick: yes. The weak side: a friend can use up his metal.
-4. **What does a chest cost, and when does he get it?** My pick: only wood, right after the bench, so he never needs to sort by hand. I give no number yet, because the building pieces have no prices.
+4. **Does a chest for 10 sticks with 24 places sound right?** My pick: yes, right after the bench, so he never sorts by hand.
+5. **What happens to the loot of a small fight at night?** The hauler does not come for fewer than 20 bodies. My pick: it lies on, so a small win is never taken from him. The weak side: more bodies lie in the world at once.
+6. **May building take from chests too?** My pick: yes, within 5 m of the piece he sets.

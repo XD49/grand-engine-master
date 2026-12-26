@@ -33,13 +33,14 @@ ITEMS=[
 ("sledge","Sledge","by the bench","",0,"yes","","The bench",IG,"Not a pack item. It stands beside the bench.")]
 DH=["Machine","What it is","Its part","Parts in one body","One body in every","The first one always","The part lies until","From one whole raid","How he gets it","Status of the numbers","Note"]
 DROPS=[
-("small","Small machine","part_small",1,20,"yes","night","=ROUNDDOWN({check.raid_total}/MAX(1,{craft.small_one_in}),0)*{craft.small_count}","Walks over it",S,"Counted, not by chance: the first, then one in every so many. 4 if he killed the first patrol before, 5 if not.","small"),
-("charger","Charger","part_charger",1,1,"yes","night","={craft.charger_count}/MAX(1,{craft.charger_one_in})","Walks over it",S,"One charger comes in a raid today.","charger")]
+("small","Small machine","part_small",1,20,"yes","hauler comes","=ROUNDDOWN({check.raid_total}/MAX(1,{craft.small_one_in}),0)*{craft.small_count}","Walks over it",S,"Counted, not by chance: the first, then one in every so many. 4 if he killed the first patrol before, 5 if not.","small"),
+("charger","Charger","part_charger",1,1,"yes","hauler comes","={craft.charger_count}/MAX(1,{craft.charger_one_in})","Walks over it",S,"One charger comes in a raid today.","charger")]
 # the bench and the chest: name, what it is, unit, number, status, note
 BEN=[
 ("craft.near_m","A material this near the bench counts, loose or in a chest","m",5,S,"He agreed to 5 m to start with, on 26 December. The game has 4.5 m today, and only for logs."),
 ("craft.in_chests","What lies in a chest that near counts too","","yes","decided","Decided on 26 December. No chest exists in the game yet."),
-("craft.chest_places","Places in one chest","places",20,S,"New, Systems' pick. Half a pack. No weight limit, because it stands still.")]
+("craft.chest_places","Places in one chest","places",24,S,"From SYS-CARRY-1. No weight limit, because it stands still. The director has not seen it."),
+("craft.chest_sticks","Sticks in one chest","sticks",10,S,"From SYS-CARRY-1. The director has not seen it.")]
 def draw(ws,put,A,HEAD_F,BLU,GRY,BOX,REF):
     g=A(color="5A6670"); at={}
     def cell(c,v,blue=False,**k):
@@ -68,7 +69,7 @@ def draw(ws,put,A,HEAD_F,BLU,GRY,BOX,REF):
     y=d0+len(DROPS)+1; at["metal"]=f"D{y}"; REF["craft.crash_metal"]=f"'{TAB}'!$D${y}"
     put(ws,f"A{y}","Metal lying in the crashed plane"); cell(f"D{y}",8,True); put(ws,f"J{y}",S,font=A(color="B4500F")); put(ws,f"K{y}","New, Systems' pick. Enough for the pickaxe and four magazines. Today the crash gives none.",font=g); y+=1
     for t in [f'="All four need "&H{i0+2}&" metal. That weighs "&H{i0+2}*D{i0+2}&" of the 500 he carries without slowing."',"The big machine leaves a thing he can wear or use, not only a part. It is left out here, because its own page has it (SYS-BRUTE-1).",
-        "Decided on 26 December: a killed machine does not vanish, its body is the loot, and a hauler collects only at night. The loot lies until night. He said so on 26 December."]: put(ws,f"A{y}",t,font=g); y+=1
+        "Decided on 26 December: a killed machine does not vanish, its body is the loot, and a hauler collects only at night. The loot lies until night. Systems' stand-in: the hauler goes only to the biggest place, with 20 bodies or more. Loot elsewhere lies on."]: put(ws,f"A{y}",t,font=g); y+=1
     y+=1; put(ws,f"A{y}","4. What the bench can reach",font=A(size=12,bold=True)); at["ben"]=y+2
     for c,h in zip("ABCDJK",("Name","What it is","Unit","Number","Status of the number","Note")): put(ws,f"{c}{y+1}",h,HEAD_F,A(bold=True,color="FFFFFF"),True)
     for i,x in enumerate(BEN):

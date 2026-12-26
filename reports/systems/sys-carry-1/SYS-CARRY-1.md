@@ -200,7 +200,7 @@ Items the game does not have yet are included, so the numbers fit together.
 - **The pack always comes along.** So with the sledge he brings home 1291 in one trip, 2.6 times what he can without it.
 - **No bigger bag as gear.** This pack is already big.
 
-**The storage box at home** has 24 places and no weight limit. It costs 10 sticks. The bench and building use what is in boxes within 5 m. One key puts away everything the box already holds. Logs and crates stand beside it.
+**The storage box at home** has 24 places and no weight limit. It costs 10 sticks. The bench uses what is in boxes within 5 m (decided 26 December, [CRAFT-1](../craft-1/CRAFT-1.md)). Building does too, which is my pick. One key puts away everything the box already holds. Logs and crates stand beside it.
 
 ## 7. The three trips at 500
 
@@ -271,5 +271,5 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 **Answered, 12-23:** the limit of 500, 40 places, the rules over 500 with climbing at double stamina, the top at 600, no weight for what he wears and holds, only metal and stone heavy, and loot that stays in a wreck.
 
 **Still open**
-1. **Do the bench and building use what is in boxes within 5 m?** My answer: yes. Else he carries the same things twice, from the box to the bench.
+1. **Does building use what is in boxes within 5 m?** For the bench he said yes on 26 December. My answer for building: yes too. Else he carries the same things twice, from the box to the bench.
 2. **Is the crate the next hauling thing to build?** My answer: yes. Without it, the sledge carries only logs, and coal cannot come home.
