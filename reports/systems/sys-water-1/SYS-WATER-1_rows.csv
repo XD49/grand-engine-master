@@ -1,0 +1,32 @@
+﻿key,what,number,unit,status,note
+water.knee,Knee: below this no push and no full soak,0.28,of his height,"DECIDED rule, stand-in number, director's",0.5 m
+water.waist,Waist: slowest wading. Past it a current can take him off his feet,0.55,of his height,"DECIDED rule, stand-in number, director's",0.99 m
+water.swim_from,Chest: deeper than this he swims,0.72,of his height,"DECIDED rule, stand-in number, director's",1.3 m
+water.stand_from,"Swimming, he stands up again when it is shallower than",0.67,of his height,"STAND-IN, director's","1.21 m. Under the chest on purpose, so he does not flicker between the two"
+water.wade_free,No slowing in water shallower than,0.15,m,"STAND-IN, the game's code",Kept
+water.wade_x,Wading at the waist and deeper: share of his walk,0.35,share,"STAND-IN, the game's code","Share kept. The depth where it is reached moves from 0.8 m to 0.99 m, his waist"
+water.swim_ms,Swimming,0.8,m/s,"STAND-IN, director's",One speed. No fast swim in the first version
+water.swim_stamina,"Swimming costs, each second, moving or not",1.0,stamina,"DECIDED rule, stand-in number, director's",100 s from a full bar. Nothing comes back while he swims
+water.swim_heavy_x,The same with the pack over its limit,2,times,"STAND-IN, director's","As climbing costs double, which is decided. The limit is not in the crash world yet"
+water.under_health,Stamina empty: he goes under and loses each second,12.5,health,"DECIDED rule, stand-in number, director's",8 s from full health
+water.under_ms,"Under, he still moves toward the way he pushes at",0.4,m/s,"STAND-IN, director's","About 3 m in those 8 s. A last chance, not a rescue"
+water.wet_from,In water deeper than this he is fully wet at once,0.28,of his height,"DECIDED rule, stand-in number, director's",Below the knee the game's own rule stays: wet by depth
+water.wet_chill,Soaked: feels colder by,15.0,°C,"STAND-IN, the game's code","Kept. This is wet.chill_c on the States list, not a second number"
+water.flow_k,Flow in m/s = this times the root of the river's slope,14.0,,"STAND-IN, director's",Slope 0.01 gives 1.4 m/s
+water.flow_min,... at least,0.3,m/s,"STAND-IN, director's",A river always moves
+water.flow_max,... at most,3.0,m/s,"STAND-IN, director's",Rapids
+water.flow_edge,At the river's edge the flow is this share of mid-stream,0.3,share,"DECIDED rule, stand-in number, director's",Smooth curve between
+water.mouth_m,Past a river mouth the flow dies out over,12,m,"STAND-IN, director's",Still water has no flow
+water.push_waist,Share of the flow that moves him at the waist,0.5,share,"DECIDED rule, stand-in number, director's","0 at the knee, 1 when he swims, a straight line between"
+water.sweep_ms,"Past the waist, a flow this fast takes him off his feet",1.0,m/s,"DECIDED rule, stand-in number, director's",Slower water only drags
+water.sweep_s,... after this long,1.0,s,"STAND-IN, director's","He staggers first, so he can step back"
+water.let_go_s,At the chest with a log or a core he stops. Pushing on this long lets it go,0.7,s,"DECIDED rule, stand-in number, director's",So he never loses it by one step too many
+water.log_flow,A log floats at this share of the flow,0.9,share,"DECIDED rule, stand-in number, director's",It floats where the water is deeper than half its thickness
+water.body_flow,Dead bodies and dead small machines,0.7,share,"DECIDED rule, stand-in number, director's","They float low, where it is deeper than 0.4 m"
+water.loot_flow,Loot that floats,0.9,share,"DECIDED rule, stand-in number, director's","Wood, reeds, cloth, clothes, crates. Metal, stone, guns, magazines and tins sink where they fall"
+water.small_dies_m,A small machine in water deeper than this goes dark,0.3,m,"STAND-IN, director's",Dies: decided 23 Dec. The depth is mine
+water.big_x,A breaker in water: share of its speed,0.35,share,"STAND-IN, the game's code",Kept. The current does not move it
+water.out_reach_m,A bank or an ice edge he can climb is this near,1.6,m,"STAND-IN, the game's code",From the ice playground
+water.out_high_m,... and no higher over the water than,0.6,m,"STAND-IN, director's",Higher: he must swim along it
+water.out_hold_s,He pushes toward it this long and climbs,0.35,s,"STAND-IN, the game's code",From the ice playground. No key to find
+water.out_safe_s,Ice he has just climbed onto does not crack for,2,s,"STAND-IN, director's",Else he falls in again at once
