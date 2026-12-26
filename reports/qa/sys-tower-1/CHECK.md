@@ -1,4 +1,45 @@
-# Check: SYS-TOWER-1, the scout tower's rules
+# Check: SYS-TOWER-1, round two (Systems)
+
+**PASS WITH NOTES.** The six notes named in the message are mended, and section 6 is counted right on the new places. But the counts of how often he meets a tower assume a lamp that Art has not built.
+
+Checked at `5d00a29dc`, 27 December, park read to add 476. I read the page and both scripts, opened the sheet, and counted section 6 again from Systems' stored results for all 49 lands. I did not run the placement again. Study land, not the game.
+
+1. **64 % and 30 % are for the lamp on the front edge.** The script uses the 15 m blind foot for the new rule (`towers.py`, `inlight`, `NEAR`). Art's lamp today hides 33 to 102 m. Section 6 does not say which lamp it counts. On the Level Designer's 294 walks the stored results have both, with the first rule: 37 against 34 on a clear day, and 9 against 2 in fog. So the fog number leans most on Art moving the lamp. The new rule was never counted with Art's lamp.
+2. **"About one on each such walk" is an average.** 214 of the 588 walks (36 %) meet none. 229 meet one, and 145 meet two to four.
+3. **The 64 % includes towers on daughters.** The lone ones alone are met on 346 walks (59 %), and on 157 (27 %) with the first rule. The question to the director is about both kinds, so the page should give both.
+4. **"Some in low ground" has no number.** 14 of 468 lone towers stand lower than the land round them, on 11 lands. The worst is 59 m below, on seed 3. That works against the page's one sentence, "the enemy holds the high ground".
+5. **The new rule was chosen for the walks it is tested on.** It places towers within 100 m of the shortest walks, then counts those walks. The page says he will not walk exactly like that. On other walks the lone ones light 33 of 294, and 8 in fog.
+6. **Orange has a stronger objection than the page gives.** Question 5 says coloured lights looked wrong to the director. He also said of a coloured light that one "wouldn't understand what it means" (`the-watcher-idea.md`, line 43). That was about the Watcher, so it does not decide this lamp.
+
+## Holds up
+
+- The places are those of `c70b4e339` on all 49 lands, with the same states.
+- Both walk tables: 199 and 95 of 588 with the first rule, 374 and 176 with the new one. Four towers at most.
+- Nearest tower 867, 1,101 and 1,482 m. Not dead: 867, 1,102 and 2,061 m.
+- The states of both kinds, the heights, and the two nearest towers.
+- 35 lands with all 10 lone towers, 14 with 7 to 9. Nearest tower dead on 6 lands. Tiers 3 and 4 without one on a daughter on 19 lands.
+- No lone tower nearer than 902 m to home, 800 m to a daughter or 1,200 m to another lone one.
+- The blind ground table, on flat ground: 85, 67, 23 and 0 %, and 99, 98, 94 and 75 %.
+- The sums: 208 m in 95 s, 3.3 and 6.7 s in the light, 86 to 100 s to attention 20, 0.25 % of the land.
+- My older notes: dead towers dark, fog counted, flashbang 2 s, trees, 1.4 km named as a sum, white not called decided, stair against gear on the list.
+
+## Not checked
+
+- The placement itself was not run again, because it is heavy for this PC.
+- The 84 blocks at the foot.
+- Whether the lamp on an arm works in Art's block tower. Art has not been heard on it in this page.
+- Nothing was run in the game.
+
+## For the Lead
+
+- The open stair or climbing gear is still your choice.
+- Art needs an order if the lamp is to move to the front edge. The fog numbers depend on it.
+
+---
+
+## Older check
+
+### Check: SYS-TOWER-1, the scout tower's rules
 
 **SEND BACK.** The counts are right, but the rules do not fit the tower Art built, and dead towers are counted as if their lamps burned.
 
