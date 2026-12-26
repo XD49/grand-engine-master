@@ -1,4 +1,59 @@
 # GATES-3 (Coder 4, 12-26)
+
+# Third pass: the drift window's burst, and day against night
+Code 7dced2dfa. For the Lead's four points. The older page follows below; where the two differ, this part is right.
+
+## Weak points first
+- **The Loop gate is still red** on the axe, the upwind catch and the night frames.
+- The drift line by the clock: 2.61 ms red, 1.92 and 1.89 green (limit 2). The PC was loaded, 5 to 7 Unity processes. The code before the mend was green in its four runs too (1.87 to 1.99), because the gate did not count the window move.
+- The worst drift frame is now 2.8 to 3.6 ms, not under 2. It is one piece of the drift step itself, with no marks in it. Not traced.
+- **The world shift has no timed run.** The One gate never shifts the world. A test shows its marks go out at most 512 a call; the time in a game is not measured.
+- The window moves the probe caught are the gate's own: he is put 53 to 65 m further on. No long walk was timed.
+- No new stills. After a jump, snow more than 12 m from him is brought up to date with the next step, not at once. In normal play that snow is at most about 1 cm behind. Land just loaded can be further behind; I did not look at that.
+- Three timing tests failed once on the loaded PC. The whole suite then passed: 622 tests, 613 passed, 9 skipped, 0 failed.
+- Read in the code, older, not mended: a window move while a step is putting its snow back can count that step's snowfall twice (a sixth of a second of snow).
+
+## 1. The burst: proved, then spread
+**Cause, from runs:** when the drift window moves, the frame brings the whole new window up to date and marks it. For all 14,400 cells that is 14 to 20 ms, about 70 % of it marks.
+
+Worst drift frame in a run, the window move included (CPU time):
+
+| Run | Before (580e4eb6b) | After (56161b61a) |
+|---|---|---|
+| 1 | 18.8 ms | 3.6 ms |
+| 2 | 5.3 ms | 2.8 ms |
+| 3 | 16.3 ms | 3.0 ms |
+| Worst window move alone | 17.1, 3.6, 14.4 ms | 0.25, 0.18, 0.22 ms |
+
+- **Mend 1:** only the snow within 12 m of him is brought up to date at once. The rest comes row by row with the next drift step, and its marks go out spread with that step's.
+- **Mend 2, a fault I found on the way:** the snowfall clock is stored rounded. Cells that were up to date looked a hair behind, so the whole window was often marked for nothing. That is why "before" jumps between 5 and 19 ms.
+- Marks left by a dropped step or a world shift now go out 512 a frame, not all at once.
+- The snow is the same: 0.0000 mm difference at most in the new test, and no changed point is left unmarked.
+- The drift's frame time in the gate now counts the window move.
+
+## 2. Night frames: the night is not the slow part
+Three more Loop runs. Each reads 45 s by day, then 45 s by night, at the same place by the fire.
+
+| Run | Day: over 50 ms | Night: over 50 ms | Middle frame, day / night | Worst, day / night |
+|---|---|---|---|---|
+| 1 | 43 of 2033 | 22 of 2565 | 18.5 / 16.3 ms | 361 / 110 ms |
+| 2 | 65 of 1797 | 50 of 2208 | 21.1 / 18.1 ms | 178 / 516 ms |
+| 3 | 95 of 1548 | 25 of 1974 | 24.5 / 20.4 ms | 165 / 125 ms |
+
+- Every run was slow by day too, so none of them shows a slow night. The night was a little faster each time.
+- The line stays red on this PC while others run Unity. It needs a quiet PC to say anything about the game.
+
+## 3. Axe swing: Coder 5
+The gate's fault, says Coder 5: he stopped outside the axe's reach. Mended on survival/axe-mix-1-r3 (0f1b95144). It joins this branch with no clash. Here the line stays red until then.
+
+## 4. Upwind catch: Coder 2
+Coder 2 has it. By reading only so far: 0.95 is a cap for wood that no flame or ember touches. Red in all three new runs, the same way.
+
+Output: `burst_runs.txt`, `loop_three_runs_and_tests.txt`.
+
+---
+
+# The first two passes
 Branch `coder4/gates-3`, from `coder4/gates-2`. Off survival/sleeper-1, not merged anywhere.
 **Second pass, after the Checker's notes on abaaae7d9** (`reports/qa/gates-3/CHECK.md` on main). Changed: the world shift, the stuck walk, the corrected lines below.
 
@@ -13,7 +68,7 @@ Game code: `Snow/SnowField.cs`, one line in `Snow/SnowRig.cs`. The rest is gate 
 - **The Loop gate still FAILS**, on three things I was not asked to change:
   - The upwind bearing (-110) does not light (heat 0.95), so the catch is 2 of 3.
   - The axe swing logs 0 contacts. GATES-2 had 1 of 3 good. No cause known.
-  - Night frames over 50 ms: 32 of 1848 in the first run, **457 of 571 in the second** (worst 345 ms). Other Unity processes were running both times. The second run was about 3.3 times slower by day too (147 frames in the axe swing's 5 s, against 513), so its 457 says little about the night.
+  - Night frames over 50 ms: 32 of 1848 in the first run, **457 of 571 in the second** (worst 345 ms). Other Unity processes were running both times. The second run was about 3.3 times slower by day too (147 frames in the axe swing, against 513), so its 457 says little about the night.
 - The repaired Loop gate had two full runs, both on seed 1. The rim read 76 % in both, which the old limit would also have passed.
 - I did not feed the new stick check a sunk stick to see it go red. In the second run one end of the thrown stick lay 3.1 cm above the snow with the other on it, and it passed, as meant.
 - One test of 620 fails (9 are skipped): `CostOfABurningStand` (fire, 0.232 ms in the first pass against a limit of 0.2). The Lead has already moved its limit to 0.45 ms; this branch still has the old 0.2.

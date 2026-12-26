@@ -1,0 +1,554 @@
+########## Loop gate n1, code 7dced2dfa, seed 1
+2026-12-25T23:41:36.467Z|0xb6d4|LOOPA scene written: Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity
+2026-12-25T23:41:54.219Z|0xb6d4|LOOPA ok: the scene is ready in 0 s (land, rigs, fire)
+2026-12-25T23:41:57.842Z|0xb6d4|LOOPA ok: the body is on the player (Body: Mannequin), the grey capsule hidden
+2026-12-25T23:41:57.842Z|0xb6d4|LOOPA ok: the land is the river net, seed 1
+2026-12-25T23:41:57.907Z|0xb6d4|LOOPA ok: home (= the page dot) 1.59 m over its nearest water, 32 m away
+2026-12-25T23:42:00.427Z|0xb6d4|LOOPA ok: WATER-W: ValleyMap.WaterWithin agrees with WaterNear at 3000 / 3000 points (831 with water in reach 1.5/4/12 m); 119 us a call vs 721 us
+2026-12-25T23:42:00.427Z|0xb6d4|LOOPA ok: hands only, but for his matches (CAMP-ANYWHERE-1): kit [], matches 3 of 3
+2026-12-25T23:42:00.428Z|0xb6d4|LOOPA ok: the starter fire is alive: 4.6 kW
+2026-12-25T23:42:00.428Z|0xb6d4|LOOPA ok: the loop's own burnt patch is off in this scene (burntCount 0); the camp places it
+2026-12-25T23:42:00.429Z|0xb6d4|LOOPA ok: burnt patch 3 of 3, flagged, 9.7-12.5 m past the fire (asked 6-15)
+2026-12-25T23:42:00.429Z|0xb6d4|LOOPA ok: the forest holds 3 burnt trees (no leftover from an earlier plant; camp planted 2x)
+2026-12-25T23:42:00.430Z|0xb6d4|LOOPA ok: thin dead trees 6 of 6, nearest 31 m from the fire
+2026-12-25T23:42:00.433Z|0xb6d4|LOOPA ok: big trees 2 of 2, 21 / 35 m from the fire (asked 20 / 35 +-3; 30 cm butt)
+2026-12-25T23:42:00.433Z|0xb6d4|LOOPA ok: by home: 7 stones/reeds, furthest 25 m from home
+2026-12-25T23:42:00.439Z|0xb6d4|LOOPA ok: the camp on the land side: 19 of 19 things reached from home with no water crossed (land side -10 deg, dry 160 m)
+2026-12-25T23:42:00.439Z|0xb6d4|LOOPA ok: dead stand trees 22 of 22
+2026-12-25T23:42:00.440Z|0xb6d4|LOOPA ok: TIER-0: a thin dead tree lies whole by the fire: trunk 11 cm x 4.0 m, 18 kg, 7.5-7.8 m from the fire
+2026-12-25T23:42:00.442Z|0xb6d4|LOOPA ok: TIER-0: cobbles by the fire at 2.7 / 4.6 / 5.7 m
+2026-12-25T23:42:00.442Z|0xb6d4|LOOPA tier 0: 12 sticks and kindling pieces within 10 m of the fire
+2026-12-25T23:42:00.509Z|0xb6d4|LOOPA still 01t_tier0_lying_tree: seed 1: the thin dead tree lying by the fire, cobbles near
+2026-12-25T23:42:00.509Z|0xb6d4|LOOPA camp: fire 2.6 m from the player, burnt 10-13 m, snags 31,36,42,48,54,60 m, stand 22
+2026-12-25T23:42:00.515Z|0xb6d4|LOOPA probe ray: Terrain1b/World/Ring skirts [MeshRenderer] mat SurvivalGround at 0 m, size 288.0x31.2x288.0, centre (16.00, 8.09, -144.00)
+2026-12-25T23:42:00.515Z|0xb6d4|LOOPA probe ray: Terrain1b/World/Far land/Far in [MeshRenderer] mat SurvivalGround at 0 m, size 128.0x28.5x128.0, centre (64.00, 11.21, -192.00)
+2026-12-25T23:42:00.515Z|0xb6d4|LOOPA probe ray: Terrain1b/World/Ground/Chunk 8,7 [MeshRenderer] mat SurvivalGround at 0 m, size 32.0x12.1x32.0, centre (16.00, 19.13, -144.00)
+2026-12-25T23:42:00.516Z|0xb6d4|LOOPA probe ray: Terrain1b/World/River (stand-in) [MeshRenderer] mat Universal Render Pipeline/Lit at 0 m, size 1873.0x120.6x1341.0, centre (18.50, 1.38, -286.50)
+2026-12-25T23:42:00.516Z|0xb6d4|LOOPA probe ray: Terrain1b/Camera/day fog veil [MeshRenderer] mat day fog veil at 0 m, size 1410143.0x1255574.0x1202829.0, centre (5.83, 19.73, -127.93)
+2026-12-25T23:42:00.516Z|0xb6d4|LOOPA probe ray: OneRig/Wind streaks (snow ladder) [ParticleSystemRenderer] mat Wind streaks (snow ladder) (lit) at 0 m, size 36.4x16.7x37.5, centre (7.91, 20.09, -132.43)
+2026-12-25T23:42:00.516Z|0xb6d4|LOOPA probe ray: WoodFireRig/Quench/Smoke [ParticleSystemRenderer] mat Universal Render Pipeline/Particles/Unlit at 0 m, size 6.4x4.2x5.1, centre (7.16, 18.48, -127.70)
+2026-12-25T23:42:00.516Z|0xb6d4|LOOPA probe ray: WoodFireRig/Wood fire/Wood fire 0/Smoke [ParticleSystemRenderer] mat GE/ParticleVeil at 0 m, size 12.3x14.8x13.8, centre (8.09, 19.61, -129.20)
+2026-12-25T23:42:00.516Z|0xb6d4|LOOPA probe ray: WoodFireRig/Wood fire/Wood fire 0/Steam [ParticleSystemRenderer] mat GE/ParticleVeil at 0 m, size 11.8x11.7x11.9, centre (7.98, 21.44, -128.29)
+2026-12-25T23:42:00.517Z|0xb6d4|LOOPA probe ray: WoodFireRig/Quench/Steam [ParticleSystemRenderer] mat Universal Render Pipeline/Particles/Unlit at 0 m, size 4.4x4.4x4.4, centre (7.34, 19.35, -128.03)
+2026-12-25T23:42:00.517Z|0xb6d4|LOOPA probe ray: Terrain1b/World/Far land/Far in [MeshRenderer] mat SurvivalGround at 123 m, size 128.0x117.5x128.0, centre (192.00, 55.69, -192.00)
+2026-12-25T23:42:00.517Z|0xb6d4|LOOPA probe ray: Terrain1b/World/Far land/Far in [MeshRenderer] mat SurvivalGround at 400 m, size 128.0x135.0x128.0, centre (448.00, 80.00, -320.00)
+2026-12-25T23:42:00.573Z|0xb6d4|LOOPA still 01_start: seed 1: the start, a dying fire (4.6 kW), hands only
+2026-12-25T23:42:00.575Z|0xb6d4|LOOPA ok: FOG: the two-part day fog is on (found)
+2026-12-25T23:42:00.575Z|0xb6d4|LOOPA ok: FOG: the far land fogs out all the way outside a lift
+2026-12-25T23:42:00.576Z|0xb6d4|LOOPA fog live now: drift 0.07, lift 0.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 218 m, cap 0.980; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 58.8 %, 200 m 98.1 %
+2026-12-25T23:42:00.680Z|0xb6d4|LOOPA fog low drift: drift 0.00, lift 0.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 180 m, cap 0.980; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 58.8 %, 200 m 98.1 %
+2026-12-25T23:42:00.681Z|0xb6d4|LOOPA ok: FOG (site): near things readable to 60 m (27 % at 60 m)
+2026-12-25T23:42:00.681Z|0xb6d4|LOOPA ok: FOG (site): the haze closes at the far land's edge, not before: 98.7 % at 425 m, 100.0 % at 850 m
+2026-12-25T23:42:00.720Z|0xb6d4|LOOPA still 01f_fog_low_drift: seed 1: day fog, the tail at its nearest (180 m)
+2026-12-25T23:42:00.777Z|0xb6d4|LOOPA fog high drift: drift 1.00, lift 0.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 750 m, cap 0.980; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 58.8 %, 200 m 98.1 %
+2026-12-25T23:42:00.819Z|0xb6d4|LOOPA still 01g_fog_tail_far: seed 1: day fog, the tail far out (750 m)
+2026-12-25T23:42:00.874Z|0xb6d4|LOOPA fog forced lift: drift 1.00, lift 1.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 4500 m, cap 0.930; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 59.4 %, 200 m 93.2 %
+2026-12-25T23:42:00.875Z|0xb6d4|LOOPA ok: FOG: a lift runs the tail past the far land (4500 m, cap 0.930, far land fog share 0.00)
+2026-12-25T23:42:00.915Z|0xb6d4|LOOPA still 01m_toward_mountains: seed 1: a lift toward the highest far land (320 deg, 343 m above the camp at 1.5 km)
+2026-12-25T23:42:00.964Z|0xb6d4|LOOPA fog: this day's lift at 313 s into the cycle
+2026-12-25T23:42:01.001Z|0xb6d4|LOOPA still 01h_fog_normal: seed 1: day fog as it is now (drift 0.07)
+2026-12-25T23:42:01.042Z|0xb6d4|LOOPA still 02_camp_from_above: seed 1: the camp, burnt patch upwind 10-13 m, snags out to 60 m
+2026-12-25T23:42:01.049Z|0xb6d4|LOOPA ok: no item hangs in the air within 120 m of home (67 looked at)
+2026-12-25T23:42:01.050Z|0xb6d4|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.4 m up, 5.5x2.3x5.2, 16 m from the fire
+2026-12-25T23:42:01.050Z|0xb6d4|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.3 m up, 4.8x2.2x4.9, 23 m from the fire
+2026-12-25T23:42:01.052Z|0xb6d4|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.5 m up, 4.8x2.5x3.7, 12 m from the fire
+2026-12-25T23:42:01.052Z|0xb6d4|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.4 m up, 5.0x2.4x5.4, 24 m from the fire
+2026-12-25T23:42:01.053Z|0xb6d4|LOOPA probe hang: Terrain1b/Player/Breath (COLD-1) [ParticleSystemRenderer] 1.1 m up, 0.8x0.9x0.8, 2 m from the fire
+2026-12-25T23:42:01.131Z|0xb6d4|LOOPA still 02b_burnt_patch: seed 1: the burnt patch from behind the fire, eye height
+2026-12-25T23:42:04.212Z|0xb6d4|LOOPA walk round the bank: 11.2 m straight, 12.4 m round, 3 legs
+2026-12-25T23:42:10.039Z|0xb6d4|LOOPA play: at the burnt tree, 1.65 m from the bark
+2026-12-25T23:42:28.512Z|0xb6d4|LOOPA ok: PLAY: a burnt tree of the camp broken by the held strike through the aim (18 s, 12 strikes)
+2026-12-25T23:42:33.780Z|0xb6d4|LOOPA pick: #337 stick 2.0 cm x 0.70 m, 0.11 kg, 1.8 m from him: aimed True, F took True, arms 1 (0.1 kg), aimed at #337
+2026-12-25T23:42:35.598Z|0xb6d4|LOOPA pick: #338 stick 2.0 cm x 0.70 m, 0.11 kg, 1.2 m from him: aimed False, F took False, arms 1 (0.1 kg), aimed at #336
+2026-12-25T23:42:37.332Z|0xb6d4|LOOPA ok: PLAY: 1 of 2 broken pieces taken into the arms by crosshair + F
+2026-12-25T23:42:37.345Z|0xb6d4|LOOPA walk round the bank: 9.6 m straight, 11.9 m round, 3 legs; the place itself is 0.6 m inside the bank's keep-out
+2026-12-25T23:42:45.189Z|0xb6d4|LOOPA feed: before Q the crosshair point is 0.81 m from the nearest burning group's middle (Q feeds within 1.6 m; 1 burning groups; pitch 39), 0.62 m from the fire centre
+2026-12-25T23:42:45.190Z|0xb6d4|LOOPA feed: fire at feeding: 2 pieces within 1 m (2 hot), 0.28 kg; slope 5 deg, snow 0 cm; wind toward (0.17,-0.98) 1.2 m/s, the lay point is -148 deg off downwind of the centre (0.62 m)
+2026-12-25T23:42:45.194Z|0xb6d4|LOOPA feed: piece #337 stick 2.0 cm x 0.70 m, 0.11 kg, wet 0.11: mid 0.29 m from the fire centre, 0.13 m from the nearest hot piece, 0.11 m over the ground, hot at laying False
+2026-12-25T23:43:45.208Z|0xb6d4|LOOPA feed: kW 0s 5.4, 5s 8.8, 10s 8.6, 20s 8.4, 30s 8.2, 60s 7.4 (before 5.4); wind at the fire 1.2 m/s; caught: #337 3.8 s
+2026-12-25T23:43:45.208Z|0xb6d4|LOOPA ok: PLAY: crosshair on the fire, Q held: 1 pieces laid on it, the fire 5.4 -> peak 8.8 kW in 60 s
+2026-12-25T23:43:49.421Z|0xb6d4|LOOPA walk round the bank: 1.9 m straight, 1.8 m round, 1 legs; the place itself is 0.6 m inside the bank's keep-out
+2026-12-25T23:43:53.162Z|0xb6d4|LOOPA ok: PLAY: walked to the stones (3 m from the fire) and back in 8 s
+2026-12-25T23:43:55.288Z|0xb6d4|LOOPA real: B -> pack open, cursor None; the BENCH row at (1148,383) of 1920x1080
+2026-12-25T23:43:55.471Z|0xb6d4|LOOPA real: click on BENCH -> placing True, pack shut, cursor Locked, note "left mouse or F: set the bench here"
+2026-12-25T23:43:55.472Z|0xb6d4|LOOPA ok: REAL: B opens the pack and a left click on the BENCH row starts the ghost
+2026-12-25T23:44:03.617Z|0xb6d4|LOOPA ok: REAL: the note "left mouse or F: set the bench here" on screen while the ghost is up (8.0 of 8 s)
+2026-12-25T23:44:03.787Z|0xb6d4|LOOPA real: a left click on the world while placing -> set True (the ghost at 2.6 m)
+2026-12-25T23:44:03.788Z|0xb6d4|LOOPA ok: REAL: a left click on the world sets the bench ghost
+2026-12-25T23:44:03.788Z|0xb6d4|LOOPA ok: REAL: the bench ghost set by the click (2.6 m ahead, 0 cm off the snow top)
+2026-12-25T23:44:03.830Z|0xb6d4|LOOPA still 05_bench_ghost: seed 1: the bench ghost set by real input
+2026-12-25T23:44:50.827Z|0xb6d4|LOOPA real feed: stick #61 2.0 cm in the hand, crosshair 0.84 m from the fire, Q held by the keyboard: fed 1, held False, 0.35 m from the fire centre, hot True; fire 6.9 -> peak 9.8 kW in 45 s
+2026-12-25T23:44:50.827Z|0xb6d4|LOOPA ok: REAL: a stick laid on the fire by Q held on the keyboard, and it caught (fed 1, hot True, 6.9 -> 9.8 kW)
+2026-12-25T23:44:50.876Z|0xb6d4|LOOPA still 05b_real_feed: seed 1: a stick fed by Q held (real keys)
+2026-12-25T23:44:56.172Z|0xb6d4|LOOPA real: twig #59 1.0 cm x 0.57 m set down (Q): held False, its bottom 0 cm and its top 1 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+2026-12-25T23:44:56.172Z|0xb6d4|LOOPA ok: REAL: the twig set down (Q) rests on the snow: its ends -0.3 and -0.3 cm over the snow under them (-3 at least), the closest point along it -0.3 cm (3 at most)
+2026-12-25T23:44:56.221Z|0xb6d4|LOOPA still 06_stick_set_down: seed 1: the twig set down (Q), bottom 0 cm against the snow top
+2026-12-25T23:45:01.512Z|0xb6d4|LOOPA real: stick #64 2.0 cm x 0.77 m thrown (G): held False, its bottom -1 cm and its top 3 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+2026-12-25T23:45:01.512Z|0xb6d4|LOOPA ok: REAL: the stick thrown (G) rests on the snow: its ends 0.2 and 0.2 cm over the snow under them (-3 at least), the closest point along it 0.2 cm (3 at most)
+2026-12-25T23:45:01.570Z|0xb6d4|LOOPA still 07_stick_thrown: seed 1: the stick thrown (G), bottom -1 cm against the snow top
+2026-12-25T23:45:01.605Z|0xb6d4|LOOPA ok: SWING: the swing, the pack, the bench and the trees are on the rig (True/True/True/True)
+2026-12-25T23:45:01.625Z|0xb6d4|LOOPA walk round the bank: 12.6 m straight, 15.7 m round, 3 legs
+2026-12-25T23:45:15.177Z|0xb6d4|LOOPA swing fist, real mouse held 5 s: 0 strikes, 0 contacts; the editor unfocused 458 of 458 frames
+2026-12-25T23:45:15.177Z|0xb6d4|LOOPA swing: the held mouse was NOT counted (LoopRig needs the editor focused): the gate holds the strike instead, for the pose check
+2026-12-25T23:45:20.185Z|0xb6d4|LOOPA ok: SWING fist: a held real mouse swings (0 contacts) or the editor was unfocused (458 frames)
+2026-12-25T23:45:20.186Z|0xb6d4|LOOPA ok: SWING fist on a burnt tree: 2 of 2 contacts at the fist fully out (95 deg): 95/95deg 1.45m 95/95deg 1.44m
+2026-12-25T23:45:20.710Z|0xb6d4|LOOPA ok: SWING axe: given and picked by its bar key (2): in the hand
+2026-12-25T23:45:40.809Z|0xb6d4|LOOPA swing axe, real mouse held: 0 contacts, tree 15 cm falling False; unfocused 284 of 284 frames
+2026-12-25T23:45:40.809Z|0xb6d4|LOOPA NOT: SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+2026-12-25T23:45:44.077Z|0xb6d4|LOOPA ok: STONE: tap Q with a cobble in the hand puts one down 2.00 m ahead, bottom -5.8 cm / top +16.6 cm against the (undented) snow top, sat in a 6.0 cm dent, 0 left (was 1)
+2026-12-25T23:45:44.130Z|0xb6d4|LOOPA still 09_stone_put_down: seed 1: a cobble put down with Q on the snow top
+2026-12-25T23:45:44.241Z|0xb6d4|LOOPA pit before walking: pit r 0.90 m (6.0 kW, 226 s): 10 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+2026-12-25T23:45:44.241Z|0xb6d4|LOOPA ok: PIT: no snow left in the pit's middle
+2026-12-25T23:45:44.242Z|0xb6d4|LOOPA rim: pitRimM 1.0 m, snow outside 34 cm, biggest step between 0.5 m neighbours 26 cm (76 % of it)
+2026-12-25T23:45:44.242Z|0xb6d4|LOOPA ok: SOFT-RIM: no full-depth step at the pit edge: biggest 26 cm of 34 cm
+2026-12-25T23:45:44.297Z|0xb6d4|LOOPA still 08a_melt_pit_3min: seed 1: the melt pit after 226 s at 6.0 kW, r 0.90 m
+2026-12-25T23:45:44.529Z|0xb6d4|LOOPA still 08b_pit_noon: seed 1: the pit floor, _noon (bare day share 0.00)
+2026-12-25T23:45:44.708Z|0xb6d4|LOOPA still 08c_pit_low_sun: seed 1: the pit floor, _low_sun (bare day share 0.00)
+2026-12-25T23:45:44.860Z|0xb6d4|LOOPA PIT-LIGHT: the day lift on bare ground 0.00 (Lead 12-17: Night1's soil is the target, 0 allowed)
+2026-12-25T23:45:44.860Z|0xb6d4|LOOPA pit: outside it the snow 24 cm, cover 1.00, bare colour RGBA(0.660, 0.600, 0.530, 1.000)
+2026-12-25T23:45:44.902Z|0xb6d4|LOOPA walk round the bank: 28.2 m straight, 30.4 m round, 3 legs; the place itself is 0.5 m inside the bank's keep-out
+2026-12-25T23:46:03.237Z|0xb6d4|LOOPA walk round the bank: 4.9 m straight, 4.6 m round, 1 legs; the place itself is 0.5 m inside the bank's keep-out
+2026-12-25T23:46:05.510Z|0xb6d4|LOOPA walk round the bank: 3.1 m straight, 3.2 m round, 1 legs; the place itself is 0.5 m inside the bank's keep-out
+2026-12-25T23:46:06.775Z|0xb6d4|LOOPA pit after walking through it twice: pit r 0.91 m (5.4 kW, 249 s): 10 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53); footprints pressed 0
+2026-12-25T23:46:06.822Z|0xb6d4|LOOPA still 08_melt_pit: seed 1: the melt pit, r 0.9 m
+2026-12-25T23:46:06.956Z|0xb6d4|LOOPA still 01p_plain_body: PLAIN-BODY: the player's body by the fire (its grey 0.8, matte: the Lead's pick)
+2026-12-25T23:46:06.999Z|0xb6d4|LOOPA still 01q_plain_body_light: PLAIN-BODY at grey 0.8 (compare)
+2026-12-25T23:49:07.264Z|0xb6d4|LOOPA catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 5.5 kW at the push
+2026-12-25T23:49:09.322Z|0xb6d4|LOOPA catch [0]: tree 11 cm x 4.0 m at 6.0 m, bearing -10; pit r 1.00; camp 4.80 kW; hot wood: stick B 0.33 m dy +0.05; stick B 0.00 m dy +0.02; stick B 0.33 m dy -0.02; stick B 0.10 m dy +0.06; 
+2026-12-25T23:49:09.361Z|0xb6d4|LOOPA walk round the bank: 7.7 m straight, 11.5 m round, 3 legs
+2026-12-25T23:49:15.967Z|0xb6d4|LOOPA catch take [0]: body 1.74 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:49:17.056Z|0xb6d4|LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:49:17.880Z|0xb6d4|LOOPA catch take [-30]: body 1.47 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:49:19.037Z|0xb6d4|LOOPA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:49:20.640Z|0xb6d4|LOOPA catch take [-60]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:49:22.259Z|0xb6d4|LOOPA catch take [90]: body 1.00 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:49:24.134Z|0xb6d4|LOOPA catch take [-90]: body 0.90 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:49:24.422Z|0xb6d4|LOOPA walk round the bank: 3.9 m straight, 3.6 m round, 1 legs; the place itself is 0.9 m inside the bank's keep-out
+2026-12-25T23:49:29.562Z|0xb6d4|LOOPA catch take [0]: body 0.90 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:49:36.446Z|0xb6d4|LOOPA catch push: 3.1 s, inner end 0.51 m from the mark (stop at 0.63), body 3.91 m, still dragged True
+2026-12-25T23:49:49.267Z|0xb6d4|LOOPA ok: CATCH [0]: 4 sticks fed first (17.3 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.51 m from the mark at the let-go, 0.15 m after (slid 0.49 m onto the hot wood), camp 16.74 kW
+2026-12-25T23:49:51.382Z|0xb6d4|LOOPA catch [110]: tree 11 cm x 4.0 m at 6.0 m, bearing 100; pit r 1.07; camp 4.80 kW; hot wood: stick B 0.33 m dy +0.05; stick B 0.01 m dy +0.02; stick B 0.33 m dy -0.02; stick B 0.10 m dy +0.06; 
+2026-12-25T23:49:55.536Z|0xb6d4|LOOPA catch take [0]: body 1.73 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:49:56.723Z|0xb6d4|LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:49:57.739Z|0xb6d4|LOOPA catch take [-30]: body 1.46 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:49:58.980Z|0xb6d4|LOOPA catch take [60]: body 1.33 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:00.890Z|0xb6d4|LOOPA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:02.723Z|0xb6d4|LOOPA catch take [90]: body 1.01 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:04.859Z|0xb6d4|LOOPA catch take [-90]: body 0.87 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:11.851Z|0xb6d4|LOOPA catch take [0]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:17.945Z|0xb6d4|LOOPA catch push: 3.3 s, inner end 0.59 m from the mark (stop at 0.67), body 3.99 m, still dragged True
+2026-12-25T23:50:31.369Z|0xb6d4|LOOPA ok: CATCH [110]: 4 sticks fed first (17.4 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.59 m from the mark at the let-go, 0.14 m after (slid 0.57 m onto the hot wood), camp 16.76 kW
+2026-12-25T23:50:33.456Z|0xb6d4|LOOPA catch [-110]: tree 11 cm x 4.0 m at 6.0 m, bearing -120; pit r 1.14; camp 4.82 kW; hot wood: stick B 0.33 m dy +0.05; stick B 0.00 m dy +0.02; stick B 0.33 m dy -0.02; stick B 0.08 m dy +0.06; 
+2026-12-25T23:50:33.485Z|0xb6d4|LOOPA walk round the bank: 11.0 m straight, 11.8 m round, 2 legs
+2026-12-25T23:50:40.574Z|0xb6d4|LOOPA catch take [0]: body 1.18 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:41.268Z|0xb6d4|LOOPA catch take [30]: body 1.18 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:42.380Z|0xb6d4|LOOPA catch take [-30]: body 1.22 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:43.657Z|0xb6d4|LOOPA catch take [60]: body 1.23 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:45.402Z|0xb6d4|LOOPA catch take [-60]: body 1.10 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:47.196Z|0xb6d4|LOOPA catch take [90]: body 0.99 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:49.306Z|0xb6d4|LOOPA catch take [-90]: body 0.89 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:50:57.283Z|0xb6d4|LOOPA catch take [0]: body 0.84 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-25T23:51:02.496Z|0xb6d4|LOOPA catch push: 2.3 s, inner end 0.53 m from the mark (stop at 0.70), body 3.94 m, still dragged True
+2026-12-25T23:53:03.325Z|0xb6d4|LOOPA NOT: CATCH [-110]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.53 m from the mark at the let-go, 0.15 m after (slid 0.51 m onto the hot wood), camp 11.43 kW
+2026-12-25T23:53:03.326Z|0xb6d4|LOOPA NOT: CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+2026-12-25T23:53:03.326Z|0xb6d4|LOOPA ok: SNOW-MARK: the dragged thin tree ploughs a groove a few cm deep: 174 presses, deepest 3.1 cm (no prints layer or under 5 cm moved)
+2026-12-25T23:53:03.326Z|0xb6d4|LOOPA snow marks: dents 1 (last 6.0 cm), pit drops 2, pit pulls 3
+2026-12-25T23:53:11.460Z|0xb6d4|LOOPA ok: placed items within 150 m of home: 98 (cobble 56, boulder 15, edge_rock 12, twigs 11, reeds 3, log_jam 1)
+2026-12-25T23:53:11.461Z|0xb6d4|LOOPA ok: stones on a bank near home: nearest 2 m
+2026-12-25T23:53:11.461Z|0xb6d4|LOOPA cobbles on open ground: 0 within 80 m of home (0.00 per 100 m2 of the disc), 0 in all, nearest 1000000000 m
+2026-12-25T23:53:11.461Z|0xb6d4|LOOPA ok: WOOD-PLENTY-1: no cobbles on open ground: 0 within 80 m, 0 in all
+2026-12-25T23:53:11.512Z|0xb6d4|LOOPA still 03_bank_stones: seed 1: the nearest bank stones, 2 m from home
+2026-12-25T23:53:11.563Z|0xb6d4|LOOPA still 03b_stones_up_valley: seed 1: from the stones up the valley (far land snow)
+2026-12-25T23:53:21.623Z|0xb6d4|LOOPA ok: cold away from the fire: warmth 100.0 -> 93.7 in 10 s (felt -6 C)
+2026-12-25T23:54:11.723Z|0xb6d4|LOOPA frames by day at the fire (16:08, night False): 2033 in 45 s, middle 18.5 ms, p95 32.2, worst 361, over 50 ms 43
+2026-12-25T23:54:11.741Z|0xb6d4|LOOPA ok: the clock is in the night (23:47)
+2026-12-25T23:55:01.809Z|0xb6d4|LOOPA frames by night at the fire (00:48, night True): 2565 in 45 s, middle 16.3 ms, p95 23.2, worst 110, over 50 ms 22
+2026-12-25T23:55:01.825Z|0xb6d4|LOOPA NOT: 45 s of night at the fire: 22 of 2565 frames over 50 ms (worst 110 ms)
+2026-12-25T23:55:01.827Z|0xb6d4|LOOPA night: fire 7.7 -> 3.8 kW, warmth 100 (felt 10 C), air -23 C, run over False
+2026-12-25T23:55:01.874Z|0xb6d4|LOOPA still 04_night_at_fire: seed 1: night at 00:48, fire 3.8 kW, warmth 100
+2026-12-25T23:55:01.900Z|0xb6d4|LOOPA fog night: ExponentialSquared, start 150 end 850 density 0.050: 95 % gone by 35 m; day veil weight 0.00
+2026-12-25T23:55:01.901Z|0xb6d4|LOOPA ok: FOG: the night is unchanged (exp2, 95 % gone by 35 m) with no day tail
+2026-12-25T23:55:01.924Z|0xb6d4|LOOPA walk round the bank: 11.9 m straight, 15.5 m round, 3 legs
+2026-12-25T23:55:10.530Z|0xb6d4|LOOPA shake: Alt+J -> flashlight False (wanted True)
+2026-12-25T23:55:16.535Z|0xb6d4|LOOPA shake: flashlight off: 4 strikes in 360 frames; worst frame-to-frame: camera 0.0 cm / 0.00 deg, held lamp none, trunk 0.41 deg
+2026-12-25T23:55:17.064Z|0xb6d4|LOOPA shake: Alt+J -> flashlight False (wanted False)
+2026-12-25T23:55:23.074Z|0xb6d4|LOOPA shake: flashlight off: 4 strikes in 314 frames; worst frame-to-frame: camera 0.0 cm / 0.00 deg, held lamp none, trunk 0.50 deg
+2026-12-25T23:55:23.689Z|0xb6d4|LOOPA errors logged: 0
+2026-12-25T23:55:23.689Z|0xb6d4|LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+2026-12-25T23:55:23.689Z|0xb6d4|LOOPA FAIL CATCH [-110]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.53 m from the mark at the let-go, 0.15 m after (slid 0.51 m onto the hot wood), camp 11.43 kW
+2026-12-25T23:55:23.689Z|0xb6d4|LOOPA FAIL CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+2026-12-25T23:55:23.689Z|0xb6d4|LOOPA FAIL 45 s of night at the fire: 22 of 2565 frames over 50 ms (worst 110 ms)
+2026-12-25T23:55:23.689Z|0xb6d4|LOOPA GATE seed 1 FAILED
+########## Loop gate n2, code 7dced2dfa, seed 1
+2026-12-25T23:55:46.790Z|0x7640|LOOPA scene written: Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity
+2026-12-25T23:56:01.651Z|0x7640|LOOPA ok: the scene is ready in 0 s (land, rigs, fire)
+2026-12-25T23:56:05.028Z|0x7640|LOOPA ok: the body is on the player (Body: Mannequin), the grey capsule hidden
+2026-12-25T23:56:05.029Z|0x7640|LOOPA ok: the land is the river net, seed 1
+2026-12-25T23:56:05.089Z|0x7640|LOOPA ok: home (= the page dot) 1.59 m over its nearest water, 32 m away
+2026-12-25T23:56:07.425Z|0x7640|LOOPA ok: WATER-W: ValleyMap.WaterWithin agrees with WaterNear at 3000 / 3000 points (831 with water in reach 1.5/4/12 m); 107 us a call vs 672 us
+2026-12-25T23:56:07.426Z|0x7640|LOOPA ok: hands only, but for his matches (CAMP-ANYWHERE-1): kit [], matches 3 of 3
+2026-12-25T23:56:07.426Z|0x7640|LOOPA ok: the starter fire is alive: 4.6 kW
+2026-12-25T23:56:07.427Z|0x7640|LOOPA ok: the loop's own burnt patch is off in this scene (burntCount 0); the camp places it
+2026-12-25T23:56:07.428Z|0x7640|LOOPA ok: burnt patch 3 of 3, flagged, 9.7-12.5 m past the fire (asked 6-15)
+2026-12-25T23:56:07.428Z|0x7640|LOOPA ok: the forest holds 3 burnt trees (no leftover from an earlier plant; camp planted 2x)
+2026-12-25T23:56:07.428Z|0x7640|LOOPA ok: thin dead trees 6 of 6, nearest 31 m from the fire
+2026-12-25T23:56:07.431Z|0x7640|LOOPA ok: big trees 2 of 2, 21 / 35 m from the fire (asked 20 / 35 +-3; 30 cm butt)
+2026-12-25T23:56:07.432Z|0x7640|LOOPA ok: by home: 7 stones/reeds, furthest 25 m from home
+2026-12-25T23:56:07.436Z|0x7640|LOOPA ok: the camp on the land side: 19 of 19 things reached from home with no water crossed (land side -10 deg, dry 160 m)
+2026-12-25T23:56:07.436Z|0x7640|LOOPA ok: dead stand trees 22 of 22
+2026-12-25T23:56:07.437Z|0x7640|LOOPA ok: TIER-0: a thin dead tree lies whole by the fire: trunk 11 cm x 4.0 m, 18 kg, 7.5-7.8 m from the fire
+2026-12-25T23:56:07.439Z|0x7640|LOOPA ok: TIER-0: cobbles by the fire at 2.7 / 4.6 / 5.7 m
+2026-12-25T23:56:07.439Z|0x7640|LOOPA tier 0: 12 sticks and kindling pieces within 10 m of the fire
+2026-12-25T23:56:07.491Z|0x7640|LOOPA still 01t_tier0_lying_tree: seed 1: the thin dead tree lying by the fire, cobbles near
+2026-12-25T23:56:07.492Z|0x7640|LOOPA camp: fire 2.6 m from the player, burnt 10-13 m, snags 31,36,42,48,54,60 m, stand 22
+2026-12-25T23:56:07.496Z|0x7640|LOOPA probe ray: Terrain1b/World/Ring skirts [MeshRenderer] mat SurvivalGround at 0 m, size 288.0x31.2x288.0, centre (16.00, 8.09, -144.00)
+2026-12-25T23:56:07.496Z|0x7640|LOOPA probe ray: Terrain1b/World/Far land/Far in [MeshRenderer] mat SurvivalGround at 0 m, size 128.0x28.5x128.0, centre (64.00, 11.21, -192.00)
+2026-12-25T23:56:07.497Z|0x7640|LOOPA probe ray: Terrain1b/Camera/day fog veil [MeshRenderer] mat day fog veil at 0 m, size 1410143.0x1255574.0x1202829.0, centre (5.83, 19.73, -127.93)
+2026-12-25T23:56:07.497Z|0x7640|LOOPA probe ray: Terrain1b/World/River (stand-in) [MeshRenderer] mat Universal Render Pipeline/Lit at 0 m, size 1873.0x120.6x1341.0, centre (18.50, 1.38, -286.50)
+2026-12-25T23:56:07.497Z|0x7640|LOOPA probe ray: Terrain1b/World/Ground/Chunk 8,7 [MeshRenderer] mat SurvivalGround at 0 m, size 32.0x12.1x32.0, centre (16.00, 19.13, -144.00)
+2026-12-25T23:56:07.497Z|0x7640|LOOPA probe ray: OneRig/Wind streaks (snow ladder) [ParticleSystemRenderer] mat Wind streaks (snow ladder) (lit) at 0 m, size 36.2x16.8x36.9, centre (7.86, 20.08, -132.13)
+2026-12-25T23:56:07.497Z|0x7640|LOOPA probe ray: WoodFireRig/Wood fire/Wood fire 0/Smoke [ParticleSystemRenderer] mat GE/ParticleVeil at 0 m, size 12.5x14.8x14.1, centre (8.23, 19.61, -129.22)
+2026-12-25T23:56:07.497Z|0x7640|LOOPA probe ray: WoodFireRig/Wood fire/Wood fire 0/Steam [ParticleSystemRenderer] mat GE/ParticleVeil at 0 m, size 11.7x11.8x12.1, centre (7.87, 21.44, -128.41)
+2026-12-25T23:56:07.497Z|0x7640|LOOPA probe ray: WoodFireRig/Quench/Smoke [ParticleSystemRenderer] mat Universal Render Pipeline/Particles/Unlit at 0 m, size 6.8x5.4x4.7, centre (6.21, 19.02, -127.13)
+2026-12-25T23:56:07.497Z|0x7640|LOOPA probe ray: WoodFireRig/Quench/Steam [ParticleSystemRenderer] mat Universal Render Pipeline/Particles/Unlit at 1 m, size 6.5x4.5x4.9, centre (9.12, 21.21, -128.29)
+2026-12-25T23:56:07.497Z|0x7640|LOOPA probe ray: Terrain1b/World/Far land/Far in [MeshRenderer] mat SurvivalGround at 123 m, size 128.0x117.5x128.0, centre (192.00, 55.69, -192.00)
+2026-12-25T23:56:07.497Z|0x7640|LOOPA probe ray: Terrain1b/World/Far land/Far in [MeshRenderer] mat SurvivalGround at 400 m, size 128.0x135.0x128.0, centre (448.00, 80.00, -320.00)
+2026-12-25T23:56:07.550Z|0x7640|LOOPA still 01_start: seed 1: the start, a dying fire (4.6 kW), hands only
+2026-12-25T23:56:07.550Z|0x7640|LOOPA ok: FOG: the two-part day fog is on (found)
+2026-12-25T23:56:07.551Z|0x7640|LOOPA ok: FOG: the far land fogs out all the way outside a lift
+2026-12-25T23:56:07.552Z|0x7640|LOOPA fog live now: drift 0.07, lift 0.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 218 m, cap 0.980; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 58.8 %, 200 m 98.1 %
+2026-12-25T23:56:07.618Z|0x7640|LOOPA fog low drift: drift 0.00, lift 0.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 180 m, cap 0.980; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 58.8 %, 200 m 98.1 %
+2026-12-25T23:56:07.618Z|0x7640|LOOPA ok: FOG (site): near things readable to 60 m (27 % at 60 m)
+2026-12-25T23:56:07.619Z|0x7640|LOOPA ok: FOG (site): the haze closes at the far land's edge, not before: 98.7 % at 425 m, 100.0 % at 850 m
+2026-12-25T23:56:07.658Z|0x7640|LOOPA still 01f_fog_low_drift: seed 1: day fog, the tail at its nearest (180 m)
+2026-12-25T23:56:07.703Z|0x7640|LOOPA fog high drift: drift 1.00, lift 0.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 750 m, cap 0.980; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 58.8 %, 200 m 98.1 %
+2026-12-25T23:56:07.741Z|0x7640|LOOPA still 01g_fog_tail_far: seed 1: day fog, the tail far out (750 m)
+2026-12-25T23:56:07.794Z|0x7640|LOOPA fog forced lift: drift 1.00, lift 1.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 4500 m, cap 0.930; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 59.4 %, 200 m 93.2 %
+2026-12-25T23:56:07.794Z|0x7640|LOOPA ok: FOG: a lift runs the tail past the far land (4500 m, cap 0.930, far land fog share 0.00)
+2026-12-25T23:56:07.833Z|0x7640|LOOPA still 01m_toward_mountains: seed 1: a lift toward the highest far land (320 deg, 343 m above the camp at 1.5 km)
+2026-12-25T23:56:07.884Z|0x7640|LOOPA fog: this day's lift at 313 s into the cycle
+2026-12-25T23:56:07.925Z|0x7640|LOOPA still 01h_fog_normal: seed 1: day fog as it is now (drift 0.07)
+2026-12-25T23:56:07.968Z|0x7640|LOOPA still 02_camp_from_above: seed 1: the camp, burnt patch upwind 10-13 m, snags out to 60 m
+2026-12-25T23:56:07.974Z|0x7640|LOOPA ok: no item hangs in the air within 120 m of home (67 looked at)
+2026-12-25T23:56:07.975Z|0x7640|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.4 m up, 5.0x2.4x5.4, 24 m from the fire
+2026-12-25T23:56:07.975Z|0x7640|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.3 m up, 4.8x2.2x4.9, 23 m from the fire
+2026-12-25T23:56:07.976Z|0x7640|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.5 m up, 4.8x2.5x3.7, 12 m from the fire
+2026-12-25T23:56:07.977Z|0x7640|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.4 m up, 5.5x2.3x5.2, 16 m from the fire
+2026-12-25T23:56:07.977Z|0x7640|LOOPA probe hang: Terrain1b/Player/Breath (COLD-1) [ParticleSystemRenderer] 1.1 m up, 0.9x0.9x0.8, 2 m from the fire
+2026-12-25T23:56:08.043Z|0x7640|LOOPA still 02b_burnt_patch: seed 1: the burnt patch from behind the fire, eye height
+2026-12-25T23:56:11.101Z|0x7640|LOOPA walk round the bank: 11.2 m straight, 12.4 m round, 3 legs
+2026-12-25T23:56:16.936Z|0x7640|LOOPA play: at the burnt tree, 1.64 m from the bark
+2026-12-25T23:56:35.213Z|0x7640|LOOPA ok: PLAY: a burnt tree of the camp broken by the held strike through the aim (18 s, 12 strikes)
+2026-12-25T23:56:40.344Z|0x7640|LOOPA pick: #337 stick 2.0 cm x 0.70 m, 0.11 kg, 1.7 m from him: aimed True, F took True, arms 1 (0.1 kg), aimed at #337
+2026-12-25T23:56:42.142Z|0x7640|LOOPA pick: #338 stick 2.0 cm x 0.70 m, 0.11 kg, 1.2 m from him: aimed False, F took False, arms 1 (0.1 kg), aimed at #336
+2026-12-25T23:56:43.893Z|0x7640|LOOPA ok: PLAY: 1 of 2 broken pieces taken into the arms by crosshair + F
+2026-12-25T23:56:43.909Z|0x7640|LOOPA walk round the bank: 9.6 m straight, 12.0 m round, 3 legs; the place itself is 0.6 m inside the bank's keep-out
+2026-12-25T23:56:52.180Z|0x7640|LOOPA feed: before Q the crosshair point is 1.48 m from the nearest burning group's middle (Q feeds within 1.6 m; 1 burning groups; pitch 59), 1.21 m from the fire centre
+2026-12-25T23:56:52.181Z|0x7640|LOOPA feed: fire at feeding: 2 pieces within 1 m (2 hot), 0.28 kg; slope 5 deg, snow 0 cm; wind toward (0.17,-0.98) 1.2 m/s, the lay point is 132 deg off downwind of the centre (1.21 m)
+2026-12-25T23:56:52.186Z|0x7640|LOOPA feed: piece #337 stick 2.0 cm x 0.70 m, 0.11 kg, wet 0.11: mid 0.29 m from the fire centre, 0.13 m from the nearest hot piece, 0.10 m over the ground, hot at laying False
+2026-12-25T23:57:52.186Z|0x7640|LOOPA feed: kW 0s 5.4, 5s 8.8, 10s 8.6, 20s 8.4, 30s 8.1, 60s 7.3 (before 5.4); wind at the fire 1.2 m/s; caught: #337 3.8 s
+2026-12-25T23:57:52.186Z|0x7640|LOOPA ok: PLAY: crosshair on the fire, Q held: 1 pieces laid on it, the fire 5.4 -> peak 8.8 kW in 60 s
+2026-12-25T23:57:56.273Z|0x7640|LOOPA walk round the bank: 1.9 m straight, 1.8 m round, 1 legs; the place itself is 0.6 m inside the bank's keep-out
+2026-12-25T23:57:59.983Z|0x7640|LOOPA ok: PLAY: walked to the stones (3 m from the fire) and back in 8 s
+2026-12-25T23:58:02.106Z|0x7640|LOOPA real: B -> pack open, cursor None; the BENCH row at (1148,383) of 1920x1080
+2026-12-25T23:58:02.252Z|0x7640|LOOPA real: click on BENCH -> placing True, pack shut, cursor Locked, note "left mouse or F: set the bench here"
+2026-12-25T23:58:02.252Z|0x7640|LOOPA ok: REAL: B opens the pack and a left click on the BENCH row starts the ghost
+2026-12-25T23:58:10.365Z|0x7640|LOOPA ok: REAL: the note "left mouse or F: set the bench here" on screen while the ghost is up (8.0 of 8 s)
+2026-12-25T23:58:10.545Z|0x7640|LOOPA real: a left click on the world while placing -> set True (the ghost at 2.6 m)
+2026-12-25T23:58:10.545Z|0x7640|LOOPA ok: REAL: a left click on the world sets the bench ghost
+2026-12-25T23:58:10.545Z|0x7640|LOOPA ok: REAL: the bench ghost set by the click (2.6 m ahead, 0 cm off the snow top)
+2026-12-25T23:58:10.590Z|0x7640|LOOPA still 05_bench_ghost: seed 1: the bench ghost set by real input
+2026-12-25T23:58:57.450Z|0x7640|LOOPA real feed: stick #61 2.0 cm in the hand, crosshair 0.82 m from the fire, Q held by the keyboard: fed 1, held False, 0.31 m from the fire centre, hot True; fire 6.9 -> peak 9.8 kW in 45 s
+2026-12-25T23:58:57.451Z|0x7640|LOOPA ok: REAL: a stick laid on the fire by Q held on the keyboard, and it caught (fed 1, hot True, 6.9 -> 9.8 kW)
+2026-12-25T23:58:57.506Z|0x7640|LOOPA still 05b_real_feed: seed 1: a stick fed by Q held (real keys)
+2026-12-25T23:59:02.860Z|0x7640|LOOPA real: twig #59 1.0 cm x 0.57 m set down (Q): held False, its bottom -1 cm and its top 1 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+2026-12-25T23:59:02.860Z|0x7640|LOOPA ok: REAL: the twig set down (Q) rests on the snow: its ends -0.3 and -0.3 cm over the snow under them (-3 at least), the closest point along it -0.3 cm (3 at most)
+2026-12-25T23:59:02.910Z|0x7640|LOOPA still 06_stick_set_down: seed 1: the twig set down (Q), bottom -1 cm against the snow top
+2026-12-25T23:59:08.240Z|0x7640|LOOPA real: stick #64 2.0 cm x 0.77 m thrown (G): held False, its bottom -1 cm and its top 3 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+2026-12-25T23:59:08.240Z|0x7640|LOOPA ok: REAL: the stick thrown (G) rests on the snow: its ends 0.2 and 0.2 cm over the snow under them (-3 at least), the closest point along it 0.2 cm (3 at most)
+2026-12-25T23:59:08.291Z|0x7640|LOOPA still 07_stick_thrown: seed 1: the stick thrown (G), bottom -1 cm against the snow top
+2026-12-25T23:59:08.325Z|0x7640|LOOPA ok: SWING: the swing, the pack, the bench and the trees are on the rig (True/True/True/True)
+2026-12-25T23:59:08.345Z|0x7640|LOOPA walk round the bank: 12.6 m straight, 15.7 m round, 3 legs
+2026-12-25T23:59:21.903Z|0x7640|LOOPA swing fist, real mouse held 5 s: 0 strikes, 0 contacts; the editor unfocused 351 of 351 frames
+2026-12-25T23:59:21.903Z|0x7640|LOOPA swing: the held mouse was NOT counted (LoopRig needs the editor focused): the gate holds the strike instead, for the pose check
+2026-12-25T23:59:26.909Z|0x7640|LOOPA ok: SWING fist: a held real mouse swings (0 contacts) or the editor was unfocused (351 frames)
+2026-12-25T23:59:26.910Z|0x7640|LOOPA ok: SWING fist on a burnt tree: 2 of 2 contacts at the fist fully out (95 deg): 95/95deg 1.45m 95/95deg 1.44m
+2026-12-25T23:59:27.557Z|0x7640|LOOPA ok: SWING axe: given and picked by its bar key (2): in the hand
+2026-12-25T23:59:47.809Z|0x7640|LOOPA swing axe, real mouse held: 0 contacts, tree 15 cm falling False; unfocused 363 of 363 frames
+2026-12-25T23:59:47.809Z|0x7640|LOOPA NOT: SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+2026-12-25T23:59:50.478Z|0x7640|LOOPA ok: STONE: tap Q with a cobble in the hand puts one down 2.00 m ahead, bottom -3.4 cm / top +14.3 cm against the (undented) snow top, sat in a 6.0 cm dent, 0 left (was 1)
+2026-12-25T23:59:50.524Z|0x7640|LOOPA still 09_stone_put_down: seed 1: a cobble put down with Q on the snow top
+2026-12-25T23:59:50.595Z|0x7640|LOOPA pit before walking: pit r 0.90 m (6.1 kW, 226 s): 10 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+2026-12-25T23:59:50.595Z|0x7640|LOOPA ok: PIT: no snow left in the pit's middle
+2026-12-25T23:59:50.595Z|0x7640|LOOPA rim: pitRimM 1.0 m, snow outside 34 cm, biggest step between 0.5 m neighbours 26 cm (76 % of it)
+2026-12-25T23:59:50.595Z|0x7640|LOOPA ok: SOFT-RIM: no full-depth step at the pit edge: biggest 26 cm of 34 cm
+2026-12-25T23:59:50.641Z|0x7640|LOOPA still 08a_melt_pit_3min: seed 1: the melt pit after 226 s at 6.1 kW, r 0.90 m
+2026-12-25T23:59:50.807Z|0x7640|LOOPA still 08b_pit_noon: seed 1: the pit floor, _noon (bare day share 0.00)
+2026-12-25T23:59:50.997Z|0x7640|LOOPA still 08c_pit_low_sun: seed 1: the pit floor, _low_sun (bare day share 0.00)
+2026-12-25T23:59:51.107Z|0x7640|LOOPA PIT-LIGHT: the day lift on bare ground 0.00 (Lead 12-17: Night1's soil is the target, 0 allowed)
+2026-12-25T23:59:51.107Z|0x7640|LOOPA pit: outside it the snow 24 cm, cover 1.00, bare colour RGBA(0.660, 0.600, 0.530, 1.000)
+2026-12-25T23:59:51.138Z|0x7640|LOOPA walk round the bank: 28.2 m straight, 30.4 m round, 3 legs; the place itself is 0.5 m inside the bank's keep-out
+2026-12-26T00:00:09.497Z|0x7640|LOOPA walk round the bank: 4.9 m straight, 4.6 m round, 1 legs; the place itself is 0.5 m inside the bank's keep-out
+2026-12-26T00:00:11.797Z|0x7640|LOOPA walk round the bank: 3.1 m straight, 3.2 m round, 1 legs; the place itself is 0.5 m inside the bank's keep-out
+2026-12-26T00:00:13.160Z|0x7640|LOOPA pit after walking through it twice: pit r 0.91 m (5.4 kW, 249 s): 10 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53); footprints pressed 0
+2026-12-26T00:00:13.243Z|0x7640|LOOPA still 08_melt_pit: seed 1: the melt pit, r 0.9 m
+2026-12-26T00:00:13.397Z|0x7640|LOOPA still 01p_plain_body: PLAIN-BODY: the player's body by the fire (its grey 0.8, matte: the Lead's pick)
+2026-12-26T00:00:13.455Z|0x7640|LOOPA still 01q_plain_body_light: PLAIN-BODY at grey 0.8 (compare)
+2026-12-26T00:03:14.212Z|0x7640|LOOPA catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 5.6 kW at the push
+2026-12-26T00:03:16.313Z|0x7640|LOOPA catch [0]: tree 11 cm x 4.0 m at 6.0 m, bearing -10; pit r 1.00; camp 4.81 kW; hot wood: stick B 0.33 m dy +0.05; stick B 0.01 m dy +0.02; stick B 0.33 m dy -0.02; stick B 0.10 m dy +0.06; 
+2026-12-26T00:03:16.356Z|0x7640|LOOPA walk round the bank: 7.7 m straight, 11.5 m round, 3 legs
+2026-12-26T00:03:23.029Z|0x7640|LOOPA catch take [0]: body 1.74 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:03:24.352Z|0x7640|LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:03:25.247Z|0x7640|LOOPA catch take [-30]: body 1.46 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:03:26.530Z|0x7640|LOOPA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:03:28.179Z|0x7640|LOOPA catch take [-60]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:03:29.939Z|0x7640|LOOPA catch take [90]: body 0.99 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:03:31.913Z|0x7640|LOOPA catch take [-90]: body 0.93 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:03:32.245Z|0x7640|LOOPA walk round the bank: 3.8 m straight, 3.6 m round, 1 legs; the place itself is 0.9 m inside the bank's keep-out
+2026-12-26T00:03:38.011Z|0x7640|LOOPA catch take [0]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:03:45.687Z|0x7640|LOOPA catch push: 3.1 s, inner end 0.56 m from the mark (stop at 0.63), body 3.93 m, still dragged True
+2026-12-26T00:03:58.898Z|0x7640|LOOPA ok: CATCH [0]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.56 m from the mark at the let-go, 0.16 m after (slid 0.54 m onto the hot wood), camp 16.61 kW
+2026-12-26T00:04:01.088Z|0x7640|LOOPA catch [110]: tree 11 cm x 4.0 m at 6.0 m, bearing 100; pit r 1.08; camp 4.79 kW; hot wood: stick B 0.33 m dy +0.05; stick B 0.01 m dy +0.02; stick B 0.33 m dy -0.02; stick B 0.10 m dy +0.06; 
+2026-12-26T00:04:05.216Z|0x7640|LOOPA catch take [0]: body 1.75 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:06.424Z|0x7640|LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:07.389Z|0x7640|LOOPA catch take [-30]: body 1.47 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:08.642Z|0x7640|LOOPA catch take [60]: body 1.33 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:10.574Z|0x7640|LOOPA catch take [-60]: body 1.10 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:12.366Z|0x7640|LOOPA catch take [90]: body 1.01 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:14.586Z|0x7640|LOOPA catch take [-90]: body 0.87 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:21.839Z|0x7640|LOOPA catch take [0]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:27.866Z|0x7640|LOOPA catch push: 3.3 s, inner end 0.64 m from the mark (stop at 0.67), body 4.04 m, still dragged True
+2026-12-26T00:04:40.833Z|0x7640|LOOPA ok: CATCH [110]: 4 sticks fed first (17.4 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.64 m from the mark at the let-go, 0.12 m after (slid 0.61 m onto the hot wood), camp 16.74 kW
+2026-12-26T00:04:42.942Z|0x7640|LOOPA catch [-110]: tree 11 cm x 4.0 m at 6.0 m, bearing -120; pit r 1.14; camp 4.82 kW; hot wood: stick B 0.33 m dy +0.05; stick B 0.00 m dy +0.02; stick B 0.33 m dy -0.02; stick B 0.06 m dy +0.06; 
+2026-12-26T00:04:42.988Z|0x7640|LOOPA walk round the bank: 11.1 m straight, 11.7 m round, 2 legs
+2026-12-26T00:04:50.241Z|0x7640|LOOPA catch take [0]: body 1.13 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:51.068Z|0x7640|LOOPA catch take [30]: body 1.13 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:52.246Z|0x7640|LOOPA catch take [-30]: body 1.20 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:53.602Z|0x7640|LOOPA catch take [60]: body 1.23 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:55.363Z|0x7640|LOOPA catch take [-60]: body 1.09 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:57.150Z|0x7640|LOOPA catch take [90]: body 0.98 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:04:59.236Z|0x7640|LOOPA catch take [-90]: body 0.91 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:05:07.342Z|0x7640|LOOPA catch take [0]: body 0.82 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:05:12.524Z|0x7640|LOOPA catch push: 2.3 s, inner end 0.59 m from the mark (stop at 0.71), body 3.99 m, still dragged True
+2026-12-26T00:07:13.355Z|0x7640|LOOPA NOT: CATCH [-110]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.59 m from the mark at the let-go, 0.15 m after (slid 0.57 m onto the hot wood), camp 11.54 kW
+2026-12-26T00:07:13.356Z|0x7640|LOOPA NOT: CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+2026-12-26T00:07:13.356Z|0x7640|LOOPA ok: SNOW-MARK: the dragged thin tree ploughs a groove a few cm deep: 165 presses, deepest 3.1 cm (no prints layer or under 5 cm moved)
+2026-12-26T00:07:13.356Z|0x7640|LOOPA snow marks: dents 1 (last 6.0 cm), pit drops 2, pit pulls 3
+2026-12-26T00:07:21.485Z|0x7640|LOOPA ok: placed items within 150 m of home: 98 (cobble 56, boulder 15, edge_rock 12, twigs 11, reeds 3, log_jam 1)
+2026-12-26T00:07:21.487Z|0x7640|LOOPA ok: stones on a bank near home: nearest 2 m
+2026-12-26T00:07:21.487Z|0x7640|LOOPA cobbles on open ground: 0 within 80 m of home (0.00 per 100 m2 of the disc), 0 in all, nearest 1000000000 m
+2026-12-26T00:07:21.487Z|0x7640|LOOPA ok: WOOD-PLENTY-1: no cobbles on open ground: 0 within 80 m, 0 in all
+2026-12-26T00:07:21.550Z|0x7640|LOOPA still 03_bank_stones: seed 1: the nearest bank stones, 2 m from home
+2026-12-26T00:07:21.604Z|0x7640|LOOPA still 03b_stones_up_valley: seed 1: from the stones up the valley (far land snow)
+2026-12-26T00:07:31.669Z|0x7640|LOOPA ok: cold away from the fire: warmth 100.0 -> 93.6 in 10 s (felt -6 C)
+2026-12-26T00:08:21.741Z|0x7640|LOOPA frames by day at the fire (16:09, night False): 1797 in 45 s, middle 21.1 ms, p95 42.5, worst 178, over 50 ms 65
+2026-12-26T00:08:21.763Z|0x7640|LOOPA ok: the clock is in the night (23:47)
+2026-12-26T00:09:12.132Z|0x7640|LOOPA frames by night at the fire (00:48, night True): 2208 in 45 s, middle 18.1 ms, p95 29.1, worst 516, over 50 ms 50
+2026-12-26T00:09:12.147Z|0x7640|LOOPA NOT: 45 s of night at the fire: 50 of 2208 frames over 50 ms (worst 516 ms)
+2026-12-26T00:09:12.148Z|0x7640|LOOPA night: fire 7.1 -> 3.8 kW, warmth 100 (felt 10 C), air -23 C, run over False
+2026-12-26T00:09:12.196Z|0x7640|LOOPA still 04_night_at_fire: seed 1: night at 00:48, fire 3.8 kW, warmth 100
+2026-12-26T00:09:12.224Z|0x7640|LOOPA fog night: ExponentialSquared, start 150 end 850 density 0.050: 95 % gone by 35 m; day veil weight 0.00
+2026-12-26T00:09:12.224Z|0x7640|LOOPA ok: FOG: the night is unchanged (exp2, 95 % gone by 35 m) with no day tail
+2026-12-26T00:09:12.251Z|0x7640|LOOPA walk round the bank: 11.9 m straight, 15.5 m round, 3 legs
+2026-12-26T00:09:20.591Z|0x7640|LOOPA shake: Alt+J -> flashlight False (wanted True)
+2026-12-26T00:09:26.590Z|0x7640|LOOPA shake: flashlight off: 4 strikes in 322 frames; worst frame-to-frame: camera 0.0 cm / 0.00 deg, held lamp none, trunk 0.42 deg
+2026-12-26T00:09:27.176Z|0x7640|LOOPA shake: Alt+J -> flashlight False (wanted False)
+2026-12-26T00:09:33.184Z|0x7640|LOOPA shake: flashlight off: 4 strikes in 322 frames; worst frame-to-frame: camera 0.0 cm / 0.00 deg, held lamp none, trunk 0.39 deg
+2026-12-26T00:09:33.811Z|0x7640|LOOPA errors logged: 0
+2026-12-26T00:09:33.811Z|0x7640|LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+2026-12-26T00:09:33.811Z|0x7640|LOOPA FAIL CATCH [-110]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.59 m from the mark at the let-go, 0.15 m after (slid 0.57 m onto the hot wood), camp 11.54 kW
+2026-12-26T00:09:33.812Z|0x7640|LOOPA FAIL CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+2026-12-26T00:09:33.812Z|0x7640|LOOPA FAIL 45 s of night at the fire: 50 of 2208 frames over 50 ms (worst 516 ms)
+2026-12-26T00:09:33.812Z|0x7640|LOOPA GATE seed 1 FAILED
+########## Loop gate n3, code 7dced2dfa, seed 1
+2026-12-26T00:11:15.176Z|0xa2b8|LOOPA scene written: Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity
+2026-12-26T00:11:32.694Z|0xa2b8|LOOPA ok: the scene is ready in 0 s (land, rigs, fire)
+2026-12-26T00:11:36.128Z|0xa2b8|LOOPA ok: the body is on the player (Body: Mannequin), the grey capsule hidden
+2026-12-26T00:11:36.128Z|0xa2b8|LOOPA ok: the land is the river net, seed 1
+2026-12-26T00:11:36.200Z|0xa2b8|LOOPA ok: home (= the page dot) 1.59 m over its nearest water, 32 m away
+2026-12-26T00:11:38.864Z|0xa2b8|LOOPA ok: WATER-W: ValleyMap.WaterWithin agrees with WaterNear at 3000 / 3000 points (831 with water in reach 1.5/4/12 m); 120 us a call vs 768 us
+2026-12-26T00:11:38.864Z|0xa2b8|LOOPA ok: hands only, but for his matches (CAMP-ANYWHERE-1): kit [], matches 3 of 3
+2026-12-26T00:11:38.864Z|0xa2b8|LOOPA ok: the starter fire is alive: 4.6 kW
+2026-12-26T00:11:38.865Z|0xa2b8|LOOPA ok: the loop's own burnt patch is off in this scene (burntCount 0); the camp places it
+2026-12-26T00:11:38.867Z|0xa2b8|LOOPA ok: burnt patch 3 of 3, flagged, 9.7-12.5 m past the fire (asked 6-15)
+2026-12-26T00:11:38.867Z|0xa2b8|LOOPA ok: the forest holds 3 burnt trees (no leftover from an earlier plant; camp planted 2x)
+2026-12-26T00:11:38.867Z|0xa2b8|LOOPA ok: thin dead trees 6 of 6, nearest 31 m from the fire
+2026-12-26T00:11:38.870Z|0xa2b8|LOOPA ok: big trees 2 of 2, 21 / 35 m from the fire (asked 20 / 35 +-3; 30 cm butt)
+2026-12-26T00:11:38.871Z|0xa2b8|LOOPA ok: by home: 7 stones/reeds, furthest 25 m from home
+2026-12-26T00:11:38.876Z|0xa2b8|LOOPA ok: the camp on the land side: 19 of 19 things reached from home with no water crossed (land side -10 deg, dry 160 m)
+2026-12-26T00:11:38.876Z|0xa2b8|LOOPA ok: dead stand trees 22 of 22
+2026-12-26T00:11:38.876Z|0xa2b8|LOOPA ok: TIER-0: a thin dead tree lies whole by the fire: trunk 11 cm x 4.0 m, 18 kg, 7.5-7.8 m from the fire
+2026-12-26T00:11:38.879Z|0xa2b8|LOOPA ok: TIER-0: cobbles by the fire at 2.7 / 4.6 / 5.7 m
+2026-12-26T00:11:38.879Z|0xa2b8|LOOPA tier 0: 12 sticks and kindling pieces within 10 m of the fire
+2026-12-26T00:11:38.943Z|0xa2b8|LOOPA still 01t_tier0_lying_tree: seed 1: the thin dead tree lying by the fire, cobbles near
+2026-12-26T00:11:38.944Z|0xa2b8|LOOPA camp: fire 2.6 m from the player, burnt 10-13 m, snags 31,36,42,48,54,60 m, stand 22
+2026-12-26T00:11:38.953Z|0xa2b8|LOOPA probe ray: Terrain1b/World/Far land/Far in [MeshRenderer] mat SurvivalGround at 0 m, size 128.0x28.5x128.0, centre (64.00, 11.21, -192.00)
+2026-12-26T00:11:38.953Z|0xa2b8|LOOPA probe ray: Terrain1b/Camera/day fog veil [MeshRenderer] mat day fog veil at 0 m, size 1410143.0x1255574.0x1202829.0, centre (5.83, 19.73, -127.93)
+2026-12-26T00:11:38.953Z|0xa2b8|LOOPA probe ray: Terrain1b/World/River (stand-in) [MeshRenderer] mat Universal Render Pipeline/Lit at 0 m, size 1873.0x120.6x1341.0, centre (18.50, 1.38, -286.50)
+2026-12-26T00:11:38.953Z|0xa2b8|LOOPA probe ray: Terrain1b/World/Ground/Chunk 8,7 [MeshRenderer] mat SurvivalGround at 0 m, size 32.0x12.1x32.0, centre (16.00, 19.13, -144.00)
+2026-12-26T00:11:38.953Z|0xa2b8|LOOPA probe ray: Terrain1b/World/Ring skirts [MeshRenderer] mat SurvivalGround at 0 m, size 288.0x31.2x288.0, centre (16.00, 8.09, -144.00)
+2026-12-26T00:11:38.953Z|0xa2b8|LOOPA probe ray: WoodFireRig/Wood fire/Wood fire 0/Smoke [ParticleSystemRenderer] mat GE/ParticleVeil at 0 m, size 12.4x15.0x14.2, centre (8.13, 19.69, -129.41)
+2026-12-26T00:11:38.954Z|0xa2b8|LOOPA probe ray: WoodFireRig/Quench/Steam [ParticleSystemRenderer] mat Universal Render Pipeline/Particles/Unlit at 0 m, size 6.8x6.5x6.2, centre (7.28, 22.08, -128.25)
+2026-12-26T00:11:38.954Z|0xa2b8|LOOPA probe ray: OneRig/Wind streaks (snow ladder) [ParticleSystemRenderer] mat Wind streaks (snow ladder) (lit) at 0 m, size 36.3x17.2x37.0, centre (7.89, 19.76, -132.23)
+2026-12-26T00:11:38.954Z|0xa2b8|LOOPA probe ray: WoodFireRig/Wood fire/Wood fire 0/Steam [ParticleSystemRenderer] mat GE/ParticleVeil at 0 m, size 11.8x11.7x12.1, centre (7.94, 21.41, -128.36)
+2026-12-26T00:11:38.954Z|0xa2b8|LOOPA probe ray: Terrain1b/World/Far land/Far in [MeshRenderer] mat SurvivalGround at 123 m, size 128.0x117.5x128.0, centre (192.00, 55.69, -192.00)
+2026-12-26T00:11:38.954Z|0xa2b8|LOOPA probe ray: Terrain1b/World/Far land/Far in [MeshRenderer] mat SurvivalGround at 400 m, size 128.0x135.0x128.0, centre (448.00, 80.00, -320.00)
+2026-12-26T00:11:38.954Z|0xa2b8|LOOPA probe ray: Terrain1b/World/Far land/Far out [MeshRenderer] mat SurvivalGround at 507 m, size 512.0x216.0x512.0, centre (768.00, 93.86, -256.00)
+2026-12-26T00:11:39.014Z|0xa2b8|LOOPA still 01_start: seed 1: the start, a dying fire (4.6 kW), hands only
+2026-12-26T00:11:39.015Z|0xa2b8|LOOPA ok: FOG: the two-part day fog is on (found)
+2026-12-26T00:11:39.015Z|0xa2b8|LOOPA ok: FOG: the far land fogs out all the way outside a lift
+2026-12-26T00:11:39.017Z|0xa2b8|LOOPA fog live now: drift 0.07, lift 0.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 218 m, cap 0.980; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 58.8 %, 200 m 98.1 %
+2026-12-26T00:11:39.102Z|0xa2b8|LOOPA fog low drift: drift 0.00, lift 0.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 180 m, cap 0.980; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 58.8 %, 200 m 98.1 %
+2026-12-26T00:11:39.103Z|0xa2b8|LOOPA ok: FOG (site): near things readable to 60 m (27 % at 60 m)
+2026-12-26T00:11:39.103Z|0xa2b8|LOOPA ok: FOG (site): the haze closes at the far land's edge, not before: 98.7 % at 425 m, 100.0 % at 850 m
+2026-12-26T00:11:39.150Z|0xa2b8|LOOPA still 01f_fog_low_drift: seed 1: day fog, the tail at its nearest (180 m)
+2026-12-26T00:11:39.215Z|0xa2b8|LOOPA fog high drift: drift 1.00, lift 0.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 750 m, cap 0.980; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 58.8 %, 200 m 98.1 %
+2026-12-26T00:11:39.260Z|0xa2b8|LOOPA still 01g_fog_tail_far: seed 1: day fog, the tail far out (750 m)
+2026-12-26T00:11:39.326Z|0xa2b8|LOOPA fog forced lift: drift 1.00, lift 1.00, weather scale 1.00 (tail 1.00), near 0/90/135/180 m, tail end 4500 m, cap 0.930; Unity fog 180-850 m; gone at 30 m 10.0 %, 45 m 16.9 %, 100 m 59.4 %, 200 m 93.2 %
+2026-12-26T00:11:39.327Z|0xa2b8|LOOPA ok: FOG: a lift runs the tail past the far land (4500 m, cap 0.930, far land fog share 0.00)
+2026-12-26T00:11:39.372Z|0xa2b8|LOOPA still 01m_toward_mountains: seed 1: a lift toward the highest far land (320 deg, 343 m above the camp at 1.5 km)
+2026-12-26T00:11:39.443Z|0xa2b8|LOOPA fog: this day's lift at 313 s into the cycle
+2026-12-26T00:11:39.487Z|0xa2b8|LOOPA still 01h_fog_normal: seed 1: day fog as it is now (drift 0.07)
+2026-12-26T00:11:39.532Z|0xa2b8|LOOPA still 02_camp_from_above: seed 1: the camp, burnt patch upwind 10-13 m, snags out to 60 m
+2026-12-26T00:11:39.540Z|0xa2b8|LOOPA ok: no item hangs in the air within 120 m of home (67 looked at)
+2026-12-26T00:11:39.542Z|0xa2b8|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.3 m up, 4.8x2.2x4.9, 23 m from the fire
+2026-12-26T00:11:39.543Z|0xa2b8|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.4 m up, 5.5x2.3x5.2, 16 m from the fire
+2026-12-26T00:11:39.543Z|0xa2b8|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.5 m up, 4.8x2.5x3.7, 12 m from the fire
+2026-12-26T00:11:39.544Z|0xa2b8|LOOPA probe hang: Terrain1b/Items (ITEMS-1)/items set by hand/boulder/shape/snow cap [MeshRenderer] 0.4 m up, 5.0x2.4x5.4, 24 m from the fire
+2026-12-26T00:11:39.544Z|0xa2b8|LOOPA probe hang: Terrain1b/Player/Breath (COLD-1) [ParticleSystemRenderer] 1.1 m up, 0.8x0.8x0.8, 2 m from the fire
+2026-12-26T00:11:39.618Z|0xa2b8|LOOPA still 02b_burnt_patch: seed 1: the burnt patch from behind the fire, eye height
+2026-12-26T00:11:42.712Z|0xa2b8|LOOPA walk round the bank: 11.2 m straight, 12.4 m round, 3 legs
+2026-12-26T00:11:48.576Z|0xa2b8|LOOPA play: at the burnt tree, 1.59 m from the bark
+2026-12-26T00:12:06.998Z|0xa2b8|LOOPA ok: PLAY: a burnt tree of the camp broken by the held strike through the aim (18 s, 12 strikes)
+2026-12-26T00:12:12.304Z|0xa2b8|LOOPA pick: #337 stick 2.0 cm x 0.70 m, 0.11 kg, 1.8 m from him: aimed True, F took True, arms 1 (0.1 kg), aimed at #337
+2026-12-26T00:12:14.475Z|0xa2b8|LOOPA pick: #338 stick 2.0 cm x 0.70 m, 0.11 kg, 1.2 m from him: aimed False, F took False, arms 1 (0.1 kg), aimed at #336
+2026-12-26T00:12:16.219Z|0xa2b8|LOOPA ok: PLAY: 1 of 2 broken pieces taken into the arms by crosshair + F
+2026-12-26T00:12:16.237Z|0xa2b8|LOOPA walk round the bank: 9.6 m straight, 11.9 m round, 3 legs; the place itself is 0.6 m inside the bank's keep-out
+2026-12-26T00:12:24.622Z|0xa2b8|LOOPA feed: before Q the crosshair point is 1.45 m from the nearest burning group's middle (Q feeds within 1.6 m; 1 burning groups; pitch 59), 1.18 m from the fire centre
+2026-12-26T00:12:24.623Z|0xa2b8|LOOPA feed: fire at feeding: 2 pieces within 1 m (2 hot), 0.27 kg; slope 5 deg, snow 0 cm; wind toward (0.17,-0.98) 1.2 m/s, the lay point is 131 deg off downwind of the centre (1.18 m)
+2026-12-26T00:12:24.628Z|0xa2b8|LOOPA feed: piece #337 stick 2.0 cm x 0.70 m, 0.11 kg, wet 0.11: mid 0.29 m from the fire centre, 0.13 m from the nearest hot piece, 0.11 m over the ground, hot at laying False
+2026-12-26T00:13:24.648Z|0xa2b8|LOOPA feed: kW 0s 5.4, 5s 8.7, 10s 8.6, 20s 8.4, 30s 8.1, 60s 7.3 (before 5.4); wind at the fire 1.2 m/s; caught: #337 3.7 s
+2026-12-26T00:13:24.649Z|0xa2b8|LOOPA ok: PLAY: crosshair on the fire, Q held: 1 pieces laid on it, the fire 5.4 -> peak 8.8 kW in 60 s
+2026-12-26T00:13:28.898Z|0xa2b8|LOOPA walk round the bank: 1.9 m straight, 1.8 m round, 1 legs; the place itself is 0.6 m inside the bank's keep-out
+2026-12-26T00:13:32.681Z|0xa2b8|LOOPA ok: PLAY: walked to the stones (3 m from the fire) and back in 8 s
+2026-12-26T00:13:34.820Z|0xa2b8|LOOPA real: B -> pack open, cursor None; the BENCH row at (1148,383) of 1920x1080
+2026-12-26T00:13:35.052Z|0xa2b8|LOOPA real: click on BENCH -> placing True, pack shut, cursor Locked, note "left mouse or F: set the bench here"
+2026-12-26T00:13:35.052Z|0xa2b8|LOOPA ok: REAL: B opens the pack and a left click on the BENCH row starts the ghost
+2026-12-26T00:13:43.221Z|0xa2b8|LOOPA ok: REAL: the note "left mouse or F: set the bench here" on screen while the ghost is up (8.0 of 8 s)
+2026-12-26T00:13:43.418Z|0xa2b8|LOOPA real: a left click on the world while placing -> set True (the ghost at 2.6 m)
+2026-12-26T00:13:43.419Z|0xa2b8|LOOPA ok: REAL: a left click on the world sets the bench ghost
+2026-12-26T00:13:43.419Z|0xa2b8|LOOPA ok: REAL: the bench ghost set by the click (2.6 m ahead, 0 cm off the snow top)
+2026-12-26T00:13:43.466Z|0xa2b8|LOOPA still 05_bench_ghost: seed 1: the bench ghost set by real input
+2026-12-26T00:14:30.266Z|0xa2b8|LOOPA real feed: stick #61 2.0 cm in the hand, crosshair 0.82 m from the fire, Q held by the keyboard: fed 1, held False, 0.32 m from the fire centre, hot True; fire 6.9 -> peak 9.8 kW in 45 s
+2026-12-26T00:14:30.266Z|0xa2b8|LOOPA ok: REAL: a stick laid on the fire by Q held on the keyboard, and it caught (fed 1, hot True, 6.9 -> 9.8 kW)
+2026-12-26T00:14:30.321Z|0xa2b8|LOOPA still 05b_real_feed: seed 1: a stick fed by Q held (real keys)
+2026-12-26T00:14:35.622Z|0xa2b8|LOOPA real: twig #59 1.0 cm x 0.57 m set down (Q): held False, its bottom 0 cm and its top 1 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+2026-12-26T00:14:35.623Z|0xa2b8|LOOPA ok: REAL: the twig set down (Q) rests on the snow: its ends -0.3 and -0.3 cm over the snow under them (-3 at least), the closest point along it -0.3 cm (3 at most)
+2026-12-26T00:14:35.671Z|0xa2b8|LOOPA still 06_stick_set_down: seed 1: the twig set down (Q), bottom 0 cm against the snow top
+2026-12-26T00:14:41.008Z|0xa2b8|LOOPA real: stick #64 2.0 cm x 0.77 m thrown (G): held False, its bottom -1 cm and its top 3 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+2026-12-26T00:14:41.008Z|0xa2b8|LOOPA ok: REAL: the stick thrown (G) rests on the snow: its ends 0.2 and 0.2 cm over the snow under them (-3 at least), the closest point along it 0.2 cm (3 at most)
+2026-12-26T00:14:41.059Z|0xa2b8|LOOPA still 07_stick_thrown: seed 1: the stick thrown (G), bottom -1 cm against the snow top
+2026-12-26T00:14:41.092Z|0xa2b8|LOOPA ok: SWING: the swing, the pack, the bench and the trees are on the rig (True/True/True/True)
+2026-12-26T00:14:41.112Z|0xa2b8|LOOPA walk round the bank: 12.6 m straight, 15.7 m round, 3 legs
+2026-12-26T00:14:54.782Z|0xa2b8|LOOPA swing fist, real mouse held 5 s: 3 strikes, 3 contacts; the editor unfocused 0 of 322 frames
+2026-12-26T00:14:54.782Z|0xa2b8|LOOPA ok: SWING fist: a held real mouse swings (3 contacts) or the editor was unfocused (0 frames)
+2026-12-26T00:14:54.783Z|0xa2b8|LOOPA ok: SWING fist on a burnt tree: 2 of 2 contacts at the fist fully out (95 deg): 95/95deg 1.45m 95/95deg 1.44m
+2026-12-26T00:14:55.421Z|0xa2b8|LOOPA ok: SWING axe: given and picked by its bar key (2): in the hand
+2026-12-26T00:15:15.583Z|0xa2b8|LOOPA swing axe, real mouse held: 0 contacts, tree 15 cm falling False; unfocused 0 of 340 frames
+2026-12-26T00:15:15.584Z|0xa2b8|LOOPA NOT: SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+2026-12-26T00:15:18.283Z|0xa2b8|LOOPA ok: STONE: tap Q with a cobble in the hand puts one down 2.00 m ahead, bottom -6.3 cm / top +17.2 cm against the (undented) snow top, sat in a 6.0 cm dent, 0 left (was 1)
+2026-12-26T00:15:18.333Z|0xa2b8|LOOPA still 09_stone_put_down: seed 1: a cobble put down with Q on the snow top
+2026-12-26T00:15:18.399Z|0xa2b8|LOOPA pit before walking: pit r 0.89 m (6.9 kW, 223 s): 10 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+2026-12-26T00:15:18.399Z|0xa2b8|LOOPA ok: PIT: no snow left in the pit's middle
+2026-12-26T00:15:18.399Z|0xa2b8|LOOPA rim: pitRimM 1.0 m, snow outside 34 cm, biggest step between 0.5 m neighbours 26 cm (76 % of it)
+2026-12-26T00:15:18.399Z|0xa2b8|LOOPA ok: SOFT-RIM: no full-depth step at the pit edge: biggest 26 cm of 34 cm
+2026-12-26T00:15:18.447Z|0xa2b8|LOOPA still 08a_melt_pit_3min: seed 1: the melt pit after 223 s at 6.9 kW, r 0.89 m
+2026-12-26T00:15:18.650Z|0xa2b8|LOOPA still 08b_pit_noon: seed 1: the pit floor, _noon (bare day share 0.00)
+2026-12-26T00:15:18.848Z|0xa2b8|LOOPA still 08c_pit_low_sun: seed 1: the pit floor, _low_sun (bare day share 0.00)
+2026-12-26T00:15:18.985Z|0xa2b8|LOOPA PIT-LIGHT: the day lift on bare ground 0.00 (Lead 12-17: Night1's soil is the target, 0 allowed)
+2026-12-26T00:15:18.986Z|0xa2b8|LOOPA pit: outside it the snow 24 cm, cover 1.00, bare colour RGBA(0.660, 0.600, 0.530, 1.000)
+2026-12-26T00:15:19.018Z|0xa2b8|LOOPA walk round the bank: 28.1 m straight, 30.4 m round, 3 legs; the place itself is 0.5 m inside the bank's keep-out
+2026-12-26T00:15:37.404Z|0xa2b8|LOOPA walk round the bank: 4.9 m straight, 4.6 m round, 1 legs; the place itself is 0.5 m inside the bank's keep-out
+2026-12-26T00:15:39.673Z|0xa2b8|LOOPA walk round the bank: 3.1 m straight, 3.2 m round, 1 legs; the place itself is 0.5 m inside the bank's keep-out
+2026-12-26T00:15:40.928Z|0xa2b8|LOOPA pit after walking through it twice: pit r 0.91 m (5.6 kW, 245 s): 10 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53); footprints pressed 0
+2026-12-26T00:15:40.983Z|0xa2b8|LOOPA still 08_melt_pit: seed 1: the melt pit, r 0.9 m
+2026-12-26T00:15:41.135Z|0xa2b8|LOOPA still 01p_plain_body: PLAIN-BODY: the player's body by the fire (its grey 0.8, matte: the Lead's pick)
+2026-12-26T00:15:41.194Z|0xa2b8|LOOPA still 01q_plain_body_light: PLAIN-BODY at grey 0.8 (compare)
+2026-12-26T00:18:41.270Z|0xa2b8|LOOPA catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 5.5 kW at the push
+2026-12-26T00:18:43.413Z|0xa2b8|LOOPA catch [0]: tree 11 cm x 4.0 m at 6.0 m, bearing -10; pit r 1.00; camp 4.78 kW; hot wood: stick B 0.33 m dy +0.05; stick B 0.00 m dy +0.02; stick B 0.33 m dy -0.02; stick B 0.10 m dy +0.06; 
+2026-12-26T00:18:43.473Z|0xa2b8|LOOPA walk round the bank: 7.7 m straight, 11.5 m round, 3 legs
+2026-12-26T00:18:50.268Z|0xa2b8|LOOPA catch take [0]: body 1.76 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:18:51.724Z|0xa2b8|LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:18:52.900Z|0xa2b8|LOOPA catch take [-30]: body 1.46 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:18:54.425Z|0xa2b8|LOOPA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:18:56.390Z|0xa2b8|LOOPA catch take [-60]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:18:58.462Z|0xa2b8|LOOPA catch take [90]: body 0.98 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:19:00.681Z|0xa2b8|LOOPA catch take [-90]: body 0.93 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:19:01.128Z|0xa2b8|LOOPA walk round the bank: 3.8 m straight, 3.6 m round, 1 legs; the place itself is 0.9 m inside the bank's keep-out
+2026-12-26T00:19:06.722Z|0xa2b8|LOOPA catch take [0]: body 0.86 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:19:13.637Z|0xa2b8|LOOPA catch push: 3.1 s, inner end 0.56 m from the mark (stop at 0.63), body 3.93 m, still dragged True
+2026-12-26T00:19:26.767Z|0xa2b8|LOOPA ok: CATCH [0]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.56 m from the mark at the let-go, 0.15 m after (slid 0.54 m onto the hot wood), camp 16.57 kW
+2026-12-26T00:19:28.869Z|0xa2b8|LOOPA catch [110]: tree 11 cm x 4.0 m at 6.0 m, bearing 100; pit r 1.08; camp 4.72 kW; hot wood: stick B 0.33 m dy +0.05; stick B 0.00 m dy +0.02; stick B 0.33 m dy -0.02; stick B 0.10 m dy +0.06; 
+2026-12-26T00:19:33.106Z|0xa2b8|LOOPA catch take [0]: body 1.75 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:19:34.570Z|0xa2b8|LOOPA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:19:35.812Z|0xa2b8|LOOPA catch take [-30]: body 1.45 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:19:37.389Z|0xa2b8|LOOPA catch take [60]: body 1.33 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:19:39.475Z|0xa2b8|LOOPA catch take [-60]: body 1.10 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:19:41.418Z|0xa2b8|LOOPA catch take [90]: body 0.99 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:19:43.723Z|0xa2b8|LOOPA catch take [-90]: body 0.86 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:19:51.071Z|0xa2b8|LOOPA catch take [0]: body 0.87 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:19:57.105Z|0xa2b8|LOOPA catch push: 3.3 s, inner end 0.61 m from the mark (stop at 0.67), body 4.01 m, still dragged True
+2026-12-26T00:20:10.085Z|0xa2b8|LOOPA ok: CATCH [110]: 4 sticks fed first (17.3 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.61 m from the mark at the let-go, 0.14 m after (slid 0.59 m onto the hot wood), camp 16.68 kW
+2026-12-26T00:20:12.257Z|0xa2b8|LOOPA catch [-110]: tree 11 cm x 4.0 m at 6.0 m, bearing -120; pit r 1.14; camp 4.69 kW; hot wood: stick B 0.34 m dy +0.05; stick B 0.01 m dy +0.02; stick B 0.32 m dy -0.01; stick B 0.11 m dy +0.06; 
+2026-12-26T00:20:12.307Z|0xa2b8|LOOPA walk round the bank: 11.0 m straight, 11.7 m round, 2 legs
+2026-12-26T00:20:19.620Z|0xa2b8|LOOPA catch take [0]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:20:20.725Z|0xa2b8|LOOPA catch take [30]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:20:22.101Z|0xa2b8|LOOPA catch take [-30]: body 1.19 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:20:23.674Z|0xa2b8|LOOPA catch take [60]: body 1.22 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:20:25.615Z|0xa2b8|LOOPA catch take [-60]: body 1.10 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:20:27.675Z|0xa2b8|LOOPA catch take [90]: body 0.98 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:20:29.959Z|0xa2b8|LOOPA catch take [-90]: body 0.89 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:20:38.224Z|0xa2b8|LOOPA catch take [0]: body 0.81 m from the end, aimed thin tree (it), hands 0, dragged -
+2026-12-26T00:20:43.425Z|0xa2b8|LOOPA catch push: 2.3 s, inner end 0.62 m from the mark (stop at 0.71), body 4.01 m, still dragged True
+2026-12-26T00:22:43.913Z|0xa2b8|LOOPA NOT: CATCH [-110]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.62 m from the mark at the let-go, 0.14 m after (slid 0.59 m onto the hot wood), camp 11.44 kW
+2026-12-26T00:22:43.913Z|0xa2b8|LOOPA NOT: CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+2026-12-26T00:22:43.914Z|0xa2b8|LOOPA ok: SNOW-MARK: the dragged thin tree ploughs a groove a few cm deep: 155 presses, deepest 3.1 cm (no prints layer or under 5 cm moved)
+2026-12-26T00:22:43.914Z|0xa2b8|LOOPA snow marks: dents 1 (last 6.0 cm), pit drops 2, pit pulls 3
+2026-12-26T00:22:52.025Z|0xa2b8|LOOPA ok: placed items within 150 m of home: 98 (cobble 56, boulder 15, edge_rock 12, twigs 11, reeds 3, log_jam 1)
+2026-12-26T00:22:52.027Z|0xa2b8|LOOPA ok: stones on a bank near home: nearest 2 m
+2026-12-26T00:22:52.027Z|0xa2b8|LOOPA cobbles on open ground: 0 within 80 m of home (0.00 per 100 m2 of the disc), 0 in all, nearest 1000000000 m
+2026-12-26T00:22:52.027Z|0xa2b8|LOOPA ok: WOOD-PLENTY-1: no cobbles on open ground: 0 within 80 m, 0 in all
+2026-12-26T00:22:52.087Z|0xa2b8|LOOPA still 03_bank_stones: seed 1: the nearest bank stones, 2 m from home
+2026-12-26T00:22:52.145Z|0xa2b8|LOOPA still 03b_stones_up_valley: seed 1: from the stones up the valley (far land snow)
+2026-12-26T00:23:02.320Z|0xa2b8|LOOPA ok: cold away from the fire: warmth 100.0 -> 93.6 in 10 s (felt -6 C)
+2026-12-26T00:23:52.447Z|0xa2b8|LOOPA frames by day at the fire (16:10, night False): 1548 in 45 s, middle 24.5 ms, p95 53.2, worst 165, over 50 ms 95
+2026-12-26T00:23:52.470Z|0xa2b8|LOOPA ok: the clock is in the night (23:47)
+2026-12-26T00:24:42.584Z|0xa2b8|LOOPA frames by night at the fire (00:48, night True): 1974 in 45 s, middle 20.4 ms, p95 32.4, worst 125, over 50 ms 25
+2026-12-26T00:24:42.638Z|0xa2b8|LOOPA NOT: 45 s of night at the fire: 25 of 1974 frames over 50 ms (worst 125 ms)
+2026-12-26T00:24:42.639Z|0xa2b8|LOOPA night: fire 7.1 -> 3.8 kW, warmth 100 (felt 10 C), air -23 C, run over False
+2026-12-26T00:24:42.689Z|0xa2b8|LOOPA still 04_night_at_fire: seed 1: night at 00:48, fire 3.8 kW, warmth 100
+2026-12-26T00:24:42.729Z|0xa2b8|LOOPA fog night: ExponentialSquared, start 150 end 850 density 0.050: 95 % gone by 35 m; day veil weight 0.00
+2026-12-26T00:24:42.729Z|0xa2b8|LOOPA ok: FOG: the night is unchanged (exp2, 95 % gone by 35 m) with no day tail
+2026-12-26T00:24:42.762Z|0xa2b8|LOOPA walk round the bank: 11.9 m straight, 15.5 m round, 3 legs
+2026-12-26T00:24:51.152Z|0xa2b8|LOOPA shake: Alt+J -> flashlight False (wanted True)
+2026-12-26T00:24:57.167Z|0xa2b8|LOOPA shake: flashlight off: 4 strikes in 276 frames; worst frame-to-frame: camera 0.0 cm / 0.00 deg, held lamp none, trunk 0.46 deg
+2026-12-26T00:24:57.891Z|0xa2b8|LOOPA shake: Alt+J -> flashlight False (wanted False)
+2026-12-26T00:25:03.901Z|0xa2b8|LOOPA shake: flashlight off: 4 strikes in 281 frames; worst frame-to-frame: camera 0.0 cm / 0.00 deg, held lamp none, trunk 1.03 deg
+2026-12-26T00:25:04.566Z|0xa2b8|LOOPA errors logged: 0
+2026-12-26T00:25:04.566Z|0xa2b8|LOOPA FAIL SWING axe on a thin dead tree: 0 of 0 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90):
+2026-12-26T00:25:04.567Z|0xa2b8|LOOPA FAIL CATCH [-110]: 4 sticks fed first (17.2 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.62 m from the mark at the let-go, 0.14 m after (slid 0.59 m onto the hot wood), camp 11.44 kW
+2026-12-26T00:25:04.567Z|0xa2b8|LOOPA FAIL CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+2026-12-26T00:25:04.567Z|0xa2b8|LOOPA FAIL 45 s of night at the fire: 25 of 1974 frames over 50 ms (worst 125 ms)
+2026-12-26T00:25:04.567Z|0xa2b8|LOOPA GATE seed 1 FAILED
+########## EditMode tests
+b189004af total="621" passed="612" failed="0"
+56161b61a total="622" passed="610" failed="3"
+ name="APassIsSpreadOverFramesInsideTheBudget"
+ name="CostOfABurningStand"
+ name="AFedFireLastsMinutesAndOneCampIsCheap"
+7dced2dfa total="622" passed="613" failed="0"
+GATES-3 marks: 1640 boxes over 26 calls, 64 at most in one
+GATES-3 moved window: 625 of 3600 cells at once, 64 boxes at most in one call while showing, snow differs by 0.0000 mm at most, 0 points changed over 10 mm and not marked
+GATES-3 shift -16,32: 4560 changed points still on the grid, 0 not marked
+GATES-3 shift 16,0: 5840 changed points still on the grid, 0 not marked
+GATES-3 shift 3,-5: 6160 changed points still on the grid, 0 not marked

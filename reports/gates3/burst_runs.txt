@@ -1,0 +1,103 @@
+# Drift window burst. Probe in (local only), CPU time by thread cycles. Order run: B a, A a, B b, A b, B c, A c. A = 580e4eb6b (before), B = 56161b61a (after)
+
+## 580e4eb6b_first_proof_run (g3_burst_old1.log)
+ONE BURST window move 1: he went 0.0 m since the last one; 5.35 ms, of it its marks 3.73 ms (4664 cells), cells caught up 3050, still to send 0
+ONE PROBE SEND: frames that sent marks 935, whole p50 1.06 p99 1.96 max 2.04, their marks p50 0.45 max 5.15 ms, cells in one frame at most 6457; of the 25 frames at 2 ms or more, 5 sent marks
+ONE PROBE frames 17733, of them step ends 262; whole p50 0.00 p99 1.90; WITHOUT the marks p99 1.89; step-end frames p50 0.93 p99 1.76, marks in them p50 0.62 p99 1.43 (cells p50 864 max 4732), fire melt p50 0.00; other frames p50 0.00 p99 1.90; catch-up p99 0.12; coarse p99 0.36; frames at 2 ms or more 25, of them step ends 0, left without the marks 20
+ONE BURST ALL: 29443 ticks, whole drift with the window moves p50 0.01 p99 1.87 p99.9 2.00 WORST 7.20 ms (move 5.35 step 1.45 melt 0.03 catch-up 0.09 coarse 0.28 marks 5.15 (6457)); ticks at 2 / 4 / 8 ms or more 31 / 1 / 0; window moves 1, worst 5.35 mean 5.35 ms; world shifts 0
+ONE OK   the 60 m drift window spread over frames (budget 1.5 ms): 17733 game frames measured, drift p99 1.99 ms, max 55.92 ms, 149 frames at 2 ms or more
+ONE BURST window move 2: he went 59.0 m since the last one; 20.52 ms, of it its marks 14.47 ms (15720 cells), cells caught up 14400, still to send 0
+ONE BURST window move 3: he went 53.0 m since the last one; 16.78 ms, of it its marks 11.39 ms (14400 cells), cells caught up 14400, still to send 0
+ONE BURST window move 4: he went 64.8 m since the last one; 20.48 ms, of it its marks 14.65 ms (15600 cells), cells caught up 14400, still to send 0
+ONE errors logged: 0, rule fails: 0
+
+## before_1 (g3_burst_A580ea.log)
+ONE BURST WORST so far 2.19 ms (move 0.00 step 2.18 melt 0.00 catch-up 0.00 coarse 0.00 marks 0.00 (0))
+ONE BURST WORST so far 2.57 ms (move 0.00 step 0.43 melt 0.00 catch-up 0.00 coarse 2.14 marks 0.42 (352))
+ONE BURST window move 1: he went 0.0 m since the last one; 2.35 ms, of it its marks 1.51 ms (1810 cells), cells caught up 1810, still to send 0
+ONE BURST WORST so far 2.77 ms (move 2.35 step 0.00 melt 0.00 catch-up 0.10 coarse 0.32 marks 1.57 (1885))
+ONE PROBE SEND: frames that sent marks 1120, whole p50 0.76 p99 1.90 max 2.57, their marks p50 0.32 max 1.62 ms, cells in one frame at most 4416; of the 14 frames at 2 ms or more, 2 sent marks
+ONE PROBE frames 20758, of them step ends 274; whole p50 0.00 p99 1.87; WITHOUT the marks p99 1.86; step-end frames p50 0.95 p99 1.79, marks in them p50 0.80 p99 1.47 (cells p50 1120 max 4120), fire melt p50 0.00; other frames p50 0.00 p99 1.87; catch-up p99 0.14; coarse p99 0.35; frames at 2 ms or more 14, of them step ends 2, left without the marks 13
+ONE BURST ALL: 31466 ticks, whole drift with the window moves p50 0.01 p99 1.86 p99.9 1.94 WORST 2.77 ms (move 2.35 step 0.00 melt 0.00 catch-up 0.10 coarse 0.32 marks 1.57 (1885)); ticks at 2 / 4 / 8 ms or more 16 / 0 / 0; window moves 1, worst 2.35 mean 2.35 ms; world shifts 0
+ONE OK   the 60 m drift window spread over frames (budget 1.5 ms): 20758 game frames measured, drift p99 1.91 ms, max 6.67 ms, 58 frames at 2 ms or more
+ONE BURST window move 2: he went 59.0 m since the last one; 17.10 ms, of it its marks 11.18 ms (15480 cells), cells caught up 14400, still to send 0
+ONE BURST WORST so far 18.79 ms (move 17.10 step 1.37 melt 0.00 catch-up 0.00 coarse 0.32 marks 11.18 (15480))
+ONE BURST window move 3: he went 53.0 m since the last one; 2.36 ms, of it its marks 1.52 ms (2250 cells), cells caught up 1680, still to send 0
+ONE BURST window move 4: he went 64.8 m since the last one; 1.22 ms, of it its marks 0.75 ms (870 cells), cells caught up 870, still to send 0
+ONE errors logged: 0, rule fails: 0
+
+## before_2 (g3_burst_A580eb.log)
+ONE BURST WORST so far 2.74 ms (move 0.01 step 2.73 melt 0.00 catch-up 0.00 coarse 0.00 marks 0.00 (0))
+ONE BURST WORST so far 3.47 ms (move 0.00 step 1.56 melt 0.01 catch-up 0.00 coarse 1.89 marks 1.03 (960))
+ONE BURST window move 1: he went 0.0 m since the last one; 3.60 ms, of it its marks 2.18 ms (2980 cells), cells caught up 2530, still to send 0
+ONE BURST WORST so far 5.32 ms (move 3.60 step 1.41 melt 0.00 catch-up 0.00 coarse 0.31 marks 2.18 (2980))
+ONE PROBE SEND: frames that sent marks 1111, whole p50 0.64 p99 1.89 max 3.47, their marks p50 0.27 max 2.18 ms, cells in one frame at most 4170; of the 13 frames at 2 ms or more, 2 sent marks
+ONE PROBE frames 20405, of them step ends 266; whole p50 0.00 p99 1.87; WITHOUT the marks p99 1.86; step-end frames p50 0.80 p99 1.80, marks in them p50 0.67 p99 1.47 (cells p50 1010 max 4170), fire melt p50 0.00; other frames p50 0.00 p99 1.87; catch-up p99 0.14; coarse p99 0.35; frames at 2 ms or more 13, of them step ends 1, left without the marks 12
+ONE BURST ALL: 32531 ticks, whole drift with the window moves p50 0.00 p99 1.85 p99.9 1.96 WORST 5.32 ms (move 3.60 step 1.41 melt 0.00 catch-up 0.00 coarse 0.31 marks 2.18 (2980)); ticks at 2 / 4 / 8 ms or more 16 / 1 / 0; window moves 1, worst 3.60 mean 3.60 ms; world shifts 0
+ONE OK   the 60 m drift window spread over frames (budget 1.5 ms): 20405 game frames measured, drift p99 1.90 ms, max 269.20 ms, 38 frames at 2 ms or more
+ONE BURST window move 2: he went 59.0 m since the last one; 0.09 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 0
+ONE BURST window move 3: he went 53.0 m since the last one; 3.09 ms, of it its marks 2.15 ms (2298 cells), cells caught up 1680, still to send 0
+ONE BURST window move 4: he went 64.8 m since the last one; 1.09 ms, of it its marks 0.67 ms (870 cells), cells caught up 870, still to send 0
+ONE errors logged: 0, rule fails: 0
+
+## before_3 (g3_burst_A580ec.log)
+ONE BURST WORST so far 2.98 ms (move 0.01 step 2.97 melt 0.00 catch-up 0.00 coarse 0.00 marks 0.00 (0))
+ONE BURST window move 1: he went 0.0 m since the last one; 14.35 ms, of it its marks 10.00 ms (14810 cells), cells caught up 14400, still to send 0
+ONE BURST WORST so far 16.25 ms (move 14.35 step 1.59 melt 0.00 catch-up 0.00 coarse 0.31 marks 10.00 (14810))
+ONE PROBE SEND: frames that sent marks 1052, whole p50 0.47 p99 1.87 max 1.94, their marks p50 0.21 max 10.00 ms, cells in one frame at most 14810; of the 4 frames at 2 ms or more, 0 sent marks
+ONE PROBE frames 27056, of them step ends 274; whole p50 0.00 p99 1.84; WITHOUT the marks p99 1.84; step-end frames p50 0.88 p99 1.76, marks in them p50 0.64 p99 1.46 (cells p50 1056 max 4250), fire melt p50 0.00; other frames p50 0.00 p99 1.85; catch-up p99 0.11; coarse p99 0.35; frames at 2 ms or more 4, of them step ends 0, left without the marks 4
+ONE BURST ALL: 43084 ticks, whole drift with the window moves p50 0.00 p99 1.82 p99.9 1.91 WORST 16.25 ms (move 14.35 step 1.59 melt 0.00 catch-up 0.00 coarse 0.31 marks 10.00 (14810)); ticks at 2 / 4 / 8 ms or more 7 / 1 / 1; window moves 1, worst 14.35 mean 14.35 ms; world shifts 0
+ONE OK   the 60 m drift window spread over frames (budget 1.5 ms): 27056 game frames measured, drift p99 1.87 ms, max 3.86 ms, 15 frames at 2 ms or more
+ONE BURST window move 2: he went 59.0 m since the last one; 0.15 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 0
+ONE BURST window move 3: he went 53.0 m since the last one; 3.01 ms, of it its marks 2.14 ms (2250 cells), cells caught up 1680, still to send 0
+ONE BURST window move 4: he went 64.8 m since the last one; 1.24 ms, of it its marks 0.80 ms (870 cells), cells caught up 870, still to send 0
+ONE errors logged: 0, rule fails: 0
+
+## b189004af_mend_without_the_clock_fix (g3_burst_new1.log)
+ONE BURST window move 1: he went 0.0 m since the last one; 0.28 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 16050
+ONE PROBE SEND: frames that sent marks 1511, whole p50 1.53 p99 1.97 max 2.05, their marks p50 1.42 max 1.60 ms, cells in one frame at most 5120; of the 37 frames at 2 ms or more, 5 sent marks
+ONE PROBE frames 6369, of them step ends 185; whole p50 1.25 p99 1.98; WITHOUT the marks p99 1.97; step-end frames p50 0.98 p99 1.81, marks in them p50 0.80 p99 1.47 (cells p50 896 max 4043), fire melt p50 0.00; other frames p50 1.29 p99 1.98; catch-up p99 0.12; coarse p99 0.37; frames at 2 ms or more 37, of them step ends 0, left without the marks 32
+ONE BURST ALL: 12849 ticks, whole drift with the window moves p50 0.01 p99 1.96 p99.9 2.07 WORST 3.19 ms (move 0.00 step 1.51 melt 0.00 catch-up 0.00 coarse 1.68 marks 0.00 (0)); ticks at 2 / 4 / 8 ms or more 39 / 0 / 0; window moves 1, worst 0.28 mean 0.28 ms; world shifts 0
+ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 6369 game frames measured, drift p99 18.93 ms, max 129.79 ms, 349 frames at 2 ms or more
+ONE BURST window move 2: he went 59.0 m since the last one; 0.92 ms, of it its marks 0.00 ms (0 cells), cells caught up 625, still to send 3080
+ONE BURST window move 3: he went 53.0 m since the last one; 0.99 ms, of it its marks 0.00 ms (0 cells), cells caught up 625, still to send 9800
+ONE BURST window move 4: he went 64.8 m since the last one; 1.03 ms, of it its marks 0.00 ms (0 cells), cells caught up 625, still to send 15600
+ONE errors logged: 0, rule fails: 1
+
+## after_1 (g3_burst_B56161b61aa.log)
+ONE BURST WORST so far 3.64 ms (move 0.00 step 3.64 melt 0.00 catch-up 0.00 coarse 0.00 marks 0.00 (0))
+ONE BURST window move 1: he went 0.0 m since the last one; 0.25 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 1754
+ONE PROBE SEND: frames that sent marks 740, whole p50 1.42 p99 1.97 max 2.25, their marks p50 0.81 max 1.64 ms, cells in one frame at most 4879; of the 18 frames at 2 ms or more, 4 sent marks
+ONE PROBE frames 11162, of them step ends 249; whole p50 0.00 p99 1.92; WITHOUT the marks p99 1.91; step-end frames p50 1.01 p99 1.90, marks in them p50 0.70 p99 1.49 (cells p50 873 max 4879), fire melt p50 0.00; other frames p50 0.00 p99 1.92; catch-up p99 0.12; coarse p99 0.36; frames at 2 ms or more 18, of them step ends 2, left without the marks 14
+ONE BURST ALL: 17884 ticks, whole drift with the window moves p50 0.01 p99 1.90 p99.9 2.00 WORST 3.64 ms (move 0.00 step 3.64 melt 0.00 catch-up 0.00 coarse 0.00 marks 0.00 (0)); ticks at 2 / 4 / 8 ms or more 21 / 0 / 0; window moves 1, worst 0.25 mean 0.25 ms; world shifts 0
+ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 11162 game frames measured, drift p99 2.61 ms, max 168.49 ms, 336 frames at 2 ms or more
+ONE BURST window move 2: he went 59.0 m since the last one; 0.06 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 0
+ONE BURST window move 3: he went 53.0 m since the last one; 0.05 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 570
+ONE BURST window move 4: he went 64.8 m since the last one; 0.05 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 0
+ONE errors logged: 0, rule fails: 1
+
+## after_2 (g3_burst_B56161b61ab.log)
+ONE BURST WORST so far 2.17 ms (move 0.01 step 2.16 melt 0.00 catch-up 0.00 coarse 0.00 marks 0.00 (0))
+ONE BURST WORST so far 2.58 ms (move 0.01 step 2.57 melt 0.00 catch-up 0.00 coarse 0.00 marks 0.00 (0))
+ONE BURST window move 1: he went 0.0 m since the last one; 0.04 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 0
+ONE PROBE SEND: frames that sent marks 1009, whole p50 0.74 p99 1.93 max 2.02, their marks p50 0.27 max 1.56 ms, cells in one frame at most 4280; of the 24 frames at 2 ms or more, 3 sent marks
+ONE PROBE frames 20538, of them step ends 274; whole p50 0.00 p99 1.87; WITHOUT the marks p99 1.87; step-end frames p50 0.96 p99 1.81, marks in them p50 0.71 p99 1.44 (cells p50 1006 max 4280), fire melt p50 0.00; other frames p50 0.00 p99 1.87; catch-up p99 0.13; coarse p99 0.35; frames at 2 ms or more 24, of them step ends 0, left without the marks 21
+ONE BURST ALL: 30745 ticks, whole drift with the window moves p50 0.01 p99 1.86 p99.9 1.99 WORST 2.58 ms (move 0.01 step 2.57 melt 0.00 catch-up 0.00 coarse 0.00 marks 0.00 (0)); ticks at 2 / 4 / 8 ms or more 28 / 0 / 0; window moves 1, worst 0.04 mean 0.04 ms; world shifts 0
+ONE OK   the 60 m drift window spread over frames (budget 1.5 ms): 20538 game frames measured, drift p99 1.92 ms, max 2.39 ms, 65 frames at 2 ms or more
+ONE BURST window move 2: he went 59.0 m since the last one; 0.18 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 0
+ONE BURST window move 3: he went 53.0 m since the last one; 0.04 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 570
+ONE BURST window move 4: he went 64.8 m since the last one; 0.05 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 0
+ONE BURST WORST so far 2.82 ms (move 0.00 step 2.81 melt 0.00 catch-up 0.00 coarse 0.00 marks 0.00 (0))
+ONE errors logged: 0, rule fails: 0
+
+## after_3 (g3_burst_B56161b61ac.log)
+ONE BURST WORST so far 2.97 ms (move 0.00 step 2.97 melt 0.00 catch-up 0.00 coarse 0.00 marks 0.00 (0))
+ONE BURST window move 1: he went 0.0 m since the last one; 0.22 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 706
+ONE PROBE SEND: frames that sent marks 1056, whole p50 0.50 p99 1.88 max 2.34, their marks p50 0.22 max 1.54 ms, cells in one frame at most 5056; of the 11 frames at 2 ms or more, 1 sent marks
+ONE PROBE frames 23711, of them step ends 274; whole p50 0.00 p99 1.86; WITHOUT the marks p99 1.85; step-end frames p50 0.87 p99 1.74, marks in them p50 0.60 p99 1.47 (cells p50 950 max 4270), fire melt p50 0.00; other frames p50 0.00 p99 1.86; catch-up p99 0.12; coarse p99 0.35; frames at 2 ms or more 11, of them step ends 0, left without the marks 10
+ONE BURST ALL: 37328 ticks, whole drift with the window moves p50 0.00 p99 1.84 p99.9 1.94 WORST 2.97 ms (move 0.00 step 2.97 melt 0.00 catch-up 0.00 coarse 0.00 marks 0.00 (0)); ticks at 2 / 4 / 8 ms or more 12 / 0 / 0; window moves 1, worst 0.22 mean 0.22 ms; world shifts 0
+ONE OK   the 60 m drift window spread over frames (budget 1.5 ms): 23711 game frames measured, drift p99 1.89 ms, max 3.60 ms, 31 frames at 2 ms or more
+ONE BURST window move 2: he went 59.0 m since the last one; 0.05 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 0
+ONE BURST window move 3: he went 53.0 m since the last one; 0.04 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 570
+ONE BURST window move 4: he went 64.8 m since the last one; 0.04 ms, of it its marks 0.00 ms (0 cells), cells caught up 0, still to send 0
+ONE errors logged: 0, rule fails: 0
