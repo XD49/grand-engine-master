@@ -1075,3 +1075,44 @@ The Checker's notes on the seed 1 gates:
 - Note 3: three green runs of the dive line, not four. Corrected above.
 - Note 5: the two Exception lines are now at the end of join8_cw34_seed1.txt.
 - Note 6: seeds 2 and 3 of night, rifle, sound and gaps are in the table. The quiet run is still owed.
+
+## 12-27 morning: the join of SHEET-LOAD-1 and WATER-1 step A on a side branch (343d49fe9), not on the play branch yet
+
+Side branch survival/sleeper-1-join9: 4ec04a121, then SHEET-LOAD-1 57c64e8d6 (3efc606f4), then WATER-1 step A df697dd3f (343d49fe9). One round of gates on the join of both, by the Lead's yes.
+
+Weak points first.
+
+1. One seed only for my gates (seed 1).
+2. The first walk into the hull, seed 1: he stuck on every night on the join: 1, 2, 1 and 3 times (25, 29, 25, 31 s), always 1.7 to 2.2 m before his hull place, at about (-21.3, -153.6). Without the join: 0, 0 and 1 time (the 1 on fbb1c412a, at the same spot, before the loader was written). Coder 6 found the cause: the free climb takes hold of the snow bank at the hull's mouth; 5 of 5 on Coder 6's own base. Coder 6 mends it (HANG-PORT-1, not in yet). My numbers alone would read "more often with the join" (4 of 4 against 1 of 3); they are few and from loaded and quiet moments mixed. The night gate passes each time: it does not count this walk (the loader's author adds that check).
+3. cw30 (Coder 4's run on the join) is red at 5 and 6, as before the join: the machines kill him after he picks up the felled tree. His way home was not reached, so whether it becomes a swim is not known.
+4. The timed run (join9_load_seed3_run6_timed_one_other_unity.txt) was not quiet: one other Unity used about 760 CPU s in its 7.5 min. Loads 21.8, 18.1, 15.3 s; black after the load 19.2, 16.5, 17.4 s. The first start is at 41 s to the first picture. The quiet run is still owed.
+5. CwProbe.cs clashed in both merges. SHEET-LOAD-1: two places (the gate list and the facts file name), both gates kept. WATER-1: four places, my side kept and CwSwim put in all four; Coder 4 read them and found them right.
+
+What the join changes for the player: the game reads the balance sheet's numbers.csv at start (SHEET-LOAD-1); he swims in open water (WATER-1 step A). No balance number changed by me.
+
+Gates on 343d49fe9, seed 1, 0 exceptions in all:
+
+| gate | result | file |
+|---|---|---|
+| first black | 4 of 4 | join9_firstblack_seed1.txt |
+| death, thaw, raid, restart (FORCED long frames) | 78 of 78 | join9_death_seed1_timed.txt |
+| night | 6 of 6 | join9_cw34_seed1.txt |
+| rifle | 20 of 20 | join9_cw38_seed1.txt |
+| sound | 20 of 20 | join9_cw39_seed1.txt |
+| gaps | 4 of 4 | join9_cw44_seed1.txt |
+| axe | 20 of 20 | join9_cw19_seed1.txt |
+| swim, seeds 1 and 2 (Coder 4) | pass | coder4/join9-gates 8d0aadadb, reports/water1/join9/ |
+| cw30 (Coder 4) | red at 5 and 6, as before | the same |
+
+First blacks in this round by the game's own line: 8.7 to 16.0 s (the PC was nearly quiet).
+
+## 12-27 morning: found, the patrol machines stand blind after midnight (old, 23 Dec; the mend follows in its own commit)
+
+The red axe lines on seed 1 (follow8_cw19_seed1_red_machine_never_came.txt): the gate's machine set out at 23:04 and the patrol's own rule sent it off at midnight: "CW-17 patrol: 1 still alive lose him and walk off at 00:00". That part is a race in my gate.
+What it showed is a game fault: CrashWatchPatrol.cs:406 gives the swarm a target 150 m beyond the route's start. The swarm's flow map is a window 128 m wide round the wake spot. A target outside it is put into the nearest map cell (SwarmRig.cs:201, the Checker's reading), so the machine walks to the map's edge and stands: it stood at (-54.9, -192.6), the corner cell, speed 0.00, for the rest of the gate. With Lost set it sees nothing. Every patrol machine alive at midnight does this (3 were alive at 00:06 in the green runs). The old gate line ("they lose him and walk off: chasing 0") is green on it.
+The Lead's ruling: mended in my line before the first play; SwarmRig.cs is not touched. OWED to the swarm's owner: bodies that walk on outside the window.
+
+Corrections from the Checker's notes on 4ec04a121:
+- Longer first blacks than the 135.2 s named above are in the follow8 files: 246.7 s (cw34 seed 2), 158.2 s (cw38 seed 2), 156.0 s (cw34 seed 3), 128.7 s (death seed 3). All on a loaded PC.
+- The red run with the 37 snow cells has no file: its log was overwritten by the next run. From now on the file of every red run is kept.
+- The axe files now keep the "CW-17 patrol" lines.
