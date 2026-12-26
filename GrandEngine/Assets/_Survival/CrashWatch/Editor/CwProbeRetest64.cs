@@ -118,8 +118,8 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             var d = new Death64 { name = name }; var cb = Body64(); if (!cb) { Say($"  {name}: no body"); yield break; }
             hold63 = false; int n0 = CrashWatchRestart.Count;
-            cb.Warmth = 0f; cb.Health = 3f; Say($"  {name}: FORCED: the hold let go, his warmth set to 0 and his health to 3 so that he falls here (what kills him is not a finding)");
-            float tw = Time.realtimeSinceStartup; while (!(cb && cb.Dying) && !CrashWatchDeath.Down && Time.realtimeSinceStartup - tw < 120f) yield return null;
+            cb.Warmth = 0f; cb.Health = 3f; Say($"  {name}: FORCED: the hold let go, his warmth set to 0 and his health to 3, and his warmth kept at 0 every frame until the fall begins (the fire beside the wake spot warmed him back on seed 1), so that he falls here (what kills him is not a finding)");
+            float tw = Time.realtimeSinceStartup; while (!(cb && cb.Dying) && !CrashWatchDeath.Down && Time.realtimeSinceStartup - tw < 120f) { if (cb) { cb.Warmth = 0f; if (cb.Health > 3f) cb.Health = 3f; } yield return null; }
             if (!(cb && cb.Dying) && !CrashWatchDeath.Down) { Say($"  {name}: he did not start to fall in 120 s"); hold63 = true; yield break; }
             // the first frame of the fall
             float t0 = Time.realtimeSinceStartup; int f0 = Time.frameCount; d.s0 = St64(); logs63.Clear(); keepLogs63 = true;
