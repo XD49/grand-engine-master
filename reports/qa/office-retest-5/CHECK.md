@@ -1,4 +1,18 @@
-# Check: OFFICE-RETEST-5, the lake page after its mends (Office)
+# Check: OFFICE-RETEST-5, the seconds in two earlier tests (Office)
+
+**PASS.** Their seconds are game time. The fault was not in these two tests.
+
+Checked at `b175596e1`, 26 Dec, park read to add 367, for the Lead. I ran no Unity.
+
+- **The channel stop: proved by the game's clock.** All 20 frame files have the clock in column `t`. 18 of them run at 60.00 frames a second. Tries 20 and 21 have three jumps of 0.1 s in all, each during the Space way.
+- **The bank walk (seed 1, bare hands): right by the code, not by a clock.** `Bank65.cs:241` counts 60 frames as one second. Line 141 sets the game to 60 frames a second before the first walk, and nothing in the test changes it until after the last. The file has no clock column, so there is nothing to compare with.
+- **The seed 2 bank walks** (`Bank68.cs`) are built the same way.
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-5, the lake page after its mends (Office)
 
 **PASS.** Seven of my eight notes are mended. The eighth (his legs flat in two stills) is now on the page as not known. Rows 16 to 22 of the step A list match the maps and frame files.
 
