@@ -57,6 +57,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static Key[] All64() => all64 ?? (all64 = System.Enum.GetValues(typeof(Key)).Cast<Key>().Where(k => k != Key.None && k != Key.IMESelected && (int)k <= (int)Key.F12 && !live64.Contains(k) && !move64.Contains(k)).Distinct().ToArray());
 
         // what the input system holds on the test's devices now (after the game's switch)
+        // NOTE: read from the editor's update, the devices show the editor's own state buffer, not the game's: this count stays 0 even when the keys act (seed 1, alive). Judge by what changed in the game.
         class Read64 { public int frames, keysSent, keysRead, btnSent, btnRead, moveSent, moveRead, wheelSent, wheelRead; public HashSet<Key> through = new HashSet<Key>(); }
         static void Count64(Read64 r)
         {
@@ -70,10 +71,12 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         // every key (but Alt, R, F5, F9) and every mouse button pressed and let go every 0.25 s, the wheel turned, the mouse moved each frame,
         // and W, A, S, D one at a time (0.5 s each); move only: W/A/S/D and the mouse
+        // after he wakes the game's own P (pause, PlayLog) and Escape are left out: seed 1's first v2 run paused there and stood still
+        static bool after64;
         static void Storm64(float t, bool every)
         {
             int i = Mathf.FloorToInt(t / 0.25f); In64.Down.Clear();
-            if (every && i % 2 == 0) foreach (var k in All64()) In64.Down.Add(k);
+            if (every && i % 2 == 0) foreach (var k in All64()) if (!(after64 && (k == Key.P || k == Key.Escape))) In64.Down.Add(k);
             In64.Down.Add(move64[(i / 2) % 4]);
             In64.Buttons = (ushort)(every && i % 2 == 0 ? 7 : 0); In64.Delta = new Vector2(5f, 1f); In64.Scroll = every ? new Vector2(0f, i % 2 == 0 ? 120f : -120f) : Vector2.zero;
         }
@@ -137,7 +140,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (tReady > 0f && proofAfter)
             {
                 var tt = T; var p0 = tt && tt.Player ? tt.Player.transform.position : Vector3.zero; float y0 = tt && tt.Camera ? tt.Camera.Yaw : 0f; float ta = Time.realtimeSinceStartup;
-                while (Time.realtimeSinceStartup - ta < 1f) { during?.Invoke(Time.realtimeSinceStartup - t0, d); yield return null; Count64(d.rAfter); }
+                after64 = true; while (Time.realtimeSinceStartup - ta < 1f) { during?.Invoke(Time.realtimeSinceStartup - t0, d); yield return null; Count64(d.rAfter); } after64 = false;
                 tt = T; d.afterWalk = tt && tt.Player ? Flat(tt.Player.transform.position - p0).magnitude : -1f; d.afterTurn = tt && tt.Camera ? Mathf.Abs(Mathf.DeltaAngle(y0, tt.Camera.Yaw)) : -1f;
             }
             if (In64.On) { In64.Clear(); }
@@ -148,7 +151,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  {name}: input in the fall (before the black): {Says64(d.rFall)}");
             Say($"  {name}: input in the black: {Says64(d.rBlack)}");
             Say($"  {name}: IN THE BLACK: walked {d.b.walked:0.00} m (frames under 1 m added up), set down by the game {d.b.sets} times ({d.b.setDown:0.0} m), bodies {d.b.bodies}, cameras {d.b.cams}; THE VIEW TURNED {d.b.turned:0.0} deg (net {d.b.net:0.0}); {d.b.frames} frames");
-            if (proofAfter) Say($"  {name}: AFTER HE WOKE, the same input 1 s: {Says64(d.rAfter)}; walked {d.afterWalk:0.00} m, turned {d.afterTurn:0.0} deg");
+            if (proofAfter) Say($"  {name}: AFTER HE WOKE, the same input 1 s (but P and Escape): {Says64(d.rAfter)}; walked {d.afterWalk:0.00} m, turned {d.afterTurn:0.0} deg");
             Say($"  {name}: after he woke: {St64()}");
             Say($"  {name}: the game's log lines from the fall to the wake ({d.lines.Count}): {string.Join(" / ", d.lines.Take(40))}");
             yield return Settle55(60f); yield return Seconds(1.5f); hold63 = true;
@@ -215,15 +218,19 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // d: dragging a tree beside two light pieces
             {
-                var W0 = W; var pcs = W0.W.Pieces.Where(q => q != null && !q.Held && !q.AnyHot).ToList();
-                var trunk = pcs.Where(q => W0.DragOnly(q)).OrderBy(q => Flat(q.Mid - pl.position).sqrMagnitude).FirstOrDefault();
+                var W0 = W; var pcs = W0.W.Pieces.Where(q => q != null && !q.Held && !q.AnyHot && !q.Fixed).ToList();
+                // a loose tree he can only drag, with two light pieces within 8 m of it; the nearest such to him
+                var trunk = pcs.Where(q => W0.DragOnly(q) && pcs.Count(l => !W0.DragOnly(l) && l.Kg < 3f && Flat(l.Mid - q.Mid).magnitude < 8f) >= 2).OrderBy(q => Flat(q.Mid - pl.position).sqrMagnitude).FirstOrDefault();
+                Say($"  d: pieces he can only drag, loose: {pcs.Count(q => W0.DragOnly(q))}; of them with two light pieces within 8 m: {pcs.Count(q => W0.DragOnly(q) && pcs.Count(l => !W0.DragOnly(l) && l.Kg < 3f && Flat(l.Mid - q.Mid).magnitude < 8f) >= 2)}");
                 if (trunk == null) Say("  d: NO piece he can only drag (a tree) in the world: not tested");
                 else
                 {
                     var lights = pcs.Where(q => !W0.DragOnly(q) && q.Kg < 3f).OrderBy(q => Flat(q.Mid - trunk.Mid).sqrMagnitude).ToList();
                     var end = Flat(trunk.A - pl.position).sqrMagnitude < Flat(trunk.B - pl.position).sqrMagnitude ? trunk.A : trunk.B;
                     Say($"  d: the tree '{trunk.Name}' ({trunk.Kind}, {trunk.Kg:0} kg) at ({trunk.Mid.x:0.0}, {trunk.Mid.z:0.0}); light pieces: {string.Join(", ", lights.Take(4).Select(q => $"'{q.Name}' {q.Kg:0.0} kg at ({q.Mid.x:0.0}, {q.Mid.z:0.0})"))}");
-                    yield return Way55(end, 0.9f, 120f); Release55(); yield return GateInput.LookAt(cam, end, 1.5f, 200); yield return Seconds(0.3f);
+                    var other = end == trunk.A ? trunk.B : trunk.A; var grip = end + (other - end).normalized * 0.4f;
+                    yield return Way55(end, 0.9f, 120f); Release55(); yield return GateInput.LookAt(cam, grip, 1.0f, 200); yield return Seconds(0.3f);
+                    Say($"  d: at the tree's end, {Flat(end - pl.position).magnitude:0.0} m from it; aimed '{(W0.Aimed != null ? W0.Aimed.Name : "nothing")}'; the prompt {Prompt64()}");
                     yield return GateInput.Tap(Key.F); yield return Seconds(0.6f);
                     Say($"  d: F at the tree's end: dragged {(W0.Dragged != null ? W0.Dragged.Name : "NOTHING")}; the line '{W0.LastSay}'");
                     if (W0.Dragged != null && lights.Count >= 2)

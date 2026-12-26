@@ -14,7 +14,7 @@ using UnityEngine.InputSystem;
 
 namespace GE.Survival.CrashWatch.EditorTools
 {
-    // -cw63 : OFFICE-RETEST-5, an office test, not a gate (the Lead, 12-26), on survival/sleeper-1 @ fbb1c412a. Bugs only.
+    // -cw63 : OFFICE-RETEST-5, an office test, not a gate (the Lead, 12-26), on survival/sleeper-1 @ fbb1c412a (part 1) and 3427b01ba (part 2, Game64). Bugs only.
     // Scripted input events through the input system (GateInput), NOT a hand play. Every Play is started by the director's menu
     // 'GE/CrashWatch/Play the Watcher walk (this Play only)'; the first in this fresh editor. No -cwNoBlackStart.
     // CW63_MODE "wm":   the first start only, W held and the mouse moved from the probe's first step in Play (point B, first start).
@@ -131,7 +131,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             string baseDir = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/retest-5/seed{seed}/{tag63}/")); dir55 = baseDir; Directory.CreateDirectory(dir55); File.WriteAllText(dir55 + "stills.txt", ""); shots55 = 0; notDone55.Clear(); fails22 = 0; stuck30 = 0; walked30 = 0f;
             Application.logMessageReceived -= Log63; Application.logMessageReceived += Log63;
             EditorApplication.update -= Hold63; EditorApplication.update += Hold63; hold63 = false;
-            Say($"=== OFFICE-RETEST-5 seed {seed}, {tag63}, game fbb1c412a: scripted input events, NOT a hand play; every Play by the director's menu; mode {mode63} ===");
+            Say($"=== OFFICE-RETEST-5 seed {seed}, {tag63}, game {Game64}: scripted input events, NOT a hand play; every Play by the director's menu; mode {mode63} ===");
             if (mode63 == "v2") { yield return Run64(); yield break; }
             yield return First63("first_play", mode63 == "wm");
             if (mode63 == "wm") { Say($"RESULT cw63 seed {seed} {tag63}: first start done"); Done(0); yield break; }
