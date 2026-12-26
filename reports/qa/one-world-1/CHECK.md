@@ -1,4 +1,32 @@
-# Check: ONE-WORLD-1, the follow-up mend 7, survival/sleeper-1-mend7 at 67556663d (Coder 3)
+# Check: ONE-WORLD-1, the merge of mend 7 and mend 8 (Coder 3)
+
+**PASS WITH NOTES. Mend 8 may merge into `survival/sleeper-1`. The bug is real, and the mend stops it in all six forced deaths.**
+
+Checked at `48d3e66d0` (mend `992426945`, gate `882317b0d`) and `32ccca2fe`, 27 Dec, park read to add 469: the whole code change, `ColdBody.cs`, the three gate files, the five timed load files. I ran no Unity.
+
+1. **The fallback is not early on long frames.** If the field `dieT` is ever renamed, the stop uses its own count plus 0.25 s. The page's own number for how late that count can begin is 0.67 s. The limit on long frames comes on only after that late start. So the stop could then come at up to about 2.6 to 2.7 s, after the old wake-up at 2.5. "Stop early rather than late" is not true there. Today the field is read, so this is no fault now.
+2. **The gate would not notice a rename.** It prints "the clock was read: True" but does not ask for it. Make that a condition. Then reflection is safe enough by my reading, because a rename turns the gate red.
+3. **The forced long frames begin 1.2 game s after the death.** A long frame in the first moment of the fall, before the limit is on, was not forced. By the code it is harmless: at most about 0.67 s can pass there, far from 2.2.
+4. **The page mixes two clocks for the black.** Run 4, restart 1: the page says 146.2 s, the game's own line says 124.6 s. Run 1, restart 1: 34.0 against 28.6 s. The page counts to the moment the line was printed. Say which one is meant.
+5. **Still open, as the page says:** the 619.9 s load, the 0.94 m, a quiet load run, and the night, rifle, sound and gaps gates after mend 7. The mend 8 gate is the death gate only.
+
+**Holds up:**
+- **The bug:** runs 3 and 4 stopped at 2.56 s; he lay 25.77 and 25.94 m away, pack 4 things to 1, one death counted.
+- **The mend:** six deaths on seeds 1, 2 and 3 stopped at 2.20 to 2.23 s, no death counted, pack unchanged, he lies 0.07 to 0.28 m from the fall. The longest frame counted 0.100 s, and the engine's limit is back at 0.333. 78 ok and no FAIL in each file.
+- **The engine-wide limit:** nothing else in the project's code sets it. It is put back at the stop, at a restart (Alt+R in the fall goes the same way) and when the object is destroyed.
+- **The merge:** the join has the same game files as the mend 7 commit I passed. Only the page and log files came after it.
+- Load runs: 78, 78, 75, 72 and 78 ok; 0, 0, 3, 6 and 0 red. Load times as in the table. The land takes most of each load. In run 4 the black lifted after the gate had stopped waiting, so three reds are the gate's.
+- HANG-PORT-1 (`0c04e061f`) merges onto mend 8 without a clash. WATER-1 clashes in one gate file, `CwProbe.cs`.
+
+**Not proved:** "0 exceptions" (the committed files hold chosen lines only); the real cursor lock in a window.
+
+**For the Lead:** reflection or one read-only property in `ColdBody` is your call. With note 2 done, either is safe.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, the follow-up mend 7, survival/sleeper-1-mend7 at 67556663d (Coder 3)
 
 **PASS WITH NOTES. It may merge into `survival/sleeper-1`.** Both mends do what they say in code and in the gates. The real cursor lock is still not proved, and the 619.9 s load is still not explained.
 
