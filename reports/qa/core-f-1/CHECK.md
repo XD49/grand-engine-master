@@ -1,4 +1,41 @@
-# Check: CORE-F-1, the two holes closed in code (Coder 4)
+# Check: CORE-F-1, one hold of F at the core does one thing (Coder 4)
+
+**PASS WITH NOTES. On seed 1 one hold does one thing, and the screen says when he must let go. The page does not say how wide "aims at the core" is.**
+
+Checked at `87709770c` (`coder4/core-f-1`, game code `0375cb1cf`, gate `13485ec27`), 27 December, park read to add 489. I read the page, the three logs, the whole game change against `395e1f927`, the gate's last mends, and opened all five stills. I ran no Unity.
+
+1. **The core wins F in a wide field, also when his crosshair is on something else.** The page says "while he aims at the core within reach".
+   - By the code that is 2.8 m and 22 degrees to each side, counted flat. Looking up or down does not matter (`SwarmSleeper.cs`, `TakeIt`; `takeM`, `takeDeg`).
+   - The stills show it. In `seed1_2_sticks` and `seed1_3_stones` the crosshair is on or beside the things on the ground and the core is at the top edge. F takes the core.
+   - So beside a freed core he cannot pick up sticks or stones, or dip a stick, while he faces it. He must turn away or take the core first.
+   - The width is old. New is that it now shuts out everything else but the rifle. It follows from the Lead's rule, but the page should say it.
+2. **A search that finds nothing also uses up the hold.** The log has "a dead crewman: nothing", and then the core asks for a new press. The page's rule names only "took something" and "no room in the pack".
+3. **A core he has dropped is not tested.** By the code the same claim holds there too, so a dropped core also shuts out what lies round it. The page should name it with the full pack as read, not run.
+4. **Nothing is run on the play branch.** It clashes with `6b1f8b485` in `Editor/CwProbe.cs` only; I repeated the trial merge. The hold gate must run once on the merged commit, as the page asks. Seed 1 only.
+5. **One still says something that is not exact.** `seed1_2_sticks_claim_off` reads "the game before the mend" and shows the new prompt. The page says so. Please do not send that still on to the director.
+
+**Holds up**
+
+- The hold gate on the fix: 45 lines ok, none red. The control: 27 ok and 18 red, 45 in all, with the same gate file.
+- On the control the same hold took the core after a case, the ammo box, the rifle, a search and a soldier. On the fix none does, and a new press takes it in 1.23 s each time.
+- Both holes of my first check are closed: the ammo box, and turning to the core later in the same hold.
+- With a used hold down, the plate reads "F let go, then hold to take the core" (`seed1_11_used_hold`). That is what the Lead asked for (add 480).
+- The gate's four last mends make it stricter or right a fault in it. None loosens a check. No game code changed after `0375cb1cf`.
+- The life gate has no red line and no exception. C3 holds the real key for 1.2 s and reads the drawn prompt.
+- The three things "seen, not changed" are in the logs as the page says.
+
+**Not proved:** a full pack; a dropped core; a run on the play branch; any seed but 1; the earlier red 2c on `a6d778e36` (its file is not here).
+
+**For the Lead**
+
+- It can go to Coder 3 in the order of add 480, after the walked-off mend, with one run of `-cwCoreF` on the merged commit.
+- Point 1 is a result of your rule. Say if you want it otherwise; I raise no fault.
+
+---
+
+## Older check
+
+### Check: CORE-F-1, the two holes closed in code (Coder 4)
 
 **No verdict yet: nothing of this is run, and the page is still to come.** By reading, both holes are closed.
 
