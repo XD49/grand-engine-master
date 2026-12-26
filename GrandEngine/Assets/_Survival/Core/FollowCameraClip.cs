@@ -58,6 +58,14 @@ namespace GE.Survival.Core
         // comes down to his shoulder and further out to the side, the rise stays out, and the view goes a little down. 0 with no roof over him.
         [Tooltip("8: the room rule; off = as before (the one switch)")] public bool roomOn = true;
         [Tooltip("8: under any roof in full (the Lead 12-25); off = only as far as a wall cuts the boom (the first form)")] public bool roomAnyRoof = true;
+        [Tooltip("8 (round 3, the new hull 12-26): under a roof the camera itself stays under a roof and the picture is not cut by something near the camera (the arm is cut, or the camera goes over his other shoulder); off = round 2")] public bool roomKeepIn = true;
+        [Tooltip("8 (round 3): of 15 lines through the picture, this many may meet something near the camera")] public int roomCutMax = 1;
+        [Tooltip("8 (round 3): each cut line counts as this much arm lost, m, when the two shoulders are weighed")] public float roomCutCostM = 0.3f;
+        [Tooltip("8 (round 3): the other shoulder only when it is this much better, m")] public float roomSwapGainM = 0.4f;
+        [Tooltip("8 (round 3): from one shoulder to the other over this time, s")] public float roomSwapS = 1.2f;
+        [Tooltip("8 (round 3): on the way from one shoulder to the other the arm comes in to this, m")] public float roomSwapArmM = 0.5f;
+        [Tooltip("8 (round 3): after a change of shoulder, no change back for this long, s")] public float roomSwapHoldS = 1.5f;
+        [Tooltip("8 (round 3): the roof is felt for with a ball this wide, m (a thin one slips through the seam between two roof panels)")] public float roomRoofR = 0.2f;
         [Tooltip("8: a roof: something over him nearer than this, m over his feet")] public float roomRoofM = 5f;
         [Tooltip("8: full when the boom has only this much room, m (it comes in from the whole boom down to this)")] public float roomFullM = 0.6f;
         [Tooltip("8: the pivot comes down to this height, m over his feet (the usual is 1.8)")] public float roomUpM = 1.55f;
@@ -160,7 +168,7 @@ namespace GE.Survival.Core
             float h = Target.Settings != null ? Target.Settings.height : 1.8f, br = Target.Settings != null ? Target.Settings.radius : 0.3f;
             // 8: a room (0 with no roof over him: every number below is as before)
             float roomW = RoomW(body, h, up, right, back, r, dt), roomDown = 0f;
-            if (roomW > 0f) { up = Mathf.Lerp(up, Mathf.Min(up, c.roomUpM), roomW); right = Mathf.Lerp(right, Mathf.Max(right, c.roomRightM), roomW); roomDown = Mathf.Max(0f, Mathf.Min(Pitch + c.roomDownDeg * roomW, Mathf.Max(Pitch, 60f)) - Pitch); }
+            if (roomW > 0f) { up = Mathf.Lerp(up, Mathf.Min(up, c.roomUpM), roomW); right = Mathf.Lerp(right, Mathf.Max(right, c.roomRightM), roomW * roomRightNow) * roomSideNow; roomDown = Mathf.Max(0f, Mathf.Min(Pitch + c.roomDownDeg * roomW, Mathf.Max(Pitch, 60f)) - Pitch); }
             var head = body + Vector3.up * Mathf.Min(up, h * 0.9f);
 
             // 4: the side feelers (the boom tried round), only while walking and the mouse still
@@ -191,7 +199,7 @@ namespace GE.Survival.Core
             var pivot = head + toP * sideNow; SideM = lenP * sideNow;
 
             // the boom's room behind the pivot
-            float room0 = BoomRoom(pivot, rotC, back, r), wantD = room0;
+            float room0 = BoomRoom(pivot, rotC, back, r); if (roofNow && c.roomAnyRoof && keepNow) room0 = UnderRoof(pivot, rotC, room0); float wantD = room0; // 8 (round 3): the camera stays in the room
             // 1 ahead: where the turn and the walk will put the boom in t; to be there in time at inMaxMS, start now
             // (the turn's arc is tried at least every 6 deg, up to 90 deg ahead, so a narrow trunk is not stepped over in a quick turn)
             if (c.leadS > 0f && (Mathf.Abs(yawVel) > 5f || bodyVel.sqrMagnitude > 0.04f))
@@ -223,6 +231,7 @@ namespace GE.Survival.Core
             // tight: rise (fast in, slow out like the boom)
             float riseWant = room0 < c.minBoomM ? c.riseM * Mathf.Clamp01(1f - room0 / Mathf.Max(0.01f, c.minBoomM)) : 0f; if (roomW > 0f) riseWant *= 1f - roomW; // 8: in a room the pivot does not rise
             riseNow = Mathf.Max(0f, Ease(riseNow, riseWant, dt, c.riseM, true));
+            if (roofNow && roomSideNow != sideWant) wantD = Mathf.Min(wantD, Mathf.Lerp(c.roomSwapArmM, back, roomSideNow * roomSideNow)); // 8 (round 3): on the way from one shoulder to the other the arm comes in close behind his head (a strut may stand between the two shoulders); eased like any way in, so the picture does not jump
             if (distNow < 0f) distNow = room0;
             float distWas = distNow; distNow = Ease(distNow, wantD, dt, back);
             // in a fall the way in gathers speed (fallAccel): whole at once, the first frame of a fall moved the picture 9 cm more than the one before
@@ -252,18 +261,61 @@ namespace GE.Survival.Core
         }
 
         // ---- 8: a room ----
-        public float RoomNow => roomNow; float roomNow;
+        public float RoomNow => roomNow; float roomNow, roomRightNow = 1f, roomSideNow = 1f, sideWant = 1f, swapHoldT; bool keepNow; /// <summary>Round 3: while this says yes (the free climber, on a climb) the keep-in part of the room rule stands off: the wider roof feeler took the wall he climbs for a roof and cut the arm (out of the picture 6.4 s under the overhang)</summary>
+        [System.NonSerialized] public System.Func<bool> RoomHold; bool roofNow;
+        /// <summary>8 (round 3): the shoulder the camera is over, 1 right to -1 left.</summary>
+        public float RoomSideNow => roomSideNow;
+        /// <summary>8: true while the rule finds a roof over him.</summary>
+        public bool RoofNow => roofNow;
+        // round 3: the longest arm (at most `room`) whose end still has a roof over it: under a roof the camera does not go out through a gap in the wall
+        float UnderRoof(Vector3 pivot, Quaternion rot, float room) => UnderRoof(pivot, rot, room, out _);
+        float UnderRoof(Vector3 pivot, Quaternion rot, float room, out int cutAt)
+        {
+            cutAt = 0;
+            var c = Clip; var dir = rot * Vector3.back;
+            // ... and the picture is not cut: of 15 lines through the picture, at most roomCutMax meet something in the near 0.7 of the way to him
+            float ty = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), tx = ty * Cam.aspect, bestD = Mathf.Min(room, 0.3f); int bestCut = 99;
+            for (float d = room; d > 0.3f; d -= 0.15f)
+            {
+                var at = pivot + dir * d; if (!ClipCast(at, c.roomRoofR, Vector3.up, c.roomRoofM, out _)) continue;
+                int cut = 0; for (int ix = -2; ix <= 2; ix++) for (int iy = -1; iy <= 1; iy++) if (ClipCast(at, 0.03f, rot * new Vector3(tx * ix * 0.4f, ty * iy * 0.6f, 1f).normalized, d * 0.7f, out _)) cut++;
+                if (cut <= c.roomCutMax) { cutAt = cut; return d; }
+                if (cut < bestCut) { bestCut = cut; bestD = d; }
+            }
+            cutAt = bestCut == 99 ? 15 : bestCut; return bestD;
+        }
         // how much of the room rule: a roof over him, and how far the wall cuts the boom. Asked of the plain pivot and the plain view, so the answer does not hang on what the camera does about it.
         float RoomW(Vector3 body, float h, float up, float right, float back, float r, float dt)
         {
-            var c = Clip; float want = 0f;
-            if (haveBody && (body - lastBody).sqrMagnitude > 4f) roomNow = 0f; // moved away (a respawn)
-            if (c.roomOn && ClipCast(body + Vector3.up * (h * 0.9f), 0.05f, Vector3.up, Mathf.Max(0.1f, c.roomRoofM - h * 0.9f), out _))
+            var c = Clip; float want = 0f, rightWant = 1f; roofNow = false; sideWant = Mathf.Sign(sideWant); keepNow = c.roomKeepIn && (RoomHold == null || !RoomHold());
+            if (haveBody && (body - lastBody).sqrMagnitude > 4f) { roomNow = 0f; roomRightNow = 1f; roomSideNow = 1f; sideWant = 1f; } // moved away (a respawn)
+            if (c.roomOn && ClipCast(body + Vector3.up * (h * 0.9f), keepNow ? c.roomRoofR : 0.05f, Vector3.up, Mathf.Max(0.1f, c.roomRoofM - h * 0.9f), out _))
             {
                 var yawQ = Quaternion.Euler(0f, Yaw + orbitNow, 0f); var head = body + Vector3.up * Mathf.Min(up, h * 0.9f); var toP = body + Vector3.up * up + yawQ * Vector3.right * right - head; float len = toP.magnitude;
                 var pivot = len > 0.01f && ClipCast(head, r, toP / len, len, out var hp) ? head + toP * Mathf.Clamp01((hp.distance - 0.03f) / len) : head + toP;
-                if (c.roomAnyRoof) want = 1f; /* the Lead 12-25: one rule for any roof over his head, also with room behind him */ else want = Mathf.Clamp01((back - BoomRoom(pivot, Quaternion.Euler(Pitch, Yaw + orbitNow, 0f), back, r)) / Mathf.Max(0.05f, back - c.roomFullM));
+                roofNow = true;
+                if (c.roomAnyRoof && keepNow)
+                {
+                    // round 3: the arm the rule has over each shoulder, kept in the room and the picture not cut. The step out to the side only where it costs no arm.
+                    float upR = Mathf.Min(up, c.roomUpM), down = Mathf.Max(0f, Mathf.Min(Pitch + c.roomDownDeg, Mathf.Max(Pitch, 60f)) - Pitch); var rotR = Quaternion.Euler(Pitch + down, Yaw + orbitNow, 0f);
+                    var headR = body + Vector3.up * Mathf.Min(upR, h * 0.9f);
+                    float ArmAt(float rightM, out int cut) { var tp = body + Vector3.up * upR + yawQ * Vector3.right * rightM - headR; float l = tp.magnitude; var pv = l > 0.01f && ClipCast(headR, r, tp / l, l, out var hq) ? headR + tp * Mathf.Clamp01((hq.distance - 0.03f) / l) : headR + tp; return UnderRoof(pv, rotR, BoomRoom(pv, rotR, back, r), out cut); }
+                    // the shoulder: the side he has now, and the other one; the other only when it is plainly better (a strut beside him on this side cuts the picture at any arm)
+                    float outM = Mathf.Max(right, c.roomRightM); float armIn = 0f, armOut = 0f, scoreNow = 0f;
+                    for (int pass = 0; pass < 2; pass++)
+                    {
+                        float sg = pass == 0 ? sideWant : -sideWant; float aI = ArmAt(sg * right, out int cI), aO = ArmAt(sg * outM, out int cO);
+                        float score = Mathf.Max(aI - c.roomCutCostM * cI, aO - c.roomCutCostM * cO);
+                        if (pass == 0) { armIn = aI; armOut = aO; scoreNow = score; }
+                        else if (score > scoreNow + c.roomSwapGainM && Time.time >= swapHoldT) { sideWant = sg; armIn = aI; armOut = aO; swapHoldT = Time.time + c.roomSwapHoldS; }
+                    }
+                    rightWant = armOut >= armIn - 0.05f ? 1f : 0f;
+                    want = 1f; // in full under any roof (the Lead 12-25), as round 2
+                }
+                else if (c.roomAnyRoof) want = 1f; /* the Lead 12-25: one rule for any roof over his head, also with room behind him */ else want = Mathf.Clamp01((back - BoomRoom(pivot, Quaternion.Euler(Pitch, Yaw + orbitNow, 0f), back, r)) / Mathf.Max(0.05f, back - c.roomFullM));
             }
+            if (!roofNow || !(c.roomAnyRoof && keepNow)) sideWant = 1f; roomSideNow = Mathf.MoveTowards(roomSideNow, sideWant, dt / Mathf.Max(0.02f, c.roomSwapS) * 2f);
+            roomRightNow = Mathf.MoveTowards(roomRightNow, rightWant, dt / Mathf.Max(0.02f, c.roomS));
             roomNow = Mathf.MoveTowards(roomNow, want, dt / Mathf.Max(0.02f, c.roomS)); return Mathf.SmoothStep(0f, 1f, roomNow);
         }
 
@@ -377,7 +429,7 @@ namespace GE.Survival.Core
         }
         // every faded renderer back to its own materials and the fade materials dropped (they are made again on the next fade)
         /// <summary>The clip's eased state forgotten (boom length, side, rise): after a teleport the next frame starts from the room there is, not from where the last place left it.</summary>
-        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; slotNow = 0f; roomNow = 0f; fallRate = 0f; haveBody = false; }
+        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; slotNow = 0f; roomNow = 0f; roomRightNow = 1f; roomSideNow = 1f; sideWant = 1f; fallRate = 0f; haveBody = false; }
         public void ResetFades()
         {
             foreach (var kv in fades) if (kv.Key && kv.Value.On && SameAs(kv.Key.sharedMaterials, kv.Value.Dith)) kv.Key.sharedMaterials = kv.Value.Orig;

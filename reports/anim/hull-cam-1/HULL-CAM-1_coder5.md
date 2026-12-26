@@ -4,6 +4,47 @@ Branch `survival/hull-cam-1`, made from `survival/sleeper-1` @ `044c93a59`. Seed
 
 ## Weak points first
 
+### 26 December, round 3: a form for the new hull (the Lead's order after round 2 was taken out)
+
+Branch `survival/hull-cam-1-r2`, on `survival/sleeper-1` @ `fbb1c412a`. All numbers below are from the last runs, on the code as committed. Five seeds, 20:00, his own camera, standing still and one slow turn. Lines: `hull_cam_lines_r3_seed1.txt` to `_seed5.txt`. Stills, all forced by the test: `r3_seed<N>_hull_place_turn_<deg>.png` and `r3_seed<N>_hull_place_down_turn_<deg>.png`.
+
+**Weak points first.**
+
+r3-1. **In the tight turns the camera sits at his head and he is not in the picture.** With his back near a wall the arm is about half a metre or less: seed 2 at 270 and 315 (0.52, 0.14 m), seed 3 at 45 and 90 (0.47, 0.48 m; looking down at 45: 0.30 m), seed 4 at 315 (0.35 m), seed 5 at 0, 270 and 315 (0.34, 0.36, 0.07 m; looking down at 315: 0.01 m). The picture then is clear of walls, but it is nearly a first-person picture. Stills: `r3_seed5_hull_place_turn_000.png` (he is cut off at the lower right), `r3_seed5_hull_place_turn_315.png` and `r3_seed2_hull_place_turn_315.png` (he is not in it). The walls there stand 0.4 to 0.6 m behind him, so no third-person arm fits. This form picks "no wall in the picture" over "he is in the picture". That choice is not mine to make for good.
+r3-2. **In a slow turn a wall still fills part of the picture for a moment, just before the camera changes shoulder.** Most of the picture nearer than 0.3 m during one full turn: seed 1 0%, seed 2 63% (at 348 deg), seed 3 0%, seed 4 21% (at 345 deg), seed 5 41% (at 352 deg). Read every 6th frame. I did not measure how many frames it lasts. Two runs of the same code gave 44% and 63% on seed 2, so the number moves with the frame rate.
+r3-3. **The camera changes shoulder inside the hull.** Twice in a full turn on seeds 1 to 4, once on seed 5; never two changes within 1 s (shortest 2.2 s). The change takes about 1.2 s and the arm is drawn in while it crosses. He has never seen this camera do that. The biggest move of the camera in one frame is 0.08 to 0.12 m.
+r3-4. **The probe's floor line is still red on three seeds.** "Floor 1 to 2 m ahead in clear view" at the hull place: seed 1 4 of 6 turns, seed 2 5 of 6, seed 5 2 of 3; seeds 3 and 4 are green (4 of 4). In the red turns the point is hidden by his own body or a hull part beside him (as on the page below, points 3 to 5). Looking 35 deg down the line is green on every seed.
+r3-5. **"On his way in" is red on every seed and this rule does not touch it.** That place is not under a roof (room 0.00), so the camera there is the open-ground camera. Floor in clear view 4, 4, 6, 6 and 7 of 8 turns.
+r3-6. **My first form of round 3 broke the climb camera, and one small part of that is left.** The first form's wider roof feeler took the rock he climbs for a roof and cut the arm. On the overhang climb he was out of the picture 6.42 s (round 2: 0.00 s), and on the 75, 85 and 90 degree faces taken from the top the camera jumped 48, 63 and 14 cm in one frame. I found it only because the full climb gate showed red lines the kept report of 25 December does not have. Three runs of the same two gate parts (`top`, `shapes`) pin it: first form 38 red lines, round 2 30, rule off 29 (`climb_top_shapes_round3_first_form.txt`, `climb_top_shapes_round2.txt`, `climb_top_shapes_rule_off.txt`). The mend: while the free climber has him (on the wall, taking hold, getting off) the round 3 part stands off and the camera is round 2's. After the mend the faces from the top are at round 2's numbers. **Left:** on the overhang he is out of the picture 0.03 s on the climb and 0.73 s after he lets go under it (camera change 4.5 cm), two red lines round 2 does not have. He stands under rock there, so the round 3 rule draws the camera in as it does in the hull. I did not mend that: it is the rule doing what it says under a natural roof.
+r3-7. **The full climb gate did not finish, and round 2 itself has two red camera lines.** The full gate ran into its own 90 minute limit on this PC (many Unity runs at once), on the first form. On the mended form I ran four parts alone (`top`, `shapes`, `back`, `turned`): 41 red lines (`reports/climb/climb2/part_top_shapes_back_turned.txt`). Set against round 2 and the kept report of 25 December, by kind of line: the 9 lines of `back` and `turned` are the same 9 as in the kept report, the 2 overhang lines of r3-6 are new, the rest are round 2's. The other parts of the gate were not run on the mended form. Round 2 against the rule off has two lines of its own: "face 75 with a 1 m gap, from the top: out of the picture 0.20 s" and "the camera's step changed by 8.1 cm in a frame". Those are in round 3 too.
+r3-8. **Seed 3 hung twice (no lines, exit 2 after 25 minutes).** Cause: my run script did not set the play log's test switch, so the play log paused the game when the window lost focus ("pause (window lost focus)" in the play log). Not the camera. Rerun with the switch set: it ran through in 5 minutes, lines in `hull_cam_lines_r3_seed3.txt`.
+r3-9. Not tested: walking and running inside the hull, aiming inside the hull from the left shoulder, a fast turn of the mouse, the gun's crosshair after a shoulder change. No film.
+
+**What the form is.** Under a roof, four things together, one switch (`roomKeepIn`, off = round 2 as it was):
+
+1. The rule is in full, as in round 2.
+2. The camera itself stays under a roof: the arm is cut to the longest length at which the camera's own place has a roof over it.
+3. The picture is not cut by something near the camera: 15 lines are cast from the camera through the picture, and the arm is cut until at most one of them meets something in the first 70% of the way to him.
+4. If the other shoulder gives a clearly longer or clearer arm (0.4 m better), the camera goes over to it, and stays at least 1.5 s.
+
+**What it gives at his hull place, facing the fire (turn 0), the place the Checker found:**
+
+| seed | round 2 on the tip | round 3: arm | near 0.3 m | shoulder |
+|---|---|---|---|---|
+| 1 | arm 0.38 m, 31% of the picture a wall | 1.84 m | 0% | left |
+| 2 | not run | 1.01 m | 0% | left |
+| 3 | not run | 0.89 m | 0% | right |
+| 4 | not run | 0.84 m | 0% | left |
+| 5 | not run | 0.34 m | 0% | left |
+
+Standing still, all 8 turns, both views, five seeds: no wall between his head and the camera in any of them, and the most of the picture nearer than 0.3 m is 7% (seed 5, looking down, 315 deg). His body is never over a quarter of the picture (the most 24%).
+
+**A second cause I found on the way (the free climber's look-through).** On seed 4, looking down, the camera stood outside the hull wall in three turns and 45 to 96% of the picture was wall. It was not the camera rule. After the test sets him down he drops 0.1 m, and the free climber then takes the hull wall behind him for a rock face and tells the camera to look through it. The whole hull is one collider, so the camera then ignores the hull and goes outside. In the game the same would come after a hop or a drop inside the hull with his back to the wall: the camera outside the wall until he turns. I did not see it in play; it is read from the probe and the code. The mend is one line in `Anim/Mix/FreeClimb/FreeClimberMore.cs`: the look-through is off while a roof is over his head within the camera's roof height. It also means that under a natural overhang, with his back to a rock face, the camera no longer looks through that face. Not tested on rock.
+
+**Files changed:** `Core/FollowCameraClip.cs` (the form), `Anim/Mix/FreeClimb/FreeClimberMore.cs` (the look-through line, and the hold that keeps round 3 off a climb), `CrashWatch/Editor/CwProbeHullCam.cs` (the probe says shoulder and roof, and has the slow turn with one new line, 2b).
+
+**The numbers in it are mine and nobody has ruled on them:** swap when 0.4 m better, hold 1.5 s, change in 1.2 s, at most 1 of 15 lines cut, roof feeler 0.2 m wide.
+
 ### 26 December, after the Checker's send-back (main d9f2d9816): the rule costs a wall in the picture at his hull place on the tip
 
 Three probe runs on the tip, seed 1: the rule in full (`hull_cam_lines_tip_fbb1c412a_seed1.txt`), round 2's switch off (`hull_cam_lines_tipfirst_seed1.txt`), the whole rule off (`hull_cam_lines_tipoff_seed1.txt`). Stills of turn 0, forced by the test: `r2tip_`, `tipfirst_` and `tipoff_seed1_hull_place_turn_000.png`, and the same with `_down_`.

@@ -64,7 +64,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (seen) t.Floor++; fl += $" {d:0.0} m: {how};";
             }
             t.FloorOk = t.FloorOf > 0 && t.Floor == t.FloorOf;
-            string line = $"  {place}, turn {k * 45,3} deg: camera {rel.z:0.00} m ahead, {rel.x:0.00} m right, {rel.y:0.00} m over his feet; {new Vector2(rel.x, rel.z).magnitude:0.00} m from his axis; looks {pitch:0} deg down, rolled {roll:0}, turned {yawOff:0} from the asked view; boom {fc.DistNow:0.00} m, rise {fc.RiseNow:0.00}, side {fc.SideM:0.00}, slot {fc.SlotNow:0.00}, room {fc.RoomNow:0.00}; a wall between his head and the camera: {(t.Wall ? "YES (" + wh.collider.name + ")" : "no")}; his body {t.Body * 100f:0}% of the picture, things nearer than 0.3 m {t.Near * 100f:0}%; the floor ahead:{fl}";
+            string line = $"  {place}, turn {k * 45,3} deg: camera {rel.z:0.00} m ahead, {rel.x:0.00} m right, {rel.y:0.00} m over his feet; {new Vector2(rel.x, rel.z).magnitude:0.00} m from his axis; looks {pitch:0} deg down, rolled {roll:0}, turned {yawOff:0} from the asked view; boom {fc.DistNow:0.00} m, rise {fc.RiseNow:0.00}, side {fc.SideM:0.00}, slot {fc.SlotNow:0.00}, room {fc.RoomNow:0.00}, {(fc.RoomSideNow < 0f ? "left" : "right")} shoulder, a roof over him: {(fc.RoofNow ? "yes" : "no")}; a wall between his head and the camera: {(t.Wall ? "YES (" + wh.collider.name + ")" : "no")}; his body {t.Body * 100f:0}% of the picture, things nearer than 0.3 m {t.Near * 100f:0}%; the floor ahead:{fl}";
             CamSay(line);
             if (open) File.AppendAllText(camOpen, $"{place} turn {k * 45}: camera from his feet ({(cp - body).x:0.000}, {(cp - body).y:0.000}, {(cp - body).z:0.000}) m, angles ({e.x:0.00}, {e.y:0.00}, {e.z:0.00})\n");
             return t;
@@ -105,6 +105,20 @@ namespace GE.Survival.CrashWatch.EditorTools
             CamCheck(W == 0, $"2: the same looking 35 deg down (feeding the fire, picking up): never a wall between his head and the camera ({W} of 8)");
             CamCheck(FO > 0 && F == FO, $"2: ... the floor 1 to 2 m in front of him in clear view ({F} of {FO} turns)");
             CamCheck(B == 0, $"2: ... his body never more than a quarter of the picture ({B} of 8; the most {MB * 100f:0}%)");
+            // round 3: a slow turn all the way round at his hull place (60 deg/s), start view: the shoulder changes, the camera's fastest move, the most near things
+            {
+                var plR = T.Player; var fcR = T.Camera; plR.Teleport(hb + Vector3.up * 0.1f, yawF); fcR.Yaw = yawF; fcR.Pitch = p0; fcR.ResetClip(); yield return Seconds(3f);
+                int swaps = 0, fr = 0; float sgn = Mathf.Sign(fcR.RoomSideNow), maxMS = 0f, maxNear = 0f, nearAt = 0f, minGap = 1e9f, lastSwapT = -1e9f, t0 = Time.time; var last = fcR.Cam.transform.position; string at = "";
+                for (float a = 0f; a < 360f; a += 60f * Time.deltaTime)
+                {
+                    fcR.Yaw = yawF + a; yield return null; fr++;
+                    var cp = fcR.Cam.transform.position; maxMS = Mathf.Max(maxMS, (cp - last).magnitude); last = cp;
+                    float sn = Mathf.Sign(fcR.RoomSideNow); if (sn != sgn) { swaps++; sgn = sn; minGap = Mathf.Min(minGap, Time.time - lastSwapT); lastSwapT = Time.time; at += $" {a:0}"; }
+                    if (fr % 6 == 0) { CamShares(fcR.Cam, plR, out _, out float nr); if (nr > maxNear) { maxNear = nr; nearAt = a; } }
+                }
+                CamSay($"  a slow turn all the way round at his hull place (60 deg/s, {Time.time - t0:0.0} s, {fr} frames): the camera changed shoulder {swaps} times (at{(at == "" ? " none" : at)} deg; the shortest time between two changes {(swaps > 1 ? minGap.ToString("0.0") + " s" : "none")}), the camera's biggest move in one frame {maxMS:0.00} m, the most of the picture nearer than 0.3 m {maxNear * 100f:0}% at {nearAt:0} deg (read every 6th frame)");
+                CamCheck(swaps <= 1 || minGap >= 1f, $"2b: in a slow turn all the way round the camera does not change shoulder back and forth (two changes never within 1 s; {swaps} changes)");
+            }
             { var at = pat.RifleOnWayIn ? pat.RifleSeenFrom : hb; var to = Flat(pat.RifleAt - at); float yw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
               yield return CamPlace("on his way in, facing the rifle (Coder 3's still)", "way_in", at, yw, p0, true, false, (w, f, fo, b, mb) => { W = w; F = f; FO = fo; B = b; MB = mb; });
               CamCheck(W == 0 && FO > 0 && F == FO && B == 0, $"3: on his way in, 8 turns: a wall between {W} of 8, the floor ahead in clear view {F} of {FO}, his body over 25% in {B} of 8 (the most {MB * 100f:0}%)"); }
