@@ -31,7 +31,7 @@ def strip(wk):
         I,E,tot=inside(L,[p[1:3] for p in P_[sp]['pick']],[800.]); sh=K_[sp]['routes'][wk]['share']; T(g,x,y,f"{t}: inside patrols for {sh:.0f} % of this walk",29,True); bars(g,x,y+42,w,62,I,tot,RING)
         for m,j in E: u=x+m/tot*w; g.polygon([(u-11,y+34),(u+11,y+34),(u,y+54)],fill=INK)
         y+=128
-    axis(g,x,y-14,w,tot); y+=78; T(g,x,y,AVG,27); y+=38; T(g,x,y,'Triangle: the player comes into one more patrol circle.',27); im=im.crop((0,0,W,y+48)); im.save(f'{OUT}/walk_strip.png')
+    axis(g,x,y-14,w,tot); y+=78; T(g,x,y,AVG,27); y+=38; T(g,x,y,'16 and 32 stand on older places, without the boss order.',27); y+=38; T(g,x,y,'Triangle: the player comes into one more patrol circle.',27); im=im.crop((0,0,W,y+48)); im.save(f'{OUT}/walk_strip.png')
 def legend(g,x,y,cols=2,step=520):
     for i,(q,t) in enumerate(((dict(layer='daughter',state='running'),'Running daughter'),(dict(layer='daughter',state='crippled'),'Crippled daughter'),(dict(layer='daughter',state='dead'),'Dead daughter'),(dict(layer='natural'),'Natural landmark'),(dict(layer='nest'),'Scavenger nest'),(dict(layer='rebel'),'Old rebel base'),(dict(layer='wreck'),'Old wreck'))): u,v=x+(i%cols)*step,y+(i//cols)*42; sym(g,u+14,v+18,q,14); T(g,u+38,v,t,28)
 def fifteen(wks):   # the same walks before and after: every landmark passed within 400 m, the first 15 minutes on a darker ground

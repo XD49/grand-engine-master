@@ -8,7 +8,7 @@ Seed 1 is left out. It holds 23, because its tier 2 has room for five and not si
 
 **New on 27 Dec: the bosses now come in the order of their tiers, on all 49 lands.** Before, a harder one came too early on 45 of them. That broke a decision: bosses are met in order of distance. [The order](#the-order-of-the-bosses) is below.
 
-All lands were placed again for it. Every number here is counted on the new places, unless it says "old count".
+45 of the 49 lands have new places for it, 13 of the 24 daughters on the middle land. Seeds 8, 37, 40 and 47 already held and are unchanged. Every number here is counted on the new places, unless it says "old count".
 
 **Do not use the older numbers.** This page replaces the counts of `4803993d9`, `fab109ff1` and `7ad5fbec7`.
 
@@ -18,7 +18,7 @@ Purple is the summit. The picture is one land of my tools, not the game.
 
 ## Weak points first
 
-1. **On some lands the order holds only just.** On 12 of 49 lands two tiers lie less than 100 m apart on foot, 11 m at the closest. The player will not feel that. It is most often tier 1 and tier 2.
+1. **On some lands the order holds only just.** On 12 of 49 lands two tiers lie less than 100 m apart on foot, 11 m at the closest. The player will not feel that. It is most often tier 1 and tier 2. On the middle land the last type of tier 1 and the first of tier 2 are only 274 m apart on foot, two minutes. From tier 2 to 3 it is 964 m, and from 3 to 4 it is 1711 m.
 2. **The rule orders the first daughter of each type, not all 24.** On the middle land he can reach a tier 2 boss after only two of the 14 in tier 1. The other twelve lie farther out.
 3. **It is an order of distance, not a gate.** Nothing stops him from walking past tier 1.
 4. **147 daughters stand where the landform shows less clearly,** up from 123. Wind Gap pays most: 25 of its 49, up from 15.
@@ -47,7 +47,7 @@ Purple is the summit. The picture is one land of my tools, not the game.
 - **There is a softer way to read the rule,** and it held on all 49 before: only the very first daughter of a tier comes before the next tier. The four types on the way out already gave that. I took the strict one, because the softer one lets a tier 3 boss come before the second type of tier 1.
 - **"Still Lake may be a longer walk" is no longer needed.** Without Still Lake the order held on 11 lands, so she was not the only fault.
 
-**What it costs**
+**What it costs.** The 24 more daughters on weaker ground are the price of the strict reading alone. The softer one already held on all 49.
 
 | | Before | Now |
 |---|---|---|
@@ -83,7 +83,7 @@ This is the broken land from the top, placed again:
 | 1 | Everything is placed by rule and seed, no chance | **Decided** | Nothing |
 | 2 | Four tiers, far **and** high. The summit is its own last biome | **Decided** | Old count: bare hands reach the summit on all 50 |
 | 3 | The tier steps: 1.5, 3 and 4.5 km on foot, and 95, 191 and 286 m up | LD | Tier 4 is the smallest, 10.5 to 16.3 km² |
-| 4 | Eight types, two in each tier. 24 daughters as 14 / 6 / 2 / 2, every type at least once. Still Lake may be a longer walk | **Decided** | Still Lake is no longer farther than Closed Bowl on any seed. See line 34 |
+| 4 | Eight types, two in each tier. 24 daughters as 14 / 6 / 2 / 2, every type at least once. Still Lake may be a longer walk | **Decided** | He allowed the longer walk for Still Lake, but line 34 no longer uses it. She now comes before tier 2 on every seed |
 | 34 | **Bosses are met in order of distance.** The first of both types in a tier is a shorter walk than the first of either type in the next | Order of distance: **Decided**. The strict rule: the Lead's order, LD's wording | Holds on all 49. 24 more daughters on weaker ground |
 | 5 | On the way out, each walk is 1.5 times the last. The other four types lie 1 km or more from those walks | Lead | Both hold on every seed. Middle walks: The Cut 1.3 km, Great Step 2.5, Closed Bowl 4.2, White Table 6.5. |
 | 6 | The nearest The Cut is 800 to 1400 m on foot from home | LD | None break it. 0.91 to 1.40 km, the middle one 1.29 |
