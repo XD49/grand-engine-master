@@ -52,24 +52,31 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    one fire): **the logs settle by 2 to 9 cm.** Counted again with the wood lying as it lay a second before, the jump is gone (within 1 s); with
    the old wind, or the old state of the wood, it stays. So it is the fire's own rule, very touchy to how logs lie, and not a fault in the count's inputs.
    With dawn just inside those jumps the words would turn twice (a band of 140 s of dawns; worst case back in 3 s); at the dawn shown they turned 0 times.
-   Limits: one fire, one run, wood life x1 and sticks joined (the Checker). Not proved for a gusty night. No more runs for it now (Lead). `facts/flicker_cause_run1.txt` (one run; a second is under way).
-    **Proposed against it, not built:** (a) it says "Lasts the night" only when the count reaches past dawn by 10 % of the time to dawn (now 15 s);
-    (b) a better word must hold 10 s before it shows; a worse one shows at once. Tried by arithmetic on the four long looks we have (every fifth
-    second kept, wood life x1, so only a first guess); dawns, in seconds of width, at which the words turn twice or more:
+   Limits: one fire, one run, wood life x1 and sticks joined (the Checker). Not proved for a gusty night. No more runs for it now (Lead). `facts/flicker_cause_run1.txt` (the jumps are all in this run; the second, `run2.txt`, had none over the 50 s that gets a line).
+    **Proposed against it, not built; the Lead takes both as stand-ins, to be built after the five x3 burns and the fit:**
+    (a) it says "Lasts the night" only when the count reaches past dawn by 10 % of the time to dawn, **and never by less than 15 s** (now: 15 s);
+    (b) a better word must hold 10 s before it shows; a worse one shows at once.
+    The margin comes on top of the believed share (0.92, void for now): a fire must beat both.
+    **Weak: the 10 % is not shown for the times that matter (the Checker).** The four long looks are one kind of fire each time, logs fed to 38 to 53 kW
+    that would burn 32 to 39 minutes, with dawn put near the counted end, about 1,900 to 2,300 s away; there 10 % is 190 s or more. In play, from nightfall, dawn is 600 s
+    away at most: 10 % is then 60 s or less, and two of the three jumps were larger (103 and 154 s). How far a smaller fire near dawn jumps, or
+    any fire at x3, is not measured. All looks are at x1 with sticks joined.
+    Tried by arithmetic, every fifth second kept; dawns, in seconds of width, at which the words turn twice or more
+    (`flicker_look_run1.txt`, `run2.txt`, `flicker_cause_run1.txt`, `run2.txt`, the lines "2, fed again ... ENDS"):
 
-    | rule | look 1 | look 2 | look 3 | look 4 |
+    | rule | look run 1 | look run 2 | cause run 1 | cause run 2 |
     |---|---|---|---|---|
-    | now | 137 | 0 | 8 | 114 |
-    | hold 10 s only | 34 | 0 | 7 | 113 |
-    | hold 60 s only | 31 | 0 | 7 | 105 |
-    | margin 5 % only | 60 | 0 | 0 | 74 |
-    | margin 8 % only | 9 | 0 | 0 | 19 |
-    | **margin 10 % only** | **0** | **0** | **0** | **0** |
+    | now (15 s) | 8 | 114 | 137 | 0 |
+    | 15 s and hold 10 s | 7 | 113 | 34 | 0 |
+    | 15 s and hold 60 s | 7 | 105 | 31 | 0 |
+    | 8 %, at least 15 s | 0 | 19 | 9 | 0 |
+    | **10 %, at least 15 s** | **0** | **0** | **0** | **0** |
 
-    So a waiting time alone does not do it; the margin does. The 10 s is for the "Catching." flash and is a guess, no run tests it.
-    The price: a fire that would last by less than 10 % says "Will not last the night".
-10. **The 70 frames without words and the 0.6 s of "Catching." did not come back** in that run, so their cause is still open.
-    Its third look, at a fire near 1 kW, never ran because its count was 0 s.
+    The four short looks in the same files (two logs, 38 to 47 s left): with 10 % alone the words turn twice at 3 and 4 s of dawns in two of
+    them; with at least 15 s, as now, in none. So the 15 s has to stay as a floor.
+    The 10 s hold is for the "Catching." flash and is a guess, no run tests it. The price: a fire that would last by less than the margin says "Will not last the night".
+10. **The 70 frames without words and the 0.6 s of "Catching." did not come back** in those two runs, so their cause is still open.
+    The third look, at a fire near 1 kW, never ran because its count was 0 s.
 
 ## The five runs (19c2117a0, share 0.95, limits then 10 % long, 30 % short)
 
