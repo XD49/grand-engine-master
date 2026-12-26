@@ -88,7 +88,7 @@ namespace GE.Survival.Loop.EditorTools
                 sn.SetWeatherNow(kind); sn.Weather.WindAdd = ms - sn.Settings.weather.Get(kind).windMs; sn.Weather.FallSet = cmH; rig.LastWindReset();
             }
             string trace = System.Environment.GetEnvironmentVariable("FS_TRACE"); if (string.IsNullOrEmpty(trace)) trace = "Temp/firestick_trace.txt"; File.WriteAllText(trace, "wind fire | s since fed | pieces near, hot, flaming segments | kg near, kg hot | kW | group: pieces, radius | snow over the wood (most), falling cm/h, parts under a roof | count: pieces, wind, says it ends at (s since fed, no share)\n");
-            var cases = new (string n, int sticks, int logs)[] { ("1 stick", 1, 0), ("2 sticks", 2, 0), ("4 sticks", 4, 0), ("a log and 2 sticks", 2, 1) }; var c0 = pl.position; int longs = 0, all = 0;
+            var cases = new (string n, int sticks, int logs)[] { ("1 stick", 1, 0), ("2 sticks", 2, 0), ("4 sticks", 4, 0), ("a log and 2 sticks", 2, 1) }; var c0 = pl.position; int longs = 0, lateLongs = 0, all = 0;
             var rounds = new (float wind, bool snow)[] { (1f, false), (6f, false), (6f, true) };
             for (int round = 0; round < rounds.Length; round++)
             {
@@ -111,7 +111,7 @@ namespace GE.Survival.Loop.EditorTools
                 float start = Time.time, next = 0f; var sb = new System.Text.StringBuilder(); System.Action look = () => { foreach (var f in fires) { f.Why?.Look(); f.Why2?.Look(); } }; Application.onBeforeRender += look.Invoke;
                 while (Time.time - start < 1500f && fires.Any(f => f.OutAt < 0f))
                 {
-                    Warm(); foreach (var f in fires) { if (f.OutAt >= 0f) continue; if (f.FedAt < 0f) { bool any = f.Wood.Any(p => p.AnyBurning); if (any) f.NoFlameAt = -1f; else if (f.NoFlameAt < 0f) f.NoFlameAt = Time.time; if (!f.Old || !any && Time.time - f.NoFlameAt >= 2f) Feed(f); else continue; } if (f.Wood.Any(p => p.AnyBurning)) f.LastFlame = Time.time; if (Time.time - f.LastFlame >= S.flameGoneS && Time.time - f.FedAt >= S.emberWaitS) { f.OutAt = f.LastFlame; } }
+                    Warm(); foreach (var f in fires) { if (f.OutAt >= 0f) continue; if (f.FedAt < 0f) { bool any = f.Wood.Any(p => p.AnyBurning); if (any) f.NoFlameAt = -1f; else if (f.NoFlameAt < 0f) f.NoFlameAt = Time.time; if (!f.Old || !any && Time.time - f.NoFlameAt >= 2f) Feed(f); else continue; } if (f.Wood.Any(p => p.AnyBurning)) f.LastFlame = Time.time; if (Time.time - f.LastFlame >= S.flameGoneS && Time.time - f.FedAt >= S.emberWaitS) { f.OutAt = Mathf.Max(f.LastFlame, f.FedAt); } }
                     if (Time.time >= next)
                     {
                         next = Time.time + 1f;
@@ -132,14 +132,20 @@ namespace GE.Survival.Loop.EditorTools
                 Application.onBeforeRender -= look.Invoke;
                 foreach (var f in fires)
                 {
-                    all++; if (f.OutAt > 0f && f.LastFlame < f.FedAt) { Debug.Log($"LOOPC FIRE-STICK {where}, {f.Name}: the fed wood never flamed"); continue; } if (f.SaidAt < 0f || f.OutAt < 0f) { Check(false, $"{where}, {f.Name}: no measure (counted: {f.SaidAt > 0f}, out: {f.OutAt > 0f}; the last flame {f.LastFlame - f.FedAt:0} s after the feeding)"); continue; }
+                    all++; if (f.OutAt > 0f && f.LastFlame < f.FedAt) 
+                    {   // it never flamed again: a count that promised flames is the worst kind of too long
+                        bool lied = f.SaidAt > 0f && f.Said > 5f; if (lied) longs++; Check(!lied, $"{where}, {f.Name}: the fed wood never flamed; {(f.SaidAt > 0f ? $"{f.SaidAt - f.FedAt:0} s after the feeding the count said {f.Said:0} s (limit 5)" : "it was not counted")}"); if (f.Why != null) Debug.Log($"LOOPC FIRE-STICK WHY of {where}, {f.Name}, never flamed: {f.Why.Tell(S.flameGoneS)}"); continue;
+                    }
+                     if (f.SaidAt < 0f || f.OutAt < 0f) { Check(false, $"{where}, {f.Name}: no measure (counted: {f.SaidAt > 0f}, out: {f.OutAt > 0f}; the last flame {f.LastFlame - f.FedAt:0} s after the feeding)"); continue; }
                     float real = f.OutAt - f.SaidAt, off = Mathf.Abs(f.Said - real) / Mathf.Max(1f, real); bool lng = f.Said > real; if (lng && off > 0.10f) longs++;
                     Check(off <= (lng ? 0.10f : 0.35f), $"{where}, {f.Name}: {f.SaidAt - f.FedAt:0} s after the feeding ({f.LeftOut} of {f.Fed.Count} fed pieces still cold) the count said {f.Said:0} s ({f.Raw:0} x {S.sureShare:0.00}); the last flame came {real:0} s later: {off * 100f:0}% too {(lng ? "LONG (limit 10%)" : "short (limit 35%)")}");
-                    if (f.Each.Count > 0) { var w = f.Each.OrderByDescending(e => e.at + e.said).First(); Debug.Log($"LOOPC FIRE-STICK LATER of {where}, {f.Name}: the worst later count came {w.at - f.SaidAt:0} s after the first, at {w.kw:0.0} kW: said {w.said:0} s, real {f.OutAt - w.at:0} s"); }
+                    if (f.Each.Count > 0) { var w = f.Each.OrderByDescending(e => e.at + e.said).First(); Debug.Log($"LOOPC FIRE-STICK LATER of {where}, {f.Name}: the worst later count came {w.at - f.SaidAt:0} s after the first, at {w.kw:0.0} kW: said {w.said:0} s, real {f.OutAt - w.at:0} s");
+                        // every later count is judged too (the Checker 12-26): the words go by each of them. Red: over 10% and over 10 s too long (10 s: a stand-in, near the end a share of nothing is nothing)
+                        int bad = f.Each.Count(e => e.said > (f.OutAt - e.at) * 1.10f && e.said > f.OutAt - e.at + 10f); if (bad > 0) lateLongs++; Check(bad == 0, $"{where}, {f.Name}: {bad} of {f.Each.Count} later counts over 10% and over 10 s too long"); }
                     Debug.Log($"LOOPC FIRE-STICK WHY of {where}, {f.Name}, from the first count: {f.Why.Tell(S.flameGoneS)}"); if (f.Why2 != null) Debug.Log($"LOOPC FIRE-STICK WHY of {where}, {f.Name}, from 60 s later: {f.Why2.Tell(S.flameGoneS)}");
                 }
             }
-            Debug.Log($"LOOPC FIRE-STICK {all} small fires, {longs} counted over 10% too long");
+            Debug.Log($"LOOPC FIRE-STICK {all} small fires, {longs} counted over 10% too long at the first count, {lateLongs} at a later one");
             Done();
         }
     }
