@@ -1,4 +1,20 @@
-# Check: FIRE-WORDS-1, the page anew: five runs, walks, full tests
+# Check: FIRE-WORDS-1, notes mended, and the small-fires gate read
+
+**PASS for the page, all five notes mended** (`6e2c02a78`). The words stay out of the play branch: the stick fire's cause is not known.
+
+Checked 26 Dec: the page's changes, and the new gate `a99a476d9` by reading only. The gate has not run.
+
+**What the new gate cannot show:**
+1. It holds snowfall at 0. So it cannot test Coder 2's idea that snow puts the real fire out.
+2. Its fires are fresh: two sticks burn 20 s and are then fed. The fire that went wrong was old and had no flame when it was fed (2.0 kW, 3 pieces). No case starts like that, so a green gate does not clear it.
+
+**Not proved:** the five new runs, the full tests, the frame at 2.2 ms.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the page anew: five runs, walks, full tests
 
 **PASS WITH NOTES for the page. The words are not ready for the play branch,** and the page does not claim they are. The numbers match the logs. The likely cause given for the stick fire does not fit the log.
 

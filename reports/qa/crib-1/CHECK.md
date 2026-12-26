@@ -1,4 +1,24 @@
-# Check: CRIB-1, the corrected page and the two branches
+# Check: CRIB-1, the two named exceptions
+
+**SEND BACK.** At `9ce2795fe` the crib test measures nothing. It would be green on every seed.
+
+Checked at `9ce2795fe` and `bc4bee1a1` on `survival/crib-1`, 26 Dec, by reading the code and the page. Neither has run. I ran no Unity.
+
+1. **The watcher is never started.** In `CribProbeTests.cs` line 107, `rise.Start(crib);` now stands behind a new comment on the same line. So `WoodRise` follows no piece, finds no pop, and `rise.Fail` is always false. It still compiles. A green result from this commit proves nothing.
+
+**Holds up, by reading:**
+- The exceptions are two names, for that seed and that branch only. All else stays strict.
+- They also need 3 other pieces that moved further than the rise. The 3 is Coder 2's number, and the page says so.
+- The page says that branch 30 does not fit the ruling by the numbers: the rest of the pile came down 0.0 times what its rise took.
+- My three notes on the page are mended.
+
+**For the Lead:** do not take a green crib test before line 107 is mended.
+
+---
+
+## Older check
+
+### Check: CRIB-1, the corrected page and the two branches
 
 **PASS WITH NOTES.** All six of my notes are mended, and the facts match. One warning for the exception the Lead has now ruled.
 
