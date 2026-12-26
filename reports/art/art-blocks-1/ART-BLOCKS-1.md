@@ -85,7 +85,7 @@ Textures are at 64 px per metre. Concrete is 128 x 256. Cast steel, sheet, canva
 ### The rebel dug-in post
 178 blocks of 7 types, 11,810 triangles. The floor is 1 m under the snow, and four steps go down to the door. The roof is only 2 m above the snow. Inside it is 3 m high, so the door keeps the 2.4 m rule that the old bolted door broke.
 
-The game must let a pit be cut 1 m into the ground for this. If it cannot, the same post can stand on the snow.
+The coder needs two things for this: a pit cut 1 m into the ground, and a floor that may lie on the ground. Today the game holds a floor only on a wall top, or within 3 floors of one. Without the pit, the same post can stand on the snow.
 
 ![Rebel post, day](post_day.jpg)
 ![Rebel post, night](post_night.jpg)
