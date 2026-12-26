@@ -1,0 +1,32 @@
+# Check: LOOK-THROUGH-1, the look-through mend alone on the trunk (Coder 5)
+
+**PASS WITH NOTES.** At his hull place nothing is looked through any more, on all five seeds. The page explains wrongly what starts the fault, and one sentence is wider than the runs.
+
+Checked at `5710ee96d` (on `survival/sleeper-1` @ `395e1f927`), 27 December, park read to add 477. I read all ten logs, the code change and the free climber's look-through rule. Lines are of `LOOK-THROUGH-1_coder5.md` unless named.
+
+1. **"Standing in the hull with a wall behind him is enough" does not fit the code.** (line 9, line 32) On firm ground the rule asks that he pushes the stick or keys towards the wall behind him (`FreeClimberMore.cs`, `Behind()`, `groundT <= 0`). The probe presses no walking key. So something else started it: being off the ground, or ground the code counts as steep.
+   - The likely start is the probe itself. It drops him from 0.1 m in every turn, 2.5 s before the reading.
+   - Once a wall is see-through, it stays so while the camera's own sweep still touches it (`Seen()` sets its clock back to 0). That fits the 2.50 s of 2.5 s.
+   - This is by reading, not by a run. If it is right, the director would see the fault after a hop or a drop, and not from standing still.
+2. **"After the mend the hull is never see-through" is wider than the runs.** (line 32) The runs cover one place, eight turns, one run a seed. The mend stops the look-through from starting under a roof. It does not end one that is already on. A hop outside the mouth and then a walk in was not run. By reading, the wall could stay see-through there.
+3. **The climb parts were not run on this branch.** The page says so. The mend sits in the free climber's file, so this is the open risk for a merge.
+4. **"Something is over his head" on seed 2 is not shown.** (line 8) The log gives the roof at 2.6 m over his feet there. That does not explain a hop of 0.11 to 0.18 m. The page's "0.12 to 0.18" is also slightly off: the lowest is 0.11 m, beside the one 0.00.
+5. **The two walls that are left are half explained.** (line 7) On seed 2, turn 0, nothing was looked through before the mend either, so that wall is not this fault. On seed 4, turn 0, the wall was looked through for 1.88 s before. Its 1.60 s after the mend has no cause named in a log.
+6. **One turn got worse, and the page's text does not say so.** Seed 1, turn 0: the camera has no roof over it for 2.37 s after the mend, and 0.00 s before. Nothing was looked through in either run.
+7. **"About a third of the turns" is a little high for seed 2.** (line 32) A wall between and the camera outside together: 2 of 8 on seed 2, 3 of 8 on seeds 4 and 5.
+
+**Holds up**
+
+- The table matches the logs in every cell.
+- Looked through, before and after: 6/0, 6/0, 2/0, 8/0, 8/0.
+- The rule is word for word the one at `351de98ec`.
+- It hangs on `roomOn` only, which is on in all ten runs.
+- The logs support the reading of line H3 as the open mouth. In the red turns after the mend, the side behind him is open or has ground 5 to 6 m away.
+- He does jump in 8 of 8 turns on seeds 1, 3, 4 and 5.
+
+**Not proved:** a climb under a roof or overhang, walking in with the look-through already on, any still, any second run of a seed.
+
+**For the Lead**
+
+- The mend does what was ordered at his hull place.
+- Before it goes into the play branch, the climb parts are owed once on this branch.
