@@ -39,7 +39,8 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void Log76(string m, string st, LogType t) { if (keep76 && !m.StartsWith("CWPROBE")) logs76.Add($"{Time.time:0.000} [{t}] {(m.Length > 220 ? m.Substring(0, 220) : m)}"); }
 
         // the dig rig is in an assembly this editor folder does not reference: read it by reflection
-        static object Dig76 => O ? typeof(OneRig).GetProperty("Dig")?.GetValue(O) : null;
+        static object Dig76 => O ? O.GetType().GetProperty("Dig")?.GetValue(O) : null;
+        static Vector3 Me76 => T && T.Player ? T.Player.transform.position : Vector3.zero;
         static object DigV76(string n) { var d = Dig76; if (d == null) return null; var t = d.GetType(); const BindingFlags B = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
             var f = t.GetField(n, B); if (f != null) return f.GetValue(d); var pr = t.GetProperty(n, B); return pr != null ? pr.GetValue(d) : null; }
         static int DigI76(string n) => DigV76(n) is int i ? i : -1;
