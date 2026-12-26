@@ -112,6 +112,7 @@ namespace GE.Survival.CrashWatch
         {
             Clear(); I = this; one = FindAnyObjectByType<OneRig>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || Aimed != null || tookFrame == Time.frameCount; }
+            if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross);
             laid = false; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
             if (!GetComponent<ClothesTeach>()) gameObject.AddComponent<ClothesTeach>(); // CLOTHES-CRAFT-1
         }
@@ -166,7 +167,8 @@ namespace GE.Survival.CrashWatch
             Debug.Log($"CW-18 search: {Spots.Count} places to search laid; {MarkersHidden} of the model's markers put away");
         }
         void Clear() { foreach (var s in Spots) if (s.Root) Destroy(s.Root.gameObject); Spots.Clear(); Aimed = null; HoldT = 0f; Searches = 0; }
-        void OnDestroy() { if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; } if (FrozenDead.Finds == SoldierFinds) FrozenDead.Finds = null; if (moving) { moving = false; FrozenDead.Searching(Aimed != null ? Aimed.At : transform.position, S.searchHoldS, -1f); } Clear(); if (I == this) I = null; }
+        bool OnCross(Ray ray, float pad) { var s = InAim(); return s != null && LoopInventory.Passes(ray, s.At, 0.3f + pad); } // CORE-F-1b
+        void OnDestroy() { LoopInventory.CrossHas.Remove(OnCross); if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; } if (FrozenDead.Finds == SoldierFinds) FrozenDead.Finds = null; if (moving) { moving = false; FrozenDead.Searching(Aimed != null ? Aimed.At : transform.position, S.searchHoldS, -1f); } Clear(); if (I == this) I = null; }
 
         public Spot InAim()
         {

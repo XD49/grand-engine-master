@@ -83,10 +83,31 @@ namespace GE.Survival.Loop
         // CORE-F-1 (Lead 12-27): the core he aims at within reach owns F: no bag, ammo case or soldier answers the same hold. Beside FClaimed,
         // not in its chain (the chain's owners put back what they found, so a claim hooked in later could be lost)
         public static System.Func<bool> CoreClaim; public static bool CoreOwnsF => CoreClaim != null && CoreClaim();
+        // CORE-F-1b (Lead 12-27): the thing under the crosshair wins over the core. What he can take or use besides the bag's own things (ammo case,
+        // box, a place to search, a soldier) answers here: is it in his reach, with the aim line passing this near it (pad, m)?
+        public static readonly List<System.Func<Ray, float, bool>> CrossHas = new List<System.Func<Ray, float, bool>>();
+        public static bool Passes(Ray ray, Vector3 at, float within) { float t = Vector3.Dot(at - ray.origin, ray.direction); return t > 0f && Vector3.Distance(ray.GetPoint(t), at) <= within; }
+        public bool UnderCross(Ray ray, float pad, out string what)
+        {
+            what = ""; if (!Ready) return false;
+            var a = rig.Aimed;
+            if (a != null && rig.Dragged == null && (OneHand(a, out _) && Inv.HasRoom(IdOf(a)) || rig.CanTake(a, out _)))
+            {
+                WoodFire.Closest(ray.origin, ray.GetPoint(14f), a.A, a.B, out var c1, out var c2);
+                if (Vector3.Distance(c1, c2) <= WoodFireRig.VisR(a) + pad) { what = a.Name; return true; }
+            }
+            var it = ItemAimed(out _);
+            if (it) { var row = items.Table.rows[it.Row]; if (Inv.HasRoom(InvId(row)) && Passes(ray, it.transform.position, Mathf.Max(row.size.x, row.size.y, row.size.z) * 0.5f + pad)) { what = InvId(row); return true; } }
+            if (BundleAimed(out var b) && Passes(ray, b.Go.position, 0.2f + pad)) { what = "the bundle"; return true; }
+            if (rig.DipAimed) { what = "the fire, for the stick in his hand"; return true; }
+            if (craft && craft.BenchOnCrosshair(out _)) { what = "the bench"; return true; }
+            foreach (var f in CrossHas) if (f(ray, pad)) { what = "a case, a box, a place to search or a soldier"; return true; }
+            return false;
+        }
         public static int FActedFrame = -9; // the last frame a hold or press of F did something (bag, rifle, case, soldier): that same hold never goes on to the core
         public static bool DigitsTaken; // GUN-PLAY-2: set by LoopGun (GunPlay): the number keys pick the weapon frame, not the bar
         public static bool WoodRules; // BUILD-PLAY-1: the director's wood rules on (LoopRig.buildPlayRules: the playground first, then Survival_Loop)
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; CoreClaim = null; FActedFrame = -9; } // AUDIT-STATICS-1: Play starts without a domain reload
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; CoreClaim = null; FActedFrame = -9; CrossHas.Clear(); } // AUDIT-STATICS-1: Play starts without a domain reload
         public static string IdOf(WoodPiece p) => WoodRules && p.Kind == "twig" ? "kindling" : p.Kind; // BUILD-PLAY-1: kindling by name (the piece stays a "twig" to the fire)
 
         // ---------------- keys ----------------

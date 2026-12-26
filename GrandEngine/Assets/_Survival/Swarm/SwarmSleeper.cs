@@ -31,6 +31,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Wall breakers: from this thaw, one every this many pulses, at most this many alive (0 = none)")] public float breakerFrom = 0.5f; public int breakerEvery = 4, breakersMax = 1; // 1 (director 12-19: the second breaker is what kills a solo player; it returns later as a harder step)
         [Tooltip("Waves come from this far out round the site, m; never nearer the player than this, m")] public Vector2 spawnM = new Vector2(40f, 55f); public float notNearPlayerM = 25f;
         [Tooltip("Take: within this, m, aimed within this flat angle, deg; hold F this long, s")] public float takeM = 2.8f, takeDeg = 22f, takeHoldS = 1.2f;
+        [Tooltip("CORE-F-1b: the crosshair is on the core when the aim line passes this near its middle, m (the ball is 0.28); it is on another thing when it passes this near that thing's edge, m")] public float crossCoreM = 0.35f, crossPadM = 0.12f;
         [Tooltip("SWARM-2: the fire counts as lit while a flame burns within this of the fire spot, m (embers alone = out)")] public float litM = 2.5f;
         [Tooltip("CORE-DROP: the swarm and the breakers on a dropped core guard it: they go for him only inside this of it, m (or when shot)")] public float dropGuardM = 8f;
         [Tooltip("Carried: seconds between pulses from the take to carrySlowS later (then stays)")] public Vector2 carryEveryS = new Vector2(6f, 20f); public float carrySlowS = 60f;
@@ -92,7 +93,8 @@ namespace GE.Survival.Swarm
         static void ResetStatics() { All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; WatcherRaid = false; Beat = null; Blasted = null; tookHeld = false; }
         void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); GE.Survival.Loop.LoopInventory.CoreClaim = OwnsF; }
         // CORE-F-1: F is the core's while one is aimed at within reach, and after the take until he lets go of the key
-        static bool tookHeld; int aimFrame = -9; bool needUp;
+        static bool tookHeld; int aimFrame = -9; bool needUp; GE.Survival.Loop.LoopInventory bag;
+        public string CrossOn { get; private set; } = ""; // CORE-F-1b: the thing under the crosshair that keeps F from the core (empty: none), for the gates
         public bool HoldUsed => needUp; // F is still down from a hold that did something else: the core waits for a new one, and its prompt says so
         static bool OwnsF()
         {
@@ -198,6 +200,7 @@ namespace GE.Survival.Swarm
             if (Time.time - lookT < 1f) return; lookT = Time.time;
             if (!rig) { rig = FindAnyObjectByType<SwarmRig>(); if (rig) life = rig.GetComponent<SwarmLife>(); }
             if (!fire) fire = FindAnyObjectByType<WoodFireRig>();
+            if (!bag) bag = FindAnyObjectByType<GE.Survival.Loop.LoopInventory>();
             if (!cbody) cbody = FindAnyObjectByType<GE.Survival.FireScene.ColdBody>();
         }
 
@@ -352,7 +355,11 @@ namespace GE.Survival.Swarm
             var S = settings; Aimed = false;
             var cam = rig.Host.Camera ? rig.Host.Camera.transform : null; if (!cam) return;
             var d = core.position - pl.position; d.y = 0f; var cf = cam.forward; cf.y = 0f; var tc = core.position - cam.position; tc.y = 0f;
-            if (d.magnitude > S.takeM || Vector3.Angle(cf, tc) > S.takeDeg) { TakeHold = 0f; return; }
+            if (d.magnitude > S.takeM || Vector3.Angle(cf, tc) > S.takeDeg) { TakeHold = 0f; CrossOn = ""; return; }
+            // CORE-F-1b (Lead 12-27): the crosshair on the core: the core. On another thing he can take or use: that thing. On nothing: the core
+            var ray = rig.Host.Camera.AimRay; if (ray.direction.sqrMagnitude < 0.5f) ray = new Ray(cam.position, cam.forward); string on = "";
+            bool other = bag && !GE.Survival.Loop.LoopInventory.Passes(ray, core.position, S.crossCoreM) && bag.UnderCross(ray, S.crossPadM, out on); CrossOn = other ? on : "";
+            if (other) { TakeHold = 0f; return; }
             Aimed = true; aimFrame = Time.frameCount; var kb = Keyboard.current; bool key = kb != null && kb.fKey.isPressed;
             bool hold = (key && !needUp) || GateTake;
             var say = GE.Survival.Core.OldHud.Off ? null : fire; // the top-line word, as the buried box and the frozen soldier; the one HUD has its own prompt for it

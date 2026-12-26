@@ -66,11 +66,13 @@ namespace GE.Survival.Camp
         void Awake() { I = this; }
         void OnDestroy()
         {
-            if (I == this) I = null; ClothesOn = false; CoatC = 0f; GE.Survival.Snow.SnowRig.ClothesC = 0f; NightScene.ColdShiftC = 0f;
+            GE.Survival.Loop.LoopInventory.CrossHas.Remove(OnCross); if (I == this) I = null; ClothesOn = false; CoatC = 0f; GE.Survival.Snow.SnowRig.ClothesC = 0f; NightScene.ColdShiftC = 0f;
             GE.Survival.Loop.LoopCraft.BenchHook = null; GE.Survival.Loop.LoopCraft.BenchLine = null;
         }
+        bool OnCross(Ray ray, float pad) => Aimed != null && !Aimed.Searched && GE.Survival.Loop.LoopInventory.Passes(ray, Aimed.At + Vector3.up * 0.3f, 0.35f + pad); // CORE-F-1b: the crosshair on the soldier: F searches him
         void Start()
         {
+            if (!GE.Survival.Loop.LoopInventory.CrossHas.Contains(OnCross)) GE.Survival.Loop.LoopInventory.CrossHas.Add(OnCross);
             camp = GetComponent<CampRig>(); ns = GetComponent<NightScene>(); rig = GetComponent<WoodFireRig>(); bankT0 = Time.time;
             if (ns) ns.Respawned += () => SetClothes(false); // FREE-DAY-1: a death loses everything carried; the clothes too
         }

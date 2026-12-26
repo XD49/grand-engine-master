@@ -75,6 +75,7 @@ namespace GE.Survival.CrashWatch
             Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; PatrolsHeld = 0; heldSaid = false; Spawned = 0; Left = false; standDone = false; standTries = 0; standNext = 0f; Note = "";
             one = FindAnyObjectByType<OneRig>(); ns = FindAnyObjectByType<NightScene>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>(); cb = FindAnyObjectByType<ColdBody>(); axe = FindAnyObjectByType<WoodAxe>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || CaseInReach() != null || RifleInReach() || tookFrame == Time.frameCount; }
+            if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross);
             LayCases();
             Debug.Log($"CW-17 patrol: on; {Cases.Count} ammo cases; the first patrol {S.patrolAfterAxeS:0} s after the axe or {S.patrolAfterWakeS:0} s after waking; the second group {(S.patrol2On ? $"at {S.patrol2Hour:0.0}" : "off")}");
         }
@@ -87,7 +88,7 @@ namespace GE.Survival.CrashWatch
         }
         void OnDestroy()
         {
-            if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; }
+            if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; } LoopInventory.CrossHas.Remove(OnCross);
             if (Gun) { if (Gun.Held) Gun.Held.gameObject.SetActive(false); Destroy(Gun); LoopGun.RifleOnly = false; }
             if (Swarm) Destroy(Swarm.gameObject);
             foreach (var c in Cases) if (c.Root) Destroy(c.Root.gameObject); foreach (var b in Boxes) if (b.Root) Destroy(b.Root.gameObject);
@@ -161,6 +162,13 @@ namespace GE.Survival.CrashWatch
                 }
                 if (!at) b.Full = false; b.In = at;
             }
+        }
+        // CORE-F-1b: the crosshair on the case or the box he stands by: F is theirs, not the core's
+        bool OnCross(Ray ray, float pad)
+        {
+            var c = CaseInReach(); if (c != null && LoopInventory.Passes(ray, c.At + Vector3.up * 0.15f, 0.25f + pad)) return true;
+            if (HoldFTakesMore) foreach (var b in Boxes) if (b.In && b.Rifle > 0 && b.Root && LoopInventory.Passes(ray, b.Root.position + Vector3.up * 0.2f, 0.3f + pad)) return true;
+            return false;
         }
         public Case CaseInReach()
         {
