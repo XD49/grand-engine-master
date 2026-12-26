@@ -141,6 +141,16 @@ FORCED: his warmth and health were held at 100 from before c (from the start, af
 - **d: NOT TESTED on seed 3.** The seed 3 world has no loose tree he can only drag.
 - Errors: 0 game errors, exceptions or asserts. Other lines: the licensing line once.
 
+## The beam as he wakes: by eye and by script, seeds 1–3 (still `01_c_wake_as_he_wakes.png` of each seed)
+
+The camera changed after this build (see the top), so this is a record only, not a finding.
+
+| seed | the script: share of the beam in the frame | by eye in the still | agree? |
+|---|---|---|---|
+| 1 | 0 % | no beam seen: the fire, his back and the hull's slope | yes |
+| 2 | 0 % | no beam seen: the fire and his back, with a burning wreck at the top right | yes |
+| 3 | 47 %, from 76 % to 99 % of the frame's height | a teal beam at the top right edge, rising out of the frame | yes |
+
 ## The hull runs: seeds 1, 2, 3, 7, 13 (game 3427b01ba, test aa2321ade)
 
 FORCED in every hull run: the machines are removed, and warmth and health are held at 100 every frame. The logs show where the hold is on and off: "THE HOLD ON from here" comes before the first "placed at", and "the hold OFF" comes after the last walk. That holds for all five logs (`runlines/hull_s*.txt`). He walks the game's own way with W and the mouse only, and is never moved during a walk.
