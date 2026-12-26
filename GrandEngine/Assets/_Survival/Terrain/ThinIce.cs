@@ -88,9 +88,40 @@ namespace GE.Survival.Terrain
                 if (!Carries(i, j)) continue; float dx = Ground.Origin.x + i * c - at.x, dz = Ground.Origin.y + j * c - at.z, dd = dx * dx + dz * dz;
                 bool under = Mathf.Abs(dx) <= c && Mathf.Abs(dz) <= c;
                 if (!under && (dd > r * r || Ground.IceAt(i, j) >= most)) continue;
-                Ground.SetSnow(i, j, 0f, 0f); Ground.ChangeIce(i, j, -Ground.IceAt(i, j)); n++;
+                Open(i, j); n++;
             }
+            if (n > 0) Scraps(ci, cj, reach + 3);
             if (n == 0) return; Breaks++; LastHole = at; Sfx.Play("ice_crack_big", at, 1f, 0.85f); CutLines();
+        }
+
+        void Open(int i, int j) { Ground.SetSnow(i, j, 0f, 0f); Ground.ChangeIce(i, j, -Ground.IceAt(i, j)); }
+        // What the break leaves cut off goes too: a single point hanging by one side or none, and a loose piece under 3 m2 that touches no land.
+        // Left standing, such a scrap stopped him as he swam and was too small to climb (swim gate, seed 1, row 15: 46 s against one)
+        const int ScrapPoints = 12;
+        static readonly Vector2Int[] four = { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) };
+        bool Land(int i, int j) => Ground.InRange(i, j) && !Ground.HasWater(i, j);
+        void Scraps(int ci, int cj, int box)
+        {
+            for (bool again = true; again;)
+            {
+                again = false;
+                for (int j = cj - box; j <= cj + box; j++) for (int i = ci - box; i <= ci + box; i++)
+                {
+                    if (!Carries(i, j)) continue; int by = 0; foreach (var f in four) if (Carries(i + f.x, j + f.y) || Land(i + f.x, j + f.y)) by++;
+                    if (by <= 1) { Open(i, j); again = true; }
+                }
+            }
+            var piece = new List<Vector2Int>();
+            for (int j = cj - box; j <= cj + box; j++) for (int i = ci - box; i <= ci + box; i++)
+            {
+                if (!Carries(i, j)) continue; piece.Clear(); piece.Add(new Vector2Int(i, j)); bool held = false;
+                for (int k = 0; k < piece.Count && !held; k++) foreach (var f in four)
+                {
+                    var q = piece[k] + f; if (Land(q.x, q.y)) { held = true; break; }
+                    if (!Carries(q.x, q.y) || piece.Contains(q)) continue; piece.Add(q); if (piece.Count >= ScrapPoints) { held = true; break; }
+                }
+                if (!held) foreach (var q in piece) Open(q.x, q.y);
+            }
         }
 
         // the open-water sheet is made once from the map; a new hole gets its own patch at the same height and colour
