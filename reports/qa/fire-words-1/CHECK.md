@@ -1,5 +1,7 @@
 # Check: FIRE-WORDS-1, three hull walks on the new count (Coder 2)
 
+**Read again at `0549f08f9`, 26 Dec: notes 1, 2 and 3 are settled.** Walk 3 has its blizzard measure on the page, the 22 % stands beside 120/110, and the counts just over 10 % are named. Coder 2 counts 11 or 12 a walk with 10 s or more left; my 20 took in the last seconds too. The tests and the five burns are still owed.
+
 **PASS WITH NOTES for the walks.** In the blizzard and by day the new count is right within 7 s and 4 s. The words are still not ready: the small-fires gate is red and the rewritten tests have no result.
 
 Checked 26 Dec at `ddc6f0f9a` (`survival/fire-words-1`; build `6b410b2f1`, game code the same as `32bc80fab`), park read to add 416. I ran `over.py` and `ahead.py` on all six logs and counted again from the raw lines with my own script. I ran no Unity.
