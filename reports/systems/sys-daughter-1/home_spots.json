@@ -32,11 +32,11 @@
 "4": {
 "The Cut": 1229,
 "Still Lake": 5649,
-"Great Step": 1752,
+"Great Step": 2730,
 "Lone Hill": 2542,
-"Closed Bowl": 3270,
-"Wind Gap": 6846,
-"White Table": 4857,
+"Closed Bowl": 3302,
+"Wind Gap": 4630,
+"White Table": 5628,
 "Long Spur": 5355
 },
 "5": {
@@ -82,12 +82,12 @@
 "9": {
 "The Cut": 1153,
 "Still Lake": 4000,
-"Great Step": 2563,
+"Great Step": 2231,
 "Lone Hill": 2607,
-"Closed Bowl": 3736,
+"Closed Bowl": 3471,
 "Wind Gap": 4016,
-"White Table": 5771,
-"Long Spur": 5772
+"White Table": 5274,
+"Long Spur": 4490
 },
 "10": {
 "The Cut": 1227,
@@ -110,19 +110,19 @@
 "Long Spur": 4605
 },
 "12": {
-"The Cut": 1215,
+"The Cut": 709,
 "Still Lake": 4125,
-"Great Step": 2653,
+"Great Step": 1685,
 "Lone Hill": 4854,
-"Closed Bowl": 3068,
+"Closed Bowl": 3030,
 "Wind Gap": 3649,
-"White Table": 4681,
-"Long Spur": 4952
+"White Table": 4654,
+"Long Spur": 4801
 },
 "13": {
-"The Cut": 1131,
+"The Cut": 1162,
 "Still Lake": 4271,
-"Great Step": 1940,
+"Great Step": 2116,
 "Lone Hill": 2794,
 "Closed Bowl": 2808,
 "Wind Gap": 4035,
@@ -140,14 +140,14 @@
 "Long Spur": 4647
 },
 "15": {
-"The Cut": 1487,
+"The Cut": 548,
 "Still Lake": 5946,
-"Great Step": 2606,
-"Lone Hill": 2565,
+"Great Step": 2317,
+"Lone Hill": 2694,
 "Closed Bowl": 3070,
 "Wind Gap": 4417,
-"White Table": 4934,
-"Long Spur": 5126
+"White Table": 4970,
+"Long Spur": 5324
 },
 "16": {
 "The Cut": 852,
@@ -180,7 +180,7 @@
 "Long Spur": 4591
 },
 "19": {
-"The Cut": 956,
+"The Cut": 790,
 "Still Lake": 5084,
 "Great Step": 2132,
 "Lone Hill": 2174,
@@ -190,12 +190,12 @@
 "Long Spur": 4359
 },
 "20": {
-"The Cut": 920,
+"The Cut": 783,
 "Still Lake": 4463,
-"Great Step": 1954,
+"Great Step": 2190,
 "Lone Hill": 1983,
 "Closed Bowl": 3288,
-"Wind Gap": 3520,
+"Wind Gap": 4068,
 "White Table": 5904,
 "Long Spur": 5817
 },
@@ -210,9 +210,9 @@
 "Long Spur": 4983
 },
 "22": {
-"The Cut": 852,
+"The Cut": 952,
 "Still Lake": 4725,
-"Great Step": 2114,
+"Great Step": 1967,
 "Lone Hill": 2337,
 "Closed Bowl": 2797,
 "Wind Gap": 4603,
@@ -232,9 +232,9 @@
 "24": {
 "The Cut": 1205,
 "Still Lake": 4652,
-"Great Step": 1994,
+"Great Step": 2117,
 "Lone Hill": 2253,
-"Closed Bowl": 2906,
+"Closed Bowl": 2965,
 "Wind Gap": 4213,
 "White Table": 4314,
 "Long Spur": 4769
@@ -252,11 +252,11 @@
 "26": {
 "The Cut": 1090,
 "Still Lake": 5383,
-"Great Step": 2105,
+"Great Step": 2217,
 "Lone Hill": 4616,
-"Closed Bowl": 3003,
+"Closed Bowl": 3048,
 "Wind Gap": 4119,
-"White Table": 4200,
+"White Table": 4318,
 "Long Spur": 4539
 },
 "27": {
@@ -342,7 +342,7 @@
 "35": {
 "The Cut": 1052,
 "Still Lake": 3600,
-"Great Step": 2024,
+"Great Step": 1979,
 "Lone Hill": 2324,
 "Closed Bowl": 2851,
 "Wind Gap": 3961,
@@ -412,8 +412,8 @@
 "42": {
 "The Cut": 1347,
 "Still Lake": 2930,
-"Great Step": 1583,
-"Lone Hill": 1907,
+"Great Step": 2031,
+"Lone Hill": 5400,
 "Closed Bowl": 2939,
 "Wind Gap": 3529,
 "White Table": 5211,
@@ -432,7 +432,7 @@
 "44": {
 "The Cut": 1201,
 "Still Lake": 4802,
-"Great Step": 2378,
+"Great Step": 2283,
 "Lone Hill": 3678,
 "Closed Bowl": 3295,
 "Wind Gap": 3955,

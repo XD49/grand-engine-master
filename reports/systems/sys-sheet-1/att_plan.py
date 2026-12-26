@@ -55,7 +55,7 @@ DEAD:[
  ("dead.scav_roam","Pairs of them that roam by day, near him",1,"pairs",S,"They strip old wrecks and bodies. They bite only when he comes near.")]),
 ("4. A taken daughter foundry",[
  (None,"Fewer patrols near it and fewer attacks at night, its loot, maybe an outpost","yes","",D,"Decided on 26 December, like a nest in Factorio."),
- ("dead.d_radius","Her patrols walk this far around her",800,"m",S,"The Level Designer's working figure is the same. It reaches home on 2 of 50 study lands."),
+ ("dead.d_radius","Her patrols walk this far around her",800,"m",S,"The Level Designer's working figure is the same. It reaches home on 6 of 50 study lands."),
  ("dead.d_patrols","Once she is taken, her own patrols fall to",0,"times",S,"Hers stop. Patrols of the others stay, so the land stays dangerous."),
  ("dead.d_night","... and the night attacks she sends fall to",0,"times",S,"The other daughters still send theirs. How many is on the page SYS-DAUGHTER-1."),
  (None,"It stays so for the whole game","yes","",S,"The machines do not take it back.")]),
