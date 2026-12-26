@@ -1,4 +1,24 @@
-# Check: HULL-CAM-1 round 3, answer to the check of ca04ec52d (Coder 5)
+# Check: HULL-CAM-1, the page mends (Coder 5)
+
+**PASS for the page. The camera is still not ready to merge.** All five notes of the check `a19ea02ae` are worked in.
+
+Checked at `36022f002` (`survival/hull-cam-1-r2`), 26 Dec, park read to add 407. Only the page changed: no code and no new run. I compared the new numbers with the five probe logs.
+
+- **r3-11** says line 2b cannot go red in the fast turn under the roof.
+- **r3-7** says the two camera lines are older than the room rule, and that they come and go between runs.
+- **r3-10 and r3-13:** the most time off 0.73 ms, the most casts 461 to 653, out and in 1.46 m. The whole-frame times per seed match the logs.
+- **r3-2** has the slow turn on against off, all five seeds.
+- **r3-15** says the look-through mend alone has not been run anywhere.
+
+**Still open, and the page says so:** walking by keys in the hull, how long the picture is blocked in a fast mouse turn, the look-through mend alone, and the climb parts that were not run on the mended form.
+
+**For the Lead:** is the look-through mend wanted in the first play? If so, it needs one run on `survival/sleeper-1` first.
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1 round 3, answer to the check of ca04ec52d (Coder 5)
 
 **PASS WITH NOTES for the page. The camera is still not ready to merge, and Coder 5 does not ask for it.** The cost is now measured. Real walking in the hull is still not tested.
 
