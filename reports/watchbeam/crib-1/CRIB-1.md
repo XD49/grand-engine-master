@@ -12,15 +12,17 @@ x1; in Survival_Loop CampRig makes it x3 (CampSettings). No sticks are joined he
 that are red or green included, is at x1. At x3 a pile thins and settles more slowly; whether the same logs rise then is not known.
 
 0. **Seed 4 is red although branch 30 is named, and not for the rise the Lead looked at** (`five_piles_named.txt`). The branch rose 5.3 cm in about 1 s with
-   at most 1.0 cm inside another piece; the strict rule itself passed that as a tip, 78 looks long. Then it lay still at that height. More than 3 s after
-   its lowest it had sat 1.7 cm inside another piece and rose under 1 mm more; the rule asks "was it ever inside since its lowest", so the whole 5.4 cm
+   at most 1.0 cm inside another piece; the strict rule itself passed that as a tip, 78 looks long. Then it lay still at that height. **Measured (run of 4a0b93508):** it first sat
+   over 1 cm inside another piece 9.76 s after its lowest, when it had already risen 5.3 cm. Then it rose under 1 mm more; the rule asks "was it ever inside since its lowest", so the whole 5.4 cm
    turned into a pop at that moment. The name did not let it off: the exception looks back 2.5 s at most, so it could not ask how far the other logs moved.
-   Read from the numbers, not seen. The test now also prints when it first sat over 1 cm inside, how high it was by then, and how far the others moved;
-   that run is queued. It only tells: no limit and no rule is changed, that is the Lead's to rule after the run.
+   In those 9.78 s 8 other pieces moved further than it rose (24.5, 24.3, 20.3, 17.2 and 14.6 cm the most, all of it mostly down). That is over the whole
+   9.78 s: how much of it was in the 1.2 s of the rise is not measured.
+   No limit and no rule is changed. **For the Lead to rule, my pick, not built:** when a piece first sits over 1 cm inside another, count the rise from the
+   height it has then. A real push out begins inside, so nothing changes for it; that is by reading, the 72 push outs would have to be run again.
+   Its weak side: a piece that rose cleanly, then sank in and was pushed out by under 3 cm would pass.
    Branch 22 was let off as written: 4 other pieces moved further than it rose (13.4, 5.7, 5.5 and 4.8 cm).
-   **And one number does not fit the ruling on branch 30.** The Lead sees the top of the pile fall in and carry the branch. The five piles say the rest
-   of the pile came down 0.0 times what the branch's rise took, all added up; for branch 22 it is 42 times. Logs may have moved sideways, or some
-   up and some down. Nobody has judged the clips in motion yet, only the stills.
+   **Corrected: "the rest of the pile came down 0.0 times what branch 30's rise took" was not a measure.** This page said that number did not fit the Lead's
+   ruling. The test writes 0 when the lowest point is more than 2.5 s back; here it was 9.78 s. The moves above fit what the Lead saw, the top of the pile falling in. Nobody has judged the clips in motion yet, only the stills.
 1. **Seeds 2 and 4 are red and I cannot prove they are harmless.** They do not look like push outs (table below), but every number I tried
    either lets real push outs through or keeps these two red.
 2. **The last idea failed.** A piece pushed out of another gives depth back as it rises. Real push outs gave back 2.0 to 3.4 cm; the two branches
