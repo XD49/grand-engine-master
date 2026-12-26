@@ -1,4 +1,30 @@
-# Check: FIRE-WORDS-1, the small-fires gate before run 2
+# Check: FIRE-WORDS-1, the small-fires gate with joining off
+
+**PASS, by reading.** At `847f474d1` the gate burns its fires by the wood rules of the world he plays. It has not run. The cause of the 60 % error is still not found.
+
+Checked 26 Dec: the one code change since `0d9bc6ac1`, the setting that turns joining on, and the walk's whole player log. I ran no Unity.
+
+1. **Joining sticks is out as the walk's cause.**
+   - `LoopWood` is added only when `LoopRig.buildPlayRules` is on (`LoopRig.cs:71`). It is off by default.
+   - `Survival_Loop.unity` does not set it. I read this at the walk's build `ab71f77f4`, and on the play branch `3c907c0f7`.
+   - Only the test scenes and the Playground turn it on.
+2. **This corrects my two older checks below.** They said "the game" joins sticks. The world he plays does not. The Checker missed the setting, and so did the gate.
+3. **"0 join lines" proved nothing,** as Coder 2 now says. The whole log has no BUILDPLAY line at all.
+
+**Holds up:**
+- Three rounds run with joining off, and go red if anything joins. A fourth at 1 m/s has it on, for the Lead's case.
+- The fourth round lies on ground no other round used. The setting is put back at the end.
+- The whole log agrees with the extract at 01:25, 03:41, 04:05 and 04:09.
+
+**Still open:** the log does not print snow height or cover at the hull fire, so it cannot test the snow guess. Coder 2 will put that limit on the page.
+
+**Not proved:** everything the gate is for. The words stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the small-fires gate before run 2
 
 **PASS WITH NOTES, by reading.** At `0d9bc6ac1` the gate logs every join and every lost flame, and replays both leads. It has not run. The cause of the 60 % error is still not found.
 
