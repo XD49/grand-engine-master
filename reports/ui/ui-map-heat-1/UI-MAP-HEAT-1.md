@@ -15,14 +15,16 @@ His answers came through the Lead: yes to the look and to every pick. No code be
 | Frost line at night | Gone all night | 2; panel A of 12 |
 | Land | All contours from the start | all |
 | Heat | Only inside his range | 3 |
-| Range | 80, 120, 160 m. A 300 m step comes later | 9 |
+| Range | 80, 120, 160 m now. A 300 m step comes later | 9: the first three panels now, the fourth later |
 | Machines | None on the map | 1, 2, 3 |
 
-**Not the spec:** 7 and 8 (machines), 11 and panels B and C of 12 (other frost lines at night). Picture 10 only compares with the old map. Where the text below still asks or says "not approved", this block counts.
+**Not the spec:** 7 and 8 (machines), 11 and panels B and C of 12 (other frost lines at night). Picture 10 only compares with the old map. Where the text below or a label on a picture says something else, this block counts. So the label of picture 2, "No frost line: it is midnight", means all night, and "MY IDEA: 300 m" on picture 9 is now a later step.
 
 **Still not settled, for whoever builds it:**
 - The heights of the frost line (25, 50, 125 m) are Systems' sums. I know of no decision on the numbers themselves.
 - When in the evening the line goes, and when it comes back, is not decided.
+- Whether the line moves on a windy day (15, 40 and 110 m) is not decided. The pictures show a calm day.
+- Whether the map shows rivers and ponds is not decided. The pictures have none.
 - The cost in the game is unknown. No coder has looked.
 - A small fire beside a big one is easy to miss (picture 13).
 

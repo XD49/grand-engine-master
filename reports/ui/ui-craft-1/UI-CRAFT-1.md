@@ -30,8 +30,8 @@ UI Designer, 26 Dec 2026. **Version 2, after the Checker's notes** (`reports/qa/
 
 - Only the number under *This* has colour. His own stays white.
 - **The mark means better or worse, not more or less.** So each line should be worded so that more is better. "Stamina back 10 % faster" is good; "tired for 3 s" is not. This is for whoever writes the lines.
-- **Red here is an exception he asked for.** Everywhere else red stays danger only. What he lacks at the bench stays grey with a white line.
-- Green is used nowhere else on the screen.
+- **Red here is an exception he asked for.** It opens red for nothing else. The reds that were there stay: danger, the life bar, and the pack's weight when he carries too much. That weight stands on this same screen. What he lacks at the bench stays grey with a white line.
+- Green is on this screen only in the comparison. In the world the building ghost is green when a piece fits: the same meaning, good.
 
 **In the thin-line look of the map** (picture 9): it holds, and reads better than on steel: green 13.6, red 8.3. It is a test of the colours only. The steel panel stays the approved one.
 
