@@ -12,7 +12,7 @@ Branch survival/pit-drop-1, from coder4/gates-3 @ 580e4eb6b. Test 14e23a215, men
 
 ## The fault and the mend
 `WoodFireHold.DropEndInPit` lowers the tree's end into the pit and calls `WoodBodies.Put(p, false)`. For a body still awake, `Put` called `Freeze`, which first copies the body's old pose back into the tree. The end was up again: put at 0.060 / 0.600 m, it lay at 0.600 / 0.600 m.
-Now `Put` with settle = false stops the body without copying the old pose back. No other line changed; no fire rule, no heat rule.
+Now `Put` with settle = false stops the body without copying the old pose back. It also calls `Moved` on the fire model, now for a piece that already lay still too, so that piece's heat is worked out again at the next step. No fire rule and no heat rule changed.
 
 ## Condition 1: red before, green after, then the gate
 Tests (FireScene + Fire): 183 of 188 before, 186 of 188 after. The three pit tests turned green.
@@ -26,7 +26,8 @@ Tests (FireScene + Fire): 183 of 188 before, 186 of 188 after. The three pit tes
 | 5 | lit, 13 s | lit, 13 s | lit, 16 s | 3.3 / 0 / **7.4** cm |
 | 6 | lit, 13 s | not taken | lit, 14 s | 0 / - / 4.9 cm |
 
-Every tree that was let go at the fire lit: 13 of 13.
+Every tree that was let go at the fire lit: 13 of 13. The mend was used in 11 of them: at bearing 110 in runs 1 and 3 there is no "pit drop" line, so those two lit without it.
+At -110 in runs 5 and 6 the tree did not slide onto the hot wood ("no slide"), the only two of the 13. Its end dropped most there (0.67 and 0.65 m), it cut 7.4 and 4.9 cm into the bank, and it lit last (16 and 14 s). Why it did not slide is not known.
 - **Not taken (runs 4 and 6):** the tester stopped 0.93 and 0.94 m from the tree's end and the game said "out of reach". In the takes that worked at that last try it stood 0.88 to 0.94 m away, so this is the edge of the reach (0.95 m). The tree was freshly laid and had not been in the pit, so the mend had not touched it.
 - **Crash (run 2):** Unity died showing a frame (D3D12SwapChain::Present, inside dxgi). None of our code is in the listed stack. An editor crash on 23 December ended in the same Unity call. The 23 December stack came there through CheckDeviceStatus and this one inside dxgi, so they may be two causes. Cause not found.
 
@@ -40,6 +41,7 @@ The gate file had extra print lines and one picture for these runs, put in at ru
   2. LoopInventory.cs:297, the next bar piece laid for the hand: a new body, already stopped. Nothing changes.
   3. CrashWatchRig.cs:518, LayStill: it writes the place again itself after the call. Its end place is the same.
   4. SwarmLife.cs:447, a monster dragging a piece: it calls this every frame. If the piece is still awake at the first call, it now goes to the jaws at once; before, it stayed where it lay for that one frame. A run that shows it is queued.
+  5. CrashWatchRig.cs:637, settle passed in (found by the Checker): the piece is new there, so no change is expected. Not run on its own.
 
 ## Condition 4: the older GATES-2 reds
 It explains one kind: bearing -110, the tree in the fire but its end lying level above the wood (heat 0.95, not lit in 120 s). 
