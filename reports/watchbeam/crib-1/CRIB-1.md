@@ -1,6 +1,7 @@
 # CRIB-1: the crib test and the "pop over 3 cm"
 
-Branch `survival/crib-1`. The stricter rule the Lead asked for is built. It hides no real push out, **but the test is still red**: seed 1 is now
+Branch `survival/crib-1`. The stricter rule the Lead asked for is built. **Newest: with the count the Lead ruled on 12-27 all five seeds are green (next part), waiting
+for the Checker.** Before that count, and everywhere further down: it hid no real push out, but the test was red. Seed 1 was
 green, and seeds 2 and 4, green before, are red. The Lead keeps the strict rule in the branch and has judged both red branches from the stills:
 both settle (26 December). They get two named exceptions. Run at 8bd44266b: **seed 2 is green by its name, seed 4 is still red**, now for another
 reason (point 0). Seeds 1, 3 and 5 are green, and all 72 real push outs are still caught. The tables further down are without the exceptions. The game is not changed.
