@@ -6,7 +6,6 @@ using System.Reflection;
 using GE.Survival.Loop;
 using GE.Survival.FireScene;
 using GE.Survival.Move;
-using GE.Survival.Dig2;
 using GE.Survival.Loop.GunPlay;
 using UnityEditor;
 using UnityEngine;
@@ -39,9 +38,12 @@ namespace GE.Survival.CrashWatch.EditorTools
         static readonly List<string> logs76 = new List<string>(); static bool keep76;
         static void Log76(string m, string st, LogType t) { if (keep76 && !m.StartsWith("CWPROBE")) logs76.Add($"{Time.time:0.000} [{t}] {(m.Length > 220 ? m.Substring(0, 220) : m)}"); }
 
-        static Dig2Rig Dig76 => O ? O.Dig : null;
-        static Vector3 Me76 => T && T.Player ? T.Player.transform.position : Vector3.zero;
-        static string Dig76s() { var d = Dig76; var p = CrashWatchPatrol.I; return d ? $"Swings {d.Swings}, Strikes {d.Strikes}, AxeTooFarHolds {d.AxeTooFarHolds}, Status '{d.Status}', AxeMachineHits {(p ? p.AxeMachineHits : -1)}, ExtraStrikes {LoopCraft.ExtraStrikes}" : "no dig rig"; }
+        // the dig rig is in an assembly this editor folder does not reference: read it by reflection
+        static object Dig76 => O ? typeof(OneRig).GetProperty("Dig")?.GetValue(O) : null;
+        static object DigV76(string n) { var d = Dig76; if (d == null) return null; var t = d.GetType(); const BindingFlags B = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+            var f = t.GetField(n, B); if (f != null) return f.GetValue(d); var pr = t.GetProperty(n, B); return pr != null ? pr.GetValue(d) : null; }
+        static int DigI76(string n) => DigV76(n) is int i ? i : -1;
+        static string Dig76s() { var p = CrashWatchPatrol.I; return Dig76 != null ? $"Swings {DigI76("Swings")}, Strikes {DigI76("Strikes")}, AxeTooFarHolds {DigI76("AxeTooFarHolds")}, Status '{DigV76("Status")}', AxeMachineHits {(p ? p.AxeMachineHits : -1)}, ExtraStrikes {LoopCraft.ExtraStrikes}" : "no dig rig"; }
         static string Swarm76() { var sw = CrashWatchPatrol.I ? CrashWatchPatrol.I.Swarm : null; if (!sw) return "no swarm"; float hp = 0f; for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) hp += sw.Hp[k]; return $"machines alive {sw.Alive}, their health summed {hp:0.0}, Kills {sw.Kills}, Flinches {sw.Flinches}"; }
         static string Act76() { var a = MoveAct.I; return a ? $"MoveAct {a.Now}, Busy {MoveAct.Busy}, Dives {a.Dives}" : "no MoveAct"; }
         static string Hands76() { var pt = CrashWatchPatrol.I; var inv = Object.FindAnyObjectByType<LoopInventory>(); int s = inv && inv.Inv != null ? inv.Inv.Selected : -1;
@@ -91,15 +93,15 @@ namespace GE.Survival.CrashWatch.EditorTools
             string before = $"{Dig76s()}; {Swarm76()}; {Act76()}";
             Say($"  {name}: BEFORE: {Cross76()}; {Arc76()}; {Hands76()}; {before}");
             float t0 = Time.time; In64.Buttons = 1; bool dived = false; string atDive = "";
-            var rows = new List<string>(); int sw0 = Dig76 ? Dig76.Swings : 0, st0 = Dig76 ? Dig76.Strikes : 0, mh0 = CrashWatchPatrol.I ? CrashWatchPatrol.I.AxeMachineHits : 0;
+            var rows = new List<string>(); int sw0 = DigI76("Swings"), st0 = DigI76("Strikes"), mh0 = CrashWatchPatrol.I ? CrashWatchPatrol.I.AxeMachineHits : 0;
             while (Time.time - t0 < 1.5f)
             {
                 if (diveAfter >= 0f && !dived && Time.time - t0 >= diveAfter) { dived = true; In64.Down.Add(Key.W); In64.Down.Add(Key.LeftCtrl); atDive = $"{Time.time - t0:0.000} s: Left Ctrl + W down; {Act76()}"; }
                 if (dived && Time.time - t0 >= diveAfter + 0.15f) In64.Down.Remove(Key.LeftCtrl);
                 yield return null;
-                var d = Dig76; var pt = CrashWatchPatrol.I;
-                if (d && (d.Swings != sw0 || d.Strikes != st0) || pt && pt.AxeMachineHits != mh0)
-                { rows.Add($"{Time.time - t0:0.000} s: Swings {sw0} -> {d.Swings}, Strikes {st0} -> {d.Strikes}, AxeMachineHits {mh0} -> {pt.AxeMachineHits}; {Act76()}"); sw0 = d.Swings; st0 = d.Strikes; mh0 = pt.AxeMachineHits; }
+                int sw = DigI76("Swings"), st = DigI76("Strikes"); var pt = CrashWatchPatrol.I; int mh = pt ? pt.AxeMachineHits : 0;
+                if (sw != sw0 || st != st0 || mh != mh0)
+                { rows.Add($"{Time.time - t0:0.000} s: Swings {sw0} -> {sw}, Strikes {st0} -> {st}, AxeMachineHits {mh0} -> {mh}; {Act76()}"); sw0 = sw; st0 = st; mh0 = mh; }
             }
             In64.Buttons = 0; In64.Down.Remove(Key.W); In64.Down.Remove(Key.LeftCtrl);
             yield return Seconds(1.5f); keep76 = false; ear76 = false;
