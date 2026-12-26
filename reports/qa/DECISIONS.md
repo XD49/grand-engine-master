@@ -5,6 +5,13 @@ The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
 
+## 27 December
+
+| Decision | Source |
+|---|---|
+| Fire words: when the plain count says yes but the count with the logs 30 cm apart says no, the fire shows a third state (not judged yet) until no stick under 5 cm burns. The Lead's reversible pick; a card to the director is owed, the words are a stand-in. | park-12-12-early (456) |
+| Crib test: a rise may be counted anew from the height where the piece first sits over 1 cm inside another, if all 72 push outs are caught again. The Lead's ruling, test code only. | park-12-12-early (457) |
+
 ## 26 December
 
 | Decision | Source |

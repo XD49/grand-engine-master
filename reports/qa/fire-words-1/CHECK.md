@@ -1,4 +1,43 @@
-# Check: FIRE-WORDS-1, a body made new (1ab3a149e) and the calm fires (4dcbace53) (Coder 2)
+# Check: FIRE-WORDS-1, the guard and the third state (b2384fe64, with 3b13d13bb and f920560c4) (Coder 2)
+
+**PASS WITH NOTES for the runs, by reading. No merge pass: no test of the guard has run. The table under the Lead's ruling uses the wrong night, and part of that is my fault.**
+
+Checked at `b2384fe64`, 27 Dec, park read to add 457: the code, the tests, the roll log, the page, the clock settings. I ran `guard2.py` again: same output. I ran no Unity.
+
+**The numbers**
+1. **The night is 600 s, not 370, and dawn can be up to 1800 s off, not 550.** `OneDaySettings.asset` has 20 min of day and 10 of night. Coder 2's own gate logs say "at dusk … dawn in 10.0 min", and line 380 of the page says 600 s. 550 s is only the crash's start at 20:00. **I wrote "up to about 550 s" in my last check without looking at the clock. That was wrong, and it went into the page and to the Lead.**
+2. **A table row is not a night.** Each row keeps dawn the same distance away while the fire burns. In play it comes nearer. I repeated that fault in my own rows. Counted with dawn at one fixed moment, the same 20 calm fires, the game's flat 15 s, the state kept as the code keeps it:
+
+   | dawn, after the laying | plain count: wrong yes | three states: wrong yes / wrong no | "Too soon to tell" |
+   |---|---|---|---|
+   | 550 s (the 20:00 start) | 0 | 0 / 69 of 1594 | never |
+   | 600 s (laid at nightfall) | 0 | 0 / 107 of 1654 | 14 of 20 fires, to about 5 min |
+   | 700 s | 60, one fire | 0 / 19 of 1787 | 14 of 20 |
+   | 1200 s | 60, one fire | 0 / 45 of 2111 | 14 of 20 |
+   | 1800 s (laid at dawn) | 60, one fire | 0 / 11 of 2146 | 15 of 20 |
+
+   With the ruled margin the 20:00 start also shows it: 13 of 20 fires, for about 2.5 min.
+3. **What that changes.** At nightfall most of these fires say "too soon" for the first 5 of the 10 minutes. The page says this happens "by day" and in 5 to 6 % of counts at night. The ruling itself still gets no wrong yes at any length. The page and the card to the director need the right night.
+4. **The page's own warning applies now.** It says "If the night is ever made longer than about 10 min this must be read again". It is 10 min.
+
+**The code**
+5. **The table still takes "sticks burn" as the first 330 s.** The game asks for a burning stick. My table has the same limit. The gate now writes it at each count, so the next runs can answer it.
+6. **The third words are not the director's yet.** His two texts are "Lasts the night" and "Will not last the night" (`fire-status-and-forecast`). The page says it goes to him as a card. Until then it stays a stand-in.
+7. **One test is red: two logs at 33.75 degrees went 10 and 10 cm, limit 10.** It is told openly. Whether `1ab3a149e` made it is not known.
+
+**Holds up:**
+- A yes needs both counts. Only the guard short gives "too soon". The plain count short gives no.
+- The second count is made only after a plain yes, in a frame of its own, by the same code the gate uses.
+- After `1ab3a149e`: 235 of 236 tests; a body made new goes 0.0 cm in 8 directions, five times.
+- My notes on the slope test, the commit names and the log mend are answered. The slope test is written, not run.
+
+**Not proved:** the guard's test, the slope test, wind, four logs, the 47 cm fire, the longest frame with a second copy, the fire-status gate with three states. All my counts are calm fires.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, a body made new (1ab3a149e) and the calm fires (4dcbace53) (Coder 2)
 
 **PASS WITH NOTES for the runs. The mend may stay on the branch and the queued fires may run on it. No merge pass.** The mend's sum is right for level ground. On a slope it does not mend the fault.
 

@@ -1,4 +1,29 @@
-# Check: CRIB-1, the crib test mended
+# Check: CRIB-1, a rise counted anew (15b13ca54) and seed 4 (64a53f156) (Coder 2)
+
+**PASS WITH NOTES by reading: it may be run. It counts only when the 72 push outs are all caught again.** The code does what the Lead ruled (add 457). It is test code only.
+
+Checked at `15b13ca54`, 27 Dec, park read to add 457: `WoodRise.cs` whole, both test files, the page, the log of seed 4. Not run. I ran no Unity.
+
+1. **It cuts more than a clean tip.** The code starts the count again at the first time over 1 cm inside, whatever the rise before was. It does not ask that the rise was a tip, or that it was over. So one single lift that begins outside and gets 1 cm inside on its way loses the part before. A lift of 2.9 cm before and 2.9 cm after passes. The page and the comment name only "a piece that rose cleanly".
+2. **Such a rise exists in the piles.** Branch 22 in seed 2 began 0.2 cm inside and reached 3.4 cm inside while it rose. The run will show it: read its old and new number, not only the colour.
+3. **No test covers note 1.** Both hand tests put a still pause between the tip and the push. Please add one lift without a pause, or write it with the weak side.
+4. **The named exception gets a little easier.** "Others moved further than it rose" now compares with the smaller, new rise. It touches branches 22 and 30 only.
+5. **The push-out test prints how many logs count less than before, but does not fail on it.** Please put that number on the page.
+
+**Holds up:**
+- Seed 4: over 1 cm inside first at 9.76 s after its lowest, already 5.3 cm up. 8 others moved further, up to 24.5 cm. As the page says.
+- "The rest fell 0.0 times" was not a measure. The code wrote 0 when the lowest was over 2.5 s back. **My check of 26 Dec repeats that number from the page; it is dropped.** The text now says "not measured".
+- After it has been inside, a rise can no longer pass as a tip or as carried.
+- A piece that sinks further is counted from the lowest since. A slow push is not started over.
+- Only tests use `WoodRise`. The old way is printed beside the new.
+
+**Not proved:** everything that needs the run: the 72, seeds 1 to 5, the weak side's limit. 17 of 18 at `4a0b93508` is Coder 2's word; the file holds the pile lines, not the total.
+
+---
+
+## Older check
+
+### Check: CRIB-1, the crib test mended
 
 **PASS by reading; not run.** At `eff685358` the watcher starts again, and the test fails if it does not follow every piece of the crib. An empty green cannot come back that way.
 
