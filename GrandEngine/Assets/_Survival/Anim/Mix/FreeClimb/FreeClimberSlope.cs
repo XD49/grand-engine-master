@@ -18,7 +18,7 @@ namespace GE.Survival.AnimMix
         string SlopeRefuses(Vector3 p, Vector3 n)
         {
             var g = Player.Ground; if (!g.Contains(p.x, p.z)) return null; float loose = g is IFirmGround f ? f.LooseDepth(p.x, p.z) : 0f, bare = Body && Body.Settings ? Body.Settings.ground.bareUnder : 0.03f; var k = g.Kind(p.x, p.z);
-            if (k == GroundKind.Ice) return "ice"; if (loose >= bare || k == GroundKind.Rock || S.slopePacked) return null;
+            if (k == GroundKind.Ice) return "ice"; if (DownOver) return null; if (loose >= bare || k == GroundKind.Rock || S.slopePacked) return null;
             // the snowed-over rim of a rock slope: with ground he can walk on just behind it, his hands go on through it
             var inw = -MixClimber.Flat(n).normalized; for (float d = 0.2f; d < S.slopeRim; d += 0.2f) if (LedgeFind.Down(Q, p + inw * d + Vector3.up * 1f, 2f, out _, out var gn, out _) && Deg(gn) < WalkTop - 1f) return null; return "packed snow";
         }
@@ -94,6 +94,9 @@ namespace GE.Survival.AnimMix
         bool upShut;
         float upT;
         Vector3 upAt;
+        Vector3 openAt;
+        // side and up are both refused and W takes him down: packed snow does not stop that. In snow he trod hard himself it lay on every side, and he hung in it
+        bool DownOver => Now == Mode.On && sideShut && upShut && dropped > 0f;
         void TurnKeys(ref Vector2 m)
         {
             dropped = 0f;
@@ -104,10 +107,17 @@ namespace GE.Survival.AnimMix
                 upShut = false;
                 return;
             }
-            if ((P - shutAt).magnitude > ShutFor) sideShut = false;
-            // the side is open again: he got past it
-            if (upShut && Mathf.Abs(Vector3.Dot(P - shutAt, R)) > 0.3f) upShut = false;
-            if (!sideShut) return;
+            if (sideShut && (P - shutAt).magnitude > ShutFor)
+            {
+                sideShut = false;
+                openAt = P;
+            }
+            if (!sideShut)
+            {
+                // the side is open again: he got past it. Counted only while he goes sideways: swaying on the way down is not getting past
+                if (upShut && Mathf.Abs(Vector3.Dot(P - openAt, R)) > 0.3f) upShut = false;
+                return;
+            }
             if (dropped > 0f && !upShut)
             {
                 upT += Time.deltaTime;
