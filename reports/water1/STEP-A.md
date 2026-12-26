@@ -88,13 +88,17 @@ Command: `-executeMethod GE.Survival.CrashWatch.EditorTools.CwProbe.RunAndQuit -
 
 ## The old gates
 
-**They run now** on 37435edc8, then on 3c907c0f7 ("before"). What stands here was run on 4a13d73cd, before the last mends.
+Run on 26 December, new code **37435edc8** first, then the old code **3c907c0f7** (the play branch), seed 1, same PC, other coders' Unity runs going at the same time. All outputs are in `stepA/old/`, one file per gate and commit.
 
-| Gate | After | Before |
-|---|---|---|
-| Ice pad (`IceGate`) | green, no errors: `stepA/ice_gate_after.txt` | not run yet |
-| Core, Move, Rig, body tests | 145 of 146; red: `WorldDriftTests.APassIsSpreadOverFramesInsideTheBudget`, one 15.6 ms hiccup against a 3 ms limit, with other Unity runs on the PC. Not proved harmless until the before run | not run yet |
-| Legs (`HudGate.Legs`) | not finished: stopped by my 900 s limit, runs again | not run yet |
-| Free climb, trail, Loop, cw30, cw39 | free climb: stopped by my 1500 s limit; all run again | not run yet |
+| Gate | New code | Old code | Said plainly |
+|---|---|---|---|
+| Core, Move, Rig, body tests | 147 of 147 pass | 146 of 146 pass | The one more is the water's level test, `WindowShiftTests.WaterLevelIsTheOpenWaters`: it ran and passed. `APassIsSpreadOverFramesInsideTheBudget`, red in two earlier runs, passed in both of these |
+| Legs (`HudGate.Legs`) | ends by itself, 0 errors | the same | It mostly measures. One measured line differs: at the 1.11 m wheel he ended 0.15 m up, before 0.58 m down; he climbs it in neither |
+| Ice pad (`IceGate`) | 42 lines ok, none red, 0 errors | the same | The swarm's numbers differ from run to run |
+| Trail | 20 lines ok, 0 errors | the same | |
+| Free climb | **did not finish**: my limit of 3300 s | **did not finish**: the same limit | The first 700 lines have the same outcomes on both; the measured numbers differ by a little, and so does which limb it names as worst off the rock. What comes after them is not compared |
+| cw30, the walk from the crash and back | **red**: 5 (the carried tree lies 20.3 m from the fire), 6 (the world started over) | **red** at the same two (15.0 m) | It stops before the way home on both, so **the way home by swimming is not shown by cw30**. On the way out he crosses the same ice and wades 0.03 m at most; nothing changed there |
+| cw39, the Watcher and the fog | ends by itself, exit 0 | the same | |
+| Loop | **red**, two checks more than the old code | **red**, and it ran into its own time limit | See below |
 
-The new test of the water's level (`WindowShiftTests.WaterLevelIsTheOpenWaters`) compiles and is not run yet.
+**The Loop gate.** Red on both: hands only, far ridges in the fog, the thrown stick, the soft rim, the lying tree (0 of 3), cobbles, slow frames at the night fire. **Red only on the new code:** "the twig set down rests on the snow top" (124 cm off) and "the dragged tree ploughs a groove" (0 presses; F did not take that tree, so nothing was dragged). One run each cannot say whether that is the water work or chance. The gate is being run twice more on each commit; until that is here, these two are **open**.
