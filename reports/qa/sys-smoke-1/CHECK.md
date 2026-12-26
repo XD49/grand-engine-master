@@ -1,4 +1,47 @@
-# Check: SYS-SMOKE-1, an indoor fire needs a way out for its smoke
+# Check: SYS-SMOKE-1 second version, an indoor fire needs a way out for its smoke
+
+**PASS WITH NOTES.** All ten points of the first check are answered, and the numbers follow from the script. Notes 1 to 4 should be mended before the director reads it.
+
+Checked 26 Dec 2026: `ef77b33ad`, the page, the picture and `smoke.py` (run again, and with my own cases). The hull was measured again in Blender. Park read to add 429.
+
+1. **On seed 1 the fire most likely lies in the back room** (line 109). A probe of 25 Dec measured the room round his hull place (`reports/anim/hull-cam-1/facts31fix1_seed1.txt` line 2, play branch). It meets the rack twice on one side, at 1.1 and 0.9 m, and the bunk on the other. Both stand only behind the inner wall. My best fit puts him about 1 m and the fire about 2 m behind it. An older probe of 22 Dec fits a fire about 1 m in front of the wall (`facts13_seed1.txt`), so the place has moved. The page's own reason, the line to the pile, does not settle it.
+2. **The inner wall does not reach the roof in the model today** (line 101). It ends at 3.9 m and the roof is at 4.0 m. That leaves a slit about 12 cm high and 2.6 m wide. My first check missed this too. If the slit counts, the page's own formula gives, in the back room:
+
+| Fire | Slit shut (page) | Slit open |
+|---|---|---|
+| 12 kW, calm / storm | 1.9 / 1.7 m | 3.3 / 3.0 m |
+| 45 kW, calm / storm | 1.6 / 1.2 m | 2.0 / 1.6 m |
+
+   So the page must say whether the slit counts. In Valheim a gap that small would not.
+3. **Question 7 gives the wrong reason** (line 142). It asks for the gap "so the first night stays free of smoke". By the page's own table, thin wood on level ground is already clean there. The gap is needed for logs, and for a hull that leans. The gap itself works in the script: 1.4 m wide and up to the roof gives 3.3 m with thin wood and 3.0 m with two logs. In a storm it is 3.1 and 2.6 m.
+4. **The tuned number is firm only for the 3 m room** (lines 11 and 90). How much more smoke each case takes before it reaches his face:
+
+| Case | Holds up to |
+|---|---|
+| 3 m room, one hole, two logs | 2.1 times |
+| Back room, thin wood, storm | 1.7 times |
+| 3 m room, one hole, four logs | 1.6 times |
+| Lean-to, two logs | 1.4 times |
+| 2 m hut, one hole, two logs | 1.1 times |
+
+   The page gives "about twice" for the first and says that four logs and the back room fail at twice. It does not say that the low hut has almost nothing to spare. That hut turns smoky at about 51 kW.
+5. **"If its closed end lies uphill" needs a number** (line 115). A fire 2 m behind the wall loses the 14 cm at a lean of about 4 degrees. The hull may lean up to 28. On seed 1 the log gives 23 cm of height difference under the fire and his place, but not which way it falls.
+6. **What the gap does to wind and warmth is not said** (line 117). His shelter and the flame's shelter in the hull are measured from the real walls. A new hole could change them, and "hull and fed fire survives the first night" is decided. This needs one run after any model change.
+7. **Sleeping beside a smoky fire is left out.** The page reports that Valheim's smoke can kill a sleeper. Its own rule takes 1 health a second after 10 s, so 100 health lasts under two minutes. It does not say if he wakes.
+
+Holds up:
+- Every number in the tables and in the picture comes out of `smoke.py`.
+- The fire sizes match the logs I read. The page says openly that the smoke number is tuned.
+- Balls or a layer, health loss, embers and snow through the hole are now questions, and part 2 says that nothing in it is decided.
+- The Valheim facts are mended: death, beams, sideways shafts, 64 m.
+
+Not proved: nothing was run in Unity. The place in note 1 is my fit, not a printed position. The fire's side on the other seeds is still open. "By reading the code, today's pieces can make the raised cap" was not tried by anyone.
+
+---
+
+## Older check
+
+### Check: SYS-SMOKE-1, an indoor fire needs a way out for its smoke
 
 **SEND BACK.** Two conclusions do not hold on the game's own numbers: "one roof hole is clean" and "the hull needs no change".
 
