@@ -119,7 +119,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ===== 2. every side of the deepest place near that line =====
             Vector3 deepAt = default; float deep = 0f; var mids = new List<Vector3>(); if (inM >= 0f && dMax > 1.3f) mids.Add(sp + line * (inM + outM) * 0.5f);
-            if (T.Seed == 2) { mids.Add(new Vector3(-106f, 0f, 12f)); mids.Add(new Vector3(-68f, 0f, -116f)); } // the Office's rows 22 and 21
+            if (T.Seed == 2) { mids.Add(new Vector3(-106f, 0f, 12f)); } // the Office's row 22; row 21, (-68, -116), has no open water within 40 m (run b1s2)
             foreach (var mid in mids)
             {
             if (T.Seed == 2) { yield return PutSw(cam, mid, line); yield return Seconds(2f); watchSw = false; } float wide = T.Seed == 2 ? 40f : 14f; deep = 0f;
@@ -133,7 +133,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var s = deepAt + o * back; float ice = GSw.IceThickness(s.x, s.z), lipD = GSw.WaterDepth((deepAt + o * (e - 0.75f)).x, (deepAt + o * (e - 0.75f)).z); sides++;
                 yield return PutSw(cam, s, -o); float h0 = cb30.Health, y0 = pl.position.y, t0 = Time.time; int outs0 = act.ClimbedOut;
                 yield return UntilSw(cam, () => -o, 14f, () => deepSw > 1.5f && Flat(pl.position - s).magnitude > back - e + 2.5f);
-                bool inn = deepSw > 1.3f; float tIn = Time.time - t0, inY = pl.position.y; if (inn) fellIn++; if (k % 3 == 0) ViewSw($"2_side{k * 30}_in", $"side {k * 30} deg, in the water");
+                bool inn = deepSw > 1.3f; float tIn = Time.time - t0, inY = pl.position.y; if (inn) fellIn++;
+                else { var bd = WorldPlayer.I.Rig.Body; string prof = ""; for (float m = -1f; m <= 3f; m += 0.5f) { var q = pl.position - o * m; prof += $" {m:0.0}:{GSw.SurfaceHeight(q.x, q.z):0.00}/{GSw.WaterDepth(q.x, q.z):0.0}"; } GSw.WaterLevel(pl.position.x, pl.position.z, out float lv0); Say($"     NOT IN: at ({pl.position.x:0.0}, {pl.position.y:0.00}, {pl.position.z:0.0}), refused {bd.Refused}, slope {bd.SlopeDeg:0}, fall {bd.FallDeg:0}, sliding {bd.Sliding}, act {act.Now}, grounded {T.Player.Grounded}, move {T.Player.Move}; ahead m:surface/water depth{prof}"); } if (k % 3 == 0) ViewSw($"2_side{k * 30}_in", $"side {k * 30} deg, in the water");
                 t0 = Time.time; yield return UntilSw(cam, () => Flat(deepAt + o * (e + 2f) - pl.position).normalized, 30f, () => act.Now == MoveAct.Act.None && DrySw(pl.position) && T.Player.Grounded && !T.Player.Swimming);
                 yield return Seconds(0.8f); bool dry = DrySw(pl.position) && !T.Player.Swimming; if (dry) outs++;
                 Say($"  2: side {k * 30} deg, edge {e:0.0} m off, {(ice > 0.001f ? $"ICE {ice * 100f:0.0} cm" : "bank")}, water {lipD:0.0} m deep 0.75 m in: in after {tIn:0.0} s ({y0:0.00} -> {inY:0.00}), {(dry ? "OUT" : "NOT OUT")} after {Time.time - t0 - 0.8f:0.0} s ({(act.ClimbedOut > outs0 ? "climbed" : "walked")}); {SeenSw()}; health {h0:0} -> {cb30.Health:0}; '{act.OutNote}'");

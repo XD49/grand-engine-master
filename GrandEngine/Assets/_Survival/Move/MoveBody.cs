@@ -56,13 +56,13 @@ namespace GE.Survival.Move
         public float Warmth { set => warmth = value; }
 
         // WATER-1: what the slope rules read. Deep open water beside him is the water's top, not the bed: flat ice by a hole is flat (it read as a
-        // steep fall 1 m from the edge, and he slid in), and the way up from the water's edge is no climb from the bed. Shallow water: the bed, as before
+        // steep fall 1 m from the edge, and he slid in), and the way up from the water's edge is no climb from the bed. Never higher than his feet: from a hollow lower than the lake its top read as a wall (seed 2). Shallow water: the bed, as before
         Walker slopeW; System.Func<float, float, float> slopeH;
         float SlopeAt(float x, float z)
         {
             float y = slopeW.SupportHeight(x, z); if (!slopeW.CanSwim || !(slopeW.Ground is IWaterGround g)) return y;
             float d = g.WaterDepth(x, z), knee = WaterSettings.Live.knee * slopeW.Settings.height; if (d <= knee * 0.5f || !g.WaterLevel(x, z, out float l)) return y;
-            return Mathf.Lerp(y, Mathf.Max(y, l), Mathf.InverseLerp(knee * 0.5f, knee, d));
+            return Mathf.Lerp(y, Mathf.Max(y, Mathf.Min(l, slopeW.transform.position.y)), Mathf.InverseLerp(knee * 0.5f, knee, d));
         }
 
         public void Step(Walker w, Vector3 wantDir, bool sprintAsked, float dt, ref WalkStep st)
