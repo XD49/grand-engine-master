@@ -1,3 +1,4 @@
+== All five runs were made on the working tree that became commit d10a55f80 (the gate's change), on survival/sleeper-1 @ fbb1c412a with axe round 4; 26 December.
 == run pcA2 (no switch)
 LOOPC BP aim close: not there after 300 frames (yaw -150.2, pitch 70.0)
 LOOPC BP stand: end B, his feet 1.00 m from the end, chest to bark 1.17 m (the axe reaches 1.30); aimed the log, yaw -150.2, pitch 70.0
