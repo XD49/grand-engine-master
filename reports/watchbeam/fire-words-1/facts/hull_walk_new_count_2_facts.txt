@@ -1,0 +1,80 @@
+20:01  BUILD, development False, 1920x1080, NVIDIA GeForce RTX 3060 Laptop GPU, quality PC, seed 1; up after 7 s; new body yes, gaze yes, beam yes; day start hour 0
+20:06  still 1_start: weather Clear, watcher Wandering
+20:25  walked to the rifle: 34 m in 16 s, 0.5 m from it, stuck 0
+20:25  still 2_rifle_lies: weather Clear, watcher Wandering
+20:27  F: has the rifle True, the gun is on True, 45 rounds, body's rifle renderers drawn 7
+20:28  still 3_rifle_in_hand: weather Clear, watcher Wandering
+20:29  FORCED trigger 0.25 s: 42 rounds left
+20:34  walked to his place in the hull: 8 m in 4 s, 0.2 m from it, stuck 0
+20:35  the hull fire 8.3 kW, 2 pieces
+20:35  still 4_hull_fire: weather Clear, watcher Wandering
+20:36  walked to the hull fire: 0 m in 0 s, 0.2 m from it, stuck 0
+20:36  the hull fire is down to 8.26 kW (waited for 99)
+20:43  walked to the wood pile: 9 m in 6 s, 1.2 m from it, stuck 0
+20:44  still 5_wood_pile: weather Clear, watcher Wandering
+20:45  new wood: the branch, 0.140 kg, cold True
+20:51  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+20:55  walked to the hull fire: 6 m in 3 s, 0.2 m from it, stuck 0
+20:55    PARTS words 'Will not last the night', holds 131 s, counts 1; 1 parts: [7.79 kW, 8 flaming of 2, 0.20 kg, 1.4 m from his feet, 2.96 m from the eye, radius 0.42, its middle 0.15 m from the wood he aims at, 4.8 of 15.0 deg from hot wood (from the middle, the old way: 3.8): may have words, the one he looks at]
+21:00  still 8_before_feeding: weather Clear, watcher Wandering
+21:01  trip 1: a piece taken True, Q: set down True, the game says 'the stick on the fire', counts it on a fire True; the crosshair was 0.20 m from hot wood; the hull fire 7.7 kW
+21:09    after 1 s that piece is hot, 7 s later: it burns True, in flames True; the hull fire 11.9 kW; its words 'Will not last the night' (128 s left) before, 'Will not last the night' (167 s left) now, dawn in 493 s
+21:09  still 9_fed: weather Clear, watcher Wandering
+21:34  walked to where he woke, in the open: 43 m in 21 s, 0.8 m from it, stuck 0
+21:35  still 6_footprints: weather Clear, watcher Wandering
+21:35  FORCED: the Watcher called to him by the game's own call: True
+21:47  the Watcher has locked on him
+21:51  its light is on him: True, state Locked
+21:51  still beam_on_him: weather Clear, watcher Locked
+21:52  the nearest wood lies 2.2 m from him; the light: strength 1.00, watcher Locked
+21:52  WOOD in the Watcher's light: 251 instances drawn; wood pixels 19737. The same twice: 147634 of 2073600, at most 165
+21:52  WOOD in the Watcher's light, only the sun or moon (1 on): layer 1: 1226 pixels darker with the wood's shadow, wood's mean brightness 86.9;
+21:52  WOOD in the Watcher's light, only the fire lamps (17 on): layer 1: 661 pixels darker with the wood's shadow, wood's mean brightness 97.7;
+21:52  WOOD in the Watcher's light, no lamp and no sun: wood's mean brightness 87.3
+21:52  WOOD in the Watcher's light: the HUD hidden meanwhile; pictures that never came to rest: 8
+22:37  walked to the hull fire: 43 m in 18 s, 0.1 m from it, stuck 0
+22:38    PARTS words 'Will not last the night', holds 167 s, counts 12, counting; 1 parts: [8.65 kW, 12 flaming of 3, 0.17 kg, 1.4 m from his feet, 2.95 m from the eye, radius 0.47, its middle 0.39 m from the wood he aims at, 1.0 of 15.0 deg from hot wood (from the middle, the old way: 2.5): may have words, the one he looks at]
+23:02    PARTS words 'Will not last the night', holds 81 s, counts 31; 1 parts: [7.75 kW, 12 flaming of 3, 0.14 kg, 1.4 m from his feet, 2.94 m from the eye, radius 0.47, its middle 0.39 m from the wood he aims at, 0.5 of 15.0 deg from hot wood (from the middle, the old way: 8.1): may have words, the one he looks at]
+23:26    PARTS words 'Will not last the night', holds 62 s, counts 50; 1 parts: [6.86 kW, 12 flaming of 3, 0.11 kg, 1.4 m from his feet, 2.93 m from the eye, radius 0.47, its middle 0.39 m from the wood he aims at, 0.5 of 15.0 deg from hot wood (from the middle, the old way: 8.1): may have words, the one he looks at]
+23:50    PARTS words 'Will not last the night', holds 44 s, counts 69; 1 parts: [4.74 kW, 4 flaming of 3, 0.08 kg, 1.4 m from his feet, 2.92 m from the eye, radius 0.49, its middle 0.39 m from the wood he aims at, 0.5 of 15.0 deg from hot wood (from the middle, the old way: 8.2): may have words, the one he looks at]
+00:14    PARTS words 'Will not last the night', holds 25 s, counts 88; 1 parts: [4.00 kW, 4 flaming of 3, 0.06 kg, 1.4 m from his feet, 2.92 m from the eye, radius 0.49, its middle 0.39 m from the wood he aims at, 0.5 of 15.0 deg from hot wood (from the middle, the old way: 8.3): may have words, the one he looks at]
+00:38    PARTS words 'Will not last the night', holds 6 s, counts 108; 1 parts: [3.31 kW, 4 flaming of 3, 0.05 kg, 1.4 m from his feet, 3.14 m from the eye, radius 0.49, its middle 0.44 m from the wood he aims at, 1.1 of 15.0 deg from hot wood (from the middle, the old way: 4.6): may have words, the one he looks at]
+00:45  the hull fire is down to 2.65 kW (waited for 3)
+00:51  walked to the wood pile: 9 m in 6 s, 1.2 m from it, stuck 0
+00:53  new wood: the branch, 0.140 kg, cold True
+00:59  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+01:03  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+01:03    PARTS words 'Will not last the night', holds 0 s, counts 114; 1 parts: [2.11 kW, 0 flaming of 3, 0.04 kg, 1.3 m from his feet, 2.96 m from the eye, radius 0.48, its middle 0.39 m from the wood he aims at, 1.1 of 15.0 deg from hot wood (from the middle, the old way: 7.9): may have words, the one he looks at]
+01:09  trip 2: a piece taken True, Q: set down True, the game says 'the stick on the fire', counts it on a fire True; the crosshair was 0.14 m from hot wood; the hull fire 2.0 kW
+01:17    PARTS words 'Will not last the night', holds 0 s, counts 125, counting; 1 parts: [3.00 kW, 1 flaming of 4, 0.17 kg, 1.3 m from his feet, 3.10 m from the eye, radius 0.56, its middle 0.43 m from the wood he aims at, 1.4 of 15.0 deg from hot wood (from the middle, the old way: 9.3): may have words, the one he looks at]
+01:24    after 7 s that piece is hot, 13 s later: it burns True, in flames True; the hull fire 6.2 kW; its words 'Will not last the night' (0 s left) before, 'Will not last the night' (132 s left) now, dawn in 280 s
+01:24  walked to the hull fire: 0 m in 0 s, 0.1 m from it, stuck 0
+01:41    PARTS words 'Will not last the night', holds 120 s, counts 143; 1 parts: [5.74 kW, 4 flaming of 4, 0.15 kg, 1.4 m from his feet, 2.93 m from the eye, radius 0.55, its middle 0.46 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 15.5): may have words, the one he looks at]
+02:05    PARTS words 'Will not last the night', holds 99 s, counts 162; 1 parts: [5.13 kW, 4 flaming of 4, 0.13 kg, 1.4 m from his feet, 2.92 m from the eye, radius 0.56, its middle 0.46 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 15.5): may have words, the one he looks at]
+02:29    PARTS words 'Will not last the night', holds 81 s, counts 180; 1 parts: [4.59 kW, 4 flaming of 4, 0.11 kg, 1.4 m from his feet, 2.92 m from the eye, radius 0.56, its middle 0.46 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 15.4): may have words, the one he looks at]
+02:53    PARTS words 'Will not last the night', holds 62 s, counts 199; 1 parts: [4.03 kW, 4 flaming of 4, 0.09 kg, 1.4 m from his feet, 2.96 m from the eye, radius 0.56, its middle 0.18 m from the wood he aims at, 1.6 of 15.0 deg from hot wood (from the middle, the old way: 10.1): may have words, the one he looks at]
+03:17    PARTS words 'Will not last the night', holds 42 s, counts 219; 1 parts: [3.50 kW, 4 flaming of 4, 0.07 kg, 1.4 m from his feet, 2.96 m from the eye, radius 0.55, its middle 0.19 m from the wood he aims at, 1.6 of 15.0 deg from hot wood (from the middle, the old way: 10.2): may have words, the one he looks at]
+03:41    PARTS words 'Will not last the night', holds 23 s, counts 239; 1 parts: [2.17 kW, 3 flaming of 2, 0.06 kg, 1.4 m from his feet, 3.06 m from the eye, radius 0.55, its middle 0.02 m from the wood he aims at, 2.5 of 15.0 deg from hot wood (from the middle, the old way: 6.5): may have words, the one he looks at]
+04:05    PARTS words 'Will not last the night', holds 4 s, counts 259; 1 parts: [1.86 kW, 2 flaming of 2, 0.05 kg, 1.4 m from his feet, 3.21 m from the eye, radius 0.53, its middle 0.31 m from the wood he aims at, 3.4 of 15.0 deg from hot wood (from the middle, the old way: 2.3): may have words, the one he looks at]
+04:08    PARTS words 'Will not last the night', holds 1 s, counts 262; 1 parts: [1.74 kW, 0 flaming of 2, 0.05 kg, 1.4 m from his feet, 3.21 m from the eye, radius 0.51, its middle 0.33 m from the wood he aims at, 3.4 of 15.0 deg from hot wood (from the middle, the old way: 2.2): may have words, the one he looks at]
+04:08  the hull fire is down to 1.23 kW (waited for 1.5)
+04:15  walked to the wood pile: 9 m in 5 s, 1.2 m from it, stuck 0
+04:16  new wood: the branch, 0.140 kg, cold True
+04:22  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+04:26  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+04:32  trip 3: a piece taken True, Q: set down True, the game says 'the stick on the fire', counts it on a fire True; the crosshair was 0.35 m from hot wood; the hull fire 1.2 kW
+04:32    PARTS words 'Will not last the night', holds 0 s, counts 268; 1 parts: [1.15 kW, 0 flaming of 1, 0.18 kg, 1.4 m from his feet, 2.96 m from the eye, radius 0.42, its middle 0.42 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 14.5): may have words, the one he looks at]
+04:40    PARTS words 'Will not last the night', holds 0 s, counts 274, counting; 1 parts: [3.43 kW, 6 flaming of 2, 0.18 kg, 1.4 m from his feet, 2.95 m from the eye, radius 0.51, its middle 0.51 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 16.3): may have words, the one he looks at]
+04:40    PARTS words 'Lasts the night', holds 132 s, counts 275; 1 parts: [3.43 kW, 6 flaming of 2, 0.18 kg, 1.4 m from his feet, 2.83 m from the eye, radius 0.51, its middle 0.09 m from the wood he aims at, 3.4 of 15.0 deg from hot wood (from the middle, the old way: 8.9): may have words, the one he looks at]
+04:47    after 7 s that piece is hot, 13 s later: it burns True, in flames True; the hull fire 6.8 kW; its words 'Will not last the night' (0 s left) before, 'Lasts the night' (127 s left) now, dawn in 111 s
+04:47  walked to the hull fire: 0 m in 0 s, 0.1 m from it, stuck 0
+05:04    PARTS words 'Lasts the night', holds 113 s, counts 293, counting; 1 parts: [6.36 kW, 8 flaming of 2, 0.15 kg, 1.4 m from his feet, 2.93 m from the eye, radius 0.52, its middle 0.45 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 15.2): may have words, the one he looks at]
+05:28    PARTS words 'Lasts the night', holds 92 s, counts 313; 1 parts: [5.46 kW, 6 flaming of 2, 0.13 kg, 1.4 m from his feet, 2.93 m from the eye, radius 0.55, its middle 0.43 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 14.7): may have words, the one he looks at]
+05:52    PARTS words 'Lasts the night', holds 73 s, counts 332; 1 parts: [4.59 kW, 4 flaming of 2, 0.11 kg, 1.4 m from his feet, 2.93 m from the eye, radius 0.54, its middle 0.44 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 14.9): may have words, the one he looks at]
+06:16    PARTS words 'Lasts the night', holds 52 s, counts 352; 1 parts: [4.10 kW, 4 flaming of 2, 0.09 kg, 1.4 m from his feet, 2.93 m from the eye, radius 0.54, its middle 0.44 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 14.8): may have words, the one he looks at]
+06:40    PARTS words 'Lasts the night', holds 32 s, counts 372; 1 parts: [3.66 kW, 4 flaming of 2, 0.07 kg, 1.4 m from his feet, 2.93 m from the eye, radius 0.54, its middle 0.43 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 14.8): may have words, the one he looks at]
+07:00    PARTS words 'Will not last the night', holds 65 s, counts 389; 1 parts: [3.31 kW, 4 flaming of 2, 0.06 kg, 1.4 m from his feet, 2.93 m from the eye, radius 0.55, its middle 0.43 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 14.8): may have words, the one he looks at]
+07:12    PARTS words 'Will not last the night', holds 48 s, counts 408; 1 parts: [2.91 kW, 4 flaming of 2, 0.05 kg, 1.4 m from his feet, 2.93 m from the eye, radius 0.55, its middle 0.43 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 14.7): may have words, the one he looks at]
+07:24    PARTS words 'Will not last the night', holds 29 s, counts 428; 1 parts: [2.54 kW, 4 flaming of 2, 0.04 kg, 1.4 m from his feet, 2.93 m from the eye, radius 0.55, its middle 0.43 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 14.7): may have words, the one he looks at]
+07:36    PARTS words 'Will not last the night', holds 11 s, counts 448; 1 parts: [2.15 kW, 4 flaming of 2, 0.03 kg, 1.4 m from his feet, 2.97 m from the eye, radius 0.54, its middle 0.16 m from the wood he aims at, 1.1 of 15.0 deg from hot wood (from the middle, the old way: 9.5): may have words, the one he looks at]
+07:43    PARTS words 'Will not last the night', holds 0 s, counts 460; 1 parts: [1.45 kW, 0 flaming of 2, 0.02 kg, 1.4 m from his feet, 2.93 m from the eye, radius 0.58, its middle 0.40 m from the wood he aims at, 3.6 of 15.0 deg from hot wood (from the middle, the old way: 14.2): may have words, the one he looks at]

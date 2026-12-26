@@ -79,7 +79,7 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    - **Near miss (the Checker):** in the blizzard burn the count came within 1 to 3 s of dawn in walks 2 and 3 and passed it by 2 s in walk 1, while the fire died about 143 s before dawn. Only the margin rule held back a
      false "Lasts the night". The words shown were right in all three walks.
    - Falling snow is the likely cause in the blizzard, not proved: the same walks with the mend must show it.
-   - **The day burn is not explained by falling snow alone (the Checker):** after dawn the third burn stands in the same snow (0.2 cm/h) and wind (0.02 m/s), and there the count is right to 1 s in all three walks. One difference:
+   - **(Since settled by the new walks below: it was falling snow.)** The day burn is not explained by falling snow alone (the Checker): after dawn the third burn stands in the same snow (0.2 cm/h) and wind (0.02 m/s), and there the count is right to 1 s in all three walks. One difference:
      the day burn ends on one branch alone, the third burn has two. Not proved either. The two are judged apart in the new walks; the mend may leave the day burn as it is.
    - **What the snow takes** (worked out from the logs with the fire's own formula): blizzard 0.27 kW of 4.04 kW, 7 %, at most 0.66 kW; by day 0.02 of 1.75 kW, 1 %. The same in all three walks. No part was ever under a roof.
    - The logs here have every second's line and every count; the wood part by part only each fifth second.
@@ -117,6 +117,23 @@ The words show only behind F12. This page replaces the one the Checker read at 8
      pieces to 3, the count jumped from 48 to 93 s, stayed there 11 s and then said 0 s while the stick flamed 34 s more. The 10 s hold for a better word is just too short for it. Not mended.
    **The weather told ahead against what came, in the walk logs:** each second `AHEAD <s> <clock> +0s <m/s> <cm/h> +30s ... +60s ... +120s ... +240s ...` is what is told; what came stands in the `SEC` line 30, 60, 120 or 240 s later
    ("falls X cm/h, wind Y m/s"). The logs of the old count have no `AHEAD` lines.
+   **The same three night walks with the mends and the weather told ahead (6b410b2f1, count code of 32bc80fab; `facts/hull_walk_new_count_1..3.txt`, read with `facts/over.py` and `facts/ahead.py`).** Too long = more than 10 % and more
+   than 5 s over, both sets of walks counted again with that one rule (the table further up, from `hull.py`, let up to 5 s more pass: 198 there is 242 here):
+   | burn | old count: too long, worst | new count: too long, worst |
+   |---|---|---|
+   | first, calm (wood at 50 s) | 0 of 164, no measure, 0 of 170; +4 s | 0 of 164, 0 of 163, **33 of 163**; +3, +2, **+10 s (120/110)** |
+   | second, blizzard | 121 of 121, 121 of 121, 120 of 120; +145 s | 0 of 120, 0 of 120; +7 s (129/122); **walk 3: no measure, he fed it before it went out** |
+   | third, after dawn | 0 of 69, 68, 69 | 0 of 69, 70, 50; +1 s |
+   | fourth, by day | 242 of 384, 250 of 382, 244 of 397; +26 s | 0 of 383, 395, 288; +4 s (237/233) |
+   - **Falling snow is the cause of both misses, the day burn too.** Each new count was also made without falling snow, same wood, same second: that one is 67 to 153 s over in the blizzard and 18 to 27 s over by day, the old misses. Why the
+     third burn did not need it: the same count without snow is right there too, so its two branches burn to the end of their wood with or without it.
+   - **Still over:** walk 3, first burn, 33 of 163 counts (175 to 207 s), 10 s at most, in the calm and the same with or without snow, so another cause; the wood's movement is likely, not shown. In the blizzard the count is
+     1 to 7 s over all the way, about 6 %.
+   - **The words:** "Lasts the night" came only from 416 to 434 s until dawn, on a fire that burnt 51 to 72 s past dawn. No false one. Three walks of one course.
+   - **Told ahead against what came,** 30, 60, 120 and 240 s ahead, about 1,000 seconds each: the snow was wrong 0 to 2 times, always the second in which the weather turned (180 and 490 s). The wind was off by more than 0.3 m/s only in the
+     5 to 6 s after a turn and the first 3 s of the walk; after dusk's turn the game's own wind swings to -13.8 m/s (Coder 3 has it).
+   - **Cost:** asking the weather ahead 0.44 us, one step of the count 0.04 ms, a whole count 4 ms in the middle and 24 ms at most, spread over up to 13 frames. One count of 3,503 took
+     2.81 ms a frame on average, over the 2.5 ms limit; the rest 2.37 ms at most. The game's whole frame was not measured here.
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
    by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
    A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
