@@ -476,6 +476,20 @@ namespace GE.Survival.LoopScene.EditorTools
             var cam = O.Valley.Camera; var c = cam.transform.position; var d = at - c; var fl = Flat(d);
             cam.Yaw = Mathf.Atan2(fl.x, fl.z) * Mathf.Rad2Deg; cam.Pitch = Mathf.Atan2(-d.y, Mathf.Max(0.05f, fl.magnitude)) * Mathf.Rad2Deg;
         }
+        // the last steps up to a point, straight at it, until he stands within `m` of it (flat): Walk stops up to 0.8 m short
+        static IEnumerator StepTo(System.Func<Vector3> at, float m, float maxS = 4f)
+        {
+            var w = O.Valley.Player; var inp = Object.FindAnyObjectByType<GE.Survival.Core.WalkerInput>(); if (inp) inp.enabled = false; float t0 = Time.time;
+            while (Time.time - t0 < maxS)
+            {
+                var v = Flat(at() - w.transform.position); if (v.magnitude <= m) break;
+                w.Yaw = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; w.Move = new Vector2(0f, 1f); w.Sprint = false; Frame(); yield return null;
+            }
+            w.Move = Vector2.zero; if (inp) inp.enabled = true; yield return Frames(3);
+        }
+        // GATES-3 (Coder 2's find, PIT-DROP-1; the Lead 12-26): F takes an end within 0.95 m of the body (takeReachM). He stopped 0.8 m short of a
+        // point beyond the end, 0.8 to 1.8 m from it, and crept to the edge of the reach over the seven tries. Now he steps up to 0.7 m first,
+        // and once more (0.55 m) if F is refused.
         static IEnumerator TakeEndOf(WoodFireRig rig, WoodPiece p, bool endA, float back)
         {
             foreach (float ang in new[] { 0f, 30f, -30f, 60f, -60f, 90f, -90f })
@@ -483,12 +497,17 @@ namespace GE.Survival.LoopScene.EditorTools
                 Vector3 end = endA ? p.A : p.B, other = endA ? p.B : p.A; var out1 = Flat(end - other).normalized;
                 var at = end + Quaternion.Euler(0f, ang, 0f) * out1 * (back + 0.8f); at.y = O.Valley.Ground.SurfaceHeight(at.x, at.z); // Walk stops 0.8 m short
                 yield return Walk(at, "to an end", 40f);
+                for (int go = 0; go < 2; go++)
+                {
+                yield return StepTo(() => endA ? p.A : p.B, go == 0 ? 0.7f : 0.55f); end = endA ? p.A : p.B;
                 for (int k = 0; k < 6; k++) { AimAt(end - out1 * 0.25f + Vector3.up * 0.05f); yield return Frames(2); }
-                Debug.Log($"LOOPA catch take [{ang:0}]: body {Flat(O.Valley.Player.transform.position - end).magnitude:0.00} m from the end, aimed {(rig.Aimed != null ? rig.Aimed.Name + (rig.Aimed == p ? " (it)" : "") : "nothing")}, hands {rig.Hands.Count}, dragged {(rig.Dragged != null ? rig.Dragged.Name : "-")}");
-                if (rig.Aimed != p) continue;
-                yield return Press(Key.F); yield return Frames(4);
+                Debug.Log($"LOOPA catch take [{ang:0}]{(go == 1 ? " again" : "")}: body {Flat(O.Valley.Player.transform.position - end).magnitude:0.00} m from the end, aimed {(rig.Aimed != null ? rig.Aimed.Name + (rig.Aimed == p ? " (it)" : "") : "nothing")}, hands {rig.Hands.Count}, dragged {(rig.Dragged != null ? rig.Dragged.Name : "-")}");
+                if (rig.Aimed != p) break; // (not on it from here: the next side)
+                int refused = rig.OutOfReach; yield return Press(Key.F); yield return Frames(4);
                 if (rig.Dragged == p) yield break;
+                Debug.Log($"LOOPA catch take [{ang:0}]: F did not take it{(rig.OutOfReach > refused ? ", out of reach" : "")}, body {Flat(O.Valley.Player.transform.position - end).magnitude:0.00} m from the end");
                 if (rig.Dragged != null || rig.Hands.Count > 0) { yield return Press(Key.Q); yield return Frames(4); }
+                }
             }
         }
         const int CatchFeed = 4; // CATCH-4 sweep 12-17: 0-3 sticks never light the stem; 4 light it from 2 of 3 bearings (the upwind one not)
