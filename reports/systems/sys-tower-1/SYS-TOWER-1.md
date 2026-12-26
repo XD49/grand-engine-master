@@ -9,7 +9,7 @@
 ## Weak points first
 
 1. **In fog he meets few of them.** On a clear day he walks through ground a lamp can light on 64 % of his walks to a running daughter. In fog it is 30 %, and fog is the usual weather. On other walks he hardly meets one at all.
-2. **As Art built it, the tower is nearly blind in fog.** The lamp stands too far back on the platform. In fog it would see 23 % of the ground it watches, in a blizzard nothing. Section 2 asks Art to move it.
+2. **Its sight in fog hangs on where the lamp stands.** Where Art first had it, it saw 23 % of the watched ground in fog and nothing in a blizzard. Art has now moved it onto an arm at the front edge (`4f752db75`). If it ever moves back, the counts in section 6 fall.
 3. **He can always go round behind it.** It watches 120 degrees and leaves 240 dark. That is easy to read, and may be too easy
 4. **He can see it long before it sees him.** By size on the screen alone it stands out to about 1.4 km on a clear day. That is my sum from the Level Designer's 41 m stack, not a measure. Ridges and fog hide it sooner. Still it warns him more than it surprises him. That may be enough: it is a landmark with a danger round it.
 5. **Shooting the lamp may be the only answer he uses.** It costs one round, and he can stand outside its sight. The price is only the noise.
@@ -48,14 +48,14 @@
 - **It needs 2 s to catch him** if he stands or walks. **If he crouches and keeps still it needs 7 s,** so the light passes over him everywhere.
 - Straight ahead, 60 m in front of it, he walks 208 m through the watched ground in 95 s. The light passes about every 10 s. Between two passes he has 6.7 s of dark, which is 15 m of walking.
 - **The foot is blind:** within 15 m of it the lamp cannot look down on him. The stair is there too, so once he is close he is safe from the light.
-- **For that the lamp must stand at the front edge.** Art's lamp stands 2.7 m behind it, and each metre back hides 19 m of ground. The table shows what that does.
+- **For that the lamp must stand at the front edge.** Art's first lamp stood 2.7 m behind it, and each metre back hides 19 m of ground. The table shows what that does.
 
 | How much of the watched 120 degrees it sees | 150 m | 100 m | 60 m, fog | 30 m, blizzard |
 |---|---|---|---|---|
-| Lamp as Art built it (hidden out to 33 to 102 m) | 85 % | 67 % | 23 % | 0 % |
-| **Lamp on an arm at the front edge (hidden out to 15 m)** | 99 % | 98 % | 94 % | 75 % |
+| Art's first place (hidden out to 33 to 102 m) | 85 % | 67 % | 23 % | 0 % |
+| **Art's place now, on an arm 0.8 m past the edge (hidden out to 15 m)** | 99 % | 98 % | 94 % | 75 % |
 
-- **What I ask of Art:** put the lamp on a short arm past the front edge of the low slab. The lookout can stay where it sits.
+- **Art traced it too** and gets the same 99, 98 and 94 %. The lookout stays where it sat and turns the lamp with two long rods ([picture 6](../../art/art-scout-1/6_lamp_on_arm.jpg)). The 15 m are how far down I let the lamp tilt. The tower itself hides less.
 - **Fog must stay weaker for the tower than for him.** In fog he sees about 135 m. At 60 m he always finds the tower first.
 
 ## 3. When it catches him
@@ -162,7 +162,7 @@ He said "a chance". The standing rule is rule and seed only. So the same seed al
 | Only the lone ones, new rule | 59 % | not counted |
 
 - **These numbers flatter the new rule.** It places towers beside the same walks it is counted on. If he goes another way, he meets fewer.
-- **They need the lamp at the front edge.** With the lamp where Art built it, I have not counted the new rule. For the first rule, on the Level Designer's 294 walks, it was 34 instead of 37 on a clear day, and 2 instead of 9 in fog.
+- **They need the lamp at the front edge,** where Art has it now. With the lamp at Art's first place, I have not counted the new rule. For the first rule, on the Level Designer's 294 walks, it was 34 instead of 37 on a clear day, and 2 instead of 9 in fog.
 - **The first round's numbers were wrong.** It counted dead towers as lit, and a lamp that sees all round. Please do not use its "209 of 294".
 - **With the new rule it is about one on each such walk, on average.** Of the 588 walks, 214 meet none, 229 meet one, and 145 meet two to four.
 - **On other walks he seldom meets one.** On the Level Designer's six walks per land, the lone ones light 33 of 294 on a clear day and 8 in fog.
