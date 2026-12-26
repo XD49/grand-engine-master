@@ -97,8 +97,25 @@ FORCED in every death: the hold let go, his warmth set to 0 and his health to 3.
   - My prompt reader (by reflection) gave "(no prompt)" every time, even where the still shows "F take stick, dry". So it is broken, and **every prompt finding on this page is from the stills, by eye.**
 - Errors: 0 game errors, exceptions or asserts. Other lines: the licensing line once, and UAC0005 ×2 for each of my test files.
 
+## Seed 3 (game 3427b01ba, test aa2321ade)
+
+- **e**: the black lasted 24.5 real s and lifted **ready True**. He was set down once (1.3 m), walked 0.50 m, and the view turned 220.9°. The first start's lift place is (6.37, −130.68).
+- **a**: the same as seeds 1 and 2, all five deaths. From the fall's first frame to the last frame before the black: pack, selected, hands and place the same, the view within 0.3°.
+  - Alt+F9 moved him to the death 3 save place, and the pitch went 22.0 → 12.0.
+  - Alt+F5 saved. Alt+R gave the black at 0.56 s.
+- **b**: every lift (deaths 1–5; Alt+R with W+mouse and with none) was **0.00 m** from the first start's lift place.
+  - In a death's black: 0.50 m and 221.0° with the storm, and 220.9–221.1° without.
+  - In Alt+R's black: 0.00 m and 0.0° both ways.
+- **c** (20:07, night): as he wakes, not turned, **47 % of the beam is in the frame, from 76 % to 99 % of its height**, at the top right edge (still `01`). Turned to the rifle: 100 %, from 50 % to 75 % (still `03`).
+  - Top alpha 0.85, width 1.36 → 0.95 m.
+  - RIFLE: 2×5 px at 7.0 m, 4×6 at 4.0 m, 36×62 at 1.2 m. At 1.2 m the word stands against the hull fire's glow, 4.8 m from the rifle (still `07`).
+  - **F at the rifle took it** (1.2 m). **No F prompt is drawn** (still `07`).
+- **f**: still `08`, 0.5 m from his hull place, facing the fire 1.5 m away. The camera is 1.36 m from his head.
+- **d: NOT TESTED on seed 3.** The seed 3 world has no loose tree he can only drag.
+- Errors: 0 game errors, exceptions or asserts. Other lines: the licensing line once.
+
 ## Files
 
-- `seed2/`: the same for seed 2.
+- `seed2/`, `seed3/`: the same for seeds 2 and 3.
 - `seed1/`: run 3's stills, `stills.txt` (what each still shows), and `frames_first_play.csv`.
 - `runlines/s1_v2_run{1,2,3}.txt`: the probe's and the game's lines. User paths and names are scrubbed to `<user>`; there are no licence keys or tokens.
