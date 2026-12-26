@@ -1,4 +1,34 @@
-# Check: UI-MEND-1-SPEC (ten prompt rows for Coder 6)
+# Check: UI-MEND-1-SPEC, second reading (after the eight notes)
+
+**PASS.** All eight notes are mended and agree with the code; three points on the page still wait for the Lead's word.
+
+Checked at main `27f5f4046` against the code at `3c907c0f7`, by reading only. No Unity was run.
+
+One small thing, no new push needed:
+1. **A second count line is not in the table of lines that stay.** Each time wood is laid, `LoopCraft.cs` (`UseBench` and `BenchSticks`) says `the bench: 4 / 8`, or `the bench: 4 / 12 sticks`. It is the same count as the line in row 16a, so the same answer should hold for both.
+
+The notes, one by one:
+- **1, reach:** the three cases match `Take()`: pack, dragged piece (cold end only if it burns), heavy log. PROMPT-TAKE-1 is named, and a still at 1.1 m is asked for.
+- **2, F held while he drags:** now said correctly, and left as it is.
+- **3, ammo case:** it stands above the wreck finds and the soldier, as the press acts.
+- **4, sledge:** in the order and in the row 16 trap.
+- **5, "searching":** now on `SearchT > 0`, with the reason.
+- **6, the name:** dropped on purpose, and the page says so.
+- **7, loose lines:** one goes; the rest have a reason and an end date, marked as not allowed yet.
+- **8, files:** ten files are listed, marked as not allowed yet.
+
+Not checked: how it looks or reads on screen; whether any gate reads the texts that go.
+
+For the Lead, still open:
+- The F claim at the frozen soldier: allow or strike.
+- The loose lines that are not refusals: allow the table or not.
+- The ten files, nine of them beyond `WorldHud.cs`: allow or not.
+
+---
+
+## Older check
+
+### Check: UI-MEND-1-SPEC (ten prompt rows for Coder 6)
 
 **PASS WITH NOTES.** The three traps are real and the code points cited are right; but one refused prompt stays, and notes 1 to 4 should be settled before Coder 6 builds those rows.
 
