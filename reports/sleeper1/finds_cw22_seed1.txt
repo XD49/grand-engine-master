@@ -1,7 +1,11 @@
-CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 9 cells; 13 cells under the wreck's steel get dark struts, no snow
-CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
-CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 9 cells; 13 cells under the wreck's steel get dark struts, no snow
-CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (275 ms); counts: thin free 19948, wide free 19340, thin reach 19844, wide reach 19265, gap cells 1; pile cell thin 12729, wide 12729; grid from (-41.34, -172.06)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (256 ms); counts: thin free 19948, wide free 19340, thin reach 19844, wide reach 19265, gap cells 1; pile cell thin 12729, wide 12729; grid from (-41.34, -172.06)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
 CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
 CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
 CWPROBE === WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
@@ -36,27 +40,34 @@ CWPROBE   ok   the search movement's call site: 56 begun, 8 let go early, the la
 CWPROBE   ok   the bench's clothes over the coat: +6, not both
 CWPROBE   ok   he froze to death (1): the coat is gone, clothes warmth 0 C, 3 s after
 CWPROBE   ok   Play 2 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (274 ms); counts: thin free 19948, wide free 19340, thin reach 19844, wide reach 19265, gap cells 1; pile cell thin 12729, wide 12729; grid from (-41.34, -172.06)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (262 ms); counts: thin free 19948, wide free 19340, thin reach 19844, wide reach 19265, gap cells 1; pile cell thin 12729, wide 12729; grid from (-41.34, -172.06)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
 CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
-CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 9 cells; 13 cells under the wreck's steel get dark struts, no snow
-CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
-CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 9 cells; 13 cells under the wreck's steel get dark struts, no snow
-CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
 CWPROBE === WORLD-CW-20 the search, seed 1, Play 2, the switch on ===
 CWPROBE   ok   35 frozen soldiers lie in the world
 CWPROBE   ok   the same seed gives the same contents in the same places in the second Play
 CWPROBE   ok   the second Play: seat row: crewman is searched and the coat is on
 CWPROBE       the wood words, at F1, by his own hand:
-CWPROBE   ok   set on the flames: crosshair 3 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.8 s
-CWPROBE   ok   set beside the fire, inside the old 1.6 m: crosshair 111 cm from hot wood, 1.5 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the stick lies beside the fire: it will not catch there"; did not catch
-CWPROBE   ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 101 cm from hot wood, 1.3 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.9 s
-CWPROBE   ok   hold Q, four sticks, the fire's middle burnt out: crosshair 30 cm from hot wood, 0.0 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.1 s
-CWPROBE   ok   set on embers with no flame: crosshair 3 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 3.8 s "the stick caught"; caught after 3.8 s
-CWPROBE   ok   set on the last moment of the glow: crosshair 3 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 10.4 s "the stick caught"; caught after 10.4 s
+CWPROBE   ok   set on the flames: crosshair 3 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.9 s
+CWPROBE   ok   set beside the fire, inside the old 1.6 m: crosshair 116 cm from hot wood, 1.4 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the stick lies beside the fire: it will not catch there"; did not catch
+CWPROBE   ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 103 cm from hot wood, 1.4 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.8 s
+CWPROBE   ok   hold Q, four sticks, the fire's middle burnt out: crosshair 33 cm from hot wood, 0.0 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.7 s
+CWPROBE   ok   set on embers with no flame: crosshair 1 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 4.0 s "the stick caught"; caught after 4.0 s
+CWPROBE   ok   set on the last moment of the glow: crosshair 2 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 13.0 s "the stick caught"; caught after 13.0 s
 CWPROBE   ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
 CWPROBE   ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (245 ms); counts: thin free 19948, wide free 19340, thin reach 19844, wide reach 19265, gap cells 1; pile cell thin 12729, wide 12729; grid from (-41.34, -172.06)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
 CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
-CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 9 cells; 13 cells under the wreck's steel get dark struts, no snow
-CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
 CWPROBE === WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===
 CWPROBE   ok   35 frozen soldiers lie in the world
 CWPROBE   ok   nothing at the crash can be searched, and the soldiers' search is the old one

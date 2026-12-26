@@ -738,3 +738,68 @@ Build: the commit that adds this section, on survival/sleeper-1. All runs in bat
 | cw30 | 1 | NOT RUN validly (weak point 4) | | |
 
 Files not mine, changed by the Lead's word: FireScene/WoodFireRig.cs line 382; Swarm/SwarmSleeper.cs (one read-only value for the gate).
+
+## 12-26, the Lead's rulings on 55bfdd8e6, the Checker's send-back and the office's retest 4
+
+Weak points first.
+
+1. **Seed 7, the way in from the pile: the night bot still sticks there.** cw34 seed 7 fails one check: stuck 14 times (16 in the run before), the probe put him at his place once. The places are all on one line, (43.4 to 46.1, -133.2), between Art's bank COL_BERM_Wedge_Nose_Open and the rule's snow. The gap gate passes there: a body 1.0 m wide gets through on the grid, the narrowest place on the way reads 0.90 m, 5 walks with W, held 0. He was never held in the gate's sense (S always freed him). Not mended. With the pushed build the same gate passed with 2 sticks, so this is not better than before.
+2. **The old-against-new proof on seed 1 does not show the mend.** The office's cw43 is a windowed test (W and the mouse) on office/first-ten; it is not in this branch and I may not run windowed. I ran my own batch walks instead: cw44 with a pile branch carried (`-cwLath`, FORCED), 14 walks at the four reported spots. Held 0 with Art's new nose and held 0 with the old nose. So my walks do not repeat the office's hold, and prove nothing about the mend. The office's cw43 on both models is still the proof.
+3. **The black start scene is not seen in a window.** A Play with the crash switch on now starts in an empty scene (`CrashWatch/CwBlackStart.unity`), draws 3 frames of black with the words, then loads the world's scene the way a restart does. In batch: "3 frames of black were drawn, then the world's scene came in after 12 to 17 s". Whether the editor window shows black for those seconds, and no "No cameras rendering", only a windowed run can say. Editor only; a build is not changed. Off with `-cwNoBlackStart`.
+4. **The scar's bands are saw-toothed.** The flat black shape of Coder 2's build stills is the model's burn scar (SCORCH_Strip, SCORCH_Gouge), drawn as one black cut-out. It now goes from char in the middle to soot at the edge in four bands of its own 1 m faces. The band edges are jagged teeth. A stand-in. Still: `reports/world/crash-watcher/rifle_seed1_9_mouth_a_day.png`.
+5. **The beam on seed 2 is still lost in the fire glow from the wake spot.** A ridge hides all but its top, and the top stands right behind the hull fire's flames, which wash it to a pale orange tip. The raised beam now keeps its top wide and bright; it did not help there. Seeds 1 and 3 read as teal at once. Stills: `rifle_seed{1,2,3}_0a_the_beam_from_the_wake_spot.png` (the clock is the start's own 20:00). Also: no still of mine shows the word RIFLE beside the beam (the gate's stills are taken too far or from above); the office's window has to confirm the F is clear.
+6. **A shared file changed outside my grants:** `FireScene/WoodFireRig.cs`, Keys(): one line and one static (`KeysOff`). The wood's keys are dead while he lies dead and while the black is up. Not Cull().
+7. **One run of the thaw-and-raid restart gate failed, the next passed.** In the failed run he lay 1.15 m from where he fell 2 s after dying at the end of the raid (the machines moved the body). `thaw_raid_cw29_cw36_seed1_failed_run.txt`.
+8. Not in this push: hull camera round 2 (6cdc88a51) and axe round 3 (13658d52a). I took a880f94e0 and 18079f1c6. The Checker asked the Lead; I wait for the word.
+9. Not mine to mend: the prompt "F take kindling, dry" while a tree is dragged (WorldHud.cs:317, the office).
+10. The film `reports/sleeper1/clips/raid_sound_last_20s_blast_silence_seed1.mp4` is in the branch's history at c23b52a16 and out of the tree since 55bfdd8e6. The branch is not rewritten (the Lead). sleeper-1 goes to main as one squashed commit, so the film never reaches main.
+
+### The rulings
+
+| # | Ruling | What was done | Proof |
+|---|---|---|---|
+| 10 | Keys dead in the first-start black | The walker's input script is off and his move is zero until the black lifts; the wood's keys too | cw38 check 0, seeds 1, 2, 3: W held from the gate's first frame (not the Play's first frame), he moved 0.00 m; the black stayed 32 to 46 s in batch, never 90 |
+| 7 | No invisible walls | Every closed cell under the wreck's steel has a dark leaning strut again | "cells with a collider and no picture: 0" on seeds 1, 2, 3, 7, 13 |
+| 3 | Seed 2 pocket | The rule's grid and the gate's read the same cells far and near; they measured differently. The rule now fills wide ground behind a gap under 1.0 m (the gate's own measure, the gate's own grid), at the life's last reading | cw44 PASS on seeds 1, 2, 3, 7, 13; seed 2: 29 cells filled |
+| 1 | Seed 2 place jumped 27 m | Cause: the pick tries the nose first and falls back to the other hull parts when the nose has no floor. The old nose had none on seed 2 (HULL_Mid, 33 cm); Art's nose has (HULL_Nose, 43 cm). Now all five seeds sit in the nose. Not a shaky pick. Not changed | Stills `place_seed{1,2,3,7,13}_{1,2,3}_*_{day,2000}.png`; `oldnose_place_seed1_*` for seed 1 with the old models |
+| 2 | Seed 7 way in | The way is kept for a body 1.0 m wide where one exists (9 of the round's 12 cells left open) | cw44 seed 7 PASS; the night bot: see weak point 1 |
+| 8 | Beam | The ammo boxes' teal, four times as thick, a soft wider line round it and a soft round glow at its foot, a slow pulse (2.6 s). All on Sprites/Default, no keyword, no emission. The word RIFLE stands beside it | The stills above; `rifle_seed1_9_mouth_a_day.png` |
+| 6 | cw39 at 8 fps | The sound gate runs on a fixed step of 1/30 s | 4 runs, 4 PASS |
+| 9 | The mp4 | Weak point 10 | |
+| + | Black plate | Weak point 4 | |
+| + | Black camera from the first frame | Weak point 3 | |
+| + | Word clear of the beam | The word stands on his right of the beam's glow | The stills |
+
+### The Checker's notes on 55bfdd8e6
+
+- 3: seed 2 with Art's nose, not said on the page before: wake spot to hull place 18.3 -> 41.3 m, gap cells 50 -> 206, banks 12 -> 36.
+- 4: the "no 89 degree limit" order: the slope limit is not raised; nothing in this push touches it.
+- 6: the seed 7 mend guards the way pile -> hull place only, not wake spot -> hull place. Still so.
+- 7: the pulse frames 746 / 414 were from z_39a; the file named said 1162 / 836. My fault in the page.
+- 8: all cw30 batch logs end on the gate's own exception (camera destroyed, CwProbeWalk.cs:165) besides the cursor. The page named only the cursor.
+- 9: the old-nose run on seed 3 failed one check. Not said before.
+- DriftArt hook (ART-DRIFT-2): the hull's cells are now listed before Art's hook is called. `HullPlugCells` holds every closed cell under the steel again; the count of cells without a picture is its own number.
+
+### The office's retest 4
+
+- "Starting ..." is full white now (the skin's label colour was 230).
+- The gate's exception after a restart (CwProbeWalk.cs:353): the walk gate stops with a FAIL line when the world started over under it.
+- A dead man took a tree: the wood's keys are dead from the moment he falls.
+
+### Runs on this build (batch, home PC)
+
+| Gate | Seeds | Result |
+|---|---|---|
+| cw44 gaps | 1, 2, 3, 7, 13 | PASS, held 0 |
+| cw44 with a branch carried | 1 (new nose, old nose) | PASS, held 0 both |
+| cw34 night | 1, 2, 3, 13 | PASS, stuck 0 on the trips |
+| cw34 night | 7 | 1 FAILED (weak point 1) |
+| cw38 rifle | 1, 2, 3 | PASS |
+| cw31 + cw36 restart | 1 | PASS, 2 restarts; the black after a restart 8.2 s |
+| cw29 + cw36 thaw and raid | 1 | PASS (one run before failed, weak point 7) |
+| cw22 finds | 1 | PASS |
+| cw39 sound | 1 | PASS, 4 of 4 |
+| cw16 + cw17 collecting | 1 | done, no exception |
+| cw30 walk | - | not run: windowed only, the office's |
+
+The black after a restart: filling the pockets at every reading made it about twice as long (seed 2: 10 s -> 22 s, and the gate's "ready" check failed once). The fill now runs at the life's last reading only: seed 2 12.8 s, seed 1 8.2 s.
