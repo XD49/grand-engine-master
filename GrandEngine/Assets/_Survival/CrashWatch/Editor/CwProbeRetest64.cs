@@ -73,6 +73,9 @@ namespace GE.Survival.CrashWatch.EditorTools
         // and W, A, S, D one at a time (0.5 s each); move only: W/A/S/D and the mouse
         // after he wakes the game's own P (pause, PlayLog) and Escape are left out: seed 1's first v2 run paused there and stood still
         static bool after64;
+        // the first start's lift place (no input there, so where he stands 3 s after the lift); every later lift is given against it
+        static Vector3 firstLift64; static bool hasFirst64;
+        static string Lift64() { var tt = T; if (!tt || !tt.Player) return "no body"; var p = tt.Player.transform.position; if (!hasFirst64) return $"at the lift ({p.x:0.00}, {p.z:0.00})"; var dd = p - firstLift64; return $"AT THE LIFT ({p.x:0.00}, {p.z:0.00}): from the first start's lift place ({firstLift64.x:0.00}, {firstLift64.z:0.00}) {Flat(dd).magnitude:0.00} m: {Mathf.Abs(dd.z):0.00} m {(dd.z >= 0 ? "north" : "south")}, {Mathf.Abs(dd.x):0.00} m {(dd.x >= 0 ? "east" : "west")}"; }
         static void Storm64(float t, bool every)
         {
             int i = Mathf.FloorToInt(t / 0.25f); In64.Down.Clear();
@@ -110,7 +113,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
 
         // ===== one death: the warmth 0 and health 3 FORCED; `during` runs every frame from the first frame of the fall until he wakes =====
-        class Death64 { public string name; public float fallS, lineS, blackS, readyS; public string s0, sFall, sWake; public Read64 rFall = new Read64(), rBlack = new Read64(), rAfter = new Read64(); public Black63 b = new Black63(); public float afterWalk, afterTurn; public int restarts; public List<string> lines = new List<string>(); }
+        class Death64 { public string name; public float fallS, lineS, blackS, readyS; public string s0, sFall, sWake; public Read64 rFall = new Read64(), rBlack = new Read64(), rAfter = new Read64(); public Black63 b = new Black63(); public float afterWalk, afterTurn; public string lift = "(no lift)"; public int restarts; public List<string> lines = new List<string>(); }
         static IEnumerator Die64(string name, System.Action<float, Death64> during, bool proofAfter)
         {
             var d = new Death64 { name = name }; var cb = Body64(); if (!cb) { Say($"  {name}: no body"); yield break; }
@@ -133,7 +136,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (body) { var p = body.transform.position; if (body != bodyRef) { bodyRef = body; d.b.bodies++; last = p; if (!d.b.any) { d.b.first = p; d.b.any = true; } } else { float m = Flat(p - last).magnitude; if (m >= 1f) { d.b.setDown += m; d.b.sets++; } else d.b.walked += m; last = p; } d.b.last = p; }
                     if (cam) { if (cam != camRef) { camRef = cam; d.b.cams++; lastYaw = cam.Yaw; } else { float dy = Mathf.DeltaAngle(lastYaw, cam.Yaw); d.b.turned += Mathf.Abs(dy); d.b.net += dy; lastYaw = cam.Yaw; } }
                     d.b.frames++; }
-                if (wasBlack && !black && !dead) { tReady = t; break; }
+                if (wasBlack && !black && !dead) { tReady = t; d.lift = Lift64(); break; }
             }
             keepLogs63 = false; d.lines.AddRange(logs63); d.readyS = tReady; d.restarts = CrashWatchRestart.Count - n0;
             // after he wakes: the same input for 1 s more (the proof that it gets through again), then nothing
@@ -151,6 +154,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  {name}: input in the fall (before the black): {Says64(d.rFall)}");
             Say($"  {name}: input in the black: {Says64(d.rBlack)}");
             Say($"  {name}: IN THE BLACK: walked {d.b.walked:0.00} m (frames under 1 m added up), set down by the game {d.b.sets} times ({d.b.setDown:0.0} m), bodies {d.b.bodies}, cameras {d.b.cams}; THE VIEW TURNED {d.b.turned:0.0} deg (net {d.b.net:0.0}); {d.b.frames} frames");
+            Say($"  {name}: {d.lift}");
             if (proofAfter) Say($"  {name}: AFTER HE WOKE, the same input 1 s (but P and Escape): {Says64(d.rAfter)}; walked {d.afterWalk:0.00} m, turned {d.afterTurn:0.0} deg");
             Say($"  {name}: after he woke: {St64()}");
             Say($"  {name}: the game's log lines from the fall to the wake ({d.lines.Count}): {string.Join(" / ", d.lines.Take(40))}");
@@ -179,6 +183,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"=== OFFICE-RETEST-5 part 2, seed {seed}, game {Game64}: scripted input events, NOT a hand play; the first Play by the director's menu ===");
             // e: the first start, no input
             yield return First63("first_play", false);
+            if (T && T.Player) { firstLift64 = T.Player.transform.position; hasFirst64 = true; Say($"  b: the first start's lift place (no input, 3 s after the lift): ({firstLift64.x:0.00}, {firstLift64.z:0.00})"); }
             yield return Settle55(120f); yield return Up6();
             { float t = Time.time; while ((CrashWatchPatrol.I == null || (!CrashWatchPatrol.I.RifleLies && !CrashWatchPatrol.I.HasRifle)) && Time.time - t < 30f) yield return null; }
             var r = CrashWatchRig.I; var pl = T.Player.transform; var cam = T.Camera; var pat = CrashWatchPatrol.I; GateInput.Begin(); yield return GateInput.Click(); yield return Seconds(0.3f);
@@ -205,6 +210,14 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
                 yield return GoF55(ra, 1.3f, 30f); Release55(); yield return GateInput.LookAt(cam, ra, 1.0f, 200); yield return Seconds(0.5f);
                 yield return Snap63($"c_RIFLE_close_{Flat(ra - pl.position).magnitude:0.0}m", $"c: close to the rifle, looking at it; the prompt {Prompt64()}");
+                // F at the rifle: does the prompt show, and does he take it
+                for (int fi = 1; fi <= 2 && pat.RifleLies; fi++)
+                {
+                    var aim = fi == 1 ? ra + Vector3.up * 0.1f : ra; yield return GateInput.LookAt(cam, aim, 1.0f, 200); yield return Seconds(0.4f);
+                    string pr = Prompt64(); string before = St64(); yield return Snap63($"c_rifle_F_try{fi}", $"c: F at the rifle, try {fi}, {Flat(ra - pl.position).magnitude:0.0} m, the prompt {pr}");
+                    yield return GateInput.Tap(Key.F); yield return Seconds(0.8f);
+                    Say($"  c: F at the rifle, try {fi} ({Flat(ra - pl.position).magnitude:0.0} m, looking {(fi == 1 ? "just above it" : "at it")}): the prompt before F {pr}; {(pat.HasRifle ? "HE TOOK IT" : pat.RifleLies ? "it still lies" : "it lies no more, he does not hold it")}; before {before}; after {St64()}; the line '{(W != null ? W.LastSay : "")}'");
+                }
             }
             else Say($"  c: the rifle does not lie: has it {(pat ? pat.HasRifle : false)}");
 
@@ -222,6 +235,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 // a loose tree he can only drag, with two light pieces within 8 m of it; the nearest such to him
                 var trunk = pcs.Where(q => W0.DragOnly(q) && pcs.Count(l => !W0.DragOnly(l) && l.Kg < 3f && Flat(l.Mid - q.Mid).magnitude < 8f) >= 2).OrderBy(q => Flat(q.Mid - pl.position).sqrMagnitude).FirstOrDefault();
                 Say($"  d: pieces he can only drag, loose: {pcs.Count(q => W0.DragOnly(q))}; of them with two light pieces within 8 m: {pcs.Count(q => W0.DragOnly(q) && pcs.Count(l => !W0.DragOnly(l) && l.Kg < 3f && Flat(l.Mid - q.Mid).magnitude < 8f) >= 2)}");
+                // none beside two light pieces: take the nearest loose tree and drag it over to them (as a player can)
+                if (trunk == null) { trunk = pcs.Where(q => W0.DragOnly(q)).OrderBy(q => Flat(q.Mid - pl.position).sqrMagnitude).FirstOrDefault(); if (trunk != null) Say($"  d: no tree lies beside two light pieces; he drags the nearest loose tree over to them"); }
                 if (trunk == null) Say("  d: NO piece he can only drag (a tree) in the world: not tested");
                 else
                 {
@@ -275,7 +290,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return Settle55(60f); yield return Seconds(1.5f); In64.Begin(); int n1 = CrashWatchRestart.Count;
                 yield return AltKey64(Key.R);
                 var bA = new Black63(); var rd = new Read64(); float tb = Time.realtimeSinceStartup; float tw = tb; while (!CrashWatchRestart.BlackUp && Time.realtimeSinceStartup - tw < 20f) { if (withInput) Storm64(Time.realtimeSinceStartup - tb, false); yield return null; }
-                Object bodyRef = null, camRef = null; Vector3 last = Vector3.zero; float lastYaw = 0f; float tReady = -1f;
+                Object bodyRef = null, camRef = null; Vector3 last = Vector3.zero; float lastYaw = 0f; float tReady = -1f; string liftA = "(no lift)";
                 while (Time.realtimeSinceStartup - tb < 150f)
                 {
                     if (withInput) Storm64(Time.realtimeSinceStartup - tb, false); yield return null;
@@ -283,10 +298,10 @@ namespace GE.Survival.CrashWatch.EditorTools
                         if (body) { var p = body.transform.position; if (body != bodyRef) { bodyRef = body; bA.bodies++; last = p; } else { float m = Flat(p - last).magnitude; if (m >= 1f) { bA.setDown += m; bA.sets++; } else bA.walked += m; last = p; } }
                         if (c2) { if (c2 != camRef) { camRef = c2; bA.cams++; lastYaw = c2.Yaw; } else { float dy = Mathf.DeltaAngle(lastYaw, c2.Yaw); bA.turned += Mathf.Abs(dy); bA.net += dy; lastYaw = c2.Yaw; } }
                         bA.frames++; }
-                    else if (bA.frames > 0 && !CrashWatchRestart.KeysDead) { tReady = Time.realtimeSinceStartup - tb; break; }
+                    else if (bA.frames > 0 && !CrashWatchRestart.KeysDead) { tReady = Time.realtimeSinceStartup - tb; liftA = Lift64(); break; }
                 }
                 In64.Clear();
-                Say($"  Alt+R alive, {(withInput ? "W/A/S/D one by one and the mouse moved" : "NO input")}: {(CrashWatchRestart.Count > n1 ? "a restart" : "NO restart")}; awake {tReady:0.0} s after the key; IN THE BLACK: walked {bA.walked:0.00} m, set down {bA.sets} times ({bA.setDown:0.0} m), bodies {bA.bodies}, cameras {bA.cams}, THE VIEW TURNED {bA.turned:0.0} deg (net {bA.net:0.0}), {bA.frames} frames; input read back in the black: {Says64(rd)}; the game: took {CrashWatchRestart.LastTookS:0.0} s, black held {CrashWatchRestart.LastHeldS:0.0} s more (ready {CrashWatchRestart.LastHeldOk})");
+                Say($"  Alt+R alive, {(withInput ? "W/A/S/D one by one and the mouse moved" : "NO input")}: {(CrashWatchRestart.Count > n1 ? "a restart" : "NO restart")}; awake {tReady:0.0} s after the key; {liftA}; IN THE BLACK: walked {bA.walked:0.00} m, set down {bA.sets} times ({bA.setDown:0.0} m), bodies {bA.bodies}, cameras {bA.cams}, THE VIEW TURNED {bA.turned:0.0} deg (net {bA.net:0.0}), {bA.frames} frames; input read back in the black: {Says64(rd)}; the game: took {CrashWatchRestart.LastTookS:0.0} s, black held {CrashWatchRestart.LastHeldS:0.0} s more (ready {CrashWatchRestart.LastHeldOk})");
                 In64.End();
             }
             foreach (var n in notDone55.Distinct()) Say($"  NOT DONE: {n}");
@@ -355,7 +370,13 @@ namespace GE.Survival.CrashWatch.EditorTools
                 GateInput.Hold(Key.W, false); yield return Seconds(0.3f);
                 bool past = Vector3.Dot(Flat(pl.position - spot), dir) >= 3.5f;
                 Say($"  seed 7 straight try {k}: W held straight through (45.7, -133.0): {(past ? "PASSED" : "did NOT pass")} in {Time.time - t:0.0} s; at ({pl.position.x:0.0}, {pl.position.z:0.0}); stood still 0.25 s or more {stops} times; touching {Drawn7(pl)}; {Slope60(pl)}");
-                if (!past) { yield return Snap55($"seed7_straight{k}_stop", "seed 7: W straight through (45.7, -133.0) stopped"); yield return Free62($"seed 7 straight try {k}", start); Say($"  seed 7 straight try {k}: {(free62 ? "came free" : "HELD, did not come free")}"); }
+                if (!past)
+                {
+                    yield return Snap55($"seed7_straight{k}_stop", "seed 7: W straight through (45.7, -133.0) stopped");
+                    var s0 = pl.position; GateInput.Hold(Key.S, true); yield return Seconds(2f); GateInput.Hold(Key.S, false); yield return Seconds(0.3f);
+                    Say($"  seed 7 straight try {k}: after the stop, S held 2 s (before any Space or turn): moved {Flat(pl.position - s0).magnitude:0.00} m, to ({pl.position.x:0.0}, {pl.position.z:0.0}); touching {Drawn7(pl)}");
+                }
+                if (!past) { yield return Free62($"seed 7 straight try {k}", start); Say($"  seed 7 straight try {k}: {(free62 ? "came free" : "HELD, did not come free")}"); }
             }
         }
     }
