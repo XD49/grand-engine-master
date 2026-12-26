@@ -1,4 +1,27 @@
-# Check: ONE-WORLD-1, the follow-up to mend 8 (Coder 3)
+# Check: ONE-WORLD-1, the machine that walks off at midnight (Coder 3)
+
+**CORRECTION of my check of `4ec04a121` below: I wrote that the red axe run shows no fault in the game. It does show one.** Turning away at midnight is the rule. Standing still afterwards is a real fault, and he can meet it.
+
+27 December, park read to add 479. No new commit yet. I read the whole log of the red run (`x_19_1.log`, in Coder 3's own folder, not committed) and the code at `4ec04a121`. I ran no Unity.
+
+1. **Note 1 is closed.** The log says "1 still alive lose him and walk off at 00:00", between the trace lines of 46 s and 51 s.
+2. **Note 2 is answered, and the numbers fit to the metre.**
+   - The swarm finds its way on a map of 128 m by 128 m round the place where he wakes, (8.2, -129.5). So the map ends at x = -55.8 and z = -193.5.
+   - The target at midnight is (-190.7, -221.0), outside the map. The code then uses the nearest cell of the map (`SwarmRig.cs:201`). Here that is the corner cell.
+   - The machine stood at (-54.9, -192.6). That is inside that corner cell. It reached the map's west side at 71 s and followed it to the corner.
+   - So it stands at a corner here, about 63 m west and 63 m south of him, not straight south.
+   - No run was made to test this alone, but I see no other reading that gives this place.
+3. **It happens to every patrol machine that is on the map at midnight.** The target lies 150 m beyond the route's start, so it is always outside.
+4. **A machine that is already off the map at midnight does something else.** It walks straight at its target (`SwarmRig.cs:466`). Route B starts 81 m from him, so this can happen. A mend that only looks at the map's edge would not see it. By reading, not run.
+5. **The gate passes this today.** Its line "they lose him and walk off" asks only that they no longer chase and get farther away. It was green in this same run.
+
+**For the Lead:** add 479 says they stand at the window's edge. That is right for those on the map. The mend's gate line should also cover one that is off the map at midnight.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, the follow-up to mend 8 (Coder 3)
 
 **PASS WITH NOTES.** The clock now fails loudly instead of silently, and the death gate is green on seeds 1, 2 and 3. The red axe run has a cause, and by the log and the code it is no fault in the game.
 
