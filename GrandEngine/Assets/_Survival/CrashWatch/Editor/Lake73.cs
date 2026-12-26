@@ -199,14 +199,14 @@ namespace GE.Survival.OfficeRetest5
             var sb = new StringBuilder("x,z,ground,level,bornDepth,bornIce,liveDepth,liveIce\n");
             float maxD = 0f, maxIce = 0f, minIce = 9f; int wet = 0, open = 0, iced = 0, diff = 0; Vector2 deep = Vector2.zero;
             var pic = new StringBuilder(); var picI = new StringBuilder();
-            for (int z = 62; z >= 28; z--)
+            for (int z = 80; z >= 25; z--)
             {
                 pic.Append($"z {z,3} "); picI.Append($"z {z,3} ");
-                for (int x = 5; x <= 40; x++)
+                for (int x = 0; x <= 45; x++)
                 {
                     float bd = BornDepth(x, z), bi = BornIce(x, z), ld = Water(x, z), li = Ice(x, z), lv = Level(x, z);
                     sb.Append(x).Append(',').Append(z).Append(',').Append(N(G.Height(x, z))).Append(',').Append(lv == GroundData.NoWater ? "" : N(lv)).Append(',').Append(N(bd)).Append(',').Append(N(bi)).Append(',').Append(N(ld)).Append(',').Append(N(li)).Append('\n');
-                    if (bd > 0.005f) { wet++; if (bd > maxD) { maxD = bd; deep = new Vector2(x, z); } if (bi >= GroundData.MinWalkIce) iced++; else open++; maxIce = Mathf.Max(maxIce, bi); minIce = Mathf.Min(minIce, bi); if (Mathf.Abs(bi - li) > 0.005f) diff++; }
+                    if (bd > 0.005f) { wet++; if (x >= 15 && x <= 31 && z >= 38 && z <= 52 && li < GroundData.MinWalkIce && bd > maxD) { maxD = bd; deep = new Vector2(x, z); } if (bi >= GroundData.MinWalkIce) iced++; else open++; maxIce = Mathf.Max(maxIce, bi); minIce = Mathf.Min(minIce, bi); if (Mathf.Abs(bi - li) > 0.005f) diff++; }
                     pic.Append(bd <= 0.005f ? '.' : bd < 0.5f ? '1' : bd < 1.2f ? '2' : bd < 1.7f ? '3' : bd < 3f ? '4' : '5');
                     picI.Append(bd <= 0.005f ? '.' : li < 0.005f ? 'o' : li < GroundData.MinWalkIce ? 't' : li < 0.15f ? 'i' : 'I');
                 }
@@ -214,10 +214,10 @@ namespace GE.Survival.OfficeRetest5
             }
             File.WriteAllText(to + name, sb.ToString());
             if (!compare) C = deep;
-            Log($"{name}: x 5..40, z 28..62, 1 m: {wet} wet cells; deepest {maxD:0.00} m at ({deep.x:0}, {deep.y:0}); ice {minIce:0.000}..{maxIce:0.000} m; cells with walkable ice (>= {GroundData.MinWalkIce}) {iced}, open {open}; cells where the live ice differs from the born ice: {diff}");
+            Log($"{name}: x 0..45, z 25..80, 1 m: {wet} wet cells; deepest OPEN water inside (15..31, 38..52): {maxD:0.00} m at ({deep.x:0}, {deep.y:0}); ice {minIce:0.000}..{maxIce:0.000} m; cells with walkable ice (>= {GroundData.MinWalkIce}) {iced}, open {open}; cells where the live ice differs from the born ice: {diff}");
             if (!compare)
             {
-                Log("DEPTH picture (columns x 5..40 left to right, rows north to south): . dry, 1 under 0.5 m, 2 0.5-1.2, 3 1.2-1.7, 4 1.7-3, 5 over 3 m\n" + pic);
+                Log("DEPTH picture (columns x 0..45 left to right, rows north to south): . dry, 1 under 0.5 m, 2 0.5-1.2, 3 1.2-1.7, 4 1.7-3, 5 over 3 m\n" + pic);
                 Log("ICE picture (live): . dry, o open (no ice), t thin (< 0.05, not walkable), i 0.05-0.15, I 0.15 or more\n" + picI);
             }
         }
