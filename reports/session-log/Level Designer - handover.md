@@ -546,3 +546,5 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Layers: 12 running, 6 crippled, 6 dead, 10 natural, 8 nests, 6 rebel bases. All counts are stand-ins.
 - Pick: keep 24. Send half of the nests and rebel bases to the empty parts. That half is not counted yet.
 - Still old: the tables and maps of foundry-rules-1. They wait for the Lead's order.
+- foundry-rules-1 is recounted at 35 degrees (rules_sum.py). FOUND: daughter_place.py ignores the old rule that The Cut lies 800 to 1400 m on foot from home (broken on 34 of 49 seeds) and the 1.5 times steps on the way out (42 seeds). Not mended: the placement rests until the Lead orders it.
+- Seed 1 at 35 degrees would hold 24 as 15/5/2/2.

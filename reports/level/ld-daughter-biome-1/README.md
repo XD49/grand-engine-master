@@ -6,11 +6,13 @@
 
 A place counts only when one whole drawing of Art's stands on it: every station, the wall all the way round, both gates, the rail loading yard and its track.
 
+**Decided by the director on 26 December, after this page:** the limit is 35 degrees, with no cut into the rock, and the split is 14 / 6 / 2 / 2. That fits on 49 of 50 seeds. Seed 1 holds 23. The counts at 35 degrees are on [the rules page](../foundry-rules-1/README.md).
+
 ![A fortress at Wind Gap](fortress.png)
 
 ## Weak points first
 
-1. **40 degrees goes against Systems.** [SYS-POSTS-1](../../systems/sys-posts-1/) says 35 for what the world builds. Its other number is 42: from there it is bare rock and a post does not go in. At 40 no spot under a fortress is over 40. See part 1.
+1. **40 degrees goes against Systems.** [SYS-POSTS-1](../../systems/sys-posts-1/) says 35 for what the world builds. Its other number is 42: from there it is bare rock and a post does not go in. At 40 no spot under a station is over 40. Between the stations 9 of 169 fortresses have some ground over 40, 43.9 at worst (seed 46, Lone Hill), at most 1.5 % of one fortress. The Checker found that. See part 1.
 2. **The hill came up through the fortress floor in my last count.** I had set each terrace by its stations only. The Checker found up to 12.5 m of hill above it. Now a terrace lies at the highest ground under all of it, and I counted all 50 seeds again. At most 0.2 m comes through. The seeds that fit at 40 stay the same.
 3. **The posts are long.** The longest under a fortress is 20 m on the middle one and 38 m at worst. Under a compound it is 6 m and 17 m. Systems calls a lone post over 8 m very weak. So the fortress needs lower terraces, ties, or the foundation block. Art has the same problem.
 4. **There is only one fortress drawing.** Art made it for an even slope of 35 degrees. I let its terraces rise by 4 to 45 m each to follow the ground. Art has not built those.
@@ -147,7 +149,7 @@ A second tool looked at all 1200 places again, for 14 / 6 / 2 / 2 at 40 degrees.
 
 - **The hill comes at most 0.2 m through a fortress floor,** and nowhere in the strips between its terraces.
 - No station stands on ice. On three walls up to 0.4 % of the length touches ice at the shore.
-- No ground under a fortress is over 40 degrees. Under a compound at most 4 % of the ground is over 25, by up to 9 degrees.
+- No ground under a station of a fortress is over 40 degrees. Between the stations a little is, see weak point 1. Under a compound at most 4 % of the ground is over 25, by up to 9 degrees.
 - All eight types stand on every seed. The nearest two in a tier are 1500 m apart, others 902 m. The nearest to home is 932 m.
 - The wall climbs up to 3 m more than counted. Posts are as long as counted.
 

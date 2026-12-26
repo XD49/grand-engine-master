@@ -38,6 +38,7 @@
 | Knolls | 0 | 0 |
 
 - All 24 still fit on as many seeds as without a third landform: 50 and 46.
+- **The fortress numbers on this page are old:** 42 and 43 seeds here, and 32 places below. I counted them at 40 degrees and before the new floor rule. The decided limit is 35. The 39 seeds with Art's compound do not change.
 - With Art's compound and 14 / 6 / 2 / 2, the 11 other seeds hold one to four Rock Walls. Seed 42 finds only one.
 
 ## The rule for Rock Wall

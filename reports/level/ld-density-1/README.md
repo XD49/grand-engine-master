@@ -2,7 +2,7 @@
 
 Counted on my own 12 km study land, 49 seeds, at the decided 35 degrees and 14/6/2/2. It is not the game's land, and nobody has walked it in the game.
 
-Seed 1 is left out. It holds only 23 of the 24 at 35 degrees.
+Seed 1 is left out. It holds only 23 of the 24 at 35 degrees, because its tier 2 has room for five daughters and not six. **Two ways out:** leave seed 1 out of the seeds the game offers, which is the Lead's stand-in and my pick, or let that one land have 15 / 5 / 2 / 2. That holds 24, with every type.
 
 ## Weak points first
 
@@ -12,6 +12,7 @@ Seed 1 is left out. It holds only 23 of the 24 at 35 degrees.
 - **Every land has its own empty part.** On seed 29 below it is the north-west. Over all the seeds no side is emptier than another.
 - **The other landmarks do not fill the empty parts yet.** My first rules put most of them beside daughters.
 - **My walks are new ones.** The old trip routes lie on the old 8 km land. Here I use one walk up and five walks of 5 km outward from home. They do not know where the daughters are.
+- **The Cut now often lies too far from home.** My own rule says 800 to 1400 m on foot. On 34 of 49 seeds the nearest one is farther. See [the rules page](../foundry-rules-1/README.md).
 - **What is "seen" is worked out, not looked at.** Rules are at the end.
 
 ## 16, 24 or 32
@@ -38,7 +39,7 @@ This walk has more patrol ground than the average walk: 41 % against 28 % with 2
 | At least one in view, fog | 2 % | 2 % | 4 % |
 | At least one glow in view, clear night | 39 % | 49 % | 57 % |
 
-- **The number hardly changes the way to the next daughter.** The rules keep two of the same type 1500 m apart and others 900 m apart. More daughters fill the empty parts instead.
+- **The number hardly changes the way to the next daughter.** The rules keep two of the same tier 1500 m apart and others 900 m apart. More daughters fill the empty parts instead.
 - **What changes is how much of the land is quiet.** With 16 it is three quarters. With 32 it is half.
 - "From entering one circle to the next" counts only walks that enter two or more. That is why it hardly moves.
 
