@@ -18,9 +18,10 @@ def moved(v,t):
     return max(d.values(),default=0)
 print('each fire: ground cm in a metre (degrees), the most one log had moved by 330 s (first step at), out at')
 for k,v in sorted(F.items(),key=lambda x:x[1]['slope']): print(f"  {'run 2' if k[0] else 'run 1'} {k[1][8:]:32} {v['slope']:6.1f} ({math.degrees(math.atan(v['slope']/100)):4.1f})  {moved(v,330):3.0f} cm ({v['moves'][0][0] if v['moves'] else '-'} s)  {'lasted 40 min' if v['lives'] else 'out at %.0f s'%v['end']}")
-def run(D,trig):
+def run(D,trig,only=None):
     n=wy=wn=un=0; wf=set(); uf=set(); uok=set()
     for k,v in F.items():
+        if only and k!=only: continue
         ok=v['lives'] or v['end']>=D; was='no'
         for c in v['cs']:
             H=D-c[0]
@@ -33,6 +34,7 @@ def run(D,trig):
             if s=='no' and ok: wn+=1
             if s=='too': un+=1; uf.add(k); uok|={k} if ok else set()
             was=s
+    if only: return wy
     t=sorted(x[1] for x in wf); return f'{wy:3}'+(f' ({len({x[0] for x in wf})} fire, {t[0]:.0f} to {t[-1]:.0f} s)' if t else '')+f' | {wn} of {n} | {len(uf)} of {len(F)}, {len(uok)} of them lasted'
 T=[('no guard at all',lambda v,t:False),('the wide one, as built',lambda v,t:True)]
 T+=[(f'slope over {a} deg',lambda v,t,a=a:math.degrees(math.atan(v['slope']/100))>a) for a in (5,10,15,17,18,20,30)]
@@ -41,6 +43,13 @@ T+=[(f'slope over 15 deg and moved {x} cm or more',lambda v,t,x=x:v['slope']>mat
 for D in (600,1800):
     print(f'dawn {D} s after the laying: wrong yes | wrong no | "too soon" shows in')
     for name,g in T: print(f'  {name:42} | {run(D,g)}')
-print('slope over 10 deg, other dawns: wrong yes | wrong no | "too soon" shows in')
-for D in (450,550,650,700,900,1200,1500): print(f'  dawn {D:4} s | {run(D,T[3][1])}')
+print('every dawn from 400 to 1800 s in steps of 25: where a wrong yes comes, by which fire, how many counts')
+for name,g in (T[0],T[1],T[3],T[10]):
+    out={}
+    for D in range(400,1801,25):
+        for k,v in F.items():
+            if v['lives'] or v['end']>=D: continue
+            r=run(D,g,only=k)
+            if r: out.setdefault(k,[]).append((D,r))
+    print(f'  {name}: '+('none' if not out else '; '.join(f"{'run 2' if k[0] else 'run 1'} {k[1][8:]} ({F[k]['slope']:.0f} cm in a metre, out at {F[k]['end']:.0f} s): dawn {x[0][0]} to {x[-1][0]} s, up to {max(y[1] for y in x)} counts" for k,x in out.items())))
 v=[v for k,v in F.items() if not v['lives'] and 28<v['slope']<33][0]; print('the slope fire, out at',v['end'],': time, plain count, wide count'); print(' '.join(f'{c[0]:.0f}:{c[1]:.0f}/{c[5]:.0f}' for c in v['cs'][:24])); print('moves',v['moves'])

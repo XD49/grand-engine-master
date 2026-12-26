@@ -297,11 +297,11 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    Flat 15 s margin, as the game now; the ruled 10 % changes the 550 s row as told, and the wrong no at 1200 s to 60.
    - **A fire laid at nightfall says "too soon" for the first 5 of the night's 10 minutes, in 14 of 20.** All of those fires did last. It is not "by day only", as this page said.
    - On the crash night the guard and the third state do nothing with the margin the game has now, and nothing was wrong there without them.
-   - What they guard against is one fire, the slope fire, and only with dawn 700 s or more off (none short at 600 s).
+   - What they guard against is two fires of 20: the slope fire, with dawn 650 s or more off, and one on flat ground, with dawn 1350 to 1550 s off (found later, see the narrower one below). None at 600 s or less.
    - "The sticks burn" is still the first 330 s, so "to about 5 min" is mostly that number. The next runs write the game's own test at each count.
 
    **A NARROWER "TOO SOON"? (the Lead 12-27: work it out, do not build; `facts/narrow.py`, `facts/narrow.txt`.)** His condition: wrong yes 0, and "too soon" only on the slope
-   fire. **Neither does it, so the wide one stays until he rules.** Same 20 calm fires, dawn at one fixed moment, flat 15 s margin; "shows in" = of 20 fires, in brackets how many
+   fire. **Neither does it, so the wide one stays: by the move a yes comes too soon, and by the slope a fire on FLAT ground still says a wrong yes.** Same 20 calm fires, dawn at one fixed moment, flat 15 s margin; "shows in" = of 20 fires, in brackets how many
    of those lasted till that dawn:
 
    | the second count is asked | 600 s: wrong yes / wrong no | shows in | 1800 s: wrong yes / wrong no | shows in |
@@ -317,14 +317,17 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    | never | 0 / 99 | 0 | 60 / 11 | 0 |
 
    Wrong no is of 1654 counts at 600 s and of 2146 at 1800 s.
-   - **By the slope: the wrong yes stays 0 and "too soon" goes from 14 fires to 3 at nightfall.** But not only on the slope fire: also on two at 600 s and three at 1800 s that lay on steeper ground
+   - **The two lengths in the table hide a second fire (corrected 12-27).** Every dawn from 400 to 1800 s in steps of 25: fire "side by side, 2" of run 2, on flat ground, went out at 1339 s, and
+     its first counts said about 1690. With dawn 1350 to 1550 s off the plain count says a wrong yes there, up to 10 counts, and no slope limit catches it. The wide one does: none at any dawn.
+     So this page was wrong to say that every wrong yes is the one slope fire; it had looked only at 180 to 600, 700, 900, 1200 and 1800 s.
+     By arithmetic only: the numbers ruled before and not built (share 0.87, 15 % margin in the first 2 min) would also keep that flat fire from a yes, at every dawn.
+   - **By the slope: at 600 and 1800 s the wrong yes stays 0 and "too soon" goes from 14 fires to 3 at nightfall.** But not only on the slope fire: also on two at 600 s and three at 1800 s that lay on steeper ground
      and lasted. The slope fire (17.3 degrees) is not the steepest: eight fires lay on sloping ground, 9.9 to 76 degrees, and four lay steeper than it and lasted 40 min.
    - **By the move: never 0 at 1800 s.** The slope fire says yes from 19 s on and its log first moves at 33 s: a move comes too late to warn.
-   - Slope over 10 degrees at other dawns, 450 to 1500 s: wrong yes 0 at each (`narrow.txt`).
 
    **Weak points.**
    - **The limit is drawn from one fire.** 17 degrees catches it and 18 does not. 10 is a guess with room, not a measured limit.
-   - **On flat ground there would be no guard at all.** None of the 12 flat fires here said a wrong yes; before the log mend fires on flat ground did go out early. Wind, four logs and the 47 cm fire are not in these numbers.
+   - **On flat ground there would be no guard at all.** One of the 12 flat fires here says a wrong yes (above); before the log mend fires on flat ground did go out early. Wind, four logs and the 47 cm fire are not in these numbers.
    - The slope is the gate's own: the most the ground falls over 1 m through the fire. Above 45 degrees it is a step or a rock, not a slope. The game would have to ask the ground itself; not built, cost not known.
    - The moves are only those over 2 cm in one second, from 4 s after the laying. A slow creep is missed, a to and fro counts twice.
    - Still: sticks taken as the first 330 s, calm fires only, nothing run in Unity.
