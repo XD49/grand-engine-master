@@ -188,6 +188,24 @@ namespace GE.Survival.FireScene.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
+        // the Checker 12-26: embers, and a cold branch on a burning neighbour fire. The neighbour lights it: that is not these embers catching
+        [Test]
+        public void AColdBranchOnANeighbourFireIsNotTheseEmbersCatching()
+        {
+            var go = new GameObject("fire words"); go.SetActive(false);
+            try
+            {
+                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, 0.3f); var here = Big(w).At; var there = here + new Vector3(-1.5f, 0f, 0f);
+                for (int k = 0; k < 4; k++) { var d = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.right * 0.3f; var p = w.Make("branch", 0.1f, there + Vector3.up * (0.02f + 0.04f * k) - d, there + Vector3.up * (0.02f + 0.04f * k) + d); for (int i = 0; i < p.S.Length; i++) { p.S[i].S = SegState.Burning; p.S[i].Heat = 1f; p.S[i].Water = 0f; p.S[i].Charred = true; } w.Pieces.Add(p); }
+                var cold = w.Make("branch", 0.1f, there + new Vector3(0f, 0.2f, -0.3f), there + new Vector3(0f, 0.2f, 0.3f)); w.Pieces.Add(cold); w.Step(1e-4f, Vector2.zero, 0f);
+                WoodGroup mine = null; foreach (var g in w.Groups) if (!g.Held && (mine == null || (g.At - here).sqrMagnitude < (mine.At - here).sqrMagnitude)) mine = g;
+                Assert.IsTrue(WoodFireRig.LastEmbers(mine, rig.Last), "not embers: the case proves nothing"); var sim = rig.LastWhole(mine, 0f, 7200f); var twin = sim.F.Pieces.Find(p => p.Id == cold.Id);
+                string says = WoodFireRig.LastWordsOf(sim, false, rig.Last); Debug.Log($"FIREWORDS embers beside a fire with a cold branch on it: it says '{says}'; the branch is in the copy {twin != null}, caught there {twin != null && twin.S[0].Charred}, told as the neighbour's {sim.Others != null && sim.Others.Contains(cold.Id)}");
+                Assert.IsNotNull(twin, "the branch is not in the copy: the case proves nothing"); Assert.IsTrue(System.Array.Exists(twin.S, s => s.Charred), "the neighbour did not light it: the case proves nothing"); Assert.AreEqual(rig.Last.embers, says);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         // embers under 0.5 kW say so; a cold branch laid on them says "Catching." before it flames, and then it does flame
         [TestCase(0.4f)] [TestCase(0.2f)] [TestCase(0.15f)]
         public void EmbersSaySoAndFreshWoodOnThemIsCatching(float kw)

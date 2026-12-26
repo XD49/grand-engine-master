@@ -120,8 +120,8 @@ namespace GE.Survival.FireScene
         }
         // the last flame of the fire he looks at: a neighbour fire near enough to be in the copy (its heat counts) says nothing for this one (Lead 12-26)
         static bool LastFlame(LastSim sim) { foreach (var p in sim.F.Pieces) if (p.AnyBurning && (sim.Others == null || !sim.Others.Contains(p.Id))) return true; return false; }
-        // false: it gives off heat, and none of that heat is this fire's (the fire's own list of its hot parts)
-        static bool LastOfFire(WoodPiece p, WoodGroup g)
+        // false: it gives off heat, and none of that heat is this fire's (the fire's own list of its hot parts); or it is cold and lies nearer to another fire's hot parts (the Checker 12-26)
+        bool LastOfFire(WoodPiece p, WoodGroup g)
         {
             if (g.Caps.Count == 0) return true; bool hot = false;
             foreach (var s in p.S)
@@ -129,7 +129,12 @@ namespace GE.Survival.FireScene
                 if (s.Kw <= 0f || s.S == SegState.Ash) continue; hot = true;
                 foreach (var c in g.Caps) { var ab = c.b - c.a; float k = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector3.Dot(s.At - c.a, ab) / ab.sqrMagnitude) : 0f; if ((c.a + ab * k - s.At).sqrMagnitude <= 0.0025f) return true; } // 5 cm: the wood may have settled since the fire's last step
             }
-            return !hot;
+            if (hot) return false;
+            float mine = LastGap(p, g); foreach (var q in W.Groups) if (q != g && !q.Held && q.Kw > 0f && LastGap(p, q) < mine) return false; return true;
+        }
+        static float LastGap(WoodPiece p, WoodGroup g)
+        {
+            float best = float.MaxValue; foreach (var s in p.S) foreach (var c in g.Caps) { var ab = c.b - c.a; float k = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector3.Dot(s.At - c.a, ab) / ab.sqrMagnitude) : 0f; best = Mathf.Min(best, (c.a + ab * k - s.At).sqrMagnitude); } return best;
         }
         // the wind and the snow of the moment the count has come to
         void LastSky(LastSim sim)

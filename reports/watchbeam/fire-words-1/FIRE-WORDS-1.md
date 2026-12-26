@@ -66,6 +66,9 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    the rule stands a second time beside `MildWeather`, so whoever changes one must change the other: a test and the walk's log (AHEAD lines, against the weather that came) are there to catch it.
    **FOR THE MERGE: `FireScene/Night/NightScene.cs` is outside my usual grant** (Lead's grant of 12-26, this branch only): `Ahead` and `RuleAt` added, `GustNow` can be asked ahead, and `Start` hands the
    scene to the fire rig. What the weather does is not changed. The tests' assembly now also refers to `GE.Survival.One`, for the day clock.
+   **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
+   by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
+   A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
    **One source, for the combiner (accepted twice for now, Lead 12-26; I do not change `MildWeather`):** `MildWeather` keeps its `night` / `wasNight` / `nightFrom` lines, then takes its three numbers from the same
    function, in place of its own if / else: `RuleAt(settings, one.Clock?.S, T, scale, night, Time.time - nightFrom, 0f, out kindNow, out windNow, out fallNow)`, with `T` and `scale` as in `Ahead`. `FallSet = fallNow` in place of
    its own line. `Phase` stays with it: night and `into` under `duskCalmMin` = "dusk", later "night", else "day"; so do `PhaseWord`, `BlizzardShare`, the gusts and the air. Nothing the weather does should change by it; `NightAheadTests` then
