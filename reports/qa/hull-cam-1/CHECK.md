@@ -21,7 +21,7 @@ Checked at `d98e38068` (`survival/hull-cam-1-r2`), 26 Dec, park read to add 409:
    | Seed 3, 360 deg/s | 19 | 73 |
    | Seed 4, 720 deg/s | 112 | 20 |
 
-   The page names the first two as weak for round 3, but not that round 2 had four times the frames. It does not name seed 4. Six pairs are fair, and round 3 is better in all six.
+   The page names the first two as weak for round 3, but not that round 2 had four times the frames. It does not name seed 4. Seven pairs are fair. Round 3 is better in six of them and a little worse in one (seed 2 at 720 deg/s).
 4. **"Round 3 is the same or better" in r4-1 is true at 360 deg/s only.** At 720 deg/s a wall stands between his head and the camera for 0.24 s on seed 2, against 0.22 s in round 2. Seeds 4 and 5 have 0.05 and 0.08 s. The page gives no wall times at 720 deg/s.
 5. **What stops him is not known, and it may be more than the probe's straight line.** On seed 1 the first and third ways out arrive and the second stops 4.9 m short, in both forms. On this walk the swarm is also near him. If the hull or its berm holds a player who presses W, that is a bug of its own.
 
