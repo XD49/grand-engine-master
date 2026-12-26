@@ -41,7 +41,7 @@ Level Designer, 26 Dec 2026. A study in my tools. This is the eighth version at 
 - **The boss places and the summit are cut out first.** Their ground does not count for any sub-biome.
 - **No border between tiers is straight or evenly curved for 390 m or more,** on 50 of 50 seeds. The longest straight run is 353 m.
 - **How it is measured:** a piece is "evenly curved" if all of it lies within 10 m of one circle. The circle may have any radius of 300 m or more. The test takes the circle that fits closest. A tighter bend is not counted.
-- **No border between two sub-biomes is straight for more than 189 m.** The edge of the summit is longer, up to 314 m.
+- **No border between two sub-biomes is straight for more than 189 m.** The edge of the summit is longer, up to 314 m. **Counted again on 26 Dec, on the newer maps of `ld-rebuild-2`:** on 41 of 50 seeds one run is over 190 m, the longest 285 m. On 9 of those seeds the count gives the run to the sub-biome beside the summit, so the first sentence is no longer true there.
 
 ## 2. The tier base
 

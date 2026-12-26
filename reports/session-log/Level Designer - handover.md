@@ -415,3 +415,13 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The flat step is counted (gate50.py), not cut into the land.
 - see500.py: a 45 m stack on the highest ground leaves 9 of the OLD 400 places hard to see. Not counted on the new ones.
 - Waiting for the director: the three picks; all eight or one in each tier; what stops him at the summit.
+
+
+## 26 Dec 2026: LD-REBUILD-2, the place keeps its ground and the daughter moves
+
+- Read reports/level/ld-rebuild-2/README.md. The daughter's rule is `stand` and `beside` in eight.py. HOLD (600 m) is now for the daughter only.
+- Great Step's edge is under 300 m from the mother's gate on 14 seeds (7 m on seed 4). If that is not wanted, the place needs its own smaller distance.
+- 0 of 400 places are hard to see, 55 sit exactly on 6 of 24 sides. 6 of 24 is my own line.
+- Art's daughter is 23 x 22 m, 12 m stack. My pick: level 40 m, keep 80 m free. How large a boss daughter should be is not decided.
+- New tools: place_moved.py, sight_limit.py, daughter_fit.py, rail_side.py.
+- The three Lead's picks (600 m, rail 25 %, cut flat step) still wait for the director.

@@ -4,22 +4,25 @@ Counted on the new 12 km land with the last crown (peak and dip), not on the gam
 
 Nothing here is in the game. The mountain itself is unchanged.
 
+**A newer version stands in `reports/level/ld-rebuild-2`.** There a boss place keeps its best ground and only the daughter's spot moves. The numbers below are for the older maps.
+
 **The three LEAD'S PICKS on this page, all easy to undo:** no daughter within 600 m of the mother's gate, rail up to 25 %, and a cut flat step for Lone Hill and Wind Gap. The director has not answered yet. A different answer means one more rebuild.
 
 ![The whole land](map_seed1.png)
 
 ## 1. Weak points first
 
-1. **Nine of 400 places are still hard to see from 500 m.** They are on seeds 12, 20, 45 and 48. Before the rebuild it was 103.
+1. **Nine of 400 places are still hard to see from 500 m.** They are on seeds 12, 20, 45 and 48. Before the rebuild it was 103. **That is my tool's own count, and it also picked the places, so it favours them.** The Checker's finer count gives 56 before and 10 now.
 2. **Many places only just pass.** 59 of the 400 sit exactly on the limit, which is a quarter of the sides. A quarter of the sides is my own line.
-3. **15 seeds needed easier rules, before it was 3.** On those seeds some places show their landform less clearly. The 600 m rule was never eased.
-4. **Great Step on seed 1 got worse.** It moved to obey the 600 m rule. Only 77 % of it is walkable now, before 100 %, and it no longer looks like a clear ledge.
+3. **15 seeds needed easier rules, before it was 3.** On those seeds some places show their landform less clearly. Four of them (12, 20, 45 and 48) also got a lower view limit, 18 % instead of 25 %, and a lower walking limit for Long Spur, 70 % instead of 80 %. All nine hard places are on these four. The 600 m rule was never eased.
+4. **Great Step on seed 1 got worse.** I wrote that it moved to obey the 600 m rule. That was only half of the reason, see `ld-rebuild-2`. Only 77 % of it is walkable now, before 100 %, and it no longer looks like a clear ledge.
 5. **The flat step is heavy work.** On the middle seed it cuts 11 m into the hill and builds up 17 m below, for about 20,000 m³ of ground.
 6. **The rail is steep.** 24 of 40 lines need parts steeper than 10 %, and 11 of those need 25 %.
 7. **On seed 5 the rail passes 81 m from home.** My rule asks for 250 m, but it gives way where the valley leaves no other room.
-8. **On seed 12 home lies inside the patrol ring of The Cut.** The ring is 800 m, which is only my working figure.
+8. **On four of 50 seeds home lies inside the patrol ring of The Cut:** seeds 12, 20, 40 and 43. It is measured to the daughter's spot, 686 to 787 m. The page first named only seed 12, because it looked at the five rail seeds. The ring is 800 m, which is only my working figure.
 9. **The wall cannot be seen from home on 5 of 50 seeds.** See part 3.
 10. **On seed 15 The Cut has no good ground.** The best square of 80 m climbs 28 m there. It would need a flat step too.
+11. **The edge of the summit is still straight in places.** On 39 of 50 seeds one run is over 190 m, the longest 314 m on seed 45. The longest run of each seed lies on the summit's edge or beside it.
 
 ## 2. What the rebuild changed
 
@@ -39,6 +42,7 @@ Nothing here is in the game. The mountain itself is unchanged.
 | 8 Long Spur | 44 | 19 | 0 | 78 % | **91 %** | **72 %** |
 
 - "Hard to see" means fewer than a quarter of 24 sides at 500 m show a tenth of the place or more. It is counted on bare land on a clear day.
+- "Walkable" is the largest piece he can cross without a break. Great Step on seed 1 is 84 % walkable in all, and 77 % in one piece.
 - **Long Spur** was 60 % walkable on its worst seed. Now it is under 80 % on one seed only, seed 12.
 - **A fault I mended:** a late step that bends straight borders was moving the edges after I had judged the places. Now every finished map is judged again and rebuilt if a place fails. This happened on seeds 3, 9, 12, 32, 43 and 46.
 - **A way out for the last nine, tried on the old places only:** a stack of 45 m on the highest walkable ground of each place would leave 9 of the old 400 hard to see. I have not counted it on the new places.

@@ -11,6 +11,6 @@ for s in map(int,_z[3:]):
     r=dict(straight=round(float(np.hypot((st[1]+.5)*c-g[0],(st[0]+.5)*c-g[1]))),walk=round(walk),kill=round(kill),home_to_kill=round(walk-kill),wall=round(w),tall=tall,seen=v[0],seen300=max(v),ground={})
     kw=np.where(np.isfinite(t),1,0); H=d['H']; q=int(round(80/c))//2
     for b_,e in J['eight'].items():
-        at,f=works(d,z['B'],kw,int(b_),e['spot']); y=H[at[0]-q:at[0]+q+1,at[1]-q:at[1]+q+1]; m=np.median(y); r['ground'][b_]=dict(climb=f[80],climb40=f[40],climb120=f[120],kept=f['kept'],gate=round(float(np.hypot((at[1]+.5)*c-g[0],(at[0]+.5)*c-g[1]))),up=round(float(y.max()-m),1),down=round(float(m-y.min()),1),earth=round(float(np.maximum(y-m,0).sum()*c*c)))
+        at,f=works(d,z['B'],kw,int(b_),e['spot']); y=H[at[0]-q:at[0]+q+1,at[1]-q:at[1]+q+1]; m=np.median(y); r['ground'][b_]=dict(climb=f[80],climb40=f[40],climb120=f[120],kept=f['kept'],beside=f.get('beside',0),at=at,gate=round(float(np.hypot((at[1]+.5)*c-g[0],(at[0]+.5)*c-g[1]))),up=round(float(y.max()-m),1),down=round(float(m-y.min()),1),earth=round(float(np.maximum(y-m,0).sum()*c*c)))
     out[s]=r; print(s,{k:v for k,v in r.items() if k!='ground'},flush=True)
 json.dump(out,open(_z[2],'w'))

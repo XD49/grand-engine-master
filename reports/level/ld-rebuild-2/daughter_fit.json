@@ -1,0 +1,53 @@
+{
+ "seed": 1,
+ "size": [
+  23.2,
+  22.1
+ ],
+ "stack_m": 12,
+ "gates_look": 180,
+ "his_way_in": 76,
+ "rail_from": 194,
+ "mast_from": 124,
+ "moved_from_middle": [
+  -2,
+  -1
+ ],
+ "pads": {
+  "daughter": {
+   "level": -8.6,
+   "cut": 51,
+   "deep": 0.5,
+   "high": 0.4,
+   "climb": 0.9
+  },
+  "40": {
+   "level": -8.5,
+   "cut": 292,
+   "deep": 1.0,
+   "high": 0.8,
+   "climb": 1.8
+  },
+  "80": {
+   "level": -8.0,
+   "cut": 2709,
+   "deep": 3.2,
+   "high": 2.0,
+   "climb": 5.2
+  }
+ },
+ "rail": {
+  "climb": 0.1,
+  "km": 1.82,
+  "join_m": 55,
+  "bed_at_edge": -10.4,
+  "yard": -8.5,
+  "grade": 3.4
+ },
+ "mast_to_stack": 73,
+ "stack_seen_of": [
+  2,
+  5,
+  24
+ ]
+}

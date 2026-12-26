@@ -1,7 +1,7 @@
 # LD-FOUNDRY-1: the holy foundry on the 12 km land. The mother's wall, the front in the main valley, the daughters' state, the lines, the ring, the sites. No chance: the same land always gives the same places
 # LDGEN2_DATA=<lands> python foundry.py <biome cache> <out folder> <seeds...>   writes f<seed>.json and f<seed>.npz
 import sys,json; _f=sys.argv; sys.argv=[_f[0]]; import numpy as np, cross; from biomes12 import *; from eight import way,PLACES,sector; from landform import forms; from eight_sight import rays; from scipy.spatial import cKDTree; from scipy.sparse.csgraph import dijkstra; from scipy.sparse import coo_matrix
-from eight import dam,MOUTH,TOPWALL   # the wall, shared with the place picker
+from eight import dam,MOUTH,TOPWALL,stand,beside   # the wall, shared with the place picker
 sys.argv=_f
 KILL=(.45,600,900); LAST=250; WIDE_=450; OVER=45   # kill ground: share of the way gate to start, least and most m; the oldest trench lies this far inside the start; the front reaches this far to each side and this far up from the valley's line, m
 ACTIVE=4000   # m on foot from the start: nearer sleeps, farther runs
@@ -20,14 +20,8 @@ def walkfrom(d,i,block=None):   # metres on foot from a spot, and the way back
 CLIMB=(.06,.10,.15,.25); DEEP=float(__import__('os').environ.get('DEEP',25)); RAIL=__import__('os').environ.get('RAIL','25')   # LEAD'S PICK, not decided: the rail climbs up to 25 % and starts at the gate. RAIL=6 lays the other one, at the outpost trains' grade with stations short of the daughters
 REACH=800   # how far a daughter's patrols go, m: a working figure
 HOMEGAP=250   # the rail keeps this far from home if it can, m
-SIDES=(40,80,120)   # sides of the square a works could stand on, m
-SHORE=200   # Still Lake's daughter stands on the dry shore, in the place or up to this far beside it, m
-def works(d,B,k,b,spot):   # where a works stands in its place: the flattest square of 80 m, dry, on foot, not far from the middle. And how flat the best square of each size is
-    c=d['cell']; H=d['H']; m=(B==b)&d['L']; m=m if b!=18 else (EDT(~m)*c<=SHORE)&d['L']&((B==b)|(B<17)|~np.isin(B,[*PLACES,50])); firm=d['icethick']<=.4; dry=m&firm&(k==1); o={}; at=None; zz,xx=np.indices(m.shape); far=np.hypot(zz-spot[0],xx-spot[1])*c
-    for w in SIDES:
-        q=int(round(w/c))|1; step=maximum_filter(H,q)-minimum_filter(H,q); whole=uniform_filter((m&firm).astype('f4'),q); ok=dry&(whole>=.9); o['kept' if w==80 else f'kept{w}']=bool(ok.any()); ok=ok if ok.any() else dry&(whole>=whole[dry].max()-.02) if dry.any() else dry; v=np.where(ok,step+.01*far,np.inf); i=np.unravel_index(v.argmin(),m.shape); o[w]=round(float(step[i]),1) if np.isfinite(v[i]) else None
-        if w==80 and np.isfinite(v[i]): at=[int(i[0]),int(i[1])]
-    return at or [int(v) for v in spot],o
+def works(d,B,k,b,spot):   # where a daughter stands (eight.py, stand): in her place, or up to 200 m beside it when the place has no flat ground or lies too near the mother
+    at,o=stand(d,b,B==b,beside(B,b),k,spot); return at or [int(v) for v in spot],o
 def linetree(d,i):   # the masts' line: from the gate to everywhere, along the ground a man can walk, but it does not mind height much and takes the open valley
     foot=reach((d['sl']<=42)&d['L'],d['i']); cross.C=d['cell']; ix,no,r,c,w=cross.edges(foot,uniform_filter(d['H'],5)); D,P=dijkstra(coo_matrix((w,(r,c)),shape=(len(ix),)*2).tocsr(),directed=False,indices=no[tuple(i)],return_predecessors=True)
     def line(e):
@@ -101,7 +95,7 @@ def rails25(d,i,ends,most):   # from the gate to each daughter: first at 6 %, th
                 L=np.arange(0,l[-1]+1,10.); y=map_coordinates(d['H'],[np.interp(L,l,Z)/d['cell']-.5,np.interp(L,l,X)/d['cell']-.5],order=1); a,u=y-G*L,y+G*L; work=np.maximum(np.maximum.accumulate(np.maximum.accumulate(-a)+a),np.maximum.accumulate(np.maximum.accumulate(u)-u))/2; m=int((work<=DEEP).sum()); full=bool(m==len(L) and L[-1]<=2.2*most[b]); share=m/len(L)
                 if not full and (G<CLIMB[-1] or (b in part and part[b][0]>=share)): continue
                 m=min(m,int(2.2*most[b]/10)); L,y=L[:m],y[:m]; lo=np.minimum(np.minimum.accumulate((y+G*L)[::-1])[::-1]-G*L,np.minimum.accumulate(y-G*L)+G*L); hi=np.maximum(np.maximum.accumulate(y+G*L)-G*L,np.maximum.accumulate((y-G*L)[::-1])[::-1]+G*L); up=(lo+hi)/2; w_=np.abs(up-y).max(); assert w_<=DEEP+1e-6 and (m<2 or np.abs(np.diff(up)).max()<=10*G+1e-6),(b,w_)
-                e_=l<=L[-1]+15; v=dict(climb=G,steep_pct=round(float((np.abs(np.diff(up))>1.0).mean()*100)) if m>1 else 0,km=round(float(L[-1]/1000),2),full=full,lift_km=0. if full else round(float(np.hypot(*(np.array(h)-(Z[e_][-1]/d['cell']-.5,X[e_][-1]/d['cell']-.5)))*d['cell']/1000),2),work=round(float(w_),1),cut_pct=round(float((y-up>.5).mean()*100)),pylon_pct=round(float((up-y>.5).mean()*100)),broken=[[round(float(np.interp(L[j],l,V)/d['cell']-.5),1) for V in(Z,X)] for j,m_ in((int((up-y).argmax()),(up-y).max()),(int((y-up).argmax()),(y-up).max())) if m_>2],station=0 if full else round(float(np.hypot(*(np.array(h)-(Z[e_][-1]/d['cell']-.5,X[e_][-1]/d['cell']-.5)))*d['cell'])),line=[[int(v),int(w)] for v,w in zip(Z[e_]/d['cell']-.5,X[e_]/d['cell']-.5)])
+                e_=l<=L[-1]+15; v=dict(climb=G,ground=[round(float(j),1) for j in y],bed=[round(float(j),1) for j in up],steep_pct=round(float((np.abs(np.diff(up))>1.0).mean()*100)) if m>1 else 0,km=round(float(L[-1]/1000),2),full=full,lift_km=0. if full else round(float(np.hypot(*(np.array(h)-(Z[e_][-1]/d['cell']-.5,X[e_][-1]/d['cell']-.5)))*d['cell']/1000),2),work=round(float(w_),1),cut_pct=round(float((y-up>.5).mean()*100)),pylon_pct=round(float((up-y>.5).mean()*100)),broken=[[round(float(np.interp(L[j],l,V)/d['cell']-.5),1) for V in(Z,X)] for j,m_ in((int((up-y).argmax()),(up-y).max()),(int((y-up).argmax()),(y-up).max())) if m_>2],station=0 if full else round(float(np.hypot(*(np.array(h)-(Z[e_][-1]/d['cell']-.5,X[e_][-1]/d['cell']-.5)))*d['cell'])),line=[[int(v),int(w)] for v,w in zip(Z[e_]/d['cell']-.5,X[e_]/d['cell']-.5)])
                 if full:
                     o[b]=v; part.pop(b,None); y_,x_=np.divmod(np.array(q)//16,n)
                     for u in(-1,0,1):
@@ -230,4 +224,4 @@ def walks(d,s,B,B2,M,ln,t,st,J):   # four ways of 2 km from home: which kinds of
 if __name__=='__main__':
     from scipy.ndimage import maximum_filter,minimum_filter
     for s in _f[3:]:
-        O,_=build(_f[1],int(s)); print(s,json.dumps({k:v for k,v in O.items() if k not in('sites','mast','rail','ring','axis','walks','daughters')}),'axis',{k:v for k,v in O['axis'].items() if k!='line'},'ring',O['ring']['km'],O['ring']['masts'],O['ring']['steep'],'mast',{b:(v and v['km']) for b,v in O['mast'].items()},'rail',O['hub_down'],{b:(v['km'],v['station'],v['work'],v['worst']) for b,v in O['rail'].items()},'sites',[(o['code'],o['walk'],o['tier'],o['ease'],o['state'][0]) for o in O['sites']],'walks',[(w['off'],w['before']['kinds'],w['after']['kinds'],w['before']['places'],w['after']['places'],w['before']['one_kind_km'],w['after']['one_kind_km'],w['before']['longest_empty'],w['after']['longest_empty']) for w in O['walks']],flush=True)
+        O,_=build(_f[1],int(s)); print(s,json.dumps({k:v for k,v in O.items() if k not in('sites','mast','rail','ring','axis','walks','daughters')}),'axis',{k:v for k,v in O['axis'].items() if k!='line'},'ring',O['ring']['km'],O['ring']['masts'],O['ring']['steep'],'mast',{b:(v and v['km']) for b,v in O['mast'].items()},'rail',O['hub_down'],{b:(v['km'],v['station'],v['work'],v.get('worst',v.get('climb'))) for b,v in O['rail'].items()},'sites',[(o['code'],o['walk'],o['tier'],o['ease'],o['state'][0]) for o in O['sites']],'walks',[(w['off'],w['before']['kinds'],w['after']['kinds'],w['before']['places'],w['after']['places'],w['before']['one_kind_km'],w['after']['one_kind_km'],w['before']['longest_empty'],w['after']['longest_empty']) for w in O['walks']],flush=True)
