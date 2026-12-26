@@ -60,6 +60,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var wp = WorldPlayer.I; cb30 = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); var act = T.Player.GetComponent<MoveAct>(); pre = $"swim_seed{seed}_{(SwimOff ? "off_" : "")}";
             Say($"=== WATER-1 step A, the swim gate, seed {T.Seed}{(SwimOff ? " (-cwSwimOff: FORCED, swimming is off: how it was)" : "")} ===");
             Check22(wp && wp.Rig && wp.Rig.Mix && act && cb30 && CrashWatchSleepers.Made.Count > 0, "the world, his body and the sleepers are up"); if (fails22 > 0) { Done(1); yield break; }
+            pw0 = set.patrolAfterWakeS; pa0 = set.patrolAfterAxeS; r.S.patrolAfterWakeS = r.S.patrolAfterAxeS = 1e7f; Say("  FORCED: no patrol comes in this run (one killed him in the water in run a3)");
             var ws = WaterSettings.Live; Say($"  the numbers (WaterSettings): knee {ws.knee}, swim from {ws.swimFrom}, stand from {ws.standFrom} of his height {T.Player.Settings.height} m; {ws.swimMs} m/s; out: {ws.outReachM} m near, {ws.outHighM} m high, {ws.outHoldS} s");
             O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Say("  FORCED: the clock at 12:00; FORCED: every start place; FORCED: warmth back to 100 at every start");
             Time.captureFramerate = 30; yield return Seconds(1f); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
@@ -110,7 +111,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 t0 = Time.time; yield return UntilSw(cam, () => Flat(deepAt + o * (e + 2f) - pl.position).normalized, 30f, () => act.Now == MoveAct.Act.None && DrySw(pl.position) && T.Player.Grounded && !T.Player.Swimming);
                 yield return Seconds(0.8f); bool dry = DrySw(pl.position) && !T.Player.Swimming; if (dry) outs++;
                 Say($"  2: side {k * 30} deg, edge {e:0.0} m off, {(ice > 0.001f ? $"ICE {ice * 100f:0.0} cm" : "bank")}, water {lipD:0.0} m deep 0.75 m in: in after {tIn:0.0} s ({y0:0.00} -> {inY:0.00}), {(dry ? "OUT" : "NOT OUT")} after {Time.time - t0 - 0.8f:0.0} s ({(act.ClimbedOut > outs0 ? "climbed" : "walked")}); {SeenSw()}; health {h0:0} -> {cb30.Health:0}; '{act.OutNote}'");
-                Check22(dry && underSw == 0 && camUnderSw == 0, $"2: side {k * 30} deg: in, out again, head and camera never under"); Check22(cb30.Health >= h0 - 0.5f, $"2: side {k * 30} deg: the drop into the water hurts nothing");
+                Check22(dry && underSw == 0 && camUnderSw == 0, $"2: side {k * 30} deg: in, out again, head and camera never under"); if (!dry) Say($"     held speed {T.Player.HeldSpeedShare:0.00}, act {act.Now}, at ({pl.position.x:0.0}, {pl.position.y:0.00}, {pl.position.z:0.0}), move {T.Player.Move}"); Check22(cb30.Health >= h0 - 0.5f, $"2: side {k * 30} deg: the drop into the water hurts nothing");
             }
             Say($"  2: {sides} sides, went in over his chest on {fellIn}, out again on {outs}");
 

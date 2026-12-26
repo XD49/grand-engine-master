@@ -104,7 +104,7 @@ namespace GE.Survival.Rig
             {
                 if (!Climber.Act) Climber.Act = Act;
                 if (!Climber.Body) Climber.Body = Body;
-                if (!(noClimb && !Mix.Climbing && !Mix.ClimbExiting)) Climber.Tick(); // hands full: no climb begins (one he is on goes on to its end)
+                if (!(noClimb && !Mix.Climbing && !Mix.ClimbExiting)) Climber.Tick(); else Climber.LetGo(); // hands full: no climb begins (one he is on goes on to its end)
             }
             if (Free && !Free.Body) Free.Body = Body;
             if (Free && !seat)
