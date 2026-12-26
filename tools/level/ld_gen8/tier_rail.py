@@ -18,5 +18,5 @@ for sp in ['now']+_r[6:]:
         if v is not None: most[b]=float(np.hypot(*np.diff(v,axis=0).T).sum()*c)+300
     R=rails25(d,gate,{b:a for b,a in g.items() if b in most},most); lm=np.zeros(L.shape,bool)
     for v in R.values(): q=np.array(v['line']); m=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))]; x=np.arange(0,m[-1],.7); lm[tuple(np.stack([np.interp(x,m,q[:,0]),np.interp(x,m,q[:,1])]).round().astype(int))]=True
-    r.update(rails=len(R),norail=[int(b) for b in g if b not in R],rail_km=round(float(length(lm)*c/1000),1),rail_home=round(min(tohome(v['line']) for v in R.values())),line={str(b):v['line'] for b,v in R.items()},mast={str(b):ln(a)[::4].tolist() for b,a in g.items() if b in most}); o[sp]=r
+    r.update(rails=len(R),norail=[int(b) for b in g if b not in R],rail_km=round(float(length(lm)*c/1000),1),rail_home=round(min(tohome(v['line']) for v in R.values())),climb={str(b):v['climb'] for b,v in R.items()},over15_km=round(sum(float((np.abs(np.diff(v['bed']))>1.5).sum())/100 for v in R.values()),2),line={str(b):v['line'] for b,v in R.items()},mast={str(b):ln(a)[::4].tolist() for b,a in g.items() if b in most}); o[sp]=r
 json.dump(o,open(f'{_r[4]}/r{s}.json','w')); print(s,{k:{q:v[q] for q in('n','home1000','home2000','under2','rails','rail_km','rail_home')} for k,v in o.items()})

@@ -517,3 +517,13 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Page reports/level/ld-ledge-1: a third kind of place in tier 1, no boss. 5/5/4 with 14/6/2/2, on all 50 seeds. THIRD=16 LEDGE=15 in tier_split_all.py.
 - LD-CROWN-1: the cliff band does not close on the land's 9.8 m grid. It needs finer ground or cliff pieces there. Nobody has decided which.
 - Open for the director: the split, and dip B or the deep dip. Nothing is running.
+
+
+## 26 Dec 2026, evening: compound, rail steepness, third tier 1 landform
+
+- LD-DAUGHTER-BIOME-1 (ld-daughter-biome-1): 24 compounds of 200 or 250 m fit on all 50 seeds with each split, 150 m does not. compound_fit.py, compound_draw.py. The director then decided 250 m, a wall round it, and a fortress for the higher daughters, so the cut steps on Lone Hill and Wind Gap in that page may be out.
+- Director decided the deep dip.
+- LD-LOOK-1 (ld-look-1): Rock Wall is the third tier 1 landform I propose. 45 of 50 seeds. Not counted together with 250 m compounds at The Cut and Still Lake.
+- Trap: in the split files a pick is (code, level square z x, found spot z x). Test the level square, not the spot.
+- Rail with 14/6/2/2 and the 250 m rule: worst grade stays 25 %.
+- Open for the director: the split. Next: LD-FORTRESS-1, if the Lead's order stands. Nothing is running.
