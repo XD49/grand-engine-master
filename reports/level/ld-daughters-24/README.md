@@ -10,18 +10,22 @@ The director decided on 26 December: three daughters of each of the eight types,
 
 ## Weak points first
 
-1. **Under the old rules 24 do not fit on any seed.** The middle seed holds 19, the worst 16. 18 or more fit on 45 of 50 seeds.
+1. **Under the old rules 24 do not fit on any seed.** The middle seed holds 19 at most, the worst 16. 18 fit on 45 of 50 seeds, at most.
 2. **The land's own shapes run out first.** There are not enough good bowls and long spurs. Taking away the 900 m, the 600 m, the 300 m or the river rule helps on almost no seed.
 3. **120 of the 800 new daughters stand on ground that shows its type weakly.** Under the old least, 51 of these are Closed Bowl, 38 Long Spur. The weakest shows 41 % of it.
 4. **Patrols now cover 40 % of the land.** With eight it was 14 %. In tier 4 it is 70 %.
 5. **42 of 1200 daughters get no rail,** only a mast line. They are on 20 seeds. Seed 45 has six of them.
-6. **On 12 seeds the rail comes nearer to home than 240 m.** The nearest is 22 m, on seed 33. With eight it was 7 seeds.
+6. **On 12 seeds the rail comes nearer to home than 240 m.** On seed 33 it runs right through home, 2 m off (I wrote 22 m before, measured too coarsely). With eight it was 7 seeds.
 7. **100 of the 600 new squares climb more than 8 m** (Lone Hill and Wind Gap not counted). 48 of them are Great Step. The worst climbs 33.6 m.
 8. **Nobody has walked this.** Whether 24 feels full or feels crowded is not a thing I can count.
 
 ## 1. How many truly fit
 
-I looked at every spot on each land and worked out the largest set that keeps all rules. The first eight stay where the eight-place rules put them.
+I looked for spots on each land and worked out the largest set that keeps the rules. The first eight stay where the eight-place rules put them.
+
+**These numbers are "at most".** The count leaves out two old rules: 1000 m off the way for four of the types, and the spread in six sectors round home. With them fewer fit. That no seed holds 24 still stands.
+
+I took one spot in each 98 m block. Where a type has more than 400, I kept the best in each 157 m square (The Cut on all 50 seeds, Great Step on 18, Long Spur on 17). Then the best in each 80 m square.
 
 | Rules | Seeds with all 24 | Fits on 45 of 50 seeds | Middle seed |
 |---|---|---|---|
@@ -31,7 +35,7 @@ I looked at every spot on each land and worked out the largest set that keeps al
 | Without only the 300 m from the gate | 0 | 18 | 19 |
 | Without the river rule | 0 | 18 | 19 |
 | Without the walking order inside a tier | 0 | 19 | 21 |
-| Without any spacing | 12 | 20 | 22 |
+| Only 600 m between places, no other spacing | 12 | 20 | 22 |
 | Easier landform (40 %), 1200 m between any two | 33 | 23 | 24 |
 
 **By tier, under the old rules:**

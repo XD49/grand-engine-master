@@ -29,6 +29,8 @@ Nothing here is in the game. It follows [WORLD-RULES-1](../../lead/WORLD-RULES-1
 
 ![The front round home](front_seed1.png)
 
+**Not decided: how the front is layered.** This is my study. Build nothing on it yet (Lead, 26 December).
+
 Between home and the gate he meets three trenches and then open ground with no standing tree.
 
 | Seed | Trench 1 | Trench 2 | Trench 3 | Kill ground, long | Gate, on foot |
@@ -95,7 +97,7 @@ At 25 m, about 28 % of the track stands on pylons and 20 % runs in a cut.
 - One mast line from the mother to each daughter.
 - Track cuts and pylons up to 25 m.
 - The daughters stand in all eight boss places. All eight or one in each tier is still open.
-- I left out what each daughter makes and which ones sleep, because nobody has decided it.
+- I left out what each daughter makes and which ones sleep, because nobody has decided it. How the front is layered is not decided either (Lead, 26 December). Build nothing on them.
 
 ## 7. Questions
 

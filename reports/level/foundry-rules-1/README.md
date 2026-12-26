@@ -16,7 +16,7 @@ Nothing here is in the game. This page replaces `ld-rebuild-1`, `ld-rebuild-2` a
 2. **42 of 1200 daughters get no rail, only a mast line.** They are on 20 of 50 seeds. Your words were that pylons **and** rail tie the daughters to the mother, so this bends them.
 3. **The rail that arrives is steep.** 330 of 1158 lines need 25 % somewhere, and every seed has such a line. A normal train cannot climb that.
 4. **117 of 900 daughters have a square that climbs more than 8 m,** the worst 33.6 m. 57 of them are Great Step.
-5. **On 12 seeds the rail comes nearer to home than 240 m,** on seed 33 it is 22 m.
+5. **On 12 seeds the rail comes nearer to home than 240 m,** on seed 33 it runs through home (2 m).
 6. **The wall of the mother is not seen from home on 6 seeds.** On 14 he sees less than a quarter of it. No rule here mends that. **This counts the wall's top edge:** how much of its length shows its top, 40 m up. Counted at 60 % of its height, 24 m up, he sees nothing on 11 seeds and less than a quarter on 21.
 7. **Everything about patrols rests on 800 m,** which is my guess. The 900 m leaves only 100 m to spare.
 
@@ -41,7 +41,7 @@ The land was mended, the river rule came in, and eight daughters became 24. I co
 | 20 | 16 of 400 without rail, 12 seeds. 29 % of the length over 10 % | **42 of 1200, 20 seeds.** 22 % of the length (first eight: 18 of 400) |
 | 21 | 27 to 52 km of rail, 9 to 18 km of masts | **86 to 161 km, 28 to 47 km** |
 | 22 | 361 of 384 lines need more than 8 m | 1078 of 1158 |
-| 23 | Too near home on 7 seeds, nearest 62 m | **12 seeds, nearest 22 m** |
+| 23 | Too near home on 7 seeds, nearest 62 m | **12 seeds, nearest 2 m** |
 | 24 | 61 of 64 places show from half of all sides | **164 of 192** (first eight: 57 of 64) |
 | 28 | 0.3 to 5.6 km from home | 0.4 to 7.0 km |
 
@@ -85,7 +85,7 @@ Lines 1, 2, 5, 16, 18, 19, 25, 26 and 27 have the same cost as before. Line 11 w
 | 20 | Rail climbs up to 25 %. **A daughter it cannot reach gets only a mast line** | 25 % with a cable or a toothed track: **Decided**. The mast line only: Lead | 42 daughters on 20 seeds have no rail. About 22 % of the length is steeper than 10 %. The steep parts need a cable or a toothed track. See the rail part below |
 | 21 | Rail and masts tie each daughter to the mother. All lines start at her gate, and later lines join the older ones | Tied: **Decided**. The start and the sharing: LD | 86 to 161 km of rail on each seed, 109 on the middle one. Without sharing it would be 168. Masts 28 to 47 km |
 | 22 | Cuts and pylons up to 25 m | LD | 1078 of 1158 lines need more than 8 m somewhere |
-| 23 | Rail keeps 250 m from home where it can | LD | Closer than 240 m on 12 seeds, nearest 22 m on seed 33 |
+| 23 | Rail keeps 250 m from home where it can | LD | Closer than 240 m on 12 seeds, nearest 2 m on seed 33, right through home |
 | 24 | Her stack is about 30 m. Her masts are 30 m, one every 200 m. One more mast stands on the highest walkable ground of the place | **Decided, as a study.** LD: the mast sizes | Eight seeds only: 164 of 192 places then show from half of all sides. With the stack alone it is 66. The top mast is often far from her |
 | 25 | The rail is broken in two spots on each line | LD | Not tested |
 | 26 | Open kill ground before the gate, 45 % of the way to home, 600 to 900 m | LD | The middle one is 764 m |
@@ -179,6 +179,7 @@ With no rule, home is inside the 800 m ring on seeds 12, 15, 19, 28, 31 and 48. 
 ## Left out
 
 - What each daughter makes and which ones sleep. Nobody has decided it.
+- How the front is layered. That is not decided either.
 - Smaller machine works between the daughters. They come later.
 - The rules for the sub-biomes. They are on [the biome page](../ld-biome-1/12km/README.md).
 - Small posts and machine bases. My tool lays some as a trial, but no page has shown them.

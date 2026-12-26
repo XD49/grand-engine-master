@@ -70,7 +70,7 @@ While the rivers cut, water leaves only within 500 m of the two gaps.
 **Two things that went wrong before:**
 
 - **The outlet cell must lie on the flat outside the coast.** On 25 of 50 seeds mine sat on the land. The river then ended in a dry hole up to 32 m deep.
-- **The grid must be larger than the land.** The coast wandered up to 216 m past my old grid of 1224 cells and was cut straight there. With 1308 cells it keeps 196 m or more. Count all positions and noise from the world's middle, so that a larger grid does not change the land. How wide the blizzard ring is, is not decided.
+- **The grid must be larger than the land.** The coast wandered up to 216 m past my old grid of 1224 cells and was cut straight there. With 1308 cells it keeps 196 m or more. Count all positions and noise from the world's middle, so that empty rows outside the coast change nothing. I checked that on four seeds. **Letting the coast run on past the old cut does change the land,** also far inland: 7 to 24 % of it moved by over 1 m on eight seeds. So make this mend before anyone places anything by hand. How wide the blizzard ring is, is not decided.
 
 My change is in `tools/level/ld_gen8/patch/valley_mend.diff`.
 

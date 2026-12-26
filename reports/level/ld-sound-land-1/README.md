@@ -19,7 +19,9 @@ The Lead said yes to the outlet, home's hollows and the larger grid. All 50 land
 **What is left:**
 
 - **The land is still not the same on every machine.** Part c is as it was. The mended code was not run on Mono.
-- **Home moved on 8 seeds,** because a mended land is a little different: 6 (263 m), 16 (400), 29 (585), 33 (354), 40 (1517), 43 (212), 46 (211) and 49 (453).
+- **The land inland changed more than I said.** On eight seeds I compared, 7 to 13 % of the old square moved by over 1 m. On seed 9 it was 24 %, by up to 299 m. That is a different hill, not a small difference.
+- **The larger grid did that, not the river mend.** The mend moved over 1 m on 2 % of the ground at most. The old grid cut the coast off in a straight line. Without that cut the coast is longer, and the hills and rivers behind it grow differently. I kept the old cut on the larger grid for four seeds, and got the old land back to the metre.
+- **Home moved on 8 seeds** because of it: 6 (263 m), 16 (400), 29 (585), 33 (354), 40 (1517), 43 (212), 46 (211) and 49 (453).
 - The massif's peak did not move. The larger grid adds 10 to 39 ha of coast that was cut off before.
 - A daughter's levelled ground no longer lies in a river's bed. What that costs is line 30 on [the rules page](../foundry-rules-1/README.md).
 - The new maps have 24 daughters: [LD-DAUGHTERS-24](../ld-daughters-24/README.md).
