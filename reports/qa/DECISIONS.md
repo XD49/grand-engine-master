@@ -9,6 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| More daughters in tier 1 and fewer in the higher tiers, "if we can put it". Six per tier is no longer fixed. The split is not decided. | park add 399, stage-unlock-is-a-boss |
+| OPEN: the dip beside the summit. At about 03:40 he liked "the last version more" (the deep dip). The card he answered later said dip B. The question is with him. | park add 293, 368 and 401 |
 | The open water on the way to the first sleeper stays. "I want the ice and water to be true to itself and player learn from it." (The Lead ordered a crack and a warning before thin ice breaks, after the swimming step A.) | park add 371, memory swimming-and-current |
 | The full map (ui-map-heat-1), yes to all picks: frost line gone all night; all contours from the start (this replaces "unwalked ground stays dark"); heat only within his range; no machines on the map; a 300 m step later. Not decided: the heights of the frost line. | park add 368 |
 | Crafting and gear (ui-craft-1): gear is a list on the left; when comparing a find, green numbers for better and red for worse; only gear on a heap has a name. | park add 368 |
