@@ -69,20 +69,25 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         // a key down or up on the test's own keyboard (In64: shown read by the game in the mouse runs)
         static void K76(Key k, bool down) { if (down) In64.Down.Add(k); else In64.Down.Remove(k); }
+        // the crosshair onto a point by mouse moves only: yaw by FollowCamera's own rule (Yaw += dx * sens); the elevation's sign learnt from its first move
+        static string aimNote76 = "";
         static IEnumerator Aim76(Vector3 at)
         {
-            var fc = T ? T.Camera : null; if (!fc) yield break; float sens = Mathf.Max(1e-4f, fc.Settings.mouseSens); float sgn = 1f, lastE = 999f;
-            for (int i = 0; i < 240; i++)
+            var fc = T ? T.Camera : null; aimNote76 = "no camera"; if (!fc) yield break; float sens = Mathf.Max(1e-4f, fc.Settings.mouseSens); float k = 0f; float ey = 0f, ee = 0f;
+            for (int i = 0; i < 300; i++)
             {
-                var c = Camera.main; if (!c) yield break; var me = c.transform.position; var d = at - me;
-                float wantYaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, ey = Mathf.DeltaAngle(fc.Yaw, wantYaw);
-                float wantEl = Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, el = Mathf.Asin(Mathf.Clamp(c.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg, ee = wantEl - el;
-                if (Mathf.Abs(ey) < 0.5f && Mathf.Abs(ee) < 0.7f) break;
-                if (Mathf.Abs(ee) > lastE + 0.2f) sgn = -sgn; lastE = Mathf.Abs(ee);
-                In64.Delta = new Vector2(Mathf.Clamp(ey * 0.5f, -6f, 6f) / sens, sgn * Mathf.Clamp(ee * 0.5f, -4f, 4f) / sens);
-                yield return null; In64.Delta = Vector2.zero; yield return null;
+                var c = Camera.main; if (!c) yield break; var d = at - c.transform.position;
+                ey = Mathf.DeltaAngle(Mathf.Atan2(c.transform.forward.x, c.transform.forward.z) * Mathf.Rad2Deg, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
+                float el = Mathf.Asin(Mathf.Clamp(c.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg; ee = Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg - el;
+                if (Mathf.Abs(ey) < 0.5f && Mathf.Abs(ee) < 0.5f) break;
+                float dy = 0f;
+                if (k == 0f) dy = 2f / sens; // the probe move: learn which way the view tilts
+                else dy = Mathf.Clamp(ee * 0.6f, -5f, 5f) / k;
+                In64.Delta = new Vector2(Mathf.Clamp(ey * 0.6f, -8f, 8f) / sens, dy);
+                yield return null; In64.Delta = Vector2.zero; yield return null; yield return null;
+                if (k == 0f) { var c2 = Camera.main; if (!c2) yield break; float el2 = Mathf.Asin(Mathf.Clamp(c2.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg; float per = (el2 - el) / dy; k = Mathf.Abs(per) > 1e-5f ? per : 0f; if (k == 0f) { aimNote76 = "the view's tilt did not move with the mouse"; break; } }
             }
-            In64.Delta = Vector2.zero;
+            In64.Delta = Vector2.zero; aimNote76 = $"left off by {ey:0.0} deg across and {ee:0.0} deg up/down";
         }
         static IEnumerator Place76(Vector3 at, float yaw)
         {
@@ -132,8 +137,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Settle55(60f); yield return Seconds(1f);
             // A: the axe
             var rig = CrashWatchRig.I; var me = Me76; var ax = rig ? rig.AxeAt : Vector3.zero;
-            if (rig) { var off = (new Vector3(me.x, 0f, me.z) - new Vector3(ax.x, 0f, ax.z)).normalized; if (off.sqrMagnitude < 0.5f) off = Vector3.back; var at = ax + off * 1.0f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
-                Say($"  A: the axe's bundle at ({ax.x:0.00}, {ax.z:0.00}); FORCED: placed 1.0 m from it, facing it"); yield return Place76(at, yaw); yield return Aim76(ax + Vector3.up * 0.2f); }
+            if (rig) { var off = (new Vector3(me.x, 0f, me.z) - new Vector3(ax.x, 0f, ax.z)).normalized; if (off.sqrMagnitude < 0.5f) off = Vector3.back; var at = ax + off * 2.0f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
+                Say($"  A: the axe's bundle at ({ax.x:0.00}, {ax.z:0.00}); FORCED: placed 2.0 m from it, facing it"); yield return Place76(at, yaw); yield return Aim76(ax + Vector3.up * 0.1f); Say($"  A: the aim {aimNote76}"); }
             var inv = Object.FindAnyObjectByType<LoopInventory>();
             { bool aimed = inv && inv.BundleAimed(out var bb); var cam = Camera.main; float ang = cam ? Vector3.Angle(cam.transform.forward, ax - cam.transform.position) : -1f;
               Say($"  A: before F: the bundle aimed {aimed}; the camera's angle to the bundle {ang:0.0} deg; he is {new Vector2(Me76.x - ax.x, Me76.z - ax.z).magnitude:0.00} m from it flat; the keyboard now '{Keyboard.current?.name}' (In64's '{In64.Kb?.name}'); {Cross76()}"); }
@@ -153,7 +158,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 else
                 {
                     Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 1 m up");
-                    yield return Aim76(far.At + Vector3.up * 1f); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
+                    yield return Aim76(far.At + Vector3.up * 1f); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
                     yield return Snap55("B_far_wood", $"B: {Cross76()}");
                 }
                 // C and D: machines
@@ -166,7 +171,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     var c = m.Value.Flat; me = Me76; var off = (new Vector3(me.x, 0f, me.z) - c); off.y = 0f; off = off.sqrMagnitude < 0.01f ? Vector3.back : off.normalized;
                     var at = c + off * 1.8f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
                     Say($"  {names[i]}: the nearest machine '{m.Value.C.name}' at ({c.x:0.0}, {c.z:0.0}); FORCED: placed 1.8 m from it, facing it");
-                    yield return Place76(at, yaw); yield return Aim76(m.Value.Centre);
+                    yield return Place76(at, yaw); yield return Aim76(m.Value.Centre); Say($"  {names[i]}: the aim {aimNote76}");
                     yield return Swing76(names[i], dives[i]);
                     yield return Snap55($"{names[i].Substring(0, 2).Trim(',')}_machine", $"{names[i]}: {Cross76()}");
                     yield return Seconds(2f);
