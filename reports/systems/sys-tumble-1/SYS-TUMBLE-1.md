@@ -19,7 +19,7 @@
 - A real drop on the way down is paid once. The tumble subtracts it.
 - **The world takes health only for free falls.** It never listens for the tumble. A real drop inside a tumble does cost health in the world today.
 - A tumble has three causes: no stamina left on a slope, a push off the slope, and a fall that ends on a slope. One link covers all three, so the push would cost health too.
-- **Deep water is a gap, by reading.** A free fall into deep water does not hurt. The tumble does not know water, so one that ends in deep water would cost the full amount. Whoever builds the link has to mend that.
+- **Deep water is a gap, by reading.** A free fall into deep water does not hurt. The tumble does not know water, so one that ends in deep water would cost the full amount. **Whoever builds the link must not charge a tumble that ends in deep water.**
 - The code tumbles him on faces up to 75 degrees. The rule of 23 December says 42 to 60, and a free fall above that. It matters only for way 3.
 
 ## The four ways
@@ -89,6 +89,8 @@ I would not switch it on before the tumble at (20.2, -229.0) is read. The game h
 > **A tumble down a slope costs no health in the world yet. On 23 December you agreed that it should, by the height lost. How much?**
 > - The same as a fall: 6 m takes half his health, 11 m kills (my pick)
 > - Softer on gentler slopes: 6 m takes 25 to 35
+>
+> This also counts when he pushes himself off a slope and tumbles.
 >
 > Either way it is switched on only after one spot on seed 1 is checked. There the game can hold him on a slope, and the tumble may take half his health through no fault of his.
 
