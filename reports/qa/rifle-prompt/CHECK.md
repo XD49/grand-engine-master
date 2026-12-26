@@ -2,7 +2,7 @@
 
 **PASS.** The prompt is drawn in every frame in which F would take the rifle, and in no other. Coder 3 can merge it.
 
-Checked at `82b3feb19` on `survival/hud-rifle-prompt`, one commit on `3c907c0f7`, 26 Dec, park read to add 323: the change, the new check, the four logs and the still. I ran no Unity.
+Checked at `82b3feb19` on `survival/hud-rifle-prompt`, one commit on `3c907c0f7`, 26 Dec, park read to add 324: the change, the new check, the four logs and the still. I ran no Unity.
 
 **The change, by reading:**
 - Seven lines in `WorldHud.cs`, nothing else in the game. They ask `RifleInReach()`, the same test F itself asks (`CrashWatchPatrol.cs:459`).
