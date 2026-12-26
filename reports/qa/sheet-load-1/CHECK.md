@@ -1,4 +1,29 @@
-# Check: SHEET-LOAD-1 joined with the play branch at `55bfdd8e6`
+# Check: SHEET-LOAD-1 joined with the settled play commit `321f8f238`
+
+**PASS WITH NOTES. The loader may be merged as far as this check goes. The hold on it is the Lead's (add 223).**
+
+Checked at `0b8a037ba` (`survival/sheet-load-1`), 27 Dec, park read to add 462: the page, all nine new logs, the code against `321f8f238` and against the join I passed. I ran no Unity.
+
+1. **It must be joined once more.** Coder 3's mend 7 (`67556663d`) changes `CrashWatchPatrol.cs`, where the loader has hooks. Then cw41 again. The page says so.
+2. **One seed, one run of each gate.** The page says so.
+3. **The hull walk in cw34 is not free of sticks.** "Stuck 0 times" is the trips for wood. On the way to his place in the hull he stuck 2 times in 28 s. That is the open question of what stops him in the hull mouth, not the loader. The page should say which part the 0 counts.
+
+**Holds up:**
+- **The clash.** Line 45 of `CwProbe.cs` keeps both sides: the two gates of the play branch come first, then cw41, then the rest unchanged.
+- Apart from that one test line, every line the loader adds or removes is the same as in the join I passed (`32ff6ca2a`).
+- All nine runs: PASS, no FAIL line, no exception. cw22 32 ok, cw29 22, cw31 16. cw34 ran to 07:12.
+- File on against file off: 101 values, none differ.
+- After a death: 122 lines compared, 0 differ, with health 40 and with all 101 changed. A bad file: the last good one, 4 hits.
+- The game's `numbers.csv` is the same file as Systems' on `main`.
+- `gates.txt` now has the nine lines that were missing.
+
+**Not proved (the page says so):** any seed but 1; cw30 on a joined build; a bad file in the real place; the F key.
+
+---
+
+## Older check
+
+### Check: SHEET-LOAD-1 joined with the play branch at `55bfdd8e6`
 
 **PASS WITH NOTES. Every rerun I asked for is done and green. The loader has no open fault that I know of on this join.**
 
