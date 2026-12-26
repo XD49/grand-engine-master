@@ -32,6 +32,7 @@ It is the same plate with other words. See seed1_11_used_hold.png.
 Hold gate on the fix: PASS, 45 checks green.
 The same gate on the game code before the last mend (control, c2a8e4dc4, never to be merged): 18 red.
 Holds 1 to 4 and 6 to 8 were also run with the claim switched off; each time the old fault came back.
+"Claim off" switches off only the claim. The new-press rule and its prompt stay on, so the still seed1_2_sticks_claim_off shows the new prompt, and its own words "the game before the mend" are not exact.
 
 | Hold | On the fix | Without it |
 |---|---|---|
