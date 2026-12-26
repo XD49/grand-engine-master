@@ -69,6 +69,7 @@ namespace GE.Survival.FireScene
         {
             get
             {
+                if (Dipping != null) return true; // begun: the fire keeps F until he lets go (the stick that catches is not pulled out early)
                 if (Live == null || Live.AnyHot) return false; var ap = new Vector2(AimPoint.x, AimPoint.z);
                 foreach (var pit in W.Pits.Pits)
                 {

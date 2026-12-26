@@ -31,7 +31,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Wall breakers: from this thaw, one every this many pulses, at most this many alive (0 = none)")] public float breakerFrom = 0.5f; public int breakerEvery = 4, breakersMax = 1; // 1 (director 12-19: the second breaker is what kills a solo player; it returns later as a harder step)
         [Tooltip("Waves come from this far out round the site, m; never nearer the player than this, m")] public Vector2 spawnM = new Vector2(40f, 55f); public float notNearPlayerM = 25f;
         [Tooltip("Take: within this, m, aimed within this flat angle, deg; hold F this long, s")] public float takeM = 2.8f, takeDeg = 22f, takeHoldS = 1.2f;
-        [Tooltip("CORE-F-1b: the crosshair is on the core when the aim line passes this near its middle, m (the ball is 0.28); it is on another thing when it passes this near that thing's edge, m")] public float crossCoreM = 0.35f, crossPadM = 0.12f;
+        [Tooltip("CORE-F-1b: the crosshair is on the core when the aim line passes this near its middle, m (the ball is 0.28); it is on another thing when it passes this near that thing's edge, m")] public float crossCoreM = 0.3f, crossPadM = 0.12f;
         [Tooltip("SWARM-2: the fire counts as lit while a flame burns within this of the fire spot, m (embers alone = out)")] public float litM = 2.5f;
         [Tooltip("CORE-DROP: the swarm and the breakers on a dropped core guard it: they go for him only inside this of it, m (or when shot)")] public float dropGuardM = 8f;
         [Tooltip("Carried: seconds between pulses from the take to carrySlowS later (then stays)")] public Vector2 carryEveryS = new Vector2(6f, 20f); public float carrySlowS = 60f;
