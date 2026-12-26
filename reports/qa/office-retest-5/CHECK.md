@@ -1,4 +1,50 @@
-# Check: OFFICE-RETEST-5, the stop at (23, 37.6), the lake's west bank, and the page mends (Office)
+# Check: OFFICE-RETEST-5, the lake on seed 1, and the mended pages (Office)
+
+**PASS WITH NOTES.** The places, depths, ice and stills hold. The seconds in parts 1 and 2 are wrong: they are frame counts, and the real times are about a third shorter.
+
+Checked at `office/retest-5` `6df4f6b2d`, with the later page `9c6e6a760`, game `3c907c0f7`, 26 Dec, park read to add 364: the lake page, `Lake73.cs`, `CwTrace73.cs`, every frame file of the lake run, both maps, the cw30 trace, all nine stills, and the walk-out and channel pages. I ran no Unity.
+
+1. **The seconds are not seconds.** `Lake73.cs` counts 60 frames as one second, but the run made about 95 frames a second. The game's own time is in column `t` of the frame files:
+
+| What | Page | Game time |
+|---|---|---|
+| Fully wet by (first reading) | 5 s | 3.1 s |
+| Warmth at 0 under water | 45 s | 28 s |
+| The whole measure (health 36.5 at its end) | 60 s | 37.8 s |
+| Dead, if it goes on like that | about 70 s | about 44 s |
+| Out by the west bank | 43.6 s | 27.8 s |
+| The limit for each way out | 45 s | 28 to 31 s |
+
+   Dry snow is the same: its 60 s are 39.7 s. "1.7 times as fast" still holds. So does "getting out takes as long as his warmth lasts", because both are off by the same share.
+   The walk-out page is right (fixed 1/60 s steps). So are cw30's 58 s (game time).
+2. **"Only the west bank lets him out" is not shown.** cw30 walked from (27.7, 53.5), beside the same deep place, out over the south side at (22.6, 35.6). On the north and south tries he was still gaining ground when the time ran out. Only the east try stood still, under the ice edge.
+3. **He does not "step down" from thin ice, he falls.** From the north he drops 4.67 m in 0.5 s, from the south 4.02 m, at 13 to 14 m/s, as if there were no water. By the game's fall rule (`MoveSettings.cs:132`) that costs about 37 and 30 health. The test held his health at 85 or more, and no fall line is in the run's lines, so the hurt is read from the code, not measured. The page names the chill as the only harm.
+4. **The open strip ends at z 69.** The page says "to z 80 and beyond". Its own ice map shows walkable ice from z 70 north.
+5. **cw30 was over his head for about 30 s of the 58.** The rest is shallower: 36 s deeper than 1.3 m.
+6. **The night stills under water are nearly black.** The page says "grey fog and the bed" for all three. That is true by day only.
+7. **The stills called "first" are not at the first start's hour.** The clock had run on to T 1619 and -24.8 C. The first start is T 1250 and -17 C. In that still the lake can hardly be seen from the south shore. From 6 m before the water it is plain.
+8. **In two of the "first" stills his legs lie flat out behind him** (from the shore, and where the way meets the water). The page does not say why, and I do not know.
+
+**Holds up:**
+- No key was lost in the 12 tries: Move is 0 only on the first frame of each walk.
+- The two maps are the same, so nothing opened the ice during the run.
+- The straight line's depths fit the map (3.16 m at z 59).
+- cw30's way out stays on ice, and its way home goes to 4.73 m.
+- The walk-out page: Space got him up 3 of 3, walking back ended in deep water 3 of 3.
+- The channel page's five mends are right.
+
+**Not checked:** seed 2's and seed 3's maps (only their log lines are there). Rows 3 to 6 of the step A list against their older runs.
+
+**For the Lead:**
+- Adds 362 and 364 and Coder 4's proof list carry the wrong seconds. Use the game times above.
+- Step A should be tested at the two thin-ice drops, rows 7 and 8, with his health **not** held.
+- The order names no rule for a fall into deep water. Today it hurts like a fall on hard ground.
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-5, the stop at (23, 37.6), the lake's west bank, and the page mends (Office)
 
 **PASS WITH NOTES.** The stop at (23, 37.6) is settled: W alone gets him on. The hang at the lake's west bank is real, but the page's table mixes one lost-key stop in with the real ones, and that makes Space look weaker than it was.
 
