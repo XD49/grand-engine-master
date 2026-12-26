@@ -1,4 +1,36 @@
-# Check: ART-SCOUT-1, the scout tower (Art)
+# Check: ART-SCOUT-1, the lamp on its arm (Art)
+
+**PASS WITH NOTES.** The lamp's new place does what the page says; three small lines are missing.
+
+Checked at `4f752db75`, 27 December, park read to add 476. I ran `tower.py`, traced the light again with my own script, and opened `5_kit_sheet_v02.jpg` and `6_lamp_on_arm.jpg`.
+
+1. **The page does not say which point of the lamp the old numbers were traced from.** For the old place Art gives 86 / 68 / 26 % at 150 / 100 / 60 m. From the front of the lens I get 90 / 78 / 48 %. The old place is no longer used, so only the page's comparison is touched.
+2. **The trace is on flat ground, without the rods and the lookout.** Sight on a slope is not tested, and the page should say so. It does say the game's fog is not tested.
+3. **The sheet says the crippled tower's light is "dead or flickering".** No picture shows the flicker.
+
+**Holds up**
+
+- `tower.py` v02 is the same as v01. All nine tests pass again: 5, 6 and 7 turns in three states.
+- Block and triangle counts match: 1,109 to 1,154 blocks and 4,874 to 5,794 triangles at 29 m.
+- From the new place nothing blocks the light beyond 6 m.
+- With the 15 m tilt limit I get 99 / 98 / 94 % at 150 / 100 / 60 m, the same as Art and Systems.
+- On the crippled tower the blocks under the arm all still stand.
+- The two pictures agree with the page.
+- The page's weak points now cover my earlier notes.
+
+**Not checked:** the light through the game's fog, and anything in the game. No game build has this tower.
+
+**For the Lead**
+
+- My SYS-TOWER-1 line "Art needs an order if the lamp is to move" is closed. Art has moved it.
+- Systems' six mends (`2254b9718`, `ab2dd683e`) are right; every number in them matches mine.
+- Still open for the director: walk up a running tower's stair, or climb with gear.
+
+---
+
+## Older check
+
+### Check: ART-SCOUT-1, the scout tower (Art)
 
 **PASS WITH NOTES.** The pictures keep the decided rules, and the block tower does what the page says. The blind ground of the lookout is much larger than the page says, and that number goes to Systems.
 
