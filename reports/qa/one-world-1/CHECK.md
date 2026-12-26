@@ -29,7 +29,9 @@ Checked at `3c907c0f7`, 26 Dec, park read to add 323: the page's last section, t
 - The hull camera merge is out. Its file is the same as before `809d9662a`.
 - Seed 7: he pushes into `HULL_Nose`, 0.11 m ahead. The still shows the dark panel in front of him.
 
-**Not proved:** the false take prompt; cw34, cw22, cw39 and cw16+17, thaw-raid, and cw44 on seeds 1, 2, 3 and 13, on this commit. The missing F prompt at the rifle (add 323) is not mended here.
+**Later, 26 Dec:** the false take prompt is proved by the Office's seed 2 stills on `3427b01ba`; the prompt code is the same here (`reports/qa/office-retest-5/CHECK.md`).
+
+**Not proved:** cw34, cw22, cw39 and cw16+17, thaw-raid, and cw44 on seeds 1, 2, 3 and 13, on this commit. The missing F prompt at the rifle (add 323) is not mended here.
 
 **For the Lead:** a new commit is coming for the F prompt. Shall note 1 go into the same one?
 
