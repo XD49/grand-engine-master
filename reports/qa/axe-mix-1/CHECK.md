@@ -1,4 +1,38 @@
-# Check: AXE-MIX-1 round 4, the owed logs and the Loop gate (Coder 5)
+# Check: AXE-MIX-1, the padcarry gate (Coder 5)
+
+**PASS WITH NOTES.** The gate now tests the chop at both log ends, and the five runs back it. The bug it names is wider than the page says.
+
+Checked at `9192834c0` (`survival/axe-mix-1-r3`; the gate change is `d10a55f80`), 26 Dec, park read to add 397: the code change, page points 11, 15 and 16, the five new runs and the eight older ones. I ran no Unity and opened no stills.
+
+1. **The guide shows on a log the axe cannot reach.** The Lead's ruling of 25 Dec says that just outside the reach "the prompt is not there".
+   - `LoopWood.cs` 201 to 205 falls back to the log under the crosshair and never asks how far it is. So the split line and "strike the end: SPLIT" can show while the press is silent.
+   - Run pc6 fits this: end aimed True, far-wood rule True, 0 swings, held back 58 frames.
+   - The page names the silent press but not the guide. The gate has no line that would go red on it.
+   - In the scene files the wood rules that add this guide are on in the playgrounds, not in `Survival_Loop`. So I do not expect it in the first play. This is read from the code, not seen on screen.
+2. **Run pc6 is cited for the wrong thing.** Point 16 gives it for "he does swing, and the game says the axe bites only wood". In pc6 he does not swing. The run that shows it is pc7: 2 swings, and those words.
+3. **At log end B the aim never settles.** The page says so. All three runs there stop at the 70 degree limit after 300 frames. The strikes land, but a small change of camera or ground could turn it red with nothing wrong in the axe.
+4. **The run file does not name its commit,** and the runs are numbered from 2. The page tells of one red wind-switch run that was not kept, but its lines are not on the branch.
+
+**Holds up:**
+- Five of five runs say GATE PASSED: three at end B, two at end A. Each has 3 strikes and 16 sticks.
+- Chest to bark is 1.17 and 1.18 m, with a reach of 1.30 m.
+- The lines can still go red: the end aimed, the strikes and the sticks are all read from the game.
+- Only the gate's file changed under `GrandEngine` since `9dbfaa929`. It merges into `survival/sleeper-1` (`3c907c0f7`) without a clash.
+- Point 11 now tells of the thrown stick.
+- The 0.87 m is a sum, and the page says so. My own sum gives the same.
+
+**Not proved:** the distance where the silence starts, measured in the game. The other gates were not run on this change, and the page says so.
+
+**For the Lead:** two of your rulings disagree on the silent press.
+- 25 Dec, and park add 380: far wood under the crosshair means no swing, in silence.
+- 26 Dec, and park add 322: a swing that reaches nothing must still answer, and silence is a bug to name.
+- The silent press is in the crash world too. Which one holds?
+
+---
+
+## Older check
+
+### Check: AXE-MIX-1 round 4, the owed logs and the Loop gate (Coder 5)
 
 **PASS.** All five notes are answered and the logs back them.
 
