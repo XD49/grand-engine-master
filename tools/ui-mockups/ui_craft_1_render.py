@@ -76,6 +76,13 @@ def bench():
     group(fbx('Buildings/Bench/d0_512_A/BenchA_d0_512.fbx'), 5.0, 7.2, -14)
 
 
+def near():
+    """the bench again, with a chest and a piece of loose cloth within 5 m. The chest is Art's old grey box, a stand-in"""
+    bench()
+    group(fbx('Buildings/Chest/PH_Chest_s0_v01.fbx'), 6.15, 6.75, -32)
+    rag(4.15, 6.45, 25)
+
+
 def loot():
     r = np.random.default_rng(4)
     P = [(2.9, 6.0), (4.1, 5.6), (3.4, 7.0), (4.7, 6.9), (5.6, 6.1), (2.3, 7.6), (3.7, 8.4), (5.2, 8.2), (6.5, 7.4), (4.4, 9.6), (6.2, 9.4), (2.9, 9.9), (7.4, 8.8)]
@@ -95,7 +102,7 @@ def loot():
     return dict(drops={k: [*v, 0.] for k, v in drops.items()}, small=small, fire=[0, 5, 0])
 
 
-for n, f in (('bench', bench), ('loot', loot)):
+for n, f in (('bench', bench), ('near', near), ('loot', loot)):
     if not ONLY or n in ONLY:
         obs, e = since(f)
         shots(n, obs, e or {})

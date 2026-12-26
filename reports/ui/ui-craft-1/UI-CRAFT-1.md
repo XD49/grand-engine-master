@@ -7,10 +7,39 @@ UI Designer, 26 Dec 2026. **Version 2, after the Checker's notes** (`reports/qa/
 - **Gear: layout A**, the list on the left. Layout B is dropped.
 - **Found coat: enough to choose by**, with his note: "Can we add green number for better stats and red for worst stats when comparing ?" Drawn in pictures 8 to 10. **Picture 8 replaces picture 6.**
 - **Heap:** only gear has a name.
-- **Bench:** what lies in a chest within 5 m of the bench counts too. So the first number of *has / needs* is everything in reach: pack, loose, and in chests. The pictures do not show a chest, and the card does not say where a thing lies.
+- **Bench:** the first number of *has / needs* counts his pack, the ground and chests within 5 m of the bench together. Drawn in picture 11.
 - Still pictures only: no code before he has played the combined world.
 
-### Green and red (version 3, new)
+### What is in reach of the bench (version 4, new)
+
+![In reach](11_bench_in_reach_1080p.png)
+
+**Weak points first**
+1. **The game has no chest, and none is ordered.** The box in the picture is an old stand-in of Art's. The build has no bench panel either, and counts only logs, within 4.5 m.
+2. **"Chest 3" does not say which chest.** With five chests he must look for himself. For crafting he never needs to know.
+3. **It is one more line of small text on the card.** So it shows only when he needs it.
+
+**One number, and where it lies only when he points.** That is the Lead's pick and mine.
+- He points at the picture on the bench and the card opens, as approved. It says *Cloth 5 / 3*.
+- Under the name stands one small line: *Pack 1, ground 1, chest 3*.
+- A place with nothing in it is left out.
+- **If all of it is on him, there is no line.** Then the card is the approved one, unchanged.
+- "Pack" means the pack and the item bar together.
+- He does not have to point at the row itself. He could not: the card closes when the mouse leaves the picture.
+- What he lacks looks as before: grey, with the white line. The small line then goes grey too. Reasoned, not drawn.
+
+**What it uses first:** pack, then ground, then chest. That is Systems' pick in CRAFT-1, and the line has the same order. In the picture his one cloth goes first, then the one on the ground, then one from the chest.
+
+**Left out, and why**
+- A split on the bench list itself: bright or grey is enough there.
+- A light on the chest in the world: it would be a new sign, and he does not have to go there.
+- "Within 5 m" as a text: the number says what counts now.
+
+The panel *Worn* is in this picture because gear A stands there at the bench too. Pictures 1 and 3 stay right for everything else.
+
+Made by `tools/ui-mockups/ui_reach_1.py`.
+
+### Green and red (version 3)
 
 **Weak points first**
 1. **Found clothes with their own lines are not in the build.** The second coat, "Dead gunner's coat", and all its numbers are my examples too.
