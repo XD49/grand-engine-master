@@ -203,7 +203,7 @@ namespace GE.Survival.Loop.EditorTools
                 }
                 yield return Five("1, two logs in a held wind of 6 m/s");
                 { var ns = rig.GetComponent<GE.Survival.FireScene.NightScene>(); sn.Weather.WindAdd = 0f; if (ns) sn.SetWeatherNow(ns.settings.nightKind); rig.LastWindReset(); }
-                Feed(2, "flicker 2", 4); { float tf = Time.time; while (Time.time - tf < 90f) { Warm(); yield return null; } } yield return Five("2, fed again, the night's own wind");
+                Feed(2, "flicker 2", 4); { float tFed = Time.time; while (Time.time - tFed < 90f) { Warm(); yield return null; } } yield return Five("2, fed again, the night's own wind");
                 { float b = 0f; while (b < 2400f && Fire() != null && Fire().Kw > 1.2f) { yield return Burn(10f, 8f); b += 10f; } Debug.Log($"LOOPC FLICK burnt down for {b:0} s"); } yield return Five("3, burnt down to about 1 kW, the night's own wind");
                 Check(true, "the flicker was measured, nothing is judged here"); Done(); yield break;
             }
