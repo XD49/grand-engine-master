@@ -8,7 +8,11 @@ The words show only behind F12. This page replaces the one the Checker read at 8
 1. **One small fire was counted about 60 % too long.** Night walk, 01:25: a stick was fed, the count said 208 s, the flames were gone after
    about 130 s (04:05 to 04:09). At 04:05 it still said 91 s. The words were right only because dawn was 279 s away; with dawn 150 s away it
    would have said "Lasts the night" and been wrong. The gate's line 6 does not see this: it burns four big logs, never sticks.
-   Cause not known. The pile went from 4 pieces to 2 in the same minutes, so moved wood is likely, not shown (`walk_night_2.txt`).
+   Cause not known. Wood that moved early in the burn does not explain it (the Checker's point; the first version of this page called it
+   likely): the game counts again about every second on the wood as it lies. At 03:41 and 04:05 the pile already had 2 pieces, and the fresh
+   counts still said 109 and 91 s. Then, within about 3 seconds, all flames went out, the pile went from 2 pieces to 1 and from 2.33 to
+   1.44 kW. What put them out the log does not show (`walk_night_2.txt`).
+   **No test or gate covers a small fire yet.** A gate for 1, 2 and 4 sticks and a log with sticks is written, not run.
 2. **A sixth burn can break the numbers.** 0.92 and 35 % are the Lead's stand-ins, fitted to five burns. The cause is logs that move as they
    burn, which the count cannot know ahead. Five new runs with these numbers are queued; they are the proof, not the five below.
 3. **It may say "Will not last the night" at a fire that just lasts.** Four of the five burns held longer than the count, by 18 to 34 %.
@@ -17,8 +21,9 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    In one earlier run two logs caught late (43 s). That did not come back in five runs and is not explained either.
 5. **Two of my own tests were wrong.** Full FireScene and Fire tests at ab71f77f4: 200 of 208 passed, 2 failed, 6 gave no result.
    Failed: the crib on seed 1 (known, CRIB-1) and "a cold log adds nothing", which started from a fire with no flame. The 6 are the
-   cold log test below 5 kW, where the test's fire never flames. Both mended in 9ef25cccc (test file only), **not run yet**.
-6. **Worst frame 2.61 ms, over the 2.5 ms limit**, in the five runs. The share of a frame is now 2.2 ms instead of 2.5. Not measured yet with 2.2.
+   cold log test below 5 kW, where the test's fire never flames. Both changed in 9ef25cccc (test file only), **not run yet**. The cold log test
+   now starts at 10, 7 and 5 kW instead of 2, 1.2 and 0.7, so it says nothing about a fire as small as the one in point 1 at its end.
+6. **Worst frame over the 2.5 ms limit in four of the five runs** (2.42, 2.53, 2.61, 2.52, 2.52 ms). The share of a frame is now 2.2 ms instead of 2.5. Not measured yet with 2.2.
 7. **Forced silence is up to 1.4 s.** If the game forgets a fire he is already looking at, the words are gone for 1.1 to 1.4 s. The gate makes
    this happen; it did not come up in the walks. Walking up to a fire: 0.0 s in all five runs.
 8. The look test does not repeat the old fault at 0.6 kW (the old rule lost it 0 of 720 times there). The first walk does show it near there:
@@ -35,7 +40,7 @@ The words show only behind F12. This page replaces the one the Checker read at 8
 | 5 | 13.3 | 15.9 | 16 % short | passed | 19 % short |
 
 The last column is arithmetic on the same burns, not new runs. When the same wood is burnt again with the logs moved as they really moved,
-the end comes within 0.1 min of the real one in all five. Wind and shelter do not close the gap.
+the end comes within 0.1 min of the real one in four, and within 0.2 in run 2 (17.2 against 17.0). Wind and shelter do not close the gap.
 Every line of all five runs, that second burn included: `gate_095_run1.txt` to `run5.txt`.
 
 **For the balance sheet, two rows, both marked "fitted to five burns":** share of the count believed 0.92; line 6, too short allowed 35 %.
@@ -66,4 +71,4 @@ That is by reading the code, not by running them.
 The five new gate runs, the full tests again, and how often the shown words turn back and forth on an edge night (measured only).
 
 Facts: `facts/tests_2.txt` (with the commits of fw_t1 and fw_t3), `walk_night_2.txt`, `walk_low_2.txt`, `gate_095_run1..5.txt`, `gate_old_26min.txt`.
-The files without `_2` belong to 8619e6590.
+`gate_095_run1..5.txt` are from 19c2117a0. The other files without `_2` belong to 8619e6590.
