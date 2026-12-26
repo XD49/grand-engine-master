@@ -1,4 +1,36 @@
-# Check: FOUNDRY-RULES-1 on the new placement, with two maps (Level Designer)
+# Check: FOUNDRY-RULES-1 with line 5 whole and the running ones without rail (Level Designer)
+
+**PASS WITH NOTES.** The 1 km now holds on all 49 lands, and no type loses its running daughter. Two old notes about the page are still open.
+
+Checked at `4803993d9`, 27 Dec, park read to add 471. I counted the walks again on the stored lands with my own script, with every jump in a walk filled in. I opened both maps small. Study land, not the game.
+
+1. **Line 32 still says "One without rail is crippled".** 13 daughters without rail run. The new part further down says so, but the rule itself does not. The ruling allows it (add 446).
+2. **The tier order is still not on the page.** The first daughters of tiers 1, 2 and 3 come in order from home on 9 of 49 seeds. The rule and two maps are ordered and owed (add 462).
+3. **The new places ask for slightly steeper rail.** Lines that a plain train can climb go from 227 to 220. Lines at 25 % go from 168 to 169. "It cost no rail in all" is true for the count of 39, but this is not said.
+4. **The rail map still ends some lines short of the daughter** on seed 29. If that is the drawing only, say so.
+5. Rail 250 m from home is still not confirmed by the director. The page says it.
+
+## Holds up
+
+- **The 1 km:** the nearest daughter off the way out stands 1023 m from it, over all 49 seeds. Before, it was broken on seeds 15, 30, 32, 40 and 44, with 509 m at worst.
+- With 16 daughters the least is 1031 m on 49 seeds. With 32 it is 1013 m on the 24 seeds where they fit.
+- Only those five lands have new places for the 24. The other 44 are the same as before.
+- The Cut lies 982 to 1386 m from home on foot, and every step is at least 1.5 times the last.
+- **The 13 types:** the same 13 on the same 12 seeds as the table. All are in tiers 3 and 4 and have one daughter each. The other 26 without rail are crippled, on 20 seeds.
+- 39 without rail on 24 seeds: two with three, eleven with two, eleven with one. 25 % lines on 47 seeds.
+- 123 on weaker ground, 157 fortresses. No two of a tier nearer than 1531 m, no others nearer than 921 m.
+- The nearest Still Lake is farther than the nearest Closed Bowl on 17 seeds.
+- The maps show seeds 29 and 8, whose places did not change.
+
+## Not checked
+
+The posts, the wall climbs, the river beds under the walls, the slope inside the fortresses, and every line marked "old count".
+
+---
+
+## Older check
+
+### Check: FOUNDRY-RULES-1 on the new placement, with two maps (Level Designer)
 
 **PASS WITH NOTES.** The tables add up and the mended rules hold in the stored runs. Two things about the page itself need a line.
 
