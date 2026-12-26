@@ -11,7 +11,7 @@ Code 441c5a5d6. The timed runs are on 56161b61a and 7dced2dfa, before the droppe
 - The window moves the probe caught are the gate's own: he is put 53 to 65 m further on. No long walk was timed.
 - No new stills. After a jump, snow more than 12 m from him is brought up to date with the next step, not at once. In normal play that snow is at most about 1 cm behind. Land just loaded can be further behind; I did not look at that.
 - **The world shift is not tested together with GroundChunks' redraw.** The test only checks that the marks go out over the right land.
-- Three timing tests come and go on this PC: red in two full runs, green in two, the last one included (626 tests, 617 passed, 9 skipped, 0 failed). They are `APassIsSpreadOverFramesInsideTheBudget`, `CostOfABurningStand` and `AFedFireLastsMinutesAndOneCampIsCheap`.
+- Three timing tests come and go on this PC: red in two full runs, green in three, the last one included (626 tests, 617 passed, 9 skipped, 0 failed). They are `APassIsSpreadOverFramesInsideTheBudget`, `CostOfABurningStand` and `AFedFireLastsMinutesAndOneCampIsCheap`.
 - A step dropped while it puts its snow back still loses the wind's part for the rows not yet done (about a sixth of a second of wind). Its snowfall is right now: section 5.
 
 ## 1. The burst: proved, then spread
