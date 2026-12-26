@@ -16,3 +16,5 @@ The crashed plane hull is a makeshift shelter (his first instinct was to hide in
 **12-22 DECIDED:** the hull + fire night must ask for work: about 5-6 wood trips through the night (was 2 logs, no tension). Ordered as WORLD-CW-10 from Coder 3 (crash-site lever preferred over the global burn rate).
 
 **12-22 DECIDED "Yes, soften first":** before building the 5-trip night, the fire rule is softened for the whole game: a cold piece always catches on flame or hot embers; embers stay hot a while and can be fed back to flame; quick double feeding never kills a fire. Reason: one late feed killed him outright (cliff), which breaks "fire easy, juggling hard". Then the crash-only package (thin wreck wood, pile of 8 within ~7 m of the hull nose). Ordered as WORLD-CW-11 from Coder 3.
+
+**26 Dec DECIDED (director): "Agree. Hull count as roof"** -> falling snow does not reach a fire inside the plane hull. The roof rule is built as a general rule (something overhead keeps snow off a fire), ready for the lean-to. Wind cover and cold rules unchanged; the hull alone still does not save him. Ordered from Coder 2 on its own branch, Checker before any merge.
