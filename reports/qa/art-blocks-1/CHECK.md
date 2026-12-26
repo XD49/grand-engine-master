@@ -1,4 +1,28 @@
-# Check: ART-BLOCKS-1, the looks built from 1 x 1 x 1 m blocks
+# Check: ART-BLOCKS-1, the page after my notes
+
+**PASS.** All my notes but one are mended. The last one, doors 2 m high at their edges, waits for the Lead.
+
+Checked 26 Dec at `870aa383a`: the changes since `262d3c072`, `check.py` run again, the post counted again, and the four new pictures opened.
+
+**Holds up:**
+- That the daughter grew is now weak point 1, with old and new sizes.
+- The post is dug in again: floor 1 m under the snow, four steps down, 3 m high inside, 2 m above the snow. 178 blocks of 7 types and 11,810 triangles, by my count too.
+- The losses table has the missing rows. Four are marked open: the way the ore goes in, floors on different levels, the 2 m round the heart, and a second way in.
+- The page asks the coder for a full shape and a thin one.
+- `check.py` takes metal running any way. The page's stricter rules allow 336 square layouts; 300 were tested here with no fault.
+
+**One new note:**
+1. **The post's floor needs a second change in the game.** The page says the game must let a pit be cut. The game also holds a floor only on a wall top, or within 3 floors of one (`GridBuild.cs`, FLOOR-1). The post's floor lies on the ground. ART-SIDES-2 said this ("the game refuses a floor on the ground"); this page does not.
+
+**Not checked:** Unity, the changed `.blend` file, and whether the rail runs across the gate's stairs (the page says the script does not test that).
+
+**For the Lead:** the bigger daughter, the 2 m door edges, the stack height in the main pictures, and the four open rows of the losses table.
+
+---
+
+## Older check
+
+### Check: ART-BLOCKS-1, the looks built from 1 x 1 x 1 m blocks
 
 **PASS WITH NOTES.** Both parts he asked for are there, and the page's numbers repeat. The losses table is not complete, and the daughter has grown without a word about it.
 
