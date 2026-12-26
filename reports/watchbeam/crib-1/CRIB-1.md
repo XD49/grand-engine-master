@@ -7,6 +7,10 @@ still without them. The game is not changed.
 
 ## Weak points first
 
+**Standing: the wood here burns three times as fast as in the game.** The crib test and the push out tests build a bare fire without the camp, so wood lasts
+x1; in Survival_Loop CampRig makes it x3 (CampSettings). No sticks are joined here, as in the game. Everything on this page, the seeds
+that are red or green included, is at x1. At x3 a pile thins and settles more slowly; whether the same logs rise then is not known.
+
 0. **One number does not fit the ruling on branch 30.** The Lead sees the top of the pile fall in and carry the branch. The five piles say the rest
    of the pile came down 0.0 times what the branch's rise took, all added up; for branch 22 it is 42 times. Logs may have moved sideways, or some
    up and some down. The run that measures how far each other log moved is queued. Nobody has judged the clips in motion yet, only the stills.
