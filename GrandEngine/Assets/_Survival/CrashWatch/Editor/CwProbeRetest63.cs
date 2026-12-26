@@ -134,6 +134,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"=== OFFICE-RETEST-5 seed {seed}, {tag63}, game {Game64}: scripted input events, NOT a hand play; every Play by the director's menu; mode {mode63} ===");
             if (mode63 == "v2") { yield return Run64(); yield break; }
             if (mode63 == "mouse") { yield return Run66(); yield break; }
+            if (mode63 == "mouseblack") { yield return Run74(); yield break; }
             if (mode63 == "short") { yield return Run67(); yield break; }
             yield return First63("first_play", mode63 == "wm");
             if (mode63 == "wm") { Say($"RESULT cw63 seed {seed} {tag63}: first start done"); Done(0); yield break; }
