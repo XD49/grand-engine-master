@@ -202,7 +202,7 @@ namespace GE.Survival.Swarm
 
         void Update()
         {
-            Find(); if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
+            UsedHold(); Find(); if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
             var S = settings; float now = Time.time, dt = Time.deltaTime; var pl = rig.Host.Player.transform;
             if (!setUp) Arm();
             { var ld = Leader(); if (ld == this && (claimant != this || claimedSwitch != WatcherRaid)) Claim(); }
@@ -341,6 +341,11 @@ namespace GE.Survival.Swarm
             core.gameObject.SetActive(true); ice.gameObject.SetActive(true); Ice(); if (life) life.Lost = false; if (Leads) { rig.FollowPlayer = false; rig.Target = FireSpot; }
         }
 
+        // read every frame, not only with the core in the aim: a hold of F that took something once is used until F is let go, a new one takes the core
+        void UsedHold()
+        {
+            var kb = Keyboard.current; if (kb == null || !kb.fKey.isPressed) needUp = false; else if (GE.Survival.Loop.LoopInventory.FActedFrame >= Time.frameCount - 1) needUp = true;
+        }
         void TakeIt(Transform pl)
         {
             var S = settings; Aimed = false;
@@ -348,7 +353,6 @@ namespace GE.Survival.Swarm
             var d = core.position - pl.position; d.y = 0f; var cf = cam.forward; cf.y = 0f; var tc = core.position - cam.position; tc.y = 0f;
             if (d.magnitude > S.takeM || Vector3.Angle(cf, tc) > S.takeDeg) { TakeHold = 0f; return; }
             Aimed = true; aimFrame = Time.frameCount; var kb = Keyboard.current; bool key = kb != null && kb.fKey.isPressed;
-            if (!key) needUp = false; else if (GE.Survival.Loop.LoopInventory.FActedFrame >= Time.frameCount - 1) needUp = true; // this hold did something already: a new one takes the core
             bool hold = (key && !needUp) || GateTake;
             var say = GE.Survival.Core.OldHud.Off ? null : fire; // the top-line word, as the buried box and the frozen soldier; the one HUD has its own prompt for it
             if (!hold) { TakeHold = 0f; if (say) say.Say("the core: hold F to take it", 0.3f); return; }
