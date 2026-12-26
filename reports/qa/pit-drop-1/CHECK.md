@@ -1,4 +1,21 @@
-# Check: PIT-DROP-1, a monster dragging a stick (Coder 2)
+# Check: PIT-DROP-1, the monster gate's result lines (Coder 2)
+
+**PASS. My note is answered and the wrong claim is corrected on the page. The monster point stays closed.**
+
+Checked at `5dfacad17`, 27 Dec: the page change and `monster_gate_lines.txt`, all three runs. I ran no Unity.
+
+1. **The Swarm life gate as a whole is red in all three runs, with and without the mend.** One line, C3: the screen should read "the core: hold F to take it". It read "the fire is down to embers: feed it" without the mend, and "machine scrap" twice with it. The core was taken all the same. So the mend did not make it.
+2. **The cause is not proved.** From the code only: the core's word, "machine scrap" and other lines go through the same `Say` (`SwarmSleeper.cs:344`, `SwarmLife.cs:530`). "machine scrap" is held for 1.5 s and the core's word for 0.3 s. So one line may cover the other. If so, a player can miss the core's word for a moment too. Nobody is named for it.
+
+**Holds up:** 29 other lines pass in each run. Each run reached the gate's last line, so none ended early. My older note guessed at an early end or a cut file: neither is true.
+
+**Still open:** bearing -110, hot and not lit.
+
+---
+
+## Older check
+
+### Check: PIT-DROP-1, a monster dragging a stick (Coder 2)
 
 **PASS WITH ONE NOTE. The open point on the monster is closed: with the mend the stick no longer lies behind the jaws.**
 
