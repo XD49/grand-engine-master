@@ -1,4 +1,28 @@
-# Check: FIRE-WORDS-1, three hull walks on the old count (Coder 2)
+# Check: FIRE-WORDS-1, small-fires run 3 and the fire tests (page `af62b7669`, runs on code `32bc80fab`)
+
+**PASS WITH NOTES for the page. The words are NOT ready: the gate is red, and the new tests that should prove the mends have not run.**
+
+Checked: the run 3 log, the every-second trace, the test results, the new test code, the page, and `worst.py`, which I ran again on the two files. The page `af62b7669` came after the message (`a751f5042`), so I read that one. No Unity was run.
+
+1. **The gate still fails: 4 checks in 3 cases.** At 6 m/s, a log and 2 sticks on a fresh fire: 546 s said, 479 s real, 14 % too long, and 101 of 479 later counts too long. At 6 m/s, one stick on a settled fire: 11 of 174, worst 76 said and 35 real. In snow, a log and 2 sticks on a settled fire: 1 of 259. The page says all this.
+2. **A false "Lasts the night" is still possible in all three cases, even with the margin of 10 % and at least 15 s.** My rerun gives the page's own counts: 98 of 479, 11 of 174 and 1 of 258. The margin rule is not built yet, so this is arithmetic, not the game.
+3. **The mends are not proved by tests.** Six of the seven failed tests are the new ones for snow, the weather told ahead and the cold branch. They were set up wrong, are rewritten, and have only been compiled. The replays in the gate log speak for the mends in snow, but they are replays of single fires.
+4. **"The big miss goes with the log more than with the first minutes" (page, under the new table) is wider than the run.** Five unjoined fires with a log were measured. Two missed by more than 10 s (+121 and +47 s). The other three missed by 8 s at most: calm fresh, 6 m/s settled, snow fresh. The percentages (26, 21, 14) come from one fire. What is shown: in that one fire the miss lasted past the first minutes.
+5. **One pass leans on the 0.92 share, which the page itself calls void.** In snow, a log and 2 sticks on a settled fire: the bare count was 286 s against 258 s real, 11 % too long. The first-count line is green only because of the share. Without it two first counts would be red, not one.
+6. **"32 small fires" are 30 measured ones.** In calm, a log and 2 sticks on a settled fire never flamed, unjoined and joined. Those two lines are green because the count said 0 s. So a log on a settled fire in calm has no number.
+7. **The new table leaves out the joined fires.** It says so. Their worst was +9 s (512 said, 503 real), so nothing bad is hidden; one line would close it.
+
+**Holds up:** every number in the message and in the new table matches the logs. The five snow replays are right (167/168/338, 263/263/381, 110/110/143, 178/163/188, 258/287/453 s). The wood-moves cause is supported for the first red: the replay with the wood moved gives 478 s, without it 595 s. The lone stick is told rightly: a jump from 48 to 93 s, 11 s long, then 0 s while it flamed 34 s more. The page says these are not the same fires as run 2 and does not credit the mends with the better total.
+
+**Not proved:** one fire of each kind, so the table shows misses seen, not the worst there is. "2 sticks in snow, 0 of 180" is one run. The hull, the game's own weather and the last minutes before dawn are not in this gate.
+
+**For the Lead:** your ruling (add 410) says the words may err short, never long. The planned margin does not reach that for finding 2. The words stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, three hull walks on the old count (Coder 2)
 
 **PASS WITH NOTES for the page.** The numbers are right. The cause named for the day burn does not fit the page's own third burn.
 
