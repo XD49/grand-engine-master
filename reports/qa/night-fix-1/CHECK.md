@@ -1,4 +1,45 @@
-# Check: NIGHT-FIX-1, first read of the code (Coder 3)
+# Check: NIGHT-FIX-1, the mend (Coder 3)
+
+**PASS WITH NOTES for his play tonight, on seed 1. I found nothing in the code or the runs that would break his play. No one has seen it in a window yet.**
+
+Checked at `81afdc34f`, 27 December, park read to add 553. I read the code change, the page and the run files. I ran no Unity.
+
+**The two faults**
+
+- **Wind number after a restart: mended.** In all five runs, seeds 1 to 3, every restart and every end of Play puts back 6.0 m/s, and the next life starts from 6.0.
+- **Old fire at the start: mended.** 0.0 kW burns at the old wake spot in every start logged.
+- **But it is not "one fire".** A 24 kW crash fire burns 3.9 m from him on seed 1 (4.3 m on seed 2, 6.6 m on seed 3), next to the 9 kW hull fire. Other crash fires burn further off.
+
+**Start and Alt+R**
+
+- First black gate with Alt+R twice: passes on seeds 1, 2 and 3. The black stays 7.6 to 12.8 s after a restart.
+- Death and restart by itself: the whole gate passes on seed 1.
+- Seed 3 has one red. With W held toward the old wake spot he walked 1.0 m, wanted over 2 m. Coder 3 reads it as the gate's straight line, not the game. No run shows him walking out of the hull on seed 3.
+- Snow blocks at the hull: my first point is answered. On seed 1 none are added with him standing there.
+
+**The night, seed 1**
+
+- At the hull fire, fed 5 pieces, his warmth stays 100 all night. Lowest feels-like +8.7.
+- He was held in place, with patrols off and health held. The run is from before this last mend, which only takes away a fire 40 m off.
+
+**Not proved**
+
+- A fire never fed runs low. With the 24 kW fire so near, the night may be milder than the hull fire alone. No run shows it.
+- An open fire in the starting zone after the fix.
+- The HUD and the look in a window.
+
+**He may notice**
+
+- The axe lies 40 m from where he wakes, by the old spot.
+- The bench help still points to the old spot and says "by the fire".
+- He wakes facing the fire at 1.3 m, so W walks him at it.
+- The low wind goes by where he stands, not by where the fire is.
+
+---
+
+## Older check
+
+### Check: NIGHT-FIX-1, first read of the code (Coder 3)
 
 **NO VERDICT YET. The code does the three parts the director agreed to. Do not update the laptop folder before point 1 is read in the run logs.**
 
