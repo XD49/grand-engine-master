@@ -1,0 +1,421 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using GE.Survival.CrashWatch;
+using GE.Survival.Loop.EditorTools;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.LegRiver
+{
+    // STAND-1: he stands still on his feet with W and Shift held. RIVER_ONLY=stand.
+    // A: sprint in through the mouth until he stands for 1 s, then every frame of it. B: what holds him, one thing changed at a time.
+    // C: the ways off, each from the same place. D: a rise of the same angle on open ground, sprint held, the stamina run down.
+    public static partial class LegRiver
+    {
+        static IEnumerator StandOne()
+        {
+            Falls();
+            var pl = O.Valley.Player;
+            if (seed == 1) yield return StandHull(pl);
+            if (System.Environment.GetEnvironmentVariable("STAND_OPEN") != "0") yield return StandOpen(pl);
+        }
+        static IEnumerator StandHull(Core.Walker pl)
+        {
+            var rig = CrashWatchRig.I;
+            var inside = rig.HullBodyAt;
+            var outside = CrashWatchPatrol.I.RifleOnWayIn ? CrashWatchPatrol.I.RifleSeenFrom : new Vector3(-16.3f, 16.9f, -151.8f);
+            var way = rig.WayOnFoot(inside, outside);
+            if (way == null)
+            {
+                Log("STAND1: no way on foot");
+                yield break;
+            }
+            // out and in by turns, as in the mouth walks where he stood: the snow is trodden both ways, his stamina is left as it comes
+            int seen = 0;
+            foreach (var (spot, look) in new[] { (new Vector3(-19.320f, 17.710f, -154.098f), -12.0f), (new Vector3(-19.258f, 17.748f, -153.950f), 10.4f), (new Vector3(-19.260f, 17.747f, -153.955f), 10.5f) })
+            {
+                Log($"STAND1 PUT, no walks, at {spot.ToString("0.000")}");
+                StandMends(pl, spot, look);
+                yield return Frames(5);
+                yield return StandOff(pl, spot, look, 3, null);
+            }
+            foreach (var spot in new[] { new Vector3(-19.22f, 17.77f, -153.83f), new Vector3(-19.24f, 17.76f, -153.91f) })
+            {
+                Log($"STAND1 PUT on untrodden snow at {spot.ToString("0.00")}");
+                yield return StandOff(pl, spot, 10f, 1, null);
+            }
+            for (int leg = 0; leg < 60 && seen < 3 && !dead; leg++)
+            {
+                bool goOut = leg % 2 == 0;
+                var pts = new List<Vector3>(way);
+                if (!goOut) pts.Reverse();
+                pts.Add(goOut ? outside : inside);
+                var start = goOut ? inside : outside;
+                var goal = goOut ? outside : inside;
+                var first = goal - start;
+                float yaw = Mathf.Atan2(first.x, first.z) * Mathf.Rad2Deg;
+                var from = start + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * -0.6f;
+                from.y = rig.StandY(from.x, from.z) + 0.1f;
+                pl.Teleport(from, yaw);
+                O.Valley.Camera.ResetView(yaw);
+                yield return Frames(40);
+                float st0 = Body.Stamina;
+                GateInput.Hold(Key.W, true);
+                GateInput.Hold(Key.LeftShift, true);
+                int wi = 0, still = 0, slow = 0, longest = 0;
+                var mark = pl.transform.position;
+                var rows = new Queue<string>();
+                bool stands = false, there = false;
+                int wallFrames = 0, shutFrames = 0, i = 0;
+                for (; i < 1800; i++)
+                {
+                    var p = pl.transform.position;
+                    while (wi < pts.Count - 1 && Level(pts[wi] - p).magnitude < 0.45f) wi++;
+                    var to = Level(pts[wi] - p);
+                    yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                    O.Valley.Camera.Yaw = Mathf.MoveTowardsAngle(O.Valley.Camera.Yaw, yaw, 4f);
+                    yield return Keyed(1);
+                    var q = pl.transform.position;
+                    if (Free.OnWall) wallFrames++;
+                    if (Is("sideShut") || Is("upShut")) shutFrames++;
+                    if (!Free.OnWall && pl.FlatVelocity.magnitude > 1f && (q - p).magnitude < 0.004f) slow++;
+                    rows.Enqueue(StandRow(pl, i, p, q));
+                    if (rows.Count > 100) rows.Dequeue();
+                    if (Level(goal - q).magnitude < 0.6f)
+                    {
+                        there = true;
+                        break;
+                    }
+                    still++;
+                    if ((q - mark).magnitude > 0.3f)
+                    {
+                        mark = q;
+                        still = 0;
+                    }
+                    longest = Mathf.Max(longest, still);
+                    if (still < 90 || Free.OnWall) continue;
+                    stands = true;
+                    break;
+                }
+                Log($"STAND1 walk {leg + 1} {(goOut ? "out" : "in")}, stamina {st0:0}: {(there ? "THERE" : stands ? "STANDS" : "30 s over")} after {i / 60f:0.0} s at {pl.transform.position.ToString("0.000")}, on the wall {wallFrames}, the mend {shutFrames}, frames he wanted over 1 m/s and did not move {slow}, longest {longest / 60f:0.0} s");
+                if (!stands)
+                {
+                    GateInput.Hold(Key.W, false);
+                    GateInput.Hold(Key.LeftShift, false);
+                    yield return Off();
+                    continue;
+                }
+                seen++;
+                foreach (string r in rows) Log($"STAND1 FRAME {leg + 1} {r}");
+                var held = pl.transform.position;
+                float look = O.Valley.Camera.Yaw;
+                GateInput.Hold(Key.W, false);
+                GateInput.Hold(Key.LeftShift, false);
+                StandProbe(pl, held, look);
+                StandMends(pl, held, look);
+                yield return Frames(5);
+                yield return StandOff(pl, held, look, 99, pts);
+            }
+            if (seen == 0) Log("STAND1: no stand came in these walks");
+        }
+        static string StandRow(Core.Walker pl, int i, Vector3 was, Vector3 now)
+        {
+            var b = Body;
+            return $"f {i}: W {pl.Move.y:0.0}, Shift asked {pl.Sprint}, run allowed {b.Sprinting}, sprint share {pl.SprintShare:0.00}, wanted {pl.FlatVelocity.magnitude:0.00} m/s, real {(now - was).magnitude * 60f:0.00}, up {(now.y - was.y) * 60f:0.00}, stamina {b.Stamina:0.0}{(b.Exhausted ? " EXHAUSTED" : "")}, slope along {b.SlopeDeg:0.0}, fall line {b.FallDeg:0.0}, share {b.SpeedShare:0.00}, refused {b.Refused}, scramble {b.Scramble}, hands {b.Hands}, sliding {b.Sliding}, grounded {pl.Grounded}, touches {pl.Controller.collisionFlags}, wall {Free.OnWall}, at {now.ToString("0.000")}";
+        }
+        // the walker off, the controller moved by hand from the very place: 60 steps, how far he comes
+        static float StandMove(CharacterController cc, Vector3 held, float yaw, float speed, float press, float dt)
+        {
+            cc.enabled = false;
+            cc.transform.position = held;
+            Physics.SyncTransforms();
+            cc.enabled = true;
+            var v = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * speed + Vector3.up * press;
+            int n = Mathf.RoundToInt(1f / dt);
+            for (int k = 0; k < n; k++) cc.Move(v * dt);
+            return Level(cc.transform.position - held).magnitude;
+        }
+        // the candidate mends: each acts only in a frame where the plain move took him under a tenth of the way he wanted
+        // way: 0 plain, 1 the same way again in small steps, 2 again with the slope limit at 75, 3 again from 5 cm up
+        static (float far, float rise, int fired) StandMend(CharacterController cc, Vector3 held, float yaw, float speed, float dt, int way, float small)
+        {
+            cc.enabled = false;
+            cc.transform.position = held;
+            Physics.SyncTransforms();
+            cc.enabled = true;
+            var flat = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * speed * dt;
+            var down = Vector3.up * -Mathf.Max(4f, speed * 1.2f) * dt;
+            float limit = cc.slopeLimit;
+            int n = Mathf.RoundToInt(1f / dt), fired = 0;
+            for (int k = 0; k < n; k++)
+            {
+                var was = cc.transform.position;
+                cc.Move(flat + down);
+                if (way == 0 || Level(cc.transform.position - was).magnitude > flat.magnitude * 0.1f) continue;
+                fired++;
+                if (way == 1)
+                {
+                    int parts = Mathf.CeilToInt(flat.magnitude / small);
+                    for (int i = 0; i < parts; i++) cc.Move((flat + down) / parts);
+                }
+                if (way == 2)
+                {
+                    cc.slopeLimit = 75f;
+                    cc.Move(flat + down);
+                    cc.slopeLimit = limit;
+                }
+                if (way == 3)
+                {
+                    cc.Move(Vector3.up * 0.05f);
+                    cc.Move(flat);
+                    cc.Move(down);
+                }
+            }
+            var d = cc.transform.position - held;
+            return (Level(d).magnitude, d.y, fired);
+        }
+        static void StandMends(Core.Walker pl, Vector3 held, float look)
+        {
+            var cc = pl.Controller;
+            pl.enabled = false;
+            var kinds = new[] { ("plain", 0, 0f), ("steps of 20 mm", 1, 0.02f), ("steps of 10 mm", 1, 0.01f), ("steps of 5 mm", 1, 0.005f), ("limit 75", 2, 0f), ("5 cm up", 3, 0f) };
+            Log($"STAND1 MEND at {held.ToString("0.000")}, look {look:0.0}, touching {Touching(cc)}");
+            foreach (var kind in kinds)
+            {
+                foreach (float fps in new[] { 60f, 30f })
+                {
+                    Log($"STAND1 MEND {kind.Item1}, {fps:0} frames a second, way off his look, m in 1 s (rise, frames it acted): " + string.Join(", ", new[] { -90f, -60f, -30f, -15f, 0f, 15f, 30f, 60f, 90f }.Select(a =>
+                    {
+                        var m = StandMend(cc, held, look + a, 2.6f, 1f / fps, kind.Item2, kind.Item3);
+                        return $"{a:0}: {m.far:0.00} ({m.rise:0.00}, {m.fired})";
+                    })));
+                }
+            }
+            pl.enabled = true;
+        }
+        static void StandProbe(Core.Walker pl, Vector3 held, float look)
+        {
+            var cc = pl.Controller;
+            pl.enabled = false;
+            float step = cc.stepOffset, limit = cc.slopeLimit, skin = cc.skinWidth, radius = cc.radius;
+            float dt = 1f / 60f;
+            float g = -4.3f;
+            Log($"STAND1 PROBE at {held.ToString("0.000")}, look {look:0.0}: height {cc.height:0.00}, radius {radius:0.00}, skin {skin:0.00}, step {step:0.00}, slope limit {limit:0}, touching {Touching(cc)}");
+            Log("STAND1 PROBE speed, m in 1 s: " + string.Join(", ", new[] { 0.3f, 0.6f, 1f, 1.3f, 1.6f, 2f, 2.3f, 2.6f, 3f, 4f }.Select(v => $"{v:0.0}: {StandMove(cc, held, look, v, g, dt):0.00}")));
+            Log("STAND1 PROBE way off his look at 2.6: " + string.Join(", ", new[] { -180f, -135f, -90f, -60f, -30f, -15f, -5f, 5f, 15f, 30f, 60f, 90f, 135f }.Select(a => $"{a:0}: {StandMove(cc, held, look + a, 2.6f, g, dt):0.00}")));
+            Log("STAND1 PROBE press down at 2.6: " + string.Join(", ", new[] { 0f, -0.5f, -1f, -2f, -3f, -4.3f, -6f }.Select(d => $"{d:0.0}: {StandMove(cc, held, look, 2.6f, d, dt):0.00}")));
+            Log("STAND1 PROBE frames a second at 2.6: " + string.Join(", ", new[] { 30f, 45f, 60f, 75f, 90f, 120f, 144f }.Select(f => $"{f:0}: {StandMove(cc, held, look, 2.6f, g, 1f / f):0.00}")));
+            var sb = new List<string>();
+            foreach (float s in new[] { 0f, 0.1f, 0.2f, 0.4f, 0.5f })
+            {
+                cc.stepOffset = s;
+                sb.Add($"{s:0.0}: {StandMove(cc, held, look, 2.6f, g, dt):0.00}");
+            }
+            cc.stepOffset = step;
+            Log("STAND1 PROBE step height at 2.6: " + string.Join(", ", sb));
+            sb.Clear();
+            foreach (float s in new[] { 30f, 45f, 65f, 75f, 89f })
+            {
+                cc.slopeLimit = s;
+                sb.Add($"{s:0}: {StandMove(cc, held, look, 2.6f, g, dt):0.00}");
+            }
+            cc.slopeLimit = limit;
+            Log("STAND1 PROBE slope limit at 2.6: " + string.Join(", ", sb));
+            cc.enabled = false;
+            cc.transform.position = held;
+            Physics.SyncTransforms();
+            cc.enabled = true;
+            var c = held + cc.center;
+            float half = cc.height * 0.5f - radius;
+            var near = Physics.OverlapCapsule(c - Vector3.up * half, c + Vector3.up * half, radius + 0.1f, ~0, QueryTriggerInteraction.Ignore).Where(o => o.transform.root != cc.transform.root && !Physics.GetIgnoreCollision(cc, o)).ToArray();
+            foreach (var o in near)
+            {
+                Physics.IgnoreCollision(cc, o, true);
+                float far = StandMove(cc, held, look, 2.6f, g, dt);
+                Physics.IgnoreCollision(cc, o, false);
+                Log($"STAND1 PROBE without {o.name} ({o.GetType().Name}{(o is MeshCollider mc && mc.convex ? ", convex" : "")}): {far:0.00} m in 1 s");
+            }
+            // the faces he leans on: a slightly fatter body, which way it is pushed out
+            var go = new GameObject("stand probe body");
+            var cap = go.AddComponent<CapsuleCollider>();
+            cap.height = cc.height + 0.12f;
+            cap.radius = radius + 0.06f;
+            foreach (var o in near)
+            {
+                bool hit = Physics.ComputePenetration(cap, c, Quaternion.identity, o, o.transform.position, o.transform.rotation, out var n, out float d);
+                Log($"STAND1 PROBE leans on {o.name}: {(hit ? $"pushed out {d:0.000} m along {n.ToString("0.00")}, that is {Vector3.Angle(n, Vector3.up):0} deg from straight up, {Vector3.SignedAngle(Quaternion.Euler(0f, look, 0f) * Vector3.forward, Level(n), Vector3.up):0} deg off his look" : "not within 6 cm")}");
+            }
+            Object.Destroy(go);
+            foreach (float a in new[] { 0f, -20f, 20f })
+            {
+                var dir = Quaternion.Euler(0f, look + a, 0f) * Vector3.forward;
+                var hits = Physics.CapsuleCastAll(c - Vector3.up * half, c + Vector3.up * half, radius - 0.01f, dir, 0.5f, ~0, QueryTriggerInteraction.Ignore).Where(h => h.collider.transform.root != cc.transform.root && !Physics.GetIgnoreCollision(cc, h.collider)).OrderBy(h => h.distance);
+                Log($"STAND1 PROBE cast {a:0} deg off: " + string.Join("; ", hits.Select(h => $"{h.collider.name} at {h.distance:0.000} m, face {Vector3.Angle(h.normal, Vector3.up):0} deg, touched {h.point.y - held.y:0.00} m over his feet")));
+            }
+            pl.enabled = true;
+        }
+        static IEnumerator StandOff(Core.Walker pl, Vector3 held, float look, int upTo, List<Vector3> pts)
+        {
+            string[] what = { "W and Shift", "W and Shift, stamina 5", "W", "W, stamina 0", "S", "A", "D", "W with a jump", "W, the view 45 deg left", "W, the view 45 deg right", "W and Shift, 30 frames a second", "W and Shift, 120 frames a second", "W and Shift, uneven frames", "left Ctrl, then W" };
+            for (int k = 0; k < what.Length && k < upTo; k++)
+            {
+                pl.Teleport(held, look);
+                O.Valley.Camera.ResetView(look + (k == 8 ? -45f : k == 9 ? 45f : 0f));
+                yield return Frames(3);
+                Body.Stamina = k == 1 ? 5f : k == 3 ? 0f : 60f;
+                Body.Exhausted = k == 3;
+                bool shift = k < 2 || k >= 10 && k <= 12;
+                var key = k == 4 ? Key.S : k == 5 ? Key.A : k == 6 ? Key.D : Key.W;
+                if (k == 10) Time.captureFramerate = 30;
+                if (k == 11) Time.captureFramerate = 120;
+                if (k == 13) yield return GateInput.Tap(Key.LeftCtrl);
+                GateInput.Hold(key, true);
+                if (shift) GateInput.Hold(Key.LeftShift, true);
+                if (k == 7) yield return GateInput.Tap(Key.Space);
+                float t = 0f, free = -1f, far = 0f, wantLow = 99f;
+                int f = 0;
+                while (t < 6f)
+                {
+                    if (k == 12) Time.captureFramerate = new[] { 60, 48, 75, 55, 90, 40 }[f % 6];
+                    f++;
+                    yield return Keyed(1);
+                    t += Time.deltaTime;
+                    far = (pl.transform.position - held).magnitude;
+                    if (t > 1f) wantLow = Mathf.Min(wantLow, pl.FlatVelocity.magnitude);
+                    if (far > 1f)
+                    {
+                        free = t;
+                        break;
+                    }
+                }
+                GateInput.Hold(key, false);
+                GateInput.Hold(Key.LeftShift, false);
+                Time.captureFramerate = 60;
+                Log($"STAND1 KEY {what[k]}: {(free >= 0f ? $"1 m off after {free:0.0} s" : $"STILL THERE after 6 s, {far:0.00} m")}, lowest wanted speed after the first second {(wantLow > 98f ? "-" : wantLow.ToString("0.00"))} m/s, stamina {Body.Stamina:0}, {Doing()}");
+                yield return Off();
+            }
+            if (pts == null) yield break;
+            // the whole way: held there 2 s with W and Shift, one key for a while, then on into the hull with W, with Shift and without
+            var hows = new[] { (Key.S, 0.5f, false), (Key.S, 1f, false), (Key.S, 2f, false), (Key.S, 1f, true), (Key.D, 1f, false), (Key.D, 1f, true), (Key.A, 1f, false) };
+            foreach (var how in hows)
+            {
+                pl.Teleport(held, look);
+                O.Valley.Camera.ResetView(look);
+                yield return Frames(3);
+                Body.Stamina = 60f;
+                Body.Exhausted = false;
+                GateInput.Hold(Key.W, true);
+                GateInput.Hold(Key.LeftShift, true);
+                yield return Keyed(120);
+                float stuck = (pl.transform.position - held).magnitude;
+                GateInput.Hold(Key.W, false);
+                GateInput.Hold(Key.LeftShift, false);
+                GateInput.Hold(how.Item1, true);
+                yield return Keyed(Mathf.RoundToInt(how.Item2 * 60f));
+                GateInput.Hold(how.Item1, false);
+                float back = (pl.transform.position - held).magnitude;
+                float hurt = fellHurt + tumbleHurt;
+                GateInput.Hold(Key.W, true);
+                if (how.Item3) GateInput.Hold(Key.LeftShift, true);
+                int wi = 0, i = 0;
+                for (int k = 1; k < pts.Count; k++) if (Level(pts[k] - pl.transform.position).magnitude < Level(pts[wi] - pl.transform.position).magnitude) wi = k;
+                bool there = false;
+                for (; i < 1200 && !there; i++)
+                {
+                    var p = pl.transform.position;
+                    while (wi < pts.Count - 1 && Level(pts[wi] - p).magnitude < 0.45f) wi++;
+                    var to = Level(pts[wi] - p);
+                    O.Valley.Camera.Yaw = Mathf.MoveTowardsAngle(O.Valley.Camera.Yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 4f);
+                    yield return Keyed(1);
+                    there = Level(pts[pts.Count - 1] - pl.transform.position).magnitude < 0.6f;
+                }
+                GateInput.Hold(Key.W, false);
+                GateInput.Hold(Key.LeftShift, false);
+                Log($"STAND1 ON {how.Item1} for {how.Item2:0.0} s, then W{(how.Item3 ? " and Shift" : "")} on his way: moved {stuck:0.00} m in the 2 s before, {back:0.00} m off after the key; {(there ? $"IN THE HULL after {i / 60f:0.0} s" : $"NOT there after 20 s, at {pl.transform.position.ToString("0.00")}")}, health lost {fellHurt + tumbleHurt - hurt:0}, {Doing()}");
+                yield return Off();
+            }
+        }
+        static float Firm(float x, float z) => ((Core.IFirmGround)O.Valley.Ground).FirmHeight(x, z);
+        static IEnumerator StandOpen(Core.Walker pl)
+        {
+            var mid = O.Valley.Player.transform.position;
+            var hull = CrashWatchRig.I.HullBodyAt;
+            var spots = new List<(Vector3 p, float yaw, float deg)>();
+            for (float r = 30f; r < 220f && spots.Count < 12; r += 6f)
+                for (float a = 0f; a < 360f && spots.Count < 12; a += 17f)
+                {
+                    var p = hull + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
+                    if (spots.Any(s => Level(s.p - p).magnitude < 20f)) continue;
+                    if (!O.Valley.Ground.Contains(p.x, p.z)) continue;
+                    const float d = 0.5f;
+                    var up = new Vector3(Firm(p.x + d, p.z) - Firm(p.x - d, p.z), 0f, Firm(p.x, p.z + d) - Firm(p.x, p.z - d));
+                    float yaw = Mathf.Atan2(up.x, up.z) * Mathf.Rad2Deg;
+                    var dir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                    float low = 99f, high = 0f;
+                    for (int k = 0; k < 8; k++)
+                    {
+                        var q = p + dir * k;
+                        var n = q + dir;
+                        float deg = Mathf.Atan(Firm(n.x, n.z) - Firm(q.x, q.z)) * Mathf.Rad2Deg;
+                        low = Mathf.Min(low, deg);
+                        high = Mathf.Max(high, deg);
+                    }
+                    if (low < 19f || high > 29f) continue;
+                    p.y = Firm(p.x, p.z);
+                    spots.Add((p, yaw, (low + high) * 0.5f));
+                }
+            Log($"STAND1 OPEN: {spots.Count} rises of 19 to 29 deg over 8 m, 30 m and more from the hull");
+            int stood = 0, walks = 0;
+            foreach (var s in spots)
+            {
+                foreach (float st in new[] { 60f, 17f, 6f })
+                {
+                    if (dead) yield break;
+                    O.Move.Place(s.p, s.yaw);
+                    O.Valley.Camera.ResetView(s.yaw);
+                    yield return Frames(40);
+                    Body.Stamina = st;
+                    Body.Exhausted = false;
+                    var from = pl.transform.position;
+                    var last = from;
+                    GateInput.Hold(Key.W, true);
+                    GateInput.Hold(Key.LeftShift, true);
+                    float wantLow = 99f, realLow = 99f, wantAtZero = -1f;
+                    int noMove = 0, longest = 0, gate = -1, i = 0;
+                    var win = new Queue<Vector3>();
+                    for (; i < 900; i++)
+                    {
+                        yield return Keyed(1);
+                        var q = pl.transform.position;
+                        float want = pl.FlatVelocity.magnitude;
+                        if (gate < 0 && Body.Exhausted) gate = i;
+                        if (i > 60)
+                        {
+                            wantLow = Mathf.Min(wantLow, want);
+                            if (gate >= 0 && i == gate + 60) wantAtZero = want;
+                        }
+                        win.Enqueue(q);
+                        if (win.Count > 60)
+                        {
+                            float real = Level(q - win.Dequeue()).magnitude;
+                            realLow = Mathf.Min(realLow, real);
+                        }
+                        if (want > 0.1f && (q - last).magnitude < 0.0005f) noMove++;
+                        else noMove = 0;
+                        longest = Mathf.Max(longest, noMove);
+                        last = q;
+                        if (Free.OnWall || Level(q - from).magnitude > 8f && gate >= 0 && i > gate + 120) break;
+                    }
+                    walks++;
+                    if (longest >= 60) stood++;
+                    GateInput.Hold(Key.W, false);
+                    GateInput.Hold(Key.LeftShift, false);
+                    Log($"STAND1 OPEN {s.deg:0} deg at {s.p.ToString("0.0")}, stamina {st:0}: {Level(last - from).magnitude:0.0} m in {i / 60f:0.0} s, worn out {(gate < 0 ? "never" : $"after {gate / 60f:0.0} s")}, lowest wanted {wantLow:0.00} m/s, wanted 1 s after worn out {wantAtZero:0.00}, least way in any 1 s {realLow:0.00} m, longest without moving {longest / 60f:0.00} s, {Doing()}");
+                    yield return Off();
+                }
+            }
+            Log($"STAND1 OPEN SUM seed {seed}: {stood} stands of 1 s or more in {walks} walks");
+        }
+    }
+}

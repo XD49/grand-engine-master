@@ -1,0 +1,88 @@
+STAND1 walk 1, stamina 28: THERE after 11.0 s at (-23.558, 14.865, -154.616), on the wall 367, the mend 20, frames he wanted over 1 m/s and did not move 1, longest 1.0 s
+STAND1 walk 2, stamina 17: THERE after 10.9 s at (-23.555, 14.855, -154.611), on the wall 363, the mend 20, frames he wanted over 1 m/s and did not move 1, longest 1.0 s
+STAND1 walk 3, stamina 14: THERE after 10.9 s at (-23.568, 14.849, -154.611), on the wall 366, the mend 20, frames he wanted over 1 m/s and did not move 1, longest 1.0 s
+STAND1 walk 4, stamina 20: THERE after 10.2 s at (-23.570, 14.849, -154.605), on the wall 325, the mend 0, frames he wanted over 1 m/s and did not move 1, longest 1.2 s
+STAND1 walk 5, stamina 100: THERE after 10.3 s at (-23.557, 14.854, -154.600), on the wall 329, the mend 0, frames he wanted over 1 m/s and did not move 2, longest 1.2 s
+STAND1 walk 6, stamina 60: THERE after 10.2 s at (-23.570, 14.848, -154.616), on the wall 327, the mend 0, frames he wanted over 1 m/s and did not move 1, longest 1.2 s
+STAND1 walk 7, stamina 28: THERE after 10.2 s at (-23.560, 14.852, -154.614), on the wall 327, the mend 0, frames he wanted over 1 m/s and did not move 2, longest 1.2 s
+STAND1 walk 8, stamina 17: THERE after 10.2 s at (-23.558, 14.853, -154.611), on the wall 327, the mend 0, frames he wanted over 1 m/s and did not move 1, longest 1.2 s
+STAND1 walk 9, stamina 14: THERE after 10.3 s at (-23.531, 14.863, -154.606), on the wall 327, the mend 0, frames he wanted over 1 m/s and did not move 3, longest 1.2 s
+STAND1 walk 10, stamina 20: THERE after 9.9 s at (-23.511, 14.869, -154.613), on the wall 307, the mend 0, frames he wanted over 1 m/s and did not move 4, longest 1.1 s
+STAND1 walk 11, stamina 100: THERE after 10.3 s at (-23.495, 14.874, -154.623), on the wall 329, the mend 0, frames he wanted over 1 m/s and did not move 5, longest 1.2 s
+STAND1 walk 12, stamina 60: THERE after 10.4 s at (-23.479, 14.879, -154.628), on the wall 329, the mend 0, frames he wanted over 1 m/s and did not move 6, longest 1.2 s
+STAND1 walk 13, stamina 28: THERE after 10.4 s at (-23.554, 14.854, -154.613), on the wall 336, the mend 0, frames he wanted over 1 m/s and did not move 2, longest 1.3 s
+STAND1 walk 14, stamina 17: THERE after 10.4 s at (-23.554, 14.854, -154.611), on the wall 336, the mend 0, frames he wanted over 1 m/s and did not move 2, longest 1.3 s
+STAND1 walk 15, stamina 14: THERE after 10.4 s at (-23.554, 14.854, -154.611), on the wall 336, the mend 0, frames he wanted over 1 m/s and did not move 2, longest 1.3 s
+STAND1 walk 16, stamina 20: THERE after 10.3 s at (-23.551, 14.855, -154.615), on the wall 329, the mend 0, frames he wanted over 1 m/s and did not move 3, longest 1.2 s
+STAND1 walk 17, stamina 100: THERE after 10.4 s at (-23.554, 14.854, -154.609), on the wall 336, the mend 0, frames he wanted over 1 m/s and did not move 2, longest 1.3 s
+STAND1 walk 18, stamina 60: THERE after 10.4 s at (-23.554, 14.854, -154.608), on the wall 336, the mend 0, frames he wanted over 1 m/s and did not move 2, longest 1.3 s
+STAND1 walk 19, stamina 28: THERE after 10.4 s at (-23.554, 14.854, -154.605), on the wall 336, the mend 0, frames he wanted over 1 m/s and did not move 2, longest 1.3 s
+STAND1 walk 20, stamina 17: THERE after 10.4 s at (-23.554, 14.854, -154.605), on the wall 336, the mend 0, frames he wanted over 1 m/s and did not move 2, longest 1.3 s
+STAND1 walk 21, stamina 14: THERE after 10.8 s at (-23.498, 14.873, -154.622), on the wall 358, the mend 21, frames he wanted over 1 m/s and did not move 6, longest 1.0 s
+STAND1 walk 22, stamina 20: THERE after 10.8 s at (-23.498, 14.873, -154.624), on the wall 358, the mend 22, frames he wanted over 1 m/s and did not move 6, longest 1.0 s
+STAND1 walk 23, stamina 100: THERE after 10.8 s at (-23.498, 14.873, -154.624), on the wall 358, the mend 22, frames he wanted over 1 m/s and did not move 6, longest 1.0 s
+STAND1 walk 24, stamina 60: THERE after 10.8 s at (-23.498, 14.873, -154.623), on the wall 358, the mend 22, frames he wanted over 1 m/s and did not move 6, longest 1.0 s
+STAND1 walk 25, stamina 28: THERE after 10.8 s at (-23.498, 14.873, -154.623), on the wall 358, the mend 22, frames he wanted over 1 m/s and did not move 6, longest 1.0 s
+STAND1 walk 26, stamina 17: THERE after 10.8 s at (-23.499, 14.873, -154.623), on the wall 358, the mend 22, frames he wanted over 1 m/s and did not move 6, longest 1.0 s
+STAND1 walk 27, stamina 14: THERE after 10.8 s at (-23.476, 14.880, -154.637), on the wall 358, the mend 22, frames he wanted over 1 m/s and did not move 7, longest 1.0 s
+STAND1 walk 28, stamina 20: THERE after 10.8 s at (-23.476, 14.880, -154.637), on the wall 358, the mend 22, frames he wanted over 1 m/s and did not move 7, longest 1.0 s
+STAND1 walk 29, stamina 100: THERE after 10.8 s at (-23.499, 14.873, -154.623), on the wall 358, the mend 22, frames he wanted over 1 m/s and did not move 6, longest 1.0 s
+STAND1 walk 30, stamina 60: THERE after 10.8 s at (-23.477, 14.879, -154.637), on the wall 358, the mend 22, frames he wanted over 1 m/s and did not move 7, longest 1.0 s
+STAND1 walk 31, stamina 28: THERE after 10.8 s at (-23.499, 14.873, -154.621), on the wall 358, the mend 21, frames he wanted over 1 m/s and did not move 6, longest 1.0 s
+STAND1 walk 32, stamina 17: THERE after 10.8 s at (-23.478, 14.879, -154.636), on the wall 358, the mend 21, frames he wanted over 1 m/s and did not move 7, longest 1.0 s
+STAND1 walk 33, stamina 14: THERE after 11.3 s at (-23.535, 14.860, -154.614), on the wall 338, the mend 42, frames he wanted over 1 m/s and did not move 4, longest 1.3 s
+STAND1 walk 34, stamina 20: THERE after 12.5 s at (-23.535, 14.861, -154.613), on the wall 337, the mend 38, frames he wanted over 1 m/s and did not move 4, longest 1.1 s
+STAND1 walk 35, stamina 100: THERE after 12.1 s at (-23.584, 14.844, -154.606), on the wall 396, the mend 33, frames he wanted over 1 m/s and did not move 1, longest 1.2 s
+STAND1 walk 36, stamina 60: THERE after 12.4 s at (-23.582, 14.844, -154.605), on the wall 413, the mend 35, frames he wanted over 1 m/s and did not move 1, longest 1.3 s
+STAND1 walk 37, stamina 28: THERE after 13.1 s at (-23.562, 14.852, -154.605), on the wall 457, the mend 57, frames he wanted over 1 m/s and did not move 3, longest 1.3 s
+STAND1 walk 38, stamina 17: THERE after 13.1 s at (-23.560, 14.853, -154.603), on the wall 457, the mend 57, frames he wanted over 1 m/s and did not move 3, longest 1.3 s
+STAND1 walk 39, stamina 14: THERE after 13.1 s at (-23.559, 14.853, -154.603), on the wall 460, the mend 58, frames he wanted over 1 m/s and did not move 3, longest 1.3 s
+STAND1 walk 40, stamina 20: THERE after 13.1 s at (-23.560, 14.853, -154.603), on the wall 457, the mend 57, frames he wanted over 1 m/s and did not move 3, longest 1.3 s
+STAND1 walk 41, stamina 100: THERE after 12.2 s at (-23.547, 14.857, -154.596), on the wall 400, the mend 32, frames he wanted over 1 m/s and did not move 4, longest 1.2 s
+STAND1 walk 42, stamina 60: THERE after 12.0 s at (-23.587, 14.837, -154.603), on the wall 398, the mend 32, frames he wanted over 1 m/s and did not move 1, longest 1.2 s
+STAND1 walk 43, stamina 28: THERE after 13.3 s at (-23.555, 14.855, -154.596), on the wall 469, the mend 59, frames he wanted over 1 m/s and did not move 3, longest 1.3 s
+STAND1 walk 44, stamina 17: THERE after 12.2 s at (-23.575, 14.848, -154.599), on the wall 402, the mend 35, frames he wanted over 1 m/s and did not move 2, longest 1.2 s
+STAND1 walk 45, stamina 14: THERE after 11.6 s at (-23.522, 14.864, -154.629), on the wall 366, the mend 45, frames he wanted over 1 m/s and did not move 6, longest 1.2 s
+STAND1 walk 46, stamina 20: THERE after 12.3 s at (-23.574, 14.848, -154.598), on the wall 412, the mend 35, frames he wanted over 1 m/s and did not move 2, longest 1.2 s
+STAND1 walk 47, stamina 100: THERE after 12.3 s at (-23.587, 14.837, -154.602), on the wall 412, the mend 35, frames he wanted over 1 m/s and did not move 1, longest 1.2 s
+STAND1 walk 48, stamina 60: THERE after 12.3 s at (-23.587, 14.837, -154.602), on the wall 412, the mend 35, frames he wanted over 1 m/s and did not move 1, longest 1.2 s
+STAND1: no stand came in these walks
+STAND1 OPEN: 12 rises of 19 to 29 deg over 8 m, 30 m and more from the hull
+STAND1 OPEN 25 deg at (10.0, 18.7, -140.6), stamina 60: 33.3 m in 15.0 s, worn out never, lowest wanted 1.15 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 1.16 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 25 deg at (10.0, 18.7, -140.6), stamina 17: 22.7 m in 11.9 s, worn out after 9.9 s, lowest wanted 1.15 m/s, wanted 1 s after worn out 1.98, least way in any 1 s 1.19 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 25 deg at (10.0, 18.7, -140.6), stamina 6: 7.6 m in 15.0 s, worn out after 3.5 s, lowest wanted 0.25 m/s, wanted 1 s after worn out 0.27, least way in any 1 s 0.26 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 25 deg at (-7.7, 18.8, -242.7), stamina 60: 25.4 m in 15.0 s, worn out never, lowest wanted 1.15 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 1.16 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 25 deg at (-7.7, 18.8, -242.7), stamina 17: 17.9 m in 11.9 s, worn out after 9.9 s, lowest wanted 1.15 m/s, wanted 1 s after worn out 1.31, least way in any 1 s 1.18 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 25 deg at (-7.7, 18.8, -242.7), stamina 6: 7.6 m in 15.0 s, worn out after 3.5 s, lowest wanted 0.25 m/s, wanted 1 s after worn out 0.26, least way in any 1 s 0.25 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 25 deg at (-44.5, 14.4, -326.8), stamina 60: 16.9 m in 15.0 s, worn out never, lowest wanted 0.77 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 0.85 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 25 deg at (-44.5, 14.4, -326.8), stamina 17: 12.2 m in 11.6 s, worn out after 9.6 s, lowest wanted 0.23 m/s, wanted 1 s after worn out 0.23, least way in any 1 s 0.23 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 25 deg at (-44.5, 14.4, -326.8), stamina 6: 7.7 m in 15.0 s, worn out after 3.5 s, lowest wanted 0.25 m/s, wanted 1 s after worn out 0.28, least way in any 1 s 0.26 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 22 deg at (7.9, 23.8, -331.3), stamina 60: 19.1 m in 15.0 s, worn out never, lowest wanted 1.09 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 1.11 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 22 deg at (7.9, 23.8, -331.3), stamina 17: 13.8 m in 11.8 s, worn out after 9.7 s, lowest wanted 0.27 m/s, wanted 1 s after worn out 0.27, least way in any 1 s 0.27 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 22 deg at (7.9, 23.8, -331.3), stamina 6: 8.0 m in 12.8 s, worn out after 3.6 s, lowest wanted 0.28 m/s, wanted 1 s after worn out 0.31, least way in any 1 s 0.29 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 22 deg at (161.9, 14.8, -137.8), stamina 60: 19.5 m in 15.0 s, worn out never, lowest wanted 1.12 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 1.13 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 22 deg at (161.9, 14.8, -137.8), stamina 17: 14.2 m in 11.8 s, worn out after 9.8 s, lowest wanted 0.27 m/s, wanted 1 s after worn out 0.27, least way in any 1 s 0.27 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 22 deg at (161.9, 14.8, -137.8), stamina 6: 8.0 m in 12.3 s, worn out after 3.6 s, lowest wanted 0.30 m/s, wanted 1 s after worn out 0.32, least way in any 1 s 0.31 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 24 deg at (-203.0, 11.3, -202.2), stamina 60: 17.1 m in 15.0 s, worn out never, lowest wanted 0.89 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 0.90 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 24 deg at (-203.0, 11.3, -202.2), stamina 17: 12.6 m in 11.7 s, worn out after 9.6 s, lowest wanted 0.22 m/s, wanted 1 s after worn out 0.23, least way in any 1 s 0.23 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 24 deg at (-203.0, 11.3, -202.2), stamina 6: 8.0 m in 14.4 s, worn out after 3.6 s, lowest wanted 0.26 m/s, wanted 1 s after worn out 0.29, least way in any 1 s 0.26 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 21 deg at (154.7, 21.4, -82.1), stamina 60: 21.9 m in 15.0 s, worn out never, lowest wanted 1.38 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 1.40 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 21 deg at (154.7, 21.4, -82.1), stamina 17: 15.1 m in 11.9 s, worn out after 9.9 s, lowest wanted 0.32 m/s, wanted 1 s after worn out 0.32, least way in any 1 s 0.32 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 21 deg at (154.7, 21.4, -82.1), stamina 6: 8.0 m in 12.0 s, worn out after 3.6 s, lowest wanted 0.31 m/s, wanted 1 s after worn out 0.32, least way in any 1 s 0.31 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 23 deg at (164.5, 15.8, -194.0), stamina 60: 18.3 m in 15.0 s, worn out never, lowest wanted 1.04 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 1.05 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 23 deg at (164.5, 15.8, -194.0), stamina 17: 13.2 m in 11.7 s, worn out after 9.7 s, lowest wanted 0.25 m/s, wanted 1 s after worn out 0.26, least way in any 1 s 0.25 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 23 deg at (164.5, 15.8, -194.0), stamina 6: 8.0 m in 13.9 s, worn out after 3.6 s, lowest wanted 0.28 m/s, wanted 1 s after worn out 0.30, least way in any 1 s 0.28 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 24 deg at (149.8, 15.8, -250.1), stamina 60: 17.6 m in 15.0 s, worn out never, lowest wanted 0.99 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 1.00 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 24 deg at (149.8, 15.8, -250.1), stamina 17: 12.6 m in 11.6 s, worn out after 9.6 s, lowest wanted 0.24 m/s, wanted 1 s after worn out 0.25, least way in any 1 s 0.25 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 24 deg at (149.8, 15.8, -250.1), stamina 6: 7.9 m in 15.0 s, worn out after 3.5 s, lowest wanted 0.26 m/s, wanted 1 s after worn out 0.28, least way in any 1 s 0.27 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 26 deg at (66.5, 16.3, -330.5), stamina 60: 16.4 m in 15.0 s, worn out never, lowest wanted 0.91 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 0.92 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 26 deg at (66.5, 16.3, -330.5), stamina 17: 11.7 m in 11.6 s, worn out after 9.5 s, lowest wanted 0.22 m/s, wanted 1 s after worn out 0.23, least way in any 1 s 0.23 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 26 deg at (66.5, 16.3, -330.5), stamina 6: 7.4 m in 15.0 s, worn out after 3.5 s, lowest wanted 0.24 m/s, wanted 1 s after worn out 0.27, least way in any 1 s 0.25 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 27 deg at (118.4, 17.0, -300.8), stamina 60: 16.3 m in 15.0 s, worn out never, lowest wanted 0.92 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 0.93 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 27 deg at (118.4, 17.0, -300.8), stamina 17: 11.6 m in 11.5 s, worn out after 9.5 s, lowest wanted 0.22 m/s, wanted 1 s after worn out 0.23, least way in any 1 s 0.23 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 27 deg at (118.4, 17.0, -300.8), stamina 6: 7.4 m in 15.0 s, worn out after 3.5 s, lowest wanted 0.25 m/s, wanted 1 s after worn out 0.26, least way in any 1 s 0.25 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 22 deg at (-106.3, 10.6, -340.4), stamina 60: 18.4 m in 15.0 s, worn out never, lowest wanted 1.04 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 1.06 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 22 deg at (-106.3, 10.6, -340.4), stamina 17: 13.2 m in 11.7 s, worn out after 9.7 s, lowest wanted 0.25 m/s, wanted 1 s after worn out 0.26, least way in any 1 s 0.26 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 22 deg at (-106.3, 10.6, -340.4), stamina 6: 8.0 m in 13.7 s, worn out after 3.6 s, lowest wanted 0.27 m/s, wanted 1 s after worn out 0.29, least way in any 1 s 0.28 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN SUM seed 1: 0 stands of 1 s or more in 36 walks
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 
