@@ -1271,3 +1271,16 @@ The Checker's notes, added to mend 9b's weak points:
 - SwarmLeave steers or takes out a machine only in Mode.Run (not one with a stick, not one hunting). 9b does not ask that. By reading only; no case after midnight is known.
 - Not shown: a clear night or a day, where he could really see one walk away. The run's fog was 100 % from 30 m.
 - Small: in join 12 the good file's result line carries the tag "join10" (the run was on join 12).
+
+The seed 1 round on the merge (18c44119d), batch, files join13_*.txt, join13_exception_counts.txt: 0 in all seven logs:
+| gate | result |
+|---|---|
+| first black | PASS, 4 ok |
+| death, restart, thaw, raid (cw36 + cw29) | PASS, 78 ok |
+| night (cw34) | PASS, 7 ok. Check 7 was GREEN in this one run: stuck 0 times on the first walk. The fault at the hull's mouth comes on some runs only (join 11: stuck once). It is not mended. |
+| rifle (cw38) | PASS, 20 ok |
+| sound (cw39) | PASS, 20 ok |
+| gaps (cw44) | PASS, 4 ok |
+| axe + the walk-off (cw19) | PASS, 22 ok |
+
+Not a quiet round. HANG-PORT-1 (53f9a9a6b) stays out: Coder 6 asked, seed 2 stands still more often with it; the Lead rules.
