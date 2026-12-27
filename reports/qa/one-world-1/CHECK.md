@@ -1,4 +1,56 @@
-# Check: ONE-WORLD-1, join 10: mend 9 and the red band on the play branch (Coder 3)
+# Check: ONE-WORLD-1, mend 9b (walked-off machines, 40 m and out of his picture), and joins 11 and 12 (Coder 3)
+
+**Mend 9b: PASS WITH NOTES. On seed 1 no machine went nearer than 40 m or in his picture. The code has one more way out, at 150 m, that also counts in his picture.**
+**Joins 11 and 12: PASS WITH NOTES. Both are clean. The night gate is red on the known sticking at the hull's mouth.**
+
+Checked at `9084a5095` (`survival/sleeper-1-mend9b`) and `bdc570eb2` (`survival/sleeper-1`), 27 December, park read to add 497. I read the game code change, both page parts, the walk-off lines of the three `mend9b` runs, the result and band lines of the joins, and the raid's own rule `SwarmLeave.cs`. There are no pictures. I ran no Unity.
+
+**Mend 9b**
+
+1. **A machine 150 m off is taken out even if it is in his picture.** The page says so in the rule.
+   - The Lead's words were "out of his picture AND at least 40 m away". The 150 m comes from the raid's rule, which does the same.
+   - In fog he cannot see it. On a clear day he could see it vanish. No run shows this case.
+2. **The rule stood the test in one kind of night only.** The fog in the run was 100 % from 30 m. So no run shows a machine he could really see walk away and stay.
+3. **Two parts of the raid's rule are not copied.** The page names the first and not the second.
+   - It asks one player only.
+   - The raid's rule does not take out or steer a machine that is not simply walking, such as one that carries a stick. 9b asks nothing about that. By reading only, and I know of no case where it happens after midnight.
+4. **Only the axe gate ran on it, on top of join 11.** The rest of the seed 1 round is owed on the merge. A trial merge with `bdc570eb2` clashes only in the page.
+5. **Not run, as the page says:** rock in the way, marks dropped at a raid's start, the map's move near a sleeper.
+
+**My point on `SeesAt` is closed for 9b.** The new rule reads no fog and no far plane, and nothing in the game calls `SeesAt` any more. The log I asked for is not needed.
+
+**Holds up**
+
+- The 40 m limit was tested. The machines were 28 to 32 m off with his camera turned away for the first 2 s, and none was taken.
+- The picture limit was tested. His camera was on them for the next 22 s while they walked out past 40 m, and none was taken.
+- They went 24.0 s after the walk-off, when the camera turned away, 69.3, 72.7 and 73.5 m off.
+- None stood still, each was farther than at the start, and no kill was counted.
+- With the mend off, all three are still in the world after 90 s and one stood for 45.7 s.
+- The swarm's own role code leaves a machine alone once it is marked as leaving, so nothing else steers it.
+- When the marks are dropped, the leaving state is taken back too.
+- The red first try is kept, and its cause is right: they began 45 to 48 m off and out of his picture.
+
+**Joins 11 and 12**
+
+6. **The night gate is red on seed 1, check 7:** he stuck once at (-21.2, -153.5). This is the hull's mouth fault, which the Lead wants mended before first play. The other six checks are ok.
+7. **The band is still not proved on a screen.** That look is the Lead's.
+8. **Only the loader's gate ran on join 12.** The game code change since `487ea075c` is `CrashWatchSheet.cs` alone, and it is the same file I passed at `053e49364`. So I ask for no more runs for it.
+9. **The good file's result line says "join10".** The words of the band line are the new ones, so the run is on join 12 as its count file says. Only the tag is old.
+
+The band's lines are right in all four runs, and the one with the band off is red as wanted.
+
+**Not proved:** 9b on a clear day; 9b in the other gates; any seed but 1; a quiet PC.
+
+**For the Lead**
+
+- 9b may go on the play branch, with the seed 1 round on the merge.
+- Is the 150 m way out, also in his picture, right for the patrol as it is for the raid? If not, it is one condition to take out.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, join 10: mend 9 and the red band on the play branch (Coder 3)
 
 **PASS WITH NOTES. The join is clean and the page tells what the ten files say. The band is still unproved on a screen, and one cause named for the open note on mend 9 does not fit the drawing code.**
 
