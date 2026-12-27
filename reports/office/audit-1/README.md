@@ -87,6 +87,8 @@ None of these is safe to delete until the gates that name them are changed.
 
 ## 2. Files safe to delete
 
+> **Corrected 27 Dec by OFFICE-AUDIT-2** (`reports/office/audit-2/README.md`). The director keeps the playground, so `Playground/Editor` is out of set B. Set B is replaced by audit-2's five steps, which are scene by scene and each compile-proved. `CrashWatch/Editor/CwBlackStart.cs` was wrongly in set B: it is an `[InitializeOnLoad]` hook the world's own Play start needs. **Do not delete it.**
+
 For every item below, all of this holds:
 - (a) nothing reached by the world or by any gate of it names the file;
 - (b) it has no scene-load boot that acts in Survival_Loop;
