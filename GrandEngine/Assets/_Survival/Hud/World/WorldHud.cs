@@ -252,6 +252,13 @@ namespace GE.Survival.Hud
         {
             var s = hud.State;
             if (GE.Survival.CrashWatch.CrashWatchDeath.Down) return; // ONE-WORLD-1 (Coder 3, the Lead 12-25): no prompt beside the death line
+            // first of all: F takes the rifle by reach alone, whatever he aims at
+            if (patrol && patrol.RifleInReach())
+            {
+                Say(s, "F", "take the rifle");
+                s.PromptAt = OnScreen(patrol.RifleAt + Vector3.up * 0.2f);
+                return;
+            }
             foreach (var z in SwarmSleeper.All)
             {
                 if (!z || !z.Aimed || z.Taken) continue;
@@ -314,7 +321,7 @@ namespace GE.Survival.Hud
                 return;
             }
             string what = $"{a.Name}, {WoodFireRig.State(a)}";
-            bool take = bag.OneHand(a, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(a)) || fire.CanTake(a, out _);
+            bool take = fire.Dragged == null && (bag.OneHand(a, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(a)) || fire.CanTake(a, out _)); // ONE-WORLD-1 (the Lead 12-26): no take prompt while he drags a tree; F only answers "Q lets the tree go" then
             Say(s, take ? "F" : null, take ? "take " + what : what);
             s.PromptAt = OnScreen((a.A + a.B) * 0.5f);
         }

@@ -1,0 +1,31 @@
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === SLEEPER-FIX-1, seed 1: the six faults of the director's first play. FORCED: kept alive and warm, set down by teleport ===
+CWPROBE   ok   1: the camp's rock bank by the start fire does not stand (1 made by the camp, 0 standing, taken out 1 times)
+CWPROBE still fix1_seed1_1_no_rock_bank: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+CWPROBE   ok   6: the start line begins by day: the clock reads 12:03 a few seconds after the start (switch 12)
+CWPROBE   before the new start: 70 cover rocks, 3 sleepers; he stands 1.33 m from the start place of the first lay
+CWPROBE   set on his start place: 0.00 m from it
+CWPROBE   ok   6: after a new start (FORCED: the gate's Relay; the key itself was not pressed) the clock reads 12:01, not 20:00
+CWPROBE   ok   7: a new start leaves the wreck as it lay: turned 15.0 degrees (before 15.0), moved 0.000 m; the wood pile 0.000 m, his hull place 0.000 m (1 lays took the first lay's turn)
+CWPROBE   ok   7: a new start gives the same world: the wake spot moved 0.00 m (the start place 0.00 m, the start fire 0.00 m), the sleepers at most 0.00 m (3 for 3), cover rocks 70 for 70
+CWPROBE   ok   5: 83 s after waking, 40 m from sleeper 1: the first patrol is HELD (1 held, made at -1 s, 0 alive, the map went to a sleeper 1 times)
+CWPROBE   ok   3: FORCED: the cold rule made to give NaN for 3 frames (as a bad reading does; warmth 77.0 before): after it the warmth reads 77.0, the frost 77.0, the legs 77.0; ColdBody refused 3 reading(s), the red line counted 3. The NaN never reaches the warmth, so no black frame (the body's rule: zero rule True, health True, the component on True, held False, dying False, felt -7.9, rate 0.000)
+CWPROBE   ok   5: back at the crash the held patrol is made: 3 of 3, 83 s after waking
+CWPROBE   ok   4: an ammo box at each sleeper (3 boxes, 3 sleepers); sleeper 1's holds 10 rifle magazines (full 10), switch ON
+CWPROBE still fix1_seed1_4_ammo_box: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+CWPROBE   ok   4: the box stands on the snow, not under it (0 cm from the surface; 0.35 m of snow lies there)
+CWPROBE   ok   4: 0.8 m from the box with 0 spare of 6: the spares rose one by one 6 times (0.40-0.42 s apart, beat 0.4) to 6 and stopped; the box has 4 left
+CWPROBE   ok   4: spares emptied again: he gets the last 4 (of 4); the box ends at 0 and stands open
+CWPROBE   ok   4: the empty box gives nothing: 0 spare after 2 s by it, 1 dry click on stepping up
+CWPROBE   note: the box's reach is 1.4 m; he stood 2.0 m off for the last line of this part
+CWPROBE   ok   2: the cover rocks are on the swarm's map (70 of 70 rocks)
+CWPROBE   the test rock: CoverRock_A, 241 m from the wake spot (the largest of 70)
+CWPROBE still fix1_seed1_2_round_the_rock: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+CWPROBE   fix ON : 6 machines set 32 m from him, straight through CoverRock_A (8.1 x 8.2 m, 5.4 m high); 30 s: frames with a body inside the rock 0, bodies that were ever inside 0, within 4 m of him at the end 6, the nearest came to 0.3 m
+CWPROBE still fix1_seed1_2_control_through_the_rock: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+CWPROBE   fix OFF: 6 machines set 32 m from him, straight through CoverRock_A (8.1 x 8.2 m, 5.4 m high); 30 s: frames with a body inside the rock 331, bodies that were ever inside 6, within 4 m of him at the end 6, the nearest came to 0.4 m
+CWPROBE   ok   2: with the fix no machine was ever inside the rock (0 frames) and 6 of 6 reached him round it
+CWPROBE   ok   2: the control sees the old fault: with the fix off 6 of 6 bodies went through the rock (331 frames)
+CWPROBE   note (measured, not a check): OneRig.StartOver, the call Alt+R makes: a new start laid NO within 15 s; the clock went from 13:41 to 08:57; he moved 0.0 m
+CWPROBE RESULT cw31 seed 1: PASS
+CWPROBE seed 1 done, exit 0

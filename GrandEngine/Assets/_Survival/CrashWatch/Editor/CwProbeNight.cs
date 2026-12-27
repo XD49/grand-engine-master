@@ -17,10 +17,10 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static partial class CwProbe
     {
         static bool Cw34 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw34") >= 0;
-        static bool walk34Ok; static int locks34, founds34, lost34; static string gaze34Log = ""; static GazeRig gaze34; static float start34Hour = -1f; static string start34Face = "";
+        static bool walk34Ok; static int walkStuck34, locks34, founds34, lost34; static string gaze34Log = ""; static GazeRig gaze34; static float start34Hour = -1f; static string start34Face = "";
         static IEnumerator Walk34(CrashWatchRig r, Vector3 goal, float yawAtEnd)
         {
-            walk34Ok = false; locks34 = founds34 = lost34 = 0; gaze34Log = "";
+            walk34Ok = false; walkStuck34 = 0; locks34 = founds34 = lost34 = 0; gaze34Log = "";
             { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig) && Time.time - t < 60f) yield return null; }
             { float t = Time.time; gaze34 = GazeRig.I; while ((gaze34 == null || !gaze34.Ready) && Time.time - t < 60f) { gaze34 = GazeRig.I; yield return null; } }
             var pl = O.Valley.Player.transform; var cb = Object.FindAnyObjectByType<ColdBody>(); var pat = CrashWatchPatrol.I;
@@ -46,7 +46,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var aim = goal; if (way != null) { while (k < way.Count && Flat(way[k] - me).magnitude < 0.4f) k++; if (k < way.Count && dg > 1.3f) aim = way[k]; }
                 var dd = Flat(aim - me); if (T.Camera && dd.magnitude > 0.05f) { T.Camera.Yaw = Mathf.Atan2(dd.x, dd.z) * Mathf.Rad2Deg; T.Camera.Pitch = 12f; }
                 In5.Hold(Key.W, true); In5.Hold(Key.LeftShift, dg > 1.5f); In5.Hold(Key.D, Time.time < sideUntil);
-                if (Time.time - progT > 2.5f) { if (Flat(me - progAt).magnitude < 0.3f) { stuck++; sideUntil = Time.time + 0.9f; if (way != null && k < way.Count - 1) k++; Say($"  {O.Clock.Face}  he is STUCK on the way to the hull at ({me.x:0.0}, {me.z:0.0}), {dg:0.0} m to go; {Why34(pl, aim)}"); } progT = Time.time; progAt = me; }
+                if (Time.time - progT > 2.5f) { if (Flat(me - progAt).magnitude < 0.3f) { stuck++; walkStuck34++; sideUntil = Time.time + 0.9f; if (way != null && k < way.Count - 1) k++; Say($"  {O.Clock.Face}  he is STUCK on the way to the hull at ({me.x:0.0}, {me.z:0.0}), {dg:0.0} m to go; {Why34(pl, aim)}"); } progT = Time.time; progAt = me; }
                 In5.Tick(); yield return null;
             }
             In5.Hold(Key.W, false); In5.Hold(Key.LeftShift, false); In5.Hold(Key.D, false); In5.Tick(); yield return null; In5.End();
@@ -115,6 +115,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Ck(helped == 0 && moved == 0, $"4: the probe never had to put him at his place (helped {helped}, put back {moved})");
             Ck(fed > 0 && missed == 0, $"5: he fed the fire from the pile by himself ({fed} pieces, {missed} missed)");
             { float hm = O.Clock.HourNow; Ck(hm >= 6.5f && hm < 12f, $"6: the night ran to the morning (the clock reads {O.Clock.Face} at the end; a night cut short by the run's time limit is red)"); }
+            Ck(walkStuck34 == 0, $"7: he never sticks on the first walk into the hull (stuck {walkStuck34} times; the Lead, 12-27: this hid behind a PASS)");
             Say($"  not a check, for the reader: stuck on the trips {stuck} times");
             Say($"RESULT cw34 seed {T.Seed}: {(fails == 0 ? "PASS" : fails + " FAILED")}");
             return fails == 0 ? 0 : 1;

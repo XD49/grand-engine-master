@@ -61,9 +61,9 @@ namespace GE.Survival.Loop
             mix.RifleOn = true; if (!RifleOut) mix.StowKeepUntil = Mathf.Max(mix.StowKeepUntil, Time.time + 0.3f);
 
             var kb = Keyboard.current; bool keys = kb != null && Rig.Input && Rig.Input.enabled;
-            bool onFeet = Rig.Player.Grounded && !mix.Climbing && !mix.ClimbExiting && !(Rig.Free && Rig.Free.OnWall) && !mix.Dead;
+            bool onFeet = Rig.Player.Grounded && !Rig.Player.Swimming && !mix.Climbing && !mix.ClimbExiting && !(Rig.Free && Rig.Free.OnWall) && !mix.Dead;
             if (keys && onFeet && kb.leftCtrlKey.wasPressedThisFrame && Rig.Player.Move.sqrMagnitude < 0.04f) { mix.Crouched = !mix.Crouched; CrouchToggles++; }
-            if (mix.Crouched && (mix.Climbing || mix.Dead || (Rig.Free && Rig.Free.OnWall) || (keys && kb.spaceKey.wasPressedThisFrame))) mix.Crouched = false; // a jump or a climb: he stands
+            if (mix.Crouched && (Rig.Player.Swimming || mix.Climbing || mix.Dead || (Rig.Free && Rig.Free.OnWall) || (keys && kb.spaceKey.wasPressedThisFrame))) mix.Crouched = false; // a jump or a climb: he stands
         }
 
         void LateUpdate()

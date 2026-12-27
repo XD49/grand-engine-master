@@ -4,6 +4,79 @@ State: both cuts are on two-handed Mixamo clips and pass the test. The Lead watc
 
 ## Weak points first
 
+### Round 4 (26 December): the enemy beside a far tree, the slide looks behind him, rebased on Coder 3's tip
+
+Branch `survival/axe-mix-1-r3` = `survival/sleeper-1` at `fbb1c412a` + round 3 + this round. Lines: `axe_world_gate_lines.txt` (usual stand, GATE PASSED), `axe_world_gate_lines_near_stand.txt` (asked 0.6 m, GATE PASSED), `gun_bench_gate_lines.txt`.
+
+Weak points of this round first:
+
+1. **In the crash world the axe hurts no enemy at all.** The gun rig is switched off whenever the axe is in his hand (`CrashWatchPatrol`), so its enemy test never runs there. That is older than this job and not mine. So the Checker's bug (an enemy in the arc, the crosshair on a far tree, no swing) could only happen on the gun bench, where the gun rig's own axe frame is live. Whether the axe should hurt enemies in the one world is not decided here.
+2. **The mend is proved on the gun bench only.** New step 5d in the gun bench's gate: tree 2.30 m off (reach 1.50), an enemy 1.36 m off in the arc: 1 swing started, 1 taken by the enemy, the press held back in 0 frames, no blow on the tree. With the mend taken out the same step is red: 0 swings, the press held back in 90 frames.
+3. **The gun bench's gate is red on four other lines**: no rifle shot heard, the Alt+M ammo line, the Alt+R rush line, and an "index out of range" exception at its end. The same four are red on Coder 3's bare tip without my change, so they are older. None is about the axe. They are for the gun bench's owner.
+4. **I changed two lines in `Loop/GunPlay/LoopGun.cs`**, which is not my file: it hands the dig rig one question ("is an enemy in the axe's arc now?"). And `Loop/Editor/GunPlayTools.cs` got step 5d.
+5. **The slide's look behind is asked of the rule, not walked.** Three checks call the rule at three places: level ground (0.70 m of 0.7 free), a place where the ground is 79 cm lower 0.6 m behind him (0.30 m free, "an edge"), and 1.0 m in front of a flaming piece of the hull fire (0.40 m free, "a fire"). No cut was made with an edge or a fire at his back.
+6. **An edge means the ground's own height.** A drop off a rock, a wreck or a built floor is not seen. Limit: 50 cm lower. He is kept 50 cm from a flame. Embers and hot wood do not stop him. Both numbers are mine.
+7. **When the slide is cut short, or a wall stops him, the head misses the wood again and the blow still counts** (the Lead's ruling: the blow counts). Not mended; I see no way to mend it without moving him the other way or refusing the blow.
+8. **Padcarry and the sleeper gate are red on Coder 3's tip itself**, the same lines with and without my code (run on the bare tip: `survival/trail-pack-2`). Padcarry: the log's end is not aimed ("EndAimed False") and 3 strikes split nothing; it is green on `18079f1c6` and still red with the hull camera's room rule switched off, and the axe's files are the same on both. So it came in with the tip's newer work, not with the axe or the camera. Sleeper: seven rifle lines (the rifle now lies in the hull and his hands are empty at the start). Both are for Coder 3.
+9. **The old Loop gate** (`loop_gate_lines_round4.txt`) ends red on the same lines as on round 3 (hands only, fog, stick on the snow top, the old swing line, soft rim, the catch lines, cobbles, timeout), and one fewer (the twig set down). Nothing new.
+10. The 0.7 m cap is the Lead's pick while the director is away (26 December). It is the director's number to change: `standBackMaxM` in `Loop/LoopSwing.cs`.
+
+After the Checker's check (main d9f2d9816) and Coder 4's report:
+
+11. **The old Loop gate's axe line is green again, by a change to the gate, not to the game.** It was red since the reach went from 2.6 to 1.5 m: the gate's walk stops up to 0.8 m short of its stand, so he stood up to 1.9 m from the tree and no swing started (he said "too far" every frame). `LoopScene/Editor/LoopGate.cs` now closes in to 1.2 m first and prints where he stands: 1.16 m, 4 contacts, the tree falls, 3 of 3 at the hit pose (`loop_gate_lines_round4.txt`). I did not print the distance in a red run, so "up to 1.9 m" is from reading the walk, not measured. The gate's other reds are as before.
+12. **At the fire the two runs differ**: 0.40 m free in the usual run, 0.00 m in the near-stand run (the flame search found another spot). Both stop short of the flame.
+13. The logs asked for are on the branch now: `bare_tip_padcarry_lines.txt`, `bare_tip_sleeper_lines.txt`, `round4_padcarry_lines.txt`, `round4_sleeper_lines.txt`, `gun_bench_gate_lines_mend_out.txt` (5d red), `bare_tip_gun_bench_gate_lines.txt`. The bare tip's padcarry run has one more red than mine (the wind switch line), in that run only.
+14. Coder 3 (26 December): the sleeper gate's rifle reds are because the rifle now lies at the hull's mouth and his hands start empty; the gate must take the rifle first. Not mended here; whose gate that is to mend is the Lead's word.
+
+What changed: `LoopScene/Editor/LoopGate.cs` (the gate's stand at the tree), `Dig2/Dig2Rig.cs` (the far-wood rule waits for "nothing else to hit"), `Loop/GunPlay/LoopGun.cs` (answers that), `FireScene/WoodAxe.cs` (`FlameAt`), `Loop/LoopSwing.cs` (`BackFree`, `backDropM`, `backFlameM`), the two gates.
+
+### Round 3: the Lead's three rulings of 12-25 (too near, quiet outside the reach, the overhead feet)
+
+Weak points of this round first:
+
+A. **The slide's cap is 0.7 m, not the "about 0.4 m" of the ruling.** With 0.4 m the first blow from the nearest stand is 34 cm off the wood (40 cm tree, run with the cap set to 0.4). The nearest he can stand is 0.31 to 0.36 m from the drawn bark, and the clip's blow lands 1.0 m from it, so the first swing needs up to 0.69 m. It is one number, `standBackMaxM` in Loop/LoopSwing.cs. The slide runs over the wind-up; how fast that looks is not judged here, and no film was made.
+B. **On the 40 cm tree the axe's head is inside the drawn trunk away from the hit: 51 to 57 frames in 24 blows, also from a good stand.** The gate line is red there. I think the sideways arc meets the side of a fat trunk before it reaches the aimed point on the front; that is not proved. On the 20 cm tree it is 0 frames from the usual stand; the two sliding runs in the file show 0 and 2 frames (I wrote "1 to 3" first, from earlier runs not in the file). This line now uses the drawn radius (the Checker's note 5); with the old half radius it read 0.
+C. **An enemy beside a far tree: a real bug by the code (the Checker, check 6dd5f3665).** The dig rig asks "wood too far" first (Dig2Rig.cs:406), the axe's test looks 30 m far, and the gun rig's enemy test (LoopGun.cs, not my file) comes only later. So an enemy in the axe's arc with the crosshair past him on a tree within 30 m means no swing at all. Not run, not mended; the Lead has it as open before the merge.
+C2. **The slide does not look behind him.** It does not look for an edge, a fire or anything else at his back; the gate ran on one flat spot.
+C3. **With something solid behind him the slide stops short** (it goes through the character's own collision), and then the head should miss again while the blow still counts. That is the Checker's reading of the code and mine; not run.
+D. A second line had to be silenced too: "nothing to cut there" with the refusal sound, from Loop/LoopCraft.cs (a press that starts no swing). It stays for a press at something that is not wood.
+E. The asked stands 0.6, 0.9 and 1.3 m became 0.56 to 0.73, 0.73 and 1.16 m: he cannot get nearer than his body and the trunk allow, and the walk stops a little early. On the 40 cm tree "0.6" and "0.9" are the same place (0.71 and 0.73 m).
+F. In the runs asked at 1.3 m the overhead part is red: that stand is outside the lying wood's reach, so no blow is made. It is the test's stand, not a fault. The overhead cut from too near was not changed (its head was on the wood from 0.68 m on in the old sweep).
+G. The overhead feet: the cause is found only in part (below).
+H. The old Loop gate, padcarry and the sleeper gate were not run again on this round's code. No films or stills of this round.
+
+What changed:
+- Dig2/Dig2Rig.cs (not my file; the Lead's word): a new hook `AxeWoodTooFar`. With the axe out and the hook true, a press starts no swing: no air swing, no words, no sound.
+- FireScene/WoodAxe.cs: `WoodTooFar()`: he has no wood in reach and the crosshair lies straight on a standing tree, or on a lying piece the axe could cut.
+- Loop/LoopCraft.cs: "nothing to cut there" is not said for such a press.
+- Loop/LoopSwing.cs: a sideways swing begun nearer than 1.0 m from the drawn bark (`sideStandM`) moves him back to it over the wind-up, through the character's own collision (no jump through things), at most `standBackMaxM`.
+- Loop/Editor/AxeWorldGate.cs: the two "outside the reach" lines now also need no swing started, no new line on the screen, no refusal sound; the tree's size and the slide's cap can be set; the trunk line uses the drawn radius; a feet line.
+
+Too near, the head to the wood in the frame of every hit (limit 10 cm; axe_too_near_tree_series.txt):
+
+| tree (drawn) | he stood, from the middle / from the bark | he went back | head to wood, furthest | blows |
+|---|---|---|---|---|
+| 20 cm (40) | 0.56 / 0.36 m | 0.64 m | 7 cm | 6 of 6 |
+| 20 cm (40) | 0.73 / 0.53 m | 0.47 m | 7 cm | 6 of 6 |
+| 20 cm (40) | 1.16 / 0.96 m | 0.04 m | 0 cm | 6 of 6 |
+| 40 cm (80) | 0.71 / 0.31 m | 0.69 m | 0 cm | 24 of 24 |
+| 40 cm (80) | 0.73 / 0.33 m | 0.67 m | 8 cm | 24 of 24 |
+| 40 cm (80) | 1.16 / 0.76 m | 0.24 m | 0 cm | 24 of 24 |
+| 40 cm (80), cap 0.4 m | 0.71 / 0.31 m | 0.69 m over the blows | 34 cm | 24 of 24 |
+
+Before the slide the same stands gave 24 to 44 cm (20 cm tree). The blow counts and the tree's fall are unchanged.
+
+Outside the reach (both lines green in the main file): at 1.58 m from the tree and with his chest 1.53 m from the log's bark, 3 s of the cut held start 0 swings, put no new line on the screen and play no refusal sound; the dig rig held the press back in 90 frames.
+
+The overhead feet (32 x 32 cm against 15 x 7):
+- The box in the gate is drawn along the world's axes round the feet's world places. So it grows when he turns, and it reads differently by which way he happens to face. It is a poor measure and I had not said so.
+- His body's own place does not move in the overhead cut: 0 x 0 cm.
+- Against his body the left foot moves 17 cm sideways, 8 cm forward and back, 3 cm up; furthest 18 cm, after the fourth blow. That is the clip's own step.
+- So the rest of the 31 cm is his body turning on the spot with the feet carried round. I think it turns to the next cut point after a round comes off; that is not proved.
+- The big box shows only when he stands 0.8 to 0.9 m from the log (also on the old reach: 33 and 32 cm at 0.81 and 0.90 m, 12 to 17 cm elsewhere). One run gave 32 x 32; four others at the same stand gave about 31 x 10. I do not know why that one differs.
+
+### Rounds 1 and 2 (as checked)
+
 0. The reach, by the Lead's ruling of 12-25 ("a blow counts only where the head lands within 10 cm of the wood"; no arm stretching, no step-in). Changed in FireScene/WoodAxe.cs:
 
 | | old | new | how it is measured |

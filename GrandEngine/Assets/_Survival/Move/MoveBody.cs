@@ -35,7 +35,8 @@ namespace GE.Survival.Move
         public bool NearFire;             // the refill runs faster (read only)
         float fallTop = float.NaN, fallGround = float.NaN; Vector3 fallLastP = new Vector3(float.NaN, 0f, 0f);
         /* FALL-1: a drop landed: the drop, m; the loose snow under the landing, m; the hurt by the fall rules */
-        public event System.Action<float, float, float> Fell; public float LastDropM { get; private set; } public float LastFallHurt { get; private set; } public int Falls { get; private set; }
+        public event System.Action<float, float, float> Fell; public float LastDropM { get; private set; } public float LastFallHurt { get; private set; } public int Falls { get; private set; } /// <summary>falls the water took (the gate reads it)</summary>
+        public int WaterFalls { get; private set; }
         float workHold, warmth = 100f, refillWait, lastY = float.NaN; // STAM-2: the refill delay left
         float IStamina.Value => Stamina;
         float IStamina.Max => Settings ? Settings.stamina.max : 100f;
@@ -54,11 +55,27 @@ namespace GE.Survival.Move
         public float SwingTimeMul => Exhausted && Settings ? Mathf.Max(1f, Settings.stamina.exhaustedSwingTimeMul) : 1f;
         public float Warmth { set => warmth = value; }
 
+        // WATER-1: what the slope rules read. Deep open water beside him is the water's top, not the bed: flat ice by a hole is flat (it read as a
+        // steep fall 1 m from the edge, and he slid in), and the way up from the water's edge is no climb from the bed. Never higher than his feet: from a hollow lower than the lake its top read as a wall (seed 2). Shallow water: the bed, as before
+        Walker slopeW; System.Func<float, float, float> slopeH;
+        float SlopeAt(float x, float z)
+        {
+            float y = slopeW.SupportHeight(x, z); if (!slopeW.CanSwim || !(slopeW.Ground is IWaterGround g)) return y;
+            float d = g.WaterDepth(x, z), knee = WaterSettings.Live.knee * slopeW.Settings.height; if (d <= knee * 0.5f || !g.WaterLevel(x, z, out float l)) return y;
+            return Mathf.Lerp(y, Mathf.Max(y, Mathf.Min(l, slopeW.transform.position.y)), Mathf.InverseLerp(knee * 0.5f, knee, d));
+        }
+
         public void Step(Walker w, Vector3 wantDir, bool sprintAsked, float dt, ref WalkStep st)
         {
             if (!Settings || Data == null || Spec == null) return;
             var gs = Settings.ground; var ss = Settings.slope; var p = w.transform.position;
             FallStep(w, p);
+            if (w.Swimming)
+            {   // WATER-1: he floats: no slope, snow, prints or fall under him; the walker gives the swim's own speed. Step A: stamina stands still
+                fallTop = fallGround = float.NaN; lastY = p.y; Loose = Packed = Ratio = Plough = Effort = SlopeDeg = FallDeg = Sunk = 0f; workHold = Mathf.Max(0f, workHold - dt);
+                Refused = Scramble = Sliding = Sprinting = Hands = OnIce = false; st.Sprinting = false; w.SnowHere = 0f; w.MoveNote = "swimming"; return;
+            }
+            bool wading = w.CanSwim && w.Settings != null && w.WaterHere > w.Settings.wadeFreeDepth, deepWade = wading && w.WaterHere > WaterSettings.Live.knee * w.Settings.height;
             Data.Nearest(p.x, p.z, out int i, out int j); Kind = Data.KindAt(i, j);
             // slope along the asked-for way (or the way we already go)
             var dir = wantDir.sqrMagnitude > 0.01f ? wantDir.normalized : (w.FlatVelocity.sqrMagnitude > 0.01f ? w.FlatVelocity.normalized : w.transform.forward);
@@ -79,12 +96,13 @@ namespace GE.Survival.Move
             }
             SinkShare = MoveRules.SinkShare(Settings.bearing, Spec); w.SinkShare = SinkShare;
             Loose = Mathf.Max(here, next) * SinkShare; // what the body pushes through: all of it for walkers and wheels, a skin for a sledge
+            if (wading) Loose = 0f; // WATER-1: in open water only the water slows him, not snow read off the ice beside it
             Packed = Pack != null ? Pack.PackedDepth(p.x, p.z) : 0f;
             Ratio = Loose / Mathf.Max(0.05f, Spec.leg);
             var c0 = Settings.climb; SnowshoesHelp = Snowshoes && c0 != null && Mathf.Abs(SlopeDeg) <= c0.snowshoeSlopeMaxDeg; // PLAY-1 bench: SlopeDeg of the last step
             var g = MoveRules.Ground(gs, Spec, SnowshoesHelp ? Loose * c0.snowshoeDepthMul : Loose, Kind); OnIce = g.Ice; Plough = g.Plough;
             // heights are what the feet stand on: the firm support when the walker sinks (a drift edge is not a slope), else the surface
-            System.Func<float, float, float> H = w.SupportHeight;
+            slopeW = w; System.Func<float, float, float> H = slopeH ??= SlopeAt;
             float ahead = H(p.x + dir.x * ss.probe, p.z + dir.z * ss.probe), behind = H(p.x - dir.x * ss.probe, p.z - dir.z * ss.probe);
             SlopeDeg = Mathf.Atan2(ahead - behind, 2f * ss.probe) * Mathf.Rad2Deg;
             // PLAY-1: refuse and hands read the steeper of the centred and the forward probe (the centred one straddles a slope's
@@ -97,6 +115,7 @@ namespace GE.Survival.Move
             Hands = MoveRules.Hands(cl, steep, handsGround, Spec.walkSpeed, out float handsShare, out bool handsRefused);
             if (Hands) { Refused = false; Scramble = false; slopeSpeed = MoveRules.HandsMapShare(handsShare, steep); slopeEffort = 1f; } // ANIM-2e: the share is along the slope, the walker's speed is over the map
             else if (handsRefused) { Refused = true; Scramble = false; slopeSpeed = 0f; }
+            if (deepWade) { Refused = Hands = Scramble = false; slopeSpeed = slopeEffort = 1f; } // WATER-1: past the knee the water bears him: a steep bed does not hold him fast
             if (isPlayer && Exhausted && steep > 10f) slopeSpeed *= cl.exhaustedUpShare;
 
             // MOVE-LOAD: the wind along the way you go and what you carry multiply with the snow
@@ -125,7 +144,7 @@ namespace GE.Survival.Move
             // SLOPE-50b (director 12-16): snow = walkable, so on snow the slide starts at the walk cap itself (deep loose snow holds longer still)
             if (k != 1f && Loose >= gs.bareUnder) slideFrom = Mathf.Max(slideFrom, ss.walkCapDeg + ss.slideHoldPer10cm * Loose * 10f);
             if (handsGround && cl.handsFromDeg > 0f) slideFrom = Mathf.Max(slideFrom, cl.handsToDeg); // PLAY-1: hands hold you up to the hands top
-            Sliding = FallDeg >= slideFrom && w.Grounded;
+            Sliding = FallDeg >= slideFrom && w.Grounded && !deepWade;
             float rate;
             if (Sliding)
             {
@@ -214,6 +233,9 @@ namespace GE.Survival.Move
             if (!w.Grounded) { float top0 = float.IsNaN(fallGround) ? p.y : Mathf.Max(p.y, fallGround); fallTop = float.IsNaN(fallTop) ? top0 : Mathf.Max(fallTop, p.y); return; }
             fallGround = p.y;
             if (float.IsNaN(fallTop)) return;
+            // WATER-1: water deeper than his waist takes the fall: no landing, no hurt (he fell 4 m to the bed off thin ice)
+            // only when he is in it: what stands over the water, or the ice's own top, is hard ground (Checker, note 4)
+            if (w.CanSwim && (w.Swimming || w.Ground is IWaterGround wg && wg.WaterDepth(p.x, p.z) > WaterSettings.Live.waist * w.Settings.height && wg.WaterLevel(p.x, p.z, out float top1) && p.y < top1 - 0.05f)) { fallTop = float.NaN; WaterFalls++; return; }
             float drop = fallTop - p.y; fallTop = float.NaN; if (drop < 0.5f || Settings == null) return;
             float loose = LooseUnder(p.x, p.z), hurt = Settings.fall.Hurt(drop, loose);
             LastDropM = drop; LastFallHurt = hurt; Falls++; Fell?.Invoke(drop, loose, hurt);

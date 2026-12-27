@@ -93,7 +93,7 @@ namespace GE.Survival.FireScene
         {
             if (!rig || !rig.Ready || !one || !one.Ready) return;
             if (builtFor != rig.W) Build();
-            if (one.Dig) { one.Dig.AxeHit = Hit; one.Dig.AxeTarget = TargetPoint; one.Dig.AxeTimeMul = swingTimeMul; }
+            if (one.Dig) { one.Dig.AxeHit = Hit; one.Dig.AxeTarget = TargetPoint; one.Dig.AxeWoodTooFar = WoodTooFar; one.Dig.AxeTimeMul = swingTimeMul; }
             foreach (var t in Trees) t.Need = WoodCut.FellSwings(Cut, t.ButtCm * 0.01f); // CUT-1b: workMul changes live
             for (int i = Trees.Count - 1; i >= 0; i--) if (Trees[i].Falling) FallStep(Trees[i], i);
             Chips(Time.deltaTime);
@@ -292,6 +292,18 @@ namespace GE.Survival.FireScene
             foreach (var t in Trees) if (!t.Falling && t.Go && h.transform == t.Go) { at = h.point; return Flat(t.At - Chest).magnitude <= treeReach ? t : null; }
             return null;
         }
+        // AXE-MIX-1 (Lead 12-25): he has no wood in reach and the crosshair lies straight on wood: a standing tree, or a lying piece
+        // the axe could cut. The dig rig then starts no swing at all (no air swing, no "bites only wood", no refusal sound).
+        public bool WoodTooFar()
+        {
+            if (!rig || !rig.Ready) return false;
+            Target(out var tr, out var held); if (tr != null || held != null) return false;
+            var ray = one.Valley.Camera.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            if (Physics.Raycast(ray, out var h, 30f, ~0, QueryTriggerInteraction.Ignore)) foreach (var t in Trees) if (!t.Falling && t.Go && h.transform == t.Go) return !TreeOk(t);
+            var p = rig.Aimed; return p != null && rig.AimedDirect && Cuttable(p) && !PieceOk(p);
+        }
+        /// <summary>A flaming piece within touchM of these feet (the rule that burns him, NightHealth)</summary>
+        public bool FlameAt(Vector3 feet, float touchM) => rig && rig.W != null && NightHealth.FlameAtFeet(rig.W.Pieces, feet, touchM, touchM, out _);
         Vector3 Chest => one.Valley.Player.transform.position + Vector3.up * 1.2f;
         // SIZE-C: a standing tree's drawn + collided butt radius, m (the Loop's aim and fist reach should read this, not ButtCm)
         public static float TrunkR(Standing t) => t == null ? 0f : t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood;

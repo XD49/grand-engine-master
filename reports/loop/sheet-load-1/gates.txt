@@ -1,0 +1,39 @@
+before/cw22: ok 29, CWPROBE TIMEOUT
+before/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
+before/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS
+after/cw22: ok 32, CWPROBE RESULT cw22 seed 1: PASS
+after/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
+after/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS
+merged/cw22: ok 32, CWPROBE RESULT cw22 seed 1: PASS
+merged/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
+merged/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS
+mergedoff/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
+join2 (on 1f88dd04e)/cw22: ok 32, CWPROBE RESULT cw22 seed 1: PASS
+join2 (on 1f88dd04e)/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
+join2 (on 1f88dd04e)/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS
+join2 (on 1f88dd04e)/cw34: ok 4, CWPROBE RESULT cw34 seed 1: 1 FAILED
+p_off (on 1f88dd04e, no file)/cw34: CWPROBE RESULT cw34 seed 1: 2 FAILED
+e355da9f3 without my code, night 1/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 without my code, night 2/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 without my code, night 3/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code, file off, night 1/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code, file off, night 2/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code and file, night 1/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code and file, night 2/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code and file, night 3/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code and file/cw22: ok 32, CWPROBE RESULT cw22 seed 1: PASS
+e355da9f3 my code and file/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
+e355da9f3 my code and file/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS
+
+55bfdd8e6 joined (32ff6ca2a), seed 1, 25-26 Dec, one run each, 0 exceptions in all:
+cw41 today PASS | cw41 file off PASS | cw41 die40 PASS | cw41 dieall PASS | cw41 lastgood PASS
+cw22 PASS (32 ok) | cw29 PASS (22 ok) | cw31 PASS (16 ok) | cw34 PASS (to 07:12, stuck 0)
+0b3b40d4e joined (0000dcd94), seed 1, 25 Dec: cw41 today PASS | cw41 die40 PASS | cw41 dieall PASS
+321f8f238 joined, seed 1, 26-27 Dec, one run each, 0 exceptions in all:
+cw41 today PASS | cw41 file off PASS | cw41 die40 PASS | cw41 dieall PASS | cw41 lastgood PASS
+cw22 PASS (32 ok) | cw29 PASS (22 ok) | cw31 PASS (16 ok) | cw34 PASS (to 07:12, stuck 0)
+(fbb1c412a: today, off and die40 PASS, then the round was dropped for 321f8f238)
+395e1f927 joined, seed 1, 27 Dec, one run each, 0 exceptions in all:
+cw41 today PASS | cw41 file off PASS | cw41 die40 PASS | cw41 dieall PASS | cw41 lastgood PASS
+cw22 PASS (32 ok) | cw29 PASS (22 ok) | cw31 PASS (16 ok) | cw34 PASS (to 07:12, trips stuck 0, first hull walk stuck 3)
+cw34 with the new check 7 (first hull walk): 1 FAILED, check 7 alone, stuck 1 (to 07:12)

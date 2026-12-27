@@ -97,7 +97,7 @@ namespace GE.Survival.CrashWatch
 
         // the rifle outside at the hull's mouth (first it lay on the hull floor, a step from his place)
         public static Color RiflePale = new Color(0.66f, 0.67f, 0.63f); public static float RifleGlowIntensity = 0.25f, RifleGlowRangeM = 1.2f; static Material rifleMat; public bool RifleLiesFree { get; private set; }
-        public static Color DropBeam => CrashWatchPatrol.BoxGlow; /* the Lead 12-26: the teal find colour of the ammo boxes (the pale hair line was lost beside a fire) */ public const float BeamW0 = 0.28f, BeamW1 = 0.06f, BeamPulseS = 2.6f; LineRenderer dropGlow; Transform dropFoot; Material dropFootMat; float beamTopA; bool beamRaised; public const float DropBeamM = 3.2f; public bool RifleFireLit { get; private set; } Transform dropName; LineRenderer dropBeam;
+        public static Color DropBeam => CrashWatchPatrol.BoxGlow; /* the Lead 12-26: the teal find colour of the ammo boxes (the pale hair line was lost beside a fire) */ public const float BeamW0 = 0.28f, BeamW1 = 0.06f, BeamPulseS = 2.6f, BeamWakeM = 14f; LineRenderer dropGlow; Transform dropFoot; Material dropFootMat; float beamTopA; bool beamRaised; public const float DropBeamM = 3.2f; public bool RifleFireLit { get; private set; } Transform dropName; LineRenderer dropBeam;
         /// <summary>a fire's light reaches this spot (the hull fire first, then the crash's own fires): within 9 m of it and no part of the wreck or a bank on the straight line between</summary>
         public bool FireReaches(Vector3 q) { var fires = new List<Vector3> { r.HullFireAt }; fires.AddRange(r.ModelFires); foreach (var f in fires) { var a = f + Vector3.up * 0.6f; var b = q + Vector3.up * 0.2f; var d = b - a; if (d.magnitude > 9f) continue; bool cut = false; foreach (var h in Physics.RaycastAll(a, d.normalized, d.magnitude, ~0, QueryTriggerInteraction.Ignore)) if (h.collider.name == "PLUG_snow" || CrashWatchRig.WalkBank(h.collider) || r.WalkHit(h.collider)) { cut = true; break; } if (!cut) { RifleLitBy = f == r.HullFireAt ? "the hull fire" : "a crash fire"; RifleLitM = d.magnitude; return true; } } return false; }
         public string RifleLitBy = ""; public float RifleLitM;
@@ -107,7 +107,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!dropBeam) return; var b = dropBeam.GetPosition(0); b.y -= 0.12f; float h = DropBeamM; bool clear = false;
             for (; h <= 24f; h += 0.5f) { if (!Physics.Linecast(eye, b + Vector3.up * (h - 2f), ~0, QueryTriggerInteraction.Ignore)) { clear = true; break; } }
-            if (!clear) h = 24f; DropBeamTopM = h;
+            if (!clear) h = 24f; h = Mathf.Max(h, BeamWakeM); DropBeamTopM = h; // the Lead 12-26: seeds 2 and 3 showed a small tip in the hull fire's glow; as the black lifts the beam always stands BeamWakeM high, well over that glow
             if (h > DropBeamM) { dropBeam.SetPosition(1, b + Vector3.up * h); beamTopA = 0.85f; beamRaised = true; }
             Debug.Log($"CW rifle beam: {when}, his camera {(b - eye).magnitude:0.0} m from the rifle: the beam stands {h:0.0} m high ({(h > DropBeamM ? "raised from " + DropBeamM.ToString("0.0") + " m over the ground between" : "as laid")}; its top 2 m in a clear line from his camera: {clear})");
         }
@@ -163,7 +163,7 @@ namespace GE.Survival.CrashWatch
             }
             // the Lead 12-25 (a teal glow with no shape failed "every action answers"): the ground-drop look, a thin beam of the item's colour standing on it and its name over it. No light of its own: the hull fire lights it.
             { var bm = new GameObject("drop beam (stand-in)"); bm.transform.SetParent(root, true); var lr = bm.AddComponent<LineRenderer>(); dropBeam = lr; lr.useWorldSpace = true; lr.positionCount = 2; lr.SetPosition(0, best + Vector3.up * 0.12f); lr.SetPosition(1, best + Vector3.up * DropBeamM); lr.startWidth = BeamW0; lr.endWidth = BeamW1; lr.numCapVertices = 2; beamTopA = 0f; beamRaised = false;
-              lr.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { name = "drop beam" }; var c0 = DropBeam; c0.a = 0.85f; var c1 = DropBeam; c1.a = 0f; lr.startColor = c0; lr.endColor = c1; lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; lr.receiveShadows = false;
+              lr.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { name = "drop beam", renderQueue = 3900 /* drawn after the fire's flames and glow, so their orange does not wash the teal (seed 2) */ }; var c0 = DropBeam; c0.a = 0.85f; var c1 = DropBeam; c1.a = 0f; lr.startColor = c0; lr.endColor = c1; lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; lr.receiveShadows = false;
               // the Lead 12-26: a soft glow round the beam and at its foot, on the beam's own shader (Sprites/Default, no keyword, no emission): a second, wider and fainter line with a soft edge, and a soft round sprite at the foot that faces him
               { var sm = new Material(lr.sharedMaterial) { name = "drop beam glow (soft across)" }; var tx = new Texture2D(2, 32, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "soft across" }; for (int y = 0; y < 32; y++) { float v = Mathf.Abs((y + 0.5f) / 32f - 0.5f) * 2f, al = Mathf.Pow(1f - v, 2f); for (int x = 0; x < 2; x++) tx.SetPixel(x, y, new Color(1f, 1f, 1f, al)); } tx.Apply(); sm.mainTexture = tx;
                 var gg = new GameObject("drop beam glow (stand-in)"); gg.transform.SetParent(root, true); var gl = gg.AddComponent<LineRenderer>(); dropGlow = gl; gl.useWorldSpace = true; gl.positionCount = 2; gl.SetPosition(0, lr.GetPosition(0)); gl.SetPosition(1, lr.GetPosition(1)); gl.textureMode = LineTextureMode.Stretch; gl.sharedMaterial = sm; gl.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; gl.receiveShadows = false; gl.sortingOrder = -1;
@@ -181,7 +181,7 @@ namespace GE.Survival.CrashWatch
         public bool TakeRifle()
         {
             if (!RifleInReach()) return false; tookFrame = Time.frameCount; HasRifle = true; RifleTakenAtS = Time.time - WokeAt; if (rifleLie) Destroy(rifleLie.gameObject); rifleLie = null;
-            int spare = AddMags(S.startSpareMags); BodyRifle(true);
+            int spare = AddMags(S.startSpareMags); CrashWatchSheet.RifleGiven(Gun, spare); BodyRifle(true);
             if (inv.Inv.Selected < 0 && !Carrying()) { Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); }
             Say($"took the rifle: {Gun.InMag} rounds in it{(spare > 0 ? $", {spare} magazine{(spare == 1 ? "" : "s")} into the pack" : S.startSpareMags > 0 ? "; no room in the pack for its spare magazine" : "")}");
             GE.Survival.Core.Sfx.Play("pickup_rustle", RifleAt, 1f, 0.9f); GE.Survival.Core.Sfx.Play("reload_end", RifleAt, 0.5f, 0.9f);
