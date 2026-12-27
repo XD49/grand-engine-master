@@ -16,3 +16,5 @@ Nobody had. The snap came in about 23 Dec as a coder fix (CW-19, "fed wood lands
 **28 Dec DECIDED:** to "shall fed wood drop and roll freely again" he answered "Yes, free wood". Ordered from Coder 3 as FREE-WOOD-1: no placing, turning, easing or holding of fed pieces at any fire.
 
 **28 Dec DECIDED (two rules found by the unordered-changes list):** "rule 1 take out.. rule 2 dont need to take out". Rule 1 = the hold that kept the hull fire's START wood in place as it burns: OUT (ordered FREE-WOOD-2), all wood is free after it is laid. Rule 2 = embers under fresh wood are kept alive until it catches (CW-20, 23 Dec): STAYS, now approved by him.
+
+**28 Dec LOCKED (director, after playing 87674aa49):** "free wood feel right now". Fed and dropped wood as a free falling, rolling body is played and liked = LOCKED under [[liked-is-locked]]. The hull floor mend (HULL-SOLID-1) may only fix the floor solid; it must not change how wood falls or rolls.
