@@ -1,4 +1,27 @@
-# Check: ONE-WORLD-1, mend 9b (walked-off machines, 40 m and out of his picture), and joins 11 and 12 (Coder 3)
+# Check: ONE-WORLD-1, join 13, mend 9b on the play branch (Coder 3)
+
+**PASS WITH NOTES. The merge is clean and the seven seed 1 gates are green in their logs. The fault at the hull's mouth is not mended; it did not show in this one run.**
+
+Checked at `301394861` (`survival/sleeper-1`; the merge is `18c44119d`), 28 December, park read to add 502. I read the merge, the page part, and the results, ok counts and exception counts of the seven logs. I ran no Unity.
+
+1. **The green check 7 proves nothing about the hang.** He stuck 0 times in one walk; in join 11 he stuck once. The page says this itself.
+2. **The page still has the 150 m way out as an open question to the Lead.** The Lead has ruled since: it stays, and patrol and raid machines leave by one rule. The line should say so.
+3. **One run of each gate, seed 1 only, in batch.** The page says it was not a quiet round. The one quiet load run is still owed.
+
+**Holds up**
+
+- `CrashWatchPatrol.cs` and `CwProbe.cs` are the same as in the checked mend (`9084a5095`). The band's files are the same as in join 12. Nothing but reports changed after the merge.
+- The ok lines match the page: 4, 78, 7, 20, 20, 4 and 22, with no red line. The count file has 0 exceptions for all seven logs.
+- The walk-off on the merge: 3 of 3 gone, the last 24 s after they turned away, each farther off than when it turned, none standing, kills counted 0.
+- My four notes on mend 9b are on the page as weak points.
+
+**Not proved:** a clear night or day, where he could see one walk away; the band on a screen; any seed but 1.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, mend 9b (walked-off machines, 40 m and out of his picture), and joins 11 and 12 (Coder 3)
 
 **Mend 9b: PASS WITH NOTES. On seed 1 no machine went nearer than 40 m or in his picture. The code has one more way out, at 150 m, that also counts in his picture.**
 **Joins 11 and 12: PASS WITH NOTES. Both are clean. The night gate is red on the known sticking at the hull's mouth.**
