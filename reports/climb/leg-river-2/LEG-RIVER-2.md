@@ -11,6 +11,8 @@ One file: `Anim/Mix/MixBody.cs`, on top of the bank mend (`survival/leg-climb-1`
 - What it looks like is not judged by anyone. The numbers say the knee stays under his hips; they do not say the walk looks right.
 - His hips now rise with the front foot on a steep bank, up to 12 cm. He may look bouncier walking up.
 - Both toes are off the ground a little more often (over 6 cm): seed 3, 1896 frames before and 2217 after, of about 24,700; seed 2, 52 before and 93 after, of about 44,500. Over 12 cm: seed 3, 1488 and 1499; seed 2, none.
+- The hips rise for ANY foot that stands 12 cm or more higher while he is walked: a stair, a log or a step too, not only a bank. No built stair and no hut floor was walked with this mend.
+- The 2 m/s drop also covers a plain walk off an edge, not only the slide. How that looks was not judged either.
 - Playing speed and frame rate were not measured.
 
 ## 1. The knee
