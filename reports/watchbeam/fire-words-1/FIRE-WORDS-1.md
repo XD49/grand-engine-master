@@ -301,6 +301,27 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    - What they guard against is two fires of 20: the slope fire, with dawn 650 s or more off, and one on flat ground, with dawn 1350 to 1550 s off (found later, see the narrower one below). None at 600 s or less.
    - "The sticks burn" is still the first 330 s, so "to about 5 min" is mostly that number. The next runs write the game's own test at each count.
 
+   **THE PAIR AGAINST THE WIDE ONE (the Lead's table, 27 December; `facts/pair.py`, `facts/pair.txt`, `facts/wind_fires.txt`). NOT COMPLETE: the four-log fires gave no counts (the gate ran past its hour, twice), so nothing is decided here and nothing is built.**
+   46 fires: the 20 calm ones the rule was chosen on, and 26 NEW ones in wind (12 at 3 m/s, 11 at 6 m/s, 3 of the 47 cm set). Dawn at one fixed moment after the laying. "wrong no" is of all counts; "too soon" is how many fires show it.
+
+   | all 46 fires | 600 s: wrong yes / wrong no / too soon in | 1200 s | 1800 s | wrong yes at any dawn, 400 to 1800 s |
+   |---|---|---|---|---|
+   | as built: always asked, share 0.92, 15 s | 0 / 109 / 31 fires | 0 / 47 / 33 | 0 / 15 / 34 | none |
+   | **the pair: slope over 10 degrees, share 0.87, 15 % then 10 %** | 0 / 119 / **4** | 0 / 80 / **5** | 0 / 16 / **6** | **none** |
+   | slope only, share 0.92, 15 s | 0 / 109 / 4 | 0 / 47 / 5 | 0 / 15 / 6 | 2 fires |
+   | share and margin only, no second count | 0 / 119 / 0 | 60 / 80 / 0 | 60 / 16 / 0 | 1 fire |
+
+   - **Weak: the new fires hardly test the slope half.** None of the 26 is a fire on a slope whose logs parted and went out early, which is what the slope half is for. That half still rests on the one calm fire it was chosen on.
+   - **The share and margin half did get a new case, one:** 6 m/s, crossed logs, on almost flat ground, out at 536 s. With 0.92 and 15 s it says a wrong yes for dawns of 550 to 575 s (up to 6 counts) unless the second count is asked; with 0.87 and the margin it does not.
+   - The pair says a few more wrong no's on the calm fires (117 of 1654 counts against 107 at 600 s, 78 of 2111 against 45 at 1200 s); on the new ones the same at both.
+   - The 3 fires of the 47 cm set have no slope number, so the slope half cannot ask there. All three were told right without it.
+   - The calm fires have no mark for "a stick burns"; their first 330 s stand for it. The new ones carry the gate's own mark.
+   **The 47 cm fire:** laid 41.5 cm apart in 6 m/s, its logs drifted to 49.8 cm, so through 47. It was out at 6.8 min and 0 of 72 counts were too long. That is one fire and the log mends are in; what made the old one say 7.0 for 5.2 min is still not known. The fourth fire of that set never caught.
+   **Two logs in wind (18de41a87):** no fire was counted too long by the gate's rule: 12 fires at 3 m/s and 11 at 6 m/s (one never caught). The end told jumped 13 and 10 times; 12 and 1 of those came from the wood moving.
+   **Four logs:** calm and at 6 m/s both stopped at the gate's hour with nothing written. The gate can now make only the two counts the game makes, half as often (`TWO_GAPS=two`): compiled, not run.
+   **Tests at 18de41a87: 236 of 245.** Red: the 33.75 degree one as before, and all eight new ones that make a log's body anew on a slope: it creeps about 0.8 cm each time on 5 degrees and about 2 on 10 (8.5 to 9.4 cm after five); only woken it does not move at all. So a log on a slope can creep at each load. Cause not looked for yet.
+   **The step's time:** 9 of 112,512 steps over 2.5 ms, both passes together; the longest 3.9 ms in the pass as it is now, 4.4 in the old one. Still over the limit.
+
    **A NARROWER "TOO SOON"? (the Lead 12-27: work it out, do not build; `facts/narrow.py`, `facts/narrow.txt`.)** His condition: wrong yes 0, and "too soon" only on the slope
    fire. **Neither does it, so the wide one stays: by the move a yes comes too soon, and by the slope a fire on FLAT ground still says a wrong yes.** Same 20 calm fires, dawn at one fixed moment, flat 15 s margin; "shows in" = of 20 fires, in brackets how many
    of those lasted till that dawn:

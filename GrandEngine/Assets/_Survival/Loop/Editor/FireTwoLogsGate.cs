@@ -53,7 +53,7 @@ namespace GE.Survival.Loop.EditorTools
             float Count(Two f, WoodGroup q, Dictionary<int, (Vector3 a, Vector3 b)> back) { var sim = rig.LastStart(q, rig.LastWindAt(q), 12000f); if (back != null) foreach (var p in sim.F.Pieces) if (back.TryGetValue(p.Id, out var e)) { p.A = e.a; p.B = e.b; } rig.LastRun(sim, float.MaxValue); return sim.T; }
             // the count with every hot piece set this much further from the fire's middle, half the gap each: does the answer hold if the wood lies a little further apart?
             float CountWide(WoodGroup q, float gap) { var sim = rig.LastStart(q, rig.LastWindAt(q), 12000f); WoodFireRig.LastSpread(sim, gap); rig.LastRun(sim, float.MaxValue); return sim.T; }
-            var wides = new[] { 0f, 0.08f, 0.12f, 0.2f, 0.3f };
+            bool few = System.Environment.GetEnvironmentVariable("TWO_GAPS") == "two"; var wides = few ? new[] { 0f, 0.3f } : new[] { 0f, 0.08f, 0.12f, 0.2f, 0.3f }; // TWO_GAPS=two: only the two counts the game makes, half as often: twelve fires of four logs with all five ran past the gate's hour (12-27)
             float cm = ls.logMinCm + 2f; Check(rig.Fire.fuelLastsMul > 1.5f, $"as in the game: wood lasts x{rig.Fire.fuelLastsMul:0.0}; two logs of {cm:0} cm, {ls.logLenM:0.0} m, on six sticks of {ls.stickCm:0.0} cm");
             // the third round (the Checker 12-26): the four-log fire behind walls counted over 130 min in all five burns and none burnt it to its end. TWO_ONLY=four: that round only
             // TWO_ONLY=wide: twelve new fires a round (two logs at 0, 3 and 6 m/s, four logs at 0 and 6), an hour each, three of each way the player can lay them (Lead 12-26):
@@ -93,7 +93,7 @@ namespace GE.Survival.Loop.EditorTools
                 yield return Seconds(1f); Time.timeScale = scale;
                 while (Time.time - start < most && fires.Any(f => f.OutAt < 0f))
                 {
-                    Warm(); float now = Time.time - start; bool sample = now >= next; if (sample) next = now + (now < 180f ? 3f : now < 900f ? 15f : 60f);
+                    Warm(); float now = Time.time - start; bool sample = now >= next; if (sample) next = now + (now < 180f ? 3f : now < 900f ? 15f : 60f) * (few && now < 900f ? 2f : 1f);
                     foreach (var f in fires)
                     {
                         if (f.OutAt >= 0f) continue; var here = Lies(f.At); if (here.Any(p => p.AnyBurning)) f.LastFlame = now; if (f.HotAt < 0f && f.A.AnyHot && f.B.AnyHot) f.HotAt = now;
