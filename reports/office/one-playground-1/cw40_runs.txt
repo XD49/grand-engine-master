@@ -1,0 +1,17 @@
+cw40 clothes, seed 1, Survival_Loop, gate mend in (c26b3ad4e + 8456ace96). One run per line, in order.
+before  RESULT cw40 clothes seed 1 run 1: CLOTHES ON (clothes made at 261 s (4.4 min), 14:38); 0 FAILED; stuck 0 times; walked 242 m
+p1      RESULT cw40 clothes seed 1 run 1: CLOTHES ON (clothes made at 272 s (4.5 min), 14:44); 0 FAILED; stuck 0 times; walked 244 m
+p3      RESULT cw40 clothes seed 1 run 1: FAULT (the bench was not built); 1 FAILED; stuck 2 times; walked 726 m
+p3b     RESULT cw40 clothes seed 1 run 1: CLOTHES ON (clothes made at 271 s (4.5 min), 14:44); 0 FAILED; stuck 0 times; walked 246 m
+fog     RESULT cw40 clothes seed 1 run 1: CLOTHES ON (clothes made at 256 s (4.3 min), 14:35); 0 FAILED; stuck 0 times; walked 242 m
+
+The red run (p3, first run after piece 3), its cut and stuck lines:
+  STUCK (1) in 'searching for cloth' at (-5.6, -127.8), 1.8 m from the point: touching [CrashSite_v02/DEB_Mid_SeatsR | CrashSite_v02/DEB_Mid_Crate1 | CrashSite_v02/HULL_Mid | Chunk 7,7/Chunk 7,7 ground | Chunk 7,8/Chunk 7,8 ground]; his body: legs; rise ahead at 0.5/1/2 m -0.03/-0.03/-0.02 m
+    AXECUT try 1: stands 0.47 m flat from the stem, chest-to-stem 1.10 m (lying reach 1.30); axe in hand True; guide on the stem True (guide on thin tree); WoodTooFar False; crosshair ray ends on Chunk 8,8 ground (MeshCollider) at 2.45 m, 1.09 m from the mark; crosshair 0.91 m along the stem (mark 1.00, 1 re-aims); camera pitch 
+    cut 1: the thin tree 4.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 1 pieces now fit the bench (0.7 m x 11 cm); 'a length off'
+    cut 2: the thin tree 3.3 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 2 pieces now fit the bench (0.7 m x 11 cm, 1.0 m x 11 cm); 'a length off'
+    cut 3: the thin tree 2.3 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 3 pieces now fit the bench (0.7 m x 11 cm, 1.0 m x 11 cm, 1.0 m x 11 cm); 'a length off'
+    cut 4: the thin tree 3.6 m x 10 cm, the axe's guide on it True, 2 strikes: cut; 4 pieces now fit the bench (0.7 m x 11 cm, 1.0 m x 11 cm, 1.0 m x 11 cm, 0.7 m x 13 cm); 'a length off'
+  STUCK (2) in 'building the bench' at (22.8, -132.0), 11.9 m from the point: touching [Chunk 6,7/Chunk 6,7 ground | Hold (hosted)/log | Hold (hosted)/body keep-out]; his body: legs; rise ahead at 0.5/1/2 m 0.10/0.16/0.30 m
+  FAIL 6: the bench is built from 3 pieces carried to it by F in 470 s (at 599 s)
+RESULT cw40 clothes seed 1 run 1: FAULT (the bench was not built); 1 FAILED; stuck 2 times; walked 726 m

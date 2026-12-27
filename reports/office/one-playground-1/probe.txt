@@ -1,0 +1,47 @@
+ONE-PLAYGROUND-1 probe, Survival_Playground made by the scene builder; world rigs in
+
+== piece 1: the world's body maker (WorldPlayer) on the playground's ground ==
+   ok   WorldPlayer stands on the playground host (Playground)
+   ok   its rig is the host's rig (one body, built once)
+   ok   its ground is the playground host; no world (TerrainOne) there
+   ok   one WorldPlayer
+   ok   the world's feet (WorldFeet) ride on it
+   the world's rifle (LoopGun) in the scene: yes; the body's rifle renderers drawn: 0
+   ok   Left Ctrl with no direction: crouch toggled (0 -> 1, crouched False -> True)
+   ok   Left Ctrl again: back as he was (crouched False)
+   ok   W for 1 s: he walks 2.10 m
+
+== piece 3: the world's rifle (LoopGun) with rounds ==
+   ok   the gun is ready on the playground's ground
+   ok   the rifle only, as in the world (frame Rifle)
+   ok   one gun
+   hands: bar place -1, busy False; gun on True; WorldPlayer.RifleOut True
+   ok   hands empty: the rifle is out, in his hands
+   ok   rounds: 45 in the magazine, 6 spare magazines
+   ok   the gun's rifle lies where the body holds its rifle (0.000 m), the grey stand-in hidden (0 drawn)
+   ok   the world's rifle aims (its gate aim, for the right button) and the body aims with it, and stops with it (body True)
+   ok   the trigger fires: rounds in the magazine 45 -> 44
+   ok   key 1: the bar's first place is picked and the rifle goes away (bar place 0, gun on False)
+   ok   key 1 again: hands empty, the rifle out (bar place -1, gun on True)
+
+== day fog: the world's DayFog on the playground's ground ==
+   ok   one day fog
+   ok   it reads Survival_Loop's own land settings (LoopTerrainSettings)
+   on True; night weight 0.00; RenderSettings.fog True Linear 180.0-850.0 m; near fade clear/half/ninety/knee 0.0/90.0/135.0/180.0 m; tail end 702 m; cap 0.98
+   ok   the day fog is on (noon, held)
+   ok   Unity's own fog is the day fog's tail: linear, from the knee or nearer, to the tail end
+   ok   the near fade's veil is drawn on the player's camera
+   ok   the camera sees out to the fog's end (far clip 855 m)
+
+== piece 2: the world's HUD and pack; the playground's own off (not deleted); test keys behind F12 ==
+   ok   the playground's own HUD is not on
+   ok   the world's HUD (WorldHud) is on, once, on the world's pack
+   ok   the playground's own pack is there but stood down (on False)
+   ok   the one HUD is told the world's rifle and its rounds (RIFLE 44/45, spare 6)
+   ok   at the start no test text: F12 off, the playground's readout off (readout False)
+   ok   F12 off: backquote opens nothing and ] moves to no lane (lane 39 -> 39)
+   ok   F12: the test lines and the playground's readout come on
+   ok   F12 on: ] moves to the next lane (39 -> 40)
+   ok   F12 again: the test lines and the readout go off
+
+ONE PLAYGROUND PROBE PASSED
