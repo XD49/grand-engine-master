@@ -807,6 +807,26 @@ namespace GE.Survival.CrashWatch
             }
         }
         bool probeEase;
+        // probe only (never in play; -cwSlowSpot, with the night probe holding him between F3 and F5): SLOW-SPOT-1's measure. From 205 s of play (his slow spot was clock 1453 to 1474) four states are held 12 s each,
+        // three rounds: plain, the flakes' solid test off, the fire lamps' shadows off, both off. Mean and worst frame ms of each, the first 2 s of a state left out
+        public static bool SlowSpotDone; public static Vector3 SlowSpotAt; public static float SlowSpotYaw;
+        public void ProbeSlowSpot() { var a = FirePoints[Mathf.Max(0, FireIndex("F3"))]; var b = FirePoints[Mathf.Max(0, FireIndex("F5"))]; var m = (a + b) * 0.5f; var f4 = FirePoints[Mathf.Max(0, FireIndex("F4"))]; var d = Flat(f4 - m); if (d.magnitude < 1f) d = Flat(a - m); SlowSpotAt = m; SlowSpotYaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; StartCoroutine(SlowSpotRun()); }
+        IEnumerator SlowSpotRun()
+        {
+            float t0 = Time.time; while (Time.time - t0 < 200f) yield return null;
+            var fls = FindAnyObjectByType<GE.Survival.FireScene.FireLampShadows>(); string[] names = { "plain", "flakes test OFF", "fire shadows OFF", "both OFF" }; var sum = new double[4]; var n = new int[4]; var worst = new float[4];
+            string fires = ""; for (int i = 0; i < FirePoints.Count; i++) { float dm = Flat(FirePoints[i] - SlowSpotAt).magnitude; if (dm < 40f) { float kw = 0f; foreach (var g in fire.W.Groups) if (Flat(g.At - FirePoints[i]).magnitude < 2f) kw += g.Kw; fires += $" {FireName(i)} {dm:0} m {kw:0.0} kW;"; } }
+            int flakes = 0; foreach (var ps in flakeRoofDone) if (ps) flakes += ps.particleCount;
+            Debug.Log($"CW slow spot: he stands at ({SlowSpotAt.x:0.0}, {SlowSpotAt.z:0.0}) between F3 and F5 looking at F4, {Time.time - t0:0} s of play; fires within 40 m:{fires} fire lamps {(fls ? fls.Lamps : -1)}, casting shadows {(fls ? fls.Shadowed : -1)} (at most {(fls ? fls.maxShadowed : -1)}); flakes alive {flakes}");
+            for (int round = 0; round < 3; round++) for (int k = 0; k < 4; k++)
+            {
+                bool fl = k == 0 || k == 2, sh = k == 0 || k == 1; foreach (var ps in flakeRoofDone) if (ps) { var c = ps.collision; c.enabled = fl; } if (fls) fls.shadowsOn = sh;
+                float ts = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - ts < 12f) { yield return null; if (Time.realtimeSinceStartup - ts > 2f) { float ms = Time.unscaledDeltaTime * 1000f; sum[k] += ms; n[k]++; worst[k] = Mathf.Max(worst[k], ms); } }
+            }
+            foreach (var ps in flakeRoofDone) if (ps) { var c = ps.collision; c.enabled = true; } if (fls) fls.shadowsOn = true; flakes = 0; foreach (var ps in flakeRoofDone) if (ps) flakes += ps.particleCount;
+            for (int k = 0; k < 4; k++) Debug.Log($"CW slow spot: {names[k]}: mean {sum[k] / Mathf.Max(1, n[k]):0.00} ms, worst {worst[k]:0} ms, {n[k]} frames in 30 s");
+            Debug.Log($"CW slow spot: at the end {Time.time - t0:0} s of play, flakes alive {flakes}, fire lamps casting shadows {(fls ? fls.Shadowed : -1)}"); SlowSpotDone = true;
+        }
         static readonly float[] FeedTurns = { 0f, 30f, -30f, 60f, -60f, 90f }; public float FeedAimOffM { get; private set; } = -1f;
         readonly List<(WoodPiece p, Vector3 a0, Vector3 b0, Vector3 a1, Vector3 b1, float t0)> easing = new List<(WoodPiece, Vector3, Vector3, Vector3, Vector3, float)>();
         void TwinTo(WoodPiece p) { var t = fire.TwinOf(p); if (t == null) return; t.Thaw(); var rot = Quaternion.FromToRotation(Vector3.up, p.B - p.A); var mid = (p.A + p.B) * 0.5f; t.transform.SetPositionAndRotation(mid, rot); if (t.Body) { t.Body.position = mid; t.Body.rotation = rot; } t.Freeze(); } // the hand's own twin of it: the same place, still
