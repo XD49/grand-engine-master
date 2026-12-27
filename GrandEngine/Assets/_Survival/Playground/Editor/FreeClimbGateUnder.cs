@@ -20,6 +20,7 @@ namespace GE.Survival.Playground.EditorTools
             if (!only.Split(',').Contains("under")) yield break;
             var cam = H.Camera; Log($"-- his camera under the overhang rock (part under): the room rule on: {cam.Clip != null && cam.Clip.roomOn}, a roof counts up to {(cam.Clip != null ? cam.Clip.roomRoofM : 0f):0.0} m over his feet; 8 turns (0 = facing the rock, 180 = his back to it), standing 2.5 s, then Space and 2.5 s more");
             if (cam.Clip == null) { Fail("under: no clip part on the camera"); yield break; }
+            float ballR0 = cam.Clip.roomRoofR; if (only.Split(',').Contains("thinball")) { cam.Clip.roomRoofR = 0.05f; Log("   SWITCH: roomRoofR 0.05 for this run (round 11: the roof is felt for with the thin ball, over his head and along the arm; roomKeepIn as it stands)"); }
             bool keep0 = cam.Clip.roomKeepIn; if (only.Split(',').Contains("nokeep")) { cam.Clip.roomKeepIn = false; Log("   SWITCH: roomKeepIn off for this run (round 2's form: the camera is not held under the roof)"); }
             var foot = PlaygroundFreeClimb.OverhangFoot; int wallTurns = 0, n = 0; float wallMax = 0f;
             foreach (var (where, back) in new[] { ("0.4 m from the rock, under the overhang", 0.4f), ("0.9 m from the rock, under its lip", 0.9f), ("2.5 m from the rock, in the open", 2.5f) })
@@ -44,7 +45,7 @@ namespace GE.Survival.Playground.EditorTools
                     }
                     Log(line); if (F.OnWall) { Tap(Key.LeftCtrl); yield return Go(1f); }
                 }
-            cam.Clip.roomKeepIn = keep0;
+            cam.Clip.roomKeepIn = keep0; cam.Clip.roomRoofR = ballR0;
             Log($"   under, in all: a wall between his head and the camera in {wallTurns} of {n} readings, the longest {wallMax:0.00} s");
             if (wallTurns > 0) Fail($"under the overhang: a wall between his head and the camera in {wallTurns} of {n} readings (the longest {wallMax:0.00} s)");
         }

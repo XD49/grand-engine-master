@@ -4,6 +4,32 @@ Branch `survival/hull-cam-1`, made from `survival/sleeper-1` @ `044c93a59`. Seed
 
 ## Weak points first
 
+### Round 11 (27 December): the two effects of `roomKeepIn` off, parted at the overhang rock. Probe only, no camera rule changed; still no proposal.
+
+Weak points first.
+
+- **r11-1. One run, one place.** The overhang rock in the climb playground, 8 turns at 3 distances, standing; exit 0, GATE PASSED, 0 errors. Not run in the hull. File `overhang_rock_lines_r11_thin_ball.txt` (switch `FC_ONLY=under,thinball`: `roomRoofR` 0.05 instead of 0.2, `roomKeepIn` on).
+- **r11-2. The thin ball is not a proposal.** Round 3 made the ball wide because a thin one slips through the seam between two roof panels of the hull. A thin ball would have to pass the hull rounds 3 to 5 on four seeds first. Not run.
+- **r11-3. The switch narrows the ball in two places at once:** over his head (is there a roof) and along the arm (how far back is still roofed). They are not parted from each other.
+- **r11-4. My first copy of this run's file was the round 9 file again** (the gate writes `part_under_thinball.txt`, I copied `part_under.txt`). Seen because the switch line was missing; the file on the branch is the right one, with the switch line.
+- **r11-5. Still owed:** the 8 mm, what the bulkhead does to the picture, rounds 3 to 5 re-run, a built shelter (held by the Lead).
+
+**What `roomKeepIn` off does, in two parts** (camera to his head at the end of standing, m; `overhang_rock_lines_r9.txt`, this run, `overhang_rock_lines_r8_keep_off.txt`):
+
+| place, turn | rule on, wide ball (as shipped) | rule on, thin ball | rule off |
+|---|---|---|---|
+| 0.9 m, under the lip, 0 / 45 / 90 / 270 / 315 | 0.66 / 0.87 / 0.88 / 0.88 / 0.87 | 1.94 all five | 1.94 all five |
+| 0.9 m, 135 / 180 / 225 | 1.78 / 1.01 / 1.78 | 1.64 / 1.00 / 0.96 | 1.64 / 1.00 / 0.96 |
+| 0.4 m, under the overhang, 0 | 0.77 | 0.69 | 1.92 |
+| 0.4 m, 45 / 315 | 1.29 / 1.29 | 1.01 / 1.01 | 1.92 / 1.87 |
+| 0.4 m, 90 / 270 | 1.44 / 1.44 | 1.85 / 1.85 | 1.92 / 1.85 |
+| 0.4 m, 135 / 180 / 225 | 1.09 / 0.66 / 1.09 | 1.09 / 0.66 / 1.09 | 1.22 / 0.66 / 0.49 |
+
+- **Under the lip (0.9 m) the whole cost is the wide ball.** With the thin ball the camera says a roof in 0 of 150 frames at all 8 turns and stands as with the rule off, to the centimetre. So there the close camera comes from the 0.2 m ball touching the lip, not from holding the arm under the roof.
+- **Under the overhang itself (0.4 m) the cost is holding the arm.** The roof is felt with either ball (150 of 150 frames). Facing the rock (0 deg) the arm is 0.35 m thin and 0.50 m wide against 1.85 m free; at 45 and 315 deg it is 0.95 m thin, shorter than wide (1.25 m). Only at 90 and 270 deg does the thin ball free the arm (1.85 m).
+- **No wall between his head and the camera in any of the 48 readings** of this run.
+- So the two effects fall on two places: the ball's width decides under the lip, the held arm decides under the overhang. A mend of one leaves the other.
+
 ### Round 9 (27 December): the still of the bad aim turn, the roof rule's arm printed, a count of closed sides. No rule of the camera changed; no proposal yet.
 
 Weak points first.
