@@ -234,7 +234,7 @@ namespace GE.Survival.CrashWatch
             // ONE-WORLD-1: a new start in the same world lays the SAME crash world. The night scene takes its start place from where he stands at that moment;
             // 1.33 m off his first place gave a world 1.33 m off and 69 cover rocks for 73 (cw31, check 7). The crash world keeps the first start place of its seed.
             if (pinSeed != T.Seed) { pinSeed = T.Seed; pinAt = ns.StartAt; }
-            SpawnAt = pinAt; CrashLaid = false; HullNightLaid = false; HullNightGivenUp = false; WokeAtHull = false; WakeNote = ""; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
+            SpawnAt = pinAt; CrashLaid = false; HullNightLaid = false; HullNightGivenUp = false; WokeAtHull = false; WakeNote = ""; wakeWay = null; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
             if (charRoot) Destroy(charRoot.gameObject); charRoot = null; TreesCleared = CharredStumps = CharredSnags = CharredTrunks = 0;
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
@@ -1085,20 +1085,28 @@ namespace GE.Survival.CrashWatch
             yield return new WaitForSeconds(2f); if (!fire || fire.W == null) yield break; float a = 0f, b = 0f; var sb = new System.Text.StringBuilder();
             foreach (var g in fire.W.Groups) { if (g.Held || g.Kw < 0.05f) continue; float da = Flat(g.At - body).magnitude, db = Flat(g.At - SpawnAt).magnitude; if (da < 8f) { a += g.Kw; sb.Append($" [{g.Kw:0.0} kW at {da:0.0} m]"); } if (db < 8f) b += g.Kw; }
             Debug.Log($"CW wake fires, 2 s on: {a:0.0} kW burns within 8 m of his hull place:{sb}; {b:0.0} kW within 8 m of the old wake spot");
+            // what lies ahead of him as he wakes (a body-wide sweep at knee and at chest height, 4 m): the first thing W would walk him into
+            var w = T && T.Player ? T.Player : null; var from = w ? w.transform.position : body; string Ahead(Vector3 dir, float up) { float best = 4f; string what = "nothing within 4 m"; foreach (var h in Physics.SphereCastAll(from + Vector3.up * up, 0.25f, dir, 4f, ~0, QueryTriggerInteraction.Ignore)) { if (h.distance <= 0f || (w && h.collider.transform.IsChildOf(w.transform)) || h.collider is CharacterController || h.collider.name == "body keep-out") continue; if (h.distance < best) { best = h.distance; what = $"'{h.collider.name}' at {h.distance:0.00} m"; } } return what; }
+            var toFire = Flat(HullFireAt - from).normalized; float wayLen = 0f; if (wakeWay != null) for (int k = 1; k < wakeWay.Count; k++) wayLen += Flat(wakeWay[k] - wakeWay[k - 1]).magnitude;
+            Debug.Log($"CW wake view: he faces {(w ? w.transform.eulerAngles.y : -1f):0} deg; ahead of him (his way out): at the knee {Ahead(WakeView, 0.45f)}, at the chest {Ahead(WakeView, 1.2f)}; toward the hull fire: at the knee {Ahead(toFire, 0.45f)}, at the chest {Ahead(toFire, 1.2f)}; his way out to the pile is {(wakeWay != null && wakeWay.Count > 1 ? $"{wayLen:0.0} m in {wakeWay.Count} points" : "NOT FOUND")}");
         }
         static NightSettings zoneSt;
         void ZoneWindBack() { if (!ZoneWindOn) return; if (zoneSt && Mathf.Approximately(zoneSt.nightWindMs, zoneWrote)) { zoneSt.nightWindMs = WindOutMs; Debug.Log($"CW zone wind: the world's night wind is put back, {WindOutMs:0.0} m/s"); } ZoneWindOn = false; } // by the settings object itself (it outlives the night scene on a scene reload; the Checker 12-27)
         // NIGHT-FIX-1 (director 12-27: "START AT THE HULL"): he wakes at his place in the hull, facing the hull fire; the plan's wake fire out in the open is not laid, so one fire burns at the start.
         // The crash keeps its place (SpawnAt is still where the wreck is laid from); only his body is put in the hull, once the hull night lies. No hull spot (given up): he wakes where he did, by the wake fire.
+        public Vector3 WakeAt => WokeAtHull ? HullBodyAt : SpawnAt; public Vector3 WakeView { get; private set; } = Vector3.forward; List<Vector3> wakeWay; /* where he wakes; things laid "round the wake spot" follow it */
         public static bool ProbeWakeAtSpawn; public bool WokeAtHull { get; private set; } public string WakeNote { get; private set; } = "";
         void WakeAtHull(Vector3 body, Vector3 fAt)
         {
             int taken = 0; int i1 = FireIndex(S.wakeFireName);
             if (i1 >= 0 && i1 < FireWood.Count) { taken = FireWood[i1].Count; foreach (var p in FireWood[i1]) { fire.W.Pieces.Remove(p); myWood.Remove(p); } FireWood[i1].Clear(); if (i1 < FirePlan.Count) FirePlan[i1] = "none (NIGHT-FIX-1: he wakes at the hull; no fire burns at the old wake spot)"; }
             int camp = 0; if (ns) foreach (var p in new[] { ns.Torch, ns.EmberBed }) if (p != null && fire.W.Pieces.Remove(p)) camp++; // the night scene's own dying fire at the old wake spot (an ember bed and a burning stick)
-            var d = Flat(fAt - body); float yaw = d.sqrMagnitude > 0.0001f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : 0f;
+            // he faces his way out (the Lead 12-27: W walks him out, never at a wall): the point 1.5 m along his own way to the pile; no way found: the fire
+            var d = Flat(fAt - body); string faces = "the hull fire (no way out was found)"; wakeWay = PileAt != Vector3.zero ? WayOnFoot(body, PileAt) : null;
+            if (wakeWay != null && wakeWay.Count > 1) { foreach (var q in wakeWay) { var o = Flat(q - body); if (o.magnitude >= 1.5f) { faces = $"his way out to the pile ({Vector3.Angle(o, d):0} deg off the hull fire)"; d = o; break; } } }
+            WakeView = d.sqrMagnitude > 0.0001f ? d.normalized : Vector3.forward; float yaw = Mathf.Atan2(WakeView.x, WakeView.z) * Mathf.Rad2Deg;
             if (T && T.Player) { T.Player.Teleport(body + Vector3.up * 0.05f, yaw); if (T.Camera) T.Camera.ResetView(yaw); ClearFall(); JumpGraceUntil = Time.time + JumpGraceS; }
-            WokeAtHull = true; WakeNote = $"he wakes at his hull place ({body.x:0.0}, {body.z:0.0}), {Flat(body - SpawnAt).magnitude:0.0} m from the old wake spot, {Flat(fAt - body).magnitude:0.0} m from the hull fire, facing it; the wake fire {S.wakeFireName} is not laid ({taken} pieces taken), nor the camp's dying fire ({camp} pieces taken)";
+            WokeAtHull = true; WakeNote = $"he wakes at his hull place ({body.x:0.0}, {body.z:0.0}), {Flat(body - SpawnAt).magnitude:0.0} m from the old wake spot, {Flat(fAt - body).magnitude:0.0} m from the hull fire, facing {faces}; the wake fire {S.wakeFireName} is not laid ({taken} pieces taken), nor the camp's dying fire ({camp} pieces taken)";
             Debug.Log("CW wake: " + WakeNote); StartCoroutine(WakeFires(body));
         }
         public float HullFloorTiltM { get; private set; }
@@ -1171,26 +1179,29 @@ namespace GE.Survival.CrashWatch
         {
             if (!CrashLaid || !crashRoot || S.axeWithinM <= 0f || axeNone || AxeTaken) return;
             if (axeBundle != null && axeBundle.Go) return;
+            if (S.hullNight && S.wakeAtHull && !ProbeWakeAtSpawn && !HullNightLaid && !HullNightGivenUp) return; // NIGHT-FIX-1: it lies by where he wakes, and that is known once the hull night lies
             if (!inv11) inv11 = FindAnyObjectByType<GE.Survival.Loop.LoopInventory>(); if (!inv11 || inv11.settings == null || inv11.Inv == null) return;
             if (axeBundle != null) inv11.Bundles.Remove(axeBundle); // the Loop cleared its bundles (a new run): lay it again
             Transform pt = Find(crashRoot, "PT_Axe"), haft = Find(crashRoot, "MRK_Axe_Haft"), head = Find(crashRoot, "MRK_Axe_Head");
             if (!haft && !head) { axeNone = true; AxeNote = "the model has no axe marker (MRK_Axe_*): no axe laid"; Debug.LogWarning("CW axe: " + AxeNote); return; }
-            Vector3 src = pt ? pt.position : (haft ? haft : head).position; float d0 = Flat(src - SpawnAt).magnitude;
-            Vector3 view = ModelFires.Count > 0 && Flat(ModelFires[0] - SpawnAt).sqrMagnitude > 0.01f ? Flat(ModelFires[0] - SpawnAt).normalized : Vector3.forward;
-            Vector3 at = d0 <= S.axeWithinM ? src : SpawnAt + Quaternion.Euler(0f, 25f, 0f) * view * Mathf.Min(2.2f, S.axeWithinM);
+            Vector3 src = pt ? pt.position : (haft ? haft : head).position; Vector3 wake = WakeAt; float d0 = Flat(src - wake).magnitude;
+            Vector3 view = WokeAtHull ? WakeView : ModelFires.Count > 0 && Flat(ModelFires[0] - SpawnAt).sqrMagnitude > 0.01f ? Flat(ModelFires[0] - SpawnAt).normalized : Vector3.forward;
+            Vector3 at = d0 <= S.axeWithinM ? src : wake + Quaternion.Euler(0f, 25f, 0f) * view * Mathf.Min(2.2f, S.axeWithinM); bool onWay = false;
+            // NIGHT-FIX-1 (the Lead 12-27): he wakes in the hull: the axe lies on his own way out (walkable by the way's own rule), 1.2 m or more from him, within S.axeWithinM, clear of every fire
+            if (WokeAtHull && d0 > S.axeWithinM && wakeWay != null) { float len = 0f; for (int k = 1; k < wakeWay.Count && !onWay; k++) { len += Flat(wakeWay[k] - wakeWay[k - 1]).magnitude; var q = wakeWay[k]; float dq = Flat(q - wake).magnitude; if (dq < 1.2f || dq > S.axeWithinM) continue; float near = Flat(HullFireAt - q).magnitude; foreach (var f in FirePoints) near = Mathf.Min(near, Flat(f - q).magnitude); if (near >= S.axeFromFireM) { at = q; onWay = true; } } }
             // CW-18: never in a crash fire (the plan's wake fire F1 burns right by him): turned about him until it is clear
-            for (int k = 1; k <= 12; k++) { float near = 1e9f; foreach (var f in FirePoints) near = Mathf.Min(near, Flat(f - at).magnitude); if (near >= S.axeFromFireM) break; float a = (k % 2 == 1 ? 1f : -1f) * 30f * ((k + 1) / 2); at = SpawnAt + Quaternion.Euler(0f, 25f + a, 0f) * view * Mathf.Min(2.2f, S.axeWithinM); }
-            at.y = G(at.x, at.z);
+            for (int k = 1; k <= 12 && !onWay; k++) { float near = WokeAtHull ? Flat(HullFireAt - at).magnitude : 1e9f; foreach (var f in FirePoints) near = Mathf.Min(near, Flat(f - at).magnitude); if (near >= S.axeFromFireM) break; float a = (k % 2 == 1 ? 1f : -1f) * 30f * ((k + 1) / 2); at = wake + Quaternion.Euler(0f, 25f + a, 0f) * view * Mathf.Min(2.2f, S.axeWithinM); }
+            at.y = WokeAtHull ? StandY(at.x, at.z) : G(at.x, at.z); float lift = at.y - G(at.x, at.z);
             var go = new GameObject("Axe on the snow (CW-11: the Loop's axe as a dropped bundle; look = the LD marker MRK_Axe)").transform; go.SetParent(crashRoot, true); go.position = at;
             foreach (var m in new[] { haft, head })
             {
                 if (!m) continue; var c = Instantiate(m.gameObject, go, true); c.SetActive(true); m.gameObject.SetActive(false);
-                Vector3 o = Flat(m.position - src), q = at + o; c.transform.position = new Vector3(q.x, G(q.x, q.z) + Mathf.Max(0.02f, m.position.y - G(m.position.x, m.position.z)), q.z);
+                Vector3 o = Flat(m.position - src), q = at + o; c.transform.position = new Vector3(q.x, G(q.x, q.z) + lift + Mathf.Max(0.02f, m.position.y - G(m.position.x, m.position.z)), q.z);
             }
             int strikes = inv11.settings.axeDurability;
             axeBundle = new GE.Survival.Loop.LoopInventory.Bundle { Go = go, Things = new List<object> { new GE.Survival.Inventory.Worn("axe", strikes) } }; inv11.Bundles.Add(axeBundle);
             AxeAt = at; AxeLaid = true;
-            AxeNote = $"the axe ({strikes} strikes) lies {Flat(at - SpawnAt).magnitude:0.0} m from where he wakes, {Vector3.Angle(view, Flat(at - SpawnAt)):0} deg off his first view{(d0 <= S.axeWithinM ? " (at the model's own axe point)" : $" (brought in: the model's axe point is {d0:0.0} m from the wake spot)")}; F takes it (the Loop's dropped bundle, reach {inv11.settings.gatherReachM} m)";
+            AxeNote = $"the axe ({strikes} strikes) lies at ({at.x:0.0}, {at.z:0.0}), {Flat(at - wake).magnitude:0.0} m from where he wakes{(WokeAtHull ? $" (his hull place; {(onWay ? "on his way out" : "beside him, not on his way out")}; {Flat(HullFireAt - at).magnitude:0.0} m from the hull fire; {lift * 100f:0} cm above the ground)" : "")}, {Vector3.Angle(view, Flat(at - wake)):0} deg off his first view{(d0 <= S.axeWithinM ? " (at the model's own axe point)" : $" (brought in: the model's axe point is {d0:0.0} m from the wake spot)")}; F takes it (the Loop's dropped bundle, reach {inv11.settings.gatherReachM} m)";
             Debug.Log("CW axe: " + AxeNote);
         }
         // WORLD-CW-13a (director 12-22): no tree he can fell stands near the crash: the crash burnt and flattened the stand; trees are the day-two

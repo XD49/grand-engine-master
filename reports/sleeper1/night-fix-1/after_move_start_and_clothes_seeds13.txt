@@ -1,0 +1,41 @@
+== y_fb_1
+CW axe: the axe (120 strikes) lies at (-22.8, -152.8), 1.4 m from where he wakes (his hull place; on his way out; 2.6 m from the hull fire; -35 cm above the ground), 4 deg off his first view (brought in: the model's axe point is 39.5 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW wake fires, 2 s on: 32.9 kW burns within 8 m of his hull place: [23.8 kW at 3.9 m] [9.1 kW at 1.2 m]; 0.0 kW within 8 m of the old wake spot
+CW wake view: he faces 20 deg; ahead of him (his way out): at the knee 'Chunk 7,7 ground' at 1.53 m, at the chest nothing within 4 m; toward the hull fire: at the knee 'HULL_Nose_BulkR' at 2.02 m, at the chest nothing within 4 m; his way out to the pile is 7.8 m in 26 points
+CW wake view: he faces 20 deg; ahead of him (his way out): at the knee 'Chunk 7,7 ground' at 1.53 m, at the chest nothing within 4 m; toward the hull fire: at the knee 'HULL_Nose_BulkR' at 2.03 m, at the chest nothing within 4 m; his way out to the pile is 7.8 m in 26 points
+CW wake: he wakes at his hull place (-23.3, -154.1), 40.0 m from the old wake spot, 1.3 m from the hull fire, facing his way out to the pile (160 deg off the hull fire); the wake fire F1 is not laid (6 pieces taken), nor the camp's dying fire (2 pieces taken)
+CWPROBE RESULT cwFirstBlack seed 1: PASS
+0
+== y_fb_3
+CW axe: the axe (120 strikes) lies at (36.3, -104.5), 1.5 m from where he wakes (his hull place; on his way out; 2.1 m from the hull fire; 44 cm above the ground), 4 deg off his first view (brought in: the model's axe point is 39.9 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW wake fires, 2 s on: 33.1 kW burns within 8 m of his hull place: [24.0 kW at 6.5 m] [9.1 kW at 1.3 m]; 0.0 kW within 8 m of the old wake spot
+CW wake fires, 2 s on: 33.1 kW burns within 8 m of his hull place: [24.0 kW at 6.6 m] [9.1 kW at 1.3 m]; 0.0 kW within 8 m of the old wake spot
+CW wake view: he faces 207 deg; ahead of him (his way out): at the knee 'COL_BERM_Wedge_Nose_Open' at 0.87 m, at the chest 'COL_BERM_Wedge_Nose_Open' at 1.88 m; toward the hull fire: at the knee 'Chunk 9,8 ground' at 2.14 m, at the chest 'HULL_Nose' at 3.05 m; his way out to the pile is 15.3 m in 47 points
+CW wake: he wakes at his hull place (37.0, -103.2), 40.0 m from the old wake spot, 1.3 m from the hull fire, facing his way out to the pile (95 deg off the hull fire); the wake fire F1 is not laid (6 pieces taken), nor the camp's dying fire (2 pieces taken)
+CWPROBE RESULT cwFirstBlack seed 3: PASS
+0
+== nf_clothes_1
+CW axe: the axe (120 strikes) lies at (-22.8, -152.8), 1.4 m from where he wakes (his hull place; on his way out; 2.6 m from the hull fire; -35 cm above the ground), 4 deg off his first view (brought in: the model's axe point is 39.5 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW bench: at (-24.1, -151.2), 3.0 m from where he wakes (his hull place), 4.2 m from the hull fire, 39.7 m from the old camp fire place
+CW wake fires, 2 s on: 31.8 kW burns within 8 m of his hull place: [23.8 kW at 4.0 m] [8.1 kW at 1.2 m]; 0.0 kW within 8 m of the old wake spot
+CW wake fires, 2 s on: 32.8 kW burns within 8 m of his hull place: [23.8 kW at 3.9 m] [9.1 kW at 1.3 m]; 0.0 kW within 8 m of the old wake spot
+CW wake view: he faces 20 deg; ahead of him (his way out): at the knee 'Chunk 7,7 ground' at 1.53 m, at the chest nothing within 4 m; toward the hull fire: at the knee 'HULL_Nose_BulkR' at 2.02 m, at the chest nothing within 4 m; his way out to the pile is 7.8 m in 26 points
+CW wake view: he faces 20 deg; ahead of him (his way out): at the knee 'Chunk 7,7 ground' at 1.53 m, at the chest nothing within 4 m; toward the hull fire: at the knee 'HULL_Nose_BulkR' at 2.03 m, at the chest nothing within 4 m; his way out to the pile is 7.8 m in 26 points
+CW wake: he wakes at his hull place (-23.3, -154.1), 40.0 m from the old wake spot, 1.3 m from the hull fire, facing his way out to the pile (160 deg off the hull fire); the wake fire F1 is not laid (6 pieces taken), nor the camp's dying fire (2 pieces taken)
+CWPROBE   FAIL 4: the cloth is on the standing tree
+CWPROBE   FAIL 5a: the whole tree is at the bench in one trip: 91 m in 288 s, warmth 63 -> 1; no other tree is marked meanwhile (True); 'took the thin tree by one end: drag it, walk into the fire to push it in, Q let go' not there after 240 s, 45.2 m off
+CWPROBE   FAIL he died before the end: in 'cutting the trunk for the bench': you froze
+CWPROBE RESULT cw40 clothes seed 1: DEAD (in 'cutting the trunk for the bench': you froze); 3 FAILED; stuck 6 times; walked 813 m
+0
+== nf_clothes_3
+CW axe: the axe (120 strikes) lies at (36.3, -104.5), 1.5 m from where he wakes (his hull place; on his way out; 2.1 m from the hull fire; 44 cm above the ground), 4 deg off his first view (brought in: the model's axe point is 39.9 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW wake fires, 2 s on: 32.8 kW burns within 8 m of his hull place: [23.8 kW at 6.6 m] [9.1 kW at 1.3 m]; 0.0 kW within 8 m of the old wake spot
+CW wake fires, 2 s on: 33.1 kW burns within 8 m of his hull place: [24.0 kW at 6.5 m] [9.1 kW at 1.3 m]; 0.0 kW within 8 m of the old wake spot
+CW wake view: he faces 207 deg; ahead of him (his way out): at the knee 'COL_BERM_Wedge_Nose_Open' at 0.87 m, at the chest 'COL_BERM_Wedge_Nose_Open' at 1.88 m; toward the hull fire: at the knee 'Chunk 9,8 ground' at 2.14 m, at the chest 'HULL_Nose' at 3.05 m; his way out to the pile is 15.3 m in 47 points
+CW wake: he wakes at his hull place (37.0, -103.2), 40.0 m from the old wake spot, 1.3 m from the hull fire, facing his way out to the pile (95 deg off the hull fire); the wake fire F1 is not laid (6 pieces taken), nor the camp's dying fire (2 pieces taken)
+CWPROBE   FAIL 3: the cloth on him is gone once taken (3 -> 3 marked)
+CWPROBE   FAIL he died before the end: in 'searching for cloth': you froze
+CWPROBE RESULT cw40 clothes seed 3: DEAD (in 'searching for cloth': you froze); 2 FAILED; stuck 16 times; walked 789 m
+0
+
+[exited with code 1]

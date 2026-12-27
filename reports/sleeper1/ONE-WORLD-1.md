@@ -1631,3 +1631,12 @@ Commits: parts 1+2 `7a047272c`, part 3 `354f311f3`, the mend after the Checker's
 - HUD: no gate looked at the HUD after this change. Not checked.
 
 **Not run** (the Lead cut the proof): the never-fed night, the "after" night at an open fire, the full "before" pair at the hull (one was cut at 05:00), seed 2 death gate, the gates that walk from the wake spot to the hull (cw34, cw30, cw44 and others).
+
+**The Lead's rulings, built (27 Dec, late)**: the axe and the clothes bench follow the new wake spot; he faces his way out. Compile clean. File: `night-fix-1/after_move_start_and_clothes_seeds13.txt`.
+- Axe: on his own way out of the hull, 1.4 m from where he wakes on seed 1 (at -22.8, -152.8), 1.5 m on seed 3 (at 36.3, -104.5), 4 deg off his first view, 2.6 m and 2.1 m from the hull fire.
+- Bench: placed round his hull place under open sky. Seed 1: at (-24.1, -151.2), 3.0 m from where he wakes, 4.2 m from the hull fire. Seed 3: not seen (the bot froze before it had the cloth).
+- Facing: his way out to the pile (the Lead's ruling: stays). Seed 1: 160 deg off the hull fire, so the fire is behind him. Seed 3: 95 deg off.
+- Rifle and spare magazines already lie at the hull's mouth; not moved. Search places, cases and cloth are the wreck's own places; not moved.
+- Start + Alt+R twice after the move: PASS on seeds 1 and 3, 0 exceptions.
+- KNOWN, not for tonight (the Lead): on seed 3 a snow berm (COL_BERM_Wedge_Nose_Open) lies 0.87 m ahead of him at knee height on his way out. It is the likely stop of the red death gate check. After his play: the way out from the hull place must be clear of berms on every seed. Seed 1: the ground rises 1.53 m ahead at knee height; nothing at chest height within 4 m.
+- Clothes gate (`-cw40`), seeds 1 and 3: RED, the bot froze (seed 1 while cutting the trunk for the bench, seed 3 while searching for cloth). A frozen bot is not a fault by itself. No earlier run of this gate on this branch state exists to compare. Cloth on seed 1 lies in 4 places; the gate measures them from the OLD wake spot: 17, 32, 34 and 43 m ('nose: pilot'). From the hull place: not measured.

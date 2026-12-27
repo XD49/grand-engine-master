@@ -87,22 +87,22 @@ namespace GE.Survival.CrashWatch
         // ---------------- 2: the bench's ghost by the fire ----------------
         void Offer()
         {
-            var me = one.Valley.Player.transform.position; var f = r.SpawnAt; var ns = FindAnyObjectByType<NightScene>(); // where he woke: he knows the way back to it from anywhere
+            var me = one.Valley.Player.transform.position; var f = r.WakeAt; var ns = FindAnyObjectByType<NightScene>(); bool hullWake = r.WokeAtHull; // NIGHT-FIX-1: where he woke (his hull place now), and: he knows the way back to it from anywhere
             Vector3 best = Vector3.zero; float bestC = 1e9f, yaw = 0f;
             for (float m = BenchNearM; m <= BenchNearM + 9f; m += 0.5f)
                 for (int a = 0; a < 24; a++)
                 {
                     var dir = Quaternion.Euler(0f, a * 15f, 0f) * Vector3.forward; var p = f + dir * m; p.y = r.GroundY(p.x, p.z); var turn = Quaternion.LookRotation(dir);
-                    float c = m + Flat(p - me).magnitude * 0.05f; if (c >= bestC || Mathf.Abs(p.y - r.GroundY(r.SpawnAt.x, r.SpawnAt.z)) > 1.5f) continue;
+                    float c = m + Flat(p - me).magnitude * 0.05f; if (c >= bestC || Mathf.Abs(p.y - r.GroundY(f.x, f.z)) > 1.5f) continue;
                     if (Physics.Raycast(p + Vector3.up * 0.4f, Vector3.up, 30f, ~0, QueryTriggerInteraction.Ignore)) continue; // open sky: never inside the hull
                     if (Physics.CheckBox(p + Vector3.up * 0.75f, new Vector3(1.4f, 0.45f, 0.9f), turn, ~0, QueryTriggerInteraction.Ignore)) continue;
                     float lo = 1e9f, hi = -1e9f; foreach (var o in new[] { new Vector3(0.8f, 0f, 0.3f), new Vector3(-0.8f, 0f, 0.3f), new Vector3(0.8f, 0f, -0.3f), new Vector3(-0.8f, 0f, -0.3f) }) { var q = p + turn * o; float h = r.GroundY(q.x, q.z); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); }
-                    if (hi - lo > 0.2f || Physics.Linecast(f + Vector3.up * 1.2f, p + Vector3.up * 1f, ~0, QueryTriggerInteraction.Ignore)) continue; bool near = ns && Flat(ns.Camp - p).magnitude < 2f; if (r.HullNightLaid) near |= Flat(r.HullFireAt - p).magnitude < 2f; foreach (var q in r.FirePoints) near |= Flat(q - p).magnitude < 2f; foreach (var s in se.Spots) near |= Flat(s.At - p).magnitude < 1.5f; if (r.HullNightLaid) near |= Flat(r.PileAt - p).magnitude < 1.5f; if (near) continue;
+                    if (hi - lo > 0.2f || (!hullWake && Physics.Linecast(f + Vector3.up * 1.2f, p + Vector3.up * 1f, ~0, QueryTriggerInteraction.Ignore))) continue; /* from inside the hull no straight line is clear: open sky and free ground are the rule there */ bool near = ns && Flat(ns.Camp - p).magnitude < 2f; if (r.HullNightLaid) near |= Flat(r.HullFireAt - p).magnitude < 2f; foreach (var q in r.FirePoints) near |= Flat(q - p).magnitude < 2f; foreach (var s in se.Spots) near |= Flat(s.At - p).magnitude < 1.5f; if (r.HullNightLaid) near |= Flat(r.PileAt - p).magnitude < 1.5f; if (near) continue;
                     best = p; bestC = c; yaw = turn.eulerAngles.y;
                 }
             if (bestC > 1e8f) { OfferNote = "no clear open place near the fire"; return; }
             if (!craft.OfferBench(best, yaw)) return;
-            Offered = true; OfferedAt = best; OfferNote = $"{Flat(best - r.SpawnAt).magnitude:0.0} m from the wake spot, {(ns ? Flat(best - ns.Camp).magnitude : -1f):0.0} m from the camp fire";
+            Offered = true; OfferedAt = best; OfferNote = $"at ({best.x:0.0}, {best.z:0.0}), {Flat(best - f).magnitude:0.0} m from where he wakes{(hullWake ? $" (his hull place), {Flat(best - r.HullFireAt).magnitude:0.0} m from the hull fire" : "")}, {(ns ? Flat(best - ns.Camp).magnitude : -1f):0.0} m from the old camp fire place"; Debug.Log("CW bench: " + OfferNote);
             Say($"enough cloth for warm clothes: the bench by the fire needs {craft.BenchNeed} {(craft.SticksBench ? "sticks" : "pieces of thin dead wood")}", 6f);
         }
 
