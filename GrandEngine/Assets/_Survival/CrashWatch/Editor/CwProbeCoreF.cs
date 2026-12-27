@@ -274,28 +274,28 @@ namespace GE.Survival.CrashWatch.EditorTools
                 // the sledge: rope, let go, a log on, a log off
                 var haul = Object.FindAnyObjectByType<LoopHaul>(); if (!haul) Check22(false, "17 the sledge: the world has the hauling"); else
                 {
-                    FreshCF(); var o = At(-55f, 0.75f); var lie = Vector3.Cross(Vector3.up, Flat(o - core)).normalized; var s = haul.MakeSledge(o, Mathf.Atan2(lie.x, lie.z) * Mathf.Rad2Deg); yield return Seconds(0.5f); Say("  17 FORCED: a sledge put there by the gate (nothing in this world makes one yet)");
+                    FreshCF(); var o = At(-55f, 0.7f); var lie = Vector3.Cross(Vector3.up, Flat(o - core)).normalized; float slide0 = haul.settings.sledgeSlideDeg; haul.settings.sledgeSlideDeg = 90f; var s = haul.MakeSledge(o, Mathf.Atan2(lie.x, lie.z) * Mathf.Rad2Deg); yield return Seconds(0.5f); Say("  17 FORCED: a sledge put there by the gate (nothing in this world makes one yet), and kept from sliding down the slope by itself");
                     Vector3 Deck() => s.At + Vector3.up * 0.2f;
                     yield return OnTap("17 the sledge, the rope", -55f, 1.9f, Deck, () => s.Roped, "sledge", false);
                     yield return StandCF(-55f, 1.9f, slCF.CorePos); yield return HoldCF(3f); Say($"  17 the rope in his hand, the crosshair on the core: roped {s.Roped}; {ToldCF()}"); Check22(aimedCF && tookCF > 0f && s.Roped, "17 the sledge: with the rope in his hand a hold on the core takes the core, the rope stays"); FreshCF();
                     yield return OnTap("17 the sledge, let go", -55f, 1.9f, Deck, () => !s.Roped, "sledge");
-                    FreshCF(); var log = Put("log", 14f, 1f); yield return Seconds(0.4f); bool inArms = W.TakeIntoHand(log); yield return QuietCF(); Say($"  17 FORCED: a log put into his arms by the gate: {inArms}, he holds a log {haul.LogInHands != null}");
+                    FreshCF(); var log = Put("log", haul.settings.logMinCm + 1f, haul.settings.logLenM); yield return Seconds(0.4f); bool inArms = W.TakeIntoHand(log); yield return QuietCF(); Say($"  17 FORCED: a log put into his arms by the gate: {inArms}, he holds a log {haul.LogInHands != null}");
                     yield return OnTap("17 the sledge, a log on", -55f, 1.9f, Deck, () => s.Load.Count == 1, "sledge", false);
                     // the back end: turned so that the front is the far one
                     yield return Empty(); s.Yaw = Mathf.Atan2(-(T.Player.transform.position - s.At).x, -(T.Player.transform.position - s.At).z) * Mathf.Rad2Deg; yield return Seconds(0.3f);
                     yield return OnTap("17 the sledge, a log off", -55f, 1.9f, Deck, () => s.Load.Count == 0, "sledge");
-                    W.W.Pieces.Remove(log); haul.ClearSledge();
+                    W.W.Pieces.Remove(log); haul.ClearSledge(); haul.settings.sledgeSlideDeg = slide0;
                 }
                 // the bench: a ghost by the game's own offer, sticks in the pack
                 var craft = Object.FindAnyObjectByType<LoopCraft>(); if (craft.TheBench != null) Say($"  17 the bench: the world has one already ({Flat(craft.TheBench.At - core).magnitude:0.0} m off), moved here by the gate");
                 {
                     FreshCF(); var o = At(-55f, 0.75f); var lie = Vector3.Cross(Vector3.up, Flat(o - core)).normalized; float yaw = Mathf.Atan2(o.x - core.x, o.z - core.z) * Mathf.Rad2Deg; bool offered = craft.OfferBench(o, yaw); if (!offered && craft.TheBench != null) { craft.TheBench.At = o; craft.TheBench.Yaw = yaw; craft.TheBench.Root.SetPositionAndRotation(o, Quaternion.Euler(0f, yaw, 0f)); }
-                    var give = Put("stick", 2.5f, 0.7f); yield return Seconds(0.4f); bool stored = invCF.Inv.Add("stick", give) >= 0; if (stored) W.W.Pieces.Remove(give); int f0 = craft.TheBench.Filled; Say($"  17 FORCED: the bench ghost put there by the gate, a stick put into the pack {stored}");
-                    yield return OnTap("17 the bench", -55f, 1.9f, () => craft.TheBench.At + Vector3.up * 0.3f, () => craft.TheBench.Filled > f0, "bench"); craft.TheBench.At += Vector3.right * 60f; craft.TheBench.Root.position += Vector3.right * 60f;
+                    yield return Empty(); var give = Put("branch", 6f, 1f); yield return Seconds(0.4f); bool inHand = W.TakeIntoHand(give); yield return QuietCF(); int f0 = craft.TheBench.Filled; Say($"  17 FORCED: the bench ghost put there by the gate, a thin dead branch put into his hands {inHand}, good for the bench {craft.BenchPiece(give, out var whyB)} {whyB}");
+                    yield return OnTap("17 the bench", -55f, 1.9f, () => craft.TheBench.At + Vector3.up * 0.3f, () => craft.TheBench.Filled > f0, "bench"); craft.TheBench.At += Vector3.right * 60f; craft.TheBench.Root.position += Vector3.right * 60f; yield return Empty();
                 }
                 // a dropped bundle
                 {
-                    FreshCF(); invCF.ClearBundles(); var o = At(-55f, 0.7f); o.y = G(o); typeof(LoopInventory).GetMethod("MakeBundle", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(invCF, new object[] { o, new List<object> { "scrap" } }); yield return null; Say("  17 FORCED: a bundle with one cloth scrap laid there by the gate"); yield return OnTap("17 a dropped bundle", -55f, 1.9f, () => o + Vector3.up * 0.12f, () => invCF.Bundles.Count == 0, "bundle");
+                    FreshCF(); invCF.ClearBundles(); var o = At(-55f, 0.7f); o.y = G(o); typeof(LoopInventory).GetMethod("MakeBundle", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(invCF, new object[] { o, new List<object> { "scrap" } }); yield return null; var mine = invCF.Bundles[invCF.Bundles.Count - 1]; Say("  17 FORCED: a bundle with one cloth scrap laid there by the gate"); yield return OnTap("17 a dropped bundle", -55f, 1.9f, () => o + Vector3.up * 0.12f, () => !invCF.Bundles.Contains(mine), "bundle"); Say($"  17 bundles lying in the world after it: {invCF.Bundles.Count}");
                 }
                 // a building frame (the lean-to): one post slot, a post in his hand
                 {
@@ -304,8 +304,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                         // the bag switches the wood rig's own keys off every frame, and with them the frame's F and L: in this world no frame is made or filled by a key
                         Say($"  17 FORCED: the frame staged by the gate, a post put into his hand, and the frame's own keys switched on by the gate (the game has them {(W.InputOn ? "on" : "OFF")} in this world)");
                         yield return StandCF(-55f, 6f, core + Vector3.up * 0.2f); var post = Put("log", 9f, 1.5f); yield return Seconds(0.4f); bool inHand = W.TakeIntoHand(post); yield return QuietCF();
-                        var o = At(-55f, 0.7f); var view = Flat(core - o).normalized; var lie = Vector3.Cross(Vector3.up, view); o -= lie * 0.35f; float yaw = Mathf.Atan2(view.x, view.z) * Mathf.Rad2Deg + 180f; br.PlaceGhost(o + Quaternion.Euler(0f, yaw, 0f) * new Vector3(1.1f, 0f, 0f), yaw); var lt = br.PlacePreview(); var slot = lt.Slots.OrderBy(x => Flat(x.A - o).magnitude).First();
-                        var on = new GameObject("gate: frame keys"); on.AddComponent<FrameKeysOnCF>(); on.AddComponent<FrameKeysOffCF>(); yield return null; Say($"  17 the post in his hand {inHand}, offered {br.Hands.Offered(out var hw)} ({hw.LenM:0.00} m, {hw.Cm:0} cm), the slot wants {slot.LenM:0.00} m, {slot.MinCm:0} cm");
+                        var o = At(-55f, 0.7f); var view = Flat(core - o).normalized; var lie = Vector3.Cross(Vector3.up, view); o -= lie * 0.35f; float yaw = Mathf.Atan2(view.x, view.z) * Mathf.Rad2Deg + 180f; var mid0 = o + Quaternion.Euler(0f, yaw, 0f) * new Vector3(1.1f, 0f, 0f); br.PlaceGhost(mid0, yaw); for (int k = 0; k < 3; k++) { var sl0 = br.Preview.Slots.OrderBy(x => Flat(x.A - o).magnitude).First(); mid0 += Flat(o - sl0.A); br.PlaceGhost(mid0, yaw); } // the post's foot onto the spot
+                        var lt = br.PlacePreview(); var slot = lt.Slots.OrderBy(x => Flat(x.A - o).magnitude).First();
+                        var on = new GameObject("gate: frame keys"); on.AddComponent<FrameKeysOnCF>(); on.AddComponent<FrameKeysOffCF>(); yield return null; Say($"  17 the post in his hand {inHand}, offered {br.Hands.Offered(out var hw)} ({hw.LenM:0.00} m, {hw.Cm:0} cm), the slot {Flat(slot.A - o).magnitude:0.00} m from the spot wants {slot.LenM:0.00} m, {slot.MinCm:0} cm");
                         yield return On("17 a building frame", -55f, 1.9f, slot.A + Vector3.up * 0.45f, () => !slot.Open, 1f, null);
                         Object.DestroyImmediate(on); W.InputOn = false; br.Built.Clear(); foreach (var q in W.W.Pieces.ToList()) if (q.Fixed || q.Kind == "log") W.W.Pieces.Remove(q); yield return Empty();
                     }
