@@ -1,4 +1,44 @@
-# Check: HANG-PORT-1, second mend: he hangs on a slope with W held (Coder 6)
+# Check: HANG-PORT-1, the stand on his feet, seeds 1 and 2 (Coder 6)
+
+**PASS WITH NOTES for the stand's page and logs. The hold stays: the Lead rules on it. The logs do not show that the mend makes him stand still, and they do not show what does.**
+
+Checked at `df3ecd7d7` (`survival/hang-port-1`; game code still `7867422a0`), 28 December, park read to add 507. I read the page and the test change, recounted the stand logs, and read where the mend can run in the code. I ran no Unity. There are no pictures of a stand.
+
+1. **The comparison to rule on is the in-turns run, and it is one run.** Seed 1, going in, same stamina, 20 walks each way.
+   - Old way: 14 through, 6 hang, 1 stand that ended after 7.1 s.
+   - Mend: 19 through, 0 hang, 2 stands; one ended after 6.8 s, one was still standing after 20 s.
+   - 2 against 1 shows no difference either way.
+2. **All seed 1 runs on the page together lean against the mend:** 15 stands in 80 walks in, against 5 in 60 the old way. The page does not add them up. The runs differ in order, load and start, so the sum proves nothing. Most of the lean is one pair of loads, 10 against 4.
+3. **The mend is slower, and the page's stand section leaves it out.** In the in-turns run the walks that got through took 14.8 s in the middle with the mend, and 11.9 s the old way. The old way's 6 hangs are not in its number.
+4. **Weak point 4 is out of date.** It says he gets through in 5 to 18 s with one stop of 1.8 s at most. The new logs have a walk of 18.8 s, a stop of 2.6 s in the fresh load, and the stand of 6.8 s.
+5. **Seed 2, first row: the "1 of 20" of the old way is not the same stand as the 13.** It is at (39.4, -7.5, -103.4), the slow creep up the hull floor that the page describes for the fresh loads. The 13 are at (39.5, -6.6, -105.2). So for the unexplained stand that load reads 0 of 20 against 13 of 20. The page says the creep happened only in the fresh loads.
+6. **"15 of 17 freed" leaves out one.** The stand of 20 s in the in-turns run also came free with W held on and Shift up: 7.0 m in 5 s. That makes 16 of 18, with a longer try for the last.
+
+**Holds up**
+
+- Every row of both tables matches the logs: through, hangs and stands.
+- The 13 stands on seed 2 did not come back in 240 walks out.
+- The two stands that held did not move at all in four tries of 3 s: W on, the mend wiped, the climb off, the enemies' boxes off.
+- The mend's flags were up for 0 frames in the stands where they were counted. The counter does work: it reads 166 to 179 frames in the old way's hangs in the in-turns run, where the side is refused too.
+- The code agrees. With the climb's mode Off, `FreeClimber.Update` returns at line 164, before the mend's lines. The mend changes two climb files and no walker.
+- 0 exceptions in the seed 1 logs I counted.
+- The page takes back "every time" openly and says the cause is not known.
+
+**Not proved:** what holds him; what frees him in the two that held; why the first seed 1 run had no stand; the cause of the 13, where the mend's frames were not counted; anything by hand.
+
+**Still owed before a full pass:** the slope places on seeds 1, 2 and 3 with this mend, Coder 4's four stuck places, the steep places again, and the full climb gate. The page says so.
+
+**For the Lead**
+
+- Add 495 says the mend stays out if it stands still more often from the same start. The in-turns run does not show that. The sum of all runs leans that way without proving it.
+- What the mend does for certain is end the hang: 0 hangs in 20 against 6 in 20 in the same run.
+- The stand happens on the old way too. The old way here is this build with the mend switched off.
+
+---
+
+## Older check
+
+### Check: HANG-PORT-1, second mend: he hangs on a slope with W held (Coder 6)
 
 **HOLD, 27 December: do not take this mend onto the play branch.** Coder 6 reports the stand-still walks, by message. On seed 2 going out, 0.6 m to the side and sprinting, he stood still in 13 of 20 walks with the mend and 1 of 20 the old way, at (39.5, -105.2). By the Lead's order (park add 495) the mend now waits for the Lead. The logs are not pushed, so I have not checked these numbers. The mend walks all ran after the old-way ones, so the order of the runs may play a part. The cause is not known.
 
