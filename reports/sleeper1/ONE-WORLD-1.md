@@ -1468,3 +1468,9 @@ Batch (join19_*.txt, join19_exception_counts.txt: 0 in all nine logs):
 | sound, seed 1 | PASS, 20 ok |
 | gaps, seed 1 | PASS, 4 ok |
 | axe + the walk-off, seed 1 | PASS, 22 ok |
+
+The Checker on join 19 (PASS WITH NOTES, main 8efb372f9), corrections to the lines above:
+- The hull turn with the 31 m is seed 2, turn 0. It is the known aim fault from the Checker's GUN-KEEPOUT-1 check; the Lead has put it with CAM-TIGHT-1 (add 525).
+- "The stand-in enemy hit in 6 of 6": in that turn the gate set the enemy at 6.1 m, in front of the wall that stops the round. By the Checker's reading an enemy behind that wall would not be hit.
+- Coder 5's later mend of GunPlayGate (09fea1c91, gate file only) is not in this join.
+- The missing red run is a smaller gap than I wrote: seed 2 at 45 was red on Coder 5's branch before the mend, and here it aims at the wall the eye sees.
