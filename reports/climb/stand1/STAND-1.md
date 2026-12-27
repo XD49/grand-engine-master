@@ -47,6 +47,12 @@ His body jams in the corner between the snow ramp and the steel: `COL_BERM_Wedge
 
 S for half a second, 1 s or 2 s, D for 1 s or A for 1 s, then on along his way: in the hull after 7.7 to 9.1 s, 7 tries of 7, no health lost.
 
+**S is not a sure way off at all three.** At places 2 and 3, S alone left him there after 6 s (0.63 and 0.62 m moved). Only D, a jump with W, and W with the view 45 degrees right took him 1 m off at all three.
+
+**Only place 1 is shown to hold him longer than 1.5 s**, because the test ends the walk there. Put back at places 2 and 3, he walked off with W in 0.5 to 0.7 s.
+
+**A small turn is enough at places 2 and 3:** 5 degrees to the right frees his body (0.00 m straight on, 2.60 m at 5 degrees). At place 1, 30 degrees gives only 0.17 m; 60 degrees gives the full 2.60 m.
+
 ## Three mends tried on his body
 
 Each acts only in a frame where he got under a tenth of the way he wanted. Nine ways from -90 to +90 degrees off his look, at 60 and 30 frames a second, 2.6 m/s.
@@ -61,7 +67,7 @@ Each acts only in a frame where he got under a tenth of the way he wanted. Nine 
 
 **I propose the 5 mm steps.** The other two free him as well, but they also carry him up the steel a little, which is a new way up. The 5 mm steps did not.
 
-**What it would cost:** pushing against a real wall also counts as a blocked frame, so there it would do 9 small moves a frame at 60 frames a second, 18 at 30. The time that takes is not measured.
+**What it would cost:** pushing against a real wall also counts as a blocked frame, so there it would do 9 small moves a frame at 60 frames a second, 18 at 30. The time that takes is not measured. One count exists: at place 1, 90 degrees left of his look, the 5 mm steps worked in 41 of 60 frames and gained nothing (0.50 m with and without).
 
 **Proof it would need:** the jam red before and green after at these three places; the mouth walks on seed 1; no gain in height against steep faces and walls; nothing passed through; my legs, edge and climb gates; the frame time while pushing at a wall.
 
