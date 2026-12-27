@@ -84,15 +84,26 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         // LOOK-THROUGH-1 (Coder 5; the Checker: "the look-through mend alone has not been run anywhere"): at his hull place, in each of 8 turns, a jump on Space, and for 2.5 s from the key:
         // is anything looked through (the free climber's count), is a wall between his head and the camera, is the camera out from under the roof he stands under
+        // H3 judged by picture (the Lead 12-27): the game camera's own picture as it stands, and what five lines through it meet
+        static void CamStill(GE.Survival.Core.FollowCamera fc, Component pl, string name)
+        {
+            var cam = fc.Cam; const int Wd = 1280, Ht = 720; var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(outDir + $"{CamTag}_seed{seed}_{name}.png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            var cp = cam.transform.position; var hd = pl.transform.position + Vector3.up * 1.6f; var vp = cam.WorldToViewportPoint(hd);
+            CamSay($"    still {name}: the camera {(cp - hd).magnitude:0.00} m from his head, {cp.y - hd.y:0.00} m over it; his head in the picture at ({vp.x:0.00}, {vp.y:0.00}){(vp.z < 0f ? " BEHIND the camera" : "")}; over the camera: {(Physics.Raycast(cp, Vector3.up, out var up, 8f, ~0, QueryTriggerInteraction.Ignore) ? $"{up.collider.name} at {up.distance:0.00} m" : "nothing within 8 m")}; felt for with a 0.2 m ball: {(Physics.SphereCast(cp, 0.2f, Vector3.up, out var upB, 8f, ~0, QueryTriggerInteraction.Ignore) ? $"{upB.collider.name} at {upB.distance:0.00} m" : "nothing within 8 m")}");
+            foreach (var (nm, vx, vy) in new[] { ("the middle", 0.5f, 0.5f), ("left (0.25, 0.5)", 0.25f, 0.5f), ("right (0.75, 0.5)", 0.75f, 0.5f), ("top (0.5, 0.8)", 0.5f, 0.8f), ("low (0.5, 0.2)", 0.5f, 0.2f) })
+            { var ry = cam.ViewportPointToRay(new Vector3(vx, vy, 0f)); CamSay($"      {nm} meets {(Physics.Raycast(ry, out var sh, 80f, ~0, QueryTriggerInteraction.Ignore) ? $"{sh.collider.name} at {sh.distance:0.00} m" : "nothing within 80 m")}"); }
+        }
         static IEnumerator HullCamHop(Vector3 hb, float yawF, float p0)
         {
             var fcl = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>(); if (!fcl) { CamSay("  no free climber in the scene; not run"); yield break; }
-            In5.Begin(); int turnsThrough = 0, turnsWall = 0, turnsOut = 0, jumps = 0; float worstWall = 0f, worstThrough = 0f;
+            In5.Begin(); int turnsThrough = 0, turnsWall = 0, turnsOut = 0, turnsOutBad = 0, jumps = 0; float worstWall = 0f, worstThrough = 0f;
             for (int k = 0; k < 8; k++)
             {
                 var pl = T.Player; var fc = T.Camera; if (!pl || !fc) { CamSay("  his body or camera is gone; the rest is not run"); break; }
                 float yaw = yawF + k * 45f; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(2.5f);
-                float y0 = pl.transform.position.y, hi = 0f, tThrough = 0f, tWall = 0f, tOut = 0f, t0 = Time.time; int fr = 0; string names = "";
+                float y0 = pl.transform.position.y, hi = 0f, tThrough = 0f, tWall = 0f, tOut = 0f, tOutBad = 0f, t0 = Time.time; int fr = 0; string names = ""; bool outStill = false, outStill2 = false, midStill = false;
                 bool roofHim = CamLine(pl.transform.position + Vector3.up * 1.7f, pl.transform.position + Vector3.up * 7f, pl, out _, 0f);
                 In5.Hold(Key.Space, true);
                 while (Time.time - t0 < 2.5f)
@@ -101,17 +112,19 @@ namespace GE.Survival.CrashWatch.EditorTools
                     hi = Mathf.Max(hi, pl.transform.position.y - y0); var cp = fc.Cam.transform.position;
                     if (fcl.Through > 0) tThrough += dt;
                     if (CamLine(pl.transform.position + Vector3.up * 1.6f, cp, pl, out var wh, 0.02f)) { tWall += dt; if (names.IndexOf(wh.collider.name) < 0) names += " " + wh.collider.name; }
-                    if (roofHim && !Physics.Raycast(cp, Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore)) tOut += dt;
+                    if (roofHim && !Physics.Raycast(cp, Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore)) { tOut += dt; CamShares(fc.Cam, pl, out float bodyS, out float nearS); var hv = fc.Cam.WorldToViewportPoint(pl.transform.position + Vector3.up * 1.6f); if (CamLine(pl.transform.position + Vector3.up * 1.6f, cp, pl, out _, 0.02f) || nearS > 0.25f || hv.z < 0f || hv.x < 0f || hv.x > 1f || hv.y < 0f || hv.y > 1f) tOutBad += dt; if (!outStill) { outStill = true; CamStill(fc, pl, $"hop_turn{k * 45}_camera_out_first_frame"); } if (tOut > 0.3f && !outStill2) { outStill2 = true; CamStill(fc, pl, $"hop_turn{k * 45}_camera_out_after_0.3s"); } }
+                    if (!midStill && Time.time - t0 >= 0.6f) { midStill = true; CamStill(fc, pl, $"hop_turn{k * 45}_at_0.6s"); }
                 }
                 In5.Hold(Key.Space, false); In5.Tick(); if (hi > 0.15f) jumps++;
-                if (tThrough > 0f) turnsThrough++; if (tWall > 0f) turnsWall++; if (tOut > 0f) turnsOut++; worstWall = Mathf.Max(worstWall, tWall); worstThrough = Mathf.Max(worstThrough, tThrough);
-                CamSay($"  hop at his hull place, turn {k * 45,3} deg ({fr} frames): he rose {hi:0.00} m; something looked through for {tThrough:0.00} s; a wall between his head and the camera for {tWall:0.00} s{(names == "" ? "" : " (" + names.Trim() + ")")}; the camera with no roof over it (he has one: {roofHim}) for {tOut:0.00} s");
+                if (tThrough > 0f) turnsThrough++; if (tWall > 0f) turnsWall++; if (tOut > 0f) turnsOut++; if (tOutBad > 0f) turnsOutBad++; worstWall = Mathf.Max(worstWall, tWall); worstThrough = Mathf.Max(worstThrough, tThrough);
+                CamSay($"  hop at his hull place, turn {k * 45,3} deg ({fr} frames): he rose {hi:0.00} m; something looked through for {tThrough:0.00} s; a wall between his head and the camera for {tWall:0.00} s{(names == "" ? "" : " (" + names.Trim() + ")")}; the camera with no roof over it (he has one: {roofHim}) for {tOut:0.00} s, of that with him not seen or the picture covered {tOutBad:0.00} s");
             }
             In5.End();
             CamCheck(jumps == 8, $"H0: he does jump in every turn ({jumps} of 8 rose more than 0.15 m); without a jump the lines below prove nothing");
             CamCheck(turnsThrough == 0, $"H1: after a hop inside the hull nothing is looked through ({turnsThrough} of 8 turns with something looked through, the longest {worstThrough:0.00} s)");
             CamCheck(turnsWall == 0, $"H2: after a hop inside the hull never a wall between his head and the camera ({turnsWall} of 8 turns, the longest {worstWall:0.00} s)");
-            CamCheck(turnsOut == 0, $"H3: after a hop inside the hull the camera never stands out from under the roof ({turnsOut} of 8 turns)");
+            CamSay($"  note: the camera has no roof straight over it (a line with no width, straight up 8 m) in {turnsOut} of 8 turns; that alone is not a fault (the Lead 12-27: judged by picture)");
+            CamCheck(turnsOutBad == 0, $"H3: where the camera has no roof over it after a hop inside the hull, he is still seen and the picture is not covered: no wall between his head and the camera, his head inside the picture, not more than a quarter of the picture nearer than 0.3 m ({turnsOutBad} of 8 turns fail this)");
         }
         static IEnumerator HullCam()
         {
