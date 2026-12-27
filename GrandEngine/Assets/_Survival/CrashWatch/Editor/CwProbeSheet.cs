@@ -15,6 +15,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     //   -sheetFile F   another file (its numbers are what every home must read)
     //   -sheetLast F   the last good file's place (a test's own); -cwSheetLast: the file given is bad, the last good one must be in use
     //   -cwSheetDie    the rifle lies in the hull and he takes it; after the raid he dies, the scene is loaded again (CrashWatchRestart), and all of it is done once more
+    //   -cwSheetBad    the file given is bad or missing and there is no last good one: the game's own numbers are in use
     //   -cwSheetTag X  a name for the facts; -cwSheetHomes: the homes only, no raid
     public static partial class CwProbe
     {
@@ -58,7 +59,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var snap = CrashWatchSheet.Snapshot(); Say($"--- the homes: {CrashWatchSheet.NameCount} numbers in {CrashWatchSheet.HomeCount} homes ---"); foreach (var k in snap) { Say($"HOME {k.Key} = {k.Value}"); read.Add(k.Key + " = " + k.Value); }
             if (!offS)
             {
-                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetLast") >= 0) Check22(sh && sh.FileFaults.Count > 0 && sh.LastGood, $"the bad file is refused and the last good one is in use: {(sh ? string.Join("; ", sh.FileFaults) : "no loader")}"); else Check22(sh && sh.FileFaults.Count == 0, "the file is taken" + (sh && sh.FileFaults.Count > 0 ? ": " + string.Join("; ", sh.FileFaults) + (sh.LastGood ? " (the last good one is in use)" : $" (no last good one: {sh.NoLast})") : "")); if (!sh || sh.Data.Refused) { Say($"RESULT cw41: {fails22} FAILED"); Done(1); yield break; }
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetBad") >= 0) Check22(sh && sh.FileFaults.Count > 0 && !sh.LastGood, $"the bad or missing file is refused, there is no last good one, the game keeps its own numbers: {(sh ? string.Join("; ", sh.FileFaults) + "; last good: " + sh.NoLast : "no loader")}"); else if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetLast") >= 0) Check22(sh && sh.FileFaults.Count > 0 && sh.LastGood, $"the bad file is refused and the last good one is in use: {(sh ? string.Join("; ", sh.FileFaults) : "no loader")}"); else Check22(sh && sh.FileFaults.Count == 0, "the file is taken" + (sh && sh.FileFaults.Count > 0 ? ": " + string.Join("; ", sh.FileFaults) + (sh.LastGood ? " (the last good one is in use)" : $" (no last good one: {sh.NoLast})") : "")); if (!sh || sh.Data.Refused) { GE.Survival.Core.OldHud.ShowTests = false; yield return Until(() => false, 1f); ScreenCapture.CaptureScreenshot(outDir + pre + "play.png"); yield return Until(() => false, 1f); Say($"RESULT cw41: {fails22} FAILED"); Done(1); yield break; }
                 yield return Until(() => sh.ChecksDone, 120f);
                 Say($"  {sh.Data.Numbers.Count} numbers in the file, {sh.Written} written over another value, {sh.ReadAs.Count} read back, waiting: {string.Join(", ", sh.Waiting())}");
                 foreach (var k in sh.Off) Say($"  NOT THE FILE'S {k.Key}: {k.Value}");
@@ -106,7 +107,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (sh) Check22(sh.Results.TryGetValue("check.hits_small", out float want) && want == n, $"in the raid it takes the hits the check row worked out ({n})");
                 }
             }
-            if (sh) { GE.Survival.Core.OldHud.ShowTests = true; yield return Until(() => false, 1f); Say($"the test switch (F12) opens the panel: {sh.Open}"); ScreenCapture.CaptureScreenshot(outDir + pre + "panel.png"); yield return Until(() => false, 1f); Say("PANEL\n" + sh.Text()); }
+            if (sh) { GE.Survival.Core.OldHud.ShowTests = false; yield return Until(() => false, 1f); ScreenCapture.CaptureScreenshot(outDir + pre + "play.png"); /* what he sees with F12 closed */ yield return Until(() => false, 1f); GE.Survival.Core.OldHud.ShowTests = true; yield return Until(() => false, 1f); Say($"the test switch (F12) opens the panel: {sh.Open}"); ScreenCapture.CaptureScreenshot(outDir + pre + "panel.png"); yield return Until(() => false, 1f); Say("PANEL\n" + sh.Text()); }
             if (Die41) yield break;
             Say($"RESULT cw41 seed {T.Seed}{Tag41}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
         }
