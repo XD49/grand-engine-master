@@ -262,7 +262,15 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     FreshCF(); var fireAt = slCF.FireSpot; var a = T.Player.transform.position + right * 0.8f; if (W.Live != null) { var l = W.Live; W.PutAway(l); W.W.Pieces.Remove(l); }
                     yield return StandCF(-55f, 6f, core + Vector3.up * 0.2f); a = T.Player.transform.position + right * 0.8f + fwd * 0.6f; a.y = G(a); var h = Lay(a, right); yield return Seconds(0.3f); bool inHand = W.TakeIntoHand(h); yield return QuietCF(); Say($"  14 FORCED: a new cold stick put into his hand by the gate: {inHand}");
-                    float edge = 2.72f - Flat(slCF.Front - core).magnitude; var spot = fireAt - fwd * 0.6f; spot.y = G(spot); dipCF = false; yield return On("14 a cold stick held at the fire", 0f, edge, spot, () => dipCF, 1.4f, null);
+                    float edge = 2.72f - Flat(slCF.Front - core).magnitude; var spot = fireAt; float dgD = 0f; string triedD = "";
+                    // the camera faces the core: a stand and a point in the fire with the core inside its old reach and aim (measured, not read from the claim: that is what is tested)
+                    bool foundD = false; foreach (float dg in new[] { 0f, 20f, -20f, 35f, -35f }) { foreach (float to in new[] { 0.7f, 0.5f, 0.3f, 0.9f })
+                    {
+                        var lk = fireAt - fwd * to; lk.y = G(lk); yield return StandCF(dg, edge, lk); float aw = Flat(core - T.Player.transform.position).magnitude, an = Vector3.Angle(Flat(T.Camera.transform.forward), Flat(core - T.Camera.transform.position)); bool inFire = OnFireCF(-0.05f);
+                        triedD += $" {dg:0}/{to:0.0}:{aw:0.00} m {an:0} deg{(inFire ? " in the fire" : "")}"; if (inFire && aw <= slCF.settings.takeM - 0.03f && an <= slCF.settings.takeDeg - 2f) { foundD = true; dgD = dg; spot = lk; break; }
+                    } if (foundD) break; }
+                    Say($"  14 looked for a stand at the fire facing the core (degrees off the front / m from the fire's middle towards the core):{triedD}"); Check22(foundD, "14 a cold stick: there is a stand with the crosshair in the fire and the core in its old reach and aim");
+                    dipCF = false; yield return On("14 a cold stick held at the fire", dgD, edge, spot, () => dipCF, 1.4f, null);
                     W.DipStop(); if (W.Live != null) { var l = W.Live; W.PutAway(l); W.W.Pieces.Remove(l); }
                 }
                 // the ammo case, the ammo box, a place to search, a soldier
@@ -270,6 +278,15 @@ namespace GE.Survival.CrashWatch.EditorTools
                 { FreshCF(); var home = c.At; var o = At(-55f, 0.65f); c.At = o; if (c.Root) c.Root.position = o; int n0 = c.Left.Sum(x => x.n); yield return On("14 an ammo case", -55f, 1.9f, o + Vector3.up * 0.15f, () => c.Left.Sum(x => x.n) < n0, 0.8f, null); c.At = home; if (c.Root) c.Root.position = home; }
                 var bx = pat.Boxes.FirstOrDefault(x => x.By == slCF); if (bx == null) Check22(false, "14 the ammo box: there is one"); else
                 { FreshCF(); var home = bx.Root.position; float bt = bx.BeatT; int had0 = bx.Rifle; var o = At(-55f, 0.65f); bx.Root.position = o; bx.Rifle = 6; bx.In = true; bx.BeatT = Time.time + 1e6f; yield return On("14 the ammo box", -55f, 1.9f, o + Vector3.up * 0.2f, () => bx.Rifle < 6, 2f, null); bx.Root.position = home; bx.BeatT = bt; bx.Rifle = had0; }
+                // BOX-WORD-1: F held at the box with nothing else in the aim: the box answers, the bag does not say "nothing under the crosshair" first
+                if (bx != null) foreach (bool on in new[] { true, false })
+                {
+                    FreshCF(); var hf = typeof(LoopInventory).GetField("HoldAnswers"); var keep = hf?.GetValue(null); if (!on) hf?.SetValue(null, null); var home = bx.Root.position; float bt = bx.BeatT; int had0 = bx.Rifle;
+                    yield return StandCF(-55f, 7f, slCF.Front + Quaternion.Euler(0f, -55f, 0f) * fwd * 14f + Vector3.up * 1.5f); var o = T.Player.transform.position + T.Player.transform.right * 0.9f; o.y = G(o); bx.Root.position = o; bx.Rifle = 6; bx.In = true; bx.BeatT = Time.time + 1e6f; yield return null; yield return null;
+                    string aim = invCF.AimNote(); yield return HoldCF(2.5f); bool wrong = wordsCF.Any(w => w.Contains("nothing under the crosshair")); Say($"  16 {(on ? "the ammo box" : "THE FIX TAKEN OFF")}: {aim}; in it 6 -> {bx.Rifle}; {ToldCF()}");
+                    if (on) Check22(bx.Rifle < 6 && !wrong && wordsCF.Count > 0 && wordsCF[0].StartsWith("from the box"), "16 F held at the ammo box: the first word is the box's, never \"nothing under the crosshair\""); else Check22(wrong, "16 the fix taken off: \"nothing under the crosshair\" is back (the check can fail)");
+                    bx.Root.position = home; bx.BeatT = bt; bx.Rifle = had0; hf?.SetValue(null, keep);
+                }
                 var sp = search.Spots.FirstOrDefault(x => !x.Searched); if (sp == null) Check22(false, "14 a place to search: there is one"); else
                 { FreshCF(); var home = sp.At; var o = At(-55f, 0.65f) + Vector3.up * 0.3f; sp.At = o; yield return On("14 a place to search", -55f, 1.9f, o, () => sp.Searched, 2.2f, "search"); sp.At = home; sp.Searched = false; }
                 var bd = fz.Bodies.FirstOrDefault(x => !x.Searched); if (bd == null) Check22(false, "14 a frozen soldier: there is one"); else
