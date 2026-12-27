@@ -1,0 +1,7 @@
+#!/bin/bash
+# hull.sh <name> <flags>: cw34 seed 1 only as far as his place in the hull, then stops its own Unity
+SP="C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad"; U="/c/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Unity.exe"; W="D:/Game Dev/GE-raidfix"; N=$1; shift; mkdir -p $SP/hull; bash $SP/waitroom.sh
+rm -rf "$W/GrandEngine/Temp/__Backupscenes"; L=$SP/hull/$N.log; rm -f "$L"; export GE_PLAYLOG_TEST=1
+timeout -k 10 700 "$U" -batchmode -projectPath "$W/GrandEngine" -logFile "$L" -executeMethod GE.Survival.CrashWatch.EditorTools.CwProbe.RunAndQuit -cw34 -cwSeed 1 "$@" & P=$!
+while kill -0 $P 2>/dev/null; do grep -aq "at his place in the hull:" "$L" 2>/dev/null && { sleep 2; kill $P; break; }; sleep 3; done; wait $P 2>/dev/null; sleep 8
+grep -a "^CWPROBE" "$L" > $SP/hull/$N.txt; echo "$N: $(grep -oE 'at his place in the hull:.*stuck [0-9]+ times' $SP/hull/$N.txt) exceptions $(grep -ac 'Exception:' $L) errors $(grep -ac 'error CS' $L)"
