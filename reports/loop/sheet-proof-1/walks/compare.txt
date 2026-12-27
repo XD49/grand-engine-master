@@ -1,0 +1,44 @@
+t  | middle of the patrol (x z) and him
+52 old_1 m(-53 -157) h(11 -69) | old_2 m(-53 -158) h(11 -69) | old_3 m(-53 -157) h(11 -69) | new_1 m(-53 -157) h(11 -69) | new_2 m(-53 -157) h(11 -69) | new_3 m(-53 -157) h(11 -69)
+75 old_1 m(-22 -143) h(15 -6) | old_2 m(-22 -143) h(15 -6) | old_3 m(-19 -141) h(15 -6) | new_1 m(-19 -141) h(15 -6) | new_2 m(-20 -140) h(15 -6) | new_3 m(-18 -141) h(15 -6)
+100 old_1 m(-3 -116) h(5 37) | old_2 m(-2 -117) h(5 37) | old_3 m(0 -107) h(5 37) | new_1 m(1 -108) h(5 37) | new_2 m(-2 -109) h(5 37) | new_3 m(2 -107) h(5 37)
+125 old_1 m(6 -80) h(19 90) | old_2 m(10 -82) h(19 90) | old_3 m(9 -69) h(19 90) | new_1 m(9 -69) h(19 90) | new_2 m(3 -71) h(19 90) | new_3 m(9 -69) h(19 90)
+150 old_1 m(10 -48) h(21 114) | old_2 m(14 -49) h(21 115) | old_3 m(13 -38) h(21 114) | new_1 m(13 -37) h(21 114) | new_2 m(7 -42) h(21 114) | new_3 m(12 -39) h(21 115)
+175 old_1 m(13 -19) h(24 152) | old_2 m(17 -19) h(24 153) | old_3 m(16 -4) h(24 153) | new_1 m(16 -4) h(24 152) | new_2 m(12 -8) h(24 152) | new_3 m(15 -5) h(24 153)
+200 old_1 m(16 21) h(22 166) | old_2 m(19 21) h(22 166) | old_3 m(18 40) h(22 166) | new_1 m(18 41) h(22 166) | new_2 m(16 35) h(22 166) | new_3 m(19 40) h(22 166)
+225 old_1 m(19 61) h(27 174) | old_2 m(20 61) h(27 174) | old_3 m(20 83) h(27 174) | new_1 m(21 84) h(27 174) | new_2 m(20 78) h(28 173) | new_3 m(21 85) h(27 174)
+250 old_1 m(21 102) h(27 217) | old_2 m(22 102) h(27 218) | old_3 m(22 128) h(27 217) | new_1 m(24 130) h(27 217) | new_2 m(24 123) h(27 206) | new_3 m(24 132) h(27 218)
+275 old_1 m(22 141) h(14 209) | old_2 m(22 141) h(14 209) | old_3 m(31 163) h(14 209) | new_1 m(36 161) h(14 210) | new_2 m(37 156) h(21 217) | new_3 m(38 164) h(14 209)
+280 old_1 m(23 148) h(14 209) | old_2 m(21 149) h(14 209) | old_3 m(32 167) h(14 209) | new_1 m(33 167) h(14 209) | new_2 m(39 162) h(14 209) | new_3 m(39 169) h(14 209)
+patrol apart, m: mean / worst, 52 to 280 s
+   old_1 old_2 2.6 / 6.2 same build
+   old_1 old_3 14.9 / 28.2 same build
+   old_1 new_1 15.4 / 28.4 ACROSS
+   old_1 new_2 11.5 / 22.8 ACROSS
+   old_1 new_3 15.7 / 31.2 ACROSS
+   old_2 old_3 15.2 / 27.5 same build
+   old_2 new_1 15.6 / 27.9 ACROSS
+   old_2 new_2 12.6 / 22.2 ACROSS
+   old_2 new_3 16.0 / 30.6 ACROSS
+   old_3 new_1 1.2 / 5.6 ACROSS
+   old_3 new_2 5.0 / 8.9 ACROSS
+   old_3 new_3 2.3 / 8.0 ACROSS
+   new_1 new_2 5.2 / 8.1 same build
+   new_1 new_3 1.5 / 6.4 same build
+   new_2 new_3 5.5 / 9.6 same build
+him apart, m: mean / worst, 52 to 280 s
+   old_1 old_2 0.2 / 0.5 same build
+   old_1 old_3 0.1 / 0.6 same build
+   old_1 new_1 0.1 / 1.3 ACROSS
+   old_1 new_2 2.3 / 15.5 ACROSS
+   old_1 new_3 0.2 / 0.7 ACROSS
+   old_2 old_3 0.1 / 0.5 same build
+   old_2 new_1 0.2 / 1.7 ACROSS
+   old_2 new_2 2.5 / 15.9 ACROSS
+   old_2 new_3 0.0 / 0.5 ACROSS
+   old_3 new_1 0.1 / 1.6 ACROSS
+   old_3 new_2 2.4 / 15.7 ACROSS
+   old_3 new_3 0.1 / 0.3 ACROSS
+   new_1 new_2 2.2 / 14.9 same build
+   new_1 new_3 0.2 / 1.7 same build
+   new_2 new_3 2.5 / 15.9 same build
