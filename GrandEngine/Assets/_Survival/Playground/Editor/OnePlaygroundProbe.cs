@@ -131,6 +131,15 @@ namespace GE.Survival.Playground.EditorTools
             var veil = GameObject.Find("day fog veil"); var cam = Camera.main;
             Check(veil && veil.GetComponent<MeshRenderer>().enabled && cam && veil.transform.parent == cam.transform, "the near fade's veil is drawn on the player's camera");
             Check(cam && cam.farClipPlane >= en, $"the camera sees out to the fog's end (far clip {(cam ? cam.farClipPlane : 0f):0} m)");
+            // FOG-END-1: Unity's fog right after DayFog (6150) and at frame end, beside DayFog's own tail end and its last two lines' numbers
+            var ls = fog.noLandSettings; var rd = fog.gameObject.AddComponent<FogAfterDayFog>(); var re = fog.gameObject.AddComponent<FogFrameEnd>();
+            Log($"   FOG-END-1: land {ls.name}: startSiteOn {ls.startSiteOn}, siteHazeM {ls.siteHazeM.x:0}/{ls.siteHazeM.y:0} m, farRadius {ls.farRadius:0} m x farFogShut {ls.farFogShut:0.00} = shut {ls.farRadius * ls.farFogShut:0} m");
+            for (int i = 0; i < 3; i++)
+            {
+                yield return Frames(45);
+                Log($"   FOG-END-1 sample {i + 1}: TailEndM {fog.TailEndM:0.0} m, drift {fog.Drift:0.00}, lift {fog.Lift:0.00}; right after DayFog {rd.St:0.0}-{rd.En:0.0} m; at frame end {re.St:0.0}-{re.En:0.0} m; {(Mathf.Approximately(rd.En, re.En) && Mathf.Approximately(rd.St, re.St) ? "nothing writes after DayFog" : "WRITTEN AFTER DayFog")}");
+            }
+            Object.Destroy(rd); Object.Destroy(re);
         }
 
         // ---------------- piece 2: the world's HUD and pack; test keys behind F12 ----------------
@@ -163,6 +172,8 @@ namespace GE.Survival.Playground.EditorTools
             Check(!GE.Survival.Core.OldHud.ShowTests && !H.ShowReadout, "F12 again: the test lines and the readout go off");
         }
 
+        [DefaultExecutionOrder(6151)] sealed class FogAfterDayFog : MonoBehaviour { public float St, En; void LateUpdate() { St = RenderSettings.fogStartDistance; En = RenderSettings.fogEndDistance; } }
+        [DefaultExecutionOrder(32000)] sealed class FogFrameEnd : MonoBehaviour { public float St, En; void LateUpdate() { St = RenderSettings.fogStartDistance; En = RenderSettings.fogEndDistance; } }
         [DefaultExecutionOrder(29999)]
         sealed class HudRead : MonoBehaviour
         {
