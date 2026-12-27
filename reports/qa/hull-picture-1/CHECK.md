@@ -1,4 +1,20 @@
-# Check: HULL-PICTURE-1, the card page and the aim page mended (Coder 5)
+# Check: HULL-PICTURE-1, the card page, last two lines (Coder 5)
+
+**PASS. The card page is ready to become a card when the Lead wants it.**
+
+Checked at `3bdc7f98c` (`survival/look-through-h3`), 28 December. Only the card page and the eight picture labels have changed since `c821941de`. I read the change and looked at all eight pictures. I ran no Unity.
+
+- The aim table and points 3 and 4 now say "body keep-out", the unseen capsule round him, and that the + can sit on a wall beside his head.
+- Point 3 no longer says "he cannot aim". It has the aim page's words.
+- The labels are on two lines and none is cut off.
+
+**Still open, as the page says:** the proposed camera has not been seen moving. The walk through the mouth, climbing under a roof and the cost were not run.
+
+---
+
+## Older check
+
+### Check: HULL-PICTURE-1, the card page and the aim page mended (Coder 5)
 
 **PASS WITH NOTES. All eleven mends are in. Two lines on the card page still need a word before it becomes a card.**
 
