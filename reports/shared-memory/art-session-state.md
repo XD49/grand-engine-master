@@ -8,11 +8,12 @@ metadata:
 State of the Art session on 27 Dec 2026. Reports are in `reports/art/<task>/`.
 
 **Delivered**
-- ART-COMPOUND-1 v5 (connection rule + three variants each of three stations). Not started: variants of the other eight stations; the fortress on foundation blocks.
+- ART-COMPOUND-1: v6 = fortress on the foundation block (`8db7862d5`), v7 = three variants of all eleven stations (`82fe9856f`, blocks in `compound_v05/`). Not yet checked by the Checker. Not started: the fortress using the new variants, new pictures of the crippled and dead states, a way up in the watch house, a faster pipe search.
 - ART-SHIFT-1, mended after the Checker's notes (`6e35ef02f`), all met.
 - ART-SCOUT-1, checked (`967872e1a`), then ON HOLD: the director approved towers but NOT the look (27 Dec). Do not redo the pictures. Next version = sniper tower, see [[one-building-kit]].
 
 **Waiting for an answer (not decided)**
+- The look of the foundation block (field stones in dark concrete) is only a proposal.
 - Did the human rebels attack the foundry, and does the breach picture (C6) stay? 16 old pictures wait.
 - The toothed groove on the machine's cradle (S2, S3): allowed or not?
 - No daughter has a station for the place of transfer (Systems).

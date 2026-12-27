@@ -20,7 +20,7 @@ The sixth version is kept in `v06/`, with its pictures.
 
 1. **From the ground the variants look more alike than from above.** They share the same kind of wall, and most of the difference stands on the roof. It is weakest at the power house, casting hall and parts store.
 2. **Several are very dark inside:** power house B, product hall B and C, watch house B and C, and the joining halls. In the power house and the product hall the fire hardly shows from where he comes in.
-3. **The watch house has no way up.** In all three he finds a thick post in an empty room. The difference is outside only.
+3. **The watch house has no way up.** None of the three has a stair or a ladder. A has four posts round a pipe in an empty room, B and C one thick post. The difference is nearly all outside.
 4. **The ladle in casting hall B is hard to see.** No picture here shows it clearly.
 5. **The three melt houses share one heart.** Furnace, stack, boss room and stair are the same blocks in all.
 6. **Nothing moves.** Press, hammer, ladle and cranes are blocks that stand still. What stands on racks and benches are plain stand-ins.
