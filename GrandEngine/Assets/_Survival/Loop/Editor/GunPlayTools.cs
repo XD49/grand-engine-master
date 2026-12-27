@@ -42,6 +42,7 @@ namespace GE.Survival.Loop.EditorTools
             float t = Time.time; LoopGun gun = null; BuildPlayRules bp = null;
             while ((W == null || !W.Ready || I == null || I.Inv == null || (bp = Object.FindAnyObjectByType<BuildPlayRules>()) == null || bp.Relaid < 3 || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready) && Time.time - t < 120f) yield return null;
             var o = O; var cam = o.Valley.Camera; var pl = o.Valley.Player;
+            GE.Survival.Core.OldHud.ShowTests = true; // GUN-KEEPOUT-1 (Coder 5, the Lead 12-27): the test keys (Alt+M, Alt+R) are live only with the test switch on since the one HUD; without it the rush never started and step 6 stopped on an empty list
             gun.SetRush(false); // the rush gets its own section
             Time.captureFramerate = 30;
             yield return Seconds(2f);
@@ -88,7 +89,7 @@ namespace GE.Survival.Loop.EditorTools
             yield return Frames(10); GateInput.Mouse(false); yield return Frames(3);
             Check(gun.Shots - s0 == 1 && gun.InMag == 13, $"1: a press held 11 frames fired once (shots {gun.Shots - s0}); the magazine {gun.InMag}/14");
             Check(flashSeen && Mathf.Abs(lineD.Hp - (hp0 - 10f)) < 0.01f, $"1: seen: the flash; the dummy hit, hp {hp0:0} -> {lineD.Hp:0} (a full flash and lean)");
-            Heard(gun, "rifle_shot", "1"); Heard(gun, "bullet_hit", "1");
+            Heard(gun, LoopGun.HeavyShot && LoopGun.Has("rifle_shot_heavy") ? "rifle_shot_heavy" : "rifle_shot", "1"); Heard(gun, "bullet_hit", "1"); // (Coder 5 12-27: the pistol plays the heavy report since FIRST-RAID-1b; the gate listened for the old name)
             yield return GateInput.Click(); yield return Frames(4);
             Check(lineD.Down, $"1: a plain dummy falls in 2 pistol hits (down {lineD.Down}, hp {lineD.Hp:0})");
             // the eye: a fresh dummy, standing, facing the player
@@ -288,6 +289,7 @@ namespace GE.Survival.Loop.EditorTools
             float vMax = live.Count > 0 ? live.Max(r => r.SpeedMs) : 0f;
             Check(vMax <= gun.rushMs + 0.01f && vMax < 4.8f, $"6: the rushers run at most {vMax:0.00} m/s (slider {gun.rushMs:0.0}; the player walks 1.8, runs 4.8)");
             Check(gun.rushOn && gun.RushWaves >= 1 && live.Count == gun.rushers && dist1 < dist0 - 3f, $"6: Alt+R: a rush of {live.Count}, they close in ({dist0:0.0} m -> {dist1:0.0} m), '{gun.LastLine}'");
+            if (live.Count == 0) { Check(false, "6: no rusher is out: the rest of the rush step is not run"); yield break; }
             yield return GateInput.LookAt(cam, live[0].Centre, 3f);
             int kk = GunDummy.Kills; for (int i = 0; i < 6; i++) { gun.GateFill(); yield return GateInput.Click(); }
             yield return Seconds(8f + gun.rushGapS);
