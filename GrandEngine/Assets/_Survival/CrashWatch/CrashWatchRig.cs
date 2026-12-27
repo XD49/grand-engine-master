@@ -490,7 +490,10 @@ namespace GE.Survival.CrashWatch
             fire.LandsOn = LandsOnFire;
             foreach (var p in handsWere) if (CrashLaid && !fire.Hands.Contains(p) && fire.W.Pieces.Contains(p) && !p.AnyHot) catchWait[p] = Time.time;
             if (feedSaid >= 0 && Time.frameCount > feedSaid) { Debug.Log($"CW feed: the frame after the feed lasted {Time.unscaledDeltaTime * 1000f:0} ms"); feedSaid = -1; } // FEED-LAG-1, logging only
-            if (S.feedLays && CrashLaid && fire.Fed > fedWas)
+            // FREE-WOOD-1 (the director 12-28: "but I like the rolling.. who tell you to change the wood mechanism ?", "Yes, free wood"): wood he lets go over or near a fire is a free body from that frame.
+            // Nothing here moves, turns, eases or holds it. It is only watched: where it lies 1 s after, and how far that is from hot wood
+            if (S.freeFedWood) { if (CrashLaid) foreach (var p in handsWere) if (!fire.Hands.Contains(p) && fire.W.Pieces.Contains(p) && NearFire(p.Mid, 3f, out _)) freed[p] = (Time.time, p.Mid, p.Mid); FreeTick(); }
+            else if (S.feedLays && CrashLaid && fire.Fed > fedWas)
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew(); int tc = topCalls, n = 0; Vector3 was = Vector3.zero, now = Vector3.zero;
                 foreach (var p in handsWere) if (!fire.Hands.Contains(p) && fire.W.Pieces.Contains(p)) { was = p.Mid; bool ok = LayOnFire(p); n++; now = p.Mid; if (ok) { now = FeedMid; Debug.Log($"CW feed: the {p.Name} goes {Flat(now - was).magnitude * 100f:0} cm sideways, {(now.y - was.y) * 100f:+0;-0} cm up from where his hand let it go, eased over {S.feedEaseS:0.00} s; it comes to rest {FeedAimOffM * 100f:0} cm from his aim point"); } }
@@ -498,6 +501,23 @@ namespace GE.Survival.CrashWatch
                 Debug.Log($"CW feed: {sw.Elapsed.TotalMilliseconds:0.0} ms to work out the resting place of {n} fed piece(s): {topCalls - tc} reads of the drawn crash model's faces, {hotSegs.Count} hot parts near, {(Flat(now - HullFireAt).magnitude < 3f ? "at the hull fire (the seen-top rule)" : "not at the hull fire (the fine ground)")}; the frame before it lasted {Time.unscaledDeltaTime * 1000f:0} ms");
             }
             fedWas = fire.Fed; handsWere.Clear(); handsWere.AddRange(fire.Hands); EaseTick(); HearthTick(); CatchTick();
+        }
+        readonly Dictionary<WoodPiece, (float t, Vector3 at, Vector3 last)> freed = new Dictionary<WoodPiece, (float, Vector3, Vector3)>(); readonly List<WoodPiece> freedDone = new List<WoodPiece>(); public int FreedN { get; private set; } public int FreedUnder { get; private set; } public int FreedOff { get; private set; }
+        bool NearFire(Vector3 at, float m, out string name) { name = ""; float bd = m; if (HullNightLaid && Flat(at - HullFireAt).magnitude < bd) { bd = Flat(at - HullFireAt).magnitude; name = "the hull fire"; } for (int i = 0; i < FirePoints.Count; i++) { float d = Flat(FirePoints[i] - at).magnitude; if (d < bd) { bd = d; name = FireName(i); } } return name != ""; }
+        void FreeTick()
+        {
+            if (freed.Count == 0) return; freedDone.Clear(); var keys = new List<WoodPiece>(freed.Keys);
+            foreach (var p in keys)
+            {
+                var f = freed[p]; if (fire.Hands.Contains(p) || p == fire.Dragged || !fire.W.Pieces.Contains(p)) { freedDone.Add(p); continue; }
+                if (Time.time - f.t < 1f) { freed[p] = (f.t, f.at, p.Mid); continue; }
+                float gap = 9f; foreach (var o in fire.W.Pieces) { if (o == p || o.Held || !o.AnyHot) continue; for (int i = 0; i < o.S.Length; i++) { if (o.S[i].S != SegState.Burning && o.S[i].S != SegState.Ember) continue; WoodFire.SegEnds(o, i, out var a, out var b); WoodFire.Closest(a, b, p.A, p.B, out var c1, out var c2); gap = Mathf.Min(gap, Mathf.Max(0f, (c2 - c1).magnitude - o.R - p.R)); } }
+                float r = WoodFireRig.VisR(p), over = -1f; string on = ""; foreach (var q in new[] { p.A, p.Mid, p.B }) { float top = ModelTop(q.x, q.z, q.y + 1.5f, true); if (top > -1e8f && top - (q.y + r) > over) { over = top - (q.y + r); on = topName; } }
+                bool under = over > 0.01f, off = gap > S.feedOnM, moving = (p.Mid - f.last).magnitude > 0.002f; NearFire(f.at, 3f, out string fn); FreedN++; if (under) FreedUnder++; if (off) FreedOff++;
+                Debug.Log($"CW feed: the {p.Name} let go by {fn} came to rest at ({p.Mid.x:0.00}, {p.Mid.y:0.00}, {p.Mid.z:0.00}) 1 s after he let go{(moving ? " (STILL MOVING then)" : "")}: {Flat(p.Mid - f.at).magnitude * 100f:0} cm sideways and {(p.Mid.y - f.at.y) * 100f:+0;-0} cm up from his hand, {gap * 100f:0} cm from the nearest hot wood{(off ? " (OFF the fire: further than " + (S.feedOnM * 100f).ToString("0") + " cm)" : "")}{(under ? $"; UNDER a drawn face: {on} {over * 100f:0} cm over its top" : "")}. Free wood so far: {FreedN} let go by a fire, {FreedUnder} under a drawn face, {FreedOff} off the fire");
+                freedDone.Add(p);
+            }
+            foreach (var p in freedDone) freed.Remove(p);
         }
         // CW-19: a thin lath that burns thinner is woken by the shared rest rule and creeps down the hull floor: after some hours the whole hull
         // fire lay 1 m from where he feeds it (seed 2). The hull fire's own wood and what is laid on it burns down where it lies: sideways it
@@ -559,7 +579,7 @@ namespace GE.Survival.CrashWatch
         // CW-20 (Lead 12-23): the words "on the fire" are said only for wood the crash lays on the hot wood (the same test, S.feedOnM)
         bool LandsOnFire(WoodPiece p) => !S.feedLays || !CrashLaid || HotNear(p, out _) <= S.feedOnM;
         // probe only: a piece laid as his hand lays it with the crosshair on this point
-        public bool ProbeLay(WoodPiece p, Vector3 aim) { probeAim = aim; var sw = System.Diagnostics.Stopwatch.StartNew(); int tc = topCalls; bool ok = LayOnFire(p); sw.Stop(); Debug.Log($"CW feed: {sw.Elapsed.TotalMilliseconds:0.0} ms to work out the resting place of 1 fed piece(s) (the bot's lay): {topCalls - tc} reads of the drawn crash model's faces, {hotSegs.Count} hot parts near"); probeAim = null; catchWait[p] = Time.time; return ok; }
+        public bool ProbeLay(WoodPiece p, Vector3 aim) { if (S.freeFedWood) { fire.PlaceAt(p, aim, p.B - p.A); freed[p] = (Time.time, p.Mid, p.Mid); catchWait[p] = Time.time; return true; } probeAim = aim; var sw = System.Diagnostics.Stopwatch.StartNew(); int tc = topCalls; bool ok = LayOnFire(p); sw.Stop(); Debug.Log($"CW feed: {sw.Elapsed.TotalMilliseconds:0.0} ms to work out the resting place of 1 fed piece(s) (the bot's lay): {topCalls - tc} reads of the drawn crash model's faces, {hotSegs.Count} hot parts near"); probeAim = null; catchWait[p] = Time.time; return ok; }
         // CW-20 (Lead 12-23, "every action answers"): cold wood he put by a crash fire that will not catch says so. The rule itself is the fire's:
         // fresh wood on a flame or an ember catches; a fire with no ember left is dead and needs a flame brought to it
         readonly Dictionary<WoodPiece, float> catchWait = new Dictionary<WoodPiece, float>(); readonly List<WoodPiece> catchDone = new List<WoodPiece>(); public string CatchSaid { get; private set; } = "";
@@ -797,6 +817,7 @@ namespace GE.Survival.CrashWatch
             {
                 Vector3 f = HullFireAt; string name = "the hull fire"; if (n == 1) { float bd = 1e9f; for (int i = 0; i < FirePoints.Count; i++) { float d = Flat(FirePoints[i] - HullFireAt).magnitude; if (d < bd) { bd = d; f = FirePoints[i]; name = FireNames[i]; } } }
                 var aim = f + new Vector3(0.1f, 0f, 0.07f); aim.y = RestBase(aim.x, aim.z) + 0.05f; var p = WreckWood(false, aim + new Vector3(0.6f, 1f, 0.3f), Vector3.right, false);
+                if (S.freeFedWood) { Debug.Log($"CW feed probe, {name}: a cold piece let go over ({aim.x:0.00}, {aim.z:0.00}), {Flat(aim - f).magnitude * 100f:0} cm from the fire's middle (FREE-WOOD-1: it drops and settles by the wood's own physics)"); ProbeLay(p, aim); yield return new WaitForSeconds(4f); Debug.Log($"CW feed probe, {name}: 5 s after, it lies at ({p.Mid.x:0.00}, {p.Mid.y:0.00}, {p.Mid.z:0.00}), {Flat(p.Mid - aim).magnitude * 100f:0} cm from where it was let go; hot {p.AnyHot}"); continue; }
                 probeAim = aim; var sw = System.Diagnostics.Stopwatch.StartNew(); int tc = topCalls; var was = p.Mid;
                 // as his hand's lay: eased (the bot's own lay is set at once)
                 bool ok; { probeEase = true; ok = LayOnFire(p); probeEase = false; } sw.Stop(); probeAim = null; int frame = Time.frameCount;
