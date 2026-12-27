@@ -262,7 +262,15 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     FreshCF(); var fireAt = slCF.FireSpot; var a = T.Player.transform.position + right * 0.8f; if (W.Live != null) { var l = W.Live; W.PutAway(l); W.W.Pieces.Remove(l); }
                     yield return StandCF(-55f, 6f, core + Vector3.up * 0.2f); a = T.Player.transform.position + right * 0.8f + fwd * 0.6f; a.y = G(a); var h = Lay(a, right); yield return Seconds(0.3f); bool inHand = W.TakeIntoHand(h); yield return QuietCF(); Say($"  14 FORCED: a new cold stick put into his hand by the gate: {inHand}");
-                    float edge = 2.72f - Flat(slCF.Front - core).magnitude; var spot = fireAt - fwd * 0.6f; spot.y = G(spot); dipCF = false; yield return On("14 a cold stick held at the fire", 0f, edge, spot, () => dipCF, 1.4f, null);
+                    float edge = 2.72f - Flat(slCF.Front - core).magnitude; var spot = fireAt; float dgD = 0f; string triedD = "";
+                    // the camera faces the core: a stand and a point in the fire with the core inside its old reach and aim (measured, not read from the claim: that is what is tested)
+                    bool foundD = false; foreach (float dg in new[] { 0f, 20f, -20f, 35f, -35f }) { foreach (float to in new[] { 0.7f, 0.5f, 0.3f, 0.9f })
+                    {
+                        var lk = fireAt - fwd * to; lk.y = G(lk); yield return StandCF(dg, edge, lk); float aw = Flat(core - T.Player.transform.position).magnitude, an = Vector3.Angle(Flat(T.Camera.transform.forward), Flat(core - T.Camera.transform.position)); bool inFire = OnFireCF(-0.05f);
+                        triedD += $" {dg:0}/{to:0.0}:{aw:0.00} m {an:0} deg{(inFire ? " in the fire" : "")}"; if (inFire && aw <= slCF.settings.takeM - 0.03f && an <= slCF.settings.takeDeg - 2f) { foundD = true; dgD = dg; spot = lk; break; }
+                    } if (foundD) break; }
+                    Say($"  14 looked for a stand at the fire facing the core (degrees off the front / m from the fire's middle towards the core):{triedD}"); Check22(foundD, "14 a cold stick: there is a stand with the crosshair in the fire and the core in its old reach and aim");
+                    dipCF = false; yield return On("14 a cold stick held at the fire", dgD, edge, spot, () => dipCF, 1.4f, null);
                     W.DipStop(); if (W.Live != null) { var l = W.Live; W.PutAway(l); W.W.Pieces.Remove(l); }
                 }
                 // the ammo case, the ammo box, a place to search, a soldier
