@@ -153,14 +153,14 @@ namespace GE.Survival.CrashWatch.EditorTools
               Check22(went && lost > ws.underHealth - 1.5f && lost < ws.underHealth + 4f && dipped < -0.05f, "3: no strength: his head goes under and he loses 12.5 health a second"); Check22(alive && up && underIceSw == 0 && camUnderSw == 0, "3: he still gets out over the edge, never under the ice, the camera never under"); Check22(body.Stamina > 1f, "3: out of the water his strength comes back"); }
 
             // ===== 10. the rivers =====
-            for (int s = 1; s <= 3; s++) { var vm = s == T.Seed ? T.Gen.Valley : new ValleyMap(s, T.Gen.Shape.valley); Say($"  10: seed {s}, metres of running water by depth: {vm.RiverCount(ws, h)}"); yield return null; }
+            for (int s = 1; s <= 3; s++) { var vm = s == T.Seed ? T.Gen.Valley : new ValleyMap(s, T.Gen.Shape.valley); Say($"  10: seed {s}, metres of running water by depth: {vm.RiverCount(ws, h)}"); Say($"  10: seed {s}, THE LAND: the drawn water climbs more than 0.1 m down a river: {vm.ClimbCount(0.1f)}"); yield return null; }
 
             // ===== 9. a real river =====
             FlowB(null);
             if (T.Gen.Valley.FindRiver(new Vector2(r.SpawnAt.x, r.SpawnAt.z), 0.6f, 0.1f, out var rv, out float rd))
             {
                 var q = new Vector3(rv.x, 0f, rv.y); yield return PutSw(cam, q, Vector3.forward); yield return Seconds(4f); yield return PutSw(cam, q, Vector3.forward); cb30.Health = 100f; float hw = w.WaterHere; var fl = GSw.Flow(q.x, q.z); var p0 = pl.position; yield return Seconds(3f); var mv = Flat(pl.position - p0); Say($"  9: the nearest open river (no lake) 0.6 m deep or more: ({q.x:0}, {q.z:0}), {Flat(q - r.SpawnAt).magnitude:0} m from the crash, {rd:0.00} m by the map, {hw:0.00} m under him; flow {fl.magnitude:0.00} m/s toward ({fl.normalized.x:0.00}, {fl.normalized.y:0.00}); no key for 3 s: moved {mv.magnitude:0.00} m toward ({mv.normalized.x:0.00}, {mv.normalized.z:0.00}); swept {w.Swept}, swims {w.Swimming}");
-                GSw.WaterLevel(q.x, q.z, out float l0); var dn = q + new Vector3(fl.x, 0f, fl.y).normalized * 15f; bool dl = GSw.WaterLevel(dn.x, dn.z, out float l1); Say($"  9: the water's level here {l0:0.00}, 15 m down the flow {(dl ? l1.ToString("0.00") : "no water there")}"); Say($"  9: down its own line: {T.Gen.Valley.LineRound(rv, 6, 14, out float rise)} the most it climbs between two points {rise:0.00} m"); Check22(fl.magnitude >= ws.flowMin * ws.flowEdge - 0.01f && rise <= 0.05f, "9: a real river flows, and downhill along its line"); ViewSw("9_river", "in a real river, no key pressed");
+                GSw.WaterLevel(q.x, q.z, out float l0); var dn = q + new Vector3(fl.x, 0f, fl.y).normalized * 15f; bool dl = GSw.WaterLevel(dn.x, dn.z, out float l1); Say($"  9: the water's level here {l0:0.00}, 15 m down the flow {(dl ? l1.ToString("0.00") : "no water there")}"); Say($"  9: down its own line: {T.Gen.Valley.LineRound(rv, 6, 14, out float rise)} the most it climbs between two points of the river {rise:0.00} m (lakes, L, left out: a lake that stands higher is counted in part 10)"); Check22(fl.magnitude >= ws.flowMin * ws.flowEdge - 0.01f && rise <= 0.05f, "9: a real river flows, and downhill along its line"); ViewSw("9_river", "in a real river, no key pressed");
             }
             else Say("  9: NOT TESTED: no open river 0.6 m deep on this land");
 
