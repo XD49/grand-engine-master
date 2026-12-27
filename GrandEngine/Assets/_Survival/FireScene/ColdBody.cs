@@ -65,8 +65,20 @@ namespace GE.Survival.FireScene
             prof = ScriptableObject.CreateInstance<VolumeProfile>(); adjust = prof.Add<ColorAdjustments>(true); adjust.saturation.overrideState = true; adjust.saturation.value = 0f;
             var vg = new GameObject("Cold colour (COLD-1)"); vg.transform.SetParent(transform, false); vol = vg.AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 200f; vol.sharedProfile = prof;
         }
+        // PLAY-FIX-1 (2), the Lead's grant: the frost and the ice lay over the whole HUD (OnGUI draws after every canvas; the director could not see his health or his hotbar in the cold).
+        // They are shown on a canvas of their own under the HUD (the HUD is 40): the same pictures, the same alpha, the same ice material. The hurt vignette and the death black stay in OnGUI, over everything.
+        public const int FrostOrder = 30; Canvas frostCanvas; UnityEngine.UI.RawImage frostA, frostB, iceImg;
+        void FrostUnder()
+        {
+            if (frostCanvas) return;
+            frostCanvas = new GameObject("Cold frost (under the HUD)").AddComponent<Canvas>(); frostCanvas.renderMode = RenderMode.ScreenSpaceOverlay; frostCanvas.sortingOrder = FrostOrder;
+            UnityEngine.UI.RawImage Make(string n) { var r = new GameObject(n).AddComponent<UnityEngine.UI.RawImage>(); var t = r.rectTransform; t.SetParent(frostCanvas.transform, false); t.anchorMin = Vector2.zero; t.anchorMax = Vector2.one; t.offsetMin = t.offsetMax = Vector2.zero; r.raycastTarget = false; r.enabled = false; return r; }
+            iceImg = Make("ice"); frostA = Make("frost a"); frostB = Make("frost b");
+            Debug.Log($"COLD frost: on its own canvas, sort order {FrostOrder} (the HUD is 40)");
+        }
         void OnDestroy()
         {
+            if (frostCanvas) Destroy(frostCanvas.gameObject);
             if (iceMat) Destroy(iceMat); if (vignette) Destroy(vignette); if (gaspClip) Destroy(gaspClip);
             if (frost != null) foreach (var t in frost) if (t) Destroy(t); if (black) Destroy(black); if (puff) Destroy(puff); if (prof) Destroy(prof);
             if (walker) walker.SetSpeedShare(this, 1f);
@@ -278,22 +290,23 @@ namespace GE.Survival.FireScene
             if (Event.current.type != EventType.Repaint || frost == null) return;
             var full = new Rect(0f, 0f, Screen.width, Screen.height); var old = GUI.color;
             float cover = GE.Survival.Fire.Cold.FrostCover(Cold, FrostShown);
-            IceAmount = 0f;
+            IceAmount = 0f; bool iceOn = false, aOn = false, bOn = false;
             if (cover > 0.001f && Ice())
             {
                 // Art's rule: ice where growth >= 1 - amount; the stages' cover (0.06 .. 0.7) maps onto amount (.. iceAtFullCover)
                 IceAmount = Mathf.Clamp01(cover / MaxCover * iceAtFullCover);
                 iceMat.SetFloat("_Amount", IceAmount); iceMat.SetFloat("_Soft", iceSoft); iceMat.SetFloat("_Alpha", 1f);
                 iceMat.SetFloat("_Soften", overlaySoft); iceMat.SetFloat("_Specks", speckDensity); iceMat.SetFloat("_Aspect", Screen.width / Mathf.Max(1f, Screen.height));
-                Graphics.DrawTexture(full, iceCol, iceMat);
+                FrostUnder(); iceImg.texture = iceCol; iceImg.material = iceMat; iceOn = true; // PLAY-FIX-1 (2): on the canvas under the HUD (was Graphics.DrawTexture here, over every canvas)
             }
             else if (cover > 0.001f)
             {
                 float f = Mathf.Clamp(cover / MaxCover * Levels - 1f, 0f, Levels - 1f); int a = Mathf.FloorToInt(f), b = Mathf.Min(Levels - 1, a + 1); float t = f - a;
                 float fadeIn = Mathf.Clamp01(cover / (MaxCover / Levels));
-                GUI.color = new Color(1f, 1f, 1f, (1f - t) * fadeIn); GUI.DrawTexture(full, frost[a], ScaleMode.StretchToFill, true);
-                if (t > 0.001f) { GUI.color = new Color(1f, 1f, 1f, t * fadeIn); GUI.DrawTexture(full, frost[b], ScaleMode.StretchToFill, true); }
+                FrostUnder(); frostA.texture = frost[a]; frostA.color = new Color(1f, 1f, 1f, (1f - t) * fadeIn); aOn = true;
+                if (t > 0.001f) { frostB.texture = frost[b]; frostB.color = new Color(1f, 1f, 1f, t * fadeIn); bOn = true; }
             }
+            if (frostCanvas) { if (iceImg.enabled != iceOn) iceImg.enabled = iceOn; if (frostA.enabled != aOn) frostA.enabled = aOn; if (frostB.enabled != bOn) frostB.enabled = bOn; }
             if (Cold.healthOn && Health < 99.5f && !Dying) HurtVignette(full);
             if (Dying) { float k = dieT < 2.5f ? dieT / 2.5f : 1f - (dieT - 2.5f) / 2f; GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(k)); GUI.DrawTexture(full, black); }
             GUI.color = old;

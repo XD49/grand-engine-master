@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using GE.Survival.AnimMix;
 using GE.Survival.Camp;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
@@ -38,7 +39,8 @@ namespace GE.Survival.CrashWatch
         }
         static bool Num(string s, out float v) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
         // reads the text and judges it. Fresh: the names the game has that no file has had yet (none now); any other missing name refuses the file
-        public static readonly HashSet<string> Fresh = new HashSet<string>();
+        public static readonly HashSet<string> Fresh = new HashSet<string> { "zone.start.wind_night_ms", "zone.start.trees_n", "zone.start.trees_min_m", "zone.start.trees_max_m", "zone.start.trees_near_n", "zone.start.trees_near_m", "zone.start.lying_n", "zone.start.lying_min_m", "zone.start.lying_max_m" }; // NIGHT-FIX-1 (12-27): a last good file from before it is not refused for lacking it
+        static float WindOut(NightSettings s) => CrashWatchRig.ZoneWindOn ? CrashWatchRig.WindOutMs : s.nightWindMs;
         public static Sheet Parse(string text)
         {
             var sh = new Sheet(); var seen = new HashSet<string>(); var lines = text.TrimStart('\uFEFF').Replace("\r", "").Split('\n');
@@ -83,7 +85,16 @@ namespace GE.Survival.CrashWatch
             H<CampSettings>("world.cold_shift_c", s => s.frozen.coldShiftC, (s, v) => s.frozen.coldShiftC = v);
             H<NightSettings>("world.wind_day_ms", s => s.mild.windMs, (s, v) => s.mild.windMs = v);
             H<NightSettings>("world.wind_dusk_ms", s => s.duskWindMs, (s, v) => s.duskWindMs = v);
-            H<NightSettings>("world.wind_night_ms", s => s.nightWindMs, (s, v) => s.nightWindMs = v);
+            H<NightSettings>("world.wind_night_ms", s => WindOut(s), (s, v) => s.nightWindMs = v); // NIGHT-FIX-1: the wind of the zones outside the starting zone; while the rig writes the zone's wind into the night scene's number, the world's own is read from the rig
+            H<CrashWatchSettings>("zone.start.wind_night_ms", s => s.startZoneNightWindMs, (s, v) => s.startZoneNightWindMs = v); // NIGHT-FIX-1: one row per zone; the starting zone is the first
+            H<CrashWatchSettings>("zone.start.trees_n", s => s.hullTreesN, (s, v) => s.hullTreesN = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.trees_min_m", s => s.hullTreeMinM, (s, v) => s.hullTreeMinM = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.trees_max_m", s => s.hullTreeMaxM, (s, v) => s.hullTreeMaxM = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.trees_near_n", s => s.hullTreesNearN, (s, v) => s.hullTreesNearN = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.trees_near_m", s => s.hullTreesNearM, (s, v) => s.hullTreesNearM = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.lying_n", s => s.hullLyingN, (s, v) => s.hullLyingN = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.lying_min_m", s => s.hullLyingMinM, (s, v) => s.hullLyingMinM = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.lying_max_m", s => s.hullLyingMaxM, (s, v) => s.hullLyingMaxM = v); // PLAY-FIX-1 (5)
             H<NightSettings>("world.dusk_calm_min", s => s.duskCalmMin, (s, v) => s.duskCalmMin = v);
             // the cold
             H<ColdSettings>("cold.rate", s => s.zeroK, (s, v) => s.zeroK = v);
@@ -139,6 +150,9 @@ namespace GE.Survival.CrashWatch
             H<SwarmRig>("swarm.speed_high", r => r.settings.walkShare.y, (r, v) => r.settings.walkShare.y = v);
             H<MoveSettings>("player.walk", s => s.player.walkSpeed, (s, v) => s.player.walkSpeed = v);
             H<MoveSettings>("player.walk_x", s => s.climb.walkSpeedMul, (s, v) => s.climb.walkSpeedMul = v);
+            // STEP-OVER-1: one angle: walking ends, climbing begins, and with it the walk limit, the slide on loose snow and rock, the ledge tops and the full arms
+            H<MoveSettings>("climb.from_deg", s => s.climb.handsFromDeg, (s, v) => { s.climb.handsFromDeg = v; s.climb.handsToDeg = Mathf.Max(50f, v); });
+            H<FreeClimbSettings>("climb.steep_walk_x", s => s.steepWalk, (s, v) => s.steepWalk = v);
             H<MoveSettings>("player.run", s => s.player.sprintSpeed, (s, v) => s.player.sprintSpeed = v);
             H<CrashWatchSettings>("swarm.hunters", s => s.raidHuntTickets, (s, v) => s.raidHuntTickets = R(v));
             H<CrashWatchSettings>("swarm.biters", s => s.raidBiteTickets, (s, v) => s.raidBiteTickets = R(v));
@@ -206,6 +220,7 @@ namespace GE.Survival.CrashWatch
             else if (t == typeof(FeltSettings)) { var s = FindAnyObjectByType<SnowRig>(); if (s && s.Settings) yield return s.Settings.felt; }
             else if (t == typeof(WoodFireSettings)) { var f = FindAnyObjectByType<WoodFireRig>(); if (f) { yield return f.Fire; if (f.W != null && f.W.Set != f.Fire) yield return f.W.Set; } }
             else if (t == typeof(MoveSettings)) { var m = FindAnyObjectByType<MoveRig>(); if (m && m.Settings) yield return m.Settings; }
+            else if (t == typeof(FreeClimbSettings)) { var f = FindAnyObjectByType<FreeClimber>(FindObjectsInactive.Include); if (f && f.S) yield return f.S; }
             else if (t == typeof(LoopGun)) { foreach (var g in FindObjectsByType<LoopGun>(FindObjectsSortMode.None)) if (g.Frames[3] != null) yield return g; }
             else if (t == typeof(SwarmLife)) { foreach (var l in FindObjectsByType<SwarmLife>(FindObjectsSortMode.None)) yield return l; }
             else if (t == typeof(SwarmRig)) { if (SwarmRig.I) yield return SwarmRig.I; }
@@ -323,8 +338,8 @@ namespace GE.Survival.CrashWatch
             {
                 float day = NightScene.AreaAirC(ns.mild, clock, CrashWatchRig.HourToT(clock, 12f), out _) + camp.frozen.coldShiftC, night = NightScene.AreaAirC(ns.mild, clock, DayClock.CycleS(clock) - DayClock.TurnS(clock), out _) + camp.frozen.coldShiftC;
                 Res("day_air_c", day); Res("night_air_c", night);
-                float fd = Felt.At(felt, day, ns.mild.windMs, 0f, 0f, 0f, 0f).FeltC, fn = Felt.At(felt, night, ns.nightWindMs, 0f, 0f, 0f, 0f).FeltC; Res("day_felt_c", fd); Res("night_felt_c", fn);
-                Res("night_hull_felt_c", Felt.At(felt, night, ns.nightWindMs, 0f, 1f, 0f, 0f).FeltC + camp.frozen.clothesC);
+                float fd = Felt.At(felt, day, ns.mild.windMs, 0f, 0f, 0f, 0f).FeltC, fn = Felt.At(felt, night, WindOut(ns), 0f, 0f, 0f, 0f).FeltC; Res("day_felt_c", fd); Res("night_felt_c", fn);
+                Res("night_hull_felt_c", Felt.At(felt, night, WindOut(ns), 0f, 1f, 0f, 0f).FeltC + camp.frozen.clothesC);
                 float rn = Cold.ZeroRate(cold, fn); Res("day_empty_s", -100f / Cold.ZeroRate(cold, fd)); Res("night_empty_s", -100f / rn); Res("night_death_s", -100f / rn - 100f / Cold.HealthRate(cold, 0f, rn));
             }
             if (fire != null) Res("warm_edge_10kw_m", WoodFire.WarmEdgeM(fire, 10f));
@@ -342,7 +357,7 @@ namespace GE.Survival.CrashWatch
             if (fire != null && ns != null)
             {
                 float still = 0f, hull = 0f; yield return LogFlame(fire, camp ? camp.wind.eatPerMs : fire.windEatPerMs, 0f, 0f, v => still = v); Res("log_flame_still_min", still);
-                yield return LogFlame(fire, camp ? camp.wind.eatPerMs : fire.windEatPerMs, ns.nightWindMs, 1f, v => hull = v); Res("log_flame_hull_min", hull);
+                yield return LogFlame(fire, camp ? camp.wind.eatPerMs : fire.windEatPerMs, WindOut(ns), 1f, v => hull = v); Res("log_flame_hull_min", hull);
             }
             while (startRounds < 0) yield return null; // once he has the rifle
             Res("rounds_start", startRounds);

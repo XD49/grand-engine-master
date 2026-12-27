@@ -26,6 +26,8 @@ namespace GE.Survival.Hud
         // ---- the ring: what he feels, degrees; the wind in the open, and where it comes from: 0 ahead of the camera, 90 its right ----
         public float? Felt;
         public float WindMs = None, WindFromDeg;
+        /// <summary>PLAY-FIX-1 (4): the wind where he stands (shelter counted), m/s; shown under the ring in knots. Not given: no number</summary>
+        public float WindHereMs = None;
         /// <summary>Daylight, 0 to 1; not given: day</summary>
         public float Light = None;
 
@@ -83,7 +85,7 @@ namespace GE.Survival.Hud
 
         public void Clear()
         {
-            Life = Warmth = Climb = TiredBack = WindMs = Light = Wanted = Reload = InjectorWaitS = PromptHold = None;
+            WindHereMs = Life = Warmth = Climb = TiredBack = WindMs = Light = Wanted = Reload = InjectorWaitS = PromptHold = None;
             Healing = Warming = LockedOn = Blind = Aim = MessageLoud = false;
             Felt = null;
             Tired = null;

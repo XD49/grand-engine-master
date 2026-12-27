@@ -175,13 +175,13 @@ namespace GE.Survival.FireScene
             // a debug weather key (Alt) or a gate changed the kind: that weather's own snowfall, its wind as set, the area's air kept
             if (snow.Weather.Kind != kindNow) { snow.Weather.FallSet = -1f; return; }
             var p = snow.Settings.weather.Get(kindNow);
-            snow.Weather.WindAdd = windNow - p.windMs + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f);
+            snow.Weather.WindAdd = windNow - (snow.Weather.WindMs - snow.Weather.WindAdd) + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f); // PLAY-FIX-1 (3), the Lead's grant: on the weather's wind as it is blended this frame (was p.windMs, the kind's own: through the 6 s blend from dusk's clear to the night's blizzard the open wind stood near -14 m/s)
             snow.Weather.FallSet = kindNow == m.kind ? m.fallCmH : kindNow == settings.nightKind ? settings.nightFallCmH : 0f; // dusk: none
             if (one.Clock == null) { one.AirShiftC = m.dayAirC + ColdShiftC - p.airC; return; }
             // the air the rig will give (the weather's air + the clock's cooling) moved onto the area's own day/night air
             float want = AreaAirC(m, one.Clock.S, one.Clock.T, out float nightC); if (m.flatAir && m.nightArc) NightAirNow = nightC;
             want += ColdShiftC; // FROZEN-1: the whole world colder, day and night
-            one.AirShiftC = want - (p.airC + DayClock.Offset(snow.Settings.weather.calm.airC, one.Clock.Air, p.nightSwing));
+            one.AirShiftC = want - (snow.Weather.AirC + DayClock.Offset(snow.Settings.weather.calm.airC, one.Clock.Air, snow.Weather.NightSwing)); // PLAY-FIX-1 (3): the blended air and night swing of this frame (was p.airC, p.nightSwing: the air stood about 6 C too cold through the blend)
         }
         // the area's own air at a time on the clock, before the cold shift (SHEET-LOAD-1: taken out of MildWeather as it was, so the balance check asks the same rule)
         public static float AreaAirC(AreaWeather m, DayClockSettings cs, float t, out float nightC)

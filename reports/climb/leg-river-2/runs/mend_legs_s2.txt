@@ -1,0 +1,475 @@
+the climber: gear False, slopes without gear True, hands state False
+round his start (45 m): 53 places with a ledge, 1080 places at the foot of steep ground
+01 DEB_Mid_SeatsL 1.25 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.97 m over his hips at 2.48 s 'walk'; fastest 0 cm in a frame at 0.95 s 'walk'
+      right toe: highest -0.90 m over his hips at 2.35 s 'walk'; fastest 0 cm in a frame at 0.92 s 'walk'
+      left knee: highest -0.45 m over his hips at 2.50 s 'walk'; fastest 0 cm in a frame at 0.93 s 'walk'
+      right knee: highest -0.46 m over his hips at 4.62 s 'walk'; fastest 0 cm in a frame at 5.10 s 'walk'
+02 MRK_Bench_Pallet 1.34 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.64 m over his hips at 3.27 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      right toe: highest -0.77 m over his hips at 5.28 s 'walk'; fastest 2 cm in a frame at 0.00 s 'walk'
+      left knee: highest -0.26 m over his hips at 3.30 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      right knee: highest -0.40 m over his hips at 1.18 s 'walk'; fastest 2 cm in a frame at 0.00 s 'walk'
+03 DEB_Mid_Crate1 1.59 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.79 m over his hips at 0.47 s 'walk'; fastest 0 cm in a frame at 0.95 s 'walk'
+      right toe: highest -0.91 m over his hips at 0.33 s 'walk'; fastest 0 cm in a frame at 0.92 s 'walk'
+      left knee: highest -0.37 m over his hips at 2.57 s 'walk'; fastest 0 cm in a frame at 0.95 s 'walk'
+      right knee: highest -0.48 m over his hips at 4.62 s 'walk'; fastest 0 cm in a frame at 5.13 s 'walk'
+04 MRK_Bench_CrateB 0.46 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.78 m over his hips at 0.00 s 'walk'; fastest 3 cm in a frame at 0.02 s 'walk'
+      right toe: highest -0.66 m over his hips at 5.23 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      left knee: highest -0.35 m over his hips at 0.00 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      right knee: highest -0.35 m over his hips at 5.38 s 'walk'; fastest 1 cm in a frame at 0.02 s 'walk'
+05 DEB_Drum_01 0.64 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.74 m over his hips at 0.50 s 'walk'; fastest 3 cm in a frame at 0.25 s 'walk'
+      right toe: highest -0.67 m over his hips at 1.73 s 'walk'; fastest 3 cm in a frame at 0.65 s 'walk'
+      left knee: highest -0.34 m over his hips at 3.98 s 'walk'; fastest 3 cm in a frame at 0.25 s 'walk'
+      right knee: highest -0.35 m over his hips at 1.87 s 'walk'; fastest 2 cm in a frame at 0.63 s 'walk'
+06 DEB_Crate_24 0.60 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.87 m over his hips at 0.00 s 'walk'; fastest 3 cm in a frame at 0.02 s 'walk'
+      right toe: highest -0.75 m over his hips at 0.07 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      left knee: highest -0.39 m over his hips at 0.00 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      right knee: highest -0.38 m over his hips at 5.42 s 'walk'; fastest 1 cm in a frame at 0.02 s 'walk'
+07 edge_rock 0.86 m: climbs 1, he went up 1.05 m; up 1.01 m by 'climb low b' (clip made for 2.09 m: -1.08 m made up), top 0 deg, depth 1.0 m, face 90 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 7 cm in a frame at 1.00 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 8 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.33 m over his hips at 1.50 s 'walk'; fastest 12 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.00 m over his hips at 0.57 s 'climb low b'; fastest 5 cm in a frame at 1.08 s '? (out)'
+08 DEB_Panel_29 0.67 m: climbs 1, he went up 0.39 m; up 0.79 m by 'climb low b' (clip made for 2.09 m: -1.30 m made up), top 30 deg, depth 1.0 m, face 150 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.34 m over his hips at 0.88 s 'climb low b'; fastest 8 cm in a frame at 0.77 s 'climb low b'
+      right toe: highest -0.05 m over his hips at 0.48 s 'climb low b'; fastest 10 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.30 m over his hips at 1.50 s 'walk'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.01 m over his hips at 0.43 s 'climb low b'; fastest 5 cm in a frame at 0.55 s 'climb low b'
+09 DEB_Panel_29 0.77 m: climbs 1, he went up 0.40 m; up 0.79 m by 'climb low b' (clip made for 2.09 m: -1.30 m made up), top 30 deg, depth 1.0 m, face 150 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.34 m over his hips at 0.88 s 'climb low b'; fastest 8 cm in a frame at 0.77 s 'climb low b'
+      right toe: highest -0.05 m over his hips at 0.48 s 'climb low b'; fastest 10 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.30 m over his hips at 1.50 s 'walk'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.01 m over his hips at 0.43 s 'climb low b'; fastest 5 cm in a frame at 0.55 s 'climb low b'
+10 DEB_Mid_Jam1 2.81 m: climbs 1, he went up 2.34 m; up 2.73 m by 'climb wall up' (clip made for 2.59 m: +0.14 m made up), top 4 deg, depth 1.0 m, face 90 deg | 0.00 s walk | 0.02 s climb wall up | 1.23 s climb braced to crouch | 2.57 s ? (out) | 2.78 s walk
+      left toe: highest -0.24 m over his hips at 1.73 s 'climb braced to crouch'; fastest 12 cm in a frame at 1.85 s 'climb braced to crouch'
+      right toe: highest -0.27 m over his hips at 1.18 s 'climb wall up'; fastest 8 cm in a frame at 1.78 s 'climb braced to crouch'
+      left knee: highest +0.12 m over his hips at 1.75 s 'climb braced to crouch'; fastest 11 cm in a frame at 1.85 s 'climb braced to crouch'
+      right knee: highest +0.07 m over his hips at 1.18 s 'climb wall up'; fastest 5 cm in a frame at 2.73 s '? (out)'
+HIGH 11 ENG_Nacelle 1.53 m, frame 1 of it: left toe -0.01 m from his hips, 0.82 over his feet, -0.21 on; grounded True, speed 0.00, move (0.00, 0.00); footUpL 0.02, footUpR -0.16, footOutL (-0.17, 0.00, -0.02), footOutR (0.00, 0.00, 0.00), feetW 1.00, hip 0.12, landLift 0.00, floorHip 0.00, legInto (0.94, 0.00, 0.34), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) idle 1.00, 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(22.56, -8.45, -144.64) Prev=(12.72, -10.85, -151.80) Off=(0.00, 0.00, -0.06) W=0 Speed=0.7497166 MinToe=1
+      pin: On=False Step=True Rel=True Off0=True W=0.01 T=1.683332 Dur=0.9931686 Lift=0.07 From=(28.20, -5.29, -128.51) To=(28.91, -5.32, -128.25) Shown=(15.28, 4.90, 21.80)
+      aimL 0.00 ik 0.00 feet 1.00 climbW 0.00 plant 0.00/0.00 pin 0.01/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step True/False floorHip 0 hm 3/0 warp 0/0 plantTo -5.34/-5.30 shift 0.00 body 12.44 -10.85 -151.47 yaw 136 walker -10.85 state Idle
+      under it: COL_BERM_W_03, 0.04 m over his feet, 11 deg, passes False, his own False
+      under it: Chunk 8,7 ground, -0.25 m over his feet, 16 deg, passes False, his own False
+HIGH 11 ENG_Nacelle 1.53 m, frame 1 of it: left toe -0.08 m from his hips, 0.74 over his feet, -0.42 on; grounded True, speed 0.00, move (0.00, 1.00); footUpL -0.06, footUpR -0.06, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 0.11, hip 0.02, landLift 0.00, floorHip 0.00, legInto (0.42, 0.00, -0.91), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) , 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(22.56, -8.45, -144.64) Prev=(12.58, -10.11, -151.64) Off=(0.00, 0.00, -0.06) W=0 Speed=0 MinToe=1
+      pin: On=False Step=True Rel=True Off0=True W=0.01 T=2.099999 Dur=0.9931686 Lift=0.07 From=(28.20, -5.29, -128.51) To=(28.91, -5.32, -128.25) Shown=(14.76, 4.73, 21.07)
+      aimL 0.00 ik 0.00 feet 0.11 climbW 0.00 plant 0.00/0.00 pin 0.01/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step True/False floorHip 0 hm 3/0 warp 0/0 plantTo -5.34/-5.30 shift 0.00 body 12.51 -10.33 -151.61 yaw 155 walker -10.33 state Idle
+      under it: COL_BERM_W_03, -0.49 m over his feet, 11 deg, passes False, his own False
+HIGH 11 ENG_Nacelle 1.53 m, frame 20 of it: left toe -0.02 m from his hips, 0.82 over his feet, -0.20 on; grounded True, speed 0.00, move (0.00, 1.00); footUpL 0.00, footUpR -0.16, footOutL (-0.03, 0.00, 0.11), footOutR (0.00, 0.00, 0.00), feetW 1.00, hip 0.12, landLift 0.00, floorHip 0.00, legInto (0.42, 0.00, -0.91), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) idle 1.00, 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(22.56, -8.45, -144.64) Prev=(12.66, -10.33, -152.01) Off=(0.00, 0.00, -0.06) W=0 Speed=0.001079633 MinToe=1
+      pin: On=False Step=True Rel=True Off0=True W=0.01 T=2.416665 Dur=0.9931686 Lift=0.07 From=(28.20, -5.29, -128.51) To=(28.91, -5.32, -128.25) Shown=(14.37, 4.61, 20.51)
+      aimL 0.00 ik 0.00 feet 1.00 climbW 0.00 plant 0.00/0.00 pin 0.01/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step True/False floorHip 0 hm 3/0 warp 0/0 plantTo -5.34/-5.30 shift 0.00 body 12.51 -10.33 -151.61 yaw 155 walker -10.33 state Idle
+      under it: COL_BERM_W_03, -0.47 m over his feet, 11 deg, passes False, his own False
+11 ENG_Nacelle 1.53 m: climbs 0, he went up 0.52 m; no climb: too narrow (1.35 m) | 0.00 s walk | 0.02 s air | 0.42 s walk
+      left toe: highest -0.01 m over his hips at 0.00 s 'walk'; fastest 5 cm in a frame at 0.10 s 'air'
+      right toe: highest -0.51 m over his hips at 0.35 s 'air'; fastest 6 cm in a frame at 0.15 s 'air'
+      left knee: highest -0.01 m over his hips at 0.35 s 'air'; fastest 1 cm in a frame at 0.02 s 'air'
+      right knee: highest -0.14 m over his hips at 0.35 s 'air'; fastest 6 cm in a frame at 0.70 s 'walk'
+12 ENG_Nacelle 0.98 m: climbs 1, he went up 1.18 m; up 1.08 m by 'climb low b' (clip made for 2.09 m: -1.01 m made up), top 43 deg (hands), depth 1.0 m, face 90 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.07 m over his hips at 0.00 s 'walk'; fastest 123 cm in a frame at 0.02 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 7 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.08 m over his hips at 0.00 s 'walk'; fastest 66 cm in a frame at 0.02 s 'climb low b'
+      right knee: highest +0.02 m over his hips at 0.58 s 'climb low b'; fastest 6 cm in a frame at 1.22 s '? (out)'
+13 DEB_Seat_08 0.59 m: climbs 0, he went up 1.64 m; no climb: steep slope | 0.00 s walk | 0.02 s air | 0.30 s walk
+      left toe: highest -0.41 m over his hips at 0.73 s 'walk'; fastest 8 cm in a frame at 0.02 s 'air'
+      right toe: highest -0.46 m over his hips at 1.62 s 'walk'; fastest 7 cm in a frame at 0.02 s 'air'
+      left knee: highest -0.06 m over his hips at 0.75 s 'walk'; fastest 8 cm in a frame at 1.88 s 'walk'
+      right knee: highest -0.11 m over his hips at 1.65 s 'walk'; fastest 9 cm in a frame at 2.83 s 'walk'
+14 WING_Piece 2.87 m: climbs 0, he went up 0.81 m; no climb: no wall under the top (2 of 12 heights have a face within 0.45 m of the edge) | 0.00 s walk | 0.02 s air | 0.58 s walk
+      left toe: highest -0.47 m over his hips at 0.80 s 'walk'; fastest 12 cm in a frame at 2.27 s 'walk'
+      right toe: highest -0.47 m over his hips at 1.90 s 'walk'; fastest 11 cm in a frame at 2.33 s 'walk'
+      left knee: highest -0.04 m over his hips at 0.80 s 'walk'; fastest 11 cm in a frame at 2.23 s 'walk'
+      right knee: highest -0.09 m over his hips at 1.95 s 'walk'; fastest 14 cm in a frame at 0.02 s 'air'
+15 WING_Piece 1.47 m: climbs 1, he went up 1.69 m; up 1.58 m by 'climb low b' (clip made for 2.09 m: -0.51 m made up), top 8 deg, depth 1.0 m, face 98 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 7 cm in a frame at 1.00 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 7 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.16 m over his hips at 0.00 s 'walk'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.00 m over his hips at 0.57 s 'climb low b'; fastest 7 cm in a frame at 1.15 s '? (out)'
+16 WING_Piece 0.73 m: climbs 1, he went up 0.85 m; up 0.74 m by 'climb low b' (clip made for 2.09 m: -1.35 m made up), top 8 deg, depth 1.0 m, face 98 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.47 m over his hips at 0.00 s 'walk'; fastest 11 cm in a frame at 0.02 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 7 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.11 m over his hips at 0.00 s 'walk'; fastest 11 cm in a frame at 0.02 s 'climb low b'
+      right knee: highest +0.00 m over his hips at 0.57 s 'climb low b'; fastest 7 cm in a frame at 1.15 s '? (out)'
+17 WING_Piece 0.53 m: climbs 1, he went up -3.18 m; down 3.49 m: 'drop to freehang' turns him round on the edge, then he lets go: a real fall | 0.00 s walk | 0.02 s air | 0.67 s walk | 2.23 s climb drop to freehang | 4.10 s air | 4.45 s walk
+      left toe: highest -0.56 m over his hips at 0.65 s 'air'; fastest 10 cm in a frame at 3.82 s 'climb drop to freehang'
+      right toe: highest -0.11 m over his hips at 3.50 s 'climb drop to freehang'; fastest 17 cm in a frame at 3.62 s 'climb drop to freehang'
+      left knee: highest -0.20 m over his hips at 0.43 s 'air'; fastest 12 cm in a frame at 0.02 s 'air'
+      right knee: highest -0.14 m over his hips at 0.43 s 'air'; fastest 8 cm in a frame at 3.68 s 'climb drop to freehang'
+18 charred snag 40 cm x 2.6 m 2.38 m: climbs 0, he went up -11.64 m; no climb: nothing | 0.00 s walk | 0.02 s air | 0.72 s walk | 2.95 s air | 2.97 s walk | 2.98 s air | 3.00 s walk | 3.02 s air | 3.03 s walk | 3.05 s air | 3.07 s walk | 3.08 s air | 3.10 s walk | 3.15 s air | 3.17 s walk | 3.18 s air | 3.20 s walk | 3.22 s air | 3.23 s walk | 3.30 s air | 3.32 s walk | 3.37 s air | 3.38 s walk | 3.40 s air | 3.42 s walk | 3.50 s air | 3.52 s walk
+      left toe: highest -0.54 m over his hips at 4.45 s 'walk'; fastest 11 cm in a frame at 2.98 s 'air'
+      right toe: highest -0.49 m over his hips at 5.10 s 'walk'; fastest 12 cm in a frame at 2.72 s 'walk'
+      left knee: highest -0.20 m over his hips at 0.35 s 'air'; fastest 13 cm in a frame at 5.28 s 'walk'
+      right knee: highest -0.14 m over his hips at 0.35 s 'air'; fastest 7 cm in a frame at 2.67 s 'walk'
+19 DEB_Panel_34 1.40 m: climbs 0, he went up 0.23 m; no climb: no place to stand on the top (33 cm lower 0.3 to 0.5 m in from the edge, limit 30 cm) | 0.00 s walk | 0.02 s air | 0.57 s climb wall up
+      on the free climb 296 frames: the walker says 45.86 m/s, he really moves 0.17 m/s (level, mean)
+      left toe: highest -0.54 m over his hips at 0.80 s 'climb wall up'; fastest 7 cm in a frame at 0.05 s 'air'
+      right toe: highest -0.49 m over his hips at 1.75 s 'climb wall up'; fastest 7 cm in a frame at 0.02 s 'air'
+      left knee: highest -0.20 m over his hips at 0.35 s 'air'; fastest 6 cm in a frame at 0.05 s 'air'
+      right knee: highest -0.14 m over his hips at 0.35 s 'air'; fastest 9 cm in a frame at 0.10 s 'air'
+HIGH 20 DEB_Tail_Shelf 1.88 m, frame 1 of it: left toe 0.05 m from his hips, 0.85 over his feet, 0.67 on; grounded True, speed 0.00, move (0.00, 1.00); footUpL -0.06, footUpR -0.06, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 0.11, hip 0.02, landLift 0.00, floorHip 0.00, legInto (-0.94, 0.00, 0.34), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.07/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) , 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(-16.04, -25.89, -155.97) Prev=(16.72, -7.09, -169.37) Off=(0.04, 0.00, -0.05) W=0 Speed=0 MinToe=0.001495458
+      pin: On=False Step=False Rel=False Off0=False W=0 T=0 Dur=0 Lift=0 From=(0.00, 0.00, 0.00) To=(0.00, 0.00, 0.00) Shown=(0.00, 0.00, 0.00)
+      aimL 0.00 ik 0.00 feet 0.11 climbW 0.00 plant 0.00/0.00 pin 0.00/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step False/False floorHip 0 hm -193/-193 warp 0/0 plantTo -2.84/-2.83 shift 0.00 body 16.80 -7.29 -169.34 yaw 290 walker -7.29 state Idle
+      under it: DEB_Tail_Shelf, 1.39 m over his feet, 6 deg, passes False, his own False
+      under it: HULL_Tail, 0.23 m over his feet, 67 deg, passes False, his own False
+HIGH 20 DEB_Tail_Shelf 1.88 m, frame 20 of it: left toe -0.13 m from his hips, 0.70 over his feet, 1.02 on; grounded True, speed 0.00, move (0.00, 1.00); footUpL 0.00, footUpR -0.16, footOutL (0.15, 0.00, -0.10), footOutR (0.00, 0.00, 0.00), feetW 1.00, hip 0.12, landLift 0.00, floorHip 0.00, legInto (-0.94, 0.00, 0.34), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) idle 1.00, 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(-16.04, -25.89, -155.97) Prev=(16.40, -7.29, -169.16) Off=(0.04, 0.00, -0.05) W=0 Speed=0.001845304 MinToe=0.004559994
+      pin: On=False Step=False Rel=False Off0=False W=0 T=0 Dur=0 Lift=0 From=(0.00, 0.00, 0.00) To=(0.00, 0.00, 0.00) Shown=(0.00, 0.00, 0.00)
+      aimL 0.00 ik 0.00 feet 1.00 climbW 0.00 plant 0.00/0.00 pin 0.00/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step False/False floorHip 0 hm -193/-193 warp 0/0 plantTo -2.84/-2.83 shift 0.00 body 16.80 -7.29 -169.34 yaw 290 walker -7.29 state Idle
+      under it: HULL_Tail, 1.16 m over his feet, 67 deg, passes False, his own False
+20 DEB_Tail_Shelf 1.88 m: climbs 0, he went up 0.54 m; no climb: no place to stand on the top (39 cm lower 0.3 to 0.5 m in from the edge, limit 30 cm) | 0.00 s walk | 0.02 s air | 0.43 s walk
+      left toe: highest +0.12 m over his hips at 0.35 s 'air'; fastest 12 cm in a frame at 0.48 s 'walk'
+      right toe: highest -0.51 m over his hips at 0.35 s 'air'; fastest 6 cm in a frame at 0.02 s 'air'
+      left knee: highest +0.25 m over his hips at 0.43 s 'walk'; fastest 15 cm in a frame at 0.43 s 'walk'
+      right knee: highest -0.16 m over his hips at 0.32 s 'air'; fastest 7 cm in a frame at 0.33 s 'air'
+21 DEB_Tail_Crate 1.46 m: climbs 1, he went up 1.54 m; up 1.47 m by 'climb low b' (clip made for 2.09 m: -0.62 m made up), top 6 deg, depth 1.0 m, face 90 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 9 cm in a frame at 0.02 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 7 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.34 m over his hips at 1.47 s 'walk'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.01 m over his hips at 0.58 s 'climb low b'; fastest 5 cm in a frame at 1.08 s '? (out)'
+22 HULL_Tail 3.17 m: climbs 0, he went up -0.05 m; no climb: no wall under the top (4 of 11 heights have a face within 0.45 m of the edge) | 0.00 s walk | 0.02 s air | 0.43 s walk
+      left toe: highest -0.58 m over his hips at 0.42 s 'air'; fastest 8 cm in a frame at 1.03 s 'walk'
+      right toe: highest -0.51 m over his hips at 0.35 s 'air'; fastest 7 cm in a frame at 1.13 s 'walk'
+      left knee: highest -0.20 m over his hips at 0.35 s 'air'; fastest 6 cm in a frame at 0.02 s 'air'
+      right knee: highest -0.14 m over his hips at 0.35 s 'air'; fastest 6 cm in a frame at 0.15 s 'air'
+of 1080 steep places he took hold of 1014
+   ok   after 1080 times put down, physics still lets him through 4 of 4 (the capsule and the enemies' boxes)
+p01 slope 38 deg off: climbs 0, he went up 2.27 m; at the end off, his note: no hold: too steep for bare hands (171 deg) | 0.00 s walk | 0.15 s climb wall up | 3.63 s ? (out) | 4.10 s walk
+      on the free climb 209 frames: the walker says 12.22 m/s, he really moves 0.67 m/s (level, mean)
+      left toe: highest +0.16 m over his hips at 3.00 s 'climb wall up'; fastest 13 cm in a frame at 0.62 s 'climb wall up'
+      right toe: highest +0.00 m over his hips at 2.10 s 'climb wall up'; fastest 14 cm in a frame at 4.17 s 'walk'
+      left knee: highest +0.18 m over his hips at 3.05 s 'climb wall up'; fastest 14 cm in a frame at 0.15 s 'climb wall up'
+      right knee: highest +0.12 m over his hips at 2.05 s 'climb wall up'; fastest 23 cm in a frame at 0.15 s 'climb wall up'
+p01 slope 38 deg on: climbs 0, he went up 2.64 m; at the end off, his note: walks on | 0.00 s walk | 0.15 s climb wall up | 2.58 s ? (out) | 3.05 s walk
+      on the free climb 146 frames: the walker says 19.04 m/s, he really moves 0.82 m/s (level, mean)
+      left toe: highest -0.40 m over his hips at 3.43 s 'walk'; fastest 8 cm in a frame at 1.12 s 'climb wall up'
+      right toe: highest -0.37 m over his hips at 2.15 s 'climb wall up'; fastest 10 cm in a frame at 3.17 s 'walk'
+      left knee: highest -0.07 m over his hips at 3.38 s 'walk'; fastest 10 cm in a frame at 4.35 s 'walk'
+      right knee: highest -0.07 m over his hips at 2.18 s 'climb wall up'; fastest 11 cm in a frame at 5.43 s 'walk'
+p02 slope 42 deg off: climbs 0, he went up 2.35 m; at the end held, his note: on the wall: 17 deg | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 13.18 m/s, he really moves 0.79 m/s (level, mean)
+      left toe: highest +0.19 m over his hips at 3.03 s 'climb wall up'; fastest 16 cm in a frame at 4.55 s 'climb wall up'
+      right toe: highest +0.20 m over his hips at 5.38 s 'climb wall up'; fastest 14 cm in a frame at 0.78 s 'climb wall up'
+      left knee: highest +0.18 m over his hips at 3.03 s 'climb wall up'; fastest 17 cm in a frame at 0.22 s 'climb wall up'
+      right knee: highest +0.22 m over his hips at 5.37 s 'climb wall up'; fastest 15 cm in a frame at 0.78 s 'climb wall up'
+p02 slope 42 deg on: climbs 0, he went up 3.17 m; at the end off, his note: over the laid-back crest | 0.00 s walk | 0.15 s climb wall up | 2.60 s ? (out) | 3.07 s walk
+      on the free climb 147 frames: the walker says 12.61 m/s, he really moves 0.87 m/s (level, mean)
+      left toe: highest -0.40 m over his hips at 1.40 s 'climb wall up'; fastest 11 cm in a frame at 3.17 s 'walk'
+      right toe: highest -0.37 m over his hips at 2.12 s 'climb wall up'; fastest 8 cm in a frame at 4.08 s 'walk'
+      left knee: highest -0.06 m over his hips at 3.27 s 'walk'; fastest 13 cm in a frame at 4.18 s 'walk'
+      right knee: highest -0.07 m over his hips at 2.12 s 'climb wall up'; fastest 9 cm in a frame at 5.38 s 'walk'
+p03 slope 38 deg off: climbs 0, he went up 0.17 m; at the end held, his note: packed snow above | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 12.92 m/s, he really moves 0.12 m/s (level, mean)
+      left toe: highest +0.00 m over his hips at 1.40 s 'climb wall up'; fastest 16 cm in a frame at 0.63 s 'climb wall up'
+      right toe: highest -0.06 m over his hips at 0.62 s 'climb wall up'; fastest 12 cm in a frame at 0.73 s 'climb wall up'
+      left knee: highest -0.01 m over his hips at 1.40 s 'climb wall up'; fastest 16 cm in a frame at 1.35 s 'climb wall up'
+      right knee: highest -0.02 m over his hips at 0.63 s 'climb wall up'; fastest 16 cm in a frame at 0.57 s 'climb wall up'
+p03 slope 38 deg on: climbs 0, he went up 0.00 m; at the end held, his note: packed snow above | 0.00 s climb wall up
+      on the free climb 360 frames: the walker says 13.28 m/s, he really moves 0.00 m/s (level, mean)
+      left toe: highest -0.79 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      right toe: highest -0.73 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      left knee: highest -0.42 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      right knee: highest -0.43 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+p04 slope 44 deg off: climbs 0, he went up 0.00 m; at the end held, his note: packed snow above | 0.00 s climb wall up
+      on the free climb 360 frames: the walker says 13.28 m/s, he really moves 0.00 m/s (level, mean)
+      left toe: highest -0.79 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      right toe: highest -0.73 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      left knee: highest -0.40 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      right knee: highest -0.43 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+p04 slope 44 deg on: climbs 0, he went up 0.00 m; at the end held, his note: packed snow above | 0.00 s climb wall up
+      on the free climb 360 frames: the walker says 13.28 m/s, he really moves 0.00 m/s (level, mean)
+      left toe: highest -0.79 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      right toe: highest -0.73 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      left knee: highest -0.42 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      right knee: highest -0.43 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+p05 slope 45 deg off: climbs 0, he went up 2.62 m; at the end held, his note: on the wall: 27 deg | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 13.42 m/s, he really moves 0.76 m/s (level, mean)
+      left toe: highest +0.17 m over his hips at 4.67 s 'climb wall up'; fastest 16 cm in a frame at 0.58 s 'climb wall up'
+      right toe: highest +0.10 m over his hips at 5.40 s 'climb wall up'; fastest 12 cm in a frame at 0.77 s 'climb wall up'
+      left knee: highest +0.18 m over his hips at 4.65 s 'climb wall up'; fastest 16 cm in a frame at 0.57 s 'climb wall up'
+      right knee: highest +0.17 m over his hips at 5.33 s 'climb wall up'; fastest 13 cm in a frame at 0.52 s 'climb wall up'
+p05 slope 45 deg on: climbs 0, he went up 3.57 m; at the end off, his note: over the laid-back crest | 0.00 s walk | 0.15 s climb wall up | 3.50 s ? (out) | 3.97 s walk
+      on the free climb 201 frames: the walker says 16.92 m/s, he really moves 0.85 m/s (level, mean)
+      left toe: highest -0.38 m over his hips at 3.02 s 'climb wall up'; fastest 11 cm in a frame at 4.10 s 'walk'
+      right toe: highest -0.37 m over his hips at 2.12 s 'climb wall up'; fastest 8 cm in a frame at 5.13 s 'walk'
+      left knee: highest -0.09 m over his hips at 4.17 s 'walk'; fastest 12 cm in a frame at 5.08 s 'walk'
+      right knee: highest -0.05 m over his hips at 2.12 s 'climb wall up'; fastest 7 cm in a frame at 0.02 s 'walk'
+p06 slope 46 deg off: climbs 0, he went up 2.89 m; at the end held, his note: on the wall: 15 deg | 0.00 s walk | 0.02 s climb wall up
+      on the free climb 359 frames: the walker says 11.83 m/s, he really moves 0.84 m/s (level, mean)
+      left toe: highest +0.27 m over his hips at 5.98 s 'climb wall up'; fastest 12 cm in a frame at 0.37 s 'climb wall up'
+      right toe: highest +0.14 m over his hips at 5.23 s 'climb wall up'; fastest 12 cm in a frame at 0.65 s 'climb wall up'
+      left knee: highest +0.37 m over his hips at 0.12 s 'climb wall up'; fastest 62 cm in a frame at 0.13 s 'climb wall up'
+      right knee: highest +0.20 m over his hips at 5.22 s 'climb wall up'; fastest 15 cm in a frame at 0.37 s 'climb wall up'
+p06 slope 46 deg on: climbs 0, he went up 3.60 m; at the end off, his note: over the laid-back crest | 0.00 s walk | 0.02 s climb wall up | 3.78 s ? (out) | 4.25 s walk
+      on the free climb 226 frames: the walker says 16.15 m/s, he really moves 0.79 m/s (level, mean)
+      left toe: highest -0.37 m over his hips at 4.45 s 'walk'; fastest 11 cm in a frame at 4.37 s 'walk'
+      right toe: highest -0.37 m over his hips at 3.57 s 'climb wall up'; fastest 8 cm in a frame at 5.32 s 'walk'
+      left knee: highest -0.06 m over his hips at 4.45 s 'walk'; fastest 16 cm in a frame at 5.33 s 'walk'
+      right knee: highest -0.06 m over his hips at 1.97 s 'climb wall up'; fastest 8 cm in a frame at 4.78 s 'walk'
+p07 slope 39 deg off: climbs 0, he went up 2.78 m; at the end off, his note: walks out to the side | 0.00 s walk | 0.02 s climb wall up | 5.58 s ? (out)
+      on the free climb 334 frames: the walker says 13.43 m/s, he really moves 0.72 m/s (level, mean)
+      left toe: highest +0.16 m over his hips at 5.23 s 'climb wall up'; fastest 15 cm in a frame at 0.20 s 'climb wall up'
+      right toe: highest +0.06 m over his hips at 3.05 s 'climb wall up'; fastest 16 cm in a frame at 1.65 s 'climb wall up'
+      left knee: highest +0.18 m over his hips at 5.23 s 'climb wall up'; fastest 21 cm in a frame at 0.08 s 'climb wall up'
+      right knee: highest +0.10 m over his hips at 3.00 s 'climb wall up'; fastest 15 cm in a frame at 1.65 s 'climb wall up'
+p07 slope 39 deg on: climbs 0, he went up 2.94 m; at the end off, his note: over the laid-back crest | 0.00 s walk | 0.02 s climb wall up | 5.62 s ? (out)
+      on the free climb 336 frames: the walker says 16.35 m/s, he really moves 0.71 m/s (level, mean)
+      left toe: highest -0.41 m over his hips at 5.25 s 'climb wall up'; fastest 6 cm in a frame at 5.75 s '? (out)'
+      right toe: highest -0.41 m over his hips at 4.30 s 'climb wall up'; fastest 7 cm in a frame at 0.28 s 'climb wall up'
+      left knee: highest -0.16 m over his hips at 5.28 s 'climb wall up'; fastest 7 cm in a frame at 0.23 s 'climb wall up'
+      right knee: highest -0.10 m over his hips at 2.98 s 'climb wall up'; fastest 6 cm in a frame at 0.27 s 'climb wall up'
+HIGH p08 slope 46 deg off, frame 1 of it: left toe 0.16 m from his hips, 0.99 over his feet, -0.32 on; grounded True, speed 0.00, move (0.00, 0.00); footUpL 0.17, footUpR -0.16, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 1.00, hip 0.12, landLift 0.00, floorHip 0.00, legInto (-0.94, 0.00, 0.34), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) idle 0.50, 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(-3.94, -17.34, -135.09) Prev=(-6.78, -20.15, -135.18) Off=(0.05, 0.00, 0.05) W=0 Speed=0.5105346 MinToe=0.004961014
+      pin: On=False Step=False Rel=False Off0=False W=0 T=0 Dur=0 Lift=0 From=(0.00, 0.00, 0.00) To=(0.00, 0.00, 0.00) Shown=(0.00, 0.00, 0.00)
+      aimL 0.00 ik 0.00 feet 1.00 climbW 0.00 plant 0.00/0.00 pin 0.00/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step False/False floorHip 0 hm 4/-4 warp 0/0 plantTo -7.33/-7.28 shift 0.00 body -7.09 -20.15 -134.90 yaw 126 walker -20.15 state Turn L
+      under it: Chunk 7,7 ground, -0.60 m over his feet, 50 deg, passes False, his own False
+p08 slope 46 deg off: climbs 0, he went up 2.86 m; at the end held, his note: on the wall: 15 deg | 0.00 s walk | 0.02 s climb wall up
+      on the free climb 359 frames: the walker says 11.75 m/s, he really moves 0.85 m/s (level, mean)
+      left toe: highest +0.42 m over his hips at 0.07 s 'climb wall up'; fastest 16 cm in a frame at 0.17 s 'climb wall up'
+      right toe: highest +0.51 m over his hips at 5.30 s 'climb wall up'; fastest 16 cm in a frame at 5.35 s 'climb wall up'
+      left knee: highest +0.24 m over his hips at 5.98 s 'climb wall up'; fastest 28 cm in a frame at 0.02 s 'climb wall up'
+      right knee: highest +0.34 m over his hips at 5.28 s 'climb wall up'; fastest 15 cm in a frame at 5.35 s 'climb wall up'
+p08 slope 46 deg on: climbs 0, he went up 3.54 m; at the end off, his note: over the laid-back crest | 0.00 s walk | 0.02 s climb wall up | 3.77 s ? (out) | 4.23 s walk
+      on the free climb 225 frames: the walker says 15.12 m/s, he really moves 0.80 m/s (level, mean)
+      left toe: highest -0.39 m over his hips at 2.87 s 'climb wall up'; fastest 11 cm in a frame at 4.37 s 'walk'
+      right toe: highest -0.37 m over his hips at 1.95 s 'climb wall up'; fastest 8 cm in a frame at 5.38 s 'walk'
+      left knee: highest -0.07 m over his hips at 4.43 s 'walk'; fastest 15 cm in a frame at 5.38 s 'walk'
+      right knee: highest -0.05 m over his hips at 1.97 s 'climb wall up'; fastest 6 cm in a frame at 4.37 s 'walk'
+p09 slope 38 deg off: climbs 0, he went up 2.08 m; at the end held, his note: on the wall: 15 deg | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 11.37 m/s, he really moves 0.82 m/s (level, mean)
+      left toe: highest +0.40 m over his hips at 4.75 s 'climb wall up'; fastest 16 cm in a frame at 4.83 s 'climb wall up'
+      right toe: highest +0.30 m over his hips at 5.33 s 'climb wall up'; fastest 13 cm in a frame at 0.78 s 'climb wall up'
+      left knee: highest +0.30 m over his hips at 4.63 s 'climb wall up'; fastest 15 cm in a frame at 0.23 s 'climb wall up'
+      right knee: highest +0.30 m over his hips at 5.33 s 'climb wall up'; fastest 13 cm in a frame at 0.53 s 'climb wall up'
+p09 slope 38 deg on: climbs 0, he went up 2.97 m; at the end off, his note: over the laid-back crest | 0.00 s walk | 0.15 s climb wall up | 1.68 s ? (out) | 2.15 s walk
+      on the free climb 92 frames: the walker says 14.02 m/s, he really moves 0.96 m/s (level, mean)
+      left toe: highest -0.40 m over his hips at 1.40 s 'climb wall up'; fastest 11 cm in a frame at 2.25 s 'walk'
+      right toe: highest -0.43 m over his hips at 3.35 s 'walk'; fastest 9 cm in a frame at 3.13 s 'walk'
+      left knee: highest -0.06 m over his hips at 2.35 s 'walk'; fastest 17 cm in a frame at 3.32 s 'walk'
+      right knee: highest -0.09 m over his hips at 3.37 s 'walk'; fastest 12 cm in a frame at 2.93 s 'walk'
+p10 slope 45 deg off: climbs 0, he went up 2.26 m; at the end held, his note: overhang above | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 12.07 m/s, he really moves 0.63 m/s (level, mean)
+      left toe: highest +0.19 m over his hips at 4.67 s 'climb wall up'; fastest 14 cm in a frame at 0.57 s 'climb wall up'
+      right toe: highest -0.01 m over his hips at 3.80 s 'climb wall up'; fastest 13 cm in a frame at 0.78 s 'climb wall up'
+      left knee: highest +0.18 m over his hips at 4.65 s 'climb wall up'; fastest 17 cm in a frame at 0.57 s 'climb wall up'
+      right knee: highest +0.14 m over his hips at 2.13 s 'climb wall up'; fastest 14 cm in a frame at 0.78 s 'climb wall up'
+p10 slope 45 deg on: climbs 0, he went up 3.54 m; at the end off, his note: over the laid-back crest | 0.00 s walk | 0.15 s climb wall up | 3.48 s ? (out) | 3.95 s walk
+      on the free climb 200 frames: the walker says 14.88 m/s, he really moves 0.85 m/s (level, mean)
+      left toe: highest -0.39 m over his hips at 3.02 s 'climb wall up'; fastest 9 cm in a frame at 4.10 s 'walk'
+      right toe: highest -0.37 m over his hips at 2.12 s 'climb wall up'; fastest 7 cm in a frame at 5.23 s 'walk'
+      left knee: highest -0.08 m over his hips at 4.15 s 'walk'; fastest 10 cm in a frame at 0.62 s 'climb wall up'
+      right knee: highest -0.05 m over his hips at 2.12 s 'climb wall up'; fastest 7 cm in a frame at 0.02 s 'walk'
+p11 slope 41 deg off: climbs 0, he went up 0.42 m; at the end held, his note: packed snow above | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 11.84 m/s, he really moves 0.16 m/s (level, mean)
+      left toe: highest +0.10 m over his hips at 1.48 s 'climb wall up'; fastest 16 cm in a frame at 0.60 s 'climb wall up'
+      right toe: highest -0.04 m over his hips at 0.62 s 'climb wall up'; fastest 11 cm in a frame at 0.82 s 'climb wall up'
+      left knee: highest +0.13 m over his hips at 1.47 s 'climb wall up'; fastest 15 cm in a frame at 0.20 s 'climb wall up'
+      right knee: highest -0.04 m over his hips at 0.63 s 'climb wall up'; fastest 13 cm in a frame at 0.55 s 'climb wall up'
+p11 slope 41 deg on: climbs 0, he went up 0.00 m; at the end held, his note: packed snow above | 0.00 s climb wall up
+      on the free climb 360 frames: the walker says 12.06 m/s, he really moves 0.00 m/s (level, mean)
+      left toe: highest -0.86 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      right toe: highest -0.64 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      left knee: highest -0.46 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+      right knee: highest -0.42 m over his hips at 0.00 s 'climb wall up'; fastest 0 cm in a frame at 
+p12 slope 42 deg off: climbs 0, he went up 0.15 m; at the end held, his note: packed snow | 0.00 s climb wall up
+      on the free climb 360 frames: the walker says 12.57 m/s, he really moves 0.30 m/s (level, mean)
+      left toe: highest +0.24 m over his hips at 3.13 s 'climb wall up'; fastest 14 cm in a frame at 3.00 s 'climb wall up'
+      right toe: highest +0.09 m over his hips at 0.68 s 'climb wall up'; fastest 10 cm in a frame at 3.73 s 'climb wall up'
+      left knee: highest +0.18 m over his hips at 1.57 s 'climb wall up'; fastest 14 cm in a frame at 3.00 s 'climb wall up'
+      right knee: highest +0.16 m over his hips at 0.67 s 'climb wall up'; fastest 9 cm in a frame at 3.73 s 'climb wall up'
+p12 slope 42 deg on: climbs 0, he went up 1.21 m; at the end off, his note: no hold below: nothing to hold | 0.00 s climb wall up | 0.02 s ? (out) | 0.48 s walk
+      on the free climb 1 frames: the walker says 7.98 m/s, he really moves 0.00 m/s (level, mean)
+      left toe: highest -0.44 m over his hips at 2.55 s 'walk'; fastest 7 cm in a frame at 1.37 s 'walk'
+      right toe: highest -0.38 m over his hips at 5.42 s 'walk'; fastest 9 cm in a frame at 1.38 s 'walk'
+      left knee: highest -0.04 m over his hips at 2.55 s 'walk'; fastest 9 cm in a frame at 5.73 s 'walk'
+      right knee: highest +0.00 m over his hips at 5.42 s 'walk'; fastest 13 cm in a frame at 1.38 s 'walk'
+HIGH p13 slope 38 deg off, frame 1 of it: left toe -0.30 m from his hips, 0.66 over his feet, -0.07 on; grounded True, speed 1.26, move (0.00, 1.00); footUpL 0.25, footUpR 0.23, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 0.11, hip -0.02, landLift 0.00, floorHip 0.00, legInto (-0.94, 0.00, 0.34), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) , 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(-7.14, -20.00, -127.12) Prev=(-6.49, -16.62, -124.82) Off=(0.26, 0.00, 0.00) W=0 Speed=0 MinToe=1
+      pin: On=False Step=False Rel=False Off0=False W=0 T=0 Dur=0 Lift=0 From=(0.00, 0.00, 0.00) To=(0.00, 0.00, 0.00) Shown=(0.00, 0.00, 0.00)
+      aimL 0.00 ik 0.00 feet 0.11 climbW 0.91 plant 0.00/0.00 pin 0.00/0.00 flat 0.00 bend 0.07 | - t 0.00 join False exit False pinOn False/False step False/False floorHip 0 hm 4/-4 warp 0/0 plantTo -7.33/-7.28 shift 0.00 body -6.71 -19.77 -125.15 yaw 66 walker -18.54 state Fall
+      under it: Chunk 7,8 ground, -0.17 m over his feet, 30 deg, passes False, his own False
+HIGH p13 slope 38 deg off, frame 1 of it: left toe -0.30 m from his hips, 0.67 over his feet, -0.11 on; grounded True, speed 0.59, move (0.00, 1.00); footUpL 0.21, footUpR 0.18, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 0.44, hip -0.06, landLift 0.00, floorHip 0.00, legInto (-0.94, 0.00, 0.34), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) , 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(-7.14, -20.00, -127.12) Prev=(-6.47, -16.79, -124.81) Off=(0.26, 0.00, 0.00) W=0 Speed=0.5912125 MinToe=1
+      pin: On=False Step=False Rel=False Off0=False W=0 T=0 Dur=0 Lift=0 From=(0.00, 0.00, 0.00) To=(0.00, 0.00, 0.00) Shown=(0.00, 0.00, 0.00)
+      aimL 0.00 ik 0.00 feet 0.44 climbW 0.63 plant 0.00/0.00 pin 0.00/0.00 flat 0.00 bend 0.27 | - t 0.00 join False exit False pinOn False/False step False/False floorHip 0 hm 4/-4 warp 0/0 plantTo -7.33/-7.28 shift 0.00 body -6.69 -19.52 -125.14 yaw 66 walker -18.46 state Fall
+      under it: Chunk 7,8 ground, -0.24 m over his feet, 34 deg, passes False, his own False
+p13 slope 38 deg off: climbs 0, he went up 2.63 m; at the end off, his note: no hold: too steep for bare hands (173 deg) | 0.00 s walk | 0.15 s climb wall up | 3.43 s walk
+      on the free climb 197 frames: the walker says 9.73 m/s, he really moves 0.65 m/s (level, mean)
+      left toe: highest +0.08 m over his hips at 1.55 s 'climb wall up'; fastest 15 cm in a frame at 0.60 s 'climb wall up'
+      right toe: highest +0.11 m over his hips at 2.40 s 'climb wall up'; fastest 13 cm in a frame at 0.80 s 'climb wall up'
+      left knee: highest +0.14 m over his hips at 1.50 s 'climb wall up'; fastest 19 cm in a frame at 0.30 s 'climb wall up'
+      right knee: highest +0.21 m over his hips at 2.38 s 'climb wall up'; fastest 11 cm in a frame at 4.07 s 'walk'
+p13 slope 38 deg on: climbs 0, he went up 2.48 m; at the end off, his note: over the thin top | 0.00 s walk | 0.15 s climb wall up | 3.35 s ? (out) | 3.82 s walk
+      on the free climb 192 frames: the walker says 11.30 m/s, he really moves 0.65 m/s (level, mean)
+      left toe: highest -0.22 m over his hips at 3.45 s '? (out)'; fastest 8 cm in a frame at 5.30 s 'walk'
+      right toe: highest -0.38 m over his hips at 2.35 s 'climb wall up'; fastest 9 cm in a frame at 3.97 s 'walk'
+      left knee: highest +0.11 m over his hips at 3.47 s '? (out)'; fastest 10 cm in a frame at 5.28 s 'walk'
+      right knee: highest -0.13 m over his hips at 2.33 s 'climb wall up'; fastest 9 cm in a frame at 3.88 s 'walk'
+p14 slope 46 deg off: climbs 0, he went up 2.70 m; at the end held, his note: on the wall: 28 deg | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 11.91 m/s, he really moves 0.75 m/s (level, mean)
+      left toe: highest +0.14 m over his hips at 4.68 s 'climb wall up'; fastest 13 cm in a frame at 0.60 s 'climb wall up'
+      right toe: highest +0.07 m over his hips at 5.43 s 'climb wall up'; fastest 13 cm in a frame at 0.82 s 'climb wall up'
+      left knee: highest +0.16 m over his hips at 4.68 s 'climb wall up'; fastest 17 cm in a frame at 0.60 s 'climb wall up'
+      right knee: highest +0.14 m over his hips at 5.38 s 'climb wall up'; fastest 12 cm in a frame at 0.63 s 'climb wall up'
+p14 slope 46 deg on: climbs 0, he went up 2.52 m; at the end off, his note: no hold below: nothing to hold | 0.00 s walk | 0.15 s climb wall up | 4.35 s ? (out) | 4.82 s walk
+      on the free climb 252 frames: the walker says 15.39 m/s, he really moves 0.81 m/s (level, mean)
+      left toe: highest -0.40 m over his hips at 1.40 s 'climb wall up'; fastest 11 cm in a frame at 4.98 s 'walk'
+      right toe: highest -0.37 m over his hips at 3.72 s 'climb wall up'; fastest 12 cm in a frame at 5.38 s 'walk'
+      left knee: highest -0.06 m over his hips at 5.70 s 'walk'; fastest 15 cm in a frame at 5.47 s 'walk'
+      right knee: highest -0.01 m over his hips at 5.25 s 'walk'; fastest 14 cm in a frame at 5.58 s 'walk'
+p15 slope 41 deg off: climbs 0, he went up 1.23 m; at the end held, his note: packed snow above | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 13.63 m/s, he really moves 0.36 m/s (level, mean)
+      left toe: highest -0.18 m over his hips at 1.33 s 'climb wall up'; fastest 15 cm in a frame at 0.62 s 'climb wall up'
+      right toe: highest -0.01 m over his hips at 2.07 s 'climb wall up'; fastest 11 cm in a frame at 1.93 s 'climb wall up'
+      left knee: highest -0.12 m over his hips at 1.33 s 'climb wall up'; fastest 14 cm in a frame at 0.20 s 'climb wall up'
+      right knee: highest +0.12 m over his hips at 2.03 s 'climb wall up'; fastest 13 cm in a frame at 0.55 s 'climb wall up'
+p15 slope 41 deg on: climbs 0, he went up 1.22 m; at the end held, his note: packed snow above | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 16.08 m/s, he really moves 0.33 m/s (level, mean)
+      left toe: highest -0.40 m over his hips at 1.43 s 'climb wall up'; fastest 6 cm in a frame at 0.63 s 'climb wall up'
+      right toe: highest -0.37 m over his hips at 2.15 s 'climb wall up'; fastest 6 cm in a frame at 1.73 s 'climb wall up'
+      left knee: highest -0.16 m over his hips at 1.45 s 'climb wall up'; fastest 9 cm in a frame at 0.65 s 'climb wall up'
+      right knee: highest -0.06 m over his hips at 2.15 s 'climb wall up'; fastest 7 cm in a frame at 0.07 s 'walk'
+HIGH p16 slope 43 deg off, frame 1 of it: left toe 0.22 m from his hips, 1.04 over his feet, -0.36 on; grounded True, speed 0.00, move (0.00, 0.00); footUpL 0.24, footUpR -0.16, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 1.00, hip 0.12, landLift 0.00, floorHip 0.00, legInto (-0.94, 0.00, 0.34), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) idle 1.00, 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(-8.32, -21.53, -128.72) Prev=(-8.15, -21.56, -128.96) Off=(0.00, 0.00, -0.02) W=0 Speed=0.0005722045 MinToe=0.004823685
+      pin: On=False Step=False Rel=False Off0=False W=0 T=0 Dur=0 Lift=0 From=(0.00, 0.00, 0.00) To=(0.00, 0.00, 0.00) Shown=(0.00, 0.00, 0.00)
+      aimL 0.00 ik 0.00 feet 1.00 climbW 0.00 plant 0.00/0.00 pin 0.00/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step False/False floorHip 0 hm 4/-4 warp 0/0 plantTo -7.33/-7.28 shift 0.00 body -8.59 -21.56 -128.93 yaw 90 walker -21.56 state Idle
+p16 slope 43 deg off: climbs 0, he went up 1.33 m; at the end held, his note: packed snow above | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 12.05 m/s, he really moves 0.37 m/s (level, mean)
+      left toe: highest +0.37 m over his hips at 0.18 s 'climb wall up'; fastest 16 cm in a frame at 0.17 s 'climb wall up'
+      right toe: highest -0.01 m over his hips at 2.17 s 'climb wall up'; fastest 13 cm in a frame at 0.80 s 'climb wall up'
+      left knee: highest +0.21 m over his hips at 0.18 s 'climb wall up'; fastest 25 cm in a frame at 0.15 s 'climb wall up'
+      right knee: highest +0.14 m over his hips at 2.15 s 'climb wall up'; fastest 14 cm in a frame at 0.80 s 'climb wall up'
+p16 slope 43 deg on: climbs 0, he went up 3.46 m; at the end off, his note: walks on | 0.00 s walk | 0.15 s climb wall up | 5.30 s ? (out) | 5.77 s walk
+      on the free climb 309 frames: the walker says 15.18 m/s, he really moves 0.80 m/s (level, mean)
+      left toe: highest -0.39 m over his hips at 4.63 s 'climb wall up'; fastest 7 cm in a frame at 5.43 s '? (out)'
+      right toe: highest -0.37 m over his hips at 3.73 s 'climb wall up'; fastest 6 cm in a frame at 0.43 s 'climb wall up'
+      left knee: highest -0.10 m over his hips at 5.98 s 'walk'; fastest 9 cm in a frame at 0.63 s 'climb wall up'
+      right knee: highest -0.05 m over his hips at 3.73 s 'climb wall up'; fastest 7 cm in a frame at 0.02 s 'walk'
+p17 slope 43 deg off: climbs 0, he went up 2.36 m; at the end held, his note: on the wall: 17 deg | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 12.05 m/s, he really moves 0.80 m/s (level, mean)
+      left toe: highest +0.13 m over his hips at 3.03 s 'climb wall up'; fastest 16 cm in a frame at 0.58 s 'climb wall up'
+      right toe: highest +0.59 m over his hips at 5.38 s 'climb wall up'; fastest 16 cm in a frame at 5.42 s 'climb wall up'
+      left knee: highest +0.15 m over his hips at 3.05 s 'climb wall up'; fastest 15 cm in a frame at 0.58 s 'climb wall up'
+      right knee: highest +0.35 m over his hips at 5.35 s 'climb wall up'; fastest 15 cm in a frame at 5.42 s 'climb wall up'
+p17 slope 43 deg on: climbs 0, he went up 3.22 m; at the end off, his note: over the laid-back crest | 0.00 s walk | 0.15 s climb wall up | 2.72 s ? (out) | 3.18 s walk
+      on the free climb 154 frames: the walker says 15.28 m/s, he really moves 0.85 m/s (level, mean)
+      left toe: highest -0.39 m over his hips at 3.38 s 'walk'; fastest 10 cm in a frame at 3.32 s 'walk'
+      right toe: highest -0.38 m over his hips at 2.10 s 'climb wall up'; fastest 8 cm in a frame at 4.33 s 'walk'
+      left knee: highest -0.07 m over his hips at 3.38 s 'walk'; fastest 13 cm in a frame at 4.32 s 'walk'
+      right knee: highest -0.06 m over his hips at 2.12 s 'climb wall up'; fastest 7 cm in a frame at 0.02 s 'walk'
+p18 slope 44 deg off: climbs 0, he went up 2.40 m; at the end held, his note: packed snow | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 12.46 m/s, he really moves 0.67 m/s (level, mean)
+      left toe: highest +0.02 m over his hips at 2.77 s 'climb wall up'; fastest 16 cm in a frame at 1.35 s 'climb wall up'
+      right toe: highest -0.05 m over his hips at 1.98 s 'climb wall up'; fastest 14 cm in a frame at 0.73 s 'climb wall up'
+      left knee: highest +0.01 m over his hips at 5.72 s 'climb wall up'; fastest 17 cm in a frame at 1.35 s 'climb wall up'
+      right knee: highest +0.06 m over his hips at 1.98 s 'climb wall up'; fastest 16 cm in a frame at 0.57 s 'climb wall up'
+p18 slope 44 deg on: climbs 0, he went up 2.28 m; at the end held, his note: on the wall: 47 deg | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 16.08 m/s, he really moves 0.66 m/s (level, mean)
+      left toe: highest -0.47 m over his hips at 2.63 s 'climb wall up'; fastest 7 cm in a frame at 4.82 s 'climb wall up'
+      right toe: highest -0.37 m over his hips at 4.68 s 'climb wall up'; fastest 5 cm in a frame at 0.55 s 'climb wall up'
+      left knee: highest -0.21 m over his hips at 5.45 s 'climb wall up'; fastest 8 cm in a frame at 0.55 s 'climb wall up'
+      right knee: highest -0.06 m over his hips at 4.68 s 'climb wall up'; fastest 8 cm in a frame at 0.05 s 'walk'
+HIGH p19 slope 47 deg off, frame 1 of it: left toe 0.20 m from his hips, 1.02 over his feet, -0.38 on; grounded True, speed 0.00, move (0.00, 0.00); footUpL 0.27, footUpR -0.16, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 1.00, hip 0.12, landLift 0.00, floorHip 0.00, legInto (-0.94, 0.00, 0.34), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) idle 1.00, 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(-1.02, -15.82, -140.83) Prev=(-8.16, -21.93, -130.45) Off=(-0.02, 0.00, 0.02) W=0 Speed=0.0005722045 MinToe=0.004823685
+      pin: On=False Step=False Rel=False Off0=False W=0 T=0 Dur=0 Lift=0 From=(0.00, 0.00, 0.00) To=(0.00, 0.00, 0.00) Shown=(0.00, 0.00, 0.00)
+      aimL 0.00 ik 0.00 feet 1.00 climbW 0.00 plant 0.00/0.00 pin 0.00/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step False/False floorHip 0 hm 4/-4 warp 0/0 plantTo -7.33/-7.28 shift 0.00 body -8.60 -21.94 -130.42 yaw 90 walker -21.94 state Idle
+p19 slope 47 deg off: climbs 0, he went up 2.28 m; at the end held, his note: packed snow | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 11.58 m/s, he really moves 0.62 m/s (level, mean)
+      left toe: highest +0.33 m over his hips at 0.18 s 'climb wall up'; fastest 16 cm in a frame at 0.17 s 'climb wall up'
+      right toe: highest +0.15 m over his hips at 5.38 s 'climb wall up'; fastest 14 cm in a frame at 0.78 s 'climb wall up'
+      left knee: highest +0.19 m over his hips at 0.18 s 'climb wall up'; fastest 27 cm in a frame at 0.15 s 'climb wall up'
+      right knee: highest +0.19 m over his hips at 5.38 s 'climb wall up'; fastest 12 cm in a frame at 0.53 s 'climb wall up'
+p19 slope 47 deg on: climbs 0, he went up 3.33 m; at the end held, his note: on the wall: 42 deg | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 15.70 m/s, he really moves 0.77 m/s (level, mean)
+      left toe: highest -0.40 m over his hips at 1.40 s 'climb wall up'; fastest 6 cm in a frame at 0.60 s 'climb wall up'
+      right toe: highest -0.37 m over his hips at 2.12 s 'climb wall up'; fastest 6 cm in a frame at 0.42 s 'climb wall up'
+      left knee: highest -0.15 m over his hips at 1.42 s 'climb wall up'; fastest 9 cm in a frame at 0.62 s 'climb wall up'
+      right knee: highest -0.05 m over his hips at 2.12 s 'climb wall up'; fastest 7 cm in a frame at 0.02 s 'walk'
+p20 slope 42 deg off: climbs 0, he went up 1.63 m; at the end held, his note: on the wall: 45 deg | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 12.23 m/s, he really moves 0.58 m/s (level, mean)
+      left toe: highest -0.21 m over his hips at 0.62 s 'climb wall up'; fastest 14 cm in a frame at 0.65 s 'climb wall up'
+      right toe: highest +0.01 m over his hips at 3.10 s 'climb wall up'; fastest 16 cm in a frame at 3.05 s 'climb wall up'
+      left knee: highest -0.21 m over his hips at 4.98 s 'climb wall up'; fastest 15 cm in a frame at 0.65 s 'climb wall up'
+      right knee: highest +0.09 m over his hips at 5.62 s 'climb wall up'; fastest 16 cm in a frame at 3.05 s 'climb wall up'
+p20 slope 42 deg on: climbs 0, he went up 1.63 m; at the end held, his note: on the wall: 48 deg | 0.00 s walk | 0.15 s climb wall up
+      on the free climb 351 frames: the walker says 16.34 m/s, he really moves 0.55 m/s (level, mean)
+      left toe: highest -0.54 m over his hips at 4.98 s 'climb wall up'; fastest 5 cm in a frame at 0.60 s 'climb wall up'
+      right toe: highest -0.44 m over his hips at 3.07 s 'climb wall up'; fastest 5 cm in a frame at 0.47 s 'climb wall up'
+      left knee: highest -0.23 m over his hips at 5.00 s 'climb wall up'; fastest 7 cm in a frame at 0.60 s 'climb wall up'
+      right knee: highest -0.11 m over his hips at 4.30 s 'climb wall up'; fastest 5 cm in a frame at 0.45 s 'climb wall up'
+p21 slope 45 deg off: climbs 0, he went up 2.70 m; at the end held, his note: on the wall: 34 deg | 0.00 s walk | 0.02 s climb wall up
+      on the free climb 359 frames: the walker says 12.57 m/s, he really moves 0.74 m/s (level, mean)
+      left toe: highest +0.02 m over his hips at 5.28 s 'climb wall up'; fastest 16 cm in a frame at 1.15 s 'climb wall up'
+      right toe: highest -0.06 m over his hips at 0.40 s 'climb wall up'; fastest 13 cm in a frame at 0.53 s 'climb wall up'
+      left knee: highest -0.01 m over his hips at 5.28 s 'climb wall up'; fastest 24 cm in a frame at 0.02 s 'climb wall up'
+      right knee: highest +0.03 m over his hips at 5.92 s 'climb wall up'; fastest 14 cm in a frame at 0.53 s 'climb wall up'
+p21 slope 45 deg on: climbs 0, he went up 2.48 m; at the end held, his note: on the wall: 47 deg | 0.00 s walk | 0.02 s climb wall up
+      on the free climb 359 frames: the walker says 16.45 m/s, he really moves 0.64 m/s (level, mean)
+      left toe: highest -0.47 m over his hips at 2.40 s 'climb wall up'; fastest 7 cm in a frame at 0.37 s 'climb wall up'
+      right toe: highest -0.45 m over his hips at 0.42 s 'climb wall up'; fastest 6 cm in a frame at 0.30 s 'climb wall up'
+      left knee: highest -0.22 m over his hips at 2.38 s 'climb wall up'; fastest 8 cm in a frame at 0.37 s 'climb wall up'
+      right knee: highest -0.12 m over his hips at 1.67 s 'climb wall up'; fastest 6 cm in a frame at 5.12 s 'climb wall up'
+p22 slope 49 deg off: climbs 0, he went up 3.22 m; at the end held, his note: packed snow above | 0.00 s walk | 0.02 s climb wall up
+      on the free climb 359 frames: the walker says 11.83 m/s, he really moves 0.73 m/s (level, mean)
+      left toe: highest +0.12 m over his hips at 2.88 s 'climb wall up'; fastest 16 cm in a frame at 0.05 s 'climb wall up'
+      right toe: highest -0.01 m over his hips at 5.20 s 'climb wall up'; fastest 12 cm in a frame at 0.62 s 'climb wall up'
+      left knee: highest +0.15 m over his hips at 2.90 s 'climb wall up'; fastest 31 cm in a frame at 0.02 s 'climb wall up'
+      right knee: highest +0.14 m over his hips at 5.18 s 'climb wall up'; fastest 14 cm in a frame at 0.37 s 'climb wall up'
+p22 slope 49 deg on: climbs 0, he went up 2.90 m; at the end held, his note: packed snow above | 0.00 s walk | 0.02 s climb wall up
+      on the free climb 359 frames: the walker says 16.61 m/s, he really moves 0.67 m/s (level, mean)
+      left toe: highest -0.39 m over his hips at 1.27 s 'climb wall up'; fastest 6 cm in a frame at 0.85 s 'climb wall up'
+      right toe: highest -0.36 m over his hips at 1.97 s 'climb wall up'; fastest 6 cm in a frame at 0.28 s 'climb wall up'
+      left knee: highest -0.15 m over his hips at 1.27 s 'climb wall up'; fastest 9 cm in a frame at 0.48 s 'climb wall up'
+      right knee: highest -0.05 m over his hips at 1.97 s 'climb wall up'; fastest 5 cm in a frame at 1.47 s 'climb wall up'
+p23 slope 43 deg off: climbs 0, he went up 2.32 m; at the end held, his note: on the wall: 47 deg | 0.00 s walk | 0.02 s climb wall up
+      on the free climb 359 frames: the walker says 12.06 m/s, he really moves 0.73 m/s (level, mean)
+      left toe: highest -0.14 m over his hips at 0.35 s 'climb wall up'; fastest 12 cm in a frame at 0.38 s 'climb wall up'
+      right toe: highest +0.04 m over his hips at 5.55 s 'climb wall up'; fastest 14 cm in a frame at 4.20 s 'climb wall up'
+      left knee: highest -0.20 m over his hips at 3.60 s 'climb wall up'; fastest 17 cm in a frame at 0.32 s 'climb wall up'
+      right knee: highest +0.08 m over his hips at 4.23 s 'climb wall up'; fastest 14 cm in a frame at 0.40 s 'climb wall up'
+p23 slope 43 deg on: climbs 0, he went up 2.36 m; at the end held, his note: on the wall: 49 deg | 0.00 s walk | 0.02 s climb wall up
+      on the free climb 359 frames: the walker says 16.60 m/s, he really moves 0.69 m/s (level, mean)
+      left toe: highest -0.52 m over his hips at 4.92 s 'climb wall up'; fastest 5 cm in a frame at 0.37 s 'climb wall up'
+      right toe: highest -0.42 m over his hips at 2.93 s 'climb wall up'; fastest 7 cm in a frame at 0.28 s 'climb wall up'
+      left knee: highest -0.22 m over his hips at 3.63 s 'climb wall up'; fastest 7 cm in a frame at 0.25 s 'climb wall up'
+      right knee: highest -0.10 m over his hips at 2.92 s 'climb wall up'; fastest 7 cm in a frame at 0.27 s 'climb wall up'
+HIGH p24 slope 44 deg off, frame 1 of it: left toe -0.02 m from his hips, 0.83 over his feet, 0.06 on; grounded True, speed 0.49, move (0.00, 0.00); footUpL 0.29, footUpR -0.16, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 1.00, hip 0.12, landLift 0.00, floorHip 0.00, legInto (-0.94, 0.00, 0.34), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) walk backward left 0.89+run backward left 0.06, 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=True HavePrev=True Pulled=False Toe=(-9.15, -22.37, -133.28) Prev=(-9.15, -23.33, -133.31) Off=(0.02, 0.00, -0.01) W=1 Speed=0.5399683 MinToe=0.002054408
+      pin: On=False Step=False Rel=False Off0=False W=0 T=0 Dur=0 Lift=0 From=(0.00, 0.00, 0.00) To=(0.00, 0.00, 0.00) Shown=(0.00, 0.00, 0.00)
+      aimL 0.00 ik 0.00 feet 1.00 climbW 0.00 plant 0.00/0.00 pin 0.00/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step False/False floorHip 0 hm 4/-4 warp 0/0 plantTo -7.33/-7.28 shift 0.00 body -9.67 -23.34 -133.36 yaw 45 walker -23.43 state Move
+      under it: Chunk 7,7 ground, -0.22 m over his feet, 50 deg, passes False, his own False
+p24 slope 44 deg off: climbs 0, he went up 2.70 m; at the end held, his note: on the wall: 37 deg | 0.00 s walk | 0.02 s climb wall up
+      on the free climb 359 frames: the walker says 12.14 m/s, he really moves 0.74 m/s (level, mean)
+      left toe: highest +0.32 m over his hips at 0.08 s 'climb wall up'; fastest 16 cm in a frame at 0.05 s 'climb wall up'
+      right toe: highest -0.06 m over his hips at 0.40 s 'climb wall up'; fastest 13 cm in a frame at 0.53 s 'climb wall up'
+      left knee: highest +0.20 m over his hips at 0.08 s 'climb wall up'; fastest 18 cm in a frame at 0.00 s 'walk'
+      right knee: highest -0.02 m over his hips at 0.43 s 'climb wall up'; fastest 13 cm in a frame at 0.53 s 'climb wall up'
+p24 slope 44 deg on: climbs 0, he went up 2.30 m; at the end held, his note: on the wall: 49 deg | 0.00 s walk | 0.02 s climb wall up
+      on the free climb 359 frames: the walker says 16.61 m/s, he really moves 0.64 m/s (level, mean)
+      left toe: highest -0.46 m over his hips at 0.00 s 'walk'; fastest 7 cm in a frame at 0.37 s 'climb wall up'
+      right toe: highest -0.45 m over his hips at 0.42 s 'climb wall up'; fastest 7 cm in a frame at 0.28 s 'climb wall up'
+      left knee: highest +0.01 m over his hips at 0.00 s 'walk'; fastest 8 cm in a frame at 0.37 s 'climb wall up'
+      right knee: highest -0.12 m over his hips at 1.63 s 'climb wall up'; fastest 7 cm in a frame at 3.68 s 'climb wall up'
+PAIRS fix off: 24 climbs held; a toe over his hips in 22, within 0.2 m under them in 1; the highest +0.59 m, the middle one +0.16 m
+PAIRS fix on: 24 climbs held; a toe over his hips in 0, within 0.2 m under them in 0; the highest -0.28 m, the middle one -0.37 m
+HIGH tries with a foot kept up by his hip while on his feet: 2
+   FAIL errors logged: 3 No graphic device is available to initialize the view.
+GATE FAILED (1 lines)
+   FAIL errors logged: 3 No graphic device is available to initialize the view.

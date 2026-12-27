@@ -1,0 +1,12 @@
+KEYS: live after 5 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 3, gear False, slopes with bare hands True, unity frame step 1/60
+LC HINGE from 300 frames: left (-0.99, 0.00, 0.16) right (-0.99, 0.00, 0.11)
+LC PLACES seed 3, 42 to 58 deg: 0 spots (); kept: 
+LR END seed 3 way 1 walk 1: NO HOLD; in one frame the walker went up or down 2 cm, the drawn hips moved 5, a leg joint in the world 14, against the hips 11 (right toe at f 30); highest toe -0.60 m from the hips (f 222); holds 0, 0.0 s held; on his feet a knee nearly level with the hips in 0 frames, highest -0.22 m; went -0.3 m up or down
+LC ROW 00_seed_3_way_1_walk_1_bank.jpg: 6 stills, wrong in 0
+LR END seed 3 way 1 walk 2: NO HOLD; in one frame the walker went up or down 2 cm, the drawn hips moved 5, a leg joint in the world 14, against the hips 11 (right toe at f 30); highest toe -0.60 m from the hips (f 221); holds 0, 0.0 s held; on his feet a knee nearly level with the hips in 0 frames, highest -0.22 m; went -0.3 m up or down
+LR END seed 3 way 1 walk 3: NO HOLD; in one frame the walker went up or down 2 cm, the drawn hips moved 5, a leg joint in the world 14, against the hips 11 (right toe at f 30); highest toe -0.60 m from the hips (f 221); holds 0, 0.0 s held; on his feet a knee nearly level with the hips in 0 frames, highest -0.22 m; went -0.3 m up or down
+LR END seed 3 way 1 walk 4 run: NO HOLD; in one frame the walker went up or down 2 cm, the drawn hips moved 7, a leg joint in the world 17, against the hips 12 (right toe at f 26); highest toe -0.64 m from the hips (f 204); holds 0, 0.0 s held; on his feet a knee nearly level with the hips in 0 frames, highest -0.23 m; went -0.3 m up or down
+LC ROW 01_seed_3_way_1_walk_4_run_bank.jpg: 6 stills, wrong in 0
+SEED 3: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

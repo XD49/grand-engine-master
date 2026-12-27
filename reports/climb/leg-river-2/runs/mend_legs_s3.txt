@@ -1,0 +1,139 @@
+the climber: gear False, slopes without gear True, hands state False
+round his start (45 m): 41 places with a ledge, 0 places at the foot of steep ground
+01 MRK_Bench_Pallet 0.82 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.83 m over his hips at 0.00 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      right toe: highest -0.78 m over his hips at 0.05 s 'walk'; fastest 2 cm in a frame at 0.00 s 'walk'
+      left knee: highest -0.39 m over his hips at 3.28 s 'walk'; fastest 1 cm in a frame at 0.02 s 'walk'
+      right knee: highest -0.40 m over his hips at 1.20 s 'walk'; fastest 1 cm in a frame at 0.02 s 'walk'
+02 edge_rock 1.04 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.83 m over his hips at 0.07 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      right toe: highest -0.85 m over his hips at 0.00 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      left knee: highest -0.38 m over his hips at 0.05 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      right knee: highest -0.43 m over his hips at 1.22 s 'walk'; fastest 1 cm in a frame at 0.02 s 'walk'
+03 DEB_Mid_SeatsL 0.60 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.81 m over his hips at 1.18 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      right toe: highest -0.94 m over his hips at 3.20 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      left knee: highest -0.37 m over his hips at 1.20 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      right knee: highest -0.48 m over his hips at 3.27 s 'walk'; fastest 1 cm in a frame at 0.02 s 'walk'
+04 HULL_Mid 0.51 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.83 m over his hips at 0.38 s 'walk'; fastest 0 cm in a frame at 3.07 s 'walk'
+      right toe: highest -0.95 m over his hips at 2.48 s 'walk'; fastest 0 cm in a frame at 3.03 s 'walk'
+      left knee: highest -0.38 m over his hips at 0.42 s 'walk'; fastest 0 cm in a frame at 0.92 s 'walk'
+      right knee: highest -0.48 m over his hips at 2.53 s 'walk'; fastest 0 cm in a frame at 5.13 s 'walk'
+05 DEB_Crate_24 0.97 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.84 m over his hips at 0.00 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      right toe: highest -0.84 m over his hips at 0.00 s 'walk'; fastest 2 cm in a frame at 0.00 s 'walk'
+      left knee: highest -0.38 m over his hips at 5.37 s 'walk'; fastest 1 cm in a frame at 0.02 s 'walk'
+      right knee: highest -0.43 m over his hips at 0.05 s 'walk'; fastest 1 cm in a frame at 0.00 s 'walk'
+06 DEB_Panel_29 0.67 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.79 m over his hips at 0.08 s 'walk'; fastest 3 cm in a frame at 0.02 s 'walk'
+      right toe: highest -0.86 m over his hips at 0.00 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      left knee: highest -0.35 m over his hips at 1.17 s 'walk'; fastest 2 cm in a frame at 0.02 s 'walk'
+      right knee: highest -0.44 m over his hips at 5.40 s 'walk'; fastest 1 cm in a frame at 0.02 s 'walk'
+07 DEB_Panel_29 0.79 m: climbs 0, he went up 0.00 m;  | 0.00 s walk
+      left toe: highest -0.80 m over his hips at 5.08 s 'walk'; fastest 0 cm in a frame at 1.38 s 'walk'
+      right toe: highest -0.88 m over his hips at 5.05 s 'walk'; fastest 0 cm in a frame at 1.40 s 'walk'
+      left knee: highest -0.35 m over his hips at 5.10 s 'walk'; fastest 0 cm in a frame at 1.38 s 'walk'
+      right knee: highest -0.44 m over his hips at 5.12 s 'walk'; fastest 0 cm in a frame at 1.40 s 'walk'
+08 ENG_Nacelle 1.68 m: climbs 0, he went up 0.05 m; no climb: nothing | 0.00 s walk | 0.02 s air | 0.65 s walk
+      left toe: highest -0.48 m over his hips at 0.63 s 'air'; fastest 8 cm in a frame at 0.37 s 'air'
+      right toe: highest -0.51 m over his hips at 0.35 s 'air'; fastest 8 cm in a frame at 0.10 s 'air'
+      left knee: highest -0.20 m over his hips at 0.35 s 'air'; fastest 7 cm in a frame at 0.37 s 'air'
+      right knee: highest -0.14 m over his hips at 0.35 s 'air'; fastest 6 cm in a frame at 0.02 s 'air'
+09 ENG_Nacelle 1.90 m: climbs 1, he went up 1.89 m; up 1.77 m by 'climb low b' (clip made for 2.09 m: -0.32 m made up), top 43 deg (hands), depth 1.0 m, face 90 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 8 cm in a frame at 1.43 s 'walk'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 7 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.33 m over his hips at 1.48 s 'walk'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.02 m over his hips at 0.58 s 'climb low b'; fastest 6 cm in a frame at 1.22 s '? (out)'
+10 WING_Piece 0.62 m: climbs 1, he went up 0.93 m; up 0.78 m by 'climb low b' (clip made for 2.09 m: -1.31 m made up), top 8 deg, depth 1.0 m, face 98 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 7 cm in a frame at 1.00 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 7 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.24 m over his hips at 1.58 s 'walk'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.00 m over his hips at 0.57 s 'climb low b'; fastest 7 cm in a frame at 1.23 s 'walk'
+11 WING_Piece 0.71 m: climbs 1, he went up 0.99 m; up 0.92 m by 'climb low b' (clip made for 2.09 m: -1.17 m made up), top 8 deg, depth 1.0 m, face 90 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 8 cm in a frame at 1.43 s 'walk'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 7 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.33 m over his hips at 1.50 s 'walk'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.01 m over his hips at 0.58 s 'climb low b'; fastest 5 cm in a frame at 1.22 s '? (out)'
+12 DEB_Panel_25 0.67 m: climbs 1, he went up 0.38 m; up 0.79 m by 'climb low b' (clip made for 2.09 m: -1.30 m made up), top 30 deg, depth 1.0 m, face 150 deg | 0.00 s walk | 0.02 s climb low b | 1.03 s ? (out) | 1.25 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 8 cm in a frame at 1.02 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 11 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.31 m over his hips at 1.48 s 'walk'; fastest 7 cm in a frame at 1.03 s '? (out)'
+      right knee: highest -0.01 m over his hips at 0.55 s 'climb low b'; fastest 6 cm in a frame at 0.60 s 'climb low b'
+13 DEB_Panel_34 0.80 m: climbs 0, he went up 0.09 m; no climb: no place to stand on the top (33 cm lower 0.3 to 0.5 m in from the edge, limit 30 cm) | 0.00 s walk | 0.02 s air | 0.65 s walk
+      left toe: highest -0.55 m over his hips at 0.63 s 'air'; fastest 7 cm in a frame at 0.02 s 'air'
+      right toe: highest -0.51 m over his hips at 0.35 s 'air'; fastest 7 cm in a frame at 0.02 s 'air'
+      left knee: highest -0.20 m over his hips at 0.65 s 'walk'; fastest 6 cm in a frame at 0.02 s 'air'
+      right knee: highest -0.14 m over his hips at 0.35 s 'air'; fastest 6 cm in a frame at 0.15 s 'air'
+14 HULL_Tail 2.91 m: climbs 1, he went up 3.50 m; up 3.00 m by 'climb wall up' (clip made for 2.59 m: +0.41 m made up), top 37 deg, depth 1.0 m, face 82 deg | 0.00 s walk | 0.02 s climb wall up | 1.18 s climb braced to crouch | 2.60 s climb crouch to stand rifle | 3.97 s ? (out) | 4.30 s walk
+      left toe: highest -0.12 m over his hips at 0.63 s 'climb wall up'; fastest 9 cm in a frame at 1.38 s 'climb braced to crouch'
+      right toe: highest -0.27 m over his hips at 1.13 s 'climb wall up'; fastest 7 cm in a frame at 4.33 s 'walk'
+      left knee: highest +0.21 m over his hips at 0.60 s 'climb wall up'; fastest 8 cm in a frame at 1.77 s 'climb braced to crouch'
+      right knee: highest +0.07 m over his hips at 1.13 s 'climb wall up'; fastest 7 cm in a frame at 0.45 s 'climb wall up'
+15 DEB_Tail_Crate 1.41 m: climbs 1, he went up 1.45 m; up 1.41 m by 'climb low b' (clip made for 2.09 m: -0.68 m made up), top 6 deg, depth 1.0 m, face 90 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 10 cm in a frame at 1.25 s 'walk'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 11 cm in a frame at 0.02 s 'climb low b'
+      left knee: highest -0.28 m over his hips at 1.53 s 'walk'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.01 m over his hips at 0.58 s 'climb low b'; fastest 11 cm in a frame at 0.02 s 'climb low b'
+16 HULL_Nose 2.67 m: climbs 1, he went up 3.36 m; up 2.79 m by 'climb wall up' (clip made for 2.59 m: +0.20 m made up), top 40 deg, depth 1.0 m, face 84 deg | 0.00 s walk | 0.02 s climb wall up | 1.15 s climb braced to crouch | 2.57 s climb crouch to stand rifle | 3.93 s ? (out) | 4.27 s walk
+      left toe: highest -0.21 m over his hips at 0.53 s 'climb wall up'; fastest 7 cm in a frame at 1.73 s 'climb braced to crouch'
+      right toe: highest -0.27 m over his hips at 1.10 s 'climb wall up'; fastest 6 cm in a frame at 2.13 s 'climb braced to crouch'
+      left knee: highest +0.12 m over his hips at 1.67 s 'climb braced to crouch'; fastest 8 cm in a frame at 1.73 s 'climb braced to crouch'
+      right knee: highest +0.07 m over his hips at 1.10 s 'climb wall up'; fastest 8 cm in a frame at 4.37 s 'walk'
+17 HULL_Tail_StabR 1.48 m: climbs 1, he went up 1.45 m; up 1.29 m by 'climb low b' (clip made for 2.09 m: -0.80 m made up), top 9 deg, depth 1.0 m, face 98 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 8 cm in a frame at 1.43 s 'walk'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 8 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.22 m over his hips at 1.55 s 'walk'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.00 m over his hips at 0.57 s 'climb low b'; fastest 8 cm in a frame at 1.25 s 'walk'
+18 charred snag 42 cm x 2.9 m 2.52 m: climbs 0, he went up -0.08 m; no climb: nothing | 0.00 s walk | 0.02 s air | 0.67 s walk
+      left toe: highest -0.47 m over his hips at 1.97 s 'walk'; fastest 17 cm in a frame at 2.70 s 'walk'
+      right toe: highest -0.51 m over his hips at 0.35 s 'air'; fastest 9 cm in a frame at 3.35 s 'walk'
+      left knee: highest -0.13 m over his hips at 3.03 s 'walk'; fastest 10 cm in a frame at 2.67 s 'walk'
+      right knee: highest -0.14 m over his hips at 0.35 s 'air'; fastest 14 cm in a frame at 2.78 s 'walk'
+19 HULL_Nose_Rack 1.82 m: climbs 1, he went up 1.94 m; up 1.71 m by 'climb low b' (clip made for 2.09 m: -0.38 m made up), top 7 deg, depth 1.0 m, face 96 deg | 0.00 s walk | 0.02 s air | 0.08 s climb low b | 1.40 s ? (out) | 1.73 s walk
+      left toe: highest -0.37 m over his hips at 0.97 s 'climb low b'; fastest 9 cm in a frame at 0.88 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.58 s 'climb low b'; fastest 10 cm in a frame at 1.77 s 'walk'
+      left knee: highest -0.13 m over his hips at 1.97 s 'walk'; fastest 7 cm in a frame at 1.83 s 'walk'
+      right knee: highest -0.01 m over his hips at 0.62 s 'climb low b'; fastest 11 cm in a frame at 1.77 s 'walk'
+HIGH 20 charred stump 38 cm x 0.4 m 0.50 m, frame 1 of it: left toe -0.13 m from his hips, 0.82 over his feet, -0.04 on; grounded True, speed 0.00, move (0.00, 0.00); footUpL 0.18, footUpR 0.16, footOutL (0.00, 0.00, 0.00), footOutR (0.12, 0.00, 0.11), feetW 1.00, hip 0.00, landLift 0.00, floorHip 0.00, legInto (-0.91, 0.00, 0.43), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) idle 1.00, 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(50.00, 13.96, -106.98) Prev=(-21.21, 11.56, -92.60) Off=(-0.03, 0.00, -0.04) W=0 Speed=0.8045049 MinToe=1
+      pin: On=False Step=True Rel=True Off0=True W=0.01 T=1.799999 Dur=1.026712 Lift=0.07 From=(39.81, 13.25, -103.18) To=(40.33, 13.42, -103.63) Shown=(59.25, 1.86, -10.75)
+      aimL 0.00 ik 0.00 feet 1.00 climbW 0.00 plant 0.00/0.00 pin 0.01/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step True/True floorHip 0 hm -1/4 warp 0/0 plantTo 13.17/13.19 shift 0.00 body -21.12 11.56 -92.19 yaw 186 walker 11.56 state Idle
+      under it: Chunk 7,9 ground, -0.04 m over his feet, 3 deg, passes False, his own False
+HIGH 20 charred stump 38 cm x 0.4 m 0.50 m, frame 1 of it: left toe -0.20 m from his hips, 0.67 over his feet, -0.25 on; grounded True, speed 1.49, move (0.00, 1.00); footUpL -0.06, footUpR -0.06, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 0.11, hip 0.02, landLift 0.00, floorHip 0.00, legInto (-0.91, 0.00, 0.43), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) , 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(50.00, 13.96, -106.98) Prev=(-21.35, 12.34, -92.78) Off=(-0.03, 0.00, -0.04) W=0 Speed=0 MinToe=1
+      pin: On=False Step=True Rel=True Off0=True W=0.01 T=2.183332 Dur=1.026712 Lift=0.07 From=(39.81, 13.25, -103.18) To=(40.33, 13.42, -103.63) Shown=(58.42, 1.83, -10.60)
+      aimL 0.00 ik 0.00 feet 0.11 climbW 0.00 plant 0.00/0.00 pin 0.01/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step True/True floorHip 0 hm -1/4 warp 0/0 plantTo 13.17/13.19 shift 0.00 body -21.39 12.07 -92.72 yaw 207 walker 12.07 state Move
+      under it: Chunk 7,9 ground, -0.54 m over his feet, 3 deg, passes False, his own False
+HIGH 20 charred stump 38 cm x 0.4 m 0.50 m, frame 20 of it: left toe -0.07 m from his hips, 0.68 over his feet, -0.01 on; grounded True, speed 1.52, move (0.00, 1.00); footUpL -0.16, footUpR -0.16, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 1.00, hip 0.12, landLift 0.00, floorHip 0.00, legInto (-0.91, 0.00, 0.43), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) walk forward 1.00, 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(50.00, 13.96, -106.98) Prev=(-21.86, 12.39, -93.71) Off=(-0.03, 0.00, -0.04) W=0 Speed=1.385145 MinToe=1
+      pin: On=False Step=True Rel=True Off0=True W=0.01 T=2.499998 Dur=1.026712 Lift=0.07 From=(39.81, 13.25, -103.18) To=(40.33, 13.42, -103.63) Shown=(57.74, 1.81, -10.47)
+      aimL 0.00 ik 0.00 feet 1.00 climbW 0.00 plant 0.00/0.00 pin 0.01/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step True/True floorHip 0 hm -1/4 warp 0/0 plantTo 13.17/13.19 shift 0.00 body -21.59 12.30 -93.14 yaw 207 walker 12.30 state Move
+HIGH 20 charred stump 38 cm x 0.4 m 0.50 m, frame 1 of it: left toe -0.14 m from his hips, 0.81 over his feet, -0.06 on; grounded True, speed 1.56, move (0.00, 1.00); footUpL -0.14, footUpR -0.12, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 1.00, hip 0.12, landLift 0.18, floorHip 0.00, legInto (-0.91, 0.00, 0.43), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) walk forward 1.00, 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=True HavePrev=True Pulled=False Toe=(-21.87, 12.34, -93.74) Prev=(-21.90, 11.90, -93.80) Off=(-0.03, 0.00, -0.04) W=1 Speed=0.1790869 MinToe=1
+      pin: On=False Step=True Rel=True Off0=True W=0.01 T=2.916665 Dur=1.026712 Lift=0.07 From=(39.81, 13.25, -103.18) To=(40.33, 13.42, -103.63) Shown=(56.83, 1.78, -10.31)
+      aimL 0.00 ik 0.00 feet 1.00 climbW 0.00 plant 0.00/0.00 pin 0.01/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step True/True floorHip 0 hm -1/4 warp 0/0 plantTo 13.17/13.19 shift 0.00 body -21.88 11.70 -93.74 yaw 207 walker 11.70 state Move
+      under it: Chunk 7,9 ground, -0.09 m over his feet, 3 deg, passes False, his own False
+HIGH 20 charred stump 38 cm x 0.4 m 0.50 m, frame 20 of it: left toe -0.22 m from his hips, 0.64 over his feet, -0.23 on; grounded True, speed 1.57, move (0.00, 1.00); footUpL 0.04, footUpR 0.15, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 1.00, hip -0.02, landLift 0.00, floorHip 0.00, legInto (-0.91, 0.00, 0.43), limbFeet False, limbFeetW 0.00, handsLayerW 0.00, legD 0.00/0.00/0.00/0.00/0.00/0.00
+      clips: 0 (1.00) walk forward 1.00, 1 (0.00) idle aiming 1.00, 2 (1.00) Hand_relaxed_L 1.00, 3 (1.00) Hand_relaxed_R 1.00, 4 (0.00) , 5 (0.00) , 6 (0.00) , 7 (0.00) , 8 (0.00) , 9 (0.00) , 10 (0.00) crawl run 1.00
+      lock: Sw=0 Planted=False HavePrev=True Pulled=False Toe=(-21.87, 12.34, -93.74) Prev=(-21.90, 11.74, -93.83) Off=(0.03, 0.00, 0.09) W=0.8611111 Speed=2.056245 MinToe=1
+      pin: On=False Step=True Rel=True Off0=True W=0.01 T=3.233331 Dur=1.026712 Lift=0.07 From=(39.81, 13.25, -103.18) To=(40.33, 13.42, -103.63) Shown=(56.15, 1.76, -10.18)
+      aimL 0.00 ik 0.00 feet 1.00 climbW 0.00 plant 0.00/0.00 pin 0.01/0.00 flat 0.00 bend 1.00 | - t 0.00 join False exit False pinOn False/False step True/True floorHip 0 hm -1/4 warp 0/0 plantTo 13.17/13.19 shift 0.00 body -22.10 11.72 -94.18 yaw 207 walker 11.72 state Move
+      under it: Chunk 7,9 ground, -0.09 m over his feet, 3 deg, passes False, his own False
+20 charred stump 38 cm x 0.4 m 0.50 m: climbs 0, he went up 0.48 m; no climb: nothing | 0.00 s walk | 0.02 s air | 0.38 s walk | 1.08 s air | 1.12 s walk
+      left toe: highest -0.03 m over his hips at 1.88 s 'walk'; fastest 5 cm in a frame at 0.10 s 'air'
+      right toe: highest -0.51 m over his hips at 0.35 s 'air'; fastest 8 cm in a frame at 1.02 s 'walk'
+      left knee: highest -0.08 m over his hips at 0.35 s 'air'; fastest 1 cm in a frame at 1.45 s 'walk'
+      right knee: highest -0.14 m over his hips at 0.35 s 'air'; fastest 7 cm in a frame at 0.90 s 'walk'
+of 0 steep places he took hold of 0
+   ok   after 0 times put down, physics still lets him through 4 of 4 (the capsule and the enemies' boxes)
+PAIRS fix off: 0 climbs held; a toe over his hips in 0, within 0.2 m under them in 0; the highest +0.00 m, the middle one +0.00 m
+PAIRS fix on: 0 climbs held; a toe over his hips in 0, within 0.2 m under them in 0; the highest +0.00 m, the middle one +0.00 m
+HIGH tries with a foot kept up by his hip while on his feet: 1
+   FAIL errors logged: 3 No graphic device is available to initialize the view.
+GATE FAILED (1 lines)
+   FAIL errors logged: 3 No graphic device is available to initialize the view.

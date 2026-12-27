@@ -28,7 +28,7 @@ namespace GE.Survival.Hud
         readonly Sprite railSprite;
         readonly RawImage halo, blind, wind, ring, glass;
         readonly Image[] rails = new Image[2];
-        readonly Text number;
+        readonly Text number, knots;
         int degrees = int.MinValue, blocks;
         float level, locked, blindNow;
         // the metal here, and the light that is on it now
@@ -92,6 +92,18 @@ namespace GE.Survival.Hud
             var dark = number.gameObject.AddComponent<Outline>();
             dark.effectColor = new Color32(7, 11, 14, 110);
             dark.effectDistance = new Vector2(1.5f, 1.5f);
+            // PLAY-FIX-1 (4): the wind he feels where he stands, knots, a whole number, under the ring; the number's own font and outline, no new art
+            knots = Rect("wind, knots", root).gameObject.AddComponent<Text>();
+            Put(knots.rectTransform, new Rect(l.numberMiddle.x - 60f, l.ringMiddle.y + 58f, 120f, 26f));
+            knots.font = font;
+            knots.fontSize = Mathf.RoundToInt(l.numberPx * 0.6f);
+            knots.alignment = TextAnchor.MiddleCenter;
+            knots.horizontalOverflow = HorizontalWrapMode.Overflow;
+            knots.verticalOverflow = VerticalWrapMode.Overflow;
+            knots.raycastTarget = false;
+            var dark2 = knots.gameObject.AddComponent<Outline>();
+            dark2.effectColor = new Color32(7, 11, 14, 110);
+            dark2.effectDistance = new Vector2(1.5f, 1.5f);
         }
         public void Remove()
         {
@@ -269,6 +281,8 @@ namespace GE.Survival.Hud
             On(ring, on);
             On(glass, on);
             On(number, s.Felt.HasValue);
+            On(knots, on && s.WindHereMs >= 0f);
+            if (s.WindHereMs >= 0f) { int kn = Mathf.RoundToInt(s.WindHereMs * 1.943844f); if (kn != knotsNow || knots.text == "") { knotsNow = kn; knots.text = kn + " kn"; } knots.color = look.ink; }
             if (s.Felt.HasValue)
             {
                 float f = s.Felt.Value;
@@ -313,6 +327,8 @@ namespace GE.Survival.Hud
                 if (x.Row.good == good && x.Told) yield return (x.Row.name, x.X, x.Px);
         }
         public bool RailOn(bool good) => rails[good ? 1 : 0].gameObject.activeSelf;
+        int knotsNow = -1;
+        public string Knots => knots.gameObject.activeSelf ? knots.text : "";
         public string Number => number.gameObject.activeSelf ? number.text : "";
         public int Blocks => blocks;
         public float WindTurn => -wind.rectTransform.localEulerAngles.z;

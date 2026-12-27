@@ -180,6 +180,7 @@ namespace GE.Survival.Hud
                 float felt = snow.ShownFeltC;
                 if (!float.IsNaN(felt)) s.Felt = felt;
                 s.WindMs = snow.ShownOpenMs;
+                s.WindHereMs = snow.ShownHereMs; // PLAY-FIX-1 (4): the wind where he stands, shown in knots under the ring
                 var eye = Eye;
                 // told is where it blows to; shown is where it comes from
                 if (eye) s.WindFromDeg = Mathf.DeltaAngle(eye.transform.eulerAngles.y, snow.WindDeg + 180f);

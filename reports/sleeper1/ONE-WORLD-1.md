@@ -1494,3 +1494,152 @@ Numbers:
 - Loaded, not to be quoted: first black 26.1 s from the rig's first frame (scene in after 15.6 s). Whole window: 63574 frames, mean 14.2 ms, middle 12.4, 95% 25.2, 99% 45.8 ms; over 100 ms 58 frames, over 500 ms 2.
 - Two long frames: 3398 ms in minute 3 (about 23:38 on the clock, 27 m from the start) and 570 ms in minute 5. On a loaded PC; cause not read.
 Not measured: a quiet PC; his window size; the raid, the fire, the fight; seeds other than 1; longer than 15 minutes.
+
+## Memory after the load window, 12-27: a standing-still run and the walk again with counts by name (seed 1, batch)
+
+The Lead's call: the growth does NOT hold the first play (about 0.45 GB of graphics memory per km of new ground, against a 16 GB card). The mend and the unnamed 380 MB are ordered after the first play.
+The Checker's line on the load window (reports/qa/load-15/CHECK.md, PASS WITH NOTES): "0 exceptions" counts exceptions only. The probe does not count other error lines, and its PASS does not judge memory, long frames or the black.
+Probe: Editor/CwProbeQuiet.cs. Standing: -cw38 -cwQuiet15 -cwQuietStand. Walk: -cw38 -cwQuiet15. Files: load15_standing_still_seed1.txt, load15_walk_by_name_seed1.txt.
+
+Weak points:
+- About 380 MB of the walk's graphics growth has NO named owner. Held meshes grew 89 MB; the graphics driver grew 473 MB. Textures are flat and no render texture is held as an object.
+- No ceiling in MB is known. Not measured: whether the growth stops on ground he has fully walked.
+- Standing has one step I cannot explain: graphics 283 -> 348 MB between minute 1 and 2, then flat.
+- Standing, "Unity allocated" still crept 726 -> 754 MB (about 2 MB a minute). Not explained.
+- Both runs on a loaded PC (another Unity used 930 and 645 CPU s). Frame times not to be quoted. One run each. Batch, 640 x 480.
+- FORCED in both: warmth and health held. Standing only: the clock held at 20:02 (DayClock.Paused), the view still. The walk's clock ran (20:00 to about 10:00).
+- No code changed. Core/SnowPrints.cs is not Coder 3's file.
+
+Standing still, 15 minutes, start -> end:
+- Graphics driver 283 -> 349 MB (flat at 348 to 349 from minute 2). Managed 128 -> 129 MB. Unity reserved 1533 MB flat.
+- Textures 462 -> 462 (137 MB). Render textures 0 -> 0. Materials 285 -> 285. Meshes 727 -> 1047 (59 -> 64 MB).
+- The meshes that came: 301 "Snow prints x,z" tiles (+3.6 MB), 19 "Snow prints sheet" (+1.6 MB). Nothing else grew by name.
+- 0 exceptions, no hang. So no leak shows while he stands.
+
+The walk again, 15 minutes, about 1 km, start -> end:
+- Graphics driver 283 -> 756 MB; 551 and 621 MB at 5 and 10 minutes: the same as the first walk to the MB.
+- Meshes 727 -> 4780 (59 -> 148 MB). "Snow prints x,z": +3751, +54.2 MB. "Snow prints sheet": +208, +24.5 MB. "Ground": +28, +7.7 MB. "Firm": +28, +2.7 MB.
+- Game objects 5043 -> 13049: the print tiles, and sticks, twigs, wood segments and snow pads along the way.
+- 0 exceptions, no hang.
+
+By reading:
+- Ground chunks are given back when they leave the ring (Core/GroundChunks.cs:75, Hide).
+- Snow print tiles are not (Core/SnowPrints.cs:705 to 709): a tile gets its object and mesh at its first build; an emptied tile is cleared and switched off; it is destroyed only outside the map (line 93) or on Clear (line 140). Every tile ever touched stays. Ceiling in count: every tile of the map.
+- Not a crash and not a leak per second: memory that only grows with ground covered.
+
+Owed after the first play (the Lead):
+- The mend, not made: free a tile's mesh and object when it is emptied and far from him.
+- The measure that would name the 380 MB: Unity's Memory Profiler snapshot at the start and the end of the walk (package com.unity.memoryprofiler, compared by native object and graphics resource). It lists GPU buffers and textures that are not held as objects. A package is Coder 2's to add.
+- A cheaper first cut, gate code only: the same walk with the print tiles' objects destroyed by the probe every minute (FORCED). If the graphics memory then stays near 349 MB, the 380 MB is the tiles' GPU side (vertex and index buffers, larger than their counted size). If it still grows, the owner is elsewhere.
+- And the same walk held to one 60 m circle, to see whether old ground keeps growing.
+
+## The Lead's hand gate at 0deec5f51, 12-27: three points from handgate2.log (page only, no code change)
+
+Lines: handgate2_restart4_lines.txt.
+
+Weak points:
+- The log has no clock times (started without -timestamps). The order of things is read from frame numbers and game time.
+- The play log's own sums do not add up: "paused 15.1 min" against a black of 651.2 s, and "active -13.0" minutes. The pause and resume lines are there; the sums are not to be trusted. Camp/PlayLog.cs is not Coder 3's file.
+- Point 1 has no proof by a run. It is steps, and a mend that is not made.
+
+1. The Game view's size. The size named in the Game view's bar ("HUD1 1920x1080") is kept by the editor per project folder, in its own settings, not in git and not set by the start. A gate with a fixed picture size left it there. The start (SleeperStart.Play) does not touch it. So today nothing makes sure; it is a step by hand:
+   - In the Game view's bar pick "Free Aspect". Set "Play Mode" to "Maximized" (or press Shift+Space on the Game view). Check that the scale slider reads 1x.
+   - Then GE > Play the sleeper world.
+   - On the PC and in the project folder the director plays from, this must be done once before he plays; it stays until a gate changes it again.
+   A mend that would make sure, NOT made (Loop/Editor/SleeperStart.cs is not Coder 3's file): the start sets the Game view to Free Aspect and maximized, and says the picture's size in the log.
+
+2. Restart 4's long black: NOT a hang. The game was paused because the window had lost focus. That pause is the game's own (Camp/PlayLog.cs:56 to 58: on focus lost, Time.timeScale = 0, "pause (window lost focus)").
+   - The editor kept drawing: the frame counter ran from 138852 to 209844 in that black (about 71000 frames) while the game time stood at 539.3 s.
+   - At 45 s the black said: "hull night laid False, hull fire 0.00 kW, the rifle not handed out yet". Those steps wait on game time, and game time stood.
+   - The play log of that play has "pause (window lost focus)" at its second 0 and "resume (window focus back)" after it; then the world came ready ("the black screen stayed 651.2 real s more ... ready").
+   - The other four restarts of that log, with focus: scene in after 12.0 to 12.3 s, black 8.5 to 9.0 s more.
+   - What he would see: if he clicks another window while the black is up, the black stays until he comes back. Then it lifts. A fact for the Lead, not judged.
+
+3. The UIElements "ExecuteNonDrawMesh ... System.Exception&" lines: not exceptions and not a game fault. They are stack lines under a URP warning: "Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas" (also "6 shadow maps"). The words "System.Exception&" are a parameter type in the editor's own draw call. 14 such lines in handgate2.log, 0 exception lines.
+   - The warning itself is the game's: more shadow lights than the atlas holds at full size, so their shadows are drawn at half size. Graphics settings are Coder 2's. Not a bug by itself.
+
+Also in that log, as a fact: left alone at the wake-up spot he died five times, each about 2.3 minutes after the start ("You died (the machines tore you down)"), and the restart came by itself 3.0 s after the line each time.
+
+## START-VIEW-1, 12-27: the start sets the Game view (Loop/Editor/SleeperStart.cs, the Lead's assignment for this one change)
+
+Weak points:
+- NOT SEEN. No windowed run was allowed. That the Game view goes to Free Aspect, 1x and maximized, and that the HUD then shows whole, is not proven. The first windowed start proves or breaks it; its log line says what was set.
+- The Game view has no public way in. Each step goes by the editor's own names (selectedSizeIndex, enterPlayModeBehavior, m_ZoomArea.m_Scale). A Unity update can rename them. Then the start says "NOT set" in the log and plays as before.
+- "Free Aspect" is taken to be size index 0 of the list. That is the editor's order for a PC build target; not checked in a window.
+- Setting the scale field may not hold: the Game view can lay its zoom out again. With Free Aspect the editor's own least scale is 1x anyway.
+- Only GE > Play the sleeper world (and the command line start) sets the view. The editor's own Play button with the tick "GE/Plain Play starts the sleeper world" (CwPlainPlay) does not.
+- The change stays after the Play: the Game view is left at Free Aspect and maximized-on-Play. A HUD gate that wants a fixed size sets its own again.
+
+What changed, editor code only:
+- SleeperStart.Play calls View() before the Play: size index -> 0 (Free Aspect), Play Mode -> PlayMaximized (or maximizeOnPlay on an older editor), scale -> 1x. One log line "SLEEPER start: the Game view: ..." with what it was and what it is, or what was NOT set.
+- About 30 editor ticks after the Play is up, one line: "SLEEPER start: the picture is W x H; the Game view's window W x H, maximized true/false".
+- Batch: nothing is set (no Game view); one line says which of the names this Unity has.
+
+Proof:
+- Batch compile: exit 0, 0 "error CS".
+- One batch start (start_view_1_batch_names.txt): "GameView True, selectedSizeIndex True, enterPlayModeBehavior True (PlayMaximized True), maximizeOnPlay True, m_ZoomArea True (m_Scale True)". 0 exceptions. So every name the windowed start goes by exists in Unity 6000.6.10f1.
+- No gate was run again: gates do not call SleeperStart.Play, and no game code changed.
+
+Known, left alone on the Lead's word:
+- The URP warning "Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas": graphics settings are Coder 2's.
+- Camp/PlayLog.cs sums: "paused" and "active" minutes come out wrong when the window loses focus (paused 15.1 min against a 651.2 s black; active -13.0).
+
+## The Checker's lines on the memory runs and the hand gate log (de95b62b9: PASS WITH NOTES, main fc201d036, reports/qa/load-15/CHECK.md)
+
+1. "Memory that only grows with ground covered" says more than the runs show. The standing run also held the clock and the view still; the walk's clock ran 14 hours and its view turned. The clock or the view could be part of the growth. A standing run with the clock running would settle the clock (not run; the Lead's call).
+2. "About 0.45 GB per km of new ground" is per km WALKED, not per km of new ground: he walked loops and came back to 25 to 34 m from the start. The rate is not steady either: 268, 70 and 135 MB in the three thirds.
+3. "Paused 15.1 min" does not clash with the 651.2 s black: that play has three more pauses after it. Only "active -13.0" is wrong: PlayLog.cs takes real-time idle (with the pauses in it) from game-time minutes, 2.3 less 15.3. So the sums are off in "active" only; my line "the sums are not to be trusted" was too wide.
+
+## The Checker's lines on START-VIEW-1 (a4894d1f3: PASS WITH NOTES by reading, main 81962b7c3, reports/qa/start-view-1/CHECK.md)
+
+Nobody has seen it in a window. No change asked; whether to mend 1 or 2 is the Lead's call.
+1. The director pressed the editor's Play button first on 24 December. CwPlainPlay is on by default, so that button starts the right world WITHOUT setting the view, unless the menu start was used once before in that project folder.
+2. By reading, older than START-VIEW-1: in an editor opened with -executeMethod, CwPlainPlay.UnderAGate stays true for as long as that editor is open. If someone stops the Play there and presses Play again, the sleeper switches stay off and the old camp plays. This is the way the hand gate's window was started.
+3. SayPicture reads Screen.width from an editor tick, so its "the picture is W x H" may be another editor window's size and not the picture's. The second half of that line (the Game view's window size, maximized true/false) is the Game view's own.
+
+
+## NIGHT-FIX-1 (27 Dec): wake at the hull, low wind in the starting zone, fire holds better in wind
+
+Commits: parts 1+2 `7a047272c`, part 3 `354f311f3`, the mend after the Checker's first read (next commit). Batch -nographics only. Not seen in a window.
+
+**Weak points first**
+- RED: the death gate on seed 3 (`-cw29 -cw36`), 1 FAILED: "his prints are seen by the gate: W held 4 s, he walked 1.0 m; snow changed in 16 of 252 cells". The gate holds W from where he wakes. He now wakes inside the hull and is stopped after 1.0 m. Prints were made. On seed 1 the same check passes (4.5 m). My reading: the gate's walk, not the game. Not mended. File: `night-fix-1/RED_death_gate_seed3.txt`.
+- A 24 kW crash fire (the Level Designer's heat stop) burns 3.9 m from his hull place on seed 1 (4.3 m seed 2, 6.6 m seed 3). So two fires are near him at the start: the 9 kW hull fire and that one. Nothing burns within 8 m of the old wake spot. The other crash fires still burn in the open until their hours.
+- The axe still lies within 3 m of the OLD wake spot, 40 m from where he wakes.
+- The clothes bench (ClothesTeach) is still placed round the old wake spot; its words say "by the fire". No fire burns there now. Not mine to change without word.
+- The zone's wind goes by HIS place, not the fire's. A fire left at the hull gets the world's 6 m/s once he is past 600 m.
+- Part 2 writes the zone's wind into the night scene's shared settings every frame (the night scene is not mine and has no hook). It is put back when the rig goes; the log says so at every restart and at the end of Play ("CW zone wind: the world's night wind is put back, 6.0 m/s").
+- The zone is a distance from the crash (400 m, rising over 200 m more), because the game's land has no zones or tiers. Height is not used.
+- He wakes facing the hull fire at 1.3 m. Holding W walks him at it.
+- Before this fix he was ALREADY warm at the hull fire (the cut "before" night: feels +7 to +8, warmth 100, shelter 0.92). He died at the open fire 40 m away. Part 1 alone moves him to the warm place; parts 2 and 3 add margin.
+
+**Numbers (Lead stand-in, director tunes; marked so in numbers.csv)**
+- `zone.start.wind_night_ms` = 2 (new row; the world's `world.wind_night_ms` stays 6).
+- `fire.wind_heat_ms` = 10 (was 6.2).
+- In code settings, not in the sheet: the zone's reach 400 m and edge 200 m.
+
+**The one "after" night**, seed 1, held at his hull place 1.3 m from the hull fire, fed one pile piece when the fire fell under 60% of its first heat (5 pieces in the night, 3 left of 8). FORCED: held in place, patrol and search off, health held at 100.
+- Open wind in the night phase 2.0 m/s (before 6.0). On him 0.4 m/s (before 1.3), shelter 0.92.
+- Fire heat kept 0.96 (before 0.82).
+- Feels-like in the night phase +8.7 to +18.2. Warmth 100 from 23:36 to 07:12. 0 exceptions.
+- File: `night-fix-1/after_hullfire_fed_seed1.txt`.
+
+**Start and restart** (`night-fix-1/gates_start_restart_seeds123.txt`)
+- First black gate (`-cw38 -cwFirstBlack`, Alt+R twice): PASS on seeds 1, 2, 3. Every start and restart logs "he wakes at his hull place ... 1.3 m from the hull fire".
+- Death gate seed 1: PASS (die, restart by itself, thaw, lock, raid). Seed 3: 1 FAILED (above).
+- Hull gaps with him standing at the hull (the Checker's point 1): seed 1 +0 cells (24), seed 3 +1 (25), seed 2 +30 (236). Seed 2 gave the same +30 to 236 this morning with him 41 m away (j15_ice_2), so standing there adds none.
+- HUD: no gate looked at the HUD after this change. Not checked.
+
+**Not run** (the Lead cut the proof): the never-fed night, the "after" night at an open fire, the full "before" pair at the hull (one was cut at 05:00), seed 2 death gate, the gates that walk from the wake spot to the hull (cw34, cw30, cw44 and others).
+
+**The Lead's rulings, built (27 Dec, late)**: the axe and the clothes bench follow the new wake spot; he faces his way out. Compile clean. File: `night-fix-1/after_move_start_and_clothes_seeds13.txt`.
+- Axe: on his own way out of the hull, 1.4 m from where he wakes on seed 1 (at -22.8, -152.8), 1.5 m on seed 3 (at 36.3, -104.5), 4 deg off his first view, 2.6 m and 2.1 m from the hull fire.
+- Bench: placed round his hull place under open sky. Seed 1: at (-24.1, -151.2), 3.0 m from where he wakes, 4.2 m from the hull fire. Seed 3: not seen (the bot froze before it had the cloth).
+- Facing: his way out to the pile (the Lead's ruling: stays). Seed 1: 160 deg off the hull fire, so the fire is behind him. Seed 3: 95 deg off.
+- Rifle and spare magazines already lie at the hull's mouth; not moved. Search places, cases and cloth are the wreck's own places; not moved.
+- Start + Alt+R twice after the move: PASS on seeds 1 and 3, 0 exceptions.
+- KNOWN, not for tonight (the Lead): on seed 3 a snow berm (COL_BERM_Wedge_Nose_Open) lies 0.87 m ahead of him at knee height on his way out. It is the likely stop of the red death gate check. After his play: the way out from the hull place must be clear of berms on every seed. Seed 1: the ground rises 1.53 m ahead at knee height; nothing at chest height within 4 m.
+- Clothes gate (`-cw40`), seeds 1 and 3: RED, the bot froze (seed 1 while cutting the trunk for the bench, seed 3 while searching for cloth). A frozen bot is not a fault by itself. CORRECTED: an earlier run does exist, seed 1 on 25 Dec 01:53 (Logs/cw40_1.log): clothes on at 235 s, 0 FAILED, stuck 0 times, walked 245 m. Tonight on seed 1: froze, 3 FAILED, stuck 6 times, walked 813 m. Two days of merges lie between, so the wake move is one possible cause, not a shown one. Other reds besides the freeze: seed 1 "4: the cloth is on the standing tree" and "5a: the whole tree is at the bench in one trip"; seed 3 "3: the cloth on him is gone once taken (3 -> 3 marked)". Not rerun tonight (the Lead). Cloth on seed 1 lies in 4 places; the gate measures them from the OLD wake spot: 17, 32, 34 and 43 m ('nose: pilot'). From the hull place: not measured.
+- Axe height (the Checker's send-back, mended): the axe is never laid under the fine ground. Seed 1 log: "0 cm above the ground" (was -35 cm). Start + Alt+R seed 1: PASS, 0 exceptions. No picture; whether a part of the axe model still sinks is not seen.
+- Death gate seed 3 after the facing change: still 1 FAILED, "W held 4 s, he walked 1.0 m". Facing his way out did not free him; the berm 0.87 m ahead is the likely stop. Known, for after his play.
+- Patrol (the Checker): the first patrol comes 45 s after he takes the axe or 75 s after waking. With the axe beside him it can come up to 30 s sooner than before.

@@ -65,7 +65,7 @@ namespace GE.Survival.AnimMix
         FootLock lockL, lockR; float hip, feetW;
         float dropT = -1f; Vector3 dropPos, dropVel; Quaternion dropRot, dropTo;
         static readonly RaycastHit[] hits = new RaycastHit[8];
-        Vector2 dir = new Vector2(0f, 1f); float gaitNow, smoothY; bool haveY, wasBusy;
+        Vector2 dir = new Vector2(0f, 1f); float gaitNow, smoothY, lastWy; bool haveY, wasBusy;
         string aimState = "";
         float turnT = -1f, turnDur, turnFrom, settleT, twistC; int turnSign; bool restartTurn;
         Transform foldTL, distTL; Vector3 knuckleL, fingerL, palmL, foldL, thumbRootL; bool haveHandL, haveFoldL;
@@ -738,9 +738,14 @@ namespace GE.Survival.AnimMix
 
             // ---- height: the capsule snaps up a step; the body follows it softly ----
             float wy = Walker.transform.position.y;
-            if (!haveY) { smoothY = wy; haveY = true; }
+            if (!haveY) { smoothY = lastWy = wy; haveY = true; }
+            // LEG-RIVER-2: how far over or under his place he was drawn in the frame before
+            float drawnOver = Mathf.Clamp(smoothY - lastWy, -0.3f, 0.3f);
+            lastWy = wy;
             smoothY = Mathf.Lerp(smoothY, wy, 1f - Mathf.Exp(-dt / Mathf.Max(0.005f, s.ySmoothS)));
-            if (!OnGround || busy) smoothY = wy;
+            if (busy || jumpT >= 0f || hopT >= 0f) smoothY = wy;
+            // off the ground without a jump (a steep slide): what was left goes back at 2 m/s, not in one frame (his body went down 38 to 42 cm in it)
+            else if (!OnGround) smoothY = wy + Mathf.MoveTowards(drawnOver, 0f, 2f * dt);
             smoothY = Mathf.Clamp(smoothY, wy - 0.3f, wy + 0.3f);
             transform.localPosition = new Vector3(0f, smoothY - wy + Lift, 0f);
         }
@@ -949,17 +954,26 @@ namespace GE.Survival.AnimMix
             float gl = bodyY, gr = bodyY;
             bool wallL = false, wallR = false; if (s.groundFeet) { gl = FootGround(tl, bodyY, out wallL); gr = FootGround(tr, bodyY, out wallR); }
             float hipWant = s.groundFeet ? Mathf.Clamp(bodyY - Mathf.Min(gl, gr), 0f, s.maxHipDrop) : 0f;
+            // LEG-RIVER-2: walking up a bank the front foot stands up to 35 cm higher, and the hips went DOWN for the back foot: his knee came over his hips.
+            // From StepHigh on the hips go up with the front foot instead, at most HipsUp over where the clip has them; the back leg stretches down after its ground
+            float stepUp = s.groundFeet && Walker.Move.sqrMagnitude > 0.01f ? Mathf.Clamp(Mathf.Max(gl, gr) - bodyY, 0f, 0.35f) - StepHigh : 0f;
+            float backFoot = hipWant;
+            if (stepUp > 0f) hipWant = Mathf.Max(hipWant - stepUp, -HipsUp);
             hip = Mathf.Lerp(hip, hipWant, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, s.hipDampS))); HipDrop = hip;
             hips.position += Vector3.down * hip * feetW;
             // a foot goes up onto its step in full, down only as far as the hips let it (the trailing foot on a stair pushes off, it does not reach back down)
             // 2f: the foot's way up onto its ground and its way back out of a wall are eased (footRiseMs): the ground under a toe that swings over the side of a rock is 40 cm higher from one frame to the next
             float step = s.footRiseMs > 0f ? s.footRiseMs * dt : 9f; if (Time.frameCount != feetFrame + 1) { step = 9f; footOutL = footOutR = Vector3.zero; } /* the first frame his feet are set again (after a climb): no easing from where they were before it */ feetFrame = Time.frameCount;
-            footUpL = Mathf.MoveTowards(footUpL, Mathf.Clamp(gl - bodyY, -hip - 0.04f, 0.35f), step); footUpR = Mathf.MoveTowards(footUpR, Mathf.Clamp(gr - bodyY, -hip - 0.04f, 0.35f), step);
+            float footLow = -(stepUp > 0f ? Mathf.Max(hip, backFoot) : Mathf.Max(hip, 0f)) - 0.04f;
+            footUpL = Mathf.MoveTowards(footUpL, Mathf.Clamp(gl - bodyY, footLow, 0.35f), step);
+            footUpR = Mathf.MoveTowards(footUpR, Mathf.Clamp(gr - bodyY, footLow, 0.35f), step);
             bool walls = s.groundFeet && s.footWallDeg > 0f, walked = Walker.Move.sqrMagnitude > 0.01f; /* only while he is walked: a foot that stands (after a climb down, toes at the wall) is not slid over the ground */ if (walls && !walked) goto feetPlace; /* asked for every toe: a toe well inside a steep side has no top over it within the ground ray's reach, so the ground under it reads as plain ground */ footOutL = Vector3.MoveTowards(footOutL, walls ? OutOfWall(upL, tl + Vector3.up * footUpL) : Vector3.zero, step); footOutR = Vector3.MoveTowards(footOutR, walls ? OutOfWall(upR, tr + Vector3.up * footUpR) : Vector3.zero, step);
             feetPlace:
             Place(upL, loL, ftL, pl + ol + footOutL + Vector3.up * footUpL, rl, lockL, bodyY, gl);
             Place(upR, loR, ftR, pr + orr + footOutR + Vector3.up * footUpR, rr, lockR, bodyY, gr);
         }
+        const float StepHigh = 0.12f;
+        const float HipsUp = 0.12f;
         float footUpL, footUpR; Vector3 footOutL, footOutR; int feetFrame = -9;
         // 2f: the ground a foot may stand on. A face steeper than footWallDeg, or a top more than a step over his feet, is a wall: the foot is not lifted onto it (W held into a rock: the toe went 40 cm up its side in a frame and stood inside it)
         float FootGround(Vector3 toe, float bodyY, out bool wall)
