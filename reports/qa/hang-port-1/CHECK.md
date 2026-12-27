@@ -40,6 +40,14 @@ Checked at `53f9a9a6b` (code `7867422a0`), 27 December, park read to add 498. I 
 - After it joins: the ten first hull walks at 0, and the night gate's check 7.
 - Points 2, 3 and 4 are page and log mends. They need not hold the join.
 
+**Page mends re-read at `2128dc040`, 27 December (page and logs only, code unchanged)**
+
+- Points 2, 3, 4 and 6 are mended. The new logs hold the 92 health, the death, the 26 health, the 60 s and the 49 s.
+- The 95 health at (20.1, -163.9) is worked out from the fall rule, not logged. The author says the page will say so.
+- Point 1 is on the page. The stand-still walks now cover seeds 1 and 2, 80 each.
+- **New, small:** the steep place table mixes two clocks. At (134.8, -78.2) the times count from when he took hold (21 and 49 s). At (19.9, -214.0) they count from the hang (3.1 and 16.1 s). From the hang, the first pair is 12.4 and 40.2 s in the log I read.
+- The verdict stands. The join still waits for the stand-still walks.
+
 ---
 
 ## Older check
