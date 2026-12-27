@@ -106,11 +106,11 @@ namespace GE.Survival.Loop
             foreach (var f in CrossHas) if (f(ray, pad)) { what = "a case, a box, a place to search, a soldier or a building frame"; return true; }
             return false;
         }
-        public static System.Func<bool> HoldAnswers; // BOX-WORD-1 (Lead 12-27): something in reach answers a held F by itself (the sleeper's ammo box): the bag does not say "nothing under the crosshair" before it
+        public static readonly List<System.Func<bool>> HoldAnswers = new List<System.Func<bool>>(); static bool HoldAnswered() { foreach (var f in HoldAnswers) if (f()) return true; return false; } // BOX-WORD-1 (Lead 12-27): something in reach answers a held F by itself (the sleeper's ammo box, a frozen soldier): the bag does not say "nothing under the crosshair" before it
         public static int FActedFrame { get => GE.Survival.Core.FKey.ActedFrame; set => GE.Survival.Core.FKey.ActedFrame = value; } // the last frame a hold or press of F did something (bag, rifle, case, soldier): that same hold never goes on to the core
         public static bool DigitsTaken; // GUN-PLAY-2: set by LoopGun (GunPlay): the number keys pick the weapon frame, not the bar
         public static bool WoodRules; // BUILD-PLAY-1: the director's wood rules on (LoopRig.buildPlayRules: the playground first, then Survival_Loop)
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; HoldAnswers = null; } // AUDIT-STATICS-1: Play starts without a domain reload
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; HoldAnswers.Clear(); } // AUDIT-STATICS-1: Play starts without a domain reload
         public static string IdOf(WoodPiece p) => WoodRules && p.Kind == "twig" ? "kindling" : p.Kind; // BUILD-PLAY-1: kindling by name (the piece stays a "twig" to the fire)
 
         // ---------------- keys ----------------
@@ -234,7 +234,7 @@ namespace GE.Survival.Loop
                 foreach (var t in items.InReach(body, id, settings.gatherReachM)) { if (!Inv.HasRoom(id)) break; if (StoreItem(t, quiet: true)) n++; }
                 Say(n > 0 ? $"took {n} {id}" : "nothing to take"); Gathered += n; return n;
             }
-            if (a == null) { if (HoldAnswers == null || !HoldAnswers()) Say("nothing under the crosshair"); return 0; }
+            if (a == null) { if (!HoldAnswered()) Say("nothing under the crosshair"); return 0; }
             if (!OneHand(a, out var why)) { Say(why); return 0; }
             string kind = a.Kind; var me = Flat2(one.Valley.Player.transform.position);
             var all = new List<WoodPiece>();

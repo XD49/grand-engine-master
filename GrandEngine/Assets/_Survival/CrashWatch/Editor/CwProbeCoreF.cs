@@ -72,6 +72,10 @@ namespace GE.Survival.CrashWatch.EditorTools
         [DefaultExecutionOrder(-51)] sealed class FrameKeysOnCF : MonoBehaviour { void Update() => W.InputOn = true; }
         [DefaultExecutionOrder(-49)] sealed class FrameKeysOffCF : MonoBehaviour { void Update() => W.InputOn = false; }
 
+        // the things that answer a held F by themselves, taken off and put back (by name: the control build has none)
+        static object[] HoldWordsCF(bool off) { var l = typeof(LoopInventory).GetField("HoldAnswers")?.GetValue(null) as System.Collections.IList; if (l == null) return null; var keep = l.Cast<object>().ToArray(); if (off) l.Clear(); return keep; }
+        static void HoldWordsBackCF(object[] keep) { var l = typeof(LoopInventory).GetField("HoldAnswers")?.GetValue(null) as System.Collections.IList; if (l == null || keep == null) return; l.Clear(); foreach (var x in keep) l.Add(x); }
+
         static IEnumerator RunCoreF()
         {
             fails22 = 0; yield return Up6(); var r = CrashWatchRig.I;
@@ -348,11 +352,20 @@ namespace GE.Survival.CrashWatch.EditorTools
                 // BOX-WORD-1: F held at the box with nothing else in the aim: the box answers, the bag does not say "nothing under the crosshair" first
                 if (bx != null) foreach (bool on in new[] { true, false })
                 {
-                    FreshCF(); var hf = typeof(LoopInventory).GetField("HoldAnswers"); var keep = hf?.GetValue(null); if (!on) hf?.SetValue(null, null); var home = bx.Root.position; float bt = bx.BeatT; int had0 = bx.Rifle;
+                    FreshCF(); var keep = HoldWordsCF(!on); var home = bx.Root.position; float bt = bx.BeatT; int had0 = bx.Rifle;
                     yield return StandCF(-55f, 7f, slCF.Front + Quaternion.Euler(0f, -55f, 0f) * fwd * 14f + Vector3.up * 1.5f); var o = T.Player.transform.position + T.Player.transform.right * 0.9f; o.y = G(o); bx.Root.position = o; bx.Rifle = 6; bx.In = true; bx.BeatT = Time.time + 1e6f; yield return null; yield return null;
                     string aim = invCF.AimNote(); yield return HoldCF(2.5f); bool wrong = wordsCF.Any(w => w.Contains("nothing under the crosshair")); Say($"  16 {(on ? "the ammo box" : "THE FIX TAKEN OFF")}: {aim}; in it 6 -> {bx.Rifle}; {ToldCF()}");
                     if (on) Check22(bx.Rifle < 6 && !wrong && wordsCF.Count > 0 && wordsCF[0].StartsWith("from the box"), "16 F held at the ammo box: the first word is the box's, never \"nothing under the crosshair\""); else Check22(wrong, "16 the fix taken off: \"nothing under the crosshair\" is back (the check can fail)");
-                    bx.Root.position = home; bx.BeatT = bt; bx.Rifle = had0; hf?.SetValue(null, keep);
+                    bx.Root.position = home; bx.BeatT = bt; bx.Rifle = had0; HoldWordsBackCF(keep);
+                }
+                // SOLDIER-WORD-1: F held at a frozen soldier with nothing else in the aim: he is searched, the bag does not say "nothing under the crosshair" over it
+                var b18 = fz.Bodies.FirstOrDefault(x => !x.Searched); if (b18 == null) Check22(false, "18 a frozen soldier: there is one"); else foreach (bool on in new[] { true, false })
+                {
+                    FreshCF(); var keep = HoldWordsCF(!on); var home = b18.At; var me = slCF.Front + Quaternion.Euler(0f, -55f, 0f) * fwd * 7f; var o = slCF.Front + Quaternion.Euler(0f, -55f, 0f) * fwd * 8.4f; o.y = G(o);
+                    yield return StandCF(-55f, 7f, o + Vector3.up * 0.3f); b18.At = o; b18.Searched = false; yield return null; yield return null; bool aim = fz.Aimed == b18; string note = invCF.AimNote(); yield return HoldCF(4f); bool wrong = wordsCF.Any(w => w.Contains("nothing under the crosshair"));
+                    Say($"  18 {(on ? "a frozen soldier" : "THE FIX TAKEN OFF")}: aimed {aim}; {note}; searched {b18.Searched}; {ToldCF()}");
+                    if (on) Check22(aim && b18.Searched && !wrong && wordsCF.Any(w => w.StartsWith("searching")), "18 F held at a frozen soldier: \"searching...\" and what was found, never \"nothing under the crosshair\""); else Check22(aim && wrong, "18 the fix taken off: \"nothing under the crosshair\" is back (the check can fail)");
+                    b18.At = home; b18.Searched = false; HoldWordsBackCF(keep);
                 }
                 var sp = search.Spots.FirstOrDefault(x => !x.Searched); if (sp == null) Check22(false, "14 a place to search: there is one"); else
                 { FreshCF(); var home = sp.At; var o = At(-55f, 0.65f) + Vector3.up * 0.3f; sp.At = o; yield return On("14 a place to search", -55f, 1.9f, o, () => sp.Searched, 2.2f, "search"); sp.At = home; sp.Searched = false; }

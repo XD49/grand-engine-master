@@ -75,7 +75,7 @@ namespace GE.Survival.CrashWatch
             Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; PatrolsHeld = 0; heldSaid = false; Spawned = 0; Left = false; standDone = false; standTries = 0; standNext = 0f; Note = "";
             one = FindAnyObjectByType<OneRig>(); ns = FindAnyObjectByType<NightScene>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>(); cb = FindAnyObjectByType<ColdBody>(); axe = FindAnyObjectByType<WoodAxe>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || CaseInReach() != null || RifleInReach() || tookFrame == Time.frameCount; }
-            if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross); LoopInventory.HoldAnswers = BoxGives;
+            if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross); if (!LoopInventory.HoldAnswers.Contains(BoxGives)) LoopInventory.HoldAnswers.Add(BoxGives);
             LayCases();
             Debug.Log($"CW-17 patrol: on; {Cases.Count} ammo cases; the first patrol {S.patrolAfterAxeS:0} s after the axe or {S.patrolAfterWakeS:0} s after waking; the second group {(S.patrol2On ? $"at {S.patrol2Hour:0.0}" : "off")}");
         }
@@ -88,7 +88,7 @@ namespace GE.Survival.CrashWatch
         }
         void OnDestroy()
         {
-            if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; } LoopInventory.CrossHas.Remove(OnCross); if (LoopInventory.HoldAnswers == BoxGives) LoopInventory.HoldAnswers = null;
+            if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; } LoopInventory.CrossHas.Remove(OnCross); LoopInventory.HoldAnswers.Remove(BoxGives);
             if (Gun) { if (Gun.Held) Gun.Held.gameObject.SetActive(false); Destroy(Gun); LoopGun.RifleOnly = false; }
             if (Swarm) Destroy(Swarm.gameObject);
             foreach (var c in Cases) if (c.Root) Destroy(c.Root.gameObject); foreach (var b in Boxes) if (b.Root) Destroy(b.Root.gameObject);
