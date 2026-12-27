@@ -1306,3 +1306,37 @@ Seed 1 on the merge, batch (join14_*.txt, join14_exception_counts.txt: 0 in all 
 | sound | PASS, 20 ok |
 | gaps | PASS, 4 ok |
 | axe + the walk-off | PASS, 22 ok |
+
+## 12-28: join 14, two lines from the Checker (main 1e9aef6c0), no new run
+
+- H3 on seed 1 was 1 of 8 turns BEFORE the mend and 2 of 8 after it, in the author's own files. So "as the author's own" holds for after the mend only. The new one is turn 0: no roof over the camera for 0.00 s before, 2.37 s after in the author's run, 0.84 s in mine. On seeds 2, 4 and 5 the line got better. The Lead: H3 does not hold the play branch; Coder 5 sends a still of the two turns.
+- What the three sticks cost in join 14's night run: the walk into the hull took 31 s, against 22 s in join 13 with none.
+
+## 12-28: join 15, ICE-CRACK-1 (survival/ice-crack-1 48cf0894f, game code 88bbb87f0, the Checker's PASS WITH NOTES), taken before CORE-F-1 by the Lead's word
+
+Merge cf19e4511. One clash, Editor/CwProbe.cs, four places: the play branch's lines kept and the ice gate's switch (CwIce) put into each by script; CwIce stands 7 times in the file, as in theirs. Compile: 0 errors.
+Game code it brings: Terrain/ThinIce.cs (new), Core/GroundData.cs, Core/WaterSettings.cs, Terrain/TerrainOne.cs. Gates: Editor/CwProbeIce.cs (new), CwProbeSwim.cs, CwProbeWalk.cs.
+
+Weak points:
+- Nobody has played it or heard it; no window run, by the author's page or by me.
+- The author's own limits stand and were not run by me: turning back at the crack is one try at one place per seed, in the very frame of the crack; saving and loading a hole in the game; the long walk gate's new last line.
+- The night gate was green here (stuck 0 times, in the hull after 21 s). The fault at the hull's mouth is not mended; it comes on some runs only.
+- One run of each gate. My seed 1 round does not walk on ice. Not a quiet round.
+- The gates wrote their stills over the author's pictures in my working tree; those are NOT in this commit.
+
+Runs on the merge, batch (join15_*.txt, join15_exception_counts.txt: 0 in all eleven logs):
+| gate | seed 1 | seed 2 |
+|---|---|---|
+| ice (-cwIce) | PASS, 26 ok | PASS, 26 ok |
+| swim (-cwSwim) | PASS, 91 ok | PASS, 42 ok |
+
+The swim counts are the same as on the author's branch (91 and 42).
+| seed 1 round | result |
+|---|---|
+| first black | PASS, 4 ok |
+| death, restart, thaw, raid | PASS, 78 ok |
+| night (cw34) | PASS, 7 ok; stuck 0 times |
+| rifle | PASS, 20 ok |
+| sound | PASS, 20 ok |
+| gaps | PASS, 4 ok |
+| axe + the walk-off | PASS, 22 ok |

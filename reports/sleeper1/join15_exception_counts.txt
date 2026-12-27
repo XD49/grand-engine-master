@@ -1,0 +1,12 @@
+Lines with "Exception" per log, join 15 (batch)
+j15_ice_1.log: 0
+j15_ice_2.log: 0
+j15_swim_1.log: 0
+j15_swim_2.log: 0
+y_fb_1.log: 0
+x_dg_1.log: 0
+x_34_1.log: 0
+x_38_1.log: 0
+x_39_1.log: 0
+x_44_1.log: 0
+m9_new_1.log: 0
