@@ -13,3 +13,5 @@ metadata:
 
 **Why:** money planning for the game must not assume untaxed income.
 **How to apply:** when revenue, pricing or budget comes up, use after-store, after-tax numbers. Two licences are still unchecked and could block selling: which Tripo plan made the kept models, and the base body mesh licence. Offer to check them; not yet asked for.
+
+**27 Dec:** MIXAMO licence also unchecked: nobody has read Adobe's full terms (Coder 5 read only the first line; Checker note in reports/qa/swim-clips-1/CHECK.md). Covers every Mixamo clip in the game. To settle before the game is sold.
