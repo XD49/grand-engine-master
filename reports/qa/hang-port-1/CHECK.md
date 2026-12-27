@@ -1,4 +1,34 @@
-# Check: HANG-PORT-1, the stand on his feet, seeds 1 and 2 (Coder 6)
+# Check: HANG-PORT-1, the page mended and the key tries (Coder 6)
+
+**PASS WITH NOTES. The five page lines are mended and the new counts match the logs. The Lead has ruled that the mend goes on the play branch after CORE-F-1 (park add 508). Nothing found here speaks against that.**
+
+Checked at `a5667cf8a` (`survival/hang-port-1`; game code still `7867422a0`), 28 December, park read to add 508. I read the page change and both new logs, recounted the pairs of the in-turns run, and read the test for the key tries. I ran no Unity.
+
+1. **W held on without Shift frees him less often than add 508 says.** The add says 16 of 18. With the new runs it is 18 of 24. 6 of 24 did not move in 12 s, 5 with the mend and 1 the old way.
+2. **"Pulling back frees him" is shown only late and only as moving away.** The tries came after 12 s of W without Shift, and "freed" means he moved more than 1 m. S as the first key was not tried. Nor was it tried whether he then gets into the hull.
+3. **D was tried only after S had moved him 0.8 m.** So "S and then D" is what freed him in two of the four, not D alone. The page words it that way in weak point 10.
+4. **A jump and Ctrl are still not tried.** The page says so.
+
+**Holds up**
+
+- New runs, seed 1 going in, 20 walks each way: mend 17 through, 0 hangs, 3 stands. Old way 14 through, 3 hangs, 3 stands.
+- The sums: 18 stands in 100 walks with the mend, 8 in 80 the old way, with the line that this proves nothing.
+- The mend was at work for 0 frames in all six new stands.
+- The pairs: in the 6 where the old way hung, the mend got through in 11.8 s once and 18.3 to 18.8 s five times. In the 13 where both got through it was 0.4 s slower on average, 4.5 s of it in one pair.
+- No health lost in the key tries.
+- The slow creep on seed 2 is now counted apart from the 13 stands.
+
+**Still owed:** STAND-1; the slope places on seeds 1, 2 and 3 with this mend; Coder 4's four stuck places; the steep places again; the full climb gate.
+
+**For the Lead**
+
+- Your limit after the merge is "out again if more than 2 of 10 walks stand". From the start used here he stood in 18 of 100 walks with the mend. At that rate ten walks go over the limit by chance about 1 time in 4. If the ten walks use this start, a red there would not show that the mend is the cause. The gate's own start may stand less often.
+
+---
+
+## Older check
+
+### Check: HANG-PORT-1, the stand on his feet, seeds 1 and 2 (Coder 6)
 
 **PASS WITH NOTES for the stand's page and logs. The hold stays: the Lead rules on it. The logs do not show that the mend makes him stand still, and they do not show what does.**
 
