@@ -1,0 +1,60 @@
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === ICE-CRACK-1, the gate, seed 1 ===
+CWPROBE   ok   the world, his body and the thin ice are up
+CWPROBE   the numbers (WaterSettings): warns under 7.5 cm, breaks under 6 cm after 1.2 s, hole 2 m, a creak every 0.8 s
+CWPROBE   FORCED: 12:00, every start place, warmth 100 at every start, no patrol, 30 frames a game second (all seconds are game time); health is never held
+CWPROBE   places: 6 straight ways of thinning ice into deep water within 45 m of (23, 52)
+CWPROBE      from (16.0, 68.0) 8.4 cm, warns after 1.3 m, breaks after 3.5 m, open after 4.5 m
+CWPROBE      from (22.0, 64.8) 10.0 cm, warns after 1.3 m, breaks after 2.3 m, open after 3.3 m
+CWPROBE      from (25.6, 38.5) 9.4 cm, warns after 1.3 m, breaks after 2.0 m, open after 2.8 m
+CWPROBE      from (26.5, 61.8) 9.8 cm, warns after 1.3 m, breaks after 3.3 m, open after 4.3 m
+CWPROBE      from (30.8, 46.0) 10.0 cm, warns after 1.3 m, breaks after 2.3 m, open after 2.8 m
+CWPROBE      from (31.5, 53.1) 10.1 cm, warns after 1.3 m, breaks after 2.3 m, open after 2.8 m
+CWPROBE      edge from (16.0, 68.0): the rule carries him to 4.51 m, drawn to 4.51 m, the collider holds to 4.50 m: 0 cm by the rule and -1 cm by the collider past the drawn ice; 0 cm on the way carry with no ice drawn; the old measure ended at 4.51 m
+CWPROBE      edge from (22.0, 64.8): the rule carries him to 3.25 m, drawn to 3.25 m, the collider holds to 3.25 m: 0 cm by the rule and 0 cm by the collider past the drawn ice; 0 cm on the way carry with no ice drawn; the old measure ended at 3.25 m
+CWPROBE      edge from (25.6, 38.5): the rule carries him to 2.76 m, drawn to 2.76 m, the collider holds to 2.75 m: 0 cm by the rule and -1 cm by the collider past the drawn ice; 0 cm on the way carry with no ice drawn; the old measure ended at 2.76 m
+CWPROBE      edge from (26.5, 61.8): the rule carries him to 4.25 m, drawn to 4.25 m, the collider holds to 4.25 m: 0 cm by the rule and 0 cm by the collider past the drawn ice; 0 cm on the way carry with no ice drawn; the old measure ended at 4.25 m
+CWPROBE      edge from (30.8, 46.0): the rule carries him to 2.75 m, drawn to 2.75 m, the collider holds to 2.75 m: 0 cm by the rule and 0 cm by the collider past the drawn ice; 0 cm on the way carry with no ice drawn; the old measure ended at 2.75 m
+CWPROBE      edge from (31.5, 53.1): the rule carries him to 3.29 m, drawn to 3.29 m, the collider holds to 3.29 m: 0 cm by the rule and 0 cm by the collider past the drawn ice; 0 cm on the way carry with no ice drawn; the old measure ended at 3.29 m
+CWPROBE   ok   0: at every edge the ice that carries ends where the drawn ice ends (worst 0 cm, allowed 3)
+CWPROBE   0: every 10 cm within 45 m: 364134 points nearest to ice; no ice is drawn at 1102 of them; of those the rule carries him at 0 (before this mend: all 1102), the collider at 0
+CWPROBE   ok   0: nowhere does ice carry him where none is drawn
+CWPROBE   ok   five places of their own
+CWPROBE   ok   1: on 8.4 cm: silent and whole
+CWPROBE   1: a creak on 7.4 cm, the crack on 6.0 cm, 1.3 s after the first creak; creaks 2, cracks 1, breaks 0, lines 179, hole cells drawn 0
+CWPROBE   1: at the crack he is 3.99 m along; drawn to 4.51 m, carried to 4.51 m: he stands -52 cm past the drawn ice (minus = on it); his feet 5 cm over the water level
+CWPROBE   ok   1: it creaks first, then it cracks
+CWPROBE   ok   1: lines under him
+CWPROBE   1_crack: pieces of line in the picture: 45 at the start view, 85 looking down, of 179
+CWPROBE   ok   1: at the start view a line is in the picture
+CWPROBE   1: broke 1.2 s after the crack; creaks 2, cracks 1, breaks 1, lines 80, hole cells drawn 20; swimming, feet 11.76, water 13.06, deep 1.54; 194 frames, 41 swimming (fastest 0.00 m/s), deepest 1.54 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 1.00 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; health 100 -> 100
+CWPROBE   ok   1: it breaks 1.2 s after the crack
+CWPROBE   ok   1: he is in the water and swims
+CWPROBE   ok   1: head and camera never under, never under the ice
+CWPROBE   ok   1: nothing hurts
+CWPROBE   ok   1: the water in the hole is drawn
+CWPROBE   1: out after 3.6 s on 7.6 cm; it broke 0 more times on the way
+CWPROBE   ok   1: back the way he came, he stands on thick ice
+CWPROBE   2: turned at the crack; creaks 1, cracks 1, breaks 1, lines 152, hole cells drawn 43; the hole is 0.1 m from the crack, he stands 1.5 m from it on 7.7 cm; swam 0 frames
+CWPROBE   ok   2: he got off in time and stays dry
+CWPROBE   3: he walks on; creaks 1, cracks 1, breaks 1, lines 179, hole cells drawn 62; 137 frames, 80 swimming (fastest 0.80 m/s), deepest 1.54 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.58 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.27 s at the longest; health 100 -> 100
+CWPROBE   ok   3: it cracks, he ends swimming, never under, no hurt
+CWPROBE   4: he stands 8 s on 7.0 cm; creaks 3, cracks 0, breaks 0, lines 261, hole cells drawn 62
+CWPROBE   ok   4: he stands in the warning band
+CWPROBE   ok   4: it creaks and holds
+CWPROBE   4_creak: pieces of line in the picture: 59 at the start view, 97 looking down, of 279
+CWPROBE   ok   4: at the start view a line is in the picture
+CWPROBE   5: FORCED: thinIce off: 4 s on 5.5 cm; creaks 0, cracks 0, breaks 0, lines 279, hole cells drawn 62
+CWPROBE   ok   5: switched off, thin ice holds as before
+CWPROBE   5: FORCED: thinIce off, he walks off the edge from (26.5, 61.8): his feet are last over the water 36 cm past the drawn ice
+CWPROBE   ok   5: no further than his own body's width
+CWPROBE   5: FORCED: thinIce off, he walks off the edge from (30.8, 46.0): his feet are last over the water 31 cm past the drawn ice
+CWPROBE   ok   5: no further than his own body's width
+CWPROBE   5: FORCED: thinIce off, he walks off the edge from (31.5, 53.1): his feet are last over the water 22 cm past the drawn ice
+CWPROBE   ok   5: no further than his own body's width
+CWPROBE   6: FORCED: he stands on ice under the breaking thickness with thinIce off; then it goes on, as if he had just stepped there
+CWPROBE   6: on -1.0 cm: creak 0.03 s after he stands there, crack 0.30 s after the creak, break 1.20 s after the crack
+CWPROBE   ok   6: a creak, then the crack, then the break: never silent before the crack
+CWPROBE   the gate's own: W pressed again 0 times
+CWPROBE RESULT cwIce seed 1: PASS
+CWPROBE seed 1 done, exit 0

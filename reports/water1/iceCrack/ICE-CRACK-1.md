@@ -1,14 +1,21 @@
 # ICE-CRACK-1: thin ice warns, then breaks under him
 
-DRAFT: the stills and their times come from the run on 0e66f5ebb (gate change only), still to be added.
+Branch `survival/ice-crack-1`. Game code 88bbb87f0. Its own merge, after WATER-1 step A. All runs in batch mode, `error CS` 0.
 
-Branch `survival/ice-crack-1`. Game code 729dfe0b8. All runs in batch mode, `error CS` 0. Its own merge, after WATER-1 step A.
+## Limits first
+- Nobody has played it, and nobody has listened to the sounds. No window run.
+- Turning back at the crack is tight. In the gate he turns at once and stays dry. On 0a32c4f33 the crack came one frame later, and at one place on seed 2 he got wet.
+- At the view a game starts with, most of the cracks are behind his legs or below the picture: 19 and 20 of about 150 pieces are in it. Looking down shows them well.
+- Only he breaks ice. Machines, sledges and logs do not. A full pack, a landing or snow on the ice change nothing.
+- Holes never freeze over. The save keeps them by design; saving and loading a hole is not tested.
+- The long walks were run on 729dfe0b8, before the mends below. They were not run again.
+- The long walk gate's new last line ("run ended: ..., NOT A PASS") is written but not run.
 
 ## What he gets
 - Under 7.5 cm the ice creaks every 0.8 s and thin lines open at his feet.
 - Under 6 cm it cracks loudly and long lines run out. 1.2 s later a hole 2 m wide opens.
-- If he turns back at the crack he stays dry. If he does not, he swims.
-- The hole stays. The save keeps it by design (saving and loading a hole: not tested).
+- If he turns back at the crack at once he stays dry. If he walks on, he swims.
+- He always hears a creak before the crack, also when he steps onto ice already under 6 cm.
 
 ## The numbers (all stand-ins, for the director)
 | what | now | where |
@@ -19,47 +26,66 @@ Branch `survival/ice-crack-1`. Game code 729dfe0b8. All runs in batch mode, `err
 | hole | 2 m | `iceHoleM` |
 | creak every | 0.8 s | `iceCreakS` |
 | on/off | on | `thinIce` |
+| a creak comes this long before a crack, at least | 0.3 s | a constant in `ThinIce.cs`, not in the settings |
 
-They are read from this one place. They have no live panel rows yet.
+They have no live panel rows yet.
 
 ## Results
 | gate | seed 1 | seed 2 | file |
 |---|---|---|---|
-| thin ice | PASS | PASS | `ice_seed1/2_729dfe0b8.txt` |
-| swimming and climbing out, ice breaking | PASS | PASS | `swim_seed1/2_729dfe0b8.txt` |
-| long walk to sleeper 1 | he froze (below) | not run | `walk_known/blind_729dfe0b8.txt` |
+| thin ice | PASS, 24 checks | PASS, 24 checks | `ice_seed1/2_88bbb87f0.txt` |
+| swimming and climbing out, ice breaking | PASS, 91 | PASS, 42 | `swim_seed1/2_88bbb87f0.txt` |
 
-FORCED in the ice and swim gates: noon, every start place, warmth 100 at each start, no patrol, 30 frames a game second. Health is never held.
+FORCED in both: noon, every start place, warmth 100 at each start, no patrol, 30 frames a game second. Health is never held. Cases 5 and 6 also FORCE `thinIce` off for a time.
 
-## How far the ice carries him past the drawn ice
-Six places a seed, from the ground's heights in 1 cm steps.
+| at the crack | seed 1 | seed 2 |
+|---|---|---|
+| ice at the first creak | 7.4 cm | 6.8 cm |
+| ice at the crack | 6.0 cm | 5.9 cm |
+| creak to crack | 1.2 s | 0.3 s |
+| crack to break | 1.2 s | 1.2 s |
+| he stands inside the drawn edge | 58 cm | 46 cm |
 
-| seed | cm past the drawn edge |
-|---|---|
-| 1 | 23, 24, 26, 24, 25, 27 |
-| 2 | 27, 24, **173**, 24, 24, 27 |
+## The mends
+**1. Ice carried him where none was drawn.** The rule now ends the ice where the drawn mesh goes under the water sheet. It is a rule for every edge, nothing by hand.
 
-- The usual gap is about 25 cm: less than one step.
-- The 173 cm edge is on seed 2 at (-115.7, 38.2): it carries to 4.10 m along and is drawn to 2.37 m. There he would walk 1.7 m on what looks like water. Not mended; found on one of twelve places, so there are others.
-- At the crack he stands 58 cm (seed 1) and 60 cm (seed 2) inside the drawn edge, his feet 5 cm over the water. These are the ground's heights, not a measure of the picture.
+| | 729dfe0b8 | 88bbb87f0 |
+|---|---|---|
+| seed 1, six edges | 23 to 27 cm past | 0 cm |
+| seed 2, five edges | 24 to 27 cm past | 0 cm |
+| seed 2 at (-115.7, 38.2) | 173 cm past | 0 cm |
 
-## The long walk (cw30, seed 1), FORCED noon
+- The 173 cm was mostly my measure. The ice there is a narrow tongue that is drawn; I had measured a smoothed height, not the mesh. The old rule was really about 33 cm past at that place.
+- Every 10 cm within 45 m of the start place: no ice is drawn at 1102 points (seed 1) and 1490 (seed 2) that the old rule let carry him. Now 0 of them do, by the rule and by the collider.
+- What is left: his body is wider than a point. With the breaking FORCED off he can stand with his middle 17 to 36 cm past the edge before he falls. The same is true at any edge.
+
+**2. Silent before the crack.** FORCED onto ice already under 6 cm: a creak after 0.03 s, the crack 0.3 s after it, the break 1.2 s after that, on both seeds. So the break comes 0.3 s later there than before. (The gate prints "-1.0 cm" on that line because it reads the ice after the break.)
+
+**3. "0 failed" but DEAD.** The long walk gate prints the check count on its own line, and the last line says how the run ended.
+
+**Red on the way, on 0a32c4f33** (`ice_seed2_0a32c4f33.txt`, `swim_seed1_0a32c4f33.txt`):
+- Seed 2, turned back at the crack and got wet: my mend made the crack one frame late. Mended in the game code.
+- Seed 1, two swims ended "wading": he stood on the bank's edge, but the gate had stopped walking while a crack was still running and the ice opened beside him. The gate now walks on until the crack is over. The check itself is the same.
+
+## The long walks (seed 1, FORCED noon, 729dfe0b8), facts only, no verdict
 | | goes round ice that would break | walks straight onto it |
 |---|---|---|
-| ice | 7 creaks, 1 crack, 1 break | **0 creaks**, 5 cracks, 5 breaks |
+| ice | 7 creaks, 1 crack, 1 break | 0 creaks, 5 cracks, 5 breaks |
 | wettest | 0.00 | 0.39 |
 | deepest water | 0.00 m | 0.47 m |
 | stuck | 4 times, on the slope after the river | 0 |
 | end | froze after 390 s, 5 m from the sleeper | froze after 245 s, 11 m from it |
 
-- **Neither walk reaches the sleeper alive.** The gate prints this as DEAD with 0 failed checks, so do not read it as a pass.
-- Before the thin ice it arrived after 230 s with warmth 11 (2faa7f103's page numbers, one run). Each case here is one run too.
-- In the straight walk the ice never creaked first: these river strips are already under 6 cm where he steps on. There his only warning is the crack, 1.2 s before the break. The Lead's order asked for a crack and then a break, so this follows it; "creak first" is true only where the ice thins slowly.
-- The dry walk still froze, and it also spent about 150 s on one slope and got stuck there. So this does not show what the thin ice alone costs a player.
+- One run each. Files `walk_known/blind_729dfe0b8.txt`; their last lines still read as before mend 3.
+- The 0 creaks are what mend 2 is for.
 
-## Limits
-- Only he breaks ice. Machines, sledges and logs do not.
-- Weight is not counted: a full pack, a landing or snow on the ice change nothing.
-- Holes never freeze over.
-- The sounds play, but nobody has listened to them.
-- Batch only; no window run.
+## Stills (88bbb87f0, FORCED as above)
+| still | when |
+|---|---|
+| `ice_seed1/2_4_creak_start_view` | standing on ice in the warning band |
+| `ice_seed1/2_1_crack_start_view` | 0.67 s after the crack, before the break; he let go of W |
+| `ice_seed1/2_1_crack_looking_down` | 1.10 s after the crack, before the break |
+| `ice_seed1/2_1_hole` | 1.5 s after the break, he swims |
+| `ice_seed1/2_2_got_off` | turned back at the crack, dry |
+
+The line drawn on the pictures is cut after its first sentence. Not on the crack stills, and also FORCED: he lets go of W at the crack.
