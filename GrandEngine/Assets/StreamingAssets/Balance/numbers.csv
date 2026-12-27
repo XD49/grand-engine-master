@@ -104,6 +104,15 @@ patrol.notice_s,1.5,seconds it stops and turns before it attacks (OWN-JOB-1 Lead
 patrol.lose_s,10,seconds unseen before it goes back to its job (OWN-JOB-1 Lead stand-in; director tunes),1,120
 patrol.hear_shot_m,60,m a shot is heard (OWN-JOB-1 Lead stand-in; director tunes),0,500
 patrol.look_s,6,seconds it looks round where a shot was (OWN-JOB-1 Lead stand-in; director tunes),0,120
+patrol.fire_strength,1,how strong a burning fire draws them; the stronger thing wins (OWN-JOB-1 Lead stand-in; director tunes),0,10
+patrol.shot_strength,2,how strong a shot draws them; the stronger thing wins (OWN-JOB-1 Lead stand-in; director tunes),0,10
+patrol.shot_valid_s,10,seconds a shot can still be noticed (OWN-JOB-1 Lead stand-in; director tunes),0.1,600
+patrol.shot_near_m,3,m from the shot's place they walk up to (OWN-JOB-1 Lead stand-in; director tunes),0,60
+patrol.shot_search_m,15,m round the shot's place they search (OWN-JOB-1 Lead stand-in; director tunes),3,60
+patrol.shot_search_min,3,places searched round a shot at least (OWN-JOB-1 Lead stand-in; director tunes),1,8
+patrol.shot_search_max,5,places searched round a shot at most (OWN-JOB-1 Lead stand-in; director tunes),1,8
+patrol.shot_search_look_s,6,seconds it looks round at each place of a shot search (OWN-JOB-1 Lead stand-in; director tunes),0,60
+patrol.shot_visit_s,60,seconds a shot search lasts at most (OWN-JOB-1 Lead stand-in; director tunes),5,600
 patrol.fire_see_m,60,m a burning fire draws a fire watcher (OWN-JOB-1 Lead stand-in; director tunes),0,500
 patrol.fire_near_m,3,m a fire watcher walks up to the fire (OWN-JOB-1 Lead stand-in; director tunes),1,60
 patrol.fire_look_s,4,seconds a fire watcher looks at the fire (OWN-JOB-1 Lead stand-in; director tunes),0,600

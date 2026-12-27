@@ -553,7 +553,7 @@ namespace GE.Survival.CrashWatch
             fedWas = fire.Fed; handsWere.Clear(); handsWere.AddRange(fire.Hands); EaseTick(); HearthTick(); CatchTick();
         }
         readonly Dictionary<WoodPiece, (float t, Vector3 at, Vector3 last)> freed = new Dictionary<WoodPiece, (float, Vector3, Vector3)>(); readonly List<WoodPiece> freedDone = new List<WoodPiece>(); public int FreedN { get; private set; } public int FreedUnder { get; private set; } public int FreedOff { get; private set; }
-        bool NearFire(Vector3 at, float m, out string name) { name = ""; float bd = m; if (HullNightLaid && Flat(at - HullFireAt).magnitude < bd) { bd = Flat(at - HullFireAt).magnitude; name = "the hull fire"; } for (int i = 0; i < FirePoints.Count; i++) { float d = Flat(FirePoints[i] - at).magnitude; if (d < bd) { bd = d; name = FireName(i); } } return name != ""; }
+        public bool NearFire(Vector3 at, float m, out string name) { name = ""; float bd = m; if (HullNightLaid && Flat(at - HullFireAt).magnitude < bd) { bd = Flat(at - HullFireAt).magnitude; name = "the hull fire"; } for (int i = 0; i < FirePoints.Count; i++) { float d = Flat(FirePoints[i] - at).magnitude; if (d < bd) { bd = d; name = FireName(i); } } return name != ""; }
         void FreeTick()
         {
             if (freed.Count == 0) return; freedDone.Clear(); var keys = new List<WoodPiece>(freed.Keys);
@@ -688,7 +688,7 @@ namespace GE.Survival.CrashWatch
         public bool ProbeLay(WoodPiece p, Vector3 aim) { if (S.freeFedWood) { fire.PlaceAt(p, aim, p.B - p.A); freed[p] = (Time.time, p.Mid, p.Mid); catchWait[p] = Time.time; return true; } probeAim = aim; var sw = System.Diagnostics.Stopwatch.StartNew(); int tc = topCalls; bool ok = LayOnFire(p); sw.Stop(); Debug.Log($"CW feed: {sw.Elapsed.TotalMilliseconds:0.0} ms to work out the resting place of 1 fed piece(s) (the bot's lay): {topCalls - tc} reads of the drawn crash model's faces, {hotSegs.Count} hot parts near"); probeAim = null; catchWait[p] = Time.time; return ok; }
         // CW-20 (Lead 12-23, "every action answers"): cold wood he put by a crash fire that will not catch says so. The rule itself is the fire's:
         // fresh wood on a flame or an ember catches; a fire with no ember left is dead and needs a flame brought to it
-        readonly Dictionary<WoodPiece, float> catchWait = new Dictionary<WoodPiece, float>(); readonly List<WoodPiece> catchDone = new List<WoodPiece>(); public string CatchSaid { get; private set; } = "";
+        readonly Dictionary<WoodPiece, float> catchWait = new Dictionary<WoodPiece, float>(); readonly List<WoodPiece> catchDone = new List<WoodPiece>(); readonly Dictionary<WoodPiece, (Vector3 at, float t)> catchRest = new Dictionary<WoodPiece, (Vector3, float)>(); public string CatchSaid { get; private set; } = "";
         void CatchTick()
         {
             if (catchWait.Count == 0) return; catchDone.Clear();
@@ -697,13 +697,15 @@ namespace GE.Survival.CrashWatch
                 var p = kv.Key; float t = Time.time - kv.Value; if (p == fire.Dragged || fire.Hands.Contains(p) || !fire.W.Pieces.Contains(p) || t > 120f) { catchDone.Add(p); continue; } if (p.Held && t < 3f) continue; /* still falling: the hold counts it as held until it rests; on hard ground it can creep for many seconds, so he is answered after 3 */
                 if (p.AnyHot) { catchDone.Add(p); if (t > 3f) Told($"the {p.Name} caught"); continue; }
                 if (t < 1.2f) continue; // it comes to rest first
+                // the 'will not catch' fault (the director's play 12-28: 22 of 80 pieces told so, many 4 to 6 cm from hot wood): free wood was judged 1.2 s after he let go, still rolling. It is judged once it has lain still (1 cm) for 2 s
+                if (!catchRest.TryGetValue(p, out var cr) || (p.Mid - cr.at).magnitude > 0.01f) { catchRest[p] = (p.Mid, Time.time); continue; } if (Time.time - cr.t < 2f) continue;
                 float gap = 9f, place = 9f; foreach (var o in fire.W.Pieces) { if (o == p || o.Held || !o.AnyHot) continue; for (int i = 0; i < o.S.Length; i++) { if (o.S[i].S != SegState.Burning && o.S[i].S != SegState.Ember) continue; WoodFire.SegEnds(o, i, out var a, out var b); WoodFire.Closest(a, b, p.A, p.B, out var c1, out var c2); gap = Mathf.Min(gap, Mathf.Max(0f, (c2 - c1).magnitude - o.R - p.R)); } }
                 if (gap <= fire.W.Set.contactGapM) { if (t < S.noCatchSayS) continue; catchDone.Add(p); if (Flat(p.Mid - one.Valley.Player.transform.position).magnitude < 8f) Told($"the {p.Name} has not caught: it needs a flame"); continue; }
                 void Near(Vector3 f) { WoodFire.Closest(p.A, p.B, f, f + Vector3.up * 0.01f, out var e1, out _); place = Mathf.Min(place, Flat(e1 - f).magnitude); }
                 for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++) if (FireWood[i].Count > 0) Near(FirePoints[i]); if (HullNightLaid) Near(HullFireAt);
-                Debug.Log($"CW wood: the {p.Name} at rest cold, {gap:0.00} m from hot wood, {place:0.00} m from a crash fire's middle"); catchDone.Add(p); if (gap <= S.feedOnM) Told($"the {p.Name} lies beside the fire: it will not catch there"); else if (place <= S.feedOnM) Told($"the fire is out: the {p.Name} will not catch, it needs a flame");
+                Debug.Log($"CW wood: the {p.Name} at rest cold ({t:0.0} s after he let go, still for 2 s), {gap:0.00} m from hot wood, {place:0.00} m from a crash fire's middle"); catchDone.Add(p); if (gap <= S.feedOnM) Told($"the {p.Name} lies beside the fire: it will not catch there"); else if (place <= S.feedOnM) Told($"the fire is out: the {p.Name} will not catch, it needs a flame");
             }
-            foreach (var p in catchDone) catchWait.Remove(p);
+            foreach (var p in catchDone) { catchWait.Remove(p); catchRest.Remove(p); }
         }
         void Told(string m) { CatchSaid = m; fire.Say(m, 5f); Debug.Log($"CW told (clock {(one && one.Clock != null ? one.Clock.T : -1f):0}): {m}"); }
         // NIGHT-DEATH-2 (Lead 12-28, logging only): what each fire near him does. Every 10 s a line for the hull fire and for every crash fire within 15 m of him; a line the second a fire's
