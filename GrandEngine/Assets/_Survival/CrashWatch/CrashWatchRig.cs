@@ -693,6 +693,7 @@ namespace GE.Survival.CrashWatch
             }
             Debug.Log($"CW wood under: {under} of {n} pieces of start wood have a drawn face of the crash model over their top" + (under == 0 ? "" : ":" + o));
         }
+        GE.Survival.Camp.WindShelter feltWs;
         public string FireNameOf(Vector3 at)
         {
             string n = "a fire he made"; float best = 1.5f; if (HullNightLaid && Flat(at - HullFireAt).magnitude < best) { best = Flat(at - HullFireAt).magnitude; n = "hull fire"; }
@@ -715,6 +716,11 @@ namespace GE.Survival.CrashWatch
             if (HullNightLaid) One("hull fire", HullFireAt);
             for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++) if (FireWood[i].Count > 0) One(i < FireNames.Count ? FireNames[i] : "F?", FirePoints[i]);
             if (ten && line != "") Debug.Log($"CW fire log (clock {clock:0}):" + line);
+            if (ten && one && one.Snow && one.Snow.Weather != null && T && T.Player)
+            { // WARMTH-SWING-1 (Lead 12-28, logging only): every number the felt number is made of, where he stands
+                var rd = one.Snow.Now; if (!feltWs) feltWs = FindAnyObjectByType<GE.Survival.Camp.WindShelter>(); var wk = T.Player.GetComponent<Core.Walker>(); var pp = T.Player.transform.position;
+                Debug.Log($"CW felt log (clock {clock:0}): he at ({pp.x:0.0}, {pp.z:0.0}) feels {rd.FeltC:0.0} C = air {rd.AirC:0.0} - wind chill {rd.ChillC:0.0} + fire heat {rd.HeatC:0.0} + clothes {rd.ClothesC:0.0} - wet {rd.WetC:0.0}; the weather's open wind {one.Snow.Weather.WindMs:0.0} m/s (its own added part {one.Snow.Weather.WindAdd:0.0}), the zone's night wind now {ZoneWindNow:0.0} m/s (zone share {ZoneShare:0.00}, on {ZoneWindOn}), the wind at his body {rd.WindMs:0.0} m/s, his shelter {rd.Shelter:0.00}; the fire heat's share kept in the wind {(feltWs ? feltWs.KeepNow : -1f):0.00}{(feltWs && feltWs.RawHeat(pp + Vector3.up * 1.2f) is float raw ? $" (before the wind {raw:0.0} C)" : "")}; wet {(wk ? wk.Wet : 0f):0.00}; phase {(ns ? ns.Phase : "?")}");
+            }
             foreach (var p in hearth.Keys) if (!fedLog.ContainsKey(p)) { if (HullFireWood.Contains(p)) { fedLog[p] = float.MaxValue; continue; } fedLog[p] = Time.time; string fn = FireNameOf(p.Mid); FireRead(p.Mid, out int fs, out float fk); Debug.Log($"CW fire log (clock {clock:0}): FED the {p.Name}, {p.Cm:0.0} cm x {p.Len:0.00} m, water {p.Wet * 100f:0} % of its wood, {(p.AnyHot ? "already hot" : "cold")}, at ({p.Mid.x:0.0}, {p.Mid.z:0.0}), {Flat(p.Mid - HullFireAt).magnitude:0.0} m from the hull fire's place; laid on: {fn}, which then had {(fs == 2 ? "FLAMES" : fs == 1 ? "EMBERS only" : "NOTHING HOT")} ({fk:0.0} kW with this piece)"); }
             fedDone.Clear();
             foreach (var kv in fedLog)
