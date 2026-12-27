@@ -1,0 +1,108 @@
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === WATER-1 step B, his own body, seed 1 ===
+CWPROBE   ok   the world, his body and the sleepers are up
+CWPROBE   FORCED in the whole run: no patrol comes; the clock at 12:00; every start place; warmth and strength back to 100 at every start (never held); 30 frames a game second
+CWPROBE   the numbers: strength 1/s, under 12.5 health/s at 0.4 m/s, wet from 0.28, flow 14 x root of the slope (0.3 to 3), edge 0.3, push at the waist 0.5, swept at 1 m/s after 1 s, lets go after 0.7 s, logs 0.9, safe ice 2 s; his height 1.8
+CWPROBE   the lake at (27, 52) is 4.45 m deep; nearest edge 1.5 m, nearest land 12.0 m; waist-deep place (23.0, 0.0, 41.0), below the knee (12.5, 0.0, 45.5), thigh (23.0, 0.0, 38.0)
+CWPROBE   ok   the lake is deep and has a bank
+CWPROBE   0: the lake's own flow where he starts 0.08 m/s; within 14 m, 229 of 259 places deeper than 1 m move (at most 0.99 m/s): the river's flow dies out over 12 m from its mouth
+CWPROBE   ok   0: the lake is still away from the river's mouth
+CWPROBE   FORCED until part 9: the water stands still but where a line names a flow
+CWPROBE   1: walked in from the bank: wet 0.15 at the most below the knee, 1.00 two frames after the water at his place was deeper than that (his feet were 0.07 m under its surface then, the limit is 0.50 m); before that he stood 0.10 s on the steep edge over deeper water with his feet at the surface or above it, not soaked yet
+CWPROBE   ok   1: past the knee he is soaked at once, below it not yet
+CWPROBE   13: he swims the way with the most deep water before him: 15.0 m
+CWPROBE   13: keeping still 6 s: state Swim, treading to swimming 0.00, lift 0.00 m; his head (the bone) 0.18 m over the water, at the lowest 0.18; the most a limb moved in a frame 4 cm (RightFoot in Swim, swim pose 1.00)
+CWPROBE   13: W for 4 s: state Swim, treading to swimming 1.00, lift 0.65 m; his head (the bone) 0.20 m over the water, at the lowest 0.17; the most a limb moved in a frame 15 cm (RightHand in Swim, swim pose 1.00)
+CWPROBE   13: let go, 2 s: state Swim, treading to swimming 0.00, lift 0.00 m; his head (the bone) 0.19 m over the water, at the lowest 0.19; the most a limb moved in a frame 10 cm (LeftFoot in Swim, swim pose 1.00)
+CWPROBE   13: S for 3 s: state Swim, treading to swimming 1.00, lift 0.65 m; his head (the bone) 0.19 m over the water, at the lowest 0.19; the most a limb moved in a frame 16 cm (LeftHand in Swim, swim pose 1.00)
+CWPROBE   13: on S he turned 180 deg round and swims the way he goes; hips over the water treading -0.30 m, swimming on 0.03 m
+CWPROBE   ok   13: he treads water keeping still, swims on when he moves, and faces the way he swims; his head stays over the water
+CWPROBE   ok   13: no hand, foot or head jumps between them (under 25 cm in a frame of 1/30 s)
+CWPROBE   13: walked in: state Swim, treading to swimming 1.00, lift 0.65 m; his head (the bone) 0.21 m over the water, at the lowest 0.08; the most a limb moved in a frame 24 cm (LeftFoot in Swim, swim pose 1.00)
+CWPROBE   13: and out on the bank (1 climbs): state Move, treading to swimming 0.92, lift 0.00 m; his head (the bone) 0.25 m over the water, at the lowest 0.15; the most a limb moved in a frame 18 cm (RightHand in Swim, swim pose 1.00), the lift left 0.00 m
+CWPROBE   ok   13: in the water the swim pose, out of it none is left
+CWPROBE   ok   13: into the water and out of it no limb jumps (under 35 cm in a frame)
+CWPROBE   13: the control, clips switched off: state Idle, lift 0.00
+CWPROBE   ok   13: with the switch off no swim pose shows
+CWPROBE   14: FORCED: a stick laid afloat 1.1 m before him, under his crosshair True/True, he swims True: a press of F takes 0, F held 1.2 s takes 0, it still floats there True; the control: the gather itself, called past the key, takes 1
+CWPROBE   ok   14: swimming, F takes nothing, pressed or held
+CWPROBE   ok   14: the control: the same stick could be taken, so it is the rule that refuses
+CWPROBE   2: strength lost 1.00/s keeping still for 10 s, 1.00/s swimming for 6 s (still in the water True)
+CWPROBE   ok   2: it costs 1 a second, moving or not
+CWPROBE   2: standing past the waist (1.15 m, swimming False) for 6 s: strength 50 -> 50.0
+CWPROBE   ok   2: nothing comes back past the waist, nothing is lost standing
+CWPROBE   2: the same at the thigh (0.79 m): 50 -> 76.0
+CWPROBE   ok   2: at the thigh it comes back as on land
+CWPROBE   8: at the thigh 0 jumps, 0 dodges; below the knee (0.42 m) 1 jump
+CWPROBE   ok   8: no jump and no dodge past the knee; below it he jumps
+CWPROBE   4: on the bank the rifle is out (True) and fires (43 -> 39), a reload is begun (True); FORCED into the lake: swims True, the rifle on his back True, the reload dropped True (1); the mouse pressed, 4 s later 39 in it, 1 magazines in the pack (were 1)
+CWPROBE   ok   4: swimming: on his back, no shot, the reload dropped and no round or magazine lost
+CWPROBE   4: on the bank again: out True, 39 -> 35
+CWPROBE   ok   4: out of the water it is in his hands and fires
+CWPROBE   5: FORCED: a dry stick is laid beside him and taken into his hands: True
+CWPROBE   5: wood, W into the lake: in his hands or pack True; stopped at 0.90 m (he looks at least 0.35 m ahead: the step that would be over 1.30 m stops him), let go 0.67 s later ('he pushed on at the chest'), then swims True
+CWPROBE   ok   5: with wood he stops before the water is over his chest (0.90 m here), and pushing on for 0.7 s lets it go
+CWPROBE   5: the stick: in his hands False; it lies at (21.9, 42.8)  0.2 m from him; afloat True, wet 0.60
+CWPROBE   ok   5: the wood he let go of floats beside him, soaked
+CWPROBE   5: FORCED: the first sleeper's core is given to him, 1 in the pack
+CWPROBE   5: the core, W into the lake: in his hands or pack True; stopped at 0.90 m (he looks at least 0.35 m ahead: the step that would be over 1.30 m stops him), let go 0.67 s later ('he pushed on at the chest'), then swims True
+CWPROBE   ok   5: with the core he stops before the water is over his chest (0.90 m here), and pushing on for 0.7 s lets it go
+CWPROBE   5: the core: out of the pack True, seen True, afloat True, 0.02 m over the water, 0.8 m from him
+CWPROBE   ok   5: the core floats low and is not in the pack
+CWPROBE   5: FORCED: a dry stick is laid beside him and taken into his hands: True
+CWPROBE   5: wood, FORCED: dropped into deep water: had it True; swims True, let go ('he fell in') 1
+CWPROBE   ok   5: fallen in, he lets go of wood at once
+CWPROBE   5: the stick: in his hands False; it lies at (26.3, 52.2)  0.7 m from him; afloat True, wet 0.60
+CWPROBE   ok   5: the wood he let go of floats beside him, soaked
+CWPROBE   5: FORCED: the first sleeper's core is given to him, 1 in the pack
+CWPROBE   5: the core, FORCED: dropped into deep water: had it True; swims True, let go ('he fell in') 1
+CWPROBE   ok   5: fallen in, he lets go of the core at once
+CWPROBE   5: the core: out of the pack True, seen True, afloat True, 0.02 m over the water, 0.0 m from him
+CWPROBE   ok   5: the core floats low and is not in the pack
+CWPROBE   6: FORCED flow 0.8 m/s east, no key, below the knee (0.42 m): moved 0.00 m/s, the rule says 0.00; swept False
+CWPROBE   ok   6: the push below the knee is none
+CWPROBE   6: FORCED flow 0.8 m/s east, no key, past the waist (1.15 m): moved 0.62 m/s, the rule says 0.61; swept False
+CWPROBE   ok   6: the push past the waist
+CWPROBE   6: FORCED flow 0.8 m/s east, no key, swimming (4.51 m): moved 0.80 m/s, the rule says 0.80; swept False
+CWPROBE   ok   6: the push when he swims is the whole flow
+CWPROBE   6: FORCED flow 1.5 m/s toward the bank, he stands past the waist: swept after 1.00 s (swims True); carried in to 0.51 m, then he stands True in 0.50 m
+CWPROBE   ok   6: past the waist fast water takes him off his feet after 1 s
+CWPROBE   ok   6: he finds his feet below the knee
+CWPROBE   ok   6: the core is still where it was let go
+CWPROBE   6: the core in FORCED 0.8 m/s: afloat True, 0.74 m/s
+CWPROBE   ok   6: the core goes with the current at 0.9 of it
+CWPROBE   12: FORCED 0.8 m/s: a burning stick 0.74 m/s, afloat True, burned True -> False (3 parts put out), wet 0.60; a split log 0.74 m/s, afloat True, its middle -0.02 m from the surface; a bundle with a magazine 0.17 m/s, -4.2 m from the surface; a bundle of reeds 0.74 m/s
+CWPROBE   ok   12: wood floats and goes at 0.9 of the flow
+CWPROBE   ok   12: fire goes out in the water, the wood is soaked
+CWPROBE   ok   12: metal lies on the bed and rolls at 0.2 of it; reeds float at 0.9
+CWPROBE   12: the log stops after 18 s, at (13.5, 53.2), in 0.13 m of water, afloat True
+CWPROBE   ok   12: it stops at the edge and does not go under the ice
+CWPROBE   12: a small machine put into the lake: dark True (1); its body 0.58 m/s, -0.38 m from the surface, 3.1 s old (it is gone after 8 s, as on land)
+CWPROBE   ok   12: a small machine goes dark in the water, and its body floats off at 0.7 of the flow
+CWPROBE   12: 10 small machines on the bank 6 m from the water, he swims True, 15 s: the deepest any stood 0.21 m, the nearest to him 11.6 m, gone dark 0, alive 10; steps into the water refused 3493
+CWPROBE   ok   12: the water is a wall to them: none walks in
+CWPROBE   7: he swims 90 degrees from north, the floe begins after 1.5 m
+CWPROBE   7: FORCED ice 5.5 cm (1652 points; the land's own was 5.9 cm where he came out, 6.6 cm half a metre on, 7.4 cm a metre on), the rule as built (2.0 s): out over the edge True at (29.1, 52.0), 2.1 m on his way and 0.0 m to the side of it, began at (27.0, 52.0), 1 climbs, stands on 5.5 cm; the first crack 2.30 s after he stood
+CWPROBE   7: FORCED: he is back in the lake, then the ice the first leg broke (12 points) is laid again, 5.5 cm; a second later 0 points are open, 0 breaks
+CWPROBE   7: FORCED ice 5.5 cm (1652 points; the land's own was 5.9 cm where he came out, 6.6 cm half a metre on, 7.4 cm a metre on), FORCED: the rule off (0 s): out over the edge True at (29.1, 52.0), 2.1 m on his way and 0.0 m to the side of it, began at (27.0, 52.0), 1 climbs, stands on 5.5 cm; the first crack 0.30 s after he stood
+CWPROBE   ok   7: thin ice he has just climbed onto holds for 2 s, and cracks then
+CWPROBE   ok   7: with the rule off the same ice cracks at once: it is the rule that held it
+CWPROBE   3: FORCED strength 0.5, 1.9 m from an edge: under True; 13.3 health lost in the first second (the cold's own beside it); his head at the lowest -0.15 m; W at the edge: out True after 3.7 s, health 58, 5 s later strength 7; under the ice in 0 frames, the camera under in 0
+CWPROBE   ok   3: no strength: his head goes under and he loses 12.5 health a second
+CWPROBE   ok   3: he still gets out over the edge, never under the ice, the camera never under
+CWPROBE   ok   3: out of the water his strength comes back
+CWPROBE   10: seed 1, metres of running water by depth: to the knee (0.00 m on): open 175 m, of it 161 m at 1.0 m/s or more; under ice 4679 m | knee to waist (0.50 m on): open 145 m, of it 145 m at 1.0 m/s or more; under ice 478 m | waist to chest (0.99 m on): open 0 m, of it 0 m at 1.0 m/s or more; under ice 0 m | over the chest (1.30 m on): open 0 m, of it 0 m at 1.0 m/s or more; under ice 0 m | deepest open 0.84 m; through lakes 163 m
+CWPROBE   10: seed 1, THE LAND: the drawn water climbs more than 0.1 m down a river: 2 places, 1 of them into a lake, the worst 0.96 m: (139,35) +0.96 into a lake; (166,225) +0.24;
+CWPROBE   10: seed 2, metres of running water by depth: to the knee (0.00 m on): open 113 m, of it 80 m at 1.0 m/s or more; under ice 1350 m | knee to waist (0.50 m on): open 1335 m, of it 1279 m at 1.0 m/s or more; under ice 1192 m | waist to chest (0.99 m on): open 13 m, of it 0 m at 1.0 m/s or more; under ice 3 m | over the chest (1.30 m on): open 0 m, of it 0 m at 1.0 m/s or more; under ice 0 m | deepest open 0.99 m; through lakes 1291 m
+CWPROBE   10: seed 2, THE LAND: the drawn water climbs more than 0.1 m down a river: 10 places, 6 of them into a lake, the worst 1.80 m: (-916,-839) +1.80 into a lake; (-504,-600) +0.18; (-386,-361) +0.26; (14,261) +0.31; (-103,22) +1.60 into a lake; (62,338) +0.24; (61,336) +1.27 into a lake; (694,625) +1.09 into a lake; (188,330) +1.07 into a lake; (143,298) +1.15 into a lake;
+CWPROBE   10: seed 3, metres of running water by depth: to the knee (0.00 m on): open 148 m, of it 135 m at 1.0 m/s or more; under ice 2479 m | knee to waist (0.50 m on): open 657 m, of it 629 m at 1.0 m/s or more; under ice 1574 m | waist to chest (0.99 m on): open 0 m, of it 0 m at 1.0 m/s or more; under ice 0 m | over the chest (1.30 m on): open 0 m, of it 0 m at 1.0 m/s or more; under ice 0 m | deepest open 0.87 m; through lakes 539 m
+CWPROBE   10: seed 3, THE LAND: the drawn water climbs more than 0.1 m down a river: 3 places, 3 of them into a lake, the worst 1.67 m: (-536,-777) +1.06 into a lake; (842,83) +1.67 into a lake; (935,6) +1.67 into a lake;
+CWPROBE   9: the nearest open river (no lake) 0.6 m deep or more: (-812, -839), 1085 m from the crash, 0.76 m by the map, 0.77 m under him; flow 1.98 m/s toward (-0.68, 0.74); no key for 3 s: moved 1.65 m toward (-0.76, 0.65); swept False, swims False
+CWPROBE   9: the water's level here -56.60, 15 m down the flow -56.71
+CWPROBE   9: down its own line: line 4: (-808,-856) -56.33 slope 0.018; (-808,-852) -56.38 slope 0.019; (-808,-849) -56.43 slope 0.019; (-808,-846) -56.47 slope 0.019; (-809,-844) -56.52 slope 0.019; (-810,-841) -56.58 slope 0.019; HERE (-812,-839) -56.60 slope 0.020; (-814,-838) -56.63 slope 0.021; (-816,-837) -56.69 slope 0.022; (-818,-836) -56.77 slope 0.022; (-821,-835) -56.80 slope 0.023; (-823,-835) -56.84 slope 0.024; (-826,-835) -56.90 slope 0.025; (-829,-835) -56.95 slope 0.025; (-832,-836) -56.98 slope 0.
+CWPROBE   ok   9: a real river flows, and downhill along its line
+CWPROBE   11: FORCED strength 0.2 in the middle of the lake: dead 8.0 s after he went under, cause 'you drowned'
+CWPROBE   ok   11: he drowns in about 8 s from full health
+CWPROBE   the gate's own: W pressed again 0 times
+CWPROBE RESULT cwSwimB seed 1: PASS
+CWPROBE seed 1 done, exit 0
