@@ -25,9 +25,10 @@ Weak points first.
 | 0.4 m, 90 / 270 | 1.44 / 1.44 | 1.85 / 1.85 | 1.92 / 1.85 |
 | 0.4 m, 135 / 180 / 225 | 1.09 / 0.66 / 1.09 | 1.09 / 0.66 / 1.09 | 1.22 / 0.66 / 0.49 |
 
-- **Under the lip (0.9 m) the whole cost is the wide ball.** With the thin ball the camera says a roof in 0 of 150 frames at all 8 turns and stands as with the rule off, to the centimetre. So there the close camera comes from the 0.2 m ball touching the lip, not from holding the arm under the roof.
+- **Under the lip (0.9 m) the whole cost is the wide ball.** With the thin ball the camera says a roof in 0 of 150 frames at all 8 turns and stands as with the rule off, to the centimetre. So there the close camera comes from the 0.2 m ball touching the lip, not from holding the arm under the roof. **That holds for the five turns facing or sideways to the rock. At 135 and 225 deg the wide ball keeps the camera farther off, not nearer: 1.78 m, against 1.64 and 0.96 m thin (the Checker's note 2).** So the wide ball is not only a cost under the lip.
 - **Under the overhang itself (0.4 m) the cost is holding the arm.** The roof is felt with either ball (150 of 150 frames). Facing the rock (0 deg) the arm is 0.35 m thin and 0.50 m wide against 1.85 m free; at 45 and 315 deg it is 0.95 m thin, shorter than wide (1.25 m). Only at 90 and 270 deg does the thin ball free the arm (1.85 m).
 - **No wall between his head and the camera in any of the 48 readings** of this run.
+- **A third effect, not run (the Checker's note 1, a reading of the code):** `roomKeepIn` off also stops the camera choosing his other shoulder (`FollowCameraClip.cs` lines 304 and 324). That may be why the thin ball and the rule off still differ under the overhang (1.85 against 1.92 m at 90 deg, 1.09 against 0.49 m at 225 deg). No run parts it.
 - So the two effects fall on two places: the ball's width decides under the lip, the held arm decides under the overhang. A mend of one leaves the other.
 
 ### Round 9 (27 December): the still of the bad aim turn, the roof rule's arm printed, a count of closed sides. No rule of the camera changed; no proposal yet.
