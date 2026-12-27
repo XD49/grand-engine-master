@@ -127,7 +127,7 @@ namespace GE.Survival.FireScene
         // a frozen page as floats: version, frozen-at (two floats), clock, counts; each piece: kind (length + chars), cm, length,
         // A, B, id, segments (19 numbers each); each fire: where, kW, wood kg, wetness
         const int WoodFormat = 1, SegFloats = 19;
-        static float[] Encode(FrozenPage f)
+        internal static float[] Encode(FrozenPage f)
         {
             var a = new List<float> { WoodFormat, (float)f.FrozenAt, (float)(f.FrozenAt - (float)f.FrozenAt), f.ClockT, f.Pieces.Count, f.Fires.Count };
             foreach (var p in f.Pieces)
@@ -144,7 +144,7 @@ namespace GE.Survival.FireScene
             foreach (var r in f.Fires) { a.Add(r.At.x); a.Add(r.At.y); a.Add(r.At.z); a.Add(r.Kw); a.Add(r.WoodKg); a.Add(r.Wet); }
             return a.ToArray();
         }
-        FrozenPage Decode(float[] a)
+        internal FrozenPage Decode(float[] a)
         {
             int i = 0; float N() => a[i++];
             if ((int)N() != WoodFormat) { Debug.LogWarning("WOOD a saved page's wood is of another format: left out"); return new FrozenPage(); }
