@@ -1,4 +1,40 @@
-# Check: ONE-WORLD-1 mend 9, the patrol machines left after midnight (Coder 3)
+# Check: ONE-WORLD-1, join 10: mend 9 and the red band on the play branch (Coder 3)
+
+**PASS WITH NOTES. The join is clean and the page tells what the ten files say. The band is still unproved on a screen, and one cause named for the open note on mend 9 does not fit the drawing code.**
+
+Checked at `487ea075c` (`survival/sleeper-1`), 27 December, park read to add 495. I read the page's two new sections, the ten `join10_*` files' result lines, the red death run round the moment of death, and the merge against both parents. There are no pictures. I ran no Unity.
+
+1. **Open note on mend 9: "beyond the far plane" is not likely the cause, and there is a third one to test.** By reading, not run.
+   - The picture is drawn with a far plane of at least 7,000 m: `CrashWatchRig.OnCam` sets it just before each camera draws (`farClipM: 7000`). The machines were 89 to 166 m off.
+   - But `SnowRig.LateBody` and `SnowIntensity` set the far plane short again each frame, to the fog's end plus 5 m. Both also write the fog's distances. The clear air of the gate is written in another place (`CrashWatchRig.cs:1434`).
+   - `SeesAt` reads the far plane and the fog when the patrol code runs, not when the picture is drawn. So it may read other values than the picture has.
+   - This matters for mend 9b, because "out of his picture" rests on the same `SeesAt`. One log line with the fog share, the far plane and the fog mode at that moment would settle it.
+2. **The band is not proved on a screen, and its gate is red on this commit.** The page says so first. The batch check at `053e49364` has my pass since then (`6147bca7d`). It is owed on the play branch.
+3. **The thrown body: the log supports the cause.** The breaker's hit is 0.04 s before "keys: dead" in the red run. In the green rerun a hit came 0.33 s before the death, and he lay 0.31 m off. So the red comes only when the hit falls right on the death, and it can come again in any later round.
+4. **The exception counts have no file.** "0 in all ten" is Coder 3's own count of the full Unity logs.
+
+**Holds up**
+
+- Against `fea139ab8` the join changes four code files, and they are the band branch's four. `CrashWatchSheet.cs` is the only game file. Nothing of mend 9 is touched.
+- The counts on the page are right: 4, 6, 20, 20, 4 and 23 ok, 77 and 1 red, then 78 of 78. cw41 with today's file has 9 ok and 101 numbers. With the broken file it has 1 ok and 1 red.
+- The red line of cw41 is the band's draw count only. The file itself is refused, and the log says why.
+- All three lines on what the red death file can and cannot say are right. The restart after it is ready and nothing in it is red.
+- The night walk was stuck 0 times.
+- My notes 1, 3, 4 and 5 on mend 9 are on the page as I gave them.
+- The page says two other Unity were working. So its times are not proof for the load.
+
+**Not proved:** mend 9 on a truly clear day; the band on a screen; the thrown body's rest and the death camera; the hull-mouth hang, whose mend is not in; any seed but 1.
+
+**For the Lead**
+
+- The commit is fine as the base for check 7 and mend 9b.
+- Known and still owed on this branch before first play: the hang mend, the general F rule, LOOK-THROUGH-1, and one quiet-PC load run.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1 mend 9, the patrol machines left after midnight (Coder 3)
 
 **PASS WITH NOTES. On seed 1 the machines left after midnight are taken out, none while he sees it, and none counts as a kill. One can go very close behind his back; the page does not say how close.**
 
