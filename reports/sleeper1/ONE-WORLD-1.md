@@ -1494,3 +1494,41 @@ Numbers:
 - Loaded, not to be quoted: first black 26.1 s from the rig's first frame (scene in after 15.6 s). Whole window: 63574 frames, mean 14.2 ms, middle 12.4, 95% 25.2, 99% 45.8 ms; over 100 ms 58 frames, over 500 ms 2.
 - Two long frames: 3398 ms in minute 3 (about 23:38 on the clock, 27 m from the start) and 570 ms in minute 5. On a loaded PC; cause not read.
 Not measured: a quiet PC; his window size; the raid, the fire, the fight; seeds other than 1; longer than 15 minutes.
+
+## Memory after the load window, 12-27: a standing-still run and the walk again with counts by name (seed 1, batch)
+
+The Lead's call: the growth does NOT hold the first play (about 0.45 GB of graphics memory per km of new ground, against a 16 GB card). The mend and the unnamed 380 MB are ordered after the first play.
+The Checker's line on the load window (reports/qa/load-15/CHECK.md, PASS WITH NOTES): "0 exceptions" counts exceptions only. The probe does not count other error lines, and its PASS does not judge memory, long frames or the black.
+Probe: Editor/CwProbeQuiet.cs. Standing: -cw38 -cwQuiet15 -cwQuietStand. Walk: -cw38 -cwQuiet15. Files: load15_standing_still_seed1.txt, load15_walk_by_name_seed1.txt.
+
+Weak points:
+- About 380 MB of the walk's graphics growth has NO named owner. Held meshes grew 89 MB; the graphics driver grew 473 MB. Textures are flat and no render texture is held as an object.
+- No ceiling in MB is known. Not measured: whether the growth stops on ground he has fully walked.
+- Standing has one step I cannot explain: graphics 283 -> 348 MB between minute 1 and 2, then flat.
+- Standing, "Unity allocated" still crept 726 -> 754 MB (about 2 MB a minute). Not explained.
+- Both runs on a loaded PC (another Unity used 930 and 645 CPU s). Frame times not to be quoted. One run each. Batch, 640 x 480.
+- FORCED in both: warmth and health held. Standing only: the clock held at 20:02 (DayClock.Paused), the view still. The walk's clock ran (20:00 to about 10:00).
+- No code changed. Core/SnowPrints.cs is not Coder 3's file.
+
+Standing still, 15 minutes, start -> end:
+- Graphics driver 283 -> 349 MB (flat at 348 to 349 from minute 2). Managed 128 -> 129 MB. Unity reserved 1533 MB flat.
+- Textures 462 -> 462 (137 MB). Render textures 0 -> 0. Materials 285 -> 285. Meshes 727 -> 1047 (59 -> 64 MB).
+- The meshes that came: 301 "Snow prints x,z" tiles (+3.6 MB), 19 "Snow prints sheet" (+1.6 MB). Nothing else grew by name.
+- 0 exceptions, no hang. So no leak shows while he stands.
+
+The walk again, 15 minutes, about 1 km, start -> end:
+- Graphics driver 283 -> 756 MB; 551 and 621 MB at 5 and 10 minutes: the same as the first walk to the MB.
+- Meshes 727 -> 4780 (59 -> 148 MB). "Snow prints x,z": +3751, +54.2 MB. "Snow prints sheet": +208, +24.5 MB. "Ground": +28, +7.7 MB. "Firm": +28, +2.7 MB.
+- Game objects 5043 -> 13049: the print tiles, and sticks, twigs, wood segments and snow pads along the way.
+- 0 exceptions, no hang.
+
+By reading:
+- Ground chunks are given back when they leave the ring (Core/GroundChunks.cs:75, Hide).
+- Snow print tiles are not (Core/SnowPrints.cs:705 to 709): a tile gets its object and mesh at its first build; an emptied tile is cleared and switched off; it is destroyed only outside the map (line 93) or on Clear (line 140). Every tile ever touched stays. Ceiling in count: every tile of the map.
+- Not a crash and not a leak per second: memory that only grows with ground covered.
+
+Owed after the first play (the Lead):
+- The mend, not made: free a tile's mesh and object when it is emptied and far from him.
+- The measure that would name the 380 MB: Unity's Memory Profiler snapshot at the start and the end of the walk (package com.unity.memoryprofiler, compared by native object and graphics resource). It lists GPU buffers and textures that are not held as objects. A package is Coder 2's to add.
+- A cheaper first cut, gate code only: the same walk with the print tiles' objects destroyed by the probe every minute (FORCED). If the graphics memory then stays near 349 MB, the 380 MB is the tiles' GPU side (vertex and index buffers, larger than their counted size). If it still grows, the owner is elsewhere.
+- And the same walk held to one 60 m circle, to see whether old ground keeps growing.
