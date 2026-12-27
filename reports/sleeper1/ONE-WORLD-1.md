@@ -1436,3 +1436,35 @@ Seed 1, batch (join18_*.txt, join18_exception_counts.txt: 0 in all):
 | gaps | PASS, 4 ok |
 | axe + the walk-off | PASS, 22 ok |
 After-hold lines, both holds: line over the bar "the bench: thin dead wood 1 / 4", then "left mouse or F: set the bench here"; F the core's for 0 frames.
+
+The Checker on join 18 (PASS WITH NOTES, main 9b7bbf714), corrections to the lines above:
+- "I found nothing else in the game that reads the mark" was wrong. Hud/World/WorldHud.cs line 264 reads the sleeper's Aimed too. It also asks "not taken", so the left-over mark does no harm there.
+- The after-hold check has never been shown to catch a claim that stays on. Its one red came from the left-over mark, and there is no control run with the claim held on.
+- The clothes line was read only with the forced bench ghost under his crosshair. It was not read without a bench in his aim.
+
+## Join 19: GUN-KEEPOUT-1 (the round no longer stops on his own body keep-out capsule), 12-27
+
+survival/gun-keepout-1 0553ec26b, released by the Lead, Checker PASS (main 7166c0819). Merge 8290b9fd8, on top of join 18. No clash. Compile: 0 errors.
+Game code it brings: one condition in Loop/GunPlay/LoopGun.cs (Mine: a collider named "body keep-out" is his own). Gate code: the fired-round case in Editor/CwProbeHullCam.cs (-cwCamFire).
+This round is the only proof of the three together (the play branch, CORE-WORDS-1, the gun mend); the Checker did not test them combined.
+
+Weak points:
+- The fired-round case on seed 2 read 0 turns with the aim point on the capsule. So with the mend the fault does not show; I did not run the case without the mend on my side to see it red here (the author's page has that: exit 1, 3 FAIL before).
+- Seed 4 at 45, the other place named, was not run by me.
+- The mend goes by the collider's name. Any other collider named "body keep-out" would be passed through by the round too; I know of one such, his own.
+- In one hull turn the round ends 0.03 m from the gun's aim point but 31 m from what the eye has under the middle. The gate says that is the camera standing off his shoulder, another matter; it is not judged here.
+- GunPlayGate (Coder 5's own gate) was not run by me.
+- One run of each, batch, not a quiet round. No shot was fired by hand.
+
+Batch (join19_*.txt, join19_exception_counts.txt: 0 in all nine logs):
+| gate | result |
+|---|---|
+| rifle, seed 1 | PASS, 20 ok |
+| fired rounds in the hull (-cw31 -cw38 -cwCam -cwCamFire), seed 2 | PASS, 3 ok; 12 rounds, ended on his capsule 0, the stand-in enemy hit in 6 of 6 |
+| the hold gate with the after-hold check, seed 1 | PASS, 157 ok |
+| first black, seed 1 | PASS, 4 ok |
+| death, restart, thaw, raid, seed 1 | PASS, 78 ok |
+| night (cw34), seed 1 | PASS, 7 ok; 41.8 m in 21 s, stuck 0 times |
+| sound, seed 1 | PASS, 20 ok |
+| gaps, seed 1 | PASS, 4 ok |
+| axe + the walk-off, seed 1 | PASS, 22 ok |
