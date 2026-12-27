@@ -1,4 +1,25 @@
-# Check: GUN-KEEPOUT-1, the gun took his unseen capsule for a target (Coder 5)
+# Check: GUN-KEEPOUT-1, the three notes answered (Coder 5)
+
+**PASS. The one-line mend may go to Coder 3.**
+
+Checked at `0553ec26b` (`survival/gun-keepout-1`), 28 December, park read to add 519. The game code is the same as at `73a314bca`. I ran no Unity.
+
+- **Rifle gate, seed 1, after the mend:** 20 ok, no FAIL, exit 0. Its log has no real exception. The 20 ok before the mend is Coder 3's record, and the page says so.
+- **`Gun4SiegeGate`, after the mend:** passed, no errors logged. It was not run before the mend.
+- **`GunPlayGate`, before and after:** the same four FAIL lines. The two files are the same to the letter, so I opened the two full logs. They are two separate runs, and the mend was taken out for the "before" run.
+- This gate also fires the launcher with the mend: one shell, four targets down, the same as without it. That closes the launcher point in my older check below.
+- The page now names seed 2 at 0, and says the hull camera card's aim counts need a new run.
+
+## For the Lead
+
+- `GunPlayGate` stops on an exception ("Index was out of range") in its step 6, the rush. Nothing after that point is run. It was so before this mend, and it has no owner.
+- The hull camera card stays held until the aim is counted again on the mended gun, with both cameras.
+
+---
+
+## Older check
+
+### Check: GUN-KEEPOUT-1, the gun took his unseen capsule for a target (Coder 5)
 
 **PASS WITH NOTES. The fault is real, and the one-line mend removes it in both turns where it was found. It may go to Coder 3.**
 
