@@ -1,0 +1,35 @@
+== b_good
+CWPROBE   ok   F12 is closed: the red band is off, its words: ""; the file was taken
+CWPROBE   SKIPPED in batch: BAND DRAW COUNT (nothing is drawn under -batchmode; only a windowed run proves the band on the screen)
+CWPROBE RESULT cw41 seed 1: PASS
+exceptions 0
+== b_missing_last
+CWPROBE   ok   F12 is closed: the red band is on, its words: "numbers.csv is missing / The game is running on the last good file, of 2026-12-25. New changes are NOT in."; the file was refused
+CWPROBE   SKIPPED in batch: BAND DRAW COUNT (nothing is drawn under -batchmode; only a windowed run proves the band on the screen)
+CWPROBE RESULT cw41 seed 1_missing_last: PASS
+exceptions 0
+== b_missing_none
+CWPROBE   ok   F12 is closed: the red band is on, its words: "numbers.csv is missing / There is no last good file. The game is running on the numbers built into it."; the file was refused
+CWPROBE   SKIPPED in batch: BAND DRAW COUNT (nothing is drawn under -batchmode; only a windowed run proves the band on the screen)
+CWPROBE RESULT cw41: 0 FAILED
+exceptions 0
+== b_broken_last
+CWPROBE   ok   F12 is closed: the red band is on, its words: "numbers.csv is broken: swarm.health is WRONG / The game is running on the last good file, of 2026-12-25. New changes are NOT in."; the file was refused
+CWPROBE   SKIPPED in batch: BAND DRAW COUNT (nothing is drawn under -batchmode; only a windowed run proves the band on the screen)
+CWPROBE RESULT cw41 seed 1_broken_last: PASS
+exceptions 0
+== b_broken_none
+CWPROBE   ok   F12 is closed: the red band is on, its words: "numbers.csv is broken: swarm.health is WRONG / There is no last good file. The game is running on the numbers built into it."; the file was refused
+CWPROBE   SKIPPED in batch: BAND DRAW COUNT (nothing is drawn under -batchmode; only a windowed run proves the band on the screen)
+CWPROBE RESULT cw41: 0 FAILED
+exceptions 0
+== b_off_last
+CWPROBE   FAIL F12 is closed: the red band is off, its words: ""; the file was refused
+CWPROBE   SKIPPED in batch: BAND DRAW COUNT (nothing is drawn under -batchmode; only a windowed run proves the band on the screen)
+CWPROBE RESULT cw41 seed 1_off_last: 1 FAILED
+exceptions 0
+== b_mutant_last
+CWPROBE   FAIL F12 is closed: the red band is off, its words: ""; the file was refused
+CWPROBE   SKIPPED in batch: BAND DRAW COUNT (nothing is drawn under -batchmode; only a windowed run proves the band on the screen)
+CWPROBE RESULT cw41 seed 1_mutant_last: 1 FAILED
+exceptions 0

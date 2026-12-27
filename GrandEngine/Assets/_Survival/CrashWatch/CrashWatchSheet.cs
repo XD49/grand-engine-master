@@ -391,10 +391,11 @@ namespace GE.Survival.CrashWatch
         static List<string> Pairs(SortedDictionary<string, string> d) { var l = new List<string>(); foreach (var k in d) l.Add(k.Key + ": " + k.Value); return l; }
         static void Some(System.Text.StringBuilder b, List<string> l) { for (int i = 0; i < l.Count && i < 8; i++) b.Append("   ").Append(l[i]).Append('\n'); if (l.Count > 8) b.Append($"   and {l.Count - 8} more, in the log\n"); }
         // SHEET-PROOF-1 (Lead 12-27): a missing or broken file is LOUD: a red band across the screen for the whole play, F12 or not. Empty = the file is in use
-        public string Warning { get; private set; } = ""; public int WarningDrawn { get; private set; } GUIStyle big, small;
+        public bool WarningOn => isActiveAndEnabled && Data != null && FileFaults.Count > 0; string warning = ""; public int WarningDrawn { get; private set; } GUIStyle big, small;
+        /// <summary>The words of the band; empty = no band. OnGUI draws exactly this, so a gate can read it where nothing is drawn (-batchmode)</summary>
+        public string Warning => !WarningOn ? "" : warning.Length > 0 ? warning : warning = (File.Exists(From) ? $"{Path.GetFileName(From)} is broken: {FileFaults[0]}{(FileFaults.Count > 1 ? $", and {FileFaults.Count - 1} more" : "")}" : $"{Path.GetFileName(From)} is missing") + "\n" + (LastGood ? $"The game is running on the last good file, of {Data.Date}. New changes are NOT in." : "There is no last good file. The game is running on the numbers built into it.");
         void DrawWarning()
         {
-            if (Warning.Length == 0) Warning = (File.Exists(From) ? $"{Path.GetFileName(From)} is broken: {FileFaults[0]}{(FileFaults.Count > 1 ? $", and {FileFaults.Count - 1} more" : "")}" : $"{Path.GetFileName(From)} is missing") + "\n" + (LastGood ? $"The game is running on the last good file, of {Data.Date}. New changes are NOT in." : "There is no last good file. The game is running on the numbers built into it.");
             float k = Screen.height / 1080f; if (big == null) { big = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false, normal = { textColor = Color.white } }; small = new GUIStyle(big) { fontStyle = FontStyle.Normal, wordWrap = true }; }
             big.fontSize = Mathf.RoundToInt(34f * k); small.fontSize = Mathf.RoundToInt(22f * k); float y = 140f * k;
             GUI.color = new Color(0.62f, 0.05f, 0.04f, 0.92f); GUI.DrawTexture(new Rect(0f, y, Screen.width, 128f * k), Texture2D.whiteTexture); GUI.color = Color.white;
@@ -402,7 +403,7 @@ namespace GE.Survival.CrashWatch
         }
         void OnGUI()
         {
-            if (Data == null || Event.current.type != EventType.Repaint) return; if (FileFaults.Count > 0) DrawWarning(); if (!Open) return; if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = false, normal = { textColor = Color.white } };
+            if (Data == null || Event.current.type != EventType.Repaint) return; if (WarningOn) DrawWarning(); if (!Open) return; if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = false, normal = { textColor = Color.white } };
             if (Time.unscaledTime - textT > 0.5f) { textT = Time.unscaledTime; text = Text(); }
             var size = st.CalcSize(new GUIContent(text)); var box = new Rect(10f, (FileFaults.Count > 0 ? 176f + 128f * Screen.height / 1080f : 176f), size.x + 20f, size.y + 12f); GUI.color = new Color(0f, 0f, 0f, 0.7f); GUI.DrawTexture(box, Texture2D.whiteTexture); GUI.color = Color.white;
             GUI.Label(new Rect(20f, (FileFaults.Count > 0 ? 182f + 128f * Screen.height / 1080f : 182f), size.x + 4f, size.y + 4f), text, st);
