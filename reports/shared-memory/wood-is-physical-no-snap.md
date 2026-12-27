@@ -1,0 +1,14 @@
+---
+name: wood-is-physical-no-snap
+description: 28 Dec director - he likes wood rolling as a free physical body; nobody may add snapping/placing rules to fed wood without his order
+metadata:
+  type: feedback
+---
+
+28 Dec, director, on learning that fed wood was being snapped to a worked-out resting place: "but I like the rolling.. who tell you to change the wood mechanism ?"
+
+Nobody had. The snap came in about 23 Dec as a coder fix (CW-19, "fed wood lands 67-87 cm off the fire", "stops it rolling off down the hull floor") that the Lead let through without asking him; on 28 Dec the Lead stacked more on it (PLAY-FIX-3 seen-top hold, FEED-LAG-2 aim-point rest + 0.2 s ease).
+
+**Why:** fire lives on physical wood ([[fire-v2-direction]]); rolling logs are part of the feel he approved. A "fix" that replaces physics with placement changes a mechanic he owns.
+
+**How to apply:** wood he drops or feeds stays a free physical body unless he orders otherwise. A coder report that says a piece "lands off" or "rolls away" is a finding to put to him, not a bug to mend. Before ordering any fix that touches how wood, fire or carrying behaves, check whether it changes a mechanic and ask first ([[discuss-before-fixing]], [[check-locks-before-presenting]]).
