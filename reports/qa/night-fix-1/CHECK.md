@@ -1,4 +1,32 @@
-# Check: NIGHT-FIX-1, axe, bench and facing (Coder 3)
+# Check: NIGHT-FIX-1, the axe mend (Coder 3)
+
+**PASS WITH NOTES. The axe is mended and the night can be played. But the first clothes got much harder on seed 1, and the wake move is why.**
+
+Checked at `978068266`, 27 December. I read the diff and Coder 3's logs of tonight and of 25 December. I ran no Unity.
+
+**Mended**
+
+- The axe on seed 1: "0 cm above the ground" (was -35). Start and Alt+R pass on seed 1 (`y_fb_1.log`). No picture.
+
+**Faults, none stops the night**
+
+1. **The bench has no wood near it now, seed 1.** On 25 December a lying tree lay 5.1 m from the bench, and that was enough wood. Tonight the bench stands by the hull, and the game sends him to a standing tree 139 m off. The rule looks for lying wood within 20 m of the bench (`ClothesTeach.cs`, `LyingM`). The bench moved 40 m. So the page's "possible cause, not shown" is too weak for this part. The bot froze dragging that tree back: warmth 63 to 1.
+2. **The game says "the fire is dead" as he wakes.** It is in the log of every start and restart on seed 1 tonight, and the clothes gate read it as the line on seeds 1 and 3. It speaks of the old wake fire that was taken out (`LoopFeedback.cs`, `FireState`), while his hull fire burns beside him. The 25 December log does not have it. I did not see if it still shows once the black lifts in a normal start. It does not end the run: `runEndsWhenFireDies` is 0.
+3. **The page is wrong on the seed 3 death gate.** It says "Facing his way out did not free him". The gate turns the camera toward the OLD wake spot by itself (`CwProbeRestart.cs`, 241 to 242), about 227 degrees. His way out is 207 degrees. So W along his way out was not tested.
+
+**Now shown, seed 1**
+
+- The bot walked out of the hull to the wreck and back in, by real keys. It was stuck 4 times inside the nose and got free each time.
+
+**Not proved**
+
+- The same on seeds 2 and 3. The wood pile walk. A look in a window.
+
+---
+
+## Older check
+
+### Check: NIGHT-FIX-1, axe, bench and facing (Coder 3)
 
 **SEND BACK for one line: on seed 1, the seed he plays, the axe is laid 35 cm under the ground surface.**
 
