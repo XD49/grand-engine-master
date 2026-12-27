@@ -234,12 +234,29 @@ namespace GE.Survival.AnimMix
         /// <summary>The slope under his feet, too steep to walk: whichever way he goes on it (along it, or down over its top edge) he goes down on it, facing it</summary>
         bool Under(ref Vector3 p, ref Vector3 n, ref string why)
         {
+            if (!Gear && GoesDown(Held()))
+            {
+                why = "he goes down it on his feet";
+                return false;
+            }
             if (!S.slope || Mix.Climbing) return false; var feet = Player.transform.position; if (!LedgeFind.Ray(Q, feet + Vector3.up * 0.6f, Vector3.down, 1.1f, out var h)) return false; float d = Deg(h.normal); if (d < WalkTop || d > S.bareTo + 1f) return false;
             var no = Refuses(h); if (no != null) { why = no; return false; } p = h.point + UpOn(h.normal) * S.slopeHipsUp; n = h.normal; if (!HoldAt(ref p, ref n, out no)) { why = no; return false; } if (Deg(n) < WalkTop || (!Gear && Deg(n) > S.bareTo + 1f)) return false; why = null; return true;
+        }
+        // BANK-PORT-1: the key points down the slope under his feet, by more than this off the level way along it (15 deg): with bare hands that is a walk down or a slide, no climb
+        const float DownhillDot = 0.26f;
+        bool GoesDown(Vector3 dir)
+        {
+            if (dir == Vector3.zero) return false;
+            var feet = Player.transform.position;
+            if (!LedgeFind.Ray(Q, feet + Vector3.up * 0.6f, Vector3.down, 1.1f, out var h)) return false;
+            var down = MixClimber.Flat(h.normal);
+            return down.sqrMagnitude > 1e-6f && Vector3.Dot(down.normalized, dir) > DownhillDot;
         }
         /// <summary>Walking over the top of a slope he can hold: he takes it from the brink, at the first place down it where both hands find it (he went over on his feet, slid, and caught it at 4 m/s)</summary>
         bool Brink(Vector3 dir, ref Vector3 p, ref Vector3 n)
         {
+            // BANK-PORT-1: with bare hands he walks over it
+            if (!Gear) return false;
             if (!S.slope || Mix.Climbing || !Player.Grounded) return false;
             var feet = Player.transform.position;
             if (Drop(feet, dir) < DownFrom) return false;
