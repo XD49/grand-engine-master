@@ -214,7 +214,7 @@ namespace GE.Survival.CrashWatch
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
             CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); CrashWatchRocks.Late(this); // the cover rocks need the crash laid and the Watcher's eye placed
             if (fire && !GE.Survival.Core.OldHud.Tests && fire.SayNow.StartsWith("(test caption)")) { TestCaptionsOff++; fire.Say("", 0f); } // the office 12-25: the night scene's test caption stood on the player's screen (FireScene/Night/NightScene.cs 116 says it at every lay)
-            HullNightTick(); GapsLateTick(); AxeTick(); HullWoodTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick(); MazeOffTick();
+            HullNightTick(); GapsLateTick(); AxeTick(); HullWoodTick(); FireLogTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick(); MazeOffTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
 
@@ -558,7 +558,52 @@ namespace GE.Survival.CrashWatch
             }
             foreach (var p in catchDone) catchWait.Remove(p);
         }
-        void Told(string m) { CatchSaid = m; fire.Say(m, 5f); }
+        void Told(string m) { CatchSaid = m; fire.Say(m, 5f); Debug.Log($"CW told (clock {(one && one.Clock != null ? one.Clock.T : -1f):0}): {m}"); }
+        // NIGHT-DEATH-2 (Lead 12-28, logging only): what each fire near him does. Every 10 s a line for the hull fire and for every crash fire within 15 m of him; a line the second a fire's
+        // flames die and the second its last ember dies; a line for every piece he fed, the second it catches or 60 s on if it has not. A fire = the wood within 1.2 m of its place.
+        float fireLogAt, fireLog10At; readonly Dictionary<string, int> fireLogState = new Dictionary<string, int>(); readonly Dictionary<WoodPiece, float> fedLog = new Dictionary<WoodPiece, float>(); readonly List<WoodPiece> fedDone = new List<WoodPiece>();
+        string FireRead(Vector3 at, out int state, out float kw)
+        {
+            int burn = 0, ember = 0, cold = 0, pieces = 0; kw = 0f; float kg = 0f, kg0 = 0f, thick = 0f;
+            foreach (var p in fire.W.Pieces) { if (p == null || p.Held || Flat(p.Mid - at).magnitude > 1.2f) continue; pieces++; thick = Mathf.Max(thick, p.Cm); foreach (var g in p.S) { kg += g.Kg; kg0 += g.Kg0; if (g.S == SegState.Burning) { burn++; kw += g.Kw; } else if (g.S == SegState.Ember) { ember++; kw += g.Kw; } else if (g.S == SegState.Cold) cold++; } }
+            state = burn > 0 ? 2 : ember > 0 ? 1 : 0;
+            return $"{(state == 2 ? "FLAMES" : state == 1 ? "EMBERS only" : "OUT")}, {kw:0.0} kW, {pieces} pieces (thickest {thick:0.0} cm), parts burning {burn} / ember {ember} / cold {cold}, wood left {(kg0 > 0f ? kg / kg0 * 100f : 0f):0} % ({kg:0.00} kg)";
+        }
+        public string FireNameOf(Vector3 at)
+        {
+            string n = "a fire he made"; float best = 1.5f; if (HullNightLaid && Flat(at - HullFireAt).magnitude < best) { best = Flat(at - HullFireAt).magnitude; n = "hull fire"; }
+            for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++) { float d = Flat(at - FirePoints[i]).magnitude; if (FireWood[i].Count > 0 && d < best) { best = d; n = i < FireNames.Count ? FireNames[i] : "F?"; } }
+            return n;
+        }
+        void FireLogTick()
+        {
+            if (!CrashLaid || fire == null || fire.W == null || one == null || one.Valley == null || !one.Valley.Player || Time.time < fireLogAt) return; fireLogAt = Time.time + 1f;
+            GE.Survival.Camp.PlayLog.FireNameAt = FireNameOf; GE.Survival.Camp.PlayLog.HullFireRead = () => { if (!HullNightLaid) return (-1f, ""); FireRead(HullFireAt, out int hs, out float hk); return (hk, hs == 2 ? "flames" : hs == 1 ? "embers" : "out"); };
+            var he = one.Valley.Player.transform.position; bool ten = Time.time >= fireLog10At; if (ten) fireLog10At = Time.time + 10f; float clock = one.Clock != null ? one.Clock.T : -1f; string line = "";
+            void One(string name, Vector3 at)
+            {
+                float d = Flat(at - he).magnitude; bool near = d <= 15f || name == "hull fire"; if (!near && !fireLogState.ContainsKey(name)) return;
+                string r = FireRead(at, out int st, out _);
+                if (fireLogState.TryGetValue(name, out int was) && st < was) Debug.Log($"CW fire log (clock {clock:0}): {name} {(st == 1 ? "FLAMES DIED, embers left" : was == 2 ? "FLAMES DIED and no ember left: OUT" : "LAST EMBER DIED: OUT")}; he is {d:0.0} m from it; now {r}");
+                else if (fireLogState.ContainsKey(name) && st > was) Debug.Log($"CW fire log (clock {clock:0}): {name} {(st == 2 ? "FLAMES AGAIN" : "embers again")}; now {r}");
+                fireLogState[name] = st; if (ten && near) line += $" [{name}, {d:0.0} m from him: {r}]";
+            }
+            if (HullNightLaid) One("hull fire", HullFireAt);
+            for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++) if (FireWood[i].Count > 0) One(i < FireNames.Count ? FireNames[i] : "F?", FirePoints[i]);
+            if (ten && line != "") Debug.Log($"CW fire log (clock {clock:0}):" + line);
+            foreach (var p in hearth.Keys) if (!fedLog.ContainsKey(p)) { if (HullFireWood.Contains(p)) { fedLog[p] = float.MaxValue; continue; } fedLog[p] = Time.time; string fn = FireNameOf(p.Mid); FireRead(p.Mid, out int fs, out float fk); Debug.Log($"CW fire log (clock {clock:0}): FED the {p.Name}, {p.Cm:0.0} cm x {p.Len:0.00} m, water {p.Wet * 100f:0} % of its wood, {(p.AnyHot ? "already hot" : "cold")}, at ({p.Mid.x:0.0}, {p.Mid.z:0.0}), {Flat(p.Mid - HullFireAt).magnitude:0.0} m from the hull fire's place; laid on: {fn}, which then had {(fs == 2 ? "FLAMES" : fs == 1 ? "EMBERS only" : "NOTHING HOT")} ({fk:0.0} kW with this piece)"); }
+            fedDone.Clear();
+            foreach (var kv in fedLog)
+            {
+                var p = kv.Key; float t = Time.time - kv.Value; if (t < 0f) continue; if (!fire.W.Pieces.Contains(p)) { fedDone.Add(p); continue; }
+                bool hot = p.AnyHot; if (!hot && t < 60f) continue;
+                float gap = 9f; int touchFlame = 0, touchEmber = 0; float heat = 0f; bool can = false; foreach (var g in p.S) { heat = Mathf.Max(heat, g.Heat); can |= g.CanCatch; if (g.HotTouch == 1) touchFlame++; else if (g.HotTouch == 2) touchEmber++; }
+                foreach (var o in fire.W.Pieces) { if (o == p || o.Held || !o.AnyHot) continue; for (int i = 0; i < o.S.Length; i++) { if (o.S[i].S != SegState.Burning && o.S[i].S != SegState.Ember) continue; WoodFire.SegEnds(o, i, out var a, out var b); WoodFire.Closest(a, b, p.A, p.B, out var c1, out var c2); gap = Mathf.Min(gap, Mathf.Max(0f, (c2 - c1).magnitude - GE.Survival.Core.SizeLook.Wood * (o.R + p.R))); } }
+                Debug.Log(hot ? $"CW fire log (clock {clock:0}): the fed {p.Name} on {FireNameOf(p.Mid)} CAUGHT {t:0} s after it was laid" : $"CW fire log (clock {clock:0}): the fed {p.Name} on {FireNameOf(p.Mid)} has NOT CAUGHT 60 s after it was laid: its hottest part is at {heat * 100f:0} % of catching, water {p.Wet * 100f:0} %, {(gap > 8f ? "no hot wood is left anywhere near it" : $"the nearest hot wood is {gap * 100f:0.0} cm from it (touching = {fire.W.Set.sureGapM * 100f:0} cm or less)")}, parts a flame touches {touchFlame}, parts an ember touches {touchEmber}, {(can ? "can catch" : "cannot catch (nothing hot within reach)")}");
+                fedDone.Add(p);
+            }
+            foreach (var p in fedDone) fedLog[p] = float.MaxValue; // said once
+        }
         bool LayOnFire(WoodPiece p)
         {
             var aim = probeAim ?? fire.AimPoint; var eye = one.Valley.Camera.Cam.transform; float near = HotNear(p, out var at);

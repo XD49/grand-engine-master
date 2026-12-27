@@ -37,7 +37,7 @@ namespace GE.Survival.Camp
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playlog/")); Directory.CreateDirectory(dir);
             path = dir + System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture) + "_Survival_Loop.csv";
             w = new StreamWriter(path, false, new UTF8Encoding(false)) { AutoFlush = true };
-            w.WriteLine("kind,play_s,clock,x,z,fire_m,feels_c,cold_reserve,stamina,fire_kw,carried_kg,light,height_above_camp_m,phase,event");
+            w.WriteLine("kind,play_s,clock,x,z,fire_m,feels_c,cold_reserve,stamina,fire_kw,carried_kg,light,height_above_camp_m,phase,event,fire_name,hull_fire_kw,hull_fire_state");
             LoopSound.Played += OnSound; lastInput = Time.unscaledTime; OneRig.PKeyTaken = true; GE.Survival.Terrain.TerrainOne.DebugHud = Test;
             Event("play start" + (ex && ex.enabled ? "" : " (no expedition)"));
         }
@@ -145,6 +145,9 @@ namespace GE.Survival.Camp
             if (e != null && !paused) Event(e);
         }
 
+        // NIGHT-DEATH-2 (Lead 12-28, logging only): fire_m and fire_kw read the fire NEAREST him (any wood on the ground giving over 0.1 kW), not the first camp's;
+        // the world's own rig names it and reads the hull fire (kW, state) through these hooks. No hook: the name is its place
+        public static System.Func<Vector3, string> FireNameAt; public static System.Func<(float kw, string state)> HullFireRead;
         static PlayLog live; // FROZEN-1: events from other camp parts
         public static void Note(string e) { if (live) live.Event(e); }
         void Event(string e) { counts.TryGetValue(e.Split('(')[0].Trim(), out int n); counts[e.Split('(')[0].Trim()] = n + 1; Row("event", e); }
@@ -153,12 +156,14 @@ namespace GE.Survival.Camp
         {
             if (w == null) return;
             Vector3 p = one && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : Vector3.zero;
-            float d = ns != null ? Flat(p - ns.Camp) : 0f;
+            float d = -1f, nkw = 0f; string fname = "none";
+            if (rig != null && rig.W != null) foreach (var g in rig.W.Groups) { if (g.Held || g.Kw <= 0.1f) continue; float gd = Flat(g.At - p); if (d < 0f || gd < d) { d = gd; nkw = g.Kw; fname = FireNameAt != null ? FireNameAt(g.At) : $"fire at {g.At.x:0.0};{g.At.z:0.0}"; } }
+            var hull = HullFireRead != null ? HullFireRead() : (-1f, "");
             string clock = one != null && one.Clock != null ? $"{one.Clock.T:0}" : "";
             float kg = 0f; if (rig != null) { foreach (var h in rig.Hands) kg += h.Kg; kg += rig.DragKg; }
             bool light = ex && (ex.HandOn || ex.LampOn);
             float hy = ns != null ? p.y - ns.StartAt.y : 0f; // height above the first camp
-            w.WriteLine($"{kind},{playT:0},{clock},{p.x:0.0},{p.z:0.0},{d:0.0},{(cold ? cold.FeltNow : 0f):0.0},{(cold ? cold.Warmth : 0f):0},{(move ? move.Stamina : 0f):0},{(ns != null && ns.Done ? ns.CampKw() : 0f):0.0},{kg:0.0},{(light ? "on" : "off")},{hy:0.0},{(ns != null ? ns.Phase : "")},{e.Replace(',', ';')}");
+            w.WriteLine($"{kind},{playT:0},{clock},{p.x:0.0},{p.z:0.0},{d:0.0},{(cold ? cold.FeltNow : 0f):0.0},{(cold ? cold.Warmth : 0f):0},{(move ? move.Stamina : 0f):0},{nkw:0.0},{kg:0.0},{(light ? "on" : "off")},{hy:0.0},{(ns != null ? ns.Phase : "")},{e.Replace(',', ';')},{fname.Replace(',', ';')},{(hull.Item1 < 0f ? "" : hull.Item1.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))},{hull.Item2}");
         }
 
         static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
