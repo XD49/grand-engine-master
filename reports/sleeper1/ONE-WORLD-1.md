@@ -1402,3 +1402,10 @@ Seed 1 on the merge, batch (join17_*.txt, join17_exception_counts.txt: 0 in all 
 | sound | PASS, 20 ok |
 | gaps | PASS, 4 ok |
 | axe + the walk-off | PASS, 22 ok |
+
+The Checker on join 17 (PASS WITH NOTES, main c71d0b376), corrections to the lines above:
+- No climb was run on the merged code. The merge changes the climber's own two files, and the author's climbs were run on a branch cut before the ice and core F joins (Walker.cs, MoveAct.cs, MixClimberWorld.cs, FreeClimberMore.cs differ there). Coder 6's full climb gate on 108674581 would close this.
+- The run without the rifle has no run before the mend. The 13 hangs are from the rifle run only.
+- "No rifle" means not drawn: that log says "handed to him, not out". The gate's own line at 20:01 in that log still says "the rifle in his hands"; that line is wrong for that run.
+- "Each over 8 s, freed only after the probe pressed D" holds for 12 of the 13. Walk 1's hang got the night gate's side step after 2.5 s.
+- My stamina reason was wrong. The walks before 8, 9 and 10 ended at 100, 92 and 78, and those three started at 100, 100 and 91. He gets stamina back between walks (the 1 s wait and the 1.5 s after he is put back).
