@@ -2,6 +2,8 @@
 
 A Blender study. Nothing is in Unity and nothing has been played.
 
+**Stopped here, 27 December:** Art is paused. The fortress and the station variants are both finished, nothing is half done, and the Checker has not checked either yet.
+
 New since the sixth version:
 - Each of the other eight stations has two more hand-made variants. Now all eleven stations have three.
 - 24 whole layouts were tested with them. All 24 end with no fault.
