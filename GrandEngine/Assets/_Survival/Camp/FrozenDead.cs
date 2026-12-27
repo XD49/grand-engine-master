@@ -124,7 +124,7 @@ namespace GE.Survival.Camp
             if (moving && (best != Aimed || best == null || !hold)) { moving = false; Searching(Aimed != null ? Aimed.At : me, S.searchHoldS, -1f); }
             if (best != Aimed) SearchT = 0f;
             Aimed = best; if (best == null) return;
-            if (!hold) { SearchT = 0f; if (rig && Time.time >= quietTill) rig.Say("a frozen soldier: hold F to search", 0.3f); return; }
+            if (!hold) { SearchT = 0f; if (rig && Time.time >= quietTill) rig.Say(GE.Survival.Core.FKey.CoreOwns ? GE.Survival.Core.FKey.CoreWord : "a frozen soldier: hold F to search", 0.3f); return; } // CORE-WORDS-1
             Searching(best.At, S.searchHoldS, Mathf.Clamp01(SearchT / Mathf.Max(0.01f, S.searchHoldS))); moving = true;
             SearchT += Time.deltaTime; if (rig) rig.Say("searching...", 0.3f);
             if (SearchT >= S.searchHoldS) { Searching(best.At, S.searchHoldS, 1f); SearchBody(best); }

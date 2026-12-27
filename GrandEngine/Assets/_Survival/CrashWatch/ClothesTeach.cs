@@ -199,7 +199,7 @@ namespace GE.Survival.CrashWatch
                 }
             }
             if (fire.LastSay != seen) { seen = fire.LastSay; if (seen != mine) quiet = Time.time + 2.5f; } // another line (a refusal, a find) stays up first
-            if (line.Length > 0 && Time.time > quiet) { Say(line, 0.3f); seen = line; }
+            if (line.Length > 0 && !FKey.CoreOwns && Time.time > quiet) { Say(line, 0.3f); seen = line; }
         }
 
         // ---------------- the test panel only ----------------
