@@ -1,0 +1,60 @@
+CWPROBE === ONE-WORLD-1 the quiet load window (-cwQuiet15), seed 1: the sleeper world's own start, then 15 real minutes of walking; batch True, NVIDIA GeForce RTX 5060 Ti, 640 x 480 ===
+CW first start: the Play began in the empty black scene; 3 frames of black were drawn, then the world's scene came in after 12.9 s
+CW first start: the black screen stayed 23.0 real s from the rig's first frame, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.54 kW)
+CW first picture: the first start: ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 25.4; the fire beside him 22.54 kW
+CWPROBE   the first black: up 0.0 s after the probe began, lifted 23.8 s after the probe began (23.8 s of black seen by the probe); the editor had run 31.5 s; the lift: the first start: the first start: ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 25.4; the fire beside him 22.54 kW
+CWPROBE   FORCED: warmth and health held; he STANDS at the wake-up spot the whole window, the view still; the clock held at 20:02 (DayClock.Paused, FORCED; night True)
+CWPROBE   memory at the start of the window: managed 128 MB, Unity allocated 726 MB, Unity reserved 1533 MB, graphics 283 MB, process 0 MB
+CWPROBE   held at the start: texture 462 (137 MB); render texture 0 (0 MB); 3D texture 4 (0 MB); cubemap 5 (1 MB); mesh 727 (59 MB); material 285 (1 MB); game object 5043 (2 MB); 
+CWPROBE   minute 1 (standing): 8855 frames, mean 6.8 ms (148 a second), middle 5.9, 95% 11.0, 99% 28.3, longest 65 ms; over 33 ms 24, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 1 minutes: managed 132 MB, Unity allocated 728 MB, Unity reserved 1533 MB, graphics 283 MB, process 0 MB
+CWPROBE   minute 2 (standing): 8194 frames, mean 7.3 ms (137 a second), middle 6.5, 95% 12.9, 99% 20.7, longest 48 ms; over 33 ms 11, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 2 minutes: managed 130 MB, Unity allocated 740 MB, Unity reserved 1533 MB, graphics 348 MB, process 0 MB
+CWPROBE   minute 3 (standing): 9376 frames, mean 6.4 ms (156 a second), middle 5.8, 95% 10.0, 99% 14.8, longest 94 ms; over 33 ms 10, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 3 minutes: managed 130 MB, Unity allocated 743 MB, Unity reserved 1533 MB, graphics 348 MB, process 0 MB
+CWPROBE   minute 4 (standing): 10023 frames, mean 6.0 ms (167 a second), middle 5.4, 95% 9.5, 99% 12.9, longest 27 ms; over 33 ms 0, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 4 minutes: managed 129 MB, Unity allocated 745 MB, Unity reserved 1533 MB, graphics 348 MB, process 0 MB
+CWPROBE   minute 5 (standing): 10108 frames, mean 5.9 ms (168 a second), middle 5.3, 95% 9.5, 99% 13.1, longest 67 ms; over 33 ms 5, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 5 minutes: managed 130 MB, Unity allocated 745 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   minute 6 (standing): 11830 frames, mean 5.1 ms (197 a second), middle 4.5, 95% 8.2, 99% 10.8, longest 99 ms; over 33 ms 19, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 6 minutes: managed 128 MB, Unity allocated 747 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   minute 7 (standing): 11800 frames, mean 5.1 ms (197 a second), middle 4.5, 95% 8.1, 99% 10.1, longest 18 ms; over 33 ms 0, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 7 minutes: managed 133 MB, Unity allocated 747 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   minute 8 (standing): 12422 frames, mean 4.8 ms (207 a second), middle 4.3, 95% 7.8, 99% 10.0, longest 21 ms; over 33 ms 0, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 8 minutes: managed 129 MB, Unity allocated 747 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   minute 9 (standing): 12146 frames, mean 4.9 ms (202 a second), middle 4.2, 95% 8.6, 99% 12.1, longest 35 ms; over 33 ms 1, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 9 minutes: managed 130 MB, Unity allocated 747 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   minute 10 (standing): 11550 frames, mean 5.2 ms (192 a second), middle 4.5, 95% 9.0, 99% 12.7, longest 68 ms; over 33 ms 7, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 10 minutes: managed 129 MB, Unity allocated 748 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   minute 11 (standing): 14003 frames, mean 4.3 ms (233 a second), middle 3.8, 95% 7.0, 99% 9.0, longest 67 ms; over 33 ms 5, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 11 minutes: managed 130 MB, Unity allocated 749 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   minute 12 (standing): 12590 frames, mean 4.8 ms (210 a second), middle 4.1, 95% 7.9, 99% 10.7, longest 70 ms; over 33 ms 14, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 12 minutes: managed 129 MB, Unity allocated 751 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   minute 13 (standing): 14158 frames, mean 4.2 ms (236 a second), middle 3.7, 95% 6.8, 99% 9.0, longest 15 ms; over 33 ms 0, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 13 minutes: managed 136 MB, Unity allocated 750 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   minute 14 (standing): 13501 frames, mean 4.4 ms (225 a second), middle 3.8, 95% 7.3, 99% 9.7, longest 98 ms; over 33 ms 15, over 100 ms 0, over 500 ms 0; walked 0 m in all, 0 m from the start; the clock 20:02; exceptions so far 0
+CWPROBE   memory after 14 minutes: managed 130 MB, Unity allocated 752 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   the whole window: 173942 frames, mean 5.2 ms (193 a second), middle 4.6, 95% 8.8, 99% 12.5, longest 99 ms; over 33 ms 111, over 100 ms 0, over 500 ms 0
+CWPROBE   memory at the end of the window, before a collect: managed 130 MB, Unity allocated 754 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   memory at the end of the window, after a collect: managed 129 MB, Unity allocated 754 MB, Unity reserved 1533 MB, graphics 349 MB, process 0 MB
+CWPROBE   held at the end: texture 462 (137 MB); render texture 0 (0 MB); 3D texture 4 (0 MB); cubemap 5 (1 MB); mesh 1047 (64 MB); material 285 (1 MB); game object 4983 (2 MB); 
+CWPROBE   what changed between the two counts, by name (numbers in names read as #), the 25 largest of 13:
+CWPROBE     mesh 'Snow prints #,#': +301 objects, +3.6 MB
+CWPROBE     mesh 'Snow prints sheet': +19 objects, +1.6 MB
+CWPROBE     mesh 'Shared UI Mesh': 0 objects, +0.1 MB
+CWPROBE     game object 'Snow prints #,#': +301 objects, +0.1 MB
+CWPROBE     game object 'seg #': -155 objects, 0.0 MB
+CWPROBE     game object 'look': -75 objects, 0.0 MB
+CWPROBE     game object 'branch': -55 objects, 0.0 MB
+CWPROBE     game object 'branch #': -55 objects, 0.0 MB
+CWPROBE     game object 'Snow prints sheet #,#': +19 objects, 0.0 MB
+CWPROBE     game object 'stick': -10 objects, 0.0 MB
+CWPROBE     game object 'twig': -10 objects, 0.0 MB
+CWPROBE     game object 'stick #': -10 objects, 0.0 MB
+CWPROBE     game object 'twig #': -10 objects, 0.0 MB
+CWPROBE   exceptions: 0 in the run, 0 of them in the window; he is alive
+CWPROBE RESULT cwQuiet15 seed 1: PASS
+CWPROBE seed 1 done, exit 0
+--- other Unity processes around the run (id:CPU s)
+OTHER UNITY 16:49:09: 6812:858s 25860:7s 41172:5s 44244:53s 
+OTHER UNITY 17:04:47: 33760:6s 34844:928s 35812:7s 
