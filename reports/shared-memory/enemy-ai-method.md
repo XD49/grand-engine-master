@@ -39,3 +39,5 @@ Director, Wed 9 Dec 2026 ~21:00, after the Lead's research on The Forest's enemy
 **28 Dec DECIDED (director, "Yes, add more"):** later patrol visits still bring new machines even though none are removed; each visit brings 3, cap 6 alive (patrol.alive_max, Lead stand-in). Sent to Coder 3.
 
 **28 Dec (director, after play on fb8bc17c5):** "the enemy walked right through the snow... I think the enemy need to path find and sink in snow the same as player... so every thing slow movement player have enemy should have something similar". RULE: every slow-movement rule the player has, enemies have too (snow depth, sinking, slope, snow solids), and their way-finding costs it. Ordered as ENEMY-GROUND-1 from Coder 3 after HULL-SOLID-1. He had not yet seen the own-job behaviour when he said this.
+
+**28 Dec DECIDED (director):** "yes machine go round banks for now". Banks near the hull fire stay open to them so they can reach him (Lead condition).
