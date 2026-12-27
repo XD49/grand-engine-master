@@ -1409,3 +1409,30 @@ The Checker on join 17 (PASS WITH NOTES, main c71d0b376), corrections to the lin
 - "No rifle" means not drawn: that log says "handed to him, not out". The gate's own line at 20:01 in that log still says "the rifle in his hands"; that line is wrong for that run.
 - "Each over 8 s, freed only after the probe pressed D" holds for 12 of the 13. Walk 1's hang got the night gate's side step after 2.5 s.
 - My stamina reason was wrong. The walks before 8, 9 and 10 ended at 100, 92 and 78, and those three started at 100, 100 and 91. He gets stamina back between walks (the 1 s wait and the 1.5 s after he is put back).
+
+## Join 18: CORE-WORDS-1 (the line over the bar names the core while F is the core's), 12-27
+
+coder4/core-words ea23c53a5 (game code 80c4246af), ordered by the Lead, Checker PASS WITH NOTES (main 98121986a). Merge abbd1b2a1. No clash. Compile: 0 errors.
+Game code it brings: Core/FKey.cs, Swarm/SwarmSleeper.cs, Loop/LoopCraft.cs, Camp/Expedition.cs, Camp/FrozenDead.cs, CrashWatch/ClothesTeach.cs; and the newer hold gate (Editor/CwProbeCoreF.cs, 147 checks).
+Added by me on the Lead's word: a check at the end of the hold gate (Editor/CwProbeCoreAfter.cs, one call line in CwProbeCoreF.cs before its result line). After a hold on the core is over and the crosshair is off it, the core's claim on F is off, the clothes teaching line comes and one craft line comes. Two holds: 0.6 s that takes nothing, and the whole hold that takes the core. Ten checks.
+
+Weak points:
+- The after-hold check's first run was RED by my check's fault (kept: join18_hold_gate_after_hold_first_try_red_by_my_check.txt). It judged the sleeper's own "aimed" mark, which the game does not write again once the core is taken. The claim asks "not taken" and "aimed this frame" beside it, and F was the core's for 0 frames. Mended: after a take only the claim is judged; the left-over mark is printed. I found nothing else in the game that reads the mark; said here in case someone later does.
+- FORCED in that check: the bench ghost is put 1.5 m behind him by the gate; for the craft line its wood count is set to 0 and the setting down is started by the gate.
+- "One craft line" is the bench's "left mouse or F: set the bench here" only. The dig, box and soldier lines after a hold are not run here.
+- The seed 1 round ran on abbd1b2a1, before the after-hold check was added. The check adds gate code only; the hold gate was run again with it. The other seven gates were not.
+- One run of each, seed 1, batch, not a quiet round. Nobody has looked at the lines on a screen.
+
+Seed 1, batch (join18_*.txt, join18_exception_counts.txt: 0 in all):
+| gate | result |
+|---|---|
+| the hold gate (-cwCoreF), as merged | PASS, 147 ok |
+| the hold gate with the after-hold check | PASS, 157 ok |
+| first black | PASS, 4 ok |
+| death, restart, thaw, raid | PASS, 78 ok |
+| night (cw34) | PASS, 7 ok; 42.4 m in 22 s, stuck 0 times |
+| rifle | PASS, 20 ok |
+| sound | PASS, 20 ok |
+| gaps | PASS, 4 ok |
+| axe + the walk-off | PASS, 22 ok |
+After-hold lines, both holds: line over the bar "the bench: thin dead wood 1 / 4", then "left mouse or F: set the bench here"; F the core's for 0 frames.

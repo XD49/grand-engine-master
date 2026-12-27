@@ -427,6 +427,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     W.W.Pieces.Remove(q); o = at + side * 0.75f; o.y = G(o); yield return DropCF(); q = Lay(o, right); yield return Seconds(0.6f); yield return On("15 a stick beside the dropped core", -55f, OutTo(1.8f), q.Mid, () => !W.W.Pieces.Contains(q), 1f, "take stick"); if (W.W.Pieces.Contains(q)) W.W.Pieces.Remove(q);
                 }
             }
+            yield return AfterHoldCF(); // ONE-WORLD-1 (Coder 3, the Lead 12-27): after a hold on the core the other lines still come; CwProbeCoreAfter.cs
             r.S.patrolAfterWakeS = pw; r.S.patrolAfterAxeS = pa; SwarmSleeper.GateBlastOff = false; GateInput.End(); Pump32(false); Say($"RESULT cwCoreF seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " RED")}"); Done(fails22 > 0 ? 1 : 0);
         }
     }
