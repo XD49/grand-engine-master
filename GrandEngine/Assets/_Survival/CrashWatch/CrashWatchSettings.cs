@@ -110,6 +110,7 @@ namespace GE.Survival.CrashWatch
         [Tooltip("CW-19: a piece set down on a fire at the crash lies across its hot wood and stays there (off: the hand lets it fall beside the wood, and on the sloped hull floor it rolls away)")] public bool feedLays = true;
         [Tooltip("... when the crosshair is this near hot wood, m (further off he is only putting it down near the fire)")] public float feedOnM = 0.8f;
         [Tooltip("... or when he looks at it: the crosshair's line passes this near hot wood, m (a hump of the sloped floor in between can hold the crosshair's point short of the fire)")] public float feedLookM = 0.4f;
+        [Tooltip("FEED-LAG-2 (c): a fed piece is eased from his hand to its resting place over this long, s (0 = set there at once, as before)")] public float feedEaseS = 0.2f;
         [Tooltip("CW-20: a piece lying against embers that has not caught after this, s: the game says so (fresh dry wood on an ember catches within about 40 s)")] public float noCatchSayS = 45f;
         [Tooltip("WORLD-CW-18: model parts whose names start like this are made solid, so he can stand on them (the Level Designer's two fight spots: the bench stack by the hold, the snow bank at the nose). The other banks and markers stay walk-through")] public string[] solidParts = { "MRK_Bench_", "BERM_NoseBank" };
         [Tooltip("The axe never lies nearer a crash fire than this, m")] public float axeFromFireM = 1.5f;
