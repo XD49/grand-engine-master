@@ -1,4 +1,34 @@
-# Check: ONE-WORLD-1, join 14, LOOK-THROUGH-1 on the play branch (Coder 3)
+# Check: ONE-WORLD-1, join 15: thin ice (ICE-CRACK-1) on the play branch (Coder 3)
+
+**PASS WITH NOTES. The merge brings the ice's code and nothing else, and every gate that was run is green. The notes are about what was not run.**
+
+Checked at `3190dd97d` (merge `cf19e4511`), 28 December, park read to add 510. I compared the merge with both of its parents, recounted the eleven logs, and compared the ice and swim logs with the author's. I ran no Unity.
+
+1. **The ice has had no window run and nobody has heard it.** The page says so. The creak is a stand-in made from a wood sound (my check of ICE-CRACK-1, point 4); this page does not repeat that.
+2. **Turning back at the crack is still one try at one place on each seed,** in the very frame of the crack. The runs here repeat the author's tries; they add no new place.
+3. **Two things of the ice's author are still not run:** saving and loading a hole, and the long walk gate's new last line. The page says so.
+4. **Night gate green, stuck 0 times: one run.** The hang at the hull's mouth is not mended on this commit. HANG-PORT-1 comes later. The page says so.
+
+**Holds up**
+
+- The merge changes the same 11 game files as the ice branch. In 10 of them the changed lines are the same.
+- The eleventh is `CwProbe.cs`, a gate file. The only differences there are the play branch's own words kept beside the ice switch. The switch stands 7 times, as on the ice branch, and no clash marks are left.
+- Checks marked ok: ice 26 and 26, swim 91 and 42, first black 4, death to raid 78, night 7, rifle 20, sound 20, gaps 4, axe 22. No red line. All as the page says.
+- Every ok line of the four ice and swim logs is the same, word for word and number for number, as in the author's logs. The files are not copies: the new ones also hold the play branch's start lines.
+- 0 exceptions in the page's own count of the eleven logs. I did not see the full logs.
+- The two lines I asked for on join 14 are in.
+
+**Not proved:** the ice played by a person, its sounds, a hole after loading, and the ice in the same walk as the rest of the round.
+
+**For the Lead**
+
+- Nothing here holds the play branch. CORE-F-1 `650f915cf` can follow.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, join 14, LOOK-THROUGH-1 on the play branch (Coder 3)
 
 **PASS WITH NOTES. The merge is clean: the code that came in is the checked mend and nothing else. Two gates are red, both named on the page. The hang at the hull's mouth cost him about 9 seconds in this run.**
 
