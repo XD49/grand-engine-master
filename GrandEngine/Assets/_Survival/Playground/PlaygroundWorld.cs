@@ -1,8 +1,10 @@
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Loop;
+using GE.Survival.Loop.GunPlay;
 using GE.Survival.One;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GE.Survival.Playground
 {
@@ -32,7 +34,9 @@ namespace GE.Survival.Playground
         /// <summary>His hands hold something of the world's (wood, the axe, a dragged log, the sledge's rope): the rifle is on his back meanwhile</summary>
         public bool HandsBusy { get; private set; }
         public float HandsBusyS { get; private set; }
-        Collider keepOut;
+        Collider keepOut; LoopGun gun;
+        /// <summary>ONE-PLAYGROUND-1 piece 3: the world's rifle is in his hands (the hands rule put it away for the bar or for wood)</summary>
+        public bool RifleOut => gun && gun.Ready && gun.enabled;
         public int Refusals { get; private set; }
         bool said;
         /// <summary>The camp's ground: the yard's bare floor behind the lane Play begins on (clear of the lanes' snow, the jump blocks and the climb shapes). The night scene lays the camp 2 m upwind of where he stands at its start</summary>
@@ -86,11 +90,28 @@ namespace GE.Survival.Playground
             if (!craft) { craft = GetComponent<LoopCraft>(); haul = GetComponent<LoopHaul>(); }
             HandsBusy = Rig.Live != null || Rig.Dragged != null || Rig.Hands.Count > 0 || (craft && craft.AxeInHand) || (haul && haul.Roped);
             if (HandsBusy) { HandsBusyS += Time.deltaTime; if (host.Mix) host.Mix.StowKeepUntil = Mathf.Max(host.Mix.StowKeepUntil, Time.time + 0.15f); }
+            Hands();
             // the Lead's rule (12-24): with wood in his arms, a log dragged or the sledge's rope in his hand no climb begins; one short line says so (the axe or nothing in the hand: he climbs)
             bool rope = haul && haul.Roped; bool wood = Rig.Dragged != null; foreach (var p in Rig.Hands) if (!Inv.OneHand(p, out _)) wood = true; // a stick or kindling in one hand goes with him (it is the bar's)
             if (!said) { said = true; host.Rig.Refused += line => { Refusals++; Rig.Say(line, 3f); }; }
             host.Rig.HandsFull = rope ? "let go of the rope to climb" : wood ? "put the wood down to climb" : null;
             pileT += Time.deltaTime; if (pileT >= pileEveryS) { pileT = 0f; Relay(); }
+        }
+
+        // ONE-PLAYGROUND-1 piece 3: the world's rifle and the world's hands rule (a copy of CrashWatchPatrol.GunTick's, which lives in the crash
+        // world): the rifle only; hands empty = the rifle out; a number key, a bar place picked or the hands busy = the rifle away. Its rounds are
+        // the gun's own (its magazine and its spare magazines), not the world's pack magazines (CrashWatchMags)
+        void Hands()
+        {
+            if (!gun) gun = GetComponent<LoopGun>(); if (!gun || !gun.Ready || Inv.Inv == null) return;
+            LoopGun.RifleOnly = true; // reset each Play (FirstRaid.ResetStatics)
+            if (gun.enabled)
+            {
+                bool digit = false; var kb = Keyboard.current;
+                if (kb != null) for (int i = 0; i < Mathf.Min(10, Inv.Inv.BarSlots); i++) if (kb[i == 9 ? Key.Digit0 : Key.Digit1 + i].wasPressedThisFrame) digit = true;
+                if (digit || Inv.Inv.Selected >= 0 || HandsBusy) { var held = gun.Held; gun.enabled = false; if (held) held.gameObject.SetActive(false); }
+            }
+            else if (Inv.Inv.Selected < 0 && !HandsBusy) { gun.enabled = true; gun.SetFrame(GunFrame.Rifle, true); }
         }
 
         // one piece back on each pile that is short (pieces that lie there, not held, not carried, not burning)

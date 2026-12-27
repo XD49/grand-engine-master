@@ -77,6 +77,40 @@ namespace GE.Survival.Playground.EditorTools
             yield return Frames(120);
 
             yield return Piece1();
+            yield return Piece3();
+        }
+
+        // ---------------- piece 3: the world's rifle, with rounds ----------------
+        static IEnumerator Piece3()
+        {
+            Log(""); Log("== piece 3: the world's rifle (LoopGun) with rounds ==");
+            var gun = Object.FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>();
+            if (!gun) { Log("   not in yet (no LoopGun in the scene)"); yield break; }
+            var pw = Object.FindAnyObjectByType<PlaygroundWorld>(); var wp = WorldPlayer.I; var mix = H.Mix;
+            float wait = 0f; while (!(gun.Ready && pw && pw.Started) && wait < 20f) { wait += Time.deltaTime; yield return null; }
+            Check(gun.Ready, "the gun is ready on the playground's ground");
+            yield return Frames(30);
+            Check(GE.Survival.Loop.GunPlay.LoopGun.RifleOnly && gun.FrameNow == GE.Survival.Loop.GunPlay.GunFrame.Rifle, $"the rifle only, as in the world (frame {gun.FrameNow})");
+            Check(Object.FindObjectsByType<GE.Survival.Loop.GunPlay.LoopGun>(FindObjectsSortMode.None).Length == 1, "one gun");
+            Log($"   hands: bar place {pw.Inv.Inv.Selected}, busy {pw.HandsBusy}; gun on {gun.enabled}; WorldPlayer.RifleOut {wp.RifleOut}");
+            Check(gun.enabled && wp.RifleOut, "hands empty: the rifle is out, in his hands");
+            int mag0 = gun.Cur.Mag, spare0 = gun.RifleMags;
+            Check(mag0 > 0 && spare0 > 0, $"rounds: {mag0} in the magazine, {spare0} spare magazines");
+            int proxy = 0; foreach (var r in mix.Rifle.GetComponentsInChildren<Renderer>(true)) if (r.enabled) proxy++;
+            var held = gun.Held; float off = held ? Vector3.Distance(held.position, mix.Rifle.position) : 99f;
+            Check(proxy == 0 && held && held.gameObject.activeInHierarchy && off < 0.01f, $"the gun's rifle lies where the body holds its rifle ({off:0.000} m), the grey stand-in hidden ({proxy} drawn)");
+
+            // the gun's mouse aim needs the cursor locked, which a batch Unity has not: the gun's own gate aim (LoopGun.GateAim) stands in for the right button
+            GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return Frames(30); bool aimed = mix.Aiming && gun.Aiming; GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; yield return Frames(20);
+            Check(aimed && !mix.Aiming, $"the world's rifle aims (its gate aim, for the right button) and the body aims with it, and stops with it (body {aimed})");
+
+            GE.Survival.Loop.GunPlay.LoopGun.GateTrigger = true; yield return Frames(30); GE.Survival.Loop.GunPlay.LoopGun.GateTrigger = false; yield return Frames(10);
+            Check(gun.Cur.Mag < mag0, $"the trigger fires: rounds in the magazine {mag0} -> {gun.Cur.Mag}");
+
+            FreeClimbKeys.Tap(Key.Digit1); yield return Frames(20);
+            Check(!gun.enabled && !wp.RifleOut && pw.Inv.Inv.Selected == 0, $"key 1: the bar's first place is picked and the rifle goes away (bar place {pw.Inv.Inv.Selected}, gun on {gun.enabled})");
+            FreeClimbKeys.Tap(Key.Digit1); yield return Frames(20);
+            Check(gun.enabled && wp.RifleOut && pw.Inv.Inv.Selected < 0, $"key 1 again: hands empty, the rifle out (bar place {pw.Inv.Inv.Selected}, gun on {gun.enabled})");
         }
 
         // ---------------- piece 1: the world's body maker on the playground's ground ----------------

@@ -69,6 +69,7 @@ namespace GE.Survival.Loop
             }
             var mix = Rig.Mix; if (!mix) return;
             if (!Gun && Time.time >= gunLook) { gunLook = Time.time + 0.5f; Gun = FindAnyObjectByType<LoopGun>(); }
+            if (!T && Gun && Rig.AimWhen == null) Rig.AimWhen = () => RifleOut && Gun.Aiming; // ONE-PLAYGROUND-1 piece 3: another ground's body aims with the world's rifle, as in the world
             bool owns = Gun && Gun.Ready && Gun.FrameNow == GunFrame.Rifle;
             RifleOut = owns && Gun.enabled && !mix.Dead;
             // no rifle in his hands: it stays on his back and his arms hang (the body's own rule, as after a climb); in his hands it comes round in one reach

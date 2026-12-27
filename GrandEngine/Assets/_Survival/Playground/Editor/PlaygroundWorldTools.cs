@@ -39,7 +39,10 @@ namespace GE.Survival.Playground.EditorTools
             var haul = fire.gameObject.AddComponent<LoopHaul>(); haul.settings = ls;
             var grid = fire.gameObject.AddComponent<GE.Survival.Loop.Grid.GridBuild>(); grid.startSticks = 0; // no sticks in the pack at the start: the stick pile by the camp fills up again (and the bar keeps room for the axe)
             var pw = fire.gameObject.AddComponent<PlaygroundWorld>(); pw.settings = ls;
-            foreach (var o in new Object[] { snow, dig, one, fire, nsc, cb, loop, inv, craft, haul, grid, pw }) EditorUtility.SetDirty(o);
+            // ONE-PLAYGROUND-1 piece 3: the world's rifle (LoopGun, as the build, ice and siege scenes add it), with its rounds; no range of dummies.
+            // PlaygroundWorld makes it the rifle only and puts it away for the bar, as the world does
+            var gun = fire.gameObject.AddComponent<GE.Survival.Loop.GunPlay.LoopGun>(); gun.makeRange = false;
+            foreach (var o in new Object[] { snow, dig, one, fire, nsc, cb, loop, inv, craft, haul, grid, pw, gun }) EditorUtility.SetDirty(o);
         }
     }
 }
