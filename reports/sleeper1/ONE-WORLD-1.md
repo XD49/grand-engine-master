@@ -1589,3 +1589,10 @@ Known, left alone on the Lead's word:
 1. "Memory that only grows with ground covered" says more than the runs show. The standing run also held the clock and the view still; the walk's clock ran 14 hours and its view turned. The clock or the view could be part of the growth. A standing run with the clock running would settle the clock (not run; the Lead's call).
 2. "About 0.45 GB per km of new ground" is per km WALKED, not per km of new ground: he walked loops and came back to 25 to 34 m from the start. The rate is not steady either: 268, 70 and 135 MB in the three thirds.
 3. "Paused 15.1 min" does not clash with the 651.2 s black: that play has three more pauses after it. Only "active -13.0" is wrong: PlayLog.cs takes real-time idle (with the pauses in it) from game-time minutes, 2.3 less 15.3. So the sums are off in "active" only; my line "the sums are not to be trusted" was too wide.
+
+## The Checker's lines on START-VIEW-1 (a4894d1f3: PASS WITH NOTES by reading, main 81962b7c3, reports/qa/start-view-1/CHECK.md)
+
+Nobody has seen it in a window. No change asked; whether to mend 1 or 2 is the Lead's call.
+1. The director pressed the editor's Play button first on 24 December. CwPlainPlay is on by default, so that button starts the right world WITHOUT setting the view, unless the menu start was used once before in that project folder.
+2. By reading, older than START-VIEW-1: in an editor opened with -executeMethod, CwPlainPlay.UnderAGate stays true for as long as that editor is open. If someone stops the Play there and presses Play again, the sleeper switches stay off and the old camp plays. This is the way the hand gate's window was started.
+3. SayPicture reads Screen.width from an editor tick, so its "the picture is W x H" may be another editor window's size and not the picture's. The second half of that line (the Game view's window size, maximized true/false) is the Game view's own.
