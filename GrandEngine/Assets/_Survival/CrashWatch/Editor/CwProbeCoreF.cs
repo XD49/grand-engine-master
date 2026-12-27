@@ -321,7 +321,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
                 // a dropped bundle
                 {
-                    FreshCF(); var o = At(-55f, 0.7f); o.y = G(o); typeof(LoopInventory).GetMethod("MakeBundle", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(invCF, new object[] { o, new List<object> { "scrap" } }); var mine = invCF.Bundles[invCF.Bundles.Count - 1]; yield return null; Say("  17 FORCED: a bundle with one cloth scrap laid there by the gate"); yield return OnTap("17 a dropped bundle", -55f, 1.9f, () => o + Vector3.up * 0.12f, () => !invCF.Bundles.Contains(mine), "bundle"); Say($"  17 bundles lying in the world after it: {invCF.Bundles.Count}");
+                    FreshCF(); var o = At(-55f, 0.7f); o.y = G(o); typeof(LoopInventory).GetMethod("MakeBundle", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance).Invoke(invCF, new object[] { o, new List<object> { "scrap" } }); var mine = invCF.Bundles[invCF.Bundles.Count - 1]; yield return null; Say("  17 FORCED: a bundle with one cloth scrap laid there by the gate"); yield return OnTap("17 a dropped bundle", -55f, 1.9f, () => o + Vector3.up * 0.12f, () => !invCF.Bundles.Contains(mine), "bundle"); Say($"  17 bundles lying in the world after it: {invCF.Bundles.Count}");
                 }
                 // a building frame (the lean-to): one post slot, a post in his hand
                 {
