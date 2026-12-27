@@ -35,3 +35,5 @@ Director, Wed 9 Dec 2026 ~21:00, after the Lead's research on The Forest's enemy
 **28 Dec (director):** "I think every enemy should have a behaviour specialize for their behaviour.. some will try to eat the fire or something.. like a collosus". Rule: every enemy type has its own signature behaviour on top of the shared base (jobs, sight, one search behaviour). Example of his: a colossus that eats fire. Lead proposed base + one signature per type, signatures designed with the enemy redo, nothing ordered. Note: fire-eater differs from the rejected 12-08 Drinker because losing the fire at night is real loss.
 
 **28 Dec DECIDED (director):** signature behaviours per enemy type are designed "After this play" (of OWN-JOB-1), not now. Do not start them before he has played the base behaviour.
+
+**28 Dec DECIDED (director, "Yes, add more"):** later patrol visits still bring new machines even though none are removed; each visit brings 3, cap 6 alive (patrol.alive_max, Lead stand-in). Sent to Coder 3.
