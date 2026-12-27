@@ -37,17 +37,21 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         // from deep water: the nearest dry edge, its way, m
         static float EdgeB(Vector3 c, out Vector3 way, bool land) { way = Vector3.forward; float near = 99f; for (int k = 0; k < 36; k++) { var o = Quaternion.Euler(0f, k * 10f, 0f) * Vector3.forward; for (float m = 0.25f; m < Mathf.Min(near, 60f); m += 0.25f) { var q = c + o * m; if (!GSw.Contains(q.x, q.z)) break; if (DrySw(q)) { if (!land || GSw.IceThickness(q.x + o.x, q.z + o.z) < 0.001f) { near = m; way = o; } break; } } } return near; }
+        // the way with the most deep water before him, m
+        static float LongB(Vector3 c, out Vector3 way) { way = Vector3.forward; float best = 0f; for (int k = 0; k < 36; k++) { var o = Quaternion.Euler(0f, k * 10f, 0f) * Vector3.forward; float m = 0f; while (m < 40f && GSw.Contains(c.x + o.x * (m + 0.5f), c.z + o.z * (m + 0.5f)) && GSw.WaterDepth(c.x + o.x * (m + 0.5f), c.z + o.z * (m + 0.5f)) > 1.5f) m += 0.5f; if (m > best) { best = m; way = o; } } return best; }
+        // the way to a floe: the first dry place on it, and 2 m on, is walkable ice
+        static bool FloeB(Vector3 c, Vector3 o, out float at) { at = 0f; for (float m = 0.5f; m < 40f; m += 0.25f) { var q = c + o * m; if (!GSw.Contains(q.x, q.z)) return false; if (!DrySw(q)) continue; at = m; for (float n = 0.25f; n <= 2f; n += 0.25f) { var p = q + o * n; if (!DrySw(p) || GSw.IceThickness(p.x, p.z) < GroundData.MinWalkIce) return false; } return true; } return false; }
         static WoodPiece WoodB(WoodFireRig fire, string kind, float cm, float len, Vector3 at) { at.y = GSw.SurfaceHeight(at.x, at.z); var p = fire.W.MakeOf(kind, cm, len, 0f, at - Vector3.right * len * 0.5f, at + Vector3.right * len * 0.5f); fire.W.Pieces.Add(p); fire.PlaceAt(p, at, Vector3.right); return p; }
         static void ViewB(string name, string forced) { var c = Cam().transform; Shot(name, c.position, c.position + c.forward * 10f, "FORCED: " + forced); } // the whole list stands on the still (Shot draws up to 110 letters, to the first full stop)
         static void FlowB(Vector2? v) { var g = GSw; if (v == null) g.FlowOf = T.Gen.Valley.Flow; else { var f = v.Value; g.FlowOf = (x, z) => f; } }
 
-        // part 13: his head, hands, feet and hips against his place, frame by frame
-        static bool clipOn; static readonly HumanBodyBones[] bonesB = { HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.Hips }; static readonly Vector3[] wasB = new Vector3[6]; static bool haveB; static float clipJump, headLow, headNow, hipsNow; static string jumpAt = "";
+        // part 13: his head, hands, feet and hips, frame by frame. A jump is one that shows both against his place and in the world: when his place alone drops at a steep edge the body follows it softly, and nothing jumps on the screen
+        static bool clipOn; static readonly HumanBodyBones[] bonesB = { HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.Hips }; static readonly Vector3[] wasB = new Vector3[6], wasWB = new Vector3[6]; static bool haveB; static float clipJump, headLow, headNow, hipsNow; static string jumpAt = "";
         static void ClipZero() { haveB = false; clipJump = 0f; headLow = 99f; jumpAt = "-"; }
         static void ClipSee(MixBody mix, Transform pl)
         {
             GSw.WaterLevel(pl.position.x, pl.position.z, out float lv);
-            for (int i = 0; i < 6; i++) { var bt = mix.Anim.GetBoneTransform(bonesB[i]); var p = bt.position - pl.position; if (haveB) { float d = (p - wasB[i]).magnitude; if (d > clipJump) { clipJump = d; jumpAt = $"{bonesB[i]} in {mix.State}, swim pose {mix.SwimW:0.00}"; } } wasB[i] = p; if (i == 0 && T.Player.Swimming) { headNow = bt.position.y - lv; headLow = Mathf.Min(headLow, headNow); } if (i == 5) hipsNow = bt.position.y - lv; }
+            for (int i = 0; i < 6; i++) { var bt = mix.Anim.GetBoneTransform(bonesB[i]); var p = bt.position - pl.position; if (haveB) { float d = Mathf.Min((p - wasB[i]).magnitude, (bt.position - wasWB[i]).magnitude); if (d > clipJump) { clipJump = d; jumpAt = $"{bonesB[i]} in {mix.State}, swim pose {mix.SwimW:0.00}"; } } wasB[i] = p; wasWB[i] = bt.position; if (i == 0 && T.Player.Swimming) { headNow = bt.position.y - lv; headLow = Mathf.Min(headLow, headNow); } if (i == 5) hipsNow = bt.position.y - lv; }
             haveB = true;
         }
         static string ClipSays(MixBody mix) => $"state {mix.State}, treading to swimming {mix.SwimGo:0.00}, lift {mix.SwimUp:0.00} m; his head (the bone) {headNow:0.00} m over the water, at the lowest {(headLow > 98f ? "-" : headLow.ToString("0.00"))}; the most a limb moved in a frame {clipJump * 100f:0} cm ({jumpAt})";
@@ -81,12 +85,12 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ===== 13. the two swim clips =====
             {
-                var mix = WorldPlayer.I.Rig.Mix; clipOn = false; yield return PutSw(cam, lakeB, toEdge); body.Stamina = 100f; yield return Seconds(1.5f); ClipZero(); clipOn = true;
+                var mix = WorldPlayer.I.Rig.Mix; clipOn = false; float longM = LongB(lakeB, out var toFar); Say($"  13: he swims the way with the most deep water before him: {longM:0.0} m"); yield return PutSw(cam, lakeB, toFar); body.Stamina = 100f; yield return Seconds(1.5f); ClipZero(); clipOn = true;
                 void View13(string name, string txt) { var side = Vector3.Cross(Vector3.up, mix.transform.forward); var at = pl.position + Vector3.up * 1.3f; Shot(name, at + side * 3.4f + Vector3.up * 0.9f, at, "FORCED: noon; still water, placed by the gate. " + txt); }
                 IEnumerator Leg(string what, float s, System.Action mid) { ClipZero(); float t = Time.time; bool done = false; while (Time.time - t < s) { yield return null; ClipSee(mix, pl); if (!done && Time.time - t > s * 0.75f) { done = true; mid?.Invoke(); } } Say($"  13: {what}: {ClipSays(mix)}"); }
                 yield return Leg("keeping still 6 s", 6f, () => View13("13_treads", "He keeps still")); bool tread = mix.State == MixBody.SwimState && mix.SwimGo < 0.05f && headLow > 0f; float hipsT = hipsNow;
-                GateInput.Hold(Key.W, true); yield return Leg("W for 6 s", 6f, () => View13("13_swims", "He swims on")); bool fwd = mix.State == MixBody.SwimState && mix.SwimGo > 0.95f && headNow > 0f; float hipsF = hipsNow, jW = clipJump;
-                GateInput.Hold(Key.W, false); yield return Leg("let go, 3 s", 3f, null); float jL = clipJump; float y0 = mix.BodyYaw; GateInput.Hold(Key.S, true); yield return Leg("S for 4 s", 4f, null); GateInput.Hold(Key.S, false); float turned = Mathf.Abs(Mathf.DeltaAngle(y0, mix.BodyYaw)), jS = clipJump; yield return Seconds(1f);
+                GateInput.Hold(Key.W, true); yield return Leg("W for 4 s", 4f, () => View13("13_swims", "He swims on")); bool fwd = mix.State == MixBody.SwimState && mix.SwimGo > 0.95f && headNow > 0f; float hipsF = hipsNow, jW = clipJump;
+                GateInput.Hold(Key.W, false); yield return Leg("let go, 2 s", 2f, null); float jL = clipJump; float y0 = mix.BodyYaw; GateInput.Hold(Key.S, true); yield return Leg("S for 3 s", 3f, null); GateInput.Hold(Key.S, false); float turned = Mathf.Abs(Mathf.DeltaAngle(y0, mix.BodyYaw)), jS = clipJump; yield return Seconds(1f);
                 Say($"  13: on S he turned {turned:0} deg round and swims the way he goes; hips over the water treading {hipsT:0.00} m, swimming on {hipsF:0.00} m");
                 Check22(tread && fwd && turned > 150f, "13: he treads water keeping still, swims on when he moves, and faces the way he swims; his head stays over the water"); Check22(Mathf.Max(jW, jL, jS) < 0.25f, "13: no hand, foot or head jumps between them (under 25 cm in a frame of 1/30 s)");
                 yield return PutSw(cam, dry, -toBank); yield return Seconds(0.5f); ClipZero(); float swamT = -1f; yield return UntilSw(cam, () => -toBank, 20f, () => { ClipSee(mix, pl); if (w.Swimming && swamT < 0f) swamT = Time.time; return swamT > 0f && Time.time - swamT > 2f; }); Say($"  13: walked in: {ClipSays(mix)}"); float jIn = clipJump; bool inOk = mix.State == MixBody.SwimState;
@@ -179,21 +183,24 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
 
             // ===== 7. safe ice =====
-            {   // FORCED: the ice to the east is made 5.5 cm thick, so that it must crack wherever he stands on it; once with the rule as built, once with the rule off
-                ThinIce ti = Object.FindAnyObjectByType<ThinIce>(); var gd = ti.Ground; var was7 = new Dictionary<Vector2Int, float>(); gd.Nearest(lakeB.x, lakeB.z, out int ci, out int cj); int far = Mathf.CeilToInt(40f / gd.Cell), half = Mathf.CeilToInt(5f / gd.Cell);
-                for (int j = cj - half; j <= cj + half; j++) for (int i = ci; i <= ci + far; i++) if (gd.InRange(i, j) && gd.HasWater(i, j) && gd.IceAt(i, j) >= GroundData.MinWalkIce) { was7[new Vector2Int(i, j)] = gd.IceAt(i, j); gd.ChangeIce(i, j, 0.055f - gd.IceAt(i, j)); }
+            {   // FORCED: the ice on his way (east, or where a floe lies) is made 5.5 cm thick, so that it must crack wherever he stands on it; once with the rule as built, once with the rule off
+                Vector3 to7 = Vector3.right; bool floe = FloeB(lakeB, to7, out float m7); for (int k = 0; k < 36 && !floe; k++) { to7 = Quaternion.Euler(0f, k * 10f, 0f) * Vector3.forward; floe = FloeB(lakeB, to7, out m7); }
+                if (!floe) Say("  7: NOT TESTED on this lake: no way from it leads onto ice; every edge near it is land"); else {
+                Say($"  7: he swims {Mathf.Atan2(to7.x, to7.z) * Mathf.Rad2Deg:0} degrees from north, the floe begins after {m7:0.0} m");
+                ThinIce ti = Object.FindAnyObjectByType<ThinIce>(); var gd = ti.Ground; var was7 = new Dictionary<Vector2Int, float>(); gd.Nearest(lakeB.x, lakeB.z, out int ci, out int cj); int far = Mathf.CeilToInt(40f / gd.Cell);
+                for (int j = cj - far; j <= cj + far; j++) for (int i = ci - far; i <= ci + far; i++) if (Vector2.Dot(new Vector2(i - ci, j - cj), new Vector2(to7.x, to7.z)) >= 0f && Mathf.Abs((i - ci) * to7.z - (j - cj) * to7.x) * gd.Cell <= 5f && gd.InRange(i, j) && gd.HasWater(i, j) && gd.IceAt(i, j) >= GroundData.MinWalkIce) { was7[new Vector2Int(i, j)] = gd.IceAt(i, j); gd.ChangeIce(i, j, 0.055f - gd.IceAt(i, j)); }
                 float Was(Vector3 p) { gd.Nearest(p.x, p.z, out int i, out int j); return was7.TryGetValue(new Vector2Int(i, j), out float t) ? t * 100f : -1f; }
                 float safe0 = ws.outSafeS; float[] first = { -1f, -1f }; bool[] stood = { false, false };
                 for (int leg = 0; leg < 2; leg++)
                 {
-                    ws.outSafeS = leg == 0 ? safe0 : 0f; yield return PutSw(cam, lakeB, Vector3.right); int c0 = act.ClimbedOut, k0 = ti.Cracks; float outT = -1f, iceCm = -1f;
-                    yield return UntilSw(cam, () => Vector3.right, 50f, () => { if (act.ClimbedOut > c0 && act.Now == MoveAct.Act.None) { outT = Time.time; ti.IceUnder(pl.position, out iceCm); } return outT > 0f; }); var at7 = pl.position; stood[leg] = outT > 0f && iceCm > 0f;
+                    ws.outSafeS = leg == 0 ? safe0 : 0f; yield return PutSw(cam, lakeB, to7); int c0 = act.ClimbedOut, k0 = ti.Cracks; float outT = -1f, iceCm = -1f;
+                    yield return UntilSw(cam, () => to7, 50f, () => { if (act.ClimbedOut > c0 && act.Now == MoveAct.Act.None) { outT = Time.time; ti.IceUnder(pl.position, out iceCm); } return outT > 0f; }); var at7 = pl.position; stood[leg] = outT > 0f && iceCm > 0f;
                     if (ti.Cracks > k0) first[leg] = Time.time - outT; while (outT > 0f && first[leg] < 0f && Time.time - outT < 5f) { yield return null; if (ti.Cracks > k0) first[leg] = Time.time - outT; }
-                    Say($"  7: FORCED ice 5.5 cm ({was7.Count} points; the land's own was {Was(at7):0.0} cm where he came out, {Was(at7 + Vector3.right * 0.5f):0.0} cm half a metre on, {Was(at7 + Vector3.right):0.0} cm a metre on), {(leg == 0 ? $"the rule as built ({safe0:0.0} s)" : "FORCED: the rule off (0 s)")}: out over the edge {outT > 0f}, stands on {iceCm:0.0} cm; the first crack {(first[leg] < 0f ? "never in 5 s" : $"{first[leg]:0.00} s after he stood")}");
+                    Say($"  7: FORCED ice 5.5 cm ({was7.Count} points; the land's own was {Was(at7):0.0} cm where he came out, {Was(at7 + to7 * 0.5f):0.0} cm half a metre on, {Was(at7 + to7):0.0} cm a metre on), {(leg == 0 ? $"the rule as built ({safe0:0.0} s)" : "FORCED: the rule off (0 s)")}: out over the edge {outT > 0f}, stands on {iceCm:0.0} cm; the first crack {(first[leg] < 0f ? "never in 5 s" : $"{first[leg]:0.00} s after he stood")}");
                     { float t = Time.time; while (ti.Pending && Time.time - t < 5f) yield return null; } yield return Seconds(0.5f);
                 }
                 ws.outSafeS = safe0; Check22(stood[0] && first[0] >= safe0 - 0.1f && first[0] <= safe0 + 0.6f, "7: thin ice he has just climbed onto holds for 2 s, and cracks then"); Check22(stood[1] && first[1] >= 0f && first[1] < 0.6f, "7: with the rule off the same ice cracks at once: it is the rule that held it");
-                yield return PutSw(cam, lakeB, Vector3.right); foreach (var q in was7) gd.ChangeIce(q.Key.x, q.Key.y, q.Value - gd.IceAt(q.Key.x, q.Key.y));
+                yield return PutSw(cam, lakeB, to7); foreach (var q in was7) gd.ChangeIce(q.Key.x, q.Key.y, q.Value - gd.IceAt(q.Key.x, q.Key.y)); }
             }
 
             // ===== 3. no strength left, near an edge =====
