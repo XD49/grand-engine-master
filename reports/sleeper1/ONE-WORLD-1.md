@@ -1267,7 +1267,7 @@ Runs, seed 1, batch, the last good file on a scratch path (join12_exception_coun
 ## 12-27 night: join 13, mend 9b on the play branch (the Checker's pass, main cb5667a19)
 
 The Checker's notes, added to mend 9b's weak points:
-- The 150 m way out also takes a machine that is in his picture. The raid's rule does the same. The Lead's words did not name it; the Checker asked the Lead. Not changed.
+- The 150 m way out also takes a machine that is in his picture. The raid's rule does the same. The Lead ruled (12-27): it stays; patrol and raid machines leave by one rule. Mode.Run below: the Lead ruled to leave it, a note only.
 - SwarmLeave steers or takes out a machine only in Mode.Run (not one with a stick, not one hunting). 9b does not ask that. By reading only; no case after midnight is known.
 - Not shown: a clear night or a day, where he could really see one walk away. The run's fog was 100 % from 30 m.
 - Small: in join 12 the good file's result line carries the tag "join10" (the run was on join 12).
@@ -1284,3 +1284,25 @@ The seed 1 round on the merge (18c44119d), batch, files join13_*.txt, join13_exc
 | axe + the walk-off (cw19) | PASS, 22 ok |
 
 Not a quiet round. HANG-PORT-1 (53f9a9a6b) stays out: Coder 6 asked, seed 2 stands still more often with it; the Lead rules.
+
+## 12-27 night: join 14, LOOK-THROUGH-1 (survival/look-through-1 5710ee96d, the Checker's PASS, checked at 0c5f50e55)
+
+Merge f2772354a, no clash. Game code: Anim/Mix/FreeClimb/FreeClimberMore.cs, 5 lines in Behind() (under a roof the wall behind him is not looked through). Gate: CrashWatch/Editor/CwProbeHullCam.cs, the hop probe (-cwCamHop). Compile: 0 errors.
+
+Weak points:
+- The hull camera hop probe is RED on seed 1: line H3, the camera out from under the roof in 2 of 8 turns. The author's own run after the mend reads the same 2 of 8 on seed 1 and calls H3 a weak line (the camera stands in the open mouth). Not checked by a still, by them or by me. H0, H1, H2 ok: he jumps 8 of 8, nothing looked through 0 of 8, no wall between head and camera 0 of 8.
+- The night gate is RED: check 7, stuck 3 times on the first walk, at (-20.4, -153.1), (-21.3, -153.6), (-21.7, -153.6). The known fault at the hull's mouth; more times than before (join 11: once; join 13: 0). One run each, so I cannot say the merge made it worse. The merge changes Behind() only, which the camera asks.
+- The author's own weak points, not run by me: two walls stay between head and camera after the mend (seed 2 0.81 s, seed 4 1.60 s); the mend does not end a look-through that is already on; a climb under a roof was not run.
+- One run of each gate, seed 1 only, not a quiet round.
+
+Seed 1 on the merge, batch (join14_*.txt, join14_exception_counts.txt: 0 in all eight logs):
+| gate | result |
+|---|---|
+| hull camera hop probe | 1 FAILED (H3, as the author's own); 3 ok |
+| first black | PASS, 4 ok |
+| death, restart, thaw, raid | PASS, 78 ok |
+| night (cw34) | 1 FAILED (check 7, stuck 3 times); 6 ok |
+| rifle | PASS, 20 ok |
+| sound | PASS, 20 ok |
+| gaps | PASS, 4 ok |
+| axe + the walk-off | PASS, 22 ok |
