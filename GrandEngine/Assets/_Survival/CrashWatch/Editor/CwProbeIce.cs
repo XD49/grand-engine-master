@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 
 namespace GE.Survival.CrashWatch.EditorTools
 {
-    // ICE-CRACK-1, the gate: -cwIce -cwSeed 1. WINDOWED, real keys. FORCED: noon, every start place, warmth 100 at every start, no patrol, 30 frames a game second.
+    // ICE-CRACK-1, the gate: -cwIce -cwSeed 1. WINDOWED, real keys. FORCED: noon, every start place, warmth and strength 100 at every start, no patrol, 30 frames a game second.
     //   1. from thick ice toward the open water: no sound on the thick, a creak first, then the crack, 1.2 s later the hole under him; he swims, nothing hurts; he gets out
     //   2. he turns back at the crack: the ice breaks behind him and he stays dry        3. he does not stop: on over the thin band
     //   4. he stands in the warning band: it holds        5. the switch off: nothing breaks
@@ -94,7 +94,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"=== ICE-CRACK-1, the gate, seed {T.Seed} ==="); Check22(wp && wp.Rig && act && cb30 && ti, "the world, his body and the thin ice are up"); if (fails22 > 0) { Done(1); yield break; }
             pw0 = set.patrolAfterWakeS; pa0 = set.patrolAfterAxeS; r.S.patrolAfterWakeS = r.S.patrolAfterAxeS = 1e7f; var ws = WaterSettings.Live;
             Say($"  the numbers (WaterSettings): warns under {ws.iceWarnCm} cm, breaks under {ws.iceBreakCm} cm after {ws.iceBreakS} s, hole {ws.iceHoleM} m, a creak every {ws.iceCreakS} s");
-            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Say("  FORCED: 12:00, every start place, warmth 100 at every start, no patrol, 30 frames a game second (all seconds are game time); health is never held");
+            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Say("  FORCED: 12:00, every start place, warmth and strength 100 at every start, no patrol, 30 frames a game second (all seconds are game time); health is never held");
             Time.captureFramerate = 30; yield return Seconds(1f); Pump32(true); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             var cam = T.Camera; var pl = T.Player.transform; var mid = T.Seed == 2 ? new Vector3(-106f, 0f, 12f) : new Vector3(23f, 0f, 52f);
             yield return PutSw(cam, mid, Vector3.forward); yield return Seconds(2f); watchSw = false; var ps = PlacesIc(mid, 45f, 6);
