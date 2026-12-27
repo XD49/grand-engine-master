@@ -1191,7 +1191,7 @@ namespace GE.Survival.CrashWatch
             if (WokeAtHull && d0 > S.axeWithinM && wakeWay != null) { float len = 0f; for (int k = 1; k < wakeWay.Count && !onWay; k++) { len += Flat(wakeWay[k] - wakeWay[k - 1]).magnitude; var q = wakeWay[k]; float dq = Flat(q - wake).magnitude; if (dq < 1.2f || dq > S.axeWithinM) continue; float near = Flat(HullFireAt - q).magnitude; foreach (var f in FirePoints) near = Mathf.Min(near, Flat(f - q).magnitude); if (near >= S.axeFromFireM) { at = q; onWay = true; } } }
             // CW-18: never in a crash fire (the plan's wake fire F1 burns right by him): turned about him until it is clear
             for (int k = 1; k <= 12 && !onWay; k++) { float near = WokeAtHull ? Flat(HullFireAt - at).magnitude : 1e9f; foreach (var f in FirePoints) near = Mathf.Min(near, Flat(f - at).magnitude); if (near >= S.axeFromFireM) break; float a = (k % 2 == 1 ? 1f : -1f) * 30f * ((k + 1) / 2); at = wake + Quaternion.Euler(0f, 25f + a, 0f) * view * Mathf.Min(2.2f, S.axeWithinM); }
-            at.y = WokeAtHull ? StandY(at.x, at.z) : G(at.x, at.z); float lift = at.y - G(at.x, at.z);
+            at.y = WokeAtHull ? Mathf.Max(StandY(at.x, at.z), G(at.x, at.z)) : G(at.x, at.z); float lift = at.y - G(at.x, at.z); /* never under the fine ground (the Checker 12-27: StandY starts from the coarse land height, 35 cm under the fine ground on seed 1) */
             var go = new GameObject("Axe on the snow (CW-11: the Loop's axe as a dropped bundle; look = the LD marker MRK_Axe)").transform; go.SetParent(crashRoot, true); go.position = at;
             foreach (var m in new[] { haft, head })
             {
