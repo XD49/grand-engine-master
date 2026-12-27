@@ -1,4 +1,26 @@
-# Check: WATER-1 step B, second pass on the play branch (Coder 4)
+# Check: WATER-1 step B, the jump check mended (Coder 4)
+
+**The page and the check are right now. Step B is 1 RED on seed 2, and the jump is still open.**
+
+Checked at `ced075038` (`survival/water-1b`), 27 December, park read to add 526. I read the changed gate, the page's changes and both new outputs. I did not open the fourteen new stills. I ran no Unity.
+
+- Counts: seed 1 45 ok, no red. Seed 2 38 ok, 1 red. No exception.
+- The check goes by the number against his place, limit 35 cm. Both numbers are printed for every leg.
+- Seed 2, walking in: 48 cm against his place, 0 cm in the world, his place 48 cm up in that frame. With the clips off: 46, 0 and 46.
+- So the two swim clips are not the cause. The page says this, and says it is not traced.
+- The 17 cm and 18 cm between the clips match the outputs.
+
+**I correct my own note below.** I wrote that the camera hangs on his place, so the body jumps in the picture. That holds on plain ground. In a climb the camera rides his body instead, and it is eased (`MixBody.cs` 291 to 302). This walk in seems to touch a climb: the older run `4fb5d5f3f` names the pose "climb wall up" on the same leg. So it is not known if the player would see this jump. The page's line "the picture should jump" came from me and needs the same limit.
+
+**What would settle it:** in the frame of the jump, print if he is climbing, if he stands on the ground, and how far the camera itself moved. One run on the play branch without step B would tell if the jump is older.
+
+**For the Lead:** your rule in add 524 stands. The jump is measured now, but it has no known cause and no owner yet.
+
+---
+
+## Older check
+
+### Check: WATER-1 step B, second pass on the play branch (Coder 4)
 
 **PASS WITH NOTES. My earlier notes are answered, and the 2 s of safe ice is now proved. But the changed jump check can hide the very jump the player would see.**
 
