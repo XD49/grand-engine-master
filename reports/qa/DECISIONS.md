@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| First night, starting zone: a normal fire, fed a few times, carries him through the night. "a normal fire should carry him through the night too in the starting zone", "fire should need abit tending during first night". Never fed, it runs low. The night goes back to the one he approved on 24 Dec, no new tuning. The night is hard by patrols and by leaving the fire. That a hull needs a fire is learned later, at other hulls. The 12-20 "fire alone freezes" is WITHDRAWN there. Fire and cold are mended first, then he plays again. | first-night-fire-and-shelter (27 Dec); park-12-12-early (551) |
 | Lead: patrol and raid machines leave by one rule: taken out at least 40 m off and out of his picture, or 150 m off even in his picture. Known weak point: on a clear day a machine can vanish in his picture at 150 m. That look is judged for raid and patrol together when clear air is tested, not now. | Lead message to the Checker, 27 Dec, on `reports/qa/one-world-1/CHECK.md` (`cb5667a19`) |
 | F has one general rule, wider than the core: any action of F uses up the hold, and anything usable under the crosshair wins. It covers the sledge, a building frame, the buried box and a bench being placed. It goes in BEFORE the join, and Coder 3 takes only the commit the Checker passes. Built by Coder 4 (`ab4673bca`), gate not run yet, not passed yet. The Lead's ruling. | the Lead's message to the Checker, 27 Dec; reports/qa/core-f-1 |
 | The red band's first look on a screen (numbers.csv missing, F12 closed) is the Lead's own, in the Lead's gate of the combined world. It does not hold the push. The Lead's ruling. | the Lead's message to the Checker, 27 Dec; park-12-12-early (493); reports/qa/sheet-proof-1 |
@@ -343,7 +344,7 @@ I read the newest files in full. For older files I read the description and the 
 |---|---|
 | Rebel mechanic, plane crash start, goal = open the Dome shield. No Engine. | story-v5-rebel-crash |
 | The game starts at night, fully dark. | story-v5-rebel-crash |
-| Hull alone freezes, fire alone freezes, hull and fed fire survives. | first-night-fire-and-shelter |
+| Hull alone freezes, fire alone freezes, hull and fed fire survives. **"Fire alone freezes" WITHDRAWN for the starting zone on 27 Dec.** | first-night-fire-and-shelter |
 | The flash stuns everyone 2 s, the Watcher longer. 1 core = about 4 flashbangs. | flashbang-escape-idea |
 | The Watcher has the one-eye face. | the-watcher-idea |
 | Player animation comes from Mixamo. | animation-redo-mixamo |
