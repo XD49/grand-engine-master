@@ -151,6 +151,74 @@ namespace GE.Survival.CrashWatch.EditorTools
             foreach (var (nm, vx, vy) in new[] { ("the middle", 0.5f, 0.5f), ("left (0.25, 0.5)", 0.25f, 0.5f), ("right (0.75, 0.5)", 0.75f, 0.5f), ("top (0.5, 0.8)", 0.5f, 0.8f), ("low (0.5, 0.2)", 0.5f, 0.2f) })
             { var ry = cam.ViewportPointToRay(new Vector3(vx, vy, 0f)); CamSay($"      {nm} meets {(Physics.Raycast(ry, out var sh, 80f, ~0, QueryTriggerInteraction.Ignore) ? $"{sh.collider.name} at {sh.distance:0.00} m" : "nothing within 80 m")}"); }
         }
+        // HULL-PICTURE-1 aim (the Lead 12-27): where the middle of the picture lands and whether a shot from the rifle goes there, at 2, 5, 10 and 30 m, in the hull and on open ground.
+        // The crosshair point is the gun's OWN AimPoint (called by reflection); the muzzle is the gun's own; the round's line is this probe's copy of the gun's Pellet rule (first thing on the line from the muzzle that is not his own)
+        static int shotTurns, shotOwn, shotNear, shotOff, shotBehind; static int[] shotBoardOf = new int[4], shotBoardOn = new int[4], shotBoardHit = new int[4];
+        static void ShotMeasure(GE.Survival.Core.FollowCamera fc, Walker pl, GE.Survival.Loop.GunPlay.LoopGun gun, GameObject board, float yaw, string when)
+        {
+            const System.Reflection.BindingFlags BF = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
+            var tG = gun.GetType(); var mAim = tG.GetMethod("AimPoint", BF); var pMuz = tG.GetProperty("Muzzle", BF); var mMine = tG.GetMethod("Mine", BF);
+            if (mAim == null || pMuz == null || mMine == null) { CamSay("    the gun's AimPoint / Muzzle / Mine not found by name; not measured"); return; }
+            var cam = fc.Cam; var cp = cam.transform.position; var fw = cam.transform.forward; var body = pl.transform.position; var chest = body + Vector3.up * 1.3f; var yawQ = Quaternion.Euler(0f, yaw, 0f); var rel = Quaternion.Inverse(yawQ) * (cp - body);
+            System.Func<(Vector3 p, Collider c)> aim = () => { var a = new object[] { null }; var pt = (Vector3)mAim.Invoke(gun, a); return (pt, (Collider)a[0]); };
+            System.Func<Vector3, Vector3, (Vector3 p, Collider c)> round = (o, to) =>
+            { var d = (to - o).normalized; var hs = Physics.RaycastAll(o, d, gun.rangeM, ~0, QueryTriggerInteraction.Ignore); System.Array.Sort(hs, (x, y) => x.distance.CompareTo(y.distance));
+              foreach (var h in hs) { if ((bool)mMine.Invoke(gun, new object[] { h.collider })) continue; return (h.point, h.collider); } return (o + d * gun.rangeM, null); };
+            board.SetActive(false); Physics.SyncTransforms();
+            var muz = (Vector3)pMuz.GetValue(gun); var mrel = Quaternion.Inverse(yawQ) * (muz - body); var (ap, ac) = aim(); var (rp, rc) = round(muz, ap);
+            float aCam = (ap - cp).magnitude, aAhead = Vector3.Dot(ap - chest, yawQ * Vector3.forward), off = (rp - ap).magnitude, ang = Vector3.Angle(ap - muz, fw); float chestAlong = Vector3.Dot(chest - cp, fw);
+            bool own = ac && (ac.name == "body keep-out" || ac.transform.IsChildOf(pl.transform)), near = ac && aCam < chestAlong, behind = aAhead < 0f;
+            shotTurns++; if (own) shotOwn++; if (near) shotNear++; if (off > 0.3f) shotOff++; if (behind) shotBehind++;
+            CamSay($"    aim, {when}: the camera {rel.z:0.00} m ahead, {rel.x:0.00} m right, {rel.y:0.00} m over his feet, looks {Mathf.DeltaAngle(0f, cam.transform.eulerAngles.x):0} deg down, side {fc.SideM:0.00}, slot {fc.SlotNow:0.00}, room {fc.RoomNow:0.00}, arm {fc.DistNow:0.00}; aiming {gun.Aiming}; the muzzle {mrel.z:0.00} m ahead, {mrel.x:0.00} m right, {mrel.y:0.00} m over his feet");
+            CamSay($"      as the place stands: the crosshair is on {(ac ? ac.name : "nothing within range")} at {aCam:0.00} m from the camera, {aAhead:0.00} m ahead of his chest{(own ? " = HIS OWN BODY'S KEEP-OUT" : "")}{(near && !own ? " = NEARER THAN HE IS" : "")}{(behind ? " = BEHIND HIM" : "")}; the round from the muzzle lands on {(rc ? rc.name : "nothing")} {off:0.00} m from the crosshair point; the round's line is {ang:0} deg off the view's line");
+            float[] D = { 2f, 5f, 10f, 30f };
+            for (int i = 0; i < 4; i++)
+            {
+                var P = cp + fw * (chestAlong + D[i]); board.SetActive(false); Physics.SyncTransforms(); var (np, nc) = aim(); float nd = (np - cp).magnitude, bd = chestAlong + D[i];
+                if (nc && nd < bd - 0.05f) { CamSay($"      board {D[i]:0} m ahead of his chest: not set, the crosshair meets {nc.name} first at {nd:0.00} m from the camera ({nd - chestAlong:0.00} m ahead of his chest)"); continue; }
+                board.transform.SetPositionAndRotation(P + fw * 0.025f, Quaternion.LookRotation(fw)); board.SetActive(true); Physics.SyncTransforms(); var (bp, bc) = aim(); var (sp, sc) = round(muz, bp);
+                bool on = bc && bc.gameObject == board, hit = sc && sc.gameObject == board; shotBoardOf[i]++; if (on) shotBoardOn[i]++; if (on && hit && (sp - bp).magnitude < 0.1f) shotBoardHit[i]++;
+                CamSay($"      board {D[i]:0} m ahead of his chest: the crosshair on {(on ? "the board" : bc ? bc.name : "nothing")}; the round lands on {(hit ? "the board" : sc ? sc.name + $" ({(sp - muz).magnitude:0.00} m from the muzzle)" : "nothing")}, {(sp - bp).magnitude:0.00} m from the crosshair point");
+            }
+            board.SetActive(false); Physics.SyncTransforms();
+        }
+        static void ShotSum(string where)
+        {
+            string b = ""; float[] D = { 2f, 5f, 10f, 30f }; for (int i = 0; i < 4; i++) b += $" {D[i]:0} m: board set in {shotBoardOf[i]}, crosshair on it {shotBoardOn[i]}, round within 0.1 m of the crosshair {shotBoardHit[i]};";
+            CamSay($"  AIM NUMBERS, {where}: of {shotTurns} measures: the crosshair on his own body's keep-out in {shotOwn}; on something nearer than he is in {shotNear}; on a point behind him in {shotBehind}; the round more than 0.3 m from the crosshair point in {shotOff}. Boards:{b}");
+            shotTurns = shotOwn = shotNear = shotOff = shotBehind = 0; for (int i = 0; i < 4; i++) shotBoardOf[i] = shotBoardOn[i] = shotBoardHit[i] = 0;
+        }
+        static IEnumerator HullCamShot(Vector3 hb, float yawF, float p0)
+        {
+            var pat = CrashWatchPatrol.I; var r = CrashWatchRig.I; bool took = false; if (pat && T.Player) { T.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, yawF); yield return Seconds(0.6f); took = pat.TakeRifle(); yield return Seconds(0.6f); }
+            CamSay($"  FORCED: he was set down at the lying rifle and the game's own TakeRifle was called: {(took ? "he has the rifle" : "NOT taken")}; rifle in his hands: {(pat ? pat.HasRifle : false)}; the gun script on: {(pat && pat.Gun ? pat.Gun.enabled : false)}");
+            if (!pat || !pat.Gun || !pat.HasRifle) { CamCheck(false, "aim: he has the rifle (without it nothing below is measured)"); yield break; }
+            var gun = pat.Gun; var board = GameObject.CreatePrimitive(PrimitiveType.Cube); board.name = "aim board (probe)"; board.transform.localScale = new Vector3(4f, 4f, 0.05f); board.GetComponent<Renderer>().enabled = false; board.SetActive(false);
+            foreach (var (nm, pitch) in new[] { ("start view", p0), ("level view", 0f) })
+            {
+                for (int k = 0; k < 8; k++)
+                {
+                    var pl = T.Player; var fc = T.Camera; if (!pl || !fc) { CamSay("  his body or camera is gone; the rest is not run"); yield break; }
+                    float yaw = yawF + k * 45f; GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = pitch; fc.ResetClip(); yield return Seconds(2.5f);
+                    CamSay($"  in the hull, {nm}, turn {k * 45} deg"); ShotMeasure(fc, pl, gun, board, yaw, "from the hip");
+                    GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return Seconds(1.2f); ShotMeasure(fc, pl, gun, board, yaw, "aiming (FORCED by the gate's aim switch)");
+                    if (pitch == p0) CamStill(fc, pl, $"shot_turn{k * 45}_aiming"); GE.Survival.Loop.GunPlay.LoopGun.GateAim = false;
+                }
+                ShotSum($"in the hull, {nm}, 8 turns, hip and aiming");
+            }
+            { var sp = r.SpawnAt; var away = Flat(sp - hb); away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward; Vector3 og = sp; bool found = false; var pl = T.Player; var fc = T.Camera;
+              for (int i = 0; i < 40 && !found; i++) { var c = sp + away * (i * 3f); c.y = r.StandY(c.x, c.z); bool free = true; for (int k = 0; k < 16 && free; k++) { var d = Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward; foreach (float hh in new[] { 1.2f, 2.4f }) if (CamLine(c + Vector3.up * hh, c + Vector3.up * hh + d * 8f, pl, out _, 0f)) free = false; } if (free) { og = c; found = true; } }
+              CamSay($"  open ground: {(found ? "a spot with nothing within 8 m at 1.2 and 2.4 m height" : "NO free spot found, where he wakes is used")}, {Flat(og - hb).magnitude:0} m from his hull place");
+              foreach (var (nm, pitch) in new[] { ("level view", 0f), ("start view", p0) })
+                for (int k = 0; k < 4; k++)
+                {
+                    float yaw = k * 90f; GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; pl.Teleport(og + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = pitch; fc.ResetClip(); yield return Seconds(2.5f);
+                    CamSay($"  open ground, {nm}, turn {k * 90} deg"); ShotMeasure(fc, pl, gun, board, yaw, "from the hip");
+                    GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return Seconds(1.2f); ShotMeasure(fc, pl, gun, board, yaw, "aiming (FORCED by the gate's aim switch)"); GE.Survival.Loop.GunPlay.LoopGun.GateAim = false;
+                }
+              ShotSum("open ground, level and start view, 4 turns each, hip and aiming"); }
+            Object.Destroy(board);
+        }
         static IEnumerator HullCamHop(Vector3 hb, float yawF, float p0)
         {
             var fcl = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>(); if (!fcl) { CamSay("  no free climber in the scene; not run"); yield break; }
@@ -208,6 +276,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // how tight is it there: the room round him at chest height and over his head
             { string room = ""; var chest = hb + Vector3.up * 1.3f; for (int k = 0; k < 8; k++) { var d = Quaternion.Euler(0f, yawF + k * 45f, 0f) * Vector3.forward; room += $" {k * 45}: {(CamLine(chest, chest + d * 6f, pl, out var h, 0f) ? h.distance.ToString("0.0") + " m " + h.collider.name : "open")};"; }
               CamSay($"  his hull place ({hb.x:0.0}, {hb.y:0.0}, {hb.z:0.0}), the hull fire {toF.magnitude:0.0} m away: the room at chest height, degrees from facing the fire:{room} over his head: {(CamLine(hb + Vector3.up * 1.0f, hb + Vector3.up * 7f, pl, out var hu, 0f) ? (hu.distance + 1f).ToString("0.0") + " m over his feet, " + hu.collider.name : "open")}"); }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamShot") >= 0) { yield return HullCamShot(hb, yawF, p0); yield break; } // HULL-PICTURE-1: only the aim
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamHop") >= 0) { yield return HullCamHop(hb, yawF, p0); yield break; } // LOOK-THROUGH-1: only the hop inside the hull
             int W = 0, F = 0, FO = 0, B = 0; float MB = 0f;
             yield return CamPlace("his hull place, facing the fire", "hull_place", hb, yawF, p0, true, false, (w, f, fo, b, mb) => { W = w; F = f; FO = fo; B = b; MB = mb; });

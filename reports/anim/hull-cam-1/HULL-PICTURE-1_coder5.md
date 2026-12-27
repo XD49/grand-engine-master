@@ -15,6 +15,8 @@ Probe: `-cwCamHop -cwCamRifle` (gate `hullcam`). Eight turns at his hull place, 
 7. **Cause A, two of the seven rows (seed 1 at 0 deg, seed 3 at 135 deg): the wall behind him is not near.** The near wall is at his right; the camera, moved 0.6 m right, has its arm cut by that wall.
 8. **The run that matters most before any merge (the Checker): the aim, from the looking-down pose and from the left shoulder.** Not run.
 
+The aim run and the page for a director's card came after: `HULL-PICTURE-1-AIM_coder5.md`, `HULL-PICTURE-1_card.md`. **The proposal does not go into the first play (the Lead).**
+
 ## Weak points first
 
 1. **One run for each seed and camera. Numbers move from run to run** (round 3 showed 0.2 on one number). A turn within 0.05 of a limit can fall either way.
@@ -36,11 +38,11 @@ The play branch has only the first form of camera rule 8 (a room). Hull camera r
 
 | seed, turn | wall behind | arm | his points out below (of 16) |
 |---|---|---|---|
-| 1, 0 deg (after the hop; standing the wall is 0.76 m right) | open | 0.44 m | 11 |
+| 1, 0 deg (NOT a wall behind: the wall is 0.76 m at his right and cuts the arm of the camera moved 0.6 m right) | open | 0.44 m | 11 |
 | 2, 0 deg | 0.83 m | 0.01 m | 14 |
 | 2, 315 deg | 0.48 m | 0.14 m | 14 |
 | 3, 45 deg | 0.96 m | 0.43 m | 9 |
-| 3, 135 deg | 2.94 m (the wall is 0.96 m right) | 0.20 m | 11 |
+| 3, 135 deg (NOT a wall behind: the wall is 0.96 m at his right) | 2.94 m | 0.20 m | 11 |
 | 4, 0 deg | 0.78 m | 0.02 m | 14 |
 | 4, 315 deg | 0.43 m | 0.50 m | 10 |
 
@@ -51,7 +53,7 @@ In several turns both act at once (seed 1 at 0 deg, seeds 2 and 4 at 0 deg): a w
 ## The proposal
 
 1. **The later camera as it stands on `survival/hull-cam-1-r2` (`02157ea13`).** It weighs both shoulders and goes over the left one where a wall stands on his right (cause B), and under any roof it keeps the pivot at the shoulder.
-2. **One addition for cause A** (`roomSlotArmM`, 0.7 m; 0 = off): under a roof, where the arm behind him is under 0.7 m, the camera takes the slot pose of rule 7 (up over his head as far as the roof lets it, looking down at him). In `FollowCameraClip.cs`, `SlotWant`.
+2. **One addition for cause A** (`roomSlotArmM`, 0.7 m; 0 = off): under a roof, where the room behind a point near his head's middle line (at most 0.1 m to the side; NOT the camera's own arm) is under 0.7 m, the camera takes the slot pose of rule 7 (up over his head as far as the roof lets it, looking down at him). In `FollowCameraClip.cs`, `SlotWant`.
 
 ## Before and after by the Lead's two tests (red turns of 8 at the starting limits; rifle in his hands)
 

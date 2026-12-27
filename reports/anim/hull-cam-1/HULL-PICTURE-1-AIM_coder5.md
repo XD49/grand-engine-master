@@ -1,0 +1,46 @@
+# HULL-PICTURE-1, the aim: where the crosshair lands and where the round goes (Coder 5, 27 December)
+
+The Lead's order of 27 December on `bad5c8512`. Branch `survival/look-through-h3`. **Nothing is merged. The proposal does not go into the first play (the Lead).**
+
+Probe `-cwCamShot` (gate `hullcam`), on the play branch's camera (`Core/FollowCameraClip.cs` as at `fe0738cc4`; the same file at `108674581`) and on the proposed camera. Seeds 1 to 4, one run each. In the hull: 8 turns, start view and level view, from the hip and aiming (32 measures a seed). Open ground: 4 turns, level and start view (16 measures a seed).
+
+## Weak points first
+
+1. **No round was fired.** The crosshair point is the gun's own `AimPoint` (called by reflection) and the muzzle is the gun's own. The round's line is the probe's copy of the gun's rule: the first thing from the muzzle toward the crosshair point that is not his own. The cone of the rifle is left out.
+2. **One run for each seed and camera.**
+3. **In the hull only the 2 m board could be set in most turns.** A wall is nearer than 5 m. Boards at 5 m: 0 to 4 of 16 measures; at 10 and 30 m: 0 to 2. So "at 10 and 30 m in the hull" is answered for few turns, all with the play branch's camera.
+4. **Aiming is FORCED by the gate's aim switch**, not by the mouse.
+5. **The board is 4 m square and may stand through a hull wall.** A round that meets that wall first is counted as off the board.
+6. **A fault in the gun shows with BOTH cameras; it is not mine to mend** (`Loop/GunPlay/LoopGun.cs`): the gun does not count the hold's "body keep-out" capsule as his own. Where the middle of the picture passes through that capsule, the crosshair point is on his own body and the round goes there. With the play branch's camera this is seed 2 at 45 deg and seed 4 at 45 deg, at the whole arm on seed 2 (camera 1.81 m behind him, only 0.20 m to the right). A follow-up for the gun's owner.
+
+## What the numbers say
+
+**Open ground: the two cameras are the same, and every board that could be set is hit.** On all four seeds: boards at 2 m 16 of 16, at 5 m 14 to 16 of 16, at 10 m 8 to 14, at 30 m 4 to 10 set (rising ground is nearer in the rest); on every one the crosshair is on the board and the round lands within 0.1 m of it. The 4 to 6 "round more than 0.3 m off" on open ground are level views into the sky: nothing is within the gun's 90 m, and the two lines end 2.6 m apart there.
+
+**In the hull, of 32 measures a seed:**
+
+| seed | crosshair on his own body: play / proposed | round more than 0.3 m from the crosshair point: play / proposed |
+|---|---|---|
+| 1 | 0 / 1 | 0 / 0 |
+| 2 | 4 / 3 | 10 / 2 |
+| 3 | 0 / 3 | 0 / 6 |
+| 4 | 4 / 6 | 4 / 10 |
+| all | 8 / 13 of 128 | 14 / 18 of 128 |
+
+**From the looking-down pose the aim is lost.** In the turns where the pose stands in full (seed 2 at 270 and 315 deg, seed 4 at 270 and 315 deg) or at 0.72 (seed 3 at 90 deg), the camera is over his head looking 34 to 69 deg down. The crosshair is on his own body 0.5 to 0.8 m from the camera in 11 of the 20 measures there; in the rest it is on the floor at his feet. The round's line is 150 to 176 deg off the view's line: he would shoot at his own feet. Aiming makes it steeper (10 deg more down). With the play branch's camera the same turns have the crosshair on the wall in front of him and the round on it (0 of those measures on his body), though he is out of the picture in two of them.
+
+**From the left shoulder the crosshair sees past a wall the rifle cannot.** The rifle stays in his right hand. Seed 4 at 90 deg (camera 0.60 m left): the crosshair is on the far wall 4.4 m ahead, the muzzle is 0.02 m from the bulkhead at his right, and the round stops in that bulkhead, 2.4 to 4.2 m from the crosshair point. The 2 m board: crosshair on it, round 1.8 to 1.9 m off. Seed 4 at 135 deg: 0.7 m off. On the play branch's camera these two turns have crosshair and round together on the near wall (and the picture is red: that wall fills it). In the other left-shoulder turns (seed 1 at 0 and 45, seed 2 at 0 and 45, seed 3 at 135 and 180, seed 4 at 0 and 45) crosshair and round agree.
+
+**Also with the proposed camera, right shoulder:** seed 3 at 270 deg, the whole arm: the muzzle is in the bulkhead at his left hand side of the view (0.00 m from the muzzle), the round 0.5 to 2.8 m off. With the play branch's camera that turn has no such line.
+
+**With the play branch's camera, seed 2 at 0 and 180 deg:** the crosshair is on the ground outside (35 m) or on the floor, and the round stops in the hull's nose wall 0.35 to 5 m from the muzzle (up to 31 m off). The proposed camera does not have these.
+
+## Read as one line each
+
+- Open ground: no change, the aim is true with both.
+- The left shoulder: a true gain in the picture, and one new kind of miss (the round into the wall at his right that the crosshair does not show), seen in 2 of 10 left-shoulder turns.
+- The looking-down pose: he is seen, and he cannot aim. It mends two red turns and one near-red at the cost of the aim in five turns.
+
+## Files
+
+`hull_cam_lines_shotplay_seed1..4.txt` (play branch's camera), `hull_cam_lines_shotnew_seed1..4.txt` (proposed). Probe: `CrashWatch/Editor/CwProbeHullCam.cs` (`HullCamShot`, `ShotMeasure`).
