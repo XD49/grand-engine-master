@@ -10,6 +10,31 @@ Play build 6b1f8b485. Before the join: 4ec04a121. Branch `survival/sheet-proof-1
 4. All sheet runs were in the editor, not in a built game.
 5. If the file is good but the game uses another number than the file's, that still shows only on F12 and in the log. The red band covers a missing or refused file only.
 6. The gate's last line is wrong in the "no last good file" case: it says "0 FAILED" and exits 1. Its checks are all ok. It stops there because nothing is left to read back.
+7. **The band's code changed after its pictures were taken.** The drawing lines are the same, but what switches them on and where the words come from moved. It has run only in batch since, so nobody has seen this version on a screen.
+
+## How the runs ran
+
+- **Windowed, on this PC's ordinary desktop:** the cw41 runs in sections 1 and 3 and the six cw30 walks in section 2. Only the compiles were batch. The Lead's rule is no windowed Unity runs on this desktop while others work. These runs did not keep to it.
+- **Batch, no window:** the band check below.
+
+## The band check in batch
+
+The first check counted draws. `-batchmode` draws nothing, so it went red in Coder 3's batch run although the band was right. The check now reads the band's state and its words: on, with the file's name and which numbers are in use, when the file was refused; off and empty when it was taken. The draw count is its own line, "BAND DRAW COUNT", skipped by name in batch.
+
+cw41, seed 1, all `-batchmode`, 0 exceptions:
+
+| case | band | check |
+|---|---|---|
+| good file | off | ok |
+| missing, a last good file | on | ok |
+| missing, no last good file | on | ok |
+| broken, a last good file | on | ok |
+| broken, no last good file | on | ok |
+| broken, band switched off by the gate (`-cwSheetBandOff`) | off | **FAIL, as it must** |
+| broken, band switched off in the code for one run (put back) | off | **FAIL, as it must** |
+
+**Game code did change, in `CrashWatchSheet.cs` only.** The words were made while drawing, so batch had nothing to read. Now there is a should-show flag and the words, and the drawing uses both.
+**What batch cannot catch:** if only the draw call were removed, the batch check would still pass. The draw count catches that, windowed only.
 
 ## 1. The sheet is read
 
@@ -81,4 +106,4 @@ All 101 lines are the same with the file and with `-sheetOff` on 6b1f8b485. The 
 
 ## Files
 
-`before/` cw41 facts on 6b1f8b485's game code. `after/` the same with the mend. `loader_lines.txt` the loader's log lines. `run_logs.txt` the exceptions counted in each run and the logged speed range. `walks/` the six traces, `compare.txt` and its script.
+`before/` cw41 facts on 6b1f8b485's game code. `after/` the same with the mend. `batch/` the band check in batch. `loader_lines.txt` the loader's log lines. `run_logs.txt` the exceptions counted in each run and the logged speed range. `walks/` the six traces, `compare.txt` and its script.

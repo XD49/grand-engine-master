@@ -111,8 +111,17 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (Die41) yield break;
             Say($"RESULT cw41 seed {T.Seed}{Tag41}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
         }
-        // with F12 closed: the red band is on the screen when the file was refused, and only then
-        static void Loud41(CrashWatchSheet sh) { bool want = sh.FileFaults.Count > 0, is_ = sh.WarningDrawn > 0; Check22(want == is_, $"F12 is closed: the red band is {(is_ ? "on the screen: \"" + sh.Warning.Replace("\n", " / ") + "\"" : "not on the screen")}, the file was {(want ? "refused" : "taken")}"); }
+        // with F12 closed: the red band is on when the file was refused, and only then. Judged by its state and words, which -batchmode has too; the draw count is a line of its own, skipped by name in batch (nothing is drawn there)
+        // -cwSheetBandOff    switches the band off first: with a refused file the gate must then FAIL
+        static void Loud41(CrashWatchSheet sh)
+        {
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetBandOff") >= 0) sh.enabled = false;
+            bool want = sh.FileFaults.Count > 0, on = sh.WarningOn; string words = sh.Warning.Replace("\n", " / "), name = System.IO.Path.GetFileName(sh.From);
+            bool right = want ? on && words.Contains(name) && words.Contains(sh.LastGood ? "last good file, of " + sh.Data.Date : "no last good file") : !on && words.Length == 0;
+            Check22(right, $"F12 is closed: the red band is {(on ? "on" : "off")}, its words: \"{words}\"; the file was {(want ? "refused" : "taken")}");
+            if (Application.isBatchMode) Say("  SKIPPED in batch: BAND DRAW COUNT (nothing is drawn under -batchmode; only a windowed run proves the band on the screen)");
+            else Check22(want == (sh.WarningDrawn > 0), $"BAND DRAW COUNT: drawn {sh.WarningDrawn} times, the file was {(want ? "refused" : "taken")}");
+        }
         // every fault of the format page, on the text of a good file (judged only: the running game's numbers do not move)
         static void Faults41(string good)
         {
