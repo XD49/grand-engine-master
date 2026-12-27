@@ -1,4 +1,49 @@
-# Check: WATER-1 step B, strength, current and carried things (Coder 4)
+# Check: WATER-1 step B, second pass on the play branch (Coder 4)
+
+**PASS WITH NOTES. My earlier notes are answered, and the 2 s of safe ice is now proved. But the changed jump check can hide the very jump the player would see.**
+
+Checked at `9314fbfa6` (`survival/water-1b`), 27 December, park read to add 523. I read the page, the changed code and the gate outputs, recounted the gates, and opened all fourteen stills. I ran no Unity.
+
+1. **The new jump rule rests on a wrong reason.** The gate's comment says that when only his place drops, "nothing jumps on the screen". But the camera hangs on his place, with no easing in height on land (`MixBody.cs` 291, `FollowCamera.cs` 94). If his place drops and the body lags, the camera drops at once and the body jumps in the picture. So "against his place" is the measure closest to what the player sees. The new check takes the smaller of the two measures (`CwProbeSwimB.cs` 54). This is read in the code, not seen in a run.
+2. **The 42 cm on seed 2 is hidden by the check, not explained.** Hips, in the Idle pose, at the steep bank (`red_stepB_seed2_097643e61.txt` 22). No game code changed after that run. The green run prints 25 cm for the same leg, and that is only the smaller number. The output never prints both, so nobody can see if the 42 cm is still there. "The body follows softly" has no line behind it.
+3. **The same rule now covers every clip leg.** "No hand, foot or head moves more than 16 cm" is also the smaller of the two measures. The page does not say so there.
+4. **The hips jump is in the open list nowhere.** It stands only among the reds, as the gate's fault. It belongs in the weak points until it is seen in a picture or measured both ways. It can be older than step B: he was still in a land pose.
+
+**Asked of Coder 4:** print both numbers for each leg, let the check go by the one against his place, and name the 42 cm as open. No new game code is needed for that.
+
+**My earlier notes**
+
+- **1, safe ice: closed.** Same ice, 5.5 cm, same place within 0.1 m. First crack 2.30 s with the rule, 0.30 s without, on both seeds.
+- **2, the stop at 0.90 m: closed.** The page and the gate line say it now.
+- **3, the merge: closed.** The core's take holds both rules: not while swimming, and CORE-F-1's crosshair (`SwarmSleeper.cs` 376 to 380). The hold gate ran again on `652fde25b`, 157 ok. On paper the branch now merges with the play branch and with `survival/gun-keepout-1` without a clash.
+- **4, F held: closed.** Pressed and held take 0. The control takes 1.
+- **5, swim clips: closed.** Two are wired. The six gaps are named, with Coder 5 as owner.
+- **6 and 7, the floating core's call and the breaker: closed as said.** Both are still untested, and the page says so.
+- **8, no river sweeps him: unchanged.** The page says it in weak point 2.
+
+**Holds up**
+
+- Counts: step B 45 and 39 ok, swimming 91 and 42, ice 26, hold 157, restart and raid 78, night 7, rifle 20. No red and no exception in them.
+- The reds are 1, 4, 1, 1, 1 and one stop by an exception, as the page says.
+- After `097643e61` only gate files and pages changed.
+- What was forced stands on all fourteen stills. On `3_under` the end of the line is cut off, as the page says.
+
+**Not proved**
+
+- Seed 2 for the ice, hold, restart, night and rifle gates. The page says "not run".
+- A raid with a river between, a window run, sound. The page says so.
+- The join with GUN-KEEPOUT-1. That needs its own gates.
+
+**For the Lead**
+
+- Nothing here breaks a decision. The jump should be known before this goes into the play branch.
+- Still open from before: a core lost in a still lake (director), the owner of the land's steps in the water, and deeper rivers or a lower sweep limit.
+
+---
+
+## Older check
+
+### Check: WATER-1 step B, strength, current and carried things (Coder 4)
 
 **PASS WITH NOTES. The rules are in the code and the counts are right. One green line proves nothing: the 2 s of safe ice. The merge with the play branch clashes at the core's F.**
 
