@@ -6,7 +6,7 @@ Checked at `b100144dc` (`survival/hang-walks-1`), 28 December, park read to add 
 
 1. **"No sprinting" is wrong.** Weak point 2 says it. The gate holds Shift down until he is 1.5 m from his place (`CwProbeNight.cs`, the first walk). So these are walks with the sprint key held, and a plain walk was not run here.
 2. **The runs were not in turns.** By the file times, all ten with the mend came first (12:50 to 13:11), then all ten without (13:14 to 13:36). The page does not say so. The sticks are at the known place, so I do not think this changes the result.
-3. **"The count before was 5 of 9, windowed" has no source on the page.** I find it in add 487. Those nine walks came from three different builds, two of them with the sheet loader. So it is not the same test as the ten here.
+3. **"The count before was 5 of 9, windowed" has no source on the page.** I find it in add 486. Those nine walks came from three different builds, two of them with the sheet loader. So it is not the same test as the ten here.
 4. **What "stuck" means is not on the page.** The gate counts it when he moves less than 0.3 m in 2.5 s. A shorter stop is not seen. The times speak against hidden stops: every walk that did not stick took 21 or 22 s.
 5. **The outputs do not name their commit.** Only the file names say which build ran.
 
