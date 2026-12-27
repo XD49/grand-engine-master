@@ -195,6 +195,7 @@ GE.Survival.Core.CursorGate.Driven = true; lockAsks36 = CrashWatchRestart.LockAs
               var cam = T ? T.Camera : null; float y0 = cam ? cam.Yaw : 0f; In5.Delta = new Vector2(40f, 0f); for (int i = 0; i < 10; i++) { In5.Tick(); yield return null; } float d = cam ? Mathf.Abs(Mathf.DeltaAngle(y0, cam.Yaw)) : -1f; In5.Delta = Vector2.zero; In5.Tick(); yield return null;
               Say($"  the view after that lift, no click: it turns {d:0.0} degrees in 10 frames (FORCED: the same batch switch stands for the lock; a reading, not a proof of the editor's lock)"); }
             GE.Survival.Core.CursorGate.Driven = false; CrashWatchRestart.ProbeFocus = false; In5.End();
+            { var sh = CrashWatchSheet.I; if (sh && sh.FileFaults.Count > 0) { fails36++; Say($"  FAILED: SHEET REFUSED, the balance file is not in use: {string.Join("; ", sh.FileFaults)}"); } else Say($"  the balance file is in use{(sh ? "" : " (no sheet reader in this scene)")}"); } // the Lead 12-28: a broken numbers.csv must fail the start check
             Say($"RESULT cwFirstBlack seed {seed}: {(fails36 == 0 ? "PASS" : fails36 + " FAILED")}"); Done(fails36 == 0 ? 0 : 1);
         }
         // the Lead 12-26 (the office: Alt+F5 saves while he falls): what a LOAD of that save gives, after he wakes and after a fresh start. Run with -cw38 -cwFallSave. A reading; nothing is mended by it

@@ -301,6 +301,27 @@ namespace GE.Survival.CrashWatch
             return s / 9f;
         }
         // the model's own faces, readable from both sides (a ray from inside the hull meets the skin too): the same shape, no new geometry
+        // HULL-SOLID-1 (the director 12-28: "the stick seem to fall uunder the hull"): the hull's floor plates are sheets with no thickness, lying 2 to 5 cm over the ground, solid from both sides.
+        // A stick whose middle got under the sheet was held UNDER it, on the ground. Mend to the solid only: under every near-flat face of a HULL_ part that lies within floorFillOverM of the
+        // ground, a solid wedge of the same outline goes floorFillDeepM down. Nothing can lie under such a plate now; the plate's own top is where it was. Wood is not placed, held or lifted
+        Transform fillRoot; public int FloorFillN { get; private set; }
+        void FloorFill()
+        {
+            if (!S.floorFill || !crashRoot) return; if (fillRoot) Destroy(fillRoot.gameObject); fillRoot = new GameObject("HULL floor fill (HULL-SOLID-1)").transform; fillRoot.SetParent(crashRoot, false); fillRoot.position = Vector3.zero; fillRoot.rotation = Quaternion.identity; fillRoot.localScale = Vector3.one; FloorFillN = 0; int parts = 0; float deep = S.floorFillDeepM; string by = "";
+            foreach (var mf in crashRoot.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!mf.name.StartsWith("HULL_") || !mf.sharedMesh || !mf.sharedMesh.isReadable || !mf.GetComponent<MeshCollider>()) continue; var v = mf.sharedMesh.vertices; var t = mf.sharedMesh.triangles; var tm = mf.transform.localToWorldMatrix; int n0 = FloorFillN;
+                for (int k = 0; k + 2 < t.Length && FloorFillN < 4000; k += 3)
+                {
+                    Vector3 a = tm.MultiplyPoint3x4(v[t[k]]), b = tm.MultiplyPoint3x4(v[t[k + 1]]), c = tm.MultiplyPoint3x4(v[t[k + 2]]); var nrm = Vector3.Cross(b - a, c - a); float area = nrm.magnitude * 0.5f; if (area < 0.002f || Mathf.Abs(nrm.y) / (area * 2f) < 0.7f) continue;
+                    var mid = (a + b + c) / 3f; float over = mid.y - G(mid.x, mid.z); if (over > S.floorFillOverM || over < -0.5f) continue;
+                    var go = new GameObject("HULL_floor_fill"); go.transform.SetParent(fillRoot, false); var m = new Mesh { vertices = new[] { a, b, c, a + Vector3.down * deep, b + Vector3.down * deep, c + Vector3.down * deep }, triangles = new[] { 0, 1, 2, 3, 5, 4, 0, 3, 4, 0, 4, 1, 1, 4, 5, 1, 5, 2, 2, 5, 3, 2, 3, 0 } };
+                    var mc = go.AddComponent<MeshCollider>(); mc.convex = true; mc.sharedMesh = m; FloorFillN++;
+                }
+                if (FloorFillN > n0) { parts++; by += $" '{mf.name}' {FloorFillN - n0};"; }
+            }
+            Physics.SyncTransforms(); Debug.Log($"CW hull floor: {FloorFillN} floor faces of {parts} hull parts (near flat, within {S.floorFillOverM:0.0} m of the ground) are solid {deep * 100f:0} cm down now:{by} nothing lies under a floor plate");
+        }
         static Mesh BothSides(Mesh m)
         {
             if (!m || !m.isReadable) return m; var tr = m.triangles; var both = new int[tr.Length * 2]; tr.CopyTo(both, 0);
@@ -525,6 +546,29 @@ namespace GE.Survival.CrashWatch
         readonly Dictionary<WoodPiece, (Vector3 a, Vector3 b)> hearth = new Dictionary<WoodPiece, (Vector3, Vector3)>(); readonly List<WoodPiece> hearthGone = new List<WoodPiece>(), hearthMoved = new List<WoodPiece>(); bool hearthSeen; public int HearthHolds { get; private set; }
         public static bool ProbeHoldStart; readonly Dictionary<WoodPiece, Vector3> startWas = new Dictionary<WoodPiece, Vector3>(); float startLogT; float startMaxSaid = -1f;
         // FREE-WOOD-2, logging only: how far the hull fire's free start pieces have moved from where they were laid, and where they lie
+        // HULL-SOLID-1 (measure only): the highest solid at a spot (any still collider under fromY: the wreck's, the ground's; never wood, never his body), and what it is
+        static readonly RaycastHit[] solidHits = new RaycastHit[32]; bool floorSaid; float floorAt = 20f;
+        public float SolidTop(float x, float z, float fromY, out string name)
+        {
+            name = "nothing"; float top = -1e9f; int n = Physics.RaycastNonAlloc(new Vector3(x, fromY, z), Vector3.down, solidHits, 6f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) { var c = solidHits[i].collider; if (!c || c is CharacterController || c.name == "body keep-out" || c.name == "look" || c.attachedRigidbody || c.GetComponentInParent<GE.Survival.Hold.HoldPiece>()) continue; if (solidHits[i].point.y > top) { top = solidHits[i].point.y; name = c.name; } }
+            return top;
+        }
+        // the hull fire's floor on a 10 cm grid, 1.2 m round the fire: where the solid and what he sees disagree
+        void FloorSay()
+        {
+            int n = 0, holes = 0, sootOver5 = 0, steelOver = 0, steelUnder = 0; float sootMax = 0f, steelMax = 0f, steelMin = 0f, solMin = 1e9f, solMax = -1e9f; string sootAt = "", steelAt = "", holeAt = ""; var names = new Dictionary<string, int>(); float y0 = HullFireAt.y + 1.2f;
+            for (float dx = -1.2f; dx <= 1.21f; dx += 0.1f) for (float dz = -1.2f; dz <= 1.21f; dz += 0.1f)
+            {
+                if (dx * dx + dz * dz > 1.45f) continue; float x = HullFireAt.x + dx, z = HullFireAt.z + dz; n++;
+                float sol = SolidTop(x, z, y0, out string sn); names[sn] = names.TryGetValue(sn, out int c) ? c + 1 : 1; if (sol < -1e8f) { holes++; holeAt = $"({x:0.0}, {z:0.0})"; continue; } solMin = Mathf.Min(solMin, sol); solMax = Mathf.Max(solMax, sol);
+                float steel = ModelTop(x, z, y0, false); string dn = topName; float soot = ModelTop(x, z, y0, true); string so = topName;
+                if (steel > -1e8f) { float g = steel - sol; if (g > 0.01f) steelOver++; if (g < -0.01f) steelUnder++; if (g > steelMax) { steelMax = g; steelAt = $"'{dn}' at ({x:0.0}, {z:0.0})"; } steelMin = Mathf.Min(steelMin, g); }
+                if (soot > -1e8f) { float g = soot - sol; if (g > 0.05f) sootOver5++; if (g > sootMax) { sootMax = g; sootAt = $"'{so}' at ({x:0.0}, {z:0.0})"; } }
+            }
+            string ns = ""; foreach (var kv in names) ns += $" '{kv.Key}' {kv.Value};";
+            Debug.Log($"CW hull floor: {n} spots on a 10 cm grid within 1.2 m of the hull fire. The solid under them:{ns} its top from {solMin:0.00} to {solMax:0.00}; {holes} spots with no solid at all{(holes > 0 ? " (one at " + holeAt + ")" : "")}. Drawn steel higher than the solid by over 1 cm at {steelOver} spots (most {steelMax * 100f:0.0} cm, {steelAt}), lower at {steelUnder} (most {-steelMin * 100f:0.0} cm). The soot sheet over 5 cm above the solid at {sootOver5} spots (most {sootMax * 100f:0.0} cm, {sootAt})");
+        }
         void StartWoodLog()
         {
             if (startWas.Count == 0 || Time.time < startLogT) return; startLogT = Time.time + 5f;
@@ -538,6 +582,19 @@ namespace GE.Survival.CrashWatch
             }
             bool say = Mathf.Abs(side - startMaxSaid) > 0.02f || Time.time > startSaidT + 60f; if (!say) return; startMaxSaid = side; startSaidT = Time.time;
             Debug.Log($"CW hull wood (clock {(one && one.Clock != null ? one.Clock.Face : "-")}): {left} of {startWas.Count} start pieces left; moved at most {side * 100f:0} cm sideways ({who}) and {down * 100f:0} cm down from where they were laid; {under} under a drawn face; {off} off the fire's floor (over 1.2 m from its middle or under the floor he sees)");
+            // HULL-SOLID-1 (measure): each start piece's underside against the solid under it, the drawn steel over or under it, and the soot sheet
+            foreach (var kv in startWas)
+            {
+                var p = kv.Key; if (p.AllAsh || !fire.W.Pieces.Contains(p)) continue; float r = WoodFireRig.VisR(p); var m = p.Mid; float sol = SolidTop(m.x, m.z, m.y + 1f, out string sn), drawn = ModelTop(m.x, m.z, 1e9f, false); string dn = topName; float soot = ModelTop(m.x, m.z, 1e9f, true); string so = topName;
+                Debug.Log($"CW hull floor: {p.Name} at ({m.x:0.00}, {m.z:0.00}), {r * 200f:0.0} cm thick: its underside {m.y - r:0.000}; the solid under it {sol:0.000} ('{sn}'), underside {(m.y - r - sol) * 100f:+0.0;-0.0} cm from it; the highest drawn steel there {drawn:0.000} ('{dn}'), {(drawn - sol) * 100f:+0.0;-0.0} cm from the solid; the highest drawn face with the soot {soot:0.000} ('{so}'), {(soot - sol) * 100f:+0.0;-0.0} cm over the solid");
+            }
+            foreach (var kv in startWas)
+            {
+                var p = kv.Key; if (p.AllAsh || !fire.W.Pieces.Contains(p)) continue; var m = p.Mid; string st = ""; var hs = Physics.RaycastAll(new Vector3(m.x, m.y + 1f, m.z), Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore); System.Array.Sort(hs, (a, b) => a.distance.CompareTo(b.distance));
+                foreach (var h in hs) { var c = h.collider; if (c is CharacterController || c.name == "body keep-out") continue; st += $" '{c.name}'{(c.attachedRigidbody ? (c.attachedRigidbody.isKinematic ? " (wood, held still)" : " (wood, free)") : "")} {(h.point.y - m.y) * 100f:+0.0;-0.0} cm;"; }
+                Debug.Log($"CW hull floor: every solid face over and under the middle of {p.Name} ({WoodFireRig.VisR(p) * 200f:0.0} cm thick as drawn), top down, against its middle:{st} the fine ground {(G(m.x, m.z) - m.y) * 100f:+0.0;-0.0} cm");
+            }
+            if (!floorSaid && Time.time > floorAt) { floorSaid = true; FloorSay(); }
         }
         float startSaidT;
         void HearthTick()
@@ -1540,7 +1597,7 @@ namespace GE.Survival.CrashWatch
             SootPress(); topFor = null; if (HullNightLaid) { hearthSeen = false; HearthTick(); } // PLAY-FIX-3: the hull fire's wood is laid again now that the drawn model is whole
             { string hs = ""; foreach (var p in HullFireWood) { if (p == null) continue; float r = WoodFireRig.VisR(p); var m = (p.A + p.B) * 0.5f; hs += $" [{(m.y - r - LayY(m.x, m.z)) * 100f:+0;-0} cm over the top he sees, {(m.y - r - SeenY(m.x, m.z)) * 100f:+0;-0} over the solid floor]"; } Debug.Log($"CW hull fire height, 2 s on: the underside of each lit piece over the top he sees (solid floor, or a drawn face or soot sheet up to 1 m over it):{hs}; as laid: {HullFireNote}"); }
             if (HullNightLaid) HullOverLog();
-            WoodOntoSeen(); WoodUnderLog(); ModelWholeN++; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFeedOnce") >= 0) StartCoroutine(ProbeFeedOnce());
+            FloorFill(); WoodOntoSeen(); WoodUnderLog(); ModelWholeN++; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFeedOnce") >= 0) StartCoroutine(ProbeFeedOnce());
             { topFor = null; string fs = ""; for (int i = 0; i < FirePoints.Count; i++) { var f = FirePoints[i]; float mt = ModelTop(f.x, f.z); float wy = -1e9f; if (i < FireWood.Count) foreach (var p in FireWood[i]) wy = Mathf.Max(wy, (p.A.y + p.B.y) * 0.5f); string fn = i < FireNames.Count ? FireNames[i] : "?", ms = mt < -1e8f ? "none" : mt.ToString("0.00"), ws = wy < -1e8f ? "none" : wy.ToString("0.00"); fs += $" [{fn}: ground {G(f.x, f.z):0.00}, drawn model {ms}, wood top {ws}]"; } Debug.Log("CW fire spot, 2 s on (the model read again):" + fs); }
             Debug.Log($"CW wake fires, 2 s on: {a:0.0} kW burns within 8 m of his hull place:{sb}; {b:0.0} kW within 8 m of the old wake spot");
             // what lies ahead of him as he wakes (a body-wide sweep at knee and at chest height, 4 m): the first thing W would walk him into

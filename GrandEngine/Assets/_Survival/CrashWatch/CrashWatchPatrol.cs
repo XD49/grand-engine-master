@@ -353,8 +353,27 @@ namespace GE.Survival.CrashWatch
             }
             return false;
         }
+        // HULL-SOLID-1 (the director 12-28: "it walk through the hull wall"): the wreck's steel is closed ground on the swarm's map, so the way leads round it and no body steps in.
+        // A cell is closed when a still solid of the crash model (hull, wing, engine, debris, a snow plug; never a drift bank he walks over) lies in a machine's body band over
+        // the ground there: a box 0.9 m square, from 0.35 to 0.95 m over the ground the machines walk on. The solids are counted every 5 s; when their number changes the map is read again
+        public static bool WreckBlocks = true; public int WreckOnMap { get; private set; } = -1; public int WreckCellsClosed { get; private set; } float wreckT; Bounds wreckAll; static readonly Collider[] wreckHits = new Collider[16]; readonly Dictionary<string, int> wreckBy = new Dictionary<string, int>();
+        bool WreckAt(float x, float z)
+        {
+            if (!WreckBlocks || WreckOnMap <= 0 || !r.CrashRoot || x < wreckAll.min.x || x > wreckAll.max.x || z < wreckAll.min.z || z > wreckAll.max.z) return false;
+            float gy = G(x, z); int n = Physics.OverlapBoxNonAlloc(new Vector3(x, gy + 0.65f, z), new Vector3(0.45f, 0.3f, 0.45f), wreckHits, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) { var c = wreckHits[i]; if (!c || !c.transform.IsChildOf(r.CrashRoot) || CrashWatchRig.WalkBank(c) || c.name == "HULL_floor_fill") continue; WreckCellsClosed++; wreckBy[c.name] = wreckBy.TryGetValue(c.name, out int k) ? k + 1 : 1; return true; }
+            return false;
+        }
+        void WreckTick()
+        {
+            if (!Swarm || !WreckBlocks || !r.CrashRoot || Time.time < wreckT) return; wreckT = Time.time + 5f; int n = 0; var all = new Bounds(r.CrashRoot.position, Vector3.zero);
+            foreach (var c in r.CrashRoot.GetComponentsInChildren<Collider>()) { if (c.isTrigger || CrashWatchRig.WalkBank(c) || c.name == "HULL_floor_fill") continue; n++; all.Encapsulate(c.bounds); }
+            if (n == WreckOnMap) { if (wreckBy.Count > 0 && Swarm.FlowReady) { string s = ""; foreach (var kv in wreckBy) s += $" '{kv.Key}' {kv.Value};"; bool his = r.HullNightLaid && WreckAt(r.HullBodyAt.x, r.HullBodyAt.z), fir = r.HullNightLaid && WreckAt(r.HullFireAt.x, r.HullFireAt.z); Debug.Log($"CW-17 patrol: the wreck's steel closes {WreckCellsClosed} cells of the swarm's map, by part:{s} his place by the hull fire is {(his ? "CLOSED to them" : "open to them")}, the hull fire's own spot is {(fir ? "CLOSED" : "open")}"); wreckBy.Clear(); } return; }
+            WreckOnMap = n; all.Expand(1f); wreckAll = all; WreckCellsClosed = 0; wreckBy.Clear(); Physics.SyncTransforms(); Swarm.SetSite(Swarm.Site); Debug.Log($"CW-17 patrol: {n} solids of the wreck are read as closed ground on the swarm's map");
+        }
         bool RockAt(float x, float z)
         {
+            if (WreckAt(x, z)) return true;
             if (!RocksBlock || rockCols.Count == 0) return false; bool near = false;
             for (int i = 0; i < rockCols.Count && !near; i++) { var c = rockCols[i]; if (!c) continue; var b = c.bounds; near = x > b.min.x - 0.5f && x < b.max.x + 0.5f && z > b.min.z - 0.5f && z < b.max.z + 0.5f; }
             if (!near) return false; RockCellsAsked++;
@@ -442,7 +461,7 @@ namespace GE.Survival.CrashWatch
             { bool busy = Swarm && CrashWatchSleepers.RaidBusy(Swarm); StepAside(busy); if (busy) return; }
             // a sleeper takes the swarm's map to itself when it is set up (Swarm/SwarmSleeper.Arm). No raid: the map is the crash's again
             // Coder 4 (WALLS-CW-1): the map follows him. Within 90 m of a sleeper it is round that sleeper (so a box built there is on the map before any raid); he leaves it past 110 m and it is the crash's again
-            RocksTick(); if (ProbeHold) return; // a probe steers the swarm itself
+            RocksTick(); WreckTick(); if (ProbeHold) return; // a probe steers the swarm itself
             if (Swarm)
             {
                 Vector3 me = one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SpawnAt; Vector3 want = r.SpawnAt; SwarmSleeper near = null;

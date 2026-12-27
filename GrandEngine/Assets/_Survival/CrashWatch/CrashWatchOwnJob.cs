@@ -30,7 +30,7 @@ namespace GE.Survival.CrashWatch
         static readonly RaycastHit[] sightHits = new RaycastHit[24];
         public int OwnSaw { get; private set; } public int OwnLost { get; private set; } public int OwnHeard { get; private set; } public int OwnWatches { get; private set; } public int OwnRemoved { get; private set; } public int OwnHeld { get; private set; }
         public int PatrolAlive { get { int n = 0; if (Swarm) for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k) && !Swarm.FromRaid[k]) n++; return n; } }
-        public int PatrolCap => S.patrolN + (S.patrol2On ? S.patrol2N : 0);
+        public int PatrolCap => Mathf.Max(1, S.patrolAliveMax); // the director 12-28 ('Yes, add more'): later visits still bring new machines, up to this many alive; raid machines are not counted
 
         Vector3 Me() => one != null && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SpawnAt;
         void OwnBegin() { beat.Clear(); spots.Clear(); lookers = false; OwnHullNearM = -1f; burning.Clear(); beatAt = 0; sinceWatch = 0; squad = Squad.Route; squadBegun = false; shotsWas = -1; ownPendN = 0; ownPendSaid = false; probeShotDone = false; burnT = -9f; OwnSaw = OwnLost = OwnHeard = OwnWatches = OwnRemoved = OwnHeld = 0; for (int k = 0; k < ownGen.Length; k++) ownGen[k] = -1; }
@@ -64,7 +64,7 @@ namespace GE.Survival.CrashWatch
             return LineClear(p + Vector3.up * 0.6f, me + Vector3.up * 1.1f);
         }
         void SayAll(string what) { for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k) && !Swarm.FromRaid[k] && own[k] == Own.Job) Debug.Log($"CW own job: machine {k} {what} (clock {one.Clock.Face})"); }
-        string JobNow => squad == Squad.Route ? $"job patrol, to route point {beatAt + 1} of {beat.Count}" : squad == Squad.ToFire ? "job fire watcher, walking up to the fire" : squad == Squad.AtFire ? "job fire watcher, looking at the fire" : squad == Squad.ToSpot || squad == Squad.AtSpot ? $"job fire watcher, searching round the fire (place {spotAt + 1} of {spots.Count})" : squad == Squad.ToSound ? "walking to the shot" : "looking round where the shot was";
+        string JobNow => squad == Squad.Route ? (beat.Count == 0 ? "job patrol" : $"job patrol, to route point {beatAt + 1} of {beat.Count}") : squad == Squad.ToFire ? "job fire watcher, walking up to the fire" : squad == Squad.AtFire ? "job fire watcher, looking at the fire" : squad == Squad.ToSpot || squad == Squad.AtSpot ? $"job fire watcher, searching round the fire (place {spotAt + 1} of {spots.Count})" : squad == Squad.ToSound ? "walking to the shot" : "looking round where the shot was";
 
         // on the swarm's way-finding map (a square round its site), 4 m in from its edge. Not the swarm's own answer: that is 'no' until its map is first read
         bool OnMap(Vector3 p) { float half = Swarm.settings.windowM * 0.5f - 4f; return Mathf.Abs(p.x - Swarm.Site.x) < half && Mathf.Abs(p.z - Swarm.Site.z) < half; }
