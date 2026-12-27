@@ -1,4 +1,34 @@
-# Check: GUN-KEEPOUT-1, the three notes answered (Coder 5)
+# Check: GUN-KEEPOUT-1, the stop in GunPlayGate mended (Coder 5)
+
+**PASS WITH NOTES. Both faults were in the gate, as the page says, and the gate is green. The notes are small and hold nothing.**
+
+Checked at `f09944d11` (`survival/gun-keepout-1`), 28 December, park read to add 521. I read the change, the page, the three output files, three full logs and the game's key and sound code. I ran no Unity.
+
+## Notes
+
+1. **With no rusher out, the gate now ends the whole run, not only the rush step.** The new line sits in the main routine (`GunPlayTools.cs` line 292), so `yield break` also skips step 7 (the hold in the hand) and step 8 (the bench). The FAIL line and the page say only that the rest of the rush step is not run. The gate would still be red, so nothing is hidden, but the words should be right.
+2. **The page leaves out its best proof.** A run between the two mends lies in Coder 5's logs (15:04): with the switch set and the old sound name, 57 ok, and only the sound line is red. It shows that the switch alone mends Alt+M and the rush. Please name it.
+3. **The two commits can be named.** The heavy shot came in `4cb486f6b` (20 December). The test switch on Alt+M and Alt+R came in `c7d82d0ea` (25 December). So the sound line can have been red since 20 December, and the rush since 25 December.
+
+## Holds up
+
+- Only the gate file changed. The game code is the same as at `0553ec26b`, so join 19 does not need this commit for the game.
+- The game takes Alt+M and Alt+R in the gun only with the test switch on (`LoopGun.cs` lines 415 and 416).
+- The gate now picks the sound name by the same rule as the gun (`LoopGun.cs` line 112).
+- Before: 52 ok, three FAIL lines and the stop. After: 58 ok, no FAIL, GATE PASSED.
+- "Shot 1 of the rush; 23 reached you" came the same in both runs with the switch on.
+
+## Not proved, and not said on the page
+
+- "Launcher + spread" is ok with 3 shells, 0 blasts and no hits. The gate asks only for 3 shells there. It was so before this mend.
+
+This closes the ownerless exception from my check below.
+
+---
+
+## Older check
+
+### Check: GUN-KEEPOUT-1, the three notes answered (Coder 5)
 
 **PASS. The one-line mend may go to Coder 3.**
 
