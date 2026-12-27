@@ -1,4 +1,48 @@
-# Check: CORE-F-1, one hold of F at the core does one thing (Coder 4)
+# Check: CORE-F-1, the thing under the crosshair wins F (Coder 4)
+
+**PASS WITH NOTES. On seed 1 the crosshair rule works for all nine cases it was run on. By the code the sledge and a building frame are not in the rule, and the page does not say so.**
+
+Checked at `77d4a6485` (`coder4/core-f-1`, game code `cff45a55a`, gate `7d34b93cc`), 27 December, park read to add 493. I read the page, the whole game change since `87709770c`, the two hold logs and the three life gate logs. There are no new pictures. I ran no Unity.
+
+1. **The sledge is not under the crosshair rule.** This is by reading, not run.
+   - F ropes the sledge, lets the rope go, and lays logs on it or takes them off (`LoopHaul.cs:245-254`).
+   - `LoopInventory.UnderCross` does not ask about the sledge, and nothing adds it to `CrossHas`.
+   - So with the crosshair on the sledge and the core within 2.8 m and 22 degrees, the core still has F. He cannot let the rope go there without turning away.
+   - The Lead's rule is "the thing under the crosshair wins" (add 490).
+2. **A building frame can still give one hold two uses.** This is by reading, not run.
+   - With wood in his hands, a press of F fills the frame at once (`BuildRig.cs:68-72`). It does not ask whether the core owns F, and it does not mark the hold as used.
+   - If the core is in the aim, the same hold then goes on to take the core.
+   - It needs a frame of his own beside a freed core.
+3. **The bench and a dropped bundle are in the code but not on the page.** `UnderCross` gives both of them F. The page's list leaves them out, and no case runs them.
+4. **The rifle is not proved on this commit.** In batch, check 2 has 24 shots and no hit, and check 2c has 23 of 35 far shots passing through. The older game code gives the same two reds in batch (25 of 37 in 2c), so the new rule is not shown to be the cause. The page says this openly. The green runs were in a window on `0375cb1cf`.
+5. **It must still run once on the merged commit.** I repeated the trial merge with `6b1f8b485`: it clashes only in `Editor/CwProbe.cs`. Mend 9 goes on first, so the join will be on a newer commit than that.
+
+**Holds up**
+
+- The hold gate has 82 ok and no red on the new rule. The same gate on the older game code has 56 ok and 26 red.
+- The 26 reds are the right ones: three for each of eight things, the tap, and the box words. In each three, the third is red only because the core was already taken.
+- The control differs from the fix only in the six game files of this change.
+- In every new case the log shows the core inside the old reach and aim first, so the old rule would have taken it.
+- A new press with the crosshair on the core takes the core in 1.23 s, and nothing else.
+- The box words fix has its own control, and the wrong words come back with the fix off.
+- The three later gate commits change no game code.
+- The older cases are still green, and their faults still come back with the claim off.
+- C3 of the life gate is ok with the real key.
+- My earlier notes on the search that finds nothing and on the dropped core are closed.
+
+**Not proved:** a full pack; the bench, the bundle, the sledge and a frame beside a core; the rifle in a window; any seed but 1; the play branch.
+
+**For the Lead**
+
+- Should points 1 and 2 be mended before it goes on the play branch, or after first play? The common things beside a core all work, so I do not hold it for them.
+- 30 cm and 12 cm are stand-ins and wait for the director.
+- The soldier's wrong line "nothing under the crosshair" needs your yes, as the page says.
+
+---
+
+## Older check
+
+### Check: CORE-F-1, one hold of F at the core does one thing (Coder 4)
 
 **PASS WITH NOTES. On seed 1 one hold does one thing, and the screen says when he must let go. The page does not say how wide "aims at the core" is.**
 

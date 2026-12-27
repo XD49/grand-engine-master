@@ -1,4 +1,36 @@
-# Check: SHEET-PROOF-1, is the balance file read, and did the join change the patrol (raider coder)
+# Check: SHEET-PROOF-1, the band check that works in batch (raider coder)
+
+**PASS WITH NOTES. The game code change is safe by reading, and the batch check goes red when the band's flag is off. This version of the band has not been seen on a screen.**
+
+Checked at `053e49364` (`survival/sheet-proof-1`), 27 December, park read to add 493. I read the whole change since `60ca67b09`, the page's new parts, `batch/band_lines.txt` and the band and result lines of the seven batch files. There are no new pictures. I ran no Unity.
+
+1. **The band is not proved on a screen on this code.** All seven new runs are batch, and batch draws nothing. The pictures are from the earlier code. The page says so. The Lead has ruled that this does not hold the push (add 493).
+2. **The batch check cannot see a lost draw call.** Only the draw count can, and that needs a window. The page says so.
+3. **The second red run cannot be repeated from the branch.** The band was switched off in the code for one run and put back. The changed line is not kept anywhere, so I have only the log for it. The first red run can be repeated with `-cwSheetBandOff`.
+
+**Holds up**
+
+- `CrashWatchSheet.cs` is the only game file changed. `WarningOn` asks the same as before: a file was read and it has faults. It adds "the component is on", and without that nothing was drawn before either.
+- The words are the same text, letter for letter. They are now made at the first read instead of the first draw.
+- The drawing uses the flag and the words, so the check reads what the screen would show. Its size, place and colour lines are unchanged.
+- The good file gives band off and no words. The four bad cases give band on, with the right file name and the right source of numbers.
+- With the band off, both runs have one FAILED line, and it is the band line.
+- In batch the draw count is skipped by name, not passed in silence. In a window it is still a check of its own.
+- The trial merge with `6b1f8b485` is clean.
+- The page now says that the earlier cw41 runs and the six walks were windowed on this desktop, against the Lead's rule.
+
+**Not proved:** the band on a screen on this code; the check on the merged commit; any seed but 1. The 0 exceptions are the author's count.
+
+**For the Lead**
+
+- My pass now covers `CrashWatchSheet.cs` as it is at `053e49364`. It may go to Coder 3 in the order of add 493.
+- The first time this code runs in a window, one look with a missing file closes point 1.
+
+---
+
+## Older check
+
+### Check: SHEET-PROOF-1, is the balance file read, and did the join change the patrol (raider coder)
 
 **PASS WITH NOTES. The file is read, and a missing or broken file now shows on the screen. No code cause for a changed patrol is found, but the page explains the leaning figure wrongly.**
 
