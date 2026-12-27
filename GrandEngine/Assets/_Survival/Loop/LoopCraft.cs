@@ -235,7 +235,9 @@ namespace GE.Survival.Loop
         void Placing()
         {
             if (!PlacingBench) return;
-            Note(PlaceNote, 0.5f, false); // on screen the whole time the ghost is up (Lead 12-17)
+            // CORE-WORDS-1: the crosshair on the core: F takes the core and does not set the bench, so the line says so (the left mouse still sets it)
+            if (GE.Survival.Core.FKey.CoreOwns) { string w = GE.Survival.Core.FKey.CoreWord; Note(w, 0.5f, false); if (rig && rig.SayNow == PlaceNote) rig.Say(w, 0.3f); }
+            else Note(PlaceNote, 0.5f, false); // on screen the whole time the ghost is up (Lead 12-17)
             // a left click sets it too (director 12-17), not the click on the BENCH row that started it
             if (TheBench != null && Time.frameCount > placedFrom + 1 && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && !inv.PackShown) { SetBench(); return; }
             var pl = one.Valley.Player.transform; var fwd = Flat(pl.forward).normalized; if (fwd.sqrMagnitude < 0.5f) fwd = Vector3.forward;

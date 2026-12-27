@@ -10,11 +10,14 @@ namespace GE.Survival.Core
     public static class FKey
     {
         public static System.Func<bool> CoreClaim; public static bool CoreOwns => CoreClaim != null && CoreClaim();
+        // CORE-WORDS-1 (Lead 12-27): while F is the core's, the line over the bar says what the hold does to the core, never what F would do to
+        // another thing. The sleeper writes it here; whoever says "F: ..." or "hold F ..." over the bar shows this one while CoreOwns
+        public static string CoreWord = "";
         // is it in his reach and usable now, with the aim line passing this near it (pad, m)?
         public static readonly List<System.Func<Ray, float, bool>> CrossHas = new List<System.Func<Ray, float, bool>>();
         public static int ActedFrame = -9; // the last frame a press or hold of F did something
         public static void Acted() => ActedFrame = Time.frameCount;
         public static bool Passes(Ray ray, Vector3 at, float within) { float t = Vector3.Dot(at - ray.origin, ray.direction); return t > 0f && Vector3.Distance(ray.GetPoint(t), at) <= within; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { CoreClaim = null; ActedFrame = -9; CrossHas.Clear(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { CoreClaim = null; CoreWord = ""; ActedFrame = -9; CrossHas.Clear(); }
     }
 }
