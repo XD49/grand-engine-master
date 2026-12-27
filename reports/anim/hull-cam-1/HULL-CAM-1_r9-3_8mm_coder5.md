@@ -5,14 +5,14 @@ Branch `survival/look-through-h3`. Probe flag `-cwCamSink` (with `-cwCamSinkFar`
 ## Weak points first
 
 1. Two seeds only. One place per seed in the hull, one control place per seed.
-2. The cause is named by a control run and by reading the code, not by turning the fire off.
-3. Runs A and B ended at set-down 8 of 16 with exit 3: he died there and the probe held the old body. The probe now stops with a line instead. The two old lines files end at set-down 8.
+2. That it is the fire is shown by the control run. Which of the fire's two snow rules does it is not shown by a run.
+3. Runs A and B ended at set-down 8 of 16 with exit 3: the machines killed him there in both runs (the game's line: "the machines tore you down") and the probe held the old body. The probe now stops with a line instead. The two old lines files end at set-down 8.
 4. The control place on seed 4 has thin snow (35 mm, all loose). On seed 1 it has 350 mm.
 5. This is not a fault of the camera. Nothing was mended.
 
 ## Answer
 
-He is lower because the snow under his feet melts while he stands 1.3 m from the hull fire. The set-downs do not lower him. Standing does not lower him either.
+He is lower because the snow under his feet melts while he stands 1.3 m from the hull fire. The set-downs do not lower him. Standing away from the fire does not lower him either (beside the fire he goes down 5.7 mm on seed 4 while only standing).
 
 ## Numbers
 
@@ -25,10 +25,10 @@ Seed 4, at his hull place:
 | set-down 1 (67 s) | -22.3516 | 22.6 mm | 42.5 mm |
 | set-down 8 (105 s) | -22.3528 | 21.2 mm | 42.6 mm |
 
-He drops 8.2 mm in 105 s. The snow drops 8.9 mm. The loose layer stays 11.4 mm; the packed layer under it shrinks. His feet stay the same height over the firm layer, within 0.6 mm.
+He drops 8.2 mm in 105 s. The snow drops 8.9 mm. The loose layer stays 11.4 mm; the packed layer under it shrinks. On seed 4 his feet stay the same height over the firm layer, within 0.6 mm.
 This matches the earlier runs: -22.345 set down alone, -22.353 after 87 s in the full run.
 
-Seed 1, at his hull place: snow 283.5 mm -> 216.9 mm in 60 s standing, 176.8 mm by set-down 8. His feet 15.0274 -> 15.0230 (4.4 mm).
+Seed 1, at his hull place: snow 283.5 mm -> 216.9 mm in 60 s standing, 176.8 mm by set-down 8. His feet 15.0274 -> 15.0230 (4.4 mm). On seed 1 his feet do not stay the same height over the firm layer: it grows from 53.9 to 65.5 mm.
 
 Control, 30 m from the hull and its fire, standing still 60 s:
 
@@ -41,7 +41,9 @@ Nothing moves away from the fire.
 
 ## The code that does it
 
-The fire melts snow in a disc round it: `Fire/WoodFire.cs` line 567 calls `Snow.Melt`, which is `Snow/SnowField.cs` `Melt` (line 489). His hull place is inside that disc.
+Two rules of the fire take snow away, and I have not shown which one does it here.
+- The likely main cause (the Checker's reading, 7926dd33a): the fire's pit rule, `Fire/FirePits.cs` line 61 with `GridWoodSnow.FeatherRim`. It reaches 1.5 m from the fire from the first moment and does not go through `Snow.Melt`. He stands 1.25 m from the fire's middle. By the Checker's arithmetic its growth fits seed 1's snow closely.
+- Probably not the main cause: `Fire/WoodFire.cs` line 567 (`Snow.Melt`, `Snow/SnowField.cs` line 489). Its disc is 0.5 to 0.75 m round each hot piece, short of where he stands.
 
 ## What it means for the camera numbers
 
