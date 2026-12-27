@@ -1,0 +1,20 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GE.Survival.Core
+{
+    // CORE-F-1c (Lead 12-27): the one rule of the F key, where every part of the game can reach it.
+    //  - whoever does something on a press or a hold of F calls Acted(): that hold is used and never goes on to the core
+    //  - whoever has a thing to take or use puts a test into CrossHas: under the crosshair and in reach, it wins over the core
+    //  - whoever answers F asks CoreOwns first: true = this F is the core's
+    public static class FKey
+    {
+        public static System.Func<bool> CoreClaim; public static bool CoreOwns => CoreClaim != null && CoreClaim();
+        // is it in his reach and usable now, with the aim line passing this near it (pad, m)?
+        public static readonly List<System.Func<Ray, float, bool>> CrossHas = new List<System.Func<Ray, float, bool>>();
+        public static int ActedFrame = -9; // the last frame a press or hold of F did something
+        public static void Acted() => ActedFrame = Time.frameCount;
+        public static bool Passes(Ray ray, Vector3 at, float within) { float t = Vector3.Dot(at - ray.origin, ray.direction); return t > 0f && Vector3.Distance(ray.GetPoint(t), at) <= within; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { CoreClaim = null; ActedFrame = -9; CrossHas.Clear(); }
+    }
+}

@@ -242,6 +242,14 @@ namespace GE.Survival.Loop
             front = Vector3.Distance(Flat(me), Flat(s.Front.position)) < Vector3.Distance(Flat(me), Flat(s.At - (s.Front.position - s.At)));
             return true;
         }
+        // CORE-F-1c (Lead 12-27): the crosshair itself on the sledge or its load, and F would do something there (rope, let go, a log on or off)
+        public bool SledgeOnCross(Ray ray, float pad)
+        {
+            var s = TheSledge; if (s == null || !s.Root || rig.Dragged != null) return false; bool aimed = SledgeAimed(out bool front);
+            bool does = s.Roped || aimed && (LogInHands != null ? s.Load.Count < settings.sledgeCap : rig.Hands.Count == 0); if (!does) return false;
+            var box = new Bounds(new Vector3(0f, 0.17f, 0f), new Vector3(0.7f, 0.34f, 2.06f)); foreach (var t in s.Shown) if (t) box.Encapsulate(s.Root.InverseTransformPoint(t.position));
+            box.Expand(pad * 2f); return box.IntersectRay(new Ray(s.Root.InverseTransformPoint(ray.origin), s.Root.InverseTransformDirection(ray.direction)));
+        }
         public bool TapF()
         {
             var s = TheSledge; if (s == null) return false;

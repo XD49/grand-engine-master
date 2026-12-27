@@ -192,7 +192,7 @@ namespace GE.Survival.CrashWatch
         void HoldFTick()
         {
             var kb = Keyboard.current; if (kb == null) return;
-            if (kb.fKey.wasPressedThisFrame) fDownT = Time.time; if (!kb.fKey.isPressed) { fDownT = -1f; return; }
+            if (kb.fKey.wasPressedThisFrame) fDownT = Time.time; if (!kb.fKey.isPressed || LoopInventory.CoreOwnsF) { fDownT = -1f; return; }
             if (!HoldFTakesMore || fDownT < 0f || Time.time - fDownT < HoldAfterS || Time.time - holdBeatT < HoldBeatS) return;
             var c = CaseInReach(); SleeperBox box = null; if (c == null) foreach (var b in Boxes) if (b.In && b.Rifle > 0) box = b;
             if (c != null)
@@ -205,7 +205,7 @@ namespace GE.Survival.CrashWatch
             }
             else if (box != null)
             {
-                holdBeatT = Time.time; if (AddMags(1) <= 0) { Say("no room in the pack"); fDownT = -1f; return; }
+                holdBeatT = Time.time; tookFrame = Time.frameCount; if (AddMags(1) <= 0) { Say("no room in the pack"); fDownT = -1f; return; }
                 box.Rifle--; BoxBeats++; Say($"from the box: a rifle magazine ({PackMags} in the pack); it has {box.Rifle} left"); GE.Survival.Core.Sfx.Play("reload_end", box.Root.position + Vector3.up * 0.4f, 0.55f);
                 if (box.Rifle == 0) { if (box.Closed) box.Closed.SetActive(false); if (box.Open) box.Open.SetActive(true); }
             }

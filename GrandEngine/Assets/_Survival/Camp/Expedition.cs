@@ -40,7 +40,9 @@ namespace GE.Survival.Camp
         public float SnowOverBoxM => T && T.Ground != null ? T.Ground.SnowDepth(BoxAt.x, BoxAt.z) - settings.boxSize.y : 0f;
         const float BoxSink = 0.05f;
 
-        void Start() { camp = GetComponent<CampRig>(); ns = GetComponent<NightScene>(); rig = GetComponent<WoodFireRig>(); }
+        // CORE-F-1c: the crosshair on the buried box: F digs or opens it, not the core
+        bool OnCross(Ray ray, float pad) => BoxAimed && FKey.Passes(ray, BoxAt + Vector3.up * settings.boxSize.y * 0.5f, settings.boxSize.x * 0.5f + pad);
+        void Start() { FKey.CrossHas.Add(OnCross); camp = GetComponent<CampRig>(); ns = GetComponent<NightScene>(); rig = GetComponent<WoodFireRig>(); }
 
         void LateUpdate()
         {
@@ -426,19 +428,19 @@ namespace GE.Survival.Camp
             BoxDistNow = Flat(p.position - BoxAt); var cf = cam.transform.forward; cf.y = 0f; var tc = top - cam.transform.position; tc.y = 0f;
             BoxAimDegNow = Vector3.Angle(cf, tc); // flat, like the items' aim: the third-person camera looks over the shoulder, so the box at the feet is below its line
             if (BoxDistNow > settings.boxReachM || BoxAimDegNow > settings.boxAimDeg) { OpenHold = 0f; return; }
-            BoxAimed = true; bool hold = kb != null && kb.fKey.isPressed;
+            BoxAimed = true; bool hold = kb != null && kb.fKey.isPressed && !FKey.CoreOwns;
             if (!Uncovered)
             {
                 OpenHold = 0f;
                 if (!hold) { if (rig) rig.Say("a buried box: hold F to dig it out", 0.3f); return; }
                 if (rig) rig.Say("digging...", 0.3f);
-                if (Time.time >= scoopT) { scoopT = Time.time + settings.scoopS; var side = Vector3.Cross(Vector3.up, (BoxAt - p.position).normalized); if (ScoopAt(BoxAt, Random.value < 0.5f ? side : -side) > 0f) FScoops++; }
+                if (Time.time >= scoopT) { scoopT = Time.time + settings.scoopS; FKey.Acted(); var side = Vector3.Cross(Vector3.up, (BoxAt - p.position).normalized); if (ScoopAt(BoxAt, Random.value < 0.5f ? side : -side) > 0f) FScoops++; }
                 if (patch && Flat(p.position - BoxAt) < settings.patchM + 3f) { Destroy(patch); patch = null; }
                 return;
             }
             if (!hold) { OpenHold = 0f; if (rig) rig.Say("the box: hold F to open it", 0.3f); return; }
             OpenHold += Time.deltaTime; if (rig) rig.Say("opening...", 0.3f);
-            if (OpenHold >= settings.boxOpenHoldS) OpenNow();
+            if (OpenHold >= settings.boxOpenHoldS) { FKey.Acted(); OpenNow(); }
         }
         public void OpenNow()
         {
@@ -473,6 +475,6 @@ namespace GE.Survival.Camp
             SetLamp(true);
         }
         public void SetLamp(bool on) { LampOn = on && HasLamp; if (lamp) lamp.enabled = LampOn; Sfx.Play(LampOn ? "lamp_on" : "lamp_off", one.Valley.Player.transform.position + Vector3.up, 0.6f); }
-        void OnDestroy() { if (root) Destroy(root.gameObject); if (glowMat) Destroy(glowMat); if (boxMat) Destroy(boxMat); }
+        void OnDestroy() { FKey.CrossHas.Remove(OnCross); if (root) Destroy(root.gameObject); if (glowMat) Destroy(glowMat); if (boxMat) Destroy(boxMat); }
     }
 }

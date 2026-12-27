@@ -1,0 +1,98 @@
+CWPROBE === CORE-F-1, seed 1: one hold of F at the core does one thing ===
+CWPROBE   ok   the world is up (patrol True, search True, dead True, things True, body True, HUD True, sleepers 3)
+CWPROBE   ok   the core's claim is hooked in
+CWPROBE   FORCED: 12:00; he is put at the sleeper; the ice taken off with no thaw (no beat, no raid); wood, stones, the case, the soldier and the rifle laid there by the gate; no patrol; warmth and health held; 30 frames a game second
+CWPROBE   1 claim on: no wood; no item; bundle False; before [F hold to take the core]; the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core]; line over the bar []; the bag's words []; dipped False; stored 0, gathered 0, sticks 0, cobbles 0, in the hands 0
+CWPROBE   ok   1: the prompt drawn at the core is "F hold to take the core"
+CWPROBE   ok   1: nothing under the aim: the core is taken, the bag says and takes nothing
+CWPROBE   ok   1: a clean hold is never told to let go
+CWPROBE   1 CLAIM OFF: no wood; no item; bundle False; before [F hold to take the core]; the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core]; line over the bar [nothing under the crosshair]; the bag's words [nothing under the crosshair]; dipped False; stored 0, gathered 0, sticks 0, cobbles 0, in the hands 0
+CWPROBE   ok   1: the claim off: "nothing under the crosshair" is back (the check can fail)
+CWPROBE   the still 2_sticks is taken 0.8 s into the hold
+CWPROBE   still 2_sticks: said 'nothing under the crosshair'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+CWPROBE   2 claim on: wood stick 3cm 0.70m id 182 direct True cost 8.088; no item; bundle False; sticks lying 3 -> 3; before [F hold to take the core]; the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core | F take stick, dry]; line over the bar []; the bag's words []; dipped False; stored 0, gathered 0, sticks 0, cobbles 0, in the hands 0
+CWPROBE   ok   2: the core and wood both under the aim, the prompt is the core's
+CWPROBE   ok   2: wood under the aim: only the core is taken
+CWPROBE   the still 2_sticks_claim_off is taken 0.8 s into the hold
+CWPROBE   still 2_sticks_claim_off: said 'took all 7 sticks in reach'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+CWPROBE   2 CLAIM OFF: wood stick 3cm 0.70m id 182 direct True cost 6.178; no item; bundle False; sticks lying 3 -> 0; before [F hold to take the core]; the last prompt with F down [F let go, then hold to take the core]; core taken no; prompts drawn [F hold to take the core | F let go, then hold to take the core | F hold to take the core]; line over the bar [took all 7 sticks in reach]; the bag's words [took all 7 sticks in reach]; dipped False; stored 7, gathered 7, sticks 7, cobbles 0, in the hands 0
+CWPROBE   ok   2: the claim off: the same hold takes the sticks (the check can fail)
+CWPROBE   the still 3_stones is taken 0.8 s into the hold
+CWPROBE   still 3_stones: said 'took all 7 sticks in reach'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+CWPROBE   3 claim on: the core aimed True; no wood; item row 0 cost 7.253; bundle False; stones lying 27 -> 27; before [F hold to take the core]; the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core | F take cobble]; line over the bar []; the bag's words []; dipped False; stored 7, gathered 7, sticks 7, cobbles 0, in the hands 0
+CWPROBE   ok   3: the core and a stone both under the aim, the prompt is the core's
+CWPROBE   ok   3: stones under the aim: only the core is taken
+CWPROBE   the still 3_stones_claim_off is taken 0.8 s into the hold
+CWPROBE   still 3_stones_claim_off: said 'took 3 cobble'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+CWPROBE   3 CLAIM OFF: the core aimed True; no wood; item row 0 cost 6.221; bundle False; stones lying 27 -> 24; before [F hold to take the core]; the last prompt with F down [F let go, then hold to take the core]; core taken no; prompts drawn [F hold to take the core | F let go, then hold to take the core | F hold to take the core]; line over the bar [took 3 cobble]; the bag's words [took 3 cobble]; dipped False; stored 10, gathered 10, sticks 7, cobbles 3, in the hands 0
+CWPROBE   ok   3: the claim off: the same hold takes the stones (the check can fail)
+CWPROBE   4: the fire spot is 2.2 m from the core; he may take it from 2.8 m
+CWPROBE   4: looked for a stand and an aim with both in it (degrees off the front / m past the fire): 0/0.3:-+fire 0/0.7:-+fire 0/1.1:core+fire
+CWPROBE   ok   4: there is a place where the fire and the core are both in his aim
+CWPROBE   4: FORCED: a new stick put into his hand by the gate: True
+CWPROBE   the still 4_held_stick is taken 0.8 s into the hold
+CWPROBE   still 4_held_stick: said 'took the stick'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+CWPROBE   4 claim on: in the hand stick, cold before the hold and HOT after, burning pieces at the fire 7; dips refused 0, he is 2.62 m from the core, the core aimed True; before [F hold to take the core]; the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core | split log, burning]; line over the bar []; the bag's words []; dipped False; stored 10, gathered 10, sticks 7, cobbles 3, in the hands 1
+CWPROBE   ok   4: a cold stick in the hand, the burning fire and the core both in the aim, the prompt is the core's
+CWPROBE   ok   4: a held stick beside the fire: only the core is taken, the stick is not dipped
+CWPROBE   4: FORCED: a new stick put into his hand by the gate: True
+CWPROBE   the still 4_held_stick_claim_off is taken 0.8 s into the hold
+CWPROBE   still 4_held_stick_claim_off: said 'holding the stick in the flames...'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+CWPROBE   4 CLAIM OFF: in the hand stick, cold before the hold and HOT after, burning pieces at the fire 7; dips refused 0, he is 2.62 m from the core, the core aimed True; before [F hold to take the core]; the last prompt with F down [F let go, then hold to take the core]; core taken no; prompts drawn [F hold to take the core | F let go, then hold to take the core | F hold to take the core]; line over the bar [holding the stick in the flames... | the stick caught: carry it]; the bag's words [holding the stick in the flames... | the stick caught: carry it]; dipped True; stored 10, gathered 10, sticks 7, cobbles 3, in the hands 1
+CWPROBE   ok   4: the claim off: the same hold dips the stick into the fire (the check can fail)
+CWPROBE   5 sticks first: the core aimed before False; wood stick 3cm 0.70m id 186 direct True cost 8.587; no item; bundle False; the last prompt with F down [F let go, then hold to take the core]; core taken no; prompts drawn [F take stick, dry | F let go, then hold to take the core | F hold to take the core]; line over the bar [took all 1 stick in reach]; the bag's words [took all 1 stick in reach]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   5: the hold that took the wood does not take the core too
+CWPROBE   ok   5: the prompt says to let go first while that hold is down, and asks for the hold again once F is up
+CWPROBE   5 F let go and held again: the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core]; line over the bar []; the bag's words []; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   5: a new hold takes the core
+CWPROBE   5 nothing first: the core aimed before False; no wood; no item; bundle False; the last prompt with F down [F hold to take the core]; core taken after 2.10 s; prompts drawn [F hold to take the core]; line over the bar [nothing under the crosshair]; the bag's words [nothing under the crosshair]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   5: a hold that took nothing goes on to the core, as today
+CWPROBE   6 claim on: the case in reach True, in it 2 -> 2; the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core | F take the ammo case]; line over the bar []; the bag's words []; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   6: an ammo case beside him: only the core is taken
+CWPROBE   6 CLAIM OFF: the case in reach True, in it 2 -> 0; the last prompt with F down [F let go, then hold to take the core]; core taken no; prompts drawn [F hold to take the core | F let go, then hold to take the core | F hold to take the core]; line over the bar [took 1 rifle magazine, powder tin (1 magazine in the pack)]; the bag's words [took 1 rifle magazine, powder tin (1 magazine in the pack)]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   6: the claim off: the same press takes from the case (the check can fail)
+CWPROBE   7 claim on: the place aimed True, searched no; the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core | F a dead crewman: hold to search]; line over the bar []; the bag's words []; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   7: a place to search in the same aim: only the core is taken
+CWPROBE   7 CLAIM OFF: the place aimed True, searched in hold 1; the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core | F searching | F a dead crewman: hold to search]; line over the bar [found: a coat, put on (+3 warmer)]; the bag's words [found: a coat, put on (+3 warmer)]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   7: the claim off: holding F there searches it (the check can fail)
+CWPROBE   8 claim on: the soldier aimed True, searched no; the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core]; line over the bar [a frozen soldier: hold F to search]; the bag's words [a frozen soldier: hold F to search]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   8: a frozen soldier in the same aim: only the core is taken
+CWPROBE   8 CLAIM OFF: the soldier aimed True, searched in hold 1; the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core]; line over the bar [a frozen soldier: hold F to search | searching... | nothing under the crosshair | searching... | found: cloth (warm clothes: 1 / 3)]; the bag's words [a frozen soldier: hold F to search | searching... | nothing under the crosshair | searching... | found: cloth (warm clothes: 1 / 3)]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   8: the claim off: holding F there searches him (the check can fail)
+CWPROBE   9: the rifle within reach True; before [F take the rifle]; has it True; the last prompt with F down [F let go, then hold to take the core]; core taken no; prompts drawn [F take the rifle | F let go, then hold to take the core | F hold to take the core]; line over the bar [took the rifle: 45 rounds in it, 1 magazine into the pack]; the bag's words [took the rifle: 45 rounds in it, 1 magazine into the pack]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   9: the rifle comes first, and the same hold does not take the core
+CWPROBE   ok   9: the prompt says to let go first while that hold is down, and asks for the hold again once F is up
+CWPROBE   9 F let go and held again: the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core]; line over the bar []; the bag's words []; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   9: a new hold takes the core
+CWPROBE   10 an ammo case: the core aimed before False, at the end True; in it 1 -> 0, spare magazines 2 -> 3; the last prompt with F down [F let go, then hold to take the core]; core taken no; prompts drawn [F take the ammo case | F let go, then hold to take the core | F hold to take the core]; line over the bar [took 1 rifle magazine (3 magazines in the pack)]; the bag's words [took 1 rifle magazine (3 magazines in the pack)]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   10 an ammo case: the hold that took from it, turned to the core, does not take the core too
+CWPROBE   ok   10 an ammo case: the prompt says to let go first while that hold is down, and asks for the hold again once F is up
+CWPROBE   10 an ammo case, F let go and held again: the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core]; line over the bar []; the bag's words []; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   10 an ammo case: a new hold takes the core and nothing else
+CWPROBE   the still 11_used_hold is taken 3.0 s into the hold
+CWPROBE   still 11_used_hold: said 'from the box: a rifle magazine (4 in the pack); it has 5 left'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 330 m off; verb ''
+CWPROBE   11 the ammo box: the core aimed before False, at the end True; in it 6 -> 5, spare magazines 3 -> 4; the last prompt with F down [F let go, then hold to take the core]; core taken no; prompts drawn [F let go, then hold to take the core | F hold to take the core]; line over the bar [nothing under the crosshair | from the box: a rifle magazine (4 in the pack); it has 5 left]; the bag's words [nothing under the crosshair | from the box: a rifle magazine (4 in the pack); it has 5 left]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   11 the ammo box: the hold that took from it, turned to the core, does not take the core too
+CWPROBE   ok   11 the ammo box: the prompt says to let go first while that hold is down, and asks for the hold again once F is up
+CWPROBE   11 the ammo box, F let go and held again: the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core]; line over the bar []; the bag's words []; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   11 the ammo box: a new hold takes the core and nothing else
+CWPROBE   13 the rifle: before [F take the rifle], the core aimed before False, at the end True; F did something True; the last prompt with F down [F let go, then hold to take the core]; core taken no; prompts drawn [F take the rifle | split log, burning | F let go, then hold to take the core | F hold to take the core]; line over the bar [took the rifle: 45 rounds in it, 1 magazine into the pack]; the bag's words [took the rifle: 45 rounds in it, 1 magazine into the pack]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   13 the rifle: the hold that was answered there, turned to the core, does not take the core too
+CWPROBE   ok   13 the rifle: the prompt says to let go first, and asks for the hold again once F is up
+CWPROBE   13 the rifle, F let go and held again: the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core]; line over the bar []; the bag's words []; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   13 the rifle: a new hold takes the core
+CWPROBE   13 a place to search: before [F a dead crewman: hold to search], the core aimed before False, at the end True; F did something True; the last prompt with F down [F let go, then hold to take the core]; core taken no; prompts drawn [F a dead crewman: hold to search | F searching | F a dead crewman: hold to search | split log, burning | F let go, then hold to take the core | F hold to take the core]; line over the bar [a dead crewman: nothing]; the bag's words [a dead crewman: nothing]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   13 a place to search: the hold that was answered there, turned to the core, does not take the core too
+CWPROBE   ok   13 a place to search: the prompt says to let go first, and asks for the hold again once F is up
+CWPROBE   13 a place to search, F let go and held again: the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core]; line over the bar []; the bag's words []; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   13 a place to search: a new hold takes the core
+CWPROBE   13 a frozen soldier: before [split log, burning], the core aimed before False, at the end True; F did something True; the last prompt with F down [F let go, then hold to take the core]; core taken no; prompts drawn [split log, burning | F let go, then hold to take the core | F hold to take the core]; line over the bar [a frozen soldier: hold F to search | searching... | the split log is burning: no fire in the pack | searching... | found: ]; the bag's words [a frozen soldier: hold F to search | searching... | the split log is burning: no fire in the pack | searching... | found: ]; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   13 a frozen soldier: the hold that was answered there, turned to the core, does not take the core too
+CWPROBE   ok   13 a frozen soldier: the prompt says to let go first, and asks for the hold again once F is up
+CWPROBE   13 a frozen soldier, F let go and held again: the last prompt with F down [F hold to take the core]; core taken after 1.23 s; prompts drawn [F hold to take the core]; line over the bar []; the bag's words []; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   13 a frozen soldier: a new hold takes the core
+CWPROBE   12: looked for an aim beside the core (degrees off it): -28:core+place -33:core+place -38:-+place
+CWPROBE   12: the place aimed True (and at the end True), the core aimed before False; searched False; frames with the core owning F and the search still going 0; the last prompt with F down [F hold to take the core]; core taken after 1.90 s; prompts drawn [F a dead crewman: hold to search | F searching | F hold to take the core | F a dead crewman: hold to search]; line over the bar []; the bag's words []; dipped False; stored 11, gathered 11, sticks 8, cobbles 3, in the hands 0
+CWPROBE   ok   12: the core coming into the aim ends the search at once, and the core is taken
+CWPROBE RESULT cwCoreF seed 1: PASS
+CWPROBE seed 1 done, exit 0

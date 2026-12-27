@@ -64,6 +64,21 @@ namespace GE.Survival.FireScene
         [Tooltip("FIX-PLAY 8: s for the tip to go down into the flames")] public float dipLowerS = 2.0f;
         [Tooltip("FIX-PLAY 8: the tip this far above the burning wood's middle, m")] public float dipAboveM = 0.05f;
         Vector3 dipTo, dipTip0; bool dipByA; float dipK;
+        // CORE-F-1b: the crosshair's own point is in a fire that still has flames or embers, with a cold stick in his hand (DipStart also takes a line that only passes over the fire)
+        public bool DipAimed
+        {
+            get
+            {
+                if (Dipping != null) return true; // begun: the fire keeps F until he lets go (the stick that catches is not pulled out early)
+                if (Live == null || Live.AnyHot) return false; var ap = new Vector2(AimPoint.x, AimPoint.z);
+                foreach (var pit in W.Pits.Pits)
+                {
+                    if (!pit.Live || Vector2.Distance(ap, pit.At) > pit.R + PitPullM) continue;
+                    foreach (var q in W.Pieces) if (!q.Held && !q.Carried && q != Live && q.AnyHot && Vector2.Distance(new Vector2(q.Mid.x, q.Mid.z), pit.At) <= pit.R + PitPullM + 0.5f) return true;
+                }
+                return false;
+            }
+        }
         public bool DipStart()
         {
             var p = Live; if (p == null) return false;

@@ -262,7 +262,7 @@ namespace GE.Survival.Hud
             foreach (var z in SwarmSleeper.All)
             {
                 if (!z || !z.Aimed || z.Taken) continue;
-                Say(s, "F", "hold to take the core", z.TakeHold > 0f ? Mathf.Clamp01(z.TakeHold / Mathf.Max(0.1f, z.settings.takeHoldS)) : HudState.None);
+                Say(s, "F", z.HoldUsed ? "let go, then hold to take the core" : "hold to take the core", z.TakeHold > 0f ? Mathf.Clamp01(z.TakeHold / Mathf.Max(0.1f, z.settings.takeHoldS)) : HudState.None);
                 s.PromptAt = OnScreen(z.CorePos);
                 return;
             }
