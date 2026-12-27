@@ -33,3 +33,7 @@ CWPROBE   FAIL F12 is closed: the red band is off, its words: ""; the file was r
 CWPROBE   SKIPPED in batch: BAND DRAW COUNT (nothing is drawn under -batchmode; only a windowed run proves the band on the screen)
 CWPROBE RESULT cw41 seed 1_mutant_last: 1 FAILED
 exceptions 0
+
+The change in the code for b_mutant_last (CrashWatchSheet.cs, two edits in one run, put back after), as the run script made it:
+sed -i 's/if (WarningOn) DrawWarning();//; s/public bool WarningOn => isActiveAndEnabled/public bool WarningOn => false \&\& isActiveAndEnabled/' CrashWatchSheet.cs
+It makes WarningOn always false, and takes the draw call out of OnGUI. In batch only the first can turn the check red.
