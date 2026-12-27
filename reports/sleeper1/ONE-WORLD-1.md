@@ -1212,3 +1212,11 @@ Weak points first.
 | axe cw19, with mend 9's lines | join10_cw19_seed1.txt | PASS, 23 ok | |
 
 Lines with 'Exception' in each run's full Unity log: 0 in all ten (two cw41, seven gates, the rerun).
+
+## 12-27 afternoon: join 11, cw34's check 7 (survival/sheet-load-1 f8db1673c), a gate only
+
+Merge d4d40abe8. One clash in Editor/CwProbe.cs, one line: the play branch's line kept (it is theirs plus CwSwim, compared by script). Against the play branch the merge changes Editor/CwProbeNight.cs only. No game code.
+
+One night run on seed 1: join11_cw34_seed1_red_check7_stuck_once_known_fault.txt. RED as expected, 1 FAILED: "7: he never sticks on the first walk into the hull (stuck 1 times)". He was at his place after 41.9 m in 25 s. The other six checks are ok; on the five trips he stuck 0 times. 0 lines with 'Exception'.
+
+This is the known fault at the hull's mouth (Coder 6's free climb takes hold of the snow bank). cw34 on seed 1 stays red on some runs until HANG-PORT-1 with the climb mend is in. The Lead's test then: 0 sticks in 10 walks, half at a sprint with the rifle out.
