@@ -1,4 +1,38 @@
-# Check: NIGHT-FIX-1, the mend (Coder 3)
+# Check: NIGHT-FIX-1, axe, bench and facing (Coder 3)
+
+**SEND BACK for one line: on seed 1, the seed he plays, the axe is laid 35 cm under the ground surface.**
+
+Checked at `972ad05f3`, 27 December. I read the diff against `81afdc34f`, the page and the run file. I ran no Unity.
+
+**The fault**
+
+- The log says of the axe on seed 1: "-35 cm above the ground". That is below it.
+- Cause: `AxeTick` in `CrashWatchRig.cs` now takes the height from `StandY`. `StandY` starts from the coarse land height, not from the fine ground (`SurfaceHeight`) the axe lay on before.
+- On seed 1 the fine ground is 35 cm higher there, so the axe goes under it. On seed 3 it lies 44 cm above, on a floor or bank.
+- F can still take it: the reach is counted flat, and no line of sight is asked. But he may not see it.
+- The mend: never lower than the fine ground. Proof: the same log line at 0 cm or more on seed 1.
+- My limit: no picture was taken. The axe model's own height over the ground is not in the log, so a part of it could still show.
+
+**What holds**
+
+- The axe waits until the hull is laid, on a start and on a restart.
+- The bench is placed round the hull place: 3.0 m from him on seed 1, open sky, 4.2 m from the hull fire.
+- He faces his way out on seeds 1 and 3. The way to the pile is found on both.
+- Start and Alt+R pass on seeds 1 and 3.
+- Wind, fire and cold are not touched by this diff.
+
+**Notes**
+
+- The first patrol comes 45 s after he takes the axe, or 75 s after he wakes. With the axe beside him it can now come up to 30 s sooner than with the axe 40 m off. The page does not say so.
+- The page gives the clothes gate red as "the bot froze". It leaves out two other reds: seed 1 "the cloth is on the standing tree", seed 3 "the cloth on him is gone once taken (3 -> 3)". Their cause is not known. The diff does not touch those parts.
+- Not shown: a walk from the hull to the pile, on any seed. Seed 2 after this change. A look in a window.
+- The death gate on seed 3 was still running.
+
+---
+
+## Older check
+
+### Check: NIGHT-FIX-1, the mend (Coder 3)
 
 **PASS WITH NOTES for his play tonight, on seed 1. I found nothing in the code or the runs that would break his play. No one has seen it in a window yet.**
 
