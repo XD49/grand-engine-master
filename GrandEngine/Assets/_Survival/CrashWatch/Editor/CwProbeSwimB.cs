@@ -19,7 +19,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     //   10 how deep the rivers are, seeds 1 to 3   11 he drowns
     public static partial class CwProbe
     {
-        static readonly Vector3 lakeB = new Vector3(27f, 0f, 52f); // the deep lake of seed 1 (step A's rows 9 to 17)
+        static Vector3 lakeB => T.Seed == 2 ? new Vector3(-106f, 0f, 12f) : new Vector3(27f, 0f, 52f); // the deep lake of seed 1 (step A's rows 9 to 17); seed 2's, 3.3 m deep
         static float DepthB { get { var p = T.Player.transform.position; return GSw.WaterDepth(p.x, p.z); } }
         static float HeadB { get { var p = T.Player.transform.position; return GSw.WaterLevel(p.x, p.z, out float l) ? p.y + T.Player.Settings.height - l : 99f; } }
         // a place in open water this deep, the nearest to c, with the same depth round it (so that he can stand there)
@@ -62,9 +62,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say("  FORCED until part 9: the water stands still but where a line names a flow"); FlowB(Vector2.zero);
 
             // ===== 1. wet =====
-            var dry = lakeB + toBank * (bank + 2f); yield return PutSw(cam, dry, -toBank); w.Wet = 0f; float under = 0f, atKnee = -1f, feetAt = 0f; int past = 0; float deep0 = ws.wetFrom * h;
-            yield return UntilSw(cam, () => -toBank, 15f, () => { if (atKnee < 0f) { GSw.WaterLevel(pl.position.x, pl.position.z, out float top); float feet = top - pl.position.y; if (w.WaterHere <= deep0) under = Mathf.Max(under, w.Wet); else { if (past == 0) feetAt = feet; if (++past == 3) atKnee = w.Wet; } } return w.Swimming; });
-            Say($"  1: walked in from the bank: wet {under:0.00} at the most below the knee, {atKnee:0.00} two frames after the water at his place was deeper than that (his feet were {feetAt:0.00} m under its surface then, the limit is {deep0:0.00} m)"); Check22(atKnee > 0.99f && under < 0.99f, "1: past the knee he is soaked at once, below it not yet");
+            var dry = lakeB + toBank * (bank + 2f); yield return PutSw(cam, dry, -toBank); w.Wet = 0f; float under = 0f, atKnee = -1f, feetAt = 0f, tooHigh = 0f; int past = 0; float deep0 = ws.wetFrom * h;
+            yield return UntilSw(cam, () => -toBank, 15f, () => { if (atKnee < 0f) { GSw.WaterLevel(pl.position.x, pl.position.z, out float top); float feet = top - pl.position.y; if (w.WaterHere > deep0 && feet <= 0.05f) tooHigh += Time.deltaTime; if (w.WaterHere <= deep0 || feet <= 0.05f) under = Mathf.Max(under, w.Wet); else { if (past == 0) feetAt = feet; if (++past == 3) atKnee = w.Wet; } } return w.Swimming; });
+            Say($"  1: walked in from the bank: wet {under:0.00} at the most below the knee, {atKnee:0.00} two frames after the water at his place was deeper than that (his feet were {feetAt:0.00} m under its surface then, the limit is {deep0:0.00} m); before that he stood {tooHigh:0.00} s on the steep edge over deeper water with his feet at the surface or above it, not soaked yet"); Check22(atKnee > 0.99f && under < 0.99f, "1: past the knee he is soaked at once, below it not yet");
 
             // ===== 2. strength =====
             yield return PutSw(cam, lakeB, toEdge); body.Stamina = 100f; yield return null; float s0 = body.Stamina, t0 = Time.time; yield return Seconds(10f); float still = (s0 - body.Stamina) / (Time.time - t0);
@@ -141,7 +141,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
 
             // ===== 7. safe ice =====
-            { ThinIce ti = Object.FindAnyObjectByType<ThinIce>(); float firstCrack = -1f, outT = -1f; yield return PutSw(cam, new Vector3(27f, 0f, 52f), Vector3.right); int c0 = act.ClimbedOut, k0 = ti.Cracks; float iceCm = -1f;
+            { ThinIce ti = Object.FindAnyObjectByType<ThinIce>(); float firstCrack = -1f, outT = -1f; yield return PutSw(cam, lakeB, Vector3.right); int c0 = act.ClimbedOut, k0 = ti.Cracks; float iceCm = -1f;
               yield return UntilSw(cam, () => Vector3.right, 45f, () => { if (outT < 0f && act.ClimbedOut > c0 && act.Now == MoveAct.Act.None) { outT = Time.time; ti.IceUnder(pl.position, out iceCm); k0 = ti.Cracks; } if (outT > 0f && firstCrack < 0f && ti.Cracks > k0) firstCrack = Time.time - outT; return outT > 0f && Time.time - outT > 0.3f; }); { float t = Time.time; while (Time.time - t < 4f) { if (firstCrack < 0f && ti.Cracks > k0) firstCrack = Time.time - outT; yield return null; } }
               Say($"  7: out over the ice edge to the east onto {iceCm:0.0} cm, then he stands still there: the first crack {(firstCrack < 0f ? "never in 4 s" : $"after {firstCrack:0.00} s")}"); Check22(outT > 0f && (firstCrack < 0f || firstCrack >= ws.outSafeS - 0.1f), "7: ice he has just climbed onto holds for 2 s"); }
 
@@ -165,7 +165,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             else Say("  9: NOT TESTED: no open river 0.6 m deep on this land");
 
             // ===== 11. he drowns (last: he dies) =====
-            { yield return PutSw(cam, new Vector3(27f, 0f, 52f), toEdge); yield return Seconds(2f); yield return PutSw(cam, lakeB, toEdge); cb30.Health = 100f; body.Stamina = 0.2f; float t = Time.time; while (!w.Under && Time.time - t < 3f) yield return null; t = Time.time; while (!cb30.Dying && Time.time - t < 15f) yield return null; Say($"  11: FORCED strength 0.2 in the middle of the lake: dead {Time.time - t:0.0} s after he went under, cause '{cb30.Cause}'"); Check22(cb30.Dying && cb30.Cause == "you drowned" && Time.time - t < 8.2f && Time.time - t > 5f, "11: he drowns in about 8 s from full health"); }
+            { yield return PutSw(cam, lakeB, toEdge); yield return Seconds(2f); yield return PutSw(cam, lakeB, toEdge); cb30.Health = 100f; body.Stamina = 0.2f; float t = Time.time; while (!w.Under && Time.time - t < 3f) yield return null; t = Time.time; while (!cb30.Dying && Time.time - t < 15f) yield return null; Say($"  11: FORCED strength 0.2 in the middle of the lake: dead {Time.time - t:0.0} s after he went under, cause '{cb30.Cause}'"); Check22(cb30.Dying && cb30.Cause == "you drowned" && Time.time - t < 8.2f && Time.time - t > 5f, "11: he drowns in about 8 s from full health"); }
             watchSw = false; GateInput.End(); Pump32(false); Say($"  the gate's own: W pressed again {keyLost} times"); Say($"RESULT cwSwimB seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " RED")}"); Done(fails22 == 0 ? 0 : 1);
         }
     }
