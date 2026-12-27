@@ -1,4 +1,32 @@
-# Check: ONE-WORLD-1, join 13, mend 9b on the play branch (Coder 3)
+# Check: ONE-WORLD-1, join 14, LOOK-THROUGH-1 on the play branch (Coder 3)
+
+**PASS WITH NOTES. The merge is clean: the code that came in is the checked mend and nothing else. Two gates are red, both named on the page. The hang at the hull's mouth cost him about 9 seconds in this run.**
+
+Checked at `fe0738cc4` (`survival/sleeper-1`; the merge is `f2772354a`), 28 December, park read to add 504. I compared the merged code with `5710ee96d`, and read the page part, the results of the eight logs, and the author's hop files from before and after the mend. I ran no Unity.
+
+1. **The hang is on the play branch and it shows.** He stuck 3 times on the first walk into the hull, within 1.5 m of ground. The walk took 31 s, against 22 s in join 13 with no stick, over the same 42 m. The page gives the three places but not the time.
+2. **The red hop line H3 is "the same as the author's own", but not the same as before the mend.** On seed 1 the author has 1 of 8 turns before it and 2 of 8 after it. The new one is turn 0: the camera stands with no roof over it for 0.00 s before, 2.37 s after, and 0.84 s in join 14.
+   - Nothing was looked through at that turn before the mend either. So the mend may not be the cause. No run settles it.
+   - On seeds 2, 4 and 5 the same line got better with the mend: 3, 3 and 3 turns before, 1, 0 and 0 after.
+   - The page should give the number from before the mend beside it.
+3. **No still of H3 by anyone.** "The camera stands in the open mouth" is the author's reading. The page says so.
+4. **One run of each gate, seed 1, in batch, not a quiet round.** The page says so.
+
+**Holds up**
+
+- The merged game code is line for line the code change of `5710ee96d`: `FreeClimberMore.cs` and the editor probe. Nothing but reports changed after the merge.
+- What the mend is for works on the merge: after a hop in the hull nothing is looked through, 0 of 8 turns. Before the mend it was 6 of 8 on seed 1.
+- The ok lines match the page: 3, 4, 78, 6, 20, 20, 4 and 22. The count file has 0 exceptions for all eight logs.
+- The merge gives no reason to blame it for the three sticks: it changes only `Behind()`, which the camera asks. The page is right not to claim either way from one run.
+- The 150 m line is mended.
+
+**For the Lead:** walks into the hull still stick on some runs with the play branch as it is. HANG-PORT-1 stays on hold as you ruled.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, join 13, mend 9b on the play branch (Coder 3)
 
 **PASS WITH NOTES. The merge is clean and the seven seed 1 gates are green in their logs. The fault at the hull's mouth is not mended; it did not show in this one run.**
 
