@@ -40,7 +40,7 @@ namespace GE.Survival.CrashWatch
             if (I) return;
             var t = FindAnyObjectByType<TerrainOne>(); if (!t) return;
             if (!s) s = ScriptableObject.CreateInstance<CrashWatchSettings>();
-            var go = new GameObject("CrashWatch (WORLD-CW-1)"); var r = go.AddComponent<CrashWatchRig>(); r.Defaults = s; r.S = Instantiate(s); r.S.name = "CrashWatchSettings (Play copy)"; r.T = t; I = r; go.AddComponent<CrashWatchPanel>().R = r; go.AddComponent<CrashWatchDeath>(); // the sliders change the Play copy only
+            var go = new GameObject("CrashWatch (WORLD-CW-1)"); var r = go.AddComponent<CrashWatchRig>(); r.Defaults = s; r.S = Instantiate(s); r.S.name = "CrashWatchSettings (Play copy)"; r.T = t; I = r; CrashWatchSheet.Begin(r); /* SHEET-LOAD-1: the balance sheet's numbers, before anything copies them */ go.AddComponent<CrashWatchPanel>().R = r; go.AddComponent<CrashWatchDeath>(); // the sliders change the Play copy only
             Debug.Log("CW: the switch is ON - crash site + Watcher (WORLD-CW-1)");
         }
 
@@ -234,7 +234,7 @@ namespace GE.Survival.CrashWatch
             // ONE-WORLD-1: a new start in the same world lays the SAME crash world. The night scene takes its start place from where he stands at that moment;
             // 1.33 m off his first place gave a world 1.33 m off and 69 cover rocks for 73 (cw31, check 7). The crash world keeps the first start place of its seed.
             if (pinSeed != T.Seed) { pinSeed = T.Seed; pinAt = ns.StartAt; }
-            SpawnAt = pinAt; CrashLaid = false; HullNightLaid = false; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
+            SpawnAt = pinAt; CrashLaid = false; HullNightLaid = false; HullNightGivenUp = false; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
             if (charRoot) Destroy(charRoot.gameObject); charRoot = null; TreesCleared = CharredStumps = CharredSnags = CharredTrunks = 0;
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
@@ -624,6 +624,9 @@ namespace GE.Survival.CrashWatch
         // The hull-side fire (thin wreck wood, alight) in the nose, the pile of the same wood a short walk off, no log fire and no loose
         // dead wood near. All of it is the game's own wood: real pieces he hauls, one a trip (over the one-hand length).
         Coroutine hullCo;
+        /// <summary>no standing spot in the hull had room: the hull night is given up for this life (the Checker 12-26: the black must not wait for it for good). He plays from where he wakes, by the start fire</summary>
+        public bool HullNightGivenUp { get; private set; } /// <summary>a gate only, FORCED: no hull spot is found</summary>
+        public static bool ProbeNoHullSpot;
         public bool HullNightLaid { get; private set; } public int TestCaptionsOff { get; private set; }
         public Vector3 HullBodyAt { get; private set; }   // where he sits or stands, 1.3 m from the fire
         public Vector3 HullFireAt { get; private set; }
@@ -864,6 +867,9 @@ namespace GE.Survival.CrashWatch
             if (!plugRoot) { noseDone = false; NoseClosed = 0; NoseNote = ""; plugRoot = new GameObject("PLUG_snow (gaps under 1.0 m closed)").transform; plugRoot.SetParent(crashRoot, false); plugRoot.position = Vector3.zero; plugRoot.rotation = Quaternion.identity; plugCells.Clear(); plugYs.Clear(); WayKept.Clear(); PocketCellsFilled = 0; plugFill = null; }
             if (plugFill) { DestroyImmediate(plugFill); plugFill = null; Physics.SyncTransforms(); }
             var keep = GapKeep();
+            // 12-26: the pockets' snow is new wall, and on seed 2 it left one new gap cell at (41.3, -112.0) with no reading after it (the pockets are filled at the last reading only since 3427b01ba). The gap rounds run once more after the pockets
+            for (int lap = 0; lap < 2; lap++)
+            {
             for (int pass = 0; pass < 6; pass++)
             {
                 var gaps = NarrowGaps(); int add = 0; var passNew = new List<((int, int) key, GameObject go)>();
@@ -887,7 +893,8 @@ namespace GE.Survival.CrashWatch
                     Physics.SyncTransforms(); Debug.Log($"CW gaps: the rule's snow shut his way from the pile to his hull place in round {pass + 1}; {kept} of its {passNew.Count} cells are left open so the way stays, for a body {wayR * 2f:0.00} m wide ({(Time.realtimeSinceStartup - w0) * 1000f:0} ms): {string.Join(" ", WayKept.ConvertAll(v => $"({v.x:0.00}, {v.z:0.00})"))}"); break;
                 }
             }
-            if (PileAt != Vector3.zero && last) FillPockets(keep); // at the life's last reading only (as the black lifts): run at every reading behind the black it made the black about twice as long (seed 2: 10 s -> 22 s after a restart)
+            if (lap > 0 || PileAt == Vector3.zero || !last) break; int pc0 = plugCells.Count; FillPockets(keep); Physics.SyncTransforms(); if (plugCells.Count == pc0) break; // at the life's last reading only (as the black lifts): run at every reading behind the black it made the black about twice as long (seed 2: 10 s -> 22 s after a restart)
+            }
             if (last) NoseGap(keep); // after the last gap reading only: the grid must not read the nose's closed cells as new walls and go a second round (tried: 9 more cells, his way from the pile shut)
             GapsClosed = plugCells.Count; if (plugCells.Count > 0) { PlugMesh(); Debug.Log($"CW drift look: {PlugRuns.Count} low banks outside ({DriftHighM} m high, {DriftWideM} m wide) over {plugCells.Count - PlugsInHull} cells; {PlugsInHull} cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: {NoPictureCells}{(DriftArt != null ? "; Art's piece is set" : "")}"); } Physics.SyncTransforms(); PlugAt.Clear(); foreach (var (i, j) in plugCells) PlugAt.Add(new Vector3(i * 0.25f, plugYs[(i, j)], j * 0.25f));
             GapsLeft = GapsOpenNow(out int gd).Count; GapsGuarded = gd; if (last) GridSnap(); // the grid as it stands after the last lay: GridDiff compares against this
@@ -998,6 +1005,7 @@ namespace GE.Survival.CrashWatch
         // the best-sheltered standing spot in the nose with room for a fire 1.3 m away (the CW-8 pick, kept to the nose)
         bool PickHullSpot(out Vector3 body, out Vector3 fireAt, out string part, bool anyPart = false)
         {
+            if (ProbeNoHullSpot) { body = fireAt = Vector3.zero; part = ""; return false; }
             body = fireAt = SpawnAt; part = "-"; var sn = one.Snow; var all = HullCells(); var cells = anyPart ? all : all.FindAll(c => c.part == "HULL_Nose"); if (cells.Count == 0) cells = all;
             float bestSh = -1f, pick = -1f, pickTilt = 9f, bandTilt = 9f, pickSh = -1f, pickClear = 0f, pickBelow = 0f; int pickRank = -1; bool pickLevel = false, pickOk = false;
             // WORLD-CW-12: the way out = toward the site fire point nearest the nose (where the pile is laid)
@@ -1063,10 +1071,10 @@ namespace GE.Survival.CrashWatch
         public string HullFloorNote { get; private set; } = "";
         IEnumerator LayHullNight()
         {
-            HullNightLaid = false; hearth.Clear(); hearthSeen = false; HullFireWood.Clear(); PileWood.Clear(); LooseTaken = 0; looseSeen = 0; HullNightNote = "";
+            HullNightLaid = false; HullNightGivenUp = false; hearth.Clear(); hearthSeen = false; HullFireWood.Clear(); PileWood.Clear(); LooseTaken = 0; looseSeen = 0; HullNightNote = "";
             var w0 = fire.W; yield return null; yield return new WaitForFixedUpdate(); Physics.SyncTransforms();
             if (fire.W != w0 || !CrashLaid) yield break;
-            if (!PickHullSpot(out var body, out var fAt, out var part) && !PickHullSpot(out body, out fAt, out part, true)) { /* no spot in the nose: any hull part */ HullNightNote = "no standing spot in the hull has room for a fire 1.3 m away: nothing laid. " + HullCellsNote; Debug.LogWarning("CW hull night: " + HullNightNote); yield break; }
+            if (!PickHullSpot(out var body, out var fAt, out var part) && !PickHullSpot(out body, out fAt, out part, true)) { /* no spot in the nose: any hull part */ HullNightNote = "no standing spot in the hull has room for a fire 1.3 m away: nothing laid. " + HullCellsNote; Debug.LogWarning("CW hull night: " + HullNightNote); HullNightGivenUp = true; yield break; }
             bool hullKept = S.crashYawDeg < 0f && hullLaid.TryGetValue(LayKey, out var hk); if (hullKept) { hk = hullLaid[LayKey]; if ((hk.body - body).magnitude > 0.01f || (hk.fire - fAt).magnitude > 0.01f) Debug.Log($"CW hull night: this lay keeps the first lay's places; the world as it lies now would have picked his place {(hk.body - body).magnitude:0.00} m and the hull fire {(hk.fire - fAt).magnitude:0.00} m away"); body = hk.body; fAt = hk.fire; part = hk.part; HullKept++; }
             HullBodyAt = body; HullFireAt = fAt; HullPart = part;
             { int i7 = FireIndex("F7"); if (i7 >= 0 && i7 < FireWood.Count) { float m = ProbeF7M; if (m > 0f && FireWood[i7].Count > 0)

@@ -85,7 +85,7 @@ namespace GE.Survival.CrashWatch
             GUI.Label(new Rect(x, y, 70f, 24f), "go to:", st);
             for (int i = 0; i < CrashWatchRig.SpotNames.Length; i++) if (GUI.Button(new Rect(x + 70f + i * 100f, y, 94f, 26f), CrashWatchRig.SpotNames[i])) R.Jump(i);
             y += 34f;
-            if (GUI.Button(new Rect(x, y, 160f, 26f), "back to defaults") && R.Defaults) { JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(R.Defaults), S); heightWant = S.heightM; R.Seat(); }
+            if (GUI.Button(new Rect(x, y, 160f, 26f), "back to defaults") && R.Defaults) { JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(R.Defaults), S); CrashWatchSheet.Made(S); heightWant = S.heightM; R.Seat(); }
             GUI.matrix = m0;
         }
     }

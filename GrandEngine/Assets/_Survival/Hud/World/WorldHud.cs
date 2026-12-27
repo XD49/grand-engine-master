@@ -252,10 +252,17 @@ namespace GE.Survival.Hud
         {
             var s = hud.State;
             if (GE.Survival.CrashWatch.CrashWatchDeath.Down) return; // ONE-WORLD-1 (Coder 3, the Lead 12-25): no prompt beside the death line
+            // first of all: F takes the rifle by reach alone, whatever he aims at
+            if (patrol && patrol.RifleInReach())
+            {
+                Say(s, "F", "take the rifle");
+                s.PromptAt = OnScreen(patrol.RifleAt + Vector3.up * 0.2f);
+                return;
+            }
             foreach (var z in SwarmSleeper.All)
             {
                 if (!z || !z.Aimed || z.Taken) continue;
-                Say(s, "F", "hold to take the core", z.TakeHold > 0f ? Mathf.Clamp01(z.TakeHold / Mathf.Max(0.1f, z.settings.takeHoldS)) : HudState.None);
+                Say(s, "F", z.HoldUsed ? "let go, then hold to take the core" : "hold to take the core", z.TakeHold > 0f ? Mathf.Clamp01(z.TakeHold / Mathf.Max(0.1f, z.settings.takeHoldS)) : HudState.None);
                 s.PromptAt = OnScreen(z.CorePos);
                 return;
             }

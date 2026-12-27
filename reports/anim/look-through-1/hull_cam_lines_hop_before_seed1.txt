@@ -1,0 +1,14 @@
+=== HULL-CAM-1 (hop_before), seed 1, 20:01: his own camera at his hull place; the slot rule on: True, the room rule on: True; the camera's numbers: back 1.85, up 1.8, right 0.4, start view 12 deg down ===
+  his hull place (-23.3, 14.8, -154.1), the hull fire 1.3 m away: the room at chest height, degrees from facing the fire: 0: open; 45: 2.0 m HULL_Nose; 90: 0.7 m HULL_Nose; 135: 0.6 m HULL_Nose; 180: open; 225: 5.1 m Chunk 7,7 ground; 270: 2.2 m COL_BERM_Wedge_Nose_Open; 315: 3.8 m HULL_Nose; over his head: 4.1 m over his feet, HULL_Nose
+  hop at his hull place, turn   0 deg (190 frames): he rose 0.51 m; something looked through for 0.00 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s
+  hop at his hull place, turn  45 deg (190 frames): he rose 0.51 m; something looked through for 0.00 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 2.51 s
+  hop at his hull place, turn  90 deg (236 frames): he rose 0.51 m; something looked through for 2.50 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s
+  hop at his hull place, turn 135 deg (238 frames): he rose 0.51 m; something looked through for 2.51 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s
+  hop at his hull place, turn 180 deg (231 frames): he rose 0.51 m; something looked through for 2.50 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s
+  hop at his hull place, turn 225 deg (252 frames): he rose 0.51 m; something looked through for 2.51 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s
+  hop at his hull place, turn 270 deg (257 frames): he rose 0.51 m; something looked through for 2.50 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s
+  hop at his hull place, turn 315 deg (242 frames): he rose 0.51 m; something looked through for 2.51 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s
+  ok   H0: he does jump in every turn (8 of 8 rose more than 0.15 m); without a jump the lines below prove nothing
+  FAIL H1: after a hop inside the hull nothing is looked through (6 of 8 turns with something looked through, the longest 2.51 s)
+  ok   H2: after a hop inside the hull never a wall between his head and the camera (0 of 8 turns, the longest 0.00 s)
+  FAIL H3: after a hop inside the hull the camera never stands out from under the roof (1 of 8 turns)

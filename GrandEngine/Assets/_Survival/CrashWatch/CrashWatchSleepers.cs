@@ -138,11 +138,12 @@ namespace GE.Survival.CrashWatch
                 var s = Spots[i]; var go = new GameObject($"Sleeper {i + 1} (crash world)"); go.transform.SetParent(r.CrashRoot.parent, true);
                 go.transform.SetPositionAndRotation(s.At, Quaternion.Euler(0f, s.FaceDeg, 0f));
                 var sl = go.AddComponent<SwarmSleeper>(); var st = sl.settings; sl.layFire = false; // its fire is laid when the fine ground is there (below)
-                st.thawS = S.sleeperThawS; st.breakerFrom = S.sleeperBreakerFrom; st.maxAlive = S.sleeperMaxAlive; st.breakersMax = S.sleeperBreakersMax; // the 20 Dec first raid
+                Numbers(st, S); CrashWatchSheet.Made(st);
                 Made.Add(sl);
             }
             Debug.Log($"SLEEPER-1: {Made.Count} sleepers stand (thaw {S.sleeperThawS:0} s, at most {S.sleeperMaxAlive} alive, {S.sleeperBreakersMax} breaker from {S.sleeperBreakerFrom:0.00})");
         }
+        public static void Numbers(SleeperSettings st, CrashWatchSettings S) { st.thawS = S.sleeperThawS; st.breakerFrom = S.sleeperBreakerFrom; st.maxAlive = S.sleeperMaxAlive; st.breakersMax = S.sleeperBreakersMax; } // the 20 Dec first raid
         // a raid is on: a sleeper's fire burns, the raid clock runs, or machines it sent still live. The patrol steps aside meanwhile
         // ---- WOOD (Lead 12-24): the land's scatter trees are drawn only. Within sleeperTreesM of a sleeper each becomes a tree of the axe's
         // (the same place and size), planted when the fine ground reaches it; its drawn copy is hidden (and again when the land redraws its cell)

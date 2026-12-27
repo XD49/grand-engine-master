@@ -1,0 +1,37 @@
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+HANGS seed 1: the nearest sleeper is at (28, 230), 361 m from the start; 96 ways along slopes within 25 m of the straight way, 28 of them walked
+HANGS the list is the saved one: C:/Users/User/AppData/Local/Temp/claude/s/916411075309/scratchpad/keep/hanglist_s1.txt
+HANG FORCED: a fall never kills him in this run; the hurt written here is what the game's own rule gives; from place 43 of 128
+HANG WALK 43 ALONG OLD WAY: (19.5, -164.1) 50 deg, W towards 158: HANGS at (20.14, -162.89), the face 56 deg, too steep for bare hands; the game reads move (0.00, 1.00)
+HANG WALK 74 HALF DOWN WITH THE FIX: (18.0, -216.6) 53 deg, W towards 43: HANGS at (19.86, -213.95), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG KEY 74 left Ctrl: ON HIS FEET, 11.75 m away, fell 11.6 m, hurt 106 of 100, on his feet
+HANG KEY 74 S, 20 s at most: NOT ON HIS FEET, 2.06 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 46 deg)
+HANG WALK 76 HALF DOWN WITH THE FIX: (18.0, -216.6) 53 deg, W towards 43: HANGS at (19.86, -214.02), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG KEY 76 left Ctrl: ON HIS FEET, 11.72 m away, fell 11.5 m, hurt 105 of 100, on his feet
+HANG KEY 76 S, 20 s at most: NOT ON HIS FEET, 2.09 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 44 deg)
+HANG WALK 77 ALONG OLD WAY: (15.0, -222.6) 54 deg, W towards 224: HANGS at (15.72, -221.80), the face 48 deg, no hold that way; the game reads move (0.00, 1.00)
+HANG WALK 84 HALF DOWN WITH THE FIX: (19.5, -228.6) 56 deg, W towards 34: HANGS at (20.20, -228.84), the face 61 deg, too steep for bare hands; the game reads move (0.00, 1.00)
+HANG KEY 84 left Ctrl: ON HIS FEET, 6.38 m away, fell 6.4 m, hurt 54 of 100, on his feet
+HANG KEY 84 S, 20 s at most: NOT ON HIS FEET, 1.40 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 52 deg)
+HANG WALK 94 ALONG OLD WAY: (135.0, -77.1) 56 deg, W towards 160: HANGS at (134.71, -78.28), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG WALK 94 ALONG WITH THE FIX: (135.0, -77.1) 56 deg, W towards 160: HANGS at (134.62, -78.30), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG KEY 94 left Ctrl: ON HIS FEET, 0.64 m away, fell 0.0 m, hurt 0 of 100, on his feet
+HANG KEY 94 S, 20 s at most: NOT ON HIS FEET, 5.33 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 50 deg)
+HANG WALK 94 HALF DOWN WITH THE FIX: (135.0, -77.1) 56 deg, W towards 197: HANGS at (134.91, -78.16), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG KEY 94 left Ctrl: ON HIS FEET, 0.40 m away, fell 0.0 m, hurt 0 of 100, on his feet
+HANG KEY 94 S, 20 s at most: NOT ON HIS FEET, 8.05 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 46 deg)
+HANG WALK 96 ALONG OLD WAY: (135.0, -77.1) 56 deg, W towards 169: HANGS at (135.01, -78.20), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG WALK 96 ALONG WITH THE FIX: (135.0, -77.1) 56 deg, W towards 169: HANGS at (134.91, -78.23), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG KEY 96 left Ctrl: ON HIS FEET, 1.16 m away, fell 0.0 m, hurt 0 of 100, on his feet
+HANG KEY 96 S, 20 s at most: NOT ON HIS FEET, 4.22 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 49 deg)
+HANG WALK 96 HALF DOWN WITH THE FIX: (135.0, -77.1) 56 deg, W towards 197: HANGS at (134.81, -78.17), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG KEY 96 left Ctrl: ON HIS FEET, 1.05 m away, fell 0.0 m, hurt 0 of 100, on his feet
+HANG KEY 96 S, 20 s at most: NOT ON HIS FEET, 4.44 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 49 deg)
+HANG WALK 98 ALONG OLD WAY: (139.5, -86.1) 52 deg, W towards 137: HANGS at (138.75, -85.68), the face 54 deg, ice; the game reads move (0.00, 1.00)
+HANG WALK 99 ALONG OLD WAY: (139.5, -86.1) 52 deg, W towards 336: HANGS at (139.16, -85.41), the face 54 deg, too steep for bare hands; the game reads move (0.00, 1.00)
+HANG WALK 100 ALONG OLD WAY: (139.5, -86.1) 52 deg, W towards 146: HANGS at (138.87, -85.58), the face 54 deg, loose snow; the game reads move (0.00, 1.00)
+HANG PAIR SUM seed 1, snow put back before every walk, ALONG OLD WAY: 86 walks, took hold in 13, HANGS 7, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 5, off it 74
+HANG PAIR SUM seed 1, snow put back before every walk, ALONG WITH THE FIX: 86 walks, took hold in 12, HANGS 2, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 7, off it 77
+HANG PAIR SUM seed 1, snow put back before every walk, HALF DOWN WITH THE FIX: 86 walks, took hold in 15, HANGS 5, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 4, off it 77
+HANG PAIR SUM seed 1, hangs left with the fix: left Ctrl puts him on his feet in 7 of 7, S in 0 of 7; frames with W not read 0; points of snow put back 27791; dead False
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 47; errors 0 

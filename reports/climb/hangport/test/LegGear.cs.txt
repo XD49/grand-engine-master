@@ -1,0 +1,92 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using GE.Survival.AnimMix;
+using GE.Survival.Loop.EditorTools;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.LegRiver
+{
+    // HANG-PORT-1 with the climbing gear on: the steep faces nearest the start climbed by keys, up, sideways, with the view swung along the face, and down;
+    // then a slope the bare hands could hold too, W along it, which is where the mend may change something
+    public static partial class LegRiver
+    {
+        static IEnumerator GearClimb()
+        {
+            var shut = typeof(FreeClimber).GetField("sideShut", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            bool gear = Free.Gear;
+            Free.Gear = true;
+            var start = O.Valley.Player.transform.position;
+            var all = new List<Side>();
+            for (float x = -160f; x <= 160f; x += 1.5f)
+            for (float z = -160f; z <= 160f; z += 1.5f)
+            {
+                var p = new Vector3(start.x + x, 0f, start.z + z);
+                p.y = Top(p.x, p.z);
+                float deg = Slope(p);
+                if (deg < 62f || deg > 78f) continue;
+                const float d = 0.3f;
+                float up = Mathf.Atan2(Top(p.x + d, p.z) - Top(p.x - d, p.z), Top(p.x, p.z + d) - Top(p.x, p.z - d)) * Mathf.Rad2Deg;
+                var u = Quaternion.Euler(0f, up, 0f) * Vector3.forward;
+                // at least 3 m of face above it
+                if (Top(p.x + u.x * 2.5f, p.z + u.z * 2.5f) - p.y < 3f) continue;
+                all.Add(new Side { At = p, Yaw = up, Up = up, Deg = deg });
+            }
+            var kept = new List<Side>();
+            foreach (var s in all.OrderBy(q => (q.At - start).sqrMagnitude))
+            {
+                if (kept.Any(q => (q.At - s.At).magnitude < 8f)) continue;
+                kept.Add(s);
+                if (kept.Count >= 6) break;
+            }
+            Log($"GEAR seed {seed}: fix in the build {shut != null}; {all.Count} places on faces of 62 to 78 deg with 3 m above them, {kept.Count} climbed");
+            foreach (var s in kept)
+            {
+                var from = s.At - Quaternion.Euler(0f, s.Yaw, 0f) * Vector3.forward * 2.5f;
+                from.y = Top(from.x, from.z);
+                O.Move.Place(from, s.Yaw);
+                O.Valley.Camera.ResetView(s.Yaw);
+                yield return Frames(40);
+                string say = "";
+                var steps = new[] { ("W up 8 s", Key.W, 0f, 480), ("D 3 s", Key.D, 0f, 180), ("A 3 s", Key.A, 0f, 180), ("W with the view 80 deg off 3 s", Key.W, 80f, 180), ("S 3 s", Key.S, 0f, 180) };
+                foreach (var (name, key, off, n) in steps)
+                {
+                    var at = O.Valley.Player.transform.position;
+                    int on = 0, used = 0;
+                    GateInput.Hold(key, true);
+                    for (int i = 0; i < n; i++)
+                    {
+                        O.Valley.Camera.Yaw = Mathf.MoveTowardsAngle(O.Valley.Camera.Yaw, s.Yaw + off, 6f);
+                        yield return null;
+                        Keep();
+                        if (Free.OnWall) on++;
+                        if (shut != null && (bool)shut.GetValue(Free)) used++;
+                    }
+                    GateInput.Hold(key, false);
+                    yield return Frames(5);
+                    var go = O.Valley.Player.transform.position - at;
+                    say += $"; {name}: up {go.y:0.00} m, across {new Vector2(go.x, go.z).magnitude:0.00} m, on the wall {on * 100 / n} %, the mend at work {used} frames";
+                }
+                Log($"GEAR face ({s.At.x:0.0}, {s.At.z:0.0}) {s.Deg:0} deg{say}; at the end {Doing()}");
+                yield return Off();
+                if (dead) break;
+            }
+            foreach (var (x, z, yaw) in new[] { (-9f, -126.4f, 138f), (-9f, -126.4f, 337f), (39f, -127.9f, 22f), (34.5f, -150.4f, 29f), (-4.5f, -138.4f, 11f), (-6f, -132.4f, 176.42f) })
+            {
+                if (seed != 2 || dead) break;
+                var s = new Side { At = new Vector3(x, Top(x, z), z), Yaw = yaw };
+                for (int k = 0; k < 3; k++)
+                {
+                    int h0 = holds;
+                    yield return Along(s);
+                    var p = O.Valley.Player.transform.position;
+                    Log($"GEAR slope ({x:0.0}, {z:0.0}) W towards {yaw:0}, walk {k + 1}: took hold {holds - h0} times, {(hung ? "HANGS" : "goes on")}, {new Vector2(p.x - s.At.x, p.z - s.At.z).magnitude:0.0} m from the place, {Doing()}");
+                    yield return Off();
+                }
+            }
+            Free.Gear = gear;
+        }
+    }
+}

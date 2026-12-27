@@ -1,0 +1,92 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using GE.Survival.AnimMix;
+using GE.Survival.Loop.EditorTools;
+using GE.Survival.Terrain;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace GE.Survival.LegRiver
+{
+    // His own feet press the loose snow, and pressed snow (under 3 cm loose) is what the slope climb refuses as "packed snow".
+    // Walk after walk over one place made that snow in the test. Here the snow is put back as it was before the first walk there.
+    public static partial class LegRiver
+    {
+        static bool fresh = true;
+        static readonly Dictionary<(int, int), (float Loose, float Packed)> asFound = new Dictionary<(int, int), (float, float)>();
+        static int putBack;
+
+        static IEnumerator Fresh(Vector3 from, float yaw)
+        {
+            var g = Object.FindAnyObjectByType<TerrainOne>().Ground;
+            // S for 20 s takes him 12 m, and nothing he treads lies further off than this
+            const float Reach = 18f;
+            int r = Mathf.CeilToInt(Reach / g.Cell);
+            int ci = Mathf.RoundToInt((from.x - g.Origin.x) / g.Cell);
+            int cj = Mathf.RoundToInt((from.z - g.Origin.y) / g.Cell);
+            int oi = Mathf.RoundToInt(g.Origin.x / g.Cell);
+            int oj = Mathf.RoundToInt(g.Origin.y / g.Cell);
+            int n = 0;
+            for (int j = cj - r; j <= cj + r; j++)
+            for (int i = ci - r; i <= ci + r; i++)
+            {
+                if (!g.InRange(i, j)) continue;
+                var key = (i + oi, j + oj);
+                float loose = g.LooseAt(i, j);
+                float packed = g.PackedAt(i, j);
+                if (!asFound.TryGetValue(key, out var was))
+                {
+                    asFound[key] = (loose, packed);
+                    continue;
+                }
+                if (!fresh) continue;
+                if (Mathf.Abs(was.Loose - loose) < 0.001f && Mathf.Abs(was.Packed - packed) < 0.001f) continue;
+                g.SetSnow(i, j, was.Loose, was.Packed);
+                n++;
+            }
+            putBack += n;
+            if (n == 0) yield break;
+            // the ground's mesh and collider follow within a few frames; then he is set down on it again
+            yield return Frames(20);
+            O.Move.Place(from, yaw);
+            O.Valley.Camera.ResetView(yaw);
+            yield return Frames(25);
+        }
+
+        // the same walk again and again in his own tracks: the snow is put back only before the first pass. W alone
+        static IEnumerator Passes()
+        {
+            const int Rows = 6;
+            foreach (var s in Named_())
+            {
+                foreach (float b in new[] { 2.5f, 3f, 4f, 5f })
+                {
+                    back = b;
+                    string line = "";
+                    int hangs = 0;
+                    for (int k = 0; k < Rows && !dead; k++)
+                    {
+                        fresh = k == 0;
+                        yield return Along(s);
+                        fresh = true;
+                        var p = O.Valley.Player.transform.position;
+                        if (hung) hangs++;
+                        line += $" {k + 1}: {(hung ? $"HANGS at ({p.x:0.00}, {p.z:0.00}), {Free.Note}" : "goes on")};";
+                        yield return Off();
+                    }
+                    Log($"NAMED PASS seed {seed} ({s.At.x:0.0}, {s.At.z:0.0}) W {s.Yaw:0}, from {b:0.0} m, {Rows} passes in his own tracks:{line} hangs {hangs}; frames with W not read {lost}; points of snow put back so far {putBack}");
+                }
+            }
+        }
+        static IEnumerable<Side> Named_()
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            foreach (var one in System.Environment.GetEnvironmentVariable("NAMED_AT").Split(' '))
+            {
+                var v = one.Split(',').Select(q => float.Parse(q, inv)).ToArray();
+                yield return new Side { At = new Vector3(v[0], Top(v[0], v[1]), v[1]), Yaw = v[2] };
+            }
+        }
+    }
+}

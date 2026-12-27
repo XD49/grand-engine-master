@@ -31,6 +31,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Wall breakers: from this thaw, one every this many pulses, at most this many alive (0 = none)")] public float breakerFrom = 0.5f; public int breakerEvery = 4, breakersMax = 1; // 1 (director 12-19: the second breaker is what kills a solo player; it returns later as a harder step)
         [Tooltip("Waves come from this far out round the site, m; never nearer the player than this, m")] public Vector2 spawnM = new Vector2(40f, 55f); public float notNearPlayerM = 25f;
         [Tooltip("Take: within this, m, aimed within this flat angle, deg; hold F this long, s")] public float takeM = 2.8f, takeDeg = 22f, takeHoldS = 1.2f;
+        [Tooltip("CORE-F-1b: the crosshair is on the core when the aim line passes this near its middle, m (the ball is 0.28); it is on another thing when it passes this near that thing's edge, m")] public float crossCoreM = 0.3f, crossPadM = 0.12f;
         [Tooltip("SWARM-2: the fire counts as lit while a flame burns within this of the fire spot, m (embers alone = out)")] public float litM = 2.5f;
         [Tooltip("CORE-DROP: the swarm and the breakers on a dropped core guard it: they go for him only inside this of it, m (or when shot)")] public float dropGuardM = 8f;
         [Tooltip("Carried: seconds between pulses from the take to carrySlowS later (then stays)")] public Vector2 carryEveryS = new Vector2(6f, 20f); public float carrySlowS = 60f;
@@ -89,8 +90,18 @@ namespace GE.Survival.Swarm
         // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play:
         // the last wave's cueUntil held the next Play's first cues back
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { HasCore = null; All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; WatcherRaid = false; Beat = null; Blasted = null; }
-        void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); }
+        static void ResetStatics() { HasCore = null; All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; WatcherRaid = false; Beat = null; Blasted = null; tookHeld = false; }
+        void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); GE.Survival.Loop.LoopInventory.CoreClaim = OwnsF; }
+        // CORE-F-1: F is the core's while one is aimed at within reach, and after the take until he lets go of the key
+        static bool tookHeld; int aimFrame = -9; bool needUp; GE.Survival.Loop.LoopInventory bag;
+        public string CrossOn { get; private set; } = ""; // CORE-F-1b: the thing under the crosshair that keeps F from the core (empty: none), for the gates
+        public bool HoldUsed => needUp; // F is still down from a hold that did something else: the core waits for a new one, and its prompt says so
+        static bool OwnsF()
+        {
+            if (tookHeld) { var kb = Keyboard.current; if (kb != null && kb.fKey.isPressed) return true; tookHeld = false; }
+            foreach (var s in All) if (s && !s.Taken && s.Aimed && s.aimFrame >= Time.frameCount - 1) return true;
+            return false;
+        }
         // SWARM-5: a scene saved with the old defaults (200 alive, 600 in all, waves 4-40, groups of 12) gets the new ones; a value
         // someone set by hand stays (the scene file is not touched)
         [SerializeField, HideInInspector] int swarm5, swarm5b;
@@ -189,12 +200,13 @@ namespace GE.Survival.Swarm
             if (Time.time - lookT < 1f) return; lookT = Time.time;
             if (!rig) { rig = FindAnyObjectByType<SwarmRig>(); if (rig) life = rig.GetComponent<SwarmLife>(); }
             if (!fire) fire = FindAnyObjectByType<WoodFireRig>();
+            if (!bag) bag = FindAnyObjectByType<GE.Survival.Loop.LoopInventory>();
             if (!cbody) cbody = FindAnyObjectByType<GE.Survival.FireScene.ColdBody>();
         }
 
         void Update()
         {
-            Find(); if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
+            UsedHold(); Find(); if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
             var S = settings; float now = Time.time, dt = Time.deltaTime; var pl = rig.Host.Player.transform;
             if (!setUp) Arm();
             { var ld = Leader(); if (ld == this && (claimant != this || claimedSwitch != WatcherRaid)) Claim(); }
@@ -241,6 +253,7 @@ namespace GE.Survival.Swarm
                 if (claimant == null || claimant == this || !claimant.isActiveAndEnabled) Claim();
             }
         }
+        public static float ThawRate(SleeperSettings S, float faceC) => Mathf.Clamp01((faceC - S.stallC) / Mathf.Max(0.1f, S.fullC - S.stallC)) / Mathf.Max(1f, S.thawS); // the thaw a second at this warmth on its face
         void Live(Transform pl, float now, float dt)
         {
             var S = settings;
@@ -251,7 +264,7 @@ namespace GE.Survival.Swarm
             if (!Thawed && !Taken && !Dropped)
             {
                 FaceC = GateFaceC >= 0f ? GateFaceC : fire && fire.W != null ? fire.W.FeltC(Front + Vector3.up * (S.blockM.y * 0.45f)) : 0f;
-                float rate = !FireLit ? 0f : Mathf.Clamp01((FaceC - S.stallC) / Mathf.Max(0.1f, S.fullC - S.stallC)) / Mathf.Max(1f, S.thawS);
+                float rate = !FireLit ? 0f : ThawRate(S, FaceC);
                 thawRate = rate; Thaw = Mathf.Min(1f, Thaw + rate * dt); bool lastRule = S.lastBlast && !GateBlastOff;
                 if (Thaw >= 1f && !lastRule) IceOff(); // blast off: all as before, the ice breaks at once
                 // the fire went out in the last gap before the thaw was full: the blast is called off
@@ -350,17 +363,27 @@ namespace GE.Survival.Swarm
             core.gameObject.SetActive(true); ice.gameObject.SetActive(true); Ice(); if (life) life.Lost = false; if (Leads) { rig.FollowPlayer = false; rig.Target = FireSpot; }
         }
 
+        // read every frame, not only with the core in the aim: a hold of F that took something once is used until F is let go, a new one takes the core
+        void UsedHold()
+        {
+            var kb = Keyboard.current; if (kb == null || !kb.fKey.isPressed) needUp = false; else if (GE.Survival.Loop.LoopInventory.FActedFrame >= Time.frameCount - 1) needUp = true;
+        }
         void TakeIt(Transform pl)
         {
             var S = settings; Aimed = false;
             var cam = rig.Host.Camera ? rig.Host.Camera.transform : null; if (!cam) return;
             var d = core.position - pl.position; d.y = 0f; var cf = cam.forward; cf.y = 0f; var tc = core.position - cam.position; tc.y = 0f;
-            if (rig.Host.Player.Swimming || d.magnitude > S.takeM || Vector3.Angle(cf, tc) > S.takeDeg) { TakeHold = 0f; return; }
-            Aimed = true; var kb = Keyboard.current; bool hold = (kb != null && kb.fKey.isPressed) || GateTake;
+            if (rig.Host.Player.Swimming || d.magnitude > S.takeM || Vector3.Angle(cf, tc) > S.takeDeg) { TakeHold = 0f; CrossOn = ""; return; }
+            // CORE-F-1b (Lead 12-27): the crosshair on the core: the core. On another thing he can take or use: that thing. On nothing: the core
+            var ray = rig.Host.Camera.AimRay; if (ray.direction.sqrMagnitude < 0.5f) ray = new Ray(cam.position, cam.forward); string on = "";
+            bool other = bag && !GE.Survival.Loop.LoopInventory.Passes(ray, core.position, S.crossCoreM) && bag.UnderCross(ray, S.crossPadM, out on); CrossOn = other ? on : "";
+            if (other) { TakeHold = 0f; return; }
+            Aimed = true; aimFrame = Time.frameCount; var kb = Keyboard.current; bool key = kb != null && kb.fKey.isPressed;
+            bool hold = (key && !needUp) || GateTake;
             var say = GE.Survival.Core.OldHud.Off ? null : fire; // the top-line word, as the buried box and the frozen soldier; the one HUD has its own prompt for it
-            if (!hold) { TakeHold = 0f; if (say) say.Say("the core: hold F to take it", 0.3f); return; }
+            if (!hold) { TakeHold = 0f; if (say) say.Say(needUp ? "the core: let go of F, then hold it" : "the core: hold F to take it", 0.3f); return; }
             TakeHold += Time.deltaTime; if (say) say.Say("prying it loose...", 0.3f);
-            if (TakeHold >= S.takeHoldS) TakeNow(pl);
+            if (TakeHold >= S.takeHoldS) { tookHeld = key; TakeNow(pl); }
         }
         public static bool GateTake;
         public void TakeNow(Transform pl)

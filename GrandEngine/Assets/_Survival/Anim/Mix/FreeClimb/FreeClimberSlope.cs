@@ -18,7 +18,7 @@ namespace GE.Survival.AnimMix
         string SlopeRefuses(Vector3 p, Vector3 n)
         {
             var g = Player.Ground; if (!g.Contains(p.x, p.z)) return null; float loose = g is IFirmGround f ? f.LooseDepth(p.x, p.z) : 0f, bare = Body && Body.Settings ? Body.Settings.ground.bareUnder : 0.03f; var k = g.Kind(p.x, p.z);
-            if (k == GroundKind.Ice) return "ice"; if (loose >= bare || k == GroundKind.Rock || S.slopePacked) return null;
+            if (k == GroundKind.Ice) return "ice"; if (DownOver) return null; if (loose >= bare || k == GroundKind.Rock || S.slopePacked) return null;
             // the snowed-over rim of a rock slope: with ground he can walk on just behind it, his hands go on through it
             var inw = -MixClimber.Flat(n).normalized; for (float d = 0.2f; d < S.slopeRim; d += 0.2f) if (LedgeFind.Down(Q, p + inw * d + Vector3.up * 1f, 2f, out _, out var gn, out _) && Deg(gn) < WalkTop - 1f) return null; return "packed snow";
         }
@@ -83,10 +83,88 @@ namespace GE.Survival.AnimMix
         }
 
         // W is where he looks: with the view swung round to look down, W takes him down
+        // looking along the slope, W is a way sideways and the small part of it up or down is dropped. Where the side is refused
+        // (the end of a snow bank) that left him hanging with W held (HANG-PORT-1): W then takes him on up, S on down, until he is past the place
+        // Where up is refused as well (packed snow beside him and above him), W takes him down and round it: S always could
+        float dropped;
+        bool sideShut;
+        Vector3 shutAt;
+        const float ShutFor = 0.4f;
+        const float UpWait = 0.8f;
+        bool upShut;
+        // his way leads down along the slope by this share of its way sideways (minus = down)
+        float lean;
+        // where the side is refused and his way leads clearly down, W takes him down at once, and keeps to that while it is refused:
+        // on the edge between the two (109 to 111 deg off, the snow bank in the hull's mouth) W took him up and down in turns and he hung there
+        bool leanDown;
+        const float LeanFrom = 0.2f;
+        const float LeanKept = 0.6f;
+        float upT;
+        Vector3 upAt;
+        Vector3 openAt;
+        // side and up are both refused and W takes him down: packed snow does not stop that. In snow he trod hard himself it lay on every side, and he hung in it
+        bool DownOver => Now == Mode.On && sideShut && (upShut || leanDown) && dropped > 0f;
         void TurnKeys(ref Vector2 m)
         {
+            dropped = 0f;
+            Turned(ref m);
+            if (dropped == 0f)
+            {
+                sideShut = false;
+                upShut = false;
+                leanDown = false;
+                return;
+            }
+            if (sideShut && (P - shutAt).magnitude > ShutFor)
+            {
+                sideShut = false;
+                openAt = P;
+            }
+            if (!sideShut)
+            {
+                // the side is open again: he got past it. Counted only while he goes sideways: swaying on the way down is not getting past
+                if (upShut && Mathf.Abs(Vector3.Dot(P - openAt, R)) > 0.3f) upShut = false;
+                return;
+            }
+            if (dropped > 0f && !upShut)
+            {
+                upT += Time.deltaTime;
+                if ((P - upAt).magnitude > 0.05f)
+                {
+                    upAt = P;
+                    upT = 0f;
+                }
+                if (upT > UpWait)
+                {
+                    // no way down either: then up is tried
+                    if (leanDown) leanDown = false;
+                    else upShut = true;
+                    upT = 0f;
+                }
+            }
+            m = new Vector2(0f, upShut || leanDown ? -1f : dropped);
+        }
+        // the way sideways is refused here: by the look to the side, or by where his body would come to
+        void ShutSide()
+        {
+            if (dropped == 0f || sideShut) return;
+            sideShut = true;
+            leanDown = dropped > 0f && lean < -LeanFrom;
+            shutAt = P;
+            upAt = P;
+            upT = 0f;
+        }
+        void Turned(ref Vector2 m)
+        {
+            float key = m.y > 0f ? 1f : m.y < 0f ? -1f : 0f;
             if (!OnSlope || m == Vector2.zero || !Cam || topView || flip || keyKept || playT > 0f) return; float a = Mathf.DeltaAngle(yaw, Cam.Yaw); if (Mathf.Abs(a) < 30f) return; // near enough: straight up stays straight up
-            var v = Quaternion.Euler(0f, a, 0f) * new Vector3(m.x, 0f, m.y); m = new Vector2(v.x, v.z); if (Mathf.Abs(m.x) < 0.35f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) < 0.35f * Mathf.Abs(m.x)) m.y = 0f;
+            var v = Quaternion.Euler(0f, a, 0f) * new Vector3(m.x, 0f, m.y); m = new Vector2(v.x, v.z); if (Mathf.Abs(m.x) < 0.35f * Mathf.Abs(m.y)) m.x = 0f;
+            lean = Mathf.Abs(m.x) > 0.01f ? m.y / Mathf.Abs(m.x) : 0f;
+            // once the side is refused the edge is wider, so that a sway of a degree or two does not switch the keys over
+            if (Mathf.Abs(m.y) >= (sideShut ? LeanKept : 0.35f) * Mathf.Abs(m.x)) return;
+            // by the key, not by the small part itself: that turns over with every bend of the slope and he swayed up and down in one place
+            dropped = key;
+            m.y = 0f;
         }
 
         // the hands' cost of today: by the metre of height, and holding still gives a share of the rest's refill back. Above it, over a few degrees, the wall's cost

@@ -66,11 +66,15 @@ namespace GE.Survival.Camp
         void Awake() { I = this; }
         void OnDestroy()
         {
-            if (I == this) I = null; ClothesOn = false; CoatC = 0f; GE.Survival.Snow.SnowRig.ClothesC = 0f; NightScene.ColdShiftC = 0f;
+            GE.Survival.Loop.LoopInventory.HoldAnswers.Remove(SearchAnswers); GE.Survival.Loop.LoopInventory.CrossHas.Remove(OnCross); if (I == this) I = null; ClothesOn = false; CoatC = 0f; GE.Survival.Snow.SnowRig.ClothesC = 0f; NightScene.ColdShiftC = 0f;
             GE.Survival.Loop.LoopCraft.BenchHook = null; GE.Survival.Loop.LoopCraft.BenchLine = null;
         }
+        bool OnCross(Ray ray, float pad) => Aimed != null && !Aimed.Searched && GE.Survival.Loop.LoopInventory.Passes(ray, Aimed.At + Vector3.up * 0.3f, 0.35f + pad); // CORE-F-1b: the crosshair on the soldier: F searches him
+        bool SearchAnswers() => Aimed != null && !Aimed.Searched && !needUp; // SOLDIER-WORD-1 (Lead 12-27): the same held F searches him: the bag does not say "nothing under the crosshair" over it
         void Start()
         {
+            if (!GE.Survival.Loop.LoopInventory.HoldAnswers.Contains(SearchAnswers)) GE.Survival.Loop.LoopInventory.HoldAnswers.Add(SearchAnswers);
+            if (!GE.Survival.Loop.LoopInventory.CrossHas.Contains(OnCross)) GE.Survival.Loop.LoopInventory.CrossHas.Add(OnCross);
             camp = GetComponent<CampRig>(); ns = GetComponent<NightScene>(); rig = GetComponent<WoodFireRig>(); bankT0 = Time.time;
             if (ns) ns.Respawned += () => SetClothes(false); // FREE-DAY-1: a death loses everything carried; the clothes too
         }
@@ -116,7 +120,7 @@ namespace GE.Survival.Camp
                 if (b.Searched || (b.At - me).sqrMagnitude > S.reachM * S.reachM) continue;
                 float a = Vector3.Angle(cam.transform.forward, b.At + Vector3.up * 0.3f - cam.transform.position); if (a < bestA) { bestA = a; best = b; }
             }
-            var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (needUp) hold = false;
+            var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (GE.Survival.Loop.LoopInventory.CoreOwnsF) needUp = true; if (needUp) hold = false;
             if (moving && (best != Aimed || best == null || !hold)) { moving = false; Searching(Aimed != null ? Aimed.At : me, S.searchHoldS, -1f); }
             if (best != Aimed) SearchT = 0f;
             Aimed = best; if (best == null) return;
@@ -127,7 +131,7 @@ namespace GE.Survival.Camp
         }
         public int SearchBody(Body b)
         {
-            if (b == null || b.Searched) return 0;
+            if (b == null || b.Searched) return 0; GE.Survival.Loop.LoopInventory.FActedFrame = Time.frameCount;
             if (Finds != null)
             {
                 SearchT = 0f; needUp = true; moving = false; bool empty = Finds(b, out int n, out string say); Sfx.Play("pickup_rustle", b.At, 1f, 0.8f); if (rig) rig.Say(say, 4f); quietTill = Time.time + 3f;

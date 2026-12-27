@@ -1,0 +1,22 @@
+Exceptions in each run's full Unity log (lines with 'Exception:'), and the speed range the game logged.
+
+sheet p_seed1: exceptions 0
+sheet p_seed2: exceptions 0
+sheet p_changed: exceptions 0
+sheet p_missing_last: exceptions 0
+sheet p_missing_none: exceptions 0
+sheet p_broken_last: exceptions 0
+sheet p_broken_none: exceptions 0
+sheet p_off: exceptions 0
+sheet m_seed1: exceptions 0
+sheet m_seed2: exceptions 0
+sheet m_missing_last: exceptions 0
+sheet m_missing_none: exceptions 0
+sheet m_broken_last: exceptions 0
+sheet m_broken_none: exceptions 0
+walk old_1: exceptions 0; SWARM-5 bodies walk at his walk 2.18 m/s x 0.92-1.08 = 2.00-2.35 m/s
+walk old_2: exceptions 0; SWARM-5 bodies walk at his walk 2.18 m/s x 0.92-1.08 = 2.00-2.35 m/s
+walk old_3: exceptions 0; SWARM-5 bodies walk at his walk 2.18 m/s x 0.92-1.08 = 2.00-2.35 m/s
+walk new_1: exceptions 0; SWARM-5 bodies walk at his walk 2.18 m/s x 0.92-1.08 = 2.00-2.35 m/s
+walk new_2: exceptions 0; SWARM-5 bodies walk at his walk 2.18 m/s x 0.92-1.08 = 2.00-2.35 m/s
+walk new_3: exceptions 0; SWARM-5 bodies walk at his walk 2.18 m/s x 0.92-1.08 = 2.00-2.35 m/s

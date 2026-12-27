@@ -1,0 +1,15 @@
+CWPROBE RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+CWPROBE RESULT cw29 seed 1: PASS
+CWPROBE RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+CWPROBE RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+CWPROBE RESULT cw29 seed 1: PASS
+CWPROBE RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+CWPROBE RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+CWPROBE RESULT cw29 seed 1: PASS
+CWPROBE RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+CWPROBE RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+CWPROBE RESULT cw29 seed 1: PASS
+CWPROBE RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+CWPROBE RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+CWPROBE RESULT cw29 seed 1: PASS
+CWPROBE RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS

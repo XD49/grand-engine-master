@@ -316,7 +316,12 @@ namespace GE.Survival.AnimMix
                 {   // round an outside corner, if there is room for him there (not into a gap)
                     var op = oh.point; var on = oh.normal; if (!LedgeFind.Ray(Q, op + on * 0.05f, on, 1.2f, out _) && HoldAt(ref op, ref on, out _)) { Corner(op, on, sx < 0f, true); return; }
                 }
-                if (!ok && S.slope && OffSide(side)) return; if (!ok) { m.x = 0f; Note = why; }
+                if (!ok && S.slope && OffSide(side)) return; if (!ok)
+                {
+                    m.x = 0f;
+                    Note = why;
+                    ShutSide();
+                }
             }
             if (m == Vector2.zero) return;
             // the clips carry him: how far their hips went this frame, along the face
@@ -344,8 +349,13 @@ namespace GE.Survival.AnimMix
         void Follow(Vector3 to, float dt)
         {
             int c = Fit(to, N, out float a, out var nn, out var bad);
-            if (c < 3 || bad != null) { Note = bad ?? "nothing to hold"; return; }
-            if (Deg(nn) > S.overhangDeg + 2f) { Note = "overhang"; return; } if (!Gear && Deg(nn) > S.bareTo + 1.5f && Deg(nn) > FaceDeg) { Note = $"too steep for bare hands ({Deg(nn):0} deg)"; return; }
+            if (c < 3 || bad != null)
+            {
+                Note = bad ?? "nothing to hold";
+                ShutSide();
+                return;
+            }
+            if (Deg(nn) > S.overhangDeg + 2f) { Note = "overhang"; ShutSide(); return; } if (!Gear && Deg(nn) > S.bareTo + 1.5f && Deg(nn) > FaceDeg) { Note = $"too steep for bare hands ({Deg(nn):0} deg)"; ShutSide(); return; }
             // two steps each (the correction itself comes in smoothly): one step set the body off at once where the ground bends
             aSoft = Mathf.Lerp(aSoft, a, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, S.distS))); nSoft = Vector3.Slerp(nSoft, nn, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, S.turnS * 0.5f))).normalized;
             P = to + N * (aSoft * (1f - Mathf.Exp(-dt / Mathf.Max(0.01f, S.distS * 2f)))); N = Vector3.Slerp(N, nSoft, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, S.turnS))).normalized;

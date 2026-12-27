@@ -12,6 +12,17 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static partial class CwProbe
     {
         static bool Cw38 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw38") >= 0;
+        // the words the one HUD draws now (its active text parts), read without a reference to the HUD's assembly
+        static string HudWords38()
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (mb.GetType().Name != "GameHud") continue;
+                foreach (var c in mb.GetComponentsInChildren<Component>(false)) { if (c == null || c.GetType().Name != "Text" || !(c is Behaviour b) || !b.isActiveAndEnabled) continue; var tp = c.GetType().GetProperty("text"); var t = tp != null ? tp.GetValue(c) as string : null; if (!string.IsNullOrEmpty(t)) parts.Add(t); }
+            }
+            return string.Join(" | ", parts);
+        }
         static IEnumerator Rifle38()
         {
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var S = r.S; var pl = T.Player; In5.Begin(); pre = $"rifle_seed{seed}_";
@@ -53,11 +64,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             { int m0 = gun.InMag; LoopGun.GateHold = true; yield return Wait(0.6f); LoopGun.GateHold = false; yield return Wait(0.2f); Check22(gun.InMag == m0, $"1: FORCED trigger held 0.6 s with empty hands: no shot ({m0} -> {gun.InMag} rounds)"); }
             // 2: the pick-up
             { var by = pat.RifleAt + Flat(r.HullBodyAt - pat.RifleAt).normalized * 0.8f; by.y = r.StandY(by.x, by.z); pl.Teleport(by + Vector3.up * 0.1f, pl.Yaw); yield return Wait(1.5f); }
-            Check22(pat.RifleInReach(), $"2: FORCED: set down {Flat(pl.transform.position - pat.RifleAt).magnitude:0.0} m from it: in reach by distance (RifleInReach). The line 'a rifle: F to take' is NOT tested here: the new HUD does not draw it yet (Coder 6's WorldHud)");
+            Check22(pat.RifleInReach(), $"2: FORCED: set down {Flat(pl.transform.position - pat.RifleAt).magnitude:0.0} m from it: in reach by distance (RifleInReach). The HUD's prompt is checked at the tap below");
             { var sd = Vector3.Cross(Vector3.up, Flat(pat.RifleAt - r.HullBodyAt).normalized); Shot("1b_the_rifle_from_the_side", pat.RifleAt + Vector3.up * 0.45f + sd * 1.0f, pat.RifleAt + Vector3.up * 0.05f, "FORCED: set down by teleport. The rifle on the hull floor, seen from the side"); yield return Wait(0.3f);
               var go = GameObject.Find("Rifle (lying in the hull)"); if (go) { string s = ""; foreach (var rd in go.GetComponentsInChildren<Renderer>(true)) s += $" [{rd.name} {rd.GetType().Name} on {rd.enabled && rd.gameObject.activeInHierarchy} size {rd.bounds.size.x:0.00} {rd.bounds.size.y:0.00} {rd.bounds.size.z:0.00} at y {rd.bounds.center.y:0.00} mat {(rd.sharedMaterial ? rd.sharedMaterial.name + " / " + rd.sharedMaterial.shader.name : "none")}]"; Say("  the lying rifle's parts:" + s + $"; the floor there y {pat.RifleAt.y:0.00}"); } }
             Shot("1_the_rifle_where_it_lies", pat.RifleAt + Vector3.up * 1.25f - Flat(pat.RifleAt - r.HullBodyAt).normalized * 0.35f, pat.RifleAt, "FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it"); yield return Wait(0.3f);
-            yield return Tap5(Key.F); yield return Wait(0.5f);
+            // the Lead 12-26 (the office: no F prompt at the rifle though F took it; Coder 6's 82b3feb19): the prompt is drawn at the moment F takes, and gone after
+            { yield return Wait(0.3f); string w0 = HudWords38(); bool reach0 = pat.RifleInReach(); bool had0 = w0.Contains("take the rifle") && (" | " + w0 + " | ").Contains(" | F | ");
+              yield return Tap5(Key.F); bool took = pat.HasRifle; yield return Wait(0.5f); string w1 = HudWords38();
+              Check22(reach0 && had0 && took && !w1.Contains("take the rifle"), $"2: the HUD's prompt: in the frame before the tap, in reach {reach0}, the HUD's words were \"{w0}\" ('F' and 'take the rifle' drawn: {had0}); the tap took it ({took}); 0.5 s after, the words are \"{w1}\" (the prompt gone: {!w1.Contains("take the rifle")}). Read from the HUD's own text parts, not from a picture"); }
             Check22(pat.HasRifle && !pat.RifleLies && gun.enabled && gun.FrameNow == GunFrame.Rifle && pat.PackMags == S.startSpareMags && gun.RifleMags == pat.PackMags && Places() == (S.startSpareMags > 0 ? 1 : 0), $"2: one tap of F: he has the rifle {pat.HasRifle}, it is in his hands {gun.enabled}, {gun.InMag} rounds in it, {pat.PackMags} magazine(s) in the pack in {Places()} place(s), the gun's counter reads {gun.RifleMags}");
             Check22(pat.BodyRifleShown && pat.BodyRifleDrawn() > 0, $"2: the body's own rifle is drawn again (shown: {pat.BodyRifleShown}, {pat.BodyRifleDrawn()} renderers drawn)");
             // 3: the sleeper's box: up to the top-up and no further; F held: more
@@ -69,8 +83,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             { LoopGun.GateHold = true; yield return Wait(0.5f); LoopGun.GateHold = false; yield return Wait(0.3f); int m0 = gun.InMag, p0 = pat.PackMags; LoopGun.GateReload = true; yield return Wait(gun.rifleReloadS + 1.5f);
               Check22(m0 < gun.rifleMag && gun.InMag == gun.rifleMag && pat.PackMags == p0 - 1 && gun.RifleMags == pat.PackMags, $"4: FORCED trigger then reload: {m0} -> {gun.InMag} rounds; the pack {p0} -> {pat.PackMags} magazines; the gun's counter reads {gun.RifleMags}"); }
             // 5: no magazine in the pack: no reload
-            { while (I.Remove(CrashWatchPatrol.MagId)) { } yield return Wait(0.3f); LoopGun.GateHold = true; yield return Wait(0.5f); LoopGun.GateHold = false; yield return Wait(0.3f); int m0 = gun.InMag; LoopGun.GateReload = true; yield return Wait(gun.rifleReloadS + 1.5f);
-              Check22(pat.PackMags == 0 && gun.RifleMags == 0 && gun.InMag == m0 && m0 < gun.rifleMag, $"5: FORCED: every magazine taken out of the pack, some rounds fired, reload asked: no reload ({m0} -> {gun.InMag} rounds, {pat.PackMags} in the pack)"); }
+            { int boxHad = box.Rifle; box.Rifle = 0; /* FORCED (12-26, seed 3): the F hold of step 3 took 4 of 5 in one run, and the box's own top-up then handed him its last magazine here, as the game's rule says; the box is emptied for this step and put back after */ while (I.Remove(CrashWatchPatrol.MagId)) { } yield return Wait(0.3f); LoopGun.GateHold = true; yield return Wait(0.5f); LoopGun.GateHold = false; yield return Wait(0.3f); int m0 = gun.InMag; LoopGun.GateReload = true; yield return Wait(gun.rifleReloadS + 1.5f);
+              Check22(pat.PackMags == 0 && gun.RifleMags == 0 && gun.InMag == m0 && m0 < gun.rifleMag, $"5: FORCED: every magazine taken out of the pack, some rounds fired, reload asked: no reload ({m0} -> {gun.InMag} rounds, {pat.PackMags} in the pack; FORCED: the box beside him held {boxHad} and is empty for this step)"); box.Rifle = boxHad; }
             // 6: an ammo case: a tap tops up to the top-up number
             CrashWatchPatrol.Case cs = null; foreach (var c in pat.Cases) { int n = 0; foreach (var x in c.Left) if (x.word == "magazine" || x.word == "magazines") n += x.n; if (n > 0 && (cs == null || n > cs.Mags)) { cs = c; cs.Mags = n; } }
             if (cs == null) Say("  6: no ammo case with magazines on this seed: the case part is not run");

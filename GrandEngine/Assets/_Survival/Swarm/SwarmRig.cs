@@ -1120,9 +1120,10 @@ namespace GE.Survival.Swarm
         public int Flinches { get; private set; }     // SWARM-4 read-outs (gates)
         public int FlinchSounds { get; private set; }
         public float FlinchOf(int k) => flinchK[k];
+        public static float HpAfter(float hp, float dmg, bool weak) => weak ? 0f : hp - Mathf.Max(0f, dmg); // the health left after one hit
         public void HitAgent(int k, float dmg, Vector3 point, bool weak)
         {
-            if (!IsAlive(k)) return; float top = Mathf.Max(1f, settings.hp); Hp[k] = weak ? 0f : Hp[k] - Mathf.Max(0f, dmg); bool dead = Hp[k] <= 0f; hitT[k] = Time.time;
+            if (!IsAlive(k)) return; float top = Mathf.Max(1f, settings.hp); Hp[k] = HpAfter(Hp[k], dmg, weak); bool dead = Hp[k] <= 0f; hitT[k] = Time.time;
             if (!dead)
             {   // SWARM-4: the reaction follows the share of its health the hit took; under a quarter still a small jolt (never a silent, still hit)
                 float share = Mathf.Clamp01(dmg / top), r = share < 0.25f ? 0.3f : Mathf.Lerp(0.6f, 1f, (share - 0.25f) / 0.75f); flinchK[k] = r; Flinches++;

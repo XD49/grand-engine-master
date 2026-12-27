@@ -1,0 +1,18 @@
+KEYS: live after 2 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+HANGS seed 2: the nearest sleeper is at (-282, 90), 363 m from the start; 316 ways along slopes within 25 m of the straight way, 12 of them walked
+HANGS seed 2: places 214 to 225 are along the way to the sleeper
+HANGS the list is the saved one: C:/Users/User/AppData/Local/Temp/claude/s/916411075309/scratchpad/keep/hanglist_s2.txt
+HANG FORCED: a fall never kills him in this run; the hurt written here is what the game's own rule gives; from place 999 of 225
+HANG WAY SUM seed 2, line 0 m, to the sleeper: 343 of 343 m, took hold 0 times, 0 s on walls, HANGS 0, stood still on the ground 0, set down again 0 times; deepest fall 0.6 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG WAY SUM seed 2, line 0 m, back: 343 of 343 m, took hold 0 times, 0 s on walls, HANGS 0, stood still on the ground 0, set down again 0 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG WAY SUM seed 2, line 10 m, to the sleeper: 343 of 343 m, took hold 0 times, 0 s on walls, HANGS 0, stood still on the ground 0, set down again 0 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG WAY SUM seed 2, line 10 m, back: 343 of 343 m, took hold 0 times, 0 s on walls, HANGS 0, stood still on the ground 0, set down again 0 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG WAY SUM seed 2, line -10 m, to the sleeper: 343 of 343 m, took hold 1 times, 19 s on walls, HANGS 0, stood still on the ground 0, set down again 0 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG WAY SUM seed 2, line -10 m, back: 343 of 343 m, took hold 1 times, 21 s on walls, HANGS 0, stood still on the ground 0, set down again 0 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG PAIR SUM seed 2, snow put back before every walk, ALONG OLD WAY: 0 walks, took hold in 0, HANGS 0, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 0
+HANG PAIR SUM seed 2, snow put back before every walk, ALONG WITH THE FIX: 0 walks, took hold in 0, HANGS 0, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 0
+HANG PAIR SUM seed 2, snow put back before every walk, HALF DOWN WITH THE FIX: 0 walks, took hold in 0, HANGS 0, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 0
+HANG PAIR SUM seed 2, snow put back before every walk, HALF DOWN OLD WAY: 0 walks, took hold in 0, HANGS 0, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 0
+HANG PAIR SUM seed 2, hangs left with the fix: left Ctrl puts him on his feet in 0 of 0, S in 0 of 0; frames with W not read 5; points of snow put back 0; dead False
+SEED 2: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

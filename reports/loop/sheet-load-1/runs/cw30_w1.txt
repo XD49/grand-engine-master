@@ -1,0 +1,50 @@
+CWPROBE === SLEEPER-1 the walk gate, seed 1: from the start line, real keys and the mouse, nothing keeps him alive ===
+CWPROBE   ok   the start line's one player is up (the new body)
+CWPROBE   ok   the crash world and the Watcher's gaze are up
+CWPROBE   ok   the rifle is in his hands
+CWPROBE   ok   3 sleepers stand (3)
+CWPROBE   FORCED: the clock set from 20:00 to 12:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate
+CWPROBE   he wakes 1.3 m from the wake spot; it is 12:01; warmth 100, health 100; the rifle 43 + 1 magazines; the pack holds 3 things, 3 matches
+CWPROBE   sleeper 1 is 361 m from the crash (20 east, 360 north), easy
+CWPROBE   ok   1: F takes the axe by the wake spot (taken True, bar place 2; 'took the bundle back (1)')
+CWPROBE   the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+CWPROBE   ok   2: hold F on the crewman in the seat row gives the coat, worn at once (+3 C; 'a coat, put on (+3 warmer)')
+CWPROBE   the matches: 'hold: crewman 2', 17 m from the wake spot; the search took 12 s; found: 'matches x2, cloth'
+CWPROBE   the wreck's matches: 3 in the pack before the search, 5 after
+CWPROBE   ok   2: a tap of F at the nearest ammunition case ('the hold', 5 m off) gives magazines (1 to 2 spare; 'took 1 rifle magazine, powder tin (2 spare)')
+CWPROBE   ok   2: hold F on the crewman gives the matches (5 in the pack)
+CWPROBE   walk 30 s: 75 m from the crash, 285 m to go; warmth 87, health 100, stamina 50; wet 0.00, speed 2.7 m/s; it is 12:34
+CWPROBE   walk 60 s: 150 m from the crash, 210 m to go; warmth 83, health 100, stamina 22; wet 0.00, speed 1.8 m/s; it is 12:52
+CWPROBE   74 s: on ice at (2, 41), 171 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.00, warmth 78
+CWPROBE   76 s: in open water at (1, 46), 175 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.02, warmth 78
+CWPROBE   76 s: on ice at (0, 46), 176 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.05, warmth 78
+CWPROBE   78 s: in open water at (1, 55), 185 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.05, warmth 77
+CWPROBE   79 s: on ice at (1, 56), 185 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.05, warmth 77
+CWPROBE   79 s: on land at (1, 57), 186 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: in open water at (1, 57), 186 m from the crash: water 0.04 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: on ice at (1, 57), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: on land at (2, 58), 187 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: in open water at (2, 58), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: on ice at (2, 58), 188 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: on land at (2, 58), 188 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   80 s: in open water at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.05, warmth 76
+CWPROBE   80 s: on land at (3, 59), 189 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.05, warmth 76
+CWPROBE   walk 90 s: 209 m from the crash, 151 m to go; warmth 72, health 100, stamina 15; wet 0.03, speed 2.2 m/s; it is 13:10
+CWPROBE   walk 120 s: 242 m from the crash, 119 m to go; warmth 62, health 100, stamina 30; wet 0.00, speed 1.1 m/s; it is 13:28
+CWPROBE   walk 150 s: 286 m from the crash, 75 m to go; warmth 50, health 100, stamina 12; wet 0.00, speed 0.9 m/s; it is 13:46
+CWPROBE   walk 180 s: 299 m from the crash, 62 m to go; warmth 37, health 100, stamina 6; wet 0.00, speed 6.5 m/s; it is 14:04
+CWPROBE   walk 210 s: 325 m from the crash, 35 m to go; warmth 20, health 100, stamina 21; wet 0.00, speed 1.9 m/s; it is 14:22
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 229 s (1.8 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 14:33
+CWPROBE   the Watcher's gaze on the way: state Wandering, in its light False; the patrol: 3 alive; the raid clock is not running
+CWPROBE still walk_seed1_1_at_the_sleeper: the walk gate: he reached sleeper 1 on foot
+CWPROBE   ok   4: a tree he can fell stands within 150 m of the sleeper (27 m from it, 31 cm thick, 8.5 m tall, 14 strikes)
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 44 s, 1 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+CWPROBE still walk_seed1_2_tree_felled: the walk gate: one dead tree by the sleeper felled with the axe
+CWPROBE   ok   5: F takes a piece of the felled tree (a thin tree, 2.1 m, 12.9 kg, in his arms)
+CWPROBE   ok   5: he carries it 38 m to the sleeper's fire in 38 s and sets it down there (still his at the fire True; it lies 0.6 m from the fire spot; the rifle was on his back meanwhile True; 'set the thin tree down')
+CWPROBE   ok   6: with the ice on, hold F at the core takes nothing (taken False, thaw 0.00, 361.5 m from its face)
+CWPROBE DIED in 'lighting the fire': cause 'you froze'; where: (8, -130), 0 m from the crash, 361 m from the sleeper; the nearest machine was 257.4 m, 1 alive; warmth 100 after the wake
+CWPROBE   after the wake: he stands 0 m from the crash; the raid clock is not running; the sleeper: thaw 0.00, taken False, the core on the snow False; core rows in the pack 0; the pack holds 1 things
+CWPROBE   ok   his death ends the raid clock
+CWPROBE RESULT cw30 seed 1 run 1: DEAD (in 'lighting the fire': you froze); 0 FAILED; stuck 0 times; walked 508 m
+CWPROBE seed 1 done, exit 0

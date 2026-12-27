@@ -47,7 +47,7 @@ namespace GE.Survival.CrashWatch
         public readonly List<WoodAxe.Standing> Stand = new List<WoodAxe.Standing>();
         public Vector3 StandAt { get; private set; }
         public string StandNote { get; private set; } = "";
-        float bedVolWas = 0.9f; int routeNow, wp; public int Cues { get; private set; } bool standDone; float standNext; int standTries, standRays; int tookFrame = -1; System.Func<bool> fPrev; bool fHooked; Material caseMat; float strongT; int dragsWas = -1;
+        float bedVolWas = 0.9f; int routeNow, wp; public int Cues { get; private set; } bool standDone; float standNext; int standTries, standRays; int tookAt = -1; int tookFrame { get => tookAt; set { tookAt = value; LoopInventory.FActedFrame = value; } } System.Func<bool> fPrev; bool fHooked; Material caseMat; float strongT; int dragsWas = -1;
 
         // the Level Designer's plan (LD-CRASH-3 update 5, plan metres from the wake spot): routes and ammo places
         public static readonly Vector2[][] Routes =
@@ -75,6 +75,7 @@ namespace GE.Survival.CrashWatch
             Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; PatrolsHeld = 0; heldSaid = false; Spawned = 0; Left = false; standDone = false; standTries = 0; standNext = 0f; Note = "";
             one = FindAnyObjectByType<OneRig>(); ns = FindAnyObjectByType<NightScene>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>(); cb = FindAnyObjectByType<ColdBody>(); axe = FindAnyObjectByType<WoodAxe>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || CaseInReach() != null || RifleInReach() || tookFrame == Time.frameCount; }
+            if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross); if (!LoopInventory.HoldAnswers.Contains(BoxGives)) LoopInventory.HoldAnswers.Add(BoxGives);
             LayCases();
             Debug.Log($"CW-17 patrol: on; {Cases.Count} ammo cases; the first patrol {S.patrolAfterAxeS:0} s after the axe or {S.patrolAfterWakeS:0} s after waking; the second group {(S.patrol2On ? $"at {S.patrol2Hour:0.0}" : "off")}");
         }
@@ -87,7 +88,7 @@ namespace GE.Survival.CrashWatch
         }
         void OnDestroy()
         {
-            if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; }
+            if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; } LoopInventory.CrossHas.Remove(OnCross); LoopInventory.HoldAnswers.Remove(BoxGives);
             if (Gun) { if (Gun.Held) Gun.Held.gameObject.SetActive(false); Destroy(Gun); LoopGun.RifleOnly = false; }
             if (Swarm) Destroy(Swarm.gameObject);
             foreach (var c in Cases) if (c.Root) Destroy(c.Root.gameObject); foreach (var b in Boxes) if (b.Root) Destroy(b.Root.gameObject);
@@ -127,7 +128,7 @@ namespace GE.Survival.CrashWatch
         // (tag first-raid-fun-12-20, Loop/Grid/GridBuild BOX-1). The three values are that box's own, copied, not new: it comes FULL with 10 rifle magazines (boxFullMags),
         // standing within 1.4 m (boxTakeM) tops his spares up one magazine every 0.4 s (boxBeatS) while he is below the most he carries; empty it gives nothing and clicks dry.
         // Not copied: that box is one he builds on his own floor from 2 sticks. This one stands there from the start. Live switch SleeperBoxOn, ON
-        public static bool SleeperBoxOn = true; public static Color BoxGlow = new Color(0.25f, 0.85f, 0.8f); public static float BoxGlowIntensity = 1.2f, BoxGlowRangeM = 3.5f; public const int BoxFullMags = 10; public const float BoxTakeM = 1.4f, BoxBeatS = 0.4f;
+        public static bool SleeperBoxOn = true; public static Color BoxGlow = new Color(0.25f, 0.85f, 0.8f); public static float BoxGlowIntensity = 1.2f, BoxGlowRangeM = 3.5f; public static int BoxFullMags => CrashWatchRig.I && CrashWatchRig.I.S ? CrashWatchRig.I.S.sleeperBoxMags : 10; public const float BoxTakeM = 1.4f, BoxBeatS = 0.4f;
         public sealed class SleeperBox { public SwarmSleeper By; public Transform Root; public GameObject Closed, Open; public int Rifle; public bool In, Seated, Full; public float BeatT = -9f; }
         public readonly List<SleeperBox> Boxes = new List<SleeperBox>(); public int BoxBeats { get; private set; } public int BoxDryClicks { get; private set; }
         void SleeperBoxTick()
@@ -162,6 +163,14 @@ namespace GE.Survival.CrashWatch
                 if (!at) b.Full = false; b.In = at;
             }
         }
+        // CORE-F-1b: the crosshair on the case or the box he stands by: F is theirs, not the core's
+        bool BoxGives() { if (HoldFTakesMore) foreach (var b in Boxes) if (b.In && b.Rifle > 0) return true; return false; } // BOX-WORD-1: the same boxes HoldFTick takes from
+        bool OnCross(Ray ray, float pad)
+        {
+            var c = CaseInReach(); if (c != null && LoopInventory.Passes(ray, c.At + Vector3.up * 0.15f, 0.25f + pad)) return true;
+            if (HoldFTakesMore) foreach (var b in Boxes) if (b.In && b.Rifle > 0 && b.Root && LoopInventory.Passes(ray, b.Root.position + Vector3.up * 0.2f, 0.3f + pad)) return true;
+            return false;
+        }
         public Case CaseInReach()
         {
             if (!one || one.Valley == null || !one.Valley.Player || CrashWatchDeath.Down) return null;
@@ -185,16 +194,16 @@ namespace GE.Survival.CrashWatch
         void GunTick()
         {
             if (!inv || inv.Inv == null) { if (!inv) inv = FindAnyObjectByType<LoopInventory>(); return; }
-            if (!Gun) { LoopGun.RifleOnly = true; Gun = inv.GetComponent<LoopGun>(); if (!Gun) { Gun = inv.gameObject.AddComponent<LoopGun>(); Gun.makeRange = false; } return; }
+            if (!Gun) { LoopGun.RifleOnly = true; Gun = inv.GetComponent<LoopGun>(); if (!Gun) { Gun = inv.gameObject.AddComponent<LoopGun>(); Gun.makeRange = false; } CrashWatchSheet.Made(Gun); return; }
             if (!Gun.Ready) return;
             if (!Armed)
             {
                 bool hull = RifleInHull && CrashWatchRig.PlayOn && !ProbeRifleInHand;
-                if (hull && !r.HullNightLaid && Time.time - WokeAt < 30f) return; // the hull's night is laid a few frames after the crash: the rifle needs his hull place
+                if (hull && !r.HullNightLaid && !r.HullNightGivenUp && Time.time - WokeAt < 30f) return; // the hull's night is laid a few frames after the crash: the rifle needs his hull place
                 if (hull && !r.HullNightLaid) { hull = false; Debug.LogWarning("CW rifle: no hull place was laid: the rifle is in his hands"); }
                 Armed = true; LoopGun.RifleOnly = true; Gun.SetFrame(GunFrame.Rifle, true);
                 Gun.HandOverRifle(); mirror = -1; if (!Gun.AmmoOn) Gun.SetAmmo(true); StackHook();
-                if (hull) { HasRifle = false; LayRifle(); RifleAway(); } else { HasRifle = true; AddMags(S.startSpareMags); }
+                if (hull) { HasRifle = false; LayRifle(); RifleAway(); } else { HasRifle = true; CrashWatchSheet.RifleGiven(Gun, AddMags(S.startSpareMags)); }
                 if (HasRifle) Debug.Log($"CW-17 rifle: in his hands{(ProbeRifleInHand ? " (FORCED by a gate: in the game it lies outside at the hull's mouth)" : "")}, {Gun.InMag} in the magazine + {PackMags} magazines in the pack");
             }
             MirrorMags(); HoldFTick();
@@ -220,8 +229,12 @@ namespace GE.Survival.CrashWatch
             if (axeMine == null) axeMine = AxeOnMachine;
             if (dig.AxeHit != axeMine) { axeOrig = dig.AxeHit; dig.AxeHit = axeMine; }
             if (axeTgtMine == null) axeTgtMine = AxeMachineTarget;
-            if (dig.AxeTarget != axeTgtMine) { axeTgtOrig = dig.AxeTarget; dig.AxeTarget = axeTgtMine; } // without a target the swing never reaches the hit (Dig2Rig.Strike: 'nothing in reach')
+            if (dig.AxeTarget != axeTgtMine) { axeTgtOrig = dig.AxeTarget; dig.AxeTarget = axeTgtMine; }
+            // the Checker 12-26: with a machine in the arc and the crosshair on wood out of reach the swing was refused (Dig2Rig asks AxeOtherTarget before 'wood too far'; the gun's script clears its own when it goes off)
+            if (axeOtherMine == null) axeOtherMine = () => AxeArc(out _, out _).Count > 0;
+            if (dig.AxeOtherTarget != axeOtherMine) dig.AxeOtherTarget = axeOtherMine; // without a target the swing never reaches the hit (Dig2Rig.Strike: 'nothing in reach')
         }
+        System.Func<bool> axeOtherMine;
         System.Func<Vector3?> axeTgtOrig, axeTgtMine; readonly List<LoopGun.Tgt> axeArc = new List<LoopGun.Tgt>();
         // the machines in the axe's arc now (the gun's own reach and cone), nearest first; empty when the axe is not in his hand
         List<LoopGun.Tgt> AxeArc(out Vector3 chest, out Vector3 f)
@@ -238,12 +251,14 @@ namespace GE.Survival.CrashWatch
             return axeArc;
         }
         Vector3? AxeMachineTarget() { var arc = AxeArc(out _, out _); if (arc.Count > 0) return arc[0].Centre; return axeTgtOrig != null && axeTgtOrig != axeTgtMine ? axeTgtOrig() : null; }
+        public int AxeBusyNos;
         bool AxeOnMachine(Vector3 at)
         {
             if (axeIn) return false; axeIn = true;
             try
             {
                 var arc = AxeArc(out var chest, out var f); int n = 0;
+                if (GE.Survival.Move.MoveAct.Busy) { AxeBusyNos++; return true; } // the Checker + the Lead 12-26: a strike that comes due while he dives or is down is swallowed, wood or machine, as the gun's script does (LoopGun.AxeHit)
                 foreach (var d in new List<LoopGun.Tgt>(arc)) { var p = d.Centre - (d.Centre - chest).normalized * 0.25f; d.H.Hit(Gun.axeDmg, p, false); n++; }
                 if (n > 0) { AxeMachineHits += n; LoopCraft.ExtraStrikes++; GE.Survival.Core.Sfx.Play("bullet_hit_metal", chest + f, 0.5f); Debug.Log($"CW axe: the swing landed on {n} machine{(n == 1 ? "" : "s")} ({Gun.axeDmg:0} each, reach {Gun.axeReachM:0.0} m, cone {Gun.axeConeDeg:0} degrees: the gun's own numbers)"); return true; }
                 return axeOrig != null && axeOrig != axeMine && axeOrig(at);
@@ -265,6 +280,52 @@ namespace GE.Survival.CrashWatch
         // aside: no steering, no patrol numbers on the machines, no new patrol. The raid runs on the swarm's own numbers with the 20 Dec
         // first-raid health and tickets; the patrol's numbers come back when the raid is over
         public bool EnsureSwarm() { if (!Swarm) { if (r == null || r.T == null || !r.T.Ready) return false; MakeSwarm(); } return Swarm; }
+        public float RaidBiteHurt => Aside || !Life || hpWas <= 0f /* not remembered yet: it is being made */ ? (Life ? Life.settings.biteHurt : 0f) : biteHurtWas; public float RaidBiteEveryS => Aside || !Life || hpWas <= 0f ? (Life ? Life.settings.biteEveryS : 0f) : biteEveryWas; // SHEET-LOAD-1 read-outs: the raid's bite, also while the patrol's is on
+        // ONE-WORLD-1 mend 9 (the Lead 12-27): the ones alive at midnight were sent to a point beyond the swarm's map (a window round the site). The flow
+        // puts such a target into the nearest map cell, so each walked to the map's edge and stood there, blind, for the rest of the night. Now a body that
+        // was alive at the walk-off (marked then, and only those: never one made later, never one of a raid) is taken out of the world (SwarmRig.Remove:
+        // no body, no scrap, no kill) once it is at the map's edge, off the map, or has stood for some seconds, and only while he cannot see it: outside
+        // his camera's view, or so far that the fog hides it. One he can see stays where it is until he cannot. OWED to the swarm's owner: bodies that
+        // walk on outside the window (then this is not needed).
+        public static bool ProbeKeepWalkedOff;            // a gate: the code as it was (they stand)
+        public int WalkedOut { get; private set; }        // read-outs (gates)
+        public bool IsWalkedOff(int k) => k >= 0 && k < walked.Length && walked[k];
+        readonly bool[] walked = new bool[SwarmRig.Max]; readonly Vector3[] walkedBorn = new Vector3[SwarmRig.Max]; readonly float[] stoodS = new float[SwarmRig.Max];
+        const float WalkedEdgeM = 3f, WalkedFogGone = 0.98f, WalkedViewPad = 0.1f;
+        void UnmarkWalkedOff() { for (int k = 0; k < walked.Length; k++) if (walked[k]) { walked[k] = false; if (Swarm && k < Swarm.Count && Swarm.IsAlive(k) && !Swarm.FromRaid[k] && Swarm.Born[k] == walkedBorn[k]) { Swarm.Leaving[k] = false; Swarm.HasRunTo[k] = 0; } } }
+        void MarkWalkedOff() { UnmarkWalkedOff(); for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k) && !Swarm.FromRaid[k]) { walked[k] = true; walkedBorn[k] = Swarm.Born[k]; stoodS[k] = 0f; } }
+        // can he see a body at p right now? In the camera's view (with a margin) and not hidden by the fog at that distance. Ground or rock in between is not asked: then it counts as seen (the careful side)
+        public bool SeesAt(Vector3 p)
+        {
+            var cam = Camera.main; if (!cam) return false; var q = p + Vector3.up * 0.6f; float d = (q - cam.transform.position).magnitude;
+            if (r && r.FogShare(d) >= WalkedFogGone) return false; if (d > cam.farClipPlane) return false;
+            var v = cam.WorldToViewportPoint(q); return v.z > 0f && v.x > -WalkedViewPad && v.x < 1f + WalkedViewPad && v.y > -WalkedViewPad && v.y < 1f + WalkedViewPad;
+        }
+        public bool AtMapEdge(Vector3 p) { float half = Swarm.settings.windowM * 0.5f - WalkedEdgeM; return !Swarm.InWindowPub(p) || Mathf.Abs(p.x - Swarm.Site.x) > half || Mathf.Abs(p.z - Swarm.Site.z) > half; }
+        // mend 9b (the Lead 12-27): the same rule as the raid's machines that leave (SwarmLeave). A walked-off one walks AWAY from him, on past the map's edge
+        // (the swarm's own way for one that leaves: its own point, straight at it), and is taken out only when it is WalkedGoneM from him and not in his picture, or WalkedFarM away.
+        const float WalkedGoneM = 40f, WalkedFarM = 150f;
+        readonly float[] stepT = new float[SwarmRig.Max], sideT = new float[SwarmRig.Max]; readonly Vector3[] stepAt = new Vector3[SwarmRig.Max], sideDir = new Vector3[SwarmRig.Max];
+        public bool InPicture(Vector3 p) { var cam = Camera.main; if (!cam) return false; var v = cam.WorldToViewportPoint(p + Vector3.up * 0.6f); return v.z > 0f && v.x > -WalkedViewPad && v.x < 1f + WalkedViewPad && v.y > -WalkedViewPad && v.y < 1f + WalkedViewPad; }
+        void GoneTick()
+        {
+            if (ProbeKeepWalkedOff || !Swarm || Swarm.Alive == 0 || Swarm.Host == null || !Swarm.Host.Player) return;
+            var me = Swarm.Host.Player.transform.position; float now = Time.time;
+            for (int k = 0; k < Swarm.Count; k++)
+            {
+                if (!walked[k]) continue;
+                if (!Swarm.IsAlive(k) || Swarm.FromRaid[k] || Swarm.Born[k] != walkedBorn[k]) { walked[k] = false; continue; } // dead, or the place was given to a new body
+                var p = Swarm.Pos[k]; var away = Flat(p - me); float d = away.magnitude; away = d > 0.05f ? away / d : Vector3.forward;
+                if (d >= WalkedFarM || (d >= WalkedGoneM && !InPicture(p))) { walked[k] = false; Swarm.Leaving[k] = false; Swarm.HasRunTo[k] = 0; Swarm.Remove(k); WalkedOut++; continue; }
+                if (!Swarm.Leaving[k]) { Swarm.Leaving[k] = true; stepT[k] = now; stepAt[k] = p; sideT[k] = 0f; }
+                if (now - stepT[k] > 1.5f)
+                {   // no way on (a rock, a bank): round to the side for a while, as the raid's leavers do
+                    if (Flat(p - stepAt[k]).magnitude < 0.6f && now >= sideT[k]) { sideT[k] = now + 3f; sideDir[k] = Quaternion.Euler(0f, (Random.value < 0.5f ? -1f : 1f) * Random.Range(60f, 120f), 0f) * away; }
+                    stepT[k] = now; stepAt[k] = p;
+                }
+                Swarm.RunTo[k] = p + (now < sideT[k] ? sideDir[k] * 10f : away * 30f); Swarm.HasRunTo[k] = 1;
+            }
+        }
         void StepAside(bool on)
         {
             if (on == Aside) return; Aside = on; if (!Swarm) return;
@@ -273,7 +334,7 @@ namespace GE.Survival.CrashWatch
                 Asides++; Swarm.settings.hp = Mathf.Max(1f, S.raidHp); Life.settings.huntTickets = S.raidHuntTickets; Life.settings.biteTickets = S.raidBiteTickets;
                 Life.settings.biteHurt = biteHurtWas; Life.settings.biteEveryS = biteEveryWas; Life.settings.reachM = reachWas; Life.settings.dragsMax = dragsWas; Life.settings.bedFullAt = bedFullWas; Life.settings.farFullAt = farFullWas; Life.settings.bedNearM = bedNearWas; Life.settings.bedVol = bedVolWas;
                 var lit = CrashWatchSleepers.Lit(); if (lit) lit.Arm(); // the swarm's map and goal: the sleeper's (its own claim at the start was taken back, below)
-                Life.Lost = false; Debug.Log($"CW-17 patrol steps aside: a raid is on ({Swarm.Alive} alive; body health {Swarm.settings.hp:0}, bite {Life.settings.biteHurt:0}, fire role {(Life.settings.dragsMax > 0 ? "on" : "off")})");
+                CrashWatchSheet.Again(Life); Life.Lost = false; UnmarkWalkedOff(); Debug.Log($"CW-17 patrol steps aside: a raid is on ({Swarm.Alive} alive; body health {Swarm.settings.hp:0}, bite {Life.settings.biteHurt:0}, fire role {(Life.settings.dragsMax > 0 ? "on" : "off")})");
             }
             else { Swarm.settings.hp = hpWas; Life.settings.huntTickets = huntWas; Life.settings.biteTickets = biteTicketsWas; Swarm.FollowPlayer = false; Debug.Log($"CW-17 patrol is back: the raid is over ({Swarm.Alive} alive)"); }
         }
@@ -307,7 +368,7 @@ namespace GE.Survival.CrashWatch
         }
         void MakeSwarm()
         {
-            var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>();
+            var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>(); CrashWatchSheet.Made(Swarm); CrashWatchSheet.Made(Life);
             Swarm.Host = r.T; Swarm.Blocked = RockAt; RocksOnMap = -1; Swarm.FollowPlayer = false; Swarm.SetSite(r.SpawnAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
             hpWas = Swarm.settings.hp; biteHurtWas = Life.settings.biteHurt; biteEveryWas = Life.settings.biteEveryS; reachWas = Life.settings.reachM; bedFullWas = Life.settings.bedFullAt; farFullWas = Life.settings.farFullAt; bedNearWas = Life.settings.bedNearM; huntWas = Life.settings.huntTickets; biteTicketsWas = Life.settings.biteTickets;
         }
@@ -359,7 +420,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!Swarm) MakeSwarm(); Live();
             var at = RoutePoint(route, S.patrolSpawnM, out var toward); LastSpawnAt = at;
-            int made = Swarm.SpawnGroup(at, toward, n, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false; routeNow = Mathf.Clamp(route, 0, Routes.Length - 1); wp = 0; while (wp < Routes[routeNow].Length - 1 && Flat(Ld(Routes[routeNow][wp]) - r.SpawnAt).magnitude >= Flat(at - r.SpawnAt).magnitude - 2f) wp++;
+            int made = Swarm.SpawnGroup(at, toward, n, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false; UnmarkWalkedOff(); routeNow = Mathf.Clamp(route, 0, Routes.Length - 1); wp = 0; while (wp < Routes[routeNow].Length - 1 && Flat(Ld(Routes[routeNow][wp]) - r.SpawnAt).magnitude >= Flat(at - r.SpawnAt).magnitude - 2f) wp++;
             // heard: Sound's wave cue from their bearing (a one-shot is heard to 45 m, so it sounds 20 m out on the line to them)
             if (S.patrolCueVol > 0f && one && one.Valley != null && one.Valley.Player) { var me = one.Valley.Player.transform.position; var d = Flat(at - me); if (d.sqrMagnitude > 1f) { GE.Survival.Core.Sfx.Play("wave_cue_legs", me + d.normalized * Mathf.Min(20f, d.magnitude) + Vector3.up, S.patrolCueVol); Cues++; } }
             Debug.Log($"CW-17 patrol: {made} of {n} on route {"ABC"[Mathf.Clamp(route, 0, 2)]}, {Flat(at - r.SpawnAt).magnitude:0} m from the wake spot, at {(one.Clock != null ? one.Clock.Face : "-")}, {Time.time - WokeAt:0} s after waking");
@@ -397,7 +458,8 @@ namespace GE.Survival.CrashWatch
             if (Patrol2AtS < 0f && !held && RouteOnGround(S.patrol2Route) && S.patrol2On && !late && hour >= Evening(S.patrol2Hour)) { Patrol2AtS = now; SpawnPatrol(S.patrol2N, S.patrol2Route); }
             if (!Swarm) return;
             Live();
-            if (!Left && hour >= Evening(S.patrolLeaveHour)) { Left = true; Life.Lost = true; { var e = RoutePoint(0, 9999f, out _); var o = Flat(e - r.SpawnAt); Swarm.Target = e + (o.sqrMagnitude > 1f ? o.normalized : Vector3.forward) * 150f; } Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
+            if (!Left && hour >= Evening(S.patrolLeaveHour)) { Left = true; Life.Lost = true; { var e = RoutePoint(0, 9999f, out _); var o = Flat(e - r.SpawnAt); Swarm.Target = e + (o.sqrMagnitude > 1f ? o.normalized : Vector3.forward) * 150f; } MarkWalkedOff(); Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
+            if (Left) GoneTick();
             if (!Left && Time.time - strongT > 0.5f)
             {
                 strongT = Time.time; var pts = Routes[routeNow];
@@ -457,7 +519,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!r || !r.CrashLaid || one == null) return;
             GunTick(); SleeperBoxTick();
-            var kb = Keyboard.current; if (kb != null && kb.fKey.wasPressedThisFrame) { if (RifleInReach()) TakeRifle(); else { var c = CaseInReach(); if (c != null) TakeCase(c); } }
+            var kb = Keyboard.current; if (kb != null && kb.fKey.wasPressedThisFrame) { if (RifleInReach()) TakeRifle(); else if (!LoopInventory.CoreOwnsF) { var c = CaseInReach(); if (c != null) TakeCase(c); } }
             PatrolTick(); StandTick();
         }
 

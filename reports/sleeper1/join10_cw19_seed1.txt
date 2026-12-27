@@ -1,0 +1,114 @@
+SHEET 2026-12-25 loaded: 101 numbers, 0 of them written (the others were the file's already); D:/Game Dev/Dopamine Factory/.claude/worktrees/coder3-crash-watcher-460f05/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv
+CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW-17 patrol: the swarm's map is round the crash again
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+SHEET check.day_air_c,-6
+SHEET check.night_air_c,-20.5
+SHEET check.day_felt_c,-6
+SHEET check.night_felt_c,-31.5
+SHEET check.night_hull_felt_c,-14.5
+SHEET check.day_empty_s,160.256
+SHEET check.night_empty_s,30.525
+SHEET check.night_death_s,50.875
+SHEET check.warm_edge_10kw_m,4.74
+SHEET check.walk_ms,2.175
+SHEET check.run_ms,3.48
+SHEET check.swarm_fast_ms,2.349
+SHEET check.raid_total,84
+SHEET check.raid_last_s,108
+SHEET check.thaw_25c_s,240
+SHEET check.hits_small,2
+SHEET check.charger_hits_open,10
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === WORLD-CW-17 the first patrol, seed 1 (he leaves the axe) ===  start 20:00
+CWPROBE   ok   the plan's fire points are there (9 fires)
+CWPROBE   ok   the plan against the laid site, m off per point: wake 0.0  F1 0.0  F2 0.0  F3 0.0  F4 0.0  F5 22.1  F6 0.0  F7 0.0  F8 0.0  (worst of the fitted points 0.0; F5 left out of the fit, the plan and the model differ there)
+CWPROBE   ok   5 ammo cases laid, 5 with Art's closed and open models (closed showing; a closed case stands 0.28 m high)
+CWPROBE       the tail case lies at the model's own tail marker, 1 m from the plan's tail place
+CWPROBE       case the hold: 19 m from the wake spot, 10 m from the nearest crash fire, its middle +0.14 m over the snow surface (the snow lies 0.35 m deep there)
+CWPROBE       case the tail: 45 m from the wake spot, 11 m from the nearest crash fire, its middle +0.14 m over the snow surface (the snow lies 0.35 m deep there)
+CWPROBE       case thrown, north-east: 47 m from the wake spot, 16 m from the nearest crash fire, its middle +0.14 m over the snow surface (the snow lies 0.35 m deep there)
+CWPROBE       case thrown, south-west: 34 m from the wake spot, 23 m from the nearest crash fire, its middle +0.14 m over the snow surface (the snow lies 0.52 m deep there)
+CWPROBE       case thrown, east: 62 m from the wake spot, 36 m from the nearest crash fire, its middle +0.14 m over the snow surface (the snow lies 0.35 m deep there)
+CWPROBE   ok   he wakes with the rifle: 45 in the magazine, 1 spare, 1.1 s after waking
+CWPROBE   20:01 (1 s after waking): Clear, open wind 1.2, air -2.2 C, on him feels 28.6 C (fire heat +30.8), warmth +2.98/s
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CWPROBE   ok   key 1: the rifle goes away and bar slot 1 is picked (True); key 1 again: hands empty, the rifle is out (rifle out True, slot -1)
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+SHEET check.log_flame_still_min,56.838
+SHEET check.log_flame_hull_min,56.838
+SHEET check.rounds_start,90
+SHEET check.rounds_crash,315
+SHEET checks done: 21 worked out, 0 not as the sheet says
+CWPROBE   20:14 (12 s after waking): Clear, open wind 0.5, air -13.9 C, on him feels 18.5 C (fire heat +32.5), warmth +1.93/s
+CWPROBE   20:26 (22 s after waking): Clear, open wind 0.5, air -14.4 C, on him feels 18.0 C (fire heat +32.4), warmth +1.88/s
+CWPROBE   20:38 (32 s after waking): Clear, open wind 0.5, air -14.8 C, on him feels 17.6 C (fire heat +32.4), warmth +1.83/s
+CWPROBE   20:50 (42 s after waking): Clear, open wind 0.5, air -15.3 C, on him feels 17.2 C (fire heat +32.4), warmth +1.79/s
+CWPROBE   21:02 (52 s after waking): Clear, open wind 0.5, air -15.7 C, on him feels 16.8 C (fire heat +32.4), warmth +1.74/s
+CWPROBE   21:14 (62 s after waking): Clear, open wind 0.5, air -16.0 C, on him feels 16.4 C (fire heat +32.4), warmth +1.70/s
+CWPROBE   21:26 (72 s after waking): Clear, open wind 0.5, air -16.4 C, on him feels 16.0 C (fire heat +32.4), warmth +1.66/s
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 21:30, 75 s after waking
+CWPROBE   ok   the first patrol appears 75.0 s after waking (wanted 75.0: 45 s after the axe at -1.0, or 75 s after waking), the clock 21:30
+CWPROBE   ok   3 of 3 came, 69 m from him, 31 m from the nearest crash fire; health 20; speed (his walk x 0.92-1.08 ; snow slows them as it slows him); bite 8 per 1.1 s within 1.35 m; fire role off
+CWPROBE       the patrol appears 9 deg off the line from him to the nose fire F7; F7 is 33 m from them, F6 45 m
+CWPROBE     00 s: alive 3, chasing 0, nearest 67.3 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.65/s)
+CWPROBE     05 s: alive 3, chasing 0, nearest 59.3 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.64/s)
+CWPROBE     10 s: alive 3, chasing 0, nearest 51.7 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.62/s)
+CWPROBE     15 s: alive 3, chasing 0, nearest 44.3 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.60/s)
+CWPROBE     20 s: alive 3, chasing 0, nearest 37.0 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.58/s)
+CWPROBE     25 s: alive 3, chasing 0, nearest 29.1 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.57/s)
+CWPROBE     30 s: alive 3, chasing 2, nearest 21.6 m, shots 8, hits 0, kills 0, magazine 37 + 1, health 100, warmth 100 (+1.55/s)
+CWPROBE     35 s: alive 1, chasing 1, nearest 22.5 m, shots 28, hits 4, kills 2, magazine 17 + 1, health 100, warmth 100 (+1.53/s)
+CWPROBE     40 s: alive 1, chasing 1, nearest 14.7 m, shots 45, hits 4, kills 2, magazine 0 + 1, health 100, warmth 100 (+1.52/s)
+CWPROBE     45 s: alive 1, chasing 1, nearest 7.0 m, shots 61, hits 4, kills 2, magazine 29 + 0, health 100, warmth 100 (+1.50/s)
+CWPROBE   their walk speed read 2.18 m/s, so they run at 2.00-2.35 m/s. The fight: they were within 25 m 27.9 s after appearing; first shot 28.0 s; all dead 47.1 s (a fight of 19.1 s); shots 70, hits 6, kills 3; rounds left 20 + 0 spare (of 1); nearest they came 5.0 m; first bite -1.0 s; health 100 -> lowest 100; warmth 100 -> 100; ran dry False
+CWPROBE   heard and seen: the cue sounded 1 time(s) as they appeared; the legs reached loudness 0.15 (of 1) 0.0 s after they appeared, with the nearest 67 m off (the loudest they got: far 0.52, near 0.27); they passed 0.2 m from the nose fire F7 at 21.6 s and 1.5 m from F6 at 29.2 s (those fires now give 15.5 and 14.6 kW)
+CWPROBE   ok   they are announced: the cue sounded and they passed within 12 m of the nose fire
+CWPROBE   the legs as heard at his ear (the mean loudness (all sources summed) while the nearest one was in each 5 m band, far to near, all of them alive; near legs take over inside 18 m): 60-65 m: 0.28 (lowest moment 0.27); 55-60 m: 0.29 (lowest moment 0.28); 50-55 m: 0.32 (lowest moment 0.31); 45-50 m: 0.34 (lowest moment 0.33); 40-45 m: 0.36 (lowest moment 0.35); 35-40 m: 0.39 (lowest moment 0.37); 30-35 m: 0.41 (lowest moment 0.40); 25-30 m: 0.43 (lowest moment 0.42); 20-25 m: 0.45 (lowest moment 0.44); 15-20 m: 0.47 (lowest moment 0.47); 
+CWPROBE   ok   they never go quiet as they come: lowest 0.27, the biggest fall below any band farther out 0.00 (lowest moments)
+CWPROBE   ok   all of the patrol are shot and he lives
+CWPROBE   22:26 (122 s after waking): Clear, open wind 0.5, air -17.9 C, on him feels 14.4 C (fire heat +32.3), warmth +1.50/s
+CWPROBE   ok   the case shows open after the take; a tap of F at the case in the hold (he stands 1.2 m from it): spare magazines 0 -> 1; the case is empty now (1 taken); the game said: took 1 rifle magazine, powder tin (1 magazine in the pack)
+CWPROBE   ok   a second tap at the empty case gives nothing
+CWPROBE   the hold's roof at fight spot 1: the first surface from above is 4.36 m over the ground (HULL_Mid); the hold's floor there 0.33 m; the mid hull's highest point 4.62 m; a Space climb takes a ledge from 0.35 to 1.10 m
+CWPROBE   the stand: 6 thin dead trees (15 cm at the butt, 4.0 m) around a spot 115 m from the wake spot, 115 m from the nearest crash fire; ground rise over 10 m there 0.0 m; 90 places looked at
+CWPROBE   ok   6 of 6 stand trees planted; 6 are in the axe's list after the cleared zone's own pass; 104-129 m from the nearest crash fire or the wake spot; 0 inside the zone; the axe's list holds 6 trees in all
+CWPROBE   ok   a stand tree is felled by the axe's own strike: 4 strikes (it needs 4); wood pieces in the world 297 -> 303
+CWPROBE   FORCED for the axe on a machine: the clock is set to 22:00 (it read 22:36), so the machine does not meet the patrol's midnight rule on its way (12-27: at 23:04 it was sent off at 00:00, 40 m short of him)
+CW-17 patrol: 1 of 1 on route B, 81 m from the wake spot, at 22:00, 130 s after waking
+CWPROBE   axe trace 0 s: the machine at (-65.8, 8.9, -97.9), 80.5 m from him (8.2, 17.5, -129.5); its speed 0.00 m/s; its goal (0.0, 0.0), 118.0 m from it and 129.8 m from him; the swarm's target (121.2, -142.0), 113.7 m from him, following him False; between it and him: Chunk 2,8 ground at 36.6 m; the ground under it 8.9
+CWPROBE   axe trace 5 s: the machine at (-58.2, 8.8, -102.1), 71.9 m from him (8.2, 17.5, -129.5); its speed 1.91 m/s; its goal (0.0, 0.0), 117.5 m from it and 129.8 m from him; the swarm's target (-46.3, -108.7), 58.3 m from him, following him False; between it and him: Chunk 6,8 ground at 19.1 m; the ground under it 8.8
+CWPROBE   axe trace 10 s: the machine at (-51.4, 10.0, -107.8), 63.4 m from him (8.2, 17.5, -129.5); its speed 1.67 m/s; its goal (0.0, 0.0), 119.5 m from it and 129.8 m from him; the swarm's target (-27.1, -122.2), 36.1 m from him, following him False; between it and him: Chunk 6,8 ground at 11.4 m; the ground under it 10.0
+CWPROBE   axe trace 15 s: the machine at (-45.5, 11.4, -113.8), 55.9 m from him (8.2, 17.5, -129.5); its speed 1.67 m/s; its goal (0.0, 0.0), 122.5 m from it and 129.8 m from him; the swarm's target (-27.1, -122.2), 36.1 m from him, following him False; between it and him: Chunk 6,8 ground at 7.7 m; the ground under it 11.4
+CWPROBE   axe trace 20 s: the machine at (-39.2, 13.0, -119.1), 48.6 m from him (8.2, 17.5, -129.5); its speed 1.68 m/s; its goal (0.0, 0.0), 125.4 m from it and 129.8 m from him; the swarm's target (-27.1, -122.2), 36.1 m from him, following him False; between it and him: Chunk 6,8 ground at 5.6 m; the ground under it 13.0
+CWPROBE   axe trace 25 s: the machine at (-32.2, 14.7, -122.8), 41.0 m from him (8.2, 17.5, -129.5); its speed 1.75 m/s; its goal (0.0, 0.0), 127.0 m from it and 129.8 m from him; the swarm's target (-14.1, -127.7), 22.4 m from him, following him False; between it and him: Chunk 7,8 ground at 4.1 m; the ground under it 14.7
+CWPROBE   axe trace 30 s: the machine at (-25.2, 16.6, -127.6), 33.5 m from him (8.2, 17.5, -129.5); its speed 1.73 m/s; its goal (0.0, 0.0), 130.1 m from it and 129.8 m from him; the swarm's target (-14.1, -127.7), 22.4 m from him, following him False; between it and him: Chunk 7,8 ground at 3.0 m; the ground under it 16.6
+CWPROBE   axe trace 35 s: the machine at (-16.6, 18.0, -127.5), 24.9 m from him (8.2, 17.5, -129.5); its speed 1.77 m/s; its goal (0.0, 0.0), 128.6 m from it and 129.8 m from him; the swarm's target (6.7, -127.3), 2.7 m from him, following him False; between it and him: COL_BERM_Wedge_Mid_Front at 1.7 m; the ground under it 18.0
+CWPROBE   axe trace 40 s: the machine at (-8.8, 18.2, -128.1), 17.0 m from him (8.2, 17.5, -129.5); its speed 1.69 m/s; its goal (0.0, 0.0), 128.4 m from it and 129.8 m from him; the swarm's target (6.7, -127.3), 2.7 m from him, following him False; between it and him: DEB_Mid_Crate1 at 2.2 m; the ground under it 18.2
+CWPROBE   axe trace 45 s: the machine at (-0.3, 18.2, -128.8), 8.5 m from him (8.2, 17.5, -129.5); its speed 1.69 m/s; its goal (0.0, 0.0), 128.8 m from it and 129.8 m from him; the swarm's target (6.7, -127.3), 2.7 m from him, following him False; between it and him: HULL_Mid at 0.8 m; the ground under it 18.2
+CW axe: the swing landed on 1 machine (30 each, reach 2.6 m, cone 70 degrees: the gun's own numbers)
+CWPROBE   ok   the axe, the Checker's note 12-26: while the machine stood in the arc the dig rig was told 'something else the axe would hit' (AxeOtherTarget read true: True), so 'wood too far' cannot refuse the swing. Read from the hook; a swing with far wood under the crosshair is NOT staged here
+CWPROBE   ok   the axe on a small machine: 1 came, it was 1.8 m off; the axe in his hand (bar place 4), the rifle's script off True; the swing asked for by the gate (FORCED: LoopCraft.GateChop stands in for the left mouse, which needs a locked cursor, and the gate turned the camera to it; the swing, its hit moment and the hit are the game's own): swings that landed on a machine 0 -> 1; its health 20 -> 0, kills 3 -> 4
+CWPROBE   ok   the axe on wood, the control (he stands, the rifle's script off True): a wreck piece 0.35 m ahead under the crosshair (FORCED: the wood rig's AimTest and LoopCraft.GateChop stand in for the crosshair and the left mouse); strikes that came due 1, strikes the wood rule counted 1, swallowed 0
+CWPROBE   ok   the axe on wood, the strike comes due in a dive: the swing began on the wood, Left Ctrl + W 0.04 s after (the dive came by the keys; he went Dive > Prone > None); the strike came due 0.57 s after the swing began, while he was Prone (busy True), a wreck piece 0.35 m ahead of where he lay (laid by the gate as he landed); strikes that came due 1, strikes the wood rule counted 0 (wanted 0), swallowed 1 (wanted 1)
+CWPROBE   ok   the axe on wood, the strike comes due while he is knocked down (FORCED: MoveAct.KnockedUntil set for 2 s as the swing began): strikes that came due 1, strikes the wood rule counted 0 (wanted 0), swallowed 1 (wanted 1)
+CW-17 patrol: 3 of 3 on route B, 81 m from the wake spot, at 23:11, 190 s after waking
+CW-17 patrol: 3 still alive lose him and walk off at 00:06
+CWPROBE   ok   a group on route B (3 came); at 00:20 they lose him and walk off: chasing 0, their summed distance from him 208 -> 0 m, 0 alive 12 s after (taken out by the walked-off rule meanwhile: 3)
+CWPROBE   the walk-off, case 1 (sent off at the route's start), 12 s after it: 
+CWPROBE   ok   60 s after the walk-off none of the 3 is left in the world: 0 left, 0 standing; taken out by the rule 3 (the last 12 s after the walk-off), kills counted 0 (wanted 0) 
+CW-17 patrol: 3 of 3 on route B, 81 m from the wake spot, at 22:00, 256 s after waking
+CW-17 patrol: 3 still alive lose him and walk off at 00:06
+CWPROBE   ok   the walk-off, case 2, one he can see stays (FORCED: the clock set to 22:00, a group of 3 made on route B; on the map and within 45 m of him in 22 s; then the clock set past midnight and he is put at (-48.2, -186.0), 10 m inside the map from the cell their far point falls into (-55.3, -193.0), his camera on it every frame; FORCED: the walked-off rule held off until one had stood there 3 s, then switched on for 10 s, and its own reading was 'seen' in 1756 of 1756 frames; the night's own fog, 63 % at 10 m, 100 % at 30 m, 100 % at 60 m): after 63 s one of them has stood within 20 m of him for 13 s and is still there (body 1; the gate itself read it as seen for 13 s of that); gone so far 2: [0 went 38.8 m from his camera, fog there 100 %, not seen by the gate's own reading] [2 went 83.0 m from his camera, fog there 100 %, not seen by the gate's own reading] ; gone while the gate read them as seen 0 (wanted 0); 1 left: [1: (-54.8, -192.6), 9.4 m from him, speed 0.00 m/s, at the map's edge, 11.6 m from his camera, fog there 74 %, in the picture, the rule holds it for seen] 
+CWPROBE   ok   the walk-off, case 2, he looks away (FORCED: his camera turned 180 deg from the cell): the one that stood is gone 0.0 s after; 0 left in the world; taken out by the rule 3 in this case; gone while the gate read them as seen 0 (wanted 0); kills counted 0 (wanted 0): [0 went 38.8 m from his camera, fog there 100 %, not seen by the gate's own reading] [2 went 83.0 m from his camera, fog there 100 %, not seen by the gate's own reading] [1 went 8.0 m from his camera, fog there 47 %, not seen by the gate's own reading]  
+CWPROBE RESULT cw19 seed 1: PASS
+CWPROBE seed 1 done, exit 0

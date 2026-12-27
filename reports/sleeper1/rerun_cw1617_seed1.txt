@@ -1,0 +1,22 @@
+CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === WORLD-CW-16 what collecting costs, seed 1 ===  start 20:00
+CWPROBE   take 1: F tapped on a wreck piece 1 m ahead: in his hands after 0.13 s (the game said: took the stick); Q tapped: down after 0.85 s (the game said: set the stick down)
+CWPROBE   take 2: F tapped on a wreck piece 1 m ahead: in his hands after 0.11 s (the game said: took the stick); Q tapped: down after 0.51 s (the game said: set the stick down)
+CWPROBE   take 3: F tapped on a wreck piece 1 m ahead: in his hands after 0.09 s (the game said: took the stick); Q tapped: down after 0.36 s (the game said: set the stick down)
+CWPROBE   empty hands, walking (W): 1.58 m/s over 7 s; stamina 100 -> 100; height change +0.6 m; still carrying: 0
+CWPROBE   empty hands, running (W + Shift): 2.71 m/s over 7 s; stamina 100 -> 86; height change -4.1 m; still carrying: 0
+CWPROBE   one wreck piece in the hands (taken, 0.15 kg), walking (W): 1.65 m/s over 7 s; stamina 100 -> 100; height change +0.6 m; still carrying: 1
+CWPROBE   one wreck piece in the hands (taken, 0.15 kg), running (W + Shift): 2.90 m/s over 7 s; stamina 100 -> 86; height change -4.4 m; still carrying: 1
+CWPROBE   an armful: 8 of 8 cut sticks in the arms (arm load 24 of 30), walking (W): 1.71 m/s over 7 s; stamina 100 -> 100; height change +0.6 m; still carrying: 8
+CWPROBE   an armful: 8 of 8 cut sticks in the arms (arm load 24 of 30), running (W + Shift): 2.92 m/s over 7 s; stamina 100 -> 86; height change -4.4 m; still carrying: 8
+CWPROBE   the axe: one swing takes 1.50 s (x 1.00 now; x 1.4 when exhausted); a wreck piece is cut by 2 swings; a swing costs 2 stamina of 100
+CWPROBE   frozen dead (hold F to search): 0 bodies in the world as made; 0 within 60 m of a crash fire or the wake spot; the nearest -
+CWPROBE   small things on the ground (the items rig): 150 made in the cells near him; picked up by a tap of F within 2 m
+CWPROBE   the Level Designer's points in the crash model: 3 loot points, 1 bench point (markers only: nothing can be taken or opened at them today)
+CWPROBE RESULT cw17 seed 1: done
+CWPROBE seed 1 done, exit 0

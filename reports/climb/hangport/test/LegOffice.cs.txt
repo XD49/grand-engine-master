@@ -1,0 +1,100 @@
+using System.Collections;
+using System.Reflection;
+using GE.Survival.Loop;
+using GE.Survival.Loop.EditorTools;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.LegRiver
+{
+    // The Office's place, seed 1 (stop_run1.txt, try 4): from (23.2, 49.6), heading -179, W alone, the rifle in his hands: he stood at (23.19, 46.98)
+    // on his feet, W 10 s more 0.00 m, one Space freed him. 42 walks, a third each at 60 and 30 frames a second and in real time, the start moved by up to 6 cm
+    public static partial class LegRiver
+    {
+        static object Inner(object o, string f)
+        {
+            for (var t = o.GetType(); t != null; t = t.BaseType)
+            {
+                var fi = t.GetField(f, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                if (fi != null) return fi.GetValue(o);
+            }
+            return "?";
+        }
+        static string Why()
+        {
+            var him = O.Valley.Player;
+            var kb = Keyboard.current;
+            return $"{Doing()}; W read {kb != null && kb.wKey.isPressed} on '{(kb != null ? kb.name : "none")}', move {him.Move}, focused {Application.isFocused}; held {him.Held}, speed share {him.HeldSpeedShare:0.00}, factor {him.SpeedFactor:0.00}, narrow top hold {Climb.NarrowHold}, W held all through {Inner(Climb, "heldAll")}; the walker asks {him.FlatVelocity.magnitude:0.00} m/s, does {him.Speed:0.00}; grounded {him.Grounded}, collision {him.Controller.collisionFlags}; rules {(him.Rules != null ? him.Rules.GetType().Name : "none")}, {him.MoveNote}; water {him.WaterHere:0.00}, snow {him.SnowHere:0.00}; climb free {Free.Now}, '{Free.Note}', world '{Climb.WorldNote}'";
+        }
+        static IEnumerator OfficePlace()
+        {
+            int walks = 0, stops = 0, narrow = 0, unread = 0, zero = 0, blocked = 0;
+            for (int n = 0; n < 42 && !dead; n++)
+            {
+                int rate = new[] { 60, 30, 0 }[n % 3];
+                Time.captureFramerate = rate;
+                walks++;
+                float x = 23.2f + (n / 3 % 7 - 3) * 0.02f;
+                var him = O.Valley.Player;
+                GateInput.Hold(Key.W, false);
+                O.Move.Place(new Vector3(x, Top(x, 49.6f), 49.6f), -179f);
+                O.Valley.Camera.ResetView(-179f);
+                float t0_ = Time.time;
+                while (Time.time < t0_ + 1.5f) yield return null;
+                GateInput.Hold(Key.W, true);
+                t0_ = Time.time;
+                var mark = him.transform.position;
+                float since = Time.time;
+                bool stood = false, wasNarrow = false, climbed = false;
+                string trail = "";
+                while (Time.time < t0_ + 20f && him.transform.position.z > 43.5f)
+                {
+                    yield return null;
+                    Keep();
+                    if (Cold.Dying)
+                    {
+                        dead = true;
+                        Log("OFFICE HE DIED");
+                        yield break;
+                    }
+                    var p = him.transform.position;
+                    if (Climb.Mix.Climbing && !climbed) trail += $" climb '{(Climb.Mix.ClimbNow != null ? Climb.Mix.ClimbNow.name : "?")}' at z {p.z:0.00};";
+                    climbed = Climb.Mix.Climbing;
+                    if (Climb.NarrowHold && !wasNarrow) trail += $" narrow top hold on at z {p.z:0.00};";
+                    wasNarrow = Climb.NarrowHold;
+                    if ((p - mark).magnitude > 0.05f)
+                    {
+                        mark = p;
+                        since = Time.time;
+                    }
+                    if (Time.time - since < 3f) continue;
+                    stood = true;
+                    stops++;
+                    if (Climb.NarrowHold) narrow++;
+                    if (Keyboard.current == null || !Keyboard.current.wKey.isPressed) unread++;
+                    else if (him.FlatVelocity.magnitude < 0.02f) zero++;
+                    else blocked++;
+                    Log($"OFFICE STOP {stops}: walk {walks}, x {x:0.00}, {(rate == 0 ? "real time" : rate + " frames/s")}, at ({p.x:0.00}, {p.y:0.00}, {p.z:0.00}), the snow {Slope(p):0} deg; before it:{(trail == "" ? " no climb" : trail)}");
+                    Log("   OFFICE WHY: " + Why());
+                    // every other stop: W let go for half a second and pressed again; the others one jump
+                    bool again = stops % 2 == 1;
+                    if (again)
+                    {
+                        GateInput.Hold(Key.W, false);
+                        yield return Frames(30);
+                        GateInput.Hold(Key.W, true);
+                    }
+                    else yield return GateInput.Tap(Key.Space);
+                    float t1 = Time.time;
+                    while (Time.time < t1 + 3f) yield return null;
+                    Log($"   OFFICE OFF {(again ? "W let go and pressed again" : "one Space with W held")}: moved {(him.transform.position - p).magnitude:0.00} m in 3 s, {Doing()}");
+                    break;
+                }
+                if (!stood) Log($"OFFICE walk {walks}, x {x:0.00}, {(rate == 0 ? "real time" : rate + " frames/s")}: no stop, {Time.time - t0_:0.0} s to z {him.transform.position.z:0.00};{trail}");
+                yield return Off();
+            }
+            Time.captureFramerate = 60;
+            Log($"OFFICE SUM: {walks} walks, {stops} stops; narrow top hold on in {narrow}; W not read in {unread}; W read and the walker asks for no speed in {zero}; asks for speed and does not move in {blocked}");
+        }
+    }
+}

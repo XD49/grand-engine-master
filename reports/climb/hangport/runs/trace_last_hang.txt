@@ -1,0 +1,42 @@
+NAMED TRACE f 78732 P (-7.69, -19.34, -125.12) face 43.4 view off 114 W 0.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 43 deg
+NAMED TRACE f 78744 P (-7.69, -19.34, -125.12) face 43.4 view off 114 W 0.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 43 deg
+NAMED TRACE f 78756 P (-7.68, -19.33, -125.13) face 43.4 view off 114 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 43 deg
+NAMED TRACE f 78768 P (-7.66, -19.32, -125.14) face 43.3 view off 114 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 43 deg
+NAMED TRACE f 78780 P (-7.72, -19.37, -125.14) face 43.4 view off 114 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 78792 P (-7.84, -19.48, -125.14) face 44.0 view off 114 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 44 deg
+NAMED TRACE f 78804 P (-7.90, -19.54, -125.15) face 44.9 view off 115 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 45 deg
+NAMED TRACE f 78816 P (-7.92, -19.59, -125.21) face 45.5 view off 115 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 45 deg
+NAMED TRACE f 78828 P (-7.98, -19.75, -125.43) face 46.5 view off 115 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 46 deg
+NAMED TRACE f 78840 P (-7.94, -19.76, -125.53) face 47.2 view off 114 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 47 deg
+NAMED TRACE f 78852 P (-7.89, -19.74, -125.61) face 47.5 view off 114 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 47 deg
+NAMED TRACE f 78864 P (-7.93, -19.79, -125.63) face 47.6 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 48 deg
+NAMED TRACE f 78876 P (-7.94, -19.80, -125.64) face 47.7 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 48 deg
+NAMED TRACE f 78888 P (-7.96, -19.84, -125.68) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 78900 P (-7.96, -19.84, -125.68) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 78912 P (-7.95, -19.84, -125.69) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 78924 P (-7.95, -19.84, -125.69) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 78936 P (-7.95, -19.84, -125.69) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 78948 P (-7.95, -19.83, -125.69) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 78960 P (-7.95, -19.83, -125.69) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 78972 P (-7.95, -19.83, -125.69) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 78984 P (-7.94, -19.83, -125.70) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 78996 P (-7.94, -19.83, -125.70) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79008 P (-7.94, -19.83, -125.70) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 48 deg
+NAMED TRACE f 79020 P (-7.93, -19.82, -125.70) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79032 P (-7.93, -19.82, -125.70) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79044 P (-7.93, -19.82, -125.71) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79056 P (-7.93, -19.82, -125.71) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79068 P (-7.93, -19.82, -125.71) face 47.8 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79080 P (-7.92, -19.82, -125.72) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 48 deg
+NAMED TRACE f 79092 P (-7.92, -19.82, -125.72) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79104 P (-7.92, -19.82, -125.72) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79116 P (-7.91, -19.81, -125.73) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79128 P (-7.91, -19.81, -125.73) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79140 P (-7.91, -19.81, -125.73) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79152 P (-7.90, -19.81, -125.73) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79164 P (-7.90, -19.81, -125.73) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79176 P (-7.90, -19.81, -125.73) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79188 P (-7.90, -19.80, -125.74) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79200 P (-7.90, -19.80, -125.74) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow
+NAMED TRACE f 79212 P (-7.90, -19.80, -125.74) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, on the wall: 48 deg
+NAMED TRACE f 79224 P (-7.89, -19.80, -125.74) face 47.9 view off 113 W 1.0 dropped 0 side shut False up shut False upT 0.00, On, packed snow

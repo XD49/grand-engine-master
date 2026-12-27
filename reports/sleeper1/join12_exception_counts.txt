@@ -1,0 +1,5 @@
+Lines with "Exception" per log, join 12 (seed 1, batch)
+j12_41_broken_last_1.log: 0
+j12_41_bandoff_1.log: 0
+j12_41_broken_none_1.log: 0
+j10_41_good_1.log (run on join 12): 0

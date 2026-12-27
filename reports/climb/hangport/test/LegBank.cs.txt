@@ -1,0 +1,25 @@
+using System;
+using System.Collections;
+using System.Linq;
+
+namespace GE.Survival.LegRiver
+{
+    // BANK-PORT-1: the director's own first 35 m to the river on seed 1, over the bank at (19.7, -121.0), W by keys, the same hands three times
+    // The rifle comes from RIVER_RIFLE=1 (forced from the start), so a run is one kind of hands
+    public static partial class LegRiver
+    {
+        static IEnumerator BankPort()
+        {
+            var way = Points(hisOut.Take(6).ToArray());
+            int was = 0;
+            for (int k = 1; k <= 3 && !dead; k++)
+            {
+                was = holds;
+                int up = highs;
+                yield return Walk($"the bank, walk {k}", way, 0);
+                Log($"BANKPORT walk {k}: took hold {holds - was} times, a leg up {highs - up} times");
+            }
+            Log($"BANKPORT {(holds == 0 && !dead ? "GREEN" : "RED")}: rifle {Environment.GetEnvironmentVariable("RIVER_RIFLE") ?? "0"}, holds {holds} in 3 walks, legs up {highs}, dead {dead}");
+        }
+    }
+}

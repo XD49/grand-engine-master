@@ -1,0 +1,151 @@
+SWARMB 0: ready: wall cells 40, burning pieces 2, gun mods free; flow window 128x128
+SWARMB ok: 1: groups hold on the run: clump of 12 radius 2.7 -> 3.1 m after 3.5 s; line of 10 half-width 7.0 -> 5.9 m
+SWARMB ok: 1b: with the fan on (0.40) a line still spreads wider than a clump: clump of 12 radius 4.6 m, line of 10 half-width 8.2 m after 3.5 s
+SWARMB still b1_clump_and_line_player_view.png
+SWARMB still b1_clump_and_line_side.png
+SWARMB 2 (moving, not judged: luck decides the kills): the rifle into the clump + line: 14 shots, 0 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB still b2_after_the_shots.png
+SWARMB still b2b_corpses_side.png
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) at two standing in line, 40 health: shots 12, hits 0, went through 0, killed 0 (the first alive, the one behind alive), the first shot hit 0 | again: shots 12, hits 0, went through 0, killed 0 (the first alive, the one behind alive), the first shot hit 0
+SWARMB NOT: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 30 far ones aimed at (beyond the nearest 96, out to 86 m) 13 hit, 2 hit one in front, 15 passed through (81 m: the ray met Chunk 6,1 ground at 106.8, its own box there False none, hit once the boxes are synced False, at the flat (120.03, 0.30, -21.74), 82 m (nothing), 79 m: the ray met Chunk 6,3 ground at 103.4, its own box there False none, hit once the boxes are synced False, at the flat (116.45, 0.30, 25.33), 76 m: the ray met Chunk 5,4 ground at 100.3, its own box there False none, hit once the boxes are synced False, at the flat (108.77, 0.30, 37.01), 75 m (nothing), 71 m: the ray met Chunk 5,4 ground at 92.7, it
+SWARMB still b3_bite_side.png
+SWARMB ok: 3: melee: 4 bites in 6.9 s; health 100 -> 45, warmth 100 -> 100 (health on True)
+SWARMB 4: the test fire: 6 of 6 sticks burning at 50,0
+SWARMB 4 trace t 0: roles fire/wall/guard 7/4/1; [Run/L0, 12]; nearest to the fire 29.5 m; target 50,0
+SWARMB 4 trace t 4: roles fire/wall/guard 7/4/1; [Run/L0, 12]; nearest to the fire 20.5 m; target 50,0
+SWARMB 4 trace t 8: roles fire/wall/guard 7/4/1; [Run/L0, 10] [Go/L0, 2]; nearest to the fire 11.3 m; target 50,0
+SWARMB 4 trace t 12: roles fire/wall/guard 7/4/1; [Run/L0, 10] [Go/L0, 2]; nearest to the fire 2.1 m; target 50,0
+SWARMB still b4_drag_side.png
+SWARMB 4 trace t 16: roles fire/wall/guard 7/4/1; [Run/L0, 10] [Drag/L0, 2]; nearest to the fire 0.1 m; target 50,0
+SWARMB 4 trace t 20: roles fire/wall/guard 7/4/1; [Run/L0, 10] [Drag/L0, 2]; nearest to the fire 1.1 m; target 50,0
+SWARMB 4 trace t 24: roles fire/wall/guard 7/4/1; [Run/L0, 10] [Drag/L0, 2]; nearest to the fire 1.1 m; target 50,0
+SWARMB ok: 4: biters at the fire: 6 drags; 5 of 6 sticks moved over 1.5 m (farthest 4.4 m); hot now 6
+SWARMB still b4b_after.png
+SWARMB 5: wall cells already down from the earlier steps: 0 (mended)
+SWARMB ok: 5a: the wall row, climb height 1.5 m: 10 of 10 over in 18.0 s, climbs 10 (1.0 s each), gnawed 0 frames, broken 0
+SWARMB 5: 40 wall cells; first bounds Center: (-10.50, 1.00, -16.00), Extents: (0.48, 0.70, 0.15)
+SWARMB 5: wall at (0,-16) True, at (0.5,-16) True, at (0,-15.6) True, at (0,-16.4) True
+SWARMB still b5_gnaw_side.png
+SWARMB 5: still from the gnawers' side: 3 at the wall round x 0.3
+SWARMB 5: crossed z=-16 at x: 0.5
+SWARMB ok: 5: the wall row (ends closed, climbing off): gnawed 3392 frames, cells broken 2, first after 17.3 s; 1 of 10 through
+SWARMB ok: 6: ledges: 117 alive after 25 s, at the player 55, still on the plateau 0, unreachable now 0 (most at once 0)
+SWARMB 6: one flow rebuild 3.53 ms in all, spread so the most one frame spent was 0.82 ms; swarm cpu this frame 1.29 ms
+SWARMB 7: footprints stamped 11435; scraps dropped 0, lying 0
+SWARMB 7: no scrap lay about to walk over (chance per kill)
+SWARMB still b7_tracks.png
+SWARMB heard: machine_die_01 clip found (unjudged placeholder)
+SWARMB heard: swarm_legs_loop_01 clip found (unjudged placeholder)
+SWARMB heard: swarm_bed_loop_02 clip found (unjudged placeholder)
+SWARMB heard: wall_smash_wood_03 clip found (unjudged placeholder)
+SWARMB heard: stone_clack_01 clip found (unjudged placeholder)
+SWARMB heard: bullet_hit_01 clip found (unjudged placeholder)
+SWARMB C0 pieces in the wood fire 390, the nearest to the spot 0.1 m; the sleeper laid 19
+SWARMB C0: the sleeper at -15,5, fire spot -11.6,5.0, laid fire 11 pieces; flow site moved to the sleeper; thaw 0.00
+SWARMB still c0_sleeper_cold.png
+SWARMB ok: C1: the thaw stalls: no fire 0.000 -> 0.000 in 4 s; one kindling burning 5.4 m from the face (felt there at most 0.0 C, stall below 10) 0.000 -> 0.000 in 5 s; pulses 0
+SWARMB still c2_pulse_ring.png
+SWARMB ring still at radius 13.1 m
+SWARMB still c2b_ring_eye_day.png
+SWARMB ring still at radius 13.1 m
+SWARMB still c2c_ring_eye_night.png
+SWARMB still c2d_ring_high_night.png
+SWARMB still c3_ice_half.png
+SWARMB ok: C2: thawed True after 184 s (game); face warmth avg 61 C; 14 pulses, gaps 22.0 21.1 19.5 17.7 15.7 13.8 12.0 10.3 8.8 7.5 6.3 5.3 4.4 s; waves 2 3 4 5 7 8 10 11 12 12 14 15 15 16; spawned 134 (max 240), most alive at once 58 (max 80); the gate killed 79 at the fire, removed 2 breakers and fed 0 logs; knock heard at 0 of the pulses; breakers sent 2
+SWARMB still c4_thawed.png
+SWARMB still c8_crowd_high.png
+SWARMB still c8b_crowd_eye.png
+SWARMB ok: C2b: the crowd, no defence: thawed True; waves 2 2 4 5 7 8 10 11 10 13 8 0 0 0 16 (the last minute: 10 11 10 13 8 0 0 0 16); spawned 96; most alive at once 80 (cap 80); alive by time 0s:0 20s:2 40s:4 60s:8 80s:13 100s:20 120s:28 140s:49 160s:72 180s:80; breakers sent 1
+SWARMB C2b frame cost over the last minute (real time, windowed editor, 13117 frames): frame avg 5.8 ms, 95% under 9.5 ms, worst 151.3 ms; the swarm's own cpu avg 0.54 ms, 95% under 0.99 ms, worst 38.07 ms
+SWARMB C2b snow dust over the same minute: cpu avg 0.00 ms, worst 0.10 ms; most puffs alive 320
+SWARMB C2c day: fog on Linear start -1 m end 41 m colour RGBA(0.680, 0.705, 0.735, 1.000); alive 106, the wave 35
+SWARMB C2c day: the far legs heard from the wave's quarter at 62 m (loudness 0.55)
+SWARMB still c9_day_60m.png
+SWARMB C2c day 60 m: the wave's middle 60.0 m, nearest 55.2 m, alive 106; wide 7.7 m (80% of it), 9.6 m all; dust puffs 0; far legs 0.14 0.58 0.14 0.11 (its quarter 1)
+SWARMB C2c day fan: share 0.40, tried 904087, side shut 16553, off window 0; lanes 0.1 0.0 -0.1 0.0 -0.1 0.3 0.0 -0.2 0.2 -0.3
+SWARMB still c9_day_45m.png
+SWARMB C2c day 45 m: the wave's middle 45.0 m, nearest 39.7 m, alive 106; wide 10.4 m (80% of it), 12.4 m all; dust puffs 0; far legs 0.00 0.50 0.00 0.00 (its quarter 1)
+SWARMB C2c day fan: share 0.40, tried 113457, side shut 0, off window 0; lanes 0.1 0.0 -0.1 0.0 -0.1 0.3 0.0 -0.2 0.2 -0.3
+SWARMB still c9_day_30m.png
+SWARMB C2c day 30 m: the wave's middle 30.0 m, nearest 24.5 m, alive 106; wide 11.1 m (80% of it), 15.6 m all; dust puffs 0; far legs 0.00 0.00 0.00 0.00 (its quarter 1)
+SWARMB C2c day fan: share 0.40, tried 81408, side shut 345, off window 0; lanes 0.1 0.0 -0.1 0.0 -0.1 0.3 0.0 -0.2 0.2 -0.3
+SWARMB still c9_day_20m.png
+SWARMB C2c day 20 m: the wave's middle 20.0 m, nearest 14.9 m, alive 106; wide 9.8 m (80% of it), 18.4 m all; dust puffs 0; far legs 0.00 0.00 0.00 0.00 (its quarter 1)
+SWARMB C2c day fan: share 0.40, tried 58339, side shut 469, off window 0; lanes 0.1 0.0 -0.1 0.0 -0.1 0.3 0.0 -0.2 0.2 -0.3
+SWARMB still c9_day_15m.png
+SWARMB C2c day 15 m: the wave's middle 15.0 m, nearest 10.4 m, alive 106; wide 9.4 m (80% of it), 17.9 m all; dust puffs 0; far legs 0.00 0.00 0.00 0.00 (its quarter 1)
+SWARMB C2c day fan: share 0.40, tried 15753, side shut 423, off window 0; lanes 0.1 0.0 -0.1 0.0 -0.1 0.3 0.0 -0.2 0.2 -0.3
+SWARMB still c9_day_10m.png
+SWARMB C2c day 10 m: the wave's middle 10.0 m, nearest 6.6 m, alive 106; wide 8.8 m (80% of it), 15.3 m all; dust puffs 0; far legs 0.00 0.00 0.00 0.00 (its quarter 1)
+SWARMB C2c day fan: share 0.40, tried 22477, side shut 162, off window 0; lanes 0.1 0.0 -0.1 0.0 -0.1 0.3 0.0 -0.2 0.2 -0.3
+SWARMB still c9_day_05m.png
+SWARMB C2c day 5 m: the wave's middle 5.0 m, nearest 3.8 m, alive 106; wide 8.8 m (80% of it), 10.9 m all; dust puffs 0; far legs 0.00 0.00 0.00 0.00 (its quarter 1)
+SWARMB C2c day fan: share 0.40, tried 47298, side shut 214, off window 0; lanes 0.1 0.0 -0.1 0.0 -0.1 0.3 0.0 -0.2 0.2 -0.3
+SWARMB ok: C2c day: approach stills taken (7 of 7; 30 m and 15 m needed)
+SWARMB C2c night: fog on ExponentialSquared start 3 m end 27 m colour RGBA(0.205, 0.236, 0.257, 1.000); alive 106, the wave 35
+SWARMB C2c night: the far legs heard from the wave's quarter at 62 m (loudness 0.55)
+SWARMB still c9_night_60m.png
+SWARMB C2c night 60 m: the wave's middle 60.0 m, nearest 55.3 m, alive 106; wide 7.7 m (80% of it), 10.2 m all; dust puffs 182; far legs 0.14 0.58 0.14 0.11 (its quarter 1)
+SWARMB C2c night fan: share 0.40, tried 14497, side shut 1, off window 0; lanes 0.0 -0.2 0.1 0.0 -0.3 0.2 -0.1 -0.1 0.2 -0.3
+SWARMB still c9_night_45m.png
+SWARMB C2c night 45 m: the wave's middle 45.0 m, nearest 39.7 m, alive 106; wide 10.8 m (80% of it), 15.4 m all; dust puffs 575; far legs 0.00 0.56 0.00 0.00 (its quarter 1)
+SWARMB C2c night fan: share 0.40, tried 110748, side shut 2, off window 0; lanes 0.0 -0.2 0.1 0.0 -0.3 0.2 -0.1 -0.1 0.2 -0.3
+SWARMB still c9_night_30m.png
+SWARMB C2c night 30 m: the wave's middle 30.0 m, nearest 24.2 m, alive 106; wide 12.2 m (80% of it), 17.7 m all; dust puffs 568; far legs 0.00 0.00 0.00 0.00 (its quarter 1)
+SWARMB C2c night fan: share 0.40, tried 80480, side shut 580, off window 0; lanes 0.0 -0.2 0.1 0.0 -0.3 0.2 -0.1 -0.1 0.2 -0.3
+SWARMB still c9_night_20m.png
+SWARMB C2c night 20 m: the wave's middle 20.0 m, nearest 13.9 m, alive 106; wide 10.6 m (80% of it), 16.7 m all; dust puffs 481; far legs 0.00 0.00 0.00 0.00 (its quarter 1)
+SWARMB C2c night fan: share 0.40, tried 50239, side shut 384, off window 0; lanes 0.0 -0.2 0.1 0.0 -0.3 0.2 -0.1 -0.1 0.2 -0.3
+SWARMB still c9_night_15m.png
+SWARMB C2c night 15 m: the wave's middle 15.0 m, nearest 8.6 m, alive 106; wide 9.5 m (80% of it), 15.7 m all; dust puffs 412; far legs 0.00 0.00 0.00 0.00 (its quarter 1)
+SWARMB C2c night fan: share 0.40, tried 21747, side shut 110, off window 0; lanes 0.0 -0.2 0.1 0.0 -0.3 0.2 -0.1 -0.1 0.2 -0.3
+SWARMB still c9_night_10m.png
+SWARMB C2c night 10 m: the wave's middle 10.0 m, nearest 5.0 m, alive 106; wide 7.9 m (80% of it), 14.4 m all; dust puffs 427; far legs 0.00 0.00 0.00 0.00 (its quarter 1)
+SWARMB C2c night fan: share 0.40, tried 17322, side shut 6, off window 0; lanes 0.0 -0.2 0.1 0.0 -0.3 0.2 -0.1 -0.1 0.2 -0.3
+SWARMB still c9_night_05m.png
+SWARMB C2c night 5 m: the wave's middle 5.0 m, nearest 3.0 m, alive 106; wide 9.1 m (80% of it), 12.3 m all; dust puffs 374; far legs 0.00 0.00 0.00 0.00 (its quarter 1)
+SWARMB C2c night fan: share 0.40, tried 56323, side shut 533, off window 0; lanes 0.0 -0.2 0.1 0.0 -0.3 0.2 -0.1 -0.1 0.2 -0.3
+SWARMB ok: C2c night: approach stills taken (7 of 7; 30 m and 15 m needed)
+SWARMB still c5_take_word.png
+SWARMB ok: C3: the take: aimed True, drawn on the HUD "F hold to take the core", taken True after F held 1.2 s; the bag said "" and took 0 in it
+SWARMB still c6_carried.png
+SWARMB ok: C4: the carry: 3 carried pulses, gaps 7.4 9.1 s (slowing toward 20); most chasing at once 15; escaped True at 150 m from the sleeper after 27 s; after: no more pulses (True), chasing 0, the swarm 87 -> 105 m from him (14 alive)
+SWARMB still c7_escaped.png
+SWARMB heard: core_pulse_knock found, core_whine_rise found, ice_crack_big found (unjudged placeholders)
+SWARMB still d1_windup.png
+SWARMB still d2_knocked_down.png
+SWARMB ok: D1: stood still: wound up True (crouched to 1.00, vent glow 1.00), the whine heard True; charged 17.8 m and hit him: health 100 -> 55; knocked down True, thrown 4.0 m, walking share 0.00 while down
+SWARMB ok: D1b: up again after 1.8 s: down False, walking share 1.00 (health reset to 100 first)
+SWARMB ok: D2: side-stepped at 5.5 m/s as it charged: missed True; the charge ran 34.0 m in 2.8 s and turned only 0.0 deg (turn rate 14 deg/s; a man running across at 18 m needs about 17 deg/s)
+SWARMB still d2b_missed.png
+SWARMB D3: wall cells down before it: 40 (mended)
+SWARMB still d3_wall_smashed.png
+SWARMB ok: D3: him behind the wall row: the breaker smashed 1 cell (wall cells broken by the charge 1), stopped at z -13.8 (wall at -16.0), him not hit True; still True
+SWARMB D4: the breaker set 26.0 m ahead of him
+SWARMB still d4_dead.png
+SWARMB ok: D4: walking, 6 of 6 shots hit the shell: health 100 -> 95.2 (armour x0.08); in the wind-up 4 vent hits killed it after 0.8 s of its 2.4 s wind-up (dead True)
+SWARMB heard: breaker_windup found, breaker_hit found, breaker_step found (unjudged placeholders)
+SWARMB ok: E: two sleepers 62 m apart, B lit: B pulses 3, thaw 0.32, leads True; A (unlit) pulses 0, thaw 0.000, leads False; both blocks closed to the flow True True; B spawned 9
+SWARMB ok: FG: charges along a side slope, no crash at under 0.5 m: 8 places, 8 ran, 0 crashed at once, 0 never charged: [-43,61 side rise 0.71 m: ran 3.0 m] [-39,30 side rise 0.94 m: ran 3.0 m] [-39,35 side rise 0.93 m: ran 3.0 m] [-39,40 side rise 0.93 m: ran 3.0 m] [-39,45 side rise 0.94 m: ran 3.0 m] [-39,50 side rise 0.94 m: ran 3.0 m] [-39,55 side rise 0.94 m: ran 3.0 m] [-38,61 side rise 0.93 m: ran 3.0 m]
+SWARMB ok: FT: a 9 cm tree 7 m ahead: smashed 1, crashes 0, it ran on to 8.5 m, the tree is down, 4 pieces of wood lie there
+SWARMB ok: FT: a 14 cm tree 7 m ahead: smashed 1, crashes 0, it ran on to 8.5 m, the tree is down, 6 pieces of wood lie there
+SWARMB ok: FT: a 16 cm tree 7 m ahead: crashed into a tree after 4.8 m, the tree stands
+SWARMB FT measure: held behind that tree 25 s more, it crashed 3 times again
+SWARMB ok: FT: a 32 cm tree 7 m ahead: crashed into a tree after 4.7 m, the tree stands
+SWARMB FT measure: held behind that tree 25 s more, it crashed 3 times again
+SWARMB FT measure: the path window moved 16 m with 30 alive: worst swarm frame 2.5 ms (before 0.6), 4 frames with no way known
+SWARMB FS [Walk, wakes 35 m off: ok: ready True, killed by "the machines tore you down", at the fall Walk hunting False; 3 frames on: lost him True, Walk, swarm chasing 0; hunting or charging while he lay 0 frames; up True, wound up no in 8 s; breaker hits 0, deaths 1]
+SWARMB FS [WindUp, wakes 35 m off: ok: ready True, killed by "the machines tore you down", at the fall Recover hunting False; 3 frames on: lost him True, Walk, swarm chasing 0; hunting or charging while he lay 0 frames; up True, wound up no in 8 s; breaker hits 0, deaths 1]
+SWARMB FS [Charge, wakes 35 m off: ok: ready True, killed by "the machines tore you down", at the fall Recover hunting False; 3 frames on: lost him True, Walk, swarm chasing 0; hunting or charging while he lay 0 frames; up True, wound up no in 8 s; breaker hits 0, deaths 1]
+SWARMB FS [Walk, wakes where he fell: ok: ready True, killed by "the machines tore you down", at the fall Walk hunting False; 3 frames on: lost him True, Walk, swarm chasing 0; hunting or charging while he lay 0 frames; up True, wound up no in 8 s; breaker hits 0, deaths 1]
+SWARMB FS [WindUp, wakes where he fell: ok: ready True, killed by "the machines tore you down", at the fall Recover hunting False; 3 frames on: lost him True, Walk, swarm chasing 0; hunting or charging while he lay 0 frames; up True, wound up no in 8 s; breaker hits 0, deaths 1]
+SWARMB FS [Charge, wakes where he fell: ok: ready True, killed by "the machines tore you down", at the fall Recover hunting False; 3 frames on: lost him True, Walk, swarm chasing 0; hunting or charging while he lay 0 frames; up True, wound up no in 8 s; breaker hits 0, deaths 1]
+SWARMB ok: FS: the swarm kills him with a breaker on him: it drops him in 6 of 6
+SWARMB F: sleepers 62 m apart (B lit, leads True); the wake spot 35 m from A, 35 m from B; health on True
+SWARMB F round 1: killed by the breaker True (cause "a breaker ran you down", breaker alive True); at the fall it lost him True, swarm chasing 0; woke True 35 m from B; the next 14 s: wound up False, hits 0, deaths 1; breaker to the lit fire 30 -> 39 m, from the wake spot 30 m (reach 25), clear False
+SWARMB F round 2: killed by the breaker True (cause "a breaker ran you down", breaker alive True); at the fall it lost him True, swarm chasing 0; woke True 35 m from B; the next 14 s: wound up False, hits 0, deaths 1; breaker to the lit fire 33 -> 36 m, from the wake spot 35 m (reach 25), clear True
+SWARMB F round 3: killed by the breaker True (cause "a breaker ran you down", breaker alive True); at the fall it lost him True, swarm chasing 0; woke True 35 m from B; the next 14 s: wound up False, hits 0, deaths 1; breaker to the lit fire 30 -> 30 m, from the wake spot 35 m (reach 25), clear True
+SWARMB ok: F: three breaker deaths in a row, two sleepers: 3 of 3 clean; lines said after the wakes: 
+SWARMB still f_after_three_deaths.png
+SWARMB ok: X: no exception while it played: 0, of them from the swarm's code 0
+SWARMB DONE: 2 NOT: 2: the rifle (pierce x2, bounce, burst) at two standing in line, 40 health: shots 12, hits 0, went through 0, killed 0 (the first alive, the one behind alive), the first shot hit 0 | again: shots 12, hits 0, went through 0, killed 0 (the first alive, the one behind alive), the first shot hit 0 | 2c: every one seen answers a shot: 200 alive, 96 colliders; of 30 far ones aimed at (beyond the nearest 96, out to 86 m) 13 hit, 2 hit one in front, 15 passed through (81 m: the ray met Chunk 6,1 ground at 106.8, its own box there False none, hit once the boxes are synced False, at the flat (120.03, 0.30, -21.74), 82 m (nothing), 79 m: the ray met Chunk 6,3 ground at 103.4, its ow

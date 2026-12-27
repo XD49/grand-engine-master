@@ -32,7 +32,7 @@ namespace GE.Survival.Loop
         public int Stored, Gathered, CameUp;              // counts for the gate
 
         WoodFireRig rig; LoopRig loop; NightScene ns; ColdBody cold; OneRig one; ItemsRig items; LoopCraft craft; LoopHaul haul;
-        WoodPiece upNext; int upWait; float fDownAt = -1f, qDownAt = -1f; bool fHeld, qHeld; int dipRef0; int deaths0 = -1, restarts0 = -1;
+        WoodPiece upNext; int upWait; float fDownAt = -1f, qDownAt = -1f; bool fHeld, qHeld, fDid; int dipRef0; int deaths0 = -1, restarts0 = -1;
         Vector3 lastAlive; int pickA = -1; bool wasDying;
 
         public bool Ready => Inv != null && rig && rig.Ready && one != null && one.Valley != null && one.Valley.Player != null;
@@ -80,9 +80,37 @@ namespace GE.Survival.Loop
         // F-CLAIM (Lead 12-19, for Coder 4's buried box "hold F to dig"): an aimed object sets this; while it returns true, tap F
         // and hold-F (gather all, dip) do nothing here, so the object owns F
         public static System.Func<bool> FClaimed;
+        // CORE-F-1 (Lead 12-27): the core he aims at within reach owns F: no bag, ammo case or soldier answers the same hold. Beside FClaimed,
+        // not in its chain (the chain's owners put back what they found, so a claim hooked in later could be lost)
+        public static System.Func<bool> CoreClaim { get => GE.Survival.Core.FKey.CoreClaim; set => GE.Survival.Core.FKey.CoreClaim = value; } public static bool CoreOwnsF => GE.Survival.Core.FKey.CoreOwns; // CORE-F-1c: the rule itself lives in Core/FKey, so the building frame can ask it too
+        // CORE-F-1b (Lead 12-27): the thing under the crosshair wins over the core. What he can take or use besides the bag's own things (ammo case,
+        // box, a place to search, a soldier) answers here: is it in his reach, with the aim line passing this near it (pad, m)?
+        public static List<System.Func<Ray, float, bool>> CrossHas => GE.Survival.Core.FKey.CrossHas;
+        public static bool Passes(Ray ray, Vector3 at, float within) => GE.Survival.Core.FKey.Passes(ray, at, within);
+        public bool UnderCross(Ray ray, float pad, out string what)
+        {
+            what = ""; if (!Ready) return false;
+            var a = rig.Aimed;
+            if (a != null && rig.Dragged == null && (OneHand(a, out _) && Inv.HasRoom(IdOf(a)) || rig.CanTake(a, out _)))
+            {
+                WoodFire.Closest(ray.origin, ray.GetPoint(14f), a.A, a.B, out var c1, out var c2);
+                if (Vector3.Distance(c1, c2) <= WoodFireRig.VisR(a) + pad) { what = a.Name; return true; }
+            }
+            var it = ItemAimed(out _);
+            if (it) { var row = items.Table.rows[it.Row]; if (Inv.HasRoom(InvId(row)) && Passes(ray, it.transform.position, Mathf.Max(row.size.x, row.size.y, row.size.z) * 0.5f + pad)) { what = InvId(row); return true; } }
+            if (BundleAimed(out var b) && Passes(ray, b.Go.position, 0.2f + pad)) { what = "the bundle"; return true; }
+            if (rig.DipAimed) { what = "the fire, for the stick in his hand"; return true; }
+            if (craft && craft.BenchOnCrosshair(out _)) { what = "the bench"; return true; }
+            if (craft && craft.PlacingBench) { what = "the bench he is setting down"; return true; } // F sets it, wherever he looks
+            if (haul && haul.SledgeOnCross(ray, pad)) { what = "the sledge"; return true; }
+            foreach (var f in CrossHas) if (f(ray, pad)) { what = "a case, a box, a place to search, a soldier or a building frame"; return true; }
+            return false;
+        }
+        public static readonly List<System.Func<bool>> HoldAnswers = new List<System.Func<bool>>(); static bool HoldAnswered() { foreach (var f in HoldAnswers) if (f()) return true; return false; } // BOX-WORD-1 (Lead 12-27): something in reach answers a held F by itself (the sleeper's ammo box, a frozen soldier): the bag does not say "nothing under the crosshair" before it
+        public static int FActedFrame { get => GE.Survival.Core.FKey.ActedFrame; set => GE.Survival.Core.FKey.ActedFrame = value; } // the last frame a hold or press of F did something (bag, rifle, case, soldier): that same hold never goes on to the core
         public static bool DigitsTaken; // GUN-PLAY-2: set by LoopGun (GunPlay): the number keys pick the weapon frame, not the bar
         public static bool WoodRules; // BUILD-PLAY-1: the director's wood rules on (LoopRig.buildPlayRules: the playground first, then Survival_Loop)
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; } // AUDIT-STATICS-1: Play starts without a domain reload
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; HoldAnswers.Clear(); } // AUDIT-STATICS-1: Play starts without a domain reload
         public static string IdOf(WoodPiece p) => WoodRules && p.Kind == "twig" ? "kindling" : p.Kind; // BUILD-PLAY-1: kindling by name (the piece stays a "twig" to the fire)
 
         // ---------------- keys ----------------
@@ -90,9 +118,10 @@ namespace GE.Survival.Loop
         {
             var kb = Keyboard.current; if (kb == null) return;
             // F: tap = one into the inventory, hold = all of that kind in reach
-            if (FClaimed != null && FClaimed()) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
-            else if (kb.fKey.wasPressedThisFrame) { fDownAt = Time.time; fHeld = false; }
-            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; if (!(rig.Live != null && rig.DipStart()) && !(rig.Live != null && rig.DipRefused > dipRef0)) GatherAll(); dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
+            if (CoreOwnsF || (FClaimed != null && FClaimed())) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
+            else if (kb.fKey.wasPressedThisFrame && FActedFrame != Time.frameCount) { fDownAt = Time.time; fHeld = false; } // a press that just did something (a building frame filled) does nothing more in the bag
+            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; fDid = rig.Live != null && rig.DipStart(); if (!fDid && !(rig.Live != null && rig.DipRefused > dipRef0)) fDid = GatherAll() > 0; dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
+            if (!kb.fKey.isPressed) fDid = false; if (fDid) FActedFrame = Time.frameCount; // it dips or took something (a hold that did nothing still goes on to the core)
             if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fHeld) TapF(); fDownAt = -1f; rig.DipStop(); }
             // Q: tap one down, hold the armful (the fire rig's own timing)
             if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }
@@ -206,7 +235,7 @@ namespace GE.Survival.Loop
                 foreach (var t in items.InReach(body, id, settings.gatherReachM)) { if (!Inv.HasRoom(id)) break; if (StoreItem(t, quiet: true)) n++; }
                 Say(n > 0 ? $"took {n} {id}" : "nothing to take"); Gathered += n; return n;
             }
-            if (a == null) { Say("nothing under the crosshair"); return 0; }
+            if (a == null) { if (!HoldAnswered()) Say("nothing under the crosshair"); return 0; }
             if (!OneHand(a, out var why)) { Say(why); return 0; }
             string kind = a.Kind; var me = Flat2(one.Valley.Player.transform.position);
             var all = new List<WoodPiece>();
