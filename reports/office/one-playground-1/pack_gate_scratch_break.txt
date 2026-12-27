@@ -1,0 +1,25 @@
+PACK-GATE-1: the one playground's pack (the world's), headless, Survival_Playground made by the scene builder; world rigs in
+== the one pack ==
+   ok   one world pack, ready (10 on the bar, 40 places)
+   FAIL the playground's own pack is there but stood down and not drawn (on True, drawn True)
+   ok   the one HUD draws it (OldHud off: the world pack's own canvas stays off)
+   ok   closed, hands empty at the start (place -1, 18 things in it)
+== the bar keys (the test panel off) ==
+   ok   1 picks the bar's first place, no lane jump (place 0, lane 39 -> 39)
+   ok   1 again: hands empty (place -1)
+   ok   the test panel on (F12): 6 is still the bar's sixth place, no lane jump (lanes are [ ] and Home) (place 5, lane 39 -> 39)
+== Tab ==
+   ok   Tab opens it and frees the mouse (open True, cursor None)
+   ok   W still held with it open: he stands (walked 1.23 m before, moved 0.000 m since)
+   ok   Tab closes it and he walks on (0.82 m)
+   MARK Esc closes it too (open True) [the world's pack closes by Tab only; the old pack took Esc too]
+== take, hand, put down (the take by code: F takes what the crosshair is on, and aiming at a pile is not done here) ==
+   ok   a stick into the pack (FORCED: Store by code): 1 in it, none lost or doubled (133 of 133) 'stick into the inventory (1)'
+   ok   its bar key (4) puts it in his hand (place 3, in the hand stick)
+   ok   Q puts it down: 0 in the pack, 133 lying (was 132), none lost or doubled (133 of 133) 'stick in the hand (1)'
+== moving things in the pack (the clicks by code: a real click needs the pack drawn) ==
+   ok   a click on its place, a click on an empty one: it moves (FORCED: Click by code) (4 -> 11)
+
+PACK GATE (one playground) FAILED: 1 red
+   RED  the playground's own pack is there but stood down and not drawn (on True, drawn True)
+   MARKED (not red) Esc closes it too (open True) [the world's pack closes by Tab only; the old pack took Esc too]

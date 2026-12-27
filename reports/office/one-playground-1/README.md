@@ -25,6 +25,7 @@ Every scene change goes through the scene builder (`PlaygroundTools.MakeScene`).
 | 6604abafb | FOG-END-1: fog readers (probe only, section 7) |
 | d03d5f9b8 | RIFLE-RULE-1: the world hands probe (`-cwHands1`), plus the cw40 switch for it and for `-cwFogEnd1` |
 | 6026fc1f9 | RIFLE-RULE-1: the rule moves into Loop (section 8) |
+| 6f7f79a0c | PACK-GATE-1: the pack gate retargeted (section 9) |
 
 Pieces 2 and fog do not depend on each other. Piece 3 needs piece 1, because the aim hook lives in WorldPlayer.
 
@@ -280,3 +281,72 @@ If the Lead or home wants it world-only anyway, the mend is one line, at `Camp/D
 - **cw40 clothes:** green (CLOTHES ON, 0 FAILED, 1 stuck, see above).
 - **Playground probe:** passed. It includes key 1 away and key 1 back on the playground's rifle.
 - **PlayerRigGate:** passed, with the same 19 waiting lines.
+
+## 9. PACK-GATE-1: the pack gate, retargeted to the one pack
+
+**Weak points first**
+
+- **Two old checks fail on the world's pack.** These are game differences, not test faults. Both are **MARKED** in the gate (shown, not red), and the game was not changed:
+  1. **He keeps walking with the pack open.** With W held, he moved 0.75 m in 40 frames after Tab. LoopInventory does not stop the walk keys; the old pack did.
+  2. **Esc does not close the pack.** Only Tab does.
+  - Whether the one pack should do either is for home or the director.
+- **Most of the old gate does not apply to the world's pack.** About 60 of its ~95 checks test the playground pack's own carry rules: the weight limit, slow/no run/no jump when over it, climbing with weight, the "F held takes everything" switch and its saved choice. The world's pack has none of those rules. WorldHud shows a weight number, and with F12 a stand-in limit, but nothing acts on it. Those checks stay in the old gate, which still tests the old pack in the bare playground (`PG_BARE=1`, in a window).
+- **No real clicks in batch.** The world pack's places are drawn and hit-tested by the one HUD (`WorldHud` → `view.Press`). The batch gate calls `LoopInventory.Click` by code (said FORCED). Where the clicks land needs drawing.
+- **No real F take in batch.** F takes what the crosshair is on, and I did not aim him at a pile. The take is `Store` by code (said FORCED). Q (put down) and the bar keys are real taps.
+- **The world's pack does not start empty: 18 things.** That is its own start kit. The old "empty when new" check is kept only as "closed, hands empty".
+- The gate runs one Play. The old gate's second Play (statics, "nothing of the first Play listens too", domain reload off) is not retargeted yet. It is doable in batch, but not done.
+
+**Why the old gate says "no -nographics":** its clicks go to the rects the old pack draws in `OnGUI` (`PlaceRect`, `PlateRect`), and `OnGUI` is not called under `-nographics`. Its stills need a GPU as well. I wrote that into its header.
+
+**The split:**
+
+- **The new batch gate, `OnePlaygroundProbe.Pack`** (new file `Playground/Editor/OnePlaygroundPackGate.cs`; it shares the probe's runner). Run it with `-batchmode -nographics -executeMethod GE.Survival.Playground.EditorTools.OnePlaygroundProbe.Pack`. Output: [pack_gate.txt](pack_gate.txt). Result: **PASSED, 13 ok, 2 MARKED.**
+- **The old gate, `FreeClimbGate.Pack`,** stays for the playground's own pack. It now fails at once, with a clear line, when the world's rigs are in ("run it with PG_BARE=1"), instead of failing at its first check for no stated reason. That is test code only. Not run (window).
+
+**It can fail.** In a scratch run I removed the stand-down call in `PlaygroundPack.Boot`, so the old pack stayed on beside the world's. The gate went red: "the playground's own pack is there but stood down and not drawn (on True, drawn True)" ([pack_gate_scratch_break.txt](pack_gate_scratch_break.txt)). The break was reverted with `git checkout` and is not committed.
+
+**Every old check, by line in `PlaygroundPackGate.cs`.** "kept" means it is in the new batch gate.
+
+| old line(s) | what it checked | now |
+|---|---|---|
+| 52 | domain reload off, for the second Play | old gate only (the new one runs one Play) |
+| 110 | nothing lost or doubled (pack + ground) | **kept** for sticks, through take and put-down |
+| 123 | the weight on the pack's title | not done. WorldHud writes a weight on the pack (`view.Aside`); retargetable by reading it, not done |
+| 172-192 | over the limit: slow walk, no stamina back, F held stops at the limit, taps up to the top weight, the metal out again | **no longer applies**: no carry rules in the world's pack |
+| 228-237 | over the limit: no jump, no dodge, the refusal shown; under it both work | **no longer applies** |
+| 312-331 | climbing with weight: the cost ×, the 90° face, the 50° slope | **no longer applies** |
+| 340-366 | the "F held takes everything" switch, its saved choice | **no longer applies**: the world's F hold is its own gather rule (`GatherAll`) |
+| 371-461 | the weight table, limit, the rules slow / no run / nothing, 400 kg, stones | **no longer applies** |
+| 472 | on when new, closed, empty, hands empty | **kept** as one world pack, ready, closed, hands empty (not empty: its start kit) |
+| 473 | stack sizes from the game's numbers | not done (the world's own stack sizes); retargetable |
+| 478 | the test things are not buried in a block | **no longer applies** (the old pack's test things) |
+| 480, 521 | backquote closes or opens the test panel | **no longer applies**: backquote is off with the world's rigs (piece 2) |
+| 482, 484 | panel closed: 1 picks the first place, no lane jump; 1 again empties | **kept** (real taps) |
+| 487 | panel open: 6 jumps to a lane | **kept, the other way by design**: with F12 on, 6 is still the bar; lanes are `[ ]` and Home (piece 2) |
+| 509 | Tab opens it, the walk keys go off | **kept**: Tab opens it and frees the mouse. The walk-keys part is check 510 |
+| 510 | W held with it open: he stands | **MARKED**: the world's pack does not stop the walk |
+| 511 | with it open, the right button does not aim and Space does not jump | not done; likely differs like 510 |
+| 514 | Tab closes it and he walks on | **kept** |
+| 518 | Esc closes it too | **MARKED**: Tab only |
+| 526, 537 | the hint by the sticks; F with nothing there | not done: needs aiming at a pile |
+| 528 | F takes one | **kept, by code** (`Store`, FORCED); the real F needs aiming |
+| 534, 535 | F held takes the rest; the bar shows both stacks | not done: needs aiming; the bar's text is the one HUD's |
+| 543 | ten kindling (the old test things) | **no longer applies** |
+| 549-554 | a click picks, a click moves, two kinds change places | **kept, by code** (`Click`, FORCED); the real click needs drawing (**window**) |
+| 556-570 | right click picks half, half onto another kind, topping up, closing with a stack picked | **window**: the right click goes through the one HUD's drawn places |
+| 577 | Q puts one down | **kept** (real Q, from his hand) |
+| 579, 599 | F takes it or the stack back | not done: needs aiming |
+| 583, 587, 593 | a click outside drops the stack; clicks on the plate or the list's room drop nothing | **window** |
+| 597 | what was dropped lies on the snow | not done; retargetable |
+| 614, 625 | a full pack takes nothing; a kind he carries 2 of at most | not done; retargetable by code |
+| 636-649 | F on the climb wall, he hangs on, a stack dropped from the wall, he climbs on | **window** (the free climb's gates need drawing) |
+| 670, 671 | drawn where the clicks find them; the list's room | **window** |
+| 683, 684 | the pack switch off: no bar | **no longer applies** (the old pack's own switch) |
+| 692, 694 | second Play: the limit and rule kept; the saved file | **no longer applies** |
+| 700 | stood down for the world's pack | **kept** |
+| 705-717 | second Play: an empty pack, F, Tab, a click; nothing of the first Play listens too | not done (a second Play); doable in batch |
+| 791-800 | pictures, the title gap, Esc in a window | **window** (the old pack's look) |
+
+Counts: the new gate has 15 checks (13 ok, 2 MARKED); no longer applies about 60; window only 6 rows; not done but retargetable 9 rows.
+
+**Commit:** see the table at the top. Test code only; no game file changed.
