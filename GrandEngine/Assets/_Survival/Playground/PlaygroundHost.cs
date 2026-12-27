@@ -56,7 +56,7 @@ namespace GE.Survival.Playground
             var rs = PlayerRigSettings.Load();
             if (!rs) { Debug.LogError("PlaygroundHost: no PlayerRigSettings asset (menu Survival > Player Rig)"); enabled = false; return; }
             if (mix && mix != rs.mix) Debug.LogError("PlaygroundHost: the scene names another body than the player's settings; the player's settings are used");
-            Rig = PlayerRig.Build(gameObject, rs, 1500f);
+            Rig = GE.Survival.Loop.WorldPlayer.Build(gameObject, this, rs, 1500f); // ONE-PLAYGROUND-1 piece 1: the world's body maker
             var look = new GameObject("Look").AddComponent<SurvivalLook>(); look.transform.SetParent(transform, false);
             look.Settings = JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(Look)); look.Cam = Rig.Cam.Cam; look.Sun = SurvivalLook.MakeSun(look.transform); look.Apply();
 
