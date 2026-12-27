@@ -23,9 +23,9 @@ Read this first; it corrects round 2 below.
 | 1 | 1 of 8 (0 deg) | 1 of 8 (0 deg) | turn 0: over a quarter covered 2.53 s before, 1.68 s after; **the most covered at once 0.39 before, 0.41 after**; his body in the frame at the least 0.50 both |
 | 2 | 5 of 8 (0, 180, 225, 270, 315) | 4 of 8 (0, 180, 225, 315) | 270 deg: 0.96 covered and he hidden before; after nothing covered, **but half of his points at the least in the frame, right on the limit, so not "clean"**. 315 deg: 0.63 covered and he hidden before; after none of his body in the frame for 2.50 s |
 | 3 | 4 of 8 (45, 90, 135, 180) | 4 of 8, the same turns | numbers within 0.07 |
-| 4 | 6 of 8 (0, 45, 90, 135, 225, 315) | 6 of 8, the same turns | **45 and 90 deg: 0.97 and 0.67 covered and he hidden for 2.51 s before; 0.46 and 0.48 covered and he in the frame after.** Still over the limit, but better. H2: 3 of 8 turns before (the longest 2.51 s), 1 of 8 after (1.59 s) |
+| 4 | 6 of 8 (0, 45, 90, 135, 225, 315) | 6 of 8, the same turns | The wall at turn 0 is old: 1.61 s with the mend off, 1.59 s with it on. **45 and 90 deg: 0.97 and 0.67 covered and he hidden for 2.51 s before; 0.46 and 0.48 covered and he in the frame after.** Still over the limit, but better. H2: 3 of 8 turns before (the longest 2.51 s), 1 of 8 after (1.59 s) |
 
-So the mend makes no turn worse by these two tests on four seeds, one run each, and it makes seed 4 at 45 and 90 deg and seed 2 at 270 deg better. The bad pictures that stay (turn 0 on seeds 1, 2, 4; seed 3 at 45 to 180 deg; 315 deg on seeds 2 and 4) are there with and without the mend.
+**Corrected (the Checker's note on round 3): one turn does change for the worse by test (b).** On seed 2 at 315 deg his body inside the frame goes from 0.94 to 0.00 for 2.50 s, so test (b) goes from ok to red; test (a) goes from red to ok in the same turn. He was hidden before, so he is not seen either way. In every other turn the mend makes nothing worse by these two tests (four seeds, one run each), and it makes seed 4 at 45 and 90 deg and seed 2 at 270 deg better. The bad pictures that stay (turn 0 on seeds 1, 2, 4; seed 3 at 45 to 180 deg; 315 deg on seeds 2 and 4) are there with and without the mend.
 
 - The dark shape on seed 3 at 135 deg may be his own shoulder and hand (the Checker: one of his 16 points is in the frame there). I did not prove it.
 
