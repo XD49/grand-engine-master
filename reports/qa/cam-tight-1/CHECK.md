@@ -1,4 +1,34 @@
-# Check: CAM-TIGHT-1, fourth pass, the split measure and the doorway mend (Coder 5)
+# Check: CAM-TIGHT-1, the director's card and the roof cap (Coder 5)
+
+**The code mend: PASS. The card: PASS WITH NOTES, four lines of text to mend before it goes to the director. No new run or picture is needed.**
+
+Checked at `5133aee67`, 27 December, park read to add 551. I read the card, the code change and the two rerun line files, and opened all five card pictures. I ran no Unity. It is merged into nothing.
+
+**The card, to mend**
+
+1. **The room numbers are the easier ones.** 38 and 22 of 56 are under a roof FORCED to 2.36 m. The page calls 1.88 m the game's own rule. There it is 56 and 32 of 56. The card gives neither the roof height nor the second pair.
+2. **"The camera keeps 1.3 m off him" and "out of it for 6 s" are true in the two huts only.** In the narrow room the mended camera comes to 0.97 m. The walls there cover over a quarter of the picture for 2.47 s, play camera 2.44 s, so that part is not better.
+3. **"His head is no longer cut by the top edge" is too wide.** On the walk shown (small hut, in) it is still out of the frame for 0.27 s, play camera 0.46 s. The stills in `card_3_doorway.jpg` do not show this gain. In walking out at 1.5 s the mended camera is closer to him than the play camera.
+4. **What was forced is not written.** The clock was set to 13:00 in the room and doorway stills. The climbing gear was forced on. The room's roof was set to a free height. The rule is that anything forced is written on the still or beside it.
+
+**What holds**
+
+- The eased lift is now cut at the roof and at anything over the camera, in every frame. That answers my note.
+- The rerun walks match the page, with one small slip: the first leg's world cover differs by 0.08 s, not 0.05 s.
+- The other card numbers match the run lines: hull 20 and 9 of 32, about 0.5 m in the doorway, 0.20 against 0.05 ms.
+- The page's wrong sentence about his head is mended.
+
+**Not proved**
+
+- The 1.49 m camera move in one frame on the first leg of each walk-only run. It was there before the cap too. Coder 5 reads it as the probe setting him down. No run shows that.
+- The card's pictures are from before the cap. The rerun walks hardly differ, so I do not count this against them.
+- The overhang climb gate with this camera. The Lead ruled: only after the director's yes, before any join.
+
+---
+
+## Older check
+
+### Check: CAM-TIGHT-1, fourth pass, the split measure and the doorway mend (Coder 5)
 
 **PASS WITH NOTES as a proposal for the director's card. The page's tables match the run lines. The doorway is half mended, and the page says so. One sentence in the "better" part is wrong.**
 
