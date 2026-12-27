@@ -740,7 +740,7 @@ namespace GE.Survival.CrashWatch
             if (ten && one && one.Snow && one.Snow.Weather != null && T && T.Player)
             { // WARMTH-SWING-1 (Lead 12-28, logging only): every number the felt number is made of, where he stands
                 var rd = one.Snow.Now; if (!feltWs) feltWs = FindAnyObjectByType<GE.Survival.Camp.WindShelter>(); var wk = T.Player.GetComponent<Core.Walker>(); var pp = T.Player.transform.position;
-                Debug.Log($"CW felt log (clock {clock:0}): he at ({pp.x:0.0}, {pp.z:0.0}) feels {rd.FeltC:0.0} C = air {rd.AirC:0.0} - wind chill {rd.ChillC:0.0} + fire heat {rd.HeatC:0.0} + clothes {rd.ClothesC:0.0} - wet {rd.WetC:0.0}; the weather's open wind {one.Snow.Weather.WindMs:0.0} m/s (its own added part {one.Snow.Weather.WindAdd:0.0}), the zone's night wind now {ZoneWindNow:0.0} m/s (zone share {ZoneShare:0.00}, on {ZoneWindOn}), the wind at his body {rd.WindMs:0.0} m/s, his shelter {rd.Shelter:0.00}; the fire heat's share kept in the wind {(feltWs ? feltWs.KeepNow : -1f):0.00}{(feltWs && feltWs.RawHeat(pp + Vector3.up * 1.2f) is float raw ? $" (before the wind {raw:0.0} C)" : "")}; wet {(wk ? wk.Wet : 0f):0.00}; phase {(ns ? ns.Phase : "?")}; frames since the last row: mean {(frameN > 0 ? frameSum / frameN * 1000f : 0f):0.0} ms, worst {frameWorst * 1000f:0} ms, {frameN} frames");
+                Debug.Log($"CW felt log (clock {clock:0}): he at ({pp.x:0.0}, {pp.z:0.0}) feels {rd.FeltC:0.0} C = air {rd.AirC:0.0} - wind chill {rd.ChillC:0.0} + fire heat {rd.HeatC:0.0} + clothes {rd.ClothesC:0.0} - wet {rd.WetC:0.0}; the weather's open wind {one.Snow.Weather.WindMs:0.0} m/s (its own added part {one.Snow.Weather.WindAdd:0.0}), the zone's night wind now {ZoneWindNow:0.0} m/s (zone share {ZoneShare:0.00}, on {ZoneWindOn}), the wind at his body {rd.WindMs:0.0} m/s, his shelter {rd.Shelter:0.00}; the fire heat's share kept in the wind {(feltWs ? feltWs.KeepNow : -1f):0.00}{(feltWs && feltWs.RawHeat(pp + Vector3.up * 1.2f) is float raw ? $" (before the wind {raw:0.0} C)" : "")}; wet {(wk ? wk.Wet : 0f):0.00}; phase {(ns ? ns.Phase : "?")}; frames since the last row: mean {(frameN > 0 ? frameSum / frameN * 1000f : 0f):0.0} ms, worst {frameWorst * 1000f:0} ms, {frameN} frames; {SeenLine(pp)}");
                 frameSum = frameWorst = 0f; frameN = 0;
             }
             foreach (var p in hearth.Keys) if (!fedLog.ContainsKey(p)) { if (HullFireWood.Contains(p)) { fedLog[p] = float.MaxValue; continue; } fedLog[p] = Time.time; string fn = FireNameOf(p.Mid); FireRead(p.Mid, out int fs, out float fk); Debug.Log($"CW fire log (clock {clock:0}): FED the {p.Name}, {p.Cm:0.0} cm x {p.Len:0.00} m, water {p.Wet * 100f:0} % of its wood, {(p.AnyHot ? "already hot" : "cold")}, at ({p.Mid.x:0.0}, {p.Mid.z:0.0}), {Flat(p.Mid - HullFireAt).magnitude:0.0} m from the hull fire's place; laid on: {fn}, which then had {(fs == 2 ? "FLAMES" : fs == 1 ? "EMBERS only" : "NOTHING HOT")} ({fk:0.0} kW with this piece)"); }
@@ -807,6 +807,24 @@ namespace GE.Survival.CrashWatch
             }
         }
         bool probeEase;
+        // SLOW-SPOT-1 (logging only): what was there when the frames fell. Lamps, flakes, robots, the nearest fire, and the memory (Windows' own count of free memory, and what Unity holds)
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct MemStat { public uint len, load; public ulong totalPhys, availPhys, totalPage, availPage, totalVirt, availVirt, availExt; }
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref MemStat m);
+        FireLampShadows seenFls; GE.Survival.Swarm.SwarmRig seenSwarm;
+        string SeenLine(Vector3 pp)
+        {
+            try
+            {
+                if (!seenFls) seenFls = FindAnyObjectByType<FireLampShadows>(); if (!seenSwarm) seenSwarm = FindAnyObjectByType<GE.Survival.Swarm.SwarmRig>();
+                int lit = 0, near = 0; foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.enabled && l.intensity > 0.01f) { lit++; if ((l.transform.position - pp).magnitude < l.range + 20f) near++; }
+                int flakes = 0; foreach (var ps in flakeRoofDone) if (ps) flakes += ps.particleCount;
+                int nf = -1; float nd = 1e9f; for (int i = 0; i < FirePoints.Count; i++) { float d = Flat(FirePoints[i] - pp).magnitude; if (d < nd) { nd = d; nf = i; } }
+                float kw = 0f; if (nf >= 0 && fire) foreach (var g in fire.W.Groups) if (Flat(g.At - FirePoints[nf]).magnitude < 2f) kw += g.Kw;
+                string mem = "free memory not read"; if (Application.platform == RuntimePlatform.WindowsEditor || Application.platform == RuntimePlatform.WindowsPlayer) { var m = new MemStat { len = 64 }; if (GlobalMemoryStatusEx(ref m)) mem = $"free memory {m.availPhys / 1073741824.0:0.00} GB of {m.totalPhys / 1073741824.0:0.0} GB ({m.load} % in use)"; }
+                return $"seen: lights lit {lit} ({near} in reach of him), fire lamps {(seenFls ? seenFls.Lamps : -1)}, casting shadows {(seenFls ? seenFls.Shadowed : -1)}; flakes alive {flakes}; robots alive {(seenSwarm ? seenSwarm.Alive : -1)}, dead or gone {(seenSwarm ? seenSwarm.Count - seenSwarm.Alive : -1)}; nearest fire {(nf >= 0 ? $"{FireName(nf)} {nd:0.0} m, {kw:0.0} kW" : "none")}; {mem}, Unity holds {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1073741824.0:0.00} GB, graphics {UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / 1073741824.0:0.00} GB";
+            }
+            catch (System.Exception e) { return "seen: not read (" + e.GetType().Name + ")"; }
+        }
         // probe only (never in play; -cwSlowSpot, with the night probe holding him between F3 and F5): SLOW-SPOT-1's measure. From 205 s of play (his slow spot was clock 1453 to 1474) four states are held 12 s each,
         // three rounds: plain, the flakes' solid test off, the fire lamps' shadows off, both off. Mean and worst frame ms of each, the first 2 s of a state left out
         public static bool SlowSpotDone; public static Vector3 SlowSpotAt; public static float SlowSpotYaw;
