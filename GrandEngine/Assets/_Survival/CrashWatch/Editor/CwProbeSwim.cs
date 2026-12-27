@@ -21,7 +21,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool CwSwim => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSwim") >= 0;
         static bool CwSwimB => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSwimB") >= 0;
         static bool SwimOff => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSwimOff") >= 0;
-        static int underIceSw, underSw, camUnderSw, framesSw, swamSw; static int keyLost, spaceSw; static bool spaceOkSw; static float headLowSw, camLowSw, deepSw, fastSw; static bool watchSw; static float hangSw, hangMaxSw; static Vector3 hangAtSw; // the longest he stood, grounded or held, over water deep enough to swim in and too high in it
+        static float stamSw = 999f, stam0Sw; static int underIceSw, underSw, camUnderSw, framesSw, swamSw; static int keyLost, spaceSw; static bool spaceOkSw; static float headLowSw, camLowSw, deepSw, fastSw; static bool watchSw; static float hangSw, hangMaxSw; static Vector3 hangAtSw; // the longest he stood, grounded or held, over water deep enough to swim in and too high in it
         static GroundData GSw => T.Ground;
 
         static void LookSw()
@@ -29,13 +29,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (!watchSw || !T || !T.Player) return; var w = T.Player; if (SwimOff) w.CanSwim = false; var p = w.transform.position; var g = GSw; framesSw++;
             { float d0 = g.WaterDepth(p.x, p.z), fl = WaterSettings.Live.swimFrom * w.Settings.height; bool h = !SwimOff && d0 >= fl && g.WaterLevel(p.x, p.z, out float l0) && p.y > l0 - fl + 0.15f && p.y < l0 - 0.05f && (w.Grounded || w.Swimming) && !MoveAct.Busy; hangSw = h ? hangSw + Time.deltaTime : 0f; if (hangSw > hangMaxSw) { hangMaxSw = hangSw; hangAtSw = p; } }
             float d = g.WaterDepth(p.x, p.z); if (w.Swimming) { swamSw++; fastSw = Mathf.Max(fastSw, w.Speed); }
-            if (d > 0f && g.WaterLevel(p.x, p.z, out float lv)) { deepSw = Mathf.Max(deepSw, d); float over = p.y + w.Settings.height - lv; headLowSw = Mathf.Min(headLowSw, over); if (over < 0f) underSw++; }
+            if (d > 0f && g.WaterLevel(p.x, p.z, out float lv)) { deepSw = Mathf.Max(deepSw, d); stamSw = Mathf.Min(stamSw, WorldPlayer.I.Rig.Body.Stamina); float over = p.y + w.Settings.height - lv; headLowSw = Mathf.Min(headLowSw, over); if (over < 0f) underSw++; }
             // under the ice: ice that carries over him, his feet well below its top, and no climb out going on
             { g.Nearest(p.x, p.z, out int ni, out int nj); if (d < 0.02f && g.HasWater(ni, nj) && g.IceAt(ni, nj) >= GroundData.MinWalkIce && p.y < g.WaterAt(ni, nj) - 0.3f && !MoveAct.Busy) underIceSw++; }
             var c = Cam(); if (c) { var q = c.transform.position; if (g.WaterDepth(q.x, q.z) > 0f && g.WaterLevel(q.x, q.z, out float lc)) { camLowSw = Mathf.Min(camLowSw, q.y - lc); if (q.y < lc) camUnderSw++; } }
         }
-        static void ZeroSw() { underIceSw = underSw = camUnderSw = framesSw = swamSw = 0; headLowSw = camLowSw = 99f; deepSw = fastSw = hangSw = hangMaxSw = 0f; }
-        static string SeenSw() => $"{framesSw} frames, {swamSw} swimming (fastest {fastSw:0.00} m/s), deepest {deepSw:0.00} m; his head at the lowest {(headLowSw > 98f ? "-" : headLowSw.ToString("0.00"))} m over the water, under it in {underSw} frames; the camera at the lowest {(camLowSw > 98f ? "-" : camLowSw.ToString("0.00"))} m over it, under it in {camUnderSw}; under the ice in {underIceSw}; held too high over deep water for {hangMaxSw:0.00} s at the longest{(hangMaxSw > 0.3f ? $" at ({hangAtSw.x:0.0}, {hangAtSw.z:0.0})" : "")}";
+        static void ZeroSw() { stamSw = 999f; stam0Sw = WorldPlayer.I ? WorldPlayer.I.Rig.Body.Stamina : 0f; underIceSw = underSw = camUnderSw = framesSw = swamSw = 0; headLowSw = camLowSw = 99f; deepSw = fastSw = hangSw = hangMaxSw = 0f; }
+        static string SeenSw() => $"{framesSw} frames, {swamSw} swimming (fastest {fastSw:0.00} m/s), deepest {deepSw:0.00} m; his head at the lowest {(headLowSw > 98f ? "-" : headLowSw.ToString("0.00"))} m over the water, under it in {underSw} frames; the camera at the lowest {(camLowSw > 98f ? "-" : camLowSw.ToString("0.00"))} m over it, under it in {camUnderSw}; under the ice in {underIceSw}; held too high over deep water for {hangMaxSw:0.00} s at the longest{(hangMaxSw > 0.3f ? $" at ({hangAtSw.x:0.0}, {hangAtSw.z:0.0})" : "")}; strength {stam0Sw:0} at the start, {(stamSw > 998f ? "-" : stamSw.ToString("0"))} at the lowest in water";
         // he swims AND his feet are at the swimming depth: not hanging on something under the water
         static bool DeepSw() { var w = T.Player; return w.Swimming && Mathf.Abs(w.SwimLevel - w.transform.position.y - WaterSettings.Live.swimFrom * w.Settings.height) < 0.1f; }
         static string FeetSw() => T.Player.Swimming ? $"feet {T.Player.SwimLevel - T.Player.transform.position.y:0.00} m under the surface" : "not swimming";
@@ -68,7 +68,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             watchSw = false; { var ma = T.Player.GetComponent<GE.Survival.Move.MoveAct>(); float tb = Time.time; while (ma && ma.Now != GE.Survival.Move.MoveAct.Act.None && Time.time - tb < 3f) yield return null; } // a climb still going would carry him on from here
             for (int i = 0; i < 90 && !GSw.Contains(at.x, at.z); i++) { T.Player.Place(at, 0f); if (cb30) cb30.Health = 100f; yield return null; } // far away: the land under it has to come first
-            T.Player.Place(at, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg); if (cb30) { cb30.Warmth = 100f; } yield return Seconds(1.0f);
+            T.Player.Place(at, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg); if (cb30) { cb30.Warmth = 100f; } WorldPlayer.I.Rig.Body.Stamina = 100f; yield return Seconds(1.0f);
             for (int i = 0; i < 90; i++) { if (Aim30(cam, T.Player.transform.position + face * 20f + Vector3.up, 4f)) break; yield return null; }
             ZeroSw(); watchSw = true;
         }
@@ -102,7 +102,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(wp && wp.Rig && wp.Rig.Mix && act && cb30 && CrashWatchSleepers.Made.Count > 0, "the world, his body and the sleepers are up"); if (fails22 > 0) { Done(1); yield break; }
             pw0 = set.patrolAfterWakeS; pa0 = set.patrolAfterAxeS; r.S.patrolAfterWakeS = r.S.patrolAfterAxeS = 1e7f; Say("  FORCED: no patrol comes in this run (one killed him in the water in run a3)");
             var ws = WaterSettings.Live; Say($"  the numbers (WaterSettings): knee {ws.knee}, swim from {ws.swimFrom}, stand from {ws.standFrom} of his height {T.Player.Settings.height} m; {ws.swimMs} m/s; out: {ws.outReachM} m near, {ws.outHighM} m high, {ws.outHoldS} s");
-            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Say("  FORCED: the clock at 12:00; FORCED: every start place; FORCED: warmth back to 100 at every start (never held); FORCED: 30 frames a game second, so all seconds here are game time; health is never held");
+            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Say("  FORCED: the clock at 12:00; FORCED: every start place; FORCED: warmth and strength back to 100 at every start (never held); FORCED: 30 frames a game second, so all seconds here are game time; health is never held");
             Time.captureFramerate = 30; yield return Seconds(1f); Pump32(true); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             var cam = T.Camera; var pl = T.Player.transform; var sp = r.SpawnAt; var sl = CrashWatchSleepers.Made[0].transform.position;
 
