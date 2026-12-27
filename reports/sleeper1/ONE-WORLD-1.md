@@ -1559,3 +1559,27 @@ Weak points:
    - The warning itself is the game's: more shadow lights than the atlas holds at full size, so their shadows are drawn at half size. Graphics settings are Coder 2's. Not a bug by itself.
 
 Also in that log, as a fact: left alone at the wake-up spot he died five times, each about 2.3 minutes after the start ("You died (the machines tore you down)"), and the restart came by itself 3.0 s after the line each time.
+
+## START-VIEW-1, 12-27: the start sets the Game view (Loop/Editor/SleeperStart.cs, the Lead's assignment for this one change)
+
+Weak points:
+- NOT SEEN. No windowed run was allowed. That the Game view goes to Free Aspect, 1x and maximized, and that the HUD then shows whole, is not proven. The first windowed start proves or breaks it; its log line says what was set.
+- The Game view has no public way in. Each step goes by the editor's own names (selectedSizeIndex, enterPlayModeBehavior, m_ZoomArea.m_Scale). A Unity update can rename them. Then the start says "NOT set" in the log and plays as before.
+- "Free Aspect" is taken to be size index 0 of the list. That is the editor's order for a PC build target; not checked in a window.
+- Setting the scale field may not hold: the Game view can lay its zoom out again. With Free Aspect the editor's own least scale is 1x anyway.
+- Only GE > Play the sleeper world (and the command line start) sets the view. The editor's own Play button with the tick "GE/Plain Play starts the sleeper world" (CwPlainPlay) does not.
+- The change stays after the Play: the Game view is left at Free Aspect and maximized-on-Play. A HUD gate that wants a fixed size sets its own again.
+
+What changed, editor code only:
+- SleeperStart.Play calls View() before the Play: size index -> 0 (Free Aspect), Play Mode -> PlayMaximized (or maximizeOnPlay on an older editor), scale -> 1x. One log line "SLEEPER start: the Game view: ..." with what it was and what it is, or what was NOT set.
+- About 30 editor ticks after the Play is up, one line: "SLEEPER start: the picture is W x H; the Game view's window W x H, maximized true/false".
+- Batch: nothing is set (no Game view); one line says which of the names this Unity has.
+
+Proof:
+- Batch compile: exit 0, 0 "error CS".
+- One batch start (start_view_1_batch_names.txt): "GameView True, selectedSizeIndex True, enterPlayModeBehavior True (PlayMaximized True), maximizeOnPlay True, m_ZoomArea True (m_Scale True)". 0 exceptions. So every name the windowed start goes by exists in Unity 6000.6.10f1.
+- No gate was run again: gates do not call SleeperStart.Play, and no game code changed.
+
+Known, left alone on the Lead's word:
+- The URP warning "Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas": graphics settings are Coder 2's.
+- Camp/PlayLog.cs sums: "paused" and "active" minutes come out wrong when the window loses focus (paused 15.1 min against a 651.2 s black; active -13.0).

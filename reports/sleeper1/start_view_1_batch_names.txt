@@ -1,0 +1,2 @@
+SLEEPER start: 4 of 4 switches on for this Play
+SLEEPER start: batch, no Game view: its size is not set. The names in this Unity: GameView True, selectedSizeIndex True, enterPlayModeBehavior True (PlayMaximized True), maximizeOnPlay True, m_ZoomArea True (m_Scale True)
