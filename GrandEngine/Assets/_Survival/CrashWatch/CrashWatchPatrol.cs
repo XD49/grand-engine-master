@@ -209,15 +209,8 @@ namespace GE.Survival.CrashWatch
             MirrorMags(); HoldFTick();
             AxeHook();
             if (!HasRifle) { if (Gun.enabled) RifleAway(); BodyRifle(false); return; } // it lies in the hull: his hands are empty
-            // the hands: empty = the rifle out; a bar slot picked = the rifle away, the Loop as before
-            var kb = Keyboard.current;
-            if (Gun.enabled)
-            {
-                bool digit = false;
-                if (kb != null) for (int i = 0; i < Mathf.Min(10, inv.Inv.BarSlots); i++) if (kb[DigitKey(i)].wasPressedThisFrame) digit = true;
-                if (digit || inv.Inv.Selected >= 0 || Carrying()) RifleAway(); // the Loop's inventory reads the same key press after me and picks the slot
-            }
-            else if (inv.Inv.Selected < 0 && !Carrying()) { Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); }
+            // the hands: empty = the rifle out; a bar slot picked = the rifle away, the Loop as before (the rule lives in Loop: RifleHands, RIFLE-RULE-1)
+            RifleHands.Tick(Gun, inv.Inv, carrying ??= Carrying);
         }
         // The Lead 12-26: with the axe in his hand the rifle's script is off here, and the axe's hit on a machine lived in that script: the axe
         // hurt no enemy in this world. The hit is asked for here, before the wood's own rule: every machine in the gun's own arc (its reach,
@@ -268,8 +261,8 @@ namespace GE.Survival.CrashWatch
         bool carry; float carryT = -9f;
         // wood in his arms: the rifle is on his back until he sets it down
         bool Carrying() { if (Time.time - carryT < 0.2f) return carry; carryT = Time.time; carry = false; if (fire && fire.W != null) foreach (var p in fire.W.Pieces) if (p != null && (p.Held || p.Carried)) { carry = true; break; } return carry; }
-        void RifleAway() { var held = Gun.Held; Gun.enabled = false; if (held) held.gameObject.SetActive(false); }
-        static Key DigitKey(int i) => i == 9 ? Key.Digit0 : Key.Digit1 + i;
+        System.Func<bool> carrying;
+        void RifleAway() => RifleHands.Away(Gun);
         public void ProbeHands(bool rifle) { if (!Gun || !Gun.Ready) return; if (rifle) { inv.Inv.Selected = -1; Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); } else if (Gun.enabled) RifleAway(); }
 
         // ---------------- the patrol ----------------

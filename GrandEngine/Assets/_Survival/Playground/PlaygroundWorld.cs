@@ -4,7 +4,6 @@ using GE.Survival.Loop;
 using GE.Survival.Loop.GunPlay;
 using GE.Survival.One;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace GE.Survival.Playground
 {
@@ -34,7 +33,7 @@ namespace GE.Survival.Playground
         /// <summary>His hands hold something of the world's (wood, the axe, a dragged log, the sledge's rope): the rifle is on his back meanwhile</summary>
         public bool HandsBusy { get; private set; }
         public float HandsBusyS { get; private set; }
-        Collider keepOut; LoopGun gun;
+        Collider keepOut; LoopGun gun; System.Func<bool> busy;
         /// <summary>ONE-PLAYGROUND-1 piece 3: the world's rifle is in his hands (the hands rule put it away for the bar or for wood)</summary>
         public bool RifleOut => gun && gun.Ready && gun.enabled;
         public int Refusals { get; private set; }
@@ -98,20 +97,14 @@ namespace GE.Survival.Playground
             pileT += Time.deltaTime; if (pileT >= pileEveryS) { pileT = 0f; Relay(); }
         }
 
-        // ONE-PLAYGROUND-1 piece 3: the world's rifle and the world's hands rule (a copy of CrashWatchPatrol.GunTick's, which lives in the crash
-        // world): the rifle only; hands empty = the rifle out; a number key, a bar place picked or the hands busy = the rifle away. Its rounds are
+        // ONE-PLAYGROUND-1 piece 3: the world's rifle and the world's hands rule (RifleHands, in Loop; the crash world uses the same):
+        // the rifle only; hands empty = the rifle out; a number key, a bar place picked or the hands busy = the rifle away. Its rounds are
         // the gun's own (its magazine and its spare magazines), not the world's pack magazines (CrashWatchMags)
         void Hands()
         {
             if (!gun) gun = GetComponent<LoopGun>(); if (!gun || !gun.Ready || Inv.Inv == null) return;
             LoopGun.RifleOnly = true; // reset each Play (FirstRaid.ResetStatics)
-            if (gun.enabled)
-            {
-                bool digit = false; var kb = Keyboard.current;
-                if (kb != null) for (int i = 0; i < Mathf.Min(10, Inv.Inv.BarSlots); i++) if (kb[i == 9 ? Key.Digit0 : Key.Digit1 + i].wasPressedThisFrame) digit = true;
-                if (digit || Inv.Inv.Selected >= 0 || HandsBusy) { var held = gun.Held; gun.enabled = false; if (held) held.gameObject.SetActive(false); }
-            }
-            else if (Inv.Inv.Selected < 0 && !HandsBusy) { gun.enabled = true; gun.SetFrame(GunFrame.Rifle, true); }
+            RifleHands.Tick(gun, Inv.Inv, busy ??= () => HandsBusy); // the world's own rule (Loop, RIFLE-RULE-1); busy = the playground's own busy hands
         }
 
         // one piece back on each pile that is short (pieces that lie there, not held, not carried, not burning)
