@@ -4,7 +4,7 @@ namespace GE.Survival.Core
 {
     // WATER-1 (director 12-26): every number of the water rules in one place, ready for the balance sheet (tab "Water", SYS-WATER-1; the
     // sheet's row is named in each line). Resources/Water.asset: change it while the game plays, it acts at once and stays after Play.
-    // STEP A only: he floats and swims at the surface. All are stand-ins, the director's to set. Depths are shares of his height.
+    // Step A: he floats and swims at the surface. Step B: stamina, going under, wet at once, the current, what he carries. All are stand-ins, the director's to set. Depths are shares of his height.
     [CreateAssetMenu(menuName = "GE/Survival/Water settings")]
     public sealed class WaterSettings : ScriptableObject
     {
@@ -17,6 +17,28 @@ namespace GE.Survival.Core
         [Tooltip("water.out_reach_m: a bank or an ice edge he can climb is this near, m")] [Range(0.5f, 3f)] public float outReachM = 1.6f;
         [Tooltip("water.out_high_m: and its top is no higher over the water than this, m")] [Range(0.1f, 1.5f)] public float outHighM = 0.6f;
         [Tooltip("water.out_hold_s: he pushes toward it this long and climbs out, s")] [Range(0f, 2f)] public float outHoldS = 0.35f;
+        [Tooltip("water.out_safe_s: ice he has just climbed onto does not crack for this long, s")] [Range(0f, 10f)] public float outSafeS = 2f;
+
+        [Header("Strength and cold (step B)")]
+        [Tooltip("water.swim_stamina: swimming costs this much each second, moving or not; nothing comes back")] [Range(0f, 10f)] public float swimStamina = 1f;
+        [Tooltip("water.under_health: stamina empty, he goes under and loses this much health each second")] [Range(0f, 50f)] public float underHealth = 12.5f;
+        [Tooltip("water.under_ms: under, he still moves this fast the way he pushes, m/s")] [Range(0f, 2f)] public float underMs = 0.4f;
+        [Tooltip("not on the sheet: under, the top of his head is this far below the surface, m")] [Range(0.02f, 1f)] public float underM = 0.15f;
+        [Tooltip("water.wet_from: in water deeper than this he is fully wet at once, share of his height")] [Range(0.05f, 0.85f)] public float wetFrom = 0.28f;
+
+        [Header("The current (step B)")]
+        [Tooltip("water.flow_k: the flow in m/s is this times the root of the river's slope")] [Range(0f, 40f)] public float flowK = 14f;
+        [Tooltip("water.flow_min: a river flows at least this fast, m/s")] [Range(0f, 3f)] public float flowMin = 0.3f;
+        [Tooltip("water.flow_max: and at most this fast, m/s")] [Range(0f, 8f)] public float flowMax = 3f;
+        [Tooltip("water.flow_edge: at the river's edge the flow is this share of mid-stream")] [Range(0f, 1f)] public float flowEdge = 0.3f;
+        [Tooltip("water.mouth_m: into still water past a river's mouth the flow dies out over this, m")] [Range(0.5f, 60f)] public float mouthM = 12f;
+        [Tooltip("water.push_waist: the share of the flow that moves him at the waist (0 at the knee, 1 when he swims)")] [Range(0f, 1f)] public float pushWaist = 0.5f;
+        [Tooltip("water.sweep_ms: past the waist a flow this fast takes him off his feet, m/s")] [Range(0.1f, 5f)] public float sweepMs = 1f;
+        [Tooltip("water.sweep_s: ... after this long, s")] [Range(0f, 5f)] public float sweepS = 1f;
+
+        [Header("What he carries (step B)")]
+        [Tooltip("water.let_go_s: at the chest with wood or a core he stops; pushing on this long lets it go, s")] [Range(0f, 5f)] public float letGoS = 0.7f;
+        [Tooltip("water.log_flow: a floating log or core moves at this share of the flow")] [Range(0f, 1f)] public float logFlow = 0.9f;
 
         // ICE-CRACK-1: all stand-ins, no row on the sheet yet. Ice under 5 cm is open water (GroundData.MinWalkIce); a shore's ice is 7.5 cm
         [Header("Thin ice (ICE-CRACK-1)")]

@@ -74,7 +74,7 @@ namespace GE.Survival.Move
         /// <param name="heightM">over 0: this high instead of jumpM (a low top in front: just the lift it needs)</param> <param name="push">with no move key held he is carried this way in the air, m/s (onto the low top)</param> <param name="pushFromM">...once his feet are this far over where he jumped, m (else his toes go into the face of the top)</param>
         public bool Jump(string binding, float heightM = 0f, Vector3 push = default, float pushFromM = 0f)
         {
-            if (!w || w.Swimming || Now != Act.None || Held || NoJump || settings.jumpM <= 0f || !w.Grounded || Time.time - jumpT < settings.jumpAgainS || Time.time < KnockedUntil) return false;
+            if (!w || w.Swimming || KneeDeep || Now != Act.None || Held || NoJump || settings.jumpM <= 0f || !w.Grounded || Time.time - jumpT < settings.jumpAgainS || Time.time < KnockedUntil) return false;
             jumpT = Time.time; jumpAir = true; jumpPush = push; jumpPushY = transform.position.y + pushFromM; LastBinding = binding; Jumps++;
             float h = heightM > 0f ? heightM : settings.jumpM, g = w.Settings != null ? w.Settings.gravity : 20f; JumpHighM = h;
             if (settings.jumpAirS <= 0f) { float v = JumpSpeed(h, g); JumpRiseS = v / g; w.Jump(v); return true; }
@@ -103,6 +103,7 @@ namespace GE.Survival.Move
             if (!w) return Vector3.zero; var m = Vector2.ClampMagnitude(w.Move, 1f); if (m.magnitude < settings.dirMin) return Vector3.zero;
             var d = Quaternion.Euler(0f, w.Yaw, 0f) * new Vector3(m.x, 0f, m.y); d.y = 0f; return d.normalized;
         }
+        bool KneeDeep => w && w.CanSwim && w.Settings != null && w.WaterHere > WaterSettings.Live.knee * w.Settings.height; // WATER-1 step B (Systems' own rule): no jump and no dodge past the knee
         bool Held => w && w.HeldSpeedShare < 0.05f && Now == Act.None; // something else holds him fully (a knock-down, a drag): no acts; a hurt or loaded walk does not stop them
 
         void Update()
@@ -143,7 +144,7 @@ namespace GE.Survival.Move
             }
             if (!found) { outT = 0f; return false; }
             outT += dt; if (outT < ws.outHoldS) return false;
-            outT = 0f; top.y += 0.02f; Climb(top, top.y - me.y, true); ClimbedOut++; OutNote = $"out, {top.y - level:0.00} m over the water"; return true;
+            outT = 0f; top.y += 0.02f; Climb(top, top.y - me.y, true); w.SafeIceUntil = Time.time + settings.climbS + ws.outSafeS; ClimbedOut++; OutNote = $"out, {top.y - level:0.00} m over the water"; return true;
         }
 
         // Space: a climb at a ledge at once; else a jump (ANIM-3; the double-tap dive is gone)
@@ -207,7 +208,7 @@ namespace GE.Survival.Move
 
         public void Dive(Vector3 d, string binding)
         {
-            if (Now != Act.None || (w && w.Swimming)) return; d.y = 0f; if (d.sqrMagnitude < 0.01f) return; LastBinding = binding;
+            if (Now != Act.None || (w && (w.Swimming || KneeDeep))) return; d.y = 0f; if (d.sqrMagnitude < 0.01f) return; LastBinding = binding;
             if (!Pay(settings.diveStamina)) { Refuse(); return; }
             float snow = body ? body.SnowShare : w.SpeedFactor;
             Dives++; dir = d.normalized; from = transform.position; want = settings.diveM * Mathf.Clamp(snow, settings.diveSnowMin, 1f); LastDiveWant = want; LastDiveM = 0f;

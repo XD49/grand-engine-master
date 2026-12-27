@@ -90,21 +90,65 @@ namespace GE.Survival.Core
         public bool Swimming { get; private set; }
         /// <summary>While he swims: the water's surface at him, world height, m</summary>
         public float SwimLevel { get; private set; }
+        // step B. Under: no strength left, his head goes under (his body's rules set it, ColdBody takes the health). It ends when he can stand or is out
+        public bool Under { get; private set; }
+        public void GoUnder() { if (Swimming && !Under) { Under = true; sinkT = 0f; Sinkings++; } }
+        /// <summary>The current took him off his feet: he is in the swimming state in any depth over the knee</summary>
+        public bool Swept { get; private set; }
+        /// <summary>The flow at him, m/s, and how much of it moves him now (added to his own speed; not in FlatVelocity)</summary>
+        public Vector2 FlowHere { get; private set; } public Vector3 Drift { get; private set; }
+        /// <summary>How far he is toward being swept, 0..1 (he staggers)</summary>
+        public float Stagger => Swept ? 1f : Mathf.Clamp01(sweepT / Mathf.Max(0.01f, WaterSettings.Live.sweepS));
+        /// <summary>Thin ice does not crack under him before this time (he has just climbed out onto it)</summary>
+        [System.NonSerialized] public float SafeIceUntil;
+        public int Sweeps { get; private set; } public int Sinkings { get; private set; } public int LetGos { get; private set; } public string LetGoWhy { get; private set; } = "";
+        float sinkT, sweepT, pushT;
+        // what he cannot swim with (wood in his arms, a core): each system says if he has it and how it leaves him, by key like the loads
+        readonly System.Collections.Generic.Dictionary<object, (System.Func<bool> has, System.Action drop)> cargo = new System.Collections.Generic.Dictionary<object, (System.Func<bool>, System.Action)>();
+        public void SetCargo(object who, System.Func<bool> has, System.Action drop) { if (who == null) return; if (has == null) cargo.Remove(who); else cargo[who] = (has, drop); }
+        public bool HasCargo { get { foreach (var c in cargo.Values) if (c.has()) return true; return false; } }
+        void LetGo(string why)
+        {
+            bool any = false; foreach (var c in new System.Collections.Generic.List<(System.Func<bool> has, System.Action drop)>(cargo.Values)) if (c.has()) { c.drop(); any = true; }
+            pushT = 0f; if (any) { LetGos++; LetGoWhy = why; }
+        }
+        /// <summary>The share of the flow that moves him at this depth: 0 to the knee, pushWaist at the waist, 1 where he swims (pure; tested)</summary>
+        public static float PushShare(WaterSettings ws, float depthShare) => depthShare <= ws.knee ? 0f : depthShare < ws.waist ? ws.pushWaist * Mathf.InverseLerp(ws.knee, ws.waist, depthShare) : Mathf.Lerp(ws.pushWaist, 1f, Mathf.InverseLerp(ws.waist, ws.swimFrom, depthShare));
+        // the current, before he moves
+        void FlowStep(IWaterGround wg, Vector3 p)
+        {
+            FlowHere = Vector2.zero; Drift = Vector3.zero; if (!CanSwim || wg == null) { sweepT = 0f; return; }
+            var ws = WaterSettings.Live; float share = WaterHere / Mathf.Max(0.1f, Settings.height); if (share <= ws.knee && !Swimming) { sweepT = 0f; return; }
+            FlowHere = wg.Flow(p.x, p.z); float f = FlowHere.magnitude; if (Swimming || Grounded) { var d = FlowHere * (Swimming ? 1f : PushShare(ws, share)); Drift = new Vector3(d.x, 0f, d.y); }
+            if (Swimming) { sweepT = 0f; if (f >= ws.sweepMs) Swept = true; return; }
+            sweepT = Grounded && share > ws.waist && f >= ws.sweepMs ? sweepT + Time.deltaTime : 0f;
+            if (sweepT >= ws.sweepS && sweepT > 0f) { sweepT = 0f; Swept = true; Sweeps++; }
+        }
+        // with wood or a core he stops where the next step would be over his chest; pushing on lets it go
+        bool StopsHere(IWaterGround wg, Vector3 p, Vector3 want)
+        {
+            if (!CanSwim || wg == null || cargo.Count == 0 || Swimming || Swept || !Grounded || want.sqrMagnitude < 0.0025f) { pushT = 0f; return false; }
+            var ws = WaterSettings.Live; var a = p + want.normalized * (0.35f + flatVel.sqrMagnitude / 40f);
+            if (wg.WaterDepth(a.x, a.z) < ws.swimFrom * Settings.height - 0.03f || !HasCargo) { pushT = 0f; return false; }
+            pushT += Time.deltaTime; if (pushT < ws.letGoS) return true; LetGo("he pushed on at the chest"); return false;
+        }
         const float SlipOver = 0.15f; // m over his swimming height; a body on a bank it can walk stands lower than this
         /// <summary>Frames he slipped off something under the water (for the gate)</summary>
         public int Slips { get; private set; }
         void SwimStep()
         {
-            bool was = Swimming; Swimming = false; if (!CanSwim || !(Ground is IWaterGround wg)) return;
-            var ws = WaterSettings.Live; var q = transform.position; float h = Settings.height, floats = ws.swimFrom * h;
-            if (wg.WaterDepth(q.x, q.z) < (was ? Mathf.Min(ws.standFrom, ws.swimFrom) * h : floats) || !wg.WaterLevel(q.x, q.z, out float level)) return;
-            float hold = level - floats; bool caught = (was || Controller.isGrounded) && HeldSpeedShare > 0.05f && q.y < level - 0.05f; // his feet caught on the steep side of the ice under the water: he stood there and could not leave (seed 2)
+            bool was = Swimming; Swimming = false; if (!CanSwim || !(Ground is IWaterGround wg)) { Under = Swept = false; return; }
+            var ws = WaterSettings.Live; var q = transform.position; float h = Settings.height, floats = ws.swimFrom * h, deep = wg.WaterDepth(q.x, q.z), stand = Mathf.Min(ws.standFrom, ws.swimFrom) * h;
+            if (Swept && (deep < ws.knee * h || deep < stand && FlowHere.magnitude < ws.sweepMs)) Swept = false; // he finds his feet
+            if (deep < (Swept ? ws.knee * h : was ? stand : floats) || !wg.WaterLevel(q.x, q.z, out float level)) { Under = Swept = false; return; }
+            if (Under) { floats = h + ws.underM; sinkT += Time.deltaTime; }
+            float hold = level - floats; if (Swept || Under) hold = Mathf.Max(hold, SupportHeight(q.x, q.z)); /* never into the bed */ bool caught = (was || Controller.isGrounded) && HeldSpeedShare > 0.05f && q.y < level - 0.05f; // his feet caught on the steep side of the ice under the water: he stood there and could not leave (seed 2)
             if (!caught && q.y > hold + (was ? 0.3f : 0f)) return; // still falling toward it, or climbed out over it
-            Swimming = true; SwimLevel = level; riding = true; vy = 0f; arc = false;
+            Swimming = true; SwimLevel = level; riding = true; vy = 0f; arc = false; if (cargo.Count > 0 && HasCargo) LetGo(Swept ? "the current took him" : "he fell in");
             float up = Mathf.Max(hold - q.y, -2f * Time.deltaTime); if (Mathf.Abs(up) > 0.0005f) Controller.Move(Vector3.up * up); // up at once: his head is never under
             q = transform.position;
             if (hold - q.y > 0.1f && up > 0f) { q.y = hold; transform.position = q; Physics.SyncTransforms(); }
-            else if (q.y > hold + SlipOver) // something under the water holds him up (the steep side of the ice): he slips off it, toward the deeper water
+            else if (q.y > hold + SlipOver && !(Under && sinkT < 0.8f)) /* not while he is going down */ // something under the water holds him up (the steep side of the ice): he slips off it, toward the deeper water
             {
                 Vector3 off = Vector3.zero; for (int k = 0; k < 8; k++) { var o = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward; off += o * wg.WaterDepth(q.x + o.x * 0.5f, q.z + o.z * 0.5f); }
                 if (off.sqrMagnitude > 1e-4f) { Slips++; Controller.Move(off.normalized * (ws.swimMs * 0.5f * Time.deltaTime)); }
@@ -148,7 +192,7 @@ namespace GE.Survival.Core
             var c = Controller; c.enabled = false;
             transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f)); Yaw = yaw;
             Physics.SyncTransforms(); // else the controller moves on from where physics last saw it
-            c.enabled = true; flatVel = Vector3.zero; vy = 0f; arc = false;
+            c.enabled = true; flatVel = Vector3.zero; vy = 0f; arc = false; Under = Swept = false; sweepT = pushT = 0f; Drift = Vector3.zero;
         }
 
         // the speed share in snow of this depth: 1 up to the knee, down to deepFactor at the waist and deeper (pure; tested)
@@ -166,6 +210,7 @@ namespace GE.Survival.Core
             if (wet < soak) return Mathf.MoveTowards(wet, soak, s.wetInPerS * dt);
             return Mathf.Max(soak, wet - (s.dryOpenPerS + s.dryPerHeatC * Mathf.Max(0f, heatC)) * dt);
         }
+        static float WaterTop(IWaterGround wg, Vector3 p) => wg != null && wg.WaterLevel(p.x, p.z, out float l) ? l : float.MinValue;
         void OnEnable() { WalkerEnv.Join(this); }
         void OnDisable() { WalkerEnv.Leave(this); }
 
@@ -180,9 +225,10 @@ namespace GE.Survival.Core
             SnowHere = Ground is IFirmGround fg ? fg.LooseDepth(p.x, p.z) : all;
             CrustHere = Mathf.Max(0f, all - SnowHere); // packed snow (the crust + trodden paths)
             SpeedFactor = SnowSlow(SnowHere, s.kneeDepth, s.waistDepth, s.deepSnowFactor);
-            WaterHere = Ground is IWaterGround wg ? wg.WaterDepth(p.x, p.z) : 0f;
+            var wg = Ground as IWaterGround; WaterHere = wg != null ? wg.WaterDepth(p.x, p.z) : 0f;
             if (WaterHere > 0f) SpeedFactor *= SnowSlow(WaterHere, s.wadeFreeDepth, s.wadeDeepDepth, s.wadeFactor);
             Wet = WetStep(s, Wet, WaterHere, Env.Fed ? Env.HeatC : 0f, Time.deltaTime);
+            if (CanSwim && WaterHere > WaterSettings.Live.wetFrom * s.height && transform.position.y < WaterTop(wg, p) - 0.05f) Wet = 1f; // WATER-1 step B: past the knee, soaked at once (not on a jetty over it)
             var m = Vector2.ClampMagnitude(Move, 1f);
             // ANIM-6 (director 12-23: Shift in the air made him faster): a sprint begins and ends on the ground. In the air he keeps the one he left it with, at the speed he had, whatever Shift does
             bool ground = Controller.isGrounded || riding;
@@ -190,7 +236,7 @@ namespace GE.Survival.Core
             bool run = airSprint && m.y > 0.1f, sprinting = run;
             float top = (sprinting ? s.sprintSpeed : s.walkSpeed) * SpeedFactor;
             var want = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y) * top;
-            if (Held) { HeldFrames++; Swimming = false; flatVel = Vector3.zero; vy = 0f; arc = false; Speed = 0f; return; }
+            if (Held) { HeldFrames++; Swimming = Under = Swept = false; Drift = Vector3.zero; flatVel = Vector3.zero; vy = 0f; arc = false; Speed = 0f; return; }
             float rate = Mathf.Max(s.walkSpeed, s.sprintSpeed) / Mathf.Max(0.01f, s.accelTime);
             float turn = s.turnSpeedDeg;
             if (Rules != null)
@@ -201,8 +247,10 @@ namespace GE.Survival.Core
                 want = st.Target; rate = st.Rate; turn = st.TurnDeg; sprinting = st.Sprinting;
             }
             if (!ground && run) want = Vector3.ClampMagnitude(want, Mathf.Max(airTop, s.walkSpeed)); // the run-up had not reached the full sprint: it is not reached in the air
-            if (Swimming) { var ws = WaterSettings.Live; want = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y) * ws.swimMs; rate = ws.swimMs / Mathf.Max(0.02f, ws.swimAccelS); sprinting = false; } // WATER-1: one speed, whatever he stands over
+            FlowStep(wg, p);
+            if (Swimming) { var ws = WaterSettings.Live; want = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y) * (Under ? ws.underMs : ws.swimMs); rate = ws.swimMs / Mathf.Max(0.02f, ws.swimAccelS); sprinting = false; } // WATER-1: one speed, whatever he stands over
             if (speedShares.Count > 0) want *= HeldSpeedShare;
+            if (StopsHere(wg, p, want)) { want = Vector3.zero; rate = Mathf.Max(rate, 20f); }
             if (AirBrake >= 0f && !Controller.isGrounded && !riding && m.sqrMagnitude < 1e-4f && HeldSpeedShare > 0.99f) { rate = AirBrake; want = Vector3.zero; }
             flatVel = Vector3.MoveTowards(flatVel, want, rate * Time.deltaTime);
             if (ground) SprintShare = Mathf.MoveTowards(SprintShare, sprinting ? 1f : 0f, Time.deltaTime * 3f);
@@ -214,10 +262,10 @@ namespace GE.Survival.Core
             if (arc)
             {
                 float up = ArcStep(ref vy, s.gravity, arcV, arcG, Time.deltaTime);
-                if ((c.Move(flatVel * Time.deltaTime + Vector3.up * up) & CollisionFlags.Above) != 0 && vy > 0f) { vy = 0f; arc = false; } // his head at a ceiling: down at once, no hanging under it
+                if ((c.Move((flatVel + Drift) * Time.deltaTime + Vector3.up * up) & CollisionFlags.Above) != 0 && vy > 0f) { vy = 0f; arc = false; } // his head at a ceiling: down at once, no hanging under it
             }
-            else { vy = Swimming ? 0f : vy - s.gravity * Time.deltaTime; c.Move((flatVel + Vector3.up * vy) * Time.deltaTime); }
-            var v = c.velocity; v.y = 0f; Speed = v.magnitude;
+            else { vy = Swimming ? 0f : vy - s.gravity * Time.deltaTime; c.Move((flatVel + Drift + Vector3.up * vy) * Time.deltaTime); }
+            var v = c.velocity; v.y = 0f; Speed = Mathf.Min(v.magnitude, (v - Drift).magnitude); // his own speed: the current's is not his legs'
             // riding on loose snow: the collider is the firm support below, so the snow's bearing holds the body here instead
             riding = false;
             if (Sinks && SinkShare < 1f && Ground.Contains(transform.position.x, transform.position.z))

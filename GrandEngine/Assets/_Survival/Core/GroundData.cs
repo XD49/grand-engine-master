@@ -23,6 +23,8 @@ namespace GE.Survival.Core
         float WaterDepth(float x, float z);
         /// <summary>WATER-1: the height of the open water's surface here; false = no open water (dry, or ice that carries)</summary>
         bool WaterLevel(float x, float z, out float level);
+        /// <summary>WATER-1 step B: how the water moves here, m/s over the map (x, z); zero = still water</summary>
+        Vector2 Flow(float x, float z);
     }
 
     // S0-MOVE-2: a ground that also knows what will hold a body up. Firm = ground + packed snow (+ walkable lake ice);
@@ -520,6 +522,9 @@ namespace GE.Survival.Core
             }
             level = w > 0f ? sum / w : NoWater; return w > 0f;
         }
+        /// <summary>WATER-1 step B: the land's own flow (the river's line and slope), set with the land; null = all water is still</summary>
+        [System.NonSerialized] public System.Func<float, float, Vector2> FlowOf;
+        public Vector2 Flow(float x, float z) => FlowOf != null ? FlowOf(x, z) : Vector2.zero;
         public float PackedDepth(float x, float z) => Bilinear(x, z, PackedAt);
         public float PressedDepth(float x, float z) => Bilinear(x, z, PressedAt);
         // IPointGround: the grid's own indices

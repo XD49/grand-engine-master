@@ -172,7 +172,7 @@ namespace GE.Survival.Terrain
             var sk = new GameObject("Ring skirts").AddComponent<Skirts>(); sk.transform.SetParent(worldRoot, false); sk.Build(Chunks, judge, body.groundMaterial);
             if (Window == null) EdgeWalls();
             WaterBodies = Gen.Valley != null ? WaterSurfaces.Build(Gen.Valley, worldRoot) : 0;
-            Player.Ground = Ground;
+            Player.Ground = Ground; Ground.FlowOf = Gen.Valley != null ? Gen.Valley.Flow : null; // WATER-1 step B
             Ice = Gen.Valley != null ? ThinIce.Make(worldRoot, Player, Ground) : null; // ICE-CRACK-1
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
             Player.Place(at, toStart ? axisYaw : Player.transform.eulerAngles.y);

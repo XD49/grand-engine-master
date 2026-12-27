@@ -886,6 +886,46 @@ namespace GE.Survival.Terrain
             if (net != null) { NetNearest(m.x, m.y, out int k, out float dr); if (!WetAt(k, dr)) k = NetNearestWet(m, out _); return k >= 0 && rKind[k] == 0 ? PointWater.River : PointWater.Creek; }
             return PointWater.River;
         }
+        // WATER-1 step B: how the water moves here, m/s (world x, z). A river: 14 times the root of its slope down its line, slower toward the
+        // banks. A lake, a pond: still, but for the last of a river's push past its mouth. The place itself is not asked for water: the caller is in it
+        public Vector2 Flow(float x, float z)
+        {
+            if (net == null || river == null || river.Length < 2) return Vector2.zero;
+            var m = new Vector2(x + SpawnM.x, z + SpawnM.y); var ws = WaterSettings.Live; float die = 1f; var at = m;
+            foreach (var w in waters) if (w.Box.Contains(m) && Shape(w, m, out _) > 0.02f)
+            {
+                float d2 = float.MaxValue; foreach (var p in mouths) { float q = (p - m).sqrMagnitude; if (q < d2) { d2 = q; at = p; } }
+                die = 1f - Mathf.Sqrt(d2) / Mathf.Max(0.1f, ws.mouthM); if (die <= 0f) return Vector2.zero; break;
+            }
+            int k = NearestWetLine(at, out float d); if (k < 0) return Vector2.zero; float reach = Mathf.Max(0.5f, WetReach(k));
+            if (die < 1f) d = Mathf.Abs(Vector2.Dot(m - at, new Vector2(-rTan[k].y, rTan[k].x))); if (d > reach + 4f) return Vector2.zero; // (junction pools reach a little past the lines)
+            float mid = Mathf.Clamp(ws.flowK * Mathf.Sqrt(Mathf.Max(0f, rSlope[k])), ws.flowMin, ws.flowMax);
+            return rTan[k] * (mid * Mathf.Lerp(1f, ws.flowEdge, Mathf.SmoothStep(0f, 1f, d / reach)) * die);
+        }
+        // WATER-1 step B, read-outs: every metre of running water on this land by its depth (mid-stream, on the drawn level), open or frozen, and by its flow
+        public string RiverCount(WaterSettings ws, float height)
+        {
+            if (net == null || river == null) return "no river net"; float[] at = { 0f, ws.knee * height, ws.waist * height, ws.swimFrom * height, 99f }; var open = new float[4]; var ice = new float[4]; var fast = new float[4]; float deepest = 0f, still = 0f;
+            for (int k = 0; k + 1 < river.Length; k++)
+            {
+                if (RiverBreak(k) || rWet[k] <= 0.05f || rRav[k] >= 0.5f || rFall[k]) continue; var m = river[k]; float ds = (river[k + 1] - m).magnitude; bool lake = false; foreach (var w in waters) if (w.Box.Contains(m) && Shape(w, m, out _) > 0.02f) { lake = true; break; }
+                if (lake) { still += ds; continue; } float d = WaterLevelM(m.x, m.y, out _, out float iceM, out _) - HeightM(m.x, m.y); if (d <= 0f) continue;
+                int c = d < at[1] ? 0 : d < at[2] ? 1 : d < at[3] ? 2 : 3; if (iceM >= GroundData.MinWalkIce) { ice[c] += ds; continue; } open[c] += ds; deepest = Mathf.Max(deepest, d); if (Flow(m.x - SpawnM.x, m.y - SpawnM.y).magnitude >= ws.sweepMs) fast[c] += ds;
+            }
+            string s = ""; string[] n = { "to the knee", "knee to waist", "waist to chest", "over the chest" }; for (int c = 0; c < 4; c++) s += $"{n[c]} ({at[c]:0.00} m on): open {open[c]:0} m, of it {fast[c]:0} m at {ws.sweepMs:0.0} m/s or more; under ice {ice[c]:0} m | ";
+            return s + $"deepest open {deepest:0.00} m; through lakes {still:0} m";
+        }
+        /// <summary>The open running water nearest to a world place that is at least this deep mid-stream and flows at least this fast; false = none on this land</summary>
+        public bool FindRiver(Vector2 near, float minDeep, float minFlow, out Vector2 at, out float deep)
+        {
+            at = default; deep = 0f; float best = float.MaxValue; if (net == null) return false;
+            for (int k = 0; k + 1 < river.Length; k++)
+            {
+                var p = river[k] - SpawnM; float d2 = (p - near).sqrMagnitude; if (d2 >= best || rWet[k] <= 0.05f || rRav[k] >= 0.5f || rFall[k]) continue; var m = river[k];
+                float d = WaterLevelM(m.x, m.y, out _, out float iceM, out _) - HeightM(m.x, m.y); if (d < minDeep || iceM >= GroundData.MinWalkIce || Flow(p.x, p.y).magnitude < minFlow) continue; best = d2; at = p; deep = d;
+            }
+            return best < float.MaxValue;
+        }
         public float FloorAt(float x, float z) { var m = new Vector2(x + SpawnM.x, z + SpawnM.y); Frame(m, out _, out float fl); return fl; }
         public SubBiome Sub(float x, float z)
         {

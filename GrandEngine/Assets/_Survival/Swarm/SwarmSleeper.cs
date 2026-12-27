@@ -89,7 +89,7 @@ namespace GE.Survival.Swarm
         // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play:
         // the last wave's cueUntil held the next Play's first cues back
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; WatcherRaid = false; Beat = null; Blasted = null; }
+        static void ResetStatics() { HasCore = null; All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; WatcherRaid = false; Beat = null; Blasted = null; }
         void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); }
         // SWARM-5: a scene saved with the old defaults (200 alive, 600 in all, waves 4-40, groups of 12) gets the new ones; a value
         // someone set by hand stays (the scene file is not touched)
@@ -201,7 +201,24 @@ namespace GE.Survival.Swarm
             // lay it once; again if the wood fire was set up anew (a new piece pool loses the laid fire: seen in the gate 12-19)
             if (layFire && fire && fire.Ready && (!laid || laidW != fire.W)) { laid = true; laidW = fire.W; laidSet.Clear(); LayFire(); }
             if (Taken && !Escaped && cbody && cbody.Dying) Drop(pl.position); // he fell with it
+            if (Dropped) Drift(dt); else Afloat = false;
             Live(pl, now, dt);
+        }
+        // WATER-1 step B: he cannot swim with a core: it leaves the pack and floats, low and glowing, where the water takes it. HasCore: the pack really holds one
+        public static System.Func<bool> HasCore;
+        public static bool InPack { get { if (HasCore == null || !HasCore()) return false; foreach (var s in All) if (s.Taken) return true; return false; } }
+        public static void FloatAll(Vector3 at)
+        {
+            while (InPack) { SwarmSleeper last = null; foreach (var s in All) if (s.Taken && (!last || s.TakenT > last.TakenT)) last = s; last.Drop(at); }
+        }
+        public bool Afloat { get; private set; } float claimedM;
+        void Drift(float dt)
+        {
+            if (!(rig.Host.Ground is GE.Survival.Core.IWaterGround wg)) return; var at = DropAt; float deep = wg.WaterDepth(at.x, at.z), half = 0.16f; Afloat = deep > half && wg.WaterLevel(at.x, at.z, out _); if (!Afloat) return;
+            var f = wg.Flow(at.x, at.z) * GE.Survival.Core.WaterSettings.Live.logFlow; var q = at + new Vector3(f.x, 0f, f.y) * dt;
+            if (wg.WaterDepth(q.x, q.z) > half) { claimedM += (q - at).magnitude; at = q; } // too shallow ahead, a bank, an ice edge: it lies there
+            wg.WaterLevel(at.x, at.z, out float level); at.y = level; DropAt = at; core.position = at + Vector3.up * 0.02f;
+            if (claimedM > 5f) { claimedM = 0f; if (Leads) Claim(); } // the swarm's way leads to where it is now
         }
         void Drop(Vector3 at)
         {
@@ -338,7 +355,7 @@ namespace GE.Survival.Swarm
             var S = settings; Aimed = false;
             var cam = rig.Host.Camera ? rig.Host.Camera.transform : null; if (!cam) return;
             var d = core.position - pl.position; d.y = 0f; var cf = cam.forward; cf.y = 0f; var tc = core.position - cam.position; tc.y = 0f;
-            if (d.magnitude > S.takeM || Vector3.Angle(cf, tc) > S.takeDeg) { TakeHold = 0f; return; }
+            if (rig.Host.Player.Swimming || d.magnitude > S.takeM || Vector3.Angle(cf, tc) > S.takeDeg) { TakeHold = 0f; return; }
             Aimed = true; var kb = Keyboard.current; bool hold = (kb != null && kb.fKey.isPressed) || GateTake;
             var say = GE.Survival.Core.OldHud.Off ? null : fire; // the top-line word, as the buried box and the frozen soldier; the one HUD has its own prompt for it
             if (!hold) { TakeHold = 0f; if (say) say.Say("the core: hold F to take it", 0.3f); return; }

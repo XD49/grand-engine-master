@@ -206,9 +206,9 @@ namespace GE.Survival.CrashWatch
             {
                 bool digit = false;
                 if (kb != null) for (int i = 0; i < Mathf.Min(10, inv.Inv.BarSlots); i++) if (kb[DigitKey(i)].wasPressedThisFrame) digit = true;
-                if (digit || inv.Inv.Selected >= 0 || Carrying()) RifleAway(); // the Loop's inventory reads the same key press after me and picks the slot
+                if (digit || inv.Inv.Selected >= 0 || Carrying() || Swims) { if (Swims) Gun.DropReload(); RifleAway(); } // the Loop's inventory reads the same key press after me and picks the slot
             }
-            else if (inv.Inv.Selected < 0 && !Carrying()) { Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); }
+            else if (inv.Inv.Selected < 0 && !Carrying() && !Swims) { Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); }
         }
         // The Lead 12-26: with the axe in his hand the rifle's script is off here, and the axe's hit on a machine lived in that script: the axe
         // hurt no enemy in this world. The hit is asked for here, before the wood's own rule: every machine in the gun's own arc (its reach,
@@ -250,6 +250,7 @@ namespace GE.Survival.CrashWatch
             }
             finally { axeIn = false; }
         }
+        bool Swims => CrashWatchRig.I && CrashWatchRig.I.T && CrashWatchRig.I.T.Player && CrashWatchRig.I.T.Player.Swimming; // WATER-1 step B: the rifle on his back
         bool carry; float carryT = -9f;
         // wood in his arms: the rifle is on his back until he sets it down
         bool Carrying() { if (Time.time - carryT < 0.2f) return carry; carryT = Time.time; carry = false; if (fire && fire.W != null) foreach (var p in fire.W.Pieces) if (p != null && (p.Held || p.Carried)) { carry = true; break; } return carry; }

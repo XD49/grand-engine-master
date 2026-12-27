@@ -431,8 +431,11 @@ namespace GE.Survival.Loop.GunPlay
                 if (pull) { BusyNos++; Say(BusyLine = BusyWhy()); Snd("cant_thud", "stone_clack", Me + Vector3.up * 1.1f, 0.4f, 0.95f); }
                 pull = false; held = false;
             }
+            // WATER-1 step B: swimming, the gun is on his back: no shot, no aim, a reload begun is dropped (no round lost)
+            if (!swimmer && player) swimmer = player.GetComponentInParent<Walker>();
+            bool swims = swimmer && swimmer.Swimming; if (swims) { if (pull) { BusyNos++; Say(BusyLine = "no: swimming"); } pull = held = false; Aiming = false; GateReload = false; DropReload(); }
             // STAIR-1: in the build mode R turns the stair, no reload
-            if ((kb != null && kb.rKey.wasPressedThisFrame && !alt && !PanelOpen && (TriggerTaken == null || !TriggerTaken())) || GateReload) { GateReload = false; StartReload(); }
+            if ((kb != null && !swims && kb.rKey.wasPressedThisFrame && !alt && !PanelOpen && (TriggerTaken == null || !TriggerTaken())) || GateReload) { GateReload = false; StartReload(); }
             if (Reloading && Time.time - reloadT >= Cur.ReloadS) FinishReload();
             if (FrameNow == GunFrame.Axe) AxeFrame(); else if (FrameNow == GunFrame.Rifle) Auto(held || pull, pull); else if (pull) Pull();
             AutoSound();
@@ -443,7 +446,9 @@ namespace GE.Survival.Loop.GunPlay
             Rush();
             if (Time.time - hurtT > regenS && Hp < playerHp) Hp = Mathf.Min(playerHp, Hp + regenPerS * Time.deltaTime);
         }
-        bool lockedBefore;
+        bool lockedBefore; Walker swimmer;
+        /// <summary>A reload begun is given up: the old magazine is still in, the new one still in the pack</summary>
+        public void DropReload() { if (Reloading) { reloadT = -1f; ReloadsDropped++; } } public int ReloadsDropped { get; private set; }
         static string BusyWhy()
         {
             if (Time.time < MoveAct.KnockedUntil) return "no: knocked down";

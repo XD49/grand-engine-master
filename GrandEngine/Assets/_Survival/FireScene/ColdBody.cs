@@ -124,6 +124,8 @@ namespace GE.Survival.FireScene
                 Warmth = Mathf.Clamp(Warmth + RateNow * dt, 0f, 100f);
                 if (Cold.healthOn) Health = Mathf.Clamp(Health + HealthRateNow * dt, 0f, 100f);
             }
+            // WATER-1 step B: under water, beside what the cold takes
+            if (walker.Under && Cold.healthOn && !Hold && !Dying) { Health = Mathf.Max(0f, Health - GE.Survival.Core.WaterSettings.Live.underHealth * dt); if (Health <= 0f) Kill("you drowned"); }
             Stage = GE.Survival.Fire.Cold.StageOf(Cold, Warmth);
             // warming up: the frost and the legs lag behind (falling: at once)
             FrostShown = Warmth <= FrostShown || Hold ? Warmth : Mathf.Min(Warmth, FrostShown + Cold.frostMeltPerS * dt);

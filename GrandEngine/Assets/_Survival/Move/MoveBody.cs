@@ -71,10 +71,17 @@ namespace GE.Survival.Move
             var gs = Settings.ground; var ss = Settings.slope; var p = w.transform.position;
             FallStep(w, p);
             if (w.Swimming)
-            {   // WATER-1: he floats: no slope, snow, prints or fall under him; the walker gives the swim's own speed. Step A: stamina stands still
+            {   // WATER-1: he floats: no slope, snow, prints or fall under him; the walker gives the swim's own speed
+                // step B: it costs, moving or not, and nothing comes back; empty = he goes under. The cold's cap on the bar holds as on land
+                if (Spec.usesStamina)
+                {
+                    var sr = Settings.stamina; float cost = WaterSettings.Live.swimStamina * dt, had = Stamina; Top = sr.max * MoveRules.TopShare(sr, warmth); refillWait = sr.refillDelayS;
+                    Stamina = Mathf.Clamp(Stamina - cost, 0f, Mathf.Min(Top, sr.max)); StaminaSpent += had - Stamina; if (Stamina <= 0f) { Exhausted = true; w.GoUnder(); }
+                }
                 fallTop = fallGround = float.NaN; lastY = p.y; Loose = Packed = Ratio = Plough = Effort = SlopeDeg = FallDeg = Sunk = 0f; workHold = Mathf.Max(0f, workHold - dt);
-                Refused = Scramble = Sliding = Sprinting = Hands = OnIce = false; st.Sprinting = false; w.SnowHere = 0f; w.MoveNote = "swimming"; return;
+                Refused = Scramble = Sliding = Sprinting = Hands = OnIce = false; st.Sprinting = false; w.SnowHere = 0f; w.MoveNote = w.Under ? "under water" : "swimming"; return;
             }
+            bool pastWaist = w.CanSwim && w.Settings != null && w.WaterHere > WaterSettings.Live.waist * w.Settings.height;
             bool wading = w.CanSwim && w.Settings != null && w.WaterHere > w.Settings.wadeFreeDepth, deepWade = wading && w.WaterHere > WaterSettings.Live.knee * w.Settings.height;
             Data.Nearest(p.x, p.z, out int i, out int j); Kind = Data.KindAt(i, j);
             // slope along the asked-for way (or the way we already go)
@@ -185,7 +192,7 @@ namespace GE.Survival.Move
                 else if (p.y > lastY + 0.05f) { climb = MoveRules.ClimbCost(cl, p.y - lastY, steep, Hands); lastY = p.y; }
                 if (!Hands && moving && w.Grounded && speedNow > 0.01f) { var dn = new Vector3(nn.x, 0f, nn.z); if (dn.sqrMagnitude > 1e-6f) climb += MoveRules.HandsOffUpCost(cl, speedNow * dt, FallDeg, Vector3.Dot(w.FlatVelocity / speedNow, dn.normalized), handsGround); } // ANIM-2e: down and across on hands ground
                 float refillMul = Hands && !moving ? cl.handsRestRegen : 1f; // holding still on hands refills at a share
-                Stamina = MoveRules.StaminaStep(sr, Stamina, Top, walkEffort, moving, Sprinting && moving, speedNow * dt, kg, workHold > 0f, NearFire, dt, ref Exhausted, ref refillWait, climb, refillMul);
+                Stamina = MoveRules.StaminaStep(sr, Stamina, Top, walkEffort, moving, Sprinting && moving, speedNow * dt, kg, workHold > 0f || pastWaist /* WATER-1: nothing comes back past the waist */, NearFire, dt, ref Exhausted, ref refillWait, climb, refillMul);
                 workHold = Mathf.Max(0f, workHold - dt);
                 if (Stamina < before) StaminaSpent += before - Stamina;
             }

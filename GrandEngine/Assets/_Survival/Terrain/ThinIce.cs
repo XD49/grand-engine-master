@@ -63,7 +63,7 @@ namespace GE.Survival.Terrain
             if (Ground.IceVersion != seenVersion) { seenVersion = Ground.IceVersion; DrawHoles(); }
             Grow(); if (!Player) return;
             var s = WaterSettings.Live; var p = Player.transform.position;
-            bool on = s.thinIce && Player.CanSwim && !Player.Held && !Player.Swimming && Player.Grounded && IceUnder(p, out cm) && Ground.WaterAtPoint(p) - 0.15f <= p.y;
+            bool on = s.thinIce && Time.time >= Player.SafeIceUntil && Player.CanSwim && !Player.Held && !Player.Swimming && Player.Grounded && IceUnder(p, out cm) && Ground.WaterAtPoint(p) - 0.15f <= p.y;
             if (Going)
             {
                 if (Time.time < breakAt) return;

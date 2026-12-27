@@ -159,6 +159,7 @@ namespace GE.Survival.FireScene
         // ---------------- the start ----------------
         public void Setup()
         {
+            if (one.Valley.Player) one.Valley.Player.SetCargo(this, () => Hands.Count > 0 || Dragged != null, () => DropAll()); // WATER-1 step B: he cannot swim with it
             bound = one.Valley.Ground; rng = new System.Random(12);
             for (int k = root.childCount - 1; k >= 0; k--) Destroy(root.GetChild(k).gameObject);
             shown.Clear(); views.Clear(); Hands.Clear(); PlacedAt.Clear(); CaughtAfter.Clear(); Dragged = null; dry?.Destroy(); dry = new WoodDryView(root);

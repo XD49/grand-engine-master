@@ -20,7 +20,7 @@ namespace GE.Survival.CrashWatch
         public static bool Picked { get; private set; }
         public static int Seated;
         static Transform pickedFor, madeFor; static bool firstRaidSet;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Spots.Clear(); Made.Clear(); Note = ""; Picked = false; pickedFor = madeFor = null; firstRaidSet = false; table = null; Seated = 0; trees.Clear(); treeT = 0f; TreesReal = 0; DrawnHidden = 0; axe = null; drawn = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { cargoOf = null; Spots.Clear(); Made.Clear(); Note = ""; Picked = false; pickedFor = madeFor = null; firstRaidSet = false; table = null; Seated = 0; trees.Clear(); treeT = 0f; TreesReal = 0; DrawnHidden = 0; axe = null; drawn = null; }
 
         // seed -> (crash x z, then per place: dx dz faces easy wayDeg iceM)
         static Dictionary<int, float[]> table;
@@ -119,7 +119,7 @@ namespace GE.Survival.CrashWatch
             if (madeFor == r.CrashRoot)
             {
                 // the fine ground (snow surface, wood physics) reaches only round him: a sleeper is set on the snow and its fire laid when he is near
-                var g = r.T.Ground; if (g == null) return; TreeTick(r); CoreTick();
+                var g = r.T.Ground; if (g == null) return; TreeTick(r); CoreTick(r);
                 for (int i = 0; i < Made.Count; i++)
                 {
                     var sl = Made[i]; if (!sl || sl.layFire) continue; var q = sl.transform.position; const float m = 30f;
@@ -179,15 +179,18 @@ namespace GE.Survival.CrashWatch
         // the core: into the pack when taken (hold F, only with the ice off: the sleeper's own rule), out of it when he dies carrying it.
         // One row for one core: the other sleepers' cores in the pack are not touched
         static GE.Survival.Loop.LoopInventory coreInv;
-        static void CoreTick()
+        static GE.Survival.Core.Walker cargoOf;
+        static void CoreTick(CrashWatchRig rigOf)
         {
             if (!coreInv) coreInv = Object.FindAnyObjectByType<GE.Survival.Loop.LoopInventory>(); if (!coreInv || coreInv.Inv == null) return;
+            // WATER-1 step B: in deep water the core leaves the pack
+            var pl = rigOf.T.Player; if (cargoOf != pl) { cargoOf = pl; var bag = coreInv; SwarmSleeper.HasCore = () => bag && bag.Inv != null && bag.Inv.CountOf("core") > 0; pl.SetCargo(typeof(SwarmSleeper), () => SwarmSleeper.InPack, () => SwarmSleeper.FloatAll(pl.transform.position)); }
             foreach (var s in Made) { if (!s || s.GiveCore != null) continue; var inv = coreInv; s.GiveCore = () => inv && inv.Inv != null && inv.Inv.Add("core", "core") >= 0; s.LoseCore = () => { if (inv && inv.Inv != null && inv.Inv.CountOf("core") > 0) inv.TakeOne("core"); }; }
         }
         public static SwarmSleeper Lit() { foreach (var s in Made) if (s && s.FireLit && !s.Taken) return s; return null; }
         public static bool RaidBusy(SwarmRig rig)
         {
-            foreach (var s in Made) if (s && ((s.FireLit && !s.Taken) || s.Dropped || (s.Taken && !s.Escaped && !SwarmSleeper.WatcherRaid))) return true; // lit, the core on the snow, or carried in the old chase
+            foreach (var s in Made) if (s && ((s.FireLit && !s.Taken) || (s.Dropped && !s.Escaped) || (s.Taken && !s.Escaped && !SwarmSleeper.WatcherRaid))) return true; // lit, the core on the snow, or carried in the old chase
             if (RaidClock.I && RaidClock.I.Running) return true;
             if (rig) for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.FromRaid[k]) return true;
             return false;
