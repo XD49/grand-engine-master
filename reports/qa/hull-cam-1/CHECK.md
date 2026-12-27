@@ -1,4 +1,37 @@
-# Check: HULL-CAM-1 round 8, the answers to round 7's six notes (Coder 5)
+# Check: HULL-CAM-1 round 9, the still of the bad aim turn and the roof rule's arm (Coder 5)
+
+**PASS WITH NOTES. No camera rule changed and nothing is proposed. The page's main reading of the still does not fit the picture: the orange shape covers the crosshair's point.**
+
+Checked at `8597a5cdd` (`survival/hull-cam-1-r2`), 28 December, park read to add 502. I read the page's round 9, the code change since `38ebcd220`, the rock log, the four bank logs and the aim log. I opened the still. I ran no Unity.
+
+1. **"The crosshair's point free" is not what the still shows.** The gun and the probe both take the middle of the picture as the crosshair's point. In the still (1280 x 720) the middle, 640 across and 360 down, lies inside the orange shape. Its left edge at that height is at about 610.
+   - So "he sees where he aims" is not shown. If the shape is a near wall, it hides the point he aims at.
+2. **What the orange shape is, is open, and the log speaks against a near wall there.** The probe gives the crosshair's point in this turn as 4.6 m away, and finds nothing nearer than 0.3 m in more than a quarter of the picture.
+   - Either the shape is something about 4.6 m off, or it is drawn where the probe's line meets nothing. I cannot tell which.
+   - The page calls it the bulkhead's edge and marks that as a guess. The next sentence, "near a third of the picture is a near wall", then uses the guess as a fact.
+   - Printing what the middle line hits, by name, at the frame of the still would settle both points.
+3. **The free arm at the rock is counted wrong.** The page says 1.85 m in 14 of 16 turns. The log has it in 12.
+   - Two turns are left out: 0.4 m from the rock at 135 and 225 degrees. The free arm is about 1.07 m there and the rule gives 0.92 m.
+   - The two short ones the page names, 0.29 and 0.83 m, are right. So are the twelve arms listed.
+4. **The count of closed sides leaves out one place.** At seed 1's stop going out it reads 2 of 8, with no roof. This does not change the result: the measure does not part the rock from the hull.
+
+**Holds up**
+
+- The three new parts in `FollowCameraClip.cs` only write numbers or are called by the probes. The camera's own sum is unchanged.
+- The bank: a wall between his head and the camera in 0 of 80 turns, on seeds 1 to 4.
+- The rule takes up to 1.55 m off the arm beside the rock (0.9 m, turn 0).
+- The aim run is red on the same four lines the page names. The wall is on the line for 1.14 s.
+- The still is the game camera's own picture, and line 55 of the log fits it.
+
+**Not proved, and said on the page:** why he stands 8 mm lower; the two effects of `roomKeepIn` off; a built shelter; rounds 3 to 5 again.
+
+**For the Lead:** the hull camera stays out of the play branch, so nothing here holds up the first play. There is no proposal to rule on.
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1 round 8, the answers to round 7's six notes (Coder 5)
 
 **PASS WITH NOTES. All six notes are taken and the numbers agree with the logs. The new proposal for the rock would, by my reading, help in one of the five turns where the camera is too close, and the page does not say so.**
 
