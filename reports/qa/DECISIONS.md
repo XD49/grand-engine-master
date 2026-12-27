@@ -5,6 +5,12 @@ The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
 
+## 28 December
+
+| Decision | Source |
+|---|---|
+| The Checker is retired for now, from 28 December. Deliveries go to the Lead alone. His words: "retire the checker for now". | the director, 28 Dec, relayed by the Lead |
+
 ## 27 December
 
 | Decision | Source |
