@@ -1,0 +1,136 @@
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === WATER-1 step A, the swim gate, seed 1 ===
+CWPROBE   ok   the world, his body and the sleepers are up
+CWPROBE   FORCED: no patrol comes in this run (one killed him in the water in run a3)
+CWPROBE   the numbers (WaterSettings): knee 0.28, swim from 0.72, stand from 0.67 of his height 1.8 m; 0.8 m/s; out: 1.6 m near, 0.6 m high, 0.35 s
+CWPROBE   FORCED: the clock at 12:00; FORCED: every start place; FORCED: warmth back to 100 at every start (never held); FORCED: 30 frames a game second, so all seconds here are game time; health is never held
+CWPROBE   1: the crash (8.2, -129.5) to sleeper 1 (28.2, 230.5), 361 m: open water from 173.0 to 192.8 m of it, 3.32 m at the deepest (looked at as far as 199 m)
+CWPROBE still swim_seed1_1_line_swimming: FORCED: noon, the start place, no patrol, 30 frames a second. the game's own camera while he swims the straight line to the first sleeper
+CWPROBE   1: 26.4 s; he is at (17.4, 13.13, 63.2); 794 frames, 685 swimming (fastest 1.01 m/s), deepest 2.17 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.58 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.20 s at the longest; health 100 -> 100, warmth 100 -> 46; way out 'out, 0.02 m over the water'
+CWPROBE   ok   1: he crosses the lake on the straight line with W and stands on the far side
+CWPROBE   ok   1: his head is never under water
+CWPROBE   ok   1: the camera is never under water
+CWPROBE still swim_seed1_1_line_end: FORCED: noon, the start place, no patrol, 30 frames a second. the game's own camera at the end of the straight line
+CWPROBE   2: the deepest open water within 14 m of (18, 53): (27.3, 54.6), 4.89 m
+CWPROBE still swim_seed1_2_side0_in: FORCED: noon, the start place, no patrol, 30 frames a second. side 0 deg, in the water
+CWPROBE   2: side 0 deg, edge 2.0 m off, ICE 7.1 cm, water 1.6 m deep 0.75 m in: in after 3.4 s (13.10 -> 11.76), OUT after 5.8 s (climbed 1 times, the ice broke under him 1 times); 301 frames, 177 swimming (fastest 1.17 m/s), deepest 5.12 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.57 s at the longest at (27.2, 54.7); health 100 -> 100; 'out, 0.03 m over the water'
+CWPROBE   ok   2: side 0 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 0 deg: the drop into the water hurts nothing
+CWPROBE   2: side 30 deg, edge 2.5 m off, ICE 10.1 cm, water 2.9 m deep 0.75 m in: in after 3.3 s (13.10 -> 11.76), OUT after 4.2 s (climbed 1 times, the ice broke under him 0 times); 250 frames, 122 swimming (fastest 0.80 m/s), deepest 5.20 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.60 s at the longest at (27.3, 54.7); health 100 -> 100; 'out, 0.03 m over the water'
+CWPROBE   ok   2: side 30 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 30 deg: the drop into the water hurts nothing
+CWPROBE   2: side 60 deg, edge 1.0 m off, ICE 8.9 cm, water 4.4 m deep 0.75 m in: in after 3.4 s (13.10 -> 11.76), OUT after 5.7 s (climbed 1 times, the ice broke under him 1 times); 296 frames, 200 swimming (fastest 1.90 m/s), deepest 5.21 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.53 s at the longest at (27.0, 54.4); health 100 -> 100; 'out, 0.04 m over the water'
+CWPROBE   ok   2: side 60 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 60 deg: the drop into the water hurts nothing
+CWPROBE still swim_seed1_2_side90_in: FORCED: noon, the start place, no patrol, 30 frames a second. side 90 deg, in the water
+CWPROBE   2: side 90 deg, edge 2.3 m off, ICE 10.8 cm, water 5.1 m deep 0.75 m in: in after 3.7 s (13.10 -> 11.76), OUT after 3.5 s (climbed 1 times, the ice broke under him 0 times); 239 frames, 144 swimming (fastest 1.77 m/s), deepest 5.16 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.53 s at the longest at (28.4, 54.7); health 100 -> 100; 'out, 0.04 m over the water'
+CWPROBE   ok   2: side 90 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 90 deg: the drop into the water hurts nothing
+CWPROBE   2: side 120 deg, edge 1.5 m off, ICE 8.2 cm, water 5.0 m deep 0.75 m in: in after 3.4 s (13.10 -> 11.76), OUT after 5.5 s (climbed 1 times, the ice broke under him 1 times); 294 frames, 201 swimming (fastest 1.95 m/s), deepest 5.07 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.57 s at the longest at (27.5, 54.5); health 100 -> 100; 'out, 0.04 m over the water'
+CWPROBE   ok   2: side 120 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 120 deg: the drop into the water hurts nothing
+CWPROBE   2: side 150 deg, edge 2.5 m off, ICE 6.6 cm, water 4.9 m deep 0.75 m in: in after 3.6 s (13.10 -> 11.76), OUT after 6.6 s (climbed 1 times, the ice broke under him 1 times); 331 frames, 231 swimming (fastest 1.56 m/s), deepest 4.92 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.57 s at the longest at (28.0, 53.4); health 100 -> 100; 'out, 0.02 m over the water'
+CWPROBE   ok   2: side 150 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 150 deg: the drop into the water hurts nothing
+CWPROBE still swim_seed1_2_side180_in: FORCED: noon, the start place, no patrol, 30 frames a second. side 180 deg, in the water
+CWPROBE   2: side 180 deg, edge 10.3 m off, ICE 7.3 cm, water 1.2 m deep 0.75 m in: in after 3.1 s (13.10 -> 11.76), OUT after 5.3 s (climbed 1 times, the ice broke under him 1 times); 276 frames, 165 swimming (fastest 1.46 m/s), deepest 4.24 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.55 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.57 s at the longest at (27.1, 46.3); health 100 -> 100; 'out, 0.04 m over the water'
+CWPROBE   ok   2: side 180 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 180 deg: the drop into the water hurts nothing
+CWPROBE   2: side 210 deg, edge 14.5 m off, bank, water 1.2 m deep 0.75 m in: in after 6.2 s (13.08 -> 11.76), OUT after 4.6 s (climbed 1 times, the ice broke under him 0 times); 348 frames, 221 swimming (fastest 0.80 m/s), deepest 1.54 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.58 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; health 100 -> 100; 'out, 0.19 m over the water'
+CWPROBE   ok   2: side 210 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 210 deg: the drop into the water hurts nothing
+CWPROBE   2: side 240 deg, edge 14.3 m off, bank, water 1.5 m deep 0.75 m in: in after 7.8 s (12.45 -> 11.88), OUT after 2.9 s (climbed 1 times, the ice broke under him 0 times); 345 frames, 186 swimming (fastest 0.69 m/s), deepest 1.54 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.70 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.40 s at the longest at (15.5, 48.4); health 100 -> 100; 'out, 0.05 m over the water'
+CWPROBE   ok   2: side 240 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 240 deg: the drop into the water hurts nothing
+CWPROBE still swim_seed1_2_side270_in: FORCED: noon, the start place, no patrol, 30 frames a second. side 270 deg, in the water
+CWPROBE   2: side 270 deg, edge 15.0 m off, bank, water 0.4 m deep 0.75 m in: in after 6.5 s (12.69 -> 11.76), OUT after 2.7 s (climbed 1 times, the ice broke under him 0 times); 300 frames, 168 swimming (fastest 0.80 m/s), deepest 1.55 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.58 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.37 s at the longest at (13.6, 54.7); health 100 -> 100; 'out, 0.09 m over the water'
+CWPROBE   ok   2: side 270 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 270 deg: the drop into the water hurts nothing
+CWPROBE   2: side 300 deg, edge 17.3 m off, bank, water 0.8 m deep 0.75 m in: in after 4.9 s (13.19 -> 11.76), OUT after 6.3 s (climbed 1 times, the ice broke under him 0 times); 361 frames, 64 swimming (fastest 0.80 m/s), deepest 1.59 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; health 100 -> 100; 'out, 0.07 m over the water'
+CWPROBE   ok   2: side 300 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 300 deg: the drop into the water hurts nothing
+CWPROBE   2: side 330 deg, edge 7.5 m off, ICE 7.1 cm, water 1.1 m deep 0.75 m in: in after 3.5 s (13.10 -> 11.76), OUT after 6.1 s (climbed 1 times, the ice broke under him 1 times); 314 frames, 184 swimming (fastest 0.80 m/s), deepest 4.51 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.63 s at the longest at (24.5, 59.1); health 100 -> 100; 'out, 0.02 m over the water'
+CWPROBE   ok   2: side 330 deg: in, out again, head and camera never under
+CWPROBE   ok   2: side 330 deg: the drop into the water hurts nothing
+CWPROBE   2: 12 sides, went in over his chest by himself on 12, was put in the water on 0 (FORCED), out again on 12
+CWPROBE   ok   2: a deep place was found and he was in the water on every side
+CWPROBE   4: row 13 going out, the ice edge on the line, from the water: on dry ground or ice at (18.2, 13.12, 64.9) after 6.8 s; the ice broke under him 0 times; 205 frames, 133 swimming (fastest 0.80 m/s), deepest 3.16 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.58 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; falls on ground 0, falls the water took 0; health 100.0 -> 100.0, warmth 97 -> 83
+CWPROBE   ok   4: row 13 going out, the ice edge on the line, from the water: in the water and out on dry ground or ice
+CWPROBE   ok   4: row 13 going out, the ice edge on the line, from the water: never held too high over deep water for 1 s
+CWPROBE   ok   4: row 13 going out, the ice edge on the line, from the water: head and camera never under, never under the ice
+CWPROBE   ok   4: row 13 going out, the ice edge on the line, from the water: no hurt
+CWPROBE   4: row 13 coming home, off that edge: swimming at (18.4, 11.76, 60.8) after 4.8 s; the ice broke under him 1 times; 144 frames, 74 swimming (fastest 1.99 m/s), deepest 3.03 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.53 s at the longest at (18.5, 61.8); falls on ground 0, falls the water took 0; health 100.0 -> 100.0, warmth 97 -> 87
+CWPROBE   ok   4: row 13 coming home, off that edge: ends swimming, at the swimming depth
+CWPROBE   ok   4: row 13 coming home, off that edge: never held too high over deep water for 1 s
+CWPROBE   ok   4: row 13 coming home, off that edge: head and camera never under, never under the ice
+CWPROBE   ok   4: row 13 coming home, off that edge: no hurt
+CWPROBE   4: row 13 coming home with Space at the edge: swimming at (18.3, 11.76, 61.4) after 4.6 s; jumped, highest 0.51 m over the start; the ice broke under him 0 times; 140 frames, 74 swimming (fastest 1.26 m/s), deepest 2.92 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; falls on ground 0, falls the water took 1; health 100.0 -> 100.0, warmth 98 -> 87
+CWPROBE   ok   4: row 13 coming home with Space at the edge: ends swimming, at the swimming depth
+CWPROBE   ok   4: row 13 coming home with Space at the edge: never held too high over deep water for 1 s
+CWPROBE   ok   4: row 13 coming home with Space at the edge: head and camera never under, never under the ice
+CWPROBE   ok   4: row 13 coming home with Space at the edge: no hurt
+CWPROBE   4: row 7, the thin ice from the north: swimming at (27.6, 11.76, 55.8) after 5.2 s; the ice broke under him 0 times; 158 frames, 75 swimming (fastest 1.06 m/s), deepest 5.18 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.57 s at the longest at (27.6, 56.7); falls on ground 0, falls the water took 0; health 100.0 -> 100.0, warmth 98 -> 86
+CWPROBE   ok   4: row 7, the thin ice from the north: ends swimming, at the swimming depth
+CWPROBE   ok   4: row 7, the thin ice from the north: never held too high over deep water for 1 s
+CWPROBE   ok   4: row 7, the thin ice from the north: head and camera never under, never under the ice
+CWPROBE   ok   4: row 7, the thin ice from the north: no hurt
+CWPROBE   4: row 8, the thin ice from the south: swimming at (27.6, 11.76, 45.2) after 5.1 s; the ice broke under him 0 times; 155 frames, 74 swimming (fastest 1.19 m/s), deepest 4.04 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest - m over it, under it in 0; under the ice in 0; held too high over deep water for 0.57 s at the longest at (27.6, 44.3); falls on ground 0, falls the water took 0; health 100.0 -> 100.0, warmth 97 -> 86
+CWPROBE   ok   4: row 8, the thin ice from the south: ends swimming, at the swimming depth
+CWPROBE   ok   4: row 8, the thin ice from the south: never held too high over deep water for 1 s
+CWPROBE   ok   4: row 8, the thin ice from the south: head and camera never under, never under the ice
+CWPROBE   ok   4: row 8, the thin ice from the south: no hurt
+CWPROBE   4: rows 9 and 10, in from the west bank: swimming at (14.4, 11.76, 53.0) after 10.4 s; the ice broke under him 0 times; 312 frames, 74 swimming (fastest 0.45 m/s), deepest 1.54 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 1.91 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.50 s at the longest at (14.6, 52.6); falls on ground 0, falls the water took 0; health 100.0 -> 100.0, warmth 97 -> 74
+CWPROBE   ok   4: rows 9 and 10, in from the west bank: ends swimming, at the swimming depth
+CWPROBE   ok   4: rows 9 and 10, in from the west bank: never held too high over deep water for 1 s
+CWPROBE   ok   4: rows 9 and 10, in from the west bank: head and camera never under, never under the ice
+CWPROBE   ok   4: rows 9 and 10, in from the west bank: no hurt
+CWPROBE   4: rows 10 and 1, (27, 52) out to the west: on dry ground or ice at (13.6, 13.14, 51.6) after 11.6 s; the ice broke under him 0 times; 350 frames, 298 swimming (fastest 0.80 m/s), deepest 4.49 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.58 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; falls on ground 0, falls the water took 0; health 100.0 -> 100.0, warmth 97 -> 72
+CWPROBE   ok   4: rows 10 and 1, (27, 52) out to the west: in the water and out on dry ground or ice
+CWPROBE   ok   4: rows 10 and 1, (27, 52) out to the west: never held too high over deep water for 1 s
+CWPROBE   ok   4: rows 10 and 1, (27, 52) out to the west: head and camera never under, never under the ice
+CWPROBE   ok   4: rows 10 and 1, (27, 52) out to the west: no hurt
+CWPROBE   4: row 15, (27, 52) out to the east, the ice edge: on dry ground or ice at (31.7, 13.13, 52.1) after 5.2 s; the ice broke under him 0 times; 158 frames, 88 swimming (fastest 0.80 m/s), deepest 4.94 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.58 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; falls on ground 0, falls the water took 0; health 100.0 -> 100.0, warmth 97 -> 85
+CWPROBE   ok   4: row 15, (27, 52) out to the east, the ice edge: in the water and out on dry ground or ice
+CWPROBE   ok   4: row 15, (27, 52) out to the east, the ice edge: never held too high over deep water for 1 s
+CWPROBE   ok   4: row 15, (27, 52) out to the east, the ice edge: head and camera never under, never under the ice
+CWPROBE   ok   4: row 15, (27, 52) out to the east, the ice edge: no hurt
+CWPROBE   4: row 16, (27, 52) out to the north: on dry ground or ice at (25.6, 13.12, 61.4) after 10.3 s; the ice broke under him 0 times; 311 frames, 232 swimming (fastest 0.80 m/s), deepest 4.83 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.58 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; falls on ground 0, falls the water took 0; health 100.0 -> 100.0, warmth 97 -> 75
+CWPROBE   ok   4: row 16, (27, 52) out to the north: in the water and out on dry ground or ice
+CWPROBE   ok   4: row 16, (27, 52) out to the north: never held too high over deep water for 1 s
+CWPROBE   ok   4: row 16, (27, 52) out to the north: head and camera never under, never under the ice
+CWPROBE   ok   4: row 16, (27, 52) out to the north: no hurt
+CWPROBE   4: row 17, (27, 52) out to the south: on dry ground or ice at (25.4, 13.12, 40.1) after 14.5 s; the ice broke under him 0 times; 435 frames, 369 swimming (fastest 0.80 m/s), deepest 4.49 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.58 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; falls on ground 0, falls the water took 0; health 100.0 -> 100.0, warmth 97 -> 65
+CWPROBE   ok   4: row 17, (27, 52) out to the south: in the water and out on dry ground or ice
+CWPROBE   ok   4: row 17, (27, 52) out to the south: never held too high over deep water for 1 s
+CWPROBE   ok   4: row 17, (27, 52) out to the south: head and camera never under, never under the ice
+CWPROBE   ok   4: row 17, (27, 52) out to the south: no hurt
+CWPROBE   4: row 2, from the west bank's foot to the east: on dry ground or ice at (30.0, 13.12, 46.4) after 35.7 s; the ice broke under him 0 times; 1073 frames, 1000 swimming (fastest 0.75 m/s), deepest 4.33 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; falls on ground 0, falls the water took 0; health 100.0 -> 100.0, warmth 97 -> 19
+CWPROBE   ok   4: row 2, from the west bank's foot to the east: in the water and out on dry ground or ice
+CWPROBE   ok   4: row 2, from the west bank's foot to the east: never held too high over deep water for 1 s
+CWPROBE   ok   4: row 2, from the west bank's foot to the east: head and camera never under, never under the ice
+CWPROBE   ok   4: row 2, from the west bank's foot to the east: no hurt
+CWPROBE   4: rows 3 to 6, the south channel: on dry ground or ice at (21.3, 13.26, 39.9) after 10.3 s; the ice broke under him 0 times; 310 frames, 251 swimming (fastest 0.80 m/s), deepest 2.56 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; falls on ground 0, falls the water took 0; health 100.0 -> 100.0, warmth 97 -> 75
+CWPROBE   ok   4: rows 3 to 6, the south channel: in the water and out on dry ground or ice
+CWPROBE   ok   4: rows 3 to 6, the south channel: never held too high over deep water for 1 s
+CWPROBE   ok   4: rows 3 to 6, the south channel: head and camera never under, never under the ice
+CWPROBE   ok   4: rows 3 to 6, the south channel: no hurt
+CWPROBE   4: rows 18 and 19, cw30's way home from the north ice to the south bank: on dry ground or ice at (22.9, 13.16, 35.4) after 33.8 s; the ice broke under him 0 times; 1016 frames, 609 swimming (fastest 1.56 m/s), deepest 5.16 m; his head at the lowest 0.50 m over the water, under it in 0 frames; the camera at the lowest 0.57 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.57 s at the longest at (27.5, 56.7); falls on ground 0, falls the water took 1; health 100.0 -> 94.6, warmth 97 -> 24
+CWPROBE   ok   4: rows 18 and 19, cw30's way home from the north ice to the south bank: in the water and out on dry ground or ice
+CWPROBE   ok   4: rows 18 and 19, cw30's way home from the north ice to the south bank: never held too high over deep water for 1 s
+CWPROBE   ok   4: rows 18 and 19, cw30's way home from the north ice to the south bank: head and camera never under, never under the ice
+CWPROBE   FAIL 4: rows 18 and 19, cw30's way home from the north ice to the south bank: no hurt
+CWPROBE   4: the bank nearest to 1 m over deep water, within 60 m: 0.16 m over it at (13.4, 46.6)
+CWPROBE   4: off that bank: swimming at (15.1, 11.89, 49.6) after 8.7 s; the ice broke under him 0 times; 262 frames, 74 swimming (fastest 0.68 m/s), deepest 1.54 m; his head at the lowest 0.62 m over the water, under it in 0 frames; the camera at the lowest 2.38 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.73 s at the longest at (15.2, 49.0); falls on ground 0, falls the water took 0; health 94.6 -> 94.6, warmth 97 -> 78
+CWPROBE      refused False, slope 0, sliding False, act None, grounded True, move (0.00, 0.00), speed 0.15, held speed 1.00; way (0.71, 0.71), ahead m:surface/water depth/level -1.0:13.06/0.0/-1000000.00 -0.5:12.15/0.9/13.06 0.0:11.52/1.5/13.06 0.5:11.52/1.5/13.06 1.0:11.52/1.5/13.06 1.5:11.52/1.5/13.06 2.0:11.53/1.5/13.06 2.5:11.53/1.5/13.06 3.0:11.41/1.6/13.06
+CWPROBE   FAIL 4: off that bank: ends swimming, at the swimming depth
+CWPROBE   ok   4: off that bank: never held too high over deep water for 1 s
+CWPROBE   ok   4: off that bank: head and camera never under, never under the ice
+CWPROBE   ok   4: off that bank: no hurt
+CWPROBE   4: FORCED: let go 3 m over the lake: swimming True, falls on ground 0, falls the water took 1; 62 frames, 42 swimming (fastest 0.00 m/s), deepest 4.89 m; his head at the lowest -0.15 m over the water, under it in 7 frames; the camera at the lowest 0.25 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; health 94.6 -> 89.2
+CWPROBE   FAIL 4: a 3 m fall into the lake hurts nothing, and his head stays over the water
+CWPROBE   4: 2 s after the drop, no key: feet 1.95 m under the surface, slipped 325 frames in all
+CWPROBE   FAIL 4: after the drop he floats at the swimming depth, no key pressed
+CWPROBE   4: FORCED: dropped there again, then W away from the nearest edge (2.3 m off): at the start feet 1.95 m under the surface; at the end feet 1.95 m under the surface, 0.7 m away; 151 frames, 130 swimming (fastest 0.28 m/s), deepest 4.89 m; his head at the lowest -0.15 m over the water, under it in 130 frames; the camera at the lowest 0.25 m over it, under it in 0; under the ice in 0; held too high over deep water for 0.00 s at the longest; health 74.6 -> 11.7
+CWPROBE   FAIL 4: the drop place, W away: he leaves, at the swimming depth or out
+CWPROBE EXCEPTION UnityEngine.MissingReferenceException: The object of type 'UnityEngine.Transform' has been destroyed but you are still trying to access it.
+CWPROBE seed 1 done, exit 3

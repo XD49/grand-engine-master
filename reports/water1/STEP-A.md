@@ -1,5 +1,7 @@
 # WATER-1, step A: he swims, and he never walks under water
 
+**Step B is built on top of this:** see [STEP-B.md](STEP-B.md). There the core and wood leave him, the rifle goes on his back, and swimming costs strength.
+
 Branch `survival/water-1`, from 3c907c0f7. Game code as run: **1e82b7274** (37435edc8 changes only the gate).
 Swim gate on 37435edc8: seed 1 PASS, seed 2 PASS. The old gates are at the end. The Legs repeats are in: three runs on each commit.
 
