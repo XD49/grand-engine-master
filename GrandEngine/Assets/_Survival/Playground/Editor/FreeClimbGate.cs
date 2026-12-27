@@ -149,7 +149,7 @@ namespace GE.Survival.Playground.EditorTools
         static int shotW = 480;
         static Texture2D Shot()
         {
-            var cam = H.Camera.Cam; int W = shotW, Ht = shotW * 9 / 16; var rt = RenderTexture.GetTemporary(W, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; var cp = cam.transform.position; var cr = cam.transform.rotation; float fv = cam.fieldOfView; if (side != Vector3.zero) { cam.transform.position = sideAt + side; cam.transform.LookAt(sideAt); cam.fieldOfView = 40f; } cam.Render(); cam.transform.SetPositionAndRotation(cp, cr); cam.fieldOfView = fv; RenderTexture.active = rt;
+            var cam = H.Camera.Cam; int W = shotW, Ht = shotW * 9 / 16; if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return new Texture2D(W, Ht, TextureFormat.RGB24, false); /* -nographics (the Lead 12-27): no picture can be drawn, the stills are blank and the counts run as ever */ var rt = RenderTexture.GetTemporary(W, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; var cp = cam.transform.position; var cr = cam.transform.rotation; float fv = cam.fieldOfView; if (side != Vector3.zero) { cam.transform.position = sideAt + side; cam.transform.LookAt(sideAt); cam.fieldOfView = 40f; } cam.Render(); cam.transform.SetPositionAndRotation(cp, cr); cam.fieldOfView = fv; RenderTexture.active = rt;
             var tex = new Texture2D(W, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); return tex;
         }
         static void Sheet(string name, int cols = 4, int max = 12)
@@ -234,6 +234,7 @@ namespace GE.Survival.Playground.EditorTools
             bones = new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftToes, HumanBodyBones.RightToes }.Select(A.GetBoneTransform).ToArray(); var fc = PlaygroundFreeClimb.Faces; var f65 = fc[1]; var f75 = fc[2]; var f90 = fc[4];
             Vector3 Foot(PlaygroundFreeClimb.Face f, float dx = 0f) => f.Foot + new Vector3(dx, 0f, -0.9f);
             Log("CLIMB-1 gate: the playground scene, 60 frames a second, the game's follow camera");
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-climbCamPlay") >= 0 && H.Camera.Clip != null) { H.Camera.Clip.roomAnyRoof = false; H.Camera.Clip.roomKeepIn = false; H.Camera.Clip.roomSlotArmM = 0f; Log("   SET FOR THIS RUN (-climbCamPlay): the play camera by three switches (roomAnyRoof off, roomKeepIn off, roomSlotArmM 0), to set beside the mended camera"); } // CAM-TIGHT-1
             // the ground ends on every side: walking S from both starts, he is stopped inside it
             foreach (var from in new[] { PlaygroundYard.Start, H.Course.At(H.Course.Lanes.First(l => l.Name == PlaygroundHost.FirstLane), -3f) })
             {
