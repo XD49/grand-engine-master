@@ -108,7 +108,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     {
                         stuck30++; stuckHere++;
                         var on = Physics.OverlapCapsule(me + Vector3.up * 0.35f, me + Vector3.up * 1.6f, 0.75f, ~0, QueryTriggerInteraction.Ignore).Where(c => !c.transform.IsChildOf(pl)).Select(c => $"{(c.transform.parent ? c.transform.parent.name : "")}/{c.name}").Distinct().Take(5);
-                        Say($"  STUCK ({stuck30}) in '{phase30}' at ({me.x:0.0}, {me.z:0.0}), {dist:0.0} m from the point: touching [{string.Join(" | ", on)}]; rise ahead at 0.5/1/2 m {r.GroundY(me.x + h.x * 0.5f, me.z + h.z * 0.5f) - me.y:0.00}/{r.GroundY(me.x + h.x, me.z + h.z) - me.y:0.00}/{r.GroundY(me.x + h.x * 2f, me.z + h.z * 2f) - me.y:0.00} m");
+                        Say($"  STUCK ({stuck30}) in '{phase30}' at ({me.x:0.0}, {me.z:0.0}), {dist:0.0} m from the point: touching [{string.Join(" | ", on)}]; his body: {(T.Player.TryGetComponent(out GE.Survival.Move.MoveAct ma) && ma.Now == GE.Survival.Move.MoveAct.Act.Climb ? "HANDS (climbing)" : "legs")}; rise ahead at 0.5/1/2 m {r.GroundY(me.x + h.x * 0.5f, me.z + h.z * 0.5f) - me.y:0.00}/{r.GroundY(me.x + h.x, me.z + h.z) - me.y:0.00}/{r.GroundY(me.x + h.x * 2f, me.z + h.z * 2f) - me.y:0.00} m");
                         if (stuckHere > 8) { go30Why = $"stuck {stuckHere} times on the way, {dist:0.0} m off"; break; }
                         yield return GateInput.Tap(Key.Space); off = stuckHere % 2 == 1 ? 60f : -60f; offT = Time.time + 1.2f;
                     }
@@ -176,9 +176,10 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             GateInput.Mouse(false); foreach (var k in new[] { Key.W, Key.LeftShift, Key.F, Key.R }) GateInput.Hold(k, false);
             int run = (int)ArgF(System.Environment.GetCommandLineArgs(), "-cwRun", 0f);
-            Ice30(); Say($"RESULT cw30 seed {T.Seed}{(run > 0 ? $" run {run}" : "")}: {how}{(detail.Length > 0 ? " (" + detail + ")" : "")}; {fails22} FAILED; stuck {stuck30} times; walked {walked30:0} m");
+            Ice30(); bool got = how != "DEAD" && how != "FAULT"; Say($"  the checks on the way: {fails22} FAILED; stuck {stuck30} times; walked {walked30:0} m");
+            Say($"RESULT cw30 seed {T.Seed}{(run > 0 ? $" run {run}" : "")}: run ended: {(how != "DEAD" ? how : detail.Contains("froze") ? "frozen" : "dead")}{(detail.Length > 0 ? " (" + detail + ")" : "")}{(got ? "" : "; NOT A PASS")}");
             System.IO.File.AppendAllText(outDir + "../../sleeper1/walk_runs.txt", $"{System.DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)} | seed {T.Seed} run {run} | {how} | {detail} | red lines {fails22} | stuck {stuck30} | walked {walked30:0} m\n");
-            GateInput.End(); Pump32(false); Done(fails22 > 0 ? 1 : 0);
+            GateInput.End(); Pump32(false); Done(fails22 > 0 || !got ? 1 : 0);
         }
         // he is dying: wait for the wake, write the death, end the run
         static IEnumerator Died30(SwarmSleeper sl, LoopInventory inv, bool carried)
