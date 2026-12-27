@@ -1,4 +1,39 @@
-# Check: CORE-F-1, the thing under the crosshair wins F (Coder 4)
+# Check: CORE-F-1c, one F rule for all, and the soldier's words (Coder 4)
+
+**PASS WITH NOTES. This is the commit Coder 3 may take: `b94de069a`. On seed 1 the sledge, a building frame and the buried box now keep F from the core, and a hold that did something is used up. Setting down a new bench is in the code but was not run.**
+
+Checked at `b94de069a` (`coder4/core-f-1`, game code `ab4673bca`, gate `f41f62890`), 28 December, park read to add 506. I read the page, the whole game change since `7a8a9c873`, the gate's changes since `34f14647c`, the two green logs, the control, the red lines of the four red runs and the life gate log. There are no new pictures. I ran no Unity.
+
+1. **"The bench being placed" was not run, and the page does not say so.** The Lead named it. In the code it is there: while he carries a new bench to its place, F is the bench's wherever he looks, unless the crosshair is on the core (`LoopInventory.cs`, `PlacingBench`). The gate's two bench cases use a bench outline that already stands there. They lay wood on it.
+2. **Two more parts of the rule are read, not run.** Digging the buried box out: the gate's box was already clear of snow, so only opening it was run. A frame he is still setting down: the gate ran only a frame that stands.
+3. **The frame's hold case was won by the fire, not by the frame.** The fire lay in the same aim and is asked first. The page says so. The gate therefore asks the frame by itself, and that is ok. What the hold case does prove is that the hold is used up.
+4. **A refused piece also uses up the hold.** The page says a press that fills a frame counts. By the code a press the frame refuses counts too (`BuildRig.cs`, `SkipKeysThisFrame`). This cannot be met in play yet, because frames have no working keys there.
+5. **It must run once on the merged commit.** I repeated the trial merge with `fe0738cc4`. It clashes only in `Editor/CwProbe.cs`. No new use of F came onto the play branch or the ICE-CRACK-1 branch since this one was cut, so nothing there is outside the rule for that reason.
+6. **The rifle is still not proved on the new rule.** In batch checks 2 and 2c are red again: no hit in 24 shots, and 15 of 30 far shots pass through. The older game code has the same two reds in batch. The page says this.
+
+**Holds up**
+
+- Both green logs have 106 ok, no red and no exception. The control has 92 ok and 14 red, the same 106 lines.
+- The 14 reds are what the page says: 5 for the sledge, 4 for the frame, 3 for the box, 1 for the soldier's words. The last is a switch the old code does not have.
+- The control is the old game code with only the gate file changed.
+- In every new case the core was inside the old reach and aim first, 1.87 m off and 9 to 20 degrees beside the aim.
+- After each thing a new press on the core takes the core and nothing else, in 1.23 s.
+- The soldier's wrong line is gone, and it comes back when the fix is taken off.
+- The four red runs are in the folder with their counts, 7, 3, 1 and 3. After `ab4673bca` only the gate changed. Case 4 now looks for a place to stand every 10 cm; what it asks for is the same.
+- My points 1, 2 and 3 of the last check are closed, but for the notes above.
+
+**Not proved:** any seed but 1; a window; the play branch; a full pack; points 1 and 2 above.
+
+**For the Lead**
+
+- I do not hold it for the bench. It is one line that gives F to the bench, and I found nothing wrong in it by reading. If you want it proved, one more case in the run on the merged commit does it.
+- 30 cm and 12 cm are still stand-ins and wait for the director.
+
+---
+
+## Older check
+
+### Check: CORE-F-1, the thing under the crosshair wins F (Coder 4)
 
 **PASS WITH NOTES. On seed 1 the crosshair rule works for all nine cases it was run on. By the code the sledge and a building frame are not in the rule, and the page does not say so.**
 
