@@ -132,7 +132,7 @@ namespace GE.Survival.CrashWatch
             if (on == ClearAirOn || !T) return; ClearAirOn = on;
             if (on) { fogWas = T.FogMode; T.SetFog(2); ProbeClearAir = true; } else { ProbeClearAir = false; T.SetFog(fogWas); }
         }
-        void OnDestroy() { ZoneWindBack(); if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
+        void OnDestroy() { if (plates.Count > 0) WoodFireRig.FloorOver = null; /* HULL-SOLID-1: the plate floor goes with the rig */ ZoneWindBack(); if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
         OneRig one; NightScene ns; WoodFireRig fire;
         WoodFire laidW; int laidRestarts = -1; Vector3 pinAt; int pinSeed = int.MinValue;
 
@@ -304,6 +304,35 @@ namespace GE.Survival.CrashWatch
         // HULL-SOLID-1 (the director 12-28: "the stick seem to fall uunder the hull"): the hull's floor plates are sheets with no thickness, lying 2 to 5 cm over the ground, solid from both sides.
         // A stick whose middle got under the sheet was held UNDER it, on the ground. Mend to the solid only: under every near-flat face of a HULL_ part that lies within floorFillOverM of the
         // ground, a solid wedge of the same outline goes floorFillDeepM down. Nothing can lie under such a plate now; the plate's own top is where it was. Wood is not placed, held or lifted
+        // HULL-SOLID-1 part 2 (Lead grant 12-28): the wood fire's rest rule knew only the terrain as floor, so it settled wood onto the ground UNDER a hull floor plate.
+        // Round each crash fire and the hull fire (plateFloorM, 2.5 m, on a 10 cm grid) the top of a near-flat HULL_ plate that lies up to floorFillOverM over the ground is read once,
+        // when the wreck stands whole, and given to the wood fire as floor there (WoodFireRig.FloorOver). Only what counts as floor changes: nothing is placed, held or lifted
+        readonly List<(Vector2 min, int n, float[] top)> plates = new List<(Vector2, int, float[])>(); const float PlateCellM = 0.1f; public int PlateCells { get; private set; }
+        float PlateTop(float x, float z)
+        {
+            float best = -1e9f;
+            for (int i = 0; i < plates.Count; i++) { var (min, n, top) = plates[i]; int cx = Mathf.RoundToInt((x - min.x) / PlateCellM), cz = Mathf.RoundToInt((z - min.y) / PlateCellM); if (cx < 0 || cz < 0 || cx >= n || cz >= n) continue; best = Mathf.Max(best, top[cx + cz * n]); }
+            return best;
+        }
+        void PlateFloors()
+        {
+            plates.Clear(); PlateCells = 0; WoodFireRig.FloorOver = null; if (!S.plateFloor || !crashRoot || fire == null) return; Physics.SyncTransforms(); string by = "";
+            var at = new List<Vector3>(FirePoints); if (HullNightLaid) at.Add(HullFireAt);
+            foreach (var f in at)
+            {
+                int n = Mathf.RoundToInt(S.plateFloorM * 2f / PlateCellM) + 1; var min = new Vector2(f.x - S.plateFloorM, f.z - S.plateFloorM); var top = new float[n * n]; int have = 0; float most = 0f;
+                for (int cz = 0; cz < n; cz++) for (int cx = 0; cx < n; cx++)
+                {
+                    float x = min.x + cx * PlateCellM, z = min.y + cz * PlateCellM, gy = G(x, z), best = -1e9f;
+                    foreach (var h in Physics.RaycastAll(new Vector3(x, gy + S.floorFillOverM, z), Vector3.down, S.floorFillOverM + 0.3f, ~0, QueryTriggerInteraction.Ignore))
+                    { if (!h.collider.name.StartsWith("HULL_") || h.collider.name == "HULL_floor_fill" || Mathf.Abs(h.normal.y) < 0.7f || h.point.y < gy + 0.005f) continue; best = Mathf.Max(best, h.point.y); }
+                    top[cx + cz * n] = best; if (best > -1e8f) { have++; most = Mathf.Max(most, best - gy); }
+                }
+                if (have == 0) continue; plates.Add((min, n, top)); PlateCells += have; by += $" ({f.x:0}, {f.z:0}){(HullNightLaid && f == HullFireAt ? " the hull fire" : "")}: {have} spots, the plate up to {most * 100f:0} cm over the ground;";
+            }
+            if (plates.Count > 0) WoodFireRig.FloorOver = PlateTop;
+            Debug.Log($"CW hull floor: a hull floor plate lies over the ground at {plates.Count} of {at.Count} fires (within {S.plateFloorM:0.0} m, 10 cm grid):{by} {(plates.Count > 0 ? "the wood fire rests wood on the plate there now, not on the ground under it" : "nothing changes for the wood")}");
+        }
         Transform fillRoot; public int FloorFillN { get; private set; }
         void FloorFill()
         {
@@ -1597,7 +1626,7 @@ namespace GE.Survival.CrashWatch
             SootPress(); topFor = null; if (HullNightLaid) { hearthSeen = false; HearthTick(); } // PLAY-FIX-3: the hull fire's wood is laid again now that the drawn model is whole
             { string hs = ""; foreach (var p in HullFireWood) { if (p == null) continue; float r = WoodFireRig.VisR(p); var m = (p.A + p.B) * 0.5f; hs += $" [{(m.y - r - LayY(m.x, m.z)) * 100f:+0;-0} cm over the top he sees, {(m.y - r - SeenY(m.x, m.z)) * 100f:+0;-0} over the solid floor]"; } Debug.Log($"CW hull fire height, 2 s on: the underside of each lit piece over the top he sees (solid floor, or a drawn face or soot sheet up to 1 m over it):{hs}; as laid: {HullFireNote}"); }
             if (HullNightLaid) HullOverLog();
-            FloorFill(); WoodOntoSeen(); WoodUnderLog(); ModelWholeN++; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFeedOnce") >= 0) StartCoroutine(ProbeFeedOnce());
+            FloorFill(); PlateFloors(); WoodOntoSeen(); WoodUnderLog(); ModelWholeN++; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFeedOnce") >= 0) StartCoroutine(ProbeFeedOnce());
             { topFor = null; string fs = ""; for (int i = 0; i < FirePoints.Count; i++) { var f = FirePoints[i]; float mt = ModelTop(f.x, f.z); float wy = -1e9f; if (i < FireWood.Count) foreach (var p in FireWood[i]) wy = Mathf.Max(wy, (p.A.y + p.B.y) * 0.5f); string fn = i < FireNames.Count ? FireNames[i] : "?", ms = mt < -1e8f ? "none" : mt.ToString("0.00"), ws = wy < -1e8f ? "none" : wy.ToString("0.00"); fs += $" [{fn}: ground {G(f.x, f.z):0.00}, drawn model {ms}, wood top {ws}]"; } Debug.Log("CW fire spot, 2 s on (the model read again):" + fs); }
             Debug.Log($"CW wake fires, 2 s on: {a:0.0} kW burns within 8 m of his hull place:{sb}; {b:0.0} kW within 8 m of the old wake spot");
             // what lies ahead of him as he wakes (a body-wide sweep at knee and at chest height, 4 m): the first thing W would walk him into

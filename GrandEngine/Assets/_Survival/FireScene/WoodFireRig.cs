@@ -42,6 +42,8 @@ namespace GE.Survival.FireScene
         [Tooltip("WOOD-DRAW b: draw every piece again every frame (off: only pieces that burn, glow or changed), for A/B")] public bool rebuildAllWood = false;
         [Tooltip("At most this many fire-model steps (0.1 s each) a frame: a slow frame makes the fire run slow instead of spiralling")] public int maxStepsPerFrame = 2;
 
+        public static System.Func<float, float, float> FloorOver; // HULL-SOLID-1: the height of a solid floor over the ground at (x, z), or a very low number where there is none
+
         public WoodFire W { get; private set; }
         public readonly List<WoodPiece> Hands = new List<WoodPiece>();
         public int Matches;
@@ -181,7 +183,7 @@ namespace GE.Survival.FireScene
             if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
             draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat });
             W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; Matches = startMatches; SceneS = 0f;
-            bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => g.SurfaceHeight(x, z), () => Dragged); bodies.Rest.Hook(bound);
+            bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => { float h = g.SurfaceHeight(x, z); var over = FloorOver; return over != null ? Mathf.Max(h, over(x, z)) : h; }, () => Dragged); // HULL-SOLID-1 (Lead grant 12-28): FloorOver, when a scene sets it, names a solid floor that lies over the ground at a spot (a hull plate at a fire); not set = the ground alone, as before bodies.Rest.Hook(bound);
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;
 
