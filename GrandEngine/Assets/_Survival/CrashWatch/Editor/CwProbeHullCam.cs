@@ -242,6 +242,74 @@ namespace GE.Survival.CrashWatch.EditorTools
             CamSay("  B: set down again at the same place every 5.5 s, turned 22.5 deg each time, 16 times (as the full aim run does)");
             for (int k = 0; k < 16; k++) { if (!pl) { CamSay("    his body is gone (he died: the patrol reaches him unarmed); stopped"); yield break; } float yaw = yawF + k * 22.5f; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; yield return Seconds(5.5f); SinkLine(pl, $"set-down {k + 1}, after 5.5 s"); }
         }
+        // GUN-KEEPOUT-1 (Coder 5, the Lead 12-27): real rounds FIRED (the gate's own trigger) in turns where the middle of the picture passes through the hold's "body keep-out" capsule, and in control turns.
+        // Per turn: where the gun's own AimPoint is, one round with nothing added (where its tracer ends, which miss counter moved, his health), then one round with a stand-in enemy set on the middle line of the picture
+        sealed class FireTarget : MonoBehaviour, IHit { public int N; public void Hit(float dmg, Vector3 point, bool weakPoint) { N++; } }
+        static int fireCap, fireCapStop, fireCapEnemy, fireFree, fireFreeEnemy, fireRounds, fireOpen;
+        static IEnumerator FireOne(GE.Survival.Core.FollowCamera fc, Walker pl, GE.Survival.Loop.GunPlay.LoopGun gun, FireTarget tgt, string place)
+        {
+            const System.Reflection.BindingFlags BF = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
+            var tG = gun.GetType(); var mAim = tG.GetMethod("AimPoint", BF); var pMuz = tG.GetProperty("Muzzle", BF); var fTr = tG.GetField("tracers", BF);
+            System.Func<(Vector3 p, Collider c)> aim = () => { var a = new object[] { null }; var pt = (Vector3)mAim.Invoke(gun, a); return (pt, (Collider)a[0]); };
+            System.Func<(Vector3 a, Vector3 b, float t)> lastTrace = () => { Vector3 a = default, b = default; float best = -1f; foreach (var x in (System.Collections.IEnumerable)fTr.GetValue(gun)) { var L = (LineRenderer)x.GetType().GetField("L").GetValue(x); float t = (float)x.GetType().GetField("T").GetValue(x); if (t > best) { best = t; a = L.GetPosition(0); b = L.GetPosition(1); } } return (a, b, best); };
+            var cam = fc.Cam; tgt.gameObject.SetActive(false); Physics.SyncTransforms();
+            GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return Seconds(1.2f);
+            var cp = cam.transform.position; var fw = cam.transform.forward; var (ap, ac) = aim(); bool cap = ac && ac.name == "body keep-out";
+            // the middle line of the picture past his own things: what the + is on to the eye
+            float seeD = gun.rangeM; string seeN = "nothing within range"; foreach (var h in Physics.RaycastAll(cp, fw, gun.rangeM, ~0, QueryTriggerInteraction.Ignore)) { if (CamMine(h.collider, pl) || h.distance >= seeD || h.distance <= 0.3f) continue; seeD = h.distance; seeN = h.collider.name; }
+            var seeP = cp + fw * seeD; var body = pl.transform.position; var keep = ac && cap ? ac : null;
+            CamSay($"  {place}: the gun's aim point is on {(ac ? ac.name : "nothing within range")} at {(ap - cp).magnitude:0.00} m from the camera{(cap ? " = THE UNSEEN CAPSULE ROUND HIM" : "")}; to the eye the middle of the picture is on {seeN} at {seeD:0.00} m; the two points are {(ap - seeP).magnitude:0.00} m apart{(keep ? $"; the capsule's parent chain holds a thing that takes hits: {(keep.GetComponentInParent<IHit>() != null ? "YES (" + keep.GetComponentInParent<IHit>().GetType().Name + ")" : "no")}" : "")}");
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1)
+                {   // the stand-in enemy on the middle line: 6 m ahead of his chest, or 0.15 m in front of what the eye sees there if that is nearer
+                    float d = Mathf.Min(Vector3.Dot(body + Vector3.up * 1.3f - cp, fw) + 6f, seeD - 0.15f);
+                    tgt.transform.SetPositionAndRotation(cp + fw * d, Quaternion.LookRotation(Vector3.ProjectOnPlane(fw, Vector3.up).sqrMagnitude > 0.01f ? Vector3.ProjectOnPlane(fw, Vector3.up) : Vector3.forward)); tgt.gameObject.SetActive(true); Physics.SyncTransforms(); yield return Seconds(0.3f);
+                    var (ap2, ac2) = aim(); CamSay($"    the stand-in enemy (a 0.6 x 1.8 m plate, 0.1 m thick, that takes hits) set on the middle line {d:0.00} m from the camera, {Flat(tgt.transform.position - body).magnitude:0.00} m from him; the gun's aim point is now on {(ac2 ? ac2.name : "nothing")} at {(ap2 - cp).magnitude:0.00} m");
+                }
+                int sh0 = gun.Shots, rs0 = gun.RifleShots, pe0 = gun.Pellets, hi0 = gun.Hits, ms0 = gun.MissSnow, mw0 = gun.MissWood, mh0 = gun.MissHard, su0 = gun.SelfHurts, n0 = tgt.N, mag0 = gun.InMag; float hp0 = gun.Hp, t0 = lastTrace().t; var muz = (Vector3)pMuz.GetValue(gun);
+                GE.Survival.Loop.GunPlay.LoopGun.GateTrigger = true; yield return null; yield return null; yield return Seconds(0.25f);
+                var tr = lastTrace(); bool fired = gun.Shots > sh0 && tr.t > t0; fireRounds += gun.Shots - sh0;
+                string where = "no round left the gun"; if (fired)
+                {
+                    float toAim = (tr.b - ap).magnitude, toSee = (tr.b - seeP).magnitude, len = (tr.b - tr.a).magnitude, back = Vector3.Angle(tr.b - tr.a, fw);
+                    where = $"{gun.Shots - sh0} round(s) ({gun.RifleShots - rs0} rifle, {gun.Pellets - pe0} line(s)), the magazine {mag0} -> {gun.InMag}; the tracer runs {len:0.00} m from the muzzle and ends {toAim:0.00} m from the gun's aim point and {toSee:0.00} m from what the eye has under the middle; its line is {back:0} deg off the view's line";
+                    bool atCap = false; foreach (var kc in Object.FindObjectsByType<CapsuleCollider>(FindObjectsSortMode.None)) if (kc.name == "body keep-out" && (kc.ClosestPoint(tr.b) - tr.b).magnitude < 0.05f) atCap = true;
+                    where += atCap ? "; THE ROUND ENDS ON HIS OWN UNSEEN CAPSULE" : "; the round does not end on his capsule";
+                    if (pass == 0) { if (cap) { fireCap++; if (atCap) fireCapStop++; } else { fireFree++; if (atCap) fireCapStop++; } }
+                }
+                CamSay($"    round {pass + 1}{(pass == 1 ? " (the stand-in enemy in line)" : " (the place as it stands)")}: {where}; hits on things that take hits {gun.Hits - hi0}, the stand-in enemy hit {tgt.N - n0} time(s); miss marks: snow {gun.MissSnow - ms0}, wood {gun.MissWood - mw0}, hard {gun.MissHard - mh0}; his own health in the gun's count {hp0:0.0} -> {gun.Hp:0.0}, hurt by himself {gun.SelfHurts - su0} time(s)");
+                if (pass == 1 && fired) { if (cap && tgt.N > n0) fireCapEnemy++; if (!cap && tgt.N > n0) { fireFreeEnemy++; if (place.StartsWith("open")) fireOpen++; } }
+                yield return Seconds(0.4f);
+            }
+            tgt.gameObject.SetActive(false); Physics.SyncTransforms(); GE.Survival.Loop.GunPlay.LoopGun.GateAim = false;
+        }
+        static IEnumerator HullCamFire(Vector3 hb, float yawF, float p0)
+        {
+            var pat = CrashWatchPatrol.I; var r = CrashWatchRig.I; bool took = false; if (pat && T.Player) { T.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, yawF); yield return Seconds(0.6f); took = pat.TakeRifle(); yield return Seconds(0.6f); }
+            CamSay($"  FORCED: he was set down at the lying rifle and the game's own TakeRifle was called: {(took ? "he has the rifle" : "NOT taken")}; rifle in his hands: {(pat ? pat.HasRifle : false)}; the gun script on: {(pat && pat.Gun ? pat.Gun.enabled : false)}; aiming and the trigger are FORCED by the gate's switches (the real path is the mouse)");
+            if (!pat || !pat.Gun || !pat.HasRifle) { CamCheck(false, "fire: he has the rifle (without it nothing below is measured)"); yield break; }
+            var gun = pat.Gun; var box = GameObject.CreatePrimitive(PrimitiveType.Cube); box.name = "stand-in enemy (probe)"; box.transform.localScale = new Vector3(0.6f, 1.8f, 0.1f); var tgt = box.AddComponent<FireTarget>(); box.SetActive(false);
+            fireCap = fireCapStop = fireCapEnemy = fireFree = fireFreeEnemy = fireRounds = fireOpen = 0;
+            foreach (int deg in new[] { 45, 0, 180, 225 })
+            {
+                var pl = T.Player; var fc = T.Camera; if (!pl || !fc) { CamSay("  his body or camera is gone; the rest is not run"); yield break; }
+                float yaw = yawF + deg; GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(2.5f);
+                yield return FireOne(fc, pl, gun, tgt, $"in the hull, start view, turn {deg} deg");
+            }
+            { var sp = r.SpawnAt; var away = Flat(sp - hb); away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward; Vector3 og = sp; bool found = false; var pl = T.Player; var fc = T.Camera; if (!pl || !fc) { CamSay("  his body or camera is gone; the rest is not run"); yield break; }
+              for (int i = 0; i < 40 && !found; i++) { var c = sp + away * (i * 3f); c.y = r.StandY(c.x, c.z); bool free = true; for (int k = 0; k < 16 && free; k++) { var d = Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward; foreach (float hh in new[] { 1.2f, 2.4f }) if (CamLine(c + Vector3.up * hh, c + Vector3.up * hh + d * 8f, pl, out _, 0f)) free = false; } if (free) { og = c; found = true; } }
+              CamSay($"  open ground (the control): {(found ? "a spot with nothing within 8 m at 1.2 and 2.4 m height" : "NO free spot found, where he wakes is used")}, {Flat(og - hb).magnitude:0} m from his hull place");
+              foreach (int deg in new[] { 0, 180 })
+              { GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; pl.Teleport(og + Vector3.up * 0.1f, deg); fc.Yaw = deg; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(2.5f); yield return FireOne(fc, pl, gun, tgt, $"open ground, start view, turn {deg} deg"); } }
+            CamSay($"  FIRE NUMBERS: {fireRounds} rounds fired. Turns with the aim point on the capsule: {fireCap}; rounds that ended on the capsule (within 0.05 m of it), all turns: {fireCapStop}; with the stand-in enemy in line it was hit in {fireCapEnemy} of {fireCap}. Turns with the aim point not on the capsule: {fireFree}; the stand-in enemy hit in {fireFreeEnemy} of {fireFree}");
+            CamCheck(fireCap == 0, $"KEEP-OUT: the gun's aim point is never on his own unseen capsule ({fireCap} of {fireCap + fireFree} turns)");
+            CamCheck(fireCapStop == 0, $"KEEP-OUT: no fired round ends on his own unseen capsule ({fireCapStop} rounds)");
+            if (fireCap > 0) CamCheck(fireCapEnemy == fireCap, $"KEEP-OUT: where the gun's aim point is on the capsule, an enemy standing on the middle line is hit ({fireCapEnemy} of {fireCap})");
+            CamSay($"  (hull turns with the aim point not on the capsule: the stand-in enemy is not always hit, a wall between the muzzle and it can stop the round; that is the camera standing off his shoulder, another matter: numbers above)");
+            CamCheck(fireOpen == 2, $"control: on open ground the stand-in enemy on the middle line is hit in both turns ({fireOpen} of 2)");
+            Object.Destroy(box);
+        }
         static IEnumerator HullCamHop(Vector3 hb, float yawF, float p0)
         {
             var fcl = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>(); if (!fcl) { CamSay("  no free climber in the scene; not run"); yield break; }
@@ -304,6 +372,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamTight") >= 0) { yield return TightCam(hb, yawF, p0); yield break; } // CAM-TIGHT-1: rooms that are not the hull
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamSink") >= 0) { yield return HullCamSink(hb, yawF, p0); yield break; } // r9-3: only the 8 mm
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamShot") >= 0) { yield return HullCamShot(hb, yawF, p0); yield break; } // HULL-PICTURE-1: only the aim
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamFire") >= 0) { yield return HullCamFire(hb, yawF, p0); yield break; } // GUN-KEEPOUT-1: only the fired rounds
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamHop") >= 0) { yield return HullCamHop(hb, yawF, p0); yield break; } // LOOK-THROUGH-1: only the hop inside the hull
             int W = 0, F = 0, FO = 0, B = 0; float MB = 0f;
             yield return CamPlace("his hull place, facing the fire", "hull_place", hb, yawF, p0, true, false, (w, f, fo, b, mb) => { W = w; F = f; FO = fo; B = b; MB = mb; });

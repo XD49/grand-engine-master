@@ -1,0 +1,37 @@
+CW black start: this Play starts in the empty black scene; the world's scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity' is loaded after the black is drawn
+CWPROBE === ONE-WORLD-1 the quiet load window (-cwQuiet15), seed 1: the sleeper world's own start, then 15 real minutes of walking; batch True, NVIDIA GeForce RTX 5060 Ti, 640 x 480 ===
+CW first start: the Play began in the empty black scene; 3 frames of black were drawn, then the world's scene came in after 15.6 s
+CW first start: the black screen stayed 26.1 real s from the rig's first frame, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.46 kW)
+CW first picture: the first start: ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 25.3; the fire beside him 22.46 kW
+CWPROBE   the first black: up 0.0 s after the probe began, lifted 26.8 s after the probe began (26.8 s of black seen by the probe); the editor had run 37.6 s; the lift: the first start: the first start: ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 25.3; the fire beside him 22.46 kW
+CWPROBE   FORCED: warmth and health held for the window; W held and the view turned 2 degrees a second (a wide circle); every 4th minute he stands still
+CWPROBE   memory at the start of the window: managed 128 MB, Unity allocated 726 MB, Unity reserved 1533 MB, graphics 283 MB, process 0 MB
+CWPROBE   minute 1: 3638 frames, mean 16.5 ms (61 a second), middle 14.4, 95% 31.5, 99% 43.7, longest 154 ms; over 33 ms 154, over 100 ms 9, over 500 ms 0; walked 108 m in all, 90 m from the start; the clock 21:17; exceptions so far 0
+CWPROBE   minute 2: 3456 frames, mean 17.4 ms (58 a second), middle 15.9, 95% 28.4, 99% 40.0, longest 63 ms; over 33 ms 93, over 100 ms 0, over 500 ms 0; walked 218 m in all, 91 m from the start; the clock 22:29; exceptions so far 0
+CWPROBE   minute 3: 2855 frames, mean 21.0 ms (48 a second), middle 16.7, 95% 37.1, 99% 71.2, longest 3398 ms; over 33 ms 181, over 100 ms 15, over 500 ms 1; walked 301 m in all, 27 m from the start; the clock 23:38; exceptions so far 0
+CWPROBE   minute 4 (standing): 3531 frames, mean 17.0 ms (59 a second), middle 14.7, 95% 28.0, 99% 48.8, longest 87 ms; over 33 ms 107, over 100 ms 0, over 500 ms 0; walked 302 m in all, 27 m from the start; the clock 00:50; exceptions so far 0
+CWPROBE   minute 5: 3136 frames, mean 19.1 ms (52 a second), middle 15.7, 95% 33.3, 99% 65.4, longest 570 ms; over 33 ms 159, over 100 ms 11, over 500 ms 1; walked 411 m in all, 116 m from the start; the clock 02:01; exceptions so far 0
+CWPROBE   memory after 5 minutes: managed 143 MB, Unity allocated 803 MB, Unity reserved 1533 MB, graphics 551 MB, process 0 MB
+CWPROBE   minute 6: 4005 frames, mean 15.0 ms (67 a second), middle 13.0, 95% 25.9, 99% 48.4, longest 92 ms; over 33 ms 105, over 100 ms 0, over 500 ms 0; walked 446 m in all, 104 m from the start; the clock 03:13; exceptions so far 0
+CWPROBE   minute 7: 3407 frames, mean 17.6 ms (57 a second), middle 15.1, 95% 28.9, 99% 53.3, longest 158 ms; over 33 ms 100, over 100 ms 7, over 500 ms 0; walked 547 m in all, 100 m from the start; the clock 04:25; exceptions so far 0
+CWPROBE   minute 8 (standing): 3886 frames, mean 15.4 ms (65 a second), middle 13.1, 95% 24.2, 99% 40.2, longest 467 ms; over 33 ms 59, over 100 ms 6, over 500 ms 0; walked 547 m in all, 100 m from the start; the clock 05:37; exceptions so far 0
+CWPROBE   minute 9: 4341 frames, mean 13.8 ms (72 a second), middle 12.6, 95% 23.2, 99% 35.7, longest 169 ms; over 33 ms 53, over 100 ms 2, over 500 ms 0; walked 644 m in all, 34 m from the start; the clock 06:49; exceptions so far 0
+CWPROBE   minute 10: 5686 frames, mean 10.6 ms (95 a second), middle 9.2, 95% 18.5, 99% 26.4, longest 94 ms; over 33 ms 34, over 100 ms 0, over 500 ms 0; walked 744 m in all, 87 m from the start; the clock 07:30; exceptions so far 0
+CWPROBE   memory after 10 minutes: managed 149 MB, Unity allocated 826 MB, Unity reserved 1533 MB, graphics 621 MB, process 0 MB
+CWPROBE   minute 11: 5362 frames, mean 11.2 ms (89 a second), middle 9.6, 95% 19.8, 99% 34.1, longest 83 ms; over 33 ms 55, over 100 ms 0, over 500 ms 0; walked 856 m in all, 125 m from the start; the clock 08:06; exceptions so far 0
+CWPROBE   minute 12 (standing): 5787 frames, mean 10.4 ms (96 a second), middle 8.6, 95% 19.4, 99% 32.1, longest 152 ms; over 33 ms 53, over 100 ms 4, over 500 ms 0; walked 856 m in all, 125 m from the start; the clock 08:42; exceptions so far 0
+CWPROBE   minute 13: 4766 frames, mean 12.6 ms (79 a second), middle 10.9, 95% 21.6, 99% 38.0, longest 172 ms; over 33 ms 61, over 100 ms 2, over 500 ms 0; walked 958 m in all, 163 m from the start; the clock 09:18; exceptions so far 0
+CWPROBE   minute 14: 5060 frames, mean 11.9 ms (84 a second), middle 10.4, 95% 19.3, 99% 29.8, longest 94 ms; over 33 ms 37, over 100 ms 0, over 500 ms 0; walked 1044 m in all, 183 m from the start; the clock 09:54; exceptions so far 0
+CWPROBE   the whole window: 63574 frames, mean 14.2 ms (71 a second), middle 12.4, 95% 25.2, 99% 45.8, longest 3398 ms; over 33 ms 1322, over 100 ms 58, over 500 ms 2
+CWPROBE   memory at the end of the window, before a collect: managed 150 MB, Unity allocated 853 MB, Unity reserved 1533 MB, graphics 756 MB, process 0 MB
+CWPROBE   memory at the end of the window, after a collect: managed 146 MB, Unity allocated 853 MB, Unity reserved 1533 MB, graphics 756 MB, process 0 MB
+CWPROBE   exceptions: 0 in the run, 0 of them in the window; he is alive
+CWPROBE RESULT cwQuiet15 seed 1: PASS
+CWPROBE seed 1 done, exit 0
+--- the quiet watch before it (never quiet, 15:38 to 16:24) and the other Unity processes around the run (id:CPU s)
+QUIET CHECK 15:38:10: all Unity processes used 70 CPU s in 30 s
+QUIET CHECK 15:38:40: all Unity processes used -30 CPU s in 30 s
+QUIET CHECK 15:39:11: all Unity processes used 62 CPU s in 30 s
+NEVER QUIET in 45 min, run not made
+OTHER UNITY 16:24:15: 9000:5s 32868:401s 43868:3s 45940:11s 
+OTHER UNITY 16:39:59: 6812:218s 10736:83s 20224:5s 25860:6s 

@@ -570,7 +570,8 @@ namespace GE.Survival.Loop.GunPlay
             for (int i = 0; i < n; i++) { var h = buf[i]; if (Mine(h.collider)) continue; if (h.distance < best && h.distance > 0.3f) { best = h.distance; p = h.point; hitC = h.collider; } }
             return p;
         }
-        bool Mine(Collider c) => c.transform.IsChildOf(player) || (mq && c.transform.IsChildOf(mq.transform)) || c.name == "body keep-out"; // GUN-KEEPOUT-1 (73a314bca), brought here to measure the aim on the mended gun
+        // GUN-KEEPOUT-1 (Coder 5, the Lead 12-27): the hold's "body keep-out" capsule follows him without being his child; it is his too (it took the aim point and stopped the round: seeds 2 and 4, 45 deg at his hull place)
+        bool Mine(Collider c) => c.transform.IsChildOf(player) || (mq && c.transform.IsChildOf(mq.transform)) || c.name == "body keep-out";
 
         // ---------------- the trigger: pistol and launcher ----------------
         void Pull()

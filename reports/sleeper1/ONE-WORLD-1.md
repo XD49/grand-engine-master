@@ -1436,3 +1436,61 @@ Seed 1, batch (join18_*.txt, join18_exception_counts.txt: 0 in all):
 | gaps | PASS, 4 ok |
 | axe + the walk-off | PASS, 22 ok |
 After-hold lines, both holds: line over the bar "the bench: thin dead wood 1 / 4", then "left mouse or F: set the bench here"; F the core's for 0 frames.
+
+The Checker on join 18 (PASS WITH NOTES, main 9b7bbf714), corrections to the lines above:
+- "I found nothing else in the game that reads the mark" was wrong. Hud/World/WorldHud.cs line 264 reads the sleeper's Aimed too. It also asks "not taken", so the left-over mark does no harm there.
+- The after-hold check has never been shown to catch a claim that stays on. Its one red came from the left-over mark, and there is no control run with the claim held on.
+- The clothes line was read only with the forced bench ghost under his crosshair. It was not read without a bench in his aim.
+
+## Join 19: GUN-KEEPOUT-1 (the round no longer stops on his own body keep-out capsule), 12-27
+
+survival/gun-keepout-1 0553ec26b, released by the Lead, Checker PASS (main 7166c0819). Merge 8290b9fd8, on top of join 18. No clash. Compile: 0 errors.
+Game code it brings: one condition in Loop/GunPlay/LoopGun.cs (Mine: a collider named "body keep-out" is his own). Gate code: the fired-round case in Editor/CwProbeHullCam.cs (-cwCamFire).
+This round is the only proof of the three together (the play branch, CORE-WORDS-1, the gun mend); the Checker did not test them combined.
+
+Weak points:
+- The fired-round case on seed 2 read 0 turns with the aim point on the capsule. So with the mend the fault does not show; I did not run the case without the mend on my side to see it red here (the author's page has that: exit 1, 3 FAIL before).
+- Seed 4 at 45, the other place named, was not run by me.
+- The mend goes by the collider's name. Any other collider named "body keep-out" would be passed through by the round too; I know of one such, his own.
+- In one hull turn the round ends 0.03 m from the gun's aim point but 31 m from what the eye has under the middle. The gate says that is the camera standing off his shoulder, another matter; it is not judged here.
+- GunPlayGate (Coder 5's own gate) was not run by me.
+- One run of each, batch, not a quiet round. No shot was fired by hand.
+
+Batch (join19_*.txt, join19_exception_counts.txt: 0 in all nine logs):
+| gate | result |
+|---|---|
+| rifle, seed 1 | PASS, 20 ok |
+| fired rounds in the hull (-cw31 -cw38 -cwCam -cwCamFire), seed 2 | PASS, 3 ok; 12 rounds, ended on his capsule 0, the stand-in enemy hit in 6 of 6 |
+| the hold gate with the after-hold check, seed 1 | PASS, 157 ok |
+| first black, seed 1 | PASS, 4 ok |
+| death, restart, thaw, raid, seed 1 | PASS, 78 ok |
+| night (cw34), seed 1 | PASS, 7 ok; 41.8 m in 21 s, stuck 0 times |
+| sound, seed 1 | PASS, 20 ok |
+| gaps, seed 1 | PASS, 4 ok |
+| axe + the walk-off, seed 1 | PASS, 22 ok |
+
+The Checker on join 19 (PASS WITH NOTES, main 8efb372f9), corrections to the lines above:
+- The hull turn with the 31 m is seed 2, turn 0. It is the known aim fault from the Checker's GUN-KEEPOUT-1 check; the Lead has put it with CAM-TIGHT-1 (add 525).
+- "The stand-in enemy hit in 6 of 6": in that turn the gate set the enemy at 6.1 m, in front of the wall that stops the round. By the Checker's reading an enemy behind that wall would not be hit.
+- Coder 5's later mend of GunPlayGate (09fea1c91, gate file only) is not in this join.
+- The missing red run is a smaller gap than I wrote: seed 2 at 45 was red on Coder 5's branch before the mend, and here it aims at the wall the eye sees.
+
+## The 15-minute load window on fa3e69eb4, seed 1, 12-27: a LOADED run, accepted by the Lead in place of the quiet window
+
+Probe: Editor/CwProbeQuiet.cs (-cw38 -cwQuiet15), gate code only, on top of fa3e69eb4. Batch, 640 x 480. File: load15_loaded_run_seed1.txt.
+The PC was never quiet in a 45-minute watch (15:38 to 16:24): other coders' Unity used 55 to 120 CPU s in every 30 s. During the run four other Unity processes were up and at least one worked (218 CPU s). So frame times and the first black are LOADED numbers and not to be quoted.
+
+Weak points:
+- FORCED: warmth and health held. W held on a turning view (a wide circle, 1044 m walked), standing every 4th minute. No fight, no fire fed, no thaw, no raid in the window.
+- Batch at 640 x 480, not the window he plays in. Memory of the graphics driver would differ at his size.
+- The process memory line read 0 (my reading failed); the Unity counters are given instead.
+- The last minute's own line is not printed (14 of 15); it is in the whole-window line.
+- One run.
+
+Numbers:
+- Exceptions: 0 in the run. No hang; the run ended by itself. He was alive at the end; the clock went 20:00 to about 10:00.
+- Memory, start -> 5 min -> 10 min -> end: managed 128 -> 143 -> 149 -> 146 MB (after a collect). Unity allocated 726 -> 803 -> 826 -> 853 MB. Unity reserved 1533 MB, flat. Graphics driver 283 -> 551 -> 621 -> 756 MB.
+- The graphics memory grew 473 MB in 15 minutes and was still growing at the end. Not explained here: new ground drawn as he walks, or something not given back. A fact for the Lead; not judged.
+- Loaded, not to be quoted: first black 26.1 s from the rig's first frame (scene in after 15.6 s). Whole window: 63574 frames, mean 14.2 ms, middle 12.4, 95% 25.2, 99% 45.8 ms; over 100 ms 58 frames, over 500 ms 2.
+- Two long frames: 3398 ms in minute 3 (about 23:38 on the clock, 27 m from the start) and 570 ms in minute 5. On a loaded PC; cause not read.
+Not measured: a quiet PC; his window size; the raid, the fire, the fight; seeds other than 1; longer than 15 minutes.
