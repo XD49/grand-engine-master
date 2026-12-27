@@ -227,11 +227,20 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static IEnumerator HullCamSink(Vector3 hb, float yawF, float p0)
         {
-            var pl = T.Player; var fc = T.Camera; pl.Teleport(hb + Vector3.up * 0.1f, yawF); fc.Yaw = yawF; fc.Pitch = p0; fc.ResetClip();
+            var pl = T.Player; var fc = T.Camera;
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamSinkFar") >= 0)
+            {   // the control: the same 60 s on snow far from any fire (is it the fire's heat or his standing that takes the snow down?)
+                var r = CrashWatchRig.I; var away = Flat(r.SpawnAt - hb); away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward; var c = hb + away * 30f; c.y = r.StandY(c.x, c.z);
+                pl.Teleport(c + Vector3.up * 0.1f, yawF); fc.Yaw = yawF; fc.Pitch = p0; fc.ResetClip();
+                CamSay($"  C (control): set down once on snow {Flat(c - hb).magnitude:0} m from his hull place and its fire, then standing still 60 s"); yield return Seconds(1f); SinkLine(pl, "after 1 s");
+                for (int i = 1; i <= 6; i++) { yield return Seconds(10f); if (!pl) { CamSay("    his body is gone (he died); stopped"); yield break; } SinkLine(pl, $"after {i * 10 + 1} s"); }
+                yield break;
+            }
+            pl.Teleport(hb + Vector3.up * 0.1f, yawF); fc.Yaw = yawF; fc.Pitch = p0; fc.ResetClip();
             CamSay("  A: set down once at his hull place, then standing still 60 s"); yield return Seconds(1f); SinkLine(pl, "after 1 s");
             for (int i = 1; i <= 6; i++) { yield return Seconds(10f); SinkLine(pl, $"after {i * 10 + 1} s"); }
             CamSay("  B: set down again at the same place every 5.5 s, turned 22.5 deg each time, 16 times (as the full aim run does)");
-            for (int k = 0; k < 16; k++) { float yaw = yawF + k * 22.5f; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; yield return Seconds(5.5f); SinkLine(pl, $"set-down {k + 1}, after 5.5 s"); }
+            for (int k = 0; k < 16; k++) { if (!pl) { CamSay("    his body is gone (he died: the patrol reaches him unarmed); stopped"); yield break; } float yaw = yawF + k * 22.5f; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; yield return Seconds(5.5f); SinkLine(pl, $"set-down {k + 1}, after 5.5 s"); }
         }
         static IEnumerator HullCamHop(Vector3 hb, float yawF, float p0)
         {
