@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using GE.Survival.AnimMix;
 using GE.Survival.Camp;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
@@ -149,6 +150,9 @@ namespace GE.Survival.CrashWatch
             H<SwarmRig>("swarm.speed_high", r => r.settings.walkShare.y, (r, v) => r.settings.walkShare.y = v);
             H<MoveSettings>("player.walk", s => s.player.walkSpeed, (s, v) => s.player.walkSpeed = v);
             H<MoveSettings>("player.walk_x", s => s.climb.walkSpeedMul, (s, v) => s.climb.walkSpeedMul = v);
+            // STEP-OVER-1: one angle: walking ends, climbing begins, and with it the walk limit, the slide on loose snow and rock, the ledge tops and the full arms
+            H<MoveSettings>("climb.from_deg", s => s.climb.handsFromDeg, (s, v) => { s.climb.handsFromDeg = v; s.climb.handsToDeg = Mathf.Max(50f, v); });
+            H<FreeClimbSettings>("climb.steep_walk_x", s => s.steepWalk, (s, v) => s.steepWalk = v);
             H<MoveSettings>("player.run", s => s.player.sprintSpeed, (s, v) => s.player.sprintSpeed = v);
             H<CrashWatchSettings>("swarm.hunters", s => s.raidHuntTickets, (s, v) => s.raidHuntTickets = R(v));
             H<CrashWatchSettings>("swarm.biters", s => s.raidBiteTickets, (s, v) => s.raidBiteTickets = R(v));
@@ -216,6 +220,7 @@ namespace GE.Survival.CrashWatch
             else if (t == typeof(FeltSettings)) { var s = FindAnyObjectByType<SnowRig>(); if (s && s.Settings) yield return s.Settings.felt; }
             else if (t == typeof(WoodFireSettings)) { var f = FindAnyObjectByType<WoodFireRig>(); if (f) { yield return f.Fire; if (f.W != null && f.W.Set != f.Fire) yield return f.W.Set; } }
             else if (t == typeof(MoveSettings)) { var m = FindAnyObjectByType<MoveRig>(); if (m && m.Settings) yield return m.Settings; }
+            else if (t == typeof(FreeClimbSettings)) { var f = FindAnyObjectByType<FreeClimber>(FindObjectsInactive.Include); if (f && f.S) yield return f.S; }
             else if (t == typeof(LoopGun)) { foreach (var g in FindObjectsByType<LoopGun>(FindObjectsSortMode.None)) if (g.Frames[3] != null) yield return g; }
             else if (t == typeof(SwarmLife)) { foreach (var l in FindObjectsByType<SwarmLife>(FindObjectsSortMode.None)) yield return l; }
             else if (t == typeof(SwarmRig)) { if (SwarmRig.I) yield return SwarmRig.I; }

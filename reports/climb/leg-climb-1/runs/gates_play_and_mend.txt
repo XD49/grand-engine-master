@@ -1,0 +1,45 @@
+-- join19:bank:1 done 17:01
+-- legmend:bank:1 done 17:03
+-- legmend:bankrifle:1 done 17:04
+HUD1 GATE PASSED
+-- legmend:legs:1 done 17:15
+HUD1 GATE PASSED
+-- legmend:legs:2 done 17:30
+HUD1 GATE PASSED
+-- legmend:legs:3 done 17:32
+HUD1    FAIL EDGE gear False: Space at the top of a slope, going down: 9 jumps of 12 presses
+HUD1    FAIL EDGE gear True: Space at the top of a slope, going down: 3 jumps of 6 presses
+HUD1 GATE FAILED (2 lines)
+-- legmend:edge:1 done 17:35
+HUD1    FAIL EDGE gear False: Space at the top of a slope, going down: 0 jumps of 0 presses
+-- legmend:edge:2 done 17:42
+HUD1    FAIL EDGE gear False: Space at the top of a slope, going down: 0 jumps of 0 presses
+HUD1    FAIL EDGE gear True: Space at the top of a slope, going down: 0 jumps of 0 presses
+HUD1    FAIL EDGE gear True: W alone over 12 drops, he takes the slope from its top 0 times (wanted: any angle is a climb)
+HUD1 GATE FAILED (3 lines)
+-- legmend:edge:2 done 17:51
+HUD1    FAIL EDGE 0 snow drops to go over
+HUD1    FAIL EDGE gear False: Space at the top of a slope, going down: 0 jumps of 0 presses
+HUD1    FAIL EDGE gear True: Space at the top of a slope, going down: 0 jumps of 0 presses
+HUD1    FAIL EDGE gear True: W alone over 0 drops, he takes the slope from its top 0 times (wanted: any angle is a climb)
+HUD1 GATE FAILED (4 lines)
+-- legmend:edge:3 done 17:52
+-- legmend:ledge:3 done 17:54
+-- legmend:legend:1 done 17:59
+-- legmend:legend:2 done 18:03
+HUD1    FAIL EDGE gear False: Space at the top of a slope, going down: 2 jumps of 6 presses
+HUD1    FAIL EDGE gear False: W alone over 6 drops, he takes the slope from its top 6 times (never wanted)
+HUD1    FAIL EDGE gear True: Space at the top of a slope, going down: 3 jumps of 6 presses
+HUD1 GATE FAILED (3 lines)
+-- join19:edge:1 done 18:06
+HUD1    FAIL EDGE gear False: Space at the top of a slope, going down: 0 jumps of 0 presses
+HUD1    FAIL EDGE gear True: Space at the top of a slope, going down: 0 jumps of 0 presses
+HUD1    FAIL EDGE gear True: W alone over 11 drops, he takes the slope from its top 0 times (wanted: any angle is a climb)
+HUD1 GATE FAILED (3 lines)
+-- join19:edge:2 done 18:12
+HUD1    FAIL EDGE 0 snow drops to go over
+HUD1    FAIL EDGE gear False: Space at the top of a slope, going down: 0 jumps of 0 presses
+HUD1    FAIL EDGE gear True: Space at the top of a slope, going down: 0 jumps of 0 presses
+HUD1    FAIL EDGE gear True: W alone over 0 drops, he takes the slope from its top 0 times (wanted: any angle is a climb)
+HUD1 GATE FAILED (4 lines)
+-- join19:edge:3 done 18:13

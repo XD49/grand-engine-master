@@ -69,7 +69,7 @@ namespace GE.Survival.AnimMix
             Mix.AfterPose += AfterPose; CamBind(); gameObject.AddComponent<FreeClimbUndo>().Of = this;
             held = new MixSettings.Climb { name = "climb wall up", into = Vector3.forward, face = -99f, top = -99f, length = 2f }; bound = true; return true;
         }
-        void OnDisable() { BodyWaits(false); PushedOffEnd(); HideHands(false); CamBack(); EdgeBack(); TopOver(); CamFree(); }
+        void OnDisable() { SteepWalkEnd(); BodyWaits(false); PushedOffEnd(); HideHands(false); CamBack(); EdgeBack(); TopOver(); CamFree(); }
         void OnDestroy() { LieDestroy(); if (graph.IsValid()) graph.Destroy(); if (bound && Mix) Mix.AfterPose -= AfterPose; }
 
         // ---- the surface ----
@@ -131,7 +131,7 @@ namespace GE.Survival.AnimMix
         void Update()
         {
             BodyWaits(false);
-            if (!bound && !Able) return; if (!Bind()) return; float dt = Time.deltaTime; // nothing is made before the gear is first put on
+            if (!bound && !Able && !WalksSlopes) return; if (!Bind()) return; float dt = Time.deltaTime; // nothing is made before the gear is first put on
             // B17: he was put somewhere by something that is not this climb (a respawn, a lane key, a test): no hold is left on the face he was on
             if (Player.Teleports != tpSeen)
             {
@@ -157,6 +157,7 @@ namespace GE.Survival.AnimMix
             if (dt <= 0f) return;
             PushedOffStep(dt);
             EdgeJumpStep(dt);
+            SteepWalkStep();
             overT = Now == Mode.Over ? 0f : overT + dt; NoCrawl(); Stow(dt); TumbleStep(dt); LieStep(dt); WarnStep(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
             if (Now == Mode.Off)
             {
