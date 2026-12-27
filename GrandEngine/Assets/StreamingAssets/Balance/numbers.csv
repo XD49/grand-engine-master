@@ -94,6 +94,31 @@ patrol.after_wake_s,75,seconds,0,1800
 patrol.after_axe_s,45,seconds,0,1800
 patrol.night_visits,3,patrol visits in the night (Lead stand-in; director tunes),1,12
 patrol.visit_stay_h,2.5,game hours a later visit stays (Lead stand-in; director tunes),0.5,12
+patrol.sight_cone_deg,110,degrees, the front cone in all (OWN-JOB-1 Lead stand-in; director tunes),10,360
+patrol.sight_day_m,35,m a machine sees by day (OWN-JOB-1 Lead stand-in; director tunes),1,200
+patrol.sight_night_m,18,m a machine sees at night or in fog (OWN-JOB-1 Lead stand-in; director tunes),1,200
+patrol.sight_fog_share,0.6,fog share at the day distance that counts as fog (OWN-JOB-1 Lead stand-in; director tunes),0,1
+patrol.sight_fire_bonus_m,10,m farther seen while he is by a burning fire (OWN-JOB-1 Lead stand-in; director tunes),0,100
+patrol.sight_fire_near_m,6,m from a burning fire that counts as by it (OWN-JOB-1 Lead stand-in; director tunes),0,50
+patrol.notice_s,1.5,seconds it stops and turns before it attacks (OWN-JOB-1 Lead stand-in; director tunes),0,10
+patrol.lose_s,10,seconds unseen before it goes back to its job (OWN-JOB-1 Lead stand-in; director tunes),1,120
+patrol.hear_shot_m,60,m a shot is heard (OWN-JOB-1 Lead stand-in; director tunes),0,500
+patrol.look_s,6,seconds it looks round where a shot was (OWN-JOB-1 Lead stand-in; director tunes),0,120
+patrol.fire_see_m,60,m a burning fire draws a fire watcher (OWN-JOB-1 Lead stand-in; director tunes),0,500
+patrol.fire_near_m,3,m a fire watcher walks up to the fire (OWN-JOB-1 Lead stand-in; director tunes),1,60
+patrol.fire_look_s,4,seconds a fire watcher looks at the fire (OWN-JOB-1 Lead stand-in; director tunes),0,600
+patrol.fire_search_m,15,m round the fire a fire watcher searches (OWN-JOB-1 Lead stand-in; director tunes),3,60
+patrol.fire_search_min,3,places searched round a fire at least (OWN-JOB-1 Lead stand-in; director tunes),1,8
+patrol.fire_search_max,5,places searched round a fire at most (OWN-JOB-1 Lead stand-in; director tunes),1,8
+patrol.fire_search_look_s,2.5,seconds it looks round at each place (OWN-JOB-1 Lead stand-in; director tunes),0,60
+patrol.fire_visit_s,55,seconds a fire visit lasts at most (OWN-JOB-1 Lead stand-in; director tunes),5,600
+patrol.route_points,4,route points round the crash (OWN-JOB-1 Lead stand-in; director tunes),2,8
+patrol.route_min_m,22,m, nearest a route point lies to the wake spot (OWN-JOB-1 Lead stand-in; director tunes),5,60
+patrol.route_max_m,48,m, farthest a route point lies from the wake spot (OWN-JOB-1 Lead stand-in; director tunes),5,60
+patrol.spawn_min_m,60,m, nearest a visit appears to him (OWN-JOB-1 Lead stand-in; director tunes),10,500
+patrol.spawn_max_m,120,m, farthest a visit appears from him (OWN-JOB-1 Lead stand-in; director tunes),10,500
+patrol.remove_far_m,150,m from him beyond which an unseen machine is taken out (OWN-JOB-1 Lead stand-in; director tunes),50,2000
+patrol.remove_unseen_s,30,seconds unseen before it is taken out (OWN-JOB-1 Lead stand-in; director tunes),0,600
 sleeper.count,3,sleepers,0,3
 sleeper.thaw_s,120,seconds,5,1800
 sleeper.heat_none_c,10,°C,0,100

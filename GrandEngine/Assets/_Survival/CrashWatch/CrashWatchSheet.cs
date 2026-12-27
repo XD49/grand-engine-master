@@ -39,7 +39,7 @@ namespace GE.Survival.CrashWatch
         }
         static bool Num(string s, out float v) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
         // reads the text and judges it. Fresh: the names the game has that no file has had yet (none now); any other missing name refuses the file
-        public static readonly HashSet<string> Fresh = new HashSet<string> { "zone.start.wind_night_ms", "zone.start.trees_n", "zone.start.trees_min_m", "zone.start.trees_max_m", "zone.start.trees_near_n", "zone.start.trees_near_m", "zone.start.lying_n", "zone.start.lying_min_m", "zone.start.lying_max_m", "zone.start.hull_fire_flame_h", "zone.start.near_fire_flame_h", "zone.start.fires_flame_min_h", "zone.start.fires_flame_max_h", "patrol.night_visits", "patrol.visit_stay_h", "zone.start.finds_near_m", "zone.start.finds_x" }; // NIGHT-FIX-1 (12-27): a last good file from before it is not refused for lacking it
+        public static readonly HashSet<string> Fresh = new HashSet<string> { "zone.start.wind_night_ms", "zone.start.trees_n", "zone.start.trees_min_m", "zone.start.trees_max_m", "zone.start.trees_near_n", "zone.start.trees_near_m", "zone.start.lying_n", "zone.start.lying_min_m", "zone.start.lying_max_m", "zone.start.hull_fire_flame_h", "zone.start.near_fire_flame_h", "zone.start.fires_flame_min_h", "zone.start.fires_flame_max_h", "patrol.night_visits", "patrol.visit_stay_h", "patrol.sight_cone_deg", "patrol.sight_day_m", "patrol.sight_night_m", "patrol.sight_fog_share", "patrol.sight_fire_bonus_m", "patrol.sight_fire_near_m", "patrol.notice_s", "patrol.lose_s", "patrol.hear_shot_m", "patrol.look_s", "patrol.fire_see_m", "patrol.fire_near_m", "patrol.fire_look_s", "patrol.fire_search_m", "patrol.fire_search_min", "patrol.fire_search_max", "patrol.fire_search_look_s", "patrol.fire_visit_s", "patrol.route_points", "patrol.route_min_m", "patrol.route_max_m", "patrol.spawn_min_m", "patrol.spawn_max_m", "patrol.remove_far_m", "patrol.remove_unseen_s", "zone.start.finds_near_m", "zone.start.finds_x" }; // NIGHT-FIX-1 (12-27): a last good file from before it is not refused for lacking it
         static float WindOut(NightSettings s) => CrashWatchRig.ZoneWindOn ? CrashWatchRig.WindOutMs : s.nightWindMs;
         public static Sheet Parse(string text)
         {
@@ -180,6 +180,31 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("patrol.after_axe_s", s => s.patrolAfterAxeS, (s, v) => s.patrolAfterAxeS = v);
             H<CrashWatchSettings>("patrol.night_visits", s => s.nightVisits, (s, v) => s.nightVisits = R(v)); // PLAY-FIX-6 (4)
             H<CrashWatchSettings>("patrol.visit_stay_h", s => s.visitStayH, (s, v) => s.visitStayH = v); // PLAY-FIX-6 (4)
+            H<CrashWatchSettings>("patrol.sight_cone_deg", s => s.sightConeDeg, (s, v) => s.sightConeDeg = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.sight_day_m", s => s.sightDayM, (s, v) => s.sightDayM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.sight_night_m", s => s.sightNightM, (s, v) => s.sightNightM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.sight_fog_share", s => s.sightFogShare, (s, v) => s.sightFogShare = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.sight_fire_bonus_m", s => s.sightFireBonusM, (s, v) => s.sightFireBonusM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.sight_fire_near_m", s => s.sightFireNearM, (s, v) => s.sightFireNearM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.notice_s", s => s.noticeS, (s, v) => s.noticeS = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.lose_s", s => s.loseS, (s, v) => s.loseS = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.hear_shot_m", s => s.hearShotM, (s, v) => s.hearShotM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.look_s", s => s.lookS, (s, v) => s.lookS = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.fire_see_m", s => s.fireSeeM, (s, v) => s.fireSeeM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.fire_near_m", s => s.fireNearM, (s, v) => s.fireNearM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.fire_look_s", s => s.fireLookS, (s, v) => s.fireLookS = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.fire_search_m", s => s.fireSearchM, (s, v) => s.fireSearchM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.fire_search_min", s => s.fireSearchMin, (s, v) => s.fireSearchMin = R(v)); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.fire_search_max", s => s.fireSearchMax, (s, v) => s.fireSearchMax = R(v)); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.fire_search_look_s", s => s.fireSearchLookS, (s, v) => s.fireSearchLookS = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.fire_visit_s", s => s.fireVisitS, (s, v) => s.fireVisitS = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.route_points", s => s.routePoints, (s, v) => s.routePoints = R(v)); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.route_min_m", s => s.routeMinM, (s, v) => s.routeMinM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.route_max_m", s => s.routeMaxM, (s, v) => s.routeMaxM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.spawn_min_m", s => s.spawnMinM, (s, v) => s.spawnMinM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.spawn_max_m", s => s.spawnMaxM, (s, v) => s.spawnMaxM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.remove_far_m", s => s.removeFarM, (s, v) => s.removeFarM = v); // OWN-JOB-1
+            H<CrashWatchSettings>("patrol.remove_unseen_s", s => s.removeUnseenS, (s, v) => s.removeUnseenS = v); // OWN-JOB-1
             H<CrashWatchSettings>("sleeper.count", s => s.sleeperN, (s, v) => s.sleeperN = R(v));
             H<CrashWatchSettings>("sleeper.thaw_s", s => s.sleeperThawS, (s, v) => s.sleeperThawS = v);
             H<SleeperSettings>("sleeper.heat_none_c", s => s.stallC, (s, v) => s.stallC = v);

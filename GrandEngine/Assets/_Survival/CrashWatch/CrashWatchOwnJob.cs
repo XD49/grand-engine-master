@@ -1,0 +1,251 @@
+using System.Collections.Generic;
+using GE.Survival.Swarm;
+using UnityEngine;
+
+namespace GE.Survival.CrashWatch
+{
+    // OWN-JOB-1 (the director 12-28, via the Lead: "the enemy spawn and have it own behaviour.. now all come to us.. but some just to what they need to do..
+    // patrol or walk to fire and observe fire.. and if they see us they try to kill us"; "let the player choose if they want to fight or not").
+    // Behind CrashWatchSettings.ownJobOn. The patrol's machines (never a raid's) no longer walk at him:
+    //   the job     they walk a route of a few points picked by seed round the crash; when a fire burns in their view they walk up to it, look at it a few seconds, then
+    //               search round it (the director 12-28: "check the fire and check area around it.. like curious and looking around"): a few places within reach of it,
+    //               things near it first (his wood pile, a find, an ammo case, a dead soldier), a stop and a look round at each; then back to the route. They touch no fire and no wood. All living patrol machines share ONE job at a time: the swarm (Coder 4's, not edited
+    //               here) has one shared way-finding map and one goal, so a goal per machine would have to be a straight line through rocks and wreck.
+    //   sight       each machine by itself: he is inside its front cone, within the sight distance, the line clear. Then it stops and turns to him (a call is heard),
+    //               and after noticeS it attacks as before (the swarm's own chase, held on him by the swarm's own Call for that one machine). Not seen for loseS: back to the job.
+    //   a shot      a rifle shot within hearShotM of a machine on its job: they walk to where it came from and look; no attack unless one then sees him.
+    //   coming      a visit appears only out of his sight, spawnMinM to spawnMaxM from him; never more alive than one visit had before (the cap).
+    //   going       none is taken away by the clock. One farther than removeFarM from him and unseen for removeUnseenS is taken out of the world.
+    // Every number is a setting with a row in the balance sheet (Lead stand-ins). One log line per machine per change.
+    public sealed partial class CrashWatchPatrol
+    {
+        public static bool ProbeShot;                     // a probe: one shot is "heard" from his place 60 s after the first visit
+        enum Own : byte { Job, Notice, Attack }
+        enum Squad : byte { Route, ToFire, AtFire, ToSpot, AtSpot, ToSound, Look }
+        readonly Own[] own = new Own[SwarmRig.Max]; readonly int[] ownGen = new int[SwarmRig.Max];
+        readonly float[] seenT = new float[SwarmRig.Max], noticeT = new float[SwarmRig.Max], sightT = new float[SwarmRig.Max], nearT = new float[SwarmRig.Max];
+        readonly List<Vector3> beat = new List<Vector3>(), burning = new List<Vector3>(); int beatAt, sinceWatch; Squad squad; float squadT, burnT = -9f; Vector3 squadGoal, watchFire; readonly List<(Vector3 at, string what)> spots = new List<(Vector3, string)>(); int spotAt; float visitT0, hullNearM; bool lookers; readonly float[] lookT = new float[SwarmRig.Max], lookDeg = new float[SwarmRig.Max];
+        public float OwnHullNearM { get; private set; } = -1f; // read-out: the nearest a machine on a fire visit came to his place by the hull fire, m (-1: no visit there yet)
+        int shotsWas = -1, ownPendN, ownPendRoute; bool ownPendSaid, probeShotDone, squadBegun; float ownPendT;
+        static readonly RaycastHit[] sightHits = new RaycastHit[24];
+        public int OwnSaw { get; private set; } public int OwnLost { get; private set; } public int OwnHeard { get; private set; } public int OwnWatches { get; private set; } public int OwnRemoved { get; private set; } public int OwnHeld { get; private set; }
+        public int PatrolAlive { get { int n = 0; if (Swarm) for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k) && !Swarm.FromRaid[k]) n++; return n; } }
+        public int PatrolCap => S.patrolN + (S.patrol2On ? S.patrol2N : 0);
+
+        Vector3 Me() => one != null && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SpawnAt;
+        void OwnBegin() { beat.Clear(); spots.Clear(); lookers = false; OwnHullNearM = -1f; burning.Clear(); beatAt = 0; sinceWatch = 0; squad = Squad.Route; squadBegun = false; shotsWas = -1; ownPendN = 0; ownPendSaid = false; probeShotDone = false; burnT = -9f; OwnSaw = OwnLost = OwnHeard = OwnWatches = OwnRemoved = OwnHeld = 0; for (int k = 0; k < ownGen.Length; k++) ownGen[k] = -1; }
+        // a raid begins (or the patrol is cleared): no machine stays held by me
+        void OwnRelease() { if (!Swarm) return; for (int k = 0; k < Swarm.Count; k++) { if (Swarm.IsAlive(k) && !Swarm.FromRaid[k] && ownGen[k] == Swarm.Gen[k]) { Swarm.Leaving[k] = false; Swarm.HasRunTo[k] = 0; } own[k] = Own.Job; } lookers = false; if (squad != Squad.Route) { squad = Squad.Route; squadT = Time.time; } }
+
+        // the fires that burn now (a crash fire or the hull fire with more than half a kW of wood within 2 m), read once a second
+        void Burning()
+        {
+            if (Time.time - burnT < 1f) return; burnT = Time.time; burning.Clear(); if (!fire || fire.W == null) return;
+            void Ask(Vector3 at) { float kw = 0f; foreach (var g in fire.W.Groups) if (Flat(g.At - at).magnitude < 2f) kw += g.Kw; if (kw > 0.5f) burning.Add(at); }
+            for (int i = 0; i < r.FirePoints.Count; i++) Ask(r.FirePoints[i]); if (r.HullNightLaid) Ask(r.HullFireAt);
+        }
+        bool FireWithin(Vector3 p, float m, out Vector3 at) { at = p; float bd = m; bool any = false; foreach (var f in burning) { float d = Flat(f - p).magnitude; if (d < bd) { bd = d; at = f; any = true; } } return any; }
+        public bool OwnDark => (one != null && one.Clock != null && one.Clock.Night) || (r && r.FogShare(S.sightDayM) >= S.sightFogShare);
+        public float OwnSightM(Vector3 me) { Burning(); float m = OwnDark ? S.sightNightM : S.sightDayM; if (FireWithin(me, S.sightFireNearM, out _)) m += S.sightFireBonusM; return m; }
+        // a clear line from its eye to his chest: no ground over it, no solid thing as high as half a metre across it (his own body and the machines do not count)
+        string blockedBy = ""; readonly float[] whyT = new float[SwarmRig.Max];
+        bool LineClear(Vector3 eye, Vector3 chest)
+        {
+            for (int i = 1; i < 8; i++) { var q = Vector3.Lerp(eye, chest, i / 8f); if (G(q.x, q.z) > q.y + 0.05f) { blockedBy = $"the ground or snow, {G(q.x, q.z) - q.y:0.0} m over the line"; return false; } }
+            var d = chest - eye; float len = d.magnitude; if (len < 0.1f) return true; var pl = one.Valley.Player.transform;
+            int n = Physics.RaycastNonAlloc(eye, d / len, sightHits, len, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) { var c = sightHits[i].collider; if (!c) continue; var t = c.transform; if (t.IsChildOf(pl) || c is CharacterController || c.name == "body keep-out" /* the hold's capsule that follows him: not a thing */ || t.IsChildOf(Swarm.transform) || c.bounds.size.y < 0.5f) continue; blockedBy = $"'{c.name}' ({c.bounds.size.y:0.0} m high)"; return false; }
+            return true;
+        }
+        bool OwnSees(int k, Vector3 me, float sightM, bool cone)
+        {
+            var p = Swarm.Pos[k]; var to = Flat(me - p); float d = to.magnitude; blockedBy = "too far"; if (d > sightM) return false;
+            if (cone && d > 0.5f) { float off = Vector3.Angle(Quaternion.Euler(0f, Swarm.Yaw(k), 0f) * Vector3.forward, to); if (off > S.sightConeDeg * 0.5f) { blockedBy = $"he is {off:0} deg off its front (the cone is {S.sightConeDeg * 0.5f:0} each side)"; return false; } }
+            return LineClear(p + Vector3.up * 0.6f, me + Vector3.up * 1.1f);
+        }
+        void SayAll(string what) { for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k) && !Swarm.FromRaid[k] && own[k] == Own.Job) Debug.Log($"CW own job: machine {k} {what} (clock {one.Clock.Face})"); }
+        string JobNow => squad == Squad.Route ? $"job patrol, to route point {beatAt + 1} of {beat.Count}" : squad == Squad.ToFire ? "job fire watcher, walking up to the fire" : squad == Squad.AtFire ? "job fire watcher, looking at the fire" : squad == Squad.ToSpot || squad == Squad.AtSpot ? $"job fire watcher, searching round the fire (place {spotAt + 1} of {spots.Count})" : squad == Squad.ToSound ? "walking to the shot" : "looking round where the shot was";
+
+        // on the swarm's way-finding map (a square round its site), 4 m in from its edge. Not the swarm's own answer: that is 'no' until its map is first read
+        bool OnMap(Vector3 p) { float half = Swarm.settings.windowM * 0.5f - 4f; return Mathf.Abs(p.x - Swarm.Site.x) < half && Mathf.Abs(p.z - Swarm.Site.z) < half; }
+        void MakeBeat()
+        {
+            beat.Clear(); var rng = new System.Random(r.T.Seed * 977 + 31); int n = Mathf.Clamp(S.routePoints, 2, 8); float a0 = (float)rng.NextDouble() * 360f, lo = Mathf.Min(S.routeMinM, S.routeMaxM), hi = Mathf.Max(S.routeMinM, S.routeMaxM);
+            for (int i = 0; i < n; i++)
+                for (int t = 0; t < 10; t++)
+                {
+                    float ang = a0 + i * 360f / n + ((float)rng.NextDouble() - 0.5f) * 50f, m = Mathf.Lerp(lo, hi, (float)rng.NextDouble()); var p = r.SpawnAt + Quaternion.Euler(0f, ang, 0f) * Vector3.forward * m;
+                    if (!OnMap(p) || UnderRock(p.x, p.z)) continue; p.y = G(p.x, p.z); beat.Add(p); break;
+                }
+            if (beat.Count == 0) beat.Add(r.SpawnAt + Vector3.forward * lo);
+            string s = ""; foreach (var p in beat) s += $" ({p.x:0}, {p.z:0}) {Flat(p - r.SpawnAt).magnitude:0} m;"; Debug.Log($"CW own job: the route, {beat.Count} points round the crash by seed {r.T.Seed}:{s}");
+        }
+        float NearestTo(Vector3 w) { float near = float.MaxValue; for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k) && !Swarm.FromRaid[k]) near = Mathf.Min(near, Flat(Swarm.Pos[k] - w).magnitude); return near; }
+
+        // a shot (or a probe's): every machine on its job within hearing walks to the place
+        public void OwnHear(Vector3 at)
+        {
+            if (!Swarm) return; bool any = false;
+            for (int k = 0; k < Swarm.Count; k++)
+            {
+                if (!Swarm.IsAlive(k) || Swarm.FromRaid[k] || own[k] != Own.Job) continue; float d = Flat(Swarm.Pos[k] - at).magnitude; if (d > S.hearShotM) continue;
+                any = true; OwnHeard++; Debug.Log($"CW own job: machine {k} heard shot at {d:0} m, walks to where it came from ({at.x:0}, {at.z:0}) (clock {one.Clock.Face})");
+            }
+            if (any) { if (lookers) LookRound(false); squad = Squad.ToSound; squadGoal = at; squadT = Time.time; }
+        }
+
+        // where a visit may appear: out of his sight, spawnMinM to spawnMaxM from him, on the fine ground. The plan's routes' far ends (and on outward from them) first, then a ring round him
+        bool OwnSpawnPlace(int route, Vector3 me, out Vector3 at, out Vector3 toward)
+        {
+            var g = r.T.Ground; float lo = Mathf.Min(S.spawnMinM, S.spawnMaxM), hi = Mathf.Max(S.spawnMinM, S.spawnMaxM);
+            bool Ok(Vector3 c) { float d = Flat(c - me).magnitude; if (d < lo || d > hi) return false; if (g != null && !(g.Contains(c.x - 6f, c.z - 6f) && g.Contains(c.x + 6f, c.z + 6f))) return false; c.y = G(c.x, c.z); return !SeesAt(c) && !UnderRock(c.x, c.z); }
+            for (int i = 0; i < Routes.Length; i++)
+            {
+                var e = Ld(Routes[(route + i) % Routes.Length][0]); var o = Flat(e - r.SpawnAt); o = o.sqrMagnitude > 1f ? o.normalized : Vector3.forward;
+                for (float ext = 0f; ext <= 60f; ext += 15f) { var c = e + o * ext; if (Ok(c)) { c.y = G(c.x, c.z); at = c; toward = Flat(r.SpawnAt - c).normalized; return true; } }
+            }
+            float a0 = (r.T.Seed * 53 + Spawned * 97) % 360;
+            for (int ring = 0; ring < 3; ring++) for (int a = 0; a < 16; a++)
+            {
+                var c = me + Quaternion.Euler(0f, a0 + a * 22.5f, 0f) * Vector3.forward * Mathf.Lerp(lo, hi, 0.25f + ring * 0.25f);
+                if (Ok(c)) { c.y = G(c.x, c.z); at = c; toward = Flat(r.SpawnAt - c).normalized; return true; }
+            }
+            at = me; toward = Vector3.forward; return false;
+        }
+        int OwnSpawn(int n, int route)
+        {
+            var me = Me(); int alive = PatrolAlive, room = PatrolCap - alive, want = Mathf.Min(n, room);
+            if (want <= 0) { Debug.Log($"CW own job: a visit is due at {one.Clock.Face}, none made: {alive} patrol machines are alive, the most is {PatrolCap}"); ownPendN = 0; return 0; }
+            if (!OwnSpawnPlace(route, me, out var at, out var toward))
+            {
+                ownPendN = n; ownPendRoute = route; ownPendT = Time.time + 2f;
+                if (!ownPendSaid) { ownPendSaid = true; OwnHeld++; Debug.Log($"CW own job: a visit is due at {one.Clock.Face}, HELD: no place {S.spawnMinM:0} to {S.spawnMaxM:0} m from him that is out of his sight and on the fine ground; asked again every 2 s"); }
+                return 0;
+            }
+            ownPendN = 0; ownPendSaid = false; LastSpawnAt = at;
+            int made = Swarm.SpawnGroup(at, toward, want, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false; UnmarkWalkedOff();
+            if (S.patrolCueVol > 0f) { var d = Flat(at - me); if (d.sqrMagnitude > 1f) { GE.Survival.Core.Sfx.Play("wave_cue_legs", me + d.normalized * Mathf.Min(20f, d.magnitude) + Vector3.up, S.patrolCueVol); Cues++; } }
+            Debug.Log($"CW own job: {made} of {n} appear at ({at.x:0}, {at.z:0}), {Flat(at - me).magnitude:0} m from him and out of his sight, {Flat(at - r.SpawnAt).magnitude:0} m from the wake spot, at {one.Clock.Face}; {alive + made} patrol machines alive (the most is {PatrolCap})");
+            return made;
+        }
+
+        // the places a fire visit looks at: things within fireSearchM of the fire first (nearest first), then ring points by seed, fireSearchMin to fireSearchMax of them
+        void PickSpots(Vector3 f)
+        {
+            spots.Clear(); spotAt = 0; var rng = new System.Random(r.T.Seed * 613 + OwnWatches * 7 + 5); int want = rng.Next(Mathf.Min(S.fireSearchMin, S.fireSearchMax), Mathf.Max(S.fireSearchMin, S.fireSearchMax) + 1);
+            var things = new List<(Vector3 at, string what)>();
+            void Thing(Vector3 at, string what) { float d = Flat(at - f).magnitude; if (d < 1.5f || d > S.fireSearchM || !OnMap(at)) return; foreach (var t in things) if (Flat(t.at - at).magnitude < 2.5f) return; things.Add((at, what)); }
+            if (r.HullNightLaid) Thing(r.PileAt, "his wood pile");
+            foreach (var c in Cases) if (c.Root) Thing(c.At, $"the ammo case ({c.Name})");
+            var se = CrashWatchSearch.I; if (se) foreach (var x in se.Spots) if (x.Root) Thing(x.At, $"a find ({(x.Row != null ? x.Row.name : "-")})");
+            var fd = GE.Survival.Camp.FrozenDead.I; if (fd) foreach (var b in fd.Bodies) Thing(b.At, "a dead soldier");
+            things.Sort((a, b) => Flat(a.at - f).sqrMagnitude.CompareTo(Flat(b.at - f).sqrMagnitude));
+            for (int i = 0; i < things.Count && spots.Count < want; i++) spots.Add(things[i]);
+            float a0 = (float)rng.NextDouble() * 360f;
+            for (int i = 0; spots.Count < want && i < 24; i++) { var p = f + Quaternion.Euler(0f, a0 + i * 137f, 0f) * Vector3.forward * Mathf.Lerp(5f, S.fireSearchM, (float)rng.NextDouble()); if (!OnMap(p) || UnderRock(p.x, p.z)) continue; p.y = G(p.x, p.z); spots.Add((p, "open ground by the fire")); }
+            string s = ""; foreach (var x in spots) s += $" {x.what} at ({x.at.x:0}, {x.at.z:0}), {Flat(x.at - f).magnitude:0} m from the fire{(r.HullNightLaid ? $", {Flat(x.at - r.HullBodyAt).magnitude:0.0} m from his hull place" : "")};";
+            Debug.Log($"CW own job: the fire visit will look at {spots.Count} places within {S.fireSearchM:0} m of the fire:{s}");
+        }
+        void NextSpot(float now)
+        {
+            LookRound(false);
+            if (spotAt >= spots.Count || now - visitT0 >= S.fireVisitS)
+            {
+                squad = Squad.Route; squadT = now; sinceWatch = 0; bool hull = r.HullNightLaid && Flat(watchFire - r.HullFireAt).magnitude < 1f; if (hull) OwnHullNearM = OwnHullNearM < 0f ? hullNearM : Mathf.Min(OwnHullNearM, hullNearM);
+                SayAll($"has looked round the fire ({Mathf.Min(spotAt, spots.Count)} of {spots.Count} places in {now - visitT0:0} s{(hull ? $"; THE HULL FIRE: the nearest one of them came to his place by it was {hullNearM:0.0} m" : "")}); back to job patrol, route point {beatAt + 1} of {beat.Count}"); return;
+            }
+            squadGoal = spots[spotAt].at; squad = Squad.ToSpot; squadT = now; SayAll($"searches round the fire: walks to {spots[spotAt].what} at ({squadGoal.x:0}, {squadGoal.z:0}) (place {spotAt + 1} of {spots.Count})");
+        }
+        // stopped at the fire or at a place: each one on its job turns on the spot, a new way every 0.8 s (a body turns only as it steps, so it takes half a step each way)
+        void LookRound(bool on) { lookers = on; for (int k = 0; k < Swarm.Count; k++) { if (!Swarm.IsAlive(k) || Swarm.FromRaid[k] || own[k] != Own.Job) continue; if (on) { lookT[k] = 0f; lookDeg[k] = Swarm.Yaw(k); } else { Swarm.Leaving[k] = false; Swarm.HasRunTo[k] = 0; } } }
+        void LookTick(int k, Vector3 p, float now)
+        {
+            if (now >= lookT[k]) { lookT[k] = now + 0.8f; lookDeg[k] += (Random.value < 0.5f ? -1f : 1f) * Random.Range(50f, 110f); Swarm.RunTo[k] = p + Quaternion.Euler(0f, lookDeg[k], 0f) * Vector3.forward * 0.5f; }
+            Swarm.Leaving[k] = true; Swarm.HasRunTo[k] = 1;
+        }
+
+        void OwnJobTick()
+        {
+            var me = Me(); float now = Time.time;
+            if (ownPendN > 0 && now >= ownPendT) OwnSpawn(ownPendN, ownPendRoute);
+            if (Gun) { if (shotsWas < 0 || Gun.Shots < shotsWas) shotsWas = Gun.Shots; else if (Gun.Shots != shotsWas) { shotsWas = Gun.Shots; OwnHear(me); } }
+            if (ProbeShot && !probeShotDone && Patrol1AtS >= 0f && now - WokeAt - Patrol1AtS > 60f) { probeShotDone = true; Debug.Log("CW own job: PROBE a shot is heard from his place"); OwnHear(me); }
+            float sightM = OwnSightM(me); bool down = cb && cb.Dying; int alive = 0; Vector3 mid = Vector3.zero;
+            for (int k = 0; k < Swarm.Count; k++)
+            {
+                if (!Swarm.IsAlive(k) || Swarm.FromRaid[k]) continue; var p = Swarm.Pos[k]; float d = Flat(p - me).magnitude;
+                if (ownGen[k] != Swarm.Gen[k]) { ownGen[k] = Swarm.Gen[k]; own[k] = Own.Job; seenT[k] = -99f; sightT[k] = now + (k % 5) * 0.04f; nearT[k] = now; Debug.Log($"CW own job: machine {k} begins, {JobNow}; {d:0} m from him (clock {one.Clock.Face})"); }
+                // going: far from him and unseen long enough
+                if (d <= S.removeFarM || SeesAt(p)) nearT[k] = now;
+                else if (now - nearT[k] >= S.removeUnseenS) { if (own[k] == Own.Notice) { Swarm.Leaving[k] = false; Swarm.HasRunTo[k] = 0; } own[k] = Own.Job; Swarm.Remove(k); OwnRemoved++; Debug.Log($"CW own job: machine {k} is taken out of the world, {d:0} m from him and unseen for {S.removeUnseenS:0} s (clock {one.Clock.Face})"); continue; }
+                alive++; mid += p;
+                bool sees = false; if (now >= sightT[k]) { sightT[k] = now + 0.2f; sees = !down && OwnSees(k, me, sightM, own[k] != Own.Attack); if (sees) seenT[k] = now; else if (!down && own[k] == Own.Job && d < 10f && now - whyT[k] >= 5f) { whyT[k] = now; Debug.Log($"CW own job: machine {k} is {d:0.0} m from him and does not see him: {blockedBy} (clock {one.Clock.Face})"); } }
+                switch (own[k])
+                {
+                    case Own.Job:
+                        if (!sees && lookers && (squad == Squad.AtFire || squad == Squad.AtSpot)) LookTick(k, p, now);
+                        if (squad >= Squad.ToFire && squad <= Squad.AtSpot && r.HullNightLaid) hullNearM = Mathf.Min(hullNearM, Flat(p - r.HullBodyAt).magnitude);
+                        if (sees)
+                        {
+                            own[k] = Own.Notice; noticeT[k] = now; OwnSaw++; var to = Flat(me - p); to = to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward;
+                            Swarm.Leaving[k] = true; Swarm.RunTo[k] = p + to * 0.5f; Swarm.HasRunTo[k] = 1; // it stops: half a step toward him, which turns it to him
+                            GE.Survival.Core.Sfx.Play("core_whine_rise", p + Vector3.up * 0.5f, S.noticeVol, Random.Range(2.2f, 2.6f)); // the swarm's own call (a placeholder sound)
+                            Debug.Log($"CW own job: machine {k} saw player at {d:0} m (it sees {sightM:0} m now: {(OwnDark ? "night or fog" : "day")}{(FireWithin(me, S.sightFireNearM, out _) ? ", he is by a fire" : "")}); it was on {JobNow}; it stops and turns to him for {S.noticeS:0.0} s (clock {one.Clock.Face})");
+                        }
+                        break;
+                    case Own.Notice:
+                        Swarm.Leaving[k] = true; Swarm.HasRunTo[k] = 1;
+                        if (now - noticeT[k] >= S.noticeS) { own[k] = Own.Attack; Swarm.Leaving[k] = false; Swarm.HasRunTo[k] = 0; seenT[k] = Mathf.Max(seenT[k], now - 0.3f); Life.Call(p, 0.05f); Debug.Log($"CW own job: machine {k} attacks, {d:0} m from him (clock {one.Clock.Face})"); }
+                        break;
+                    case Own.Attack:
+                        if (now - seenT[k] < Mathf.Max(0.5f, S.loseS - Life.settings.chaseS)) Life.Call(p, 0.05f); // the swarm's own chase, held on him for this one machine
+                        if (now - seenT[k] >= S.loseS) { own[k] = Own.Job; OwnLost++; Debug.Log($"CW own job: machine {k} lost player, not seen for {S.loseS:0} s, {d:0} m from him; back to {JobNow} (clock {one.Clock.Face})"); }
+                        break;
+                }
+            }
+            if (alive == 0) { squadBegun = false; lookers = false; return; }
+            mid /= alive; if (beat.Count == 0) MakeBeat();
+            if (!squadBegun) { squadBegun = true; squad = Squad.Route; squadT = now; sinceWatch = 1; float bd = float.MaxValue; for (int i = 0; i < beat.Count; i++) { float d = Flat(beat[i] - mid).magnitude; if (d < bd) { bd = d; beatAt = i; } } }
+            switch (squad)
+            {
+                case Squad.Route:
+                    Swarm.Target = beat[beatAt];
+                    if (NearestTo(beat[beatAt]) < 7f || now - squadT > 120f)
+                    {
+                        beatAt = (beatAt + 1) % beat.Count; squadT = now; sinceWatch++;
+                        if (sinceWatch >= 2 && FireWithin(mid, S.fireSeeM, out var f))
+                        {
+                            watchFire = f; var o = Flat(mid - f); o = o.sqrMagnitude > 0.01f ? o.normalized : Vector3.forward; var goal = f + o * S.fireNearM; goal.y = G(goal.x, goal.z);
+                            squadGoal = goal; squad = Squad.ToFire; visitT0 = now; hullNearM = float.MaxValue; OwnWatches++; PickSpots(f); SayAll($"job fire watcher: walks up to the burning fire at ({f.x:0}, {f.z:0}), {Flat(f - mid).magnitude:0} m off{(r.HullNightLaid && Flat(f - r.HullFireAt).magnitude < 1f ? " (THE HULL FIRE)" : "")}");
+                        }
+                        else SayAll($"job patrol: on to route point {beatAt + 1} of {beat.Count}");
+                    }
+                    break;
+                case Squad.ToFire:
+                    Swarm.Target = squadGoal;
+                    if (NearestTo(squadGoal) < 2.5f || now - squadT > 60f) { squad = Squad.AtFire; squadT = now; LookRound(true); SayAll($"is at the fire ({NearestTo(watchFire):0.0} m from it) and looks at it for {S.fireLookS:0.0} s"); }
+                    break;
+                case Squad.AtFire:
+                    Swarm.Target = squadGoal;
+                    if (now - squadT >= S.fireLookS) NextSpot(now);
+                    break;
+                case Squad.ToSpot:
+                    Swarm.Target = squadGoal;
+                    if (NearestTo(squadGoal) < 2.5f || now - squadT > 15f) { squad = Squad.AtSpot; squadT = now; LookRound(true); SayAll($"stops at {spots[spotAt].what} ({NearestTo(spots[spotAt].at):0.0} m from it) and looks round for {S.fireSearchLookS:0.0} s"); }
+                    break;
+                case Squad.AtSpot:
+                    Swarm.Target = squadGoal;
+                    if (now - squadT >= S.fireSearchLookS) { spotAt++; NextSpot(now); }
+                    break;
+                case Squad.ToSound:
+                    Swarm.Target = squadGoal;
+                    if (NearestTo(squadGoal) < 4f || now - squadT > 60f) { squad = Squad.Look; squadT = now; SayAll($"is where the shot came from ({NearestTo(squadGoal):0} m from the place) and looks round for {S.lookS:0} s"); }
+                    break;
+                case Squad.Look:
+                    Swarm.Target = squadGoal;
+                    if (now - squadT >= S.lookS) { squad = Squad.Route; squadT = now; SayAll($"found nothing where the shot was; back to job patrol, route point {beatAt + 1} of {beat.Count}"); }
+                    break;
+            }
+        }
+    }
+}

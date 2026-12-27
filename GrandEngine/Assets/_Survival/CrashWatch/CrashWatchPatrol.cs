@@ -72,7 +72,7 @@ namespace GE.Survival.CrashWatch
 
         void Begin()
         {
-            Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; PatrolsHeld = 0; heldSaid = false; Spawned = 0; Left = false; visitNext = 1; visitFirstH = -1f; leaveAtH = Evening(S.patrolLeaveHour); Visits = 0; standDone = false; standTries = 0; standNext = 0f; Note = "";
+            Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; PatrolsHeld = 0; heldSaid = false; Spawned = 0; Left = false; visitNext = 1; visitFirstH = -1f; leaveAtH = Evening(S.patrolLeaveHour); Visits = 0; standDone = false; standTries = 0; standNext = 0f; Note = ""; OwnBegin();
             one = FindAnyObjectByType<OneRig>(); ns = FindAnyObjectByType<NightScene>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>(); cb = FindAnyObjectByType<ColdBody>(); axe = FindAnyObjectByType<WoodAxe>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || CaseInReach() != null || RifleInReach() || tookFrame == Time.frameCount; }
             if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross); if (!LoopInventory.HoldAnswers.Contains(BoxGives)) LoopInventory.HoldAnswers.Add(BoxGives);
@@ -328,7 +328,7 @@ namespace GE.Survival.CrashWatch
         }
         void StepAside(bool on)
         {
-            if (on == Aside) return; Aside = on; if (!Swarm) return;
+            if (on == Aside) return; Aside = on; if (!Swarm) return; if (on) OwnRelease();
             if (on)
             {
                 Asides++; Swarm.settings.hp = Mathf.Max(1f, S.raidHp); Life.settings.huntTickets = S.raidHuntTickets; Life.settings.biteTickets = S.raidBiteTickets;
@@ -375,7 +375,7 @@ namespace GE.Survival.CrashWatch
         void Live()
         {
             if (!Swarm) return;
-            Swarm.settings.hp = Mathf.Max(1f, S.patrolHp); Life.settings.biteHurt = S.patrolBiteHurt; Life.settings.biteEveryS = Mathf.Max(0.2f, S.patrolBiteEveryS); Life.settings.reachM = S.patrolReachM;
+            Swarm.settings.hp = Mathf.Max(1f, S.patrolHp); Life.settings.biteHurt = S.patrolBiteHurt; Life.settings.biteEveryS = Mathf.Max(0.2f, S.patrolBiteEveryS); Life.settings.reachM = S.ownJobOn ? 0f : S.patrolReachM; /* OWN-JOB-1: none picks him up by distance; each by its own sight (CrashWatchOwnJob) */
             Life.settings.dragsMax = S.patrolFireRole ? dragsWas : 0; Life.settings.bedFullAt = Life.settings.farFullAt = Mathf.Max(1f, S.patrolHeardFullAt); Life.settings.bedNearM = Mathf.Clamp(S.patrolNearLegsM, 4f, Life.settings.farM - 5f);
             // CW-18 (Lead 12-23): loudness never falls while they approach. A near one sounds from the group's middle and fades with its
             // distance from his ear; a far one sounds from 6 m off at its own loudness. So just inside the hand-over the near legs would be
@@ -418,7 +418,7 @@ namespace GE.Survival.CrashWatch
         bool RouteOnGround(int route) { var g = r.T.Ground; if (g == null) return true; var at = RoutePoint(route, S.patrolSpawnM, out _); return g.Contains(at.x - 6f, at.z - 6f) && g.Contains(at.x + 6f, at.z + 6f); }
         public int SpawnPatrol(int n, int route)
         {
-            if (!Swarm) MakeSwarm(); Live();
+            if (!Swarm) MakeSwarm(); Live(); if (S.ownJobOn) return OwnSpawn(n, route);
             var at = RoutePoint(route, S.patrolSpawnM, out var toward); LastSpawnAt = at;
             int made = Swarm.SpawnGroup(at, toward, n, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false; UnmarkWalkedOff(); routeNow = Mathf.Clamp(route, 0, Routes.Length - 1); wp = 0; while (wp < Routes[routeNow].Length - 1 && Flat(Ld(Routes[routeNow][wp]) - r.SpawnAt).magnitude >= Flat(at - r.SpawnAt).magnitude - 2f) wp++;
             // heard: Sound's wave cue from their bearing (a one-shot is heard to 45 m, so it sounds 20 m out on the line to them)
@@ -453,19 +453,20 @@ namespace GE.Survival.CrashWatch
             if (AxeAtS < 0f && r.AxeTaken) AxeAtS = now;
             bool late = hour >= Evening(S.noSpawnAfterHour);
             // SLEEPER-FIX-1 (Coder 4 12-24): a patrol that comes due while the swarm's map is round a sleeper found its crash route off the map: 0 of 3 were made and it never came again. It is HELD until the map is the crash's again (he is past 110 m from the sleeper), then made
-            bool held = (Swarm && (Swarm.Site - r.SpawnAt).sqrMagnitude > 1f) || !RouteOnGround(0); /* and the fine ground must lie under the route's start: it follows him, and a body is not made off it (the gate found 0 of 3 the frame the map came back) */ if (held && !heldSaid && Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { heldSaid = true; PatrolsHeld++; Debug.Log($"CW-17 patrol: due {now:0} s after waking, HELD: the swarm's map is round a sleeper or the fine ground is not under the route's start"); }
+            bool held = (Swarm && (Swarm.Site - r.SpawnAt).sqrMagnitude > 1f) || (!S.ownJobOn && !RouteOnGround(0)); /* and the fine ground must lie under the route's start: it follows him, and a body is not made off it (the gate found 0 of 3 the frame the map came back) */ if (held && !heldSaid && Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { heldSaid = true; PatrolsHeld++; Debug.Log($"CW-17 patrol: due {now:0} s after waking, HELD: the swarm's map is round a sleeper or the fine ground is not under the route's start"); }
             if (Patrol1AtS < 0f && !held && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { Patrol1AtS = now; SpawnPatrol(S.patrolN, 0); visitFirstH = hour; Visits = 1; }
             // PLAY-FIX-6 (4; the director 12-28: "More enemy through out the night"): the night from the first visit to its end (12 h after the start hour) is cut into nightVisits equal parts, one visit at the start of each;
             // the same machines, the same number. The later ones come by route B or C (by seed and turn; A if that route's start is off the fine ground). Each visit loses him visitStayH game hours after it came
             if (S.nightVisits > 1 && visitFirstH >= 0f && visitNext < S.nightVisits && !held)
             {
                 float end = Evening(r.S.startHour) + 12f, due = visitFirstH + visitNext * Mathf.Max(0.5f, (end - visitFirstH) / S.nightVisits);
-                if (hour >= due && hour < end) { int route = 1 + (r.T.Seed + visitNext) % 2; if (!RouteOnGround(route)) route = 0; visitNext++; Visits++; SpawnPatrol(S.patrolN, route); leaveAtH = hour + S.visitStayH; Debug.Log($"CW-17 patrol: night visit {Visits} of {S.nightVisits}; it loses him {S.visitStayH:0.0} game hours on"); }
+                if (hour >= due && hour < end) { int route = 1 + (r.T.Seed + visitNext) % 2; if (!S.ownJobOn && !RouteOnGround(route)) route = 0; visitNext++; Visits++; SpawnPatrol(S.patrolN, route); leaveAtH = hour + S.visitStayH; Debug.Log(S.ownJobOn ? $"CW-17 patrol: night visit {Visits} of {S.nightVisits} (OWN-JOB-1: on its own job, none leaves by the clock)" : $"CW-17 patrol: night visit {Visits} of {S.nightVisits}; it loses him {S.visitStayH:0.0} game hours on"); }
                 else if (hour >= end) visitNext = S.nightVisits;
             }
             if (Patrol2AtS < 0f && !held && RouteOnGround(S.patrol2Route) && S.patrol2On && !late && hour >= Evening(S.patrol2Hour)) { Patrol2AtS = now; SpawnPatrol(S.patrol2N, S.patrol2Route); }
             if (!Swarm) return;
             Live();
+            if (S.ownJobOn) { OwnJobTick(); return; } // OWN-JOB-1: their own job, their own sight; none leaves by the clock
             if (!Left && hour >= leaveAtH) { Left = true; Life.Lost = true; { var e = RoutePoint(0, 9999f, out _); var o = Flat(e - r.SpawnAt); Swarm.Target = e + (o.sqrMagnitude > 1f ? o.normalized : Vector3.forward) * 150f; } MarkWalkedOff(); Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
             if (Left) GoneTick();
             if (!Left && Time.time - strongT > 0.5f)
