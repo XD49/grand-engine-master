@@ -2,6 +2,14 @@
 
 **PASS WITH NOTES. No camera rule changed and nothing is proposed. The page's main reading of the still does not fit the picture: the orange shape covers the crosshair's point.**
 
+**Added 28 December, `1ff2ba415` (round 10): all four notes are taken, and the page now agrees with the logs.** Park read to add 503.
+
+- The orange shape is the snow bank in the hull's mouth (`COL_BERM_Wedge_Nose_Open`). The probe names it in the still's own frame: 4.64 m at the middle, 3.13 to 3.60 m at three other points. I opened the new still: it is the same view.
+- So points 1 and 2 below are closed. In this turn he aims at the bank, and no near wall hides his aim point.
+- The arm count (12 of 16) and seed 1's stop going out are mended.
+- Still open: what the bulkhead between his head and the camera does to the picture. The page says so.
+- The aim run is red on the same four lines. Only the probe changed, no game code.
+
 Checked at `8597a5cdd` (`survival/hull-cam-1-r2`), 28 December, park read to add 502. I read the page's round 9, the code change since `38ebcd220`, the rock log, the four bank logs and the aim log. I opened the still. I ran no Unity.
 
 1. **"The crosshair's point free" is not what the still shows.** The gun and the probe both take the middle of the picture as the crosshair's point. In the still (1280 x 720) the middle, 640 across and 360 down, lies inside the orange shape. Its left edge at that height is at about 610.
