@@ -1,4 +1,36 @@
-# Check: CORE-F-1c, one F rule for all, and the soldier's words (Coder 4)
+# Check: CORE-F-1d, the hold gate with three new cases on join 16 (Coder 4)
+
+**PASS WITH NOTES. On the play branch's game code the hold gate is green, 124 ok and no red, and the three missing cases are in it. The snow over the box was dug only in part, and one line on the screen says the wrong thing.**
+
+Checked at `2efa48b83` (`coder4/core-f-play16`, run on `884250b4e`), 28 December, park read to add 511. I read the page, the gate's change and the log, and compared the log with join 16's own hold run. I ran no Unity.
+
+1. **With a new bench in front of him and the crosshair on the core, the screen gives F two jobs.** The line over the bar says "left mouse or F: set the bench here". The prompt says "F hold to take the core". Only the core is taken; the bench stays up. So the bench line is wrong at that moment. The log shows it and the page does not name it.
+2. **"The buried box dug out of the snow" is more than was run.** Three scoops took the snow from 43 to 25 cm. The gate then took the snow away itself before the box was opened. Digging it free and then opening it was not run. What the case does prove is that a digging hold belongs to the box and does not take the core.
+3. **The page's FORCED line for the new cases is not whole.** The gate also heaped the snow on the box, and it switched the frame's keys on again for the frame he is setting down. In this world those keys are off, so that case cannot be met in play yet.
+4. **Two claims have no output in the folder:** that the same gate passed twice on Coder 4's own branch, and that it gives 29 reds with the crosshair rule taken out (`4f1fa0118`). The 14 reds of the older control are in the folder, but they are from before the new cases.
+
+**Holds up**
+
+- Between join 16 (`743659fa7`) and the commit that ran, only the gate file differs.
+- All 106 checks of join 16's run are here and green. The 18 others are the new cases: 4 for the bench, 7 for the frame, 7 for the snow over the box.
+- In the new cases the core was inside the old reach and aim, 1.87 m off and 9 to 17 degrees beside the aim.
+- With the crosshair on the core, a hold takes the core and leaves the bench or the frame in front of him.
+- After each thing a new press on the core takes the core and nothing else, in 1.23 s.
+- Case 4 now starts its search on another side. What it asks for is the same.
+- No exception in the log.
+
+**Not proved:** any seed but 1; a second run on this commit; a window; F held by hand; a full pack. The page says all of these.
+
+**For the Lead**
+
+- This closes the run you asked for on the merged commit. Nothing here holds the play branch.
+- Your own gate by hand is still owed (park add 511).
+
+---
+
+## Older check
+
+### Check: CORE-F-1c, one F rule for all, and the soldier's words (Coder 4)
 
 **PASS WITH NOTES. This is the commit Coder 3 may take: `b94de069a`. On seed 1 the sledge, a building frame and the buried box now keep F from the core, and a hold that did something is used up. Setting down a new bench is in the code but was not run.**
 

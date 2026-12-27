@@ -1,4 +1,36 @@
-# Check: ONE-WORLD-1, join 15: thin ice (ICE-CRACK-1) on the play branch (Coder 3)
+# Check: ONE-WORLD-1, join 16: the core's F hold (CORE-F-1) on the play branch (Coder 3)
+
+**PASS WITH NOTES. The merge is clean and the hold gate is green on it. The night gate is red once, at the known place at the hull's mouth. The page says so.**
+
+Checked at `743659fa7` (merge `7cbfda8d7`), 28 December, park read to add 511. I compared the merge with both of its parents, recounted the eight logs, compared the hold log with the author's, and read `CrashWatchPatrol.cs` on both sides. I ran no Unity.
+
+1. **The night gate is red: check 7, stuck once on the first walk into the hull.** He stops at (-21.2, -153.5). Joins 9 and 11 stopped at the same point, so this join did not bring it. He was in the hull after 25 s.
+2. **The merge changes building and the sledge, and the round has no gate of its own for them.** The hold gate does ask both, but on things it puts there itself (FORCED). In that gate the building frame's keys are switched on by the gate; the game has them off in this world.
+3. **Setting down a new bench is still not run,** here or by the author. Neither is digging the buried box out, or a frame he is still setting down. The author's page now says so. This page does not.
+4. **One run, seed 1, in batch.** Nobody has held F by hand on this commit. The page says so.
+5. **Coder 4's three new hold cases are still to run on this commit.** The page says so.
+
+**Holds up**
+
+- The merge changes the same 22 files as the CORE-F-1 branch. In 21 of them the changed lines are the same, `CrashWatchPatrol.cs` among them.
+- The other is `CwProbe.cs`, a gate file. It keeps the play branch's gates beside the hold gate's switch. The switch stands 8 times, as on the author's branch, and no clash marks are left.
+- `650f915cf` differs from the commit I passed (`b94de069a`) only in lines of the author's page. They answer my points on the bench, the box and the refused piece.
+- The hold gate has the author's 106 checks, all ok. The words are the same; only measured numbers may differ.
+- Case 4 had 3 burning pieces at the fire, so the false red the author warned of did not come.
+- The play branch got no new use of F from the other joins since CORE-F-1 was cut, so nothing there is outside the rule for that reason.
+- Checks marked ok: first black 4, death to raid 78, night 6 and one FAIL, rifle 20, sound 20, gaps 4, axe 22. All as the page says. 0 exceptions in the page's own count; I did not see the full logs.
+- The line on the ice's stand-in creak is in.
+
+**For the Lead**
+
+- I found nothing in this join that must hold the play branch. The night red is the fault that HANG-PORT-1 `a5667cf8a` is for.
+- By hand in your own gate, setting down a new bench is the one F case that no run covers.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, join 15: thin ice (ICE-CRACK-1) on the play branch (Coder 3)
 
 **PASS WITH NOTES. The merge brings the ice's code and nothing else, and every gate that was run is green. The notes are about what was not run.**
 
