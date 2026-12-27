@@ -1,4 +1,40 @@
-# Check: HULL-PICTURE-1, the card page, last two lines (Coder 5)
+# Check: HULL-PICTURE-1, the card's aim counted again on the mended gun (Coder 5)
+
+**PASS WITH NOTES. Every count is right. One sentence on the card is wrong and must be mended before it becomes a card.**
+
+Checked at `d98541c84` (`survival/look-through-h3`), 28 December, park read to add 521. I read the card page, the aim page and the gun line, recounted all 16 lines files (old and new), and opened all eight pictures. I ran no Unity.
+
+## Notes
+
+1. **Card, under the aim table: "In every one of them the round stops in a wall near the muzzle that the + does not show." The lines files say otherwise.**
+   - Camera now, seed 2 at 225, level view: the + is on nothing within 90 m. From the hip the round lands on the ground, 81 m short. Aiming, it lands on the hull's middle part, 61 m short. Neither is a wall near the muzzle.
+   - Camera now, seed 2 at 0: the round stops in the hull's nose, 31.5 m short of the + (which is on the ground 37.6 m off).
+   - Proposed, seed 3 at 270 (start view) and seed 4 at 135: the + and the round are mostly on the same piece of the hull, 0.5 to 0.7 m apart.
+   - The aim page has the same fault: "Play camera: the round stops in the hull's nose short of the point" is not true at 225.
+2. **The card gives how often the round is off, but not how far.** Now: 3.0, 31.5, 31.6, 60.6 and 81.4 m. Proposed: 0.5 to 4.2 m. "Worse by measures (5 to 12)" is true, but he cannot weigh it without these numbers.
+3. **Card point 2 says the crosshair is on the far wall at seed 4, turn 90.** In the picture the + stands in the doorway. The lines say the bunk at 4.4 m in one view and the hull's nose at 6.3 m in the other. The words should match the picture.
+
+## Holds up
+
+- Turns with an aim fault: 3 of 32 now (seed 2 at 0, 180, 225) and 3 proposed (seed 3 at 270; seed 4 at 90, 135). Before the mend 5 and 9.
+- Measures more than 0.3 m off: 5 of 128 now, 12 proposed. Before 14 and 18. On the body keep-out: 0 and 0. Before 8 and 13.
+- The looking-down pose: 5 turns, 20 measures, the + on things 2.49 to 4.51 m away, the round 0.00 m off in all.
+- He is at the right in 10 turns with the proposed camera, and never now.
+- The gun line is the same rule as the one I passed on `survival/gun-keepout-1`.
+- Eight runs, all exit 0, 0 exceptions in the full logs.
+- The eight pictures are labelled NOW or PROPOSED, say what is forced, and fit the card's words apart from note 3.
+
+## Not proved
+
+- No round is fired in these runs. The page says so.
+- The picture counts 11, 5 and 1 were not run again. The page's message says so; they do not use the gun.
+- The proposed camera moving, the walk through the mouth, climbing under a roof, and the cost. The card says so.
+
+---
+
+## Older check
+
+### Check: HULL-PICTURE-1, the card page, last two lines (Coder 5)
 
 **PASS. The card page is ready to become a card when the Lead wants it.**
 
