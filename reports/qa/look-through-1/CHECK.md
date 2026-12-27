@@ -1,4 +1,37 @@
-# Check: LOOK-THROUGH-1, the last page mends (Coder 5)
+# Check: LOOK-THROUGH-1, line H3 judged by picture (Coder 5)
+
+**PASS WITH NOTES. The turn at 45 degrees is not a camera fault, and its picture shows it. The three new tests are the right ones, but they run only while the camera has no roof over it. The second red turn is turn 0, and it is still not judged.**
+
+Checked at `23e822c90` (`survival/look-through-h3`), 28 December, park read to add 505. I read the probe's change line by line, read both lines files, and opened all three stills. I ran no Unity.
+
+1. **The second red turn has a name: turn 0.** The page says it was not seen which turn it was. The older logs say it: turn 0 had no roof over the camera for 2.37 s in the author's own file (`hull_cam_lines_hop_after_seed1.txt`) and for 0.84 s in join 14. In the two new files it is 0.00 s. The Lead asked for stills of both turns; there is one.
+2. **Turn 0 is also the tight picture.** I opened its still, which the page says was read by lines only. The near hull wall fills the right side of the picture, about 40 % of it by eye. The right line meets that wall at 0.22 m in one run and 0.25 m in the other.
+3. **The new tests did not look at that picture.** The covered-picture test runs only in frames where the camera has no roof over it. At turn 0 the camera had a roof, so its share was never measured. A picture covered by a near wall under a roof passes H3 without a word. H2 does not catch it either: that line only asks for a wall between his head and the camera.
+4. **"He is still seen" tests one point.** The code asks if the point 1.6 m over his feet is inside the picture, with no wall between. The share of the picture that is his body is worked out in the same call and not used.
+5. **"His whole body is in the picture" is wrong for turn 90.** The still cuts him off at the knees. At turn 45 one leg also runs to the bottom edge.
+6. **Two numbers on the page do not match the files.** "190 to 260 frames in the others" leaves out turn 45 in the second run, with 87. The three runs have only two files.
+
+**Are the three tests enough?** For the question "is a camera with no roof over it a fault", yes. For "is the picture good after a hop in the hull", no, because of point 3.
+
+**Owed before H3 is called closed**
+
+- The covered-picture share measured in every frame of every turn, and printed. Whether it then fails the line, and at what share, is for the Lead.
+- The share for turn 0, and a still of turn 0 if it comes up with no roof again.
+- Seeds 2 to 4 with the new line. The page says they were not run.
+
+**Holds up**
+
+- Only the probe changed. No camera code changed.
+- Turn 45: the camera is 1.94 m from his head, the same as in the turns that pass, and he and the hull wall ahead are plain to see.
+- The mended line is ok on seed 1 in both files, with H0 to H2.
+- The count of turns with no roof is still printed, and the page says openly that the line was loosened.
+- The page is right not to trust the 0.2 m ball reading.
+
+---
+
+## Older check
+
+### Check: LOOK-THROUGH-1, the last page mends (Coder 5)
 
 **PASS.** All three points of my last check are on the page, with the right numbers.
 
