@@ -1220,3 +1220,21 @@ Merge d4d40abe8. One clash in Editor/CwProbe.cs, one line: the play branch's lin
 One night run on seed 1: join11_cw34_seed1_red_check7_stuck_once_known_fault.txt. RED as expected, 1 FAILED: "7: he never sticks on the first walk into the hull (stuck 1 times)". He was at his place after 41.9 m in 25 s. The other six checks are ok; on the five trips he stuck 0 times. 0 lines with 'Exception'.
 
 This is the known fault at the hull's mouth (Coder 6's free climb takes hold of the snow bank). cw34 on seed 1 stays red on some runs until HANG-PORT-1 with the climb mend is in. The Lead's test then: 0 sticks in 10 walks, half at a sprint with the rifle out.
+
+## 12-27 evening: join 12, the band's batch-capable check (survival/sheet-proof-1 053e49364, the Checker's pass on main 6147bca7d)
+
+Merge d1d448c1d, no clash. Changes CrashWatch/CrashWatchSheet.cs (7 lines) and CrashWatch/Editor/CwProbeSheet.cs (13 lines), plus the author's report files. Compile: 0 errors.
+
+Weak points:
+- The band ON A SCREEN is still not proved on the play branch. Every run prints "SKIPPED in batch: BAND DRAW COUNT". The first look on a screen is the Lead's, in his own gate.
+- Only the loader's gate was run on this join. The other seed 1 gates were not run again; the change is in the loader's two files only.
+- The run with no last good file ends "cw41: 0 FAILED" with exit 1. That is the old quirk the Lead named; the band's line is ok.
+- Not a quiet round.
+
+Runs, seed 1, batch, the last good file on a scratch path (join12_exception_counts.txt: 0 in all):
+| run | result | the band's line |
+|---|---|---|
+| refused file, a last good one (join12_cw41_seed1_refused_file_last_good.txt) | PASS | ok: the red band is on: "broken.csv is broken: swarm.health is WRONG / The game is running on the last good file, of 2026-12-25. New changes are NOT in." |
+| the same, band switched off, FORCED (join12_cw41_seed1_band_off_red_as_wanted.txt) | 1 FAILED, as wanted | FAIL: the red band is off, its words "" |
+| refused file, no last good one (join12_cw41_seed1_refused_file_no_last_good.txt) | 0 FAILED | ok: the red band is on: "... There is no last good file. The game is running on the numbers built into it." |
+| today's file (join12_cw41_seed1_good_file.txt) | PASS | ok: the red band is off; the file was taken |
