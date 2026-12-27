@@ -1643,3 +1643,79 @@ Commits: parts 1+2 `7a047272c`, part 3 `354f311f3`, the mend after the Checker's
 - Axe height (the Checker's send-back, mended): the axe is never laid under the fine ground. Seed 1 log: "0 cm above the ground" (was -35 cm). Start + Alt+R seed 1: PASS, 0 exceptions. No picture; whether a part of the axe model still sinks is not seen.
 - Death gate seed 3 after the facing change: still 1 FAILED, "W held 4 s, he walked 1.0 m". Facing his way out did not free him; the berm 0.87 m ahead is the likely stop. Known, for after his play.
 - Patrol (the Checker): the first patrol comes 45 s after he takes the axe or 75 s after waking. With the axe beside him it can come up to 30 s sooner than before.
+
+## 28 Dec: the night of fast orders (the director's word: no Checker, no gates, no nights; compile clean, push, tell the ids)
+
+Written after the fact, from the commit lines. Every line here is batch on the home PC, seed 1 unless said. Nothing here was seen in a window by me. Seeds 2 and 3 were not run for any of it.
+
+**Weak points of the whole night, first**
+- Most items had one seed 1 start run (start + Alt+R twice) and nothing more. PLAY-FIX-1 was compiled only.
+- The gunshot search (OWN-JOB-1 part 2) is not proven end to end: each time the machines saw him on the way and attacked.
+- The 'will not catch' mend is not seen in a run.
+- Machines were shown to reach and bite him at the hull fire, F7, F6 and F3 only. F1, F2, F4, F5, F8, F9 were not tried.
+- With every drift bank closed to machines they could not bite him at the hull fire. The cause is not found. Banks within 5 m of the hull fire are left open to them as the way round it.
+- Raid machines were not run with the ground rules.
+- F7 has no hull plate: its sticks still end under the soot sheets (Art's drawings; noted, nothing changed).
+- F6 flung sticks (his play): a finding only, cause not shown.
+
+**PLAY-FIX-1** (9eac8b902, f62ea9ed5, 4a175c503; compiled only, on the Lead's word)
+- Hull fire wood laid on the surface he sees. Frost and ice drawn under the HUD. Dead trees and lying wood round his hull place by rule and seed (rows `zone.start.trees_*`, `lying_*`, Lead stand-ins).
+- The wind where he stands, in whole knots, under the ring at the top centre.
+- The starter weather's wind and air are set on the frame's blended values (through the 6 s dusk blend the open wind stood near -14 m/s and the air about 6 C too cold).
+
+**PLAY-FIX-2** (14b747042): a crash fire with the drawn model over or beside it moves to open sky within 3 m, behind the black. Seed 1: F6 moved 1.5 m, F4 0.5 m. Start PASS.
+
+**PLAY-FIX-3** (e33d8f9fa): the hull was solid already; what lay over the fire was soot sheets hanging up to 47 cm over the floor. Wood was laid on the top he sees. Start PASS. (The hold of fed wood was later taken out by FREE-WOOD-1.)
+
+**PLAY-FIX-4** (bf2cc2666): soot sheets pressed to 3 cm over the solid and cut at the fires; start wood under a drawn face goes to open ground or onto the solid top. 0 of 83 under a face on the first start, 2 of 83 after a restart. Later runs: 3 to 5 of 83, changing from run to run.
+
+**PLAY-FIX-5** (122b0f749): merge of STEP-OVER-1 (d0d9fbdb9): he walks slopes up to 60 degrees.
+
+**PLAY-FIX-6** (0fcc33691, 3502bc03b)
+- Longer start fires by start wood only: hull fire 9 game hours of flames, F6 8, the others 6 to 11 by seed.
+- Patrol visits in the night: built and run with 2; set to 3 on the Lead's word, compiled only.
+- Falling flakes die on the first solid (none under a roof). A long piece's prompt sits at its nearer end. Places to search within 40 m doubled by seed (seed 1: 4 to 8).
+
+**NIGHT-DEATH-2** (2f69bbd4a, 02bea1483; logging only): 'CW fire log' every 10 s, a line when flames or the last ember die, a line per fed piece. The play log reads the fire nearest him.
+
+**WARMTH-SWING-1** (aaa275072, ecfc93708): 'CW felt log' every 10 s with every part of the felt number. The mend: the wind stood one frame on the wanted wind and the next on the weather kind's own (15 m/s in the night's blizzard). After: dusk 0.5 m/s, night rising to 2.0 in 30 s and steady.
+
+**FEED-LAG-1, FEED-LAG-2** (6af6b8659, cca43d9f0): working out a fed piece's place took 101 to 215 ms at the hull fire; after 5.18 ms. (Its aim-point rest and ease no longer run since FREE-WOOD-1; the faster read of the drawn model stays.)
+
+**SLOW-SPOT-1** (86cc3db4e, 43738f3bd; measure and logging only): nothing mended. The Lead's rule stands: mend nothing until his rows are in.
+
+**FREE-WOOD-1** (6c7cab6e4; the director: "Yes, free wood"): wood he lets go at any fire is a free body. No worked-out place, no turn, no ease, no hold. LOCKED as he played it on 87674aa49.
+
+**FREE-WOOD-2** (87674aa49; the director: "rule 1 take out"): the hull fire's start wood is laid, then left free. The ember hold stays. Unfed night: flames died at clock 1657 free against 1693 held.
+
+**OWN-JOB-1 part 1** (fb8bc17c5; the director: machines do their own job, attack only on sight): a seeded route round the crash; curious at a fire; attack only on sight after a 1.5 s stop and turn; back to the job after 10 s unseen. Numbers in `patrol.*`. Night run 0 exceptions.
+
+**SHEET-FIX** (074187fb2): five of my new rows had a comma in the note. That made 6 cells and put the game on the last good file. My fault. Rule since: every row 5 cells, no comma in a note. The start check now FAILS on a refused sheet.
+
+**HULL-SOLID-1 part 1** (5d7e8568c; "it walk through the hull wall", "Yes, add more"): the wreck's solids are closed ground on the machines' map. Patrol machines alive capped at 6 (`patrol.alive_max`). A floor fill under the hull plates is in but OFF: it did not keep the wood on the plate.
+
+**HULL-SOLID-1 part 2** (14ba97dc9; "the stick seem to fall under the hull"; the Lead's grant for one hook in FireScene/WoodFireRig.cs line 184): the fire's rest rule knew only the terrain as floor. A scene can now name a solid floor over the ground. A plate lies over the ground at 2 of 10 fires (the hull fire, and the fire at (-2, -94)). Start sticks rest on the plate. A fed piece rests 3 cm from hot wood at the hull fire and at F7. Nothing is placed, held or lifted.
+
+**ENEMY-GROUND-1** (e443c9555; "the enemy need to path find and sink in snow the same as player"; "yes machine go round banks for now")
+- One switch, SwarmRig `groundRules` (off = as before). Snow leaves them 75 % of their speed on seed 1's start ground; drawn 20 cm sunk; 8713 cells cost more.
+- Banks and berms are closed to them, except within 5 m of the hull fire.
+- Health free at the hull fire: all banks closed 0 and 1 bites in a night; banks open within 5 m 15 bites, dead at 23:10.
+- Swarm files touched under the narrow grant: Swarm/SwarmRig.cs only (settings, cell cost, step cost, speed on slope, the draw lowered).
+- Four rows `enemy.*`. Systems' master sheet does not have them yet.
+
+**Per-fire probe** (in 9b6482daa; `-cwAtFire <name>`, health free): F7 13 bites, dead 22:36. F6 14 bites, dead 22:50. F3 13 bites, dead 23:37. No rule change was needed.
+
+**OWN-JOB-1 part 2** (9b6482daa; the Lead's structure rule): the search is ONE behaviour driven by points of interest. A new source is one line: `CrashWatchPatrol.Raise(kind, where)`; a kind carries its numbers. Fire and Shot are the two kinds. The fire search reads as before (5 of 5 places in 57 s). Nine rows `patrol.*`. Open: a seen point has no line-of-sight test and is noticed only at every second route point.
+
+**START-FREEZE** (7e0de4f54; after Coder 2's LAG-1, reports/coder2/lag-1/README.md)
+- One switch, `startBehindBlack` (on; off = as before).
+- The black also waits for the work done 2 s after the hull night is laid and for the extra finds. The lift's own work runs two frames before the picture. The patrol's wreck read runs in those frames; its reach reading is spread over frames.
+- Frames over 100 ms after the picture, batch: before 817, 313, 100, 164, 146, 143 ms; after none of mine.
+- The black stays about 1.5 s longer. Same fires, same places, same wood groups.
+- Not moved: the sheet's flame check (about 30 ms a frame for some time after the start).
+- Not measured on the laptop. LayHullNight was already behind the black; if it was seen as a freeze there, that is not explained.
+- Check line: 'CW long frame: N ms, T s after the black lifted'.
+
+**Still owed**
+- The seed 3 correction to an earlier line of this page: I no longer have which line. The Lead must name it.
+- Clothes bench reach proof, seed 1. Seeds 2 and 3 for PLAY-FIX-3, 4 and 6.
