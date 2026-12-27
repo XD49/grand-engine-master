@@ -1340,3 +1340,30 @@ The swim counts are the same as on the author's branch (91 and 42).
 | sound | PASS, 20 ok |
 | gaps | PASS, 4 ok |
 | axe + the walk-off | PASS, 22 ok |
+
+One more line on join 15, from the Checker (main d9ab83b92): the ice's creak is a stand-in, made from the wood crack played lower. The ice has no sound of its own yet.
+
+## 12-28: join 16, CORE-F-1 (coder4/core-f-1 650f915cf, game code ab4673bca; the Checker's PASS WITH NOTES at b94de069a, main 5eb42e3d9)
+
+650f915cf against the passed b94de069a: four lines in the author's page, no code (compared). Merge 7cbfda8d7. One clash, Editor/CwProbe.cs, six places: the play branch's lines kept and the hold gate's switch (CwCoreF) put into each by script; CwCoreF stands 8 times in the file, as in theirs. Compile: 0 errors.
+CrashWatchPatrol.cs was changed on both sides and merged by itself. Read by hand: theirs is the F key (the core owns F, the case and the boxes answer the crosshair), mend 9b is the walk-off; they do not meet.
+Game code it brings: Swarm/SwarmSleeper.cs, Loop/LoopInventory.cs, Loop/LoopHaul.cs, FireScene/Structures/BuildRig.cs and WoodFireHands.cs, FireScene/WoodFireRig.cs, Hud/World/WorldHud.cs, Core/FKey.cs, CrashWatchPatrol.cs, CrashWatchMags.cs, CrashWatchSearch.cs.
+
+Weak points:
+- The night gate is RED: check 7, stuck 1 time at (-21.2, -153.5), 2.2 m to go, stamina 75; in the hull after 42.1 m in 25 s. The known fault at the hull's mouth; HANG-PORT-1 is next.
+- The hold gate ran once, in batch. Its case 4 line reads "burning pieces at the fire 3", so the author's warned gate fault (0 pieces) did not come.
+- No window run: nobody has held F by hand on this commit.
+- The author runs three more hold gate cases on this commit in their own worktree; not mine.
+- One run of each gate, seed 1 only, not a quiet round. My round has no gate for building or the sledge.
+
+Seed 1 on the merge, batch (join16_*.txt, join16_exception_counts.txt: 0 in all eight logs):
+| gate | result |
+|---|---|
+| the hold gate (-cwCoreF) | PASS, 106 ok, as on the author's branch |
+| first black | PASS, 4 ok |
+| death, restart, thaw, raid | PASS, 78 ok |
+| night (cw34) | 1 FAILED (check 7, stuck 1 time); 6 ok |
+| rifle | PASS, 20 ok |
+| sound | PASS, 20 ok |
+| gaps | PASS, 4 ok |
+| axe + the walk-off | PASS, 22 ok |
