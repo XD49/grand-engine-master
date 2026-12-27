@@ -36,6 +36,44 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             body = nb / (float)n; near = nn / (float)n;
         }
+        // the share of the picture (144 lines) whose first thing, not his own body, is nearer than `d`
+        static float CamNearer(Camera cam, Walker pl, float d)
+        {
+            int nn = 0, n = 0;
+            for (int j = 0; j < 9; j++) for (int i = 0; i < 16; i++)
+            {
+                var ray = cam.ViewportPointToRay(new Vector3((i + 0.5f) / 16f, (j + 0.5f) / 9f, 0f)); n++; float best = 1e9f; Collider bc = null;
+                foreach (var h in Physics.RaycastAll(ray, 60f, ~0, QueryTriggerInteraction.Ignore)) { if (h.collider.name == "body keep-out" || h.distance >= best) continue; best = h.distance; bc = h.collider; }
+                if (bc && !bc.transform.IsChildOf(pl.transform) && best < d) nn++;
+            }
+            return nn / (float)n;
+        }
+        // the Lead 12-27, the picture after a hop: (a) the share of the picture (144 lines) whose first thing, not his own body, is nearer to the camera than he is (his chest, less 0.25 m); `noFloor` leaves out things that face up (the floor between the camera and him)
+        static void CamCovered(Camera cam, Walker pl, out float all, out float noFloor)
+        {
+            int na = 0, nf = 0, n = 0; float dHim = (pl.transform.position + Vector3.up * 1.1f - cam.transform.position).magnitude - 0.25f;
+            for (int j = 0; j < 9; j++) for (int i = 0; i < 16; i++)
+            {
+                var ray = cam.ViewportPointToRay(new Vector3((i + 0.5f) / 16f, (j + 0.5f) / 9f, 0f)); n++; float best = 1e9f; RaycastHit bh = default; bool any = false;
+                foreach (var h in Physics.RaycastAll(ray, 60f, ~0, QueryTriggerInteraction.Ignore)) { if (h.collider.name == "body keep-out" || h.distance >= best) continue; best = h.distance; bh = h; any = true; }
+                if (!any || bh.collider.transform.IsChildOf(pl.transform) || best >= dHim) continue; na++; if (bh.normal.y < 0.7f) nf++;
+            }
+            all = na / (float)n; noFloor = nf / (float)n;
+        }
+        // (b) of 16 points of his body (the bones named below), the share inside the frame, and the share inside it with nothing but himself on the line from the camera
+        static readonly HumanBodyBones[] BodyPts = { HumanBodyBones.Head, HumanBodyBones.Neck, HumanBodyBones.Chest, HumanBodyBones.Hips, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot };
+        static bool CamBody(Camera cam, Walker pl, out float inFrame, out float seen)
+        {
+            inFrame = seen = 0f; Animator an = null; foreach (var a in pl.GetComponentsInChildren<Animator>()) if (a.isHuman) { an = a; break; }
+            if (!an) return false; int n = 0, ni = 0, ns = 0; var cp = cam.transform.position;
+            foreach (var b in BodyPts)
+            {
+                var t = an.GetBoneTransform(b); if (!t) continue; n++; var v = cam.WorldToViewportPoint(t.position); if (v.z <= 0f || v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f) continue; ni++;
+                bool hid = false; foreach (var h in Physics.RaycastAll(cp, (t.position - cp).normalized, Mathf.Max(0f, (t.position - cp).magnitude - 0.15f), ~0, QueryTriggerInteraction.Ignore)) if (h.collider.name != "body keep-out" && !h.collider.transform.IsChildOf(pl.transform)) { hid = true; break; }
+                if (!hid) ns++;
+            }
+            if (n == 0) return false; inFrame = ni / (float)n; seen = ns / (float)n; return true;
+        }
         struct CamTurn { public bool Wall, FloorOk; public float Body, Near; public int Floor, FloorOf; }
         static CamTurn CamMeasure(string place, int k, float yaw, bool open)
         {
@@ -98,12 +136,13 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator HullCamHop(Vector3 hb, float yawF, float p0)
         {
             var fcl = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>(); if (!fcl) { CamSay("  no free climber in the scene; not run"); yield break; }
-            In5.Begin(); int turnsThrough = 0, turnsWall = 0, turnsOut = 0, turnsOutBad = 0, jumps = 0; float worstWall = 0f, worstThrough = 0f;
+            GE.Survival.AnimMix.FreeClimber.GateLookMendOff = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwLookOff") >= 0;
+            In5.Begin(); int turnsThrough = 0, turnsWall = 0, turnsOut = 0, turnsOutBad = 0, turnsCov = 0, turnsBody = 0, jumps = 0; float worstWall = 0f, worstThrough = 0f;
             for (int k = 0; k < 8; k++)
             {
                 var pl = T.Player; var fc = T.Camera; if (!pl || !fc) { CamSay("  his body or camera is gone; the rest is not run"); break; }
                 float yaw = yawF + k * 45f; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(2.5f);
-                float y0 = pl.transform.position.y, hi = 0f, tThrough = 0f, tWall = 0f, tOut = 0f, tOutBad = 0f, t0 = Time.time; int fr = 0; string names = ""; bool outStill = false, outStill2 = false, midStill = false;
+                float y0 = pl.transform.position.y, hi = 0f, tThrough = 0f, tWall = 0f, tOut = 0f, tOutBad = 0f, nearMax = 0f, near1Max = 0f, tNear = 0f, covMax = 0f, covNfMax = 0f, covRun = 0f, covLong = 0f, covNfRun = 0f, covNfLong = 0f, inMin = 9f, seenMin = 9f, inRun = 0f, inLong = 0f, seenRun = 0f, seenLong = 0f, bodyMin = 9f, t0 = Time.time; int fr = 0; string names = ""; bool outStill = false, outStill2 = false, midStill = false, tightStill = false, worstStill = false, haveBody = true;
                 bool roofHim = CamLine(pl.transform.position + Vector3.up * 1.7f, pl.transform.position + Vector3.up * 7f, pl, out _, 0f);
                 In5.Hold(Key.Space, true);
                 while (Time.time - t0 < 2.5f)
@@ -111,18 +150,25 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (Time.time - t0 > 0.1f) In5.Hold(Key.Space, false); In5.Tick(); yield return null; fr++; float dt = Time.deltaTime;
                     hi = Mathf.Max(hi, pl.transform.position.y - y0); var cp = fc.Cam.transform.position;
                     if (fcl.Through > 0) tThrough += dt;
+                    { CamCovered(fc.Cam, pl, out float cv, out float cvNf); covMax = Mathf.Max(covMax, cv); covNfMax = Mathf.Max(covNfMax, cvNf); covRun = cv > 0.25f ? covRun + dt : 0f; covLong = Mathf.Max(covLong, covRun); covNfRun = cvNf > 0.25f ? covNfRun + dt : 0f; covNfLong = Mathf.Max(covNfLong, covNfRun);
+                      if (CamBody(fc.Cam, pl, out float bi, out float bs)) { inMin = Mathf.Min(inMin, bi); seenMin = Mathf.Min(seenMin, bs); inRun = bi < 0.5f ? inRun + dt : 0f; inLong = Mathf.Max(inLong, inRun); seenRun = bs < 0.5f ? seenRun + dt : 0f; seenLong = Mathf.Max(seenLong, seenRun); } else haveBody = false;
+                      if (!worstStill && (covNfRun > 0.5f || inRun > 0.5f)) { worstStill = true; CamStill(fc, pl, $"hop_turn{k * 45}_over_a_limit_for_0.5s"); } }
+                    { CamShares(fc.Cam, pl, out float bAll, out float nAll); nearMax = Mathf.Max(nearMax, nAll); float n1 = CamNearer(fc.Cam, pl, 1f); if (n1 > near1Max + 0.001f) { near1Max = n1; } if (!tightStill && Time.time - t0 >= 1.2f) { tightStill = true; CamStill(fc, pl, $"hop_turn{k * 45}_at_1.2s"); } bodyMin = Mathf.Min(bodyMin, bAll); if (nAll > 0.25f) tNear += dt; } // the Checker 12-27: the covered share in every frame of every turn, roof or not
                     if (CamLine(pl.transform.position + Vector3.up * 1.6f, cp, pl, out var wh, 0.02f)) { tWall += dt; if (names.IndexOf(wh.collider.name) < 0) names += " " + wh.collider.name; }
                     if (roofHim && !Physics.Raycast(cp, Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore)) { tOut += dt; CamShares(fc.Cam, pl, out float bodyS, out float nearS); var hv = fc.Cam.WorldToViewportPoint(pl.transform.position + Vector3.up * 1.6f); if (CamLine(pl.transform.position + Vector3.up * 1.6f, cp, pl, out _, 0.02f) || nearS > 0.25f || hv.z < 0f || hv.x < 0f || hv.x > 1f || hv.y < 0f || hv.y > 1f) tOutBad += dt; if (!outStill) { outStill = true; CamStill(fc, pl, $"hop_turn{k * 45}_camera_out_first_frame"); } if (tOut > 0.3f && !outStill2) { outStill2 = true; CamStill(fc, pl, $"hop_turn{k * 45}_camera_out_after_0.3s"); } }
                     if (!midStill && Time.time - t0 >= 0.6f) { midStill = true; CamStill(fc, pl, $"hop_turn{k * 45}_at_0.6s"); }
                 }
                 In5.Hold(Key.Space, false); In5.Tick(); if (hi > 0.15f) jumps++;
                 if (tThrough > 0f) turnsThrough++; if (tWall > 0f) turnsWall++; if (tOut > 0f) turnsOut++; if (tOutBad > 0f) turnsOutBad++; worstWall = Mathf.Max(worstWall, tWall); worstThrough = Mathf.Max(worstThrough, tThrough);
-                CamSay($"  hop at his hull place, turn {k * 45,3} deg ({fr} frames): he rose {hi:0.00} m; something looked through for {tThrough:0.00} s; a wall between his head and the camera for {tWall:0.00} s{(names == "" ? "" : " (" + names.Trim() + ")")}; the camera with no roof over it (he has one: {roofHim}) for {tOut:0.00} s, of that with him not seen or the picture covered {tOutBad:0.00} s");
+                CamSay($"  hop at his hull place, turn {k * 45,3} deg ({fr} frames): he rose {hi:0.00} m; something looked through for {tThrough:0.00} s; a wall between his head and the camera for {tWall:0.00} s{(names == "" ? "" : " (" + names.Trim() + ")")}; the camera with no roof over it (he has one: {roofHim}) for {tOut:0.00} s, of that with him not seen or the picture covered {tOutBad:0.00} s; in all frames of the turn: the share of the picture nearer than 0.3 m at the most {nearMax:0.00}, over a quarter for {tNear:0.00} s; the share nearer than 1 m at the most {near1Max:0.00}; his body fills at the least {bodyMin:0.000} of the picture");
+                bool redA = covNfLong > 0.5f, redB = haveBody && inLong > 0.5f; if (redA) turnsCov++; if (redB) turnsBody++;
+                CamSay($"    picture, turn {k * 45,3} deg: (a) covered by something nearer than he is: at the most {covMax:0.00} of the picture (without the floor {covNfMax:0.00}); over a quarter for {covLong:0.00} s unbroken (without the floor {covNfLong:0.00} s); (b) {(haveBody ? $"of 16 points of his body at the least {inMin:0.00} inside the frame, under half for {inLong:0.00} s unbroken; inside and not hidden at the least {seenMin:0.00}, under half for {seenLong:0.00} s unbroken" : "his body's bones were not found, not measured")}; at the Lead's starting limits: {(redA || redB ? "RED" + (redA ? " (a)" : "") + (redB ? " (b)" : "") : "ok")}");
             }
-            In5.End();
+            In5.End(); GE.Survival.AnimMix.FreeClimber.GateLookMendOff = false;
             CamCheck(jumps == 8, $"H0: he does jump in every turn ({jumps} of 8 rose more than 0.15 m); without a jump the lines below prove nothing");
             CamCheck(turnsThrough == 0, $"H1: after a hop inside the hull nothing is looked through ({turnsThrough} of 8 turns with something looked through, the longest {worstThrough:0.00} s)");
             CamCheck(turnsWall == 0, $"H2: after a hop inside the hull never a wall between his head and the camera ({turnsWall} of 8 turns, the longest {worstWall:0.00} s)");
+            CamSay($"  NUMBERS, not yet a gate line (the Lead 12-27, starting limits): (a) more than a quarter of the picture covered by something nearer than he is, the floor left out, for longer than 0.5 s unbroken: {turnsCov} of 8 turns; (b) less than half of his body inside the frame for longer than 0.5 s unbroken: {turnsBody} of 8 turns; the look-through mend: {(GE.Survival.AnimMix.FreeClimber.GateLookMendOff ? "OFF (before)" : "on (after)")}");
             CamSay($"  note: the camera has no roof straight over it (a line with no width, straight up 8 m) in {turnsOut} of 8 turns; that alone is not a fault (the Lead 12-27: judged by picture)");
             CamCheck(turnsOutBad == 0, $"H3: where the camera has no roof over it after a hop inside the hull, he is still seen and the picture is not covered: no wall between his head and the camera, his head inside the picture, not more than a quarter of the picture nearer than 0.3 m ({turnsOutBad} of 8 turns fail this)");
         }
