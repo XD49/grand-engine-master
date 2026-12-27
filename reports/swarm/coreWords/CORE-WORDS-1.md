@@ -22,7 +22,8 @@ Hold gate, seed 1, batch, run twice: **PASS, 147 ok, no red, both times.**
 
 - During the hold it reads "prying it loose...".
 - If that hold was already used on something else, it reads "the core: let go of F, then hold it".
-- These three lines were in the game already, in the same place and style. No new text was written.
+- The wording of these three lines was in the game already, and the text style is the same. No new text was written.
+- The new HUD keeps the core's own line off, so with nothing else there the bar stays empty and only the prompt "F hold to take the core" shows. The core's line shows over the bar only beside a bench, the box or a soldier, together with that prompt.
 - With the crosshair off the core, the old lines are back.
 - The frozen soldier and the clothes lines were not named in the order. They had the same fault, so I mended them too.
 
@@ -32,7 +33,8 @@ Words only: what F and the left mouse do is unchanged.
 
 - **Drawn line, F up:** for the bench, the box under snow, the clear box and the soldier, only the core's line may show for 1 s.
 - **Control:** each of these four is read again with the core's claim taken off. The old wrong line comes back, so the check can fail.
-- **During holds:** whenever F is the core's, no line may offer F for another thing.
+- **During holds:** while F is the core's, the gate looks for seven phrases that offer F for another thing, and none may show.
+- **One line it does not look for:** after he sets the bench down, "the bench: carry 4 pieces of thin dead wood to it (F on it)" stands up to 6 s, also if he turns to the core. It is true of the bench, so it stays.
 - **Forced by the gate:** noon, every place he stands, the ice taken off with no thaw, no patrol, warmth and health held. The bench, the snow over the box, the box's place, the soldier's place and the frame's keys are the gate's too. Each line of the output says what was forced.
 
 | Output | Result |
