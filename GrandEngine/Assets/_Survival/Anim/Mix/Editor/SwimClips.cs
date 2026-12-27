@@ -58,8 +58,19 @@ namespace GE.Survival.AnimMix.EditorTools
                         var prev = RenderTexture.active; RenderTexture.active = rt; sheet.ReadPixels(new Rect(0, 0, W, H), k * W, 0); RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
                     }
                     sheet.Apply(); string file = kv.Key.Replace(' ', '_') + ".png"; File.WriteAllBytes(Out + file, sheet.EncodeToPNG()); Object.DestroyImmediate(sheet);
+                    // the loop's seam: how far each of these bones is 1 ms before the clip's end from where it is at its start (at the end itself a looping clip is read as its start), beside the most any of them moves in one frame of 1/30 s inside the clip
+                    string seam = "";
+                    if (c.isLooping)
+                    {
+                        var bs = new[] { HumanBodyBones.Hips, HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot };
+                        smp.Pose(c, 0f); var a0 = bs.Select(b => an.transform.InverseTransformPoint(B(b).position)).ToArray(); smp.Pose(c, c.length - 0.001f); float worst = 0f; string who = "";
+                        for (int i = 0; i < bs.Length; i++) { float d = (an.transform.InverseTransformPoint(B(bs[i]).position) - a0[i]).magnitude; if (d > worst) { worst = d; who = bs[i].ToString(); } }
+                        float step = 0f; int fr = Mathf.FloorToInt((c.length - 0.002f) * 30f); Vector3[] prevP = null;
+                        for (int f = 0; f <= fr; f++) { smp.Pose(c, f / 30f); var q = bs.Select(b => an.transform.InverseTransformPoint(B(b).position)).ToArray(); if (prevP != null) for (int i = 0; i < q.Length; i++) step = Mathf.Max(step, (q[i] - prevP[i]).magnitude); prevP = q; }
+                        seam = $"; loop seam (1 ms before the end to the start), worst of hips, head, hands, feet: {(worst * 100f).ToString("0.0", inv)} cm ({who}); the most any of them moves in one frame inside the clip: {(step * 100f).ToString("0.0", inv)} cm";
+                    }
                     string F(float v) => v.ToString("0.00", inv);
-                    sb.AppendLine($"{kv.Key}: {F(c.length)} s, loop {(c.isLooping ? "yes" : "no")}, Humanoid {(c.isHumanMotion ? "yes" : "NO")}; hips height {F(hipLo)} to {F(hipHi)}; head {F(headLo)} to {F(headHi)}; lowest foot {F(footLo)}; highest hand {F(handHi)}; hips forward {F(zLo)} to {F(zHi)} (start {F(h0.z)}, end {F(h1.z)}), sideways {F(xLo)} to {F(xHi)}; root travel dropped at import: {F((c.averageSpeed * an.humanScale).magnitude)} m/s; still {file}");
+                    sb.AppendLine($"{kv.Key}: {F(c.length)} s, loop {(c.isLooping ? "yes" : "no")}, Humanoid {(c.isHumanMotion ? "yes" : "NO")}; hips height {F(hipLo)} to {F(hipHi)}; head {F(headLo)} to {F(headHi)}; lowest foot {F(footLo)}; highest hand {F(handHi)}; hips forward {F(zLo)} to {F(zHi)} (start {F(h0.z)}, end {F(h1.z)}), sideways {F(xLo)} to {F(xHi)}; root travel dropped at import: {F((c.averageSpeed * an.humanScale).magnitude)} m/s{seam}; still {file}");
                 }
                 smp.Dispose(); File.WriteAllText(Out + "swim_clips_numbers.txt", sb.ToString()); Debug.Log("SWIM1 " + sb);
             }
