@@ -49,6 +49,21 @@ namespace GE.Survival.CrashWatch.EditorTools
             return nn / (float)n;
         }
         // the Lead 12-27, the picture after a hop: (a) the share of the picture (144 lines) whose first thing, not his own body, is nearer to the camera than he is (his chest, less 0.25 m); `noFloor` leaves out things that face up (the floor between the camera and him)
+        // CAM-TIGHT-1 (the Lead 12-27): his own body in the picture is judged by how near the camera is to his head and by his head being inside the frame. Call Tick right after CamCovered
+        public const float OwnNearM = 1.0f; // a stand-in: nearer than this to his head for over 0.5 s is red (c)
+        class OwnTrack
+        {
+            public float ownMax, nearM = 99f, nearRun, nearLong, headRun, headLong; public string why = ""; Animator an;
+            public bool Red => nearLong > 0.5f || headLong > 0.5f;
+            public void Tick(GE.Survival.Core.FollowCamera fc, Walker pl, float dt, string when)
+            {
+                if (!an) an = pl.GetComponentInChildren<Animator>(); var hb = an ? an.GetBoneTransform(HumanBodyBones.Head) : null; var head = hb ? hb.position + Vector3.up * 0.1f : pl.transform.position + Vector3.up * 1.7f; var cp = fc.Cam.transform.position;
+                ownMax = Mathf.Max(ownMax, CamOwnShare); float d = (cp - head).magnitude; nearRun = d < OwnNearM ? nearRun + dt : 0f; nearLong = Mathf.Max(nearLong, nearRun);
+                var vp = fc.Cam.WorldToViewportPoint(head + Vector3.up * 0.12f); bool headIn = vp.z > 0f && vp.x >= 0f && vp.x <= 1f && vp.y >= 0f && vp.y <= 1f; headRun = headIn ? 0f : headRun + dt; headLong = Mathf.Max(headLong, headRun);
+                if (d < nearM) { nearM = d; var rel = Quaternion.Inverse(Quaternion.Euler(0f, fc.Yaw, 0f)) * (cp - pl.transform.position); why = $"{when}: the camera {rel.z:0.00} m ahead, {rel.x:0.00} m right, {rel.y:0.00} m over his feet, arm {fc.DistNow:0.00}, side {fc.SideM:0.00}, slot {fc.SlotNow:0.00}, room {fc.RoomNow:0.00}, roof over him {(fc.RoofNow ? fc.RoofOverM.ToString("0.00") + " m" : "none")}, pressed down {fc.UpLowNow:0.00} m, last cut by {(fc.LastHit ? fc.LastHit.name : "none")}"; }
+            }
+            public string Say() => $"(c) his own body: fills at the most {ownMax:0.00} of the picture; the camera nearest the top of his head {nearM:0.00} m, nearer than {OwnNearM:0.0} m for {nearLong:0.00} s unbroken; the top of his head outside the frame for {headLong:0.00} s unbroken{(nearM < OwnNearM ? " (nearest " + why + ")" : "")}";
+        }
         static float CamOwnShare; // the share of the picture his own body fills, from the last CamCovered
         static void CamCovered(Camera cam, Walker pl, out float all, out float noFloor)
         {
@@ -57,7 +72,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 var ray = cam.ViewportPointToRay(new Vector3((i + 0.5f) / 16f, (j + 0.5f) / 9f, 0f)); n++; float best = 1e9f; RaycastHit bh = default; bool any = false;
                 foreach (var h in Physics.RaycastAll(ray, 60f, ~0, QueryTriggerInteraction.Ignore)) { if (h.collider.name == "body keep-out" || h.distance >= best) continue; best = h.distance; bh = h; any = true; }
-                bool own = any && bh.collider.transform.IsChildOf(pl.transform); if (own) no++; if (!any || (!own && best >= dHim)) continue; na++; if (own || bh.normal.y < 0.7f) nf++; // CAM-TIGHT-1 (the Lead 12-27): his own body counts as cover from now on
+                bool own = any && bh.collider.transform.IsChildOf(pl.transform); if (own) { no++; continue; } if (!any || best >= dHim) continue; na++; if (bh.normal.y < 0.7f) nf++; // CAM-TIGHT-1 (the Lead 12-27, second ruling): two numbers, cover by the world (all, noFloor: red is judged on it) and cover by his own body (CamOwnShare: judged by OwnTrack)
             }
             all = na / (float)n; noFloor = nf / (float)n; CamOwnShare = no / (float)n;
         }
@@ -324,7 +339,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 var pl = T.Player; var fc = T.Camera; if (!pl || !fc) { CamSay("  his body or camera is gone; the rest is not run"); break; }
                 float yaw = yawF + k * 45f; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(2.5f); CamWhy(fc, pl, yaw, $"turn {k * 45} deg, standing 2.5 s, before the hop");
-                float y0 = pl.transform.position.y, hi = 0f, tThrough = 0f, tWall = 0f, tOut = 0f, tOutBad = 0f, nearMax = 0f, near1Max = 0f, tNear = 0f, covMax = 0f, covNfMax = 0f, covRun = 0f, covLong = 0f, covNfRun = 0f, covNfLong = 0f, inMin = 9f, seenMin = 9f, inRun = 0f, inLong = 0f, seenRun = 0f, seenLong = 0f, bodyMin = 9f, t0 = Time.time; int fr = 0; string names = ""; bool outStill = false, outStill2 = false, midStill = false, tightStill = false, worstStill = false, haveBody = true;
+                float y0 = pl.transform.position.y, hi = 0f, tThrough = 0f, tWall = 0f, tOut = 0f, tOutBad = 0f, nearMax = 0f, near1Max = 0f, tNear = 0f, covMax = 0f, covNfMax = 0f, covRun = 0f, covLong = 0f, covNfRun = 0f, covNfLong = 0f, inMin = 9f, seenMin = 9f, inRun = 0f, inLong = 0f, seenRun = 0f, seenLong = 0f, bodyMin = 9f, t0 = Time.time; int fr = 0; string names = ""; bool outStill = false, outStill2 = false, midStill = false, tightStill = false, worstStill = false, haveBody = true; var own = new OwnTrack(); bool ownDummy = true;
                 bool roofHim = CamLine(pl.transform.position + Vector3.up * 1.7f, pl.transform.position + Vector3.up * 7f, pl, out _, 0f);
                 In5.Hold(Key.Space, true);
                 while (Time.time - t0 < 2.5f)
@@ -333,7 +348,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (GE.Survival.AnimMix.FreeClimber.GateLookMendOff != lookOffWant) { lookLost++; GE.Survival.AnimMix.FreeClimber.GateLookMendOff = lookOffWant; } // round 3: the switch is held every frame (one before run read as a run with the mend on)
                     hi = Mathf.Max(hi, pl.transform.position.y - y0); var cp = fc.Cam.transform.position;
                     if (fcl.Through > 0) tThrough += dt;
-                    { CamCovered(fc.Cam, pl, out float cv, out float cvNf); covMax = Mathf.Max(covMax, cv); covNfMax = Mathf.Max(covNfMax, cvNf); covRun = cv > 0.25f ? covRun + dt : 0f; covLong = Mathf.Max(covLong, covRun); covNfRun = cvNf > 0.25f ? covNfRun + dt : 0f; covNfLong = Mathf.Max(covNfLong, covNfRun);
+                    { CamCovered(fc.Cam, pl, out float cv, out float cvNf); own.Tick(fc, pl, dt, $"at {Time.time - t0:0.0} s"); covMax = Mathf.Max(covMax, cv); covNfMax = Mathf.Max(covNfMax, cvNf); covRun = cv > 0.25f ? covRun + dt : 0f; covLong = Mathf.Max(covLong, covRun); covNfRun = cvNf > 0.25f ? covNfRun + dt : 0f; covNfLong = Mathf.Max(covNfLong, covNfRun);
                       if (CamBody(fc.Cam, pl, out float bi, out float bs)) { inMin = Mathf.Min(inMin, bi); seenMin = Mathf.Min(seenMin, bs); inRun = bi < 0.5f ? inRun + dt : 0f; inLong = Mathf.Max(inLong, inRun); seenRun = bs < 0.5f ? seenRun + dt : 0f; seenLong = Mathf.Max(seenLong, seenRun); } else haveBody = false;
                       if (!worstStill && (covNfRun > 0.5f || inRun > 0.5f)) { worstStill = true; CamStill(fc, pl, $"hop_turn{k * 45}_over_a_limit_for_0.5s"); } }
                     { CamShares(fc.Cam, pl, out float bAll, out float nAll); nearMax = Mathf.Max(nearMax, nAll); float n1 = CamNearer(fc.Cam, pl, 1f); if (n1 > near1Max + 0.001f) { near1Max = n1; } if (!tightStill && Time.time - t0 >= 1.2f) { tightStill = true; CamStill(fc, pl, $"hop_turn{k * 45}_at_1.2s"); } bodyMin = Mathf.Min(bodyMin, bAll); if (nAll > 0.25f) tNear += dt; } // the Checker 12-27: the covered share in every frame of every turn, roof or not
@@ -345,7 +360,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (tThrough > 0f) turnsThrough++; if (tWall > 0f) turnsWall++; if (tOut > 0f) turnsOut++; if (tOutBad > 0f) turnsOutBad++; worstWall = Mathf.Max(worstWall, tWall); worstThrough = Mathf.Max(worstThrough, tThrough);
                 CamSay($"  hop at his hull place, turn {k * 45,3} deg ({fr} frames): he rose {hi:0.00} m; something looked through for {tThrough:0.00} s; a wall between his head and the camera for {tWall:0.00} s{(names == "" ? "" : " (" + names.Trim() + ")")}; the camera with no roof over it (he has one: {roofHim}) for {tOut:0.00} s, of that with him not seen or the picture covered {tOutBad:0.00} s; in all frames of the turn: the share of the picture nearer than 0.3 m at the most {nearMax:0.00}, over a quarter for {tNear:0.00} s; the share nearer than 1 m at the most {near1Max:0.00}; his body fills at the least {bodyMin:0.000} of the picture");
                 bool redA = covNfLong > 0.5f, redB = haveBody && inLong > 0.5f; if (redA) turnsCov++; if (redB) turnsBody++;
-                CamSay($"    picture, turn {k * 45,3} deg: (a) covered by something nearer than he is: at the most {covMax:0.00} of the picture (without the floor {covNfMax:0.00}); over a quarter for {covLong:0.00} s unbroken (without the floor {covNfLong:0.00} s); (b) {(haveBody ? $"of 16 points of his body at the least {inMin:0.00} inside the frame, under half for {inLong:0.00} s unbroken; inside and not hidden at the least {seenMin:0.00}, under half for {seenLong:0.00} s unbroken" : "his body's bones were not found, not measured")}; at the Lead's starting limits: {(redA || redB ? "RED" + (redA ? " (a)" : "") + (redB ? " (b)" : "") : "ok")}");
+                CamSay($"    picture, turn {k * 45,3} deg: (a) covered by the WORLD nearer than he is (his own body apart, see c): at the most {covMax:0.00} of the picture (without the floor {covNfMax:0.00}); over a quarter for {covLong:0.00} s unbroken (without the floor {covNfLong:0.00} s); (b) {(haveBody ? $"of 16 points of his body at the least {inMin:0.00} inside the frame, under half for {inLong:0.00} s unbroken; inside and not hidden at the least {seenMin:0.00}, under half for {seenLong:0.00} s unbroken" : "his body's bones were not found, not measured")}; {own.Say()}; at the Lead's starting limits: {(redA || redB || own.Red ? "RED" + (redA ? " (a)" : "") + (redB ? " (b)" : "") + (own.Red ? " (c)" : "") : "ok")}");
             }
             In5.End(); bool lookWasOff = GE.Survival.AnimMix.FreeClimber.GateLookMendOff; GE.Survival.AnimMix.FreeClimber.GateLookMendOff = false;
             CamCheck(jumps == 8, $"H0: he does jump in every turn ({jumps} of 8 rose more than 0.15 m); without a jump the lines below prove nothing");
