@@ -8,3 +8,11 @@ GroundRoofTests:
  name="TheWindBringsSnowUnderARoofAsBefore"	result="Passed"
  name="WithNoRoofNothingChanges"	result="Passed"
 ROOF1 ground: 36 cells of 1 m under a slab of 36 m2, all known after 21 frames, at most 32 looks a frame; 3 h at 3 cm/h: under it 30.00 cm (30 before), beside it 39.00; far off 30.00 and 39.00, 10152 looks for the far ground
+
+== 5e3535d47, 27 December, the second run
+total="364" passed="363" failed="1"
+ name="ACribBurnsDownWithoutPopping(0,1)"
+ROOF1 ground jump: 1600 looks in one frame, 8.6 ms (in the editor, one slab in the world); 36 cells known under the roof in that frame; under it 30.00 cm, beside it 36.00
+ROOF1 ground moved by -64,64: under the roof near him 30.00 cm (30 before), beside it 39.00; land that came in, 2 h of snow at once: under its roof 30.00, beside it 36.00
+ROOF1 ground moved by 64,0: under the roof near him 30.00 cm (30 before), beside it 39.00; land that came in, 2 h of snow at once: under its roof 30.00, beside it 36.00
+ROOF1 ground: 36 cells of 1 m under a slab of 36 m2, all known after 21 frames, at most 32 looks a frame; 3 h at 3 cm/h: under it 30.00 cm (30 before), beside it 39.00; far off 30.00 and 39.00, 10152 looks for the far ground

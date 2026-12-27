@@ -189,8 +189,9 @@ namespace GE.Survival.FireScene
             if (field == null || field.Drift == null) return; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); roof.GatherBuilt();
             if (field != f || field.Drift != drift)
             {
-                f = field; drift = f.Drift; n = Mathf.Max(drift.Nx, drift.Nz) + 2 * MarginCells + 8; if (n > MostCells) { f = null; drift = null; return; }
-                gx = new int[n * n]; gz = new int[n * n]; ans = new byte[n * n]; cov = new bool[drift.Nx * drift.Nz]; near = seek = again = 0; corner = new Vector2Int(int.MinValue, 0); drift.Grid.Covered = cov; f.Roofed = Far;
+                int size = Mathf.Max(field.Drift.Nx, field.Drift.Nz) + 2 * MarginCells + 8; if (size > MostCells) { f = null; drift = null; return; }
+                if (field != f || size != n) { gx = new int[size * size]; gz = new int[size * size]; ans = new byte[size * size]; near = seek = again = 0; } // the same ground with a new window (a long jump makes one) keeps the store: it holds what that jump has just looked at
+                f = field; drift = f.Drift; n = size; cov = new bool[drift.Nx * drift.Nz]; corner = new Vector2Int(int.MinValue, 0); drift.Grid.Covered = cov; f.Roofed = Far;
             }
             var b = Base(); var c = new Vector2Int(b.x + f.WinX0, b.y + f.WinZ0);
             if (c != corner) { corner = c; for (int j = 0; j < drift.Nz; j++) for (int i = 0; i < drift.Nx; i++) cov[j * drift.Nx + i] = Known(c.x + i, c.y + j) == 2; } // the window moved: its cells anew from the store

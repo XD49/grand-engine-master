@@ -79,6 +79,17 @@ namespace GE.Survival.FireScene.Tests
             Assert.AreEqual(f.Drift.Nx * f.Drift.Nz, asked); Assert.AreEqual(36, under, 13); Assert.AreEqual(0.3f, f.DepthAt(160f, 150f), 1e-4f); Assert.AreEqual(0.36f, f.DepthAt(165f, 150f), 1e-3f);
         }
 
+        // a jump so long that the old window's land leaves the ground: the snow makes a NEW window, and the store must not start from empty then (the walk of 12-27: 0 of the hull's 50 cells were known)
+        [Test]
+        public void ALongJumpThatMakesANewWindowKeepsWhatItLookedAt()
+        {
+            const int N = 401; var g = Hills(N, true); var f = new SnowField(g, 2, 20f); var him = new Vector3(60f, 0f, 60f); f.SetFocus(him); Slab(230f, 70f, 6f, 6f); var r = new GroundRoof(new SnowOverhead(null)); for (int k = 0; k < 600; k++) r.Tick(f, him); Fell(f, 1); var was = f.Drift;
+            g.Shift(300, 0); for (int j = 0; j < N; j++) for (int i = N - 300; i < N; i++) g.SetGenerated(i, j, 0f, 0.3f, GroundKind.FrozenSoil);
+            him = new Vector3(225f, 0f, 70f); int far0 = r.LookedFar; f.SetFocus(him); int asked = r.LookedFar - far0; Assert.AreNotSame(was, f.Drift, "no new window: the case proves nothing"); r.Tick(f, him); int under = r.Under; Fell(f, 1);
+            Debug.Log($"ROOF1 ground long jump: {asked} looks in one frame; {under} cells known under the roof in that frame; under it {f.DepthAt(230f, 70f) * 100f:0.00} cm, beside it {f.DepthAt(235f, 70f) * 100f:0.00}");
+            Assert.AreEqual(f.Drift.Nx * f.Drift.Nz, asked); Assert.AreEqual(36, under, 13); Assert.AreEqual(0.3f, f.DepthAt(230f, 70f), 1e-4f); Assert.AreEqual(0.36f, f.DepthAt(235f, 70f), 1e-3f);
+        }
+
         // the wind is left alone: with no snow falling a roof changes nothing, to the last bit
         [Test]
         public void TheWindBringsSnowUnderARoofAsBefore()
