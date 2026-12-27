@@ -289,6 +289,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
                 // the bench: a ghost by the game's own offer, sticks in the pack
                 var craft = Object.FindAnyObjectByType<LoopCraft>(); if (craft.TheBench != null) Say($"  17 the bench: the world has one already ({Flat(craft.TheBench.At - core).magnitude:0.0} m off), moved here by the gate");
+                // CORE-F-1d (Lead 12-27): a new bench he is setting down
+                {
+                    FreshCF(); yield return Empty(); craft.StartBench(); yield return null; yield return null; bool up = craft.PlacingBench && craft.TheBench != null; Say($"  17 FORCED: the setting down of a new bench started by the gate (the game starts it from the pack's bench line): the ghost is up {up}"); Check22(up, "17 a new bench: its ghost follows him");
+                    yield return StandCF(-55f, 1.9f, core); yield return HoldCF(3f); Say($"  17 a new bench on the ghost, a hold with the crosshair on the core: the ghost still up {craft.PlacingBench}; {ToldCF()}"); Check22(tookCF > 0f && craft.PlacingBench, "17 a new bench: with the crosshair on the core a hold takes the core, and does not set the bench down");
+                    FreshCF(); yield return OnTap("17 a new bench he is setting down", -55f, 1.9f, () => At(-55f, 0.7f) + Vector3.up * 0.1f, () => !craft.PlacingBench && craft.TheBench != null, "setting down");
+                }
                 {
                     FreshCF(); var o = At(-55f, 0.75f); var lie = Vector3.Cross(Vector3.up, Flat(o - core)).normalized; float yaw = Mathf.Atan2(o.x - core.x, o.z - core.z) * Mathf.Rad2Deg; bool offered = craft.OfferBench(o, yaw); if (!offered && craft.TheBench != null) { craft.TheBench.At = o; craft.TheBench.Yaw = yaw; craft.TheBench.Root.SetPositionAndRotation(o, Quaternion.Euler(0f, yaw, 0f)); }
                     yield return Empty(); yield return OnTap("17 the bench, nothing in his hands", -55f, 1.9f, () => craft.TheBench.At + Vector3.up * 0.3f, () => wordsCF.Any(w => w.Contains("the bench needs thin dead wood")), "bench", false);
@@ -313,6 +319,13 @@ namespace GE.Survival.CrashWatch.EditorTools
                         bool Filled() { var ct = T.Camera.transform; var ray = T.Camera.AimRay; if (ray.direction.sqrMagnitude < 0.5f) ray = new Ray(ct.position, ct.forward); if (slot.Open && own != null) frameOn |= (bool)own.Invoke(br, new object[] { ray, slCF.settings.crossPadM }); return !slot.Open; }
                         yield return On("17 a building frame", -55f, 1.9f, slot.A + Vector3.up * 0.45f, Filled, 1f, null); Say($"  17 the frame's own answer with the crosshair on the open slot: {frameOn}"); Check22(frameOn, "17 a building frame: the frame itself claims the crosshair, not only the fire beside it");
                         Object.DestroyImmediate(on); W.InputOn = false; br.Built.Clear(); foreach (var q in W.W.Pieces.ToList()) if (q.Fixed || q.Kind == "log") W.W.Pieces.Remove(q); yield return Empty();
+                        // CORE-F-1d: a frame he is still setting down (L with empty hands), F puts it there
+                        FreshCF(); on = new GameObject("gate: frame keys"); on.AddComponent<FrameKeysOnCF>(); on.AddComponent<FrameKeysOffCF>(); yield return StandCF(-55f, 1.9f, core); GateInput.Hold(Key.L, true); yield return null; yield return null; yield return null; GateInput.Hold(Key.L, false); yield return null; yield return null;
+                        bool shown = br.Preview != null; Say($"  17 FORCED: the frame's own keys switched on by the gate; L pressed with empty hands, the frame is in front of him {shown}"); Check22(shown, "17 a frame he is setting down: it follows his aim");
+                        yield return HoldCF(3f); Say($"  17 a frame he is setting down, a hold with the crosshair on the core: still in front of him {br.Preview != null}; {ToldCF()}"); Check22(tookCF > 0f && br.Preview != null && br.Built.Count == 0, "17 a frame he is setting down: with the crosshair on the core a hold takes the core, and does not put the frame there");
+                        FreshCF(); bool claims = false; bool Put17() { if (br.Preview != null) claims |= CrossCF().Contains("building frame"); return br.Preview == null && br.Built.Count == 1; }
+                        yield return On("17 a frame he is setting down", -55f, 1.9f, At(-55f, 0.7f) + Vector3.up * 0.1f, Put17, 1f, null); Say($"  17 the frame he is setting down claims the crosshair: {claims}"); Check22(claims, "17 a frame he is setting down: the frame itself claims the crosshair");
+                        Object.DestroyImmediate(on); W.InputOn = false; br.PlacePreview(); br.Built.Clear(); foreach (var q in W.W.Pieces.ToList()) if (q.Fixed) W.W.Pieces.Remove(q); yield return Empty();
                     }
                 }
                 // the buried box of the camp: dug or opened by a held F
@@ -320,6 +333,13 @@ namespace GE.Survival.CrashWatch.EditorTools
                     FreshCF(); var ex = Object.FindAnyObjectByType<Expedition>(); var bt = ex ? typeof(Expedition).GetField("boxT", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(ex) as Transform : null; if (!bt) Say("  17 the buried box: this world has none: NOT RUN"); else
                     {
                         var o = At(-55f, 0.75f); o.y = G(o); var home = ex.BoxAt; var was = bt.position; Say($"  17 FORCED: the buried box ({Flat(home - core).magnitude:0} m from this sleeper) moved here by the gate"); typeof(Expedition).GetProperty("BoxAt").SetValue(ex, o); bt.position += o - home; yield return Seconds(0.5f); int sc = ex.FScoops;
+                        // CORE-F-1d: first under snow: F digs, and that hold turned to the core does not take it
+                        var gd = T.Ground; gd.Nearest(o.x, o.z, out int bi, out int bj); float full = ex.settings.boxSize.y + ex.settings.buryM; int nr = Mathf.CeilToInt(1.1f / gd.Cell); var had17 = new Dictionary<Vector2Int, float>();
+                        for (int j = bj - nr; j <= bj + nr; j++) for (int i = bi - nr; i <= bi + nr; i++) { float rm = new Vector2(i - bi, j - bj).magnitude * gd.Cell; if (!gd.InRange(i, j) || rm > 1.1f) continue; had17[new Vector2Int(i, j)] = gd.SnowAt(i, j); float want = full * Mathf.Clamp01((1.1f - rm) / 0.4f); if (gd.SnowAt(i, j) < want) gd.AddSnow(i, j, want - gd.SnowAt(i, j)); }
+                        var deep = o; deep.y = gd.SurfaceHeight(o.x, o.z) - gd.SnowDepth(o.x, o.z); typeof(Expedition).GetProperty("BoxAt").SetValue(ex, deep); bt.position += deep - o; yield return Seconds(0.5f); var hump = deep; hump.y = G(deep); float over0 = ex.SnowOverBoxM; int sc0 = ex.FScoops;
+                        Say($"  17 FORCED: snow heaped over the box by the gate: {over0 * 100f:0} cm over its top, clear of snow {ex.Uncovered}"); Check22(over0 > 0.3f && !ex.Uncovered, "17 the box under snow: it is buried"); bool boxOn = false; bool Dug() { if (ex.FScoops == sc0) boxOn |= CrossCF().Contains("a box"); return ex.FScoops > sc0; }
+                        yield return On("17 the box under snow, dug by hand", -55f, 1.9f, hump, Dug, 1f, null); Say($"  17 the box under snow: scoops {ex.FScoops - sc0}, snow over it {over0 * 100f:0} -> {ex.SnowOverBoxM * 100f:0} cm, the lamp out {ex.HasLamp}; the crosshair on the top of the snow heap, the box claims it: {boxOn}"); Check22(boxOn, "17 the box under snow: the box itself claims the crosshair"); Check22(!ex.HasLamp, "17 the box under snow: only dug, not opened");
+                        FreshCF(); foreach (var h17 in had17) { float d17 = h17.Value - gd.SnowAt(h17.Key.x, h17.Key.y); if (Mathf.Abs(d17) > 1e-4f) gd.AddSnow(h17.Key.x, h17.Key.y, d17); } o.y = G(o); bt.position += o - ex.BoxAt; typeof(Expedition).GetProperty("BoxAt").SetValue(ex, o); yield return Seconds(0.5f); sc = ex.FScoops;
                         yield return On("17 the buried box", -55f, 1.9f, o + Vector3.up * 0.2f, () => ex.HasLamp || ex.FScoops > sc, 1.4f, null); typeof(Expedition).GetProperty("BoxAt").SetValue(ex, home); bt.position = was;
                     }
                 }
