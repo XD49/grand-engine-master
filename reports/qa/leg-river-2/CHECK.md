@@ -1,4 +1,29 @@
-# Check: LEG-RIVER-2, the knee on a bank and the body jump on a slide (Coder 6)
+# Check: LEG-RIVER-2, the stair, floor and log walk (Coder 6)
+
+**PASS WITH NOTES. The page matches its run files, and nothing in this walk stops `3fa10cf8a` from joining after the director's play.**
+
+Checked at `2a03f4911`, 27 December, park read to add 554. Page and run files only; no code changed since `3fa10cf8a`. I ran no Unity.
+
+**What holds**
+
+- All ten rows of the table match the runs, before and after.
+- Off a floor's edge the largest hip jump falls from 35 to 13 cm, and from 34 to 13 with Shift.
+- On the stair no knee comes over his hips with the mend. The hip jump is the same as before.
+- Flat snow is the same in both. No errors in any run.
+
+**Notes**
+
+1. Over logs it is a little worse: his hips rise about 12 cm, and the hip jump goes from 1 to 3 cm. The page says so.
+2. Off the edge at a plain walk a knee is still over his hips, 5 frames for 3 before. The page says so.
+3. At a plain walk he climbs the foot of the stair with his hands, in both builds. It is an old fault with no owner.
+4. The run also counts 49 frames "not standing" on each stair walk at a plain walk. The hands explain 21. The page does not name the other 28. They are the same before.
+5. Part 4 is one seed, one flat place, and a build grid the test added. No picture or window look.
+
+---
+
+## Older check
+
+### Check: LEG-RIVER-2, the knee on a bank and the body jump on a slide (Coder 6)
 
 **PASS WITH NOTES, for after the first play. The knee and body jump counts match the logs. How the walk looks is not judged by anyone.**
 
