@@ -214,6 +214,7 @@ namespace GE.Survival.CrashWatch
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
             CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); CrashWatchRocks.Late(this); // the cover rocks need the crash laid and the Watcher's eye placed
             if (fire && !GE.Survival.Core.OldHud.Tests && fire.SayNow.StartsWith("(test caption)")) { TestCaptionsOff++; fire.Say("", 0f); } // the office 12-25: the night scene's test caption stood on the player's screen (FireScene/Night/NightScene.cs 116 says it at every lay)
+            { float fd = Time.unscaledDeltaTime; frameSum += fd; frameN++; if (fd > frameWorst) frameWorst = fd; }
             FlakeRoofTick(); HullNightTick(); GapsLateTick(); AxeTick(); HullWoodTick(); FireLogTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick(); MazeOffTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
@@ -483,12 +484,19 @@ namespace GE.Survival.CrashWatch
         // rule moves it on when what holds it burns away)
         readonly List<WoodPiece> handsWere = new List<WoodPiece>(); int fedWas; public int FeedsLaid { get; private set; } public float FeedGapM { get; private set; } = -1f;
         readonly List<(Vector3 a, Vector3 b, float r, float left)> hotSegs = new List<(Vector3, Vector3, float, float)>(); public Vector3 FeedMid { get; private set; }
+        int feedSaid = -1, topCalls; float frameSum, frameWorst; int frameN; // FEED-LAG-1, logging only
         void FeedTick()
         {
             fire.LandsOn = LandsOnFire;
             foreach (var p in handsWere) if (CrashLaid && !fire.Hands.Contains(p) && fire.W.Pieces.Contains(p) && !p.AnyHot) catchWait[p] = Time.time;
+            if (feedSaid >= 0 && Time.frameCount > feedSaid) { Debug.Log($"CW feed: the frame after the feed lasted {Time.unscaledDeltaTime * 1000f:0} ms"); feedSaid = -1; } // FEED-LAG-1, logging only
             if (S.feedLays && CrashLaid && fire.Fed > fedWas)
-                foreach (var p in handsWere) if (!fire.Hands.Contains(p) && fire.W.Pieces.Contains(p)) LayOnFire(p);
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew(); int tc = topCalls, n = 0; Vector3 was = Vector3.zero, now = Vector3.zero;
+                foreach (var p in handsWere) if (!fire.Hands.Contains(p) && fire.W.Pieces.Contains(p)) { was = p.Mid; float turn0 = Mathf.Atan2(p.B.x - p.A.x, p.B.z - p.A.z) * Mathf.Rad2Deg; bool ok = LayOnFire(p); n++; now = p.Mid; if (ok) { float turn = Mathf.DeltaAngle(turn0, Mathf.Atan2(p.B.x - p.A.x, p.B.z - p.A.z) * Mathf.Rad2Deg); if (turn > 90f) turn -= 180f; if (turn < -90f) turn += 180f; Debug.Log($"CW feed: the {p.Name} was moved {Flat(now - was).magnitude * 100f:0} cm sideways, {(now.y - was.y) * 100f:+0;-0} cm up and turned {Mathf.Abs(turn):0} degrees from where his hand let it go, in one frame"); } }
+                sw.Stop(); feedSaid = Time.frameCount;
+                Debug.Log($"CW feed: {sw.Elapsed.TotalMilliseconds:0.0} ms to work out the resting place of {n} fed piece(s): {topCalls - tc} reads of the drawn crash model's faces, {hotSegs.Count} hot parts near, {(Flat(now - HullFireAt).magnitude < 3f ? "at the hull fire (the seen-top rule)" : "not at the hull fire (the fine ground)")}; the frame before it lasted {Time.unscaledDeltaTime * 1000f:0} ms");
+            }
             fedWas = fire.Fed; handsWere.Clear(); handsWere.AddRange(fire.Hands); HearthTick(); CatchTick();
         }
         // CW-19: a thin lath that burns thinner is woken by the shared rest rule and creeps down the hull floor: after some hours the whole hull
@@ -551,7 +559,7 @@ namespace GE.Survival.CrashWatch
         // CW-20 (Lead 12-23): the words "on the fire" are said only for wood the crash lays on the hot wood (the same test, S.feedOnM)
         bool LandsOnFire(WoodPiece p) => !S.feedLays || !CrashLaid || HotNear(p, out _) <= S.feedOnM;
         // probe only: a piece laid as his hand lays it with the crosshair on this point
-        public bool ProbeLay(WoodPiece p, Vector3 aim) { probeAim = aim; bool ok = LayOnFire(p); probeAim = null; catchWait[p] = Time.time; return ok; }
+        public bool ProbeLay(WoodPiece p, Vector3 aim) { probeAim = aim; var sw = System.Diagnostics.Stopwatch.StartNew(); int tc = topCalls; bool ok = LayOnFire(p); sw.Stop(); Debug.Log($"CW feed: {sw.Elapsed.TotalMilliseconds:0.0} ms to work out the resting place of 1 fed piece(s) (the bot's lay): {topCalls - tc} reads of the drawn crash model's faces, {hotSegs.Count} hot parts near"); probeAim = null; catchWait[p] = Time.time; return ok; }
         // CW-20 (Lead 12-23, "every action answers"): cold wood he put by a crash fire that will not catch says so. The rule itself is the fire's:
         // fresh wood on a flame or an ember catches; a fire with no ember left is dead and needs a flame brought to it
         readonly Dictionary<WoodPiece, float> catchWait = new Dictionary<WoodPiece, float>(); readonly List<WoodPiece> catchDone = new List<WoodPiece>(); public string CatchSaid { get; private set; } = "";
@@ -732,7 +740,8 @@ namespace GE.Survival.CrashWatch
             if (ten && one && one.Snow && one.Snow.Weather != null && T && T.Player)
             { // WARMTH-SWING-1 (Lead 12-28, logging only): every number the felt number is made of, where he stands
                 var rd = one.Snow.Now; if (!feltWs) feltWs = FindAnyObjectByType<GE.Survival.Camp.WindShelter>(); var wk = T.Player.GetComponent<Core.Walker>(); var pp = T.Player.transform.position;
-                Debug.Log($"CW felt log (clock {clock:0}): he at ({pp.x:0.0}, {pp.z:0.0}) feels {rd.FeltC:0.0} C = air {rd.AirC:0.0} - wind chill {rd.ChillC:0.0} + fire heat {rd.HeatC:0.0} + clothes {rd.ClothesC:0.0} - wet {rd.WetC:0.0}; the weather's open wind {one.Snow.Weather.WindMs:0.0} m/s (its own added part {one.Snow.Weather.WindAdd:0.0}), the zone's night wind now {ZoneWindNow:0.0} m/s (zone share {ZoneShare:0.00}, on {ZoneWindOn}), the wind at his body {rd.WindMs:0.0} m/s, his shelter {rd.Shelter:0.00}; the fire heat's share kept in the wind {(feltWs ? feltWs.KeepNow : -1f):0.00}{(feltWs && feltWs.RawHeat(pp + Vector3.up * 1.2f) is float raw ? $" (before the wind {raw:0.0} C)" : "")}; wet {(wk ? wk.Wet : 0f):0.00}; phase {(ns ? ns.Phase : "?")}");
+                Debug.Log($"CW felt log (clock {clock:0}): he at ({pp.x:0.0}, {pp.z:0.0}) feels {rd.FeltC:0.0} C = air {rd.AirC:0.0} - wind chill {rd.ChillC:0.0} + fire heat {rd.HeatC:0.0} + clothes {rd.ClothesC:0.0} - wet {rd.WetC:0.0}; the weather's open wind {one.Snow.Weather.WindMs:0.0} m/s (its own added part {one.Snow.Weather.WindAdd:0.0}), the zone's night wind now {ZoneWindNow:0.0} m/s (zone share {ZoneShare:0.00}, on {ZoneWindOn}), the wind at his body {rd.WindMs:0.0} m/s, his shelter {rd.Shelter:0.00}; the fire heat's share kept in the wind {(feltWs ? feltWs.KeepNow : -1f):0.00}{(feltWs && feltWs.RawHeat(pp + Vector3.up * 1.2f) is float raw ? $" (before the wind {raw:0.0} C)" : "")}; wet {(wk ? wk.Wet : 0f):0.00}; phase {(ns ? ns.Phase : "?")}; frames since the last row: mean {(frameN > 0 ? frameSum / frameN * 1000f : 0f):0.0} ms, worst {frameWorst * 1000f:0} ms, {frameN} frames");
+                frameSum = frameWorst = 0f; frameN = 0;
             }
             foreach (var p in hearth.Keys) if (!fedLog.ContainsKey(p)) { if (HullFireWood.Contains(p)) { fedLog[p] = float.MaxValue; continue; } fedLog[p] = Time.time; string fn = FireNameOf(p.Mid); FireRead(p.Mid, out int fs, out float fk); Debug.Log($"CW fire log (clock {clock:0}): FED the {p.Name}, {p.Cm:0.0} cm x {p.Len:0.00} m, water {p.Wet * 100f:0} % of its wood, {(p.AnyHot ? "already hot" : "cold")}, at ({p.Mid.x:0.0}, {p.Mid.z:0.0}), {Flat(p.Mid - HullFireAt).magnitude:0.0} m from the hull fire's place; laid on: {fn}, which then had {(fs == 2 ? "FLAMES" : fs == 1 ? "EMBERS only" : "NOTHING HOT")} ({fk:0.0} kW with this piece)"); }
             fedDone.Clear();
@@ -853,7 +862,7 @@ namespace GE.Survival.CrashWatch
         }
         public float ModelTop(float x, float z, float below = 1e9f, bool soot = false)
         {
-            if (!crashRoot) return -1e9f;
+            if (!crashRoot) return -1e9f; topCalls++;
             if (topFor != crashRoot)
             {
                 topFor = crashRoot; topMeshes.Clear();
