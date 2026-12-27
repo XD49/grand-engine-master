@@ -138,7 +138,7 @@ Some old docs and scripts call these entry points from the command line, so they
 |---|---|---|
 | 0. baseline | nothing | compiles, 0 `error CS` |
 | 1. set A | the 26 files of A, with their together-files and .meta | compiles, 0 errors; nothing had to be dropped from A |
-| 2. sets A + B | A, plus the other 93 editor files of B (108 in B; 15 were already in A): 118 .cs and 1 .asset in all | compiles, 0 errors. Unity only warns that 13 editor asmdefs now have no scripts; delete those asmdefs in the same step. |
+| 2. sets A + B | A, plus the other 93 editor files of B (108 in B; 15 were already in A): 118 .cs and 1 .asset in all | compiles, 0 errors. Unity only warns that 17 editor asmdefs now have no scripts; delete those asmdefs in the same step. |
 | 3. gate, reduced copy | A + B | `cw40` (clothes, seed 1, 1 run): **FAIL** |
 | 4. gate, full copy | nothing (files put back) | `cw40` the same: **FAIL**, with the same fault line |
 
