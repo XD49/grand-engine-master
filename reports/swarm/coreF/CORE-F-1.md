@@ -16,8 +16,10 @@ This round (the Lead's mend order): the sledge, a building frame and the buried 
 - The frame has the same fire beside it. So the gate also asks the frame by itself, and it claims the crosshair.
 - A thing whose F would only be refused (a full sledge, a slot the piece does not fit) does not keep F from the core.
 - **Run on the play branch (27 Dec): PASS, 124 ok, 0 red, one batch run, seed 1.** The code is join 16 (743659fa7) with only the gate changed (884250b4e on coder4/core-f-play16). Output: `holds_play16_884250b4e.txt`.
-- That run holds the three cases that were missing here: a new bench he is setting down, a frame he is still setting down, and the buried box dug out of the snow. FORCED there: the gate starts the setting down of the bench, and it moves the buried box beside the core.
-- On my own branch the same gate passed twice. With the crosshair rule taken out (4f1fa0118) it gives 29 reds, so it can fail.
+- That run holds the three cases that were missing here: a new bench he is setting down, a frame he is still setting down, and the buried box **dug in part**. Three scoops took the snow from 43 to 25 cm. Then the gate cleared the rest itself before the box was opened.
+- FORCED for these cases: the gate starts the setting down of the bench, switches the frame's keys on, moves the buried box beside the core, heaps the snow on it, and clears what is left of that snow.
+- **A small fault on the screen, not mended.** With the crosshair on the core, the line over the bar can still name another use of F. With a new bench in front of him it says "left mouse or F: set the bench here". Beside the box under snow it says "a buried box: hold F to dig it out". The prompt then says "F hold to take the core", and only the core is taken. So that line is wrong at that moment. Mending it is a change of game code, for the Lead to order.
+- On my own branch the same gate passed twice: `holds_bbeaac843_a.txt` and `holds_bbeaac843_b.txt`. With the crosshair rule taken out it gives 29 reds, so it can fail: `holds_control_4f1fa0118.txt`. That control ran on 3b3b1cce8, before case 4's search was moved.
 - Not run: a full pack ("no room in the pack"), then the turn to the core. By reading, that hold counts as used too, as the Lead accepted.
 - The life gate's own time limit is 2000 s. I raised it to 3000 s for these runs only; that is not in the branch.
 
