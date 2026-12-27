@@ -45,16 +45,17 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void ViewB(string name, string forced) { var c = Cam().transform; Shot(name, c.position, c.position + c.forward * 10f, "FORCED: " + forced); } // the whole list stands on the still (Shot draws up to 110 letters, to the first full stop)
         static void FlowB(Vector2? v) { var g = GSw; if (v == null) g.FlowOf = T.Gen.Valley.Flow; else { var f = v.Value; g.FlowOf = (x, z) => f; } }
 
-        // part 13: his head, hands, feet and hips, frame by frame. A jump is one that shows both against his place and in the world: when his place alone drops at a steep edge the body follows it softly, and nothing jumps on the screen
-        static bool clipOn; static readonly HumanBodyBones[] bonesB = { HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.Hips }; static readonly Vector3[] wasB = new Vector3[6], wasWB = new Vector3[6]; static bool haveB; static float clipJump, headLow, headNow, hipsNow; static string jumpAt = "";
-        static void ClipZero() { haveB = false; clipJump = 0f; headLow = 99f; jumpAt = "-"; }
+        // part 13: his head, hands, feet and hips, frame by frame. Judged against his place, which the camera follows (the Checker, 12-27); the move in the world is printed beside it
+        static bool clipOn; static readonly HumanBodyBones[] bonesB = { HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.Hips }; static readonly Vector3[] wasB = new Vector3[6], wasWB = new Vector3[6]; static bool haveB; static float clipJump, clipWorld, placeMove, headLow, headNow, hipsNow; static string jumpAt = ""; static Vector3 wasPl;
+        static void ClipZero() { haveB = false; clipJump = clipWorld = placeMove = 0f; headLow = 99f; jumpAt = "-"; }
         static void ClipSee(MixBody mix, Transform pl)
         {
             GSw.WaterLevel(pl.position.x, pl.position.z, out float lv);
-            for (int i = 0; i < 6; i++) { var bt = mix.Anim.GetBoneTransform(bonesB[i]); var p = bt.position - pl.position; if (haveB) { float d = Mathf.Min((p - wasB[i]).magnitude, (bt.position - wasWB[i]).magnitude); if (d > clipJump) { clipJump = d; jumpAt = $"{bonesB[i]} in {mix.State}, swim pose {mix.SwimW:0.00}"; } } wasB[i] = p; wasWB[i] = bt.position; if (i == 0 && T.Player.Swimming) { headNow = bt.position.y - lv; headLow = Mathf.Min(headLow, headNow); } if (i == 5) hipsNow = bt.position.y - lv; }
-            haveB = true;
+            for (int i = 0; i < 6; i++) { var bt = mix.Anim.GetBoneTransform(bonesB[i]); var p = bt.position - pl.position; if (haveB) { float d = (p - wasB[i]).magnitude, dw = (bt.position - wasWB[i]).magnitude; clipWorld = Mathf.Max(clipWorld, dw); if (d > clipJump) { clipJump = d; placeMove = pl.position.y - wasPl.y; worldThen = dw; jumpAt = $"{bonesB[i]} in {mix.State}, swim pose {mix.SwimW:0.00}"; } } wasB[i] = p; wasWB[i] = bt.position; if (i == 0 && T.Player.Swimming) { headNow = bt.position.y - lv; headLow = Mathf.Min(headLow, headNow); } if (i == 5) hipsNow = bt.position.y - lv; }
+            haveB = true; wasPl = pl.position;
         }
-        static string ClipSays(MixBody mix) => $"state {mix.State}, treading to swimming {mix.SwimGo:0.00}, lift {mix.SwimUp:0.00} m; his head (the bone) {headNow:0.00} m over the water, at the lowest {(headLow > 98f ? "-" : headLow.ToString("0.00"))}; the most a limb moved in a frame {clipJump * 100f:0} cm ({jumpAt})";
+        static float worldThen;
+        static string ClipSays(MixBody mix) => $"state {mix.State}, treading to swimming {mix.SwimGo:0.00}, lift {mix.SwimUp:0.00} m; his head (the bone) {headNow:0.00} m over the water, at the lowest {(headLow > 98f ? "-" : headLow.ToString("0.00"))}; the most a limb moved in a frame {clipJump * 100f:0} cm against his place ({jumpAt}; in that frame {worldThen * 100f:0} cm in the world, his place itself {placeMove * 100f:0} cm up), {clipWorld * 100f:0} cm in the world";
 
         static IEnumerator RunSwB()
         {
@@ -97,7 +98,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 ClipZero(); int co = act.ClimbedOut; float outAt = -1f; yield return UntilSw(cam, () => toBank, 25f, () => { ClipSee(mix, pl); if (!w.Swimming && act.Now == MoveAct.Act.None && outAt < 0f && w.WaterHere < 1f) outAt = Time.time; if (w.Swimming) outAt = -1f; return outAt > 0f && Time.time - outAt > 1.5f; }); Say($"  13: and out on the bank ({act.ClimbedOut - co} climbs): {ClipSays(mix)}, the lift left {mix.SwimUp:0.00} m"); float jOut = clipJump;
                 Check22(inOk && mix.State != MixBody.SwimState && mix.SwimW <= 0f && mix.SwimUp == 0f, "13: in the water the swim pose, out of it none is left"); Check22(jIn < 0.35f && jOut < 0.35f, "13: into the water and out of it no limb jumps (under 35 cm in a frame)"); clipOn = false;
                 // the switch off: the picture as it was before the clips (the control)
-                ws.swimClips = false; yield return PutSw(cam, lakeB, toEdge); yield return Seconds(1f); Say($"  13: the control, clips switched off: state {mix.State}, lift {mix.SwimUp:0.00}"); Check22(mix.State != MixBody.SwimState && w.Swimming, "13: with the switch off no swim pose shows"); ws.swimClips = true;
+                ws.swimClips = false; yield return PutSw(cam, lakeB, toEdge); yield return Seconds(1f); Say($"  13: the control, clips switched off: state {mix.State}, lift {mix.SwimUp:0.00}"); Check22(mix.State != MixBody.SwimState && w.Swimming, "13: with the switch off no swim pose shows");
+                yield return PutSw(cam, dry, -toBank); yield return Seconds(0.5f); ClipZero(); swamT = -1f; yield return UntilSw(cam, () => -toBank, 20f, () => { ClipSee(mix, pl); if (w.Swimming && swamT < 0f) swamT = Time.time; return swamT > 0f && Time.time - swamT > 2f; }); Say($"  13: the control, the same walk in with the clips switched off: {ClipSays(mix)}"); ws.swimClips = true;
             }
 
             // ===== 14. F in the water, pressed and held =====
