@@ -1220,3 +1220,28 @@ Merge d4d40abe8. One clash in Editor/CwProbe.cs, one line: the play branch's lin
 One night run on seed 1: join11_cw34_seed1_red_check7_stuck_once_known_fault.txt. RED as expected, 1 FAILED: "7: he never sticks on the first walk into the hull (stuck 1 times)". He was at his place after 41.9 m in 25 s. The other six checks are ok; on the five trips he stuck 0 times. 0 lines with 'Exception'.
 
 This is the known fault at the hull's mouth (Coder 6's free climb takes hold of the snow bank). cw34 on seed 1 stays red on some runs until HANG-PORT-1 with the climb mend is in. The Lead's test then: 0 sticks in 10 walks, half at a sprint with the rifle out.
+
+## 12-27 evening: mend 9b (the Lead's order), NOT on the play branch, to the Checker first
+
+Branch survival/sleeper-1-mend9b, on top of join 11. Files: CrashWatch/CrashWatchPatrol.cs, CrashWatch/Editor/CwProbe.cs. No balance number changed. The swarm's file is not touched.
+
+The rule now, the same as for the raid's machines that leave (SwarmLeave):
+- A walked-off patrol machine is taken out only when it is at least 40 m from him AND out of his picture, or 150 m from him.
+- Until then it walks away from him. It uses the swarm's own way for one that leaves (its own point, 30 m on, straight at it), so it walks on past the map's edge. Nothing blocked this.
+- Stuck against rock or a bank for 1.5 s: it tries round to the side for 3 s, as the raid's leavers do.
+- Mend 9's two ways out (at the map's edge, or stood 5 s) are gone. The fog is no longer asked.
+
+Weak points:
+- No run shows a machine taken out while his camera stays on it at 40 to 150 m. In his picture it stays, even in 100 % fog where he cannot see it. All three went the moment the camera turned away.
+- One player only. SwarmLeave asks every player; this asks the host's player. Owed for co-op.
+- "Out of his picture" reads the camera as it stood the frame before (the patrol code runs before the camera moves). It has a margin of a tenth of the picture on each side.
+- The Checker's open point on mend 9 (why SeesAt said "not seen" in clear air; SnowRig sets the far plane and the fog's distances each frame) is not answered. 9b no longer reads fog or far plane, so no rule rests on it. SeesAt is still in the file, used by nothing in the game.
+- Not run: rock in the way (the side step), the marks dropped at a raid's start, the swarm's map moving near a sleeper.
+- The gate's first staging was wrong and red: the machines were 45 to 48 m off and out of his picture, so the rule took all three at once, rightly. File kept: mend9b_first_try_cw19_seed1_red_all_went_at_once_45_m_off.txt.
+- Only the axe gate (cw19) was run on 9b. The other seed 1 gates run when it joins the play branch.
+
+Runs, seed 1, batch (mend9b_exception_counts.txt: 0 in all):
+| run | result | what it reads |
+|---|---|---|
+| with the mend (mend9b_cw19_seed1_with_the_mend.txt) | PASS | 3 machines 28 to 32 m from him at the walk-off. Camera on them 22 s: none taken out. Taken out 3 of 3, 24.0 s after the walk-off, 69.3, 72.7 and 73.5 m from him, out of his picture. None stood (0.0 s). Kills counted 0. The older case (route's start): 3 of 3 taken out within 12 s. |
+| mend switched off, FORCED (mend9b_cw19_seed1_code_as_it_was_one_stands.txt) | PASS | 90 s after the walk-off 3 of 3 still in the world; one stands at (-54.9, -192.6), speed 0.00, for 45.7 s; two walk on off the map. |
