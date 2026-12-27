@@ -167,6 +167,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
         }
 
+        static bool CutNear => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCutNear") >= 0; // AXE-CUT-1
         static IEnumerator Run40()
         {
             fails22 = 0; stuck30 = 0; walked30 = 0f; fights32 = 0; sides32 = 0; phase30 = "the start";
@@ -339,14 +340,23 @@ namespace GE.Survival.CrashWatch.EditorTools
                     }
                     if (stem == null) { Say($"  no lying stem of {craft.settings.benchPieceLenM + 0.3f:0.0} m or more left to cut"); break; }
                     cutTries++; var ax2 = (stem.B - stem.A).normalized; var mark = stem.A + ax2 * craft.settings.benchPieceLenM; var perp = Vector3.Cross(Vector3.up, Flat(ax2)).normalized;
-                    var by = mark + perp * (cutTries % 2 == 1 ? 1.2f : -1.2f); by.y = r.GroundY(by.x, by.z);
-                    yield return Go32(by, 0.35f, 40f); if (Dead30) break;
+                    float standM = CutNear ? 0.55f : 1.2f; // AXE-CUT-1: -cwCutNear stands him inside the axe's lying-wood reach (gate only)
+                    var by = mark + perp * (cutTries % 2 == 1 ? standM : -standM); by.y = r.GroundY(by.x, by.z);
+                    yield return Go32(by, CutNear ? 0.15f : 0.35f, 40f); if (Dead30) break;
                     if (!craft.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeSlot)); float t = Time.time; while (!craft.AxeInHand && Time.time - t < 2f) yield return null; }
                     yield return GateInput.LookAt(cam, mark + Vector3.up * stem.R, 1.0f, 200); yield return Seconds(0.2f);
                     int n0 = W.W.Pieces.Count, sc0 = axe.SwingsCut; bool on = axe.OnPiece == stem;
+                    var dig = Object.FindAnyObjectByType<GE.Survival.Dig2.Dig2Rig>(); int h0 = dig ? dig.AxeTooFarHolds : 0, sw0 = dig ? dig.Swings : 0;
+                    { // AXE-CUT-1: the facts of this try before the button
+                        var chest = pl.position + Vector3.up * 1.2f; var sv = stem.B - stem.A; float st01 = Mathf.Clamp01(Vector3.Dot(chest - stem.A, sv) / Mathf.Max(1e-6f, sv.sqrMagnitude)); var near = stem.A + sv * st01;
+                        float chestReach = (chest - near).magnitude - stem.R; var fv = stem.B - stem.A; fv.y = 0f; var fp = pl.position - stem.A; fp.y = 0f; float f01 = Mathf.Clamp01(Vector3.Dot(fp, fv) / Mathf.Max(1e-6f, fv.sqrMagnitude)); float flatD = (fp - fv * f01).magnitude;
+                        var ray = cam.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); string hit = Physics.Raycast(ray, out var hh, 30f, ~0, QueryTriggerInteraction.Ignore) ? $"{hh.collider.name} ({hh.collider.GetType().Name}) at {hh.distance:0.00} m, {(hh.point - mark).magnitude:0.00} m from the mark" : "nothing within 30 m";
+                        Say($"    AXECUT try {cutTries}: stands {flatD:0.00} m flat from the stem, chest-to-stem {chestReach:0.00} m (lying reach {axe.pieceReach:0.00}); axe in hand {craft.AxeInHand}; guide on the stem {on} (guide on {(axe.OnPiece != null ? axe.OnPiece.Name : axe.OnTree != null ? "a standing tree" : "nothing")}); WoodTooFar {axe.WoodTooFar()}; crosshair ray ends on {hit}");
+                    }
                     GateInput.Mouse(true); float tc = Time.time;
                     while (!Dead30 && W.W.Pieces.Contains(stem) && Time.time - tc < 40f) { Aim30(cam, mark + Vector3.up * stem.R, 1.0f); if (Time.time - tc > 8f && axe.SwingsCut == sc0) break; Nearest30(pl.position, out float bd); if (bd < 6f) break; yield return null; }
                     GateInput.Mouse(false); yield return Seconds(0.6f);
+                    Say($"    AXECUT try {cutTries}: while the button was held: swings started {(dig ? dig.Swings - sw0 : -1)}, AxeTooFarHolds +{(dig ? dig.AxeTooFarHolds - h0 : -1)}, strikes into wood {axe.SwingsCut - sc0}");
                     { Nearest30(pl.position, out float bdF); if (bdF < 9f && !Dead30) { yield return Fight32(); continue; } }
                     bool cut = !W.W.Pieces.Contains(stem) || W.W.Pieces.Count > n0; if (cut) cuts++;
                     fit = fit.Union(W.W.Pieces.Where(p => Flat(p.Mid - treeAt).magnitude < treeR && craft.BenchPiece(p, out _) && p.Len <= 1.25f)).Where(p => W.W.Pieces.Contains(p)).ToList();
