@@ -17,9 +17,9 @@ One run of everything on 27 Dec at `7bb635759` (tags `i_*`), after the Lead's se
    - It comes CLOSER on 3 legs: hut 3.6 in and long room in 0.46 against 0.52 m, corridor in 0.59 against 0.64 m.
    - His own body fills MORE of the picture on 7 of 8 legs: 0.20 to 0.29 against 0.15 to 0.20. (Long room out is the other way: 0.28 against 0.33.)
    - The shoulder changes 11 times over the 8 legs. The play camera has no change.
-   - Long room out: the largest camera move in one frame is 0.37 m against 0.36 m.
+   - Long room out: the largest camera move in one frame is 0.37 m against 0.36 m. His head is cut there for 0.04 s against 0.00 s.
    Under the 1.88 m roof it is worse in the same ways on fewer legs: nearer for longer on hut 2.6 out (1.09 against 0.97 s) and corridor in (3.41 against 3.31 s); closer on the two hut legs out (0.63 against 0.71 and 0.67 m); his body fills more on 5 legs (up to 0.35 against 0.19); 8 shoulder changes against 0.
-3. **Where it is better on the walks (roof 2.36 m):** cover by the world is lower or equal on all 8 legs (the play camera is higher on 7); body out of frame is red on 3 legs against 4; his head is cut for less time on every leg where either camera cuts it; no wall between his head and the camera (the play camera 0.28 s and 0.19 s).
+3. **Where it is better on the walks (roof 2.36 m):** cover by the world is lower or equal on all 8 legs (the play camera is higher on 7); body out of frame is red on 3 legs against 4; his head is cut for less time on 6 legs (long room out is the other way, 0.04 s against 0.00 s; corridor in is 0.00 s on both); no wall between his head and the camera (the play camera 0.28 s and 0.19 s).
 4. **Walking IN, (b) is still red on the three room legs** (0.61, 0.54, 0.55 s; the play camera 0.74, 0.59, 0.75 s). It is the moment just outside the door with the view turned back: the camera is squeezed against the hut's outer wall. He is outdoors there, so the room rule is off. Still 03 of row 1 in `sheet_walk_hut_mended.jpg` shows only his rifle and shoulder. Not mended.
 5. **The corridor walk is red by the world's cover on both cameras:** mended 0.80 and 0.66 s, the play camera 1.27 and 1.30 s.
 6. **Standing, mended, roof 2.36 m: 22 turns of 56 are red by one measure or another** (a 10, b 5, c 15, all 15 by the near distance; nearest 0.52 m). The play camera has 38 (a 24, b 11, c 22, his head cut in 11). The mended camera's (c) is in the corners, the long room and the corridor; the two hut middles are clean on every measure.
@@ -41,6 +41,8 @@ Cause, from run `h_w1`: in the doorway a wall part about 0.5 m behind his view c
 - in a room the camera lifts until the top of his head is inside 0.85 of the frame's half height (`roomHeadInK` 0.85, `roomHeadTopM` 0.05), never through the roof;
 - the roof press counts the arm as it really is when it is short.
 Before and after on the mended camera (walk only, `h_w1` to `i_m`): his head out of the frame up to 0.48 s, now up to 0.27 s; his body filled up to 0.67, now up to 0.29. The near distance did not change (0.48 to 0.61 m before, 0.46 to 0.65 m now).
+
+**The cap on the eased lift (the Checker's note, after the `i_*` run).** The wanted lift was capped at the roof, but the eased value was not capped again. Now the eased value is also cut at the roof and at anything over the camera, every frame. Walks rerun under both roofs after it (`j_w`, `j_wlow`, walk only): every leg within 0.05 s and 0.03 m of the `i_*` run, but three things. Corridor in under the 1.88 m roof is nearer than 1.0 m for 1.75 s against 3.41 s. Corridor out under that roof has (b) 0.55 s against 0.47 s, so it crosses the limit. And the first leg of each walk-only run shows one camera move of 1.49 m in one frame; the walk-only runs before the cap (`h_w1`, `h_w2`) show the same 1.49 m, and the full run where the walks come after the standing turns shows 0.29 m. My reading: it is the probe's first placement, not the camera in play; not proved. No further run was made (the Lead's order).
 
 ## The climb mend (27 Dec, first ruling)
 

@@ -284,7 +284,13 @@ namespace GE.Survival.Core
                     float capUp = roofNow && roofOverM < 50f ? Mathf.Max(0f, body.y + roofOverM - r - 0.05f - want.y) : 1.5f; lift = Mathf.Min(lift, capUp);
                     if (lift > 0f && ClipCast(want, r, Vector3.up, lift, out var hl)) lift = Mathf.Max(0f, hl.distance - 0.03f);
                 }
-                headLiftNow = Mathf.MoveTowards(headLiftNow, lift, 2.5f * dt); want.y += headLiftNow;
+                headLiftNow = Mathf.MoveTowards(headLiftNow, lift, 2.5f * dt);
+                if (headLiftNow > 0f)
+                { // the eased lift too stays under the roof (the Checker 12-27): a lift left over from open sky is cut at once when a roof comes over him
+                    if (roofNow && roofOverM < 50f) headLiftNow = Mathf.Min(headLiftNow, Mathf.Max(0f, body.y + roofOverM - r - 0.05f - want.y));
+                    if (headLiftNow > 0f && ClipCast(want, r, Vector3.up, headLiftNow, out var hn)) headLiftNow = Mathf.Max(0f, hn.distance - 0.03f);
+                }
+                want.y += headLiftNow;
             }
             OpenAt = want; OpenRot = rotC;
             // 7: a slot (0 anywhere else: the pose above goes out as it is)
