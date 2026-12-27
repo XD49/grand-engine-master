@@ -12,7 +12,7 @@ Checked at `a71ef0722`, 27 December, park read to add 547. I read the page, the 
 
 **Faults**
 
-1. **Space at the top of a slope got worse, and the page only says "red on both".** With bare hands it was 2 jumps of 6 presses before and is 9 of 12 after. By reading, the mend does it. `AtSlope` blocks the jump by asking `Under`, and `Under` now says no when the key points down. Then only the second test, on what is in front of him, can still block the jump.
+1. **CORRECTED 27 December: Space at the top of a slope did not get worse. My first wording was wrong.** I wrote that it "got worse": 2 jumps of 6 presses before, 9 of 12 after. The edge gate wants a jump at every press (`HudEdge.cs:42`), and the director decided "Space at an edge jumps" (climb-play-verdict-12-22). So 9 of 12 is nearer to right, and the line is still red. It is a change he will feel. The cause I named stands: `AtSlope` asks `Under`, and `Under` now says no when the key points down. Coder 6 found the error, and their page now gives both counts.
 2. **The slide is long, and the page gives one example.** On seed 2 he now ends 5.8 to 10.3 m down on six of the nine ways, where he was 2.4 to 4.5 m down before. The old test stopped a held walk after 3.5 s, so part of this is the test. While he slides holding W he can no longer catch the bank with bare hands (log: "no catch: he goes down it on his feet").
 3. **The body jump reads 38 to 42 cm in the logs, not 30.** 30 cm is the limit in `MixBody.cs`. His own fall in that frame comes on top. It is there in 2 of 20 walks on seed 1, and in 9 of 18 on seed 2 against 2 before.
 4. **Sheet 2 does not show the walk down the bank.** It has six stills, about 0.2 s, on nearly flat snow. The log proves the walk; the picture does not.
