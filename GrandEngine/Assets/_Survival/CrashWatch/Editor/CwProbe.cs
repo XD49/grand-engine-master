@@ -33,7 +33,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             set = CwTools.Prepare(); h0 = set.heightM; art0 = set.artSeat;
             CrashWatchRig.ForceOn = !off && !Cw23; GE.Survival.WatchGaze.GazeRig.ForceOn = Cw24 || Cw25 || Cw28 || Cw29 || Cw41; GE.Survival.WatchBeam.WatchBeamRig.ForceOn = Cw24 || Cw25 || Cw28 || Cw29 || Cw41; CrashWatchRig.ShowOverride = -1f; CrashWatchPatrol.ProbeOff = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw19") < 0 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw20") < 0 && !PatrolNight;
             if (Cw34) { cw10 = true; mode10 = "worked"; model10 = false; guardKills = 0; }
-            CrashWatchRig.ProbeHearthOff = false; CrashWatchRig.ProbeNoHullSpot = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwNoHull") >= 0;
+            CrashWatchRig.ProbeHearthOff = false; CrashWatchRig.ProbeHoldStart = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHoldStart") >= 0; CrashWatchRig.ProbeNoHullSpot = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwNoHull") >= 0;
             CrashWatchRig.ProbeKeepBank = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwKeepBank") >= 0;
             CrashWatchRig.ProbeKeepMaze = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwMaze") >= 0;
             if (Cw36 || Die41) { CrashWatchRig.PlayOn = true; CrashWatchRig.DayStartHour = 0f; } // the restart gate: the sleeper world's restart path, from the crash's own 20:00

@@ -523,10 +523,30 @@ namespace GE.Survival.CrashWatch
         // fire lay 1 m from where he feeds it (seed 2). The hull fire's own wood and what is laid on it burns down where it lies: sideways it
         // stays, down it goes as what holds it burns away. Taken into the hand it is free again
         readonly Dictionary<WoodPiece, (Vector3 a, Vector3 b)> hearth = new Dictionary<WoodPiece, (Vector3, Vector3)>(); readonly List<WoodPiece> hearthGone = new List<WoodPiece>(), hearthMoved = new List<WoodPiece>(); bool hearthSeen; public int HearthHolds { get; private set; }
+        public static bool ProbeHoldStart; readonly Dictionary<WoodPiece, Vector3> startWas = new Dictionary<WoodPiece, Vector3>(); float startLogT; float startMaxSaid = -1f;
+        // FREE-WOOD-2, logging only: how far the hull fire's free start pieces have moved from where they were laid, and where they lie
+        void StartWoodLog()
+        {
+            if (startWas.Count == 0 || Time.time < startLogT) return; startLogT = Time.time + 5f;
+            float side = 0f, down = 0f; int under = 0, off = 0, left = 0; string who = "";
+            foreach (var kv in startWas)
+            {
+                var p = kv.Key; if (p.AllAsh || !fire.W.Pieces.Contains(p) || fire.Hands.Contains(p) || p == fire.Dragged) continue; left++;
+                float sd = Flat(p.Mid - kv.Value).magnitude; if (sd > side) { side = sd; who = p.Name; } down = Mathf.Max(down, kv.Value.y - p.Mid.y);
+                float r = WoodFireRig.VisR(p), over = -1f; foreach (var q in new[] { p.A, p.Mid, p.B }) { float top = ModelTop(q.x, q.z, q.y + 1.5f, true); if (top > -1e8f) over = Mathf.Max(over, top - (q.y + r)); } if (over > 0.01f) under++;
+                if (Flat(p.Mid - HullFireAt).magnitude > 1.2f || p.Mid.y < SeenY(p.Mid.x, p.Mid.z) - 0.1f) off++;
+            }
+            bool say = Mathf.Abs(side - startMaxSaid) > 0.02f || Time.time > startSaidT + 60f; if (!say) return; startMaxSaid = side; startSaidT = Time.time;
+            Debug.Log($"CW hull wood (clock {(one && one.Clock != null ? one.Clock.Face : "-")}): {left} of {startWas.Count} start pieces left; moved at most {side * 100f:0} cm sideways ({who}) and {down * 100f:0} cm down from where they were laid; {under} under a drawn face; {off} off the fire's floor (over 1.2 m from its middle or under the floor he sees)");
+        }
+        float startSaidT;
         void HearthTick()
         {
-            if (!S.feedLays || !HullNightLaid || ProbeHearthOff) return;
-            if (!hearthSeen) { hearthSeen = true; for (int pass = 0; pass < 2; pass++) foreach (var p in HullFireWood) { if (pass == 1 && p == HullFireWood[0]) continue; Vector3 a = p.A, b = p.B; if (pass == 0) a.y = b.y = -1e6f; /* first all on the bare floor, then each over the ones before */ RestLine(p, ref a, ref b, pass == 0); LayStill(p, a, b); hearth[p] = (a, b); } }
+            if (!S.feedLays || !HullNightLaid || ProbeHearthOff) { StartWoodLog(); return; }
+            if (!hearthSeen) { hearthSeen = true; for (int pass = 0; pass < 2; pass++) foreach (var p in HullFireWood) { if (pass == 1 && p == HullFireWood[0]) continue; Vector3 a = p.A, b = p.B; if (pass == 0) a.y = b.y = -1e6f; /* first all on the bare floor, then each over the ones before */ RestLine(p, ref a, ref b, pass == 0); LayStill(p, a, b); hearth[p] = (a, b); }
+                // FREE-WOOD-2 (the director 12-28: "rule 1 take out"): laid on the floor he sees, as before; from here the hull fire's start wood is free wood like any other, not held as it burns down
+                if (S.freeStartWood && !ProbeHoldStart) { startWas.Clear(); foreach (var p in HullFireWood) startWas[p] = p.Mid; hearth.Clear(); Debug.Log($"CW hull wood: the hull fire's {HullFireWood.Count} start pieces are laid and left free (FREE-WOOD-2)"); } }
+            StartWoodLog();
             hearthGone.Clear(); hearthMoved.Clear();
             foreach (var kv in hearth)
             {
