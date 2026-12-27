@@ -1532,3 +1532,30 @@ Owed after the first play (the Lead):
 - The measure that would name the 380 MB: Unity's Memory Profiler snapshot at the start and the end of the walk (package com.unity.memoryprofiler, compared by native object and graphics resource). It lists GPU buffers and textures that are not held as objects. A package is Coder 2's to add.
 - A cheaper first cut, gate code only: the same walk with the print tiles' objects destroyed by the probe every minute (FORCED). If the graphics memory then stays near 349 MB, the 380 MB is the tiles' GPU side (vertex and index buffers, larger than their counted size). If it still grows, the owner is elsewhere.
 - And the same walk held to one 60 m circle, to see whether old ground keeps growing.
+
+## The Lead's hand gate at 0deec5f51, 12-27: three points from handgate2.log (page only, no code change)
+
+Lines: handgate2_restart4_lines.txt.
+
+Weak points:
+- The log has no clock times (started without -timestamps). The order of things is read from frame numbers and game time.
+- The play log's own sums do not add up: "paused 15.1 min" against a black of 651.2 s, and "active -13.0" minutes. The pause and resume lines are there; the sums are not to be trusted. Camp/PlayLog.cs is not Coder 3's file.
+- Point 1 has no proof by a run. It is steps, and a mend that is not made.
+
+1. The Game view's size. The size named in the Game view's bar ("HUD1 1920x1080") is kept by the editor per project folder, in its own settings, not in git and not set by the start. A gate with a fixed picture size left it there. The start (SleeperStart.Play) does not touch it. So today nothing makes sure; it is a step by hand:
+   - In the Game view's bar pick "Free Aspect". Set "Play Mode" to "Maximized" (or press Shift+Space on the Game view). Check that the scale slider reads 1x.
+   - Then GE > Play the sleeper world.
+   - On the PC and in the project folder the director plays from, this must be done once before he plays; it stays until a gate changes it again.
+   A mend that would make sure, NOT made (Loop/Editor/SleeperStart.cs is not Coder 3's file): the start sets the Game view to Free Aspect and maximized, and says the picture's size in the log.
+
+2. Restart 4's long black: NOT a hang. The game was paused because the window had lost focus. That pause is the game's own (Camp/PlayLog.cs:56 to 58: on focus lost, Time.timeScale = 0, "pause (window lost focus)").
+   - The editor kept drawing: the frame counter ran from 138852 to 209844 in that black (about 71000 frames) while the game time stood at 539.3 s.
+   - At 45 s the black said: "hull night laid False, hull fire 0.00 kW, the rifle not handed out yet". Those steps wait on game time, and game time stood.
+   - The play log of that play has "pause (window lost focus)" at its second 0 and "resume (window focus back)" after it; then the world came ready ("the black screen stayed 651.2 real s more ... ready").
+   - The other four restarts of that log, with focus: scene in after 12.0 to 12.3 s, black 8.5 to 9.0 s more.
+   - What he would see: if he clicks another window while the black is up, the black stays until he comes back. Then it lifts. A fact for the Lead, not judged.
+
+3. The UIElements "ExecuteNonDrawMesh ... System.Exception&" lines: not exceptions and not a game fault. They are stack lines under a URP warning: "Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas" (also "6 shadow maps"). The words "System.Exception&" are a parameter type in the editor's own draw call. 14 such lines in handgate2.log, 0 exception lines.
+   - The warning itself is the game's: more shadow lights than the atlas holds at full size, so their shadows are drawn at half size. Graphics settings are Coder 2's. Not a bug by itself.
+
+Also in that log, as a fact: left alone at the wake-up spot he died five times, each about 2.3 minutes after the start ("You died (the machines tore you down)"), and the restart came by itself 3.0 s after the line each time.

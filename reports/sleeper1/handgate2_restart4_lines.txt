@@ -1,0 +1,64 @@
+handgate2.log (the windowed editor of the Lead's hand gate, 0deec5f51, seed 1), the lines on its restarts; then the play log of the play after restart 4
+608:CW first start: the Play began in the empty black scene; 2 frames of black were drawn, then the world's scene came in after 12.7 s
+2303:CW first start: the black screen stayed 23.4 real s from the rig's first frame, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.58 kW)
+2403:CW first picture: the first start: ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 25.9; the fire beside him 22.58 kW
+2578:CW death: the world stands still; the line reads: You died (the machines tore you down).
+2589:CW restart 1: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+2779:CW restart 1: the scene is in again after 12.0 s (38 static clears, 2 + 17 start-up methods run again)
+4613:CW first picture: restart 1 (by itself, 3.0 real seconds after the line came): ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 27.2; the fire beside him 22.47 kW
+4626:CW restart 1: the black screen stayed 8.7 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.47 kW)
+4957:CW death: the world stands still; the line reads: You died (the machines tore you down).
+4968:CW restart 2: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+5158:CW restart 2: the scene is in again after 12.1 s (38 static clears, 2 + 17 start-up methods run again)
+7003:CW first picture: restart 2 (by itself, 3.0 real seconds after the line came): ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 26.6; the fire beside him 22.41 kW
+7016:CW restart 2: the black screen stayed 8.9 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.41 kW)
+7347:CW death: the world stands still; the line reads: You died (the machines tore you down).
+7358:CW restart 3: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+7548:CW restart 3: the scene is in again after 12.0 s (38 static clears, 2 + 17 start-up methods run again)
+9432:CW first picture: restart 3 (by itself, 3.0 real seconds after the line came): ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 25.7; the fire beside him 22.45 kW
+9445:CW restart 3: the black screen stayed 9.0 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.45 kW)
+9875:CW death: the world stands still; the line reads: You died (the machines tore you down).
+9886:CW restart 4: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+10076:CW restart 4: the scene is in again after 12.3 s (38 static clears, 2 + 17 start-up methods run again)
+11378:CW restart 4: not ready after 45 s; the black stays and waits (world rig ready True, crash laid True, hull night laid False, hull fire 0.00 kW, his body there, the rifle not handed out yet, the fire beside him 0.00 kW)
+11762:CW first picture: restart 4 (by itself, 3.0 real seconds after the line came): ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 28.3; the fire beside him 22.76 kW
+11775:CW restart 4: the black screen stayed 651.2 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 8.10 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.76 kW)
+12491:CW death: the world stands still; the line reads: You died (the machines tore you down).
+12502:CW restart 5: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+12692:CW restart 5: the scene is in again after 12.1 s (38 static clears, 2 + 17 start-up methods run again)
+14526:CW first picture: restart 5 (by itself, 3.0 real seconds after the line came): ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 27.2; the fire beside him 22.51 kW
+14539:CW restart 5: the black screen stayed 8.5 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.51 kW)
+--- frame counter and game time through restart 4's black (SWARM-SPIKE lines)
+11091:SWARM-SPIKE 1765 ms frame 138848 t 539.3: swarm rig 5.53 ms (flow slice 0.80), life 
+11223:SWARM-SPIKE 184 ms frame 138849 t 539.3: swarm rig 0.91 ms (flow slice 0.81), life 0
+11345:SWARM-SPIKE 3659 ms frame 138851 t 539.3: swarm rig 0.92 ms (flow slice 0.80), life 
+11356:SWARM-SPIKE 147 ms frame 138852 t 539.3: swarm rig 0.88 ms (flow slice 0.80), life 0
+11367:SWARM-SPIKE 389 ms frame 139260 t 539.3: swarm rig 0.10 ms (flow slice 0.81), life 0
+11390:SWARM-SPIKE 246 ms frame 177564 t 539.3: swarm rig 0.08 ms (flow slice 0.81), life 0
+11401:SWARM-SPIKE 104 ms frame 192274 t 539.3: swarm rig 0.09 ms (flow slice 0.81), life 0
+11412:SWARM-SPIKE 285 ms frame 194928 t 539.3: swarm rig 0.11 ms (flow slice 0.81), life 0
+11424:SWARM-SPIKE 119 ms frame 206135 t 539.3: swarm rig 0.09 ms (flow slice 0.81), life 0
+11435:SWARM-SPIKE 111 ms frame 206146 t 539.3: swarm rig 0.09 ms (flow slice 0.81), life 0
+11446:SWARM-SPIKE 161 ms frame 206148 t 539.3: swarm rig 0.09 ms (flow slice 0.81), life 0
+11457:SWARM-SPIKE 168 ms frame 206510 t 539.3: swarm rig 0.09 ms (flow slice 0.81), life 0
+11468:SWARM-SPIKE 113 ms frame 206513 t 539.3: swarm rig 0.14 ms (flow slice 0.81), life 0
+11613:SWARM-SPIKE 4134 ms frame 209844 t 539.6: swarm rig 0.09 ms (flow slice 0.81), life 
+11663:SWARM-SPIKE 159 ms frame 209845 t 539.8: swarm rig 0.08 ms (flow slice 0.81), life 0
+12086:SWARM-SPIKE 2379 ms frame 209864 t 540.6: swarm rig 0.09 ms (flow slice 0.81), life 
+12134:SWARM-SPIKE 173 ms frame 209879 t 541.5: swarm rig 0.90 ms (flow slice 0.82), life 0
+--- reports/playlog/2026-12-27_17-43-57_Survival_Loop.csv
+2:event,0,,0.0,0.0,0.0,0.0,0,0,0.0,0.0,off,0.0,day,play start
+3:event,0,180,8.0,-130.0,130.2,0.0,100,100,0.0,0.0,off,17.5,day,pause (window lost focus)
+4:event,0,1250,7.0,-130.1,2.6,-1.8,100,100,0.0,0.0,off,0.1,dusk,resume (window focus back)
+30:event,8,1258,7.0,-130.1,2.6,18.7,100,100,23.0,0.0,off,0.1,dusk,pause (window lost focus)
+31:event,8,1258,7.0,-130.1,2.6,18.7,100,100,23.0,0.0,off,0.1,dusk,resume (window focus back)
+40:event,69,1319,6.2,-129.7,2.7,16.1,100,100,18.4,0.0,off,0.2,dusk,pause (window lost focus)
+41:event,69,1319,6.2,-129.7,2.7,16.1,100,100,18.4,0.0,off,0.2,dusk,resume (window focus back)
+45:event,96,1346,1.2,-138.8,13.0,-17.3,76,100,16.4,0.0,off,2.3,dusk,pause (window lost focus)
+46:event,96,1346,1.2,-138.8,13.0,-17.3,76,100,16.4,0.0,off,2.3,dusk,resume (window focus back)
+56:event,140,,0.0,0.0,127.8,-18.6,0,0,13.1,0.0,off,-17.5,dusk,play stop
+57:total,140,,,,,,,,,,,minutes played 2.3; active -13.0; idle 15.3; paused 15.1; metres walked 41; max distance 29 m; within 10 m of the fire 1.5 min; by night 2.3 min
+58:count,,,,,,,,,,,,play start x1
+59:count,,,,,,,,,,,,pause x4
+60:count,,,,,,,,,,,,resume x4
+78:count,,,,,,,,,,,,play stop x1
