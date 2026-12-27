@@ -9,6 +9,9 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| A patrol machine left after midnight is taken out only when it is out of his picture AND at least 40 m away, the same rule as raid machines that leave. One nearer than 40 m must walk away, not stand still, until it is. This is mend 9b (Coder 3), not built yet. Mend 9 goes on the play branch without it. The Lead's ruling. | the Lead's message to the Checker, 27 Dec |
+| Did the join change how soon the patrol gets him? Closed by the Lead as NOT SHOWN. It rests on only three runs a build. Coder 4 found no effect of WATER-1 on dry ground, and the values were equal in all six runs (their finding as the Lead gives it, not read by the Checker). | the Lead's message to the Checker, 27 Dec; reports/qa/sheet-proof-1 |
+| F at a freed core: the thing under the crosshair wins. The core has F only with the crosshair on it or on nothing. A hold that was already used needs a new press, and the screen must show it. The Lead's rulings. The sizes (cm round the core and round things) are stand-ins. | park-12-12-early (481, 490, 491) |
 | Fire words: when the plain count says yes but the count with the logs 30 cm apart says no, the fire shows a third state (not judged yet) until no stick under 5 cm burns. The Lead's reversible pick; a card to the director is owed, the words are a stand-in. | park-12-12-early (456) |
 | Crib test: a rise may be counted anew from the height where the piece first sits over 1 cm inside another, if all 72 push outs are caught again. The Lead's ruling, test code only. | park-12-12-early (457) |
 

@@ -1,4 +1,45 @@
-# Check: ONE-WORLD-1, the join of SHEET-LOAD-1 and WATER-1 step A (Coder 3)
+# Check: ONE-WORLD-1 mend 9, the patrol machines left after midnight (Coder 3)
+
+**PASS WITH NOTES. On seed 1 the machines left after midnight are taken out, none while he sees it, and none counts as a kill. One can go very close behind his back; the page does not say how close.**
+
+Checked at `fea139ab8` (`survival/sleeper-1-mend9`, on `6b1f8b485`), 27 December, park read to its last add. I read the page, all of the game and gate change, and the results in the eleven files. I ran no Unity.
+
+1. **A machine can vanish 8 m from his camera.** In the gate he turns his camera away, and the machine that stood 9.4 m from him is gone in the same moment. The fog there hid 47 %.
+   - The rule has no least distance and no wait. If he looks away and back, it is not there any more.
+   - Raid machines that leave have another rule in the same game: out of his picture and at least 40 m from him (`SwarmLeave.cs`, `goneM`).
+   - The page says "gone 0.0 s after he looks away" and leaves out the distance and the other rule.
+   - It should be rare. In the night's fog the others went at 39.7 m and more, unseen. This one stood there only because the gate held the rule off.
+2. **Clear air is worse than "not run".** The first try forced clear air, and its red line says 3 of 3 went while in the picture. The page blames the gate's "seen", which did not ask the fog. That does not say why the rule took them in clear air. Please name the cause, or put this on the page as open.
+3. **The map moving is not on the page.** Within 90 m of a sleeper the swarm's map moves there (`PatrolTick`). By the code a marked machine is then off the map and goes if unseen, and one still there gets the sleeper's fire as its goal. Not run.
+4. **The full round is not run on this commit.** Only cw19, the death gate and five restarts are. Coder 3 says the round with the red band on top is running.
+5. **Case 1 on the old code had no machine standing.** All three had left the map and walked on. The standing one is from case 2. The page's "two of the three" is case 2 only.
+
+**Holds up**
+
+- Old code: 3 of 3 still in the world after 60 s. With the mend: none left, 3 taken out by the rule, kills 0.
+- "One he can see stays": the rule read "seen" in 1,223 of 1,223 frames. The gate's own reading, which asks the picture and the fog by itself, agrees for 13 s. Staged, and the page says so.
+- `SwarmRig.Remove` leaves no body and no scrap and adds no kill. `SwarmRig.cs` is not changed.
+- Only patrol machines alive at the walk-off are marked, never raid machines. A place given to a new body loses its mark.
+- It fits the decided rule that nothing attacks after midnight.
+- The new switches are off outside the gates.
+- The older midnight line in cw19 now also passes when machines were taken out, but only if the rule's own count explains every missing one.
+- My note 6 is closed: old miss words no longer count. The axe gate's midnight race is closed by a forced clock, and the line says so.
+- The fail-loud run is red as wanted: the error is there once, 2 FAILED, and the restart, the thaw and the raid after it pass.
+- Five restart runs: 0 of 252 cells in all ten lines, 0.3 cm at most.
+- My notes on the join are on the page and right.
+
+**Not proved:** any seed but 1; a raid that begins while marked machines live; clear air. "0 exceptions" has no line in the files.
+
+**For the Lead**
+
+- It can go to the play branch when the running round is green: the seven seed 1 gates, and cw41 on a good and a broken file.
+- Your call, before or after first play: is "out of his picture" enough at 8 m, or should the 40 m of the raid machines hold here too?
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, the join of SHEET-LOAD-1 and WATER-1 step A (Coder 3)
 
 **PASS WITH NOTES. The join lost nothing from either side and all seven gates are green on seed 1. The loader's own gate, cw41, was not run on it, and the page does not say so.**
 
