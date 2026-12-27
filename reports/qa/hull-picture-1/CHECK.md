@@ -1,4 +1,23 @@
-# Check: HULL-PICTURE-1, the card's aim counted again on the mended gun (Coder 5)
+# Check: HULL-PICTURE-1, the card's three aim lines mended (Coder 5)
+
+**PASS, with one sentence to change as it becomes a card.**
+
+Checked at `fa399102d` (`survival/look-through-h3`), 27 December by the PC clock (my older checks from today say 28), park read to add 522. Only the card page and the aim page have changed since `d98541c84`. I read the change against my recount. I ran no Unity.
+
+- All three notes are in, and every number matches the lines files.
+
+**The sentence to change:** "So the camera now has fewer bad measures, and they are far worse." This is Coder 5's own reading, and it says too much.
+- One of the five is 3.0 m off, which is inside the proposed camera's range of 0.5 to 4.2 m.
+- Two of the five (60.6 and 81.4 m) are counted to a point 90 m away, where the + is on nothing. They are not misses of a thing he aims at.
+- The distances already stand beside the counts, so the sentence can simply go.
+
+**Still open, as the card says:** the proposed camera moving, the walk through the mouth, climbing under a roof, and the cost.
+
+---
+
+## Older check
+
+### Check: HULL-PICTURE-1, the card's aim counted again on the mended gun (Coder 5)
 
 **PASS WITH NOTES. Every count is right. One sentence on the card is wrong and must be mended before it becomes a card.**
 
