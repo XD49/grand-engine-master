@@ -451,10 +451,11 @@ namespace GE.Survival.Swarm
             float apartM = ApartM, apart2 = apartM * apartM, turn = S.turnDeg * dt;
             for (int k = 0; k < Count; k++)
             {
-                if (alive[k] == 0 || Frozen) continue;
+                walked[k] = false; if (alive[k] == 0 || Frozen) continue;
                 if (ThrowStep(k)) continue;
                 if (ClimbStep(k, dt)) continue;
                 if (PileStep(k, dt)) continue;
+                walked[k] = true; from[k] = Pos[k]; // WATER-1 step B: DryFeet
                 var p = Pos[k]; var m = Doing[k]; var tgt = m == Mode.Chase ? me : m == Mode.Go || m == Mode.Drag ? Goal[k] : HasRunTo[k] != 0 ? RunTo[k] : Target;
                 bool back = m == Mode.Chase && Time.time < BackUntil[k]; // SWARM-5: hit and alive: it backs off a few metres, facing him, then comes again
                 bool ring = m == Mode.Chase && Ring[k] > 0f && !back; // SWARM-5: a hunter with no bite ticket: its place on the ring, which turns (it circles)
@@ -585,7 +586,7 @@ namespace GE.Survival.Swarm
                 else if (m == Mode.Chase && dist > 0.1f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, turn);
                 gait[k] += hs * dt * S.stepsPerM * Mathf.PI * 2f;
             }
-            if (!Frozen) { Relax(me, hardM, hn, g); OutOfWalls(); }
+            if (!Frozen) { Relax(me, hardM, hn, g); OutOfWalls(); DryFeet(g); }
             Colliders();
             Dead(dt);
             Draw();
@@ -626,6 +627,20 @@ namespace GE.Survival.Swarm
             if (!(g is IWaterGround wg) || Count == 0) return; float dies = WaterSettings.Live.smallDiesM; int each = Mathf.Max(1, Count / 4 + 1);
             for (int i = 0; i < each; i++) { int k = wetNext = (wetNext + 1) % Count; if (alive[k] == 0 || pileOf[k] != null) continue; if (wg.WaterDepth(Pos[k].x, Pos[k].z) <= dies) continue; WentDark++; Kill(k); }
         }
+        // WATER-1 step B: open water is a wall to a machine on its own legs, whatever moved it this frame (its way, a scramble out of a pocket,
+        // the shells pushing). It keeps the part of the step that stays dry. One thrown or climbing is not held: it falls in and goes dark
+        readonly bool[] walked = new bool[Max]; readonly Vector3[] from = new Vector3[Max]; public int KeptDry;
+        void DryFeet(GroundData g)
+        {
+            if (!(g is IWaterGround)) return;
+            for (int k = 0; k < Count; k++)
+            {
+                if (alive[k] == 0 || !walked[k]) continue; var p = Pos[k]; var a = from[k]; if (!TooWet(g, p.x, p.z) || TooWet(g, a.x, a.z)) continue;
+                KeptDry++; bool xFirst = Mathf.Abs(p.x - a.x) >= Mathf.Abs(p.z - a.z); var q = a;
+                for (int i = 0; i < 2; i++) { var c = (i == 0) == xFirst ? new Vector3(p.x, 0f, a.z) : new Vector3(a.x, 0f, p.z); if (!TooWet(g, c.x, c.z)) { q = c; break; } }
+                q.y = g.SurfaceHeight(q.x, q.z); Pos[k] = q; Vel[k] = Vector3.zero;
+            }
+        }
         /// <summary>Open water a small machine will not walk into (closed on its map, no spawn)</summary>
         public static bool TooWet(GroundData g, float x, float z) => g is IWaterGround w && g.Contains(x, z) && w.WaterDepth(x, z) > WaterSettings.Live.smallDiesM * 0.7f;
         // SWARM-2 stuck fix (the real cause, gate 12-20): he stands against a sleeper's block (or a rock face) and his own cell reads
@@ -634,7 +649,9 @@ namespace GE.Survival.Swarm
         Vector2Int OpenNear(Vector2Int c)
         {
             if (open[c.y * fnx + c.x] != 0) return c; Vector2Int best = c; float bd = float.MaxValue;
-            for (int r = 1; r <= 4 && bd == float.MaxValue; r++)
+            // WATER-1 step B: he is out in the water: they come to the nearest shore and wait there
+            var gw = Host.Ground; int far = TooWet(gw, fo.x + (c.x + 0.5f) * fc, fo.y + (c.y + 0.5f) * fc) ? 40 : 4;
+            for (int r = 1; r <= far && bd == float.MaxValue; r++)
                 for (int z = c.y - r; z <= c.y + r; z++)
                     for (int x = c.x - r; x <= c.x + r; x++)
                     {

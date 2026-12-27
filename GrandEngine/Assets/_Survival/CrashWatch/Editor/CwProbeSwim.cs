@@ -66,7 +66,9 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static IEnumerator PutSw(FollowCamera cam, Vector3 at, Vector3 face)
         {
-            watchSw = false; T.Player.Place(at, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg); if (cb30) { cb30.Warmth = 100f; } yield return Seconds(1.0f);
+            watchSw = false; { var ma = T.Player.GetComponent<GE.Survival.Move.MoveAct>(); float tb = Time.time; while (ma && ma.Now != GE.Survival.Move.MoveAct.Act.None && Time.time - tb < 3f) yield return null; } // a climb still going would carry him on from here
+            for (int i = 0; i < 90 && !GSw.Contains(at.x, at.z); i++) { T.Player.Place(at, 0f); if (cb30) cb30.Health = 100f; yield return null; } // far away: the land under it has to come first
+            T.Player.Place(at, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg); if (cb30) { cb30.Warmth = 100f; } yield return Seconds(1.0f);
             for (int i = 0; i < 90; i++) { if (Aim30(cam, T.Player.transform.position + face * 20f + Vector3.up, 4f)) break; yield return null; }
             ZeroSw(); watchSw = true;
         }
