@@ -915,6 +915,18 @@ namespace GE.Survival.Terrain
             string s = ""; string[] n = { "to the knee", "knee to waist", "waist to chest", "over the chest" }; for (int c = 0; c < 4; c++) s += $"{n[c]} ({at[c]:0.00} m on): open {open[c]:0} m, of it {fast[c]:0} m at {ws.sweepMs:0.0} m/s or more; under ice {ice[c]:0} m | ";
             return s + $"deepest open {deepest:0.00} m; through lakes {still:0} m";
         }
+        // WATER-1 step B, a read-out: the river's own line from the wet point nearest to a world place, back and on down it, with the drawn level at each point (L = in a lake). rise = the most the level climbs downstream between two points
+        public string LineRound(Vector2 near, int back, int on, out float rise)
+        {
+            rise = 0f; if (net == null) return "no river net"; int k0 = NearestWetLine(near + SpawnM, out _); if (k0 < 0) return "no wet line"; string s = $"line {lineOf[k0]}:"; float was = GroundData.NoWater;
+            for (int k = Mathf.Max(0, k0 - back); k <= Mathf.Min(river.Length - 1, k0 + on); k++)
+            {
+                if (lineOf[k] != lineOf[k0]) continue; var m = river[k]; bool lake = false; foreach (var w in waters) if (w.Box.Contains(m) && Shape(w, m, out _) > 0.02f) { lake = true; break; }
+                float l = WaterLevelM(m.x, m.y, out _, out _, out _); if (l != GroundData.NoWater) { if (was != GroundData.NoWater) rise = Mathf.Max(rise, l - was); was = l; }
+                s += $" {(k == k0 ? "HERE " : "")}({m.x - SpawnM.x:0},{m.y - SpawnM.y:0}) {(l == GroundData.NoWater ? "dry" : l.ToString("0.00"))}{(lake ? "L" : "")}{(rFall[k] ? " fall" : rRapid[k] ? " rapid" : "")} slope {rSlope[k]:0.000};";
+            }
+            return s;
+        }
         /// <summary>The open running water nearest to a world place that is at least this deep mid-stream and flows at least this fast; false = none on this land</summary>
         public bool FindRiver(Vector2 near, float minDeep, float minFlow, out Vector2 at, out float deep)
         {
