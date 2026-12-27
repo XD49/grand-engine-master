@@ -155,6 +155,7 @@ namespace GE.Survival.FireScene
         public int FreshPoints { get; private set; }
         public NightSettings Settings => settings;
         // COLD-ZERO-1: the starter area's fixed weather: its wind and snowfall on the weather kind, its own air by day and night
+        float windAddLast; // WARMTH-SWING-1: the wind add this scene wrote last
         void MildWeather(SnowRig snow)
         {
             var m = settings.mild;
@@ -175,7 +176,7 @@ namespace GE.Survival.FireScene
             // a debug weather key (Alt) or a gate changed the kind: that weather's own snowfall, its wind as set, the area's air kept
             if (snow.Weather.Kind != kindNow) { snow.Weather.FallSet = -1f; return; }
             var p = snow.Settings.weather.Get(kindNow);
-            snow.Weather.WindAdd = windNow - (snow.Weather.WindMs - snow.Weather.WindAdd) + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f); // PLAY-FIX-1 (3), the Lead's grant: on the weather's wind as it is blended this frame (was p.windMs, the kind's own: through the 6 s blend from dusk's clear to the night's blizzard the open wind stood near -14 m/s)
+            snow.Weather.WindAdd = windAddLast = windNow - (snow.Weather.WindMs - windAddLast) + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f); /* WARMTH-SWING-1 (Lead's grant 12-28): the weather's wind BEFORE its add is its wind less the add this scene wrote last (the one its last step used). The add read back from the weather was wrong: the snow rig sets it to 0 after each step (StarterMild), so the wind stood one frame on the wanted wind and the next on the kind's own (blizzard 15 m/s) */ // PLAY-FIX-1 (3), the Lead's grant: on the weather's wind as it is blended this frame (was p.windMs, the kind's own: through the 6 s blend from dusk's clear to the night's blizzard the open wind stood near -14 m/s)
             snow.Weather.FallSet = kindNow == m.kind ? m.fallCmH : kindNow == settings.nightKind ? settings.nightFallCmH : 0f; // dusk: none
             if (one.Clock == null) { one.AirShiftC = m.dayAirC + ColdShiftC - p.airC; return; }
             // the air the rig will give (the weather's air + the clock's cooling) moved onto the area's own day/night air
