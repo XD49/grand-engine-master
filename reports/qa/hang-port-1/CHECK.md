@@ -2,6 +2,16 @@
 
 **HOLD, 27 December: do not take this mend onto the play branch.** Coder 6 reports the stand-still walks, by message. On seed 2 going out, 0.6 m to the side and sprinting, he stood still in 13 of 20 walks with the mend and 1 of 20 the old way, at (39.5, -105.2). By the Lead's order (park add 495) the mend now waits for the Lead. The logs are not pushed, so I have not checked these numbers. The mend walks all ran after the old-way ones, so the order of the runs may play a part. The cause is not known.
 
+**Added 28 December: the hold stays.** New numbers from Coder 6, again by message. The logs are not pushed, so I have not checked them. Park read to add 503.
+
+- **Seed 1, going in, 20 walks each way from a fresh load:** mend 10 stand still, 0 hang, 10 through. Old way 4 stand still, 4 hang, 12 through. Every stand is at (-19.2, -153.9).
+- **So standing still is not only the mend's.** The old way does it too, on the same spot, and the mend was at work in 0 frames in all 14 stands.
+- **"More often with the mend" is not proved by these counts.** 10 against 4 of 20 comes up by chance about 1 time in 10. The walks that did not go straight through are 10 against 8.
+- **The Lead's test is still not met.** By add 495 the mend stays out if it stands still more often from the same start. These counts lean that way.
+- **Seed 2:** 0 of 40 each way in turns, 1 of 80 each way from fresh loads. The 13 stands of the first order have not come back.
+- **The page must say why seed 1 gave 0 stands in 40 walks each way before (add 500) and 14 in 40 now.**
+- **With W held on he was away within 3 s, all 14 times.** How long a stand lasts decides how much the player would notice, and it is not measured yet.
+
 **PASS WITH NOTES for the hull's mouth. The hang there is gone in every walk that was run. It does not go on the play branch yet: the Lead's stand-still walks are still queued.**
 
 Checked at `53f9a9a6b` (code `7867422a0`), 27 December, park read to add 498. I read the page, the code change against `3c907c0f7`, the sum lines of the second mend's logs, and the test source for how a hang is counted. There are no pictures. I ran no Unity.
