@@ -1,0 +1,77 @@
+CW black start: this Play starts in the empty black scene; the world's scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity' is loaded after the black is drawn
+CW keys: dead at frame 1 (he lies False, the black up True)
+CW first start: the Play began in the empty black scene; 3 frames of black were drawn, then the world's scene came in after 13.5 s
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW-17 patrol: the swarm's map is round the crash again
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW rifle: the way in from where he wakes: 127 points, the first inside the hull is point 117; 1 lies tried; outside at the hull's mouth: True
+CW rifle: lying outside at the hull's mouth, in the light of a crash fire 5.4 m off, on a dark plate, a drop beam and its name over it, at (-18.6, 17.8, -153.6), 4.8 m from his hull place, 5.1 m from the hull fire; his hands are empty; 45 rounds in its magazine
+CWPROBE === WORLD-CW-11 (real pieces: hull fire in HULL_Nose (floor under it and the step to his place: 22 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 3 cm, HULL_Nose 22 cm, HULL_Tail 3 cm; his way out passes 1.25 m from the fire; the fire lies 6 cm below his feet; his shelter 0.93 (best in the nose 0.96); most level spot among the well sheltered 22 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 5.5 m from his place (the model's fire point 7, 5.3 m from the hull fire; turned -45 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid) worked, seed 1 ===  start 20:00; a night is 10 real minutes (one game hour = 50 s)
+CWPROBE   the wood rule in this world: burnSpeed 3, fuelLastsMul 3, a 1 cm piece lives 120 s x cm^1.6, flame until 15 % is left, 5000 kJ/kg; felt warmth near a fire 11 C per kW (soft cap 70), edge 2.4 + 0.74 x sqrt(kW) m
+CWPROBE   by that rule, one dry piece burning well: stick 2 cm x 0.7 m: 0.11 kg, starts at 3.0 kW, flames 4.5 game hours (0.4 of this night); branch 4 cm x 1 m: 0.63 kg, starts at 5.7 kW, flames 13.5 game hours (1.3 of this night); log 11 cm x 0.45 m: 2.14 kg, starts at 3.8 kW, flames 68.2 game hours (6.5 of this night); the wreck lath 1.8 cm x 1.1 m: 0.14 kg, starts at 4.6 kW, flames 3.8 game hours (0.4 of this night)
+CWPROBE   the hull spot: in HULL_Nose, 40.0 m from where he wakes; body shelter 0.78; the fire's place 1.3 m from him, flame shelter 0.96
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CWPROBE === ONE-WORLD-1 the first night as a gate (cw34), seed 1: the sleeper world's own start, the clock as the crash sets it ===
+CWPROBE   he wakes at 20:01, 1.3 m from the wake spot; warmth 100, health 100; the one player (new body) is up; the Watcher's gaze is up; the patrol part is there, the rifle in his hands
+CWPROBE   FORCED for this gate: the probe shoots the patrol for him inside 10 m (he does not aim or fire by himself here; the fight by real keys is the walk gate's and cw19's)
+CW first start: the black screen stayed 24.0 real s from the rig's first frame, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.59 kW)
+CW cursor: as the black lifts (the first start): the cursor is left as it is (the first start, the game has focus False, the test panel open False); it reads None now
+CW rifle beam: the first start, his camera 34.3 m from the rifle: the beam stands 14.0 m high (raised from 3.2 m over the ground between; its top 2 m in a clear line from his camera: True)
+CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (187 ms); counts: thin free 19948, wide free 19340, thin reach 19844, wide reach 19265, gap cells 1; pile cell thin 12729, wide 12729; grid from (-41.34, -172.06)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CW gaps: the last reading of this life, as the black lifts: the first start, 2.0 s after the scene loaded, him 38.7 m from his hull place: 0 cells more than the readings behind the black (24 in all). The rule is not read again in this life. His hull place (-23.34, 14.83, -154.06), the hull fire (-23.34, 14.77, -155.31), the pile (-27.05, 14.68, -149.97)
+CW first picture: the first start: ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 26.0; the fire beside him 22.59 kW
+CW keys: live again at frame 27 (he lies False, the black up False)
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+CWPROBE   the old test's boulder maze: 14 boulders taken out of the crash world
+CWPROBE   the way on foot from where he wakes to his place in the hull: 41.7 m (straight 38.7 m)
+CWPROBE   the route rule goes round the world's fixed things
+CWPROBE     a fixed thing 'stick' (0 kg): middle (7.8, -127.6), 1.0 x 0.2 m wide, top 0.1 m over the ground, 2.6 m from where he wakes; the way passes 2.41 m from its box, at way point 0 (6.9, -130.1)
+CWPROBE     a fixed thing 'stick' (0 kg): middle (7.8, -127.9), 0.4 x 0.6 m wide, top 0.1 m over the ground, 2.3 m from where he wakes; the way passes 1.98 m from its box, at way point 0 (6.9, -130.1)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (6.9, -127.1), 0.7 x 0.2 m wide, top 0.1 m over the ground, 3.0 m from where he wakes; the way passes 2.91 m from its box, at way point 0 (6.9, -130.1)
+CWPROBE     a fixed thing 'stick' (0 kg): middle (7.0, -127.2), 0.3 x 0.6 m wide, top 0.1 m over the ground, 2.9 m from where he wakes; the way passes 2.56 m from its box, at way point 0 (6.9, -130.1)
+CWPROBE     a fixed thing 'stick' (0 kg): middle (7.2, -127.2), 0.1 x 0.7 m wide, top 0.1 m over the ground, 2.8 m from where he wakes; the way passes 2.48 m from its box, at way point 0 (6.9, -130.1)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (6.7, -127.2), 0.2 x 0.7 m wide, top 0.1 m over the ground, 2.9 m from where he wakes; the way passes 2.54 m from its box, at way point 0 (6.9, -130.1)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (6.8, -127.3), 0.7 x 0.0 m wide, top 0.1 m over the ground, 2.7 m from where he wakes; the way passes 2.70 m from its box, at way point 0 (6.9, -130.1)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (6.7, -127.3), 0.0 x 0.7 m wide, top 0.1 m over the ground, 2.7 m from where he wakes; the way passes 2.37 m from its box, at way point 0 (6.9, -130.1)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (-11.5, -145.1), 0.6 x 0.1 m wide, top 0.2 m over the ground, 23.8 m from where he wakes; the way passes 1.60 m from its box, at way point 68 (-10.1, -146.3)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (-11.5, -145.0), 0.1 x 0.7 m wide, top 0.1 m over the ground, 23.8 m from where he wakes; the way passes 1.65 m from its box, at way point 69 (-10.3, -146.6)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (-11.7, -144.9), 0.7 x 0.1 m wide, top 0.1 m over the ground, 23.8 m from where he wakes; the way passes 1.78 m from its box, at way point 68 (-10.1, -146.3)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (-11.7, -144.9), 0.2 x 0.7 m wide, top 0.1 m over the ground, 23.9 m from where he wakes; the way passes 1.82 m from its box, at way point 69 (-10.3, -146.6)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (-11.8, -145.0), 0.6 x 0.2 m wide, top 0.2 m over the ground, 24.0 m from where he wakes; the way passes 1.81 m from its box, at way point 68 (-10.1, -146.3)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (-11.8, -145.1), 0.7 x 0.1 m wide, top 0.2 m over the ground, 24.1 m from where he wakes; the way passes 1.85 m from its box, at way point 68 (-10.1, -146.3)
+CWPROBE     a fixed thing 'stick' (0 kg): middle (-12.1, -145.3), 0.2 x 0.7 m wide, top 0.1 m over the ground, 24.4 m from where he wakes; the way passes 1.83 m from its box, at way point 70 (-10.6, -146.8)
+CWPROBE     a fixed thing 'stick' (0 kg): middle (-11.8, -145.2), 0.4 x 0.5 m wide, top 0.3 m over the ground, 24.1 m from where he wakes; the way passes 1.73 m from its box, at way point 69 (-10.3, -146.6)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (-23.3, -155.3), 1.0 x 0.3 m wide, top 0.3 m over the ground, 39.4 m from where he wakes; the way passes 0.25 m from its box, at way point 118 (-22.6, -155.1)
+CWPROBE     a fixed thing 'branch' (0 kg): middle (-23.3, -155.3), 1.0 x 0.3 m wide, top 0.3 m over the ground, 39.5 m from where he wakes; the way passes 0.25 m from its box, at way point 118 (-22.6, -155.1)
+CWPROBE     18 fixed things of the world within 3 m of the way (within 60 m of where he wakes)
+CWPROBE   20:29  he is at his place in the hull: 41.8 m on his own feet in 22 s, stuck 0 times; warmth 100 -> 100
+CWPROBE === ONE-WORLD-1 ten walks into the hull (-cwHull10), seed 1: the rifle handed to him, not out (-cwHullNoRifle) ===
+CWPROBE   walk 1 was the game's own first walk above (the night gate's walk, its side step after 2.5 s): stuck 0 times, of them on the wall 0; arrived True
+CWPROBE   20:58  walk 2 (sprint, FORCED: put back where he woke): arrived in 21 s; hangs 0, stands 0; stamina 100 -> 74
+CWPROBE   21:28  walk 3 (sprint, FORCED: put back where he woke): arrived in 22 s; hangs 0, stands 0; stamina 100 -> 75
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 21:30, 75 s after waking
+CWPROBE   the patrol: 3 came at 21:30
+CWPROBE   the patrol: one shot for him at 21:49 (1 so far, 2 left; rifle out False)
+CWPROBE   the patrol: one shot for him at 21:49 (2 so far, 1 left; rifle out False)
+CWPROBE   the patrol: one shot for him at 21:51 (3 so far, 0 left; rifle out False)
+CWPROBE   21:56  walk 4 (sprint, FORCED: put back where he woke): arrived in 21 s; hangs 0, stands 0; stamina 100 -> 75
+CWPROBE   22:25  walk 5 (sprint, FORCED: put back where he woke): arrived in 22 s; hangs 0, stands 0; stamina 100 -> 75
+CWPROBE   23:05  walk 6 (walk, FORCED: put back where he woke): arrived in 30 s; hangs 0, stands 0; stamina 100 -> 100
+CWPROBE   23:43  walk 7 (walk, FORCED: put back where he woke): arrived in 30 s; hangs 0, stands 0; stamina 100 -> 100
+CW-17 patrol: 0 still alive lose him and walk off at 00:00
+CWPROBE   00:22  walk 8 (walk, FORCED: put back where he woke): arrived in 30 s; hangs 0, stands 0; stamina 100 -> 91
+CWPROBE   01:01  walk 9 (walk, FORCED: put back where he woke): arrived in 30 s; hangs 0, stands 0; stamina 100 -> 77
+CWPROBE   01:39  walk 10 (walk, FORCED: put back where he woke): arrived in 30 s; hangs 0, stands 0; stamina 91 -> 72
+CWPROBE   ok   ten walks into the hull, he never hangs on the wall: hangs 0 (wanted 0)
+CWPROBE   ok   ten walks into the hull, he arrives every time: 10 of 10
+CWPROBE   not a check, for the reader (STAND-1 is Coder 6's): stands on his feet 0 in ten walks
+CWPROBE RESULT cwHull10 seed 1 no rifle: PASS; hangs 0, stands 0, arrived 10 of 10
+CWPROBE seed 1 done, exit 0

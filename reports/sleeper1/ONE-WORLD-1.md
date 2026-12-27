@@ -1367,3 +1367,38 @@ Seed 1 on the merge, batch (join16_*.txt, join16_exception_counts.txt: 0 in all 
 | sound | PASS, 20 ok |
 | gaps | PASS, 4 ok |
 | axe + the walk-off | PASS, 22 ok |
+
+## Join 17: HANG-PORT-1 (the free climb lets go of the snow bank at the hull's mouth), 12-27
+
+survival/hang-port-1 a5667cf8a (code 7867422a0), released by the Lead after CORE-F-1. Merge a8cb3b053. No clash. It brings two game files, Anim/Mix/FreeClimb/FreeClimber.cs and FreeClimberSlope.cs, and the author's page. Compile: 0 errors.
+Before it, 7651f2d35: a probe of my own, ten walks from where he wakes to his place in the hull (-cw34 -cwHull10, without the rifle -cwHullNoRifle; Editor/CwProbeHullWalks.cs). Check 7 of the night gate is not changed; its walk only gained a count of "on the wall".
+
+Owed lines on join 16 (the Checker, main 6b663d145): the night gate's red point there, (-21.2, -153.5), is the same as in joins 9 and 11, so CORE-F-1 did not bring it. Not run by me or by the author: setting down a new bench, digging the buried box out, a frame he is still setting down.
+
+Weak points:
+- Walks 2 to 10 of the probe are FORCED: he is put back where he woke. Only walk 1 is the game's own first walk.
+- The probe walks the way rule's line, sprinting or walking. It does not sprint in from the side, so it does not try Coder 6's STAND-1 place (-19.2, -153.9). Stands 0 here says nothing about that place.
+- A hang is told from a stand by the free climber's own OnWall inside the 3 s. If the climber is wrong about itself, so is the probe.
+- Putting him back does not refill stamina: walks 8 to 10 start at 100, 100 and 91 only because the walk before ended there. Printed per walk.
+- "Half with the rifle" is run as two runs of ten: ten with the rifle in his hands, ten without. So 20 walks, 10 sprinting and 10 walking.
+- One run of each, seed 1 only, batch, not a quiet round. No window run.
+
+The ten walks, seed 1 (hull10_before_the_mend_rifle_seed1_red_13_hangs.txt, join17_hull10_*.txt):
+| run | hangs | stands | arrived | time per walk |
+|---|---|---|---|---|
+| before the mend (743659fa7 + the probe), rifle in hand | 13, in 9 of 10 walks | 0 | 10 of 10 | 21 to 57 s |
+| with the mend, rifle in hand | 0 | 0 | 10 of 10 | sprint 21 to 22 s, walk 30 s |
+| with the mend, no rifle | 0 | 0 | 10 of 10 | sprint 21 to 22 s, walk 30 s |
+Before the mend the hangs were at (-20.4, -153.1), (-21.3/-21.4, -153.6), (-21.7, -153.6); each over 8 s with W held, freed only after the probe pressed D. With the mend none of the three places stops him. Sprint stamina 100 -> 75 in every sprint walk.
+
+Seed 1 on the merge, batch (join17_*.txt, join17_exception_counts.txt: 0 in all ten logs):
+| gate | result |
+|---|---|
+| night (cw34) | PASS, 7 ok; check 7 green: 42.9 m in 22 s, stuck 0 times |
+| the loader's gate (cw41) on today's file | PASS, 9 ok, band off (the run's tag still reads join10) |
+| first black | PASS, 4 ok |
+| death, restart, thaw, raid | PASS, 78 ok |
+| rifle | PASS, 20 ok |
+| sound | PASS, 20 ok |
+| gaps | PASS, 4 ok |
+| axe + the walk-off | PASS, 22 ok |
