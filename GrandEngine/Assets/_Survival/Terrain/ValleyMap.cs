@@ -922,7 +922,7 @@ namespace GE.Survival.Terrain
             for (int k = 0; k + 1 < river.Length; k++)
             {
                 var p = river[k] - SpawnM; float d2 = (p - near).sqrMagnitude; if (d2 >= best || rWet[k] <= 0.05f || rRav[k] >= 0.5f || rFall[k]) continue; var m = river[k];
-                float d = WaterLevelM(m.x, m.y, out _, out float iceM, out _) - HeightM(m.x, m.y); if (d < minDeep || iceM >= GroundData.MinWalkIce || Flow(p.x, p.y).magnitude < minFlow) continue; best = d2; at = p; deep = d;
+                float d = WaterLevelM(m.x, m.y, out _, out float iceM, out _) - HeightM(m.x, m.y); if (d < minDeep || iceM >= GroundData.MinWalkIce || Flow(p.x, p.y).magnitude < minFlow) continue; bool lake = false; foreach (var wt in waters) if (wt.Box.Contains(m) && Shape(wt, m, out _) > 0.02f) { lake = true; break; } if (lake) continue; best = d2; at = p; deep = d;
             }
             return best < float.MaxValue;
         }

@@ -256,7 +256,7 @@ namespace GE.Survival.FireScene
             Aim();
             if (InputOn) Keys();
             HotOutOfHands();
-            HoldInHands(); HandsLeftOutside(); SyncHold(); // FIRE2-HOLD: the twins first (a piece landed from the hold clears Held), then the bodies take it
+            WaterTick(dt); HoldInHands(); HandsLeftOutside(); SyncHold(); // FIRE2-HOLD: the twins first (a piece landed from the hold clears Held), then the bodies take it
             bodies?.Sync();
             float handKg = DragKg; foreach (var h in Hands) handKg += h.Kg + h.S[0].Water * h.S.Length;
             one.Valley.Player.SetLoad(this, handKg);
@@ -346,6 +346,7 @@ namespace GE.Survival.FireScene
         public bool CanTake(WoodPiece p, out string why)
         {
             why = ""; if (p == null) { why = "nothing under the crosshair in reach"; return false; }
+            if (one.Valley.Player && one.Valley.Player.Swimming) { why = "not while swimming"; return false; } // WATER-1 step B
             if (Dragged != null) { why = $"dragging the {Dragged.Name}: F lets it go"; return false; }
             if (HotRefused(p, out why)) return false;
             if (Live != null && !ArmOk(Live)) { why = $"the hands hold the {Live.Name}: Q sets it down"; return false; }

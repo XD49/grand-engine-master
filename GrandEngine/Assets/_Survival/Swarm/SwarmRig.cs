@@ -136,7 +136,7 @@ namespace GE.Survival.Swarm
                 Vector3 p;
                 if (shape == Shape.Line) p = at + side * ((i - (n - 1) * 0.5f) * a * 1.15f) + toward * Random.Range(-0.25f, 0.25f);
                 else { float r = a * 0.62f * Mathf.Sqrt(i), ang = i * 2.39996f; p = at + side * (Mathf.Cos(ang) * r) + toward * (Mathf.Sin(ang) * r); }
-                if (Host != null && Host.Ground != null) { if (!Host.Ground.Contains(p.x, p.z)) continue; p.y = Host.Ground.SurfaceHeight(p.x, p.z); }
+                if (Host != null && Host.Ground != null) { if (!Host.Ground.Contains(p.x, p.z) || TooWet(Host.Ground, p.x, p.z)) continue; p.y = Host.Ground.SurfaceHeight(p.x, p.z); }
                 int k = Spawn(p, yw); if (k < 0) break; speed[k] = sp * Random.Range(0.97f, 1.03f); made++;
                 float lat = Vector3.Dot(p - at, side); // where it stands across the group
                 Lane[k] = shape == Shape.Line ? Mathf.Clamp(lat / Mathf.Max(0.5f, (n - 1) * 0.5f * a * 1.15f), -1f, 1f) * gm
@@ -185,7 +185,7 @@ namespace GE.Survival.Swarm
                 for (int x = x0; x <= x1; x++)
                 {
                     float wx = fo.x + (x + 0.5f) * fc, wz = fo.y + (z + 0.5f) * fc; int c = z * fnx + x;
-                    bool on = g.Contains(wx, wz) && (Blocked == null || !Blocked(wx, wz));
+                    bool on = g.Contains(wx, wz) && !TooWet(g, wx, wz) && (Blocked == null || !Blocked(wx, wz));
                     open[c] = (byte)(on ? 1 : 0); hgt[c] = on ? g.SurfaceHeight(wx, wz) : 0f;
                 }
             if (main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); }
@@ -442,7 +442,7 @@ namespace GE.Survival.Swarm
             var me = Host.Player ? Host.Player.transform.position : Target;
             if (FollowPlayer && Host.Player) Target = me;
             if (S.walkSpeed && WalkMs <= 0f && Host.Player) ReadWalk();
-            if (S.snowSlows) SnowShares(g);
+            Drowned(g); if (S.snowSlows) SnowShares(g);
             if (BreakCells.Version != wallsSeen || settings.climbWallM != wallsClimbM) Walls();
             Keep(main, Target);
             Chasers = 0; for (int k = 0; k < Count; k++) if (alive[k] != 0 && Doing[k] == Mode.Chase) Chasers++;
@@ -619,6 +619,15 @@ namespace GE.Survival.Swarm
             }
         }
         public float SnowShareOf(int k) => snowK[k];
+        // WATER-1 step B: a small machine in open water deeper than smallDiesM goes dark (a quarter of them a frame)
+        int wetNext; public int WentDark;
+        void Drowned(GroundData g)
+        {
+            if (!(g is IWaterGround wg) || Count == 0) return; float dies = WaterSettings.Live.smallDiesM; int each = Mathf.Max(1, Count / 4 + 1);
+            for (int i = 0; i < each; i++) { int k = wetNext = (wetNext + 1) % Count; if (alive[k] == 0 || pileOf[k] != null) continue; if (wg.WaterDepth(Pos[k].x, Pos[k].z) <= dies) continue; WentDark++; Kill(k); }
+        }
+        /// <summary>Open water a small machine will not walk into (closed on its map, no spawn)</summary>
+        public static bool TooWet(GroundData g, float x, float z) => g is IWaterGround w && g.Contains(x, z) && w.WaterDepth(x, z) > WaterSettings.Live.smallDiesM * 0.7f;
         // SWARM-2 stuck fix (the real cause, gate 12-20): he stands against a sleeper's block (or a rock face) and his own cell reads
         // closed (its centre inside the block's margin); a flow seeded in a closed cell spreads nowhere, so every chaser out of
         // straight-line reach stood still. Seed it from the nearest open cell instead.
@@ -928,10 +937,13 @@ namespace GE.Survival.Swarm
                 dPos[i] = at; dVel[i] = baseVel + Random.insideUnitSphere * spread + Vector3.up * Random.Range(0.5f, 2.5f); dT[i] = 0f; dSpin[i] = Random.insideUnitSphere * 720f;
             }
         }
+        /// <summary>The newest corpse (gates): where it is, how long it has lain; false = none lies</summary>
+        public bool LastCorpse(out Vector3 at, out float s) { at = default; s = 0f; if (corpseN == 0) return false; int i = (corpseNext + MaxCorpse - 1) % MaxCorpse; at = cPos[i]; s = cT[i]; return s <= settings.corpseS; }
         void Dead(float dt)
         {
             var g = Host.Ground;
-            for (int i = 0; i < corpseN; i++) cT[i] += dt;
+            var wg = g as IWaterGround; var ws = WaterSettings.Live; var S = settings;
+            for (int i = 0; i < corpseN; i++) { cT[i] += dt; if (wg != null && cT[i] <= S.corpseS) { if (WaterCarry.Step(wg, g.SurfaceHeight, ref cPos[i], 0.4f, ws.bodyFlow, true, dt) != WaterCarry.State.Dry) cPos[i].y -= BellyM * 0.6f; } } // WATER-1 step B: it floats low
             for (int i = 0; i < debrisN; i++)
             {
                 if (dT[i] > 3f) continue; dT[i] += dt; dVel[i] += Vector3.down * 9.8f * dt; var p = dPos[i] + dVel[i] * dt;

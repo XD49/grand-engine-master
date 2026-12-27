@@ -38,6 +38,10 @@ namespace GE.Survival.Core
 
         [Header("What he carries (step B)")]
         [Tooltip("water.let_go_s: at the chest with wood or a core he stops; pushing on this long lets it go, s")] [Range(0f, 5f)] public float letGoS = 0.7f;
+        [Tooltip("water.body_flow: dead bodies and dead small machines move at this share of the flow (they float where it is deeper than 0.4 m)")] [Range(0f, 1f)] public float bodyFlow = 0.7f;
+        [Tooltip("water.loot_flow: loot that floats (wood, reeds, cloth, clothes)")] [Range(0f, 1f)] public float lootFlow = 0.9f;
+        [Tooltip("water.heavy_flow: heavy loot (metal, stone, magazines, tins) rolls along the bed at this share of the flow")] [Range(0f, 1f)] public float heavyFlow = 0.2f;
+        [Tooltip("water.small_dies_m: a small machine in open water deeper than this goes dark, m")] [Range(0.05f, 2f)] public float smallDiesM = 0.3f;
         [Tooltip("water.log_flow: a floating log or core moves at this share of the flow")] [Range(0f, 1f)] public float logFlow = 0.9f;
 
         // ICE-CRACK-1: all stand-ins, no row on the sheet yet. Ice under 5 cm is open water (GroundData.MinWalkIce); a shore's ice is 7.5 cm

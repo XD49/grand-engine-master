@@ -44,7 +44,7 @@ namespace GE.Survival.Loop
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
             if (!startGiven) { startGiven = true; GiveMatches(settings.startMatches); } // CAMP-ANYWHERE-1: the start kit's matches, in the pack
-            rig.Matches = Inv.CountOf(Match); Flare();
+            rig.Matches = Inv.CountOf(Match); Flare(); BundlesInWater();
             if (!items) items = FindAnyObjectByType<ItemsRig>();
             rig.InputOn = false; // F is ours; the rest of its keys are read below
             Life();
@@ -113,6 +113,7 @@ namespace GE.Survival.Loop
         public void TapF()
         {
             // F-TAKE-ONLY (director 12-19): F never lets go of, sets down or throws what is held; Q alone does (a dragged tree: Q)
+            if (one.Valley.Player && one.Valley.Player.Swimming) { NothingThere("not while swimming"); return; } // WATER-1 step B: his hands are at the stroke
             if (rig.Dragged != null) { NothingThere("Q lets the tree go"); return; }
             // LOOP-E first: setting the bench ghost, the bench looked at, a dropped bundle, an edge rock
             if (craft)
@@ -426,12 +427,23 @@ namespace GE.Survival.Loop
         // ---------------- LOOP-E: the bundle a death leaves (the axe, flakes, cobbles, reeds...) ----------------
         public sealed class Bundle { public Transform Go; public List<object> Things; }
         public readonly List<Bundle> Bundles = new List<Bundle>();
-        void MakeBundle(Vector3 at, List<object> things)
+        public Bundle MakeBundle(Vector3 at, List<object> things)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "Dropped bundle (LOOP-E)"; Destroy(g.GetComponent<Collider>());
             g.transform.position = at + Vector3.up * 0.12f; g.transform.localScale = new Vector3(0.4f, 0.24f, 0.3f); g.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
             var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "bundle (grey)" }; m.SetColor("_BaseColor", new Color(0.22f, 0.22f, 0.24f)); g.GetComponent<MeshRenderer>().sharedMaterial = m;
-            Bundles.Add(new Bundle { Go = g.transform, Things = things });
+            var made = new Bundle { Go = g.transform, Things = things }; Bundles.Add(made); return made;
+        }
+        // WATER-1 step B: a dropped bundle in open water. It floats only if everything in it floats; else it lies on the bed and rolls
+        void BundlesInWater()
+        {
+            if (Bundles.Count == 0 || !(one.Valley.Ground is GE.Survival.Core.IWaterGround w)) return; var ws = GE.Survival.Core.WaterSettings.Live;
+            foreach (var b in Bundles)
+            {
+                if (!b.Go) continue; bool light = b.Things.Count > 0; foreach (var t in b.Things) if (!GE.Survival.Core.WaterCarry.Floats(t.ToString())) { light = false; break; }
+                var at = b.Go.position; var s = GE.Survival.Core.WaterCarry.Step(w, one.Valley.Ground.SurfaceHeight, ref at, 0.12f, light ? ws.lootFlow : ws.heavyFlow, light, Time.deltaTime);
+                if (s != GE.Survival.Core.WaterCarry.State.Dry) b.Go.position = at + Vector3.up * (light ? 0f : 0.12f);
+            }
         }
         public bool BundleAimed(out Bundle b)
         {

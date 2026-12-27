@@ -521,10 +521,11 @@ namespace GE.Survival.Swarm
         public const string MachineScrap = "machine_scrap"; // never "scrap": that is the frozen soldiers' cloth (ItemTable, Camp/FrozenDead), which the bench makes clothes of
         void Scraps(Vector3 me)
         {
-            float r2 = settings.scrapTakeM * settings.scrapTakeM;
+            float r2 = settings.scrapTakeM * settings.scrapTakeM; var wg = rig.Host.Ground as IWaterGround; bool swims = rig.Host.Player && rig.Host.Player.Swimming; // WATER-1 step B: metal lies on the bed, and rolls
             for (int i = scraps.Count - 1; i >= 0; i--)
             {
                 var s = scraps[i]; if (!s) { scraps.RemoveAt(i); continue; }
+                if (wg != null) { var at = s.transform.position; if (WaterCarry.Step(wg, rig.Host.Ground.SurfaceHeight, ref at, 0.05f, WaterSettings.Live.heavyFlow, false, Time.deltaTime) != WaterCarry.State.Dry) s.transform.position = at + Vector3.up * 0.05f; if (swims) continue; }
                 var d = s.transform.position - me; d.y = 0f; if (d.sqrMagnitude > r2) continue;
                 if (!inv || inv.Inv == null || inv.Inv.Add(MachineScrap, MachineScrap) < 0) { if (fire) fire.Say("no room in the pack for the machine scrap", 1f); continue; }
                 Sfx.Play("stone_clack", s.transform.position, 0.6f, 1.4f); if (fire) fire.Say("machine scrap", 1.5f);
