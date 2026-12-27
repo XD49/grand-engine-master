@@ -62,9 +62,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say("  FORCED until part 9: the water stands still but where a line names a flow"); FlowB(Vector2.zero);
 
             // ===== 1. wet =====
-            var dry = lakeB + toBank * (bank + 2f); yield return PutSw(cam, dry, -toBank); w.Wet = 0f; float under = 0f, atKnee = -1f; int past = 0; float deep0 = ws.wetFrom * h;
-            yield return UntilSw(cam, () => -toBank, 15f, () => { if (atKnee < 0f) { GSw.WaterLevel(pl.position.x, pl.position.z, out float top); if (top - pl.position.y <= deep0) under = Mathf.Max(under, w.Wet); else if (++past == 2) atKnee = w.Wet; } return w.Swimming; });
-            Say($"  1: walked in from the bank: wet {under:0.00} at the most below the knee, {atKnee:0.00} two frames after his legs were deeper than that"); Check22(atKnee > 0.99f && under < 0.99f, "1: past the knee he is soaked at once, below it not yet");
+            var dry = lakeB + toBank * (bank + 2f); yield return PutSw(cam, dry, -toBank); w.Wet = 0f; float under = 0f, atKnee = -1f, feetAt = 0f; int past = 0; float deep0 = ws.wetFrom * h;
+            yield return UntilSw(cam, () => -toBank, 15f, () => { if (atKnee < 0f) { GSw.WaterLevel(pl.position.x, pl.position.z, out float top); float feet = top - pl.position.y; if (w.WaterHere <= deep0) under = Mathf.Max(under, w.Wet); else { if (past == 0) feetAt = feet; if (++past == 3) atKnee = w.Wet; } } return w.Swimming; });
+            Say($"  1: walked in from the bank: wet {under:0.00} at the most below the knee, {atKnee:0.00} two frames after the water at his place was deeper than that (his feet were {feetAt:0.00} m under its surface then, the limit is {deep0:0.00} m)"); Check22(atKnee > 0.99f && under < 0.99f, "1: past the knee he is soaked at once, below it not yet");
 
             // ===== 2. strength =====
             yield return PutSw(cam, lakeB, toEdge); body.Stamina = 100f; yield return null; float s0 = body.Stamina, t0 = Time.time; yield return Seconds(10f); float still = (s0 - body.Stamina) / (Time.time - t0);
