@@ -15,6 +15,8 @@ This round (the Lead's mend order): the sledge, a building frame and the buried 
 - With a branch in his hands, the fire lies in the same aim as the bench. Both count, so that case does not show the bench alone. The case with empty hands does.
 - The frame has the same fire beside it. So the gate also asks the frame by itself, and it claims the crosshair.
 - A thing whose F would only be refused (a full sledge, a slot the piece does not fit) does not keep F from the core.
+- **Not run: setting down a new bench.** Both bench cases use an outline that already stands there. By reading, F belongs to the bench he is setting down, wherever he looks.
+- Not run: digging the buried box out (the gate's box was already clear; only opening it was run), and a frame he is still setting down.
 - Not run: a full pack ("no room in the pack"), then the turn to the core. By reading, that hold counts as used too, as the Lead accepted.
 - Not run on the newest play branch. A trial merge with its tip fe0738cc4 (27 Dec) clashes only in Editor/CwProbe.cs. CrashWatchPatrol.cs is changed on both sides and merges by itself. Please run -cwCoreF once in batch on the merged commit.
 - The life gate's own time limit is 2000 s. I raised it to 3000 s for these runs only; that is not in the branch.
@@ -25,7 +27,7 @@ This round (the Lead's mend order): the sledge, a building frame and the buried 
 - The core has F when the crosshair is on the core. It also has F when nothing else he can take is under the crosshair and the core is within the old 2.8 m and 22 degrees.
 - If the crosshair is on both the core and another thing, the core wins.
 - A dip keeps F until he lets go or turns to the core. Without this, a stick that caught fire lost F to the core in the middle of the dip.
-- A hold that already did something needs a new press. So a used hold never takes the core. A press that fills a frame counts.
+- A hold that already did something needs a new press. So a used hold never takes the core. A press on a frame counts, also when the frame refuses the piece.
 - The rifle within reach still comes first. Prompt order and the 1.2 s hold are unchanged.
 
 ## The rule is general now
