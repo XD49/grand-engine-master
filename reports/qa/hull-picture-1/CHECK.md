@@ -1,4 +1,47 @@
-# Check: HULL-PICTURE-1, why the picture at his hull place is bad, and a proposed camera mend (Coder 5)
+# Check: HULL-PICTURE-1, the aim run and the page for a director's card (Coder 5)
+
+**The aim run: PASS WITH NOTES. Its table matches the logs. The card page: SEND BACK for its words; no new run is needed.**
+
+Checked at `4984d4180` (`survival/look-through-h3`), 28 December, park read to add 514. I recounted all 192 measures in the eight outputs, read the probe and the gun's code, and opened all seven card pictures. I ran no Unity.
+
+**The card page**
+
+1. **It leaves out that the camera now also loses the aim.** With it the crosshair is on his own body, or the round lands more than 0.3 m from the crosshair point, in 5 of 32 turns: seed 2 at 0, 45, 180 and 225, seed 4 at 45. With the proposed camera it is 9 of 32: seed 1 at 315, seed 2 at 270 and 315, seed 3 at 90 and 270, seed 4 at 90, 135, 270 and 315. The card gives neither number.
+2. **"One turn turns bad that is good now" (seed 2 at 45) is true of the picture only.** With the camera now, all four measures of that turn have the crosshair on his own body. With the proposed camera all four agree with the round.
+3. **"He is whole" is wrong for seed 1 at 0 and seed 3 at 135.** Both pictures cut him off at the thighs or hips.
+4. **"Now: only the rifle and a wall" is too harsh for seed 1 at 0.** The open doorway, the floor and the firelight are in the left picture too.
+5. **What is forced is not on the stills.** The rifle and the aiming are forced by the gate. The card says "aiming, rifle in his hands" and not that they are forced. The stills carry no words at all, not even "now" and "proposed".
+6. **No crosshair is drawn in the stills.** Points 2 and 3 of the card send the reader to a picture to see where the crosshair is. It needs a mark, or a line saying that it is the middle of the picture.
+
+**The aim page**
+
+7. **"The aim is lost" and "he cannot aim" are wider than the run.** I went through the other 8 of the 20 measures in the looking-down pose. In all 8 the round lands on the crosshair point (0.00 m), on the snow bank or the hull wall, 2.6 to 4.5 m from the camera.
+   - What the run shows: in 12 of 20 the crosshair is on his own body, and in none of the 20 is it on anything farther than 4.5 m. Looking up from the pose was not run.
+   - For seed 4 at 315 the card says "his own body or the floor at his feet". The log says his body in three measures and the snow bank, 4.18 m from the camera, in one.
+8. **The table's two columns hide the sum.** A shot at his own body often counts as "round on the point". Measures with either fault are 14 of 128 now and 25 of 128 proposed, not 14 against 18.
+9. **Two misses are not named.** Now: seed 2 at 225, level view, the crosshair goes out to the sky and the round stops 61 and 81 m short of its point; the page says "up to 31 m". Proposed: seed 1 at 315, aiming, on his own body with the pose only 0.33 in.
+10. **The third kind of miss is not on the card.** Seed 3 at 270, right shoulder: the round is 0.5 to 2.8 m off in all four measures. The aim page has it.
+
+**Holds up**
+
+- Every number in the hull table, and the counts of boards on open ground. All boards set there are hit.
+- The sky lines on open ground end 2.6 m apart, as the page says.
+- The left shoulder comes in 10 turns, and 2 of them miss.
+- The camera file "now" is the same at `fe0738cc4` and `108674581`. The gun's file is the same in all of them.
+- The gun's own rule does not know "body keep-out" as his (`LoopGun.cs`, `Mine`). The fault shows with both cameras.
+- The main page's three mended places say what my last check asked for.
+
+**Not proved:** a fired round, the rifle's cone, aiming by mouse, turning the view while the camera changes, the walk through the mouth, climbing, the cost.
+
+**For the Lead**
+
+- The "body keep-out" fault is in the first play. With the camera now, he can aim at his own body in the hull on seed 2 at 45 and seed 4 at 45 degrees. It needs an owner, and your word on before or after the first play. What a real round does there was not fired.
+
+---
+
+## Older check
+
+### Check: HULL-PICTURE-1, why the picture at his hull place is bad, and a proposed camera mend (Coder 5)
 
 **PASS WITH NOTES as a proposal. The red turns match all twelve logs, and the gain is far larger than the run-to-run noise. It is not ready to merge: aiming was not run, and the aim claim for the new pose does not fit the log.**
 
