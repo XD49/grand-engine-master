@@ -17,10 +17,10 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static partial class CwProbe
     {
         static bool Cw34 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw34") >= 0;
-        static bool walk34Ok; static int walkStuck34, locks34, founds34, lost34; static string gaze34Log = ""; static GazeRig gaze34; static float start34Hour = -1f; static string start34Face = "";
+        static bool walk34Ok; static int walkHangs34; static int walkStuck34, locks34, founds34, lost34; static string gaze34Log = ""; static GazeRig gaze34; static float start34Hour = -1f; static string start34Face = "";
         static IEnumerator Walk34(CrashWatchRig r, Vector3 goal, float yawAtEnd)
         {
-            walk34Ok = false; walkStuck34 = 0; locks34 = founds34 = lost34 = 0; gaze34Log = "";
+            walk34Ok = false; walkStuck34 = 0; walkHangs34 = 0; bool wall34 = false; locks34 = founds34 = lost34 = 0; gaze34Log = "";
             { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig) && Time.time - t < 60f) yield return null; }
             { float t = Time.time; gaze34 = GazeRig.I; while ((gaze34 == null || !gaze34.Ready) && Time.time - t < 60f) { gaze34 = GazeRig.I; yield return null; } }
             var pl = O.Valley.Player.transform; var cb = Object.FindAnyObjectByType<ColdBody>(); var pat = CrashWatchPatrol.I;
@@ -46,7 +46,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var aim = goal; if (way != null) { while (k < way.Count && Flat(way[k] - me).magnitude < 0.4f) k++; if (k < way.Count && dg > 1.3f) aim = way[k]; }
                 var dd = Flat(aim - me); if (T.Camera && dd.magnitude > 0.05f) { T.Camera.Yaw = Mathf.Atan2(dd.x, dd.z) * Mathf.Rad2Deg; T.Camera.Pitch = 12f; }
                 In5.Hold(Key.W, true); In5.Hold(Key.LeftShift, dg > 1.5f); In5.Hold(Key.D, Time.time < sideUntil);
-                if (Time.time - progT > 2.5f) { if (Flat(me - progAt).magnitude < 0.3f) { stuck++; walkStuck34++; sideUntil = Time.time + 0.9f; if (way != null && k < way.Count - 1) k++; Say($"  {O.Clock.Face}  he is STUCK on the way to the hull at ({me.x:0.0}, {me.z:0.0}), {dg:0.0} m to go; {Why34(pl, aim)}"); } progT = Time.time; progAt = me; }
+                { var fr34 = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Free : null; if (fr34 && fr34.OnWall) wall34 = true; } if (Time.time - progT > 2.5f) { if (Flat(me - progAt).magnitude < 0.3f) { stuck++; walkStuck34++; if (wall34) walkHangs34++; sideUntil = Time.time + 0.9f; if (way != null && k < way.Count - 1) k++; Say($"  {O.Clock.Face}  he is STUCK on the way to the hull at ({me.x:0.0}, {me.z:0.0}), {dg:0.0} m to go; {Why34(pl, aim)}"); } progT = Time.time; progAt = me; wall34 = false; }
                 In5.Tick(); yield return null;
             }
             In5.Hold(Key.W, false); In5.Hold(Key.LeftShift, false); In5.Hold(Key.D, false); In5.Tick(); yield return null; In5.End();
