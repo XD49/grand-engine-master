@@ -1,10 +1,12 @@
 # SHEET-LOAD-1: the game reads the balance sheet
 
-Branch `survival/sheet-load-1`, with the play branch joined in at 321f8f238. All runs are bot gates on seed 1. Nobody has played it.
+Branch `survival/sheet-load-1`, with the play branch joined in at 395e1f927. All runs are bot gates on seed 1. Nobody has played it.
 
-**Every gate asked for passes on this join.** The hold on the merge is the Lead's. Coder 3 names 321f8f238 as the settled commit, passed by the Checker. One more small merge is to follow, with two mends in `CrashWatchRestart.cs` and `CrashWatchPatrol.cs`. The loader has hooks in the second file, so join that merge and run cw41 again.
+**The loader's own gates pass. The night gate cw34 is now red on some runs, on purpose.** It has a new check 7, which counts sticks on the first walk into the hull. He sticks there with and without the loader (nine walks, below). Coder 6 is mending the climb that causes it.
 
-| Gate, on 321f8f238 | Result |
+The play branch has since moved to 4ec04a121 (three files, none with a loader hook in them). **This branch is not joined with that.** Coder 3's side branch 343d49fe9 is, but with the loader as it was at 57c64e8d6: check 7 is newer than that.
+
+| Gate, on 395e1f927 | Result |
 |---|---|
 | cw41, today's file | PASS, 101 numbers read back, 0 written, 21 of 21 results |
 | cw41, file off | PASS, all 101 values the same as with the file |
@@ -12,11 +14,30 @@ Branch `survival/sheet-load-1`, with the play branch joined in at 321f8f238. All
 | cw41, all 101 numbers changed, a death and a restart | PASS, 101 read back in both worlds |
 | cw41, a bad file, last good file in use | PASS |
 | cw22 / cw29 / cw31 | PASS, 32 / 22 / 16 checks ok |
-| cw34, the full night to 07:12 | PASS, stuck 0 times on the wood trips, 2 times on the first walk into the hull |
+| cw34, the full night to 07:12, before check 7 | PASS, stuck 0 times on the wood trips, 3 times on the first walk |
+| cw34, the full night to 07:12, with check 7 | **1 FAILED: check 7**, stuck once on the first walk. Checks 1 to 6 ok, 0 sticks on the wood trips |
 
-No exceptions in any of the nine runs. The five cw41 facts files are the same, line for line, as on the join before (55bfdd8e6).
+No exceptions in any run. The five cw41 facts files are the same, line for line, as on the join before (321f8f238).
 
 The join had one clash, in the test file `CwProbe.cs`: both sides added a gate to the same line. Both are kept.
+
+## The first walk into the hull
+
+One build (395e1f927), one folder, the same settings. Each walk stops when he is at his place.
+
+| Build | Times stuck, three walks |
+|---|---|
+| The loader and today's file | 1, 1, 0 |
+| The loader, file switched off | 0, 2, 1 |
+| The play build alone, none of my code | 0, 0, 1 |
+
+- **He sticks there without the loader too.** An older night of Coder 3's, before the loader, stuck at the same spot.
+- Three walks each are too few to say if the loader makes it a little more frequent. The Lead stopped the count, because the cause is found.
+- **The cause is the climb** (Coder 6). At all six sticks the free climb was on, its note was "no hold that way", and he touched the snow bank `COL_BERM_Wedge_Nose_Open`. Nothing stood in his way.
+- There are two places on that bank: near (-21.3, -153.6) and near (-20.4, -153.1). He frees himself, but the gate also presses D for him.
+- **How to read a red cw34 on seed 1:** check 7 alone, at one of these places, is this known fault.
+- I have seen check 7 fail. I have not seen it say ok, because the one full night with it had a stick.
+- The lines are in `runs/hull_walks_395e1f927.txt`.
 
 ## Weak points first
 
@@ -39,7 +60,7 @@ The join had one clash, in the test file `CwProbe.cs`: both sides added a gate t
 
 ## He dies and the world starts again
 
-A death loads the scene again. The loader then puts the old numbers back, starts again and writes the file's numbers a second time. Run on 0b3b40d4e, 55bfdd8e6 and 321f8f238, with the same results.
+A death loads the scene again. The loader then puts the old numbers back, starts again and writes the file's numbers a second time. Run on 0b3b40d4e, 55bfdd8e6, 321f8f238 and 395e1f927, with the same results.
 
 | File | First world | After the death |
 |---|---|---|
@@ -53,7 +74,7 @@ A death loads the scene again. The loader then puts the old numbers back, starts
 
 ## The night gate cw34: the stick at the wood pile is gone
 
-On 55bfdd8e6 and 321f8f238 he is stuck 0 times on the wood trips. Coder 3 closed the narrow gap at the hull nose. **The first walk into the hull is not counted in that 0:** on 321f8f238 he stuck 2 times there, at (-20.4, -153.1) and (-21.3, -153.6). He freed himself and was at his place after 28 s. I did not run that night without the loader. The rest of this part is the older history.
+On 55bfdd8e6, 321f8f238 and 395e1f927 he is stuck 0 times on the wood trips. Coder 3 closed the narrow gap at the hull nose. The first walk into the hull is a different stick (above). The rest of this part is the older history.
 
 The nights below are on e355da9f3, all in the same folder with the same settings. All eight nights ran to 07:12.
 
@@ -150,5 +171,6 @@ The real file was never changed. Each test used its own copy of the file.
 - New: `CrashWatch/CrashWatchSheet.cs` (the loader and the panel), `CrashWatch/Editor/CwProbeSheet.cs` (the gate).
 - Small hooks in: `CrashWatchRig`, `CrashWatchPatrol`, `CrashWatchMags`, `CrashWatchPanel`, `CrashWatchSettings`, `CrashWatchSleepers`, `NightScene`, `RaidClock`, `SwarmBreaker`, `SwarmRig`, `SwarmSleeper`.
 - The test panel's "back to defaults" button puts the sheet's numbers back in afterwards.
+- Test only, `CwProbeNight.cs`: cw34 has check 7, the first walk into the hull.
 - Test only, `CwProbe.cs`: a stuck bot says what it touches, and the gate switches the play log off, because the log pauses the game when another window is clicked.
-- Results: `facts41sheet_*.txt` for today, off, die40, dieall and lastgood are on 321f8f238. hp40, all and badnolast are on e355da9f3; the two bite files and `noon_refused` on 1f88dd04e. `older/` has today's file on 0b3b40d4e. `runs/` has the full gate logs. `cw34_seed1_*.txt` are the two red nights on 1f88dd04e. `gates.txt` and `cw30_runs.txt` have one line per run.
+- Results: `facts41sheet_*.txt` for today, off, die40, dieall and lastgood are on 395e1f927. hp40, all and badnolast are on e355da9f3; the two bite files and `noon_refused` on 1f88dd04e. `older/` has today's file on 0b3b40d4e. `runs/` has the full gate logs. `cw34_seed1_*.txt` are the two red nights on 1f88dd04e. `gates.txt` and `cw30_runs.txt` have one line per run.
