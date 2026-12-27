@@ -27,7 +27,7 @@ namespace GE.Survival.FireScene.Build
         public LeanTo.Why LastWhy { get; private set; } = LeanTo.Why.Fits;
         public int Fills, Refusals, Collapsed, BurntOut;
         public static readonly List<BuildRig> All = new List<BuildRig>();
-        OneRig one; int world = -1;
+        OneRig one; int world = -1; bool keysOn;
         Transform root; Mesh cyl; Material ghostMat; MaterialPropertyBlock mpb;
         readonly List<Renderer> pool = new List<Renderer>(); int used;
         static readonly int TintId = Shader.PropertyToID("_Tint");
@@ -43,13 +43,21 @@ namespace GE.Survival.FireScene.Build
         void OnDisable() => All.Remove(this);
         void Start()
         {
+            if (!GE.Survival.Core.FKey.CrossHas.Contains(OnCross)) GE.Survival.Core.FKey.CrossHas.Add(OnCross);
             one = Object.FindAnyObjectByType<OneRig>();
             root = new GameObject("Build ghosts").transform; root.SetParent(transform, false);
             var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cyl = Instantiate(c.GetComponent<MeshFilter>().sharedMesh); Destroy(c);
             var col = new Color[cyl.vertexCount]; for (int k = 0; k < col.Length; k++) col[k] = Color.white; cyl.colors = col;
             var sh = Shader.Find("GE/Survival/Ghost"); ghostMat = new Material(sh ? sh : Shader.Find("Universal Render Pipeline/Unlit")); mpb = new MaterialPropertyBlock();
         }
-        void OnDestroy() { if (ghostMat) Destroy(ghostMat); if (cyl) Destroy(cyl); }
+        // CORE-F-1c: a frame he is placing, or the slot under the crosshair that the piece in his hand fits: F is the frame's, not the core's
+        bool OnCross(Ray ray, float pad)
+        {
+            if (!Ok || !keysOn) return false; if (Preview != null) return true;
+            var s = Target.s; if (s == null || !s.Open || !Hands.Offered(out var w) || Target.lt.Check(s, w) != LeanTo.Why.Fits) return false;
+            return GE.Survival.Core.FKey.Passes(ray, Closest(ray, s.A, s.B), 0.1f + pad);
+        }
+        void OnDestroy() { GE.Survival.Core.FKey.CrossHas.Remove(OnCross); if (ghostMat) Destroy(ghostMat); if (cyl) Destroy(cyl); }
         bool Ok => one && one.Ready && Hands != null && Hands.Ready;
 
         void Update()
@@ -59,13 +67,13 @@ namespace GE.Survival.FireScene.Build
             if (Hands.World != world) { world = Hands.World; Built.Clear(); Preview = null; }
             WatchBurnt(); SnowOnFrames(); Walls();
             var kb = Keyboard.current;
-            bool on = (GetComponent<WoodFireRig>()?.InputOn ?? true);
+            bool on = keysOn = (GetComponent<WoodFireRig>()?.InputOn ?? true);
             if (Preview != null) MovePreview();
             if (on && kb != null)
             {
                 if (kb.lKey.wasPressedThisFrame) { if (Preview != null) Preview = null; else if (Hands.HandsEmpty) { Preview = new LeanTo(Vector3.zero, 0f, Ground); MovePreview(); } }
                 Target = Preview == null ? FindTarget() : default;
-                if (kb.fKey.wasPressedThisFrame)
+                if (kb.fKey.wasPressedThisFrame && !GE.Survival.Core.FKey.CoreOwns) // CORE-F-1c: the crosshair on the core: F is the core's
                 {
                     if (Preview != null) { PlacePreview(); Hands.SkipKeysThisFrame(); }
                     else if (Target.s != null && Hands.Offered(out _)) { TryFill(Target.lt, Target.s); Hands.SkipKeysThisFrame(); }

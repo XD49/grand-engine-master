@@ -64,7 +64,7 @@ namespace GE.Survival.FireScene.Build
             p.Fixed = false; rig.PlaceAt(p, at, dir);
         }
         bool skipped, wasOn;
-        public void SkipKeysThisFrame() { if (skipped) return; skipped = true; wasOn = rig.InputOn; rig.InputOn = false; }
+        public void SkipKeysThisFrame() { GE.Survival.Core.FKey.Acted(); if (skipped) return; skipped = true; wasOn = rig.InputOn; rig.InputOn = false; }
         // after the hands' frame: their keys back on
         public void EndFrame() { if (!skipped) return; skipped = false; rig.InputOn = wasOn; }
     }
