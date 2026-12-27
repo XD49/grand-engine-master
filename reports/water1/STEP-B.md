@@ -8,7 +8,10 @@ The Checker passed the version before the merge with notes (main 5a680db65). Thi
 
 ## Weak points first
 
-1. **On seed 2 he jumps up 48 cm in one frame. Open, not mended.** It happens on the walk into the lake at the steep bank, while he still stands in the land pose. His place jumps and the body stays behind. The camera follows his place, so the picture should jump (read in the code, not seen). With the swim clips off it is the same, 46 cm, so the clips are not the cause. I have not traced it, and I have not run it on a version before step B.
+1. **On seed 2 his place jumps up in one frame at the steep bank. Open, not mended, older than step B.** The gate read 48 cm against his place and 0 cm in the world. It is the last frame of a climb down the bank: his place is put back under his body. He does not swim yet.
+   - Traced on five walks: his place goes up 45 cm, the camera moves 1 cm down in that frame. So the picture does not follow the jump. Nobody has watched it.
+   - The play branch without step B gives the same: 45 cm and 1 cm, five times of five.
+   - It belongs to the climbing. The gate's check stays red on seed 2 until that is mended or the check is told apart from a climb.
 2. **Nobody has played it, seen it move or heard it.** All runs are batch runs. There is no new sound.
 3. **No river today can sweep him off his feet.** The rule works with a forced flow, but no open river stretch on seeds 1, 2 or 3 is both past his waist and at 1 m/s. See the count below.
 4. **A river can stop a raid.** Small machines now treat water over 0.21 m as a wall. If water closes the only way to him, they gather on the shore. This is not tested with a real raid over a river.
@@ -129,10 +132,10 @@ No exceptions in the runs in this table. Seed 3 was only counted, never run.
 
 ### What was red, and why
 
-After the merge. All but the jump were the gate's faults. No game code changed for any of them.
+After the merge. All but the jump were the gate's faults; the jump is the climbing's. No game code changed for any of them.
 
 - Step B seed 1, 097643e61: 1 red. Six seconds of W took him out of the lake, so the gate looked at a man on the snow. He now swims the way with the most deep water.
-- Step B seed 2, 097643e61: 4 reds. One is the same. Two are the thin ice: he came out on the bank, not on ice. The gate now looks for ice on any side. The fourth is the 42 cm jump. I first changed that check so that it went green (4fb5d5f3f). That hid the jump, and I had the cause wrong: his place does not drop, it jumps up. The check is back as it was, and it is red.
+- Step B seed 2, 097643e61: 4 reds. One is the same. Two are the thin ice: he came out on the bank, not on ice. The gate now looks for ice on any side. The fourth is the 42 cm jump. I first changed that check so that it went green (4fb5d5f3f). That hid the jump, and I had the cause wrong: his place does not drop, it jumps up. The check is back as it was, and it is red. The trace is in `jump_seed2_...` (`-cwSwim -cwJump`); the run without step B is from my branch `coder4/jump-trace`, the play branch at e0e19ed41 plus the trace file.
 - Step B seed 2, 9c84070af, 8ae2fb66c and 496d11551: 1 red each, the ice leg with the rule off. The first leg had broken the ice. In 8ae2fb66c the gate laid it again while he stood in the hole. My reading, not traced: it lifted him and broke once more. In 496d11551 he swam 7.2 m and got out on land. The gate now moves him away first, and prints that no point is open.
 - F hold on the core, 097643e61: stopped with an exception. The gate looked for a private function that step B made public.
 
