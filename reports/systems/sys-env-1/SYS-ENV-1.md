@@ -228,7 +228,7 @@ So with the warning he has about five seconds. That is enough to run sideways, a
 - **Climbing:** a fall fills a gap at a cliff foot and makes steps up. Or it closes the short way, and he takes the long one.
 - **Reward:** a fall can open a cave or bare a coal band. That makes a blast a tool for exploring.
 - **Fights:** one good shot on a ledge clears a group below. It works once at each place, so it stays a treat.
-- **Vehicles:** the crawler may start falls; the sled does not. A stone can break a monorail pylon. A vehicle is damaged, never lost.
+- **Vehicles:** the crawler may start falls; the sled does not. A stone can break the rail. (The rail lies on the ground since 27 December. Before, this said a monorail pylon.) A vehicle is damaged, never lost.
 
 **Cost: large.** New movement for rolling stone. The trunk's downhill code is the place to start; a stone is simpler because it is round. At most 12 stones move at once (*start*), and the rest sleep. Each stone that moved is saved: gone from there, lying here. Co-op: the host rolls them and sends the places.
 

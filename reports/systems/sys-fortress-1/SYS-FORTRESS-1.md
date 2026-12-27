@@ -6,11 +6,13 @@
 
 **My pick: C. Keep Art's design, and make each pier of foundation blocks up to 4 m under the floor.** Ordinary posts carry only the last 4 m. **New in version 2: where the hill comes close to the floor, the block goes right up to it.**
 
+**Decided by the director, 27 December:** the machines may build with a foundation block now, and he makes it later. The swarm cannot break one. He may take his own away. So way C is allowed. That it is C was my pick to Art, and it is not built.
+
 ## Weak points first
 
-1. **The director said the foundation block comes later.** C brings it forward for what the world builds. He must say yes. The player still gets it later.
+1. **He sees a block that he cannot make yet.** That is the price of the yes of 27 December.
 2. **My length limit is not what fails here.** A pier is several columns side by side, and by SYS-POSTS-1 they tie each other. So Art's piers pass at 34 m. What fails my rule are 78 columns that stand alone, 63 of them longer than 8 m.
-3. **C stands or falls with question 2.** If the swarm can break a foundation block, C keeps it from nothing.
+3. **A fortress cannot be brought down from below.** That follows from "the swarm cannot break one". He may miss it. Whether an explosion can break one was not asked.
 4. **A post top that goes still drops as much as before,** 104 blocks at worst for one pier. C works only because the swarm cannot get at the tops. A shot or a bomb can. I did not count those.
 5. **Swarm machines that pile up reach higher.** The director agreed to try that. It is in the game behind a switch, off. See the table under C.
 6. **I tried one fortress on one even slope.** The Level Designer's real land gives posts of up to 38 m. I did not run it there.
@@ -82,15 +84,15 @@ This helps with or without foundation blocks.
 ## What Art can do, in this order
 
 1. Change the piers to 2 x 2, every 5 m across and 4 m up the hill. This needs no new block and no answer from the director. **As plain posts it costs triangles:** 210,872, against 201,930 as drawn. The saving comes only with the block.
-2. If the director says yes: foundation blocks up to 4 m under the floor, and right up to it where the hill is near.
+2. Now that he said yes: foundation blocks up to 4 m under the floor, and right up to it where the hill is near.
 3. **Never one column alone.** After step 1 there are 69, and 53 of them are longer than 8 m. Put a second one beside each, or a foundation block under it.
 4. Check that no new pier stands in a doorway or a passage.
 
-**If the director says no to the block:** keep posts, take step 1 and step 3. The fortress then stands by the rule. But every pier can be bitten.
+~~If the director says no to the block: keep posts.~~ He said yes on 27 December.
 
 **The compounds on gentle ground** have posts of 6 m typically and 17 m at worst. The same two rules serve them. I counted nothing there.
 
-## Questions for the director
+## Questions for the director: both answered yes, 27 December
 
 | # | Question | My pick | Weak side |
 |---|---|---|---|

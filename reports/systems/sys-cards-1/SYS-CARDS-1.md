@@ -2,49 +2,64 @@
 
 27 December. Collected from the Systems pages, and from the pages of other departments where the Lead named them. Nothing new is designed here.
 
+**Changed after his answers of 27 December.** Groups A and N are answered and gone. The letters of the others stay, so old notes still fit. Group H asks about the new sniper tower.
+
 ![The groups](SYS-CARDS-1_sheet.png)
 
 ## In short
 
-- **99 questions wait, in 15 groups.** 79 can be asked now. 20 should wait until he has played or driven.
-- **If he has time for one group only, it is A.** Those four lines are the three matters that hold up the most work.
+- **92 questions wait, in 13 groups.** 72 can be asked now. 20 should wait until he has played or driven.
+- **If he has time for one group only, it is B.** Her raid and her boss stand on the answer he just gave, that she falls with her boss.
 - **He can say "yes to B" and take all my picks in B.** Or he names only the lines he wants different.
 
 | Group | Questions | Ask |
 |---|---|---|
-| **A.** The three that hold up the most work | 4 | First |
 | **B.** Running daughters: the raid and the boss | 7 | Second |
 | **C.** Daughters: what is in them | 7 | Later |
 | **D.** What stays won, and his nights at home | 4 | Second |
 | **E.** The dead and their loot | 6 | Second |
 | **F.** What brings a raid | 6 | Second |
 | **G.** How many places, and what the other ones give | 8 | Second |
-| **H.** The scout tower | 6 | Second |
+| **H.** The sniper tower | 4 | Second |
 | **I.** Posts and roofs | 6 | Second |
 | **J.** Smoke indoors | 7 | Later |
 | **K.** Crafting prices and chests | 5 | Second |
 | **L.** Gear in tier 1 | 5 | Second |
 | **M.** Water | 7 | Later |
-| **N.** The tumble | 1 | Second |
 | **O.** After he has played or driven | 20 | Not now |
 
 ## Weak points first
 
-1. **It is too much for one day.** My advice: A on the first day, then two or three "second" groups a day.
+1. **It is too much for one day.** My advice: B on the first day, then two or three "second" groups a day.
 2. **Most picks are mine and nothing here was played.** Where a pick is the Lead's, the Level Designer's or Coder 2's, the line says so.
-3. **Which three hold up the most work is my reading.** Only the foundation block has work that is written down as waiting: Art's fortress with variants. The other two hold up building on paper: the rail near a daughter, and her raid and boss.
+3. **How he gets into a sniper tower is not in group H.** The Lead is asking him.
 4. **None of this may be built before he has played the combined world.** So a late answer costs planning, not code.
-5. **Many pictures are number sheets, not views of the game.** Several lines share one picture. For the wind under a roof and for the sticks (I5, I6) no real picture exists, so I name the nearest one.
-6. **Some picks bend something he decided.** Each such line says so: A3, A4, B1, B2, B5, B6, C2, D4, E1, F1, F2, F3, H1, H5, I2, I3, J1, K1, L1, M2, O8, O16, O18, O19.
+5. **Many pictures are number sheets, not views of the game.** Several lines share one picture. For the wind under a roof and for the sticks (I5, I6) no real picture exists, so I name the nearest one. The vehicle picture of group O still shows the hanging monorail, which is gone.
+6. **Some picks bend something he decided.** Each such line says so: B1, B2, B5, B6, C2, D4, E1, F1, F2, F3, I2, I3, J1, K1, L1, M2, O8, O16, O18, O19.
 7. **SYS-DAUGHTER-1, SYS-DAUGHTER-2 and THE-DEAD-1 still treat every daughter as running.** On their pictures, read "a running daughter".
 
-## The three that hold up the most work
+## Answered on 27 December
 
-| | Matter | What waits for it |
+| Was | Question | His answer |
 |---|---|---|
-| 1 | **The foundation block** (A1, A2) | Art's fortress. Also heavy machines for him: my pick on SYS-POSTS-1 is that they stand on such a block once it exists |
-| 2 | **The rail: on the ground or hanging** (A3) | The rail near a daughter, the loading yards, the rail maps, and his last vehicle |
-| 3 | **What makes a daughter fall** (A4) | Her raid, her boss, and what he wins. Groups B and D read better after it |
+| A1 | Foundation block for the machines now? | Yes. He makes it later |
+| A2 | Can one be broken? | Not by the swarm. He may take his own away |
+| A3 | The shared rail | On the ground, with a toothed track where it is steep. The hanging monorail is gone |
+| A4 | What makes a daughter fall? | Her boss falls. No new raid machines while he fights the boss in its hall |
+| H1 | Orange light on the tower? | No. No spotlight at all. A sniper's laser instead |
+| H2 | Stair or climbing gear? | He ticked yes, but his note tells of floors with enemies. **How he gets in is open,** the Lead asks |
+| H3 | Bring it down by its foot? | Yes, with explosives. Or he goes up |
+| H4 | Does a lone one stay his? | Yes |
+| H5 | A raid by itself? | No |
+| H6 | Up to 10 alone and 8 on daughters? | Yes |
+| N1 | What does a tumble cost? | Softer on gentle slopes, 6 m takes 25 to 35. It goes by his speed. A drop from high can kill |
+
+The tower's look is not approved. The new pages are [SYS-TOWER-2](../sys-tower-2/SYS-TOWER-2.md) and [SYS-TUMBLE-1](../sys-tumble-1/SYS-TUMBLE-1.md), version 2.
+
+**What these answers opened:**
+
+- The faster way up a mountain has no answer any more, because the ground rail stops at 25 %.
+- An explosive must be found or made somewhere. No page has one.
 
 ## For the Lead to read first
 
@@ -62,19 +77,6 @@ These need a word from the Lead, not from the director, before the cards go out.
 ## The questions
 
 "He" is the player character. "Against it" is the weak side of my pick.
-
-## A. The three that hold up the most work
-
-*Ask: first. 4 questions.* Say "yes to A" to take all my picks.
-
-![The three that hold up the most work](../../systems/sys-fortress-1/SYS-FORTRESS-1_sheet.png)
-
-| No. | Question | My pick | What changes for him | Picture | Page |
-|---|---|---|---|---|---|
-| A1 | **May the machines build with a foundation block now, and he can make it later?** | Yes. Against it: he sees a block that he cannot make yet. | He meets fortresses on steep ground that do not stand on 34 m posts. | [see](../../systems/sys-fortress-1/SYS-FORTRESS-1_sheet.png) | [SYS-FORTRESS-1](../../systems/sys-fortress-1/SYS-FORTRESS-1.md) |
-| A2 | **Can a foundation block be broken?** | No, not by the swarm. He may take his own away. Against it: he cannot bring a fortress down from below. | What stands on blocks is safe from biting. | [see](../../art/art-compound-1/fortress_from_below.jpg) | [SYS-FORTRESS-1](../../systems/sys-fortress-1/SYS-FORTRESS-1.md) |
-| A3 | **Does the one shared rail lie on the ground, or does it hang?** | On the ground, with a toothed track where it is steep. Against it: a hanging line climbs cliffs, and you chose a hanging monorail on 24 December. | He drives a train on the machines' own track, not a cabin above it. | [see](../../level/foundry-rules-1/rail_map.png) | [SYS-DAUGHTER-2](../../systems/sys-daughter-2/SYS-DAUGHTER-2.md) |
-| A4 | **What makes a daughter fall?** | Her boss falls. While he fights the boss in its hall, the raid sends no new machines. Then it goes on. Against it: it touches your rule that a raid never ends. Other ways: the raid keeps coming during the boss, or she falls without a boss. | He fights the boss and the machines that followed him in, not an endless wave as well. | [see](../../systems/sys-daughter-1/SYS-DAUGHTER-1_picture.png) | [SYS-DAUGHTER-1](../../systems/sys-daughter-1/SYS-DAUGHTER-1.md) |
 
 ## B. Running daughters: the raid and the boss
 
@@ -103,7 +105,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 | C1 | **Is this what each type makes?** | Yes: The Cut legs, Still Lake plate, Great Step rounds, Lone Hill barrels, Closed Bowl frames, Wind Gap cable, White Table eyes, Long Spur cores. Against it: legs are a poor first prize. | Each type gives him a different part. | [see](../../systems/sys-daughter-2/SYS-DAUGHTER-2_flow.png) | [SYS-DAUGHTER-2](../../systems/sys-daughter-2/SYS-DAUGHTER-2.md) |
 | C2 | **Do the frozen machines in her yard have no core?** | Right, none. A few cores lie in the waking house. Against it: you liked the idea that these rows are the sleepers. | One yard does not give him dozens of cores. | [see](../../systems/sys-daughter-2/SYS-DAUGHTER-2_flow.png) | [SYS-DAUGHTER-2](../../systems/sys-daughter-2/SYS-DAUGHTER-2.md) |
 | C3 | **Three openings in the wall?** | Yes: main gate, rail gate, low flap. Against it: less of a fortress. The approved picture has one gate. | He chooses his way in. | [see](../../systems/sys-daughter-2/SYS-DAUGHTER-2_flow.png) | [SYS-DAUGHTER-2](../../systems/sys-daughter-2/SYS-DAUGHTER-2.md) |
-| C4 | **No guns on her wall?** | Right, none. Guns belong to the mother. Against it: the wall only sees him, it does not hurt. | He can walk up to her without being shot from the wall. | [see](../../systems/sys-daughter-2/SYS-DAUGHTER-2_flow.png) | [SYS-DAUGHTER-2](../../systems/sys-daughter-2/SYS-DAUGHTER-2.md) |
+| C4 | **No guns on her wall?** | Right, none on the wall. The sniper tower inside is the one gun, on 8 of the 24. Against it: on the other 16 the wall only sees him, it does not hurt. | On 16 of the 24 he can walk up without being shot at. | [see](../../systems/sys-daughter-2/SYS-DAUGHTER-2_flow.png) | [SYS-DAUGHTER-2](../../systems/sys-daughter-2/SYS-DAUGHTER-2.md) |
 | C5 | **May he ride in on her train?** | Yes. The raid starts at the wall all the same. Against it: he skips the wall. | A second way in, by surprise. | [see](../../art/art-compound-1/eye_loading_seed12.jpg) | [SYS-DAUGHTER-2](../../systems/sys-daughter-2/SYS-DAUGHTER-2.md) |
 | C6 | **Can he run her stations himself one day?** | Yes, but later. Against it: at first an outpost is only walls and a rail station. | A taken daughter stays cold in the first version. | [see](../../systems/sys-daughter-2/SYS-DAUGHTER-2_flow.png) | [SYS-DAUGHTER-2](../../systems/sys-daughter-2/SYS-DAUGHTER-2.md) |
 | C7 | **May a sleeper stand inside a dead daughter?** | Yes, one at most. Against it: machines in a running yard have no core, and this one has. | Some dead daughters hold a siege. | [see](../../art/art-compound-1/eye_dead.jpg) | [SYS-LANDMARKS-1](../../systems/sys-landmarks-1/SYS-LANDMARKS-1.md) |
@@ -168,20 +170,18 @@ These need a word from the Lead, not from the director, before the cards go out.
 | G7 | **Does he learn a recipe by carrying a mould home to the bench?** | Yes. It needs no words. Against it: it weighs 100, all the way. | A dead daughter is worth a trip. | [see](../../art/art-compound-1/state_dead.jpg) | [SYS-LANDMARKS-1](../../systems/sys-landmarks-1/SYS-LANDMARKS-1.md) |
 | G8 | **Are his binoculars found in a rebel base?** | Yes. Against it: he may find the first base late. | A reason to visit the first one. | [see](../../systems/sys-landmarks-1/SYS-LANDMARKS-1_sheet.png) | [SYS-LANDMARKS-1](../../systems/sys-landmarks-1/SYS-LANDMARKS-1.md) |
 
-## H. The scout tower
+## H. The sniper tower
 
-*Ask: second. 6 questions.* Say "yes to H" to take all my picks.
+*Ask: second. 4 questions.* Say "yes to H" to take all my picks.
 
-![The scout tower](../../art/art-scout-1/6_lamp_on_arm.jpg)
+![The sniper tower](../../systems/sys-tower-2/SYS-TOWER-2_sheet.png)
 
 | No. | Question | My pick | What changes for him | Picture | Page |
 |---|---|---|---|---|---|
-| H1 | **Is its light orange, or white?** | Orange, so that white always means the Watcher. Against it: you liked white best for a spotlight. You also said that a coloured light looks off there, and that you would not understand what it means. | He knows by the colour who is looking. | [see](../../art/art-scout-1/6_lamp_on_arm.jpg) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
-| H2 | **Does he go up by an open stair, or only with climbing gear?** | The stair. Against it: gear would make the tower a prize for later. | He can go up from the first day. | [see](../../art/art-scout-1/5_kit_sheet_v02.jpg) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
-| H3 | **May he bring it down by cutting its foot?** | Yes. Against it: then he needs to go up only for the map piece. | A second way to deal with it. | [see](../../systems/sys-tower-1/SYS-TOWER-1_sheet.png) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
-| H4 | **Does a tower that he took stay his?** | A lone one yes. One on a running daughter only until dawn. Against it: lone ones are never a danger again. | He clears the wild for good, but not her walls. | [see](../../systems/sys-tower-1/SYS-TOWER-1_sheet.png) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
-| H5 | **May a tower start a raid by itself?** | No. It sends a patrol and adds up to 20 attention. Against it: a careless player pays little. And an open camp in its sight raises attention too, while you said that camping never does. | Being seen is a warning, not a disaster. | [see](../../systems/sys-tower-1/SYS-TOWER-1_sheet.png) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
-| H6 | **Up to 10 lone towers and 8 on daughters?** | Yes. Against it: counted on the study lands only. | He meets about one on each walk to a running daughter. | [see](../../art/art-scout-1/2_lone_in_fog.jpg) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
+| H1 | **Does one sniper shot take 40 of his 100 health?** | Yes. Three kill him, and one alone never kills him from more than 40. Against it: a death by sniper ends the whole run. | A mistake hurts, the third one kills. | [see](../../systems/sys-tower-2/SYS-TOWER-2_sheet.png) | [SYS-TOWER-2](../../systems/sys-tower-2/SYS-TOWER-2.md) |
+| H2 | **May a loud attack on a tower bring the Watcher's light?** | Yes, by the same shooting rule as everywhere. Against it: it can end in a raid, though the tower itself starts none. | Sneaking in is quieter, and safer. | [see](../../systems/sys-tower-2/SYS-TOWER-2_sheet.png) | [SYS-TOWER-2](../../systems/sys-tower-2/SYS-TOWER-2.md) |
+| H3 | **Does the first tower that he clears always hold a sniper rifle?** | Yes. Against it: his first tower is then the hardest one. | He can answer the next ones from far. | [see](../../systems/sys-tower-2/SYS-TOWER-2_sheet.png) | [SYS-TOWER-2](../../systems/sys-tower-2/SYS-TOWER-2.md) |
+| H4 | **If he blows it up, does he keep only the find of the top floor?** | Yes, the loot of the other floors is lost. Against it: the most fun answer pays least. | Going up stays worth it. | [see](../../systems/sys-tower-2/SYS-TOWER-2_sheet.png) | [SYS-TOWER-2](../../systems/sys-tower-2/SYS-TOWER-2.md) |
 
 ## I. Posts and roofs
 
@@ -258,16 +258,6 @@ These need a word from the Lead, not from the director, before the cards go out.
 | M6 | **Do metal, stone and guns sink?** | Yes. A river rolls them slowly along. In a deep lake they are lost. Against it: one slip can cost his rifle. | He thinks twice before deep water. | [see](../../systems/sys-water-1/sys-water-1.png) | [SYS-WATER-1](../../systems/sys-water-1/SYS-WATER-1.md) |
 | M7 | **Do raid machines wait on the shore when he swims?** | Yes. They follow along the bank. Against it: water is a short way out of a raid. | The cold gives him 40 to 100 s to find another bank. | [see](../../systems/sys-water-1/sys-water-1.png) | [SYS-WATER-1](../../systems/sys-water-1/SYS-WATER-1.md) |
 
-## N. The tumble
-
-*Ask: second. 1 question.* Say "yes to N" to take all my picks.
-
-![The tumble](../../systems/sys-tumble-1/SYS-TUMBLE-1_sheet.png)
-
-| No. | Question | My pick | What changes for him | Picture | Page |
-|---|---|---|---|---|---|
-| N1 | **How much does a tumble down a slope hurt?** | The same as a fall: 6 m takes half his health, 11 m kills. Against it: on a gentle slope that may feel too hard. The other way: 6 m takes 25 to 35. This also counts when he pushes himself off a slope and tumbles. | Today a tumble costs him nothing. | [see](../../systems/sys-tumble-1/SYS-TUMBLE-1_sheet.png) | [SYS-TUMBLE-1](../../systems/sys-tumble-1/SYS-TUMBLE-1.md) |
-
 ## O. After he has played or driven
 
 *Ask: not now. 20 questions.* Say "yes to O" to take all my picks.
@@ -317,7 +307,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 | Coal, wind and clothes | SYS-COAL-2, SYS-WRECK-3 | 24 December: yes to all |
 | The big swarm machine | SYS-BRUTE-1 | 24 December: yes to both |
 | The same health for a machine on patrol and in a raid? | SYS-SHEET-1 | 25 December: one number |
-| Monorail last, parts, modules, engine noise, coal at home | VEHICLE-QUESTIONS-1, 1 to 5 | 24 December: yes to all. The monorail comes back as A3, because the shared rail of 26 December does not fit it |
+| Monorail last, parts, modules, engine noise, coal at home | VEHICLE-QUESTIONS-1, 1 to 5 | 24 December: yes to all. The monorail was replaced on 27 December by a rail on the ground |
 
 **Not answered, but no line of their own:**
 

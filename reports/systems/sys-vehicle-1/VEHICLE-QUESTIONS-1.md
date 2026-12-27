@@ -17,14 +17,16 @@ SYS-VEHICLE-1 lists 23 rules he was never asked about. This page sorts them:
 - **He has not driven anything yet.** The vehicle playground exists, but it waits for the one body and the one HUD. So even these five answers are given without feel.
 - **Two of the four test vehicles get stuck when they pull the sledge** (Coder 4's `tow.txt`). The hauler stops after 23 m on a 12 degree slope in loose snow. The hauler is the one that should pull. It needs more pull before he drives it.
 - **Most answers lean on coal, and coal mining is not designed.** Until it is, every engine runs on logs, the poor fuel.
-- **No vehicle before the monorail climbs a mountain.** The first ones only help on low ground.
+- **No vehicle climbs a mountain.** The monorail that did was replaced on 27 December. The first ones only help on low ground.
 - **How much of the map a sled can reach is not measured.** If it is little, questions 2 to 4 matter less.
 
 ## 2. Decided, 24 Dec
 
 ### 1. Is the last step a hanging monorail instead of the ground train?
 
-**Decided: yes.** It is the only one that climbs, and the goal of the game is up.
+**Replaced on 27 December: no.** The one shared rail lies on the ground, with a toothed track where it is steep. What follows is the answer of 24 December.
+
+**Then decided: yes.** It is the only one that climbs, and the goal of the game is up.
 
 | | Ground train (approved 5 Dec) | Hanging monorail (his idea, 23 Dec) |
 |---|---|---|
@@ -42,7 +44,7 @@ SYS-VEHICLE-1 lists 23 rules he was never asked about. This page sorts them:
 
 ### 2. Does each vehicle bring home the part for the next one?
 
-**Decided: yes.** Sledge, motor sled, crawler, then rail. The part is always too heavy to carry.
+**Decided: yes.** Sledge, motor sled, crawler, then rail (on the ground since 27 December). The part is always too heavy to carry.
 
 - The sledge brings the track drive. The sled brings the heavy engine. The crawler brings the rail wheels.
 - **What a yes costs:** each engine vehicle also takes metal and one core of its tier. And he cannot skip a step. If he hates the sled, he still needs it once.

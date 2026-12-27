@@ -5,9 +5,16 @@ Picture: `SYS-VEHICLE-1_sheet.png`. Sums: `sys_vehicle1_sim.py`. Code facts are 
 
 **How numbers are argued here** (the director, 12-23): only the world is realistic: cold, wind, snow, ice, fire. Vehicles, guns, turrets and weights are judged by play. So each vehicle number stands on what it does to a trip or a fight, never on what a real machine does.
 
+**Changed by the director, 27 December: no hanging monorail.** The one shared rail, for the machines and for him, lies on the **ground**, with a toothed track where it is steep. This replaces his choice of 24 December.
+
+- Section 3c is kept only to show what was compared. **Do not build from it.** The numbers for the fourth step are no longer valid.
+- **What it costs:** no vehicle climbs steep ground now. The Level Designer's rail goes up to 25 %, which is 14 degrees. The faster way up that he asked for on 16 December has no answer again.
+- **What may come back:** driving over the enemy, long trains and a fight at the wagon. All three were given up for the monorail. Nobody has asked him.
+- The fourth step needs a new page before anyone plans it. It is built late, so nothing waits today.
+
 ## 1. Cons first
 
-- **The first three vehicles do not solve the climb.** The goal is up, and a sled stops at about 16-21°. On foot he walks up to 42° and climbs to 60° with bare hands. Climbing gear takes him higher. The director's need for faster repeat climbs (12-16: a hanging line up the mountain) is answered only by the monorail (section 3c), and that comes late.
+- **The first three vehicles do not solve the climb.** The goal is up, and a sled stops at about 16-21°. On foot he walks up to 42° and climbs to 60° with bare hands. Climbing gear takes him higher. The director's need for faster repeat climbs (12-16: a hanging line up the mountain) was answered only by the monorail, and that is gone since 27 December.
 - **A ride can delete the walk.** If it comes early, he drives past everything we placed. So it comes after the second base, on ground he has already walked.
 - **Weapon mods can make him "broken". Vehicle modules must not.** Too much damage is fun. Too much speed skips the cold, the machines and the map.
 - **The base systems cannot carry this yet.** Today's sledge holds only logs, there can be only one, and I found no storage box in the code. Section 7 has the list.
@@ -28,14 +35,14 @@ Picture: `SYS-VEHICLE-1_sheet.png`. Sums: `sys_vehicle1_sim.py`. Code facts are 
 **What they must not remove**
 
 1. **The cold.** Riding makes its own wind. The day is -6°. At 8 m/s it feels like -14°, before clothes. In made clothes he walks that day for free. On an open sled at 5.6 m/s, its speed in loose snow, he shivers after about 430 m and freezes to death after about 1.3 km if he does not stop. In the flight suit (+9, a proposal) he shivers after about 770 m, and ends the 2.2 km alive but badly hurt. (Counted again on 24 Dec from -6°, with clothes that keep out light wind. The page said 700 m before.)
-2. **The climb.** Sleds and crawlers stop at the foot of steep ground. A monorail goes up, but only where he has climbed first to build it.
+2. **The climb.** Sleds and crawlers stop at the foot of steep ground. The ground rail (27 December) stops at 25 % on the Level Designer's page.
 3. **Walking exploration.** Finds lie off the drivable ground: in forest, gullies and high places. The vehicle is the camp he walks out from.
 
 ## 3. The ladder
 
 Each frame needs a **base part** found by exploring. That part is too heavy to carry, so **each vehicle brings home the part for the next one** (decided, 24 Dec).
 
-| | 1. Sledge | 2. Motor sled | 3. Crawler | 4. Hanging monorail (3c) |
+| | 1. Sledge | 2. Motor sled | 3. Crawler | 4. ~~Hanging monorail~~ Ground rail since 27 Dec; this column is the old one |
 |---|---|---|---|---|
 | **Need it answers** | Logs, one at a time | The long road between two bases | A load and a night away from home | Outposts that never stop |
 | **Base part** | None: 4 logs + 6 reeds, as built today | **Track drive**, from a buried army sled. Comes home on the sledge | **Heavy engine**, from a wreck on higher ground. Comes home behind the motor sled | **Rail wheels**, from a dead train. Come home on the crawler (which part is mine) |
@@ -50,7 +57,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 | **Forest** | Yes | Only through gaps | No, unless he cuts a lane | No |
 
 - **The sledge breaks the "found base part" rule on purpose.** It already works, and its search is finding the big tree.
-- **The last step is the hanging monorail** (decided, 24 Dec). It replaces the ground train approved on 12-05. Section 3c has both.
+- **The last step is a rail on the ground** (decided, 27 Dec). It replaces the hanging monorail of 24 Dec.
 
 ## 3a. One rule for every tier: the early material falls short on purpose
 
@@ -137,9 +144,9 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 - **Only whole loads go in the tank:** no sticks and no loose lumps. Both have weight in the pack (SYS-CARRY-1: stick 2, coal lump 10, limit 500), but too little to stop him. A free pack holds 245 sticks, the wood of 30 logs. The rack and the sledge would lose their job. Coal cannot do this: the pack takes only 5 lumps (basket rule).
 - **He can mix loads.** The engine burns them in the order he put them in.
 
-## 3c. The top step: the hanging monorail
+## 3c. The hanging monorail: REPLACED on 27 December, kept for the comparison
 
-**Decided, 24 Dec: the monorail, not the ground train.** The comparison stays here so the price of the choice is not forgotten. The director, 12-23: "The train for vehicle. It can be a hanging monorail." The ground train was approved on 12-05. This section sets the two side by side. All numbers are mine unless a source is named.
+**Decided 24 Dec, undone 27 Dec: the monorail, not the ground train.** The comparison stays here so the price of the choice is not forgotten. The director, 12-23: "The train for vehicle. It can be a hanging monorail." The ground train was approved on 12-05. This section sets the two side by side. All numbers are mine unless a source is named.
 
 **Cons of the monorail first**
 - **It can be too safe.** Machines cannot reach a car hanging 5 m up. The approved train had a fight in it: they attack the wagon he rides. That fight is lost unless the pylons are in danger.
@@ -432,7 +439,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 
 ### Decided by the director, 24 Dec
 
-1. **The last step is a hanging monorail, not the ground train.** It replaces the design approved on 12-05.
+1. ~~The last step is a hanging monorail, not the ground train.~~ **Replaced on 27 Dec: the rail lies on the ground, with a toothed track where it is steep.**
 2. **Each vehicle brings home the part for the next.**
 3. **Modules are changed only at home.**
 4. **A running engine draws machines, as a fire does.**

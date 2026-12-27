@@ -15,7 +15,7 @@ PAGE={ # short name: (page, its picture)
 'SYS-FORTRESS-1':(S+'sys-fortress-1/SYS-FORTRESS-1.md',S+'sys-fortress-1/SYS-FORTRESS-1_sheet.png'),
 'SYS-SMOKE-1':(S+'sys-smoke-1/SYS-SMOKE-1.md',S+'sys-smoke-1/SYS-SMOKE-1_rooms.png'),
 'SYS-POSTS-1':(S+'sys-posts-1/SYS-POSTS-1.md',S+'sys-posts-1/SYS-POSTS-1_posts.png'),
-'SYS-TOWER-1':(S+'sys-tower-1/SYS-TOWER-1.md',S+'sys-tower-1/SYS-TOWER-1_sheet.png'),
+'SYS-TOWER-2':(S+'sys-tower-2/SYS-TOWER-2.md',S+'sys-tower-2/SYS-TOWER-2_sheet.png'),
 'SYS-WATER-1':(S+'sys-water-1/SYS-WATER-1.md',S+'sys-water-1/sys-water-1.png'),
 'SYS-TUMBLE-1':(S+'sys-tumble-1/SYS-TUMBLE-1.md',S+'sys-tumble-1/SYS-TUMBLE-1_sheet.png'),
 'SYS-FOOD-2':(S+'sys-food-2/SYS-FOOD-2.md',S+'sys-food-2/SYS-FOOD-2_sheet.png'),
@@ -36,12 +36,6 @@ PAGE={ # short name: (page, its picture)
 A='art/art-compound-1/'; T='art/art-scout-1/'
 # group: (letter, name, when, picture for the sheet, [ (question, pick + weak side, what changes for him, page, own picture or None) ])
 G=[
-('A','The three that hold up the most work','First',S+'sys-fortress-1/SYS-FORTRESS-1_sheet.png',[
- ('May the machines build with a foundation block now, and he can make it later?','Yes. Against it: he sees a block that he cannot make yet.','He meets fortresses on steep ground that do not stand on 34 m posts.','SYS-FORTRESS-1',None),
- ('Can a foundation block be broken?','No, not by the swarm. He may take his own away. Against it: he cannot bring a fortress down from below.','What stands on blocks is safe from biting.','SYS-FORTRESS-1',A+'fortress_from_below.jpg'),
- ('Does the one shared rail lie on the ground, or does it hang?','On the ground, with a toothed track where it is steep. Against it: a hanging line climbs cliffs, and you chose a hanging monorail on 24 December.','He drives a train on the machines\' own track, not a cabin above it.','SYS-DAUGHTER-2','level/foundry-rules-1/rail_map.png'),
- ('What makes a daughter fall?','Her boss falls. While he fights the boss in its hall, the raid sends no new machines. Then it goes on. Against it: it touches your rule that a raid never ends. Other ways: the raid keeps coming during the boss, or she falls without a boss.','He fights the boss and the machines that followed him in, not an endless wave as well.','SYS-DAUGHTER-1',None),
-]),
 ('B','Running daughters: the raid and the boss','Second',S+'sys-daughter-1/SYS-DAUGHTER-1_picture.png',[
  ('Has only a running daughter a boss?','Yes. Then about 12 of the 24 have one. Against it: on 26 December every one of the 24 held a boss.','Half as many boss fights. A crippled one ends more quietly.','SYS-LANDMARKS-1',None),
  ('May her halls fail to hide him while she runs?','Yes. Against it: elsewhere 30 s behind rock ends a raid, as you approved.','He must get out of her walls to escape.','SYS-DAUGHTER-1',None),
@@ -55,7 +49,7 @@ G=[
  ('Is this what each type makes?','Yes: The Cut legs, Still Lake plate, Great Step rounds, Lone Hill barrels, Closed Bowl frames, Wind Gap cable, White Table eyes, Long Spur cores. Against it: legs are a poor first prize.','Each type gives him a different part.','SYS-DAUGHTER-2',None),
  ('Do the frozen machines in her yard have no core?','Right, none. A few cores lie in the waking house. Against it: you liked the idea that these rows are the sleepers.','One yard does not give him dozens of cores.','SYS-DAUGHTER-2',None),
  ('Three openings in the wall?','Yes: main gate, rail gate, low flap. Against it: less of a fortress. The approved picture has one gate.','He chooses his way in.','SYS-DAUGHTER-2',None),
- ('No guns on her wall?','Right, none. Guns belong to the mother. Against it: the wall only sees him, it does not hurt.','He can walk up to her without being shot from the wall.','SYS-DAUGHTER-2',None),
+ ('No guns on her wall?','Right, none on the wall. The sniper tower inside is the one gun, on 8 of the 24. Against it: on the other 16 the wall only sees him, it does not hurt.','On 16 of the 24 he can walk up without being shot at.','SYS-DAUGHTER-2',None),
  ('May he ride in on her train?','Yes. The raid starts at the wall all the same. Against it: he skips the wall.','A second way in, by surprise.','SYS-DAUGHTER-2',A+'eye_loading_seed12.jpg'),
  ('Can he run her stations himself one day?','Yes, but later. Against it: at first an outpost is only walls and a rail station.','A taken daughter stays cold in the first version.','SYS-DAUGHTER-2',None),
  ('May a sleeper stand inside a dead daughter?','Yes, one at most. Against it: machines in a running yard have no core, and this one has.','Some dead daughters hold a siege.','SYS-LANDMARKS-1',A+'eye_dead.jpg'),
@@ -92,13 +86,11 @@ G=[
  ('Does he learn a recipe by carrying a mould home to the bench?','Yes. It needs no words. Against it: it weighs 100, all the way.','A dead daughter is worth a trip.','SYS-LANDMARKS-1',A+'state_dead.jpg'),
  ('Are his binoculars found in a rebel base?','Yes. Against it: he may find the first base late.','A reason to visit the first one.','SYS-LANDMARKS-1',None),
 ]),
-('H','The scout tower','Second',T+'6_lamp_on_arm.jpg',[
- ('Is its light orange, or white?','Orange, so that white always means the Watcher. Against it: you liked white best for a spotlight. You also said that a coloured light looks off there, and that you would not understand what it means.','He knows by the colour who is looking.','SYS-TOWER-1',T+'6_lamp_on_arm.jpg'),
- ('Does he go up by an open stair, or only with climbing gear?','The stair. Against it: gear would make the tower a prize for later.','He can go up from the first day.','SYS-TOWER-1',T+'5_kit_sheet_v02.jpg'),
- ('May he bring it down by cutting its foot?','Yes. Against it: then he needs to go up only for the map piece.','A second way to deal with it.','SYS-TOWER-1',None),
- ('Does a tower that he took stay his?','A lone one yes. One on a running daughter only until dawn. Against it: lone ones are never a danger again.','He clears the wild for good, but not her walls.','SYS-TOWER-1',None),
- ('May a tower start a raid by itself?','No. It sends a patrol and adds up to 20 attention. Against it: a careless player pays little. And an open camp in its sight raises attention too, while you said that camping never does.','Being seen is a warning, not a disaster.','SYS-TOWER-1',None),
- ('Up to 10 lone towers and 8 on daughters?','Yes. Against it: counted on the study lands only.','He meets about one on each walk to a running daughter.','SYS-TOWER-1',T+'2_lone_in_fog.jpg'),
+('H','The sniper tower','Second',S+'sys-tower-2/SYS-TOWER-2_sheet.png',[
+ ('Does one sniper shot take 40 of his 100 health?','Yes. Three kill him, and one alone never kills him from more than 40. Against it: a death by sniper ends the whole run.','A mistake hurts, the third one kills.','SYS-TOWER-2',None),
+ ('May a loud attack on a tower bring the Watcher\'s light?','Yes, by the same shooting rule as everywhere. Against it: it can end in a raid, though the tower itself starts none.','Sneaking in is quieter, and safer.','SYS-TOWER-2',None),
+ ('Does the first tower that he clears always hold a sniper rifle?','Yes. Against it: his first tower is then the hardest one.','He can answer the next ones from far.','SYS-TOWER-2',None),
+ ('If he blows it up, does he keep only the find of the top floor?','Yes, the loot of the other floors is lost. Against it: the most fun answer pays least.','Going up stays worth it.','SYS-TOWER-2',None),
 ]),
 ('I','Posts and roofs','Second',S+'sys-posts-1/SYS-POSTS-1_posts.png',[
  ('Is a post driven in by itself when he places it?','Yes, with heavy blows that he sees and hears. Against it: no digging work.','Building stays quick.','SYS-POSTS-1',None),
@@ -139,9 +131,6 @@ G=[
  ('Do the big rivers get stretches deep enough to sweep him away?','Yes, shown by dark smooth water. Against it: today most rivers are too shallow, so the land must change.','Some crossings are a real risk.','SYS-WATER-1',None),
  ('Do metal, stone and guns sink?','Yes. A river rolls them slowly along. In a deep lake they are lost. Against it: one slip can cost his rifle.','He thinks twice before deep water.','SYS-WATER-1',None),
  ('Do raid machines wait on the shore when he swims?','Yes. They follow along the bank. Against it: water is a short way out of a raid.','The cold gives him 40 to 100 s to find another bank.','SYS-WATER-1',None),
-]),
-('N','The tumble','Second',S+'sys-tumble-1/SYS-TUMBLE-1_sheet.png',[
- ('How much does a tumble down a slope hurt?','The same as a fall: 6 m takes half his health, 11 m kills. Against it: on a gentle slope that may feel too hard. The other way: 6 m takes 25 to 35. This also counts when he pushes himself off a slope and tumbles.','Today a tumble costs him nothing.','SYS-TUMBLE-1',None),
 ]),
 ('O','After he has played or driven','Not now',S+'sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png',[
  ('May he refill an injector at the bench with fluid from a dead breaker?','Yes. Against it: he runs out less often.','A won raid pays back one injector.','SYS-FOOD-2',None),
@@ -195,6 +184,6 @@ col={'First':'#ff9a3c','Second':'#e8e2d6','Later':'#9fb0bd','Not now':'#6f7d88'}
 cards=''
 for L,name,when,gp,items in G:
     cards+='<div class=c style="border-color:%s"><div class=i style="background-image:url(\'../../%s\')"></div><h2 style="color:%s"><b>%s</b> %s</h2><p>%d question%s<span>Ask: %s</span></p></div>'%(col[when],gp,col[when],L,html.escape(name),len(items),'' if len(items)==1 else 's',when.lower())
-open(os.path.join(H,'cards.html'),'w',encoding='utf8').write('''<meta charset=utf8><style>body{margin:0;background:#12161a;color:#e8e2d6;font-family:Segoe UI,Arial;width:1800px;padding:36px;box-sizing:border-box}h1{font-size:44px;margin:0 0 6px}.s{font-size:24px;color:#b9c4cc;margin:0 0 26px}.g{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}.c{background:#1b2127;border:3px solid;border-radius:8px;overflow:hidden}.i{height:190px;background-size:cover;background-position:top center;background-color:#000}h2{font-size:25px;font-weight:600;margin:14px 16px 4px;min-height:68px;line-height:1.25}h2 b{font-size:34px;margin-right:6px}p{margin:0 16px 16px;font-size:21px;display:flex;justify-content:space-between}span{color:#b9c4cc}</style><h1>%d questions in %d groups</h1><p class=s style="display:block;margin-left:0">Orange first: it holds up the most work. Say "yes to B" to take all picks of a group. Group O waits until he has played.</p><div class=g>%s</div>'''%(n,len(G),cards))
+open(os.path.join(H,'cards.html'),'w',encoding='utf8').write('''<meta charset=utf8><style>body{margin:0;background:#12161a;color:#e8e2d6;font-family:Segoe UI,Arial;width:1800px;padding:36px;box-sizing:border-box}h1{font-size:44px;margin:0 0 6px}.s{font-size:24px;color:#b9c4cc;margin:0 0 26px}.g{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}.c{background:#1b2127;border:3px solid;border-radius:8px;overflow:hidden}.i{height:190px;background-size:cover;background-position:top center;background-color:#000}h2{font-size:25px;font-weight:600;margin:14px 16px 4px;min-height:68px;line-height:1.25}h2 b{font-size:34px;margin-right:6px}p{margin:0 16px 16px;font-size:21px;display:flex;justify-content:space-between}span{color:#b9c4cc}</style><h1>%d questions in %d groups</h1><p class=s style="display:block;margin-left:0">Say "yes to B" to take all picks of a group. Group O waits until he has played.</p><div class=g>%s</div>'''%(n,len(G),cards))
 print('questions',n,{w:cnt(w) for w in col},'missing',bad,'no picture',seen_no_pic)
 sys.exit(bool(bad or seen_no_pic))

@@ -6,7 +6,7 @@ A proposal on paper. Nothing here is in the game. It follows [WORLD-RULES-1](../
 
 ## Weak points first
 
-1. **What makes her fall is not decided, and my pick runs into a decided rule.** I pick that her boss falls. But boss fights sit outside the raid curve (decided), and entering her starts a raid on that curve (also decided). See question 1.
+1. **A fallen boss is the only way to win, and the raid waits meanwhile.** Decided by the director, 27 December: she falls when her boss falls, and the raid sends no new machines while he fights the boss in its hall. Weak side: a player who cannot beat the boss has no other way to take her.
 2. **Winning does not end the fight.** A raid ends only when he escapes. So machines still come after she has fallen.
 3. **Her halls are cover.** Under a roof his attention falls 2 a second. Without a new rule he stands in her hall for 38 seconds and her big raid is over.
 4. **800 m does almost nothing for his home.** Her patrols reach home on 6 of 50 study lands. So the night attacks need their own, longer reach.
@@ -188,12 +188,12 @@ This is what the repair does to late fights. Night is from minute 20 to 30:
 
 New ones:
 
-1. **What makes a daughter fall?** My pick: her boss falls. You decided that boss fights sit outside the raid curve, and that entering her starts a big raid. So both would run at the same time. My pick for that is a pause, and it touches your rule "the raid should never end.. we can only end in escape":
+1. **What makes a daughter fall? Answered, 27 December: her boss falls, and the raid sends no new machines while he fights it in its hall.** He answered that much. The finer points below, for example that the raid goes on when he leaves the hall, are my pick. The reason it was asked: you decided that boss fights sit outside the raid curve, and that entering her starts a big raid. So both would run at the same time. The pause touches your rule "the raid should never end.. we can only end in escape":
    - **It starts** when he enters the boss's hall and the boss wakes. From then on the raid sends no new machines.
    - **It ends** when the boss falls, or when he leaves that hall. Then the raid goes on at the level it had, and never under the level it started at.
    - **The machines that are already there stay,** and they follow him in.
    - The raid is paused, not ended. Only an escape ends it. A living boss does not keep it quiet for free, because the boss attacks him the whole time.
-   - **Other ways:** the raid keeps coming during the boss fight, which keeps the raid rule but touches your boss rule ("yes boss sit outside the curves"), and it is much harder. Or she falls without a boss.
+   - **Other ways, not taken:** the raid keeps coming during the boss fight, which keeps the raid rule but touches your boss rule ("yes boss sit outside the curves"), and it is much harder. Or she falls without a boss.
 2. **May her halls fail to hide him while she runs?** My pick: yes. This changes a number you approved: 30 seconds behind rock and 60 in trees end a raid. In her halls no time would end it, he must get out. The 100 m rule at a thawing core is the same kind of rule, and it is also still waiting for your answer.
 3. **When she falls, does her raid stop?** My pick: no. The rule stays that he must escape. But her halls hide him from then on, so he can end it inside. If yes, it is the first raid that ends without an escape.
 4. **At which level does the raid start?** My pick: 4.

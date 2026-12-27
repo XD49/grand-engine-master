@@ -1,5 +1,7 @@
 # SYS-TOWER-1: the scout tower
 
+**Replaced on 27 December by [SYS-TOWER-2](../sys-tower-2/SYS-TOWER-2.md).** The director approved the idea of towers, but not this one: no spotlight, no scout. It becomes a sniper tower. The look is not approved either. **Only section 6, where they stand, is still in use.**
+
 27 December 2026, second round: fitted to Art's block tower ([ART-SCOUT-1](../../art/art-scout-1/ART-SCOUT-1.md)), with the Checker's notes and a new rule for where lone towers stand. Rules on paper, for the director through the Lead. Nothing is built, and nothing is built before he has played the combined world. **Every number here is a stand-in.** The Lead's are marked (L), all others are mine.
 
 ![The tower](SYS-TOWER-1_sheet.png)

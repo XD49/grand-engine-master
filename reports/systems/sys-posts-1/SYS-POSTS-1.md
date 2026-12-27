@@ -88,7 +88,9 @@ The length counts from the hard ground up to the first tie.
 - The stair block that exists climbs 1 m for each metre, so it can follow any slope up to 45 degrees.
 - At 35 degrees a floor deeper than about 7 m has posts over 4 m. He ties them, or he makes a step.
 
-## 3. Later: the foundation block
+## 3. The foundation block: the machines now, he later
+**Decided by the director, 27 December:** the machines may build with it now, and he makes it later. The swarm cannot break it. He may take his own away. The rest of this section is still my proposal.
+
 A full 1 x 1 x 1 m block of stone or poured concrete. It fills the space between the floor and the ground.
 
 - **It counts as ground.** Whatever stands on it starts new, with reach 3 and a new length.
@@ -136,7 +138,7 @@ Already in the game or decided: reach 3, 3 sticks for a pole piece, 2 sticks for
 2. **What about a post that is not in the ground?** The director said it must dig in to be stable. Pick: on rock it holds fully with a stone foot, or high ground can not be built on. Without one it stands, but holds only 1 piece out. That is a change too: today it holds 3 on any ground, as decided on 20 Dec. The stricter way is that it holds nothing.
 3. **May a lone post over 4 m get weaker?** This narrows the rule of 20 Dec. Pick: yes, only weaker, never refused. If no, posts of any length stay as they are and only the ground counts.
 4. **Is a fixed slope limit needed for the player?** Pick: no. 35 degrees only for what the world builds.
-5. **Do heavy machines need the foundation block?** Pick: yes, once the block exists. Until then they stand on the ground.
+5. **Do his heavy machines need the foundation block?** Pick: yes, once he can make it. Until then they stand on the ground. **Still open:** his yes of 27 December was about what the machines build. Ask it when he can make the block.
 6. **May the swarm go under a raised floor and bite the posts?** Pick: yes, try it. It is the price of building on a slope.
 
 ## Sources

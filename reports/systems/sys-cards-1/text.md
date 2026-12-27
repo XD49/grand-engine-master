@@ -2,32 +2,49 @@
 
 27 December. Collected from the Systems pages, and from the pages of other departments where the Lead named them. Nothing new is designed here.
 
+**Changed after his answers of 27 December.** Groups A and N are answered and gone. The letters of the others stay, so old notes still fit. Group H asks about the new sniper tower.
+
 ![The groups](SYS-CARDS-1_sheet.png)
 
 ## In short
 
 - **{N} questions wait, in {G} groups.** {NOW} can be asked now. {LATER} should wait until he has played or driven.
-- **If he has time for one group only, it is A.** Those four lines are the three matters that hold up the most work.
+- **If he has time for one group only, it is B.** Her raid and her boss stand on the answer he just gave, that she falls with her boss.
 - **He can say "yes to B" and take all my picks in B.** Or he names only the lines he wants different.
 
 {TAB}
 ## Weak points first
 
-1. **It is too much for one day.** My advice: A on the first day, then two or three "second" groups a day.
+1. **It is too much for one day.** My advice: B on the first day, then two or three "second" groups a day.
 2. **Most picks are mine and nothing here was played.** Where a pick is the Lead's, the Level Designer's or Coder 2's, the line says so.
-3. **Which three hold up the most work is my reading.** Only the foundation block has work that is written down as waiting: Art's fortress with variants. The other two hold up building on paper: the rail near a daughter, and her raid and boss.
+3. **How he gets into a sniper tower is not in group H.** The Lead is asking him.
 4. **None of this may be built before he has played the combined world.** So a late answer costs planning, not code.
-5. **Many pictures are number sheets, not views of the game.** Several lines share one picture. For the wind under a roof and for the sticks (I5, I6) no real picture exists, so I name the nearest one.
-6. **Some picks bend something he decided.** Each such line says so: A3, A4, B1, B2, B5, B6, C2, D4, E1, F1, F2, F3, H1, H5, I2, I3, J1, K1, L1, M2, O8, O16, O18, O19.
+5. **Many pictures are number sheets, not views of the game.** Several lines share one picture. For the wind under a roof and for the sticks (I5, I6) no real picture exists, so I name the nearest one. The vehicle picture of group O still shows the hanging monorail, which is gone.
+6. **Some picks bend something he decided.** Each such line says so: B1, B2, B5, B6, C2, D4, E1, F1, F2, F3, I2, I3, J1, K1, L1, M2, O8, O16, O18, O19.
 7. **SYS-DAUGHTER-1, SYS-DAUGHTER-2 and THE-DEAD-1 still treat every daughter as running.** On their pictures, read "a running daughter".
 
-## The three that hold up the most work
+## Answered on 27 December
 
-| | Matter | What waits for it |
+| Was | Question | His answer |
 |---|---|---|
-| 1 | **The foundation block** (A1, A2) | Art's fortress. Also heavy machines for him: my pick on SYS-POSTS-1 is that they stand on such a block once it exists |
-| 2 | **The rail: on the ground or hanging** (A3) | The rail near a daughter, the loading yards, the rail maps, and his last vehicle |
-| 3 | **What makes a daughter fall** (A4) | Her raid, her boss, and what he wins. Groups B and D read better after it |
+| A1 | Foundation block for the machines now? | Yes. He makes it later |
+| A2 | Can one be broken? | Not by the swarm. He may take his own away |
+| A3 | The shared rail | On the ground, with a toothed track where it is steep. The hanging monorail is gone |
+| A4 | What makes a daughter fall? | Her boss falls. No new raid machines while he fights the boss in its hall |
+| H1 | Orange light on the tower? | No. No spotlight at all. A sniper's laser instead |
+| H2 | Stair or climbing gear? | He ticked yes, but his note tells of floors with enemies. **How he gets in is open,** the Lead asks |
+| H3 | Bring it down by its foot? | Yes, with explosives. Or he goes up |
+| H4 | Does a lone one stay his? | Yes |
+| H5 | A raid by itself? | No |
+| H6 | Up to 10 alone and 8 on daughters? | Yes |
+| N1 | What does a tumble cost? | Softer on gentle slopes, 6 m takes 25 to 35. It goes by his speed. A drop from high can kill |
+
+The tower's look is not approved. The new pages are [SYS-TOWER-2](../sys-tower-2/SYS-TOWER-2.md) and [SYS-TUMBLE-1](../sys-tumble-1/SYS-TUMBLE-1.md), version 2.
+
+**What these answers opened:**
+
+- The faster way up a mountain has no answer any more, because the ground rail stops at 25 %.
+- An explosive must be found or made somewhere. No page has one.
 
 ## For the Lead to read first
 
@@ -67,7 +84,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 | Coal, wind and clothes | SYS-COAL-2, SYS-WRECK-3 | 24 December: yes to all |
 | The big swarm machine | SYS-BRUTE-1 | 24 December: yes to both |
 | The same health for a machine on patrol and in a raid? | SYS-SHEET-1 | 25 December: one number |
-| Monorail last, parts, modules, engine noise, coal at home | VEHICLE-QUESTIONS-1, 1 to 5 | 24 December: yes to all. The monorail comes back as A3, because the shared rail of 26 December does not fit it |
+| Monorail last, parts, modules, engine noise, coal at home | VEHICLE-QUESTIONS-1, 1 to 5 | 24 December: yes to all. The monorail was replaced on 27 December by a rail on the ground |
 
 **Not answered, but no line of their own:**
 

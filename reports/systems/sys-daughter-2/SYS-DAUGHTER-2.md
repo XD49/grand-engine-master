@@ -15,7 +15,7 @@ It builds on [SYS-DAUGHTER-1](../sys-daughter-1/SYS-DAUGHTER-1.md). Four things 
 
 ## Weak points first
 
-1. **Which rail it is, is not clear.** On 24 December the last vehicle became a hanging monorail, instead of a ground train. On 26 December he decided one rail system for the machines and for him, and the Level Designer's maps draw it on the ground. Both cannot be the one system. See question 1.
+1. **The ground rail does not climb cliffs.** Decided by the director, 27 December: the one shared rail lies on the ground, with a toothed track where it is steep. The hanging monorail of 24 December is gone. The Level Designer's rail climbs up to 25 %, which is 14 degrees. So a faster way up steep ground has no answer any more.
 2. **Some daughters get no rail.** On the study land it is 42 of 1,200 with today's 24. It is 21 with the Level Designer's new split, which is not decided. They cannot have rail loading. See question 3.
 3. **Breaking her machines may feel useless.** By the one raid curve, the number of raiders does not fall when he stops a station. Only where they come from changes. See question 4.
 4. **Preparing at the wall never avoids the raid.** That is decided: crossing starts it at once. What he gains is a better first minute.
@@ -148,7 +148,7 @@ White light stays the Watcher's alone. (Decided for the Watcher.)
 - The curve says how many come. The compound says from where: the main gate, the rail gate, the waking house, over the wall.
 - A stopped waking house is one side less. A blocked gate is one side less. The number stays.
 - Inside the wall his attention does not fall under the start number while she runs. So he must get out to escape. (Question 2 on SYS-DAUGHTER-1, still open.)
-- **The boss's room pauses the raid.** When he enters it, the boss wakes and no new machines come. When the boss falls, or he leaves the room, the raid goes on. (My pick, question 1 on SYS-DAUGHTER-1, still open.)
+- **The boss's room pauses the raid.** When he enters it, the boss wakes and no new machines come. When the boss falls, or he leaves the room, the raid goes on. (Decided, 27 December: she falls with her boss, and no new machines come while he fights it in its hall. That the raid goes on when he leaves the room is still my pick.)
 
 **What he can do before he crosses:**
 
@@ -199,7 +199,7 @@ Both gates fall open. From then on her roofs hide him, so he can end the raid in
 
 | # | Question | My pick | Weak side of my pick |
 |---|---|---|---|
-| 1 | **Is the one rail on the ground, or does it hang?** | On the ground, with a toothed track where it is steep. You said yes to 25 % steep rail on 26 December | It gives up the hanging line that climbs cliffs. The way up must be solved again |
+| 1 | **Is the one rail on the ground, or does it hang?** | **Answered, 27 December: on the ground,** with a toothed track where it is steep | It gives up the hanging line that climbs cliffs. The way up must be solved again |
 | 2 | **What does each daughter make?** | The table in section 1 | Legs first is not a grand prize |
 | 3 | **Does rail loading replace your yes to "a daughter it still cannot reach gets only masts"?** You said that yes on 26 December, when it was 16 of 400. The rail loading came later that day. With all 24 it is 42 of 1,200 | Yes. Those without rail must move, or not stand | A few worlds then hold fewer than 24 |
 | 4 | **Does stopping her stations make the raid smaller?** | No. It takes away sides, not machines | Breaking things may feel useless |
@@ -207,12 +207,12 @@ Both gates fall open. From then on her roofs hide him, so he can end the raid in
 | 6 | **Where is the boss, and can the heart be broken?** | In a closed room under the melt house, where the boss feeds the heart. It cannot be broken. It goes out when the boss falls | All daughters have the same last room |
 | 7 | **Do the frozen machines in her yard have cores?** The idea you approved says these rows are the sleepers, and sleepers have cores | No, only a few cores lie in the waking house. This bends the approved idea. With cores, one yard gives him dozens, and a fire there wakes an army | Sleepers in the wild do have one, so the rule is not the same everywhere |
 | 8 | **How many openings has the wall?** | Three: main gate, rail gate, low flap. The approved picture has one gate | Less of a fortress |
-| 9 | **Do guns stand on her wall?** | No, not on daughters. Guns belong to the mother | The wall only sees, it does not hurt |
+| 9 | **Do guns stand on her wall?** | No, not on the wall. Since 27 December 8 of the 24 have a sniper tower inside it ([SYS-TOWER-2](../sys-tower-2/SYS-TOWER-2.md)). That is the one gun | The wall only sees, it does not hurt |
 | 10 | **May he ride in on the train?** | Yes. The raid starts at the wall all the same | He skips the wall completely |
 | 11 | **Do the hauler and the scavengers live in the daughters?** You decided that the hauler comes only at night. So it must be home before dawn, or it may walk home by day | Yes, and home before dawn | 1.5 km or more from every running daughter, loot is never collected. The more daughters he takes, the more such land there is |
 | 12 | **Can he run her stations himself?** | Yes, but later. In the first pass she stays cold | "Outpost" first means walls and a rail station |
 
-Still open from SYS-DAUGHTER-1, and this page needs them: her boss makes her fall, with the pause (1), her walls do not hide him while she runs (2), her raid goes on after she falls (3), the start level (4). Still open from WORLD-RULES-1: which daughters sleep.
+Still open from SYS-DAUGHTER-1, and this page needs them: her walls do not hide him while she runs (2), her raid goes on after she falls (3), the start level (4). Still open from WORLD-RULES-1: which daughters sleep.
 
 ## 5. What a coder would need, in build order
 
