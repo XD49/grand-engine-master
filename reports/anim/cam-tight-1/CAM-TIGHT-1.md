@@ -6,15 +6,17 @@ All runs seed 1 unless said, batch mode, pack and rifle on, clock held at 13:00.
 
 ## Weak points first
 
-1. **His body out of frame with his back at a wall.** With 0.5 m behind him the mended camera fails (b) in 5 of 56 room turns and 4 of 32 hull turns (seeds 2 and 4, turns 270 and 315). This is the price of my choice for the looking-down pose (below). The other option passes these turns and is one number away.
+1. **His body out of frame with his back at a wall.** With 0.5 m behind him the mended camera fails (b) in 5 of 56 room turns and 4 of 32 hull turns (seeds 2 and 4, turns 270 and 315). HULL-PICTURE-1 had 1 bad turn of 32 in the hull on the same four seeds and limits (the Checker's count); this one has 4. This is the price of my choice for the looking-down pose (below). The other option passes these turns and is one number away.
 2. **Aim faults are not mended by the camera.** 14 of 112 in the rooms, against 14 before and 12 on the play camera. Every one left is the same case: he stands 0.5 to 0.8 m from a wall and the muzzle (0.79 m ahead of him) is at or in that wall.
 3. **Cost.** The mended camera makes about 170 casts a frame under a roof, 0.37 ms a frame on this PC. The play camera makes 9 casts, 0.09 ms. Not yet trimmed.
-4. **Climbing under a built roof is NOT run.** Only the old overhang part of the climb gate was run on this camera: gate passed, 0 errors. That is rock, not a hut roof.
+4. **Climbing under a built roof: run once, one seed, gear FORCED on.** He rises only 1.0 m in 8 s under a 2.92 m roof, so his head does not reach the roof. In the long room he falls after 2.5 s (out of stamina); that is not the camera's.
 5. **A roof laid by the game's own rule on walls 2 pieces high is 1.88 m over his feet.** He is 1.8 m tall. The order asked for 2.2 to 2.5 m, so the main runs force the roof to 2.36 m (`-cwTightRoofM 2.4`). Both heights are counted.
 6. **Hull, seed 2: H0 red, "he does jump in every turn" (4 of 8).** Old red, it was 5 of 8 before this work. Not the camera's.
 7. **`-cwCamPlay` is my reading of the play camera** (three switches off), not proven equal to the play file by a run.
 8. Measure (a) counts side walls beside the camera. I did not loosen it. The EXTRA number "middle half covered" is printed beside it.
-9. Seen moving: stills every 0.5 s in rows (the four `sheet_walk_*` files). No clip was made.
+9. **Low roof (1.88 m) walks: 4 of 8 legs are red by (b), and there is no "before".** The play camera was never walked under that roof.
+10. **Corridor, way out, roof 2.36 m: the mended camera moves 0.50 m in one frame beyond his own move** (play camera 0.37 m). The cause is not read; the frame time at that move is not measured.
+11. Seen moving: stills every 0.5 s in rows (the four `sheet_walk_*` files). No clip was made.
 
 ## Numbers
 
@@ -41,16 +43,19 @@ Doorway walks on real keys, the view turned a full circle on each leg, roof 2.36
 | (b) body out of frame, worst leg | 0.77 s (RED) | 0.47 s |
 | wall between head and camera | 0.30 s (long room, out) | 0.00 s |
 | shoulder changes per full circle | 0 (it has no change) | 0, 1 or 2 |
+| camera's largest move in one frame beyond his own | 0.42 m (0.37 m corridor) | 0.50 m (corridor, out) |
 
-Under the 1.88 m roof the mended camera's walks show (b) red on the way in: 0.83 to 0.86 s in the three rooms, and 0.56 s in the corridor out.
+Under the 1.88 m roof the mended camera's walks show (b) red on the way in: 0.83 to 0.86 s in the three rooms, and 0.56 s in the corridor out: 4 of 8 legs red. The play camera was not walked there. Shoulder changes there: up to 3 in one leg (corridor, in).
 
-Hull, 4 seeds, 32 turns, mended camera: (a) 0 of 32; (b) 4 of 32 (seeds 2 and 4). With the tipped option seeds 2 and 4 give (b) 0 of 16. Aim in the hull, level view, 16 measures a seed: round over 0.3 m from the + point in 0, 2, 2, 2. Open ground: 4, 4, 4, 6 of 16, the same counts as before this work on seeds 2 and 4.
+Climbing a wall inside the room (walls 3 pieces, roof 2.92 m, W held into the far wall for 8 s, tags `e_climb`, `e_climbplay`). Longest unbroken time with over a quarter covered while on the wall: hut 2.6 m play 0.77 s (RED), mended 0.00 s; hut 3.6 m play 0.20 s, mended 0.00 s; long room play 2.55 s (RED), mended 0.32 s. Body out of frame and a wall between head and camera: 0.00 s on both.
+
+Hull, 4 seeds, 32 turns, mended camera: (a) 0 of 32; (b) 4 of 32 (seeds 2 and 4). With the tipped option seeds 2 and 4 give (b) 0 of 16. Aim in the hull, 16 measures a seed and view: round over 0.3 m from the + point, level view 0, 2, 2, 2; start view 0, 0, 2, 2. Open ground: 4, 4, 4, 6 of 16, the same counts as before this work on seeds 2 and 4.
 
 ## What I chose for the three weak points
 
 **The looking-down pose.** It read strangely because it sat 2.25 m up straight behind his head and turned the view up to 50 deg further down than he asked. I chose a close pose over his shoulder: 0.15 m over his head, a little to the side, and at most 15 deg further down than his own view. His view stays true; with no room behind him his body leaves the frame. The other option keeps the old pose (`roomSlotDownMaxDeg` under 0): body in frame, view tipped. Row 3 of the rooms sheet shows it. This is the director's to judge.
 
-**The shoulder switch.** It holds while the view turns faster than 25 deg/s and for 0.5 s after, unless the shoulder he has is nearly useless (under 0.35 m of arm). This sits on top of the 1.5 s hold and the 0.4 m gain. Counted while walking a full circle: at most 2 changes a leg, never back and forth in one turn.
+**The shoulder switch.** It holds while the view turns faster than 25 deg/s and for 0.5 s after, unless the shoulder he has is nearly useless (under 0.35 m of arm). This sits on top of the 1.5 s hold and the 0.4 m gain. Counted while walking a full circle: 0 to 2 changes a leg under the 2.36 m roof, up to 3 under the 1.88 m roof. Two changes in one circle are there and back, so it still goes back; what the hold stops is a change while the view is turning fast. Whether that is enough is not shown by a count yet.
 
 **The round stopping in a wall beside the muzzle.** I tried a cost in the shoulder choice when the line from the muzzle to the + point is blocked. It moved nothing: the faults left are the gun standing in the wall, which no shoulder mends. The cost stays in at 0.8 m as a stand-in and can be set to 0. PROPOSED, not built: a "blocked" mark on the + when the round cannot reach its point, or the gun lowered near a wall. Both are gun or HUD work, not mine, and no gun number was changed.
 

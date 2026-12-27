@@ -137,7 +137,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             { string was = camLines; camLines = outDir + $"cam_tight_lines_{CamTag}_seed{seed}.txt"; File.WriteAllText(camLines, File.Exists(was) ? File.ReadAllText(was) : ""); }
             float roofM = 0f; { var av = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(av, "-cwTightRoofM"); if (ai >= 0 && ai + 1 < av.Length) float.TryParse(av[ai + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out roofM); } string only = null; { var av = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(av, "-cwTightOnly"); if (ai >= 0 && ai + 1 < av.Length) only = av[ai + 1]; }
             O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); CamSay("  FORCED: the clock is set to 13:00 (the stills in the white day)");
-            bool high = Arg("-cwTightHigh") || roofM > 0f, doPic = Arg("-cwTightPic"), doAim = Arg("-cwTightAim"), doWalk = Arg("-cwTightWalk"); if (!doPic && !doAim && !doWalk) doPic = doAim = true; int lv = high ? 3 : 2;
+            bool high = Arg("-cwTightHigh") || roofM > 0f, doPic = Arg("-cwTightPic"), doAim = Arg("-cwTightAim"), doWalk = Arg("-cwTightWalk"); if (!doPic && !doAim && !doWalk && !Arg("-cwTightClimb")) doPic = doAim = true; int lv = high ? 3 : 2;
             // the rifle first (the game's own TakeRifle), then the machines held off
             bool took = false; if (pat && T.Player) { T.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, yawF); yield return Seconds(0.6f); took = pat.TakeRifle(); yield return Seconds(0.6f); }
             CrashWatchPatrol.ProbeHold = true; if (pat && pat.Swarm) pat.Swarm.Clear(); tightGun = pat ? pat.Gun : null;
@@ -172,6 +172,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (doPic) yield return TightPicture(s.Name, s.File, at, s.R.Yaw, p0, true); O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f));
                 if (doAim) yield return TightAim(s.Name, s.File, at, s.R.Yaw, p0, pat.Gun, board, true);
             }
+            if (Arg("-cwTightClimb")) foreach (var rm in rooms) if (rm.Root && !rm.Corridor) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); yield return TightClimb(rm, p0); }
             if (doWalk) foreach (var rm in rooms) if (rm.Root) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); yield return TightWalk(rm, p0); }
             if (board) Object.Destroy(board);
             CamSay($"  COST of the camera's pose, this whole run in the rooms ({Time.frameCount - tightF0} frames): {GE.Survival.Core.FollowCamera.MeterCasts / (float)Mathf.Max(1, Time.frameCount - tightF0):0.0} casts a frame, {GE.Survival.Core.FollowCamera.MeterMs / Mathf.Max(1, Time.frameCount - tightF0):0.000} ms a frame (this PC, batch mode, the meter itself included)"); GE.Survival.Core.FollowCamera.Meter = false;
@@ -186,6 +187,29 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             float rel = Mathf.DeltaAngle(viewYaw, Mathf.Atan2(want.x, want.z) * Mathf.Rad2Deg); int oct = Mathf.RoundToInt(rel / 45f); oct = ((oct % 8) + 8) % 8; // 0 = ahead, 2 = right, 4 = back, 6 = left
             In5.Hold(Key.W, oct == 7 || oct == 0 || oct == 1); In5.Hold(Key.D, oct >= 1 && oct <= 3); In5.Hold(Key.S, oct >= 3 && oct <= 5); In5.Hold(Key.A, oct >= 5 && oct <= 7);
+        }
+        // CAM-TIGHT-1 point 4: climbing under a roof. The climbing gear is FORCED on; W held into the room's far wall for 8 s; the same two measures while he is on the wall
+        static IEnumerator TightClimb(TightRoom rm, float p0)
+        {
+            var fc = T.Camera; var pl = T.Player; var cl = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>(); if (!pl || !fc || !cl) { CamCheck(false, "climb under a roof: no body, camera or free climber; not run"); yield break; }
+            bool gearWas = cl.Gear; cl.Gear = true; var at = rm.At(rm.Mid.x, rm.Nz - 0.55f);
+            pl.Teleport(at + Vector3.up * 0.1f, rm.Yaw); fc.Yaw = rm.Yaw; fc.Pitch = p0; fc.ResetClip(); yield return TightWait(1.5f); In5.Begin(); In5.Hold(Key.W, true);
+            float t0 = Time.time, covRun = 0f, covLong = 0f, inRun = 0f, inLong = 0f, tWall = 0f, onT = 0f, topY = pl.transform.position.y, y0 = topY, nextStill = 0f; int stills = 0; string modes = "";
+            while (Time.time - t0 < 8f)
+            {
+                fc.Yaw = rm.Yaw; In5.Tick(); TightKeep(); yield return null; float dt = Time.deltaTime; pl = T.Player; if (!pl) break; var cp = fc.Cam.transform.position;
+                string m = cl.Now.ToString(); if (!modes.EndsWith(m)) modes += (modes == "" ? "" : " > ") + m; topY = Mathf.Max(topY, pl.transform.position.y);
+                if (cl.OnWall)
+                {
+                    onT += dt; CamCovered(fc.Cam, pl, out _, out float cvNf); covRun = cvNf > 0.25f ? covRun + dt : 0f; covLong = Mathf.Max(covLong, covRun);
+                    if (CamBody(fc.Cam, pl, out float bi, out _)) { inRun = bi < 0.5f ? inRun + dt : 0f; inLong = Mathf.Max(inLong, inRun); }
+                    if (CamLine(pl.transform.position + Vector3.up * 1.6f, cp, pl, out _, 0.02f)) tWall += dt;
+                }
+                if (Time.time - t0 >= nextStill && stills < 16) { CamStill(fc, pl, $"climb_{rm.File}_{stills:00}"); stills++; nextStill += 0.5f; }
+            }
+            In5.Hold(Key.W, false); In5.Tick(); yield return null; In5.End(); cl.Gear = gearWas;
+            CamSay($"  CLIMB UNDER A ROOF, {rm.Name} (the climbing gear FORCED on, W held into the far wall for 8 s): on the wall for {onT:0.0} s, his feet rose {topY - y0:0.00} m at the most; the climber's states: {modes}{(cl.Note != "" ? " (" + cl.Note + ")" : "")}; while on the wall: (a) over a quarter covered for {covLong:0.00} s unbroken at the longest; (b) under half his body in frame for {inLong:0.00} s unbroken; a wall between his head and the camera for {tWall:0.00} s");
+            CamCheck(onT > 1f, $"climb under a roof, {rm.Name}: he is on the wall for more than 1 s (else the measures prove nothing)");
         }
         static IEnumerator TightWalk(TightRoom rm, float p0)
         {
