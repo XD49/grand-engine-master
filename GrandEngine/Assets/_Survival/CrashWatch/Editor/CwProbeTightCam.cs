@@ -194,21 +194,21 @@ namespace GE.Survival.CrashWatch.EditorTools
             var fc = T.Camera; var pl = T.Player; var cl = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>(); if (!pl || !fc || !cl) { CamCheck(false, "climb under a roof: no body, camera or free climber; not run"); yield break; }
             bool gearWas = cl.Gear; cl.Gear = true; var at = rm.At(rm.Mid.x, rm.Nz - 0.55f);
             pl.Teleport(at + Vector3.up * 0.1f, rm.Yaw); fc.Yaw = rm.Yaw; fc.Pitch = p0; fc.ResetClip(); yield return TightWait(1.5f); In5.Begin(); In5.Hold(Key.W, true);
-            float t0 = Time.time, covRun = 0f, covLong = 0f, inRun = 0f, inLong = 0f, tWall = 0f, onT = 0f, topY = pl.transform.position.y, y0 = topY, nextStill = 0f; int stills = 0; string modes = "";
+            float t0 = Time.time, covRun = 0f, covLong = 0f, inRun = 0f, inLong = 0f, tWall = 0f, onT = 0f, topY = pl.transform.position.y, y0 = topY, nextStill = 0f, ownMax = 0f, nearM = 99f; int stills = 0; string modes = "", nearWhy = "";
             while (Time.time - t0 < 8f)
             {
                 fc.Yaw = rm.Yaw; In5.Tick(); TightKeep(); yield return null; float dt = Time.deltaTime; pl = T.Player; if (!pl) break; var cp = fc.Cam.transform.position;
                 string m = cl.Now.ToString(); if (!modes.EndsWith(m)) modes += (modes == "" ? "" : " > ") + m; topY = Mathf.Max(topY, pl.transform.position.y);
                 if (cl.OnWall)
                 {
-                    onT += dt; CamCovered(fc.Cam, pl, out _, out float cvNf); covRun = cvNf > 0.25f ? covRun + dt : 0f; covLong = Mathf.Max(covLong, covRun);
+                    onT += dt; CamCovered(fc.Cam, pl, out _, out float cvNf); ownMax = Mathf.Max(ownMax, CamOwnShare); { float hd = (cp - (pl.transform.position + Vector3.up * 1.6f)).magnitude; if (hd < nearM) { nearM = hd; var rel = Quaternion.Inverse(Quaternion.Euler(0f, fc.Yaw, 0f)) * (cp - pl.transform.position); nearWhy = $"at {Time.time - t0:0.0} s the camera {rel.z:0.00} m ahead, {rel.x:0.00} m right, {rel.y:0.00} m over his feet, looks {Mathf.DeltaAngle(0f, fc.Cam.transform.eulerAngles.x):0} deg down (asked {fc.Pitch:0}), arm {fc.DistNow:0.00}, side {fc.SideM:0.00}, slot {fc.SlotNow:0.00}, room {fc.RoomNow:0.00}, roof {fc.RoofOverM:0.00} m over his feet, pressed down {fc.UpLowNow:0.00} m, last thing that cut the arm: {(fc.LastHit ? fc.LastHit.name : "none")}, straight behind his head free for {(CamLine(pl.transform.position + Vector3.up * 1.6f, pl.transform.position + Vector3.up * 1.6f - Quaternion.Euler(0f, fc.Yaw, 0f) * Vector3.forward * 4f, pl, out var hbk, 0.02f) ? hbk.distance.ToString("0.00") + " m (" + hbk.collider.name + ")" : "4 m")}"; } } covRun = cvNf > 0.25f ? covRun + dt : 0f; covLong = Mathf.Max(covLong, covRun);
                     if (CamBody(fc.Cam, pl, out float bi, out _)) { inRun = bi < 0.5f ? inRun + dt : 0f; inLong = Mathf.Max(inLong, inRun); }
                     if (CamLine(pl.transform.position + Vector3.up * 1.6f, cp, pl, out _, 0.02f)) tWall += dt;
                 }
                 if (Time.time - t0 >= nextStill && stills < 16) { CamStill(fc, pl, $"climb_{rm.File}_{stills:00}"); stills++; nextStill += 0.5f; }
             }
             In5.Hold(Key.W, false); In5.Tick(); yield return null; In5.End(); cl.Gear = gearWas;
-            CamSay($"  CLIMB UNDER A ROOF, {rm.Name} (the climbing gear FORCED on, W held into the far wall for 8 s): on the wall for {onT:0.0} s, his feet rose {topY - y0:0.00} m at the most; the climber's states: {modes}{(cl.Note != "" ? " (" + cl.Note + ")" : "")}; while on the wall: (a) over a quarter covered for {covLong:0.00} s unbroken at the longest; (b) under half his body in frame for {inLong:0.00} s unbroken; a wall between his head and the camera for {tWall:0.00} s");
+            CamSay($"  CLIMB UNDER A ROOF, {rm.Name} (the climbing gear FORCED on, W held into the far wall for 8 s): on the wall for {onT:0.0} s, his feet rose {topY - y0:0.00} m at the most; the climber's states: {modes}{(cl.Note != "" ? " (" + cl.Note + ")" : "")}; while on the wall: (a) over a quarter covered for {covLong:0.00} s unbroken at the longest; (b) under half his body in frame for {inLong:0.00} s unbroken; a wall between his head and the camera for {tWall:0.00} s; his own body fills at the most {ownMax:0.00} of the picture; the camera nearest his head: {nearM:0.00} m, {nearWhy}");
             CamCheck(onT > 1f, $"climb under a roof, {rm.Name}: he is on the wall for more than 1 s (else the measures prove nothing)");
         }
         static IEnumerator TightWalk(TightRoom rm, float p0)

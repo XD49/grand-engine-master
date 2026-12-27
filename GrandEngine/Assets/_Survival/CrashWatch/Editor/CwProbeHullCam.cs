@@ -49,16 +49,17 @@ namespace GE.Survival.CrashWatch.EditorTools
             return nn / (float)n;
         }
         // the Lead 12-27, the picture after a hop: (a) the share of the picture (144 lines) whose first thing, not his own body, is nearer to the camera than he is (his chest, less 0.25 m); `noFloor` leaves out things that face up (the floor between the camera and him)
+        static float CamOwnShare; // the share of the picture his own body fills, from the last CamCovered
         static void CamCovered(Camera cam, Walker pl, out float all, out float noFloor)
         {
-            int na = 0, nf = 0, n = 0; float dHim = (pl.transform.position + Vector3.up * 1.1f - cam.transform.position).magnitude - 0.25f;
+            int na = 0, nf = 0, n = 0, no = 0; float dHim = (pl.transform.position + Vector3.up * 1.1f - cam.transform.position).magnitude - 0.25f;
             for (int j = 0; j < 9; j++) for (int i = 0; i < 16; i++)
             {
                 var ray = cam.ViewportPointToRay(new Vector3((i + 0.5f) / 16f, (j + 0.5f) / 9f, 0f)); n++; float best = 1e9f; RaycastHit bh = default; bool any = false;
                 foreach (var h in Physics.RaycastAll(ray, 60f, ~0, QueryTriggerInteraction.Ignore)) { if (h.collider.name == "body keep-out" || h.distance >= best) continue; best = h.distance; bh = h; any = true; }
-                if (!any || bh.collider.transform.IsChildOf(pl.transform) || best >= dHim) continue; na++; if (bh.normal.y < 0.7f) nf++;
+                bool own = any && bh.collider.transform.IsChildOf(pl.transform); if (own) no++; if (!any || (!own && best >= dHim)) continue; na++; if (own || bh.normal.y < 0.7f) nf++; // CAM-TIGHT-1 (the Lead 12-27): his own body counts as cover from now on
             }
-            all = na / (float)n; noFloor = nf / (float)n;
+            all = na / (float)n; noFloor = nf / (float)n; CamOwnShare = no / (float)n;
         }
         // (b) of 16 points of his body (the bones named below), the share inside the frame, and the share inside it with nothing but himself on the line from the camera
         static readonly HumanBodyBones[] BodyPts = { HumanBodyBones.Head, HumanBodyBones.Neck, HumanBodyBones.Chest, HumanBodyBones.Hips, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot };
