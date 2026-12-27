@@ -74,29 +74,41 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void TightKeep() { if (!tightCold) tightCold = Object.FindAnyObjectByType<ColdBody>(); if (tightCold) tightCold.Warmth = 100f; if (tightGun) tightGun.GateHeal(); var pat = CrashWatchPatrol.I; if (pat && pat.Swarm && pat.Swarm.Alive > 0) pat.Swarm.Clear(); }
         static IEnumerator TightWait(float s) { float until = Time.time + s; while (Time.time < until) { TightKeep(); yield return null; } }
 
+        // extra to (a), not a limit: the same count in the middle half of the picture's width only (walls beside the camera in a narrow place fill the picture's edges without hiding him or what he looks at)
+        static float TightMid(Camera cam, Walker pl)
+        {
+            int na = 0, n = 0; float dHim = (pl.transform.position + Vector3.up * 1.1f - cam.transform.position).magnitude - 0.25f;
+            for (int j = 0; j < 9; j++) for (int i = 4; i < 12; i++)
+            {
+                var ray = cam.ViewportPointToRay(new Vector3((i + 0.5f) / 16f, (j + 0.5f) / 9f, 0f)); n++; float best = 1e9f; RaycastHit bh = default; bool any = false;
+                foreach (var h in Physics.RaycastAll(ray, 60f, ~0, QueryTriggerInteraction.Ignore)) { if (h.collider.name == "body keep-out" || h.distance >= best) continue; best = h.distance; bh = h; any = true; }
+                if (!any || bh.collider.transform.IsChildOf(pl.transform) || best >= dHim || bh.normal.y >= 0.7f) continue; na++;
+            }
+            return na / (float)n;
+        }
         // the picture, standing: the same two starting limits as in the hull (the Lead 12-27), over 2.5 s after 2.5 s of standing, in each of 8 turns
-        static int tightPicTurns, tightPicBad, tightPicA, tightPicB, tightWallTurns;
+        static int tightPicTurns, tightPicBad, tightPicA, tightPicB, tightWallTurns, tightPicMid, tightPicDown;
         static IEnumerator TightPicture(string place, string file, Vector3 at, float yaw0, float p0, bool stills)
         {
-            int bad = 0, badA = 0, badB = 0, wallN = 0; string which = "";
+            int bad = 0, badA = 0, badB = 0, wallN = 0, midN = 0, downN = 0; string which = "";
             for (int k = 0; k < 8; k++)
             {
                 var pl = T.Player; var fc = T.Camera; if (!pl || !fc) { CamSay("  his body or camera is gone; the rest is not run"); yield break; }
                 float yaw = yaw0 + k * 45f; pl.Teleport(at + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return TightWait(2.5f); CamWhy(fc, pl, yaw, $"{place}, turn {k * 45} deg, standing 2.5 s");
-                float t0 = Time.time, covMax = 0f, covNfMax = 0f, covNfRun = 0f, covNfLong = 0f, inMin = 9f, inRun = 0f, inLong = 0f, seenMin = 9f, tWall = 0f, sideMin = 9f, sideMax = -9f; bool haveBody = true; int fr = 0;
+                float t0 = Time.time, covMax = 0f, covNfMax = 0f, covNfRun = 0f, covNfLong = 0f, inMin = 9f, inRun = 0f, inLong = 0f, seenMin = 9f, tWall = 0f, sideMin = 9f, sideMax = -9f, midRun = 0f, midLong = 0f, midMax = 0f, downMax = 0f; bool haveBody = true; int fr = 0;
                 while (Time.time - t0 < 2.5f)
                 {
                     TightKeep(); yield return null; fr++; float dt = Time.deltaTime; var cp = fc.Cam.transform.position;
-                    CamCovered(fc.Cam, pl, out float cv, out float cvNf); covMax = Mathf.Max(covMax, cv); covNfMax = Mathf.Max(covNfMax, cvNf); covNfRun = cvNf > 0.25f ? covNfRun + dt : 0f; covNfLong = Mathf.Max(covNfLong, covNfRun);
+                    CamCovered(fc.Cam, pl, out float cv, out float cvNf); covMax = Mathf.Max(covMax, cv); covNfMax = Mathf.Max(covNfMax, cvNf); covNfRun = cvNf > 0.25f ? covNfRun + dt : 0f; covNfLong = Mathf.Max(covNfLong, covNfRun); float md = TightMid(fc.Cam, pl); midMax = Mathf.Max(midMax, md); midRun = md > 0.25f ? midRun + dt : 0f; midLong = Mathf.Max(midLong, midRun); downMax = Mathf.Max(downMax, Mathf.DeltaAngle(0f, fc.Cam.transform.eulerAngles.x) - p0);
                     if (CamBody(fc.Cam, pl, out float bi, out float bs)) { inMin = Mathf.Min(inMin, bi); seenMin = Mathf.Min(seenMin, bs); inRun = bi < 0.5f ? inRun + dt : 0f; inLong = Mathf.Max(inLong, inRun); } else haveBody = false;
                     if (CamLine(pl.transform.position + Vector3.up * 1.6f, cp, pl, out _, 0.02f)) tWall += dt; sideMin = Mathf.Min(sideMin, fc.RoomSideNow); sideMax = Mathf.Max(sideMax, fc.RoomSideNow);
                 }
-                bool redA = covNfLong > 0.5f, redB = haveBody && inLong > 0.5f; if (redA) badA++; if (redB) badB++; if (redA || redB) { bad++; which += $" {k * 45}{(redA ? "a" : "")}{(redB ? "b" : "")}"; } if (tWall > 0f) wallN++;
-                CamSay($"    picture, {place}, turn {k * 45,3} deg ({fr} frames): (a) covered by something nearer than he is: at the most {covMax:0.00} of the picture (without the floor {covNfMax:0.00}), over a quarter for {covNfLong:0.00} s unbroken (floor left out); (b) {(haveBody ? $"of 16 points of his body at the least {inMin:0.00} inside the frame, under half for {inLong:0.00} s unbroken; inside and not hidden at the least {seenMin:0.00}" : "his body's bones were not found, not measured")}; a wall between his head and the camera for {tWall:0.00} s; shoulder {(sideMin < 0f ? "LEFT" : "right")} ({sideMin:0.00} to {sideMax:0.00}), slot {fc.SlotNow:0.00}; at the Lead's starting limits: {(redA || redB ? "RED" + (redA ? " (a)" : "") + (redB ? " (b)" : "") : "ok")}");
+                bool redA = covNfLong > 0.5f, redB = haveBody && inLong > 0.5f; if (redA) badA++; if (redB) badB++; if (redA || redB) { bad++; which += $" {k * 45}{(redA ? "a" : "")}{(redB ? "b" : "")}"; } if (tWall > 0f) wallN++; if (midLong > 0.5f) midN++; if (downMax > 15f) downN++;
+                CamSay($"    picture, {place}, turn {k * 45,3} deg ({fr} frames): (a) covered by something nearer than he is: at the most {covMax:0.00} of the picture (without the floor {covNfMax:0.00}), over a quarter for {covNfLong:0.00} s unbroken (floor left out); (b) {(haveBody ? $"of 16 points of his body at the least {inMin:0.00} inside the frame, under half for {inLong:0.00} s unbroken; inside and not hidden at the least {seenMin:0.00}" : "his body's bones were not found, not measured")}; a wall between his head and the camera for {tWall:0.00} s; shoulder {(sideMin < 0f ? "LEFT" : "right")} ({sideMin:0.00} to {sideMax:0.00}), slot {fc.SlotNow:0.00}; EXTRA (no limit): in the middle half of the picture's width covered at the most {midMax:0.00}, over a quarter for {midLong:0.00} s; the camera looks at the most {downMax:0} deg further down than the view he asked for; at the Lead's starting limits: {(redA || redB ? "RED" + (redA ? " (a)" : "") + (redB ? " (b)" : "") : "ok")}");
                 if (stills) CamStill(fc, pl, $"{file}_turn{k * 45}");
             }
-            tightPicTurns += 8; tightPicBad += bad; tightPicA += badA; tightPicB += badB; tightWallTurns += wallN;
-            CamSay($"  PICTURE NUMBERS, {place}: bad turns {bad} of 8 (a: {badA}, b: {badB}){(which == "" ? "" : ", turns" + which)}; a wall between his head and the camera in {wallN} of 8");
+            tightPicTurns += 8; tightPicBad += bad; tightPicA += badA; tightPicB += badB; tightWallTurns += wallN; tightPicMid += midN; tightPicDown += downN;
+            CamSay($"  PICTURE NUMBERS, {place}: bad turns {bad} of 8 (a: {badA}, b: {badB}){(which == "" ? "" : ", turns" + which)}; a wall between his head and the camera in {wallN} of 8; EXTRA: the middle half covered over a quarter for over 0.5 s in {midN} of 8; his view turned more than 15 deg down by the camera in {downN} of 8");
         }
         // the aim, as in the hull: start view and level view, 8 turns, from the hip and aiming; a turn has a fault when the + is on his own keep-out or the round lands more than 0.3 m from the + point
         static int tightAimTurns, tightAimBadTurns;
@@ -153,15 +165,15 @@ namespace GE.Survival.CrashWatch.EditorTools
             GameObject board = null; if (doAim) { board = GameObject.CreatePrimitive(PrimitiveType.Cube); board.name = "aim board (probe)"; board.transform.localScale = new Vector3(4f, 4f, 0.05f); board.GetComponent<Renderer>().enabled = false; board.SetActive(false); }
             foreach (var s in spots)
             {
-                var at = s.R.At(s.X, s.Z); var pl = T.Player; if (!pl) break; pl.Teleport(at + Vector3.up * 0.1f, s.R.Yaw); fc.Yaw = s.R.Yaw; fc.Pitch = p0; fc.ResetClip(); yield return TightWait(2f); CamSay($"    he stands {(pl.transform.position - at).x:0.00}, {(pl.transform.position - at).y:0.00}, {(pl.transform.position - at).z:0.00} m from the asked spot; the room's root {(s.R.Root ? "is there, " + s.R.Root.childCount + " pieces, at " + (s.R.Root.GetChild(0).position - at).magnitude.ToString("0.0") + " m" : "IS GONE")}");
+                var at = s.R.At(s.X, s.Z); var pl = T.Player; if (!pl) break; O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); pl.Teleport(at + Vector3.up * 0.1f, s.R.Yaw); fc.Yaw = s.R.Yaw; fc.Pitch = p0; fc.ResetClip(); yield return TightWait(2f); CamSay($"    he stands {(pl.transform.position - at).x:0.00}, {(pl.transform.position - at).y:0.00}, {(pl.transform.position - at).z:0.00} m from the asked spot; the room's root {(s.R.Root ? "is there, " + s.R.Root.childCount + " pieces, at " + (s.R.Root.GetChild(0).position - at).magnitude.ToString("0.0") + " m" : "IS GONE")}");
                 { string room = ""; var chest = pl.transform.position + Vector3.up * 1.3f; for (int k = 0; k < 8; k++) { var d = Quaternion.Euler(0f, s.R.Yaw + k * 45f, 0f) * Vector3.forward; room += $" {k * 45}: {(CamLine(chest, chest + d * 8f, pl, out var h, 0f) ? h.distance.ToString("0.00") + " m " + h.collider.name : "open")};"; }
                   CamSay($"=== {s.Name}: the room at chest height, degrees from turn 0:{room} over his head: {(CamLine(pl.transform.position + Vector3.up * 1.0f, pl.transform.position + Vector3.up * 7f, pl, out var hu, 0f) ? (hu.distance + 1f).ToString("0.00") + " m over his feet, " + hu.collider.name : "open")} ==="); }
-                if (doPic) yield return TightPicture(s.Name, s.File, at, s.R.Yaw, p0, true);
+                if (doPic) yield return TightPicture(s.Name, s.File, at, s.R.Yaw, p0, true); O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f));
                 if (doAim) yield return TightAim(s.Name, s.File, at, s.R.Yaw, p0, pat.Gun, board, true);
             }
-            if (doWalk) foreach (var rm in rooms) if (rm.Root) yield return TightWalk(rm, p0);
+            if (doWalk) foreach (var rm in rooms) if (rm.Root) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); yield return TightWalk(rm, p0); }
             if (board) Object.Destroy(board);
-            if (doPic) CamSay($"  ALL PLACES, PICTURE: bad turns {tightPicBad} of {tightPicTurns} (a: {tightPicA}, b: {tightPicB}); a wall between his head and the camera in {tightWallTurns} of {tightPicTurns}");
+            if (doPic) CamSay($"  ALL PLACES, PICTURE: bad turns {tightPicBad} of {tightPicTurns} (a: {tightPicA}, b: {tightPicB}); a wall between his head and the camera in {tightWallTurns} of {tightPicTurns}; EXTRA: the middle half covered in {tightPicMid}; his view turned more than 15 deg down by the camera in {tightPicDown}");
             if (doAim) CamSay($"  ALL PLACES, AIM: turns with an aim fault {tightAimBadTurns} of {tightAimTurns}");
             CrashWatchPatrol.ProbeHold = false;
         }
