@@ -1,0 +1,20 @@
+== before the move (cw40 -cwHands1, Survival_Loop seed 1)
+=== RIFLE-RULE-1, Survival_Loop seed 1: the hands rule of the world's rifle ===
+  ok   1: at the start the rifle is out, hands empty (FORCED: in his hands from the start, as in cw40) (gun on True, frame Rifle, place -1, held shown True)
+  ok   2: key 1 (a real tap): the bar's first place is picked and the rifle goes away (gun on False, frame Rifle, place 0, held shown True)
+  ok   3: key 1 again: the hands are empty and the rifle comes out (gun on True, frame Rifle, place -1, held shown True)
+  ok   4: a piece carried (FORCED by code: stick marked carried): the rifle goes away (gun on False, frame Rifle, place -1, held shown True)
+  ok   5: the piece put down: the rifle comes out again (gun on True, frame Rifle, place -1, held shown True)
+  ok   6: a bar place picked by code (place 3): the rifle goes away (gun on False, frame Rifle, place 2, held shown True)
+  ok   7: the place let go: the rifle comes out again (gun on True, frame Rifle, place -1, held shown True)
+RESULT cw40 clothes seed 1 run 1: HANDS OK; 0 FAILED; stuck 0 times; walked 0 m
+== after the move (cw40 -cwHands1, Survival_Loop seed 1)
+=== RIFLE-RULE-1, Survival_Loop seed 1: the hands rule of the world's rifle ===
+  ok   1: at the start the rifle is out, hands empty (FORCED: in his hands from the start, as in cw40) (gun on True, frame Rifle, place -1, held shown True)
+  ok   2: key 1 (a real tap): the bar's first place is picked and the rifle goes away (gun on False, frame Rifle, place 0, held shown True)
+  ok   3: key 1 again: the hands are empty and the rifle comes out (gun on True, frame Rifle, place -1, held shown True)
+  ok   4: a piece carried (FORCED by code: stick marked carried): the rifle goes away (gun on False, frame Rifle, place -1, held shown True)
+  ok   5: the piece put down: the rifle comes out again (gun on True, frame Rifle, place -1, held shown True)
+  ok   6: a bar place picked by code (place 3): the rifle goes away (gun on False, frame Rifle, place 2, held shown True)
+  ok   7: the place let go: the rifle comes out again (gun on True, frame Rifle, place -1, held shown True)
+RESULT cw40 clothes seed 1 run 1: HANDS OK; 0 FAILED; stuck 0 times; walked 0 m

@@ -1,0 +1,15 @@
+FOG-END-1. Survival_Loop, cw40 world start, seed 1, noon, clock held (cw40 -cwFogEnd1):
+=== FOG-END-1, Survival_Loop seed 1: Unity's fog at noon, clock held ===
+  the land's settings: LoopTerrainSettings; startSiteOn True, siteHazeM 150/5200 m, farRadius 1000 m x farFogShut 0.85 = shut 850 m; tail 60-250 m, siteSightMul 3.0
+  sample 1 (frame 29): day fog on True, night weight 0.00, drift 0.06, lift 0.00, TailEndM 214.5 m; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog
+  sample 2 (frame 78): day fog on True, night weight 0.00, drift 0.06, lift 0.00, TailEndM 215.7 m; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog
+  sample 3 (frame 137): day fog on True, night weight 0.00, drift 0.07, lift 0.00, TailEndM 217.7 m; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog
+  sample 4 (frame 260): day fog on True, night weight 0.00, drift 0.07, lift 0.00, TailEndM 220.4 m; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog
+  sample 5 (frame 615): day fog on True, night weight 0.00, drift 0.08, lift 0.00, TailEndM 223.4 m; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog
+  sample 6 (frame 979): day fog on True, night weight 0.00, drift 0.08, lift 0.00, TailEndM 226.6 m; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog
+
+Survival_Playground (OnePlaygroundProbe, fog part):
+   FOG-END-1: land LoopTerrainSettings: startSiteOn True, siteHazeM 150/5200 m, farRadius 1000 m x farFogShut 0.85 = shut 850 m
+   FOG-END-1 sample 1: TailEndM 703.0 m, drift 0.92, lift 0.00; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog
+   FOG-END-1 sample 2: TailEndM 703.9 m, drift 0.92, lift 0.00; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog
+   FOG-END-1 sample 3: TailEndM 704.8 m, drift 0.92, lift 0.00; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog

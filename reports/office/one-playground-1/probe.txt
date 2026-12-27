@@ -32,6 +32,10 @@ ONE-PLAYGROUND-1 probe, Survival_Playground made by the scene builder; world rig
    ok   Unity's own fog is the day fog's tail: linear, from the knee or nearer, to the tail end
    ok   the near fade's veil is drawn on the player's camera
    ok   the camera sees out to the fog's end (far clip 855 m)
+   FOG-END-1: land LoopTerrainSettings: startSiteOn True, siteHazeM 150/5200 m, farRadius 1000 m x farFogShut 0.85 = shut 850 m
+   FOG-END-1 sample 1: TailEndM 703.0 m, drift 0.92, lift 0.00; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog
+   FOG-END-1 sample 2: TailEndM 703.9 m, drift 0.92, lift 0.00; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog
+   FOG-END-1 sample 3: TailEndM 704.8 m, drift 0.92, lift 0.00; right after DayFog 180.0-850.0 m; at frame end 180.0-850.0 m; nothing writes after DayFog
 
 == piece 2: the world's HUD and pack; the playground's own off (not deleted); test keys behind F12 ==
    ok   the playground's own HUD is not on

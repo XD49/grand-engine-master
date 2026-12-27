@@ -15,3 +15,5 @@ The red run (p3, first run after piece 3), its cut and stuck lines:
   STUCK (2) in 'building the bench' at (22.8, -132.0), 11.9 m from the point: touching [Chunk 6,7/Chunk 6,7 ground | Hold (hosted)/log | Hold (hosted)/body keep-out]; his body: legs; rise ahead at 0.5/1/2 m 0.10/0.16/0.30 m
   FAIL 6: the bench is built from 3 pieces carried to it by F in 470 s (at 599 s)
 RESULT cw40 clothes seed 1 run 1: FAULT (the bench was not built); 1 FAILED; stuck 2 times; walked 726 m
+rr      RESULT cw40 clothes seed 1 run 1: CLOTHES ON (clothes made at 295 s (4.9 min), 14:58); 0 FAILED; stuck 1 times; walked 249 m
+rr's one stuck:   STUCK (1) in 'searching for cloth' at (-5.6, -127.8), 1.8 m from the point: touching [CrashSite_v02/DEB_Mid_SeatsR | CrashSite_v02/DEB_Mid_Crate1 | CrashSite_v02/HULL_Mid | Chunk 7,8/Chunk 7,8 ground | Chunk 7,7/Chunk 7,7 ground]; his body: legs; rise ahead 

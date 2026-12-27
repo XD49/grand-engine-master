@@ -22,6 +22,9 @@ Every scene change goes through the scene builder (`PlaygroundTools.MakeScene`).
 | 75ad3f7b5 | Piece 3: the world's rifle, with rounds (plus the rebuilt scene) |
 | c82f7ba99 | The day fog (plus the rebuilt scene) |
 | cbd44b703 | Piece 2: the world's HUD and pack; test keys behind F12 |
+| 6604abafb | FOG-END-1: fog readers (probe only, section 7) |
+| d03d5f9b8 | RIFLE-RULE-1: the world hands probe (`-cwHands1`), plus the cw40 switch for it and for `-cwFogEnd1` |
+| 6026fc1f9 | RIFLE-RULE-1: the rule moves into Loop (section 8) |
 
 Pieces 2 and fog do not depend on each other. Piece 3 needs piece 1, because the aim hook lives in WorldPlayer.
 
@@ -77,7 +80,7 @@ Pieces 2 and fog do not depend on each other. Piece 3 needs piece 1, because the
 **Weak points first**
 
 - **The rounds are the gun's own, not the world's pack magazines.** In the world, the spare magazines are pack items. CrashWatchMags mirrors them into the gun, and that code lives in the crash world. In the playground, the rifle has its own magazine (45) and its own 6 spare magazines. There is no ammo pile, because the range is off. Fully the world's rounds would need the magazine rule moved out of CrashWatch first.
-- **The hands rule is a copy (11 lines) of `CrashWatchPatrol.GunTick`'s.** Hands empty means the rifle is out. A number key, a picked bar place, or busy hands means the rifle goes away. The rule lives in the crash world and is welded to TerrainOne. The clean way is to move it into Loop and let both use it; that is a later piece. Until then, a change to the world's rule must be made twice.
+- **The hands rule was a copy of `CrashWatchPatrol.GunTick`'s: gone since RIFLE-RULE-1 (section 8).** Both scenes now call one place in Loop.
 - The probe can't press the right mouse button for the gun: the gun's mouse aim needs a locked cursor, which batch Unity doesn't have. So the probe uses the gun's own gate aim (`LoopGun.GateAim`) in its place. **The real mouse path for aiming is not proved.**
 - LoopGun draws its own help line (OnGUI). Only that help is drawn, and only when F12's help is on. PlayerRigGate now lists it as one more waiting line (18 → 19).
 - cw40 went red once after this piece: the first run, "the bench was not built". The rerun on the same code was green. The red run was the bot:
@@ -111,9 +114,7 @@ Pieces 2 and fog do not depend on each other. Piece 3 needs piece 1, because the
 
 **Weak points first**
 
-- **Fog end 850 m against the day fog's own 702 m tail end.** At frame end, Unity's fog end read 850 m while DayFog's tail end was 702 m, so something after DayFog (order 6150) writes the end. I did not chase it. Two open questions:
-  - Is it the same in Survival_Loop?
-  - Should the playground's snow or weather writer run there at all?
+- **Fog end 850 m against the day fog's own 702 m tail end: explained in section 7.** DayFog writes the 850 m itself, on purpose. Nothing writes after it.
 - The playground reads Survival_Loop's land settings asset (`LoopTerrainSettings`). A change to that asset's fog numbers changes both scenes; that is the point, but it is now shared.
 - The veil itself (a depth-texture shader) is only proved to be switched on and parented to the camera. **What it looks like needs a GPU run.**
 - The playground's editor assembly now references `GE.Survival.Camp` (1 line in the asmdef).
@@ -206,3 +207,76 @@ Risks:
 - The world's `T.SetFog` and restart are welded deeper and should stay world-only.
 
 Size: about 250-400 changed lines over the three files, plus the yard. This is bigger and riskier than everything above put together, which is why it is last.
+
+---
+
+## 7. FOG-END-1: where the 850 m comes from (finding only, nothing changed in the game)
+
+**Answer: DayFog itself.** The Lead's reading is right. 702 m and 850 m are two different numbers by design, and nothing writes the fog after DayFog, in either scene.
+
+The last three lines of `DayFog.LateUpdate` (`Camp/DayFog.cs:79-81`, order 6150):
+
+1. `en` starts from the tail end (TailEndM).
+2. `if (s.startSiteOn) en = Max(en, s.siteHazeM.y)`: with the land's numbers, siteHazeM.y is 5200 m (PULL-1, the far ridges tint toward the sky).
+3. `en = Min(en, s.farRadius * s.farFogShut)`: 1000 m × 0.85 = **850 m** (FAR-1, the haze closes before the far land's edge).
+
+So whenever startSiteOn is set, the fog end is 850 m, whatever the tail end is.
+
+**Logged values** ([fog_end.txt](fog_end.txt)). I read Unity's fog right after DayFog (a reader at order 6151) and at frame end (a reader at 32000, after the HUD). Noon, clock held:
+
+| scene | TailEndM | right after DayFog | at frame end |
+|---|---|---|---|
+| Survival_Loop, seed 1 (6 samples over 30 s) | 214-227 m | 180-850 m | 180-850 m |
+| Survival_Playground (3 samples) | 703-705 m | 180-850 m | 180-850 m |
+
+- In all 9 samples the value right after DayFog equals the value at frame end.
+- **Survival_Loop does the same:** fog 180-850 m at noon.
+- Its tail end is much shorter (about 215 m against 703 m) only because the tail's drift is a noise field over the player's place: drift 0.06 at his wake spot in the world, 0.92 on the playground's course. The drift does not reach Unity's fog end, because the site haze line lifts it to 850 m either way.
+
+**Should the site haze line count without TerrainOne?** My read: **yes, keep it.**
+
+- Unlike the start-site veil, it is not tied to the crash site's place. The veil sits at heights and a ridge measured from the start site (`VeilH`, `VeilRidge`), which the playground does not have.
+- The site haze line is a plain distance rule from the land's settings. With it, the playground's far fog matches the world's: 850 m in both.
+- Without it, the playground's end would follow its tail end instead: 703 m now, and changing with the drift.
+
+If the Lead or home wants it world-only anyway, the mend is one line, at `Camp/DayFog.cs:80`: `if (s.startSiteOn)` → `if (T && s.startSiteOn)`. **Not committed**, as ordered.
+
+**Weak point:** the readers prove the numbers only, not the look (no GPU).
+
+## 8. RIFLE-RULE-1: the rule that puts the rifle away, in one place
+
+**Weak points first**
+
+- **The two copies differed in one place: what "busy hands" means.**
+  - The world (`CrashWatchPatrol.Carrying()`): any piece of wood held or carried, read again at most every 0.2 s.
+  - The playground (`PlaygroundWorld.HandsBusy`): its own list. That is a held or dragged piece, a hand hold, the axe in his hand (its own craft), or a roped haul.
+  - **I did not choose between them.** The shared rule takes "busy" from the caller, so each scene keeps exactly its own meaning. If both should mean the same, that is a decision for the Lead or home. It would be a change, not a move.
+- The world asks "busy" lazily (only when the keys and the picked place have not already decided). The shared rule keeps that, so the 0.2 s carry reading is made exactly as often as before.
+- **In the world the rifle shows on his back when it is away.** The probe sees "held shown True" after the rifle goes away: WorldPlayer puts it on his back after the rule hides it, as before. SleeperWorldGate checks that part, but it needs a window and was not run.
+- **The probe's carry and picked place are set by code, and it says so.** It marks a stick `Carried` and sets the bar place directly. The bar keys are real taps through the input system.
+- **No batch gate tested this rule in the combined world before.** cw40 never presses a bar key with the rifle out, and SleeperWorldGate needs a window. So I added a short probe (`-cw40 -cwHands1`).
+- cw40 after the move counted 1 stuck (earlier runs: 0). It happened in "searching for cloth", against the crash's seats, a crate and the hull. That is the bot's walk, not the hands. The run was green.
+
+**What changed** (the move commit: 4 files, +32 / -20, including the .meta)
+
+- `Loop/GunPlay/RifleHands.cs` (new, 28 lines; the GE.Survival.Loop assembly, beside LoopGun):
+  - `Tick(gun, inv, busy)` holds the rule, word for word as it was in GunTick.
+  - `Away(gun)` and `DigitKey(i)` moved from the patrol.
+- `CrashWatch/CrashWatchPatrol.cs`:
+  - The 9 lines of the hands rule become one call.
+  - `RifleAway()` now calls `RifleHands.Away`; it keeps its callers (the hull, `ProbeHands`).
+  - `DigitKey` goes.
+  - **Everything about the patrol and the crash stays in GunTick:** the arming, the hull's rifle, the magazines, the F hold, the axe hook, and the "no rifle in his hands" return.
+- `Playground/PlaygroundWorld.cs`: the copy becomes one call with its own busy hands; the InputSystem using goes.
+
+**Proof**
+
+- **The world's hands, Survival_Loop seed 1, headless** ([hands_world.txt](hands_world.txt)). The same probe, run before and after the move, gave the same 7 green lines:
+  - the rifle is out at the start;
+  - key 1 picks place 0 and the rifle goes away;
+  - key 1 again empties the hands and the rifle comes out;
+  - a carried stick puts it away and putting the stick down brings it back;
+  - a picked place puts it away and letting go brings it back.
+- **cw40 clothes:** green (CLOTHES ON, 0 FAILED, 1 stuck, see above).
+- **Playground probe:** passed. It includes key 1 away and key 1 back on the playground's rifle.
+- **PlayerRigGate:** passed, with the same 19 waiting lines.
