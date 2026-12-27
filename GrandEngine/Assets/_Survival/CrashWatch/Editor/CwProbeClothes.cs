@@ -167,7 +167,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
         }
 
-        static bool CutNear => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCutNear") >= 0; // AXE-CUT-1
+        static bool CutNear => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCutFar") < 0; // AXE-CUT-1: the near stand is the default; -cwCutFar = the old 1.2 m stand
         static IEnumerator Run40()
         {
             fails22 = 0; stuck30 = 0; walked30 = 0f; fights32 = 0; sides32 = 0; phase30 = "the start";
@@ -340,18 +340,36 @@ namespace GE.Survival.CrashWatch.EditorTools
                     }
                     if (stem == null) { Say($"  no lying stem of {craft.settings.benchPieceLenM + 0.3f:0.0} m or more left to cut"); break; }
                     cutTries++; var ax2 = (stem.B - stem.A).normalized; var mark = stem.A + ax2 * craft.settings.benchPieceLenM; var perp = Vector3.Cross(Vector3.up, Flat(ax2)).normalized;
-                    float standM = CutNear ? 0.55f : 1.2f; // AXE-CUT-1: -cwCutNear stands him inside the axe's lying-wood reach (gate only)
-                    var by = mark + perp * (cutTries % 2 == 1 ? standM : -standM); by.y = r.GroundY(by.x, by.z);
+                    // AXE-CUT-1: since AXE-MIX-1 the axe reaches lying wood 1.3 m from his chest. He stands 0.55 m beside the stem and 0.7 m past the mark
+                    // along it (so the camera looks along the stem at the mark, not steeply down past it). -cwCutFar = the old stand, 1.2 m beside the mark
+                    float standM = CutNear ? 0.55f : 1.2f, alongM = CutNear ? 0.7f : 0f;
+                    var by = mark + ax2 * alongM + perp * (cutTries % 2 == 1 ? standM : -standM); by.y = r.GroundY(by.x, by.z);
                     yield return Go32(by, CutNear ? 0.15f : 0.35f, 40f); if (Dead30) break;
                     if (!craft.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeSlot)); float t = Time.time; while (!craft.AxeInHand && Time.time - t < 2f) yield return null; }
                     yield return GateInput.LookAt(cam, mark + Vector3.up * stem.R, 1.0f, 200); yield return Seconds(0.2f);
+                    float alongS = WoodAxe.AlongM(cam.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)), stem.A, stem.B), wantS = craft.settings.benchPieceLenM; int reAims = 0;
+                    if (CutNear) // AXE-CUT-1: as a player watches the ring: the cut goes where the crosshair lies along the stem (WoodAxe.Snap), so aim until it lies on the mark
+                    {
+                        for (int restand = 0; ; restand++)
+                        {
+                            var aimAt = mark + Vector3.up * stem.R; int k = 0;
+                            while (Mathf.Abs(alongS - wantS) > 0.12f && k < 5)
+                            { k++; reAims++; aimAt += ax2 * (wantS - alongS); yield return GateInput.LookAt(cam, aimAt, 0.5f, 200); yield return Seconds(0.2f); alongS = WoodAxe.AlongM(cam.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)), stem.A, stem.B); }
+                            if (Mathf.Abs(alongS - wantS) <= 0.12f || restand >= 2) break;
+                            // the crosshair cannot reach the mark from here (the dig rig's pitch cap): a step further along the stem, as a player would
+                            Say($"    AXECUT try {cutTries}: the crosshair stays {alongS:0.00} m along (mark {wantS:0.00}); camera pitch {cam.Pitch:0.0}, cap {cam.PitchCap:0.0}; a step 0.4 m further along");
+                            alongM += 0.4f; by = mark + ax2 * alongM + perp * (cutTries % 2 == 1 ? standM : -standM); by.y = r.GroundY(by.x, by.z);
+                            yield return Go32(by, 0.15f, 20f); if (Dead30) break;
+                            yield return GateInput.LookAt(cam, mark + Vector3.up * stem.R, 1.0f, 200); yield return Seconds(0.2f); alongS = WoodAxe.AlongM(cam.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)), stem.A, stem.B);
+                        }
+                    }
                     int n0 = W.W.Pieces.Count, sc0 = axe.SwingsCut; bool on = axe.OnPiece == stem;
                     var dig = Object.FindAnyObjectByType<GE.Survival.Dig2.Dig2Rig>(); int h0 = dig ? dig.AxeTooFarHolds : 0, sw0 = dig ? dig.Swings : 0;
                     { // AXE-CUT-1: the facts of this try before the button
                         var chest = pl.position + Vector3.up * 1.2f; var sv = stem.B - stem.A; float st01 = Mathf.Clamp01(Vector3.Dot(chest - stem.A, sv) / Mathf.Max(1e-6f, sv.sqrMagnitude)); var near = stem.A + sv * st01;
                         float chestReach = (chest - near).magnitude - stem.R; var fv = stem.B - stem.A; fv.y = 0f; var fp = pl.position - stem.A; fp.y = 0f; float f01 = Mathf.Clamp01(Vector3.Dot(fp, fv) / Mathf.Max(1e-6f, fv.sqrMagnitude)); float flatD = (fp - fv * f01).magnitude;
                         var ray = cam.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); string hit = Physics.Raycast(ray, out var hh, 30f, ~0, QueryTriggerInteraction.Ignore) ? $"{hh.collider.name} ({hh.collider.GetType().Name}) at {hh.distance:0.00} m, {(hh.point - mark).magnitude:0.00} m from the mark" : "nothing within 30 m";
-                        Say($"    AXECUT try {cutTries}: stands {flatD:0.00} m flat from the stem, chest-to-stem {chestReach:0.00} m (lying reach {axe.pieceReach:0.00}); axe in hand {craft.AxeInHand}; guide on the stem {on} (guide on {(axe.OnPiece != null ? axe.OnPiece.Name : axe.OnTree != null ? "a standing tree" : "nothing")}); WoodTooFar {axe.WoodTooFar()}; crosshair ray ends on {hit}");
+                        Say($"    AXECUT try {cutTries}: stands {flatD:0.00} m flat from the stem, chest-to-stem {chestReach:0.00} m (lying reach {axe.pieceReach:0.00}); axe in hand {craft.AxeInHand}; guide on the stem {on} (guide on {(axe.OnPiece != null ? axe.OnPiece.Name : axe.OnTree != null ? "a standing tree" : "nothing")}); WoodTooFar {axe.WoodTooFar()}; crosshair ray ends on {hit}; crosshair {alongS:0.00} m along the stem (mark {wantS:0.00}, {reAims} re-aims); camera pitch {cam.Pitch:0.0}, cap {cam.PitchCap:0.0}");
                     }
                     GateInput.Mouse(true); float tc = Time.time;
                     while (!Dead30 && W.W.Pieces.Contains(stem) && Time.time - tc < 40f) { Aim30(cam, mark + Vector3.up * stem.R, 1.0f); if (Time.time - tc > 8f && axe.SwingsCut == sc0) break; Nearest30(pl.position, out float bd); if (bd < 6f) break; yield return null; }
