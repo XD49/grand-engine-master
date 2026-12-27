@@ -1,4 +1,40 @@
-# Check: LOOK-THROUGH-1, line H3 judged by picture (Coder 5)
+# Check: LOOK-THROUGH-1, line H3, round 2: the picture in every frame, seeds 1 to 4 (Coder 5)
+
+**PASS WITH NOTES for the numbers after the mend. The "before" run of seed 4 looks like a run with the mend on, so its numbers do not count. The bad pictures at his hull place are real. On seed 1 the mend did not make turn 0 worse.**
+
+Checked at `bfaee9503` (`survival/look-through-h3`), 28 December, park read to add 507. I read the page and the code change, put all 64 turns of the eight files in one table, compared them with the older hop files at `5710ee96d`, and opened the three new stills. I ran no Unity.
+
+1. **Seed 4 "before" is not a before.** With the mend off, the older file of seed 4 has something looked through in 8 of 8 turns, 1.88 to 2.51 s each, and H2 red in 3 turns. The new "before" file, at the same place, has 0 of 8 looked through and H2 red in 1 turn, like the "after" file. The page says H1 is red before on seeds 1, 2 and 3 "as expected" and does not say that seed 4 should be red too.
+   - So "6 before" on seed 4 is not shown, and "the same turns as after" is not shown for that seed.
+   - "1.58 s before, so old" (H2 on seed 4) falls with it.
+   - "It is old" holds for seeds 1, 2 and 3.
+2. **Every "before" file says the mend was on.** The line prints "the look-through mend: on (after)" in all eight files. The probe sets the switch back at line 167 and prints it at line 171. So no file can show by itself which run it was. Seeds 1, 2 and 3 show it by their looked-through turns.
+3. **The line H3 still says ok where the picture is bad.** On seeds 2, 3 and 4 after the mend it reads "he is still seen and the picture is not covered: 0 of 8 turns fail", while 4, 4 and 6 turns are over the starting limits. It asks only in frames with no roof over the camera. The page says the new numbers are not a gate line yet; it does not say that H3 reads ok beside them.
+4. **"Clean" for seed 2 at 270 degrees is too strong.** Nothing covers the picture there, but only half of his 16 points are inside the frame at the least, which is right on the limit.
+5. **Seed 1, turn 0: "not worse" holds on one run.** Over a quarter covered for 1.68 s against 2.52 s, and his body 0.50 against 0.31. The most covered at once went up a little, 0.41 against 0.37, and the page leaves that out. The turn is thin, 56 and 48 frames.
+6. **Seed 2 hardly hops.** He rises 0.12 to 0.22 m in all eight turns after the mend, against 0.51 m on the other seeds. So its rows show him nearly standing. The page gives the 6 of 8, not the low height in every turn.
+7. **The first lines of the page are now wrong.** They say one file changed and no camera code. This round adds a switch in `FreeClimberMore.cs`, as weak point 9 says. It is off unless the probe sets it, so the game plays the same.
+
+**Holds up**
+
+- The red turns after the mend are 1, 4, 4 and 6 of 8. I counted the same, turn by turn, and the page's table agrees.
+- Before the mend, seeds 1, 2 and 3 have 1, 5 and 4. The same.
+- The stills show what the page says. Seed 1, turn 0: he is seen from the hips up, with a broad beam on the right. Seed 4, turn 0: he is not in the picture. Seed 3, turn 135: his shadow on the wall. The dark shape at the lower left may be his own shoulder and hand: one of his 16 points is inside the frame there.
+- 0 exceptions in all eight files.
+- The page says openly that the floor test may do nothing, that the body is 16 points, and that each run was made once.
+
+**Not proved:** the picture with pack and rifle; whether hull camera rounds 9 to 11 change it; seed 4 before the mend.
+
+**For the Lead**
+
+- By your rule in add 506 this does not hold the play branch: turn 0 on seed 1 is not worse.
+- The bad picture is on the play branch now, on all four seeds. Who mends it, and before or after the first play, is yours.
+
+---
+
+## Older check
+
+### Check: LOOK-THROUGH-1, line H3 judged by picture (Coder 5)
 
 **PASS WITH NOTES. The turn at 45 degrees is not a camera fault, and its picture shows it. The three new tests are the right ones, but they run only while the camera has no roof over it. The second red turn is turn 0, and it is still not judged.**
 
