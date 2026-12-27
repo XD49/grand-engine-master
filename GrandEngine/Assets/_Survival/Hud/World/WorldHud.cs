@@ -240,6 +240,13 @@ namespace GE.Survival.Hud
             s.FireWordsAt = OnScreen(fire.LastFire.At + eye.transform.right * fire.LastFire.Radius);
         }
         // null: behind the camera, or there is none
+        // PLAY-FIX-6 (5): a long piece's prompt sits at its end nearer the middle of the picture (a little way in from the tip); a short one's (under 0.9 m) at its middle as before
+        Vector2? EndNearCross(Vector3 A, Vector3 B)
+        {
+            var eye = Eye; var mid = OnScreen((A + B) * 0.5f); if (!eye || (B - A).magnitude < 0.9f) return mid;
+            var d = (B - A) * 0.1f; var pa = OnScreen(A + d); var pb = OnScreen(B - d); if (!pa.HasValue || !pb.HasValue) return pa ?? pb ?? mid;
+            var c = new Vector2(eye.pixelWidth, eye.pixelHeight) * 0.5f; return (pa.Value - c).sqrMagnitude <= (pb.Value - c).sqrMagnitude ? pa : pb;
+        }
         Vector2? OnScreen(Vector3 at)
         {
             var eye = Eye;
@@ -324,7 +331,7 @@ namespace GE.Survival.Hud
             string what = $"{a.Name}, {WoodFireRig.State(a)}";
             bool take = fire.Dragged == null && (bag.OneHand(a, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(a)) || fire.CanTake(a, out _)); // ONE-WORLD-1 (the Lead 12-26): no take prompt while he drags a tree; F only answers "Q lets the tree go" then
             Say(s, take ? "F" : null, take ? "take " + what : what);
-            s.PromptAt = OnScreen((a.A + a.B) * 0.5f);
+            s.PromptAt = EndNearCross(a.A, a.B); // PLAY-FIX-6 (5; the director 12-28): at the end he looks at, not at the middle
         }
         // wood in his arms: the key that lets go of it, while he stands at a fire, and for the first seconds after a take
         void Carried(HudState s)

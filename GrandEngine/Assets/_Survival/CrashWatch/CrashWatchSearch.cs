@@ -113,11 +113,44 @@ namespace GE.Survival.CrashWatch
             Clear(); I = this; one = FindAnyObjectByType<OneRig>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || Aimed != null || tookFrame == Time.frameCount; }
             if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross);
-            laid = false; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
+            laid = false; extrasLaid = false; wholeAt = r ? r.ModelWholeN : 0; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
             if (!GetComponent<ClothesTeach>()) gameObject.AddComponent<ClothesTeach>(); // CLOTHES-CRAFT-1
         }
         // laid once the hull night is (its fire, his place and the pile must be known), or after a short wait
         public bool Laid => laid;
+        // PLAY-FIX-6 (6; the director 12-28: "More stuffs near hull to loot"): once the wreck stands whole, more places to search within findsNearM of his hull place, by seed. Only kinds that exist
+        // (kit bag, locker, crewman) holding only words the game knows. Each lies under open sky (no drawn face of the crash model over it), clear of the fires, his place, the pile and the other
+        // places; beside a wreck part where one is near enough
+        bool extrasLaid; int wholeAt; public int FindsNearBefore { get; private set; } public int FindsNearAfter { get; private set; }
+        void LayExtras()
+        {
+            if (!r.LdOk || !r.HullNightLaid || S.findsNearMul <= 1f || S.findsExtraHolds == null || S.findsExtraHolds.Length == 0) return;
+            Vector3 hull = r.HullBodyAt; float R = S.findsNearM; int before = 0, cases = 0; foreach (var x in Spots) if (Flat(x.At - hull).magnitude <= R) before++;
+            if (S.finds != null) foreach (var row in S.finds) if (row != null && row.model == CrashWatchSettings.FindModel.AmmoCase && Flat(r.Ld(row.at) - hull).magnitude <= R) cases++;
+            int add = Mathf.RoundToInt(before * (S.findsNearMul - 1f)), made = 0, sd = r.T.Seed; var rng = new System.Random(sd * 9176 + 66); var sb = new System.Text.StringBuilder();
+            var models = new[] { CrashWatchSettings.FindModel.KitBag, CrashWatchSettings.FindModel.LockerDown, CrashWatchSettings.FindModel.KitBag, CrashWatchSettings.FindModel.CrewSide };
+            int h0 = rng.Next(S.findsExtraHolds.Length);
+            for (int tries = 0; tries < 900 && made < add; tries++)
+            {
+                float ang = (float)rng.NextDouble() * Mathf.PI * 2f, dist = Mathf.Lerp(5f, R - 1f, Mathf.Sqrt((float)rng.NextDouble())); var q = hull + new Vector3(Mathf.Sin(ang) * dist, 0f, Mathf.Cos(ang) * dist);
+                if (!r.OpenSky(q.x, q.z)) continue;
+                float m = 1e9f; for (int i = 0; i < r.FirePoints.Count; i++) m = Mathf.Min(m, Flat(r.FirePoints[i] - q).magnitude);
+                m = Mathf.Min(m, Flat(r.HullFireAt - q).magnitude, Flat(r.HullBodyAt - q).magnitude, Flat(r.PileAt - q).magnitude); if (m < Mathf.Max(S.findClearM, 1.5f)) continue;
+                bool close = false; foreach (var o in Spots) if (Flat(o.At - q).magnitude < 5f) { close = true; break; } if (close) continue;
+                float qy = G(q.x, q.z); if (Physics.CheckCapsule(new Vector3(q.x, qy + 0.45f, q.z), new Vector3(q.x, qy + 0.9f, q.z), 0.3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                bool wreck = false; if (r.CrashRoot) foreach (var c in Physics.OverlapSphere(new Vector3(q.x, qy + 0.6f, q.z), 3f, ~0, QueryTriggerInteraction.Ignore)) if (c.transform.IsChildOf(r.CrashRoot)) { wreck = true; break; }
+                if (!wreck && tries < 600) continue; // first beside a wreck part; open ground only if too few such spots are free
+                var model = models[made % models.Length]; var src = Resources.Load<GameObject>("CrashWatch/" + ModelOf(model)); if (!src) { Debug.LogError("CW-18: model missing: " + ModelOf(model)); break; }
+                var row = new CrashWatchSettings.Find { name = $"thrown clear {made + 1}", model = model, at = new Vector2(q.x - r.SpawnAt.x, q.z - r.SpawnAt.z), holds = S.findsExtraHolds[(h0 + made) % S.findsExtraHolds.Length] };
+                var root = new GameObject($"Find: {row.name}").transform; root.SetPositionAndRotation(new Vector3(q.x, qy, q.z), Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
+                var go = Instantiate(src, root, false); go.name = ModelOf(model); foreach (var col in go.GetComponentsInChildren<Collider>(true)) Destroy(col);
+                var sp = new Spot { Row = row, Root = root, At = root.position + Vector3.up * 0.35f, Look = go.GetComponentsInChildren<Renderer>(true) }; foreach (var mr in sp.Look) mr.sharedMaterial = mat;
+                sp.Left.AddRange(Parse(row.holds)); sp.Holds = row.holds; Spots.Add(sp); made++;
+                sb.Append($"{(made > 1 ? "; " : "")}{WordOf(model)} with {row.holds} at ({q.x:0.0}, {q.z:0.0}), {dist:0} m from his place{(wreck ? ", beside a wreck part" : ", on open ground")}");
+            }
+            FindsNearBefore = before; FindsNearAfter = before + made;
+            Debug.Log($"CW finds: within {R:0} m of his hull place {before} places to search before (and {cases} ammo cases, unchanged), {before + made} after ({made} of {add} added, all under open sky): [{sb}]");
+        }
         void LaySpots()
         {
             laid = true;
@@ -200,6 +233,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!r || !r.CrashLaid || one == null) return;
             if (!laid) { if (S.hullNight && !r.HullNightLaid && !r.HullNightGivenUp && Time.time - beganAt < 40f) return; LaySpots(); if (r.HullNightLaid) r.LayPlugs(); /* 12-25: the gaps read again with the search spots guarded */ }
+            if (laid && !extrasLaid && (r.ModelWholeN > wholeAt || Time.time - beganAt > 45f)) { extrasLaid = true; LayExtras(); }
             if (CrashWatchDeath.Down) { if (moving && Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); moving = false; Aimed = null; HoldT = 0f; return; } // no prompt and no search while he lies dead
             var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (LoopInventory.CoreOwnsF) needUp = true;
             if (moving && (best != Aimed || !hold || needUp)) { moving = false; if (Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); }

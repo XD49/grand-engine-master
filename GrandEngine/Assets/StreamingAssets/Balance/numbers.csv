@@ -20,6 +20,8 @@ zone.start.trees_near_m,15,m (Lead stand-in; director tunes),3,200
 zone.start.lying_n,8,pieces (Lead stand-in; director tunes),0,60
 zone.start.lying_min_m,4,m (Lead stand-in; director tunes),1,100
 zone.start.lying_max_m,15,m (Lead stand-in; director tunes),2,200
+zone.start.finds_near_m,40,m round his hull place (Lead stand-in; director tunes),5,200
+zone.start.finds_x,2,times as many places to search near the hull (Lead stand-in; director tunes),1,5
 zone.start.hull_fire_flame_h,9,game hours of flames untended (Lead stand-in; director tunes),1,12
 zone.start.near_fire_flame_h,8,game hours of flames (Lead stand-in; director tunes),1,12
 zone.start.fires_flame_min_h,6,game hours of flames (Lead stand-in; director tunes),1,12
@@ -90,7 +92,7 @@ raid.spawn_far_m,55,m,10,300
 patrol.machines,3,machines,0,40
 patrol.after_wake_s,75,seconds,0,1800
 patrol.after_axe_s,45,seconds,0,1800
-patrol.night_visits,2,patrol visits in the night (Lead stand-in; director tunes),1,12
+patrol.night_visits,3,patrol visits in the night (Lead stand-in; director tunes),1,12
 patrol.visit_stay_h,2.5,game hours a later visit stays (Lead stand-in; director tunes),0.5,12
 sleeper.count,3,sleepers,0,3
 sleeper.thaw_s,120,seconds,5,1800

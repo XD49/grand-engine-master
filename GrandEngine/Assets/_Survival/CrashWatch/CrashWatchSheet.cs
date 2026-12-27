@@ -39,7 +39,7 @@ namespace GE.Survival.CrashWatch
         }
         static bool Num(string s, out float v) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
         // reads the text and judges it. Fresh: the names the game has that no file has had yet (none now); any other missing name refuses the file
-        public static readonly HashSet<string> Fresh = new HashSet<string> { "zone.start.wind_night_ms", "zone.start.trees_n", "zone.start.trees_min_m", "zone.start.trees_max_m", "zone.start.trees_near_n", "zone.start.trees_near_m", "zone.start.lying_n", "zone.start.lying_min_m", "zone.start.lying_max_m", "zone.start.hull_fire_flame_h", "zone.start.near_fire_flame_h", "zone.start.fires_flame_min_h", "zone.start.fires_flame_max_h", "patrol.night_visits", "patrol.visit_stay_h" }; // NIGHT-FIX-1 (12-27): a last good file from before it is not refused for lacking it
+        public static readonly HashSet<string> Fresh = new HashSet<string> { "zone.start.wind_night_ms", "zone.start.trees_n", "zone.start.trees_min_m", "zone.start.trees_max_m", "zone.start.trees_near_n", "zone.start.trees_near_m", "zone.start.lying_n", "zone.start.lying_min_m", "zone.start.lying_max_m", "zone.start.hull_fire_flame_h", "zone.start.near_fire_flame_h", "zone.start.fires_flame_min_h", "zone.start.fires_flame_max_h", "patrol.night_visits", "patrol.visit_stay_h", "zone.start.finds_near_m", "zone.start.finds_x" }; // NIGHT-FIX-1 (12-27): a last good file from before it is not refused for lacking it
         static float WindOut(NightSettings s) => CrashWatchRig.ZoneWindOn ? CrashWatchRig.WindOutMs : s.nightWindMs;
         public static Sheet Parse(string text)
         {
@@ -95,6 +95,8 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("zone.start.lying_n", s => s.hullLyingN, (s, v) => s.hullLyingN = v); // PLAY-FIX-1 (5)
             H<CrashWatchSettings>("zone.start.lying_min_m", s => s.hullLyingMinM, (s, v) => s.hullLyingMinM = v); // PLAY-FIX-1 (5)
             H<CrashWatchSettings>("zone.start.lying_max_m", s => s.hullLyingMaxM, (s, v) => s.hullLyingMaxM = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.finds_near_m", s => s.findsNearM, (s, v) => s.findsNearM = v); // PLAY-FIX-6 (6)
+            H<CrashWatchSettings>("zone.start.finds_x", s => s.findsNearMul, (s, v) => s.findsNearMul = v); // PLAY-FIX-6 (6)
             H<CrashWatchSettings>("zone.start.hull_fire_flame_h", s => s.hullFireFlameH, (s, v) => s.hullFireFlameH = v); // PLAY-FIX-6 (1)
             H<CrashWatchSettings>("zone.start.near_fire_flame_h", s => s.nearFireFlameH, (s, v) => s.nearFireFlameH = v); // PLAY-FIX-6 (1)
             H<CrashWatchSettings>("zone.start.fires_flame_min_h", s => s.firesFlameMinH, (s, v) => s.firesFlameMinH = v); // PLAY-FIX-6 (2)

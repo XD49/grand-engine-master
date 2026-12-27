@@ -214,7 +214,7 @@ namespace GE.Survival.CrashWatch
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
             CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); CrashWatchRocks.Late(this); // the cover rocks need the crash laid and the Watcher's eye placed
             if (fire && !GE.Survival.Core.OldHud.Tests && fire.SayNow.StartsWith("(test caption)")) { TestCaptionsOff++; fire.Say("", 0f); } // the office 12-25: the night scene's test caption stood on the player's screen (FireScene/Night/NightScene.cs 116 says it at every lay)
-            HullNightTick(); GapsLateTick(); AxeTick(); HullWoodTick(); FireLogTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick(); MazeOffTick();
+            FlakeRoofTick(); HullNightTick(); GapsLateTick(); AxeTick(); HullWoodTick(); FireLogTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick(); MazeOffTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
 
@@ -836,6 +836,21 @@ namespace GE.Survival.CrashWatch
         // most of it with no collider) covered them. ModelTop = the highest drawn face of the crash model over a spot (the soot and the marks left out), read from the meshes themselves.
         // A crash fire whose spot has any drawn face over the ground is moved sideways to the nearest spot with open sky (within fireOpenM, 3 m), by rule, every seed.
         Transform topFor; readonly List<(Bounds b, Vector3[] v, int[] t, bool soot, string name)> topMeshes = new List<(Bounds, Vector3[], int[], bool, string)>(); string topName = ""; public const float FireOpenM = 3f; public readonly List<string> FireSpotNotes = new List<string>();
+        public int ModelWholeN { get; private set; } // counts each time the wreck stood whole and the start wood was laid on it (the search's extra finds wait for it)
+        // PLAY-FIX-6 (3; the director 12-28: "inside the hull doesnt have snow flew in ? so we feel really shelter"): look only. The falling snow is the snow rig's one particle system; its flakes now die
+        // on the first solid they meet (the hull's plates, any wreck part, rock, the ground), so none is seen under a roof. Set from here, on the snow rig's own object, once; nothing in the snow's rules changes
+        float flakeRoofT; readonly List<ParticleSystem> flakeRoofDone = new List<ParticleSystem>();
+        void FlakeRoofTick()
+        {
+            if (!S.flakesDieOnSolids || Time.time < flakeRoofT) return; flakeRoofT = Time.time + 1f; flakeRoofDone.RemoveAll(x => !x);
+            foreach (var ps in FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None))
+            {
+                if (ps.name != "Falling snow" || flakeRoofDone.Contains(ps)) continue; flakeRoofDone.Add(ps);
+                var c = ps.collision; c.enabled = true; c.type = ParticleSystemCollisionType.World; c.mode = ParticleSystemCollisionMode.Collision3D; c.quality = ParticleSystemCollisionQuality.Medium; c.voxelSize = 0.5f;
+                c.collidesWith = ~0; c.lifetimeLoss = 1f; c.bounce = 0f; c.dampen = 1f; c.radiusScale = 0.1f; c.minKillSpeed = 1000f; c.enableDynamicColliders = false; c.maxCollisionShapes = 256; c.sendCollisionMessages = false;
+                Debug.Log("CW flakes: the falling snow's flakes now die on the first solid they meet (still solids only, 0.5 m cells): none is drawn under a roof");
+            }
+        }
         public float ModelTop(float x, float z, float below = 1e9f, bool soot = false)
         {
             if (!crashRoot) return -1e9f;
@@ -1397,7 +1412,7 @@ namespace GE.Survival.CrashWatch
             SootPress(); topFor = null; if (HullNightLaid) { hearthSeen = false; HearthTick(); } // PLAY-FIX-3: the hull fire's wood is laid again now that the drawn model is whole
             { string hs = ""; foreach (var p in HullFireWood) { if (p == null) continue; float r = WoodFireRig.VisR(p); var m = (p.A + p.B) * 0.5f; hs += $" [{(m.y - r - LayY(m.x, m.z)) * 100f:+0;-0} cm over the top he sees, {(m.y - r - SeenY(m.x, m.z)) * 100f:+0;-0} over the solid floor]"; } Debug.Log($"CW hull fire height, 2 s on: the underside of each lit piece over the top he sees (solid floor, or a drawn face or soot sheet up to 1 m over it):{hs}; as laid: {HullFireNote}"); }
             if (HullNightLaid) HullOverLog();
-            WoodOntoSeen(); WoodUnderLog();
+            WoodOntoSeen(); WoodUnderLog(); ModelWholeN++;
             { topFor = null; string fs = ""; for (int i = 0; i < FirePoints.Count; i++) { var f = FirePoints[i]; float mt = ModelTop(f.x, f.z); float wy = -1e9f; if (i < FireWood.Count) foreach (var p in FireWood[i]) wy = Mathf.Max(wy, (p.A.y + p.B.y) * 0.5f); string fn = i < FireNames.Count ? FireNames[i] : "?", ms = mt < -1e8f ? "none" : mt.ToString("0.00"), ws = wy < -1e8f ? "none" : wy.ToString("0.00"); fs += $" [{fn}: ground {G(f.x, f.z):0.00}, drawn model {ms}, wood top {ws}]"; } Debug.Log("CW fire spot, 2 s on (the model read again):" + fs); }
             Debug.Log($"CW wake fires, 2 s on: {a:0.0} kW burns within 8 m of his hull place:{sb}; {b:0.0} kW within 8 m of the old wake spot");
             // what lies ahead of him as he wakes (a body-wide sweep at knee and at chest height, 4 m): the first thing W would walk him into
