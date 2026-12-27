@@ -410,7 +410,7 @@ namespace GE.Survival.CrashWatch
 
             // the fires. WORLD-CW-18 (director 12-22: heat stops across the field that burn a good while and die one by one): the Level
             // Designer's own places, each with its own hour, no log fire that lasts the night. Off: the model's points as before
-            int smallN = 0; FirePlan.Clear(); FireNames.Clear(); ModelFires.Clear(); fireOut.Clear(); FiresHeld = 0;
+            int smallN = 0; FirePlan.Clear(); FireSpotNotes.Clear(); FireNames.Clear(); ModelFires.Clear(); fireOut.Clear(); FiresHeld = 0;
             foreach (var f in firesAt) { var m = f; m.y = G(m.x, m.z); ModelFires.Add(m); }
             FitPlan();
             if (S.planFires && LdOk && S.crashFires != null && S.crashFires.Length > 0)
@@ -642,6 +642,53 @@ namespace GE.Survival.CrashWatch
             if (lit) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Heat = 1f; g.Charred = true; g.S = SegState.Burning; p.S[i] = g; }
             myWood.Add(p); return p;
         }
+        // PLAY-FIX-2 (the director's second play, 12-27: "these light seem to be under the model of the crash site"): the fires were laid on the fine ground, and Art's DRAWN model (plates, drifts,
+        // most of it with no collider) covered them. ModelTop = the highest drawn face of the crash model over a spot (the soot and the marks left out), read from the meshes themselves.
+        // A crash fire whose spot has any drawn face over the ground is moved sideways to the nearest spot with open sky (within fireOpenM, 3 m), by rule, every seed.
+        Transform topFor; readonly List<(Bounds b, Vector3[] v, int[] t)> topMeshes = new List<(Bounds, Vector3[], int[])>(); public const float FireOpenM = 3f; public readonly List<string> FireSpotNotes = new List<string>();
+        public float ModelTop(float x, float z, float below = 1e9f)
+        {
+            if (!crashRoot) return -1e9f;
+            if (topFor != crashRoot)
+            {
+                topFor = crashRoot; topMeshes.Clear();
+                foreach (var mf in crashRoot.GetComponentsInChildren<MeshFilter>())
+                {
+                    var mr = mf.GetComponent<MeshRenderer>(); var m = mf.sharedMesh; if (!mr || !mr.enabled || !m || !m.isReadable || mf.name.StartsWith("SCORCH_") || mf.name.StartsWith("MRK_") || mf.name.StartsWith("PT_")) continue;
+                    var v = m.vertices; var tm = mf.transform.localToWorldMatrix; for (int i = 0; i < v.Length; i++) v[i] = tm.MultiplyPoint3x4(v[i]); topMeshes.Add((mr.bounds, v, m.triangles));
+                }
+                { int tris = 0; var all = new Bounds(crashRoot.position, Vector3.zero); foreach (var (b, v, t) in topMeshes) { tris += t.Length / 3; all.Encapsulate(b); } Debug.Log($"CW fire spot: the drawn crash model read: {topMeshes.Count} meshes, {tris} faces, from ({all.min.x:0}, {all.min.z:0}) to ({all.max.x:0}, {all.max.z:0}), heights {all.min.y:0.0} to {all.max.y:0.0}"); }
+            }
+            float top = -1e9f;
+            foreach (var (b, v, t) in topMeshes)
+            {
+                if (x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z) continue;
+                for (int i = 0; i + 2 < t.Length; i += 3)
+                {
+                    Vector3 a = v[t[i]], c = v[t[i + 1]], d = v[t[i + 2]];
+                    if ((a.x < x && c.x < x && d.x < x) || (a.x > x && c.x > x && d.x > x) || (a.z < z && c.z < z && d.z < z) || (a.z > z && c.z > z && d.z > z)) continue;
+                    float den = (c.z - d.z) * (a.x - d.x) + (d.x - c.x) * (a.z - d.z); if (Mathf.Abs(den) < 1e-9f) continue;
+                    float u = ((c.z - d.z) * (x - d.x) + (d.x - c.x) * (z - d.z)) / den, w = ((d.z - a.z) * (x - d.x) + (a.x - d.x) * (z - d.z)) / den, q = 1f - u - w; if (u < 0f || w < 0f || q < 0f) continue;
+                    float y = u * a.y + w * c.y + q * d.y; if (y < below && y > top) top = y;
+                }
+            }
+            return top;
+        }
+        public bool OpenSky(float x, float z) { if (T.Ground == null || !T.Ground.Contains(x, z)) return false; float g = G(x, z); if (ModelTop(x, z) > g + 0.04f) return false; foreach (var (dx, dz) in new[] { (0.35f, 0f), (-0.35f, 0f), (0f, 0.35f), (0f, -0.35f) }) if (ModelTop(x + dx, z + dz) > G(x + dx, z + dz) + 0.04f) return false; return true; }
+        Vector3 FireSpot(Vector3 at, string name)
+        {
+            float g0 = G(at.x, at.z), over0 = ModelTop(at.x, at.z) - g0; string note;
+            string overS = over0 < -1e6f ? "beside (within 0.35 m of)" : (over0 * 100f).ToString("0") + " cm over the ground at";
+            if (OpenSky(at.x, at.z)) note = $"{name}: open sky at its place, not moved";
+            else
+            {
+                bool found = false; var best = at;
+                for (float r = 0.5f; r <= FireOpenM + 0.01f && !found; r += 0.5f) for (int k = 0; k < 16 && !found; k++) { float an = k * Mathf.PI / 8f; var c = at + new Vector3(Mathf.Sin(an), 0f, Mathf.Cos(an)) * r; if (!OpenSky(c.x, c.z) || Mathf.Abs(G(c.x, c.z) - g0) > 1.2f || (HullNightLaid && (Flat(c - PileAt).magnitude < 1.5f || Flat(c - HullBodyAt).magnitude < 1.5f || (AxeLaid && Flat(c - AxeAt).magnitude < 1.5f)))) continue; c.y = G(c.x, c.z); best = c; found = true; }
+                note = found ? $"{name}: the drawn model stood {overS} its place; MOVED {Flat(best - at).magnitude:0.0} m to open sky at ({best.x:0.0}, {best.z:0.0})" : $"{name}: the drawn model stands {over0 * 100f:0} cm over the ground at its place and NO open spot lies within {FireOpenM:0} m: left where it was";
+                at = best;
+            }
+            FireSpotNotes.Add(note); Debug.Log("CW fire spot: " + note + $"; the wood is laid on the fine ground there, {Mathf.Max(0f, ModelTop(at.x, at.z) - G(at.x, at.z)) * 100f:0} cm of drawn model over it"); return at;
+        }
         // PLAY-FIX-1 (1): the fire's own PlaceAt lays wood on the fine ground alone, so in the hull the fire lay under the hull floor (the director's play, seed 1: the glow came from under the floor).
         // The hull fire's wood is laid on the surface he sees: the hull floor or the fine ground, whichever is higher, and on the wood under it.
         public float SeenY(float x, float z) => Mathf.Max(StandY(x, z), G(x, z));
@@ -650,10 +697,10 @@ namespace GE.Survival.CrashWatch
         {
             var p = WreckWood(true, at, dir); dir.y = 0f; dir = dir.sqrMagnitude > 1e-6f ? dir.normalized : Vector3.forward;
             var a = at - dir * (p.Len * 0.5f); var b = at + dir * (p.Len * 0.5f); float r = WoodFireRig.VisR(p);
-            float seen = Mathf.Max(SeenY(a.x, a.z), Mathf.Max(SeenY(b.x, b.z), SeenY(at.x, at.z))), was = (p.A.y + p.B.y) * 0.5f - r - WoodBodies.DropM;
+            float solid = Mathf.Max(SeenY(a.x, a.z), Mathf.Max(SeenY(b.x, b.z), SeenY(at.x, at.z))), lim = solid + 1f, seen = Mathf.Max(solid, Mathf.Max(ModelTop(a.x, a.z, lim), Mathf.Max(ModelTop(b.x, b.z, lim), ModelTop(at.x, at.z, lim)))), was = (p.A.y + p.B.y) * 0.5f - r - WoodBodies.DropM;
             float y = Mathf.Max(fire.RestY(a, b, r, p), seen + r) + WoodBodies.DropM;
-            if (y > p.A.y + 0.005f) { p.A.y = p.B.y = y; p.Layout(); fire.Bodies?.Put(p, true); }
-            HullFireNote += $"{(HullFireNote == "" ? "" : "; ")}piece {HullFireWood.Count + 1}: the surface he sees {seen:0.00} m (ground {G(at.x, at.z):0.00}), laid on the ground alone its underside was {(was - seen) * 100f:+0;-0} cm from it, laid now {((p.A.y + p.B.y) * 0.5f - r - seen) * 100f:+0;-0} cm";
+            bool drawnOnly = seen > solid + 0.02f; /* PLAY-FIX-2: a drawn face with nothing solid under the wood (a drift drawn over a gap): the piece is held where it is laid, or it would fall through */ if (y > p.A.y + 0.005f) { p.A.y = p.B.y = y; p.Layout(); fire.Bodies?.Put(p, !drawnOnly); }
+            HullFireNote += $"{(HullFireNote == "" ? "" : "; ")}piece {HullFireWood.Count + 1}: the surface he sees {seen:0.00} m (ground {G(at.x, at.z):0.00}, solid floor {solid:0.00}{(drawnOnly ? ", a DRAWN face over it: the piece is held, not dropped" : "")}), laid on the ground alone its underside was {(was - seen) * 100f:+0;-0} cm from it, laid now {((p.A.y + p.B.y) * 0.5f - r - seen) * 100f:+0;-0} cm";
             return p;
         }
         // PLAY-FIX-1 (5), the director 12-27: "at the hull there is no tree ... we need to have plenty of tree so it is easy to learn about tending fire ... procedural generated through seed".
@@ -1143,6 +1190,15 @@ namespace GE.Survival.CrashWatch
             yield return new WaitForSeconds(2f); if (!fire || fire.W == null) yield break; float a = 0f, b = 0f; var sb = new System.Text.StringBuilder();
             foreach (var g in fire.W.Groups) { if (g.Held || g.Kw < 0.05f) continue; float da = Flat(g.At - body).magnitude, db = Flat(g.At - SpawnAt).magnitude; if (da < 8f) { a += g.Kw; sb.Append($" [{g.Kw:0.0} kW at {da:0.0} m]"); } if (db < 8f) b += g.Kw; }
             { string hs = ""; foreach (var p in HullFireWood) { if (p == null) continue; float r = WoodFireRig.VisR(p); var m = (p.A + p.B) * 0.5f; hs += $" [{(m.y - r - SeenY(m.x, m.z)) * 100f:+0;-0} cm]"; } Debug.Log($"CW hull fire height, 2 s on: the underside of each lit piece over the surface he sees (hull floor or fine ground):{hs}; as laid: {HullFireNote}"); }
+            // PLAY-FIX-2: the crash fires go to open sky here, 2 s after he wakes and behind the start's black: read at the lay itself or as the hull night is laid, the drawn model was not yet whole (seed 1: the plate over F6 was not there yet) and nothing was found
+            topFor = null; FireSpotNotes.Clear();
+            for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++)
+            {
+                if (FireWood[i].Count == 0) continue; var was = FirePoints[i]; var now = FireSpot(was, i < FireNames.Count ? FireNames[i] : "F?"); var d = Flat(now - was); if (d.sqrMagnitude < 1e-4f) continue;
+                d.y = G(now.x, now.z) - G(was.x, was.z); foreach (var pw in FireWood[i]) { if (pw == null || pw.Held) continue; pw.A += d; pw.B += d; pw.Layout(); fire.Bodies?.Put(pw, true); }
+                now.y = G(now.x, now.z); FirePoints[i] = now;
+            }
+            { topFor = null; string fs = ""; for (int i = 0; i < FirePoints.Count; i++) { var f = FirePoints[i]; float mt = ModelTop(f.x, f.z); float wy = -1e9f; if (i < FireWood.Count) foreach (var p in FireWood[i]) wy = Mathf.Max(wy, (p.A.y + p.B.y) * 0.5f); string fn = i < FireNames.Count ? FireNames[i] : "?", ms = mt < -1e8f ? "none" : mt.ToString("0.00"), ws = wy < -1e8f ? "none" : wy.ToString("0.00"); fs += $" [{fn}: ground {G(f.x, f.z):0.00}, drawn model {ms}, wood top {ws}]"; } Debug.Log("CW fire spot, 2 s on (the model read again):" + fs); }
             Debug.Log($"CW wake fires, 2 s on: {a:0.0} kW burns within 8 m of his hull place:{sb}; {b:0.0} kW within 8 m of the old wake spot");
             // what lies ahead of him as he wakes (a body-wide sweep at knee and at chest height, 4 m): the first thing W would walk him into
             var w = T && T.Player ? T.Player : null; var from = w ? w.transform.position : body; string Ahead(Vector3 dir, float up) { float best = 4f; string what = "nothing within 4 m"; foreach (var h in Physics.SphereCastAll(from + Vector3.up * up, 0.25f, dir, 4f, ~0, QueryTriggerInteraction.Ignore)) { if (h.distance <= 0f || (w && h.collider.transform.IsChildOf(w.transform)) || h.collider is CharacterController || h.collider.name == "body keep-out") continue; if (h.distance < best) { best = h.distance; what = $"'{h.collider.name}' at {h.distance:0.00} m"; } } return what; }
