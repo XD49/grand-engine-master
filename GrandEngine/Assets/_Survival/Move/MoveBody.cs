@@ -115,6 +115,13 @@ namespace GE.Survival.Move
             Hands = MoveRules.Hands(cl, steep, handsGround, Spec.walkSpeed, out float handsShare, out bool handsRefused);
             if (Hands) { Refused = false; Scramble = false; slopeSpeed = MoveRules.HandsMapShare(handsShare, steep); slopeEffort = 1f; } // ANIM-2e: the share is along the slope, the walker's speed is over the map
             else if (handsRefused) { Refused = true; Scramble = false; slopeSpeed = 0f; }
+            // STEP-OVER-1: where the climb begins above 42 deg, he walks loose snow and rock up to there at the scramble's speed (packed snow and ice as before)
+            if (handsGround && !Hands && !handsRefused && steep >= 42f && steep < cl.handsFromDeg)
+            {
+                Refused = false;
+                Scramble = true;
+                slopeSpeed = ss.scrambleSpeed;
+            }
             if (deepWade) { Refused = Hands = Scramble = false; slopeSpeed = slopeEffort = 1f; } // WATER-1: past the knee the water bears him: a steep bed does not hold him fast
             if (isPlayer && Exhausted && steep > 10f) slopeSpeed *= cl.exhaustedUpShare;
 

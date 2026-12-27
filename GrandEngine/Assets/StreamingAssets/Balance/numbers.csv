@@ -59,6 +59,8 @@ swarm.speed_high,1.08,share,0.1,3
 player.walk,1.5,m/s,0.2,10
 player.walk_x,1.45,times,0.2,5
 player.run,2.4,m/s,0.2,10
+climb.from_deg,60,deg (Lead stand-in; director tunes; was 42),45,60
+climb.steep_walk_x,0.6,share of walk (Lead stand-in; director tunes),0.1,1
 swarm.hunters,12,machines,0,60
 swarm.biters,3,machines,0,20
 charger.health,100,health,1,5000

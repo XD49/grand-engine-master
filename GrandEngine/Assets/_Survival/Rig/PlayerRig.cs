@@ -111,6 +111,8 @@ namespace GE.Survival.Rig
             {   // only the switch this rule threw is thrown back (a gate or a ride may hold the free climb off for its own reasons)
                 if (noClimb && Free.enabled && !Free.OnWall) { Free.enabled = false; fullOff = true; }
                 else if (!noClimb && fullOff) { Free.enabled = true; fullOff = false; }
+                // STEP-OVER-1: loaded, the climb is off, the slow walk up a steep solid is not
+                if (noClimb && !Free.enabled) Free.SteepWalkStep();
             }
             if (full) FullAsked(); else fullT = 0f;
             // the right mouse button aims
@@ -146,7 +148,7 @@ namespace GE.Survival.Rig
             {   // a wall or a block in front of his chest; what he carries (it has a body of its own) is not a wall
                 int n = Physics.RaycastNonAlloc(at + Vector3.up * 1.0f, fwd, fullHits, 1.3f, // (a log across his arms keeps him this far off a wall)
                      ~0, QueryTriggerInteraction.Ignore);
-                for (int i = 0; i < n && !face; i++) face = !fullHits[i].rigidbody && !LedgeFind.Skip.Contains(fullHits[i].collider) && !fullHits[i].collider.transform.IsChildOf(transform) && !fullHits[i].collider.transform.IsChildOf(Player.transform);
+                for (int i = 0; i < n && !face; i++) face = Vector3.Angle(fullHits[i].normal, Vector3.up) >= fromDeg /* STEP-OVER-1: a slope he walks up is no wall */ && !fullHits[i].rigidbody && !LedgeFind.Skip.Contains(fullHits[i].collider) && !fullHits[i].collider.transform.IsChildOf(transform) && !fullHits[i].collider.transform.IsChildOf(Player.transform);
             }
             FullWhy = $"face {face} (rise {rise:0.00} m), pushing {pushing}, space {space}, held {fullT:0.00} s";
             if (!face) { fullT = 0f; return; }

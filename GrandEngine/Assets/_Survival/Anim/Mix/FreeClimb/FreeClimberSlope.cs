@@ -9,7 +9,7 @@ namespace GE.Survival.AnimMix
     // S.slope is the one switch: off, everything is as it was (the crawl, and the wall climb with the gear only)
     public sealed partial class FreeClimber
     {
-        public bool Able => Gear || (S && S.slope && !S.slopeNeedsGear); bool gearWas; float takeS = 0.35f; bool caughtNow;
+        public bool Able => Gear || (S && S.slope && !S.slopeNeedsGear && !WalksSlopes); /* STEP-OVER-1: where he walks the slopes, bare hands climb none */ bool gearWas; float takeS = 0.35f; bool caughtNow;
         public float SlopeFrom => S.slopeFrom > 0f ? S.slopeFrom : Body && Body.Settings && Body.Settings.climb.handsFromDeg > 0f ? Body.Settings.climb.handsFromDeg : 42f;
         /// <summary>On a slope bare hands hold: its cost, its keys and its view are the slope's, not the wall's</summary>
         public bool OnSlope => S.slope && Now != Mode.Off && FaceDeg <= S.bareTo + 1f;
@@ -28,7 +28,7 @@ namespace GE.Survival.AnimMix
         void NoCrawl()
         {
             LiftStep(Time.deltaTime);
-            HideHands(S.slope && Able);
+            HideHands(S.slope && (Able || WalksSlopes));
         }
         void HideHands(bool on)
         {
