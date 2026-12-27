@@ -429,6 +429,7 @@ namespace GE.Survival.Camp
             BoxAimDegNow = Vector3.Angle(cf, tc); // flat, like the items' aim: the third-person camera looks over the shoulder, so the box at the feet is below its line
             if (BoxDistNow > settings.boxReachM || BoxAimDegNow > settings.boxAimDeg) { OpenHold = 0f; return; }
             BoxAimed = true; bool hold = kb != null && kb.fKey.isPressed && !FKey.CoreOwns;
+            if (FKey.CoreOwns) { OpenHold = 0f; if (rig) rig.Say(FKey.CoreWord, 0.3f); return; } // CORE-WORDS-1: this F is the core's, the line says so
             if (!Uncovered)
             {
                 OpenHold = 0f;

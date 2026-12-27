@@ -381,9 +381,10 @@ namespace GE.Survival.Swarm
             Aimed = true; aimFrame = Time.frameCount; var kb = Keyboard.current; bool key = kb != null && kb.fKey.isPressed;
             bool hold = (key && !needUp) || GateTake;
             var say = GE.Survival.Core.OldHud.Off ? null : fire; // the top-line word, as the buried box and the frozen soldier; the one HUD has its own prompt for it
-            if (!hold) { TakeHold = 0f; if (say) say.Say(needUp ? "the core: let go of F, then hold it" : "the core: hold F to take it", 0.3f); return; }
-            TakeHold += Time.deltaTime; if (say) say.Say("prying it loose...", 0.3f);
-            if (TakeHold >= S.takeHoldS) { tookHeld = key; TakeNow(pl); }
+            GE.Survival.Core.FKey.CoreWord = hold ? "prying it loose..." : needUp ? "the core: let go of F, then hold it" : "the core: hold F to take it"; if (say) say.Say(GE.Survival.Core.FKey.CoreWord, 0.3f);
+            if (!hold) { TakeHold = 0f; return; }
+            TakeHold += Time.deltaTime;
+            if (TakeHold >= S.takeHoldS) { tookHeld = key; GE.Survival.Core.FKey.CoreWord = ""; TakeNow(pl); } // F still down after the take is nobody's: no words
         }
         public static bool GateTake;
         public void TakeNow(Transform pl)
