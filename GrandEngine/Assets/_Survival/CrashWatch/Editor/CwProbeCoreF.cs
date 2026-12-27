@@ -281,8 +281,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                     yield return OnTap("17 the sledge, let go", -55f, 1.9f, Deck, () => !s.Roped, "sledge");
                     FreshCF(); var log = Put("log", haul.settings.logMinCm + 1f, haul.settings.logLenM); yield return Seconds(0.4f); bool inArms = W.TakeIntoHand(log); yield return QuietCF(); Say($"  17 FORCED: a log put into his arms by the gate: {inArms}, he holds a log {haul.LogInHands != null}");
                     yield return OnTap("17 the sledge, a log on", -55f, 1.9f, Deck, () => s.Load.Count == 1, "sledge", false);
-                    // the back end: turned so that the front is the far one
-                    yield return Empty(); s.Yaw = Mathf.Atan2(-(T.Player.transform.position - s.At).x, -(T.Player.transform.position - s.At).z) * Mathf.Rad2Deg; yield return Seconds(0.3f);
+                    // the back end: turned 35 degrees so that the front is clearly the far one (a sledge at rest is not posed again by the game, so the gate poses it)
+                    yield return Empty(); float yaw0 = s.Yaw; float FrontFar(float y) => Vector3.Dot(Quaternion.Euler(0f, y, 0f) * Vector3.forward, Flat(s.At - T.Player.transform.position).normalized); s.Yaw = FrontFar(yaw0 + 35f) > FrontFar(yaw0 - 35f) ? yaw0 + 35f : yaw0 - 35f; typeof(LoopHaul).GetMethod("Pose", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(haul, new object[] { s }); yield return Seconds(0.3f);
+                    { var me = Flat(T.Player.transform.position); Say($"  17 FORCED: the sledge turned by the gate, its front {(Flat(s.Front.position) - me).magnitude:0.00} m from him, its back {(Flat(s.At * 2f - s.Front.position) - me).magnitude:0.00} m"); }
                     yield return OnTap("17 the sledge, a log off", -55f, 1.9f, Deck, () => s.Load.Count == 0, "sledge");
                     W.W.Pieces.Remove(log); haul.ClearSledge(); haul.settings.sledgeSlideDeg = slide0;
                 }
