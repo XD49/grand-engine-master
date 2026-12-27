@@ -10,13 +10,16 @@ cff45a55a is the ammo box words fix (BOX-WORD-1), a commit of its own on top.
 - Two numbers are stand-ins and wait for the director: the crosshair counts as on the core within **30 cm** of its middle (the ball is 28 cm), and as on another thing within **12 cm** of its edge.
 - **Two rifle checks of the life gate are red in batch**, 2 and 2c. The game code before the new rule has the same two reds in batch, so the rule is not the cause. Both were green on 0375cb1cf in a window. They have not been run in a window on the new rule.
 - FORCED in the hold gate: noon; he is put at the sleeper; the ice is taken off with no thaw, so no beat and no raid; wood, stones, sticks in his hand, case, box, search place, soldier, rifle and the dropped core are put there by the gate; no patrol; warmth and health held; 30 frames a game second.
+- **The sledge is not in the rule** (the Checker, by reading; not run). F ropes it, lets the rope go and moves logs (Loop/LoopHaul.cs TapF). With the crosshair on the sledge and the core in the old aim, the core still has F.
+- **A building frame is not in the rule** (the Checker, by reading; not run). F fills it at once (FireScene/Structures/BuildRig.cs) without asking the core, and that hold is not marked as used. So the same hold can go on and take the core.
+- Not run: the bench and a dropped bundle under the crosshair. By reading they get F like the rest.
 - Not run: a full pack ("no room in the pack"), then the turn to the core. By reading, that hold counts as used too, as the Lead accepted.
 - Not run on the newest play branch. A trial merge with 6b1f8b485 clashes only in Editor/CwProbe.cs. CrashWatchPatrol.cs is changed on both sides and merges by itself. Please run -cwCoreF once in batch on the merged commit.
 - The life gate's own time limit is 2000 s. I raised it to 3000 s for these runs only; that is not in the branch.
 
 ## The rules
 
-- F belongs to the thing under the crosshair: a stick, a stone, the fire for the cold stick in his hand, an ammo case, the ammo box, a search place or a soldier.
+- F belongs to the thing under the crosshair: a stick, a stone, the fire for the cold stick in his hand, an ammo case, the ammo box, a search place, a soldier, the bench or a dropped bundle.
 - The core has F when the crosshair is on the core. It also has F when nothing else he can take is under the crosshair and the core is within the old 2.8 m and 22 degrees.
 - If the crosshair is on both the core and another thing, the core wins.
 - A dip keeps F until he lets go or turns to the core. Without this, a stick that caught fire lost F to the core in the middle of the dip.
