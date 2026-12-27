@@ -1,0 +1,204 @@
+file	lines	kind	live files it names	scenes it names	held by (scenes/assets)
+Anim/Editor/AnimCheck.cs	1236	editor	12		
+Anim/Editor/AnimSceneTools.cs	225	editor	7	Survival_Anim	
+Anim/Editor/DensitySetTool.cs	81	editor	2		
+Anim/Editor/RunCompare.cs	123	editor	4		
+Anim/Editor/TexSizes.cs	92	editor	1		
+Anim/FrameGrabber.cs	42	gate-runtime	0		
+Anim/Mix/Editor/MixImport.cs	710	editor	7		
+Anim/Mix/Editor/MixPlayTools.cs	836	editor	10	Survival_AnimMix	
+Anim/Tests/DensityMathTests.cs	46	test	1		
+Anim/Tests/LocoMathTests.cs	199	test	4		
+Core/Editor/ValleySceneTools.cs	238	editor	3	Survival_Valley	
+Core/Tests/CoreTests.cs	150	test	5		
+Core/Tests/FirmGroundTests.cs	85	test	3		
+Core/Tests/GeneratedPackedTests.cs	72	test	3		
+Core/Tests/GroundFillTests.cs	201	test	3		
+Core/Tests/PerfChunkTests.cs	156	test	3		
+Core/Tests/RestRuleTests.cs	84	test	1		
+Core/Tests/SfxWorldTests.cs	32	test	1		
+Core/Tests/SmoothDrawTests.cs	90	test	4		
+Core/Tests/SnowLayerTests.cs	67	test	1		
+Core/Tests/WindowShiftTests.cs	169	test	4		
+Core/Tests/WorldDriftTests.cs	181	test	2		
+CrashWatch/Editor/CwBlackStart.cs	39	editor	2		
+CrashWatch/Editor/CwScan.cs	66	editor	3		
+Dig/DigRig.cs	591	game	8		_Survival/Scenes/Survival_Dig.unity
+Dig/Editor/DigSceneTools.cs	329	editor	5	Survival_Dig	
+Dig/Tests/DigTests.cs	194	test	4		
+Dig2/Editor/Dig2SceneTools.cs	413	editor	11	Survival_Dig2	
+Dig2/Editor/Dig3SceneTools.cs	355	editor	10	Survival_Dig3	
+Dig2/Tests/Dig2Tests.cs	144	test	4		
+Dig2/Tests/Dig3Tests.cs	211	test	7	Survival_One	
+Dig2/Tests/LevelPackTests.cs	153	test	5		
+Dig2/Tests/MantleTests.cs	67	test	1		
+Dig2/Tests/ShovelHeapTests.cs	50	test	4		
+Fire/Tests/ColdTests.cs	47	test	1		
+Fire/Tests/FireTests.cs	432	test	4		
+Fire/Tests/ForestStandTests.cs	121	test	3		
+Fire/Tests/WarmNearestTests.cs	59	test	1		
+Fire/Tests/WoodCutTests.cs	93	test	1		
+Fire/Tests/WoodDryTests.cs	113	test	1		
+Fire/Tests/WoodFireEmberTests.cs	55	test	1		
+Fire/Tests/WoodFireGridTests.cs	143	test	3		
+Fire/Tests/WoodFireSnowTests.cs	141	test	1		
+Fire/Tests/WoodFireTests.cs	332	test	3		
+FireScene/AssemblyInfo.cs	3	game	0		
+FireScene/Editor/Biome1Stills.cs	213	editor	8	Survival_Terrain1bWood	
+FireScene/Editor/Cold1Probe.cs	159	editor	9		
+FireScene/Editor/Fire2PlayGate.cs	595	editor	8	Survival_Fire2	
+FireScene/Editor/FireCrowdMenu.cs	25	editor	1		
+FireScene/Editor/FireDrive.cs	541	editor	10	Survival_Fire	
+FireScene/Editor/FireMeasure.cs	181	editor	8	Survival_Fire	
+FireScene/Editor/FlameSheet.cs	606	editor	17	Survival_Fire	
+FireScene/Editor/ForestCheck.cs	197	editor	6	Survival_Fire	
+FireScene/Editor/FrostTexImport.cs	21	editor	0		
+FireScene/Editor/HandAimFilm.cs	122	editor	8	Survival_Cold1	
+FireScene/Editor/HillProbe.cs	50	editor	3	Survival_Fire2	
+FireScene/Editor/MoveLoadVideo.cs	150	editor	5	Survival_Fire	
+FireScene/Editor/Night1BotP.cs	345	editor	15	Survival_Night1	
+FireScene/Editor/Night1BurnTry.cs	98	editor	6	Survival_Night1	
+FireScene/Editor/Night1DieTry.cs	63	editor	5	Survival_Night1	
+FireScene/Editor/Night1DragTry.cs	95	editor	6	Survival_Night1	
+FireScene/Editor/Night1DuskTry.cs	82	editor	4	Survival_Night1	
+FireScene/Editor/Night1FlickerTry.cs	106	editor	4	Survival_Night1	
+FireScene/Editor/Night1HandsGate.cs	140	editor	11	Survival_Night1	
+FireScene/Editor/Night1HotTry.cs	57	editor	4	Survival_Night1	
+FireScene/Editor/Night1LookAll.cs	35	editor	1		
+FireScene/Editor/Night1MatchGate.cs	144	editor	6	Survival_Night1	
+FireScene/Editor/Night1TraceTry.cs	50	editor	5	Survival_Night1	
+FireScene/Editor/PerfOldPassToggle.cs	30	editor	1		
+FireScene/Editor/PerfProbe.cs	72	editor	6	Survival_Fire Survival_One	
+FireScene/Editor/ShelterPrepProbe.cs	135	editor	12		
+FireScene/Editor/SnowEdgeProbe.cs	119	editor	8	Survival_Fire2	
+FireScene/Editor/Terrain1bWoodGate.cs	378	editor	8	Survival_Terrain1bWood	
+FireScene/Editor/Terrain1bWoodScene.cs	49	editor	12	Survival_Terrain1bWood	
+FireScene/Editor/WoodDirectorPack.cs	88	editor	6		
+FireScene/Editor/WoodDryGate.cs	168	editor	10	Survival_Fire2	
+FireScene/Editor/WoodEmberGate.cs	109	editor	6		
+FireScene/Editor/WoodFireGate.cs	783	editor	19	Survival_Fire2	
+FireScene/Editor/WoodForestGate.cs	145	editor	9		
+FireScene/Editor/WoodShovelFixGate.cs	189	editor	7	Survival_Fire2 Survival_One	
+FireScene/Editor/WoodShovelGate.cs	213	editor	7		
+FireScene/Editor/WoodSmotherGate.cs	357	editor	13		
+FireScene/FireCrowd.cs	46	game	4		
+FireScene/Tests/ArmfulAloneTests.cs	52	test	2		
+FireScene/Tests/AxeHoldTests.cs	31	test	2		
+FireScene/Tests/BurnTouchTests.cs	85	test	6		
+FireScene/Tests/CribProbeTests.cs	139	test	5		
+FireScene/Tests/FeltCapTests.cs	34	test	2		
+FireScene/Tests/FirePlay2Tests.cs	86	test	7		
+FireScene/Tests/FirePlay3Tests.cs	100	test	2		
+FireScene/Tests/FirePlayTests.cs	181	test	5		
+FireScene/Tests/ForestTests.cs	84	test	3		
+FireScene/Tests/GridFireSnowTests.cs	37	test	3		
+FireScene/Tests/LeanToTests.cs	100	test	2		
+FireScene/Tests/PileTests.cs	122	test	9		
+FireScene/Tests/SplitLogTests.cs	56	test	3		
+FireScene/Tests/TapPickTests.cs	96	test	1		
+FireScene/Tests/TeepeeProbe.cs	105	test	3		
+FireScene/Tests/WoodBodiesTests.cs	108	test	9		
+FireScene/Tests/WoodDirtyTests.cs	62	test	2		
+Food/Tests/FoodHudTests.cs	57	test	0		
+Food/Tests/FoodRulesTests.cs	221	test	0		
+Haul/Editor/TrunkVideo.cs	929	editor	15	Survival_Fire Survival_One	
+Haul/Tests/CutTests.cs	159	test	4		
+Haul/Tests/TrunkTests.cs	466	test	6		
+Hold/Editor/HoldTools.cs	1412	editor	17	Survival_Hold Survival_One	
+Hold/Tests/HoldTests.cs	135	test	4		
+Hud/Editor/HudTests.cs	35	editor	2		
+Inventory/Tests/InventoryTests.cs	50	test	1		
+Items/Editor/ItemsDiag.cs	183	editor	7		
+Items/Editor/ItemsScene.cs	283	editor	12	Survival_Terrain1b	
+Items/Editor/ItemsSpeed.cs	107	editor	7		
+Items/Editor/ItemsTools.cs	140	editor	8		
+Items/Tests/ItemsTests.cs	320	test	15		
+Loop/Editor/PlaygroundCarryGate.cs	12	editor	0	Survival_Playground	
+LoopScene/Editor/LoopHomeGate.cs	73	editor	3		
+Move/Editor/MoveSceneTools.cs	363	editor	7	Survival_Move	
+Move/Tests/ClimbTests.cs	102	test	2		
+Move/Tests/CrustWalkTests.cs	69	test	7		
+Move/Tests/EnvAllTests.cs	79	test	6		
+Move/Tests/FallTests.cs	34	test	1		
+Move/Tests/JumpTests.cs	61	test	3		
+Move/Tests/MoveLoadTests.cs	113	test	6		
+Move/Tests/MoveMove3Tests.cs	106	test	7	Survival_World	
+Move/Tests/MoveMove4Tests.cs	102	test	8		
+Move/Tests/MoveTests.cs	191	test	7		
+Move/Tests/Stam1Tests.cs	182	test	7		
+Move/Tests/WetTests.cs	36	test	3		
+Move/WalkPlay/Editor/WalkPlayTools.cs	195	editor	4	Survival_WalkPlay	
+Move/WalkPlay/WalkPlayCourse.cs	95	game	2	Survival_Playground	
+Move/WalkPlay/WalkPlayFeel.cs	119	game	6		
+Move/WalkPlay/WalkPlayHost.cs	232	game	21	Survival_Playground Survival_WalkPlay	_Survival/Move/WalkPlay/Scenes/Survival_WalkPlay.unity
+Move/WalkPlay/WalkPlayTune.cs	118	game	3		
+One/Editor/BoostStillsTools.cs	152	editor	5	Survival_One	
+One/Editor/OneSceneTools.cs	523	editor	19	Survival_One	
+One/Editor/PerfCheckTools.cs	242	editor	5	Survival_One	
+One/Editor/PlayDriveTools.cs	344	editor	8	Survival_One	
+One/Editor/SeamCheckTools.cs	181	editor	6	Survival_One	
+One/Tests/ClearLookTests.cs	105	test	3		
+One/Tests/DayClockTests.cs	88	test	1		
+One/Tests/OneSaveTests.cs	45	test	2		
+Playground/Editor/FreeClimbGate.cs	353	editor	19		
+Playground/Editor/FreeClimbGateBack.cs	106	editor	6		
+Playground/Editor/FreeClimbGateDown.cs	204	editor	6		
+Playground/Editor/FreeClimbGateFilm.cs	359	editor	4		
+Playground/Editor/FreeClimbGateFoot.cs	208	editor	6		
+Playground/Editor/FreeClimbGateLine.cs	370	editor	14		
+Playground/Editor/FreeClimbGateMore.cs	1425	editor	19		
+Playground/Editor/FreeClimbGateNear.cs	187	editor	7		
+Playground/Editor/FreeClimbGateRifle.cs	129	editor	3		
+Playground/Editor/FreeClimbGateSpace.cs	224	editor	6		
+Playground/Editor/FreeClimbGateTurned.cs	133	editor	4		
+Playground/Editor/FreeClimbGateTwice.cs	270	editor	9		
+Playground/Editor/FreeClimbImport.cs	200	editor	4		
+Playground/Editor/FreeClimbKeys.cs	51	editor	0		
+Playground/Editor/FreeClimbQuiet.cs	68	editor	3		
+Playground/Editor/PlayerRigGate.cs	187	editor	8	Survival_Playground	
+Playground/Editor/PlaygroundFoodGate.cs	415	editor	9		
+Playground/Editor/PlaygroundFoodSetup.cs	25	editor	1		
+Playground/Editor/PlaygroundFoodStills.cs	119	editor	3		
+Playground/Editor/PlaygroundPackGate.cs	803	editor	13		
+Playground/Editor/PlaygroundPackSetup.cs	64	editor	4		
+Rig/Editor/PlayerRigTools.cs	65	editor	6		
+Smooth/Editor/SmoothTools.cs	181	editor	8	Survival_Fire Survival_One	
+Snow/Editor/SnowSceneTools.cs	308	editor	8	Survival_Snow	
+Snow/Tests/BornDriftTests.cs	138	test	4		
+Snow/Tests/FireShelterTests.cs	52	test	3		
+Snow/Tests/PackedBaseTests.cs	157	test	4		
+Snow/Tests/RayReachEdgeTests.cs	45	test	3		
+Snow/Tests/RedrawTests.cs	148	test	5		
+Snow/Tests/SeamTests.cs	93	test	5		
+Snow/Tests/ShiftSeamTests.cs	73	test	5		
+Snow/Tests/SnowHudTests.cs	62	test	1		
+Snow/Tests/SnowTests.cs	211	test	5		
+Swarm/Editor/SwarmGate.cs	1653	editor	38	Survival_SiegePlay	
+Swarm/Editor/SwarmGateDeath.cs	44	editor	7		
+Swarm/Editor/SwarmGateDraw.cs	76	editor	5		
+Swarm/Editor/SwarmGateFirstRaid.cs	491	editor	23		
+Swarm/Editor/SwarmGateLeave.cs	142	editor	11		
+Swarm/Editor/SwarmGateRaidClock.cs	113	editor	6		
+Swarm/Editor/SwarmGateTwoPlays.cs	182	editor	17		
+Swarm/Editor/SwarmTools.cs	93	editor	24	Survival_Swarm	
+Swarm/SwarmCrowd.cs	50	game	4		
+Swarm/SwarmMeasure.cs	41	gate-runtime	3		
+Terrain/Editor/Biome1Tools.cs	412	editor	7		
+Terrain/Editor/ConditionsProbe.cs	84	editor	6	Survival_Night1	
+Terrain/Editor/DirectorWalk.cs	67	editor	2	Survival_Terrain1b	
+Terrain/Editor/Terrain1bGate.cs	262	editor	7	Survival_One	
+Terrain/Editor/Terrain1bWalkGate.cs	874	editor	20	Survival_Terrain1b	
+Terrain/Editor/ValleyNetDump.cs	84	editor	4		
+Terrain/Tests/PageReturnTests.cs	152	test	5		
+Terrain/Tests/PointInfoTests.cs	119	test	4		
+Terrain/Tests/ScaleTests.cs	56	test	2		
+Terrain/Tests/TerrainGenTests.cs	126	test	3		
+Terrain/Tests/ValleyNetTests.cs	30	test	1		
+WatchBeam/Tests/SnowEdgeSaveTests.cs	38	test	2		
+Weather/ClimateMap.cs	22	game	1		_Survival/Weather/ClimateMap.asset
+Weather/Tests/WeatherSimTests.cs	215	test	5		
+World/Editor/BornSnowTools.cs	163	editor	1	Survival_World	
+World/Editor/StripeProbe.cs	81	editor	1		
+World/Editor/WorldDriftTools.cs	238	editor	2	Survival_World	
+World/Editor/WorldSceneTools.cs	374	editor	2	Survival_World	
+World/Tests/WorldTests.cs	165	test	4		
