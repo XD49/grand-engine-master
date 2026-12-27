@@ -17,7 +17,7 @@ Each picture: left = the camera now, right = the proposed camera. The same seed,
 | the camera now | 3 (seed 2 at 0, 180, 225) |
 | proposed | 3 (seed 3 at 270; seed 4 at 90, 135) |
 
-By single measures (4 a turn, 128 in all): 5 now, 12 proposed. How far the round lands from the +'s point: now 3.0, 31.5, 31.6, 60.6 and 81.4 m; proposed 0.5 to 4.2 m. So the camera now has fewer bad measures, and they are far worse.
+By single measures (4 a turn, 128 in all): 5 now, 12 proposed. How far the round lands from the +'s point: now 3.0, 31.5, 31.6, 60.6 and 81.4 m; proposed 0.5 to 4.2 m.
 Now: at seed 2, turns 0 and 180, the round stops in the hull's nose while the + is on the ground beyond. At seed 2, turn 225 (level view), the + is on nothing within 90 m, and the round lands on the ground 81 m short from the hip and on the hull's middle 61 m short when aiming.
 Proposed: at seed 3, turn 270 (start view) and seed 4, turn 135, the + and the round are mostly on the same hull piece, 0.5 to 0.7 m apart. At seed 3, turn 270 (level view) and seed 4, turn 90, the round stops in the wall beside him, 2.4 to 4.2 m from the point.
 Before the gun's mend the counts were 5 turns now and 9 proposed.
