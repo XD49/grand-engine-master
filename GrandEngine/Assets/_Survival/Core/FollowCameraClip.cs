@@ -141,7 +141,9 @@ namespace GE.Survival.Core
         static float Mid(float a, float b, float c) => Mathf.Max(Mathf.Min(a, b), Mathf.Min(Mathf.Max(a, b), c));
         // CAM-TIGHT-1 (the Lead 12-28): the hold's "body keep-out" capsule follows him without being his child. The roof feeler took it for a roof 1.85 m over his feet as he topped out: the room rule pressed the camera 0.25 m down and cut the arm to 1.2 m for a moment (a jolt of 8 to 11 cm off the wall, his head out of the picture 0.58 s). It is his body, not the world (as CrashWatchRig and LedgeFind.Skip have it)
         static readonly System.Collections.Generic.Dictionary<Collider, bool> keepOut = new System.Collections.Generic.Dictionary<Collider, bool>();
-        static bool KeepOut(Collider c) { if (!keepOut.TryGetValue(c, out bool k)) { if (keepOut.Count > 4096) keepOut.Clear(); keepOut[c] = k = c.name == "body keep-out"; } return k; }
+        /// <summary>Probes only: on = as before the mend (for a before and after picture)</summary>
+        public static bool KeepOutIsWorld;
+        static bool KeepOut(Collider c) { if (KeepOutIsWorld) return false; if (!keepOut.TryGetValue(c, out bool k)) { if (keepOut.Count > 4096) keepOut.Clear(); keepOut[c] = k = c.name == "body keep-out"; } return k; }
         bool Mine(Collider c) => Target && (c.transform.IsChildOf(Target.transform) || KeepOut(c));
         bool Blocks(Collider c) => c && !Mine(c) && !Thin(c);
 
