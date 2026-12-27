@@ -14,6 +14,7 @@ namespace GE.Survival.Playground
         {
             var h = FindAnyObjectByType<PlaygroundHost>();
             if (!h || h.GetComponent<PlaygroundHud>()) return;
+            if (FindAnyObjectByType<GE.Survival.Loop.LoopInventory>()) return; // ONE-PLAYGROUND-1 piece 2: the world's pack is here, so the world's HUD (WorldHud) is the one HUD; this one stays off (kept for PG_BARE=1)
             var hud = GameHud.Get();
             if (!hud) return;
             var p = h.gameObject.AddComponent<PlaygroundHud>();

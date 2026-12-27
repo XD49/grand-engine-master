@@ -24,6 +24,8 @@ namespace GE.Survival.Playground
         {
             var h = FindAnyObjectByType<PlaygroundHost>();
             if (h && !h.GetComponent<PlaygroundPack>()) h.gameObject.AddComponent<PlaygroundPack>();
+            // ONE-PLAYGROUND-1 piece 2: the world's pack (LoopInventory) is here: this one stands down for the Play (kept for PG_BARE=1)
+            if (h && FindAnyObjectByType<GE.Survival.Loop.LoopInventory>()) h.GetComponent<PlaygroundPack>().StandDown();
         }
 
         /// <summary>A kind of thing the pack can hold</summary>

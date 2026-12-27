@@ -79,6 +79,7 @@ namespace GE.Survival.Playground.EditorTools
             yield return Piece1();
             yield return Piece3();
             yield return Fog();
+            yield return Piece2();
         }
 
         // ---------------- piece 3: the world's rifle, with rounds ----------------
@@ -130,6 +131,43 @@ namespace GE.Survival.Playground.EditorTools
             var veil = GameObject.Find("day fog veil"); var cam = Camera.main;
             Check(veil && veil.GetComponent<MeshRenderer>().enabled && cam && veil.transform.parent == cam.transform, "the near fade's veil is drawn on the player's camera");
             Check(cam && cam.farClipPlane >= en, $"the camera sees out to the fog's end (far clip {(cam ? cam.farClipPlane : 0f):0} m)");
+        }
+
+        // ---------------- piece 2: the world's HUD and pack; test keys behind F12 ----------------
+        static IEnumerator Piece2()
+        {
+            Log(""); Log("== piece 2: the world's HUD and pack; the playground's own off (not deleted); test keys behind F12 ==");
+            var bag = Object.FindAnyObjectByType<LoopInventory>();
+            if (!bag) { Log("   no world pack in the scene (PG_BARE=1): the playground's own HUD and pack stay"); yield break; }
+            var hud = GE.Survival.Hud.GameHud.Get(); var pack = H.GetComponent<PlaygroundPack>();
+            Check(!H.GetComponent<PlaygroundHud>() && Object.FindObjectsByType<PlaygroundHud>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length == 0, "the playground's own HUD is not on");
+            int worldHuds = 0; foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb.GetType().Name == "WorldHud") worldHuds++; // its own assembly (Hud.World): by name
+            Check(bag.GetComponent("WorldHud") && worldHuds == 1, "the world's HUD (WorldHud) is on, once, on the world's pack");
+            Check(pack && !pack.On, $"the playground's own pack is there but stood down (on {(pack ? pack.On : false)})");
+            var gun = Object.FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>();
+            if (gun && hud)
+            {   // the HUD forgets what it was told once it has drawn (GameHud, order 30000): read it just before
+                var rd = hud.gameObject.AddComponent<HudRead>(); rd.Hud = hud; yield return Frames(5);
+                Check(gun.enabled && rd.Gun == "RIFLE" && rd.Rounds == gun.Cur.Mag && rd.Spare == gun.RifleMags, $"the one HUD is told the world's rifle and its rounds ({rd.Gun} {rd.Rounds}/{rd.Magazine}, spare {rd.Spare})");
+                Object.Destroy(rd);
+            }
+
+            Check(!GE.Survival.Core.OldHud.ShowTests && !H.ShowReadout, $"at the start no test text: F12 off, the playground's readout off (readout {H.ShowReadout})");
+            int lane0 = H.LaneAt; FreeClimbKeys.Tap(Key.Backquote); yield return Frames(10); FreeClimbKeys.Tap(Key.RightBracket); yield return Frames(10);
+            Check(!H.ShowReadout && H.LaneAt == lane0, $"F12 off: backquote opens nothing and ] moves to no lane (lane {lane0} -> {H.LaneAt})");
+            FreeClimbKeys.Tap(Key.F12); yield return Frames(10);
+            Check(GE.Survival.Core.OldHud.ShowTests && H.ShowReadout, "F12: the test lines and the playground's readout come on");
+            FreeClimbKeys.Tap(Key.RightBracket); yield return Frames(10);
+            Check(H.LaneAt != lane0, $"F12 on: ] moves to the next lane ({lane0} -> {H.LaneAt})");
+            FreeClimbKeys.Tap(Key.F12); yield return Frames(10);
+            Check(!GE.Survival.Core.OldHud.ShowTests && !H.ShowReadout, "F12 again: the test lines and the readout go off");
+        }
+
+        [DefaultExecutionOrder(29999)]
+        sealed class HudRead : MonoBehaviour
+        {
+            public GE.Survival.Hud.GameHud Hud; public string Gun; public int Rounds, Magazine, Spare;
+            void LateUpdate() { if (!Hud) return; var s = Hud.State; Gun = s.Gun; Rounds = s.Rounds; Magazine = s.Magazine; Spare = s.Spare; }
         }
 
         // ---------------- piece 1: the world's body maker on the playground's ground ----------------

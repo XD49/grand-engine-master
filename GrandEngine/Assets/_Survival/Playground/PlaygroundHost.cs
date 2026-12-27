@@ -166,12 +166,15 @@ namespace GE.Survival.Playground
         {
             if (!Ready) return;
             var kb = UnityEngine.InputSystem.Keyboard.current;
+            // ONE-PLAYGROUND-1 piece 2: with the world's rigs in, the test panel and every test key are F12's (the world's one switch of the
+            // test lines, OldHud.ShowTests, kept by the world's HUD): nothing but the one HUD on the screen until F12
+            if (WorldKeys) ShowReadout = GE.Survival.Core.OldHud.ShowTests;
             if (kb != null && Input.enabled)
             {
-                if (kb.rightBracketKey.wasPressedThisFrame) GoToLane(LaneAt + 1);
-                if (kb.leftBracketKey.wasPressedThisFrame) GoToLane(LaneAt - 1);
-                if (kb.homeKey.wasPressedThisFrame) GoToLane(0);
                 bool tests = ShowReadout || !WorldKeys; // with the world's rigs in the test keys need the readout
+                if (tests && kb.rightBracketKey.wasPressedThisFrame) GoToLane(LaneAt + 1);
+                if (tests && kb.leftBracketKey.wasPressedThisFrame) GoToLane(LaneAt - 1);
+                if (tests && kb.homeKey.wasPressedThisFrame) GoToLane(0);
                 if (!WorldKeys && kb.cKey.wasPressedThisFrame && !(Mix && Mix.Climbing)) GoTo(StartPoint);
                 bool lanes = !WorldKeys && (ShowReadout || !DigitsTaken); // with the world's rigs in C strikes a match and 1-0 are the bar: lanes by [ ] and Home
                 for (int n = 1; lanes && n <= 9; n++)
@@ -183,7 +186,7 @@ namespace GE.Survival.Playground
                 if (tests && kb.gKey.wasPressedThisFrame && Body) Body.Snowshoes = !Body.Snowshoes; // PLAY-1: snowshoes test key
             if (lanes && kb.digit0Key.wasPressedThisFrame) GoToLane(Course.Lanes.Count - PlaygroundCourse.LongAngles.Length);
                 // PLAY-INV-1 (Lead 12-23): Tab is the pack, as in the game; the test panel has the key it has on the animation bench
-                if (kb.backquoteKey.wasPressedThisFrame) ShowReadout = !ShowReadout;
+                if (!WorldKeys && kb.backquoteKey.wasPressedThisFrame) ShowReadout = !ShowReadout; // with the world's rigs in: F12
             }
             var p = Player.transform.position; float dt = Time.time - lastT;
             if (dt > 0f && lastT > 0f)
