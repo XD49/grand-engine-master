@@ -21,7 +21,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (L.Count < 1 && UnityEditor.EditorApplication.timeSinceStartup - w0 < 600) yield return null; }
             if (L.Count < 1 || T == null || !T.Player || N == null || W == null) { Say($"RESULT cwFireNight seed {seed}: 1 FAILED (the world did not come up)"); CrashWatchRestart.ProbeFocus = false; Done(1); yield break; }
             CrashWatchPatrol.ProbeOff = true; yield return Seconds(2f);
-            var cb = Object.FindAnyObjectByType<ColdBody>(); var sn = O.Snow; var wf = W; var r = CrashWatchRig.I; bool atHull = System.Array.IndexOf(args, "-cwAtHull") >= 0 && r && r.HullNightLaid, never = System.Array.IndexOf(args, "-cwNeverFed") >= 0; var fireAt = atHull ? r.HullFireAt : r && r.FirePoints.Count > 0 ? r.FirePoints[0] : N.Camp; var ws = GE.Survival.Camp.WindShelter.I;
+            bool windLine = System.Array.IndexOf(args, "-cwWindLine") >= 0; float lastFine = -9f, nightT = -1f; var cb = Object.FindAnyObjectByType<ColdBody>(); var sn = O.Snow; var wf = W; var r = CrashWatchRig.I; bool atHull = System.Array.IndexOf(args, "-cwAtHull") >= 0 && r && r.HullNightLaid, never = System.Array.IndexOf(args, "-cwNeverFed") >= 0; var fireAt = atHull ? r.HullFireAt : r && r.FirePoints.Count > 0 ? r.FirePoints[0] : N.Camp; var ws = GE.Survival.Camp.WindShelter.I;
             var side = Flat(new Vector3(6.6f, 0f, -129.2f) - new Vector3(7.8f, 0f, -127.6f)).normalized; var bodyAt = fireAt + side * outM; bodyAt.y = T.Gen.Height(bodyAt.x, bodyAt.z); if (atHull) { bodyAt = r.HullBodyAt; side = Flat(bodyAt - fireAt).normalized; outM = Flat(bodyAt - fireAt).magnitude; }
             Say($"  the wake: {(r ? (r.WokeAtHull ? r.WakeNote : "at the old wake spot (not at the hull)") : "-")}; he stood {Flat(T.Player.transform.position - bodyAt).magnitude:0.00} m from the probe's place before the probe touched him; the zone's wind rule {(CrashWatchRig.ZoneWindOn ? $"ON (the world's night wind {CrashWatchRig.WindOutMs:0.0} m/s, the starting zone's {r.S.startZoneNightWindMs:0.0} m/s, his share of the zone {r.ZoneShare:0.00})" : "off")}; the fire's heat falls by exp(-wind / {(ws ? ws.settings.wind.heatFallMs : -1f):0.0})");
             int pileLeft = 0; float kwStart = -1f; var pile = atHull ? new System.Collections.Generic.List<WoodPiece>(r.PileWood) : null;
@@ -50,6 +50,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (cb.Warmth < minW) { minW = cb.Warmth; minWAt = O.Clock.Face; } if (cb.Warmth <= 0.01f) { zeroS += Time.deltaTime; if (zeroAt == null) zeroAt = O.Clock.Face; }
                 minFelt = Mathf.Min(minFelt, cb.FeltNow); if (N.Phase == "night") { if (nightAt == null) nightAt = O.Clock.Face; if (Time.time - lastLine >= 0f) { minFeltNight = Mathf.Min(minFeltNight, cb.FeltNow); maxFeltNight = Mathf.Max(maxFeltNight, cb.FeltNow); } }
                 bool turn = N.Phase != phase0; if (turn) phase0 = N.Phase;
+                if (windLine && N.Phase != "day" && Time.time - lastFine >= 0.25f)
+                {
+                    lastFine = Time.time; var r2 = sn.Now; if (N.Phase == "night" && nightT < 0f) nightT = Time.time;
+                    Say($"  WIND {O.Clock.Face} t {Time.time:0.00} {N.Phase} {sn.Weather.Kind}: open {sn.Weather.WindMs:0.00} m/s (added {sn.Weather.WindAdd:0.00}; the settings' night wind {N.Settings.nightWindMs:0.00}), on him {r2.WindMs:0.00}, shown {sn.ShownOpenMs:0.00}/{sn.ShownHereMs:0.00}, air {r2.AirC:0.0} (weather {sn.Weather.AirC:0.0}, shift {O.AirShiftC:0.0}), fire heat {cb.HeatNow:0.0} kept {(ws ? ws.KeepNow : -1f):0.00}, feels {cb.FeltNow:0.0}, blizzard look {GE.Survival.FireScene.LookTest.BlizzardShare:0.00}, flakes {sn.Weather.Flakes:0.00}, fall {sn.Weather.FallCmPerHour:0.0}");
+                    if (nightT >= 0f && Time.time - nightT > 50f) break;
+                }
                 if (turn || Time.time - lastLine >= 10f)
                 {
                     lastLine = Time.time; var rd = sn.Now; string sides = "";

@@ -38,7 +38,7 @@ namespace GE.Survival.CrashWatch
         }
         static bool Num(string s, out float v) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
         // reads the text and judges it. Fresh: the names the game has that no file has had yet (none now); any other missing name refuses the file
-        public static readonly HashSet<string> Fresh = new HashSet<string> { "zone.start.wind_night_ms" }; // NIGHT-FIX-1 (12-27): a last good file from before it is not refused for lacking it
+        public static readonly HashSet<string> Fresh = new HashSet<string> { "zone.start.wind_night_ms", "zone.start.trees_n", "zone.start.trees_min_m", "zone.start.trees_max_m", "zone.start.trees_near_n", "zone.start.trees_near_m", "zone.start.lying_n", "zone.start.lying_min_m", "zone.start.lying_max_m" }; // NIGHT-FIX-1 (12-27): a last good file from before it is not refused for lacking it
         static float WindOut(NightSettings s) => CrashWatchRig.ZoneWindOn ? CrashWatchRig.WindOutMs : s.nightWindMs;
         public static Sheet Parse(string text)
         {
@@ -86,6 +86,14 @@ namespace GE.Survival.CrashWatch
             H<NightSettings>("world.wind_dusk_ms", s => s.duskWindMs, (s, v) => s.duskWindMs = v);
             H<NightSettings>("world.wind_night_ms", s => WindOut(s), (s, v) => s.nightWindMs = v); // NIGHT-FIX-1: the wind of the zones outside the starting zone; while the rig writes the zone's wind into the night scene's number, the world's own is read from the rig
             H<CrashWatchSettings>("zone.start.wind_night_ms", s => s.startZoneNightWindMs, (s, v) => s.startZoneNightWindMs = v); // NIGHT-FIX-1: one row per zone; the starting zone is the first
+            H<CrashWatchSettings>("zone.start.trees_n", s => s.hullTreesN, (s, v) => s.hullTreesN = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.trees_min_m", s => s.hullTreeMinM, (s, v) => s.hullTreeMinM = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.trees_max_m", s => s.hullTreeMaxM, (s, v) => s.hullTreeMaxM = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.trees_near_n", s => s.hullTreesNearN, (s, v) => s.hullTreesNearN = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.trees_near_m", s => s.hullTreesNearM, (s, v) => s.hullTreesNearM = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.lying_n", s => s.hullLyingN, (s, v) => s.hullLyingN = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.lying_min_m", s => s.hullLyingMinM, (s, v) => s.hullLyingMinM = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.lying_max_m", s => s.hullLyingMaxM, (s, v) => s.hullLyingMaxM = v); // PLAY-FIX-1 (5)
             H<NightSettings>("world.dusk_calm_min", s => s.duskCalmMin, (s, v) => s.duskCalmMin = v);
             // the cold
             H<ColdSettings>("cold.rate", s => s.zeroK, (s, v) => s.zeroK = v);

@@ -12,6 +12,14 @@ world.wind_day_ms,1.2,m/s,0,12
 world.wind_dusk_ms,0.5,m/s,0,12
 world.wind_night_ms,6,m/s,0,12
 zone.start.wind_night_ms,2,m/s (Lead stand-in; director tunes),0,12
+zone.start.trees_n,12,trees (Lead stand-in; director tunes),0,60
+zone.start.trees_min_m,8,m (Lead stand-in; director tunes),2,100
+zone.start.trees_max_m,40,m (Lead stand-in; director tunes),5,200
+zone.start.trees_near_n,3,trees (Lead stand-in; director tunes),0,60
+zone.start.trees_near_m,15,m (Lead stand-in; director tunes),3,200
+zone.start.lying_n,8,pieces (Lead stand-in; director tunes),0,60
+zone.start.lying_min_m,4,m (Lead stand-in; director tunes),1,100
+zone.start.lying_max_m,15,m (Lead stand-in; director tunes),2,200
 world.dusk_calm_min,3,minutes,0,20
 cold.rate,0.104,points,0.01,1
 cold.health_drain_x,1.5,times,0.1,10

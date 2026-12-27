@@ -214,7 +214,7 @@ namespace GE.Survival.CrashWatch
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
             CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); CrashWatchRocks.Late(this); // the cover rocks need the crash laid and the Watcher's eye placed
             if (fire && !GE.Survival.Core.OldHud.Tests && fire.SayNow.StartsWith("(test caption)")) { TestCaptionsOff++; fire.Say("", 0f); } // the office 12-25: the night scene's test caption stood on the player's screen (FireScene/Night/NightScene.cs 116 says it at every lay)
-            HullNightTick(); GapsLateTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick(); MazeOffTick();
+            HullNightTick(); GapsLateTick(); AxeTick(); HullWoodTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick(); MazeOffTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
 
@@ -641,6 +641,64 @@ namespace GE.Survival.CrashWatch
             var p = fire.W.MakeOf("branch", S.wreckWoodCm, S.wreckWoodLenM, 0.1f, at, at + Vector3.forward * S.wreckWoodLenM); p.Alone = true; fire.W.Pieces.Add(p); fire.PlaceAt(p, at, dir, settle); // carried one at a time (ArmfulSettings.CostOf)
             if (lit) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Heat = 1f; g.Charred = true; g.S = SegState.Burning; p.S[i] = g; }
             myWood.Add(p); return p;
+        }
+        // PLAY-FIX-1 (1): the fire's own PlaceAt lays wood on the fine ground alone, so in the hull the fire lay under the hull floor (the director's play, seed 1: the glow came from under the floor).
+        // The hull fire's wood is laid on the surface he sees: the hull floor or the fine ground, whichever is higher, and on the wood under it.
+        public float SeenY(float x, float z) => Mathf.Max(StandY(x, z), G(x, z));
+        public string HullFireNote { get; private set; } = "";
+        WoodPiece HullWood(Vector3 at, Vector3 dir)
+        {
+            var p = WreckWood(true, at, dir); dir.y = 0f; dir = dir.sqrMagnitude > 1e-6f ? dir.normalized : Vector3.forward;
+            var a = at - dir * (p.Len * 0.5f); var b = at + dir * (p.Len * 0.5f); float r = WoodFireRig.VisR(p);
+            float seen = Mathf.Max(SeenY(a.x, a.z), Mathf.Max(SeenY(b.x, b.z), SeenY(at.x, at.z))), was = (p.A.y + p.B.y) * 0.5f - r - WoodBodies.DropM;
+            float y = Mathf.Max(fire.RestY(a, b, r, p), seen + r) + WoodBodies.DropM;
+            if (y > p.A.y + 0.005f) { p.A.y = p.B.y = y; p.Layout(); fire.Bodies?.Put(p, true); }
+            HullFireNote += $"{(HullFireNote == "" ? "" : "; ")}piece {HullFireWood.Count + 1}: the surface he sees {seen:0.00} m (ground {G(at.x, at.z):0.00}), laid on the ground alone its underside was {(was - seen) * 100f:+0;-0} cm from it, laid now {((p.A.y + p.B.y) * 0.5f - r - seen) * 100f:+0;-0} cm";
+            return p;
+        }
+        // PLAY-FIX-1 (5), the director 12-27: "at the hull there is no tree ... we need to have plenty of tree so it is easy to learn about tending fire ... procedural generated through seed".
+        // Standing dead trees and lying deadwood round his hull place, by rule and seed: the world's own kinds (the axe rig's dead tree with its deadfall; sticks and logs of the fire's own kinds).
+        // Clear of the hull, both fires, the pile, the axe, the bench and his way out; on the fine ground. The numbers are the sheet's zone.start.* rows (Lead stand-ins).
+        readonly List<WoodAxe.Standing> hullTrees = new List<WoodAxe.Standing>(); bool hullWoodDone; float hullWoodT = -1f; public string HullWoodNote { get; private set; } = ""; public int HullTreesN => hullTrees.Count;
+        void HullWoodReset() { var ax = axe13 ? axe13 : FindAnyObjectByType<WoodAxe>(); foreach (var t in hullTrees) { if (t == null) continue; if (ax) ax.Trees.Remove(t); if (t.Go) Destroy(t.Go.gameObject); t.Go = null; } hullTrees.Clear(); hullWoodDone = false; hullWoodT = -1f; HullWoodNote = ""; }
+        void HullWoodTick()
+        {
+            if (hullWoodDone || !HullNightLaid || !CrashLaid || !T || !T.Player || !ns || fire == null || fire.W == null) return;
+            if (hullWoodT < 0f) hullWoodT = Time.time; if (!AxeLaid && Time.time - hullWoodT < 4f) return; // after the axe has its place (or 4 s)
+            hullWoodDone = true; if (!axe13) axe13 = FindAnyObjectByType<WoodAxe>(); if (!axe13) { HullWoodNote = "no axe rig: no trees planted"; Debug.LogWarning("CW hull wood: " + HullWoodNote); return; }
+            var rng = new System.Random(T.Seed * 9176 + 431); var home = HullBodyAt; var NS = ns.Settings; var lying = new List<Vector3>(); var bench = Core.CraftAsk.BenchAt;
+            float WayDist(Vector3 c) { float best = 1e9f; if (wakeWay != null) for (int k = 1; k < wakeWay.Count; k++) { var a = Flat(wakeWay[k - 1]); var b = Flat(wakeWay[k]) - a; float L2 = b.sqrMagnitude, t = L2 > 1e-4f ? Mathf.Clamp01(Vector3.Dot(Flat(c) - a, b) / L2) : 0f; best = Mathf.Min(best, (Flat(c) - a - b * t).magnitude); } return best; }
+            bool Free(Vector3 c, float fromFire, float fromWay, float fromThings, float gap)
+            {
+                if (T.Ground == null || !T.Ground.Contains(c.x, c.z) || !SpotClear(T.Player, c, G(c.x, c.z))) return false;
+                if (Mathf.Abs(G(c.x + 0.7f, c.z) - G(c.x - 0.7f, c.z)) > 1f || Mathf.Abs(G(c.x, c.z + 0.7f) - G(c.x, c.z - 0.7f)) > 1f) return false; // not on a bank side
+                if (Flat(c - HullFireAt).magnitude < fromFire) return false; foreach (var f in FirePoints) if (Flat(c - f).magnitude < fromFire) return false;
+                if (Flat(c - PileAt).magnitude < fromThings || (AxeLaid && Flat(c - AxeAt).magnitude < fromThings) || (bench != Vector3.zero && Flat(c - bench).magnitude < fromThings) || Flat(c - home).magnitude < fromThings) return false;
+                if (WayDist(c) < fromWay) return false;
+                foreach (var t in hullTrees) if (Flat(t.At - c).magnitude < gap) return false; foreach (var l in lying) if (Flat(l - c).magnitude < 1f) return false;
+                return true;
+            }
+            Vector3 Ring(float lo, float hi) { float d = Mathf.Sqrt(Mathf.Lerp(lo * lo, hi * hi, (float)rng.NextDouble())), an = (float)rng.NextDouble() * Mathf.PI * 2f; var c = home + new Vector3(Mathf.Sin(an), 0f, Mathf.Cos(an)) * d; c.y = T.Ground != null && T.Ground.Contains(c.x, c.z) ? G(c.x, c.z) : c.y; return c; }
+            int want = Mathf.RoundToInt(S.hullTreesN), nearN = Mathf.Min(want, Mathf.RoundToInt(S.hullTreesNearN)), near = 0; float lo = S.hullTreeMinM, hi = Mathf.Max(lo + 1f, S.hullTreeMaxM), nearM = Mathf.Clamp(S.hullTreesNearM, lo + 1f, hi);
+            for (int i = 0; i < want; i++)
+                for (int t = 0; t < 60; t++)
+                {
+                    var c = i < nearN ? Ring(lo, nearM) : Ring(lo, hi); if (!Free(c, 4f, 2f, 2f, 2.5f)) continue;
+                    var tree = axe13.PlantAt(c, NS.snagCm * Mathf.Lerp(0.85f, 1.1f, (float)rng.NextDouble()), NS.snagTopCm, NS.snagH * Mathf.Lerp(0.85f, 1.15f, (float)rng.NextDouble()), "dead tree");
+                    hullTrees.Add(tree); if (ns.Fall != null) ns.Fall.Add(tree, true); if (Flat(c - home).magnitude <= nearM) near++; break;
+                }
+            int lieN = Mathf.RoundToInt(S.hullLyingN), laid = 0;
+            for (int i = 0; i < lieN; i++)
+                for (int t = 0; t < 60; t++)
+                {
+                    var c = Ring(S.hullLyingMinM, Mathf.Max(S.hullLyingMinM + 1f, S.hullLyingMaxM)); if (!Free(c, 2.5f, 1f, 1.2f, 1f)) continue;
+                    string kind = i % 2 == 0 ? "stick" : "log"; float len = 0.7f; foreach (var k in WoodFire.Kinds) if (k.kind == kind) len = k.len;
+                    var dir = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f) * Vector3.forward; var p = fire.W.Make(kind, 0.1f, c, c + dir * len); p.Alone = true; fire.W.Pieces.Add(p); fire.PlaceAt(p, c, dir); myWood.Add(p);
+                    lying.Add(c); laid++; break;
+                }
+            float nearest = 1e9f; foreach (var t in hullTrees) nearest = Mathf.Min(nearest, Flat(t.At - home).magnitude);
+            HullWoodNote = $"{hullTrees.Count} of {want} dead trees stand {lo:0} to {hi:0} m from his hull place ({near} within {nearM:0} m, the nearest at {(hullTrees.Count > 0 ? nearest : -1f):0.0} m); {laid} of {lieN} sticks and logs lie {S.hullLyingMinM:0} to {S.hullLyingMaxM:0} m from it; seed {T.Seed}";
+            Debug.Log("CW hull wood: " + HullWoodNote);
         }
         // the standable, roofed floor of the three hull parts, 0.25 m cells (reached from outside on foot); tall = 1.8 m of head room
         public string HullCellsNote { get; private set; } = "";
@@ -1084,6 +1142,7 @@ namespace GE.Survival.CrashWatch
         {
             yield return new WaitForSeconds(2f); if (!fire || fire.W == null) yield break; float a = 0f, b = 0f; var sb = new System.Text.StringBuilder();
             foreach (var g in fire.W.Groups) { if (g.Held || g.Kw < 0.05f) continue; float da = Flat(g.At - body).magnitude, db = Flat(g.At - SpawnAt).magnitude; if (da < 8f) { a += g.Kw; sb.Append($" [{g.Kw:0.0} kW at {da:0.0} m]"); } if (db < 8f) b += g.Kw; }
+            { string hs = ""; foreach (var p in HullFireWood) { if (p == null) continue; float r = WoodFireRig.VisR(p); var m = (p.A + p.B) * 0.5f; hs += $" [{(m.y - r - SeenY(m.x, m.z)) * 100f:+0;-0} cm]"; } Debug.Log($"CW hull fire height, 2 s on: the underside of each lit piece over the surface he sees (hull floor or fine ground):{hs}; as laid: {HullFireNote}"); }
             Debug.Log($"CW wake fires, 2 s on: {a:0.0} kW burns within 8 m of his hull place:{sb}; {b:0.0} kW within 8 m of the old wake spot");
             // what lies ahead of him as he wakes (a body-wide sweep at knee and at chest height, 4 m): the first thing W would walk him into
             var w = T && T.Player ? T.Player : null; var from = w ? w.transform.position : body; string Ahead(Vector3 dir, float up) { float best = 4f; string what = "nothing within 4 m"; foreach (var h in Physics.SphereCastAll(from + Vector3.up * up, 0.25f, dir, 4f, ~0, QueryTriggerInteraction.Ignore)) { if (h.distance <= 0f || (w && h.collider.transform.IsChildOf(w.transform)) || h.collider is CharacterController || h.collider.name == "body keep-out") continue; if (h.distance < best) { best = h.distance; what = $"'{h.collider.name}' at {h.distance:0.00} m"; } } return what; }
@@ -1113,7 +1172,7 @@ namespace GE.Survival.CrashWatch
         public string HullFloorNote { get; private set; } = "";
         IEnumerator LayHullNight()
         {
-            HullNightLaid = false; HullNightGivenUp = false; hearth.Clear(); hearthSeen = false; HullFireWood.Clear(); PileWood.Clear(); LooseTaken = 0; looseSeen = 0; HullNightNote = "";
+            HullNightLaid = false; HullNightGivenUp = false; hearth.Clear(); hearthSeen = false; HullFireWood.Clear(); PileWood.Clear(); LooseTaken = 0; looseSeen = 0; HullNightNote = ""; HullFireNote = ""; HullWoodReset();
             var w0 = fire.W; yield return null; yield return new WaitForFixedUpdate(); Physics.SyncTransforms();
             if (fire.W != w0 || !CrashLaid) yield break;
             if (!PickHullSpot(out var body, out var fAt, out var part) && !PickHullSpot(out body, out fAt, out part, true)) { /* no spot in the nose: any hull part */ HullNightNote = "no standing spot in the hull has room for a fire 1.3 m away: nothing laid. " + HullCellsNote; Debug.LogWarning("CW hull night: " + HullNightNote); HullNightGivenUp = true; yield break; }
@@ -1136,7 +1195,7 @@ namespace GE.Survival.CrashWatch
             // the fire: lit pieces crossed at the fire's place
             // laid across his line of sight (side on to him), so no end of a burning piece points at his feet
             var tanF = Flat(fAt - body).sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, Flat(fAt - body).normalized) : Vector3.forward;
-            for (int k = 0; k < S.hullFireLit; k++) HullFireWood.Add(WreckWood(true, fAt, Quaternion.Euler(0f, k % 2 == 0 ? -12f : 12f, 0f) * tanF));
+            for (int k = 0; k < S.hullFireLit; k++) HullFireWood.Add(HullWood(fAt, Quaternion.Euler(0f, k % 2 == 0 ? -12f : 12f, 0f) * tanF));
             // the pile: at the nearest fire point if it is near enough, else on the way to it
             var pile = fAt + Flat(body - fAt).normalized * S.pileMaxM;
             if (near >= 0) { var to = Flat(ModelFires[near] - fAt); pile = nd <= S.pileMaxM && nd >= S.pileMinM ? ModelFires[near] : fAt + to.normalized * Mathf.Clamp(6.5f, S.pileMinM, Mathf.Max(S.pileMinM, S.pileMaxM)); }
@@ -1225,7 +1284,7 @@ namespace GE.Survival.CrashWatch
             if (!axe13) axe13 = FindAnyObjectByType<WoodAxe>(); if (!axe13) return;
             for (int i = axe13.Trees.Count - 1; i >= 0; i--)
             {
-                var t = axe13.Trees[i]; if (t == null || t.Falling || !t.Go || t.Swings > 0 || ZoneDist(t.At) > S.noTreeM) continue;
+                var t = axe13.Trees[i]; if (t == null || t.Falling || !t.Go || t.Swings > 0 || hullTrees.Contains(t) || ZoneDist(t.At) > S.noTreeM) continue;
                 var go = t.Go; axe13.Trees.RemoveAt(i); t.Go = null; Destroy(go.gameObject);
                 // a tree laid AGAIN at a charred place: taken away, nothing new. After a restart the camp planted twice (Camp/CampRig.cs:105 through Loop/LoopRig.NewForest: this clearing took the list's first tree away, which reads there as a new forest), and each lay left its charred parts: 10 parts more than at a first start (the office, 044c93a59)
                 bool twice = false; foreach (var c in charredAt) if (Flat(c - t.At).sqrMagnitude < 0.01f) { twice = true; break; } if (twice) { CharredTwice++; Debug.Log($"CW charred stand: a '{t.Name}' laid again at ({t.At.x:0.0}, {t.At.z:0.0}), {Time.timeSinceLevelLoad:0.0} s after the scene loaded: taken away, no second charred part ({CharredTwice} so far)"); continue; }
