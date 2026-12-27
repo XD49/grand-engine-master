@@ -74,6 +74,24 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             if (n == 0) return false; inFrame = ni / (float)n; seen = ns / (float)n; return true;
         }
+        // HULL-PICTURE-1 (the Lead 12-27: what puts the near wall across the picture and him at the bottom edge): the camera's own state in words, what covers the picture by name, and where his body points leave the frame
+        static void CamWhy(GE.Survival.Core.FollowCamera fc, Walker pl, float yaw, string when)
+        {
+            var cam = fc.Cam; var body = pl.transform.position; var cp = cam.transform.position; var yawQ = Quaternion.Euler(0f, yaw, 0f); var rel = Quaternion.Inverse(yawQ) * (cp - body); var e = cam.transform.eulerAngles;
+            float dHim = (body + Vector3.up * 1.1f - cp).magnitude - 0.25f; var by = new System.Collections.Generic.Dictionary<string, int>();
+            for (int j = 0; j < 9; j++) for (int i = 0; i < 16; i++)
+            {
+                var ray = cam.ViewportPointToRay(new Vector3((i + 0.5f) / 16f, (j + 0.5f) / 9f, 0f)); float best = 1e9f; RaycastHit bh = default; bool any = false;
+                foreach (var h in Physics.RaycastAll(ray, 60f, ~0, QueryTriggerInteraction.Ignore)) { if (h.collider.name == "body keep-out" || h.distance >= best) continue; best = h.distance; bh = h; any = true; }
+                if (!any || bh.collider.transform.IsChildOf(pl.transform) || best >= dHim) continue; string nm = bh.collider.name + (bh.distance < 0.5f ? " (under 0.5 m)" : bh.distance < 1f ? " (under 1 m)" : ""); by.TryGetValue(nm, out int c0); by[nm] = c0 + 1;
+            }
+            string cov = ""; foreach (var kv in by) cov += $" {kv.Key} {kv.Value / 144f:0.00};"; if (cov == "") cov = " nothing";
+            int below = 0, left = 0, right = 0, top = 0, behind = 0, n = 0; Animator an = null; foreach (var a in pl.GetComponentsInChildren<Animator>()) if (a.isHuman) { an = a; break; }
+            string headAt = "?"; if (an) foreach (var b in BodyPts) { var t = an.GetBoneTransform(b); if (!t) continue; n++; var v = cam.WorldToViewportPoint(t.position); if (b == HumanBodyBones.Head) headAt = $"({v.x:0.00}, {v.y:0.00})"; if (v.z <= 0f) behind++; else if (v.y < 0f) below++; else if (v.y > 1f) top++; else if (v.x < 0f) left++; else if (v.x > 1f) right++; }
+            string roofHim = CamLine(body + Vector3.up * 1.7f, body + Vector3.up * 7f, pl, out var rh, 0f) ? $"{rh.distance + 1.7f:0.00} m over his feet ({rh.collider.name})" : "none within 7 m";
+            string walls = ""; { var chest = body + Vector3.up * 1.3f; foreach (var (nm, d) in new[] { ("behind", Vector3.back), ("right", Vector3.right), ("left", Vector3.left), ("ahead", Vector3.forward) }) walls += $" {nm} {(CamLine(chest, chest + yawQ * d * 6f, pl, out var wh, 0f) ? wh.distance.ToString("0.00") + " m " + wh.collider.name : "open")};"; }
+            CamSay($"    why, {when}: the camera {rel.z:0.00} m ahead, {rel.x:0.00} m right, {rel.y:0.00} m over his feet; looks {Mathf.DeltaAngle(0f, e.x):0} deg down, turned {Mathf.DeltaAngle(yaw, e.y):0} from the asked view; arm {fc.DistNow:0.00} m (wanted {fc.WantDist:0.00}, whole {fc.Settings.back:0.00}), side {fc.SideM:0.00}, rise {fc.RiseNow:0.00}, slot {fc.SlotNow:0.00}, room {fc.RoomNow:0.00}; last thing that cut it: {(fc.LastHit ? fc.LastHit.name : "none")}; the roof over him: {roofHim}; walls at his chest in the view's frame:{walls} what covers the picture nearer than he is:{cov} his head in the picture at {headAt}; of {n} body points out of the frame: below {below}, left {left}, right {right}, top {top}, behind the camera {behind}");
+        }
         struct CamTurn { public bool Wall, FloorOk; public float Body, Near; public int Floor, FloorOf; }
         static CamTurn CamMeasure(string place, int k, float yaw, bool open)
         {
@@ -138,11 +156,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             var fcl = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>(); if (!fcl) { CamSay("  no free climber in the scene; not run"); yield break; }
             bool lookOffWant = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwLookOff") >= 0; int lookLost = 0; GE.Survival.AnimMix.FreeClimber.GateLookMendOff = lookOffWant;
             CamSay($"  the look-through mend for this run: {(GE.Survival.AnimMix.FreeClimber.GateLookMendOff ? "OFF (before, -cwLookOff)" : "on (after)")}");
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamRifle") >= 0)
+            { var pat = CrashWatchPatrol.I; bool took = false; if (pat && T.Player) { T.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, yawF); yield return Seconds(0.6f); took = pat.TakeRifle(); yield return Seconds(0.6f); }
+              CamSay($"  FORCED (-cwCamRifle): he was set down at the lying rifle and the game's own TakeRifle was called: {(took ? "he has the rifle" : "NOT taken")}; rifle in his hands: {(pat ? pat.HasRifle : false)}"); }
             In5.Begin(); int turnsThrough = 0, turnsWall = 0, turnsOut = 0, turnsOutBad = 0, turnsCov = 0, turnsBody = 0, jumps = 0; float worstWall = 0f, worstThrough = 0f;
             for (int k = 0; k < 8; k++)
             {
                 var pl = T.Player; var fc = T.Camera; if (!pl || !fc) { CamSay("  his body or camera is gone; the rest is not run"); break; }
-                float yaw = yawF + k * 45f; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(2.5f);
+                float yaw = yawF + k * 45f; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(2.5f); CamWhy(fc, pl, yaw, $"turn {k * 45} deg, standing 2.5 s, before the hop");
                 float y0 = pl.transform.position.y, hi = 0f, tThrough = 0f, tWall = 0f, tOut = 0f, tOutBad = 0f, nearMax = 0f, near1Max = 0f, tNear = 0f, covMax = 0f, covNfMax = 0f, covRun = 0f, covLong = 0f, covNfRun = 0f, covNfLong = 0f, inMin = 9f, seenMin = 9f, inRun = 0f, inLong = 0f, seenRun = 0f, seenLong = 0f, bodyMin = 9f, t0 = Time.time; int fr = 0; string names = ""; bool outStill = false, outStill2 = false, midStill = false, tightStill = false, worstStill = false, haveBody = true;
                 bool roofHim = CamLine(pl.transform.position + Vector3.up * 1.7f, pl.transform.position + Vector3.up * 7f, pl, out _, 0f);
                 In5.Hold(Key.Space, true);
