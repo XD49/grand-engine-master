@@ -10,7 +10,7 @@ Each picture: left = the camera now, right = the proposed camera. The same seed,
 | proposed part 1 (it may go over his left shoulder) | 5 |
 | proposed parts 1 and 2 (plus a looking-down pose where no room is behind him) | 1 |
 
-**The aim, by the Checker's count** (a turn where the middle of the picture is on his own body, or the round lands more than 0.3 m from that point):
+**The aim, by the Checker's count** (a turn where the middle of the picture is on his "body keep-out", or the round lands more than 0.3 m from that point). The body keep-out is an unseen capsule round him, wider than his body: the + can be on it while in the picture it sits on a wall beside his head.
 
 | | turns of 32 with an aim fault |
 |---|---|
@@ -30,8 +30,8 @@ So the proposed camera is better for the picture (11 to 1) and worse for the aim
 
 1. **He stands at the RIGHT of the picture in 10 of 32 turns** (the camera over his left shoulder). Now he is never there. All four pictures above show it.
 2. **From the left shoulder a round can stop in a wall the crosshair does not show.** `card_seed4_turn90_before_after.png`: proposed, the crosshair is on the far wall, the round stops in the wall at his right hand. Seen in 2 of the 10 left-shoulder turns.
-3. **The looking-down pose (5 of 32 turns): he is seen from above, and he cannot aim.** `card_seed4_turn315_before_after.png`: the middle of the picture is on his own body in three of the four measures and on the snow bank 4.18 m away in one. Now, in that turn, he is at the left edge and the land outside is in view.
-4. **One turn turns bad in the picture that is good now, and good in the aim that is bad now** (seed 2, turn 45). Picture: a wall beside him is counted as cover with the proposed camera. Aim: now all four measures have the middle of the picture on his own body; with the proposed camera none does. `card_seed2_turn45_before_after.png`. By my eye the proposed picture is the better one.
+3. **The looking-down pose (5 of 32 turns): he is seen from above; in 12 of 20 measures the aim is on himself (his body keep-out), in the rest on things within 4.5 m.** `card_seed4_turn315_before_after.png`: the middle of the picture is on his body keep-out in three of the four measures and on the snow bank 4.18 m away in one. Now, in that turn, he is at the left edge and the land outside is in view.
+4. **One turn turns bad in the picture that is good now, and good in the aim that is bad now** (seed 2, turn 45). Picture: a wall beside him is counted as cover with the proposed camera. Aim: now all four measures have the middle of the picture on his body keep-out (the unseen capsule; in the picture the + is on the wall beside his head); with the proposed camera none does. `card_seed2_turn45_before_after.png`. By my eye the proposed picture is the better one.
 5. **Seed 3, turn 270, the proposed camera over the right shoulder:** the round lands 0.5 to 2.8 m from the point (the muzzle is in the wall beside him). `card_seed3_turn270_before_after.png`.
 6. **Not tested with the proposed camera:** walking in and out through the mouth, climbing under a roof, the cost. Aim numbers: `HULL-PICTURE-1-AIM_coder5.md`.
 
