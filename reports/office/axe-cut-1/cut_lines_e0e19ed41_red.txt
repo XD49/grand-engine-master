@@ -1,0 +1,44 @@
+CWPROBE     AXECUT try 1: stands 1.26 m flat from the stem, chest-to-stem 1.67 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on Chunk 8,8 ground (MeshCollider) at 3.25 m, 0.41 m from the mark
+CWPROBE     AXECUT try 1: while the button was held: swings started 1, AxeTooFarHolds +210, strikes into wood 0
+CWPROBE     cut 1: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 2: stands 1.14 m flat from the stem, chest-to-stem 1.35 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.49 m, 0.14 m from the mark
+CWPROBE     AXECUT try 2: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 2: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 3: stands 1.00 m flat from the stem, chest-to-stem 1.48 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.39 m, 0.11 m from the mark
+CWPROBE     AXECUT try 3: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 3: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 4: stands 1.13 m flat from the stem, chest-to-stem 1.35 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.48 m, 0.15 m from the mark
+CWPROBE     AXECUT try 4: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 4: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 5: stands 1.00 m flat from the stem, chest-to-stem 1.49 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.40 m, 0.11 m from the mark
+CWPROBE     AXECUT try 5: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 5: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 6: stands 1.13 m flat from the stem, chest-to-stem 1.36 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.48 m, 0.15 m from the mark
+CWPROBE     AXECUT try 6: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 6: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 7: stands 0.99 m flat from the stem, chest-to-stem 1.48 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.39 m, 0.11 m from the mark
+CWPROBE     AXECUT try 7: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 7: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 8: stands 1.14 m flat from the stem, chest-to-stem 1.36 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.49 m, 0.15 m from the mark
+CWPROBE     AXECUT try 8: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 8: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 9: stands 1.02 m flat from the stem, chest-to-stem 1.50 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.41 m, 0.11 m from the mark
+CWPROBE     AXECUT try 9: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 9: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 10: stands 1.12 m flat from the stem, chest-to-stem 1.35 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.48 m, 0.15 m from the mark
+CWPROBE     AXECUT try 10: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 10: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 11: stands 1.02 m flat from the stem, chest-to-stem 1.50 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.41 m, 0.11 m from the mark
+CWPROBE     AXECUT try 11: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 11: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 12: stands 1.12 m flat from the stem, chest-to-stem 1.35 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.47 m, 0.15 m from the mark
+CWPROBE     AXECUT try 12: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 12: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 13: stands 1.02 m flat from the stem, chest-to-stem 1.50 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.41 m, 0.11 m from the mark
+CWPROBE     AXECUT try 13: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 13: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     AXECUT try 14: stands 1.12 m flat from the stem, chest-to-stem 1.35 m (lying reach 1.30); axe in hand True; guide on the stem False (guide on nothing); WoodTooFar True; crosshair ray ends on trunk (CapsuleCollider) at 2.48 m, 0.15 m from the mark
+CWPROBE     AXECUT try 14: while the button was held: swings started 0, AxeTooFarHolds +241, strikes into wood 0
+CWPROBE     cut 14: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE   FAIL 5: the axe cuts the trunk to the ghost's length: 0 cuts in 158 s; 0 pieces fit the bench, 4 needed; 0 trees felled (at 288 s)
+CWPROBE RESULT cw40 clothes seed 1 run 1: FAULT (0 bench pieces of 4); 1 FAILED; stuck 0 times; walked 185 m

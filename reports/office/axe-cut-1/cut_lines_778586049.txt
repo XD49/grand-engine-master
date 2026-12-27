@@ -1,0 +1,5 @@
+CWPROBE     cut 1: the thin tree 4.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 1 pieces now fit the bench (1.0 m x 11 cm); 'a length off'
+CWPROBE     cut 2: the thin tree 3.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 2 pieces now fit the bench (1.0 m x 11 cm, 1.0 m x 11 cm); 'a length off'
+CWPROBE     cut 3: the thin tree 2.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 4 pieces now fit the bench (1.0 m x 11 cm, 1.0 m x 11 cm, 1.0 m x 11 cm, 1.0 m x 11 cm); 'a length off'
+CWPROBE   ok   5: the axe cuts the trunk to the ghost's length: 3 cuts in 17 s; 4 pieces fit the bench, 4 needed; 0 trees felled (at 154 s)
+CWPROBE RESULT cw40 clothes seed 1 run 1: CLOTHES ON (clothes made at 246 s (4.1 min), 14:29); 0 FAILED; stuck 1 times; walked 243 m

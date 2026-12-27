@@ -1,0 +1,16 @@
+CWPROBE     cut 1: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE     cut 2: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE     cut 3: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE     cut 4: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE     cut 5: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE     cut 6: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE     cut 7: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE     cut 8: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE     cut 9: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE     cut 10: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE     cut 11: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     cut 12: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     cut 13: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE     cut 14: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'this dead tree fits the bench: cut it to length with the axe'
+CWPROBE   FAIL 5: the axe cuts the trunk to the ghost's length: 0 cuts in 158 s; 0 pieces fit the bench, 4 needed; 0 trees felled (at 284 s)
+CWPROBE RESULT cw40 clothes seed 1 run 1: FAULT (0 bench pieces of 4); 1 FAILED; stuck 0 times; walked 185 m
