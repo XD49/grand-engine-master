@@ -1,4 +1,26 @@
-# Check: HULL-PICTURE-1, the aim run and the page for a director's card (Coder 5)
+# Check: HULL-PICTURE-1, the card page and the aim page mended (Coder 5)
+
+**PASS WITH NOTES. All eleven mends are in. Two lines on the card page still need a word before it becomes a card.**
+
+Checked at `c821941de` (`survival/look-through-h3`), 28 December, park read to add 514. Pages and pictures only have changed since `4984d4180`. I read both pages and opened all eight pictures. I ran no Unity.
+
+1. **"On his own body" will look wrong in the seed 2, turn 45 picture.** There the white + is on the wall beside his head, not on him. The log says "body keep-out": the unseen capsule round him, which is wider than he looks. The card should say that the gun meets this unseen capsule.
+   - My own last check used the same loose words. The counts stand: 5 of 32 turns now, 9 of 32 proposed.
+2. **Card point 3 still says "he cannot aim" in its heading.** The aim page has taken that back. It should say the same as the aim page: in 12 of 20 measures the aim is on himself, in the rest on things within 4.5 m.
+
+**Holds up**
+
+- The aim table, the named turns and the sums match my recount.
+- Each half says NOW or PROPOSED and that the rifle and the aiming are forced. The + stands in the middle of the picture.
+- The descriptions of seeds 1 to 4 now fit the pictures. The pair for seed 3 at 270 is there.
+
+**Small:** on some right halves the last letter of the label is cut off.
+
+---
+
+## Older check
+
+### Check: HULL-PICTURE-1, the aim run and the page for a director's card (Coder 5)
 
 **The aim run: PASS WITH NOTES. Its table matches the logs. The card page: SEND BACK for its words; no new run is needed.**
 
