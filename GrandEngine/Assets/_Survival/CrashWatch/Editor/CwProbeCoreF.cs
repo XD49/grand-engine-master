@@ -52,14 +52,16 @@ namespace GE.Survival.CrashWatch.EditorTools
         static readonly List<string> barCoreCF = new List<string>(); static int ownCF;
         const string CoreLineCF = "the core: hold F to take it"; static readonly string[] OthersCF = { "set the bench here", "hold F to dig", "hold F to open", "hold F to search", "F lays", "F: make", "F at its end" };
         static bool OtherCF(IEnumerable<string> l) => l.Any(x => OthersCF.Any(x.Contains));
-        static void OwnCF() { ownCF = LoopInventory.CoreOwnsF ? ownCF + 1 : 0; if (ownCF > 2) Add1(barCoreCF, DrawnCF(HudParts.Message)); }
+        // who owns F is asked inside the game's frame only: on the editor's tick the key reads up, and asking there ends the core's claim on the hold that took it
+        [DefaultExecutionOrder(5000)] sealed class OwnSeenCF : MonoBehaviour { void LateUpdate() => ownCF = LoopInventory.CoreOwnsF ? ownCF + 1 : 0; }
+        static void OwnCF() { if (ownCF > 2) Add1(barCoreCF, DrawnCF(HudParts.Message)); }
         static readonly List<string> readCF = new List<string>();
         // F up, nothing pressed: the line over the bar as it stands, for 1 s after a short settling
         static IEnumerator ReadCF() { readCF.Clear(); yield return null; yield return null; yield return null; float t = Time.time; while (Time.time - t < 1f) { Add1(readCF, DrawnCF(HudParts.Message)); yield return null; } }
         // the crosshair on the core with another thing's words at hand: the core's words; the claim off: the other's words are back
         static IEnumerator WordsCF(string nm, System.Func<bool> there, string others)
         {
-            ClaimCF(true); yield return ReadCF(); bool th = there(), aim = slCF.Aimed && LoopInventory.CoreOwnsF; Say($"  {nm}, the crosshair on the core, F up: there {th}, F is the core's {aim}; line over the bar [{string.Join(" | ", readCF)}]; prompt [{PromptCF()}]");
+            ClaimCF(true); yield return ReadCF(); bool th = there(), aim = slCF.Aimed && ownCF > 2; Say($"  {nm}, the crosshair on the core, F up: there {th}, F is the core's {aim}; line over the bar [{string.Join(" | ", readCF)}]; prompt [{PromptCF()}]");
             Check22(th && aim && readCF.Count > 0 && readCF.All(x => x == CoreLineCF) && PromptCF() == AskCF, nm + $": with the crosshair on the core the line over the bar reads only \"{CoreLineCF}\"");
             ClaimCF(false); yield return ReadCF(); Say($"  {nm}, CLAIM OFF: line over the bar [{string.Join(" | ", readCF)}]"); Check22(readCF.Any(x => x.Contains(others)), nm + $": the claim off: \"{others}\" is back (the check can fail)"); ClaimCF(true); yield return ReadCF();
         }
@@ -75,7 +77,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator HoldCF(float s, Vector3? swing = null, string shot = null, float swingAt = 0.6f, float shotAt = 0.8f)
         {
             yield return null; yield return null; aimedCF = slCF.Aimed; crossCF = CrossCF(); aimNoteCF = invCF.AimNote(); promptFirstCF = PromptCF();
-            stuckCF = 0; promptsCF.Clear(); wordsCF.Clear(); barCF.Clear(); barCoreCF.Clear(); ownCF = 0; tookCF = -1f; dipCF = false; yield return QuietCF(); heldLastCF = ""; hotCF = W.Live != null && W.Live.AnyHot;
+            stuckCF = 0; promptsCF.Clear(); wordsCF.Clear(); barCF.Clear(); barCoreCF.Clear(); tookCF = -1f; dipCF = false; yield return QuietCF(); heldLastCF = ""; hotCF = W.Live != null && W.Live.AnyHot;
             float t0 = Time.time; GateInput.Hold(Key.F, true); downCF = true; bool swung = false, seen = shot == null; if (shot != null && !Application.isBatchMode) Say($"  the still {shot} is taken {shotAt:0.0} s into the hold");
             while (Time.time - t0 < s && (tookCF < 0f || Time.time - t0 < tookCF + 0.6f)) { WatchCF(t0); if (!seen && Time.time - t0 > shotAt) { seen = true; if (!Application.isBatchMode) See32(shot); } if (swing.HasValue && !swung && Time.time - t0 > swingAt) { swung = true; yield return GateInput.LookAt(T.Camera, swing.Value, 0.5f, 60); } yield return null; }
             GateInput.Hold(Key.F, false); downCF = false; for (int i = 0; i < 6; i++) { yield return null; WatchCF(t0); }
@@ -99,7 +101,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var pat = CrashWatchPatrol.I; var search = CrashWatchSearch.I; var fz = Object.FindAnyObjectByType<FrozenDead>(); var items = Object.FindAnyObjectByType<ItemsRig>(); cb30 = Object.FindAnyObjectByType<ColdBody>(); invCF = Object.FindAnyObjectByType<LoopInventory>(); hudCF = Object.FindAnyObjectByType<GameHud>();
             Say($"=== CORE-F-1, seed {T.Seed}: one hold of F at the core does one thing; batch {Application.isBatchMode}{(Application.isBatchMode ? " (BATCH STAND-IN: the Input System pumped once a frame, the cursor lock passed by CursorGate.Driven; no stills)" : "")} ===");
             Check22(pat && search && fz && items && cb30 && invCF != null && hudCF && CrashWatchSleepers.Made.Count > 0, $"the world is up (patrol {(bool)pat}, search {(bool)search}, dead {(bool)fz}, things {(bool)items}, body {(bool)cb30}, HUD {(bool)hudCF}, sleepers {CrashWatchSleepers.Made.Count})"); if (fails22 > 0) { Done(1); yield break; }
-            float pw = r.S.patrolAfterWakeS, pa = r.S.patrolAfterAxeS; r.S.patrolAfterWakeS = r.S.patrolAfterAxeS = 1e7f; claimCF = LoopInventory.CoreClaim; Check22(claimCF != null, "the core's claim is hooked in");
+            float pw = r.S.patrolAfterWakeS, pa = r.S.patrolAfterAxeS; r.S.patrolAfterWakeS = r.S.patrolAfterAxeS = 1e7f; claimCF = LoopInventory.CoreClaim; new GameObject("gate: who owns F").AddComponent<OwnSeenCF>(); Check22(claimCF != null, "the core's claim is hooked in");
             O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Time.captureFramerate = 30; ClaimCF(true); Say("  FORCED: 12:00; he is put at the sleeper; the ice taken off with no thaw (no beat, no raid); wood, stones, the case, the soldier and the rifle laid there by the gate; no patrol; warmth and health held; 30 frames a game second");
             yield return Seconds(1f); Pump32(true); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             slCF = CrashWatchSleepers.Made[0]; { var p = slCF.FireSpot + slCF.transform.forward * 3f; p.y = r.GroundY(p.x, p.z); T.Player.Teleport(p + Vector3.up * 0.5f, 0f); }
@@ -123,7 +125,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Say($"  {nm}: the core {away:0.00} m off and {ang:0} degrees beside the aim; in his hand {hand}; before [{promptFirstCF}]; the thing taken or used {had} -> {did}; {ToldCF()}");
                 Check22(away <= slCF.settings.takeM && ang <= slCF.settings.takeDeg, nm + ": the core is within its reach and its old aim (so the old rule gave it F)");
                 Check22(!had && did && tookCF < 0f && (word == null || promptFirstCF.Contains(word)), nm + ": the crosshair on it: F is its own, and that hold turned to the core does not take the core"); Check22(SaidUsedCF(), nm + ": turned to the core, the prompt says to let go first, and asks for the hold again once F is up"); bool other1 = OtherCF(barCoreCF);
-                int st = invCF.Stored; yield return HoldCF(3f); Say($"  {nm}, a new press with the crosshair on the core: {ToldCF()}"); Check22(tookCF > 0f && invCF.Stored == st, nm + ": a new press on the core takes the core and nothing else"); Check22(!other1 && !OtherCF(barCoreCF), nm + ": while F is the core's the line over the bar never offers F for another thing");
+                int st = invCF.Stored; yield return HoldCF(3f); Say($"  {nm}, a new press with the crosshair on the core: {ToldCF()}"); Check22(tookCF > 0f && invCF.Stored == st, nm + ": a new press on the core takes the core and nothing else"); Check22(!other1 && !OtherCF(barCoreCF) && !barCF.Contains("digging...") && !barCF.Contains("opening..."), nm + ": while F is the core's the line over the bar never offers F for another thing, and the hold that took the core does nothing more");
             }
 
             // ===== 1. nothing under the aim =====
