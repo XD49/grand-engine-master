@@ -136,7 +136,8 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator HullCamHop(Vector3 hb, float yawF, float p0)
         {
             var fcl = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>(); if (!fcl) { CamSay("  no free climber in the scene; not run"); yield break; }
-            GE.Survival.AnimMix.FreeClimber.GateLookMendOff = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwLookOff") >= 0;
+            bool lookOffWant = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwLookOff") >= 0; int lookLost = 0; GE.Survival.AnimMix.FreeClimber.GateLookMendOff = lookOffWant;
+            CamSay($"  the look-through mend for this run: {(GE.Survival.AnimMix.FreeClimber.GateLookMendOff ? "OFF (before, -cwLookOff)" : "on (after)")}");
             In5.Begin(); int turnsThrough = 0, turnsWall = 0, turnsOut = 0, turnsOutBad = 0, turnsCov = 0, turnsBody = 0, jumps = 0; float worstWall = 0f, worstThrough = 0f;
             for (int k = 0; k < 8; k++)
             {
@@ -148,6 +149,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 while (Time.time - t0 < 2.5f)
                 {
                     if (Time.time - t0 > 0.1f) In5.Hold(Key.Space, false); In5.Tick(); yield return null; fr++; float dt = Time.deltaTime;
+                    if (GE.Survival.AnimMix.FreeClimber.GateLookMendOff != lookOffWant) { lookLost++; GE.Survival.AnimMix.FreeClimber.GateLookMendOff = lookOffWant; } // round 3: the switch is held every frame (one before run read as a run with the mend on)
                     hi = Mathf.Max(hi, pl.transform.position.y - y0); var cp = fc.Cam.transform.position;
                     if (fcl.Through > 0) tThrough += dt;
                     { CamCovered(fc.Cam, pl, out float cv, out float cvNf); covMax = Mathf.Max(covMax, cv); covNfMax = Mathf.Max(covNfMax, cvNf); covRun = cv > 0.25f ? covRun + dt : 0f; covLong = Mathf.Max(covLong, covRun); covNfRun = cvNf > 0.25f ? covNfRun + dt : 0f; covNfLong = Mathf.Max(covNfLong, covNfRun);
@@ -164,11 +166,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                 bool redA = covNfLong > 0.5f, redB = haveBody && inLong > 0.5f; if (redA) turnsCov++; if (redB) turnsBody++;
                 CamSay($"    picture, turn {k * 45,3} deg: (a) covered by something nearer than he is: at the most {covMax:0.00} of the picture (without the floor {covNfMax:0.00}); over a quarter for {covLong:0.00} s unbroken (without the floor {covNfLong:0.00} s); (b) {(haveBody ? $"of 16 points of his body at the least {inMin:0.00} inside the frame, under half for {inLong:0.00} s unbroken; inside and not hidden at the least {seenMin:0.00}, under half for {seenLong:0.00} s unbroken" : "his body's bones were not found, not measured")}; at the Lead's starting limits: {(redA || redB ? "RED" + (redA ? " (a)" : "") + (redB ? " (b)" : "") : "ok")}");
             }
-            In5.End(); GE.Survival.AnimMix.FreeClimber.GateLookMendOff = false;
+            In5.End(); bool lookWasOff = GE.Survival.AnimMix.FreeClimber.GateLookMendOff; GE.Survival.AnimMix.FreeClimber.GateLookMendOff = false;
             CamCheck(jumps == 8, $"H0: he does jump in every turn ({jumps} of 8 rose more than 0.15 m); without a jump the lines below prove nothing");
             CamCheck(turnsThrough == 0, $"H1: after a hop inside the hull nothing is looked through ({turnsThrough} of 8 turns with something looked through, the longest {worstThrough:0.00} s)");
             CamCheck(turnsWall == 0, $"H2: after a hop inside the hull never a wall between his head and the camera ({turnsWall} of 8 turns, the longest {worstWall:0.00} s)");
-            CamSay($"  NUMBERS, not yet a gate line (the Lead 12-27, starting limits): (a) more than a quarter of the picture covered by something nearer than he is, the floor left out, for longer than 0.5 s unbroken: {turnsCov} of 8 turns; (b) less than half of his body inside the frame for longer than 0.5 s unbroken: {turnsBody} of 8 turns; the look-through mend: {(GE.Survival.AnimMix.FreeClimber.GateLookMendOff ? "OFF (before)" : "on (after)")}");
+            CamSay($"  NUMBERS, not yet a gate line (the Lead 12-27, starting limits): (a) more than a quarter of the picture covered by something nearer than he is, the floor left out, for longer than 0.5 s unbroken: {turnsCov} of 8 turns; (b) less than half of his body inside the frame for longer than 0.5 s unbroken: {turnsBody} of 8 turns; the look-through mend: {(lookWasOff ? "OFF (before)" : "on (after)")}; the switch was found changed and set again in {lookLost} frames");
             CamSay($"  note: the camera has no roof straight over it (a line with no width, straight up 8 m) in {turnsOut} of 8 turns; that alone is not a fault (the Lead 12-27: judged by picture)");
             CamCheck(turnsOutBad == 0, $"H3: where the camera has no roof over it after a hop inside the hull, he is still seen and the picture is not covered: no wall between his head and the camera, his head inside the picture, not more than a quarter of the picture nearer than 0.3 m ({turnsOutBad} of 8 turns fail this)");
         }
