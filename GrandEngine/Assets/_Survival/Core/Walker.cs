@@ -166,6 +166,47 @@ namespace GE.Survival.Core
             if (wet < soak) return Mathf.MoveTowards(wet, soak, s.wetInPerS * dt);
             return Mathf.Max(soak, wet - (s.dryOpenPerS + s.dryPerHeatC * Mathf.Max(0f, heatC)) * dt);
         }
+        // STAND-1: his body can jam in the corner between a ramp and a face too steep to stand on: the controller then drops the whole move,
+        // however long W is held (the hull's mouth: a 24 deg snow ramp under a 74 deg plate). The same way in steps of 5 mm goes through.
+        // Only when the frame's own move took him nowhere. The way, the speed, the slope limit and the step height stay as they are
+        public static bool UnjamOn = true;
+        /// <summary>Frames the small steps were tried, and frames they took him on (for the gates)</summary>
+        public int UnjamTried { get; private set; }
+        public int UnjamFreed { get; private set; }
+        const float UnjamStep = 0.005f;
+        // m/s: slower than this he is not asked to go anywhere
+        const float UnjamFrom = 0.5f;
+        // at a real wall the small steps gain nothing: this many frames until the next try
+        const int UnjamRest = 5;
+        int unjamWait;
+        void Unjam(Vector3 from)
+        {
+            if (!UnjamOn) return;
+            float dt = Time.deltaTime;
+            float asked = flatVel.magnitude;
+            if (dt <= 0f || asked < UnjamFrom) return;
+            var way = transform.position - from;
+            way.y = 0f;
+            if (way.magnitude > asked * dt * 0.1f)
+            {
+                unjamWait = 0;
+                return;
+            }
+            if (unjamWait > 0)
+            {
+                unjamWait--;
+                return;
+            }
+            UnjamTried++;
+            int steps = Mathf.Clamp(Mathf.CeilToInt(asked * dt / UnjamStep), 1, 40);
+            var step = (flatVel + Vector3.up * vy) * dt / steps;
+            for (int k = 0; k < steps; k++) Controller.Move(step);
+            way = transform.position - from;
+            way.y = 0f;
+            Speed = way.magnitude / dt;
+            if (way.magnitude > asked * dt * 0.1f) UnjamFreed++;
+            else unjamWait = UnjamRest;
+        }
         void OnEnable() { WalkerEnv.Join(this); }
         void OnDisable() { WalkerEnv.Leave(this); }
 
@@ -218,6 +259,7 @@ namespace GE.Survival.Core
             }
             else { vy = Swimming ? 0f : vy - s.gravity * Time.deltaTime; c.Move((flatVel + Vector3.up * vy) * Time.deltaTime); }
             var v = c.velocity; v.y = 0f; Speed = v.magnitude;
+            if (ground && !arc && !Swimming) Unjam(p);
             // riding on loose snow: the collider is the firm support below, so the snow's bearing holds the body here instead
             riding = false;
             if (Sinks && SinkShare < 1f && Ground.Contains(transform.position.x, transform.position.z))
