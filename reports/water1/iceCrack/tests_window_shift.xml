@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="15" result="Passed" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.4193696">
+  <test-suite type="TestSuite" id="1000" name="Grand Engine (graybox)" fullname="Grand Engine (graybox)" runstate="Runnable" testcasecount="617" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.419370" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1133" name="GE.Survival.Core.Tests.dll" fullname="D:/Game Dev/GE-merge-12-13/GrandEngine/Library/ScriptAssemblies/GE.Survival.Core.Tests.dll" runstate="Runnable" testcasecount="85" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.393430" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="25892" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1134" name="GE" fullname="GE" runstate="Runnable" testcasecount="85" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.374505" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1135" name="Survival" fullname="GE.Survival" runstate="Runnable" testcasecount="85" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.365741" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1136" name="Core" fullname="GE.Survival.Core" runstate="Runnable" testcasecount="85" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.353590" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1137" name="Tests" fullname="GE.Survival.Core.Tests" runstate="Runnable" testcasecount="85" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.352311" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1105" name="WindowShiftTests" fullname="GE.Survival.Core.Tests.WindowShiftTests" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.347654" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1122" name="ABoxMarkRebuildsOnlyPrintsWhoseSnowChanged" fullname="GE.Survival.Core.Tests.WindowShiftTests.ABoxMarkRebuildsOnlyPrintsWhoseSnowChanged" methodname="ABoxMarkRebuildsOnlyPrintsWhoseSnowChanged" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="1971905048" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.101472" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1114" name="AHoleInTheIceComesBack" fullname="GE.Survival.Core.Tests.WindowShiftTests.AHoleInTheIceComesBack" methodname="AHoleInTheIceComesBack" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="460391425" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.015237" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1119" name="ChunksFollowAWholeChunkShift" fullname="GE.Survival.Core.Tests.WindowShiftTests.ChunksFollowAWholeChunkShift" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.144754" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1116" name="ChunksFollowAWholeChunkShift(10,0)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ChunksFollowAWholeChunkShift(10,0)" methodname="ChunksFollowAWholeChunkShift" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="1389390486" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.056517" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1117" name="ChunksFollowAWholeChunkShift(0,-10)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ChunksFollowAWholeChunkShift(0,-10)" methodname="ChunksFollowAWholeChunkShift" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="676840553" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.032703" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1118" name="ChunksFollowAWholeChunkShift(-20,10)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ChunksFollowAWholeChunkShift(-20,10)" methodname="ChunksFollowAWholeChunkShift" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="418311377" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.046746" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1120" name="NoShiftIsTheOldGrid" fullname="GE.Survival.Core.Tests.WindowShiftTests.NoShiftIsTheOldGrid" methodname="NoShiftIsTheOldGrid" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="1464633412" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.001221" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1115" name="PageCarriesChangesOutAndBack" fullname="GE.Survival.Core.Tests.WindowShiftTests.PageCarriesChangesOutAndBack" methodname="PageCarriesChangesOutAndBack" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="576714785" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.000919" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1121" name="PrintsFollowAShiftAndComeBackWithTheirPage" fullname="GE.Survival.Core.Tests.WindowShiftTests.PrintsFollowAShiftAndComeBackWithTheirPage" methodname="PrintsFollowAShiftAndComeBackWithTheirPage" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="1712507054" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.021957" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1112" name="ShiftKeepsEachPointOverItsLand" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.013541" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1106" name="ShiftKeepsEachPointOverItsLand(3,0)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(3,0)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="595047049" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.003256" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1107" name="ShiftKeepsEachPointOverItsLand(-3,0)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(-3,0)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="1074888282" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.001973" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1108" name="ShiftKeepsEachPointOverItsLand(0,4)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(0,4)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="1724324643" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.001749" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1109" name="ShiftKeepsEachPointOverItsLand(0,-4)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(0,-4)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="553002210" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.000935" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1110" name="ShiftKeepsEachPointOverItsLand(5,-2)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(5,-2)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="834671909" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.000789" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1111" name="ShiftKeepsEachPointOverItsLand(-2,7)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(-2,7)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="107216963" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.000765" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1113" name="WaterLevelIsTheOpenWaters" fullname="GE.Survival.Core.Tests.WindowShiftTests.WaterLevelIsTheOpenWaters" methodname="WaterLevelIsTheOpenWaters" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="462789375" result="Passed" start-time="2026-12-26 21:05:38Z" end-time="2026-12-26 21:05:38Z" duration="0.001661" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:/Users/User/AppData/LocalLow/DefaultCompany/Grand Engine (graybox)\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
