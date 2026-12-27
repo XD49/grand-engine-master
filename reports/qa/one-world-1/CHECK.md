@@ -1,4 +1,36 @@
-# Check: ONE-WORLD-1, join 16: the core's F hold (CORE-F-1) on the play branch (Coder 3)
+# Check: ONE-WORLD-1 join 17, HANG-PORT-1 on the play branch (Coder 3)
+
+**PASS WITH NOTES. On seed 1 the hang at the hull's mouth is gone on the play branch, 13 before and 0 after on the same walks, and the night gate is green. No climb has been run on the merged code, and the page does not say so.**
+
+Checked at `108674581` (`survival/sleeper-1`, merge `a8cb3b053`), 28 December, park read to add 512. I read the merge, the probe's code, the page and all the logs. I counted every walk and matched seven gate logs with join 16's. I ran no Unity.
+
+1. **No climb was run on the merged code, and the page leaves that out.** The merge changes the climber's own two files. None of the gates in this round tries a climb. The author's climbs were run on a branch cut before the ice and core F joins. `Walker.cs`, `MoveAct.cs`, `MixClimberWorld.cs` and `FreeClimberMore.cs` differ between that branch and this one. My HANG-PORT-1 check also found three climbs that end 8 to 17 cm lower with the mend.
+2. **The run without the rifle has no run before the mend.** The 13 hangs are from the run with the rifle only. So "0 hangs without the rifle" shows that he gets in, not that the mend did it.
+3. **"No rifle" means not drawn.** That log says "the rifle handed to him, not out", and the patrol lines say "rifle out False". Its line at 20:01 still says "the rifle in his hands", which is the gate's old text and is wrong there.
+4. **"Each over 8 s, freed only after the probe pressed D" is true for 12 of the 13.** The first walk's hang got the night gate's own side step after 2.5 s.
+5. **The page's reason for the stamina is wrong.** It says walks 8 to 10 start at 100, 100 and 91 "only because the walk before ended there". The walks before them ended at 100, 92 and 78. He gets stamina back between the walks.
+
+**Holds up**
+
+- The two climber files on the play branch are the author's, byte for byte. The other changes are the probe and a count in the night gate. Check 7's rule is the same.
+- 20 walks with the mend: 0 hangs, 0 stands, 20 arrived. Sprint 21 to 22 s, walk 30 s.
+- Before the mend: 13 hangs in 9 of 10 walks, at the places the page names, and he still arrived 10 of 10. So the probe can go red.
+- Night gate 7 ok. Check 7: 41.8 to 42.9 m on his own feet, stuck 0 times. It is the only check that differs from join 16, and it went from red to green.
+- cw41 9 ok, first black 4, death to raid 78, rifle 20, sound 20, gaps 4, axe 22. The six gates that ran on join 16 too have the same checks, all green.
+- No exception in any log I opened.
+- The two lines I asked for on join 16 are on the page.
+
+**Not proved:** any seed but 1; a second run; a window; a sprint in from the side, where STAND-1's jam is. The page says all of these. The band on the screen was not drawn in batch.
+
+**For the Lead**
+
+- Coder 6's full climb gate is on the list already. If it is run on `108674581` and not on the older branch, it closes point 1.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, join 16: the core's F hold (CORE-F-1) on the play branch (Coder 3)
 
 **PASS WITH NOTES. The merge is clean and the hold gate is green on it. The night gate is red once, at the known place at the hull's mouth. The page says so.**
 
