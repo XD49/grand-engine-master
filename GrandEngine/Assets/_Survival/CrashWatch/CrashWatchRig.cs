@@ -1076,11 +1076,18 @@ namespace GE.Survival.CrashWatch
         void ZoneWindTick()
         {
             if (!S || !ns || !ns.Settings || !T || !T.Player || !PlayOn || !S.startZoneOn || ProbeZoneWindOff) { ZoneWindBack(); return; }
-            var st = ns.Settings; if (!ZoneWindOn) { WindOutMs = st.nightWindMs; ZoneWindOn = true; }
+            var st = ns.Settings; if (!ZoneWindOn) { WindOutMs = st.nightWindMs; ZoneWindOn = true; zoneSt = st; Debug.Log($"CW zone wind: on; the world's night wind {WindOutMs:0.0} m/s, the starting zone's {S.startZoneNightWindMs:0.0} m/s within {S.startZoneM:0} m of the crash, rising over {S.startZoneEdgeM:0} m more"); }
             float d = Flat(T.Player.transform.position - SpawnAt).magnitude; ZoneShare = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - S.startZoneM) / Mathf.Max(1f, S.startZoneEdgeM)));
             ZoneWindNow = Mathf.Lerp(WindOutMs, Mathf.Min(WindOutMs, S.startZoneNightWindMs), ZoneShare); st.nightWindMs = zoneWrote = ZoneWindNow;
         }
-        void ZoneWindBack() { if (!ZoneWindOn) return; if (ns && ns.Settings && Mathf.Approximately(ns.Settings.nightWindMs, zoneWrote)) ns.Settings.nightWindMs = WindOutMs; ZoneWindOn = false; }
+        IEnumerator WakeFires(Vector3 body)
+        {
+            yield return new WaitForSeconds(2f); if (!fire || fire.W == null) yield break; float a = 0f, b = 0f; var sb = new System.Text.StringBuilder();
+            foreach (var g in fire.W.Groups) { if (g.Held || g.Kw < 0.05f) continue; float da = Flat(g.At - body).magnitude, db = Flat(g.At - SpawnAt).magnitude; if (da < 8f) { a += g.Kw; sb.Append($" [{g.Kw:0.0} kW at {da:0.0} m]"); } if (db < 8f) b += g.Kw; }
+            Debug.Log($"CW wake fires, 2 s on: {a:0.0} kW burns within 8 m of his hull place:{sb}; {b:0.0} kW within 8 m of the old wake spot");
+        }
+        static NightSettings zoneSt;
+        void ZoneWindBack() { if (!ZoneWindOn) return; if (zoneSt && Mathf.Approximately(zoneSt.nightWindMs, zoneWrote)) { zoneSt.nightWindMs = WindOutMs; Debug.Log($"CW zone wind: the world's night wind is put back, {WindOutMs:0.0} m/s"); } ZoneWindOn = false; } // by the settings object itself (it outlives the night scene on a scene reload; the Checker 12-27)
         // NIGHT-FIX-1 (director 12-27: "START AT THE HULL"): he wakes at his place in the hull, facing the hull fire; the plan's wake fire out in the open is not laid, so one fire burns at the start.
         // The crash keeps its place (SpawnAt is still where the wreck is laid from); only his body is put in the hull, once the hull night lies. No hull spot (given up): he wakes where he did, by the wake fire.
         public static bool ProbeWakeAtSpawn; public bool WokeAtHull { get; private set; } public string WakeNote { get; private set; } = "";
@@ -1088,10 +1095,11 @@ namespace GE.Survival.CrashWatch
         {
             int taken = 0; int i1 = FireIndex(S.wakeFireName);
             if (i1 >= 0 && i1 < FireWood.Count) { taken = FireWood[i1].Count; foreach (var p in FireWood[i1]) { fire.W.Pieces.Remove(p); myWood.Remove(p); } FireWood[i1].Clear(); if (i1 < FirePlan.Count) FirePlan[i1] = "none (NIGHT-FIX-1: he wakes at the hull; no fire burns at the old wake spot)"; }
+            int camp = 0; if (ns) foreach (var p in new[] { ns.Torch, ns.EmberBed }) if (p != null && fire.W.Pieces.Remove(p)) camp++; // the night scene's own dying fire at the old wake spot (an ember bed and a burning stick)
             var d = Flat(fAt - body); float yaw = d.sqrMagnitude > 0.0001f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : 0f;
             if (T && T.Player) { T.Player.Teleport(body + Vector3.up * 0.05f, yaw); if (T.Camera) T.Camera.ResetView(yaw); ClearFall(); JumpGraceUntil = Time.time + JumpGraceS; }
-            WokeAtHull = true; WakeNote = $"he wakes at his hull place ({body.x:0.0}, {body.z:0.0}), {Flat(body - SpawnAt).magnitude:0.0} m from the old wake spot, {Flat(fAt - body).magnitude:0.0} m from the hull fire, facing it; the wake fire {S.wakeFireName} is not laid ({taken} pieces taken)";
-            Debug.Log("CW wake: " + WakeNote);
+            WokeAtHull = true; WakeNote = $"he wakes at his hull place ({body.x:0.0}, {body.z:0.0}), {Flat(body - SpawnAt).magnitude:0.0} m from the old wake spot, {Flat(fAt - body).magnitude:0.0} m from the hull fire, facing it; the wake fire {S.wakeFireName} is not laid ({taken} pieces taken), nor the camp's dying fire ({camp} pieces taken)";
+            Debug.Log("CW wake: " + WakeNote); StartCoroutine(WakeFires(body));
         }
         public float HullFloorTiltM { get; private set; }
         public string HullFloorNote { get; private set; } = "";

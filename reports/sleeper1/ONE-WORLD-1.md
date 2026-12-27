@@ -1596,3 +1596,38 @@ Nobody has seen it in a window. No change asked; whether to mend 1 or 2 is the L
 1. The director pressed the editor's Play button first on 24 December. CwPlainPlay is on by default, so that button starts the right world WITHOUT setting the view, unless the menu start was used once before in that project folder.
 2. By reading, older than START-VIEW-1: in an editor opened with -executeMethod, CwPlainPlay.UnderAGate stays true for as long as that editor is open. If someone stops the Play there and presses Play again, the sleeper switches stay off and the old camp plays. This is the way the hand gate's window was started.
 3. SayPicture reads Screen.width from an editor tick, so its "the picture is W x H" may be another editor window's size and not the picture's. The second half of that line (the Game view's window size, maximized true/false) is the Game view's own.
+
+
+## NIGHT-FIX-1 (27 Dec): wake at the hull, low wind in the starting zone, fire holds better in wind
+
+Commits: parts 1+2 `7a047272c`, part 3 `354f311f3`, the mend after the Checker's first read (next commit). Batch -nographics only. Not seen in a window.
+
+**Weak points first**
+- RED: the death gate on seed 3 (`-cw29 -cw36`), 1 FAILED: "his prints are seen by the gate: W held 4 s, he walked 1.0 m; snow changed in 16 of 252 cells". The gate holds W from where he wakes. He now wakes inside the hull and is stopped after 1.0 m. Prints were made. On seed 1 the same check passes (4.5 m). My reading: the gate's walk, not the game. Not mended. File: `night-fix-1/RED_death_gate_seed3.txt`.
+- A 24 kW crash fire (the Level Designer's heat stop) burns 3.9 m from his hull place on seed 1 (4.3 m seed 2, 6.6 m seed 3). So two fires are near him at the start: the 9 kW hull fire and that one. Nothing burns within 8 m of the old wake spot. The other crash fires still burn in the open until their hours.
+- The axe still lies within 3 m of the OLD wake spot, 40 m from where he wakes.
+- The clothes bench (ClothesTeach) is still placed round the old wake spot; its words say "by the fire". No fire burns there now. Not mine to change without word.
+- The zone's wind goes by HIS place, not the fire's. A fire left at the hull gets the world's 6 m/s once he is past 600 m.
+- Part 2 writes the zone's wind into the night scene's shared settings every frame (the night scene is not mine and has no hook). It is put back when the rig goes; the log says so at every restart and at the end of Play ("CW zone wind: the world's night wind is put back, 6.0 m/s").
+- The zone is a distance from the crash (400 m, rising over 200 m more), because the game's land has no zones or tiers. Height is not used.
+- He wakes facing the hull fire at 1.3 m. Holding W walks him at it.
+- Before this fix he was ALREADY warm at the hull fire (the cut "before" night: feels +7 to +8, warmth 100, shelter 0.92). He died at the open fire 40 m away. Part 1 alone moves him to the warm place; parts 2 and 3 add margin.
+
+**Numbers (Lead stand-in, director tunes; marked so in numbers.csv)**
+- `zone.start.wind_night_ms` = 2 (new row; the world's `world.wind_night_ms` stays 6).
+- `fire.wind_heat_ms` = 10 (was 6.2).
+- In code settings, not in the sheet: the zone's reach 400 m and edge 200 m.
+
+**The one "after" night**, seed 1, held at his hull place 1.3 m from the hull fire, fed one pile piece when the fire fell under 60% of its first heat (5 pieces in the night, 3 left of 8). FORCED: held in place, patrol and search off, health held at 100.
+- Open wind in the night phase 2.0 m/s (before 6.0). On him 0.4 m/s (before 1.3), shelter 0.92.
+- Fire heat kept 0.96 (before 0.82).
+- Feels-like in the night phase +8.7 to +18.2. Warmth 100 from 23:36 to 07:12. 0 exceptions.
+- File: `night-fix-1/after_hullfire_fed_seed1.txt`.
+
+**Start and restart** (`night-fix-1/gates_start_restart_seeds123.txt`)
+- First black gate (`-cw38 -cwFirstBlack`, Alt+R twice): PASS on seeds 1, 2, 3. Every start and restart logs "he wakes at his hull place ... 1.3 m from the hull fire".
+- Death gate seed 1: PASS (die, restart by itself, thaw, lock, raid). Seed 3: 1 FAILED (above).
+- Hull gaps with him standing at the hull (the Checker's point 1): seed 1 +0 cells (24), seed 3 +1 (25), seed 2 +30 (236). Seed 2 gave the same +30 to 236 this morning with him 41 m away (j15_ice_2), so standing there adds none.
+- HUD: no gate looked at the HUD after this change. Not checked.
+
+**Not run** (the Lead cut the proof): the never-fed night, the "after" night at an open fire, the full "before" pair at the hull (one was cut at 05:00), seed 2 death gate, the gates that walk from the wake spot to the hull (cw34, cw30, cw44 and others).
