@@ -14,6 +14,9 @@ namespace GE.Survival.Playground.EditorTools
     // PLAY-INV-1's gate: the real playground, real keys and real mouse clicks, two Plays in one Unity (domain reload off, as the director plays).
     // -batchmode -executeMethod GE.Survival.Playground.EditorTools.FreeClimbGate.Pack   (no -quit, no -nographics). Writes reports/pack1/pack_gate.txt
     // In a window, FreeClimbGate.PackStills: the pictures, 1920 x 1080, by day and by night.
+    // PACK-GATE-1 (office, 12-27): this is the gate of the playground's OWN pack, which stands only in the bare playground now (PG_BARE=1);
+    // with the world's rigs in, the world's pack is the one pack and its gate is OnePlaygroundProbe.Pack (headless). Run this one with PG_BARE=1.
+    // Why no -nographics: the clicks are placed on the rects the old pack draws in OnGUI (PlaceRect, PlateRect), and OnGUI is not called there.
     public static partial class FreeClimbGate
     {
         static PlaygroundPack P;
@@ -50,6 +53,7 @@ namespace GE.Survival.Playground.EditorTools
             bool off = EditorSettings.enterPlayModeOptionsEnabled && (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) != 0;
             Log($"-- PLAY-INV-1, two Plays in one Unity; domain reload is {(off ? "off, as he plays" : "ON")}");
             if (!off) Fail("domain reload is on: the second Play proves nothing");
+            if (PlaygroundTools.WorldOn) Fail("the world's rigs are in: the playground's own pack stands down, so this gate proves nothing here. Run it with PG_BARE=1; the one pack's gate is OnePlaygroundProbe.Pack");
         }
         static bool PackNext()
         {

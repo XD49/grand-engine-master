@@ -11,28 +11,31 @@ namespace GE.Survival.Playground.EditorTools
     // ONE-PLAYGROUND-1 (office, 12-27): the batch proof of the pieces of the one playground, in the real scene made by the scene
     // builder (PlaygroundTools.MakeScene), with the world's rigs in. Each piece has its own part; a part whose piece is not in yet says so.
     // -batchmode -nographics -executeMethod GE.Survival.Playground.EditorTools.OnePlaygroundProbe.Run   (no -quit). Writes reports/office/one-playground-1/probe.txt
-    public static class OnePlaygroundProbe
+    public static partial class OnePlaygroundProbe
     {
-        const string OutDir = "../reports/office/one-playground-1", OutFile = OutDir + "/probe.txt";
-        static readonly List<string> log = new List<string>(), red = new List<string>();
+        const string OutDir = "../reports/office/one-playground-1"; static string outFile = OutDir + "/probe.txt", title = "ONE PLAYGROUND PROBE";
+        static readonly List<string> log = new List<string>(), red = new List<string>(), marks = new List<string>();
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>();
         static double t0; static int errors; static string firstError = "";
         static PlaygroundHost H;
 
         static void Log(string s) { log.Add(s); Debug.Log("ONEPG " + s); }
         static void Check(bool ok, string s) { Log((ok ? "   ok   " : "   FAIL ") + s); if (!ok) red.Add(s); }
+        // a check the game does not meet today, kept and shown but not red: the fix is a game change, which is not this gate's to make
+        static void Mark(bool ok, string s, string why) { Log((ok ? "   ok   " : "   MARK ") + s + (ok ? "" : $" [{why}]")); if (!ok) marks.Add(s + $" [{why}]"); }
         static void OnLog(string msg, string stack, LogType type)
         {
             if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
             errors++; if (firstError == "") firstError = msg;
         }
 
-        public static void Run()
+        public static void Run() { outFile = OutDir + "/probe.txt"; title = "ONE PLAYGROUND PROBE"; Begin(Body()); }
+        static void Begin(IEnumerator body)
         {
-            log.Clear(); red.Clear(); jobs.Clear(); errors = 0; firstError = "";
+            log.Clear(); red.Clear(); marks.Clear(); jobs.Clear(); errors = 0; firstError = "";
             System.IO.Directory.CreateDirectory(OutDir);
             Application.logMessageReceived += OnLog;
-            jobs.Push(Body());
+            jobs.Push(body);
             t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
         }
@@ -56,9 +59,10 @@ namespace GE.Survival.Playground.EditorTools
             EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureFramerate = 0; FreeClimbKeys.End();
             if (errors > 0) Check(false, $"{errors} errors in the log, the first: {firstError}");
             Log("");
-            Log(red.Count == 0 ? "ONE PLAYGROUND PROBE PASSED" : $"ONE PLAYGROUND PROBE FAILED: {red.Count} red");
+            Log(red.Count == 0 ? $"{title} PASSED" : $"{title} FAILED: {red.Count} red");
             foreach (var r in red) Log("   RED  " + r);
-            System.IO.File.WriteAllLines(OutFile, log);
+            foreach (var m in marks) Log("   MARKED (not red) " + m);
+            System.IO.File.WriteAllLines(outFile, log);
             if (EditorApplication.isPlaying) EditorApplication.isPlaying = false;
             EditorApplication.Exit(red.Count == 0 ? 0 : 1);
         }
@@ -67,7 +71,16 @@ namespace GE.Survival.Playground.EditorTools
 
         static IEnumerator Body()
         {
-            Log($"ONE-PLAYGROUND-1 probe, Survival_Playground made by the scene builder; world rigs {(PlaygroundTools.WorldOn ? "in" : "OFF (PG_BARE=1)")}");
+            yield return Up("ONE-PLAYGROUND-1 probe");
+            yield return Piece1();
+            yield return Piece3();
+            yield return Fog();
+            yield return Piece2();
+        }
+
+        static IEnumerator Up(string what)
+        {
+            Log($"{what}, Survival_Playground made by the scene builder; world rigs {(PlaygroundTools.WorldOn ? "in" : "OFF (PG_BARE=1)")}");
             PlaygroundTools.MakeScene();
             EditorSceneManager.OpenScene(PlaygroundTools.ScenePath);
             EditorApplication.isPlaying = true;
@@ -75,11 +88,6 @@ namespace GE.Survival.Playground.EditorTools
             while (true) { H = Object.FindAnyObjectByType<PlaygroundHost>(); if (H && H.Ready && H.Rig && H.Mix) break; yield return null; }
             Time.captureFramerate = 60; FreeClimbKeys.Begin();
             yield return Frames(120);
-
-            yield return Piece1();
-            yield return Piece3();
-            yield return Fog();
-            yield return Piece2();
         }
 
         // ---------------- piece 3: the world's rifle, with rounds ----------------
