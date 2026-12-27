@@ -4,6 +4,17 @@ The Lead's order of 27 December, after LOOK-THROUGH-1 H3 round 3. Branch `surviv
 
 Probe: `-cwCamHop -cwCamRifle` (gate `hullcam`). Eight turns at his hull place, 2.5 s standing, then a hop on Space, the Lead's two tests in every frame. The rifle is in his hands in every run here (FORCED: he is set down at the lying rifle and the game's own `TakeRifle` is called).
 
+## Corrections after the Checker's check (main `593da7882`), 27 December. These overrule the lines below.
+
+1. **Weak point 3, "the aim point is on the far wall" is wrong.** On seed 4 at 315 deg the middle of the picture meets his own body's keep-out at 0.51 and 0.59 m, and in the still the middle lies on the floor. From the looking-down pose the aim is not on the far wall.
+2. **The looking-down pose comes in five turns of 32, not one:** in full on seed 2 at 270 and 315 deg and on seed 4 at 270 and 315 deg, and 0.72 on seed 3 at 90 deg. Both turns at 270 deg were already ok without it.
+3. **Seed 2 at 45 deg does not "stay" red. The later camera makes it red.** With the play branch's camera it is ok (0.18 covered).
+4. **The later camera goes over his left shoulder in 10 of 32 turns,** against none on the play branch.
+5. **The addition mends three turns, not four.** Seed 3 at 225 deg reads 0.31 for 0.50 s with and without it.
+6. **"Where the arm is under 0.7 m" is not what the addition does.** It measures the room behind a point near his head's middle line (at most 0.1 m to the side), not the arm the camera has. So seed 3 at 45 deg (arm 0.48 m) and at 0 deg (0.65 m) get slot 0.00, and seed 1 at 315 deg (0.49 m) gets 0.03.
+7. **Cause A, two of the seven rows (seed 1 at 0 deg, seed 3 at 135 deg): the wall behind him is not near.** The near wall is at his right; the camera, moved 0.6 m right, has its arm cut by that wall.
+8. **The run that matters most before any merge (the Checker): the aim, from the looking-down pose and from the left shoulder.** Not run.
+
 ## Weak points first
 
 1. **One run for each seed and camera. Numbers move from run to run** (round 3 showed 0.2 on one number). A turn within 0.05 of a limit can fall either way.
