@@ -132,7 +132,7 @@ namespace GE.Survival.CrashWatch
             if (on == ClearAirOn || !T) return; ClearAirOn = on;
             if (on) { fogWas = T.FogMode; T.SetFog(2); ProbeClearAir = true; } else { ProbeClearAir = false; T.SetFog(fogWas); }
         }
-        void OnDestroy() { if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
+        void OnDestroy() { ZoneWindBack(); if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
         OneRig one; NightScene ns; WoodFireRig fire;
         WoodFire laidW; int laidRestarts = -1; Vector3 pinAt; int pinSeed = int.MinValue;
 
@@ -234,7 +234,7 @@ namespace GE.Survival.CrashWatch
             // ONE-WORLD-1: a new start in the same world lays the SAME crash world. The night scene takes its start place from where he stands at that moment;
             // 1.33 m off his first place gave a world 1.33 m off and 69 cover rocks for 73 (cw31, check 7). The crash world keeps the first start place of its seed.
             if (pinSeed != T.Seed) { pinSeed = T.Seed; pinAt = ns.StartAt; }
-            SpawnAt = pinAt; CrashLaid = false; HullNightLaid = false; HullNightGivenUp = false; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
+            SpawnAt = pinAt; CrashLaid = false; HullNightLaid = false; HullNightGivenUp = false; WokeAtHull = false; WakeNote = ""; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
             if (charRoot) Destroy(charRoot.gameObject); charRoot = null; TreesCleared = CharredStumps = CharredSnags = CharredTrunks = 0;
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
@@ -1067,6 +1067,32 @@ namespace GE.Survival.CrashWatch
             }
             return p => { int k = Near(p); return k >= 0 && got[k]; };
         }
+        // NIGHT-FIX-1 (director 12-27: "starting zone should have lower wind as standard. only have higher wind in other zone"): the night's wind by zone.
+        // The game's land has no zones or tiers of its own yet, so the starting zone is a DISTANCE from the crash (S.startZoneM, flat; over S.startZoneEdgeM more it rises to the world's night wind).
+        // The night scene (not this folder's) reads one number, NightSettings.nightWindMs, when it sets the night's wind; this writes the zone's wind there each frame and puts the world's own back when the rig goes.
+        // WindOutMs = the world's night wind (the sheet's world.wind_night_ms), the wind of every other zone.
+        public static bool ZoneWindOn { get; private set; } public static float WindOutMs { get; private set; } public float ZoneWindNow { get; private set; } public float ZoneShare { get; private set; } float zoneWrote = float.NaN; public static bool ProbeZoneWindOff;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetZone() { ZoneWindOn = false; WindOutMs = 0f; }
+        void ZoneWindTick()
+        {
+            if (!S || !ns || !ns.Settings || !T || !T.Player || !PlayOn || !S.startZoneOn || ProbeZoneWindOff) { ZoneWindBack(); return; }
+            var st = ns.Settings; if (!ZoneWindOn) { WindOutMs = st.nightWindMs; ZoneWindOn = true; }
+            float d = Flat(T.Player.transform.position - SpawnAt).magnitude; ZoneShare = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - S.startZoneM) / Mathf.Max(1f, S.startZoneEdgeM)));
+            ZoneWindNow = Mathf.Lerp(WindOutMs, Mathf.Min(WindOutMs, S.startZoneNightWindMs), ZoneShare); st.nightWindMs = zoneWrote = ZoneWindNow;
+        }
+        void ZoneWindBack() { if (!ZoneWindOn) return; if (ns && ns.Settings && Mathf.Approximately(ns.Settings.nightWindMs, zoneWrote)) ns.Settings.nightWindMs = WindOutMs; ZoneWindOn = false; }
+        // NIGHT-FIX-1 (director 12-27: "START AT THE HULL"): he wakes at his place in the hull, facing the hull fire; the plan's wake fire out in the open is not laid, so one fire burns at the start.
+        // The crash keeps its place (SpawnAt is still where the wreck is laid from); only his body is put in the hull, once the hull night lies. No hull spot (given up): he wakes where he did, by the wake fire.
+        public static bool ProbeWakeAtSpawn; public bool WokeAtHull { get; private set; } public string WakeNote { get; private set; } = "";
+        void WakeAtHull(Vector3 body, Vector3 fAt)
+        {
+            int taken = 0; int i1 = FireIndex(S.wakeFireName);
+            if (i1 >= 0 && i1 < FireWood.Count) { taken = FireWood[i1].Count; foreach (var p in FireWood[i1]) { fire.W.Pieces.Remove(p); myWood.Remove(p); } FireWood[i1].Clear(); if (i1 < FirePlan.Count) FirePlan[i1] = "none (NIGHT-FIX-1: he wakes at the hull; no fire burns at the old wake spot)"; }
+            var d = Flat(fAt - body); float yaw = d.sqrMagnitude > 0.0001f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : 0f;
+            if (T && T.Player) { T.Player.Teleport(body + Vector3.up * 0.05f, yaw); if (T.Camera) T.Camera.ResetView(yaw); ClearFall(); JumpGraceUntil = Time.time + JumpGraceS; }
+            WokeAtHull = true; WakeNote = $"he wakes at his hull place ({body.x:0.0}, {body.z:0.0}), {Flat(body - SpawnAt).magnitude:0.0} m from the old wake spot, {Flat(fAt - body).magnitude:0.0} m from the hull fire, facing it; the wake fire {S.wakeFireName} is not laid ({taken} pieces taken)";
+            Debug.Log("CW wake: " + WakeNote);
+        }
         public float HullFloorTiltM { get; private set; }
         public string HullFloorNote { get; private set; } = "";
         IEnumerator LayHullNight()
@@ -1120,6 +1146,7 @@ namespace GE.Survival.CrashWatch
             for (int k = 0; k < S.pilePieces; k++) PileWood.Add(WreckWood(false, pile + Flat(pile - fAt).normalized * ((k % 4) * 0.06f - 0.09f), along));
             LayPlugs();
             HullNightLaid = true;
+            if (S.wakeAtHull && !ProbeWakeAtSpawn) WakeAtHull(body, fAt);
             HullNightNote = $"hull fire in {part} (floor under it and the step to his place: {HullFloorTiltM * 100f:0} cm; {HullFloorNote}): {S.hullFireLit} lit pieces of {S.wreckWoodCm} cm x {S.wreckWoodLenM} m; pile of {S.pilePieces} at {Flat(pile - fAt).magnitude:0.0} m from the hull fire, {Flat(pile - body).magnitude:0.0} m from his place{(near >= 0 ? $" (the model's fire point {near + 1}, {nd:0.0} m from the hull fire{(Mathf.Abs(PileTurnDeg) > 0.1f ? $"; turned {PileTurnDeg:0} degrees about the hull fire to stay {S.pileFromFireM:0} m clear of a burning site fire" : "")})" : "")}; {taken:0} site fires within {S.noLogsWithinM:0} m not laid";
             Debug.Log("CW hull night: " + HullNightNote);
         }
@@ -1429,6 +1456,7 @@ namespace GE.Survival.CrashWatch
         void LateUpdate()
         {
             if (PlayOn && one != null && S && BanksRemoved == 0) BankOffTick();
+            ZoneWindTick();
             if (PlayOn && one != null && S && MazeRemoved == 0) MazeOffTick();
             JumpLate(); NanGuard();
             if (ProbeClearAir) { RenderSettings.fogStartDistance = 4000f; RenderSettings.fogEndDistance = 30000f; }

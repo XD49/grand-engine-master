@@ -30,6 +30,11 @@ namespace GE.Survival.CrashWatch
 
         [Header("WORLD-CW-11: the hull night (director 12-22: the hull + fire night asks for 5-6 wood trips)")]
         [Tooltip("On: a small fire of thin wreck wood burns in the hull's nose, a pile of the same wood lies a short walk off, and no log fire or loose dead wood lies near the hull")] public bool hullNight = true;
+        [Tooltip("NIGHT-FIX-1 (director 12-27): he wakes at his place in the hull by the hull fire, and the plan's wake fire (below) is not laid: one fire at the start, in the hull's lee. Off: he wakes at the old spot by the wake fire")] public bool wakeAtHull = true;
+        [Tooltip("NIGHT-FIX-1: the crash fire that is not laid when he wakes at the hull")] public string wakeFireName = "F1";
+        [Tooltip("NIGHT-FIX-1 (director 12-27): the starting zone has a lower night wind as the standard; the other zones keep the world's night wind")] public bool startZoneOn = true;
+        [Tooltip("NIGHT-FIX-1: the starting zone reaches this far from the crash, m (flat), and over this many metres more its wind rises to the world's (Lead stand-in, director tunes: the game's land has no zones of its own yet)")] public float startZoneM = 400f, startZoneEdgeM = 200f;
+        [Tooltip("NIGHT-FIX-1: the night wind in the starting zone, m/s (the sheet's zone.start.wind_night_ms; Lead stand-in, director tunes). Never above the world's night wind")] public float startZoneNightWindMs = 2f;
         [Tooltip("SLEEPER-FIX-1 (director 12-24): the camp's rock bank upwind of the start fire does not stand in the crash world")] public bool startBankOff = true;
         [Tooltip("ONE-WORLD-1 (Lead 12-25, the office sweep): the old PULL-1 test's boulder maze by the camp is not laid in the crash world (it stood in and against the wreck)")] public bool startMazeOff = true;
         [Tooltip("The wreck wood: thickness cm / length m. Over the one-hand length (1 m) it is hauled one piece a trip")] public float wreckWoodCm = 1.8f;

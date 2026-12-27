@@ -38,7 +38,8 @@ namespace GE.Survival.CrashWatch
         }
         static bool Num(string s, out float v) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
         // reads the text and judges it. Fresh: the names the game has that no file has had yet (none now); any other missing name refuses the file
-        public static readonly HashSet<string> Fresh = new HashSet<string>();
+        public static readonly HashSet<string> Fresh = new HashSet<string> { "zone.start.wind_night_ms" }; // NIGHT-FIX-1 (12-27): a last good file from before it is not refused for lacking it
+        static float WindOut(NightSettings s) => CrashWatchRig.ZoneWindOn ? CrashWatchRig.WindOutMs : s.nightWindMs;
         public static Sheet Parse(string text)
         {
             var sh = new Sheet(); var seen = new HashSet<string>(); var lines = text.TrimStart('\uFEFF').Replace("\r", "").Split('\n');
@@ -83,7 +84,8 @@ namespace GE.Survival.CrashWatch
             H<CampSettings>("world.cold_shift_c", s => s.frozen.coldShiftC, (s, v) => s.frozen.coldShiftC = v);
             H<NightSettings>("world.wind_day_ms", s => s.mild.windMs, (s, v) => s.mild.windMs = v);
             H<NightSettings>("world.wind_dusk_ms", s => s.duskWindMs, (s, v) => s.duskWindMs = v);
-            H<NightSettings>("world.wind_night_ms", s => s.nightWindMs, (s, v) => s.nightWindMs = v);
+            H<NightSettings>("world.wind_night_ms", s => WindOut(s), (s, v) => s.nightWindMs = v); // NIGHT-FIX-1: the wind of the zones outside the starting zone; while the rig writes the zone's wind into the night scene's number, the world's own is read from the rig
+            H<CrashWatchSettings>("zone.start.wind_night_ms", s => s.startZoneNightWindMs, (s, v) => s.startZoneNightWindMs = v); // NIGHT-FIX-1: one row per zone; the starting zone is the first
             H<NightSettings>("world.dusk_calm_min", s => s.duskCalmMin, (s, v) => s.duskCalmMin = v);
             // the cold
             H<ColdSettings>("cold.rate", s => s.zeroK, (s, v) => s.zeroK = v);
@@ -323,8 +325,8 @@ namespace GE.Survival.CrashWatch
             {
                 float day = NightScene.AreaAirC(ns.mild, clock, CrashWatchRig.HourToT(clock, 12f), out _) + camp.frozen.coldShiftC, night = NightScene.AreaAirC(ns.mild, clock, DayClock.CycleS(clock) - DayClock.TurnS(clock), out _) + camp.frozen.coldShiftC;
                 Res("day_air_c", day); Res("night_air_c", night);
-                float fd = Felt.At(felt, day, ns.mild.windMs, 0f, 0f, 0f, 0f).FeltC, fn = Felt.At(felt, night, ns.nightWindMs, 0f, 0f, 0f, 0f).FeltC; Res("day_felt_c", fd); Res("night_felt_c", fn);
-                Res("night_hull_felt_c", Felt.At(felt, night, ns.nightWindMs, 0f, 1f, 0f, 0f).FeltC + camp.frozen.clothesC);
+                float fd = Felt.At(felt, day, ns.mild.windMs, 0f, 0f, 0f, 0f).FeltC, fn = Felt.At(felt, night, WindOut(ns), 0f, 0f, 0f, 0f).FeltC; Res("day_felt_c", fd); Res("night_felt_c", fn);
+                Res("night_hull_felt_c", Felt.At(felt, night, WindOut(ns), 0f, 1f, 0f, 0f).FeltC + camp.frozen.clothesC);
                 float rn = Cold.ZeroRate(cold, fn); Res("day_empty_s", -100f / Cold.ZeroRate(cold, fd)); Res("night_empty_s", -100f / rn); Res("night_death_s", -100f / rn - 100f / Cold.HealthRate(cold, 0f, rn));
             }
             if (fire != null) Res("warm_edge_10kw_m", WoodFire.WarmEdgeM(fire, 10f));
@@ -342,7 +344,7 @@ namespace GE.Survival.CrashWatch
             if (fire != null && ns != null)
             {
                 float still = 0f, hull = 0f; yield return LogFlame(fire, camp ? camp.wind.eatPerMs : fire.windEatPerMs, 0f, 0f, v => still = v); Res("log_flame_still_min", still);
-                yield return LogFlame(fire, camp ? camp.wind.eatPerMs : fire.windEatPerMs, ns.nightWindMs, 1f, v => hull = v); Res("log_flame_hull_min", hull);
+                yield return LogFlame(fire, camp ? camp.wind.eatPerMs : fire.windEatPerMs, WindOut(ns), 1f, v => hull = v); Res("log_flame_hull_min", hull);
             }
             while (startRounds < 0) yield return null; // once he has the rifle
             Res("rounds_start", startRounds);

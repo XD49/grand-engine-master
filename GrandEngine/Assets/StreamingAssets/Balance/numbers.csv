@@ -11,6 +11,7 @@ world.cold_shift_c,-6.5,°C,-30,10
 world.wind_day_ms,1.2,m/s,0,12
 world.wind_dusk_ms,0.5,m/s,0,12
 world.wind_night_ms,6,m/s,0,12
+zone.start.wind_night_ms,2,m/s (Lead stand-in; director tunes),0,12
 world.dusk_calm_min,3,minutes,0,20
 cold.rate,0.104,points,0.01,1
 cold.health_drain_x,1.5,times,0.1,10
