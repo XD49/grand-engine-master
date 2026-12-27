@@ -16,7 +16,7 @@ This round (the Lead's mend order): the sledge, a building frame and the buried 
 - The frame has the same fire beside it. So the gate also asks the frame by itself, and it claims the crosshair.
 - A thing whose F would only be refused (a full sledge, a slot the piece does not fit) does not keep F from the core.
 - Not run: a full pack ("no room in the pack"), then the turn to the core. By reading, that hold counts as used too, as the Lead accepted.
-- Not run on the newest play branch. A trial merge with 6b1f8b485 clashes only in Editor/CwProbe.cs. CrashWatchPatrol.cs is changed on both sides and merges by itself. Please run -cwCoreF once in batch on the merged commit.
+- Not run on the newest play branch. A trial merge with its tip fe0738cc4 (27 Dec) clashes only in Editor/CwProbe.cs. CrashWatchPatrol.cs is changed on both sides and merges by itself. Please run -cwCoreF once in batch on the merged commit.
 - The life gate's own time limit is 2000 s. I raised it to 3000 s for these runs only; that is not in the branch.
 
 ## The rules
