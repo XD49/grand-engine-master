@@ -289,7 +289,7 @@ namespace GE.Survival.Loop.EditorTools
             float vMax = live.Count > 0 ? live.Max(r => r.SpeedMs) : 0f;
             Check(vMax <= gun.rushMs + 0.01f && vMax < 4.8f, $"6: the rushers run at most {vMax:0.00} m/s (slider {gun.rushMs:0.0}; the player walks 1.8, runs 4.8)");
             Check(gun.rushOn && gun.RushWaves >= 1 && live.Count == gun.rushers && dist1 < dist0 - 3f, $"6: Alt+R: a rush of {live.Count}, they close in ({dist0:0.0} m -> {dist1:0.0} m), '{gun.LastLine}'");
-            if (live.Count == 0) { Check(false, "6: no rusher is out: the rest of the rush step is not run"); yield break; }
+            if (live.Count == 0) { Check(false, "6: no rusher is out: the rest of the gate (the rush step, steps 7 and 8) is not run"); yield break; }
             yield return GateInput.LookAt(cam, live[0].Centre, 3f);
             int kk = GunDummy.Kills; for (int i = 0; i < 6; i++) { gun.GateFill(); yield return GateInput.Click(); }
             yield return Seconds(8f + gun.rushGapS);
