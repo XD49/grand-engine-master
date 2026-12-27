@@ -1,0 +1,5 @@
+Lines with "Exception" per log, mend 9b (seed 1, batch)
+m9_new_1.log first try (red, the gate staged it badly): 0
+m9_old_1.log first staging, mend off: 0
+m9_new_1.log restaged, with the mend: 0
+m9_old_1.log restaged, mend off: 0

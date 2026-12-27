@@ -281,8 +281,8 @@ namespace GE.Survival.CrashWatch
         public int WalkedOut { get; private set; }        // read-outs (gates)
         public bool IsWalkedOff(int k) => k >= 0 && k < walked.Length && walked[k];
         readonly bool[] walked = new bool[SwarmRig.Max]; readonly Vector3[] walkedBorn = new Vector3[SwarmRig.Max]; readonly float[] stoodS = new float[SwarmRig.Max];
-        const float WalkedEdgeM = 3f, WalkedStoodS = 5f, WalkedSlowMs = 0.2f, WalkedFogGone = 0.98f, WalkedViewPad = 0.1f;
-        void UnmarkWalkedOff() { for (int k = 0; k < walked.Length; k++) walked[k] = false; }
+        const float WalkedEdgeM = 3f, WalkedFogGone = 0.98f, WalkedViewPad = 0.1f;
+        void UnmarkWalkedOff() { for (int k = 0; k < walked.Length; k++) if (walked[k]) { walked[k] = false; if (Swarm && k < Swarm.Count && Swarm.IsAlive(k) && !Swarm.FromRaid[k] && Swarm.Born[k] == walkedBorn[k]) { Swarm.Leaving[k] = false; Swarm.HasRunTo[k] = 0; } } }
         void MarkWalkedOff() { UnmarkWalkedOff(); for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k) && !Swarm.FromRaid[k]) { walked[k] = true; walkedBorn[k] = Swarm.Born[k]; stoodS[k] = 0f; } }
         // can he see a body at p right now? In the camera's view (with a margin) and not hidden by the fog at that distance. Ground or rock in between is not asked: then it counts as seen (the careful side)
         public bool SeesAt(Vector3 p)
@@ -292,17 +292,28 @@ namespace GE.Survival.CrashWatch
             var v = cam.WorldToViewportPoint(q); return v.z > 0f && v.x > -WalkedViewPad && v.x < 1f + WalkedViewPad && v.y > -WalkedViewPad && v.y < 1f + WalkedViewPad;
         }
         public bool AtMapEdge(Vector3 p) { float half = Swarm.settings.windowM * 0.5f - WalkedEdgeM; return !Swarm.InWindowPub(p) || Mathf.Abs(p.x - Swarm.Site.x) > half || Mathf.Abs(p.z - Swarm.Site.z) > half; }
+        // mend 9b (the Lead 12-27): the same rule as the raid's machines that leave (SwarmLeave). A walked-off one walks AWAY from him, on past the map's edge
+        // (the swarm's own way for one that leaves: its own point, straight at it), and is taken out only when it is WalkedGoneM from him and not in his picture, or WalkedFarM away.
+        const float WalkedGoneM = 40f, WalkedFarM = 150f;
+        readonly float[] stepT = new float[SwarmRig.Max], sideT = new float[SwarmRig.Max]; readonly Vector3[] stepAt = new Vector3[SwarmRig.Max], sideDir = new Vector3[SwarmRig.Max];
+        public bool InPicture(Vector3 p) { var cam = Camera.main; if (!cam) return false; var v = cam.WorldToViewportPoint(p + Vector3.up * 0.6f); return v.z > 0f && v.x > -WalkedViewPad && v.x < 1f + WalkedViewPad && v.y > -WalkedViewPad && v.y < 1f + WalkedViewPad; }
         void GoneTick()
         {
-            if (ProbeKeepWalkedOff || !Swarm || Swarm.Alive == 0) return;
+            if (ProbeKeepWalkedOff || !Swarm || Swarm.Alive == 0 || Swarm.Host == null || !Swarm.Host.Player) return;
+            var me = Swarm.Host.Player.transform.position; float now = Time.time;
             for (int k = 0; k < Swarm.Count; k++)
             {
                 if (!walked[k]) continue;
                 if (!Swarm.IsAlive(k) || Swarm.FromRaid[k] || Swarm.Born[k] != walkedBorn[k]) { walked[k] = false; continue; } // dead, or the place was given to a new body
-                var p = Swarm.Pos[k]; stoodS[k] = Flat(Swarm.Vel[k]).magnitude < WalkedSlowMs ? stoodS[k] + Time.deltaTime : 0f;
-                if (!(AtMapEdge(p) || stoodS[k] >= WalkedStoodS)) continue;
-                if (SeesAt(p)) continue;
-                walked[k] = false; Swarm.Remove(k); WalkedOut++;
+                var p = Swarm.Pos[k]; var away = Flat(p - me); float d = away.magnitude; away = d > 0.05f ? away / d : Vector3.forward;
+                if (d >= WalkedFarM || (d >= WalkedGoneM && !InPicture(p))) { walked[k] = false; Swarm.Leaving[k] = false; Swarm.HasRunTo[k] = 0; Swarm.Remove(k); WalkedOut++; continue; }
+                if (!Swarm.Leaving[k]) { Swarm.Leaving[k] = true; stepT[k] = now; stepAt[k] = p; sideT[k] = 0f; }
+                if (now - stepT[k] > 1.5f)
+                {   // no way on (a rock, a bank): round to the side for a while, as the raid's leavers do
+                    if (Flat(p - stepAt[k]).magnitude < 0.6f && now >= sideT[k]) { sideT[k] = now + 3f; sideDir[k] = Quaternion.Euler(0f, (Random.value < 0.5f ? -1f : 1f) * Random.Range(60f, 120f), 0f) * away; }
+                    stepT[k] = now; stepAt[k] = p;
+                }
+                Swarm.RunTo[k] = p + (now < sideT[k] ? sideDir[k] * 10f : away * 30f); Swarm.HasRunTo[k] = 1;
             }
         }
         void StepAside(bool on)
