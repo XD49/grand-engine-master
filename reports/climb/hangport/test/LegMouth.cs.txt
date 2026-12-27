@@ -42,15 +42,27 @@ namespace GE.Survival.LegRiver
             var shut = typeof(FreeClimber).GetField("sideShut", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
             int kind = 0;
             // MOUTH_STILL=1: only the start at which he once stood still on the ground, 0.6 m to the side and sprinting, 40 legs each
-            bool still1 = System.Environment.GetEnvironmentVariable("MOUTH_STILL") == "1";
+            string stillWay = System.Environment.GetEnvironmentVariable("MOUTH_STILL");
+            bool still1 = stillWay == "1" || stillWay == "2" || stillWay == "3" || stillWay == "4";
+            // MOUTH_STILL=4: in turns as 2, every pair of ways with the same stamina at W down, and a stand is let run on up to 20 s to see how long it lasts
+            bool same = stillWay == "4";
+            var sameStamina = new[] { 28f, 17f, 14f, 30f, 24f, 10f, 100f, 6f, 20f, 60f };
+            // MOUTH_STILL=3: a fresh load of the game walks one way only (MOUTH_WAY=fix or old), MOUTH_LEGS legs, and at a stand everything that can hold him is printed
+            bool fresh = stillWay == "3";
+            int freshLegs = int.TryParse(System.Environment.GetEnvironmentVariable("MOUTH_LEGS"), out int asked) ? asked : 10;
+            // MOUTH_STILL=2: the same start, with the fix and the old way in turns, the fix first: 40 pairs of one leg out and one in
+            bool turns = stillWay == "2" || same;
+            var blocks = turns ? Enumerable.Range(0, 40).Select(b => b % 2 == 0).ToArray() : fresh ? new[] { System.Environment.GetEnvironmentVariable("MOUTH_WAY") != "old" } : new[] { false, true };
+            int block = -1;
             int stillKind = 0;
-            foreach (bool fix in new[] { false, true })
+            foreach (bool fix in blocks)
             {
+                block++;
                 if (fix && shut == null) break;
                 var ends = new int[2];
                 var hangs = new int[2];
                 var stands = new int[2];
-                int legs = still1 ? 40 : fix ? 70 : 30;
+                int legs = turns ? 2 : fresh ? freshLegs : still1 ? 40 : fix ? 70 : 30;
                 // the first 20 (old way 10) as Coder 5 walked them; then from starts shifted to the side, every other pair sprinting; the last ten straight at the end
                 int plain = fix ? 20 : 10;
                 var shifts = new[] { 0f, 0.3f, -0.3f, 0.6f, -0.6f };
@@ -75,17 +87,43 @@ namespace GE.Survival.LegRiver
                     float yaw = Mathf.Atan2(first.x, first.z) * Mathf.Rad2Deg;
                     from += Quaternion.Euler(0f, yaw, 0f) * Vector3.right * shift;
                     from.y = rig.StandY(from.x, from.z) + 0.1f;
+                    // MOUTH_ROOM=1: the start is moved back toward the way until his body has room there (no part of it in the wreck)
+                    string room = "";
+                    if (still1)
+                    {
+                        bool asIs = rig.BodyFree(from.x, from.y - 0.1f, from.z, 1.8f, CrashWatchRig.BodyR, out var by);
+                        room = $"room for his body there: {(asIs ? "yes" : "NO, " + (by ? by.name : "?"))}";
+                        for (float s = shift; !asIs && System.Environment.GetEnvironmentVariable("MOUTH_ROOM") == "1" && s < 0.001f; s += 0.05f)
+                        {
+                            var q = (goOut ? inside : outside) + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * s;
+                            float y = rig.StandY(q.x, q.z);
+                            if (!rig.BodyFree(q.x, y, q.z, 1.8f, CrashWatchRig.BodyR, out _)) continue;
+                            from = new Vector3(q.x, y + 0.1f, q.z);
+                            room += $", moved to {s:0.00} m to the side";
+                            break;
+                        }
+                    }
+                    string under = still1 ? Under(from) : "";
                     O.Valley.Player.Teleport(from, yaw);
+                    if (still1) room += $", at frame 0 touching: {Touching(O.Valley.Player.Controller)}";
                     O.Valley.Camera.ResetView(yaw);
                     yield return Frames(40);
-                    string head = $"MOUTH {(fix ? "WITH THE FIX" : "OLD WAY")} leg {leg + 1} {(goOut ? "out" : "in")}{(straight ? ", straight at the end" : "")}{(shifted ? $", start {shift:0.0} m to the side{(sprint ? ", sprinting" : "")}" : "")}";
-                    int wi = 0, still = 0, i = 0, longest = 0;
+                    string set = $"put down at {from.ToString("0.00")}, after 40 frames at {O.Valley.Player.transform.position.ToString("0.00")}, terrain {rig.GroundY(from.x, from.z):0.00}; {room}; under the start: {under}; {GroundHere()}";
+                    string head = $"MOUTH {(fix ? "WITH THE FIX" : "OLD WAY")} leg {(turns ? block * 2 : 0) + leg + 1} {(goOut ? "out" : "in")}{(straight ? ", straight at the end" : "")}{(shifted ? $", start {shift:0.0} m to the side{(sprint ? ", sprinting" : "")}" : "")}";
+                    int wi = 0, still = 0, i = 0, longest = 0, atWork = 0, onWall = 0;
                     var mark = O.Valley.Player.transform.position;
                     bool was = false;
                     string end = "30 s over";
+                    if (same)
+                    {
+                        Body.Stamina = sameStamina[block / 2 % sameStamina.Length];
+                        Body.Exhausted = false;
+                        set += $"; stamina set to {Body.Stamina:0}";
+                    }
+                    int stood = 0;
                     GateInput.Hold(Key.W, true);
                     if (sprint) GateInput.Hold(Key.LeftShift, true);
-                    for (; i < 1800; i++)
+                    for (; i < (same ? 3000 : 1800); i++)
                     {
                         var p = O.Valley.Player.transform.position;
                         while (wi < pts.Count - 1 && Level(pts[wi] - p).magnitude < 0.45f) wi++;
@@ -96,6 +134,8 @@ namespace GE.Survival.LegRiver
                         yield return Keyed(1);
                         p = O.Valley.Player.transform.position;
                         if (Free.OnWall && !was) took++;
+                        if (Free.OnWall) onWall++;
+                        if (Is("sideShut") || Is("upShut") || Is("leanDown")) atWork++;
                         was = Free.OnWall;
                         if (Level(goal - p).magnitude < 0.6f)
                         {
@@ -106,11 +146,18 @@ namespace GE.Survival.LegRiver
                         still++;
                         if ((p - mark).magnitude > 0.3f)
                         {
+                            if (stood > 0) Log($"MOUTH STOOD {head}: moves again after {still / 60f:0.0} s, stamina {Body.Stamina:0}, sprint {O.Valley.Player.SprintShare:0.0}, now at {p.ToString("0.00")}");
+                            stood = 0;
                             mark = p;
                             still = 0;
                         }
                         longest = Mathf.Max(longest, still);
                         if (still < 180) continue;
+                        if (same && !Free.OnWall && still < 1200)
+                        {
+                            if (stood++ == 0) Log($"MOUTH STOOD {head}: 3 s at {p.ToString("0.00")}, W read {O.Valley.Player.Move.y:0.0}, point {wi + 1} of {pts.Count} at {pts[wi].ToString("0.00")}, {Level(pts[wi] - p).magnitude:0.00} m off towards {yaw:0} deg, the view {O.Valley.Camera.Yaw:0}; walked {O.Valley.Player.FlatVelocity.ToString("0.00")}, his body moved {O.Valley.Player.Controller.velocity.ToString("0.00")}, touches {O.Valley.Player.Controller.collisionFlags}, stamina {Body.Stamina:0}; touching: {Touching(O.Valley.Player.Controller)}");
+                            continue;
+                        }
                         end = Free.OnWall ? "HANGS" : "stands still on the ground";
                         if (Free.OnWall) hangs[goOut ? 0 : 1]++;
                         else stands[goOut ? 0 : 1]++;
@@ -120,10 +167,18 @@ namespace GE.Survival.LegRiver
                     if (shifted && end == "HANGS") hangWide++;
                     var at = O.Valley.Player.transform.position;
                     Log($"{head}: {end} after {i / 60f:0.0} s at {at.ToString("0.0")}, {Level(goal - at).magnitude:0.0} m from the end, longest in one place {longest / 60f:0.0} s, {Doing()}{(Free.OnWall ? $", the face {Free.FaceDeg:0} deg, his way {Mathf.DeltaAngle(Mathf.Atan2(-Free.N.x, -Free.N.z) * Mathf.Rad2Deg, yaw):0} deg off straight into it, side shut {Inner("sideShut")}, up shut {Inner("upShut")}, dropped {Inner("dropped")}, stamina {Body.Stamina:0}" : "")}");
+                    if (still1) Log($"MOUTH START {head}: {set}; the mend at work {atWork} frames, on the wall {onWall} frames; {end}");
                     if (end == "HANGS") Log($"MOUTH BESIDE {head}: {Beside()}");
                     if (end == "stands still on the ground")
                     {
                         Log($"MOUTH STILL {head}: looks towards {yaw:0} deg, point {wi + 1} of {pts.Count} at {pts[wi].ToString("0.0")}; {Ahead(at, yaw)}");
+                        if (fresh)
+                        {
+                            yield return Stand(head, yaw);
+                            GateInput.Hold(Key.W, false);
+                            yield return Off();
+                            continue;
+                        }
                         int k = stillKind++ % 4;
                         string[] what = { "W held on 5 s", "W let go 1 s, then W 5 s", "W held, the view 45 deg to the right 5 s", "W held, the view 45 deg to the left 5 s" };
                         if (k == 1)
@@ -163,7 +218,7 @@ namespace GE.Survival.LegRiver
                     }
                     yield return Off();
                 }
-                Log($"MOUTH SUM seed {seed} {(fix ? "WITH THE FIX" : "OLD WAY")}: out {ends[0]} of {legs / 2} there, HANGS {hangs[0]}, stands still {stands[0]}; in {ends[1]} of {legs / 2} there, HANGS {hangs[1]}, stands still {stands[1]}; of these the shifted and sprinting starts: {hangWide} hang of {wide}; took hold {took} times; rifle in his hands {!Climb.Mix.RifleStowed && Climb.Mix.RifleOn}; frames with W not read {lost}; fix in the build {shut != null}");
+                if (!turns) Log($"MOUTH SUM seed {seed} {(fix ? "WITH THE FIX" : "OLD WAY")}: out {ends[0]} of {legs / 2} there, HANGS {hangs[0]}, stands still {stands[0]}; in {ends[1]} of {legs / 2} there, HANGS {hangs[1]}, stands still {stands[1]}; of these the shifted and sprinting starts: {hangWide} hang of {wide}; took hold {took} times; rifle in his hands {!Climb.Mix.RifleStowed && Climb.Mix.RifleOn}; frames with W not read {lost}; fix in the build {shut != null}");
             }
         }
         // what the step out to the side looks at: the ground 0.35, 0.55 and 0.75 m beside his hips, on both sides, asked through the climb's own code
@@ -192,6 +247,66 @@ namespace GE.Survival.LegRiver
                 }
             }
             return s;
+        }
+        static string GroundHere()
+        {
+            var pl = O.Valley.Player;
+            var p = pl.transform.position;
+            var g = (Core.IFirmGround)pl.Ground;
+            return $"snow surface {pl.Ground.SurfaceHeight(p.x, p.z):0.00}, firm {g.FirmHeight(p.x, p.z):0.00}, loose {g.LooseDepth(p.x, p.z):0.00}, in his way {pl.SnowHere:0.00}, crust {pl.CrustHere:0.00}, stamina {Body.Stamina:0}";
+        }
+        // he stands still with W held: all that can hold him, then W on as it is, W with the mend's own state wiped every frame, W with the climb switched off
+        static IEnumerator Stand(string head, float yaw)
+        {
+            var pl = O.Valley.Player;
+            var cc = pl.Controller;
+            Log($"MOUTH STAND {head}: keys {pl.Move.ToString("0.00")} sprint {pl.Sprint}, speed {pl.Speed:0.00}, walked {pl.FlatVelocity.ToString("0.00")}, his body moved {cc.velocity.ToString("0.00")}, speed factor {pl.SpeedFactor:0.00}, held share {pl.HeldSpeedShare:0.00}, held {pl.Held}, note '{pl.MoveNote}', grounded {pl.Grounded}, slope limit {cc.slopeLimit:0}, step {cc.stepOffset:0.00}, carried {pl.CarriedKg:0} kg, touches {cc.collisionFlags}; {GroundHere()}");
+            Log($"MOUTH STAND CLIMB {head}: on the wall {Free.OnWall}, mode {Inner("Now") ?? typeof(FreeClimber).GetProperty("Now", (System.Reflection.BindingFlags)60)?.GetValue(Free)}, taking {Inner("taking")}, needs W let go {Inner("needRelease")}, note '{Free.Note}', side shut {Inner("sideShut")}, up shut {Inner("upShut")}, lean down {Inner("leanDown")}, dropped {Inner("dropped")}");
+            Log($"MOUTH STAND ROUND HIM {head}: {Ahead(pl.transform.position, yaw)} touching: {Touching(cc)}");
+            string[] what = { "W held on as it is", "the mend's state wiped every frame", "the climb switched off", "every enemy's box switched off" };
+            for (int k = 0; k < what.Length; k++)
+            {
+                var at = pl.transform.position;
+                var boxes = k == 3 ? Object.FindObjectsByType<Collider>(FindObjectsSortMode.None).Where(c => c.enabled && c.name.StartsWith("swarm hit")).ToList() : new List<Collider>();
+                foreach (var c in boxes) c.enabled = false;
+                if (k == 2) Free.enabled = false;
+                float far = 0f;
+                for (int f = 0; f < 180; f++)
+                {
+                    if (k == 1) Wipe();
+                    yield return Keyed(1);
+                    far = Mathf.Max(far, (pl.transform.position - at).magnitude);
+                }
+                if (k == 2) Free.enabled = true;
+                foreach (var c in boxes) if (c) c.enabled = true;
+                Log($"MOUTH STAND TRY {head}, {what[k]} (3 s): {far:0.00} m away at most, now at {pl.transform.position.ToString("0.00")}, {Doing()}");
+                if (far > 1f) yield break;
+            }
+        }
+        static void Wipe()
+        {
+            const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            foreach (string f in new[] { "sideShut", "upShut", "leanDown" }) typeof(FreeClimber).GetField(f, own)?.SetValue(Free, false);
+            typeof(FreeClimber).GetField("dropped", own)?.SetValue(Free, 0f);
+        }
+        static string Touching(CharacterController cc)
+        {
+            var c = cc.transform.TransformPoint(cc.center);
+            float h = Mathf.Max(0f, cc.height * 0.5f - cc.radius);
+            var found = Physics.OverlapCapsule(c - Vector3.up * h, c + Vector3.up * h, cc.radius + 0.08f, ~0, QueryTriggerInteraction.Ignore).Where(o => o.transform.root != cc.transform.root);
+            return string.Join(", ", found.Select(o =>
+            {
+                bool deep = Physics.ComputePenetration(cc, cc.transform.position, cc.transform.rotation, o, o.transform.position, o.transform.rotation, out _, out float d);
+                return $"{o.name}{(deep ? $" {d:0.00} m INTO it" : "")}{(Physics.GetIgnoreCollision(cc, o) ? " (let through)" : "")}";
+            }));
+        }
+        static bool Is(string field) => typeof(FreeClimber).GetField(field, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(Free) is true;
+        // everything under the start, from 1.2 m over it down, nearest first
+        static string Under(Vector3 at)
+        {
+            var me = O.Valley.Player.transform.root;
+            var hits = Physics.RaycastAll(at + Vector3.up * 1.2f, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore).Where(h => h.collider.transform.root != me).OrderBy(h => h.distance).Take(5);
+            return string.Join(", ", hits.Select(h => $"{h.collider.name} {h.point.y:0.00}"));
         }
         // what stands in his way, at three heights, and the ground 0.3 to 0.9 m on
         static string Ahead(Vector3 feet, float yaw)
