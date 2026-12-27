@@ -193,6 +193,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float safe0 = ws.outSafeS; float[] first = { -1f, -1f }; bool[] stood = { false, false };
                 for (int leg = 0; leg < 2; leg++)
                 {
+                    if (leg == 1) { foreach (var q in was7.Keys) gd.ChangeIce(q.x, q.y, 0.055f - gd.IceAt(q.x, q.y)); Say("  7: FORCED: the ice the first leg broke is laid again, 5.5 cm"); yield return Seconds(1f); }
                     ws.outSafeS = leg == 0 ? safe0 : 0f; yield return PutSw(cam, lakeB, to7); int c0 = act.ClimbedOut, k0 = ti.Cracks; float outT = -1f, iceCm = -1f;
                     yield return UntilSw(cam, () => to7, 50f, () => { if (act.ClimbedOut > c0 && act.Now == MoveAct.Act.None) { outT = Time.time; ti.IceUnder(pl.position, out iceCm); } return outT > 0f; }); var at7 = pl.position; stood[leg] = outT > 0f && iceCm > 0f;
                     if (ti.Cracks > k0) first[leg] = Time.time - outT; while (outT > 0f && first[leg] < 0f && Time.time - outT < 5f) { yield return null; if (ti.Cracks > k0) first[leg] = Time.time - outT; }
