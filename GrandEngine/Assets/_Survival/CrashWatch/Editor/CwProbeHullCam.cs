@@ -93,6 +93,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             const int Wd = 1280, Ht = 720; var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
             File.WriteAllBytes(outDir + $"{CamTag}_seed{seed}_{name}.png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            // round 10 (the Checker's note 2): what the middle of this very picture meets, and three lines to its right and below (the orange shape's place in the round 9 still)
+            foreach (var (nm, vx, vy) in new[] { ("the middle", 0.5f, 0.5f), ("right of the middle (0.75, 0.5)", 0.75f, 0.5f), ("low right (0.7, 0.25)", 0.7f, 0.25f), ("low middle (0.5, 0.25)", 0.5f, 0.25f) })
+            { var ry = cam.ViewportPointToRay(new Vector3(vx, vy, 0f)); CamSay($"    still {name}: {nm} meets {(Physics.Raycast(ry, out var sh, 80f, ~0, QueryTriggerInteraction.Ignore) ? $"{sh.collider.name} (under {(sh.collider.transform.root ? sh.collider.transform.root.name : "-")}) at {sh.distance:0.00} m" : "nothing within 80 m")}"); }
         }
         static string AimTrace(string when, FollowCamera fc, Walker pl)
         {
