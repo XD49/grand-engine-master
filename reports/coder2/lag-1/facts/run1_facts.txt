@@ -1,0 +1,226 @@
+  LONG 496 ms at clock -1, frame 2, profiler False
+  LONG 21751 ms at clock -1, frame 3, profiler False
+  LONG 3230 ms at clock 1250, frame 4, profiler False
+  LONG 541 ms at clock 1250, frame 5, profiler False
+  LONG 5324 ms at clock 1250, frame 6, profiler False
+  LONG 1024 ms at clock 1251, frame 7, profiler False
+  LONG 378 ms at clock 1251, frame 8, profiler False
+  LONG 4595 ms at clock 1251, frame 9, profiler False
+  LONG 639 ms at clock 1252, frame 10, profiler False
+  LONG 342 ms at clock 1252, frame 11, profiler False
+  LONG 652 ms at clock 1252, frame 12, profiler False
+  LONG 273 ms at clock 1253, frame 13, profiler False
+  LONG 319 ms at clock 1254, frame 18, profiler False
+  LONG 1555 ms at clock 1255, frame 26, profiler False
+  LONG 284 ms at clock 1255, frame 28, profiler False
+=== LAG-1, seed 1, screen 1920x888, NVIDIA GeForce RTX 3060 Laptop GPU, feeding True, vSync 0, target -1 ===
+C|r0|clock 1257|fed 0|objects 5729|bodies 729 awake 57|colliders 1676|renderers 1685|wood 295 hot 67 fires 9 burning parts 138|lights 14 with shadows 3|particle systems 51 particles 4425|machines 0|meshes 768 textures 1046 materials 356|Unity 899 MB script 190 MB graphics 516 MB
+M|r0 hull 0|clock 1263|mean 58.0|worst 82|main 55.3|render 3.0|gpu 15.7|wait 0.0|alloc 998 KB|gc 4|draws 1950|setpass 308|shadow 513|tris 3423k|05:44:03
+M|r0 hull 180|clock 1272|mean 22.6|worst 44|main 20.1|render 2.8|gpu 4.6|wait 0.0|alloc 716 KB|gc 6|draws 1166|setpass 170|shadow 489|tris 3300k|05:44:12
+M|r0 F6 0|clock 1279|mean 23.9|worst 52|main 21.4|render 2.9|gpu 5.7|wait 0.0|alloc 651 KB|gc 5|draws 1906|setpass 278|shadow 529|tris 3588k|05:44:19
+M|r0 F6 180|clock 1287|mean 21.6|worst 47|main 19.3|render 2.7|gpu 5.2|wait 0.0|alloc 786 KB|gc 7|draws 1317|setpass 222|shadow 549|tris 3562k|05:44:27
+M|r0 north 0|clock 1297|mean 34.5|worst 85|main 32.4|render 2.7|gpu 9.8|wait 0.0|alloc 1440 KB|gc 8|draws 1558|setpass 210|shadow 367|tris 3480k|05:44:37
+M|r0 north 180|clock 1304|mean 25.9|worst 73|main 23.7|render 2.6|gpu 5.4|wait 0.0|alloc 891 KB|gc 7|draws 1405|setpass 184|shadow 501|tris 3732k|05:44:45
+M|r0 F3 0|clock 1316|mean 48.9|worst 98|main 45.0|render 2.8|gpu 13.1|wait 0.0|alloc 1931 KB|gc 7|draws 1577|setpass 214|shadow 433|tris 5824k|05:44:56
+M|r0 F3 180|clock 1324|mean 43.2|worst 98|main 40.5|render 2.9|gpu 11.1|wait 0.0|alloc 1527 KB|gc 7|draws 1780|setpass 267|shadow 581|tris 6076k|05:45:05
+M|r0 F5 0|clock 1336|mean 42.1|worst 90|main 40.7|render 2.8|gpu 11.0|wait 0.0|alloc 1512 KB|gc 7|draws 1477|setpass 170|shadow 405|tris 5764k|05:45:17
+M|r0 F5 180|clock 1344|mean 43.6|worst 90|main 41.5|render 2.9|gpu 10.7|wait 0.0|alloc 1546 KB|gc 6|draws 1940|setpass 296|shadow 637|tris 6330k|05:45:26
+C|r1|clock 1345|fed 4|objects 10432|bodies 2401 awake 6|colliders 4266|renderers 2780|wood 1180 hot 71 fires 9 burning parts 146|lights 14 with shadows 3|particle systems 51 particles 4523|machines 3|meshes 964 textures 1051 materials 359|Unity 1063 MB script 190 MB graphics 614 MB
+G|r1|seg # 639->2412|look 295->1180|stick 136->673|stick # 136->673|twig 95->443|twig # 95->443|Snow prints #,# 0->149|trees #,# 293->324|shape 287->309|Snow prints sheet #,# 0->16
+M|r1 hull 0|clock 1362|mean 44.1|worst 101|main 41.5|render 2.8|gpu 10.4|wait 0.0|alloc 1423 KB|gc 6|draws 2229|setpass 340|shadow 598|tris 6305k|05:45:44
+M|r1 hull 180|clock 1370|mean 40.8|worst 104|main 38.3|render 2.8|gpu 11.3|wait 0.0|alloc 1504 KB|gc 7|draws 1373|setpass 194|shadow 547|tris 5958k|05:45:53
+M|r1 F6 0|clock 1378|mean 40.5|worst 102|main 37.4|render 3.0|gpu 11.3|wait 0.0|alloc 1344 KB|gc 6|draws 2120|setpass 294|shadow 564|tris 6270k|05:46:00
+M|r1 F6 180|clock 1386|mean 43.1|worst 101|main 40.6|render 2.9|gpu 10.6|wait 0.0|alloc 1633 KB|gc 7|draws 1532|setpass 250|shadow 611|tris 6126k|05:46:09
+M|r1 north 0|clock 1396|mean 44.2|worst 104|main 41.7|render 2.7|gpu 11.6|wait 0.0|alloc 1672 KB|gc 7|draws 1633|setpass 219|shadow 359|tris 4620k|05:46:19
+M|r1 north 180|clock 1405|mean 44.1|worst 105|main 41.3|render 2.7|gpu 10.9|wait 0.0|alloc 1581 KB|gc 7|draws 1472|setpass 191|shadow 508|tris 3689k|05:46:28
+M|r1 F3 0|clock 1416|mean 44.2|worst 119|main 42.7|render 2.8|gpu 12.3|wait 0.0|alloc 1631 KB|gc 7|draws 1585|setpass 216|shadow 435|tris 5842k|05:46:39
+M|r1 F3 180|clock 1424|mean 42.6|worst 123|main 40.8|render 2.9|gpu 11.3|wait 0.0|alloc 1333 KB|gc 5|draws 1932|setpass 296|shadow 667|tris 6296k|05:46:48
+M|r1 F5 0|clock 1435|mean 47.7|worst 113|main 45.1|render 3.0|gpu 11.7|wait 0.0|alloc 1762 KB|gc 7|draws 1516|setpass 189|shadow 434|tris 5651k|05:46:59
+M|r1 F5 180|clock 1444|mean 51.8|worst 136|main 49.1|render 3.0|gpu 12.8|wait 0.0|alloc 1784 KB|gc 6|draws 1803|setpass 309|shadow 488|tris 6329k|05:47:09
+C|r2|clock 1444|fed 9|objects 10770|bodies 2403 awake 2|colliders 4273|renderers 3102|wood 1185 hot 76 fires 9 burning parts 156|lights 14 with shadows 3|particle systems 51 particles 17153|machines 3|meshes 1277 textures 1052 materials 359|Unity 1078 MB script 190 MB graphics 621 MB
+G|r2|seg # 639->2422|look 295->1185|stick 136->678|stick # 136->678|Snow prints #,# 0->448|twig 95->443|twig # 95->443|trees #,# 293->324|Snow prints sheet #,# 0->30|shape 287->309
+M|r2 hull 0|clock 1462|mean 50.4|worst 107|main 47.8|render 3.1|gpu 13.7|wait 0.0|alloc 1563 KB|gc 6|draws 2199|setpass 322|shadow 545|tris 6350k|05:47:26
+M|r2 hull 180|clock 1471|mean 51.6|worst 105|main 49.3|render 2.8|gpu 13.7|wait 0.0|alloc 1759 KB|gc 6|draws 1213|setpass 176|shadow 391|tris 5895k|05:47:36
+M|r2 F6 0|clock 1478|mean 49.2|worst 118|main 46.1|render 3.1|gpu 13.1|wait 0.0|alloc 1544 KB|gc 6|draws 2140|setpass 286|shadow 547|tris 6313k|05:47:44
+M|r2 F6 180|clock 1487|mean 47.0|worst 114|main 44.3|render 2.8|gpu 13.2|wait 0.0|alloc 1691 KB|gc 6|draws 1323|setpass 232|shadow 410|tris 5893k|05:47:53
+M|r2 north 0|clock 1497|mean 50.3|worst 118|main 47.8|render 2.8|gpu 12.8|wait 0.0|alloc 1802 KB|gc 7|draws 1737|setpass 222|shadow 429|tris 4787k|05:48:02
+M|r2 north 180|clock 1506|mean 52.0|worst 121|main 50.4|render 2.6|gpu 11.9|wait 0.0|alloc 1547 KB|gc 5|draws 1242|setpass 187|shadow 300|tris 3487k|05:48:12
+M|r2 F3 0|clock 1517|mean 49.9|worst 114|main 46.0|render 2.9|gpu 14.6|wait 0.0|alloc 1730 KB|gc 6|draws 1838|setpass 238|shadow 594|tris 6352k|05:48:23
+M|r2 F3 180|clock 1526|mean 51.1|worst 120|main 48.3|render 2.9|gpu 13.5|wait 0.0|alloc 1668 KB|gc 6|draws 1896|setpass 300|shadow 547|tris 6603k|05:48:33
+M|r2 F5 0|clock 1537|mean 55.1|worst 120|main 52.5|render 2.9|gpu 13.0|wait 0.0|alloc 1963 KB|gc 6|draws 1683|setpass 176|shadow 513|tris 6068k|05:48:45
+M|r2 F5 180|clock 1546|mean 54.8|worst 114|main 52.1|render 3.1|gpu 14.3|wait 0.0|alloc 1841 KB|gc 6|draws 1927|setpass 308|shadow 514|tris 6862k|05:48:55
+C|r3|clock 1546|fed 14|objects 11123|bodies 2418 awake 3|colliders 4296|renderers 3415|wood 1190 hot 81 fires 9 burning parts 116|lights 14 with shadows 3|particle systems 51 particles 24654|machines 6|meshes 1605 textures 1052 materials 359|Unity 1090 MB script 180 MB graphics 689 MB
+G|r3|seg # 639->2432|look 295->1190|Snow prints #,# 0->758|stick 136->683|stick # 136->683|twig 95->443|twig # 95->443|Snow prints sheet #,# 0->48|trees #,# 293->324|shape 287->309
+M|r3 hull 0|clock 1564|mean 53.6|worst 129|main 50.1|render 3.0|gpu 14.2|wait 0.0|alloc 1606 KB|gc 5|draws 2387|setpass 304|shadow 572|tris 6778k|05:49:12
+M|r3 hull 180|clock 1573|mean 54.6|worst 121|main 51.5|render 2.8|gpu 13.3|wait 0.0|alloc 1833 KB|gc 6|draws 1300|setpass 177|shadow 387|tris 6181k|05:49:22
+M|r3 F6 0|clock 1581|mean 53.8|worst 134|main 50.9|render 3.2|gpu 14.5|wait 0.0|alloc 1654 KB|gc 6|draws 2380|setpass 274|shadow 641|tris 6778k|05:49:30
+M|r3 F6 180|clock 1590|mean 56.4|worst 117|main 54.0|render 2.9|gpu 15.6|wait 0.0|alloc 1897 KB|gc 6|draws 1417|setpass 231|shadow 418|tris 6174k|05:49:39
+M|r3 north 0|clock 1599|mean 54.1|worst 134|main 51.1|render 2.9|gpu 12.8|wait 0.0|alloc 1851 KB|gc 6|draws 1849|setpass 190|shadow 477|tris 5154k|05:49:49
+M|r3 north 180|clock 1609|mean 51.4|worst 136|main 49.0|render 2.6|gpu 12.0|wait 0.0|alloc 1680 KB|gc 6|draws 1307|setpass 198|shadow 316|tris 3644k|05:49:59
+M|r3 F3 0|clock 1619|mean 52.0|worst 139|main 49.6|render 2.9|gpu 14.6|wait 0.0|alloc 1777 KB|gc 6|draws 1802|setpass 202|shadow 561|tris 6463k|05:50:10
+M|r3 F3 180|clock 1629|mean 57.5|worst 113|main 54.4|render 3.2|gpu 15.4|wait 0.0|alloc 1797 KB|gc 6|draws 1994|setpass 266|shadow 577|tris 6869k|05:50:19
+M|r3 F5 0|clock 1640|mean 54.4|worst 121|main 51.8|render 2.8|gpu 12.6|wait 0.0|alloc 1912 KB|gc 6|draws 1567|setpass 157|shadow 414|tris 6093k|05:50:32
+M|r3 F5 180|clock 1650|mean 55.6|worst 137|main 53.0|render 3.0|gpu 11.3|wait 0.0|alloc 1822 KB|gc 6|draws 2132|setpass 280|shadow 577|tris 7320k|05:50:42
+C|r4|clock 1650|fed 19|objects 11830|bodies 2402 awake 3|colliders 4272|renderers 4128|wood 1182 hot 73 fires 9 burning parts 90|lights 14 with shadows 3|particle systems 51 particles 24565|machines 6|meshes 2352 textures 1052 materials 359|Unity 1107 MB script 190 MB graphics 762 MB
+G|r4|seg # 639->2416|Snow prints #,# 0->1466|look 295->1182|stick 136->675|stick # 136->675|twig 95->443|twig # 95->443|Snow prints sheet #,# 0->87|trees #,# 293->324|shape 287->309
+M|r4 hull 0|clock 1667|mean 49.1|worst 132|main 46.8|render 3.1|gpu 13.8|wait 0.0|alloc 1499 KB|gc 6|draws 2468|setpass 270|shadow 614|tris 7162k|05:51:00
+M|r4 hull 180|clock 1676|mean 51.5|worst 156|main 49.3|render 2.7|gpu 13.5|wait 0.0|alloc 1738 KB|gc 6|draws 1349|setpass 177|shadow 380|tris 6292k|05:51:09
+M|r4 F6 0|clock 1684|mean 49.6|worst 116|main 47.7|render 3.2|gpu 13.3|wait 0.0|alloc 1541 KB|gc 6|draws 2477|setpass 249|shadow 656|tris 7096k|05:51:16
+M|r4 F6 180|clock 1692|mean 48.3|worst 142|main 45.4|render 2.8|gpu 13.0|wait 0.0|alloc 1677 KB|gc 7|draws 1412|setpass 213|shadow 370|tris 6288k|05:51:26
+M|r4 north 0|clock 1702|mean 55.0|worst 116|main 52.5|render 3.0|gpu 13.3|wait 0.0|alloc 1895 KB|gc 6|draws 1963|setpass 191|shadow 513|tris 5385k|05:51:35
+M|r4 north 180|clock 1711|mean 46.9|worst 122|main 44.5|render 2.5|gpu 11.8|wait 0.0|alloc 1554 KB|gc 6|draws 1300|setpass 165|shadow 315|tris 3708k|05:51:45
+M|r4 F3 0|clock 1722|mean 50.0|worst 126|main 48.5|render 3.0|gpu 15.2|wait 0.0|alloc 1697 KB|gc 6|draws 1860|setpass 214|shadow 566|tris 6718k|05:51:56
+  LONG 233 ms at clock 1725, frame 9634, profiler False
+M|r4 F3 180|clock 1731|mean 56.1|worst 180|main 52.6|render 3.0|gpu 14.1|wait 0.0|alloc 1754 KB|gc 6|draws 1979|setpass 239|shadow 568|tris 7258k|05:52:06
+M|r4 F5 0|clock 1742|mean 51.2|worst 121|main 49.3|render 2.6|gpu 10.5|wait 0.0|alloc 1825 KB|gc 6|draws 1360|setpass 142|shadow 342|tris 3297k|05:52:18
+M|r4 F5 180|clock 1752|mean 46.6|worst 120|main 44.9|render 3.0|gpu 13.5|wait 0.0|alloc 1643 KB|gc 6|draws 1975|setpass 237|shadow 495|tris 7380k|05:52:28
+C|r5|clock 1752|fed 24|objects 12045|bodies 2396 awake 0|colliders 4265|renderers 4288|wood 1181 hot 72 fires 9 burning parts 22|lights 13 with shadows 3|particle systems 51 particles 11967|machines 6|meshes 2571 textures 1053 materials 360|Unity 1117 MB script 199 MB graphics 825 MB
+G|r5|seg # 639->2414|Snow prints #,# 0->1684|look 295->1181|stick 136->674|stick # 136->674|twig 95->443|twig # 95->443|Snow prints sheet #,# 0->88|trees #,# 293->324|shape 287->309
+M|r5 hull 0|clock 1769|mean 46.4|worst 118|main 43.8|render 3.0|gpu 12.6|wait 0.0|alloc 1445 KB|gc 5|draws 2364|setpass 239|shadow 546|tris 7160k|05:52:45
+M|r5 hull 180|clock 1778|mean 45.7|worst 118|main 43.1|render 2.7|gpu 12.6|wait 0.0|alloc 1254 KB|gc 5|draws 1229|setpass 174|shadow 268|tris 6196k|05:52:55
+M|r5 F6 0|clock 1786|mean 42.7|worst 162|main 38.8|render 3.0|gpu 12.1|wait 0.0|alloc 1142 KB|gc 5|draws 2123|setpass 188|shadow 490|tris 5701k|05:53:03
+M|r5 F6 180|clock 1795|mean 47.3|worst 113|main 44.6|render 2.9|gpu 12.8|wait 0.0|alloc 1284 KB|gc 5|draws 1314|setpass 198|shadow 279|tris 6200k|05:53:12
+M|r5 north 0|clock 4|mean 46.1|worst 127|main 44.1|render 2.7|gpu 12.3|wait 0.0|alloc 1304 KB|gc 5|draws 1862|setpass 154|shadow 484|tris 5424k|05:53:21
+M|r5 north 180|clock 13|mean 40.6|worst 120|main 38.8|render 2.5|gpu 10.1|wait 0.0|alloc 1143 KB|gc 5|draws 1321|setpass 171|shadow 324|tris 3702k|05:53:31
+M|r5 F3 0|clock 24|mean 44.6|worst 125|main 42.6|render 2.8|gpu 11.9|wait 0.0|alloc 1287 KB|gc 5|draws 1735|setpass 170|shadow 472|tris 6410k|05:53:41
+M|r5 F3 180|clock 33|mean 45.2|worst 118|main 43.3|render 2.9|gpu 12.3|wait 0.0|alloc 1270 KB|gc 5|draws 1774|setpass 206|shadow 459|tris 5787k|05:53:51
+M|r5 F5 0|clock 43|mean 43.4|worst 106|main 41.5|render 2.4|gpu 9.8|wait 0.0|alloc 1271 KB|gc 5|draws 1292|setpass 124|shadow 291|tris 3315k|05:54:02
+M|r5 F5 180|clock 52|mean 46.0|worst 129|main 43.8|render 3.0|gpu 11.4|wait 0.0|alloc 1315 KB|gc 5|draws 1987|setpass 224|shadow 479|tris 7339k|05:54:11
+C|r6|clock 52|fed 29|objects 12339|bodies 2370 awake 1|colliders 4226|renderers 4624|wood 1168 hot 59 fires 7 burning parts 22|lights 10 with shadows 3|particle systems 45 particles 13950|machines 6|meshes 2930 textures 1053 materials 360|Unity 1128 MB script 193 MB graphics 896 MB
+G|r6|Snow prints #,# 0->2041|seg # 639->2388|look 295->1168|stick 136->673|stick # 136->673|twig 95->443|twig # 95->443|Snow prints sheet #,# 0->90|trees #,# 293->324|shape 287->309
+M|r6 hull 0|clock 70|mean 44.9|worst 140|main 42.5|render 2.9|gpu 12.1|wait 0.0|alloc 1198 KB|gc 4|draws 2239|setpass 210|shadow 510|tris 5912k|05:54:29
+M|r6 hull 180|clock 78|mean 42.3|worst 112|main 40.1|render 2.7|gpu 10.6|wait 0.0|alloc 1165 KB|gc 5|draws 1228|setpass 173|shadow 268|tris 6161k|05:54:38
+M|r6 F6 0|clock 86|mean 43.5|worst 133|main 41.1|render 3.0|gpu 12.3|wait 0.0|alloc 1175 KB|gc 5|draws 2145|setpass 188|shadow 496|tris 5836k|05:54:45
+M|r6 F6 180|clock 95|mean 42.0|worst 115|main 40.1|render 2.8|gpu 11.8|wait 0.0|alloc 1154 KB|gc 5|draws 1297|setpass 198|shadow 270|tris 6175k|05:54:55
+M|r6 north 0|clock 104|mean 39.1|worst 109|main 36.9|render 2.6|gpu 10.4|wait 0.0|alloc 1143 KB|gc 6|draws 1761|setpass 153|shadow 458|tris 4088k|05:55:04
+M|r6 north 180|clock 113|mean 41.5|worst 125|main 39.4|render 2.5|gpu 9.8|wait 0.0|alloc 1175 KB|gc 5|draws 1307|setpass 171|shadow 319|tris 3713k|05:55:13
+M|r6 F3 0|clock 123|mean 46.8|worst 116|main 44.4|render 3.0|gpu 12.6|wait 0.0|alloc 1338 KB|gc 5|draws 1839|setpass 191|shadow 550|tris 6459k|05:55:24
+M|r6 F3 180|clock 132|mean 46.1|worst 141|main 43.7|render 2.8|gpu 10.6|wait 0.0|alloc 1306 KB|gc 5|draws 1811|setpass 204|shadow 483|tris 5903k|05:55:33
+M|r6 F5 0|clock 143|mean 47.1|worst 120|main 45.2|render 2.5|gpu 10.3|wait 0.0|alloc 1452 KB|gc 6|draws 1346|setpass 135|shadow 336|tris 3305k|05:55:44
+M|r6 F5 180|clock 152|mean 46.1|worst 111|main 44.2|render 2.9|gpu 12.5|wait 0.0|alloc 1372 KB|gc 6|draws 1938|setpass 217|shadow 462|tris 7433k|05:55:53
+C|r7|clock 152|fed 34|objects 12467|bodies 2368 awake 1|colliders 4223|renderers 4755|wood 1167 hot 58 fires 7 burning parts 22|lights 10 with shadows 3|particle systems 45 particles 13974|machines 6|meshes 3063 textures 1053 materials 360|Unity 1133 MB script 188 MB graphics 898 MB
+G|r7|Snow prints #,# 0->2174|seg # 639->2386|look 295->1167|stick 136->672|stick # 136->672|twig 95->443|twig # 95->443|Snow prints sheet #,# 0->90|trees #,# 293->324|shape 287->309
+M|r7 hull 0|clock 169|mean 40.6|worst 114|main 38.2|render 2.8|gpu 11.5|wait 0.0|alloc 1114 KB|gc 5|draws 2204|setpass 209|shadow 500|tris 5969k|05:56:11
+M|r7 hull 180|clock 178|mean 44.7|worst 120|main 42.9|render 2.7|gpu 11.9|wait 0.0|alloc 1222 KB|gc 5|draws 1232|setpass 171|shadow 272|tris 6150k|05:56:20
+M|r7 F6 0|clock 185|mean 39.7|worst 115|main 37.3|render 2.8|gpu 11.1|wait 0.0|alloc 1066 KB|gc 5|draws 2140|setpass 180|shadow 500|tris 5918k|05:56:27
+M|r7 F6 180|clock 194|mean 39.9|worst 106|main 37.7|render 2.7|gpu 11.2|wait 0.0|alloc 1098 KB|gc 5|draws 1297|setpass 199|shadow 270|tris 6161k|05:56:36
+M|r7 north 0|clock 203|mean 41.3|worst 113|main 39.4|render 2.5|gpu 10.6|wait 0.0|alloc 1197 KB|gc 5|draws 1723|setpass 138|shadow 445|tris 4142k|05:56:46
+M|r7 north 180|clock 211|mean 40.9|worst 105|main 38.8|render 2.5|gpu 10.8|wait 0.0|alloc 1155 KB|gc 5|draws 1301|setpass 164|shadow 318|tris 3732k|05:56:54
+M|r7 F3 0|clock 222|mean 42.3|worst 108|main 40.1|render 2.8|gpu 10.7|wait 0.0|alloc 1226 KB|gc 6|draws 1739|setpass 173|shadow 477|tris 6455k|05:57:05
+M|r7 F3 180|clock 231|mean 41.4|worst 104|main 39.8|render 2.8|gpu 11.6|wait 0.0|alloc 1013 KB|gc 4|draws 1825|setpass 195|shadow 483|tris 5998k|05:57:14
+M|r7 F5 0|clock 242|mean 43.7|worst 112|main 41.2|render 2.5|gpu 9.8|wait 0.0|alloc 1296 KB|gc 5|draws 1318|setpass 135|shadow 310|tris 3292k|05:57:25
+M|r7 F5 180|clock 250|mean 40.1|worst 111|main 38.1|render 3.0|gpu 9.0|wait 0.0|alloc 1194 KB|gc 5|draws 1983|setpass 218|shadow 478|tris 7542k|05:57:34
+C|r8|clock 250|fed 39|objects 12611|bodies 2336 awake 0|colliders 4175|renderers 4956|wood 1151 hot 42 fires 5 burning parts 22|lights 9 with shadows 3|particle systems 39 particles 13939|machines 6|meshes 3287 textures 1053 materials 360|Unity 1140 MB script 200 MB graphics 900 MB
+G|r8|Snow prints #,# 0->2396|seg # 639->2354|look 295->1151|stick 136->675|stick # 136->675|twig 95->443|twig # 95->443|Snow prints sheet #,# 0->92|trees #,# 293->324|shape 287->309
+M|r8 hull 0|clock 268|mean 42.4|worst 115|main 40.8|render 2.9|gpu 12.2|wait 0.0|alloc 985 KB|gc 4|draws 2251|setpass 215|shadow 532|tris 6096k|05:57:52
+M|r8 hull 180|clock 276|mean 42.6|worst 112|main 40.1|render 2.7|gpu 11.6|wait 0.0|alloc 1182 KB|gc 5|draws 1251|setpass 188|shadow 283|tris 6113k|05:58:01
+M|r8 F6 0|clock 284|mean 42.6|worst 114|main 40.3|render 3.0|gpu 11.5|wait 0.0|alloc 1146 KB|gc 5|draws 2134|setpass 191|shadow 502|tris 6043k|05:58:08
+M|r8 F6 180|clock 293|mean 40.1|worst 115|main 37.6|render 2.7|gpu 11.3|wait 0.0|alloc 1125 KB|gc 5|draws 1315|setpass 210|shadow 279|tris 6172k|05:58:18
+M|r8 north 0|clock 303|mean 42.2|worst 114|main 40.3|render 2.5|gpu 10.7|wait 0.0|alloc 1247 KB|gc 5|draws 1773|setpass 151|shadow 469|tris 4172k|05:58:27
+M|r8 north 180|clock 311|mean 43.0|worst 137|main 40.9|render 2.6|gpu 10.9|wait 0.0|alloc 1244 KB|gc 5|draws 1330|setpass 176|shadow 329|tris 3783k|05:58:36
+M|r8 F3 0|clock 322|mean 39.6|worst 117|main 36.8|render 2.8|gpu 9.2|wait 0.0|alloc 1182 KB|gc 5|draws 1830|setpass 189|shadow 546|tris 6511k|05:58:47
+M|r8 F3 180|clock 330|mean 39.2|worst 110|main 37.0|render 2.8|gpu 9.0|wait 0.0|alloc 1152 KB|gc 6|draws 1767|setpass 199|shadow 466|tris 6086k|05:58:56
+M|r8 F5 0|clock 341|mean 38.6|worst 108|main 36.5|render 2.5|gpu 9.8|wait 0.0|alloc 1188 KB|gc 5|draws 1300|setpass 135|shadow 296|tris 3304k|05:59:07
+M|r8 F5 180|clock 349|mean 37.3|worst 108|main 35.8|render 2.7|gpu 8.8|wait 0.0|alloc 966 KB|gc 4|draws 1783|setpass 195|shadow 425|tris 6203k|05:59:16
+C|r9|clock 349|fed 44|objects 12671|bodies 2306 awake 2|colliders 4126|renderers 5076|wood 1136 hot 27 fires 4 burning parts 22|lights 8 with shadows 2|particle systems 36 particles 13883|machines 6|meshes 3426 textures 1053 materials 360|Unity 1146 MB script 197 MB graphics 963 MB
+G|r9|Snow prints #,# 0->2533|seg # 639->2320|look 295->1136|stick 136->674|stick # 136->674|twig # 95->443|twig 95->443|Snow prints sheet #,# 0->94|trees #,# 293->324|shape 287->309
+M|r9 hull 0|clock 367|mean 39.5|worst 113|main 36.3|render 2.8|gpu 9.1|wait 0.0|alloc 1068 KB|gc 5|draws 2224|setpass 192|shadow 513|tris 6124k|05:59:33
+M|r9 hull 180|clock 375|mean 39.4|worst 133|main 37.1|render 2.6|gpu 11.0|wait 0.0|alloc 1087 KB|gc 5|draws 1229|setpass 173|shadow 267|tris 6065k|05:59:42
+M|r9 F6 0|clock 383|mean 44.3|worst 113|main 41.8|render 3.0|gpu 12.3|wait 0.0|alloc 1178 KB|gc 5|draws 2193|setpass 174|shadow 527|tris 6092k|05:59:50
+M|r9 F6 180|clock 391|mean 42.0|worst 113|main 39.4|render 2.7|gpu 11.3|wait 0.0|alloc 1173 KB|gc 5|draws 1318|setpass 200|shadow 283|tris 6119k|05:59:59
+M|r9 north 0|clock 401|mean 41.0|worst 117|main 38.8|render 2.6|gpu 10.2|wait 0.0|alloc 1195 KB|gc 5|draws 1772|setpass 138|shadow 466|tris 4248k|06:00:08
+M|r9 north 180|clock 409|mean 39.7|worst 127|main 37.5|render 2.4|gpu 10.0|wait 0.0|alloc 1135 KB|gc 5|draws 1304|setpass 164|shadow 319|tris 3755k|06:00:17
+M|r9 F3 0|clock 420|mean 38.2|worst 118|main 36.0|render 2.6|gpu 10.3|wait 0.0|alloc 1137 KB|gc 5|draws 1617|setpass 165|shadow 452|tris 5131k|06:00:28
+M|r9 F3 180|clock 429|mean 40.0|worst 111|main 37.9|render 2.5|gpu 10.4|wait 0.0|alloc 1168 KB|gc 5|draws 1627|setpass 183|shadow 415|tris 4699k|06:00:37
+M|r9 F5 0|clock 439|mean 42.7|worst 126|main 40.7|render 2.6|gpu 10.3|wait 0.0|alloc 1243 KB|gc 5|draws 1319|setpass 135|shadow 311|tris 3332k|06:00:48
+M|r9 F5 180|clock 448|mean 36.1|worst 102|main 34.1|render 2.5|gpu 8.6|wait 0.0|alloc 1074 KB|gc 5|draws 1646|setpass 177|shadow 391|tris 4884k|06:00:56
+C|r10|clock 448|fed 49|objects 12675|bodies 2296 awake 0|colliders 4111|renderers 5100|wood 1131 hot 22 fires 4 burning parts 22|lights 7 with shadows 1|particle systems 36 particles 13876|machines 6|meshes 3455 textures 1052 materials 360|Unity 1148 MB script 182 MB graphics 959 MB
+G|r10|Snow prints #,# 0->2562|seg # 639->2310|look 295->1131|stick 136->674|stick # 136->674|twig # 95->443|twig 95->443|Snow prints sheet #,# 0->94|trees #,# 293->324|shape 287->309
+M|r10 hull 0|clock 465|mean 38.9|worst 121|main 36.7|render 2.7|gpu 8.2|wait 0.0|alloc 1058 KB|gc 5|draws 2217|setpass 193|shadow 508|tris 6133k|06:01:14
+M|r10 hull 180|clock 473|mean 40.9|worst 137|main 38.9|render 2.7|gpu 10.7|wait 0.0|alloc 1129 KB|gc 5|draws 1224|setpass 170|shadow 267|tris 6052k|06:01:22
+M|r10 F6 0|clock 481|mean 38.1|worst 109|main 35.5|render 2.9|gpu 8.5|wait 0.0|alloc 1029 KB|gc 4|draws 2194|setpass 172|shadow 541|tris 6096k|06:01:30
+M|r10 F6 180|clock 489|mean 38.2|worst 115|main 35.8|render 2.7|gpu 8.6|wait 0.0|alloc 1056 KB|gc 5|draws 1302|setpass 197|shadow 276|tris 6107k|06:01:38
+M|r10 north 0|clock 498|mean 36.9|worst 104|main 34.0|render 2.5|gpu 10.3|wait 0.0|alloc 1082 KB|gc 5|draws 1725|setpass 131|shadow 451|tris 4246k|06:01:48
+M|r10 north 180|clock 507|mean 40.8|worst 108|main 39.1|render 2.5|gpu 10.4|wait 0.0|alloc 1147 KB|gc 5|draws 1314|setpass 174|shadow 322|tris 3783k|06:01:56
+M|r10 F3 0|clock 517|mean 36.1|worst 110|main 34.0|render 2.4|gpu 7.5|wait 0.0|alloc 1051 KB|gc 5|draws 1442|setpass 128|shadow 389|tris 3773k|06:02:07
+M|r10 F3 180|clock 526|mean 37.1|worst 104|main 34.9|render 2.6|gpu 8.0|wait 0.0|alloc 1055 KB|gc 5|draws 1662|setpass 184|shadow 426|tris 4790k|06:02:16
+M|r10 F5 0|clock 536|mean 40.4|worst 149|main 38.2|render 2.4|gpu 9.3|wait 0.0|alloc 1160 KB|gc 5|draws 1310|setpass 134|shadow 303|tris 3326k|06:02:26
+M|r10 F5 180|clock 544|mean 37.8|worst 114|main 35.3|render 2.6|gpu 10.0|wait 0.0|alloc 1103 KB|gc 5|draws 1695|setpass 191|shadow 405|tris 4996k|06:02:35
+C|r11|clock 544|fed 54|objects 12818|bodies 2298 awake 2|colliders 4113|renderers 5242|wood 1131 hot 22 fires 3 burning parts 24|lights 7 with shadows 1|particle systems 33 particles 13922|machines 6|meshes 3598 textures 1052 materials 360|Unity 1154 MB script 192 MB graphics 961 MB
+G|r11|Snow prints #,# 0->2705|seg # 639->2310|look 295->1131|stick 136->675|stick # 136->675|twig # 95->443|twig 95->443|Snow prints sheet #,# 0->94|trees #,# 293->324|shape 287->309
+M|r11 hull 0|clock 562|mean 37.5|worst 113|main 35.1|render 3.0|gpu 7.9|wait 0.0|alloc 1028 KB|gc 5|draws 2236|setpass 206|shadow 526|tris 6275k|06:02:52
+M|r11 hull 180|clock 570|mean 41.7|worst 136|main 39.2|render 2.7|gpu 10.5|wait 0.0|alloc 1144 KB|gc 5|draws 1260|setpass 192|shadow 289|tris 6069k|06:03:01
+M|r11 F6 0|clock 578|mean 38.5|worst 118|main 36.2|render 2.9|gpu 9.2|wait 0.0|alloc 1048 KB|gc 4|draws 2241|setpass 183|shadow 579|tris 6239k|06:03:09
+M|r11 F6 180|clock 586|mean 36.9|worst 142|main 35.2|render 2.7|gpu 8.5|wait 0.0|alloc 879 KB|gc 5|draws 1325|setpass 220|shadow 286|tris 6195k|06:03:18
+M|r11 north 0|clock 595|mean 37.6|worst 104|main 35.5|render 2.5|gpu 10.0|wait 0.0|alloc 1103 KB|gc 5|draws 1737|setpass 135|shadow 458|tris 4271k|06:03:27
+M|r11 north 180|clock 604|mean 39.6|worst 117|main 37.5|render 2.5|gpu 9.9|wait 0.0|alloc 1123 KB|gc 5|draws 1349|setpass 182|shadow 333|tris 3877k|06:03:36
+M|r11 F3 0|clock 615|mean 37.3|worst 98|main 35.3|render 2.5|gpu 10.1|wait 0.0|alloc 1095 KB|gc 6|draws 1453|setpass 137|shadow 394|tris 3775k|06:03:46
+M|r11 F3 180|clock 623|mean 38.9|worst 106|main 36.7|render 2.5|gpu 9.5|wait 0.0|alloc 1100 KB|gc 5|draws 1632|setpass 189|shadow 417|tris 4875k|06:03:56
+M|r11 F5 0|clock 634|mean 40.6|worst 139|main 38.6|render 2.5|gpu 9.8|wait 0.0|alloc 1191 KB|gc 5|draws 1336|setpass 134|shadow 325|tris 3330k|06:04:07
+M|r11 F5 180|clock 642|mean 39.8|worst 108|main 37.7|render 2.5|gpu 9.6|wait 0.0|alloc 1139 KB|gc 5|draws 1721|setpass 184|shadow 424|tris 5071k|06:04:15
+C|r12|clock 642|fed 59|objects 12895|bodies 2294 awake 0|colliders 4108|renderers 5321|wood 1130 hot 20 fires 3 burning parts 22|lights 6 with shadows 1|particle systems 33 particles 13877|machines 6|meshes 3680 textures 1052 materials 360|Unity 1159 MB script 197 MB graphics 964 MB
+G|r12|Snow prints #,# 0->2785|seg # 639->2308|look 295->1130|stick 136->674|stick # 136->674|twig 95->443|twig # 95->443|Snow prints sheet #,# 0->96|trees #,# 293->324|shape 287->309
+M|r12 hull 0|clock 660|mean 40.6|worst 117|main 38.2|render 2.9|gpu 8.0|wait 0.0|alloc 1093 KB|gc 5|draws 2260|setpass 196|shadow 539|tris 6374k|06:04:33
+M|r12 hull 180|clock 669|mean 42.9|worst 116|main 41.0|render 2.8|gpu 10.8|wait 0.0|alloc 1174 KB|gc 5|draws 1233|setpass 173|shadow 271|tris 6091k|06:04:42
+M|r12 F6 0|clock 676|mean 39.8|worst 110|main 37.3|render 2.9|gpu 8.6|wait 0.0|alloc 1066 KB|gc 5|draws 2174|setpass 176|shadow 523|tris 6351k|06:04:50
+M|r12 F6 180|clock 685|mean 40.0|worst 141|main 37.4|render 2.7|gpu 9.0|wait 0.0|alloc 1105 KB|gc 5|draws 1341|setpass 215|shadow 293|tris 6272k|06:04:59
+M|r12 north 0|clock 694|mean 39.4|worst 97|main 37.0|render 2.5|gpu 10.1|wait 0.0|alloc 1142 KB|gc 6|draws 1725|setpass 131|shadow 453|tris 4282k|06:05:08
+M|r12 north 180|clock 702|mean 37.9|worst 111|main 35.8|render 2.5|gpu 10.0|wait 0.0|alloc 1084 KB|gc 5|draws 1406|setpass 171|shadow 359|tris 3967k|06:05:17
+M|r12 F3 0|clock 713|mean 34.9|worst 104|main 33.0|render 2.5|gpu 9.4|wait 0.0|alloc 1021 KB|gc 5|draws 1440|setpass 126|shadow 386|tris 3778k|06:05:27
+M|r12 F3 180|clock 721|mean 35.8|worst 108|main 33.6|render 2.5|gpu 8.0|wait 0.0|alloc 1026 KB|gc 5|draws 1638|setpass 177|shadow 423|tris 4972k|06:05:36
+M|r12 F5 0|clock 732|mean 36.6|worst 122|main 34.5|render 2.3|gpu 9.2|wait 0.0|alloc 1077 KB|gc 5|draws 1295|setpass 123|shadow 295|tris 3324k|06:05:47
+M|r12 F5 180|clock 740|mean 37.6|worst 107|main 35.3|render 2.6|gpu 10.4|wait 0.0|alloc 1079 KB|gc 5|draws 1736|setpass 180|shadow 425|tris 5176k|06:05:55
+C|r13|clock 740|fed 64|objects 13096|bodies 2298 awake 0|colliders 4114|renderers 5512|wood 1132 hot 22 fires 3 burning parts 20|lights 6 with shadows 1|particle systems 33 particles 13956|machines 6|meshes 3871 textures 1052 materials 360|Unity 1166 MB script 198 MB graphics 1030 MB
+G|r13|Snow prints #,# 0->2970|seg # 639->2312|look 295->1132|stick 136->676|stick # 136->676|twig # 95->443|twig 95->443|Snow prints sheet #,# 0->102|trees #,# 293->324|shape 287->309
+M|r13 hull 0|clock 757|mean 38.7|worst 113|main 36.4|render 2.9|gpu 8.4|wait 0.0|alloc 1060 KB|gc 5|draws 2285|setpass 210|shadow 561|tris 6484k|06:06:13
+M|r13 hull 180|clock 766|mean 38.6|worst 110|main 36.5|render 2.7|gpu 10.6|wait 0.0|alloc 1072 KB|gc 5|draws 1246|setpass 190|shadow 283|tris 6106k|06:06:21
+M|r13 F6 0|clock 773|mean 39.2|worst 109|main 36.9|render 3.0|gpu 8.6|wait 0.0|alloc 1054 KB|gc 4|draws 2253|setpass 187|shadow 582|tris 6501k|06:06:29
+M|r13 F6 180|clock 782|mean 37.6|worst 113|main 36.0|render 2.8|gpu 10.3|wait 0.0|alloc 899 KB|gc 5|draws 1342|setpass 213|shadow 298|tris 6336k|06:06:38
+M|r13 north 0|clock 791|mean 38.1|worst 101|main 36.1|render 2.6|gpu 9.6|wait 0.0|alloc 1124 KB|gc 5|draws 1800|setpass 145|shadow 486|tris 4344k|06:06:47
+M|r13 north 180|clock 799|mean 37.7|worst 102|main 35.4|render 2.5|gpu 9.1|wait 0.0|alloc 1081 KB|gc 5|draws 1381|setpass 173|shadow 351|tris 4009k|06:06:56
+M|r13 F3 0|clock 810|mean 38.1|worst 103|main 36.1|render 2.5|gpu 10.3|wait 0.0|alloc 1121 KB|gc 5|draws 1454|setpass 138|shadow 394|tris 3791k|06:07:06
+M|r13 F3 180|clock 818|mean 35.1|worst 112|main 32.9|render 2.6|gpu 8.2|wait 0.0|alloc 1012 KB|gc 5|draws 1657|setpass 175|shadow 430|tris 5036k|06:07:15
+M|r13 F5 0|clock 829|mean 42.6|worst 120|main 40.5|render 2.5|gpu 10.5|wait 0.0|alloc 1255 KB|gc 5|draws 1344|setpass 134|shadow 329|tris 3332k|06:07:26
+M|r13 F5 180|clock 837|mean 35.5|worst 123|main 33.3|render 2.5|gpu 8.2|wait 0.0|alloc 1049 KB|gc 5|draws 1677|setpass 175|shadow 405|tris 5221k|06:07:35
+C|r14|clock 837|fed 68|objects 13159|bodies 2296 awake 2|colliders 4110|renderers 5585|wood 1130 hot 21 fires 3 burning parts 22|lights 7 with shadows 1|particle systems 33 particles 13918|machines 6|meshes 3944 textures 1052 materials 360|Unity 1170 MB script 201 MB graphics 1030 MB
+G|r14|Snow prints #,# 0->3042|seg # 639->2308|look 295->1130|stick 136->674|stick # 136->674|twig # 95->443|twig 95->443|Snow prints sheet #,# 0->103|trees #,# 293->324|shape 287->309
+M|r14 hull 0|clock 855|mean 37.8|worst 102|main 35.5|render 2.9|gpu 7.8|wait 0.0|alloc 1032 KB|gc 5|draws 2228|setpass 190|shadow 523|tris 6522k|06:07:52
+M|r14 hull 180|clock 863|mean 42.8|worst 124|main 40.1|render 2.7|gpu 11.3|wait 0.0|alloc 1193 KB|gc 5|draws 1230|setpass 173|shadow 268|tris 6104k|06:08:01
+M|r14 F6 0|clock 871|mean 39.2|worst 116|main 36.9|render 2.9|gpu 8.6|wait 0.0|alloc 1050 KB|gc 5|draws 2197|setpass 177|shadow 543|tris 6505k|06:08:08
+M|r14 F6 180|clock 879|mean 36.8|worst 109|main 34.5|render 2.8|gpu 9.3|wait 0.0|alloc 1035 KB|gc 5|draws 1341|setpass 200|shadow 296|tris 6341k|06:08:17
+M|r14 north 0|clock 888|mean 38.0|worst 169|main 35.8|render 2.5|gpu 10.0|wait 0.0|alloc 1107 KB|gc 5|draws 1726|setpass 130|shadow 453|tris 4350k|06:08:27
+M|r14 north 180|clock 897|mean 36.9|worst 168|main 34.9|render 2.5|gpu 10.0|wait 0.0|alloc 1047 KB|gc 5|draws 1359|setpass 172|shadow 343|tris 4013k|06:08:36
+M|r14 F3 0|clock 908|mean 39.3|worst 173|main 35.3|render 2.4|gpu 9.4|wait 0.0|alloc 1121 KB|gc 5|draws 1442|setpass 128|shadow 389|tris 3787k|06:08:46
+  LONG 201 ms at clock 909, frame 32361, profiler False
+M|r14 F3 180|clock 916|mean 40.7|worst 187|main 38.5|render 2.6|gpu 8.7|wait 0.0|alloc 1128 KB|gc 5|draws 1707|setpass 179|shadow 446|tris 5070k|06:08:55
+M|r14 F5 0|clock 927|mean 41.5|worst 154|main 39.7|render 2.4|gpu 10.0|wait 0.0|alloc 1205 KB|gc 5|draws 1324|setpass 134|shadow 317|tris 3327k|06:09:06
+M|r14 F5 180|clock 935|mean 35.0|worst 162|main 32.7|render 2.6|gpu 8.2|wait 0.0|alloc 1028 KB|gc 5|draws 1713|setpass 192|shadow 416|tris 5261k|06:09:14
+C|r15|clock 935|fed 73|objects 13188|bodies 2292 awake 0|colliders 4105|renderers 5618|wood 1129 hot 20 fires 3 burning parts 22|lights 7 with shadows 1|particle systems 33 particles 13847|machines 6|meshes 3978 textures 1052 materials 360|Unity 1173 MB script 193 MB graphics 1033 MB
+G|r15|Snow prints #,# 0->3076|seg # 639->2306|look 295->1129|stick 136->673|stick # 136->673|twig # 95->443|twig 95->443|Snow prints sheet #,# 0->103|trees #,# 293->324|shape 287->309
+M|r15 hull 0|clock 952|mean 39.6|worst 161|main 37.1|render 3.0|gpu 9.2|wait 0.0|alloc 1085 KB|gc 5|draws 2277|setpass 206|shadow 551|tris 6566k|06:09:32
+M|r15 hull 180|clock 961|mean 38.0|worst 172|main 35.6|render 2.7|gpu 9.9|wait 0.0|alloc 1060 KB|gc 5|draws 1248|setpass 192|shadow 283|tris 6106k|06:09:41
+M|r15 F6 0|clock 969|mean 38.7|worst 179|main 36.5|render 2.9|gpu 7.8|wait 0.0|alloc 1052 KB|gc 4|draws 2215|setpass 184|shadow 559|tris 6543k|06:09:49
+M|r15 F6 180|clock 977|mean 39.5|worst 165|main 37.0|render 2.7|gpu 7.4|wait 0.0|alloc 1102 KB|gc 5|draws 1325|setpass 212|shadow 286|tris 6336k|06:09:57
+M|r15 north 0|clock 986|mean 37.5|worst 173|main 35.2|render 2.6|gpu 9.5|wait 0.0|alloc 1104 KB|gc 5|draws 1773|setpass 145|shadow 478|tris 4383k|06:10:07
+  LONG 226 ms at clock 988, frame 34268, profiler True
+M|r15 north 180|clock 995|mean 37.1|worst 156|main 35.0|render 2.5|gpu 9.7|wait 0.0|alloc 1085 KB|gc 5|draws 1371|setpass 180|shadow 348|tris 4031k|06:10:15
+M|r15 F3 0|clock 1005|mean 38.5|worst 159|main 36.3|render 2.4|gpu 9.8|wait 0.0|alloc 1131 KB|gc 6|draws 1481|setpass 135|shadow 418|tris 3809k|06:10:26
+  LONG 208 ms at clock 1006, frame 34729, profiler True
+M|r15 F3 180|clock 1014|mean 39.8|worst 166|main 37.3|render 2.6|gpu 10.6|wait 0.0|alloc 1121 KB|gc 5|draws 1682|setpass 186|shadow 439|tris 5101k|06:10:35
+M|r15 F5 0|clock 1024|mean 43.1|worst 158|main 40.8|render 2.5|gpu 9.7|wait 0.0|alloc 1244 KB|gc 5|draws 1305|setpass 136|shadow 296|tris 3318k|06:10:46
+M|r15 F5 180|clock 1033|mean 37.8|worst 158|main 35.6|render 2.5|gpu 9.1|wait 0.0|alloc 1102 KB|gc 5|draws 1682|setpass 182|shadow 407|tris 5279k|06:10:55
+C|r16|clock 1033|fed 78|objects 13210|bodies 2294 awake 1|colliders 4108|renderers 5634|wood 1130 hot 21 fires 3 burning parts 20|lights 7 with shadows 1|particle systems 33 particles 13886|machines 6|meshes 3995 textures 1052 materials 360|Unity 1176 MB script 203 MB graphics 1031 MB
+G|r16|Snow prints #,# 0->3093|seg # 639->2308|look 295->1130|stick 136->674|stick # 136->674|twig # 95->443|twig 95->443|Snow prints sheet #,# 0->103|trees #,# 293->324|shape 287->309
+  LONG 204 ms at clock 1035, frame 35387, profiler False
+M|off hull nothing|clock 1052|mean 40.5|worst 190|main 36.4|render 2.7|gpu 10.5|wait 0.0|alloc 1123 KB|gc 5|draws 1253|setpass 193|shadow 285|tris 6102k|06:11:14
+M|off hull particle drawing (32)|clock 1057|mean 38.6|worst 153|main 36.4|render 2.7|gpu 10.4|wait 0.0|alloc 1083 KB|gc 5|draws 1244|setpass 178|shadow 283|tris 6085k|06:11:19
+M|off hull crash model drawing (303)|clock 1063|mean 41.8|worst 178|main 39.3|render 2.7|gpu 10.2|wait 0.0|alloc 1489 KB|gc 7|draws 1016|setpass 179|shadow 187|tris 5791k|06:11:25
+M|off hull lamps|clock 1069|mean 41.3|worst 191|main 39.5|render 2.7|gpu 11.2|wait 0.0|alloc 1473 KB|gc 6|draws 1263|setpass 192|shadow 295|tris 6106k|06:11:31
+M|off hull HUD|clock 1074|mean 41.6|worst 173|main 39.2|render 2.7|gpu 10.3|wait 0.0|alloc 1475 KB|gc 6|draws 1275|setpass 191|shadow 305|tris 6105k|06:11:36
+M|off hull nothing again|clock 1079|mean 44.1|worst 182|main 41.8|render 2.7|gpu 11.6|wait 0.0|alloc 1530 KB|gc 6|draws 1280|setpass 189|shadow 302|tris 6105k|06:11:41
+M|off F3 nothing|clock 1099|mean 39.8|worst 176|main 37.8|render 2.5|gpu 8.6|wait 0.0|alloc 1332 KB|gc 6|draws 1699|setpass 184|shadow 441|tris 5124k|06:12:02
+M|off F3 particle drawing (32)|clock 1105|mean 39.0|worst 185|main 36.7|render 2.5|gpu 10.3|wait 0.0|alloc 1317 KB|gc 6|draws 1674|setpass 168|shadow 439|tris 5111k|06:12:07
+M|off F3 crash model drawing (303)|clock 1111|mean 39.8|worst 176|main 38.1|render 2.5|gpu 10.1|wait 0.0|alloc 1331 KB|gc 6|draws 1263|setpass 181|shadow 285|tris 4871k|06:12:13
+M|off F3 lamps|clock 1116|mean 37.6|worst 167|main 35.6|render 2.8|gpu 8.6|wait 0.0|alloc 1283 KB|gc 6|draws 1695|setpass 193|shadow 440|tris 5128k|06:12:19
+M|off F3 HUD|clock 1122|mean 36.6|worst 190|main 34.9|render 2.5|gpu 8.2|wait 0.0|alloc 1260 KB|gc 6|draws 1656|setpass 185|shadow 426|tris 5126k|06:12:24
+M|off F3 nothing again|clock 1127|mean 39.2|worst 167|main 36.9|render 2.5|gpu 9.2|wait 0.0|alloc 1326 KB|gc 6|draws 1663|setpass 183|shadow 429|tris 5125k|06:12:29
