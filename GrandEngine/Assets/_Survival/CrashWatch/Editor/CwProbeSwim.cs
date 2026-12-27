@@ -99,7 +99,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             pw0 = set.patrolAfterWakeS; pa0 = set.patrolAfterAxeS; r.S.patrolAfterWakeS = r.S.patrolAfterAxeS = 1e7f; Say("  FORCED: no patrol comes in this run (one killed him in the water in run a3)");
             var ws = WaterSettings.Live; Say($"  the numbers (WaterSettings): knee {ws.knee}, swim from {ws.swimFrom}, stand from {ws.standFrom} of his height {T.Player.Settings.height} m; {ws.swimMs} m/s; out: {ws.outReachM} m near, {ws.outHighM} m high, {ws.outHoldS} s");
             O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Say("  FORCED: the clock at 12:00; FORCED: every start place; FORCED: warmth back to 100 at every start (never held); FORCED: 30 frames a game second, so all seconds here are game time; health is never held");
-            Time.captureFramerate = 30; yield return Seconds(1f); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
+            Time.captureFramerate = 30; yield return Seconds(1f); Pump32(true); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             var cam = T.Camera; var pl = T.Player.transform; var sp = r.SpawnAt; var sl = CrashWatchSleepers.Made[0].transform.position;
 
             // ===== 1. the straight line =====
@@ -128,7 +128,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 bool died = cb30.Health <= 0f; bool over = !died && DrySw(pl.position) && Vector3.Dot(Flat(pl.position - sp), line) > outM - 1f;
                 Say($"  1: {Time.time - t0:0.0} s; he is at ({pl.position.x:0.0}, {pl.position.y:0.00}, {pl.position.z:0.0}); {SeenSw()}; health {h0:0} -> {cb30.Health:0}, warmth 100 -> {cb30.Warmth:0}; way out '{act.OutNote}'");
                 Check22(over, "1: he crosses the lake on the straight line with W and stands on the far side"); Check22(underSw == 0, "1: his head is never under water"); Check22(camUnderSw == 0, "1: the camera is never under water");
-                if (died) { ViewSw("1_line_dead", "where he froze on the straight line"); Say($"  1: he DIED there, on the way over; the rest of the gate is not run"); watchSw = false; GateInput.End(); Say($"RESULT cwSwim seed {T.Seed}{(SwimOff ? " swimming OFF" : "")}: {Mathf.Max(1, fails22)} RED"); Done(1); yield break; }
+                if (died) { ViewSw("1_line_dead", "where he froze on the straight line"); Say($"  1: he DIED there, on the way over; the rest of the gate is not run"); watchSw = false; GateInput.End(); Pump32(false); Say($"RESULT cwSwim seed {T.Seed}{(SwimOff ? " swimming OFF" : "")}: {Mathf.Max(1, fails22)} RED"); Done(1); yield break; }
                 ViewSw("1_line_end", "the game's own camera at the end of the straight line");
             }
 
@@ -215,7 +215,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return PutSw(cam, deepAt, line); yield return Seconds(1f); var gun = CrashWatchPatrol.I.Gun; int mag = gun.InMag; GateInput.Mouse(true); yield return Seconds(0.3f); GateInput.Mouse(false); yield return Seconds(0.3f);
             Say($"  3: put into {deep:0.0} m of water: {FeetSw()}, feet {GSw.WaterDepth(pl.position.x, pl.position.z) - (pl.position.y - GSw.GroundHeight(pl.position.x, pl.position.z)):0.00} m under the surface; the rifle {mag} -> {gun.InMag}");
             Check22(SwimOff || T.Player.Swimming, "3: put on the bed, he comes up and swims"); Check22(gun.InMag < mag, "3: the rifle fires as before (step A leaves it)");
-            watchSw = false; GateInput.End(); Say($"  the gate's own: W pressed again {keyLost} times (it had not arrived)"); Say($"RESULT cwSwim seed {T.Seed}{(SwimOff ? " swimming OFF" : "")}: {(fails22 == 0 ? "PASS" : fails22 + " RED")}"); Done(fails22 == 0 ? 0 : 1);
+            watchSw = false; GateInput.End(); Pump32(false); Say($"  the gate's own: W pressed again {keyLost} times (it had not arrived)"); Say($"RESULT cwSwim seed {T.Seed}{(SwimOff ? " swimming OFF" : "")}: {(fails22 == 0 ? "PASS" : fails22 + " RED")}"); Done(fails22 == 0 ? 0 : 1);
         }
     }
 }

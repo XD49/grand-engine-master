@@ -178,7 +178,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             int run = (int)ArgF(System.Environment.GetCommandLineArgs(), "-cwRun", 0f);
             Ice30(); Say($"RESULT cw30 seed {T.Seed}{(run > 0 ? $" run {run}" : "")}: {how}{(detail.Length > 0 ? " (" + detail + ")" : "")}; {fails22} FAILED; stuck {stuck30} times; walked {walked30:0} m");
             System.IO.File.AppendAllText(outDir + "../../sleeper1/walk_runs.txt", $"{System.DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)} | seed {T.Seed} run {run} | {how} | {detail} | red lines {fails22} | stuck {stuck30} | walked {walked30:0} m\n");
-            GateInput.End(); Done(fails22 > 0 ? 1 : 0);
+            GateInput.End(); Pump32(false); Done(fails22 > 0 ? 1 : 0);
         }
         // he is dying: wait for the wake, write the death, end the run
         static IEnumerator Died30(SwarmSleeper sl, LoopInventory inv, bool carried)
@@ -216,7 +216,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             float hour = ArgF(System.Environment.GetCommandLineArgs(), "-cwHour", 12f);
             if (!night) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, hour)); dayForced = $"FORCED: the clock set to {hour:00}:00 (the first night is not in this gate). "; Say($"  FORCED: the clock set from 20:00 to {hour:00}:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate"); }
             Time.captureFramerate = 30; yield return Seconds(2f);
-            GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
+            Pump32(true); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             Say($"  after the gate's click: cursor {Cursor.lockState}, taken {GE.Survival.Core.CursorGate.Locked}, batch {Application.isBatchMode}");
             Say($"  he wakes {Flat(pl.position - sp).magnitude:0.0} m from the wake spot; it is {O.Clock.Face}; warmth {cb30.Warmth:0}, health {cb30.Health:0}; the rifle {gun.InMag} + {gun.RifleMags} magazines; the pack holds {inv.Inv.Total} things, {inv.Inv.CountOf(LoopInventory.Match)} matches");
             Say($"  sleeper {pick + 1} is {Flat(sl.transform.position - sp).magnitude:0} m from the crash ({sl.transform.position.x - sp.x:0} east, {sl.transform.position.z - sp.z:0} north), {(spot0.Easy ? "easy" : "not easy")}");

@@ -78,12 +78,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             pw0 = set.patrolAfterWakeS; pa0 = set.patrolAfterAxeS; r.S.patrolAfterWakeS = r.S.patrolAfterAxeS = 1e7f; var ws = WaterSettings.Live;
             Say($"  the numbers (WaterSettings): warns under {ws.iceWarnCm} cm, breaks under {ws.iceBreakCm} cm after {ws.iceBreakS} s, hole {ws.iceHoleM} m, a creak every {ws.iceCreakS} s");
             O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Say("  FORCED: 12:00, every start place, warmth 100 at every start, no patrol, 30 frames a game second (all seconds are game time); health is never held");
-            Time.captureFramerate = 30; yield return Seconds(1f); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
+            Time.captureFramerate = 30; yield return Seconds(1f); Pump32(true); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             var cam = T.Camera; var pl = T.Player.transform; var mid = T.Seed == 2 ? new Vector3(-106f, 0f, 12f) : new Vector3(23f, 0f, 52f);
             yield return PutSw(cam, mid, Vector3.forward); yield return Seconds(2f); watchSw = false; var ps = PlacesIc(mid, 45f, 6);
             Say($"  places: {ps.Count} straight ways of thinning ice into deep water within 45 m of ({mid.x:0}, {mid.z:0})"); foreach (var a in ps) Say($"     from ({a.From.x:0.0}, {a.From.z:0.0}) {CmIc(a.From):0.0} cm, warns after {a.WarnM:0.0} m, breaks after {a.ThinM:0.0} m, open after {a.OpenM:0.0} m");
             foreach (var a in ps) { EdgeIc(a.From, a.Way, a.OpenM, out float ca, out float dr); Say($"     edge from ({a.From.x:0.0}, {a.From.z:0.0}): carries him to {ca:0.00} m, drawn to {dr:0.00} m: {(ca - dr) * 100f:0} cm carried past the drawn ice"); }
-            Check22(ps.Count >= 5, "five places of their own"); if (ps.Count < 5) { watchSw = false; GateInput.End(); Say($"RESULT cwIce seed {T.Seed}: {fails22} RED"); Done(1); yield break; }
+            Check22(ps.Count >= 5, "five places of their own"); if (ps.Count < 5) { watchSw = false; GateInput.End(); Pump32(false); Say($"RESULT cwIce seed {T.Seed}: {fails22} RED"); Done(1); yield break; }
 
             // ===== 1. he walks out and stops at the crack =====
             {
@@ -120,7 +120,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 ws.thinIce = false; var a = ps[4]; var at = a.From + a.Way * ((a.ThinM + a.OpenM) * 0.5f); yield return PutSw(cam, at, a.Way); int c0 = ti.Creaks, k0 = ti.Cracks, b0 = ti.Breaks; yield return Seconds(4f);
                 Say($"  5: FORCED: thinIce off: 4 s on {CmIc(pl.position):0.0} cm; {SeenIc(ti, c0, k0, b0)}"); Check22(CmIc(pl.position) > 0f && CmIc(pl.position) < ws.iceBreakCm && ti.Creaks == c0 && ti.Cracks == k0 && ti.Breaks == b0, "5: switched off, thin ice holds as before"); ws.thinIce = true;
             }
-            watchSw = false; GateInput.End(); Say($"  the gate's own: W pressed again {keyLost} times"); Say($"RESULT cwIce seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " RED")}"); Done(fails22 == 0 ? 0 : 1);
+            watchSw = false; GateInput.End(); Pump32(false); Say($"  the gate's own: W pressed again {keyLost} times"); Say($"RESULT cwIce seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " RED")}"); Done(fails22 == 0 ? 0 : 1);
         }
     }
 }
