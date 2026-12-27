@@ -1,4 +1,6 @@
-**Answer: the gate's bot is at fault, not the game and not batch without graphics.** cw40 stands him 1.2 m beside the lying tree. AXE-MIX-1 cut the axe's lying-wood reach to 1.3 m from his chest, so his chest is 1.35–1.67 m from the stem on every try: outside the reach. The game then does what AXE-MIX-1 round 3 asks: no target, no guide, and no swing. Stood 0.55 m from the stem, the same bot cuts the same tree at e0e19ed41 in batch `-nographics`. The mend is one line of gate code; the game needs none.
+**Part 2 answer: step 6 is also the bot, as a knock-on of the new stand, not the game.** At the close stand the bot's crosshair often fell off the 1.0 m mark. The axe cuts where the crosshair sets the ring (`WoodAxe.cs:220`, `Snap`), so cuts came off at 0.3–0.7 m. The 4 m trunk ran out, and he had to fell a second tree 102 m away. That long walk back, in the cold, is what failed step 6. With the gate mended (stand along the trunk, aim until the crosshair is on the mark), cw40 clothes is **green twice at e0e19ed41**: seed 1, runs 1 and 2, CLOTHES ON, 0 failed. **A player can build the bench at e0e19ed41 with normal keys: yes.** Nothing in the game refused or blocked him on the normal path.
+
+**Part 1 answer:** the gate's bot is at fault, not the game and not batch without graphics. cw40 stands him 1.2 m beside the lying tree. AXE-MIX-1 cut the axe's lying-wood reach to 1.3 m from his chest, so his chest is 1.35–1.67 m from the stem on every try: outside the reach. The game then does what AXE-MIX-1 round 3 asks: no target, no guide, and no swing. Stood 0.55 m from the stem, the same bot cuts the same tree at e0e19ed41 in batch `-nographics`. The mend is gate code only; the game needs none.
 
 AXE-CUT-1, Office Coder, 2026-12-27. Branch `office/axe-cut-1` from e0e19ed41. Only gate logging and one gate switch were changed; no game file was touched. All runs: cw40, clothes, seed 1, run 1, batch `-nographics`, Unity 6000.6.10f1, one Unity at a time.
 
@@ -46,7 +48,7 @@ Its cut step is the same code. It also stands at `mark + perp * ±1.2 m` (`CwPro
 
 ## The mend (gate only, for home)
 
-In cw40 step 5b, change the stand from `±1.2f` to `±0.55f` and the arrive tolerance from 0.35 to 0.15 m, so his chest is inside `axe.pieceReach`. That is exactly what `-cwCutNear` does in this branch's commit. If home wants it to follow future reach changes, the stand can be taken from `axe.pieceReach` instead of a fixed number. This repeats the AXE-MIX-1 round-4 fix home already made to the old Loop gate (0f1b95144: "stands him inside the new reach, gate only"); cw40 was missed then. **No game change is proposed**, so there is no red-before / green-after game commit.
+In cw40 step 5b, change the stand from `±1.2f` to `±0.55f` and the arrive tolerance from 0.35 to 0.15 m, so his chest is inside `axe.pieceReach`. That is what `-cwCutNear` did in the part-1 commit. Part 2 found that this alone is not enough: see part 2 for the final mend. If home wants it to follow future reach changes, the stand can be taken from `axe.pieceReach` instead of a fixed number. This repeats the AXE-MIX-1 round-4 fix home already made to the old Loop gate (0f1b95144: "stands him inside the new reach, gate only"); cw40 was missed then. **No game change is proposed**, so there is no red-before / green-after game commit.
 
 ## Left open (not part of this job)
 
@@ -59,4 +61,56 @@ In cw40 step 5b, change the stand from `±1.2f` to `±0.55f` and the arrive tole
 - Full logs are local only (`GE-axe-office/proof-logs/`, `GE-axeold-office/proof-logs/`).
 - Gate code: `GrandEngine/Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs`:
   - an `AXECUT try N` line before and after each cut try
-  - the `-cwCutNear` switch (default off, so the gate runs as before without it)
+  - the close stand, first behind `-cwCutNear`. Since part 2 it is the default and `-cwCutFar` gives the old stand (see part 2)
+
+---
+
+# Part 2: why cw40 failed at step 6 (the bench)
+
+All runs: cw40, clothes, seed 1, batch `-nographics`, at e0e19ed41 unless named otherwise.
+
+## 1. The runs side by side
+
+| Run | Cut step (5) | Second tree? | Trips (pieces each) | Carrying | Stucks | Result |
+|---|---|---|---|---|---|---|
+| 778586049, old gate | 3 cuts, 17 s, all 1.0 m | no | 4 (1 each) | 86 s | 1, at the crash site while searching for cloth | **green** |
+| e0e19ed41, 0.55 m beside (`-cwCutNear`, part 1) | 6 cuts, 131 s; cuts 3 and 4 took only short ends (2.0 → 1.7 → 1.3 m) | **yes, 102 m from the bench** | 4 (1, 1, 1, 0) | 343 s, out of time at 3 of 4 | 1, on the way back from the far tree | red at 6 |
+| e0e19ed41, first mend, run 1 (along the trunk, re-aim only) | cut 1 snapped to 0.7 m (crosshair stayed 0.80 m along after 5 re-aims) | yes, 102 m | 4 (1, 1, 1, 0) | out of time at 3 of 4 | 1 | red at 6 |
+| e0e19ed41, first mend, run 2 | the same cut 1 | yes, 102 m | 3, then dead | — | 3, all on the way back from the far tree | DEAD (froze) |
+| **e0e19ed41, final mend, run 1** | 3 cuts, 47 s, all 1.0 m | no | 4 (1 each) | 170 s total for step 6 | 1, the same crash-site stuck as at 778586049 | **green** |
+| **e0e19ed41, final mend, run 2** | 3 cuts, 47 s, all 1.0 m | no | 4 (1 each) | 138 s total for step 6 | 0 | **green** |
+
+So the longer walk is the cause, not a side issue. Every red run felled a second tree 102 m away and carried from there. Every run that cut the 4 m trunk into four 1.0 m lengths built the bench. (Lines: `step6_*.txt`, `cut_lines_*.txt`.)
+
+## 2. One piece per trip
+
+**It is not new, and it is not a refusal.** 778586049 also carries 1 piece per trip, 4 trips, and passes. The bot's carry loop takes a piece into his arms with F, walks, and sets it on the bench (`CwProbeClothes.cs`, step 6 loop). It does not try a second piece while his arms hold one. There is no refusing line to name, and nothing to compare between the two commits. Whether a player can carry two at once was not tested, because the gate never asks for it.
+
+## 3. The stuck
+
+- Every stuck in step 6 happened on the walk back from the **far tree**, at about (22–24, −130 to −136), 10–15 m short of the bench, with a log in his arms. The near run had 1 there. First-mend run 2 had 3 there, then froze before reaching the bench.
+- The "touching" list includes `Hold (hosted)/log` and `Hold (hosted)/body keep-out`. Those are **his own carried log's colliders**. The gate's probe is a 0.75 m capsule, so they are listed on every stuck while he carries. They show he was carrying, not that the log blocked him. The ground rise ahead was small (0.00–0.16 m over 2 m).
+- The gate calls it stuck when W is held and he moves less than 0.3 m in 3 s. It then jumps and steps 60° aside. In the near run he got free after one such move. In first-mend run 2 it took three, and the delay let the cold win.
+- **778586049 never walks this path**: it needs no second tree. So the two commits cannot be compared there, and this is **not** a regression proved against 778586049.
+- **A spot to check by hand:** a player who has to fetch wood from that far tree may snag at about (23, −133) with a log in his arms. With the trunk cut right, the normal bench path never goes there; the two green runs had 0 and 1 stucks, and the 1 was the old crash-site stuck.
+
+## 4. Narrowing down by joins
+
+Not needed. The difference is in how the bot cut (crosshair off the mark), and that shows run to run, not join to join. With the cuts right, e0e19ed41 builds the bench as fast as 778586049 did.
+
+## Why the crosshair missed, and the mend (gate only)
+
+- The cut length comes from where the crosshair lies along the stem (`WoodAxe.Snap`, `WoodAxe.cs:215-221`). It snaps to the nearest offered length (0.33, 0.7, 1.4 or 2.5 m, plus the ghost's 1.0 m).
+- Stood 0.55 m beside the mark, the bot's single look often ended past the stem on the ground, 1.0–1.6 m from the mark. So the ring snapped to a short length.
+- The camera's dig pitch cap (`Dig2Rig.cs:214`) was **off** in these runs (999 in the log), so it is not the cause.
+- The mend in `CwProbeClothes.cs` step 5b, which is now the default (`-cwCutFar` gives the old 1.2 m stand):
+  1. He stands 0.55 m beside the stem and 0.7 m past the mark along it.
+  2. He reads the crosshair's place along the stem (`WoodAxe.AlongM`) and re-aims until it is within 0.12 m of the mark (up to 5 times).
+  3. If it still can't reach, he steps 0.4 m further along and aims again (up to 2 times).
+  4. Each try logs where the crosshair lies along the stem, the re-aims, the camera pitch and the cap.
+- This is what a player does by watching the ring. In both green runs only try 1 needed the extra step.
+
+## Left open
+
+- Coat-only (`-cwClothes 0`) was not rerun.
+- The far-tree stuck spot (about (23, −133), carrying a log) was not studied.

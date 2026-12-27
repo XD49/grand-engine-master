@@ -1,0 +1,7 @@
+CWPROBE   STUCK (1) in 'searching for cloth' at (-5.6, -127.8), 1.8 m from the point: touching [CrashSite_v02/DEB_Mid_SeatsR | CrashSite_v02/DEB_Mid_Crate1 | CrashSite_v02/HULL_Mid | Chunk 7,7/Chunk 7,7 ground | Chunk 7,8/Chunk 7,8 ground]; rise ahead at 0.5/1/2 m -0.03/-0.03/-0.02 m
+CWPROBE   trip 1: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 90, 165 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+CWPROBE   trip 2: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 76, 211 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: the crosshair is on nothing] [180: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+CWPROBE   trip 3: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 71, 225 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+CWPROBE   trip 4: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 68, 235 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; 
+CWPROBE   the carrying: 4 trips, 86 s
+CWPROBE   ok   6: the bench is built from 4 pieces carried to it by F in 108 s (at 240 s)

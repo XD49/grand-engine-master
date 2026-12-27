@@ -1,0 +1,17 @@
+CWPROBE     AXECUT try 1: the crosshair stays 2.62 m along (mark 1.00); camera pitch 51.0, cap 999.0; a step 0.4 m further along
+CWPROBE     AXECUT try 1: stands 0.55 m flat from the stem, chest-to-stem 1.16 m (lying reach 1.30); axe in hand True; guide on the stem True (guide on thin tree); WoodTooFar False; crosshair ray ends on trunk (CapsuleCollider) at 2.80 m, 0.11 m from the mark; crosshair 0.95 m along the stem (mark 1.00, 5 re-aims); camera pitch 48.4, cap 999.0
+CWPROBE     AXECUT try 1: while the button was held: swings started 2, AxeTooFarHolds +0, strikes into wood 2
+CWPROBE     cut 1: the thin tree 4.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 1 pieces now fit the bench (1.0 m x 11 cm); 'a length off'
+CWPROBE     AXECUT try 2: stands 0.67 m flat from the stem, chest-to-stem 1.06 m (lying reach 1.30); axe in hand True; guide on the stem True (guide on thin tree); WoodTooFar False; crosshair ray ends on log (CapsuleCollider) at 2.20 m, 0.12 m from the mark; crosshair 0.96 m along the stem (mark 1.00, 0 re-aims); camera pitch 55.1, cap 999.0
+CWPROBE     AXECUT try 2: while the button was held: swings started 2, AxeTooFarHolds +0, strikes into wood 2
+CWPROBE     cut 2: the thin tree 3.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 2 pieces now fit the bench (1.0 m x 11 cm, 1.0 m x 11 cm); 'a length off'
+CWPROBE     AXECUT try 3: stands 0.55 m flat from the stem, chest-to-stem 1.18 m (lying reach 1.30); axe in hand True; guide on the stem True (guide on thin tree); WoodTooFar False; crosshair ray ends on log (CapsuleCollider) at 2.26 m, 0.08 m from the mark; crosshair 0.93 m along the stem (mark 1.00, 0 re-aims); camera pitch 69.8, cap 999.0
+CWPROBE     AXECUT try 3: while the button was held: swings started 2, AxeTooFarHolds +0, strikes into wood 2
+CWPROBE     cut 3: the thin tree 2.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 4 pieces now fit the bench (1.0 m x 11 cm, 1.0 m x 11 cm, 1.0 m x 11 cm, 1.0 m x 11 cm); 'a length off'
+CWPROBE   ok   5: the axe cuts the trunk to the ghost's length: 3 cuts in 47 s; 4 pieces fit the bench, 4 needed; 0 trees felled (at 173 s)
+CWPROBE   trip 1: 1 pieces with him (1 in the arms, 11 things in the pack); warmth 81, 184 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+CWPROBE   trip 2: 1 pieces with him (1 in the arms, 11 things in the pack); warmth 71, 216 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+CWPROBE   trip 3: 1 pieces with him (1 in the arms, 11 things in the pack); warmth 61, 246 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+CWPROBE   trip 4: 1 pieces with him (1 in the arms, 11 things in the pack); warmth 59, 254 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; 
+CWPROBE   ok   6: the bench is built from 4 pieces carried to it by F in 138 s (at 258 s)
+CWPROBE RESULT cw40 clothes seed 1 run 2: CLOTHES ON (clothes made at 265 s (4.4 min), 14:40); 0 FAILED; stuck 0 times; walked 244 m
