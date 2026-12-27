@@ -149,7 +149,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float edge = 2.72f - Flat(slCF.Front - core).magnitude; yield return StandCF(0f, edge, fireAt - fwd * 0.45f);
                 // where he can stand and look so that the fire and the core are both in his aim (the game's own two rules): looked for, by the mouse
                 bool FireAim() => W.W.Pits.Pits.Any(q => q.Live && W.AimedAtPit(q.At, q.R + W.PitPullM)); float dg4 = 0f, ed4 = edge, to4 = 0.45f; bool both = false; string tried = ""; ClaimCF(true); FreshCF();
-                foreach (float dg in new[] { 0f, 20f, -20f, 35f, -35f }) { foreach (float to in Enumerable.Range(3, 15).Select(k => k * 0.1f))
+                foreach (float dg in new[] { -20f, 0f, 20f, 35f, -35f }) { foreach (float to in Enumerable.Range(3, 15).Select(k => k * 0.1f))
                 {
                     var lk = fireAt - fwd * to; lk.y = G(lk); yield return StandCF(dg, ed4, lk); tried += $" {dg:0}/{to:0.0}:{(slCF.Aimed ? "core" : "-")}{(FireAim() ? "+fire" : "")}{(OnFireCF() ? "/crosshair in the fire" : "")}"; if (slCF.Aimed && FireAim() && !OnFireCF(0.3f)) { both = true; dg4 = dg; to4 = to; break; }
                 } if (both) break; }
