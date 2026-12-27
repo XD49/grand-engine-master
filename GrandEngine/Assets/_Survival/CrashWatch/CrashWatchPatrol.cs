@@ -356,20 +356,44 @@ namespace GE.Survival.CrashWatch
         // HULL-SOLID-1 (the director 12-28: "it walk through the hull wall"): the wreck's steel is closed ground on the swarm's map, so the way leads round it and no body steps in.
         // A cell is closed when a still solid of the crash model (hull, wing, engine, debris, a snow plug; never a drift bank he walks over) lies in a machine's body band over
         // the ground there: a box 0.9 m square, from 0.35 to 0.95 m over the ground the machines walk on. The solids are counted every 5 s; when their number changes the map is read again
-        public static bool WreckBlocks = true; public int WreckOnMap { get; private set; } = -1; public int WreckCellsClosed { get; private set; } float wreckT; Bounds wreckAll; static readonly Collider[] wreckHits = new Collider[16]; readonly Dictionary<string, int> wreckBy = new Dictionary<string, int>();
+        public static bool WreckBlocks = true; public int WreckOnMap { get; private set; } = -1; public int WreckCellsClosed { get; private set; } static readonly bool banksAll = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwBanksAll") >= 0; /* probe only: every bank closed, none left open by the hull fire */ static readonly bool noGround = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwNoGround") >= 0; float wreckT, groundSaidT; int bitesSaid; ColdBody cbH; Bounds wreckAll; static readonly Collider[] wreckHits = new Collider[16]; readonly Dictionary<string, int> wreckBy = new Dictionary<string, int>();
+        // the Lead 12-28: machines must always have a way to him, so a bank within bankOpenNearHullM of the hull fire stays open to them (closing those shut his place by the hull fire: 0 bites in a whole night)
+        bool BankOpen(Collider c) => CrashWatchRig.WalkBank(c) && (!BanksBlock || (r.HullNightLaid && Mathf.Sqrt(c.bounds.SqrDistance(r.HullFireAt)) < (banksAll ? 0f : S.bankOpenNearHullM)));
+        bool BanksBlock => Swarm && Swarm.settings.groundRules; // ENEMY-GROUND-1: a drift bank or berm that stands in a machine's body band is closed to them too (they go round; he walks over)
         bool WreckAt(float x, float z)
         {
             if (!WreckBlocks || WreckOnMap <= 0 || !r.CrashRoot || x < wreckAll.min.x || x > wreckAll.max.x || z < wreckAll.min.z || z > wreckAll.max.z) return false;
             float gy = G(x, z); int n = Physics.OverlapBoxNonAlloc(new Vector3(x, gy + 0.65f, z), new Vector3(0.45f, 0.3f, 0.45f), wreckHits, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++) { var c = wreckHits[i]; if (!c || !c.transform.IsChildOf(r.CrashRoot) || CrashWatchRig.WalkBank(c) || c.name == "HULL_floor_fill") continue; WreckCellsClosed++; wreckBy[c.name] = wreckBy.TryGetValue(c.name, out int k) ? k + 1 : 1; return true; }
+            for (int i = 0; i < n; i++) { var c = wreckHits[i]; if (!c || !c.transform.IsChildOf(r.CrashRoot) || BankOpen(c) || c.name == "HULL_floor_fill") continue; if (quiet) return true; WreckCellsClosed++; wreckBy[c.name] = wreckBy.TryGetValue(c.name, out int k) ? k + 1 : 1; return true; }
             return false;
         }
         void WreckTick()
         {
-            if (!Swarm || !WreckBlocks || !r.CrashRoot || Time.time < wreckT) return; wreckT = Time.time + 5f; int n = 0; var all = new Bounds(r.CrashRoot.position, Vector3.zero);
-            foreach (var c in r.CrashRoot.GetComponentsInChildren<Collider>()) { if (c.isTrigger || CrashWatchRig.WalkBank(c) || c.name == "HULL_floor_fill") continue; n++; all.Encapsulate(c.bounds); }
-            if (n == WreckOnMap) { if (wreckBy.Count > 0 && Swarm.FlowReady) { string s = ""; foreach (var kv in wreckBy) s += $" '{kv.Key}' {kv.Value};"; bool his = r.HullNightLaid && WreckAt(r.HullBodyAt.x, r.HullBodyAt.z), fir = r.HullNightLaid && WreckAt(r.HullFireAt.x, r.HullFireAt.z); Debug.Log($"CW-17 patrol: the wreck's steel closes {WreckCellsClosed} cells of the swarm's map, by part:{s} his place by the hull fire is {(his ? "CLOSED to them" : "open to them")}, the hull fire's own spot is {(fir ? "CLOSED" : "open")}"); wreckBy.Clear(); } return; }
+            if (Swarm && Life && Life.Bites != bitesSaid)
+            {   // a line for each hit he takes (Coder 2's wish 12-28): where he stands, which machine, whether his spot is closed ground to them
+                var me = Me(); int near = -1; float nd = 1e9f; for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k)) { float d = Flat(Swarm.Pos[k] - me).magnitude; if (d < nd) { nd = d; near = k; } }
+                if (!cbH) cbH = FindAnyObjectByType<ColdBody>();
+                Debug.Log($"CW hit: bite {Life.Bites} (was {bitesSaid}) at clock {(one && one.Clock != null ? one.Clock.Face : "-")}; he stands at ({me.x:0.0}, {me.z:0.0}), {Flat(me - r.HullFireAt).magnitude:0.0} m from the hull fire, his spot is {(WreckAt(me.x, me.z) ? "CLOSED ground to them" : "open ground to them")}; the nearest machine is {near} at {nd:0.0} m{(cbH ? $"; health {cbH.Health:0}" : "")}"); bitesSaid = Life.Bites;
+            }
+            if (!Swarm || !WreckBlocks || !r.CrashRoot || Time.time < wreckT) return; wreckT = Time.time + 5f;
+            if (Swarm.settings.groundRules && Time.time > groundSaidT) { int m = 0; float s0 = 9f, s1 = 0f, k0 = 9f, k1 = 0f; for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k)) { m++; float s = Swarm.SnowShareOf(k), d = Swarm.SinkOf(k); s0 = Mathf.Min(s0, s); s1 = Mathf.Max(s1, s); k0 = Mathf.Min(k0, d); k1 = Mathf.Max(k1, d); }
+              if (m > 0) { groundSaidT = Time.time + 30f; Debug.Log($"CW ground (clock {(one && one.Clock != null ? one.Clock.Face : "-")}): {m} machines; the snow leaves them {s0 * 100f:0} to {s1 * 100f:0} % of their speed; drawn {k0 * 100f:0} to {k1 * 100f:0} cm deep in the snow; {Swarm.SnowCostCells} cells of their map cost more for deep snow; drift banks are {(BanksBlock ? "closed" : "open")} to them"); } } int n = 0; var all = new Bounds(r.CrashRoot.position, Vector3.zero);
+            foreach (var c in r.CrashRoot.GetComponentsInChildren<Collider>()) { if (c.isTrigger || BankOpen(c) || c.name == "HULL_floor_fill") continue; n++; all.Encapsulate(c.bounds); }
+            if (n == WreckOnMap) { if (wreckBy.Count > 0 && Swarm.FlowReady) { string s = ""; foreach (var kv in wreckBy) s += $" '{kv.Key}' {kv.Value};"; bool his = r.HullNightLaid && WreckAt(r.HullBodyAt.x, r.HullBodyAt.z), fir = r.HullNightLaid && WreckAt(r.HullFireAt.x, r.HullFireAt.z); Debug.Log($"CW-17 patrol: the wreck's steel closes {WreckCellsClosed} cells of the swarm's map, by part:{s} his place by the hull fire is {(his ? "CLOSED to them" : "open to them")}, the hull fire's own spot is {(fir ? "CLOSED" : "open")}"); wreckBy.Clear(); ReachSay(); } return; }
             WreckOnMap = n; all.Expand(1f); wreckAll = all; WreckCellsClosed = 0; wreckBy.Clear(); Physics.SyncTransforms(); Swarm.SetSite(Swarm.Site); Debug.Log($"CW-17 patrol: {n} solids of the wreck are read as closed ground on the swarm's map");
+        }
+        // ENEMY-GROUND-1 (the Lead 12-28: 'say every place where a closed bank cuts off a spot he can stand on'): a flood over the closed-ground test (rocks, the wreck's solids, closed banks;
+        // 1 m cells, 70 m round the hull fire, from the box's rim inward) says how near to each crash fire's middle a machine's way can come. Their step-height rule is not in this count
+        bool quiet; int reachSaid = -1;
+        void ReachSay()
+        {
+            if (!r.HullNightLaid || reachSaid == WreckOnMap) return; reachSaid = WreckOnMap; const int N = 141; var c0 = r.HullFireAt; var open = new bool[N * N]; var seen = new bool[N * N]; quiet = true;
+            for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) open[x + z * N] = !RockAt(c0.x + x - 70, c0.z + z - 70); quiet = false;
+            var q = new Queue<int>(); for (int i = 0; i < N; i++) foreach (int c in new[] { i, i + (N - 1) * N, i * N, N - 1 + i * N }) if (open[c] && !seen[c]) { seen[c] = true; q.Enqueue(c); }
+            while (q.Count > 0) { int c = q.Dequeue(), x = c % N, z = c / N; for (int d = 0; d < 4; d++) { int nx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), nz = z + (d == 2 ? 1 : d == 3 ? -1 : 0); if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue; int m = nx + nz * N; if (!open[m] || seen[m]) continue; seen[m] = true; q.Enqueue(m); } }
+            string Say(Vector3 f) { float best = 99f; for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) if (seen[x + z * N]) best = Mathf.Min(best, Flat(new Vector3(c0.x + x - 70, 0f, c0.z + z - 70) - f).magnitude); return $"{best:0.0} m{(best > 2.5f ? " (CUT OFF: they cannot come within bite reach of a man 1.2 m from it)" : "")}"; }
+            string s = $" the hull fire ({c0.x:0}, {c0.z:0}) {Say(c0)}, his place by it {Say(r.HullBodyAt)};"; for (int i = 0; i < r.FirePoints.Count; i++) { var f = r.FirePoints[i]; if (Flat(f - c0).magnitude < 69f) s += $" F{i + 1} ({f.x:0}, {f.z:0}) {Say(f)};"; }
+            Debug.Log($"CW-17 patrol reach (drift banks {(BanksBlock ? $"closed{(banksAll ? ", ALL of them (probe)" : $", but open within {S.bankOpenNearHullM:0} m of the hull fire")}" : "open")}): the nearest ground a machine's way can reach, from each fire's middle:{s}");
         }
         bool RockAt(float x, float z)
         {
@@ -394,7 +418,7 @@ namespace GE.Survival.CrashWatch
         void Live()
         {
             if (!Swarm) return;
-            Swarm.settings.hp = Mathf.Max(1f, S.patrolHp); Life.settings.biteHurt = S.patrolBiteHurt; Life.settings.biteEveryS = Mathf.Max(0.2f, S.patrolBiteEveryS); Life.settings.reachM = S.ownJobOn ? 0f : S.patrolReachM; /* OWN-JOB-1: none picks him up by distance; each by its own sight (CrashWatchOwnJob) */
+            Swarm.settings.hp = Mathf.Max(1f, S.patrolHp); Life.settings.biteHurt = S.patrolBiteHurt; Life.settings.biteEveryS = Mathf.Max(0.2f, S.patrolBiteEveryS); Life.settings.reachM = S.ownJobOn ? 0f : S.patrolReachM; if (noGround) Swarm.settings.groundRules = false; // probe only (-cwNoGround): the machines without ENEMY-GROUND-1 /* OWN-JOB-1: none picks him up by distance; each by its own sight (CrashWatchOwnJob) */
             Life.settings.dragsMax = S.patrolFireRole ? dragsWas : 0; Life.settings.bedFullAt = Life.settings.farFullAt = Mathf.Max(1f, S.patrolHeardFullAt); Life.settings.bedNearM = Mathf.Clamp(S.patrolNearLegsM, 4f, Life.settings.farM - 5f);
             // CW-18 (Lead 12-23): loudness never falls while they approach. A near one sounds from the group's middle and fades with its
             // distance from his ear; a far one sounds from 6 m off at its own loudness. So just inside the hand-over the near legs would be
