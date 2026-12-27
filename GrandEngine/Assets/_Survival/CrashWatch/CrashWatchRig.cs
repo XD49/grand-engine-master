@@ -414,12 +414,25 @@ namespace GE.Survival.CrashWatch
             foreach (var f in firesAt) { var m = f; m.y = G(m.x, m.z); ModelFires.Add(m); }
             FitPlan();
             if (S.planFires && LdOk && S.crashFires != null && S.crashFires.Length > 0)
-                foreach (var cf in S.crashFires)
+            {
+                // PLAY-FIX-6 (1, 2; the director 12-28: "yes longer fires", "other fire around the wreck survive longer"): by start wood only. The fire by the hull flames for its own hours;
+                // the others end at hours spread evenly between two hours, which fire gets which hour by the seed, so the site does not go dark in one minute. Sheet rows zone.start.*_flame_h
+                var longH = new Dictionary<string, float>();
+                if (S.longFires)
                 {
+                    var rest = new List<string>(); foreach (var cf in S.crashFires) if (cf.name != S.nearFireName) rest.Add(cf.name);
+                    var lr = new System.Random(T.Seed * 7919 + 606); for (int i = rest.Count - 1; i > 0; i--) { int j = lr.Next(i + 1); (rest[i], rest[j]) = (rest[j], rest[i]); }
+                    for (int i = 0; i < rest.Count; i++) longH[rest[i]] = Mathf.Lerp(S.firesFlameMinH, S.firesFlameMaxH, rest.Count > 1 ? i / (float)(rest.Count - 1) : 0.5f);
+                    longH[S.nearFireName] = S.nearFireFlameH;
+                }
+                foreach (var cf0 in S.crashFires)
+                {
+                    var cf = cf0; if (longH.TryGetValue(cf0.name, out float lh)) cf = new CrashWatchSettings.CrashFire { name = cf0.name, at = cf0.at, size = cf0.size, outHour = Mathf.Repeat(S.startHour + lh, 24f) };
                     var at = Ld(cf.at); FirePoints.Add(at); FireNames.Add(cf.name); fireOut.Add(cf.outHour);
                     int n = Mathf.Clamp(Mathf.RoundToInt(S.firePiecesBase + S.firePiecesPerSize * cf.size), 2, 10);
                     float cm = BuildSmallFire(at, cf.outHour, n); FirePlan.Add($"{n} pieces of {cm:0.0} cm: flames planned to {Mathf.FloorToInt(cf.outHour):00}:{Mathf.RoundToInt((cf.outHour - Mathf.Floor(cf.outHour)) * 60f):00}");
                 }
+            }
             else
             for (int i = 0; i < firesAt.Count && i < S.fires; i++)
             {
@@ -811,9 +824,11 @@ namespace GE.Survival.CrashWatch
         public readonly List<WoodPiece> HullFireWood = new List<WoodPiece>(), PileWood = new List<WoodPiece>();
         public int LooseTaken { get; private set; }
         GE.Survival.Loop.LoopRig loop; int looseSeen;
+        // PLAY-FIX-6 (1): the hull fire's lit wood is as thick as its flames must last (the wood fire's own burn rule, no trim); off = the wreck wood's own thickness
+        public float HullFireCm { get { if (!S.longFires || fire == null || fire.W == null) return S.wreckWoodCm; var W = fire.W.Set; float playS = S.hullFireFlameH / 12f * DayClock.NightS(one.DaySettings.clock), share = 1f - Mathf.Sqrt(Mathf.Clamp01(W.emberShare)); return Mathf.Clamp(Mathf.Pow(Mathf.Max(1f, playS * W.burnSpeed / Mathf.Max(0.1f, W.fuelLastsMul) / (share * Mathf.Max(1f, W.lifeS))), 1f / Mathf.Max(0.5f, W.lifePow)), S.wreckWoodCm, 11f); } }
         public WoodPiece WreckWood(bool lit, Vector3 at, Vector3 dir, bool settle = true)
         {
-            var p = fire.W.MakeOf("branch", S.wreckWoodCm, S.wreckWoodLenM, 0.1f, at, at + Vector3.forward * S.wreckWoodLenM); p.Alone = true; fire.W.Pieces.Add(p); fire.PlaceAt(p, at, dir, settle); // carried one at a time (ArmfulSettings.CostOf)
+            var p = fire.W.MakeOf("branch", lit ? HullFireCm : S.wreckWoodCm, S.wreckWoodLenM, 0.1f, at, at + Vector3.forward * S.wreckWoodLenM); p.Alone = true; fire.W.Pieces.Add(p); fire.PlaceAt(p, at, dir, settle); // carried one at a time (ArmfulSettings.CostOf)
             if (lit) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Heat = 1f; g.Charred = true; g.S = SegState.Burning; p.S[i] = g; }
             myWood.Add(p); return p;
         }
@@ -1463,7 +1478,7 @@ namespace GE.Survival.CrashWatch
             LayPlugs();
             HullNightLaid = true;
             if (S.wakeAtHull && !ProbeWakeAtSpawn) WakeAtHull(body, fAt);
-            HullNightNote = $"hull fire in {part} (floor under it and the step to his place: {HullFloorTiltM * 100f:0} cm; {HullFloorNote}): {S.hullFireLit} lit pieces of {S.wreckWoodCm} cm x {S.wreckWoodLenM} m; pile of {S.pilePieces} at {Flat(pile - fAt).magnitude:0.0} m from the hull fire, {Flat(pile - body).magnitude:0.0} m from his place{(near >= 0 ? $" (the model's fire point {near + 1}, {nd:0.0} m from the hull fire{(Mathf.Abs(PileTurnDeg) > 0.1f ? $"; turned {PileTurnDeg:0} degrees about the hull fire to stay {S.pileFromFireM:0} m clear of a burning site fire" : "")})" : "")}; {taken:0} site fires within {S.noLogsWithinM:0} m not laid";
+            HullNightNote = $"hull fire in {part} (floor under it and the step to his place: {HullFloorTiltM * 100f:0} cm; {HullFloorNote}): {S.hullFireLit} lit pieces of {HullFireCm:0.0} cm x {S.wreckWoodLenM} m; pile of {S.pilePieces} at {Flat(pile - fAt).magnitude:0.0} m from the hull fire, {Flat(pile - body).magnitude:0.0} m from his place{(near >= 0 ? $" (the model's fire point {near + 1}, {nd:0.0} m from the hull fire{(Mathf.Abs(PileTurnDeg) > 0.1f ? $"; turned {PileTurnDeg:0} degrees about the hull fire to stay {S.pileFromFireM:0} m clear of a burning site fire" : "")})" : "")}; {taken:0} site fires within {S.noLogsWithinM:0} m not laid";
             Debug.Log("CW hull night: " + HullNightNote);
         }
         // ================= WORLD-CW-11: the axe by the wake spot (story v5, director 12-19) =================

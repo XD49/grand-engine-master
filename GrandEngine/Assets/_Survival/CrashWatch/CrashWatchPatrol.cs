@@ -72,7 +72,7 @@ namespace GE.Survival.CrashWatch
 
         void Begin()
         {
-            Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; PatrolsHeld = 0; heldSaid = false; Spawned = 0; Left = false; standDone = false; standTries = 0; standNext = 0f; Note = "";
+            Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; PatrolsHeld = 0; heldSaid = false; Spawned = 0; Left = false; visitNext = 1; visitFirstH = -1f; leaveAtH = Evening(S.patrolLeaveHour); Visits = 0; standDone = false; standTries = 0; standNext = 0f; Note = "";
             one = FindAnyObjectByType<OneRig>(); ns = FindAnyObjectByType<NightScene>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>(); cb = FindAnyObjectByType<ColdBody>(); axe = FindAnyObjectByType<WoodAxe>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || CaseInReach() != null || RifleInReach() || tookFrame == Time.frameCount; }
             if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross); if (!LoopInventory.HoldAnswers.Contains(BoxGives)) LoopInventory.HoldAnswers.Add(BoxGives);
@@ -273,6 +273,7 @@ namespace GE.Survival.CrashWatch
         public void ProbeHands(bool rifle) { if (!Gun || !Gun.Ready) return; if (rifle) { inv.Inv.Selected = -1; Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); } else if (Gun.enabled) RifleAway(); }
 
         // ---------------- the patrol ----------------
+        int visitNext = 1; float visitFirstH = -1f, leaveAtH = 24f; public int Visits { get; private set; } // PLAY-FIX-6 (4): the night's visits
         static float Evening(float hour) => hour < 12f ? hour + 24f : hour; // 19:00..07:00 as 19..31
         float hpWas, biteHurtWas, biteEveryWas, reachWas, bedFullWas, farFullWas, bedNearWas; int huntWas, biteTicketsWas; public bool Aside { get; private set; } public int Asides { get; private set; } public int SiteOuts { get; private set; } public int SiteBacks { get; private set; }
         // SLEEPER-1 (Lead 12-24): one swarm rig in the crash world, shared with the sleepers' raid. While a raid is on the patrol steps
@@ -453,11 +454,19 @@ namespace GE.Survival.CrashWatch
             bool late = hour >= Evening(S.noSpawnAfterHour);
             // SLEEPER-FIX-1 (Coder 4 12-24): a patrol that comes due while the swarm's map is round a sleeper found its crash route off the map: 0 of 3 were made and it never came again. It is HELD until the map is the crash's again (he is past 110 m from the sleeper), then made
             bool held = (Swarm && (Swarm.Site - r.SpawnAt).sqrMagnitude > 1f) || !RouteOnGround(0); /* and the fine ground must lie under the route's start: it follows him, and a body is not made off it (the gate found 0 of 3 the frame the map came back) */ if (held && !heldSaid && Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { heldSaid = true; PatrolsHeld++; Debug.Log($"CW-17 patrol: due {now:0} s after waking, HELD: the swarm's map is round a sleeper or the fine ground is not under the route's start"); }
-            if (Patrol1AtS < 0f && !held && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { Patrol1AtS = now; SpawnPatrol(S.patrolN, 0); }
+            if (Patrol1AtS < 0f && !held && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { Patrol1AtS = now; SpawnPatrol(S.patrolN, 0); visitFirstH = hour; Visits = 1; }
+            // PLAY-FIX-6 (4; the director 12-28: "More enemy through out the night"): the night from the first visit to its end (12 h after the start hour) is cut into nightVisits equal parts, one visit at the start of each;
+            // the same machines, the same number. The later ones come by route B or C (by seed and turn; A if that route's start is off the fine ground). Each visit loses him visitStayH game hours after it came
+            if (S.nightVisits > 1 && visitFirstH >= 0f && visitNext < S.nightVisits && !held)
+            {
+                float end = Evening(r.S.startHour) + 12f, due = visitFirstH + visitNext * Mathf.Max(0.5f, (end - visitFirstH) / S.nightVisits);
+                if (hour >= due && hour < end) { int route = 1 + (r.T.Seed + visitNext) % 2; if (!RouteOnGround(route)) route = 0; visitNext++; Visits++; SpawnPatrol(S.patrolN, route); leaveAtH = hour + S.visitStayH; Debug.Log($"CW-17 patrol: night visit {Visits} of {S.nightVisits}; it loses him {S.visitStayH:0.0} game hours on"); }
+                else if (hour >= end) visitNext = S.nightVisits;
+            }
             if (Patrol2AtS < 0f && !held && RouteOnGround(S.patrol2Route) && S.patrol2On && !late && hour >= Evening(S.patrol2Hour)) { Patrol2AtS = now; SpawnPatrol(S.patrol2N, S.patrol2Route); }
             if (!Swarm) return;
             Live();
-            if (!Left && hour >= Evening(S.patrolLeaveHour)) { Left = true; Life.Lost = true; { var e = RoutePoint(0, 9999f, out _); var o = Flat(e - r.SpawnAt); Swarm.Target = e + (o.sqrMagnitude > 1f ? o.normalized : Vector3.forward) * 150f; } MarkWalkedOff(); Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
+            if (!Left && hour >= leaveAtH) { Left = true; Life.Lost = true; { var e = RoutePoint(0, 9999f, out _); var o = Flat(e - r.SpawnAt); Swarm.Target = e + (o.sqrMagnitude > 1f ? o.normalized : Vector3.forward) * 150f; } MarkWalkedOff(); Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
             if (Left) GoneTick();
             if (!Left && Time.time - strongT > 0.5f)
             {

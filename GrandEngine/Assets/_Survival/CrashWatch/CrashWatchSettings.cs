@@ -41,6 +41,8 @@ namespace GE.Survival.CrashWatch
         [Tooltip("ONE-WORLD-1 (Lead 12-25, the office sweep): the old PULL-1 test's boulder maze by the camp is not laid in the crash world (it stood in and against the wreck)")] public bool startMazeOff = true;
         [Tooltip("The wreck wood: thickness cm / length m. Over the one-hand length (1 m) it is hauled one piece a trip")] public float wreckWoodCm = 1.8f;
         public float wreckWoodLenM = 1.1f;
+        [Tooltip("PLAY-FIX-6 (director 12-28: longer fires, by start wood only, never burn speed). On: the hull fire's lit wood is thick enough to flame hullFireFlameH game hours untended; the crash fire named nearFireName flames nearFireFlameH hours; the other crash fires end at hours spread evenly from firesFlameMinH to firesFlameMaxH after the start, which fire gets which by the seed. Sheet rows zone.start.*_flame_h (Lead stand-ins; director tunes). 1 game hour = 50 s of play in a 10 min night")] public bool longFires = true;
+        public float hullFireFlameH = 9f, nearFireFlameH = 8f, firesFlameMinH = 6f, firesFlameMaxH = 11f; public string nearFireName = "F6";
         [Tooltip("How many pieces burn at the hull-side fire at the start")] [Range(1, 6)] public int hullFireLit = 2;
         [Tooltip("How many cold pieces lie in the pile")] [Range(0, 30)] public int pilePieces = 8;
         [Tooltip("The pile lies at the site's fire point nearest the hull fire if that is within this, m; else this far from it towards that point")] public float pileMaxM = 7.5f;
@@ -155,6 +157,8 @@ namespace GE.Survival.CrashWatch
         [Tooltip("The second group: the clock hour it comes (22.5 = 22:30), how many, and its route (0 = A, 1 = B from the east, 2 = C up the skid trail)")] public float patrol2Hour = 22.5f; [Range(1, 20)] public int patrol2N = 7; [Range(0, 2)] public int patrol2Route = 1;
         [Tooltip("Nothing appears from this clock hour on (23.5 = 23:30)")] public float noSpawnAfterHour = 23.5f;
         [Tooltip("At this clock hour the living ones lose him and walk off (24 = midnight)")] public float patrolLeaveHour = 24f;
+        [Tooltip("PLAY-FIX-6 (4; director 12-28: more enemies through the night). How many patrol visits in the night, the first one counted (1 = as before). The night from the first visit on is cut into this many equal parts, one visit at the start of each. Each later visit loses him this many game hours after it came. Sheet rows patrol.night_visits, patrol.visit_stay_h (Lead stand-ins; director tunes)")] [Range(1, 12)] public int nightVisits = 2;
+        public float visitStayH = 2.5f;
         [Tooltip("The swarm's fire role (dragging burning wood off a fire). Off for the first patrol; it cannot yet spare the hull fire and his pile")] public bool patrolFireRole = false;
         [Tooltip("SHEET-LOAD-1: rifle magazines in the full ammo box beside each sleeper (was the const BoxFullMags)")] public int sleeperBoxMags = 10;
         [Tooltip("He wakes with one magazine in the rifle and this many spare")] [Range(0, 6)] public int startSpareMags = 1;

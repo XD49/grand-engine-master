@@ -39,7 +39,7 @@ namespace GE.Survival.CrashWatch
         }
         static bool Num(string s, out float v) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
         // reads the text and judges it. Fresh: the names the game has that no file has had yet (none now); any other missing name refuses the file
-        public static readonly HashSet<string> Fresh = new HashSet<string> { "zone.start.wind_night_ms", "zone.start.trees_n", "zone.start.trees_min_m", "zone.start.trees_max_m", "zone.start.trees_near_n", "zone.start.trees_near_m", "zone.start.lying_n", "zone.start.lying_min_m", "zone.start.lying_max_m" }; // NIGHT-FIX-1 (12-27): a last good file from before it is not refused for lacking it
+        public static readonly HashSet<string> Fresh = new HashSet<string> { "zone.start.wind_night_ms", "zone.start.trees_n", "zone.start.trees_min_m", "zone.start.trees_max_m", "zone.start.trees_near_n", "zone.start.trees_near_m", "zone.start.lying_n", "zone.start.lying_min_m", "zone.start.lying_max_m", "zone.start.hull_fire_flame_h", "zone.start.near_fire_flame_h", "zone.start.fires_flame_min_h", "zone.start.fires_flame_max_h", "patrol.night_visits", "patrol.visit_stay_h" }; // NIGHT-FIX-1 (12-27): a last good file from before it is not refused for lacking it
         static float WindOut(NightSettings s) => CrashWatchRig.ZoneWindOn ? CrashWatchRig.WindOutMs : s.nightWindMs;
         public static Sheet Parse(string text)
         {
@@ -95,6 +95,10 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("zone.start.lying_n", s => s.hullLyingN, (s, v) => s.hullLyingN = v); // PLAY-FIX-1 (5)
             H<CrashWatchSettings>("zone.start.lying_min_m", s => s.hullLyingMinM, (s, v) => s.hullLyingMinM = v); // PLAY-FIX-1 (5)
             H<CrashWatchSettings>("zone.start.lying_max_m", s => s.hullLyingMaxM, (s, v) => s.hullLyingMaxM = v); // PLAY-FIX-1 (5)
+            H<CrashWatchSettings>("zone.start.hull_fire_flame_h", s => s.hullFireFlameH, (s, v) => s.hullFireFlameH = v); // PLAY-FIX-6 (1)
+            H<CrashWatchSettings>("zone.start.near_fire_flame_h", s => s.nearFireFlameH, (s, v) => s.nearFireFlameH = v); // PLAY-FIX-6 (1)
+            H<CrashWatchSettings>("zone.start.fires_flame_min_h", s => s.firesFlameMinH, (s, v) => s.firesFlameMinH = v); // PLAY-FIX-6 (2)
+            H<CrashWatchSettings>("zone.start.fires_flame_max_h", s => s.firesFlameMaxH, (s, v) => s.firesFlameMaxH = v); // PLAY-FIX-6 (2)
             H<NightSettings>("world.dusk_calm_min", s => s.duskCalmMin, (s, v) => s.duskCalmMin = v);
             // the cold
             H<ColdSettings>("cold.rate", s => s.zeroK, (s, v) => s.zeroK = v);
@@ -172,6 +176,8 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("patrol.machines", s => s.patrolN, (s, v) => s.patrolN = R(v));
             H<CrashWatchSettings>("patrol.after_wake_s", s => s.patrolAfterWakeS, (s, v) => s.patrolAfterWakeS = v);
             H<CrashWatchSettings>("patrol.after_axe_s", s => s.patrolAfterAxeS, (s, v) => s.patrolAfterAxeS = v);
+            H<CrashWatchSettings>("patrol.night_visits", s => s.nightVisits, (s, v) => s.nightVisits = R(v)); // PLAY-FIX-6 (4)
+            H<CrashWatchSettings>("patrol.visit_stay_h", s => s.visitStayH, (s, v) => s.visitStayH = v); // PLAY-FIX-6 (4)
             H<CrashWatchSettings>("sleeper.count", s => s.sleeperN, (s, v) => s.sleeperN = R(v));
             H<CrashWatchSettings>("sleeper.thaw_s", s => s.sleeperThawS, (s, v) => s.sleeperThawS = v);
             H<SleeperSettings>("sleeper.heat_none_c", s => s.stallC, (s, v) => s.stallC = v);
