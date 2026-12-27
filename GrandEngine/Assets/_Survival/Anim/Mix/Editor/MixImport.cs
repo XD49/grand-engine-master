@@ -232,7 +232,7 @@ namespace GE.Survival.AnimMix.EditorTools
         // the Mixamo clips' own rig (Mixamo's T-pose file: Hips at the top). The zoned body from Blender has an 'Armature' node above
         // the Hips, and Unity will not copy an avatar across a different parent chain; so the 49 clips copy THIS avatar, and play
         // on the zoned body by Humanoid retargeting (same bones, same lengths: humanScale is the same). Its mesh is not used.
-        static Avatar ClipRig()
+        internal static Avatar ClipRig()
         {
             var mi = (ModelImporter)AssetImporter.GetAtPath(ClipRigFbx); if (!mi) throw new System.Exception("no clip rig fbx at " + ClipRigFbx);
             mi.animationType = ModelImporterAnimationType.Human; mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
@@ -243,13 +243,13 @@ namespace GE.Survival.AnimMix.EditorTools
             return avatar;
         }
 
-        static bool Loops(string n) => n.StartsWith("idle") || n.StartsWith("walk") || n.StartsWith("run") || n.StartsWith("sprint") || n == "jump loop" || n.StartsWith("climb wall") || n.StartsWith("crawl");
+        static bool Loops(string n) => n.StartsWith("idle") || n.StartsWith("walk") || n.StartsWith("run") || n.StartsWith("sprint") || n == "jump loop" || n == "swim tread" || n == "swim forward" || n == "swim floating" || /* SWIM-CLIPS-1 */ n.StartsWith("climb wall") || n.StartsWith("crawl");
         static bool Climb(string n) => n.StartsWith("climb"); // the climbs keep their whole path in the pose (the code holds the body where the climb began)
         static bool Turn(string n) => n.Contains("turn") && !Turned(n);
         static bool Turned(string n) => n == "climb freehang drop" || n == "climb braced drop turned";
         static bool Jump(string n) => n.StartsWith("jump");
 
-        static Dictionary<string, AnimationClip> ImportClips(Avatar avatar, string only = "*.fbx")
+        internal static Dictionary<string, AnimationClip> ImportClips(Avatar avatar, string only = "*.fbx")
         {
             var res = new Dictionary<string, AnimationClip>(); int copied = 0, own = 0;
             foreach (var path in Directory.GetFiles(ClipDir, only).Select(p => p.Replace('\\', '/')).OrderBy(p => p))
@@ -269,7 +269,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     // and with Apply Root Motion off it is dropped: every clip plays in place.
                     c.lockRootRotation = !Turn(name); c.keepOriginalOrientation = true;
                     c.lockRootHeightY = true; c.keepOriginalPositionY = !Jump(name); c.heightFromFeet = Jump(name);
-                    c.lockRootPositionXZ = Climb(name) || name.StartsWith("act "); c.keepOriginalPositionXZ = true;
+                    c.lockRootPositionXZ = Climb(name) || name.StartsWith("act ") || name.StartsWith("swim to") || name.StartsWith("swim fall"); /* SWIM-CLIPS-1: the swim to the edge and the two falls keep their path in the pose, as the climbs */ c.keepOriginalPositionXZ = true;
                     c.rotationOffset = Turned(name) ? 180f : 0f; /* 2c: the two drops that follow the turn-round on the edge are imported turned round in their own root, so their root stands as that clip's does: a change of clip between roots 180 degrees apart flips the pose half way (limbs 43 to 50 cm in one frame) */
                     mi.clipAnimations = new[] { c };
                     mi.SaveAndReimport();
@@ -313,7 +313,7 @@ namespace GE.Survival.AnimMix.EditorTools
         }
 
         // ---------------- 2 measure ----------------
-        sealed class Sampler : System.IDisposable
+        internal sealed class Sampler : System.IDisposable
         {
             public GameObject Go; public Animator Anim; PlayableGraph graph; AnimationPlayableOutput output;
             public Sampler()
