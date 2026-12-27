@@ -1104,7 +1104,28 @@ Gates on 343d49fe9, seed 1, 0 exceptions in all:
 | swim, seeds 1 and 2 (Coder 4) | pass | coder4/join9-gates 8d0aadadb, reports/water1/join9/ |
 | cw30 (Coder 4) | red at 5 and 6, as before | the same |
 
-First blacks in this round by the game's own line: 8.7 to 16.0 s (the PC was nearly quiet).
+First blacks in this round: CORRECTED 12-27 (the Checker). I wrote "8.7 to 16.0 s". That was wrong. Those were the "s more" lines, counted from a later moment, and restarts; 8.7 is in no file. By the game's own first-start line the black screen stayed 28.3 to 35.1 s in seven runs (four nights, rifle, sound, death) and 11.1 s in the gap run. The world's scene itself came in after 16.5 to 19.5 s.
+
+### 12-27 morning: the join is on the play branch (6b1f8b485), and what the page did not say
+
+The Checker passed the join with notes (main e68d55009). survival/sleeper-1 = 6b1f8b485 since then, a fast-forward.
+
+Weak points first.
+
+- cw41, the loader's own gate, was NOT run on the join. None of my nine files holds a line from the loader, so nothing here shows that numbers.csv was read on this build. The code is the same as where cw41 passed. Owed: cw41 with today's file, run together with the ten walks below.
+- The first walk into the hull sticks more often with the loader's code. All first walks on seed 1 that the loader's author and I have: 10 of 12 with the loader's code, 2 of 6 without. A hint only. The Lead's test: with Coder 6's climb mend on top of the join, 0 sticks in 10 walks, half at a sprint with the rifle out. If he sticks with the join and not without it, the join comes apart.
+- cw34's check 7 (survival/sheet-load-1 f8db1673c, it fails on one stick in the first walk) is not in the join. It comes with the next join. With it cw34 on seed 1 will be red on some runs until the climb mend is in.
+- Coder 4's cw30 on the join is red at checks 5 and 6, as before the join. Check 5: he carries the tree 38 m to the sleeper's fire and sets it down there. Check 6: the walk reached the sleeper in the world it began in. Both are Coder 4's gate (the tree carry to the sleeper), not mine. He dies on the way in both builds. On the join the machines kill him 0.8 s after he takes the tree; before WATER-1 it was 12.4 s; on WATER-1 alone he froze after 16.9 s. One run on each commit. None of my gates measures how soon the patrol reaches him, so I can not say if the join brings it. Coder 4's files: coder4/join9-gates 61e4582e7.
+- No run of mine in the join's round was on a fully quiet PC. Which were which:
+
+| run | other Unity working | first black |
+|---|---|---|
+| the seven gates on the join, seed 1 | one, lightly (the PC "nearly quiet", not measured) | 28.3 to 35.1 s, gap run 11.1 s |
+| timed load run 6 on the join, seed 3 | one, about 760 CPU s in 7.5 min (measured) | 40.9 s at the first start |
+| the follow8 round on 4ec04a121 | several, loaded | up to 246.7 s |
+| timed runs 1 to 5 (before the join) | see their own rows above; none proven quiet | |
+
+The Lead gives the quiet 15 minutes once, when the play branch is final.
 
 ## 12-27 morning: found, the patrol machines stand blind after midnight (old, 23 Dec; the mend follows in its own commit)
 
@@ -1116,3 +1137,43 @@ Corrections from the Checker's notes on 4ec04a121:
 - Longer first blacks than the 135.2 s named above are in the follow8 files: 246.7 s (cw34 seed 2), 158.2 s (cw38 seed 2), 156.0 s (cw34 seed 3), 128.7 s (death seed 3). All on a loaded PC.
 - The red run with the 37 snow cells has no file: its log was overwritten by the next run. From now on the file of every red run is kept.
 - The axe files now keep the "CW-17 patrol" lines.
+
+## 12-27 noon: mend 9, the walked-off patrol machines are taken out unseen; the fail-loud run; five restart runs
+
+Game code: CrashWatch/CrashWatchPatrol.cs (the rule), CrashWatch/CrashWatchRestart.cs (a test-only switch). Gate: CrashWatch/Editor/CwProbe.cs. SwarmRig.cs is not touched. All runs on seed 1, batch, on the join (6b1f8b485) plus this mend. 0 exceptions in all eight logs.
+
+Weak points first.
+
+- "One he can see stays" is proved only on a staged case. In the night's own fog (63 % at 10 m, 100 % at 30 m) the machines reach the map's edge on their way and are taken out there, unseen, before one ever stands near him. To get one in front of him the gate holds the rule off (FORCED) until one has stood 3 s, then switches it on. The second try's red file shows the case without that.
+- The gate was red twice by its own fault before it was right. First try: its "seen" asked the camera's frame and not the fog. Second try: none stood near him. Both red files are kept: mend9_first_try_*.txt, mend9_second_try_*.txt.
+- A machine that he can see at the edge stands there until he can not. It can not walk on: outside the swarm's window nothing steers it well. OWED to the swarm's owner: bodies that walk on outside the window. Then this rule can go.
+- "Seen" does not ask the ground or a rock. A machine behind a rock, inside the camera's frame and under 98 % fog, counts as seen and stays.
+- The marks are dropped when a raid begins or a new group is made. A walked-off machine that lives through a raid is then not taken out by this rule and can stand again. Not run.
+- In clear air by day this was not run. The walk-off is at midnight, so the night's fog is the real case.
+- Two of the three do not stop at the edge even on the old code: they leave the map and walk on straight at the far point (the Checker's case, SwarmRig.cs:466). Only one stood, at (-54.9, -192.6), speed 0.00.
+
+The rule. At the walk-off each living patrol machine is marked (never one a raid sent, never one made later). A marked one is taken out with SwarmRig.Remove when it is within 3 m of the map's edge, or off the map, or has stood under 0.2 m/s for 5 s, and only while he can not see it. He can not see it when it is outside the camera's frame (10 % margin kept as seen), beyond the far plane, or the fog at its distance is 98 % or more.
+
+Does anything count it as a kill? No. Remove leaves no body and no scrap and fires no Died event. The swarm's kill count did not move in any run (0). There is no brute count of one in five in this branch. The pack gets nothing.
+
+| run | file | result |
+|---|---|---|
+| the code as it was (switch -cwWalkedOld) | mend9_cw19_seed1_code_as_it_was_all_stand.txt | PASS. 60 s after the walk-off 3 of 3 still in the world. Case 2: one stood 9.4 m from him, speed 0.00, still there 15 s after he looked away |
+| with the mend | mend9_cw19_seed1_with_the_mend.txt | PASS. Case 1: none of 3 left, 3 taken out, kills 0. Case 2: the one he sees stays 10 s with the rule on (the rule read 'seen' in 1223 of 1223 frames), gone 0.0 s after he looks away; the other two went at 39.7 and 82.5 m in 100 % fog; gone while the gate read them as seen: 0 |
+
+The gate's other changes. The axe on a machine: the clock is set to 22:00 first (FORCED, said in the line), so the machine never meets midnight on its way; that was the race behind the red of 12-27 early. NOT STAGED on the dive now needs the miss words to be new since the swing began (the Checker's note 6). The old midnight line now also passes when the machines were taken out in those 12 s, and says how many.
+
+### The fail-loud path, run once (the Lead)
+
+Switch -cwWrongClock: the death code asks for a field name that is not there. File: mend9_death_seed1_wrong_clock_name_red_as_wanted.txt.
+
+- The error line, once: "CW death: ColdBody's fall clock (the private field dieT) was NOT FOUND. The death stop cannot be timed; the world stops the moment he falls. Mend CrashWatchDeath or give ColdBody a read-only clock".
+- The gate is red: 2 FAILED, both on "the world stops as he falls" with "the clock was read: False". The "stopped at 2.20 s" in those lines is the rule's own stand-in number, not a time: the world stopped at once.
+- What he would see: he dies and the picture freezes at that moment, without the fall. The restart with Alt+R works; that part of the gate passed, and so did the thaw and the raid after it (cw29 PASS). He loses the sight of his fall, never his pack.
+- The player build does the same. The error goes to the player's log only; nothing is drawn on screen for it.
+
+### Five more restart runs for the 37 snow cells (the Lead)
+
+Files: mend9_restart_seed1_run1.txt to run5.txt. Each run has two restarts with the line "no old prints or packed trail".
+
+In all ten lines 0 of 252 cells differ by more than 2 cm; the most is 0.3 cm. All five runs PASS in every part. The 37 cells did not show again. By the Lead's rule it stays on the page as seen once, with no file from that run.

@@ -271,6 +271,40 @@ namespace GE.Survival.CrashWatch
         // first-raid health and tickets; the patrol's numbers come back when the raid is over
         public bool EnsureSwarm() { if (!Swarm) { if (r == null || r.T == null || !r.T.Ready) return false; MakeSwarm(); } return Swarm; }
         public float RaidBiteHurt => Aside || !Life || hpWas <= 0f /* not remembered yet: it is being made */ ? (Life ? Life.settings.biteHurt : 0f) : biteHurtWas; public float RaidBiteEveryS => Aside || !Life || hpWas <= 0f ? (Life ? Life.settings.biteEveryS : 0f) : biteEveryWas; // SHEET-LOAD-1 read-outs: the raid's bite, also while the patrol's is on
+        // ONE-WORLD-1 mend 9 (the Lead 12-27): the ones alive at midnight were sent to a point beyond the swarm's map (a window round the site). The flow
+        // puts such a target into the nearest map cell, so each walked to the map's edge and stood there, blind, for the rest of the night. Now a body that
+        // was alive at the walk-off (marked then, and only those: never one made later, never one of a raid) is taken out of the world (SwarmRig.Remove:
+        // no body, no scrap, no kill) once it is at the map's edge, off the map, or has stood for some seconds, and only while he cannot see it: outside
+        // his camera's view, or so far that the fog hides it. One he can see stays where it is until he cannot. OWED to the swarm's owner: bodies that
+        // walk on outside the window (then this is not needed).
+        public static bool ProbeKeepWalkedOff;            // a gate: the code as it was (they stand)
+        public int WalkedOut { get; private set; }        // read-outs (gates)
+        public bool IsWalkedOff(int k) => k >= 0 && k < walked.Length && walked[k];
+        readonly bool[] walked = new bool[SwarmRig.Max]; readonly Vector3[] walkedBorn = new Vector3[SwarmRig.Max]; readonly float[] stoodS = new float[SwarmRig.Max];
+        const float WalkedEdgeM = 3f, WalkedStoodS = 5f, WalkedSlowMs = 0.2f, WalkedFogGone = 0.98f, WalkedViewPad = 0.1f;
+        void UnmarkWalkedOff() { for (int k = 0; k < walked.Length; k++) walked[k] = false; }
+        void MarkWalkedOff() { UnmarkWalkedOff(); for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k) && !Swarm.FromRaid[k]) { walked[k] = true; walkedBorn[k] = Swarm.Born[k]; stoodS[k] = 0f; } }
+        // can he see a body at p right now? In the camera's view (with a margin) and not hidden by the fog at that distance. Ground or rock in between is not asked: then it counts as seen (the careful side)
+        public bool SeesAt(Vector3 p)
+        {
+            var cam = Camera.main; if (!cam) return false; var q = p + Vector3.up * 0.6f; float d = (q - cam.transform.position).magnitude;
+            if (r && r.FogShare(d) >= WalkedFogGone) return false; if (d > cam.farClipPlane) return false;
+            var v = cam.WorldToViewportPoint(q); return v.z > 0f && v.x > -WalkedViewPad && v.x < 1f + WalkedViewPad && v.y > -WalkedViewPad && v.y < 1f + WalkedViewPad;
+        }
+        public bool AtMapEdge(Vector3 p) { float half = Swarm.settings.windowM * 0.5f - WalkedEdgeM; return !Swarm.InWindowPub(p) || Mathf.Abs(p.x - Swarm.Site.x) > half || Mathf.Abs(p.z - Swarm.Site.z) > half; }
+        void GoneTick()
+        {
+            if (ProbeKeepWalkedOff || !Swarm || Swarm.Alive == 0) return;
+            for (int k = 0; k < Swarm.Count; k++)
+            {
+                if (!walked[k]) continue;
+                if (!Swarm.IsAlive(k) || Swarm.FromRaid[k] || Swarm.Born[k] != walkedBorn[k]) { walked[k] = false; continue; } // dead, or the place was given to a new body
+                var p = Swarm.Pos[k]; stoodS[k] = Flat(Swarm.Vel[k]).magnitude < WalkedSlowMs ? stoodS[k] + Time.deltaTime : 0f;
+                if (!(AtMapEdge(p) || stoodS[k] >= WalkedStoodS)) continue;
+                if (SeesAt(p)) continue;
+                walked[k] = false; Swarm.Remove(k); WalkedOut++;
+            }
+        }
         void StepAside(bool on)
         {
             if (on == Aside) return; Aside = on; if (!Swarm) return;
@@ -279,7 +313,7 @@ namespace GE.Survival.CrashWatch
                 Asides++; Swarm.settings.hp = Mathf.Max(1f, S.raidHp); Life.settings.huntTickets = S.raidHuntTickets; Life.settings.biteTickets = S.raidBiteTickets;
                 Life.settings.biteHurt = biteHurtWas; Life.settings.biteEveryS = biteEveryWas; Life.settings.reachM = reachWas; Life.settings.dragsMax = dragsWas; Life.settings.bedFullAt = bedFullWas; Life.settings.farFullAt = farFullWas; Life.settings.bedNearM = bedNearWas; Life.settings.bedVol = bedVolWas;
                 var lit = CrashWatchSleepers.Lit(); if (lit) lit.Arm(); // the swarm's map and goal: the sleeper's (its own claim at the start was taken back, below)
-                CrashWatchSheet.Again(Life); Life.Lost = false; Debug.Log($"CW-17 patrol steps aside: a raid is on ({Swarm.Alive} alive; body health {Swarm.settings.hp:0}, bite {Life.settings.biteHurt:0}, fire role {(Life.settings.dragsMax > 0 ? "on" : "off")})");
+                CrashWatchSheet.Again(Life); Life.Lost = false; UnmarkWalkedOff(); Debug.Log($"CW-17 patrol steps aside: a raid is on ({Swarm.Alive} alive; body health {Swarm.settings.hp:0}, bite {Life.settings.biteHurt:0}, fire role {(Life.settings.dragsMax > 0 ? "on" : "off")})");
             }
             else { Swarm.settings.hp = hpWas; Life.settings.huntTickets = huntWas; Life.settings.biteTickets = biteTicketsWas; Swarm.FollowPlayer = false; Debug.Log($"CW-17 patrol is back: the raid is over ({Swarm.Alive} alive)"); }
         }
@@ -365,7 +399,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!Swarm) MakeSwarm(); Live();
             var at = RoutePoint(route, S.patrolSpawnM, out var toward); LastSpawnAt = at;
-            int made = Swarm.SpawnGroup(at, toward, n, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false; routeNow = Mathf.Clamp(route, 0, Routes.Length - 1); wp = 0; while (wp < Routes[routeNow].Length - 1 && Flat(Ld(Routes[routeNow][wp]) - r.SpawnAt).magnitude >= Flat(at - r.SpawnAt).magnitude - 2f) wp++;
+            int made = Swarm.SpawnGroup(at, toward, n, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false; UnmarkWalkedOff(); routeNow = Mathf.Clamp(route, 0, Routes.Length - 1); wp = 0; while (wp < Routes[routeNow].Length - 1 && Flat(Ld(Routes[routeNow][wp]) - r.SpawnAt).magnitude >= Flat(at - r.SpawnAt).magnitude - 2f) wp++;
             // heard: Sound's wave cue from their bearing (a one-shot is heard to 45 m, so it sounds 20 m out on the line to them)
             if (S.patrolCueVol > 0f && one && one.Valley != null && one.Valley.Player) { var me = one.Valley.Player.transform.position; var d = Flat(at - me); if (d.sqrMagnitude > 1f) { GE.Survival.Core.Sfx.Play("wave_cue_legs", me + d.normalized * Mathf.Min(20f, d.magnitude) + Vector3.up, S.patrolCueVol); Cues++; } }
             Debug.Log($"CW-17 patrol: {made} of {n} on route {"ABC"[Mathf.Clamp(route, 0, 2)]}, {Flat(at - r.SpawnAt).magnitude:0} m from the wake spot, at {(one.Clock != null ? one.Clock.Face : "-")}, {Time.time - WokeAt:0} s after waking");
@@ -403,7 +437,8 @@ namespace GE.Survival.CrashWatch
             if (Patrol2AtS < 0f && !held && RouteOnGround(S.patrol2Route) && S.patrol2On && !late && hour >= Evening(S.patrol2Hour)) { Patrol2AtS = now; SpawnPatrol(S.patrol2N, S.patrol2Route); }
             if (!Swarm) return;
             Live();
-            if (!Left && hour >= Evening(S.patrolLeaveHour)) { Left = true; Life.Lost = true; { var e = RoutePoint(0, 9999f, out _); var o = Flat(e - r.SpawnAt); Swarm.Target = e + (o.sqrMagnitude > 1f ? o.normalized : Vector3.forward) * 150f; } Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
+            if (!Left && hour >= Evening(S.patrolLeaveHour)) { Left = true; Life.Lost = true; { var e = RoutePoint(0, 9999f, out _); var o = Flat(e - r.SpawnAt); Swarm.Target = e + (o.sqrMagnitude > 1f ? o.normalized : Vector3.forward) * 150f; } MarkWalkedOff(); Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
+            if (Left) GoneTick();
             if (!Left && Time.time - strongT > 0.5f)
             {
                 strongT = Time.time; var pts = Routes[routeNow];
