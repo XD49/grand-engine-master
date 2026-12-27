@@ -1,0 +1,21 @@
+LOOPC ok: 0: the siege start pack: the rifle 43 + 12 magazines = 583 rounds (16 pistol magazines, 20 shells)
+LOOPC GUN4 slabs 1; 'the slab is set: a grid of 49 cells (46 flat), radius 4 m'
+LOOPC ok: 1: the box set and filled: it holds 16 magazines, 20 shells, 22 rifle magazines (it came with 10, he carried 12); 'into the box: 16 magazines, 20 shells, 12 rifle magazines (it holds 16 / 20 / 22)'
+LOOPC ok: 1: dry, he walks up to it: 'from the box: +1 rifle magazine (2 / 12); it has 56 left'; 2 rifle magazines, reloading True; the box keeps 20
+LOOPC still gun4/gun4_s1_box_topup: GUN-4: at the ammo box, dry: it tops the rifle up (the line says rifle magazines)
+LOOPC still gun4/gun4_s1_k_box_sliders: SWARM-5: K with the rifle: the ammo box rows (pistol, rifle magazines, shells, live) and the start magazines
+LOOPC GUN4 K box rows: the box 15/20/20 (before 15)
+LOOPC still gun4/gun4_s2_siege_200: GUN-4: the rifle held into the swarm, 40 alive round him
+LOOPC still gun4/gun4_s2_eye_ring: GUN-4 + SWARM-5: his own view, the rifle on the nearest, 40 alive round him
+LOOPC still gun4/gun4_s2_eye_ring_behind: GUN-4 + SWARM-5: at his eye height, looking behind him: the ring (39 alive)
+LOOPC still gun4/gun4_s2_eye_ring_side: GUN-4 + SWARM-5: at eye height 9 m to his side: the ring round him (39 alive)
+LOOPC GUN4 SIEGE BENCH (real frame time, windowed, 30 fps capture): 60 s, most alive 40; all 10.4 ms mean, 13.5 p95, 195.6 max over 1707 frames; with 35+ alive 10.4 ms mean, 13.5 p95 over 1707 frames; kills a minute 66; rounds 428, hits 126, killed 66
+LOOPC ok: 2: the rifle held in the siege at 40 alive (the cap 40): p95 13.5 ms over 1707 frames at 35+ (rounds 428, killed 66)
+LOOPC ok: 2: not shoved: he stood 60 s with 40 bigger bodies (x1.50) on him and moved 0.00 m at most
+LOOPC still gun4/gun4_s3_fence_gnawed: SWARM-5 roles: the gnawers at the fence (2 on it, 5 with the wall role), at eye height 7 m off
+LOOPC GUN4 FENCE why: 5 wall-role bodies with a wall to go to: 1.7 m from their wall on average, 33.8 m from the swarm's target; modes 5,0,0,0,0,0,0,0; the fence 32.6 m from the target
+LOOPC GUN4 FENCE: 8 wall pieces up 0-34 m from the swarm's target; 45 s at 40 alive: wall role most 5 now / 13 most (roles fire 22, guard 1), at the fence at once most 5 with the wall role (5 not hunting in all), gnaws 2305 ticks, hp lost 461 of 480, 7 broken; he moved 0.00 m
+LOOPC ok: 3: the fence 33 m from the fire: 8 pieces; wall role 13 most, 5 wall-role bodies at it at once, hp lost 461 of 480, 7 broken in 45 s
+LOOPC ok: 3: still not shoved by the fence step: 0.00 m
+LOOPC errors logged: 0
+LOOPC GATE PASSED
