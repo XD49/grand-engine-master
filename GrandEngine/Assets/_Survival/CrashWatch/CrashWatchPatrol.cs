@@ -386,14 +386,18 @@ namespace GE.Survival.CrashWatch
         // ENEMY-GROUND-1 (the Lead 12-28: 'say every place where a closed bank cuts off a spot he can stand on'): a flood over the closed-ground test (rocks, the wreck's solids, closed banks;
         // 1 m cells, 70 m round the hull fire, from the box's rim inward) says how near to each crash fire's middle a machine's way can come. Their step-height rule is not in this count
         bool quiet; int reachSaid = -1;
-        void ReachSay()
+        /// <summary>START-FREEZE: the wreck's solids are read onto the machines' map again at the next frame (called behind the black, so that read is not a long frame of his first seconds)</summary>
+        public void WreckReadNow() { wreckT = 0f; }
+        void ReachSay() { if (!r.HullNightLaid || reachSaid == WreckOnMap) return; reachSaid = WreckOnMap; StartCoroutine(ReachSayCo(S.startBehindBlack)); }
+        // START-FREEZE: this reading (20,000 cells, words for the log only) took a 135 ms frame 6 s into his play; with the switch on it is read 6 rows a frame
+        System.Collections.IEnumerator ReachSayCo(bool spread)
         {
-            if (!r.HullNightLaid || reachSaid == WreckOnMap) return; reachSaid = WreckOnMap; const int N = 141; var c0 = r.HullFireAt; var open = new bool[N * N]; var seen = new bool[N * N]; quiet = true;
-            for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) open[x + z * N] = !RockAt(c0.x + x - 70, c0.z + z - 70); quiet = false;
+            const int N = 141; var c0 = r.HullFireAt; var open = new bool[N * N]; var seen = new bool[N * N];
+            for (int z = 0; z < N; z++) { quiet = true; for (int x = 0; x < N; x++) open[x + z * N] = !RockAt(c0.x + x - 70, c0.z + z - 70); quiet = false; if (spread && z % 6 == 5) { yield return null; if (!r || !r.HullNightLaid) yield break; } }
             var q = new Queue<int>(); for (int i = 0; i < N; i++) foreach (int c in new[] { i, i + (N - 1) * N, i * N, N - 1 + i * N }) if (open[c] && !seen[c]) { seen[c] = true; q.Enqueue(c); }
             while (q.Count > 0) { int c = q.Dequeue(), x = c % N, z = c / N; for (int d = 0; d < 4; d++) { int nx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), nz = z + (d == 2 ? 1 : d == 3 ? -1 : 0); if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue; int m = nx + nz * N; if (!open[m] || seen[m]) continue; seen[m] = true; q.Enqueue(m); } }
             string Say(Vector3 f) { float best = 99f; for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) if (seen[x + z * N]) best = Mathf.Min(best, Flat(new Vector3(c0.x + x - 70, 0f, c0.z + z - 70) - f).magnitude); return $"{best:0.0} m{(best > 2.5f ? " (CUT OFF: they cannot come within bite reach of a man 1.2 m from it)" : "")}"; }
-            string s = $" the hull fire ({c0.x:0}, {c0.z:0}) {Say(c0)}, his place by it {Say(r.HullBodyAt)};"; for (int i = 0; i < r.FirePoints.Count; i++) { var f = r.FirePoints[i]; if (Flat(f - c0).magnitude < 69f) { r.NearFire(f, 0.5f, out string fn); s += $" {fn} ({f.x:0}, {f.z:0}) {Say(f)};"; }; }
+            string s = $" the hull fire ({c0.x:0}, {c0.z:0}) {Say(c0)}, his place by it {Say(r.HullBodyAt)};"; for (int i = 0; i < r.FirePoints.Count; i++) { var f = r.FirePoints[i]; if (Flat(f - c0).magnitude < 69f) { r.NearFire(f, 0.5f, out string fn); s += $" {fn} ({f.x:0}, {f.z:0}) {Say(f)};"; }; if (spread) yield return null; }
             Debug.Log($"CW-17 patrol reach (drift banks {(BanksBlock ? $"closed{(banksAll ? ", ALL of them (probe)" : $", but open within {S.bankOpenNearHullM:0} m of the hull fire")}" : "open")}): the nearest ground a machine's way can reach, from each fire's middle:{s}");
         }
         bool RockAt(float x, float z)

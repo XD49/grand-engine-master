@@ -214,7 +214,7 @@ namespace GE.Survival.CrashWatch
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
             CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); CrashWatchRocks.Late(this); // the cover rocks need the crash laid and the Watcher's eye placed
             if (fire && !GE.Survival.Core.OldHud.Tests && fire.SayNow.StartsWith("(test caption)")) { TestCaptionsOff++; fire.Say("", 0f); } // the office 12-25: the night scene's test caption stood on the player's screen (FireScene/Night/NightScene.cs 116 says it at every lay)
-            { float fd = Time.unscaledDeltaTime; frameSum += fd; frameN++; if (fd > frameWorst) frameWorst = fd; }
+            { float fd = Time.unscaledDeltaTime; frameSum += fd; frameN++; if (fd > frameWorst) frameWorst = fd; CrashWatchRestart.LongFrame(fd); }
             FlakeRoofTick(); HullNightTick(); GapsLateTick(); AxeTick(); HullWoodTick(); FireLogTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick(); MazeOffTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
@@ -1048,6 +1048,7 @@ namespace GE.Survival.CrashWatch
         // A crash fire whose spot has any drawn face over the ground is moved sideways to the nearest spot with open sky (within fireOpenM, 3 m), by rule, every seed.
         const float TopCellM = 0.5f; Vector2 topMin; int topW, topH; List<int>[] topCells = new List<int>[0]; // FEED-LAG-2 (a): the drawn model's faces filed by 0.5 m cell
         Transform topFor; readonly List<(Bounds b, Vector3[] v, int[] t, bool soot, string name)> topMeshes = new List<(Bounds, Vector3[], int[], bool, string)>(); string topName = ""; public const float FireOpenM = 3f; public readonly List<string> FireSpotNotes = new List<string>();
+        public float HullLaidRealT { get; private set; } public bool StartSettled { get; private set; } // START-FREEZE (the Lead 12-28): true once the work done 2 s after the hull night is laid (model reads, soot press, wood onto the seen top, floor plates) is over
         public int ModelWholeN { get; private set; } // counts each time the wreck stood whole and the start wood was laid on it (the search's extra finds wait for it)
         // PLAY-FIX-6 (3; the director 12-28: "inside the hull doesnt have snow flew in ? so we feel really shelter"): look only. The falling snow is the snow rig's one particle system; its flakes now die
         // on the first solid they meet (the hull's plates, any wreck part, rock, the ground), so none is seen under a roof. Set from here, on the snow rig's own object, once; nothing in the snow's rules changes
@@ -1634,7 +1635,7 @@ namespace GE.Survival.CrashWatch
             // what lies ahead of him as he wakes (a body-wide sweep at knee and at chest height, 4 m): the first thing W would walk him into
             var w = T && T.Player ? T.Player : null; var from = w ? w.transform.position : body; string Ahead(Vector3 dir, float up) { float best = 4f; string what = "nothing within 4 m"; foreach (var h in Physics.SphereCastAll(from + Vector3.up * up, 0.25f, dir, 4f, ~0, QueryTriggerInteraction.Ignore)) { if (h.distance <= 0f || (w && h.collider.transform.IsChildOf(w.transform)) || h.collider is CharacterController || h.collider.name == "body keep-out") continue; if (h.distance < best) { best = h.distance; what = $"'{h.collider.name}' at {h.distance:0.00} m"; } } return what; }
             var toFire = Flat(HullFireAt - from).normalized; float wayLen = 0f; if (wakeWay != null) for (int k = 1; k < wakeWay.Count; k++) wayLen += Flat(wakeWay[k] - wakeWay[k - 1]).magnitude;
-            Debug.Log($"CW wake view: he faces {(w ? w.transform.eulerAngles.y : -1f):0} deg; ahead of him (his way out): at the knee {Ahead(WakeView, 0.45f)}, at the chest {Ahead(WakeView, 1.2f)}; toward the hull fire: at the knee {Ahead(toFire, 0.45f)}, at the chest {Ahead(toFire, 1.2f)}; his way out to the pile is {(wakeWay != null && wakeWay.Count > 1 ? $"{wayLen:0.0} m in {wakeWay.Count} points" : "NOT FOUND")}");
+            Debug.Log($"CW wake view: he faces {(w ? w.transform.eulerAngles.y : -1f):0} deg; ahead of him (his way out): at the knee {Ahead(WakeView, 0.45f)}, at the chest {Ahead(WakeView, 1.2f)}; toward the hull fire: at the knee {Ahead(toFire, 0.45f)}, at the chest {Ahead(toFire, 1.2f)}; his way out to the pile is {(wakeWay != null && wakeWay.Count > 1 ? $"{wayLen:0.0} m in {wakeWay.Count} points" : "NOT FOUND")}"); StartSettled = true; // START-FREEZE: the wreck's heavy start work is done (the black waits for it)
         }
         static NightSettings zoneSt;
         void ZoneWindBack() { if (!ZoneWindOn) return; if (zoneSt && Mathf.Approximately(zoneSt.nightWindMs, zoneWrote)) { zoneSt.nightWindMs = WindOutMs; Debug.Log($"CW zone wind: the world's night wind is put back, {WindOutMs:0.0} m/s"); } ZoneWindOn = false; } // by the settings object itself (it outlives the night scene on a scene reload; the Checker 12-27)
@@ -1659,7 +1660,7 @@ namespace GE.Survival.CrashWatch
         public string HullFloorNote { get; private set; } = "";
         IEnumerator LayHullNight()
         {
-            HullNightLaid = false; HullNightGivenUp = false; hearth.Clear(); hearthSeen = false; HullFireWood.Clear(); PileWood.Clear(); LooseTaken = 0; looseSeen = 0; HullNightNote = ""; HullFireNote = ""; HullWoodReset();
+            HullNightLaid = false; HullNightGivenUp = false; StartSettled = false; hearth.Clear(); hearthSeen = false; HullFireWood.Clear(); PileWood.Clear(); LooseTaken = 0; looseSeen = 0; HullNightNote = ""; HullFireNote = ""; HullWoodReset();
             var w0 = fire.W; yield return null; yield return new WaitForFixedUpdate(); Physics.SyncTransforms();
             if (fire.W != w0 || !CrashLaid) yield break;
             if (!PickHullSpot(out var body, out var fAt, out var part) && !PickHullSpot(out body, out fAt, out part, true)) { /* no spot in the nose: any hull part */ HullNightNote = "no standing spot in the hull has room for a fire 1.3 m away: nothing laid. " + HullCellsNote; Debug.LogWarning("CW hull night: " + HullNightNote); HullNightGivenUp = true; yield break; }
@@ -1707,7 +1708,7 @@ namespace GE.Survival.CrashWatch
             var along = Flat(pile - fAt).sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, Flat(pile - fAt).normalized) : Vector3.forward;
             for (int k = 0; k < S.pilePieces; k++) PileWood.Add(WreckWood(false, pile + Flat(pile - fAt).normalized * ((k % 4) * 0.06f - 0.09f), along));
             LayPlugs();
-            HullNightLaid = true;
+            HullNightLaid = true; HullLaidRealT = Time.realtimeSinceStartup;
             if (S.wakeAtHull && !ProbeWakeAtSpawn) WakeAtHull(body, fAt);
             HullNightNote = $"hull fire in {part} (floor under it and the step to his place: {HullFloorTiltM * 100f:0} cm; {HullFloorNote}): {S.hullFireLit} lit pieces of {HullFireCm:0.0} cm x {S.wreckWoodLenM} m; pile of {S.pilePieces} at {Flat(pile - fAt).magnitude:0.0} m from the hull fire, {Flat(pile - body).magnitude:0.0} m from his place{(near >= 0 ? $" (the model's fire point {near + 1}, {nd:0.0} m from the hull fire{(Mathf.Abs(PileTurnDeg) > 0.1f ? $"; turned {PileTurnDeg:0} degrees about the hull fire to stay {S.pileFromFireM:0} m clear of a burning site fire" : "")})" : "")}; {taken:0} site fires within {S.noLogsWithinM:0} m not laid";
             Debug.Log("CW hull night: " + HullNightNote);

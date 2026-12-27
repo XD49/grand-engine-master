@@ -73,6 +73,7 @@ namespace GE.Survival.CrashWatch
             holding = false; LastHeldS = Time.realtimeSinceStartup - h0; LastHeldOk = okFrames >= 20;
             Lift($"restart {Count} ({why})", LastHeldOk, state);
             Debug.Log($"CW restart {Count}: the black screen stayed {LastHeldS:0.0} real s more, until the world was ready ({(LastHeldOk ? "ready for 20 frames" : "NOT ready")}: {state})");
+            if (Behind) { yield return null; yield return null; } LiftSeen(); /* START-FREEZE: the lift's own work (the gap reading) is a long frame; the black stays over it */
             driver = null; shown = true; { var bc = GetComponent<Camera>(); if (bc) Destroy(bc); } yield return Watch(); Destroy(gameObject);
         }
         // The first start of a Play (the Lead + the Checker 12-25): black until the world is ready, the same rule as after a death. Asked for by the rig's first frame in the sleeper world.
@@ -161,7 +162,8 @@ namespace GE.Survival.CrashWatch
             foreach (var wi in held) if (wi) wi.enabled = true; FirstInputHeld = held.Count;
             FirstHeldS = Time.realtimeSinceStartup - h0; FirstHeldOk = okFrames >= 20;
             Debug.Log($"CW first start: the black screen stayed {FirstHeldS:0.0} real s from the rig's first frame, until the world was ready ({(FirstHeldOk ? "ready for 20 frames" : "NOT ready")}: {state})");
-            firstUp = false; Lift("the first start", FirstHeldOk, state); shown = true; Destroy(gameObject);
+            if (Behind) { Lift("the first start", FirstHeldOk, state); yield return null; yield return null; firstUp = false; } else { firstUp = false; Lift("the first start", FirstHeldOk, state); }
+            LiftSeen(); shown = true; Destroy(gameObject);
         }
         /// <summary>the facts of the picture he gets as the black goes, on the real path (a gate reads them; nothing here is set by a gate). The gap rule's last reading of this life is made here</summary>
         public struct LiftFact { public string When, Text; public bool Ready, HandsEmpty, Forced; public int GunDrawn; public float Felt, NearKw; }
@@ -189,15 +191,20 @@ namespace GE.Survival.CrashWatch
             if (Time.frameCount > lockTryUntil || KeysDead || PanelOpen() || (kb != null && kb.escapeKey.isPressed)) { if (Time.frameCount > lockTryUntil) Debug.Log($"CW cursor: 30 frames after the lift it reads {Cursor.lockState}{(Cursor.lockState == CursorLockMode.Locked ? "" : " (NOT locked: in the Editor the Game view may need one click)")}"); lockTryUntil = -1; return; }
             if (Cursor.lockState != CursorLockMode.Locked && Application.isFocused) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
         }
+        /// <summary>START-FREEZE: every frame over 100 ms in the first 30 s after the black lifts is named (the whole frame, not only my code)</summary>
+        public static void LongFrame(float dt) { float since = Time.realtimeSinceStartup - liftT; if (BlackUp) return; if (since < 0f || since > 30f || dt <= 0.1f) return; LongFrames++; Debug.Log($"CW long frame: {dt * 1000f:0} ms, {since:0.0} s after the black lifted (frame {Time.frameCount}; number {LongFrames} since the lift)"); }
+        static bool Behind { get { var r = CrashWatchRig.I; return r && r.S && r.S.startBehindBlack; } }
+        static void LiftSeen() { liftT = Time.realtimeSinceStartup; LongFrames = 0; }
+        static float liftT = -999f; public static int LongFrames { get; private set; }
         static void Lift(string when, bool ready, string state)
         {
-            LockAtLift(when);
+            var lsw = System.Diagnostics.Stopwatch.StartNew(); LockAtLift(when); if (Behind && CrashWatchPatrol.I) CrashWatchPatrol.I.WreckReadNow();
             { var pt = CrashWatchPatrol.I; var cm = Camera.main; if (pt && cm) pt.BeamSeenFrom(cm.transform.position, when); }
             var r = CrashWatchRig.I; if (r) r.GapsFinal("as the black lifts: " + when);
             var pat = CrashWatchPatrol.I; var cb = FindAnyObjectByType<ColdBody>(); int drawn = pat ? pat.BodyRifleDrawn() : -1; bool gunOff = pat && (!pat.Gun || !pat.Gun.enabled);
             var f = new LiftFact { When = when, Ready = ready, Forced = CrashWatchPatrol.ProbeRifleInHand, GunDrawn = drawn, HandsEmpty = pat && !pat.HasRifle && drawn == 0 && gunOff, Felt = cb ? cb.FeltNow : -99f, NearKw = NearKw };
             f.Text = $"{when}: ready {ready}; his hands {(f.HandsEmpty ? "empty" : "NOT empty")} (has the rifle {(pat ? pat.HasRifle : false)}, {drawn} gun renderers drawn on him, the gun script off {gunOff}{(f.Forced ? "; a gate FORCED the rifle into his hands" : "")}); felt {f.Felt:0.0}; the fire beside him {f.NearKw:0.00} kW";
-            Lifts.Add(f); Debug.Log("CW first picture: " + f.Text);
+            Lifts.Add(f); Debug.Log("CW first picture: " + f.Text); Debug.Log($"CW lift: the work done as the black lifts took {lsw.Elapsed.TotalMilliseconds:0} ms ({(Behind ? "two frames before the picture, behind the black" : "in the first frame of the picture")})");
         }
         public const float HoldMaxS = 45f; /* was 20: on a loaded PC the world was ready in every part but had not held 20 frames yet, and the black lifted as 'not ready' (seeds 2, 3) */ public static float LastHeldS { get; private set; } = -1f; public static bool LastHeldOk { get; private set; }
         static float HullKw(CrashWatchRig r) { float kw = 0f; if (r) foreach (var p in r.HullFireWood) if (p != null && p.S != null) foreach (var g in p.S) kw += g.Kw; return kw; }
@@ -214,7 +221,14 @@ namespace GE.Survival.CrashWatch
             if (fr && fr.W != null) foreach (var gr in fr.W.Groups) if (!gr.Held && Vector2.Distance(new Vector2(gr.At.x, gr.At.z), new Vector2(pl.x, pl.z)) < 8f) near += gr.Kw;
             var ns = FindAnyObjectByType<GE.Survival.FireScene.NightScene>(); bool wantNear = ns != null; bool nearOk = !wantNear || near > 0.5f; NearKw = near;
             state += $", the fire beside him {near:0.00} kW{(wantNear ? "" : " (no start fire in this world)")}";
-            return one && laid && hull && fireOk && cb && gun && nearOk;
+            // START-FREEZE (the Lead 12-28; LAG-1 measured 4 s frames right after the picture): the black also waits for the heavy work that ran in his first frames. A safety: never longer than 20 s after the hull night is laid
+            bool settled = true;
+            if (r && r.S && r.S.startBehindBlack && hull && r.HullNightLaid)
+            {
+                var se = CrashWatchSearch.I; var sh = CrashWatchSheet.I; bool a = r.StartSettled, b = !se || se.ExtrasLaid, c = true; /* the sheet's flame check is NOT waited for: it runs on for a long time at about 30 ms a frame */
+                settled = (a && b && c) || Time.realtimeSinceStartup - r.HullLaidRealT > 20f; state += $", the start work behind the black: wreck {a}, extra finds {b}{(settled && !(a && b && c) ? " (NOT done after 20 s: the black lifts anyway)" : "")}";
+            }
+            return one && laid && hull && fireOk && cb && gun && nearOk && settled;
         }
 
         // what he sees in the first seconds after the black goes (a gate reads these lines)

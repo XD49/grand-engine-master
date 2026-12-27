@@ -27,7 +27,7 @@ namespace GE.Survival.CrashWatch
     public sealed class CrashWatchSheet : MonoBehaviour
     {
         public const string FileName = "Balance/numbers.csv";
-        public static CrashWatchSheet I { get; private set; }
+        public static CrashWatchSheet I { get; private set; } public bool FlameDone { get; private set; } public bool NoFlameCheck => Data == null || Data.Refused; // START-FREEZE: the black waits for the flame check
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; }
 
         // ---------------- the file ----------------
@@ -404,7 +404,7 @@ namespace GE.Survival.CrashWatch
             if (fire != null && ns != null)
             {
                 float still = 0f, hull = 0f; yield return LogFlame(fire, camp ? camp.wind.eatPerMs : fire.windEatPerMs, 0f, 0f, v => still = v); Res("log_flame_still_min", still);
-                yield return LogFlame(fire, camp ? camp.wind.eatPerMs : fire.windEatPerMs, WindOut(ns), 1f, v => hull = v); Res("log_flame_hull_min", hull);
+                yield return LogFlame(fire, camp ? camp.wind.eatPerMs : fire.windEatPerMs, WindOut(ns), 1f, v => hull = v); Res("log_flame_hull_min", hull); FlameDone = true;
             }
             while (startRounds < 0) yield return null; // once he has the rifle
             Res("rounds_start", startRounds);

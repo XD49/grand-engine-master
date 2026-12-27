@@ -121,7 +121,7 @@ namespace GE.Survival.CrashWatch
         // PLAY-FIX-6 (6; the director 12-28: "More stuffs near hull to loot"): once the wreck stands whole, more places to search within findsNearM of his hull place, by seed. Only kinds that exist
         // (kit bag, locker, crewman) holding only words the game knows. Each lies under open sky (no drawn face of the crash model over it), clear of the fires, his place, the pile and the other
         // places; beside a wreck part where one is near enough
-        bool extrasLaid; int wholeAt; public int FindsNearBefore { get; private set; } public int FindsNearAfter { get; private set; }
+        public bool ExtrasLaid => extrasLaid; bool extrasLaid; int wholeAt; public int FindsNearBefore { get; private set; } public int FindsNearAfter { get; private set; }
         void LayExtras()
         {
             if (!r.LdOk || !r.HullNightLaid || S.findsNearMul <= 1f || S.findsExtraHolds == null || S.findsExtraHolds.Length == 0) return;
