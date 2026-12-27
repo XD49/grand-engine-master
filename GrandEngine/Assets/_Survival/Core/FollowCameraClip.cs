@@ -202,7 +202,7 @@ namespace GE.Survival.Core
             var pivot = head + toP * sideNow; SideM = lenP * sideNow;
 
             // the boom's room behind the pivot
-            float room0 = BoomRoom(pivot, rotC, back, r); if (roofNow && c.roomAnyRoof && keepNow) room0 = UnderRoof(pivot, rotC, room0); float wantD = room0; // 8 (round 3): the camera stays in the room
+            float room0 = BoomRoom(pivot, rotC, back, r); RoofArmFree = room0; RoofArmNow = -1f; if (roofNow && c.roomAnyRoof && keepNow) { room0 = UnderRoof(pivot, rotC, room0); RoofArmNow = room0; } float wantD = room0; // 8 (round 3): the camera stays in the room
             // 1 ahead: where the turn and the walk will put the boom in t; to be there in time at inMaxMS, start now
             // (the turn's arc is tried at least every 6 deg, up to 90 deg ahead, so a narrow trunk is not stepped over in a quick turn)
             if (c.leadS > 0f && (Mathf.Abs(yawVel) > 5f || bodyVel.sqrMagnitude > 0.04f))
@@ -270,6 +270,10 @@ namespace GE.Survival.Core
         public float RoomSideNow => roomSideNow;
         /// <summary>8: true while the rule finds a roof over him.</summary>
         public bool RoofNow => roofNow;
+        /// <summary>Probes only (round 9): the arm the roof rule gave this frame (-1 = the rule did not act), and the free arm before it</summary>
+        public float RoofArmNow { get; private set; } = -1f; public float RoofArmFree { get; private set; }
+        /// <summary>Probes only (round 9), not used by the camera: of 8 level ways round a point, how many meet something within `reach`</summary>
+        public int SidesClosed(Vector3 at, float reach) { int n = 0; for (int i = 0; i < 8; i++) if (ClipCast(at, 0.05f, Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward, reach, out _)) n++; return n; }
         // round 3: the longest arm (at most `room`) whose end still has a roof over it: under a roof the camera does not go out through a gap in the wall
         float UnderRoof(Vector3 pivot, Quaternion rot, float room) => UnderRoof(pivot, rot, room, out _);
         float UnderRoof(Vector3 pivot, Quaternion rot, float room, out int cutAt)

@@ -31,15 +31,15 @@ namespace GE.Survival.Playground.EditorTools
                     for (int pass = 0; pass < 2; pass++)
                     {
                         if (pass == 1) { Tap(Key.Space); }
-                        int fr = 0, roofFr = 0, wallFr = 0, thruFr = 0, onWall = 0, camOut = 0; float tw = 0f, tt = 0f, rise = 0f, camD = 0f, y0 = H.Player.transform.position.y, room = 0f; string wn = "";
+                        int fr = 0, roofFr = 0, wallFr = 0, thruFr = 0, onWall = 0, camOut = 0, sides = 0; float armLo = 9f, armHi = -9f, freeLo = 9f, tw = 0f, tt = 0f, rise = 0f, camD = 0f, y0 = H.Player.transform.position.y, room = 0f; string wn = "";
                         for (float t0 = Time.time; Time.time - t0 < 2.5f;)
                         {
-                            yield return null; fr++; float dt = Time.deltaTime; if (cam.RoofNow) roofFr++; room = Mathf.Max(room, cam.RoomNow); if (F.OnWall) onWall++;
+                            yield return null; fr++; float dt = Time.deltaTime; if (cam.RoofNow) roofFr++; room = Mathf.Max(room, cam.RoomNow); if (cam.RoofArmNow >= 0f) { armLo = Mathf.Min(armLo, cam.RoofArmNow); armHi = Mathf.Max(armHi, cam.RoofArmNow); freeLo = Mathf.Min(freeLo, cam.RoofArmFree); } sides = cam.SidesClosed(H.Player.transform.position + Vector3.up * 1.5f, 3f); if (F.OnWall) onWall++;
                             if (UnderWall(out var nm)) { wallFr++; tw += dt; wn = nm; } if (F.Through > 0) { thruFr++; tt += dt; }
                             if (!Physics.Raycast(cam.Cam.transform.position, Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore)) camOut++;
                             rise = Mathf.Max(rise, H.Player.transform.position.y - y0); camD = (cam.Cam.transform.position - (H.Player.transform.position + Vector3.up * 1.6f)).magnitude;
                         }
-                        line += $" {(pass == 0 ? "standing" : "after Space")} ({fr} frames): the camera says a roof in {roofFr}, the room rule at the most {room:0.00}, a wall between his head and the camera for {tw:0.00} s{(wn != "" ? " (" + wn + ")" : "")}, something looked through for {tt:0.00} s, the camera with no rock over it in {camOut} frames, the camera {camD:0.00} m from his head at the end{(pass == 1 ? $", he rose {rise:0.00} m, on the wall in {onWall} frames ({F.Note})" : "")};";
+                        line += $" {(pass == 0 ? "standing" : "after Space")} ({fr} frames): the camera says a roof in {roofFr}, the room rule at the most {room:0.00}, a wall between his head and the camera for {tw:0.00} s{(wn != "" ? " (" + wn + ")" : "")}, something looked through for {tt:0.00} s, the camera with no rock over it in {camOut} frames, the camera {camD:0.00} m from his head at the end, the roof rule's arm {(armHi < 0f ? "not given" : $"{armLo:0.00} to {armHi:0.00} m (the free arm at the least {freeLo:0.00} m)")}, {sides} of 8 level ways closed within 3 m of his head{(pass == 1 ? $", he rose {rise:0.00} m, on the wall in {onWall} frames ({F.Note})" : "")};";
                         if (tw > 0f) wallTurns++; wallMax = Mathf.Max(wallMax, tw); n++;
                     }
                     Log(line); if (F.OnWall) { Tap(Key.LeftCtrl); yield return Go(1f); }

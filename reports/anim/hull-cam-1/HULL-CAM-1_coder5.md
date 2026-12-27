@@ -4,6 +4,22 @@ Branch `survival/hull-cam-1`, made from `survival/sleeper-1` @ `044c93a59`. Seed
 
 ## Weak points first
 
+### Round 9 (27 December): the still of the bad aim turn, the roof rule's arm printed, a count of closed sides. No rule of the camera changed; no proposal yet.
+
+Weak points first.
+
+- **r9-1. No proposal for the camera beside the rock. The measure I tried does not part the rock from the hull.** I counted, of 8 level ways round his head, how many meet something within 3 m. Beside the overhang rock it is 3 of 8 at every turn where the roof rule acts. At his hull places it is 5 of 8 (seeds 1, 3, 4 before the bank; seed 3 on the bank), 3 of 8 (seed 1 on the bank and at the stop going in; seed 2 before the bank) and 2 of 8 (seed 2 on the bank). So a rule "hold the camera under the roof only where he is closed in" would let go in the hull on seeds 1 and 2 as well. That is not a proposal. Files `overhang_rock_lines_r9.txt`, `hull_cam_lines_r9bank_seed1..4.txt`.
+- **r9-2. The arm, now printed, shows what the rule costs at the rock.** Under the rock the free arm is 1.85 m in 14 of 16 turns where the rule acts. The roof rule gives 0.30, 0.50, 0.65 (twice), 0.80 (twice), 1.25 (twice), 1.40 (twice), 1.70 (twice). So the rule alone takes up to 1.55 m off the arm with open ground behind him. In two turns the free arm is itself short (0.29 and 0.83 m): there the rock is behind him and the rule costs nothing. In the hull the same print reads 1.85 m of 1.85 m in most turns, and as low as 0.50 m of 1.85 m on seed 2 on the bank.
+- **r9-3. Why he stands 8 mm lower in the full run: not looked at.** Still owed.
+- **r9-4. The two effects of `roomKeepIn` off are not parted.** Still owed; the arm print is the first half of it.
+- **r9-5. The camera file has three probe-only lines.** `RoofArmNow`, `RoofArmFree` are written each frame and read by nobody but the probes; `SidesClosed` is a function the camera does not call. Checked by: the bank turns on seeds 1 to 4 run as in round 7 (never a wall between his head and the camera, never a quarter of the picture nearer than 0.3 m; four runs, exit 0, 0 exceptions). The rounds 3 to 5 lines were not re-run.
+- **r9-6. The full aim run on seed 4 ends red, as in round 6 and 8** (exit 1, 0 exceptions): A3 right (turn 315, the wall for 1.14 s), A4 LEFT, A5 LEFT, A5 right. A5 is the gun's rule, named in round 6. Nothing new is red.
+- **r9-7. A built shelter stays owed** (held by the Lead: no building rig stands in the play world).
+
+**The still: `r9_seed4_aim_turn14_wall_on_the_line.png`.** It is the game camera's own picture, not moved, taken when the wall had been on the line from his head for 0.5 s (full run of 16 turns, seed 4, turn 315 deg, right shoulder). Line 55 of `hull_cam_lines_r9_seed4.txt`: the camera 0.78 m from his head, 0.60 m to his right, 0.14 m over his head; HULL_Nose_BulkR at 0.52 m from his head. I opened the still. What is seen: his shoulder and the rifle at the left edge, the snow field and the other hull pieces in the upper half, the crosshair's point free, and one large near shape lit orange by the fire that fills the right half below the middle. I take the orange shape to be the bulkhead's edge; the probe did not name what the shape is. So the bad turn is not a blind picture: he sees where he aims, and near a third of the picture is a near wall.
+
+**The line-320 shoulder mend** (the Lead's list of 27 December) is in the file since round 5 (item r5-1); nothing more was done to it.
+
 ### Round 7 (27 December): the overhang rock, the snow bank in the hull's mouth, the bad aim turn traced. Probes only, no camera code changed.
 
 r7-1. **Beside the overhang rock in the open, the room rule pulls the camera in close, also where there is no room.** Climb playground, the wall of 3.4 m with the 115 degree overhang over it (its lip 0.75 m out). The camera's distance from his head, standing, by the way he faces (0 = facing the rock):
