@@ -44,7 +44,7 @@ Without these moves the hips jump 0.33 m from tread to forward, 0.3 m from tread
 
 ## Loop seams (the Checker's note 2)
 
-Measured in the fifth run: hips, head, hands and feet 1 ms before the clip's end against the start. `swim tread` 0.0 cm, `swim forward` 0.1 cm, `swim floating` see `swim_run_log.txt`. The most any of these moves in one frame inside the clips is 3.5 to 4.1 cm, so the seams are smaller than one frame's move. Not seen in motion.
+Measured in the fifth run: hips, head, hands and feet 1 ms before the clip's end against the start. `swim tread` 0.0 cm, `swim forward` 0.1 cm, `swim floating` 0.1 cm. The most any of these moves in one frame inside the clips is 3.5 to 4.9 cm, so the seams are smaller than one frame's move. Not seen in motion.
 
 ## Source and licence
 
