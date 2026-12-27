@@ -26,13 +26,16 @@ There were two mends. The first (e3e52a707, pushed as 0c04e061f) did **not** end
 9. **The full climb gate has not run on this.** It was red before my work (582 red lines). It runs after the slope places.
 10. **Once in 140 walks through the seed 1 mouth he stood still on his feet with W held**, at (-19.2, -153.9). Not a hang, cause unknown (see the mouth below).
 
-**Still running, to follow as an addendum:** the slope places on seeds 2, 3 and 1 with the second mend, the 80 walks from the start where he stood still, and the last tries at the steep places. After that the full climb gate.
+11. **A gap between the two rules is still in the code.** With the view more than about 109 degrees off straight up, the side counts as open at first, so neither mend starts. With packed snow beside and below him he can still hang there. It came once in 180 trodden walks with the first mend, at (-7.9, -125.7), 113 degrees off (`runs/trace_last_hang.txt`), and not in the 180 with the second. That is too few to say it is gone.
+12. **Standing still on his feet, all mouth walks with the second mend: 3 of 280** (1 on seed 1, 2 on seed 2). The old way: 0 of 120. Too few to blame the mend or to clear it. More walks are queued on seeds 1 and 2.
+
+**Still running, to follow as an addendum:** the slope places on seeds 2, 3 and 1 with the second mend, 80 walks each on seeds 1 and 2 from the starts where he stood still, Coder 4's four stuck places, and the last tries at the steep places. After that the full climb gate.
 
 ## What it does
 
 - Looking along a slope, W is a way sideways. Where the side was refused he hung with W held.
 - Now W takes him up past the place, and S down. Where up gets nowhere for 0.8 s, W takes him down past it.
-- **New in the second mend:** where his way leads clearly down the slope, W takes him down at once, and keeps to it while the side is refused.
+- **New in the second mend:** where his way leads clearly down the slope (the view about 101 to 109 degrees off straight up when the side is refused), W takes him down at once, and keeps to it while the side is refused.
 - Why it was needed: in the mouth his view was 109 to 111 degrees off straight up. At 109 W took him up, at 111 down. He swayed between the two and hung.
 
 ## What the second mend could let through that was stopped before
@@ -98,6 +101,7 @@ He takes hold at 44 to 55 degrees, where bare hands may, and moves onto a face o
 | | W until stamina is empty | 0.7 m | yes, after 20 to 21 s | 0 | 0 |
 | | no key until stamina is empty | 0.7 m | yes, after 46 to 49 s | 0 | 0 |
 
+- Logs: `runs/steep_s1_died_first_mend.txt`, `steep_s1_ctrl_first_mend.txt`, `steep_s1_all_keys_first_mend.txt`.
 - **He does not always let go when stamina runs out.** At (19.9, -214.0) he still hung after 60 s.
 - Proposed line for the director, not final until the last tries are in: "Stuck on a steep face: keep W held and look back the way you came. It can take up to 20 seconds. Left Ctrl only when the ground is right under you."
 - He died in my first run at (20.1, -163.9). The test pressed left Ctrl. The walk itself put him there with W only, so play can too.
@@ -113,7 +117,7 @@ He takes hold at 44 to 55 degrees, where bare hands may, and moves onto a face o
 | half down | old | 44 | 6 | 14% | 4 | 118 |
 | | mend | 43 | 5 | 12% | 4 | 119 |
 
-- **Half down the slope the first mend did next to nothing** (6 hangs, then 5). That is the direction the second mend changes.
+- **Half down the slope the first mend did next to nothing** (6 hangs, then 5). These walks are 113 degrees off, past the 101 to 109 where the second mend's new rule starts. So I do not expect it to help much here, unless the slope bends. The rerun will say.
 - **Running now on the second mend: seeds 2, 3 and 1. They come as an addendum.**
 
 ## The straight way from the crash site to the nearest sleeper, and back, second mend
@@ -147,7 +151,7 @@ The climb refuses snow with less than 3 cm loose as packed. His own feet press t
 
 The first version (e3b0342b6) still hung 2 of 10 and 3 of 10 on the trodden snow: side, up and down were all refused there.
 
-Of the 30 walks on trodden snow with the mend, he was still on the wall and climbing 20 of them, 0.9 to 3.6 m from the place. The other 10 ended on his feet.
+Of the 30 walks on trodden snow with the mend, he was still on the wall and climbing 20 of them, 0.9 to 2.7 m from the place. The other 10 ended on his feet.
 
 ## Each key at the hang, trodden snow, seed 2
 
