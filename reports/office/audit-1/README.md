@@ -15,7 +15,7 @@ Script: `audit_reach.py` (run from the repo root, takes under 2 s). It writes `r
 2. **"Gate of the combined world" is a rule I chose.** It means an editor file that names `SleeperStart`, `Survival_Loop`, or `LoopSceneTools.ScenePath`, minus two that only mention the scene: `PlaygroundWorldTools` and `BuildPlayTools`. Adding `LoopSceneTools.ScenePath` alone moved about 6,000 lines from "not reached" to "gate only", so this bucket is soft.
    - The editor code is tightly linked. Hub files (`Loop/Editor/LoopTools.cs`, `LoopPlay.cs`, `LoopSceneTools.cs`) name the tools of every old scene, so one real gate pulls in many.
 3. **Scene-load boot guards were read by hand,** 19 of them, listed in `BOOTS` in the script. If a guard changes, the result changes.
-4. **No compile proof.** I did not delete files and compile (that needs Unity batch mode, and your OK first). The safe-delete list below rests on the name graph and the GUID scan.
+4. **A compile proves less than it seems.** Sets A and B, deleted together, compile clean (section 2D). That proves only that nothing breaks. It does not prove the editor tools are unwanted. The one batch gate I could run on the combined world fails at this commit even with nothing deleted, so the run proves nothing either way.
 5. **Text-only search.** Reflection, `Resources.Load` and `GetType("…")` count only through strings written in the code. A name built at run time (string concatenation) would be missed. I saw none on the paths that matter: SleeperStart and CrashWatchRestart use whole type names.
 6. **Partial classes** are linked part to part by the members each part declares, or by Unity messages (Update and so on). Any part that holds a Unity message is counted as live whenever its type is.
 
@@ -93,17 +93,21 @@ For every item below, all of this holds:
 - (c) its GUID is held only by the old scene or asset named, never by Survival_Loop or anything it holds;
 - (d) no code outside `_Survival` names `GE.Survival` at all.
 
-**A. Dead game code, with its old scene** (1,356 lines):
+**A. Dead game code, with its old scene** (1,356 lines).
 
-| file | lines | proof beyond (a)-(d) |
-|---|---|---|
-| `Dig/DigRig.cs` | 591 | held only by `Scenes/Survival_Dig.unity`. Dig2Rig is the one in the world. Keep `DigRules`, `Pieces` and `CameraKick`: Dig2 uses them. |
-| `Move/WalkPlay/WalkPlay{Host,Course,Feel,Tune}.cs` + `Move/WalkPlay/Editor` (195) | 564 + 195 | held only by `Move/WalkPlay/Scenes/Survival_WalkPlay.unity` |
-| `Swarm/SwarmCrowd.cs` | 50 | named by nothing, held by nothing |
-| `FireScene/FireCrowd.cs` | 46 | named by nothing, held by nothing |
-| `Anim/FrameGrabber.cs` (runtime gate helper) | 42 | named by nothing, held by nothing |
-| `Swarm/SwarmMeasure.cs` (runtime gate helper) | 41 | named by nothing, held by nothing |
-| `Weather/ClimateMap.cs` + `ClimateMap.asset` | 22 | held only by its own asset, which no code loads |
+Mended 27 Dec, after the Lead's check. "Named by nothing reached" does not mean "deletable alone". Each file below is still named by editor tools that are themselves unreached, so they must go in the same step. The "delete together with" column is the full closure of every file that names it, worked out by the script. All of those files are editor tools from list B. No test names any set-A file.
+
+| file | lines | delete together with (code) | scenes/assets left holding it | proof beyond (a)-(d) |
+|---|---|---|---|---|
+| `Dig/DigRig.cs` | 591 | `Dig/Editor/DigSceneTools.cs` | `Scenes/Survival_Dig.unity` (would show a missing script) | Dig2Rig is the one in the world. Keep `DigRules`, `Pieces` and `CameraKick`: Dig2 uses them. |
+| `Move/WalkPlay/WalkPlay{Host,Course,Feel,Tune}.cs` | 564 | `Move/WalkPlay/Editor/WalkPlayTools.cs` (195) | `Move/WalkPlay/Scenes/Survival_WalkPlay.unity` (missing script) | |
+| `Swarm/SwarmCrowd.cs` | 50 | `Swarm/Editor/SwarmGate*.cs` (7 files: SwarmGate, Death, Draw, FirstRaid, Leave, RaidClock, TwoPlays) | none | |
+| `Swarm/SwarmMeasure.cs` (runtime gate helper) | 41 | the same 7 `SwarmGate*` files + `Swarm/Editor/SwarmTools.cs` | none | |
+| `FireScene/FireCrowd.cs` | 46 | `FireScene/Editor/FireCrowdMenu.cs` | none | |
+| `Anim/FrameGrabber.cs` (runtime gate helper) | 42 | `Anim/Editor/AnimCheck.cs`, `Anim/Mix/Editor/MixPlayTools.cs`, `Dig2/Editor/Dig2SceneTools.cs`, `Dig2/Editor/Dig3SceneTools.cs` | none | |
+| `Weather/ClimateMap.cs` | 22 | `Weather/ClimateMap.asset` (the asset, which no code loads) | none once the asset goes | |
+
+Set A with its together-files is 26 files (25 .cs and 1 .asset, each with its .meta).
 
 Not safe, although nothing names it: `FireScene/AssemblyInfo.cs`. It holds `InternalsVisibleTo` for the FireScene tests.
 
@@ -127,6 +131,22 @@ Deleting them cannot break the world or its gates. It does end the old scenes' o
 Some old docs and scripts call these entry points from the command line, so they are still mentioned there: `FreeClimbGate.Gate`, `ItemsTools.Proof`, `PlaygroundTools.Table`, `DigSceneTools.*`, `AnimCheck.*`, `MixPlayTools.Gate`, `FlameSheet.Run`, `FireDrive.Take`, `OneSceneTools.Check`, `PlayDriveTools.LevelPack`.
 
 **C. Tests:** 84 files, 9,966 lines, and none is reached (nothing names a test class). Only `Food/Tests/FoodHudTests.cs` and `Food/Tests/FoodRulesTests.cs` (278 lines) test code that is not live, and those two are safe. **The other 9,688 lines test live code. Keep them.**
+
+**D. Compile proof** (27 Dec, with the Lead's OK). Run in the scratch worktree `GE-auditproof-office`: detached at e0e19ed41, nothing committed or pushed. Unity 6000.6.10f1, `-batchmode -nographics`, one Unity at a time. The logs and the two delete lists are in that worktree's `proof-logs/`.
+
+| step | what was deleted | result |
+|---|---|---|
+| 0. baseline | nothing | compiles, 0 `error CS` |
+| 1. set A | the 26 files of A, with their together-files and .meta | compiles, 0 errors; nothing had to be dropped from A |
+| 2. sets A + B | A, plus the other 93 editor files of B (108 in B; 15 were already in A): 118 .cs and 1 .asset in all | compiles, 0 errors. Unity only warns that 13 editor asmdefs now have no scripts; delete those asmdefs in the same step. |
+| 3. gate, reduced copy | A + B | `cw40` (clothes, seed 1, 1 run): **FAIL** |
+| 4. gate, full copy | nothing (files put back) | `cw40` the same: **FAIL**, with the same fault line |
+
+- The gate failure was already there before the deletions: the axe never cuts the tree, so the bench never gets its pieces. The reduced copy and the full copy give the same result line.
+- Note: home's join of my gate is not my CLOTHES-CW-1 commits (they differ by about 330 lines). That gate fault is a separate item for home.
+- `CwProbe -cwLite` cannot run with no graphics device: it crashes in `CwProbe.Shot` (camera to texture). I did not count it.
+- Scenes left with missing scripts after A+B: `Scenes/Survival_Dig.unity` (DigRig) and `Move/WalkPlay/Scenes/Survival_WalkPlay.unity` (WalkPlayHost). No prefab or other asset is left with a missing script. Delete both scenes together with A.
+- **A compile proves only that nothing breaks. It does not prove the editor tools are unwanted.** Whether the old scenes' tools may go is the director's call.
 
 ## 3. Mechanics written more than once
 
@@ -158,4 +178,4 @@ Not duplicates, checked: the cold chain is a single chain (Snow/Felt → Fire/Co
 - **`Loop/Siege/FloorTune`:** its boot adds itself to **every** scene, Survival_Loop included, and it names GridBuild and SwarmPlay. Does it do anything in the sleeper world? Not checked; it may be a leftover that runs everywhere.
 - **The scene builder:** `LoopScene/Editor/LoopSceneTools.cs` builds the Survival_Loop scene. The director's start opens the saved scene, so the builder is not needed to play. But if the scene is ever rebuilt, everything the builder names comes back into play. I counted it as a gate.
 - **Old scenes:** the scenes under `Scenes/` (Survival_Fire, Fire2, Dig, Hold, One, Playground, World and others) are not the combined world. Whether the director still wants any of them is his call. Deleting a scene frees its own tools (section 2B) and its own game code. The build settings still list only `Survival_Fire2`.
-- **A compile proof** for section 2 (delete in a scratch worktree, then batch compile with `-nographics`). I did not run it; the Lead's OK comes first.
+- **Whether the world still plays with A and B gone.** The one batch gate (`cw40`) fails at e0e19ed41 even with nothing deleted, so it cannot answer this (section 2D). This needs a gate that passes at this commit.
