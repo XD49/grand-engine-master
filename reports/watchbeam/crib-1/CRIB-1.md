@@ -1,6 +1,6 @@
 # CRIB-1: the crib test and the "pop over 3 cm"
 
-**The Lead's ruling (27 December): the new count stays and the limit stays 3 cm; 2.5 is not built. Seed 4 meets the Lead's conditions with this print; whether it counts green is for the Lead and the Checker to say.** It may count green when the Checker agrees that the second rise is not a push out (it does, 27 December), and when the third rise (85.5 s) has the same print of what the others did. **It has now (cc62148b1, `facts/branch30.txt`): 2.7 cm in 0.68 s, 85.48 to 86.16 s, and that is its full height; in the same time branches 22 and 28 fell 3.2 cm each, logs 17 and 20 0.4, branch 26 0.3, branch 24 0.2.** So something did fall beside it.
+**The Lead's ruling (27 December): seed 4 is NOT green yet: green by Coder 2's figures, waits for the Checker, who has not read this print. The new count stays, the limit stays 3 cm, 2.5 is not built.** The third rise is 2.7 cm in 0.68 s (85.48 to 86.16 s, its full height). In the same 0.68 s six other pieces fell: branch 22 3.2 cm, branch 28 3.2, log 17 0.4, log 20 0.4, branch 26 0.3, branch 24 0.2 (cc62148b1, `facts/branch30.txt`). The Checker agreed that the second rise is not a push out.
 **What the test no longer catches:** a push out of less than 3.0 cm after a clean tip (the old way caught it from 1 mm); and one lift that gets inside another piece on its way: it loses the part before, so 5.8 cm can pass.
 **Seed 4 passes with a seesaw in it:** branch 30 tips up 2.6 cm in 0.68 s and later 2.7 in 0.68 s, which a player may see. The Lead's reason: it is weight moving, not wood thrown out of other wood.
 **Open, for later:** why branches 28 and 30 go up and down against each other three times in 90 s. A pile that never comes to rest costs frames.
@@ -20,11 +20,11 @@ green, and seeds 2 and 4, green before, are red. The Lead keeps the strict rule 
 both settle (26 December). They get two named exceptions. Run at 8bd44266b: **seed 2 is green by its name, seed 4 is still red**, now for another
 reason (point 0). Seeds 1, 3 and 5 are green, and all 72 real push outs are still caught. The tables further down are without the exceptions. The game is not changed.
 
-## The new count, run (8f680492f, 27 December): the test passes on all five seeds, 72 of 72 push outs caught; the count stays, seed 4 not green yet
+## The new count, run (8f680492f, 27 December): the test passes on all five seeds, 72 of 72 push outs caught; the count stays, seed 4 waits for the Checker
 The Checker has read it (pass with notes); the Lead's ruling stands at the top. One run, wood at x1. Every line is in `facts/new_count.txt`; 22 of 22 tests pass.
 
 What is weak in it:
-- **Branch 30 (seed 4) passes by 3 mm, and that is not taken as green:** the new count gives 2.7 cm, the limit is 3. **It rose twice, and nobody has judged the second rise**
+- **Branch 30 (seed 4) passes by 3 mm; not green yet, see the top:** the new count gives 2.7 cm, the limit is 3. **It rose twice, and when this was written nobody had judged the second rise**
   (the Checker; this page first called it slow, "over 25 s", and that was wrong). At 0.8 min its ends stand 7.2 and -0.1 cm over its lowest, so its middle only about 3.6, while 2.0 counts as new:
   after the first 5.3 cm it had come down to about 1.6 and was rising again. The 25 s run from its lowest and hold the first tip and the lying still; the second rise had about 15 s at most and may have been quick.
   By 1.4 min it counts 2.7. Its height over time is now printed: 0.68 s, so it was quick (top of this page).
