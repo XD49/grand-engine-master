@@ -1,0 +1,367 @@
+=== HULL-CAM-1 (shotplay2), seed 1, 20:01: his own camera at his hull place; the slot rule on: True, the room rule on: True; the camera's numbers: back 1.85, up 1.8, right 0.4, start view 12 deg down ===
+  his hull place (-23.3, 14.8, -154.1), the hull fire 1.3 m away: the room at chest height, degrees from facing the fire: 0: open; 45: 2.0 m HULL_Nose; 90: 0.7 m HULL_Nose; 135: 0.6 m HULL_Nose; 180: open; 225: 5.1 m Chunk 7,7 ground; 270: 2.2 m COL_BERM_Wedge_Nose_Open; 315: 3.8 m HULL_Nose; over his head: 4.1 m over his feet, HULL_Nose
+  FORCED: he was set down at the lying rifle and the game's own TakeRifle was called: he has the rifle; rifle in his hands: True; the gun script on: True
+  in the hull, start view, turn 0 deg
+    aim, from the hip: the camera -0.41 m ahead, 0.57 m right, 1.78 m over his feet, looks 21 deg down, side 0.58, slot 0.00, room 0.77, arm 0.44; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.13 m over his feet
+      as the place stands: the crosshair is on HULL_Nose_BulkR at 2.71 m from the camera, 2.13 m ahead of his chest; the round from the muzzle lands on HULL_Nose_BulkR 0.00 m from the crosshair point; the round's line is 16 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.71 m from the camera (2.16 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.71 m from the camera (2.16 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.71 m from the camera (2.16 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -0.41 m ahead, 0.57 m right, 1.78 m over his feet, looks 21 deg down, side 0.58, slot 0.00, room 0.77, arm 0.44; aiming True; the muzzle 0.81 m ahead, 0.20 m right, 1.15 m over his feet
+      as the place stands: the crosshair is on HULL_Nose_BulkR at 2.72 m from the camera, 2.13 m ahead of his chest; the round from the muzzle lands on HULL_Nose_BulkR 0.00 m from the crosshair point; the round's line is 17 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.72 m from the camera (2.16 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.72 m from the camera (2.16 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.72 m from the camera (2.16 m ahead of his chest)
+    still shot_turn0_aiming: the camera 0.73 m from his head, 0.18 m over it; his head in the picture at (-0.16, 0.44); over the camera: HULL_Nose at 1.73 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets HULL_Nose_BulkR at 2.69 m
+      left (0.25, 0.5) meets body keep-out at 0.48 m
+      right (0.75, 0.5) meets HULL_Nose at 1.13 m
+      top (0.5, 0.8) meets HULL_Nose_BulkR at 2.68 m
+      low (0.5, 0.2) meets HULL_Nose_BulkR at 2.90 m
+  in the hull, start view, turn 45 deg
+    aim, from the hip: the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.80 m ahead, 0.24 m right, 1.14 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 3.04 m from the camera, 1.17 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 61 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.04 m from the camera (1.09 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.04 m from the camera (1.09 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.04 m from the camera (1.09 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.04 m from the camera (1.09 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.81 m ahead, 0.20 m right, 1.16 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 3.04 m from the camera, 1.17 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 61 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.04 m from the camera (1.09 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.04 m from the camera (1.09 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.04 m from the camera (1.09 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.04 m from the camera (1.09 m ahead of his chest)
+    still shot_turn45_aiming: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.39); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets HULL_Nose at 3.01 m
+      left (0.25, 0.5) meets PLUG_snow at 8.94 m
+      right (0.75, 0.5) meets HULL_Nose at 1.45 m
+      top (0.5, 0.8) meets HULL_Nose at 3.73 m
+      low (0.5, 0.2) meets body keep-out at 1.83 m
+  in the hull, start view, turn 90 deg
+    aim, from the hip: the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.71 m ahead, 0.05 m right, 1.44 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 2.53 m from the camera, 0.66 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 103 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.53 m from the camera (0.58 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.53 m from the camera (0.58 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.53 m from the camera (0.58 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.53 m from the camera (0.58 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.69 m ahead, 0.13 m right, 1.51 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 2.53 m from the camera, 0.66 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 100 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.53 m from the camera (0.58 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.53 m from the camera (0.58 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.53 m from the camera (0.58 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.53 m from the camera (0.58 m ahead of his chest)
+    still shot_turn90_aiming: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.39); over the camera: HULL_Nose at 2.44 m; felt for with a 0.2 m ball: HULL_Nose at 2.22 m
+      the middle meets HULL_Nose at 2.50 m
+      left (0.25, 0.5) meets HULL_Nose at 3.65 m
+      right (0.75, 0.5) meets Chunk 6,7 ground at 29.59 m
+      top (0.5, 0.8) meets HULL_Nose at 2.66 m
+      low (0.5, 0.2) meets body keep-out at 1.83 m
+  in the hull, start view, turn 135 deg
+    aim, from the hip: the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.23 m right, 1.28 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 2.80 m from the camera, 0.93 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 79 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.80 m from the camera (0.85 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.80 m from the camera (0.85 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.80 m from the camera (0.85 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.80 m from the camera (0.85 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.77 m ahead, 0.16 m right, 1.41 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 2.80 m from the camera, 0.93 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 70 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.80 m from the camera (0.85 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.80 m from the camera (0.85 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.80 m from the camera (0.85 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.80 m from the camera (0.85 m ahead of his chest)
+    still shot_turn135_aiming: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.39); over the camera: HULL_Nose at 2.20 m; felt for with a 0.2 m ball: HULL_Nose at 1.97 m
+      the middle meets HULL_Nose at 2.77 m
+      left (0.25, 0.5) meets HULL_Nose at 2.67 m
+      right (0.75, 0.5) meets COL_BERM_E_07 at 9.26 m
+      top (0.5, 0.8) meets HULL_Nose at 2.93 m
+      low (0.5, 0.2) meets body keep-out at 1.83 m
+  in the hull, start view, turn 180 deg
+    aim, from the hip: the camera -1.80 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.84; aiming False; the muzzle 0.83 m ahead, 0.08 m right, 1.26 m over his feet
+      as the place stands: the crosshair is on Chunk 7,7 ground at 7.95 m from the camera, 5.98 m ahead of his chest; the round from the muzzle lands on Chunk 7,7 ground 0.00 m from the crosshair point; the round's line is 5 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: not set, the crosshair meets Chunk 7,7 ground first at 7.95 m from the camera (6.01 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 7,7 ground first at 7.95 m from the camera (6.01 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.80 m ahead, 0.22 m right, 1.27 m over his feet
+      as the place stands: the crosshair is on Chunk 7,7 ground at 7.96 m from the camera, 5.98 m ahead of his chest; the round from the muzzle lands on Chunk 7,7 ground 0.00 m from the crosshair point; the round's line is 4 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: not set, the crosshair meets Chunk 7,7 ground first at 7.96 m from the camera (6.01 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 7,7 ground first at 7.96 m from the camera (6.01 m ahead of his chest)
+    still shot_turn180_aiming: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.39); over the camera: HULL_Nose at 1.79 m; felt for with a 0.2 m ball: HULL_Nose at 1.58 m
+      the middle meets Chunk 7,7 ground at 7.93 m
+      left (0.25, 0.5) meets HULL_Nose at 2.46 m
+      right (0.75, 0.5) meets Chunk 7,7 ground at 6.22 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.83 m
+  in the hull, start view, turn 225 deg
+    aim, from the hip: the camera -1.80 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.84; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.17 m over his feet
+      as the place stands: the crosshair is on COL_BERM_Wedge_Nose_Open at 5.39 m from the camera, 3.47 m ahead of his chest; the round from the muzzle lands on COL_BERM_Wedge_Nose_Open 0.00 m from the crosshair point; the round's line is 10 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 5.39 m from the camera (3.44 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 5.39 m from the camera (3.44 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 5.39 m from the camera (3.44 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.81 m ahead, 0.22 m right, 1.17 m over his feet
+      as the place stands: the crosshair is on COL_BERM_Wedge_Nose_Open at 5.39 m from the camera, 3.47 m ahead of his chest; the round from the muzzle lands on COL_BERM_Wedge_Nose_Open 0.00 m from the crosshair point; the round's line is 10 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 5.39 m from the camera (3.44 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 5.39 m from the camera (3.44 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 5.39 m from the camera (3.44 m ahead of his chest)
+    still shot_turn225_aiming: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.39); over the camera: HULL_Nose at 1.32 m; felt for with a 0.2 m ball: HULL_Nose at 1.11 m
+      the middle meets COL_BERM_Wedge_Nose_Open at 5.36 m
+      left (0.25, 0.5) meets Chunk 7,7 ground at 7.68 m
+      right (0.75, 0.5) meets COL_BERM_Wedge_Nose_Open at 3.86 m
+      top (0.5, 0.8) meets Chunk 7,7 ground at 15.60 m
+      low (0.5, 0.2) meets body keep-out at 1.83 m
+  in the hull, start view, turn 270 deg
+    aim, from the hip: the camera -1.11 m ahead, 0.54 m right, 2.01 m over his feet, looks 19 deg down, side 0.54, slot 0.00, room 0.62, arm 1.17; aiming False; the muzzle 0.82 m ahead, 0.15 m right, 1.14 m over his feet
+      as the place stands: the crosshair is on COL_BERM_Wedge_Nose_Open at 3.36 m from the camera, 2.07 m ahead of his chest; the round from the muzzle lands on COL_BERM_Wedge_Nose_Open 0.00 m from the crosshair point; the round's line is 19 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.36 m from the camera (2.08 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.36 m from the camera (2.08 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.36 m from the camera (2.08 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.11 m ahead, 0.54 m right, 2.01 m over his feet, looks 19 deg down, side 0.54, slot 0.00, room 0.62, arm 1.18; aiming True; the muzzle 0.80 m ahead, 0.21 m right, 1.15 m over his feet
+      as the place stands: the crosshair is on COL_BERM_Wedge_Nose_Open at 3.36 m from the camera, 2.07 m ahead of his chest; the round from the muzzle lands on COL_BERM_Wedge_Nose_Open 0.00 m from the crosshair point; the round's line is 17 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.36 m from the camera (2.08 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.36 m from the camera (2.08 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.36 m from the camera (2.08 m ahead of his chest)
+    still shot_turn270_aiming: the camera 1.30 m from his head, 0.41 m over it; his head in the picture at (0.27, 0.47); over the camera: HULL_Nose at 1.08 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets COL_BERM_Wedge_Nose_Open at 3.33 m
+      left (0.25, 0.5) meets body keep-out at 0.99 m
+      right (0.75, 0.5) meets HULL_Nose at 4.50 m
+      top (0.5, 0.8) meets COL_BERM_Wedge_Nose_Open at 4.00 m
+      low (0.5, 0.2) meets COL_BERM_Wedge_Nose_Open at 2.87 m
+  in the hull, start view, turn 315 deg
+    aim, from the hip: the camera -0.52 m ahead, 0.60 m right, 1.76 m over his feet, looks 22 deg down, side 0.60, slot 0.00, room 0.96, arm 0.56; aiming False; the muzzle 0.83 m ahead, 0.06 m right, 1.18 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 3.86 m from the camera, 3.06 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 13 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.86 m from the camera (3.21 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.86 m from the camera (3.21 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.86 m from the camera (3.21 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -0.52 m ahead, 0.60 m right, 1.76 m over his feet, looks 22 deg down, side 0.60, slot 0.00, room 0.96, arm 0.56; aiming True; the muzzle 0.80 m ahead, 0.21 m right, 1.20 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 3.86 m from the camera, 3.06 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 9 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.86 m from the camera (3.21 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.86 m from the camera (3.21 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.86 m from the camera (3.21 m ahead of his chest)
+    still shot_turn315_aiming: the camera 0.81 m from his head, 0.16 m over it; his head in the picture at (-0.07, 0.59); over the camera: HULL_Nose at 1.64 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets HULL_Nose at 3.83 m
+      left (0.25, 0.5) meets body keep-out at 0.50 m
+      right (0.75, 0.5) meets HULL_Nose_Bunk at 4.77 m
+      top (0.5, 0.8) meets HULL_Nose at 4.44 m
+      low (0.5, 0.2) meets HULL_Nose at 2.80 m
+  AIM NUMBERS, in the hull, start view, 8 turns, hip and aiming: of 16 measures: the crosshair on his own body's keep-out in 0; on something nearer than he is in 0; on a point behind him in 0; the round more than 0.3 m from the crosshair point in 0. Boards: 2 m: board set in 10, crosshair on it 10, round within 0.1 m of the crosshair 10; 5 m: board set in 2, crosshair on it 2, round within 0.1 m of the crosshair 2; 10 m: board set in 0, crosshair on it 0, round within 0.1 m of the crosshair 0; 30 m: board set in 0, crosshair on it 0, round within 0.1 m of the crosshair 0;
+  in the hull, level view, turn 0 deg
+    aim, from the hip: the camera -0.27 m ahead, 0.59 m right, 1.62 m over his feet, looks 10 deg down, side 0.59, slot 0.00, room 0.88, arm 0.28; aiming False; the muzzle 0.83 m ahead, 0.03 m right, 1.14 m over his feet
+      as the place stands: the crosshair is on HULL_Nose_BulkR at 2.51 m from the camera, 2.20 m ahead of his chest; the round from the muzzle lands on HULL_Nose_BulkR 0.00 m from the crosshair point; the round's line is 25 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.51 m from the camera (2.19 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.51 m from the camera (2.19 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.51 m from the camera (2.19 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -0.27 m ahead, 0.59 m right, 1.62 m over his feet, looks 10 deg down, side 0.59, slot 0.00, room 0.88, arm 0.28; aiming True; the muzzle 0.76 m ahead, 0.19 m right, 1.34 m over his feet
+      as the place stands: the crosshair is on HULL_Nose_BulkR at 2.51 m from the camera, 2.20 m ahead of his chest; the round from the muzzle lands on HULL_Nose_BulkR 0.00 m from the crosshair point; the round's line is 16 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.51 m from the camera (2.19 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.51 m from the camera (2.19 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose_BulkR first at 2.51 m from the camera (2.19 m ahead of his chest)
+  in the hull, level view, turn 45 deg
+    aim, from the hip: the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.14 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 3.26 m from the camera, 1.41 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 48 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.26 m from the camera (1.41 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.26 m from the camera (1.41 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.26 m from the camera (1.41 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.26 m from the camera (1.41 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.78 m ahead, 0.20 m right, 1.32 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 3.26 m from the camera, 1.41 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 39 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.26 m from the camera (1.41 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.26 m from the camera (1.41 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.26 m from the camera (1.41 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 3.26 m from the camera (1.41 m ahead of his chest)
+  in the hull, level view, turn 90 deg
+    aim, from the hip: the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.67 m ahead, 0.15 m right, 1.47 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 2.56 m from the camera, 0.71 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 83 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.56 m from the camera (0.71 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.56 m from the camera (0.71 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.56 m from the camera (0.71 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.56 m from the camera (0.71 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.72 m ahead, 0.16 m right, 1.53 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 2.56 m from the camera, 0.71 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 92 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.56 m from the camera (0.71 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.56 m from the camera (0.71 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.56 m from the camera (0.71 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.56 m from the camera (0.71 m ahead of his chest)
+  in the hull, level view, turn 135 deg
+    aim, from the hip: the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.27 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 2.84 m from the camera, 0.99 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 70 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.84 m from the camera (0.99 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.84 m from the camera (0.99 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.84 m from the camera (0.99 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.84 m from the camera (0.99 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.78 m ahead, 0.21 m right, 1.44 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 2.84 m from the camera, 0.99 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 63 deg off the view's line
+      board 2 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.84 m from the camera (0.99 m ahead of his chest)
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.84 m from the camera (0.99 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.84 m from the camera (0.99 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 2.84 m from the camera (0.99 m ahead of his chest)
+  in the hull, level view, turn 180 deg
+    aim, from the hip: the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.26 m over his feet
+      as the place stands: the crosshair is on COL_BERM_E_07 at 14.60 m from the camera, 12.75 m ahead of his chest; the round from the muzzle lands on COL_BERM_E_07 0.00 m from the crosshair point; the round's line is 3 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: not set, the crosshair meets COL_BERM_E_07 first at 14.60 m from the camera (12.75 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.77 m ahead, 0.20 m right, 1.44 m over his feet
+      as the place stands: the crosshair is on COL_BERM_E_07 at 14.60 m from the camera, 12.75 m ahead of his chest; the round from the muzzle lands on COL_BERM_E_07 0.00 m from the crosshair point; the round's line is 2 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: not set, the crosshair meets COL_BERM_E_07 first at 14.60 m from the camera (12.75 m ahead of his chest)
+  in the hull, level view, turn 225 deg
+    aim, from the hip: the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.14 m over his feet
+      as the place stands: the crosshair is on Chunk 7,7 ground at 9.83 m from the camera, 7.99 m ahead of his chest; the round from the muzzle lands on Chunk 7,7 ground 0.00 m from the crosshair point; the round's line is 5 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: not set, the crosshair meets Chunk 7,7 ground first at 9.83 m from the camera (7.99 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 7,7 ground first at 9.83 m from the camera (7.99 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.77 m ahead, 0.19 m right, 1.33 m over his feet
+      as the place stands: the crosshair is on Chunk 7,7 ground at 9.84 m from the camera, 7.99 m ahead of his chest; the round from the muzzle lands on Chunk 7,7 ground 0.00 m from the crosshair point; the round's line is 4 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: not set, the crosshair meets Chunk 7,7 ground first at 9.84 m from the camera (7.99 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 7,7 ground first at 9.84 m from the camera (7.99 m ahead of his chest)
+  in the hull, level view, turn 270 deg
+    aim, from the hip: the camera -1.03 m ahead, 0.56 m right, 1.75 m over his feet, looks 8 deg down, side 0.56, slot 0.00, room 0.70, arm 1.04; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.14 m over his feet
+      as the place stands: the crosshair is on COL_BERM_Wedge_Nose_Open at 3.63 m from the camera, 2.56 m ahead of his chest; the round from the muzzle lands on COL_BERM_Wedge_Nose_Open 0.00 m from the crosshair point; the round's line is 15 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.63 m from the camera (2.55 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.63 m from the camera (2.55 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.63 m from the camera (2.55 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.04 m ahead, 0.56 m right, 1.75 m over his feet, looks 8 deg down, side 0.56, slot 0.00, room 0.70, arm 1.05; aiming True; the muzzle 0.78 m ahead, 0.21 m right, 1.32 m over his feet
+      as the place stands: the crosshair is on COL_BERM_Wedge_Nose_Open at 3.63 m from the camera, 2.56 m ahead of his chest; the round from the muzzle lands on COL_BERM_Wedge_Nose_Open 0.00 m from the crosshair point; the round's line is 12 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.63 m from the camera (2.54 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.63 m from the camera (2.54 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets COL_BERM_Wedge_Nose_Open first at 3.63 m from the camera (2.54 m ahead of his chest)
+  in the hull, level view, turn 315 deg
+    aim, from the hip: the camera -0.48 m ahead, 0.60 m right, 1.63 m over his feet, looks 10 deg down, side 0.60, slot 0.00, room 1.00, arm 0.48; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.19 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 4.59 m from the camera, 4.04 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 7 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 4.59 m from the camera (4.06 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 4.59 m from the camera (4.06 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 4.59 m from the camera (4.06 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -0.48 m ahead, 0.60 m right, 1.63 m over his feet, looks 10 deg down, side 0.60, slot 0.00, room 1.00, arm 0.48; aiming True; the muzzle 0.78 m ahead, 0.21 m right, 1.36 m over his feet
+      as the place stands: the crosshair is on HULL_Nose at 4.59 m from the camera, 4.04 m ahead of his chest; the round from the muzzle lands on HULL_Nose 0.00 m from the crosshair point; the round's line is 7 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 4.59 m from the camera (4.06 m ahead of his chest)
+      board 10 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 4.59 m from the camera (4.06 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Nose first at 4.59 m from the camera (4.06 m ahead of his chest)
+  AIM NUMBERS, in the hull, level view, 8 turns, hip and aiming: of 16 measures: the crosshair on his own body's keep-out in 0; on something nearer than he is in 0; on a point behind him in 0; the round more than 0.3 m from the crosshair point in 0. Boards: 2 m: board set in 10, crosshair on it 10, round within 0.1 m of the crosshair 10; 5 m: board set in 4, crosshair on it 4, round within 0.1 m of the crosshair 4; 10 m: board set in 2, crosshair on it 2, round within 0.1 m of the crosshair 2; 30 m: board set in 0, crosshair on it 0, round within 0.1 m of the crosshair 0;
+  open ground: a spot with nothing within 8 m at 1.2 and 2.4 m height, 46 m from his hull place
+  open ground, level view, turn 0 deg
+    aim, from the hip: the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.25 m over his feet
+      as the place stands: the crosshair is on nothing within range at 90.03 m from the camera, 88.18 m ahead of his chest; the round from the muzzle lands on nothing 2.61 m from the crosshair point; the round's line is 0 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.77 m ahead, 0.19 m right, 1.45 m over his feet
+      as the place stands: the crosshair is on nothing within range at 90.03 m from the camera, 88.18 m ahead of his chest; the round from the muzzle lands on nothing 2.59 m from the crosshair point; the round's line is 0 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+  open ground, level view, turn 90 deg
+    aim, from the hip: the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.25 m over his feet
+      as the place stands: the crosshair is on nothing within range at 90.03 m from the camera, 88.18 m ahead of his chest; the round from the muzzle lands on nothing 2.61 m from the crosshair point; the round's line is 0 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.77 m ahead, 0.18 m right, 1.45 m over his feet
+      as the place stands: the crosshair is on nothing within range at 90.03 m from the camera, 88.18 m ahead of his chest; the round from the muzzle lands on nothing 2.59 m from the crosshair point; the round's line is 0 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+  open ground, level view, turn 180 deg
+    aim, from the hip: the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.25 m over his feet
+      as the place stands: the crosshair is on Chunk 8,7 ground at 18.29 m from the camera, 16.44 m ahead of his chest; the round from the muzzle lands on Chunk 8,7 ground 0.00 m from the crosshair point; the round's line is 2 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 8,7 ground first at 18.29 m from the camera (16.44 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.76 m ahead, 0.18 m right, 1.46 m over his feet
+      as the place stands: the crosshair is on Chunk 8,7 ground at 18.29 m from the camera, 16.44 m ahead of his chest; the round from the muzzle lands on Chunk 8,7 ground 0.00 m from the crosshair point; the round's line is 1 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 8,7 ground first at 18.29 m from the camera (16.44 m ahead of his chest)
+  open ground, level view, turn 270 deg
+    aim, from the hip: the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.25 m over his feet
+      as the place stands: the crosshair is on HULL_Mid at 16.71 m from the camera, 14.86 m ahead of his chest; the round from the muzzle lands on HULL_Mid 0.00 m from the crosshair point; the round's line is 2 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Mid first at 16.71 m from the camera (14.86 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.85 m ahead, 0.40 m right, 1.80 m over his feet, looks 0 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.77 m ahead, 0.19 m right, 1.45 m over his feet
+      as the place stands: the crosshair is on HULL_Mid at 16.72 m from the camera, 14.87 m ahead of his chest; the round from the muzzle lands on HULL_Mid 0.00 m from the crosshair point; the round's line is 2 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: not set, the crosshair meets HULL_Mid first at 16.72 m from the camera (14.87 m ahead of his chest)
+  open ground, start view, turn 0 deg
+    aim, from the hip: the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.25 m over his feet
+      as the place stands: the crosshair is on Chunk 8,8 ground at 12.65 m from the camera, 10.56 m ahead of his chest; the round from the muzzle lands on Chunk 8,8 ground 0.00 m from the crosshair point; the round's line is 2 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 8,8 ground first at 12.65 m from the camera (10.70 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.81 m ahead, 0.20 m right, 1.27 m over his feet
+      as the place stands: the crosshair is on Chunk 8,8 ground at 12.65 m from the camera, 10.57 m ahead of his chest; the round from the muzzle lands on Chunk 8,8 ground 0.00 m from the crosshair point; the round's line is 2 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 8,8 ground first at 12.65 m from the camera (10.70 m ahead of his chest)
+  open ground, start view, turn 90 deg
+    aim, from the hip: the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.25 m over his feet
+      as the place stands: the crosshair is on Chunk 9,8 ground at 28.31 m from the camera, 25.88 m ahead of his chest; the round from the muzzle lands on Chunk 9,8 ground 0.00 m from the crosshair point; the round's line is 1 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 9,8 ground first at 28.31 m from the camera (26.36 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.81 m ahead, 0.20 m right, 1.28 m over his feet
+      as the place stands: the crosshair is on Chunk 9,8 ground at 28.32 m from the camera, 25.89 m ahead of his chest; the round from the muzzle lands on Chunk 9,8 ground 0.00 m from the crosshair point; the round's line is 1 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 9,8 ground first at 28.32 m from the camera (26.37 m ahead of his chest)
+  open ground, start view, turn 180 deg
+    aim, from the hip: the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.25 m over his feet
+      as the place stands: the crosshair is on Chunk 8,7 ground at 9.34 m from the camera, 7.33 m ahead of his chest; the round from the muzzle lands on Chunk 8,7 ground 0.00 m from the crosshair point; the round's line is 3 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: not set, the crosshair meets Chunk 8,7 ground first at 9.34 m from the camera (7.39 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 8,7 ground first at 9.34 m from the camera (7.39 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.80 m ahead, 0.19 m right, 1.28 m over his feet
+      as the place stands: the crosshair is on Chunk 8,7 ground at 9.35 m from the camera, 7.34 m ahead of his chest; the round from the muzzle lands on Chunk 8,7 ground 0.00 m from the crosshair point; the round's line is 3 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: not set, the crosshair meets Chunk 8,7 ground first at 9.35 m from the camera (7.40 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 8,7 ground first at 9.35 m from the camera (7.40 m ahead of his chest)
+  open ground, start view, turn 270 deg
+    aim, from the hip: the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming False; the muzzle 0.79 m ahead, 0.24 m right, 1.25 m over his feet
+      as the place stands: the crosshair is on Chunk 8,8 ground at 7.71 m from the camera, 5.74 m ahead of his chest; the round from the muzzle lands on Chunk 8,8 ground 0.00 m from the crosshair point; the round's line is 5 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: not set, the crosshair meets Chunk 8,8 ground first at 7.71 m from the camera (5.76 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 8,8 ground first at 7.71 m from the camera (5.76 m ahead of his chest)
+    aim, aiming (FORCED by the gate's aim switch): the camera -1.81 m ahead, 0.40 m right, 2.18 m over his feet, looks 12 deg down, side 0.44, slot 0.00, room 0.00, arm 1.85; aiming True; the muzzle 0.80 m ahead, 0.19 m right, 1.29 m over his feet
+      as the place stands: the crosshair is on Chunk 8,8 ground at 7.71 m from the camera, 5.74 m ahead of his chest; the round from the muzzle lands on Chunk 8,8 ground 0.00 m from the crosshair point; the round's line is 5 deg off the view's line
+      board 2 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 5 m ahead of his chest: the crosshair on the board; the round lands on the board, 0.00 m from the crosshair point
+      board 10 m ahead of his chest: not set, the crosshair meets Chunk 8,8 ground first at 7.71 m from the camera (5.76 m ahead of his chest)
+      board 30 m ahead of his chest: not set, the crosshair meets Chunk 8,8 ground first at 7.71 m from the camera (5.76 m ahead of his chest)
+  AIM NUMBERS, open ground, level and start view, 4 turns each, hip and aiming: of 16 measures: the crosshair on his own body's keep-out in 0; on something nearer than he is in 0; on a point behind him in 0; the round more than 0.3 m from the crosshair point in 4. Boards: 2 m: board set in 16, crosshair on it 16, round within 0.1 m of the crosshair 16; 5 m: board set in 16, crosshair on it 16, round within 0.1 m of the crosshair 16; 10 m: board set in 12, crosshair on it 12, round within 0.1 m of the crosshair 12; 30 m: board set in 4, crosshair on it 4, round within 0.1 m of the crosshair 4;

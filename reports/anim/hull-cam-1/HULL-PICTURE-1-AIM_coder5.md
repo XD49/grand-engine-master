@@ -48,3 +48,25 @@ Either fault (the Checker's sum): 14 of 128 measures with the play branch's came
 ## Files
 
 `hull_cam_lines_shotplay_seed1..4.txt` (play branch's camera), `hull_cam_lines_shotnew_seed1..4.txt` (proposed). Probe: `CrashWatch/Editor/CwProbeHullCam.cs` (`HullCamShot`, `ShotMeasure`).
+
+## Recount on the mended gun (27 December, the Lead's order)
+
+The numbers above were measured with the gun before GUN-KEEPOUT-1 (`73a314bca`). The one-line mend was brought onto this branch only to measure. Eight new runs, the same probe (`-cwCamShot`), tags `shotplay2` (the play branch's camera) and `shotnew2` (the proposed camera), seeds 1 to 4, all exit 0, 0 exceptions. As before, no round is fired in these runs: the round's line is the probe's copy of the gun's rule.
+
+Weak points: the same as above (one hull place a seed, standing still, two views, hip and aiming). The fired-round test is on `survival/gun-keepout-1`.
+
+| in the hull, of 128 measures | play camera, old gun | play camera, mended | proposed, old gun | proposed, mended |
+|---|---|---|---|---|
+| the crosshair on his body keep-out | 8 | 0 | 13 | 0 |
+| the round more than 0.3 m from the crosshair point | 14 | 5 | 18 | 12 |
+| turns of 32 with either fault | 5 | 3 | 9 | 3 |
+
+Turns with a fault on the mended gun:
+- Play camera: seed 2 at 0, 180, 225. The round stops in the hull's nose short of the point.
+- Proposed camera: seed 3 at 270 (right shoulder, the round 0.5 to 2.8 m off); seed 4 at 90 (2.4 to 4.2 m off) and 135 (0.7 m off), both from the left shoulder.
+
+The looking-down pose (5 turns, 20 measures): the crosshair is on the snow bank, the ground or the hull wall 2.5 to 4.5 m from the camera, and the round lands 0.00 m from that point in all 20.
+
+Open ground: unchanged by the mend, the same numbers with both cameras.
+
+Lines: `hull_cam_lines_shotplay2_seed{1..4}.txt`, `hull_cam_lines_shotnew2_seed{1..4}.txt`. The eight card pairs were made again from these runs' stills.

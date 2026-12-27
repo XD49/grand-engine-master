@@ -10,14 +10,17 @@ Each picture: left = the camera now, right = the proposed camera. The same seed,
 | proposed part 1 (it may go over his left shoulder) | 5 |
 | proposed parts 1 and 2 (plus a looking-down pose where no room is behind him) | 1 |
 
-**The aim, by the Checker's count** (a turn where the middle of the picture is on his "body keep-out", or the round lands more than 0.3 m from that point). The body keep-out is an unseen capsule round him, wider than his body: the + can be on it while in the picture it sits on a wall beside his head.
+**The aim, counted again on the mended gun** (GUN-KEEPOUT-1, `73a314bca`: the gun no longer takes the unseen capsule round him for a target). The same test as before: a turn where the middle of the picture is on his "body keep-out", or the round lands more than 0.3 m from that point. With the mended gun the first never happens, with either camera. Stills and counts below are from the mended gun.
 
 | | turns of 32 with an aim fault |
 |---|---|
-| the camera now | 5 (seed 2 at 0, 45, 180, 225; seed 4 at 45) |
-| proposed | 9 (seed 1 at 315; seed 2 at 270, 315; seed 3 at 90, 270; seed 4 at 90, 135, 270, 315) |
+| the camera now | 3 (seed 2 at 0, 180, 225) |
+| proposed | 3 (seed 3 at 270; seed 4 at 90, 135) |
 
-So the proposed camera is better for the picture (11 to 1) and worse for the aim (5 to 9).
+By single measures (4 a turn, 128 in all): 5 now, 12 proposed. In every one of them the round stops in a wall near the muzzle that the + does not show.
+Before the gun's mend the counts were 5 turns now and 9 proposed.
+
+So the proposed camera is better for the picture (11 to 1). For the aim it is equal by turns (3 and 3) and worse by measures (5 to 12).
 
 ## What gets better
 
@@ -30,8 +33,8 @@ So the proposed camera is better for the picture (11 to 1) and worse for the aim
 
 1. **He stands at the RIGHT of the picture in 10 of 32 turns** (the camera over his left shoulder). Now he is never there. All four pictures above show it.
 2. **From the left shoulder a round can stop in a wall the crosshair does not show.** `card_seed4_turn90_before_after.png`: proposed, the crosshair is on the far wall, the round stops in the wall at his right hand. Seen in 2 of the 10 left-shoulder turns.
-3. **The looking-down pose (5 of 32 turns): he is seen from above; in 12 of 20 measures the aim is on himself (his body keep-out), in the rest on things within 4.5 m.** `card_seed4_turn315_before_after.png`: the middle of the picture is on his body keep-out in three of the four measures and on the snow bank 4.18 m away in one. Now, in that turn, he is at the left edge and the land outside is in view.
-4. **One turn turns bad in the picture that is good now, and good in the aim that is bad now** (seed 2, turn 45). Picture: a wall beside him is counted as cover with the proposed camera. Aim: now all four measures have the middle of the picture on his body keep-out (the unseen capsule; in the picture the + is on the wall beside his head); with the proposed camera none does. `card_seed2_turn45_before_after.png`. By my eye the proposed picture is the better one.
+3. **The looking-down pose (5 of 32 turns): he is seen from above, and the aim is on things 2.5 to 4.5 m away** (the snow bank, the ground, the hull wall). The round lands on the point in all 20 measures. `card_seed4_turn315_before_after.png`: the middle of the picture is on the ground 2.8 to 3.4 m away in three of the four measures and on the snow bank 4.18 m away in one. Now, in that turn, he is at the left edge and the land outside is in view.
+4. **One turn turns bad in the picture that is good now** (seed 2, turn 45). Picture: a wall beside him is counted as cover with the proposed camera. The aim is good in that turn with both cameras on the mended gun. `card_seed2_turn45_before_after.png`. By my eye the proposed picture is the better one.
 5. **Seed 3, turn 270, the proposed camera over the right shoulder:** the round lands 0.5 to 2.8 m from the point (the muzzle is in the wall beside him). `card_seed3_turn270_before_after.png`.
 6. **Not tested with the proposed camera:** walking in and out through the mouth, climbing under a roof, the cost. Aim numbers: `HULL-PICTURE-1-AIM_coder5.md`.
 
