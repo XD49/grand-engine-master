@@ -6,7 +6,7 @@ Play build 6b1f8b485. Before the join: 4ec04a121. Branch `survival/sheet-proof-1
 
 1. **On 6b1f8b485 a missing or broken file is silent.** The game plays on with older numbers. Only the log and the F12 panel say so. Mended on this branch, not on the play branch.
 2. The patrol answer rests on three runs a build. That cannot rule out a small shift. The code reading below is the stronger half.
-3. One figure still leans to the join: the time from taking the tree to his death (table below). It starts when the bot gets to the tree, not when the machines find him, so I do not read it as machine behaviour.
+3. Three figures lean to the join, each on few runs (section 2, "What leans"): the time from taking the tree to his death, the time from the first bite to his death, and the patrol's pace. I found no line in the join that would cause any of them. Three runs a build cannot prove it is luck.
 4. All sheet runs were in the editor, not in a built game.
 5. If the file is good but the game uses another number than the file's, that still shows only on F12 and in the log. The red band covers a missing or refused file only.
 6. The gate's last line is wrong in the "no last good file" case: it says "0 FAILED" and exits 1. Its checks are all ok. It stops there because nothing is left to read back.
@@ -46,22 +46,32 @@ Pictures: `before_broken.jpg`, `after_broken.jpg`, `after_missing.jpg`.
 
 Walk gate cw30, seed 1, sleeper 1, three runs a build, the same read-only trace on both. Times are seconds after he wakes. "Notices him" is the game's own rule: a machine within 25 m, seen or not.
 
-| run | patrol made | notices him | machine at (x, z) | first bite | takes the tree | dies | cause | tree to death |
-|---|---|---|---|---|---|---|---|---|
-| before 1 | 51.0 | 301.7 | 32.9, 192.6 | 318.6 | 322.4 | 347.2 | machines | 24.8 |
-| before 2 | 50.9 | 305.9 | 38.0, 202.3 | 324.5 | 322.7 | 364.7 | cold | 42.0 |
-| before 3 | 51.0 | 279.3 | 38.1, 202.3 | 315.4 | 326.6 | 345.0 | machines | 18.4 |
-| join 1 | 51.0 | 281.5 | 36.4, 198.0 | 341.2 | 331.2 | 364.1 | cold | 32.8 |
-| join 2 | 51.0 | 293.1 | 38.5, 204.0 | 314.0 | 337.0 | 338.8 | machines | 1.8 |
-| join 3 | 50.9 | 290.1 | 39.0, 208.9 | 313.3 | 325.0 | 336.8 | machines | 11.8 |
+| run | patrol made | notices him | machine at (x, z) | first bite | takes the tree | dies | cause | tree to death | machines he killed |
+|---|---|---|---|---|---|---|---|---|---|
+| before 1 | 51.0 | 301.7 | 32.9, 192.6 | 318.6 | 322.4 | 347.2 | machines | 24.8 | 0 |
+| before 2 | 50.9 | 305.9 | 38.0, 202.3 | 324.5 | 322.7 | 364.7 | cold | 42.0 | 0 |
+| before 3 | 51.0 | 279.3 | 38.1, 202.3 | 315.4 | 326.6 | 345.0 | machines | 18.4 | 1 |
+| join 1 | 51.0 | 281.5 | 36.4, 198.0 | 341.2 | 331.2 | 364.1 | cold | 32.8 | 2 |
+| join 2 | 51.0 | 293.1 | 38.5, 204.0 | 314.0 | 337.0 | 338.8 | machines | 1.8 | 1 |
+| join 3 | 50.9 | 290.1 | 39.0, 208.9 | 313.3 | 325.0 | 336.8 | machines | 11.8 | 1 |
 
 - **Notices him:** 279 to 306 s before, 282 to 293 s on the join. The join lies inside the old range.
 - **Where:** he stands at the same tree, (14, 209), in all six. The machines come from the same side.
-- **Path:** the same route in all six. Mean distance between two patrols at the same moment: 2.6 to 15.2 m within a build, 1.2 to 16.0 m across builds.
+- **Path:** the same route in all six. Mean distance between two patrols at the same moment: 1.5 to 15.2 m within a build, 1.2 to 16.0 m across builds.
 - **Why runs differ:** each group draws its own speed, 0.92 to 1.08 of his walk, unseeded. Over 100 to 250 s the patrol made 1.47, 1.48 and 1.58 m/s before, and 1.60, 1.57 and 1.62 on the join. The game logged the same range in all six runs, 2.00 to 2.35 m/s; the ground slows them below it.
 
-**The 0.8 s against 12.4 s** is the time from the tree to his death, one run each. On one build it runs from 1.8 to 32.8 s. In two of the six runs the cold killed him, not the machines.
-All of that figure's runs, Coder 4's included: before 12.4, 16.9, 18.4, 24.8, 42.0; join 0.8, 1.8, 11.8, 32.8. It does lean lower on the join. The time he is noticed and the first bite do not.
+**What leans to the join**
+
+| | before | join |
+|---|---|---|
+| takes the tree to death, s (Coder 4's runs included) | 12.4, 16.9, 18.4, 24.8, 42.0 | 0.8, 1.8, 11.8, 32.8 |
+| first bite to death, s | 28.6, 40.2, 29.7 | 22.9, 24.9, 23.5 |
+| patrol's pace, 100 to 250 s, m/s | 1.47, 1.48, 1.58 | 1.60, 1.57, 1.62 |
+
+- **Takes the tree to death** is the 0.8 s against 12.4 s. Corrected after the Checker's reading: he stands at the tree from 275 to 281 s in all six runs. The clock starts only when the tree is down and he picks up wood, at 322 to 337 s. By then the machines have known of him for 17 to 50 s and have bitten him 1, 0 and 4 times before the join, and 0, 7 and 3 times on it. So the figure is mostly the health he has left, and the machines are part of that. In join run 2 he had 3.5 health left. The Checker puts the lean at about one chance in five by luck.
+- **First bite to death** does not overlap between the two builds. It is three runs each.
+- **The pace** is inside the game's own random draw.
+- In two of the six runs the cold killed him, not the machines.
 
 **The code:** the join changed no line that moves a machine, picks its target or sets its reach. In the patrol and swarm files it only hands numbers to the loader and reads them out. The water half touches the player only.
 
@@ -71,4 +81,4 @@ All 101 lines are the same with the file and with `-sheetOff` on 6b1f8b485. The 
 
 ## Files
 
-`before/` cw41 facts on 6b1f8b485's game code. `after/` the same with the mend. `loader_lines.txt` the loader's log lines. `walks/` the six traces, `compare.txt` and its script.
+`before/` cw41 facts on 6b1f8b485's game code. `after/` the same with the mend. `loader_lines.txt` the loader's log lines. `run_logs.txt` the exceptions counted in each run and the logged speed range. `walks/` the six traces, `compare.txt` and its script.
