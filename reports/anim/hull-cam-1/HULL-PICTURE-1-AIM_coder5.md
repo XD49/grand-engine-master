@@ -62,8 +62,8 @@ Weak points: the same as above (one hull place a seed, standing still, two views
 | turns of 32 with either fault | 5 | 3 | 9 | 3 |
 
 Turns with a fault on the mended gun:
-- Play camera: seed 2 at 0, 180, 225. The round stops in the hull's nose short of the point.
-- Proposed camera: seed 3 at 270 (right shoulder, the round 0.5 to 2.8 m off); seed 4 at 90 (2.4 to 4.2 m off) and 135 (0.7 m off), both from the left shoulder.
+- Play camera: seed 2 at 0, 180, 225; 5 measures, the round 3.0, 31.5, 31.6, 60.6 and 81.4 m from the point. At 0 and 180 the round stops in the hull's nose short of the point. At 225 (level view) the crosshair is on nothing within 90 m; the round lands on the ground 81 m short from the hip and on HULL_Mid 61 m short when aiming.
+- Proposed camera: 12 measures, the round 0.5 to 4.2 m from the point. Seed 3 at 270 (right shoulder, 0.5 m off in the start view on the same hull piece, 2.8 m off in the level view); seed 4 at 90 (2.4 to 4.2 m off) and 135 (0.7 m off, mostly on the same hull piece), both from the left shoulder.
 
 The looking-down pose (5 turns, 20 measures): the crosshair is on the snow bank, the ground or the hull wall 2.5 to 4.5 m from the camera, and the round lands 0.00 m from that point in all 20.
 
