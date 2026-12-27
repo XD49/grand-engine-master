@@ -29,3 +29,5 @@ Director, Wed 9 Dec 2026 ~21:00, after the Lead's research on The Forest's enemy
 **28 Dec (director), on the fire watcher:** "the enemy check the fire and check area around it.. like curious and looking around .. curious of what happen". So it walks up to the fire, looks, then searches points around it and looks about; not a stand-off watcher. Sent to Coder 3 as a change to OWN-JOB-1.
 
 **28 Dec DECIDED (director):** "yes at curious search at the gunshot spot". A machine drawn by a shot searches around that spot the same curious way as at a fire. Added to OWN-JOB-1 as a second commit.
+
+**28 Dec DECIDED (director):** "should it be that it is a search behaviour.. and we code where we have this search behaviour... which currently it is at the fire, at the gunshot... we might have other in the future". ONE search behaviour; sources in the world raise a point of interest that triggers it (today fire + gunshot). New sources later = a few lines at the source. Sent to Coder 3. Fits [[systemic-game]].
