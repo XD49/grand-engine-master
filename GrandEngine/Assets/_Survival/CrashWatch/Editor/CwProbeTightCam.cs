@@ -129,6 +129,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             CamSay($"  AIM TURNS, {place}: turns with an aim fault {badTurns} of {turns} (8 turns in two views){(which == "" ? "" : ":" + which)}"); ShotSum($"{place}, 8 turns, two views, hip and aiming");
         }
 
+        static int tightF0;
         static IEnumerator TightCam(Vector3 hb, float yawF, float p0)
         {
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var fc = T.Camera;
@@ -163,7 +164,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             yield return TightWait(0.5f);
             GameObject board = null; if (doAim) { board = GameObject.CreatePrimitive(PrimitiveType.Cube); board.name = "aim board (probe)"; board.transform.localScale = new Vector3(4f, 4f, 0.05f); board.GetComponent<Renderer>().enabled = false; board.SetActive(false); }
-            foreach (var s in spots)
+            GE.Survival.Core.FollowCamera.MeterCasts = 0; GE.Survival.Core.FollowCamera.MeterMs = 0; GE.Survival.Core.FollowCamera.Meter = true; tightF0 = Time.frameCount; foreach (var s in spots)
             {
                 var at = s.R.At(s.X, s.Z); var pl = T.Player; if (!pl) break; O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); pl.Teleport(at + Vector3.up * 0.1f, s.R.Yaw); fc.Yaw = s.R.Yaw; fc.Pitch = p0; fc.ResetClip(); yield return TightWait(2f); CamSay($"    he stands {(pl.transform.position - at).x:0.00}, {(pl.transform.position - at).y:0.00}, {(pl.transform.position - at).z:0.00} m from the asked spot; the room's root {(s.R.Root ? "is there, " + s.R.Root.childCount + " pieces, at " + (s.R.Root.GetChild(0).position - at).magnitude.ToString("0.0") + " m" : "IS GONE")}");
                 { string room = ""; var chest = pl.transform.position + Vector3.up * 1.3f; for (int k = 0; k < 8; k++) { var d = Quaternion.Euler(0f, s.R.Yaw + k * 45f, 0f) * Vector3.forward; room += $" {k * 45}: {(CamLine(chest, chest + d * 8f, pl, out var h, 0f) ? h.distance.ToString("0.00") + " m " + h.collider.name : "open")};"; }
@@ -173,6 +174,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             if (doWalk) foreach (var rm in rooms) if (rm.Root) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); yield return TightWalk(rm, p0); }
             if (board) Object.Destroy(board);
+            CamSay($"  COST of the camera's pose, this whole run in the rooms ({Time.frameCount - tightF0} frames): {GE.Survival.Core.FollowCamera.MeterCasts / (float)Mathf.Max(1, Time.frameCount - tightF0):0.0} casts a frame, {GE.Survival.Core.FollowCamera.MeterMs / Mathf.Max(1, Time.frameCount - tightF0):0.000} ms a frame (this PC, batch mode, the meter itself included)"); GE.Survival.Core.FollowCamera.Meter = false;
             if (doPic) CamSay($"  ALL PLACES, PICTURE: bad turns {tightPicBad} of {tightPicTurns} (a: {tightPicA}, b: {tightPicB}); a wall between his head and the camera in {tightWallTurns} of {tightPicTurns}; EXTRA: the middle half covered in {tightPicMid}; his view turned more than 15 deg down by the camera in {tightPicDown}");
             if (doAim) CamSay($"  ALL PLACES, AIM: turns with an aim fault {tightAimBadTurns} of {tightAimTurns}");
             CrashWatchPatrol.ProbeHold = false;
