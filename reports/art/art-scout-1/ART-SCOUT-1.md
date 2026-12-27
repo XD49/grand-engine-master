@@ -1,5 +1,19 @@
 # ART-SCOUT-1: the scout tower
 
+**ON HOLD, 27 December. The director approved the idea of towers, but not this look. He will think about the look later. Nothing here is to be built or made again until then.**
+
+What he decided for the next version:
+- It is a sniper tower, not a lookout. There is no searchlight. The light from the top may be the sniper's laser, and the sniper shoots.
+- It has floors inside, with enemies and loot on the way up and loot on the top floor.
+- Explosives at its foot can bring it down.
+- There is no ring on the building.
+
+Pictures 1, 2 and 3, with the white searchlight, are rejected. The lamp, its arm and "What the lamp sees" below no longer apply. The block tower has an open stair and no floors, so it does not fit the new idea either.
+
+The rest of the page is kept as it was.
+
+---
+
 Mended on 27 December after the Checker's notes: the blind areas, the dead tower, its size and picture 2.
 Then changed for Systems (SYS-TOWER-1, round two): in the block tower the lamp now stands on an arm past the front edge.
 

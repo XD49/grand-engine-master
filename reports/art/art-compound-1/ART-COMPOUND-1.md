@@ -10,6 +10,11 @@ New since the fourth version:
 
 The fourth version is kept in `v04/`, with its pictures.
 
+## Decided since (27 December)
+
+- **The machines build with a foundation block.** The swarm cannot break it, and the player makes it later. The fortress here is still built without it.
+- **The one shared rail lies on the ground,** with a toothed track where it is steep. It does not hang. No picture here shows a toothed track.
+
 ## Weak points first
 
 **The variants**
