@@ -157,7 +157,7 @@
 - [Food + healing system](food-and-healing-system.md) — 12-23: hot/cold food, half-bar health injector, warmth = better regen, fishing/foraging/farming later, no Valheim-style timer (exploring)
 - [Practical UI first](practical-ui-first.md) — 12-23: on-body UI is only an idea to explore; familiar (Valheim-style buff row) first if practical, refine later
 - [Game concept 12-23](game-concept-12-23.md) — cold survival TPS + PoE-style gear from exploration unlocking buildings, vehicles, automation; vehicles modular like weapons; inventory/crafting/hauling polish later
-- [Checker session](checker-session.md) — 12-23: Opus checker reads every department report before the Lead; checker only, reports only; cross-review now allowed (tokens to spend)
+- [Checker session](checker-session.md) — 28 Dec: RETIRED for now by the director; deliveries go to the Lead alone, no one waits for a Checker verdict
 - [Realistic world, free tools](realistic-world-free-player.md) — 12-23: only cold/fire/environment stay realistic; player, weapons, buildings, vehicles judged by fun, not realism
 - [One body, one world first](one-body-one-world-first.md) — 12-23: combine climb + crash world + raid with the new character; same body/keys in every playground; raid = core pulse calls the Watcher
 - [Look before sending stills](look-before-sending-stills.md) — 12-23: open every picture first; stills must be in the approved look (white day, fog), orders name the look
@@ -197,4 +197,6 @@
 - [One building kit](one-building-kit.md) — 26 Dec DECIDED: one building system for world and player; giant landmarks may share it but cannot be mined through
 - [Swimming + water true to itself](swimming-and-current.md) — 26 Dec DECIDED: swim, current carries all; ice and water keep their own rules, no safe-route exceptions, player learns
 - [Landmark variety](landmark-variety.md) — 26 Dec: daughters not always working; natural landmarks, scavenger nests, old rebel bases; overlap wanted
-- [Art session state](art-session-state.md) — 27 Dec handover: scout tower + story shift delivered; three questions open
+- [Art session state](art-session-state.md) — 27 Dec handover: scout tower look rejected, on hold; what is delivered and what waits
+- [Camera in tight spaces](camera-tight-spaces.md) — 27 Dec DECIDED: fix it as a general rule (hull, huts, daughter interiors); CAM-TIGHT-1 at Coder 5
+- [Token save week](token-save-week.md) — 27 Dec: this week only coders + combined world; Art, Systems, LD, UI paused; office account may take heavy work

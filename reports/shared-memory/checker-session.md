@@ -34,3 +34,5 @@ Started as session `checker` = local_ac38356e-69f9-4ccf-8d5d-c1dc59c9a8b5 (Opus,
 - Waiting for a re-delivery: WATCH-GAZE (Coder 3) and ONE-1 (Coder 5), ENV-1 (raider coder), all PASS WITH NOTES.
 - In the shared folder: `git fetch`, then `git merge --ff-only`, then commit by path. Never autostash: it took Systems' unsaved edits on 24 Dec.
 - Resume line: "Read reports/qa/DECISIONS.md and memory checker-session, continue as Checker."
+
+**28 Dec DECIDED (director): "I think we should reduce the checker.. retire the checker for now".** The Checker session is retired until he says otherwise. Deliveries go to the Lead alone; the Lead reads the short page and rules. No coder waits for a Checker verdict; nothing is sent to the Checker. Same night he also said "dont need to check .. let me playtest right away" for play fixes. Lead's note: the faults he found that night (fire under the hull, frost over the HUD, steep bank) were things no page-reading could catch; only a look in a window does.
