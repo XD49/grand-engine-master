@@ -1,0 +1,77 @@
+== p_seed1
+SHEET 2026-12-25 loaded: 101 numbers, 0 of them written (the others were the file's already); D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 10
+CWPROBE   LIVE a machine on patrol: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE   LIVE the first machine of the raid: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE RESULT cw41 seed 1: PASS
+== p_seed2
+SHEET 2026-12-25 loaded: 101 numbers, 0 of them written (the others were the file's already); D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 10
+CWPROBE   LIVE a machine on patrol: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE   LIVE the first machine of the raid: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE RESULT cw41 seed 2: PASS
+== p_changed
+SHEET 2026-12-25 loaded: 101 numbers, 2 of them written (the others were the file's already); D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv
+SHEET swarm.health: 20 -> 40
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 10
+CWPROBE   LIVE a machine on patrol: 40 health, a bite every 1.1 s, dead after 4 body hits of 10
+CWPROBE   LIVE the first machine of the raid: 40 health, a bite every 1.1 s, dead after 4 body hits of 10
+CWPROBE RESULT cw41 seed 1_changed: PASS
+== p_missing_last
+SHEET 2026-12-25 loaded: 101 numbers, 0 of them written (the others were the file's already); C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad/lg/good_last.csv
+SHEET REFUSED: D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv. no file at D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv
+SHEET the last good file is used instead, of 2026-12-25: C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad/lg/good_last.csv
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 10
+CWPROBE RESULT cw41 seed 1_missing_last: PASS
+== p_missing_none
+SHEET REFUSED: D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv. no file at D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv
+SHEET no last good file (there is none on this PC yet): the game keeps its own numbers
+CWPROBE RESULT cw41: 0 FAILED
+== p_broken_last
+SHEET 2026-12-25 loaded: 101 numbers, 0 of them written (the others were the file's already); C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad/lg/good_last.csv
+SHEET REFUSED: D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv. swarm.health is WRONG
+SHEET the last good file is used instead, of 2026-12-25: C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad/lg/good_last.csv
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 10
+CWPROBE RESULT cw41 seed 1_broken_last: PASS
+== p_broken_none
+SHEET REFUSED: D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv. swarm.health is WRONG
+SHEET no last good file (there is none on this PC yet): the game keeps its own numbers
+CWPROBE RESULT cw41: 0 FAILED
+== m_seed1
+SHEET 2026-12-25 loaded: 101 numbers, 0 of them written (the others were the file's already); D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 10
+CWPROBE   LIVE a machine on patrol: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE   LIVE the first machine of the raid: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE   ok   F12 is closed: the red band is not on the screen, the file was taken
+CWPROBE RESULT cw41 seed 1: PASS
+== m_seed2
+SHEET 2026-12-25 loaded: 101 numbers, 0 of them written (the others were the file's already); D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 10
+CWPROBE   LIVE a machine on patrol: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE   LIVE the first machine of the raid: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE   ok   F12 is closed: the red band is not on the screen, the file was taken
+CWPROBE RESULT cw41 seed 2: PASS
+== m_missing_last
+SHEET 2026-12-25 loaded: 101 numbers, 0 of them written (the others were the file's already); C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad/lg/good_last.csv
+SHEET REFUSED: D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv. no file at D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv
+SHEET the last good file is used instead, of 2026-12-25: C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad/lg/good_last.csv
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 10
+CWPROBE   ok   F12 is closed: the red band is on the screen: "numbers.csv is missing / The game is running on the last good file, of 2026-12-25. New changes are NOT in.", the file was refused
+CWPROBE RESULT cw41 seed 1_missing_last: PASS
+== m_missing_none
+SHEET REFUSED: D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv. no file at D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv
+SHEET no last good file (there is none on this PC yet): the game keeps its own numbers
+CWPROBE   ok   F12 is closed: the red band is on the screen: "numbers.csv is missing / There is no last good file. The game is running on the numbers built into it.", the file was refused
+CWPROBE RESULT cw41: 0 FAILED
+== m_broken_last
+SHEET 2026-12-25 loaded: 101 numbers, 0 of them written (the others were the file's already); C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad/lg/good_last.csv
+SHEET REFUSED: D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv. swarm.health is WRONG
+SHEET the last good file is used instead, of 2026-12-25: C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad/lg/good_last.csv
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 10
+CWPROBE   ok   F12 is closed: the red band is on the screen: "numbers.csv is broken: swarm.health is WRONG / The game is running on the last good file, of 2026-12-25. New changes are NOT in.", the file was refused
+CWPROBE RESULT cw41 seed 1_broken_last: PASS
+== m_broken_none
+SHEET REFUSED: D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv. swarm.health is WRONG
+SHEET no last good file (there is none on this PC yet): the game keeps its own numbers
+CWPROBE   ok   F12 is closed: the red band is on the screen: "numbers.csv is broken: swarm.health is WRONG / There is no last good file. The game is running on the numbers built into it.", the file was refused
+CWPROBE RESULT cw41: 0 FAILED

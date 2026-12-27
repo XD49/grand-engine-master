@@ -19,7 +19,7 @@ namespace GE.Survival.CrashWatch
     // StreamingAssets/Balance/numbers.csv, a copy of numbers.csv there.
     //   WHEN   as the crash world is switched on (after the scene's Awakes, before its Starts); what is made later gets its numbers where it is made (Made).
     //   HOW    one table (Homes): a name, how to read it, how to write it. A number that is already the file's is not written at all.
-    //   FAULTS a bad row refuses the whole file: the game takes the last good file of this PC instead (none yet: its own numbers), and the panel names the row.
+    //   FAULTS a bad row refuses the whole file: the game takes the last good file of this PC instead (none yet: its own numbers), a red band across the screen says so for the whole play (Warning), and the F12 panel names the rows.
     //          The last good file is a copy in Application.persistentDataPath, made whenever the game's own file loads. A test file (-sheetFile) is never kept there.
     //   BACK   one second in, every number is read back from where the game uses it; the check.* rows are worked out with the game's own functions.
     // Only the crash world uses it: the other scenes and playgrounds keep their own numbers. Nothing is saved: a shared asset gets its own numbers back at the end of Play.
@@ -243,7 +243,7 @@ namespace GE.Survival.CrashWatch
             string last = Arg("-sheetLast"), keep = last ?? Path.Combine(Application.persistentDataPath, "Balance", "numbers_last_good.csv");
             if (Data.Refused)
             {
-                FileFaults.AddRange(Data.Faults); Debug.LogWarning($"SHEET REFUSED: {From}. {string.Join("; ", FileFaults)}"); Sheet old = null; string why = "there is none on this PC yet";
+                FileFaults.AddRange(Data.Faults); Debug.LogError($"SHEET REFUSED: {From}. {string.Join("; ", FileFaults)}"); Sheet old = null; string why = "there is none on this PC yet";
                 try { if (File.Exists(keep)) { old = Parse(File.ReadAllText(keep)); if (old.Refused) why = "it does not fit this game any more: " + string.Join("; ", old.Faults); } } catch (Exception e) { old = null; why = "it cannot be read: " + e.Message; }
                 if (old != null && !old.Refused) { Data = old; LastGood = true; Debug.LogWarning($"SHEET the last good file is used instead, of {Data.Date}: {keep}"); } else { NoLast = why; Debug.LogWarning($"SHEET no last good file ({why}): the game keeps its own numbers"); return; }
             }
@@ -390,12 +390,22 @@ namespace GE.Survival.CrashWatch
         }
         static List<string> Pairs(SortedDictionary<string, string> d) { var l = new List<string>(); foreach (var k in d) l.Add(k.Key + ": " + k.Value); return l; }
         static void Some(System.Text.StringBuilder b, List<string> l) { for (int i = 0; i < l.Count && i < 8; i++) b.Append("   ").Append(l[i]).Append('\n'); if (l.Count > 8) b.Append($"   and {l.Count - 8} more, in the log\n"); }
+        // SHEET-PROOF-1 (Lead 12-27): a missing or broken file is LOUD: a red band across the screen for the whole play, F12 or not. Empty = the file is in use
+        public string Warning { get; private set; } = ""; public int WarningDrawn { get; private set; } GUIStyle big, small;
+        void DrawWarning()
+        {
+            if (Warning.Length == 0) Warning = (File.Exists(From) ? $"{Path.GetFileName(From)} is broken: {FileFaults[0]}{(FileFaults.Count > 1 ? $", and {FileFaults.Count - 1} more" : "")}" : $"{Path.GetFileName(From)} is missing") + "\n" + (LastGood ? $"The game is running on the last good file, of {Data.Date}. New changes are NOT in." : "There is no last good file. The game is running on the numbers built into it.");
+            float k = Screen.height / 1080f; if (big == null) { big = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false, normal = { textColor = Color.white } }; small = new GUIStyle(big) { fontStyle = FontStyle.Normal, wordWrap = true }; }
+            big.fontSize = Mathf.RoundToInt(34f * k); small.fontSize = Mathf.RoundToInt(22f * k); float y = 140f * k;
+            GUI.color = new Color(0.62f, 0.05f, 0.04f, 0.92f); GUI.DrawTexture(new Rect(0f, y, Screen.width, 128f * k), Texture2D.whiteTexture); GUI.color = Color.white;
+            GUI.Label(new Rect(0f, y + 6f * k, Screen.width, 44f * k), "BALANCE FILE NOT IN USE", big); GUI.Label(new Rect(Screen.width * 0.08f, y + 50f * k, Screen.width * 0.84f, 72f * k), Warning, small); WarningDrawn++;
+        }
         void OnGUI()
         {
-            if (!Open || Data == null || Event.current.type != EventType.Repaint) return; if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = false, normal = { textColor = Color.white } };
+            if (Data == null || Event.current.type != EventType.Repaint) return; if (FileFaults.Count > 0) DrawWarning(); if (!Open) return; if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = false, normal = { textColor = Color.white } };
             if (Time.unscaledTime - textT > 0.5f) { textT = Time.unscaledTime; text = Text(); }
-            var size = st.CalcSize(new GUIContent(text)); var box = new Rect(10f, 176f, size.x + 20f, size.y + 12f); GUI.color = new Color(0f, 0f, 0f, 0.7f); GUI.DrawTexture(box, Texture2D.whiteTexture); GUI.color = Color.white;
-            GUI.Label(new Rect(20f, 182f, size.x + 4f, size.y + 4f), text, st);
+            var size = st.CalcSize(new GUIContent(text)); var box = new Rect(10f, (FileFaults.Count > 0 ? 176f + 128f * Screen.height / 1080f : 176f), size.x + 20f, size.y + 12f); GUI.color = new Color(0f, 0f, 0f, 0.7f); GUI.DrawTexture(box, Texture2D.whiteTexture); GUI.color = Color.white;
+            GUI.Label(new Rect(20f, (FileFaults.Count > 0 ? 182f + 128f * Screen.height / 1080f : 182f), size.x + 4f, size.y + 4f), text, st);
         }
     }
 }
