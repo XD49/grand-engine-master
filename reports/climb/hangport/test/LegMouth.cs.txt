@@ -282,6 +282,29 @@ namespace GE.Survival.LegRiver
                 Log($"MOUTH STAND TRY {head}, {what[k]} (3 s): {far:0.00} m away at most, now at {pl.transform.position.ToString("0.00")}, {Doing()}");
                 if (far > 1f) yield break;
             }
+            // still there after 12 s of W without Shift: every other key he has, 3 s each, then W and Shift again
+            GateInput.Hold(Key.W, false);
+            string[] keyName = { "S", "A", "D", "W with a jump", "Ctrl, then S", "W and Shift" };
+            Key[] keyHeld = { Key.S, Key.A, Key.D, Key.W, Key.S, Key.W };
+            for (int k = 0; k < keyName.Length; k++)
+            {
+                var at = pl.transform.position;
+                float hurt = fellHurt + tumbleHurt;
+                if (k == 4) yield return GateInput.Tap(Key.LeftCtrl);
+                GateInput.Hold(keyHeld[k], true);
+                if (k == 3) yield return GateInput.Tap(Key.Space);
+                if (k == 5) GateInput.Hold(Key.LeftShift, true);
+                float far = 0f;
+                for (int f = 0; f < 180; f++)
+                {
+                    yield return Keyed(1);
+                    far = Mathf.Max(far, (pl.transform.position - at).magnitude);
+                }
+                GateInput.Hold(keyHeld[k], false);
+                GateInput.Hold(Key.LeftShift, false);
+                Log($"MOUTH STAND KEY {head}, {keyName[k]} (3 s): {far:0.00} m away at most, now at {pl.transform.position.ToString("0.00")}, health lost {fellHurt + tumbleHurt - hurt:0}, {Doing()}");
+                if (far > 1f) yield break;
+            }
         }
         static void Wipe()
         {

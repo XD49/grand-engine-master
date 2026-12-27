@@ -18,16 +18,18 @@ There were two mends. The first (e3e52a707, pushed as 0c04e061f) did **not** end
 1. **Four steep places still hang him**, all on seed 1 (table below). At three of them left Ctrl drops him 6 to 12 m. The mend for this is owed after the first play.
 2. **In this build no way off was seen to be free of cost at (20.1, -163.9).** Only left Ctrl was tried there, and it kills by the fall rule. More tries are queued.
 3. **S is not a sure way down on long slopes.** On trodden snow he stood after 2 of 24 hangs within 20 s of S (5 of 24 with the first mend). Left Ctrl: 48 of 48 on his feet, no fall, at those places.
-4. **He still takes hold for a moment in the seed 1 mouth** on every walk. He gets through in 5 to 18 s, with one stop of 1.8 s at most. A walk that never takes hold would need a change to what he may take hold of.
+4. **He still takes hold for a moment in the seed 1 mouth** on most walks. In all runs he got through in 4.2 to 18.8 s; the longest stops were 2.6 s and one stand of 6.8 s. A walk that never takes hold would need a change to what he may take hold of.
 5. **On seed 2 he can stand still on his feet at the start of the walk out**, at (39.5, -105.2) inside the hull: 2 of 70 walks earlier, then 13 of 20 with the mend in one load of the game. It has not come back in the 240 walks out since. **Cause unknown.** See "The stand".
 6. **It is a small change of a climb rule**, with climbing gear on too (next section).
 7. **It does nothing for the seed 1 bank.** He still takes hold there (20 of 20). That is BANK-PORT-1.
 8. Nobody has played it by hand. All of this is by test keys.
 9. **The full climb gate has not run on this.** It was red before my work (582 red lines). It runs after the slope places.
-10. **On seed 1 he can stand still on his feet while sprinting in through the mouth**, at (-19.2, -153.9), with the mend and without. It can last longer than 15 s, and no key that surely frees him is known yet. See "The stand".
+10. **On seed 1 he can stand still on his feet while sprinting in through the mouth**, at (-19.2, -153.9), with the mend and without. It can last longer than 15 s. S, or S and then D, freed him 4 times of 4. See "The stand".
 
 11. **A gap between the two rules is still in the code.** With the view more than about 109 degrees off straight up, the side counts as open at first, so neither mend starts. With packed snow beside and below him he can still hang there. It came once in 180 trodden walks with the first mend, at (-7.9, -125.7), 113 degrees off (`runs/trace_last_hang.txt`), and not in the 180 with the second. That is too few to say it is gone.
-12. **The full length of the first 17 seed 1 stands is not known.** The test cut them at 3 s.
+12. **The full length of most seed 1 stands is not known.** Outside the in-turns run the test cut them at 3 s and went on to the key tries.
+
+**The stand is now its own task, STAND-1,** by the Lead's order. Its test (every frame of a stand, and rises on open ground) runs next.
 
 **Still running, to follow as an addendum:** the slope places on seeds 2, 3 and 1 with the second mend, Coder 4's four stuck places, and the last tries at the steep places. After that the full climb gate.
 
@@ -89,15 +91,22 @@ A stand is counted when he is on his feet with W held and moves less than 0.3 m 
 | each way from its own fresh load | old | 12 of 20 | 4 | 4 |
 | | mend | 10 of 20 | 0 | 10 |
 | fresh load, the start out moved | mend | 17 of 20 | 0 | 3 |
+| the same again, with key tries | old | 14 of 20 | 3 | 3 |
+| | mend | 17 of 20 | 0 | 3 |
 | **in turns, the same stamina** | old | 14 of 20 | 6 | 1, then through |
 | | mend | 19 of 20 | 0 | 2, one of them then through |
 
 - Walks not straight through in the fresh loads: 10 with the mend, 8 on the old way. 10 stands against 4 is not proof of a difference between the ways.
+- **All seed 1 runs of the table added up:** 18 stands in 100 walks with the mend, 8 in 80 on the old way. Order, load and start differ between the runs, so this proves nothing for or against the mend.
+- **Walk times**, in turns with the same stamina, the walks that got through: middle 14.8 s with the mend (19 walks, 7.3 to 18.8), 11.9 s on the old way (14 walks, 8.0 to 17.0). The old way's 6 hangs are not in its number.
+- **What the slower walks are made of: the walks the old way hangs in.** The two ways ran in pairs with the same stamina. In the 6 pairs where the old way hung, the mend got through, 5 times in 18.3 to 18.8 s and once in 11.8 s. In the 13 pairs where both got through, the mend was 0.4 s slower on average, nearly all of it from one pair (16.1 s against 11.6 s, the mend at work 77 frames). Where the mend was not at work the times are alike.
+- So the slower walks are not the stand in small. On the wall he spends 7.8 to 8.2 s in those five.
 - **What holds him:** he wants to go at 2.4 to 2.7 m/s and his body does not move. He touches the wedge `COL_BERM_Wedge_Nose_Open` and `HULL_Nose`. The next point of his way is 0.9 m ahead, with nothing in front of him on the rays.
 - **How long:** in the in-turns run he moved again after 6.8 s (mend) and 7.1 s (old way), when his stamina reached 0. A third, with 100 stamina at the start, still stood after 20 s of sprinting, where the test stops.
-- **Letting go of Shift with W held on frees him most times, not always:** 15 of 17 were more than 4 m away within 3 s. **2 of 17 did not move at all in 12 s** (fresh load, start out moved, walks 24 and 26). In those 12 s the mend's state was wiped, the climb was switched off and the enemies' boxes were off, 3 s each. So neither the mend nor the climb was holding him.
-- **What frees him from those two is not known.** S, A, D, a jump and Ctrl are being tried now. My message to the Lead and the Checker said "every time"; that was true of the first 14 only.
-- **The mend does not run there.** 0 frames at work in all 23 stands where it was counted, its flags off, the climb's mode Off. In the code `FreeClimber.Update` returns when the mode is Off, before any line of the mend.
+- **Letting go of Shift with W held on frees him most times, not always:** 18 of 24. One of the 18 had a longer try (5 s, 7.0 m). **6 of 24 did not move at all in 12 s**, 5 with the mend and 1 on the old way. In those 12 s the mend's state was wiped, the climb was switched off and the enemies' boxes were off, 3 s each. So neither the mend nor the climb was holding him.
+- **Pulling back frees him.** In 4 of those 6 every other key was tried, 3 s each. S alone took him 4.1 and 4.5 m away in two. In the other two S took him 0.8 m back, A nothing, and D then 3.2 m away. No health lost. A jump and Ctrl were not reached, so they are not tried.
+- My first message to the Lead and the Checker said W held on frees him "every time". That was true of the first 14 only.
+- **The mend does not run there.** 0 frames at work in all 29 stands where it was counted, its flags off, the climb's mode Off. In the code `FreeClimber.Update` returns when the mode is Off, before any line of the mend.
 - So it comes from how his body meets the wedge and the hull. Why he sticks there is not found. A mend would be in the walker or in the shapes of the wedge and the hull, not in the climb.
 - Why the first run gave no stand and the later ones did: not known. That run did not print his stamina or the snow at the start.
 
@@ -105,18 +114,18 @@ A stand is counted when he is on his feet with W held and moves less than 0.3 m 
 
 | run | old way | mend |
 |---|---|---|
-| old way first, then the mend, one load | 1 of 20 | **13 of 20** |
+| old way first, then the mend, one load | 0 of 20, and 1 slow creep | **13 of 20** |
 | the same again | 0 of 20 | 0 of 20 |
 | in turns | 0 of 20 | 0 of 20 |
-| fresh loads, 40 walks each | 1 of 20 | 1 of 20 |
+| fresh loads, 40 walks each | 1 slow creep of 20 | 1 slow creep of 20 |
 | fresh loads, 10 walks each, four of each way | 0 of 20 | 0 of 20 |
-| fresh loads again | 0 of 20 | 1 of 20 |
+| fresh loads again | 0 of 20 | 1 slow creep of 20 |
 | in turns, the same stamina | 0 of 20 | 0 of 20 |
 
 - **The 13 are not explained.** They were at (39.5, -6.6, -105.2), every walk out from the 8th on, the same place as the two stands in the 70 walks. The mend's frames were not counted in that load. He took hold in none of its walks.
 - After each of the 13 the test tried W for 5 s without Shift: held on, after a pause, or with the view 45 degrees off. In 11 of the 13 he moved 0.1 m at most.
 - The test sets him down there with 3 cm of his body in the hull's skin. That may matter; it is not shown. "The start with room" found no better spot on seed 2 and used the same start.
-- The three stands in the fresh loads are another thing: at (39.4, -7.5, -103.4), stamina 0, creeping up the 26 degree hull floor at 0.28 to 0.29 m/s. He crept on at the same pace with the mend wiped and with the climb off, on both ways.
+- **The slow creep** is another thing, 4 walks in all: 3 in the fresh loads, 1 on the old way in the first load. At (39.4, -7.5, -103.4), stamina 0 where it was read (the fresh loads), creeping up the 26 degree hull floor at 0.28 to 0.29 m/s. He crept on at the same pace with the mend wiped and with the climb off, on both ways.
 - Going in on seed 2: 0 stands on both ways in every run.
 
 Logs: `runs/stand_*.txt`, the runs with 0 as well.
