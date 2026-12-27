@@ -74,7 +74,7 @@ namespace GE.Survival.Camp
             if (kb != null && GE.Survival.Core.OldHud.Tests && kb.pKey.wasPressedThisFrame) { if (paused) Resume("P"); else { focusPaused = false; Pause("P"); } }
             bool input = (kb != null && kb.anyKey.isPressed) || (ms != null && (ms.leftButton.isPressed || ms.rightButton.isPressed || ms.delta.ReadValue().sqrMagnitude > 0.5f));
             float dt = Time.unscaledDeltaTime;
-            if (paused) { pausedT += dt; return; }
+            if (paused) { pausedT += dt; lastInput += dt; if (idleFrom >= 0f) idleFrom += dt; return; } /* 12-28: paused time is not idle time (a 24 s play paused 14 min read "active -14.2") */
             if (input) { if (idleFrom >= 0f) { float s = Time.unscaledTime - idleFrom; idleT += s; Event($"idle end ({s:0} s)"); idleFrom = -1f; } lastInput = Time.unscaledTime; }
             else if (idleFrom < 0f && Time.unscaledTime - lastInput > IdleS) { idleFrom = lastInput; Event("idle start (no input 20 s)"); }
 
@@ -101,7 +101,9 @@ namespace GE.Survival.Camp
                 if (r <= 0f && !wasCold0) Event("cold reserve at 0"); wasCold0 = r <= 0f;
             }
             if (rig != null) { if (fed0 < 0) fed0 = rig.Fed; else if (rig.Fed > fed0) { Event($"fed the fire ({rig.Fed - fed0} piece{(rig.Fed - fed0 > 1 ? "s" : "")})"); fed0 = rig.Fed; } }
-            float kw = ns.CampKw(); if (kw >= 1f) fireSeen = true;
+            // 12-28 (Lead, logging only): the fire NEAREST him, as the rows read it; the old camp's fire is not laid in the hull night and wrote "fire out" at the start beside 9 kW of flames
+            float kw = 0f; if (rig != null && rig.W != null) { float nd = -1f; foreach (var g in rig.W.Groups) { if (g.Held || g.Kw <= 0.1f) continue; float gd = Flat(g.At - p); if (nd < 0f || gd < nd) { nd = gd; kw = g.Kw; } } } else kw = ns.CampKw();
+            if (kw >= 1f) fireSeen = true;
             if (fireSeen && kw < 1f && !fireUnder1) Event($"fire under 1 kW ({kw:0.0})"); fireUnder1 = kw < 1f;
             if (fireSeen && kw <= 0.01f && !fireOut) Event("fire out"); fireOut = kw <= 0.01f;
             if (ex)
