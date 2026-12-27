@@ -118,7 +118,8 @@ namespace GE.Survival.Loop
         {
             var kb = Keyboard.current; if (kb == null) return;
             // F: tap = one into the inventory, hold = all of that kind in reach
-            if (CoreOwnsF || (FClaimed != null && FClaimed())) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
+            if (GE.Survival.Core.FKey.NoHands) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; if (kb.fKey.wasPressedThisFrame) NothingThere("not while swimming"); } // WATER-1 step B: pressed or held, he takes nothing, dips nothing and gathers nothing in the water
+            else if (CoreOwnsF || (FClaimed != null && FClaimed())) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
             else if (kb.fKey.wasPressedThisFrame && FActedFrame != Time.frameCount) { fDownAt = Time.time; fHeld = false; } // a press that just did something (a building frame filled) does nothing more in the bag
             if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; fDid = rig.Live != null && rig.DipStart(); if (!fDid && !(rig.Live != null && rig.DipRefused > dipRef0)) fDid = GatherAll() > 0; dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
             if (!kb.fKey.isPressed) fDid = false; if (fDid) FActedFrame = Time.frameCount; // it dips or took something (a hold that did nothing still goes on to the core)

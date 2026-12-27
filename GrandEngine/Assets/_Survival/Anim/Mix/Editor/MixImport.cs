@@ -516,6 +516,25 @@ namespace GE.Survival.AnimMix.EditorTools
             catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
         }
         /// <summary>Only the two act layers, on the controller there is (its other layers and its id stay)</summary>
+        // WATER-1 step B: the swim state (treading and swimming on, one blend) put into the controller as it stands; nothing else in it is made again
+        static void SwimStateIn(AnimatorController ctl, Dictionary<string, AnimationClip> clips)
+        {
+            var sm = ctl.layers[0].stateMachine; foreach (var cs in sm.states) if (cs.state.name == MixBody.SwimState) { if (cs.state.motion is BlendTree old) Object.DestroyImmediate(old, true); sm.RemoveState(cs.state); }
+            if (!ctl.parameters.Any(p => p.name == MixBody.SwimParam)) ctl.AddParameter(MixBody.SwimParam, AnimatorControllerParameterType.Float);
+            var st = ctl.CreateBlendTreeInController(MixBody.SwimState, out var t, 0); t.blendType = BlendTreeType.Simple1D; t.blendParameter = MixBody.SwimParam; t.useAutomaticThresholds = false;
+            t.AddChild(clips[MixBody.SwimTreadClip], 0f); t.AddChild(clips[MixBody.SwimForwardClip], 1f); st.iKOnFeet = false; /* his feet hang in the water */
+        }
+        public static void SwimStateAndQuit()
+        {
+            int code = 0; try
+            {
+                var ctl = AssetDatabase.LoadAssetAtPath<AnimatorController>(Controller); var clips = new Dictionary<string, AnimationClip>();
+                foreach (var n in new[] { MixBody.SwimTreadClip, MixBody.SwimForwardClip }) clips[n] = AssetDatabase.LoadAllAssetsAtPath(ClipDir + n + ".fbx").OfType<AnimationClip>().First(a => !a.name.StartsWith("__preview__"));
+                SwimStateIn(ctl, clips); EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets(); Debug.Log($"SWIM-STATE in: {string.Join(", ", clips.Select(k => $"{k.Key} {k.Value.length:0.00} s, loops {k.Value.isLooping}"))}; states {ctl.layers[0].stateMachine.states.Length}");
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
+        }
+
         public static void ActLayersAndQuit()
         {
             int code = 0; try
@@ -564,6 +583,7 @@ namespace GE.Survival.AnimMix.EditorTools
             for (int i = 0; i < deaths.Length; i++) One("Death " + i, deaths[i]);
 
             foreach (var cs in ctl.layers[0].stateMachine.states) cs.state.iKOnFeet = !(cs.state.name == "C:climb drop to freehang" || cs.state.name == "C:climb freehang drop" || cs.state.name == "C:climb braced drop turned"); /* 2c: his feet hang in the air in these three, and the animator's foot goals threw a toe 22 cm in the first frame of the change of clip */ // Humanoid Foot IK: the feet go where the clip's own feet went (takes out the retarget's drift)
+            if (clips.ContainsKey(MixBody.SwimTreadClip) && clips.ContainsKey(MixBody.SwimForwardClip)) SwimStateIn(ctl, clips); // WATER-1 step B
             ctl.AddLayer("Aim (upper body)");
             var layers = ctl.layers; layers[1].avatarMask = mask; layers[1].defaultWeight = 0f; layers[1].blendingMode = AnimatorLayerBlendingMode.Override; ctl.layers = layers;
             var sm1 = ctl.layers[1].stateMachine;

@@ -9,12 +9,14 @@ namespace GE.Survival.Core
     //  - whoever answers F asks CoreOwns first: true = this F is the core's
     public static class FKey
     {
-        public static System.Func<bool> CoreClaim; public static bool CoreOwns => CoreClaim != null && CoreClaim();
+        public static System.Func<bool> CoreClaim; public static bool CoreOwns => NoHands || (CoreClaim != null && CoreClaim());
+        /// <summary>WATER-1 step B: he swims, his hands are at the stroke: nobody answers F, pressed or held (the walker sets it; the core and the wood ask Walker.Swimming themselves)</summary>
+        public static bool NoHands;
         // is it in his reach and usable now, with the aim line passing this near it (pad, m)?
         public static readonly List<System.Func<Ray, float, bool>> CrossHas = new List<System.Func<Ray, float, bool>>();
         public static int ActedFrame = -9; // the last frame a press or hold of F did something
         public static void Acted() => ActedFrame = Time.frameCount;
         public static bool Passes(Ray ray, Vector3 at, float within) { float t = Vector3.Dot(at - ray.origin, ray.direction); return t > 0f && Vector3.Distance(ray.GetPoint(t), at) <= within; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { CoreClaim = null; ActedFrame = -9; CrossHas.Clear(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { CoreClaim = null; NoHands = false; ActedFrame = -9; CrossHas.Clear(); }
     }
 }

@@ -44,6 +44,15 @@ namespace GE.Survival.Core
         [Tooltip("water.small_dies_m: a small machine in open water deeper than this goes dark, m")] [Range(0.05f, 2f)] public float smallDiesM = 0.3f;
         [Tooltip("water.log_flow: a floating log or core moves at this share of the flow")] [Range(0f, 1f)] public float logFlow = 0.9f;
 
+        // the two swim clips (SWIM-CLIPS-1). The heights are Coder 5's, measured on the clips: treading his root stays, swimming his body lies at the surface. Pictures only: nothing here moves him
+        [Header("The swim clips (step B)")]
+        [Tooltip("off = no swim clips: he stands in the water as before")] public bool swimClips = true;
+        [Tooltip("into the water and out of it: the change of pose takes this long, s")] [Range(0.05f, 1.5f)] public float swimFadeS = 0.35f;
+        [Tooltip("from treading water to swimming on, and back, s")] [Range(0.05f, 2f)] public float swimBlendS = 0.6f;
+        [Tooltip("treading water: his body is lifted this much, m (minus = lower in the water)")] [Range(-0.5f, 1f)] public float swimTreadUp = 0f;
+        [Tooltip("swimming on: his body is lifted this much, m, so that he lies at the surface")] [Range(-0.5f, 1.2f)] public float swimForwardUp = 0.65f;
+        [Tooltip("swimming, he turns to the way he swims this fast, degrees a second")] [Range(30f, 720f)] public float swimTurnDegS = 240f;
+
         // ICE-CRACK-1: all stand-ins, no row on the sheet yet. Ice under 5 cm is open water (GroundData.MinWalkIce); a shore's ice is 7.5 cm
         [Header("Thin ice (ICE-CRACK-1)")]
         [Tooltip("off = thin ice never creaks or breaks")] public bool thinIce = true;

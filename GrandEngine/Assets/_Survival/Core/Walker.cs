@@ -212,7 +212,7 @@ namespace GE.Survival.Core
         }
         static float WaterTop(IWaterGround wg, Vector3 p) => wg != null && wg.WaterLevel(p.x, p.z, out float l) ? l : float.MinValue;
         void OnEnable() { WalkerEnv.Join(this); }
-        void OnDisable() { WalkerEnv.Leave(this); }
+        void OnDisable() { WalkerEnv.Leave(this); if (CanSwim) FKey.NoHands = false; }
 
         void Update()
         {
@@ -274,7 +274,7 @@ namespace GE.Survival.Core
                 if (q.y <= hold + 0.02f) { q.y = hold; transform.position = q; Physics.SyncTransforms(); if (vy < 0f) vy = 0f; riding = true; }
             }
 
-            SwimStep(); // WATER-1
+            SwimStep(); /* WATER-1 */ if (CanSwim) FKey.NoHands = Swimming;
 
             if (flatVel.sqrMagnitude > 0.04f)
             {

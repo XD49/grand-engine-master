@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using GE.Survival.AnimMix;
 using GE.Survival.Core;
 using GE.Survival.Terrain;
 using GE.Survival.Fire;
@@ -40,6 +41,17 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void ViewB(string name, string forced) { var c = Cam().transform; Shot(name, c.position, c.position + c.forward * 10f, "FORCED: " + forced); } // the whole list stands on the still (Shot draws up to 110 letters, to the first full stop)
         static void FlowB(Vector2? v) { var g = GSw; if (v == null) g.FlowOf = T.Gen.Valley.Flow; else { var f = v.Value; g.FlowOf = (x, z) => f; } }
 
+        // part 13: his head, hands, feet and hips against his place, frame by frame
+        static bool clipOn; static readonly HumanBodyBones[] bonesB = { HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.Hips }; static readonly Vector3[] wasB = new Vector3[6]; static bool haveB; static float clipJump, headLow, headNow, hipsNow; static string jumpAt = "";
+        static void ClipZero() { haveB = false; clipJump = 0f; headLow = 99f; jumpAt = "-"; }
+        static void ClipSee(MixBody mix, Transform pl)
+        {
+            GSw.WaterLevel(pl.position.x, pl.position.z, out float lv);
+            for (int i = 0; i < 6; i++) { var bt = mix.Anim.GetBoneTransform(bonesB[i]); var p = bt.position - pl.position; if (haveB) { float d = (p - wasB[i]).magnitude; if (d > clipJump) { clipJump = d; jumpAt = $"{bonesB[i]} in {mix.State}, swim pose {mix.SwimW:0.00}"; } } wasB[i] = p; if (i == 0 && T.Player.Swimming) { headNow = bt.position.y - lv; headLow = Mathf.Min(headLow, headNow); } if (i == 5) hipsNow = bt.position.y - lv; }
+            haveB = true;
+        }
+        static string ClipSays(MixBody mix) => $"state {mix.State}, treading to swimming {mix.SwimGo:0.00}, lift {mix.SwimUp:0.00} m; his head (the bone) {headNow:0.00} m over the water, at the lowest {(headLow > 98f ? "-" : headLow.ToString("0.00"))}; the most a limb moved in a frame {clipJump * 100f:0} cm ({jumpAt})";
+
         static IEnumerator RunSwB()
         {
             fails22 = 0; keyLost = 0; yield return Up6(); var r = CrashWatchRig.I;
@@ -66,6 +78,31 @@ namespace GE.Survival.CrashWatch.EditorTools
             var dry = lakeB + toBank * (bank + 2f); yield return PutSw(cam, dry, -toBank); w.Wet = 0f; float under = 0f, atKnee = -1f, feetAt = 0f, tooHigh = 0f; int past = 0; float deep0 = ws.wetFrom * h;
             yield return UntilSw(cam, () => -toBank, 15f, () => { if (atKnee < 0f) { GSw.WaterLevel(pl.position.x, pl.position.z, out float top); float feet = top - pl.position.y; if (w.WaterHere > deep0 && feet <= 0.05f) tooHigh += Time.deltaTime; if (w.WaterHere <= deep0 || feet <= 0.05f) under = Mathf.Max(under, w.Wet); else { if (past == 0) feetAt = feet; if (++past == 3) atKnee = w.Wet; } } return w.Swimming; });
             Say($"  1: walked in from the bank: wet {under:0.00} at the most below the knee, {atKnee:0.00} two frames after the water at his place was deeper than that (his feet were {feetAt:0.00} m under its surface then, the limit is {deep0:0.00} m); before that he stood {tooHigh:0.00} s on the steep edge over deeper water with his feet at the surface or above it, not soaked yet"); if (atKnee < 0f) { yield return null; yield return null; Say($"  1: NOT TESTED as a walk in: this bank is so steep that he swims before he stands past the knee; swimming he is {w.Wet:0.00} wet"); Check22(w.Swimming && w.Wet > 0.99f && under < 0.99f, "1: swimming he is soaked at once"); } else Check22(atKnee > 0.99f && under < 0.99f, "1: past the knee he is soaked at once, below it not yet");
+
+            // ===== 13. the two swim clips =====
+            {
+                var mix = WorldPlayer.I.Rig.Mix; clipOn = false; yield return PutSw(cam, lakeB, toEdge); body.Stamina = 100f; yield return Seconds(1.5f); ClipZero(); clipOn = true;
+                void View13(string name, string txt) { var side = Vector3.Cross(Vector3.up, mix.transform.forward); var at = pl.position + Vector3.up * 1.3f; Shot(name, at + side * 3.4f + Vector3.up * 0.9f, at, "FORCED: noon; still water, placed by the gate. " + txt); }
+                IEnumerator Leg(string what, float s, System.Action mid) { ClipZero(); float t = Time.time; bool done = false; while (Time.time - t < s) { yield return null; ClipSee(mix, pl); if (!done && Time.time - t > s * 0.75f) { done = true; mid?.Invoke(); } } Say($"  13: {what}: {ClipSays(mix)}"); }
+                yield return Leg("keeping still 6 s", 6f, () => View13("13_treads", "He keeps still")); bool tread = mix.State == MixBody.SwimState && mix.SwimGo < 0.05f && headLow > 0f; float hipsT = hipsNow;
+                GateInput.Hold(Key.W, true); yield return Leg("W for 6 s", 6f, () => View13("13_swims", "He swims on")); bool fwd = mix.State == MixBody.SwimState && mix.SwimGo > 0.95f && headNow > 0f; float hipsF = hipsNow, jW = clipJump;
+                GateInput.Hold(Key.W, false); yield return Leg("let go, 3 s", 3f, null); float jL = clipJump; float y0 = mix.BodyYaw; GateInput.Hold(Key.S, true); yield return Leg("S for 4 s", 4f, null); GateInput.Hold(Key.S, false); float turned = Mathf.Abs(Mathf.DeltaAngle(y0, mix.BodyYaw)), jS = clipJump; yield return Seconds(1f);
+                Say($"  13: on S he turned {turned:0} deg round and swims the way he goes; hips over the water treading {hipsT:0.00} m, swimming on {hipsF:0.00} m");
+                Check22(tread && fwd && turned > 150f, "13: he treads water keeping still, swims on when he moves, and faces the way he swims; his head stays over the water"); Check22(Mathf.Max(jW, jL, jS) < 0.25f, "13: no hand, foot or head jumps between them (under 25 cm in a frame of 1/30 s)");
+                yield return PutSw(cam, dry, -toBank); yield return Seconds(0.5f); ClipZero(); float swamT = -1f; yield return UntilSw(cam, () => -toBank, 20f, () => { ClipSee(mix, pl); if (w.Swimming && swamT < 0f) swamT = Time.time; return swamT > 0f && Time.time - swamT > 2f; }); Say($"  13: walked in: {ClipSays(mix)}"); float jIn = clipJump; bool inOk = mix.State == MixBody.SwimState;
+                ClipZero(); int co = act.ClimbedOut; float outAt = -1f; yield return UntilSw(cam, () => toBank, 25f, () => { ClipSee(mix, pl); if (!w.Swimming && act.Now == MoveAct.Act.None && outAt < 0f && w.WaterHere < 1f) outAt = Time.time; if (w.Swimming) outAt = -1f; return outAt > 0f && Time.time - outAt > 1.5f; }); Say($"  13: and out on the bank ({act.ClimbedOut - co} climbs): {ClipSays(mix)}, the lift left {mix.SwimUp:0.00} m"); float jOut = clipJump;
+                Check22(inOk && mix.State != MixBody.SwimState && mix.SwimW <= 0f && mix.SwimUp == 0f, "13: in the water the swim pose, out of it none is left"); Check22(jIn < 0.35f && jOut < 0.35f, "13: into the water and out of it no limb jumps (under 35 cm in a frame)"); clipOn = false;
+                // the switch off: the picture as it was before the clips (the control)
+                ws.swimClips = false; yield return PutSw(cam, lakeB, toEdge); yield return Seconds(1f); Say($"  13: the control, clips switched off: state {mix.State}, lift {mix.SwimUp:0.00}"); Check22(mix.State != MixBody.SwimState && w.Swimming, "13: with the switch off no swim pose shows"); ws.swimClips = true;
+            }
+
+            // ===== 14. F in the water, pressed and held =====
+            {
+                yield return PutSw(cam, lakeB, toEdge); body.Stamina = 100f; yield return Seconds(1f); var bit = WoodB(fire, "stick", 3f, 0.6f, pl.position + toEdge * 1.1f); yield return Seconds(1.5f); int have() => inv.Inv.CountOf("stick") + fire.Hands.Count; int h0 = have();
+                yield return GateInput.LookAt(cam, bit.Mid, 1f); yield return Seconds(0.2f); bool aim0 = fire.Aimed == bit; yield return GateInput.Tap(Key.F); int tap = have() - h0; yield return GateInput.LookAt(cam, bit.Mid, 1f); bool aim1 = fire.Aimed == bit; yield return GateInput.HoldFor(Key.F, inv.settings.holdFS + 0.8f); int held = have() - h0; bool there = fire.W.Pieces.Contains(bit) && !bit.Held;
+                yield return GateInput.LookAt(cam, bit.Mid, 1f); int n = inv.GatherAll(); Say($"  14: FORCED: a stick laid afloat {Flat(bit.Mid - pl.position).magnitude:0.0} m before him, under his crosshair {aim0}/{aim1}, he swims {w.Swimming}: a press of F takes {tap}, F held {inv.settings.holdFS + 0.8f:0.0} s takes {held}, it still floats there {there}; the control: the gather itself, called past the key, takes {n}");
+                Check22(w.Swimming && aim0 && aim1 && tap == 0 && held == 0 && there, "14: swimming, F takes nothing, pressed or held"); Check22(n >= 1, "14: the control: the same stick could be taken, so it is the rule that refuses"); while (inv.Inv.CountOf("stick") > 0) inv.TakeOne("stick");
+            }
 
             // ===== 2. strength =====
             yield return PutSw(cam, lakeB, toEdge); body.Stamina = 100f; yield return null; float s0 = body.Stamina, t0 = Time.time; yield return Seconds(10f); float still = (s0 - body.Stamina) / (Time.time - t0);
@@ -99,7 +136,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     yield return PutSw(cam, dry, -toBank); yield return Seconds(1f); float stopT = -1f, goT = -1f, stopD = 0f, goD = 0f; bool swam = false; had = w.HasCargo;
                     yield return UntilSw(cam, () => -toBank, 40f, () => { bool stop = w.HasCargo && w.FlatVelocity.magnitude < 0.02f && Mathf.Abs(Mathf.DeltaAngle(cam.Yaw, Mathf.Atan2(-toBank.x, -toBank.z) * Mathf.Rad2Deg)) < 20f && GateInput.Down(Key.W) && w.WaterHere > 0.3f; if (stop && stopT < 0f) { stopT = Time.time; stopD = w.WaterHere; } if (!stop && w.HasCargo) stopT = -1f; if (w.LetGos > lg && goT < 0f) { goT = Time.time; goD = w.WaterHere; } if (w.HasCargo && w.Swimming) swam = true; return w.Swimming; });
-                    Say($"  5: {what}, W into the lake: in his hands or pack {had}; stopped at {stopD:0.00} m, let go {(stopT > 0f ? goT - stopT : -1f):0.00} s later ('{w.LetGoWhy}'), then swims {w.Swimming}"); if (!haveW) { Say($"  5: NOT TESTED on this lake: the stop at the chest (no place to stand there); he let go with {goD:0.00} m of water at his place"); Check22(had && w.LetGos == lg + 1 && w.Swimming && !swam && !w.HasCargo, $"5: with {what} he lets go before he swims"); } else Check22(had && w.LetGos == lg + 1 && stopT > 0f && stopD < ws.swimFrom * h && Mathf.Abs(goT - stopT - ws.letGoS) < 0.15f && w.Swimming && !swam && !w.HasCargo, $"5: with {what} he stops at the chest, and pushing on for {ws.letGoS} s lets it go");
+                    Say($"  5: {what}, W into the lake: in his hands or pack {had}; stopped at {stopD:0.00} m (he looks at least 0.35 m ahead: the step that would be over {ws.swimFrom * h:0.00} m stops him), let go {(stopT > 0f ? goT - stopT : -1f):0.00} s later ('{w.LetGoWhy}'), then swims {w.Swimming}"); if (!haveW) { Say($"  5: NOT TESTED on this lake: the stop at the chest (no place to stand there); he let go with {goD:0.00} m of water at his place"); Check22(had && w.LetGos == lg + 1 && w.Swimming && !swam && !w.HasCargo, $"5: with {what} he lets go before he swims"); } else Check22(had && w.LetGos == lg + 1 && stopT > 0f && stopD < ws.swimFrom * h && Mathf.Abs(goT - stopT - ws.letGoS) < 0.15f && w.Swimming && !swam && !w.HasCargo, $"5: with {what} he stops before the water is over his chest ({stopD:0.00} m here), and pushing on for {ws.letGoS} s lets it go");
                 }
                 else
                 {
@@ -142,9 +179,22 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
 
             // ===== 7. safe ice =====
-            { ThinIce ti = Object.FindAnyObjectByType<ThinIce>(); float firstCrack = -1f, outT = -1f; yield return PutSw(cam, lakeB, Vector3.right); int c0 = act.ClimbedOut, k0 = ti.Cracks; float iceCm = -1f;
-              yield return UntilSw(cam, () => Vector3.right, 45f, () => { if (outT < 0f && act.ClimbedOut > c0 && act.Now == MoveAct.Act.None) { outT = Time.time; ti.IceUnder(pl.position, out iceCm); k0 = ti.Cracks; } if (outT > 0f && firstCrack < 0f && ti.Cracks > k0) firstCrack = Time.time - outT; return outT > 0f && Time.time - outT > 0.3f; }); { float t = Time.time; while (Time.time - t < 4f) { if (firstCrack < 0f && ti.Cracks > k0) firstCrack = Time.time - outT; yield return null; } }
-              Say($"  7: out over the ice edge to the east onto {iceCm:0.0} cm, then he stands still there: the first crack {(firstCrack < 0f ? "never in 4 s" : $"after {firstCrack:0.00} s")}"); Check22(outT > 0f && (firstCrack < 0f || firstCrack >= ws.outSafeS - 0.1f), "7: ice he has just climbed onto holds for 2 s"); }
+            {   // FORCED: the ice to the east is made 5.5 cm thick, so that it must crack wherever he stands on it; once with the rule as built, once with the rule off
+                ThinIce ti = Object.FindAnyObjectByType<ThinIce>(); var gd = ti.Ground; var was7 = new Dictionary<Vector2Int, float>(); gd.Nearest(lakeB.x, lakeB.z, out int ci, out int cj); int far = Mathf.CeilToInt(40f / gd.Cell), half = Mathf.CeilToInt(5f / gd.Cell);
+                for (int j = cj - half; j <= cj + half; j++) for (int i = ci; i <= ci + far; i++) if (gd.InRange(i, j) && gd.HasWater(i, j) && gd.IceAt(i, j) >= GroundData.MinWalkIce) { was7[new Vector2Int(i, j)] = gd.IceAt(i, j); gd.ChangeIce(i, j, 0.055f - gd.IceAt(i, j)); }
+                float Was(Vector3 p) { gd.Nearest(p.x, p.z, out int i, out int j); return was7.TryGetValue(new Vector2Int(i, j), out float t) ? t * 100f : -1f; }
+                float safe0 = ws.outSafeS; float[] first = { -1f, -1f }; bool[] stood = { false, false };
+                for (int leg = 0; leg < 2; leg++)
+                {
+                    ws.outSafeS = leg == 0 ? safe0 : 0f; yield return PutSw(cam, lakeB, Vector3.right); int c0 = act.ClimbedOut, k0 = ti.Cracks; float outT = -1f, iceCm = -1f;
+                    yield return UntilSw(cam, () => Vector3.right, 50f, () => { if (act.ClimbedOut > c0 && act.Now == MoveAct.Act.None) { outT = Time.time; ti.IceUnder(pl.position, out iceCm); } return outT > 0f; }); var at7 = pl.position; stood[leg] = outT > 0f && iceCm > 0f;
+                    if (ti.Cracks > k0) first[leg] = Time.time - outT; while (outT > 0f && first[leg] < 0f && Time.time - outT < 5f) { yield return null; if (ti.Cracks > k0) first[leg] = Time.time - outT; }
+                    Say($"  7: FORCED ice 5.5 cm ({was7.Count} points; the land's own was {Was(at7):0.0} cm where he came out, {Was(at7 + Vector3.right * 0.5f):0.0} cm half a metre on, {Was(at7 + Vector3.right):0.0} cm a metre on), {(leg == 0 ? $"the rule as built ({safe0:0.0} s)" : "FORCED: the rule off (0 s)")}: out over the edge {outT > 0f}, stands on {iceCm:0.0} cm; the first crack {(first[leg] < 0f ? "never in 5 s" : $"{first[leg]:0.00} s after he stood")}");
+                    { float t = Time.time; while (ti.Pending && Time.time - t < 5f) yield return null; } yield return Seconds(0.5f);
+                }
+                ws.outSafeS = safe0; Check22(stood[0] && first[0] >= safe0 - 0.1f && first[0] <= safe0 + 0.6f, "7: thin ice he has just climbed onto holds for 2 s, and cracks then"); Check22(stood[1] && first[1] >= 0f && first[1] < 0.6f, "7: with the rule off the same ice cracks at once: it is the rule that held it");
+                yield return PutSw(cam, lakeB, Vector3.right); foreach (var q in was7) gd.ChangeIce(q.Key.x, q.Key.y, q.Value - gd.IceAt(q.Key.x, q.Key.y));
+            }
 
             // ===== 3. no strength left, near an edge =====
             { yield return PutSw(cam, lakeB + toEdge * (edge - 1.9f), toEdge); yield return Seconds(0.3f); body.Stamina = 0.5f; cb30.Health = 100f; float t = Time.time, dipped = 9f, inT = -1f, hpIn = 100f, tOut = -1f; int outs = act.ClimbedOut; ZeroSw();
