@@ -1,0 +1,19 @@
+=== HULL-CAM-1 (sink), seed 1, 20:01: his own camera at his hull place; the slot rule on: True, the room rule on: True; the camera's numbers: back 1.85, up 1.8, right 0.4, start view 12 deg down ===
+  his hull place (-23.3, 14.8, -154.1), the hull fire 1.3 m away: the room at chest height, degrees from facing the fire: 0: open; 45: 2.0 m HULL_Nose; 90: 0.7 m HULL_Nose; 135: 0.6 m HULL_Nose; 180: open; 225: 5.1 m Chunk 7,7 ground; 270: 2.2 m COL_BERM_Wedge_Nose_Open; 315: 3.8 m HULL_Nose; over his head: 4.1 m over his feet, HULL_Nose
+  A: set down once at his hull place, then standing still 60 s
+    after 1 s: his feet at height 15.0274; the ground 14.8330, the snow on it 283.5 mm, its top 15.1165; firm at 14.9735, loose 143.0 mm; his feet 53.9 mm over the firm; place (-23.348, -154.084)
+    after 11 s: his feet at height 15.0261; the ground 14.8330, the snow on it 270.2 mm, its top 15.1032; firm at 14.9704, loose 132.8 mm; his feet 55.7 mm over the firm; place (-23.348, -154.084)
+    after 21 s: his feet at height 15.0249; the ground 14.8330, the snow on it 257.6 mm, its top 15.0906; firm at 14.9680, loose 122.6 mm; his feet 56.9 mm over the firm; place (-23.348, -154.084)
+    after 31 s: his feet at height 15.0249; the ground 14.8330, the snow on it 245.9 mm, its top 15.0789; firm at 14.9661, loose 112.8 mm; his feet 58.8 mm over the firm; place (-23.348, -154.084)
+    after 41 s: his feet at height 15.0249; the ground 14.8330, the snow on it 235.5 mm, its top 15.0685; firm at 14.9649, loose 103.6 mm; his feet 60.0 mm over the firm; place (-23.348, -154.084)
+    after 51 s: his feet at height 15.0249; the ground 14.8330, the snow on it 225.6 mm, its top 15.0586; firm at 14.9634, loose 95.2 mm; his feet 61.5 mm over the firm; place (-23.348, -154.084)
+    after 61 s: his feet at height 15.0249; the ground 14.8330, the snow on it 216.9 mm, its top 15.0499; firm at 14.9626, loose 87.4 mm; his feet 62.3 mm over the firm; place (-23.348, -154.084)
+  B: set down again at the same place every 5.5 s, turned 22.5 deg each time, 16 times (as the full aim run does)
+    set-down 1, after 5.5 s: his feet at height 15.0230; the ground 14.8325, the snow on it 210.0 mm, its top 15.0425; firm at 14.9600, loose 82.4 mm; his feet 63.0 mm over the firm; place (-23.349, -154.090)
+    set-down 2, after 5.5 s: his feet at height 15.0230; the ground 14.8325, the snow on it 204.7 mm, its top 15.0372; firm at 14.9594, loose 77.8 mm; his feet 63.6 mm over the firm; place (-23.349, -154.090)
+    set-down 3, after 5.5 s: his feet at height 15.0230; the ground 14.8325, the snow on it 200.5 mm, its top 15.0330; firm at 14.9589, loose 74.1 mm; his feet 64.1 mm over the firm; place (-23.349, -154.090)
+    set-down 4, after 5.5 s: his feet at height 15.0230; the ground 14.8325, the snow on it 198.0 mm, its top 15.0304; firm at 14.9588, loose 71.7 mm; his feet 64.2 mm over the firm; place (-23.349, -154.090)
+    set-down 5, after 5.5 s: his feet at height 15.0230; the ground 14.8325, the snow on it 194.0 mm, its top 15.0264; firm at 14.9584, loose 68.0 mm; his feet 64.6 mm over the firm; place (-23.349, -154.090)
+    set-down 6, after 5.5 s: his feet at height 15.0230; the ground 14.8325, the snow on it 187.1 mm, its top 15.0196; firm at 14.9580, loose 61.6 mm; his feet 65.0 mm over the firm; place (-23.349, -154.090)
+    set-down 7, after 5.5 s: his feet at height 15.0230; the ground 14.8325, the snow on it 181.8 mm, its top 15.0143; firm at 14.9577, loose 56.6 mm; his feet 65.4 mm over the firm; place (-23.349, -154.090)
+    set-down 8, after 5.5 s: his feet at height 15.0230; the ground 14.8325, the snow on it 176.8 mm, its top 15.0092; firm at 14.9575, loose 51.7 mm; his feet 65.5 mm over the firm; place (-23.349, -154.090)

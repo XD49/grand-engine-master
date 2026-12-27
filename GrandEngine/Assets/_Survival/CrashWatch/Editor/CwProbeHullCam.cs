@@ -219,6 +219,20 @@ namespace GE.Survival.CrashWatch.EditorTools
               ShotSum("open ground, level and start view, 4 turns each, hip and aiming"); }
             Object.Destroy(board);
         }
+        // HULL-CAM-1 r9-3 (owed: why he stands 8 mm lower in the full run than alone): his height and the snow under his feet at his hull place, standing still and then set down again and again as the full run does
+        static void SinkLine(Walker pl, string when)
+        {
+            var p = pl.transform.position; var g = pl.Ground; var f = g as IFirmGround;
+            CamSay($"    {when}: his feet at height {p.y:0.0000}; the ground {g.GroundHeight(p.x, p.z):0.0000}, the snow on it {g.SnowDepth(p.x, p.z) * 1000f:0.0} mm, its top {g.SurfaceHeight(p.x, p.z):0.0000}; firm at {(f != null ? f.FirmHeight(p.x, p.z).ToString("0.0000") : "?")}, loose {(f != null ? (f.LooseDepth(p.x, p.z) * 1000f).ToString("0.0") : "?")} mm; his feet {(f != null ? ((p.y - f.FirmHeight(p.x, p.z)) * 1000f).ToString("0.0") : "?")} mm over the firm; place ({p.x:0.000}, {p.z:0.000})");
+        }
+        static IEnumerator HullCamSink(Vector3 hb, float yawF, float p0)
+        {
+            var pl = T.Player; var fc = T.Camera; pl.Teleport(hb + Vector3.up * 0.1f, yawF); fc.Yaw = yawF; fc.Pitch = p0; fc.ResetClip();
+            CamSay("  A: set down once at his hull place, then standing still 60 s"); yield return Seconds(1f); SinkLine(pl, "after 1 s");
+            for (int i = 1; i <= 6; i++) { yield return Seconds(10f); SinkLine(pl, $"after {i * 10 + 1} s"); }
+            CamSay("  B: set down again at the same place every 5.5 s, turned 22.5 deg each time, 16 times (as the full aim run does)");
+            for (int k = 0; k < 16; k++) { float yaw = yawF + k * 22.5f; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; yield return Seconds(5.5f); SinkLine(pl, $"set-down {k + 1}, after 5.5 s"); }
+        }
         static IEnumerator HullCamHop(Vector3 hb, float yawF, float p0)
         {
             var fcl = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>(); if (!fcl) { CamSay("  no free climber in the scene; not run"); yield break; }
@@ -276,6 +290,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // how tight is it there: the room round him at chest height and over his head
             { string room = ""; var chest = hb + Vector3.up * 1.3f; for (int k = 0; k < 8; k++) { var d = Quaternion.Euler(0f, yawF + k * 45f, 0f) * Vector3.forward; room += $" {k * 45}: {(CamLine(chest, chest + d * 6f, pl, out var h, 0f) ? h.distance.ToString("0.0") + " m " + h.collider.name : "open")};"; }
               CamSay($"  his hull place ({hb.x:0.0}, {hb.y:0.0}, {hb.z:0.0}), the hull fire {toF.magnitude:0.0} m away: the room at chest height, degrees from facing the fire:{room} over his head: {(CamLine(hb + Vector3.up * 1.0f, hb + Vector3.up * 7f, pl, out var hu, 0f) ? (hu.distance + 1f).ToString("0.0") + " m over his feet, " + hu.collider.name : "open")}"); }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamSink") >= 0) { yield return HullCamSink(hb, yawF, p0); yield break; } // r9-3: only the 8 mm
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamShot") >= 0) { yield return HullCamShot(hb, yawF, p0); yield break; } // HULL-PICTURE-1: only the aim
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamHop") >= 0) { yield return HullCamHop(hb, yawF, p0); yield break; } // LOOK-THROUGH-1: only the hop inside the hull
             int W = 0, F = 0, FO = 0, B = 0; float MB = 0f;
