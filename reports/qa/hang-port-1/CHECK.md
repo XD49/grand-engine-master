@@ -1,5 +1,7 @@
 # Check: HANG-PORT-1, second mend: he hangs on a slope with W held (Coder 6)
 
+**HOLD, 27 December: do not take this mend onto the play branch.** Coder 6 reports the stand-still walks, by message. On seed 2 going out, 0.6 m to the side and sprinting, he stood still in 13 of 20 walks with the mend and 1 of 20 the old way, at (39.5, -105.2). By the Lead's order (park add 495) the mend now waits for the Lead. The logs are not pushed, so I have not checked these numbers. The mend walks all ran after the old-way ones, so the order of the runs may play a part. The cause is not known.
+
 **PASS WITH NOTES for the hull's mouth. The hang there is gone in every walk that was run. It does not go on the play branch yet: the Lead's stand-still walks are still queued.**
 
 Checked at `53f9a9a6b` (code `7867422a0`), 27 December, park read to add 498. I read the page, the code change against `3c907c0f7`, the sum lines of the second mend's logs, and the test source for how a hang is counted. There are no pictures. I ran no Unity.
