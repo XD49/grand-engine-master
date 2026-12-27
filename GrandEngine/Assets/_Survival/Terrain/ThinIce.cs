@@ -16,6 +16,8 @@ namespace GE.Survival.Terrain
         public bool Going { get; private set; }              // it has cracked and will break
         public Vector3 LastHole { get; private set; }
         public int HoleQuads { get; private set; }
+        const float CreakBeforeCrackS = 0.3f; // stand-in: a crack never comes sooner than this after a creak, so it is never the first he hears
+        bool wasThin, due; float dueAt, creakedAt = -99f; Vector3 dueP;
         float breakAt, creakAt, cm; Vector3 crackAt, creakPos; int seenVersion = -1;
         Mesh holeMesh; Material water, white, dark;
         readonly List<Vector2Int> open = new List<Vector2Int>();
@@ -37,13 +39,14 @@ namespace GE.Survival.Terrain
         }
         void OnDestroy() { foreach (var w in webs) Destroy(w.M); Destroy(holeMesh); Destroy(water); Destroy(white); Destroy(dark); }
 
-        /// <summary>The ice under a point that carries him, cm; false = none there (dry, or open water)</summary>
+        /// <summary>The ice under a point that carries him, cm; false = none there (dry, or open water). It ends where the drawn ice ends:
+        /// the drawn ice of the last point falls to the lake bed within the next half metre and goes under the water sheet at once</summary>
         public bool IceUnder(Vector3 p, out float thickCm)
         {
-            Ground.Nearest(p.x, p.z, out int i, out int j); thickCm = 0f; if (!Carries(i, j)) return false; thickCm = Ground.IceAt(i, j) * 100f; return true;
+            Ground.Nearest(p.x, p.z, out int i, out int j); thickCm = 0f; if (!Carries(i, j) || Ground.DrawnHeight(p.x, p.z) < Ground.WaterAt(i, j) - SheetUnderM) return false; thickCm = Ground.IceAt(i, j) * 100f; return true;
         }
-        // the ice that is drawn: beside open water the last half metre of it carries him, but its surface already dips under the water sheet
-        bool Seen(Vector3 p) => IceUnder(p, out _) && Ground.SurfaceHeight(p.x, p.z) > Ground.WaterAtPoint(p) - 0.01f;
+        public const float SheetUnderM = 0.02f; // WaterSurfaces draws a frozen body's water this far under its level
+        bool Seen(Vector3 p) => IceUnder(p, out _);
         Vector3 NearestSeen(Vector3 p)
         {
             if (Seen(p)) return p;
@@ -65,15 +68,20 @@ namespace GE.Survival.Terrain
                 if (Time.time < breakAt) return;
                 Going = false; if (s.thinIce) Break(on && cm < s.iceBreakCm ? p : crackAt, s.iceHoleM * 0.5f); return;
             }
-            if (!on || cm >= s.iceWarnCm) return;
-            if (cm < s.iceBreakCm)
+            bool thin = on && cm < s.iceWarnCm, fresh = thin && !wasThin; wasThin = thin;
+            if (fresh && Time.time > creakedAt + CreakBeforeCrackS) creakAt = -1f; // stepping onto ice that warns: a creak at once, however thin it is already
+            if (due)
             {
+                if (Time.time < dueAt) return; due = false; if (!s.thinIce) return;
+                if (!(on && cm < s.iceBreakCm)) p = dueP;
                 Going = true; crackAt = p; breakAt = Time.time + s.iceBreakS; Cracks++;
                 Sfx.Play("ice_crack_big", p, 0.9f); Lines(p, 2.4f, false); return;
             }
+            if (!thin) return; bool under = cm < s.iceBreakCm;
+            if (under) { due = true; dueP = p; if (creakAt >= 0f) { dueAt = Mathf.Max(Time.time, creakedAt + CreakBeforeCrackS); return; } dueAt = Time.time + CreakBeforeCrackS; }
             var d = p - creakPos; d.y = 0f; // a creak at once on new ice, then now and then while he is on it
-            if (Time.time < creakAt || d.sqrMagnitude < 0.36f && Time.time < creakAt + s.iceCreakS * 2f) return;
-            creakAt = Time.time + s.iceCreakS; creakPos = p; Creaks++;
+            if (creakAt >= 0f && (Time.time < creakAt || d.sqrMagnitude < 0.36f && Time.time < creakAt + s.iceCreakS * 2f)) return;
+            creakedAt = Time.time; creakAt = Time.time + s.iceCreakS; creakPos = p; Creaks++;
             float near = Mathf.InverseLerp(s.iceWarnCm, s.iceBreakCm, cm); // the nearer the limit, the longer and louder
             Sfx.Play("wood_crack", p, Mathf.Lerp(0.35f, 0.7f, near), 0.8f); Lines(p, Mathf.Lerp(0.7f, 1.5f, near), true);
         }

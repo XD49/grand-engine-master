@@ -43,16 +43,32 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             return all;
         }
-        // from the ground's heights, 1 cm steps along a way: where the ice stops carrying him, and where its surface goes under the water sheet
-        // (WaterSurfaces draws a frozen lake's or pond's sheet 2 cm under its level)
-        static void EdgeIc(Vector3 from, Vector3 way, float to, out float carried, out float drawn)
+        static readonly RaycastHit[] hitsIc = new RaycastHit[16];
+        // the ground's collider under a point, m over the level of the water there (what really holds him; -99 = none)
+        static float HeldIc(Vector3 q, float level)
         {
-            carried = drawn = 0f; bool dry = true;
+            float best = -99f; int n = Physics.RaycastNonAlloc(new Vector3(q.x, level + 3f, q.z), Vector3.down, hitsIc, 12f, ~0, QueryTriggerInteraction.Ignore);
+            for (int k = 0; k < n; k++) if (hitsIc[k].collider is MeshCollider && hitsIc[k].collider.name.Contains("ground")) best = Mathf.Max(best, hitsIc[k].point.y - level);
+            return best;
+        }
+        static float LevelIc(Vector3 q) { GSw.Nearest(q.x, q.z, out int i, out int j); return GSw.WaterAt(i, j); }
+        // in 1 cm steps along a way. carried: the last place where the rule says the ice carries him. drawn: the last place where the ground's mesh
+        // is over the water sheet. held: the last place where its collider is. hidden: how many cm on the way carry him by the rule with no ice drawn.
+        // smooth: where the old measure (the smoothed height, up to the first dip) ended
+        static void EdgeIc(Vector3 from, Vector3 way, float to, out float carried, out float drawn, out float held, out float smooth, out int hidden)
+        {
+            carried = drawn = held = smooth = 0f; hidden = 0; bool dry = true;
             for (float m = 0f; m <= to + 1.5f; m += 0.01f)
             {
-                var q = from + way * m; if (CmIc(q) < 0f) break; carried = m; GSw.Nearest(q.x, q.z, out int i, out int j);
-                if (dry && GSw.SurfaceHeight(q.x, q.z) > GSw.WaterAt(i, j) - 0.02f) drawn = m; else dry = false;
+                var q = from + way * m; if (CmIc(q) < 0f) break; float l = LevelIc(q); bool d = GSw.DrawnHeight(q.x, q.z) >= l - ThinIce.SheetUnderM, c = T.Ice.IceUnder(q, out _);
+                if (c) carried = m; if (d) drawn = m; if (HeldIc(q, l) >= -ThinIce.SheetUnderM) held = m; if (c && !d) hidden++;
+                if (dry && GSw.SurfaceHeight(q.x, q.z) > l - 0.02f) smooth = m; else dry = false;
             }
+        }
+        static void MapIc(Vector3 at)
+        {
+            GSw.Nearest(at.x, at.z, out int ci, out int cj); Say($"     the ground's points round ({at.x:0.0}, {at.z:0.0}), every {GSw.Cell:0.0#} m, north up; ice cm, 'oo' = open water, '..' = land");
+            for (int j = cj + 6; j >= cj - 6; j--) { var b = new System.Text.StringBuilder(); for (int i = ci - 6; i <= ci + 6; i++) b.Append(!GSw.InRange(i, j) ? "     " : !GSw.HasWater(i, j) ? "   .." : GSw.IceAt(i, j) < GroundData.MinWalkIce ? "   oo" : $"{GSw.IceAt(i, j) * 100f,5:0.0}"); Say("      " + b); }
         }
         static string SeenIc(ThinIce t, int c0, int k0, int b0) => $"creaks {t.Creaks - c0}, cracks {t.Cracks - k0}, breaks {t.Breaks - b0}, lines {t.LinesNow}, hole cells drawn {t.HoleQuads}";
 
@@ -83,7 +99,16 @@ namespace GE.Survival.CrashWatch.EditorTools
             var cam = T.Camera; var pl = T.Player.transform; var mid = T.Seed == 2 ? new Vector3(-106f, 0f, 12f) : new Vector3(23f, 0f, 52f);
             yield return PutSw(cam, mid, Vector3.forward); yield return Seconds(2f); watchSw = false; var ps = PlacesIc(mid, 45f, 6);
             Say($"  places: {ps.Count} straight ways of thinning ice into deep water within 45 m of ({mid.x:0}, {mid.z:0})"); foreach (var a in ps) Say($"     from ({a.From.x:0.0}, {a.From.z:0.0}) {CmIc(a.From):0.0} cm, warns after {a.WarnM:0.0} m, breaks after {a.ThinM:0.0} m, open after {a.OpenM:0.0} m");
-            foreach (var a in ps) { EdgeIc(a.From, a.Way, a.OpenM, out float ca, out float dr); Say($"     edge from ({a.From.x:0.0}, {a.From.z:0.0}): carries him to {ca:0.00} m, drawn to {dr:0.00} m: {(ca - dr) * 100f:0} cm carried past the drawn ice"); }
+            float worst = 0f; foreach (var a in ps) { EdgeIc(a.From, a.Way, a.OpenM, out float ca, out float dr, out float he, out float sm, out int hid); Say($"     edge from ({a.From.x:0.0}, {a.From.z:0.0}): the rule carries him to {ca:0.00} m, drawn to {dr:0.00} m, the collider holds to {he:0.00} m: {(ca - dr) * 100f:0} cm by the rule and {(he - dr) * 100f:0} cm by the collider past the drawn ice; {hid} cm on the way carry with no ice drawn; the old measure ended at {sm:0.00} m"); worst = Mathf.Max(worst, Mathf.Abs(ca - dr) * 100f, (he - dr) * 100f, hid); if (dr - sm > 0.4f) MapIc(a.From + a.Way * sm); }
+            Check22(worst <= 3f, $"0: at every edge the ice that carries ends where the drawn ice ends (worst {worst:0} cm, allowed 3)");
+            {
+                int all = 0, rule = 0, col = 0, old = 0; for (float x = -45f; x <= 45f; x += 0.1f) for (float z = -45f; z <= 45f; z += 0.1f)
+                {
+                    var q = mid + new Vector3(x, 0f, z); if (!GSw.Contains(q.x, q.z) || CmIc(q) < 0f) continue; all++; float l = LevelIc(q); if (GSw.DrawnHeight(q.x, q.z) >= l - ThinIce.SheetUnderM) continue;
+                    old++; if (T.Ice.IceUnder(q, out _)) rule++; if (HeldIc(q, l) >= -ThinIce.SheetUnderM) col++;
+                }
+                Say($"  0: every 10 cm within 45 m: {all} points nearest to ice; no ice is drawn at {old} of them; of those the rule carries him at {rule} (before this mend: all {old}), the collider at {col}"); Check22(rule == 0 && col <= old / 100, "0: nowhere does ice carry him where none is drawn");
+            }
             Check22(ps.Count >= 5, "five places of their own"); if (ps.Count < 5) { watchSw = false; GateInput.End(); Pump32(false); Say($"RESULT cwIce seed {T.Seed}: {fails22} RED"); Done(1); yield break; }
 
             // ===== 1. he walks out and stops at the crack =====
@@ -91,9 +116,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var a = ps[0]; yield return PutSw(cam, a.From, a.Way); int c0 = ti.Creaks, k0 = ti.Cracks, b0 = ti.Breaks; float h0 = cb30.Health, tc = -1f, cmC = 0f, cmK = 0f, tk = -1f, tb = -1f, t0 = Time.time; yield return Seconds(1.5f);
                 Check22(ti.Creaks == c0 && ti.Cracks == k0, $"1: on {CmIc(pl.position):0.0} cm: silent and whole");
                 yield return UntilSw(cam, () => a.Way, 20f, () => { if (tc < 0f && ti.Creaks > c0) { tc = Time.time; cmC = CmIc(pl.position); } if (ti.Cracks > k0) { tk = Time.time; cmK = CmIc(pl.position); return true; } return false; });
-                Say($"  1: a creak on {cmC:0.0} cm, the crack on {cmK:0.0} cm, {tk - tc:0.0} s after the first creak; {SeenIc(ti, c0, k0, b0)}"); { EdgeIc(a.From, a.Way, a.OpenM, out float ca, out float dr); float me = Vector3.Dot(Flat(pl.position - a.From), a.Way); GSw.Nearest(pl.position.x, pl.position.z, out int wi, out int wj); Say($"  1: at the crack he is {me:0.00} m along; drawn to {dr:0.00} m, carried to {ca:0.00} m: he stands {(me - dr) * 100f:0} cm past the drawn ice (minus = on it); his feet {(pl.position.y - GSw.WaterAt(wi, wj)) * 100f:0} cm over the water level"); }
+                Say($"  1: a creak on {cmC:0.0} cm, the crack on {cmK:0.0} cm, {tk - tc:0.0} s after the first creak; {SeenIc(ti, c0, k0, b0)}"); { EdgeIc(a.From, a.Way, a.OpenM, out float ca, out float dr, out _, out _, out _); float me = Vector3.Dot(Flat(pl.position - a.From), a.Way); GSw.Nearest(pl.position.x, pl.position.z, out int wi, out int wj); Say($"  1: at the crack he is {me:0.00} m along; drawn to {dr:0.00} m, carried to {ca:0.00} m: he stands {(me - dr) * 100f:0} cm past the drawn ice (minus = on it); his feet {(pl.position.y - GSw.WaterAt(wi, wj)) * 100f:0} cm over the water level"); }
                 Check22(tc > 0f && tk > tc, "1: it creaks first, then it cracks"); Check22(ti.LinesNow > 0, "1: lines under him");
-                float s0 = Time.time; EdgeIc(a.From, a.Way, a.OpenM, out float ca1, out float dr1);
+                float s0 = Time.time; EdgeIc(a.From, a.Way, a.OpenM, out float ca1, out float dr1, out _, out _, out _);
                 whenIc = () => $"{Time.time - s0:0.00} s after the crack, {(ti.Breaks > b0 ? "AFTER the break" : "before the break")}, he stands {(Vector3.Dot(Flat(pl.position - a.From), a.Way) - dr1) * 100f:0} cm past the drawn ice (minus = on it), {(Vector3.Dot(Flat(pl.position - a.From), a.Way) - ca1) * 100f:0} cm past the ice that carries (both edges as before the crack)";
                 yield return Seconds(0.15f); yield return LookIc(cam, ti, "1_crack", "FORCED: he lets go of W at the crack."); whenIc = () => ""; Check22(startSeen > 0, "1: at the start view a line is in the picture"); while (ti.Breaks == b0 && Time.time - s0 < 4f) yield return null; tb = Time.time;
                 yield return Seconds(1.5f); ViewSw("1_hole", "1.5 s after the break"); GSw.Nearest(ti.LastHole.x, ti.LastHole.z, out int hi, out int hj);
@@ -121,7 +146,22 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ===== 5. the switch =====
             {
                 ws.thinIce = false; var a = ps[4]; var at = a.From + a.Way * ((a.ThinM + a.OpenM) * 0.5f); yield return PutSw(cam, at, a.Way); int c0 = ti.Creaks, k0 = ti.Cracks, b0 = ti.Breaks; yield return Seconds(4f);
-                Say($"  5: FORCED: thinIce off: 4 s on {CmIc(pl.position):0.0} cm; {SeenIc(ti, c0, k0, b0)}"); Check22(CmIc(pl.position) > 0f && CmIc(pl.position) < ws.iceBreakCm && ti.Creaks == c0 && ti.Cracks == k0 && ti.Breaks == b0, "5: switched off, thin ice holds as before"); ws.thinIce = true;
+                Say($"  5: FORCED: thinIce off: 4 s on {CmIc(pl.position):0.0} cm; {SeenIc(ti, c0, k0, b0)}"); Check22(CmIc(pl.position) > 0f && CmIc(pl.position) < ws.iceBreakCm && ti.Creaks == c0 && ti.Cracks == k0 && ti.Breaks == b0, "5: switched off, thin ice holds as before"); 
+                // how far his body really gets out with nothing breaking: his feet at the water's level or over it, not swimming
+                for (int n5 = 3; n5 < ps.Count; n5++) // the first three have holes by now
+                {
+                    var b = ps[n5];
+                    EdgeIc(b.From, b.Way, b.OpenM, out _, out float dr, out _, out _, out _); yield return PutSw(cam, b.From, b.Way); float far = 0f;
+                    yield return UntilSw(cam, () => b.Way, 12f, () => { var f = pl.position; float m = Vector3.Dot(Flat(f - b.From), b.Way); if (!T.Player.Swimming && f.y >= LevelIc(f) - ThinIce.SheetUnderM) far = Mathf.Max(far, m); return T.Player.Swimming; });
+                    Say($"  5: FORCED: thinIce off, he walks off the edge from ({b.From.x:0.0}, {b.From.z:0.0}): his feet are last over the water {(far - dr) * 100f:0} cm past the drawn ice"); Check22(far - dr < 0.4f, "5: no further than his own body's width");
+                }
+                ws.thinIce = true;
+            }
+            // ===== 6. stepping straight onto ice that is already under the breaking thickness =====
+            {
+                var a = ps[5 % ps.Count]; var at = a.From + a.Way * ((a.ThinM + a.OpenM) * 0.5f); Say("  6: FORCED: he stands on ice under the breaking thickness with thinIce off; then it goes on, as if he had just stepped there"); ws.thinIce = false; int c0 = ti.Creaks, k0 = ti.Cracks, b0 = ti.Breaks; float tc = -1f, tk = -1f, tb = -1f, ts = -1f; yield return PutSw(cam, at, a.Way); yield return Seconds(1.5f); ws.thinIce = true;
+                for (float t = Time.time; Time.time - t < 6f && tb < 0f;) { if (ts < 0f && T.Player.Grounded && CmIc(pl.position) > 0f) ts = Time.time; if (tc < 0f && ti.Creaks > c0) tc = Time.time; if (tk < 0f && ti.Cracks > k0) tk = Time.time; if (ti.Breaks > b0) tb = Time.time; yield return null; }
+                Say($"  6: on {CmIc(at):0.0} cm: creak {tc - ts:0.00} s after he stands there, crack {tk - tc:0.00} s after the creak, break {tb - tk:0.00} s after the crack"); Check22(ti.Creaks > c0 && tk > tc && tb > tk, "6: a creak, then the crack, then the break: never silent before the crack"); Check22(tb - tk > ws.iceBreakS - 0.1f && tb - tk < ws.iceBreakS + 0.3f, $"6: the crack to the break is still {ws.iceBreakS} s");
             }
             watchSw = false; GateInput.End(); Pump32(false); Say($"  the gate's own: W pressed again {keyLost} times"); Say($"RESULT cwIce seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " RED")}"); Done(fails22 == 0 ? 0 : 1);
         }

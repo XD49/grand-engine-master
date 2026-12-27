@@ -492,6 +492,17 @@ namespace GE.Survival.Core
         }
         public float GroundHeight(float x, float z) => Bilinear(x, z, GroundAt);
         public float SurfaceHeight(float x, float z) => Bilinear(x, z, SurfaceAt);
+        // ICE-CRACK-1: the surface as the chunk mesh really has it: two flat triangles a cell, split as GroundChunks.TrianglesInto splits them
+        // (SurfaceHeight is smooth over the cell: beside open water the two differ by up to half the drop)
+        public float DrawnHeight(float x, float z)
+        {
+            float fx = Mathf.Clamp((x - Origin.x) / Cell, 0f, Nx - 1), fz = Mathf.Clamp((z - Origin.y) / Cell, 0f, Nz - 1);
+            int i = Mathf.Min((int)fx, Nx - 2), j = Mathf.Min((int)fz, Nz - 2); float tx = fx - i, tz = fz - j;
+            float h00 = SurfaceAt(i, j), h10 = SurfaceAt(i + 1, j), h01 = SurfaceAt(i, j + 1), h11 = SurfaceAt(i + 1, j + 1);
+            if (Mathf.Abs(h00 - h11) < Mathf.Abs(h10 - h01) - 1e-4f)
+                return tz >= tx ? h00 + (h01 - h00) * tz + (h11 - h01) * tx : h00 + (h10 - h00) * tx + (h11 - h10) * tz;
+            return tx + tz <= 1f ? h00 + (h10 - h00) * tx + (h01 - h00) * tz : h11 + (h01 - h11) * (1f - tx) + (h10 - h11) * (1f - tz);
+        }
         public float SnowDepth(float x, float z) => Bilinear(x, z, SnowAt);
         public float IceThickness(float x, float z) => Bilinear(x, z, IceAt);
         public float FirmHeight(float x, float z) => Bilinear(x, z, FirmAt);
