@@ -45,6 +45,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; float d = Flat(rig.Pos[k] - me).magnitude; if (d < bd) { bd = d; best = k; } }
             return best;
         }
+        // -cwIceKnown (ICE-CRACK-1): he goes round ice that would break, as one who has learned where it is thin; without it he walks onto it, as on his first time
+        static bool IceKnown30 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwIceKnown") >= 0;
+        static void Ice30() { Say($"  thin ice {(IceKnown30 ? "KNOWN: he goes round ice under the breaking thickness" : "not known: he walks straight onto it")}: creaked {(BreaksSw >= 0 && iceSw ? iceSw.Creaks : 0)}, cracked {(iceSw ? iceSw.Cracks : 0)}, broke {BreaksSw} times"); }
+        static bool Weak30(Vector3 p) { int b = BreaksSw; return iceSw && iceSw.IceUnder(p, out float cm) && cm < GE.Survival.Core.WaterSettings.Live.iceBreakCm; }
         // the seeing bot's heading (the siege gate's rule, plus things that stand in the way): of 11 headings the cheapest, degrees off the straight line
         static float Pick30(CrashWatchRig r, Vector3 me, Vector3 gd, float was, float look, bool shy)
         {
@@ -53,7 +57,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 float deg = a * 15f, cost = Mathf.Abs(deg) * 0.02f + Mathf.Abs(deg - was) * 0.01f; var h = Quaternion.Euler(0f, deg, 0f) * gd;
                 // open water he can see ahead (he gets wet in it and freezes): he keeps to the bank, on the side he first took, until ice or land leads across
-                if (gr != null) for (float m = 1f; m <= 30f; m += 1f) { var pw = me + h * m; if (gr.WaterDepth(pw.x, pw.z) > 0.08f) { cost += (31f - m) * 0.8f + (was != 0f && Mathf.Sign(deg) != Mathf.Sign(was) ? 6f : 0f); break; } }
+                if (gr != null) for (float m = 1f; m <= 30f; m += 1f) { var pw = me + h * m; if (gr.WaterDepth(pw.x, pw.z) > 0.08f || (IceKnown30 && Weak30(pw))) { cost += (31f - m) * 0.8f + (was != 0f && Mathf.Sign(deg) != Mathf.Sign(was) ? 6f : 0f); break; } }
                 float y0 = r.GroundY(me.x, me.z);
                 for (float m = 0.5f; m <= look; m += 0.5f)
                 {   // a bank he cannot run up: more than 0.5 m of rise in half a metre
@@ -104,7 +108,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     {
                         stuck30++; stuckHere++;
                         var on = Physics.OverlapCapsule(me + Vector3.up * 0.35f, me + Vector3.up * 1.6f, 0.75f, ~0, QueryTriggerInteraction.Ignore).Where(c => !c.transform.IsChildOf(pl)).Select(c => $"{(c.transform.parent ? c.transform.parent.name : "")}/{c.name}").Distinct().Take(5);
-                        Say($"  STUCK ({stuck30}) in '{phase30}' at ({me.x:0.0}, {me.z:0.0}), {dist:0.0} m from the point: touching [{string.Join(" | ", on)}]; rise ahead at 0.5/1/2 m {r.GroundY(me.x + h.x * 0.5f, me.z + h.z * 0.5f) - me.y:0.00}/{r.GroundY(me.x + h.x, me.z + h.z) - me.y:0.00}/{r.GroundY(me.x + h.x * 2f, me.z + h.z * 2f) - me.y:0.00} m");
+                        Say($"  STUCK ({stuck30}) in '{phase30}' at ({me.x:0.0}, {me.z:0.0}), {dist:0.0} m from the point: touching [{string.Join(" | ", on)}]; his body: {(T.Player.TryGetComponent(out GE.Survival.Move.MoveAct ma) && ma.Now == GE.Survival.Move.MoveAct.Act.Climb ? "HANDS (climbing)" : "legs")}; rise ahead at 0.5/1/2 m {r.GroundY(me.x + h.x * 0.5f, me.z + h.z * 0.5f) - me.y:0.00}/{r.GroundY(me.x + h.x, me.z + h.z) - me.y:0.00}/{r.GroundY(me.x + h.x * 2f, me.z + h.z * 2f) - me.y:0.00} m");
                         if (stuckHere > 8) { go30Why = $"stuck {stuckHere} times on the way, {dist:0.0} m off"; break; }
                         yield return GateInput.Tap(Key.Space); off = stuckHere % 2 == 1 ? 60f : -60f; offT = Time.time + 1.2f;
                     }
@@ -172,9 +176,10 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             GateInput.Mouse(false); foreach (var k in new[] { Key.W, Key.LeftShift, Key.F, Key.R }) GateInput.Hold(k, false);
             int run = (int)ArgF(System.Environment.GetCommandLineArgs(), "-cwRun", 0f);
-            Say($"RESULT cw30 seed {T.Seed}{(run > 0 ? $" run {run}" : "")}: {how}{(detail.Length > 0 ? " (" + detail + ")" : "")}; {fails22} FAILED; stuck {stuck30} times; walked {walked30:0} m");
+            Ice30(); bool got = how != "DEAD" && how != "FAULT"; Say($"  the checks on the way: {fails22} FAILED; stuck {stuck30} times; walked {walked30:0} m");
+            Say($"RESULT cw30 seed {T.Seed}{(run > 0 ? $" run {run}" : "")}: run ended: {(how != "DEAD" ? how : detail.Contains("froze") ? "frozen" : "dead")}{(detail.Length > 0 ? " (" + detail + ")" : "")}{(got ? "" : "; NOT A PASS")}");
             System.IO.File.AppendAllText(outDir + "../../sleeper1/walk_runs.txt", $"{System.DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)} | seed {T.Seed} run {run} | {how} | {detail} | red lines {fails22} | stuck {stuck30} | walked {walked30:0} m\n");
-            GateInput.End(); Done(fails22 > 0 ? 1 : 0);
+            GateInput.End(); Pump32(false); Done(fails22 > 0 || !got ? 1 : 0);
         }
         // he is dying: wait for the wake, write the death, end the run
         static IEnumerator Died30(SwarmSleeper sl, LoopInventory inv, bool carried)
@@ -212,7 +217,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             float hour = ArgF(System.Environment.GetCommandLineArgs(), "-cwHour", 12f);
             if (!night) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, hour)); dayForced = $"FORCED: the clock set to {hour:00}:00 (the first night is not in this gate). "; Say($"  FORCED: the clock set from 20:00 to {hour:00}:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate"); }
             Time.captureFramerate = 30; yield return Seconds(2f);
-            GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
+            Pump32(true); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             Say($"  after the gate's click: cursor {Cursor.lockState}, taken {GE.Survival.Core.CursorGate.Locked}, batch {Application.isBatchMode}");
             Say($"  he wakes {Flat(pl.position - sp).magnitude:0.0} m from the wake spot; it is {O.Clock.Face}; warmth {cb30.Warmth:0}, health {cb30.Health:0}; the rifle {gun.InMag} + {gun.RifleMags} magazines; the pack holds {inv.Inv.Total} things, {inv.Inv.CountOf(LoopInventory.Match)} matches");
             Say($"  sleeper {pick + 1} is {Flat(sl.transform.position - sp).magnitude:0} m from the crash ({sl.transform.position.x - sp.x:0} east, {sl.transform.position.z - sp.z:0} north), {(spot0.Easy ? "easy" : "not easy")}");
@@ -280,7 +285,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (go30Why == "stopped") { fights++; yield return Fight30(14f, 25f); continue; }
                 break;
             }
-            if (Dead30) { Say($"  on the walk: the deepest water he waded {deepest:0.00} m, wettest {wettest:0.00}; walked {walked30 - w0:0} m in {Time.time - tWalk:0} s; stuck {stuck30 - stuck0} times"); yield return Died30(sl, inv, false); yield break; }
+            if (Dead30) { Ice30(); Say($"  on the walk: the deepest water he waded {deepest:0.00} m, wettest {wettest:0.00}; walked {walked30 - w0:0} m in {Time.time - tWalk:0} s; stuck {stuck30 - stuck0} times"); yield return Died30(sl, inv, false); yield break; }
             { float t = Time.time; while ((!sl.layFire || sl.LaidPieces == 0) && Time.time - t < 30f) yield return null; } yield return Seconds(1f);
             var fs = sl.FireSpot; fs.y = r.GroundY(fs.x, fs.z); var fwd = sl.transform.forward; var side = sl.transform.right;
             bool arrived = Flat(pl.position - fs).magnitude < 9f && sl.layFire;

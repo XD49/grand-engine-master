@@ -27,6 +27,7 @@ namespace GE.Survival.Terrain
 #endif
         public TerrainGen Gen { get; private set; }
         public int WaterBodies { get; private set; }
+        public ThinIce Ice { get; private set; }
         public GroundData Ground { get; private set; }
         public GroundWindow Window { get; private set; }   // TERRAIN-1b (settings.streamWindow): null = the one patch
         // where the player really is (metres from the land's start): ONE-WORLD-1 1b, the scene's own position (kept for the save)
@@ -172,6 +173,7 @@ namespace GE.Survival.Terrain
             if (Window == null) EdgeWalls();
             WaterBodies = Gen.Valley != null ? WaterSurfaces.Build(Gen.Valley, worldRoot) : 0;
             Player.Ground = Ground;
+            Ice = Gen.Valley != null ? ThinIce.Make(worldRoot, Player, Ground) : null; // ICE-CRACK-1
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
             Player.Place(at, toStart ? axisYaw : Player.transform.eulerAngles.y);
             if (toStart) Camera.ResetView(axisYaw);
