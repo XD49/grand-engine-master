@@ -1,4 +1,51 @@
-# Check: WATER-1 on the join, the page's mends re-read (Coder 4)
+# Check: WATER-1 step B, strength, current and carried things (Coder 4)
+
+**PASS WITH NOTES. The rules are in the code and the counts are right. One green line proves nothing: the 2 s of safe ice. The merge with the play branch clashes at the core's F.**
+
+Checked at `aac7fd0d2` (`survival/water-1b`), 28 December, park read to add 512. I read the game code, the changed gates, all outputs and all six stills. I tried the merge on paper only. I ran no Unity.
+
+**The three changed checks**
+
+- **Strength back to 100 at every start: fair.** Each leg prints its lowest strength. The lowest on seed 1 is 77, so no leg hides a drowning.
+- **Still water for one leg on seed 1: fair as a gate, but the fault stays in the game.** With the lake's own flow he floats at 1.17 m, not 1.30 m, pressed against a steep side. The page tells this only among the reds. It belongs in the weak points.
+- **The river check that leaves lakes out: fair.** The steps in the land are counted apart. On seed 2 it proves little: the slope there is 0.000, so he meets only the lowest flow, 0.30 m/s. The climb is 0.05 m, just at the limit. Seed 1 is the real proof: 1.98 m/s, downhill all the way.
+
+**Findings**
+
+1. **"Ice he just climbed onto holds for 2 s" is not shown.** On seed 2 the ice under him reads 0.0 cm, so nothing could crack. On seed 1 it reads 5.9 cm, which must crack once the 2 s are over. It did not crack in 4 s. So something else kept it whole, and the line would be green without the rule. The rule is in the code (`ThinIce.cs`, `SafeIceUntil`). A run with it off, which cracks, is missing.
+2. **He does not stop at the chest on seed 1.** The log says 0.90 m and 0.91 m. His chest is 1.30 m and his waist 0.99 m. The rule looks at least 0.35 m ahead, and the bed is steep there. The gate only asks for less than 1.30 m. The page and the gate line both say "at the chest".
+3. **The merge with the play branch clashes in two files.** I tried it against `da0fae0c1`: `SwarmSleeper.cs` (two places) and the test probe `CwProbe.cs`. One place is the rule for taking the core. The joined line needs both the new "not while swimming" and CORE-F-1's crosshair rule. The hold gate must run again after it.
+4. **Holding F while swimming is not looked at.** The new stop is in `TapF`, a short press. On the play branch a long press also dips a stick in a fire (`LoopInventory.cs`, `DipStart`). This branch has no test for a long press in the water.
+5. **The swim clips are not waiting for me.** Weak point 7 says they are. SWIM-CLIPS-1 passed with notes (`81a200861`), and add 500 gives the wiring to step B. So that part of the order is still open.
+6. **A floating core that calls the machines after it is not tested.** The code renews the call after each 5 m. No gate line reads it. The page does not say so.
+7. **"The flow does not move the breaker" is read from the code, not run.** The page states it as a fact. It follows Systems' table.
+8. **Two rules of the director have no place in today's rivers.** "Past the waist it can take him off his feet" works only with a forced flow. The page says this well, and the counts agree with the log.
+
+**Holds up**
+
+- Counts: step B 37 and 31 ok, swimming 91 and 42, ice 26, restart and raid 76, night 6, rifle 19. No red and no exception in any of them. The reds are 1, 6, 1, 5 and 1, as the page says.
+- After `72d5f5e35` only gates and two read-outs in `ValleyMap.cs` changed. So all gates ran the same game code.
+- Strength 1.00 a second, still or moving. Drowned 8.0 s after going under. Pushed 0.62 m/s at 1.15 m where the rule says 0.61.
+- Logs go at 0.74 m/s in a flow of 0.8, metal at 0.17, a dead small machine at 0.58.
+- The river table and the table of steps match the output for all three seeds.
+- All six stills say what was forced. On `12_afloat` the last words are cut to fit, and on `3_under` they run off the edge.
+
+**Not proved**
+
+- Anything on the play branch: this branch has neither CORE-F-1 nor HANG-PORT-1.
+- A raid with a river between, seed 3, a window run, sound. The page says so.
+
+**For the Lead**
+
+- A core that stops in the middle of a still lake is lost for good. This follows from two rules together: he cannot take while swimming, and still water moves nothing. It should be on the card for the director beside "does a core float".
+- The land's steps in the water need an owner. The worst near the crash is on seed 2: 1.60 m, about 190 m away.
+- Who picks: deeper rivers, or a lower limit for being swept away?
+
+---
+
+## Older check
+
+### Check: WATER-1 on the join, the page's mends re-read (Coder 4)
 
 **PASS WITH NOTES. The three mends are right. One new open question: he dies much sooner on the join, and nobody knows why.**
 

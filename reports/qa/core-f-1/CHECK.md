@@ -1,4 +1,23 @@
-# Check: CORE-F-1d, the hold gate with three new cases on join 16 (Coder 4)
+# Check: CORE-F-1, the page's four notes re-read (Coder 4)
+
+**PASS. All four notes are mended. One line about the control run is still loose.**
+
+Checked at `1f8ec8a04` (`coder4/core-f-play16`), 28 December, park read to add 512. I read the changed lines, the three added outputs and the control's commits. There is no new run.
+
+1. The wrong line over the bar is on the page, now in two places: at a new bench, and beside the box under snow. The log shows both.
+2. The page says the box was dug in part, 43 to 25 cm, and that the gate cleared the rest.
+3. The FORCED list now names the heaped snow, the cleared rest and the frame's keys.
+4. The three outputs are there. My count: 124 ok, 124 ok, and 95 ok with 29 red. No exceptions.
+
+**Still loose:** the page says the control has "the crosshair rule taken out" and "ran on `3b3b1cce8`". The run is `4f1fa0118`. It has the gate of `3b3b1cce8` on older game code: eight game files differ, and `FKey.cs` is missing. So the 29 reds show that the gate fails on the old game, not on one rule taken out. The gate can fail either way.
+
+**For the Lead:** the wrong line over the bar is not mended. It needs your order, as it is game code.
+
+---
+
+## Older check
+
+### Check: CORE-F-1d, the hold gate with three new cases on join 16 (Coder 4)
 
 **PASS WITH NOTES. On the play branch's game code the hold gate is green, 124 ok and no red, and the three missing cases are in it. The snow over the box was dug only in part, and one line on the screen says the wrong thing.**
 
