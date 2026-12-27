@@ -3,24 +3,25 @@
 Branch `survival/water-1b`. It now holds the play branch up to join 18 (5aae90aa2), Coder 5's swim clips and the core words.
 Game code as run: **097643e61**. Later commits change only gates and this page.
 Not merged into the play branch. Numbers: Systems' SYS-WATER-1. No balance number of the director's was changed.
-Step B gate: seed 1 PASS (45 ok), seed 2 PASS (39 ok, with parts marked NOT TESTED).
-The Checker passed the version before the merge with notes (main 5a680db65). This page answers those notes.
+Step B gate: seed 1 PASS (45 ok). **Seed 2: 1 RED, left red** (38 ok, with parts marked NOT TESTED). See weak point 1.
+The Checker passed the version before the merge with notes (main 5a680db65). This page answers those notes. It passed the merged version with notes too (main 4b6367261); its word on the jump check is followed here.
 
 ## Weak points first
 
-1. **Nobody has played it, seen it move or heard it.** All runs are batch runs. There is no new sound.
-2. **No river today can sweep him off his feet.** The rule works with a forced flow, but no open river stretch on seeds 1, 2 or 3 is both past his waist and at 1 m/s. See the count below.
-3. **A river can stop a raid.** Small machines now treat water over 0.21 m as a wall. If water closes the only way to him, they gather on the shore. This is not tested with a real raid over a river.
-4. **He keeps almost nothing in deep water.** Wood of any size, bundles of wood and a core all leave him. A single stick counts as "log". That is my reading of the rule.
-5. **A core that stops in the middle of a still lake cannot be taken back.** He cannot take things while swimming, and still water does not bring it in. It is lost for good. This needs the director's word.
-6. **The picture for "under" is weak.** The camera stays over the water. On the still `3_under` only one small dark tip shows over the water. The dark edges, the stagger and the sounds in Systems' page are not built.
-7. **Two swim clips are in, six gaps are not.** He treads water and he swims on, both from Coder 5. Wading at the waist, wading at the chest, walking in, getting out on a bank, getting out over ice and going under still use the old poses. Coder 5 owns those. I have seen the clips only as stills.
-8. **The live rows have not been seen on a screen.** They are built (F12, Watcher panel, "Water numbers") and compile, nothing more.
-9. **The land has steps in its water.** On seed 2, 189 m from the crash, a lake stands 1.60 m higher than the river that runs into it. The flow there still points into the lake. This is older than step B and I did not touch it. See the count below.
-10. **Dead soldiers, crates and clothes boxes are not moved by water.** I read that they lie on dry land only. Not tested.
-11. **He can float too high against a steep side.** The lake's own flow pressed him there and he hung at 1.17 m, not 1.30 m. The swimming gate now uses still water for that leg, so it no longer shows this. The fault is still in the game.
-12. **A floating core should call the machines after it.** The code renews the call after each 5 m. No gate reads it.
-13. **On seed 2 the sun makes a hard white spot on the water.** It shows on `swimb_seed2_13_treads`. I did not look into it.
+1. **On seed 2 he jumps up 48 cm in one frame. Open, not mended.** It happens on the walk into the lake at the steep bank, while he still stands in the land pose. His place jumps and the body stays behind. The camera follows his place, so the picture should jump (read in the code, not seen). With the swim clips off it is the same, 46 cm, so the clips are not the cause. I have not traced it, and I have not run it on a version before step B.
+2. **Nobody has played it, seen it move or heard it.** All runs are batch runs. There is no new sound.
+3. **No river today can sweep him off his feet.** The rule works with a forced flow, but no open river stretch on seeds 1, 2 or 3 is both past his waist and at 1 m/s. See the count below.
+4. **A river can stop a raid.** Small machines now treat water over 0.21 m as a wall. If water closes the only way to him, they gather on the shore. This is not tested with a real raid over a river.
+5. **He keeps almost nothing in deep water.** Wood of any size, bundles of wood and a core all leave him. A single stick counts as "log". That is my reading of the rule.
+6. **A core that stops in the middle of a still lake cannot be taken back.** He cannot take things while swimming, and still water does not bring it in. It is lost for good. This needs the director's word.
+7. **The picture for "under" is weak.** The camera stays over the water. On the still `3_under` only one small dark tip shows over the water. The dark edges, the stagger and the sounds in Systems' page are not built.
+8. **Two swim clips are in, six gaps are not.** He treads water and he swims on, both from Coder 5. Wading at the waist, wading at the chest, walking in, getting out on a bank, getting out over ice and going under still use the old poses. Coder 5 owns those. I have seen the clips only as stills.
+9. **The live rows have not been seen on a screen.** They are built (F12, Watcher panel, "Water numbers") and compile, nothing more.
+10. **The land has steps in its water.** On seed 2, 189 m from the crash, a lake stands 1.60 m higher than the river that runs into it. The flow there still points into the lake. This is older than step B and I did not touch it. See the count below.
+11. **Dead soldiers, crates and clothes boxes are not moved by water.** I read that they lie on dry land only. Not tested.
+12. **He can float too high against a steep side.** The lake's own flow pressed him there and he hung at 1.17 m, not 1.30 m. The swimming gate now uses still water for that leg, so it no longer shows this. The fault is still in the game.
+13. **A floating core should call the machines after it.** The code renews the call after each 5 m. No gate reads it.
+14. **On seed 2 the sun makes a hard white spot on the water.** It shows on `swimb_seed2_13_treads`. I did not look into it.
 
 ## What he meets now
 
@@ -90,7 +91,8 @@ The places are in part 10 of the output. I have not looked at any of them in a p
 | Keeps still | `swim tread` | His head stays 0.18 m over the water. |
 | Moves | `swim forward` | He lies flat, faces the way he swims, his head stays over the water. |
 
-- No hand, foot or head moves more than 16 cm in a frame between the two.
+- Between the two clips no hand, foot, head or hips moves more than 17 cm in a frame against his place, 18 cm in the world. The 16 cm on this page before was the smaller of the two numbers.
+- Walking in and getting out, seed 1: at most 27 cm against his place. The limit is 35 cm.
 - A live switch `swimClips` turns them off. With it off no swim pose shows.
 - On land none of the pose is left.
 
@@ -109,7 +111,7 @@ All batch, no window, real keys. **Forced in the step B gate:** noon, every star
 
 | Gate | Commit | Seed 1 | Seed 2 |
 |---|---|---|---|
-| Step B (`-cwSwimB`) | 4fb5d5f3f | PASS, 45 ok | PASS, 39 ok |
+| Step B (`-cwSwimB`) | dcd19906e | PASS, 45 ok | **1 RED**, 38 ok |
 | Swimming, step A (`-cwSwim`) | 097643e61 | PASS, 91 ok | PASS, 42 ok |
 | Ice (`-cwIce`) | 097643e61 | PASS, 26 ok | not run |
 | F hold on the core (`-cwCoreF`) | 652fde25b | PASS, 157 ok | not run |
@@ -127,10 +129,10 @@ No exceptions in the runs in this table. Seed 3 was only counted, never run.
 
 ### What was red, and why
 
-After the merge. All of these were the gate's faults, and no game code changed for them.
+After the merge. All but the jump were the gate's faults. No game code changed for any of them.
 
 - Step B seed 1, 097643e61: 1 red. Six seconds of W took him out of the lake, so the gate looked at a man on the snow. He now swims the way with the most deep water.
-- Step B seed 2, 097643e61: 4 reds. One is the same. Two are the thin ice: he came out on the bank, not on ice. The gate now looks for ice on any side. The fourth said his hips jump 42 cm on the steep bank. **I changed that check:** a jump must now show both against his place and in the world. On that bank his place drops and the body follows softly.
+- Step B seed 2, 097643e61: 4 reds. One is the same. Two are the thin ice: he came out on the bank, not on ice. The gate now looks for ice on any side. The fourth is the 42 cm jump. I first changed that check so that it went green (4fb5d5f3f). That hid the jump, and I had the cause wrong: his place does not drop, it jumps up. The check is back as it was, and it is red.
 - Step B seed 2, 9c84070af, 8ae2fb66c and 496d11551: 1 red each, the ice leg with the rule off. The first leg had broken the ice. In 8ae2fb66c the gate laid it again while he stood in the hole. My reading, not traced: it lifted him and broke once more. In 496d11551 he swam 7.2 m and got out on land. The gate now moves him away first, and prints that no point is open.
 - F hold on the core, 097643e61: stopped with an exception. The gate looked for a private function that step B made public.
 
@@ -142,9 +144,9 @@ Before the merge:
 - Swimming, 851565edd: 5 reds. The gate swam leg after leg without rest. Swimming costs strength now, so he drowned in it. **I changed the gate:** strength is 100 at every start, never held, and the lowest value is printed. The two long crossings cost him 23 and 20 of 100.
 - Swimming, df5942873: 1 red. The lake's flow pressed him against a steep side, and he hung 0.13 m too high. He starts to slip at 0.15 m. **I changed the gate:** the water stands still for that one leg on seed 1, and the output says so.
 
-All outputs are in `stepB/`; the red ones start with `red_`. Those from before the merge have older shas in their names. Commit 7815399b4 does not compile; 4fb5d5f3f mends it.
+All outputs are in `stepB/`; the red ones start with `red_`. `old_` marks the two runs with the check that hid the jump. Those from before the merge have older shas in their names. Commit 7815399b4 does not compile; 4fb5d5f3f mends it.
 
 ### Stills
 
-Fourteen stills in `stepB/`, the same seven on seed 1 and seed 2, all from 4fb5d5f3f.
+Fourteen stills in `stepB/`, the same seven on seed 1 and seed 2, all from dcd19906e.
 What was forced stands on each. On `12_afloat` and `3_under` the last words of that line are cut off. In `5_core_afloat` the core is close to the camera and looks huge.
