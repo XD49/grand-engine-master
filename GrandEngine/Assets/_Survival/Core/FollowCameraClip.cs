@@ -99,7 +99,7 @@ namespace GE.Survival.Core
         // the shader thin things are dithered with (Hold/Resources/CamDither.shader); null = no fade
         public static Shader FadeShader;
         public float OrbitNow => orbitNow;
-        public float DistNow => distNow;
+        public float DistNow => distNow; /* probes only (CAM-TIGHT-1) */ public float HeadLiftNow => headLiftNow; public string RoofHitSay = ""; public bool KeepNow => keepNow;
         public float RiseNow => riseNow;
         public float SideM { get; private set; } // how far the pivot sits out from the head now, m
         public float WantDist { get; private set; }
@@ -139,7 +139,10 @@ namespace GE.Survival.Core
             t = across < Clip.thinM; thinCache[c] = t; return t;
         }
         static float Mid(float a, float b, float c) => Mathf.Max(Mathf.Min(a, b), Mathf.Min(Mathf.Max(a, b), c));
-        bool Mine(Collider c) => Target && c.transform.IsChildOf(Target.transform);
+        // CAM-TIGHT-1 (the Lead 12-28): the hold's "body keep-out" capsule follows him without being his child. The roof feeler took it for a roof 1.85 m over his feet as he topped out: the room rule pressed the camera 0.25 m down and cut the arm to 1.2 m for a moment (a jolt of 8 to 11 cm off the wall, his head out of the picture 0.58 s). It is his body, not the world (as CrashWatchRig and LedgeFind.Skip have it)
+        static readonly System.Collections.Generic.Dictionary<Collider, bool> keepOut = new System.Collections.Generic.Dictionary<Collider, bool>();
+        static bool KeepOut(Collider c) { if (!keepOut.TryGetValue(c, out bool k)) { if (keepOut.Count > 4096) keepOut.Clear(); keepOut[c] = k = c.name == "body keep-out"; } return k; }
+        bool Mine(Collider c) => Target && (c.transform.IsChildOf(Target.transform) || KeepOut(c));
         bool Blocks(Collider c) => c && !Mine(c) && !Thin(c);
 
         // the nearest blocking hit along a sphere cast (thin things, the body and what is carried skipped)
@@ -339,7 +342,7 @@ namespace GE.Survival.Core
             roofOverM = 99f; hNow = h; if (Mathf.Abs(yawVel) > c.roomSwapTurnDegS) turnT = Time.time;
             if (c.roomOn && ClipCast(body + Vector3.up * (h * 0.9f), keepNow ? c.roomRoofR : 0.05f, Vector3.up, Mathf.Max(0.1f, c.roomRoofM - h * 0.9f), out var hRoof))
             {
-                roofOverM = h * 0.9f + hRoof.distance + (keepNow ? c.roomRoofR : 0.05f);
+                roofOverM = h * 0.9f + hRoof.distance + (keepNow ? c.roomRoofR : 0.05f); RoofHitSay = $"{hRoof.collider.name} at {hRoof.point - body} normal {hRoof.normal}";
                 var yawQ = Quaternion.Euler(0f, Yaw + orbitNow, 0f); var head = body + Vector3.up * Mathf.Min(up, h * 0.9f); var toP = body + Vector3.up * up + yawQ * Vector3.right * right - head; float len = toP.magnitude;
                 var pivot = len > 0.01f && ClipCast(head, r, toP / len, len, out var hp) ? head + toP * Mathf.Clamp01((hp.distance - (c.roomAnyRoof ? c.roomSideGapM : 0.03f)) / len) : head + toP;
                 roofNow = true;
