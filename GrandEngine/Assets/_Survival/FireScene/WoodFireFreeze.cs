@@ -109,7 +109,7 @@ namespace GE.Survival.FireScene
             foreach (var p in W.Pieces)
             {
                 if (Stays(p) || !inPage(p.Mid)) continue;
-                var q = new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A - c, B = p.B - c, S = (WoodSeg[])p.S.Clone(), Id = p.Id };
+                var q = new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A - c, B = p.B - c, S = (WoodSeg[])p.S.Clone(), Id = p.Id, Side = p.Side };
                 f.Pieces.Add(q);
             }
             if (f.Pieces.Count == 0) return;
@@ -125,7 +125,9 @@ namespace GE.Survival.FireScene
         }
 
         // a frozen page as floats: version, frozen-at (two floats), clock, counts; each piece: kind (length + chars), cm, length,
-        // A, B, id, segments (19 numbers each); each fire: where, kW, wood kg, wetness
+        // A, B, id, segments (19 numbers each); each fire: where, kW, wood kg, wetness.
+        // LOG-SIDE-1: behind all that, one number a piece: the side it lies on. At the end and with the format number unchanged on purpose: a
+        // reader leaves out ALL wood of another number, so this way old saves are read here and new saves by older builds (they stop before it)
         const int WoodFormat = 1, SegFloats = 19;
         internal static float[] Encode(FrozenPage f)
         {
@@ -142,6 +144,7 @@ namespace GE.Survival.FireScene
                 }
             }
             foreach (var r in f.Fires) { a.Add(r.At.x); a.Add(r.At.y); a.Add(r.At.z); a.Add(r.Kw); a.Add(r.WoodKg); a.Add(r.Wet); }
+            foreach (var p in f.Pieces) a.Add(p.Side);
             return a.ToArray();
         }
         internal FrozenPage Decode(float[] a)
@@ -162,6 +165,7 @@ namespace GE.Survival.FireScene
                 p.Layout(); W?.SeenId(p.Id); f.Pieces.Add(p);
             }
             for (int k = 0; k < nf; k++) f.Fires.Add(new FrozenFire { At = new Vector3(N(), N(), N()), Kw = N(), WoodKg = N(), Wet = N() });
+            if (a.Length - i >= np) foreach (var p in f.Pieces) p.Side = N(); // an old save ends here: the side stays not known
             SetDeath(f); return f;
         }
 

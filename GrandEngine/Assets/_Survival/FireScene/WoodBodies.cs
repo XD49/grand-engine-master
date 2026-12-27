@@ -112,7 +112,7 @@ namespace GE.Survival.FireScene
                 var g = new GameObject("seg " + i); g.transform.SetParent(b.Go.transform, false);
                 var c = g.AddComponent<MeshCollider>(); c.sharedMesh = Prism(); c.convex = true; c.sharedMaterial = mat; b.Caps[i] = c;
             }
-            Shape(b, true); b.Rb.mass = Mathf.Max(0.02f, p.Kg); PoseFromModel(b); b.Rb.rotation = b.Go.transform.rotation = OnFlat(b.Rb.rotation);
+            Shape(b, true); b.Rb.mass = Mathf.Max(0.02f, p.Kg); float side = p.Side; PoseFromModel(b); b.Rb.rotation = b.Go.transform.rotation = OnSide(b.Rb.rotation, side); p.Side = SideOf(b.Rb.rotation);
             List.Add(b); map[p] = b; return b;
         }
         // the collider of one segment: an 8-sided prism along y, 1 long, its flats 0.5 from the axis (scaled to the segment). Not a capsule:
@@ -151,23 +151,31 @@ namespace GE.Survival.FireScene
         // the turn that lays a body along the axis and keeps the side it lies on. Worked out from the axis alone, its side was lost at every wake:
         // the eight-sided wood stood up on an edge, tipped over onto a flat again and went 1 to 6 cm, each time a stick under it burnt thinner (WoodRollTests)
         static Quaternion Along(Quaternion now, Vector3 axis) => Quaternion.FromToRotation(now * Vector3.up, axis) * now;
-        // a body made anew (a load, a page that comes back) does not know the side its log lay on: it begins on a flat, not on an edge it would tip off (WoodRollTests)
-        static Quaternion OnFlat(Quaternion q)
+        // LOG-SIDE-1: a body made anew (a load, a page that comes back) lies on the side its log lay on, kept in the piece. On a slope or on
+        // other wood that is seldom level: begun on a level flat it tipped downhill at its next wake (LogSideTests, WoodRollTests).
+        // Not known (new wood, an old save): it begins on a level flat, not on an edge it would tip off
+        static Quaternion OnSide(Quaternion q, float side)
         {
-            var down = Quaternion.Inverse(q) * Vector3.down; if (down.x * down.x + down.z * down.z < 1e-4f) return q; // it stands on its end
-            float a = Mathf.Atan2(down.z, down.x) * Mathf.Rad2Deg; return q * Quaternion.AngleAxis(Mathf.Round(a / 45f) * 45f - a, Vector3.up);
+            float a = SideOf(q); if (a < 0f) return q; // it stands on its end
+            return q * Quaternion.AngleAxis((side >= 0f ? side : Mathf.Round(a / 45f) * 45f) - a, Vector3.up);
+        }
+        // the angle about the body's length that points down, 0 .. 360; -1 when it stands on its end
+        static float SideOf(Quaternion q)
+        {
+            var down = Quaternion.Inverse(q) * Vector3.down; if (down.x * down.x + down.z * down.z < 1e-4f) return -1f;
+            return Mathf.Repeat(Mathf.Atan2(down.z, down.x) * Mathf.Rad2Deg, 360f);
         }
         internal void PoseFromModel(WoodBody b)
         {
             var axis = b.P.B - b.P.A; var rot = Along(b.Rb.rotation, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
             var at = (b.P.A + b.P.B) * 0.5f;
-            b.Go.transform.SetPositionAndRotation(at, rot); b.Rb.position = at; b.Rb.rotation = rot;
+            b.Go.transform.SetPositionAndRotation(at, rot); b.Rb.position = at; b.Rb.rotation = rot; b.P.Side = SideOf(rot);
             if (!b.Rb.isKinematic) { b.Rb.linearVelocity = Vector3.zero; b.Rb.angularVelocity = Vector3.zero; }
         }
         void ModelFromBody(WoodBody b)
         {
             var up = b.Rb.rotation * Vector3.up; var at = b.Rb.position; float h = b.P.Len * 0.5f;
-            b.P.A = at - up * h; b.P.B = at + up * h; b.P.Layout();
+            b.P.A = at - up * h; b.P.B = at + up * h; b.P.Side = SideOf(b.Rb.rotation); b.P.Layout();
             // PERF-1 (Coder 3): the model works out this piece's heat again on its next step (the rest moved it, maybe under 5 cm)
             w?.Moved(b.P);
         }

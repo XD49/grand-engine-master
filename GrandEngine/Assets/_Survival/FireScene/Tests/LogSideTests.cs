@@ -97,6 +97,22 @@ namespace GE.Survival.FireScene.Tests
             var f = Page(); Same(f, OldDecode(WoodFireRig.Encode(f)), "a new save in an older build");
         }
 
+        [Test]
+        public void TheSideGoesThroughASave()
+        {
+            var f = Page(); f.Pieces[0].Side = 0f; f.Pieces[1].Side = 7.25f; f.Pieces[3].Side = 359.5f;
+            var got = WithRig(r => r.Decode(WoodFireRig.Encode(f))); Same(f, got, "a new save"); for (int k = 0; k < 4; k++) Assert.That(got.Pieces[k].Side, Is.EqualTo(f.Pieces[k].Side), "piece " + k);
+            foreach (var p in WithRig(r => r.Decode(OldEncode(f))).Pieces) Assert.That(p.Side, Is.EqualTo(-1f), "an old save knows no side");
+        }
+
+        // wood of an old save: no side known, so it begins as before, on a level flat
+        [Test]
+        public void WoodWithNoSideBeginsOnALevelFlat([Values(0f, 11.25f, 33.75f)] float yaw)
+        {
+            var p = Put(20f, 1f, new Vector3(0f, 0.1f, 0f), (Dir(yaw) + Vector3.up * 0.1f).normalized); bodies.Drop(p); p.Side = -1f; bodies.Sync(); Assert.That(OffShape(Turn(bodies.Of(p)), 0f), Is.LessThan(0.1f));
+            bodies.Drop(p); p.Side = 17f; bodies.Sync(); Assert.That(Mathf.Abs(Mathf.DeltaAngle(Turn(bodies.Of(p)), 17f)), Is.LessThan(0.1f), "and with one known, on that");
+        }
+
         // ---- a log on two logs ----
         WoodPiece Put(float cm, float len, Vector3 at, Vector3 dir)
         {
