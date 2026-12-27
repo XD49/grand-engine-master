@@ -12,3 +12,5 @@ Nobody had. The snap came in about 23 Dec as a coder fix (CW-19, "fed wood lands
 **Why:** fire lives on physical wood ([[fire-v2-direction]]); rolling logs are part of the feel he approved. A "fix" that replaces physics with placement changes a mechanic he owns.
 
 **How to apply:** wood he drops or feeds stays a free physical body unless he orders otherwise. A coder report that says a piece "lands off" or "rolls away" is a finding to put to him, not a bug to mend. Before ordering any fix that touches how wood, fire or carrying behaves, check whether it changes a mechanic and ask first ([[discuss-before-fixing]], [[check-locks-before-presenting]]).
+
+**28 Dec DECIDED:** to "shall fed wood drop and roll freely again" he answered "Yes, free wood". Ordered from Coder 3 as FREE-WOOD-1: no placing, turning, easing or holding of fed pieces at any fire.
