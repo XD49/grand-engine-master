@@ -27,19 +27,23 @@ Probe `-cwCamShot` (gate `hullcam`), on the play branch's camera (`Core/FollowCa
 | 4 | 4 / 6 | 4 / 10 |
 | all | 8 / 13 of 128 | 14 / 18 of 128 |
 
-**From the looking-down pose the aim is lost.** In the turns where the pose stands in full (seed 2 at 270 and 315 deg, seed 4 at 270 and 315 deg) or at 0.72 (seed 3 at 90 deg), the camera is over his head looking 34 to 69 deg down. The crosshair is on his own body 0.5 to 0.8 m from the camera in 12 of the 20 measures there (seed 2: 3, seed 3: 3, seed 4: 6); the other 8 I did not go through one by one. In those 12 the round's line is 150 to 176 deg off the view's line: the round goes back toward himself. Aiming makes it steeper (10 deg more down). With the play branch's camera the same turns have the crosshair on the wall in front of him and the round on it (0 of those measures on his body), though he is out of the picture in two of them.
+Either fault (the Checker's sum): 14 of 128 measures with the play branch's camera, 25 of 128 with the proposed one. By turns: 5 of 32 now (seed 2 at 0, 45, 180, 225; seed 4 at 45), 9 of 32 proposed (seed 1 at 315; seed 2 at 270, 315; seed 3 at 90, 270; seed 4 at 90, 135, 270, 315).
+
+**From the looking-down pose the crosshair is on his own body in 12 of 20 measures, and nothing farther than 4.5 m can be aimed at.** ("The aim is lost" was too wide.) In the other 8 of the 20 the round is 0.00 m off its point, on the snow bank or a hull wall 2.6 to 4.5 m from the camera. Looking up out of the pose was not run. In the turns where the pose stands in full (seed 2 at 270 and 315 deg, seed 4 at 270 and 315 deg) or at 0.72 (seed 3 at 90 deg), the camera is over his head looking 34 to 69 deg down. The crosshair is on his own body 0.5 to 0.8 m from the camera in 12 of the 20 measures there (seed 2: 3, seed 3: 3, seed 4: 6); In those 12 the round's line is 150 to 176 deg off the view's line: the round goes back toward himself. Aiming makes it steeper (10 deg more down). With the play branch's camera the same turns have the crosshair on the wall in front of him and the round on it (0 of those measures on his body), though he is out of the picture in two of them.
 
 **From the left shoulder the crosshair sees past a wall the rifle cannot.** The rifle stays in his right hand. Seed 4 at 90 deg (camera 0.60 m left): the crosshair is on the far wall 4.4 m ahead, the muzzle is 0.02 m from the bulkhead at his right, and the round stops in that bulkhead, 2.4 to 4.2 m from the crosshair point. The 2 m board: crosshair on it, round 1.8 to 1.9 m off. Seed 4 at 135 deg: 0.7 m off. On the play branch's camera these two turns have crosshair and round together on the near wall (and the picture is red: that wall fills it). In the other left-shoulder turns (seed 1 at 0 and 45, seed 2 at 0 and 45, seed 3 at 135 and 180, seed 4 at 0 and 45) crosshair and round agree.
 
 **Also with the proposed camera, right shoulder:** seed 3 at 270 deg, the whole arm: the muzzle is in the bulkhead at his left hand side of the view (0.00 m from the muzzle), the round 0.5 to 2.8 m off. With the play branch's camera that turn has no such line.
 
-**With the play branch's camera, seed 2 at 0 and 180 deg:** the crosshair is on the ground outside (35 m) or on the floor, and the round stops in the hull's nose wall 0.35 to 5 m from the muzzle (up to 31 m off). The proposed camera does not have these.
+**With the play branch's camera, seed 2 at 0 and 180 deg:** the crosshair is on the ground outside (35 m) or on the floor, and the round stops in the hull's nose wall 0.35 to 5 m from the muzzle (up to 31 m off). The proposed camera does not have these. Seed 2 at 225 deg, level view, now: the crosshair is on nothing within range and the round stops 61 and 81 m short of that point (on the ground, on the hull's middle).
+
+**Proposed, seed 1 at 315 deg, level view, aiming:** the crosshair is on his own body with the pose only 0.33 in.
 
 ## Read as one line each
 
 - Open ground: no change, the aim is true with both.
 - The left shoulder: a true gain in the picture, and one new kind of miss (the round into the wall at his right that the crosshair does not show), seen in 2 of 10 left-shoulder turns.
-- The looking-down pose: he is seen, and he cannot aim. It mends two red turns and one near-red at the cost of the aim in five turns.
+- The looking-down pose: he is seen; in 12 of 20 measures the aim is on himself, in the rest on things within 4.5 m. It mends two red turns and one near-red at the cost of the aim in five turns.
 
 ## Files
 
