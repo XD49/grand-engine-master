@@ -1,0 +1,90 @@
+MOUTH seed 1: his hull place (-23.3, 14.8, -154.1), the place outside (-16.3, 16.9, -151.8), the rifle is on his way in: True, his start (7.0, 17.6, -130.1)
+MOUTH OLD WAY leg 1 out, start -0.6 m to the side, sprinting: THERE after 10.3 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 2 in, start -0.6 m to the side, sprinting: THERE after 11.8 s at (-23.6, 14.9, -154.6), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH OLD WAY leg 3 out, start -0.6 m to the side, sprinting: THERE after 10.3 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 4 in, start -0.6 m to the side, sprinting: HANGS after 11.2 s at (-21.3, 15.8, -153.6), 2.1 m from the end, longest in one place 3.0 s, on the free climb (On, no hold that way), the face 47 deg, his way 109 deg off straight into it, side shut True, up shut False, dropped 1, stamina 60
+MOUTH BESIDE MOUTH OLD WAY leg 4 in, start -0.6 m to the side, sprinting: it takes ground under 37 deg; right: 0.35 m 46 deg, room to stand False 0.55 m 46 deg, room to stand False 0.75 m 46 deg, room to stand False; left: 0.35 m 44 deg, room to stand False 0.55 m 44 deg, room to stand False 0.75 m 44 deg, room to stand False
+MOUTH OLD WAY leg 5 out, start -0.6 m to the side, sprinting: THERE after 10.3 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 6 in, start -0.6 m to the side, sprinting: HANGS after 13.2 s at (-20.3, 16.4, -153.0), 3.2 m from the end, longest in one place 3.0 s, on the free climb (On, no hold that way), the face 46 deg, his way 105 deg off straight into it, side shut True, up shut False, dropped 1, stamina 34
+MOUTH BESIDE MOUTH OLD WAY leg 6 in, start -0.6 m to the side, sprinting: it takes ground under 37 deg; right: 0.35 m 49 deg, room to stand False 0.55 m 48 deg, room to stand False 0.75 m 48 deg, room to stand False; left: 0.35 m 49 deg, room to stand False 0.55 m 45 deg, room to stand False 0.75 m 45 deg, room to stand False
+MOUTH OLD WAY leg 7 out, start -0.6 m to the side, sprinting: THERE after 10.8 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 1.2 s, on his feet
+MOUTH OLD WAY leg 8 in, start -0.6 m to the side, sprinting: THERE after 10.7 s at (-23.5, 14.9, -154.6), 0.6 m from the end, longest in one place 1.3 s, on his feet
+MOUTH OLD WAY leg 9 out, start -0.6 m to the side, sprinting: THERE after 10.1 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 10 in, start -0.6 m to the side, sprinting: THERE after 6.7 s at (-23.2, 15.0, -154.6), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH OLD WAY leg 11 out, start -0.6 m to the side, sprinting: THERE after 9.7 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 12 in, start -0.6 m to the side, sprinting: THERE after 11.6 s at (-23.6, 14.9, -154.6), 0.6 m from the end, longest in one place 1.3 s, on his feet
+MOUTH OLD WAY leg 13 out, start -0.6 m to the side, sprinting: THERE after 10.4 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 14 in, start -0.6 m to the side, sprinting: THERE after 6.5 s at (-23.2, 15.0, -154.6), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH OLD WAY leg 15 out, start -0.6 m to the side, sprinting: THERE after 13.4 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 16 in, start -0.6 m to the side, sprinting: THERE after 11.7 s at (-23.5, 14.9, -154.6), 0.6 m from the end, longest in one place 1.3 s, on his feet
+MOUTH OLD WAY leg 17 out, start -0.6 m to the side, sprinting: THERE after 10.1 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 18 in, start -0.6 m to the side, sprinting: THERE after 12.0 s at (-23.2, 15.0, -154.6), 0.6 m from the end, longest in one place 2.0 s, on his feet
+MOUTH OLD WAY leg 19 out, start -0.6 m to the side, sprinting: THERE after 12.7 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 20 in, start -0.6 m to the side, sprinting: THERE after 11.9 s at (-23.6, 14.9, -154.6), 0.6 m from the end, longest in one place 1.3 s, on his feet
+MOUTH OLD WAY leg 21 out, start -0.6 m to the side, sprinting: THERE after 10.1 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 22 in, start -0.6 m to the side, sprinting: THERE after 7.4 s at (-23.2, 15.0, -154.6), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH OLD WAY leg 23 out, start -0.6 m to the side, sprinting: THERE after 15.3 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 24 in, start -0.6 m to the side, sprinting: HANGS after 14.3 s at (-21.4, 15.8, -153.6), 2.0 m from the end, longest in one place 3.0 s, on the free climb (On, no hold that way), the face 47 deg, his way 109 deg off straight into it, side shut True, up shut False, dropped 1, stamina 19
+MOUTH BESIDE MOUTH OLD WAY leg 24 in, start -0.6 m to the side, sprinting: it takes ground under 37 deg; right: 0.35 m 46 deg, room to stand False 0.55 m 46 deg, room to stand False 0.75 m 46 deg, room to stand False; left: 0.35 m 44 deg, room to stand False 0.55 m 44 deg, room to stand False 0.75 m 44 deg, room to stand False
+MOUTH OLD WAY leg 25 out, start -0.6 m to the side, sprinting: THERE after 10.2 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 26 in, start -0.6 m to the side, sprinting: THERE after 8.2 s at (-23.2, 15.0, -154.6), 0.6 m from the end, longest in one place 0.4 s, on his feet
+MOUTH OLD WAY leg 27 out, start -0.6 m to the side, sprinting: THERE after 15.2 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 28 in, start -0.6 m to the side, sprinting: THERE after 8.5 s at (-23.6, 14.9, -154.6), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 29 out, start -0.6 m to the side, sprinting: THERE after 10.1 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 30 in, start -0.6 m to the side, sprinting: HANGS after 10.3 s at (-20.3, 16.4, -152.9), 3.3 m from the end, longest in one place 3.0 s, on the free climb (On, no hold that way), the face 46 deg, his way 101 deg off straight into it, side shut True, up shut False, dropped 1, stamina 5
+MOUTH BESIDE MOUTH OLD WAY leg 30 in, start -0.6 m to the side, sprinting: it takes ground under 37 deg; right: 0.35 m 49 deg, room to stand False 0.55 m 48 deg, room to stand False 0.75 m 48 deg, room to stand False; left: 0.35 m 49 deg, room to stand False 0.55 m 45 deg, room to stand False 0.75 m 45 deg, room to stand False
+MOUTH OLD WAY leg 31 out, start -0.6 m to the side, sprinting: THERE after 18.0 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 2.9 s, on his feet
+MOUTH OLD WAY leg 32 in, start -0.6 m to the side, sprinting: HANGS after 10.3 s at (-20.3, 16.4, -153.0), 3.2 m from the end, longest in one place 3.0 s, on the free climb (On, no hold that way), the face 46 deg, his way 102 deg off straight into it, side shut True, up shut False, dropped 1, stamina 21
+MOUTH BESIDE MOUTH OLD WAY leg 32 in, start -0.6 m to the side, sprinting: it takes ground under 37 deg; right: 0.35 m 49 deg, room to stand False 0.55 m 48 deg, room to stand False 0.75 m 48 deg, room to stand False; left: 0.35 m 49 deg, room to stand False 0.55 m 45 deg, room to stand False 0.75 m 45 deg, room to stand False
+MOUTH OLD WAY leg 33 out, start -0.6 m to the side, sprinting: THERE after 10.2 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 1.4 s, on his feet
+MOUTH OLD WAY leg 34 in, start -0.6 m to the side, sprinting: HANGS after 10.3 s at (-20.3, 16.4, -153.0), 3.2 m from the end, longest in one place 3.0 s, on the free climb (On, no hold that way), the face 46 deg, his way 105 deg off straight into it, side shut True, up shut False, dropped 1, stamina 0
+MOUTH BESIDE MOUTH OLD WAY leg 34 in, start -0.6 m to the side, sprinting: it takes ground under 37 deg; right: 0.35 m 49 deg, room to stand False 0.55 m 48 deg, room to stand False 0.75 m 48 deg, room to stand False; left: 0.35 m 49 deg, room to stand False 0.55 m 45 deg, room to stand False 0.75 m 45 deg, room to stand False
+MOUTH OLD WAY leg 35 out, start -0.6 m to the side, sprinting: THERE after 17.3 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 36 in, start -0.6 m to the side, sprinting: THERE after 4.9 s at (-23.6, 14.8, -154.6), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 37 out, start -0.6 m to the side, sprinting: THERE after 10.0 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 38 in, start -0.6 m to the side, sprinting: HANGS after 17.2 s at (-21.4, 15.8, -153.6), 2.0 m from the end, longest in one place 3.0 s, on the free climb (On, no hold that way), the face 46 deg, his way 109 deg off straight into it, side shut True, up shut False, dropped 1, stamina 1
+MOUTH BESIDE MOUTH OLD WAY leg 38 in, start -0.6 m to the side, sprinting: it takes ground under 37 deg; right: 0.35 m 46 deg, room to stand False 0.55 m 46 deg, room to stand False 0.75 m 46 deg, room to stand False; left: 0.35 m 44 deg, room to stand False 0.55 m 44 deg, room to stand False 0.75 m 44 deg, room to stand False
+MOUTH OLD WAY leg 39 out, start -0.6 m to the side, sprinting: THERE after 18.3 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH OLD WAY leg 40 in, start -0.6 m to the side, sprinting: THERE after 4.7 s at (-23.6, 14.8, -154.6), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH SUM seed 1 OLD WAY: out 20 of 20 there, HANGS 0, stands still 0; in 13 of 20 there, HANGS 7, stands still 0; of these the shifted and sprinting starts: 7 hang of 40; took hold 30 times; rifle in his hands False; frames with W not read 39; fix in the build True
+MOUTH WITH THE FIX leg 1 out, start -0.6 m to the side, sprinting: THERE after 10.1 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 2 in, start -0.6 m to the side, sprinting: THERE after 17.8 s at (-23.5, 14.9, -154.6), 0.6 m from the end, longest in one place 1.1 s, on his feet
+MOUTH WITH THE FIX leg 3 out, start -0.6 m to the side, sprinting: THERE after 14.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 4 in, start -0.6 m to the side, sprinting: THERE after 5.2 s at (-23.6, 14.8, -154.6), 0.6 m from the end, longest in one place 0.4 s, on his feet
+MOUTH WITH THE FIX leg 5 out, start -0.6 m to the side, sprinting: THERE after 10.2 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 6 in, start -0.6 m to the side, sprinting: THERE after 17.3 s at (-23.4, 14.9, -154.7), 0.6 m from the end, longest in one place 1.1 s, on his feet
+MOUTH WITH THE FIX leg 7 out, start -0.6 m to the side, sprinting: THERE after 14.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 8 in, start -0.6 m to the side, sprinting: THERE after 5.0 s at (-23.6, 14.8, -154.6), 0.6 m from the end, longest in one place 0.4 s, on his feet
+MOUTH WITH THE FIX leg 9 out, start -0.6 m to the side, sprinting: THERE after 10.2 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 10 in, start -0.6 m to the side, sprinting: THERE after 17.2 s at (-23.2, 15.0, -154.6), 0.6 m from the end, longest in one place 1.1 s, on his feet
+MOUTH WITH THE FIX leg 11 out, start -0.6 m to the side, sprinting: THERE after 14.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 12 in, start -0.6 m to the side, sprinting: THERE after 5.0 s at (-23.6, 14.8, -154.6), 0.6 m from the end, longest in one place 0.4 s, on his feet
+MOUTH WITH THE FIX leg 13 out, start -0.6 m to the side, sprinting: THERE after 10.2 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 14 in, start -0.6 m to the side, sprinting: THERE after 17.2 s at (-23.3, 15.0, -154.6), 0.6 m from the end, longest in one place 1.1 s, on his feet
+MOUTH WITH THE FIX leg 15 out, start -0.6 m to the side, sprinting: THERE after 14.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 16 in, start -0.6 m to the side, sprinting: THERE after 5.0 s at (-23.6, 14.8, -154.6), 0.6 m from the end, longest in one place 0.4 s, on his feet
+MOUTH WITH THE FIX leg 17 out, start -0.6 m to the side, sprinting: THERE after 10.2 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 18 in, start -0.6 m to the side, sprinting: THERE after 16.8 s at (-23.3, 14.9, -154.7), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH WITH THE FIX leg 19 out, start -0.6 m to the side, sprinting: THERE after 14.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 20 in, start -0.6 m to the side, sprinting: THERE after 4.8 s at (-23.6, 14.8, -154.6), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 21 out, start -0.6 m to the side, sprinting: THERE after 10.2 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 22 in, start -0.6 m to the side, sprinting: THERE after 17.2 s at (-23.2, 15.0, -154.6), 0.6 m from the end, longest in one place 1.1 s, on his feet
+MOUTH WITH THE FIX leg 23 out, start -0.6 m to the side, sprinting: THERE after 14.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 24 in, start -0.6 m to the side, sprinting: THERE after 5.0 s at (-23.6, 14.9, -154.6), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 25 out, start -0.6 m to the side, sprinting: THERE after 10.2 s at (-16.7, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 26 in, start -0.6 m to the side, sprinting: THERE after 17.3 s at (-23.3, 14.9, -154.6), 0.6 m from the end, longest in one place 1.2 s, on his feet
+MOUTH WITH THE FIX leg 27 out, start -0.6 m to the side, sprinting: THERE after 14.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 28 in, start -0.6 m to the side, sprinting: THERE after 5.2 s at (-23.6, 14.9, -154.6), 0.6 m from the end, longest in one place 0.4 s, on his feet
+MOUTH WITH THE FIX leg 29 out, start -0.6 m to the side, sprinting: THERE after 10.1 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 30 in, start -0.6 m to the side, sprinting: THERE after 17.4 s at (-23.5, 14.9, -154.6), 0.6 m from the end, longest in one place 1.1 s, on his feet
+MOUTH WITH THE FIX leg 31 out, start -0.6 m to the side, sprinting: THERE after 14.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 32 in, start -0.6 m to the side, sprinting: THERE after 5.2 s at (-23.6, 14.9, -154.6), 0.6 m from the end, longest in one place 0.4 s, on his feet
+MOUTH WITH THE FIX leg 33 out, start -0.6 m to the side, sprinting: THERE after 10.1 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 34 in, start -0.6 m to the side, sprinting: THERE after 17.2 s at (-23.2, 15.0, -154.6), 0.6 m from the end, longest in one place 1.1 s, on his feet
+MOUTH WITH THE FIX leg 35 out, start -0.6 m to the side, sprinting: THERE after 14.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 36 in, start -0.6 m to the side, sprinting: THERE after 5.2 s at (-23.6, 14.9, -154.6), 0.6 m from the end, longest in one place 0.4 s, on his feet
+MOUTH WITH THE FIX leg 37 out, start -0.6 m to the side, sprinting: THERE after 10.1 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 38 in, start -0.6 m to the side, sprinting: THERE after 17.2 s at (-23.3, 14.9, -154.7), 0.6 m from the end, longest in one place 1.1 s, on his feet
+MOUTH WITH THE FIX leg 39 out, start -0.6 m to the side, sprinting: THERE after 14.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, longest in one place 0.9 s, on his feet
+MOUTH WITH THE FIX leg 40 in, start -0.6 m to the side, sprinting: THERE after 5.2 s at (-23.6, 14.8, -154.6), 0.6 m from the end, longest in one place 0.4 s, on his feet
+MOUTH SUM seed 1 WITH THE FIX: out 20 of 20 there, HANGS 0, stands still 0; in 20 of 20 there, HANGS 0, stands still 0; of these the shifted and sprinting starts: 0 hang of 40; took hold 30 times; rifle in his hands False; frames with W not read 79; fix in the build True

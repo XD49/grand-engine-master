@@ -1,0 +1,577 @@
+RIVER HANGS seed 1: the nearest sleeper is at (28, 230), 361 m from the start; 96 ways along slopes within 25 m of the straight way, 28 of them walked
+RIVER HANGS the list is the saved one: C:/Users/User/AppData/Local/Temp/claude/s/916411075309/scratchpad/keep/hanglist_s1.txt
+RIVER HANG FORCED: a fall never kills him in this run; the hurt written here is what the game's own rule gives; from place 1 of 128
+RIVER HANG END 43 ALONG OLD WAY: took hold, HANGS, 2.0 m along, -1.3 m up, 4.8 s, on the free climb (On, too steep for bare hands); set down on a 42 deg slope, stood; took hold at 1.5 s, (20.00, -162.99), the face 53 deg; steepest face after 56 deg; 0.8 m lower than there
+RIVER HANG WALK 43 ALONG OLD WAY: (19.5, -164.1) 50 deg, W towards 158: HANGS at (20.14, -162.89), the face 56 deg, too steep for bare hands; the game reads move (0.00, 1.00)
+RIVER HANG END 43 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -11.1 m up, 4.3 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 43 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -11.8 m up, 3.7 s, on his feet; set down on a 25 deg slope, stood
+RIVER HANG END 43 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -11.9 m up, 3.7 s, on his feet; set down on a 25 deg slope, stood
+RIVER HANG END 74 ALONG OLD WAY: took hold, past the place, 6.0 m along, 1.5 m up, 9.7 s, on his feet; set down on a 43 deg slope, stood; took hold at 0.2 s, (17.78, -218.97), the face 45 deg; steepest face after 90 deg; -1.5 m lower than there
+RIVER HANG END 74 ALONG WITH THE FIX: took hold, past the place, 6.1 m along, 1.5 m up, 9.7 s, on his feet; set down on a 43 deg slope, stood; took hold at 0.2 s, (17.78, -218.96), the face 45 deg; steepest face after 90 deg; -1.5 m lower than there
+RIVER HANG END 74 HALF DOWN WITH THE FIX: took hold, HANGS, 5.7 m along, -2.0 m up, 8.6 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 23 deg slope, stood; took hold at 1.9 s, (19.36, -215.31), the face 44 deg; steepest face after 61 deg; 0.8 m lower than there
+RIVER HANG WALK 74 HALF DOWN WITH THE FIX: (18.0, -216.6) 53 deg, W towards 43: HANGS at (19.86, -213.95), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG KEY 74 HALF DOWN WITH THE FIX left Ctrl: ON HIS FEET, 11.75 m away, fell 11.9 m, hurt 109 of 100, on his feet
+RIVER HANG KEY 74 HALF DOWN WITH THE FIX S, 20 s at most: ON HIS FEET, 3.16 m away, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 74 HALF DOWN WITH THE FIX straight up: NOT ON HIS FEET after 20.0 s of W, 0.96 m in the first 5 s, 2.09 m in all, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 60 deg)
+RIVER HANG VIEW 74 HALF DOWN WITH THE FIX back the way he came: ON HIS FEET after 16.1 s of W, 2.75 m in the first 5 s, 8.77 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 74 HALF DOWN WITH THE FIX straight down: NOT ON HIS FEET after 20.0 s of W, 0.93 m in the first 5 s, 2.08 m in all, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 60 deg)
+RIVER HANG END 74 HALF DOWN OLD WAY: took hold, HANGS, 5.7 m along, -2.0 m up, 9.0 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 23 deg slope, stood; took hold at 2.3 s, (19.32, -215.38), the face 45 deg; steepest face after 61 deg; 0.8 m lower than there
+RIVER HANG WALK 74 HALF DOWN OLD WAY: (18.0, -216.6) 53 deg, W towards 43: HANGS at (19.86, -214.01), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG END 76 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.3 m up, 9.7 s, on the free climb (On, on the wall: 52 deg); set down on a 44 deg slope, stood; took hold at 0.5 s, (17.54, -218.42), the face 47 deg; steepest face after 52 deg; 0.4 m lower than there
+RIVER HANG END 76 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.3 m up, 9.7 s, on the free climb (On, on the wall: 52 deg); set down on a 44 deg slope, stood; took hold at 0.5 s, (17.54, -218.42), the face 47 deg; steepest face after 52 deg; 0.4 m lower than there
+RIVER HANG END 76 HALF DOWN WITH THE FIX: took hold, HANGS, 5.7 m along, -2.0 m up, 9.0 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 23 deg slope, stood; took hold at 2.3 s, (19.32, -215.38), the face 45 deg; steepest face after 61 deg; 0.8 m lower than there
+RIVER HANG WALK 76 HALF DOWN WITH THE FIX: (18.0, -216.6) 53 deg, W towards 43: HANGS at (19.86, -214.01), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG KEY 76 HALF DOWN WITH THE FIX left Ctrl: ON HIS FEET, 11.73 m away, fell 11.6 m, hurt 106 of 100, on his feet
+RIVER HANG KEY 76 HALF DOWN WITH THE FIX S, 20 s at most: NOT ON HIS FEET, 2.07 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 46 deg)
+RIVER HANG VIEW 76 HALF DOWN WITH THE FIX straight up: NOT ON HIS FEET after 20.0 s of W, 0.95 m in the first 5 s, 2.07 m in all, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 60 deg)
+RIVER HANG VIEW 76 HALF DOWN WITH THE FIX back the way he came: ON HIS FEET after 16.1 s of W, 2.75 m in the first 5 s, 8.77 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 76 HALF DOWN WITH THE FIX straight down: NOT ON HIS FEET after 20.0 s of W, 0.93 m in the first 5 s, 2.08 m in all, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 60 deg)
+RIVER HANG END 76 HALF DOWN OLD WAY: took hold, HANGS, 5.7 m along, -2.0 m up, 8.8 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 23 deg slope, stood; took hold at 2.3 s, (19.30, -215.41), the face 45 deg; steepest face after 61 deg; 0.8 m lower than there
+RIVER HANG WALK 76 HALF DOWN OLD WAY: (18.0, -216.6) 53 deg, W towards 43: HANGS at (19.90, -214.03), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG END 84 ALONG OLD WAY: no hold, past the place, 5.8 m along, -6.6 m up, 5.8 s, on his feet; set down on a 41 deg slope, stood
+RIVER HANG END 84 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -6.6 m up, 6.1 s, on his feet; set down on a 41 deg slope, stood
+RIVER HANG END 84 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -7.8 m up, 4.1 s, on his feet; set down on a 34 deg slope, stood
+RIVER HANG END 84 HALF DOWN OLD WAY: took hold, HANGS, 2.7 m along, -1.9 m up, 4.8 s, on the free climb (On, too steep for bare hands); set down on a 34 deg slope, stood; took hold at 1.5 s, (19.99, -228.90), the face 55 deg; steepest face after 61 deg; 0.9 m lower than there
+RIVER HANG WALK 84 HALF DOWN OLD WAY: (19.5, -228.6) 56 deg, W towards 34: HANGS at (20.21, -229.00), the face 61 deg, too steep for bare hands; the game reads move (0.00, 1.00)
+RIVER HANG END 94 ALONG OLD WAY: took hold, HANGS, 3.6 m along, -0.5 m up, 9.1 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 46 deg slope, stood; took hold at 0.0 s, (134.00, -74.73), the face 51 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG WALK 94 ALONG OLD WAY: (135.0, -77.1) 56 deg, W towards 160: HANGS at (134.71, -78.28), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG END 94 ALONG WITH THE FIX: took hold, HANGS, 3.6 m along, -0.5 m up, 9.1 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 46 deg slope, stood; took hold at 0.0 s, (134.00, -74.73), the face 51 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG WALK 94 ALONG WITH THE FIX: (135.0, -77.1) 56 deg, W towards 160: HANGS at (134.62, -78.30), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG KEY 94 ALONG WITH THE FIX left Ctrl: ON HIS FEET, 0.64 m away, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG KEY 94 ALONG WITH THE FIX S, 20 s at most: NOT ON HIS FEET, 5.33 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 50 deg)
+RIVER HANG VIEW 94 ALONG WITH THE FIX straight up: ON HIS FEET after 12.4 s of W, 0.03 m in the first 5 s, 0.66 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 94 ALONG WITH THE FIX back the way he came: ON HIS FEET after 12.4 s of W, 0.03 m in the first 5 s, 0.66 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 94 ALONG WITH THE FIX straight down: ON HIS FEET after 12.4 s of W, 0.03 m in the first 5 s, 0.66 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG END 94 HALF DOWN WITH THE FIX: took hold, HANGS, 3.7 m along, -1.7 m up, 7.7 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 40 deg slope, stood; took hold at 1.1 s, (134.92, -76.73), the face 51 deg; steepest face after 61 deg; 0.9 m lower than there
+RIVER HANG WALK 94 HALF DOWN WITH THE FIX: (135.0, -77.1) 56 deg, W towards 197: HANGS at (134.72, -78.20), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG KEY 94 HALF DOWN WITH THE FIX left Ctrl: ON HIS FEET, 0.99 m away, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG KEY 94 HALF DOWN WITH THE FIX S, 20 s at most: NOT ON HIS FEET, 4.51 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 50 deg)
+RIVER HANG VIEW 94 HALF DOWN WITH THE FIX straight up: ON HIS FEET after 12.2 s of W, 0.03 m in the first 5 s, 1.06 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 94 HALF DOWN WITH THE FIX back the way he came: ON HIS FEET after 12.3 s of W, 0.03 m in the first 5 s, 1.07 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 94 HALF DOWN WITH THE FIX straight down: ON HIS FEET after 12.3 s of W, 0.03 m in the first 5 s, 1.06 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG END 94 HALF DOWN OLD WAY: took hold, HANGS, 3.6 m along, -1.7 m up, 8.5 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 40 deg slope, stood; took hold at 1.1 s, (134.92, -76.73), the face 51 deg; steepest face after 61 deg; 0.9 m lower than there
+RIVER HANG WALK 94 HALF DOWN OLD WAY: (135.0, -77.1) 56 deg, W towards 197: HANGS at (134.80, -78.17), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG END 96 ALONG OLD WAY: took hold, HANGS, 3.6 m along, -0.5 m up, 9.0 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 49 deg slope, stood; took hold at 0.0 s, (134.39, -74.62), the face 49 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG WALK 96 ALONG OLD WAY: (135.0, -77.1) 56 deg, W towards 169: HANGS at (135.01, -78.20), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG END 96 ALONG WITH THE FIX: took hold, HANGS, 3.6 m along, -0.5 m up, 9.0 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 49 deg slope, stood; took hold at 0.0 s, (134.39, -74.62), the face 49 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG WALK 96 ALONG WITH THE FIX: (135.0, -77.1) 56 deg, W towards 169: HANGS at (134.91, -78.23), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG KEY 96 ALONG WITH THE FIX left Ctrl: ON HIS FEET, 1.15 m away, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG KEY 96 ALONG WITH THE FIX S, 20 s at most: NOT ON HIS FEET, 4.22 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 48 deg)
+RIVER HANG VIEW 96 ALONG WITH THE FIX straight up: ON HIS FEET after 12.4 s of W, 0.02 m in the first 5 s, 1.17 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 96 ALONG WITH THE FIX back the way he came: ON HIS FEET after 12.4 s of W, 0.02 m in the first 5 s, 1.17 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 96 ALONG WITH THE FIX straight down: ON HIS FEET after 12.4 s of W, 0.02 m in the first 5 s, 1.16 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG END 96 HALF DOWN WITH THE FIX: took hold, HANGS, 3.6 m along, -1.7 m up, 8.5 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 40 deg slope, stood; took hold at 1.1 s, (134.92, -76.73), the face 51 deg; steepest face after 61 deg; 0.9 m lower than there
+RIVER HANG WALK 96 HALF DOWN WITH THE FIX: (135.0, -77.1) 56 deg, W towards 197: HANGS at (134.80, -78.17), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG KEY 96 HALF DOWN WITH THE FIX left Ctrl: ON HIS FEET, 1.03 m away, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG KEY 96 HALF DOWN WITH THE FIX S, 20 s at most: NOT ON HIS FEET, 4.21 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 48 deg)
+RIVER HANG VIEW 96 HALF DOWN WITH THE FIX straight up: ON HIS FEET after 12.3 s of W, 0.03 m in the first 5 s, 1.07 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 96 HALF DOWN WITH THE FIX back the way he came: ON HIS FEET after 12.3 s of W, 0.03 m in the first 5 s, 1.07 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 96 HALF DOWN WITH THE FIX straight down: ON HIS FEET after 13.4 s of W, 0.15 m in the first 5 s, 1.10 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG END 96 HALF DOWN OLD WAY: took hold, HANGS, 3.6 m along, -1.7 m up, 8.5 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 40 deg slope, stood; took hold at 1.1 s, (134.92, -76.73), the face 51 deg; steepest face after 61 deg; 0.9 m lower than there
+RIVER HANG WALK 96 HALF DOWN OLD WAY: (135.0, -77.1) 56 deg, W towards 197: HANGS at (134.80, -78.17), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG END 1 ALONG OLD WAY: took hold, 10 s over, 6.0 m along, -0.2 m up, 10.0 s, on the free climb (On, on the wall: 54 deg); set down on a 45 deg slope, stood; took hold at 0.7 s, (21.53, -127.72), the face 52 deg; steepest face after 54 deg; 0.5 m lower than there
+RIVER HANG END 1 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.2 m up, 9.9 s, on the free climb (On, on the wall: 54 deg); set down on a 45 deg slope, stood; took hold at 0.6 s, (21.52, -127.76), the face 52 deg; steepest face after 54 deg; 0.5 m lower than there
+RIVER HANG END 1 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.4 m up, 7.4 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.3 s, (21.07, -129.79), the face 49 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 1 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.4 m up, 7.4 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.3 s, (21.07, -129.79), the face 49 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 2 ALONG OLD WAY: took hold, 10 s over, 5.7 m along, -0.2 m up, 10.0 s, on the free climb (On, on the wall: 53 deg); set down on a 43 deg slope, stood; took hold at 0.2 s, (21.66, -131.81), the face 52 deg; steepest face after 53 deg; 0.3 m lower than there
+RIVER HANG END 2 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.2 m up, 9.9 s, on the free climb (On, on the wall: 52 deg); set down on a 43 deg slope, stood; took hold at 0.7 s, (21.51, -131.25), the face 53 deg; steepest face after 53 deg; 0.5 m lower than there
+RIVER HANG END 2 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.5 m up, 7.8 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.3 s, (21.06, -129.34), the face 49 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 2 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.5 m up, 7.9 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.3 s, (21.06, -129.34), the face 49 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 3 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.5 m up, 9.9 s, on the free climb (On, on the wall: 52 deg); set down on a 52 deg slope, stood; took hold at 0.0 s, (21.29, -127.07), the face 52 deg; steepest face after 52 deg; 0.5 m lower than there
+RIVER HANG END 3 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.5 m up, 9.9 s, on the free climb (On, on the wall: 52 deg); set down on a 52 deg slope, stood; took hold at 0.0 s, (21.29, -127.07), the face 52 deg; steepest face after 52 deg; 0.5 m lower than there
+RIVER HANG END 3 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.4 m up, 7.4 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.3 s, (21.07, -129.79), the face 49 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 3 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.4 m up, 7.4 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.3 s, (21.07, -129.79), the face 49 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 4 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.4 m up, 10.0 s, on the free climb (On, on the wall: 51 deg); set down on a 54 deg slope, stood; took hold at 0.0 s, (21.34, -132.05), the face 53 deg; steepest face after 53 deg; 0.4 m lower than there
+RIVER HANG END 4 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.4 m up, 10.0 s, on the free climb (On, on the wall: 51 deg); set down on a 54 deg slope, stood; took hold at 0.0 s, (21.34, -132.05), the face 53 deg; steepest face after 53 deg; 0.4 m lower than there
+RIVER HANG END 4 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.5 m up, 7.8 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.3 s, (21.06, -129.34), the face 49 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 4 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.5 m up, 7.9 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.3 s, (21.06, -129.34), the face 49 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 5 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.2 m up, 9.9 s, on the free climb (On, on the wall: 54 deg); set down on a 45 deg slope, stood; took hold at 0.6 s, (21.52, -132.26), the face 53 deg; steepest face after 54 deg; 0.5 m lower than there
+RIVER HANG END 5 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.2 m up, 9.9 s, on the free climb (On, on the wall: 54 deg); set down on a 45 deg slope, stood; took hold at 0.6 s, (21.52, -132.26), the face 53 deg; steepest face after 54 deg; 0.5 m lower than there
+RIVER HANG END 5 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.4 m up, 7.4 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.3 s, (21.06, -134.17), the face 50 deg; steepest face after 54 deg; 1.4 m lower than there
+RIVER HANG END 5 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.4 m up, 7.4 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.3 s, (21.06, -134.17), the face 50 deg; steepest face after 54 deg; 1.4 m lower than there
+RIVER HANG END 6 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.2 m up, 9.9 s, on the free climb (On, on the wall: 53 deg); set down on a 43 deg slope, stood; took hold at 0.7 s, (21.51, -135.75), the face 53 deg; steepest face after 54 deg; 0.5 m lower than there
+RIVER HANG END 6 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.2 m up, 9.9 s, on the free climb (On, on the wall: 53 deg); set down on a 43 deg slope, stood; took hold at 0.7 s, (21.51, -135.74), the face 53 deg; steepest face after 54 deg; 0.5 m lower than there
+RIVER HANG END 6 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.5 m up, 7.9 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.3 s, (21.05, -133.88), the face 50 deg; steepest face after 53 deg; 1.5 m lower than there
+RIVER HANG END 6 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.5 m up, 7.9 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.3 s, (21.05, -133.88), the face 50 deg; steepest face after 53 deg; 1.5 m lower than there
+RIVER HANG END 7 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.5 m up, 9.9 s, on the free climb (On, on the wall: 53 deg); set down on a 53 deg slope, stood; took hold at 0.0 s, (21.29, -131.57), the face 52 deg; steepest face after 53 deg; 0.5 m lower than there
+RIVER HANG END 7 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.5 m up, 9.9 s, on the free climb (On, on the wall: 53 deg); set down on a 53 deg slope, stood; took hold at 0.0 s, (21.29, -131.57), the face 52 deg; steepest face after 53 deg; 0.5 m lower than there
+RIVER HANG END 7 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.4 m up, 7.4 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.3 s, (21.06, -134.17), the face 50 deg; steepest face after 54 deg; 1.4 m lower than there
+RIVER HANG END 7 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.4 m up, 7.4 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.3 s, (21.06, -134.17), the face 50 deg; steepest face after 54 deg; 1.4 m lower than there
+RIVER HANG END 8 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.4 m up, 10.0 s, on the free climb (On, on the wall: 52 deg); set down on a 54 deg slope, stood; took hold at 0.0 s, (21.34, -136.55), the face 53 deg; steepest face after 53 deg; 0.4 m lower than there
+RIVER HANG END 8 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.4 m up, 10.0 s, on the free climb (On, on the wall: 52 deg); set down on a 54 deg slope, stood; took hold at 0.0 s, (21.34, -136.55), the face 53 deg; steepest face after 53 deg; 0.4 m lower than there
+RIVER HANG END 8 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.5 m up, 7.9 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.3 s, (21.05, -133.88), the face 50 deg; steepest face after 53 deg; 1.5 m lower than there
+RIVER HANG END 8 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.5 m up, 7.9 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.3 s, (21.05, -133.88), the face 50 deg; steepest face after 53 deg; 1.5 m lower than there
+RIVER HANG END 9 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.2 m up, 9.8 s, on the free climb (On, on the wall: 53 deg); set down on a 44 deg slope, stood; took hold at 0.8 s, (21.47, -123.46), the face 51 deg; steepest face after 53 deg; 0.5 m lower than there
+RIVER HANG END 9 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.2 m up, 9.8 s, on the free climb (On, on the wall: 53 deg); set down on a 44 deg slope, stood; took hold at 0.8 s, (21.47, -123.46), the face 51 deg; steepest face after 53 deg; 0.5 m lower than there
+RIVER HANG END 9 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.3 m up, 7.4 s, on his feet; set down on a 40 deg slope, stood; took hold at 1.4 s, (21.07, -125.30), the face 48 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 9 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.3 m up, 7.4 s, on his feet; set down on a 40 deg slope, stood; took hold at 1.4 s, (21.07, -125.30), the face 48 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 10 ALONG OLD WAY: took hold, 10 s over, 5.7 m along, -0.2 m up, 10.0 s, on the free climb (On, on the wall: 51 deg); set down on a 44 deg slope, stood; took hold at 0.2 s, (21.65, -127.31), the face 52 deg; steepest face after 53 deg; 0.3 m lower than there
+RIVER HANG END 10 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.2 m up, 9.9 s, on the free climb (On, on the wall: 51 deg); set down on a 44 deg slope, stood; took hold at 0.7 s, (21.51, -126.75), the face 52 deg; steepest face after 52 deg; 0.5 m lower than there
+RIVER HANG END 10 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.4 m up, 7.2 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.4 s, (21.08, -124.80), the face 48 deg; steepest face after 52 deg; 1.4 m lower than there
+RIVER HANG END 10 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.4 m up, 7.2 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.4 s, (21.08, -124.80), the face 48 deg; steepest face after 52 deg; 1.4 m lower than there
+RIVER HANG END 11 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.5 m up, 9.9 s, on the free climb (On, on the wall: 52 deg); set down on a 51 deg slope, stood; took hold at 0.0 s, (21.29, -122.57), the face 50 deg; steepest face after 52 deg; 0.5 m lower than there
+RIVER HANG END 11 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.5 m up, 9.9 s, on the free climb (On, on the wall: 52 deg); set down on a 51 deg slope, stood; took hold at 0.0 s, (21.29, -122.57), the face 50 deg; steepest face after 52 deg; 0.5 m lower than there
+RIVER HANG END 11 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.3 m up, 7.4 s, on his feet; set down on a 40 deg slope, stood; took hold at 1.4 s, (21.07, -125.30), the face 48 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 11 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.3 m up, 7.4 s, on his feet; set down on a 40 deg slope, stood; took hold at 1.4 s, (21.07, -125.30), the face 48 deg; steepest face after 53 deg; 1.4 m lower than there
+RIVER HANG END 12 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.4 m up, 10.0 s, on the free climb (On, on the wall: 50 deg); set down on a 53 deg slope, stood; took hold at 0.0 s, (21.33, -127.55), the face 52 deg; steepest face after 52 deg; 0.4 m lower than there
+RIVER HANG END 12 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.4 m up, 10.0 s, on the free climb (On, on the wall: 50 deg); set down on a 53 deg slope, stood; took hold at 0.0 s, (21.33, -127.55), the face 52 deg; steepest face after 52 deg; 0.4 m lower than there
+RIVER HANG END 12 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.4 m up, 7.2 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.4 s, (21.08, -124.80), the face 48 deg; steepest face after 52 deg; 1.4 m lower than there
+RIVER HANG END 12 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.4 m up, 7.2 s, on his feet; set down on a 41 deg slope, stood; took hold at 1.4 s, (21.08, -124.80), the face 48 deg; steepest face after 52 deg; 1.4 m lower than there
+RIVER HANG END 13 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.3 m up, 9.9 s, on the free climb (On, on the wall: 56 deg); set down on a 45 deg slope, stood; took hold at 0.6 s, (21.52, -136.77), the face 53 deg; steepest face after 56 deg; 0.5 m lower than there
+RIVER HANG END 13 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.3 m up, 9.9 s, on the free climb (On, on the wall: 56 deg); set down on a 45 deg slope, stood; took hold at 0.6 s, (21.52, -136.77), the face 53 deg; steepest face after 56 deg; 0.5 m lower than there
+RIVER HANG END 13 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.5 m up, 7.4 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.2 s, (20.95, -138.50), the face 49 deg; steepest face after 54 deg; 1.6 m lower than there
+RIVER HANG END 13 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.5 m up, 7.4 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.2 s, (20.95, -138.50), the face 49 deg; steepest face after 54 deg; 1.6 m lower than there
+RIVER HANG END 14 ALONG OLD WAY: took hold, 10 s over, 5.8 m along, -0.2 m up, 10.0 s, on the free climb (On, on the wall: 54 deg); set down on a 43 deg slope, stood; took hold at 0.3 s, (21.64, -140.65), the face 54 deg; steepest face after 54 deg; 0.3 m lower than there
+RIVER HANG END 14 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.2 m up, 9.9 s, on the free climb (On, on the wall: 53 deg); set down on a 43 deg slope, stood; took hold at 0.7 s, (21.54, -140.26), the face 54 deg; steepest face after 54 deg; 0.5 m lower than there
+RIVER HANG END 14 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.7 m up, 8.1 s, on his feet; set down on a 45 deg slope, stood; took hold at 1.1 s, (20.93, -139.39), the face 50 deg; steepest face after 54 deg; 1.7 m lower than there
+RIVER HANG END 14 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.7 m up, 8.1 s, on his feet; set down on a 45 deg slope, stood; took hold at 1.1 s, (20.93, -139.39), the face 50 deg; steepest face after 54 deg; 1.7 m lower than there
+RIVER HANG END 15 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.5 m up, 10.0 s, on the free climb (On, on the wall: 55 deg); set down on a 53 deg slope, stood; took hold at 0.0 s, (21.29, -136.07), the face 52 deg; steepest face after 55 deg; 0.5 m lower than there
+RIVER HANG END 15 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.5 m up, 10.0 s, on the free climb (On, on the wall: 55 deg); set down on a 53 deg slope, stood; took hold at 0.0 s, (21.29, -136.07), the face 52 deg; steepest face after 55 deg; 0.5 m lower than there
+RIVER HANG END 15 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.5 m up, 7.4 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.2 s, (20.95, -138.50), the face 49 deg; steepest face after 54 deg; 1.6 m lower than there
+RIVER HANG END 15 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.5 m up, 7.4 s, on his feet; set down on a 42 deg slope, stood; took hold at 1.2 s, (20.95, -138.50), the face 49 deg; steepest face after 54 deg; 1.6 m lower than there
+RIVER HANG END 16 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.4 m up, 10.0 s, on the free climb (On, on the wall: 52 deg); set down on a 55 deg slope, stood; took hold at 0.0 s, (21.34, -141.05), the face 54 deg; steepest face after 54 deg; 0.4 m lower than there
+RIVER HANG END 16 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.4 m up, 10.0 s, on the free climb (On, on the wall: 52 deg); set down on a 55 deg slope, stood; took hold at 0.0 s, (21.34, -141.05), the face 54 deg; steepest face after 54 deg; 0.4 m lower than there
+RIVER HANG END 16 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.7 m up, 8.1 s, on his feet; set down on a 45 deg slope, stood; took hold at 1.1 s, (20.93, -139.39), the face 50 deg; steepest face after 54 deg; 1.7 m lower than there
+RIVER HANG END 16 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.7 m up, 8.1 s, on his feet; set down on a 45 deg slope, stood; took hold at 1.1 s, (20.93, -139.39), the face 50 deg; steepest face after 54 deg; 1.7 m lower than there
+RIVER HANG END 17 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.1 m up, 9.8 s, on the free climb (On, on the wall: 51 deg); set down on a 43 deg slope, stood; took hold at 0.8 s, (21.47, -118.98), the face 52 deg; steepest face after 53 deg; 0.4 m lower than there
+RIVER HANG END 17 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.1 m up, 9.8 s, on the free climb (On, on the wall: 51 deg); set down on a 43 deg slope, stood; took hold at 0.8 s, (21.47, -118.99), the face 52 deg; steepest face after 53 deg; 0.4 m lower than there
+RIVER HANG END 17 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.2 m up, 7.2 s, on his feet; set down on a 34 deg slope, stood; took hold at 1.4 s, (21.09, -120.86), the face 47 deg; steepest face after 51 deg; 1.3 m lower than there
+RIVER HANG END 17 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.2 m up, 7.2 s, on his feet; set down on a 34 deg slope, stood; took hold at 1.4 s, (21.09, -120.86), the face 47 deg; steepest face after 51 deg; 1.3 m lower than there
+RIVER HANG END 18 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.2 m up, 9.8 s, on the free climb (On, on the wall: 53 deg); set down on a 45 deg slope, stood; took hold at 0.8 s, (21.47, -122.18), the face 51 deg; steepest face after 53 deg; 0.5 m lower than there
+RIVER HANG END 18 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.2 m up, 9.8 s, on the free climb (On, on the wall: 53 deg); set down on a 45 deg slope, stood; took hold at 0.8 s, (21.47, -122.18), the face 51 deg; steepest face after 53 deg; 0.5 m lower than there
+RIVER HANG END 18 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.3 m up, 7.5 s, on his feet; set down on a 40 deg slope, stood; took hold at 1.4 s, (21.09, -120.28), the face 46 deg; steepest face after 53 deg; 1.3 m lower than there
+RIVER HANG END 18 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.3 m up, 7.5 s, on his feet; set down on a 40 deg slope, stood; took hold at 1.4 s, (21.09, -120.28), the face 46 deg; steepest face after 53 deg; 1.3 m lower than there
+RIVER HANG END 19 ALONG OLD WAY: took hold, past the place, 6.0 m along, 0.0 m up, 8.3 s, on the free climb (On, on the wall: 48 deg); set down on a 51 deg slope, stood; took hold at 1.6 s, (21.12, -120.18), the face 47 deg; steepest face after 49 deg; 0.3 m lower than there
+RIVER HANG END 19 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, 0.0 m up, 8.3 s, on the free climb (On, on the wall: 48 deg); set down on a 51 deg slope, stood; took hold at 1.6 s, (21.12, -120.18), the face 47 deg; steepest face after 49 deg; 0.3 m lower than there
+RIVER HANG END 19 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.2 m up, 7.2 s, on his feet; set down on a 34 deg slope, stood; took hold at 1.4 s, (21.09, -120.86), the face 47 deg; steepest face after 51 deg; 1.3 m lower than there
+RIVER HANG END 19 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.2 m up, 7.2 s, on his feet; set down on a 34 deg slope, stood; took hold at 1.4 s, (21.09, -120.86), the face 47 deg; steepest face after 51 deg; 1.3 m lower than there
+RIVER HANG END 20 ALONG OLD WAY: took hold, HANGS, 3.1 m along, -0.4 m up, 8.3 s, on the free climb (On, no hold that way); set down on a 51 deg slope, stood; took hold at 0.0 s, (21.28, -123.05), the face 50 deg; steepest face after 50 deg; 0.4 m lower than there
+RIVER HANG WALK 20 ALONG OLD WAY: (21.0, -120.6) 46 deg, W towards 356: HANGS at (21.03, -119.95), the face 49 deg, no hold that way; the game reads move (0.00, 1.00)
+RIVER HANG END 20 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, 0.8 m up, 8.4 s, on his feet; set down on a 51 deg slope, stood; took hold at 0.0 s, (21.28, -123.05), the face 50 deg; steepest face after 50 deg; -0.8 m lower than there
+RIVER HANG END 20 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.3 m up, 7.5 s, on his feet; set down on a 40 deg slope, stood; took hold at 1.4 s, (21.09, -120.28), the face 46 deg; steepest face after 53 deg; 1.3 m lower than there
+RIVER HANG END 20 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.3 m up, 7.5 s, on his feet; set down on a 40 deg slope, stood; took hold at 1.4 s, (21.09, -120.28), the face 46 deg; steepest face after 53 deg; 1.3 m lower than there
+RIVER HANG END 21 ALONG OLD WAY: took hold, 10 s over, 5.6 m along, -0.4 m up, 10.0 s, on the free climb (On, on the wall: 61 deg); set down on a 46 deg slope, stood; took hold at 0.2 s, (21.62, -140.73), the face 54 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG END 21 ALONG WITH THE FIX: took hold, 10 s over, 5.6 m along, -0.4 m up, 10.0 s, on the free climb (On, on the wall: 61 deg); set down on a 46 deg slope, stood; took hold at 0.2 s, (21.62, -140.72), the face 54 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG END 21 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.6 m up, 8.9 s, on his feet; set down on a 44 deg slope, stood; took hold at 1.2 s, (20.90, -142.37), the face 53 deg; steepest face after 58 deg; 1.8 m lower than there
+RIVER HANG END 21 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.6 m up, 8.7 s, on his feet; set down on a 44 deg slope, stood; took hold at 1.0 s, (20.89, -142.33), the face 53 deg; steepest face after 58 deg; 1.8 m lower than there
+RIVER HANG END 22 ALONG OLD WAY: took hold, 10 s over, 5.8 m along, -0.5 m up, 10.0 s, on the free climb (On, on the wall: 54 deg); set down on a 49 deg slope, stood; took hold at 0.0 s, (21.79, -145.46), the face 60 deg; steepest face after 60 deg; 0.5 m lower than there
+RIVER HANG END 22 ALONG WITH THE FIX: took hold, 10 s over, 5.8 m along, -0.5 m up, 10.0 s, on the free climb (On, on the wall: 54 deg); set down on a 49 deg slope, stood; took hold at 0.0 s, (21.79, -145.46), the face 60 deg; steepest face after 60 deg; 0.5 m lower than there
+RIVER HANG END 22 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -3.3 m up, 8.1 s, on his feet; set down on a 48 deg slope, stood; took hold at 0.6 s, (20.89, -144.46), the face 57 deg; steepest face after 58 deg; 2.2 m lower than there
+RIVER HANG END 22 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -3.3 m up, 8.0 s, on his feet; set down on a 48 deg slope, stood; took hold at 0.6 s, (20.89, -144.46), the face 57 deg; steepest face after 58 deg; 2.2 m lower than there
+RIVER HANG END 23 ALONG OLD WAY: took hold, 10 s over, 5.1 m along, -0.5 m up, 10.0 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 54 deg slope, stood; took hold at 0.0 s, (21.25, -140.56), the face 53 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG END 23 ALONG WITH THE FIX: took hold, 10 s over, 5.1 m along, -0.5 m up, 10.0 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 54 deg slope, stood; took hold at 0.0 s, (21.25, -140.56), the face 53 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG END 23 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.6 m up, 8.8 s, on his feet; set down on a 44 deg slope, stood; took hold at 1.2 s, (20.90, -142.37), the face 53 deg; steepest face after 58 deg; 1.8 m lower than there
+RIVER HANG END 23 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.6 m up, 8.7 s, on his feet; set down on a 44 deg slope, stood; took hold at 1.0 s, (20.89, -142.33), the face 53 deg; steepest face after 58 deg; 1.8 m lower than there
+RIVER HANG END 24 ALONG OLD WAY: took hold, 10 s over, 5.7 m along, -1.2 m up, 10.0 s, on the free climb (On, on the wall: 54 deg); set down on a 61 deg slope, stood; took hold at 0.4 s, (21.65, -145.49), the face 61 deg; steepest face after 61 deg; 0.6 m lower than there
+RIVER HANG END 24 ALONG WITH THE FIX: took hold, 10 s over, 5.8 m along, -0.9 m up, 10.0 s, on the free climb (On, on the wall: 54 deg); set down on a 61 deg slope, stood; took hold at 0.3 s, (21.63, -145.47), the face 61 deg; steepest face after 61 deg; 0.6 m lower than there
+RIVER HANG END 24 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -3.3 m up, 8.0 s, on his feet; set down on a 48 deg slope, stood; took hold at 0.6 s, (20.89, -144.46), the face 57 deg; steepest face after 58 deg; 2.2 m lower than there
+RIVER HANG END 24 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -3.3 m up, 8.0 s, on his feet; set down on a 48 deg slope, stood; took hold at 0.6 s, (20.89, -144.46), the face 57 deg; steepest face after 58 deg; 2.2 m lower than there
+RIVER HANG END 25 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.2 m up, 9.9 s, on the free climb (On, on the wall: 53 deg); set down on a 42 deg slope, stood; took hold at 0.8 s, (21.46, -114.41), the face 50 deg; steepest face after 53 deg; 0.5 m lower than there
+RIVER HANG END 25 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.2 m up, 9.9 s, on the free climb (On, on the wall: 53 deg); set down on a 42 deg slope, stood; took hold at 0.8 s, (21.46, -114.41), the face 50 deg; steepest face after 53 deg; 0.5 m lower than there
+RIVER HANG END 25 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.1 m up, 5.7 s, on his feet; set down on a 32 deg slope, stood; took hold at 1.9 s, (21.39, -117.05), the face 52 deg; steepest face after 52 deg; 0.9 m lower than there
+RIVER HANG END 25 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.1 m up, 5.7 s, on his feet; set down on a 32 deg slope, stood; took hold at 1.9 s, (21.39, -117.06), the face 52 deg; steepest face after 52 deg; 0.9 m lower than there
+RIVER HANG END 26 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.1 m up, 9.9 s, on the free climb (On, on the wall: 50 deg); set down on a 43 deg slope, stood; took hold at 0.8 s, (21.46, -117.65), the face 52 deg; steepest face after 52 deg; 0.4 m lower than there
+RIVER HANG END 26 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.1 m up, 9.9 s, on the free climb (On, on the wall: 50 deg); set down on a 43 deg slope, stood; took hold at 0.8 s, (21.46, -117.65), the face 52 deg; steepest face after 52 deg; 0.4 m lower than there
+RIVER HANG END 26 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.2 m up, 6.1 s, on his feet; set down on a 34 deg slope, stood; took hold at 1.9 s, (21.42, -114.99), the face 50 deg; steepest face after 50 deg; 0.9 m lower than there
+RIVER HANG END 26 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.2 m up, 6.1 s, on his feet; set down on a 34 deg slope, stood; took hold at 1.9 s, (21.42, -114.99), the face 50 deg; steepest face after 50 deg; 0.9 m lower than there
+RIVER HANG END 27 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.7 m up, 4.2 s, on his feet; set down on a 48 deg slope, stood
+RIVER HANG END 27 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.7 m up, 4.2 s, on his feet; set down on a 48 deg slope, stood
+RIVER HANG END 27 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.1 m up, 5.7 s, on his feet; set down on a 32 deg slope, stood; took hold at 1.9 s, (21.39, -117.06), the face 52 deg; steepest face after 52 deg; 0.9 m lower than there
+RIVER HANG END 27 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.1 m up, 5.7 s, on his feet; set down on a 32 deg slope, stood; took hold at 1.9 s, (21.39, -117.06), the face 52 deg; steepest face after 52 deg; 0.9 m lower than there
+RIVER HANG END 28 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.6 m up, 4.2 s, on his feet; set down on a 51 deg slope, stood
+RIVER HANG END 28 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.6 m up, 4.2 s, on his feet; set down on a 51 deg slope, stood
+RIVER HANG END 28 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.2 m up, 6.1 s, on his feet; set down on a 34 deg slope, stood; took hold at 1.9 s, (21.42, -114.99), the face 50 deg; steepest face after 50 deg; 0.9 m lower than there
+RIVER HANG END 28 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.2 m up, 6.1 s, on his feet; set down on a 34 deg slope, stood; took hold at 1.9 s, (21.42, -114.99), the face 50 deg; steepest face after 50 deg; 0.9 m lower than there
+RIVER HANG END 29 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.8 m up, 4.7 s, on his feet; set down on a 41 deg slope, stood
+RIVER HANG END 29 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.8 m up, 4.6 s, on his feet; set down on a 41 deg slope, stood
+RIVER HANG END 29 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.8 m up, 3.3 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 29 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.8 m up, 3.3 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 30 ALONG OLD WAY: no hold, past the place, 6.0 m along, 1.3 m up, 5.6 s, on his feet; set down on a 38 deg slope, stood
+RIVER HANG END 30 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 1.3 m up, 5.5 s, on his feet; set down on a 38 deg slope, stood
+RIVER HANG END 30 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.4 m up, 3.3 s, on his feet; set down on a 29 deg slope, stood
+RIVER HANG END 30 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.4 m up, 3.3 s, on his feet; set down on a 29 deg slope, stood
+RIVER HANG END 31 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.1 m up, 3.8 s, on his feet; set down on a 39 deg slope, stood
+RIVER HANG END 31 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.1 m up, 3.8 s, on his feet; set down on a 39 deg slope, stood
+RIVER HANG END 31 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.8 m up, 3.3 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 31 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.8 m up, 3.3 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 32 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.8 m up, 4.8 s, on his feet; set down on a 44 deg slope, stood
+RIVER HANG END 32 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.8 m up, 4.7 s, on his feet; set down on a 44 deg slope, stood
+RIVER HANG END 32 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.4 m up, 3.3 s, on his feet; set down on a 29 deg slope, stood
+RIVER HANG END 32 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.4 m up, 3.3 s, on his feet; set down on a 29 deg slope, stood
+RIVER HANG END 33 ALONG OLD WAY: no hold, past the place, 6.0 m along, -6.1 m up, 4.4 s, on his feet; set down on a 35 deg slope, stood
+RIVER HANG END 33 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -6.1 m up, 4.3 s, on his feet; set down on a 35 deg slope, stood
+RIVER HANG END 33 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -7.0 m up, 3.0 s, on his feet; set down on a 34 deg slope, stood
+RIVER HANG END 33 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -7.0 m up, 2.9 s, on his feet; set down on a 34 deg slope, stood
+RIVER HANG END 34 ALONG OLD WAY: no hold, 10 s over, 3.3 m along, -2.9 m up, 10.0 s, on his feet; set down on a 76 deg slope, DID NOT STAND
+RIVER HANG END 34 ALONG WITH THE FIX: no hold, 10 s over, 3.7 m along, -3.2 m up, 10.0 s, on his feet; set down on a 76 deg slope, stood
+RIVER HANG END 34 HALF DOWN WITH THE FIX: no hold, past the place, 5.6 m along, -7.8 m up, 3.0 s, on his feet; set down on a 46 deg slope, stood
+RIVER HANG END 34 HALF DOWN OLD WAY: no hold, past the place, 5.6 m along, -7.8 m up, 3.0 s, on his feet; set down on a 46 deg slope, stood
+RIVER HANG END 35 ALONG OLD WAY: no hold, past the place, 6.0 m along, -6.5 m up, 3.6 s, on his feet; set down on a 43 deg slope, stood
+RIVER HANG END 35 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -6.5 m up, 3.6 s, on his feet; set down on a 43 deg slope, stood
+RIVER HANG END 35 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -7.0 m up, 2.9 s, on his feet; set down on a 34 deg slope, stood
+RIVER HANG END 35 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -7.0 m up, 2.9 s, on his feet; set down on a 34 deg slope, stood
+RIVER HANG END 36 ALONG OLD WAY: no hold, past the place, 5.7 m along, -4.5 m up, 8.3 s, on his feet; set down on a 73 deg slope, stood
+RIVER HANG END 36 ALONG WITH THE FIX: no hold, past the place, 5.7 m along, -4.7 m up, 8.0 s, on his feet; set down on a 73 deg slope, stood
+RIVER HANG END 36 HALF DOWN WITH THE FIX: no hold, past the place, 5.6 m along, -7.8 m up, 3.0 s, on his feet; set down on a 46 deg slope, stood
+RIVER HANG END 36 HALF DOWN OLD WAY: no hold, past the place, 5.6 m along, -7.8 m up, 3.0 s, on his feet; set down on a 46 deg slope, stood
+RIVER HANG END 37 ALONG OLD WAY: no hold, past the place, 6.0 m along, -8.3 m up, 3.7 s, on his feet; set down on a 45 deg slope, stood
+RIVER HANG END 37 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -8.3 m up, 3.7 s, on his feet; set down on a 45 deg slope, stood
+RIVER HANG END 37 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -9.5 m up, 3.0 s, on his feet; set down on a 37 deg slope, stood
+RIVER HANG END 37 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -9.5 m up, 3.0 s, on his feet; set down on a 37 deg slope, stood
+RIVER HANG END 38 ALONG OLD WAY: no hold, stands still on the ground, 1.1 m along, -3.6 m up, 5.9 s, on his feet; set down on a 79 deg slope, stood
+RIVER HANG END 38 ALONG WITH THE FIX: no hold, 10 s over, 1.7 m along, -3.2 m up, 10.0 s, on his feet; set down on a 79 deg slope, stood
+RIVER HANG END 38 HALF DOWN WITH THE FIX: no hold, past the place, 5.7 m along, -9.7 m up, 3.3 s, on his feet; set down on a 52 deg slope, stood
+RIVER HANG END 38 HALF DOWN OLD WAY: no hold, past the place, 5.7 m along, -9.7 m up, 3.2 s, on his feet; set down on a 52 deg slope, stood
+RIVER HANG END 39 ALONG OLD WAY: no hold, past the place, 6.0 m along, -8.6 m up, 3.4 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 39 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -8.5 m up, 3.4 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 39 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -9.5 m up, 2.9 s, on his feet; set down on a 37 deg slope, stood
+RIVER HANG END 39 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -9.5 m up, 2.9 s, on his feet; set down on a 37 deg slope, stood
+RIVER HANG END 40 ALONG OLD WAY: no hold, 10 s over, 4.2 m along, -5.4 m up, 10.0 s, on his feet; set down on a 78 deg slope, stood
+RIVER HANG END 40 ALONG WITH THE FIX: no hold, 10 s over, 4.5 m along, -5.2 m up, 10.0 s, on his feet; set down on a 78 deg slope, DID NOT STAND
+RIVER HANG END 40 HALF DOWN WITH THE FIX: no hold, past the place, 5.7 m along, -9.7 m up, 3.2 s, on his feet; set down on a 52 deg slope, stood
+RIVER HANG END 40 HALF DOWN OLD WAY: no hold, past the place, 5.7 m along, -9.7 m up, 3.2 s, on his feet; set down on a 52 deg slope, stood
+RIVER HANG END 41 ALONG OLD WAY: took hold, HANGS, 1.0 m along, -1.7 m up, 3.6 s, on the free climb (On, too steep for bare hands); set down on a 45 deg slope, stood; took hold at 0.3 s, (20.00, -161.05), the face 51 deg; steepest face after 55 deg; 0.8 m lower than there
+RIVER HANG WALK 41 ALONG OLD WAY: (19.5, -164.1) 50 deg, W towards 167: HANGS at (20.14, -160.96), the face 55 deg, too steep for bare hands; the game reads move (0.00, 1.00)
+RIVER HANG END 41 ALONG WITH THE FIX: took hold, 10 s over, 2.4 m along, 0.2 m up, 10.0 s, on the free climb (On, on the wall: 49 deg); set down on a 45 deg slope, stood; took hold at 0.3 s, (20.00, -161.06), the face 51 deg; steepest face after 56 deg; -1.1 m lower than there
+RIVER HANG END 41 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -11.7 m up, 3.0 s, on his feet; set down on a 25 deg slope, stood
+RIVER HANG END 41 HALF DOWN OLD WAY: took hold, HANGS, 3.0 m along, -1.8 m up, 4.8 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 25 deg slope, stood; took hold at 1.4 s, (19.98, -164.01), the face 53 deg; steepest face after 61 deg; 1.1 m lower than there
+RIVER HANG WALK 41 HALF DOWN OLD WAY: (19.5, -164.1) 50 deg, W towards 130: HANGS at (20.10, -163.97), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+RIVER HANG END 42 ALONG OLD WAY: no hold, 10 s over, 3.5 m along, -4.7 m up, 10.0 s, on his feet; set down on a 81 deg slope, DID NOT STAND
+RIVER HANG END 42 ALONG WITH THE FIX: no hold, 10 s over, 3.2 m along, -5.3 m up, 10.0 s, on his feet; set down on a 81 deg slope, DID NOT STAND
+RIVER HANG END 42 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -12.1 m up, 4.6 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 42 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -12.1 m up, 4.6 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 44 ALONG OLD WAY: no hold, 10 s over, 4.4 m along, -7.4 m up, 10.0 s, on his feet; set down on a 80 deg slope, DID NOT STAND
+RIVER HANG END 44 ALONG WITH THE FIX: no hold, 10 s over, 4.5 m along, -7.4 m up, 10.0 s, on his feet; set down on a 80 deg slope, DID NOT STAND
+RIVER HANG END 44 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -12.1 m up, 4.6 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 44 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -12.1 m up, 4.6 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 45 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.9 s, on his feet; set down on a 8 deg slope, stood
+RIVER HANG END 45 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.8 s, on his feet; set down on a 8 deg slope, stood
+RIVER HANG END 45 HALF DOWN WITH THE FIX: no hold, past the place, 5.7 m along, -2.0 m up, 4.1 s, on his feet; set down on a 78 deg slope, stood
+RIVER HANG END 45 HALF DOWN OLD WAY: no hold, past the place, 5.7 m along, -1.9 m up, 4.1 s, on his feet; set down on a 78 deg slope, stood
+RIVER HANG END 46 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.5 m up, 5.6 s, on his feet; set down on a 1 deg slope, stood
+RIVER HANG END 46 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.5 m up, 5.6 s, on his feet; set down on a 1 deg slope, stood
+RIVER HANG END 46 HALF DOWN WITH THE FIX: no hold, past the place, 5.7 m along, -2.6 m up, 4.1 s, on his feet; set down on a 81 deg slope, DID NOT STAND
+RIVER HANG END 46 HALF DOWN OLD WAY: no hold, past the place, 5.7 m along, -2.7 m up, 4.1 s, on his feet; set down on a 81 deg slope, DID NOT STAND
+RIVER HANG END 47 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.8 s, on his feet; set down on a 30 deg slope, stood
+RIVER HANG END 47 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.8 s, on his feet; set down on a 30 deg slope, stood
+RIVER HANG END 47 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -2.0 m up, 4.1 s, on his feet; set down on a 78 deg slope, stood
+RIVER HANG END 47 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -1.9 m up, 4.1 s, on his feet; set down on a 78 deg slope, stood
+RIVER HANG END 48 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.3 m up, 5.3 s, on his feet; set down on a 20 deg slope, stood
+RIVER HANG END 48 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.3 m up, 5.3 s, on his feet; set down on a 20 deg slope, stood
+RIVER HANG END 48 HALF DOWN WITH THE FIX: no hold, past the place, 5.7 m along, -2.7 m up, 4.1 s, on his feet; set down on a 81 deg slope, DID NOT STAND
+RIVER HANG END 48 HALF DOWN OLD WAY: no hold, past the place, 5.7 m along, -2.7 m up, 4.1 s, on his feet; set down on a 81 deg slope, DID NOT STAND
+RIVER HANG END 49 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 5.2 s, on his feet; set down on a 3 deg slope, stood
+RIVER HANG END 49 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 5.1 s, on his feet; set down on a 3 deg slope, stood
+RIVER HANG END 49 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -0.9 m up, 4.4 s, on his feet; set down on a 78 deg slope, DID NOT STAND
+RIVER HANG END 49 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -0.8 m up, 4.3 s, on his feet; set down on a 78 deg slope, stood
+RIVER HANG END 50 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.7 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 50 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.7 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 50 HALF DOWN WITH THE FIX: no hold, past the place, 5.7 m along, -6.0 m up, 3.9 s, on his feet; set down on a 83 deg slope, stood
+RIVER HANG END 50 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -6.3 m up, 3.8 s, on his feet; set down on a 83 deg slope, stood
+RIVER HANG END 51 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.5 s, on his feet; set down on a 1 deg slope, stood
+RIVER HANG END 51 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.5 s, on his feet; set down on a 1 deg slope, stood
+RIVER HANG END 51 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -0.8 m up, 4.3 s, on his feet; set down on a 78 deg slope, stood
+RIVER HANG END 51 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -0.8 m up, 4.2 s, on his feet; set down on a 78 deg slope, stood
+RIVER HANG END 52 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.1 m up, 4.5 s, on his feet; set down on a 63 deg slope, stood
+RIVER HANG END 52 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.1 m up, 4.5 s, on his feet; set down on a 63 deg slope, stood
+RIVER HANG END 52 HALF DOWN WITH THE FIX: no hold, past the place, 5.7 m along, -6.0 m up, 3.8 s, on his feet; set down on a 83 deg slope, stood
+RIVER HANG END 52 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -6.3 m up, 3.8 s, on his feet; set down on a 83 deg slope, stood
+RIVER HANG END 53 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.4 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 53 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.4 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 53 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -3.6 m up, 3.8 s, on his feet; set down on a 82 deg slope, DID NOT STAND
+RIVER HANG END 53 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -3.6 m up, 3.8 s, on his feet; set down on a 82 deg slope, DID NOT STAND
+RIVER HANG END 54 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.4 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 54 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.4 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 54 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -4.0 m up, 3.8 s, on his feet; set down on a 83 deg slope, stood
+RIVER HANG END 54 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -4.1 m up, 3.8 s, on his feet; set down on a 83 deg slope, DID NOT STAND
+RIVER HANG END 55 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.5 s, on his feet; set down on a 14 deg slope, stood
+RIVER HANG END 55 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.5 s, on his feet; set down on a 14 deg slope, stood
+RIVER HANG END 55 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -3.6 m up, 3.8 s, on his feet; set down on a 82 deg slope, DID NOT STAND
+RIVER HANG END 55 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -3.6 m up, 3.8 s, on his feet; set down on a 82 deg slope, DID NOT STAND
+RIVER HANG END 56 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.4 s, on his feet; set down on a 17 deg slope, stood
+RIVER HANG END 56 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.4 s, on his feet; set down on a 17 deg slope, stood
+RIVER HANG END 56 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -4.1 m up, 3.8 s, on his feet; set down on a 83 deg slope, DID NOT STAND
+RIVER HANG END 56 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -4.1 m up, 3.8 s, on his feet; set down on a 83 deg slope, DID NOT STAND
+RIVER HANG END 57 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.4 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 57 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.4 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 57 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -4.1 m up, 3.9 s, on his feet; set down on a 83 deg slope, stood
+RIVER HANG END 57 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -4.2 m up, 3.9 s, on his feet; set down on a 83 deg slope, DID NOT STAND
+RIVER HANG END 58 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.5 s, on his feet; set down on a 5 deg slope, stood
+RIVER HANG END 58 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.4 s, on his feet; set down on a 5 deg slope, stood
+RIVER HANG END 58 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -4.4 m up, 3.8 s, on his feet; set down on a 84 deg slope, DID NOT STAND
+RIVER HANG END 58 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -4.4 m up, 3.8 s, on his feet; set down on a 84 deg slope, DID NOT STAND
+RIVER HANG END 59 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.4 s, on his feet; set down on a 15 deg slope, stood
+RIVER HANG END 59 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.4 s, on his feet; set down on a 15 deg slope, stood
+RIVER HANG END 59 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -4.1 m up, 3.9 s, on his feet; set down on a 83 deg slope, stood
+RIVER HANG END 59 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -4.1 m up, 3.9 s, on his feet; set down on a 83 deg slope, stood
+RIVER HANG END 60 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.1 m up, 4.5 s, on his feet; set down on a 18 deg slope, stood
+RIVER HANG END 60 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.1 m up, 4.5 s, on his feet; set down on a 18 deg slope, stood
+RIVER HANG END 60 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -4.4 m up, 3.8 s, on his feet; set down on a 84 deg slope, DID NOT STAND
+RIVER HANG END 60 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -4.4 m up, 3.8 s, on his feet; set down on a 84 deg slope, DID NOT STAND
+RIVER HANG END 61 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.2 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 61 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.2 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 61 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -4.4 m up, 4.2 s, on his feet; set down on a 84 deg slope, DID NOT STAND
+RIVER HANG END 61 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -4.4 m up, 4.2 s, on his feet; set down on a 84 deg slope, DID NOT STAND
+RIVER HANG END 62 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.3 s, on his feet; set down on a 11 deg slope, stood
+RIVER HANG END 62 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.3 s, on his feet; set down on a 11 deg slope, stood
+RIVER HANG END 62 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -4.6 m up, 3.8 s, on his feet; set down on a 84 deg slope, stood
+RIVER HANG END 62 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -4.6 m up, 3.8 s, on his feet; set down on a 84 deg slope, stood
+RIVER HANG END 63 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.1 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 63 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.1 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 63 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -4.7 m up, 4.1 s, on his feet; set down on a 84 deg slope, DID NOT STAND
+RIVER HANG END 63 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -4.4 m up, 4.2 s, on his feet; set down on a 84 deg slope, DID NOT STAND
+RIVER HANG END 64 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.1 m up, 4.4 s, on his feet; set down on a 11 deg slope, stood
+RIVER HANG END 64 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.1 m up, 4.4 s, on his feet; set down on a 11 deg slope, stood
+RIVER HANG END 64 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -4.6 m up, 3.8 s, on his feet; set down on a 84 deg slope, stood
+RIVER HANG END 64 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -4.6 m up, 3.8 s, on his feet; set down on a 84 deg slope, stood
+RIVER HANG END 65 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.1 s, on his feet; set down on a 8 deg slope, stood
+RIVER HANG END 65 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.1 s, on his feet; set down on a 8 deg slope, stood
+RIVER HANG END 65 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -3.5 m up, 4.0 s, on his feet; set down on a 84 deg slope, stood
+RIVER HANG END 65 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -3.8 m up, 4.0 s, on his feet; set down on a 84 deg slope, stood
+RIVER HANG END 66 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.1 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 66 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.1 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 66 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -5.3 m up, 4.1 s, on his feet; set down on a 85 deg slope, stood
+RIVER HANG END 66 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -5.3 m up, 4.0 s, on his feet; set down on a 85 deg slope, stood
+RIVER HANG END 67 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.0 m up, 4.0 s, on his feet; set down on a 17 deg slope, stood
+RIVER HANG END 67 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.0 m up, 4.0 s, on his feet; set down on a 17 deg slope, stood
+RIVER HANG END 67 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -3.5 m up, 4.0 s, on his feet; set down on a 84 deg slope, stood
+RIVER HANG END 67 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -3.8 m up, 4.0 s, on his feet; set down on a 84 deg slope, stood
+RIVER HANG END 68 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.1 m up, 4.2 s, on his feet; set down on a 25 deg slope, stood
+RIVER HANG END 68 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.1 m up, 4.2 s, on his feet; set down on a 25 deg slope, stood
+RIVER HANG END 68 HALF DOWN WITH THE FIX: no hold, past the place, 5.8 m along, -5.3 m up, 4.0 s, on his feet; set down on a 85 deg slope, stood
+RIVER HANG END 68 HALF DOWN OLD WAY: no hold, past the place, 5.8 m along, -5.3 m up, 4.0 s, on his feet; set down on a 85 deg slope, stood
+RIVER HANG END 69 ALONG OLD WAY: no hold, 10 s over, 5.7 m along, -6.7 m up, 10.0 s, on his feet; set down on a 83 deg slope, stood
+RIVER HANG END 69 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -6.7 m up, 9.5 s, on his feet; set down on a 83 deg slope, stood
+RIVER HANG END 69 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -10.4 m up, 3.3 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 69 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -10.4 m up, 3.3 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 70 ALONG OLD WAY: no hold, past the place, 5.8 m along, -12.5 m up, 3.4 s, on his feet; set down on a 56 deg slope, DID NOT STAND
+RIVER HANG END 70 ALONG WITH THE FIX: no hold, past the place, 5.8 m along, -12.5 m up, 3.4 s, on his feet; set down on a 56 deg slope, DID NOT STAND
+RIVER HANG END 70 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -13.3 m up, 3.9 s, in the air; set down on a 17 deg slope, stood
+RIVER HANG END 70 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -13.3 m up, 3.9 s, in the air; set down on a 17 deg slope, stood
+RIVER HANG END 71 ALONG OLD WAY: no hold, past the place, 5.9 m along, -10.1 m up, 7.5 s, on his feet; set down on a 82 deg slope, stood
+RIVER HANG END 71 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -9.8 m up, 7.2 s, on his feet; set down on a 82 deg slope, stood
+RIVER HANG END 71 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -10.4 m up, 3.3 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 71 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -10.4 m up, 3.3 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 72 ALONG OLD WAY: no hold, past the place, 5.9 m along, -13.3 m up, 3.5 s, on his feet; set down on a 47 deg slope, stood
+RIVER HANG END 72 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -13.3 m up, 3.5 s, on his feet; set down on a 47 deg slope, stood
+RIVER HANG END 72 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -13.3 m up, 3.9 s, on his feet; set down on a 17 deg slope, stood
+RIVER HANG END 72 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -13.3 m up, 3.9 s, on his feet; set down on a 17 deg slope, stood
+RIVER HANG END 73 ALONG OLD WAY: no hold, 10 s over, 4.1 m along, -11.9 m up, 10.0 s, on his feet; set down on a 54 deg slope, DID NOT STAND
+RIVER HANG END 73 ALONG WITH THE FIX: no hold, 10 s over, 4.3 m along, -11.9 m up, 10.0 s, on his feet; set down on a 54 deg slope, DID NOT STAND
+RIVER HANG END 73 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.7 m up, 7.7 s, on his feet; set down on a 10 deg slope, stood; took hold at 2.0 s, (18.03, -217.69), the face 47 deg; steepest face after 47 deg; 1.5 m lower than there
+RIVER HANG END 73 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.7 m up, 7.3 s, on his feet; set down on a 10 deg slope, stood; took hold at 1.7 s, (18.03, -217.77), the face 47 deg; steepest face after 47 deg; 1.4 m lower than there
+RIVER HANG END 75 ALONG OLD WAY: no hold, past the place, 5.6 m along, -12.4 m up, 8.5 s, on his feet; set down on a 46 deg slope, stood
+RIVER HANG END 75 ALONG WITH THE FIX: no hold, past the place, 5.6 m along, -12.5 m up, 8.3 s, on his feet; set down on a 46 deg slope, stood
+RIVER HANG END 75 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.7 m up, 7.3 s, on his feet; set down on a 10 deg slope, stood; took hold at 1.7 s, (18.03, -217.77), the face 47 deg; steepest face after 47 deg; 1.4 m lower than there
+RIVER HANG END 75 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.7 m up, 7.3 s, on his feet; set down on a 10 deg slope, stood; took hold at 1.7 s, (18.03, -217.77), the face 47 deg; steepest face after 47 deg; 1.4 m lower than there
+RIVER HANG END 77 ALONG OLD WAY: took hold, HANGS, 1.5 m along, -0.1 m up, 5.8 s, on the free climb (On, no hold that way); set down on a 42 deg slope, stood; took hold at 0.2 s, (16.68, -220.88), the face 46 deg; steepest face after 48 deg; 0.2 m lower than there
+RIVER HANG WALK 77 ALONG OLD WAY: (15.0, -222.6) 54 deg, W towards 224: HANGS at (15.72, -221.80), the face 48 deg, no hold that way; the game reads move (0.00, 1.00)
+RIVER HANG END 77 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, 0.7 m up, 6.8 s, on his feet; set down on a 42 deg slope, stood; took hold at 0.2 s, (16.68, -220.88), the face 46 deg; steepest face after 48 deg; -0.7 m lower than there
+RIVER HANG END 77 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.5 m up, 2.9 s, on his feet; set down on a 14 deg slope, stood
+RIVER HANG END 77 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.5 m up, 2.9 s, on his feet; set down on a 14 deg slope, stood
+RIVER HANG END 78 ALONG OLD WAY: no hold, past the place, 6.0 m along, 1.0 m up, 4.3 s, on his feet; set down on a 41 deg slope, stood
+RIVER HANG END 78 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 1.0 m up, 4.3 s, on his feet; set down on a 41 deg slope, stood
+RIVER HANG END 78 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.1 m up, 6.8 s, climb '?' out; set down on a 16 deg slope, stood; took hold at 2.2 s, (16.46, -221.44), the face 46 deg; steepest face after 46 deg; 1.2 m lower than there
+RIVER HANG END 78 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.0 m up, 6.7 s, climb '?' out; set down on a 16 deg slope, stood; took hold at 2.2 s, (16.48, -221.43), the face 46 deg; steepest face after 46 deg; 1.1 m lower than there
+RIVER HANG END 79 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.6 m up, 3.9 s, on his feet; set down on a 44 deg slope, stood
+RIVER HANG END 79 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.6 m up, 3.9 s, on his feet; set down on a 44 deg slope, stood
+RIVER HANG END 79 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.5 m up, 2.9 s, on his feet; set down on a 14 deg slope, stood
+RIVER HANG END 79 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.5 m up, 2.9 s, on his feet; set down on a 14 deg slope, stood
+RIVER HANG END 80 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.3 m up, 3.3 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 80 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.3 m up, 3.3 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 80 HALF DOWN WITH THE FIX: took hold, past the place, 6.0 m along, -2.1 m up, 6.7 s, climb '?' out; set down on a 16 deg slope, stood; took hold at 2.2 s, (16.48, -221.43), the face 46 deg; steepest face after 46 deg; 1.1 m lower than there
+RIVER HANG END 80 HALF DOWN OLD WAY: took hold, past the place, 6.0 m along, -2.1 m up, 6.7 s, climb '?' out; set down on a 16 deg slope, stood; took hold at 2.2 s, (16.48, -221.43), the face 46 deg; steepest face after 46 deg; 1.1 m lower than there
+RIVER HANG END 81 ALONG OLD WAY: no hold, past the place, 5.9 m along, -3.9 m up, 5.8 s, on his feet; set down on a 79 deg slope, stood
+RIVER HANG END 81 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -3.5 m up, 5.4 s, on his feet; set down on a 79 deg slope, DID NOT STAND
+RIVER HANG END 81 HALF DOWN WITH THE FIX: no hold, past the place, 5.7 m along, -8.5 m up, 2.8 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 81 HALF DOWN OLD WAY: no hold, past the place, 5.7 m along, -8.5 m up, 2.8 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 82 ALONG OLD WAY: no hold, past the place, 5.9 m along, -6.1 m up, 4.7 s, on his feet; set down on a 53 deg slope, stood
+RIVER HANG END 82 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -6.1 m up, 4.7 s, on his feet; set down on a 53 deg slope, stood
+RIVER HANG END 82 HALF DOWN WITH THE FIX: took hold, HANGS, 2.8 m along, -1.8 m up, 4.5 s, on the free climb (On, too steep for bare hands); set down on a 34 deg slope, stood; took hold at 1.2 s, (19.94, -228.74), the face 54 deg; steepest face after 61 deg; 1.0 m lower than there
+RIVER HANG WALK 82 HALF DOWN WITH THE FIX: (19.5, -228.6) 56 deg, W towards 34: HANGS at (20.20, -228.85), the face 61 deg, too steep for bare hands; the game reads move (0.00, 1.00)
+RIVER HANG KEY 82 HALF DOWN WITH THE FIX left Ctrl: ON HIS FEET, 6.38 m away, fell 6.4 m, hurt 54 of 100, on his feet
+RIVER HANG KEY 82 HALF DOWN WITH THE FIX S, 20 s at most: NOT ON HIS FEET, 1.41 m away, fell 0.0 m, hurt 0 of 100, on the free climb (On, on the wall: 52 deg)
+RIVER HANG VIEW 82 HALF DOWN WITH THE FIX straight up: ON HIS FEET after 14.1 s of W, 0.00 m in the first 5 s, 6.39 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 82 HALF DOWN WITH THE FIX back the way he came: ON HIS FEET after 14.1 s of W, 0.00 m in the first 5 s, 6.39 m in all, fell 0.0 m, hurt 0 of 100, on his feet
+RIVER HANG VIEW 82 straight down: he did not hang again, not tried
+RIVER HANG END 82 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -7.8 m up, 3.3 s, on his feet; set down on a 34 deg slope, stood
+RIVER HANG END 83 ALONG OLD WAY: no hold, past the place, 5.8 m along, -5.3 m up, 4.7 s, on his feet; set down on a 76 deg slope, stood
+RIVER HANG END 83 ALONG WITH THE FIX: no hold, past the place, 5.8 m along, -5.3 m up, 4.6 s, on his feet; set down on a 76 deg slope, stood
+RIVER HANG END 83 HALF DOWN WITH THE FIX: no hold, past the place, 5.7 m along, -8.5 m up, 2.8 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 83 HALF DOWN OLD WAY: no hold, past the place, 5.7 m along, -8.5 m up, 2.8 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 85 ALONG OLD WAY: no hold, past the place, 5.9 m along, -3.0 m up, 6.7 s, on his feet; set down on a 77 deg slope, stood
+RIVER HANG END 85 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -2.5 m up, 6.4 s, on his feet; set down on a 77 deg slope, stood
+RIVER HANG END 85 HALF DOWN WITH THE FIX: no hold, past the place, 5.7 m along, -7.1 m up, 2.9 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 85 HALF DOWN OLD WAY: no hold, past the place, 5.7 m along, -7.1 m up, 2.9 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 86 ALONG OLD WAY: no hold, past the place, 5.9 m along, -5.2 m up, 3.9 s, on his feet; set down on a 49 deg slope, stood
+RIVER HANG END 86 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -5.2 m up, 3.9 s, on his feet; set down on a 49 deg slope, stood
+RIVER HANG END 86 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -6.5 m up, 3.0 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 86 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -6.5 m up, 3.0 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 87 ALONG OLD WAY: no hold, past the place, 5.8 m along, -4.5 m up, 4.3 s, on his feet; set down on a 74 deg slope, DID NOT STAND
+RIVER HANG END 87 ALONG WITH THE FIX: no hold, past the place, 5.8 m along, -4.1 m up, 4.1 s, on his feet; set down on a 74 deg slope, stood
+RIVER HANG END 87 HALF DOWN WITH THE FIX: no hold, past the place, 5.7 m along, -7.1 m up, 2.9 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 87 HALF DOWN OLD WAY: no hold, past the place, 5.7 m along, -7.1 m up, 2.9 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 88 ALONG OLD WAY: no hold, past the place, 5.9 m along, -5.7 m up, 3.6 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 88 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -5.7 m up, 3.5 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 88 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -6.5 m up, 3.0 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 88 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -6.5 m up, 3.0 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 89 ALONG OLD WAY: no hold, past the place, 5.9 m along, -2.3 m up, 9.2 s, on his feet; set down on a 74 deg slope, DID NOT STAND
+RIVER HANG END 89 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -1.7 m up, 9.4 s, on his feet; set down on a 74 deg slope, DID NOT STAND
+RIVER HANG END 89 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -6.1 m up, 2.8 s, on his feet; set down on a 38 deg slope, stood
+RIVER HANG END 89 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -6.1 m up, 2.8 s, on his feet; set down on a 38 deg slope, stood
+RIVER HANG END 90 ALONG OLD WAY: no hold, past the place, 5.9 m along, -4.4 m up, 4.0 s, on his feet; set down on a 44 deg slope, stood
+RIVER HANG END 90 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -4.4 m up, 4.0 s, on his feet; set down on a 44 deg slope, stood
+RIVER HANG END 90 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -5.4 m up, 3.1 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 90 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -5.4 m up, 3.1 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 91 ALONG OLD WAY: no hold, past the place, 5.8 m along, -3.4 m up, 4.5 s, on his feet; set down on a 71 deg slope, DID NOT STAND
+RIVER HANG END 91 ALONG WITH THE FIX: no hold, past the place, 5.8 m along, -3.1 m up, 5.6 s, on his feet; set down on a 71 deg slope, stood
+RIVER HANG END 91 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -6.1 m up, 2.8 s, on his feet; set down on a 38 deg slope, stood
+RIVER HANG END 91 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -6.1 m up, 2.8 s, on his feet; set down on a 38 deg slope, stood
+RIVER HANG END 92 ALONG OLD WAY: no hold, past the place, 6.0 m along, -4.9 m up, 3.6 s, on his feet; set down on a 24 deg slope, stood
+RIVER HANG END 92 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -4.9 m up, 3.6 s, on his feet; set down on a 24 deg slope, stood
+RIVER HANG END 92 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -5.4 m up, 3.1 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 92 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -5.4 m up, 3.1 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 93 ALONG OLD WAY: took hold, 10 s over, 4.4 m along, -0.2 m up, 10.0 s, on the free climb (On, no hold that way); set down on a 31 deg slope, stood; took hold at 0.7 s, (134.66, -79.05), the face 61 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG END 93 ALONG WITH THE FIX: took hold, 10 s over, 4.4 m along, -0.2 m up, 10.0 s, on the free climb (On, no hold that way); set down on a 31 deg slope, stood; took hold at 0.7 s, (134.66, -79.05), the face 61 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG END 93 HALF DOWN WITH THE FIX: took hold, 10 s over, 4.9 m along, -2.3 m up, 10.0 s, on the free climb (On, no hold that way); set down on a 58 deg slope, stood; took hold at 0.7 s, (134.63, -78.86), the face 61 deg; steepest face after 61 deg; 0.4 m lower than there
+RIVER HANG END 93 HALF DOWN OLD WAY: took hold, 10 s over, 4.9 m along, -2.3 m up, 10.0 s, on the free climb (On, no hold that way); set down on a 58 deg slope, stood; took hold at 0.7 s, (134.63, -78.86), the face 61 deg; steepest face after 61 deg; 0.4 m lower than there
+RIVER HANG END 95 ALONG OLD WAY: took hold, past the place, 6.0 m along, -0.3 m up, 9.3 s, on the free climb (On, on the wall: 50 deg); set down on a 56 deg slope, stood; took hold at 1.4 s, (134.65, -78.33), the face 61 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG END 95 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, -0.3 m up, 9.3 s, on the free climb (On, on the wall: 50 deg); set down on a 56 deg slope, stood; took hold at 1.4 s, (134.65, -78.33), the face 61 deg; steepest face after 61 deg; 0.5 m lower than there
+RIVER HANG END 95 HALF DOWN WITH THE FIX: took hold, 10 s over, 4.9 m along, -2.3 m up, 10.0 s, on the free climb (On, no hold that way); set down on a 58 deg slope, stood; took hold at 0.7 s, (134.63, -78.86), the face 61 deg; steepest face after 61 deg; 0.4 m lower than there
+RIVER HANG END 95 HALF DOWN OLD WAY: took hold, 10 s over, 4.9 m along, -2.3 m up, 10.0 s, on the free climb (On, no hold that way); set down on a 58 deg slope, stood; took hold at 0.7 s, (134.63, -78.86), the face 61 deg; steepest face after 61 deg; 0.4 m lower than there
+RIVER HANG END 97 ALONG OLD WAY: took hold, 10 s over, 5.4 m along, 2.1 m up, 10.0 s, on the free climb (On, on the wall: 51 deg); set down on a 9 deg slope, stood; took hold at 1.8 s, (139.53, -86.30), the face 50 deg; steepest face after 56 deg; -1.9 m lower than there
+RIVER HANG END 97 ALONG WITH THE FIX: took hold, 10 s over, 5.4 m along, 2.2 m up, 10.0 s, on the free climb (On, on the wall: 51 deg); set down on a 9 deg slope, stood; took hold at 1.8 s, (139.53, -86.30), the face 50 deg; steepest face after 56 deg; -1.9 m lower than there
+RIVER HANG END 97 HALF DOWN WITH THE FIX: took hold, 10 s over, 5.8 m along, -0.5 m up, 10.0 s, on the free climb (On, on the wall: 60 deg); set down on a 46 deg slope, stood; took hold at 0.0 s, (141.34, -87.67), the face 52 deg; steepest face after 60 deg; 0.5 m lower than there
+RIVER HANG END 97 HALF DOWN OLD WAY: took hold, 10 s over, 5.8 m along, -0.5 m up, 10.0 s, on the free climb (On, on the wall: 60 deg); set down on a 46 deg slope, stood; took hold at 0.0 s, (141.34, -87.67), the face 52 deg; steepest face after 60 deg; 0.5 m lower than there
+RIVER HANG END 98 ALONG OLD WAY: took hold, HANGS, 1.7 m along, -0.4 m up, 5.1 s, on the free climb (On, ice); set down on a 50 deg slope, stood; took hold at 1.9 s, (138.76, -85.71), the face 54 deg; steepest face after 54 deg; 0.6 m lower than there
+RIVER HANG WALK 98 ALONG OLD WAY: (139.5, -86.1) 52 deg, W towards 137: HANGS at (138.75, -85.68), the face 54 deg, ice; the game reads move (0.00, 1.00)
+RIVER HANG END 98 ALONG WITH THE FIX: took hold, 10 s over, 5.7 m along, 0.3 m up, 10.0 s, on the free climb (On, on the wall: 51 deg); set down on a 50 deg slope, stood; took hold at 1.8 s, (138.75, -85.71), the face 55 deg; steepest face after 55 deg; -0.1 m lower than there
+RIVER HANG END 98 HALF DOWN WITH THE FIX: took hold, past the place, 5.7 m along, -2.4 m up, 7.6 s, on his feet; set down on a 54 deg slope, stood; took hold at 0.0 s, (138.85, -83.94), the face 56 deg; steepest face after 59 deg; 2.3 m lower than there
+RIVER HANG END 98 HALF DOWN OLD WAY: took hold, past the place, 5.7 m along, -2.4 m up, 7.6 s, on his feet; set down on a 54 deg slope, stood; took hold at 0.0 s, (138.85, -83.94), the face 56 deg; steepest face after 59 deg; 2.3 m lower than there
+RIVER HANG END 99 ALONG OLD WAY: took hold, HANGS, 3.2 m along, -0.1 m up, 6.3 s, on the free climb (On, too steep for bare hands); set down on a 15 deg slope, stood; took hold at 1.7 s, (139.56, -86.26), the face 50 deg; steepest face after 54 deg; 0.3 m lower than there
+RIVER HANG WALK 99 ALONG OLD WAY: (139.5, -86.1) 52 deg, W towards 336: HANGS at (139.16, -85.41), the face 54 deg, too steep for bare hands; the game reads move (0.00, 1.00)
+RIVER HANG END 99 ALONG WITH THE FIX: took hold, 10 s over, 5.5 m along, 1.6 m up, 10.0 s, on the free climb (On, on the wall: 53 deg); set down on a 15 deg slope, stood; took hold at 1.7 s, (139.55, -86.25), the face 50 deg; steepest face after 57 deg; -1.4 m lower than there
+RIVER HANG END 99 HALF DOWN WITH THE FIX: took hold, 10 s over, 5.8 m along, -0.5 m up, 10.0 s, on the free climb (On, on the wall: 60 deg); set down on a 46 deg slope, stood; took hold at 0.0 s, (141.34, -87.67), the face 52 deg; steepest face after 60 deg; 0.5 m lower than there
+RIVER HANG END 99 HALF DOWN OLD WAY: took hold, 10 s over, 5.8 m along, -0.5 m up, 10.0 s, on the free climb (On, on the wall: 60 deg); set down on a 46 deg slope, stood; took hold at 0.0 s, (141.34, -87.67), the face 52 deg; steepest face after 60 deg; 0.5 m lower than there
+RIVER HANG END 100 ALONG OLD WAY: took hold, HANGS, 1.8 m along, -0.9 m up, 4.5 s, on the free climb (On, loose snow); set down on a 60 deg slope, stood; took hold at 1.2 s, (138.76, -85.34), the face 54 deg; steepest face after 54 deg; 0.6 m lower than there
+RIVER HANG WALK 100 ALONG OLD WAY: (139.5, -86.1) 52 deg, W towards 146: HANGS at (138.88, -85.59), the face 54 deg, loose snow; the game reads move (0.00, 1.00)
+RIVER HANG END 100 ALONG WITH THE FIX: took hold, 10 s over, 6.0 m along, -0.1 m up, 10.0 s, on the free climb (On, on the wall: 53 deg); set down on a 60 deg slope, stood; took hold at 1.2 s, (138.76, -85.35), the face 54 deg; steepest face after 54 deg; -0.1 m lower than there
+RIVER HANG END 100 HALF DOWN WITH THE FIX: took hold, past the place, 5.7 m along, -2.4 m up, 7.6 s, on his feet; set down on a 54 deg slope, stood; took hold at 0.0 s, (138.85, -83.94), the face 56 deg; steepest face after 59 deg; 2.3 m lower than there
+RIVER HANG END 100 HALF DOWN OLD WAY: took hold, past the place, 5.7 m along, -2.4 m up, 7.6 s, on his feet; set down on a 54 deg slope, stood; took hold at 0.0 s, (138.85, -83.94), the face 56 deg; steepest face after 59 deg; 2.3 m lower than there
+RIVER HANG END 101 ALONG OLD WAY: no hold, 10 s over, 3.9 m along, -1.8 m up, 10.0 s, on his feet; set down on a 70 deg slope, stood
+RIVER HANG END 101 ALONG WITH THE FIX: no hold, 10 s over, 3.9 m along, -1.8 m up, 10.0 s, on his feet; set down on a 70 deg slope, stood
+RIVER HANG END 101 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.8 m up, 8.4 s, on his feet; set down on a 3 deg slope, stood
+RIVER HANG END 101 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.8 m up, 8.4 s, on his feet; set down on a 3 deg slope, stood
+RIVER HANG END 102 ALONG OLD WAY: no hold, past the place, 6.0 m along, -1.9 m up, 6.6 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 102 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -1.9 m up, 6.6 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 102 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -3.3 m up, 4.9 s, on his feet; set down on a 51 deg slope, stood
+RIVER HANG END 102 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -3.3 m up, 4.9 s, on his feet; set down on a 51 deg slope, stood
+RIVER HANG END 103 ALONG OLD WAY: no hold, 10 s over, 4.5 m along, -1.8 m up, 10.0 s, on his feet; set down on a 3 deg slope, stood
+RIVER HANG END 103 ALONG WITH THE FIX: no hold, 10 s over, 4.5 m along, -1.8 m up, 10.0 s, on his feet; set down on a 3 deg slope, stood
+RIVER HANG END 103 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.8 m up, 8.4 s, on his feet; set down on a 3 deg slope, stood
+RIVER HANG END 103 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.8 m up, 8.4 s, on his feet; set down on a 3 deg slope, stood
+RIVER HANG END 104 ALONG OLD WAY: no hold, past the place, 6.0 m along, -1.9 m up, 6.5 s, on his feet; set down on a 27 deg slope, stood
+RIVER HANG END 104 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -1.9 m up, 6.5 s, on his feet; set down on a 27 deg slope, stood
+RIVER HANG END 104 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -3.3 m up, 4.9 s, on his feet; set down on a 51 deg slope, stood
+RIVER HANG END 104 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -3.3 m up, 4.9 s, on his feet; set down on a 51 deg slope, stood
+RIVER HANG END 105 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.5 m up, 3.8 s, on his feet; set down on a 14 deg slope, stood
+RIVER HANG END 105 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.5 m up, 3.8 s, on his feet; set down on a 14 deg slope, stood
+RIVER HANG END 105 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.4 m up, 3.1 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 105 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.4 m up, 3.1 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 106 ALONG OLD WAY: no hold, past the place, 6.0 m along, 1.2 m up, 4.6 s, on his feet; set down on a 18 deg slope, stood
+RIVER HANG END 106 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 1.2 m up, 4.6 s, on his feet; set down on a 18 deg slope, stood
+RIVER HANG END 106 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -0.8 m up, 3.1 s, on his feet; set down on a 32 deg slope, stood
+RIVER HANG END 106 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -0.8 m up, 3.1 s, on his feet; set down on a 32 deg slope, stood
+RIVER HANG END 107 ALONG OLD WAY: no hold, past the place, 6.0 m along, -0.1 m up, 3.2 s, on his feet; set down on a 34 deg slope, stood
+RIVER HANG END 107 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -0.1 m up, 3.2 s, on his feet; set down on a 34 deg slope, stood
+RIVER HANG END 107 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.4 m up, 3.1 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 107 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.4 m up, 3.1 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 108 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.7 m up, 3.8 s, on his feet; set down on a 30 deg slope, stood
+RIVER HANG END 108 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.7 m up, 3.8 s, on his feet; set down on a 30 deg slope, stood
+RIVER HANG END 108 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -0.8 m up, 3.1 s, on his feet; set down on a 32 deg slope, stood
+RIVER HANG END 108 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -0.8 m up, 3.1 s, on his feet; set down on a 32 deg slope, stood
+RIVER HANG END 109 ALONG OLD WAY: no hold, past the place, 6.0 m along, 1.4 m up, 4.8 s, on his feet; set down on a 27 deg slope, stood
+RIVER HANG END 109 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 1.4 m up, 4.8 s, on his feet; set down on a 27 deg slope, stood
+RIVER HANG END 109 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -0.9 m up, 3.0 s, on his feet; set down on a 24 deg slope, stood
+RIVER HANG END 109 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -0.9 m up, 3.0 s, on his feet; set down on a 24 deg slope, stood
+RIVER HANG END 110 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.6 m up, 4.0 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 110 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.6 m up, 4.0 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 110 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.5 m up, 2.9 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 110 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.5 m up, 2.9 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 111 ALONG OLD WAY: no hold, past the place, 6.0 m along, 1.0 m up, 4.6 s, on his feet; set down on a 40 deg slope, stood
+RIVER HANG END 111 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 1.0 m up, 4.6 s, on his feet; set down on a 40 deg slope, stood
+RIVER HANG END 111 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -0.9 m up, 3.0 s, on his feet; set down on a 24 deg slope, stood
+RIVER HANG END 111 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -0.9 m up, 3.0 s, on his feet; set down on a 24 deg slope, stood
+RIVER HANG END 112 ALONG OLD WAY: no hold, past the place, 6.0 m along, -0.1 m up, 3.3 s, on his feet; set down on a 44 deg slope, stood
+RIVER HANG END 112 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -0.1 m up, 3.3 s, on his feet; set down on a 44 deg slope, stood
+RIVER HANG END 112 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.5 m up, 2.9 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 112 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.5 m up, 2.9 s, on his feet; set down on a 23 deg slope, stood
+RIVER HANG END 113 ALONG OLD WAY: no hold, past the place, 6.2 m along, -0.8 m up, 8.3 s, on his feet; set down on a 71 deg slope, stood
+RIVER HANG END 113 ALONG WITH THE FIX: no hold, past the place, 6.2 m along, -0.8 m up, 8.3 s, on his feet; set down on a 71 deg slope, stood
+RIVER HANG END 113 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.5 m up, 5.4 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 113 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.5 m up, 5.4 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 114 ALONG OLD WAY: no hold, 10 s over, 3.8 m along, 0.0 m up, 10.0 s, on his feet; set down on a 17 deg slope, stood
+RIVER HANG END 114 ALONG WITH THE FIX: no hold, 10 s over, 3.8 m along, 0.0 m up, 10.0 s, on his feet; set down on a 17 deg slope, stood
+RIVER HANG END 114 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.3 m up, 5.4 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 114 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.3 m up, 5.4 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 115 ALONG OLD WAY: no hold, past the place, 6.0 m along, -0.1 m up, 7.8 s, on his feet; set down on a 37 deg slope, stood
+RIVER HANG END 115 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -0.1 m up, 7.8 s, on his feet; set down on a 37 deg slope, stood
+RIVER HANG END 115 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.5 m up, 5.4 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 115 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.5 m up, 5.4 s, on his feet; set down on a 4 deg slope, stood
+RIVER HANG END 116 ALONG OLD WAY: no hold, 10 s over, 5.7 m along, -0.2 m up, 10.0 s, on his feet; set down on a 65 deg slope, stood
+RIVER HANG END 116 ALONG WITH THE FIX: no hold, 10 s over, 5.7 m along, -0.2 m up, 10.0 s, on his feet; set down on a 65 deg slope, stood
+RIVER HANG END 116 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.3 m up, 5.4 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 116 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.3 m up, 5.4 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 117 ALONG OLD WAY: no hold, 10 s over, 3.8 m along, 0.5 m up, 10.0 s, on his feet; set down on a 6 deg slope, stood
+RIVER HANG END 117 ALONG WITH THE FIX: no hold, 10 s over, 3.8 m along, 0.5 m up, 10.0 s, on his feet; set down on a 6 deg slope, stood
+RIVER HANG END 117 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -0.1 m up, 7.1 s, on his feet; set down on a 26 deg slope, stood
+RIVER HANG END 117 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -0.1 m up, 7.1 s, on his feet; set down on a 26 deg slope, stood
+RIVER HANG END 118 ALONG OLD WAY: no hold, past the place, 6.0 m along, -0.7 m up, 8.4 s, on his feet; set down on a 12 deg slope, stood
+RIVER HANG END 118 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -0.7 m up, 8.4 s, on his feet; set down on a 12 deg slope, stood
+RIVER HANG END 118 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.4 m up, 5.5 s, on his feet; set down on a 19 deg slope, stood
+RIVER HANG END 118 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.4 m up, 5.5 s, on his feet; set down on a 19 deg slope, stood
+RIVER HANG END 119 ALONG OLD WAY: no hold, 10 s over, 4.5 m along, 0.7 m up, 10.0 s, on his feet; set down on a 6 deg slope, stood
+RIVER HANG END 119 ALONG WITH THE FIX: no hold, 10 s over, 4.5 m along, 0.7 m up, 10.0 s, on his feet; set down on a 6 deg slope, stood
+RIVER HANG END 119 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -0.1 m up, 7.1 s, on his feet; set down on a 26 deg slope, stood
+RIVER HANG END 119 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -0.1 m up, 7.1 s, on his feet; set down on a 26 deg slope, stood
+RIVER HANG END 120 ALONG OLD WAY: no hold, past the place, 6.0 m along, -1.0 m up, 6.8 s, on his feet; set down on a 45 deg slope, stood
+RIVER HANG END 120 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -1.0 m up, 6.8 s, on his feet; set down on a 45 deg slope, stood
+RIVER HANG END 120 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.4 m up, 5.5 s, on his feet; set down on a 19 deg slope, stood
+RIVER HANG END 120 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.4 m up, 5.5 s, on his feet; set down on a 19 deg slope, stood
+RIVER HANG END 121 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.3 m up, 3.4 s, on his feet; set down on a 25 deg slope, stood
+RIVER HANG END 121 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.3 m up, 3.4 s, on his feet; set down on a 25 deg slope, stood
+RIVER HANG END 121 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -0.9 m up, 3.0 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 121 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -0.9 m up, 3.0 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 122 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.7 m up, 4.3 s, on his feet; set down on a 7 deg slope, stood
+RIVER HANG END 122 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.7 m up, 4.3 s, on his feet; set down on a 7 deg slope, stood
+RIVER HANG END 122 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -0.9 m up, 2.9 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 122 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -0.9 m up, 2.9 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 123 ALONG OLD WAY: no hold, past the place, 6.0 m along, -0.1 m up, 3.1 s, on his feet; set down on a 35 deg slope, stood
+RIVER HANG END 123 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -0.1 m up, 3.1 s, on his feet; set down on a 35 deg slope, stood
+RIVER HANG END 123 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -0.9 m up, 3.0 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 123 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -0.9 m up, 3.0 s, on his feet; set down on a 21 deg slope, stood
+RIVER HANG END 124 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.3 m up, 3.7 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 124 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.3 m up, 3.7 s, on his feet; set down on a 13 deg slope, stood
+RIVER HANG END 124 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -0.9 m up, 2.9 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 124 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -0.9 m up, 2.9 s, on his feet; set down on a 42 deg slope, stood
+RIVER HANG END 125 ALONG OLD WAY: no hold, past the place, 6.0 m along, 1.3 m up, 5.3 s, on his feet; set down on a 38 deg slope, stood
+RIVER HANG END 125 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 1.3 m up, 5.2 s, on his feet; set down on a 38 deg slope, stood
+RIVER HANG END 125 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.9 m up, 3.3 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 125 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.9 m up, 3.3 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 126 ALONG OLD WAY: took hold, 10 s over, 5.6 m along, 0.0 m up, 10.0 s, on the free climb (On, no hold that way); set down on a 39 deg slope, stood; took hold at 1.2 s, (21.47, -112.62), the face 49 deg; steepest face after 49 deg; 0.3 m lower than there
+RIVER HANG END 126 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, 1.4 m up, 9.3 s, on his feet; set down on a 39 deg slope, stood; took hold at 1.1 s, (21.46, -112.60), the face 49 deg; steepest face after 49 deg; -1.0 m lower than there
+RIVER HANG END 126 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -2.0 m up, 3.2 s, on his feet; set down on a 31 deg slope, stood
+RIVER HANG END 126 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -2.0 m up, 3.2 s, on his feet; set down on a 31 deg slope, stood
+RIVER HANG END 127 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.7 m up, 4.2 s, on his feet; set down on a 44 deg slope, stood
+RIVER HANG END 127 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.7 m up, 4.2 s, on his feet; set down on a 44 deg slope, stood
+RIVER HANG END 127 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -1.9 m up, 3.3 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 127 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -1.9 m up, 3.3 s, on his feet; set down on a 28 deg slope, stood
+RIVER HANG END 128 ALONG OLD WAY: no hold, past the place, 6.0 m along, 0.6 m up, 4.3 s, on his feet; set down on a 48 deg slope, stood
+RIVER HANG END 128 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, 0.6 m up, 4.3 s, on his feet; set down on a 48 deg slope, stood
+RIVER HANG END 128 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -2.0 m up, 3.2 s, on his feet; set down on a 31 deg slope, stood
+RIVER HANG END 128 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -2.0 m up, 3.2 s, on his feet; set down on a 31 deg slope, stood
+RIVER HANG PAIR SUM seed 1, snow put back before every walk, ALONG OLD WAY: 128 walks, took hold in 40, HANGS 9, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 30, off it 89
+RIVER HANG PAIR SUM seed 1, snow put back before every walk, ALONG WITH THE FIX: 128 walks, took hold in 39, HANGS 2, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 33, off it 93
+RIVER HANG PAIR SUM seed 1, snow put back before every walk, HALF DOWN WITH THE FIX: 128 walks, took hold in 43, HANGS 5, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 4, off it 119
+RIVER HANG PAIR SUM seed 1, snow put back before every walk, HALF DOWN OLD WAY: 128 walks, took hold in 44, HANGS 6, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 4, off it 118
+RIVER HANG PAIR SUM seed 1, hangs left with the fix: left Ctrl puts him on his feet in 7 of 7, S in 1 of 7; frames with W not read 0; points of snow put back 79850; dead False

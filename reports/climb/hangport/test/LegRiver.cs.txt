@@ -1,0 +1,556 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using GE.Survival.AnimMix;
+using GE.Survival.CrashWatch;
+using GE.Survival.FireScene;
+using GE.Survival.Loop;
+using GE.Survival.Loop.EditorTools;
+using GE.Survival.One;
+using GE.Survival.Terrain;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Object = UnityEngine.Object;
+
+namespace GE.Survival.LegRiver
+{
+    // The director, 26 Dec: "I played in the siege test world and found the leg shoot up. I dont think i have the climbing gear on. I was walking down the river."
+    // The sleeper world, bare hands, by keys: his own way of 24 Dec from the play log (seed 1), then the river's middle, both banks, and across them.
+    // Every frame: how far each foot, toe and knee moves against his hips (turned with him), and a toe up by his hips.
+    // It needs nothing of the HUD's folder, so it runs on the build he played too.
+    // Env: RIVER_SEED, RIVER_TO (the folder), RIVER_ONLY (path | line).
+    public static partial class LegRiver
+    {
+        // a frame's move that is a fault, m (the Lead: 30 cm)
+        const float Jump = 0.30f;
+        // a toe this near under his hips, or over them, m
+        const float High = -0.2f;
+
+        // his way, a point every 10 s of the play (2026-12-24_20-11-53): out along the river, and home down it
+        static readonly float[] hisOut = { 6.6f, -129.2f, 18.7f, -121.3f, 37.8f, -111.8f, 65.3f, -103.3f, 92.6f, -95.6f, 111.1f, -82.2f, 131f, -63.2f, 138.6f, -49.2f, 151.3f, -37.6f, 155.3f, -21f, 166.1f, -9.6f, 177.1f, 10.9f, 195.2f, 30f, 207.1f, 43.5f, 218.9f, 53.6f, 225.8f, 63.7f, 236.6f, 88.8f, 241.7f, 101.8f, 248.4f, 115.6f, 262.4f, 138.3f, 279.6f, 156.8f, 285f, 169.5f };
+        static readonly float[] hisHome = { 295.9f, 204.6f, 287.5f, 186.6f, 284f, 172.6f, 279.5f, 161.1f, 279.7f, 140f, 266.6f, 130.4f, 277.4f, 105f, 255.9f, 93.3f, 238.4f, 95.3f, 214.6f, 91f, 206.9f, 94.7f, 188.5f, 88.8f, 176.5f, 74.5f, 160.7f, 74.4f, 141.9f, 70.5f, 120.4f, 70.9f, 98.6f, 76.1f, 75.9f, 80.2f, 61.4f, 73.9f, 50.4f, 64.5f, 39.3f, 52.9f, 25.3f, 29.4f, 23f, 18.9f, 22.6f, 12.2f, 22.1f, 5.2f, 19.9f, -5.2f, 14.4f, -30.9f, 14.5f, -38.2f, 13f, -45.2f, 11.5f, -52.1f, 11.4f, -59f, 9.9f, -65.9f, 10.5f, -72.3f, 8.5f, -78.1f, 10f, -84.6f, 9.1f, -90.2f, 7.2f, -96.2f, 0.7f, -97.7f, -2.5f, -117.9f };
+
+        static readonly StringBuilder log = new StringBuilder();
+        static readonly List<string> errors = new List<string>();
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>();
+        static string to;
+        static double t0;
+        static int seed;
+        static OneRig O;
+        static ColdBody Cold;
+        static MixClimber Climb;
+        static FreeClimber Free;
+        static ValleyMap V;
+        static Camera cam;
+        static bool dead;
+        static int jumps, highs, holds, strips;
+        static readonly List<(float Much, string Say)> worst = new List<(float, string)>();
+
+        public static void Run()
+        {
+            EditorSceneManager.OpenScene(SleeperStart.LoopScene);
+            SleeperStart.Set(true);
+            if (!int.TryParse(Environment.GetEnvironmentVariable("RIVER_SEED"), out seed)) seed = 1;
+            AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset").seed = seed;
+            Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
+            to = Path.GetFullPath(Application.dataPath + "/../../reports/climb/river/") + (Environment.GetEnvironmentVariable("RIVER_TO") ?? "try") + "/";
+            Directory.CreateDirectory(to);
+            t0 = EditorApplication.timeSinceStartup;
+            Forced();
+            jobs.Push(All());
+            Application.logMessageReceived += OnLog;
+            EditorApplication.update += Tick;
+            PlayModeWindow.SetViewType(PlayModeWindow.PlayModeViewTypes.GameView);
+            PlayModeWindow.SetCustomRenderingResolution(960, 540, "river 960x540");
+        }
+
+        static void Log(string s)
+        {
+            log.AppendLine(s);
+            Debug.Log("RIVER " + s);
+        }
+        static void OnLog(string msg, string stack, LogType type)
+        {
+            if (type != LogType.Log && type != LogType.Warning) errors.Add(msg);
+        }
+        static void Tick()
+        {
+            int code = -1;
+            try
+            {
+                GateInput.Tick();
+                if (EditorApplication.timeSinceStartup - t0 > 13000) throw new Exception("timeout");
+                while (jobs.Count > 0)
+                {
+                    var top = jobs.Peek();
+                    if (!top.MoveNext()) jobs.Pop();
+                    else if (top.Current is IEnumerator inner) jobs.Push(inner);
+                    else break;
+                }
+                if (jobs.Count == 0) code = 0;
+            }
+            catch (Exception e)
+            {
+                Log("EXCEPTION " + e);
+                code = 1;
+            }
+            if (code < 0) return;
+            EditorApplication.update -= Tick;
+            Application.logMessageReceived -= OnLog;
+            Log($"SEED {seed}: frames with a foot, toe or knee over {Jump * 100f:0} cm: {jumps}; times a toe was up by his hips: {highs}; holds of a slope: {holds}; errors {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
+            foreach (var w in worst.OrderByDescending(q => q.Much).Take(12)) Log($"   WORST {w.Much * 100f:0} cm: {w.Say}");
+            File.WriteAllText(to + "river.txt", log.ToString());
+            EditorApplication.Exit(code);
+        }
+        // the black of the first start: his keys are dead until it lifts, and it lifts only while he is left at his place by the fire
+        static IEnumerator Awake()
+        {
+            var pi = typeof(CrashWatchRig).Assembly.GetTypes().Select(q => q.GetProperty("KeysDead", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)).FirstOrDefault(q => q != null);
+            if (pi == null)
+            {
+                Log("KEYS: this build has no dead keys at the start");
+                yield break;
+            }
+            double from = EditorApplication.timeSinceStartup;
+            int live = 0;
+            while (live < 60)
+            {
+                live = (bool)pi.GetValue(null) ? 0 : live + 1;
+                if (EditorApplication.timeSinceStartup - from > 600) throw new Exception("his keys are still dead after 600 s: no walk was made");
+                Keep();
+                yield return null;
+            }
+            Log($"KEYS: live after {EditorApplication.timeSinceStartup - from:0} s, he was not moved before that");
+        }
+        static IEnumerator Frames(int n)
+        {
+            for (int i = 0; i < n; i++) yield return null;
+        }
+        static void Keep()
+        {
+            // the held keys go out again every frame: GateInput sends them only on a change, so a focus change could lose one
+            GateInput.At(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+            Trace();
+            if (!Cold) return;
+            Cold.Warmth = Mathf.Max(Cold.Warmth, 70f);
+            Cold.Health = Mathf.Max(Cold.Health, 85f);
+        }
+
+        static readonly bool tracing = Environment.GetEnvironmentVariable("NAMED_TRACE") == "1";
+        static object Inner(string f) => typeof(FreeClimber).GetField(f, BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(Free);
+        static void Trace()
+        {
+            if (!tracing || !Free || !Free.OnWall || Time.frameCount % 12 != 0) return;
+            float turn = Mathf.DeltaAngle((float)Inner("yaw"), O.Valley.Camera.Yaw);
+            Log($"NAMED TRACE f {Time.frameCount} P {Free.P.ToString("0.00")} face {Free.FaceDeg:0.0} view off {turn:0} W {O.Valley.Player.Move.y:0.0} dropped {Inner("dropped")} side shut {Inner("sideShut")} up shut {Inner("upShut")} upT {Inner("upT"):0.00}, {Free.Now}, {Free.Note}");
+        }
+
+        // forced for a comparison: RIVER_RIFLE=1 the rifle in his hands from the start, RIVER_PASS=0 the climb as it was before CLIMB-LEG-1
+        static void Forced()
+        {
+            if (Environment.GetEnvironmentVariable("RIVER_RIFLE") == "1") Set(typeof(CrashWatchPatrol), "ProbeRifleInHand", true);
+            if (Environment.GetEnvironmentVariable("RIVER_PASS") == "0") Set(typeof(LedgeFind), "PassOn", false);
+        }
+        static void Set(Type t, string f, bool on)
+        {
+            var fi = t.GetField(f, BindingFlags.Static | BindingFlags.Public);
+            if (fi == null) throw new Exception("no " + t.Name + "." + f + " in this build");
+            fi.SetValue(null, on);
+        }
+
+        static IEnumerator All()
+        {
+            EditorApplication.isPlaying = true;
+            while (!EditorApplication.isPlaying) yield return null;
+            Forced();
+            yield return Frames(5);
+            while (true)
+            {
+                O = Object.FindAnyObjectByType<OneRig>();
+                Cold = Object.FindAnyObjectByType<ColdBody>();
+                if (O && O.Ready && Cold && WorldPlayer.I && CrashWatchRig.I && CrashWatchRig.I.CrashLaid && CrashWatchSleepers.Made.Count > 0) break;
+                yield return null;
+            }
+            TerrainOne.DebugHud = false;
+            GateInput.Begin();
+            double go = EditorApplication.timeSinceStartup + 8;
+            while (EditorApplication.timeSinceStartup < go) yield return null;
+            yield return GateInput.Click();
+            yield return Awake();
+            O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f);
+            Climb = WorldPlayer.I.Rig.Climber;
+            Free = WorldPlayer.I.Rig.Free;
+            V = Object.FindAnyObjectByType<TerrainOne>().Gen.Valley;
+            Log($"FORCED: rifle {Environment.GetEnvironmentVariable("RIVER_RIFLE") ?? "as the build has it"}, CLIMB-LEG-1 {Environment.GetEnvironmentVariable("RIVER_PASS") ?? "as the build has it"}; the rifle is out: {!Climb.Mix.RifleStowed && Climb.Mix.RifleOn}");
+            Log($"seed {seed}, gear {Free.Gear}, slopes with bare hands {Free.Able}, unity frame step 1/60");
+            Time.captureFramerate = 60;
+            string only = Environment.GetEnvironmentVariable("RIVER_ONLY");
+            if (only == "bank")
+            {
+                yield return BankPort();
+                Time.captureFramerate = 0;
+                yield break;
+            }
+            if (only == "hangs")
+            {
+                yield return Hangs();
+                Time.captureFramerate = 0;
+                yield break;
+            }
+            if (only == "spots")
+            {
+                yield return Spots();
+                Time.captureFramerate = 0;
+                yield break;
+            }
+            if (only == "mouth")
+            {
+                yield return Mouth();
+                Time.captureFramerate = 0;
+                yield break;
+            }
+            if (only == "named")
+            {
+                yield return Named();
+                Time.captureFramerate = 0;
+                yield break;
+            }
+            if (only == "passes")
+            {
+                yield return Passes();
+                Time.captureFramerate = 0;
+                yield break;
+            }
+            if (only == "gear")
+            {
+                yield return GearClimb();
+                Time.captureFramerate = 0;
+                yield break;
+            }
+            if (only == "up")
+            {
+                yield return UpSlopes();
+                Time.captureFramerate = 0;
+                yield break;
+            }
+            if (only == "office")
+            {
+                yield return OfficePlace();
+                Time.captureFramerate = 0;
+                yield break;
+            }
+            if (only == "hull")
+            {
+                yield return Hull();
+                Time.captureFramerate = 0;
+                yield break;
+            }
+            if (only != "line" && seed == 1)
+            {
+                yield return Walk("his way out", Points(hisOut), 0);
+                if (!dead && only != "out") yield return Walk("his way home", Points(hisHome), 0);
+                if (!dead && only != "out") yield return Walk("his way home, Shift held", Points(hisHome), 1);
+            }
+            if (only != "path" && only != "out" && !dead) yield return Line();
+            Time.captureFramerate = 0;
+        }
+        static List<Vector2> Points(float[] a) => Enumerable.Range(0, a.Length / 2).Select(i => new Vector2(a[i * 2], a[i * 2 + 1])).ToList();
+
+        // the river's own line, the stretch that comes nearest his start: 160 m each way of that point
+        static IEnumerator Line()
+        {
+            var start = O.Valley.Player.transform.position;
+            var me = new Vector2(start.x, start.z);
+            int near = -1;
+            float best = 1e9f;
+            for (int k = 0; k < V.RiverPoints; k++)
+            {
+                if (!V.RiverWetAt(k)) continue;
+                float d = (V.RiverWorld(k) - me).magnitude;
+                if (d >= best) continue;
+                best = d;
+                near = k;
+            }
+            if (near < 0)
+            {
+                Log("no river on this seed");
+                yield break;
+            }
+            int a = near, b = near;
+            float la = 0f, lb = 0f;
+            while (a > 0 && !V.RiverBreak(a - 1) && la < 100f) la += (V.RiverWorld(a) - V.RiverWorld(--a)).magnitude;
+            while (b < V.RiverPoints - 1 && !V.RiverBreak(b) && lb < 100f) lb += (V.RiverWorld(b) - V.RiverWorld(++b)).magnitude;
+            float half = V.RiverHalfWidthAt(near);
+            Log($"the river: nearest point {V.RiverWorld(near):0.0}, {best:0} m from his start, {la + lb:0} m of it walked, half width {half:0.0} m (ice to {V.RiverWetReachAt(near):0.0} m), kind {V.RiverKindAt(near)}, level {V.RiverLevelAt(a):0.0} to {V.RiverLevelAt(b):0.0} m");
+            // which way is down it
+            bool flip = V.RiverLevelAt(a) < V.RiverLevelAt(b);
+            foreach (var (name, side, wave) in new[] { ("down its middle", 0f, 0f), ("down its left foot of the bank", -1f, 0f), ("down its right foot of the bank", 1f, 0f), ("down its left bank", -2f, 0f), ("down its right bank", 2f, 0f), ("down it, across from bank to bank", 0f, 1f) })
+            {
+                if (dead) yield break;
+                if (Environment.GetEnvironmentVariable("RIVER_ONLY") == "ledge" && name != "down its left foot of the bank") continue;
+                var l = new List<Vector2>();
+                float gone = 0f, next = 0f;
+                for (int i = 0; i <= b - a; i++)
+                {
+                    int k = flip ? b - i : a + i;
+                    int o = Mathf.Clamp(flip ? k - 1 : k + 1, a, b);
+                    if (o == k) break;
+                    var p = V.RiverWorld(k);
+                    var on = V.RiverWorld(o) - p;
+                    if (gone >= next)
+                    {
+                        var left = new Vector2(-on.y, on.x).normalized;
+                        float s = wave > 0f ? (l.Count % 2 == 0 ? -wave : wave) : -side;
+                        float reach = V.RiverWetReachAt(k);
+                        // 1 is the foot of the bank, 2 is 5 m up it, across goes 12 m past the ice on both sides
+                        float off = wave > 0f ? Mathf.Sign(s) * (reach + 12f) : Mathf.Sign(s) * (Mathf.Abs(s) > 1.5f ? reach + 5f : reach);
+                        l.Add(p + left * (s == 0f ? 0f : off));
+                        next = gone + (wave > 0f ? 12f : 5f);
+                    }
+                    gone += on.magnitude;
+                }
+                yield return Walk(name, l, 0);
+            }
+        }
+
+        static object Val(string f)
+        {
+            var fi = typeof(MixBody).GetField(f, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            return fi != null ? fi.GetValue(Climb.Mix) : "?";
+        }
+        static string Feet() => string.Join(", ", new[] { "footUpL", "footUpR", "footOutL", "footOutR", "feetW", "hip", "landLift", "floorHip", "limbFeet", "limbFeetW" }.Select(f => $"{f} {(Val(f) is Vector3 q ? q.ToString("0.00") : Val(f) is float x ? x.ToString("0.00") : Val(f))}"));
+        static string Doing()
+        {
+            var m = Climb.Mix;
+            if (Free.OnWall) return $"on the free climb ({Free.Now}, {Free.Note})";
+            if (m.Climbing || m.ClimbExiting) return $"climb '{(m.ClimbNow != null ? m.ClimbNow.name : "?")}'{(m.ClimbExiting ? " out" : "")}";
+            return O.Valley.Player.Grounded ? "on his feet" : "in the air";
+        }
+        static float Top(float x, float z) => O.Valley.Ground.SurfaceHeight(x, z);
+        static float Slope(Vector3 p)
+        {
+            const float d = 0.3f;
+            return Mathf.Atan(new Vector2(Top(p.x + d, p.z) - Top(p.x - d, p.z), Top(p.x, p.z + d) - Top(p.x, p.z - d)).magnitude / (2f * d)) * Mathf.Rad2Deg;
+        }
+        static string Water(Vector3 p)
+        {
+            float near = 1e9f;
+            int at = 0;
+            for (int k = 0; k < V.RiverPoints; k++)
+            {
+                float d = (V.RiverWorld(k) - new Vector2(p.x, p.z)).sqrMagnitude;
+                if (d >= near) continue;
+                near = d;
+                at = k;
+            }
+            return $"{Mathf.Sqrt(near):0.0} m from the river's middle (half width {V.RiverHalfWidthAt(at):0.0}, kind {V.RiverKindAt(at)})";
+        }
+
+        // gait: 0 walks, 1 Shift held
+        static IEnumerator Walk(string name, List<Vector2> way, int gait)
+        {
+            if (way.Count < 2) yield break;
+            var him = O.Valley.Player;
+            var an = Climb.Mix.Anim;
+            var hip = an.GetBoneTransform(HumanBodyBones.Hips);
+            var bones = new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightToes, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg }.Select(q => an.GetBoneTransform(q)).ToArray();
+            string[] says = { "left foot", "right foot", "left toe", "right toe", "left knee", "right knee" };
+            var was = new Vector3[6];
+            var wasW = new Vector3[6];
+            float Bearing(Vector2 t) => Mathf.Atan2(t.x - him.transform.position.x, t.y - him.transform.position.z) * Mathf.Rad2Deg;
+            IEnumerator Put(Vector2 p, Vector2 on)
+            {
+                GateInput.Hold(Key.W, false);
+                float y = Mathf.Atan2(on.x - p.x, on.y - p.y) * Mathf.Rad2Deg;
+                O.Move.Place(new Vector3(p.x, Top(p.x, p.y), p.y), y);
+                O.Valley.Camera.ResetView(y);
+                yield return Frames(90);
+                O.Move.Place(new Vector3(p.x, Top(p.x, p.y), p.y), y);
+                yield return Frames(40);
+                GateInput.Hold(Key.W, true);
+                yield return Frames(2);
+            }
+            yield return Put(way[0], way[1]);
+            if (gait == 1) GateInput.Hold(Key.LeftShift, true);
+            int at = 1, frames = 0, put = 0, j0 = jumps, h0 = highs, g0 = holds, skip = 2, highFor = 0, stripLeft = 0, still = 0;
+            float most = 0f, topMost = -9f, metres = 0f;
+            string mostAt = "", topAt = "", stripName = "";
+            bool on_ = false;
+            var last = him.transform.position;
+            var mark = last;
+            var ring = new List<Texture2D>();
+            var trail = new Queue<string>();
+            while (at < way.Count && frames < 60 * 400)
+            {
+                float view = Bearing(way[at]);
+                O.Valley.Camera.Yaw = Mathf.MoveTowardsAngle(O.Valley.Camera.Yaw, view, 4f);
+                yield return null;
+                if (!him || Cold.Dying)
+                {
+                    dead = true;
+                    Log($"{name}: HE DIED at {last:0.0}");
+                    yield break;
+                }
+                Keep();
+                frames++;
+                var p = him.transform.position;
+                metres += new Vector2(p.x - last.x, p.z - last.z).magnitude;
+                last = p;
+                if (new Vector2(p.x - way[at].x, p.z - way[at].y).magnitude < 1.2f) at++;
+                var turn = Quaternion.Inverse(Quaternion.Euler(0f, him.transform.eulerAngles.y, 0f));
+                string doing = Doing();
+                float big = 0f;
+                int which = 0;
+                for (int i = 0; i < 6; i++)
+                {
+                    var q = turn * (bones[i].position - hip.position);
+                    // the smaller of the two: against his facing and in the world. A climb turns him round in one frame while the drawn body stays; that is no leg moving
+                    var w = bones[i].position - hip.position;
+                    float d = Mathf.Min((q - was[i]).magnitude, (w - wasW[i]).magnitude);
+                    was[i] = q;
+                    wasW[i] = w;
+                    if (d <= big) continue;
+                    big = d;
+                    which = i;
+                }
+                float up = Mathf.Max(bones[2].position.y, bones[3].position.y) - hip.position.y;
+                trail.Enqueue($"{frames / 60f:0.00} s {doing}: L {bones[2].position.y - hip.position.y:0.00} R {bones[3].position.y - hip.position.y:0.00} knees {bones[4].position.y - hip.position.y:0.00} {bones[5].position.y - hip.position.y:0.00}, most {big * 100f:0} cm {says[which]}");
+                while (trail.Count > 8) trail.Dequeue();
+                if (Free.OnWall && !on_)
+                {
+                    holds++;
+                    if (holds < 80) Log($"HOLD {name} at {p:0.0}: the face {Free.FaceDeg:0} deg, the snow {Slope(p):0} deg, {Water(p)}, {Free.Note}");
+                }
+                on_ = Free.OnWall;
+                if (skip > 0)
+                {
+                    skip--;
+                    continue;
+                }
+                string where = $"{name}, {frames / 60f:0.0} s, {p:0.00}, {doing}, the snow {Slope(p):0} deg, {him.Speed:0.0} m/s, {Water(p)}";
+                bool newHigh = false;
+                highFor = up > High ? highFor + 1 : 0;
+                if (highFor == 3)
+                {
+                    highs++;
+                    newHigh = true;
+                }
+                if (up > topMost)
+                {
+                    topMost = up;
+                    topAt = where;
+                }
+                if (big > most)
+                {
+                    most = big;
+                    mostAt = says[which] + ", " + where;
+                }
+                bool jump = big > Jump;
+                if (jump)
+                {
+                    jumps++;
+                    worst.Add((big, says[which] + ", " + where));
+                }
+                if ((jump && jumps < 60) || (newHigh && highs < 60))
+                {
+                    Log($"{(jump ? $"JUMP {big * 100f:0} cm {says[which]}" : $"UP a toe {up:0.00} m from his hips")}: {where}");
+                    Log($"      {Feet()}");
+                    Log($"      before it: {string.Join(" | ", trail)}");
+                    if (stripLeft == 0 && strips < 14)
+                    {
+                        strips++;
+                        stripLeft = 6;
+                        stripName = $"{strips:00}_{(jump ? $"jump{big * 100f:0}" : $"up{up * 100f:0}")}_{string.Concat(name.Select(c => char.IsLetter(c) ? c : '_'))}";
+                        ring.Add(Film(hip.position, him.transform.forward));
+                    }
+                }
+                if (frames % 5 == 0)
+                {
+                    ring.Add(Film(hip.position, him.transform.forward));
+                    if (stripLeft > 0 && --stripLeft == 0)
+                    {
+                        Strip(ring, to + stripName + ".png");
+                        ring.Clear();
+                    }
+                    while (stripLeft == 0 && ring.Count > 9)
+                    {
+                        Object.Destroy(ring[0]);
+                        ring.RemoveAt(0);
+                    }
+                }
+                still++;
+                if ((p - mark).magnitude > 0.5f)
+                {
+                    mark = p;
+                    still = 0;
+                }
+                if (still < 240) continue;
+                put++;
+                Log($"{name}: stuck at {p:0.0} ({doing}, move {him.Move}), put on at the next point");
+                if (Free.OnWall) yield return GateInput.Tap(Key.LeftCtrl);
+                at = Mathf.Min(at + 1, way.Count);
+                if (at >= way.Count) break;
+                yield return Put(way[at - 1], way[at]);
+                mark = last = him.transform.position;
+                still = 0;
+                skip = 2;
+                highFor = 0;
+            }
+            GateInput.Hold(Key.W, false);
+            GateInput.Hold(Key.LeftShift, false);
+            foreach (var t in ring) Object.Destroy(t);
+            Log($"WALK {name}: {metres:0} m in {frames / 60f:0} s, reached {at} of {way.Count} points, put on {put} times; over {Jump * 100f:0} cm: {jumps - j0} frames; toe up: {highs - h0} times; holds {holds - g0}");
+            Log($"      most in a frame {most * 100f:0} cm: {mostAt}");
+            Log($"      highest toe {topMost:0.00} m from his hips: {topAt}");
+            yield return Frames(20);
+        }
+
+        static Texture2D Film(Vector3 mid, Vector3 on)
+        {
+            if (!cam)
+            {
+                cam = new GameObject("river cam").AddComponent<Camera>();
+                cam.enabled = false;
+                cam.fieldOfView = 40f;
+                cam.nearClipPlane = 0.05f;
+            }
+            on.y = 0f;
+            var side = Vector3.Cross(Vector3.up, on.normalized);
+            float right = Physics.Raycast(mid + side * 0.6f, side, out var a, 2.6f, ~0, QueryTriggerInteraction.Ignore) ? a.distance : 2.6f;
+            float left = Physics.Raycast(mid - side * 0.6f, -side, out var b, 2.6f, ~0, QueryTriggerInteraction.Ignore) ? b.distance : 2.6f;
+            cam.transform.position = (right >= left ? mid + side * (0.5f + right) : mid - side * (0.5f + left)) + Vector3.up * 0.3f;
+            cam.transform.LookAt(mid);
+            var rt = RenderTexture.GetTemporary(300, 340, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+            cam.targetTexture = null;
+            var was = RenderTexture.active;
+            RenderTexture.active = rt;
+            var t = new Texture2D(300, 340, TextureFormat.RGB24, false);
+            t.ReadPixels(new Rect(0, 0, 300, 340), 0, 0);
+            t.Apply();
+            RenderTexture.active = was;
+            RenderTexture.ReleaseTemporary(rt);
+            return t;
+        }
+        static void Strip(List<Texture2D> shots, string file)
+        {
+            int down = (shots.Count + 7) / 8;
+            var all = new Texture2D(8 * 300, down * 340, TextureFormat.RGB24, false);
+            for (int i = 0; i < shots.Count; i++)
+            {
+                all.SetPixels(i % 8 * 300, (down - 1 - i / 8) * 340, 300, 340, shots[i].GetPixels());
+                Object.Destroy(shots[i]);
+            }
+            all.Apply();
+            File.WriteAllBytes(file, all.EncodeToPNG());
+            Object.Destroy(all);
+        }
+    }
+}

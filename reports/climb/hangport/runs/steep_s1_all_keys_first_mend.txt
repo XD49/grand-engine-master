@@ -1,0 +1,91 @@
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+HANGS seed 1: the nearest sleeper is at (28, 230), 361 m from the start; 96 ways along slopes within 25 m of the straight way, 28 of them walked
+HANGS the list is the saved one: C:/Users/User/AppData/Local/Temp/claude/s/916411075309/scratchpad/keep/hanglist_s1.txt
+HANG FORCED: a fall never kills him in this run; the hurt written here is what the game's own rule gives; from place 999 of 128
+HANG WAY seed 1, line 0 m, to the sleeper: stands still on the ground 192 m along at (19.32, 61.74), on his feet
+HANG WAY SUM seed 1, line 0 m, to the sleeper: 341 of 341 m, took hold 1 times, 23 s on walls, HANGS 0, stood still on the ground 1, set down again 1 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG WAY seed 1, line 0 m, back: stands still on the ground 166 m along at (17.72, 44.28), on his feet
+HANG WAY SUM seed 1, line 0 m, back: 341 of 341 m, took hold 1 times, 22 s on walls, HANGS 0, stood still on the ground 1, set down again 1 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG WAY seed 1, line 10 m, to the sleeper: stands still on the ground 188 m along at (25.66, 56.99), on his feet
+HANG WAY SUM seed 1, line 10 m, to the sleeper: 341 of 341 m, took hold 1 times, 16 s on walls, HANGS 0, stood still on the ground 1, set down again 1 times; deepest fall 4.0 m, hurt in all 30; deepest tumble 0.0 m, hurt in all 0
+HANG WAY seed 1, line 10 m, back: stands still on the ground 168 m along at (24.69, 42.43), on his feet
+HANG WAY SUM seed 1, line 10 m, back: 341 of 341 m, took hold 1 times, 15 s on walls, HANGS 0, stood still on the ground 1, set down again 1 times; deepest fall 4.6 m, hurt in all 36; deepest tumble 0.0 m, hurt in all 0
+HANG WAY seed 1, line -10 m, to the sleeper: stands still on the ground 44 m along at (2.91, -85.25), on his feet
+HANG WAY SUM seed 1, line -10 m, to the sleeper: 341 of 341 m, took hold 1 times, 28 s on walls, HANGS 0, stood still on the ground 1, set down again 1 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG WAY seed 1, line -10 m, back: stands still on the ground 301 m along at (-0.46, -89.55), on his feet
+HANG WAY seed 1, line -10 m, back: stands still on the ground 337 m along at (-4.26, -125.68), on his feet
+HANG WAY SUM seed 1, line -10 m, back: 341 of 341 m, took hold 1 times, 27 s on walls, HANGS 0, stood still on the ground 2, set down again 2 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG END 43 ALONG OLD WAY: no hold, past the place, 6.0 m along, -10.9 m up, 3.1 s, on his feet; set down on a 36 deg slope, stood
+HANG END 43 ALONG WITH THE FIX: no hold, past the place, 6.0 m along, -10.9 m up, 3.1 s, on his feet; set down on a 36 deg slope, stood
+HANG END 43 HALF DOWN WITH THE FIX: took hold, HANGS, 3.1 m along, -1.8 m up, 7.4 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 25 deg slope, stood; took hold at 1.4 s, (19.98, -163.73), the face 53 deg; steepest face after 61 deg; 0.9 m lower than there
+HANG WALK 43 HALF DOWN WITH THE FIX: (19.5, -164.1) 50 deg, W towards 130: HANGS at (20.37, -163.72), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG KEY 43 HALF DOWN WITH THE FIX left Ctrl: ON HIS FEET, 10.55 m away, fell 10.2 m, hurt 92 of 100, tumbled 0.0 m, hurt 0 of 100, 10.2 m lower, on his feet
+HANG KEY 43 S: he did not hang again, not tried
+HANG VIEW 43 straight up: he did not hang again, not tried
+HANG VIEW 43 back the way he came: he did not hang again, not tried
+HANG VIEW 43 straight down: he did not hang again, not tried
+HANG VIEW 43 W HELD, VIEW NOT TURNED: he did not hang again, not tried
+HANG VIEW 43 NO KEY, 60 s: he did not hang again, not tried
+HANG END 43 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -12.0 m up, 3.2 s, on his feet; set down on a 25 deg slope, stood
+HANG END 74 ALONG OLD WAY: took hold, past the place, 6.0 m along, 1.5 m up, 9.3 s, on his feet; set down on a 43 deg slope, stood; took hold at 0.2 s, (17.78, -218.97), the face 45 deg; steepest face after 90 deg; -1.4 m lower than there
+HANG END 74 ALONG WITH THE FIX: took hold, past the place, 6.0 m along, 1.5 m up, 9.3 s, on his feet; set down on a 43 deg slope, stood; took hold at 0.2 s, (17.78, -218.96), the face 45 deg; steepest face after 90 deg; -1.4 m lower than there
+HANG END 74 HALF DOWN WITH THE FIX: took hold, HANGS, 5.7 m along, -2.0 m up, 8.6 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 13 deg slope, stood; took hold at 1.9 s, (19.35, -215.31), the face 44 deg; steepest face after 61 deg; 0.8 m lower than there
+HANG WALK 74 HALF DOWN WITH THE FIX: (18.0, -216.6) 53 deg, W towards 43: HANGS at (19.86, -213.95), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG KEY 74 HALF DOWN WITH THE FIX left Ctrl: ON HIS FEET, 11.80 m away, fell 11.9 m, hurt 109 of 100, tumbled 0.0 m, hurt 0 of 100, 11.5 m lower, on his feet
+HANG KEY 74 HALF DOWN WITH THE FIX S, 20 s at most: NOT ON HIS FEET, 1.99 m away, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, -0.9 m lower, on the free climb (On, on the wall: 48 deg)
+HANG VIEW 74 HALF DOWN WITH THE FIX straight up: NOT ON HIS FEET after 20.0 s (26.7 s from taking hold), stamina 99 at the hang, lowest 53.8, on the wall at the end True, 0.96 m in the first 5 s, 2.08 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, -0.8 m lower, on the free climb (On, on the wall: 60 deg)
+HANG VIEW 74 HALF DOWN WITH THE FIX back the way he came: ON HIS FEET after 3.1 s (9.7 s from taking hold), stamina 99 at the hang, lowest 96.8, on the wall at the end False, 0.00 m in the first 5 s, 2.66 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, -2.2 m lower, on his feet
+HANG VIEW 74 HALF DOWN WITH THE FIX straight down: NOT ON HIS FEET after 20.0 s (26.7 s from taking hold), stamina 99 at the hang, lowest 84.1, on the wall at the end True, 0.30 m in the first 5 s, 1.27 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, 0.5 m lower, on the free climb (On, on the wall: 60 deg)
+HANG VIEW 74 HALF DOWN WITH THE FIX W HELD, VIEW NOT TURNED: NOT ON HIS FEET after 60.0 s (66.7 s from taking hold), stamina 98 at the hang, lowest 54.4, on the wall at the end True, 0.89 m in the first 5 s, 2.14 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, -0.9 m lower, on the free climb (On, on the wall: 60 deg)
+HANG VIEW 74 HALF DOWN WITH THE FIX NO KEY, 60 s: NOT ON HIS FEET after 60.0 s (66.7 s from taking hold), stamina 99 at the hang, lowest 99.0, on the wall at the end True, 0.00 m in the first 5 s, 0.00 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, 0.0 m lower, on the free climb (On, on the wall: 60 deg)
+HANG END 74 HALF DOWN OLD WAY: took hold, HANGS, 5.7 m along, -2.0 m up, 8.9 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 13 deg slope, stood; took hold at 2.3 s, (19.28, -215.39), the face 45 deg; steepest face after 60 deg; 0.9 m lower than there
+HANG WALK 74 HALF DOWN OLD WAY: (18.0, -216.6) 53 deg, W towards 43: HANGS at (19.84, -213.99), the face 60 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG END 82 ALONG OLD WAY: no hold, past the place, 5.9 m along, -6.0 m up, 7.9 s, on his feet; set down on a 53 deg slope, stood
+HANG END 82 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -6.0 m up, 6.6 s, on his feet; set down on a 53 deg slope, stood
+HANG END 82 HALF DOWN WITH THE FIX: took hold, HANGS, 2.3 m along, -2.1 m up, 4.5 s, on the free climb (On, too steep for bare hands); set down on a 32 deg slope, stood; took hold at 1.2 s, (19.97, -229.59), the face 54 deg; steepest face after 61 deg; 0.9 m lower than there
+HANG WALK 82 HALF DOWN WITH THE FIX: (19.5, -228.6) 56 deg, W towards 34: HANGS at (20.22, -229.69), the face 61 deg, too steep for bare hands; the game reads move (0.00, 1.00)
+HANG KEY 82 HALF DOWN WITH THE FIX left Ctrl: ON HIS FEET, 6.14 m away, fell 6.2 m, hurt 26 of 100, tumbled 0.0 m, hurt 0 of 100, 5.8 m lower, on his feet
+HANG KEY 82 HALF DOWN WITH THE FIX S, 20 s at most: NOT ON HIS FEET, 1.42 m away, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, -0.1 m lower, on the free climb (On, on the wall: 51 deg)
+HANG VIEW 82 straight up: he did not hang again, not tried
+HANG VIEW 82 back the way he came: he did not hang again, not tried
+HANG VIEW 82 straight down: he did not hang again, not tried
+HANG VIEW 82 W HELD, VIEW NOT TURNED: he did not hang again, not tried
+HANG VIEW 82 NO KEY, 60 s: he did not hang again, not tried
+HANG END 82 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -7.7 m up, 4.0 s, on his feet; set down on a 32 deg slope, stood
+HANG END 84 ALONG OLD WAY: no hold, past the place, 5.9 m along, -6.6 m up, 5.7 s, on his feet; set down on a 40 deg slope, stood
+HANG END 84 ALONG WITH THE FIX: no hold, past the place, 5.9 m along, -6.6 m up, 5.5 s, on his feet; set down on a 40 deg slope, stood
+HANG END 84 HALF DOWN WITH THE FIX: no hold, past the place, 6.0 m along, -7.7 m up, 4.0 s, on his feet; set down on a 32 deg slope, stood
+HANG END 84 HALF DOWN OLD WAY: no hold, past the place, 6.0 m along, -7.7 m up, 3.9 s, on his feet; set down on a 32 deg slope, stood
+HANG END 94 ALONG OLD WAY: took hold, HANGS, 3.6 m along, -0.5 m up, 9.1 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 45 deg slope, stood; took hold at 0.0 s, (134.00, -74.73), the face 51 deg; steepest face after 61 deg; 0.5 m lower than there
+HANG WALK 94 ALONG OLD WAY: (135.0, -77.1) 56 deg, W towards 160: HANGS at (134.71, -78.28), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG END 94 ALONG WITH THE FIX: took hold, HANGS, 3.6 m along, -0.5 m up, 9.1 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 45 deg slope, stood; took hold at 0.0 s, (134.00, -74.73), the face 51 deg; steepest face after 61 deg; 0.5 m lower than there
+HANG WALK 94 ALONG WITH THE FIX: (135.0, -77.1) 56 deg, W towards 160: HANGS at (134.62, -78.30), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG KEY 94 ALONG WITH THE FIX left Ctrl: ON HIS FEET, 0.64 m away, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, 0.2 m lower, on his feet
+HANG KEY 94 ALONG WITH THE FIX S, 20 s at most: NOT ON HIS FEET, 5.33 m away, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, -0.1 m lower, on the free climb (On, on the wall: 50 deg)
+HANG VIEW 94 ALONG WITH THE FIX straight up: ON HIS FEET after 12.4 s (21.5 s from taking hold), stamina 81 at the hang, lowest 0.0, on the wall at the end False, 0.03 m in the first 5 s, 0.61 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, 0.2 m lower, on his feet
+HANG VIEW 94 ALONG WITH THE FIX back the way he came: ON HIS FEET after 12.4 s (21.4 s from taking hold), stamina 80 at the hang, lowest 0.0, on the wall at the end False, 0.03 m in the first 5 s, 0.61 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, 0.2 m lower, on his feet
+HANG VIEW 94 ALONG WITH THE FIX straight down: ON HIS FEET after 12.4 s (21.4 s from taking hold), stamina 80 at the hang, lowest 0.0, on the wall at the end False, 0.03 m in the first 5 s, 0.61 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, 0.2 m lower, on his feet
+HANG VIEW 94 ALONG WITH THE FIX W HELD, VIEW NOT TURNED: ON HIS FEET after 12.4 s (21.4 s from taking hold), stamina 80 at the hang, lowest 0.0, on the wall at the end False, 0.03 m in the first 5 s, 0.61 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, 0.2 m lower, on his feet
+HANG VIEW 94 ALONG WITH THE FIX NO KEY, 60 s: ON HIS FEET after 40.2 s (49.2 s from taking hold), stamina 80 at the hang, lowest 0.0, on the wall at the end False, 0.01 m in the first 5 s, 0.61 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, 0.2 m lower, on his feet
+HANG END 94 HALF DOWN WITH THE FIX: took hold, HANGS, 3.6 m along, -1.7 m up, 8.6 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 39 deg slope, stood; took hold at 1.1 s, (134.92, -76.74), the face 51 deg; steepest face after 61 deg; 0.8 m lower than there
+HANG WALK 94 HALF DOWN WITH THE FIX: (135.0, -77.1) 56 deg, W towards 197: HANGS at (134.74, -78.18), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG KEY 94 HALF DOWN WITH THE FIX left Ctrl: ON HIS FEET, 1.03 m away, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, 0.7 m lower, on his feet
+HANG KEY 94 HALF DOWN WITH THE FIX S, 20 s at most: NOT ON HIS FEET, 4.17 m away, fell 0.0 m, hurt 0 of 100, tumbled 0.0 m, hurt 0 of 100, -0.2 m lower, on the free climb (On, on the wall: 48 deg)
+HANG TUMBLE: out of stamina, 0.7 m down, 0 health by the fall rule
+HANG VIEW 94 HALF DOWN WITH THE FIX straight up: ON HIS FEET after 11.9 s (19.5 s from taking hold), stamina 77 at the hang, lowest 0.1, on the wall at the end False, 0.15 m in the first 5 s, 0.99 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.7 m, hurt 0 of 100, 0.6 m lower, on his feet
+HANG TUMBLE: out of stamina, 0.7 m down, 0 health by the fall rule
+HANG VIEW 94 HALF DOWN WITH THE FIX back the way he came: ON HIS FEET after 11.9 s (19.5 s from taking hold), stamina 77 at the hang, lowest 0.1, on the wall at the end False, 0.15 m in the first 5 s, 0.99 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.7 m, hurt 0 of 100, 0.6 m lower, on his feet
+HANG TUMBLE: out of stamina, 0.7 m down, 0 health by the fall rule
+HANG VIEW 94 HALF DOWN WITH THE FIX straight down: ON HIS FEET after 11.9 s (19.5 s from taking hold), stamina 77 at the hang, lowest 0.1, on the wall at the end False, 0.15 m in the first 5 s, 0.99 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.7 m, hurt 0 of 100, 0.6 m lower, on his feet
+HANG TUMBLE: out of stamina, 0.7 m down, 0 health by the fall rule
+HANG VIEW 94 HALF DOWN WITH THE FIX W HELD, VIEW NOT TURNED: ON HIS FEET after 11.9 s (19.5 s from taking hold), stamina 77 at the hang, lowest 0.1, on the wall at the end False, 0.15 m in the first 5 s, 0.99 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.7 m, hurt 0 of 100, 0.6 m lower, on his feet
+HANG TUMBLE: out of stamina, 0.7 m down, 0 health by the fall rule
+HANG VIEW 94 HALF DOWN WITH THE FIX NO KEY, 60 s: ON HIS FEET after 38.5 s (46.1 s from taking hold), stamina 77 at the hang, lowest 0.0, on the wall at the end False, 0.01 m in the first 5 s, 0.97 m in all, fell 0.0 m, hurt 0 of 100, tumbled 0.7 m, hurt 0 of 100, 0.6 m lower, on his feet
+HANG END 94 HALF DOWN OLD WAY: took hold, HANGS, 3.6 m along, -1.7 m up, 8.7 s, on the free climb (On, too steep for bare hands (62 deg)); set down on a 39 deg slope, stood; took hold at 1.1 s, (134.91, -76.74), the face 51 deg; steepest face after 61 deg; 0.9 m lower than there
+HANG WALK 94 HALF DOWN OLD WAY: (135.0, -77.1) 56 deg, W towards 197: HANGS at (134.75, -78.18), the face 61 deg, too steep for bare hands (62 deg); the game reads move (0.00, 1.00)
+HANG PAIR SUM seed 1, snow put back before every walk, ALONG OLD WAY: 5 walks, took hold in 2, HANGS 1, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 4
+HANG PAIR SUM seed 1, snow put back before every walk, ALONG WITH THE FIX: 5 walks, took hold in 2, HANGS 1, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 4
+HANG PAIR SUM seed 1, snow put back before every walk, HALF DOWN WITH THE FIX: 5 walks, took hold in 4, HANGS 4, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 1
+HANG PAIR SUM seed 1, snow put back before every walk, HALF DOWN OLD WAY: 5 walks, took hold in 2, HANGS 2, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 3
+HANG PAIR SUM seed 1, hangs left with the fix: left Ctrl puts him on his feet in 5 of 5, S in 0 of 4; frames with W not read 11; points of snow put back 4459; dead False
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 29; errors 0 

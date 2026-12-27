@@ -1,0 +1,24 @@
+KEYS: live after 1 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+HANGS seed 1: the nearest sleeper is at (28, 230), 361 m from the start; 96 ways along slopes within 25 m of the straight way, 28 of them walked
+HANGS the list is the saved one: C:/Users/User/AppData/Local/Temp/claude/s/916411075309/scratchpad/keep/hanglist_s1.txt
+HANG FORCED: a fall never kills him in this run; the hurt written here is what the game's own rule gives; from place 999 of 128
+HANG WAY seed 1, line 0 m, to the sleeper: stands still on the ground 192 m along at (19.31, 61.73), on his feet
+HANG WAY SUM seed 1, line 0 m, to the sleeper: 341 of 341 m, took hold 1 times, 23 s on walls, HANGS 0, stood still on the ground 1, set down again 1 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG WAY seed 1, line 0 m, back: stands still on the ground 166 m along at (17.72, 44.28), on his feet
+HANG WAY SUM seed 1, line 0 m, back: 341 of 341 m, took hold 1 times, 22 s on walls, HANGS 0, stood still on the ground 1, set down again 1 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG WAY seed 1, line 10 m, to the sleeper: stands still on the ground 188 m along at (25.66, 56.99), on his feet
+HANG WAY SUM seed 1, line 10 m, to the sleeper: 341 of 341 m, took hold 1 times, 16 s on walls, HANGS 0, stood still on the ground 1, set down again 1 times; deepest fall 3.9 m, hurt in all 29; deepest tumble 0.0 m, hurt in all 0
+HANG WAY seed 1, line 10 m, back: stands still on the ground 168 m along at (24.70, 42.44), on his feet
+HANG WAY SUM seed 1, line 10 m, back: 341 of 341 m, took hold 1 times, 15 s on walls, HANGS 0, stood still on the ground 1, set down again 1 times; deepest fall 4.7 m, hurt in all 37; deepest tumble 0.0 m, hurt in all 0
+HANG WAY seed 1, line -10 m, to the sleeper: stands still on the ground 44 m along at (2.91, -85.25), on his feet
+HANG WAY SUM seed 1, line -10 m, to the sleeper: 341 of 341 m, took hold 1 times, 28 s on walls, HANGS 0, stood still on the ground 1, set down again 1 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG WAY seed 1, line -10 m, back: stands still on the ground 301 m along at (-0.45, -89.52), on his feet
+HANG WAY seed 1, line -10 m, back: stands still on the ground 337 m along at (-4.26, -125.68), on his feet
+HANG WAY SUM seed 1, line -10 m, back: 341 of 341 m, took hold 1 times, 27 s on walls, HANGS 0, stood still on the ground 2, set down again 2 times; deepest fall 0.0 m, hurt in all 0; deepest tumble 0.0 m, hurt in all 0
+HANG PAIR SUM seed 1, snow put back before every walk, ALONG OLD WAY: 0 walks, took hold in 0, HANGS 0, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 0
+HANG PAIR SUM seed 1, snow put back before every walk, ALONG WITH THE FIX: 0 walks, took hold in 0, HANGS 0, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 0
+HANG PAIR SUM seed 1, snow put back before every walk, HALF DOWN WITH THE FIX: 0 walks, took hold in 0, HANGS 0, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 0
+HANG PAIR SUM seed 1, snow put back before every walk, HALF DOWN OLD WAY: 0 walks, took hold in 0, HANGS 0, no real way (under 0.5 m in the last 5 s) 0; at the end on the wall 0, off it 0
+HANG PAIR SUM seed 1, hangs left with the fix: left Ctrl puts him on his feet in 0 of 0, S in 0 of 0; frames with W not read 11; points of snow put back 0; dead False
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 
