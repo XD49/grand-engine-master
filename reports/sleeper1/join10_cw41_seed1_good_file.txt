@@ -1,0 +1,185 @@
+SHEET 2026-12-25 loaded: 101 numbers, 0 of them written (the others were the file's already); D:/Game Dev/Dopamine Factory/.claude/worktrees/coder3-crash-watcher-460f05/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv
+CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW-17 patrol: the swarm's map is round the crash again
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+SHEET check.day_air_c,-6
+SHEET check.night_air_c,-20.5
+SHEET check.day_felt_c,-6
+SHEET check.night_felt_c,-31.5
+SHEET check.night_hull_felt_c,-14.5
+SHEET check.day_empty_s,160.256
+SHEET check.night_empty_s,30.525
+SHEET check.night_death_s,50.875
+SHEET check.warm_edge_10kw_m,4.74
+SHEET check.walk_ms,2.175
+SHEET check.run_ms,3.48
+SHEET check.swarm_fast_ms,2.349
+SHEET check.raid_total,84
+SHEET check.raid_last_s,108
+SHEET check.thaw_25c_s,240
+SHEET check.hits_small,2
+SHEET check.charger_hits_open,10
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === SHEET-LOAD-1, seed 1: D:/Game Dev/Dopamine Factory/.claude/worktrees/coder3-crash-watcher-460f05/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv ===
+CWPROBE   the clock as the gate begins: 20:01 (the crash starts at 20)
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+CWPROBE --- the homes: 101 numbers in 105 homes ---
+CWPROBE HOME axe.damage = 30
+CWPROBE HOME charger.health = 100
+CWPROBE HOME charger.hit = 45
+CWPROBE HOME charger.shell_share = 0.08
+CWPROBE HOME charger.speed = 12
+CWPROBE HOME charger.wind_s = 2.4
+CWPROBE HOME clothes.cloth = 3
+CWPROBE HOME clothes.cloth_no_coat = 6
+CWPROBE HOME cold.clothes_c = 6
+CWPROBE HOME cold.coat_c = 3
+CWPROBE HOME cold.health_back = 0.67 0.67
+CWPROBE HOME cold.health_back_from = 50 50
+CWPROBE HOME cold.health_drain_x = 1.5 1.5
+CWPROBE HOME cold.rate = 0.104 0.104
+CWPROBE HOME cold.wake_health = 50 50
+CWPROBE HOME cold.wake_warmth = 30 30
+CWPROBE HOME cold.wall_stops = 0.85
+CWPROBE HOME crash.ammo_cases = 5
+CWPROBE HOME crash.case_magazines = 1
+CWPROBE HOME crash.injectors = 1
+CWPROBE HOME fire.burn_speed = 3
+CWPROBE HOME fire.ember_life_share = 0.3
+CWPROBE HOME fire.ember_share = 0.15
+CWPROBE HOME fire.life_pow = 1.6
+CWPROBE HOME fire.life_s = 120
+CWPROBE HOME fire.warm_edge_m = 2.4
+CWPROBE HOME fire.warm_edge_per_kw = 0.74
+CWPROBE HOME fire.wind_eats = 0.25 | 0.25
+CWPROBE HOME fire.wind_heat_ms = 6.2
+CWPROBE HOME fire.wood_lasts_x = 3 | 3
+CWPROBE HOME pack.most_injectors = 2
+CWPROBE HOME patrol.after_axe_s = 45
+CWPROBE HOME patrol.after_wake_s = 75
+CWPROBE HOME patrol.bite = 8
+CWPROBE HOME patrol.machines = 3
+CWPROBE HOME player.run = 2.4
+CWPROBE HOME player.walk = 1.5
+CWPROBE HOME player.walk_x = 1.45
+CWPROBE HOME raid.charger_wave = 8
+CWPROBE HOME raid.group = 6 6 6
+CWPROBE HOME raid.most_alive = 40
+CWPROBE HOME raid.sides = 4 4 4
+CWPROBE HOME raid.spawn_far_m = 55 55 55
+CWPROBE HOME raid.spawn_near_m = 40 40 40
+CWPROBE HOME raid.wave1_at_s = 0
+CWPROBE HOME raid.wave1_machines = 2
+CWPROBE HOME raid.wave2_at_s = 22
+CWPROBE HOME raid.wave2_machines = 3
+CWPROBE HOME raid.wave3_at_s = 42
+CWPROBE HOME raid.wave3_machines = 5
+CWPROBE HOME raid.wave4_at_s = 60
+CWPROBE HOME raid.wave4_machines = 8
+CWPROBE HOME raid.wave5_at_s = 75
+CWPROBE HOME raid.wave5_machines = 10
+CWPROBE HOME raid.wave6_at_s = 86
+CWPROBE HOME raid.wave6_machines = 12
+CWPROBE HOME raid.wave7_at_s = 96
+CWPROBE HOME raid.wave7_machines = 13
+CWPROBE HOME raid.wave8_at_s = 103
+CWPROBE HOME raid.wave8_machines = 15
+CWPROBE HOME raid.wave9_at_s = 108
+CWPROBE HOME raid.wave9_machines = 16
+CWPROBE HOME rifle.damage = 10
+CWPROBE HOME rifle.magazine = 45
+CWPROBE HOME rifle.most_spare = 6
+CWPROBE HOME rifle.reload_s = 2
+CWPROBE HOME rifle.rounds_per_s = 10
+CWPROBE HOME rifle.start_spare = 1
+CWPROBE HOME sleeper.box_magazines = 10
+CWPROBE HOME sleeper.charger_from = 0.75
+CWPROBE HOME sleeper.chargers = 1
+CWPROBE HOME sleeper.count = 3
+CWPROBE HOME sleeper.heat_full_c = 40 40 40
+CWPROBE HOME sleeper.heat_none_c = 10 10 10
+CWPROBE HOME sleeper.most_alive = 40
+CWPROBE HOME sleeper.take_s = 1.2 1.2 1.2
+CWPROBE HOME sleeper.thaw_s = 120
+CWPROBE HOME soldier.cloth_least = 1
+CWPROBE HOME soldier.cloth_most = 2
+CWPROBE HOME soldier.food_share = 0.25
+CWPROBE HOME soldier.injector_share = 0.125
+CWPROBE HOME swarm.bite = 14
+CWPROBE HOME swarm.bite_every_s = 1.1 | 1.1
+CWPROBE HOME swarm.bite_wind_s = 0.4
+CWPROBE HOME swarm.biters = 3
+CWPROBE HOME swarm.health = 20 | 20
+CWPROBE HOME swarm.hunters = 12
+CWPROBE HOME swarm.speed_high = 1.08
+CWPROBE HOME swarm.speed_low = 0.92
+CWPROBE HOME world.cold_shift_c = -6.5
+CWPROBE HOME world.dawn_air_c = -14
+CWPROBE HOME world.day_air_c = 0.5
+CWPROBE HOME world.day_min = 20
+CWPROBE HOME world.dusk_air_c = -4
+CWPROBE HOME world.dusk_calm_min = 3
+CWPROBE HOME world.night_min = 10
+CWPROBE HOME world.start_hour = 20
+CWPROBE HOME world.turn_min = 2
+CWPROBE HOME world.wind_day_ms = 1.2
+CWPROBE HOME world.wind_dusk_ms = 0.5
+CWPROBE HOME world.wind_night_ms = 6
+CWPROBE   ok   the file is taken
+SHEET check.log_flame_still_min,56.838
+SHEET check.log_flame_hull_min,56.838
+SHEET check.rounds_start,90
+SHEET check.rounds_crash,315
+SHEET checks done: 21 worked out, 0 not as the sheet says
+CWPROBE   101 numbers in the file, 0 written over another value, 101 read back, waiting: 
+CWPROBE   ok   every number reads as the file says where the game uses it (101 of 101)
+CWPROBE check.charger_hits_open,10
+CWPROBE check.day_air_c,-6
+CWPROBE check.day_empty_s,160.256
+CWPROBE check.day_felt_c,-6
+CWPROBE check.hits_small,2
+CWPROBE check.log_flame_hull_min,56.838
+CWPROBE check.log_flame_still_min,56.838
+CWPROBE check.night_air_c,-20.5
+CWPROBE check.night_death_s,50.875
+CWPROBE check.night_empty_s,30.525
+CWPROBE check.night_felt_c,-31.5
+CWPROBE check.night_hull_felt_c,-14.5
+CWPROBE check.raid_last_s,108
+CWPROBE check.raid_total,84
+CWPROBE check.rounds_crash,315
+CWPROBE check.rounds_start,90
+CWPROBE check.run_ms,3.48
+CWPROBE check.swarm_fast_ms,2.349
+CWPROBE check.thaw_25c_s,240
+CWPROBE check.walk_ms,2.175
+CWPROBE check.warm_edge_10kw_m,4.74
+CWPROBE   the log flame: wind 0 m/s, shelter 0: 56.84 min, neighbours give 2.68 kW (full speed needs 2.16); wind 6 m/s, shelter 1: 56.84 min, neighbours give 2.68 kW (full speed needs 2.16); 
+CWPROBE   21 of 21 results worked out, 0 not as the sheet says (a difference is a fact for Systems, not a fault of the loader)
+CWPROBE   ok   all 21 results are worked out
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 10
+CW-17 patrol: 1 of 1 on route A, 69 m from the wake spot, at 20:10, 8 s after waking
+CWPROBE   ok   one machine on patrol stands (1 made, 0 before)
+CWPROBE   LIVE a machine on patrol: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE   ok   on patrol it takes the hits the check row worked out (2)
+CW gaps late (2): 3 gap cells opened after the lay, 8.9 s after the scene loaded; the things beside them: HULL_Nose_BulkL, HULL_Nose_BulkR, HULL_Nose_Bunk, HULL_Nose_Rack. NOT closed, only listed (closing them late was tried once with the drift's collider still on, which itself shut his way on seed 2; not tried again since)
+CW-17 patrol steps aside: a raid is on (0 alive; body health 20, bite 14, fire role on)
+CWPROBE   ok   the raid runs and its first machine stands
+CWPROBE   ok   the raid's bite read back again with the raid on: 14 health, every 1.1 s
+CWPROBE   LIVE the first machine of the raid: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE   ok   in the raid it takes the hits the check row worked out (2)
+CWPROBE   ok   F12 is closed: the red band is not on the screen, the file was taken
+CWPROBE the test switch (F12) opens the panel: True
+CWPROBE PANEL
+CWPROBE RESULT cw41 seed 1_join10: PASS
+CWPROBE seed 1 done, exit 0

@@ -1177,3 +1177,38 @@ Switch -cwWrongClock: the death code asks for a field name that is not there. Fi
 Files: mend9_restart_seed1_run1.txt to run5.txt. Each run has two restarts with the line "no old prints or packed trail".
 
 In all ten lines 0 of 252 cells differ by more than 2 cm; the most is 0.3 cm. All five runs PASS in every part. The 37 cells did not show again. By the Lead's rule it stays on the page as seen once, with no file from that run.
+
+### Mend 9: the Checker's notes (PASS WITH NOTES, main 18024280c), page only, no code changed
+
+1. How close it goes. When he turned away, the machine was 8.0 m from his camera (9.4 m from him) in 47 % fog, and it went in the same moment. The rule has no least distance. Raid machines that leave need 40 m and out of his picture (SwarmLeave.cs, goneM). Whether 40 m should hold here too is with the Lead; the code stays as it is until he answers.
+2. OPEN: why the rule took 3 of 3 in "clear air" in my first try. The gate's fault there was only that its own "seen" was the camera's frame. That does not explain the rule. In that run the rule's own reading was "not seen" for machines 89 to 165 m off with clear air forced (the first try's old-code file says so on each one). Two causes are possible and I have not told them apart: the fog share at that distance is still 98 % or more in the "clear" fog mode (SetFog(2)), or they were beyond the camera's far plane. So "clear air" was not clear at those distances for the rule. Not run again. It means: how the rule behaves on a truly clear day is not known.
+3. NOT RUN: the map's move. Within 90 m of a sleeper the swarm's map moves there (PatrolTick). By the code a marked machine is then off the map and goes if unseen, and one still on it gets the sleeper's fire as its goal.
+4. Corrected: on the old code in case 1 all three had left the map and none stood. "Two of the three leave, one stands" is case 2 only.
+5. Exception counts, lines with 'Exception' in each run's full Unity log: m9_new_1 (with the mend) 0; m9_old_1 (code as it was) 0; m9_wrongclock_1 0; m9_restart_1 to m9_restart_5: 0, 0, 0, 0, 0.
+
+The Lead's rulings on mend 9: the staged proof of "a seen one stays" is accepted. Owed, not now: "seen" does not ask ground or rock; marks dropped at a raid's start, to be run once when a raid gate next runs.
+
+## 12-27 afternoon: join 10, the sheet's red band (survival/sheet-proof-1 60ca67b09) on top of mend 9; the seed 1 round on it
+
+Merge 8c5edb5b3: clean, no clash. It brings CrashWatchSheet.cs, Editor/CwProbeSheet.cs and a new Editor/CwTrace.cs. Nothing of mend 9 is touched. cw34's check 7 (f8db1673c) is NOT in it; it comes next.
+
+Weak points first.
+
+- The band on screen is NOT proved on the merged commit. cw41's band check counts draws inside OnGUI, and a batch run draws none; I can not run windowed on this desktop. File: join10_cw41_seed1_broken_file_no_last_good_band_check_red_in_batch.txt ("the red band is not on the screen, the file was refused"). The refusal itself is loud in the log ("SHEET REFUSED ... swarm.health is WRONG", "no last good file ... the game keeps its own numbers"). OWED by the loader's author: a batch-capable check (it exists at 053e49364, waits for the Checker); then one run of it on the play branch. The Lead ruled the push does not wait for it.
+- The death gate was red once: join10_death_seed1_timed_red_thrown_by_a_breaker_as_he_died.txt. After the raid he lay 3.54 m from where he fell (limit 0.54 m). The log says why: "BREAKER hit the player: -45, thrown 4 m, down 1.8 s" in the moment the gate killed him. The Lead's ruling: a machine throwing him as he dies is not a bug. The rerun on the same commit is green, 78 of 78 (join10_death_seed1_timed_rerun.txt; he lay 0.14 and 0.31 m).
+- What the red file can and can not say about that thrown body (the Lead's three points). The restart works: it began by itself 3.0 s after the line, the scene was in 15.1 s later, he stood on his wake spot, nothing doubled, W moved him. Alt+R itself is not pressed in that case. Whether the body came to rest on the ground (not under it, in the air, in rock or the hull): the log does not say; the gate reads only the flat distance. Whether the death camera followed it: the log does not say. OWED, later: teach the gate the throw case with those three checks in place of the 0.5 m.
+- Two other Unity were working during the round. Not a quiet round.
+
+| gate, seed 1 | file | result | first black |
+|---|---|---|---|
+| cw41, today's file | join10_cw41_seed1_good_file.txt | PASS; 101 numbers loaded; no band | |
+| cw41, broken file, no last good | join10_cw41_seed1_broken_file_no_last_good_band_check_red_in_batch.txt | 1 FAILED (the band's draw count, see above) | |
+| first black | join10_firstblack_seed1.txt | PASS, 4 ok | |
+| death, thaw, raid, restart | the red file, then join10_death_seed1_timed_rerun.txt | 77 ok and 1 FAILED, then PASS 78 of 78 | 23.2 s |
+| night cw34 | join10_cw34_seed1.txt | PASS, 6 ok; stuck 0 times on the first walk | 26.0 s |
+| rifle cw38 | join10_cw38_seed1.txt | PASS, 20 ok | 25.1 s |
+| sound cw39 | join10_cw39_seed1.txt | PASS, 20 ok | 26.0 s |
+| gaps cw44 | join10_cw44_seed1.txt | PASS, 4 ok | 9.6 s |
+| axe cw19, with mend 9's lines | join10_cw19_seed1.txt | PASS, 23 ok | |
+
+Lines with 'Exception' in each run's full Unity log: 0 in all ten (two cw41, seven gates, the rerun).
