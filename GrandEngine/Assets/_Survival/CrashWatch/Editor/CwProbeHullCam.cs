@@ -2,6 +2,7 @@ using System.Collections;
 using System.IO;
 using GE.Survival.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GE.Survival.CrashWatch.EditorTools
 {
@@ -81,6 +82,37 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             sum(wall, floor, floorOf, big, maxBody);
         }
+        // LOOK-THROUGH-1 (Coder 5; the Checker: "the look-through mend alone has not been run anywhere"): at his hull place, in each of 8 turns, a jump on Space, and for 2.5 s from the key:
+        // is anything looked through (the free climber's count), is a wall between his head and the camera, is the camera out from under the roof he stands under
+        static IEnumerator HullCamHop(Vector3 hb, float yawF, float p0)
+        {
+            var fcl = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>(); if (!fcl) { CamSay("  no free climber in the scene; not run"); yield break; }
+            In5.Begin(); int turnsThrough = 0, turnsWall = 0, turnsOut = 0, jumps = 0; float worstWall = 0f, worstThrough = 0f;
+            for (int k = 0; k < 8; k++)
+            {
+                var pl = T.Player; var fc = T.Camera; if (!pl || !fc) { CamSay("  his body or camera is gone; the rest is not run"); break; }
+                float yaw = yawF + k * 45f; pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(2.5f);
+                float y0 = pl.transform.position.y, hi = 0f, tThrough = 0f, tWall = 0f, tOut = 0f, t0 = Time.time; int fr = 0; string names = "";
+                bool roofHim = CamLine(pl.transform.position + Vector3.up * 1.7f, pl.transform.position + Vector3.up * 7f, pl, out _, 0f);
+                In5.Hold(Key.Space, true);
+                while (Time.time - t0 < 2.5f)
+                {
+                    if (Time.time - t0 > 0.1f) In5.Hold(Key.Space, false); In5.Tick(); yield return null; fr++; float dt = Time.deltaTime;
+                    hi = Mathf.Max(hi, pl.transform.position.y - y0); var cp = fc.Cam.transform.position;
+                    if (fcl.Through > 0) tThrough += dt;
+                    if (CamLine(pl.transform.position + Vector3.up * 1.6f, cp, pl, out var wh, 0.02f)) { tWall += dt; if (names.IndexOf(wh.collider.name) < 0) names += " " + wh.collider.name; }
+                    if (roofHim && !Physics.Raycast(cp, Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore)) tOut += dt;
+                }
+                In5.Hold(Key.Space, false); In5.Tick(); if (hi > 0.15f) jumps++;
+                if (tThrough > 0f) turnsThrough++; if (tWall > 0f) turnsWall++; if (tOut > 0f) turnsOut++; worstWall = Mathf.Max(worstWall, tWall); worstThrough = Mathf.Max(worstThrough, tThrough);
+                CamSay($"  hop at his hull place, turn {k * 45,3} deg ({fr} frames): he rose {hi:0.00} m; something looked through for {tThrough:0.00} s; a wall between his head and the camera for {tWall:0.00} s{(names == "" ? "" : " (" + names.Trim() + ")")}; the camera with no roof over it (he has one: {roofHim}) for {tOut:0.00} s");
+            }
+            In5.End();
+            CamCheck(jumps == 8, $"H0: he does jump in every turn ({jumps} of 8 rose more than 0.15 m); without a jump the lines below prove nothing");
+            CamCheck(turnsThrough == 0, $"H1: after a hop inside the hull nothing is looked through ({turnsThrough} of 8 turns with something looked through, the longest {worstThrough:0.00} s)");
+            CamCheck(turnsWall == 0, $"H2: after a hop inside the hull never a wall between his head and the camera ({turnsWall} of 8 turns, the longest {worstWall:0.00} s)");
+            CamCheck(turnsOut == 0, $"H3: after a hop inside the hull the camera never stands out from under the roof ({turnsOut} of 8 turns)");
+        }
         static IEnumerator HullCam()
         {
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var pl = T.Player; var fc = T.Camera;
@@ -94,6 +126,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // how tight is it there: the room round him at chest height and over his head
             { string room = ""; var chest = hb + Vector3.up * 1.3f; for (int k = 0; k < 8; k++) { var d = Quaternion.Euler(0f, yawF + k * 45f, 0f) * Vector3.forward; room += $" {k * 45}: {(CamLine(chest, chest + d * 6f, pl, out var h, 0f) ? h.distance.ToString("0.0") + " m " + h.collider.name : "open")};"; }
               CamSay($"  his hull place ({hb.x:0.0}, {hb.y:0.0}, {hb.z:0.0}), the hull fire {toF.magnitude:0.0} m away: the room at chest height, degrees from facing the fire:{room} over his head: {(CamLine(hb + Vector3.up * 1.0f, hb + Vector3.up * 7f, pl, out var hu, 0f) ? (hu.distance + 1f).ToString("0.0") + " m over his feet, " + hu.collider.name : "open")}"); }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamHop") >= 0) { yield return HullCamHop(hb, yawF, p0); yield break; } // LOOK-THROUGH-1: only the hop inside the hull
             int W = 0, F = 0, FO = 0, B = 0; float MB = 0f;
             yield return CamPlace("his hull place, facing the fire", "hull_place", hb, yawF, p0, true, false, (w, f, fo, b, mb) => { W = w; F = f; FO = fo; B = b; MB = mb; });
             CamCheck(W == 0, $"1: at his hull place, 8 turns, start view: never a wall between his head and the camera ({W} of 8 turns with one)");

@@ -515,7 +515,10 @@ namespace GE.Survival.AnimMix
             }
             // CLIMB-1e: on the wall with the view swung round past the face: the camera is in the rock behind him. The same: he looks out over the land with his whole body in the picture (it was pushed up to 0.5 m from his neck, 1.3 m in one frame)
             float off = Now == Mode.Off || Now == Mode.Over ? 0f : Mathf.Abs(Mathf.DeltaAngle(Cam.Yaw, MixClimber.Heading(-MixClimber.Flat(N)))); away = off > (away ? 26f : 33f); if (away) { behind = LedgeFind.Ray(Q, hips.position + N * 0.3f, -N, 1.5f, out var held) ? held.collider : null; return true; } // named at once: the shared camera also looks ahead along the turn
-            if (Now != Mode.Off || Mix.Climbing || Mix.ClimbExiting) return false; var back = -(Quaternion.Euler(0f, Cam.Yaw, 0f) * Vector3.forward);
+            if (Now != Mode.Off || Mix.Climbing || Mix.ClimbExiting) return false;
+            // LOOK-THROUGH-1 (from HULL-CAM-1 round 3, alone): in a room (a roof over his head) the wall behind him is not a rock face to look through. Inside the hull the whole hull (one collider) went see-through and the camera stood outside it, a wall between, till he turned
+            if (Cam.Clip != null && Cam.Clip.roomOn && LedgeFind.Ray(Q, Player.transform.position + Vector3.up * 1.62f, Vector3.up, Mathf.Max(0.1f, Cam.Clip.roomRoofM - 1.62f), out _)) { behind = null; return false; }
+            var back = -(Quaternion.Euler(0f, Cam.Yaw, 0f) * Vector3.forward);
             behind = null; if (groundT <= 0f && Vector3.Dot(Held(), back) < 0.5f) return false; foreach (float y in groundT <= 0f ? new[] { 1.1f, 0.5f } : new[] { 1.1f, 0.5f, -0.3f, -1.1f, -2f }) if (LedgeFind.Ray(Q, Player.transform.position + Vector3.up * y, back, 2.6f, out var h) && Deg(h.normal) >= WalkTop && Refuses(h) == null) { behind = h.collider; return true; } return false;
         }
         // over the edge he is gone behind it in 0.2 s: the rock fades that much faster for this moment
