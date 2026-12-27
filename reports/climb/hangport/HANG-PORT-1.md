@@ -1,24 +1,137 @@
 # HANG-PORT-1: he hangs on a slope with W held
 
-Branch `survival/hang-port-1`, code commit **e3e52a707**, on 3c907c0f7. It merges onto the play commit 321f8f238 without a conflict (tried only; not compiled or run there). Two files: `FreeClimber.cs` (+13/-3) and `FreeClimberSlope.cs` (+62/-2).
+Branch `survival/hang-port-1`, code commit **7867422a0**, on 3c907c0f7. Two files: `FreeClimber.cs` and `FreeClimberSlope.cs` (`Assets/_Survival/Anim/Mix/FreeClimb/`). No collider, no other player, camera or world file.
+
+There were two mends. The first (e3e52a707, pushed as 0c04e061f) did **not** end the hang in the hull's mouth on seed 1. The second (7867422a0) does. A result below that comes from the first mend says so.
+
+## Finding: a tumble on a slope costs nothing in the world; only the playground listens for it
+
+- When his stamina runs out on a slope he loses his hold and goes down it. The climb code works out the height and the hurt by the fall rule and says so: `FreeClimber.Tumbled`, `Assets/_Survival/Anim/Mix/FreeClimb/FreeClimberSlope.cs`.
+- Only `Assets/_Survival/Playground/PlaygroundFreeClimb.cs` (line 46) takes that hurt off his health. It starts only where a `PlaygroundHost` is in the scene.
+- In the world, `Assets/_Survival/Camp/FallHurt.cs` takes `MoveBody.Fell` only. **The link would go there**, beside `body.Fell += Landed`.
+- Read in the code of the play commit 321f8f238 and of this branch: the same in both.
+- **Not added, by the Lead's order.** What a tumble should cost is the director's to decide. With the link in, some of the hang places below would hurt or kill him.
+- So each way off has two costs below: in this build, and by the fall rule if the link existed.
 
 ## What is not good, first
 
-1. **S does not put him on his feet on the long slopes.** On trodden snow he stood after 5 of 24 hangs within 20 s of S. He does climb down. Left Ctrl put him on his feet in all 48 tries there.
-2. **One kind of hang is left.** It came once in 180 walks on trodden snow, at about (-7.9, -125.7), after 20 s of S and then W. He looked half along and half down the slope (113 degrees off straight up) and packed snow stopped him. The fix acts only when W points nearly straight along the slope. S and Ctrl were not tried at that spot. `runs/trace_last_hang.txt`
-3. **Seeds 1 and 3 are not searched yet.** The slope walks on seeds 1, 3 and 2 are running; their counts come as an addendum.
-4. **It is a small change of a climb rule:** where the side and up are both refused, holding W takes him down over packed snow, which refused him before. Ice, overhang and too steep still refuse. Packed snow refuses him to the side and upward as before.
-5. **It works with climbing gear on too**, on slopes bare hands can hold. On those slopes the hangs with gear go from 15 of 18 walks to 0 of 18.
-6. **It does nothing for the seed 1 bank.** He still takes hold there (20 of 20), with and without the fix. That is BANK-PORT-1.
-7. Nobody has played it by hand yet. All of this is by test keys.
+1. **Four steep places still hang him**, all on seed 1 (table below). At three of them left Ctrl drops him 6 to 12 m. The mend for this is owed after the first play.
+2. **In this build no way off was seen to be free of cost at (20.1, -163.9).** Only left Ctrl was tried there, and it kills by the fall rule. More tries are queued.
+3. **S is not a sure way down on long slopes.** On trodden snow he stood after 2 of 24 hangs within 20 s of S (5 of 24 with the first mend). Left Ctrl: 48 of 48 on his feet, no fall, at those places.
+4. **He still takes hold for a moment in the seed 1 mouth** on every walk. He gets through in 5 to 18 s, with one stop of 1.8 s at most. A walk that never takes hold would need a change to what he may take hold of.
+5. **On seed 2 two walks out of 70 never started.** He was set down 0.6 m to the side, inside the hull at (39.5, -105.1), and stood still on his feet. He had not touched the climb in any of those walks. What he stood against I do not know.
+6. **It is a small change of a climb rule**, with climbing gear on too (next section).
+7. **It does nothing for the seed 1 bank.** He still takes hold there (20 of 20). That is BANK-PORT-1.
+8. Nobody has played it by hand. All of this is by test keys.
+9. **The full climb gate has not run on this.** It was red before my work (582 red lines). It runs after the slope places.
+10. **Once in 140 walks through the seed 1 mouth he stood still on his feet with W held**, at (-19.2, -153.9). Not a hang, cause unknown (see the mouth below).
+
+**Still running, to follow as an addendum:** the slope places on seeds 2, 3 and 1 with the second mend, the 80 walks from the start where he stood still, and the last tries at the steep places. After that the full climb gate.
 
 ## What it does
 
-Looking along a slope, W is a way sideways. Where the side was refused he hung with W held. Now W takes him up past the place, S down. Where up gets nowhere for 0.8 s as well, W takes him down past it.
+- Looking along a slope, W is a way sideways. Where the side was refused he hung with W held.
+- Now W takes him up past the place, and S down. Where up gets nowhere for 0.8 s, W takes him down past it.
+- **New in the second mend:** where his way leads clearly down the slope, W takes him down at once, and keeps to it while the side is refused.
+- Why it was needed: in the mouth his view was 109 to 111 degrees off straight up. At 109 W took him up, at 111 down. He swayed between the two and hung.
+
+## What the second mend could let through that was stopped before
+
+It acts only on slopes that bare hands can hold, only where the side is refused, and only with the view 30 degrees or more off the slope.
+
+- **W may take him down** in some places where the first mend took him up or left him hanging.
+- **Packed snow no longer stops him while he goes down that way.** To the side and upward it stops him as before. Ice, overhang and too steep still stop him everywhere.
+- **What he may take hold of has not changed.**
+- With climbing gear on the same applies on those slopes. On faces that need gear it does nothing (0 frames at work on 6 faces of 62 to 64 degrees).
+
+## The hang in the hull's mouth
+
+W held along the game's own way on foot, bare hands, noon. A hang is less than 0.3 m of way in 3 s while on the wall. "Old" is this build with the mend switched off.
+
+| seed | way | old | first mend | second mend |
+|---|---|---|---|---|
+| 1 | out, (-20.4, -153.4), face 43 deg | 4 of 5 hang | 0 of 5 | 0 of 15 |
+| 1 | in, (-21.3, -153.6), face 46 to 47 deg | 5 of 5 hang | **5 of 5 hang** | **0 of 15** |
+| 2 | out and in | 0 of 30 | 0 of 20 | 0 of 70 |
+| 3 | out and in | 0 of 30 | 0 of 20 | 0 of 70 |
+
+- On seed 1 the second mend's 30 walks are 20 along the way and 10 straight at the end. The runs on seeds 2 and 3 also hold sprinting and starts 0.3 and 0.6 m to the side.
+- It is seed 1 of the three seeds walked. Other seeds are not known.
+- **It is the same hang the gate player met**: the snow bank `COL_BERM_Wedge_Nose_Open`, faces 46 and 48 degrees, "no hold that way", at (-21.2 to -21.4, -153.5 to -153.6). It stuck in 5 of 9 walks on play build 395e1f927.
+- **With the first mend**, one try each: W held 1.0 s more took him off (a stop of about 4 s in all). W with the view turned back: 6.1 s. Ctrl: at once. S: 2.5 s. No key: still hanging after 20 s. No health lost.
+
+**Seed 1 again with sprinting, starts 0.3 and 0.6 m to the side, and the rifle out:**
+
+| in his hands | old, out | old, in | second mend, out | second mend, in |
+|---|---|---|---|---|
+| nothing | 9 of 15 hang | 10 of 15 hang | 0 of 35 | 0 of 35 |
+| rifle, forced from the start | 8 of 15 hang | 8 of 15 hang | 0 of 35 | 0 of 35 |
+
+- 40 of the 70 walks in each row start to the side, and 20 of those sprint. The longest stop in one place was 1.8 s.
+- **One of these 140 walks stood still on his feet** at (-19.2, 17.8, -153.9), 4.1 m from the end: on the way in, sprinting, from 0.6 m to the side, bare hands. It is not a hang; he was off the wall. **Seen once in 140, cause unknown.** The same start got through the other six times. 40 walks from that start each on the old way and with the mend are queued; the result, and what gets him moving again, come as an addendum.
+
+**What he reads to his sides at the hang** (the climb steps off to the side where the ground is under 37 degrees and there is room to stand):
+
+| place | right, 0.35 / 0.55 / 0.75 m | left |
+|---|---|---|
+| out, (-20.4, -153.4) | 48 / 48 / 56 deg | 49 / 49 / 45 deg |
+| in, (-21.3, -153.6) | 46 / 46 / 46 deg | 44 / 44 / 44 deg |
+
+No room to stand at any of them. So there was nowhere to step off to, and my earlier reading of flat ground (19 degrees) beside him was wrong. The mend does not rest on it.
+
+## The four steep places left, seed 1
+
+He takes hold at 44 to 55 degrees, where bare hands may, and moves onto a face of 61 degrees, where they may not. There every way is refused. These figures are from the first mend; the rerun comes as an addendum.
+
+"This build" is the health he loses in the game as it is. "With the link" is the cost by the fall rule if a tumble counted (see the finding).
+
+| place | way off | drop | on his feet | this build | with the link |
+|---|---|---|---|---|---|
+| (19.9, -214.0) | left Ctrl | 11.5 to 11.9 m | dead | **105 to 109, kills** | the same |
+| | W held, look back the way he came | | yes, after 3.1 and 16.1 s | 0 | 0 |
+| | wait, or W for 60 s | | no, still hangs | 0 | 0 |
+| (20.1, -163.9) | left Ctrl | 10.2 to 10.5 m | died once, at 95 health | **92 to 95** | the same |
+| | anything else | | not tried yet | | |
+| (20.2, -229.0) | left Ctrl | 6.2 to 6.4 m | yes | **26 to 54** | the same |
+| | W held, look back | about 6 m, not read | yes, after 14 s | 0 | not known |
+| (134.8, -78.2) | left Ctrl | 0 to 0.7 m | yes | 0 | 0 |
+| | W until stamina is empty | 0.7 m | yes, after 20 to 21 s | 0 | 0 |
+| | no key until stamina is empty | 0.7 m | yes, after 46 to 49 s | 0 | 0 |
+
+- **He does not always let go when stamina runs out.** At (19.9, -214.0) he still hung after 60 s.
+- Proposed line for the director, not final until the last tries are in: "Stuck on a steep face: keep W held and look back the way you came. It can take up to 20 seconds. Left Ctrl only when the ground is right under you."
+- He died in my first run at (20.1, -163.9). The test pressed left Ctrl. The walk itself put him there with W only, so play can too.
+
+## The slope places, seed 1, first mend
+
+128 places on fresh snow, one walk each. Each ending is counted once.
+
+| walk | build | took hold | hangs | hangs of those that took hold | ended on the wall, moving | ended off the wall |
+|---|---|---|---|---|---|---|
+| along the slope | old | 40 | 9 | 23% | 30 | 89 |
+| | mend | 39 | 2 | 5% | 33 | 93 |
+| half down | old | 44 | 6 | 14% | 4 | 118 |
+| | mend | 43 | 5 | 12% | 4 | 119 |
+
+- **Half down the slope the first mend did next to nothing** (6 hangs, then 5). That is the direction the second mend changes.
+- **Running now on the second mend: seeds 2, 3 and 1. They come as an addendum.**
+
+## The straight way from the crash site to the nearest sleeper, and back, second mend
+
+W only, on the straight line and 10 m to each side of it, there and back.
+
+| seed | walks | took hold | hangs | stood still on his feet | cost |
+|---|---|---|---|---|---|
+| 1 | 6 of 341 m | 6 | **0** | 7 times | line +10 m only: a fall of 3.9 m there and 4.7 m back, 29 and 37 health |
+| 2 | 6 of 343 m | 2 | **0** | 0 | none |
+| 3 | 6 of 380 m | 0 | **0** | 4 times | none |
+
+- The falls on seed 1 come from walking straight on off a drop. The first mend gave the same (30 and 36).
+- "Stood still" is W held 3 s with less than 0.3 m of way, on the ground, where the straight line meets something. The test then set him down 4 m further along the line. The counts are the same as with the first mend on seeds 1 and 3. They were not walked on the old way.
 
 ## Why "packed snow" depends on how often he walked there
 
-The climb refuses snow with less than 3 cm loose as packed. His own feet press the snow. On fresh snow the place (-6.0, -132.4) never hangs, **without the fix either**, so only trodden snow can prove the fix there. In the trodden runs the snow is never put back between walks.
+The climb refuses snow with less than 3 cm loose as packed. His own feet press the snow. On fresh snow (-6.0, -132.4) never hangs, **with or without the mend**, so only trodden snow can prove the mend there.
 
 ## W alone, seed 2 (10 walks a heading; passes 24)
 
@@ -26,13 +139,15 @@ The climb refuses snow with less than 3 cm loose as packed. His own feet press t
 |---|---|---|---|
 | (-4.5, -138.4) W 11 | put back before every walk | 8 of 10 | 0 of 10 |
 | (-4.5, -138.4) W 11 | trodden | 8 of 10 | 0 of 10 |
-| (-4.5, -138.4) W 11 | six passes in his own tracks | 18 of 24 | 0 of 24 (first version e3b0342b6) |
+| (-4.5, -138.4) W 11 | six passes in his own tracks | 18 of 24 | 0 of 24 (first version e3b0342b6; not run again) |
 | (-6.0, -132.4) W 176 | put back | 0 of 10 | 0 of 10 |
 | (-6.0, -132.4) W 176 | trodden | **10 of 10** | **0 of 10** |
 | (-6.0, -132.4) W 6 | put back | 0 of 10 | 0 of 10 |
 | (-6.0, -132.4) W 6 | trodden | **6 of 10** | **0 of 10** |
 
 The first version (e3b0342b6) still hung 2 of 10 and 3 of 10 on the trodden snow: side, up and down were all refused there.
+
+Of the 30 walks on trodden snow with the mend, he was still on the wall and climbing 20 of them, 0.9 to 3.6 m from the place. The other 10 ended on his feet.
 
 ## Each key at the hang, trodden snow, seed 2
 
@@ -41,7 +156,7 @@ Hung / on his feet (off the wall and so through 2 s with no key) / hangs again w
 | key | place | without | with |
 |---|---|---|---|
 | S, 20 s at most | (-4.5, -138.4) W 11 | 8 / 0 / 6 | 8 / 0 / 0 |
-| | (-6.0, -132.4) W 176 | 10 / 0 / 10 | 10 / 5 / **1** |
+| | (-6.0, -132.4) W 176 | 10 / 0 / 10 | 10 / 2 / 0 |
 | | (-6.0, -132.4) W 6 | 6 / 0 / 0 | 6 / 0 / 0 |
 | left Ctrl, W let go | W 11 | 8 / 8 / 0 | 8 / 8 / 0 |
 | | W 176 | 10 / 10 / 0 | 10 / 10 / 0 |
@@ -64,18 +179,24 @@ Hung / on his feet (off the wall and so through 2 s with no key) / hangs again w
 
 ## What it could break
 
-- **W straight up, 20 slopes of 44 to 53 degrees, seed 2:** as high on 20 of 20, never turned down.
-- **W 45 and 60 degrees off, the same slopes:** as high on 37 of 40, higher on 2, lower on 1. The lower one is (-4.5, -151.9) at 45: 3.33 m against 2.49 m, and he goes over the top in both. I do not know whether the fix or the spread causes it.
-- **In climbing gear, 6 real faces of 62 to 64 degrees:** W, A, D and a turned view give the same numbers with and without; the fix was at work in 0 frames.
-- **Down the hull's steep skin, seed 1, 20 walks:** 15 the same. 5 end up to 0.2 m apart, all with gear on.
-- **Ledges, seed 1 (legs gate):** passed with and without.
-- **Edges, seed 1:** the gate is **red with the same 3 lines with and without the fix** (Space at the top of a slope jumps 2 of 6 and, in gear, 3 of 6; W alone takes the slope from its top 6 of 6). Not from this fix, not mended here.
+Second mend against the code before it. Seed 2 for the first three, seed 1 for the rest.
+
+- **W straight up, 20 slopes of 44 to 53 degrees:** as high on 19. On (36.0, -147.4) 4.33 m against 4.43 m. It never turned him down.
+- **W 45 and 60 degrees off, the same slopes:** as high to 5 cm on 35 of 39 that he held. Higher on one (2.25 against 2.08 m), lower on three: 2.72 against 2.89 m, 2.43 against 2.51 m, and at (-4.5, -151.9) 2.49 against 3.33 m. There he goes over the top in both. I do not know what causes the three lower ones; the test is not exact to the cm.
+- **In climbing gear, 6 real faces of 62 to 64 degrees:** W, A, D, S and a turned view: the same, and the mend was at work in 0 frames. The holds wanted there are unchanged.
+- **In climbing gear on slopes bare hands can hold:** he hangs in 15 of 18 walks before, in 0 of 18 after.
+- **Down the hull's steep skin, 20 walks:** 15 the same. Five end 0 to 0.2 m apart, all with gear on.
+- **Ledges (legs gate):** passed, every line the same.
+- **Edges: red with the same 3 lines before and after.** Space at the top of a slope jumps 2 of 6 and, in gear, 3 of 6; W alone takes the slope from its top 6 of 6. Not from this mend, not mended here.
+
 - Not run: ledges and edges on seeds 2 and 3.
 
-## Faults in my own tests
+## Faults in my own work
 
-- The first seed 2 run was void: the test moved him before the start's black lifted and his keys stayed dead. The test now waits for the keys and stops with an error if they are not read.
-- "Freed" was first counted by distance. It is now counted as on his feet, off the wall, for 2 s with no key.
-- W was not read in 7 to 23 frames of each named run (of 60 walks a heading).
+- My first walks started outside the hull, so they never went through its mouth. Coder 5 found that hang, not I.
+- I wrote the second mend before I printed what he reads to his sides at the hang. The order was the other way round.
+- The first seed 2 run was void: his keys were still dead. The test now waits for them.
+- "Freed" was first counted by distance. Now it is: on his feet, off the wall, for 2 s with no key.
+- W was not read in 7 to 23 frames of each named run (60 walks a heading).
 
 Logs are in `runs/`, the test's source in `test/`.

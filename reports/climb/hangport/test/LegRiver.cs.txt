@@ -203,6 +203,18 @@ namespace GE.Survival.LegRiver
                 Time.captureFramerate = 0;
                 yield break;
             }
+            if (only == "spots")
+            {
+                yield return Spots();
+                Time.captureFramerate = 0;
+                yield break;
+            }
+            if (only == "mouth")
+            {
+                yield return Mouth();
+                Time.captureFramerate = 0;
+                yield break;
+            }
             if (only == "named")
             {
                 yield return Named();

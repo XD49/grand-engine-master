@@ -1,0 +1,29 @@
+KEYS: live after 2 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 2, gear False, slopes with bare hands True, unity frame step 1/60
+GEAR seed 2: fix in the build True; 141 places on faces of 62 to 78 deg with 3 m above them, 6 climbed
+GEAR face (46.5, -151.9) 62 deg; W up 8 s: up 4.88 m, across 3.05 m, on the wall 99 %, the mend at work 0 frames; D 3 s: up 0.03 m, across 1.85 m, on the wall 100 %, the mend at work 0 frames; A 3 s: up -0.06 m, across 1.92 m, on the wall 100 %, the mend at work 0 frames; W with the view 80 deg off 3 s: up 1.70 m, across 1.06 m, on the wall 100 %, the mend at work 0 frames; S 3 s: up -1.77 m, across 1.13 m, on the wall 100 %, the mend at work 0 frames; at the end on the free climb (On, on the wall: 62 deg)
+GEAR face (43.5, -159.4) 62 deg; W up 8 s: up 4.69 m, across 3.02 m, on the wall 99 %, the mend at work 0 frames; D 3 s: up 0.03 m, across 1.85 m, on the wall 100 %, the mend at work 0 frames; A 3 s: up -0.05 m, across 1.92 m, on the wall 100 %, the mend at work 0 frames; W with the view 80 deg off 3 s: up 1.70 m, across 1.06 m, on the wall 100 %, the mend at work 0 frames; S 3 s: up -1.76 m, across 1.14 m, on the wall 100 %, the mend at work 0 frames; at the end on the free climb (On, on the wall: 62 deg)
+GEAR face (51.0, -147.4) 62 deg; W up 8 s: up 4.82 m, across 2.94 m, on the wall 99 %, the mend at work 0 frames; D 3 s: up 0.02 m, across 1.85 m, on the wall 100 %, the mend at work 0 frames; A 3 s: up -0.05 m, across 1.92 m, on the wall 100 %, the mend at work 0 frames; W with the view 80 deg off 3 s: up -12.54 m, across 7.53 m, on the wall 23 %, the mend at work 0 frames; S 3 s: up -13.12 m, across 13.15 m, on the wall 0 %, the mend at work 0 frames; at the end on his feet
+GEAR face (42.0, -168.4) 62 deg; W up 8 s: up 4.92 m, across 2.96 m, on the wall 99 %, the mend at work 0 frames; D 3 s: up 0.02 m, across 1.85 m, on the wall 100 %, the mend at work 0 frames; A 3 s: up -5.78 m, across 3.76 m, on the wall 60 %, the mend at work 0 frames; W with the view 80 deg off 3 s: up -16.74 m, across 14.49 m, on the wall 0 %, the mend at work 0 frames; S 3 s: up -1.43 m, across 2.99 m, on the wall 0 %, the mend at work 0 frames; at the end on his feet
+GEAR face (48.0, -157.9) 64 deg; W up 8 s: up 5.00 m, across 2.81 m, on the wall 99 %, the mend at work 0 frames; D 3 s: up 0.02 m, across 1.85 m, on the wall 100 %, the mend at work 0 frames; A 3 s: up -3.05 m, across 2.19 m, on the wall 61 %, the mend at work 0 frames; W with the view 80 deg off 3 s: up -16.93 m, across 10.36 m, on the wall 0 %, the mend at work 0 frames; S 3 s: up -7.84 m, across 8.83 m, on the wall 0 %, the mend at work 0 frames; at the end in the air
+GEAR face (39.0, -175.9) 62 deg; W up 8 s: up 4.86 m, across 3.04 m, on the wall 99 %, the mend at work 0 frames; D 3 s: up 0.02 m, across 1.85 m, on the wall 100 %, the mend at work 0 frames; A 3 s: up -0.05 m, across 1.92 m, on the wall 100 %, the mend at work 0 frames; W with the view 80 deg off 3 s: up 1.70 m, across 1.06 m, on the wall 100 %, the mend at work 0 frames; S 3 s: up -7.07 m, across 4.40 m, on the wall 58 %, the mend at work 0 frames; at the end in the air
+GEAR slope (-9.0, -126.4) W towards 138, walk 1: took hold 1 times, goes on, 2.3 m from the place, on the free climb (On, on the wall: 47 deg)
+GEAR slope (-9.0, -126.4) W towards 138, walk 2: took hold 1 times, goes on, 2.3 m from the place, on the free climb (On, on the wall: 47 deg)
+GEAR slope (-9.0, -126.4) W towards 138, walk 3: took hold 1 times, goes on, 2.3 m from the place, on the free climb (On, on the wall: 47 deg)
+GEAR slope (-9.0, -126.4) W towards 337, walk 1: took hold 1 times, goes on, 2.1 m from the place, on the free climb (On, on the wall: 41 deg)
+GEAR slope (-9.0, -126.4) W towards 337, walk 2: took hold 1 times, goes on, 2.1 m from the place, on the free climb (On, on the wall: 41 deg)
+GEAR slope (-9.0, -126.4) W towards 337, walk 3: took hold 1 times, goes on, 2.1 m from the place, on the free climb (On, on the wall: 41 deg)
+GEAR slope (39.0, -127.9) W towards 22, walk 1: took hold 1 times, goes on, 2.8 m from the place, on the free climb (On, on the wall: 44 deg)
+GEAR slope (39.0, -127.9) W towards 22, walk 2: took hold 1 times, goes on, 2.8 m from the place, on the free climb (On, on the wall: 44 deg)
+GEAR slope (39.0, -127.9) W towards 22, walk 3: took hold 1 times, goes on, 2.8 m from the place, on the free climb (On, on the wall: 44 deg)
+GEAR slope (34.5, -150.4) W towards 29, walk 1: took hold 1 times, goes on, 2.9 m from the place, on the free climb (On, on the wall: 49 deg)
+GEAR slope (34.5, -150.4) W towards 29, walk 2: took hold 1 times, goes on, 2.9 m from the place, on the free climb (On, on the wall: 49 deg)
+GEAR slope (34.5, -150.4) W towards 29, walk 3: took hold 1 times, goes on, 2.9 m from the place, on the free climb (On, on the wall: 49 deg)
+GEAR slope (-4.5, -138.4) W towards 11, walk 1: took hold 1 times, goes on, 3.6 m from the place, on his feet
+GEAR slope (-4.5, -138.4) W towards 11, walk 2: took hold 1 times, goes on, 3.6 m from the place, on his feet
+GEAR slope (-4.5, -138.4) W towards 11, walk 3: took hold 1 times, goes on, 3.6 m from the place, on his feet
+GEAR slope (-6.0, -132.4) W towards 176, walk 1: took hold 1 times, goes on, 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+GEAR slope (-6.0, -132.4) W towards 176, walk 2: took hold 1 times, goes on, 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+GEAR slope (-6.0, -132.4) W towards 176, walk 3: took hold 1 times, goes on, 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+SEED 2: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 18; errors 0 

@@ -1,0 +1,94 @@
+using System.Collections;
+using GE.Survival.Loop.EditorTools;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.LegRiver
+{
+    // The four stuck places of Coder 4's long walk (seed 1, noon): W held through each from eight sides, the old way and with the mend, stamina full and empty
+    public static partial class LegRiver
+    {
+        static readonly float[] spots = { 27.4f, 167.7f, 28.1f, 168.2f, 26.8f, 173.5f, 28.3f, 173.6f };
+        static IEnumerator Spots()
+        {
+            Falls();
+            var shut = typeof(GE.Survival.AnimMix.FreeClimber).GetField("sideShut", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            for (int n = 0; n < spots.Length / 2 && !dead; n++)
+            {
+                var at = new Vector3(spots[n * 2], 0f, spots[n * 2 + 1]);
+                O.Move.Place(at + Vector3.up * 40f, 0f);
+                yield return Frames(180);
+                at.y = Top(at.x, at.z);
+                Log($"HANG SPOT {n + 1} ({at.x:0.0}, {at.z:0.0}) height {at.y:0.0}, the ground {Slope(at):0} deg");
+                foreach (bool empty in new[] { false, true })
+                foreach (bool fix in new[] { false, true })
+                {
+                    int hang = 0, stand = 0, through = 0, rest = 0;
+                    for (int k = 0; k < 8 && !dead; k++)
+                    {
+                        float yaw = k * 45f;
+                        var dir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                        var from = at - dir * 2.5f;
+                        from.y = Top(from.x, from.z);
+                        O.Move.Place(from, yaw);
+                        O.Valley.Camera.ResetView(yaw);
+                        yield return Frames(40);
+                        Body.ResetStamina();
+                        if (empty) Body.Stamina = 0f;
+                        Body.Exhausted = empty;
+                        fellM = tumbleM = tumbleHurt = 0f;
+                        fellHurt = 0f;
+                        var a = O.Valley.Player.transform.position;
+                        GateInput.Hold(Key.W, true);
+                        var mark = a;
+                        int still = 0, longest = 0, wall = 0, i = 0;
+                        string end = "12 s over";
+                        for (; i < 720; i++)
+                        {
+                            O.Valley.Camera.Yaw = yaw;
+                            if (!fix && shut != null) shut.SetValue(Free, false);
+                            // empty: held at nothing till he is past the place or 6 s are over
+                            if (empty && i < 360)
+                            {
+                                Body.Stamina = Mathf.Min(Body.Stamina, 1f);
+                                Body.Exhausted = true;
+                            }
+                            yield return Keyed(1);
+                            if (Cold.Dying)
+                            {
+                                dead = true;
+                                end = "HE DIED";
+                                break;
+                            }
+                            var p = O.Valley.Player.transform.position;
+                            if (Free.OnWall) wall++;
+                            if (Vector3.Dot(Level(p - a), dir) > 5f)
+                            {
+                                end = "through";
+                                break;
+                            }
+                            still++;
+                            if ((p - mark).magnitude > 0.3f)
+                            {
+                                mark = p;
+                                still = 0;
+                            }
+                            longest = Mathf.Max(longest, still);
+                            if (still < 180) continue;
+                            end = Free.OnWall ? "HANGS" : "STANDS STILL";
+                            break;
+                        }
+                        if (end == "HANGS") hang++;
+                        else if (end == "STANDS STILL") stand++;
+                        else if (end == "through") through++;
+                        else rest++;
+                        var q = O.Valley.Player.transform.position;
+                        Log($"HANG SPOT {n + 1} {(fix ? "WITH THE FIX" : "OLD WAY")}, stamina {(empty ? "empty" : "full")}, W towards {yaw:0}: {end} after {i / 60f:0.0} s at {q.ToString("0.0")}, {Vector3.Dot(Level(q - a), dir):0.0} m on, {q.y - a.y:+0.0;-0.0} m up, on the wall {wall / 60f:0.0} s, longest in one place {longest / 60f:0.0} s, stamina {Body.Stamina:0}, fell {fellM:0.0} m, tumbled {tumbleM:0.0} m, {Doing()}{(end == "STANDS STILL" ? "; " + Ahead(q, yaw) : "")}");
+                        yield return Off();
+                    }
+                    Log($"HANG SPOT SUM {n + 1} {(fix ? "WITH THE FIX" : "OLD WAY")}, stamina {(empty ? "empty" : "full")}: 8 walks, HANGS {hang}, stands still {stand}, through {through}, time over {rest}");
+                }
+            }
+        }
+    }
+}
