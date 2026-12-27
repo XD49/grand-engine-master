@@ -1,5 +1,7 @@
 # Check: CAM-TIGHT-1, the director's card and the roof cap (Coder 5)
 
+**UPDATE, `bfbe1017c`, 27 December: the four card lines below are mended. The card: PASS. It can go to the director.** I read the new text against the run lines. Only text changed.
+
 **The code mend: PASS. The card: PASS WITH NOTES, four lines of text to mend before it goes to the director. No new run or picture is needed.**
 
 Checked at `5133aee67`, 27 December, park read to add 551. I read the card, the code change and the two rerun line files, and opened all five card pictures. I ran no Unity. It is merged into nothing.
