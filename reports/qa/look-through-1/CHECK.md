@@ -1,4 +1,37 @@
-# Check: LOOK-THROUGH-1, line H3, round 2: the picture in every frame, seeds 1 to 4 (Coder 5)
+# Check: LOOK-THROUGH-1, line H3, round 3: the "before" runs done again (Coder 5)
+
+**PASS WITH NOTES. All four "before" files are now real runs with the mend off. One sentence of the page is too strong: on seed 2 at 315 degrees one of the two tests does get worse.**
+
+Checked at `e3f9751c4` (`survival/look-through-h3`), 28 December, park read to add 508. I put all 32 turns of the new "before" files in a table, compared them with the "after" files of `bfaee9503`, and read the page and the probe change. There are no new stills. I ran no Unity.
+
+1. **"The mend makes no turn worse by these two tests" does not hold for seed 2 at 315 degrees.** Test (b), his body inside the frame, reads 0.94 before and 0.00 for 2.50 s after. So (b) goes from ok to red there. Test (a), the covered picture, goes from red to ok in the same turn.
+   - He was in the frame but hidden behind a wall for 2.51 s before. So he is not seen either way, and no turn goes from good to bad.
+   - The page's table gives both numbers. The sentence below it does not fit them.
+2. **"1.58 s before, so old" is shown now, and the page still has it only as taken back.** The new run of seed 4 has the wall before his head at turn 0 for 1.61 s with the mend off, against 1.59 s with it on.
+3. **Why the switch did not act in round 2 is not known.** The new count of 0 changed frames shows these four runs are sound. It does not explain the old one.
+4. **One run each,** and the "after" files are those of round 2. The page says how much one number moved between runs: 0.31 and 0.50 for the same turn.
+
+**Holds up**
+
+- Red turns before the mend: 1, 5, 4 and 6 of 8. After: 1, 4, 4 and 6. I counted the same turns as the page's table.
+- Seed 4 at 45 and 90 degrees: 0.97 and 0.67 covered and he hidden before; 0.46 and 0.48 and he in the frame after.
+- H2 on seed 4: 3 of 8 turns before, 1 of 8 after.
+- Every new file says at its start and at its end that the mend was off, and H1 is red in all four, as it should be.
+- My notes on round 2 are in the page: H3's ok beside the red turns, seed 2 at 270 degrees, the most covered on seed 1, the low hops on seed 2, both changed files.
+- The game plays the same. Only the probe changed in this round.
+
+**Not proved:** the picture with pack and rifle; whether hull camera rounds 9 to 11 change it.
+
+**For the Lead**
+
+- Your condition in add 506 is met: the mend did not make turn 0 worse on any of the four seeds, one run each.
+- The bad picture at his hull place is there with and without the mend, on all four seeds. Who mends it, and when, is still open.
+
+---
+
+## Older check
+
+### Check: LOOK-THROUGH-1, line H3, round 2: the picture in every frame, seeds 1 to 4 (Coder 5)
 
 **PASS WITH NOTES for the numbers after the mend. The "before" run of seed 4 looks like a run with the mend on, so its numbers do not count. The bad pictures at his hull place are real. On seed 1 the mend did not make turn 0 worse.**
 
