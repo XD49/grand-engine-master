@@ -14,6 +14,7 @@ namespace GE.Survival.Terrain
         public Walker Player; public GroundData Ground;
         public int Creaks { get; private set; } public int Cracks { get; private set; } public int Breaks { get; private set; }
         public bool Going { get; private set; }              // it has cracked and will break
+        public bool Pending => Going || due;                 // a crack or a break is on its way
         public Vector3 LastHole { get; private set; }
         public int HoleQuads { get; private set; }
         const float CreakBeforeCrackS = 0.3f; // stand-in: a crack never comes sooner than this after a creak, so it is never the first he hears
@@ -70,17 +71,24 @@ namespace GE.Survival.Terrain
             }
             bool thin = on && cm < s.iceWarnCm, fresh = thin && !wasThin; wasThin = thin;
             if (fresh && Time.time > creakedAt + CreakBeforeCrackS) creakAt = -1f; // stepping onto ice that warns: a creak at once, however thin it is already
-            if (due)
+            if (thin && cm < s.iceBreakCm && !due)
+            {
+                due = true; dueP = p; if (creakAt < 0f) Creak(p, s); dueAt = Mathf.Max(Time.time, creakedAt + CreakBeforeCrackS);
+            }
+            if (due) // cracks in this same frame when the last creak is old enough
             {
                 if (Time.time < dueAt) return; due = false; if (!s.thinIce) return;
                 if (!(on && cm < s.iceBreakCm)) p = dueP;
                 Going = true; crackAt = p; breakAt = Time.time + s.iceBreakS; Cracks++;
                 Sfx.Play("ice_crack_big", p, 0.9f); Lines(p, 2.4f, false); return;
             }
-            if (!thin) return; bool under = cm < s.iceBreakCm;
-            if (under) { due = true; dueP = p; if (creakAt >= 0f) { dueAt = Mathf.Max(Time.time, creakedAt + CreakBeforeCrackS); return; } dueAt = Time.time + CreakBeforeCrackS; }
+            if (!thin) return;
             var d = p - creakPos; d.y = 0f; // a creak at once on new ice, then now and then while he is on it
             if (creakAt >= 0f && (Time.time < creakAt || d.sqrMagnitude < 0.36f && Time.time < creakAt + s.iceCreakS * 2f)) return;
+            Creak(p, s);
+        }
+        void Creak(Vector3 p, WaterSettings s)
+        {
             creakedAt = Time.time; creakAt = Time.time + s.iceCreakS; creakPos = p; Creaks++;
             float near = Mathf.InverseLerp(s.iceWarnCm, s.iceBreakCm, cm); // the nearer the limit, the longer and louder
             Sfx.Play("wood_crack", p, Mathf.Lerp(0.35f, 0.7f, near), 0.8f); Lines(p, Mathf.Lerp(0.7f, 1.5f, near), true);

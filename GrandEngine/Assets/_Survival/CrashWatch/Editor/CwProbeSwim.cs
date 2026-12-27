@@ -44,6 +44,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool StaysSw(bool outNow)
         {
             if (!outNow) { outAtSw = -1f; return false; } if (outAtSw < 0f) outAtSw = Time.time; var p = T.Player.transform.position; int b = BreaksSw;
+            if (iceSw && iceSw.Pending) return false; // a crack still running opens the ice beside his feet: he walks on until it is over
             return !(iceSw && WaterSettings.Live.thinIce && iceSw.IceUnder(p, out float cm) && cm < WaterSettings.Live.iceWarnCm) || (!iceSw.Going && Time.time - outAtSw > 2f);
         }
         static void ViewSw(string name, string note) { var c = Cam().transform; Shot(name, c.position, c.position + c.forward * 10f, "FORCED: noon, the start place, no patrol, 30 frames a second. " + note); }
