@@ -33,14 +33,19 @@ namespace GE.Survival.Camp
 
         static readonly int idBareDay = Shader.PropertyToID("_GE_BareDay"), idVD = Shader.PropertyToID("_GE_VeilD"), idVV = Shader.PropertyToID("_GE_VeilV"),
             idVM = Shader.PropertyToID("_GE_VeilM"), idVC = Shader.PropertyToID("_GE_VeilC");
+        /// <summary>ONE-PLAYGROUND-1: a scene with no world (TerrainOne) names the land's settings the day fog reads (the playground: Survival_Loop's own).
+        /// With a world this is not read: the world's settings are, as before</summary>
+        public TerrainSettings noLandSettings;
+        TerrainSettings S => T ? T.Settings : noLandSettings;
         FarLand far; TerrainOne T; OneRig one; Material mat; MeshRenderer mr; Vector2 windOff; int liftDay = int.MinValue, dayCount; float lastClockT = -1f;
 
         void LateUpdate()
         {
             if (!T) { T = FindAnyObjectByType<TerrainOne>(); one = FindAnyObjectByType<OneRig>(); }
-            var s = T ? T.Settings : null;
-            if (!T || !T.Ready || s == null || !s.dayFogOn || !T.DayFogSet || !RenderSettings.fog) { Veil(false); On = false; return; }
-            if (T.FogStepNow != 0) { RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = s.stepFogM.x; RenderSettings.fogEndDistance = Mathf.Max(s.stepFogM.x + 1f, s.stepFogM.y); Veil(false); On = false; return; } // F8: the plain step (Night1's 4-38 m unless set)
+            var s = S;
+            bool ready = T ? T.Ready && T.DayFogSet : one != null && one.Valley != null && one.Valley.Ready; // no world: the ground host is built
+            if (!ready || s == null || !s.dayFogOn || !RenderSettings.fog) { Veil(false); On = false; return; }
+            if (T && T.FogStepNow != 0) { RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = s.stepFogM.x; RenderSettings.fogEndDistance = Mathf.Max(s.stepFogM.x + 1f, s.stepFogM.y); Veil(false); On = false; return; } // F8: the plain step (Night1's 4-38 m unless set)
             On = true; float dt = Time.deltaTime;
 
             // the weather's pull: its own day sight (written this frame by the day look or the snow ladder)
@@ -66,14 +71,14 @@ namespace GE.Survival.Camp
             LowM = Mathf.Max(Points.x + 0.1f, s.fogLowM * k); LowShare = Mathf.Clamp(s.fogLowShare, 0f, 0.45f);
             float tail = Mathf.Lerp(s.tailNearM, s.tailFarM, Drift) * k;
             tail = Mathf.Lerp(Points.w + 1f, tail, TailShare);                                     // no tail in the worst
-            TailEndM = Mathf.Lerp(tail, Mathf.Max(tail, (T.Settings.farRadius + 500f) * 3f), Lift * Lift);
+            TailEndM = Mathf.Lerp(tail, Mathf.Max(tail, (s.farRadius + 500f) * 3f), Lift * Lift);
             Cap = Mathf.Lerp(s.tailFog, s.liftHaze, Lift);
 
             // Unity's own fog: the tail (from the knee to the tail end); toward the night, toward the near fade's linear match, so the
             // night look's blend starts from a sight like the veil's (no brighter gap at dusk)
             float st = Mathf.Lerp(Points.w, Points.x + (Points.y - Points.x) * 0.2f, NightW), en = Mathf.Lerp(TailEndM, Points.z * 1.08f, NightW);
             if (s.startSiteOn) { st = Mathf.Max(st, s.siteHazeM.x); en = Mathf.Max(en, s.siteHazeM.y); } // PULL-1: the far ridges tint toward the sky, layered by distance, never gone
-            float shut = T.Settings.farRadius * s.farFogShut; en = Mathf.Min(en, shut); st = Mathf.Min(st, en * 0.6f); // FAR-1 (director 12-18): the haze closes before the far land's edge: nothing pops in
+            float shut = s.farRadius * s.farFogShut; en = Mathf.Min(en, shut); st = Mathf.Min(st, en * 0.6f); // FAR-1 (director 12-18): the haze closes before the far land's edge: nothing pops in
             RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = st; RenderSettings.fogEndDistance = Mathf.Max(st + 1f, en);
             var cam = Camera.main; if (cam) cam.farClipPlane = Mathf.Max(cam.farClipPlane, RenderSettings.fogEndDistance + 5f);
             // the curve's slopes: the low start's own at fogLowM (no kink), the mean of the two sides' at half and ninety, flat at the knee
@@ -83,7 +88,7 @@ namespace GE.Survival.Camp
             Veil(true);
             // the far land: its own fog share falls with the lift, so the peaks show through the veil's liftHaze alone
             if (!far) far = FindAnyObjectByType<FarLand>();
-            if (far) far.SetFogMax(Mathf.Lerp(T.Settings.shape.valley.farHazeMax, 0f, Lift));
+            if (far) far.SetFogMax(Mathf.Lerp(s.shape.valley.farHazeMax, 0f, Lift));
         }
 
         float WeatherSight(TerrainSettings s)
@@ -115,9 +120,9 @@ namespace GE.Survival.Camp
         void Veil(bool on)
         {
             var cam = Camera.main;
-            Shader.SetGlobalFloat(idBareDay, on && T && T.Settings ? T.Settings.bareDayShare * (1f - NightW) : 0f);
+            Shader.SetGlobalFloat(idBareDay, on && S ? S.bareDayShare * (1f - NightW) : 0f);
             Shader.SetGlobalVector(idVC, on && cam ? new Vector4(RenderSettings.fogColor.r, RenderSettings.fogColor.g, RenderSettings.fogColor.b, 1f - NightW) : Vector4.zero); // DAY-VEIL: particles (GE/ParticleVeil)
-            if (!on || !cam) { if (mr) mr.enabled = false; if (far && T && T.Settings) far.SetFogMax(T.Settings.shape.valley.farHazeMax); return; }
+            if (!on || !cam) { if (mr) mr.enabled = false; if (far && S) far.SetFogMax(S.shape.valley.farHazeMax); return; }
             if (!mr)
             {
                 var sh = Shader.Find("GE/DayFogVeil"); if (!sh) { Debug.LogError("FOG: GE/DayFogVeil shader missing"); enabled = false; return; }
@@ -132,7 +137,7 @@ namespace GE.Survival.Camp
             mr.enabled = true;
             var fc = RenderSettings.fogColor; mat.SetVector("_VeilCol", new Vector4(fc.r, fc.g, fc.b, 1f - NightW));
             mat.SetVector("_VeilD", new Vector4(LowM, Points.y, Points.z, Points.w)); mat.SetFloat("_VeilCap", Cap);
-            mat.SetVector("_VeilH", T.Settings.startSiteOn ? new Vector4(T.Gen.Height(T.StartSite.x, T.StartSite.z) + T.Settings.siteFogFloorM, Mathf.Max(1f, T.Settings.siteFogThinM), 1f, T.Settings.siteSkyVeil) : Vector4.zero); mat.SetFloat("_VeilRidge", T.Settings.startSiteOn ? T.Settings.siteRidgeVeil : 0f); // PULL-1: the low fog (new site only)
+            mat.SetVector("_VeilH", T && T.Settings.startSiteOn ? new Vector4(T.Gen.Height(T.StartSite.x, T.StartSite.z) + T.Settings.siteFogFloorM, Mathf.Max(1f, T.Settings.siteFogThinM), 1f, T.Settings.siteSkyVeil) : Vector4.zero); mat.SetFloat("_VeilRidge", T && T.Settings.startSiteOn ? T.Settings.siteRidgeVeil : 0f); // PULL-1: the low fog (new site only)
             mat.SetVector("_VeilV", new Vector4(LowShare, Cap, Points.x, 0f)); mat.SetVector("_VeilM", new Vector4(Slopes.x, Slopes.y, Slopes.z, 0f));
             Shader.SetGlobalVector(idVD, new Vector4(LowM, Points.y, Points.z, Points.w)); Shader.SetGlobalVector(idVV, new Vector4(LowShare, Cap, Points.x, 0f));
             Shader.SetGlobalVector(idVM, new Vector4(Slopes.x, Slopes.y, Slopes.z, 0f));

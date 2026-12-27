@@ -17,7 +17,7 @@ namespace GE.Survival.Playground.EditorTools
     public static class PlaygroundWorldTools
     {
         const string Root = "Assets/_Survival";
-        const string DayPath = Root + "/FireScene/Settings/NightDaySettings.asset", NightPath = Root + "/Loop/Settings/LoopNight.asset", LoopPath = Root + "/Loop/Settings/LoopSettings.asset";
+        const string DayPath = Root + "/FireScene/Settings/NightDaySettings.asset", NightPath = Root + "/Loop/Settings/LoopNight.asset", LoopPath = Root + "/Loop/Settings/LoopSettings.asset", LandPath = Root + "/LoopScene/Settings/LoopTerrainSettings.asset";
         public static void Add(PlaygroundHost host, MoveRig move)
         {
             var s = AssetDatabase.LoadAssetAtPath<SnowTestSettings>(Root + "/One/Settings/OneSnowSettings.asset");
@@ -42,7 +42,10 @@ namespace GE.Survival.Playground.EditorTools
             // ONE-PLAYGROUND-1 piece 3: the world's rifle (LoopGun, as the build, ice and siege scenes add it), with its rounds; no range of dummies.
             // PlaygroundWorld makes it the rifle only and puts it away for the bar, as the world does
             var gun = fire.gameObject.AddComponent<GE.Survival.Loop.GunPlay.LoopGun>(); gun.makeRange = false;
-            foreach (var o in new Object[] { snow, dig, one, fire, nsc, cb, loop, inv, craft, haul, grid, pw, gun }) EditorUtility.SetDirty(o);
+            // ONE-PLAYGROUND-1 day fog: the world's day fog (CampRig adds it there), reading Survival_Loop's own land settings (no world here to read them from)
+            var fog = fire.gameObject.AddComponent<GE.Survival.Camp.DayFog>(); fog.noLandSettings = AssetDatabase.LoadAssetAtPath<GE.Survival.Terrain.TerrainSettings>(LandPath);
+            if (!fog.noLandSettings) Debug.LogError("PLAY scene: no land settings for the day fog at " + LandPath);
+            foreach (var o in new Object[] { snow, dig, one, fire, nsc, cb, loop, inv, craft, haul, grid, pw, gun, fog }) EditorUtility.SetDirty(o);
         }
     }
 }

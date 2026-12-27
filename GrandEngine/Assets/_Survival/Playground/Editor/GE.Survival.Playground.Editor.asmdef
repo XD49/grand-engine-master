@@ -21,6 +21,7 @@
         "GE.Survival.Food",
         "GE.Survival.FireScene",
         "GE.Survival.Loop",
+        "GE.Survival.Camp",
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.View",
         "Unity.InputSystem"
