@@ -27,3 +27,5 @@ Director, Wed 9 Dec 2026 ~21:00, after the Lead's research on The Forest's enemy
 **28 Dec DECIDED (director):** "I think just have them come as it's own behaviour.. and let the player choose if they want to fight or not". Lead reading: machines do their job (patrol route, walk to a fire and watch, then leave; never put the fire out), attack only on sight, so he chooses to fight or slip away. Ordered as OWN-JOB-1 from Coder 3 with the spawn distance rule (60-120 appear, 150 remove) and stand-in sight numbers; raid hunters unchanged. Not played yet.
 
 **28 Dec (director), on the fire watcher:** "the enemy check the fire and check area around it.. like curious and looking around .. curious of what happen". So it walks up to the fire, looks, then searches points around it and looks about; not a stand-off watcher. Sent to Coder 3 as a change to OWN-JOB-1.
+
+**28 Dec DECIDED (director):** "yes at curious search at the gunshot spot". A machine drawn by a shot searches around that spot the same curious way as at a fire. Added to OWN-JOB-1 as a second commit.
