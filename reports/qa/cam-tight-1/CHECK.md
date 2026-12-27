@@ -1,4 +1,78 @@
-# Check: CAM-TIGHT-1, third pass, the climb mend and the full recount (Coder 5)
+# Check: CAM-TIGHT-1, the director's card and the roof cap (Coder 5)
+
+**UPDATE, `bfbe1017c`, 27 December: the four card lines below are mended. The card: PASS. It can go to the director.** I read the new text against the run lines. Only text changed.
+
+**The code mend: PASS. The card: PASS WITH NOTES, four lines of text to mend before it goes to the director. No new run or picture is needed.**
+
+Checked at `5133aee67`, 27 December, park read to add 551. I read the card, the code change and the two rerun line files, and opened all five card pictures. I ran no Unity. It is merged into nothing.
+
+**The card, to mend**
+
+1. **The room numbers are the easier ones.** 38 and 22 of 56 are under a roof FORCED to 2.36 m. The page calls 1.88 m the game's own rule. There it is 56 and 32 of 56. The card gives neither the roof height nor the second pair.
+2. **"The camera keeps 1.3 m off him" and "out of it for 6 s" are true in the two huts only.** In the narrow room the mended camera comes to 0.97 m. The walls there cover over a quarter of the picture for 2.47 s, play camera 2.44 s, so that part is not better.
+3. **"His head is no longer cut by the top edge" is too wide.** On the walk shown (small hut, in) it is still out of the frame for 0.27 s, play camera 0.46 s. The stills in `card_3_doorway.jpg` do not show this gain. In walking out at 1.5 s the mended camera is closer to him than the play camera.
+4. **What was forced is not written.** The clock was set to 13:00 in the room and doorway stills. The climbing gear was forced on. The room's roof was set to a free height. The rule is that anything forced is written on the still or beside it.
+
+**What holds**
+
+- The eased lift is now cut at the roof and at anything over the camera, in every frame. That answers my note.
+- The rerun walks match the page, with one small slip: the first leg's world cover differs by 0.08 s, not 0.05 s.
+- The other card numbers match the run lines: hull 20 and 9 of 32, about 0.5 m in the doorway, 0.20 against 0.05 ms.
+- The page's wrong sentence about his head is mended.
+
+**Not proved**
+
+- The 1.49 m camera move in one frame on the first leg of each walk-only run. It was there before the cap too. Coder 5 reads it as the probe setting him down. No run shows that.
+- The card's pictures are from before the cap. The rerun walks hardly differ, so I do not count this against them.
+- The overhang climb gate with this camera. The Lead ruled: only after the director's yes, before any join.
+
+---
+
+## Older check
+
+### Check: CAM-TIGHT-1, fourth pass, the split measure and the doorway mend (Coder 5)
+
+**PASS WITH NOTES as a proposal for the director's card. The page's tables match the run lines. The doorway is half mended, and the page says so. One sentence in the "better" part is wrong.**
+
+Checked at `0ea62d635` (code `7bb635759`), 27 December, park read to add 551. I recounted the rooms, walks, climb and hull tables from the line files. I opened the hut (mended), corridor (mended) and climb sheets. I ran no Unity. It is merged into nothing. It merges with the play branch `354f311f3` without a text clash.
+
+**Faults**
+
+1. **"His head is cut for less time on every leg where either camera cuts it" is wrong for one leg.** Long room, out: mended 0.04 s, play 0.00 s. The page's own table shows it. It is far under the limit, but it belongs in the "worse" list.
+2. **"Never through the roof" is not held by the code in every frame.** The wanted lift is cut at the roof. The lift in use then eases down at 2.5 m/s and is not cut again (`FollowCameraClip.cs:287`). Walking from open sky under a low roof, the camera can stand too high for a few frames. This is by reading. The runs do not show it: on the mended walks a wall stood between his head and the camera for 0.02 s at most (low roof, hut 2.6, in).
+
+**What the card must say plainly**
+
+- In the doorway the camera is still nearer than 1.0 m on all 8 legs, on both cameras. On 5 of 8 legs the mended one stays near for longer.
+- Walking in, there is still a moment just outside the door with almost none of him in the picture (`walk_hut_mended`, in 03).
+- The 1.0 m limit is Coder 5's stand-in. All 15 standing reds by (c) come from it, and none from a cut head.
+
+**What holds**
+
+- Standing, red by any measure: play 38, mended 22, tipped 22 of 56. Low roof 56 and 32. Hull 20, 9 and 9 of 32.
+- The doorway lift works: head out of the frame 0.48 s before at most, 0.27 s now. His body fills 0.67 before, 0.29 now.
+- Climb: his head is out of the frame for 0.00 s in all three rooms, play 1.13 to 6.39 s. The sheet shows all of him on the wall, where the play camera shows arms and a shoulder.
+- My second-pass and third-pass notes are answered: the play camera has its own 0.03 m gap, and the walks where the mend is worse are listed leg by leg.
+
+**Not proved**
+
+- One seed for rooms, walks and climb.
+- The tipped option on any walk or climb.
+- `-cwCamPlay` against the real play file.
+- Hull seed 2: he jumps in only 2 of 8 turns there, so its hop lines prove little.
+- The old overhang climb gate with this camera. It should run before any join.
+- How it feels moving. There are stills only.
+
+**For the Lead**
+
+- The card can go with the rooms, climb and doorway sheets, once fault 1 is mended.
+- Is 1.0 m the limit you want for (c)?
+
+---
+
+## Older check
+
+### Check: CAM-TIGHT-1, third pass, the climb mend and the full recount (Coder 5)
 
 **PASS WITH NOTES as a proposal. The climb mend works in both huts and is better in the long room. The tables match the logs. One sentence on the page is the wrong way round, and the "play camera" in this recount is not quite the play camera.**
 
