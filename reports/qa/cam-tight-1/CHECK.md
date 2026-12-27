@@ -1,4 +1,44 @@
-# Check: CAM-TIGHT-1, second pass, the page notes and the climb under a roof (Coder 5)
+# Check: CAM-TIGHT-1, third pass, the climb mend and the full recount (Coder 5)
+
+**PASS WITH NOTES as a proposal. The climb mend works in both huts and is better in the long room. The tables match the logs. One sentence on the page is the wrong way round, and the "play camera" in this recount is not quite the play camera.**
+
+Checked at `318a95684` (code `6ee3786c9`), 27 December, park read to add 550. I read the page, the code change and the line files, and opened the climb, rooms, corridor (mended) and hut (mended) sheets. I ran no Unity. It is merged into nothing.
+
+**Faults**
+
+1. **"Ten of the 16 read 0.27 to 0.29, just over the quarter" is wrong.** Six do. The other ten read 0.43 to 0.60. So moving the limit a little would clear 6 of the 16 red turns, not 10. This matters, because the page puts the limit to the Lead.
+2. **The new side gap also changes the play camera's runs.** `roomSideGapM` 0.12 is used under any roof, also with `-cwCamPlay` (`FollowCameraClip.cs`, the side spot and the pivot in `RoomW`). The play branch has 0.03 there. So `g_play`, `g_playlow`, `g_climbplay` and `g_hopplay` are the play camera with one new number. Against the older play run, body out of frame went from 7 to 9 turns of 56. The gap may be the cause; no run shows it. The page only says the switch is "not proven equal".
+3. **On the walks the mended camera is worse than play by (a) in 7 of 8 legs, and in 8 of 8 under the low roof.** The page gives the ranges and the reds, not this. By (b) it is better or equal in every leg under the 2.36 m roof.
+
+**What part of the cover is his body (the page says not read)**
+
+- In the older run, without his body counted, six of the eight mended legs had 0.00 s covered and none was red. Now all eight are red. The camera also changed between the runs, so the share is not exact.
+- The hut sheet agrees: walking in at 2.0 s and out at 1.0 s, his back fills the middle and his head is cut by the top edge.
+- So the close moment is gone from the climb, but not from the doorway walk.
+
+**What holds**
+
+- Climb, mended: nearest 1.55, 1.67 and 0.98 m, play 0.87, 0.88 and 0.84 m. In the mended huts all of him is in the picture in every still from 1 s on. On the play camera his head is at or outside the left edge from 2 s on.
+- Rooms 41, 19 and 16 bad turns of 56. Hull 19, 6 and 0 of 32. Low roof 56 and 23.
+- All walk times, shoulder changes and costs on the page.
+
+**Not proved**
+
+- Climb: one seed, gear forced on, no corridor, no tipped option.
+- The tipped option on any walk.
+- The frame time at the largest camera move.
+
+**For the Lead**
+
+- The climb and rooms sheets can go on the card. Mend the "ten of 16" line first.
+- The card should show the doorway walk too, with the close moment.
+- Whether a quarter stays the limit now that his body counts is yours. A clear standing picture already reads 0.13.
+
+---
+
+## Older check
+
+### Check: CAM-TIGHT-1, second pass, the page notes and the climb under a roof (Coder 5)
 
 **PASS WITH NOTES as a proposal. The six page notes are mended. In the new climb the mended camera is better than the play camera, but its "0.00 s covered" leaves out a moment where his own back fills the picture.**
 
