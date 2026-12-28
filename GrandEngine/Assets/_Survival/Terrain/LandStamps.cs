@@ -70,13 +70,13 @@ namespace GE.Survival.Terrain
             return tint;
         }
 
-        // Landmarks add their stamps here. Each maker is called once for every land that is made, with the bare land to read, before
+        // Landmarks add their stamps here. Each maker is called once for every land that is made, with the bare land to read and the start site, before
         // anything is built on it. A maker must use only the seed and the bare land, so the same seed gives the same stamps.
-        public static readonly List<Action<TerrainGen>> Makers = new List<Action<TerrainGen>>();
-        public static void Fill(TerrainGen g)
+        public static readonly List<Action<TerrainGen, Vector3>> Makers = new List<Action<TerrainGen, Vector3>>();
+        public static void Fill(TerrainGen g, Vector3 startSite)
         {
             g.Stamps = new LandStamps();
-            foreach (var m in Makers) { try { m(g); } catch (Exception e) { Debug.LogException(e); } }
+            foreach (var m in Makers) { try { m(g, startSite); } catch (Exception e) { Debug.LogException(e); } }
             if (g.Stamps.Count > 0) Debug.Log($"LAND stamps: {g.Stamps.Count} in the land of seed {g.Seed}, inside x {g.Stamps.x0:0} to {g.Stamps.x1:0}, z {g.Stamps.z0:0} to {g.Stamps.z1:0}");
         }
     }

@@ -68,6 +68,40 @@ namespace GE.Survival.CrashWatch
         };
         public static CrashPieceRule Rule(string name) { foreach (var r in All) if (r.Name == name) return r; return null; }
 
+        // What the layout needs to know of a piece before any piece is made: read once from the model itself (its points and its solid), in the model's own metres.
+        public sealed class Facts
+        {
+            public CrashPieceRule Rule; public Vector3 Slide, Fire, Stand, DugA, DugB; // Slide: flat unit, the way it slid
+            public float AlongLo, AlongHi, AcrossLo, AcrossHi;                     // the whole solid, against the pivot, along its slide and across it (across = to the right of the slide)
+            public float LowAcrossLo, LowAcrossHi, LowAlongLo, LowAlongHi;         // only what lies under 1 m over the pivot
+            public float GougeWidth => Mathf.Max(Rule.FrontDownOnly ? 0f : Vector3.Distance(DugA, DugB), LowAcrossHi - LowAcrossLo);
+            public static float YawFor(Vector3 slideLocal, Vector2 slideWorld) => Mathf.Atan2(slideWorld.x, slideWorld.y) * Mathf.Rad2Deg - Mathf.Atan2(slideLocal.x, slideLocal.z) * Mathf.Rad2Deg;
+            public Vector2 World(Vector3 local, Vector2 at, float yawDeg) { var v = Quaternion.Euler(0f, yawDeg, 0f) * local; return at + new Vector2(v.x, v.z); }
+        }
+        static readonly Dictionary<string, Facts> facts = new Dictionary<string, Facts>();
+        public static Facts FactsOf(string name)
+        {
+            if (facts.TryGetValue(name, out var f) && f != null) return f;
+            var rule = Rule(name); var prefab = Resources.Load<GameObject>(Dir + name); if (rule == null || !prefab) return null;
+            f = new Facts { Rule = rule, Slide = Vector3.forward }; var root = prefab.transform; Mesh solid = null; Transform st = null;
+            foreach (var t in prefab.GetComponentsInChildren<Transform>(true))
+            {
+                var l = root.InverseTransformPoint(t.position);
+                if (t.name == "PLACE_SlideTo") { l.y = 0f; if (l.sqrMagnitude > 1e-6f) f.Slide = l.normalized; }
+                else if (t.name == "PLACE_Fire") f.Fire = l; else if (t.name == "PLACE_Stand") f.Stand = l; else if (t.name == "PLACE_DugA") f.DugA = l; else if (t.name == "PLACE_DugB") f.DugB = l;
+                else if (t.name.StartsWith("COL_")) { var mf = t.GetComponent<MeshFilter>(); if (mf) { solid = mf.sharedMesh; st = t; } }
+            }
+            if (!solid || !solid.isReadable) return null;
+            var d = f.Slide; var n = new Vector3(d.z, 0f, -d.x); f.AlongLo = f.AcrossLo = f.LowAcrossLo = f.LowAlongLo = float.MaxValue; f.AlongHi = f.AcrossHi = f.LowAcrossHi = f.LowAlongHi = float.MinValue;
+            foreach (var v in solid.vertices)
+            {
+                var p = root.InverseTransformPoint(st.TransformPoint(v)) * rule.Size; float a = Vector3.Dot(p, d), c = Vector3.Dot(p, n);
+                f.AlongLo = Mathf.Min(f.AlongLo, a); f.AlongHi = Mathf.Max(f.AlongHi, a); f.AcrossLo = Mathf.Min(f.AcrossLo, c); f.AcrossHi = Mathf.Max(f.AcrossHi, c);
+                if (p.y <= 1f) { f.LowAlongLo = Mathf.Min(f.LowAlongLo, a); f.LowAlongHi = Mathf.Max(f.LowAlongHi, a); f.LowAcrossLo = Mathf.Min(f.LowAcrossLo, c); f.LowAcrossHi = Mathf.Max(f.LowAcrossHi, c); }
+            }
+            f.Fire *= rule.Size; f.Stand *= rule.Size; f.DugA *= rule.Size; f.DugB *= rule.Size; facts[name] = f; return f;
+        }
+
         // Art's materials by name. Stand-ins (flat colours) until the steel shader reads the colours painted on the model (Art's page, weak point 2).
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
         static Material MatFor(string artName)

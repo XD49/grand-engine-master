@@ -35,7 +35,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool One(TerrainSettings t, int seed)
         {
             var site = t.startSiteOn ? t.startSiteM : Vector2.zero; bool ok = true;
-            var bare = Gen(t, seed); var empty = Gen(t, seed); LandStamps.Fill(empty); var a = Gen(t, seed); var b = Gen(t, seed);
+            var bare = Gen(t, seed); var empty = Gen(t, seed); empty.Stamps = new LandStamps(); var a = Gen(t, seed); var b = Gen(t, seed);
             var c = site + new Vector2(40f, -60f); var dir = new Vector2(0.6f, 0.8f); Stamp(a, c, dir); Stamp(b, c, dir);
             // 1. an empty stamp list changes nothing; 2. outside the stamps nothing changes; 3. the same stamps give the same land
             const int N = 40000; int emptyDiff = 0, outDiff = 0, outN = 0, inN = 0, twiceDiff = 0; float maxIn = 0f;
