@@ -36,6 +36,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 float hn = Mathf.Repeat(O.Clock.HourNow - 20f, 24f); if (hn > 11.2f && Time.time - tBegin > 30f) break; if (slow && CrashWatchRig.SlowSpotDone) break;
                 if (Flat(T.Player.transform.position - bodyAt).magnitude > 0.3f) { O.Move.Place(bodyAt, yaw); moved++; }
+                if (CwStills) StillsTick(hn);
                 if (!healthFree) cb.Health = 100f; else if (cb.Health <= 0f) { Say($"  HEALTH FREE: he died at {O.Clock.Face}"); break; }
                 float kw = 0f; foreach (var g in wf.W.Groups) if (Flat(g.At - fireAt).magnitude < 2f) kw += g.Kw; LastKw = kw;
                 if (kwStart < 0f && Time.time - tBegin > 4f) kwStart = kw;
@@ -67,6 +68,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
                 yield return null;
             }
+            if (CwStills) StillsEnd();
             Say($"RESULT cwFireNight seed {seed}, bank {(CrashWatchRig.ProbeKeepBank ? "KEPT" : "out")}, {outM:0.0} m from {(atHull ? "the hull fire" : "the open fire")}{(never ? ", never fed" : ", fed")} (first heat {kwStart:0.0} kW, at the end {LastKw:0.0} kW): the night phase began {nightAt ?? "never"}; feels-like in the night phase {minFeltNight:0.0} to {maxFeltNight:0.0} C (lowest of the whole run {minFelt:0.0}); lowest warmth {minW:0} at {minWAt}; warmth 0 from {zeroAt ?? "never"} for {zeroS:0} game s in all (health held, FORCED); logs fed {fed}; put back in place {moved} times; ended at {O.Clock.Face} (a measure: 0 FAILED)");
             { var pj = CrashWatchPatrol.I; if (pj && System.Array.IndexOf(args, "-cwOwnJob") >= 0) Say($"  OWN-JOB-1: made {pj.Spawned}, visits {pj.Visits}, alive at the end {pj.PatrolAlive} (the most {pj.PatrolCap}); saw him {pj.OwnSaw}, lost him {pj.OwnLost}, heard a shot {pj.OwnHeard}, fire watches {pj.OwnWatches}, taken out far and unseen {pj.OwnRemoved}, visits held for a place {pj.OwnHeld}; the nearest a machine on a fire visit came to his place by the hull fire {(pj.OwnHullNearM < 0f ? "no visit to the hull fire" : $"{pj.OwnHullNearM:0.0} m")}; health held at 100 by the probe"); } CrashWatchPatrol.ProbeShot = false; CrashWatchRestart.ProbeFocus = false; CrashWatchPatrol.ProbeOff = false; CrashWatchRig.ProbeWakeAtSpawn = false; CrashWatchRig.ProbeZoneWindOff = false; Done(0);
         }

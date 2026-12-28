@@ -75,10 +75,13 @@ namespace GE.Survival.FireScene
         public int UpBySim, UpByFloor; public float UpSimMaxM, UpFloorMaxM; public string UpWhy = "";
         readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
 
-        public WoodBodies(WoodFire w, Func<float, float, float> floor, Func<WoodPiece> dragged)
+        // snow (HULL-NIGHT-BUGS-1, the Lead 12-28): the snow top alone, where floor also names solid floors over the ground; "buried" is
+        // measured against it. Not given = floor, as before
+        readonly Func<float, float, float> snow;
+        public WoodBodies(WoodFire w, Func<float, float, float> floor, Func<WoodPiece> dragged, Func<float, float, float> snow = null)
         {
-            this.w = w; this.floor = floor; this.dragged = dragged;
-            Rest = new RestRule<WoodBody>(List, floor) { Bury = true, TouchM = TouchM, MovedM = MovedM, ByEnds = ByEnds };
+            this.w = w; this.floor = floor; this.dragged = dragged; this.snow = snow ?? floor;
+            Rest = new RestRule<WoodBody>(List, floor) { Snow = snow, Bury = true, TouchM = TouchM, MovedM = MovedM, ByEnds = ByEnds };
         }
         void Make()
         {
@@ -372,7 +375,7 @@ namespace GE.Survival.FireScene
         public bool Buried(WoodBody b)
         {
             var p = b.P;
-            for (int i = 0; i < p.S.Length; i++) { if (p.S[i].S == SegState.Ash) continue; var c = p.S[i].At; if (c.y - WoodFireRig.VisR(p, i) < floor(c.x, c.z) - RestRule<WoodBody>.BuriedM) return true; }
+            for (int i = 0; i < p.S.Length; i++) { if (p.S[i].S == SegState.Ash) continue; var c = p.S[i].At; if (c.y - WoodFireRig.VisR(p, i) < snow(c.x, c.z) - RestRule<WoodBody>.BuriedM) return true; }
             return false;
         }
         // how far a piece is above what holds it: the snow top, or the nearest wood under it (the proof's float check), m

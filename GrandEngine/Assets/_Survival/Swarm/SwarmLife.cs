@@ -68,6 +68,8 @@ namespace GE.Survival.Swarm
         public float BiteWind(int k) => BiteOf(k) >= 0 && biteT0[k] > 0f ? Mathf.Clamp01((Time.time - biteT0[k]) / Mathf.Max(0.05f, settings.biteWindS)) : 0f; // 0..1 while it winds up
         public void ResetMaxBiting() => MaxBiting = Biting;
         int sightNext, stampNext; AudioSource bed, bedUnder; float gnawSndT, hurtFlashT = -9f;
+        // STEEL-PROTECTS (the director 12-28, the Lead's grant): a scene may name solids a bite cannot pass. Asked once, as a bite lands: true = something solid lies between this machine and him, so the bite does no harm. Not set = as before.
+        public System.Func<Vector3, Vector3, bool> SolidBetween; public int BitesBlocked { get; private set; } public int LastBiter { get; private set; } = -1;
         public int Bites { get; private set; } public int Drags { get; private set; } public int Gnaws { get; private set; } public int ScrapsDropped { get; private set; } public int ScrapsTaken { get; private set; }
         public int Footprints { get; private set; }
         readonly List<GameObject> scraps = new List<GameObject>(); Material scrapMat;
@@ -352,7 +354,7 @@ namespace GE.Survival.Swarm
                         if (!landed[k] && t >= S.biteWindS)
                         {
                             landed[k] = true; rig.LungeT[k] = now;
-                            if (dd <= r2 * 1.6f && Mathf.Abs(me.y - rig.Pos[k].y) < 1.5f) Bite(me, now);
+                            if (dd <= r2 * 1.6f && Mathf.Abs(me.y - rig.Pos[k].y) < 1.5f) { if (SolidBetween != null && SolidBetween(rig.Pos[k], me)) BitesBlocked++; else { LastBiter = k; Bite(me, now); } }
                         }
                         if (landed[k] && t >= S.biteWindS + S.biteRestS2) DropBite(k);
                         continue;
