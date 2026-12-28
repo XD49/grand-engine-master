@@ -50,7 +50,7 @@ Measured reach past the first box, m (plus = goes past it, minus = stays inside)
 | | 2 | -3.4 | -7.6 | -40.4 | -44.7 |
 | | 3 | -4.7 | -9.5 | -40.6 | -41.1 |
 
-What it says: the crash is longer than the first box (3 m at the nose, 5 to 8 m at the tail) and narrower (1 to 5 m inside it at the sides). The fires at the hull and the pile are well inside. The middle ring is inside the first box, but two of its fires stand just outside the new, narrower outline on the left. They are better handled per fire (layer 7). The far fire lies 15 to 18 m past the tail end and is left out.
+What it says: the crash is longer than the first box (3 m at the nose, 5 to 8 m at the tail) and narrower (1 to 5 m inside it at the sides). The fires at the hull and the pile are well inside. The middle ring also fits inside the new outline on all three seeds, but only just on the left (0 m to spare on seed 1, 0.9 m on seed 2, 2.0 m on seed 3) and by luck of where the banks push the fires, not by rule. It is better handled per fire (layer 7). The far fire lies 15 to 18 m past the tail end and is left out.
 
 Sizes: first box about 127 x 47 m. Outline about 137 x 42 m. With the margin about 157 x 62 m.
 
