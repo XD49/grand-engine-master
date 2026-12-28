@@ -11,7 +11,7 @@ The Nose, Mid and Tail each have their own skin. The engine, hull slice, propell
 - Nothing was tested in the game. These are Blender pictures.
 - The game's steel shader cannot show the skins yet. See "Shader".
 - The damage is painted, not modelled. From the side, close up, the relief is flat.
-- On the Mid the slide scrapes run up and down, because it slid sideways. From far they can read as drips or icicles.
+- The underside of the wing end, the engine's lower side and the Tail's belly still have the first kind of scrape: long hard lines. On the wing end they run across the piece.
 - By the fire the insides still look brown. The paint is blue-grey; the orange light does the rest.
 - The insides are busy. Ribs, blankets, pipes and boxes fill every wall.
 - In white day light the hulls look a little blue.
@@ -25,6 +25,12 @@ The Nose, Mid and Tail each have their own skin. The engine, hull slice, propell
 - The inside of the Nose is the same, pixel for pixel, except where a face uses the outside skin.
 - Outside, all three hulls have stronger scrapes on the slide side, and wider soot and scorch at the torn edges. This was the Lead's note.
 - The crash damage now shows from 20 m in the pictures.
+
+## Scrapes redone, 28 Dec
+- The Lead saw pale upright bars on the Mid, the hull slice, the fin and a little on the Nose chin. They read as a stretched picture.
+- They are now dragged metal, running along the hull: scuffed paint, chipped bare patches, single broken gouges, dents with dirt and packed snow.
+- The plate under the Mid had the same bars and was redone too.
+- Only those outside pictures changed. Every inside picture is the same, pixel for pixel. The layout and the FBX files did not change.
 
 ## What belongs to each piece
 - Mid: wing roots, the cargo hold with its lashing gear, the side doors.
