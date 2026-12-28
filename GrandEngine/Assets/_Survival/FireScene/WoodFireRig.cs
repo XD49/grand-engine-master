@@ -183,7 +183,7 @@ namespace GE.Survival.FireScene
             if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
             draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat });
             W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; Matches = startMatches; SceneS = 0f;
-            bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => { float h = g.SurfaceHeight(x, z); var over = FloorOver; return over != null ? Mathf.Max(h, over(x, z)) : h; }, () => Dragged); // HULL-SOLID-1 (Lead grant 12-28): FloorOver, when a scene sets it, names a solid floor that lies over the ground at a spot (a hull plate at a fire); not set = the ground alone, as before bodies.Rest.Hook(bound);
+            bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => { float h = g.SurfaceHeight(x, z); var over = FloorOver; return over != null ? Mathf.Max(h, over(x, z)) : h; }, () => Dragged); bodies.Rest.Hook(bound); // HULL-SOLID-1 (Lead grant 12-28): FloorOver, when a scene sets it, names a solid floor that lies over the ground at a spot (a hull plate at a fire); not set = the ground alone, as before
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;
 

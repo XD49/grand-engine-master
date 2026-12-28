@@ -88,6 +88,7 @@ namespace GE.Survival.CrashWatch
         }
         void OnDestroy()
         {
+            if (throughOn && thN > 0) Debug.Log("CW through TOTAL: " + ThroughNote);
             if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; } LoopInventory.CrossHas.Remove(OnCross); LoopInventory.HoldAnswers.Remove(BoxGives);
             if (Gun) { if (Gun.Held) Gun.Held.gameObject.SetActive(false); Destroy(Gun); LoopGun.RifleOnly = false; }
             if (Swarm) Destroy(Swarm.gameObject);
@@ -367,8 +368,52 @@ namespace GE.Survival.CrashWatch
             for (int i = 0; i < n; i++) { var c = wreckHits[i]; if (!c || !c.transform.IsChildOf(r.CrashRoot) || BankOpen(c) || c.name == "HULL_floor_fill") continue; if (quiet) return true; WreckCellsClosed++; wreckBy[c.name] = wreckBy.TryGetValue(c.name, out int k) ? k + 1 : 1; return true; }
             return false;
         }
+        // HULL-NIGHT-BUGS-1 B (probe only; -cwThrough): every 0.5 s each living machine's place is tested: is its body (a 15 cm ball at knee and at chest height) inside a solid of the wreck,
+        // and is its cell closed ground on its own map. Counted by solid and by what it was doing; a line every 60 s and the totals
+        static readonly bool throughOn = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwThrough") >= 0; float throughT, throughSayT; int thN, thSolid, thCell, thBank, thWall, thPlate; float thPlateMost; string thWallFirst = ""; readonly Dictionary<int, Vector3> thLast = new Dictionary<int, Vector3>(); readonly SortedDictionary<string, int> thWallBy = new SortedDictionary<string, int>(); float thSinkDiff, thSinkMost, thDeep;
+        readonly SortedDictionary<string, int> thBy = new SortedDictionary<string, int>(), thDoing = new SortedDictionary<string, int>(); readonly Collider[] thHits = new Collider[16]; string thFirst = "";
+        public string ThroughNote => $"{thN} samples of living machines (each 0.5 s); {thWall} times one CROSSED an upright face of the wreck between two samples (by solid:{ThJ(thWallBy)}){(thWallFirst.Length > 0 ? " first:" + thWallFirst : "")}; {thPlate} samples standing where a near-flat plate lies over the ground (drawn at the ground, so IN the plate; the plate up to {thPlateMost * 100f:0} cm over the ground); {thSolid} with the body inside a solid of the wreck ({thBank} of them inside a closed snow bank); {thCell} in a cell that is closed on their map; the deepest inside a solid {thDeep * 100f:0} cm; sunk at most {thSinkMost * 100f:0} cm, at most {thSinkDiff * 100f:0.0} cm off what he sinks at the same spot. By solid:{ThJ(thBy)} By what it was doing:{ThJ(thDoing)}{(thFirst.Length > 0 ? " First cases:" + thFirst : "")}";
+        static string ThJ(SortedDictionary<string, int> d) { string o = ""; foreach (var kv in d) o += $" {kv.Key} {kv.Value};"; return o.Length > 0 ? o : " none"; }
+        void ThroughTick()
+        {
+            if (!throughOn || !Swarm || !r.CrashRoot || Time.time < throughT) return; throughT = Time.time + 0.5f;
+            var mb = r.T && r.T.Player ? r.T.Player.GetComponent<GE.Survival.Move.MoveBody>() : null;
+            for (int k = 0; k < Swarm.Count; k++)
+            {
+                if (!Swarm.IsAlive(k)) continue; var p = Swarm.Pos[k]; float gy = G(p.x, p.z); thN++; string inName = null; float deep = 0f;
+                foreach (float up in new[] { 0.45f, 0.9f })
+                {
+                    var c0 = new Vector3(p.x, gy + up, p.z); int n = Physics.OverlapSphereNonAlloc(c0, 0.15f, thHits, ~0, QueryTriggerInteraction.Ignore);
+                    for (int i = 0; i < n; i++)
+                    {
+                        var c = thHits[i]; if (!c || c.attachedRigidbody || !c.transform.IsChildOf(r.CrashRoot) || BankOpen(c) || c.name == "HULL_floor_fill") continue;
+                        float d = 0.15f; if (Physics.ComputePenetration(probeBall, c0, Quaternion.identity, c, c.transform.position, c.transform.rotation, out _, out float dist)) d = dist; if (d > deep) { deep = d; inName = c.name; }
+                    }
+                }
+                quiet = true; bool cell = RockAt(p.x, p.z); quiet = false; if (cell) thCell++;
+                if (mb && mb.Pack != null && mb.Settings && mb.Spec != null) { float his = Mathf.Max(0f, mb.Pack.LooseDepth(p.x, p.z)) * GE.Survival.Move.MoveRules.SinkShare(mb.Settings.bearing, mb.Spec); thSinkDiff = Mathf.Max(thSinkDiff, Mathf.Abs(Mathf.Min(his, 99f) - Swarm.SinkOf(k))); }
+                thSinkMost = Mathf.Max(thSinkMost, Swarm.SinkOf(k));
+                // crossed a wall since the last sample? a line at knee and chest height between the two places, both ways (most solids are one-sided), against the wreck's upright faces
+                if (thLast.TryGetValue(k, out var was) && Flat(was - p).magnitude < 3f && Flat(was - p).magnitude > 0.02f)
+                {
+                    string wall = null; foreach (float up in new[] { 0.45f, 0.9f }) { Vector3 a0 = new Vector3(was.x, G(was.x, was.z) + up, was.z), b0 = new Vector3(p.x, gy + up, p.z);
+                        foreach (var (f, t) in new[] { (a0, b0), (b0, a0) }) foreach (var h in Physics.RaycastAll(f, (t - f).normalized, (t - f).magnitude, ~0, QueryTriggerInteraction.Ignore)) { var c = h.collider; if (!c || c.attachedRigidbody || !c.transform.IsChildOf(r.CrashRoot) || BankOpen(c) || c.name == "HULL_floor_fill" || Mathf.Abs(h.normal.y) > 0.5f) continue; wall = c.name; } }
+                    if (wall != null) { thWall++; thWallBy[wall] = (thWallBy.TryGetValue(wall, out int w0) ? w0 : 0) + 1; if (thWall <= 12) thWallFirst += $" [clock {(one && one.Clock != null ? one.Clock.Face : "-")}: machine {k} from ({was.x:0.0}, {was.z:0.0}) to ({p.x:0.0}, {p.z:0.0}) through {wall}, {Swarm.Doing[k]}, {Flat(p - Me()).magnitude:0.0} m from him]"; }
+                }
+                thLast[k] = p;
+                // standing in a floor plate: a near-flat face of the wreck over the ground at its place (it is drawn at the ground's height, under the plate)
+                { float plate = 0f; foreach (var h in Physics.RaycastAll(new Vector3(p.x, gy + 1.2f, p.z), Vector3.down, 1.15f, ~0, QueryTriggerInteraction.Ignore)) { var c = h.collider; if (!c || c.attachedRigidbody || !c.transform.IsChildOf(r.CrashRoot) || CrashWatchRig.WalkBank(c) || c.name == "HULL_floor_fill" || h.normal.y < 0.7f) continue; plate = Mathf.Max(plate, h.point.y - gy); }
+                  if (plate > 0.05f) { thPlate++; thPlateMost = Mathf.Max(thPlateMost, plate); } }
+                if (inName == null) continue; thSolid++; thDeep = Mathf.Max(thDeep, deep); if (inName.Contains("BERM") || inName.Contains("bank") || inName.Contains("PLUG")) thBank++;
+                thBy[inName] = (thBy.TryGetValue(inName, out int a) ? a : 0) + 1; string dn = Swarm.Doing[k].ToString() + (cell ? " in a closed cell" : " in an OPEN cell"); thDoing[dn] = (thDoing.TryGetValue(dn, out int b) ? b : 0) + 1;
+                if (thSolid <= 12) thFirst += $" [clock {(one && one.Clock != null ? one.Clock.Face : "-")}: machine {k} at ({p.x:0.0}, {p.z:0.0}) {deep * 100f:0} cm inside {inName}, {dn}, {Flat(p - Me()).magnitude:0.0} m from him]";
+            }
+            if (Time.time > throughSayT) { throughSayT = Time.time + 60f; Debug.Log("CW through: " + ThroughNote); }
+        }
+        SphereCollider probeBallC; SphereCollider probeBall { get { if (!probeBallC) { var go = new GameObject("CW through probe ball"); go.hideFlags = HideFlags.HideAndDontSave; go.SetActive(false); probeBallC = go.AddComponent<SphereCollider>(); probeBallC.radius = 0.15f; } return probeBallC; } }
         void WreckTick()
         {
+            ThroughTick();
             if (Swarm) { var me0 = Me(); for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k)) nearHim = Mathf.Min(nearHim, Flat(Swarm.Pos[k] - me0).magnitude); }
             if (Swarm && Life && Life.Bites != bitesSaid)
             {   // a line for each hit he takes (Coder 2's wish 12-28): where he stands, which machine, whether his spot is closed ground to them
