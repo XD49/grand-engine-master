@@ -22,7 +22,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void Seg(Vector2 a, Vector2 b, Color k, float r, float dash = 0f) { float len = Vector2.Distance(a, b); int n = Mathf.Max(1, Mathf.CeilToInt(len * 2f)); for (int s = 0; s <= n; s++) { float t = s / (float)n; if (dash > 0f && Mathf.Repeat(t * len, dash * 2f) > dash) continue; var p = Vector2.Lerp(a, b, t); Disc(p.x, p.y, k, r); } }
         static void Arrow(Vector2 a, Vector2 b, Color k, float r, float head, float dash = 0f) { var d = (b - a).normalized; var n = new Vector2(d.y, -d.x); Seg(a, b, k, r, dash); Seg(b, b - d * head + n * head * 0.5f, k, r); Seg(b, b - d * head - n * head * 0.5f, k, r); }
 
-        sealed class Seed { public int Id; public TerrainGen G; public CrashLayout L, Old; public Vector2 C, Site; public float[] Bare, Shaped, Tint; public bool[] Wet; public float Lo, Hi; public int SteepCrash, SteepLand; public float SteepMax; }
+        sealed class Seed { public int Id; public TerrainGen G; public CrashLayout L, Old; public Vector2 C, Site; public float[] Bare, Shaped, Tint; public bool[] Wet; public float Lo, Hi; public int SteepCrash, SteepLand, Rock; public float SteepMax, CutM, RaiseM, SteepToStand, SteepToHull; public int[] Cat = new int[3]; }
         // the land of one panel, read at the sheet's scale. always: the panel is centred on the middle of the crash; else only when the site moved far.
         static void Sample(Seed s, bool always)
         {
@@ -73,6 +73,17 @@ namespace GE.Survival.CrashWatch.EditorTools
                     for (int r = 0; r < 4; r++) { var row = Sheet(seeds.GetRange(r * 3, 3), 5); System.Array.Copy(row, 0, all, (3 - r) * row.Length, row.Length); }
                     Save("layer23_seeds1to12.png", all, 4);
                 }
+                // layer 4 on the same twelve seeds: the land after the stamps
+                {
+                    var all = new Color[SheetW * SheetH * 4]; float a2 = Px * Px;
+                    for (int r = 0; r < 4; r++) { var row = Sheet(seeds.GetRange(r * 3, 3), 4); System.Array.Copy(row, 0, all, (3 - r) * row.Length, row.Length); }
+                    Save("layer4_seeds1to12.png", all, 4);
+                    foreach (var s in seeds)
+                    {
+                        var l = s.L; if (l.WakePut == null) continue;
+                        Debug.Log($"CW layer4: seed {s.Id:00} ({(l.Type == 0 ? "slide" : l.Type == 1 ? "broken" : "tumbled")}): deepest cut {-s.CutM:0.0} m, highest raise {s.RaiseM:0.0} m; crash-made faces over 45 degrees {s.SteepCrash * a2:0} m2 (steepest {s.SteepMax:0}; by a bed {s.Cat[0] * a2:0}, a bank {s.Cat[1] * a2:0}, a gouge {s.Cat[2] * a2:0} m2), over 42 degrees {s.Rock * a2:0} m2; the nearest such face is {(s.SteepCrash == 0 ? "-" : s.SteepToStand.ToString("0"))} m from his place and {(s.SteepCrash == 0 ? "-" : s.SteepToHull.ToString("0.0"))} m from a walk-in hull; slope under his place {SlopeAt(s.G, l.Stand):0.0}, the hull fire {SlopeAt(s.G, l.HullFire):0.0}, the near fire {SlopeAt(s.G, l.Fires[1].At):0.0}, the second fire {SlopeAt(s.G, l.Fires[2].At):0.0}, the pile {SlopeAt(s.G, l.Pile):0.0} degrees; shaped land to water {l.ShapeToWaterM:0.0} m; {l.Stamps.Count} stamps");
+                    }
+                }
                 Px = 0.625f; foreach (var s in seeds.GetRange(0, 3)) Sample(s, false);
                 for (int layer = 1; layer <= 4; layer++) Save($"layer{layer}_seeds123.png", Sheet(seeds.GetRange(0, 3), layer), 1);
                 foreach (var s in seeds.GetRange(0, 3)) Debug.Log($"CW layers: seed {s.Id}: faces over {SteepDeg:0} degrees after the stamps: {s.SteepCrash * Px * Px:0} m2 on ground the crash shaped (steepest {s.SteepMax:0} degrees), {s.SteepLand * Px * Px:0} m2 on untouched land");
@@ -94,7 +105,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 var s = seeds[k]; int ox = Gap + k * (N + Gap), oy = Foot, M = N + 2; var h = layer == 4 ? s.Shaped : s.Bare;
                 Vector2 P(Vector2 w) => new Vector2(ox + (w.x - s.C.x) / Px + N / 2, oy + (w.y - s.C.y) / Px + N / 2);
-                if (layer == 4) { s.SteepCrash = 0; s.SteepLand = 0; s.SteepMax = 0f; }
+                if (layer == 4) { s.SteepCrash = 0; s.SteepLand = 0; s.Rock = 0; s.SteepMax = 0f; s.CutM = 0f; s.RaiseM = 0f; s.SteepToStand = 999f; s.SteepToHull = 999f; s.Cat = new int[3]; }
                 for (int j = 0; j < N; j++) for (int i = 0; i < N; i++)
                 {
                     int q = (j + 1) * M + i + 1; float gx = (h[q + 1] - h[q - 1]) / (2f * Px), gz = (h[q + M] - h[q - M]) / (2f * Px);
@@ -103,10 +114,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (Mathf.Floor(h[q] / 2f) != Mathf.Floor(h[q + 1] / 2f) || Mathf.Floor(h[q] / 2f) != Mathf.Floor(h[q + M] / 2f)) c *= 0.78f; // a height line every 2 m
                     if (layer == 4)
                     {
-                        float d = s.Shaped[q] - s.Bare[q]; c *= 1f - 0.5f * s.Tint[q];
+                        float d = s.Shaped[q] - s.Bare[q]; c *= 1f - 0.5f * s.Tint[q]; s.CutM = Mathf.Min(s.CutM, d); s.RaiseM = Mathf.Max(s.RaiseM, d);
                         if (d > 0.02f) c = Color.Lerp(c, new Color(1f, 0.93f, 0.7f), Mathf.Clamp01(d) * 0.55f); else if (d < -0.02f) c = Color.Lerp(c, new Color(0.2f, 0.3f, 0.55f), Mathf.Clamp01(-d * 2f) * 0.65f);
                         float slope = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
-                        if (slope > SteepDeg) { c = new Color(1f, 0.1f, 0.55f); bool crash = false; for (int v = -1; v <= 1 && !crash; v++) for (int u = -1; u <= 1; u++) if (Mathf.Abs(s.Shaped[q + v * M + u] - s.Bare[q + v * M + u]) > 0.005f) { crash = true; break; } if (crash) { s.SteepCrash++; s.SteepMax = Mathf.Max(s.SteepMax, slope); } else s.SteepLand++; }
+                        if (slope > 42f && slope <= SteepDeg) { bool made = false; for (int v = -1; v <= 1 && !made; v++) for (int u = -1; u <= 1; u++) if (Mathf.Abs(s.Shaped[q + v * M + u] - s.Bare[q + v * M + u]) > 0.005f) { made = true; break; } if (made) s.Rock++; }
+                        if (slope > SteepDeg) { c = new Color(1f, 0.1f, 0.55f); bool crash = false; for (int v = -1; v <= 1 && !crash; v++) for (int u = -1; u <= 1; u++) if (Mathf.Abs(s.Shaped[q + v * M + u] - s.Bare[q + v * M + u]) > 0.005f) { crash = true; break; } if (crash) { s.SteepCrash++; s.Rock++; s.SteepMax = Mathf.Max(s.SteepMax, slope); Steep(s, new Vector2(s.C.x + (i - N / 2) * Px, s.C.y + (j - N / 2) * Px)); } else s.SteepLand++; }
                     }
                     if (s.Wet[q]) c = new Color(0.1f, 0.27f, 0.52f);
                     col[(oy + j) * SheetW + ox + i] = c;
@@ -139,7 +151,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     var w = P(s.L.Stand); Disc(w.x, w.y, Color.black, 4f); Disc(w.x, w.y, new Color(1f, 0.87f, 0.15f), 2.6f);
                 }
                 if (layer == 4) foreach (var p in s.L.Puts) Piece(p, P, new Color(0.1f, 0.1f, 0.1f), 0.5f);
-                if (layer == 3 || layer == 5) { var tc = s.L.Type == 0 ? new Color(1f, 0.3f, 0.2f) : s.L.Type == 1 ? new Color(0.3f, 0.9f, 0.4f) : new Color(0.8f, 0.45f, 1f); for (int b = 0; b < 5; b++) for (int i = 0; i < N; i++) { Set(ox + i, oy + b, tc); Set(ox + i, oy + N - 1 - b, tc); Set(ox + b, oy + i, tc); Set(ox + N - 1 - b, oy + i, tc); } } // the type: red slide, green broken in the air, violet tumbled
+                if (layer >= 3) { var tc = s.L.Type == 0 ? new Color(1f, 0.3f, 0.2f) : s.L.Type == 1 ? new Color(0.3f, 0.9f, 0.4f) : new Color(0.8f, 0.45f, 1f); for (int b = 0; b < 5; b++) for (int i = 0; i < N; i++) { Set(ox + i, oy + b, tc); Set(ox + i, oy + N - 1 - b, tc); Set(ox + b, oy + i, tc); Set(ox + N - 1 - b, oy + i, tc); } } // the type: red slide, green broken in the air, violet tumbled
                 col = keep; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { int q = (oy + j) * SheetW + ox + i; col[q] = draw[q]; }
                 // every panel: the wind (blue, points where it blows to), north (white, up), the scale, the seed
                 var wc = new Vector2(ox + 40, oy + N - 40); Disc(wc.x, wc.y, new Color(0f, 0f, 0f), 34f); var wd = CrashLayout.Dir(s.L.WindToward); Arrow(wc - wd * 24f, wc + wd * 24f, new Color(0.2f, 0.85f, 1f), 2f, 12f);
@@ -150,6 +162,16 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             return col;
         }
+        // a crash-made face over 45 degrees: which stamp made it (bed, bank, gouge), and how near it lies to his place and to a walk-in hull
+        static void Steep(Seed s, Vector2 w)
+        {
+            var l = s.L; if (l.WakePut == null) return; s.SteepToStand = Mathf.Min(s.SteepToStand, Vector2.Distance(w, l.Stand));
+            foreach (var p in l.Puts) { if (!p.WalkIn) continue; var d = w - p.At; var f = p.Fwd; float a = Vector2.Dot(d, f), c = Vector2.Dot(d, new Vector2(f.y, -f.x)), da = Mathf.Max(p.F.AlongLo - a, 0f, a - p.F.AlongHi), dc = Mathf.Max(p.F.AcrossLo - c, 0f, c - p.F.AcrossHi); s.SteepToHull = Mathf.Min(s.SteepToHull, Mathf.Sqrt(da * da + dc * dc)); }
+            float best = float.MaxValue; int cat = 2;
+            foreach (var st in l.Stamps) { if (st.Tint > 0f && st.Depth == 0f && st.DepthB == 0f && st.Mode == LandStampMode.Add) continue; var ab = st.B - st.A; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(w - st.A, ab) / ab.sqrMagnitude) : 0f; float dd = Vector2.Distance(w, st.A + ab * t) - st.HalfWidth - Mathf.Max(st.Rim, 0f) * 0.5f; if (dd < best) { best = dd; cat = st.Name.StartsWith("bed") ? 0 : st.Name.Contains("bank") ? 1 : 2; } }
+            s.Cat[cat]++;
+        }
+        static float SlopeAt(TerrainGen g, Vector2 p) { float gx = (g.Height(p.x + 0.5f, p.y) - g.Height(p.x - 0.5f, p.y)), gz = (g.Height(p.x, p.y + 0.5f) - g.Height(p.x, p.y - 0.5f)); return Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg; }
         static void Piece(CrashLayout.Put p, System.Func<Vector2, Vector2> P, Color k, float r)
         {
             var f = p.Fwd; var rt = new Vector2(f.y, -f.x);
