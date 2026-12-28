@@ -10,3 +10,5 @@ metadata:
 **Why:** the laptop travels with him over new year; return date not said.
 
 **How to apply:** no orders to Coder 2 (laptop) until he says it is back. Coding runs on the home desktop and the office only. Keep the play trunk startable on the laptop: one fetch gives him the newest playable build, with clear start steps and the list of off switches to try. Coder 2's areas (fire, wood, hauling, holding, items, beam) need desktop owners meanwhile (Lead's pick: hauling, holding, items to Coder 6). Related: [[pc1-bot-runs]], [[trunk-workflow]].
+
+**29 Dec ~03:15, director:** "tonight you can still send build to test in laptop though". So test runs on the laptop are still allowed that night (no new coding). The day he leaves was asked twice and not answered; plan as if the laptop is gone after that night.
