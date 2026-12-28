@@ -21,25 +21,26 @@ The Nose, Mid and Tail each have their own skin. The engine, hull slice, propell
 - Beams, torn strips and trims share small strips of the picture, so their detail repeats.
 - Rivets are about one pixel wide. They vanish beyond a few metres.
 
-## Painted marks, second version, 28 Dec
-The director's change: all marks are yellow now, on dark steel, and a bit stronger. No red marks are left.
+## Painted marks, third version, 29 Dec
+The director's change: yellow is the unit's mark. Only a few places keep the black-and-yellow warning bars.
 
 Weak points of the marks:
-- They grew more than the order asked. The order was about a third stronger from 20 m. In the 20 m pictures the paint came out at 1.6 times on the Mid and 2.1 times on the Nose and the Tail (visible painted area times how yellow it is, against a hull without marks). Most of that is wider bands; each spot is only 13 to 32 percent stronger. The first try was 3 to 4 times and was toned down.
-- By the fire the inside marks read yellow near the light. Far from it they still go brown.
-- Small hatch rims still do not read from 20 m.
-- The two kinds of mark now differ only by shape, because both are yellow.
-- The wing end is still the weakest. Snow covers the top, and scrapes cover part of the new bar underneath.
-- A small red pipe, a fire bottle and a few small red-brown rings on the fin stay as tiny red details.
+- Warning bars are now about one eighth of the painted area (12.6 percent, black included), less than the one fifth asked for. By piece set: Nose 12, Mid 16, Tail 10, small pieces 12 percent. This was counted while painting, before frost; burnt and scraped places were left out.
+- Barred frames are hard to find in the pictures. The clear ones are the Mid's side door and the engine's front.
+- The yellow reads stronger from 20 m than in the last version: about 1.5 times on the Nose and the Mid, 1.3 times on the Tail. Plain paint has no black in it. Each spot is about as bright as before.
+- On the wing end, snow leaves only a patch of the top band.
+- Far from the fire, the inside marks still go brown.
 
-What there is:
-- Warning marks: slanted yellow and black bars on hull bands, side-door frames, roof hatches, hatch rims, step plates, floor edges, crate lids, the engine's front and the moving edges of wing and fin.
-- Unit marks: plain yellow. The nose ring, the band round the Tail, the hull slice and the fin, and the stencil arrows.
-- The steel directly beside each mark is darker.
-- Less frost and soot lies over the marks. Scrapes, burns and torn edges still cut them away.
-- Inside, the yellow is paler and has a dark edge.
-- The arrows on the far side of the Mid moved to a clear spot, because a hatch cut them into something like a letter.
-- There are no words and no numbers.
+Warning bars, all that is left:
+- Outside: one big side door on the Nose, two on the Mid, the roof hatches, the frame of the way into the Tail, and the engine's front.
+- Inside: the floor at one door sill in each big hull, and the edge of the step plates.
+
+Plain yellow, no black:
+- Outside: the nose ring, one band round each hull, one band on the fin and across the wings, bigger arrows, and the frames of the other side doors.
+- A few hatch outlines. Most hatches have no paint now.
+- Inside: a stripe on some lining sheets, every third main frame, small arrows, two wall panel outlines, the inner door's posts and the crate lids.
+
+There are no words and no numbers. An outline on the fin was removed because wear made it look like a letter.
 
 Only the four `_colour` maps changed. The `_normal` and `_mask` maps are the same pixel for pixel. The layout and the FBX files are unchanged. Nothing was tested in the game.
 
