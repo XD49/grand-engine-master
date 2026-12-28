@@ -15,7 +15,7 @@ It gives each piece the wind at its place. That wind changes how it burns, cools
 Pieces that lose the check: cold in every part, no heat left in them, and nothing burning or glowing inside the reach of the fire's heat. For them the wind was worked out and then not used. A held piece never had the check. The moment something hot comes in reach, the piece is asked for in the same step, so nothing had to be spread over frames.
 
 ## Same night, B off and on (600 s, run 2)
-| wind | caught, off / on | heat, off / on | wood left, off / on | difference | pieces asked a step | worst step |
+| wind | pieces ever hot (the 44 to 67 already burning at the start included), off / on | heat, off / on | wood left, off / on | difference | pieces asked a step | worst step |
 |---|---|---|---|---|---|---|
 | 2 m/s, steady | 101 / 101 | 36.745 / 36.745 MJ | 123.5006 / 123.5006 kg | none | 1,151 -> 48 | 172 -> 24 ms |
 | 6 m/s, six turns, a wall | 93 / 93 | 29.496 / 29.496 MJ | 123.0477 / 123.0477 kg | none | 1,139 -> 34 | 169 -> 21 ms |
