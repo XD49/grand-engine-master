@@ -6,8 +6,8 @@ Each pair is today / 12 km. Rule AS IT IS (CrashLayout.Make unchanged). Coder 3'
 - No picture of any sheet has been looked at yet: the freeze stopped the sheets.
 - The rule moved off the flat circle has not been run.
 - The Watcher's eye is taken 600 m over the mountain top (approximate).
-- The sleepers here are the fallback rule rewritten in the tool, not the game's own call. The game's own start gave seed 1: 1, seed 4: 3, seed 5: 0, seed 7: 1 (start_circle/*.txt and logs).
-- 99.0 m to water is probably the tool's cap (seven seeds show the same value), so read it as "99 m or more".
+- The sleepers here are the fallback rule rewritten in the tool, not the game's own call. The game's own start gave seed 1: 1, seed 4: 3, seed 5: 0, seed 7: 1 (start_circle/*.txt and logs). Likely cause (Coder 3, read from code, not proven in play): the game read first_sleepers.txt, counted on today's land, and stops when a listed place fails, so its fallback rule never ran.
+- 99.0 m to water is the tool's cap: read it as 99 m or more (Coder 3).
 - The slope under the wake place is not in the table: the tool reads 5 to 8 degrees there on ground that is flat.
 
 | Seed | Type | Site moved, m | Mean slope under pieces, deg | Steepest, deg | Nearest water, m | Shelf cut | Farthest piece from start, m | Watcher sees his place | Sleepers |
