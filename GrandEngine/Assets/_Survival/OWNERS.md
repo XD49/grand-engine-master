@@ -38,8 +38,9 @@ Ruled by the home Lead, 29 Dec 2026 (reversible). Coder 2 takes no more work (th
 | Playground | Coder 6 | |
 | Swarm | office Coder until about 7 Jan, then Coder 4 | `SwarmRig.cs`, `SwarmLife.cs`, `SwarmSleeper.cs` |
 | The sheet reader (`CrashWatch/CrashWatchSheet.cs` until SHEET-READER-1 moves it) | office Coder until about 7 Jan, then a home coder | |
-| Loop: Grid, BuildPlay | was Coder 2, not ruled yet: ask the Lead | `GridBuild.cs` |
-| Loop: LoopWood, LoopHaul, LoopGrip, LoopRig, LoopSettings, LoopFeedback | was Coder 2, not ruled yet: ask the Lead | |
+| Loop: Grid, BuildPlay | Lead holds, owner named after 1 Jan | `GridBuild.cs` |
+| Loop: LoopWood, LoopHaul, LoopGrip | Coder 6 | |
+| Loop: LoopRig, LoopSettings, LoopFeedback | Lead holds, owner named after 1 Jan | |
 | Loop: GunPlay | Coder 5 | `LoopGun.cs` |
 | Loop: LoopCraft, LoopSwing | Coder 5 | `LoopCraft.cs` |
 | Loop: LoopInventory | Coder 6 | `LoopInventory.cs` |
