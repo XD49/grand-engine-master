@@ -86,7 +86,7 @@ namespace GE.Survival.CrashWatch
         void Clear()
         {
             CloseList(); Pieces.Clear(); grid.Clear(); foreach (var c in chunks.Values) if (c.Mesh) Destroy(c.Mesh); chunks.Clear(); dirty.Clear(); foreach (var p in Plates) if (p.Root) Destroy(p.Root.gameObject); Plates.Clear();
-            if (root) Destroy(root.gameObject); root = null; bench = null; ListCanvas = null; panel = null; laid = false; Aimed = -1; BenchAimed = false;
+            if (root) Destroy(root.gameObject); root = null; bench = null; BenchSolid = null; stoodSaid = false; ListCanvas = null; panel = null; laid = false; Aimed = -1; BenchAimed = false;
             Taken = PlatesBroken = ClothesMade = AmmoMade = BenchBuilds = 0; builtAt = -9f;
         }
         void OnDestroy()
@@ -103,7 +103,8 @@ namespace GE.Survival.CrashWatch
         float saidAt = -9f;
         void Say(string s, float sec = 3f) { LastSaid = s; saidAt = Time.time; if (fire) fire.Say(s, sec); }
         // what F or the mouse would do to the thing under the crosshair: it waits while an answer is still being read
-        void Hint(string s) { if (fire && Time.time - saidAt > 2f) fire.Say(s, 0.3f); }
+        string hinted; float hintedAt = -9f; // a prompt is said again only twice a second (each Say is a log line)
+        void Hint(string s) { if (!fire || Time.time - saidAt <= 2f || (s == hinted && Time.time - hintedAt < 0.5f)) return; hinted = s; hintedAt = Time.time; fire.Say(s, 0.7f); }
         int Pack(string id) => inv && inv.Inv != null ? inv.Inv.CountOf(id) : 0;
 
         // ---------------- laying: by the seed ----------------
@@ -123,7 +124,7 @@ namespace GE.Survival.CrashWatch
         {
             laid = true; int seed = r.T.Seed; var mid = r.HullMid; float field = Mathf.Max(8f, S.craftFieldM);
             root = new GameObject("Craft slice (CRAFT-SLICE-1)").transform;
-            { BenchSpot(out var at, out float yaw, out string note); BenchAt = at; BenchYaw = yaw; BenchNote = note; }
+            ReadSpot();
             int[] want = { Mathf.Max(0, S.craftMetalSmallN), Mathf.Max(0, S.craftLooseClothN), Mathf.Max(0, S.craftLoosePowderN) };
             for (int kind = 0; kind < 3; kind++)
                 for (int i = 0, tries = 0; i < want[kind] && tries < want[kind] * 12; tries++)
@@ -224,28 +225,17 @@ namespace GE.Survival.CrashWatch
         }
 
         // ---------------- the bench at the wake hull ----------------
-        // THE RESERVED SPOT. STAND-IN (the Lead 12-28): Coder 3 reserves the spot in the crash's lay step and exposes a place and a facing (working name
-        // CrashWatch.BenchSpot). When that is up, this body becomes one line that reads it; until then the nearest clear, level, open-sky place to where he wakes
-        void BenchSpot(out Vector3 best, out float yaw, out string note)
+        // THE RESERVED SPOT: Coder 3's crash lay reserves it (CrashWatchRig.BenchSpot: a place and a facing, the bench faces him); he does not choose it and neither does this file
+        bool ReadSpot()
         {
-            var f = r.WakeAt; best = f; float bestC = 1e9f; yaw = 0f; float gy = r.GroundY(f.x, f.z);
-            for (float m = 2.5f; m <= 12f; m += 0.5f)
-                for (int a = 0; a < 24; a++)
-                {
-                    var dir = Quaternion.Euler(0f, a * 15f, 0f) * Vector3.forward; var p = f + dir * m; p.y = r.GroundY(p.x, p.z); var turn = Quaternion.LookRotation(dir);
-                    if (m >= bestC || Mathf.Abs(p.y - gy) > 1.5f) continue;
-                    if (Physics.Raycast(p + Vector3.up * 0.4f, Vector3.up, 30f, ~0, QueryTriggerInteraction.Ignore)) continue; // open sky: the list is read in daylight, and nothing of the hull stands in it
-                    if (Physics.CheckBox(p + Vector3.up * 0.75f, new Vector3(1.3f, 0.45f, 0.8f), turn, ~0, QueryTriggerInteraction.Ignore)) continue;
-                    float lo = 1e9f, hi = -1e9f; foreach (var o in new[] { new Vector3(0.8f, 0f, 0.3f), new Vector3(-0.8f, 0f, 0.3f), new Vector3(0.8f, 0f, -0.3f), new Vector3(-0.8f, 0f, -0.3f) }) { var q = p + turn * o; float h = r.GroundY(q.x, q.z); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); }
-                    if (hi - lo > 0.2f) continue;
-                    bool hot = r.HullNightLaid && Flat(r.HullFireAt - p).magnitude < 2f; foreach (var q in r.FirePoints) hot |= Flat(q - p).magnitude < 2f; if (hot) continue;
-                    best = p; bestC = m; yaw = turn.eulerAngles.y + 90f;
-                }
-            bool found = bestC < 1e8f; if (!found) { best = f + Vector3.forward * 2.5f; best.y = r.GroundY(best.x, best.z); }
-            note = found ? $"{Flat(best - f).magnitude:0.0} m from where he wakes (STAND-IN spot)" : "no clear place found: 2.5 m north of where he wakes (STAND-IN spot)";
+            if (!CrashWatchRig.BenchSpot(out var at, out float yaw)) { BenchSpotKnown = false; BenchNote = "the crash has reserved NO bench spot (yet)"; return false; }
+            at.y = Mathf.Max(at.y, r.SeenY(at.x, at.z)); BenchAt = at; BenchYaw = yaw; BenchSpotKnown = true; /* it stands on the floor he sees */ BenchNote = $"reserved by the crash lay, {Flat(at - r.WakeAt).magnitude:0.0} m from where he wakes"; return true;
         }
+        public bool BenchSpotKnown { get; private set; } public Collider BenchSolid { get; private set; } bool stoodSaid;
+        /// <summary>The bench's footprint and height (the Lead 12-28: little room at the spot, within about 1 m by 0.6 m)</summary>
+        public const float BenchLongM = 1f, BenchDeepM = 0.6f, BenchTopM = 0.86f;
         public bool BenchBuilt => bench; float builtAt = -9f; public int BenchBuilds { get; private set; }
-        public bool CanBuildBench => laid && !bench && Pack(Metal) >= Mathf.Max(0, S.craftBenchMetal);
+        public bool CanBuildBench => laid && !bench && (BenchSpotKnown || ReadSpot()) && Pack(Metal) >= Mathf.Max(0, S.craftBenchMetal);
         public string BenchNeeds => bench ? "built, at the hull" : $"{Mathf.Max(0, S.craftBenchMetal)} scrap metal ({Pack(Metal)}), it stands at the hull";
         /// <summary>BY HAND, BENCH: wreck metal out of the pack, the bench on its reserved spot</summary>
         public bool BuildBench()
@@ -253,8 +243,10 @@ namespace GE.Survival.CrashWatch
             if (!laid || !inv || inv.Inv == null) return false; var me = one.Valley.Player.transform.position; int need = Mathf.Max(0, S.craftBenchMetal);
             if (bench) { Sfx.Play("cant_thud", me, 0.6f); Say("the bench is built: it stands at the hull"); return false; }
             if (Pack(Metal) < need) { Sfx.Play("cant_thud", me, 0.6f); Say($"the bench needs scrap metal {Pack(Metal)} / {need}"); return false; }
+            if (!ReadSpot()) { Sfx.Play("cant_thud", me, 0.6f); Say("no place for the bench at the hull yet"); return false; }
+            if (Flat(me - BenchAt).magnitude < 0.9f && Mathf.Abs(me.y - BenchAt.y) < 2f) { Sfx.Play("cant_thud", me, 0.6f); Say("he stands where the bench goes: step aside"); return false; }
             for (int k = 0; k < need; k++) inv.TakeOne(Metal);
-            MakeBench(); builtAt = Time.time; BenchBuilds++; bench.localScale = Vector3.one * 0.05f;
+            MakeBench(); builtAt = Time.time; BenchBuilds++; stoodSaid = false; bench.localScale = Vector3.one * 0.05f;
             Sfx.Play("bullet_hit_metal", me, 0.8f, 0.7f); Sfx.Play("stone_drop_snow", BenchAt, 1f, 0.9f); Sfx.Play("bullet_hit_metal", BenchAt, 0.9f, 0.6f);
             float m = Flat(BenchAt - me).magnitude; Say(m < 8f ? "built the bench: left click on it to craft" : $"built the bench: it stands at the hull, {m:0} m from here", 5f); PlayLog.Note("bench built by hand"); return true;
         }
@@ -264,11 +256,13 @@ namespace GE.Survival.CrashWatch
             if (!benchWood) benchWood = Mat("bench wood (grey-box)", new Color(0.36f, 0.33f, 0.3f), 0.1f, 0f);
             if (!benchSteel) benchSteel = Mat("wreck plate (grey-box)", new Color(0.15f, 0.16f, 0.18f), 0.4f, 0.8f);
             bench = new GameObject("Bench at the wake hull (CRAFT-SLICE-1)").transform; bench.SetParent(root, false); bench.SetPositionAndRotation(best, Quaternion.Euler(0f, yaw, 0f));
-            Part(bench, new Vector3(0f, 0.82f, 0f), Vector3.zero, new Vector3(1.6f, 0.08f, 0.6f), benchWood);
-            foreach (float x in new[] { -0.7f, 0.7f }) foreach (float z in new[] { -0.22f, 0.22f }) Part(bench, new Vector3(x, 0.39f, z), Vector3.zero, new Vector3(0.09f, 0.78f, 0.09f), benchWood);
-            Part(bench, new Vector3(0f, 0.25f, 0f), Vector3.zero, new Vector3(1.4f, 0.05f, 0.5f), benchWood);
-            Part(bench, new Vector3(0.5f, 0.95f, 0.1f), Vector3.zero, new Vector3(0.22f, 0.18f, 0.16f), benchSteel); // the vice
-            Part(bench, new Vector3(-0.3f, 0.88f, -0.05f), new Vector3(0f, 20f, 0f), new Vector3(0.5f, 0.03f, 0.3f), benchSteel); // a plate laid on it
+            float L = BenchLongM, D = BenchDeepM, T = BenchTopM;
+            Part(bench, new Vector3(0f, T - 0.04f, 0f), Vector3.zero, new Vector3(L, 0.08f, D), benchWood);
+            foreach (float x in new[] { -L * 0.5f + 0.06f, L * 0.5f - 0.06f }) foreach (float z in new[] { -D * 0.5f + 0.07f, D * 0.5f - 0.07f }) Part(bench, new Vector3(x, (T - 0.08f) * 0.5f, z), Vector3.zero, new Vector3(0.09f, T - 0.08f, 0.09f), benchWood);
+            Part(bench, new Vector3(0f, 0.25f, 0f), Vector3.zero, new Vector3(L - 0.15f, 0.05f, D - 0.1f), benchWood);
+            Part(bench, new Vector3(L * 0.5f - 0.16f, T + 0.09f, 0.1f), Vector3.zero, new Vector3(0.2f, 0.18f, 0.16f), benchSteel); // the vice
+            Part(bench, new Vector3(-0.18f, T + 0.015f, -0.05f), new Vector3(0f, 20f, 0f), new Vector3(0.4f, 0.03f, 0.26f), benchSteel); // a plate laid on it
+            var box = bench.gameObject.AddComponent<BoxCollider>(); box.center = new Vector3(0f, T * 0.5f, 0f); box.size = new Vector3(L, T, D); BenchSolid = box; // one still solid: his body, machine bodies and a bite meet it
         }
         bool BenchUnderCross()
         {
@@ -276,7 +270,7 @@ namespace GE.Survival.CrashWatch
             if (Flat(me - mid).magnitude > BenchReachM || Mathf.Abs(me.y - BenchAt.y) > 2f) return false;
             var fc = one.Valley.Camera; var ray = fc ? fc.AimRay : new Ray(Camera.main.transform.position, Camera.main.transform.forward);
             var lr = new Ray(bench.InverseTransformPoint(ray.origin), bench.InverseTransformVector(ray.direction));
-            return new Bounds(new Vector3(0f, 0.5f, 0f), new Vector3(1.9f, 1.2f, 0.9f)).IntersectRay(lr);
+            return new Bounds(new Vector3(0f, 0.5f, 0f), new Vector3(BenchLongM + 0.3f, 1.2f, BenchDeepM + 0.3f)).IntersectRay(lr);
         }
 
         // ---------------- each frame: only what is beside him ----------------
@@ -306,7 +300,8 @@ namespace GE.Survival.CrashWatch
             if (ListOpen) { ShowList(); if (Cursor.lockState != CursorLockMode.None) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
             else if (Aimed >= 0 && !FKey.CoreOwns) Hint($"{Words[Pieces[Aimed].Kind]}: F takes it, hold F takes all near");
             else if (BenchAimed && !FKey.CoreOwns) Hint("the bench: left click to craft");
-            if (bench && builtAt > 0f) { float k = Mathf.Clamp01((Time.time - builtAt) / 0.35f); bench.localScale = Vector3.one * Mathf.Lerp(0.05f, 1f, k * (2f - k)); if (k >= 1f) builtAt = -9f; } // it rises on its spot
+            if (bench && builtAt > 0f) { float k = Mathf.Clamp01((Time.time - builtAt) / 0.35f); bench.localScale = Vector3.one * Mathf.Lerp(0.05f, 1f, k * (2f - k)); if (k >= 1f) builtAt = -9f; }
+            if (bench && builtAt < 0f && !stoodSaid) { stoodSaid = true; Physics.SyncTransforms(); CrashWatchRig.BenchStands(BenchSolid); } // once, at its full size: wood rests on its top, machines and a bite meet a wall // it rises on its spot
             Ask();
         }
         void Keys(Vector3 me)

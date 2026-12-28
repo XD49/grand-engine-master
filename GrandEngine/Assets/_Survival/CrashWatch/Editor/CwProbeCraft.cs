@@ -24,7 +24,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(cs && cs.Laid, "the slice is laid in the play build's world"); if (!cs || !cs.Laid) yield break;
             var sh = CrashWatchSheet.I; Check22(sh && sh.FileFaults.Count == 0, $"numbers.csv is read with no fault ({(sh ? sh.FileFaults.Count : -1)} faults{(sh && sh.FileFaults.Count > 0 ? ": " + sh.FileFaults[0] : "")})");
             Say($"  the numbers as read: clothes cloth {FrozenDead.I.settings.frozen.scrapsForClothes} + metal {S.craftClothesMetal}; ammo powder {S.craftAmmoPowder} + metal {S.craftAmmoMetal} = {S.craftAmmoRounds} rounds; near the bench {S.craftNearBenchM} m; by hand axe and bench only {S.craftHandAxeBenchOnly}");
-            Say($"  lying: scrap metal {cs.Lying(0)}, cloth {cs.Lying(1)}, powder tins {cs.Lying(2)}, plates {cs.Plates.Count}, in {cs.Chunks} drawn squares; the bench {cs.BenchNote}, {Flat(cs.BenchAt - r.HullFireAt).magnitude:0.0} m from the hull fire");
+            Say($"  lying: scrap metal {cs.Lying(0)}, cloth {cs.Lying(1)}, powder tins {cs.Lying(2)}, plates {cs.Plates.Count}, in {cs.Chunks} drawn squares; the bench's spot: {cs.BenchNote}, {Flat(cs.BenchAt - r.HullFireAt).magnitude:0.0} m from the hull fire, facing {cs.BenchYaw:0} degrees ({r.BenchSpotNote})");
             Check22(cs.Lying(0) >= S.craftMetalSmallN / 2 && cs.Plates.Count >= 1, "small scrap and at least one plate found ground to lie on");
             O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); O.Snow.SetWeatherNow(WeatherKind.Calm); Say("  FORCED: the clock set to 13:00 and calm weather (for stills by day); he is kept warm and is put beside each thing; no patrol is waited for");
             In5.Begin(); Time.captureFramerate = 30;
@@ -98,8 +98,32 @@ namespace GE.Survival.CrashWatch.EditorTools
                 inv.ByHand(1); yield return Wait(0.3f); Check22(cs.BenchBuilds == 1 && cs.LastSaid.Contains("is built"), $"a second BY HAND, BENCH builds nothing: '{cs.LastSaid}'");
             }
             // ---- 4 the bench ----
-            var fd = FrozenDead.I; var pat = CrashWatchPatrol.I; var bAt = cs.BenchAt + Vector3.up * 0.85f;
+            var fd = FrozenDead.I; var pat = CrashWatchPatrol.I; var bAt = cs.BenchAt + Vector3.up * 0.85f; Check22(cs.BenchSpotKnown && r.BenchSolids.Contains(cs.BenchSolid), $"the bench stands on the crash's reserved spot ({Flat(cs.BenchSolid.bounds.center - r.BenchSpotAt).magnitude:0.00} m from it) and the crash was told its solid ({r.BenchSolids.Count} solid); footprint {CraftSlice.BenchLongM:0.0} m by {CraftSlice.BenchDeepM:0.0} m, top {CraftSlice.BenchTopM:0.00} m");
             yield return Aim(bAt, 1.7f, () => cs.BenchAimed); Check22(aimed, $"the bench is offered under the crosshair ('{W.LastSay}')"); yield return Still("4_bench");
+            // ---- 4b wood dropped on the bench top (BenchStands' first run) ----
+            {
+                var rot = Quaternion.Euler(0f, cs.BenchYaw, 0f); float top = cs.BenchSolid.bounds.max.y, floor = r.SeenY(cs.BenchAt.x, cs.BenchAt.z);
+                Say($"  the bench top is at {top - floor:0.00} m over the floor he sees; the crash's wood floor read over its middle: {(GE.Survival.FireScene.WoodFireRig.FloorOver != null ? GE.Survival.FireScene.WoodFireRig.FloorOver(cs.BenchAt.x, cs.BenchAt.z) - floor : float.NaN):0.00} m over that floor");
+                var names = new[] { "along the bench (1.1 m of wood on a 1.0 m top)", "across the bench (its middle on the top, 0.25 m over each long edge)", "across its edge (its middle 0.15 m outside the top)" };
+                var ats = new[] { cs.BenchAt + rot * new Vector3(0f, 0f, -0.12f), cs.BenchAt + rot * new Vector3(0.3f, 0f, 0f), cs.BenchAt + rot * new Vector3(-0.3f, 0f, CraftSlice.BenchDeepM * 0.5f + 0.15f) };
+                var dirs = new[] { rot * Vector3.right, rot * Vector3.forward, rot * Vector3.forward }; var ps = new GE.Survival.Fire.WoodPiece[3]; var y0 = new float[3];
+                for (int k = 0; k < 3; k++) { ps[k] = r.WreckWood(false, ats[k], dirs[k]); y0[k] = (ps[k].A.y + ps[k].B.y) * 0.5f; }
+                yield return Wait(4f);
+                for (int k = 0; k < 3; k++)
+                {
+                    var q = ps[k]; float rad = GE.Survival.FireScene.WoodFireRig.VisR(q), lowA = q.A.y - rad - top, lowB = q.B.y - rad - top; var mid = (q.A + q.B) * 0.5f; var loc = Quaternion.Inverse(rot) * (mid - cs.BenchAt);
+                    bool on = Mathf.Abs(lowA) < 0.04f && Mathf.Abs(lowB) < 0.04f, down = q.A.y - rad < floor + 0.15f && q.B.y - rad < floor + 0.15f;
+                    Say($"  WOOD ON THE BENCH {k + 1}, {names[k]}: put at {y0[k] - rad - top:+0.00;-0.00} m from the top; after 4 s its ends' undersides are {lowA * 100f:+0;-0} cm and {lowB * 100f:+0;-0} cm from the top, its middle {loc.x:+0.00;-0.00} m along and {loc.z:+0.00;-0.00} m across from the bench's middle: {(on ? "it LIES ON THE TOP" : down ? "it lies on the floor" : "it lies NEITHER on the top nor on the floor")}");
+                }
+                // the same piece kind, this time put by the gate just over the top (not by the fire's own lay), to see whether the top HOLDS wood that is on it
+                {
+                    var wf = Object.FindFirstObjectByType<GE.Survival.FireScene.WoodFireRig>(); var q = r.WreckWood(false, cs.BenchAt + rot * new Vector3(0f, 0f, 0.12f), rot * Vector3.right); float rad = GE.Survival.FireScene.WoodFireRig.VisR(q);
+                    q.A.y = q.B.y = top + rad + 0.05f; q.Layout(); wf.Bodies?.Put(q, true); yield return Wait(4f);
+                    float lowA = q.A.y - rad - top, lowB = q.B.y - rad - top; var loc = Quaternion.Inverse(rot) * ((q.A + q.B) * 0.5f - cs.BenchAt);
+                    Say($"  WOOD ON THE BENCH 4, FORCED 5 cm over the top along the bench: after 4 s its ends' undersides are {lowA * 100f:+0;-0} cm and {lowB * 100f:+0;-0} cm from the top, its middle {loc.x:+0.00;-0.00} m along and {loc.z:+0.00;-0.00} m across: {(Mathf.Abs(lowA) < 0.04f && Mathf.Abs(lowB) < 0.04f ? "the top HOLDS it" : "the top does NOT hold it level")}");
+                }
+                yield return Still("4b_wood_on_bench");
+            }
             bool locked = Cursor.lockState == CursorLockMode.Locked; yield return Click5(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)); yield return Wait(0.3f);
             bool byClick = cs.ListOpen; if (!byClick) { cs.OpenList(); Say($"  FORCED: the list opened by the gate's own call (the cursor was {(locked ? "locked" : "not locked in this batch run, and the click needs the locked cursor of play")})"); }
             Check22(cs.ListOpen, $"a left click on the bench opens its list{(byClick ? "" : " (NOT proved by a click in this run)")}"); yield return Wait(0.3f);
@@ -110,8 +134,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             // the materials: the coat as found, cloth in the pack, metal and powder lying by the bench
             FrozenDead.CoatC = S.coatC; int needCloth = fd.settings.frozen.scrapsForClothes; while (inv.Inv.CountOf(CraftSlice.Cloth) < needCloth) inv.Inv.Add(CraftSlice.Cloth, CraftSlice.Cloth);
             while (Metal() > 0) inv.TakeOne(CraftSlice.Metal);
-            int needMetal = S.craftClothesMetal + S.craftAmmoMetal; for (int k = 0; k < needMetal; k++) { var q = cs.BenchAt + Quaternion.Euler(0f, cs.BenchYaw + 180f + k * 25f, 0f) * Vector3.forward * 2.2f; q.y = r.GroundY(q.x, q.z); cs.LayOne(0, q, k * 70f); }
-            { var q = cs.BenchAt + Quaternion.Euler(0f, cs.BenchYaw + 140f, 0f) * Vector3.forward * 3.5f; q.y = r.GroundY(q.x, q.z); cs.LayOne(2, q); } { var q = cs.BenchAt + Quaternion.Euler(0f, cs.BenchYaw + 140f, 0f) * Vector3.forward * (S.craftNearBenchM + 1.5f); q.y = r.GroundY(q.x, q.z); cs.LayOne(2, q); }
+            int needMetal = S.craftClothesMetal + S.craftAmmoMetal; for (int k = 0; k < needMetal; k++) { var q = cs.BenchAt + Quaternion.Euler(0f, cs.BenchYaw - 25f + k * 25f, 0f) * Vector3.forward * 2.2f; q.y = r.GroundY(q.x, q.z); cs.LayOne(0, q, k * 70f); }
+            { var q = cs.BenchAt + Quaternion.Euler(0f, cs.BenchYaw + 55f, 0f) * Vector3.forward * 3.5f; q.y = r.GroundY(q.x, q.z); cs.LayOne(2, q); } { var q = cs.BenchAt + Quaternion.Euler(0f, cs.BenchYaw + 55f, 0f) * Vector3.forward * (S.craftNearBenchM + 1.5f); q.y = r.GroundY(q.x, q.z); cs.LayOne(2, q); }
             Say($"  FORCED: the found coat put on him (+{S.coatC:0}), cloth in the pack made up to {needCloth}, his scrap metal taken out of the pack; {needMetal} scrap metal laid 2.2 m from the bench, one powder tin 3.5 m from it and one {S.craftNearBenchM + 1.5f:0.0} m from it (outside the {S.craftNearBenchM:0} m)");
             yield return Wait(0.3f); k0 = cs.Clothes(); a0 = cs.Ammo(); Say($"  the list now: {Line(k0)} | {Line(a0)}");
             Check22(k0.Ready && a0.Ready && Metal() == 0 && cs.Have(CraftSlice.Powder) == 1, $"what lies within {S.craftNearBenchM:0} m of the bench counts and what lies beyond does not: scrap metal {cs.Have(CraftSlice.Metal)} with 0 in the pack, powder tins {cs.Have(CraftSlice.Powder)} of the 2 laid");
