@@ -1,0 +1,129 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using GE.Survival.Camp;
+using GE.Survival.FireScene;
+using GE.Survival.Loop;
+using GE.Survival.Snow;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.CrashWatch.EditorTools
+{
+    // CRAFT-SLICE-1 (Coder 5): the first crafting slice played through once in the play build's world. Run with -cw31 -cw38 -cwCraft -cwSeed N.
+    // What the gate forces is said in its lines with the word FORCED.
+    public static partial class CwProbe
+    {
+        static bool CwCraft => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCraft") >= 0;
+        static IEnumerator Craft()
+        {
+            var r = CrashWatchRig.I; var S = r.S; var cb = Object.FindAnyObjectByType<ColdBody>(); var inv = Object.FindAnyObjectByType<LoopInventory>(); var pt = O.Valley.Player.transform;
+            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/craft/craft-slice-1/")); Directory.CreateDirectory(outDir); pre = $"seed{seed}_";
+            { float tw = Time.time; while ((CraftSlice.I == null || !CraftSlice.I.Laid || inv.Inv == null) && Time.time - tw < 90f) yield return null; }
+            var cs = CraftSlice.I; Say($"=== CRAFT-SLICE-1, seed {T.Seed} ===");
+            Check22(cs && cs.Laid, "the slice is laid in the play build's world"); if (!cs || !cs.Laid) yield break;
+            var sh = CrashWatchSheet.I; Check22(sh && sh.FileFaults.Count == 0, $"numbers.csv is read with no fault ({(sh ? sh.FileFaults.Count : -1)} faults{(sh && sh.FileFaults.Count > 0 ? ": " + sh.FileFaults[0] : "")})");
+            Say($"  the numbers as read: clothes cloth {FrozenDead.I.settings.frozen.scrapsForClothes} + metal {S.craftClothesMetal}; ammo powder {S.craftAmmoPowder} + metal {S.craftAmmoMetal} = {S.craftAmmoRounds} rounds; near the bench {S.craftNearBenchM} m; by hand axe and bench only {S.craftHandAxeBenchOnly}");
+            Say($"  lying: scrap metal {cs.Lying(0)}, cloth {cs.Lying(1)}, powder tins {cs.Lying(2)}, plates {cs.Plates.Count}, in {cs.Chunks} drawn squares; the bench {cs.BenchNote}, {Flat(cs.BenchAt - r.HullFireAt).magnitude:0.0} m from the hull fire");
+            Check22(cs.Lying(0) >= S.craftMetalSmallN / 2 && cs.Plates.Count >= 1, "small scrap and at least one plate found ground to lie on");
+            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); O.Snow.SetWeatherNow(WeatherKind.Calm); Say("  FORCED: the clock set to 13:00 and calm weather (for stills by day); he is kept warm and is put beside each thing; no patrol is waited for");
+            In5.Begin(); Time.captureFramerate = 30;
+            void Keep() { cb.Warmth = 100f; cb.Health = 100f; }
+            IEnumerator Wait(float s) { float until = Time.time + s; while (Time.time < until) { Keep(); In5.Tick(); yield return null; } }
+            // the game camera's own picture, as it stands (batch draws no screen: the game's HUD and its top line are not on it; the bench list is, on its canvas)
+            IEnumerator Still(string name)
+            {
+                yield return Wait(0.2f); var cam = Cam(); const int Wd = 1280, Ht = 720; var lc = cs.ListCanvas; bool list = cs.ListOpen && lc;
+                var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt;
+                if (list) { lc.renderMode = RenderMode.ScreenSpaceCamera; lc.worldCamera = cam; lc.planeDistance = 0.4f; Canvas.ForceUpdateCanvases(); }
+                cam.Render(); RenderTexture.active = rt; var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+                if (list) { lc.renderMode = RenderMode.ScreenSpaceOverlay; lc.worldCamera = null; Canvas.ForceUpdateCanvases(); }
+                File.WriteAllBytes(outDir + pre + name + ".png", tex.EncodeToPNG()); Object.Destroy(tex); Say($"  still {name}: the top line says '{W.LastSay}'"); yield return Wait(0.2f);
+            }
+            bool aimed = false;
+            IEnumerator Aim(Vector3 at, float dist, System.Func<bool> offered)
+            {
+                aimed = false;
+                for (int a = 0; a < 12 && !aimed; a++)
+                {
+                    var from = at + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * dist; from.y = r.GroundY(from.x, from.z);
+                    if (Mathf.Abs(from.y - at.y) > 0.8f || Physics.CheckCapsule(from + Vector3.up * 0.5f, from + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    var to = Flat(at - from); float yw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; O.Move.Place(from, yw); if (T.Camera) { T.Camera.Yaw = yw; T.Camera.Pitch = 35f; }
+                    yield return Wait(0.6f);
+                    for (int k = 0; k < 3 && !aimed; k++) { if (T.Camera) { var d3 = at - Cam().transform.position; T.Camera.Yaw = Mathf.Atan2(d3.x, d3.z) * Mathf.Rad2Deg; T.Camera.Pitch = Mathf.Asin(Mathf.Clamp(-d3.normalized.y, -1f, 1f)) * Mathf.Rad2Deg; } yield return Wait(0.3f); aimed = offered(); }
+                }
+            }
+            int Nearest(int kind, Vector3 to) { int b = -1; float bd = 1e9f; for (int i = 0; i < cs.Pieces.Count; i++) { var p = cs.Pieces[i]; if (p.Gone || p.Kind != kind) continue; float d = Flat(p.At - to).sqrMagnitude; if (d < bd) { bd = d; b = i; } } return b; }
+            int Metal() => inv.Inv.CountOf(CraftSlice.Metal);
+
+            // ---- 1 small scrap: a tap of F takes one ----
+            int i1 = Nearest(0, r.WakeAt); yield return Aim(cs.Pieces[i1].At + Vector3.up * 0.05f, 1.2f, () => cs.Aimed == i1);
+            Check22(aimed, $"a piece of scrap metal {Flat(cs.Pieces[i1].At - r.WakeAt).magnitude:0} m from where he wakes is offered under the crosshair ('{W.LastSay}')");
+            yield return Still("1_scrap_offered"); int m0 = Metal(), all0 = inv.Inv.Total; yield return Tap5(Key.F); yield return Wait(0.3f);
+            Check22(Metal() == m0 + 1 && inv.Inv.Total == all0 + 1 && cs.Pieces[i1].Gone, $"a tap of F takes that one piece and nothing else: scrap metal in the pack {m0} to {Metal()} ('{cs.LastSaid}')");
+
+            // ---- 2 a held F takes all near ----
+            int i2 = Nearest(0, pt.position); var at2 = cs.Pieces[i2].At;
+            Say($"  FORCED: 3 more pieces of scrap metal and 1 cloth laid within 1.5 m of the next piece (the seed spreads them wider than a held F reaches)");
+            for (int k = 0; k < 3; k++) { var q = at2 + Quaternion.Euler(0f, k * 120f, 0f) * Vector3.forward * 1.1f; q.y = r.GroundY(q.x, q.z); cs.LayOne(0, q, k * 50f); } { var q = at2 + Vector3.right * 0.6f; q.y = r.GroundY(q.x, q.z); cs.LayOne(1, q); }
+            yield return Aim(at2 + Vector3.up * 0.05f, 1.2f, () => cs.Aimed >= 0); yield return Still("2_scrap_heap"); m0 = Metal(); int c0 = inv.Inv.CountOf(CraftSlice.Cloth);
+            In5.Hold(Key.F, true); yield return Wait(0.8f); In5.Hold(Key.F, false); yield return Wait(0.3f);
+            Check22(aimed && Metal() == m0 + 4 && inv.Inv.CountOf(CraftSlice.Cloth) == c0 + 1, $"a held F takes all that lies near: scrap metal {m0} to {Metal()}, cloth {c0} to {inv.Inv.CountOf(CraftSlice.Cloth)} ('{cs.LastSaid}')");
+
+            // ---- 3 a plate, worked with the axe ----
+            if (cs.Plates.Count > 0)
+            {
+                var pl = cs.Plates[0]; var plAt = pl.At; int lying0 = cs.Lying(0), plates0 = cs.Plates.Count; var lc = Object.FindAnyObjectByType<LoopCraft>();
+                if (inv.Inv.CountOf("axe") == 0) { inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", 999)); Say("  FORCED: an axe put into his pack (he makes it by hand in the game)"); }
+                int slot = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "axe") slot = i; inv.Inv.Selected = slot;
+                yield return Aim(plAt + Vector3.up * 0.4f, 1.5f, () => O.Dig && O.Dig.HasAim && O.Dig.AimInReach && Flat(O.Dig.AimPoint - plAt).magnitude < 1.2f);
+                Check22(aimed, "the plate is under the crosshair and in the axe's reach"); yield return Still("3_plate_before");
+                float t0 = Time.time; int wear0 = LoopCraft.ExtraStrikes; lc.GateChop = true; string said = "";
+                while (Time.time - t0 < 30f && cs.PlatesBroken == 0) { Keep(); In5.Tick(); if (cs.LastSaid.StartsWith("the axe bites the plate") && !said.Contains(cs.LastSaid)) said += cs.LastSaid + "; "; yield return null; }
+                lc.GateChop = false; yield return Wait(0.5f);
+                Check22(cs.PlatesBroken == 1 && cs.Plates.Count == plates0 - 1 && cs.Lying(0) == lying0 + S.craftMetalBigGives, $"{S.craftMetalBigStrikes} strikes break the plate into {S.craftMetalBigGives} pieces in {Time.time - t0:0.0} s: lying scrap metal {lying0} to {cs.Lying(0)}; said on the way: {said}then '{cs.LastSaid}'; the axe wore {LoopCraft.ExtraStrikes - wear0}");
+                yield return Still("3_plate_broken");
+                m0 = Metal(); int ip = Nearest(0, plAt); yield return Aim(cs.Pieces[ip].At + Vector3.up * 0.05f, 1.1f, () => cs.Aimed >= 0); In5.Hold(Key.F, true); yield return Wait(0.8f); In5.Hold(Key.F, false); yield return Wait(0.3f);
+                Check22(Metal() >= m0 + 1, $"the pieces are picked up as any small scrap: scrap metal {m0} to {Metal()}");
+                inv.Inv.Selected = slot == 0 ? 1 : 0;
+            }
+
+            // ---- 4 the bench ----
+            var fd = FrozenDead.I; var pat = CrashWatchPatrol.I; var bAt = cs.BenchAt + Vector3.up * 0.85f;
+            yield return Aim(bAt, 1.7f, () => cs.BenchAimed); Check22(aimed, $"the bench is offered under the crosshair ('{W.LastSay}')"); yield return Still("4_bench");
+            bool locked = Cursor.lockState == CursorLockMode.Locked; yield return Click5(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)); yield return Wait(0.3f);
+            bool byClick = cs.ListOpen; if (!byClick) { cs.OpenList(); Say($"  FORCED: the list opened by the gate's own call (the cursor was {(locked ? "locked" : "not locked in this batch run, and the click needs the locked cursor of play")})"); }
+            Check22(cs.ListOpen, $"a left click on the bench opens its list{(byClick ? "" : " (NOT proved by a click in this run)")}"); yield return Wait(0.3f);
+            var k0 = cs.Clothes(); var a0 = cs.Ammo(); string Line(CraftSlice.Recipe k) { string o = k.Name + ":"; foreach (var c in k.Costs) o += $" {c.Word} {c.Have}/{c.Want}"; return o + (k.Ready ? " READY" : k.Done ? " WORN" : " not yet"); }
+            Say($"  the list, as he comes with what he picked up: {Line(k0)} | {Line(a0)}"); yield return Still("5_list_not_yet");
+            yield return Click5(cs.MakeAt0); yield return Wait(0.3f);
+            Check22(!FrozenDead.ClothesOn && cs.LastSaid.Contains("still needs"), $"MAKE with too little is refused in words: '{cs.LastSaid}'");
+            // the materials: the coat as found, cloth in the pack, metal and powder lying by the bench
+            FrozenDead.CoatC = S.coatC; int needCloth = fd.settings.frozen.scrapsForClothes; while (inv.Inv.CountOf(CraftSlice.Cloth) < needCloth) inv.Inv.Add(CraftSlice.Cloth, CraftSlice.Cloth);
+            while (Metal() > 0) inv.TakeOne(CraftSlice.Metal);
+            int needMetal = S.craftClothesMetal + S.craftAmmoMetal; for (int k = 0; k < needMetal; k++) { var q = cs.BenchAt + Quaternion.Euler(0f, cs.BenchYaw + 180f + k * 25f, 0f) * Vector3.forward * 2.2f; q.y = r.GroundY(q.x, q.z); cs.LayOne(0, q, k * 70f); }
+            { var q = cs.BenchAt + Quaternion.Euler(0f, cs.BenchYaw + 140f, 0f) * Vector3.forward * 3.5f; q.y = r.GroundY(q.x, q.z); cs.LayOne(2, q); } { var q = cs.BenchAt + Quaternion.Euler(0f, cs.BenchYaw + 140f, 0f) * Vector3.forward * (S.craftNearBenchM + 1.5f); q.y = r.GroundY(q.x, q.z); cs.LayOne(2, q); }
+            Say($"  FORCED: the found coat put on him (+{S.coatC:0}), cloth in the pack made up to {needCloth}, his scrap metal taken out of the pack; {needMetal} scrap metal laid 2.2 m from the bench, one powder tin 3.5 m from it and one {S.craftNearBenchM + 1.5f:0.0} m from it (outside the {S.craftNearBenchM:0} m)");
+            yield return Wait(0.3f); k0 = cs.Clothes(); a0 = cs.Ammo(); Say($"  the list now: {Line(k0)} | {Line(a0)}");
+            Check22(k0.Ready && a0.Ready && Metal() == 0 && cs.Have(CraftSlice.Powder) == 1, $"what lies within {S.craftNearBenchM:0} m of the bench counts and what lies beyond does not: scrap metal {cs.Have(CraftSlice.Metal)} with 0 in the pack, powder tins {cs.Have(CraftSlice.Powder)} of the 2 laid");
+            yield return Still("6_list_ready");
+            float felt0 = SnowRig.ClothesC; int lyingM = cs.Lying(0); yield return Click5(cs.MakeAt0); yield return Wait(1.5f);
+            Check22(FrozenDead.ClothesOn && inv.Inv.CountOf(CraftSlice.Cloth) == 0 && cs.Lying(0) == lyingM - S.craftClothesMetal, $"MAKE on the warm clothes: worn at once, {needCloth} cloth and {S.craftClothesMetal} lying scrap metal spent ('{cs.LastSaid}'); what he wears warms him by {felt0:0.0} then {SnowRig.ClothesC:0.0} deg C (the cold's own number, SnowRig.ClothesC)");
+            int mags0 = inv.Inv.CountOf(CrashWatchPatrol.MagId), tins0 = cs.Lying(2); yield return Click5(cs.MakeAt1); yield return Wait(0.5f);
+            int magSize = pat && pat.Gun ? pat.Gun.Frames[3].MagSize : 0;
+            Check22(inv.Inv.CountOf(CrashWatchPatrol.MagId) == mags0 + Mathf.Max(1, Mathf.RoundToInt(S.craftAmmoRounds / (float)Mathf.Max(1, magSize))) && cs.Lying(2) == tins0 - 1, $"MAKE on the ammo: magazines in the pack {mags0} to {inv.Inv.CountOf(CrashWatchPatrol.MagId)} (a magazine holds {magSize}), one lying powder tin and {S.craftAmmoMetal} scrap metal spent ('{cs.LastSaid}')");
+            yield return Still("7_list_made");
+            yield return Click5(cs.MakeAt1); yield return Wait(0.3f); Check22(cs.LastSaid.Contains("still needs"), $"a second MAKE with nothing left is refused in words: '{cs.LastSaid}'");
+            yield return Tap5(Key.F); yield return Wait(0.3f); Check22(!cs.ListOpen, "F closes the list");
+
+            // ---- 5 cheap data: thousands lying far off ----
+            int n0 = cs.Pieces.Count; var far = r.WakeAt + Vector3.forward * 150f; var swl = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 5000; i++) { var q = far + new Vector3((i % 100) * 1.5f - 75f, 0f, (i / 100) * 1.5f); q.y = r.WakeAt.y; cs.LayOne(i % 3, q, i * 37f); }
+            float layMs = (float)swl.Elapsed.TotalMilliseconds; yield return Wait(0.5f); float allMs = cs.LastRebuildMs; int objs = 0; foreach (var t in Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (t.name.Contains("CRAFT")) objs++;
+            int i5 = Nearest(0, pt.position); if (i5 >= 0 && Flat(cs.Pieces[i5].At - pt.position).magnitude < 40f) { yield return Aim(cs.Pieces[i5].At + Vector3.up * 0.05f, 1.2f, () => cs.Aimed == i5); yield return Tap5(Key.F); yield return Wait(0.3f); }
+            Say($"  FORCED: 5000 things laid 150 m off as data: laying took {layMs:0.0} ms, drawing all their squares once {allMs:0.0} ms ({cs.Chunks} squares); taking one thing by him afterwards redrew its own square in {cs.LastRebuildMs:0.00} ms; bodies made by the slice: {objs}");
+            Check22(cs.Pieces.Count == n0 + 5000 && cs.LastRebuildMs < 5f && objs == 0, "5000 lying things add no object, no body and no frame work: a pick-up redraws one 16 m square");
+            Time.captureFramerate = 0; In5.End();
+        }
+    }
+}

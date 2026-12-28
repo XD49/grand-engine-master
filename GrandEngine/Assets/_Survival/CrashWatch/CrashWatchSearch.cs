@@ -115,6 +115,7 @@ namespace GE.Survival.CrashWatch
             if (!LoopInventory.CrossHas.Contains(OnCross)) LoopInventory.CrossHas.Add(OnCross);
             laid = false; extrasLaid = false; wholeAt = r ? r.ModelWholeN : 0; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
             if (!GetComponent<ClothesTeach>()) gameObject.AddComponent<ClothesTeach>(); // CLOTHES-CRAFT-1
+            CraftSlice.Lay(r); // CRAFT-SLICE-1
         }
         // laid once the hull night is (its fire, his place and the pile must be known), or after a short wait
         public bool Laid => laid;

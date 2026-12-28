@@ -143,6 +143,17 @@ namespace GE.Survival.CrashWatch
             H<CampSettings>("soldier.cloth_least", s => s.frozen.scrapsPerBody.x, (s, v) => s.frozen.scrapsPerBody.x = R(v));
             H<CampSettings>("soldier.cloth_most", s => s.frozen.scrapsPerBody.y, (s, v) => s.frozen.scrapsPerBody.y = R(v));
             H<CampSettings>("clothes.cloth", s => s.frozen.scrapsForClothes, (s, v) => s.frozen.scrapsForClothes = R(v));
+            H<CrashWatchSettings>("craft.on", s => s.craftOn ? 1f : 0f, (s, v) => s.craftOn = v > 0.5f); // CRAFT-SLICE-1
+            H<CrashWatchSettings>("craft.clothes_metal", s => s.craftClothesMetal, (s, v) => s.craftClothesMetal = R(v));
+            H<CrashWatchSettings>("craft.ammo_powder", s => s.craftAmmoPowder, (s, v) => s.craftAmmoPowder = R(v));
+            H<CrashWatchSettings>("craft.ammo_metal", s => s.craftAmmoMetal, (s, v) => s.craftAmmoMetal = R(v));
+            H<CrashWatchSettings>("craft.ammo_rounds", s => s.craftAmmoRounds, (s, v) => s.craftAmmoRounds = R(v));
+            H<CrashWatchSettings>("craft.near_bench_m", s => s.craftNearBenchM, (s, v) => s.craftNearBenchM = v);
+            H<CrashWatchSettings>("craft.hand_axe_bench_only", s => s.craftHandAxeBenchOnly ? 1f : 0f, (s, v) => s.craftHandAxeBenchOnly = v > 0.5f);
+            H<CrashWatchSettings>("craft.metal_small_n", s => s.craftMetalSmallN, (s, v) => s.craftMetalSmallN = R(v));
+            H<CrashWatchSettings>("craft.metal_big_n", s => s.craftMetalBigN, (s, v) => s.craftMetalBigN = R(v));
+            H<CrashWatchSettings>("craft.metal_big_gives", s => s.craftMetalBigGives, (s, v) => s.craftMetalBigGives = R(v));
+            H<CrashWatchSettings>("craft.metal_big_strikes", s => s.craftMetalBigStrikes, (s, v) => s.craftMetalBigStrikes = R(v));
             H<CampSettings>("clothes.cloth_no_coat", s => s.frozen.scrapsNoCoat, (s, v) => s.frozen.scrapsNoCoat = R(v));
             // the small machines
             H<CrashWatchSettings>("swarm.health", s => s.raidHp, (s, v) => s.raidHp = v);
