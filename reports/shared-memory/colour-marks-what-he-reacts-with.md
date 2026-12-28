@@ -17,3 +17,9 @@ metadata:
 **How to apply:** when ordering or judging art, check that colour is worn paint/cloth/glow that belongs to the object, never a tint; no written words ([[story-holy-foundry]]); halo ring only on machines. Loot colour ties to [[raid-fog-brute-drops]] (drops show colour + name). First step: ART-COLOUR-1, three directions on one sheet, he picks one.
 
 **28 Dec, same talk (director):** "I think in nature if there are important loot then it is exception too" -> an important natural thing he gathers (ore vein, berries, a special plant) counts as loot and carries colour; ordinary nature stays muted. Colour must be the thing's own (mineral, fruit), not a glow laid on it (Lead's reading).
+
+**28 Dec DECIDED on the ART-COLOUR-1 sheet (director, verbatim):** "1. Loot keep it grades colour 2. The added color to the hull is the Warning Marks.. we can ad Unit marks too so in the world there are many.. 3. The enemy use only Ice blue for their glowy energy source.."
+- HUMAN-MADE: worn warning-yellow bars (hatches, sills, lids) lead; army-red unit marks (bands, rims, arrows) also used, so there are several kinds of marking. No field-green paint.
+- LOOT: keeps the 25 Dec grade colours (white, blue, gold, orange-red); no single loot colour.
+- MACHINES: ICE BLUE ONLY for their glowing energy (ring, eye, core). No other glow colour on a machine.
+- Not decided: ore colour (Lead stand-in = the mineral's own colour); rare-blue loot vs ice-blue ring untested.
