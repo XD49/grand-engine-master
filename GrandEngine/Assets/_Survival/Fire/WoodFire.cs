@@ -587,9 +587,9 @@ namespace GE.Survival.Fire
             {
                 if (p.SeenStep != stepN - 1) { p.Asleep = false; p.Calm = 0; }
                 if (!p.Asleep) continue;
-                bool wake = !sleepOn || !p.Resting;
-                for (int i = 0; !wake && i < p.S.Length; i++) { ref var g = ref p.S[i]; wake = g.S == SegState.Burning || g.S == SegState.Ember || g.Heat > 0f; }
-                if (wake) Rouse(p);
+                bool wake = !sleepOn || !p.Resting; bool ash = true; // ash: something outside burned it away (a fire worked out while he was gone): it goes, and what lay on it falls
+                for (int i = 0; !wake && i < p.S.Length; i++) { ref var g = ref p.S[i]; ash &= g.S == SegState.Ash; wake = g.S == SegState.Burning || g.S == SegState.Ember || g.Heat > 0f; }
+                if (wake || ash) Rouse(p);
             }
         }
         // what gives off heat now, and how far: the cells the heat pass asks (up to two of its cells away), and each fire's drying reach

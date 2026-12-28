@@ -72,6 +72,7 @@ namespace GE.Survival.WatchBeam.EditorTools
             double w0 = EditorApplication.timeSinceStartup;
             while (EditorApplication.timeSinceStartup - w0 < 400) { T = Object.FindAnyObjectByType<TerrainOne>(); O = Object.FindAnyObjectByType<OneRig>(); W = Object.FindAnyObjectByType<WoodFireRig>(); R = CrashWatchRig.I; if (T && T.Ready && T.Player && O && O.Ready && W && R && R.HullNightLaid) break; yield return null; }
             if (!R || !R.HullNightLaid) { Say("the world did not come up"); Done(2); yield break; }
+            if (Has("-lagStill")) { yield return Stills(); Done(0); yield break; }
             yield return Wait(12f); cb = Object.FindAnyObjectByType<ColdBody>(); hold = T.Player.transform.position; held = true; feedT = Time.time + 20f;
             ProfilerDriver.profileEditor = false; FrameTimingManager.CaptureFrameTimings();
             Say($"=== LAG-1, seed 1, screen {Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceName}, feeding {feed}, vSync {QualitySettings.vSyncCount}, target {Application.targetFrameRate} ===");
@@ -182,6 +183,25 @@ namespace GE.Survival.WatchBeam.EditorTools
         }
 
         // LAG-1 C and B: the frame with the switches off, each on, both on; the order turned round the second time
+        // two stills of a fire with sleeping wood near it: the game as it stands at the start of its night, nothing set but where he is and where he looks
+        static IEnumerator Stills()
+        {
+            while (CrashWatchRestart.BlackUp) yield return null; yield return Wait(20f); W.W.Set.coldWoodSleeps = true; yield return Wait(4f);
+            var best = new List<(float w, Vector3 fire, Vector3 wood, int n)>();
+            foreach (var g in W.W.Groups)
+            {
+                if (g.Held || g.Kw < 4f) continue; int n = 0; float near = 1e9f; Vector3 at = default;
+                foreach (var p in W.W.Pieces) if (p.Resting) { float d = Flat(p.Mid - g.At).magnitude; if (d < 9f) n++; if (d < near) { near = d; at = p.Mid; } }
+                if (near < 9f) best.Add((n - near, g.At, at, n));
+            }
+            best.Sort((x, y) => y.w.CompareTo(x.w)); Say($"STILLS: {W.W.Sleepers} of {W.W.Pieces.Count} pieces asleep, {best.Count} fires with sleeping wood within 9 m");
+            for (int i = 0; i < Mathf.Min(4, best.Count); i++)
+            {
+                var (_, fire, wood, n) = best[i]; var to = Flat(fire - wood).normalized; yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; var s = wood - to * 2.2f; hold = On(s.x, s.z); O.Move.Place(hold, yaw); float u = Time.realtimeSinceStartup + 4f;
+                while (Time.realtimeSinceStartup < u) { if (T.Camera) T.Camera.Yaw = yaw; yield return null; }
+                var f = $"a_still{i + 1}.png"; ScreenCapture.CaptureScreenshot(Path.Combine(dir, f)); yield return Wait(1.5f); Say($"  {f}: fire at {fire:0.0}, nearest sleeping piece {Flat(fire - wood).magnitude:0.0} m from it, {n} asleep within 9 m, clock {O.Clock.T:0}");
+            }
+        }
         static IEnumerator Mend()
         {
             bool sleep = Has("-lagSleep"); // LAG-MEND-A: B and C stay on, sleeping cold wood off and on
