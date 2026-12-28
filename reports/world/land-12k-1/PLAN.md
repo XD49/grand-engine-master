@@ -3,14 +3,20 @@
 Coder 4, 29 Dec 2026. Branch `survival/land-12k-1`, on `survival/crash-rebuild-trunk` 63a72de6e.
 Numbers marked (study) are from `reports/world/land-12k-cost-1` and were measured outside Unity.
 
-## Weak points first
-- **The first start.** Today's land takes 3.2 to 3.8 s to make, the 12 km land 17.7 to 25.8 s (study, .NET). The forecast is about 95 s of black on the laptop. No Unity number exists yet.
-- **Two computers may not make the same land.** .NET and Mono give different 12 km land on seed 1 (study). The cause is not found. Co-op cannot work until it is.
-- **Today's crash point is wrong on the new land.** (8, -130) is 89 % water on 12 km seed 2 (study). The crash must move before anything can be played.
-- **The start circle is not dry on every seed.** Seeds 2, 4 and 5 have up to 18 % water within 60 m of home (study). Valid means "a start was found", not "the crash fits".
-- **Water stops at the detailed map.** A 4 km map gives water to about 2.8 km from home (seed 1, study). Past that there is none until it is streamed.
-- **The forest changes how much wood and shelter there is.** I do not touch the wood, fire or cold rules, but the first night must be measured again in it.
+## Weak points first (29 Dec, after the first runs)
+- **The first start is still long.** Home PC, editor batch, seed 1: 75.1 s of black at first, now 43.6 s and 50.8 s in two runs. Today's land: 27.5 s, now 21.3 s. About 18 s of it on either land is not the land. The laptop is not measured.
+- **The first gate failed once.** Run 1 (289e4b677): with the switch off only 4 of 12 facts matched the trunk, caused by my own casts. Mended; runs 2 and 3 pass (`proof/`).
+- **One sleeper is not placed.** 12 km seed 1: "no place found for sleeper 2". Coder 3 knows.
+- **Two computers:** .NET and Mono give one river net on 8 seeds. The ground laid on top of the net is not compared bit by bit.
+- **Water stops at the detailed map**, about 2.8 km from home (seed 1, study), until stage 7.
+- **Hand rocks are not in the forest yet.** The item table lays them on river bars only, and it is Coder 6's file. Big rocks are laid by Coder 3's rule, not only in the river yet.
+- **The forest's shelter (0.8), snow (x1.4) and tree mix are first guesses.** No one has walked it.
 - The day counts are estimates, in coder-session days. Coder 3's part of the crash move is not in them.
+
+## Settled since the first plan
+- The start circle: on 12 km seeds 1 to 8, in Unity, no water within 60 m, 5.6 m of height at most, 96 % or more under 10 degrees (`proof/gate_off_is_trunk.txt`). Outside Unity the same holds for water on seeds 1 to 24.
+- The start place is world (0, 0) on every 12 km seed.
+- 12 km is 12 km: the 0.75 scale of the old land does not apply to it.
 
 ## Stages
 | # | Stage | Days | Its gate |

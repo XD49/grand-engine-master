@@ -1,0 +1,58 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace GE.Survival.Terrain.EditorTools
+{
+    // LAND-12K-1 stage 3's gate: the dead forest on today's land and on the 12 km one, seeds 1 to 8, nothing played.
+    //   -executeMethod GE.Survival.Terrain.EditorTools.DeadForestGate.CheckAndQuit -forestOut <file>
+    public static class DeadForestGate
+    {
+        static string Arg(string n) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+        static ulong Mix(ulong h, float v) { h ^= (uint)System.BitConverter.SingleToInt32Bits(v); return h * 1099511628211UL; }
+        const ulong H0 = 1469598103934665603UL;
+        static ulong Ground(TerrainGen g, Vector2 c) { ulong h = H0; for (float z = -500f; z <= 500f; z += 10f) for (float x = -500f; x <= 500f; x += 10f) { h = Mix(h, g.Height(c.x + x, c.y + z)); h = Mix(h, g.WaterLevel(c.x + x, c.y + z)); } return h; }
+        static ulong Winds(TerrainGen g, Vector2 c) { ulong h = H0; for (float z = -500f; z <= 500f; z += 25f) for (float x = -500f; x <= 500f; x += 25f) { var d = g.Valley.Wind(c.x + x, c.y + z, out float s); h = Mix(Mix(Mix(h, d.x), d.y), s); } return h; }
+        static ulong Trees(IEnumerable<ForestTree> l) { ulong h = H0; foreach (var t in l) { h = Mix(Mix(Mix(Mix(h, t.Pos.x), t.Pos.y), t.ButtCm), t.HeightM); h = Mix(h, (int)t.Kind + (t.Burnt ? 10 : 0)); } return h; }
+        public static void CheckAndQuit()
+        {
+            int bad = 0; var o = new List<string>(); void Say(string s) { o.Add(s); Debug.Log("FORG " + s); } void Check(bool ok, string s) { if (!ok) bad++; Say((ok ? "PASS " : "FAIL ") + s); }
+            try
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset"); Check(!asset.shape.valley.deadForest, "the asset's own switch is off");
+                foreach (bool big in new[] { false, true }) for (int seed = 1; seed <= 8; seed++)
+                {
+                    string w = $"{(big ? "12 km" : "today")} seed {seed}: "; var t = Object.Instantiate(asset); t.shape.valley.land12k = big; t.shape.valley.deadForest = false; var at = t.StartPlaceM(seed);
+                    var g = t.GameLand(seed); Check(g.Valley.Forest == null, w + "no forest with the switch off"); ulong g0 = Ground(g, at), w0 = Winds(g, at);
+                    int sc0 = TerrainTrees.TreesNear(g, at.x, at.y, 500f).Count;
+                    t.shape.valley.deadForest = true; t.WithForest(g); var f = g.Valley.Forest; Check(f != null, w + "a forest with it on"); if (f == null) continue; Say("  " + f.Summary());
+                    // deeper snow among the live trees, the born snow of before on the burnt ground (the first night's)
+                    g.WaterLevel(at.x, at.y, out _, out float snB); g.Valley.Forest = null; g.WaterLevel(at.x, at.y, out _, out float sn0); int deep = 0, dry = 0; var some = f.Near(f.Centre.x, f.Centre.y, 430f).Where(q => !q.Burnt && f.Alive(q.Pos.x, q.Pos.y) >= 1f).Take(500).ToList(); var was = some.Select(q => { g.WaterLevel(q.Pos.x, q.Pos.y, out _, out float s); return s; }).ToList(); g.Valley.Forest = f;
+                    for (int k = 0; k < some.Count; k++) { g.WaterLevel(some[k].Pos.x, some[k].Pos.y, out _, out float s); dry++; if (Mathf.Abs(s - was[k] * DeadForest.SnowMul) < 1e-4f) deep++; } Check(snB == sn0 && dry > 100 && deep == dry, w + $"the snow is x{DeadForest.SnowMul} at {deep} of {dry} live trees; at the start as before ({sn0:0.00}, {snB:0.00})");
+                    bool burntAsBefore = true; for (float z = -90f; z <= 90f; z += 10f) for (float x = -90f; x <= 90f; x += 10f) if (x * x + z * z < 8100f && f.Alive(at.x + x, at.y + z) != 0f) burntAsBefore = false; Check(burntAsBefore, w + "no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was");
+                    Check(Ground(g, at) == g0, w + "the forest moves no ground and no water"); Check(Winds(g, at) != w0, w + "it does change the wind");
+                    var l = f.Near(f.Centre.x, f.Centre.y, 430f); var live = l.Where(q => !q.Burnt).ToList();
+                    Check(f.Share(at.x, at.y) > 0.99f, w + $"the start stands inside it (share {f.Share(at.x, at.y):0.00})");
+                    int inside = 0; for (float z = -600f; z <= 600f; z += 10f) for (float x = -600f; x <= 600f; x += 10f) if (f.Share(f.Centre.x + x, f.Centre.y + z) > 0.5f) inside++; float across = 2f * Mathf.Sqrt(inside * 100f / Mathf.PI);
+                    Check(across > 480f && across < 720f, w + $"about 600 m across: {across:0} m"); Check(f.DryShare > 0.7f, w + $"{100f * f.DryShare:0} % of its ground can carry trees");
+                    int wet = l.Count(q => g.WaterLevel(q.Pos.x, q.Pos.y) > g.Height(q.Pos.x, q.Pos.y)); Check(wet == 0, w + $"{wet} trees in water");
+                    float liveNear = live.Count == 0 ? 0f : live.Min(q => (q.Pos - at).magnitude); Check(liveNear >= DeadForest.StartBurntM, w + $"no tree he can fell within {DeadForest.StartBurntM:0} m of the start: nearest {liveNear:0} m"); Check(l.All(q => (q.Pos - at).magnitude >= DeadForest.StartClearM), w + "the start itself is bare");
+                    // spacing where it is full forest, live trees
+                    var gap = new List<float>(); foreach (var q in live) { if ((q.Pos - f.Centre).magnitude > 200f || (q.Pos - at).magnitude < DeadForest.StartBurntM + 10f || f.Share(q.Pos.x, q.Pos.y) < 1f) continue; float b = 20f; foreach (var r in f.Near(q.Pos.x, q.Pos.y, 12f)) if (r.Cell != q.Cell) b = Mathf.Min(b, (r.Pos - q.Pos).magnitude); gap.Add(b); } gap.Sort();
+                    Check(gap.Count > 1000, w + $"{live.Count} live trees, {l.Count - live.Count} burnt, {gap.Count} measured"); if (gap.Count == 0) continue;
+                    Check(gap[0] >= DeadForest.MinGapM - 0.001f && gap[gap.Count / 2] >= 2f && gap[gap.Count / 2] <= 5f && gap[gap.Count * 95 / 100] <= 5f, w + $"the nearest tree is {gap[0]:0.0} m away at the least, {gap[gap.Count / 2]:0.0} m in the middle, {gap[gap.Count * 95 / 100]:0.0} m for 95 in 100");
+                    float poles = live.Count(q => q.Kind == ForestTreeKind.Pole) / (float)live.Count; Check(poles > 0.6f && poles < 0.85f, w + $"{100f * poles:0} % poles");
+                    // the same trees however they are asked for, and from a land made anew
+                    var parts = new HashSet<Vector2Int>(); for (float z = -450f; z <= 450f; z += 60f) for (float x = -450f; x <= 450f; x += 60f) foreach (var q in f.Near(f.Centre.x + x, f.Centre.y + z, 50f)) parts.Add(q.Cell); Check(l.All(q => parts.Contains(q.Cell)), w + "asked for in parts: the same trees");
+                    var f2 = t.GameLand(seed).Valley.Forest; Check(Trees(f2.Near(f.Centre.x, f.Centre.y, 430f)) == Trees(l), w + "a land made anew: the same trees");
+                    float wLo = 9f, wHi = -9f; foreach (var q in live) if (f.Alive(q.Pos.x, q.Pos.y) >= 1f) { g.Valley.Wind(q.Pos.x, q.Pos.y, out float s); wLo = Mathf.Min(wLo, s); wHi = Mathf.Max(wHi, s); } Check(wLo > DeadForest.WindShare - 0.001f && wHi < DeadForest.WindShare + 0.001f, w + $"the wind inside is steady: {wLo:0.00} to {wHi:0.00} of the weather's");
+                    var sc = TerrainTrees.TreesNear(g, at.x, at.y, 500f); Check(sc.All(q => f.Share(q.Pos.x, q.Pos.y) <= 0f), w + $"none of the land's scattered trees stands in it ({sc0} within 500 m before, {sc.Count} now)"); Object.DestroyImmediate(t);
+                }
+            }
+            catch (System.Exception e) { bad++; Say("FAIL " + e); }
+            Say(bad == 0 ? "GATE PASS" : $"GATE FAIL {bad}"); var p = Arg("-forestOut"); if (p != null) File.WriteAllLines(p, o); EditorApplication.Exit(bad == 0 ? 0 : 1);
+        }
+    }
+}
