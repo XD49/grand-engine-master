@@ -157,7 +157,7 @@ C. Code exists, but not in the play build
 
 ## NOTE AND CODE DISAGREE
 
-- D1. Death. story-v5 (19-20 Dec): "no run ending", he comes back at his last bed or the first place, and all his gear lies where he fell; weapon-loot says guns stay on the body.
+- D1. [CORRECTED 29 Dec: no clash. His 25 Dec decision in first-gun-rifle-and-restart replaces this note; the code is right.] Death. story-v5 (19-20 Dec): "no run ending", he comes back at his last bed or the first place, and all his gear lies where he fell; weapon-loot says guns stay on the body.
   Code: the whole world is loaded again as at the first wake-up (CrashWatch/CrashWatchRestart.cs:12-13, 289-329). Nothing lies where he fell. LoopSettings.asset has dropOnDeath 0. No bed code.
   The code's comment gives this rule to the Lead (25 Dec). I found no word of his that changes the old decision. Crash code.
 - D2. The axe wears out and breaks (Loop/LoopCraft.cs:16, axeDurability). weapon-loot 11 says "Guns do not wear out", and 10 puts the axe "inside the weapon system". Whether "no wear" means the axe too is not said.

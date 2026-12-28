@@ -66,8 +66,8 @@ Sleepers come back at a new place (Z-N6). The pilot's look (A-N15). The wreck cu
 The raid that never ends (Z-P2), the F12 raid test (Z-N19), one raid curve (Z-N20), the Watcher tower (Z-N17), own behaviour per enemy type (A-N21).
 
 ## 6. Note and code disagree (no judgement)
-- **Death.** Note, 19-20 Dec: he comes back at his last bed or the first place and his gear lies where he fell. Code: the whole world starts again as at the first wake-up (CrashWatchRestart.cs, "ONE-WORLD-1 (Lead 12-25)"). No word of his was found that changes it. Crash code.
-- **Swarm size.** He decided 80 alive, 20 hunters, 5 biters (19 Dec). numbers.csv has 40, 12, 3, a Lead preset of 20 Dec. He played the raid with the smaller numbers and called it fun.
+- **Death: settled, no clash.** CORRECTED 29 Dec: his decision of 25 Dec (first-gun-rifle-and-restart) is back at the wake-up spot, same world, everything fresh. It replaces the bed note of 19-20 Dec. The code is right (A-B37). The first version of this page missed it.
+- **Swarm size.** He decided 80 alive, 20 hunters, 5 biters (19 Dec). numbers.csv has 40, 12, 3, a Lead preset of 20 Dec. He played the raid with the smaller numbers and called it fun. Ruled by the home Lead 29 Dec: the sheet stays.
 - **A machine's bite.** "One number" for patrol and raid (25 Dec). Health is one row; bite is 14 in the raid and 8 on patrol. The note may mean the bite time, which is one.
 - **Axe wear.** The axe wears out. The note says "Guns do not wear out" and puts the axe in the weapon system; it does not say if the axe counts.
 - **Old notes only.** The climb angle in free-climb-by-gear is out of date (the newer note and the code agree), and a comment in LoopCraft.cs:22 is wrong about the sledge.
