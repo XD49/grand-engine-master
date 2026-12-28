@@ -1,0 +1,62 @@
+  LONG 730 ms at clock -1, frame 2, profiler False
+  LONG 20404 ms at clock -1, frame 3, profiler False
+  LONG 3333 ms at clock 1250, frame 4, profiler False
+  LONG 637 ms at clock 1250, frame 5, profiler False
+  LONG 5208 ms at clock 1250, frame 6, profiler False
+  LONG 988 ms at clock 1251, frame 7, profiler False
+  LONG 341 ms at clock 1251, frame 8, profiler False
+  LONG 4507 ms at clock 1251, frame 9, profiler False
+  LONG 608 ms at clock 1252, frame 10, profiler False
+  LONG 347 ms at clock 1252, frame 11, profiler False
+  LONG 632 ms at clock 1252, frame 12, profiler False
+  LONG 259 ms at clock 1253, frame 13, profiler False
+  LONG 328 ms at clock 1254, frame 19, profiler False
+  LONG 1527 ms at clock 1255, frame 32, profiler False
+  LONG 330 ms at clock 1255, frame 33, profiler False
+=== LAG-1, seed 1, screen 1920x888, NVIDIA GeForce RTX 3060 Laptop GPU, feeding True, vSync 0, target -1 ===
+C|r0|clock 1257|fed 0|objects 5762|bodies 733 awake 59|colliders 1686|renderers 1706|wood 295 hot 67 fires 9 burning parts 138|lights 14 with shadows 3|particle systems 51 particles 4196|machines 0|meshes 769 textures 1100 materials 359|Unity 927 MB script 185 MB graphics 552 MB
+M|r0 hull 0|clock 1263|mean 62.7|worst 81|main 59.9|render 3.0|gpu 15.6|wait 0.0|alloc 872 KB|gc 3|draws 1954|setpass 309|shadow 515|tris 3424k|08:52:24
+  fire model step 6.28 ms: give 0.17, reach 4.50, move 0.65, fires 0.95; 295 pieces
+  LONG 4253 ms at clock 1264, frame 149, profiler False
+M|r0 hull 180|clock 1273|mean 21.1|worst 41|main 18.9|render 2.7|gpu 4.9|wait 0.0|alloc 645 KB|gc 5|draws 1172|setpass 170|shadow 495|tris 3298k|08:52:38
+  fire model step 5.14 ms: give 0.19, reach 3.60, move 0.58, fires 0.76; 295 pieces
+M|r0 F6 0|clock 1281|mean 22.9|worst 42|main 20.6|render 2.9|gpu 5.5|wait 0.0|alloc 561 KB|gc 4|draws 1901|setpass 277|shadow 521|tris 3583k|08:52:45
+  fire model step 5.60 ms: give 0.16, reach 4.12, move 0.56, fires 0.76; 352 pieces
+M|r0 F6 180|clock 1290|mean 22.6|worst 43|main 20.2|render 2.8|gpu 5.4|wait 0.0|alloc 720 KB|gc 6|draws 1305|setpass 222|shadow 541|tris 3532k|08:52:54
+  fire model step 5.33 ms: give 0.14, reach 3.84, move 0.57, fires 0.77; 352 pieces
+M|r0 north 0|clock 1299|mean 31.9|worst 54|main 29.8|render 2.8|gpu 9.2|wait 0.0|alloc 1111 KB|gc 6|draws 1557|setpass 211|shadow 365|tris 3482k|08:53:04
+  fire model step 10.35 ms: give 0.39, reach 7.75, move 1.05, fires 1.16; 642 pieces
+M|r0 north 180|clock 1309|mean 23.8|worst 51|main 21.6|render 2.7|gpu 4.9|wait 0.0|alloc 650 KB|gc 5|draws 1403|setpass 185|shadow 498|tris 3735k|08:53:14
+  fire model step 8.73 ms: give 0.60, reach 5.69, move 1.03, fires 1.41; 642 pieces
+M|r0 F3 0|clock 1320|mean 40.0|worst 74|main 38.0|render 2.9|gpu 11.8|wait 0.0|alloc 1045 KB|gc 4|draws 1576|setpass 214|shadow 433|tris 5826k|08:53:25
+  fire model step 12.24 ms: give 0.41, reach 8.52, move 1.60, fires 1.71; 1179 pieces
+M|r0 F3 180|clock 1330|mean 37.1|worst 64|main 34.5|render 3.1|gpu 10.5|wait 0.0|alloc 740 KB|gc 4|draws 1824|setpass 274|shadow 593|tris 6094k|08:53:37
+  fire model step 10.91 ms: give 0.43, reach 7.08, move 1.69, fires 1.71; 1179 pieces
+M|r0 F5 0|clock 1343|mean 35.2|worst 59|main 32.5|render 2.9|gpu 9.5|wait 0.0|alloc 847 KB|gc 5|draws 1476|setpass 170|shadow 404|tris 5767k|08:53:50
+  fire model step 14.78 ms: give 0.58, reach 10.65, move 1.83, fires 1.72; 1180 pieces
+M|r0 F5 180|clock 1353|mean 31.8|worst 69|main 29.5|render 2.9|gpu 7.7|wait 0.0|alloc 736 KB|gc 4|draws 1928|setpass 293|shadow 636|tris 6346k|08:54:02
+  fire model step 14.68 ms: give 0.41, reach 10.43, move 1.98, fires 1.85; 1180 pieces
+C|r1|clock 1353|fed 4|objects 10454|bodies 2393 awake 0|colliders 4258|renderers 2802|wood 1180 hot 71 fires 9 burning parts 146|lights 14 with shadows 3|particle systems 51 particles 4509|machines 3|meshes 987 textures 1108 materials 362|Unity 1093 MB script 206 MB graphics 619 MB
+G|r1|seg # 639->2412|look 295->1180|stick 136->673|stick # 136->673|twig 95->443|twig # 95->443|Snow prints #,# 0->170|trees #,# 293->324|Snow prints sheet #,# 0->17|Chunk #,# 77->88
+M|r1 hull 0|clock 1370|mean 31.8|worst 56|main 29.5|render 2.9|gpu 7.2|wait 0.0|alloc 590 KB|gc 3|draws 2223|setpass 331|shadow 593|tris 6360k|08:54:19
+  fire model step 11.75 ms: give 0.68, reach 7.64, move 1.68, fires 1.75; 1181 pieces
+M|r1 hull 180|clock 1380|mean 35.0|worst 70|main 32.5|render 2.8|gpu 8.0|wait 0.0|alloc 781 KB|gc 4|draws 1395|setpass 199|shadow 564|tris 6042k|08:54:30
+  fire model step 11.83 ms: give 0.41, reach 7.77, move 1.67, fires 1.98; 1182 pieces
+M|r1 F6 0|clock 1388|mean 34.3|worst 64|main 31.8|render 2.9|gpu 7.0|wait 0.0|alloc 636 KB|gc 4|draws 2136|setpass 297|shadow 576|tris 6308k|08:54:37
+  fire model step 11.80 ms: give 0.41, reach 7.89, move 1.74, fires 1.76; 1182 pieces
+M|r1 F6 180|clock 1398|mean 36.7|worst 63|main 34.0|render 2.8|gpu 8.6|wait 0.0|alloc 840 KB|gc 4|draws 1526|setpass 248|shadow 612|tris 6151k|08:54:49
+  fire model step 16.71 ms: give 2.14, reach 7.58, move 5.26, fires 1.73; 1183 pieces
+M|r1 north 0|clock 1408|mean 33.7|worst 57|main 31.4|render 2.7|gpu 9.7|wait 0.0|alloc 854 KB|gc 5|draws 1631|setpass 209|shadow 360|tris 4631k|08:54:58
+  fire model step 11.60 ms: give 0.41, reach 7.74, move 1.69, fires 1.76; 1183 pieces
+M|r1 north 180|clock 1418|mean 34.3|worst 58|main 31.9|render 2.6|gpu 8.7|wait 0.0|alloc 767 KB|gc 4|draws 1509|setpass 193|shadow 532|tris 3729k|08:55:09
+  fire model step 14.43 ms: give 0.42, reach 9.68, move 2.25, fires 2.09; 1184 pieces
+M|r1 F3 0|clock 1428|mean 37.2|worst 63|main 35.1|render 2.9|gpu 9.0|wait 0.0|alloc 870 KB|gc 4|draws 1590|setpass 214|shadow 439|tris 5861k|08:55:20
+  fire model step 11.91 ms: give 0.67, reach 7.88, move 1.62, fires 1.73; 1184 pieces
+M|r1 F3 180|clock 1439|mean 39.5|worst 76|main 36.9|render 3.0|gpu 11.3|wait 0.0|alloc 741 KB|gc 3|draws 1780|setpass 297|shadow 502|tris 6065k|08:55:31
+  fire model step 12.19 ms: give 0.41, reach 7.85, move 1.68, fires 2.25; 1185 pieces
+M|r1 F5 0|clock 1452|mean 40.1|worst 64|main 37.6|render 3.0|gpu 10.8|wait 0.0|alloc 885 KB|gc 4|draws 1538|setpass 190|shadow 448|tris 5678k|08:55:46
+  fire model step 11.69 ms: give 0.41, reach 7.94, move 1.60, fires 1.75; 1185 pieces
+M|r1 F5 180|clock 1463|mean 40.5|worst 71|main 37.8|render 2.9|gpu 9.4|wait 0.0|alloc 799 KB|gc 4|draws 1828|setpass 310|shadow 501|tris 6327k|08:55:58
+  fire model step 12.97 ms: give 1.04, reach 8.29, move 1.80, fires 1.85; 1186 pieces
+C|r2|clock 1463|fed 10|objects 10757|bodies 2403 awake 1|colliders 4274|renderers 3079|wood 1186 hot 77 fires 9 burning parts 137|lights 14 with shadows 3|particle systems 51 particles 24704|machines 3|meshes 1260 textures 1110 materials 362|Unity 1111 MB script 191 MB graphics 628 MB
+G|r2|seg # 639->2424|look 295->1186|stick 136->679|stick # 136->679|Snow prints #,# 0->429|twig 95->443|twig # 95->443|trees #,# 293->324|Snow prints sheet #,# 0->31|Chunk #,# 77->88
