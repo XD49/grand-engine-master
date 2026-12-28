@@ -54,7 +54,19 @@ The seed turns the crash. Today that also turns the cold walk against the wind. 
 - The seed still turns everything else: which pieces, their order, the far fires, the finds.
 - One number is pinned in the sheet: the bearing of the slide line from the wind, with a small seed swing (stand-in: 15 degrees either way).
 
-**Owed before any code:** which wind side seed 1 has today, as a number. That is the night you locked, so the rule must start from it.
+**Seed 1 today, read at the start (28 Dec):**
+
+| From his place in the hull | Bearing | Against the wind |
+|---|---|---|
+| The wind blows toward | 170 degrees (about south) | |
+| The middle of the hull's opening | 90 degrees | 80 degrees off: the wind crosses the opening, it does not blow in |
+| Nearest fire, 4 m | 13 degrees | 157 off downwind: he walks into the wind |
+| Second fire, 13 m | 47 degrees | 123 off downwind: mostly into the wind |
+| Third fire, 44 m | 336 degrees | 166 off downwind: into the wind |
+
+So the night you locked has **the wind across the hull's opening and every cold walk outward into the wind**. Coming home the wind is at your back. The rule pins those: opening 80 degrees off the wind, the near fires 120 to 160 degrees off downwind.
+
+Two cautions. The opening's middle is a rough read (it is 185 degrees wide). And this is the wind at the start; if a weather front turns the wind in the night, the walk's wind side turns with it. I have not read whether it does.
 
 ## A4. How it would be made
 
@@ -119,10 +131,24 @@ Two checks stay locked in the start line: the banks still shelter the start fire
 
 Still wrong, and known:
 
-- Two twigs in the dig test never fell. Unexplained.
+- Two twigs in the dig test never fell. Unexplained. Left as it is on the old model.
+- The two sticks at a wreck floor rim wake, drop 4 to 6 cm, then rest on the rim. Left as it is.
+- One machine ran through a crate once in seven nights. Left as it is.
 - Machines reach you inside the hull, which is what you chose. But they do it by chasing straight at you over ground their own map calls closed. That is a patch; the new pieces need real openings on the map.
 - One spot in the nose hull lets a machine stand 15 cm inside the steel, on some nights.
 - Stills of a machine held at the wall could not be made in batch: away from a fire the night is near black.
+
+## A8. A bench at the wake hull
+
+No bench is laid at the start today. Coder 5 builds one there. From reading my own start code, not from a run, and without having seen the bench's code:
+
+- **The start does not know a bench is coming.** His standing spot, the hull fire, the pile and the axe are picked by trying cells. A bench placed after them can land on one of them, or in his way out.
+- **Lying sticks keep clear of a bench only if it stands before they are laid.**
+- **The machines' map is made once, when the patrol starts.** A bench placed later is not on it, so machines would walk at it and be stopped only if its solid counts as a wreck wall.
+- **The steel rule does not count a bench.** A machine could bite across it.
+- **Wood dropped on the bench:** the wood's floor read is made once at the start and would not know the bench top. I do not know how such a piece would rest.
+
+The simple way round all five: the bench's place is chosen in the same step as his spot and the hull fire, before the wood and the map.
 
 # Part B: the working record (for the Lead and the coders)
 
