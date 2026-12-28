@@ -208,3 +208,4 @@
 - [Hull texture: real aircraft detail](hull-texture-real-aircraft.md) — 28 Dec: generic tiling metal rejected; detail must fit its place on the aircraft; Nose first
 - [Landmarks built in layers](landmarks-built-in-layers.md) — 28 Dec DECIDED: crash (and later landmarks) judged in 9 layers, one at a time, each on seeds 1-3
 - [Wreck differs every seed](wreck-different-every-seed.md) — 28 Dec DECIDED: only the wake place + items beside it fixed; all else varies by seed; similar night kept by guard numbers
+- [Colour marks what he reacts with](colour-marks-what-he-reacts-with.md) — 28 Dec DECIDED: colour only on human-made things, loot, machines; nature muted; amends washed-out look

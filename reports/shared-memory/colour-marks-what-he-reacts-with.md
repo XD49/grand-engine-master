@@ -1,0 +1,17 @@
+---
+name: colour-marks-what-he-reacts-with
+description: 28 Dec DECIDED - colour only on human-made things, loot and machines; nature stays muted; amends the washed-out look
+metadata:
+  type: project
+---
+
+**28 Dec DECIDED (director, verbatim):** "agree.. we can high ligh the human made things.. loot.. machine. lets start with these first.. so we seperate nature and things we react with". Came from playtest feedback the day before: "it seem we need abit of colour in the art direction too".
+
+- Colour goes on (1) human-made things, (2) loot, (3) machines. Start with these three.
+- Nature (snow, rock, trees, ice) stays cold and muted, so colour separates what he reacts with from the land.
+- Lead's rule he agreed to: colour must mean something; at most three accents, one per group; fog, white day and night darkness unchanged.
+- Sky/dawn colour and small nature accents (ice, berries, lichen) were proposed by the Lead but NOT taken up yet ("start with these first").
+
+**Why:** the game read as all grey with only fire as colour. This AMENDS [[washed-out-look]] (9 Dec: all grey, models sit in the scene): things still sit in the scene, but reactive things now carry worn colour.
+
+**How to apply:** when ordering or judging art, check that colour is worn paint/cloth/glow that belongs to the object, never a tint; no written words ([[story-holy-foundry]]); halo ring only on machines. Loot colour ties to [[raid-fog-brute-drops]] (drops show colour + name). First step: ART-COLOUR-1, three directions on one sheet, he picks one.
