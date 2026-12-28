@@ -148,7 +148,7 @@
 - [Animation redo: Mixamo](animation-redo-mixamo.md) — 12-20 FINAL METHOD (bench verdict: loves it); fixes owed: left palm under fore-end, torso flip, real dodge, more clip sets
 - [Chrome downloads: standing OK](chrome-downloads-standing-ok.md) — Lead fetches free assets via his Chrome; 26 Dec: Lead re-signs Mixamo with Google when signed out; never types a password
 - [Selling: cuts + tax](selling-cuts-and-tax.md) — 12-20: Steam 30%, Unity no share; plan as fully taxed in Thailand; Tripo + base mesh licences unchecked
-- [First night: fire + shelter](first-night-fire-and-shelter.md) — 12-20 DECIDED: hull alone freezes, fire alone freezes, hull + fed fire survives
+- [First night: fire + shelter](first-night-fire-and-shelter.md) — 28 Dec LOCKED: fed fire carries the night; -19 walk between long-burning wreck fires = right feel, do not soften
 - [Free climb by gear](free-climb-by-gear.md) — 12-22 DECIDED: any-angle climbing unlocked by climbing gear; bare hands keep walk/hands/ledge limits
 - [Climb play verdict 12-22](climb-play-verdict-12-22.md) — low climbs too slow, crawl removed, jump on Space; 12-23: jump height kept, more air time first; shake down by 1/3
 - [Metal look = Frontier v01 pictures](military-painted-metal.md) — 12-23: target look is his Frontier v01 mood pictures (dark frosted steel, warm light); Metal Slug idea withdrawn
@@ -200,3 +200,6 @@
 - [Art session state](art-session-state.md) — 27 Dec handover: scout tower look rejected, on hold; what is delivered and what waits
 - [Camera in tight spaces](camera-tight-spaces.md) — 27 Dec DECIDED: fix it as a general rule (hull, huts, daughter interiors); CAM-TIGHT-1 at Coder 5
 - [Token save week](token-save-week.md) — 27 Dec: this week only coders + combined world; Art, Systems, LD, UI paused; office account may take heavy work
+- [Wood is physical, no snap](wood-is-physical-no-snap.md) — 28 Dec: he likes wood rolling; never add placing/snapping rules to wood without his order
+- [Liked is locked](liked-is-locked.md) — 28 Dec: 'not acceptable.. you change what I like already'; played-and-liked behaviour never changes without his words
+- [One solid shape](one-solid-shape.md) — 28 Dec DECIDED: one solid per wreck piece from the drawn model, all systems read it; fixed spawn order; start check

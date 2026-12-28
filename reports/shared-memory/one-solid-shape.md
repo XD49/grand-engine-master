@@ -1,0 +1,18 @@
+---
+name: one-solid-shape
+description: 28 Dec DECIDED - every wreck/landmark piece has ONE solid shape made from the drawn model that all systems read; fixed spawn order; start check counts mismatches
+metadata:
+  type: project
+---
+
+**28 Dec DECIDED (director, "Agree").** He asked: "is there away to make it not buggy.. i think maybe it is the medthod... can we recheck how we spawn and think of the hull and how other stuffs react to it ?" after sticks ended under the black lanes and machines walked through snow and hull.
+
+The method he agreed to:
+- One solid shape per wreck piece, made from the drawn model: what he sees is what is solid.
+- Everything reads that one shape: player body, wood, machine paths and bodies, snow, heat, roof rule, camera.
+- Fixed spawn order: land, wreck with its solid, snow and black lanes pressed onto it, wood and loot dropped onto what is really there, machines' map built last from the same solids.
+- A start check counts anything resting under a drawn face or inside a solid, as a number in the log before he plays.
+
+**Why:** each system had its own idea of where the hull is (drawn model, hand-made colliders, soot sheets with nothing under them, the machines' closed-cell map), and every bug was two of them disagreeing; patches fixed one pair at a time.
+
+**How to apply:** no more per-system hull patches. Any new landmark (daughters, towers, rebel bases) follows the same rule. It must not change anything he has played and liked ([[liked-is-locked]], [[wood-is-physical-no-snap]]). Built by Coder 3 as HULL-NIGHT-BUGS-1 on survival/sleeper-1 behind one switch.
