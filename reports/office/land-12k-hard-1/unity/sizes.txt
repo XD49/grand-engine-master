@@ -1,0 +1,52 @@
+
+land12k OFF: Unity editor (Mono, plain code) against .NET; near = 1 m grid 1024 m round the start, far = 16 m grid over the whole net, water = water level on the near grid
+  seed 1 near :  83.80 % of 1048576 points differ; largest   20.749 mm at x -82 m, z -235 m (4.67743 / 4.69818); mean 0.0302 mm; <0.1mm 835199, <1mm 43538, <1cm 1, <10cm 2, <1m 0, more 0
+  seed 1 far  :  70.61 % of 97344 points differ; largest    0.534 mm at net x 1440 m, z 3696 m (107.40148 / 107.40095); mean 0.0339 mm; <0.1mm 66607, <1mm 2124, <1cm 0, <10cm 0, <1m 0, more 0
+  seed 1 water:   2.00 % of 1048576 points differ; largest   22.406 mm at x -82 m, z -235 m (4.71500 / 4.73741); mean 0.0058 mm; <0.1mm 21007, <1mm 1, <1cm 1, <10cm 2, <1m 0, more 0
+  seed 2 near :  67.91 % of 1048576 points differ; largest   10.005 mm at x -12 m, z 466 m (-6.39425 / -6.38424); mean 0.0143 mm; <0.1mm 710576, <1mm 1503, <1cm 1, <10cm 1, <1m 0, more 0
+  seed 2 far  :  70.67 % of 97344 points differ; largest    0.324 mm at net x 2656 m, z 816 m (22.85479 / 22.85511); mean 0.0323 mm; <0.1mm 67393, <1mm 1401, <1cm 0, <10cm 0, <1m 0, more 0
+  seed 2 water:   3.01 % of 1048576 points differ; largest   20.935 mm at x -387 m, z -374 m (-31.75806 / -31.77899); mean 0.0085 mm; <0.1mm 31422, <1mm 88, <1cm 7, <10cm 2, <1m 0, more 0
+  seed 3 near :  82.94 % of 1048576 points differ; largest   22.810 mm at x 71 m, z -449 m (20.14652 / 20.12371); mean 0.0223 mm; <0.1mm 853438, <1mm 16235, <1cm 1, <10cm 2, <1m 0, more 0
+  seed 3 far  :  69.61 % of 97344 points differ; largest    0.458 mm at net x 2416 m, z 1632 m (121.37136 / 121.37182); mean 0.0332 mm; <0.1mm 66110, <1mm 1647, <1cm 0, <10cm 0, <1m 0, more 0
+  seed 3 water:   2.73 % of 1048576 points differ; largest   22.932 mm at x 71 m, z -449 m (20.23369 / 20.21076); mean 0.0067 mm; <0.1mm 28623, <1mm 23, <1cm 4, <10cm 1, <1m 0, more 0
+  seed 4 near :  76.26 % of 1048576 points differ; largest   29.137 mm at x 458 m, z -405 m (-34.83063 / -34.80149); mean 0.0131 mm; <0.1mm 797083, <1mm 2549, <1cm 1, <10cm 3, <1m 0, more 0
+  seed 4 far  :  69.61 % of 97344 points differ; largest    0.618 mm at net x 3824 m, z 1040 m (62.86555 / 62.86617); mean 0.0330 mm; <0.1mm 66255, <1mm 1505, <1cm 0, <10cm 0, <1m 0, more 0
+  seed 4 water:   4.76 % of 1048576 points differ; largest 999996249.095 mm at x -328 m, z 248 m (-3.75090 / -1000000.00000); mean 40048.2191 mm; <0.1mm 49735, <1mm 188, <1cm 10, <10cm 4, <1m 0, more 2
+  seed 5 near :  74.71 % of 1048576 points differ; largest   19.021 mm at x -151 m, z -2 m (-4.96997 / -4.98899); mean 0.0128 mm; <0.1mm 782978, <1mm 406, <1cm 0, <10cm 1, <1m 0, more 0
+  seed 5 far  :  70.20 % of 97344 points differ; largest    2.136 mm at net x 1424 m, z 672 m (-25.63337 / -25.63551); mean 0.0326 mm; <0.1mm 66737, <1mm 1590, <1cm 5, <10cm 0, <1m 0, more 0
+  seed 5 water:   2.47 % of 1048576 points differ; largest    4.068 mm at x -309 m, z 213 m (8.25938 / 8.26345); mean 0.0049 mm; <0.1mm 25884, <1mm 6, <1cm 7, <10cm 0, <1m 0, more 0
+  seed 6 near :  88.16 % of 1048576 points differ; largest   24.952 mm at x -224 m, z 405 m (-11.63229 / -11.60734); mean 0.0315 mm; <0.1mm 893379, <1mm 30919, <1cm 73, <10cm 2, <1m 0, more 0
+  seed 6 far  :  70.00 % of 97344 points differ; largest    3.975 mm at net x 2208 m, z 3728 m (-11.91443 / -11.91046); mean 0.0319 mm; <0.1mm 66660, <1mm 1472, <1cm 4, <10cm 0, <1m 0, more 0
+  seed 6 water:   3.12 % of 1048576 points differ; largest   20.104 mm at x -224 m, z 405 m (-10.89498 / -10.87487); mean 0.0056 mm; <0.1mm 32694, <1mm 2, <1cm 2, <10cm 1, <1m 0, more 0
+  seed 7 near :  77.19 % of 1048576 points differ; largest   12.846 mm at x 41 m, z -299 m (-19.22509 / -19.21224); mean 0.0099 mm; <0.1mm 809321, <1mm 30, <1cm 1, <10cm 1, <1m 0, more 0
+  seed 7 far  :  70.87 % of 97344 points differ; largest    1.974 mm at net x 2784 m, z 496 m (-24.08459 / -24.08261); mean 0.0314 mm; <0.1mm 67616, <1mm 1365, <1cm 5, <10cm 0, <1m 0, more 0
+  seed 7 water:   2.59 % of 1048576 points differ; largest 999999917.654 mm at x 26 m, z 478 m (-0.08235 / -1000000.00000); mean 36884.0376 mm; <0.1mm 27065, <1mm 44, <1cm 2, <10cm 0, <1m 0, more 1
+  seed 8 near :  68.65 % of 1048576 points differ; largest    0.534 mm at x 511 m, z 114 m (89.07317 / 89.07264); mean 0.0189 mm; <0.1mm 716075, <1mm 3763, <1cm 0, <10cm 0, <1m 0, more 0
+  seed 8 far  :  71.09 % of 97344 points differ; largest    0.473 mm at net x 2336 m, z 1168 m (79.67731 / 79.67683); mean 0.0323 mm; <0.1mm 67682, <1mm 1524, <1cm 0, <10cm 0, <1m 0, more 0
+  seed 8 water:   1.68 % of 1048576 points differ; largest    0.162 mm at x -459 m, z 215 m (28.83660 / 28.83644); mean 0.0036 mm; <0.1mm 17639, <1mm 2, <1cm 0, <10cm 0, <1m 0, more 0
+
+land12k ON: Unity editor (Mono, plain code) against .NET; near = 1 m grid 1024 m round the start, far = 16 m grid over the whole net, water = water level on the near grid
+  seed 1 near :  20.91 % of 1048576 points differ; largest    1.499 mm at x 153 m, z 101 m (63.67286 / 63.67136); mean 0.0243 mm; <0.1mm 208167, <1mm 11039, <1cm 14, <10cm 0, <1m 0, more 0
+  seed 1 far  :   1.96 % of 562500 points differ; largest   45.151 mm at net x 5712 m, z 4976 m (230.00430 / 230.04945); mean 0.0358 mm; <0.1mm 10391, <1mm 597, <1cm 18, <10cm 1, <1m 0, more 0
+  seed 1 water:   0.44 % of 1048576 points differ; largest    3.323 mm at x 459 m, z 234 m (46.74455 / 46.74788); mean 0.0120 mm; <0.1mm 4615, <1mm 15, <1cm 1, <10cm 0, <1m 0, more 0
+  seed 2 near :  33.85 % of 1048576 points differ; largest   50.961 mm at x -46 m, z -404 m (39.16382 / 39.11286); mean 0.0388 mm; <0.1mm 333337, <1mm 20229, <1cm 1388, <10cm 3, <1m 0, more 0
+  seed 2 far  :   2.29 % of 562500 points differ; largest    3.819 mm at net x 7136 m, z 4704 m (42.93284 / 42.93666); mean 0.0408 mm; <0.1mm 11907, <1mm 953, <1cm 33, <10cm 0, <1m 0, more 0
+  seed 2 water:   1.47 % of 1048576 points differ; largest    4.032 mm at x -17 m, z -398 m (39.88237 / 39.87834); mean 0.0128 mm; <0.1mm 15194, <1mm 203, <1cm 3, <10cm 0, <1m 0, more 0
+  seed 3 near :  20.08 % of 1048576 points differ; largest    1.358 mm at x 172 m, z 398 m (59.66766 / 59.66902); mean 0.0151 mm; <0.1mm 207680, <1mm 2915, <1cm 1, <10cm 0, <1m 0, more 0
+  seed 3 far  :   1.70 % of 562500 points differ; largest    6.992 mm at net x 6608 m, z 3248 m (29.05766 / 29.05067); mean 0.0201 mm; <0.1mm 9370, <1mm 197, <1cm 8, <10cm 0, <1m 0, more 0
+  seed 3 water:   0.22 % of 1048576 points differ; largest    0.580 mm at x 124 m, z 329 m (59.08477 / 59.08535); mean 0.0060 mm; <0.1mm 2301, <1mm 6, <1cm 0, <10cm 0, <1m 0, more 0
+  seed 4 near :  17.35 % of 1048576 points differ; largest    0.885 mm at x -33 m, z -381 m (44.73992 / 44.74080); mean 0.0166 mm; <0.1mm 178518, <1mm 3359, <1cm 0, <10cm 0, <1m 0, more 0
+  seed 4 far  :   1.90 % of 562500 points differ; largest    1.236 mm at net x 7392 m, z 5936 m (146.06740 / 146.06616); mean 0.0235 mm; <0.1mm 10306, <1mm 360, <1cm 9, <10cm 0, <1m 0, more 0
+  seed 4 water:   0.54 % of 1048576 points differ; largest    0.530 mm at x -33 m, z -381 m (45.40057 / 45.40110); mean 0.0064 mm; <0.1mm 5648, <1mm 4, <1cm 0, <10cm 0, <1m 0, more 0
+  seed 5 near :  20.88 % of 1048576 points differ; largest    1.328 mm at x 507 m, z -15 m (48.01358 / 48.01491); mean 0.0310 mm; <0.1mm 203242, <1mm 15687, <1cm 2, <10cm 0, <1m 0, more 0
+  seed 5 far  :   1.79 % of 562500 points differ; largest    1.419 mm at net x 5408 m, z 6128 m (113.22490 / 113.22348); mean 0.0221 mm; <0.1mm 9725, <1mm 324, <1cm 3, <10cm 0, <1m 0, more 0
+  seed 5 water:   0.91 % of 1048576 points differ; largest 1000050450.745 mm at x 113 m, z 131 m (50.45074 / -1000000.00000); mean 104596.8639 mm; <0.1mm 9512, <1mm 44, <1cm 3, <10cm 1, <1m 0, more 1
+  seed 6 near :  23.43 % of 1048576 points differ; largest    3.220 mm at x -316 m, z 160 m (55.35359 / 55.35681); mean 0.0159 mm; <0.1mm 241383, <1mm 4250, <1cm 2, <10cm 0, <1m 0, more 0
+  seed 6 far  :   1.75 % of 562500 points differ; largest    4.547 mm at net x 6704 m, z 6208 m (272.15836 / 272.15381); mean 0.0249 mm; <0.1mm 9480, <1mm 362, <1cm 7, <10cm 0, <1m 0, more 0
+  seed 6 water:   0.40 % of 1048576 points differ; largest 1000057353.203 mm at x -396 m, z 197 m (-1000000.00000 / 57.35320); mean 236868.1676 mm; <0.1mm 4145, <1mm 75, <1cm 1, <10cm 0, <1m 0, more 1
+  seed 7 near :  18.09 % of 1048576 points differ; largest    8.770 mm at x -306 m, z 206 m (47.03321 / 47.04198); mean 0.0185 mm; <0.1mm 185649, <1mm 4009, <1cm 2, <10cm 0, <1m 0, more 0
+  seed 7 far  :   2.04 % of 562500 points differ; largest    6.561 mm at net x 5936 m, z 6768 m (302.96396 / 302.95740); mean 0.0239 mm; <0.1mm 11064, <1mm 386, <1cm 3, <10cm 0, <1m 0, more 0
+  seed 7 water:   0.62 % of 1048576 points differ; largest   11.623 mm at x -306 m, z 206 m (47.31937 / 47.33099); mean 0.0093 mm; <0.1mm 6550, <1mm 0, <1cm 0, <10cm 1, <1m 0, more 0
+  seed 8 near :  17.97 % of 1048576 points differ; largest    1.114 mm at x 506 m, z 118 m (94.04656 / 94.04768); mean 0.0226 mm; <0.1mm 179989, <1mm 8403, <1cm 25, <10cm 0, <1m 0, more 0
+  seed 8 far  :   2.10 % of 562500 points differ; largest    1.434 mm at net x 8256 m, z 8432 m (152.69583 / 152.69727); mean 0.0252 mm; <0.1mm 11374, <1mm 459, <1cm 4, <10cm 0, <1m 0, more 0
+  seed 8 water:   0.28 % of 1048576 points differ; largest    0.076 mm at x 346 m, z -321 m (48.74427 / 48.74435); mean 0.0061 mm; <0.1mm 2947, <1mm 0, <1cm 0, <10cm 0, <1m 0, more 0

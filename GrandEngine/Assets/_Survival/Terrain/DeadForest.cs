@@ -1,3 +1,4 @@
+#if !LAND_STRICT // LAND-12K-HARD-1: the land code as played. With LAND_STRICT defined, DeadForest.Strict.cs (made from this file by tools/land-strict) is compiled in its place.
 using System;
 using System.Collections.Generic;
 using GE.Survival.World;
@@ -111,3 +112,4 @@ namespace GE.Survival.Terrain
         public string Summary() => $"dead forest seed {Seed}: middle {Centre.x:0},{Centre.y:0}, {2f * RadiusM:0} m across, {(Centre - Start).magnitude:0} m from the start; {100f * DryShare:0} % of it can carry trees";
     }
 }
+#endif

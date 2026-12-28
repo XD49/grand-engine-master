@@ -1,3 +1,4 @@
+#if !LAND_STRICT // LAND-12K-HARD-1: the land code as played. With LAND_STRICT defined, ValleyMapNet.Strict.cs (made from this file by tools/land-strict) is compiled in its place.
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GE.Survival.Core;
@@ -1036,3 +1037,4 @@ namespace GE.Survival.Terrain
         }
     }
 }
+#endif

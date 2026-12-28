@@ -1,3 +1,4 @@
+#if !LAND_STRICT // LAND-12K-HARD-1: the land code as played. With LAND_STRICT defined, LandStamps.Strict.cs (made from this file by tools/land-strict) is compiled in its place.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -100,3 +101,4 @@ namespace GE.Survival.Terrain
         }
     }
 }
+#endif

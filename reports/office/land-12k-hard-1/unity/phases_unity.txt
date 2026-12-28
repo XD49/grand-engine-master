@@ -1,0 +1,42 @@
+stage (ms, main thread wall time)                            s_today       s_today_b  s_today_mended           s_12k         s_12k_b    s_12k_mended
+net: massif form                                                   1               1               1             478             487             462
+net: 40 cutting steps                                            890            1169            1169            5215            4993            4772
+net: route + sink to flat                                         17              20              20             224             218             221
+net: graph                                                        30              28              32              73              70              72
+net: glacier                                                     593             585             619            2194            2144            2183
+net: soften + form keep                                           20              20              20             191             176             178
+net: fill form hollows + route                                    15              14              15             214             202             209
+net: lakes + graph                                                22              18              21              78              69              73
+net: find start                                                   27              29              31             947             913             919
+map: fill net lakes, frame                                         0               0               0               0               0               0
+map: 1 lines resampled                                             5               5               8              24              24              26
+map: 2 line order, channels                                        5               6               6              17              15              17
+map: 3 pond place                                                  0               0               0               1               1               1
+map: 4 meander                                                    14              13              20              52              51              66
+net: setup (edge, trunk, jitter, uplift noise)                    55              71              70             813             849             733
+map: cross cuts                                                   44              41              47             497             478             504
+map: (before carve grids)                                        326             293             400            1114            1114            1463
+map: carve grid 1 (net heights)                                    8              14              17              52              52              37
+map: 5 lines in map, carve grids                                 184             203             249             323             301             347
+map: 7 spawn, carve grids rest                                    23              11              13              88              89             127
+map: common setup                                                  1               1               1               1               1               1
+map: height grid 4 m (all cores)                                 785             615             871            2486            2477            3823
+map: shelter grid + sort                                          46              55              51             114             109             148
+one: TerrainGen rest                                              18              18              24              55              51              62
+one: forest                                                        0               0               0               0               0               0
+one: landmark stamps                                               1               1               1               1               1               1
+one: ground window (0.5 m points)                                702             683             843             541             523             751
+one: window shift, kept copy                                    1137            1082            1508               0               0               0
+one: near ground chunks                                          255             237             233             225             225             228
+one: far land                                                    735             735             981             878             860            1234
+one: ring skirts                                                   1               0               0               0               0               0
+one: water sheets                                               1585            1510            1780            8606            8793           11873
+one: thin ice                                                      2               1               2               1               2               1
+one: place him, rest                                               1               1               1               1               1               1
+all marks                                                       7548            7481            9056           25503           25290           30536
+start_plain/start_today_seed1.txt: rebuild ends 7.8 s after the press; BLACK 23.4 s from the press; the net 1.7 s, the land and its first window 5.0 s, near ground 0.3 s, far land 0.7 s; memory 196 MB managed, 771 MB in a; LayCrash 1695 ms, LayPlugs 4325 ms, lift work 2393 ms
+start_plain_b/start_today_seed1.txt: rebuild ends 7.7 s after the press; BLACK 21.3 s from the press; the net 2.0 s, the land and its first window 5.0 s, near ground 0.2 s, far land 0.7 s; memory 187 MB managed, 755 MB in a; LayCrash 1371 ms, LayPlugs 4003 ms, lift work 2236 ms
+start_mended/start_today_seed1.txt: rebuild ends 9.3 s after the press; BLACK 24.8 s from the press; the net 2.0 s, the land and its first window 6.1 s, near ground 0.2 s, far land 1.0 s; memory 189 MB managed, 755 MB in a; LayCrash 1407 ms, LayPlugs 4705 ms, lift work 2618 ms
+start_plain/start_12km_seed1.txt: rebuild ends 25.8 s after the press; BLACK 42.8 s from the press; the net 10.4 s, the land and its first window 15.8 s, near ground 0.2 s, far land 0.9 s; memory 375 MB managed, 808 MB in; LayCrash 1357 ms, LayPlugs 3672 ms, lift work 2588 ms
+start_plain_b/start_12km_seed1.txt: rebuild ends 25.5 s after the press; BLACK 42.3 s from the press; the net 10.1 s, the land and its first window 15.4 s, near ground 0.2 s, far land 0.9 s; memory 382 MB managed, 765 MB in; LayCrash 1364 ms, LayPlugs 3434 ms, lift work 2344 ms
+start_mended/start_12km_seed1.txt: rebuild ends 30.7 s after the press; BLACK 49.8 s from the press; the net 9.8 s, the land and its first window 17.2 s, near ground 0.2 s, far land 1.2 s; memory 368 MB managed, 767 MB in ; LayCrash 1394 ms, LayPlugs 3800 ms, lift work 2579 ms

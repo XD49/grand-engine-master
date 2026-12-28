@@ -1,0 +1,1 @@
+static class Prog2 { public static void Switch(GE.Survival.Terrain.ValleyShape v, bool on) { v.land12k = on; } public static float OriginX(GE.Survival.Terrain.ValleyMap m) => m.SpawnM.x; public static float OriginZ(GE.Survival.Terrain.ValleyMap m) => m.SpawnM.y; }

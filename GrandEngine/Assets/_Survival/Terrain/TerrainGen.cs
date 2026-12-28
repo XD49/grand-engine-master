@@ -1,3 +1,4 @@
+#if !LAND_STRICT // LAND-12K-HARD-1: the land code as played. With LAND_STRICT defined, TerrainGen.Strict.cs (made from this file by tools/land-strict) is compiled in its place.
 using System.Threading.Tasks;
 using GE.Survival.Core;
 using GE.Survival.World;
@@ -388,3 +389,4 @@ namespace GE.Survival.Terrain
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if !LAND_STRICT // LAND-12K-HARD-1: the land code as played. With LAND_STRICT defined, Noise.Strict.cs (made from this file by tools/land-strict) is compiled in its place.
 namespace GE.Survival.World
 {
     // Seeded noise of our own: integer hashes and gradient noise in plain C# (no engine calls), so it runs on worker threads
@@ -50,3 +51,4 @@ namespace GE.Survival.World
         public static int FloorDiv(int a, int b) { int q = a / b; return (a % b != 0 && ((a < 0) != (b < 0))) ? q - 1 : q; }
     }
 }
+#endif
