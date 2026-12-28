@@ -21,6 +21,27 @@ The Nose, Mid and Tail each have their own skin. The engine, hull slice, propell
 - Beams, torn strips and trims share small strips of the picture, so their detail repeats.
 - Rivets are about one pixel wide. They vanish beyond a few metres.
 
+## Painted marks, 28 Dec
+The director's colour choice: worn yellow warning marks lead, and red unit marks are fewer.
+
+Weak points of the marks:
+- The Tail still has more red than yellow. Its burnt front end and way in lost most of their yellow bars to soot.
+- The wing end shows almost no marks in the pictures. Snow covers the top, and scrapes and scorch cover the underside.
+- Inside, the marks are dim. By the fire the yellow turns the same brown as the walls, so it reads mostly on the crates and near the door.
+- Seen from 20 m, only the hull bands, the arrows and the big side doors read. The small hatch rims do not.
+- The scrapes cut some side-door frames in half.
+
+What was painted:
+- Yellow and black slanted bars: the band round the Nose and the Mid, side-door frames, roof hatches, walkway ends, many hatch rims, the step plates, floor edges, the big crates' lids, the engine's front, the wing and fin moving edges.
+- Red: the nose ring, the band round the Tail, the hull slice and the fin, some hatch rims, stencil arrows, a stripe on the small crates, a few inside frames.
+- No hatch carries both. There are no letters, numbers or words.
+- The marks lie under the frost, rust, soot and scrapes.
+- Counted on the four colour pictures, yellow with its black bars is about 65 percent of the new paint and red about 35 percent. This is an estimate from the changed pixels. Counting only the yellow half of the bars, yellow and red are near equal (about 67,000 and 53,000 pixels).
+
+What changed for the coder:
+- Only the four colour maps: `Nose_colour`, `Mid_colour`, `Tail_colour`, `Small_colour`.
+- The normal and mask maps are the same, pixel for pixel. The layout and the FBX files did not change.
+
 ## What changed since the approved Nose
 - The inside of the Nose is the same, pixel for pixel, except where a face uses the outside skin.
 - Outside, all three hulls have stronger scrapes on the slide side, and wider soot and scorch at the torn edges. This was the Lead's note.
@@ -40,7 +61,7 @@ The Nose, Mid and Tail each have their own skin. The engine, hull slice, propell
 - Engine: long opening covers, half-open cooling gills, two breathing pipes a side with smoke behind them, a burnt back end.
 - Hull slice: the same frames, windows, blankets and floor as the hulls.
 - Propeller: bare worn front edges, a rubber boot at the root, a dull yellow tip.
-- Fin: rudder on hinges, the hull's pale band and red line, scrapes and scorch at the broken foot.
+- Fin: rudder on hinges, a red band, scrapes and scorch at the broken foot.
 - Wing end: covers and hinges on top, long scrapes at the tip underneath.
 - No words, letters or numbers anywhere.
 
