@@ -1,9 +1,9 @@
-# blender -b --factory-startup -P render.py -- <out> [final] [look]     the Nose in its own skin, v01's scene and cameras. Blender, not the game
+# blender -b --factory-startup -P render.py -- <out> <Hauler_X> <day|night>:<view> ...     a hull in its own skin, v01's scene and cameras. Blender, not the game
 import sys, os; HV = os.path.dirname(os.path.abspath(__file__)); exec(open(HV+"/../v01/render.py", encoding="utf8").read().split('if __name__ == "__main__":')[0].replace("os.path.abspath(__file__)", "HV+'/../v01/render.py'").replace("HV = ", "V1 = ").replace("[HV, HV+", "[V1, V1+").replace("load(HV+", "load(V1+").replace("D_ = HV+", "D_ = V1+"))
-sys.path.insert(0, HV); import skin
+sys.path.insert(0, HV); import skin; WHO = A[1]; TX = WHO[7:]
 def skinmat():
     m = bpy.data.materials.new("NoseSkin"); m.use_nodes = True; m.use_backface_culling = True; t = m.node_tree; N, K = t.nodes.new, t.links.new; b = t.nodes["Principled BSDF"]; u = N("ShaderNodeUVMap"); u.uv_map = "skin"
-    def im(n, c): i = N("ShaderNodeTexImage"); i.image = bpy.data.images.load(f"{HV}/tex/Nose_{n}.png"); i.image.colorspace_settings.name = c; i.image.alpha_mode = "CHANNEL_PACKED"; K(u.outputs[0], i.inputs[0]); return i
+    def im(n, c): i = N("ShaderNodeTexImage"); i.image = bpy.data.images.load(f"{HV}/tex/{TX}_{n}.png"); i.image.colorspace_settings.name = c; i.image.alpha_mode = "CHANNEL_PACKED"; K(u.outputs[0], i.inputs[0]); return i
     c, n, k = im("colour", "sRGB"), im("normal", "Non-Color"), im("mask", "Non-Color"); nm = N("ShaderNodeNormalMap"); nm.uv_map = "skin"; K(n.outputs[0], nm.inputs["Color"]); K(nm.outputs[0], b.inputs["Normal"]); s = N("ShaderNodeSeparateColor"); K(k.outputs[0], s.inputs[0]); K(c.outputs[0], b.inputs["Base Color"])
     r = N("ShaderNodeMath"); r.operation = "SUBTRACT"; r.inputs[0].default_value = 1; K(k.outputs[1], r.inputs[1]); K(r.outputs[0], b.inputs["Roughness"]); K(s.outputs[0], b.inputs["Metallic"])
     # weather snow, as the game lays it: on what looks up, thicker behind the ledges, only where the mask lets it
@@ -15,16 +15,14 @@ def skinmat():
         if nme == "Base Color": x.data_type = "RGBA"; i = (0, 6, 7, 2)
         K(w.outputs[0], x.inputs[0]); K(l, x.inputs[i[1]]); x.inputs[i[2]].default_value = v; K(x.outputs[i[3]], b.inputs[nme])
     fog(m, b); return m
-SK = skinmat(); S0, _ = skin.build()
+SK = skinmat(); S0, _ = skin.build(WHO)
 def put_nose():
-    clear(); o = pieces.drawn("Hauler_Nose", MT, sc.collection.objects.link); me = o.data; assert len(me.polygons) == len(S0.F) and all(tuple(p.vertices) == tuple(f) for p, f in zip(me.polygons, S0.F)); me.materials.clear(); me.materials.append(SK); me.polygons.foreach_set("material_index", [0]*len(me.polygons)); u = me.uv_layers.new(name="skin"); u.data.foreach_set("uv", [c for f in S0.auv for p in f for c in p]); OBJ.append(o)
-    s, i = pieces.make("Hauler_Nose"); h = i["h"]; snow((h.rows[h.in0]-i["cx"], h.rows[h.in1]-i["cx"], 2.85), [(a-i["cx"], b-i["cx"], y) for a, b, y in i["gaps"]]); bpy.context.view_layer.update(); return i
-J = A[1:]; T_ = ("day", "night"); EX = {"in_fwd": ((3.2, 1.2, 1.8), (-4.0, -.2, 1.7), 72), "far": ((-8.5, 10.5, 2.4), (0, 0, 2.3), 62), "front": ((-13., -8.0, 2.2), (-1, 0, 2.2), 58), "close": ((2.0, -6.4, 1.9), (1.2, -2, 2.1), 62)}
-for t in T_:
-    if not [q for q in J if q.startswith(t) or q == t]: continue
-    i = put_nose(); f = (i["fire"][0]-i["cx"], i["fire"][1]); flames(*f); man(4.4, -4.2, -.6); man(2.2, -.3, .5, DECK); air(t, f)
-    for q in [q.split(":")[1] for q in J if q.startswith(t+":")]:
-        if q == "outside": look((7.5, -10.2, 2.3), (.2, .2, 2.3), 62)
-        elif q == "inside": look((6.0, -1.5, 1.8), (1.2, .7, 1.75), 78)
-        else: look(*EX[q])
-        shoot(f"Skin_{t}_{q}")
+    clear(); o = pieces.drawn(WHO, MT, sc.collection.objects.link); me = o.data; assert len(me.polygons) == len(S0.F) and all(tuple(p.vertices) == tuple(f) for p, f in zip(me.polygons, S0.F)); me.materials.clear(); me.materials.append(SK); me.polygons.foreach_set("material_index", [0]*len(me.polygons)); u = me.uv_layers.new(name="skin"); u.data.foreach_set("uv", [c for f in S0.auv for p in f for c in p]); OBJ.append(o)
+    s, i = pieces.make(WHO); h = i["h"]; snow((h.rows[h.in0]-i["cx"], h.rows[h.in1]-i["cx"], 2.85), [(a-i["cx"], b-i["cx"], y) for a, b, y in i["gaps"]]); bpy.context.view_layer.update(); return i
+VIEW = {"Hauler_Nose": (((7.5, -10.2, 2.3), (.2, .2, 2.3)), ((6.0, -1.5, 1.8), (1.2, .7, 1.75)), (4.4, -4.2, -.6), (2.2, -.3, .5)), "Hauler_Mid": (((-9.5, 14.5, 2.6), (-.6, .5, 2.4)), ((.2, -1.2, 1.8), (8.6, .5, 1.6)), (-3.4, 4.6, 2.6), (4.3, 1.4, -1.6)), "Hauler_Tail": (((-10.5, -8.2, 2.5), (.2, .1, 2.6)), ((-3.9, -.6, 1.8), (3.0, .2, 1.75)), (-6.3, -2.4, -1.), (1.9, 1.0, 2.4))}[WHO]          # v01's own cameras
+J = A[2:]; EX = {"in_fwd": ((3.2, 1.2, 1.8), (-4.0, -.2, 1.7), 72), "in_fire": ((-3.0, 1.2, 1.8), (4.5, -.3, 1.7), 72), "far": ((-8.5, 10.5, 2.4), (0, 0, 2.3), 62), "front": ((-13., -8.0, 2.2), (-1, 0, 2.2), 58), "slide": ((3., -20., 2.2), (0, 0, 2.2), 58), "far20": ((13., -16., 2.0), (0, 0, 2.2), 50), "back": ((14., -8., 2.4), (0, 0, 2.4), 58), "back2": ((14., 8., 2.4), (0, 0, 2.4), 58), "top": ((-9., -10., 8.5), (0, 0, 3.), 62)}
+for t in ("day", "night"):
+    V_ = [q.split(":")[1] for q in J if q.startswith(t+":")]
+    if not V_: continue
+    i = put_nose(); f = (i["fire"][0]-i["cx"], i["fire"][1]); (oc, oa), (ic, ia), mo, mi = VIEW; flames(*f); man(*mo[:2], mo[2]); man(mi[0], mi[1], mi[2], DECK); air(t, f)
+    for q in V_: look(*((oc, oa, 62) if q == "outside" else (ic, ia, 78) if q == "inside" else EX[q])); shoot(f"{TX}_{t}_{q}")

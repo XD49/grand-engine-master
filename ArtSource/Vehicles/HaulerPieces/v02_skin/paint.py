@@ -1,7 +1,7 @@
 # ART-HAULER-TEX-1: paints the Nose's skin from nose.json. python paint.py     -> tex/Nose_colour, _normal, _mask (R metal, G ledge, B may hold snow, A smoothness: the game's own order)
 # Every mark sits where the aircraft has it: seams on the frames, rivets on the seams, streaks from the drains, scrapes on the slide side. No words, no numbers.
-import json, os, math, numpy as np; from PIL import Image; from scipy.ndimage import gaussian_filter as G, distance_transform_edt as EDT, map_coordinates, zoom
-HV = os.path.dirname(os.path.abspath(__file__)); J = json.load(open(HV+"/nose.json")); SS = 2; D = 64*SS; PH = HV+"/../../../_PhotoSource/ambientCG/"; A = J["area"]; PER = J["per"]; COL = J["cols"]
+import json, os, sys, math, numpy as np; from PIL import Image; from scipy.ndimage import gaussian_filter as G, distance_transform_edt as EDT, map_coordinates, zoom
+HV = os.path.dirname(os.path.abspath(__file__)); WHO = (sys.argv[1:] or ["nose"])[0]; J = json.load(open(f"{HV}/{WHO if WHO in ('nose', 'mid', 'tail') else 'nose'}.json")); SS = 2; D = 64*SS; PH = HV+"/../../../_PhotoSource/ambientCG/"; A = J["area"]; PER = J["per"]; COL = J["cols"]
 rng = np.random.default_rng(7); c3 = lambda *v: np.array(v, np.float32)
 photo = lambda n, k="Color": np.asarray(Image.open(f"{PH}{n}/{n}_1K-JPG_{k}.jpg").convert("L"), np.float32)/255
 P38, P46, P41, P63 = photo("Metal038"), photo("Metal046B"), photo("Metal041B"), photo("Metal063"); [q.__isub__(q.mean()) for q in (P38, P46, P41, P63)]; P38 /= P38.std(); P46 /= P46.std(); P41 /= P41.std(); P63 /= P63.std()
@@ -89,13 +89,39 @@ def points(U, V, d=0.):
     return P, NZ, NY
 def torn(s):
     """metres from the torn outline, inside the steel"""
-    from PIL import ImageDraw; im = Image.new("L", (s.w, s.h)); d = ImageDraw.Draw(im); [d.polygon([((u-s.u0)*s.d, (v-s.v0)*s.d) for u, v in c], fill=255, outline=255) for c in J["cells"]]; a = np.asarray(im) > 0; p = np.pad(a, 1, mode="edge"); return EDT(p)[1:-1, 1:-1].astype(np.float32)/s.d, a
+    from PIL import ImageDraw; im = Image.new("L", (s.w, s.h)); d = ImageDraw.Draw(im); [d.polygon([((u-s.u0)*s.d, (v-s.v0)*s.d) for u, v in c], fill=255, outline=255) for c in J["cells"]]; a = np.array(im) > 0; e = int((PER[-1]-s.v0)*s.d)-2; a[e:] = a[e] if e < s.h else a[-1]; p = np.pad(a, 1, mode="edge"); return EDT(p)[1:-1, 1:-1].astype(np.float32)/s.d, a
 c = lambda q: float(np.interp(q, COL, PER))
-FR = [1.3, 1.85, 2.4, 2.9, 3.38, 3.9, 4.4, 4.9, 5.45, 6.0, 6.63, 7.2, 7.8, 8.35, 8.98, 9.5, 10.05, 10.6, 11.2, 11.75, 12.3, 12.85]          # the aircraft's frames: outside rivets and inside ribs both sit on them
+# what belongs to which hull. FR = its frames: outside rivets and inside ribs both sit on them. BIG = the main joints. Places are (x, metres round)
+KN = dict(FR=[1.3, 1.85, 2.4, 2.9, 3.38, 3.9, 4.4, 4.9, 5.45, 6.0, 6.63, 7.2, 7.8, 8.35, 8.98, 9.5, 10.05, 10.6, 11.2, 11.75, 12.3, 12.85], BIG=[0, 1.3, 3.38, 4.9, 6.63, 8.98, 11.2, 13.9], pale=(5.55, 6.15), walk=(7.0, 13.9), rib0=1.4, ends=(1.35, 13.9), thin=(6.6, 11.2), wind=1, slide=0,
+          doors=((3.55, 4.35, 5.4, 5.95, 2), (5.0, 5.42, 6.5, 6.95, 1), (3.6, 4.6, 16.2, 16.75, 2), (4.98, 5.45, 17.0, 17.4, 1), (2.45, 3.1, 6.3, 6.75, 1), (2.5, 3.15, 16.4, 16.85, 1), (12.0, 12.7, 5.9, 6.5, 1), (8.4, 8.8, 5.4, 5.75, 0), (5.1, 6.3, 1., 2.3, 2), (8.5, 8.85, 17.0, 17.35, 1), (4.2, 4.75, 12.2, 12.8, 1)), roof=((9.5, 10.7, 12.0, 13.0),),
+          caps=((4.62, 6.6), (4.62, 6.95), (6.95, 6.0), (6.4, 16.3), (8.6, 16.45), (3.2, 15.6), (11.55, 6.8), (2.2, 5.7), (8.62, 7.9)), ports=((4.0, 7.4), (4.0, 15.7)), lamps=((7.3, 8.02), (7.3, 15.0), (10.9, 8.0)), leaks=((4.3, 5.95), (8.6, 5.4), (11.4, 5.3), (8.2, 17.6), (4.5, 16.75), (5.3, 17.4)), oil=((5.2, 2.0, 3.0), (7.0, 1.2, 3.5), (8.9, 3.6, 2.5), (6.9, 5.15, 2.4), (7.6, 17.7, 3.)),
+          buck=((8.7, 16.6, .45, .9, .8, 2.6), (12.3, 6.6, .5, .9, -.8, 2.6), (5.6, 5.2, .8, .4, .9, 2.2), (12.2, 10.5, .5, .8, .6, 2.)), rub=lambda s, P, NY: np.clip(1.15-.03*s.U, 0, 1), burn=lambda s: SM(s.U, 6.6, 8.2),
+          boxes=((7.2, 2.0, 1), (9.5, 1.9, 1), (7.8, 2.0, -1), (5.45, 1.95, 1), (5.45, 1.95, -1)), hold=(6.8, 13), open=lambda x: SM(x, 8.0, 13.5), fx=[3.4, 6.7, 9.2, 11.6], fs=(3.4, 6.75, 9.2, 11.6), rings=(7.5, 13), line0=6.9, foil=((8.3, -1.6, .45), (9.6, 1.7, .35), (4.4, .6, .4), (11.7, .3, .5)), drift=lambda u, v: SM(u, 10.2, 13.0)*.75+SM(-v, .9, 2.45)*SM(u, 8.8, 9.6)*.85+SM(abs(v), 1.9, 2.5)*.35, beams=(), nets=(), door=(-.62, 1.10))
+KM = dict(KN, FR=[.6, 1.1, 1.6, 2.1, 2.6, 3.0, 3.4, 3.9, 4.4, 4.9, 5.4, 5.87, 6.35, 6.9, 7.35, 7.8, 8.25, 8.7, 9.1, 9.6, 10.1, 10.6, 11.1, 11.6, 12.05, 12.5, 12.95, 13.4, 13.9, 14.4, 14.9, 15.4, 15.9, 16.4, 16.9, 17.4, 17.95, 18.5, 19.0, 19.4], BIG=[.05, 1.1, 3.4, 6.35, 9.1, 12.05, 15.4, 19.0, 19.55], pale=(16.12, 16.88), walk=(1.5, 5.6), rib0=.1, ends=(.1, 19.5), thin=(0., 17.9), wind=-1, slide=1,
+          doors=((2.2, 2.9, 5.5, 6.05, 1), (4.6, 5.3, 5.3, 6.0, 2), (15.0, 15.35, 5.6, 6.0, 1), (17.3, 18.2, 5.3, 6.0, 2), (12.2, 12.9, 8.35, 9.0, 1), (5.45, 6.2, 8.5, 9.4, 2), (2.0, 2.8, 16.6, 17.2, 1), (6.6, 7.2, 14.3, 15.0, 1), (10.2, 10.9, 14.3, 15.0, 1), (5.5, 6.2, 13.6, 14.5, 2), (12.2, 13.0, 13.8, 14.5, 2), (16.95, 17.35, 16.9, 17.3, 1), (15.55, 16.0, 14.9, 15.5, 1)), roof=((3.9, 5.1, 10.9, 12.1), (13.2, 14.4, 12.2, 13.2)),
+          caps=((5.9, 8.0), (5.9, 8.35), (12.5, 7.95), (12.5, 8.3), (6.0, 15.2), (12.6, 15.1), (3.7, 6.7), (15.1, 6.8), (14.9, 16.3), (18.6, 5.9), (3.0, 16.4)), ports=(), lamps=((3.0, 8.0), (15.0, 8.0), (3.0, 15.0), (15.0, 14.6)), leaks=((6.4, 14.1), (7.6, 14.1), (9.0, 14.1), (10.4, 14.1), (11.6, 14.1), (12.0, 8.9), (12.6, 8.9), (6.0, 8.9)), oil=((12.1, 5.0, 3.), (15.4, 4.4, 2.5), (3.4, 4.2, 2.4)),
+          buck=((5.9, 6.6, .5, 1.2, .8, 3.), (12.6, 7.2, .5, 1.1, -.8, 3.), (9., 14.2, 1.6, .5, 1.2, 2.6), (2., 16., .5, 1., .7, 2.6), (17.8, 16.4, .6, 1., -.6, 2.6)), rub=lambda s, P, NY: np.where(P[..., 1] < 0, 1., .45), burn=lambda s: np.ones_like(s.U),
+          boxes=((3.9, 2.0, -1), (12.95, 2.0, 1), (14.9, 1.95, -1), (17.4, 2.0, 1), (9.6, 2.0, -1)), hold=(1.2, 18.5), open=lambda x: np.maximum(SM(-x, -5.5, -.5), .5*SM(-abs(x-9.2), -3.6, -2.)), fx=[3.4, 6.35, 9.1, 12.05, 15.4], fs=(3.4, 6.35, 9.1, 12.05, 15.4), rings=(1.7, 18.4), line0=.5, foil=((4.2, -1.6, .45), (13.1, 1.5, .5), (17.1, .3, .35), (7.6, -.5, .55)), drift=lambda u, v: SM(-u, -4.2, -1.0)*.85+SM(v, .5, 2.45)*SM(-abs(u-9.), -3.2, -2.2)*.95+SM(abs(v), 1.9, 2.5)*.35, beams=(7.35, 10.1), nets=((4.9, 6.35, -1), (12.5, 13.9, -1), (16.4, 17.95, 1)), door=(-.35, 1.37))
+KT = dict(KN, FR=[.2, .7, 1.2, 1.65, 2.1, 2.6, 3.1, 3.56, 4.05, 4.55, 5.0, 5.45, 5.9, 6.5, 7.1, 7.65, 8.2, 8.75, 9.3, 9.9, 10.4, 11.0, 11.6, 12.2, 12.8, 13.4, 14.0], BIG=[0, 1.65, 3.8, 6.5, 9.9, 12.2, 14.35], pale=(12.3, 12.8), walk=(6.6, 7.8), rib0=.1, ends=(.1, 10.4), thin=(0., 8.8), wind=1, slide=0,
+          doors=((5.6, 6.3, 5.5, 6.1, 1), (4.0, 4.6, 5.3, 5.9, 1), (8.95, 9.6, 6.0, 6.7, 2), (10.6, 11.6, 5.3, 5.8, 2), (12.0, 13.4, 1.0, 2.3, 3), (4.1, 4.6, 17.0, 17.5, 1), (8.3, 9.2, 16.6, 17.3, 2), (10.7, 11.5, 17.2, 17.8, 1), (7.0, 7.6, 9.0, 9.5, 1), (12.9, 13.7, 5.6, 6.0, 1), (12.9, 13.7, 17.1, 17.5, 1)), roof=(),
+          caps=((5.8, 7.9), (9.4, 5.6), (11.2, 6.3), (6.8, 15.2), (9.5, 16.0), (12.0, 17.0)), ports=(), lamps=((6.0, 8.0), (13.9, 8.4), (13.9, 14.4)), leaks=((10.3, 7.4), (11.5, 7.4), (13., 7.4), (10.3, 15.6), (11.8, 15.6), (8.0, 10.9), (9.4, 10.9), (8.5, 12.3), (11., 12.3)), oil=((8.0, 2.0, 3.5), (10.4, 1.2, 3.), (5., 1.8, 3.)),
+          buck=((6.8, 6.4, .5, 1.1, .8, 2.8), (9.6, 16.4, .5, .9, -.8, 2.6), (6.2, 13.4, .5, .9, .5, 2.4), (11.8, 1.6, .9, .6, 1., 2.6)), rub=lambda s, P, NY: SM(s.U, 1., 7.), burn=lambda s: SM(-s.U, -8.6, -6.),
+          boxes=((5.45, 2.0, -1), (7.6, 1.9, 1), (3.1, 1.9, 1)), hold=(.8, 8.8), open=lambda x: SM(-x, -7., -1.5), fx=[1.65, 3.8, 6.5, 9.0], fs=(1.65, 3.8, 6.5, 9.0), rings=(1.4, 8.8), line0=.4, foil=((2.4, 1.4, .4), (6.0, -1.1, .45)), drift=lambda u, v: SM(-u, -6., -1.8)*.95+SM(-v, .8, 2.4)*SM(-abs(u-2.7), -1.8, -.9)*.8+SM(abs(v), 1.9, 2.5)*.35, beams=(7.65, 9.4), nets=((2.1, 3.56, 1),), door=None)
+KK = dict(nose=KN, mid=KM, tail=KT).get(WHO, KN); FR = KK["FR"]
+def hurt(s, P, NZ, NY, d):
+    """what must read from 20 m: a wide band rubbed bare on the side it slid on, and the skin burnt from the torn edges inwards. -> the two masks, so that frost keeps off them"""
+    g_ = np.random.default_rng(s.seed+900); z = P[..., 2]; b1, b2 = noise(s.h, s.w, 150*SS, s.seed+901, 5), noise(s.h, s.w, 30*SS, s.seed+902, 5)
+    def lines(px, long):
+        n, m = (s.w, s.h) if KK["slide"] else (s.h, s.w); q = G(g_.normal(size=(n, int(m/long)+4)).astype(np.float32), (px, .8)); q /= q.std(); Y, X = np.mgrid[0:n, 0:m].astype(np.float32); o = map_coordinates(q, [Y, X/long+1], order=1); return o.T if KK["slide"] else o
+    band, fine = lines(9*SS, 260*SS), lines(1.1*SS, 90*SS); sw = SM(-z+.36*b1+(.22 if KK["slide"] else .12)*band, -1.75 if KK["slide"] else -1.5, -.75 if KK["slide"] else -.55)*KK["rub"](s, P, NY); m = np.clip((sw*1.75+.34*band+.22*fine+.18*b2-.80)*2.4, 0, 1)*np.clip(sw*4, 0, 1)
+    rim = np.clip(m*4, 0, 1)*(1-m); s.C += (PRIMER*.55-s.C)*(rim*.75)[..., None]; bare = c3(.555, .575, .595)*(.90+.17*np.clip(band, -1.6, 1.4)+.20*np.clip(fine, -2, 1.5))[..., None]; s.C += (bare-s.C)*(m*.93)[..., None]; s.M += (.55-s.M)*m; s.Q += (.46-s.Q)*m; s.H -= m*(.8+.8*np.clip(fine, 0, 2)); gr = np.clip(-fine*1.2-band*.5-.75, 0, 1)*np.clip(sw*3, 0, 1); s.C += (DIRT*.7-s.C)*(gr*.85)[..., None]
+    ro = .35+1.75*np.clip(.5+.55*noise(s.h, s.w, 130*SS, s.seed+903, 3), 0, 1.3); q = (1-d/ro+.20*b2+.16*b1)*KK["burn"](s); f = SM(q, .22, .62); brown = SM(q, .02, .22)*(1-f); pale = SM(q, -.10, .03)*(1-SM(q, .03, .15))*np.clip(.55+.6*b2, 0, 1)*KK["burn"](s)
+    s.C += (c3(.52, .50, .46)-s.C)*(pale*.8)[..., None]; s.C += (c3(.215, .135, .085)-s.C)*(brown*.88)[..., None]; s.C += (c3(.030, .029, .030)-s.C)*(f*.95)[..., None]; fl = np.clip(tile(P46, s.h, s.w, 1.3, (77, 8))*.8+b2*.5-1.05, 0, 1)*np.clip(f+brown, 0, 1); s.C += (BARE*.75-s.C)*(fl*.8)[..., None]; s.M *= 1-np.clip(f+brown, 0, 1); s.Q += (.94-s.Q)*np.clip(f+brown, 0, 1); e = np.clip(1.3-d/.07+.5*b2, 0, 1)*KK["burn"](s); s.C += (BARE*1.05-s.C)*(e*.75)[..., None]; s.M += (.6-s.M)*e
+    return m, np.clip(f+.8*brown, 0, 1)
 def outside():
-    s = R(14, 1258/64, PAINT, 1); P, NZ, NY = points(s.U, s.V); BIG = [0, 1.3, 3.38, 4.9, 6.63, 8.98, 11.2, 13.9]; LONG = [c(1), c(2)+.10, 6.15, c(3), c(3.5), c(4), 11.5, c(5), c(5.5), c(6), 16.87, c(7)-.10]
+    s = R(A["out"][2]/64, A["out"][3]/64, PAINT, 1, .62, J["ox"], J["ov"]); P, NZ, NY = points(s.U, s.V); BIG = KK["BIG"]; NOSE = WHO == "nose"; UA, UB = s.u0, 14 if NOSE else s.u0+s.w/64; LONG = [c(1), c(2)+.10, 6.15, c(3), c(3.5), c(4), 11.5, c(5), c(5.5), c(6), 16.87, c(7)-.10]
     s.C *= np.where(s.V > 0, 1, 1)[..., None]; z = P[..., 2]; s.C += (c3(.40, .425, .44)-s.C)*(.55*SM(-z+.12*noise(s.h, s.w, 60*SS, 5, 3), -.55, -.40))[..., None]                      # the belly was painted paler
-    r = s.r; edges = [0, *LONG, PER[-1]]; sm = []
+    r = s.r; edges = [s.v0, *[q for q in LONG if q > s.v0+.05], PER[-1]]; sm = []
     for i, (a, b) in enumerate(zip(BIG, BIG[1:])):                       # skin plates: long ones, each side its own lengths, no even grid
         for k, (p, q) in enumerate(zip(edges, edges[1:])):
             cuts = [a, b] if b-a < 1.9 or r.random() < .45 else [a, FR[int(np.argmin([abs(f-(a+(b-a)*r.uniform(.35, .65))) for f in FR]))], b]
@@ -103,77 +129,87 @@ def outside():
                 t = 1+r.normal()*.075; s.rect(x0, x1, p, q, mul=t); W = s.win(x0, x1, p, q, 0); s.C[W] *= 1+r.normal()*.012*c3(1, 0, -1); s.Q[W] += r.normal()*.05
                 fx = np.abs(np.sin(np.pi*(s.U[W]-FR[0])/.55)); s.H[W] += 1.6*fx*np.sin(np.pi*np.clip((s.V[W]-p)/(q-p), 0, 1))**.5                # the skin sinks between its frames
                 if x1 != b: sm.append((x1, p, x1, q))
-    for f in FR: s.rivets(f, .1, f, PER[-1], .11, .0085) if f not in BIG else None
-    for v in LONG: s.seam(0, v, 14, v, 1, .04, .10)
-    for v in (5.55, 7.72, 8.6, 10.7, 12.3, 14.4, 15.25, 17.5): s.rivets(1.3, v, 14, v, .13, .0075)
+    for f in FR: s.rivets(f, s.v0+.1, f, PER[-1], .11, .0085) if f not in BIG else None
+    for v in edges[1:-1]: s.seam(UA, v, UB, v, 1, .04, .10)
+    for v in (5.55, 7.72, 8.6, 10.7, 12.3, 14.4, 15.25, 17.5): s.rivets(1.3 if NOSE else UA, v, UB, v, .13, .0075)
     for a, b_, x1, e in sm: s.seam(a, b_, x1, e, 1, .04)
-    for b in BIG[1:-1]: s.seam(b, 0, b, PER[-1], 2, .045)
+    for b in BIG[1:-1]: s.seam(b, s.v0, b, PER[-1], 2, .045)
     for b in J["bands"]:                                                 # the raised straps over the main joints
         if b["inside"]: continue
         x, w = b["x"], b["w"]; s.rect(x-w/2, x+w/2, b["p0"], b["p1"], mul=.86, dh=2.); [s.line(x+q*w/2, b["p0"], x+q*w/2, b["p1"], .012, col=SOOT, a=.7) for q in (-1, 1)]; [s.rivets(x+q, b["p0"], x+q, b["p1"], .075, .0105) for q in ((-w*.3, w*.3) if w > .15 else (0,))]
     # painted marks: the dull black patch before the glass, one pale band round the body, the walkway on the roof
     W = np.index_exp[:, :]; wn = np.clip(1.15+.42*tile(P46, s.h, s.w, 1.1)+.35*noise(s.h, s.w, 14*SS, 77, 3)+.25*noise(s.h, s.w, 90*SS, 78, 2), 0, 1); rc = lambda a, b, p, q: ((s.U > a)*(s.U < b)*(s.V > p)*(s.V < q)).astype(np.float32)*wn
-    s.put(W, rc(.0, 3.42, c(3.05), c(5.95))*(z > 2.2), col=c3(.10, .105, .115), a=.9, rough=.9); s.put(W, rc(5.55, 6.15, 0, 99), col=c3(.50, .485, .45), a=.62, rough=.8); s.put(W, rc(6.2, 6.28, 0, 99), col=c3(.44, .14, .09), a=.85, rough=.7)
-    s.put(W, rc(7.0, 13.9, c(4)+.55, c(4)+1.0), col=c3(.13, .135, .14), a=.85, rough=.95); [s.put(W, rc(7.0, 13.9, v-.02, v+.02), col=c3(.55, .47, .22), a=.7) for v in (c(4)+.55, c(4)+1.0)]
+    NOSE and s.put(W, rc(.0, 3.42, c(3.05), c(5.95))*(z > 2.2), col=c3(.10, .105, .115), a=.9, rough=.9); pa, pb = KK["pale"]; wa, wb = KK["walk"]; s.put(W, rc(pa, pb, 0, 99), col=c3(.50, .485, .45), a=.62, rough=.8); s.put(W, rc(pb+.05, pb+.13, 0, 99), col=c3(.44, .14, .09), a=.85, rough=.7)
+    s.put(W, rc(wa, wb, c(4)+.55, c(4)+1.0), col=c3(.13, .135, .14), a=.85, rough=.95); [s.put(W, rc(wa, wb, v-.02, v+.02), col=c3(.55, .47, .22), a=.7) for v in (c(4)+.55, c(4)+1.0)]
     # doors and caps, each where it is served
     for p in J["pads"]:
         if p["inside"]: continue
         a, b, q, e = p["x0"], p["x1"], p["p0"], p["p1"]
         if p["tint"][0] < .1:
-            g = p["x0"] < 3; s.rect(a, b, q, e, col=c3(.055, .065, .075), rough=.35, metal=0.); s.frame(a-.05, b+.05, q-.05, e+.05, .055, .03, col=PAINT*.62, dh=2.); s.rivets(a, q-.03, b, q-.03, .08) if not g else None
+            g = NOSE and p["x0"] < 3; s.rect(a, b, q, e, col=c3(.055, .065, .075), rough=.35, metal=0.); s.frame(a-.05, b+.05, q-.05, e+.05, .055, .03, col=PAINT*.62, dh=2.); s.rivets(a, q-.03, b, q-.03, .08) if not g else None
             W2 = s.win(a, b, q, e, 0); n = noise(*s.U[W2].shape, 20*SS, 40+int(a*10+q*7), 3); fr = np.clip(1.15-np.minimum(np.minimum(s.U[W2]-a, b-s.U[W2]), np.minimum(s.V[W2]-q, e-s.V[W2]))/.13+.6*n, 0, 1); s.put(W2, fr.astype(np.float32), col=FROST*.8, a=.62, rough=.9)          # frost creeps in from the pane's rim
             for k in range(3): u, v = r.uniform(a, b), r.uniform(q, e); [s.line(u, v, u+math.cos(t)*L, v+math.sin(t)*L, .008, col=FROST*.7, a=.55) for t, L in ((r.uniform(0, 6.3), r.uniform(.1, .5)) for _ in range(4))] if g and k < 2 else None
+        elif p["tint"][1] < .5 and min(b-a, e-q) < .3:                   # the frame of a way in: dull red, bolted
+            s.rect(a, b, q, e, col=c3(.36, .15, .10), a=.9, dh=2., rough=.7); s.frame(a, b, q, e, .014, col=SOOT, a=.7); v = b-a < .3; s.rivets(*(((a+b)/2, q+.05, (a+b)/2, e-.05) if v else (a+.05, (q+e)/2, b-.05, (q+e)/2)), .11, .012)
         elif p["tint"][1] < .5:                                          # the two raised plates: the hold's side doors, with a dull red rim
             s.hatch(a+.05, b-.05, q+.05, e-.05, .10, tint=.92, border=c3(.40, .15, .10), latch=3); m = (q+e)/2; s.rect(a+.30, a+.62, m-.20, m+.20, .05, mul=.7, dh=-3.); s.rect(a+.34, a+.58, m-.03, m+.03, .02, col=BARE*.7, dh=5., metal=.6)
             for k in range(4): s.rect(a+.75+k*.06, a+.775+k*.06, m-.2, m+.2, .01, col=SOOT, a=.8, dh=-2.)          # its small air slots
         else: s.rect(a, b, q, e, .05, col=PAINT*.70, a=.8, dh=1.5); [s.rivets(a+.03, v, b-.03, v, .08) for v in (q+.03, e-.03)]; [s.rivets(u, q+.03, u, e-.03, .08) for u in (a+.03, b-.03)]
-    for a, b, q, e, l in ((3.55, 4.35, 5.4, 5.95, 2), (5.0, 5.42, 6.5, 6.95, 1), (3.6, 4.6, 16.2, 16.75, 2), (4.98, 5.45, 17.0, 17.4, 1), (2.45, 3.1, 6.3, 6.75, 1), (2.5, 3.15, 16.4, 16.85, 1), (12.0, 12.7, 5.9, 6.5, 1), (8.4, 8.8, 5.4, 5.75, 0), (5.1, 6.3, 1., 2.3, 2), (8.5, 8.85, 17.0, 17.35, 1), (4.2, 4.75, 12.2, 12.8, 1)): s.hatch(a, b, q, e, .05, tint=1+r.normal()*.08, latch=l)
-    s.hatch(9.5, 10.7, 12.0, 13.0, .14, tint=.9, border=c3(.55, .47, .22), latch=2)                                 # the way out through the roof
-    CAPS = ((4.62, 6.6), (4.62, 6.95), (6.95, 6.0), (6.4, 16.3), (8.6, 16.45), (3.2, 15.6), (11.55, 6.8), (2.2, 5.7), (8.62, 7.9))
+    if WHO == "mid":                                                     # where the wing sits: thick doubled plates round its saddle, bolted, with its root line and the drains under it
+        for q, e in ((c(3.5)+.35, c(4)+.35), (c(5)-.35, c(5.5)-.35)): s.rect(6.0, 11.9, q, e, .18, mul=.80, dh=3.); s.frame(6.0, 11.9, q, e, .02, .18, col=SOOT, a=.7); [s.rivets(6.1, v, 11.8, v, .10, .015) for v in (q+.08, q+.2, e-.08, e-.2)]; [s.rect(x-.09, x+.09, q+.25, e-.25, .03, mul=1.15, dh=3.) for x in np.arange(6.5, 11.8, .9)]
+        q, e = 5.05, 5.35; s.rect(3.6, 14.4, PER[-1]-(e-c(2)) if 0 else 16.72, 17.0, .05, mul=.78, dh=2.5); s.rivets(3.7, 16.80, 14.3, 16.80, .10, .013); s.rivets(3.7, 16.92, 14.3, 16.92, .10, .013)          # the float's upper line on the closed side
+    if WHO == "tail":                                                    # the roots of the fin and of the two small wings, bolted; the hinge line and its grease; the ring of the rear cone
+        s.rect(7.6, 14.2, 10.75, 12.25, .3, mul=.78, dh=3.); s.frame(7.6, 14.2, 10.75, 12.25, .02, .3, col=SOOT, a=.7); [s.rivets(7.8, v, 14.1, v, .10, .015) for v in (10.85, 10.98, 12.02, 12.15)]
+        for q, e in ((c(2.62), c(3.05)), (c(5.95), c(6.38))): s.rect(10.05, 14.2, q, e, .3, mul=.80, dh=3.); s.frame(10.05, 14.2, q, e, .02, .3, col=SOOT, a=.7); [s.rivets(10.2, v, 14.1, v, .10, .014) for v in (q+.07, e-.07)]; s.disc(12.2, (q+e)/2, .16, col=BARE*.6, metal=.6, dh=5.); [s.fast(12.2+.12*math.cos(k), (q+e)/2+.12*math.sin(k)) for k in np.arange(0, 6.2, .9)]
+        for x in (1.55, 3.86): [s.line(x, v, x, v+.10, .05, col=c3(.42, .35, .14) if k % 2 else c3(.06, .06, .06), a=.75) for k, v in enumerate(np.arange(15.7, 17.75, .11))]          # worn bars beside the way in
+    for a, b, q, e, l in KK["doors"]: s.hatch(a, b, q, e, .05, tint=1+r.normal()*.08, latch=l)
+    for x0, x1, q, e in KK["roof"]: s.hatch(x0, x1, q, e, .14, tint=.9, border=c3(.55, .47, .22), latch=2)                                 # the way out through the roof
+    CAPS = KK["caps"]
     for u, v in CAPS: s.disc(u, v, .085, mul=.8, dh=1.); s.disc(u, v, .085, .073, col=c3(.42, .16, .10), a=.7); s.disc(u, v, .055, col=BARE*.75, a=.85, metal=.6, dh=1.5); s.line(u-.04, v, u+.04, v, .014, col=SOOT, a=.9, dh=-2.); [s.fast(u+.07*math.cos(t), v+.07*math.sin(t)) for t in (.8, 2.3, 3.9, 5.5)]
-    for u, v in ((4.0, 7.4), (4.0, 15.7)):                              # static ports: a bare plate, small holes
+    for u, v in KK["ports"]:                              # static ports: a bare plate, small holes
         s.rect(u-.12, u+.12, v-.09, v+.09, .02, col=BARE*.85, metal=.6, dh=.6); [s.disc(u-.06+.04*k, v, .008, col=SOOT, a=1.) for k in range(4)]
-    for u, v in ((7.3, 8.02), (7.3, 15.0), (10.9, 8.0)): s.disc(u, v, .11, col=PAINT*.5, dh=3.); s.disc(u, v, .07, col=c3(.22, .06, .05), dh=3., rough=.4)          # lamps, dark
+    for u, v in KK["lamps"]: s.disc(u, v, .11, col=PAINT*.5, dh=3.); s.disc(u, v, .07, col=c3(.22, .06, .05), dh=3., rough=.4)          # lamps, dark
     # leaks run down from what leaks, and trail back in the old wind
     dn = lambda v: -1 if v < c(4.5) else 1
-    for u, v in [*CAPS, (4.3, 5.95), (8.6, 5.4), (11.4, 5.3), (8.2, 17.6), (4.5, 16.75), (5.3, 17.4)]: [s.streak(u+r.uniform(-.08, .08), v, r.uniform(.5, 1.5), dn(v), r.uniform(.03, .07), a=r.uniform(.45, .8), side=r.uniform(.05, .3)) for _ in range(3)]
-    for k in range(150): u, v = r.uniform(.6, 13.6), r.choice([c(3), c(3.5), c(6), c(5.5), 6.15, 16.87, 7.57, 16.1]); s.streak(u, v, r.uniform(.25, 1.3), dn(v), r.uniform(.012, .04), col=DIRT if r.random() < .7 else c3(.23, .155, .10), a=r.uniform(.25, .6), side=r.uniform(0, .12))
-    for u, v, L in ((5.2, 2.0, 3.0), (7.0, 1.2, 3.5), (8.9, 3.6, 2.5), (6.9, 5.15, 2.4), (7.6, 17.7, 3.)): W2 = s.win(u, u+L, v-.3, v+.3); f = (s.U[W2]-u)/L; s.put(W2, (np.exp(-((s.V[W2]-v)/(.05+.16*f))**2)*np.clip(1-f, 0, 1)).astype(np.float32), col=SOOT*1.3, a=.75, rough=.4)          # oil blown back along the belly
+    for u, v in [*CAPS, *KK["leaks"]]: [s.streak(u+r.uniform(-.08, .08), v, r.uniform(.5, 1.5), dn(v), r.uniform(.03, .07), a=r.uniform(.45, .8), side=r.uniform(.05, .3)) for _ in range(3)]
+    for k in range(150 if NOSE else 200): u, v = r.uniform(*((.6, 13.6) if NOSE else (UA, UB))), r.choice([c(3), c(3.5), c(6), c(5.5), 6.15, 16.87, 7.57, 16.1]); s.streak(u, v, r.uniform(.25, 1.3), dn(v), r.uniform(.012, .04), col=DIRT if r.random() < .7 else c3(.23, .155, .10), a=r.uniform(.25, .6), side=r.uniform(0, .12))
+    for u, v, L in KK["oil"]: W2 = s.win(u, u+L, v-.3, v+.3); f = (s.U[W2]-u)/L; s.put(W2, (np.exp(-((s.V[W2]-v)/(.05+.16*f))**2)*np.clip(1-f, 0, 1)).astype(np.float32), col=SOOT*1.3, a=.75, rough=.4)          # oil blown back along the belly
     buck = lambda u0, v0, w, h, t, k: s.H.__iadd__(k*np.sin(((s.U-u0)*math.cos(t)+(s.V-v0)*math.sin(t))*2*np.pi/.42)*np.exp(-((s.U-u0)/w)**2-((s.V-v0)/h)**2))
-    buck(8.7, 16.6, .45, .9, .8, 2.6); buck(12.3, 6.6, .5, .9, -.8, 2.6); buck(5.6, 5.2, .8, .4, .9, 2.2); buck(12.2, 10.5, .5, .8, .6, 2.)                                # skin folds where the hull broke or was pressed
-    for k in range(46): u, v, q = r.uniform(.3, 13.5), r.uniform(4.6, 18.4), r.uniform(.05, .22); W2 = s.win(u-q*2, u+q*2, v-q*2, v+q*2); s.H[W2] -= r.uniform(2, 7)*np.exp(-((s.U[W2]-u)/q)**2-((s.V[W2]-v)/(q*r.uniform(.5, 1)))**2)
+    [buck(*q) for q in KK["buck"]]   # skin folds where the hull broke or was pressed
+    for k in range(46): u, v, q = r.uniform(*((.3, 13.5) if NOSE else (UA, UB))), r.uniform(4.6, 18.4), r.uniform(.05, .22); W2 = s.win(u-q*2, u+q*2, v-q*2, v+q*2); s.H[W2] -= r.uniform(2, 7)*np.exp(-((s.U[W2]-u)/q)**2-((s.V[W2]-v)/(q*r.uniform(.5, 1)))**2)
     up = np.where(s.V < c(4.5), 1., -1.); finish(s, up, 1.15, 1., .8, tone=1.12)
     # THE SLIDE: chin and lower sides dragged along the ground, nose first. Long scratches run along the hull, down to primer and bare metal
     low = SM(-z+.25*noise(s.h, s.w, 70*SS, 21, 4)-.02*s.U+.75*(NY < -.1), -.85, .15); nx = noise(s.h, 64, 5*SS, 31, 4)[:, :1]*0; q = rng.normal(size=(s.h, int(s.w/40)+3)).astype(np.float32); q = G(q, (.8, 1.2)); q /= q.std(); lines = map_coordinates(q, [np.mgrid[0:s.h, 0:s.w][0], s.U*D/40+.5], order=1); g = np.clip((lines-1.15+1.35*low)*1.6, 0, 1)*np.clip(low*3, 0, 1)
     s.C += (PRIMER*.62-s.C)*np.clip(g*2, 0, 1)[..., None]*.55; b = np.clip(g*1.8-.7, 0, 1); s.C += (BARE*(.78+.12*np.clip(lines, -1, 2))[..., None]-s.C)*(b*.82)[..., None]; s.M += (.85-s.M)*b; s.Q += (.38-s.Q)*b; s.H -= g*1.2; s.C *= (1-.35*low*np.clip(-lines, 0, 1))[..., None]
     for k in range(26): u, v = r.uniform(.4, 9), r.choice([r.uniform(4.6, 6.0), r.uniform(17.0, 18.4)]); L = r.uniform(.5, 2.6); s.line(u, v, u+L, v+r.uniform(-.08, .08), r.uniform(.012, .035), taper=.8, col=BARE*.85, a=.75, dh=-1.5, metal=.8, rough=.4)
-    # nose: paint worn off the leading faces by years of ice
-    lead = np.clip(SM(-s.U, -2.2, .0)*1.1+.35*tile(P38, s.h, s.w, 1.2, (5, 9))+.35*noise(s.h, s.w, 24*SS, 91, 3)-.55, 0, 1); s.C += (BARE*.72-s.C)*(lead*.6)[..., None]; s.M += (.6-s.M)*lead*.7
+    # nose only: paint worn off the leading faces by years of ice
+    lead = np.clip(SM(-s.U, -2.2, .0)*1.1+.35*tile(P38, s.h, s.w, 1.2, (5, 9))+.35*noise(s.h, s.w, 24*SS, 91, 3)-.55, 0, 1)*NOSE; s.C += (BARE*.72-s.C)*(lead*.6)[..., None]; s.M += (.6-s.M)*lead*.7
     d, a = torn(s); n = noise(s.h, s.w, 16*SS, 55, 4); m = np.clip(1.1-d/.055+.5*n, 0, 1); pr = np.clip(1.15-d/.16+.65*n, 0, 1); s.C += (PRIMER*.7-s.C)*(pr*.7)[..., None]; s.C += (BARE*.8-s.C)*(m*.8)[..., None]; s.M += (.8-s.M)*m
-    f = soot_at(P, noise(s.h, s.w, 60*SS, 66, 5)); lick = np.clip(1.05-d/.38+.55*noise(s.h, s.w, 34*SS, 67, 4), 0, 1)*.75; f = np.maximum(f, lick*(s.U > 8.2)); s.C += (SOOT-s.C)*(f*.86)[..., None]; s.M *= 1-f; s.Q += (.92-s.Q)*f
+    f = soot_at(P, noise(s.h, s.w, 60*SS, 66, 5)); lick = np.clip(1.05-d/.38+.55*noise(s.h, s.w, 34*SS, 67, 4), 0, 1)*.75; f = np.maximum(f, lick*((s.U > 8.2) if NOSE else 1)); s.C += (SOOT-s.C)*(f*.86)[..., None]; s.M *= 1-f; s.Q += (.92-s.Q)*f
+    rubbed, burnt = hurt(s, P, NZ, NY, d); f = np.maximum(f, burnt)
     # THE COLD: rime on what looks up, on the side the wind comes from (the closed side, and the nose), behind every raised edge, and thick at the foot
-    upf = np.clip(NZ, 0, 1); wind = np.clip(NY*.55, 0, 1)*.78+np.clip(-NY, 0, 1)*.24; lee = np.clip((G(s.H, (0, 5*SS))-G(np.roll(s.H, 5*SS, 1), (0, 5*SS)))*-.22, 0, .5); n1, n2 = noise(s.h, s.w, 120*SS, 12, 6), tile(P46, s.h, s.w, .9, (300, 20)); foot = SM(-z, -1.0, .1)*.5
-    ice = np.clip((.62*upf+wind+foot+lee+.33*n1+.17*n2-.50)*1.5, 0, 1)*(1-.75*f); s.C += (FROST-s.C)*(ice*.70)[..., None]; s.M *= 1-ice; s.Q += (.93-s.Q)*ice
+    upf = np.clip(NZ, 0, 1); wind = np.clip(NY*KK["wind"]*.55, 0, 1)*.78+np.clip(-NY*KK["wind"], 0, 1)*.24; lee = np.clip((G(s.H, (0, 5*SS))-G(np.roll(s.H, 5*SS, 1), (0, 5*SS)))*-.22, 0, .5); n1, n2 = noise(s.h, s.w, 120*SS, 12, 6), tile(P46, s.h, s.w, .9, (300, 20)); foot = SM(-z, -1.0, .1)*.5
+    ice = np.clip((.62*upf+wind+foot+lee+.33*n1+.17*n2-.50)*1.5, 0, 1)*(1-.88*f)*(1-.80*rubbed); s.C += (FROST-s.C)*(ice*.70)[..., None]; s.M *= 1-ice; s.Q += (.93-s.Q)*ice
     s.S[:] = np.clip(.58+.22*n1+.12*n2+.12*lee, 0, 1); s.S[~a] = 0; return s
 def side(v): return (v-c(1.77), 1.) if v < c(4.5) else (c(7.23)-v, -1.)
 def inside():
-    s = R(808/64, 880/64, c3(.255, .285, .295), 2, .72, J["ix0"], c(1.77)); P, NZ, NY = points(s.U, s.V, J["T"]); r = s.r; HUGE = c(7.23)-c(1.77); u0, u1 = s.u0, s.u0+s.w/s.d
+    s = R(A["inn"][2]/64, 880/64, c3(.255, .285, .295), 2, .72, J["ix0"], c(1.77)); P, NZ, NY = points(s.U, s.V, J["T"]); r = s.r; HUGE = c(7.23)-c(1.77); u0, u1 = s.u0, s.u0+s.w/s.d
     def lane(a, b):
         """the same strip on both sides, a..b metres round from the floor"""
         return ((c(1.77)+a, c(1.77)+b, -1), (c(7.23)-b, c(7.23)-a, 1))
     s.rect(u0, u1, c(1.77), c(7.23), col=c3(.135, .155, .15), rough=.8)                                     # the bare inner side of the skin, in old primer
-    ribs = [f for f in FR if f > 1.4 and all(abs(f-b['x']) > .2 for b in J['bands'] if b['inside'])]
+    ribs = [f for f in FR if f > KK["rib0"] and all(abs(f-b['x']) > .2 for b in J['bands'] if b['inside'])]
     ALL = lambda: ((c(1.77), c(7.23)),)
     for v in np.arange(c(2.35), c(7)-.3, .27): s.line(u0, v, u1, v, .035, col=c3(.21, .23, .21), dh=9.); s.line(u0, v+.018, u1, v+.018, .008, col=SOOT, a=.8)          # stringers
     # quilted blankets between the ribs, some gone, some torn open
     zones = [(1.62, 2.42), (2.42, 3.40), (3.52, 4.30), (4.30, 5.10)]; gone = {}
-    for i, (a, b) in enumerate(zip([1.35]+ribs, ribs+[13.9])):
+    for i, (a, b) in enumerate(zip([KK["ends"][0]]+ribs, ribs+[KK["ends"][1]])):
         for k, (p, q) in enumerate(zones):
             for v0, v1, sd in lane(p, q):
-                if r.random() < (.17 if a > 6.6 else .10)+(.35 if a > 11.2 else 0): continue
+                if r.random() < (.17 if a > KK["thin"][0] else .10)+(.35 if a > KK["thin"][1] else 0): continue
                 qtint = c3(.265, .29, .30)*(1+r.normal()*.10)+r.normal()*.008*c3(1, 0, -1); quilt(s, a+.045, b-.045, v0+.02, v1-.02, qtint, r)
         for v0, v1 in ((c(4)-.02, 11.05), (11.95, c(5)+.02)):
-            if r.random() > .2+(.3 if a > 11.2 else 0): quilt(s, a+.045, b-.045, v0+.02, v1-.02, c3(.25, .275, .285)*(1+r.normal()*.09), r)
+            if r.random() > .2+(.3 if a > KK["thin"][1] else 0): quilt(s, a+.045, b-.045, v0+.02, v1-.02, c3(.25, .275, .285)*(1+r.normal()*.09), r)
     # the ribs: a pressed channel with round holes and a riveted flange
     for f in ribs:
         s.rect(f-.055, f+.055, c(1.77)+.4, c(7.23)-.4, col=c3(.30, .33, .31), dh=16., rough=.6); s.rect(f-.018, f+.018, c(1.77)+.4, c(7.23)-.4, mul=.8, dh=-5.); [s.line(f+q, c(1.77)+.4, f+q, c(7.23)-.4, .016, col=SOOT, a=.75) for q in (-.063, .063)]
@@ -183,6 +219,9 @@ def inside():
         if b["inside"]:
             x, w = b["x"], b["w"]; s.rect(x-w/2-.07, x+w/2+.07, c(1.77), c(7.23), col=c3(.45, .47, .47), dh=8., rough=.55); [s.line(x+q*w/2, c(1.77), x+q*w/2, c(7.23), .014, col=SOOT, a=.8) for q in ()]; [s.rivets(x+q, c(1.77), x+q, c(7.23), .08, .011) for q in (-.055, .055)]
             for v in np.arange(c(1.77)+1.0, c(7.23)-.9, .42): s.disc(x, v, .030, col=c3(.05, .05, .055), dh=-10.)
+    for f in KK["beams"]:                                                # the heavy beams that carry a wing or a fin through the hull
+        s.rect(f-.20, f+.20, c(1.77)+.4, c(7.23)-.4, col=c3(.33, .355, .345), dh=24., rough=.55); [s.line(f+q, c(1.77)+.4, f+q, c(7.23)-.4, .02, col=SOOT, a=.8) for q in (-.21, .21)]; [s.rivets(f+q, c(1.77)+.4, f+q, c(7.23)-.4, .085, .012) for q in (-.17, -.12, .12, .17)]
+        for v in np.arange(c(1.77)+1.9, c(7.23)-1.8, .40): s.disc(f, v, .10, .078, mul=1.3, dh=4.); s.disc(f, v, .078, col=c3(.03, .03, .033), dh=-20.)
     # the hard lower lining: pressed sheets, kicked and scraped, a rail for the lashings, a ring in a dish at every second rib
     for v0, v1, sd in lane(.0, .40): s.rect(u0, u1, v0, v1, col=c3(.20, .215, .225), dh=10., rough=.6); [s.seam(f, v0, f, v1, 1, .035) for f in ribs[1::3]]
     cuts = [u0]+ribs[2::3]+[u1]
@@ -195,6 +234,11 @@ def inside():
         for v0, v1, sd in lane(1.0, 1.0): ring(s, f+.02, v0, .10, sd)
     for v0, v1, sd in lane(1.02, 1.12):                                  # two dull stripes: the load line
         W = s.win(u0, u1, v0-.03, v1+.03, 0); wn = np.clip(.75+.5*tile(P46, *s.U[W].shape, 1.2, (40, 90))+.5*noise(*s.U[W].shape, 30*SS, 5, 3), 0, 1); s.put(W, ((s.V[W] > v0)*(s.V[W] < v1)).astype(np.float32)*wn, col=c3(.44, .37, .16), a=.62)
+    for a, b, sd in KK["nets"]:                                          # cargo nets hung on the lashing rail
+        v0, v1 = (c(1.77)+.55, c(1.77)+1.58) if sd > 0 else (c(7.23)-1.58, c(7.23)-.55); n = int((b-a)/.17); m = 6
+        for i in range(n+1):
+            for j in range(m): x = a+(b-a)*i/n; y = v0+(v1-v0)*j/m; y1 = v0+(v1-v0)*(j+1)/m; [s.line(x, y, x1, y1, .022, soft=.006, col=c3(.30, .285, .22), dh=16., rough=.95) for x1 in ((x+.17) if (i+j) % 2 else (x-.17),) if a-.01 <= x1 <= b+.01]
+        [s.line(a, v, b, v, .04, col=c3(.33, .31, .23), dh=18., rough=.95) for v in (v0, v1)]
     # runs of cable and pipe along the shoulder, clamped at every rib; the control cables and the long lamp box in the roof
     def run(v, w, col, dh=22., metal=0., rough=.6, clamp=True, wob=0.):
         n = 60; us = np.linspace(u0, u1, n)
@@ -208,20 +252,20 @@ def inside():
     s.rect(u0, u1, 11.18, 11.82, col=c3(.225, .245, .25), dh=30., rough=.6); [s.line(u0, v, u1, v, .016, col=SOOT, a=.8) for v in (11.18, 11.82)]
     for i, (a, b) in enumerate(zip(ribs, ribs[1:])): s.seam(a, 11.18, a, 11.82, 1, .03); (s.rect(a+.08, b-.08, 11.36, 11.64, .05, col=c3(.42, .44, .43) if i % 3 else c3(.05, .055, .06), dh=-6., rough=.4), [s.line(a+.08+k*(b-a-.16)/5, 11.36, a+.08+k*(b-a-.16)/5, 11.64, .010, col=SOOT, a=.7) for k in range(1, 5)])
     for v in (10.95, 11.05, 11.98, 12.08): run(v, .016, BARE*.55, 6., metal=.6, clamp=False)
-    for f, v in ((7.2, B+2.0), (9.5, B+1.9), (7.8, E-2.0), (5.45, B+1.95), (5.45, E-1.95)):                # junction boxes, their pipes going up to the shoulder
+    for f, v in [(x, B+h if sd > 0 else E-h) for x, h, sd in KK["boxes"]]:   # junction boxes, their pipes going up to the shoulder
         s.line(f+.27, v, f+.27, B+3.2 if v < 11 else E-3.2, .035, col=BARE*.55, dh=24., metal=.4); s.rect(f+.10, f+.44, v-.17, v+.17, .02, col=c3(.24, .27, .285), dh=34., rough=.55); s.frame(f+.10, f+.44, v-.17, v+.17, .012, .02, col=SOOT, a=.8, dh=-6.); [s.fast(f+.27+q*.14, v+g*.14) for q in (-1, 1) for g in (-1, 1)]; s.rect(f+.20, f+.34, v-.04, v+.04, .01, col=c3(.44, .37, .16), a=.7)
     for p in J["pads"]:
         if not p["inside"]: continue
-        a, b, q, e = p["x0"], p["x1"], p["p0"], p["p1"]; g = p["x0"] < 3
+        a, b, q, e = p["x0"], p["x1"], p["p0"], p["p1"]; g = 0
         if p["tint"][0] < .1: s.rect(a, b, q, e, col=c3(.07, .085, .10), rough=.35, dh=-6.); W2 = s.win(a, b, q, e, 0); n = noise(*s.U[W2].shape, 20*SS, 4+int(a*10+q*7), 3); fr = np.clip(1.25-np.minimum(np.minimum(s.U[W2]-a, b-s.U[W2]), np.minimum(s.V[W2]-q, e-s.V[W2]))/.16+.6*n, 0, 1); s.put(W2, fr.astype(np.float32), col=FROST*.7, a=.6, rough=.9)
         else: s.rect(a-.04, b+.04, q-.04, e+.04, .06, col=c3(.30, .33, .335), dh=30.); s.frame(a-.04, b+.04, q-.04, e+.04, .012, .06, col=SOOT, a=.8, dh=-8.); [s.fast(u, v) for u in np.linspace(a, b, 5) for v in (q-.005, e+.005)]
     for k in range(40): u, v = r.uniform(u0, u1), r.choice([B+1.62, E-1.62, B+3.4, E-3.4, B+.95, E-.95]); s.streak(u, v, r.uniform(.2, .9), -1 if v < 11.5 else 1, r.uniform(.015, .04), a=r.uniform(.3, .6), col=DIRT if r.random() < .6 else c3(.21, .15, .11))
-    for k in range(60): u, h = r.uniform(6.8, 13), r.uniform(.05, 1.4); v = B+h if r.random() < .6 else E-h; L = r.uniform(.1, .7); t = r.normal()*.3; s.line(u, v, u+L*math.cos(t), v+L*math.sin(t), r.uniform(.008, .02), taper=.8, col=BARE*.7, a=.6, metal=.6, dh=-1.)          # what the loads have scraped
+    for k in range(60): u, h = r.uniform(*KK["hold"]), r.uniform(.05, 1.4); v = B+h if r.random() < .6 else E-h; L = r.uniform(.1, .7); t = r.normal()*.3; s.line(u, v, u+L*math.cos(t), v+L*math.sin(t), r.uniform(.008, .02), taper=.8, col=BARE*.7, a=.6, metal=.6, dh=-1.)          # what the loads have scraped
     up = np.where(s.V < c(4.5), 1., -1.); finish(s, up, .9, .8, 1.)
     d, a = torn(s); n = noise(s.h, s.w, 16*SS, 155, 4); m = np.clip(1.1-d/.06+.5*n, 0, 1); s.C += (BARE*.7-s.C)*(m*.7)[..., None]; s.M += (.7-s.M)*m; nn = noise(s.h, s.w, 60*SS, 166, 5)
     f = soot_at(P, nn, .85); f = np.maximum(f, np.clip(1.05-d/.5+.6*nn, 0, 1)*.7); s.C += (SOOT-s.C)*f[..., None]; s.M *= 1-f; s.Q += (.92-s.Q)*f
     # frost inside: blown in at the torn end, thick on cold metal, gone round the fire place
-    open_ = SM(s.U, 8.0, 13.5); fx, fy = J["fire"]; warm = np.exp(-((P[..., 0]-fx)**2+(P[..., 1]-fy)**2+(P[..., 2]-.8)**2)/5.5); n1, n2 = noise(s.h, s.w, 90*SS, 112, 6), tile(P46, s.h, s.w, .9, (100, 220)); hard = np.clip((s.H-G(s.H, 12*SS))*.035, -.1, .3); ice = np.clip((.10+.34*open_+hard+.10*SM(-P[..., 2], -1.2, 0)+.36*n1+.17*n2-.34-.9*warm)*1.5, 0, 1)*(1-.7*f); s.C += (FROST*.92-s.C)*(ice*.55)[..., None]; s.M *= 1-ice; s.Q += (.92-s.Q)*ice; return s
+    open_ = KK["open"](s.U); fx, fy = J["fire"]; warm = np.exp(-((P[..., 0]-fx)**2+(P[..., 1]-fy)**2+(P[..., 2]-.8)**2)/5.5); n1, n2 = noise(s.h, s.w, 90*SS, 112, 6), tile(P46, s.h, s.w, .9, (100, 220)); hard = np.clip((s.H-G(s.H, 12*SS))*.035, -.1, .3); ice = np.clip((.10+.34*open_+hard+.10*SM(-P[..., 2], -1.2, 0)+.36*n1+.17*n2-.34-.9*warm)*1.5, 0, 1)*(1-.7*f); s.C += (FROST*.92-s.C)*(ice*.55)[..., None]; s.M *= 1-ice; s.Q += (.92-s.Q)*ice; return s
 def quilt(s, a, b, v0, v1, col, r):
     """a padded blanket: squares of stitching, each pillow round, buttons at the crossings"""
     if b-a < .1: return
@@ -234,24 +278,24 @@ def tread(s, a, b, p, q, g=.062):
     """pressed anti-slip marks, two ways"""
     W = s.win(a, b, p, q, 0); x, y = s.U[W]/g, s.V[W]/g; i, j = np.floor(x), np.floor(y); fx, fy = x-i-.5, y-j-.5; k = ((i+j) % 2)*2-1; e = (((fx+k*fy)*.707/.40)**2+((fx-k*fy)*.707/.13)**2); m = np.clip((1.1-e)*2, 0, 1).astype(np.float32); s.H[W] += 2.6*m; s.C[W] *= (1+.20*m-.08*(1-m))[..., None]
 def floor():
-    s = R(742/64, 316/64, c3(.215, .235, .255), 3, .62, J["ix0"], -2.46); r = s.r; u0, u1 = s.u0, s.u0+s.w/s.d; Y = [-2.46, -1.85, -1.15, -.40, .40, 1.05, 1.85, 2.48]
+    s = R(A["floor"][3 if "floor" in J["rot"] else 2]/64, 316/64, c3(.215, .235, .255), 3, .62, J["ix0"], -2.46); r = s.r; u0, u1 = s.u0, s.u0+s.w/s.d; Y = [-2.46, -1.85, -1.15, -.40, .40, 1.05, 1.85, 2.48]
     for p, q in zip(Y, Y[1:]):
-        for a, b in zip([u0, 3.4, 6.7, 9.2, 11.6], [3.4, 6.7, 9.2, 11.6, u1]): s.rect(a, b, p, q, mul=1+r.normal()*.08)
+        for a, b in zip([u0]+KK["fx"], KK["fx"]+[u1]): s.rect(a, b, p, q, mul=1+r.normal()*.08)
         if not (p == -1.85 or p == 1.05) or 1: tread(s, u0, u1, p+.035, q-.035)
     for y in Y[1:-1]: s.seam(u0, y, u1, y, 1, .03, .12)
-    for x in (3.4, 6.75, 9.2, 11.6): s.seam(x, -2.46, x, 2.48, 2, .04)
+    for x in KK["fs"]: s.seam(x, -2.46, x, 2.48, 2, .04)
     for y in (-1.05, 1.05): s.rect(u0, u1, y-.12, y+.12, col=c3(.15, .16, .17), dh=-3.); [s.disc(x, y+g, .016, col=SOOT, dh=-4.) for x in np.arange(u0+.1, u1, .15) for g in (-.085, .085)]          # the bed of each rail
     for y in (-1.5, -.02, 1.46):
-        for x in np.arange(7.5, 13, 1.1): ring(s, x, y, .115, 1)
+        for x in np.arange(*KK["rings"], 1.1): ring(s, x, y, .115, 1)
     W = np.index_exp[:, :]; wn = np.clip(.55+.5*tile(P46, s.h, s.w, 1.3, (9, 400))+.6*noise(s.h, s.w, 40*SS, 8, 4)-.9*np.exp(-(s.V/.9)**2), 0, 1)
-    for y in (-2.05, 2.05): s.put(W, ((abs(s.V-y) < .05)*(s.U > 6.9)).astype(np.float32)*wn, col=c3(.50, .42, .18), a=.7)
+    for y in (-2.05, 2.05): s.put(W, ((abs(s.V-y) < .05)*(s.U > KK["line0"])).astype(np.float32)*wn, col=c3(.50, .42, .18), a=.7)
     for k in range(9): x = 6.98+k*.11; s.line(x, -.95, x+.0, .95, .05, col=c3(.50, .42, .18) if k % 2 else c3(.07, .07, .07), a=.0)
     finish(s, 0., 1.1, 1.1, 1.2); n = noise(s.h, s.w, 50*SS, 18, 5); path = np.exp(-((s.V-.1+.25*np.sin(s.U*.7))/.75)**2)*np.clip(.6+.4*n, 0, 1); s.C += (BARE*.60-s.C)*(path*.30*np.clip((s.H-G(s.H, 3*SS))*.8+.3, 0, 1))[..., None]; s.M += .35*path
-    for k in range(60): u, v, t = r.uniform(6.8, 12.8), r.uniform(-2.2, 2.2), r.normal()*.25; L = r.uniform(.2, 1.6); s.line(u, v, u+L*math.cos(t), v+L*math.sin(t), r.uniform(.008, .025), taper=.8, col=BARE*.75, a=.65, metal=.7, dh=-1.)
-    for u, v, q in ((8.3, -1.6, .45), (9.6, 1.7, .35), (4.4, .6, .4), (11.7, .3, .5)): W2 = s.win(u-q*2, u+q*2, v-q*2, v+q*2); dd = np.hypot(s.U[W2]-u, s.V[W2]-v)/q; m = np.clip((1.1-dd+.5*noise(*dd.shape, 30*SS, int(u*10), 4))*3, 0, 1); s.put(W2, m.astype(np.float32), col=SOOT*1.2, a=.6, rough=.35)          # oil
+    for k in range(60): u, v, t = r.uniform(*((6.8, 12.8) if WHO == "nose" else KK["hold"])), r.uniform(-2.2, 2.2), r.normal()*.25; L = r.uniform(.2, 1.6); s.line(u, v, u+L*math.cos(t), v+L*math.sin(t), r.uniform(.008, .025), taper=.8, col=BARE*.75, a=.65, metal=.7, dh=-1.)
+    for u, v, q in KK["foil"]: W2 = s.win(u-q*2, u+q*2, v-q*2, v+q*2); dd = np.hypot(s.U[W2]-u, s.V[W2]-v)/q; m = np.clip((1.1-dd+.5*noise(*dd.shape, 30*SS, int(u*10), 4))*3, 0, 1); s.put(W2, m.astype(np.float32), col=SOOT*1.2, a=.6, rough=.35)          # oil
     fx, fy = J["fire"]; dd = np.hypot(s.U-fx, s.V-fy); f = np.clip(1.35-dd/.95+.45*n, 0, 1)*.92; s.C += (SOOT-s.C)*f[..., None]; s.M *= 1-f; s.Q += (.93-s.Q)*f; ash = np.clip(.7-dd/.55+.4*n, 0, 1); s.C += (c3(.30, .295, .29)-s.C)*(ash*.5)[..., None]          # where fires have burned
     wet = np.clip(1-abs(dd-1.35+.3*n)/.55, 0, 1)*.6; s.C *= (1-.35*wet)[..., None]; s.Q += (.30-s.Q)*wet
-    dr = np.clip(SM(s.U, 10.2, 13.0)*.75+SM(-s.V, .9, 2.45)*SM(s.U, 8.8, 9.6)*.85+SM(abs(s.V), 1.9, 2.5)*.35, 0, 1.2); ice = np.clip((dr+.42*n+.16*tile(P46, s.h, s.w, .8)-.42-1.1*np.exp(-(dd/1.5)**2))*2., 0, 1); s.C += (FROST-s.C)*(ice*.80)[..., None]; s.M *= 1-ice; s.Q += (.95-s.Q)*ice; s.H += ice*3; return s          # snow trodden and blown in from the torn side
+    dr = np.clip(KK["drift"](s.U, s.V), 0, 1.2); ice = np.clip((dr+.42*n+.16*tile(P46, s.h, s.w, .8)-.42-1.1*np.exp(-(dd/1.5)**2))*2., 0, 1); s.C += (FROST-s.C)*(ice*.80)[..., None]; s.M *= 1-ice; s.Q += (.95-s.Q)*ice; s.H += ice*3; return s          # snow trodden and blown in from the torn side
 def wall(kind):
     w, h = A["wall"+kind][2]/64, A["wall"+kind][3]/64; s = R(w, h, c3(.265, .295, .305), 5+ord(kind), .68, -w/2, 0.); r = s.r; Z = lambda z: h-2/64-z; bx = lambda a, b, z0, z1, q=0., **k: s.rect(a, b, Z(z1), Z(z0), q, **k); W = w/2
     if kind == "C":                                                     # before the pilots: gauges, dark screens, switches
@@ -265,8 +309,14 @@ def wall(kind):
     for x in np.arange(-W, W+.1, .46): bx(x-.03, x+.03, 0, h, col=c3(.30, .33, .325), dh=12.); s.rivets(x, 0, x, h, .11, .009)
     for z in (1.05, 2.72, 3.7): bx(-W, W, z-.045, z+.045, col=c3(.31, .34, .335), dh=16.); s.rivets(-W, Z(z), W, Z(z), .11, .009)
     bx(-W, W, 0, .22, col=c3(.18, .195, .205), dh=22.)
-    if kind == "A":                                                     # seen from the hold (y grows to the left of him; the picture keeps y)
-        d0, d1, dh = -.62, 1.10, 2.45
+    if kind == "A" and KK["door"] is None:                               # the tail's last wall: a round pressed dome, its spokes, the cables to the rudders running through
+        s.disc(0, Z(2.05), 1.72, 1.62, col=c3(.30, .325, .325), dh=14.); [s.fast(1.66*math.cos(q), Z(2.05)+1.66*math.sin(q)) for q in np.linspace(0, 6.28, 40)]; s.disc(0, Z(2.05), 1.60, col=c3(.235, .26, .27), dh=6.)
+        for q in np.linspace(0, 2*math.pi, 28, endpoint=False): s.line(.42*math.cos(q), Z(2.05)+.42*math.sin(q), 1.56*math.cos(q), Z(2.05)+1.56*math.sin(q), .022, soft=.01, mul=.72, dh=-4.)
+        s.disc(0, Z(2.05), .44, .38, col=c3(.36, .385, .38), dh=20.); s.disc(0, Z(2.05), .38, col=c3(.12, .13, .14), dh=-6.); [s.fast(.41*math.cos(q), Z(2.05)+.41*math.sin(q)) for q in np.linspace(0, 6.28, 14)]
+        for x in (-.75, -.67, .67, .75): s.disc(x, Z(3.05), .035, col=SOOT, dh=-12.); s.line(x, Z(3.05), x*1.25, Z(4.4), .018, col=BARE*.6, dh=14., metal=.6)
+        el(s, -2.1, -1.5, 1.0, 1.9, Z, r); el(s, 1.45, 2.05, .9, 1.6, Z, r, True)
+    elif kind == "A":                                                   # seen from the hold (y grows to the left of him; the picture keeps y)
+        d0, d1 = KK["door"]; dh = 2.45
         bx(d0-.16, d1+.16, 0, dh+.16, .16, col=c3(.33, .355, .355), dh=16., rough=.55); s.frame(d0-.16, d1+.16, Z(dh+.16), Z(-.3), .012, .16, col=SOOT, a=.8, dh=-6.); [s.rivets(x, Z(.05), x, Z(dh), .10, .011) for x in (d0-.12, d1+.12)]; s.rivets(d0, Z(dh+.12), d1, Z(dh+.12), .10, .011)
         for x0, x1 in ((d0-.10, d0-.02), (d1+.02, d1+.10)):                 # dull warning bars on the door's posts
             for k in range(18): z = .15+k*.12; W2 = s.win(x0, x1, Z(z+.12), Z(z), 0); m = (((s.U[W2]-x0)+(Z(z)-s.V[W2])) % .12 < .06).astype(np.float32)*np.clip(.9+.35*tile(P46, *s.U[W2].shape, 1., (k*20, 5)), 0, 1); s.put(W2, m, col=c3(.46, .38, .15), a=.7); s.put(W2, 1-(m > 0), col=c3(.06, .06, .06), a=.6)
@@ -274,7 +324,7 @@ def wall(kind):
         el(s, -2.25, -1.30, 1.25, 2.30, Z, r); el(s, 1.55, 2.05, 1.45, 2.05, Z, r)
         for i, x in enumerate((-2.10, -1.98, -1.90, -1.55)): s.line(x, Z(2.3), x, Z(4.4), (.05, .03, .03, .06)[i], col=(BARE*.5, c3(.06, .06, .07), c3(.33, .16, .11), c3(.27, .30, .32))[i], dh=22.); [bx(x-.05, x+.05, z-.02, z+.02, .004, col=BARE*.55, dh=8.) for z in (2.7, 3.2, 3.7, 4.2)]
         for x in (1.75, 1.87): s.line(x, Z(2.05), x, Z(4.4), .03, col=c3(.06, .06, .07), dh=18.)
-        bx(1.45, 1.62, .55, 1.15, .07, col=c3(.36, .11, .08), dh=45., rough=.5); bx(1.50, 1.57, 1.12, 1.25, .02, col=SOOT, dh=30.); [bx(1.40, 1.67, z-.02, z+.02, .005, col=BARE*.55, dh=12., metal=.5) for z in (.72, 1.0)]          # the fire bottle
+        xb = 0. if WHO == "nose" else .27; bx(1.45+xb, 1.62+xb, .55, 1.15, .07, col=c3(.36, .11, .08), dh=45., rough=.5); bx(1.50+xb, 1.57+xb, 1.12, 1.25, .02, col=SOOT, dh=30.); [bx(1.40+xb, 1.67+xb, z-.02, z+.02, .005, col=BARE*.55, dh=12., metal=.5) for z in (.72, 1.0)]          # the fire bottle
         s.hatch(-1.6, -.95, Z(3.45), Z(2.95), .05, latch=1); [s.rect(x-.10, x+.10, Z(3.5), Z(3.0), .03, col=c3(.05, .055, .06), dh=-10.) for x in (.0, .3, .6)]; [s.line(x-.09, Z(z), x+.09, Z(z), .014, col=BARE*.4, dh=6.) for x in (.0, .3, .6) for z in np.arange(3.05, 3.5, .06)]
     else:
         el(s, -2.3, -.75, .9, 2.4, Z, r, True); el(s, 1.25, 2.35, 1.1, 2.3, Z, r, True); [s.line(x, Z(2.4), x+.05, Z(4.4), .035, col=c3(.06, .065, .07)*(1+(i % 3)*.6), dh=16.) for i, x in enumerate((-2.1, -2.03, -1.96, -1.4, -1.33, 1.5, 1.57, 2.0))]
@@ -309,13 +359,42 @@ def small():
     s = R(L, 1.5, PAINT*.8, 55, .6); s.rect(0, L, .75, 1.5, col=c3(.16, .18, .165)); [s.rivets(x, 0, x, 1.5, .10, .010) for x in np.arange(.25, L, .55)]; [s.line(0, y, L, y, .02, col=SOOT, a=.7, dh=-2.) for y in (.4, 1.1)]; s.H += 6*noise(s.h, s.w, 40*SS, 23, 3); finish(s, 0., 1.4, 2.2, 1.3); n = noise(s.h, s.w, 70*SS, 24, 5); s.C += (SOOT-s.C)*np.clip(.35+.6*n, 0, .88)[..., None]; s.M += np.clip(-n, 0, .5); s.C += (FROST-s.C)*(np.clip(noise(s.h, s.w, 60*SS, 25, 5)*.9-.25, 0, 1)*.6)[..., None]; s.S[:] = np.clip(.5+.25*n, 0, 1); o["torn"] = s
     s = R(L, .75, c3(.14, .145, .14), 56, .95); [s.line(0, y, L, y, .06, col=c3(.22, .215, .18), dh=4., a=.8) for y in (.2, .55)]; [s.line(x, 0, x, .75, .06, col=c3(.21, .205, .175), dh=5., a=.8) for x in np.arange(.2, L, .3)]; finish(s, 0., 1.2, .2); o["canvas"] = s
     s = R(312/64, 312/64, PAINT*.7, 57); finish(s, 0.); o["belly"] = s; return o
+def wing(top, w, h, u0, chord, span, seed, slats=True):
+    """a wing's skin: x along the aircraft, v metres out from the root. Front edge at the left, moving parts at the back"""
+    s = R(w, h, PAINT*(1. if top else 1.06), seed, .62, u0, 0.); r = s.r; f = lambda q: u0+.05+chord*q
+    for q in (.13, .32, .52, .70): s.seam(f(q), 0, f(q), h, 2 if q in (.13, .70) else 1, .035)
+    for i, v in enumerate(np.arange(.45, h, .62)): (s.seam(f(0), v, f(.70), v, 1, .035) if i % 2 else s.rivets(f(0), v, f(.70), v, .10, .0085)); s.H += 0
+    for a, b in ((.3, span*.48), (span*.50, span*.96)): s.rect(f(.73), f(1.)+.2, a, b, .02, mul=.90, dh=1.5); s.frame(f(.73), f(1.)+.2, a, b, .022, .02, col=c3(.04, .042, .047), a=.92, dh=-5.); [s.rivets(f(.75), v, f(1.), v, .12, .008) for v in np.arange(a+.3, b, .45)]; [s.rect(f(.70), f(.78), v-.05, v+.05, .02, col=BARE*.55, metal=.6, dh=8.) for v in (a+.4, b-.4)]
+    for q, v in ((.24, .9), (.24, 3.2), (.44, 2.0), (.60, 4.4), (.44, 5.6)):
+        if v < span-.3: s.hatch(f(q)-.17, f(q)+.17, v-.25, v+.25, .12 if top else .16, tint=.93)
+    for q, v in ((.38, 1.4), (.38, 4.0)):
+        if v < span-.3: s.disc(f(q), v, .10, mul=.75, dh=1.); s.disc(f(q), v, .10, .085, col=c3(.42, .16, .10), a=.7); s.disc(f(q), v, .06, col=BARE*.75, metal=.6, dh=1.5); s.line(f(q)-.045, v, f(q)+.045, v, .014, col=SOOT, a=.9)
+    if top: s.rect(f(.16), f(.62), span*.05, span*.09, col=c3(.13, .135, .14), a=.7, rough=.95)
+    for k in range(60): u, v = f(r.choice([.13, .32, .52, .70, .74])), r.uniform(0, h); L = r.uniform(.3, 1.4); W = s.win(u, u+L, v-.1, v+.1); q = (s.U[W]-u)/L; s.put(W, (np.exp(-((s.V[W]-v)/(.02+.03*q))**2)*np.clip(1-q, 0, 1)*(q >= 0)).astype(np.float32), col=DIRT if r.random() < .7 else c3(.23, .155, .10), a=r.uniform(.3, .65))          # oil and dirt blown back
+    for k in range(14): u, v, q = r.uniform(u0, u0+w), r.uniform(0, h), r.uniform(.06, .25); W = s.win(u-q*2, u+q*2, v-q*2, v+q*2); s.H[W] -= r.uniform(2, 7)*np.exp(-((s.U[W]-u)/q)**2-((s.V[W]-v)/(q*.7))**2)
+    finish(s, .4, 1.15, 1.2, .9, tone=1.1); n, b, m2 = noise(s.h, s.w, 26*SS, seed+5, 5), noise(s.h, s.w, 110*SS, seed+6, 4), tile(P46, s.h, s.w, .9, (seed*31, 9)); le = np.clip(1.1-(s.U-u0)/.22+.5*n, 0, 1); s.C += (BARE*.95-s.C)*(le*.75)[..., None]; s.M += le*.5
+    d = np.clip(span-s.V, 0, 9); q = 1-d/np.clip(1.1+.7*b, .4, 3)+.25*n; fire = SM(q, .2, .6); br = SM(q, 0, .2)*(1-fire); s.C += (c3(.215, .135, .085)-s.C)*(br*.85)[..., None]; s.C += (c3(.03, .029, .03)-s.C)*(fire*.94)[..., None]; s.M *= 1-np.clip(fire+br, 0, 1); s.Q += (.94-s.Q)*fire          # burnt from its torn end
+    ice = np.clip(((.62 if top else .08)+.36*b+.22*n+.17*m2-.42)*1.5, 0, 1)*(1-.88*np.clip(fire+br, 0, 1)); s.C += (FROST-s.C)*(ice*(.72 if top else .5))[..., None]; s.M *= 1-ice; s.Q += (.93-s.Q)*ice; s.S[:] = np.clip(.58+.22*b+.12*m2, 0, 1); return s
+def more():
+    """the parts only one hull has"""
+    if WHO == "mid":
+        s = R(700/64, 190/64, PAINT*.92, 61, .62, 3.5, 0.); r = s.r; [s.seam(x, 0, x, 3, 1 if k % 2 else 2, .04) for k, x in enumerate((4.3, 5.0, 6.2, 7.4, 8.6, 9.8, 11.0, 12.2, 13.3))]; [s.seam(3.5, v, 14.5, v, 1, .035) for v in (.70, 1.27, 2.0)]; [s.hatch(a, b, 1.42, 1.9, .06, latch=2, tint=.92) for a, b in ((5.2, 6.0), (7.6, 8.4), (10.0, 10.8))]; s.hatch(8.8, 9.6, .12, .6, .06, latch=1); [s.disc(x, .4, .09, col=BARE*.6, metal=.6, dh=2.) for x in (6.6, 11.6)]
+        [s.streak(x, 1.3, r.uniform(.4, 1.3), 1, r.uniform(.02, .06), a=.6) for x in r.uniform(3.8, 14.2, 40)]; finish(s, 1, 1.2, 1.4, 1.); b, n = noise(s.h, s.w, 120*SS, 71, 5), noise(s.h, s.w, 30*SS, 72, 5); q = G(rng.normal(size=(int(s.h/80)+4, s.w)).astype(np.float32), (.8, 1.3*SS)); q /= q.std(); y, x = np.mgrid[0:s.h, 0:s.w].astype(np.float32); ln = map_coordinates(q, [y/80+1, x], order=1); q = G(ln, (0, 9*SS)); q /= q.std()
+        sw = SM(s.V+.35*b+.18*q, .75, 1.9); m = np.clip((sw*1.8+.34*q+.22*ln+.2*n-.75)*2.4, 0, 1)*np.clip(sw*4, 0, 1); s.C += (PRIMER*.55-s.C)*(np.clip(m*4, 0, 1)*(1-m)*.75)[..., None]; s.C += (c3(.555, .575, .595)*(.90+.17*np.clip(q, -1.6, 1.4)+.20*np.clip(ln, -2, 1.5))[..., None]-s.C)*(m*.93)[..., None]; s.M += (.55-s.M)*m; s.Q += (.46-s.Q)*m; gr = np.clip(-ln*1.2-q*.5-.75, 0, 1)*np.clip(sw*3, 0, 1); s.C += (DIRT*.7-s.C)*(gr*.85)[..., None]          # it slid on this side
+        ice = np.clip((.75*SM(-s.V, -1.3, -.5)+.36*b+.2*n-.32)*1.5, 0, 1)*(1-.8*m); s.C += (FROST-s.C)*(ice*.72)[..., None]; s.M *= 1-ice; s.Q += (.93-s.Q)*ice; s.S[:] = np.clip(.58+.22*b, 0, 1); return dict(wingT=wing(True, 368/64, 520/64, 5.6, 5.6, 7.75, 62), wingU=wing(False, 368/64, 520/64, 5.6, 5.6, 7.75, 63), float=s)
+    if WHO != "tail": return {}
+    s = R(432/64, 200/64, PAINT, 64, .62, 7.8, 0.); r = s.r; k = lambda v: 8.0+(3.0-v)*.55; [s.seam(k(3.0)+g, 3.0, k(0)+g, 0, 2 if g == .7 else 1, .035) for g in (.7, 2.0, 3.3, 4.3)]; [s.seam(7.8, v, 14.6, v, 1, .035) for v in (.75, 1.55, 2.35)]; s.line(k(3.)+4.42, 3., k(0)+4.42, 0, .03, col=c3(.04, .042, .047), a=.95, dh=-6.); [s.rect(k(v)+4.3, k(v)+4.55, v-.06, v+.06, .02, col=BARE*.55, metal=.6, dh=8.) for v in (.9, 1.7, 2.5)]; s.hatch(10.4, 11.1, 1.7, 2.2, .08, latch=1); s.hatch(11.9, 12.4, 1.0, 1.4, .08, latch=1)
+    s.rect(7.8, 14.6, 2.62, 2.95, mul=.8, dh=3.); [s.rivets(7.8, v, 14.6, v, .10, .014) for v in (2.68, 2.89)]; [s.streak(x, r.choice([.75, 1.55, 2.35]), r.uniform(.3, .9), 1, r.uniform(.02, .05), a=.6, side=.15) for x in r.uniform(8, 14, 36)]; finish(s, 1, 1.15, 1.2, 1., 1.1); b, n = noise(s.h, s.w, 110*SS, 81, 4), noise(s.h, s.w, 26*SS, 82, 5); q = 1-np.clip(s.V-.35, 0, 9)/np.clip(1.25+.7*b, .4, 3)+.25*n; fire = SM(q, .2, .6); br = SM(q, 0, .2)*(1-fire); s.C += (c3(.215, .135, .085)-s.C)*(br*.85)[..., None]; s.C += (c3(.03, .029, .03)-s.C)*(fire*.94)[..., None]; s.M *= 1-np.clip(fire+br, 0, 1); ice = np.clip((.30+.38*b+.24*n+.17*tile(P46, s.h, s.w, .9)-.28+.2*SM(-s.U, -9.5, -8))*1.5, 0, 1)*(1-.88*np.clip(fire+br, 0, 1)); s.C += (FROST-s.C)*(ice*.7)[..., None]; s.M *= 1-ice; s.Q += (.93-s.Q)*ice; s.S[:] = np.clip(.55+.2*b, 0, 1)
+    w, h = 176/64, 236/64; e = R(w, h, PAINT*.8, 65); e.disc(w/2, h*.45, .62, col=c3(.05, .05, .052), dh=-20.); e.disc(w/2, h*.45, .72, .62, col=BARE*.6, metal=.6, dh=8.); [e.fast(w/2+.67*math.cos(q), h*.45+.67*math.sin(q)) for q in np.arange(0, 6.2, .5)]; [e.line(w/2-.6, h*.45+y, w/2+.6, h*.45+y, .03, col=BARE*.4, dh=10.) for y in (-.3, 0, .3)]; [e.seam(0, v, w, v, 1) for v in (.6, 2.7)]; e.streak(w/2, h*.45+.6, 1.2, 1, .3, col=SOOT, a=.8); finish(e, -1, 1.2, 1.4); n = noise(e.h, e.w, 60*SS, 83, 5); ice = np.clip(.6*n, 0, 1); e.C += (FROST-e.C)*(ice*.6)[..., None]; e.S[:] = .5          # the small engine's breath hole at the very end
+    return dict(wingT=wing(True, 248/64, 452/64, 10.25, 3.8, 9., 66), wingU=wing(False, 248/64, 452/64, 10.25, 3.8, 9., 67), fin=s, cap=e)
 if __name__ == "__main__":
-    import sys; N = 2048*SS; C = np.zeros((N, N, 3), np.float32)+.16; H = np.zeros((N, N), np.float32); M = np.zeros((N, N), np.float32); Q = np.full((N, N), .7, np.float32); S = np.zeros((N, N), np.float32); NX = np.zeros((N, N, 2), np.float32)
-    X = dict(out=outside(), inn=inside(), floor=floor(), wallA=wall("A"), wallB=wall("B"), wallC=wall("C"), **small())
+    N = 2048*SS; C = np.zeros((N, N, 3), np.float32)+.16; H = np.zeros((N, N), np.float32); M = np.zeros((N, N), np.float32); Q = np.full((N, N), .7, np.float32); S = np.zeros((N, N), np.float32); NX = np.zeros((N, N, 2), np.float32)
+    X = dict(out=outside(), inn=inside(), floor=floor(), **{"wall"+k: wall(k) for k in "ABC" if "wall"+k in A}, **small()); X.update(more()); X = {k: s for k, s in X.items() if k in A}
+    for k in J["rot"]: s = X[k]; s.C, s.H, s.M, s.Q, s.S = s.C.transpose(1, 0, 2), s.H.T, s.M.T, s.Q.T, s.S.T; s.h, s.w = s.w, s.h
     for k, s in X.items():
         x, y, w, h = [q*SS for q in A[k]]; f = (lambda q: q[:h, :w]); g = [f(s.C*(1+(c3(.84, .94, 1.18)-1)*np.clip(1.6-2.6*s.C.mean(2), 0, 1)[..., None]) if k in ('inn', 'floor', 'wallA', 'wallB', 'crate', 'crate2') else s.C), f(s.H), f(s.M*(.45 if k in ('inn', 'floor', 'wallA', 'wallB') else .7)), f(s.Q), f(s.S)]; hh, ww = g[1].shape; hs = G(s.H, .55*SS)[:h, :w]; ny, nx = np.gradient(hs*s.d/1000.); kk = 1.35 if k in ('inn', 'wallA', 'wallB', 'floor') else 1.8
         nrm = np.stack([-nx*kk, ny*kk], 2)
         pad = 7*SS; e = lambda q: np.pad(q, ((pad, pad), (pad, pad))+(((0, 0),) if q.ndim == 3 else ()), mode="edge"); Y, Xx = slice(y-pad, y+hh+pad), slice(x-pad, x+ww+pad); C[Y, Xx], M[Y, Xx], Q[Y, Xx], S[Y, Xx], NX[Y, Xx] = e(g[0]), e(g[2]), e(g[3]), e(g[4]), e(nrm)
         lg = np.clip((g[1]-G(g[1], 6*SS))*.1, 0, 1); H[Y, Xx] = e(lg)
     dn = lambda q: q.reshape(2048, SS, 2048, SS, -1).mean((1, 3)); C, M, Q, S, H, NX = [dn(q) for q in (C.clip(0, 1)**2.2, M, Q, S, H, NX)]; C = C**(1/2.2)
-    o = HV+"/tex/"; im = lambda a: Image.fromarray((np.clip(a, 0, 1)*255+.5).astype(np.uint8)); im(C).save(o+"Nose_colour.png"); z = 1/np.sqrt(1+(NX**2).sum(2)); im(np.dstack([NX[..., 0]*z*.5+.5, NX[..., 1]*z*.5+.5, z*.5+.5])).save(o+"Nose_normal.png"); im(np.dstack([M[..., 0].clip(0, 1), H[..., 0], S[..., 0], 1-Q[..., 0]])).save(o+"Nose_mask.png"); print("done", [round(float(q), 3) for q in C.reshape(-1, 3).mean(0)])
+    o = HV+"/tex/"; NM = WHO.title(); im = lambda a: Image.fromarray((np.clip(a, 0, 1)*255+.5).astype(np.uint8)); im(C).save(o+NM+"_colour.png"); z = 1/np.sqrt(1+(NX**2).sum(2)); im(np.dstack([NX[..., 0]*z*.5+.5, NX[..., 1]*z*.5+.5, z*.5+.5])).save(o+NM+"_normal.png"); im(np.dstack([M[..., 0].clip(0, 1), H[..., 0], S[..., 0], 1-Q[..., 0]])).save(o+NM+"_mask.png"); print("done", [round(float(q), 3) for q in C.reshape(-1, 3).mean(0)])
