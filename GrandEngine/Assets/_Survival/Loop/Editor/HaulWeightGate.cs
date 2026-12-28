@@ -1,0 +1,353 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using GE.Survival.Core;
+using GE.Survival.Fire;
+using GE.Survival.FireScene;
+using GE.Survival.Move;
+using GE.Survival.Playground;
+using GE.Survival.Playground.EditorTools;
+using GE.Survival.Rig;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.Loop.EditorTools
+{
+    // HAUL-WEIGHT-1: hauling by weight in the playground, by real keys. What the gate sets itself is said in its line.
+    //   Unity -batchmode -nographics -projectPath . -executeMethod GE.Survival.Loop.EditorTools.LoopTools.HaulWeightGate -logFile <log>
+    public static partial class LoopTools
+    {
+        public static void HaulWeightGate() => GateGo(HaulWeightRun(), PlaygroundTools.ScenePath, () =>
+        {
+            GateInput.StopToTurn = true;
+            System.Environment.SetEnvironmentVariable(HaulYard.OffKey, "on");
+            PlaygroundTools.MakeScene();
+        });
+
+        static float hwSpeed;
+        static float hwLoad;
+        static Vector3 hwCamp;
+        static bool hwBack;
+        // his steady walk along a flat strip behind the camp, the snow's and the wind's own share taken out
+        static IEnumerator HwWalk(string what)
+        {
+            var o = O;
+            var pl = o.Valley.Player;
+            var body = pl.GetComponent<MoveBody>();
+            var from = hwCamp + new Vector3(hwBack ? 24f : 2f, 0f, -9f);
+            var to = hwCamp + new Vector3(hwBack ? 2f : 24f, 0f, -9f);
+            hwBack = !hwBack;
+            yield return Walk(from, 0.6f, 200f);
+            to.y = o.Valley.Ground.SurfaceHeight(to.x, to.z) + 1.4f;
+            yield return GateInput.LookAt(o.Valley.Camera, to, 2f);
+            GateInput.Hold(Key.W, true);
+            yield return Seconds(2.5f);
+            float sum = 0f;
+            float load = 0f;
+            int n = 0;
+            float end = Time.time + 4f;
+            while (Time.time < end)
+            {
+                sum += Flat(pl.FlatVelocity).magnitude / Mathf.Max(0.01f, body.SnowShare * body.WindShare);
+                load += body.LoadShare;
+                n++;
+                yield return null;
+            }
+            GateInput.Hold(Key.W, false);
+            yield return Seconds(0.8f);
+            hwSpeed = sum / Mathf.Max(1, n);
+            hwLoad = load / Mathf.Max(1, n);
+            Debug.Log($"LOOPC speed, {what}: {hwSpeed:0.00} m/s (snow and wind taken out), load share {hwLoad:0.000}, counted {pl.CarriedKg:0.0} kg");
+        }
+        // he stands at the sledge's back (or front), on the camp's side, and looks at the load
+        static IEnumerator HwAtSledge(LoopHaul h, bool front)
+        {
+            var s = h.TheSledge;
+            var turn = Quaternion.Euler(0f, s.Yaw, 0f);
+            var at = s.At + turn * new Vector3(0.9f, 0f, front ? 1.3f : -0.7f);
+            yield return Walk(at, 0.25f, 90f);
+            yield return Aim(s.At + turn * new Vector3(0f, 0.3f, front ? 0.5f : -0.3f), 1f);
+            yield return Frames(4);
+        }
+        static WoodPiece HwPut(string kind, float cm, float len, Vector3 at)
+        {
+            at.y = O.Valley.Ground.SurfaceHeight(at.x, at.z) + 0.2f;
+            var p = W.W.MakeOf(kind, cm, len, 0f, at - Vector3.right * len * 0.5f, at + Vector3.right * len * 0.5f);
+            W.W.Pieces.Add(p);
+            W.PlaceAt(p, at, Vector3.right);
+            return p;
+        }
+        static IEnumerator HwBreak(HaulSource rock, int blows)
+        {
+            var o = O;
+            var foot = rock.transform.position + new Vector3(0f, 0f, 1.7f);
+            yield return Walk(foot, 0.3f, 90f);
+            yield return Aim(rock.transform.position + Vector3.up * 0.5f, 1.5f);
+            int want = rock.Strikes + blows;
+            float until = Time.time + 60f;
+            GateInput.Mouse(true);
+            while (rock && rock.Strikes < want && Time.time < until) yield return null;
+            GateInput.Mouse(false);
+            yield return Seconds(1.5f);
+        }
+        static IEnumerator HwFell(WoodAxe axe, WoodAxe.Standing tree)
+        {
+            var o = O;
+            yield return Walk(tree.At + new Vector3(0f, 0f, -1.1f), 0.25f, 90f);
+            yield return Aim(tree.At + Vector3.up * 1.1f, 1f);
+            float until = Time.time + 240f;
+            GateInput.Mouse(true);
+            while (!tree.Falling && axe.Trees.Contains(tree) && Time.time < until) yield return null;
+            GateInput.Mouse(false);
+            while (axe.Trees.Contains(tree) && Time.time < until) yield return null;
+            yield return Seconds(2f);
+        }
+
+        static IEnumerator HaulWeightRun()
+        {
+            float t = Time.time;
+            PlaygroundWorld pw = null;
+            PlaygroundHost host = null;
+            HaulYard yard = null;
+            while (Time.time - t < 120f)
+            {
+                pw = Object.FindAnyObjectByType<PlaygroundWorld>();
+                host = Object.FindAnyObjectByType<PlaygroundHost>();
+                yard = Object.FindAnyObjectByType<HaulYard>();
+                if (W != null && W.Ready && I != null && I.Inv != null && pw && pw.Started && pw.Relaid >= 3 && host && host.Ready && yard && yard.Laid) break;
+                yield return null;
+            }
+            if (!yard || !yard.Laid)
+            {
+                Check(false, "the haul yard did not come up");
+                Done();
+                yield break;
+            }
+            var rig = W;
+            var o = O;
+            var h = rig.GetComponent<LoopHaul>();
+            var axe = yard.ThickTree != null ? Object.FindAnyObjectByType<WoodAxe>() : null;
+            var rules = HaulRules.Live;
+            var pl = o.Valley.Player;
+            var move = pl.GetComponent<MoveBody>();
+            hwCamp = rig.CampAt;
+            hwBack = false;
+            Time.captureFramerate = 30;
+            yield return Seconds(2f);
+            GateInput.Begin();
+            yield return null;
+            yield return null;
+            yield return GateInput.Click();
+            yield return Seconds(0.5f);
+
+            // ===== 1. the switch: on here, off in the sheet the play world reads =====
+            var file = System.IO.File.ReadAllText(System.IO.Path.Combine(Application.streamingAssetsPath, "Balance", "numbers.csv"));
+            var world = new HaulRules { byWeight = true };
+            int rows = world.Read(file);
+            Check(h.On && rig.OneRule, "1: the weight rule is on in the playground");
+            Check(rows == HaulRules.Rows.Length && !world.byWeight && world.parkM == 0f, $"1: the play world's sheet has {rows} haul rows of {HaulRules.Rows.Length}, by weight {world.byWeight}, parking {world.parkM:0} m");
+            Check(!new HaulRules().byWeight, "1: off is also the code's own default");
+            var curve = move.Settings.windLoad.load;
+            Check(curve.Length == 5 && curve[4].x == 200f, $"1: the load curve goes on to {curve[curve.Length - 1].x:0} kg (x{curve[curve.Length - 1].y:0.00})");
+
+            // ===== 2. weight from size =====
+            var thinKg = 0f;
+            var thickKg = 0f;
+            var before = new HashSet<WoodPiece>(rig.W.Pieces);
+            I.Inv.Selected = System.Array.FindIndex(I.Inv.Slots, s => s.Id == "axe");
+            yield return Frames(5);
+            yield return HwFell(axe, yard.ThinTree);
+            foreach (var p in rig.W.Pieces) if (!before.Contains(p) && p.Kind != "twig" && p.Kind != "stick") thinKg += p.Kg;
+            before = new HashSet<WoodPiece>(rig.W.Pieces);
+            yield return HwFell(axe, yard.ThickTree);
+            foreach (var p in rig.W.Pieces) if (!before.Contains(p) && p.Kind != "twig" && p.Kind != "stick") thickKg += p.Kg;
+            Check(thinKg > 5f && thickKg > thinKg * 3f, $"2: felled by the axe: the thin tree gives {thinKg:0} kg, the thick one {thickKg:0} kg");
+            var shortLog = rig.W.MakeOf("trunk", 18f, 1f, 0f, Vector3.zero, Vector3.right);
+            var longLog = rig.W.MakeOf("trunk", 18f, 2f, 0f, Vector3.zero, Vector3.right * 2f);
+            var fatLog = rig.W.MakeOf("trunk", 36f, 1f, 0f, Vector3.zero, Vector3.right);
+            Check(Mathf.Abs(longLog.Kg / shortLog.Kg - 2f) < 0.01f && Mathf.Abs(fatLog.Kg / shortLog.Kg - 4f) < 0.01f, $"2: a log 18 cm x 1 m is {shortLog.Kg:0.0} kg, twice the length {longLog.Kg:0.0}, twice the thickness {fatLog.Kg:0.0}");
+
+            // ===== 3. rock and ore by the axe =====
+            int rocks0 = rig.W.Pieces.Count(p => p.Kind == "rock");
+            yield return HwBreak(yard.Rock, 12);
+            int rocks = rig.W.Pieces.Count(p => p.Kind == "rock") - rocks0;
+            Check(rocks == 3 && yard.Rock.Strikes == 12, $"3: 12 blows on the rock: {rocks} pieces ({yard.Rock.Strikes} landed)");
+            yield return HwBreak(yard.Ore, 8);
+            var ore = rig.W.Pieces.Where(p => p.Kind == "ore").ToList();
+            var rock = rig.W.Pieces.Where(p => p.Kind == "rock").ToList();
+            Check(ore.Count == 2 && rock.Count > 0 && ore.Average(p => p.Kg) > rock.Average(p => p.Kg) * 1.2f, $"3: ore {ore.Count} pieces of {(ore.Count > 0 ? ore.Average(p => p.Kg) : 0f):0.0} kg, rock pieces of {(rock.Count > 0 ? rock.Average(p => p.Kg) : 0f):0.0} kg");
+            Check(rock.All(p => !p.AnyHot) && rock.Count > 0 && !rig.CanTake(null, out _) && !I.OneHand(rock[0], out _), "3: a rock never goes in the pack");
+            if (rock.Count < 3)
+            {
+                Done();
+                yield break;
+            }
+
+            // ===== 4. the one curve =====
+            yield return HwWalk("empty hands");
+            float empty = hwSpeed;
+            float emptyLoad = hwLoad;
+            // the rocks into the arms: F held on one takes the like round it
+            yield return Walk(rock[0].Mid + new Vector3(0f, 0f, 0.8f), 0.3f, 90f);
+            yield return Aim(rock[0].Mid, 0.8f);
+            yield return Frames(4);
+            GateInput.Hold(Key.F, true);
+            yield return Seconds(0.8f);
+            GateInput.Hold(Key.F, false);
+            yield return Seconds(1f);
+            var held = rig.Hands.ToList();
+            float heldKg = held.Sum(p => p.Kg);
+            Check(held.Count >= 2 && held.All(p => p.Kind == "rock") && heldKg <= rules.handsKg, $"4: F held at a rock: {held.Count} rocks in the arms, {heldKg:0.0} kg (the arms hold {rules.handsKg:0})");
+            string words = h.LoadWords(out _, out bool carriedWords);
+            yield return Seconds(0.4f);
+            words = h.LoadWords(out _, out carriedWords);
+            Check(words == $"{held.Count} rocks · {HaulRules.Kg(heldKg)}" && carriedWords, $"4: the readout: '{words}'");
+            yield return HwWalk($"{heldKg:0} kg of rock in the arms");
+            float hands = hwSpeed;
+            float handsLoad = hwLoad;
+            float asked = MoveRules.LoadShare(move.Settings.windLoad, pl.CarriedKg);
+            Check(hands < empty * 0.95f && Mathf.Abs(hands / empty - asked / emptyLoad) < 0.06f, $"4: {heldKg:0} kg in the arms: x{hands / empty:0.00} of the empty walk, the curve says x{asked / emptyLoad:0.00}");
+            Check(rig.Hands.Count == held.Count, $"4: still in his arms after the walk ({rig.Hands.Count})");
+
+            // ===== 5. onto the sledge, pulled, and off again: the same pieces =====
+            var ids = held.Select(p => p.Id).OrderBy(i => i).ToList();
+            yield return HwAtSledge(h, false);
+            h.SledgeWord(out var key, out var word, out _);
+            Check(key == "Q", $"5: at the sledge with full arms the prompt says '{key} {word}'");
+            yield return GateInput.HoldFor(Key.Q, 0.8f);
+            yield return Seconds(0.6f);
+            var load = h.TheSledge.Load;
+            Check(load.Count == held.Count && rig.Hands.Count == 0 && load.All(p => !rig.W.Pieces.Contains(p)) && Mathf.Abs(h.LoadKg - heldKg) < 0.01f, $"5: Q held: {load.Count} on the sledge, {h.LoadKg:0.0} kg, {rig.Hands.Count} left in the arms");
+            Check(load.All(p => rig.Bodies.Of(p) == null), "5: what lies on the sledge has no physics body");
+            yield return HwAtSledge(h, true);
+            yield return GateInput.Tap(Key.F);
+            yield return Frames(4);
+            Check(h.Roped, "5: F at its front: the rope in his hand");
+            yield return HwWalk($"{heldKg:0} kg on the sledge");
+            float pulled = hwSpeed;
+            Check(h.Roped && pulled > hands * 1.03f && hwLoad > handsLoad, $"5: the same {heldKg:0} kg: {pulled:0.00} m/s on the sledge, {hands:0.00} m/s in the arms");
+            yield return GateInput.Tap(Key.F);
+            Check(h.Roped, "5: F never lets the rope go");
+            yield return GateInput.Tap(Key.Q);
+            yield return Frames(4);
+            Check(!h.Roped, "5: Q lets the rope go");
+
+            // more and more of it: slower and slower. Set by the gate: ore lumps made and laid on the sledge without the walk to it
+            float last = pulled;
+            foreach (int want in new[] { 100, 280 })
+            {
+                while (h.LoadKg + 22f < want)
+                {
+                    var lump = HwPut("ore", 20f, 0.24f, h.TheSledge.At + new Vector3(2f, 0f, 0f));
+                    yield return null;
+                    if (!h.LoadPiece(lump, out var no))
+                    {
+                        Debug.Log($"LOOPC the sledge at {h.LoadKg:0} kg takes no more: {no}");
+                        break;
+                    }
+                }
+                yield return HwAtSledge(h, true);
+                yield return GateInput.Tap(Key.F);
+                yield return Frames(4);
+                yield return HwWalk($"{h.LoadKg:0} kg on the sledge");
+                asked = MoveRules.LoadShare(move.Settings.windLoad, pl.CarriedKg);
+                Check(h.Roped && h.LoadKg > want - 30f && hwSpeed < last && Mathf.Abs(hwSpeed / empty - hwLoad / emptyLoad) < 0.06f, $"5: {h.LoadKg:0} kg on the sledge: {hwSpeed:0.00} m/s, x{hwSpeed / empty:0.00} of the empty walk (the curve x{hwLoad / emptyLoad:0.00}), slower than the load before");
+                last = hwSpeed;
+                yield return GateInput.Tap(Key.Q);
+                yield return Frames(4);
+            }
+            // too much
+            for (int i = 0; i < 3; i++)
+            {
+                var lump = HwPut("ore", 20f, 0.24f, h.TheSledge.At + new Vector3(2f, 0f, i * 0.4f));
+                yield return null;
+                h.LoadPiece(lump, out _);
+            }
+            Check(h.LoadKg <= rules.sledgeKg + 0.1f, $"5: never over its limit ({h.LoadKg:0} of {rules.sledgeKg:0} kg)");
+            // one off into the hands
+            yield return HwAtSledge(h, false);
+            int was = load.Count;
+            var top = load[load.Count - 1];
+            h.SledgeWord(out key, out word, out _);
+            yield return GateInput.Tap(Key.F);
+            yield return Seconds(1f);
+            Check(load.Count == was - 1 && rig.Hands.Contains(top), $"5: F at its back ('{word}'): the top piece in his hands {rig.Hands.Contains(top)}, {load.Count} left of {was}");
+            yield return GateInput.Tap(Key.Q);
+            yield return Seconds(0.5f);
+            Check(load.Contains(top) && load.Count == was, "5: Q: on the sledge again");
+            var on = load.ToList();
+            float onKg = h.LoadKg;
+            yield return HwAtSledge(h, false);
+            yield return GateInput.HoldFor(Key.F, 0.8f);
+            yield return Seconds(2f);
+            Check(load.Count == 0 && on.All(p => rig.W.Pieces.Contains(p)) && Mathf.Abs(on.Sum(p => p.Kg) - onKg) < 0.01f && ids.All(i => on.Any(p => p.Id == i)), $"5: F held: all {on.Count} off beside it, the same pieces, {on.Sum(p => p.Kg):0.0} of {onKg:0.0} kg");
+            Check(on.All(p => rig.Bodies.Of(p) != null), "5: they have their bodies again");
+
+            // ===== 6. a dragged stem counts by the same curve =====
+            var stem = HwPut("trunk", 26f, 3.2f, hwCamp + new Vector3(3f, 0f, -11f));
+            yield return Seconds(2f);
+            yield return TakeLog(stem);
+            Check(rig.Dragged == stem, $"6: a stem of {stem.Kg:0} kg dragged by its end {takeNote}");
+            yield return HwWalk($"a {stem.Kg:0} kg stem dragged");
+            Check(rig.Dragged == stem && Mathf.Abs(hwSpeed / empty - hwLoad / emptyLoad) < 0.06f && hwSpeed < empty * 0.95f && rig.DragShareNow == 1f, $"6: x{hwSpeed / empty:0.00} of the empty walk, the curve x{hwLoad / emptyLoad:0.00}, {h.DragKgNow:0} kg counted");
+            yield return GateInput.Tap(Key.Q);
+            yield return Seconds(1f);
+
+            // ===== 7. thousands of pieces =====
+            float Frame(List<double> l) => (float)l.OrderBy(x => x).ElementAt(l.Count / 2);
+            var clock = new System.Diagnostics.Stopwatch();
+            IEnumerator Time60(List<double> l)
+            {
+                yield return null;
+                clock.Restart();
+                for (int i = 0; i < 60; i++)
+                {
+                    yield return null;
+                    l.Add(clock.Elapsed.TotalMilliseconds);
+                    clock.Restart();
+                }
+            }
+            yield return Walk(hwCamp + new Vector3(2f, 0f, -9f), 1f, 90f);
+            yield return Seconds(3f);
+            var few = new List<double>();
+            yield return Time60(few);
+            int lying0 = rig.W.Pieces.Count;
+            int parked0 = h.Parked;
+            var many = new List<WoodPiece>();
+            // set by the gate: 2000 lumps in 250 heaps of 8, far down the flat strip
+            for (int i = 0; i < 250; i++)
+                for (int k = 0; k < 8; k++)
+                {
+                    var at = hwCamp + new Vector3(50f + i % 25 * 2f, 0f, -12f + i / 25 * 2f) + new Vector3(k % 2 * 0.3f, 0f, k / 2 * 0.3f);
+                    many.Add(HwPut("rock", 20f, 0.24f, at));
+                }
+            float lay = Time.time;
+            while (Time.time - lay < 120f && many.Any(p => rig.W.Pieces.Contains(p))) yield return Seconds(1f);
+            int parked = many.Count(p => !rig.W.Pieces.Contains(p));
+            Check(parked == 2000 && h.Parked >= 2000, $"7: {parked} of 2000 far pieces became data in {Time.time - lay:0} s ({h.PilesParked} piles so far)");
+            var lots = new List<double>();
+            yield return Time60(lots);
+            Check(Frame(lots) < Frame(few) * 1.15f + 1f, $"7: a frame takes {Frame(lots):0.0} ms with them, {Frame(few):0.0} ms before ({lying0} pieces lay there, {parked0} parked); no picture drawn in this run");
+            var goal = hwCamp + new Vector3(46f, 0f, -9f);
+            yield return Walk(goal, 2f, 120f);
+            yield return Seconds(1f);
+            var me = pl.transform.position;
+            var close = many.Where(p => Flat(p.Mid - me).magnitude < rules.parkM * 0.6f).ToList();
+            Check(close.Count > 20 && close.All(p => rig.W.Pieces.Contains(p) && rig.Bodies.Of(p) != null), $"7: he walks up: the {close.Count} pieces within {rules.parkM * 0.6f:0} m are real again, {h.Parked} still data");
+            yield return Walk(hwCamp + new Vector3(2f, 0f, -9f), 1f, 120f);
+
+            // ===== 8. the switch thrown while he plays =====
+            var few2 = HwPut("rock", 20f, 0.24f, h.TheSledge.At + new Vector3(2f, 0f, 0f));
+            yield return null;
+            h.LoadPiece(few2, out _);
+            rules.byWeight = false;
+            yield return Frames(5);
+            curve = move.Settings.windLoad.load;
+            Check(!h.On && !rig.OneRule && curve.Length == 3 && h.Parked == 0 && h.TheSledge.Load.Count == 0 && rig.W.Pieces.Contains(few2) && many.All(p => rig.W.Pieces.Contains(p)) && rig.W.WoodKgM3 == 500f && ArmfulSettings.StoneCost == null, $"8: off: the curve ends at {curve[curve.Length - 1].x:0} kg as before, nothing parked, the load beside the sledge");
+            rules.byWeight = true;
+            yield return Frames(5);
+            Check(h.On && move.Settings.windLoad.load.Length == 5, "8: and on again");
+            Done();
+        }
+    }
+}

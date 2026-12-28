@@ -23,10 +23,13 @@ namespace GE.Survival.FireScene
         public static ArmfulSettings Live { get { if (!live) { live = Resources.Load<ArmfulSettings>("Armful"); if (!live) live = CreateInstance<ArmfulSettings>(); } return live; } }
 
         public static float KgOf(WoodPiece p) => p.Kg + p.S[0].Water * p.S.Length;
+        public static System.Func<WoodPiece, int> StoneCost;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStoneCost() { StoneCost = null; }
         // 0 = not an armful piece (alone in empty arms, or dragged)
         public int CostOf(WoodPiece p)
         {
             if (p == null || p.Alone || p.Kind == "trunk") return 0; // WORLD-CW-11: a piece marked Alone is never an armful piece
+            if (p.Stone) return StoneCost != null ? StoneCost(p) : 0; // HAUL-WEIGHT-1: by weight (null: alone in empty arms)
             if (p.Kind == "twig") return twigCost;
             if (p.Kind == "stick") return stickCost;
             return KgOf(p) < pieceMaxKg ? pieceCost : 0;

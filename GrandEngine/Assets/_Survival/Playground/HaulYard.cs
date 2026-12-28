@@ -1,0 +1,58 @@
+using GE.Survival.Fire;
+using GE.Survival.FireScene;
+using GE.Survival.Loop;
+using UnityEngine;
+
+namespace GE.Survival.Playground
+{
+    // HAUL-WEIGHT-1: the playground runs the weight rule ON and has what it takes to try it, all near the camp:
+    // a sledge by the log pile, a thin and a thick tree, a rock and an ore boulder. The numbers come from the same sheet as the game's.
+    public sealed class HaulYard : MonoBehaviour
+    {
+        /// <summary>The gates written before the weight rule play the yard without it (GE_HAUL=off)</summary>
+        public const string OffKey = "GE_HAUL";
+        const float ParkM = 32f;
+        PlaygroundWorld world;
+        LoopHaul haul;
+        WoodAxe axe;
+        public bool Laid { get; private set; }
+        public WoodAxe.Standing ThinTree { get; private set; }
+        public WoodAxe.Standing ThickTree { get; private set; }
+        public HaulSource Rock { get; private set; }
+        public HaulSource Ore { get; private set; }
+
+        void Start()
+        {
+            world = GetComponent<PlaygroundWorld>();
+            haul = GetComponent<LoopHaul>();
+            if (System.Environment.GetEnvironmentVariable(OffKey) == "off") enabled = false;
+        }
+        void Update()
+        {
+            if (Laid || !world || !world.Started || !haul) return;
+            if (!axe) axe = world.Rig.GetComponent<WoodAxe>();
+            if (!axe) axe = FindAnyObjectByType<WoodAxe>();
+            if (!axe || axe.Builds == 0) return;
+            Laid = true;
+            var path = System.IO.Path.Combine(Application.streamingAssetsPath, "Balance", "numbers.csv");
+            var rules = HaulRules.Live;
+            int n = System.IO.File.Exists(path) ? rules.Read(System.IO.File.ReadAllText(path)) : 0;
+            if (n != HaulRules.Rows.Length) Debug.LogWarning($"HAUL yard: {n} of {HaulRules.Rows.Length} haul rows in the sheet; the rest are the code's own");
+            rules.byWeight = true;
+            if (rules.parkM <= 0f) rules.parkM = ParkM;
+            var c = world.Rig.CampAt;
+            haul.MakeSledge(On(c + new Vector3(7.5f, 0f, 1f)), 0f);
+            ThinTree = axe.PlantAt(On(c + new Vector3(9f, 0f, 7f)), 14f, 6f, 7f, "yard tree, thin");
+            ThickTree = axe.PlantAt(On(c + new Vector3(14f, 0f, 7f)), 32f, 12f, 12f, "yard tree, thick");
+            haul.Big.Add(ThickTree);
+            Rock = HaulSource.Make("rock", On(c + new Vector3(12f, 0f, -3f)), new Vector3(1.8f, 1.3f, 1.6f), 8, new Color(0.33f, 0.34f, 0.36f));
+            Ore = HaulSource.Make("ore", On(c + new Vector3(16f, 0f, -3f)), new Vector3(1.6f, 1.2f, 1.5f), 6, new Color(0.40f, 0.22f, 0.13f));
+            Debug.Log($"HAUL yard laid at the camp {c}: sledge, two trees, rock, ore; {n} rows read");
+        }
+        Vector3 On(Vector3 p)
+        {
+            p.y = world.One.Valley.Ground.SurfaceHeight(p.x, p.z);
+            return p;
+        }
+    }
+}
