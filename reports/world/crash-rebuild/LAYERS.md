@@ -33,7 +33,13 @@ Weak points first.
 - **The tumbled ones look alike** (seeds 5, 6, 7, 8): one heap with pieces round it. Seed 1 differs a little (hulls in a row along its strip of land).
 - **The broken ones on narrow land line up** (seeds 3, 4, 10, 11): three hulls in a rough row, because the dry ground between the rivers is a strip. Seeds 9 and 12 read as truly scattered.
 - **New guard, not in the order:** a hull or small piece that fell free of the line must have a straight dry walk from the wake hull. Without it four seeds put a hull across a river from the wake place. It keeps everything on one bank, and it is part of why the broken ones line up.
-- Tumbled hulls stay upright. Art's pieces allow 4 degrees of tilt at most (Mid 2 across), so none lies on its side.
+- **Side-lying hulls (director 29 Dec, built): only two of the twelve seeds show one**, and both are the Tail (seeds 5 and 7). Five seeds are tumbled; each has two free hulls; two of those ten rolls came up, and both lie on their side. Over 2000 seeds the roll is 50% per hull, so a tumbled crash has at least one roll in three of four, and both in one of four. The twelve are a thin sample.
+- **No side-lying Mid is shown.** No Mid rolled one on these twelve seeds. Checked in numbers only (`CwLayerSheets.SideCheck`): all twelve seeds forced to tumbled with both hulls rolled. 24 of 24 lie on their side inside Art's limits, Mid and Tail, and no site moves.
+- **The fall back to upright has never fired.** It is built (a rolled hull that meets its limits nowhere at the site lies upright), but no seed tried so far needed it.
+- A side-lying hull never moves the site. The place is found with every hull upright. Then the rolled hulls are laid on their sides there: both, else one alone, else upright.
+- The Mid's length lies ACROSS its slide. On its side it takes 7 to 10 m along its slide and 20 m across it. The Tail takes 14 m along and 8 m across, with its open end at the back of its slide.
+- Three stand-in numbers in the side-lying guards are mine, not Art's and not the director's: 4 m clear out from the open end, the bed may turn the land at most 6 degrees to meet Art's slope limits, the ground the wings go into is at most 15 degrees steep ("near flat" on Art's page).
+- A side-lying hull gets no bank ahead at all. The order said no bank at the open end; a rolled hull pushed nothing ahead of it, and the Mid's front runs along its whole length, open end included. Its short gouge and burnt ground stay.
 - "15 to 35 m apart" for tumbled is clear ground between two hulls' boxes. Their middles end 40 to 56 m apart.
 - The far fire and the middle ring still lie along the wake hull's line on every type. On broken and tumbled that is open ground, not by the other hulls. Their places are layer 7.
 - "Every hull door reachable on foot" is still only: 3 m clear round each walk-in hull, plus the dry walk above. Slope and step wait for layer 9.
@@ -128,6 +134,15 @@ Numbers the seed rolls from (layer 3), all stand-ins:
 | TUMBLED: own gouge | 6 to 12 m long, 0.8 m deep | Short and deep. |
 | TUMBLED: small pieces | 8 to 40 m from the middle of the heap | Any bearing. |
 | which hull lies far (or is laid second) | Mid or Tail, even chance | |
+| TUMBLED: a free hull lies on a side | chance 0.5 each, rolled alone | Director 29 Dec. Never the wake Nose. Never on slide or broken. |
+| side-lying: which side is down | even chance | Mid: hole side or closed side. Tail: doorway side or other side. |
+| side-lying: roll | 80 to 110 degrees, by seed | Art's range. Turned about the piece's length. |
+| side-lying: sink | 30 to 60 cm, by seed | Art's range. The wings go deeper, into the ground. |
+| side-lying: slope along its length | Mid: open end 0 higher, 2 to 4 lower. Tail: 2 higher, 4 lower | Art's limits. The bed holds it there. |
+| side-lying: the bed may turn the land | 6 degrees at most (STAND-IN) | More and it lies upright instead. |
+| side-lying: ground the wings go into | at most 15 degrees, dry, 10 m from water (STAND-IN for "near flat") | |
+| side-lying: clear out from the open end | 4 m (STAND-IN) | No piece, no bank, not the wake place. |
+| side-lying: when no place meets its limits | it lies upright | Never dropped. The seed never fails. |
 | room between small pieces | 2 m | Guard: no overlap. |
 | clear ground round a walk-in hull | 3 m | Guard: its doors are not blocked by another piece. |
 | room round the wake place's fires and pile | 3 m | Guard: the wake kernel is never crowded or moved. |
@@ -149,6 +164,7 @@ Pictures:
 - `layer4_shelf_cut.png`: one cut ACROSS the shelf on seed 7, true scale. Grey dashes = the land before. White = after. Brown = the pile, red = the near fire, the blue figure is 1.8 m.
 - `layer4_side_cuts.png`: one side-on cut per type along the wake hull's line, true scale. Top: slide (seed 2). Middle: broken (seed 3). Bottom: tumbled (seed 1).
 - `layer4_seeds1to12.png`: the whole site.
+- `layer4_sidelying_closeup.png`: the side-lying hulls of seeds 5 and 7, 60 m across, same colours. Thick box = what stands over the ground. Dashed box = the ground its wings go into. White line = 4 m out from its open end.
 
 Weak points first.
 - **No crash-made face over 45 degrees is left outside the Nose's front bank**, on any of the twelve seeds. But the pass does not reach 35 everywhere: seven seeds keep 5 to 18 m2 between 35 and 43 degrees (seeds 2, 3, 5, 6, 7, 8, 11; most on seed 11, 18 m2). Those faces lie against a piece or a flat part, which may not move.
@@ -210,7 +226,7 @@ What is shaped, per type:
 - TUMBLED: as broken, with short deep gouges (6 to 12 m, 0.8 m deep).
 - Small pieces: a 7 m gouge, 0.3 m deep, lightly burnt.
 
-Hull tilt: each piece carries its own two numbers from Art (tilt along, tilt across). Lying on a side is approved for the tumbled type (director 29 Dec, chance 0.5) and is built next (Art's page ART-HAULER-SIDE-2).
+Hull tilt: each piece carries its own two numbers from Art (tilt along, tilt across). Lying on a side is approved for the tumbled type (director 29 Dec, chance 0.5) and is built (Art's page ART-HAULER-SIDE-2). A side-lying hull: its bed runs along its length and holds Art's slope limits there; it sinks 30 to 60 cm; no bank ahead; its gouge ends under what lies on the ground, not under its pivot. Seed 5's Tail: other side down, roll 83, sunk 55 cm, open end 1.7 degrees higher (limit 2). Seed 7's Tail: other side down, roll 108, sunk 59 cm, open end 0.6 higher.
 
 | Number | Value | What it does |
 |---|---|---|

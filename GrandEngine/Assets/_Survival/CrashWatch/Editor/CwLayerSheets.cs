@@ -35,6 +35,28 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float b = s.G.BareHeight(x, z); s.Bare[q] = b; s.Shaped[q] = s.G.Height(x, z); s.Tint[q] = s.G.Stamps.TintAt(x, z); s.Wet[q] = s.G.WaterLevel(x, z) > b + 0.05f; s.Lo = Mathf.Min(s.Lo, b); s.Hi = Mathf.Max(s.Hi, b);
             }
         }
+        // numbers only: every seed 1 to 12 forced to TUMBLED with both free hulls rolled to lie on a side. How many can, which lie upright instead and why, whether the site moves.
+        public static void SideCheck()
+        {
+            int code = 0; float o0 = CrashLayout.R.TypeSlideOdds, o1 = CrashLayout.R.TypeBrokenOdds, o2 = CrashLayout.R.TypeTumbledOdds, so = CrashLayout.R.SideLyingOdds;
+            try
+            {
+                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(CwScan.TerrainPath); var site = t.startSiteOn ? new Vector3(t.startSiteM.x, 0f, t.startSiteM.y) : Vector3.zero;
+                CrashLayout.R.TypeSlideOdds = 0f; CrashLayout.R.TypeBrokenOdds = 0f; CrashLayout.R.TypeTumbledOdds = 1f; int want = 0, laid = 0, moved = 0;
+                for (int id = 1; id <= 12; id++)
+                {
+                    CrashLayout.R.SideLyingOdds = 0f; var g0 = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }; g0.Stamps = new LandStamps(); var up = CrashLayout.Make(g0, site, CrashLayout.WindTowardDeg(g0, site));
+                    CrashLayout.R.SideLyingOdds = 1f; var g = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }; g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site));
+                    if (!l.Ok) { code = 1; Debug.Log($"CW sidecheck: seed {id:00}: NOT PLACED"); continue; }
+                    float mv = up.Ok ? Vector2.Distance(up.Stand, l.Stand) : -1f; if (mv > 0.5f) moved++; want += l.SideWanted; laid += l.SideLaid;
+                    Debug.Log($"CW sidecheck: seed {id:00}: rolled {l.SideWanted}, lie on a side {l.SideLaid}; his place {mv:0} m from where it is with all hulls upright; " + string.Join("; ", l.SideNotes) + SideFacts(l));
+                }
+                Debug.Log($"CW sidecheck: twelve seeds forced tumbled, both hulls rolled: {laid} of {want} lie on a side; {moved} sites moved; RESULT: {(code == 0 ? "PASS" : "FAIL")}");
+            }
+            catch (System.Exception e) { Debug.LogError("CW sidecheck: Exception " + e); code = 1; }
+            CrashLayout.R.TypeSlideOdds = o0; CrashLayout.R.TypeBrokenOdds = o1; CrashLayout.R.TypeTumbledOdds = o2; CrashLayout.R.SideLyingOdds = so;
+            EditorApplication.Exit(code);
+        }
         public static void Run()
         {
             int code = 0;
@@ -82,6 +104,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     {
                         var l = s.L; if (!l.Ok) continue;
                         Debug.Log($"CW layer4: seed {s.Id:00} ({(l.Type == 0 ? "slide" : l.Type == 1 ? "broken" : "tumbled")}): deepest cut {-s.CutM:0.0} m, highest raise {s.RaiseM:0.0} m; crash-made faces over 45 degrees {s.SteepCrash * a2:0} m2 (steepest {s.SteepMax:0}; by a bed {s.Cat[0] * a2:0}, a bank {s.Cat[1] * a2:0}, a gouge {s.Cat[2] * a2:0} m2), over 42 degrees {s.Rock * a2:0} m2; the nearest such face is {(s.SteepCrash == 0 ? "-" : s.SteepToStand.ToString("0"))} m from his place and {(s.SteepCrash == 0 ? "-" : s.SteepToHull.ToString("0.0"))} m from a walk-in hull; slope under his place {l.SlopeDeg(s.G, l.Stand):0.0}, the hull fire {l.SlopeDeg(s.G, l.HullFire):0.0}, the near fire {l.SlopeDeg(s.G, l.Fires[1].At):0.0}, the second fire {l.SlopeDeg(s.G, l.Fires[2].At):0.0}, the pile {l.SlopeDeg(s.G, l.Pile):0.0} degrees; shaped land to water {l.ShapeToWaterM:0.0} m; {l.Stamps.Count} stamps");
+                        Debug.Log($"CW side: seed {s.Id:00} ({(l.Type == 0 ? "slide" : l.Type == 1 ? "broken" : "tumbled")}): rolled to lie on a side {l.SideWanted}, lie on a side {l.SideLaid}" + (l.SideNotes.Count > 0 ? ": " + string.Join("; ", l.SideNotes) : "") + SideFacts(l));
                         Debug.Log($"CW ease: seed {s.Id:00}: the last pass eased {l.EasedM2:0} m2 in {l.Eased.Count} places, most by {l.EasedMostM:0.00} m; by its own count {l.EasedLeftM2:0.0} m2 it could not ease; " + FacesLeft(s));
                         Debug.Log($"CW shelf: seed {s.Id:00}: land under the wake place before the shelf and beds {l.WakeLandWasDeg:0.0} degrees, under the pile and near fire {l.ShelfLandDeg:0.0}; " + ShelfFacts(s));
                     }
@@ -99,6 +122,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                     for (int r = 0; r < 4; r++) { var row = Sheet(seeds.GetRange(r * 3, 3), 6); System.Array.Copy(row, 0, all, (3 - r) * row.Length, row.Length); }
                     Save("layer4_closeup_seeds1to12.png", all, 4);
                     foreach (var s in seeds) { var l = s.L; if (!l.Ok) continue; string rims = ""; foreach (var st in l.Stamps) if (st.Name.StartsWith("bed of Hauler_") || st.Name.StartsWith("bank ahead")) rims += $" {st.Name.Replace("Hauler_", "")} {st.Rim:0.0};"; Debug.Log($"CW close: seed {s.Id:00}: within 30 m of the wake hull the steepest crash-shaped ground is {s.SlopeMax:0} degrees, over 45: {s.SteepCrash * Px * Px:0.0} m2, over 42: {s.Rock * Px * Px:0.0} m2; rims (m):{rims}"); }
+                }
+                // the side-lying hulls, each 60 m across in the close-up's look (up to three, one per seed)
+                {
+                    var lying = new List<Seed>(); foreach (var s in seeds) { if (!s.L.Ok || lying.Count >= 3) continue; foreach (var p in s.L.Puts) if (p.Side != null) { Sample(s, true, p.Centre); lying.Add(s); break; } }
+                    if (lying.Count > 0) { Save("layer4_sidelying_closeup.png", Sheet(lying, 6), 1); string ids = ""; foreach (var s in lying) ids += " " + s.Id; Debug.Log("CW side: the side-lying close-up shows seeds" + ids); }
+                    else Debug.Log("CW side: no seed of the twelve has a side-lying hull; no close-up of one");
                 }
                 Sections(seeds, t, site);
                 { Seed st = null; foreach (var s in seeds) if (s.L.Ok && s.L.Shelf != null && (st == null || s.L.WakeLandWasDeg > st.L.WakeLandWasDeg)) st = s; if (st != null) ShelfCut(st); else Debug.Log("CW shelf: no seed of the twelve cuts a shelf; no cut across drawn"); }
@@ -127,6 +156,17 @@ namespace GE.Survival.CrashWatch.EditorTools
                 n35++; if (sl > 45f) n45++; if (sl > worst) { worst = sl; at = w; }
             }
             return $"measured after: crash-shaped ground over 35 degrees {n35 * c * c:0.0} m2, over 45: {n45 * c * c:0.0} m2, steepest {worst:0} degrees{(n35 > 0 ? $" ({Vector2.Distance(at, l.Stand):0} m from his place)" : "")}; left out by order, the bank ahead of the wake hull: over 35 {nose35 * c * c:0.0} m2, over 45 {nose45 * c * c:0.0} m2";
+        }
+        // each side-lying hull in numbers: its bed's pitch against Art's limits, the land's own lean there, the slope of the ground its wings go into, the room out from its open end
+        static string SideFacts(CrashLayout l)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var p in l.Puts)
+            {
+                if (p.Side == null) continue; var sd = p.Side; bool openAtB = Vector2.Dot(p.Axis, p.OpenOut) > 0f; float openHigher = openAtB ? p.PitchDeg : -p.PitchDeg;
+                sb.Append($" | {p.Name}: open end {(openHigher >= 0f ? "higher" : "lower")} by {Mathf.Abs(openHigher):0.0} degrees (Art: higher at most {sd.Rule.OpenHigherDeg:0}, lower at most {sd.Rule.OpenLowerDeg:0}); pivot {sd.PivotUpM:0.00} m over its bed; body {sd.BodyAlongHi - sd.BodyAlongLo:0.0} x {sd.BodyAcrossHi - sd.BodyAcrossLo:0.0} m, with its wing ground {p.F.AlongHi - p.F.AlongLo:0.0} x {p.F.AcrossHi - p.F.AcrossLo:0.0} m; {Vector2.Distance(p.Centre, l.Stand):0} m from his place");
+            }
+            return sb.ToString();
         }
         // the shelf in numbers: its size, the tallest cut bank and fill against the land without it, the steepest face on its rim, how flat it lies
         static string ShelfFacts(Seed s)
@@ -291,9 +331,15 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static void Piece(CrashLayout.Put p, System.Func<Vector2, Vector2> P, Color k, float r)
         {
-            var f = p.Fwd; var rt = new Vector2(f.y, -f.x);
-            var q = new[] { p.At + f * p.F.AlongLo + rt * p.F.AcrossLo, p.At + f * p.F.AlongHi + rt * p.F.AcrossLo, p.At + f * p.F.AlongHi + rt * p.F.AcrossHi, p.At + f * p.F.AlongLo + rt * p.F.AcrossHi };
-            for (int e = 0; e < 4; e++) Seg(P(q[e]), P(q[(e + 1) % 4]), k, r);
+            var f = p.Fwd; var rt = new Vector2(f.y, -f.x); var sd = p.Side;
+            // a hull on its side: the box is what stands over the ground (wider than upright), the dashed box is the ground its wings go into, the short line is the way out of its open end
+            float a0 = sd != null ? sd.BodyAlongLo : p.F.AlongLo, a1 = sd != null ? sd.BodyAlongHi : p.F.AlongHi, c0 = sd != null ? sd.BodyAcrossLo : p.F.AcrossLo, c1 = sd != null ? sd.BodyAcrossHi : p.F.AcrossHi;
+            var q = new[] { p.At + f * a0 + rt * c0, p.At + f * a1 + rt * c0, p.At + f * a1 + rt * c1, p.At + f * a0 + rt * c1 };
+            for (int e = 0; e < 4; e++) Seg(P(q[e]), P(q[(e + 1) % 4]), k, sd != null ? r + 0.9f : r);
+            if (sd == null) return;
+            var w = new[] { p.At + f * sd.WingAlongLo + rt * sd.WingAcrossLo, p.At + f * sd.WingAlongHi + rt * sd.WingAcrossLo, p.At + f * sd.WingAlongHi + rt * sd.WingAcrossHi, p.At + f * sd.WingAlongLo + rt * sd.WingAcrossHi };
+            for (int e = 0; e < 4; e++) Seg(P(w[e]), P(w[(e + 1) % 4]), k, Mathf.Max(0.6f, r * 0.6f), 3f);
+            Seg(P(p.OpenAt), P(p.OpenAt + p.OpenOut * CrashLayout.R.SideOpenClearM), Color.white, Mathf.Max(0.8f, r * 0.7f));
         }
     }
 }

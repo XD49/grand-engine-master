@@ -75,6 +75,7 @@ namespace GE.Survival.CrashWatch
             public float AlongLo, AlongHi, AcrossLo, AcrossHi;                     // the whole solid, against the pivot, along its slide and across it (across = to the right of the slide)
             public float LowAcrossLo, LowAcrossHi, LowAlongLo, LowAlongHi;         // only what lies under 1 m over the pivot
             public float YLo = float.MaxValue, YHi = float.MinValue;                // the solid's lowest and highest point against the pivot
+            public float GougeMid;                                                  // the gouge's middle, m right of the pivot's own line (a hull on its side lies beside its pivot)
             public float GougeWidth => Mathf.Max(Rule.FrontDownOnly ? 0f : Vector3.Distance(DugA, DugB), LowAcrossHi - LowAcrossLo);
             public static float YawFor(Vector3 slideLocal, Vector2 slideWorld) => Mathf.Atan2(slideWorld.x, slideWorld.y) * Mathf.Rad2Deg - Mathf.Atan2(slideLocal.x, slideLocal.z) * Mathf.Rad2Deg;
             public Vector2 World(Vector3 local, Vector2 at, float yawDeg) { var v = Quaternion.Euler(0f, yawDeg, 0f) * local; return at + new Vector2(v.x, v.z); }
@@ -101,6 +102,67 @@ namespace GE.Survival.CrashWatch
                 if (p.y <= 1f) { f.LowAlongLo = Mathf.Min(f.LowAlongLo, a); f.LowAlongHi = Mathf.Max(f.LowAlongHi, a); f.LowAcrossLo = Mathf.Min(f.LowAcrossLo, c); f.LowAcrossHi = Mathf.Max(f.LowAcrossHi, c); }
             }
             f.Fire *= rule.Size; f.Stand *= rule.Size; f.DugA *= rule.Size; f.DugB *= rule.Size; facts[name] = f; return f;
+        }
+
+        // SIDE-LYING HULLS (Art's page ART-HAULER-SIDE-2, director 12-29). A hull that tumbled may lie on a side: Art's own model for that (<name>_Side: the upright piece
+        // without its loose things, same pivot), turned about its length until the named point is lowest. Every number here is Art's.
+        public sealed class SideRule
+        {
+            public string Piece, SideDown, DownPoint; public float OpenHigherDeg, OpenLowerDeg; // the open end may lie this much higher or lower than the other end, along the piece
+            public bool Wing; public float WingAlongLo, WingAlongHi, WingSideLo, WingSideHi;   // where wings go into the ground, m from the pivot: along (+ = toward the open end), side (+ = the way the roof points)
+        }
+        public static readonly SideRule[] Sides =
+        {
+            new SideRule { Piece = "Hauler_Mid", SideDown = "hole side", DownPoint = "PLACE_DownHole", OpenHigherDeg = 0f, OpenLowerDeg = 2f, Wing = true, WingAlongLo = -1.3f, WingAlongHi = 4.3f, WingSideLo = 3.0f, WingSideHi = 7.2f },
+            new SideRule { Piece = "Hauler_Mid", SideDown = "closed side", DownPoint = "PLACE_DownClosed", OpenHigherDeg = 0f, OpenLowerDeg = 4f, Wing = true, WingAlongLo = -3.4f, WingAlongHi = 5.7f, WingSideLo = -0.4f, WingSideHi = 7.6f },
+            new SideRule { Piece = "Hauler_Tail", SideDown = "doorway side", DownPoint = "PLACE_DownDoorway", OpenHigherDeg = 2f, OpenLowerDeg = 4f, Wing = true, WingAlongLo = -8.3f, WingAlongHi = -4.3f, WingSideLo = -1.3f, WingSideHi = 3.4f },
+            new SideRule { Piece = "Hauler_Tail", SideDown = "other side", DownPoint = "PLACE_DownOther", OpenHigherDeg = 2f, OpenLowerDeg = 4f, Wing = true, WingAlongLo = -8.3f, WingAlongHi = -4.3f, WingSideLo = 0.3f, WingSideHi = 5.0f },
+        };
+        public const float SideRollLo = 80f, SideRollHi = 110f, SideSinkLo = 0.30f, SideSinkHi = 0.60f;
+        // Art's table: how high the pivot stands over the ground under the hull's lowest part, by roll (Nose, Mid, Tail)
+        public static float SidePivotOverLowest(float roll) { roll = Mathf.Clamp(roll, 80f, 110f); return roll < 90f ? Mathf.Lerp(2.74f, 2.91f, (roll - 80f) / 10f) : roll < 100f ? Mathf.Lerp(2.91f, 3.53f, (roll - 90f) / 10f) : Mathf.Lerp(3.53f, 4.06f, (roll - 100f) / 10f); }
+        public sealed class SideFacts
+        {
+            public SideRule Rule; public Facts F;           // F: the lying hull as the layout reads a piece (its whole outline with the wing ground; Low* = what lies on the ground)
+            public float RollDeg, SinkM, PivotUpM;          // the turn about its length (signed: the way the model is turned), how deep its lowest part lies, the pivot over the ground
+            public Vector3 Length;                          // flat unit along the hull's length, toward the open end, in the model's frame (the Mid slid broadside: its length lies across its slide)
+            public Vector3 Roof;                            // flat unit, the way the roof points after the turn
+            public Vector3 Open;                            // the middle of the open end, model metres after the turn
+            public float BodyAlongLo, BodyAlongHi, BodyAcrossLo, BodyAcrossHi; // what stands over the ground (the box on the maps)
+            public float WingAlongLo, WingAlongHi, WingAcrossLo, WingAcrossHi; // the ground the wings go into, in the same frame (across = to the right of its slide)
+        }
+        static readonly Dictionary<string, SideFacts> sideFacts = new Dictionary<string, SideFacts>();
+        public static SideFacts SideOf(string name, int side, float roll, float sink)
+        {
+            string key = name + "/" + side + "/" + roll.ToString("0.0") + "/" + sink.ToString("0.00"); if (sideFacts.TryGetValue(key, out var sf) && sf != null) return sf;
+            var up = FactsOf(name); SideRule rule = null; int n = 0; foreach (var r in Sides) if (r.Piece == name && n++ == side) rule = r;
+            var prefab = Resources.Load<GameObject>(Dir + name + "_Side"); if (up == null || rule == null || !prefab) return null;
+            var root = prefab.transform; Mesh solid = null; Transform st = null; Vector3 down = Vector3.zero, open = Vector3.zero; bool gotDown = false, gotOpen = false;
+            foreach (var t in prefab.GetComponentsInChildren<Transform>(true))
+            {
+                var l = root.InverseTransformPoint(t.position);
+                if (t.name == rule.DownPoint) { down = l; gotDown = true; } else if (t.name == "PLACE_OpenEnd") { open = l; gotOpen = true; }
+                else if (t.name.StartsWith("COL_")) { var mf = t.GetComponent<MeshFilter>(); if (mf) { solid = mf.sharedMesh; st = t; } }
+            }
+            if (!solid || !solid.isReadable || !gotDown || !gotOpen) return null;
+            var d = up.Slide; var nr = new Vector3(d.z, 0f, -d.x); var e = new Vector3(open.x, 0f, open.z); if (e.sqrMagnitude < 1e-4f) return null; e.Normalize();
+            float sgn = (Quaternion.AngleAxis(roll, e) * down).y < (Quaternion.AngleAxis(-roll, e) * down).y ? 1f : -1f; var q = Quaternion.AngleAxis(sgn * roll, e);
+            sf = new SideFacts { Rule = rule, RollDeg = sgn * roll, SinkM = sink, PivotUpM = SidePivotOverLowest(roll) - sink, Open = q * open, Length = e };
+            float bal = float.MaxValue, bah = float.MinValue, bcl = float.MaxValue, bch = float.MinValue, lal = float.MaxValue, lah = float.MinValue, lcl = float.MaxValue, lch = float.MinValue, ylo = float.MaxValue, yhi = float.MinValue;
+            foreach (var v in solid.vertices)
+            {
+                var p = q * root.InverseTransformPoint(st.TransformPoint(v)); float gy = p.y + sf.PivotUpM, a = Vector3.Dot(p, d), c = Vector3.Dot(p, nr); ylo = Mathf.Min(ylo, p.y); yhi = Mathf.Max(yhi, p.y);
+                if (gy >= -0.3f) { bal = Mathf.Min(bal, a); bah = Mathf.Max(bah, a); bcl = Mathf.Min(bcl, c); bch = Mathf.Max(bch, c); }
+                if (gy >= -0.8f && gy <= 0.6f) { lal = Mathf.Min(lal, a); lah = Mathf.Max(lah, a); lcl = Mathf.Min(lcl, c); lch = Mathf.Max(lch, c); }
+            }
+            sf.BodyAlongLo = bal; sf.BodyAlongHi = bah; sf.BodyAcrossLo = bcl; sf.BodyAcrossHi = bch;
+            var rf = q * Vector3.up; rf.y = 0f; rf.Normalize(); sf.Roof = rf; // the way the roof points after the turn
+            sf.WingAlongLo = sf.WingAcrossLo = float.MaxValue; sf.WingAlongHi = sf.WingAcrossHi = float.MinValue;
+            for (int k = 0; k < 4; k++) { var w = e * (k < 2 ? rule.WingAlongLo : rule.WingAlongHi) + rf * (k % 2 == 0 ? rule.WingSideLo : rule.WingSideHi); float a = Vector3.Dot(w, d), c = Vector3.Dot(w, nr); sf.WingAlongLo = Mathf.Min(sf.WingAlongLo, a); sf.WingAlongHi = Mathf.Max(sf.WingAlongHi, a); sf.WingAcrossLo = Mathf.Min(sf.WingAcrossLo, c); sf.WingAcrossHi = Mathf.Max(sf.WingAcrossHi, c); }
+            var f = new Facts { Rule = new CrashPieceRule { Name = name, WalkIn = true, SinkLo = SideSinkLo, SinkHi = SideSinkHi, TiltAlong = Mathf.Max(rule.OpenHigherDeg, rule.OpenLowerDeg), TiltAcross = 0.01f }, Slide = d, YLo = ylo, YHi = yhi };
+            f.AlongLo = rule.Wing ? Mathf.Min(bal, sf.WingAlongLo) : bal; f.AlongHi = rule.Wing ? Mathf.Max(bah, sf.WingAlongHi) : bah; f.AcrossLo = rule.Wing ? Mathf.Min(bcl, sf.WingAcrossLo) : bcl; f.AcrossHi = rule.Wing ? Mathf.Max(bch, sf.WingAcrossHi) : bch;
+            f.LowAlongLo = lal; f.LowAlongHi = lah; f.LowAcrossLo = lcl; f.LowAcrossHi = lch; f.DugA = d * lah + nr * lcl; f.DugB = d * lah + nr * lch; f.GougeMid = (lcl + lch) * 0.5f;
+            sf.F = f; sideFacts[key] = sf; return sf;
         }
 
         // Art's materials by name. Stand-ins (flat colours) until the steel shader reads the colours painted on the model (Art's page, weak point 2).

@@ -53,6 +53,24 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             Object.DestroyImmediate(holder);
         }
+        // the side-lying models (Art's page ART-HAULER-SIDE-2): same bytes into the game's folder, then what the layout reads from each
+        public const string SrcSide = "../ArtSource/Vehicles/HaulerPieces/v02_skin/fbx";
+        public static void SyncSide()
+        {
+            string src = Path.GetFullPath(Path.Combine(Application.dataPath, "..", SrcSide)); int copied = 0;
+            foreach (var nm in new[] { "Hauler_Mid_Side", "Hauler_Tail_Side" })
+            {
+                string a = Path.Combine(src, nm + ".fbx"), b = Dir + nm + ".fbx"; if (!File.Exists(a)) { Debug.LogError("CW side import: missing in ArtSource: " + a); continue; }
+                var bytes = File.ReadAllBytes(a); if (File.Exists(b) && System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(b), bytes)) continue; File.WriteAllBytes(b, bytes); copied++;
+            }
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); Debug.Log($"CW side import: {copied} of 2 files copied from ArtSource");
+            foreach (var nm in new[] { "Hauler_Mid", "Hauler_Tail" }) for (int side = 0; side < 2; side++) foreach (float roll in new[] { 80f, 90f, 110f })
+            {
+                var s = CrashPieces.SideOf(nm, side, roll, 0.45f); if (s == null) { Debug.LogError($"CW side import: {nm} side {side} cannot be read"); continue; } var u = CrashPieces.FactsOf(nm);
+                Debug.Log($"CW side import: {nm}, {s.Rule.SideDown} down, roll {s.RollDeg:0}: length ({s.Length.x:0.0}, {s.Length.z:0.0}), roof points ({s.Roof.x:0.0}, {s.Roof.z:0.0}), open end ({s.Open.x:0.0}, {s.Open.y:0.0}, {s.Open.z:0.0}); pivot {s.PivotUpM:0.00} m up; body along {s.BodyAlongLo:0.0} to {s.BodyAlongHi:0.0}, across {s.BodyAcrossLo:0.0} to {s.BodyAcrossHi:0.0}; on the ground along {s.F.LowAlongLo:0.0} to {s.F.LowAlongHi:0.0}, across {s.F.LowAcrossLo:0.0} to {s.F.LowAcrossHi:0.0}; wing ground along {s.WingAlongLo:0.0} to {s.WingAlongHi:0.0}, across {s.WingAcrossLo:0.0} to {s.WingAcrossHi:0.0}; lowest {s.F.YLo + s.PivotUpM:0.0}, highest {s.F.YHi + s.PivotUpM:0.0} m against the ground; upright it is along {u.AlongLo:0.0} to {u.AlongHi:0.0}, across {u.AcrossLo:0.0} to {u.AcrossHi:0.0}, low across {u.LowAcrossLo:0.0} to {u.LowAcrossHi:0.0}, slide ({u.Slide.x:0.0}, {u.Slide.z:0.0})");
+            }
+        }
+        public static void SyncSideAndQuit() { SyncSide(); AssetDatabase.SaveAssets(); EditorApplication.Exit(0); }
         public static void SyncAndQuit() { Sync(); AssetDatabase.SaveAssets(); EditorApplication.Exit(0); }
     }
 }

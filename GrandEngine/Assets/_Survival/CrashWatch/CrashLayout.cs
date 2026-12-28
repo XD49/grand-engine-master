@@ -33,6 +33,11 @@ namespace GE.Survival.CrashWatch
             public static float BrokenGougeLoM = 14f, BrokenGougeHiM = 30f, BrokenHeadingDeg = 70f, BrokenScatterM = 30f; // broken: each fallen hull's own short gouge; its heading up to this far off the wake hull's slide; small pieces up to this far off the straight lines between the hulls
             public static float TumbleGapLoM = 15f, TumbleGapHiM = 35f, TumbleTurnLoDeg = 40f, TumbleTurnHiDeg = 140f; // tumbled: clear ground between a hull and the one it lies by; each turned this far off the one before
             public static float TumbleGougeLoM = 6f, TumbleGougeHiM = 12f, TumbleGougeDeepM = 0.8f, TumbleScatterM = 40f; // tumbled: short deep gouges; small pieces thrown all round within this of the middle
+            // SIDE-LYING (director 12-29: "yes built side lying hulls in to layer 3", "yes 50%"). TUMBLED only; the Mid and the Tail each roll alone; the wake Nose never. Art's limits are in CrashPieces.Sides.
+            public static float SideLyingOdds = 0.5f;        // the chance one tumbled hull lies on a side; which side is down is an even chance; roll and sink come from Art's ranges by seed
+            public static float SideOpenClearM = 4f;         // STAND-IN: this far out from its open end no piece and no bank may lie
+            public static float SideBedTurnDeg = 6f;         // STAND-IN: its bed may turn the land at most this much along its length to bring it inside Art's slope limits; more and it lies upright
+            public static float SideWingFlatDeg = 15f;       // STAND-IN: the ground its wings go into is at most this steep (Art: "near flat"), and keeps the water margin
             public static float GroupEvenM = 3f;                                  // a hull lying free of the line: the land under it may be this uneven at most
             public static float TurnStepDeg = 10f, TurnCostPerDeg = 0.05f;        // the site search may also turn the slide inside the range above; each degree off the seed's own angle costs this much unevenness
             public static float NearFireM = 5f, NearFireDeg = -5f, SecondFireM = 14f, SecondFireDeg = 20f; // from the wake hull's open edge; degrees clockwise of up the slide
@@ -50,6 +55,8 @@ namespace GE.Survival.CrashWatch
         {
             public string Name; public CrashPieces.Facts F; public Vector2 At; public float Yaw, Sink, PivotY, PitchDeg; public bool Wake, WalkIn; public float S, SideM, TurnDeg; // S: m up the line; SideM: m right of it; TurnDeg: off the line's heading there
             public float GougeM, GougeDeep; public bool Burnt; // its own gouge behind it: how long, how deep at the piece; burnt ground along it
+            public CrashPieces.SideFacts Side; // not null: it lies on a side (Art's model <Name>_Side, turned Side.RollDeg about its length)
+            public Vector2 OpenAt => W(Side.Open); public Vector2 OpenOut => F.World(Side.Length, Vector2.zero, Yaw).normalized; public Vector2 G0 => At + new Vector2(Fwd.y, -Fwd.x) * F.GougeMid; // the middle of its open end, the way out of it; where its own gouge ends
             public Vector3 BedA, BedB; public Vector2 Axis; // the bed it stands on (walk-in hulls and the hull slice): its two ends with their heights, and its long axis
             public Vector2 W(Vector3 local) => F.World(local, At, Yaw);
             public Vector2 Fwd => F.World(F.Slide, Vector2.zero, Yaw).normalized;
@@ -134,13 +141,16 @@ namespace GE.Survival.CrashWatch
                 }
                 if (best == null) { best = first; best.Ok = false; best.Notes.Add($"REFUSED: no place within {searchM:0} m of the start is both {R.WaterMarginM:0} m clear of water and even enough ({EvenEnoughM:0} m); {(leastRough == float.MaxValue ? "no place there is clear of water at all" : $"the least uneven place whose pieces stand dry has {leastRough:0.0} m")}"); }
             }
+            // SIDE-LYING never moves the site: the place is found with every hull upright; then, at that place, the rolled hulls are laid on their sides (both, else one alone). If the place does not hold that way they lie upright.
+            if (best.Ok && best.SideWanted > 0)
+                foreach (int mask in new[] { 3, 1, 2 }) { var sl = Plan(g, site, windToward, best.ShiftUpM, best.ShiftRightM, best.OffWindDeg, false, mask); if (sl.Ok && sl.RoughM <= EvenEnoughM && sl.SideLaid > 0) { best = sl; break; } }
             return best.Finish(g);
         }
         public CrashLayout Finish(TerrainGen g) { Cut(g); Check(g); return this; }
         // one candidate place: the pieces and fires placed, the stamps and fire moves worked out WITHOUT touching the land, so its true shape is known before anything is cut
-        static CrashLayout Plan(TerrainGen g, Vector3 site, float windToward, float up, float right, float offWind, bool measure = false)
+        static CrashLayout Plan(TerrainGen g, Vector3 site, float windToward, float up, float right, float offWind, bool measure = false, int sideMask = 0)
         {
-            var l = new CrashLayout { Seed = g.Seed, WindToward = windToward, Site = new Vector2(site.x, site.z), ShiftUpM = up, ShiftRightM = right, OffWindDeg = offWind, RolledOffWindDeg = RollOffWind(g.Seed), measuring = measure };
+            var l = new CrashLayout { sideMask = sideMask, Seed = g.Seed, WindToward = windToward, Site = new Vector2(site.x, site.z), ShiftUpM = up, ShiftRightM = right, OffWindDeg = offWind, RolledOffWindDeg = RollOffWind(g.Seed), measuring = measure };
             l.Water = WaterField.For(g, l.Site); bool dry = l.Place(g); l.RoughM = float.MaxValue;
             if (!l.Ok || l.WakePut == null || (!dry && !measure)) return l; // a piece or fire stands in water, or a fallen hull found no ground: nothing more to work out
             float rough = l.Rough(g); if (rough > EvenEnoughM && !measure) { l.RoughM = rough; return l; } // too uneven: never taken, so its shape is not worked out
@@ -263,7 +273,7 @@ namespace GE.Survival.CrashWatch
         bool HullFits(TerrainGen g, Put q, float gap)
         {
             foreach (var p in Puts) if (Clash(p, q, gap)) return false;
-            Vector2 ga = q.At - q.Fwd * q.GougeM, gb = q.At; float gw = Mathf.Max(0.5f, q.F.GougeWidth * 0.5f) + R.GougeRimM, m = R.WaterMarginM + GridSlackM;
+            Vector2 ga = q.G0 - q.Fwd * q.GougeM, gb = q.G0; float gw = Mathf.Max(0.5f, q.F.GougeWidth * 0.5f) + R.GougeRimM, m = R.WaterMarginM + GridSlackM;
             var mid = q.W((q.F.DugA + q.F.DugB) * 0.5f); var ahead = q.Fwd * (q.F.LowAlongHi - Vector2.Dot(mid - q.At, q.Fwd) + 1.5f); Vector2 ba = q.W(q.F.DugA) + ahead, bb = q.W(q.F.DugB) + ahead; float br = 1f + R.NoseBankRimM;
             foreach (var k in Kernel()) if (q.Inside(k, R.KernelClearM) || SegDist(k, ga, gb) < gw + 0.75f || SegDist(k, ba, bb) < br + R.FireOffBankM + 0.25f) return false;
             for (float s = 0f; s <= LineLen; s += 3f) if (q.Inside(PathAt(s, 0f), WakePut.F.GougeWidth * 0.5f + 1f)) return false; // never across the wake hull's own line
@@ -275,8 +285,55 @@ namespace GE.Survival.CrashWatch
             foreach (var e in Edge(q, 4f)) if (Water.At(e) < R.BedRimM + m) return false;
             if (Water.At(ga) < gw + m || Water.At((ga + gb) * 0.5f) < gw + m || Water.At(ba) < br + m || Water.At(bb) < br + m) return false;
             if (!DryWalk(WakePut.Centre, q.Centre)) return false;
+            // the ground out from a side-lying hull's open end stays clear: of this hull and its bank ahead when another's open end is there, of every piece and bank when it is this one's
+            foreach (var p in Puts) if (p.Side != null) for (float k = 0f; k <= R.SideOpenClearM; k += 1f) { var o = p.OpenAt + p.OpenOut * k; if (q.Inside(o, 0.5f) || (q.Side == null && SegDist(o, ba, bb) < 0.6f + R.BankRimM * 1.2f)) return false; }
+            if (q.Side != null && !SideFits(g, q)) return false;
             return HullRange(g, q) <= R.GroupEvenM;
         }
+        // GUARDS for a hull on its side (Art's limits): the land along its length is inside its slope limits, or near enough for its bed to bring it there;
+        // the ground its wings go into is near flat, dry and keeps the water margin; out from its open end no piece and no bank
+        public string SideWhyNot;
+        bool SideFits(TerrainGen g, Put q)
+        {
+            var sf = q.Side; float lean = SideLean(g, q, out _, out _), pitch = Mathf.Clamp(lean, -sf.Rule.OpenLowerDeg, sf.Rule.OpenHigherDeg);
+            if (Mathf.Abs(lean - pitch) > R.SideBedTurnDeg) { SideWhyNot = "the land along it leans too far for its slope limits"; return false; }
+            var f = q.Fwd; var rt = new Vector2(f.y, -f.x);
+            for (int a = 0; a < 3; a++) for (int c = 0; c < 3; c++)
+            {
+                var w = q.At + f * Mathf.Lerp(sf.WingAlongLo, sf.WingAlongHi, a * 0.5f) + rt * Mathf.Lerp(sf.WingAcrossLo, sf.WingAcrossHi, c * 0.5f);
+                if (Water.At(w) < R.WaterMarginM + GridSlackM) { SideWhyNot = "water too near the ground its wings go into"; return false; }
+                float gx = (g.BareHeight(w.x + 1f, w.y) - g.BareHeight(w.x - 1f, w.y)) * 0.5f, gz = (g.BareHeight(w.x, w.y + 1f) - g.BareHeight(w.x, w.y - 1f)) * 0.5f;
+                if (Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg > R.SideWingFlatDeg) { SideWhyNot = "the ground its wings go into is too steep"; return false; }
+            }
+            for (float k = 0f; k <= R.SideOpenClearM; k += 1f)
+            {
+                var o = q.OpenAt + q.OpenOut * k;
+                foreach (var p in Puts) { if (p.Inside(o, 0.5f)) { SideWhyNot = "a piece lies at its open end"; return false; } if (p.WalkIn && p.Side == null) { BankAhead(p, out var ba, out var bb, out float reach); if (SegDist(o, ba, bb) < reach) { SideWhyNot = "a bank lies at its open end"; return false; } } }
+                foreach (var kp in Kernel()) if (Vector2.Distance(o, kp) < 1f) { SideWhyNot = "the wake place lies at its open end"; return false; }
+            }
+            return true;
+        }
+        // how the bare land leans along a side-lying hull's length, degrees: plus = its open end lies higher. Also the two ends of what lies on the ground.
+        float SideLean(TerrainGen g, Put q, out Vector2 closed, out Vector2 open)
+        {
+            var fq = q.F; var f = q.Fwd; var rt = new Vector2(f.y, -f.x); var e = q.OpenOut; var mid = q.At + f * ((fq.LowAlongLo + fq.LowAlongHi) * 0.5f) + rt * ((fq.LowAcrossLo + fq.LowAcrossHi) * 0.5f);
+            float half = 0.5f * Mathf.Max(fq.LowAlongHi - fq.LowAlongLo, fq.LowAcrossHi - fq.LowAcrossLo) - 1.5f; closed = mid - e * half; open = mid + e * half;
+            float hc = 0f, ho = 0f; for (int k = 0; k < 9; k++) { float dx = (k % 3 - 1) * 1.5f, dz = (k / 3 - 1) * 1.5f; hc += g.BareHeight(closed.x + dx, closed.y + dz); ho += g.BareHeight(open.x + dx, open.y + dz); }
+            return Mathf.Atan2((ho - hc) / 9f, 2f * half) * Mathf.Rad2Deg;
+        }
+        // the bank a sliding hull pushed up ahead of its dug-in edge: its two ends and how far it reaches (plain rim)
+        void BankAhead(Put p, out Vector2 a, out Vector2 b, out float reach)
+        {
+            var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + 1.5f); bool noseP = p.Name == "Hauler_Nose";
+            a = p.W(p.F.DugA) + ahead; b = p.W(p.F.DugB) + ahead; reach = noseP ? 1f + R.NoseBankRimM : 0.6f + R.BankRimM * 1.2f;
+        }
+        // a hull laid on a side: Art's model for it, turned; the pivot stands over its bed, so its "sink" is under zero
+        bool LaySide(Put q, int side, float roll, float sink)
+        {
+            var sf = CrashPieces.SideOf(q.Name, side, roll, sink); if (sf == null) return false;
+            q.Side = sf; q.F = sf.F; q.Sink = -sf.PivotUpM; return true;
+        }
+        public readonly List<string> SideNotes = new List<string>(); public int SideWanted, SideLaid; int sideMask; // sideMask: which of the two free hulls may be laid on a side in this try (bit 0, bit 1)
         // BROKEN IN THE AIR and TUMBLED: the two other hulls lie free of the wake hull's line. Each is put where the seed rolled; when that ground is wet, uneven or taken, its own small search tries other bearings and distances inside the same ranges.
         bool Fallen(TerrainGen g, List<string> names)
         {
@@ -291,10 +348,17 @@ namespace GE.Survival.CrashWatch
                     if (Mathf.Abs(Mathf.DeltaAngle(heading, sb)) < R.TumbleTurnLoDeg && Mathf.Abs(Mathf.DeltaAngle(lastHeading - turn, sb)) >= R.TumbleTurnLoDeg) heading = lastHeading - turn; // also off the wake hull's heading
                 }
                 var anchor = broken || h == 0 || H01(Seed, 61, 6) < 0.5f ? WakePut : Puts[Puts.Count - 1];
+                // SIDE-LYING: a tumbled hull may lie on a side. It is tried on its side at every place first; when no place meets its limits it lies upright, as before. It is never dropped.
+                bool rolled = !broken && H01(Seed, 60 + h, 8) < R.SideLyingOdds, wantSide = rolled && (sideMask & (1 << h)) != 0; int sideDown = H01(Seed, 60 + h, 9) < 0.5f ? 0 : 1; string whyNot = null;
+                float roll = Mathf.Lerp(CrashPieces.SideRollLo, CrashPieces.SideRollHi, H01(Seed, 60 + h, 10)), sideSink = Mathf.Lerp(CrashPieces.SideSinkLo, CrashPieces.SideSinkHi, H01(Seed, 60 + h, 11));
+                if (rolled) SideWanted++;
+                for (int pass = wantSide ? 0 : 1; pass < 2 && got == null; pass++)
                 for (int n = 0; n < 54 && got == null; n++)
                 {
                     int bi = n / 3; float b = bearing + (bi % 2 == 0 ? 1f : -1f) * ((bi + 1) / 2) * 20f, uu = Mathf.Repeat(u + (n % 3) / 3f, 1f);
                     var q = NewAt(names[h], Vector2.zero, heading); if (q == null) return false;
+                    if (pass == 0 && !LaySide(q, sideDown, roll, sideSink)) { whyNot = "its side-lying model cannot be read"; break; }
+                    SideWhyNot = null;
                     if (broken)
                     {
                         MoveTo(q, WakePut.Centre + Dir(b) * (h == 1 ? Mathf.Lerp(R.BrokenFarLoM, R.BrokenFarHiM, uu) : Mathf.Lerp(R.BrokenNearLoM, R.BrokenNearHiM, uu)));
@@ -307,9 +371,11 @@ namespace GE.Survival.CrashWatch
                         bool set = false; for (float d = gap; d < gap + 60f && !set; d += 1f) { MoveTo(q, anchor.Centre + Dir(b) * d); set = !Clash(anchor, q, gap); }
                         if (!set) continue;
                     }
-                    if (HullFits(g, q, broken ? R.HullClearM : R.TumbleGapLoM)) got = q;
+                    if (HullFits(g, q, broken ? R.HullClearM : R.TumbleGapLoM)) got = q; else if (pass == 0 && SideWhyNot != null) whyNot = SideWhyNot;
                 }
                 if (got == null) return false; Frame(got); Puts.Add(got); lastHeading = Bearing(got.Fwd);
+                if (got.Side != null) { SideLaid++; SideNotes.Add($"{got.Name} lies on its side, {got.Side.Rule.SideDown} down, roll {Mathf.Abs(got.Side.RollDeg):0}, sunk {got.Side.SinkM * 100f:0} cm"); }
+                else if (rolled) SideNotes.Add($"{got.Name} rolled to lie on its side ({CrashPieces.Sides[(names[h] == "Hauler_Tail" ? 2 : 0) + sideDown].SideDown} down) but lies upright: {whyNot ?? (wantSide ? "no place had room for its wider outline" : "the site does not hold with it on its side")}");
             }
             return true;
         }
@@ -319,7 +385,8 @@ namespace GE.Survival.CrashWatch
         bool SmallFits(Put p)
         {
             if (!Room(p) || !DryWalk(WakePut.Centre, p.Centre) || Water.At(p.Centre) < p.Rad + 2f + R.WaterMarginM + GridSlackM || Water.At(p.At - p.Fwd * p.GougeM) < 3f + R.WaterMarginM + GridSlackM) return false;
-            foreach (var h in Puts) if (h.WalkIn && !h.Wake && SegDist(p.Centre, h.At - h.Fwd * h.GougeM, h.At) < p.Rad + Mathf.Max(0.5f, h.F.GougeWidth * 0.5f) + R.GougeRimM) return false;
+            foreach (var h in Puts) if (h.Side != null) for (float k = 0f; k <= R.SideOpenClearM; k += 1f) if (p.Inside(h.OpenAt + h.OpenOut * k, 1f)) return false; // never at a side-lying hull's open end
+            foreach (var h in Puts) if (h.WalkIn && !h.Wake && SegDist(p.Centre, h.G0 - h.Fwd * h.GougeM, h.G0) < p.Rad + Mathf.Max(0.5f, h.F.GougeWidth * 0.5f) + R.GougeRimM) return false;
             for (float s = 0f; s <= LineLen; s += 4f) if (Vector2.Distance(p.Centre, PathAt(s, 0f)) < p.Rad + WakePut.F.GougeWidth * 0.5f + R.GougeRimM) return false;
             return true;
         }
@@ -432,8 +499,8 @@ namespace GE.Survival.CrashWatch
             foreach (var p in Puts)
             {
                 if (p == WakePut) continue; float w = p.F.GougeWidth * 0.5f, back = p.GougeM, deep = p.GougeDeep; var up = -p.Fwd;
-                if (p.Burnt) Stamp(g, new LandStamp { Name = "burnt ground of " + p.Name, Mode = LandStampMode.Add, A = p.At + up * (back + 4f), B = p.At, HalfWidth = Mathf.Max(0.5f, w) + 2.5f, Rim = 4f, Tint = 0.9f });
-                Stamp(g, new LandStamp { Name = "gouge of " + p.Name, Mode = LandStampMode.Add, A = p.At + up * back, B = p.At, HalfWidth = Mathf.Max(0.5f, w), Rim = SoftRim(g, p.At + up * back * 0.5f, p.At, p.WalkIn ? R.GougeRimM : 2f, deep), Depth = 0f, DepthB = -deep, Tint = p.WalkIn ? 0f : 0.6f });
+                if (p.Burnt) Stamp(g, new LandStamp { Name = "burnt ground of " + p.Name, Mode = LandStampMode.Add, A = p.G0 + up * (back + 4f), B = p.G0, HalfWidth = Mathf.Max(0.5f, w) + 2.5f, Rim = 4f, Tint = 0.9f });
+                Stamp(g, new LandStamp { Name = "gouge of " + p.Name, Mode = LandStampMode.Add, A = p.G0 + up * back, B = p.G0, HalfWidth = Mathf.Max(0.5f, w), Rim = SoftRim(g, p.G0 + up * back * 0.5f, p.G0, p.WalkIn ? R.GougeRimM : 2f, deep), Depth = 0f, DepthB = -deep, Tint = p.WalkIn ? 0f : 0.6f });
             }
             // a bed under each hull: the cut land drawn to one plane along the hull's long side, leaning with the land inside Art's limit.
             // It is worked out here, before the banks, so its soft rim answers to the land and the gouge alone; it is stamped after the banks, so the ground under a hull is always its bed.
@@ -445,7 +512,9 @@ namespace GE.Survival.CrashWatch
                 var axis = along ? fw : rt; float lo = along ? f.LowAlongLo : f.LowAcrossLo, hi = along ? f.LowAlongHi : f.LowAcrossHi, sLo = along ? f.LowAcrossLo : f.LowAlongLo, sHi = along ? f.LowAcrossHi : f.LowAlongHi, hw = (sHi - sLo) * 0.5f;
                 var mid = p.At + (along ? rt : fw) * ((sLo + sHi) * 0.5f); var a = mid + axis * (lo + hw); var b = mid + axis * (hi - hw); if (hi - lo < 2f * hw + 0.5f) { a = mid + axis * ((lo + hi) * 0.5f - 0.25f); b = mid + axis * ((lo + hi) * 0.5f + 0.25f); }
                 float ha = Mean(g, a, 1.5f), hb = Mean(g, b, 1.5f), len = Vector2.Distance(a, b), lim = (along ? f.Rule.TiltAlong : f.Rule.TiltAcross) * R.TiltShare, mean = (ha + hb) * 0.5f;
-                float deg = Mathf.Clamp(Mathf.Atan2(hb - ha, len) * Mathf.Rad2Deg, -lim, lim), dh = Mathf.Tan(deg * Mathf.Deg2Rad) * len * 0.5f; ha = mean - dh; hb = mean + dh;
+                float degLo = -lim, degHi = lim;
+                if (p.Side != null) { bool openAtB = Vector2.Dot(axis, p.OpenOut) > 0f; degLo = openAtB ? -p.Side.Rule.OpenLowerDeg : -p.Side.Rule.OpenHigherDeg; degHi = openAtB ? p.Side.Rule.OpenHigherDeg : p.Side.Rule.OpenLowerDeg; } // on its side: Art's two limits for the open end, along its length only
+                float deg = Mathf.Clamp(Mathf.Atan2(hb - ha, len) * Mathf.Rad2Deg, degLo, degHi), dh = Mathf.Tan(deg * Mathf.Deg2Rad) * len * 0.5f; ha = mean - dh; hb = mean + dh;
                 if (Mathf.Abs(Mathf.Atan2(Mean(g, b, 1.5f) - Mean(g, a, 1.5f), len) * Mathf.Rad2Deg) > 12f) Notes.Add($"the land under {p.Name} slopes more than 12 degrees along its long side; its bed is a deep cut");
                 // how far the bed's plane stands off the land at its edge: that step is what its soft rim has to carry
                 float step = 0f, ew = hw + 0.3f; var sideV = along ? rt : fw;
@@ -465,6 +534,7 @@ namespace GE.Survival.CrashWatch
                         float hi = R.BankHighM * (0.8f + 0.4f * H01(Seed, run, 33)); var a = PathAt(s, side * off); var b = PathAt(s1, side * off); float brim = SoftRim(g, a, b, R.BankRimM, hi);
                         bool hits = false; foreach (var kp in Kernel()) if (SegDist(kp, a, b) < 0.4f + brim + R.FireOffBankM + 0.25f) hits = true; // GUARD: no bank at the wake place's fires or pile
                         if (Type != 0) foreach (var hp in Puts) { if (!hp.WalkIn || hp.Wake) continue; foreach (var e in Edge(hp, 3f)) if (SegDist(e, a, b) < 0.4f + brim + 1f) hits = true; for (int e = 0; e <= 4; e++) if (hp.Inside(Vector2.Lerp(a, b, e / 4f), 1f)) hits = true; } // nor where a fallen hull lies
+                        foreach (var hp in Puts) if (hp.Side != null) for (float k = 0f; k <= R.SideOpenClearM; k += 1f) if (SegDist(hp.OpenAt + hp.OpenOut * k, a, b) < 0.4f + brim) hits = true; // nor out from a side-lying hull's open end
                         if (hits) { s = s1 + gap; continue; }
                         Stamp(g, new LandStamp { Name = "side bank", Mode = LandStampMode.Add, A = a, B = b, HalfWidth = 0.4f, Rim = brim, Depth = hi, DepthB = hi }); Banks.Add((a, b, 0.4f + brim));
                     }
@@ -473,7 +543,7 @@ namespace GE.Survival.CrashWatch
             // the snow and soil each hull pushed ahead of its dug-in edge
             foreach (var p in Puts)
             {
-                if (!p.WalkIn) continue; var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var a = p.W(p.F.DugA); var b = p.W(p.F.DugB); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + 1.5f);
+                if (!p.WalkIn || p.Side != null) continue; /* a hull on its side rolled there: it pushed no bank ahead */ var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var a = p.W(p.F.DugA); var b = p.W(p.F.DugB); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + 1.5f);
                 bool noseP = p.Name == "Hauler_Nose"; float hi = noseP ? R.NoseBankHighM : R.BankHighM * 1.2f, rim = noseP ? R.NoseBankRimM : R.BankRimM * 1.2f, hw = noseP ? 1f : 0.6f; rim = SoftRim(g, a + ahead, b + ahead, rim, hi);
                 Stamp(g, new LandStamp { Name = "bank ahead of " + p.Name, Mode = LandStampMode.Add, A = a + ahead, B = b + ahead, HalfWidth = hw, Rim = rim, Depth = hi, DepthB = hi }); Banks.Add((a + ahead, b + ahead, hw + rim));
             }
