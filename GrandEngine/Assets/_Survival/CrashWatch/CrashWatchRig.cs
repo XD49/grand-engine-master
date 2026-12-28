@@ -132,7 +132,7 @@ namespace GE.Survival.CrashWatch
             if (on == ClearAirOn || !T) return; ClearAirOn = on;
             if (on) { fogWas = T.FogMode; T.SetFog(2); ProbeClearAir = true; } else { ProbeClearAir = false; T.SetFog(fogWas); }
         }
-        void OnDestroy() { if (plates.Count > 0) WoodFireRig.FloorOver = null; /* HULL-SOLID-1: the plate floor goes with the rig */ ZoneWindBack(); if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
+        void OnDestroy() { if (sootFloorRoot) Destroy(sootFloorRoot); if (plates.Count > 0 || floorChunks.Count > 0) WoodFireRig.FloorOver = null; /* HULL-SOLID-1: the plate floor goes with the rig */ ZoneWindBack(); if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
         OneRig one; NightScene ns; WoodFireRig fire;
         WoodFire laidW; int laidRestarts = -1; Vector3 pinAt; int pinSeed = int.MinValue;
 
@@ -312,11 +312,62 @@ namespace GE.Survival.CrashWatch
         {
             float best = -1e9f;
             for (int i = 0; i < plates.Count; i++) { var (min, n, top) = plates[i]; int cx = Mathf.RoundToInt((x - min.x) / PlateCellM), cz = Mathf.RoundToInt((z - min.y) / PlateCellM); if (cx < 0 || cz < 0 || cx >= n || cz >= n) continue; best = Mathf.Max(best, top[cx + cz * n]); }
+            if (floorChunks.Count > 0) { int gx = Mathf.RoundToInt(x / PlateCellM), gz = Mathf.RoundToInt(z / PlateCellM); if (floorChunks.TryGetValue(ChunkKey(gx >> 5, gz >> 5), out var ch)) best = Mathf.Max(best, ch[(gx & 31) + (gz & 31) * 32]); }
             return best;
+        }
+        // HULL-NIGHT-BUGS-1 A (the director 12-28: 'stick falling under the black lane'). Two causes, measured by -cwStickDrop (212 of 636 dropped pieces under a drawn face):
+        // 1. the soot is drawn 3 cm over the solid and is not solid, and wood rests 0.8 cm IN its floor: every twig and stick on a lane lay under the black;
+        // 2. a thin piece let go from a hand's height can pass a thin solid in one physics step, and the rest rule then knows only the ground as floor (plates were floor only within 2.5 m of a fire).
+        // Mend, to the solid only: the top of every low solid of the wreck is floor for the rest rule on a 10 cm grid everywhere (near-flat hull faces up to floorFillOverM over the ground, drift
+        // banks, low near-flat debris), and each soot sheet is solid sootSolidOverM over its drawn face (and floor there). Nothing is placed, held or lifted by this code; free wood is as it was
+        readonly Dictionary<long, float[]> floorChunks = new Dictionary<long, float[]>(); GameObject sootFloorRoot; public string SolidFloorNote { get; private set; } = "";
+        static long ChunkKey(int cx, int cz) => ((long)cx << 32) ^ (uint)cz;
+        void FloorCell(int gx, int gz, float y) { long key = ChunkKey(gx >> 5, gz >> 5); if (!floorChunks.TryGetValue(key, out var ch)) { ch = new float[1024]; for (int i = 0; i < 1024; i++) ch[i] = -1e9f; floorChunks[key] = ch; } int k = (gx & 31) + (gz & 31) * 32; if (y > ch[k]) ch[k] = y; }
+        int FloorTri(Vector3 a, Vector3 b, Vector3 c, float add)
+        {
+            float den = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z); if (Mathf.Abs(den) < 1e-9f) return 0; int n = 0; const float e = 0.03f;
+            int x0 = Mathf.CeilToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x)) / PlateCellM - 0.5f), x1 = Mathf.FloorToInt(Mathf.Max(a.x, Mathf.Max(b.x, c.x)) / PlateCellM + 0.5f), z0 = Mathf.CeilToInt(Mathf.Min(a.z, Mathf.Min(b.z, c.z)) / PlateCellM - 0.5f), z1 = Mathf.FloorToInt(Mathf.Max(a.z, Mathf.Max(b.z, c.z)) / PlateCellM + 0.5f);
+            if ((x1 - x0) * (z1 - z0) > 40000) return 0;
+            for (int gz = z0; gz <= z1; gz++) for (int gx = x0; gx <= x1; gx++)
+            {
+                float x = gx * PlateCellM, z = gz * PlateCellM, u = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / den, w = ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / den, q = 1f - u - w; if (u < -e || w < -e || q < -e) continue;
+                FloorCell(gx, gz, u * a.y + w * b.y + q * c.y + add); n++;
+            }
+            return n;
+        }
+        void SolidFloors()
+        {
+            if (!S.solidFloors || !crashRoot) return; var sw = System.Diagnostics.Stopwatch.StartNew(); int hull = 0, bank = 0, deb = 0, soot = 0, sheets = 0;
+            foreach (var mc in crashRoot.GetComponentsInChildren<MeshCollider>())
+            {
+                string n = mc.name; var m = mc.sharedMesh; if (!m || !m.isReadable || mc.isTrigger || n == "HULL_floor_fill") continue; bool isBank = WalkBank(mc), isHull = n.StartsWith("HULL_"), isDeb = n.StartsWith("DEB_"); if (!isBank && !isHull && !isDeb) continue;
+                var v = m.vertices; var tr = m.triangles; var tm = mc.transform.localToWorldMatrix; for (int i = 0; i < v.Length; i++) v[i] = tm.MultiplyPoint3x4(v[i]);
+                for (int i = 0; i + 2 < tr.Length; i += 3)
+                {
+                    Vector3 a = v[tr[i]], b = v[tr[i + 1]], c = v[tr[i + 2]]; float ny = Mathf.Abs(Vector3.Cross(b - a, c - a).normalized.y);
+                    if (isBank) { if (ny < 0.2f) continue; bank += FloorTri(a, b, c, 0f); continue; }
+                    if (ny < 0.7f) continue; var mid = (a + b + c) / 3f; if (T.Ground == null || !T.Ground.Contains(mid.x, mid.z)) continue; float over = Mathf.Max(a.y, Mathf.Max(b.y, c.y)) - G(mid.x, mid.z); if (over < 0.005f || over > S.floorFillOverM) continue;
+                    if (isHull) hull += FloorTri(a, b, c, 0f); else deb += FloorTri(a, b, c, 0f);
+                }
+            }
+            sootFloorRoot = new GameObject("CW soot floor (solid, not drawn)");
+            foreach (var mf in crashRoot.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!mf.name.StartsWith("SCORCH_") || !mf.sharedMesh || !mf.sharedMesh.isReadable) continue; var m = mf.sharedMesh; var v = m.vertices; var tr = m.triangles; if (tr.Length < 3) continue; var tm = mf.transform.localToWorldMatrix;
+                for (int i = 0; i < v.Length; i++) { v[i] = tm.MultiplyPoint3x4(v[i]); v[i].y += S.sootSolidOverM; }
+                for (int i = 0; i + 2 < tr.Length; i += 3) soot += FloorTri(v[tr[i]], v[tr[i + 1]], v[tr[i + 2]], 0f);
+                var cm = new Mesh { name = mf.name + " solid", indexFormat = v.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 }; cm.vertices = v; cm.triangles = tr; cm.RecalculateBounds();
+                var go = new GameObject("SOOT_solid_" + mf.name); go.transform.SetParent(sootFloorRoot.transform, false); go.layer = mf.gameObject.layer; go.AddComponent<MeshCollider>().sharedMesh = cm; sheets++;
+            }
+            Physics.SyncTransforms(); sw.Stop();
+            // B: every drawn part of the wreck that is not soot, a mark or drawn snow, and has no solid shape on itself
+            var bare = new SortedDictionary<string, int>(); int drawn = 0; foreach (var mr in crashRoot.GetComponentsInChildren<MeshRenderer>()) { string n = mr.name; if (!mr.enabled || n.StartsWith("SCORCH_") || n.StartsWith("MRK_") || n.StartsWith("BERM_") || n.StartsWith("COL_")) continue; drawn++; if (mr.GetComponent<Collider>()) continue; bare[n] = 1; }
+            Debug.Log($"CW solid parts: {drawn} drawn parts of the wreck (soot, marks and drawn snow aside); {bare.Count} of them have no solid shape{(bare.Count > 0 ? ": " + string.Join(", ", bare.Keys) : "")}");
+            SolidFloorNote = $"the wood's floor now knows the top of the wreck's low solids everywhere, on a 10 cm grid: {hull} spots of hull plate, {bank} of drift bank, {deb} of low debris, {soot} of soot sheet ({floorChunks.Count} blocks of 3.2 m); {sheets} soot sheets are solid {S.sootSolidOverM * 100f:0} cm over their drawn face; read in {sw.Elapsed.TotalMilliseconds:0} ms"; Debug.Log("CW solid floor: " + SolidFloorNote);
         }
         void PlateFloors()
         {
-            plates.Clear(); PlateCells = 0; WoodFireRig.FloorOver = null; if (!S.plateFloor || !crashRoot || fire == null) return; Physics.SyncTransforms(); string by = "";
+            floorChunks.Clear(); if (sootFloorRoot) Destroy(sootFloorRoot); plates.Clear(); PlateCells = 0; WoodFireRig.FloorOver = null; if (!S.plateFloor || !crashRoot || fire == null) return; Physics.SyncTransforms(); string by = "";
             var at = new List<Vector3>(FirePoints); if (HullNightLaid) at.Add(HullFireAt);
             foreach (var f in at)
             {
@@ -330,7 +381,7 @@ namespace GE.Survival.CrashWatch
                 }
                 if (have == 0) continue; plates.Add((min, n, top)); PlateCells += have; by += $" ({f.x:0}, {f.z:0}){(HullNightLaid && f == HullFireAt ? " the hull fire" : "")}: {have} spots, the plate up to {most * 100f:0} cm over the ground;";
             }
-            if (plates.Count > 0) WoodFireRig.FloorOver = PlateTop;
+            SolidFloors(); if (plates.Count > 0 || floorChunks.Count > 0) WoodFireRig.FloorOver = PlateTop;
             Debug.Log($"CW hull floor: a hull floor plate lies over the ground at {plates.Count} of {at.Count} fires (within {S.plateFloorM:0.0} m, 10 cm grid):{by} {(plates.Count > 0 ? "the wood fire rests wood on the plate there now, not on the ground under it" : "nothing changes for the wood")}");
         }
         Transform fillRoot; public int FloorFillN { get; private set; }
@@ -936,6 +987,53 @@ namespace GE.Survival.CrashWatch
             }
         }
         bool probeEase;
+        // HULL-NIGHT-BUGS-1 A (probe only, never in play; -cwStickDrop): twigs, sticks, branches and logs are let go 1 m up over a 1 m grid on every soot sheet within 15 m of a fire
+        // and in a ring round every fire; 6 s later each piece that rests with a drawn face of the crash model over its top is counted, by face and by place
+        static bool stickDropRan; public static bool StickDropDone { get; private set; } public static int StickDropUnder { get; private set; } = -1;
+        IEnumerator ProbeStickDrop()
+        {
+            yield return new WaitForSeconds(3f); ModelTop(0f, 0f);
+            var fires = new List<(Vector3 at, string name)>(); for (int i = 0; i < FirePoints.Count; i++) fires.Add((FirePoints[i], i < FireNames.Count ? FireNames[i] : "F?")); if (HullNightLaid) fires.Add((HullFireAt, "the hull fire"));
+            string Place(Vector3 q) { float bd = 15f; string n = "a lane over 15 m from a fire"; foreach (var (at, name) in fires) { float d = Flat(at - q).magnitude; if (d < bd) { bd = d; n = name; } } return n; }
+            var pts = new List<Vector3>(); var all = new Bounds(HullFireAt, Vector3.zero); foreach (var (b, _, _, st, _) in topMeshes) if (st) all.Encapsulate(b);
+            for (float z = Mathf.Floor(all.min.z); z <= all.max.z; z += 1f) for (float x = Mathf.Floor(all.min.x); x <= all.max.x; x += 1f)
+            { float t = ModelTop(x, z, 1e9f, true); if (t < -1e8f || !topName.StartsWith("SCORCH_")) continue; var q = new Vector3(x, 0f, z); bool near = false; foreach (var (at, _) in fires) if (Flat(at - q).magnitude < 15f) near = true; if (near) pts.Add(q); }
+            int sootPts = pts.Count; foreach (var (at, _) in fires) for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4f; pts.Add(new Vector3(at.x + Mathf.Sin(a) * 0.9f, 0f, at.z + Mathf.Cos(a) * 0.9f)); }
+            string[] kinds = { "stick", "twig", "log", "branch" }; int under = 0, n = 0, moved = 0, roofed = 0; var byFace = new SortedDictionary<string, int>(); var byPlace = new SortedDictionary<string, int>(); var byKind = new SortedDictionary<string, int>(); var dropAt = new SortedDictionary<string, int>(); string detail = ""; float fell = 0f;
+            Debug.Log($"CW stick drop: {pts.Count} places ({sootPts} on a 1 m grid over the soot sheets within 15 m of a fire, 8 round each of {fires.Count} fires); a piece is let go 1 m over each");
+            for (int i0 = 0; i0 < pts.Count; i0 += 40)
+            {
+                var batch = new List<(WoodPiece p, Vector3 at)>();
+                for (int i = i0; i < pts.Count && i < i0 + 40; i++)
+                {
+                    var q = pts[i]; if (T.Ground == null || !T.Ground.Contains(q.x, q.z)) continue; string kind = kinds[i % 4]; float len = 0.7f; foreach (var k in WoodFire.Kinds) if (k.kind == kind) len = k.len;
+                    float ang = (i * 37 % 180) * Mathf.Deg2Rad; var dir = new Vector3(Mathf.Sin(ang), 0f, Mathf.Cos(ang)); q.y = LayY(q.x, q.z);
+                    var p = fire.W.Make(kind, 0.1f, q, q + dir * len); p.Alone = true; fire.W.Pieces.Add(p); fire.PlaceAt(p, q, dir);
+                    var b = fire.Bodies != null ? fire.Bodies.Of(p) : null; if (b != null) { b.Lift(1f); b.Settle(); } batch.Add((p, q));
+                }
+                yield return new WaitForFixedUpdate(); yield return new WaitForFixedUpdate(); foreach (var (p, q) in batch) fell = Mathf.Max(fell, p.Mid.y - q.y);
+                yield return new WaitForSeconds(6f);
+                foreach (var (p, q) in batch)
+                {
+                    if (!fire.W.Pieces.Contains(p)) continue; n++; float r = WoodFireRig.VisR(p), worst = 0f; string wn = ""; Vector3 wq = p.Mid; if (Flat(p.Mid - q).magnitude > 1f) moved++;
+                    foreach (var c in new[] { p.A, (p.A + p.B) * 0.5f, p.B }) { float top = ModelTop(c.x, c.z, c.y + 1.5f, true); if (top > -1e8f && top - (c.y + r) > worst) { worst = top - (c.y + r); wn = topName; wq = c; } }
+                    string pl = Place(p.Mid); dropAt[pl] = (dropAt.TryGetValue(pl, out int d0) ? d0 : 0) + 1;
+                    if (worst > 0.3f) { float gy0 = G(wq.x, wq.z), sol0 = gy0; foreach (var h in Physics.RaycastAll(new Vector3(wq.x, wq.y + 2f, wq.z), Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.attachedRigidbody && h.point.y > sol0 && h.point.y < wq.y + 0.5f) sol0 = h.point.y; if (wq.y - r - sol0 > -0.03f) { roofed++; worst = 0f; } } // lying on the solid in the open air under a roof or a leaning panel: not under a face
+                    if (worst > 0.005f)
+                    {
+                        under++; byFace[wn] = (byFace.TryGetValue(wn, out int a0) ? a0 : 0) + 1; byPlace[pl] = (byPlace.TryGetValue(pl, out int a1) ? a1 : 0) + 1; byKind[p.Kind] = (byKind.TryGetValue(p.Kind, out int a2) ? a2 : 0) + 1;
+                        if (under <= 40) { float gy = G(wq.x, wq.z), sol = gy; foreach (var h in Physics.RaycastAll(new Vector3(wq.x, wq.y + 2f, wq.z), Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.attachedRigidbody && h.point.y > sol && h.point.y < wq.y + 0.5f) sol = h.point.y;
+                          detail += $" [{pl}: {p.Kind} {p.Cm:0} cm at ({wq.x:0.0}, {wq.z:0.0}): {wn} {worst * 100f:0.0} cm over its top; its underside {(wq.y - r - sol) * 100f:0.0} cm over the solid under it, the face {(worst + 2f * r + wq.y - r - sol) * 100f:0.0} cm over that solid, the ground {(sol - gy) * 100f:0} cm under that solid]"; }
+                    }
+                    fire.W.Pieces.Remove(p);
+                }
+                yield return null;
+            }
+            string J(SortedDictionary<string, int> d) { string o = ""; foreach (var kv in d) o += $" {kv.Key} {kv.Value};"; return o.Length > 0 ? o : " none"; }
+            StickDropUnder = under; StickDropDone = true;
+            Debug.Log($"CW stick drop RESULT: {under} of {n} pieces rest with a drawn face over their top (more than 0.5 cm; {roofed} more lie on the solid in the open air under a roof or leaning part over 30 cm up, not counted); let go {fell:0.00} m up; {moved} came to rest over 1 m from where they were let go. By face:{J(byFace)} By place:{J(byPlace)} By kind:{J(byKind)} Pieces counted by place:{J(dropAt)}");
+            if (detail.Length > 0) Debug.Log("CW stick drop detail:" + detail);
+        }
         // SLOW-SPOT-1 (logging only): what was there when the frames fell. Lamps, flakes, robots, the nearest fire, and the memory (Windows' own count of free memory, and what Unity holds)
         [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct MemStat { public uint len, load; public ulong totalPhys, availPhys, totalPage, availPage, totalVirt, availVirt, availExt; }
         [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref MemStat m);
@@ -1629,7 +1727,7 @@ namespace GE.Survival.CrashWatch
             SootPress(); topFor = null; if (HullNightLaid) { hearthSeen = false; HearthTick(); } // PLAY-FIX-3: the hull fire's wood is laid again now that the drawn model is whole
             { string hs = ""; foreach (var p in HullFireWood) { if (p == null) continue; float r = WoodFireRig.VisR(p); var m = (p.A + p.B) * 0.5f; hs += $" [{(m.y - r - LayY(m.x, m.z)) * 100f:+0;-0} cm over the top he sees, {(m.y - r - SeenY(m.x, m.z)) * 100f:+0;-0} over the solid floor]"; } Debug.Log($"CW hull fire height, 2 s on: the underside of each lit piece over the top he sees (solid floor, or a drawn face or soot sheet up to 1 m over it):{hs}; as laid: {HullFireNote}"); }
             if (HullNightLaid) HullOverLog();
-            FloorFill(); PlateFloors(); WoodOntoSeen(); WoodUnderLog(); ModelWholeN++; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFeedOnce") >= 0) StartCoroutine(ProbeFeedOnce());
+            FloorFill(); PlateFloors(); WoodOntoSeen(); WoodUnderLog(); ModelWholeN++; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFeedOnce") >= 0) StartCoroutine(ProbeFeedOnce()); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwStickDrop") >= 0 && !stickDropRan) { stickDropRan = true; StartCoroutine(ProbeStickDrop()); }
             { topFor = null; string fs = ""; for (int i = 0; i < FirePoints.Count; i++) { var f = FirePoints[i]; float mt = ModelTop(f.x, f.z); float wy = -1e9f; if (i < FireWood.Count) foreach (var p in FireWood[i]) wy = Mathf.Max(wy, (p.A.y + p.B.y) * 0.5f); string fn = i < FireNames.Count ? FireNames[i] : "?", ms = mt < -1e8f ? "none" : mt.ToString("0.00"), ws = wy < -1e8f ? "none" : wy.ToString("0.00"); fs += $" [{fn}: ground {G(f.x, f.z):0.00}, drawn model {ms}, wood top {ws}]"; } Debug.Log("CW fire spot, 2 s on (the model read again):" + fs); }
             Debug.Log($"CW wake fires, 2 s on: {a:0.0} kW burns within 8 m of his hull place:{sb}; {b:0.0} kW within 8 m of the old wake spot");
             // what lies ahead of him as he wakes (a body-wide sweep at knee and at chest height, 4 m): the first thing W would walk him into
