@@ -16,3 +16,5 @@ Layers: 1 bare land + wind; 2 where the site sits; 3 slide line + which piece li
 **28 Dec: LAYER 1 PASSED** ("Pass layer 1"): bare land + wind rule (wind blows FROM the longest dry walkable side; 36 bearings, look 160 m, steep limit 25 deg) stands as is. Layer 2 (where the site sits) presented next.
 
 **28 Dec, layer 2 (director):** "i think we can add the margin now" + size it by what the crash really takes up ("if it always going to be bigger than this outline then we add margin that accomdate it"). Lead withdrew the wider search (seed 2 found 5.7 m ground, no proof it is needed). Coder 3 ordered: measure true reach past the box (shaped land, near fires, wood), outline = pieces + reach, + water margin one number (stand-in 10 m), far items get a per-item never-on-water rule (layers 7-8, written only), redraw layer 2. Layer 2 NOT passed yet; he was shown layer 4 as a peek only.
+
+**28 Dec: a FOREST pass is added to the layers** (dead tree forest start biome, see [[start-camp-dead-tree-forest]]); built later, noted in LAYERS.md. Layers 2 and 3 are now judged together (placement depends on the rolled shape).

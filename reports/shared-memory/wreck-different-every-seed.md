@@ -14,3 +14,5 @@ metadata:
 **Why:** the first rebuild maps (seeds 1-3) looked the same; Coder 3 had copied the played layout's numbers to meet "similar experience". He asked "why does the layout looks very the same ?".
 
 **How to apply:** when judging any procedural landmark ([[landmarks-built-in-layers]], daughters later), show several seeds side by side and reject it if they read as one layout moved. Fix the player's first moments, vary the rest. Related: [[one-solid-shape]], [[landmarks-shape-the-land]].
+
+**28 Dec (director): "yes more crash types"** -> the seed picks a crash TYPE (slide / broken in the air / tumbled), not only ranges on one line; six-seed sheet of layers 2+3 NOT passed (read as one kind of wreck). Search limit stand-in 200 m (Lead). Twelve-seed sheet ordered.

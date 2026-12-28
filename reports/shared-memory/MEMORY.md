@@ -92,7 +92,7 @@
 - [Fuel: day clock + big rounds](fuel-day-clock-big-rounds.md) — 12-11 approved to TRY: wood burns on the
 - [Proximity crafting + camp](proximity-crafting-and-camp.md) — 12-11 discussion: craft from materials
 - [No videos in commits](no-videos-in-commits.md) — 12-11 Lead: keep mp4 clips out of git, send the path
-- [Start camp by the dead-tree forest](start-camp-dead-tree-forest.md) — 12-11 director idea: fix early hauling
+- [Start biome: dead tree forest](start-camp-dead-tree-forest.md) — 28 Dec DECIDED: first and easiest biome, wreck crashes into it, wood plentiful; overrules blockers; built in a later layer pass
 - [Fire easy, juggling hard](fire-easy-juggling-hard.md) — 12-12: fire is realistic and dependable, not the
 - [Discuss before fixing](discuss-before-fixing.md) — 12-12: fire too complicated; stop the fix loop, talk
 - [Fire v2 direction](fire-v2-direction.md) — 12-12: fire lives on physical wood, spread threshold = forest
