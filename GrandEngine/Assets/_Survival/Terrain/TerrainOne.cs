@@ -93,7 +93,7 @@ namespace GE.Survival.Terrain
             Seed = settings.newSeedEachPlay ? Random.Range(1, 1000000) : settings.seed;
             ViewOptions.Reset(); SetFogStep(settings.startSiteOn ? settings.fogStepAtStart : 0); // PULL-1: Night1's fog by default where the settings say
             Trees = new GameObject("Ruler trees").AddComponent<TerrainTrees>(); Trees.transform.SetParent(transform, false); Trees.Bind(this);
-            Rebuild(true);
+            Rebuild(true, settings.keepLandOnRestart);
             SetFog(0);
         }
 
@@ -136,29 +136,35 @@ namespace GE.Survival.Terrain
         }
 
         // make the land from the seed and shape; `toStart` puts the walker at the start, else it keeps its place (live shaping)
-        public void Rebuild(bool toStart)
+        public void Rebuild(bool toStart) => Rebuild(toStart, false);
+        // LAND-KEEP-1: everything the kept parts are made from
+        string KeepKey() => Key() + "|" + bornSnowM + "|" + ValleyMap.SpruceIslands + ValleyMap.NoHangCut + ValleyMap.NoCrossCut + FarLand.FarSnow + "|" + JsonUtility.ToJson(settings) + "|" + JsonUtility.ToJson(judge);
+        // keepLand: a scene's first land only (Awake): the keys that make the land again (End, F6, Home) and live shaping make it as before
+        void Rebuild(bool toStart, bool keepLand)
         {
+            keepLand &= settings.shape.form == LandShape.Valley; bool have = keepLand && LandKeep.Open(KeepKey());
             Ready = false;
             var keep = Player.transform.position;
             if (worldRoot) Destroy(worldRoot.gameObject);
             worldRoot = new GameObject("World").transform; worldRoot.SetParent(transform, false);
             float t0 = Time.realtimeSinceStartup;
-            Gen = new TerrainGen(Seed, settings.shape) { BornSnowM = settings.bornSnowM > 0f ? settings.bornSnowM : bornSnowM, BornPackedM = settings.bornSnowM > 0f ? settings.bornPackedM : 0f, Scale = WorldScale, KeepFloorM = KeepFloorM };
+            Gen = new TerrainGen(Seed, settings.shape, have ? LandKeep.Valley : null) { BornSnowM = settings.bornSnowM > 0f ? settings.bornSnowM : bornSnowM, BornPackedM = settings.bornSnowM > 0f ? settings.bornPackedM : 0f, Scale = WorldScale, KeepFloorM = KeepFloorM };
             LandStamps.Fill(Gen, StartSite); // CRASH-REBUILD-1 (Coder 3, the Lead's grant 12-28): the landmarks' stamps go into the land before anything is made from it
             if (Trees) Trees.Clear();
             Window?.Dispose();
             if (settings.streamWindow || forceWindow)
             {
                 int page = Mathf.RoundToInt(settings.chunkSize / settings.cellSize);
-                Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize); Ground = Window.Data;
+                Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize, have ? LandKeep.Ground : null); Ground = Window.Data;
             }
-            else { Window = null; Ground = Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize); }
+            else { Window = null; Ground = have ? LandKeep.Ground.Into(new GroundData(LandKeep.Ground.Origin, LandKeep.Ground.N, LandKeep.Ground.N, LandKeep.Ground.Cell)) : Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize); }
             // PULL-1: a start away from the middle: the window is moved round it before anything stands on it (whole pages)
-            if (Window != null && toStart && StartSite != Vector3.zero)
+            if (!have && Window != null && toStart && StartSite != Vector3.zero)
             {
                 float pm = Window.Page * settings.cellSize; int si = Mathf.RoundToInt(StartSite.x / pm), sj = Mathf.RoundToInt(StartSite.z / pm);
                 if (si != 0 || sj != 0) Window.Shift(si * Window.Page, sj * Window.Page);
             }
+            if (keepLand && !have) { LandKeep.Valley = Gen.Valley; LandKeep.Ground = Window != null ? Window.CopyBase() : LandKeep.GroundCopy.Of(Ground); }
             GenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
 
             var at = toStart ? StartSite : keep; at.y = Ground.SurfaceHeight(at.x, at.z);
@@ -168,11 +174,12 @@ namespace GE.Survival.Terrain
             Chunks.Build(Ground, settings.chunkSize, judge, body.groundMaterial);
             RingMs = (Time.realtimeSinceStartup - t0) * 1000f;
             Far = new GameObject("Far land").AddComponent<FarLand>(); Far.transform.SetParent(worldRoot, false);
-            Far.Build(Gen, settings.patchSize, settings.farRadius, judge, body.groundMaterial, Chunks);
+            Far.Build(Gen, settings.patchSize, settings.farRadius, judge, body.groundMaterial, Chunks, have ? LandKeep.Far : null, keepLand && !have);
             GE.Survival.Core.ViewOptions.FarClipMinM = Gen.Valley != null ? settings.farRadius + 10f : 0f; // BIOME-1: the walls read through the haze
             var sk = new GameObject("Ring skirts").AddComponent<Skirts>(); sk.transform.SetParent(worldRoot, false); sk.Build(Chunks, judge, body.groundMaterial);
             if (Window == null) EdgeWalls();
-            WaterBodies = Gen.Valley != null ? WaterSurfaces.Build(Gen.Valley, worldRoot) : 0;
+            WaterBodies = have ? WaterSurfaces.Put(LandKeep.Water, worldRoot) : Gen.Valley != null ? WaterSurfaces.Build(Gen.Valley, worldRoot) : 0;
+            if (keepLand && !have) LandKeep.Water = WaterSurfaces.Sheets(worldRoot);
             Player.Ground = Ground;
             Ice = Gen.Valley != null ? ThinIce.Make(worldRoot, Player, Ground) : null; // ICE-CRACK-1
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
@@ -182,7 +189,7 @@ namespace GE.Survival.Terrain
             builtKey = Key(); pendingKey = null; Builds++; Ready = true;
             if (Gen.Valley != null) Debug.Log("BIOME " + Gen.Valley.Describe());
             Debug.Log($"TERRAIN seed {Seed}: {Ground.Nx}x{Ground.Nz} points ({settings.patchSize:0} m at {settings.cellSize} m) generated in {GenerateMs:0} ms; " +
-                      $"ring {Chunks.Shown} of {Chunks.ChunksX * Chunks.ChunksZ} chunks drawn in {RingMs:0} ms; far land {Far.Tiles} tiles in {Far.BuildMs:0} ms");
+                      $"ring {Chunks.Shown} of {Chunks.ChunksX * Chunks.ChunksZ} chunks drawn in {RingMs:0} ms; far land {Far.Tiles} tiles in {Far.BuildMs:0} ms; the land is {(keepLand ? LandKeep.LastSaid : "made, not kept")}");
         }
 
         void EdgeWalls()

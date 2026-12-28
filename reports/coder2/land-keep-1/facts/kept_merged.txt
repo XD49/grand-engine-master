@@ -1,0 +1,45 @@
+=== LAND-KEEP-1, seed 1, the switch ON, domain reload off True ===
+first load: 1024 x 1024 points kept to compare
+start 1: black 50.4 s; made: nothing kept yet; clock 1261, trees 18, wood 295, burning 67, trodden points 0, his place (-23.4, 15.2, -154.1); managed 276 MB, all 928 MB
+  his mess 1: walked 10.5 m away since; trodden points 66; the hole 90 cm deep; tree felled True after 4 blows; burning within 6 m of it 9
+PASS   the hole is a hole
+PASS   the tree is down
+PASS   its wood burns
+PASS load 2, before any rig: no point differs (1048576 points, 8 values each)
+PASS load 2: the far land's vertices and the water sheets are the same
+start 2: black 25.4 s; kept; clock 1261, trees 18, wood 295, burning 67, trodden points 0, his place (-23.4, 15.2, -154.2); managed 441 MB, all 912 MB
+  3 s after the lift, against start 1: loose 75431 points, most 0.745 cm; packed 81 points, most 0.761 cm; 
+PASS   trees 18 of 18, wood 295 of 295
+PASS   the clock 1260.7 against 1260.8
+PASS   the hole is gone: the surface there 0.0 cm from before the dig, snow 0.0 cm
+PASS   the felled tree stands again, uncut
+PASS   its fire is gone: 8 burning within 6 m of it (8 before)
+  his mess 2: walked 10.5 m away since; trodden points 70; the hole 90 cm deep; tree felled True after 4 blows; burning within 6 m of it 9
+PASS   the hole is a hole
+PASS   the tree is down
+PASS   its wood burns
+PASS load 3, before any rig: no point differs (1048576 points, 8 values each)
+PASS load 3: the far land's vertices and the water sheets are the same
+start 3: black 24.8 s; kept; clock 1260, trees 18, wood 295, burning 67, trodden points 0, his place (-23.4, 15.2, -154.2); managed 438 MB, all 913 MB
+  3 s after the lift, against start 1: loose 75431 points, most 1.75 cm; packed 81 points, most 0.652 cm; 
+PASS   trees 18 of 18, wood 295 of 295
+PASS   the clock 1260.3 against 1260.8
+PASS   the hole is gone: the surface there 0.0 cm from before the dig, snow 0.0 cm
+PASS   the felled tree stands again, uncut
+PASS   its fire is gone: 8 burning within 6 m of it (8 before)
+  his mess 3: walked 10.4 m away since; trodden points 67; the hole 90 cm deep; tree felled True after 4 blows; burning within 6 m of it 9
+PASS   the hole is a hole
+PASS   the tree is down
+PASS   its wood burns
+PASS load 4, before any rig: no point differs (1048576 points, 8 values each)
+PASS load 4: the far land's vertices and the water sheets are the same
+start 4: black 24.7 s; kept; clock 1261, trees 18, wood 295, burning 67, trodden points 0, his place (-23.4, 15.2, -154.2); managed 407 MB, all 913 MB
+  3 s after the lift, against start 1: loose 75432 points, most 5.017 cm; packed 82 points, most 3.305 cm; 
+PASS   trees 18 of 18, wood 295 of 295
+PASS   the clock 1260.8 against 1260.8
+PASS   the hole is gone: the surface there 0.0 cm from before the dig, snow 0.0 cm
+PASS   the felled tree stands again, uncut
+PASS   its fire is gone: 8 burning within 6 m of it (8 before)
+PASS loads 4, restarts 3
+PASS the land was kept 3 times
+done, code 0, 0 failed
