@@ -88,6 +88,10 @@ namespace GE.Survival.Terrain
         // Landmarks add their stamps here. Each maker is called once for every land that is made, with the bare land to read and the start site, before
         // anything is built on it. A maker must use only the seed and the bare land, so the same seed gives the same stamps.
         public static readonly List<Action<TerrainGen, Vector3>> Makers = new List<Action<TerrainGen, Vector3>>();
+        // LAND-KEEP-1 meets the stamps (Lead 12-29): kept land holds the stamps it was made with. Each maker says here what its stamps depend on besides the seed and the land
+        // (a switch, a forced type); the land's keep key carries it, so a start after a change makes the land again instead of bringing back the wrong one.
+        public static readonly List<Func<string>> Keys = new List<Func<string>>();
+        public static string KeyNow() { var sb = new System.Text.StringBuilder(); foreach (var k in Keys) { try { sb.Append(k()).Append(';'); } catch (Exception e) { Debug.LogException(e); } } return sb.ToString(); }
         public static void Fill(TerrainGen g, Vector3 startSite)
         {
             g.Stamps = new LandStamps();

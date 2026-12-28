@@ -51,6 +51,24 @@ namespace GE.Survival.CrashWatch.EditorTools
                     float mv = up.Ok ? Vector2.Distance(up.Stand, l.Stand) : -1f; if (mv > 0.5f) moved++; want += l.SideWanted; laid += l.SideLaid;
                     Debug.Log($"CW sidecheck: seed {id:00}: rolled {l.SideWanted}, lie on a side {l.SideLaid}; his place {mv:0} m from where it is with all hulls upright; " + string.Join("; ", l.SideNotes) + SideFacts(l));
                 }
+                // THE FALL BACK (Lead 12-29): the limits tightened until a rolled hull cannot meet them. It must then lie upright: every piece still laid, the seed still placed, the site not moved
+                float w0 = CrashLayout.R.SideWingFlatDeg, b0 = CrashLayout.R.SideBedTurnDeg, c0 = CrashLayout.R.SideOpenClearM;
+                foreach (var kase in new[] { (name: "wing ground flat within 1 degree (was 15)", wing: 1f, turn: b0, clear: c0), (name: "4 m clear out from the open end made 40 m", wing: w0, turn: b0, clear: 40f), (name: "both, and the bed turned at most 0 degrees", wing: 1f, turn: 0f, clear: 40f) })
+                {
+                    CrashLayout.R.SideWingFlatDeg = kase.wing; CrashLayout.R.SideBedTurnDeg = kase.turn; CrashLayout.R.SideOpenClearM = kase.clear; int w2 = 0, l2 = 0, back = 0, bad = 0, mv2 = 0; string who = "";
+                    for (int id = 1; id <= 12; id++)
+                    {
+                        CrashLayout.R.SideLyingOdds = 0f; var g0 = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }; g0.Stamps = new LandStamps(); var up = CrashLayout.Make(g0, site, CrashLayout.WindTowardDeg(g0, site));
+                        CrashLayout.R.SideLyingOdds = 1f; var g = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }; g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site));
+                        int onSide = 0, hulls = 0; foreach (var q in l.Puts) { if (q.Side != null) onSide++; if (q.WalkIn) hulls++; }
+                        w2 += l.SideWanted; l2 += l.SideLaid; int fell = l.SideWanted - l.SideLaid; back += fell; if (fell > 0) who += $" {id}:{fell}";
+                        if (!l.Ok || l.Puts.Count != up.Puts.Count || hulls != 3 || onSide != l.SideLaid) { bad++; Debug.Log($"CW sidecheck fall back: seed {id:00} BAD: placed {l.Ok}, pieces {l.Puts.Count} of {up.Puts.Count}, walk-in hulls {hulls}, on a side {onSide} against {l.SideLaid} counted"); }
+                        if (Vector2.Distance(up.Stand, l.Stand) > 0.5f) mv2++;
+                    }
+                    if (bad > 0 || mv2 > 0) code = 1;
+                    Debug.Log($"CW sidecheck fall back, {kase.name}: {w2} rolled, {l2} lie on a side, {back} fell back to upright (seed:hulls{who}); seeds with a piece lost or not placed {bad}; sites moved {mv2}");
+                }
+                CrashLayout.R.SideWingFlatDeg = w0; CrashLayout.R.SideBedTurnDeg = b0; CrashLayout.R.SideOpenClearM = c0;
                 Debug.Log($"CW sidecheck: twelve seeds forced tumbled, both hulls rolled: {laid} of {want} lie on a side; {moved} sites moved; RESULT: {(code == 0 ? "PASS" : "FAIL")}");
             }
             catch (System.Exception e) { Debug.LogError("CW sidecheck: Exception " + e); code = 1; }

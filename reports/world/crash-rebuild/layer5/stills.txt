@@ -1,0 +1,262 @@
+s5_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s5_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s5_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s5_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s5_4_nose_front_bank_b_night.png: the same from the other side
+s5_5_side_Tail_outside_night.png: Tail on its side from 16 m, eye height 1.7 m, toward its open end
+s5_5_side_Tail_mouth_night.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s5_5_side_Tail_inside_night.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s5_5_side_Tail_inside_out_night.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s5_6_upright_Mid_night.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s5_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at 6.1, -117.9)
+s5_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s5_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s5_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s5_4_nose_front_bank_b_day.png: the same from the other side
+s5_5_side_Tail_outside_day.png: Tail on its side from 16 m, eye height 1.7 m, toward its open end
+s5_5_side_Tail_mouth_day.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s5_5_side_Tail_inside_day.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s5_5_side_Tail_inside_out_day.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s5_6_upright_Mid_day.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s1_OFF_1_wake_view_night.png: the switch OFF: the play camera as it stands when he wakes
+s1_OFF_2_site_35m_night.png: the switch OFF: the played crash site from 35 m
+s1_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s1_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s1_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s1_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s1_4_nose_front_bank_b_night.png: the same from the other side
+s1_6_upright_Mid_night.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s1_6_upright_Tail_night.png: Tail upright on its bed from 18 m, eye height 1.7 m
+s1_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at -10.4, -116.2)
+s1_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s1_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s1_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s1_4_nose_front_bank_b_day.png: the same from the other side
+s1_6_upright_Mid_day.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s1_6_upright_Tail_day.png: Tail upright on its bed from 18 m, eye height 1.7 m
+s2_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s2_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s2_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s2_3_shelf_night.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 17.6 degrees
+s2_3_shelf_from_hull_night.png: the shelf seen from the Nose's side, eye height 1.7 m
+s2_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s2_4_nose_front_bank_b_night.png: the same from the other side
+s2_6_upright_Mid_night.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s2_6_upright_Tail_night.png: Tail upright on its bed from 18 m, eye height 1.7 m
+s2_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at -31.1, -81.9)
+s2_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s2_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s2_3_shelf_day.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 17.6 degrees
+s2_3_shelf_from_hull_day.png: the shelf seen from the Nose's side, eye height 1.7 m
+s2_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s2_4_nose_front_bank_b_day.png: the same from the other side
+s2_6_upright_Mid_day.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s2_6_upright_Tail_day.png: Tail upright on its bed from 18 m, eye height 1.7 m
+s7_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s7_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s7_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s7_3_shelf_night.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 20.4 degrees
+s7_3_shelf_from_hull_night.png: the shelf seen from the Nose's side, eye height 1.7 m
+s7_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s7_4_nose_front_bank_b_night.png: the same from the other side
+s7_5_side_Tail_outside_night.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s7_5_side_Tail_mouth_night.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s7_5_side_Tail_inside_night.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s7_5_side_Tail_inside_out_night.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s7_6_upright_Mid_night.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s7_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at 23.5, -175.7)
+s7_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s7_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s7_3_shelf_day.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 20.4 degrees
+s7_3_shelf_from_hull_day.png: the shelf seen from the Nose's side, eye height 1.7 m
+s7_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s7_4_nose_front_bank_b_day.png: the same from the other side
+s7_5_side_Tail_outside_day.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s7_5_side_Tail_mouth_day.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s7_5_side_Tail_inside_day.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s7_5_side_Tail_inside_out_day.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s7_6_upright_Mid_day.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s9_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s9_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s9_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s9_3_shelf_night.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 16.0 degrees
+s9_3_shelf_from_hull_night.png: the shelf seen from the Nose's side, eye height 1.7 m
+s9_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s9_4_nose_front_bank_b_night.png: the same from the other side
+s9_6_upright_Mid_night.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s9_6_upright_Tail_night.png: Tail upright on its bed from 18 m, eye height 1.7 m
+s9_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at 14.2, -140.7)
+s9_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s9_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s9_3_shelf_day.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 16.0 degrees
+s9_3_shelf_from_hull_day.png: the shelf seen from the Nose's side, eye height 1.7 m
+s9_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s9_4_nose_front_bank_b_day.png: the same from the other side
+s9_6_upright_Mid_day.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s9_6_upright_Tail_day.png: Tail upright on its bed from 18 m, eye height 1.7 m
+s1_forced_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s1_forced_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s1_forced_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s1_forced_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s1_forced_4_nose_front_bank_b_night.png: the same from the other side
+s1_forced_5_side_Mid_outside_night.png: Mid on its side from 25 m, eye height 1.7 m, toward its open end
+s1_forced_5_side_Mid_mouth_night.png: Mid on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s1_forced_5_side_Mid_inside_night.png: Mid on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s1_forced_5_side_Mid_inside_out_night.png: Mid on its side: from 4.5 m inside, looking out of its open end
+s1_forced_5_side_Tail_outside_night.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s1_forced_5_side_Tail_mouth_night.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s1_forced_5_side_Tail_inside_night.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s1_forced_5_side_Tail_inside_out_night.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s1_forced_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at -10.4, -116.2)
+s1_forced_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s1_forced_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s1_forced_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s1_forced_4_nose_front_bank_b_day.png: the same from the other side
+s1_forced_5_side_Mid_outside_day.png: Mid on its side from 25 m, eye height 1.7 m, toward its open end
+s1_forced_5_side_Mid_mouth_day.png: Mid on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s1_forced_5_side_Mid_inside_day.png: Mid on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s1_forced_5_side_Mid_inside_out_day.png: Mid on its side: from 4.5 m inside, looking out of its open end
+s1_forced_5_side_Tail_outside_day.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s1_forced_5_side_Tail_mouth_day.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s1_forced_5_side_Tail_inside_day.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s1_forced_5_side_Tail_inside_out_day.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s5_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s5_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s5_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s5_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s5_4_nose_front_bank_b_night.png: the same from the other side
+s5_5_side_Tail_outside_night.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s5_5_side_Tail_mouth_night.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s5_5_side_Tail_inside_night.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s5_5_side_Tail_inside_out_night.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s5_6_upright_Mid_night.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s5_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at 6.1, -117.9)
+s5_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line (no clear line found: something stands between)
+s5_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line (no clear line found)
+s5_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s5_4_nose_front_bank_b_day.png: the same from the other side
+s5_5_side_Tail_outside_day.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s5_5_side_Tail_mouth_day.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s5_5_side_Tail_inside_day.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s5_5_side_Tail_inside_out_day.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s5_6_upright_Mid_day.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s2_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s2_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s2_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s2_3_shelf_night.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 17.6 degrees
+s2_3_shelf_from_hull_night.png: the shelf seen from the Nose's side, eye height 1.7 m
+s2_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s2_4_nose_front_bank_b_night.png: the same from the other side
+s2_6_upright_Mid_night.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s2_6_upright_Tail_night.png: Tail upright on its bed from 18 m, eye height 1.7 m
+s2_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at -31.1, -81.9)
+s2_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s2_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s2_3_shelf_day.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 17.6 degrees
+s2_3_shelf_from_hull_day.png: the shelf seen from the Nose's side, eye height 1.7 m
+s2_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s2_4_nose_front_bank_b_day.png: the same from the other side
+s2_6_upright_Mid_day.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s2_6_upright_Tail_day.png: Tail upright on its bed from 18 m, eye height 1.7 m
+s7_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s7_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s7_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s7_3_shelf_night.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 20.4 degrees
+s7_3_shelf_from_hull_night.png: the shelf seen from the Nose's side, eye height 1.7 m
+s7_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s7_4_nose_front_bank_b_night.png: the same from the other side
+s7_5_side_Tail_outside_night.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s7_5_side_Tail_mouth_night.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s7_5_side_Tail_inside_night.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s7_5_side_Tail_inside_out_night.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s7_6_upright_Mid_night.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s7_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at 23.5, -175.7)
+s7_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s7_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s7_3_shelf_day.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 20.4 degrees
+s7_3_shelf_from_hull_day.png: the shelf seen from the Nose's side, eye height 1.7 m
+s7_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s7_4_nose_front_bank_b_day.png: the same from the other side
+s7_5_side_Tail_outside_day.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s7_5_side_Tail_mouth_day.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s7_5_side_Tail_inside_day.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s7_5_side_Tail_inside_out_day.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s7_6_upright_Mid_day.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s1_forced_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s1_forced_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s1_forced_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s1_forced_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s1_forced_4_nose_front_bank_b_night.png: the same from the other side
+s1_forced_5_side_Mid_outside_night.png: Mid on its side from 25 m, eye height 1.7 m, toward its open end
+s1_forced_5_side_Mid_mouth_night.png: Mid on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s1_forced_5_side_Mid_inside_night.png: Mid on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s1_forced_5_side_Mid_inside_out_night.png: Mid on its side: from 4.5 m inside, looking out of its open end
+s1_forced_5_side_Tail_outside_night.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s1_forced_5_side_Tail_mouth_night.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s1_forced_5_side_Tail_inside_night.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s1_forced_5_side_Tail_inside_out_night.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s1_forced_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at -10.4, -116.2)
+s1_forced_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s1_forced_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s1_forced_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s1_forced_4_nose_front_bank_b_day.png: the same from the other side
+s1_forced_5_side_Mid_outside_day.png: Mid on its side from 25 m, eye height 1.7 m, toward its open end
+s1_forced_5_side_Mid_mouth_day.png: Mid on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s1_forced_5_side_Mid_inside_day.png: Mid on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s1_forced_5_side_Mid_inside_out_day.png: Mid on its side: from 4.5 m inside, looking out of its open end
+s1_forced_5_side_Tail_outside_day.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s1_forced_5_side_Tail_mouth_day.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s1_forced_5_side_Tail_inside_day.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s1_forced_5_side_Tail_inside_out_day.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s9_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s9_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s9_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s9_3_shelf_night.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 16.0 degrees
+s9_3_shelf_from_hull_night.png: the shelf seen from the Nose's side, eye height 1.7 m
+s9_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s9_4_nose_front_bank_b_night.png: the same from the other side
+s9_6_upright_Mid_night.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s9_6_upright_Tail_night.png: Tail upright on its bed from 18 m, eye height 1.7 m
+s9_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at 14.2, -140.7)
+s9_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s9_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s9_3_shelf_day.png: the shelf by the Nose's open edge from 9 m, eye height 1.7 m; it was cut because the land there leans 16.0 degrees
+s9_3_shelf_from_hull_day.png: the shelf seen from the Nose's side, eye height 1.7 m
+s9_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s9_4_nose_front_bank_b_day.png: the same from the other side
+s9_6_upright_Mid_day.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s9_6_upright_Tail_day.png: Tail upright on its bed from 18 m, eye height 1.7 m
+s5_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s5_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s5_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s5_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s5_4_nose_front_bank_b_night.png: the same from the other side
+s5_5_side_Tail_outside_night.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s5_5_side_Tail_mouth_night.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s5_5_side_Tail_inside_night.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s5_5_side_Tail_inside_out_night.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s5_6_upright_Mid_night.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s5_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at 6.1, -117.9)
+s5_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s5_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s5_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s5_4_nose_front_bank_b_day.png: the same from the other side
+s5_5_side_Tail_outside_day.png: Tail on its side from 25 m, eye height 1.7 m, toward its open end
+s5_5_side_Tail_mouth_day.png: Tail on its side: standing 3 m out from its open end, eye height 1.6 m, looking in
+s5_5_side_Tail_inside_day.png: Tail on its side: 1.5 m inside its open end, 1.5 m over what he stands on there (0.00 m over the ground), looking along it
+s5_5_side_Tail_inside_out_day.png: Tail on its side: from 4.5 m inside, looking out of its open end
+s5_6_upright_Mid_day.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s1_1_wake_view_night.png: the play camera as it stands when he wakes in the Nose
+s1_2_site_35m_across_night.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s1_2_site_38m_along_night.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s1_4_nose_front_bank_a_night.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s1_4_nose_front_bank_b_night.png: the same from the other side
+s1_6_upright_Mid_night.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s1_6_upright_Tail_night.png: Tail upright on its bed from 18 m, eye height 1.7 m
+s1_1_wake_view_day.png: the play camera as it stands, he has not moved from his wake place (he stands at -10.4, -116.2)
+s1_2_site_35m_across_day.png: the site from 35 m, eye height 1.7 m, looking at the Nose across the slide line
+s1_2_site_38m_along_day.png: the site from 38 m behind the Nose, eye height 1.7 m, looking down the slide line
+s1_4_nose_front_bank_a_day.png: the Nose's front and the bank ahead of it from 12 m, eye height 1.7 m
+s1_4_nose_front_bank_b_day.png: the same from the other side
+s1_6_upright_Mid_day.png: Mid upright on its bed from 18 m, eye height 1.7 m
+s1_6_upright_Tail_day.png: Tail upright on its bed from 18 m, eye height 1.7 m

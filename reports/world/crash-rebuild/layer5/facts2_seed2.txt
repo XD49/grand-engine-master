@@ -1,0 +1,2 @@
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+TIMEOUT

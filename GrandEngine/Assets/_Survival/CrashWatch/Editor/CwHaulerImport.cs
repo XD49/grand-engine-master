@@ -8,13 +8,22 @@ namespace GE.Survival.CrashWatch.EditorTools
     // COL_ solid (it must never be drawn) and puts one static non-convex mesh collider on it. Material names are kept: the piece rule dresses by name.
     public sealed class CwHaulerImport : AssetPostprocessor
     {
-        public const string Dir = "Assets/_Survival/CrashWatch/Resources/CrashWatch/Hauler/", Src = "../ArtSource/Vehicles/HaulerPieces/v01/fbx";
-        public override uint GetVersion() => 2;
+        public const string Dir = "Assets/_Survival/CrashWatch/Resources/CrashWatch/Hauler/", Src = "../ArtSource/Vehicles/HaulerPieces/v02_skin/fbx", TexSrc = "../ArtSource/Vehicles/HaulerPieces/v02_skin/tex", TexDir = Dir + "tex/"; // layer 5: Art's skinned models and final marks (v01 stays in ArtSource)
+        public override uint GetVersion() => 3;
         bool Mine => assetPath.Replace('\\', '/').StartsWith(Dir);
         void OnPreprocessModel()
         {
             if (!Mine) return; var imp = (ModelImporter)assetImporter;
             imp.isReadable = true; imp.importCameras = false; imp.importLights = false; imp.importAnimation = false; imp.addCollider = false; imp.globalScale = 1f; imp.useFileScale = true;
+            imp.importTangents = ModelImporterTangents.CalculateMikk; imp.importNormals = ModelImporterNormals.Import; // Art's skins: the normal map stands on the mesh's own tangents
+        }
+        // Art's skin maps (ART-HAULER-TEX-1): colour as sRGB, mask as linear, normal as a normal map; 2048, with mips
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.Replace('\\', '/').StartsWith(TexDir)) return; var imp = (TextureImporter)assetImporter; string n = Path.GetFileNameWithoutExtension(assetPath);
+            imp.textureType = n.EndsWith("_normal") ? TextureImporterType.NormalMap : TextureImporterType.Default; imp.sRGBTexture = n.EndsWith("_colour"); imp.mipmapEnabled = true; imp.maxTextureSize = 2048;
+            imp.wrapMode = TextureWrapMode.Clamp; imp.filterMode = FilterMode.Trilinear; imp.anisoLevel = 4; imp.alphaSource = n.EndsWith("_mask") ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+            imp.textureCompression = TextureImporterCompression.CompressedHQ;
         }
         void OnPostprocessModel(GameObject g)
         {
@@ -53,6 +62,27 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             Object.DestroyImmediate(holder);
         }
+        // layer 5: Art's twelve skin maps into the game's folder (same bytes), then every piece made once to say which skin it wears
+        public static void SyncSkins()
+        {
+            Directory.CreateDirectory(TexDir); string src = Path.GetFullPath(Path.Combine(Application.dataPath, "..", TexSrc)); int copied = 0, n = 0;
+            foreach (var set in new[] { "Nose", "Mid", "Tail", "Small" }) foreach (var map in new[] { "_colour", "_normal", "_mask" })
+            {
+                string a = Path.Combine(src, set + map + ".png"), b = TexDir + set + map + ".png"; n++; if (!File.Exists(a)) { Debug.LogError("CW skin import: missing in ArtSource: " + a); continue; }
+                var bytes = File.ReadAllBytes(a); if (File.Exists(b) && System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(b), bytes)) continue; File.WriteAllBytes(b, bytes); copied++;
+            }
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); Debug.Log($"CW skin import: {copied} of {n} maps copied from ArtSource");
+            var holder = new GameObject("CW skin import check");
+            foreach (var r in CrashPieces.All) foreach (bool side in new[] { false, true })
+            {
+                if (side && r.Name != "Hauler_Mid" && r.Name != "Hauler_Tail") continue;
+                var p = CrashPieces.Make(r.Name, holder.transform, out string why, side); if (p == null) { Debug.LogError($"CW skin import: {r.Name}{(side ? " on its side" : "")} REFUSED: {why}"); continue; }
+                string ms = ""; int tris = 0; bool tang = true; foreach (var mr in p.Drawn) { foreach (var m in mr.sharedMaterials) ms += (m ? m.name + " [" + m.shader.name + "]" : "none") + " "; var mf = mr.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh) { tris += mf.sharedMesh.triangles.Length / 3; if (mf.sharedMesh.tangents.Length != mf.sharedMesh.vertexCount || mf.sharedMesh.uv.Length != mf.sharedMesh.vertexCount) tang = false; } }
+                Debug.Log($"CW skin import: {r.Name}{(side ? " on its side" : "")}: {tris} triangles drawn, UV0 and tangents {(tang ? "present" : "MISSING")}, wears {ms}");
+            }
+            Object.DestroyImmediate(holder); Debug.Log($"CW skin import: skins made {CrashPieces.SkinsMade}, missing {CrashPieces.SkinsMissing}; the steel shader {(ShaderUtil.ShaderHasError(Shader.Find("GE/Survival/WallPlate")) ? "HAS ERRORS" : "compiles")}");
+        }
+        public static void SyncAllAndQuit() { int code = 0; try { Sync(); SyncSide(); SyncSkins(); } catch (System.Exception e) { Debug.LogError("CW hauler import: Exception " + e); code = 1; } EditorApplication.Exit(code); }
         // the side-lying models (Art's page ART-HAULER-SIDE-2): same bytes into the game's folder, then what the layout reads from each
         public const string SrcSide = "../ArtSource/Vehicles/HaulerPieces/v02_skin/fbx";
         public static void SyncSide()

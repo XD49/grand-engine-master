@@ -1,4 +1,4 @@
-# Crash generation, layers 1 to 4
+# Crash generation, layers 1 to 5
 
 **Read first: `layer23_seeds1to12.png`.** It shows layers 2 and 3 together on twelve seeds, with the three crash TYPES the director asked for. The border colour is the type: red = slide, green = broken in the air, violet = tumbled. That sheet is 1 px = 0.8 m; each panel is centred on the middle of its crash. The three-seed sheets are redrawn to match (1 px = 0.625 m).
 
@@ -251,6 +251,61 @@ Hull tilt: each piece carries its own two numbers from Art (tilt along, tilt acr
 | shelf fill cap | 0.6 m (Lead, 29 Dec) | The most the shelf stands over the land. Past it the shelf slopes down from the bed's edge. |
 
 Results: 17 to 22 stamps on a straight, fan, broken or tumbled crash, 43 on a curved slide (the gouge and burnt ground follow the bend in 10 m pieces that act as one stamp). 
+
+## Layer 5: the pieces settle
+
+Art's eight pieces lie on the beds of layer 4, at the passed size (1.3), each one solid shape. No snow drift, no contents, no machines: those are layers 6 to 9. The fires in the stills are stand-ins at the layout's places.
+
+### The one switch
+
+The rebuild sits behind one switch: `crashRebuild` on the crash settings (CrashWatchSettings), default OFF. The command line flag `-crashRebuild` turns it on for one run.
+
+- OFF: the crash site he has played. The land is not cut, no layout is made, the old model is laid by the old code. Nothing of the old code was deleted.
+- ON: the land is cut (layers 1 to 4) and Art's pieces are laid on it.
+
+Both start in batch on seed 1. OFF on seed 1 gives yaw 15, 9 fires, hull fire in the Nose and the same start line as a run logged on 28 Dec before the rebuild was in the branch.
+
+### Pieces and skins
+
+- The eight upright models are Art's v02 skinned ones. All eight fit the piece rule.
+- Each hull wears its own skin (Nose, Mid, Tail, Small): colour, normal and mask maps, drawn by the steel shader through the model's own UV (the UV0 switch in WallPlate.shader; off for everything else, so walls and the old steel draw as before).
+- A side-lying hull uses Art's side model (`*_Side`), rolled about its length by the layout's angle and sunk by the layout's depth.
+
+### Side-lying hulls
+
+Real ones: seed 5 and seed 7 each have a Tail on its side. A forced case (`-cwSideAll`: tumbled, both free hulls rolled) gives a side-lying Mid and Tail on seed 1.
+
+Fall back to upright, proven with tightened limits over twelve seeds (24 forced rolls each):
+
+| limit tightened | on a side | fell back upright | pieces lost | sites moved |
+|---|---|---|---|---|
+| none (the real limits) | 24 | 0 | 0 | 0 |
+| wing ground within 1 degree of flat | 7 | 17 | 0 | 0 |
+| 40 m clear out from the open end | 24 | 0 | 0 | 0 |
+| both, and the bed may not turn | 6 | 18 | 0 | 0 |
+
+The 40 m case never fell back: nothing stands within 40 m of an open end on these seeds, so that limit is not proven by a failure.
+
+### Kept land and the stamps
+
+The office warned that kept land (LAND-KEEP-1) might not know about the crash's cuts. Tested on seed 2 (a shelf seed), 2601 points under the pieces and the shelf, the land cut at 1208 of them by up to 1.97 m:
+
+1. Restart, same world: the land was kept and is the same to 0.0 mm. Kept land does hold the cuts.
+2. Switch OFF, restart: the land was made again, 0 stamps, equal to the bare land; the played site is laid.
+3. Switch ON again, restart: the land was made again and equals the first start to 0.0 mm; same layout.
+
+Checks 2 and 3 pass because of a mend: each stamp maker now gives a key (`LandStamps.Keys`), and the land's keep key includes it. Without it a kept, cut land would have come back under the played site after the switch was turned.
+
+### Stills
+
+`layer5/`: seeds 1 (tumbled), 2 (slide, shelf), 9 (broken, shelf), 5 and 7 (tumbled, a Tail on its side; 7 has a shelf), and seed 1 forced (`s1_forced_*`: Mid and Tail on a side). Each in white day (12:00) and night (20:10). `stills.txt` says where each camera stands. `s1_OFF_*` is the switch OFF.
+
+- `1_wake_view`: the play camera as he wakes in the Nose.
+- `2_site_35m_across`, `2_site_38m_along`: the site from 35 and 38 m at eye height.
+- `3_shelf`, `3_shelf_from_hull`: the shelf (seeds with one).
+- `4_nose_front_bank_a/b`: the bank ahead of the Nose.
+- `5_side_<hull>_outside` (25 m), `_mouth` (3 m out from the open end), `_inside`, `_inside_out`.
+- `6_upright_<hull>`: an upright free hull.
 
 ## Planned layer: the dead tree forest (noted, not built)
 

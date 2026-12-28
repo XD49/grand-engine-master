@@ -74,6 +74,19 @@ namespace GE.Survival.CrashWatch
         public readonly List<(Vector2 a, Vector2 b, float foot)> Banks = new List<(Vector2, Vector2, float)>();
         public Put WakePut; public bool Ok = true;
         public static CrashLayout Current;
+        // LAYER 5: the crash cuts the land. The land's maker calls this before the ground is made, on every Rebuild (a restart makes the same land and the same layout again).
+        static readonly System.Action<TerrainGen, Vector3> maker = CutLand;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Hook() { Current = null; LandStamps.Makers.Remove(maker); LandStamps.Makers.Add(maker); LandStamps.Keys.Remove(keyOf); LandStamps.Keys.Add(keyOf); }
+        // what the crash's stamps depend on besides the seed and the land: the switches and the rolled odds. Kept land (LAND-KEEP-1) is only taken again when this is the same
+        static readonly System.Func<string> keyOf = KeyOf;
+        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn) && CrashWatchRig.RebuildOn(s); return on ? $"crash rebuild {R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}" : "crash as played"; }
+        static void CutLand(TerrainGen g, Vector3 site)
+        {
+            Current = null; var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); if (!CrashWatchRig.SwitchedOn(s) || (s && !s.crashOn) || !CrashWatchRig.RebuildOn(s)) return; // the one switch off: the land is not cut, the played crash site stands on it as before
+            var camp = Resources.Load<GE.Survival.Camp.CampSettings>("Camp/CampSettings"); // the camp's own numbers when they can be read; its defaults else (36 bearings, 160 m, 25 degrees)
+            float wind = camp ? WindTowardDeg(g, site, camp.bearings, camp.landLookM, camp.landSteepDeg) : WindTowardDeg(g, site);
+            Current = Make(g, site, wind); Debug.Log("CW layout: " + Current.Describe());
+        }
 
         public static Vector2 Dir(float bearingDeg) => new Vector2(Mathf.Sin(bearingDeg * Mathf.Deg2Rad), Mathf.Cos(bearingDeg * Mathf.Deg2Rad));
         public static float Bearing(Vector2 d) => Mathf.Repeat(Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 360f);
@@ -521,7 +534,7 @@ namespace GE.Survival.CrashWatch
                 for (int e = 0; e < 8; e++) { float te = e < 6 ? (e / 2) * 0.5f : e == 6 ? 0f : 1f; var q = e < 6 ? Vector2.Lerp(a, b, te) + sideV * (e % 2 == 0 ? ew : -ew) : e == 6 ? a - axis * ew : b + axis * ew; step = Mathf.Max(step, Mathf.Abs(Mathf.Lerp(ha, hb, te) - H(g, q.x, q.y))); }
                 beds[p] = new LandStamp { Name = "bed of " + p.Name, Mode = LandStampMode.Level, A = a, B = b, HalfWidth = ew, Rim = SoftRim(g, a, b, R.BedRimM, step, 1.25f), LevelA = ha, LevelB = hb };
                 p.BedA = new Vector3(a.x, ha, a.y); p.BedB = new Vector3(b.x, hb, b.y); p.Axis = axis; p.PitchDeg = deg;
-                float t = len > 0.01f ? Mathf.Clamp01(Vector2.Dot(p.At - a, b - a) / (len * len)) : 0.5f; p.PivotY = Mathf.Lerp(ha, hb, t) - p.Sink;
+                float t = len > 0.01f ? Vector2.Dot(p.At - a, b - a) / (len * len) : 0.5f; p.PivotY = Mathf.LerpUnclamped(ha, hb, t) - p.Sink; // the bed's own line under the pivot, also when the pivot lies past the bed's end
             }
             // side banks along the main gouge, in runs with gaps; none beside the mid body's own wide cut
             float off = half + R.GougeRimM + 2f; int run = 0; float midS = -999f; if (Type == 0) foreach (var p in Puts) if (p.Name == "Hauler_Mid" && !p.Wake) midS = p.S;

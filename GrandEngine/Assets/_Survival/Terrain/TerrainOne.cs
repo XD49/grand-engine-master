@@ -138,7 +138,7 @@ namespace GE.Survival.Terrain
         // make the land from the seed and shape; `toStart` puts the walker at the start, else it keeps its place (live shaping)
         public void Rebuild(bool toStart) => Rebuild(toStart, false);
         // LAND-KEEP-1: everything the kept parts are made from
-        string KeepKey() => Key() + "|" + bornSnowM + "|" + ValleyMap.SpruceIslands + ValleyMap.NoHangCut + ValleyMap.NoCrossCut + FarLand.FarSnow + "|" + JsonUtility.ToJson(settings) + "|" + JsonUtility.ToJson(judge);
+        string KeepKey() => Key() + "|" + bornSnowM + "|" + ValleyMap.SpruceIslands + ValleyMap.NoHangCut + ValleyMap.NoCrossCut + FarLand.FarSnow + "|" + JsonUtility.ToJson(settings) + "|" + JsonUtility.ToJson(judge) + "|" + LandStamps.KeyNow(); // the last part: what the landmarks' stamps depend on (CRASH-REBUILD-1)
         // keepLand: a scene's first land only (Awake): the keys that make the land again (End, F6, Home) and live shaping make it as before
         void Rebuild(bool toStart, bool keepLand)
         {

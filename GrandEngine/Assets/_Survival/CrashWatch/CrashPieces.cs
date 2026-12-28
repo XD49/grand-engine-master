@@ -167,19 +167,34 @@ namespace GE.Survival.CrashWatch
 
         // Art's materials by name. Stand-ins (flat colours) until the steel shader reads the colours painted on the model (Art's page, weak point 2).
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
+        // Art's skins (ART-HAULER-TEX-1): Hull_Skin_Nose, _Mid, _Tail, _Small. Each is the game's steel shader reading the model's own UV0 with that set's three maps.
+        // Any other material name (the first models' plain names) keeps the grey stand-in.
+        public const string TexDir = "CrashWatch/Hauler/tex/"; public static float SkinSnow = 1f, SkinDayAir = 0.7f; public static int SkinsMade, SkinsMissing;
         static Material MatFor(string artName)
         {
             string key = artName.Replace(" (Instance)", ""); if (mats.TryGetValue(key, out var m) && m) return m;
+            if (key.StartsWith("Hull_Skin_"))
+            {
+                string set = key.Substring("Hull_Skin_".Length); var sh = Shader.Find("GE/Survival/WallPlate");
+                Texture2D col = Resources.Load<Texture2D>(TexDir + set + "_colour"), nrm = Resources.Load<Texture2D>(TexDir + set + "_normal"), msk = Resources.Load<Texture2D>(TexDir + set + "_mask");
+                if (sh && col && nrm && msk)
+                {
+                    m = new Material(sh) { name = "CW " + key }; m.SetTexture("_Colour", col); m.SetTexture("_Bump", nrm); m.SetTexture("_Mask", msk); m.SetFloat("_UseUV", 1f); m.SetFloat("_TileM", 1f); m.SetFloat("_MacroK", 0f); m.SetFloat("_Post", 0f);
+                    m.SetFloat("_Snow", SkinSnow); m.SetFloat("_DayAir", SkinDayAir); m.SetColor("_Tint", Color.white); mats[key] = m; SkinsMade++; return m;
+                }
+                SkinsMissing++; Debug.LogError($"CW pieces: the skin {key} cannot be made (shader {(sh ? "found" : "MISSING")}, colour {(col ? "found" : "MISSING")}, normal {(nrm ? "found" : "MISSING")}, mask {(msk ? "found" : "MISSING")}): grey stand-in");
+                key += " (no skin)"; if (mats.TryGetValue(key, out m) && m) return m; // the stand-in is kept under its own name, so the skin is tried again next time
+            }
             Color c = key == "Hull_Cloth" ? new Color(0.06f, 0.065f, 0.06f) : key.Contains("Inside") ? new Color(0.085f, 0.09f, 0.095f) : new Color(0.115f, 0.12f, 0.125f);
             m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "CW " + key + " (stand-in)" }; m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", key == "Hull_Cloth" ? 0.05f : 0.22f); m.SetFloat("_Metallic", key == "Hull_Cloth" ? 0f : 0.6f);
             mats[key] = m; return m;
         }
 
         // one piece made from its model: the drawn mesh with its materials, the solid found and checked, the points found. Returns null and says why if the model does not fit the rule.
-        public static CrashPiece Make(string name, Transform parent, out string why)
+        public static CrashPiece Make(string name, Transform parent, out string why, bool onItsSide = false)
         {
             why = null; var rule = Rule(name); if (rule == null) { why = "no piece rule named " + name; return null; }
-            var prefab = Resources.Load<GameObject>(Dir + name); if (!prefab) { why = name + ": model missing under Resources/" + Dir; return null; }
+            var prefab = Resources.Load<GameObject>(Dir + name + (onItsSide ? "_Side" : "")); if (!prefab) { why = name + ": model missing under Resources/" + Dir; return null; }
             var go = Object.Instantiate(prefab, parent, false); go.name = name; go.transform.localScale = Vector3.one * rule.Size;
             var p = new CrashPiece { Rule = rule, Root = go.transform };
             foreach (var t in go.GetComponentsInChildren<Transform>(true))
@@ -197,6 +212,7 @@ namespace GE.Survival.CrashWatch
             if (!p.Solid || !p.Solid.sharedMesh) why = name + ": no COL_ solid";
             else if (!p.Solid.sharedMesh.isReadable) why = name + ": the solid's mesh is not readable (import)";
             else if (p.Drawn.Count == 0) why = name + ": no drawn mesh";
+            else if (onItsSide) { } // a hull on its side carries Art's side points instead (the layout reads them: CrashPieces.SideOf)
             else if (!p.SlideTo || !p.DugA || !p.DugB) why = name + ": PLACE_SlideTo, PLACE_DugA or PLACE_DugB missing";
             else if (rule.WalkIn && (!p.Fire || !p.Stand)) why = name + ": a walk-in hull without PLACE_Fire or PLACE_Stand";
             if (why != null) { Object.Destroy(go); return null; }
