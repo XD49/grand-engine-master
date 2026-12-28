@@ -18,3 +18,5 @@ The method he agreed to:
 **How to apply:** no more per-system hull patches. Any new landmark (daughters, towers, rebel bases) follows the same rule. It must not change anything he has played and liked ([[liked-is-locked]], [[wood-is-physical-no-snap]]). Built by Coder 3 as HULL-NIGHT-BUGS-1 on survival/sleeper-1 behind one switch.
 
 **28 Dec, same talk (director):** "how ever I still want the wreck to be procedule so other spawn never is the same". Hard requirement: the solid belongs to each wreck PIECE; the seed lays pieces out differently each time and solids, snow, black lanes, wood, loot and the machines map follow any layout. Proof on seeds 2 and 3 too.
+
+**28 Dec DECIDED (director, "1.3 times"):** every wreck hull piece is 1.3 times its present size (Lead aim: about 4 m wide and 3 m high inside). One scale number per piece, applied before the solid is made; built with the one-solid-shape work behind the same switch. Realism is not the yardstick for the hull ([[realistic-world-free-player]]). The start fire heat must still reach him in the first hull.
