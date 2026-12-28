@@ -94,6 +94,7 @@ namespace GE.Survival.WatchBeam.EditorTools
             for (int round = 1; round <= 4; round++)
             {
                 while (lifts < round) yield return null; yield return Wait(3f);
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, round == 1 ? "land_cold_start.png" : $"land_restart{round - 1}.png")); yield return Wait(1f);
                 var t = T; var one = Object.FindAnyObjectByType<OneRig>(); var fire = Object.FindAnyObjectByType<WoodFireRig>(); var axe = Object.FindAnyObjectByType<WoodAxe>(); var prints = Object.FindAnyObjectByType<SnowPrints>();
                 var s = Take(t); s.Trees = axe.Trees.Count; s.Pieces = fire.W.Pieces.Count; s.Burning = Burning(fire.W, Vector3.zero, 1e6f); s.Pressed = prints ? prints.PressedPoints : -1; s.Clock = one.Clock.T;
                 Say($"start {round}: black {blackS:0.0} s; {LandKeep.LastSaid}; clock {s.Clock:0}, trees {s.Trees}, wood {s.Pieces}, burning {s.Burning}, trodden points {s.Pressed}, his place {t.Player.transform.position:0.0}; managed {System.GC.GetTotalMemory(false) >> 20} MB, all {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20} MB");
