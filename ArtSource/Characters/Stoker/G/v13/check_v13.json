@@ -1,0 +1,162 @@
+{
+ "poses": {
+  "stand": {
+   "joints_gap_mm": {
+    "torso-hip_L": 0.0,
+    "torso-hip_R": 0.0,
+    "hip_L-thigh_L": 0.0,
+    "hip_R-thigh_R": 0.0,
+    "chest-upper_arm_L": 0.0,
+    "chest-upper_arm_R": 0.0,
+    "chest-head": 0.0,
+    "chest-torso": 0.0
+   },
+   "clashes": [
+    "finger_a1_L-stick",
+    "finger_b1_L-stick",
+    "heel_spring_L-shin_L",
+    "heel_spring_R-shin_R"
+   ]
+  },
+  "mid_stride": {
+   "joints_gap_mm": {
+    "torso-hip_L": 0.0,
+    "torso-hip_R": 0.0,
+    "hip_L-thigh_L": 0.0,
+    "hip_R-thigh_R": 0.0,
+    "chest-upper_arm_L": 0.0,
+    "chest-upper_arm_R": 0.0,
+    "chest-head": 0.0,
+    "chest-torso": 0.0
+   },
+   "clashes": [
+    "ankle_R-heel_spring_R",
+    "finger_a1_L-stick",
+    "finger_b1_L-stick",
+    "heel_spring_L-shin_L",
+    "heel_spring_R-shin_R"
+   ]
+  },
+  "crouch_pick": {
+   "joints_gap_mm": {
+    "torso-hip_L": 0.0,
+    "torso-hip_R": 0.0,
+    "hip_L-thigh_L": 0.0,
+    "hip_R-thigh_R": 0.0,
+    "chest-upper_arm_L": 0.0,
+    "chest-upper_arm_R": 0.0,
+    "chest-head": 0.0,
+    "chest-torso": 0.0
+   },
+   "clashes": [
+    "ankle_L-heel_spring_L",
+    "ankle_R-heel_spring_R",
+    "finger_a1_L-stick",
+    "finger_b1_L-stick",
+    "heel_spring_L-shin_L",
+    "heel_spring_R-shin_R"
+   ]
+  },
+  "feed": {
+   "joints_gap_mm": {
+    "torso-hip_L": 0.0,
+    "torso-hip_R": 0.0,
+    "hip_L-thigh_L": 0.0,
+    "hip_R-thigh_R": 0.0,
+    "chest-upper_arm_L": 0.0,
+    "chest-upper_arm_R": 0.0,
+    "chest-head": 0.0,
+    "chest-torso": 0.0
+   },
+   "clashes": [
+    "finger_a1_L-stick",
+    "finger_a2_L-stick",
+    "finger_b1_L-stick",
+    "finger_b2_L-stick",
+    "heel_spring_L-shin_L",
+    "heel_spring_R-shin_R"
+   ]
+  },
+  "sit_on_log": {
+   "joints_gap_mm": {
+    "torso-hip_L": 0.0,
+    "torso-hip_R": 0.0,
+    "hip_L-thigh_L": 0.0,
+    "hip_R-thigh_R": 0.0,
+    "chest-upper_arm_L": 0.0,
+    "chest-upper_arm_R": 0.0,
+    "chest-head": 0.0,
+    "chest-torso": 0.0
+   },
+   "clashes": [
+    "finger_a1_L-stick",
+    "finger_b1_L-stick",
+    "heel_spring_L-shin_L",
+    "heel_spring_R-shin_R"
+   ]
+  },
+  "dead_face_up": {
+   "joints_gap_mm": {
+    "torso-hip_L": 0.0,
+    "torso-hip_R": 0.0,
+    "hip_L-thigh_L": 0.0,
+    "hip_R-thigh_R": 0.0,
+    "chest-upper_arm_L": 0.0,
+    "chest-upper_arm_R": 0.0,
+    "chest-head": 0.0,
+    "chest-torso": 0.0
+   },
+   "clashes": [
+    "finger_a1_L-stick",
+    "finger_b1_L-stick",
+    "heel_spring_L-shin_L",
+    "heel_spring_R-shin_R"
+   ],
+   "lowest_z_m": 0.002
+  }
+ },
+ "pose_frames": {
+  "stand": 1,
+  "mid_stride": 21,
+  "crouch_pick": 41,
+  "feed": 61,
+  "sit_on_log": 81,
+  "dead_face_up": 101
+ },
+ "waist_keys_deg_yaw_pitch_roll": {
+  "1": [
+   0,
+   0,
+   0
+  ],
+  "21": [
+   8,
+   4,
+   0
+  ],
+  "41": [
+   0,
+   15,
+   0
+  ],
+  "61": [
+   0,
+   8,
+   0
+  ],
+  "81": [
+   0,
+   10,
+   0
+  ]
+ },
+ "left_leg_forward_at_21": true,
+ "waist_free_range_deg": {
+  "yaw_pos": 60,
+  "yaw_neg": 60,
+  "pitch_fwd": 19,
+  "pitch_back": 19,
+  "roll_pos": 35,
+  "roll_neg": 35
+ }
+}

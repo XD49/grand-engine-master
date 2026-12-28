@@ -11,6 +11,7 @@ Contents: 1 Look · 2 Palette · 3 Forged steel · 4 Engine-God culture (options
 **PS2 / Half-Life 1: few polygons, small realistic textures, sharp pixels, honest light.** The shapes read from far away (Factorio-style top view) and the textures give "real old steel" up close (third person, burn view).
 
 Rules:
+- **Nothing looks clean or new.** The director, 2026-12-23: "Currently everything looks too clean. That is all I ask." This is the bar for every asset and for the HUD. Dirt, rust, chips and frost each need a cause, and grime belongs from stage 1, not only stage 2.
 - **Low poly, hard shapes.** Bevel by one chamfer, never by smoothing. Flat shading or hard-edge normals; smooth only on round things (pipes, flywheels).
 - **Round things are polygons.** Cylinders 6–16 sides depending on size (see section 5). Never Unity's built-in sphere (515 verts) or capsule (550 verts) in final art.
 - **Small realistic textures.** 128 × 128 px tiles (256 px atlas for characters), photo-like detail (hammer marks, scratches, grime), not hand-painted cartoon and not pixel art.
@@ -89,13 +90,25 @@ For a PS2 feel a texel should cover **about 1–3 screen pixels** in the main vi
 
 ### 5.2 Texel density (texture pixels per metre)
 
+**THE RULE, decided by the director, 2026-12-23: "64 for buildings and large areas, 128 for small props."**
+
+| What | Texels per metre | Example |
+|---|---|---|
+| Buildings and large areas (walls, floors, hulls, ground) | **64 px/m** | 128 px covers 2 m |
+| Small props (crates, lockers, tools, things he picks up) | **128 px/m** | 128 px covers 1 m |
+
+- This is the finished number. It replaces the 2026-12-01 line (64 at stage 1, 128 at stage 2, for everything). A building does not go up to 128 at stage 2.
+- Wall pieces stay fitted to the 1 m build grid. See `reports/art/art-mm-4/ART-MM-4.md`.
+- Not decided: characters, enemies and other creatures, and where "small" ends.
+**Open question for the director, NOT decided:** should 64 also be the rule for other buildings and props, or stay a wall rule?
+
 | Stage | Texels per metre | Texture | What it means |
 |---|---|---|---|
 | **Stage 0, core** | none (flat colour from the palette). Optional 16 px/m checker to check the UV scale | none | Only the mechanic is being tested |
-| **Stage 1** | **64 px/m** | 128 px tileable materials (one tile = 2 m) | Readable material: steel looks like steel from the factory view |
-| **Stage 2** | **128 px/m** | 128 px tiles (one tile = 1 m), 256 px character atlases, 128 px trim sheets | Close-up quality for third person and the burn view |
+| **Stage 1** | the rule above | 128 px tileable materials (one tile = 2 m on buildings, 1 m on small props) | Readable material: steel looks like steel from the factory view |
+| **Stage 2** | the rule above, no change | 256 px character atlases, 128 px trim sheets | Close-up quality for third person and the burn view |
 
-Things only seen close (hand-held, the player, the lever box) are always stage-2 density once they leave stage 0. Things the player never gets near (far cliffs, sky props) can stay at 32 px/m.
+Things held in the hand count as small props. Things the player never gets near (far cliffs, sky props) can stay at 32 px/m.
 
 Comparisons (sources in section 10):
 - **Half-Life 1 (1998):** 1 unit ≈ 1 inch (39.37 units per metre), default texture scale puts 1 texel on 1 unit, so the world is about **39 px/m**. A 128 px wall texture covers about 3.2 m.
@@ -103,7 +116,7 @@ Comparisons (sources in section 10):
 - **Half-Life 2 (2004):** 512² textures over 128 units at 52.5 units per metre, so about **210 px/m**. That is the step past the look we want.
 - **Modern games:** no formal standard. Common examples are 1024 px/m for first person, 512 px/m for third person and 256 px/m or less for top-down.
 
-So stage 1 (64 px/m) sits just above Half-Life 1, and stage 2 (128 px/m) is PS2 territory, still well under Half-Life 2. Our 128 px tiles match the texture sizes Shadow of the Colossus actually used.
+So 64 px/m sits just above Half-Life 1, and 128 px/m is PS2 territory, still well under Half-Life 2. Our 128 px tiles match the texture sizes Shadow of the Colossus actually used.
 
 ### 5.3 Vertex density (vertices per metre)
 
@@ -134,8 +147,8 @@ Whole visible scene target: ≤ 300k triangles and ≤ 300 draw calls at 1080p o
 ### 6.1 Stages
 
 1. **Stage 0, core** (the mechanic). Size on the 1 m grid, collision, moving parts with their pivots, where the player stands and what they touch. Flat palette colours. Built in Blender (or code primitives while it's a quick test). This file is also the director's guide if they want to model the piece themself.
-2. **Stage 1** only after stage 0 works in the game: more vertices up to stage-1 density, UVs at 64 px/m, stage-1 materials.
-3. **Stage 2** only after stage 1 works: stage-2 density, 128 px/m, trim and grime.
+2. **Stage 1** only after stage 0 works in the game: more vertices up to stage-1 density, UVs at the texel rule in 5.2, stage-1 materials.
+3. **Stage 2** only after stage 1 works: stage-2 vertex density, trim and more grime. Texel density stays at the rule in 5.2.
 4. **Final** when the director touches it up or approves it. Only then does the `PH_` prefix go.
 
 Pivots and names never change between stages, so code keeps working. Each stage is a new file; nothing is overwritten.
@@ -221,7 +234,7 @@ Measured with Blender 5.1 (read-only, nothing saved). Density = `√(verts ÷ su
 ## 9. Decisions needed from the director
 
 1. **Culture look:** A (bore temples) + C (firing-order script) recommended; or pick another mix of A–D.
-2. **Density numbers:** stage 1 = 64 px/m and 2 v/m, stage 2 = 128 px/m and 3 v/m (creatures 4). Yes, or tighter/looser?
+2. **Density numbers:** texels are DECIDED (2026-12-23, see 5.2). Still open: 2 v/m at stage 1 and 3 v/m at stage 2 (creatures 4). Yes, or tighter/looser?
 3. **Palette lift:** raise the background to `haze` and lift Gleaners and lever-box parts off near-black. OK?
 4. **First art job (proposal):** put the 128 px forged-steel finishes on the relic in Unity (material only, the director's meshes untouched), then stage-0 models for the lever box and the Gleaner.
 5. **Giants and density:** strict "same density at every size" (a 30 m creature gets a huge budget), or the Shadow of the Colossus way (giants get more in total but less per metre, capped)? Recommend the capped way, as written in 5.3.

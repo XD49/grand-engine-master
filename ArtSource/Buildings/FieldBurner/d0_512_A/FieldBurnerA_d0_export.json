@@ -1,0 +1,30 @@
+{
+ "name": "FieldBurnerA",
+ "fbx": "FieldBurnerA_d0_512.fbx",
+ "objects": [
+  "BURN_Feed",
+  "BURN_Fire",
+  "FieldBurnerA",
+  "FieldBurnerA_Body"
+ ],
+ "tris": 2657,
+ "size_m": [
+  0.73,
+  0.65,
+  0.9
+ ],
+ "atlas": "FieldBurnerA_d0_atlas_512.png",
+ "lift": 1.25,
+ "source_tex": 2048,
+ "uv_covered_texels": 0.784,
+ "surface_m2": 4.26,
+ "texels_per_m": {
+  "128": 53.5,
+  "256": 106.9,
+  "512": 213.9
+ },
+ "filter": "Bilinear",
+ "pivot": "foot centre, z=0",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "ArtSource\\Buildings\\FieldBurner\\tripo_mcp_A_nexus\\model.fbx"
+}

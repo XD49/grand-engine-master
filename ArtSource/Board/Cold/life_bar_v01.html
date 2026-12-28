@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>LIFE-BAR v01</title>
+<style>body{background:#181a1e;color:#e6e6e6;font:16px Arial,sans-serif;margin:16px}h1{font-size:22px}p{max-width:900px}.c{color:#9aa0aa}.g{color:#ecbe78}.t{display:inline-block;margin:0 6px 10px 0;font-size:13px;color:#bbb}.t img{display:block;width:440px;max-width:100%}.w img{width:100%;max-width:740px;display:block;margin-bottom:6px}</style>
+<h1>LIFE-BAR v01: cold on the full track, life inside it</h1>
+<p>Life = red bar, left anchor, shrinks from the right. Cold = frost, grows from the left along the FULL track, pulls back left when warming. Both: longer = more. Cold hurts only at 100 %.</p><p class=c>Tiles are 1:1 pixels of a 1080p screen. 2D paint mock-up.</p>
+<h2>V1  Frost frame on the shared track (Lead's reading)</h2><p>Over the red, the frost is a FRAME (2 px white top and bottom bands + outward rime), so the red length still reads inside it.</p><p>Over the empty track, the frost is SOLID white, so the cold length reads on past the red.  Rime spikes run the full cold length.</p><p>Fully frozen: the frost reaches the end, an ice cap grows over the bar's right end, spikes get longer (in game: slow white pulse).</p><p class=c>Con: the frame shares the bar's 14 px with the red; at cold 30-70 over a full red bar the front of the frost is a pair of 2 px bands, read mostly by the needle tip.</p>
+<p class=c>life 100 %, cold rising</p>
+<span class=t><img src='life_bar_v01/v1_0.jpg'>cold 0</span>
+<span class=t><img src='life_bar_v01/v1_1.jpg'>cold 30</span>
+<span class=t><img src='life_bar_v01/v1_2.jpg'>cold 70</span>
+<span class=t><img src='life_bar_v01/v1_3.jpg'>cold 100 (frozen)</span>
+<p class=g>life 40 % (wounded), cold rising: THE CASE THAT FAILED</p>
+<span class=t><img src='life_bar_v01/v1_4.jpg'>cold 0</span>
+<span class=t><img src='life_bar_v01/v1_5.jpg'>cold 30</span>
+<span class=t><img src='life_bar_v01/v1_6.jpg'>cold 70</span>
+<span class=t><img src='life_bar_v01/v1_7.jpg'>cold 100 (frozen)</span>
+<p class=c>frozen, cold hurts: life drops; then warming and eating</p>
+<span class=t><img src='life_bar_v01/v1_8.jpg'>cold 100, life 70</span>
+<span class=t><img src='life_bar_v01/v1_9.jpg'>cold 100, life 40</span>
+<span class=t><img src='life_bar_v01/v1_10.jpg'>cold 100, life 15</span>
+<span class=t><img src='life_bar_v01/v1_11.jpg'>warming: cold 60, life 40</span>
+<span class=t><img src='life_bar_v01/v1_12.jpg'>eating: life 40 + food, cold 0</span>
+<p class=c>x3: life 40 % with cold 30 / 70 / 100</p><div class=w><img src='life_bar_v01/v1_x3_0.jpg'><img src='life_bar_v01/v1_x3_1.jpg'><img src='life_bar_v01/v1_x3_2.jpg'><img src='life_bar_v01/v1_frame.jpg'></div>
+<h2>V2  Separate frost rail on the bar's top edge (my answer)</h2><p>Cold = a 5 px frost rail directly above the red bar, on its own faint full-length track; it never covers the red.</p><p>Two lines, one anchor, one rule (longer = more): the red says life, the white rail says cold, each readable at any value of the other.</p><p>Fully frozen: the rail reaches the end, an ice cap closes the right end, and a thin crust creeps over the red's top edge (in game: slow white pulse).</p><p class=c>Con: two lines are a bigger HUD element; the rail is thinner than the bar, so cold is the weaker read until it is frozen; the merged 'frozen bar' look of v02 is lost.</p>
+<p class=c>life 100 %, cold rising</p>
+<span class=t><img src='life_bar_v01/v2_0.jpg'>cold 0</span>
+<span class=t><img src='life_bar_v01/v2_1.jpg'>cold 30</span>
+<span class=t><img src='life_bar_v01/v2_2.jpg'>cold 70</span>
+<span class=t><img src='life_bar_v01/v2_3.jpg'>cold 100 (frozen)</span>
+<p class=g>life 40 % (wounded), cold rising: THE CASE THAT FAILED</p>
+<span class=t><img src='life_bar_v01/v2_4.jpg'>cold 0</span>
+<span class=t><img src='life_bar_v01/v2_5.jpg'>cold 30</span>
+<span class=t><img src='life_bar_v01/v2_6.jpg'>cold 70</span>
+<span class=t><img src='life_bar_v01/v2_7.jpg'>cold 100 (frozen)</span>
+<p class=c>frozen, cold hurts: life drops; then warming and eating</p>
+<span class=t><img src='life_bar_v01/v2_8.jpg'>cold 100, life 70</span>
+<span class=t><img src='life_bar_v01/v2_9.jpg'>cold 100, life 40</span>
+<span class=t><img src='life_bar_v01/v2_10.jpg'>cold 100, life 15</span>
+<span class=t><img src='life_bar_v01/v2_11.jpg'>warming: cold 60, life 40</span>
+<span class=t><img src='life_bar_v01/v2_12.jpg'>eating: life 40 + food, cold 0</span>
+<p class=c>x3: life 40 % with cold 30 / 70 / 100</p><div class=w><img src='life_bar_v01/v2_x3_0.jpg'><img src='life_bar_v01/v2_x3_1.jpg'><img src='life_bar_v01/v2_x3_2.jpg'><img src='life_bar_v01/v2_frame.jpg'></div>

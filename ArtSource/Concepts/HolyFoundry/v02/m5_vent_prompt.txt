@@ -1,0 +1,9 @@
+Use your image generation tool to generate ONE image, landscape 16:9, and save it as out.png in the current folder. Do not write code to draw it; generate it with the image model. Reply with the saved file path only.
+
+The attached pictures are the look to match: their haze, darkness, dull colour and quiet. Do not copy their buildings, people or layout.
+
+A black mountainside, almost nothing visible. In it one narrow horizontal slot breathes dull orange light and slow smoke. It lights only the snow falling right in front of it and a little wet rock below.
+
+Night. Very dark slate blue-grey, never bright blue. The haze is a little paler than the things standing in it, so things are flat dark shapes.
+A single frame from a slow, silent film, seen from a standing man's eye height. One subject only, off centre, partly hidden or cut by the edge of the frame. At least two thirds of the frame is empty fog, snow or dark. Only big simple shapes; no fine detail anywhere except a little where the one light touches. Soft, worn, slightly grainy. Not an illustration that explains things, not a vista, not symmetrical, no lens flare, no glowing outlines.
+The place: a long dead war against a machine faith; its works are dark frosted steel and stained concrete, plain and heavy like a dam or a bunker. No castle shapes, no spires. No living person. No letters, numbers or signs.

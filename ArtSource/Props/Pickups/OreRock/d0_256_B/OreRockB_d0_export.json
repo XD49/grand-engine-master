@@ -1,0 +1,28 @@
+{
+ "name": "OreRockB",
+ "fbx": "OreRockB_d0_256.fbx",
+ "objects": [
+  "OreRockB",
+  "OreRockB_Body"
+ ],
+ "tris": 921,
+ "size_m": [
+  0.93,
+  1.27,
+  1.2
+ ],
+ "atlas": "OreRockB_d0_atlas_256.png",
+ "lift": 1.25,
+ "source_tex": 2048,
+ "uv_covered_texels": 0.829,
+ "surface_m2": 3.93,
+ "texels_per_m": {
+  "128": 57.5,
+  "256": 115.0,
+  "512": 230.0
+ },
+ "filter": "Bilinear",
+ "pivot": "foot centre, z=0",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "ArtSource\\Props\\Pickups\\OreRock\\tripo_mcp_B_nexus\\model.fbx"
+}

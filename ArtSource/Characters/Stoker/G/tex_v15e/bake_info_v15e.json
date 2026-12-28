@@ -1,0 +1,293 @@
+{
+ "src": 2048,
+ "part_index": {
+  "ankle_L": 1,
+  "ankle_R": 2,
+  "basket": 3,
+  "chest": 4,
+  "finger_a1_L": 5,
+  "finger_a1_R": 6,
+  "finger_a2_L": 7,
+  "finger_a2_R": 8,
+  "finger_b1_L": 9,
+  "finger_b1_R": 10,
+  "finger_b2_L": 11,
+  "finger_b2_R": 12,
+  "foot_L": 13,
+  "foot_R": 14,
+  "forearm_L": 15,
+  "forearm_R": 16,
+  "grille_door": 17,
+  "hand_L": 18,
+  "hand_R": 19,
+  "head": 20,
+  "heel_spring_L": 21,
+  "heel_spring_R": 22,
+  "hip_L": 23,
+  "hip_R": 24,
+  "shin_L": 25,
+  "shin_R": 26,
+  "thigh_L": 27,
+  "thigh_R": 28,
+  "thumb1_L": 29,
+  "thumb1_R": 30,
+  "thumb2_L": 31,
+  "thumb2_R": 32,
+  "torso": 33,
+  "upper_arm_L": 34,
+  "upper_arm_R": 35
+ },
+ "origins": {
+  "ankle_L": [
+   0.1163,
+   0.0025,
+   0.0575
+  ],
+  "ankle_R": [
+   -0.1162,
+   0.0025,
+   0.0575
+  ],
+  "basket": [
+   0.0,
+   0.0,
+   0.705
+  ],
+  "chest": [
+   0.0,
+   0.0,
+   0.53
+  ],
+  "finger_a1_L": [
+   0.2466,
+   -0.0004,
+   0.4173
+  ],
+  "finger_a1_R": [
+   -0.2419,
+   -0.0027,
+   0.4217
+  ],
+  "finger_a2_L": [
+   0.2619,
+   -0.0004,
+   0.3973
+  ],
+  "finger_a2_R": [
+   -0.2569,
+   -0.0027,
+   0.3842
+  ],
+  "finger_b1_L": [
+   0.2454,
+   0.027,
+   0.4168
+  ],
+  "finger_b1_R": [
+   -0.2403,
+   0.0247,
+   0.421
+  ],
+  "finger_b2_L": [
+   0.2607,
+   0.027,
+   0.3968
+  ],
+  "finger_b2_R": [
+   -0.2553,
+   0.0247,
+   0.3835
+  ],
+  "foot_L": [
+   0.1163,
+   0.0025,
+   0.03
+  ],
+  "foot_R": [
+   -0.1162,
+   0.0025,
+   0.03
+  ],
+  "forearm_L": [
+   0.2015,
+   0.0975,
+   0.6313
+  ],
+  "forearm_R": [
+   -0.1969,
+   0.0975,
+   0.6313
+  ],
+  "grille_door": [
+   0.143,
+   -0.091,
+   0.705
+  ],
+  "hand_L": [
+   0.2227,
+   0.02,
+   0.4727
+  ],
+  "hand_R": [
+   -0.2181,
+   0.02,
+   0.4764
+  ],
+  "head": [
+   0.0,
+   0.0,
+   0.8861
+  ],
+  "heel_spring_L": [
+   0.1163,
+   0.0525,
+   0.0175
+  ],
+  "heel_spring_R": [
+   -0.1162,
+   0.0525,
+   0.0175
+  ],
+  "hip_L": [
+   0.1163,
+   0.0026,
+   0.3835
+  ],
+  "hip_R": [
+   -0.1163,
+   0.0026,
+   0.3835
+  ],
+  "shin_L": [
+   0.1163,
+   0.0,
+   0.2265
+  ],
+  "shin_R": [
+   -0.1163,
+   0.0,
+   0.2265
+  ],
+  "thigh_L": [
+   0.1163,
+   0.0026,
+   0.3347
+  ],
+  "thigh_R": [
+   -0.1163,
+   0.0026,
+   0.3347
+  ],
+  "thumb1_L": [
+   0.2227,
+   0.0136,
+   0.4196
+  ],
+  "thumb1_R": [
+   -0.2179,
+   0.0114,
+   0.4238
+  ],
+  "thumb2_L": [
+   0.2074,
+   0.0136,
+   0.3996
+  ],
+  "thumb2_R": [
+   -0.2029,
+   0.0114,
+   0.3863
+  ],
+  "torso": [
+   0.0,
+   0.0041,
+   0.3347
+  ],
+  "upper_arm_L": [
+   0.189,
+   -0.0109,
+   0.8034
+  ],
+  "upper_arm_R": [
+   -0.1844,
+   -0.0109,
+   0.8034
+  ]
+ },
+ "per_part_texels_per_m_at_1024": {
+  "ankle_L": 505.2,
+  "ankle_R": 505.2,
+  "basket": 519.0,
+  "chest": 499.3,
+  "finger_a1_L": 208.5,
+  "finger_a1_R": 207.8,
+  "finger_a2_L": 208.8,
+  "finger_a2_R": 207.6,
+  "finger_b1_L": 208.5,
+  "finger_b1_R": 203.3,
+  "finger_b2_L": 208.8,
+  "finger_b2_R": 207.6,
+  "foot_L": 522.6,
+  "foot_R": 522.6,
+  "forearm_L": 502.6,
+  "forearm_R": 502.5,
+  "grille_door": 518.7,
+  "hand_L": 496.2,
+  "hand_R": 495.4,
+  "head": 514.2,
+  "heel_spring_L": 193.9,
+  "heel_spring_R": 193.9,
+  "hip_L": 514.6,
+  "hip_R": 514.6,
+  "shin_L": 509.3,
+  "shin_R": 509.3,
+  "thigh_L": 513.9,
+  "thigh_R": 513.9,
+  "thumb1_L": 207.7,
+  "thumb1_R": 207.8,
+  "thumb2_L": 208.8,
+  "thumb2_R": 208.7,
+  "torso": 496.9,
+  "upper_arm_L": 514.7,
+  "upper_arm_R": 514.5
+ },
+ "uv_used": 0.68,
+ "twins": [],
+ "mesh_names": [
+  "ankle_L",
+  "ankle_R",
+  "basket",
+  "chest",
+  "finger_a1_L",
+  "finger_a1_R",
+  "finger_a2_L",
+  "finger_a2_R",
+  "finger_b1_L",
+  "finger_b1_R",
+  "finger_b2_L",
+  "finger_b2_R",
+  "foot_L",
+  "foot_R",
+  "forearm_L",
+  "forearm_R",
+  "grille_door",
+  "hand_L",
+  "hand_R",
+  "head",
+  "heel_spring_L",
+  "heel_spring_R",
+  "hip_L",
+  "hip_R",
+  "shin_L",
+  "shin_R",
+  "thigh_L",
+  "thigh_R",
+  "thumb1_L",
+  "thumb1_R",
+  "thumb2_L",
+  "thumb2_R",
+  "torso",
+  "upper_arm_L",
+  "upper_arm_R"
+ ]
+}

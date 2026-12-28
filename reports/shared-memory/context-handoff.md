@@ -50,3 +50,5 @@ After waking: read memory + newest session log, check named files/commits exist,
 - E-mail addresses get stripped. Never put secrets in memory.
 
 **On every resume (2026-12-02):** restart the studio mailbox watcher as a background Bash job: `powershell -ExecutionPolicy Bypass -File "D:/Game Dev/Dopamine Factory/tools/studio/inbox-watch.ps1" -Me home -UntilNew` (see [[office-pc-work-account]]).
+
+**Chat backups moved (2026-12-13, director's yes):** `chat-log/` in the repo is now a junction to `C:\Users\User\GrandEngine-chat-log` (33 GB had filled drive D). The hook script is unchanged and still writes to the old path. Never delete through the link without asking.

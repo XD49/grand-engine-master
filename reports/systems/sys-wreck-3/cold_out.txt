@@ -1,0 +1,79 @@
+1 the plan as it stands (made +6, suit +9 at the top), day wind 1.2: half way, foot, top, half way, wreck as (min, warmth, health)
+  1 [(1.3, 99, 100), (2.6, 95, 100), (4.1, 84, 100), (7.8, 63, 100), (11.0, 36, 100)] w36 h100 @11.0 | home next day w100 h100 @10.5 | wreck to camp and back w0 h83 @19.5 with a fire there w35 h100 @21.0
+  2 [(3.6, 98, 100), (7.2, 81, 100), (8.7, 56, 100), (11.8, 9, 100), (14.6, 0, 65)] w0 h65 @14.6 | home next day w100 h100 @14.1 | wreck to camp and back DEAD 7.4 with a fire there DEAD 7.4
+  3 [(1.1, 99, 100), (2.6, 93, 100), (4.1, 82, 100), (10.8, 82, 100), (16.4, 45, 100)] w45 h100 @16.4 | home next day w100 h100 @15.9 | wreck to camp and back DEAD 12.0 with a fire there w27 h100 @14.0
+2 today's plan against slow and wind
+  1 normal      {1.2: 'w36 h100 @11.0', 1.4: 'DEAD 9.5', 1.7: 'DEAD 7.5', 2.0: 'DEAD 6.5'}
+  1 10% slower  {1.2: 'w29 h100 @12.2', 1.4: 'DEAD 9.7', 1.7: 'DEAD 7.4', 2.0: 'DEAD 6.4'}
+  1 20%         {1.2: 'w21 h100 @13.6', 1.4: 'DEAD 8.9', 1.7: 'DEAD 7.4', 2.0: 'DEAD 6.2'}
+  1 30%         {1.2: 'w10 h100 @15.5', 1.4: 'DEAD 9.0', 1.7: 'DEAD 7.0', 2.0: 'DEAD 6.2'}
+  2 normal      {1.2: 'w0 h65 @14.6', 1.4: 'DEAD 8.4', 1.7: 'DEAD 7.5', 2.0: 'DEAD 6.9'}
+  2 10% slower  {1.2: 'w0 h41 @16.6', 1.4: 'DEAD 8.7', 1.7: 'DEAD 7.8', 2.0: 'DEAD 7.0'}
+  2 20%         {1.2: 'DEAD 19.6', 1.4: 'DEAD 9.1', 1.7: 'DEAD 8.0', 2.0: 'DEAD 7.1'}
+  2 30%         {1.2: 'DEAD 20.9', 1.4: 'DEAD 9.5', 1.7: 'DEAD 8.2', 2.0: 'DEAD 7.3'}
+  3 normal      {1.2: 'w45 h100 @16.4', 1.4: 'DEAD 10.8', 1.7: 'DEAD 8.0', 2.0: 'DEAD 6.7'}
+  3 10% slower  {1.2: 'w39 h100 @18.2', 1.4: 'DEAD 10.4', 1.7: 'DEAD 7.8', 2.0: 'DEAD 6.6'}
+  3 20%         {1.2: 'w30 h100 @20.4', 1.4: 'DEAD 9.5', 1.7: 'DEAD 7.6', 2.0: 'DEAD 5.9'}
+  3 30%         {1.2: 'DEAD 22.7', 1.4: 'DEAD 9.4', 1.7: 'DEAD 6.6', 2.0: 'DEAD 6.0'}
+  without any suit found, +6 all the way: {'1': 'DEAD 10.6', '2': 'DEAD 12.7', '3': 'DEAD 13.1'}
+  in +6 on flat ground, minutes to death by wind: {1.4: 11.1, 1.7: 9.0, 2.0: 7.7}
+3 changes: a = 30% slower at 2 m/s | b = 30% slower at 1.2 | c = normal speed at 2
+  today                       1: DEAD 6.2         w10 h100 @15.5   DEAD 6.5         | 2: DEAD 7.3         DEAD 20.9        DEAD 6.9         | 3: DEAD 6.0         DEAD 22.7        DEAD 6.7        
+  no jump, index line         1: DEAD 6.2         DEAD 10.7        DEAD 6.5         | 2: DEAD 7.3         DEAD 10.4        DEAD 6.9         | 3: DEAD 6.0         DEAD 11.8        DEAD 6.7        
+  no chill to 2 m/s           1: w100 h100 @15.5  w100 h100 @15.5  w100 h100 @11.0  | 2: w72 h100 @20.7   w72 h100 @20.7   w82 h100 @14.6   | 3: w0 h39 @23.3     w0 h39 @23.3     w100 h100 @16.4 
+  near wreck                  1: DEAD 6.2         w34 h100 @12.9   DEAD 6.6         | 2: DEAD 7.3         DEAD 20.9        DEAD 6.9         | 3: DEAD 6.0         w93 h100 @11.7   DEAD 6.7        
+  no chill, near              1: w100 h100 @12.9  w100 h100 @12.9  w100 h100 @9.2   | 2: w63 h100 @21.1   w63 h100 @21.1   w83 h100 @14.9   | 3: w100 h100 @11.7  w100 h100 @11.7  w100 h100 @8.4  
+  suit +11                    1: DEAD 6.2         w94 h100 @15.5   DEAD 9.4         | 2: DEAD 7.3         w32 h100 @20.7   DEAD 6.9         | 3: DEAD 6.0         w0 h95 @23.2     DEAD 11.5       
+  suit +12                    1: DEAD 6.2         w100 h100 @15.5  w0 h3 @15.1      | 2: DEAD 7.3         w81 h100 @20.7   DEAD 6.9         | 3: DEAD 6.0         w15 h100 @23.2   DEAD 20.8       
+  suit +13                    1: DEAD 6.2         w100 h100 @15.5  w31 h59 @14.2    | 2: DEAD 7.3         w100 h100 @20.7  DEAD 6.9         | 3: DEAD 6.0         w29 h100 @23.2   w73 h100 @18.9  
+  suit +15                    1: DEAD 6.2         w100 h100 @15.5  w100 h100 @12.1  | 2: DEAD 7.3         w100 h100 @20.7  DEAD 6.9         | 3: DEAD 6.0         w56 h100 @23.2   w100 h100 @17.3 
+  suit stops 85% wind         1: DEAD 6.2         w100 h100 @15.5  w44 h59 @14.2    | 2: DEAD 7.3         w52 h100 @20.7   DEAD 6.9         | 3: DEAD 6.0         w0 h39 @23.3     w84 h100 @18.7  
+  made +9                     1: DEAD 11.7        w34 h100 @15.5   DEAD 10.7        | 2: DEAD 15.1        w1 h100 @20.7    DEAD 12.9        | 3: DEAD 12.3        DEAD 22.7        DEAD 11.1       
+  made +9 suit +15            1: w100 h100 @15.5  w100 h100 @15.5  w100 h100 @11.0  | 2: w100 h100 @20.7  w100 h100 @20.7  w100 h100 @14.6  | 3: w56 h100 @23.2   w56 h100 @23.2   w100 h100 @16.4 
+  fire half                   1: DEAD 6.2         w61 h100 @17.0   DEAD 6.5         | 2: DEAD 7.3         w12 h94 @22.2    DEAD 6.9         | 3: DEAD 6.0         DEAD 23.2        DEAD 6.7        
+  fire foot, half             1: DEAD 11.8        w61 h100 @18.5   w28 h61 @14.1    | 2: DEAD 7.3         DEAD 23.6        DEAD 6.9         | 3: DEAD 12.4        DEAD 23.5        DEAD 11.8       
+  fire low, foot, top, half   1: w0 h70 @21.5     w50 h100 @21.5   w28 h100 @17.0   | 2: DEAD 12.3        DEAD 24.4        w36 h100 @20.6   | 3: DEAD 19.7        DEAD 23.9        DEAD 22.2       
+  no chill, suit +10          1: w100 h100 @15.5  w100 h100 @15.5  w100 h100 @11.0  | 2: w100 h100 @20.7  w100 h100 @20.7  w100 h100 @14.6  | 3: w0 h75 @23.2     w0 h75 @23.2     w100 h100 @16.4 
+  no chill, suit +11          1: w100 h100 @15.5  w100 h100 @15.5  w100 h100 @11.0  | 2: w100 h100 @20.7  w100 h100 @20.7  w100 h100 @14.6  | 3: w0 h100 @23.2    w0 h100 @23.2    w100 h100 @16.4 
+  no chill, suit +12          1: w100 h100 @15.5  w100 h100 @15.5  w100 h100 @11.0  | 2: w100 h100 @20.7  w100 h100 @20.7  w100 h100 @14.6  | 3: w15 h100 @23.2   w15 h100 @23.2   w100 h100 @16.4 
+  no chill, near, suit +10    1: w100 h100 @12.9  w100 h100 @12.9  w100 h100 @9.2   | 2: w94 h100 @21.1   w94 h100 @21.1   w100 h100 @14.9  | 3: w100 h100 @11.7  w100 h100 @11.7  w100 h100 @8.4  
+  no chill, near, suit +11    1: w100 h100 @12.9  w100 h100 @12.9  w100 h100 @9.2   | 2: w97 h100 @21.1   w97 h100 @21.1   w100 h100 @14.9  | 3: w100 h100 @11.7  w100 h100 @11.7  w100 h100 @8.4  
+  no chill, near, suit +12    1: w100 h100 @12.9  w100 h100 @12.9  w100 h100 @9.2   | 2: w99 h100 @21.1   w99 h100 @21.1   w100 h100 @14.9  | 3: w100 h100 @11.7  w100 h100 @11.7  w100 h100 @8.4  
+4 the smallest suit that never empties his warmth, in all twelve trips (normal to 30% slower, 1.2 to 2 m/s)
+  today, but the day wind never leaves 1.2  up    {'1': 9, '2': 11, '3': 12}
+  today, but the day wind never leaves 1.2  near  {'1': 9, '2': 11, '3': 7}
+  no chill to 2 m/s                         up    {'1': 7, '2': 8, '3': 11}
+  no chill to 2 m/s                         near  {'1': 7, '2': 8, '3': 6}
+  today with all winds                      up    {'1': None, '2': None, '3': None}
+  today with all winds                      near  {'1': None, '2': None, '3': None}
+  today, all winds, made +12: {'1': 10, '2': 11, '3': 9}
+5 night, home and camp for the picks
+  +9: night in the wreck, fed fire ['warmth 100, health 100', 'warmth 100, health 100', 'warmth 100, health 100'] fire out 3 min ['dead 6.7 min', 'dead 6.8 min', 'dead 6.9 min'] no fire ['dead 3.4 min', 'dead 3.6 min', 'dead 3.7 min'] open, fed fire ['dead 7.1 min', 'dead 7.4 min', 'dead 7.8 min']
+     home at 30% slower: 1.2 m/s ['w100 h100 @15.0', 'w100 h100 @20.2', 'w12 h100 @22.7'] 2 m/s no chill ['w100 h100 @15.0', 'w100 h100 @20.2', 'w26 h100 @22.7'] camp and back, fire there, no chill 2 m/s 30% slower ['DEAD 23.8', 'w15 h100 @21.6', 'w100 h100 @19.4']
+  +10: night in the wreck, fed fire ['warmth 100, health 100', 'warmth 100, health 100', 'warmth 100, health 100'] fire out 3 min ['dead 6.8 min', 'dead 6.9 min', 'dead 7.0 min'] no fire ['dead 3.6 min', 'dead 3.9 min', 'dead 4.1 min'] open, fed fire ['dead 7.4 min', 'dead 7.8 min', 'dead 8.3 min']
+     home at 30% slower: 1.2 m/s ['w100 h100 @15.0', 'w100 h100 @20.2', 'w38 h100 @22.7'] 2 m/s no chill ['w100 h100 @15.0', 'w100 h100 @20.2', 'w38 h100 @22.7'] camp and back, fire there, no chill 2 m/s 30% slower ['DEAD 24.1', 'w72 h100 @21.6', 'w100 h100 @19.4']
+  +11: night in the wreck, fed fire ['warmth 100, health 100', 'warmth 100, health 100', 'warmth 100, health 100'] fire out 3 min ['dead 6.9 min', 'dead 7.1 min', 'dead 7.2 min'] no fire ['dead 4.0 min', 'dead 4.2 min', 'dead 4.4 min'] open, fed fire ['dead 7.8 min', 'dead 8.4 min', 'warmth 0, health 29']
+     home at 30% slower: 1.2 m/s ['w100 h100 @15.0', 'w100 h100 @20.2', 'w49 h100 @22.7'] 2 m/s no chill ['w100 h100 @15.0', 'w100 h100 @20.2', 'w49 h100 @22.7'] camp and back, fire there, no chill 2 m/s 30% slower ['DEAD 24.2', 'w79 h100 @21.6', 'w100 h100 @19.4']
+  +12: night in the wreck, fed fire ['warmth 100, health 100', 'warmth 100, health 100', 'warmth 100, health 100'] fire out 3 min ['dead 7.1 min', 'dead 7.2 min', 'dead 7.3 min'] no fire ['dead 4.3 min', 'dead 4.5 min', 'dead 4.6 min'] open, fed fire ['dead 8.3 min', 'warmth 0, health 32', 'warmth 0, health 71']
+     home at 30% slower: 1.2 m/s ['w100 h100 @15.0', 'w100 h100 @20.2', 'w60 h100 @22.7'] 2 m/s no chill ['w100 h100 @15.0', 'w100 h100 @20.2', 'w60 h100 @22.7'] camp and back, fire there, no chill 2 m/s 30% slower ['DEAD 24.4', 'w84 h100 @21.6', 'w100 h100 @19.4']
+6 the pick: clothes keep out a wind up to 2 m/s, wreck near on seed 3 (+9 suit). And what the suit is worth
+  +6 above: {'1': ['w0 h84 @11.0', 'w0 h84 @11.0', 'DEAD 16.1'], '2': ['w0 h70 @14.6', 'w0 h70 @14.6', 'DEAD 20.4'], '3': ['w34 h100 @8.4', 'w34 h100 @8.4', 'w8 h100 @11.7']}
+  +7 above: {'1': ['w29 h100 @11.0', 'w29 h100 @11.0', 'w0 h100 @15.5'], '2': ['w14 h100 @14.6', 'w14 h100 @14.6', 'w0 h62 @20.7'], '3': ['w58 h100 @8.4', 'w58 h100 @8.4', 'w42 h100 @11.7']}
+  +8 above: {'1': ['w69 h100 @11.0', 'w69 h100 @11.0', 'w57 h100 @15.5'], '2': ['w48 h100 @14.6', 'w48 h100 @14.6', 'w23 h100 @20.7'], '3': ['w81 h100 @8.4', 'w81 h100 @8.4', 'w75 h100 @11.7']}
+  +9 above: {'1': ['w100 h100 @11.0', 'w100 h100 @11.0', 'w100 h100 @15.5'], '2': ['w82 h100 @14.6', 'w82 h100 @14.6', 'w72 h100 @20.7'], '3': ['w100 h100 @8.4', 'w100 h100 @8.4', 'w100 h100 @11.7']}
+  +10 above: {'1': ['w100 h100 @11.0', 'w100 h100 @11.0', 'w100 h100 @15.5'], '2': ['w100 h100 @14.6', 'w100 h100 @14.6', 'w100 h100 @20.7'], '3': ['w100 h100 @8.4', 'w100 h100 @8.4', 'w100 h100 @11.7']}
+  worst of twelve at +9: {'1': 'w100 h100 @15.5', '2': 'w72 h100 @20.7', '3': 'w100 h100 @11.7'} | 40% slower (over 500 kg): {'1': 'w100 h100 @18.0', '2': 'DEAD 23.0', '3': 'w100 h100 @13.6'} | lost for 3 min at the top: {'1': 'w84 h100 @13.5', '2': 'w48 h100 @17.1', '3': 'w82 h100 @10.9'}
+  wind on that day, normal speed: {'1': {2.5: 'w1 h100 @11.0', 3.0: 'DEAD 6.2', 4.0: 'DEAD 4.1'}, '2': {2.5: 'w0 h28 @15.6', 3.0: 'DEAD 7.3', 4.0: 'DEAD 4.6'}, '3': {2.5: 'w38 h100 @8.4', 3.0: 'DEAD 6.4', 4.0: 'DEAD 4.0'}}
+  home, 30% slower, 2 m/s: ['w100 h100 @15.0', 'w100 h100 @20.2', 'w100 h100 @11.2']
+  the made clothes alone at the crash, 20 minutes at {1.2: 'w100 h100 @20.0', 1.7: 'w100 h100 @20.0', 2.0: 'w100 h100 @20.0', 2.5: 'w48 h100 @20.0', 3.0: 'DEAD 9.4'}
+7 the later trip: a night at the cold camp, then to 300 m from the Watcher and back to the camp in one day. Smallest total of warm things, warmth never empty; and the lowest where he lives at all
+  today                   normal      {'1': (13, 12, 13), '2': (21, 21, 22), '3': (14, 13, 14)} {'1': 19.4, '2': 19.0, '3': 12.5}
+  today                   10% slower  {'1': (13, 13, 14), '2': (21, 21, 22), '3': (14, 14, 15)} {'1': 21.6, '2': 21.1, '3': 13.9}
+  today                   30% slower  {'1': (31, 29, 32), '2': (35, 33, 36), '3': (15, 14, 15)} {'1': 27.7, '2': 27.2, '3': 17.9}
+  clothes keep out 2 m/s  normal      {'1': (10, 9, 10), '2': (16, 16, 16), '3': (11, 10, 11)} {'1': 19.4, '2': 19.0, '3': 12.5}
+  clothes keep out 2 m/s  10% slower  {'1': (10, 10, 10), '2': (16, 16, 17), '3': (11, 10, 11)} {'1': 21.6, '2': 21.1, '3': 13.9}
+  clothes keep out 2 m/s  30% slower  {'1': (31, 29, 32), '2': (35, 33, 36), '3': (11, 11, 11)} {'1': 27.7, '2': 27.2, '3': 17.9}
+  felt there, no clothes: {'1': (111, -16.5, -12.6), '2': (213, -24.4, -18.8), '3': (113, -16.7, -12.8)}
+  the night in the open camp by a fed fire, clothes needed to live: {'1': 12, '2': 15, '3': 14} and behind a wall that cuts the wind (shelter 0.89): {'1': 6, '2': 6, '3': 6}
+snow: speed on flat ground by loose snow, share of the 1.75 m/s the Level Designer counts: {0: 1.24, 10: 1.08, 15: 1.0, 20: 0.94, 25: 0.87, 30: 0.8, 35: 0.71, 40: 0.61}
+  with a fire half way, both ways: {'today': {'1': (13, 22.4), '2': (21, 22.0), '3': (14, 15.5)}, 'clothes': {'1': (10, 22.4), '2': (16, 22.0), '3': (10, 15.5)}}

@@ -1,0 +1,16 @@
+Zone material slots (index: name, faces). Same names as vertex groups in the .blend.
+0: Zone_Head, 101 faces
+1: Zone_Torso, 63 faces
+2: Zone_Hips, 10 faces
+3: Zone_UpperArm_L, 15 faces
+4: Zone_UpperArm_R, 16 faces
+5: Zone_ForeArm_L, 8 faces
+6: Zone_ForeArm_R, 8 faces
+7: Zone_Hand_L, 36 faces
+8: Zone_Hand_R, 39 faces
+9: Zone_UpperLeg_L, 9 faces
+10: Zone_UpperLeg_R, 9 faces
+11: Zone_LowerLeg_L, 8 faces
+12: Zone_LowerLeg_R, 8 faces
+13: Zone_Foot_L, 24 faces
+14: Zone_Foot_R, 24 faces

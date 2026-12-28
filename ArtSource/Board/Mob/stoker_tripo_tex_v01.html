@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker - Tripo texture test</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}.bad{color:#e8a07a}
+</style></head><body><main>
+<h1>Our hand atlas against Tripo, on the v16b mesh</h1><p class="muted">TRIPO-TEX-1 · 15 Dec · one try, standard 2K, light removed · left ours, right Tripo · comparison only, nothing replaced</p>
+<h2>Cons of the Tripo result first</h2><ul>
+<li class="bad">It is one colour map only: no normal, roughness or metal maps. Our bevel lines and the worn shine on the edges are gone, so it reads flatter.</li>
+<li class="bad">At the game camera the whole body is darker, and the grille wheel sinks into the dark; ours reads clearly as a wheel.</li>
+<li class="bad">The stick came back as toothed grey metal, not wood.</li>
+<li class="bad">There is no clear soot round the firebox; the whole chest is the same dark grey.</li>
+<li class="bad">There is still a little painted-in light: soft bright bands on the arm tubes and a highlight on the grille hub.</li>
+<li class="bad">The hub, the spokes and the bolts lost their crisp edges; they look soft and smudged up close.</li>
+<li class="bad">It dropped 94 of our 4,955 triangles on import (4,861 came back); needs a check before any use.</li>
+</ul>
+<h2>Pros of the Tripo result</h2><ul>
+<li>It kept our UVs (99% of the UV points match ours), so it drops onto our rig as a straight swap.</li>
+<li>It is fast: about 35 seconds, with no baking on our side.</li>
+<li>It adds some painted detail we don't have: rings on the shoulder joints, scuffs on the waist drum.</li>
+<li>Its texture is 2048 px, against our 1024 atlas.</li>
+</ul>
+<h2>Answers</h2><ul>
+<li>UVs: ours were kept (import with our UVs, no repack).</li>
+<li>Light baked in: mostly removed, a little left (see cons).</li>
+<li>Texture size: one 2048 × 2048 colour map (JPEG inside the file).</li>
+<li>In the washed-out snow scene: it sits, but darker and with less read on the grille than ours.</li>
+<li>Glow ring: it stays ours with no extra work. The ring is its own material, and it uses our glow map on the same UVs. The renders below already show our glow on the Tripo body.</li>
+<li>Cost: the tools did not report any. The director needs to read the Studio balance; the last known read was 1,945 credits (12-09).</li>
+</ul>
+<h2>Game camera</h2>
+<figure><img src="stoker_tripo_tex_v01/gamenear_zoom.jpg" loading="lazy"><figcaption>game camera, cold, zoomed in on the robot · left ours, right Tripo</figcaption></figure>
+<figure><img src="stoker_tripo_tex_v01/gamenear_cold.jpg" loading="lazy"><figcaption>game camera near, cold, full frame</figcaption></figure>
+<figure><img src="stoker_tripo_tex_v01/game_cold.jpg" loading="lazy"><figcaption>game camera, cold</figcaption></figure>
+<h2>Front and close-ups</h2>
+<figure><img src="stoker_tripo_tex_v01/front_cold.jpg" loading="lazy"><figcaption>front, cold</figcaption></figure>
+<figure><img src="stoker_tripo_tex_v01/close_core_cold.jpg" loading="lazy"><figcaption>core, cold</figcaption></figure>
+<figure><img src="stoker_tripo_tex_v01/close_core_hot.jpg" loading="lazy"><figcaption>core, hot (our glow ring on both)</figcaption></figure>
+<figure><img src="stoker_tripo_tex_v01/close_hand_cold.jpg" loading="lazy"><figcaption>hand</figcaption></figure>
+<h2>The maps</h2>
+<figure><img src="stoker_tripo_tex_v01/atlas.jpg" loading="lazy"><figcaption>left our albedo (1024), right Tripo colour map (2048), same UV layout</figcaption></figure>
+<p class="muted">Tripo map: ArtSource/Characters/Stoker/G/tripo_try1/. Swap script: tools/art/stoker_look_v15/tripo_swap.py. Prompt: worn forged grey steel, cold, washed out, soot round the firebox, no painted light or shadow.</p>
+</main></body></html>

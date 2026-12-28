@@ -1,0 +1,13 @@
+{
+ "bolts": 30,
+ "panels_recessed": 96,
+ "panels_raised": 28,
+ "ribs": 73,
+ "hubs": 14,
+ "knuckles": 6,
+ "rivets": 186,
+ "weld_m": 14.56,
+ "pipe_points": 3,
+ "low_tris": 4871,
+ "high_tris": 498305
+}

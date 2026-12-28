@@ -1,0 +1,37 @@
+{
+  "task_id": "88f687a3-2ebb-476f-bd1a-6f2d0896c36f",
+  "type": "image_to_model",
+  "status": "success",
+  "input": {
+    "pbr": false,
+    "file": {
+      "type": "jpeg",
+      "object": {
+        "key": "tcli_4456f207c28b4cfda4944d7479f88761/20261209/88f687a3-2ebb-476f-bd1a-6f2d0896c36f/image.jpeg",
+        "bucket": "tripo-data"
+      }
+    },
+    "quad": true,
+    "delight": false,
+    "texture": true,
+    "export_uv": true,
+    "face_limit": 3000,
+    "model_version": "v3.1-20260211",
+    "smart_low_poly": true,
+    "texture_version": "v3.5-20260815",
+    "geometry_quality": "standard",
+    "enable_image_autofix": false
+  },
+  "output_fields": [
+    "model_url",
+    "rendered_image_url"
+  ],
+  "credits_consumed": 45,
+  "created_at": "2026-12-09T03:15:42.775481Z",
+  "completed_at": "2026-12-09T03:17:24.248609Z",
+  "files": [
+    "model.fbx",
+    "rendered_image.webp",
+    "preview.png"
+  ]
+}

@@ -1,0 +1,38 @@
+UP, one minute there, and back with warmth left. slope 1 in 10 / 4 / 2, calm (windy 2 m/s)
+coat     20 (5)  25 (15)  35 (25)
+made     40 (30)  50 (40)  60 (45)
+torn     55 (40)  70 (55)  80 (70)
+suit     100 (95)  125 (110)  145 (125)
+cape25   45 (35)  60 (45)  75 (50)
+cape3    50 (40)  75 (50)  95 (55)
+MINUTES until his warmth is empty / until he is dead, standing there, calm day
+   0 m  coat 5.3/8.9  made 22.5/23.4  torn 23.2/24.2  suit 23.2/24.3
+  20 m  coat 3.8/6.4  made 13.4/20.9  torn 22.9/23.9  suit 22.9/23.9
+  30 m  coat 1.9/3.2  made 8.9/14.9  torn 22.8/23.8  suit 22.8/23.8
+  40 m  coat 1.6/2.8  made 4.0/6.7  torn 16.4/21.7  suit 22.6/23.6
+  50 m  coat 1.4/2.4  made 2.1/3.5  torn 3.4/5.7  suit 22.5/23.4
+  60 m  coat 1.4/2.2  made 1.9/3.1  torn 2.9/4.8  suit 21.2/22.3
+  75 m  coat 1.2/2.0  made 1.6/2.7  torn 2.3/3.8  suit 10.7/17.8
+  80 m  coat 1.2/2.0  made 1.5/2.5  torn 2.1/3.6  suit 8.9/14.9
+  90 m  coat 1.1/1.9  made 1.4/2.4  torn 1.9/3.2  suit 6.7/11.2
+ 100 m  coat 1.1/1.8  made 1.3/2.2  torn 1.8/3.0  suit 5.3/8.9
+ 110 m  coat 1.0/1.7  made 1.2/2.1  torn 1.6/2.7  suit 4.5/7.5
+MY EVEN SLOPE AGAINST THE LEVEL DESIGNER, suit, warmth at the wreck and minute (mine | theirs) [(1, 36, 11.3, 92, 11.3), (2, 0, 16.2, 81, 16.2), (3, 28, 12.9, 76, 12.9)]
+seed 1 
+  straight on, whole suit: there at 11.3 min, warmth 36, health 100 
+  straight on, torn suit:  DEAD at 9.8 min, warmth 0, health 0 
+  straight on, made:       DEAD at 8.2 min, warmth 0, health 0 
+  home first, mended:      there at 16.0 min, warmth 87, health 100 | windy there at 16.0 min, warmth 86, health 100 | 30% slower there at 22.0 min, warmth 17, health 100
+seed 2 
+  straight on, whole suit: there at 16.2 min, warmth 0, health 94 
+  straight on, torn suit:  DEAD at 10.8 min, warmth 0, health 0 
+  straight on, made:       DEAD at 9.1 min, warmth 0, health 0 
+  home first, mended:      there at 18.0 min, warmth 80, health 100 | windy there at 18.0 min, warmth 79, health 100 | 30% slower DEAD at 23.3 min, warmth 0, health 0
+seed 3 
+  straight on, whole suit: there at 12.9 min, warmth 28, health 100 
+  straight on, torn suit:  DEAD at 10.9 min, warmth 0, health 0 
+  straight on, made:       DEAD at 9.3 min, warmth 0, health 0 
+  home first, mended:      there at 18.1 min, warmth 60, health 100 | windy there at 18.1 min, warmth 51, health 100 | 30% slower DEAD at 23.1 min, warmth 0, health 0
+ALL 40 SEEDS, calm: alive at the wreck whole/torn/home first 40 3 40 | torn arrives with no warmth 3 | after dusk (day counted on as day), straight on [] home first [19, 24, 32, 38] | extra minutes home first, lowest/middle/highest [1.0, 3.1, 9.3]
+ALL 40 SEEDS, windy: alive at the wreck whole/torn/home first 33 0 37 | torn arrives with no warmth 0 | after dusk (day counted on as day), straight on [] home first [19, 24, 32, 38] | extra minutes home first, lowest/middle/highest [-6.3, 2.7, 9.3]
+ALL 40 SEEDS, 30% slower: alive at the wreck whole/torn/home first 34 0 22 | torn arrives with no warmth 0 | after dusk (day counted on as day), straight on [2, 4, 8, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 36, 39, 40] home first [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] | extra minutes home first, lowest/middle/highest [0.9, 2.8, 10.0]

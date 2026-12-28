@@ -1,0 +1,61 @@
+{
+ "A": {
+  "rest_corrections_deg": {
+   "Left_Shoulder": 21.7,
+   "Left_UpperArm": 32.6,
+   "Left_LowerArm": 22.4,
+   "Left_Hand": 18.6,
+   "Right_Shoulder": 21.7,
+   "Right_UpperArm": 32.6,
+   "Right_LowerArm": 21.8,
+   "Right_Hand": 20.1,
+   "Left_Foot": 13.7,
+   "Right_Foot": 13.7
+  },
+  "unmapped_target_bones": [
+   "Neck_Twist_A",
+   "Left_Eye",
+   "Right_Eye",
+   "Left_ThumbDistalEnd",
+   "Left_IndexDistalEnd",
+   "Left_MiddleDistalEnd",
+   "Left_RingDistalEnd",
+   "Left_PinkyDistalEnd",
+   "Right_ThumbDistalEnd",
+   "Right_IndexDistalEnd",
+   "Right_MiddleDistalEnd",
+   "Right_RingDistalEnd",
+   "Right_PinkyDistalEnd",
+   "Left_ToesEnd",
+   "Right_ToesEnd"
+  ]
+ },
+ "B": {
+  "rest_corrections_deg": {
+   "Left_Shoulder": 33.0,
+   "Left_UpperArm": 31.3,
+   "Right_Shoulder": 33.0,
+   "Right_UpperArm": 31.3,
+   "Left_UpperLeg": 8.4,
+   "Right_UpperLeg": 8.4
+  },
+  "unmapped_target_bones": [
+   "Left_ForeArmTwist",
+   "Right_ForeArmTwist"
+  ]
+ },
+ "C2": {
+  "rest_corrections_deg": {
+   "Left_Shoulder": 33.0,
+   "Left_UpperArm": 31.3,
+   "Right_Shoulder": 33.0,
+   "Right_UpperArm": 31.3,
+   "Left_UpperLeg": 8.4,
+   "Right_UpperLeg": 8.4
+  },
+  "unmapped_target_bones": [
+   "Left_ForeArmTwist",
+   "Right_ForeArmTwist"
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "option": "FULL",
+ "bone": "Chest",
+ "out_from_coat_cm": 28.9,
+ "width_cm": 33.6,
+ "height_cm": 47.8,
+ "top_m": 1.408,
+ "bottom_m": 0.93,
+ "top_above_shoulder_joint_cm": 3.2,
+ "top_above_head_bone_cm": -21.5,
+ "shoulder_joint_m": 1.375,
+ "neck_m": 1.495,
+ "salvage_tris": 1604
+}

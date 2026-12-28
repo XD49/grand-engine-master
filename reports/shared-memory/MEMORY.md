@@ -1,92 +1,211 @@
-﻿- [Grand Engine project](grand-engine-project.md) — concept, doc links, desktop Mechanic Lab (db `lab`), phase plan, Claude Sheet tech tree (2026-11-30)
-- [One trunk = main](grand-engine-latest-version.md) — since 12-04 main (89f788f) is the one trunk + ROADMAP.md (recode first); night read-only; old main = tag graybox-v7.4
-- [Plans need approval](plan-needs-approval.md) — present any plan and wait for the director's yes before building
-- [One long world](one-long-world.md) — the game is one persistent Factorio-style world, not short runs; big procedural map
-- [Hide casino words](hide-casino-words.md) — design with casino mechanics, but player text uses engine/world words only
-- [Hand-crank progression](hand-crank-progression.md) — approved: tier 0 hand crank, rhythm cranking, stalls, starter upgrade path
-- [Core loop direction](core-loop-direction.md) — first loop: build + tend engine, surprise raids into 3rd person, strike by rev-and-shift; missions later
-- [Artifact db is read-only](artifact-db-readonly.md) — clone db snapshot data before editing; offline tests miss it
-- [Engine draft 1](engine-draft-1.md) — director-locked engine baseline: lab save "1st DRAFT" (vmx3izo30), tag engine-draft-1-final (lab v34)
-- [Engine cut-away camera](engine-camera-cutaway.md) — director picked B framing; F glides the camera in; idea: 4 relic engines in a square (always there, learned not built); ship = beam+explosion sized by gears; plan approved 2026-12-01; relic = 4 straight-4 engines in a plus (vertical pistons, one row each; NOT V8), pulleys to centre, bellhousing+lever at outer ends; director models it from the reference blend + rigging guide; x-ray on F
-- [PS2 art style](ps2-art-style.md) — low poly, 128px realistic PBR textures, forged steel but not near-black
-- [Relic build state](relic-build-state.md) — relic is in the game (f17f125): lever boxes, Mouth_S_1..20, x-ray section shader, glide to the director camera; tools and open items
-- [Context handoff](context-handoff.md) — lead self-clears + grand-engine-wake task wakes it (3 min); session log first; hooks back up chat to chat-log/
-- [Team](team-agents-proposal.md) — 8 roles (Level Designer + UI Designer added 2026-12-02) as own chats (ids inside); rules in reports/Team - how we work.md; Lead commits
-- [UPS power-out](ups-power-out.md) — Power Guard: global hook + ~/.claude/power-guard scripts + Power Guard chat wake chats after a UPS shutdown
-- [Engine-worship lore](engine-worship-lore.md) — ancient civilization worships an Engine God; all names come from engine words
-- [Art density and stages](art-density-and-stages.md) — budgets per metre (texels/m, verts/m); stage 0 mechanic model first, then detail; keep all versions + LODs
-- [Design frame](design-frame-factorio-helldivers.md) — factory ~4x shorter than Factorio, fewer chores and more arcade; half the time Helldivers swarm shooting; both are the references
-- [Game title](game-title.md) — the game is "Grand Engine Master"; role 1 renamed Grand Mechanist (GM for short)
-- [Lead token management](lead-token-management.md) — pace to ~100% weekly by reset; hourly token-watch task messages the Lead; clear big chats (RC off first)
-- [Approval Board](approval-board.md) — director's phone board (v96); Lead seeds cards in db `decisions`, reads answers back (check status=decided!); 12-03: heat A1 built, open asks in session log 2026-12-03-heat-a1-and-office
-- [Cards need visuals](cards-need-visuals.md) — no text-only cards for visual decisions; director wants mockups ("Presentation please")
-- [Milestone 1 loop](milestone-1-loop.md) — (after the factory rebuild, 12-03) first playable POLISHED factory + raid-defence loop before anything else; plan v3 in reports/Lead - Team working plan.md
-- [Game length](game-length.md) — 8-12 h factory + 8-12 h fighting = 16-24 h to wake the engine, then open-ended; east breach ~2 h in, not minute 20
-- [Lock, then build](lock-then-build.md) — approved working plan: lock design before code; tracks first-10 → engine → fight feel; parked list; max 5 answer-first cards
-- [Engine objectives sheet](engine-objectives-sheet.md) — update the engine objectives page with every engine decision, same turn
-- [PC1 bot runs](pc1-bot-runs.md) — bot playtests run on Playtester PC1, which pushes logs to reports/playtest/; pull --rebase --autostash before commits
-- [Models, not code](models-not-code.md) — layout 3D (even grey boxes) comes from LD/Art in Blender; the Coder only imports + logic
-- [Engine face locks 12-02](engine-face-layout-locks.md) — trays A, P2 shelf, stairs in, deck D-in, frost radial-heat revise; lever box card open
-- [Unity editor is the Coder's](unity-editor-is-coders.md) — other roles don't write into GrandEngine/Assets or drive the editor; send scripts and files to the Coder
-- [No cross-talk](no-cross-talk.md) — departments don't discuss/review with each other unless the director asks or it's engine-level gameplay design (2026-12-02)
-- [Coder 2 on PC1](coder-2-pc1.md) — second coder on the PC1 laptop, branch coder2/ore-and-bars, Lead merges; separate files from Coder 1
-- [Coder split + merge check](coder-split-and-merge-check.md) — Coder 1 factory+engine owns shared files, Coder 2 fight on coder2/fight; always test + review before a merge; watch their tokens
-- [Studio status tab](studio-status-tab.md) — board Studio tab: token meters + dept status; hourly job writes meters/state, Lead writes job lines on every hand-off
-- [Lab → Gym → game](lab-gym-game-workflow.md) — approved feel workflow: tune in the Lab, match on a Unity Gym bench (F1), move into the game, lock
-- [Eevee, never Cycles](blender-eevee-standard.md) — Blender renders: Eevee + ray tracing standard; Cycles only if the director says, or for texture baking
-- [Blender renders: Eevee](blender-render-eevee.md) — Eevee + ray tracing standard, never Cycles unless asked; Workbench OK for grey box
-- [Housekeeping needs no OK](housekeeping-no-approval.md) — clear chats after handover, review coder branches without asking; still ask for plans/design/deletions
-- [Office PC / work account](office-pc-work-account.md) — office = GM/Systems/Sound/UI/Art (2D+3D) (depts handed back to home 12-04; office = Coder only till 22:00); CODING moved there 12-03 until Fri 12-04 noon (brief 6); World Book approved w/ changes (art+sound in every chapter, depts cross-check each other); board export for onboarding
-- [Office decisions not applied](office-decisions-not-applied.md) — director's office-studio decisions get locked/logged but not briefed to home coders until the director says
-- [Valheim-size world](valheim-world-size.md) — Valheim-style world, test 3-5 km; Factorio-style outposts; REBUILD FIRST (sim/view split) then Milestone 1, then world
-- [Co-op plan](coop-plan.md) — co-op planned (12-03): host-authoritative; rebuild co-op ready now, networking later
-- [Main POV third person](main-pov-third-person.md) — 3rd person is the main view; iso only for building (12-03)
-- [Rebuild progress](rebuild-progress.md) — sim/view split: GE-rebuild/GE-botrun/GE-coder2 worktrees, Lead commits each day + sends sha, office did plain data + briefs 7-9 (bf39910), third person p1 30db3f1; hand-back Fri 12-04 noon; engine = v03b Open Bore; Lead world-rule calls af46cf1; office Coder till 22:00 12-04 (brief 12 4e1ae53)
-- [PA (personal assistant)](pa-personal-assistant.md) — director's PA "pa" in the studio mailbox (12-04): informs, never orders; one trunk + ROADMAP.md agreed; relayed yes counts for INTERNAL work; ALWAYS reply to PA by mail; lead-mail-wake task (10 min); real clock for times
-- [Week plan 5-11 Dec](week-plan-5-11-dec.md) — 1% ~ 400 calls, home account only, Sun 6 Dec 14:45 home PC stop, director-led art in M1; approved 12-05; recode part 1 on main 9e4809d3
-- [English only](english-only.md) — always answer the director in English, even when he speaks Thai (12-05, all Claudes)
-- [Make it hard](make-it-hard.md) — hard survival game; my proposals were too easy (enemies, smelter); start hard, 100% = the stage's optimum, everything else under (12-05)
-- [Answer in English](answer-in-english.md) — director may write/dictate in Thai; always answer in English (rule 10, 12-05)
-- [New way to plan](new-way-to-plan.md) - approved 12-05: home Lead = planner; QA = Playtester PC1; ~1 day queue; QA every merge
-- [No new enemy art](no-new-enemy-art.md) — 12-05 rule, LIFTED 12-06 for the enemy redo (see enemy-redo)
-- [Enemy redo](enemy-redo.md) — 12-06: director wants enemies redone and will steer; roster, contradictions, gaps; waiting for the steer
-- [World map ideation](world-map-ideation.md) — 12-05 not locked: God Engine arms span 5 km map, Home on hub, random crater any direction; fixed arm ends; rail ideas incl. hoop token system (0d0bd936)
-- [Train system approved](train-system-approved.md) — 12-05 approved, built LATE: auto Factorio signals + manual edit, raids ignore trains, gun wagon; spec in reports
-- [But/Therefore story rule](but-therefore-story.md) — 12-06: every story beat links by BUT or THEREFORE, never 'and then'
-- [Story tone: Silent Hill](story-tone-silent-hill.md) — 12-06: mysterious, dreadful, lonely; colossal neutral watcher; brother dies in the Vigil
-- [Storyline v04 in flight](storyline-v04-in-flight.md) — 12-06: GM+Systems+Coder cross-talk writing v04 from the player's view; final push = Vigil+Turnover merged; next: read v04 to the director, then the Art Director
-- [Side mechanic layers](side-mechanic-layers.md) — 12-06: Side 1 factory+raid, 2 +expedition, 3 +settlement, 4 all optimized; natural Minecraft-like progress, no scripted bosses/objectives/markers
-- [One roadmap, Lead produces](one-roadmap-lead-produces.md) — 12-06: director wants one stable roadmap, Lead manages/produces and gives opinions; settlement in doubt; storyboards batch 1 briefed
-- [Lead decides, then presents](lead-decides-then-presents.md) — 12-06: director delegated design picks; iterate with departments until good, present one result; log each 'Lead call'
-- [Ending not green](ending-not-green.md) — 12-06: no happy green ending; brutal world, we just survive; our own twist, not Frostpunk; likes colossal myth (leviathans)
-- [Master is alone](master-is-alone.md) — 12-06: no settlement people, no brother; fully alone like Minecraft/Factorio; Hands take their places
-- [Final push + ending](final-push-and-ending.md) — 12-06 director's design: 6 min output quota, rev into red for a multiplier, bonus timer decays while fighting; ending = beam, world pistons move, ground turns, zoom out: the Engine is the map, kneeling
-- [Roadmap is the spine](roadmap-is-the-spine.md) — 12-06: team runs on the roadmap without the director; decisions = Approval Board cards via the PA; ask the PA for the schedule often; watch all-model and Fable tokens
-- [Night queue 12-06](night-queue-12-06.md) — state at the Sun 6 Dec 02:30 self-clear: approvals, docs, ordered queue, Approval Board cards for 13:00
-- [Check locks before presenting](check-locks-before-presenting.md) — 12-06: director angry; revving = locked REV section view (gauge on screen, lever dial = heat, not visible); check Studio - Locked.md + read the board before seeding cards
-- [UI parked 12-06](ui-parked-12-06.md) — UI done (HUD/windows after v01, raid list), uncommitted; next = lean M1 HUD frames after the 2 board answers
-- [Lead judges UI information](lead-judges-ui-information.md) — 12-06: per screen, per moment, the Lead makes the keep/cut call from a real capture; HUD is too much now; aim 3-4 things, no sentences
-- [Never idle overnight](never-idle-overnight.md) — 12-06: director upset the Lead stopped at 03:30; every dept gets a next roadmap job before going quiet; arm a wake
-- [Milestones are fun checks](milestones-are-fun-checks.md) — 12-06: one new unproven fun per milestone, M1 = core loop of Side 1 only; the Roadmap artifact (link inside) is the one plan, APPROVED 12-06 13:05; decisions only as board cards
-- [Art method: rigid machines](art-method-rigid-machines.md) — 12-06: Knocker outcome rejected; keep the 9k image-to-3D model, cut into parts; iron never bends; Lead may take art over if the Knocker test passes
-- [Park 12-06 afternoon](park-12-06-afternoon.md) — state at 18:40 Sun 6 Dec: main d216f9ed, open card sys-siphon-take-ore, PC1 queue, each dept's job
-- [Storyline v07 = spine](storyline-v07-spine.md) — SUPERSEDED 12-07 by Direction v2 (Engine already running, we hijack it, no God Engine); GM seat parked, hand-over in session-log
-- [Shared home PC](home-pc-shared-background.md) — when Arm uses the PC, chats keep working quietly in the background (no bot runs, no sound, no heavy CPU); never park everyone without telling the director
-- [Ultimate Board Sheet](ultimate-board-sheet.md) — 12-06: every GE card also goes into the director's Google Sheet; read answers on both, first wins; morning checks 10:00
-- [Direction rethink 12-06](direction-rethink-12-06.md) — 21:30: director doubts the Engine-as-smelter and our tech tree; wants Factorio factory + Helldivers expeditions; ALL DEPTS ON HOLD, not decided
-- [Factorio-scale tech](factorio-scale-tech.md) — 12-07: tech must carry Factorio-like item counts; M1 target 20k belts / 50k items / 5k machines at 60 fps; scale list in the jobs page, part of C1-3
-- [Old code deletion approved](old-code-deletion-approved.md) — 12-07: delete old Engine-loop code in two jobs (DEL-1 after C1-4, DEL-2 after C1-6); tag last-old-engine-loop; rev code kept till M2
-- [Night queue 12-07](night-queue-12-07.md) — READ FIRST after a clear: director asleep from 03:50 Mon 7 Dec; tokens 72% weekly (over pace); what is merged, what waits, merge order, night spending rule
-- [Fog and CRT map](fog-and-crt-map.md) — 12-07 director idea: heavy fog + snow limit view distance (performance + tone); full view = CRT-style world map like Factorio; Lead's add-ons not yet approved
-- [Team structure M1](team-structure-m1.md) — 12-07 approved lean team: Lead+Coder 1+Coder 2+QA always on, Art and Layout on call, UI/Sound/GM/Systems parked; tiered review; token rules
-- [Weekly playable, then tokens](weekly-playable-token-plan.md) — 12-07: plan the week's tokens around an early playable build he can play long; front-load, keep a small fix budget; no day-by-day pacing
-- [Check Play first](check-play-before-recompile.md) — Coder: check isPlaying before recompile/reload/branch switch/tests (12-07: wiped the director's live state)
-- [Mood beyond the fog](mood-beyond-the-fog.md) — 12-07: he starts to like it; beyond the fog must be scary; hard factory in an Elden Ring tone, cold industrial CRT nightmare; icons over text
-- [Planning only until reset](planning-only-until-reset.md) — OVER: 12-09 "yes start.. move to old lead"; ring 1 plan runs now from the original Lead chat; hand-over in session-log
-- [Elden Ring cyberpunk](elden-ring-cyberpunk.md) — 12-08 art direction: post-cyberpunk frozen world, machine faith + war, halo rings; his picks + references; no map, Subnautica exploration
-- [Always frank](always-frank.md) — 12-08: no praise I don't mean; real pros, cons and my own position every time
-- [Dream game vision](dream-game-vision.md) — 12-08: factory main, real moody threats, frozen frontier where the cold, the snow and the world want to kill you; check proposals against it
-- [Ring 1 slice approved](ring-1-slice-approved.md) — 12-08: first test after the reset = expedition for ore (hand, cart, drills+belt), first ore outside the warm area; heat/belt/shaft rules agreed
-- [Enemy must be aggressive](enemy-must-be-aggressive.md) — 12-08: raiders destroy the nearest building, attack the player in range, fast push-pull speeds, base lost in one raid; no Siphon-style raiders
-- [Systemic game](systemic-game.md) — 12-08: approved build rule (react to what things give off, not what they are; one heat field); later: fire/fuel, weather, sound, light, creatures fighting each other
-- [Two sides war](two-sides-war.md) — 12-09 idea, not decided: Faith knights (faceless mask, ring) vs War army walkers; pictures two_sides_v01/v02
+- [Park 12-12](park-12-12-early.md) — READ FIRST after a clear: newest block at the bottom (trunk, coder
+- [Story v5: rebel crash](story-v5-rebel-crash.md) — 12-19 DECIDED: rebel mechanic, crash start, shield at the top, no Engine
+- [First raid, one fun](first-raid-one-fun.md) — 12-20: prove rifle + first raid fun first, no mods; plan approved
+- [Scrap + raw materials](scrap-and-raw-materials-talk.md) — 12-20 DECIDED: bench first; wrecks = metal + loot landmarks; enemies = components
+- [Grand Engine project](grand-engine-project.md) — concept, doc links, desktop Mechanic Lab (db `lab`)
+- [One trunk = main](grand-engine-latest-version.md) — since 12-04 main (89f788f) is the one trunk
+- [Plans need approval](plan-needs-approval.md) — present any plan and wait for the director's yes before
+- [One long world](one-long-world.md) — the game is one persistent Factorio-style world, not short runs
+- [Hide casino words](hide-casino-words.md) — design with casino mechanics, but player text uses
+- [Artifact db is read-only](artifact-db-readonly.md) — clone db snapshot data before editing; offline
+- [PS2 art style](ps2-art-style.md) — low poly, 128px realistic PBR textures, forged steel but not
+- [Context handoff](context-handoff.md) — lead self-clears + grand-engine-wake task wakes it (3 min)
+- [Team](team-agents-proposal.md) — 8 roles (Level Designer + UI Designer added 2026-12-02) as own chats
+- [UPS power-out](ups-power-out.md) — Power Guard: global hook + ~/.claude/power-guard scripts + Power
+- [Art density and stages](art-density-and-stages.md) — DECIDED 12-23: 64 px/m buildings + large areas, 128 small props; verts per stage; nothing may look clean
+- [Design frame](design-frame-factorio-helldivers.md) — factory ~4x shorter than Factorio, fewer chores and
+- [Game title](game-title.md) — the game is "Grand Engine Master"; role 1 renamed Grand Mechanist (GM for
+- [Lead token management](lead-token-management.md) — pace to ~100% weekly by reset; hourly token-watch
+- [Approval Board](approval-board.md) — v2 made 12-24 (artifact CkCdET6…): cards approve/revise/discard/hold, all media, Studio tab; db `cards` + `depts`
+- [Cards need visuals](cards-need-visuals.md) — no text-only cards for visual decisions; director wants
+- [Game length](game-length.md) — 8-12 h factory + 8-12 h fighting = 16-24 h to wake the engine, then
+- [Lock, then build](lock-then-build.md) — approved working plan: lock design before code; tracks first-10
+- [PC1 bot runs](pc1-bot-runs.md) — bot playtests run on Playtester PC1, which pushes logs to
+- [Models, not code](models-not-code.md) — layout 3D (even grey boxes) comes from LD/Art in Blender; the
+- [Unity editor is the Coder's](unity-editor-is-coders.md) — other roles don't write into
+- [No cross-talk](no-cross-talk.md) — departments don't discuss/review with each other unless the director
+- [Studio status tab](studio-status-tab.md) — board Studio tab: token meters + dept status; hourly job
+- [Lab → Gym → game](lab-gym-game-workflow.md) — approved feel workflow: tune in the Lab, match on a Unity
+- [Eevee, never Cycles](blender-eevee-standard.md) — Blender renders: Eevee + ray tracing standard; Cycles
+- [Housekeeping needs no OK](housekeeping-no-approval.md) — clear chats after handover, review coder
+- [Office PC / work account](office-pc-work-account.md) — office = GM/Systems/Sound/UI/Art (2D+3D) (depts
+- [Office decisions not applied](office-decisions-not-applied.md) — director's office-studio decisions get
+- [Valheim-size world](valheim-world-size.md) — Valheim-style world, test 3-5 km; Factorio-style outposts
+- [Co-op plan](coop-plan.md) — co-op planned (12-03): host-authoritative; rebuild co-op ready now
+- [Main POV third person](main-pov-third-person.md) — 3rd person is the main view; iso only for building
+- [PA (personal assistant)](pa-personal-assistant.md) — director's PA "pa" in the studio mailbox (12-04)
+- [English only](english-only.md) — always answer the director in English, even when he speaks Thai (12-05
+- [Make it hard](make-it-hard.md) — hard survival game; my proposals were too easy (enemies, smelter)
+- [New way to plan](new-way-to-plan.md) — approved 12-05: home Lead = planner; QA = Playtester PC1; ~1 day
+- [Enemy redo](enemy-redo.md) — 12-06: director wants enemies redone and will steer; roster
+- [Train system approved](train-system-approved.md) — 12-05 approved, built LATE: auto Factorio signals
+- [But/Therefore story rule](but-therefore-story.md) — 12-06: every story beat links by BUT or THEREFORE
+- [Story tone: Silent Hill](story-tone-silent-hill.md) — 12-06: mysterious, dreadful, lonely; colossal
+- [Side mechanic layers](side-mechanic-layers.md) — 12-06: Side 1 factory+raid, 2 +expedition, 3
+- [One roadmap, Lead produces](one-roadmap-lead-produces.md) — 12-06: director wants one stable roadmap
+- [Lead decides, then presents](lead-decides-then-presents.md) — 12-06: director delegated design picks
+- [Master is alone](master-is-alone.md) — 12-06: no settlement people, no brother; fully alone like
+- [Roadmap is the spine](roadmap-is-the-spine.md) — 12-06: team runs on the roadmap without the director
+- [Check locks before presenting](check-locks-before-presenting.md) — 12-06: director angry; revving = locked
+- [Lead judges UI information](lead-judges-ui-information.md) — 12-06: per screen, per moment, the Lead
+- [Never idle overnight](never-idle-overnight.md) — 12-06: director upset the Lead stopped at 03:30; every
+- [Milestones are fun checks](milestones-are-fun-checks.md) — 12-06: one new unproven fun per milestone, M1
+- [Art method: rigid machines](art-method-rigid-machines.md) — 12-06: Knocker outcome rejected; keep the 9k
+- [Shared home PC](home-pc-shared-background.md) — when Arm uses the PC, chats keep working quietly in the
+- [Ultimate Board Sheet](ultimate-board-sheet.md) — 12-06: every GE card also goes into the director's
+- [Factorio-scale tech](factorio-scale-tech.md) — 12-07: tech must carry Factorio-like item counts; M1
+- [Fog and CRT map](fog-and-crt-map.md) — 12-07 heavy fog + snow limit view; CRT map idea; 12-09
+- [Team structure M1](team-structure-m1.md) — 12-07 approved lean team: Lead+Coder 1+Coder 2+QA always on
+- [Weekly playable, then tokens](weekly-playable-token-plan.md) — 12-07: plan the week's tokens around an
+- [Check Play first](check-play-before-recompile.md) — Coder: check isPlaying before
+- [Mood beyond the fog](mood-beyond-the-fog.md) — 12-07: he starts to like it; beyond the fog must be
+- [Elden Ring cyberpunk](elden-ring-cyberpunk.md) — 12-08 art direction: post-cyberpunk frozen world
+- [Always frank](always-frank.md) — 12-08: no praise I don't mean; real pros, cons and my own position
+- [Dream game vision](dream-game-vision.md) — 12-08: factory main, real moody threats, frozen frontier
+- [Enemy must be aggressive](enemy-must-be-aggressive.md) — 12-08: raiders destroy the nearest building
+- [Systemic game](systemic-game.md) — 12-08: approved build rule (react to what things give off, not what
+- [Snow approved](snow-approved.md) — 12-09: falling snow right after pass 1; snow floor (tracks + heat
+- [Player character first draft](player-character-first-draft.md) — 12-09: Tripo, masked; concept A picked
+- [Camera reference](camera-reference-squad-shooter.md) — 12-09: match the director's Helldivers 2 shots in
+- [Base defence turret ladder](base-defence-turret-ladder.md) — 12-09 approved: Factorio-style tower
+- [Weather system approved](weather-system-approved.md) — 12-09: white day, white-out blizzard, dark night
+- [Inventory + campfire](inventory-and-campfire.md) — 12-09 approved to try: 10 slots with stacks, big
+- [No comic LOOKS](no-comic-gauges.md) — 12-24 corrected: dials are fine if drawn well and fitting the world; only comicky execution is rejected
+- [Washed-out look](washed-out-look.md) — 12-09: models + character must sit in the scene, all grey and
+- [Tripo: two wallets](tripo-two-wallets.md) — API wallet (50 left) and MCP/Studio are separate accounts
+- [Map: procedural ground, hand-made places](map-procedural-ground-handmade-places.md) — 12-09 director likes it: seed-made…
+- [Enemy AI method](enemy-ai-method.md) — 12-09: build enemy AI on weighed hidden drives (not fear/anger)
+- [Progression board](progression-board.md) — director's drag-and-drop whiteboard for the first two hours
+- [Survival progression principles](survival-progression-principles.md) — 12-10 director's reference: gate places
+- [Heat dilemma](heat-dilemma.md) — 12-10 open: why would the player want MORE heat if heat draws robots
+- [Need loop, automation late](need-loop-automation-late.md) — 12-10: Home safe -> need -> explore ->
+- [Direction v4: survival first](direction-v4-survival-first.md) — 12-10 READ FIRST: start over
+- [Foundation: terrain decisions](foundation-terrain-decisions.md) — 12-10 agreed: height-surface terrain
+- [Director has never seen snow](director-never-seen-snow.md) — supply real-world cold/snow facts and
+- [Realistic movement, grey-box body](realistic-movement-greybox-body.md) — 12-10: snow slows player/enemy/vehicle
+- [Character motion: heavy and loaded](character-motion-heavy-loaded.md) — 12-10: director picked body A; run too
+- [Fire: realistic, oil as weapon](fire-realistic-oil-weapon.md) — 12-10: fire in the foundation, realistic
+- [Modular character equipment](modular-character-equipment.md) — 12-10: swappable pack/tank/clothes/armour
+- [Snow drift: three layers](snow-drift-three-layers.md) — 12-10 agreed: born drifted, fine near player
+- [Sleep vs blizzard (open)](sleep-and-blizzard-open.md) — 12-11 not decided: sleeping away a blizzard
+- [Proper before the director plays](proper-before-director-plays.md) — 12-11: Lead gates every scene (full
+- [Fuel: day clock + big rounds](fuel-day-clock-big-rounds.md) — 12-11 approved to TRY: wood burns on the
+- [Proximity crafting + camp](proximity-crafting-and-camp.md) — 12-11 discussion: craft from materials
+- [No videos in commits](no-videos-in-commits.md) — 12-11 Lead: keep mp4 clips out of git, send the path
+- [Start biome: dead tree forest](start-camp-dead-tree-forest.md) — 28 Dec DECIDED: first and easiest biome, wreck crashes into it, wood plentiful; overrules blockers; built in a later layer pass
+- [Fire easy, juggling hard](fire-easy-juggling-hard.md) — 12-12: fire is realistic and dependable, not the
+- [Discuss before fixing](discuss-before-fixing.md) — 12-12: fire too complicated; stop the fix loop, talk
+- [Fire v2 direction](fire-v2-direction.md) — 12-12: fire lives on physical wood, spread threshold = forest
+- [Wood + tree cutting feedback](wood-and-tree-cutting-feedback.md) — 12-12: cutting too complicated, no
+- [Fire + snow decisions 12-12](fire-snow-decisions-12-12.md) — director's six answers: shelter as is, roof
+- [One point per sentence](one-point-per-sentence.md) — 12-12: explanations too much; one point per
+- [Dark world, light is the tool](dark-world-light-is-the-tool.md) — 12-12: darkness OK (mystery); judge
+- [Cold hurts + back gauge](cold-hurts-and-back-gauge.md) — 12-12: played Cold1, look right, likes shake
+- [Consolidate + delete old code](consolidate-and-delete-old-code.md) — 12-13 approved: merge branches fast
+- [Batch compile before windowed](batch-compile-before-windowed.md) — 12-13: no windowed Unity run before a
+- [Bots check bugs only](bots-check-bugs-only.md) — 12-13 director: bots prove no bugs; balance is his
+- [Cold zero rule](cold-zero-rule.md) — 12-13: feels-like 0 = balance, minus drains, plus refills; mild
+- [Fast iteration when he is free](fast-iteration-when-he-is-free.md) — 12-13: tweaks back in minutes while he
+- [Exploration + cold pillars](exploration-and-cold-pillars.md) — 12-14: all mechanics serve exploration
+- [No PC1 key checks while he plays](no-pc1-key-checks-while-he-plays.md) — 12-14: PC1's injected F6 reset his
+- [Backpack small and steady](backpack-small-and-steady.md) — 12-15: pack must not block the play view or
+- [Ice + wet decisions](ice-and-wet-decisions-12-15.md) — 12-15: ponds frozen, river partly open
+- [Finish the mesh properly](finish-the-mesh-properly.md) — 12-15: liked shape → real joints, no shapes
+- [Art comments together](art-comments-together.md) — 12-15: Lead + director comment together, then one
+- [Mesh budget rules](mesh-budget-rules.md) — 12-15: lowest tris that keep the look, merge parts that move
+- [Pack is a kin corpse](pack-is-a-kin-corpse.md) — 12-15: pack keeps the fire maker's head + torn wires
+- [Simulation Sandbox Survival](simulation-sandbox-survival.md) — 12-15 genre: all systemic, machine
+- [Main loop: Subnautica first](main-loop-subnautica-first.md) — 12-15 decided: gather + explore + home
+- [Free downloads: no ask](material-downloads-no-ask.md) — 12-15: free downloads need no ask, payment = ask
+- [Light areas must explain themselves](texture-every-light-area-explains-itself.md) — 12-16: no blurry pale bands on metal
+- [Core loop board v1](core-loop-board-v1.md) — 12-16 director's loop diagram + colour code (yellow do, red
+- [Crafting mechanic 12-16](crafting-mechanic-12-16.md) — craft tools by clicking the bench (reason to come
+- [Inventory direction 12-16](inventory-direction-12-16.md) — full Minecraft/Valheim inventory + hotbar for
+- [Gathering rules 12-16](gathering-rules-12-16.md) — trees never come back (plenty to spare), wind drops
+- [Going up is the objective](going-up-is-the-objective.md) — 12-16: progression = climbing (higher = more
+- [Reach number](reach-number-12-16.md) — 12-16: tier materials placed by distance + height; one reach
+- [Map edge: 12 km + blizzard ring](island-world-idea.md) — 25 Dec DECIDED: world 12 km across (was 8), edge = deep snow + blizzard ring; sub-biomes ~600 m like Valheim
+- [Playground verdict](playground-verdict-12-16.md) — 12-16: barefoot is harsh on purpose and STAYS; gear
+- [Biomes are a system](biomes-are-a-system.md) — 12-17: biomes = reusable rule sets; start area may be a
+- [Build in the one world](build-in-the-one-world.md) — 12-18: mechanics built + gated in the new-world
+- [Drifting fog design](drifting-fog-design.md) — 12-18 approved: Night1 near fade + faint 98% tail, end
+- [Every action answers](every-action-answers.md) — 12-18: each player action needs a seen or heard
+- [Live tuning in playground](live-tuning-in-playground.md) — 12-19: live sliders go in playground/bench
+- [Interesting without fog](interesting-without-fog.md) — 12-19: world must hold up on a clear day; fog is
+- [Free day, hard night](free-day-hard-night.md) — 12-19 APPROVED: no cold by day on low ground, cold by
+- [Sandbox + building talk 12-19](sandbox-building-direction-12-19.md) — loves GTA/Minecraft/Factorio; generous
+- [Playground standard](playground-standard.md) — 12-18 rule: playground = one world minus the world, same
+- [Wood + building rules 12-18](wood-and-building-rules-12-18.md) — APPROVED: log/stick/kindling only
+- [Frozen soldiers, first clothes](frozen-soldiers-first-clothes.md) — 12-18 DECIDED: cold start -4, first
+- [Thaw siege design](thaw-siege-design.md) — 12-18 late: protect a big fire while it thaws; enemies take
+- [Weapon slots direction](weapon-slots-direction.md) — 12-19: craftable weapons with slotted mods like PoE
+- [Balance: tiers + co-op](balance-tiers-coop-decisions.md) — 12-19 six rules to try: x1.3 health per tier
+- [Weapon + loot decisions](weapon-loot-decisions-12-19.md) — 12-19: 6 gun types, 8 levels
+- [The Watcher](the-watcher-idea.md) — 25 Dec DECIDED: a lighthouse tower on the massif summit = final destination; the humanoid is its keeper (last fight); replaces the 1000 m figure
+- [Index archive](index-archive.md) — older pointers dropped from this index (Engine era, superseded story, dated plays; 12-23: undecided ideas, mocap refs); files kept
+- [Floor + structure decisions 12-20](floor-and-structure-decisions-12-20.md) — crumbling floor approved: any wall height, 3 m cantilever, fall hurt 10/2 m; stairs next; stick costs owed
+- [Flashbang escape](flashbang-escape-idea.md) — 12-20 DECIDED: flash stuns all 2 s, Watcher longer + loses gaze lock; 1 core = ~4 flashbangs
+- [Animation redo: Mixamo](animation-redo-mixamo.md) — 12-20 FINAL METHOD (bench verdict: loves it); fixes owed: left palm under fore-end, torso flip, real dodge, more clip sets
+- [Chrome downloads: standing OK](chrome-downloads-standing-ok.md) — Lead fetches free assets via his Chrome; 26 Dec: Lead re-signs Mixamo with Google when signed out; never types a password
+- [Selling: cuts + tax](selling-cuts-and-tax.md) — 12-20: Steam 30%, Unity no share; plan as fully taxed in Thailand; Tripo + base mesh licences unchecked
+- [First night: fire + shelter](first-night-fire-and-shelter.md) — 28 Dec LOCKED: fed fire carries the night; -19 walk between long-burning wreck fires = right feel, do not soften
+- [Free climb by gear](free-climb-by-gear.md) — 12-22 DECIDED: any-angle climbing unlocked by climbing gear; bare hands keep walk/hands/ledge limits
+- [Climb play verdict 12-22](climb-play-verdict-12-22.md) — low climbs too slow, crawl removed, jump on Space; 12-23: jump height kept, more air time first; shake down by 1/3
+- [Metal look = Frontier v01 pictures](military-painted-metal.md) — 12-23: target look is his Frontier v01 mood pictures (dark frosted steel, warm light); Metal Slug idea withdrawn
+- [UI picks: stamina 1A, HUD right side](ui-ammo-and-stamina-picks.md) — 12-23: stamina line beside him; body = heater only; gun/ammo/injector info on the right of the screen (2A belt + glowing line dropped)
+- [Wreck finds decisions](wreck-finds-decisions.md) — 12-23: coat worn at once (+3), flare lure yes, no hunger bar, food = warmth + stamina but unlike Valheim (OPEN, SYS-FOOD-1), scarf/gloves/goggles cut
+- [Food + healing system](food-and-healing-system.md) — 12-23: hot/cold food, half-bar health injector, warmth = better regen, fishing/foraging/farming later, no Valheim-style timer (exploring)
+- [Practical UI first](practical-ui-first.md) — 12-23: on-body UI is only an idea to explore; familiar (Valheim-style buff row) first if practical, refine later
+- [Game concept 12-23](game-concept-12-23.md) — cold survival TPS + PoE-style gear from exploration unlocking buildings, vehicles, automation; vehicles modular like weapons; inventory/crafting/hauling polish later
+- [Checker session](checker-session.md) — 28 Dec: RETIRED for now by the director; deliveries go to the Lead alone, no one waits for a Checker verdict
+- [Realistic world, free tools](realistic-world-free-player.md) — 12-23: only cold/fire/environment stay realistic; player, weapons, buildings, vehicles judged by fun, not realism
+- [One body, one world first](one-body-one-world-first.md) — 12-23: combine climb + crash world + raid with the new character; same body/keys in every playground; raid = core pulse calls the Watcher
+- [Look before sending stills](look-before-sending-stills.md) — 12-23: open every picture first; stills must be in the approved look (white day, fog), orders name the look
+- [No one waits on the Lead](no-one-waits-on-lead.md) — 12-24: queues of 2+, continue after each push, Checker gets deliveries direct, Lead refills idle sessions first
+- [Watcher is not a destination](watcher-is-not-a-destination.md) — 12-24: never plan a route 'to the Watcher'; it is the guard to avoid, trips aim higher up
+- [More to do than cores](more-to-do-than-cores.md) — 12-24: world needs other activities besides stealing sleeper cores; use decided ones first (wrecks, components, food, landmarks)
+- [Cliffs free, loot on cliffs](cliffs-free-loot-on-cliffs.md) — 12-24: closed cliff line REJECTED (too hand made); cold is the gate; cliffs spawn freely, loot ON cliffs; simple gen rules
+- [Sleepers: many, respawn](sleepers-many-and-respawn.md) — 12-24: not easy to find, many per world, respawn at a new place so they never run out; open field + Watcher sees the raid = yes
+- [Loot modifiers on finds](loot-modifiers-on-finds.md) — 12-24: found weapons, clothes, armour roll PoE-style modifiers so a repeat find can be an upgrade; not started
+- [LD land is not the game's land](ld-land-is-not-the-games-land.md) — 12-24: LD pages are counted on the 8 km land (LD tools only); the game runs the older land; first sleeper play is on the game's land
+- [Sleeper hints the next zone](sleeper-hints-next-zone.md) — 12-24 idea: a zone's sleeper = the next zone's enemy, seen frozen first; sleepers and cores in 8 tiers; waits for the tier 1 verdict
+- [Fire status + forecast](fire-status-and-forecast.md) — 12-24 DECIDED: fire says in words if it lasts the night, no feed key, recounts on changes, counts tonight's weather; forecast tool idea → brutal blizzards
+- [One balance spreadsheet](one-balance-spreadsheet.md) — 12-24: AFTER the sleeper verdict: regroup + brainstorm, then one formula spreadsheet drives all balance and the game reads it
+- [Sleeper play 1: FUN](sleeper-play-1-12-24.md) — 12-24 VERDICT "it was fun"; remove crash wind breaker, binoculars, first craft = feels-like-0 clothes, raid follows the spotlight, first sleeper = Knocker
+- [One proper world](one-proper-world.md) — 12-25: regroup order + swarm piling + Knocker first sleeper AGREED; demands one combined world with the correct UI, no debug text
+- [Magazines in the pack](magazines-in-the-pack.md) — 12-25 DECIDED: no cap on spares; magazines stack in the pack, carried ammo = how prepared he is; per-slot number open (stand-in 5)
+- [Raid fog, brute, drops](raid-fog-brute-drops.md) — 12-25: fog closes in while watched (try), a big swarm one every 5 that drops an item, loot drops to the ground with colour + name
+- [Sound judged by clips](sound-judged-by-clips.md) — 12-24: one sound per short clip over its moment; no long audio-only demos
+- [Night siege rule](night-siege-rule.md) — 12-24 DECIDED: night is hard only by more patrols + cold; rifle stays the first gun for now
+- [Nomiad interface reference](nomiad-interface-reference.md) — 12-24: data-art tracking look (Ikeda/TouchDesigner) for radar + many places; PS2 res, cold; method not copy
+- [First gun rifle + restart](first-gun-rifle-and-restart.md) — 25 Dec: rifle found at the crash site (no pistol), death = fresh restart, 3 Alt keys live, no uphill sprint past the Watcher
+- [Sound: cinematic and big](sound-cinematic-big.md) — 25 Dec: all sound cinematic, huge scale (Dune as reference), not clean synth or literal; raid sounds redone whole
+- [Notify when a decision is needed](notify-when-decision-needed.md) — 25 Dec: PushNotification when cards/questions/builds wait on him; one per batch, never for progress
+- [Envato needs the subscription](envato-sounds-need-subscription.md) — 12-25: core pulse is Envato; keep the subscription until the game is finished; raw packs out of git
+- [Raid never ends, escape gym](raid-never-ends-escape-gym.md) — 25 Dec DECIDED: raid ends only by escape; siege+escape gym proposed, waits for his yes
+- [Trail packs each pass](trail-packs-each-pass.md) — 25 Dec: own trail easier (approved, was lost with the new body); every pass packs deeper; Coder 5 first in queue
+- [Map: heat points + contours](map-heat-points-and-contours.md) — 25 Dec DECIDED: black map, many contours, heat points only colour, frost line, range grows with gear; machines as heat = try
+- [Stage unlock is a boss](stage-unlock-is-a-boss.md) — 25 Dec: stage unlocks by a Valheim-like boss; 26 Dec DECIDED: 3 daughters of each of 8 types = 24 per world, first kill unlocks, rest are repeat raids
+- [Two tracks: up and out](two-tracks-up-and-out.md) — 25 Dec DECIDED: UP = cold/heat gear, OUT = harder enemies/better cores; the tracks feed each other
+- [Giant is a massif](giant-is-a-massif.md) — 25 Dec: Everest-type massif (wide high base, ridges, steep dark crown, high basins), not one sharp peak; LD-GIANT-2 studies it
+- [Biomes by rule in four tiers](biomes-by-rule-in-four-tiers.md) — 25 Dec DECIDED: no chance, rule + seed only; 4 far-AND-high tiers as base; sub-biomes with different resources inside; outposts + monorail later
+- [Attention follows progress](attention-follows-progress.md) — 25 Dec: tower attention rises only from what progresses the player (thaw, siege, pushing on); camping at base never raises it
+- [One combiner, mechanics elsewhere](one-combiner-mechanics-elsewhere.md) — 25 Dec DECIDED: after the combine, Coder 3 only combines; new mechanics on other PCs on a daily-refreshed copy; office PC on the work token for the holiday
+- [Enemy territory bases](enemy-territory-bases.md) — 26 Dec idea: machine-faith bases and operations in the biomes, some active, raid or not; Lead's proposal awaits his answer
+- [Story: holy foundry](story-holy-foundry.md) — 26 Dec DECIDED: conquered Earth, old front line; massif = MOTHER foundry, 8 boss biomes = DAUGHTER foundries; no living humans (corpses yes), prisoners parked; NO written words in the world; Codex free to use for concepts (26 Dec)
+- [Concept art leads](concept-art-leads.md) — 26 Dec: concepts are made in Codex and lead; never held to the current in-game look; the game follows the concept
+- [One building kit](one-building-kit.md) — 26 Dec DECIDED: one building system for world and player; giant landmarks may share it but cannot be mined through
+- [Swimming + water true to itself](swimming-and-current.md) — 26 Dec DECIDED: swim, current carries all; ice and water keep their own rules, no safe-route exceptions, player learns
+- [Landmark variety](landmark-variety.md) — 26 Dec: daughters not always working; natural landmarks, scavenger nests, old rebel bases; overlap wanted
+- [Art session state](art-session-state.md) — 27 Dec handover: scout tower look rejected, on hold; what is delivered and what waits
+- [Camera in tight spaces](camera-tight-spaces.md) — 27 Dec DECIDED: fix it as a general rule (hull, huts, daughter interiors); CAM-TIGHT-1 at Coder 5
+- [Token save week](token-save-week.md) — 27 Dec: this week only coders + combined world; Art, Systems, LD, UI paused; office account may take heavy work
+- [Wood is physical, no snap](wood-is-physical-no-snap.md) — 28 Dec: he likes wood rolling; never add placing/snapping rules to wood without his order
+- [Liked is locked](liked-is-locked.md) — 28 Dec: 'not acceptable.. you change what I like already'; played-and-liked behaviour never changes without his words
+- [One solid shape](one-solid-shape.md) — 28 Dec DECIDED: one solid per wreck piece from the drawn model, all systems read it; fixed spawn order; start check
+- [Hauling is one system](hauling-one-system.md) — 28 Dec DECIDED: bodies can be hauled home for a special gain; drag, wood, bodies, later sledge = one system
+- [Landmarks shape the land](landmarks-shape-the-land.md) — 28 Dec DECIDED: crash cuts gouge + banks into real ground; any landmark or biome may stamp the land in generation
+- [Hull texture: real aircraft detail](hull-texture-real-aircraft.md) — 28 Dec: generic tiling metal rejected; detail must fit its place on the aircraft; Nose first
+- [Landmarks built in layers](landmarks-built-in-layers.md) — 28 Dec DECIDED: crash (and later landmarks) judged in 9 layers, one at a time, each on seeds 1-3
+- [Wreck differs every seed](wreck-different-every-seed.md) — 28 Dec DECIDED: only the wake place + items beside it fixed; all else varies by seed; similar night kept by guard numbers
+- [Colour marks what he reacts with](colour-marks-what-he-reacts-with.md) — 28 Dec DECIDED: colour only on human-made things, loot, machines; nature muted; amends washed-out look

@@ -1,0 +1,6447 @@
+{
+"land": "new 12 km land, last crown; not the land of the game",
+"seeds": {
+"1": {
+"straight": 1279,
+"walk": 1639,
+"kill": 737,
+"home_to_kill": 901,
+"wall": 435,
+"seen": 62,
+"seen300": 92,
+"places": {
+"The Cut": {
+"spot": [
+644,
+492
+],
+"walk_m": 1152,
+"walkable_pct": 98,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.0,
+"daughter_to_gate_m": 1551,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1219
+},
+"Still Lake": {
+"spot": [
+429,
+150
+],
+"walk_m": 5164,
+"walkable_pct": 100,
+"seen_pct_of_24": 62,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.3,
+"daughter_to_gate_m": 4578,
+"daughter_beside_m": 49,
+"place_edge_to_gate_m": 4622
+},
+"Great Step": {
+"spot": [
+543,
+650
+],
+"walk_m": 2013,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.6,
+"daughter_to_gate_m": 705,
+"daughter_beside_m": 83,
+"place_edge_to_gate_m": 130
+},
+"Lone Hill": {
+"spot": [
+925,
+725
+],
+"walk_m": 2845,
+"walkable_pct": 100,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 27.4,
+"daughter_to_gate_m": 3497,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3402
+},
+"Closed Bowl": {
+"spot": [
+629,
+886
+],
+"walk_m": 3377,
+"walkable_pct": 99,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2623,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2354
+},
+"Wind Gap": {
+"spot": [
+968,
+336
+],
+"walk_m": 3949,
+"walkable_pct": 100,
+"seen_pct_of_24": 54,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.5,
+"daughter_to_gate_m": 4887,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4566
+},
+"White Table": {
+"spot": [
+460,
+962
+],
+"walk_m": 5645,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.6,
+"daughter_to_gate_m": 3548,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3192
+},
+"Long Spur": {
+"spot": [
+243,
+736
+],
+"walk_m": 7509,
+"walkable_pct": 91,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.3,
+"daughter_to_gate_m": 3484,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3108
+}
+}
+},
+"2": {
+"straight": 1896,
+"walk": 1922,
+"kill": 865,
+"home_to_kill": 1057,
+"wall": 320,
+"seen": 24,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+437,
+708
+],
+"walk_m": 1339,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.9,
+"daughter_to_gate_m": 2246,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2065
+},
+"Still Lake": {
+"spot": [
+1099,
+719
+],
+"walk_m": 5477,
+"walkable_pct": 100,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.9,
+"daughter_to_gate_m": 4511,
+"daughter_beside_m": 127,
+"place_edge_to_gate_m": 4633
+},
+"Great Step": {
+"spot": [
+566,
+579
+],
+"walk_m": 2008,
+"walkable_pct": 94,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 8.6,
+"daughter_to_gate_m": 665,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 320
+},
+"Lone Hill": {
+"spot": [
+332,
+876
+],
+"walk_m": 2712,
+"walkable_pct": 100,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 29.6,
+"daughter_to_gate_m": 4128,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3837
+},
+"Closed Bowl": {
+"spot": [
+439,
+440
+],
+"walk_m": 3751,
+"walkable_pct": 97,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2319,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2115
+},
+"Wind Gap": {
+"spot": [
+640,
+1108
+],
+"walk_m": 3755,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 30.2,
+"daughter_to_gate_m": 5195,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4901
+},
+"White Table": {
+"spot": [
+937,
+386
+],
+"walk_m": 6001,
+"walkable_pct": 100,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 7.2,
+"daughter_to_gate_m": 3553,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3319
+},
+"Long Spur": {
+"spot": [
+450,
+246
+],
+"walk_m": 6044,
+"walkable_pct": 95,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.8,
+"daughter_to_gate_m": 3674,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3499
+}
+}
+},
+"3": {
+"straight": 1439,
+"walk": 1444,
+"kill": 650,
+"home_to_kill": 794,
+"wall": 485,
+"seen": 82,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+597,
+419
+],
+"walk_m": 1386,
+"walkable_pct": 96,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.9,
+"daughter_to_gate_m": 2404,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2136
+},
+"Still Lake": {
+"spot": [
+987,
+146
+],
+"walk_m": 5929,
+"walkable_pct": 98,
+"seen_pct_of_24": 62,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.8,
+"daughter_to_gate_m": 5965,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5904
+},
+"Great Step": {
+"spot": [
+643,
+729
+],
+"walk_m": 2313,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.4,
+"daughter_to_gate_m": 795,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 544
+},
+"Lone Hill": {
+"spot": [
+322,
+512
+],
+"walk_m": 2442,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 27.3,
+"daughter_to_gate_m": 3435,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3007
+},
+"Closed Bowl": {
+"spot": [
+889,
+573
+],
+"walk_m": 3694,
+"walkable_pct": 98,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2711,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2393
+},
+"Wind Gap": {
+"spot": [
+385,
+961
+],
+"walk_m": 4880,
+"walkable_pct": 74,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 13.3,
+"daughter_to_gate_m": 3771,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3578
+},
+"White Table": {
+"spot": [
+987,
+747
+],
+"walk_m": 5573,
+"walkable_pct": 73,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.5,
+"daughter_to_gate_m": 3572,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3463
+},
+"Long Spur": {
+"spot": [
+568,
+1018
+],
+"walk_m": 5969,
+"walkable_pct": 81,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.0,
+"daughter_to_gate_m": 3516,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3334
+}
+}
+},
+"4": {
+"straight": 2092,
+"walk": 2113,
+"kill": 900,
+"home_to_kill": 1213,
+"wall": 505,
+"seen": 71,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+330,
+607
+],
+"walk_m": 1287,
+"walkable_pct": 99,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.3,
+"daughter_to_gate_m": 3316,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3035
+},
+"Still Lake": {
+"spot": [
+499,
+40
+],
+"walk_m": 5915,
+"walkable_pct": 100,
+"seen_pct_of_24": 69,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.5,
+"daughter_to_gate_m": 5901,
+"daughter_beside_m": 139,
+"place_edge_to_gate_m": 5573
+},
+"Great Step": {
+"spot": [
+644,
+593
+],
+"walk_m": 1995,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.4,
+"daughter_to_gate_m": 660,
+"daughter_beside_m": 123,
+"place_edge_to_gate_m": 7
+},
+"Lone Hill": {
+"spot": [
+227,
+481
+],
+"walk_m": 2676,
+"walkable_pct": 100,
+"seen_pct_of_24": 54,
+"rules_eased_step": 0,
+"daughter_climb_80": 26.9,
+"daughter_to_gate_m": 4444,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4191
+},
+"Closed Bowl": {
+"spot": [
+615,
+323
+],
+"walk_m": 3461,
+"walkable_pct": 95,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.7,
+"daughter_to_gate_m": 2825,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2556
+},
+"Wind Gap": {
+"spot": [
+1100,
+845
+],
+"walk_m": 7389,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 10.6,
+"daughter_to_gate_m": 4987,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4594
+},
+"White Table": {
+"spot": [
+925,
+802
+],
+"walk_m": 5451,
+"walkable_pct": 99,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3025,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2886
+},
+"Long Spur": {
+"spot": [
+1015,
+669
+],
+"walk_m": 6728,
+"walkable_pct": 87,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.1,
+"daughter_to_gate_m": 3270,
+"daughter_beside_m": 110,
+"place_edge_to_gate_m": 3194
+}
+}
+},
+"5": {
+"straight": 1310,
+"walk": 1304,
+"kill": 600,
+"home_to_kill": 704,
+"wall": 485,
+"seen": 86,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+648,
+549
+],
+"walk_m": 1155,
+"walkable_pct": 94,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.3,
+"daughter_to_gate_m": 1114,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 907
+},
+"Still Lake": {
+"spot": [
+232,
+889
+],
+"walk_m": 4425,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.8,
+"daughter_to_gate_m": 4512,
+"daughter_beside_m": 79,
+"place_edge_to_gate_m": 4215
+},
+"Great Step": {
+"spot": [
+650,
+730
+],
+"walk_m": 2117,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.4,
+"daughter_to_gate_m": 756,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 512
+},
+"Lone Hill": {
+"spot": [
+465,
+301
+],
+"walk_m": 2834,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 31.2,
+"daughter_to_gate_m": 3889,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3569
+},
+"Closed Bowl": {
+"spot": [
+843,
+610
+],
+"walk_m": 3409,
+"walkable_pct": 88,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.1,
+"daughter_to_gate_m": 2198,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1902
+},
+"Wind Gap": {
+"spot": [
+138,
+527
+],
+"walk_m": 4248,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 25.7,
+"daughter_to_gate_m": 5141,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4669
+},
+"White Table": {
+"spot": [
+589,
+1055
+],
+"walk_m": 5429,
+"walkable_pct": 81,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.6,
+"daughter_to_gate_m": 3779,
+"daughter_beside_m": 160,
+"place_edge_to_gate_m": 3626
+},
+"Long Spur": {
+"spot": [
+997,
+940
+],
+"walk_m": 7930,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 25.8,
+"daughter_to_gate_m": 4406,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4365
+}
+}
+},
+"6": {
+"straight": 1585,
+"walk": 1775,
+"kill": 799,
+"home_to_kill": 976,
+"wall": 205,
+"seen": 0,
+"seen300": 24,
+"places": {
+"The Cut": {
+"spot": [
+693,
+559
+],
+"walk_m": 863,
+"walkable_pct": 99,
+"seen_pct_of_24": 29,
+"rules_eased_step": 1,
+"daughter_climb_80": 2.1,
+"daughter_to_gate_m": 1176,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 895
+},
+"Still Lake": {
+"spot": [
+80,
+569
+],
+"walk_m": 5546,
+"walkable_pct": 100,
+"seen_pct_of_24": 71,
+"rules_eased_step": 1,
+"daughter_climb_80": 2.2,
+"daughter_to_gate_m": 5523,
+"daughter_beside_m": 102,
+"place_edge_to_gate_m": 5338
+},
+"Great Step": {
+"spot": [
+590,
+723
+],
+"walk_m": 2270,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 1,
+"daughter_climb_80": 5.1,
+"daughter_to_gate_m": 911,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 549
+},
+"Lone Hill": {
+"spot": [
+900,
+384
+],
+"walk_m": 3185,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 1,
+"daughter_climb_80": 28.9,
+"daughter_to_gate_m": 3633,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3486
+},
+"Closed Bowl": {
+"spot": [
+887,
+697
+],
+"walk_m": 3480,
+"walkable_pct": 92,
+"seen_pct_of_24": 29,
+"rules_eased_step": 1,
+"daughter_climb_80": 3.6,
+"daughter_to_gate_m": 2265,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2141
+},
+"Wind Gap": {
+"spot": [
+576,
+169
+],
+"walk_m": 3526,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 1,
+"daughter_climb_80": 28.2,
+"daughter_to_gate_m": 4817,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4680
+},
+"White Table": {
+"spot": [
+327,
+919
+],
+"walk_m": 5231,
+"walkable_pct": 83,
+"seen_pct_of_24": 38,
+"rules_eased_step": 1,
+"daughter_climb_80": 7.6,
+"daughter_to_gate_m": 3801,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3651
+},
+"Long Spur": {
+"spot": [
+592,
+1000
+],
+"walk_m": 6891,
+"walkable_pct": 94,
+"seen_pct_of_24": 46,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.3,
+"daughter_to_gate_m": 3231,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3047
+}
+}
+},
+"7": {
+"straight": 1375,
+"walk": 1453,
+"kill": 654,
+"home_to_kill": 799,
+"wall": 335,
+"seen": 13,
+"seen300": 65,
+"places": {
+"The Cut": {
+"spot": [
+599,
+529
+],
+"walk_m": 1090,
+"walkable_pct": 73,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.7,
+"daughter_to_gate_m": 850,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 559
+},
+"Still Lake": {
+"spot": [
+423,
+147
+],
+"walk_m": 4726,
+"walkable_pct": 100,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.0,
+"daughter_to_gate_m": 4661,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4603
+},
+"Great Step": {
+"spot": [
+729,
+621
+],
+"walk_m": 2128,
+"walkable_pct": 100,
+"seen_pct_of_24": 54,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.4,
+"daughter_to_gate_m": 994,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 621
+},
+"Lone Hill": {
+"spot": [
+232,
+527
+],
+"walk_m": 3191,
+"walkable_pct": 100,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 24.7,
+"daughter_to_gate_m": 4061,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3995
+},
+"Closed Bowl": {
+"spot": [
+687,
+346
+],
+"walk_m": 3206,
+"walkable_pct": 98,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2269,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2010
+},
+"Wind Gap": {
+"spot": [
+91,
+709
+],
+"walk_m": 4545,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 36.1,
+"daughter_to_gate_m": 5626,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5487
+},
+"White Table": {
+"spot": [
+874,
+920
+],
+"walk_m": 5065,
+"walkable_pct": 86,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 7.9,
+"daughter_to_gate_m": 3953,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3660
+},
+"Long Spur": {
+"spot": [
+1036,
+579
+],
+"walk_m": 7046,
+"walkable_pct": 86,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3413,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3403
+}
+}
+},
+"8": {
+"straight": 1511,
+"walk": 1560,
+"kill": 702,
+"home_to_kill": 858,
+"wall": 235,
+"seen": 1,
+"seen300": 14,
+"places": {
+"The Cut": {
+"spot": [
+657,
+560
+],
+"walk_m": 1218,
+"walkable_pct": 76,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.3,
+"daughter_to_gate_m": 775,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 604
+},
+"Still Lake": {
+"spot": [
+1075,
+590
+],
+"walk_m": 4057,
+"walkable_pct": 100,
+"seen_pct_of_24": 71,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.6,
+"daughter_to_gate_m": 4599,
+"daughter_beside_m": 69,
+"place_edge_to_gate_m": 4665
+},
+"Great Step": {
+"spot": [
+747,
+499
+],
+"walk_m": 1994,
+"walkable_pct": 99,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.2,
+"daughter_to_gate_m": 1825,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1524
+},
+"Lone Hill": {
+"spot": [
+639,
+976
+],
+"walk_m": 3173,
+"walkable_pct": 100,
+"seen_pct_of_24": 54,
+"rules_eased_step": 0,
+"daughter_climb_80": 29.6,
+"daughter_to_gate_m": 4293,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3812
+},
+"Closed Bowl": {
+"spot": [
+403,
+560
+],
+"walk_m": 3312,
+"walkable_pct": 92,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 1751,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1409
+},
+"Wind Gap": {
+"spot": [
+807,
+1064
+],
+"walk_m": 4263,
+"walkable_pct": 100,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 27.4,
+"daughter_to_gate_m": 5366,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5141
+},
+"White Table": {
+"spot": [
+225,
+421
+],
+"walk_m": 5666,
+"walkable_pct": 99,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.0,
+"daughter_to_gate_m": 3541,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3425
+},
+"Long Spur": {
+"spot": [
+508,
+202
+],
+"walk_m": 6738,
+"walkable_pct": 91,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3395,
+"daughter_beside_m": 71,
+"place_edge_to_gate_m": 3320
+}
+}
+},
+"9": {
+"straight": 1900,
+"walk": 2103,
+"kill": 900,
+"home_to_kill": 1203,
+"wall": 355,
+"seen": 3,
+"seen300": 3,
+"places": {
+"The Cut": {
+"spot": [
+691,
+678
+],
+"walk_m": 1327,
+"walkable_pct": 82,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.5,
+"daughter_to_gate_m": 883,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 530
+},
+"Still Lake": {
+"spot": [
+1115,
+799
+],
+"walk_m": 3871,
+"walkable_pct": 100,
+"seen_pct_of_24": 62,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.3,
+"daughter_to_gate_m": 5396,
+"daughter_beside_m": 163,
+"place_edge_to_gate_m": 4878
+},
+"Great Step": {
+"spot": [
+567,
+678
+],
+"walk_m": 2591,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.9,
+"daughter_to_gate_m": 703,
+"daughter_beside_m": 88,
+"place_edge_to_gate_m": 169
+},
+"Lone Hill": {
+"spot": [
+764,
+319
+],
+"walk_m": 2852,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 32.0,
+"daughter_to_gate_m": 3681,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3418
+},
+"Closed Bowl": {
+"spot": [
+802,
+978
+],
+"walk_m": 4182,
+"walkable_pct": 93,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3439,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3328
+},
+"Wind Gap": {
+"spot": [
+810,
+175
+],
+"walk_m": 4344,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 34.4,
+"daughter_to_gate_m": 5152,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4889
+},
+"White Table": {
+"spot": [
+199,
+655
+],
+"walk_m": 6440,
+"walkable_pct": 95,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3991,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3766
+},
+"Long Spur": {
+"spot": [
+623,
+1140
+],
+"walk_m": 7069,
+"walkable_pct": 97,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 25.7,
+"daughter_to_gate_m": 4780,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4446
+}
+}
+},
+"10": {
+"straight": 2004,
+"walk": 2065,
+"kill": 900,
+"home_to_kill": 1165,
+"wall": 275,
+"seen": 11,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+446,
+502
+],
+"walk_m": 1272,
+"walkable_pct": 99,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.9,
+"daughter_to_gate_m": 2474,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2176
+},
+"Still Lake": {
+"spot": [
+1119,
+914
+],
+"walk_m": 7565,
+"walkable_pct": 100,
+"seen_pct_of_24": 53,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.2,
+"daughter_to_gate_m": 5135,
+"daughter_beside_m": 22,
+"place_edge_to_gate_m": 5133
+},
+"Great Step": {
+"spot": [
+459,
+679
+],
+"walk_m": 2338,
+"walkable_pct": 99,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 1810,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1389
+},
+"Lone Hill": {
+"spot": [
+335,
+401
+],
+"walk_m": 2577,
+"walkable_pct": 100,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 25.7,
+"daughter_to_gate_m": 3946,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3719
+},
+"Closed Bowl": {
+"spot": [
+865,
+707
+],
+"walk_m": 3931,
+"walkable_pct": 99,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.1,
+"daughter_to_gate_m": 2414,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2047
+},
+"Wind Gap": {
+"spot": [
+680,
+111
+],
+"walk_m": 4051,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 30.6,
+"daughter_to_gate_m": 5570,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5299
+},
+"White Table": {
+"spot": [
+550,
+988
+],
+"walk_m": 6551,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.8,
+"daughter_to_gate_m": 3042,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2899
+},
+"Long Spur": {
+"spot": [
+742,
+995
+],
+"walk_m": 6716,
+"walkable_pct": 93,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.5,
+"daughter_to_gate_m": 3281,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3071
+}
+}
+},
+"11": {
+"straight": 1552,
+"walk": 1597,
+"kill": 718,
+"home_to_kill": 878,
+"wall": 205,
+"seen": 68,
+"seen300": 86,
+"places": {
+"The Cut": {
+"spot": [
+740,
+747
+],
+"walk_m": 1164,
+"walkable_pct": 100,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.7,
+"daughter_to_gate_m": 2349,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2059
+},
+"Still Lake": {
+"spot": [
+946,
+908
+],
+"walk_m": 3712,
+"walkable_pct": 100,
+"seen_pct_of_24": 62,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.6,
+"daughter_to_gate_m": 4559,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4559
+},
+"Great Step": {
+"spot": [
+808,
+564
+],
+"walk_m": 2458,
+"walkable_pct": 99,
+"seen_pct_of_24": 54,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.5,
+"daughter_to_gate_m": 1959,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1678
+},
+"Lone Hill": {
+"spot": [
+504,
+919
+],
+"walk_m": 2615,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 26.4,
+"daughter_to_gate_m": 3637,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3534
+},
+"Closed Bowl": {
+"spot": [
+374,
+429
+],
+"walk_m": 3972,
+"walkable_pct": 95,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2628,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2409
+},
+"Wind Gap": {
+"spot": [
+232,
+646
+],
+"walk_m": 4242,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 31.1,
+"daughter_to_gate_m": 3681,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3519
+},
+"White Table": {
+"spot": [
+540,
+215
+],
+"walk_m": 6274,
+"walkable_pct": 98,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 6.8,
+"daughter_to_gate_m": 3190,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3094
+},
+"Long Spur": {
+"spot": [
+819,
+274
+],
+"walk_m": 6342,
+"walkable_pct": 95,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.4,
+"daughter_to_gate_m": 3364,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3168
+}
+}
+},
+"12": {
+"straight": 1983,
+"walk": 2031,
+"kill": 900,
+"home_to_kill": 1131,
+"wall": 450,
+"seen": 41,
+"seen300": 82,
+"places": {
+"The Cut": {
+"spot": [
+644,
+709
+],
+"walk_m": 1389,
+"walkable_pct": 97,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.1,
+"daughter_to_gate_m": 1589,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1139
+},
+"Still Lake": {
+"spot": [
+190,
+398
+],
+"walk_m": 4457,
+"walkable_pct": 100,
+"seen_pct_of_24": 79,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.4,
+"daughter_to_gate_m": 4671,
+"daughter_beside_m": 55,
+"place_edge_to_gate_m": 4705
+},
+"Great Step": {
+"spot": [
+686,
+540
+],
+"walk_m": 2448,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 7.4,
+"daughter_to_gate_m": 702,
+"daughter_beside_m": 89,
+"place_edge_to_gate_m": 170
+},
+"Lone Hill": {
+"spot": [
+705,
+1148
+],
+"walk_m": 5105,
+"walkable_pct": 94,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 20.0,
+"daughter_to_gate_m": 5890,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5497
+},
+"Closed Bowl": {
+"spot": [
+849,
+655
+],
+"walk_m": 3686,
+"walkable_pct": 98,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 1892,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1827
+},
+"Wind Gap": {
+"spot": [
+227,
+931
+],
+"walk_m": 3779,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 29.0,
+"daughter_to_gate_m": 5627,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5312
+},
+"White Table": {
+"spot": [
+980,
+599
+],
+"walk_m": 5578,
+"walkable_pct": 99,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.8,
+"daughter_to_gate_m": 3137,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2995
+},
+"Long Spur": {
+"spot": [
+578,
+190
+],
+"walk_m": 5630,
+"walkable_pct": 88,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3652,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3488
+}
+}
+},
+"13": {
+"straight": 1310,
+"walk": 1777,
+"kill": 800,
+"home_to_kill": 977,
+"wall": 485,
+"seen": 61,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+539,
+640
+],
+"walk_m": 1176,
+"walkable_pct": 73,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 935,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 780
+},
+"Still Lake": {
+"spot": [
+349,
+1029
+],
+"walk_m": 4447,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.6,
+"daughter_to_gate_m": 4968,
+"daughter_beside_m": 163,
+"place_edge_to_gate_m": 4923
+},
+"Great Step": {
+"spot": [
+572,
+551
+],
+"walk_m": 2114,
+"walkable_pct": 100,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.3,
+"daughter_to_gate_m": 689,
+"daughter_beside_m": 143,
+"place_edge_to_gate_m": 98
+},
+"Lone Hill": {
+"spot": [
+599,
+972
+],
+"walk_m": 2956,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 41.2,
+"daughter_to_gate_m": 3962,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3690
+},
+"Closed Bowl": {
+"spot": [
+362,
+619
+],
+"walk_m": 3223,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2350,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2178
+},
+"Wind Gap": {
+"spot": [
+826,
+1055
+],
+"walk_m": 4291,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 34.3,
+"daughter_to_gate_m": 5332,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5030
+},
+"White Table": {
+"spot": [
+649,
+287
+],
+"walk_m": 5019,
+"walkable_pct": 99,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.8,
+"daughter_to_gate_m": 2785,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2506
+},
+"Long Spur": {
+"spot": [
+291,
+347
+],
+"walk_m": 6348,
+"walkable_pct": 99,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.4,
+"daughter_to_gate_m": 3654,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3423
+}
+}
+},
+"14": {
+"straight": 1774,
+"walk": 1811,
+"kill": 815,
+"home_to_kill": 996,
+"wall": 225,
+"seen": 83,
+"seen300": 90,
+"places": {
+"The Cut": {
+"spot": [
+441,
+516
+],
+"walk_m": 1065,
+"walkable_pct": 99,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.6,
+"daughter_to_gate_m": 2696,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2291
+},
+"Still Lake": {
+"spot": [
+830,
+130
+],
+"walk_m": 4794,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.0,
+"daughter_to_gate_m": 5280,
+"daughter_beside_m": 101,
+"place_edge_to_gate_m": 4966
+},
+"Great Step": {
+"spot": [
+731,
+536
+],
+"walk_m": 2015,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.7,
+"daughter_to_gate_m": 1261,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 848
+},
+"Lone Hill": {
+"spot": [
+913,
+1069
+],
+"walk_m": 8352,
+"walkable_pct": 91,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 37.9,
+"daughter_to_gate_m": 4655,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4547
+},
+"Closed Bowl": {
+"spot": [
+596,
+809
+],
+"walk_m": 3212,
+"walkable_pct": 89,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 1839,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1582
+},
+"Wind Gap": {
+"spot": [
+290,
+213
+],
+"walk_m": 4018,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.3,
+"daughter_to_gate_m": 5737,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5340
+},
+"White Table": {
+"spot": [
+523,
+1009
+],
+"walk_m": 5445,
+"walkable_pct": 98,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 7.2,
+"daughter_to_gate_m": 3911,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3664
+},
+"Long Spur": {
+"spot": [
+1020,
+643
+],
+"walk_m": 5509,
+"walkable_pct": 96,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3121,
+"daughter_beside_m": 63,
+"place_edge_to_gate_m": 3091
+}
+}
+},
+"15": {
+"straight": 1969,
+"walk": 2004,
+"kill": 900,
+"home_to_kill": 1104,
+"wall": 510,
+"seen": 56,
+"seen300": 68,
+"places": {
+"The Cut": {
+"spot": [
+458,
+619
+],
+"walk_m": 1397,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.9,
+"daughter_to_gate_m": 1838,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1568
+},
+"Still Lake": {
+"spot": [
+1090,
+370
+],
+"walk_m": 6003,
+"walkable_pct": 100,
+"seen_pct_of_24": 83,
+"rules_eased_step": 1,
+"daughter_climb_80": 1.5,
+"daughter_to_gate_m": 5332,
+"daughter_beside_m": 69,
+"place_edge_to_gate_m": 5022
+},
+"Great Step": {
+"spot": [
+640,
+694
+],
+"walk_m": 2434,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 1,
+"daughter_climb_80": 5.5,
+"daughter_to_gate_m": 671,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 147
+},
+"Lone Hill": {
+"spot": [
+269,
+374
+],
+"walk_m": 2841,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 1,
+"daughter_climb_80": 29.3,
+"daughter_to_gate_m": 4416,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4210
+},
+"Closed Bowl": {
+"spot": [
+458,
+821
+],
+"walk_m": 3856,
+"walkable_pct": 95,
+"seen_pct_of_24": 25,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2185,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2127
+},
+"Wind Gap": {
+"spot": [
+860,
+197
+],
+"walk_m": 4807,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 1,
+"daughter_climb_80": 32.5,
+"daughter_to_gate_m": 4879,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4700
+},
+"White Table": {
+"spot": [
+1021,
+690
+],
+"walk_m": 5927,
+"walkable_pct": 75,
+"seen_pct_of_24": 54,
+"rules_eased_step": 1,
+"daughter_climb_80": 1.2,
+"daughter_to_gate_m": 3410,
+"daughter_beside_m": 157,
+"place_edge_to_gate_m": 3566
+},
+"Long Spur": {
+"spot": [
+654,
+999
+],
+"walk_m": 6678,
+"walkable_pct": 94,
+"seen_pct_of_24": 25,
+"rules_eased_step": 1,
+"daughter_climb_80": 2.7,
+"daughter_to_gate_m": 3345,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3138
+}
+}
+},
+"16": {
+"straight": 1226,
+"walk": 1237,
+"kill": 600,
+"home_to_kill": 637,
+"wall": 435,
+"seen": 93,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+550,
+571
+],
+"walk_m": 871,
+"walkable_pct": 97,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.3,
+"daughter_to_gate_m": 794,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 560
+},
+"Still Lake": {
+"spot": [
+180,
+402
+],
+"walk_m": 4640,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.0,
+"daughter_to_gate_m": 4368,
+"daughter_beside_m": 35,
+"place_edge_to_gate_m": 4391
+},
+"Great Step": {
+"spot": [
+523,
+700
+],
+"walk_m": 2105,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.7,
+"daughter_to_gate_m": 858,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 560
+},
+"Lone Hill": {
+"spot": [
+810,
+280
+],
+"walk_m": 3207,
+"walkable_pct": 100,
+"seen_pct_of_24": 54,
+"rules_eased_step": 0,
+"daughter_climb_80": 29.1,
+"daughter_to_gate_m": 4109,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3957
+},
+"Closed Bowl": {
+"spot": [
+762,
+805
+],
+"walk_m": 3276,
+"walkable_pct": 95,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.3,
+"daughter_to_gate_m": 2461,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2136
+},
+"Wind Gap": {
+"spot": [
+1040,
+403
+],
+"walk_m": 4599,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 40.6,
+"daughter_to_gate_m": 5186,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4794
+},
+"White Table": {
+"spot": [
+772,
+985
+],
+"walk_m": 5061,
+"walkable_pct": 94,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3631,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3537
+},
+"Long Spur": {
+"spot": [
+281,
+876
+],
+"walk_m": 5984,
+"walkable_pct": 88,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.8,
+"daughter_to_gate_m": 3607,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3441
+}
+}
+},
+"17": {
+"straight": 1224,
+"walk": 1257,
+"kill": 600,
+"home_to_kill": 657,
+"wall": 400,
+"seen": 100,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+600,
+689
+],
+"walk_m": 1300,
+"walkable_pct": 95,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.2,
+"daughter_to_gate_m": 1087,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 893
+},
+"Still Lake": {
+"spot": [
+859,
+170
+],
+"walk_m": 4744,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.5,
+"daughter_to_gate_m": 4511,
+"daughter_beside_m": 92,
+"place_edge_to_gate_m": 4600
+},
+"Great Step": {
+"spot": [
+523,
+560
+],
+"walk_m": 1976,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.4,
+"daughter_to_gate_m": 698,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 346
+},
+"Lone Hill": {
+"spot": [
+815,
+809
+],
+"walk_m": 2365,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.5,
+"daughter_to_gate_m": 3202,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2954
+},
+"Closed Bowl": {
+"spot": [
+424,
+724
+],
+"walk_m": 3299,
+"walkable_pct": 73,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2132,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1917
+},
+"Wind Gap": {
+"spot": [
+1000,
+810
+],
+"walk_m": 3658,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 25.4,
+"daughter_to_gate_m": 4687,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4375
+},
+"White Table": {
+"spot": [
+454,
+249
+],
+"walk_m": 5115,
+"walkable_pct": 98,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.9,
+"daughter_to_gate_m": 3401,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3198
+},
+"Long Spur": {
+"spot": [
+248,
+451
+],
+"walk_m": 7039,
+"walkable_pct": 93,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.6,
+"daughter_to_gate_m": 3294,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3242
+}
+}
+},
+"18": {
+"straight": 1348,
+"walk": 1365,
+"kill": 614,
+"home_to_kill": 751,
+"wall": 475,
+"seen": 38,
+"seen300": 60,
+"places": {
+"The Cut": {
+"spot": [
+594,
+547
+],
+"walk_m": 1357,
+"walkable_pct": 96,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.2,
+"daughter_to_gate_m": 689,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 334
+},
+"Still Lake": {
+"spot": [
+790,
+1070
+],
+"walk_m": 4497,
+"walkable_pct": 100,
+"seen_pct_of_24": 71,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.7,
+"daughter_to_gate_m": 5143,
+"daughter_beside_m": 123,
+"place_edge_to_gate_m": 4880
+},
+"Great Step": {
+"spot": [
+541,
+762
+],
+"walk_m": 2117,
+"walkable_pct": 99,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.5,
+"daughter_to_gate_m": 1823,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1376
+},
+"Lone Hill": {
+"spot": [
+898,
+729
+],
+"walk_m": 2383,
+"walkable_pct": 100,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 25.5,
+"daughter_to_gate_m": 3455,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3269
+},
+"Closed Bowl": {
+"spot": [
+472,
+399
+],
+"walk_m": 3560,
+"walkable_pct": 84,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2174,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1991
+},
+"Wind Gap": {
+"spot": [
+212,
+939
+],
+"walk_m": 6445,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.9,
+"daughter_to_gate_m": 4573,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4492
+},
+"White Table": {
+"spot": [
+325,
+579
+],
+"walk_m": 6495,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.9,
+"daughter_to_gate_m": 2302,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2087
+},
+"Long Spur": {
+"spot": [
+205,
+674
+],
+"walk_m": 6648,
+"walkable_pct": 98,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.7,
+"daughter_to_gate_m": 3336,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3290
+}
+}
+},
+"19": {
+"straight": 1357,
+"walk": 1405,
+"kill": 632,
+"home_to_kill": 773,
+"wall": 440,
+"seen": 100,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+634,
+667
+],
+"walk_m": 1220,
+"walkable_pct": 94,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 7.9,
+"daughter_to_gate_m": 810,
+"daughter_beside_m": 98,
+"place_edge_to_gate_m": 211
+},
+"Still Lake": {
+"spot": [
+430,
+120
+],
+"walk_m": 5415,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.2,
+"daughter_to_gate_m": 5176,
+"daughter_beside_m": 118,
+"place_edge_to_gate_m": 5177
+},
+"Great Step": {
+"spot": [
+679,
+780
+],
+"walk_m": 2270,
+"walkable_pct": 98,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 1680,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1319
+},
+"Lone Hill": {
+"spot": [
+490,
+871
+],
+"walk_m": 2336,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.9,
+"daughter_to_gate_m": 2893,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2665
+},
+"Closed Bowl": {
+"spot": [
+719,
+902
+],
+"walk_m": 3428,
+"walkable_pct": 89,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2740,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2504
+},
+"Wind Gap": {
+"spot": [
+209,
+340
+],
+"walk_m": 4581,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 27.1,
+"daughter_to_gate_m": 5082,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4913
+},
+"White Table": {
+"spot": [
+900,
+340
+],
+"walk_m": 5204,
+"walkable_pct": 87,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.1,
+"daughter_to_gate_m": 3561,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3415
+},
+"Long Spur": {
+"spot": [
+967,
+783
+],
+"walk_m": 5524,
+"walkable_pct": 99,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3206,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3166
+}
+}
+},
+"20": {
+"straight": 2569,
+"walk": 2708,
+"kill": 900,
+"home_to_kill": 1808,
+"wall": 335,
+"seen": 84,
+"seen300": 93,
+"places": {
+"The Cut": {
+"spot": [
+388,
+583
+],
+"walk_m": 920,
+"walkable_pct": 97,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.2,
+"daughter_to_gate_m": 2806,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2613
+},
+"Still Lake": {
+"spot": [
+439,
+52
+],
+"walk_m": 4627,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.7,
+"daughter_to_gate_m": 6177,
+"daughter_beside_m": 119,
+"place_edge_to_gate_m": 5767
+},
+"Great Step": {
+"spot": [
+625,
+618
+],
+"walk_m": 2284,
+"walkable_pct": 83,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 7.3,
+"daughter_to_gate_m": 659,
+"daughter_beside_m": 157,
+"place_edge_to_gate_m": 165
+},
+"Lone Hill": {
+"spot": [
+274,
+365
+],
+"walk_m": 2293,
+"walkable_pct": 98,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 26.2,
+"daughter_to_gate_m": 4483,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4401
+},
+"Closed Bowl": {
+"spot": [
+719,
+324
+],
+"walk_m": 3780,
+"walkable_pct": 96,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2942,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2681
+},
+"Wind Gap": {
+"spot": [
+82,
+495
+],
+"walk_m": 3801,
+"walkable_pct": 93,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 36.5,
+"daughter_to_gate_m": 5935,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5654
+},
+"White Table": {
+"spot": [
+839,
+948
+],
+"walk_m": 6077,
+"walkable_pct": 98,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.8,
+"daughter_to_gate_m": 3626,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3322
+},
+"Long Spur": {
+"spot": [
+987,
+750
+],
+"walk_m": 7284,
+"walkable_pct": 89,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.3,
+"daughter_to_gate_m": 3254,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3061
+}
+}
+},
+"21": {
+"straight": 1571,
+"walk": 1602,
+"kill": 721,
+"home_to_kill": 881,
+"wall": 360,
+"seen": 93,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+710,
+597
+],
+"walk_m": 1166,
+"walkable_pct": 98,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.5,
+"daughter_to_gate_m": 1342,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1024
+},
+"Still Lake": {
+"spot": [
+1115,
+649
+],
+"walk_m": 5022,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.1,
+"daughter_to_gate_m": 5166,
+"daughter_beside_m": 123,
+"place_edge_to_gate_m": 4825
+},
+"Great Step": {
+"spot": [
+495,
+674
+],
+"walk_m": 2283,
+"walkable_pct": 96,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 1024,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 737
+},
+"Lone Hill": {
+"spot": [
+141,
+418
+],
+"walk_m": 5314,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.0,
+"daughter_to_gate_m": 4917,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4829
+},
+"Closed Bowl": {
+"spot": [
+347,
+747
+],
+"walk_m": 3928,
+"walkable_pct": 82,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.8,
+"daughter_to_gate_m": 2590,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2321
+},
+"Wind Gap": {
+"spot": [
+453,
+128
+],
+"walk_m": 4445,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 29.4,
+"daughter_to_gate_m": 5329,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5232
+},
+"White Table": {
+"spot": [
+738,
+949
+],
+"walk_m": 6080,
+"walkable_pct": 98,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.9,
+"daughter_to_gate_m": 3013,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2806
+},
+"Long Spur": {
+"spot": [
+477,
+1009
+],
+"walk_m": 6441,
+"walkable_pct": 98,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3426,
+"daughter_beside_m": 78,
+"place_edge_to_gate_m": 3312
+}
+}
+},
+"22": {
+"straight": 1409,
+"walk": 1438,
+"kill": 647,
+"home_to_kill": 791,
+"wall": 535,
+"seen": 81,
+"seen300": 94,
+"places": {
+"The Cut": {
+"spot": [
+608,
+679
+],
+"walk_m": 1239,
+"walkable_pct": 80,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.0,
+"daughter_to_gate_m": 946,
+"daughter_beside_m": 162,
+"place_edge_to_gate_m": 396
+},
+"Still Lake": {
+"spot": [
+239,
+989
+],
+"walk_m": 4971,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.6,
+"daughter_to_gate_m": 5208,
+"daughter_beside_m": 71,
+"place_edge_to_gate_m": 5060
+},
+"Great Step": {
+"spot": [
+699,
+661
+],
+"walk_m": 1935,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 8.5,
+"daughter_to_gate_m": 791,
+"daughter_beside_m": 162,
+"place_edge_to_gate_m": 139
+},
+"Lone Hill": {
+"spot": [
+417,
+372
+],
+"walk_m": 2543,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 27.8,
+"daughter_to_gate_m": 3568,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3328
+},
+"Closed Bowl": {
+"spot": [
+816,
+500
+],
+"walk_m": 3240,
+"walkable_pct": 94,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.8,
+"daughter_to_gate_m": 2013,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1874
+},
+"Wind Gap": {
+"spot": [
+90,
+693
+],
+"walk_m": 4809,
+"walkable_pct": 86,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 25.1,
+"daughter_to_gate_m": 5775,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5378
+},
+"White Table": {
+"spot": [
+939,
+554
+],
+"walk_m": 5202,
+"walkable_pct": 99,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.9,
+"daughter_to_gate_m": 2866,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2627
+},
+"Long Spur": {
+"spot": [
+632,
+1067
+],
+"walk_m": 5263,
+"walkable_pct": 80,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.5,
+"daughter_to_gate_m": 3891,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3817
+}
+}
+},
+"23": {
+"straight": 1617,
+"walk": 1707,
+"kill": 768,
+"home_to_kill": 939,
+"wall": 300,
+"seen": 9,
+"seen300": 82,
+"places": {
+"The Cut": {
+"spot": [
+628,
+516
+],
+"walk_m": 1039,
+"walkable_pct": 99,
+"seen_pct_of_24": 29,
+"rules_eased_step": 1,
+"daughter_climb_80": 2.7,
+"daughter_to_gate_m": 1180,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 737
+},
+"Still Lake": {
+"spot": [
+778,
+159
+],
+"walk_m": 4458,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.9,
+"daughter_to_gate_m": 4390,
+"daughter_beside_m": 93,
+"place_edge_to_gate_m": 4317
+},
+"Great Step": {
+"spot": [
+709,
+680
+],
+"walk_m": 2428,
+"walkable_pct": 100,
+"seen_pct_of_24": 54,
+"rules_eased_step": 1,
+"daughter_climb_80": 4.1,
+"daughter_to_gate_m": 873,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 544
+},
+"Lone Hill": {
+"spot": [
+290,
+473
+],
+"walk_m": 2540,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 1,
+"daughter_climb_80": 29.1,
+"daughter_to_gate_m": 3949,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3714
+},
+"Closed Bowl": {
+"spot": [
+688,
+818
+],
+"walk_m": 3713,
+"walkable_pct": 96,
+"seen_pct_of_24": 54,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2090,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1839
+},
+"Wind Gap": {
+"spot": [
+384,
+159
+],
+"walk_m": 4189,
+"walkable_pct": 98,
+"seen_pct_of_24": 25,
+"rules_eased_step": 1,
+"daughter_climb_80": 24.0,
+"daughter_to_gate_m": 5338,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4972
+},
+"White Table": {
+"spot": [
+768,
+1001
+],
+"walk_m": 5627,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 1,
+"daughter_climb_80": 5.5,
+"daughter_to_gate_m": 3843,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3655
+},
+"Long Spur": {
+"spot": [
+935,
+682
+],
+"walk_m": 6272,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 1,
+"daughter_climb_80": 3.0,
+"daughter_to_gate_m": 2676,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2384
+}
+}
+},
+"24": {
+"straight": 1586,
+"walk": 1625,
+"kill": 731,
+"home_to_kill": 894,
+"wall": 250,
+"seen": 67,
+"seen300": 90,
+"places": {
+"The Cut": {
+"spot": [
+671,
+639
+],
+"walk_m": 1243,
+"walkable_pct": 97,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.9,
+"daughter_to_gate_m": 1094,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 712
+},
+"Still Lake": {
+"spot": [
+1019,
+910
+],
+"walk_m": 4994,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.8,
+"daughter_to_gate_m": 4979,
+"daughter_beside_m": 93,
+"place_edge_to_gate_m": 4927
+},
+"Great Step": {
+"spot": [
+675,
+530
+],
+"walk_m": 2068,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 7.4,
+"daughter_to_gate_m": 659,
+"daughter_beside_m": 10,
+"place_edge_to_gate_m": 209
+},
+"Lone Hill": {
+"spot": [
+423,
+877
+],
+"walk_m": 2339,
+"walkable_pct": 100,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 23.3,
+"daughter_to_gate_m": 3816,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3484
+},
+"Closed Bowl": {
+"spot": [
+550,
+406
+],
+"walk_m": 3238,
+"walkable_pct": 90,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 1665,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1468
+},
+"Wind Gap": {
+"spot": [
+532,
+1136
+],
+"walk_m": 4622,
+"walkable_pct": 99,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 29.2,
+"daughter_to_gate_m": 5733,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5502
+},
+"White Table": {
+"spot": [
+553,
+234
+],
+"walk_m": 5051,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.5,
+"daughter_to_gate_m": 2956,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2949
+},
+"Long Spur": {
+"spot": [
+1045,
+646
+],
+"walk_m": 5116,
+"walkable_pct": 87,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 6.1,
+"daughter_to_gate_m": 4200,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3868
+}
+}
+},
+"25": {
+"straight": 1477,
+"walk": 1500,
+"kill": 675,
+"home_to_kill": 825,
+"wall": 325,
+"seen": 100,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+541,
+603
+],
+"walk_m": 948,
+"walkable_pct": 91,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.2,
+"daughter_to_gate_m": 747,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 607
+},
+"Still Lake": {
+"spot": [
+190,
+510
+],
+"walk_m": 3718,
+"walkable_pct": 100,
+"seen_pct_of_24": 71,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.9,
+"daughter_to_gate_m": 4284,
+"daughter_beside_m": 137,
+"place_edge_to_gate_m": 4107
+},
+"Great Step": {
+"spot": [
+646,
+711
+],
+"walk_m": 2290,
+"walkable_pct": 99,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.3,
+"daughter_to_gate_m": 702,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 369
+},
+"Lone Hill": {
+"spot": [
+241,
+209
+],
+"walk_m": 4570,
+"walkable_pct": 92,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 29.1,
+"daughter_to_gate_m": 5661,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5383
+},
+"Closed Bowl": {
+"spot": [
+869,
+689
+],
+"walk_m": 3649,
+"walkable_pct": 97,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2569,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2368
+},
+"Wind Gap": {
+"spot": [
+624,
+130
+],
+"walk_m": 4075,
+"walkable_pct": 100,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.0,
+"daughter_to_gate_m": 5144,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4874
+},
+"White Table": {
+"spot": [
+965,
+766
+],
+"walk_m": 5524,
+"walkable_pct": 99,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.8,
+"daughter_to_gate_m": 3701,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3372
+},
+"Long Spur": {
+"spot": [
+689,
+1010
+],
+"walk_m": 7278,
+"walkable_pct": 93,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.2,
+"daughter_to_gate_m": 3364,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3279
+}
+}
+},
+"26": {
+"straight": 1514,
+"walk": 1606,
+"kill": 723,
+"home_to_kill": 883,
+"wall": 295,
+"seen": 48,
+"seen300": 80,
+"places": {
+"The Cut": {
+"spot": [
+550,
+610
+],
+"walk_m": 1313,
+"walkable_pct": 93,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.3,
+"daughter_to_gate_m": 771,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 564
+},
+"Still Lake": {
+"spot": [
+109,
+439
+],
+"walk_m": 5387,
+"walkable_pct": 100,
+"seen_pct_of_24": 62,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.1,
+"daughter_to_gate_m": 5394,
+"daughter_beside_m": 162,
+"place_edge_to_gate_m": 5139
+},
+"Great Step": {
+"spot": [
+579,
+709
+],
+"walk_m": 2117,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 9.0,
+"daughter_to_gate_m": 743,
+"daughter_beside_m": 110,
+"place_edge_to_gate_m": 149
+},
+"Lone Hill": {
+"spot": [
+300,
+187
+],
+"walk_m": 5083,
+"walkable_pct": 93,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 32.8,
+"daughter_to_gate_m": 5518,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5425
+},
+"Closed Bowl": {
+"spot": [
+771,
+801
+],
+"walk_m": 3276,
+"walkable_pct": 99,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2076,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1799
+},
+"Wind Gap": {
+"spot": [
+1001,
+316
+],
+"walk_m": 4263,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 25.9,
+"daughter_to_gate_m": 5276,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4959
+},
+"White Table": {
+"spot": [
+216,
+658
+],
+"walk_m": 5063,
+"walkable_pct": 99,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 7.2,
+"daughter_to_gate_m": 3609,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3560
+},
+"Long Spur": {
+"spot": [
+788,
+996
+],
+"walk_m": 5284,
+"walkable_pct": 81,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3323,
+"daughter_beside_m": 57,
+"place_edge_to_gate_m": 3364
+}
+}
+},
+"27": {
+"straight": 1691,
+"walk": 1706,
+"kill": 768,
+"home_to_kill": 939,
+"wall": 385,
+"seen": 85,
+"seen300": 93,
+"places": {
+"The Cut": {
+"spot": [
+456,
+440
+],
+"walk_m": 1107,
+"walkable_pct": 81,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 9.5,
+"daughter_to_gate_m": 2425,
+"daughter_beside_m": 63,
+"place_edge_to_gate_m": 2487
+},
+"Still Lake": {
+"spot": [
+110,
+648
+],
+"walk_m": 4299,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.2,
+"daughter_to_gate_m": 4759,
+"daughter_beside_m": 78,
+"place_edge_to_gate_m": 4836
+},
+"Great Step": {
+"spot": [
+500,
+744
+],
+"walk_m": 2308,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 1428,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1271
+},
+"Lone Hill": {
+"spot": [
+680,
+365
+],
+"walk_m": 2489,
+"walkable_pct": 98,
+"seen_pct_of_24": 75,
+"rules_eased_step": 0,
+"daughter_climb_80": 31.1,
+"daughter_to_gate_m": 3040,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2792
+},
+"Closed Bowl": {
+"spot": [
+909,
+617
+],
+"walk_m": 4173,
+"walkable_pct": 97,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3002,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2581
+},
+"Wind Gap": {
+"spot": [
+776,
+129
+],
+"walk_m": 5002,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 25.9,
+"daughter_to_gate_m": 5441,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5201
+},
+"White Table": {
+"spot": [
+674,
+997
+],
+"walk_m": 6662,
+"walkable_pct": 87,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.2,
+"daughter_to_gate_m": 3221,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3104
+},
+"Long Spur": {
+"spot": [
+889,
+930
+],
+"walk_m": 6913,
+"walkable_pct": 92,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3227,
+"daughter_beside_m": 153,
+"place_edge_to_gate_m": 3372
+}
+}
+},
+"28": {
+"straight": 2217,
+"walk": 2382,
+"kill": 900,
+"home_to_kill": 1482,
+"wall": 395,
+"seen": 0,
+"seen300": 18,
+"places": {
+"The Cut": {
+"spot": [
+510,
+652
+],
+"walk_m": 1006,
+"walkable_pct": 90,
+"seen_pct_of_24": 38,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.2,
+"daughter_to_gate_m": 1081,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1032
+},
+"Still Lake": {
+"spot": [
+152,
+804
+],
+"walk_m": 3300,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 1,
+"daughter_climb_80": 2.3,
+"daughter_to_gate_m": 5125,
+"daughter_beside_m": 110,
+"place_edge_to_gate_m": 4861
+},
+"Great Step": {
+"spot": [
+369,
+584
+],
+"walk_m": 2211,
+"walkable_pct": 97,
+"seen_pct_of_24": 25,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.4,
+"daughter_to_gate_m": 2346,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2137
+},
+"Lone Hill": {
+"spot": [
+383,
+979
+],
+"walk_m": 2633,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 1,
+"daughter_climb_80": 28.7,
+"daughter_to_gate_m": 4633,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4398
+},
+"Closed Bowl": {
+"spot": [
+356,
+476
+],
+"walk_m": 3542,
+"walkable_pct": 94,
+"seen_pct_of_24": 25,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2672,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2436
+},
+"Wind Gap": {
+"spot": [
+657,
+1093
+],
+"walk_m": 4121,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 1,
+"daughter_climb_80": 32.1,
+"daughter_to_gate_m": 5109,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4899
+},
+"White Table": {
+"spot": [
+920,
+375
+],
+"walk_m": 6250,
+"walkable_pct": 80,
+"seen_pct_of_24": 29,
+"rules_eased_step": 1,
+"daughter_climb_80": 3.6,
+"daughter_to_gate_m": 3559,
+"daughter_beside_m": 158,
+"place_edge_to_gate_m": 3266
+},
+"Long Spur": {
+"spot": [
+752,
+302
+],
+"walk_m": 6441,
+"walkable_pct": 98,
+"seen_pct_of_24": 71,
+"rules_eased_step": 1,
+"daughter_climb_80": 4.4,
+"daughter_to_gate_m": 2971,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2668
+}
+}
+},
+"29": {
+"straight": 1600,
+"walk": 1631,
+"kill": 734,
+"home_to_kill": 897,
+"wall": 320,
+"seen": 68,
+"seen300": 88,
+"places": {
+"The Cut": {
+"spot": [
+566,
+550
+],
+"walk_m": 1161,
+"walkable_pct": 83,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.6,
+"daughter_to_gate_m": 852,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 487
+},
+"Still Lake": {
+"spot": [
+250,
+230
+],
+"walk_m": 4966,
+"walkable_pct": 100,
+"seen_pct_of_24": 79,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.2,
+"daughter_to_gate_m": 4945,
+"daughter_beside_m": 118,
+"place_edge_to_gate_m": 4732
+},
+"Great Step": {
+"spot": [
+470,
+525
+],
+"walk_m": 2102,
+"walkable_pct": 89,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.7,
+"daughter_to_gate_m": 1604,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1091
+},
+"Lone Hill": {
+"spot": [
+717,
+307
+],
+"walk_m": 2158,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.2,
+"daughter_to_gate_m": 3586,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3252
+},
+"Closed Bowl": {
+"spot": [
+640,
+833
+],
+"walk_m": 3478,
+"walkable_pct": 98,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.7,
+"daughter_to_gate_m": 2140,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1886
+},
+"Wind Gap": {
+"spot": [
+900,
+253
+],
+"walk_m": 3501,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 25.3,
+"daughter_to_gate_m": 5008,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4677
+},
+"White Table": {
+"spot": [
+555,
+999
+],
+"walk_m": 5394,
+"walkable_pct": 95,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.8,
+"daughter_to_gate_m": 3660,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3356
+},
+"Long Spur": {
+"spot": [
+200,
+907
+],
+"walk_m": 8633,
+"walkable_pct": 89,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 4152,
+"daughter_beside_m": 112,
+"place_edge_to_gate_m": 4196
+}
+}
+},
+"30": {
+"straight": 1466,
+"walk": 1653,
+"kill": 744,
+"home_to_kill": 909,
+"wall": 435,
+"seen": 40,
+"seen300": 48,
+"places": {
+"The Cut": {
+"spot": [
+523,
+593
+],
+"walk_m": 1235,
+"walkable_pct": 85,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.0,
+"daughter_to_gate_m": 981,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 641
+},
+"Still Lake": {
+"spot": [
+1119,
+780
+],
+"walk_m": 5500,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.5,
+"daughter_to_gate_m": 5701,
+"daughter_beside_m": 160,
+"place_edge_to_gate_m": 5290
+},
+"Great Step": {
+"spot": [
+769,
+587
+],
+"walk_m": 2418,
+"walkable_pct": 100,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.7,
+"daughter_to_gate_m": 1673,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1381
+},
+"Lone Hill": {
+"spot": [
+594,
+942
+],
+"walk_m": 2502,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.9,
+"daughter_to_gate_m": 3810,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3554
+},
+"Closed Bowl": {
+"spot": [
+415,
+433
+],
+"walk_m": 3628,
+"walkable_pct": 83,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2255,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2030
+},
+"Wind Gap": {
+"spot": [
+794,
+1018
+],
+"walk_m": 4016,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 30.9,
+"daughter_to_gate_m": 4912,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4626
+},
+"White Table": {
+"spot": [
+600,
+195
+],
+"walk_m": 6511,
+"walkable_pct": 98,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.3,
+"daughter_to_gate_m": 3456,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3240
+},
+"Long Spur": {
+"spot": [
+809,
+242
+],
+"walk_m": 6665,
+"walkable_pct": 91,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 6.0,
+"daughter_to_gate_m": 3603,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3424
+}
+}
+},
+"31": {
+"straight": 1390,
+"walk": 1417,
+"kill": 637,
+"home_to_kill": 779,
+"wall": 550,
+"seen": 73,
+"seen300": 92,
+"places": {
+"The Cut": {
+"spot": [
+646,
+699
+],
+"walk_m": 879,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 1,
+"daughter_climb_80": 1.0,
+"daughter_to_gate_m": 1455,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1248
+},
+"Still Lake": {
+"spot": [
+827,
+150
+],
+"walk_m": 4991,
+"walkable_pct": 100,
+"seen_pct_of_24": 71,
+"rules_eased_step": 1,
+"daughter_climb_80": 2.2,
+"daughter_to_gate_m": 5132,
+"daughter_beside_m": 98,
+"place_edge_to_gate_m": 4719
+},
+"Great Step": {
+"spot": [
+527,
+518
+],
+"walk_m": 2126,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 1,
+"daughter_climb_80": 2.9,
+"daughter_to_gate_m": 818,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 470
+},
+"Lone Hill": {
+"spot": [
+679,
+833
+],
+"walk_m": 2277,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 1,
+"daughter_climb_80": 29.4,
+"daughter_to_gate_m": 2584,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2469
+},
+"Closed Bowl": {
+"spot": [
+607,
+333
+],
+"walk_m": 3227,
+"walkable_pct": 97,
+"seen_pct_of_24": 38,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2482,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2230
+},
+"Wind Gap": {
+"spot": [
+1040,
+767
+],
+"walk_m": 3920,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 1,
+"daughter_climb_80": 30.0,
+"daughter_to_gate_m": 5070,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4762
+},
+"White Table": {
+"spot": [
+397,
+275
+],
+"walk_m": 5380,
+"walkable_pct": 99,
+"seen_pct_of_24": 42,
+"rules_eased_step": 1,
+"daughter_climb_80": 3.0,
+"daughter_to_gate_m": 3370,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3110
+},
+"Long Spur": {
+"spot": [
+204,
+710
+],
+"walk_m": 5394,
+"walkable_pct": 85,
+"seen_pct_of_24": 25,
+"rules_eased_step": 1,
+"daughter_climb_80": 5.0,
+"daughter_to_gate_m": 3581,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3444
+}
+}
+},
+"32": {
+"straight": 2247,
+"walk": 2446,
+"kill": 900,
+"home_to_kill": 1546,
+"wall": 285,
+"seen": 3,
+"seen300": 84,
+"places": {
+"The Cut": {
+"spot": [
+480,
+534
+],
+"walk_m": 1133,
+"walkable_pct": 100,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.0,
+"daughter_to_gate_m": 1731,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1512
+},
+"Still Lake": {
+"spot": [
+889,
+1069
+],
+"walk_m": 6375,
+"walkable_pct": 100,
+"seen_pct_of_24": 79,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.7,
+"daughter_to_gate_m": 5128,
+"daughter_beside_m": 155,
+"place_edge_to_gate_m": 5249
+},
+"Great Step": {
+"spot": [
+600,
+501
+],
+"walk_m": 2173,
+"walkable_pct": 98,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 8.0,
+"daughter_to_gate_m": 807,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 670
+},
+"Lone Hill": {
+"spot": [
+357,
+851
+],
+"walk_m": 2402,
+"walkable_pct": 99,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 27.5,
+"daughter_to_gate_m": 4059,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3863
+},
+"Closed Bowl": {
+"spot": [
+611,
+390
+],
+"walk_m": 3321,
+"walkable_pct": 95,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 1777,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1535
+},
+"Wind Gap": {
+"spot": [
+213,
+408
+],
+"walk_m": 3339,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 31.2,
+"daughter_to_gate_m": 4467,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4309
+},
+"White Table": {
+"spot": [
+802,
+270
+],
+"walk_m": 5731,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.0,
+"daughter_to_gate_m": 3196,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2954
+},
+"Long Spur": {
+"spot": [
+978,
+863
+],
+"walk_m": 6589,
+"walkable_pct": 91,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.4,
+"daughter_to_gate_m": 4069,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4022
+}
+}
+},
+"33": {
+"straight": 1653,
+"walk": 1721,
+"kill": 774,
+"home_to_kill": 946,
+"wall": 420,
+"seen": 88,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+534,
+602
+],
+"walk_m": 1314,
+"walkable_pct": 97,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.8,
+"daughter_to_gate_m": 1144,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 891
+},
+"Still Lake": {
+"spot": [
+1169,
+810
+],
+"walk_m": 5952,
+"walkable_pct": 100,
+"seen_pct_of_24": 80,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.0,
+"daughter_to_gate_m": 5553,
+"daughter_beside_m": 60,
+"place_edge_to_gate_m": 5552
+},
+"Great Step": {
+"spot": [
+485,
+517
+],
+"walk_m": 2386,
+"walkable_pct": 98,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.2,
+"daughter_to_gate_m": 1526,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1229
+},
+"Lone Hill": {
+"spot": [
+248,
+1004
+],
+"walk_m": 4694,
+"walkable_pct": 99,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 30.0,
+"daughter_to_gate_m": 5635,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5490
+},
+"Closed Bowl": {
+"spot": [
+908,
+524
+],
+"walk_m": 4053,
+"walkable_pct": 98,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2857,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2419
+},
+"Wind Gap": {
+"spot": [
+569,
+82
+],
+"walk_m": 8032,
+"walkable_pct": 100,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 17.5,
+"daughter_to_gate_m": 4886,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4484
+},
+"White Table": {
+"spot": [
+914,
+325
+],
+"walk_m": 6228,
+"walkable_pct": 80,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.6,
+"daughter_to_gate_m": 3433,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3294
+},
+"Long Spur": {
+"spot": [
+636,
+205
+],
+"walk_m": 7276,
+"walkable_pct": 83,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.8,
+"daughter_to_gate_m": 3317,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3188
+}
+}
+},
+"34": {
+"straight": 1627,
+"walk": 2224,
+"kill": 900,
+"home_to_kill": 1324,
+"wall": 495,
+"seen": 80,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+426,
+589
+],
+"walk_m": 1368,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 1,
+"daughter_climb_80": 1.1,
+"daughter_to_gate_m": 2213,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2001
+},
+"Still Lake": {
+"spot": [
+130,
+480
+],
+"walk_m": 4467,
+"walkable_pct": 100,
+"seen_pct_of_24": 88,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.8,
+"daughter_to_gate_m": 4990,
+"daughter_beside_m": 92,
+"place_edge_to_gate_m": 4995
+},
+"Great Step": {
+"spot": [
+749,
+634
+],
+"walk_m": 2432,
+"walkable_pct": 96,
+"seen_pct_of_24": 29,
+"rules_eased_step": 1,
+"daughter_climb_80": 10.5,
+"daughter_to_gate_m": 1202,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 830
+},
+"Lone Hill": {
+"spot": [
+584,
+1091
+],
+"walk_m": 4484,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 1,
+"daughter_climb_80": 38.9,
+"daughter_to_gate_m": 5131,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4846
+},
+"Closed Bowl": {
+"spot": [
+538,
+326
+],
+"walk_m": 4202,
+"walkable_pct": 67,
+"seen_pct_of_24": 42,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2699,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2419
+},
+"Wind Gap": {
+"spot": [
+111,
+740
+],
+"walk_m": 4564,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 1,
+"daughter_climb_80": 28.8,
+"daughter_to_gate_m": 5681,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5316
+},
+"White Table": {
+"spot": [
+912,
+373
+],
+"walk_m": 6435,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3004,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2945
+},
+"Long Spur": {
+"spot": [
+780,
+253
+],
+"walk_m": 6737,
+"walkable_pct": 99,
+"seen_pct_of_24": 29,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.3,
+"daughter_to_gate_m": 3364,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3144
+}
+}
+},
+"35": {
+"straight": 1389,
+"walk": 1844,
+"kill": 830,
+"home_to_kill": 1014,
+"wall": 335,
+"seen": 100,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+650,
+674
+],
+"walk_m": 1217,
+"walkable_pct": 60,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.0,
+"daughter_to_gate_m": 996,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 753
+},
+"Still Lake": {
+"spot": [
+910,
+828
+],
+"walk_m": 3490,
+"walkable_pct": 100,
+"seen_pct_of_24": 71,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.5,
+"daughter_to_gate_m": 4045,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3675
+},
+"Great Step": {
+"spot": [
+545,
+690
+],
+"walk_m": 2477,
+"walkable_pct": 99,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 7.1,
+"daughter_to_gate_m": 657,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 266
+},
+"Lone Hill": {
+"spot": [
+918,
+567
+],
+"walk_m": 2576,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 26.0,
+"daughter_to_gate_m": 3578,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3283
+},
+"Closed Bowl": {
+"spot": [
+389,
+500
+],
+"walk_m": 3778,
+"walkable_pct": 97,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.2,
+"daughter_to_gate_m": 2150,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1915
+},
+"Wind Gap": {
+"spot": [
+990,
+300
+],
+"walk_m": 4200,
+"walkable_pct": 100,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 33.6,
+"daughter_to_gate_m": 5344,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5048
+},
+"White Table": {
+"spot": [
+219,
+543
+],
+"walk_m": 5787,
+"walkable_pct": 99,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3271,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3176
+},
+"Long Spur": {
+"spot": [
+315,
+890
+],
+"walk_m": 7339,
+"walkable_pct": 98,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3499,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3200
+}
+}
+},
+"36": {
+"straight": 1595,
+"walk": 1666,
+"kill": 750,
+"home_to_kill": 917,
+"wall": 355,
+"seen": 41,
+"seen300": 86,
+"places": {
+"The Cut": {
+"spot": [
+564,
+581
+],
+"walk_m": 1371,
+"walkable_pct": 90,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.2,
+"daughter_to_gate_m": 841,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 681
+},
+"Still Lake": {
+"spot": [
+1052,
+849
+],
+"walk_m": 4789,
+"walkable_pct": 100,
+"seen_pct_of_24": 62,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.0,
+"daughter_to_gate_m": 4604,
+"daughter_beside_m": 162,
+"place_edge_to_gate_m": 4649
+},
+"Great Step": {
+"spot": [
+518,
+680
+],
+"walk_m": 2184,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.3,
+"daughter_to_gate_m": 815,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 473
+},
+"Lone Hill": {
+"spot": [
+923,
+432
+],
+"walk_m": 2842,
+"walkable_pct": 100,
+"seen_pct_of_24": 54,
+"rules_eased_step": 0,
+"daughter_climb_80": 24.1,
+"daughter_to_gate_m": 4268,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3881
+},
+"Closed Bowl": {
+"spot": [
+750,
+844
+],
+"walk_m": 3616,
+"walkable_pct": 98,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2302,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2062
+},
+"Wind Gap": {
+"spot": [
+486,
+256
+],
+"walk_m": 3772,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.1,
+"daughter_to_gate_m": 4025,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3936
+},
+"White Table": {
+"spot": [
+482,
+870
+],
+"walk_m": 6737,
+"walkable_pct": 100,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.1,
+"daughter_to_gate_m": 2135,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1879
+},
+"Long Spur": {
+"spot": [
+289,
+561
+],
+"walk_m": 7083,
+"walkable_pct": 99,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.1,
+"daughter_to_gate_m": 3296,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2896
+}
+}
+},
+"37": {
+"straight": 1896,
+"walk": 2166,
+"kill": 900,
+"home_to_kill": 1266,
+"wall": 195,
+"seen": 79,
+"seen300": 92,
+"places": {
+"The Cut": {
+"spot": [
+610,
+609
+],
+"walk_m": 1376,
+"walkable_pct": 87,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.0,
+"daughter_to_gate_m": 714,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 479
+},
+"Still Lake": {
+"spot": [
+500,
+1117
+],
+"walk_m": 5090,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.5,
+"daughter_to_gate_m": 5396,
+"daughter_beside_m": 111,
+"place_edge_to_gate_m": 5299
+},
+"Great Step": {
+"spot": [
+642,
+461
+],
+"walk_m": 2424,
+"walkable_pct": 98,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.3,
+"daughter_to_gate_m": 1336,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 964
+},
+"Lone Hill": {
+"spot": [
+680,
+948
+],
+"walk_m": 4053,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 24.0,
+"daughter_to_gate_m": 3482,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3412
+},
+"Closed Bowl": {
+"spot": [
+674,
+341
+],
+"walk_m": 3649,
+"walkable_pct": 97,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.6,
+"daughter_to_gate_m": 2313,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2058
+},
+"Wind Gap": {
+"spot": [
+127,
+631
+],
+"walk_m": 3764,
+"walkable_pct": 100,
+"seen_pct_of_24": 54,
+"rules_eased_step": 0,
+"daughter_climb_80": 25.9,
+"daughter_to_gate_m": 5257,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5094
+},
+"White Table": {
+"spot": [
+914,
+894
+],
+"walk_m": 5504,
+"walkable_pct": 98,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.3,
+"daughter_to_gate_m": 3684,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3599
+},
+"Long Spur": {
+"spot": [
+1040,
+720
+],
+"walk_m": 6860,
+"walkable_pct": 99,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.8,
+"daughter_to_gate_m": 3685,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3571
+}
+}
+},
+"38": {
+"straight": 2269,
+"walk": 2629,
+"kill": 900,
+"home_to_kill": 1729,
+"wall": 375,
+"seen": 44,
+"seen300": 44,
+"places": {
+"The Cut": {
+"spot": [
+484,
+499
+],
+"walk_m": 1240,
+"walkable_pct": 83,
+"seen_pct_of_24": 38,
+"rules_eased_step": 2,
+"daughter_climb_80": 20.2,
+"daughter_to_gate_m": 1403,
+"daughter_beside_m": 155,
+"place_edge_to_gate_m": 1409
+},
+"Still Lake": {
+"spot": [
+141,
+450
+],
+"walk_m": 2982,
+"walkable_pct": 100,
+"seen_pct_of_24": 79,
+"rules_eased_step": 2,
+"daughter_climb_80": 1.9,
+"daughter_to_gate_m": 4674,
+"daughter_beside_m": 50,
+"place_edge_to_gate_m": 4724
+},
+"Great Step": {
+"spot": [
+469,
+381
+],
+"walk_m": 2354,
+"walkable_pct": 97,
+"seen_pct_of_24": 33,
+"rules_eased_step": 2,
+"daughter_climb_80": 1.6,
+"daughter_to_gate_m": 2350,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2080
+},
+"Lone Hill": {
+"spot": [
+513,
+799
+],
+"walk_m": 2453,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 2,
+"daughter_climb_80": 24.3,
+"daughter_to_gate_m": 2852,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2450
+},
+"Closed Bowl": {
+"spot": [
+550,
+281
+],
+"walk_m": 3612,
+"walkable_pct": 96,
+"seen_pct_of_24": 25,
+"rules_eased_step": 2,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2852,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2635
+},
+"Wind Gap": {
+"spot": [
+142,
+816
+],
+"walk_m": 3675,
+"walkable_pct": 100,
+"seen_pct_of_24": 46,
+"rules_eased_step": 2,
+"daughter_climb_80": 33.8,
+"daughter_to_gate_m": 5412,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5235
+},
+"White Table": {
+"spot": [
+982,
+709
+],
+"walk_m": 6268,
+"walkable_pct": 98,
+"seen_pct_of_24": 33,
+"rules_eased_step": 2,
+"daughter_climb_80": 2.8,
+"daughter_to_gate_m": 3403,
+"daughter_beside_m": 153,
+"place_edge_to_gate_m": 3556
+},
+"Long Spur": {
+"spot": [
+945,
+441
+],
+"walk_m": 7511,
+"walkable_pct": 95,
+"seen_pct_of_24": 38,
+"rules_eased_step": 2,
+"daughter_climb_80": 5.0,
+"daughter_to_gate_m": 3221,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2932
+}
+}
+},
+"39": {
+"straight": 1548,
+"walk": 1625,
+"kill": 731,
+"home_to_kill": 894,
+"wall": 300,
+"seen": 0,
+"seen300": 0,
+"places": {
+"The Cut": {
+"spot": [
+593,
+669
+],
+"walk_m": 1316,
+"walkable_pct": 94,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.2,
+"daughter_to_gate_m": 786,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 566
+},
+"Still Lake": {
+"spot": [
+203,
+939
+],
+"walk_m": 4952,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.5,
+"daughter_to_gate_m": 5219,
+"daughter_beside_m": 57,
+"place_edge_to_gate_m": 5271
+},
+"Great Step": {
+"spot": [
+694,
+680
+],
+"walk_m": 2149,
+"walkable_pct": 99,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.3,
+"daughter_to_gate_m": 690,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 319
+},
+"Lone Hill": {
+"spot": [
+314,
+446
+],
+"walk_m": 2425,
+"walkable_pct": 100,
+"seen_pct_of_24": 54,
+"rules_eased_step": 0,
+"daughter_climb_80": 24.8,
+"daughter_to_gate_m": 3872,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3640
+},
+"Closed Bowl": {
+"spot": [
+834,
+533
+],
+"walk_m": 3339,
+"walkable_pct": 92,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 1868,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1610
+},
+"Wind Gap": {
+"spot": [
+593,
+79
+],
+"walk_m": 5143,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 16.9,
+"daughter_to_gate_m": 5529,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5156
+},
+"White Table": {
+"spot": [
+989,
+602
+],
+"walk_m": 5154,
+"walkable_pct": 99,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3217,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2876
+},
+"Long Spur": {
+"spot": [
+719,
+1019
+],
+"walk_m": 5683,
+"walkable_pct": 82,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.3,
+"daughter_to_gate_m": 3792,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3575
+}
+}
+},
+"40": {
+"straight": 1784,
+"walk": 1815,
+"kill": 817,
+"home_to_kill": 998,
+"wall": 385,
+"seen": 34,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+572,
+450
+],
+"walk_m": 1000,
+"walkable_pct": 100,
+"seen_pct_of_24": 58,
+"rules_eased_step": 1,
+"daughter_climb_80": 1.3,
+"daughter_to_gate_m": 1646,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1528
+},
+"Still Lake": {
+"spot": [
+274,
+235
+],
+"walk_m": 4603,
+"walkable_pct": 100,
+"seen_pct_of_24": 71,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.9,
+"daughter_to_gate_m": 4601,
+"daughter_beside_m": 59,
+"place_edge_to_gate_m": 4577
+},
+"Great Step": {
+"spot": [
+530,
+668
+],
+"walk_m": 2494,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.5,
+"daughter_to_gate_m": 681,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 310
+},
+"Lone Hill": {
+"spot": [
+909,
+370
+],
+"walk_m": 2800,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 1,
+"daughter_climb_80": 31.0,
+"daughter_to_gate_m": 4153,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3868
+},
+"Closed Bowl": {
+"spot": [
+619,
+823
+],
+"walk_m": 3764,
+"walkable_pct": 98,
+"seen_pct_of_24": 33,
+"rules_eased_step": 1,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2011,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1717
+},
+"Wind Gap": {
+"spot": [
+1025,
+589
+],
+"walk_m": 4172,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 1,
+"daughter_climb_80": 25.8,
+"daughter_to_gate_m": 4464,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4172
+},
+"White Table": {
+"spot": [
+575,
+1009
+],
+"walk_m": 5743,
+"walkable_pct": 99,
+"seen_pct_of_24": 29,
+"rules_eased_step": 1,
+"daughter_climb_80": 2.6,
+"daughter_to_gate_m": 3748,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3485
+},
+"Long Spur": {
+"spot": [
+209,
+724
+],
+"walk_m": 7111,
+"walkable_pct": 89,
+"seen_pct_of_24": 25,
+"rules_eased_step": 1,
+"daughter_climb_80": 4.0,
+"daughter_to_gate_m": 3606,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3397
+}
+}
+},
+"41": {
+"straight": 1697,
+"walk": 1862,
+"kill": 838,
+"home_to_kill": 1024,
+"wall": 80,
+"seen": 31,
+"seen300": 76,
+"places": {
+"The Cut": {
+"spot": [
+641,
+543
+],
+"walk_m": 1354,
+"walkable_pct": 90,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.5,
+"daughter_to_gate_m": 1008,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 702
+},
+"Still Lake": {
+"spot": [
+311,
+1011
+],
+"walk_m": 4644,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.9,
+"daughter_to_gate_m": 4979,
+"daughter_beside_m": 101,
+"place_edge_to_gate_m": 5056
+},
+"Great Step": {
+"spot": [
+639,
+746
+],
+"walk_m": 2092,
+"walkable_pct": 96,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.9,
+"daughter_to_gate_m": 1539,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1056
+},
+"Lone Hill": {
+"spot": [
+186,
+849
+],
+"walk_m": 4417,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 29.0,
+"daughter_to_gate_m": 5258,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5172
+},
+"Closed Bowl": {
+"spot": [
+821,
+403
+],
+"walk_m": 3753,
+"walkable_pct": 99,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2519,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2253
+},
+"Wind Gap": {
+"spot": [
+196,
+333
+],
+"walk_m": 4233,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 30.5,
+"daughter_to_gate_m": 5603,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5288
+},
+"White Table": {
+"spot": [
+870,
+913
+],
+"walk_m": 5934,
+"walkable_pct": 99,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.1,
+"daughter_to_gate_m": 3377,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3231
+},
+"Long Spur": {
+"spot": [
+948,
+781
+],
+"walk_m": 7031,
+"walkable_pct": 93,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 6.6,
+"daughter_to_gate_m": 2919,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2717
+}
+}
+},
+"42": {
+"straight": 2163,
+"walk": 2209,
+"kill": 900,
+"home_to_kill": 1309,
+"wall": 320,
+"seen": 1,
+"seen300": 17,
+"places": {
+"The Cut": {
+"spot": [
+550,
+832
+],
+"walk_m": 1168,
+"walkable_pct": 98,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.0,
+"daughter_to_gate_m": 2578,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2351
+},
+"Still Lake": {
+"spot": [
+621,
+1095
+],
+"walk_m": 3192,
+"walkable_pct": 100,
+"seen_pct_of_24": 71,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.2,
+"daughter_to_gate_m": 4871,
+"daughter_beside_m": 153,
+"place_edge_to_gate_m": 4878
+},
+"Great Step": {
+"spot": [
+574,
+608
+],
+"walk_m": 1901,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.6,
+"daughter_to_gate_m": 658,
+"daughter_beside_m": 53,
+"place_edge_to_gate_m": 45
+},
+"Lone Hill": {
+"spot": [
+829,
+866
+],
+"walk_m": 2040,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 30.9,
+"daughter_to_gate_m": 3828,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3606
+},
+"Closed Bowl": {
+"spot": [
+374,
+870
+],
+"walk_m": 3510,
+"walkable_pct": 74,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.4,
+"daughter_to_gate_m": 3516,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3206
+},
+"Wind Gap": {
+"spot": [
+1012,
+790
+],
+"walk_m": 3750,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 31.6,
+"daughter_to_gate_m": 4814,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4557
+},
+"White Table": {
+"spot": [
+549,
+246
+],
+"walk_m": 5888,
+"walkable_pct": 99,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.6,
+"daughter_to_gate_m": 3138,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3058
+},
+"Long Spur": {
+"spot": [
+374,
+293
+],
+"walk_m": 7358,
+"walkable_pct": 90,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.0,
+"daughter_to_gate_m": 3350,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3103
+}
+}
+},
+"43": {
+"straight": 1577,
+"walk": 1598,
+"kill": 719,
+"home_to_kill": 879,
+"wall": 240,
+"seen": 100,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+602,
+548
+],
+"walk_m": 1223,
+"walkable_pct": 92,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.9,
+"daughter_to_gate_m": 819,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 421
+},
+"Still Lake": {
+"spot": [
+760,
+1079
+],
+"walk_m": 4910,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.8,
+"daughter_to_gate_m": 4841,
+"daughter_beside_m": 88,
+"place_edge_to_gate_m": 4915
+},
+"Great Step": {
+"spot": [
+540,
+470
+],
+"walk_m": 2231,
+"walkable_pct": 96,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.0,
+"daughter_to_gate_m": 1638,
+"daughter_beside_m": 146,
+"place_edge_to_gate_m": 1064
+},
+"Lone Hill": {
+"spot": [
+724,
+229
+],
+"walk_m": 4041,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.8,
+"daughter_to_gate_m": 3986,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3716
+},
+"Closed Bowl": {
+"spot": [
+524,
+873
+],
+"walk_m": 3460,
+"walkable_pct": 97,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2733,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2436
+},
+"Wind Gap": {
+"spot": [
+1058,
+579
+],
+"walk_m": 3580,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 32.3,
+"daughter_to_gate_m": 4882,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4687
+},
+"White Table": {
+"spot": [
+394,
+986
+],
+"walk_m": 5267,
+"walkable_pct": 73,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.6,
+"daughter_to_gate_m": 4007,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3828
+},
+"Long Spur": {
+"spot": [
+259,
+846
+],
+"walk_m": 6044,
+"walkable_pct": 96,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.5,
+"daughter_to_gate_m": 3717,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3489
+}
+}
+},
+"44": {
+"straight": 1781,
+"walk": 1869,
+"kill": 841,
+"home_to_kill": 1028,
+"wall": 230,
+"seen": 0,
+"seen300": 4,
+"places": {
+"The Cut": {
+"spot": [
+669,
+554
+],
+"walk_m": 1371,
+"walkable_pct": 68,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.7,
+"daughter_to_gate_m": 1189,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 688
+},
+"Still Lake": {
+"spot": [
+189,
+869
+],
+"walk_m": 5094,
+"walkable_pct": 100,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.9,
+"daughter_to_gate_m": 5033,
+"daughter_beside_m": 101,
+"place_edge_to_gate_m": 4855
+},
+"Great Step": {
+"spot": [
+679,
+690
+],
+"walk_m": 2340,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 7.1,
+"daughter_to_gate_m": 657,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 204
+},
+"Lone Hill": {
+"spot": [
+730,
+179
+],
+"walk_m": 4104,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 0,
+"daughter_climb_80": 30.9,
+"daughter_to_gate_m": 4636,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4414
+},
+"Closed Bowl": {
+"spot": [
+876,
+574
+],
+"walk_m": 3535,
+"walkable_pct": 87,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.0,
+"daughter_to_gate_m": 2261,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1986
+},
+"Wind Gap": {
+"spot": [
+165,
+494
+],
+"walk_m": 4134,
+"walkable_pct": 100,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 36.0,
+"daughter_to_gate_m": 5315,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4845
+},
+"White Table": {
+"spot": [
+950,
+753
+],
+"walk_m": 5585,
+"walkable_pct": 100,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.4,
+"daughter_to_gate_m": 3007,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2714
+},
+"Long Spur": {
+"spot": [
+576,
+1038
+],
+"walk_m": 5906,
+"walkable_pct": 93,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 6.7,
+"daughter_to_gate_m": 3798,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3606
+}
+}
+},
+"45": {
+"straight": 1514,
+"walk": 1530,
+"kill": 689,
+"home_to_kill": 842,
+"wall": 440,
+"seen": 94,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+793,
+539
+],
+"walk_m": 1099,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.2,
+"daughter_to_gate_m": 2482,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2284
+},
+"Still Lake": {
+"spot": [
+799,
+170
+],
+"walk_m": 4337,
+"walkable_pct": 100,
+"seen_pct_of_24": 83,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.4,
+"daughter_to_gate_m": 4725,
+"daughter_beside_m": 39,
+"place_edge_to_gate_m": 4724
+},
+"Great Step": {
+"spot": [
+509,
+550
+],
+"walk_m": 2068,
+"walkable_pct": 100,
+"seen_pct_of_24": 54,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.7,
+"daughter_to_gate_m": 796,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 393
+},
+"Lone Hill": {
+"spot": [
+878,
+931
+],
+"walk_m": 4078,
+"walkable_pct": 100,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 28.9,
+"daughter_to_gate_m": 4547,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4339
+},
+"Closed Bowl": {
+"spot": [
+550,
+315
+],
+"walk_m": 3221,
+"walkable_pct": 92,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.1,
+"daughter_to_gate_m": 2746,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2609
+},
+"Wind Gap": {
+"spot": [
+1085,
+731
+],
+"walk_m": 4353,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 32.9,
+"daughter_to_gate_m": 5409,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5220
+},
+"White Table": {
+"spot": [
+330,
+810
+],
+"walk_m": 5285,
+"walkable_pct": 100,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2898,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2669
+},
+"Long Spur": {
+"spot": [
+223,
+560
+],
+"walk_m": 7166,
+"walkable_pct": 87,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 6.6,
+"daughter_to_gate_m": 3284,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2903
+}
+}
+},
+"46": {
+"straight": 1423,
+"walk": 1455,
+"kill": 655,
+"home_to_kill": 800,
+"wall": 455,
+"seen": 100,
+"seen300": 100,
+"places": {
+"The Cut": {
+"spot": [
+558,
+512
+],
+"walk_m": 1315,
+"walkable_pct": 91,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 2.1,
+"daughter_to_gate_m": 1474,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1233
+},
+"Still Lake": {
+"spot": [
+383,
+210
+],
+"walk_m": 4494,
+"walkable_pct": 100,
+"seen_pct_of_24": 79,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.8,
+"daughter_to_gate_m": 4939,
+"daughter_beside_m": 90,
+"place_edge_to_gate_m": 4591
+},
+"Great Step": {
+"spot": [
+709,
+583
+],
+"walk_m": 2096,
+"walkable_pct": 100,
+"seen_pct_of_24": 25,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.2,
+"daughter_to_gate_m": 670,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 290
+},
+"Lone Hill": {
+"spot": [
+423,
+836
+],
+"walk_m": 2341,
+"walkable_pct": 100,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 32.9,
+"daughter_to_gate_m": 3173,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2948
+},
+"Closed Bowl": {
+"spot": [
+759,
+868
+],
+"walk_m": 3584,
+"walkable_pct": 93,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2537,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2345
+},
+"Wind Gap": {
+"spot": [
+423,
+1029
+],
+"walk_m": 4268,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 30.1,
+"daughter_to_gate_m": 4803,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4420
+},
+"White Table": {
+"spot": [
+951,
+880
+],
+"walk_m": 5413,
+"walkable_pct": 64,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.5,
+"daughter_to_gate_m": 3589,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3534
+},
+"Long Spur": {
+"spot": [
+943,
+409
+],
+"walk_m": 6339,
+"walkable_pct": 92,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3324,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3144
+}
+}
+},
+"47": {
+"straight": 1458,
+"walk": 1499,
+"kill": 675,
+"home_to_kill": 825,
+"wall": 165,
+"seen": 0,
+"seen300": 4,
+"places": {
+"The Cut": {
+"spot": [
+560,
+581
+],
+"walk_m": 1182,
+"walkable_pct": 88,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.3,
+"daughter_to_gate_m": 744,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 508
+},
+"Still Lake": {
+"spot": [
+580,
+104
+],
+"walk_m": 4375,
+"walkable_pct": 100,
+"seen_pct_of_24": 71,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.9,
+"daughter_to_gate_m": 5304,
+"daughter_beside_m": 149,
+"place_edge_to_gate_m": 5182
+},
+"Great Step": {
+"spot": [
+465,
+489
+],
+"walk_m": 2174,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.1,
+"daughter_to_gate_m": 1971,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1884
+},
+"Lone Hill": {
+"spot": [
+861,
+374
+],
+"walk_m": 2621,
+"walkable_pct": 100,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 33.2,
+"daughter_to_gate_m": 3881,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3569
+},
+"Closed Bowl": {
+"spot": [
+343,
+471
+],
+"walk_m": 3436,
+"walkable_pct": 88,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.4,
+"daughter_to_gate_m": 3057,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2680
+},
+"Wind Gap": {
+"spot": [
+1049,
+449
+],
+"walk_m": 4163,
+"walkable_pct": 100,
+"seen_pct_of_24": 62,
+"rules_eased_step": 0,
+"daughter_climb_80": 27.8,
+"daughter_to_gate_m": 5017,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 4712
+},
+"White Table": {
+"spot": [
+635,
+998
+],
+"walk_m": 5289,
+"walkable_pct": 96,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.6,
+"daughter_to_gate_m": 3432,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3120
+},
+"Long Spur": {
+"spot": [
+429,
+967
+],
+"walk_m": 6400,
+"walkable_pct": 80,
+"seen_pct_of_24": 46,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3472,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3161
+}
+}
+},
+"48": {
+"straight": 1461,
+"walk": 1496,
+"kill": 673,
+"home_to_kill": 823,
+"wall": 260,
+"seen": 43,
+"seen300": 77,
+"places": {
+"The Cut": {
+"spot": [
+787,
+549
+],
+"walk_m": 1129,
+"walkable_pct": 100,
+"seen_pct_of_24": 29,
+"rules_eased_step": 2,
+"daughter_climb_80": 7.5,
+"daughter_to_gate_m": 2244,
+"daughter_beside_m": 118,
+"place_edge_to_gate_m": 2088
+},
+"Still Lake": {
+"spot": [
+328,
+230
+],
+"walk_m": 4748,
+"walkable_pct": 100,
+"seen_pct_of_24": 75,
+"rules_eased_step": 2,
+"daughter_climb_80": 1.8,
+"daughter_to_gate_m": 4645,
+"daughter_beside_m": 28,
+"place_edge_to_gate_m": 4652
+},
+"Great Step": {
+"spot": [
+460,
+507
+],
+"walk_m": 2406,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 2,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2096,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1758
+},
+"Lone Hill": {
+"spot": [
+766,
+837
+],
+"walk_m": 3061,
+"walkable_pct": 98,
+"seen_pct_of_24": 29,
+"rules_eased_step": 2,
+"daughter_climb_80": 25.6,
+"daughter_to_gate_m": 2398,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2345
+},
+"Closed Bowl": {
+"spot": [
+663,
+919
+],
+"walk_m": 3918,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 2,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 2678,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2430
+},
+"Wind Gap": {
+"spot": [
+655,
+104
+],
+"walk_m": 4725,
+"walkable_pct": 100,
+"seen_pct_of_24": 25,
+"rules_eased_step": 2,
+"daughter_climb_80": 44.9,
+"daughter_to_gate_m": 5511,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5236
+},
+"White Table": {
+"spot": [
+399,
+816
+],
+"walk_m": 5900,
+"walkable_pct": 100,
+"seen_pct_of_24": 54,
+"rules_eased_step": 2,
+"daughter_climb_80": 0.9,
+"daughter_to_gate_m": 2259,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1993
+},
+"Long Spur": {
+"spot": [
+230,
+761
+],
+"walk_m": 6870,
+"walkable_pct": 90,
+"seen_pct_of_24": 25,
+"rules_eased_step": 2,
+"daughter_climb_80": 2.7,
+"daughter_to_gate_m": 3362,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3209
+}
+}
+},
+"49": {
+"straight": 1797,
+"walk": 1918,
+"kill": 863,
+"home_to_kill": 1055,
+"wall": 390,
+"seen": 5,
+"seen300": 94,
+"places": {
+"The Cut": {
+"spot": [
+573,
+789
+],
+"walk_m": 1385,
+"walkable_pct": 100,
+"seen_pct_of_24": 58,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.8,
+"daughter_to_gate_m": 1784,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1520
+},
+"Still Lake": {
+"spot": [
+453,
+182
+],
+"walk_m": 5077,
+"walkable_pct": 100,
+"seen_pct_of_24": 42,
+"rules_eased_step": 0,
+"daughter_climb_80": 1.5,
+"daughter_to_gate_m": 4852,
+"daughter_beside_m": 83,
+"place_edge_to_gate_m": 4442
+},
+"Great Step": {
+"spot": [
+718,
+649
+],
+"walk_m": 2621,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 5.4,
+"daughter_to_gate_m": 711,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 569
+},
+"Lone Hill": {
+"spot": [
+290,
+529
+],
+"walk_m": 2623,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 0,
+"daughter_climb_80": 24.0,
+"daughter_to_gate_m": 3764,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3392
+},
+"Closed Bowl": {
+"spot": [
+789,
+929
+],
+"walk_m": 4173,
+"walkable_pct": 94,
+"seen_pct_of_24": 50,
+"rules_eased_step": 0,
+"daughter_climb_80": 0.0,
+"daughter_to_gate_m": 3308,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3093
+},
+"Wind Gap": {
+"spot": [
+85,
+539
+],
+"walk_m": 4373,
+"walkable_pct": 98,
+"seen_pct_of_24": 29,
+"rules_eased_step": 0,
+"daughter_climb_80": 13.3,
+"daughter_to_gate_m": 5782,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5406
+},
+"White Table": {
+"spot": [
+889,
+305
+],
+"walk_m": 6294,
+"walkable_pct": 98,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 4.2,
+"daughter_to_gate_m": 3785,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3607
+},
+"Long Spur": {
+"spot": [
+969,
+725
+],
+"walk_m": 6707,
+"walkable_pct": 87,
+"seen_pct_of_24": 33,
+"rules_eased_step": 0,
+"daughter_climb_80": 3.5,
+"daughter_to_gate_m": 3293,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3069
+}
+}
+},
+"50": {
+"straight": 1946,
+"walk": 2172,
+"kill": 900,
+"home_to_kill": 1272,
+"wall": 535,
+"seen": 26,
+"seen300": 39,
+"places": {
+"The Cut": {
+"spot": [
+593,
+750
+],
+"walk_m": 1397,
+"walkable_pct": 88,
+"seen_pct_of_24": 33,
+"rules_eased_step": 2,
+"daughter_climb_80": 4.4,
+"daughter_to_gate_m": 1733,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1586
+},
+"Still Lake": {
+"spot": [
+130,
+663
+],
+"walk_m": 3539,
+"walkable_pct": 100,
+"seen_pct_of_24": 67,
+"rules_eased_step": 2,
+"daughter_climb_80": 1.0,
+"daughter_to_gate_m": 4479,
+"daughter_beside_m": 39,
+"place_edge_to_gate_m": 4517
+},
+"Great Step": {
+"spot": [
+453,
+459
+],
+"walk_m": 2667,
+"walkable_pct": 100,
+"seen_pct_of_24": 33,
+"rules_eased_step": 2,
+"daughter_climb_80": 2.7,
+"daughter_to_gate_m": 1733,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 1507
+},
+"Lone Hill": {
+"spot": [
+483,
+1129
+],
+"walk_m": 4412,
+"walkable_pct": 99,
+"seen_pct_of_24": 33,
+"rules_eased_step": 2,
+"daughter_climb_80": 29.9,
+"daughter_to_gate_m": 5821,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5415
+},
+"Closed Bowl": {
+"spot": [
+844,
+560
+],
+"walk_m": 4165,
+"walkable_pct": 97,
+"seen_pct_of_24": 29,
+"rules_eased_step": 2,
+"daughter_climb_80": 3.6,
+"daughter_to_gate_m": 2375,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2210
+},
+"Wind Gap": {
+"spot": [
+591,
+1106
+],
+"walk_m": 4268,
+"walkable_pct": 100,
+"seen_pct_of_24": 38,
+"rules_eased_step": 2,
+"daughter_climb_80": 28.8,
+"daughter_to_gate_m": 5263,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 5095
+},
+"White Table": {
+"spot": [
+854,
+350
+],
+"walk_m": 6725,
+"walkable_pct": 99,
+"seen_pct_of_24": 54,
+"rules_eased_step": 2,
+"daughter_climb_80": 0.8,
+"daughter_to_gate_m": 2974,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 2940
+},
+"Long Spur": {
+"spot": [
+694,
+224
+],
+"walk_m": 7096,
+"walkable_pct": 80,
+"seen_pct_of_24": 54,
+"rules_eased_step": 2,
+"daughter_climb_80": 5.2,
+"daughter_to_gate_m": 3382,
+"daughter_beside_m": 0,
+"place_edge_to_gate_m": 3126
+}
+}
+}
+},
+"rail_up_to_25_pct": {
+"1": {
+"The Cut": {
+"climb": 0.1,
+"km": 1.82,
+"steep_pct": 0,
+"cut_pct": 32,
+"pylon_pct": 40
+},
+"Still Lake": {
+"climb": 0.1,
+"km": 5.02,
+"steep_pct": 0,
+"cut_pct": 11,
+"pylon_pct": 14
+},
+"Great Step": {
+"climb": 0.1,
+"km": 1.08,
+"steep_pct": 0,
+"cut_pct": 67,
+"pylon_pct": 29
+},
+"Wind Gap": {
+"climb": 0.1,
+"km": 5.92,
+"steep_pct": 0,
+"cut_pct": 11,
+"pylon_pct": 39
+},
+"Lone Hill": {
+"climb": 0.15,
+"km": 4.16,
+"steep_pct": 52,
+"cut_pct": 24,
+"pylon_pct": 29
+},
+"Closed Bowl": {
+"climb": 0.15,
+"km": 4.49,
+"steep_pct": 59,
+"cut_pct": 32,
+"pylon_pct": 34
+},
+"White Table": {
+"climb": 0.15,
+"km": 8.23,
+"steep_pct": 46,
+"cut_pct": 23,
+"pylon_pct": 28
+},
+"Long Spur": {
+"climb": 0.15,
+"km": 10.83,
+"steep_pct": 40,
+"cut_pct": 19,
+"pylon_pct": 21
+}
+},
+"5": {
+"The Cut": {
+"climb": 0.1,
+"km": 1.61,
+"steep_pct": 0,
+"cut_pct": 41,
+"pylon_pct": 53
+},
+"Still Lake": {
+"climb": 0.1,
+"km": 7.54,
+"steep_pct": 0,
+"cut_pct": 12,
+"pylon_pct": 17
+},
+"Great Step": {
+"climb": 0.15,
+"km": 1.07,
+"steep_pct": 87,
+"cut_pct": 53,
+"pylon_pct": 46
+},
+"Lone Hill": {
+"climb": 0.15,
+"km": 4.99,
+"steep_pct": 62,
+"cut_pct": 29,
+"pylon_pct": 34
+},
+"Wind Gap": {
+"climb": 0.15,
+"km": 9.41,
+"steep_pct": 26,
+"cut_pct": 5,
+"pylon_pct": 16
+},
+"White Table": {
+"climb": 0.15,
+"km": 6.79,
+"steep_pct": 50,
+"cut_pct": 28,
+"pylon_pct": 23
+},
+"Long Spur": {
+"climb": 0.15,
+"km": 17.3,
+"steep_pct": 17,
+"cut_pct": 4,
+"pylon_pct": 8
+},
+"Closed Bowl": {
+"climb": 0.25,
+"km": 6.99,
+"steep_pct": 54,
+"cut_pct": 7,
+"pylon_pct": 9
+}
+},
+"6": {
+"The Cut": {
+"climb": 0.06,
+"km": 1.51,
+"steep_pct": 0,
+"cut_pct": 14,
+"pylon_pct": 67
+},
+"Still Lake": {
+"climb": 0.06,
+"km": 8.37,
+"steep_pct": 0,
+"cut_pct": 8,
+"pylon_pct": 26
+},
+"Great Step": {
+"climb": 0.1,
+"km": 1.34,
+"steep_pct": 0,
+"cut_pct": 75,
+"pylon_pct": 24
+},
+"Wind Gap": {
+"climb": 0.1,
+"km": 6.06,
+"steep_pct": 0,
+"cut_pct": 8,
+"pylon_pct": 28
+},
+"White Table": {
+"climb": 0.15,
+"km": 6.41,
+"steep_pct": 52,
+"cut_pct": 31,
+"pylon_pct": 20
+},
+"Long Spur": {
+"climb": 0.15,
+"km": 9.19,
+"steep_pct": 41,
+"cut_pct": 22,
+"pylon_pct": 15
+},
+"Lone Hill": {
+"climb": 0.15,
+"km": 7.08,
+"steep_pct": 16,
+"cut_pct": 1,
+"pylon_pct": 12
+},
+"Closed Bowl": {
+"climb": 0.25,
+"km": 5.33,
+"steep_pct": 41,
+"cut_pct": 10,
+"pylon_pct": 12
+}
+},
+"8": {
+"The Cut": {
+"climb": 0.06,
+"km": 0.66,
+"steep_pct": 0,
+"cut_pct": 43,
+"pylon_pct": 57
+},
+"Lone Hill": {
+"climb": 0.1,
+"km": 8.26,
+"steep_pct": 0,
+"cut_pct": 3,
+"pylon_pct": 18
+},
+"Still Lake": {
+"climb": 0.15,
+"km": 5.02,
+"steep_pct": 21,
+"cut_pct": 11,
+"pylon_pct": 12
+},
+"Wind Gap": {
+"climb": 0.15,
+"km": 7.18,
+"steep_pct": 28,
+"cut_pct": 9,
+"pylon_pct": 21
+},
+"White Table": {
+"climb": 0.25,
+"km": 7.07,
+"steep_pct": 41,
+"cut_pct": 7,
+"pylon_pct": 9
+},
+"Long Spur": {
+"climb": 0.25,
+"km": 10.27,
+"steep_pct": 39,
+"cut_pct": 6,
+"pylon_pct": 7
+},
+"Great Step": {
+"climb": 0.25,
+"km": 3.12,
+"steep_pct": 63,
+"cut_pct": 14,
+"pylon_pct": 16
+},
+"Closed Bowl": {
+"climb": 0.25,
+"km": 7.46,
+"steep_pct": 42,
+"cut_pct": 8,
+"pylon_pct": 10
+}
+},
+"12": {
+"The Cut": {
+"climb": 0.1,
+"km": 1.69,
+"steep_pct": 0,
+"cut_pct": 20,
+"pylon_pct": 75
+},
+"Still Lake": {
+"climb": 0.1,
+"km": 5.22,
+"steep_pct": 0,
+"cut_pct": 12,
+"pylon_pct": 24
+},
+"Lone Hill": {
+"climb": 0.1,
+"km": 8.39,
+"steep_pct": 0,
+"cut_pct": 6,
+"pylon_pct": 28
+},
+"Closed Bowl": {
+"climb": 0.1,
+"km": 3.4,
+"steep_pct": 0,
+"cut_pct": 56,
+"pylon_pct": 23
+},
+"White Table": {
+"climb": 0.1,
+"km": 6.79,
+"steep_pct": 0,
+"cut_pct": 46,
+"pylon_pct": 24
+},
+"Great Step": {
+"climb": 0.15,
+"km": 1.26,
+"steep_pct": 82,
+"cut_pct": 58,
+"pylon_pct": 40
+},
+"Long Spur": {
+"climb": 0.15,
+"km": 4.75,
+"steep_pct": 59,
+"cut_pct": 41,
+"pylon_pct": 40
+},
+"Wind Gap": {
+"climb": 0.15,
+"km": 9.94,
+"steep_pct": 33,
+"cut_pct": 11,
+"pylon_pct": 17
+}
+}
+}
+}

@@ -1,0 +1,5 @@
+{
+  "rules": {"burst_once_per_shot": true, "axe_sweeps_bare": true},
+  "frames": {"axe": {"damage": 30}},
+  "mods": {"bounce": {"carry": 0.55}}
+}

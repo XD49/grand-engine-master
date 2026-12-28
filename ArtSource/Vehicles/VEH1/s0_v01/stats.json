@@ -1,0 +1,226 @@
+{
+ "Sled": {
+  "size_LWH": [
+   2.8,
+   1.135,
+   1.1
+  ],
+  "lo": [
+   -0.567,
+   0.0,
+   -1.4
+  ],
+  "hi": [
+   0.567,
+   1.1,
+   1.4
+  ],
+  "lowest_body_point": 0.26,
+  "tris": {
+   "Sled_Body": 432,
+   "Sled_Ski_L": 60,
+   "Sled_Ski_R": 60,
+   "Sled_Track": 228
+  },
+  "tris_all": 780,
+  "touches": 0,
+  "points": {
+   "Sled_Body": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "Sled_exit_left": [
+    -1.25,
+    0.0,
+    -0.336
+   ],
+   "Sled_exit_right": [
+    1.25,
+    0.0,
+    -0.336
+   ],
+   "Sled_hitch": [
+    -0.0,
+    0.3,
+    -1.4
+   ],
+   "Sled_seat": [
+    -0.0,
+    0.76,
+    -0.336
+   ],
+   "Sled_seat_2": [
+    -0.0,
+    0.8,
+    -0.86
+   ],
+   "Sled_Ski_L": [
+    -0.468,
+    0.0,
+    0.98
+   ],
+   "Sled_Ski_R": [
+    0.468,
+    0.0,
+    0.98
+   ],
+   "Sled_Track": [
+    -0.0,
+    0.165,
+    -0.62
+   ]
+  }
+ },
+ "Crawler": {
+  "size_LWH": [
+   4.6,
+   2.5,
+   2.4
+  ],
+  "lo": [
+   -1.25,
+   0.0,
+   -2.3
+  ],
+  "hi": [
+   1.25,
+   2.4,
+   2.3
+  ],
+  "lowest_body_point": 0.26,
+  "tris": {
+   "Crawler_Body": 708,
+   "Crawler_Track_L": 552,
+   "Crawler_Track_R": 552
+  },
+  "tris_all": 1812,
+  "touches": 0,
+  "points": {
+   "Crawler_Body": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "Crawler_exit_left": [
+    -1.95,
+    0.0,
+    0.552
+   ],
+   "Crawler_exit_right": [
+    1.95,
+    0.0,
+    0.552
+   ],
+   "Crawler_hitch": [
+    -0.0,
+    0.3,
+    -2.3
+   ],
+   "Crawler_seat": [
+    -0.0,
+    0.95,
+    0.552
+   ],
+   "Crawler_seat_2": [
+    -0.36,
+    0.95,
+    -0.5
+   ],
+   "Crawler_seat_3": [
+    0.36,
+    0.95,
+    -0.5
+   ],
+   "Crawler_seat_4": [
+    -0.0,
+    0.95,
+    -0.5
+   ],
+   "Crawler_Track_L": [
+    -0.938,
+    0.45,
+    -0.0
+   ],
+   "Crawler_Track_R": [
+    0.938,
+    0.45,
+    -0.0
+   ]
+  }
+ },
+ "Truck": {
+  "size_LWH": [
+   4.6,
+   2.0,
+   2.1
+  ],
+  "lo": [
+   -1.0,
+   0.0,
+   -2.3
+  ],
+  "hi": [
+   1.0,
+   2.1,
+   2.3
+  ],
+  "lowest_body_point": 0.26,
+  "tris": {
+   "Truck_Body": 808,
+   "Truck_Wheel_FL": 360,
+   "Truck_Wheel_BL": 360,
+   "Truck_Wheel_FR": 360,
+   "Truck_Wheel_BR": 360
+  },
+  "tris_all": 2248,
+  "touches": 0,
+  "points": {
+   "Truck_Body": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "Truck_exit_left": [
+    -1.7,
+    0.0,
+    0.552
+   ],
+   "Truck_exit_right": [
+    1.7,
+    0.0,
+    0.552
+   ],
+   "Truck_hitch": [
+    -0.0,
+    0.3,
+    -2.3
+   ],
+   "Truck_seat": [
+    -0.0,
+    0.95,
+    0.552
+   ],
+   "Truck_Wheel_BL": [
+    -0.85,
+    0.6,
+    -1.564
+   ],
+   "Truck_Wheel_BR": [
+    0.85,
+    0.6,
+    -1.564
+   ],
+   "Truck_Wheel_FL": [
+    -0.85,
+    0.6,
+    1.564
+   ],
+   "Truck_Wheel_FR": [
+    0.85,
+    0.6,
+    1.564
+   ]
+  }
+ }
+}

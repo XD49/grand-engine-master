@@ -1,0 +1,39 @@
+{
+ "raised_arm": {
+  "upper_arm_R": -80,
+  "forearm_R": -45,
+  "hand_R": 0,
+  "finger_a1_R": 40,
+  "finger_b1_R": 40,
+  "finger_a2_R": 10,
+  "finger_b2_R": 10,
+  "thumb1_R": -15,
+  "thumb2_R": -20
+ },
+ "raised_top_z": 0.387,
+ "settle_deg": {
+  "upper_arm_L": 0,
+  "thigh_L": 5,
+  "upper_arm_R": 0,
+  "thigh_R": 5
+ },
+ "core_open_deg": 140,
+ "open_checks": {
+  "140": {
+   "arm_hits": [],
+   "drum_min_z": 0.146
+  }
+ },
+ "snow_clearance": {
+  "open_min_gap_m": 0.094,
+  "shut_min_gap_m": 0.047
+ },
+ "basket_world": [
+  0.176,
+  0.71,
+  0.298
+ ],
+ "player_hand_to_basket_m": 0.879,
+ "sink_m": 0.04,
+ "robot_top_lying_m": 0.416
+}

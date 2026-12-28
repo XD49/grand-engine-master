@@ -1,0 +1,49 @@
+{
+  "_note": "DRAFT 2 = draft1.json plus what is below (run_rifle.py loads data.json, then draft1.json, then this). New: the limit by KIND, the automatic rifle (a grid of candidates), the played siege (T1). 'code' = read from origin/survival/siege-join (26b4e86d, 12-19). 'assumed' = the simulator's own.",
+
+  "mods": {
+    "pierce": {"not_on": ["launcher"]},
+    "bounce": {"not_on": ["launcher"]}
+  },
+  "_mods_note": "limit by KIND (approved with Draft 1): pierce and bounce are bullet mods, not for the launcher. 'not_on' lists frame kinds (pistol = any magazine gun, launcher, axe).",
+
+  "frames": {
+    "rifle": {
+      "model": "pistol", "types": ["projectile"],
+      "damage": 10, "weak_x": 2.0, "mag": 30, "reload_s": 2.0, "rate": 10, "min_shot_s": 0.05, "range_m": 90,
+      "carried": 300, "mags_start": 99999, "pile_every_s": 5.0, "aim_x": 1.25,
+      "_note": "The base candidate. run_rifle.py makes one frame per grid point (rifle_d<damage>_r<rate>_m<mag>_l<reload x10>). pull_s = 1 / rate.",
+      "_assumed": "model: it runs the pistol's code (one bullet a shot, the same mods). aim_x: automatic fire is 25% wider than a single pistol shot. mags_start: ammo never runs out in the run (an ammo box at hand, as in the played siege); 'carried' only marks the moment the 300 carried rounds are gone."
+    }
+  },
+  "rifle_grid": {"damage": [7, 10, 14], "rate": [8, 10, 12], "mag": [30, 45], "reload_s": [2.0, 2.5]},
+
+  "enemies": {
+    "swarm_siege": {"small": true, "hp": 20, "rad": 0.25, "speed": [4.2, 5.4], "contact_m": 1.1, "bite": 7, "stays": true, "bite_s": 1.1, "pri": false,
+                    "_code": "SwarmRig: speedMs 4.2-5.4 (a group shares one), reachM 1.1, hits 2 (two body hits kill; here 20 health and the gun's damage, so 10 = 2 shots). SwarmLife: biteHurt 7 every biteEveryS 1.1; it stays and keeps biting."},
+    "breaker_siege": {"hp": 100, "armour": 0.08, "rad": 1.0, "speed": [2.2, 2.2], "contact_m": 20.0, "wind_s": 2.4, "charge_ms": 12.0, "recover_s": 2.2,
+                      "bite": 45, "stays": true, "pri": false, "dodge": 0.5, "vent_pri_m": 40.0,
+                      "_code": "SwarmBreaker: hp 100, armourX 0.08 (the shell takes 8% of any hit), walkMs 2.2, winds up at chargeFromM 20 for windS 2.4 (only then the vent is open: a bullet on it does full damage), chargeMs 12, hurt 45, recoverS 2.2, body 2 m wide.",
+                      "_assumed": "dodge: half of the charges miss the player (it turns 14 deg a second; the sim's player cannot step aside). vent_pri_m: while the vent is open the player shoots the breaker first (it counts as 40 m nearer). It stands at 20 m between charges. A blast or an axe never counts as a vent hit (the code: only the 'eye' collider)."}
+  },
+
+  "skills": {
+    "s60": {"vent": 0.25}, "s90": {"vent": 0.45},
+    "_assumed2": "vent: the share of bullets that land on the breaker's open vent (0.6 x 0.36 m at 20 m) out of those that hit its body."
+  },
+
+  "scenarios": {
+    "T1": {"name": "the played siege: 180 s thaw, waves 4 -> 40, breakers", "kind": "thaw",
+           "thaw_s": 180.0, "pulse_from": 0.08, "first_every_s": 22.0, "last_every_s": 3.5, "pulse_pow": 1.5,
+           "wave": [4, 40], "wave_pow": 1.5, "group_max": 12, "sides_max": 4, "total_max": 600, "max_alive": 200,
+           "breaker_from": 0.5, "breaker_every": 4, "breakers_max": 2, "spawn_m": [40.0, 55.0], "apart_m": 0.9,
+           "swarm": "swarm_siege", "breaker": "breaker_siege", "cap_s": 210,
+           "_code": "SwarmSleeper.cs SleeperSettings defaults; the same values are serialized in Survival_SiegePlay.unity for both sleepers. SiegeRules.cs holds no numbers.",
+           "_assumed": "The fire is at full warmth the whole time (thaw = t / 180). The waves stop at thaw 1 (the core is taken). max_alive is only reported, not enforced. Enemies come from all round (in the scene sleeper A has a rock face behind it)."},
+    "T1s": {"name": "the played siege without the breakers (the swarm alone)", "kind": "thaw",
+           "thaw_s": 180.0, "pulse_from": 0.08, "first_every_s": 22.0, "last_every_s": 3.5, "pulse_pow": 1.5,
+           "wave": [4, 40], "wave_pow": 1.5, "group_max": 12, "sides_max": 4, "total_max": 600, "max_alive": 200,
+           "breaker_from": 0.5, "breaker_every": 4, "breakers_max": 0, "spawn_m": [40.0, 55.0], "apart_m": 0.9,
+           "swarm": "swarm_siege", "breaker": "breaker_siege", "cap_s": 210}
+  }
+}

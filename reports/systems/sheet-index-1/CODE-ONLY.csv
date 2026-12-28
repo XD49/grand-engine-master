@@ -1,0 +1,44 @@
+﻿key,what,value,unit,where,field,named_on,note
+rifle.weak_x,A hit on the weak spot counts,2,times,Loop/GunPlay/LoopGun.cs:59,weakX,SYS-FINDS-2.md,He fights with it today
+rifle.spread_deg,Rifle: spread of the first shot,0.5,°,Loop/GunPlay/LoopGun.cs:63,rifleSpreadDeg,,
+rifle.bloom_deg,... each shot adds,0.25,°,Loop/GunPlay/LoopGun.cs:63,rifleBloomPerShot,,
+rifle.bloom_most_deg,... at most,4,°,Loop/GunPlay/LoopGun.cs:63,rifleBloomMaxDeg,,
+gun.range_m,A round reaches,90,m,Loop/GunPlay/LoopGun.cs:59,rangeM,,
+axe.reach_m,Axe: reach,2.6,m,Loop/GunPlay/LoopGun.cs:65,axeReachM,,SYS-COST-1 names 2.6 for something else
+axe.swing_s,Axe: one swing,1.5,seconds,Loop/GunPlay/LoopGun.cs:65,axeSwingS,SYS-COST-1.md,
+stamina.run_s,Running takes,1.667,stamina a second,Move/Settings/MoveSettings.asset:81,runDrainPerS,SYS-FOOD-1.md,60 s of running from full
+stamina.rest_s,Standing gives back,5,stamina a second,Move/Settings/MoveSettings.asset:75,refillRest,SYS-CLIMB-1.md,
+stamina.walk_s,Walking gives back,2,stamina a second,Move/Settings/MoveSettings.asset:76,refillMoving,,
+stamina.wait_s,... but first waits,2,seconds,Move/Settings/MoveSettings.asset:77,refillDelayS,SYS-CLIMB-1.md,
+stamina.again_at,Out of breath until,30,stamina,Move/Settings/MoveSettings.asset:80,recoverAt,SYS-STATE-1.md,The white mark on the glass is approved at 30
+stamina.swing,A work swing takes,2.25,stamina,Move/Settings/MoveSettings.asset:84,swingCost,SYS-COST-1.md,
+stamina.strike,A strike on a tree takes,2,stamina,Loop/Settings/LoopSettings.asset:16,staminaPerStrike,,
+stamina.fire_x,Near a fire it comes back,2,times,Move/Settings/MoveSettings.asset:86,fireRefillMul,SYS-STATE-1.md,
+climb.hold_s,Hanging on a wall takes,2,stamina a second,Anim/Mix/FreeClimb/Resources/FreeClimbSettings.asset:10687,drainHold,FIRST-TABLE.md,"SYS-CLIMB-1 has the changes, not this start number"
+climb.move_s,Climbing takes,6.5,stamina a second,Anim/Mix/FreeClimb/Resources/FreeClimbSettings.asset:10688,drainMove,FIRST-TABLE.md,As above
+climb.leap,A leap on the wall takes,12,stamina,Anim/Mix/FreeClimb/Resources/FreeClimbSettings.asset:10689,lungeCost,FIRST-TABLE.md,
+health.limp_at,Under this health he goes slower,60,health,Loop/Settings/LoopNight.asset:126,stumbleHealth,SYS-WRECK-3.md,
+health.limp_x,... at,0.7,times,Loop/Settings/LoopNight.asset:109,freezeSpeed,SYS-WRECK-3.md,
+health.crawl_at,Under this health he hardly moves,25,health,Loop/Settings/LoopNight.asset:127,crawlHealth,SYS-WRECK-3.md,
+health.crawl_x,... at,0.3,times,Loop/Settings/LoopNight.asset:110,collapseSpeed,SYS-WRECK-3.md,
+cold.shiver_at,"He shivers, and aims worse, under",45,warmth,Loop/Settings/LoopNight.asset:106,shiverAt,SYS-WRECK-5.md,
+wall.health,A wood wall holds,60,health,Loop/Grid/GridBuild.cs:49,wallHp,,With the next row: one machine is through in 10 s
+swarm.gnaw_s,One machine takes from a wall,6,health a second,Swarm/SwarmLife.cs:41,gnawDps,,
+swarm.reach_m,A machine bites from,1.35,m,Swarm/SwarmLife.cs:24,meleeM,,
+swarm.next_s,A dead hunter's place is taken after,1.5,seconds,Swarm/SwarmLife.cs:27,refillS,,How fast the pressure comes back
+swarm.to_fire,Machines that do not hunt: share that go for his fire,0.45,share,Swarm/SwarmLife.cs:32,fireW,,
+swarm.to_wall,... for his walls,0.35,share,Swarm/SwarmLife.cs:32,wallW,,
+swarm.to_guard,... that guard the core,0.2,share,Swarm/SwarmLife.cs:32,guardW,,
+charger.sees_from_m,Charger: charges from,20,m,Swarm/SwarmBreaker.cs:21,chargeFromM,,
+charger.runs_m,Charger: runs at most,34,m,Swarm/SwarmBreaker.cs:23,chargeM,SYS-VEHICLE-1.md,
+charger.rest_s,Charger: open after a miss for,2.2,seconds,Swarm/SwarmBreaker.cs:24,recoverS,,His time to shoot the core
+charger.stun_s,Charger: open after hitting a wall or rock for,2.5,seconds,Swarm/SwarmBreaker.cs:30,stunS,,As above
+charger.down_s,He lies on the ground after its hit for,1.8,seconds,Swarm/SwarmBreaker.cs:27,downS,,
+core.blast_kill_m,The last pulse kills within,8,m,Swarm/SwarmSleeper.cs:41,blastKillM,SYS-RAID-DAY-1.md,
+core.blast_push_m,... and throws within,16,m,Swarm/SwarmSleeper.cs:41,blastPushM,SYS-RAID-DAY-1.md,
+patrol2.hour,Second patrol comes at,22.5,clock hour,CrashWatch/CrashWatchSettings.cs:148,patrol2Hour,,"Switched off in the code, so he does not meet it today"
+patrol2.machines,Second patrol: machines,7,machines,CrashWatch/CrashWatchSettings.cs:148,patrol2N,,Switched off. His word for the first night is 3 to 5
+patrol.last_hour,No patrol comes after,23.5,clock hour,CrashWatch/CrashWatchSettings.cs:149,noSpawnAfterHour,START-HOUR.md,Nothing attacks after midnight is decided
+search.hold_s,Searching a body takes,1.5,seconds,CrashWatch/CrashWatchSettings.cs:108,searchHoldS,SYS-WRECK-1.md,
+wood.fist_x,"Bare hands on a thin tree, times the axe's time",3,times,Loop/LoopSettings.cs:13,fistAxeTimeX,,
+sledge.logs,A sledge takes,4,logs,Loop/LoopSettings.cs:119,sledgeCap,SYS-CARRY-1.md,SYS-CARRY-1 says 4 loads

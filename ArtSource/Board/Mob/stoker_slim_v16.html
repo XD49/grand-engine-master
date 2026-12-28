@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker v16 - slim</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}.bad{color:#e8a07a}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #333;padding:4px 6px;text-align:right}td:first-child,th:first-child{text-align:left}
+</style></head><body><main>
+<h1>The Stoker v16: same look, half the triangles</h1><p class="muted">SLIM-1 · 15 Dec · 9,614 → 4,975 tris · split verts 15,373 → 8,804 · 1 skinned mesh, 31 bones · 3 materials</p>
+<h2>Cons first</h2><ul>
+<li class="bad">The small hex nuts and pin heads are paint now; up close they read flat (hip cap tops, knee and elbow pins).</li>
+<li class="bad">8 of the 30 painted nuts and pins fell on faces the bake does not see, so they are gone.</li>
+<li class="bad">The heel spring is a rod and a plain 6-sided coil body; the coil turns are gone.</li>
+<li class="bad">Finger tabs have square-ish 4-sided ends instead of round ones.</li>
+<li class="bad">The wrist turntable step under the collar reads less.</li>
+<li class="bad">Pieces now overlap inside each part instead of being welded; seams where pieces meet are hard intersections (no shared edge), which can show a thin texture break.</li>
+<li class="bad">Bones replace objects: any Unity code that grabbed the part objects must use the bones of the same name.</li>
+</ul>
+<h2>Answers</h2><ul>
+<li>Head: it turns up to 35° in the take, so it stays its own part.</li>
+<li>One-joint fingers would save about 72 tris per hand plus 3 bones; the cost is the grip: the second joints bend 37°, 43.5° and 12° to close on the stick. Not done.</li>
+<li>Merged (never move against each other): basket + embers + fuel into the chest, hips into the torso, feet into the ankles.</li>
+<li>Kept apart (they move): head, grille door, arms, hands, fingers, legs, heel springs (they stretch to the shin), stick.</li>
+<li>Right-hand fingers never move in the current take; they keep their joints for later animations.</li>
+<li>Bevels: before 2 two-step + 27 one-face; after 17 one-face, 12 dropped on small parts, 0 two-step.</li>
+<li>One mesh with rigid weights is safe: skinned verts match the old rig within 0.0006 mm on all 101 frames.</li>
+</ul>
+<h2>Game camera</h2>
+<figure><img src="stoker_slim_v16/game_cold.jpg" loading="lazy"><figcaption>game camera, cold · left v15g, right v16</figcaption></figure><figure><img src="stoker_slim_v16/game_hot.jpg" loading="lazy"><figcaption>game camera, hot · left v15g, right v16</figcaption></figure><figure><img src="stoker_slim_v16/gamenear_hot.jpg" loading="lazy"><figcaption>5 m, hot · left v15g, right v16</figcaption></figure>
+<h2>Body</h2>
+<figure><img src="stoker_slim_v16/front_cold.jpg" loading="lazy"><figcaption>front three-quarter · left v15g, right v16</figcaption></figure><figure><img src="stoker_slim_v16/side_cold.jpg" loading="lazy"><figcaption>side · left v15g, right v16</figcaption></figure><figure><img src="stoker_slim_v16/back_cold.jpg" loading="lazy"><figcaption>back · left v15g, right v16</figcaption></figure>
+<h2>Close-ups</h2>
+<figure><img src="stoker_slim_v16/close_core_cold.jpg" loading="lazy"><figcaption>core, cold · left v15g, right v16</figcaption></figure><figure><img src="stoker_slim_v16/close_core_hot.jpg" loading="lazy"><figcaption>core, hot · left v15g, right v16</figcaption></figure><figure><img src="stoker_slim_v16/close_hand_cold.jpg" loading="lazy"><figcaption>hand · left v15g, right v16</figcaption></figure><figure><img src="stoker_slim_v16/close_legs_cold.jpg" loading="lazy"><figcaption>legs · left v15g, right v16</figcaption></figure>
+<h2>Triangles per part</h2>
+<table><tr><th>part</th><th>v15g tris</th><th>v16 tris</th><th>change</th><th>v15g split verts</th><th>v16 split verts</th></tr><tr><td>grille_door</td><td>1,412</td><td>920</td><td>-35%</td><td>2,118</td><td>1,554</td></tr><tr><td>chest</td><td>1,400</td><td>753</td><td>-46%</td><td>2,260</td><td>1,359</td></tr><tr><td>torso</td><td>1,072</td><td>528</td><td>-51%</td><td>1,830</td><td>931</td></tr><tr><td>upper_arm (x2)</td><td>634</td><td>272</td><td>-57%</td><td>987</td><td>504</td></tr><tr><td>hand (x2)</td><td>628</td><td>292</td><td>-54%</td><td>920</td><td>516</td></tr><tr><td>thigh (x2)</td><td>600</td><td>208</td><td>-65%</td><td>960</td><td>376</td></tr><tr><td>basket</td><td>576</td><td>108</td><td>-81%</td><td>822</td><td>180</td></tr><tr><td>fingers + thumbs (12)</td><td>564</td><td>396</td><td>-30%</td><td>912</td><td>684</td></tr><tr><td>forearm (x2)</td><td>560</td><td>272</td><td>-51%</td><td>914</td><td>464</td></tr><tr><td>shin (x2)</td><td>480</td><td>296</td><td>-38%</td><td>784</td><td>520</td></tr><tr><td>hip (x2)</td><td>472</td><td>280</td><td>-41%</td><td>760</td><td>504</td></tr><tr><td>foot (x2)</td><td>312</td><td>144</td><td>-54%</td><td>480</td><td>248</td></tr><tr><td>heel_spring (x2)</td><td>296</td><td>64</td><td>-78%</td><td>592</td><td>120</td></tr><tr><td>ankle (x2)</td><td>280</td><td>176</td><td>-37%</td><td>480</td><td>336</td></tr><tr><td>head</td><td>200</td><td>138</td><td>-31%</td><td>306</td><td>260</td></tr><tr><td>embers</td><td>84</td><td>84</td><td>+0%</td><td>168</td><td>168</td></tr><tr><td>fuel</td><td>24</td><td>24</td><td>+0%</td><td>48</td><td>48</td></tr><tr><td>stick</td><td>20</td><td>20</td><td>+0%</td><td>32</td><td>32</td></tr>
+<tr><td><b>total</b></td><td><b>9,614</b></td><td><b>4,975</b></td><td><b>-48%</b></td><td><b>15,373</b></td><td><b>8,804</b></td></tr></table>
+<p class="muted">Split verts = vertices after hard-edge and UV-seam splits (what the GPU draws). Files: ArtSource/Characters/Stoker/G/v16/ (stoker_G_v16.fbx, IMPORT_NOTE_v16.md).</p>
+</main></body></html>

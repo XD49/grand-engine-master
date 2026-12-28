@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker v15e - hands tidied + texture</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:4px 0 18px}td,th{border-bottom:1px solid #333;padding:6px 4px;text-align:left}
+.bad{color:#e8a07a}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+</style></head><body><main>
+<h1>The Stoker v15e: hands tidied, then textured</h1><p class="muted">MOB-LOOK-1 · 15 Dec · approved v15 shape · 9,724 tris · one UV set · 2 materials (body atlas + heat glow)</p>
+<h2>Cons first</h2><ul>
+<li class="bad">The hot ring reads pale peach, not deep orange: the locked v14c heat numbers (emission 1.4) wash out under AgX on a bright snow day. Same numbers as asked; a stronger red is a one-line change if wanted.</li>
+<li class="bad">At 9 m in the game view the texture barely shows: the mob reads as a grey shape plus, when hot, a glowing ring. Wear, rivets and grime only show inside about 5 m.</li>
+<li class="bad">The whole body shares one atlas, so at 128 px it is about 60 texels per metre: soft and blurry in the close-ups (see the 1024 vs 128 shot). 1024 holds about 500 texels per metre.</li>
+<li class="bad">The chest and the top of the body sit darker than the limbs: the soot near the grille door spreads up. It stays above near-black, but it is the darkest part of the mob.</li>
+<li class="bad">The left and right parts no longer share UVs: the twin parts had the same face count but a different vertex order, so copied UVs came out scrambled. Every part is unwrapped on its own, and the atlas is 68% used.</li>
+<li class="bad">The embers, the fuel and the stick keep their own flat materials and have no atlas UVs. In Unity that means 5 materials in all (atlas, glow, embers, fuel, stick), not 2.</li>
+<li class="bad">The snow scene is a stand-in (flat snow, mounds, bare poles), not the game's terrain or fog.</li>
+</ul>
+<h2>Step 1: hands tidied</h2>
+<p>The finger pivots are now centred on the palm. The thumb pivot sits inside the palm block. The carrier block is gone. All hand and finger joints check at 0 mm in the six poses.</p>
+<div class="row3"><figure><img src="stoker_look_v15e/hand_w_wrist_L_front.jpg" loading="lazy"><figcaption>left front</figcaption></figure><figure><img src="stoker_look_v15e/hand_w_wrist_L_side.jpg" loading="lazy"><figcaption>left side</figcaption></figure><figure><img src="stoker_look_v15e/hand_j_fingers_L.jpg" loading="lazy"><figcaption>left fingers</figcaption></figure></div>
+<div class="row3"><figure><img src="stoker_look_v15e/hand_w_wrist_R_front.jpg" loading="lazy"><figcaption>right front</figcaption></figure><figure><img src="stoker_look_v15e/hand_w_wrist_R_side.jpg" loading="lazy"><figcaption>right side</figcaption></figure><figure><img src="stoker_look_v15e/hand_j_fingers_R.jpg" loading="lazy"><figcaption>right fingers</figcaption></figure></div>
+<p>New pivot positions, in metres in the parent hand's space (for the Coder; the poses only key rotation, so they carry over):</p>
+<table><tr><th>pivot</th><th>old</th><th>new</th></tr><tr><td>finger_a1_L</td><td>-0.0100, 0.0065, 0.0622</td><td>0, 0.0137, 0.0622</td></tr><tr><td>finger_b1_L</td><td>-0.0087, -0.0208, 0.0591</td><td>0, -0.0137, 0.0591</td></tr><tr><td>thumb1_L</td><td>-0.0364, -0.0072, 0.0494</td><td>-0.0205, 0, 0.0494</td></tr><tr><td>finger_a1_R</td><td>0.0099, 0.0039, 0.0624</td><td>0, 0.0136, 0.0624</td></tr><tr><td>finger_b1_R</td><td>0.0082, -0.0232, 0.0583</td><td>0, -0.0136, 0.0583</td></tr><tr><td>thumb1_R</td><td>0.0361, -0.0096, 0.0492</td><td>0.0205, 0, 0.0492</td></tr></table>
+<h2>Step 2: textured, in the snow (left cold, right hot)</h2>
+<figure><img src="stoker_look_v15e/front.jpg" loading="lazy"><figcaption>front</figcaption></figure><figure><img src="stoker_look_v15e/side.jpg" loading="lazy"><figcaption>side</figcaption></figure><figure><img src="stoker_look_v15e/back.jpg" loading="lazy"><figcaption>back</figcaption></figure>
+<h2>Game camera</h2>
+<figure><img src="stoker_look_v15e/game_cold.jpg" loading="lazy"><figcaption>9 m, eye height 1.8 m, 60 degree field of view, cold</figcaption></figure><figure><img src="stoker_look_v15e/game_hot.jpg" loading="lazy"><figcaption>9 m, hot</figcaption></figure>
+<figure><img src="stoker_look_v15e/gamenear_cold.jpg" loading="lazy"><figcaption>5 m (in swing range), cold</figcaption></figure><figure><img src="stoker_look_v15e/gamenear_hot.jpg" loading="lazy"><figcaption>5 m, hot</figcaption></figure>
+<figure><img src="stoker_look_v15e/fog25_cold.jpg" loading="lazy"><figcaption>25 m in light fog, cold</figcaption></figure><figure><img src="stoker_look_v15e/fog25_hot.jpg" loading="lazy"><figcaption>25 m in light fog, hot: the ring is the only thing that carries</figcaption></figure>
+<h2>Close-ups (left cold, right hot)</h2>
+<figure><img src="stoker_look_v15e/close_core.jpg" loading="lazy"><figcaption>core: the clean grille ring carries the glow (24 recessed spans), dividers and rim stay steel</figcaption></figure>
+<figure><img src="stoker_look_v15e/close_back.jpg" loading="lazy"><figcaption>back: plate seams, rivets, ash streaks</figcaption></figure><figure><img src="stoker_look_v15e/close_hand.jpg" loading="lazy"><figcaption>hand on the stick</figcaption></figure><figure><img src="stoker_look_v15e/close_legs.jpg" loading="lazy"><figcaption>legs: oil at the joints, low grime on the shins and soles</figcaption></figure>
+<figure><img src="stoker_look_v15e/res_1024_vs_128.jpg" loading="lazy"><figcaption>left 1024 maps, right 128 maps</figcaption></figure>
+<h2>Atlas</h2><div class="row3"><figure><img src="stoker_look_v15e/atlas_albedoB.jpg" loading="lazy"><figcaption>albedo B, 1024</figcaption></figure><figure><img src="stoker_look_v15e/atlas_albedoB_128.jpg" loading="lazy"><figcaption>albedo B, 128 (shown enlarged)</figcaption></figure></div>
+<table><tr><td>tris</td><td>9,724 (budget 9.8k)</td></tr><tr><td>UV</td><td>one set "atlas", 68% used, about 500 texels per metre at 1024 (fingers about 210)</td></tr>
+<tr><td>albedo</td><td>mean linear A 0.128 / B 0.093 (pick) / C 0.073; snow 0.62</td></tr>
+<tr><td>heat</td><td>v14c formula unchanged (ring emission 1.4·h^1.6, embers 6·h^1.3, ember light 2.5·h)</td></tr>
+<tr><td>files</td><td>ArtSource/Characters/Stoker/G/stoker_G_v15etex_rig.blend, v15etex/stoker_G_v15etex.fbx, tex_v15e/ (1024 + 128 + dead variant), v15etex/IMPORT_NOTE_v15etex.md</td></tr></table>
+</main></body></html>

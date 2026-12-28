@@ -1,0 +1,222 @@
+{
+ "K01": {
+  "shape": "box",
+  "colour": "#FF4600",
+  "emissive": false,
+  "made_by": "people",
+  "size": "small",
+  "height_m": 1.6,
+  "below_ground_m": 0.5,
+  "width_m": 1.6,
+  "triangles": 12
+ },
+ "K02": {
+  "shape": "post",
+  "colour": "#00FFFF",
+  "emissive": false,
+  "made_by": "people",
+  "size": "small",
+  "height_m": 2.0,
+  "below_ground_m": 0.5,
+  "width_m": 0.5,
+  "triangles": 12
+ },
+ "K03": {
+  "shape": "drum",
+  "colour": "#FFFF00",
+  "emissive": false,
+  "made_by": "people",
+  "size": "small",
+  "height_m": 1.5,
+  "below_ground_m": 0.5,
+  "width_m": 1.1,
+  "triangles": 52
+ },
+ "K04": {
+  "shape": "cone",
+  "colour": "#FFBEFF",
+  "emissive": false,
+  "made_by": "people",
+  "size": "small",
+  "height_m": 2.0,
+  "below_ground_m": 0.5,
+  "width_m": 2.5,
+  "triangles": 26
+ },
+ "K05": {
+  "shape": "table",
+  "colour": "#FFBE00",
+  "emissive": false,
+  "made_by": "people",
+  "size": "small",
+  "height_m": 1.25,
+  "below_ground_m": 0.5,
+  "width_m": 2.0,
+  "triangles": 60
+ },
+ "K06": {
+  "shape": "reel",
+  "colour": "#004682",
+  "emissive": false,
+  "made_by": "people",
+  "size": "small",
+  "height_m": 1.65,
+  "below_ground_m": 0.5,
+  "width_m": 1.9,
+  "triangles": 164
+ },
+ "K07": {
+  "shape": "slab",
+  "colour": "#8200BE",
+  "emissive": false,
+  "made_by": "people",
+  "size": "small",
+  "height_m": 0.45,
+  "below_ground_m": 0.5,
+  "width_m": 2.0,
+  "triangles": 12
+ },
+ "K08": {
+  "shape": "cross",
+  "colour": "#00FF00",
+  "emissive": false,
+  "made_by": "people",
+  "size": "small",
+  "height_m": 2.0,
+  "below_ground_m": 0.5,
+  "width_m": 1.9,
+  "triangles": 36
+ },
+ "K09": {
+  "shape": "steps",
+  "colour": "#4682FF",
+  "emissive": false,
+  "made_by": "people",
+  "size": "big",
+  "height_m": 5.5,
+  "below_ground_m": 2.0,
+  "width_m": 7.2,
+  "triangles": 60
+ },
+ "K10": {
+  "shape": "arch",
+  "colour": "#46BEBE",
+  "emissive": false,
+  "made_by": "people",
+  "size": "big",
+  "height_m": 6.89,
+  "below_ground_m": 2.0,
+  "width_m": 7.0,
+  "triangles": 184
+ },
+ "K11": {
+  "shape": "ball",
+  "colour": "#00BE46",
+  "emissive": false,
+  "made_by": "nature",
+  "size": "small",
+  "height_m": 1.5,
+  "below_ground_m": 0.5,
+  "width_m": 2.0,
+  "triangles": 196
+ },
+ "K12": {
+  "shape": "funnel",
+  "colour": "#FF00BE",
+  "emissive": false,
+  "made_by": "nature",
+  "size": "small",
+  "height_m": 1.75,
+  "below_ground_m": 0.5,
+  "width_m": 2.1,
+  "triangles": 80
+ },
+ "K13": {
+  "shape": "mushroom",
+  "colour": "#8200FF",
+  "emissive": false,
+  "made_by": "nature",
+  "size": "small",
+  "height_m": 1.85,
+  "below_ground_m": 0.5,
+  "width_m": 2.1,
+  "triangles": 138
+ },
+ "K14": {
+  "shape": "spikes",
+  "colour": "#00BEFF",
+  "emissive": false,
+  "made_by": "nature",
+  "size": "small",
+  "height_m": 2.0,
+  "below_ground_m": 0.5,
+  "width_m": 2.5,
+  "triangles": 60
+ },
+ "K15": {
+  "shape": "ring",
+  "colour": "#FF00FF",
+  "emissive": false,
+  "made_by": "nature",
+  "size": "big",
+  "height_m": 5.95,
+  "below_ground_m": 0.45,
+  "width_m": 6.5,
+  "triangles": 432
+ },
+ "K16": {
+  "shape": "diamond",
+  "colour": "#BE8200",
+  "emissive": false,
+  "made_by": "nature",
+  "size": "big",
+  "height_m": 6.5,
+  "below_ground_m": 0.5,
+  "width_m": 5.4,
+  "triangles": 8
+ },
+ "K17": {
+  "shape": "needle",
+  "colour": "#BE82FF",
+  "emissive": true,
+  "made_by": "nature",
+  "size": "tall",
+  "height_m": 15.0,
+  "below_ground_m": 0.5,
+  "width_m": 2.47,
+  "triangles": 8
+ },
+ "K18": {
+  "shape": "hourglass",
+  "colour": "#BE4682",
+  "emissive": true,
+  "made_by": "nature",
+  "size": "tall",
+  "height_m": 11.0,
+  "below_ground_m": 0.5,
+  "width_m": 4.8,
+  "triangles": 32
+ },
+ "K19": {
+  "shape": "fork",
+  "colour": "#BEFF82",
+  "emissive": true,
+  "made_by": "nature",
+  "size": "tall",
+  "height_m": 12.83,
+  "below_ground_m": 0.5,
+  "width_m": 6.86,
+  "triangles": 88
+ },
+ "K20": {
+  "shape": "ball on a pole",
+  "colour": "#468200",
+  "emissive": true,
+  "made_by": "nature",
+  "size": "tall",
+  "height_m": 12.0,
+  "below_ground_m": 0.5,
+  "width_m": 4.4,
+  "triangles": 224
+ }
+}

@@ -1,0 +1,17 @@
+# LD-FORTRESS-1: a second look at every place that was picked, from the true shapes at 2 m steps and not from the counting cells. python daughter_check.py <counts folder> <case> <split> <seed>
+import sys,json; _c=sys.argv; sys.argv=['x','a','b']; from daughter_draw import *
+def grid(q,g=2.): u=q[1]-q[0]; v=q[3]-q[0]; a,b=np.meshgrid(np.linspace(0,1,int(np.hypot(*u)/g)+2),np.linspace(0,1,int(np.hypot(*v)/g)+2)); return q[0]+a.ravel()[:,None]*u+b.ravel()[:,None]*v
+s=int(_c[4]); j=json.load(open(f'{_c[1]}/f{s}.json'))[_c[2]][_c[3]]; d=field('n',s); c=d['cell']; V=fields(d); n=d['n']; H=d['H']; L_=(compounds(),fortresses()); lim=float(_c[2]); at=lambda v,q,o=1:map_coordinates(v.astype('f4'),(q/c).T,order=o,mode='nearest'); ice=d['icethick']>.4; o=[]
+for p in j['pick']:
+    K=shape(L_[p[4]][p[5]]); m=np.array(p[1:3])*c; T_=lambda q:q+m; st={k:grid(T_(v)) for k,v in K['st'].items()}; A_=np.concatenate(list(st.values())); W=T_(K['edge']); sl=at(V['slope'].reshape(n,n),A_); r=T_(K['rail']); fh={k:float(at(H,v).max()) for k,v in st.items()}; f_=L_[p[4]][p[5]]; hill=0.; gap=0.; step=max((abs(fh[a]-fh[b]) for a,b in LINKS if a in fh and b in fh),default=0) if not p[4] else 0.; yard=0.
+    if p[4]:   # how far the ground comes up through a terrace, its floor being where daughter_place.py puts it
+        hz=H.ravel(); at_=p[1]*n+p[2]; o_=np.array([33.5,50.]); a_=np.radians(f_['turn'])
+        for i,(y0,y1) in enumerate(TER):
+            fl=max(float(ground(hz,np.array([at_]),q,n)[1][0]) for q in [f_['deck'][i]]+[f_['ft'][k] for k,v in PUT.items() if v[0]==i]); g_=pts(-1.,y0,68.,y1,2.)-o_; g_=np.stack([g_[:,1]*np.cos(a_)+g_[:,0]*np.sin(a_),g_[:,0]*np.cos(a_)-g_[:,1]*np.sin(a_)],-1); hill=max(hill,float(at(H,T_(g_)).max()-fl))
+            if i: g_=pts(-1.,TER[i-1][1],68.,y0,2.)-o_; g_=np.stack([g_[:,1]*np.cos(a_)+g_[:,0]*np.sin(a_),g_[:,0]*np.cos(a_)-g_[:,1]*np.sin(a_)],-1); gap=max(gap,float(at(H,T_(g_)).max()-fl))   # the strip where one terrace steps up to the next
+    else:   # the ways between stations: how far the ground there stands over both floors beside it
+        for (a,b),q in zip(LINKS,K['links']): yard=max(yard,float(at(H,grid(T_(q))).max()-max(fh[a],fh[b])))
+    r=r[0]+np.linspace(0,1,30)[:,None]*(r[1]-r[0]); hr=at(H,r)
+    o.append(dict(hill=round(hill,1),gap=round(gap,1),step=round(step,1),yard=round(yard,1),b=p[0],fort=p[4],over=round(float((sl>lim+(0 if p[4] else 25-lim)).mean()*100),1),over_by=round(float(sl.max()-(lim if p[4] else 25)),1),ice_st=round(float((at(ice,A_)>.5).mean()*100),1),ice_wall=round(float((at(ice,W)>.5).mean()*100),1),river=round(float((at(d['A']>=25e4,A_,0)>.5).mean()*100),1),post=round(max(float(np.ptp(at(H,v))) for v in st.values()),1),said=p[6],climb=round(float(np.ptp(at(H,W))),1),said_climb=p[7],rail=round(float(np.ptp(hr)),1),sea=round(float((at(~d['L'],W)>.5).mean()*100),1)))
+P=np.array([[p[0]//10,p[1],p[2]] for p in j['pick']],float); D=np.hypot(P[:,None,1]-P[None,:,1],P[:,None,2]-P[None,:,2])*c+1e9*np.eye(len(P)); same=P[:,None,0]==P[None,:,0]; home=np.hypot(P[:,1]-d['i'][0],P[:,2]-d['i'][1])*c
+json.dump(dict(rows=o,same=float(np.where(same,D,1e9).min()),other=float(np.where(~same,D,1e9).min()),home=float(home.min()),types=sorted(set(p[0] for p in j['pick']))),open(f'{_c[1]}/k{s}.json','w')); print(s,len(o),'over',max(q['over'] for q in o),'ice',max(q['ice_wall'] for q in o),float(np.where(same,D,1e9).min()),float(np.where(~same,D,1e9).min()),home.min())

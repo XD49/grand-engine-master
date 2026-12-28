@@ -1,0 +1,19 @@
+{
+  "task_id": "ed341e61-6760-4f57-bd24-e24d3a293d45",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A heavy war machine wolf of riveted forged steel about 1.3 m at the shoulder: deep plated chest and heavy armour plates on the shoulders, narrow waist, the body made of two rigid halves (chest and haunch) joined by one visible waist pivot, the head carried low and forward on a visible neck pivot, a blunt steel muzzle with one round glowing lens eye in the centre of the brow, a brass toothed ring like a ring gear worn as a collar around the neck, no tail, strong legs under the body. Game creature concept art, one machine alone in the centre, full body, three-quarter side view from slightly above, plain flat light grey background, nothing else in the picture, no people, no text, no logo, no gun, no weapons. Built only from separate rigid forged-steel parts with visible pin and ball joints, no cables or cloth crossing any joint, no bending parts. Every leg is exactly two straight rigid segments (upper and lower) and ends in a sharp steel spike, no feet, exactly four legs. One single glowing eye. Worn mid-grey forged steel with frost on top surfaces, not near-black, not shiny, one faded rust-red war-paint band. Low-poly PS2-era realism, simple realistic textures, strong readable silhouette from 30 metres in fog. Mood: dreadful cold war machine of a frozen post-cyberpunk world where a machine faith worships an Engine, hostile, not cute. Original design, no head shaped like a bell, monitor, lamp or helmet.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T06:01:03.080009Z",
+  "completed_at": "2026-12-09T06:01:22.652003Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

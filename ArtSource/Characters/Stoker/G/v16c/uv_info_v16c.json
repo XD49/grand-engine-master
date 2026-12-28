@@ -1,0 +1,306 @@
+{
+ "parts": {
+  "ankle_L": {
+   "charts": 7,
+   "cut_edges": 1,
+   "tube_axis": "x",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 7
+  },
+  "basket": {
+   "charts": 9,
+   "cut_edges": 3,
+   "tube_axis": "y",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 9
+  },
+  "chest": {
+   "charts": 57,
+   "cut_edges": 19,
+   "tube_axis": "y",
+   "rings_unrolled": 5,
+   "refix": 8,
+   "islands": 97
+  },
+  "finger_a1_L": {
+   "charts": 7,
+   "cut_edges": 0,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 7
+  },
+  "finger_a1_R": {
+   "charts": 7,
+   "cut_edges": 0,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 7
+  },
+  "finger_a2_L": {
+   "charts": 3,
+   "cut_edges": 1,
+   "tube_axis": "y",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 3
+  },
+  "finger_a2_R": {
+   "charts": 4,
+   "cut_edges": 0,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 4
+  },
+  "finger_b1_L": {
+   "charts": 7,
+   "cut_edges": 0,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 7
+  },
+  "finger_b1_R": {
+   "charts": 7,
+   "cut_edges": 0,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 7
+  },
+  "finger_b2_L": {
+   "charts": 3,
+   "cut_edges": 1,
+   "tube_axis": "y",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 3
+  },
+  "finger_b2_R": {
+   "charts": 4,
+   "cut_edges": 0,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 4
+  },
+  "foot_L": {
+   "charts": 6,
+   "cut_edges": 1,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 3,
+   "islands": 19
+  },
+  "forearm_L": {
+   "charts": 14,
+   "cut_edges": 5,
+   "tube_axis": "z",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 14
+  },
+  "fuel": {
+   "charts": 6,
+   "cut_edges": 2,
+   "tube_axis": "z",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 6
+  },
+  "grille_door": {
+   "charts": 46,
+   "cut_edges": 25,
+   "tube_axis": "z",
+   "rings_unrolled": 0,
+   "refix": 9,
+   "islands": 114
+  },
+  "hand_L": {
+   "charts": 9,
+   "cut_edges": 3,
+   "tube_axis": "y",
+   "rings_unrolled": 0,
+   "refix": 3,
+   "islands": 23
+  },
+  "head": {
+   "charts": 13,
+   "cut_edges": 2,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 5,
+   "islands": 35
+  },
+  "heel_spring_L": {
+   "charts": 10,
+   "cut_edges": 0,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 10
+  },
+  "hip_L": {
+   "charts": 5,
+   "cut_edges": 3,
+   "tube_axis": "z",
+   "rings_unrolled": 0,
+   "refix": 2,
+   "islands": 15
+  },
+  "shin_L": {
+   "charts": 6,
+   "cut_edges": 8,
+   "tube_axis": "z",
+   "rings_unrolled": 0,
+   "refix": 2,
+   "islands": 14
+  },
+  "stick": {
+   "charts": 4,
+   "cut_edges": 0,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 4
+  },
+  "thigh_L": {
+   "charts": 7,
+   "cut_edges": 8,
+   "tube_axis": "z",
+   "rings_unrolled": 0,
+   "refix": 2,
+   "islands": 17
+  },
+  "thumb1_L": {
+   "charts": 7,
+   "cut_edges": 0,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 7
+  },
+  "thumb1_R": {
+   "charts": 7,
+   "cut_edges": 0,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 7
+  },
+  "thumb2_L": {
+   "charts": 3,
+   "cut_edges": 1,
+   "tube_axis": "y",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 3
+  },
+  "thumb2_R": {
+   "charts": 4,
+   "cut_edges": 0,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 0,
+   "islands": 4
+  },
+  "torso": {
+   "charts": 31,
+   "cut_edges": 9,
+   "tube_axis": "x",
+   "rings_unrolled": 0,
+   "refix": 2,
+   "islands": 40
+  },
+  "upper_arm_L": {
+   "charts": 10,
+   "cut_edges": 12,
+   "tube_axis": "z",
+   "rings_unrolled": 0,
+   "refix": 1,
+   "islands": 16
+  },
+  "upper_arm_R": {
+   "charts": 17,
+   "cut_edges": 2,
+   "tube_axis": "-",
+   "rings_unrolled": 0,
+   "refix": 1,
+   "islands": 22
+  }
+ },
+ "pack": {
+  "px_per_m": 577.6,
+  "islands": 525,
+  "footprint": 0.811,
+  "texture": 1024
+ },
+ "shared": [
+  "ankle_R",
+  "foot_R",
+  "forearm_R",
+  "hand_R",
+  "heel_spring_R",
+  "hip_R",
+  "shin_R",
+  "thigh_R"
+ ],
+ "zero_by_part": {
+  "grille_door": [
+   13,
+   13
+  ]
+ },
+ "fill": 0.7436,
+ "islands": 525,
+ "zero_uv_tris": 13,
+ "per_part_texels_per_m_at_1024": {
+  "ankle_L": 577.6,
+  "ankle_R": 578.6,
+  "basket": 577.6,
+  "chest": 577.6,
+  "finger_a1_L": 577.6,
+  "finger_a1_R": 577.6,
+  "finger_a2_L": 577.6,
+  "finger_a2_R": 577.6,
+  "finger_b1_L": 577.6,
+  "finger_b1_R": 577.6,
+  "finger_b2_L": 577.6,
+  "finger_b2_R": 577.6,
+  "foot_L": 577.6,
+  "foot_R": 577.6,
+  "forearm_L": 577.6,
+  "forearm_R": 580.4,
+  "fuel": 577.6,
+  "grille_door": 577.6,
+  "hand_L": 577.6,
+  "hand_R": 572.9,
+  "head": 577.6,
+  "heel_spring_L": 577.6,
+  "heel_spring_R": 577.6,
+  "hip_L": 577.6,
+  "hip_R": 577.6,
+  "shin_L": 577.6,
+  "shin_R": 577.6,
+  "stick": 577.6,
+  "thigh_L": 577.6,
+  "thigh_R": 582.0,
+  "thumb1_L": 577.6,
+  "thumb1_R": 577.6,
+  "thumb2_L": 577.6,
+  "thumb2_R": 577.6,
+  "torso": 577.6,
+  "upper_arm_L": 577.6,
+  "upper_arm_R": 577.6
+ },
+ "texels_per_m_at": {
+  "512": 288.8,
+  "1024": 577.6,
+  "2048": 1155.1
+ },
+ "area_unique_m2": 2.3377
+}

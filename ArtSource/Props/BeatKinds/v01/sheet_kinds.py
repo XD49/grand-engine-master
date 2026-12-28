@@ -1,0 +1,7 @@
+# python sheet_kinds.py <stills> <out.jpg>      the picture with the ids: clear air, and small in the corner the same thing 80 m away in the day fog
+import sys, os, json; from PIL import Image, ImageDraw, ImageFont
+S, O = sys.argv[1:]; J = json.load(open(os.path.dirname(os.path.abspath(__file__))+"/kinds.json")); F = lambda s: ImageFont.truetype("arialbd.ttf", s); w, h, t = 380, 285, 34; W = Image.new("RGB", (5*w, 4*(h+t)+66), (20, 22, 26)); d = ImageDraw.Draw(W); d.text((14, 6), "ART-BEAT-PLACEHOLDERS-1: 20 test markers.  Blender, not the game.", fill="white", font=F(24)); d.text((14, 36), "Large: clear air, with a 1.8 m man.  Corner: the same thing 80 m away in the day fog, on a 1920 wide screen (small ones enlarged 6 times, big and tall ones made smaller, 0.75).", fill=(200, 205, 210), font=F(18))
+for i, (k, q) in enumerate(J.items()):
+    x, y = i % 5*w, 66+i//5*(h+t); W.paste(Image.open(f"{S}/{k}_close.png").convert("RGB").resize((w, h)), (x, y+t)); f = Image.open(f"{S}/{k}_80_30.png").convert("RGB"); z = 6 if q["size"] == "small" else .75; r = 116/z/2; c = (960, 556) if z == 6 else (960, 494)
+    b = f.crop((round(c[0]-r), round(c[1]-r), round(c[0]+r), round(c[1]+r))); b = b.resize((116, 116), Image.LANCZOS); W.paste(b, (x+w-120, y+t+4)); d.rectangle((x+w-121, y+t+3, x+w-4, y+t+120), outline=(240, 240, 240)); d.rectangle((x+8, y+7, x+30, y+27), fill=q["colour"]); d.text((x+38, y+5), f"{k} {q['shape']}, {q['height_m']:.1f} m"+(" (glows)" if q["emissive"] else ""), fill="white", font=F(19))
+W.save(O, quality=90)

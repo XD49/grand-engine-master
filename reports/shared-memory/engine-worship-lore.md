@@ -1,9 +1,12 @@
 ---
 name: engine-worship-lore
-description: Director 2026-12-01 — the ancient civilization worships an Engine God; everything in the universe is named in engine terms
+description: SUPERSEDED 12-19 (see story-v5-rebel-crash) - Director 2026-12-01 — the ancient civilization worships an Engine God; everything in the universe is named in engine terms
 metadata:
   type: project
 ---
+
+SUPERSEDED 12-19 by [[story-v5-rebel-crash]] (no Engine, old story removed): kept only as history; do not present from it.
+
 Director, 2026-12-01: the ancient civilization behind the relic is engine-themed. The whole civilization worships an Engine God, and every name in the universe (places, people, monsters, items, techs, rules) comes from engine words.
 
 **Why:** it ties the relic, the lore and the hidden casino mechanics into one fiction.

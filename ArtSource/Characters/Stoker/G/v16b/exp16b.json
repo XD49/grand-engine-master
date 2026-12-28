@@ -1,0 +1,78 @@
+{
+ "skin_check_max_error_m": 5.941808830909993e-07,
+ "worst": [
+  41,
+  "hand_L"
+ ],
+ "bones": 31,
+ "parts": [
+  "ankle_L",
+  "ankle_R",
+  "chest",
+  "finger_a1_L",
+  "finger_a1_R",
+  "finger_a2_L",
+  "finger_a2_R",
+  "finger_b1_L",
+  "finger_b1_R",
+  "finger_b2_L",
+  "finger_b2_R",
+  "forearm_L",
+  "forearm_R",
+  "grille_door",
+  "hand_L",
+  "hand_R",
+  "head",
+  "heel_spring_L",
+  "heel_spring_R",
+  "shin_L",
+  "shin_R",
+  "stick",
+  "thigh_L",
+  "thigh_R",
+  "thumb1_L",
+  "thumb1_R",
+  "thumb2_L",
+  "thumb2_R",
+  "torso",
+  "upper_arm_L",
+  "upper_arm_R"
+ ],
+ "merged": [
+  [
+   "embers",
+   "chest"
+  ],
+  [
+   "fuel",
+   "chest"
+  ],
+  [
+   "basket",
+   "chest"
+  ],
+  [
+   "hip_L",
+   "torso"
+  ],
+  [
+   "hip_R",
+   "torso"
+  ],
+  [
+   "foot_L",
+   "ankle_L"
+  ],
+  [
+   "foot_R",
+   "ankle_R"
+  ]
+ ],
+ "tris": 4955,
+ "materials": [
+  "m15_atlas",
+  "m14_embers",
+  "m14_grille_glow"
+ ],
+ "fbx_bytes": 3962892
+}

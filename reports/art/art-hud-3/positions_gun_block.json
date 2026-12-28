@@ -1,0 +1,229 @@
+{
+ "state": "CLOSED 12-24: the director said no to A and B. Do not use",
+ "units": "px on 1920 x 1080: left, top, width, height",
+ "anchor": "right bottom",
+ "replaces": [
+  "right_block",
+  "gun_well",
+  "rounds_glass",
+  "injector",
+  "injector_clock"
+ ],
+ "pieces": {
+  "A": {
+   "gun_block": [
+    1701,
+    930,
+    219,
+    150
+   ],
+   "injector_step": [
+    1701,
+    1005,
+    75,
+    75
+   ],
+   "injector_well": [
+    1707,
+    1011,
+    63,
+    63
+   ],
+   "injector_countdown": [
+    1707,
+    1011,
+    63,
+    25
+   ],
+   "gun_well": [
+    1782,
+    936,
+    132,
+    69
+   ],
+   "rounds_glass": [
+    1782,
+    1011,
+    132,
+    63
+   ],
+   "reload_bar": [
+    1794,
+    1066,
+    108,
+    5
+   ]
+  },
+  "B": {
+   "gun_block": [
+    1776,
+    930,
+    144,
+    150
+   ],
+   "injector_well": [
+    1782,
+    936,
+    72,
+    27
+   ],
+   "injector_countdown": [
+    1857,
+    937.5,
+    57,
+    24
+   ],
+   "gun_well": [
+    1782,
+    969,
+    132,
+    42
+   ],
+   "rounds_glass": [
+    1782,
+    1017,
+    132,
+    57
+   ],
+   "reload_bar": [
+    1794,
+    1066,
+    108,
+    5
+   ]
+  },
+  "both": {
+   "injector_corner": [
+    1845,
+    1005,
+    75,
+    75
+   ],
+   "injector_well": [
+    1851,
+    1011,
+    63,
+    63
+   ],
+   "injector_countdown": [
+    1851,
+    1011,
+    63,
+    25
+   ]
+  }
+ },
+ "text": {
+  "A": {
+   "rounds": {
+    "x": 1908,
+    "middle_y": 1042,
+    "side": "right",
+    "px": 60
+   },
+   "spare magazines": {
+    "x": 1908,
+    "middle_y": 991,
+    "side": "right",
+    "px": 20
+   },
+   "injector count": {
+    "x": 1766,
+    "middle_y": 1061,
+    "side": "right",
+    "px": 20
+   },
+   "injector clock": {
+    "x": 1738.5,
+    "middle_y": 1023.5,
+    "side": "middle",
+    "px": 20
+   }
+  },
+  "B": {
+   "rounds": {
+    "x": 1908,
+    "middle_y": 1043,
+    "side": "right",
+    "px": 60
+   },
+   "spare magazines": {
+    "x": 1908,
+    "middle_y": 998,
+    "side": "right",
+    "px": 20
+   },
+   "injector count": {
+    "x": 1850,
+    "middle_y": 950,
+    "side": "right",
+    "px": 20
+   },
+   "injector clock": {
+    "x": 1885.5,
+    "middle_y": 949.5,
+    "side": "middle",
+    "px": 20
+   }
+  },
+  "both": {
+   "injector count": {
+    "x": 1910,
+    "middle_y": 1061,
+    "side": "right",
+    "px": 20
+   },
+   "injector clock": {
+    "x": 1882.5,
+    "middle_y": 1023.5,
+    "side": "middle",
+    "px": 20
+   }
+  }
+ },
+ "pictures": {
+  "folder": "ArtSource/UI/Hud3D/v04_gun/png",
+  "margin": {
+   "gun_step": 24,
+   "gun_strip": 24,
+   "injector_corner": 24,
+   "clock_insert": 10
+  }
+ },
+ "covered_px": {
+  "today": {
+   "gun": 27032,
+   "wait": 29216,
+   "nogun": 4762
+  },
+  "sketch": 45652,
+  "A": {
+   "gun": 27304,
+   "wait": 27304,
+   "nogun": 5675
+  },
+  "B": {
+   "gun": 21684,
+   "wait": 21684,
+   "nogun": 5675
+  }
+ },
+ "lowest_contrast": {
+  "A rounds": 5.8,
+  "A spare magazines": 10.9,
+  "A injector count": 10.3,
+  "A rounds red": 3.2,
+  "A injector clock": 6.2,
+  "A rounds while reloading": 3.1,
+  "A injector count (no gun)": 11.0,
+  "A injector clock (no gun)": 6.2,
+  "B rounds": 5.8,
+  "B spare magazines": 10.6,
+  "B injector count": 11.0,
+  "B rounds red": 3.0,
+  "B injector clock": 9.6,
+  "B rounds while reloading": 2.9,
+  "B injector count (no gun)": 11.0,
+  "B injector clock (no gun)": 6.2
+ }
+}

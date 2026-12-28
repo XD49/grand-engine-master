@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stoker look v11b (MOB-LOOK-8 material pass)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{background:#1b1c1f;color:#ddd;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;margin:0;padding:18px 22px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 6px;border-top:1px solid #333;padding-top:16px}p,li{max-width:1100px}img{width:100%;display:block;border-radius:4px;margin:6px 0}.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.muted{color:#999}.con{color:#e8a0a0}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #3a3c41;padding:6px 10px;text-align:left;vertical-align:top}th{background:#2a2c31}</style></head><body>
+<h1>Stoker look v11b: material pass (value, story wear, photo steel, dead set)</h1>
+<p class="muted">2026-12-15 · Art · MOB-LOOK-8 v11b on the v10b rig, same model. New atlas packing; 1024 is the working size (Lead), plus one 128 strip for the record.</p>
+<h2>Cons first</h2><ul class="con">
+<li>The story wear is still too quiet at board distance. Soot round the door reads as a brown-grey cloud, not black soot. The ash streaks are almost invisible, and the worn edges only show up close. It is better than v11's clay, but not yet "years outside".</li>
+<li>The value ladder is narrow on screen: A / B / C differ by a third in albedo, but sky reflections on the metal flatten it (robot median 115 / 101 / 91 against snow 180, out of 255). All three separate from the snow in day light.</li>
+<li>At 25 m the fog decides: the darkest robot pixel is 75 / 70 / 67 against fog 170 for A / B / C. Value choice barely matters there.</li>
+<li>At night the core rim goes cream-white instead of saturated orange, because the core materials (kept from v10b) blow out at night exposure. The steel takes on the fire's amber, so the core is not the only colour.</li>
+<li>Frost on the dead body is a render-time shader mask (world up), not baked; the game will need the same shader rule or a per-pose bake.</li>
+<li>The dead shut / gone shots still show a faint warm glow on the snow by the arm; it comes from the dead scene's lighting, not the texture.</li>
+<li>The photo base (ambientCG Metal063, CC0) is box-mapped in the bake, so grain size is even everywhere; there is no hand-painted pass.</li>
+<li>Rust covers 17% of the body; it stays dull but reads brownish on the arms.</li>
+</ul>
+<h2>Pick</h2><p>Value <b>B</b> (bare steel 0.0754 linear albedo): it separates from snow in day light and keeps soot and oil readable, which C starts to swallow. Texture size 1024 as the working size.</p>
+<h2>1. Close-ups, 1024</h2>
+<figure style="margin:0"><img src="stoker_look_v11b/v11b_close.jpg" alt="v11 before, v11b front, back (flue, ash hatch), knees and feet"><figcaption class="muted">v11 before, v11b front, back (flue, ash hatch), knees and feet</figcaption></figure>
+<h2>2. Overcast day: value ladder against snow</h2>
+<figure style="margin:0"><img src="stoker_look_v11b/v11b_day.jpg" alt="A lighter, B mid-dark (pick), C darker; B back"><figcaption class="muted">A lighter, B mid-dark (pick), C darker; B back</figcaption></figure>
+<h2>3. Night by a campfire</h2>
+<figure style="margin:0"><img src="stoker_look_v11b/v11b_night.jpg" alt="fire as a light at realistic strength; assumptions below"><figcaption class="muted">fire as a light at realistic strength; assumptions below</figcaption></figure>
+<p class="muted">Assumed: a small campfire gives about 1500 lm, taken as a 5 W point light in Blender (warm, about 2000 K) 25 cm above the embers. Night exposure is +1.6 EV, as eyes or game auto-exposure would adapt. A faint cold sky/moon fill comes from the far side. AgX Punchy keeps the flame orange. The flame meshes are still grey-box cones.</p>
+<h2>4. Dead in the snow with the raised arm</h2>
+<figure style="margin:0"><img src="stoker_look_v11b/v11b_dead.jpg" alt="cold set: blue-grey shift, no heat tint, core glow off, frost on up faces, soot kept at the socket"><figcaption class="muted">cold set: blue-grey shift, no heat tint, core glow off, frost on up faces, soot kept at the socket</figcaption></figure>
+<h2>5. 25 m in fog</h2>
+<figure style="margin:0"><img src="stoker_look_v11b/v11b_far25.jpg" alt="A / B / C alive, B dead shut"><figcaption class="muted">A / B / C alive, B dead shut</figcaption></figure>
+<h2>6. The atlas</h2>
+<figure style="margin:0"><img src="stoker_look_v11b/v11b_atlas.jpg" alt="albedo B, albedo dead, normal, roughness, metallic, wear masks"><figcaption class="muted">albedo B, albedo dead, normal, roughness, metallic, wear masks</figcaption></figure>
+<p class="muted">Packing: 15 right-side parts share their left twin's UVs, with tighter islands. The atlas is 58% used (v11: 31%), and the shell gets 571 px/m at 1024 (v11: 370). Grade: photo steel desaturated to 45%, shader dents and scratches kept as luminance, AO normalised. Soot round the door rim rises as a plume, and soot runs up the flue. Pale ash runs down from the door and the back ash hatch. Worn bright edges sit on fingers, thumbs, hands, knees and feet. Rust stays in seam grooves and on the skin under rivets. Oil darkens the joints (hips, knees, ankles, elbows, shoulders, wrists).</p>
+<h2>7. For the record: 128</h2>
+<figure style="margin:0"><img src="stoker_look_v11b/v11b_strip128.jpg" alt="the same maps at 128 px"><figcaption class="muted">the same maps at 128 px</figcaption></figure>
+<h2>Files</h2><p class="muted">tools/art/stoker_look_v10/tex11b.py (unwrap + data bake), grade11b.py (grade + wear), wire11b.py (game material, dead frost), look11b.py (renders), board11b.py (sheets) · Characters/Stoker/G/stoker_G_v11b_tex1024_rig.blend, stoker_G_v11b_dead1024_rig.blend · G/tex_v11b/ (albedo A/B/C/dead, rough, rough dead, metal, normal at 1024 + 128, wear masks, info)</p>
+</body></html>

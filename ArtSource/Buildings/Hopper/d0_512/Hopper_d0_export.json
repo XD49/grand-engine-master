@@ -1,0 +1,38 @@
+{
+ "name": "Hopper",
+ "fbx": "Hopper_d0_512.fbx",
+ "objects": [
+  "HOP_BeltOut",
+  "HOP_Body",
+  "HOP_Fill",
+  "HOP_FillEmpty",
+  "HOP_FillFull",
+  "HOP_LevelMark",
+  "HOP_LevelMarkEmpty",
+  "HOP_LevelMarkFull",
+  "HOP_PourIn",
+  "Hopper"
+ ],
+ "tris": 4603,
+ "body_tris": 3845,
+ "atlas": "Hopper_d0_atlas_512.png",
+ "parts": "Hopper_d0_parts_128.png",
+ "lift": 1.25,
+ "fit_rot": 270,
+ "fit_mean_m": 0.0197,
+ "uv_cover": 0.511,
+ "uv_covered_texels": 0.546,
+ "surface_m2": 7.36,
+ "texels_per_m": {
+  "128": 33.7,
+  "256": 67.4,
+  "512": 134.9,
+  "1024": 269.8
+ },
+ "filter": "Bilinear",
+ "materials": [
+  "Hopper_M_512",
+  "Hopper_Parts"
+ ],
+ "source": "ArtSource\\Buildings\\Hopper\\tripo_v01\\tripo-out\\d-game-dev-dopamine-factory-arts-b0002f30\\model.fbx"
+}

@@ -1,0 +1,26 @@
+old speed 1.15 wind 1.2 dead {} lowest health 68 home with 
+old speed 1.15 wind 1.7 dead {} lowest health 68 home with 
+old speed 1.15 wind 2.0 dead {} lowest health 67 home with 
+old speed 1.0 wind 1.2 dead {} lowest health 67 home with {'1': 'w0 h67 @10.6', '2': 'w0 h71 @18.7', '3': 'w0 h71 @10.5'}
+old speed 1.0 wind 1.7 dead {} lowest health 67 home with 
+old speed 1.0 wind 2.0 dead {} lowest health 69 home with 
+old speed 0.7 wind 1.2 dead {'2': 'DEAD 21.8'} lowest health 70 home with 
+old speed 0.7 wind 1.7 dead {'2': 'DEAD 21.8'} lowest health 68 home with 
+old speed 0.7 wind 2.0 dead {'2': 'DEAD 20.9'} lowest health 69 home with 
+old faster 1.15 gets there [] dies after this much way, s at normal speed 254 {'1': 241, '2': 212, '3': 254}
+old faster 1.2 gets there ['3'] dies after this much way, s at normal speed 266 {'1': 251, '2': 222, '3': 266}
+old faster 1.25 gets there ['3'] dies after this much way, s at normal speed 278 {'1': 264, '2': 232, '3': 278}
+old faster 1.3 gets there ['3'] dies after this much way, s at normal speed 291 {'1': 275, '2': 243, '3': 291}
+new speed 1.15 wind 1.2 dead {} lowest health 66 home with 
+new speed 1.15 wind 1.7 dead {} lowest health 66 home with 
+new speed 1.15 wind 2.0 dead {} lowest health 67 home with 
+new speed 1.0 wind 1.2 dead {} lowest health 66 home with {'1': 'w0 h69 @10.6', '3': 'w1 h70 @10.7', '4': 'w0 h71 @11.3', '5': 'w0 h66 @10.2', '6': 'w4 h73 @13.1', '8': 'w0 h70 @11.4', '9': 'w0 h72 @11.1', '16': 'w0 h72 @10.2', '20': 'w0 h68 @11.0', '21': 'w0 h67 @11.6', '29': 'w1 h72 @12.7', '33': 'w1 h72 @12.8', '37': 'w0 h68 @12.6', '38': 'w0 h69 @11.1', '40': 'w0 h72 @10.1'}
+new speed 1.0 wind 1.7 dead {} lowest health 66 home with 
+new speed 1.0 wind 2.0 dead {} lowest health 68 home with 
+new speed 0.7 wind 1.2 dead {} lowest health 68 home with 
+new speed 0.7 wind 1.7 dead {} lowest health 67 home with 
+new speed 0.7 wind 2.0 dead {'5': 'DEAD 10.5'} lowest health 65 home with 
+new faster 1.15 gets there ['4', '6', '29', '40'] dies after this much way, s at normal speed 286 {'1': 240, '3': 286, '4': 242, '5': 192, '6': 258, '8': 224, '9': 226, '16': 223, '20': 214, '21': 211, '29': 263, '33': 263, '37': 225, '38': 202, '40': 221}
+new faster 1.2 gets there ['4', '6', '29', '40'] dies after this much way, s at normal speed 298 {'1': 252, '3': 298, '4': 253, '5': 203, '6': 268, '8': 234, '9': 236, '16': 232, '20': 222, '21': 223, '29': 274, '33': 277, '37': 235, '38': 212, '40': 230}
+new faster 1.25 gets there ['4', '6', '29', '40'] dies after this much way, s at normal speed 309 {'1': 265, '3': 309, '4': 263, '5': 214, '6': 277, '8': 243, '9': 246, '16': 240, '20': 232, '21': 233, '29': 286, '33': 288, '37': 245, '38': 222, '40': 240}
+new faster 1.3 gets there ['4', '6', '8', '29', '40'] dies after this much way, s at normal speed 320 {'1': 278, '3': 320, '4': 275, '5': 223, '6': 288, '8': 255, '9': 254, '16': 249, '20': 240, '21': 242, '29': 297, '33': 301, '37': 257, '38': 232, '40': 250}

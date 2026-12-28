@@ -1,0 +1,26 @@
+{
+  "task_id": "e3356f8f-2c26-4b1a-972d-6352a6d9bf1b",
+  "type": "animate_retarget",
+  "status": "success",
+  "input": {
+    "animations": [
+      "preset:biped:walk",
+      "preset:biped:run",
+      "preset:biped:idle",
+      "preset:biped:dig",
+      "preset:biped:lift_heavy"
+    ],
+    "out_format": "fbx",
+    "animate_in_place": true,
+    "original_model_id": "010b29c6-4d52-4810-ba9d-35abedf23b98"
+  },
+  "output_fields": [
+    "model_url"
+  ],
+  "credits_consumed": 50,
+  "created_at": "2026-12-08T20:10:27.711992Z",
+  "completed_at": "2026-12-08T20:10:38.722240Z",
+  "files": [
+    "model.fbx"
+  ]
+}

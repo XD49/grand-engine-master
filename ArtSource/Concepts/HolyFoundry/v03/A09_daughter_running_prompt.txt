@@ -1,0 +1,11 @@
+Use your image generation tool to generate ONE image, landscape 16:9, and save it as out.png in the current folder. Do not write code to draw it; generate it with the image model. Reply with the saved file path only.
+
+A photograph of a real place, taken on location with an ordinary 35 mm lens by a man standing in the snow. The first two attached pictures give only the mood and the dull colours; do not copy their people, buildings or painted style.
+
+A foundry seen from the snow outside, from the ground, a little to one side. A sloped plated steel wall with thick posts, one shut gate in it, and behind the wall the long dark roof of a hall and one round stack. Thick smoke leaves the stack, its underside lit dull orange. Warm light shows in the gate's gap and in a row of low vents. The snow near the wall has melted to wet black ground.
+
+The LAST 2 attached picture(s) show the design of: a daughter foundry (plated wall with thick sloped posts, one gate, plain round stack, long hall). Build it like that. Do not take their crowding or their light.
+
+The last grey light of the day. Slate snow, dull sky. The subject is dark but easy to read.
+The picture shows one thing, and that thing is easy to understand: its whole shape, how it is built and how big it is. It sits off centre. Around it is quiet: plain snow, fog or dark, nothing added to fill the space. Real worn materials: cast concrete with stains and board marks, thick dark steel with frost and rust at the joints, wind-packed snow, clear ice. Ordinary, still, lonely, a little frightening. Not grand, not epic, not symmetrical, not a painting, not a render: no glow around things, no sparks, no lens flare, no sharpened detail everywhere.
+The faith's works look like a dam or a bunker, never like a castle or a church. No rings, hoops or halos anywhere, even though an attached picture has one. Nobody is alive in the picture. No letters, numbers, signs or flags anywhere.

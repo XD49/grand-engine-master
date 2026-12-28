@@ -1,0 +1,19 @@
+{
+  "task_id": "f46c1026-346e-4ab6-8796-7bb582bdd4ac",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A torn sack of coal on the snow, 0.7 m wide, coarse cloth split open, coal lumps spilling out, an old iron tag on the sack. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, small loot pickup lying on snowy ground, readable silhouette from 10 metres. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T05:08:02.094033Z",
+  "completed_at": "2026-12-09T05:08:15.138065Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+ "states": {
+  "full": "FIRE_Full on, FIRE_Coals emit ~3, flame big at FIRE_Flame",
+  "half": "FIRE_Half on, coals emit ~2, small flame",
+  "embers": "FIRE_Embers on (ash ring + stubs), coals emit ~1, no flame",
+  "out": "FIRE_Embers on, coals emit 0"
+ },
+ "textures": [
+  "FireA_bark_atlas_256.png (copy of CampfireA's, dead tree C texels)",
+  "FIRE_Coals_albedo_64.png",
+  "FIRE_Coals_emit_64.png"
+ ],
+ "FireA": {
+  "fbx": "FireA_d0.fbx",
+  "objects": [
+   "FIRE_Coals",
+   "FIRE_Embers",
+   "FIRE_Embers_Ash",
+   "FIRE_Embers_Stubs",
+   "FIRE_Feed",
+   "FIRE_Flame",
+   "FIRE_Full",
+   "FIRE_Half",
+   "FireA"
+  ],
+  "tris": 514,
+  "size_m": [
+   0.91,
+   0.79,
+   0.63
+  ],
+  "bbox_min": [
+   -0.43,
+   -0.37,
+   -0.0
+  ],
+  "bbox_max": [
+   0.48,
+   0.42,
+   0.62
+  ],
+  "per_part_tris": {
+   "FIRE_Coals": 30,
+   "FIRE_Embers_Ash": 64,
+   "FIRE_Embers_Stubs": 60,
+   "FIRE_Full": 240,
+   "FIRE_Half": 120
+  }
+ },
+ "pivot": "fire centre on the ground, z=0",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "hand-built, tools/art/art_fire_sticks.py, no Tripo"
+}

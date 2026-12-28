@@ -1,0 +1,89 @@
+{
+ "poses_deg": {
+  "stand": {},
+  "mid_stride": {
+   "_torso": [
+    0,
+    -0.032,
+    0.0
+   ],
+   "thigh_L": -31.68,
+   "shin_L": 6.9,
+   "ankle_L": 24.78,
+   "thigh_R": 22.97,
+   "shin_R": 7.39,
+   "ankle_R": -30.36,
+   "upper_arm_L": 15,
+   "upper_arm_R": -15
+  },
+  "crouch_pick": {
+   "_torso": [
+    0,
+    -0.07,
+    50.0
+   ],
+   "upper_arm_R": -75,
+   "forearm_R": 35,
+   "upper_arm_L": -20,
+   "forearm_L": -30,
+   "thigh_L": -103.77,
+   "shin_L": 84.37,
+   "ankle_L": -30.6,
+   "thigh_R": -103.77,
+   "shin_R": 84.37,
+   "ankle_R": -30.6
+  },
+  "feed": {
+   "core_drum": 120,
+   "upper_arm_L": 15,
+   "forearm_L": -60,
+   "hand_L": 20
+  },
+  "sit_on_log": {
+   "thigh_L": -90,
+   "shin_L": 90,
+   "ankle_L": 0,
+   "thigh_R": -90,
+   "shin_R": 90,
+   "ankle_R": 0,
+   "_torso": [
+    0,
+    -0.1108,
+    0.0
+   ],
+   "upper_arm_L": -20,
+   "upper_arm_R": -20,
+   "forearm_L": -40,
+   "forearm_R": -40,
+   "hand_L": 40
+  }
+ },
+ "pose_frames": {
+  "stand": 1,
+  "mid_stride": 21,
+  "crouch_pick": 41,
+  "feed": 61,
+  "sit_on_log": 81
+ },
+ "lengths": {
+  "thigh_m": 0.1082,
+  "shin_m": 0.169,
+  "foot_height_ankle_pin_m": 0.0575,
+  "foot_height_roll_pin_m": 0.03,
+  "hip_width_m": 0.2326,
+  "hip_height_stand_m": 0.3347,
+  "hip_swivel_height_m": 0.3835,
+  "upper_arm_m": 0.2038,
+  "forearm_m": 0.1777,
+  "wrist_to_fingertip_m": 0.1353,
+  "shoulder_height_m": 0.8034,
+  "height_m": 0.966,
+  "mass_kg_assumed": 60,
+  "step_length_comfortable_m": 0.255,
+  "step_length_max_geometric_m": 0.46,
+  "crouch_lowest_fingertip_m": 0.023,
+  "feed_stick_tip_to_basket_centre_m": 0.038,
+  "sit_seat_height_m": 0.184
+ },
+ "note_torso": "_torso = [dy, dz] metres from rest + pitch deg about world X at the torso pivot (positive = lean forward)"
+}

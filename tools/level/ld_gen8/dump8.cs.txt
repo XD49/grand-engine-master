@@ -1,0 +1,24 @@
+using System; using System.IO; using System.Collections.Generic; using GE.Survival.Terrain; using GE.Survival.World;
+static class P {
+  // dump8 <outdir> <name> <roundR, 0 = square> <worldM> <cells> <giant height, 0 = none> <giant radius> <giant's distance from the middle> <seeds...>
+  static void Main(string[] a) {
+    float F(int k) => float.Parse(a[k], System.Globalization.CultureInfo.InvariantCulture);
+    for (int k = 8; k < a.Length; k++) {
+      int seed = int.Parse(a[k]); var s = new ValleyNetSettings { roundR = F(2), worldM = F(3), cells = (int)F(4) };
+      if (F(5) > 0) { double an = Noise.Hash01(seed, 5, 7, 3) * Math.PI * 2; float r = F(7) / s.worldM; s.giants.Add(new ValleyNetSettings.Giant { x = 0.5f + r * (float)Math.Cos(an), z = 0.5f + r * (float)Math.Sin(an), heightM = F(5), radiusM = F(6) }); s.startGiantMinM = 2900f; s.startGiantMaxM = 3500f; }
+      string dk = Environment.GetEnvironmentVariable("DEEPEN"); if (s.roundR > 0) s.deepenK = dk != null ? float.Parse(dk, System.Globalization.CultureInfo.InvariantCulture) : 0.5f;
+      string gt = Environment.GetEnvironmentVariable("GATES"); if (gt == "0") s.trunk = false;
+      var n = new ValleyNet(seed, s); string f = Path.Combine(a[0], a[1] + "_" + seed + ".bin");
+      using (var w = new BinaryWriter(File.Create(f))) {
+        w.Write(n.N); w.Write(n.Cell); w.Write(n.HasStart ? 1 : 0); w.Write(n.StartX); w.Write(n.StartZ); w.Write(n.Outlet);
+        foreach (var arr in new[] { n.H, n.Water, n.Area }) { var b = new byte[arr.Length * 4]; Buffer.BlockCopy(arr, 0, b, 0, b.Length); w.Write(b); }
+        // (the edge of the land goes to a second file)
+        w.Write(n.Junctions.Count); foreach (var j in n.Junctions) { w.Write(j.X); w.Write(j.Z); w.Write(j.Area); w.Write(j.Major ? 1 : 0); }
+        w.Write(n.Rivers.Count); foreach (var r in n.Rivers) { w.Write(r.X.Count); w.Write(r.From); w.Write(r.To); for (int i = 0; i < r.X.Count; i++) { w.Write(r.X[i]); w.Write(r.Z[i]); w.Write(r.Area[i]); w.Write(r.H[i]); } }
+      }
+      if (n.Inland8 != null) { var b8 = new byte[n.Inland8.Length * 4]; Buffer.BlockCopy(n.Inland8, 0, b8, 0, b8.Length); File.WriteAllBytes(Path.ChangeExtension(f, ".edge"), b8); }
+      string g = s.giants.Count > 0 ? $"{s.giants[0].x * s.worldM:F0},{s.giants[0].z * s.worldM:F0}" : "none";
+      Console.WriteLine($"{a[1]} seed {seed}: used {n.UsedSeed} tries {n.Tries} start {(n.HasStart ? $"{n.StartX:F0},{n.StartZ:F0}" : "NONE")} giant {g} fp {n.Fingerprint()} {n.BuildMs:F0} ms drain {n.AllDrain(out int bad)} bad {bad}");
+    }
+  }
+}

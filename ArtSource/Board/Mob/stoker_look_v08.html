@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stoker look v08: 1.0 m, low poly, dome core door (MOB-LOOK-6)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{background:#1b1c1f;color:#ddd;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;margin:0;padding:18px 22px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 6px;border-top:1px solid #333;padding-top:16px}
+p,li{max-width:1100px}img{width:100%;display:block;border-radius:4px;margin:6px 0}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.muted{color:#999}.con{color:#e8a0a0}.prop{border-left:3px solid #d9a040;padding-left:10px}
+table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #3a3c41;padding:6px 10px;text-align:left;vertical-align:top}th{background:#2a2c31}
+</style></head><body>
+<h1>Stoker v08: waist-high, built from real parts, low poly</h1>
+<p class="muted">MOB-LOOK-6 · Art · 2026-12-15 · From the director's v06 notes: bigger, up to the player's waist; more mechanical body, hands, legs and feet; low poly like the main character; vent kept; dome grille back; how the core works. His file is untouched. Work file: ArtSource/Characters/Stoker/G/stoker_G_v08_mech.blend (built by script from his file). The v06 and v07 pages stay up.</p>
+
+<h2>The numbers</h2>
+<table>
+<tr><th>Height</th><td>0.97 m to the cap top (his 0.77 m × 1.25). The red line in the turnaround is 1.0 m, at the stand-in player's belt (player 1.81 m).</td></tr>
+<tr><th>Core</th><td><b>22 cm drum</b>, the same part on the chest and on the pack, with no adapter ring. His socket scaled to 1.0 m would be 19 cm; I enlarged it a little to 22 cm.</td></tr>
+<tr><th>Pack unit must become</th><td>A 22 cm bay instead of 28 cm: a 27 cm mounting plate, one vertical hinge pin of about 5 mm with two lugs, a latch keeper on the other side, and a pocket about 16 cm wide and 7 cm deep for the ember basket. The pack body shrinks to about 30 × 42 cm.</td></tr>
+<tr><th>Triangles</th><td><b>7,440</b> (budget 7,452 = Body B, the stand-in player without the pack): his parts kept 1,766, added 5,674, of which the core is 1,496. The stick in the hand is 20 more. Rivets, weld beads, dents and scratches are in the shader, ready to bake to a normal map.</td></tr>
+<tr><th>Foot pressure</th><td>Heel block plus three splayed toes, about 19 × 24 cm per foot and 0.035 m² of plate. At roughly 60 kg (estimate, 3-4 mm steel) that is about 8.5 kPa standing and 17 kPa on one foot while walking.</td></tr>
+</table>
+
+<h2>Cons first</h2>
+<ul class="con">
+<li>It sinks in fresh powder. 17 kPa on one foot is boot-like; snowshoes are 3-7 kPa. It holds on packed snow and trail.</li>
+<li>The core and the pack are now locked to each other. Changing the drum size later means changing both.</li>
+<li>The ember basket swings out with the door, so live embers travel with the core onto the pack. That is good for "heat you carry", but it also means fire on the player's back. Rules for that (ash spill, smoke) are not designed.</li>
+<li>Triangles sit at the budget with 12 to spare. More detail later must come out of something else, or go into the normal map.</li>
+<li>His bevelled limbs, palms and shell were decimated to fit the budget (front outline lost 0.9 %). Up close the shell has slightly flatter facets.</li>
+<li>Side view outline is +19 %. Most of it is the spine, flue pipe and vent on the back (up to 60 mm), and the dome and collar on the front. He may read the back as heavier than his drawing.</li>
+<li>Not rigged and not posed through its range. The hand holding the stick is posed by hand in the model.</li>
+<li>The normal map is not baked yet. The renders use the same detail as a live shader.</li>
+</ul>
+
+<h2>Turnaround beside the player</h2>
+<img src="stoker_look_v08/turnaround_beside_player.jpg">
+
+<h2>How the core works <span class="muted">(Lead's proposal, not yet approved by the director)</span></h2>
+<p class="prop">The core is one drum: dome grille in front, fan behind it, ember basket on the back. It hangs on a side hinge pin like a stove door. To feed it, the Stoker flips the latch, swings the drum open, drops sticks into the basket and closes it. The fan pulls air through the fire and pushes the heat out through the dome. Smoke goes up the flue pipe on the back and out of the capped vent. To take the core, the drum is lifted straight up off its pin. That same drum drops onto the identical pin on the player's pack.</p>
+<img src="stoker_look_v08/core_mechanic.jpg">
+
+<h2>Close-ups</h2>
+<img src="stoker_look_v08/closeups.jpg">
+<table><tr><th>Joint</th><th>What carries it, what moves it</th></tr>
+<tr><td>Neck</td><td>A slewing ring under the cap head.</td></tr>
+<tr><td>Shoulder</td><td>A shaft from the back yoke through a bolted flange and a bearing housing, with a cap nut. A push rod from a bracket on the back drives the upper arm.</td></tr>
+<tr><td>Elbow</td><td>Clevis cheeks either side of his drum, with a through-pin.</td></tr>
+<tr><td>Wrist</td><td>A swivel collar and a bearing ring.</td></tr>
+<tr><td>Hand</td><td>Two fingers and an opposed thumb, each with two pinned joints. It closes round a stick about 4 cm thick.</td></tr>
+<tr><td>Hip</td><td>A bracket bolted under the shell, cheeks, a bearing drum on the thigh, and a pin. A hip carrier band runs round the back to the spine.</td></tr>
+<tr><td>Knee</td><td>Clevis and pin through his ball knee, plus a hydraulic ram behind the knee (barrel and polished rod).</td></tr>
+<tr><td>Ankle and foot</td><td>Ankle cheeks and pin, a coil-spring damper behind the heel, and three toes on a hinge pin, the middle one sprung.</td></tr>
+<tr><td>Shell</td><td>A 3 mm plate stiffened by a belt rib, side ribs and a belly keel. A spine and back yoke form the frame the limbs hang from. Two lifting eyes on top, a maker's plate on the chest, a fan service hatch and an ash door on the back.</td></tr>
+</table>
+
+<h2>Grille on the dome: lead and one alternative</h2>
+<p>Top lit, bottom unlit. Left: <b>L (lead)</b>, A's glowing segment ring with C's eight spokes bent over his dome; the fan shows behind. Right: <b>M</b>, a beehive dome of four rings over the same segment ring.</p>
+<img src="stoker_look_v08/grille_lead_and_alt.jpg">
+
+<h2>Core on the pack at the shared size</h2>
+<p>Left: the robot with the drum taken off, showing the dark firebox throat. Middle: the drum on the snow. Right: the same drum on the stand-in player's pack, hung on the same pin.</p>
+<img src="stoker_look_v08/core_on_pack.jpg">
+
+<h2>His v01 outline against v08 (both at 1.0 m; 1 px = 1.25 mm)</h2>
+<p class="muted">Black = his outline (scaled ×1.25), orange = v08. Orange fill = added, blue fill = removed. Front: +223 cm² (9.1 %), −22 cm² (0.9 %). Side: +256 cm² (18.8 %), −35 cm² (2.5 %).</p>
+<div class="g2"><img src="stoker_look_v08/compare_overlay_front.jpg"><img src="stoker_look_v08/compare_overlay_side.jpg"></div>
+<table><tr><th>Where I departed</th><th>How much</th><th>Why</th></tr>
+<tr><td>Overall size</td><td>×1.25, 0.77 → 0.97 m</td><td>Director: as big as the player's waist allows, so the core fits the pack.</td></tr>
+<tr><td>Core</td><td>His 19 cm (at 1.0 m) → 22 cm drum with his dome; 3-5 cm more in front with the hinge and latch</td><td>One part shared with the pack. The hinge makes it a door.</td></tr>
+<tr><td>Feet</td><td>His 9 × 16 cm plate (at 1.0 m) → heel plus three splayed toes, 19 × 24 cm; up to 58 mm past his outline</td><td>Ground pressure on snow.</td></tr>
+<tr><td>Hands</td><td>Two flat finger plates → two fingers plus a thumb, pinned; up to 36 mm</td><td>A working gripper.</td></tr>
+<tr><td>Shoulders</td><td>Flange and bearing housing bridge his 19-23 mm gap (×1.25 = 24-29 mm); 22 mm past his ball</td><td>The arm hangs on a shaft, not in the air.</td></tr>
+<tr><td>Back</td><td>Spine, yoke and hip carrier 9-21 mm proud; flue pipe, two hatches; vent with rain cap up to 60 mm</td><td>The frame, the smoke path and service access.</td></tr>
+<tr><td>Legs</td><td>Knee ram and ankle spring behind the leg, up to 36 mm</td><td>What moves and damps the joints.</td></tr>
+<tr><td>Shell, limbs, palms</td><td>Decimated, −0.9 % of the front outline</td><td>Triangle budget.</td></tr>
+<tr><td>Kept as his</td><td>Torso shape, cap head and visor slit, limb lengths and angles, ball knees, core height and tilt</td><td></td></tr>
+</table>
+
+<h2>Chest close-up: his v01 vs v08</h2>
+<img src="stoker_look_v08/closeup_chest_his_vs_v08.jpg">
+<img src="stoker_look_v08/closeup_back.jpg">
+
+<h2>Scenes</h2>
+<img src="stoker_look_v08/scene_edge.jpg">
+<img src="stoker_look_v08/scene_night.jpg">
+<img src="stoker_look_v08/scene_frozen.jpg">
+<h2>Fog read: his v01 at 1.0 m (left) vs v08 (right)</h2>
+<div class="g2"><img src="stoker_look_v08/fog_25m.jpg"><img src="stoker_look_v08/fog_38m.jpg"></div>
+</body></html>

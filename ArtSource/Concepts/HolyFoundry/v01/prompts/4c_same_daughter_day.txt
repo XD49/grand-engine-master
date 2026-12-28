@@ -1,0 +1,3 @@
+FROM ../r2/4_daughter_running_2
+The attached picture is a foundry RUNNING at night. Generate the SAME place from the SAME viewpoint with the same framing: every building, the wall, the gate, the stack, the rail, the masts, the rows of machines, the dead soldier and the far mountain in exactly the same positions and shapes. Only its state and the light change.
+Now it is still RUNNING, but by white overcast day in light fog: the halo glows as a thin ring of orange fire, pale against the sky, thick dark smoke rolls from the stack, the furnace mouth glows, the gate stands a crack open with firelight in it, the ground in the yard is black and wet, soot greys the snow outside.

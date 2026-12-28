@@ -1,0 +1,107 @@
+{
+ "CF_Pilot_Sit": {
+  "tris": 1219,
+  "verts": 604,
+  "size": [
+   0.819,
+   1.172,
+   0.879
+  ],
+  "tex": 256,
+  "texset": "CF_Pilot_Sit",
+  "px_per_m": 112,
+  "uv_fill": 0.55,
+  "tiny": 0,
+  "open_edges": 28
+ },
+ "CF_Pilot_Sit_NoSuit": {
+  "tris": 891,
+  "verts": 445,
+  "size": [
+   0.745,
+   1.136,
+   0.886
+  ],
+  "tex": 128,
+  "texset": "CF_Pilot_Sit_NoSuit",
+  "px_per_m": 67,
+  "uv_fill": 0.57,
+  "tiny": 0,
+  "open_edges": 12
+ },
+ "CF_Pilot_Seat": {
+  "tris": 1242,
+  "verts": 606,
+  "size": [
+   0.989,
+   1.398,
+   1.24
+  ],
+  "tex": 256,
+  "texset": "CF_Pilot_Seat",
+  "px_per_m": 101,
+  "uv_fill": 0.57,
+  "tiny": 0,
+  "open_edges": 1
+ },
+ "CF_Pilot_Seat_NoSuit": {
+  "tris": 918,
+  "verts": 453,
+  "size": [
+   0.933,
+   1.392,
+   1.222
+  ],
+  "tex": 128,
+  "texset": "CF_Pilot_Seat_NoSuit",
+  "px_per_m": 58,
+  "uv_fill": 0.56,
+  "tiny": 0,
+  "open_edges": 1
+ },
+ "CF_PlaneSeat": {
+  "tris": 182,
+  "verts": 119,
+  "size": [
+   0.695,
+   1.067,
+   1.424
+  ],
+  "tex": 128,
+  "texset": "CF_PlaneSeat",
+  "px_per_m": 34,
+  "uv_fill": 0.39,
+  "tiny": 0,
+  "open_edges": 0
+ },
+ "PL_FlightSuit": {
+  "tris": 1184,
+  "verts": 632,
+  "size": [
+   1.566,
+   0.387,
+   1.496
+  ],
+  "tex": 256,
+  "texset": "PL_FlightSuit",
+  "px_per_m": 98,
+  "uv_fill": 0.66,
+  "tiny": 0,
+  "open_edges": 0
+ },
+ "PL_FlightBoots": {
+  "tris": 200,
+  "verts": 108,
+  "size": [
+   0.466,
+   0.32,
+   0.26
+  ],
+  "tex": 64,
+  "texset": "PL_FlightBoots",
+  "px_per_m": 65,
+  "uv_fill": 0.56,
+  "tiny": 0,
+  "open_edges": 0
+ }
+}

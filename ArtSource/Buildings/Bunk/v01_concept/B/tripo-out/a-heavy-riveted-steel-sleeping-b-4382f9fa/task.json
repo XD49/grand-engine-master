@@ -1,0 +1,19 @@
+{
+  "task_id": "4382f9fa-d6b8-44c8-a892-5cc5450f37de",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A heavy riveted steel sleeping box bed 2 m long, half closed like a low coffin with an open side, a padded inside, a hinged hood over the head end, a small heat pipe running along the side. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:39:22.113368Z",
+  "completed_at": "2026-12-09T03:39:41.247688Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

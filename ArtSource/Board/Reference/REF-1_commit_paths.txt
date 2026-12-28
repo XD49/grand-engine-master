@@ -1,0 +1,6 @@
+ArtSource/Board/Reference/cold_v01.html
+ArtSource/Board/Reference/_src/pool.json
+ArtSource/Board/Reference/_src/picks.json
+ArtSource/Board/Reference/_src/vids.json
+tools/art/ref_cold_page.py
+ArtSource/Board/Reference/REF-1_commit_paths.txt

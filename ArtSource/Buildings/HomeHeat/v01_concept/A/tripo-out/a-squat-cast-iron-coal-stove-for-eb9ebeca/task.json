@@ -1,0 +1,19 @@
+{
+  "task_id": "eb9ebeca-5a62-4aca-92b1-1ebc11f7f4c8",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A squat cast-iron coal stove for a survival camp, 1.6 m wide and 1.2 m tall, a heavy front fuel door with a small window showing orange coals, a big round fuel gauge dial with one needle on the front, a short chimney with a spark cap, a few coal lumps on the ground beside it. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:40:57.741817Z",
+  "completed_at": "2026-12-09T03:41:28.866984Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

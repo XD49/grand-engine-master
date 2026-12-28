@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker v15f - ring, grip, collar, materials</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}
+.bad{color:#e8a07a}
+</style></head><body><main>
+<h1>The Stoker v15f: four fixes</h1><p class="muted">MOB-LOOK-1b · 15 Dec · same v15 shape · 9,724 tris · 3 materials (atlas, ring glow, embers)</p>
+<h2>Cons first</h2><ul>
+<li class="bad">The grip is a clamp, not a full fist: the fingers are too short to go round the 40 mm stick.</li>
+<li class="bad">The palm rests on top of the stick, and the fingers close down the front past its centre line.</li>
+<li class="bad">The stick sits 27 mm lower in the hand than before (it moved to clear the palm).</li>
+<li class="bad">In the feed pose the fingers are looser than in the other poses.</li>
+<li class="bad">In the feed pose the stick still goes into the firebox, as before.</li>
+<li class="bad">The ring strength stops at 2.0: above that the AgX view whitens it back to peach.</li>
+<li class="bad">Unity's tonemapper may differ, so the 2.0 may need tuning there.</li>
+<li class="bad">The stick reads pale and flat. The wood grain hardly shows at 128 px.</li>
+<li class="bad">The embers keep their own flat material, so Unity gets 3 materials, not 2.</li>
+<li class="bad">The snow scene is still a stand-in.</li>
+</ul>
+<h2>1. Hot ring: deeper and uneven</h2>
+<p>The ring now glows from a map: orange at the inner edge by the firebox, deep red at the rim, the bottom hotter than the top, and each span a little different. Cold stays dark.</p>
+<figure><img src="stoker_look_v15f/ring_before_after.jpg" loading="lazy"><figcaption>hot ring, v15e flat peach vs v15f</figcaption></figure>
+<figure><img src="stoker_look_v15f/close_core.jpg" loading="lazy"><figcaption>core close-up, cold vs hot</figcaption></figure>
+<h2>2. Grip</h2>
+<p>The fingers and the thumb close round the stick. Nothing cuts into it in any pose.</p>
+<figure><img src="stoker_look_v15f/hand_before_after.jpg" loading="lazy"><figcaption>close_hand, v15e open fingers vs v15f grip</figcaption></figure>
+<figure><img src="stoker_look_v15f/close_hand.jpg" loading="lazy"><figcaption>close_hand, cold vs hot</figcaption></figure>
+<h2>3. Wrist collar</h2>
+<p>The white square was a flat collar facet catching the sun at its mirror angle. The collar sides are now smooth-shaded, on both wrists.</p>
+<figure><img src="stoker_look_v15f/collar_before_after.jpg" loading="lazy"><figcaption>collar close-up, before vs now</figcaption></figure>
+<h2>4. Materials</h2>
+<p>The fuel log and the stick are now on the atlas. Unity gets 3 materials, not 5.</p>
+<h2>The three views</h2>
+<figure><img src="stoker_look_v15f/front.jpg" loading="lazy"><figcaption>front, cold vs hot</figcaption></figure>
+<figure><img src="stoker_look_v15f/game_cold.jpg" loading="lazy"><figcaption>game view, about 9 m, cold</figcaption></figure>
+<figure><img src="stoker_look_v15f/game_hot.jpg" loading="lazy"><figcaption>game view, about 9 m, hot</figcaption></figure>
+<p class="muted">Files: ArtSource/Characters/Stoker/G/v15ftex/stoker_G_v15ftex.fbx + IMPORT_NOTE_v15ftex.md (new heat numbers, grip points, finger angles).</p>
+</main></body></html>

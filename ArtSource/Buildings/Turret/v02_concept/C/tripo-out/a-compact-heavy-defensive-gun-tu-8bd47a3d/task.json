@@ -1,0 +1,19 @@
+{
+  "task_id": "8bd47a3d-cbc0-478c-9ec7-79de945706fa",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A compact heavy defensive gun turret about 1.6 m tall on a square riveted steel base plate: an armoured drum head on a thick yaw ring with visible stop blocks, a large forged steel halo ring standing upright behind the head like a shrine emblem, one thick barrel coming out of a slotted mantlet at the front, a side feed box with a hinged lid and three clip slots, ribbed heat radiator fins and a short smoke flue on the back. single object, three-quarter front view from slightly above, centered, isolated on a plain light grey background, whole object visible, no people, no text. Hand-forged dark grey steel (not black), hammered plates, heavy rivets and bolts, worn lighter edges, a little white frost on its top edges, slightly painted PS2-era game prop look, low detail, big readable shapes, no glow, no lights, no sci-fi. Precious, heavy, solid machine built by a cult of machine worshippers in a frozen post-industrial world.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:14:55.800401Z",
+  "completed_at": "2026-12-09T03:15:08.565246Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

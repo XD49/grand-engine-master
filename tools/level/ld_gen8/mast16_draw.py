@@ -1,0 +1,6 @@
+# python mast16_draw.py <folder of mast16_still.py> <out.jpg>
+import sys; from PIL import Image,ImageDraw,ImageFont; S,O=sys.argv[1:3]; F=lambda n,b=0:ImageFont.truetype('C:/Windows/Fonts/'+('segoeuib.ttf' if b else 'segoeui.ttf'),n); INK='#23282d'
+W=Image.new('RGB',(1600,2290),'white'); d=ImageDraw.Draw(W); d.text((24,14),'The 16 m mast at hand ways A and B',font=F(44,1),fill=INK); d.text((24,72),"Art's mast on the test ground. Blender, not the game. No fog.",font=F(28),fill=INK)
+im=lambda n,w:Image.open(f'{S}/{n}.png').convert('RGB').resize((w,w*9//16)); W.paste(im('eye',1580),(10,122)); d.text((24,1014),'What he sees from the crash: A on the left, B on the right',font=F(30,1),fill=INK)
+for n,x,y,a,b in(('A0',10,1070,'A, zoomed in, from the crash','The hill behind is 8 m higher than the mast.'),('B0',805,1070,'B, zoomed in, from the crash','The top 6 m stand on the sky.'),('A70',10,1610,'A, after 115 m of walking','About 12 m show, all on the sky.'),('Btop',805,1610,'B, from above, beside the notch','10 m to the side, 14 m behind the front.')): W.paste(im(n,785),(x,y)); d.text((x+6,y+444),a,font=F(28,1),fill=INK); d.text((x+6,y+480),b,font=F(26),fill=INK)
+W.crop((0,0,1600,2150)).save(O,quality=88)

@@ -1,0 +1,17 @@
+Mixamo kept the 15 zone material slots: yes
+Left: Index1..4 at 53, 111, 157, 201 mm from the wrist; finger loops moved 100->111, 145->157, 173->179 mm (mid-palm loop at 60 mm stays, 7 mm from Index1)
+Left: thumb rings [4, 6, 6, 6, 1], rings moved onto Thumb2/Thumb3 by 13/6 mm
+Right: Index1..4 at 57, 113, 159, 201 mm from the wrist; finger loops moved 100->113, 145->159, 173->180 mm (mid-palm loop at 60 mm stays, 3 mm from Index1)
+Right: thumb rings [4, 6, 6, 6, 1], rings moved onto Thumb2/Thumb3 by 9/9 mm
+zones 15, faces 543, seam vertex sets 85, max seam weight difference 0.00000
+idle aiming: frames 1-63, max seam gap 0.000 mm, largest right finger-bone rotation 34 deg
+run forward: frames 1-16, max seam gap 0.000 mm, largest right finger-bone rotation 34 deg
+sprint forward: frames 1-16, max seam gap 0.000 mm, largest right finger-bone rotation 34 deg
+walk crouching forward: frames 1-31, max seam gap 0.000 mm, largest right finger-bone rotation 34 deg
+jump up: frames 1-17, max seam gap 0.000 mm, largest right finger-bone rotation 34 deg
+idle aiming (frame 32): hands 26 cm apart, rifle line yaw 9 deg from straight ahead, pitch -3 deg, stock end 15 cm from the right shoulder joint
+  right-hand finger bone rotations at this frame (deg): {'HandIndex1': 8, 'HandIndex2': 12, 'HandIndex3': 34, 'HandThumb1': 16, 'HandThumb2': 22, 'HandThumb3': 31}
+run forward (frame 5): hands 26 cm apart, rifle line yaw 10 deg from straight ahead, pitch -3 deg, stock end 10 cm from the right shoulder joint
+  right-hand finger bone rotations at this frame (deg): {'HandIndex1': 8, 'HandIndex2': 12, 'HandIndex3': 34, 'HandThumb1': 16, 'HandThumb2': 22, 'HandThumb3': 31}
+walk crouching forward (frame 13): hands 31 cm apart, rifle line yaw 19 deg from straight ahead, pitch 3 deg, stock end 12 cm from the right shoulder joint
+  right-hand finger bone rotations at this frame (deg): {'HandIndex1': 8, 'HandIndex2': 12, 'HandIndex3': 34, 'HandThumb1': 16, 'HandThumb2': 22, 'HandThumb3': 31}

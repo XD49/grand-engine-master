@@ -1,0 +1,83 @@
+A. THE BOT, read from the ten files
+  run  1: walk ('232', '1.7', '97', '10')  fight starts with health, warmth, gun ('33', '0', '38', '2')  kills, rounds ('14', '128') = 9.1 a kill | fell at s, thaw, wave, most alive ('110', '0.92', '6', '27') | nearest, alive ('0.8', '27')
+  run  2: walk ('231', '1.7', '97', '11')  fight starts with health, warmth, gun ('23', '6', '26', '1')  kills, rounds ('5', '71') = 14.2 a kill | fell at s, thaw, wave, most alive ('95', '0.81', '5', '23') | nearest, alive ('1.0', '23')
+  run  3: walk ('231', '1.7', '97', '11')  fight starts with health, warmth, gun ('31', '0', '33', '2')  kills, rounds ('18', '123') = 6.8 a kill | fell at s, thaw, wave, most alive ('123', '0.99', '7', '36') | nearest, alive ('1.0', '36')
+  run  4: walk ('229', '1.8', '97', '12')  no fight at the sleeper | fell at s, thaw, wave, most alive - | nearest, alive ('5.0', '2')
+  run  5: walk -  no fight at the sleeper | fell at s, thaw, wave, most alive - | nearest, alive ('247.1', '1')
+  run  6: walk ('231', '1.7', '97', '11')  no fight at the sleeper | fell at s, thaw, wave, most alive - | nearest, alive ('3.0', '1')
+  run  7: walk ('231', '1.7', '97', '11')  no fight at the sleeper | fell at s, thaw, wave, most alive - | nearest, alive ('3.0', '3')
+  run  8: walk ('230', '1.7', '97', '11')  fight starts with health, warmth, gun ('36', '0', '39', '2')  kills, rounds ('13', '129') = 9.9 a kill | fell at s, thaw, wave, most alive ('112', '0.93', '6', '28') | nearest, alive ('1.0', '28')
+  run  9: walk ('229', '1.8', '97', '12')  fight starts with health, warmth, gun ('37', '0', '39', '2')  kills, rounds ('21', '129') = 6.1 a kill | fell at s, thaw, wave, most alive - | nearest, alive ('1.0', '40')
+  run 10: walk ('230', '1.7', '97', '11')  fight starts with health, warmth, gun ('35', '0', '27', '2')  kills, rounds ('12', '117') = 9.8 a kill | fell at s, thaw, wave, most alive ('109', '0.89', '6', '29') | nearest, alive ('0.9', '29')
+B. MY COUNT ON THE BOT'S TERMS: about 128 rounds, health 35, first wave 21 s after the fire
+  hits 0.15: lives to the ice off   0%  dies at   98 s  gun empty 100% at   83 s  rounds  128  kills  9.5  alive at the end 14.9  | of those who live: kills  nan rounds  nan health nan machines left  nan, inside 8 m  nan
+  hits 0.20: lives to the ice off   0%  dies at  105 s  gun empty 100% at   92 s  rounds  128  kills 12.6  alive at the end 18.1  | of those who live: kills  nan rounds  nan health nan machines left  nan, inside 8 m  nan
+  hits 0.25: lives to the ice off   3%  dies at  109 s  gun empty 100% at   98 s  rounds  128  kills 15.8  alive at the end 23.4  | of those who live: kills 19.9 rounds  128 health  21 machines left 33.1, inside 8 m  8.1
+  hits 0.30: lives to the ice off  24%  dies at  118 s  gun empty 100% at  104 s  rounds  128  kills 19.0  alive at the end 29.8  | of those who live: kills 21.7 rounds  128 health  29 machines left 31.3, inside 8 m  6.3
+  hits 0.35: lives to the ice off  65%  dies at  119 s  gun empty 100% at  108 s  rounds  128  kills 22.1  alive at the end 30.3  | of those who live: kills 23.5 rounds  128 health  53 machines left 29.5, inside 8 m  4.5
+  hits 0.40: lives to the ice off  92%  dies at  119 s  gun empty 100% at  112 s  rounds  128  kills 25.4  alive at the end 27.6  | of those who live: kills 25.8 rounds  128 health  78 machines left 27.2, inside 8 m  2.5
+  hits 0.50: lives to the ice off 100%  dies at  118 s  gun empty  87% at  117 s  rounds  127  kills 31.8  alive at the end 21.2  | of those who live: kills 31.8 rounds  127 health  99 machines left 21.2, inside 8 m  0.1
+   the same with version 1's rounds (585) and health 100, first wave 9.6 s, sees 35 m
+  hits 0.20: lives to the ice off  58%  dies at  118 s  gun empty   0% at    0 s  rounds  345  kills 34.1  alive at the end 38.5  | of those who live: kills 35.8 rounds  346 health  50 machines left 38.8, inside 8 m  4.5
+  hits 0.25: lives to the ice off  95%  dies at  119 s  gun empty   0% at    0 s  rounds  309  kills 38.5  alive at the end 38.6  | of those who live: kills 38.7 rounds  309 health  83 machines left 38.5, inside 8 m  1.9
+  hits 0.30: lives to the ice off  99%  dies at  120 s  gun empty   0% at    0 s  rounds  278  kills 41.5  alive at the end 38.4  | of those who live: kills 41.5 rounds  278 health  97 machines left 38.4, inside 8 m  0.4
+   ONE THING CHANGED AT A TIME, hits 0.25
+  bot's terms        lives to the ice off   3%  dies at  109 s  gun empty 100% at   98 s  rounds  128  kills 15.8  alive at the end 23.4  | of those who live: kills 19.9 rounds  128 health  21 machines left 33.1, inside 8 m  8.1
+  full health        lives to the ice off   3%  dies at  109 s  gun empty 100% at   98 s  rounds  128  kills 15.8  alive at the end 23.4  | of those who live: kills 19.9 rounds  128 health  21 machines left 33.1, inside 8 m  8.1
+  6 spare magazines  lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  230  kills 28.6  alive at the end 24.4  | of those who live: kills 28.6 rounds  230 health  97 machines left 24.4, inside 8 m  0.4
+  both               lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  230  kills 28.6  alive at the end 24.4  | of those who live: kills 28.6 rounds  230 health  97 machines left 24.4, inside 8 m  0.4
+C. A CAREFUL PERSON: every magazine at the crash (45 in the gun + 6 spare = 315), warm, health 100
+  rounds 128 hits 0.20: lives to the ice off   0%  dies at  105 s  gun empty 100% at   92 s  rounds  128  kills 12.6  alive at the end 18.1  | of those who live: kills  nan rounds  nan health nan machines left  nan, inside 8 m  nan
+  rounds 128 hits 0.25: lives to the ice off   3%  dies at  109 s  gun empty 100% at   98 s  rounds  128  kills 15.8  alive at the end 23.4  | of those who live: kills 19.9 rounds  128 health  21 machines left 33.1, inside 8 m  8.1
+  rounds 128 hits 0.30: lives to the ice off  24%  dies at  118 s  gun empty 100% at  104 s  rounds  128  kills 19.0  alive at the end 29.8  | of those who live: kills 21.7 rounds  128 health  29 machines left 31.3, inside 8 m  6.3
+  rounds 128 hits 0.40: lives to the ice off  92%  dies at  119 s  gun empty 100% at  112 s  rounds  128  kills 25.4  alive at the end 27.6  | of those who live: kills 25.8 rounds  128 health  78 machines left 27.2, inside 8 m  2.5
+  rounds 128 hits 0.50: lives to the ice off 100%  dies at  118 s  gun empty  87% at  117 s  rounds  127  kills 31.8  alive at the end 21.2  | of those who live: kills 31.8 rounds  127 health  99 machines left 21.2, inside 8 m  0.1
+  rounds 180 hits 0.20: lives to the ice off  15%  dies at  115 s  gun empty 100% at  104 s  rounds  180  kills 17.8  alive at the end 27.4  | of those who live: kills 21.9 rounds  180 health  34 machines left 31.1, inside 8 m  6.1
+  rounds 180 hits 0.25: lives to the ice off  66%  dies at  119 s  gun empty 100% at  109 s  rounds  180  kills 22.3  alive at the end 30.1  | of those who live: kills 23.8 rounds  180 health  57 machines left 29.2, inside 8 m  4.2
+  rounds 180 hits 0.30: lives to the ice off  95%  dies at  119 s  gun empty  96% at  115 s  rounds  180  kills 26.8  alive at the end 26.2  | of those who live: kills 27.1 rounds  180 health  87 machines left 25.9, inside 8 m  1.6
+  rounds 180 hits 0.40: lives to the ice off 100%  dies at    0 s  gun empty  23% at  119 s  rounds  163  kills 32.4  alive at the end 20.6  | of those who live: kills 32.4 rounds  163 health 100 machines left 20.6, inside 8 m  0.0
+  rounds 180 hits 0.50: lives to the ice off 100%  dies at    0 s  gun empty   0% at  120 s  rounds  136  kills 34.0  alive at the end 19.0  | of those who live: kills 34.0 rounds  136 health 100 machines left 19.0, inside 8 m  0.0
+  rounds 225 hits 0.20: lives to the ice off  62%  dies at  119 s  gun empty  96% at  112 s  rounds  224  kills 22.3  alive at the end 29.6  | of those who live: kills 24.0 rounds  224 health  61 machines left 29.0, inside 8 m  4.1
+  rounds 225 hits 0.25: lives to the ice off  98%  dies at  119 s  gun empty  64% at  116 s  rounds  220  kills 27.3  alive at the end 25.7  | of those who live: kills 27.5 rounds  220 health  89 machines left 25.5, inside 8 m  1.2
+  rounds 225 hits 0.30: lives to the ice off 100%  dies at    0 s  gun empty  13% at  118 s  rounds  201  kills 30.1  alive at the end 22.9  | of those who live: kills 30.1 rounds  201 health  99 machines left 22.9, inside 8 m  0.1
+  rounds 225 hits 0.40: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  164  kills 32.6  alive at the end 20.4  | of those who live: kills 32.6 rounds  164 health 100 machines left 20.4, inside 8 m  0.0
+  rounds 225 hits 0.50: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  136  kills 34.0  alive at the end 19.0  | of those who live: kills 34.0 rounds  136 health 100 machines left 19.0, inside 8 m  0.0
+  rounds 270 hits 0.20: lives to the ice off  89%  dies at  119 s  gun empty  48% at  117 s  rounds  258  kills 25.6  alive at the end 27.0  | of those who live: kills 26.2 rounds  258 health  83 machines left 26.8, inside 8 m  2.0
+  rounds 270 hits 0.25: lives to the ice off 100%  dies at    0 s  gun empty   4% at  118 s  rounds  230  kills 28.6  alive at the end 24.4  | of those who live: kills 28.6 rounds  230 health  97 machines left 24.4, inside 8 m  0.4
+  rounds 270 hits 0.30: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  202  kills 30.2  alive at the end 22.8  | of those who live: kills 30.2 rounds  202 health 100 machines left 22.8, inside 8 m  0.1
+  rounds 270 hits 0.40: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  164  kills 32.6  alive at the end 20.4  | of those who live: kills 32.6 rounds  164 health 100 machines left 20.4, inside 8 m  0.0
+  rounds 270 hits 0.50: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  136  kills 34.0  alive at the end 19.0  | of those who live: kills 34.0 rounds  136 health 100 machines left 19.0, inside 8 m  0.0
+  rounds 315 hits 0.20: lives to the ice off  93%  dies at  119 s  gun empty   4% at  119 s  rounds  265  kills 26.3  alive at the end 26.4  | of those who live: kills 26.7 rounds  265 health  86 machines left 26.3, inside 8 m  1.5
+  rounds 315 hits 0.25: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  230  kills 28.6  alive at the end 24.4  | of those who live: kills 28.6 rounds  230 health  97 machines left 24.4, inside 8 m  0.4
+  rounds 315 hits 0.30: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  202  kills 30.2  alive at the end 22.8  | of those who live: kills 30.2 rounds  202 health 100 machines left 22.8, inside 8 m  0.1
+  rounds 315 hits 0.40: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  164  kills 32.6  alive at the end 20.4  | of those who live: kills 32.6 rounds  164 health 100 machines left 20.4, inside 8 m  0.0
+  rounds 315 hits 0.50: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  136  kills 34.0  alive at the end 19.0  | of those who live: kills 34.0 rounds  136 health 100 machines left 19.0, inside 8 m  0.0
+   hands a little slower: 1 s to the next machine
+  315, hits 0.25: lives to the ice off  80%  dies at  119 s  gun empty   0% at    0 s  rounds  196  kills 24.5  alive at the end 28.0  | of those who live: kills 25.1 rounds  197 health  67 machines left 27.9, inside 8 m  2.9
+  315, hits 0.30: lives to the ice off  97%  dies at  119 s  gun empty   0% at    0 s  rounds  175  kills 26.2  alive at the end 26.7  | of those who live: kills 26.3 rounds  175 health  87 machines left 26.7, inside 8 m  1.7
+  315, hits 0.40: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  141  kills 27.9  alive at the end 25.1  | of those who live: kills 27.9 rounds  141 health  98 machines left 25.1, inside 8 m  0.4
+  315, hits 0.50: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  117  kills 29.0  alive at the end 24.0  | of those who live: kills 29.0 rounds  117 health 100 machines left 24.0, inside 8 m  0.0
+   he wakes with 43 in the rifle: 313; and after the patrol cost 62: 251
+  rounds 313 hits 0.20: lives to the ice off  93%  dies at  119 s  gun empty   4% at  118 s  rounds  265  kills 26.3  alive at the end 26.4  | of those who live: kills 26.6 rounds  265 health  86 machines left 26.4, inside 8 m  1.5
+  rounds 313 hits 0.25: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  230  kills 28.6  alive at the end 24.4  | of those who live: kills 28.6 rounds  230 health  97 machines left 24.4, inside 8 m  0.4
+  rounds 313 hits 0.30: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  202  kills 30.2  alive at the end 22.8  | of those who live: kills 30.2 rounds  202 health 100 machines left 22.8, inside 8 m  0.1
+  rounds 251 hits 0.20: lives to the ice off  83%  dies at  119 s  gun empty  72% at  115 s  rounds  246  kills 24.4  alive at the end 28.0  | of those who live: kills 25.2 rounds  247 health  73 machines left 27.8, inside 8 m  2.8
+  rounds 251 hits 0.25: lives to the ice off 100%  dies at    0 s  gun empty  14% at  118 s  rounds  228  kills 28.4  alive at the end 24.6  | of those who live: kills 28.4 rounds  228 health  96 machines left 24.6, inside 8 m  0.5
+  rounds 251 hits 0.30: lives to the ice off 100%  dies at    0 s  gun empty   0% at  119 s  rounds  202  kills 30.2  alive at the end 22.8  | of those who live: kills 30.2 rounds  202 health 100 machines left 22.8, inside 8 m  0.1
+D. waves in by the end of the thaw (120 s): [(21, 2), (43, 3), (63, 5), (81, 8), (96, 10), (107, 12), (117, 13)] sum 53
+E. THE WALK AT NOON, coat +3
+  flat ground felt, warmth a second: coat -3.0 0.312 | made clothes 0.0 | none -6.0
+  400 m at 2.18 m/s flat: loses 57 | 401 m in 231 s flat: loses 72
+    0- 30 s: lost 10, 0.33 a second = feels -3.2
+   30- 60 s: lost  4, 0.13 a second = feels -1.3
+   60- 90 s: lost 10, 0.33 a second = feels -3.2
+   90-120 s: lost 10, 0.33 a second = feels -3.2
+  120-150 s: lost 12, 0.40 a second = feels -3.8
+  150-180 s: lost 13, 0.43 a second = feels -4.2
+  180-210 s: lost 17, 0.57 a second = feels -5.4
+  210-231 s: lost 10, 0.48 a second = feels -4.6
+  felt in the coat by metres over the crash: {0: -3.0, 10: -3.6, 20: -4.2, 24: -4.4, 30: -4.8, 33: -5.0, 34: -7.6, 40: -8.1, 60: -9.6}
+  in made clothes: {0: 0.0, 10: -0.6, 20: -1.2, 24: -1.4, 30: -1.8, 33: -2.0, 34: -4.6, 40: -5.1, 60: -6.6}
+  what the height and the hill took: 14 so in made clothes he arrives with about 83
+  then 80 to 90 s for the tree and the wood at +24 m, coat: [37, 42] so warmth 11 is empty after 24 s; then health falls 0.69 a second
+  the same in made clothes: 13.5

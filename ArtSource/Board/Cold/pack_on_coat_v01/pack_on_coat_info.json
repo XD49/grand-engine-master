@@ -1,0 +1,14 @@
+{
+ "pack_w_cm": 30.0,
+ "pack_top_m": 1.33,
+ "pack_bottom_m": 0.957,
+ "out_from_coat_at_core_centre_cm": 26.4,
+ "out_from_deepest_coat_under_pack_cm": 29.2,
+ "out_from_highest_coat_under_pack_cm": 25.6,
+ "shoulder_joint_z_m": 1.375,
+ "top_below_shoulder_joint_cm": 4.5,
+ "shoulder_top_z_m": 1.527,
+ "top_below_shoulder_top_cm": 19.7,
+ "shoulder_joint_spacing_cm": 41.0,
+ "mode": "full"
+}

@@ -1,0 +1,64 @@
+none                               [0, 0, 0, 0, 0, 0, 0, 0, 0] small and big before the ice is off: 53 0
+one big a five waves               [0, 0, 0, 0, 1, 0, 0, 0, 0] small and big before the ice is off: 53 1
+1 to 5, each wave alone            [0, 0, 1, 1, 2, 2, 2, 3, 3] small and big before the ice is off: 53 8
+1 to 5, counted through the raid   [0, 1, 1, 1, 2, 3, 2, 3, 3] small and big before the ice is off: 53 10
+1 to 10, through the raid          [0, 0, 1, 0, 1, 2, 1, 1, 2] small and big before the ice is off: 53 5
+small ones 27 / 40 / 53 sent -> big ones, 1 to 5: 5 8 10
+big health 40 = body hits 4 | x1.3 a tier: [40, 52, 68, 88, 114, 149]
+big health 60 = body hits 6 | x1.3 a tier: [60, 78, 101, 132, 171, 223]
+big health 80 = body hits 8 | x1.3 a tier: [80, 104, 135, 176, 228, 297]
+big health 100 = body hits 10 | x1.3 a tier: [100, 130, 169, 220, 286, 371]
+578 rounds (128 carried and the box)
+  none                               hits 0.20: holds  93% | who holds: rounds 266, small killed 26.7, big killed  0.0, health  87, sent 53.0
+  none                               hits 0.25: holds 100% | who holds: rounds 230, small killed 28.6, big killed  0.0, health  97, sent 53.0
+  none                               hits 0.30: holds 100% | who holds: rounds 202, small killed 30.2, big killed  0.0, health 100, sent 53.0
+  none                               hits 0.40: holds 100% | who holds: rounds 164, small killed 32.6, big killed  0.0, health 100, sent 53.0
+  one big a five waves               hits 0.20: holds  71% | who holds: rounds 269, small killed 24.6, big killed  1.0, health  58, sent 54.0
+  one big a five waves               hits 0.25: holds  96% | who holds: rounds 235, small killed 26.5, big killed  1.0, health  85, sent 54.0
+  one big a five waves               hits 0.30: holds  99% | who holds: rounds 208, small killed 28.1, big killed  1.0, health  94, sent 54.0
+  one big a five waves               hits 0.40: holds 100% | who holds: rounds 171, small killed 31.0, big killed  1.0, health 100, sent 54.0
+  1 to 5, each wave alone            hits 0.20: holds   8% | who holds: rounds 310, small killed 22.4, big killed  4.0, health  37, sent 61.0
+  1 to 5, each wave alone            hits 0.25: holds  42% | who holds: rounds 275, small killed 24.1, big killed  4.0, health  49, sent 61.0
+  1 to 5, each wave alone            hits 0.30: holds  81% | who holds: rounds 250, small killed 25.7, big killed  4.0, health  70, sent 61.0
+  1 to 5, each wave alone            hits 0.40: holds 100% | who holds: rounds 207, small killed 28.2, big killed  4.2, health  98, sent 61.0
+  1 to 5, counted through the raid   hits 0.20: holds   6% | who holds: rounds 337, small killed 22.7, big killed  5.0, health  30, sent 63.0
+  1 to 5, counted through the raid   hits 0.25: holds  39% | who holds: rounds 300, small killed 24.2, big killed  5.0, health  50, sent 63.0
+  1 to 5, counted through the raid   hits 0.30: holds  76% | who holds: rounds 269, small killed 25.9, big killed  5.0, health  73, sent 63.0
+  1 to 5, counted through the raid   hits 0.40: holds 100% | who holds: rounds 221, small killed 28.0, big killed  5.2, health  96, sent 63.0
+  1 to 10, through the raid          hits 0.20: holds  61% | who holds: rounds 298, small killed 24.9, big killed  2.0, health  62, sent 58.0
+  1 to 10, through the raid          hits 0.25: holds  94% | who holds: rounds 259, small killed 26.3, big killed  2.0, health  83, sent 58.0
+  1 to 10, through the raid          hits 0.30: holds  99% | who holds: rounds 229, small killed 27.7, big killed  2.1, health  95, sent 58.0
+  1 to 10, through the raid          hits 0.40: holds 100% | who holds: rounds 189, small killed 29.4, big killed  2.6, health 100, sent 58.0
+big health, 1 to 5 through the raid, hits 0.25 and 0.30
+   40 holds  78% | who holds: rounds 277, small killed 25.2, big killed  5.0, health  66, sent 63.0 || holds  96% | who holds: rounds 247, small killed 27.0, big killed  5.1, health  88, sent 63.0
+   60 holds  39% | who holds: rounds 300, small killed 24.2, big killed  5.0, health  50, sent 63.0 || holds  76% | who holds: rounds 269, small killed 25.9, big killed  5.0, health  73, sent 63.0
+   80 holds  15% | who holds: rounds 318, small killed 23.2, big killed  5.0, health  41, sent 63.0 || holds  51% | who holds: rounds 288, small killed 24.7, big killed  5.0, health  56, sent 63.0
+   100 holds   2% | who holds: rounds 321, small killed 22.7, big killed  5.0, health  45, sent 63.0 || holds  21% | who holds: rounds 310, small killed 23.7, big killed  5.0, health  40, sent 63.0
+he hits the big one more easily (0.25 small, 0.40 big)
+   40 holds  93% | who holds: rounds 260, small killed 26.3, big killed  5.0, health  79, sent 63.0
+   60 holds  85% | who holds: rounds 274, small killed 25.3, big killed  5.0, health  67, sent 63.0
+   80 holds  59% | who holds: rounds 288, small killed 24.8, big killed  5.0, health  58, sent 63.0
+THE BIG ONE TAKES A SMALL ONE'S PLACE: every sixth machine, the raid stays 53
+  big ones a wave [0, 0, 1, 2, 1, 2, 2, 3, 3] before the ice is off: small 45 big 8 | raids of 27, 40, 53 machines: [(23, 4), (34, 6), (45, 8)]
+  health 40 hits 0.20: holds  63% | who holds: rounds 287, small killed 21.7, big killed  4.0, health  71, sent 53.0
+  health 40 hits 0.25: holds  96% | who holds: rounds 254, small killed 23.5, big killed  4.1, health  90, sent 53.0
+  health 40 hits 0.30: holds 100% | who holds: rounds 227, small killed 24.8, big killed  4.5, health  99, sent 53.0
+  health 40 hits 0.40: holds 100% | who holds: rounds 185, small killed 26.4, big killed  5.1, health 100, sent 53.0
+  health 60 hits 0.20: holds  25% | who holds: rounds 304, small killed 21.1, big killed  4.0, health  57, sent 53.0
+  health 60 hits 0.25: holds  76% | who holds: rounds 273, small killed 22.5, big killed  4.0, health  76, sent 53.0
+  health 60 hits 0.30: holds  97% | who holds: rounds 246, small killed 24.0, big killed  4.2, health  94, sent 53.0
+  health 60 hits 0.40: holds 100% | who holds: rounds 203, small killed 25.5, big killed  4.8, health 100, sent 53.0
+  health 80 hits 0.20: holds   3% | who holds: rounds 321, small killed 20.7, big killed  4.0, health  49, sent 53.0
+  health 80 hits 0.25: holds  37% | who holds: rounds 284, small killed 21.7, big killed  4.0, health  62, sent 53.0
+  health 80 hits 0.30: holds  78% | who holds: rounds 261, small killed 23.3, big killed  4.0, health  84, sent 53.0
+  health 80 hits 0.40: holds 100% | who holds: rounds 222, small killed 25.0, big killed  4.5, health 100, sent 53.0
+  health 60, he steps out of half its bites:
+  hits 0.20: holds  27% | who holds: rounds 305, small killed 21.0, big killed  4.0, health  57, sent 53.0
+  hits 0.25: holds  78% | who holds: rounds 272, small killed 22.4, big killed  4.0, health  76, sent 53.0
+  hits 0.30: holds  97% | who holds: rounds 246, small killed 24.0, big killed  4.2, health  94, sent 53.0
+  health 60, one thing changed at a time, hits 0.25: speed as the small holds  75% | who holds: rounds 268, small killed 22.6, big killed  3.8, health  79, sent 53.0 
+   bite 14 holds  78% | who holds: rounds 272, small killed 22.4, big killed  4.0, health  76, sent 53.0 
+   bite 42 holds  74% | who holds: rounds 272, small killed 22.5, big killed  4.0, health  77, sent 53.0 
+   speed x1.4 holds  80% | who holds: rounds 275, small killed 22.7, big killed  4.1, health  82, sent 53.0
+  health 60, he hits the big one at 0.40 and the small at 0.25: holds  98% | who holds: rounds 253, small killed 23.6, big killed  4.1, health  91, sent 53.0
+  315 rounds and no box, health 60, hits 0.25: holds  76% | who holds: rounds 273, small killed 22.5, big killed  4.0, health  76, sent 53.0

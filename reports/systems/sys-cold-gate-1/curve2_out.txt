@@ -1,0 +1,104 @@
+today: no extra wind, clothes keep nothing out: see sums_out.txt. New clothes, no extra wind: {1.2: (75, 125), 2.0: (60, 125)}
+S H0 TOP | +TOP at | 36 old walks suit lives, lowest health | no suit lives | up, 1 min, back: coat/made/suit at 1.2 | at 2.0
+0.03 10 1.5 | 60 | 35 0 | 10 | 25/55/125 15/35/110
+0.03 10 2.0 | 77 | 35 0 | 10 | 25/55/125 15/35/90
+0.03 10 2.4 | 90 | 35 0 | 10 | 25/55/120 15/35/85
+0.05 10 1.5 | 40 | 33 0 | 5 | 20/45/125 15/35/110
+0.05 10 2.0 | 50 | 33 0 | 5 | 20/45/125 15/35/85
+0.05 10 2.4 | 58 | 33 0 | 5 | 20/45/120 15/35/70
+0.075 10 1.5 | 30 | 29 0 | 0 | 20/40/125 15/30/110
+0.075 10 2.0 | 37 | 29 0 | 0 | 20/40/125 15/30/80
+0.075 10 2.4 | 42 | 28 0 | 0 | 20/40/120 15/30/65
+0.1 10 1.5 | 25 | 29 0 | 0 | 20/40/125 15/30/110
+0.1 10 2.0 | 30 | 27 0 | 0 | 20/35/125 15/30/80
+0.1 10 2.4 | 34 | 24 0 | 0 | 20/35/120 15/30/60
+0.03 15 1.5 | 65 | 35 0 | 13 | 25/55/125 15/40/110
+0.03 15 2.0 | 82 | 35 0 | 13 | 25/55/125 15/40/90
+0.03 15 2.4 | 95 | 35 0 | 13 | 25/55/120 15/40/85
+0.05 15 1.5 | 45 | 34 0 | 7 | 25/50/125 15/35/110
+0.05 15 2.0 | 55 | 34 0 | 7 | 25/45/125 15/35/85
+0.05 15 2.4 | 63 | 34 0 | 7 | 25/45/120 15/35/70
+0.075 15 1.5 | 35 | 32 0 | 3 | 25/45/125 15/35/110
+0.075 15 2.0 | 42 | 32 0 | 3 | 25/40/125 15/35/80
+0.075 15 2.4 | 47 | 32 0 | 3 | 25/40/120 15/35/65
+0.1 15 1.5 | 30 | 32 0 | 1 | 20/45/125 15/35/110
+0.1 15 2.0 | 35 | 30 0 | 0 | 20/40/125 15/30/80
+0.1 15 2.4 | 39 | 26 0 | 0 | 20/40/120 15/30/60
+0.03 20 1.5 | 70 | 36 73 | 17 | 25/60/125 15/40/110
+0.03 20 2.0 | 87 | 36 73 | 17 | 25/60/125 15/40/95
+0.03 20 2.4 | 100 | 36 73 | 17 | 25/60/120 15/40/90
+0.05 20 1.5 | 50 | 35 0 | 9 | 25/50/125 15/40/110
+0.05 20 2.0 | 60 | 35 0 | 9 | 25/50/125 15/40/85
+0.05 20 2.4 | 68 | 35 0 | 9 | 25/50/120 15/40/75
+0.075 20 1.5 | 40 | 35 0 | 7 | 25/45/125 15/35/110
+0.075 20 2.0 | 47 | 35 0 | 7 | 25/45/125 15/35/80
+0.075 20 2.4 | 52 | 35 0 | 7 | 25/45/120 15/35/65
+0.1 20 1.5 | 35 | 34 0 | 5 | 25/45/125 15/35/110
+0.1 20 2.0 | 40 | 33 0 | 5 | 25/40/125 15/35/80
+0.1 20 2.4 | 44 | 33 0 | 5 | 25/40/120 15/35/65
+0.03 25 1.5 | 75 | 36 98 | 19 | 30/60/125 15/45/110
+0.03 25 2.0 | 92 | 36 98 | 19 | 30/60/125 15/45/95
+0.03 25 2.4 | 105 | 36 98 | 19 | 30/60/120 15/45/95
+0.05 25 1.5 | 55 | 36 78 | 15 | 30/50/125 15/40/110
+0.05 25 2.0 | 65 | 36 78 | 15 | 30/50/125 15/40/85
+0.05 25 2.4 | 73 | 36 78 | 15 | 30/50/120 15/40/75
+0.075 25 1.5 | 45 | 35 0 | 10 | 25/50/125 15/40/110
+0.075 25 2.0 | 52 | 35 0 | 10 | 25/45/125 15/40/85
+0.075 25 2.4 | 57 | 35 0 | 10 | 25/45/120 15/40/70
+0.1 25 1.5 | 40 | 35 0 | 8 | 25/45/125 15/40/110
+0.1 25 2.0 | 45 | 35 0 | 8 | 25/45/125 15/40/80
+0.1 25 2.4 | 49 | 35 0 | 8 | 25/45/120 15/40/65
+PICK (0.05, 20, 1.5)
+ day wind 1.2
+     0 m extra 0.00 open wind 1.2  coat 5.3/8.9  made 22.5/23.4  suit 23.2/24.3
+    10 m extra 0.00 open wind 1.2  coat 4.5/7.5  made 21.2/22.3  suit 23.1/24.1
+    20 m extra 0.00 open wind 1.3  coat 3.8/6.4  made 13.4/20.9  suit 22.9/23.9
+    30 m extra 0.50 open wind 1.8  coat 1.9/3.2  made 8.9/14.9  suit 22.8/23.8
+    35 m extra 0.75 open wind 2.1  coat 1.8/3.0  made 6.5/10.9  suit 22.7/23.7
+    40 m extra 1.00 open wind 2.4  coat 1.6/2.8  made 4.0/6.7  suit 22.6/23.6
+    50 m extra 1.50 open wind 2.9  coat 1.4/2.4  made 2.1/3.5  suit 22.5/23.4
+    60 m extra 1.50 open wind 2.9  coat 1.4/2.2  made 1.9/3.1  suit 21.2/22.3
+    75 m extra 1.50 open wind 3.0  coat 1.2/2.0  made 1.6/2.7  suit 10.7/17.8
+   100 m extra 1.50 open wind 3.1  coat 1.1/1.8  made 1.3/2.2  suit 5.3/8.9
+   125 m extra 1.50 open wind 3.2  coat 0.9/1.6  made 1.1/1.9  suit 3.6/6.0
+   150 m extra 1.50 open wind 3.3  coat 0.8/1.4  made 1.0/1.7  suit 2.7/4.5
+   200 m extra 1.50 open wind 3.5  coat 0.7/1.2  made 0.8/1.4  suit 1.8/3.0
+ day wind 2.0
+     0 m extra 0.00 open wind 2.0  coat 2.5/4.2  made 22.5/23.4  suit 23.2/24.3
+    10 m extra 0.00 open wind 2.1  coat 2.2/3.7  made 19.1/21.8  suit 23.1/24.1
+    20 m extra 0.00 open wind 2.1  coat 2.0/3.3  made 9.4/15.6  suit 22.9/23.9
+    30 m extra 0.50 open wind 2.7  coat 1.7/2.8  made 3.1/5.2  suit 22.8/23.8
+    35 m extra 0.75 open wind 3.0  coat 1.6/2.6  made 2.2/3.8  suit 22.7/23.7
+    40 m extra 1.00 open wind 3.3  coat 1.5/2.5  made 2.0/3.4  suit 22.6/23.6
+    50 m extra 1.50 open wind 3.8  coat 1.3/2.2  made 1.8/2.9  suit 22.5/23.4
+    60 m extra 1.50 open wind 3.9  coat 1.2/2.1  made 1.6/2.7  suit 21.2/22.3
+    75 m extra 1.50 open wind 4.0  coat 1.1/1.9  made 1.4/2.4  suit 10.7/17.8
+   100 m extra 1.50 open wind 4.2  coat 1.0/1.7  made 1.2/2.0  suit 3.9/6.5
+   125 m extra 1.50 open wind 4.3  coat 0.9/1.5  made 1.1/1.8  suit 2.3/3.8
+   150 m extra 1.50 open wind 4.5  coat 0.8/1.3  made 0.9/1.6  suit 1.6/2.7
+   200 m extra 1.50 open wind 4.8  coat 0.7/1.1  made 0.8/1.3  suit 1.0/1.6
+ old places: extra at the top of the old climb and at the old wreck {'1': (26, 0.29, 51, 1.5), '2': (36, 0.81, 38, 0.91), '3': (24, 0.21, 29, 0.47)}
+ slope 0.1 up, 1 min, back, warmth left {('coat', 1.2): 20, ('coat', 2.0): 5, ('made', 1.2): 40, ('made', 2.0): 30, ('suit', 1.2): 100, ('suit', 2.0): 95}
+ slope 0.25 up, 1 min, back, warmth left {('coat', 1.2): 25, ('coat', 2.0): 15, ('made', 1.2): 50, ('made', 2.0): 40, ('suit', 1.2): 125, ('suit', 2.0): 110}
+ slope 0.5 up, 1 min, back, warmth left {('coat', 1.2): 35, ('coat', 2.0): 25, ('made', 1.2): 60, ('made', 2.0): 45, ('suit', 1.2): 145, ('suit', 2.0): 125}
+ the wreck at H: reaches it / comes back after one minute. made clothes, 15% faster, calm day; and the suit on the way back, 30% slower, at 2.0
+   40 0.25 made reaches w91 h100 @1.1 back w57 h100 @3.2 | suit 1.2 w100 h100 @3.5 suit slow 2.0 w100 h100 @4.6
+   40 0.5 made reaches w95 h100 @0.6 back w65 h100 @2.2 | suit 1.2 w100 h100 @2.4 suit slow 2.0 w100 h100 @3.0
+   50 0.25 made reaches w81 h100 @1.4 back w14 h100 @3.8 | suit 1.2 w100 h100 @4.2 suit slow 2.0 w100 h100 @5.5
+   50 0.5 made reaches w90 h100 @0.8 back w32 h100 @2.5 | suit 1.2 w100 h100 @2.7 suit slow 2.0 w100 h100 @3.5
+   60 0.25 made reaches w67 h100 @1.6 back w0 h71 @4.3 | suit 1.2 w100 h100 @4.8 suit slow 2.0 w100 h100 @6.4
+   60 0.5 made reaches w82 h100 @0.9 back w10 h100 @2.8 | suit 1.2 w100 h100 @3.1 suit slow 2.0 w100 h100 @3.9
+   70 0.25 made reaches w51 h100 @1.9 back w0 h16 @4.8 | suit 1.2 w100 h100 @5.4 suit slow 2.0 w100 h100 @7.3
+   70 0.5 made reaches w74 h100 @1.1 back w0 h81 @3.1 | suit 1.2 w98 h100 @3.4 suit slow 2.0 w100 h100 @4.4
+   80 0.25 made reaches w34 h100 @2.2 back DEAD 3.8 | suit 1.2 w93 h100 @6.0 suit slow 2.0 w93 h100 @8.2
+   80 0.5 made reaches w64 h100 @1.2 back w0 h45 @3.4 | suit 1.2 w91 h100 @3.8 suit slow 2.0 w91 h100 @4.9
+   90 0.25 made reaches w15 h100 @2.5 back DEAD 3.7 | suit 1.2 w81 h100 @6.7 suit slow 2.0 w72 h100 @9.1
+   90 0.5 made reaches w54 h100 @1.4 back w0 h7 @3.7 | suit 1.2 w83 h100 @4.1 suit slow 2.0 w76 h100 @5.4
+   100 0.25 made reaches w0 h94 @2.8 back DEAD 3.6 | suit 1.2 w67 h100 @7.3 suit slow 2.0 w45 h100 @10.0
+   100 0.5 made reaches w43 h100 @1.5 back DEAD 3.0 | suit 1.2 w73 h100 @4.4 suit slow 2.0 w59 h100 @5.9
+   110 0.25 made reaches w0 h63 @3.0 back DEAD 3.5 | suit 1.2 w50 h100 @8.0 suit slow 2.0 w21 h86 @10.9
+   110 0.5 made reaches w31 h100 @1.6 back DEAD 2.9 | suit 1.2 w62 h100 @4.8 suit slow 2.0 w37 h100 @6.4
+   120 0.25 made reaches w0 h28 @3.3 back DEAD 3.5 | suit 1.2 w31 h100 @8.6 suit slow 2.0 w21 h26 @11.8
+   120 0.5 made reaches w19 h100 @1.8 back DEAD 2.8 | suit 1.2 w51 h100 @5.1 suit slow 2.0 w12 h100 @6.9
+ other picks nearby, made/suit {(0.04, 15): (50, 125), (0.04, 20): (55, 125), (0.04, 25): (55, 125), (0.05, 15): (50, 125), (0.05, 20): (50, 125), (0.05, 25): (50, 125), (0.06, 15): (45, 125), (0.06, 20): (50, 125), (0.06, 25): (50, 125)}
+ night in the small wreck, suit, fed fire, worst wind .57/.71, average .7/.8 (guess), by height, extra 1.6 {40: ('w100 h100 coldest +4.3', 'dead 3.6'), 60: ('w100 h100 coldest +2.6', 'dead 3.2'), 75: ('w100 h100 coldest +1.3', 'dead 3.0'), 100: ('w86 h100 coldest -0.8', 'dead 2.7')}

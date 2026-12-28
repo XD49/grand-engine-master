@@ -1,0 +1,62 @@
+RAID LIT AT, home (or his own warm camp) at most this far, m: safe = warmth left, / he just lives
+firm
+  lit  15:24  coat 625/750  made 800/925  suit 900/1025
+  lit  16:36  coat 425/550  made 550/675  suit 650/750
+  lit  17:48  coat 250/325  made 300/400  suit 375/500
+  lit  18:24  coat 200/275  made 225/350  suit 300/400
+  lit  19:00  coat 175/250  made 200/275  suit 225/300
+  lit  21:00  coat 75/150  made 100/175  suit 125/200
+  lit  22:00  coat 0/25  made 0/75  suit 25/125
+  lit  00:00  coat 0/0  made 0/0  suit 0/0
+  lit  03:00  coat 0/0  made 0/0  suit 0/0
+deep, the first 150 m still run
+  lit  15:24  coat 400/475  made 500/575  suit 550/625
+  lit  16:36  coat 300/350  made 375/425  suit 425/475
+  lit  17:48  coat 200/250  made 225/275  suit 275/325
+  lit  18:24  coat 175/225  made 200/250  suit 225/275
+  lit  19:00  coat 150/200  made 175/200  suit 200/225
+  lit  21:00  coat 75/150  made 100/150  suit 125/175
+  lit  22:00  coat 0/25  made 0/75  suit 25/125
+  lit  00:00  coat 0/0  made 0/0  suit 0/0
+  lit  03:00  coat 0/0  made 0/0  suit 0/0
+ALL OF IT AT NIGHT: leaves home warm at, walks out, fights, walks back. Farthest sleeper, m: safe / just lives (firm)
+  leaves  16:36  coat 250/300  made 275/350  suit 325/375
+  leaves  17:48  coat 175/250  made 225/275  suit 250/275
+  leaves  19:00  coat 125/150  made 150/175  suit 150/200
+  leaves  19:59  coat 75/100  made 100/125  suit 100/150
+  leaves  21:00  coat 25/50  made 50/75  suit 50/100
+  leaves  22:00  coat 0/0  made 0/25  suit 0/50
+  leaves  00:00  coat 0/0  made 0/0  suit 0/0
+  leaves  03:00  coat 0/0  made 0/0  suit 0/0
+400 m, leaves at, dead at minute after leaving (or warmth, health):
+    17:48  coat dead 6.6  made dead 6.9  suit dead 7.1
+    19:00  coat dead 2.7  made dead 4.5  suit dead 5.4
+    21:00  coat dead 1.9  made dead 2.3  suit dead 2.6
+    00:00  coat dead 1.0  made dead 1.1  suit dead 1.3
+    03:00  coat dead 0.9  made dead 1.1  suit dead 1.2
+at the fire during the fight, felt, full/half of the fire's warmth, made clothes: {'17:48': (31, 16), '19:00': (31, 16), '21:00': (21, 6), '00:00': (0, -11), '03:00': (-9, -17)}
+camp fire till 07:00 from 20:00 in walls, wood logs of 7 min, two at a time in still air: [(0, ['dead 6.7 min', 'dead 7.6 min', 'warmth 0, health 55']), (0.42, ['warmth 17, health 100', 'warmth 90, health 100', 'warmth 100, health 100']), (0.59, ['warmth 100, health 100', 'warmth 100, health 100', 'warmth 100, health 100'])]
+DARK: he sees a machine later (GUESS)
+  sees at 35 m, hits 0.2 alive at the thaw  56%, to the end   0%  dies at  128 s  health left   0  rounds  374  kills  37 of  73  most alive  40  alive at the thaw  39  over at 124 s  wood pulled  0.0, first   0 s
+  sees at 35 m, hits 0.25 alive at the thaw  95%, to the end   0%  dies at  131 s  health left   0  rounds  362  kills  45 of  77  most alive  40  alive at the thaw  39  over at 131 s  wood pulled  0.0, first   0 s
+  sees at 35 m, hits 0.3 alive at the thaw 100%, to the end   0%  dies at  132 s  health left   0  rounds  339  kills  50 of  80  most alive  40  alive at the thaw  38  over at 133 s  wood pulled  0.0, first   0 s
+  sees at 35 m, hits 0.4 alive at the thaw 100%, to the end   0%  dies at  137 s  health left   0  rounds  307  kills  61 of  84  most alive  39  alive at the thaw  37  over at 137 s  wood pulled  0.0, first   0 s
+  sees at 25 m, hits 0.2 alive at the thaw  19%, to the end   0%  dies at  118 s  health left   0  rounds  311  kills  31 of  66  most alive  37  alive at the thaw  39  over at 118 s  wood pulled  0.0, first   0 s
+  sees at 25 m, hits 0.25 alive at the thaw  65%, to the end   0%  dies at  129 s  health left   0  rounds  315  kills  39 of  73  most alive  40  alive at the thaw  39  over at 126 s  wood pulled  0.0, first   0 s
+  sees at 25 m, hits 0.3 alive at the thaw  94%, to the end   0%  dies at  131 s  health left   0  rounds  308  kills  46 of  76  most alive  40  alive at the thaw  38  over at 130 s  wood pulled  0.0, first   0 s
+  sees at 25 m, hits 0.4 alive at the thaw 100%, to the end   0%  dies at  134 s  health left   0  rounds  275  kills  54 of  80  most alive  40  alive at the thaw  38  over at 134 s  wood pulled  0.0, first   0 s
+  sees at 15 m, hits 0.2 alive at the thaw   1%, to the end   0%  dies at  108 s  health left   0  rounds  223  kills  22 of  48  most alive  28  alive at the thaw  39  over at 106 s  wood pulled  0.0, first   0 s
+  sees at 15 m, hits 0.25 alive at the thaw  11%, to the end   0%  dies at  115 s  health left   0  rounds  235  kills  29 of  62  most alive  35  alive at the thaw  39  over at 114 s  wood pulled  0.0, first   0 s
+  sees at 15 m, hits 0.3 alive at the thaw  45%, to the end   0%  dies at  120 s  health left   0  rounds  245  kills  36 of  70  most alive  39  alive at the thaw  38  over at 122 s  wood pulled  0.0, first   0 s
+  sees at 15 m, hits 0.4 alive at the thaw  93%, to the end   0%  dies at  132 s  health left   0  rounds  239  kills  47 of  76  most alive  40  alive at the thaw  38  over at 131 s  wood pulled  0.0, first   0 s
+  sees at 10 m, hits 0.2 alive at the thaw   0%, to the end   0%  dies at   95 s  health left   0  rounds  170  kills  17 of  37  most alive  23  alive at the thaw   0  over at  98 s  wood pulled  0.0, first   0 s
+  sees at 10 m, hits 0.25 alive at the thaw   0%, to the end   0%  dies at  107 s  health left   0  rounds  171  kills  21 of  46  most alive  27  alive at the thaw  40  over at 104 s  wood pulled  0.0, first   0 s
+  sees at 10 m, hits 0.3 alive at the thaw   7%, to the end   0%  dies at  110 s  health left   0  rounds  180  kills  27 of  57  most alive  33  alive at the thaw  38  over at 111 s  wood pulled  0.0, first   0 s
+  sees at 10 m, hits 0.4 alive at the thaw  50%, to the end   0%  dies at  127 s  health left   0  rounds  190  kills  38 of  71  most alive  39  alive at the thaw  38  over at 123 s  wood pulled  0.0, first   0 s
+LATEST LIGHT for a 400 m walk home, safe / just lives:
+   firm coat 16:45 17:21
+   firm made 17:12 17:48
+   firm suit 17:39 18:24
+   deep coat 15:33 16:09
+   deep made 16:18 16:54
+   deep suit 16:45 17:21

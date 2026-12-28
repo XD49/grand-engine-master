@@ -1,0 +1,19 @@
+{
+ "version": "s1_v01b",
+ "from_": "s1_v01",
+ "tris": 4235,
+ "needle_tris": 40,
+ "dial_tris": 62,
+ "base_tris": 2287,
+ "hub": [
+  -0.168,
+  0.53,
+  0.895
+ ],
+ "lever_slot_px": [
+  353,
+  481,
+  382,
+  510
+ ]
+}

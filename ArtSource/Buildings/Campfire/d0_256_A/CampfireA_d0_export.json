@@ -1,0 +1,28 @@
+{
+ "name": "CampfireA",
+ "fbx": "CampfireA_d0_256.fbx",
+ "objects": [
+  "CAMP_Ember",
+  "CAMP_Feed",
+  "CAMP_Flame",
+  "CampfireA",
+  "CampfireA_Logs"
+ ],
+ "logs": 5,
+ "tris": {
+  "logs": 120,
+  "ember": 30
+ },
+ "size_m": [
+  1.41,
+  1.24,
+  0.36
+ ],
+ "atlas": "CampfireA_d0_atlas_256.png",
+ "ember_textures": [
+  "CAMP_Ember_albedo_64.png",
+  "CAMP_Ember_emit_64.png"
+ ],
+ "states": "lit = CAMP_Flame on + ember emit ~3; low = flame off, ember emit ~1; out = flame off, ember emit 0",
+ "source": "hand-built logs; bark + end-grain texels cropped from LogPileA (dead tree C, Tripo Nexus v2) - no paid call"
+}

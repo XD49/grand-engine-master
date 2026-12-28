@@ -1,0 +1,8 @@
+bar at felt -6, s: 160  loss/s: 0.62
+log, 6 m/s, 0% stopped: 2.8 min, logs for 10 min: 4
+log, 6 m/s, 85% stopped: 5.7 min, logs for 10 min: 2
+rounds at the crash: 313 | slots of 6 for 6 spare: 1 | for 12 (raid page): 2
+come by wave 7: 53 at 96 s
+base 20 health [20, 26, 34, 44, 57, 74, 97, 125] damage [10, 17, 17, 29, 29, 49, 49, 49] arrive [2, 3, 2, 3, 2, 3, 2, 3] own [2, 2, 2, 2, 2, 2, 2, 3]
+base 30 health [30, 39, 51, 66, 86, 111, 145, 188] damage [10, 17, 17, 29, 29, 49, 49, 49] arrive [3, 4, 3, 4, 3, 4, 3, 4] own [3, 3, 3, 3, 3, 3, 3, 4]
+base 40 health [40, 52, 68, 88, 114, 149, 193, 251] damage [10, 17, 17, 29, 29, 49, 49, 49] arrive [4, 6, 4, 6, 4, 6, 4, 6] own [4, 4, 4, 4, 4, 4, 4, 6]

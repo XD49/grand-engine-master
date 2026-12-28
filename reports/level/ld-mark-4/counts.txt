@@ -1,0 +1,140 @@
+spots 636 usable 636 errors []
+--- the rule now
+no ground limit for the mast                         thrown  5 of 40, longest run 2: [8, 14, 15, 27, 39]
+mast up to 10 m beside, rise 0-3                     thrown 18 of 40, longest run 5: [1, 2, 8, 10, 11, 14, 15, 16, 17, 18, 23, 26, 27, 34, 35, 38, 39, 40]
+mast up to 10 m beside, rise 0-6                     thrown 10 of 40, longest run 3: [8, 14, 15, 16, 18, 23, 26, 27, 35, 39]
+mast up to 10 m beside, rise 0-9                     thrown 10 of 40, longest run 3: [8, 14, 15, 16, 18, 23, 26, 27, 35, 39]
+mast up to 12 m beside, rise 0-3                     thrown 18 of 40, longest run 5: [1, 2, 8, 10, 11, 14, 15, 16, 17, 18, 23, 26, 27, 34, 35, 38, 39, 40]
+mast up to 12 m beside, rise 0-6                     thrown 10 of 40, longest run 3: [8, 14, 15, 16, 18, 23, 26, 27, 35, 39]
+mast up to 12 m beside, rise 0-9                     thrown  9 of 40, longest run 3: [8, 14, 15, 16, 18, 23, 27, 35, 39]
+mast up to 16 m beside, rise 0-3                     thrown 17 of 40, longest run 5: [1, 8, 10, 11, 14, 15, 16, 17, 18, 23, 26, 27, 34, 35, 38, 39, 40]
+mast up to 16 m beside, rise 0-6                     thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+mast up to 16 m beside, rise 0-9                     thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+mast up to 20 m beside, rise 0-3                     thrown 17 of 40, longest run 5: [1, 8, 10, 11, 14, 15, 16, 17, 18, 23, 26, 27, 34, 35, 38, 39, 40]
+mast up to 20 m beside, rise 0-6                     thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+mast up to 20 m beside, rise 0-9                     thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+side stay ends from 0 to 1 m higher                  thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+side stay ends from 0 to 2 m higher                  thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+side stay ends from -0.5 to 3 m higher               thrown  7 of 40, longest run 2: [8, 14, 15, 23, 27, 35, 39]
+side stay ends from -2 to 3 m higher                 thrown  7 of 40, longest run 2: [8, 14, 15, 23, 27, 35, 39]
+side stay ends from 0 to 6 m higher                  thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+ground at the foot at most 0.1                       thrown 26 of 40, longest run 7: [1, 2, 5, 7, 8, 10, 11, 13, 14, 15, 16, 17, 18, 19, 22, 23, 26, 27, 29, 31, 34, 35, 37, 38, 39, 40]
+ground at the foot at most 0.2                       thrown 19 of 40, longest run 5: [1, 7, 8, 10, 11, 14, 15, 16, 17, 18, 23, 26, 27, 34, 35, 37, 38, 39, 40]
+ground at the foot at most 0.3                       thrown 10 of 40, longest run 3: [8, 14, 15, 16, 18, 23, 26, 27, 35, 39]
+ground at the foot at most 0.36                      thrown  9 of 40, longest run 3: [8, 14, 15, 16, 18, 23, 27, 35, 39]
+ground at the foot at most 0.5                       thrown  7 of 40, longest run 2: [8, 14, 15, 23, 27, 35, 39]
+ground at the foot at most None                      thrown  5 of 40, longest run 2: [8, 14, 15, 27, 39]
+hidden at most 0.0 m                                 thrown 10 of 40, longest run 3: [4, 8, 14, 15, 16, 18, 23, 27, 35, 39]
+hidden at most 0.8 m                                 thrown 10 of 40, longest run 3: [4, 8, 14, 15, 16, 18, 23, 27, 35, 39]
+hidden at most 1.0 m                                 thrown  9 of 40, longest run 3: [8, 14, 15, 16, 18, 23, 27, 35, 39]
+hidden at most 2.0 m                                 thrown  7 of 40, longest run 2: [8, 14, 15, 23, 27, 35, 39]
+hidden at most 3.0 m                                 thrown  7 of 40, longest run 2: [8, 14, 15, 23, 27, 35, 39]
+storm not looked at                                  thrown  6 of 40, longest run 1: [14, 16, 23, 27, 35, 39]
+--- one limit taken away
+the rule                                             thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+without four_minutes                                 thrown  4 of 40, longest run 2: [8, 14, 15, 35]
+   saved [16, 23, 27, 39]
+without sight                                        thrown  7 of 40, longest run 2: [8, 14, 15, 23, 27, 35, 39]
+   saved [16]
+without lamp                                         thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+   saved []
+without metres250                                    thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+   saved []
+without ice                                          thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+   saved []
+without stay                                         thrown  7 of 40, longest run 2: [8, 14, 15, 23, 27, 35, 39]
+   saved [16]
+without rise                                         thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+   saved []
+without steep                                        thrown  5 of 40, longest run 2: [8, 14, 15, 27, 39]
+   saved [16, 23, 35]
+without gate250                                      thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+   saved []
+without old                                          thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+   saved []
+without shape                                        thrown  2 of 40, longest run 1: [8, 15]
+   saved [14, 16, 23, 27, 35, 39]
+without anyfoot                                      thrown  1 of 40, longest run 1: [15]
+   saved [8, 14, 16, 23, 27, 35, 39]
+--- the first row of LD-MARK-3 (sight, 4 minutes, 250 m)
+row 1                                                thrown  2 of 40, longest run 1: [14, 27]
+row 1 without four_minutes                           thrown  1 of 40, longest run 1: [14]
+   saved [27]
+row 1 without sight                                  thrown  2 of 40, longest run 1: [14, 27]
+   saved []
+row 1 without lamp                                   thrown  2 of 40, longest run 1: [14, 27]
+   saved []
+row 1 without metres250                              thrown  2 of 40, longest run 1: [14, 27]
+   saved []
+row 1 without ice                                    thrown  2 of 40, longest run 1: [14, 27]
+   saved []
+row 1 without stay                                   thrown  2 of 40, longest run 1: [14, 27]
+   saved []
+row 1 without rise                                   thrown  2 of 40, longest run 1: [14, 27]
+   saved []
+row 1 without steep                                  thrown  2 of 40, longest run 1: [14, 27]
+   saved []
+row 1 without gate250                                thrown  2 of 40, longest run 1: [14, 27]
+   saved []
+row 1 without old                                    thrown  2 of 40, longest run 1: [14, 27]
+   saved []
+row 1 without shape                                  thrown  0 of 40, longest run 0: []
+   saved [14, 27]
+row 1 without anyfoot                                thrown  0 of 40, longest run 0: []
+   saved [14, 27]
+--- made by the generator
+way first, gates later                               thrown  8 of 40, longest run 3: [8, 14, 15, 16, 23, 27, 35, 39]
+way first + foot made level                          thrown  2 of 40, longest run 1: [8, 15]
+way first + any stretch of wall                      thrown  1 of 40, longest run 1: [15]
+the same, foot of the mast free                      thrown  1 of 40, longest run 1: [15]
+the same, old rules made too                         thrown  1 of 40, longest run 1: [15]
+way first + level foot, old rules made too           thrown  2 of 40, longest run 1: [8, 15]
+--- both: the ground for the mast made to fit, or the foot made level, or both
+mast ground made to fit                              thrown  5 of 40, longest run 2: [8, 14, 15, 27, 39]
+foot made level                                      thrown  2 of 40, longest run 1: [8, 15]
+both                                                 thrown  2 of 40, longest run 1: [8, 15]
+--- the place taken: seed, spot, passing spots, walk (min), straight (m), storm (m), mast beside, behind, side, hidden (m), rise at the back stay, side stay higher or lower, steepest at the foot (m a metre), crash x z
+1 308670 1 2.6 290 2162 | 10 14 L 0.0 4.8 0.1 0.34
+2 170222 7 3.4 308 1750 | 10 14 L 0.0 4.6 0.9 0.36
+3 179942 16 2.3 256 2117 | 10 14 R 1.3 1.1 1.6 0.09
+4 300872 1 3.0 299 2250 | 10 14 R 1.1 0.4 0.0 0.06
+5 429422 3 3.6 345 1587 | 16 14 R 0.0 2.7 0.1 0.29
+6 439296 2 3.1 318 2092 | 16 12 R 0.0 2.0 2.9 0.29
+7 297660 2 3.0 269 1697 | 10 16 R 1.0 3.4 1.3 0.37
+9 187954 2 2.6 277 1739 | 10 14 R 0.0 1.8 0.1 0.16
+10 139142 3 3.6 344 1594 | 10 14 R 0.0 5.7 1.9 0.34
+11 158634 1 3.5 332 1701 | 12 14 R 0.0 4.6 0.0 0.31
+12 183160 1 3.5 345 2181 | 10 14 R 0.7 0.9 1.8 0.09
+13 274754 3 3.0 301 2090 | 10 14 L 0.0 3.1 1.7 0.17
+17 225824 3 2.4 264 1544 | 8 14 R 0.0 4.5 0.3 0.30
+18 436348 1 3.6 341 1534 | 16 12 R 1.1 5.8 0.1 0.37
+19 261364 4 3.6 365 2243 | 10 14 L 0.5 3.1 0.1 0.19
+20 315614 7 2.9 281 1721 | 10 14 R 0.0 5.0 0.0 0.35
+21 160308 7 3.3 338 1907 | 10 14 R 0.0 2.4 0.9 0.31
+22 354304 3 3.2 309 1552 | 10 14 R 0.0 4.2 0.5 0.26
+24 348216 6 2.4 272 2093 | 8 12 L 0.0 6.0 1.1 0.35
+25 173350 8 2.6 260 2008 | 10 14 R 0.3 4.4 2.9 0.24
+26 158608 8 3.3 309 1753 | 14 12 R 0.0 5.9 1.0 0.35
+28 313896 21 2.2 259 2564 | 12 14 L 0.0 2.6 0.0 0.17
+29 473848 2 2.9 289 1753 | 10 14 R 0.0 2.8 0.6 0.23
+30 514606 3 3.6 338 1621 | 10 14 L 0.0 1.3 0.7 0.18
+31 271540 2 3.3 300 1819 | 10 14 L 0.3 2.7 0.3 0.20
+32 384156 3 2.8 267 1625 | 10 14 R 1.5 4.0 0.6 0.37
+33 509690 9 3.3 322 1644 | 12 14 L 0.6 3.3 2.8 0.29
+34 155402 9 2.8 259 1848 | 8 14 R 0.3 4.4 2.2 0.28
+36 493310 1 2.9 284 2054 | 10 14 R 0.0 3.4 0.2 0.22
+37 318858 7 2.8 285 1795 | 10 12 L 0.0 2.9 2.9 0.20
+38 392314 3 3.1 297 1509 | 8 14 L 0.0 5.1 0.1 0.35
+40 249890 3 2.9 255 1711 | 10 16 R 0.5 4.3 0.3 0.37
+mast files used: 0-3 m, 3-6 m, 6 m and more [12, 20, 0]
+sec a spot 17.35315939465409
+--- LD-MARK-4 asks: which limit throws away the first row
+first row                                    thrown 14 of 40, longest run 4: [11, 13, 14, 15, 17, 18, 24, 25, 26, 27, 30, 35, 36, 39]
+without 4 minutes on foot                    thrown 11 of 40, longest run 3: [11, 13, 14, 15, 17, 24, 26, 30, 35, 36, 39]
+   saved [18, 25, 27]
+without sight of mast and lamp               thrown 13 of 40, longest run 4: [11, 13, 14, 15, 17, 18, 24, 25, 26, 27, 35, 36, 39]
+   saved [30]
+without 250 m                                thrown 14 of 40, longest run 4: [11, 13, 14, 15, 17, 18, 24, 25, 26, 27, 30, 35, 36, 39]
+   saved []
+without 4 min longer to the Watcher          thrown  5 of 40, longest run 2: [14, 15, 27, 35, 39]
+   saved [11, 13, 17, 18, 24, 25, 26, 30, 36]

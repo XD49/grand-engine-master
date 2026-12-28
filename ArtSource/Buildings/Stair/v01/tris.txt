@@ -1,0 +1,1 @@
+Stair_v01: 176 tris, 2 material slots (0 Stair_Frame, 1 Stair_Tread)

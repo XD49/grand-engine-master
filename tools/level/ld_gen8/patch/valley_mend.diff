@@ -1,0 +1,221 @@
+--- size/net/ValleyNet.cs
++++ net13/ValleyNet.cs
+@@ -15,7 +15,7 @@
+     {
+         // every number a guess (VALLEY-NET-1 stage A)
+         public float worldM = 5000f;          // the world's side, m
+-        public int cells = 512;               // grid cells per side (about 9.8 m)
++        public int cells = 512; public int pad = 0; public bool mend = false;               // grid cells per side (about 9.8 m)
+         public int steps = 40;                // erosion steps (40 x 10 gives the same land as 100 x 4 in half the time)
+         public float stepTime = 10f;          // time per step (uplift units)
+         public float uplift = 1f;             // uplift per unit time, m (the scale of the land)
+@@ -181,7 +181,7 @@
+ 
+         public ValleyNet(int seed, ValleyNetSettings s = null)
+         {
+-            S = s ?? new ValleyNetSettings(); N = S.cells; Cell = (float)(S.worldM / N); Seed = seed;
++            S = s ?? new ValleyNetSettings(); pad = S.pad; N = S.cells + 2 * pad; Cell = (float)(S.worldM / S.cells); Seed = seed;
+             var sw = System.Diagnostics.Stopwatch.StartNew();
+             if (S.startAtX >= 0f)
+             {
+@@ -199,8 +199,10 @@
+ 
+         // ---- helpers ----
+         float Rnd(int seed, int salt) => Noise.Hash01(seed, salt, 7, 3);
+-        public float X(int i) => (float)((float)(i % N + 0.5f) * Cell);
+-        public float Z(int i) => (float)((float)(i / N + 0.5f) * Cell);
++        int pad; // EDGE-1: rows of cells added outside the 12 km square on each side. World places stay as they were
++        public int Pad => pad; int Ci(float w) => (int)Math.Floor((float)(w / Cell)) + pad;
++        public float X(int i) => (float)((float)(i % N - pad + 0.5f) * Cell);
++        public float Z(int i) => (float)((float)(i / N - pad + 0.5f) * Cell);
+ 
+         // MAP8: metres of land left before the flat snow at a place (0 or less = outside)
+         bool[] sea, off; public float[] Inland8 => inland; float[] inland, gateX, gateZ, pathD, pathU;
+@@ -216,10 +218,14 @@
+                 float e = (float)((float)((float)(g.radiusM + S.roundGiantClearM) + (float)(w * S.roundWobbleM)) - Sqrtf((float)((float)(ex * ex) + (float)(ez * ez)))); if (S.form > 0) { Local(x, z); float hu = S.form == 1 ? 1050f * S.formScale : 0f, hr = S.form == 1 ? 1750f * S.formScale : S.form == 2 ? 1950f : S.form == 3 ? 1500f : 2150f, qu = Math.Max(0f, Math.Abs(fu) - hu); e = hr + S.formClearM + w * S.roundWobbleM * 0.5f - Sqrtf(qu * qu + fw * fw); }
+                 if (e > v) v = e;
+             }
+-            float b = (float)(Math.Min(Math.Min(x, (float)(S.worldM - x)), Math.Min(z, (float)(S.worldM - z))) - (float)(2f * Cell)); // always some flat before the grid ends
++            float b = (float)(Math.Min(Math.Min(x, (float)(S.worldM - x)), Math.Min(z, (float)(S.worldM - z))) - (float)((2 - pad) * Cell)); // always some flat before the grid ends
+             return v < b ? v : b;
+         }
+ 
++        public float OutletMoved, HomeFilled, LakeRaised; public int HomeFilledCells, Leaks; public string HomeCheck = "";
++        // the jitter goes by a cell's number: inside the 12 km square the number it had without the added rows, outside it a number of its own
++        int JitId(int i) { if (pad == 0) return i; int x = i % N - pad, z = i / N - pad, m = N - 2 * pad; return x >= 0 && z >= 0 && x < m && z < m ? z * m + x : m * m + i; }
++
+         void Build(int seed)
+         {
+             bSeed = seed;
+@@ -266,7 +272,13 @@
+             if (gateX != null)
+             {
+                 off = new bool[n2]; sea = new bool[n2];
+-                ox = Math.Max(0, Math.Min(N - 1, (int)(float)(gateX[0] / Cell))); oz = Math.Max(0, Math.Min(N - 1, (int)(float)(gateZ[0] / Cell))); // the outlet = the first gap
++                ox = Math.Max(0, Math.Min(N - 1, Ci(gateX[0]))); oz = Math.Max(0, Math.Min(N - 1, Ci(gateZ[0]))); // the outlet = the first gap
++                if (S.mend && !seaAll[oz * N + ox])
++                {   // MEND-1: the land may run out past the gap. An outlet inside the land is a hole, so the outlet is the flat snow nearest to the gap
++                    float bd = float.MaxValue; int bo = -1;
++                    for (int i = 0; i < n2; i++) if (seaAll[i]) { float ax = (float)(X(i) - gateX[0]), az = (float)(Z(i) - gateZ[0]), d2 = (float)((float)(ax * ax) + (float)(az * az)); if (d2 < bd) { bd = d2; bo = i; } }
++                    OutletMoved = Sqrtf(bd); ox = bo % N; oz = bo / N;
++                }
+                 for (int i = 0; i < n2; i++)
+                 {
+                     if (!seaAll[i]) continue; bool near = false;
+@@ -275,7 +287,7 @@
+                 }
+             }
+             Outlet = oz * N + ox; kf = new float[n2]; jit = new float[n2 * 8]; float rj = S.routeJitter;
+-            for (int i = 0; i < n2; i++) for (int d = 0; d < 8; d++) jit[i * 8 + d] = (float)(1f + (float)(rj * (float)((float)(2f * Noise.Hash01(seed, i, d, 77)) - 1f)));
++            for (int i = 0; i < n2; i++) for (int d = 0; d < 8; d++) jit[i * 8 + d] = (float)(1f + (float)(rj * (float)((float)(2f * Noise.Hash01(seed, JitId(i), d, 77)) - 1f)));
+             float oxm = X(Outlet), ozm = Z(Outlet), W = S.worldM;
+             float un = (float)(1f / S.upliftNoiseM), rk = (float)(1f / S.rockSizeM), st0 = (float)(1f / 120f);
+             for (int i = 0; i < n2; i++)
+@@ -658,7 +670,7 @@
+                 // VALLEY-W: one floor stamp per floorStepM along the line (ends kept): every step stamps, so the floor is a smooth trough, not beads
+                 if (p > 0 && p < ln.X.Count - 1 && Math.Floor((float)(sAl / fst)) == Math.Floor((float)(along[li][p - 1] / fst))) continue;
+                 float a = ln.Area[p];
+-                float x = ln.X[p], z = ln.Z[p]; int i = Cl((int)(float)(z / Cell)) * N + Cl((int)(float)(x / Cell));
++                float x = ln.X[p], z = ln.Z[p]; int i = Cl(Ci(z)) * N + Cl(Ci(x));
+                 int p0 = p > 0 ? p - 1 : p, p1 = p < ln.X.Count - 1 ? p + 1 : p; float tx = (float)(ln.X[p1] - ln.X[p0]), tz = (float)(ln.Z[p1] - ln.Z[p0]), tl = Sqrtf((float)((float)(tx * tx) + (float)(tz * tz)));
+                 if (tl > 1e-4f) { tx = (float)(tx / tl); tz = (float)(tz / tl); } else { tx = 1f; tz = 0f; }
+                 // the width wanders along the arm, each side its own; the wall steepness in stretches; a valley head narrows
+@@ -688,7 +700,7 @@
+                     for (int dx = -rc; dx <= rc; dx++)
+                     {
+                         int xx = cx + dx; if (xx < 0 || xx >= N) continue;
+-                        float ex = (float)((float)((float)(xx + 0.5f) * Cell) - x), ez = (float)((float)((float)(zz + 0.5f) * Cell) - z); float d = Sqrtf((float)((float)(ex * ex) + (float)(ez * ez))); if (d > reach) continue;
++                        float ex = (float)((float)((float)(xx - pad + 0.5f) * Cell) - x), ez = (float)((float)((float)(zz - pad + 0.5f) * Cell) - z); float d = Sqrtf((float)((float)(ex * ex) + (float)(ez * ez))); if (d > reach) continue;
+                         float Ws = (float)((float)(ex * tz) - (float)(ez * tx)) > 0f ? Wl : Wr; if (d > (float)(Ws * 1.6f)) continue; float w = (float)(d - (float)(S.flatShare * Ws));
+                         float v = (float)((float)(floor + (float)(S.floorTilt * d)) + (w > 0f ? (float)((float)((float)(wk * w) * w) / Ws) : 0f));
+                         int j = zz * N + xx; if (v < g[j]) { g[j] = v; gl[j] = li; }
+@@ -705,11 +717,11 @@
+                 int p0 = p > 0 ? p - 1 : p, p1 = p < s.Length - 1 ? p + 1 : p; float tx = (float)(ln.X[p1] - ln.X[p0]), tz = (float)(ln.Z[p1] - ln.Z[p0]), tl = Sqrtf((float)((float)(tx * tx) + (float)(tz * tz)));
+                 if (tl < 1e-4f) continue; tx = (float)(tx / tl); tz = (float)(tz / tl); float cx0 = ln.X[p], cz0 = ln.Z[p], half = S.moraineThickM, span = (float)(Wj * 1.3f);
+                 float hgt = (float)(S.moraineM * (float)(0.7f + (float)(0.6f * Rnd(seed, 700 + li))));
+-                int rc = (int)(float)(Math.Max(half, span) / Cell) + 2, ci = (int)(float)(cx0 / Cell), cj = (int)(float)(cz0 / Cell);
++                int rc = (int)(float)(Math.Max(half, span) / Cell) + 2, ci = Ci(cx0), cj = Ci(cz0);
+                 for (int dz = -rc; dz <= rc; dz++) for (int dx = -rc; dx <= rc; dx++)
+                 {
+                     int xx = ci + dx, zz = cj + dz; if (xx < 0 || zz < 0 || xx >= N || zz >= N) continue;
+-                    float ex = (float)((float)((float)(xx + 0.5f) * Cell) - cx0), ez = (float)((float)((float)(zz + 0.5f) * Cell) - cz0), al = (float)((float)(ex * tx) + (float)(ez * tz)), cr = (float)((float)(ex * tz) - (float)(ez * tx));
++                    float ex = (float)((float)((float)(xx - pad + 0.5f) * Cell) - cx0), ez = (float)((float)((float)(zz - pad + 0.5f) * Cell) - cz0), al = (float)((float)(ex * tx) + (float)(ez * tz)), cr = (float)((float)(ex * tz) - (float)(ez * tx));
+                     float qa = (float)(al / half), qc = (float)(cr / span); if ((float)(qa * qa) >= 1f || (float)(qc * qc) >= 1f) continue;
+                     float bump = (float)((float)(hgt * (float)(1f - (float)(qa * qa))) * (float)(1f - (float)((float)((float)(qc * qc) * qc) * qc))); int j = zz * N + xx; H[j] = (float)(H[j] + bump);
+                 }
+@@ -770,7 +782,7 @@
+         bool FindStart()
+         {
+             int n2 = N * N; var big = BigLakes(); var dLake = Chamfer(i => big[i]); var dRiver = Chamfer(i => Area[i] >= S.riverMinArea);
+-            var js = new List<int>(); foreach (var j in Junctions) if (j.Major) js.Add((int)(float)(j.Z / Cell) * N + (int)(float)(j.X / Cell));
++            var js = new List<int>(); foreach (var j in Junctions) if (j.Major) js.Add(Ci(j.Z) * N + Ci(j.X));
+             if (js.Count == 0) return false;
+             var dJunc = Chamfer(i => false, js);
+             var dSea = sea != null ? Chamfer(i => sea[i]) : null;
+@@ -779,7 +791,7 @@
+             {
+             float ff = S.startFlatM; bool got = FindStartAt(inl, dSea, big, dLake, dRiver, dJunc);
+             for (float q = ff + 2f; !got && q <= S.startLevelM; q += 2f) { S.startFlatM = q; got = FindStartAt(inl, dSea, big, dLake, dRiver, dJunc); }
+-            StartUneven = S.startFlatM; S.startFlatM = ff; if (got) { if (StartUneven > ff) LevelStart(); return true; }
++            StartUneven = S.startFlatM; S.startFlatM = ff; if (got) { if (StartUneven > ff) { if (S.mend) LevelMended(); else LevelStart(); } return true; }
+             if (sea == null || inl <= S.startEdgeM) { if (S.startFrontTan > 0f && S.startFrontTan < 0.89f) { S.startFrontTan = Math.Min(0.9f, S.startFrontTan + 0.2f); inl = S.startInlandM + 250f; continue; } if (S.startRefuse && S.startSeesPocket > 0f) { if (S.startLevelM >= level0 + 8f) return false; S.startLevelM += 8f; S.startFrontTan = front0; inl = S.startInlandM + 250f; continue; } if (S.startSeesPocket > 0f && S.startFrontTan > 0f) { StartNoPocket = true; S.startSeesPocket = 0f; S.startFrontTan = front0; inl = S.startInlandM + 250f; continue; } return false; }
+             }
+         }
+@@ -790,7 +802,7 @@
+             if (pocket == null)
+             {
+                 pocket = new List<int>(); var g = S.giants[0]; double a = Math.Atan2(g.z - 0.5, g.x - 0.5); float ca = (float)Math.Cos(a), sa = (float)Math.Sin(a);
+-                for (int k = 0; k + 11 < Bowl.Length; k += 4) { float ax = Bowl[k], az = Bowl[k + 1], bx = Bowl[k + 4] - ax, bz = Bowl[k + 5] - az, l = Sqrtf(bx * bx + bz * bz); for (float q = 0f; q < l; q += 50f) for (int j = -2; j <= 2; j++) { float u = ax + bx * q / l - bz / l * j * 75f, w = -(az + bz * q / l + bx / l * j * 75f), px = g.x * S.worldM + u * sa - w * ca, pz = g.z * S.worldM - u * ca - w * sa; pocket.Add((int)(pz / Cell) * N + (int)(px / Cell)); } }
++                for (int k = 0; k + 11 < Bowl.Length; k += 4) { float ax = Bowl[k], az = Bowl[k + 1], bx = Bowl[k + 4] - ax, bz = Bowl[k + 5] - az, l = Sqrtf(bx * bx + bz * bz); for (float q = 0f; q < l; q += 50f) for (int j = -2; j <= 2; j++) { float u = ax + bx * q / l - bz / l * j * 75f, w = -(az + bz * q / l + bx / l * j * 75f), px = g.x * S.worldM + u * sa - w * ca, pz = g.z * S.worldM - u * ca - w * sa; pocket.Add(Ci(pz) * N + Ci(px)); } }
+             }
+             int see = 0; float h0 = H[z * N + x] + 1.7f;
+             foreach (int t in pocket)
+@@ -801,9 +813,48 @@
+             }
+             return (float)see / pocket.Count;
+         }
++        // MEND-1: levelling home may close a small stream's way out. The ground it closed is filled to the height where it runs over, and the water is counted again
++        void LevelMended()
++        {
++            int n2 = N * N; Route(); var before = new float[n2]; var lake = new float[n2]; for (int i = 0; i < n2; i++) { before[i] = Math.Max(0f, hf[i] - H[i]); lake[i] = hf[i]; }
++            int x0 = Ci(StartX), z0 = Ci(StartZ), fr = (int)(float)(S.startFlatR / Cell); HomeCheck = "before " + Home(x0, z0);
++            // a lake's stream out keeps its way: on it the ground is levelled no higher than the lake it comes from
++            var cap = new float[n2]; for (int i = 0; i < n2; i++) cap[i] = float.MaxValue;
++            for (int k = n2 - 1; k >= 0; k--) { int i = order[k]; float v = Water[i] > 0f ? Math.Min(cap[i], hf[i]) : cap[i]; int r = Recv[i]; if (r >= 0 && r != i && v < cap[r]) cap[r] = v; }
++            var oldA = (float[])Area.Clone(); LevelStart(); for (int i = 0; i < n2; i++) if (Water[i] <= 0f && cap[i] < H[i]) H[i] = Math.Min(H[i], cap[i]);
++            HomeFilled = 0f; HomeFilledCells = 0; LakeRaised = 0f;
++            for (int t = 0; t < 400; t++)
++            {
++                Route(); int c = 0;
++                // a river keeps its bed: where the levelled ground lets it out of its old line, the first cell it runs into is raised half a metre over it
++                for (int j = 0; j < n2; j++)
++                {
++                    int i = Recv[j]; if (Area[j] < S.riverMinArea || i < 0 || i == j || oldA[j] < S.riverMinArea && Water[j] <= 0f || Out(i) || Water[i] > 0f || oldA[i] >= S.riverMinArea || Area[i] < S.riverMinArea) continue;
++                    H[i] = Math.Max(H[i], (float)(hf[j] + 0.5f)); c++; Leaks++;
++                }
++                if (c > 0) continue;
++                for (int i = 0; i < n2; i++)
++                {
++                    if (Water[i] > 0f) { LakeRaised = Math.Max(LakeRaised, hf[i] - lake[i]); continue; }
++                    float d = hf[i] - H[i]; if (d <= before[i] + 0.01f || hf[i] <= lake[i] + 0.01f && d <= before[i] + 0.01f) continue;
++                    H[i] = hf[i]; c++; HomeFilledCells++; HomeFilled = Math.Max(HomeFilled, d);
++                }
++                if (c == 0) break;
++            }
++            Junctions.Clear(); Rivers.Clear();
++            for (int i = 0; i < n2; i++) { float d = (float)(hf[i] - H[i]); Water[i] = d >= S.lakeMinDepth ? d : 0f; }
++            Graph(); Smooth(Rivers); HomeCheck += " after " + Home(x0, z0);
++        }
++        // home's own rules, for the log: height range of the circle, m; the crown seen; the share of the pocket seen; above the water; m to a main junction, a lake, a river
++        string Home(int x0, int z0)
++        {
++            int fr = (int)(float)(S.startFlatR / Cell), i0 = z0 * N + x0; float lo = 1e9f, hi = -1e9f; for (int z = -fr; z <= fr; z++) for (int x = -fr; x <= fr; x++) if (x * x + z * z <= fr * fr) { int j = (z0 + z) * N + x0 + x; if (Water[j] > 0f) continue; lo = Math.Min(lo, H[j]); hi = Math.Max(hi, H[j]); }
++            var big = BigLakes(); var dl = Chamfer(i => big[i]); var dr = Chamfer(i => Area[i] >= S.riverMinArea); var js = new List<int>(); foreach (var j in Junctions) if (j.Major) js.Add(Ci(j.Z) * N + Ci(j.X)); var dj = Chamfer(i => false, js);
++            return $"range {hi - lo:F1} crown {(SeesCrown(x0, z0) ? 1 : 0)} pocket {SeesPocket(x0, z0):F2} above {(AboveWater(x0, z0, Math.Min(dl[i0], dr[i0])) ? 1 : 0)} junction {dj[i0]:F0} lake {dl[i0]:F0} river {dr[i0]:F0} dry {(Water[i0] <= 0f ? 1 : 0)}";
++        }
+         void LevelStart()
+         {   // the circle goes to the start's own height, over 90 m more it runs out into the land; rivers and lakes stay
+-            int x0 = (int)(StartX / Cell), z0 = (int)(StartZ / Cell), n = (int)((S.startFlatR + 90f) / Cell) + 1; float h = H[z0 * N + x0];
++            int x0 = Ci(StartX), z0 = Ci(StartZ), n = (int)((S.startFlatR + 90f) / Cell) + 1; float h = H[z0 * N + x0];
+             for (int z = z0 - n; z <= z0 + n; z++) for (int x = x0 - n; x <= x0 + n; x++) { int i = z * N + x; if (Water[i] > 0f || Area[i] >= S.riverMinArea) continue; float d = Sqrtf((float)((x - x0) * (x - x0) + (z - z0) * (z - z0))) * Cell; H[i] += (1f - Smooth(S.startFlatR, S.startFlatR + 90f, d)) * (h - H[i]); }
+         }
+         bool FindStartAt(float inl, float[] dSea, bool[] big, float[] dLake, float[] dRiver, float[] dJunc)
+@@ -917,7 +968,7 @@
+         public float WaterAt(float x, float z) => Sample(Water, x, z);
+         float Sample(float[] f, float x, float z)
+         {
+-            float gx = x / Cell - 0.5f, gz = z / Cell - 0.5f; int ix = Noise.FloorToInt(gx), iz = Noise.FloorToInt(gz); float tx = gx - ix, tz = gz - iz;
++            float gx = x / Cell + pad - 0.5f, gz = z / Cell + pad - 0.5f; int ix = Noise.FloorToInt(gx), iz = Noise.FloorToInt(gz); float tx = gx - ix, tz = gz - iz;
+             float r0 = Row(f, ix, iz - 1, tx), r1 = Row(f, ix, iz, tx), r2 = Row(f, ix, iz + 1, tx), r3 = Row(f, ix, iz + 2, tx);
+             return Cr(r0, r1, r2, r3, tz);
+         }
+--- size/net/Program.cs
++++ net13/Program.cs
+@@ -4,21 +4,21 @@
+   static void Main(string[] a) {
+     float F(int k) => float.Parse(a[k], System.Globalization.CultureInfo.InvariantCulture);
+     for (int k = 8; k < a.Length; k++) {
+-      int seed = int.Parse(a[k]); var s = new ValleyNetSettings { roundR = F(2), worldM = F(3), cells = (int)F(4) };
++      int seed = int.Parse(a[k]); var s = new ValleyNetSettings { roundR = F(2), worldM = F(3), cells = (int)F(4), pad = int.Parse(Environment.GetEnvironmentVariable("PAD") ?? "0"), mend = Environment.GetEnvironmentVariable("MEND") == "1" };
+       if (F(5) > 0) { double an = Noise.Hash01(seed, 5, 7, 3) * Math.PI * 2; float r = F(7) / s.worldM; s.giants.Add(new ValleyNetSettings.Giant { x = 0.5f + r * (float)Math.Cos(an), z = 0.5f + r * (float)Math.Sin(an), heightM = F(5), radiusM = F(6) }); s.startGiantMinM = 2900f; s.startGiantMaxM = 3500f; }
+       string dk = Environment.GetEnvironmentVariable("DEEPEN"); if (s.roundR > 0) s.deepenK = dk != null ? float.Parse(dk, System.Globalization.CultureInfo.InvariantCulture) : 0.5f;
+       string gt = Environment.GetEnvironmentVariable("GATES"); if (gt == "0") s.trunk = false;
+-      string at = Environment.GetEnvironmentVariable("AT"); if (at != null) { var q = at.Split(','); s.startAtX = float.Parse(q[0], System.Globalization.CultureInfo.InvariantCulture) / s.worldM; s.startAtZ = float.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture) / s.worldM; } { float ks = float.Parse(Environment.GetEnvironmentVariable("KS") ?? "1", System.Globalization.CultureInfo.InvariantCulture); s.formScale = ks; string E(string k, string d) => Environment.GetEnvironmentVariable(k) ?? d; s.formOpen = int.Parse(E("OPEN", "0")); s.formSaddle = E("SADDLE", "0") == "1"; s.saddleLower = float.Parse(E("LOWER", "0")); s.startRefuse = E("REFUSE", "0") == "1"; s.startFrontTan = float.Parse(E("FRONT", "0")); s.startSeesPocket = float.Parse(E("POCKET", "0")); s.startLevelM = float.Parse(E("LEVEL", "0")); s.startCount = E("COUNT", "0") == "1"; s.startJunctionM = float.Parse(E("JUNC", "900")); s.startPondM = float.Parse(E("POND", "300")); s.crownForm = int.Parse(Environment.GetEnvironmentVariable("CROWN") ?? "0"); if (Environment.GetEnvironmentVariable("SEES") is string se) s.startSeesM = float.Parse(se); if (Environment.GetEnvironmentVariable("TRIES") is string tr) s.maxTries = int.Parse(tr); s.startGiantMinM = float.Parse(E("NEAR", "2900")); s.startGiantMaxM = 3500f + float.Parse(Environment.GetEnvironmentVariable("MORE") ?? "0"); } s.form = int.Parse(Environment.GetEnvironmentVariable("FORM") ?? "0"); var n = new ValleyNet(seed, s); string f = Path.Combine(a[0], a[1] + "_" + seed + ".bin");
++      string at = Environment.GetEnvironmentVariable("AT"); if (at != null) { var q = at.Split(','); s.startAtX = float.Parse(q[0], System.Globalization.CultureInfo.InvariantCulture) / s.worldM; s.startAtZ = float.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture) / s.worldM; } { float ks = float.Parse(Environment.GetEnvironmentVariable("KS") ?? "1", System.Globalization.CultureInfo.InvariantCulture); s.formScale = ks; string E(string k, string d) => Environment.GetEnvironmentVariable(k) ?? d; s.formOpen = int.Parse(E("OPEN", "0")); s.formSaddle = E("SADDLE", "0") == "1"; s.saddleLower = float.Parse(E("LOWER", "0")); s.startRefuse = E("REFUSE", "0") == "1"; s.startFrontTan = float.Parse(E("FRONT", "0")); s.startSeesPocket = float.Parse(E("POCKET", "0")); s.startLevelM = float.Parse(E("LEVEL", "0")); s.startCount = E("COUNT", "0") == "1"; s.startJunctionM = float.Parse(E("JUNC", "900")); s.startPondM = float.Parse(E("POND", "300")); s.crownForm = int.Parse(Environment.GetEnvironmentVariable("CROWN") ?? "0"); if (Environment.GetEnvironmentVariable("SEES") is string se) s.startSeesM = float.Parse(se); if (Environment.GetEnvironmentVariable("TRIES") is string tr) s.maxTries = int.Parse(tr); s.startGiantMinM = float.Parse(E("NEAR", "2900")); s.startGiantMaxM = 3500f + float.Parse(Environment.GetEnvironmentVariable("MORE") ?? "0"); } s.form = int.Parse(Environment.GetEnvironmentVariable("FORM") ?? "0"); var n = new ValleyNet(seed, s); float o = n.Pad * n.Cell; string f = Path.Combine(a[0], a[1] + "_" + seed + ".bin");
+       using (var w = new BinaryWriter(File.Create(f))) {
+-        w.Write(n.N); w.Write(n.Cell); w.Write(n.HasStart ? 1 : 0); w.Write(n.StartX); w.Write(n.StartZ); w.Write(n.Outlet);
++        w.Write(n.N); w.Write(n.Cell); w.Write(n.HasStart ? 1 : 0); w.Write(n.StartX + o); w.Write(n.StartZ + o); w.Write(n.Outlet);
+         foreach (var arr in new[] { n.H, n.Water, n.Area }) { var b = new byte[arr.Length * 4]; Buffer.BlockCopy(arr, 0, b, 0, b.Length); w.Write(b); }
+         // (the edge of the land goes to a second file)
+-        w.Write(n.Junctions.Count); foreach (var j in n.Junctions) { w.Write(j.X); w.Write(j.Z); w.Write(j.Area); w.Write(j.Major ? 1 : 0); }
+-        w.Write(n.Rivers.Count); foreach (var r in n.Rivers) { w.Write(r.X.Count); w.Write(r.From); w.Write(r.To); for (int i = 0; i < r.X.Count; i++) { w.Write(r.X[i]); w.Write(r.Z[i]); w.Write(r.Area[i]); w.Write(r.H[i]); } }
++        w.Write(n.Junctions.Count); foreach (var j in n.Junctions) { w.Write(j.X + o); w.Write(j.Z + o); w.Write(j.Area); w.Write(j.Major ? 1 : 0); }
++        w.Write(n.Rivers.Count); foreach (var r in n.Rivers) { w.Write(r.X.Count); w.Write(r.From); w.Write(r.To); for (int i = 0; i < r.X.Count; i++) { w.Write(r.X[i] + o); w.Write(r.Z[i] + o); w.Write(r.Area[i]); w.Write(r.H[i]); } }
+       }
+       if (n.Inland8 != null) { var b8 = new byte[n.Inland8.Length * 4]; Buffer.BlockCopy(n.Inland8, 0, b8, 0, b8.Length); File.WriteAllBytes(Path.ChangeExtension(f, ".edge"), b8); }
+       string g = s.giants.Count > 0 ? $"{s.giants[0].x * s.worldM:F0},{s.giants[0].z * s.worldM:F0}" : "none";
+-      Console.WriteLine($"{a[1]} seed {seed}: used {n.UsedSeed} tries {n.Tries} start {(n.HasStart ? $"{n.StartX:F0},{n.StartZ:F0}" : "NONE")} giant {g} fp {n.Fingerprint()} {n.BuildMs:F0} ms drain {n.AllDrain(out int bad)} bad {bad} uneven {n.StartUneven} nopocket {n.StartNoPocket}");
++      Console.WriteLine($"{a[1]} seed {seed}: used {n.UsedSeed} tries {n.Tries} start {(n.HasStart ? $"{n.StartX:F0},{n.StartZ:F0}" : "NONE")} giant {g} fp {n.Fingerprint()} {n.BuildMs:F0} ms drain {n.AllDrain(out int bad)} bad {bad} uneven {n.StartUneven} nopocket {n.StartNoPocket} | outlet moved {n.OutletMoved:F0} filled {n.HomeFilledCells} cells {n.HomeFilled:F1} m lake raised {n.LakeRaised:F2} leaks {n.Leaks} | {n.HomeCheck}");
+     }
+   }
+ }

@@ -1,0 +1,19 @@
+{
+  "task_id": "b3488153-5c90-495f-89e9-b0e8e0e7a7b8",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A wrecked machine broken open and stripped for parts, 2 m wide and knee high, plates pried off and stacked, a flat steel slab used as a work table with a hammer on it, a toolbox, scattered gears. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:39:53.094167Z",
+  "completed_at": "2026-12-09T03:40:23.310116Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

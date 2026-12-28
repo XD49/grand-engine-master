@@ -1,0 +1,325 @@
+{
+ "src": 2048,
+ "part_index": {
+  "ankle_L": 1,
+  "ankle_R": 2,
+  "core_drum": 3,
+  "finger_a1_L": 4,
+  "finger_a1_R": 5,
+  "finger_a2_L": 6,
+  "finger_a2_R": 7,
+  "finger_b1_L": 8,
+  "finger_b1_R": 9,
+  "finger_b2_L": 10,
+  "finger_b2_R": 11,
+  "foot_L": 12,
+  "foot_R": 13,
+  "forearm_L": 14,
+  "forearm_R": 15,
+  "hand_L": 16,
+  "hand_R": 17,
+  "hatch_ash": 18,
+  "hatch_fan": 19,
+  "head": 20,
+  "heel_spring_L": 21,
+  "heel_spring_R": 22,
+  "hip_L": 23,
+  "hip_R": 24,
+  "shin_L": 25,
+  "shin_R": 26,
+  "stick": 27,
+  "thigh_L": 28,
+  "thigh_R": 29,
+  "thumb1_L": 30,
+  "thumb1_R": 31,
+  "thumb2_L": 32,
+  "thumb2_R": 33,
+  "torso": 34,
+  "upper_arm_L": 35,
+  "upper_arm_R": 36,
+  "vent": 37
+ },
+ "origins": {
+  "ankle_L": [
+   0.1163,
+   0.0025,
+   0.0575
+  ],
+  "ankle_R": [
+   -0.1162,
+   0.0025,
+   0.0575
+  ],
+  "core_drum": [
+   0.1241,
+   -0.0957,
+   0.7118
+  ],
+  "finger_a1_L": [
+   0.2374,
+   0.0062,
+   0.4127
+  ],
+  "finger_a1_R": [
+   -0.2328,
+   0.0062,
+   0.4164
+  ],
+  "finger_a2_L": [
+   0.2527,
+   0.0062,
+   0.3927
+  ],
+  "finger_a2_R": [
+   -0.2478,
+   0.0062,
+   0.3789
+  ],
+  "finger_b1_L": [
+   0.2374,
+   0.0338,
+   0.4127
+  ],
+  "finger_b1_R": [
+   -0.2328,
+   0.0337,
+   0.4164
+  ],
+  "finger_b2_L": [
+   0.2527,
+   0.0338,
+   0.3927
+  ],
+  "finger_b2_R": [
+   -0.2478,
+   0.0338,
+   0.3789
+  ],
+  "foot_L": [
+   0.1163,
+   0.0025,
+   0.03
+  ],
+  "foot_R": [
+   -0.1162,
+   0.0025,
+   0.03
+  ],
+  "forearm_L": [
+   0.2015,
+   0.0975,
+   0.6313
+  ],
+  "forearm_R": [
+   -0.1969,
+   0.0975,
+   0.6313
+  ],
+  "hand_L": [
+   0.2227,
+   0.02,
+   0.4727
+  ],
+  "hand_R": [
+   -0.2181,
+   0.02,
+   0.4764
+  ],
+  "hatch_ash": [
+   0.0965,
+   0.1002,
+   0.5766
+  ],
+  "hatch_fan": [
+   -0.0898,
+   0.0911,
+   0.7459
+  ],
+  "head": [
+   0.0,
+   0.0,
+   0.8861
+  ],
+  "heel_spring_L": [
+   0.1163,
+   0.0525,
+   0.0175
+  ],
+  "heel_spring_R": [
+   -0.1162,
+   0.0525,
+   0.0175
+  ],
+  "hip_L": [
+   0.1163,
+   0.0026,
+   0.3835
+  ],
+  "hip_R": [
+   -0.1163,
+   0.0026,
+   0.3835
+  ],
+  "shin_L": [
+   0.1163,
+   0.0,
+   0.2265
+  ],
+  "shin_R": [
+   -0.1163,
+   0.0,
+   0.2265
+  ],
+  "stick": [
+   0.2227,
+   0.02,
+   0.3902
+  ],
+  "thigh_L": [
+   0.1163,
+   0.0026,
+   0.3347
+  ],
+  "thigh_R": [
+   -0.1163,
+   0.0026,
+   0.3347
+  ],
+  "thumb1_L": [
+   0.2081,
+   0.02,
+   0.4127
+  ],
+  "thumb1_R": [
+   -0.2035,
+   0.02,
+   0.4164
+  ],
+  "thumb2_L": [
+   0.1927,
+   0.02,
+   0.3927
+  ],
+  "thumb2_R": [
+   -0.1885,
+   0.02,
+   0.3789
+  ],
+  "torso": [
+   0.0,
+   0.0041,
+   0.3347
+  ],
+  "upper_arm_L": [
+   0.189,
+   -0.0109,
+   0.8034
+  ],
+  "upper_arm_R": [
+   -0.1844,
+   -0.0109,
+   0.8034
+  ],
+  "vent": [
+   0.0812,
+   0.0775,
+   0.7955
+  ]
+ },
+ "per_part_texels_per_m_at_1024": {
+  "ankle_L": 398.2,
+  "ankle_R": 398.2,
+  "core_drum": 511.5,
+  "finger_a1_L": 235.7,
+  "finger_a1_R": 203.6,
+  "finger_a2_L": 239.7,
+  "finger_a2_R": 264.0,
+  "finger_b1_L": 235.7,
+  "finger_b1_R": 203.6,
+  "finger_b2_L": 239.7,
+  "finger_b2_R": 264.0,
+  "foot_L": 597.7,
+  "foot_R": 597.7,
+  "forearm_L": 563.8,
+  "forearm_R": 925.0,
+  "hand_L": 537.0,
+  "hand_R": 537.2,
+  "hatch_ash": 539.4,
+  "hatch_fan": 570.5,
+  "head": 564.3,
+  "heel_spring_L": 213.2,
+  "heel_spring_R": 213.2,
+  "hip_L": 596.0,
+  "hip_R": 596.0,
+  "shin_L": 580.9,
+  "shin_R": 580.9,
+  "stick": 548.7,
+  "thigh_L": 590.4,
+  "thigh_R": 590.4,
+  "thumb1_L": 235.7,
+  "thumb1_R": 203.6,
+  "thumb2_L": 239.7,
+  "thumb2_R": 264.0,
+  "torso": 570.7,
+  "upper_arm_L": 568.9,
+  "upper_arm_R": 1310.7,
+  "vent": 503.4
+ },
+ "uv_used": 0.578,
+ "twins": [
+  "ankle_R",
+  "finger_a1_R",
+  "finger_a2_R",
+  "finger_b1_R",
+  "finger_b2_R",
+  "foot_R",
+  "forearm_R",
+  "hand_R",
+  "heel_spring_R",
+  "hip_R",
+  "shin_R",
+  "thigh_R",
+  "thumb1_R",
+  "thumb2_R",
+  "upper_arm_R"
+ ],
+ "mesh_names": [
+  "ankle_L",
+  "ankle_R",
+  "core_drum",
+  "finger_a1_L",
+  "finger_a1_R",
+  "finger_a2_L",
+  "finger_a2_R",
+  "finger_b1_L",
+  "finger_b1_R",
+  "finger_b2_L",
+  "finger_b2_R",
+  "foot_L",
+  "foot_R",
+  "forearm_L",
+  "forearm_R",
+  "hand_L",
+  "hand_R",
+  "hatch_ash",
+  "hatch_fan",
+  "head",
+  "heel_spring_L",
+  "heel_spring_R",
+  "hip_L",
+  "hip_R",
+  "shin_L",
+  "shin_R",
+  "stick",
+  "thigh_L",
+  "thigh_R",
+  "thumb1_L",
+  "thumb1_R",
+  "thumb2_L",
+  "thumb2_R",
+  "torso",
+  "upper_arm_L",
+  "upper_arm_R",
+  "vent"
+ ]
+}

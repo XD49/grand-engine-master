@@ -1,0 +1,19 @@
+{
+  "task_id": "0f02f6cf-b750-4ecc-af8e-a8c844e9dff8",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A heavy hand-built pistol about 30 cm long: thick flat slab frame cut from one steel plate, an exposed rear bolt with a big round knob, a separate straight box magazine for 10 rounds slotted in front of the trigger guard, simple heavy trigger, short thick barrel with a forged collar. single object, side three-quarter view, centered, isolated on a plain light grey background, full object visible, no hand, no text. Hand-forged dark grey steel (not black), hammered surfaces, chunky rivets and bolts, worn edges with lighter bare metal, slightly painted PS2-era game prop look, low detail, readable big shapes, no glow, no lights, no sci-fi. Built by a cult of machine worshippers in a frozen post-industrial world.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:12:56.410453Z",
+  "completed_at": "2026-12-09T03:13:12.985982Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+ "giant_triangles": 2712,
+ "cloth_triangles": 1485,
+ "height_m": 10.3,
+ "head_low_m": 5.4,
+ "head_top_m": 8.8,
+ "shoulders_m": [
+  9.199999809265137,
+  8.699999809265137
+ ]
+}

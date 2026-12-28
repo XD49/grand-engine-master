@@ -1,0 +1,19 @@
+{
+  "task_id": "00dfe873-3308-4aff-b499-7652f10b2cc5",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A frozen canvas field bag 0.4 m wide, its flap open, ration tins and a metal flask spilling onto the snow. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, small loot pickup lying on snowy ground, readable silhouette from 10 metres. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T05:10:56.744737Z",
+  "completed_at": "2026-12-09T05:11:18.910408Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

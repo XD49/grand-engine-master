@@ -11,6 +11,9 @@
 | **Top** | 600. Nothing more goes in |
 | **Over 500** | Slow walk. No run, no jump, no dodge. Stamina does not come back |
 | **Climbing over 500** | Allowed, at **double** the stamina |
+| **No weight** | Worn clothes, his two guns and his tool. A spare gun in the pack counts |
+| **Heavy on purpose** | Only metal and stone blocks |
+| **Left in a wreck** | It stays until he comes back, and the save keeps it |
 
 **Start values (mine)**
 - Slow walk: 60% speed. Walking over 500 does not drain stamina either.
@@ -35,10 +38,6 @@
 - `Slow` sets `NoTake`, so he cannot take hold of a wall. That must go: he can climb now.
 - `FreeClimber.Drain` looks like the one place for the double. The catch also checks if he has enough stamina, so it needs the double cost too.
 - 30 places in the pack is already in your settings.
-
-**Not decided yet. Build it this way until the director answers**
-- Worn clothes, his two guns and his tool have no weight. A spare gun in the pack counts.
-- Only metal and stone are heavy on purpose.
 
 **Do not send this weight to `Walker.SetLoad`.** That curve slows him from 10 kg.
 

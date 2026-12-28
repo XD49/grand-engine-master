@@ -1,0 +1,5 @@
+Watcher_Body: tris 1736, z 107.6..363.1 m, pivot (0.0, 0.0, 0.0)
+Watcher_Head: tris 288, z 360.0..412.0 m, pivot (0.0, 3.0, 360.0)
+Watcher_Eye: tris 100, z 386.4..391.6 m, pivot (0.0, -19.8, 389.0)
+Watcher_Halo: tris 576, z 346.7..429.3 m, pivot (0.0, 26.0, 388.0)
+Watcher_Mountain: tris 2532, z 0.0..401.5 m, pivot (0.0, 0.0, 0.0)

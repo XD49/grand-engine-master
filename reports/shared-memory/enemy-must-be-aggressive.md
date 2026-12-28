@@ -10,3 +10,5 @@ Director, 2026-12-08 evening, rejecting my "Drinker" proposal (an enemy that kne
 **Why:** an enemy the player can ignore is not a threat; he wants real loss.
 
 **How to apply:** do not propose passive, toll-taking or "live with it" enemies for raids. Start enemy designs from aggression and real loss, then add mood. Lock row: dir-ring1-enemy-rules in `reports/Studio - Locked.md`; numbers in `reports/Lead - Ring 1 mechanics (draft).md` section 8. Related: [[make-it-hard]], [[ring-1-slice-approved]], [[dream-game-vision]].
+
+**12-23 (director):** machines climb walls up to 1.5 m (climbWallM) without gnawing: "Keep it as loose for now. We fine tune later with climbing fix." Not a fault for now; life gate check 5 is stale.

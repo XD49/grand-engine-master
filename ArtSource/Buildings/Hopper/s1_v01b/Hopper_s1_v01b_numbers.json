@@ -1,0 +1,28 @@
+{
+ "version": "s1_v01b",
+ "from_": "s1_v01",
+ "tris": 3889,
+ "band_tris": 4,
+ "fill_full": [
+  -0.002,
+  0.004,
+  1.021
+ ],
+ "fill_empty": [
+  -0.002,
+  0.004,
+  0.821
+ ],
+ "mark_full": [
+  -0.471,
+  0.0,
+  1.119
+ ],
+ "mark_empty": [
+  -0.471,
+  0.0,
+  0.789
+ ],
+ "rail_x": -0.451,
+ "rule": "k 0..1: Fill pos = lerp(FillEmpty, FillFull, k), scale = (0.6+0.4k, 0.6+0.4k, max(k,0.05)), hide at 0; LevelMark pos = lerp(LevelMarkEmpty, LevelMarkFull, k)"
+}

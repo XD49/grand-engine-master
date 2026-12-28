@@ -1,0 +1,28 @@
+lowest and highest place above the top {'1': (28.4, 51.8, 'the low way at most', 11.5), '2': (36.2, 42.8, 'the low way at most', 26.2), '3': (25.9, 36.1, 'the low way at most', 17.1)}
+36 walks: lives 36 lowest health 100 lowest warmth 0
+at 1.2 {'1': 'w95 h100 @11.0', '2': 'w67 h100 @14.6', '3': 'w91 h100 @8.4'} | 2.5 {'1': 'DEAD 9.8', '2': 'DEAD 8.4', '3': 'w0 h42 @9.0'} | 3 {'1': 'DEAD 4.6', '2': 'DEAD 5.4', '3': 'DEAD 4.6'}
+without the suit at 1.2 {'1': ('DEAD 7.6', '15% faster', 'DEAD 7.1', 'seconds past the top', 209), '2': ('DEAD 11.6', '15% faster', 'DEAD 10.6', 'seconds past the top', 175), '3': ('DEAD 7.8', '15% faster', 'DEAD 7.3', 'seconds past the top', 223)}
+seed 3, the wreck where it stands today, in the suit w100 h100 @16.4 w0 h39 @23.3
+by height alone: lives 29
+without the suit, turn back after 30, 60, 90 s {'1': ['w43 h100 @5.1', 'w0 h98 @6.1', 'DEAD 7.6'], '2': ['w19 h100 @9.7', 'w0 h58 @10.7', 'DEAD 11.5'], '3': ['w44 h100 @5.1', 'w4 h100 @6.1', 'w0 h34 @7.2']}
+Lead: 1.5 and 2.5, no extra wind {'lives': 32, 'worst': 0, 'nosuit': {'1': 91, '2': 80, '3': 100}, 'nosuit30': {'1': 0, '2': 0, '3': 100}, 'at3': 3, 'home': {1.2: 'w100', 1.5: 'w100', 2.0: 'dead 15', 3.0: 'dead 6'}}
+home next day {'1': ('w100 h100 @10.5', 'w100 h100 @15.0'), '2': ('w100 h100 @14.1', 'w100 h100 @20.2'), '3': ('w100 h100 @7.9', 'w100 h100 @11.2')}
+20 min at the crash in made clothes {1.2: 'w100 h100 @20.0', 1.5: 'w100 h100 @20.0', 2.0: 'w100 h100 @20.0', 2.25: 'w0 h71 @20.0', 2.5: 'DEAD 12.9', 3.0: 'DEAD 5.7'}
+NIGHT at the crash (hull 0.96 fire, 0.91 body)
+  bare            hull and fire w100 h100 coldest +2.9       hull only dead 2.2     fire only dead 5.7
+  coat +3         hull and fire w100 h100 coldest +5.9       hull only dead 2.7     fire only dead 6.0
+  made +6 today   hull and fire w100 h100 coldest +8.9       hull only dead 3.4     fire only dead 6.5
+  made +6 new     hull and fire w100 h100 coldest +13.1      hull only dead 3.4     fire only dead 6.5
+  suit +9 today   hull and fire w100 h100 coldest +11.9      hull only dead 4.3     fire only dead 7.2
+  suit +9 new     hull and fire w100 h100 coldest +16.1      hull only dead 4.3     fire only dead 7.3
+NIGHT in the small wreck T
+  seed 1 today  average w100 h100 coldest +5.8     worst w93 h100 coldest -0.5      no fire dead 3.4   fire only dead 5.9   wood 5.5 / 6.2
+  seed 1 new    average w100 h100 coldest +9.9     worst w100 h100 coldest +5.3     no fire dead 3.4   fire only dead 5.5   wood 5.9 / 6.9
+         made +6 new, average w100 h100 coldest +6.3 worst w0 h34 coldest -6.6
+  seed 2 today  average w100 h100 coldest +7.0     worst w100 h100 coldest +0.9     no fire dead 3.6   fire only dead 6.2   wood 5.5 / 6.2
+  seed 2 new    average w100 h100 coldest +10.9    worst w100 h100 coldest +6.4     no fire dead 3.6   fire only dead 5.7   wood 5.9 / 6.8
+         made +6 new, average w100 h100 coldest +7.7 worst w0 h93 coldest -5.2
+  seed 3 today  average w100 h100 coldest +7.9     worst w100 h100 coldest +1.9     no fire dead 3.7   fire only dead 6.3   wood 5.5 / 6.1
+  seed 3 new    average w100 h100 coldest +11.6    worst w100 h100 coldest +7.2     no fire dead 3.7   fire only dead 5.8   wood 5.8 / 6.8
+         made +6 new, average w100 h100 coldest +8.6 worst w3 h100 coldest -4.2
+the Watcher much later: degrees needed, camp to 300 m and back, suit rule, today / new {'1': (13, 10), '2': (21, 16), '3': (14, 10)}

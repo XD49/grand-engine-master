@@ -1,0 +1,252 @@
+{
+ "version": "s1_v01c_med",
+ "atlas": {
+  "N": 512,
+  "used": 0.81,
+  "area_m2": 16.3313,
+  "px_per_m_min": 82,
+  "px_per_m_max": 159,
+  "px_per_m_main": 102,
+  "extra": {
+   "brass": [
+    320,
+    352,
+    32
+   ],
+   "mantlet": [
+    352,
+    352,
+    32
+   ],
+   "dark": [
+    384,
+    256,
+    16
+   ]
+  },
+  "resample": "lanczos",
+  "part_slots": {
+   "0": [
+    0,
+    0,
+    256
+   ],
+   "1": [
+    256,
+    0,
+    256
+   ],
+   "2": [
+    0,
+    256,
+    128
+   ],
+   "3": [
+    128,
+    256,
+    128
+   ],
+   "4": [
+    0,
+    384,
+    128
+   ],
+   "6": [
+    128,
+    384,
+    128
+   ],
+   "5": [
+    256,
+    256,
+    64
+   ],
+   "9": [
+    320,
+    256,
+    64
+   ],
+   "10": [
+    256,
+    320,
+    32
+   ],
+   "11": [
+    288,
+    320,
+    32
+   ],
+   "12": [
+    256,
+    352,
+    32
+   ],
+   "14": [
+    288,
+    352,
+    32
+   ],
+   "21": [
+    320,
+    320,
+    32
+   ],
+   "13": [
+    352,
+    320,
+    16
+   ],
+   "22": [
+    368,
+    320,
+    16
+   ],
+   "15": [
+    352,
+    336,
+    8
+   ],
+   "16": [
+    360,
+    336,
+    8
+   ],
+   "17": [
+    352,
+    344,
+    8
+   ],
+   "18": [
+    360,
+    344,
+    8
+   ],
+   "19": [
+    368,
+    336,
+    8
+   ],
+   "20": [
+    376,
+    336,
+    8
+   ],
+   "23": [
+    368,
+    344,
+    4
+   ]
+  }
+ },
+ "ps2": {
+  "baked": true,
+  "k": 16,
+  "ao_mean": 0.336,
+  "edge_cover": 0.012,
+  "median": 1,
+  "palette_on": "part tiles"
+ },
+ "verts": 6191,
+ "tris": 8909,
+ "frost_tris": 1972,
+ "size_m": [
+  1.77,
+  2.096,
+  1.784
+ ],
+ "surface_m2": 21.62,
+ "density_v_per_m": 16.9,
+ "ring_r": 0.671,
+ "yaw_drive": {
+  "ring_teeth": 36,
+  "pinion_teeth": 6,
+  "pinion_turns_per_head_turn": 6.0,
+  "pinion_dir": "opposite to the head"
+ },
+ "gun_holes_filled": 19,
+ "parts": {
+  "TUR_Base": 1501,
+  "TUR_YawDrive": 120,
+  "TUR_YawPinion": 156,
+  "TUR_YawRing": 1145,
+  "TUR_RingGear": 528,
+  "TUR_CheekR": 766,
+  "TUR_Flue": 1002,
+  "TUR_FeedBox": 461,
+  "TUR_HopperFloor": 12,
+  "TUR_GunBody": 1904,
+  "TUR_Mantlet": 48,
+  "TUR_Barrel": 467,
+  "TUR_ClipSockets": 36,
+  "TUR_EmptyFlag": 52,
+  "TUR_Clip_1": 237,
+  "TUR_Clip_2": 237,
+  "TUR_Clip_3": 237,
+  "TUR_Frost_Base": 670,
+  "TUR_Frost_Yaw": 750,
+  "TUR_Frost_Gun": 552
+ },
+ "pivots": {
+  "Turret": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "TUR_Pivot": [
+   0.0,
+   0.0,
+   0.231
+  ],
+  "TUR_Cradle": [
+   0.0,
+   0.08,
+   1.039
+  ],
+  "TUR_Muzzle": [
+   0.0,
+   1.233,
+   1.178
+  ],
+  "TUR_AmmoIn": [
+   0.642,
+   -0.16,
+   1.34
+  ],
+  "TUR_FlueTop": [
+   0.029,
+   -0.584,
+   1.785
+  ],
+  "TUR_Barrel": [
+   0.0,
+   0.605,
+   1.178
+  ],
+  "TUR_YawPinion": [
+   -0.55,
+   0.55,
+   0.31
+  ],
+  "TUR_EmptyFlag": [
+   0.898,
+   -0.16,
+   1.145
+  ],
+  "TUR_YawDrive": [
+   -0.55,
+   0.55,
+   0.08
+  ],
+  "TUR_Mantlet": [
+   0.0,
+   0.08,
+   1.039
+  ]
+ },
+ "wreck": {
+  "verts": 6191,
+  "tris": 9135,
+  "parts": 17
+ },
+ "rendered": true
+}

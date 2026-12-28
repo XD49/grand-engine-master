@@ -1,0 +1,31 @@
+{
+ "name": "Bunk",
+ "fbx": "Bunk_d0_512.fbx",
+ "objects": [
+  "BUNK_Body",
+  "BUNK_Lie",
+  "BUNK_Use",
+  "Bunk"
+ ],
+ "tris": 4145,
+ "body_tris": 4145,
+ "atlas": "Bunk_d0_atlas_512.png",
+ "parts": null,
+ "lift": 1.25,
+ "fit_rot": 270,
+ "fit_mean_m": 0.0,
+ "uv_cover": 0.471,
+ "uv_covered_texels": 0.505,
+ "surface_m2": 17.2,
+ "texels_per_m": {
+  "128": 21.2,
+  "256": 42.4,
+  "512": 84.7,
+  "1024": 169.4
+ },
+ "filter": "Bilinear",
+ "materials": [
+  "Bunk_M_512"
+ ],
+ "source": "ArtSource\\Buildings\\Bunk\\tripo_v01\\tripo-out\\d-game-dev-dopamine-factory-arts-2-b2cdb0a1\\model.fbx"
+}

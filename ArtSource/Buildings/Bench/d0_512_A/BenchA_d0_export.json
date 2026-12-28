@@ -1,0 +1,29 @@
+{
+ "name": "BenchA",
+ "fbx": "BenchA_d0_512.fbx",
+ "objects": [
+  "BENCH_Use",
+  "BenchA",
+  "BenchA_Body"
+ ],
+ "tris": 2173,
+ "size_m": [
+  0.68,
+  1.7,
+  1.1
+ ],
+ "atlas": "BenchA_d0_atlas_512.png",
+ "lift": 1.25,
+ "source_tex": 2048,
+ "uv_covered_texels": 0.848,
+ "surface_m2": 7.22,
+ "texels_per_m": {
+  "128": NaN,
+  "256": NaN,
+  "512": NaN
+ },
+ "filter": "Bilinear",
+ "pivot": "foot centre, z=0",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "ArtSource\\Buildings\\Bench\\tripo_mcp_A_nexus\\model.fbx"
+}

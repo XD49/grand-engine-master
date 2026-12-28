@@ -26,3 +26,5 @@ The director also said: "watch their tokens. And always make sure coder work is 
 - Check both coders' context with get_usage. Have a big one write its handover, then clear it.
 
 Related: [[coder-2-pc1]], [[lead-token-management]], [[unity-editor-is-coders]].
+
+**12-12 lesson:** trunk 7e0bf9fc did not compile: Coder 3's checks ran on a dirty working tree (a temp file), not on the pushed sha. Before every merge ask for a compile + tests on the exact sha with a clean tree (0 tracked changes); Coder 3 adopted this rule.

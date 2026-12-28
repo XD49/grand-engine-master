@@ -1,0 +1,31 @@
+{
+ "name": "SledgeA",
+ "fbx": "SledgeA_d0_512.fbx",
+ "objects": [
+  "SLED_Hitch",
+  "SLED_Load",
+  "SLED_TowBar",
+  "SledgeA",
+  "SledgeA_Body"
+ ],
+ "tris": 2766,
+ "size_m": [
+  0.89,
+  2.05,
+  0.43
+ ],
+ "atlas": "SledgeA_d0_atlas_512.png",
+ "lift": 1.25,
+ "source_tex": 2048,
+ "uv_covered_texels": 0.774,
+ "surface_m2": 6.52,
+ "texels_per_m": {
+  "128": 58170802.1,
+  "256": 116341604.3,
+  "512": 232683208.6
+ },
+ "filter": "Bilinear",
+ "pivot": "foot centre, z=0",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "ArtSource\\Buildings\\Sledge\\tripo_mcp_A_nexus\\model.fbx"
+}

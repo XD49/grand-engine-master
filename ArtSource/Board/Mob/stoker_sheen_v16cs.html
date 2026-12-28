@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker v16cs - the white band fixed</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}.bad{color:#e8a07a}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #333;padding:4px 6px;text-align:left}
+</style></head><body><main>
+<h1>Fire maker: the white band on the waist</h1><p class="muted">15 Dec · SHEEN-1 · same mesh and UV as v16c, only the texture changed · every pair: <b>v16c now | v16cs fixed</b></p>
+<h2>Cons first</h2><ul>
+<li class="bad">The grille spokes lost their pale worn outline. They read darker and less clearly against the dark firebox. I can give the grille its own wear edge if you want it back.</li>
+<li class="bad">The whole body is flatter and more even now. There is less tone change from part to part, so it reads a bit plainer.</li>
+<li class="bad">A few small white ash specks now sit on the top ledge of the waist drum. They are small and crisp, but you may not want them either.</li>
+<li class="bad">I checked only in Blender (day, white overcast, night with a fire), not in the Unity scene.</li>
+</ul>
+<h2>What the band was</h2><ul>
+<li>It was ash. The texture painted ash streaks falling from the firebox down the waist drum.</li>
+<li>The ash was pale (almost snow-white), rough and not metal, with soft edges. It also had no ledge to sit on, so nothing explained it.</li>
+<li>It was not a reflection of the sky. With the gloss and metal taken away (a), the band stays.</li>
+<li>It was not the wear layer either (c). It goes away only when the ash is off (d).</li>
+<li>The fainter pale patches on the hips, thighs and forearms are something else. The ash only reaches the chest and waist. Those patches are glossy oil spots and soft bare-steel wear that mirror the white sky; the hips measured roughness 0.47. The fix makes both matte, but I proved only the waist band one layer at a time.</li>
+</ul>
+<figure><img src="stoker_sheen_v16cs/proof.jpg"><figcaption>Waist close. v16c as is; a: colour only, matte, no metal; b: flat grey colour with the gloss as is; c: wear off; d: ash off (the band is gone); e: the colour map unlit (the band is painted).</figcaption></figure>
+<figure><img src="stoker_sheen_v16cs/ash_mask.jpg"><figcaption>The ash mask in the texture layout: the pale bars are the waist drum strips.</figcaption></figure>
+<figure><img src="stoker_sheen_v16cs/ash_colour.jpg"><figcaption>The same place in the v16c colour map.</figcaption></figure>
+<h2>The fix: every light area explains itself</h2><ul>
+<li>Ash lies only where it can land: on up-facing ledges, with a crisp edge.</li>
+<li>Steel skin is matte forge scale: roughness 0.74-0.88 and metal 0.45. Broad faces have no glossy clouds.</li>
+<li>Bare bright steel is only on sharp worn edges and rub points, crisp and broken, not cloudy.</li>
+<li>Dirt darkens only real creases, not whole faces.</li>
+<li>Oil is dull, not glossy, and runoff streaks are weaker.</li>
+<li>The mean brightness is the same as v16c (0.088 vs 0.087). It is still forged steel, not near-black, and the fire glow stays the only colour.</li>
+</ul>
+<h2>Waist under three lights (v16c | v16cs)</h2><figure><img src="stoker_sheen_v16cs/waist_day.jpg"><figcaption>Day: sky and low sun.</figcaption></figure>
+<figure><img src="stoker_sheen_v16cs/waist_overcast.jpg"><figcaption>White overcast, no sun.</figcaption></figure>
+<figure><img src="stoker_sheen_v16cs/waist_night.jpg"><figcaption>Night, lit only by a campfire.</figcaption></figure>
+<h2>Views (v16c | v16cs)</h2><figure><img src="stoker_sheen_v16cs/front_cold.jpg"><figcaption>Front.</figcaption></figure>
+<figure><img src="stoker_sheen_v16cs/front_overcast.jpg"><figcaption>Front, white overcast.</figcaption></figure>
+<figure><img src="stoker_sheen_v16cs/front_night.jpg"><figcaption>Front, night with a fire.</figcaption></figure>
+<figure><img src="stoker_sheen_v16cs/side_cold.jpg"><figcaption>Three-quarter.</figcaption></figure>
+<figure><img src="stoker_sheen_v16cs/close_core_hot.jpg"><figcaption>Core hot.</figcaption></figure>
+<figure><img src="stoker_sheen_v16cs/gamenear_crop.jpg"><figcaption>Game near, cropped round the mob.</figcaption></figure>
+<figure><img src="stoker_sheen_v16cs/gamenear_cold.jpg"><figcaption>Game near, full frame.</figcaption></figure>
+<figure><img src="stoker_sheen_v16cs/back_cold.jpg"><figcaption>Back.</figcaption></figure>
+<p class="muted">Files: ArtSource/Characters/Stoker/G/tex_v16cs and v16cs/stoker_G_v16cs.fbx. Rules: the "sheen" block in tools/art/proc_models/stoker_v16cs.json (grade_proc.py). v16c and all the bake files are kept. The pack (PACK-V15b) gets the same rule after your answer.</p>
+</main></body></html>

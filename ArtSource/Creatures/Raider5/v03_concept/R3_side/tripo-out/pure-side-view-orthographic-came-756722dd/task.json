@@ -1,0 +1,19 @@
+{
+  "task_id": "756722dd-562d-4046-9834-818b866e51c3",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Pure side view, orthographic, camera level with the body, horizon straight. Tick walker: low flat dome head with one narrow fire-orange slit eye. Directly under the dome a large flat saw ring like the ring of Saturn or a hat brim: one complete perfect circle, perfectly level, even hooked saw teeth all round the outer edge, carried on three short straight spokes from a bearing collar at the seam between dome and body. Under the ring a round hub body; four hip joints on the LOWER half of the hub; four long legs go out and down in an X stance, knees clearly LOWER than the ring, at about hub height. The ring is wider than the hub but narrower than the spread of the feet. A clear gap of open air between the ring and every knee. Game creature concept art, one machine alone in the centre, full body, plain flat light grey background, nothing else, no people, no text, no gun. Built only from separate rigid forged-steel parts with pin and ball joints, no cables or cloth, no bending parts. Exactly four legs, each exactly two straight rigid segments ending in a sharp steel spike, no feet. One glowing eye. Washed-out mid-grey forged steel with a slight cool blue tint, low contrast, frost dusting on top surfaces, not near-black, not shiny, faded grey-brown rust-red band on the dome and on one leg. Low-poly PS2-era realism, strong silhouette. Dreadful cold war machine, hostile, not cute. Original design.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T06:37:21.570471Z",
+  "completed_at": "2026-12-09T06:37:38.881333Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

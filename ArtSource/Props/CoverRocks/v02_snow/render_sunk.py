@@ -1,0 +1,3 @@
+# blender -b --factory-startup -P render_sunk.py -- <out folder>      the new snow on rocks A to E, each sunk 0.4 m (LD-ROCK-1), same camera as the front view
+import sys, os; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]; from render_rocks import *
+for n in NAMES[:5]: o = put(n); o.location.z = -.4; w = max(v.co.x for v in o.data.vertices); body(w+.5, -1.2, math.radians(-20)); g = math.radians(-25); light("day", 330); [setattr(k.inputs[1], "default_value", -.0077) for k, _ in FOG]; look((9.5*math.sin(g), -9.5*math.cos(g), 2.0), (.35, 0, 1.5), 42); shoot(f"{OUT}/{n[10:]}_sunk_day.png"); clear()

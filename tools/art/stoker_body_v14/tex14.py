@@ -1,0 +1,157 @@
+# MOB-BODY-2 texture (Lead 12-15: UVs + the v11c look on the new v14 parts) step 1 of 3 = unwrap + bake data maps (Cycles, texture baking only).
+# Same as tex11b.py (v11c data maps), but only for the new v14 parts: torso, chest, grille_door. The limbs keep the v11c atlas untouched;
+# the new parts get their own small atlas (second material m14_atlas). The glow ring keeps m14_grille_glow (heat driven), the basket and the fuel keep theirs.
+# Baked at SRC px and saved as float .npy (grade14.py turns them into the game maps):
+#   proc  procedural albedo (v14 shader, snow off)   rough, metal   normal (tangent)   ao
+#   pos   world position at the stand pose (x/2+0.5)   nrmw  world normal (n/2+0.5)   edge  1 - dot(bevel normal, normal)
+#   height  shader height   part  object pass index / 64   phc, phr  photo steel colour / roughness (box-mapped, ambientCG Metal063, CC0)
+# usage: blender -b stoker_G_v14_body_rig.blend --python tex14.py -- <outdir> [SRC=2048]
+import bpy, bmesh, math, sys, os, json
+import numpy as np
+A = sys.argv[sys.argv.index("--") + 1:]; OUT = A[0]; SRC = int(A[1]) if len(A) > 1 else 2048
+os.makedirs(OUT, exist_ok=True); sc = bpy.context.scene; OB = bpy.data.objects
+PH = "D:/Game Dev/Dopamine Factory/ArtSource/_PhotoSource/ambientCG/Metal063/Metal063_1K-JPG_"
+sc.frame_set(1)
+MESH = [OB[n] for n in ("torso", "chest", "grille_door")]
+CUT = []
+for c in CUT: c.hide_render = False
+MESH += CUT
+SAVED_PI = {o.name: o.pass_index for o in OB if o.type == "MESH"}
+for o in OB:
+    if o.type == "MESH": o.pass_index = 0
+for i, o in enumerate(MESH): o.pass_index = i + 1
+PART = {o.name: o.pass_index for o in MESH}
+# ---- 1. UVs: unwrap all but the matched R twins, pack, then copy L -> R
+TWIN = {}
+for o in MESH:
+    if o.name.endswith("_R"):
+        l = OB.get(o.name[:-2] + "_L")
+        if l and len(l.data.loops) == len(o.data.loops) and len(l.data.polygons) == len(o.data.polygons): TWIN[o] = l
+UNW = [o for o in MESH if o not in TWIN]
+print("TWINS shared", len(TWIN), "unwrapped", len(UNW))
+for o in MESH:
+    uv = o.data.uv_layers.get("atlas") or o.data.uv_layers.new(name="atlas"); o.data.uv_layers.active = uv; uv.active_render = True
+bpy.ops.object.select_all(action="DESELECT")
+for o in UNW: o.select_set(True)
+bpy.context.view_layer.objects.active = UNW[0]
+bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.002, scale_to_bounds=False, correct_aspect=True)
+bpy.ops.object.mode_set(mode="OBJECT")
+SMALL, SHRINK = 0.0035, 0.4; NSMALL = 0
+for o in UNW:
+    bm = bmesh.new(); bm.from_mesh(o.data); uvl = bm.loops.layers.uv["atlas"]; seen = set(); S = o.matrix_world.to_scale()
+    for f0 in bm.faces:
+        if f0 in seen: continue
+        comp, st = [], [f0]
+        while st:
+            f = st.pop()
+            if f in seen: continue
+            seen.add(f); comp.append(f); st += [g for e in f.edges for g in e.link_faces if g not in seen]
+        if sum(f.calc_area() for f in comp) * S.x * S.y < SMALL:
+            NSMALL += 1; ls = [l for f in comp for l in f.loops]; cen = sum((l[uvl].uv for l in ls), ls[0][uvl].uv * 0) / len(ls)
+            for l in ls: l[uvl].uv = cen + (l[uvl].uv - cen) * SHRINK
+    bm.to_mesh(o.data); bm.free()
+bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.select_all(action="SELECT")
+try: bpy.ops.uv.pack_islands(rotate=True, margin=0.0015, shape_method="CONCAVE")
+except TypeError: bpy.ops.uv.pack_islands(rotate=True, margin=0.0015)
+bpy.ops.object.mode_set(mode="OBJECT")
+for r, l in TWIN.items():
+    a = np.zeros(len(l.data.loops) * 2, np.float32); l.data.uv_layers["atlas"].data.foreach_get("uv", a); r.data.uv_layers["atlas"].data.foreach_set("uv", a)
+A3 = AUV = 0.0; PER = {}
+for o in MESH:
+    me = o.data; M = o.matrix_world; uvl = me.uv_layers["atlas"].data; a3o = auo = 0.0
+    for p in me.polygons:
+        vs = [M @ me.vertices[i].co for i in p.vertices]; us = [uvl[li].uv for li in p.loop_indices]
+        for k in range(1, len(vs) - 1):
+            t3 = ((vs[k] - vs[0]).cross(vs[k + 1] - vs[0])).length / 2; a, b = us[k] - us[0], us[k + 1] - us[0]; tu = abs(a.x * b.y - a.y * b.x) / 2
+            a3o += t3; auo += tu
+            if o not in TWIN: A3 += t3; AUV += tu
+    PER[o.name] = round(math.sqrt(auo / max(a3o, 1e-9)) * 1024, 1)
+print("PER-PART texels/m at 1024", PER); print("UV used", round(AUV, 3), "SMALL", NSMALL)
+# ---- 2. bake helpers
+sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.render.bake.margin = 8; sc.render.bake.use_clear = True
+MATS = sorted({m for o in MESH for m in o.data.materials if m is not None}, key=lambda m: m.name)
+for m in MATS:                                                     # snow on up faces off
+    for n in m.node_tree.nodes:
+        if n.type == "MAP_RANGE" and n.inputs[0].is_linked and n.inputs[0].links[0].from_node.type == "MATH" and n.inputs[0].links[0].from_node.operation == "MULTIPLY_ADD":
+            n.inputs[3].default_value = 0.0; n.inputs[4].default_value = 0.0
+IM = bpy.data.images.new("bk", SRC, SRC, alpha=False, float_buffer=True); IM.colorspace_settings.name = "Non-Color"
+for m in MATS:
+    nt = m.node_tree; tn = nt.nodes.new("ShaderNodeTexImage"); tn.name = "BAKE_T"; tn.image = IM; tn.select = True; nt.nodes.active = tn
+def out_node(nt): return [n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"][0]
+def bake(name, typ="EMIT", samples=4, **kw):
+    sc.cycles.samples = samples; bpy.ops.object.select_all(action="DESELECT")
+    for o in MESH: o.select_set(True)
+    bpy.context.view_layer.objects.active = MESH[0]; bpy.ops.object.bake(type=typ, **kw)
+    a = np.array(IM.pixels[:], dtype=np.float32).reshape(SRC, SRC, 4)[..., :3]; np.save(f"{OUT}/{name}.npy", a.astype(np.float16)); print("BAKED", name, a.mean(axis=(0, 1)))
+def emit_from(builder):
+    """builder(m, nt) -> output socket (colour/vector/float) or None for a constant 0.5 grey; wires it to an Emission for the bake."""
+    keep = []
+    for m in MATS:
+        nt = m.node_tree; out = out_node(nt); old = out.inputs["Surface"].links[0].from_socket if out.inputs["Surface"].is_linked else None
+        em = nt.nodes.new("ShaderNodeEmission"); em.name = "BAKE_E"; s = builder(m, nt)
+        if s is None: em.inputs["Color"].default_value = (0.5, 0.5, 0.5, 1)
+        elif isinstance(s, tuple): em.inputs["Color"].default_value = (*s, 1)
+        else: nt.links.new(s, em.inputs["Color"])
+        nt.links.new(em.outputs[0], out.inputs["Surface"]); keep.append((m, old, em))
+    return keep
+def restore(keep):
+    for m, old, em in keep:
+        out = out_node(m.node_tree)
+        if old: m.node_tree.links.new(old, out.inputs["Surface"])
+        for n in [n for n in m.node_tree.nodes if n.name.startswith("BAKE_E") or n.name.startswith("TMP_")]: m.node_tree.nodes.remove(n)
+def psock(name):
+    def f(m, nt):
+        b = nt.nodes.get("Principled BSDF")
+        if b is None: return None
+        s = b.inputs[name]
+        if s.is_linked: return s.links[0].from_socket
+        v = s.default_value; return (v, v, v) if isinstance(v, float) else tuple(v[:3])
+    return f
+def remap(nt, sock, mul=0.5, add=0.5):
+    v = nt.nodes.new("ShaderNodeVectorMath"); v.name = "TMP_m"; v.operation = "MULTIPLY_ADD"; nt.links.new(sock, v.inputs[0])
+    v.inputs[1].default_value = (mul, mul, mul); v.inputs[2].default_value = (add, add, add); return v.outputs[0]
+def geo(nt):
+    g = nt.nodes.new("ShaderNodeNewGeometry"); g.name = "TMP_g"; return g
+def b_pos(m, nt): return remap(nt, geo(nt).outputs["Position"])
+def b_nrmw(m, nt): return remap(nt, geo(nt).outputs["Normal"])
+def b_edge(m, nt):
+    bv = nt.nodes.new("ShaderNodeBevel"); bv.name = "TMP_b"; bv.samples = 8; bv.inputs["Radius"].default_value = 0.006
+    d = nt.nodes.new("ShaderNodeVectorMath"); d.name = "TMP_d"; d.operation = "DOT_PRODUCT"; nt.links.new(bv.outputs[0], d.inputs[0]); nt.links.new(geo(nt).outputs["Normal"], d.inputs[1])
+    s = nt.nodes.new("ShaderNodeMath"); s.name = "TMP_s"; s.operation = "SUBTRACT"; s.inputs[0].default_value = 1.0; nt.links.new(d.outputs["Value"], s.inputs[1])
+    k = nt.nodes.new("ShaderNodeMath"); k.name = "TMP_k"; k.operation = "MULTIPLY"; k.inputs[1].default_value = 8.0; k.use_clamp = True; nt.links.new(s.outputs[0], k.inputs[0])
+    return k.outputs[0]
+def b_height(m, nt):
+    bp = [n for n in nt.nodes if n.type == "BUMP"]
+    if not bp or not bp[0].inputs["Height"].is_linked: return None
+    return remap(nt, bp[0].inputs["Height"].links[0].from_socket, 0.25, 0.5)
+def b_part(m, nt):
+    oi = nt.nodes.new("ShaderNodeObjectInfo"); oi.name = "TMP_o"; d = nt.nodes.new("ShaderNodeMath"); d.name = "TMP_p"; d.operation = "DIVIDE"; d.inputs[1].default_value = 64.0
+    nt.links.new(oi.outputs["Object Index"], d.inputs[0]); return d.outputs[0]
+def photo(kind):
+    def f(m, nt):
+        tc = nt.nodes.new("ShaderNodeTexCoord"); tc.name = "TMP_tc"; mp = nt.nodes.new("ShaderNodeMapping"); mp.name = "TMP_mp"; mp.inputs["Scale"].default_value = (1.6, 1.6, 1.6)
+        nt.links.new(tc.outputs["Object"], mp.inputs[0]); t = nt.nodes.new("ShaderNodeTexImage"); t.name = "TMP_ph"
+        t.image = bpy.data.images.get(f"ph_{kind}") or bpy.data.images.load(PH + ("Color.jpg" if kind == "c" else "Roughness.jpg")); t.image.name = f"ph_{kind}"
+        t.image.colorspace_settings.name = "sRGB" if kind == "c" else "Non-Color"; t.projection = "BOX"; t.projection_blend = 0.25; nt.links.new(mp.outputs[0], t.inputs[0])
+        return t.outputs[0]
+    return f
+for name, b, smp in (("proc", psock("Base Color"), 12), ("rough", psock("Roughness"), 4), ("metal", psock("Metallic"), 4), ("pos", b_pos, 1), ("nrmw", b_nrmw, 1),
+                     ("edge", b_edge, 16), ("height", b_height, 8), ("part", b_part, 1), ("phc", photo("c"), 4), ("phr", photo("r"), 4)):
+    k = emit_from(b); bake(name, samples=smp); restore(k)
+bake("normal", "NORMAL", 12, normal_space="TANGENT")
+bake("ao", "AO", 32)
+for m in MATS:
+    t = m.node_tree.nodes.get("BAKE_T")
+    if t: m.node_tree.nodes.remove(t)
+for c in CUT: c.hide_render = True
+bpy.data.images.remove(IM); sc.render.engine = "BLENDER_EEVEE"
+ORG = {o.name: [round(v, 4) for v in o.matrix_world.translation] for o in MESH}
+json.dump({"src": SRC, "part_index": PART, "origins": ORG, "per_part_texels_per_m_at_1024": PER, "uv_used": round(AUV, 3), "twins": sorted(r.name for r in TWIN),
+           "mesh_names": sorted(o.name for o in MESH)},
+          open(f"{OUT}/bake_info.json", "w"), indent=1)
+for o in OB:
+    if o.type == "MESH": o.pass_index = SAVED_PI.get(o.name, 0)
+for i, o in enumerate(MESH): o.pass_index = i + 1
+bpy.ops.wm.save_as_mainfile(filepath=f"{OUT}/rig_uv.blend", copy=True)
+print("DONE")

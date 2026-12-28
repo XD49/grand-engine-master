@@ -1,0 +1,447 @@
+﻿table,key,name,what,value,unit,page,mark,words,in_game
+World,world.day_min,on,Length of the day,20,minutes,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, Lead's","DECISIONS: 'Game day = 30 minutes, 20 + 10 (the Lead's ruling)'",yes
+World,world.night_min,on,Length of the night,10,minutes,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"'10 minutes night is okay', memory/story-v5-rebel-crash",yes
+World,world.turn_min,on,Light turns at dusk and dawn over,2,minutes,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+World,world.start_hour,on,The sleeper play starts at,20,clock hour,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"Wakes at 20:00, memory/story-v5-rebel-crash",yes
+World,world.day_air_c,on,"Air by day, before the cold shift",0.5,°C,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","Only the sum with the shift is decided: a flat day feels -6, memory/loop-play-verdict-12-19",yes
+World,world.dusk_air_c,on,"Air at dusk, before the cold shift",-4,°C,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+World,world.dawn_air_c,on,"Air at the coldest hour, before the cold shift",-14,°C,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+World,world.cold_shift_c,on,The whole world is colder by,-6.5,°C,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","Only the sum with the day air is decided: a flat day feels -6, memory/loop-play-verdict-12-19",yes
+World,world.wind_day_ms,on,Wind by day,1.2,m/s,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+World,world.wind_dusk_ms,on,Wind at dusk,0.5,m/s,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+World,world.wind_night_ms,on,Wind at night,6,m/s,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+World,world.dusk_calm_min,on,The evening stays calm for,3,minutes,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+World,night.arc_pow,on,"Shape of the night's cold: 1 is a straight line, 3 is cold soon",3,,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","Read by the check only, so the sheet's formulas hold",yes
+World,night.wind_rise_s,on,The night wind rises over,32,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","Read by the check only, so the sheet's formulas hold",yes
+World,height.c_per_m,new,Colder for each metre up,0.06,°C,sys-climb-1/SYS-CLIMB-1.md,"STAND-IN, the game's code","In the game today, read by the page. The code says he agreed to this scale, but I found no note of it",yes
+World,height.wind_from_m,new,Wind grows from this high over the valley floor,20,m,sys-cold-gate-1/SYS-COLD-GATE-1.md,DECIDED,"His answer to card sys-cold-gate-1, DECISIONS (24 Dec). The game still has another rule",no
+World,height.wind_per_m,new,"... by, each metre",0.05,m/s,sys-cold-gate-1/SYS-COLD-GATE-1.md,DECIDED,"His answer to card sys-cold-gate-1, DECISIONS (24 Dec). The game still has another rule",no
+World,height.wind_to_m,new,... up to,50,m,sys-cold-gate-1/SYS-COLD-GATE-1.md,DECIDED,"His answer to card sys-cold-gate-1, DECISIONS (24 Dec). The game still has another rule",no
+World,height.wind_now_share,new,"Today's rule: the wind grows, each 10 m up, by",0.033,share,sys-climb-1/SYS-CLIMB-1.md,"STAND-IN, the game's code",The decided curve takes its place. Until then this is what he feels,yes
+World,height.wind_most_x,new,Today's rule: the wind grows to at most,2,times,code only,"STAND-IN, the game's code",Goes away with today's rule,yes
+Cold,cold.rate,on,Warmth lost each second for each degree under 0,0.104,points,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, Lead's","The Lead's order COLD-ZERO-1, memory/cold-zero-rule. The rule is the director's, this number is not",yes
+Cold,cold.health_drain_x,on,"At warmth 0, health falls this many times as fast",1.5,times,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Cold,cold.health_back,on,Health that comes back each second,0.67,points,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Cold,cold.health_back_from,on,... only when warmth is at least,50,points,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Cold,cold.coat_c,on,A dead man's coat,3,°C,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"A dead man's coat gives +3, memory/wreck-finds-decisions",yes
+Cold,cold.clothes_c,on,The clothes he makes,6,°C,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"Made clothes give +6, memory/loop-play-verdict-12-19",yes
+Cold,cold.wall_stops,on,Full walls stop this share of the wind,0.85,share,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Cold,cold.wake_warmth,on,After death he wakes with warmth,30,points,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Cold,cold.wake_health,on,After death he wakes with health,50,points,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Fire,fire.burn_speed,on,Wood burns this many times real speed,3,times,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Fire,fire.wood_lasts_x,on,... and then lasts this many times longer,3,times,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",The director's yes is for the 7-minute log (fire.log_min). This number follows from it and is not changed yet,yes
+Fire,fire.life_s,on,"A piece 1 cm thick, in real life",120,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Fire,fire.life_pow,on,Thicker wood lasts longer by thickness to the power,1.6,,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Fire,fire.ember_share,on,The flame ends when this share of the wood is left,0.15,share,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Fire,fire.ember_life_share,on,Embers last this share of the piece's life,0.3,share,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Fire,fire.wind_eats,on,Each m/s of wind burns wood faster by,0.25,share,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Fire,fire.wind_heat_ms,on,Wind at which a fire's felt heat is down to 37%,6.2,m/s,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Fire,fire.warm_edge_m,on,Warm circle of the smallest fire,2.4,m,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Fire,fire.warm_edge_per_kw,on,"... and wider with the root of its strength (kW), times",0.74,m,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Fire,wood.wind_feed,on,"Wind makes a well-fed fire burn faster by up to this share, full at 8 m/s",0.6,share,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","Read by the check only, so the sheet's formulas hold",yes
+Fire,wood.kindling_cm,on,"Kindling, thickness",1,cm,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","Read by the check only, so the sheet's formulas hold",yes
+Fire,wood.stick_cm,on,"Stick, thickness",2,cm,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","Read by the check only, so the sheet's formulas hold",yes
+Fire,wood.log_cm,on,"Split log, thickness",11,cm,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","Read by the check only, so the sheet's formulas hold",yes
+Fire,wood.round_cm,on,"Round, thickness",25,cm,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","Read by the check only, so the sheet's formulas hold",yes
+Fire,fire.log_min,new,"A log burns, in still air",7,minutes,sys-coal-2/SYS-COAL-2.md,DECIDED,"'yes', memory/fire-easy-juggling-hard (24 Dec). Not in the game",no
+Fire,coal.nights,new,A crate of coal lasts,3,nights,sys-coal-2/SYS-COAL-2.md,DECIDED,"'yes yes yes to both', DECISIONS (24 Dec, card sys-coal-2)",no
+Fire,coal.lumps,new,Lumps in a crate,20,lumps,sys-coal-2/SYS-COAL-2.md,"STAND-IN, Systems'","Hotter and longer than wood is decided, not how much, memory/fire-easy-juggling-hard",no
+Fire,coal.crate_min,new,"A crate burns, in still air",100,minutes,sys-coal-2/SYS-COAL-2.md,"STAND-IN, Systems'","Hotter and longer than wood is decided, not how much, memory/fire-easy-juggling-hard",no
+Fire,coal.heat_x,new,"Coal's heat, times wood's",1.2,times,sys-coal-2/SYS-COAL-2.md,"STAND-IN, Systems'","Hotter and longer than wood is decided, not how much, memory/fire-easy-juggling-hard",no
+Food,injector.health,new,Injector gives,50,health,sys-food-2/SYS-FOOD-2.md,DECIDED,"His yes to the card, memory/food-and-healing-system",playground
+Food,injector.over_s,new,... over,2.5,seconds,sys-food-2/SYS-FOOD-2.md,DECIDED,"His yes to the card, memory/food-and-healing-system",playground
+Food,injector.wait_s,new,Before the next one,15,seconds,sys-food-2/SYS-FOOD-2.md,DECIDED,"His yes to the card, memory/food-and-healing-system",playground
+Food,injector.use_s,new,Using it takes,1,seconds,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,heal.hurt_wait_s,new,"After a hurt, fire and food heal nothing for",5,seconds,sys-food-2/SYS-FOOD-2.md,DECIDED,"His yes to the card, memory/food-and-healing-system",playground
+Food,heal.per_degree,new,"Warmth heals, for each degree above 0",0.04,health a second,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",Only the rule is decided: none at 0 or colder,playground
+Food,heal.most,new,... at most,1,health a second,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.heal,new,"Fed, he heals",0.4,health a second,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.eat_s,new,Eating takes,3,seconds,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.heat_s,new,Heating a tin at a fire takes,20,seconds,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.tin_hot_c,new,"Tin: hot, warmer by",4,°C,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.tin_hot_stamina,new,"Tin: hot, stamina",2,a second,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.tin_hot_s,new,"Tin: hot, lasts",90,seconds,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.tin_cold_stamina,new,"Tin: cold, stamina",1,a second,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.tin_cold_s,new,"Tin: cold, lasts",45,seconds,sys-food-2/SYS-FOOD-2.md,"STAND-IN, the game's code",The page says 90,playground
+Food,food.bar_hot_c,new,"Ration bar: hot, warmer by",2,°C,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.bar_hot_stamina,new,"Ration bar: hot, stamina",1.5,a second,sys-food-2/SYS-FOOD-2.md,"STAND-IN, the game's code",The page says 2,playground
+Food,food.bar_hot_s,new,"Ration bar: hot, lasts",90,seconds,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.bar_cold_stamina,new,"Ration bar: cold, stamina",1.5,a second,sys-food-2/SYS-FOOD-2.md,"STAND-IN, the game's code",The page says 1,playground
+Food,food.bar_cold_s,new,"Ration bar: cold, lasts",75,seconds,sys-food-2/SYS-FOOD-2.md,"STAND-IN, the game's code",The page says 90,playground
+Food,food.officer_hot_c,new,"Officer's ration: hot, warmer by",4,°C,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.officer_hot_stamina,new,"Officer's ration: hot, stamina",2,a second,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.officer_hot_s,new,"Officer's ration: hot, lasts",240,seconds,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.officer_cold_stamina,new,"Officer's ration: cold, stamina",1,a second,sys-food-2/SYS-FOOD-2.md,"STAND-IN, Systems'",From the page,playground
+Food,food.officer_cold_s,new,"Officer's ration: cold, lasts",120,seconds,sys-food-2/SYS-FOOD-2.md,"STAND-IN, the game's code",The page says 240,playground
+States,burn.hp_s,new,Standing in a big fire takes,10,health a second,sys-state-1/SYS-STATE-1.md,"STAND-IN, the game's code","In the game today, read by the page",yes
+States,burn.from_kw,new,... from a fire of,3,kW,sys-state-1/SYS-STATE-1.md,"STAND-IN, the game's code","In the game today, read by the page",yes
+States,burn.full_kw,new,... and in full at,8,kW,sys-state-1/SYS-STATE-1.md,"STAND-IN, the game's code","In the game today, read by the page",yes
+States,burn.ember_hp_s,new,Standing on embers takes,1,health a second,sys-state-1/SYS-STATE-1.md,"STAND-IN, the game's code","In the game today, read by the page",yes
+States,oil.burn_hp_s,new,Oiled and burning takes,8,health a second,sys-state-1/SYS-STATE-1.md,"STAND-IN, Systems'",From the page,no
+States,oil.burn_s,new,... for,5,seconds,sys-state-1/SYS-STATE-1.md,"STAND-IN, Systems'",From the page,no
+States,oil.wears_off_s,new,Oil wears off after,90,seconds,sys-state-1/SYS-STATE-1.md,DECIDED,"'oil 90 s, water never washes it', memory/game-concept-12-23",no
+States,frost.drain_x,new,"Frostbite: cold takes health faster, times",1.5,times,sys-state-1/SYS-STATE-1.md,"STAND-IN, Systems'",From the page,no
+States,wet.chill_c,new,Soaked: feels colder by,15,°C,sys-state-1/SYS-STATE-1.md,"STAND-IN, the game's code",In the ice playground,playground
+States,move.dive_stamina,new,A dive costs,18,stamina,sys-state-1/SYS-STATE-1.md,"STAND-IN, the game's code","In the game today, read by the page",yes
+States,stone.big_health,new,A big falling stone takes,60,health,sys-env-1/SYS-ENV-1.md,DECIDED,"60 of 100, memory/realistic-world-free-player",no
+States,oil.can_l,new,The oil can holds,10,litres,sys-env-1/SYS-ENV-1.md,DECIDED,memory/realistic-world-free-player,no
+Player,fall.at_2m,new,A fall of 2 m takes,10,health,memory note only,DECIDED,memory/floor-and-structure-decisions-12-20,yes
+Player,fall.per_m,new,Each metre more takes,10,health,memory note only,"STAND-IN, Lead's",DECISIONS names it the Lead's number,yes
+Player,jump.high_m,new,Jump: height,0.51,m,memory note only,DECIDED,"'try add just more air time first', memory/climb-play-verdict-12-22",yes
+Player,climb.bare_deg,new,Bare hands climb up to,60,°,sys-climb-1/SYS-CLIMB-1.md,DECIDED,memory/free-climb-by-gear,yes
+Pack,pack.places,new,"Places in the pack, besides the bar",30,places,sys-carry-1/SYS-CARRY-1.md,DECIDED,"'Yes to 40', memory/inventory-direction-12-16",yes
+Pack,pack.bar,new,Places on the bar,10,places,sys-carry-1/SYS-CARRY-1.md,DECIDED,"'Yes to 40', memory/inventory-direction-12-16",yes
+Pack,pack.slow_from,new,Slow over this weight,500,weight,sys-carry-1/SYS-CARRY-1.md,DECIDED,"Over 500 he is slow, top 600, climbing double, memory/inventory-direction-12-16",playground
+Pack,pack.top,new,Nothing more goes in over,600,weight,sys-carry-1/SYS-CARRY-1.md,DECIDED,"Over 500 he is slow, top 600, climbing double, memory/inventory-direction-12-16",playground
+Pack,pack.climb_x,new,"Over the limit, climbing costs",2,times,sys-carry-1/SYS-CARRY-1.md,DECIDED,"Over 500 he is slow, top 600, climbing double, memory/inventory-direction-12-16",playground
+Pack,pack.slow_x,new,"Over the limit, walks at",0.6,times,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","That he is slow is decided, not how slow",playground
+Pack,pack.stick_weight,new,Stick: weight,2,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.stick_stack,new,Stick: in one place,50,in a place,sys-carry-1/SYS-CARRY-1.md,DECIDED,"The Lead's first number, his yes, memory/wood-and-building-rules-12-18",yes
+Pack,pack.kindling_weight,new,Kindling: weight,0.5,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.kindling_stack,new,Kindling: in one place,50,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.burnt_weight,new,Light burnt piece: weight,5,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.burnt_stack,new,Light burnt piece: in one place,10,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.cobble_weight,new,Loose stone: weight,2,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.cobble_stack,new,Loose stone: in one place,50,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.reeds_weight,new,Reeds: weight,0.5,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.reeds_stack,new,Reeds: in one place,50,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.matches_weight,new,Matches: weight,0,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.matches_stack,new,Matches: in one place,50,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.scrap_weight,new,Cloth (called scrap): weight,1,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.scrap_stack,new,Cloth (called scrap): in one place,50,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.core_weight,new,Core: weight,10,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.core_stack,new,Core: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.axe_weight,new,Stone axe: weight,5,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.axe_stack,new,Stone axe: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.tin_weight,new,Tin of food: weight,1,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.tin_stack,new,Tin of food: in one place,10,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.bar_weight,new,Ration bar: weight,0.5,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.bar_stack,new,Ration bar: in one place,20,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.officer_weight,new,Officer's ration: weight,1,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.officer_stack,new,Officer's ration: in one place,10,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.injector_weight,new,Injector: weight,1,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.injector_stack,new,Injector: in one place,2,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.rifle_mag_weight,new,Rifle magazine: weight,1,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.mag_weight,new,Light gun magazine: weight,0.5,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.mag_stack,new,Light gun magazine: in one place,16,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.shell_weight,new,Launcher shell: weight,2,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.shell_stack,new,Launcher shell: in one place,10,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.rifle_weight,new,Rifle: weight,10,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.rifle_stack,new,Rifle: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.launcher_weight,new,Launcher: weight,20,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.launcher_stack,new,Launcher: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.stone_weight,new,Stone block: weight,20,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Decided only: metal and stone are heavy on purpose. Not this number,yes
+Pack,pack.stone_stack,new,Stone block: in one place,20,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.metal_weight,new,Metal: weight,20,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Decided only: metal and stone are heavy on purpose. Not this number,yes
+Pack,pack.metal_stack,new,Metal: in one place,20,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.component_weight,new,Machine part: weight,1,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.component_stack,new,Machine part: in one place,50,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.powder_weight,new,Powder: weight,0.5,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.powder_stack,new,Powder: in one place,50,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.flare_weight,new,Flare: weight,1,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.flare_stack,new,Flare: in one place,10,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.flashbang_weight,new,Flashbang: weight,1,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.flashbang_stack,new,Flashbang: in one place,10,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.blanket_weight,new,Blanket: weight,3,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.blanket_stack,new,Blanket: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.pistol_weight,new,Pistol: weight,4,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.pistol_stack,new,Pistol: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.shotgun_weight,new,Shotgun: weight,10,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.shotgun_stack,new,Shotgun: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.sniper_weight,new,Sniper: weight,15,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.sniper_stack,new,Sniper: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.mg_weight,new,Machine gun: weight,25,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.mg_stack,new,Machine gun: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.pistol_mag_weight,new,Pistol mag: weight,0.5,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.pistol_mag_stack,new,Pistol mag: in one place,10,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.shotgun_shells_weight,new,Shotgun shells: weight,1,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.shotgun_shells_stack,new,Shotgun shells: in one place,10,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.sniper_clip_weight,new,Sniper clip: weight,0.5,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.sniper_clip_stack,new,Sniper clip: in one place,10,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.mg_belt_weight,new,Machine gun belt: weight,5,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.mg_belt_stack,new,Machine gun belt: in one place,4,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.mod_weight,new,Mod: weight,1,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.mod_stack,new,Mod: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.coat_weight,new,Coat: weight,5,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.coat_stack,new,Coat: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.clothes_weight,new,Clothes: weight,10,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.clothes_stack,new,Clothes: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.pickaxe_weight,new,Pickaxe: weight,8,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.pickaxe_stack,new,Pickaxe: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.mount_weight,new,Gun mount: weight,30,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.mount_stack,new,Gun mount: in one place,1,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Pack,pack.coal_weight,new,Coal: weight,10,weight,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'","His scale, about 500, is decided. Each weight is Systems'",yes
+Pack,pack.coal_stack,new,Coal: in one place,5,in a place,sys-carry-1/SYS-CARRY-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,yes
+Guns,rifle.damage,on,Damage of one round,10,health,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Guns,rifle.rounds_per_s,on,Rounds a second,10,rounds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Guns,rifle.magazine,on,Rounds in a magazine,45,rounds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Guns,rifle.reload_s,on,Reload,2,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Guns,rifle.start_spare,on,Spare magazines that come with the rifle,1,magazines,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"'about two magazines' with the one in the gun, memory/story-v5-rebel-crash",yes
+Guns,rifle.most_spare,on,The most spare magazines he carries,no cap,magazines,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"No cap: 'as many as the stack can take', memory/magazines-in-the-pack. This row goes away as a limit. The code's 6 is now the row crash.case_fills_to",yes
+Guns,axe.damage,on,"Axe, one hit",30,health,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Guns,pack.magazines_per_slot,tab,Magazines in one pack slot,6,magazines,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"'Agree to all.', memory/magazines-in-the-pack",yes
+Finds,crash.ammo_cases,on,Ammo cases at the crash,5,cases,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"The five cases stay, DECISIONS (24 Dec, ammo box row)",yes
+Finds,crash.case_magazines,on,Magazines in one case,1,magazines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Finds,sleeper.box_magazines,on,Magazines in the box at a sleeper,10,magazines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","The box is decided, 'Yes, ammo box at the sleeper', memory/first-raid-verdict-12-20. The 10 is not",yes
+Finds,crash.injectors,on,Health injectors in the wreck,1,injectors,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Finds,pack.most_injectors,on,The most injectors he carries,2,injectors,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"Carry 2, memory/food-and-healing-system",yes
+Finds,soldier.injector_share,on,Frozen soldiers with an injector,0.125,share,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Finds,soldier.food_share,on,Frozen soldiers with a food bar,0.25,share,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Finds,soldier.cloth_least,on,"Cloth on one soldier, at least",1,cloth,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Finds,soldier.cloth_most,on,"Cloth on one soldier, at most",2,cloth,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Finds,clothes.cloth,on,"Cloth for the clothes he makes, with the dead man's coat on",3,cloth,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"The coat and 3 cloth, as built, memory/radar-and-charger-answers-12-25",yes
+Finds,clothes.cloth_no_coat,on,"Cloth for the clothes he makes, without the coat",6,cloth,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"Without the coat 6 cloth, DECISIONS (25 Dec)",yes
+Finds,crash.case_fills_to,tab,A case fills him up to,6,magazines,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"'Agree to all.' Holding F takes more, memory/magazines-in-the-pack",yes
+Finds,wreck1.wood,new,The small wreck: pieces of wood,10,pieces,sys-finds-1/SYS-FINDS-1.md,DECIDED,"The small wreck with ten pieces of wood is approved, DECISIONS (24 Dec)",no
+Finds,wreck1.metal,new,The small wreck: metal,40,metal,sys-finds-1/SYS-FINDS-1.md,"STAND-IN, Systems'",From the page,no
+Finds,wreck1.matches,new,The small wreck: matches,2,matches,sys-finds-1/SYS-FINDS-1.md,"STAND-IN, Systems'",From the page,no
+Finds,wreck1.powder,new,The small wreck: powder,2,powder,sys-finds-1/SYS-FINDS-1.md,"STAND-IN, Systems'",From the page,no
+Finds,wreck1.injector,new,The small wreck: injectors,1,injectors,sys-finds-1/SYS-FINDS-1.md,"STAND-IN, Systems'",From the page,no
+Finds,wreck1.ration,new,The small wreck: officer's rations,1,rations,sys-finds-1/SYS-FINDS-1.md,"STAND-IN, Systems'",From the page,no
+Finds,chute.powder,new,Chute crate: powder,1,powder,sys-small-finds-1/SYS-SMALL-FINDS-1.md,"STAND-IN, Systems'",From the later page of two,no
+Finds,chute.tin,new,Chute crate: tins,1,tins,sys-small-finds-1/SYS-SMALL-FINDS-1.md,"STAND-IN, Systems'",From the later page of two,no
+Finds,chute.cloth,new,Chute crate: cloth,3,cloth,sys-small-finds-1/SYS-SMALL-FINDS-1.md,"STAND-IN, Systems'",From the later page of two,no
+Finds,camp.powder,new,Dead soldier's camp: powder,1,powder,sys-small-finds-1/SYS-SMALL-FINDS-1.md,"STAND-IN, Systems'",From the later page of two,no
+Finds,camp.matches,new,Dead soldier's camp: matches,2,matches,sys-small-finds-1/SYS-SMALL-FINDS-1.md,"STAND-IN, Systems'",From the later page of two,no
+Finds,camp.cloth,new,Dead soldier's camp: cloth,1,cloth,sys-small-finds-1/SYS-SMALL-FINDS-1.md,"STAND-IN, Systems'",From the later page of two,no
+Finds,tree.burnt_stick,new,A burnt tree: sticks,12,sticks,sys-small-finds-1/SYS-SMALL-FINDS-1.md,"STAND-IN, Systems'",From the later page of two,no
+Finds,pond.reeds,new,A pond: reeds,6,reeds,sys-small-finds-1/SYS-SMALL-FINDS-1.md,"STAND-IN, Systems'",From the later page of two,no
+Finds,rock.stones,new,A rock: loose stones,3,stones,sys-small-finds-1/SYS-SMALL-FINDS-1.md,"STAND-IN, Systems'",From the later page of two,no
+Building,build.wall_stick,new,Wood wall piece,3,sticks,sys-cost-1/SYS-COST-1.md,DECIDED,"His answer to the card, DECISIONS (24 Dec, card sys-cost-1)",yes
+Building,build.floor_stick,new,Floor or roof piece,2,sticks,sys-cost-1/SYS-COST-1.md,DECIDED,"His answer to the card, DECISIONS (24 Dec, card sys-cost-1)",yes
+Building,build.leanto_stick,new,Lean-to,24,sticks,sys-cost-1/SYS-COST-1.md,DECIDED,"His answer to the card, DECISIONS (24 Dec, card sys-cost-1)",no
+Building,build.stairs_stick,new,Stairs,3,sticks,sys-cost-1/SYS-COST-1.md,"STAND-IN, the game's code","The code's price, never asked",yes
+Building,build.stone_wall_block,new,Stone wall piece,3,stone blocks,sys-cost-1/SYS-COST-1.md,"STAND-IN, Systems'",Not built,no
+Building,build.bench_stick,new,"Bench: sticks, where the stick rules are on",12,sticks,sys-cost-1/SYS-COST-1.md,"STAND-IN, the game's code",The price of the bench is an open question to him,playground
+Building,build.bench_wood,new,"Bench: thin dead wood, in the crash world",4,pieces,craft-1/CRAFT-1.md,"STAND-IN, the game's code",The price of the bench is an open question to him,yes
+Building,build.campfire_stone,new,Campfire: loose stones,3,stones,sys-cost-1/SYS-COST-1.md,"STAND-IN, Systems'",From the page. The Lead wanted the campfire priced,no
+Building,build.campfire_stick,new,Campfire: sticks,2,sticks,sys-cost-1/SYS-COST-1.md,"STAND-IN, Systems'",From the page. The Lead wanted the campfire priced,no
+Building,build.campfire_kindling,new,Campfire: kindling,3,kindling,sys-cost-1/SYS-COST-1.md,"STAND-IN, Systems'",From the page. The Lead wanted the campfire priced,no
+Building,build.reach_m,new,A floor may hang out,3,m,memory note only,DECIDED,"3 m cantilever, memory/floor-and-structure-decisions-12-20",yes
+Building,wood.stick_per_m,new,Sticks from 1 m of log,8,sticks,sys-cost-1/SYS-COST-1.md,DECIDED,"His yes to the Lead's first numbers, memory/wood-and-building-rules-12-18",yes
+Building,wood.kindling_per_stick,new,Kindling from one stick,3,kindling,sys-cost-1/SYS-COST-1.md,DECIDED,"His yes to the Lead's first numbers, memory/wood-and-building-rules-12-18",yes
+Building,axe.strikes,new,A stone axe lasts,120,strikes,sys-cost-1/SYS-COST-1.md,"STAND-IN, the game's code","In the game today, read by the page",yes
+Building,wood.big_tree_strikes,new,A big tree falls after,50,strikes,sys-cost-1/SYS-COST-1.md,"STAND-IN, the game's code","In the game today, read by the page",yes
+Building,axe.cost_stick,new,A stone axe: sticks,1,sticks,sys-cost-1/SYS-COST-1.md,"STAND-IN, the game's code",In the game today,yes
+Building,axe.cost_stone,new,A stone axe: stones,1,stones,sys-cost-1/SYS-COST-1.md,"STAND-IN, the game's code",In the game today,yes
+Crafting,craft.mag_powder,tab,"Magazine, 45 rounds: powder",1,powder,craft-1/CRAFT-1.md,"STAND-IN, Systems'","The recipe is agreed, memory/wreck-finds-decisions. The Lead proposed 1 and 1",no
+Crafting,craft.mag_metal,tab,"Magazine, 45 rounds: metal",1,metal,craft-1/CRAFT-1.md,"STAND-IN, Systems'","The recipe is agreed, memory/wreck-finds-decisions. The Lead proposed 1 and 1",no
+Crafting,craft.pick_metal,tab,Pickaxe: metal,4,metal,craft-1/CRAFT-1.md,"STAND-IN, Systems'",Systems' price from SYS-PRICE-1,no
+Crafting,craft.pick_stick,tab,Pickaxe: stick,2,stick,craft-1/CRAFT-1.md,"STAND-IN, Systems'",Systems' price from SYS-PRICE-1,no
+Crafting,craft.pick_part,tab,Pickaxe: part_small,1,part_small,craft-1/CRAFT-1.md,"STAND-IN, Systems'","That it needs one is decided, memory/game-concept-12-23. How many is Systems'",no
+Crafting,craft.sledge_log,tab,Sledge: log,4,log,craft-1/CRAFT-1.md,"STAND-IN, the game's code",In the game today,yes
+Crafting,craft.sledge_reeds,tab,Sledge: reeds,6,reeds,craft-1/CRAFT-1.md,"STAND-IN, the game's code",In the game today,yes
+Crafting,craft.seconds,tab,Any recipe takes,3,seconds,craft-1/CRAFT-1.md,"STAND-IN, Systems'",The game makes it at once today,no
+Crafting,craft.reach_m,new,The bench takes materials from the ground within,5,m,craft-1/CRAFT-1.md,"STAND-IN, Systems'","The code has 4.5 m, for logs only",no
+Crafting,craft.small_one_in,tab,Small machines: one part in every ... bodies,20,bodies,craft-1/CRAFT-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Crafting,craft.small_count,tab,Small machine: parts in that body,1,parts,craft-1/CRAFT-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Crafting,craft.charger_one_in,tab,Chargers: one part in every ... bodies,1,bodies,craft-1/CRAFT-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Crafting,craft.charger_count,tab,Charger: parts in that body,1,parts,craft-1/CRAFT-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Crafting,craft.crash_metal,tab,Metal in the crashed plane,8,metal,craft-1/CRAFT-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Gear,gear.suit_cloth,tab,"Flight suit, mended: cloth",3,cloth,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'","Only if the suit is found torn, which he has not decided",no
+Gear,gear.lining_cloth,tab,"Core lining, one piece (3 at most): cloth",1,cloth,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.lining_small_part,tab,"Core lining, one piece (3 at most): small part",1,small part,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.lining_core,tab,"Core lining, one piece (3 at most): core",1,core,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.slot1_metal,tab,First slot on the rifle: metal,8,metal,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.slot1_gun_part,tab,First slot on the rifle: gun part,1,gun part,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.slot1_core,tab,First slot on the rifle: core,1,core,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.slot2_metal,tab,Second slot on the rifle: metal,12,metal,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.slot2_gun_part,tab,Second slot on the rifle: gun part,2,gun part,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.slot2_core,tab,Second slot on the rifle: core,2,core,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.mod1_metal,tab,"The small machine's part, fitted: metal",2,metal,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.mod1_small_part,tab,"The small machine's part, fitted: small part",4,small part,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.mod2_metal,tab,"The charger's part, fitted: metal",2,metal,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.mod2_charger_part,tab,"The charger's part, fitted: charger part",1,charger part,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.gun2_metal,tab,"Second gun, plain: metal",16,metal,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.gun2_gun_part,tab,"Second gun, plain: gun part",1,gun part,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
+Gear,gear.flash_core,tab,"Flashbangs, four: core",1,core,sys-gear-1/SYS-GEAR-1.md,DECIDED,"One core makes about four, memory/flashbang-escape-idea",no
+Gear,gear.flash_makes,tab,Flashbangs from one core,4,flashbangs,sys-gear-1/SYS-GEAR-1.md,DECIDED,"'1 core = about 4 flashbangs', a number to tune, memory/flashbang-escape-idea",no
+Gear,gear.flash_carried,new,"Flashbangs he carries, at most",2,flashbangs,sys-gear-1/SYS-GEAR-1.md,DECIDED,"'max 2 flashbangs carried', memory/the-watcher-idea",no
+Gear,gear.suit_c,tab,Flight suit: warmer by,9,°C,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",From SYS-FINDS-1. Not decided,no
+Gear,gear.lining_c,tab,One lining piece: warmer by,1,°C,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' stand-in,no
+Gear,gear.clothes_wind_ms,tab,Made clothes keep out wind up to,2,m/s,sys-gear-1/SYS-GEAR-1.md,DECIDED,"'Yes to both.', DECISIONS (24 Dec, card sys-wreck-3)",no
+Gear,gear.suit_wind_ms,tab,The flight suit keeps out wind up to,4,m/s,sys-gear-1/SYS-GEAR-1.md,DECIDED,"'Yes to both.', DECISIONS (24 Dec, card sys-wreck-3)",no
+Gear,trip.fail,tab,"Of ten sieges, this many bring no core home",0,sieges,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'","Not known. The director won his one raid. The test bot's tries had no ammo box, so they do not answer it.",no
+Gear,trip.shot,tab,Magazines he shoots in one siege,10,magazines,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'","My own count of one raid, 8 to 10. Not measured in a play.",no
+Gear,trip.me,tab,Metal he brings home from one wreck trip,17,metal,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'","SYS-FINDS-1: a wreck holds 40, and he can carry about 17 of them.",no
+Gear,trip.po,tab,Powder in one wreck,2,powder,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",SYS-FINDS-1.,no
+Gear,trip.gu,tab,Aircraft gun parts in one high wreck,2,parts,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Mine. The part itself is new.,no
+Gear,trip.cl0,tab,Cloth at the crash,4,cloth,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",As planned today. The Level Designer has asked for 1.,no
+Gear,gear.binoculars,new,Binoculars: price,,,sys-gear-1/SYS-GEAR-1.md,MISSING,"He asked for them after the sleeper play, memory/sleeper-play-1-12-24",no
+Gear,gear.boss_reward,new,What each boss gives,,,sys-gear-1/SYS-GEAR-1.md,MISSING,"The kind is decided, no number exists",no
+Gear,gear.grade_share,new,"How often each grade drops: normal, rare, special, unique",,,sys-gear-1/SYS-GEAR-1.md,MISSING,"The kind is decided, no number exists",no
+Gear,gear.modifier_size,new,"How big a modifier on a found thing is, by grade",,,sys-gear-1/SYS-GEAR-1.md,MISSING,"The kind is decided, no number exists",no
+Gear,gear.modifier_count,new,How many modifiers each grade carries,,,sys-gear-1/SYS-GEAR-1.md,MISSING,"The kind is decided, no number exists",no
+Gear,gear.part_effect,new,"What each machine's part does in a gun, in numbers",,,sys-gear-1/SYS-GEAR-1.md,MISSING,"The kind is decided, no number exists",no
+Enemies,swarm.health,on,Small machine: health,20,health,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","Decided is only that patrol and raid share one number, memory/board-answers-12-25-night. Not the 20",yes
+Enemies,swarm.bite,on,Small machine: bite,14,health,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,swarm.bite_every_s,on,"Small machine: seconds between bites, at least",1.1,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","Decided is only that patrol and raid share one number, memory/board-answers-12-25-night. Not the 1.1",yes
+Enemies,swarm.bite_wind_s,on,Small machine: warning before a bite,0.4,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,swarm.speed_low,on,"Small machine: slowest, as a share of his walk",0.92,share,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,swarm.speed_high,on,"Small machine: fastest, as a share of his walk",1.08,share,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,player.walk,on,"His walk, before the next line",1.5,m/s,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,player.walk_x,on,"His walk and run, times",1.45,times,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,player.run,on,"His run, before the line above",2.4,m/s,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,swarm.hunters,on,Small machines that hunt him at the same time,12,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,swarm.biters,on,... and bite him at the same time,3,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,charger.health,on,Charger: health,100,health,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,charger.shell_share,on,Charger: share of a shot that goes through the shell,0.08,share,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,charger.hit,on,Charger: its hit,45,health,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,charger.wind_s,on,"Charger: warning, the weak spot is open",2.4,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,charger.speed,on,Charger: speed in the charge,12,m/s,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Enemies,big.health_x,tab,Big one: small machines it is worth,3,times,sys-brute-1/SYS-BRUTE-1.md,"STAND-IN, Systems'","First numbers on the page he approved on the board, 24 Dec. No word of his about this number",no
+Enemies,big.eye_x,tab,Big one: an eye hit counts,3,times,sys-brute-1/SYS-BRUTE-1.md,"STAND-IN, Systems'","First numbers on the page he approved on the board, 24 Dec. No word of his about this number",no
+Enemies,big.speed_ms,tab,Big one: speed,2.6,m/s,sys-brute-1/SYS-BRUTE-1.md,"STAND-IN, Systems'","First numbers on the page he approved on the board, 24 Dec. No word of his about this number",no
+Enemies,big.bite,tab,Big one: bite,28,health,sys-brute-1/SYS-BRUTE-1.md,"STAND-IN, Systems'","First numbers on the page he approved on the board, 24 Dec. No word of his about this number",no
+Enemies,big.rear_s,tab,Big one: rears up before a bite,0.8,seconds,sys-brute-1/SYS-BRUTE-1.md,"STAND-IN, Systems'","First numbers on the page he approved on the board, 24 Dec. No word of his about this number",no
+Enemies,big.gear_every,tab,Big one: one in every ... carries gear,4,big ones,sys-brute-1/SYS-BRUTE-1.md,"STAND-IN, Systems'","First numbers on the page he approved on the board, 24 Dec. No word of his about this number",no
+Enemies,big.every,tab,Big one: one machine in every,6,machines,sys-brute-1/SYS-BRUTE-1.md,DECIDED,"'One off that come in every 5 small swarm', memory/raid-fog-brute-drops. So every 6th",no
+Enemies,swarm.climb_m,new,Machines climb over a wall up to,1.5,m,code only,DECIDED,"'Left loose for now', DECISIONS and memory/enemy-must-be-aggressive",yes
+Tiers,tier.health_x,tab,"Machine health, each tier",1.3,times,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"'Yes, let's try this number first', memory/balance-tiers-coop-decisions. Agreed for six tiers",no
+Tiers,tier.bite_x,tab,"Machine bite, each tier",1.2,times,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, Lead's","In the draft he answered, but not in his six answers, memory/balance-tiers-coop-decisions. The sheet calls it agreed",no
+Tiers,tier.gun_x,tab,"Damage, each gun step",1.7,times,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"Gun steps in tiers 2, 4 and 6, 'Yes', memory/balance-tiers-coop-decisions",no
+Patrol,patrol.bite,on,"On patrol, one bite takes",8,health,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Patrol,patrol.machines,on,Machines in the patrol,3,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","He gave a range, 3 to 5 on the first night, memory/story-v5-rebel-crash. The 3 is the code's",yes
+Patrol,patrol.after_wake_s,on,It comes this long after he wakes,75,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Patrol,patrol.after_axe_s,on,... or this long after he takes the axe,45,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Patrol,patrol.night_x,tab,"Patrols at night, times day",2,times,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, Systems'","Only that there are more is decided, memory/night-siege-rule",no
+Sleeper,sleeper.count,on,Sleepers in the world,3,sleepers,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Sleeper,sleeper.thaw_s,on,Thaw at full heat,120,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Sleeper,sleeper.heat_none_c,on,No thaw under a heat of,10,°C,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Sleeper,sleeper.heat_full_c,on,Full thaw from a heat of,40,°C,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Sleeper,sleeper.take_s,on,"Taking the core, hold F",1.2,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Sleeper,sleeper.most_alive,on,If the thaw sends the waves: most machines alive,40,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Sleeper,sleeper.charger_from,on,If the thaw sends the waves: the charger comes from this share of the thaw,0.75,share,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Sleeper,sleeper.chargers,on,"Chargers alive at once, at most",1,chargers,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"The first sieges send one, not two, memory/balance-tiers-coop-decisions",yes
+Sleeper,core.blast_stun_s,new,The core's last pulse stuns for,2,seconds,sys-watch-1/SYS-WATCH-1.md,DECIDED,"The same flash, memory/flashbang-escape-idea",yes
+Sleeper,core.quiet_s,new,No wave after it for,10,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Sleeper,sleeper.apart_m,new,Sleepers lie apart from each other,150,m,code only,"STAND-IN, Lead's",The Lead's rule for seeds,yes
+Sleeper,sleeper.first_m,new,The first sleeper lies this far from the crash,400,m,sys-raid-day-3/SYS-RAID-DAY-3.md,DECIDED,"About 400 m, DECISIONS (24 Dec, LD-CRASH-4)",yes
+Sleeper,sleeper.back_days,new,"A raided sleeper comes back, elsewhere, after",,days,sys-gear-1/SYS-GEAR-1.md,MISSING,"That they come back is decided, memory/sleepers-many-and-respawn",no
+Raid,raid.most_alive,on,Most small machines alive at once,40,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Raid,raid.charger_wave,on,The charger comes with wave (0 = never),8,wave,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","One charger in the first sieges is agreed, memory/balance-tiers-coop-decisions. Which wave is not",yes
+Raid,raid.group,on,"Machines in one group, at most",6,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Raid,raid.sides,on,They come from at most this many sides,4,sides,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Raid,raid.spawn_near_m,on,"They appear this far out, at least",40,m,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Raid,raid.spawn_far_m,on,... at most,55,m,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
+Raid,raid.wave1_at_s,on,Wave 1 comes at,0,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","The table of 20 December, before the levels. The Raid curve takes its place",yes
+Raid,raid.wave1_machines,on,Wave 1: machines,2,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",As above,yes
+Raid,raid.wave2_at_s,on,Wave 2 comes at,22,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","The table of 20 December, before the levels. The Raid curve takes its place",yes
+Raid,raid.wave2_machines,on,Wave 2: machines,3,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",As above,yes
+Raid,raid.wave3_at_s,on,Wave 3 comes at,42,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","The table of 20 December, before the levels. The Raid curve takes its place",yes
+Raid,raid.wave3_machines,on,Wave 3: machines,5,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",As above,yes
+Raid,raid.wave4_at_s,on,Wave 4 comes at,60,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","The table of 20 December, before the levels. The Raid curve takes its place",yes
+Raid,raid.wave4_machines,on,Wave 4: machines,8,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",As above,yes
+Raid,raid.wave5_at_s,on,Wave 5 comes at,75,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","The table of 20 December, before the levels. The Raid curve takes its place",yes
+Raid,raid.wave5_machines,on,Wave 5: machines,10,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",As above,yes
+Raid,raid.wave6_at_s,on,Wave 6 comes at,86,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","The table of 20 December, before the levels. The Raid curve takes its place",yes
+Raid,raid.wave6_machines,on,Wave 6: machines,12,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",As above,yes
+Raid,raid.wave7_at_s,on,Wave 7 comes at,96,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","The table of 20 December, before the levels. The Raid curve takes its place",yes
+Raid,raid.wave7_machines,on,Wave 7: machines,13,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",As above,yes
+Raid,raid.wave8_at_s,on,Wave 8 comes at,103,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","The table of 20 December, before the levels. The Raid curve takes its place",yes
+Raid,raid.wave8_machines,on,Wave 8: machines,15,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",As above,yes
+Raid,raid.wave9_at_s,on,Wave 9 comes at,108,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","The table of 20 December, before the levels. The Raid curve takes its place",yes
+Raid,raid.wave9_machines,on,Wave 9: machines,16,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",As above,yes
+Raid curve,raid.level1_from,tab,Level 1: from this much attention,20,of 100,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level1_wave,tab,Level 1: machines in one wave,3,machines,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level1_gap_s,tab,Level 1: seconds between waves,20,seconds,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level1_alive,tab,Level 1: most alive at once,10,machines,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level2_from,tab,Level 2: from this much attention,40,of 100,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level2_wave,tab,Level 2: machines in one wave,5,machines,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level2_gap_s,tab,Level 2: seconds between waves,17,seconds,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level2_alive,tab,Level 2: most alive at once,18,machines,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level3_from,tab,Level 3: from this much attention,60,of 100,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level3_wave,tab,Level 3: machines in one wave,9,machines,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level3_gap_s,tab,Level 3: seconds between waves,13,seconds,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level3_alive,tab,Level 3: most alive at once,26,machines,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level4_from,tab,Level 4: from this much attention,75,of 100,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level4_wave,tab,Level 4: machines in one wave,12,machines,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level4_gap_s,tab,Level 4: seconds between waves,10,seconds,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level4_alive,tab,Level 4: most alive at once,34,machines,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level5_from,tab,Level 5: from this much attention,90,of 100,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level5_wave,tab,Level 5: machines in one wave,15,machines,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level5_gap_s,tab,Level 5: seconds between waves,8,seconds,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.level5_alive,tab,Level 5: most alive at once,40,machines,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.ring1_from_m,tab,Ring 1: starts this far from the start,0,m,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.ring1_small,tab,Ring 1: the small machine comes (1 yes),1,,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.ring1_big_after,tab,Ring 1: small machines for each big one,5,machines,raid-tables-1/RAID-CURVE-2.md,DECIDED,"'One off that come in every 5 small swarm', memory/raid-fog-brute-drops",no
+Raid curve,raid.ring1_charger_every,tab,Ring 1: the charger comes with every ... wave,8,wave,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.ring2_from_m,tab,Ring 2: starts this far from the start,1500,m,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.ring2_small,tab,Ring 2: the small machine comes (1 yes),1,,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raid.ring2_big_after,tab,Ring 2: small machines for each big one,5,machines,raid-tables-1/RAID-CURVE-2.md,DECIDED,"'One off that come in every 5 small swarm', memory/raid-fog-brute-drops",no
+Raid curve,raid.ring2_charger_every,tab,Ring 2: the charger comes with every ... wave,4,wave,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raise.siege1_start,tab,"Sleeper siege, tier 1: starts at level",1,level,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Raid curve,raise.siege2_start,tab,"Sleeper siege, tier 2: starts at level",3,level,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",His example was that a later siege can start at 3. Which tier is Systems',no
+Raid curve,raise.daughter_start,tab,Entering a running daughter foundry: starts at level,4,level,sys-daughter-1/SYS-DAUGHTER-1.md,"STAND-IN, Systems'","A big raid at once is decided, memory/story-holy-foundry. That it is level 4 is Systems'",no
+Raid curve,raise.explore_start,tab,Exploring: starts at level,1,level,raid-tables-1/RAID-CURVE-2.md,DECIDED,"It starts at 1 and climbs the normal curve, 25 Dec, memory/raid-never-ends-escape-gym",no
+Raid curve,raise.siege3_start,tab,"Sleeper siege, tier 3: starts at level",,level,raid-tables-1/RAID-CURVE-2.md,MISSING,Empty on the sheet,no
+Raid curve,raise.factory_start,tab,A running factory at home: starts at level,,level,raid-tables-1/RAID-CURVE-2.md,MISSING,Empty on the sheet,no
+Raid curve,raise.shoot_start,tab,Shooting a lot: starts at level,,level,raid-tables-1/RAID-CURVE-2.md,MISSING,Empty on the sheet,no
+Raid curve,raid.siege3_pace,new,Tier 3 and up: how fast the waves speed up while the core thaws,,,raid-tables-1/RAID-CURVE-2.md,MISSING,Nobody has put a number on it,no
+Raid curve,raid.ring3_from_m,new,"Ring 3 and farther: where each starts, and what comes there",,,raid-tables-1/RAID-CURVE-2.md,MISSING,Nobody has put a number on it,no
+Watcher,watch.turn_deg_s,new,Its light turns,15,° a second,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Watcher,watch.settle_s,new,It holds a place before the raid starts,5,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Watcher,watch.found_s,new,It must see him this long to find him,10,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Watcher,watch.search_wide_m,new,Searching: light this wide,160,m,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Watcher,watch.follow_ms,new,The light follows him at,2.3,m/s,sys-watch-1/SYS-WATCH-1.md,DECIDED,"He keeps it: running uphill does not outrun it, memory/first-gun-rifle-and-restart",yes
+Watcher,watch.lost_stay_s,new,It stays where it lost him,5,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Watcher,watch.search_reach_m,new,It looks this far round that place,80,m,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Watcher,watch.search_ms,new,... at,10,m/s,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Watcher,watch.relock_s,new,In the light again: caught after,3,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Watcher,watch.found_at,new,Attention when it has found him,60,of 100,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Watcher,watch.blind_s,new,A flashbang blinds it,10,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","Decided only: longer than 2 s, memory/flashbang-escape-idea",yes
+Watcher,watch.blind_rest_s,new,It cannot be blinded again for,20,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Watcher,watch.lock_wide_m,new,Locked on him: light this wide,12,m,sys-watch-1/SYS-WATCH-1.md,DECIDED,"A 6 m radius pool, memory/the-watcher-idea",yes
+Watcher,scout.health,new,Scout: health,40,health,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS",no
+Watcher,scout.call_s,new,Scout: its call takes,8,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS",no
+Watcher,scout.hears_shot_m,new,Scout: hears a shot from,200,m,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS",no
+Watcher,scout.sees_fire_m,new,Scout: sees an open fire from,150,m,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS",no
+Watcher,scout.sees_him_m,new,Scout: sees him from,40,m,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS",no
+Watcher,scout.again_s,new,Scout: calls again after,20,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS",no
+Watcher,scout.raid_machines,new,Raid a scout calls on his home: machines,14,machines,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS",no
+Watcher,watch.shot_holds_s,new,A shot stops attention falling for,5,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS",no
+Watcher,raid.leave_s,new,Machines with nobody in reach leave after,90,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
+Watcher,flash.stun_s,new,A flashbang stuns machines for,2,seconds,sys-watch-1/SYS-WATCH-1.md,DECIDED,"'The flash stuns everyone 2 s', memory/flashbang-escape-idea",no
+Watcher,watch.sight_m,new,"While he is watched, he sees about",60,m,memory note only,DECIDED,"A try behind a switch, his to tune, memory/raid-fog-brute-drops. Built on the branch survival/raidlight-1, not joined",no
+Attention,att.explore,tab,"Walking in the open, away from home",2,each minute,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Attention,att.shoot,tab,"A shot, while no raid runs",0.5,each shot,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Attention,att.push,tab,Going into a farther ring for the first time,10,once for a ring,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Attention,att.siege1,tab,"Sleeper siege, tier 1: while the core thaws",20,each minute,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Attention,att.siege2,tab,"Sleeper siege, tier 2: while the core thaws",10,each minute,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Attention,att.seen,tab,Standing in the Watcher's light,24,each minute,raid-tables-1/ATTENTION-1.md,"STAND-IN, the game's code","On the Watcher page he approved, in the code",yes
+Attention,att.lock,tab,The light finds him again after he got out of it,10,each time,raid-tables-1/ATTENTION-1.md,"STAND-IN, the game's code","On the Watcher page he approved, in the code",yes
+Attention,att.rock,tab,"Behind rock, a wall or a roof",2,each second,raid-tables-1/ATTENTION-1.md,DECIDED,"Wanted falls 30 s behind hard cover from 60, so 2 a second, memory/game-concept-12-23",yes
+Attention,att.trees,tab,In trees or a blizzard,1,each second,raid-tables-1/ATTENTION-1.md,DECIDED,"60 s in trees or a blizzard from 60, so 1 a second, memory/game-concept-12-23",yes
+Attention,att.home,tab,"At home, while no raid runs",5,each minute,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Attention,att.floor,tab,This near a thawing core it never falls under the number the siege began at,100,m,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+Attention,att.look,tab,At this much attention the light comes looking,20,of 100,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'","The same number as level 1. A formula on the sheet, not a second number",no
+Attention,att.factory,tab,A running factory at home raises it by,,each minute,raid-tables-1/ATTENTION-1.md,MISSING,"Progress, but also home. A question for the director",no
+The dead,dead.most,tab,"Bodies the game can show in one picture, at most",800,bodies,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'","CORPSE-COUNT-1, about, on a noisy PC. About 400 with heavy models. The code today draws 384",no
+The dead,dead.hauler_after,tab,It comes this long after dark,2,minutes,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.hauler_least,tab,It goes only to a place with at least this many bodies,20,bodies,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.hauler_rate,tab,Bodies it takes,20,each minute,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.hauler_places,tab,"Places it visits in one night, the biggest first",1,places,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.scav_after,tab,They come this long after a fight ends,3,minutes,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.scav_n,tab,How many come,2,robots,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.scav_s,tab,One of them strips a body in,30,seconds,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.scav_hp,tab,"Health of one, in small machines",2,times,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.scav_roam,tab,"Pairs of them that roam by day, near him",1,pairs,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.d_radius,tab,Her patrols walk this far around her,800,m,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.d_patrols,tab,"Once she is taken, her own patrols fall to",0,times,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.d_night,tab,... and the night attacks she sends fall to,0,times,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.d_sends_1500m,new,"A daughter within 1,500 m of home: night attacks in eight nights",4,attacks,sys-daughter-1/SYS-DAUGHTER-1.md,"STAND-IN, Systems'","The director asked for an open threat, no number",no
+The dead,dead.d_sends_2500m,new,"A daughter within 2,500 m of home: night attacks in eight nights",2,attacks,sys-daughter-1/SYS-DAUGHTER-1.md,"STAND-IN, Systems'","The director asked for an open threat, no number",no
+The dead,dead.d_sends_4000m,new,"A daughter within 4,000 m of home: night attacks in eight nights",1,attacks,sys-daughter-1/SYS-DAUGHTER-1.md,"STAND-IN, Systems'","The director asked for an open threat, no number",no
+The dead,dead.d_attack,new,One night attack: machines,3,machines,sys-daughter-1/SYS-DAUGHTER-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.d_metal,new,"A daughter's stock of metal, once",40,metal,sys-daughter-1/SYS-DAUGHTER-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.scav_metal,new,A roaming pair carries,2,metal,sys-daughter-1/SYS-DAUGHTER-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.safe_min,new,Loot is safe after a fight for at least,5,minutes,sys-daughter-1/SYS-DAUGHTER-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
+The dead,dead.d_makes,new,"What each of the eight daughters makes, and how much",,,sys-daughter-1/SYS-DAUGHTER-1.md,MISSING,Asked in SYS-DAUGHTER-1,no
+Ice,ice.edge_cm,new,Pond ice at the shore,6,cm,sys-env-1/SYS-ENV-1.md,"STAND-IN, Systems'",From the page,playground
+Ice,ice.middle_cm,new,Pond ice in the middle,30,cm,sys-env-1/SYS-ENV-1.md,"STAND-IN, Systems'",From the page,playground
+Ice,ice.river_cm,new,River ice,15,cm,sys-env-1/SYS-ENV-1.md,"STAND-IN, Systems'",From the page,playground
+Ice,ice.man_empty,new,"He weighs on the ice, pack empty",80,kg,sys-env-1/SYS-ENV-1.md,"STAND-IN, Systems'",From the page,playground
+Ice,ice.man_full,new,... and more with a full pack,100,kg,sys-env-1/SYS-ENV-1.md,"STAND-IN, Systems'",From the page,playground
+Ice,ice.small_machine,new,A small machine weighs,60,kg,sys-env-1/SYS-ENV-1.md,"STAND-IN, Systems'",From the page,playground
+Ice,ice.charger,new,The charger weighs,2000,kg,sys-env-1/SYS-ENV-1.md,"STAND-IN, Systems'",From the page,playground
+Ice,ice.patch_m,new,Weight adds up over,8,m,sys-env-1/SYS-ENV-1.md,DECIDED,"Replaces 2 m, DECISIONS (24 Dec, card sys-env-1-ice)",playground

@@ -1,9 +1,12 @@
 ---
 name: two-sides-war
-description: 12-08/09 idea, not decided — the machines are two sides still at war (Faith knights vs War army machines); pictures and the director's taste
+description: SUPERSEDED 12-19 (see story-v5-rebel-crash) - 12-08/09 idea, not decided — the machines are two sides still at war (Faith knights vs War army machines); pictures and the director's taste
 metadata:
   type: project
 ---
+
+SUPERSEDED 12-19 by [[story-v5-rebel-crash]] (no Engine, old story removed): kept only as history; do not present from it.
+
 
 Director's idea (8 Dec 2026), toned down from an ecosystem: two dead worlds whose robots still fight "because no one told them to stop". Not decided; not in ring 1.
 

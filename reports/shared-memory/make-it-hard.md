@@ -17,3 +17,5 @@ The director said on 2026-12-05 that my proposals are too easy: the enemies firs
 - The 100% rate is the optimum for a stage; everything else sits under it.
 - Tell Systems and the coders this mindset in every brief.
 - Related: [[design-frame-factorio-helldivers]], [[engine-objectives-sheet]].
+
+**12-09, the director again:** "Since we start this whole project, it never be hard enough." Asked the Lead to redo a feature brainstorm because the first list leaned easy (safety nets, cheap repair, a compass that points home). Check every proposal: does it remove a danger or add one? Default to adding. He also repeated [[always-frank]]: say when his own suggestion is bad.

@@ -1,0 +1,48 @@
+{
+ "version": "s1_v01",
+ "tris_tripo": 1961,
+ "verts": 492,
+ "tris": 968,
+ "size_m": [
+  0.137,
+  0.605,
+  0.594
+ ],
+ "atlas": {
+  "N": 128,
+  "used": 1.0,
+  "px_per_m": 214,
+  "resample": "lanczos",
+  "part_slots": {
+   "0": [
+    0,
+    0,
+    128
+   ]
+  }
+ },
+ "ps2": {
+  "baked": true,
+  "k": 16,
+  "ao_mean": 0.759,
+  "edge_cover": 0.0,
+  "palette_on": "part tiles"
+ },
+ "pivots": {
+  "PICK (grip)": [
+   0,
+   0,
+   0
+  ],
+  "PICK_Tip": [
+   -0.036,
+   -0.299,
+   0.382
+  ],
+  "PICK_Head": [
+   0.022,
+   0.041,
+   0.433
+  ]
+ }
+}

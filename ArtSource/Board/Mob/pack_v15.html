@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Heat pack v15 - from the v15g Stoker</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}.bad{color:#e8a07a}
+table{border-collapse:collapse;font-size:16px}td,th{border-bottom:1px solid #333;padding:4px 10px;text-align:left}
+</style></head><body><main>
+<h1>Heat pack v15: cut from the v15g Stoker</h1><p class="muted">PACK-V15 · 15 Dec · 5,472 tris · 6 materials · placement = pack v3</p>
+<h2>Cons first</h2><ul>
+<li class="bad">The salvage has twice the tris of v3: 3,972 against 1,821 (the v15g chest and grille are denser).</li>
+<li class="bad">6 materials: straps, rope and rag keep flat colours, off the atlas.</li>
+<li class="bad">It sticks out 1.4 cm more than v3 (21.1 cm), because the refitted back wall keeps its 2 ribs.</li>
+<li class="bad">The cut faces use one plain steel patch of the atlas: no burn or scorch on the torn edges.</li>
+<li class="bad">The lower strap anchors sit behind the rope lashings and are hard to see.</li>
+<li class="bad">The basket is still squashed to half depth to fit the cut, as in v3.</li>
+<li class="bad">The fire light is not in the FBX; Unity has to add it.</li>
+<li class="bad">The run sway is not measured or tuned again; it waits for the new run animation.</li>
+<li class="bad">The snow scene is still a stand-in.</li>
+</ul>
+<h2>Game camera, behind the player</h2>
+<p>The top of the pack sits at 47.5% of the frame height, below the centre. It covers 38-45% of the frame width, inside the player's own outline.</p>
+<figure><img src="pack_v15/game_cold.jpg" loading="lazy"><figcaption>cold</figcaption></figure>
+<figure><img src="pack_v15/game_hot.jpg" loading="lazy"><figcaption>hot</figcaption></figure>
+<figure><img src="pack_v15/game_zoom.jpg" loading="lazy"><figcaption>same frames, cropped: cold vs hot</figcaption></figure>
+<h2>Side and back</h2>
+<figure><img src="pack_v15/side.jpg" loading="lazy"><figcaption>side, cold vs hot</figcaption></figure>
+<figure><img src="pack_v15/back.jpg" loading="lazy"><figcaption>back, cold vs hot</figcaption></figure>
+<figure><img src="pack_v15/back34.jpg" loading="lazy"><figcaption>back 3/4, cold vs hot</figcaption></figure>
+<h2>Cut edges</h2>
+<p>Torn at the neck, the waist and both arm sockets. Every cut is a closed, jagged face; the chest is one closed shell with 0 open edges. The robot's own back wall is refitted onto the cut.</p>
+<figure><img src="pack_v15/cuts.jpg" loading="lazy"><figcaption>top and arm cut, waist cut from below</figcaption></figure>
+<h2>Strap anchors</h2>
+<figure><img src="pack_v15/anchors.jpg" loading="lazy"><figcaption>top anchor plates on the board; the lower ones sit behind the lashings</figcaption></figure>
+<h2>Numbers</h2>
+<table><tr><th></th><th>v3</th><th>v15</th></tr>
+<tr><td>Bone</td><td>Chest</td><td>Chest</td></tr>
+<tr><td>Top above the shoulder joint</td><td>7.3 cm</td><td>7.3 cm</td></tr>
+<tr><td>Width / height / out from coat</td><td>32.5 / 38.5 / 19.7 cm</td><td>32.7 / 38.5 / 21.1 cm</td></tr>
+<tr><td>Board points with air &gt; 5 mm</td><td>0 / 148</td><td>0 / 148</td></tr>
+<tr><td>Hood, lowest of 9 poses</td><td>0.3 cm</td><td>1.7 cm</td></tr>
+<tr><td>Salvage tris</td><td>1,821</td><td>3,972</td></tr>
+</table>
+<p class="muted">Hood clearance v15 (cm): rest 3.8, up 3.4, down 4.2, turn L 2.1, turn R 2.1, up+L 1.8, up+R 1.7, tilt L 5.4, tilt R 2.2.</p>
+<p class="muted">Heat: the same formula and glow map as the mob (2.0·h^1.6 ring, 6·h^1.3 embers, 2.5·h light), so one heat value can drive both.</p>
+</main></body></html>

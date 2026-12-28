@@ -24,3 +24,5 @@ Director, 2026-12-03: "this game main pov should be 3rd person.. I think people 
 - The HUD follows the gun: full factory HUD with the gun away.
 - The rev lock and rev gauge follow the gun. Ignite from Third glides to the REV view and returns.
 - Briefed in office brief 12.
+
+**12-09, the director (with two Helldivers 2 captures):** walking normally the camera shows the WHOLE character; only when aiming down the scope does it zoom in to about half the body. Job CAM-1 in the ring 1 briefs (knob tuning; the aim camera already exists).

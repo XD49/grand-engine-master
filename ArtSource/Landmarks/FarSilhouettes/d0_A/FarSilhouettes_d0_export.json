@@ -1,0 +1,83 @@
+{
+ "HullWreckA": {
+  "fbx": "HullWreckA_d0.fbx",
+  "objects": [
+   "HullWreckA",
+   "HullWreckA_Body"
+  ],
+  "tris": 108,
+  "size_m": [
+   3.84,
+   7.92,
+   3.65
+  ],
+  "bbox_min": [
+   -1.92,
+   -4.35,
+   -1.06
+  ],
+  "bbox_max": [
+   1.92,
+   3.57,
+   2.59
+  ],
+  "per_part_tris": {
+   "HullWreckA_Body": 108
+  }
+ },
+ "PylonA": {
+  "fbx": "PylonA_d0.fbx",
+  "objects": [
+   "PylonA",
+   "PylonA_Body"
+  ],
+  "tris": 564,
+  "size_m": [
+   6.0,
+   6.54,
+   14.14
+  ],
+  "bbox_min": [
+   -2.11,
+   -4.81,
+   -0.69
+  ],
+  "bbox_max": [
+   3.89,
+   1.72,
+   13.45
+  ],
+  "per_part_tris": {
+   "PylonA_Body": 564
+  }
+ },
+ "WallStubA": {
+  "fbx": "WallStubA_d0.fbx",
+  "objects": [
+   "WallStubA",
+   "WallStubA_Body"
+  ],
+  "tris": 120,
+  "size_m": [
+   5.12,
+   2.11,
+   4.06
+  ],
+  "bbox_min": [
+   -2.5,
+   -0.3,
+   -0.26
+  ],
+  "bbox_max": [
+   2.62,
+   1.81,
+   3.8
+  ],
+  "per_part_tris": {
+   "WallStubA_Body": 120
+  }
+ },
+ "pivot": "each piece: foot centre on the ground, z=0 (the hull's nose goes below z=0 on purpose)",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "hand-built, tools/art/art_fire_sticks.py, no Tripo"
+}

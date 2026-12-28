@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stoker look v02 — three looks, three scenes (MOB-LOOK-2)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{background:#1b1c1f;color:#ddd;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;margin:0;padding:18px 22px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 6px;border-top:1px solid #333;padding-top:16px}
+p,li{max-width:1100px}img{width:100%;display:block;border-radius:4px;margin:6px 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:#24262a;border-radius:6px;padding:10px 12px}
+.card h3{margin:2px 0 6px;font-size:16px}.muted{color:#999}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #3a3c41;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#2a2c31}.r1{color:#f0b37a;font-weight:600}
+</style></head><body>
+<h1>Stoker look v02: friendly, diesel punk, tragic</h1>
+<p class="muted">MOB-LOOK-2 · Art · 2026-12-15 · Eevee stills, our washed-out grade, the firebox is the only warm colour. Same camera, light and fog for every look in each scene.</p>
+
+<h2>The three looks (turnaround: front, 3/4, side, back)</h2>
+<div class="g3">
+<div class="card"><h3>1 · Friendly</h3><img src="friendly_turn.jpg"><p>House helpers: little stove-keepers made to tend the hearth in every home. The homes are gone, and they still keep a fire because that is all they know.</p></div>
+<div class="card"><h3>2 · Diesel punk</h3><img src="diesel_turn.jpg"><p>Army camp units, built to keep soldiers' fires and kettles going at the front. The army froze; the units carry on with their last order: keep the fire lit.</p></div>
+<div class="card"><h3>3 · Tragic</h3><img src="tragic_turn.jpg"><p>Made in the shape of the children of the old faith, each given an ember from the great fire to keep until the Engine wakes. Each ember that goes out is one of them, gone for good.</p></div>
+</div>
+
+<h2>Scene A: alone at the fog edge at dusk, watching your fire (7.5 m)</h2>
+<img src="scene_edge.jpg">
+<h2>Scene B: the group of three round their own tiny fire at night</h2>
+<img src="scene_night.jpg">
+<h2>Scene C: one frozen dead on a trail, firebox dark, drift against it</h2>
+<img src="scene_frozen.jpg">
+
+<h2>Walk, 4 frames each (rigid parts, legs pivot at the hip, no skinning)</h2>
+<p class="muted">Friendly = wobble (rolls side to side). Diesel = clank (stiff long stride, drops on each foot strike). Tragic = stoop (bent forward, short careful steps).</p>
+<img src="friendly_walk_strip.jpg"><img src="diesel_walk_strip.jpg"><img src="tragic_walk_strip.jpg">
+
+<h2>Fog read: all three at 25 m and 38 m</h2>
+<div class="g3" style="grid-template-columns:1fr 1fr">
+<div><img src="fog_25m.jpg"><img src="fog_25m_zoom.jpg"><p class="muted">25 m, zoom of the centre. Left to right: friendly, diesel, tragic.</p></div>
+<div><img src="fog_38m.jpg"><img src="fog_38m_zoom.jpg"><p class="muted">38 m, zoom of the centre.</p></div>
+</div>
+
+<h2>Frank ranking</h2>
+<table>
+<tr><th></th><th>Feeling</th><th>Fog read</th><th>Build cost (cheapest first)</th></tr>
+<tr><th>1st</th><td class="r1">Tragic: the mask and the ember heart make the night circle look like children keeping watch; the frozen one is the saddest picture on the board.</td><td class="r1">Friendly: round, light enamel, the biggest mass, reads first.</td><td class="r1">Diesel: boxes and pipes, clean rigid cuts, no cloth.</td></tr>
+<tr><th>2nd</th><td>Friendly: warm and easy to like, but it tips toward cute.</td><td>Diesel: box on stilts, a clear robot shape.</td><td>Friendly: one body and stubby legs; the knitted scarf and mittens are cloth to hand-bake.</td></tr>
+<tr><th>3rd</th><td>Diesel: reads as equipment; you feel nothing when it dies.</td><td>Tragic: the thinnest, though the bigger barrel chest now reads at 38 m, unlike v01.</td><td>Tragic: the hood, the cloak and torn wraps are the hardest; the thin limbs and mask need care.</td></tr>
+</table>
+
+<h2>Cons and limits (read before choosing)</h2>
+<ul>
+<li>Friendly: the goggle eyes on a pill-shaped body sit close to a well-known cartoon henchman. If we pick it, the face must be redesigned so it can't be mistaken.</li>
+<li>Tragic: the bent chimney pipe on the back reads as a staff or pole from behind. The ring is gone and nothing reads as an antenna from the front.</li>
+<li>Diesel: the head box keeps a short antenna; swap it for a second stack if it goes further.</li>
+<li>All three are first-pass Tripo models: 4–7k faces, one mesh each, 2048 textures. Game versions need the faces cut down, our 128 px-style textures, and proper part splits.</li>
+<li>The legs are cut by a single height line, so seams show in the sitting and frozen poses. Arms are not posed. This is a look test, not animation.</li>
+<li>No painted concepts. The Tripo CLI (API) wallet is at 0, and the Studio tools here have no text-to-image. I did not sign up for anything.</li>
+<li>Tripo spend (Studio wallet): 3 text-to-model generations, one per look, HD v3.1 with PBR. About 75 credits at the earlier rate; I can't verify this because there is no balance tool. No second generation was needed.</li>
+</ul>
+
+<h2>Files</h2>
+<p class="muted">Models: ArtSource/Characters/Stoker/tripo_v02/{friendly,diesel,tragic}/ (FBX + textures). Scripts: tools/art/stoker_look_v02/ (stoker2.py scenes, post.py grade + fog, compose.py sheets, runall.sh). v01 board: ArtSource/Board/Mob/stoker_look_v01/.</p>
+</body></html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minecraft terrain study</title>
+<meta name="claude:search" content="A visual study of how Minecraft generates its terrain from a seed: layered noise, the three shape maps, splines, 3D density, biomes and chunks. Live canvases let you change the seed and sliders to see each step. It ends with a bowl-shaped map demo for a snow survival game and a keep, change, skip table. Also called a procedural world generation explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column of numbered steps; each step = short claim, one live picture, one "for us" line. */
+:root{
+  --bg:#eef1f3; --ink:#1c2429; --muted:#5a676f; --line:#cbd3d8; --card:#ffffff;
+  --panel:#141b20; --panel-ink:#c9d3d8; --ember:#d9601f; --ice:#3f86a3;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#10161a; --ink:#dfe6ea; --muted:#93a1a9; --line:#2b363d; --card:#182026; --panel:#0b1013; --panel-ink:#c9d3d8; --ember:#f0783a; --ice:#7fb4c9; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --bg:#10161a; --ink:#dfe6ea; --muted:#93a1a9; --line:#2b363d; --card:#182026; --panel:#0b1013; --panel-ink:#c9d3d8; --ember:#f0783a; --ice:#7fb4c9; color-scheme:dark; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+main{max-width:860px;margin:0 auto;padding:28px 18px 64px;display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--display);font-weight:600;font-size:44px;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:.2px}
+h2{font-family:var(--display);font-weight:600;font-size:28px;line-height:1.1;margin:0;text-wrap:balance}
+h3{font-size:15px;margin:0;font-weight:600}
+p{margin:0;max-width:66ch}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-width:66ch}
+.lede{font-size:18px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.step{font-family:var(--mono);font-size:12px;color:var(--ember);letter-spacing:.08em;text-transform:uppercase}
+.forus{border-left:3px solid var(--ember);padding:6px 0 6px 12px;font-size:15px}
+.forus b{color:var(--ember);font-weight:600}
+.panel{background:var(--panel);color:var(--panel-ink);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.panel canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border-radius:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.tile{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:11px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-family:var(--mono);font-size:12px}
+.ctl label{display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--ember);width:130px}
+button{font:500 12px var(--mono);background:transparent;color:var(--panel-ink);border:1px solid #47545c;border-radius:3px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--ember);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.cap{font-size:13px;color:var(--muted)}
+.panel .cap{color:#8e9ba3}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.keep{color:var(--ice)} .change{color:var(--ember)} .skip{color:var(--muted)}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.pipe div{border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-size:13px}
+.pipe b{display:block;font-family:var(--mono);font-size:11px;color:var(--ember);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-family:var(--mono);font-size:11px}
+.legend span{display:flex;gap:5px;align-items:center}
+.legend i{width:11px;height:11px;border-radius:2px;display:inline-block}
+a{color:var(--ice)}
+footer{font-size:13px;color:var(--muted)}
+@media (max-width:480px){h1{font-size:34px}h2{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+
+<header style="display:flex;flex-direction:column;gap:10px">
+  <span class="step">Study for the starter terrain · 14 Dec</span>
+  <h1>How Minecraft makes its land, and what we take from it</h1>
+  <p class="lede">Minecraft stores no map. It stores one number, the seed, and a recipe. The same seed always gives the same world, and the world is only worked out near the player.</p>
+</header>
+
+<section class="card">
+  <h2>The recipe in one row</h2>
+  <div class="pipe">
+    <div><b>1 Seed</b>One number starts every random choice.</div>
+    <div><b>2 Noise</b>Smooth random maps, stacked in layers.</div>
+    <div><b>3 Shape</b>Three maps decide height and roughness.</div>
+    <div><b>4 Curves</b>Hand-drawn curves turn smooth hills into cliffs.</div>
+    <div><b>5 Climate</b>Two more maps pick the biome.</div>
+    <div><b>6 Dressing</b>Surface, trees, ores, then buildings.</div>
+  </div>
+  <p class="cap">Steps 2 to 4 are the part we need now. Steps 5 and 6 come later, with locations and items.</p>
+</section>
+
+<section class="card">
+  <span class="step">Step 2 · Noise</span>
+  <h2>Land starts as smooth random waves, stacked</h2>
+  <p>One wave gives soft hills. Adding smaller, faster waves on top gives detail. Each added layer is called an octave.</p>
+  <div class="panel">
+    <canvas id="c1" width="800" height="200" role="img" aria-label="A ground line drawn from layered noise. More layers add finer bumps."></canvas>
+    <div class="ctl">
+      <label for="oct">Layers <input id="oct" type="range" min="1" max="6" value="1"> <span id="octv">1</span></label>
+      <button id="seed1" type="button">New seed</button>
+    </div>
+  </div>
+  <p class="forus"><b>For us:</b> same method. It is cheap, and it is the base of every terrain tool.</p>
+</section>
+
+<section class="card">
+  <span class="step">Step 3 · Shape</span>
+  <h2>Three maps decide the shape of the world</h2>
+  <ul>
+    <li><b>Continentalness:</b> how far inland a spot is. It sets the base height, from sea to high inland.</li>
+    <li><b>Erosion:</b> how worn down the land is. High means flat, low means rugged.</li>
+    <li><b>Peaks and valleys:</b> folds the land into ridges, with rivers in the folds.</li>
+  </ul>
+  <div class="panel">
+    <div class="row">
+      <div class="tile"><canvas id="m1" width="150" height="150"></canvas>inland</div>
+      <div class="tile"><canvas id="m2" width="150" height="150"></canvas>erosion</div>
+      <div class="tile"><canvas id="m3" width="150" height="150"></canvas>peaks + valleys</div>
+      <div class="tile"><canvas id="m4" width="150" height="150"></canvas>result: height</div>
+    </div>
+    <div class="ctl"><button id="seed2" type="button">New seed</button><span class="cap">Light is high. Blue is water. The fourth map is built only from the first three.</span></div>
+  </div>
+  <p class="forus"><b>For us:</b> keep erosion and peaks. Replace the inland map with "distance from the start", so the land climbs outward. See the last demo.</p>
+</section>
+
+<section class="card">
+  <span class="step">Step 4 · Curves</span>
+  <h2>Hand-drawn curves put cliffs into smooth noise</h2>
+  <p>Noise alone can only make rolling hills. So each map value passes through a curve a designer drew. A steep part of the curve becomes a cliff. A flat part becomes a plain or a plateau.</p>
+  <div class="panel">
+    <canvas id="c3" width="800" height="230" role="img" aria-label="The same noise shown as a ground profile, with and without the designer's curve. With the curve there are flat plains, a cliff and a plateau."></canvas>
+    <div class="ctl">
+      <label for="spl"><input id="spl" type="checkbox" checked> Use the designer's curve</label>
+      <button id="seed3" type="button">New seed</button>
+      <span class="cap">Small box: the curve. Across = noise value, up = height.</span>
+    </div>
+  </div>
+  <p class="forus"><b>For us:</b> this is the most useful idea in the study. The curve is where you, as director, shape the land: how wide the flat start is, where the first wall of cliffs stands, how high the rim goes.</p>
+</section>
+
+<section class="card">
+  <span class="step">Step 4b · Solid or air</span>
+  <h2>Minecraft decides every block in 3D</h2>
+  <p>The game does not store "height at this spot". For every block it asks one question: solid or air. That is how it gets overhangs, floating rock and huge caves.</p>
+  <figure style="margin:0">
+    <svg viewBox="0 0 800 170" role="img" aria-label="Side cut. Left: a height surface has one ground level per spot. Right: a solid-or-air test per block allows overhangs and caves." style="max-width:100%;height:auto;color:var(--ink)">
+      <g font-family="IBM Plex Mono,monospace" font-size="12" fill="currentColor">
+        <text x="20" y="18">Height surface (ours)</text>
+        <path d="M20 150 L20 110 C80 90 120 120 180 80 C240 50 300 70 360 100 L360 150 Z" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="1.5"/>
+        <text x="20" y="166" opacity=".7">one ground level per spot · fast · can dig</text>
+        <text x="440" y="18">Solid or air per block (Minecraft)</text>
+        <path d="M440 150 L440 105 C480 95 500 70 540 62 C600 50 640 58 650 80 C640 96 600 92 590 104 C620 112 700 96 780 108 L780 150 Z" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="1.5"/>
+        <ellipse cx="520" cy="124" rx="34" ry="11" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/>
+        <text x="560" y="128" font-size="11">cave</text>
+        <text x="656" y="76" font-size="11">overhang</text>
+        <text x="440" y="166" opacity=".7">any shape · much heavier · needs a block world</text>
+      </g>
+    </svg>
+  </figure>
+  <p class="forus"><b>For us:</b> skip it. We already chose a height surface with digging and a snow layer on top. Caves and overhangs can be hand-made places set into the land later.</p>
+</section>
+
+<section class="card">
+  <span class="step">Step 5 · Climate</span>
+  <h2>Two more maps pick the biome</h2>
+  <p>A temperature map and a humidity map run across the world. Each biome has a preferred set of values. Every spot gets the biome whose values are closest to its own.</p>
+  <div class="panel">
+    <canvas id="c4" width="800" height="200" role="img" aria-label="A map coloured by biome, chosen from a temperature map and a humidity map."></canvas>
+    <div class="legend" id="leg"></div>
+    <div class="ctl"><button id="seed4" type="button">New seed</button><span class="cap">Example biomes for a frozen world, not a proposal.</span></div>
+  </div>
+  <p class="forus"><b>For us:</b> keep the method, change the maps. Our temperature comes from height. A second map, such as wetness or tree cover, gives each side of the bowl its own character.</p>
+</section>
+
+<section class="card">
+  <span class="step">Step 6 · Dressing, and chunks</span>
+  <h2>Then it dresses the land, one piece at a time</h2>
+  <ul>
+    <li><b>Surface:</b> rules lay grass, sand or snow by biome and slope.</li>
+    <li><b>Features:</b> trees, ores, boulders and lakes are scattered by rules.</li>
+    <li><b>Structures:</b> villages and ruins are pre-built pieces. Rules decide where they may stand.</li>
+    <li><b>Chunks:</b> the world is cut into squares of 16 by 16 blocks. Only squares near the player are worked out. That is why the world can be endless.</li>
+  </ul>
+  <p class="forus"><b>For us:</b> structures are exactly our agreed rule: the ground comes from the seed, and places are hand-made and set down by rules. Chunks plus a moving zero point are what let the map grow past 5 km.</p>
+</section>
+
+<section class="card">
+  <span class="step">Our version · try it</span>
+  <h2>A bowl: start low in the middle, the land climbs every way</h2>
+  <p>This uses the same recipe with one change. The "inland" map is replaced by distance from the start, passed through a curve. Erosion makes some sides gentle and others steep. Peaks and valleys add ridges and the rivers that run down to the middle.</p>
+  <div class="panel">
+    <div class="row">
+      <div class="tile"><canvas id="bowl" width="260" height="260" role="img" aria-label="Top view of a bowl-shaped map. The centre is flat with a pond and rivers; the land rises to mountains at the rim."></canvas>top view · dot = start</div>
+      <div class="tile" style="flex:1;min-width:260px"><canvas id="cut" width="480" height="260" role="img" aria-label="Side cut through the start, west to east. Flat in the middle, rising to the rim."></canvas>side cut through the start, west to east</div>
+    </div>
+    <div class="ctl">
+      <label for="flat">Flat start <input id="flat" type="range" min="5" max="45" value="18"></label>
+      <label for="steep">Climb <input id="steep" type="range" min="3" max="14" value="8"></label>
+      <label for="rug">Ruggedness <input id="rug" type="range" min="0" max="10" value="6"></label>
+      <button id="seed5" type="button">New seed</button>
+    </div>
+    <p class="cap">A sketch of the idea, not our terrain. Blue is ice or water. Higher land is colder: about 6.5 degrees per 1000 m in the real world.</p>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Keep, change, skip</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Minecraft idea</th><th>Verdict</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>World from a seed, made near the player only</td><td><span class="pill keep">Keep</span></td><td>Gives a big sandbox map and a new world each game.</td></tr>
+      <tr><td>Layered noise</td><td><span class="pill keep">Keep</span></td><td>Standard, cheap, well understood.</td></tr>
+      <tr><td>Erosion and peaks-and-valleys maps</td><td><span class="pill keep">Keep</span></td><td>They give flat and rugged regions, ridges and river lines.</td></tr>
+      <tr><td>Designer curves over the noise</td><td><span class="pill keep">Keep</span></td><td>Natural cliffs and plateaus, and your hand on the shape.</td></tr>
+      <tr><td>Inland map sets base height</td><td><span class="pill change">Change</span></td><td>Ours is distance from the start, so the bowl is guaranteed.</td></tr>
+      <tr><td>Temperature map picks biomes</td><td><span class="pill change">Change</span></td><td>Our temperature follows height, to match the cold rule.</td></tr>
+      <tr><td>Pre-built structures placed by rules</td><td><span class="pill keep">Keep</span></td><td>Already agreed: hand-made places on seed-made ground.</td></tr>
+      <tr><td>Solid-or-air test for every block</td><td><span class="pill skip">Skip</span></td><td>Heavy, and we are not a block world. Height surface plus digging.</td></tr>
+      <tr><td>Noise caves and underground water</td><td><span class="pill skip">Skip</span></td><td>No underground game planned. Caves can be hand-made places.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Where Minecraft's way would hurt us</h2>
+  <ul>
+    <li><b>Its rivers are fake.</b> They are folds in a map, not water running downhill. In a bowl, players will notice a river that does not flow to the pond. We should trace ours downhill.</li>
+    <li><b>Its start is random.</b> A player can begin in a bad spot. We want the same safe flat start every time, so the centre must be fixed by rule, not by luck.</li>
+    <li><b>Its difficulty is flat.</b> Danger in Minecraft does not grow with distance. Ours must, so height and cold have to be tied to distance on purpose.</li>
+    <li><b>Seed worlds can be dull.</b> Noise alone repeats itself. The hand-made places and a few rules per side of the bowl are what make it worth walking.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Questions for you</h2>
+  <ul>
+    <li>A new seed each game, or one fixed world that we polish by hand first?</li>
+    <li>How wide is the flat start before the first climb: 100 m, 200 m, more?</li>
+    <li>Is the first wall of cliffs passable on foot, or does it need the heat upgrade?</li>
+  </ul>
+</section>
+
+<footer>
+  Sources: <a href="https://minecraft.wiki/w/Terrain">Minecraft Wiki, Terrain</a> ·
+  <a href="https://minecraft.wiki/w/Tutorial%3ACustom_world_generation">Minecraft Wiki, Custom world generation</a> ·
+  <a href="https://dawnosaur.substack.com/p/how-minecraft-generates-worlds-you">How Minecraft generates worlds you want to explore</a> ·
+  <a href="https://misode.github.io/deepslate/examples/multinoise/">Deepslate, multi-noise example</a>.
+  These are community sources, not Mojang's own papers. The demos are my own simplified sketches of each idea.
+</footer>
+</main>
+
+<script>
+(function(){
+  function h(ix,iy,s){var n=Math.imul(ix,374761393)^Math.imul(iy,668265263)^Math.imul(s,1442695041);n=Math.imul(n^(n>>>13),1274126177);n^=n>>>16;return (n>>>0)/2147483648-1;}
+  function vn(x,y,s){var ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+    var a=h(ix,iy,s),b=h(ix+1,iy,s),c=h(ix,iy+1,s),d=h(ix+1,iy+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+  function fbm(x,y,s,o){var t=0,a=1,f=1,m=0;for(var i=0;i<o;i++){t+=vn(x*f,y*f,s+i*17)*a;m+=a;a*=.5;f*=2;}return t/m;}
+  function $(i){return document.getElementById(i);}
+  function rnd(){return Math.floor(Math.random()*1e6);}
+  function clamp(v,a,b){return v<a?a:v>b?b:v;}
+  var INK='#c9d3d8',EMBER='#f0783a',ICE='#7fb4c9';
+
+  // 1 octaves
+  var s1=7;
+  function d1(){var c=$('c1'),g=c.getContext('2d'),w=c.width,H=c.height,o=+$('oct').value;$('octv').textContent=o;
+    g.clearRect(0,0,w,H);g.beginPath();g.moveTo(0,H);
+    for(var x=0;x<=w;x++){var y=H*.55-fbm(x/160,0,s1,o)*H*.42;g.lineTo(x,y);}
+    g.lineTo(w,H);g.closePath();g.fillStyle='#2a353c';g.fill();g.strokeStyle=INK;g.lineWidth=1.5;g.stroke();}
+  $('oct').addEventListener('input',d1);$('seed1').addEventListener('click',function(){s1=rnd();d1();});
+
+  // 2 three maps
+  var s2=11;
+  function grey(c,fn){var g=c.getContext('2d'),w=c.width,im=g.createImageData(w,w),p=im.data;
+    for(var y=0;y<w;y++)for(var x=0;x<w;x++){var col=fn(x/w,y/w),i=(y*w+x)*4;p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2];p[i+3]=255;}g.putImageData(im,0,0);}
+  function cont(x,y){return fbm(x*2.2,y*2.2,s2,3);}
+  function ero(x,y){return fbm(x*1.6+9,y*1.6,s2+5,2)*.5+.5;}
+  function pv(x,y){return 1-2*Math.abs(fbm(x*5,y*5,s2+9,3));}
+  function d2(){
+    grey($('m1'),function(x,y){var v=clamp(cont(x,y)*.9+.5,0,1)*255;return[v,v,v];});
+    grey($('m2'),function(x,y){var v=clamp(ero(x,y),0,1)*255;return[v,v,v];});
+    grey($('m3'),function(x,y){var v=clamp(pv(x,y)*.5+.5,0,1)*255;return[v,v,v];});
+    grey($('m4'),function(x,y){var c=cont(x,y),e=clamp(ero(x,y),0,1),p=pv(x,y);
+      var hh=c*1.1+Math.max(0,c+.05)*(1-e)*p*1.1;
+      if(hh<-.08)return[46,84,104];if(hh<0)return[84,134,156];
+      var v=clamp(70+hh*260,70,245);return[v,v+4,v+7];});}
+  $('seed2').addEventListener('click',function(){s2=rnd();d2();});
+
+  // 3 spline
+  var s3=3,K=[[-1,-.35],[-.35,-.05],[-.1,.06],[.22,.1],[.34,.5],[.6,.56],[1,.72]];
+  function sp(n){for(var i=1;i<K.length;i++)if(n<=K[i][0]){var a=K[i-1],b=K[i],t=(n-a[0])/(b[0]-a[0]);t=t*t*(3-2*t);return a[1]+(b[1]-a[1])*t;}return K[K.length-1][1];}
+  function d3(){var c=$('c3'),g=c.getContext('2d'),w=c.width,H=c.height,on=$('spl').checked,base=H*.72;
+    g.clearRect(0,0,w,H);g.fillStyle='#1d3a48';g.fillRect(0,base,w,H-base);
+    g.beginPath();g.moveTo(0,H);
+    for(var x=0;x<=w;x++){var n=clamp(fbm(x/230,0,s3,2)*1.9,-1,1),hh=on?sp(n):n*.5;g.lineTo(x,base-hh*H*.8);}
+    g.lineTo(w,H);g.closePath();g.fillStyle='#2a353c';g.fill();g.strokeStyle=INK;g.lineWidth=1.5;g.stroke();
+    g.fillStyle='#8e9ba3';g.font='11px IBM Plex Mono,monospace';g.fillText('water level',8,base+14);
+    var bx=w-150,by=12,bw=138,bh=92;g.fillStyle='#0b1013';g.fillRect(bx,by,bw,bh);g.strokeStyle='#47545c';g.lineWidth=1;g.strokeRect(bx+.5,by+.5,bw,bh);
+    g.beginPath();for(var i=0;i<=bw;i++){var nn=i/bw*2-1,v=on?sp(nn):nn*.5,yy=by+bh*.62-v*bh*.7;i?g.lineTo(bx+i,yy):g.moveTo(bx+i,yy);}
+    g.strokeStyle=EMBER;g.lineWidth=2;g.stroke();}
+  $('spl').addEventListener('change',d3);$('seed3').addEventListener('click',function(){s3=rnd();d3();});
+
+  // 4 biomes
+  var s4=21,B=[['Frozen marsh',[92,128,140]],['Snow plain',[196,206,212]],['Bare rock',[120,128,136]],
+               ['Dead forest',[98,90,82]],['Pine wood',[70,96,86]],['Ice field',[150,190,208]]];
+  function d4(){var c=$('c4'),g=c.getContext('2d'),w=c.width,H=c.height,q=4,im=g.createImageData(w,H),p=im.data;
+    for(var y=0;y<H;y+=q)for(var x=0;x<w;x+=q){var t=fbm(x/260,y/260,s4,3),m=fbm(x/200+50,y/200,s4+3,3);
+      var k=t<-.12?(m<0?5:1):t<.12?(m<-.05?2:m<.15?1:0):(m<0?3:4),col=B[k][1];
+      for(var a=0;a<q;a++)for(var b=0;b<q;b++){var i=((y+a)*w+x+b)*4;p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2];p[i+3]=255;}}
+    g.putImageData(im,0,0);}
+  $('leg').innerHTML=B.map(function(b){return '<span><i style="background:rgb('+b[1].join(',')+')"></i>'+b[0]+'</span>';}).join('');
+  $('seed4').addEventListener('click',function(){s4=rnd();d4();});
+
+  // 5 bowl
+  var s5=5;
+  function bowlH(x,y,r0,st,rg){ // x,y in -1..1
+    var r=Math.sqrt(x*x+y*y),t=Math.max(0,(r-r0)/(1-r0));
+    var e=clamp(fbm(x*1.3+3,y*1.3,s5,2)*.9+.5,0,1);
+    var base=Math.pow(t,1.5)*st*(.55+.75*(1-e));
+    var ridge=(1-2*Math.abs(fbm(x*3.2,y*3.2,s5+9,3)))*rg*t*(.25+(1-e));
+    var det=fbm(x*9,y*9,s5+30,2)*.03;
+    var hh=base+Math.max(-.02,ridge*.5)+det;
+    var riv=Math.abs(fbm(x*2.1+7,y*2.1,s5+50,2));
+    var water=(riv<.03&&hh<.42)||(t===0&&det<-.012&&r<r0*.8);
+    if(riv<.07&&hh<.42)hh-=.03*(1-riv/.07);
+    return [hh,water];}
+  function d5(){var c=$('bowl'),g=c.getContext('2d'),w=c.width,r0=+$('flat').value/100,st=+$('steep').value/10,rg=+$('rug').value/20;
+    var Hh=new Float32Array(w*w),W=new Uint8Array(w*w),x,y,i;
+    for(y=0;y<w;y++)for(x=0;x<w;x++){var o=bowlH(x/w*2.6-1.3,y/w*2.6-1.3,r0,st,rg);Hh[y*w+x]=o[0];W[y*w+x]=o[1]?1:0;}
+    var im=g.createImageData(w,w),p=im.data;
+    for(y=0;y<w;y++)for(x=0;x<w;x++){i=y*w+x;var hh=Hh[i],l=Hh[y*w+Math.max(0,x-1)],u=Hh[Math.max(0,y-1)*w+x];
+      var sh=clamp(.78+(hh-l)*7+(hh-u)*7,.35,1.15),col;
+      if(W[i])col=[110,170,192];
+      else if(hh<.12)col=[190,200,206];
+      else if(hh<.6){var k=(hh-.12)/.48;col=[190-70*k,200-70*k,206-66*k];}
+      else{var k2=clamp((hh-.6)/.4,0,1);col=[120+120*k2,130+115*k2,140+108*k2];}
+      if(!W[i]){col=[col[0]*sh,col[1]*sh,col[2]*sh];}
+      var j=i*4;p[j]=clamp(col[0],0,255);p[j+1]=clamp(col[1],0,255);p[j+2]=clamp(col[2],0,255);p[j+3]=255;}
+    g.putImageData(im,0,0);
+    g.beginPath();g.arc(w/2,w/2,4,0,6.3);g.fillStyle=EMBER;g.fill();g.strokeStyle='#0b1013';g.lineWidth=1.5;g.stroke();
+    g.setLineDash([3,3]);g.strokeStyle='rgba(240,120,58,.7)';g.beginPath();g.moveTo(0,w/2);g.lineTo(w,w/2);g.stroke();g.setLineDash([]);
+    // cut
+    var k=$('cut'),q=k.getContext('2d'),cw=k.width,ch=k.height,base=ch-34,sc=ch*.62/Math.max(1.1,st*1.3+rg);
+    q.clearRect(0,0,cw,ch);q.beginPath();q.moveTo(0,ch);
+    for(x=0;x<=cw;x++){var hv=bowlH(x/cw*2.6-1.3,0,r0,st,rg)[0];q.lineTo(x,base-hv*sc);}
+    q.lineTo(cw,ch);q.closePath();q.fillStyle='#2a353c';q.fill();q.strokeStyle=INK;q.lineWidth=1.5;q.stroke();
+    q.fillStyle=EMBER;q.beginPath();q.arc(cw/2,base-bowlH(0,0,r0,st,rg)[0]*sc-5,4,0,6.3);q.fill();
+    q.font='11px IBM Plex Mono,monospace';q.fillStyle='#8e9ba3';q.textAlign='center';
+    q.fillText('start: mild',cw/2,ch-10);q.fillText('colder',40,ch-10);q.fillText('colder',cw-40,ch-10);
+    q.textAlign='left';q.fillText('higher = colder, windier, harder',8,14);}
+  ['flat','steep','rug'].forEach(function(id){$(id).addEventListener('input',d5);});
+  $('seed5').addEventListener('click',function(){s5=rnd();d5();});
+
+  d1();d2();d3();d4();d5();
+})();
+</script>
+</body>
+</html>

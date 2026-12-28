@@ -1,0 +1,914 @@
+[
+ {
+  "seed": 1,
+  "spot": 308670,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   2465.7,
+   3681.4
+  ],
+  "into_the_hill": [
+   0.855,
+   -0.519
+  ],
+  "walk_min": 2.6,
+  "straight_m": 290,
+  "storm_m": 2162,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 4.8,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 19.5,
+  "passing_spots": 1
+ },
+ {
+  "seed": 2,
+  "spot": 170222,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   4563.7,
+   1936.3
+  ],
+  "into_the_hill": [
+   -0.974,
+   0.227
+  ],
+  "walk_min": 3.4,
+  "straight_m": 308,
+  "storm_m": 1750,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 4.6,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 8.5,
+  "passing_spots": 7
+ },
+ {
+  "seed": 3,
+  "spot": 179942,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   4348.0,
+   2308.8
+  ],
+  "into_the_hill": [
+   0.954,
+   -0.3
+  ],
+  "walk_min": 2.3,
+  "straight_m": 256,
+  "storm_m": 2117,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 1.3,
+  "rise_behind_m": 1.1,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 19.3,
+  "passing_spots": 16
+ },
+ {
+  "seed": 4,
+  "spot": 300872,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   5622.5,
+   3887.3
+  ],
+  "into_the_hill": [
+   -0.726,
+   0.688
+  ],
+  "walk_min": 3.0,
+  "straight_m": 299,
+  "storm_m": 2250,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 1.1,
+  "rise_behind_m": 0.4,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 6.3,
+  "passing_spots": 1
+ },
+ {
+  "seed": 5,
+  "spot": 429422,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   2250.0,
+   5416.7
+  ],
+  "into_the_hill": [
+   0.462,
+   0.887
+  ],
+  "walk_min": 3.6,
+  "straight_m": 345,
+  "storm_m": 1587,
+  "mast_side": "R",
+  "mast_beside_m": 16.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 2.7,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 17.6,
+  "passing_spots": 3
+ },
+ {
+  "seed": 6,
+  "spot": 439296,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   2848.0,
+   5593.1
+  ],
+  "into_the_hill": [
+   -0.694,
+   0.72
+  ],
+  "walk_min": 3.1,
+  "straight_m": 318,
+  "storm_m": 2092,
+  "mast_side": "R",
+  "mast_beside_m": 16.0,
+  "mast_behind_m": 12.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 2.0,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 6.8,
+  "passing_spots": 2
+ },
+ {
+  "seed": 7,
+  "spot": 297660,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   5985.3,
+   3652.0
+  ],
+  "into_the_hill": [
+   -0.669,
+   -0.744
+  ],
+  "walk_min": 3.0,
+  "straight_m": 269,
+  "storm_m": 1697,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 16.0,
+  "hidden_m": 1.0,
+  "rise_behind_m": 3.4,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 19.0,
+  "passing_spots": 2
+ },
+ {
+  "seed": 9,
+  "spot": 187954,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   2906.9,
+   2093.1
+  ],
+  "into_the_hill": [
+   0.38,
+   -0.925
+  ],
+  "walk_min": 2.6,
+  "straight_m": 277,
+  "storm_m": 1739,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 1.8,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 18.2,
+  "passing_spots": 2
+ },
+ {
+  "seed": 10,
+  "spot": 139142,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   4426.5,
+   1485.3
+  ],
+  "into_the_hill": [
+   0.992,
+   0.13
+  ],
+  "walk_min": 3.6,
+  "straight_m": 344,
+  "storm_m": 1594,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 5.7,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 15.9,
+  "passing_spots": 3
+ },
+ {
+  "seed": 11,
+  "spot": 158634,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   3034.3,
+   2161.8
+  ],
+  "into_the_hill": [
+   -0.853,
+   0.521
+  ],
+  "walk_min": 3.5,
+  "straight_m": 332,
+  "storm_m": 1701,
+  "mast_side": "R",
+  "mast_beside_m": 12.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 4.6,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 12.6,
+  "passing_spots": 1
+ },
+ {
+  "seed": 12,
+  "spot": 183160,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   3367.6,
+   2308.8
+  ],
+  "into_the_hill": [
+   -0.681,
+   0.732
+  ],
+  "walk_min": 3.5,
+  "straight_m": 345,
+  "storm_m": 2181,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.7,
+  "rise_behind_m": 0.9,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 8.3,
+  "passing_spots": 1
+ },
+ {
+  "seed": 13,
+  "spot": 274754,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   5965.7,
+   3328.4
+  ],
+  "into_the_hill": [
+   1.0,
+   -0.031
+  ],
+  "walk_min": 3.0,
+  "straight_m": 301,
+  "storm_m": 2090,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 3.1,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 17.0,
+  "passing_spots": 3
+ },
+ {
+  "seed": 14,
+  "spot": 395106,
+  "how": "snow filled at the foot",
+  "cliff_top_xz": [
+   1504.9,
+   5004.9
+  ],
+  "into_the_hill": [
+   -0.946,
+   0.323
+  ],
+  "walk_min": 2.8,
+  "straight_m": 273,
+  "storm_m": 1501,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 0.9,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 28.3,
+  "passing_spots": 0
+ },
+ {
+  "seed": 16,
+  "spot": 521090,
+  "how": "snow filled at the foot",
+  "cliff_top_xz": [
+   4406.9,
+   6269.6
+  ],
+  "into_the_hill": [
+   -0.519,
+   0.855
+  ],
+  "walk_min": 3.2,
+  "straight_m": 326,
+  "storm_m": 1671,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 20.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 5.1,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 22.4,
+  "passing_spots": 0
+ },
+ {
+  "seed": 17,
+  "spot": 225824,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   6181.4,
+   2563.7
+  ],
+  "into_the_hill": [
+   0.124,
+   -0.992
+  ],
+  "walk_min": 2.4,
+  "straight_m": 264,
+  "storm_m": 1544,
+  "mast_side": "R",
+  "mast_beside_m": 8.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 4.5,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 19.6,
+  "passing_spots": 3
+ },
+ {
+  "seed": 18,
+  "spot": 436348,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   5779.4,
+   5544.1
+  ],
+  "into_the_hill": [
+   -0.988,
+   0.156
+  ],
+  "walk_min": 3.6,
+  "straight_m": 341,
+  "storm_m": 1534,
+  "mast_side": "R",
+  "mast_beside_m": 16.0,
+  "mast_behind_m": 12.0,
+  "hidden_m": 1.1,
+  "rise_behind_m": 5.8,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 12.9,
+  "passing_spots": 1
+ },
+ {
+  "seed": 19,
+  "spot": 261364,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   2279.4,
+   2799.0
+  ],
+  "into_the_hill": [
+   -0.989,
+   -0.145
+  ],
+  "walk_min": 3.6,
+  "straight_m": 365,
+  "storm_m": 2243,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.5,
+  "rise_behind_m": 3.1,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 17.0,
+  "passing_spots": 4
+ },
+ {
+  "seed": 20,
+  "spot": 315614,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   6181.4,
+   4053.9
+  ],
+  "into_the_hill": [
+   -0.028,
+   1.0
+  ],
+  "walk_min": 2.9,
+  "straight_m": 281,
+  "storm_m": 1721,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 5.0,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 19.0,
+  "passing_spots": 7
+ },
+ {
+  "seed": 21,
+  "spot": 160308,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   3897.1,
+   1701.0
+  ],
+  "into_the_hill": [
+   0.69,
+   -0.723
+  ],
+  "walk_min": 3.3,
+  "straight_m": 338,
+  "storm_m": 1907,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 2.4,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 19.2,
+  "passing_spots": 7
+ },
+ {
+  "seed": 22,
+  "spot": 354304,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   1877.5,
+   4250.0
+  ],
+  "into_the_hill": [
+   0.904,
+   0.427
+  ],
+  "walk_min": 3.2,
+  "straight_m": 309,
+  "storm_m": 1552,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 4.2,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 10.6,
+  "passing_spots": 3
+ },
+ {
+  "seed": 23,
+  "spot": 324958,
+  "how": "snow filled at the foot",
+  "cliff_top_xz": [
+   1779.4,
+   3602.9
+  ],
+  "into_the_hill": [
+   0.436,
+   -0.9
+  ],
+  "walk_min": 3.1,
+  "straight_m": 320,
+  "storm_m": 1791,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 4.5,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 22.0,
+  "passing_spots": 0
+ },
+ {
+  "seed": 24,
+  "spot": 348216,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   6122.5,
+   4053.9
+  ],
+  "into_the_hill": [
+   0.997,
+   0.08
+  ],
+  "walk_min": 2.4,
+  "straight_m": 272,
+  "storm_m": 2093,
+  "mast_side": "L",
+  "mast_beside_m": 8.0,
+  "mast_behind_m": 12.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 6.0,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 6.8,
+  "passing_spots": 6
+ },
+ {
+  "seed": 25,
+  "spot": 173350,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   3259.8,
+   2102.9
+  ],
+  "into_the_hill": [
+   -0.738,
+   0.675
+  ],
+  "walk_min": 2.6,
+  "straight_m": 260,
+  "storm_m": 2008,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.3,
+  "rise_behind_m": 4.4,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 13.5,
+  "passing_spots": 8
+ },
+ {
+  "seed": 26,
+  "spot": 158608,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   2681.4,
+   1887.3
+  ],
+  "into_the_hill": [
+   -0.761,
+   -0.649
+  ],
+  "walk_min": 3.3,
+  "straight_m": 309,
+  "storm_m": 1753,
+  "mast_side": "R",
+  "mast_beside_m": 14.0,
+  "mast_behind_m": 12.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 5.9,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 7.5,
+  "passing_spots": 8
+ },
+ {
+  "seed": 27,
+  "spot": 489894,
+  "how": "snow filled at the foot",
+  "cliff_top_xz": [
+   2985.3,
+   5652.0
+  ],
+  "into_the_hill": [
+   0.98,
+   -0.198
+  ],
+  "walk_min": 2.4,
+  "straight_m": 258,
+  "storm_m": 1783,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.3,
+  "rise_behind_m": 4.0,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 25.3,
+  "passing_spots": 0
+ },
+ {
+  "seed": 28,
+  "spot": 313896,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   5671.6,
+   3779.4
+  ],
+  "into_the_hill": [
+   0.837,
+   0.547
+  ],
+  "walk_min": 2.2,
+  "straight_m": 259,
+  "storm_m": 2564,
+  "mast_side": "L",
+  "mast_beside_m": 12.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 2.6,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 3.8,
+  "passing_spots": 21
+ },
+ {
+  "seed": 29,
+  "spot": 473848,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   5789.2,
+   5877.5
+  ],
+  "into_the_hill": [
+   0.999,
+   0.051
+  ],
+  "walk_min": 2.9,
+  "straight_m": 289,
+  "storm_m": 1753,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 2.8,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 12.3,
+  "passing_spots": 2
+ },
+ {
+  "seed": 30,
+  "spot": 514606,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   5338.2,
+   5897.1
+  ],
+  "into_the_hill": [
+   -0.214,
+   -0.977
+  ],
+  "walk_min": 3.6,
+  "straight_m": 338,
+  "storm_m": 1621,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 1.3,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 13.9,
+  "passing_spots": 3
+ },
+ {
+  "seed": 31,
+  "spot": 271540,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   6191.2,
+   3553.9
+  ],
+  "into_the_hill": [
+   -0.17,
+   0.985
+  ],
+  "walk_min": 3.3,
+  "straight_m": 300,
+  "storm_m": 1819,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.3,
+  "rise_behind_m": 2.7,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 9.9,
+  "passing_spots": 2
+ },
+ {
+  "seed": 32,
+  "spot": 384156,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   6446.1,
+   4446.1
+  ],
+  "into_the_hill": [
+   -0.277,
+   -0.961
+  ],
+  "walk_min": 2.8,
+  "straight_m": 267,
+  "storm_m": 1625,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 1.5,
+  "rise_behind_m": 4.0,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 11.2,
+  "passing_spots": 3
+ },
+ {
+  "seed": 33,
+  "spot": 509690,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   4730.4,
+   6338.2
+  ],
+  "into_the_hill": [
+   0.262,
+   0.965
+  ],
+  "walk_min": 3.3,
+  "straight_m": 322,
+  "storm_m": 1644,
+  "mast_side": "L",
+  "mast_beside_m": 12.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.6,
+  "rise_behind_m": 3.3,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 16.0,
+  "passing_spots": 9
+ },
+ {
+  "seed": 34,
+  "spot": 155402,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   3789.2,
+   1769.6
+  ],
+  "into_the_hill": [
+   0.998,
+   0.063
+  ],
+  "walk_min": 2.8,
+  "straight_m": 259,
+  "storm_m": 1848,
+  "mast_side": "R",
+  "mast_beside_m": 8.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.3,
+  "rise_behind_m": 4.4,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 9.5,
+  "passing_spots": 9
+ },
+ {
+  "seed": 35,
+  "spot": 496648,
+  "how": "snow filled at the foot",
+  "cliff_top_xz": [
+   4906.9,
+   5789.2
+  ],
+  "into_the_hill": [
+   -0.999,
+   0.049
+  ],
+  "walk_min": 2.5,
+  "straight_m": 267,
+  "storm_m": 1741,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 4.3,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 29.2,
+  "passing_spots": 0
+ },
+ {
+  "seed": 36,
+  "spot": 493310,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   4289.2,
+   6191.2
+  ],
+  "into_the_hill": [
+   0.1,
+   0.995
+  ],
+  "walk_min": 2.9,
+  "straight_m": 284,
+  "storm_m": 2054,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 3.4,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 2.7,
+  "passing_spots": 1
+ },
+ {
+  "seed": 37,
+  "spot": 318858,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   6338.2,
+   3887.3
+  ],
+  "into_the_hill": [
+   0.6,
+   0.8
+  ],
+  "walk_min": 2.8,
+  "straight_m": 285,
+  "storm_m": 1795,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 12.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 2.9,
+  "mast_file": "Crash_Mast_B_TS",
+  "foot_slope_deg": 14.6,
+  "passing_spots": 7
+ },
+ {
+  "seed": 38,
+  "spot": 392314,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   5936.3,
+   4779.4
+  ],
+  "into_the_hill": [
+   -0.651,
+   0.759
+  ],
+  "walk_min": 3.1,
+  "straight_m": 297,
+  "storm_m": 1509,
+  "mast_side": "L",
+  "mast_beside_m": 8.0,
+  "mast_behind_m": 14.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 5.1,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 7.3,
+  "passing_spots": 3
+ },
+ {
+  "seed": 39,
+  "spot": 391922,
+  "how": "snow filled at the foot",
+  "cliff_top_xz": [
+   2446.1,
+   4975.5
+  ],
+  "into_the_hill": [
+   0.931,
+   0.364
+  ],
+  "walk_min": 2.4,
+  "straight_m": 276,
+  "storm_m": 2312,
+  "mast_side": "L",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 20.0,
+  "hidden_m": 0.0,
+  "rise_behind_m": 5.4,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 28.9,
+  "passing_spots": 0
+ },
+ {
+  "seed": 40,
+  "spot": 249890,
+  "how": "on the land as it lies",
+  "cliff_top_xz": [
+   1848.0,
+   3250.0
+  ],
+  "into_the_hill": [
+   0.64,
+   0.768
+  ],
+  "walk_min": 2.9,
+  "straight_m": 255,
+  "storm_m": 1711,
+  "mast_side": "R",
+  "mast_beside_m": 10.0,
+  "mast_behind_m": 16.0,
+  "hidden_m": 0.5,
+  "rise_behind_m": 4.3,
+  "mast_file": "Crash_Mast_B_TS_R3",
+  "foot_slope_deg": 12.9,
+  "passing_spots": 3
+ }
+]

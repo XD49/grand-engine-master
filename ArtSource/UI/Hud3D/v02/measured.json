@@ -1,0 +1,98 @@
+{
+ "D": {
+  "area": [
+   5.99,
+   5.95
+  ],
+  "con": {
+   "red rounds|day": 4.08,
+   "countdown|day": 10.23,
+   "injectors|day": 14.81,
+   "spare magazines|day": 8.93,
+   "item count|day": 5.35,
+   "key number|day": 5.32,
+   "red rounds|bliz": 4.08,
+   "countdown|bliz": 10.24,
+   "injectors|bliz": 14.81,
+   "spare magazines|bliz": 8.93,
+   "item count|bliz": 5.35,
+   "key number|bliz": 5.32,
+   "red rounds|fire": 4.08,
+   "countdown|fire": 11.4,
+   "injectors|fire": 14.81,
+   "spare magazines|fire": 10.07,
+   "item count|fire": 6.55,
+   "key number|fire": 6.47,
+   "red rounds|dark": 4.08,
+   "countdown|dark": 10.74,
+   "injectors|dark": 13.25,
+   "spare magazines|dark": 9.82,
+   "item count|dark": 6.85,
+   "key number|dark": 6.69
+  }
+ },
+ "F": {
+  "area": [
+   6.58,
+   6.51
+  ],
+  "con": {
+   "red rounds|day": 3.93,
+   "countdown|day": 8.63,
+   "injectors|day": 12.75,
+   "spare magazines|day": 9.75,
+   "item count|day": 5.28,
+   "key number|day": 5.49,
+   "red rounds|bliz": 3.93,
+   "countdown|bliz": 8.63,
+   "injectors|bliz": 12.75,
+   "spare magazines|bliz": 9.75,
+   "item count|bliz": 5.28,
+   "key number|bliz": 5.49,
+   "red rounds|fire": 4.08,
+   "countdown|fire": 9.88,
+   "injectors|fire": 13.57,
+   "spare magazines|fire": 10.85,
+   "item count|fire": 6.48,
+   "key number|fire": 6.65,
+   "red rounds|dark": 4.18,
+   "countdown|dark": 9.71,
+   "injectors|dark": 12.62,
+   "spare magazines|dark": 10.47,
+   "item count|dark": 6.78,
+   "key number|dark": 6.87
+  }
+ },
+ "L": {
+  "area": [
+   5.63,
+   4.16
+  ],
+  "con": {
+   "red rounds|day": 3.92,
+   "countdown|day": 5.22,
+   "injectors|day": 11.74,
+   "spare magazines|day": 9.22,
+   "item count|day": 5.25,
+   "key number|day": 5.14,
+   "red rounds|bliz": 3.92,
+   "countdown|bliz": 5.29,
+   "injectors|bliz": 11.74,
+   "spare magazines|bliz": 9.02,
+   "item count|bliz": 5.22,
+   "key number|bliz": 5.1,
+   "red rounds|fire": 4.07,
+   "countdown|fire": 7.88,
+   "injectors|fire": 12.73,
+   "spare magazines|fire": 10.95,
+   "item count|fire": 6.65,
+   "key number|fire": 6.46,
+   "red rounds|dark": 4.17,
+   "countdown|dark": 8.16,
+   "injectors|dark": 11.99,
+   "spare magazines|dark": 11.68,
+   "item count|dark": 7.01,
+   "key number|dark": 6.78
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "task_id": "fbdf7843-ded3-4654-bde7-c4fa6efc4f76",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A low square brick and iron hearth block 1.6 m wide, an open grate glowing orange in the front, a heavy iron hood above it with a chimney, a big lever-like fuel needle on a quarter-circle scale on its side, iron plates for warming hands. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:41:48.454700Z",
+  "completed_at": "2026-12-09T03:42:02.557696Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

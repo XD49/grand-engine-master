@@ -1,0 +1,44 @@
+{
+ "frame": "foot_L local: origin = roll pin (on the ankle axis, 30 mm above ground), +X = robot left, -Y = forward; mm",
+ "ground_below_origin_mm": 30.0,
+ "contact_polys": [
+  {
+   "part": "foot_L",
+   "pts_mm": [
+    [
+     -90.0,
+     -142.5
+    ],
+    [
+     -90.0,
+     69.4
+    ],
+    [
+     -71.9,
+     87.5
+    ],
+    [
+     71.9,
+     87.5
+    ],
+    [
+     90.0,
+     69.4
+    ],
+    [
+     90.0,
+     -142.5
+    ],
+    [
+     60.0,
+     -172.5
+    ],
+    [
+     -60.0,
+     -172.5
+    ]
+   ]
+  }
+ ],
+ "right_foot": "mirror X"
+}

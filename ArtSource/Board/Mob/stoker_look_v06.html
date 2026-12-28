@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stoker look v06 — detail on the director's proportion (MOB-LOOK-5)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{background:#1b1c1f;color:#ddd;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;margin:0;padding:18px 22px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 6px;border-top:1px solid #333;padding-top:16px}
+p,li{max-width:1100px}img{width:100%;display:block;border-radius:4px;margin:6px 0}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.muted{color:#999}.con{color:#e8a0a0}
+table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #3a3c41;padding:6px 10px;text-align:left}th{background:#2a2c31}
+</style></head><body>
+<h1>Stoker look v06: detail on the director's own proportion</h1>
+<p class="muted">MOB-LOOK-5 · Art · 2026-12-15 · Source: his file stoker_G_director_v01.blend (untouched, md5 checked before and after). Work file: ArtSource/Characters/Stoker/G/stoker_G_director_v01_detail.blend, built by script from his file. No Tripo, no fabric, no other body options.</p>
+
+<h2>Cons first</h2>
+<ul class="con">
+<li>His socket is small: 15.2 cm across against the 28 cm pack core. The same core cannot fit both without an adapter ring on the pack (shown below).</li>
+<li>The new core is flatter than his wire dome: it stands about 2.7 cm proud of the chest, his stood about 4.5 cm. In the side view this removes up to 4 mm of his outline at the dome tip (blue in the overlay). Say if he wants the dome depth back.</li>
+<li>The vent stub breaks his side outline by up to 42 mm behind the head. Without it, the largest side bump is 14 mm (visor brow and a hose ferrule).</li>
+<li>Front outline: nothing of his removed; pins, sleeves and the vent add up to 6 mm (9 mm with the vent), 2.2 % of his area.</li>
+<li>Triangles: his 3,308, added 14,384 (core 2,572, rivets 7,104). The rivets are real spheres for this look test and should be baked to a normal map; game cost then about 7k added.</li>
+<li>No wider snow plate on the feet: it would change his front outline, so I left the feet at his size and added bolts, a toe lip and ankle cheeks only.</li>
+<li>Seams, welds, dents, scratches, soot and snow are shader-only (normal-map-able), so they read softer than real geometry.</li>
+<li>Hands are still his two-plate clamps with a knuckle pin and hooked tips; they are the weakest part.</li>
+</ul>
+
+<h2>Numbers</h2>
+<table><tr><th>Item</th><th>Value</th></tr>
+<tr><td>His socket diameter</td><td>15.2 cm (radius 7.6 cm), tilted up 5.9°, centre 56.9 cm high</td></tr>
+<tr><td>Pack core</td><td>28 cm; scale between them 0.54</td></tr>
+<tr><td>Front outline change</td><td>+3,315 mm² (2.1 %) without vent, max 6 mm; nothing removed</td></tr>
+<tr><td>Side outline change</td><td>+2,263 mm² without vent (max 14 mm), +3,548 mm² with vent (max 42 mm); 1,584 mm² removed at the core dome (max 4 mm)</td></tr>
+<tr><td>Triangles</td><td>his 3,308 + 14,384 added (core 2,572, rivets 7,104)</td></tr>
+</table>
+
+<h2>Turnaround: his plain model above, detailed copy below</h2>
+<img src="stoker_look_v06/turnaround_his_vs_detailed.jpg">
+
+<h2>Proof: my outline over his (1 px = 1 mm)</h2>
+<p class="muted">Black = his outline, orange = detailed outline, orange fill = added, blue fill = removed. Red rings mark the largest bumps.</p>
+<div class="g2"><img src="stoker_look_v06/proof_overlay_front_without_vent.jpg"><img src="stoker_look_v06/proof_overlay_side_without_vent.jpg"></div>
+<div class="g2"><img src="stoker_look_v06/proof_overlay_front_with_vent.jpg"><img src="stoker_look_v06/proof_overlay_side_with_vent.jpg"></div>
+
+<h2>Close-up: chest and head</h2>
+<img src="stoker_look_v06/closeup_chest_head.jpg">
+<p>Chest collar with 12 bolts round the socket; rivet rows along the plate seams; soot above the core; snow on the shoulders and cap. Head: cap with one slit visor in a frame, brow shelf, side rivets.</p>
+
+<h2>Smoke vent stub: without and with</h2>
+<img src="stoker_look_v06/vent_without_with.jpg">
+
+<h2>Core: five grille designs on the same fan-heater core (his socket size)</h2>
+<p>Top lit, bottom unlit. A = v03 segmented ring with louvres (lead, used on the body). B = fan guard. C = spokes. D = rings and cross. E = honeycomb. All have the fan and glowing heater disc behind.</p>
+<img src="stoker_look_v06/grille_row.jpg">
+
+<h2>Core out: empty socket, core on the snow, core on the pack</h2>
+<p>The pack bay stays the approved 28 cm; the 15 cm core sits in an adapter plate.</p>
+<img src="stoker_look_v06/core_out_on_pack.jpg">
+
+<h2>Scenes</h2>
+<img src="stoker_look_v06/scene_edge.jpg">
+<img src="stoker_look_v06/scene_night.jpg">
+<img src="stoker_look_v06/scene_frozen.jpg">
+<h2>Fog read (his left, detailed right)</h2>
+<div class="g2"><img src="stoker_look_v06/fog_25m.jpg"><img src="stoker_look_v06/fog_38m.jpg"></div>
+</body></html>

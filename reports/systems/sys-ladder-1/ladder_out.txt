@@ -1,0 +1,47 @@
+metres up a minute [12.5, 25.0, 12.5, 15.0, 11.1, 10.4, 22.9, 21.6]
+TIER 1 0-25 m wears +6 keeps out 2: air at the ceiling -7.5, wind calm/windy 1.3/2.2, feels like bare -8/-11 | new gear, 30 min: DEAD 1129, DEAD 1155, DEAD 805, DEAD 831
+     nights at the ceiling: open dead 3.0, open+fire17 dead 6.7, walls dead 3.0, walls 70% dead 3.0, walls+fire29 w100 h100, 70%+fire20 w91 h100; the home night in the open dead 3.4
+TIER 2 25-50 m wears +9 keeps out 4: air at the ceiling -9.0, wind calm/windy 3.1/4.0, feels like bare -14/-15 | new gear, 30 min: w100 h100, w100 h100, w65 h100, w65 h100
+     old gear, wind 1.2: dead after 208 s at 50 m (feels -8), last turn 110 s
+     old gear, wind 2.0: dead after 183 s at 50 m (feels -9), last turn 95 s
+     right degrees but old wind limit: dead 320; right wind limit but old degrees: dead 550 at 50 m
+     nights at the ceiling: open dead 3.4, open+fire17 dead 6.6, walls dead 3.4, walls 70% dead 3.4, walls+fire29 w100 h100, 70%+fire20 w100 h100; the home night in the open dead 4.3
+TIER 3 50-100 m wears +13 keeps out 6.5: air at the ceiling -12.0, wind calm/windy 5.2/6.3, feels like bare -20/-21 | new gear, 30 min: w100 h100, w100 h100, w100 h100, w100 h100
+     old gear, wind 1.2: dead after 198 s at 91 m (feels -10), last turn 115 s
+     old gear, wind 2.0: dead after 179 s at 87 m (feels -11), last turn 95 s
+     right degrees but old wind limit: dead 304; right wind limit but old degrees: dead 655 at 100 m
+     nights at the ceiling: open dead 3.7, open+fire17 dead 6.3, walls dead 3.7, walls 70% dead 3.7, walls+fire29 w100 h100, 70%+fire20 w100 h100; the home night in the open dead 6.2
+TIER 4 100-175 m wears +17 keeps out 9: air at the ceiling -16.5, wind calm/windy 7.6/8.9, feels like bare -28/-28 | new gear, 30 min: w100 h100, w100 h100, w100 h100, w100 h100
+     old gear, wind 1.2: dead after 201 s at 150 m (feels -13), last turn 130 s
+     old gear, wind 2.0: dead after 166 s at 142 m (feels -13), last turn 95 s
+     right degrees but old wind limit: dead 272; right wind limit but old degrees: dead 642 at 175 m
+     nights at the ceiling: open dead 3.5, open+fire17 dead 5.7, walls dead 3.5, walls 70% dead 3.5, walls+fire29 w100 h100, 70%+fire20 w100 h100; the home night in the open w0 h99
+TIER 5 175-275 m wears +23 keeps out 12: air at the ceiling -22.5, wind calm/windy 10.1/11.6, feels like bare -37/-38 | new gear, 30 min: w100 h100, w100 h100, w100 h100, w100 h100
+     old gear, wind 1.2: dead after 210 s at 214 m (feels -13), last turn 140 s
+     old gear, wind 2.0: dead after 143 s at 201 m (feels -15), last turn 85 s
+     right degrees but old wind limit: dead 318; right wind limit but old degrees: dead 584 at 275 m
+     nights at the ceiling: open dead 3.5, open+fire17 dead 5.4, walls dead 3.5, walls 70% dead 3.5, walls+fire29 w100 h100, 70%+fire20 w100 h100; the home night in the open w100 h100
+TIER 6 275-400 m wears +30 keeps out 14: air at the ceiling -30.0, wind calm/windy 12.4/14.0, feels like bare -48/-49 | new gear, 30 min: w100 h100, w100 h100, w100 h100, w100 h100
+     old gear, wind 1.2: dead after 294 s at 326 m (feels -9), last turn 200 s
+     old gear, wind 2.0: dead after 134 s at 298 m (feels -18), last turn 85 s
+     right degrees but old wind limit: dead 627; right wind limit but old degrees: dead 603 at 380 m
+     nights at the ceiling: open dead 3.4, open+fire17 dead 5.1, walls dead 3.4, walls 70% dead 3.4, walls+fire29 w100 h100, 70%+fire20 w100 h100; the home night in the open w100 h100
+TIER 7 400-560 m wears +40 keeps out 14: air at the ceiling -39.6, wind calm/windy 12.4/14.0, feels like bare -61/-62 | new gear, 30 min: w100 h100, w100 h100, w100 h100, w100 h100
+     old gear, wind 1.2: dead after 375 s at 543 m (feels -9), last turn 265 s
+     old gear, wind 2.0: dead after 375 s at 543 m (feels -9), last turn 265 s
+     right degrees but old wind limit: lives; right wind limit but old degrees: dead 375 at 543 m
+     nights at the ceiling: open dead 3.5, open+fire17 dead 5.0, walls dead 3.5, walls 70% dead 3.5, walls+fire29 w100 h100, 70%+fire20 w100 h100; the home night in the open w100 h100
+TIER 8 560-765 m wears +52 keeps out 14: air at the ceiling -51.9, wind calm/windy 12.4/14.0, feels like bare -78/-79 | new gear, 30 min: w100 h100, w100 h100, w100 h100, w100 h100
+     old gear, wind 1.2: dead after 404 s at 705 m (feels -8), last turn 290 s
+     old gear, wind 2.0: dead after 404 s at 705 m (feels -8), last turn 290 s
+     right degrees but old wind limit: lives; right wind limit but old degrees: dead 404 at 705 m
+     nights at the ceiling: open dead 3.4, open+fire17 dead 4.8, walls dead 3.4, walls 70% dead 3.4, walls+fire29 w100 h100, 70%+fire20 w100 h100; the home night in the open w100 h100
+the pack goes out at the ceiling (clothes +13): seconds to live, warmth full {4: 458, 5: 169, 6: 94, 7: 60, 8: 41} last turn: no
+20% faster in the old gear, calm day, reaches the next ceiling: {2: 'yes', 3: 'dead at 97 m', 4: 'dead at 156 m', 5: 'dead at 218 m', 6: 'dead at 332 m', 7: 'dead at 556 m', 8: 'dead at 718 m'}
+highest camp for a night behind walls with a fed fire, pack off: clothes +9 325 , +13 400 , +17 450 ; pack on +30, no fire 200
+blizzard ring on low ground, wind 20 m/s, day +13: -4.9 night -25.3
+blizzard ring on low ground, wind 20 m/s, day +23: 5.1 night -15.3
+blizzard ring on low ground, wind 20 m/s, day +30: 12.1 night -8.3
+blizzard ring on low ground, wind 20 m/s, day +52: 34.1 night 13.7
+share of the map in each tier [37, 9, 16, 18, 13, 4, 2, 1]
+eight equal areas would end at [26, 62, 102, 154, 233, 765] (two of the eight lie below the crash)

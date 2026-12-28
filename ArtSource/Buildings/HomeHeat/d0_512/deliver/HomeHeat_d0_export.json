@@ -1,0 +1,43 @@
+{
+ "fbx": "HomeHeat_d0_512.fbx",
+ "objects": [
+  "HH_Body",
+  "HH_Ember",
+  "HH_FireMouth",
+  "HH_FlueSoot",
+  "HH_Fuel_1",
+  "HH_Fuel_2",
+  "HH_Fuel_3",
+  "HH_Fuel_4",
+  "HH_Fuel_5",
+  "HH_Smoke",
+  "HH_VentPlate",
+  "HomeHeat"
+ ],
+ "tris": 4520,
+ "atlas": "HomeHeat_d0_atlas_512.png",
+ "emit": "HomeHeat_d0_emit_256.png",
+ "parts": "parts_128 (HH_Parts)",
+ "materials": [
+  "HH_Glow",
+  "HH_GlowOff",
+  "HH_Parts",
+  "HH_Soot",
+  "HomeHeat_M_512"
+ ],
+ "rule": "HH_Fuel_1..5 bottom up: HH_Glow = on, HH_GlowOff = off; HH_Smoke = chimney mouth, +Z up (Unity +Y)",
+ "filter": "Bilinear",
+ "body": {
+  "tris": 4208,
+  "uv_cover": 0.53,
+  "surface_m2": 13.87,
+  "dial_faces_removed": 68,
+  "texels_per_m": {
+   "256": 50.1,
+   "512": 100.1,
+   "1024": 200.2,
+   "2048": 400.5
+  },
+  "lift": 1.25
+ }
+}

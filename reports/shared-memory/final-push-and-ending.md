@@ -1,9 +1,12 @@
 ---
 name: final-push-and-ending
-description: "12-06 director's own design for the final fight mechanic and the ending images (rough, 'keep it roughly around this first')"
+description: SUPERSEDED 12-19 (see story-v5-rebel-crash) - "12-06 director's own design for the final fight mechanic and the ending images (rough, 'keep it roughly around this first')"
 metadata:
   type: project
 ---
+
+SUPERSEDED 12-19 by [[story-v5-rebel-crash]] (no Engine, old story removed): kept only as history; do not present from it.
+
 
 On 2026-12-06 the director described what they want. Rough direction, not locked.
 

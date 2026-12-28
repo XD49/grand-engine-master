@@ -1,0 +1,28 @@
+{
+ "name": "DeadTreeB",
+ "fbx": "DeadTreeB_d0_256.fbx",
+ "objects": [
+  "DeadTreeB",
+  "DeadTreeB_Body"
+ ],
+ "tris": 1049,
+ "size_m": [
+  2.52,
+  2.28,
+  2.6
+ ],
+ "atlas": "DeadTreeB_d0_atlas_256.png",
+ "lift": 1.25,
+ "source_tex": 2048,
+ "uv_covered_texels": 0.783,
+ "surface_m2": 10.88,
+ "texels_per_m": {
+  "128": 32.7,
+  "256": 65.4,
+  "512": 130.9
+ },
+ "filter": "Bilinear",
+ "pivot": "foot centre, z=0",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "ArtSource\\Props\\Pickups\\DeadTree\\tripo_mcp_B_nexus\\model.fbx"
+}

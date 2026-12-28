@@ -1,0 +1,19 @@
+{
+  "task_id": "19d2a3bc-0ec9-4059-962f-a2fd39415cb6",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A four-legged walker about 1.4 m tall like a crouching tick: a small round low armoured hub body, four long legs splayed in an X with the knees raised high above the body, a low flat dome head on the hub with one narrow horizontal glowing slit eye. A large brass toothed ring, like a big ring gear or halo, carried tilted just above and around the hub, fixed to the body by three short steel struts. Game creature concept art, one machine alone in the centre, full body, three-quarter side view from slightly above, plain flat light grey background, nothing else in the picture, no people, no text, no logo, no gun, no weapons. Built only from separate rigid forged-steel parts with visible pin and ball joints, no cables or cloth crossing any joint, no bending parts. Every leg is exactly two straight rigid segments (upper and lower) and ends in a sharp steel spike, no feet, exactly four legs. One single glowing eye. Worn mid-grey forged steel with frost on top surfaces, not near-black, not shiny, one faded rust-red war-paint band. Low-poly PS2-era realism, simple realistic textures, strong readable silhouette from 30 metres in fog. Mood: dreadful cold war machine of a frozen post-cyberpunk world where a machine faith worships an Engine, hostile, not cute. Original design, no head shaped like a bell, monitor, lamp or helmet.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T05:59:13.451033Z",
+  "completed_at": "2026-12-09T05:59:30.815089Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

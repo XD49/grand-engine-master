@@ -1,0 +1,61 @@
+# LD-SLEEPER-LIST-3: the near sleeper list with three more rules. python sleeper_list3.py <dump folder> <old list.txt> <out folder> seed...   (S = scratch folder with patch/M/raid.dll)
+# 1. dry way at most 50 m longer than the straight line (dry = 8 m from open water: the page's 3 m and the 5 m my edges can be wrong; ice of 7.2 cm or more, what he needs with a full pack), 2. open water on the straight line is written down, 3. place 1: straight line 5 m clear of open water. Seed 1 is not touched.
+# The game takes the easy places first, so place 1 must be easy unless no place of the seed is.
+import sys,json,os,re,math,subprocess,numpy as np; sys.path.insert(0,'tools/level/ld_gen8'); import dry1 as d
+D_,LIST,OUT=sys.argv[1:4]; SEEDS=list(map(int,sys.argv[4:])); S=os.environ['S']; T={int(l.split()[0]):l.split() for l in open(LIST) if l[0].isdigit()}; SRC=open('tools/level/ld_gen8/sleeper_game2.py',encoding='utf8').read(); SRC=SRC[:SRC.index("ALL='all'")]
+def game(s,x,z,lst):
+    e=dict(os.environ,EDGE='5000',SCALE='0.75',SLEEPERS=lst,OX=str(x),OZ=str(z)); return subprocess.run(["C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/DotNetSdk/dotnet.exe","exec",S+"/patch/M/raid.dll",".claude/worktrees/coder3-crash-watcher-460f05/GrandEngine/Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset",str(s),f"{OUT}/live{s}",str(x-600),str(z-600),"1200","1200"],env=e,capture_output=True,text=True).stdout
+for s in SEEDS:
+    t=T[s]; cx,cz=float(t[1]),float(t[2]); os.environ['OXZ']=f'{cx},{cz}'; g={}; sys.argv=['x',D_,'',str(s)]; exec(SRC,g); G=d.ground(f'{D_}/live{s}_0.bin'); H=G['h']; OK=G['ok']=G['walk']&((d.edt(~G['open'])>=8) if G['open'].any() else True)&(~G['ice']|(G['cm']>=7.2)); OK[592:609,592:609]|=~G['open'][592:609,592:609]; _,pB=d.solve(H,G['ok'],0)
+    def facts(x,z):
+        l=d.facts(G,np.array([[0,0],[x,z]])); w=d.way(pB,x,z); n=None if w is None else d.facts(G,d.pull(H,G['ok'],w))['m']; return dict(up=round(float(d.at(G['raw'],x,z)[0]-d.at(G['raw'],0,0)[0]),1),line=l['m'],line_open=l['open_m'],line_from_to=l['open_from_to'],line_near=l['to_open_m'],line_steep=l['steepest'],line_ice=l['ice_m'],longer=None if n is None else n-l['m'])
+    ok1=lambda p:p['longer'] is not None and p['longer']<=50; dry=lambda p:p['line_open']==0 and p['line_near']>=5; flat=lambda p:p['line_steep']<=35
+    P0=[dict(was=k+1,xz=[float(t[3+k*6]),float(t[4+k*6])],row=t[3+k*6:9+k*6],easy=t[6+k*6]=='1',**facts(float(t[3+k*6]),float(t[4+k*6]))) for k in range(3)]; g['BAD']=[]; g['USED']=[]
+    def new(keep,first):
+        tiers=[lambda p:p['easy'] and dry(p) and flat(p),lambda p:p['easy'] and dry(p),lambda p:dry(p) and flat(p),dry] if first else [lambda p:p['easy'],lambda p:True] if not keep or keep[0]['easy'] else [lambda p:p['easy'] and dry(p) and flat(p),lambda p:not p['easy']]   # beside a place 1 that is not easy, another easy one would be taken first by the game
+        if first and any(p['easy'] for p in keep): tiers=tiers[:2]
+        C=[]; seen=set()
+        for lo,hi,need in((300,460,2),(300,540,2),(300,540,1),(300,540,0)):
+            for r in g['search'](lo,hi,need)[0]:
+                if (r[1],r[2]) in seen: continue
+                seen.add((r[1],r[2])); C.append(r)
+        F={}
+        for tier in tiers:
+            for gap in(250,150):
+                for r in C:
+                    if any(math.hypot(r[1]-q['xz'][0],r[2]-q['xz'][1])<gap for q in keep) or any(math.hypot(r[1]-u,r[2]-v)<=30 for u,v in g['BAD']): continue
+                    k=(r[1],r[2])
+                    if k not in F: F[k]=dict(was=0,xz=r[3]['xz'],easy=g['easy'](r[3]),o=r[3],**facts(*r[3]['xz']))
+                    if ok1(F[k]) and tier(F[k]): return F[k]
+        return None
+    def row(p):
+        if 'row' in p: return p['row']
+        o=p['o']; x,z=o['xz']; i,j=round(x+600),round(z+600); w=g['L'].raw[j-10:j+11,i-10:i+11]; q=np.arange(-10,11); return [f'{x:.1f}',f'{z:.1f}',str(round(math.degrees(math.atan2(-(w*q).sum(),-(w*q[:,None]).sum()))%360)),str(int(p['easy'])),str(o['way_steep']),str(o['way_ice'])]
+    for go in range(12):
+        P=list(P0); note=[]
+        if s!=1:
+            drop=[p['was'] for p in P if not ok1(p)]; P=[p for p in P if ok1(p)]
+            if drop: note.append(f'too long a way round: old {drop}')
+            anye=any(p['easy'] for p in P); good=[p for p in P if dry(p) and (p['easy'] or not anye)]; head=P0[0] if P0[0] in good else None
+            if head is None and good:
+                f=[p for p in good if flat(p)]; head=f[0] if f else None
+            if head is None:
+                rest=[p for p in P if p['was']!=1] ; h=new(rest,True)
+                if not h:   # nothing fits beside the old places: choose freely, then keep the old ones that are 150 m away
+                    h=new([],True); rest=[p for p in rest if h and math.dist(p['xz'],h['xz'])>=150 and (h['easy'] or not p['easy'])]
+                if h: P=rest; head=h; note.append('new place 1')
+                elif good: head=good[0]
+                else: note.append('NO PLACE 1 FOUND')
+            elif head['was']!=1: note.append(f"old {head['was']} is now place 1")
+            if head: P=[head]+[p for p in P if p is not head]
+            while len(P)<3:
+                q=new(P,False)
+                if not q: note.append('ONLY %d'%len(P)); break
+                P.append(q); note.append(f'new place {len(P)}')
+            if head and not head['easy']:
+                e=[p for p in P if p['easy'] and dry(p) and flat(p)]
+                if e: P=e[:1]+[p for p in P if p is not e[0]]; note.append('the easy one goes first')
+        f=f'{OUT}/list{s}.txt'; open(f,'w',newline='\n').write(' '.join(t[:3]+sum([row(p) for p in P],[]))+'\n'); l=game(s,int(cx),int(cz),f); no=re.findall(r'SEEN (\S+) (\S+) .*False',l)
+        if not no: break
+        g['BAD']+=[(float(a),float(b)) for a,b in no]
+    chk=dict(listed=l.count('as listed'),moved=l.count('moved'),fail=l.count('LEFT'),near=l.count('TOO NEAR'),unseen=len(no)); R=dict(seed=s,crash_scene_xz=[cx,cz],note=note,check=chk,places=[dict({k:v for k,v in p.items() if k not in('o','row')},row=row(p)) for p in P]); json.dump(R,open(f'{OUT}/res{s}.json','w')); print(s,note,chk,[(p['xz'],'E' if p['easy'] else '-',p['up'],p['line_open'],p['line_near'],p['line_steep'],p['longer']) for p in P],flush=True)

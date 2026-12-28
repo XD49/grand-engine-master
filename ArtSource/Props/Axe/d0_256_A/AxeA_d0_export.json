@@ -1,0 +1,34 @@
+{
+ "name": "AxeA",
+ "fbx": "AxeA_d0_256.fbx",
+ "objects": [
+  "AXE_Grip",
+  "AXE_Handle",
+  "AXE_Head",
+  "AXE_Hit",
+  "AXE_Tip",
+  "AxeA"
+ ],
+ "tris": 144,
+ "size_m": [
+  0.042,
+  0.214,
+  0.851
+ ],
+ "bbox_min": [
+  -0.021,
+  -0.162,
+  -0.102
+ ],
+ "bbox_max": [
+  0.021,
+  0.052,
+  0.748
+ ],
+ "atlas": "AxeA_d0_atlas_256.png",
+ "texels_per_m": 340.0,
+ "filter": "Bilinear",
+ "pivot": "grip centre (hand), 0.10 m above the butt; handle up +Z, blade edge toward -Y",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "hand-built, tools/art/art_hand_tools.py, no Tripo"
+}

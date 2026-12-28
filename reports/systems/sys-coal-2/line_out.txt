@@ -1,0 +1,61 @@
+fuel for dusk to dawn, in still-air minutes. walls keep out ['85%', '76%', '59%', '42%', '25%', '0%']
+  ordinary night                           [11.2, 12.0, 13.4, 14.8, 16.1, 18.2] | loads of 2 logs (7 min) [1.6, 1.7, 1.9, 2.1, 2.3, 2.6] | share of a crate ['11%', '12%', '13%', '15%', '16%', '18%']
+  blizzard 10 min, dusk to dawn            [14.1, 16.6, 21.2, 25.8, 30.5, 35.0] | loads of 2 logs (7 min) [2.0, 2.4, 3.0, 3.7, 4.4, 5.0] | share of a crate ['14%', '17%', '21%', '26%', '30%', '35%']
+  blizzard 14 min, over the whole night    [14.8, 17.7, 23.1, 28.6, 34.0, 38.7] | loads of 2 logs (7 min) [2.1, 2.5, 3.3, 4.1, 4.9, 5.5] | share of a crate ['15%', '18%', '23%', '29%', '34%', '39%']
+  late blizzard, starts at 01:00           [12.8, 14.4, 17.5, 20.7, 23.8, 27.2] | loads of 2 logs (7 min) [1.8, 2.1, 2.5, 3.0, 3.4, 3.9] | share of a crate ['13%', '14%', '18%', '21%', '24%', '27%']
+  as calm as at dusk all night             [10.2, 10.3, 10.5, 10.7, 10.9, 11.3] | loads of 2 logs (7 min) [1.5, 1.5, 1.5, 1.5, 1.6, 1.6] | share of a crate ['10%', '10%', '11%', '11%', '11%', '11%']
+what the fire has at dusk -> gone at
+  7 min, walls 85%: {'ordinary night': '02:41', 'blizzard 10 min': '00:59', 'blizzard 14 min': '00:42', 'late blizzard': '02:17', 'as calm as at dusk all night': '03:16'}
+  7 min, walls 76%: {'ordinary night': '02:22', 'blizzard 10 min': '00:12', 'blizzard 14 min': '23:50', 'late blizzard': '01:48', 'as calm as at dusk all night': '03:10'}
+  7 min, walls 59%: {'ordinary night': '01:54', 'blizzard 10 min': '23:17', 'blizzard 14 min': '22:50', 'late blizzard': '01:04', 'as calm as at dusk all night': '03:00'}
+  7 min, walls 25%: {'ordinary night': '01:19', 'blizzard 10 min': '22:18', 'blizzard 14 min': '21:46', 'late blizzard': '23:55', 'as calm as at dusk all night': '02:41'}
+  14 min, walls 85%: {'ordinary night': 'morning', 'blizzard 10 min': '06:54', 'blizzard 14 min': '06:18', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  14 min, walls 76%: {'ordinary night': 'morning', 'blizzard 10 min': '04:50', 'blizzard 14 min': '04:20', 'late blizzard': '06:44', 'as calm as at dusk all night': 'morning'}
+  14 min, walls 59%: {'ordinary night': 'morning', 'blizzard 10 min': '02:38', 'blizzard 14 min': '02:11', 'late blizzard': '05:19', 'as calm as at dusk all night': 'morning'}
+  14 min, walls 25%: {'ordinary night': '05:17', 'blizzard 10 min': '00:37', 'blizzard 14 min': '00:04', 'late blizzard': '03:42', 'as calm as at dusk all night': 'morning'}
+  17 min, walls 85%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  17 min, walls 76%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': '06:29', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  17 min, walls 59%: {'ordinary night': 'morning', 'blizzard 10 min': '04:12', 'blizzard 14 min': '03:38', 'late blizzard': '06:46', 'as calm as at dusk all night': 'morning'}
+  17 min, walls 25%: {'ordinary night': 'morning', 'blizzard 10 min': '01:34', 'blizzard 14 min': '01:01', 'late blizzard': '04:48', 'as calm as at dusk all night': 'morning'}
+  20 min, walls 85%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  20 min, walls 76%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  20 min, walls 59%: {'ordinary night': 'morning', 'blizzard 10 min': '06:04', 'blizzard 14 min': '05:12', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  20 min, walls 25%: {'ordinary night': 'morning', 'blizzard 10 min': '02:32', 'blizzard 14 min': '01:58', 'late blizzard': '05:48', 'as calm as at dusk all night': 'morning'}
+  21 min, walls 85%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  21 min, walls 76%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  21 min, walls 59%: {'ordinary night': 'morning', 'blizzard 10 min': '06:50', 'blizzard 14 min': '05:44', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  21 min, walls 25%: {'ordinary night': 'morning', 'blizzard 10 min': '02:52', 'blizzard 14 min': '02:17', 'late blizzard': '06:07', 'as calm as at dusk all night': 'morning'}
+  28 min, walls 85%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  28 min, walls 76%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  28 min, walls 59%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  28 min, walls 25%: {'ordinary night': 'morning', 'blizzard 10 min': '05:35', 'blizzard 14 min': '04:37', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  35 min, walls 85%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  35 min, walls 76%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  35 min, walls 59%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+  35 min, walls 25%: {'ordinary night': 'morning', 'blizzard 10 min': 'morning', 'blizzard 14 min': 'morning', 'late blizzard': 'morning', 'as calm as at dusk all night': 'morning'}
+does he stay warm if the fire lasts? made clothes, wood / coal, same air as an ordinary night (guess)
+   | ordinary night, | 76% | warmth 100, health 100 | warmth 100, health 100
+   | ordinary night, | 59% | warmth 100, health 100 | warmth 100, health 100
+   | ordinary night, | 42% | warmth 100, health 100 | warmth 100, health 100
+   | ordinary night, | 26% | warmth 24, health 100 | warmth 100, health 100
+   | blizzard 10 min, dusk to dawn, | 76% | warmth 100, health 100 | warmth 100, health 100
+   | blizzard 10 min, dusk to dawn, | 59% | warmth 100, health 100 | warmth 100, health 100
+   | blizzard 10 min, dusk to dawn, | 42% | warmth 0, health 99 | warmth 100, health 100
+   | blizzard 10 min, dusk to dawn, | 26% | dead 6.5 min | warmth 11, health 100
+   | blizzard 14 min, over the whole night, | 76% | warmth 100, health 100 | warmth 100, health 100
+   | blizzard 14 min, over the whole night, | 59% | warmth 100, health 100 | warmth 100, health 100
+   | blizzard 14 min, over the whole night, | 42% | warmth 0, health 82 | warmth 100, health 100
+   | blizzard 14 min, over the whole night, | 26% | dead 6.3 min | warmth 0, health 99
+   | late blizzard, starts at 01:00, | 76% | warmth 100, health 100 | warmth 100, health 100
+   | late blizzard, starts at 01:00, | 59% | warmth 100, health 100 | warmth 100, health 100
+   | late blizzard, starts at 01:00, | 42% | warmth 63, health 100 | warmth 100, health 100
+   | late blizzard, starts at 01:00, | 26% | warmth 0, health 82 | warmth 69, health 100
+   | as calm as at dusk all night, | 76% | warmth 100, health 100 | warmth 100, health 100
+   | as calm as at dusk all night, | 59% | warmth 100, health 100 | warmth 100, health 100
+   | as calm as at dusk all night, | 42% | warmth 100, health 100 | warmth 100, health 100
+   | as calm as at dusk all night, | 26% | warmth 100, health 100 | warmth 100, health 100
+THE WIND OF DUSK KEPT ALL NIGHT (1.2 m/s): fuel needed [10.4, 10.7, 11.2, 11.7, 12.2, 13.0]
+   0.85 just enough by that count, really out at 06:07 ; 12 min out at morning
+   0.76 just enough by that count, really out at 05:40 ; 12 min out at morning
+   0.59 just enough by that count, really out at 05:02 ; 12 min out at 05:37
+   0.25 just enough by that count, really out at 04:17 ; 12 min out at 04:08

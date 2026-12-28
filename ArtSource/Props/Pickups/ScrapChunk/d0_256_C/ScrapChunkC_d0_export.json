@@ -1,0 +1,28 @@
+{
+ "name": "ScrapChunkC",
+ "fbx": "ScrapChunkC_d0_256.fbx",
+ "objects": [
+  "ScrapChunkC",
+  "ScrapChunkC_Body"
+ ],
+ "tris": 772,
+ "size_m": [
+  0.78,
+  1.42,
+  0.7
+ ],
+ "atlas": "ScrapChunkC_d0_atlas_256.png",
+ "lift": 1.25,
+ "source_tex": 2048,
+ "uv_covered_texels": 0.873,
+ "surface_m2": 2.06,
+ "texels_per_m": {
+  "128": 81.0,
+  "256": 162.0,
+  "512": 324.0
+ },
+ "filter": "Bilinear",
+ "pivot": "foot centre, z=0",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "ArtSource\\Props\\Pickups\\ScrapChunk\\tripo_mcp_C_nexus\\model.fbx"
+}

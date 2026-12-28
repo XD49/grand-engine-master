@@ -15,8 +15,8 @@
     },
     {
       "dept": "art",
-      "doing": "On call (Art and Layout seat, Direction v2); hand-over written: reports/session-log/Art Director - handover.md",
-      "waiting": "Lead: go + the GM's scene briefs (reports/explore/GM - Story pictures match v01.md)",
+      "doing": "UV-1 done (board stoker_uv_v16c.html). SHEEN-1 done (v16cs): waist band was the ash layer, fixed + matte scale rule; board stoker_sheen_v16cs.html; holding for notes; PACK-V15b after",
+      "waiting": "",
       "blocked": ""
     },
     {
@@ -33,14 +33,14 @@
     },
     {
       "dept": "level",
-      "doing": "PARKED for the new M1 (lean team); layout moved to the Art and Layout seat; handover in reports/session-log/Level Designer - handover.md",
-      "waiting": "",
+      "doing": "Nothing open. The bosses now come in the order of their tiers on all 49 study lands, it was 4. All 24 daughters still fit. 147 of 1176 stand on weaker ground, it was 123. Both pages are counted again.",
+      "waiting": "Director, LD-DENSITY-1: are 24 daughters right, and is the new spread of the other landmarks right, and may there be 36 old wrecks and not 12. Director, LD-GIANT-6: how large the summit should be. The director's sleeper verdict, before the list goes into the game. Director: does 'in sight' mean all round him or in front of him; may the crash give 1 cloth instead of 4. After that: lay the soldiers of LD-CRAFT-CLOTHES-1 again.",
       "blocked": ""
     },
     {
       "dept": "ui",
-      "doing": "Done: HUD shots check v01 (17 PC1 shots vs the 3 build sheets: layout PASS; 7 must-fix, 10 can-wait), uncommitted",
-      "waiting": "Lead: keep/cut calls (key-hint row, chuff hint) + commit",
+      "doing": "UI-CRAFT-1 v4 passed the Checker, four notes mended. Next: check Coder 6's stills",
+      "waiting": "Coder 6: stills of UI-MEND-1 to check. Director: frost over the HUD, state words, UI-KIT-1",
       "blocked": ""
     }
   ]

@@ -1,0 +1,48 @@
+# The extra lines that list the crash spots (LD-MARK-2). On top of the generator of LD-MAP8-1 (make_round.py) and dump8.cs.txt. Not for the game.
+--- ValleyNet.cs
++++ ValleyNet.cs
+@@ -121,7 +121,7 @@
+         public int Outlet;
+         public readonly List<Junction> Junctions = new List<Junction>();
+         public readonly List<RiverLine> Rivers = new List<RiverLine>();
+-        public float StartX, StartZ; public bool HasStart;
++        public float StartX, StartZ; public bool HasStart; public List<string> Wide = new List<string>(); public List<(int, float)> Cand = new List<(int, float)>();
+         public double BuildMs, ErodeMs;
+ 
+         float[] hf; int[] order; float[] upl; float[] kf, jit; float[] capOf, gH, gTop, gPeak; float gb; int startGrow = 1, bSeed;
+@@ -648,12 +648,22 @@
+                 }
+                 if (!ok || (float)(hi - lo) > S.startFlatM) continue;
+                 float score = (float)((float)((float)((float)(hi - lo) / S.startFlatM) + (float)(dJunc[i] / S.startJunctionM)) + (pass == 0 ? (float)((float)(0.5f * dLake[i]) / S.startPondM) : (float)((float)(0.5f * dRiver[i]) / S.startRiverBesideM)));
+-                if (score >= best) continue;
+                 if (S.startAboveWaterM > 0f && !AboveWater(x, z, Math.Min(dLake[i], dRiver[i]))) continue;
++                Cand.Add((i, score));
++                if (score >= best) continue;
+                 best = score; bi = i;
+             }
+             }
+-            if (bi < 0) return false;
++            if (bi < 0) { Cand.Clear(); return false; }
++            for (int z = 2; z < N - 2; z += 2) for (int x = 2; x < N - 2; x += 2)
++            {
++                int i = z * N + x; float xm = X(i), zm = Z(i); if (Math.Min(Math.Min(xm, S.worldM - xm), Math.Min(zm, S.worldM - zm)) < S.startEdgeM) continue;
++                var g0 = S.giants[0]; float gx = xm - g0.x * S.worldM, gz = zm - g0.z * S.worldM, gd = Sqrtf(gx * gx + gz * gz); if (gd < 2000f || gd > 4500f || dSea[i] < 900f) continue;
++                if (Water[i] > 0f || dLake[i] < 25f || dRiver[i] < S.startRiverM) continue;
++                float lo = H[i], hi = H[i]; for (int dz = -fr; dz <= fr; dz += 2) for (int dx = -fr; dx <= fr; dx += 2) { if (dx * dx + dz * dz > fr * fr) continue; int j = (z + dz) * N + x + dx; if (j < 0 || j >= n2 || Water[j] > 0f) continue; lo = Math.Min(lo, H[j]); hi = Math.Max(hi, H[j]); }
++                if (hi - lo > 8f) continue; bool ab = Math.Min(dLake[i], dRiver[i]) > 900f || AboveWater(x, z, Math.Min(dLake[i], dRiver[i]));
++                Wide.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1:0.00} {2:0} {3:0} {4:0} {5:0} {6:0} {7}", i, hi - lo, gd, dSea[i], dLake[i], dRiver[i], dJunc[i], ab ? 1 : 0));
++            }
+             StartX = X(bi); StartZ = Z(bi); HasStart = true; return true;
+         }
+ 
+--- Program.cs
++++ Program.cs
+@@ -8,7 +8,7 @@
+       if (F(5) > 0) { double an = Noise.Hash01(seed, 5, 7, 3) * Math.PI * 2; float r = F(7) / s.worldM; s.giants.Add(new ValleyNetSettings.Giant { x = 0.5f + r * (float)Math.Cos(an), z = 0.5f + r * (float)Math.Sin(an), heightM = F(5), radiusM = F(6) }); s.startGiantMinM = 2900f; s.startGiantMaxM = 3500f; }
+       string dk = Environment.GetEnvironmentVariable("DEEPEN"); if (s.roundR > 0) s.deepenK = dk != null ? float.Parse(dk, System.Globalization.CultureInfo.InvariantCulture) : 0.5f;
+       string gt = Environment.GetEnvironmentVariable("GATES"); if (gt == "0") s.trunk = false;
+-      var n = new ValleyNet(seed, s); string f = Path.Combine(a[0], a[1] + "_" + seed + ".bin");
++      var n = new ValleyNet(seed, s); string f = Path.Combine(a[0], a[1] + "_" + seed + ".bin"); File.WriteAllLines(f.Replace(".bin", ".wide"), n.Wide); File.WriteAllLines(f.Replace(".bin", ".cand"), n.Cand.ConvertAll(q => q.Item1 + " " + q.Item2.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+       using (var w = new BinaryWriter(File.Create(f))) {
+         w.Write(n.N); w.Write(n.Cell); w.Write(n.HasStart ? 1 : 0); w.Write(n.StartX); w.Write(n.StartZ); w.Write(n.Outlet);
+         foreach (var arr in new[] { n.H, n.Water, n.Area }) { var b = new byte[arr.Length * 4]; Buffer.BlockCopy(arr, 0, b, 0, b.Length); w.Write(b); }

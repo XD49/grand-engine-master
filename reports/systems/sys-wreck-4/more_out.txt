@@ -1,0 +1,44 @@
+lowest health ON the way, 36 walks 100 | walks that lose health []
+warmth at the wreck, lowest 30 | latest at the wreck, minute 20.7
+extra 1.25 lives 36 lowest health 100 no suit, normal ['DEAD 9.1', 'DEAD 12.8', 'w0 h67 @7.9'] hurried ['DEAD 8.6', 'DEAD 11.8', 'w0 h90 @6.8']
+extra 1.5 lives 36 lowest health 100 no suit, normal ['DEAD 7.9', 'DEAD 11.9', 'DEAD 8.2'] hurried ['DEAD 7.4', 'DEAD 10.8', 'w0 h41 @6.9']
+extra 1.6 lives 36 lowest health 100 no suit, normal ['DEAD 7.6', 'DEAD 11.6', 'DEAD 7.8'] hurried ['DEAD 7.1', 'DEAD 10.6', 'DEAD 7.3']
+extra 1.8 lives 36 lowest health 100 no suit, normal ['DEAD 7.4', 'DEAD 11.4', 'DEAD 7.5'] hurried ['DEAD 6.8', 'DEAD 10.4', 'DEAD 7.0']
+extra 2.0 lives 35 lowest health 0 no suit, normal ['DEAD 7.3', 'DEAD 11.3', 'DEAD 7.4'] hurried ['DEAD 6.8', 'DEAD 10.3', 'DEAD 6.9']
+day winds, normal speed {1.2: ['w95 h100 @11.0 low 100', 'w67 h100 @14.6 low 100', 'w91 h100 @8.4 low 100'], 1.5: ['w92 h100 @11.0 low 100', 'w65 h100 @14.6 low 100', 'w88 h100 @8.4 low 100'], 2.0: ['w84 h100 @11.0 low 100', 'w47 h100 @14.6 low 100', 'w79 h100 @8.4 low 100'], 2.25: ['w23 h100 @11.0 low 100', 'w0 h37 @17.3 low 37', 'w40 h100 @8.4 low 100'], 2.5: ['DEAD 9.8 low -0', 'DEAD 8.4 low -1', 'w0 h42 @9.0 low 42'], 3.0: ['DEAD 4.6 low -1', 'DEAD 5.4 low -1', 'DEAD 4.6 low -1']}
+--- the other way: no extra wind, the air above the cliff D colder, suit warmer
+ colder by 2 suit 9 lives 35 lowest health 0 no suit ['DEAD 10.0', 'DEAD 13.6', 'w0 h88 @7.9']
+ colder by 2 suit 10 lives 36 lowest health 87 no suit ['DEAD 10.0', 'DEAD 13.6', 'w0 h88 @7.9']
+ colder by 2 suit 12 lives 36 lowest health 100 no suit ['DEAD 10.0', 'DEAD 13.6', 'w0 h88 @7.9']
+ colder by 3 suit 9 lives 22 lowest health 0 no suit ['DEAD 8.8', 'DEAD 12.6', 'w0 h48 @7.9']
+ colder by 3 suit 10 lives 35 lowest health 0 no suit ['DEAD 8.8', 'DEAD 12.6', 'w0 h48 @7.9']
+ colder by 3 suit 12 lives 36 lowest health 100 no suit ['DEAD 8.8', 'DEAD 12.6', 'w0 h48 @7.9']
+ colder by 4 suit 9 lives 11 lowest health 0 no suit ['DEAD 8.0', 'DEAD 12.0', 'DEAD 8.2']
+ colder by 4 suit 10 lives 22 lowest health 0 no suit ['DEAD 8.0', 'DEAD 12.0', 'DEAD 8.2']
+ colder by 4 suit 12 lives 36 lowest health 78 no suit ['DEAD 8.0', 'DEAD 12.0', 'DEAD 8.2']
+ colder by 5 suit 9 lives 4 lowest health 0 no suit ['DEAD 7.5', 'DEAD 11.5', 'DEAD 7.6']
+ colder by 5 suit 10 lives 11 lowest health 0 no suit ['DEAD 7.5', 'DEAD 11.5', 'DEAD 7.6']
+ colder by 5 suit 12 lives 32 lowest health 0 no suit ['DEAD 7.5', 'DEAD 11.5', 'DEAD 7.6']
+ colder by 6 suit 9 lives 0 lowest health 0 no suit ['DEAD 7.1', 'DEAD 11.2', 'DEAD 7.1']
+ colder by 6 suit 10 lives 4 lowest health 0 no suit ['DEAD 7.1', 'DEAD 11.2', 'DEAD 7.1']
+ colder by 6 suit 12 lives 19 lowest health 0 no suit ['DEAD 7.1', 'DEAD 11.2', 'DEAD 7.1']
+--- weak point 7: a shelter 70% closed, a small fire (+15), low ground, whole night
+  made today w78 h25 lowest warmth 0 | no fire dead 3.4
+  made new w100 h100 lowest warmth 49 | no fire dead 3.4
+  suit today w100 h100 lowest warmth 27 | no fire dead 4.2
+  suit new w100 h100 lowest warmth 100 | no fire dead 4.3
+--- wood in T, pieces burnt until 05:30, lit on arrival / at 20:00, average and worst wind
+  1 {('average', 0): [11.5, 5.5], ('average', 1.6): [12.4, 5.9], ('worst', 0): [12.5, 6.2], ('worst', 1.6): [13.9, 6.9]}
+  2 {('average', 0): [9.3, 5.5], ('average', 1.6): [10.0, 5.9], ('worst', 0): [10.1, 6.2], ('worst', 1.6): [11.3, 6.8]}
+  3 {('average', 0): [13.0, 5.5], ('average', 1.6): [14.0, 5.8], ('worst', 0): [14.0, 6.1], ('worst', 1.6): [15.7, 6.8]}
+--- a bad day only above the cliff: low wind stays 1.2 or 2, the extra grows. In the suit; 20 min at the crash stays warm up to 2
+ extra 1.6 {1.2: ['w95 h100 @11.0', 'w67 h100 @14.6', 'w91 h100 @8.4'], 2.0: ['w84 h100 @11.0', 'w47 h100 @14.6', 'w79 h100 @8.4']} the way home {1.2: ['w100 h100 @10.5', 'w100 h100 @14.1', 'w100 h100 @7.9'], 2.0: ['w100 h100 @10.5', 'w100 h100 @14.1', 'w100 h100 @7.9']}
+ extra 2.0 {1.2: ['w92 h100 @11.0', 'w64 h100 @14.6', 'w88 h100 @8.4'], 2.0: ['w19 h100 @11.0', 'w0 h87 @14.6', 'w48 h100 @8.4']} the way home {1.2: ['w100 h100 @10.5', 'w100 h100 @14.1', 'w100 h100 @7.9'], 2.0: ['w100 h100 @10.5', 'w100 h100 @14.1', 'w100 h100 @7.9']}
+ extra 2.5 {1.2: ['w90 h100 @11.0', 'w63 h100 @14.6', 'w87 h100 @8.4'], 2.0: ['DEAD 9.1', 'DEAD 12.3', 'w0 h45 @8.5']} the way home {1.2: ['w100 h100 @10.5', 'w100 h100 @14.1', 'w100 h100 @7.9'], 2.0: ['DEAD 6.0', 'DEAD 6.1', 'w76 h100 @7.9']}
+ extra 3.0 {1.2: ['w0 h98 @11.0', 'w0 h76 @14.6', 'w37 h100 @8.4'], 2.0: ['DEAD 7.6', 'DEAD 11.3', 'DEAD 7.7']} the way home {1.2: ['w100 h100 @10.5', 'w100 h100 @14.1', 'w100 h100 @7.9'], 2.0: ['DEAD 4.1', 'DEAD 4.2', 'w78 h100 @9.5']}
+ extra 3.5 {1.2: ['DEAD 8.6', 'DEAD 12.3', 'w0 h3 @9.0'], 2.0: ['DEAD 7.4', 'DEAD 11.1', 'DEAD 7.5']} the way home {1.2: ['DEAD 5.3', 'DEAD 5.2', 'w58 h100 @7.9'], 2.0: ['DEAD 3.9', 'DEAD 4.0', 'w100 h100 @12.2']}
+ extra 4.0 {1.2: ['DEAD 7.8', 'DEAD 11.6', 'DEAD 7.9'], 2.0: ['DEAD 7.3', 'DEAD 11.0', 'DEAD 7.4']} the way home {1.2: ['DEAD 4.0', 'DEAD 4.1', 'w78 h98 @9.6'], 2.0: ['DEAD 3.7', 'DEAD 3.8', 'DEAD 4.1']}
+--- T at Art worst by the fire, 0.57 at both, suit / made ['w89 h100 coldest -0.7', 'w100 h100 coldest +1.8', 'w100 h100 coldest +3.5'] ['dead 7.2', 'dead 7.8', 'dead 8.3']
+--- same, today rules, SYS-FINDS-1 ['w29 h100', 'w66 h100', 'w92 h100', 'w0 h21', 'w0 h84', 'w20 h100']
+--- 2 pieces on arrival, 6 at dark, in T worst: seconds burnt till 20:00 not counted; pieces from 20:00 [6.9, 6.8, 6.8]
+arrival, minute of the day {'1': 11.0, '2': 14.6, '3': 8.4}

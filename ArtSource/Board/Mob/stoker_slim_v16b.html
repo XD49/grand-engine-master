@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker v16b - fixes</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}.bad{color:#e8a07a}
+</style></head><body><main>
+<h1>The Stoker v16b: three fixes on v16</h1><p class="muted">v16b · 15 Dec · 4,955 tris (v16 4,975, v15g 9,614) · split verts 8,747 · 1 skinned mesh, 31 bones · 3 materials</p>
+<h2>Cons first</h2><ul>
+<li class="bad">The waist fix drops the seat cut, so the chest ball now simply sits inside the drum top; it is hidden from every game view, but it is an overlap, not a socket.</li>
+<li class="bad">The full spokes cost about 30 tris more on the grille than the two-piece ones; the hidden heel-rod sockets were dropped to pay for it.</li>
+<li class="bad">The 8 returned nuts and pins are still paint, so they read flat up close like the other 22.</li>
+</ul>
+<h2>What changed</h2><ul>
+<li>Waist: the collar ring under the chest sits level on the drum again, as in v15g. Cause: the seat cut ran on overlapping, unwelded pieces and broke the ring open.</li>
+<li>Grille: all six spokes are one bar each, same section as v15g, from the ring to the hexagon.</li>
+<li>Bolts: all 30 nuts and pins are painted now (v16 had 22). The 8 missing ones sat on faces turned the other way from their axis, and the paint test skipped them.</li>
+<li>Visor: kept matte, as in v15g.</li>
+<li>Left as is, as asked: plain heel coil, 4-sided finger ends, wrist collar, flat painted bolts.</li>
+</ul>
+<h2>Old against new</h2>
+<figure><img src="stoker_slim_v16b/front_cold.jpg" loading="lazy"><figcaption>front, cold · left v15g, right v16b</figcaption></figure>
+<figure><img src="stoker_slim_v16b/waist_zoom.jpg" loading="lazy"><figcaption>waist, zoomed · left v15g, right v16b</figcaption></figure>
+<figure><img src="stoker_slim_v16b/close_core_hot.jpg" loading="lazy"><figcaption>core, hot · left v15g, right v16b</figcaption></figure>
+<figure><img src="stoker_slim_v16b/close_core_cold.jpg" loading="lazy"><figcaption>core, cold · left v15g, right v16b</figcaption></figure>
+<figure><img src="stoker_slim_v16b/game_cold.jpg" loading="lazy"><figcaption>game camera, cold · left v15g, right v16b</figcaption></figure>
+<p class="muted">Files: ArtSource/Characters/Stoker/G/v16b/ (stoker_G_v16b.fbx, IMPORT_NOTE_v16b.md). v16 is kept.</p>
+</main></body></html>

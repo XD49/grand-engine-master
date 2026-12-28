@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker v16c - proper UV</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}.bad{color:#e8a07a}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #333;padding:4px 6px;text-align:left}
+</style></head><body><main>
+<h1>Fire maker v16c: proper UV, one texel density</h1><p class="muted">UV-1 · 15 Dec · mesh, bones and take unchanged from v16b (4,955 tris, 31 bones) · only the UVs and the texture are new</p>
+
+<h2>Cons first</h2><ul>
+<li class="bad">It is 578 px per metre at 1024, about 4% under the main character's 605 average and 12% under the 656 on most of his coat. Reaching 605 or more needs a 2048 texture, which would give about 1,155 (four times the memory). See "Texture size".</li>
+<li class="bad">Fill is 74% by area (81% counting the gaps between islands): just under the 75% aim. Two round flanges on the grille door stay rings, and their centres are empty.</li>
+<li class="bad">Still 525 islands. Most are small plates (bolt bosses, finger tabs, bevel caps) that the box-and-tube rules keep whole. The chest (97) and the grille door (114) have most of them.</li>
+<li class="bad">13 grille triangles have zero UV area because they have zero area in 3D (degenerate faces in the mesh). Tripo dropped exactly these. They do not render, and the mesh was left as it is.</li>
+<li class="bad">Fingers, thumbs and upper arms are not shared left/right. The right hand's fingers are shaped differently (they grip the stick), and the upper arms differ by about 5 mm.</li>
+<li class="bad">Seams follow the plate edges, so the scan pattern breaks at each seam. On the stick a faint grain seam runs along one edge.</li>
+<li class="bad">Chimney soot is only a little stronger: it shows on top of the stack, but not clearly from the front.</li>
+</ul>
+
+<h2>Main character density (the target)</h2><ul>
+<li>File: <code>ArtSource/Characters/AnimCheck/BodyB/BodyB_v03.blend</code> (Body B, the stand-in he chose), mesh <code>Body_B</code>, texture <code>BodyB_Color.png</code> at 2048.</li>
+<li>Average over the whole body: <b>605 px per metre</b>. Most of the coat (area-weighted median): <b>656</b>. The back panel he had closed sits lower, about 140, which pulls the average down.</li>
+<li>Its pack (Pack_A2b): 666.</li>
+</ul>
+
+<h2>UV layout: old against new</h2>
+<div class="two"><figure><img src="stoker_uv_v16c/uv_old.jpg"><figcaption>v16b: automatic projection, both sides stored, fingers shrunk</figcaption></figure>
+<figure><img src="stoker_uv_v16c/uv_new.jpg"><figcaption>v16c: seam charts, left/right shared, one density, raster-packed</figcaption></figure></div>
+<table><tr><th></th><th>v16b</th><th>v16c</th></tr>
+<tr><td>Fill (UV area)</td><td>54% (Lead's measure)</td><td>74% (81% counting the gaps)</td></tr>
+<tr><td>Islands</td><td>913</td><td>525</td></tr>
+<tr><td>Body px/m at 1024</td><td>~475 (318 to 487)</td><td>578 everywhere</td></tr>
+<tr><td>Fingers px/m</td><td>~197</td><td>578</td></tr>
+<tr><td>Left/right stored twice</td><td>all limbs</td><td>none for 8 shared pairs</td></tr>
+<tr><td>Zero-area UV triangles</td><td>94</td><td>13 (zero in 3D too)</td></tr></table>
+<p class="muted">Per part, islands (v16c) · px/m v16b → v16c: chest 97 · 478→578; grille door 114 · 487→578; torso 40 · 468→578; head 35 · 454→578; upper arm L 16 / R 22 · 485→578; forearm 14 · 475→578; hand 23 · 437→578; fingers 3-7 each · 196→578; hip 15 · 484→578; thigh 17 · 485→578; shin 14 · 478→578; ankle 7 · 318→578; foot 19 · 487→578; heel spring 10 · 414→578; basket 9 · 481→578; stick 4 · 454→578.</p>
+
+<h2>How the new UV is made</h2><ul>
+<li>Each part is split along its real corners. A box face stays one whole plate, and bevel strips join the plate next to them.</li>
+<li>Tubes, the drum and barrel faces become one strip. The cut runs along the back, or along the side of the limb that faces the body.</li>
+<li>Flat rims are unrolled into straight strips (5 so far).</li>
+<li>Islands that came out stretched are re-split into plates (about 40 islands).</li>
+<li>Every island is scaled to the same texel density, fingers included.</li>
+<li>Identical left/right parts share the left islands. Shared: ankle, foot, forearm, hand, heel spring, hip, shin, thigh.</li>
+<li>All islands are packed on a pixel grid with 2 px gaps, at the highest density that fits a 1024 texture.</li>
+</ul>
+
+<h2>What sharing left/right rules out</h2><ul>
+<li>Nothing painted on a shared part can be one-sided. A dent, scorch or number on the left shin also shows on the right shin, mirrored. Any text would read backwards on one side.</li>
+<li>Grip wear on only the stick hand is not possible on the shared hands.</li>
+<li>Unique (can carry one-sided marks): chest, head, grille door, torso, basket, fuel, stick, both upper arms and all fingers.</li>
+<li>The scan pattern repeats mirrored on the shared parts. That doesn't show at game distance.</li>
+</ul>
+
+<h2>Texture size</h2><ul>
+<li>At 1024 the model gets 578 px per metre. That is the most 1024 can hold at 74% fill: the unique surface is 2.34 m².</li>
+<li>For 605 or more, the smallest power-of-two size is 2048 (square), which gives about 1,155. A 2048 × 1024 sheet would give about 817.</li>
+<li>My pick: 1024. It is within 4% of the main character's average; on the earlier size strip, 256 already showed no loss at the game camera. Your call if the rule must be met to the letter.</li>
+</ul>
+
+<h2>Model: current (v16b) against new (v16c)</h2>
+<p class="muted">Texture: grade_proc.py with the same CC0 scans, now applied through the UV (no box projection), at modest strength. Foot frost is dirtier and greyer, cavity dirt sits tighter in the creases, and chimney soot is stronger.</p>
+<figure><img src="stoker_uv_v16c/front_cold.jpg"><figcaption>Front, cold. Left v16b, right v16c.</figcaption></figure>
+<figure><img src="stoker_uv_v16c/core_hot.jpg"><figcaption>Core, hot. The glow ring is unchanged.</figcaption></figure>
+<figure><img src="stoker_uv_v16c/gamenear_zoom.jpg"><figcaption>Game near, zoomed 3×. Almost the same at play distance.</figcaption></figure>
+<figure><img src="stoker_uv_v16c/hand_cold.jpg"><figcaption>Hand and stick, close. The scan now runs along the arm with no box seams; the stick shows real grain.</figcaption></figure>
+<figure><img src="stoker_uv_v16c/side_back.jpg"><figcaption>v16c side, back and close back.</figcaption></figure>
+
+<h2>Files</h2><ul>
+<li><code>ArtSource/Characters/Stoker/G/v16c/stoker_G_v16c.fbx</code> + <code>IMPORT_NOTE_v16c.md</code>: the same mesh, bones and take as v16b; new UVs, textures embedded.</li>
+<li><code>tex_v16c/stoker_v16c_*</code>: the maps at 1024 and 128.</li>
+<li><code>stoker_G_v16ctex_rig.blend</code>, <code>stoker_G_v16c_skin.blend</code>. v16b is kept unchanged.</li>
+<li>Scripts: <code>tools/art/stoker_look_v15/uv16c.py</code> (the UV step, reusable for any part-built machine), <code>tex16c.py</code>, <code>grade_proc.py</code>; settings <code>tools/art/proc_models/stoker_v16c.json</code>.</li>
+</ul>
+</main></body></html>

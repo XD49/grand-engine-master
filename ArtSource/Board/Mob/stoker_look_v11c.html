@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stoker look v11c (MOB-LOOK-8 grade pass)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{background:#1b1c1f;color:#ddd;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;margin:0;padding:18px 22px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 6px;border-top:1px solid #333;padding-top:16px}p,li{max-width:1100px}img{width:100%;display:block;border-radius:4px;margin:6px 0}.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.muted{color:#999}.con{color:#e8a0a0}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #3a3c41;padding:6px 10px;text-align:left;vertical-align:top}th{background:#2a2c31}</style></head><body>
+<h1>Stoker look v11c: grade pass (wear contrast, night core, back detail, cold dead set)</h1>
+<p class="muted">2026-12-15 · Art · MOB-LOOK-8 v11c: grade only on the v11b bake (same model, same UVs, value B, 1024). v11b is kept: <a href="stoker_look_v11b.html" style="color:#9cf">stoker_look_v11b.html</a>.</p>
+<h2>Cons first</h2><ul class="con">
+<li>Soot is now near-black round the door and above it (13% of the body), but it is a painted ring and plume; it does not follow the real smoke path or the panel seams.</li>
+<li>Ash streaks under the door are still faint at board distance (0.9% of the body); they read close up only.</li>
+<li>The back seams and rivets are a normal-map pattern on a regular grid; they do not match the front's modelled rivet bands exactly, and the rivet row spacing (26 mm) is even, so it reads a little "printed".</li>
+<li>Night: the core holds orange now, but the steel still picks up the fire's amber, so the core is not the only warm thing in the frame. That is the fire light, not the material.</li>
+<li>In day light the core now reads as dull orange-red paint, not a glow; that is the cost of one material for both. If the game wants a day glow, the core needs exposure-aware emission (Coder side), not a brighter material.</li>
+<li>Frost on the dead body is still a shader rule (below), not baked.</li>
+</ul>
+<h2>What changed from v11b</h2><ul>
+<li><b>Wear contrast:</b> soot ring moved outside the door bezel (in v11b most of it sat under the bezel), near-black (linear 0.006), plume above the door and soot up the flue. Ash brighter (0.42) and wider streak runs. Worn edges go to bright steel (~0.30 linear) and now include the hatches and vent.</li>
+<li><b>Rust:</b> 16.6% to 4.0% of the body: seam grooves only (local height dips), a thin skirt under rivets on the torso only; no AO-cavity rust, so the arms are clean.</li>
+<li><b>Core:</b> emission retinted deeper orange-red (1.0, 0.13, 0.004) and lowered a lot (ring 0.16, segments 0.12, hot 0.09; was 2.4 / 1.6 / 1.2). Tests at 0.8 and 0.32 still went peach under the night exposure. The same material is in the day and night renders.</li>
+<li><b>Back:</b> three horizontal and two vertical seams with weld beads, double rivet rows along each, in the normal map (0.88 mm per texel); bright edge wear on rivet heads and beads.</li>
+<li><b>Dead set:</b> the firebox ember point light (2.5 W warm) is now off with the core glow; that light was the warm patch on the snow by the arm.</li>
+</ul>
+<h2>Frost rule for the Coder (one line)</h2>
+<p><code>frost = smoothstep(0.25, 0.8, worldNormal.z) * smoothstep(0.30, 0.50, noise(objectPos * 28)); albedo = lerp(albedo, rime, frost); roughness = lerp(roughness, 0.85, frost); metallic *= 1 - frost;</code> (rime = ArtSource/Characters/Frost/v01/rime_albedo_256.png, triplanar, 6 tiles per metre)</p>
+<h2>1. Close-ups, 1024</h2>
+<figure style="margin:0"><img src="stoker_look_v11c/v11c_close.jpg" alt="v11b front, v11c front, v11b back, v11c back, knees and feet"><figcaption class="muted">v11b front / v11c front / v11b back / v11c back (seams, rivets, hatch frame) / knees and feet</figcaption></figure>
+<h2>2. Overcast day</h2>
+<figure style="margin:0"><img src="stoker_look_v11c/v11c_day.jpg" alt="A / B (pick) / C, B back"><figcaption class="muted">A / B (pick) / C; B back</figcaption></figure>
+<h2>3. Night by a campfire</h2>
+<figure style="margin:0"><img src="stoker_look_v11c/v11c_night.jpg" alt="night wide and near, v11b night before, day with the same core material"><figcaption class="muted">night wide, night near, v11b night (before: cream rim), day crop with the same core material</figcaption></figure>
+<p class="muted">Same night setup as v11b: about 1500 lm campfire as a 5 W warm point light, +1.6 EV night exposure, faint cold sky fill, AgX Punchy.</p>
+<h2>4. Dead in the snow</h2>
+<figure style="margin:0"><img src="stoker_look_v11c/v11c_dead.jpg" alt="shut, fed, gone"><figcaption class="muted">shut / fed / gone: no warm light anywhere; the only warm thing is the player's stick in "fed"</figcaption></figure>
+<h2>5. 25 m in fog</h2>
+<figure style="margin:0"><img src="stoker_look_v11c/v11c_far25.jpg" alt="A / B / C alive, B dead"><figcaption class="muted">A / B / C alive, B dead shut</figcaption></figure>
+<h2>6. The atlas</h2>
+<figure style="margin:0"><img src="stoker_look_v11c/v11c_atlas.jpg" alt="atlas and masks"><figcaption class="muted">albedo B, albedo dead, normal (back seams now in it), roughness, metallic, wear masks</figcaption></figure>
+<h2>7. For the record: 128</h2>
+<figure style="margin:0"><img src="stoker_look_v11c/v11c_strip128.jpg" alt="128 px"><figcaption class="muted">the same maps at 128 px</figcaption></figure>
+<h2>Files</h2><p class="muted">tools/art/stoker_look_v10/grade11c.py (grade + wear + back normal), wire11c.py (core glow, dead light off), look11c.py, board11c.py · bake reused from v11b (tex11b.py) · Characters/Stoker/G/stoker_G_v11c_tex1024_rig.blend, stoker_G_v11c_dead1024_rig.blend · G/tex_v11c/</p>
+</body></html>
