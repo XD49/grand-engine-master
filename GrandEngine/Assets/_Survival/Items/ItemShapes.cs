@@ -128,6 +128,7 @@ namespace GE.Survival.Items
                     for (int k = 0; k < 4; k++) Part(tr, PrimitiveType.Cylinder, new Vector3(0f, 0.02f + k * 0.01f, (k - 1.5f) * 0.03f), Quaternion.Euler(0f, k * 23f * (f - 0.5f), 90f), new Vector3(0.018f, s.x * 0.5f, 0.018f), mat, false);
                     break;
                 case GreyShape.BoughSpray: Part(tr, PrimitiveType.Sphere, new Vector3(0f, 0.6f + 1.0f * f, 0f), Quaternion.Euler(12f, 0f, 0f), new Vector3(s.z, s.y, s.x), mat, true); break; // a low bough, out from the trunk, drooping
+                case GreyShape.Box: Part(tr, PrimitiveType.Cube, new Vector3(0f, s.y * 0.5f, 0f), Quaternion.identity, s, mat, true); break;
                 case GreyShape.BarkFlake: Part(tr, PrimitiveType.Cube, new Vector3(0f, 0.6f + 1.2f * f, 0f), Quaternion.Euler(-4f, 0f, 0f), new Vector3(s.x, s.y, s.z), mat, false); break; // flat on the trunk
                 case GreyShape.Pole: Part(tr, PrimitiveType.Cylinder, new Vector3(0f, s.y * 0.5f, 0f), Quaternion.identity, new Vector3(s.x, s.y * 0.5f, s.z), mat, true); break;
                 case GreyShape.Mound:

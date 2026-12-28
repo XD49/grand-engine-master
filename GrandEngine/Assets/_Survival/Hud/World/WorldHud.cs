@@ -232,12 +232,26 @@ namespace GE.Survival.Hud
         // what the fire he looks at says of the night, beside its flames
         void FireWords()
         {
-            if (!fire || !fire.Ready || fire.LastFire == null || fire.LastWords == "") return;
+            var s = hud.State;
+            if (!fire || !fire.Ready) return;
             var eye = Eye;
             if (!eye) return;
-            var s = hud.State;
+            if (fire.LastFire == null || fire.LastWords == "")
+            {
+                LoadWords(s, eye);
+                return;
+            }
             s.FireWords = fire.LastWords;
             s.FireWordsAt = OnScreen(fire.LastFire.At + eye.transform.right * fire.LastFire.Radius);
+        }
+        // HAUL-WEIGHT-1: "5 logs · 35 kg" on the same small plate (a fire's words come first): beside the pile or the sledge he
+        // looks at; low in the middle, over the message line, for what he carries
+        void LoadWords(HudState s, Camera eye)
+        {
+            if (!haul || !haul.On || CrashWatchDeath.Down) return;
+            s.FireWords = haul.LoadWords(out var at, out bool carried);
+            if (s.FireWords == "") return;
+            s.FireWordsAt = carried ? new Vector2(eye.pixelWidth * 0.5f - 90f * eye.pixelHeight / 1080f, eye.pixelHeight * 0.17f) : OnScreen(at);
         }
         // null: behind the camera, or there is none
         // PLAY-FIX-6 (5): a long piece's prompt sits at its end nearer the middle of the picture (a little way in from the tip); a short one's (under 0.9 m) at its middle as before
@@ -301,6 +315,13 @@ namespace GE.Survival.Hud
                 return;
             }
             if (!fire || !fire.Ready) return;
+            // HAUL-WEIGHT-1: what the next press does at the sledge
+            if (haul && haul.SledgeWord(out var sledgeKey, out var sledgeWord, out var sledgeAt))
+            {
+                Say(s, sledgeKey, sledgeWord);
+                s.PromptAt = OnScreen(sledgeAt);
+                return;
+            }
             if (bag.BundleAimed(out var bundle))
             {
                 Say(s, "F", "take the bundle");
@@ -328,7 +349,8 @@ namespace GE.Survival.Hud
                 Carried(s);
                 return;
             }
-            string what = $"{a.Name}, {WoodFireRig.State(a)}";
+            string what = a.Stone ? a.Name : $"{a.Name}, {WoodFireRig.State(a)}";
+            if (haul && haul.On && HaulStock.Material(a) != null) what += ", " + HaulRules.Kg(ArmfulSettings.KgOf(a));
             bool take = fire.Dragged == null && (bag.OneHand(a, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(a)) || fire.CanTake(a, out _)); // ONE-WORLD-1 (the Lead 12-26): no take prompt while he drags a tree; F only answers "Q lets the tree go" then
             Say(s, take ? "F" : null, take ? "take " + what : what);
             s.PromptAt = EndNearCross(a.A, a.B); // PLAY-FIX-6 (5; the director 12-28): at the end he looks at, not at the middle

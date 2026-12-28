@@ -1,0 +1,129 @@
+using GE.Survival.Fire;
+using UnityEngine;
+
+namespace GE.Survival.FireScene
+{
+    // HAUL-WEIGHT-1: what the haul rule needs of the wood rig. The loaded and the far-off pieces are data; they are drawn
+    // by the same one batch as the wood that lies about (WoodDraw), so there is one look and one draw path.
+    public sealed partial class WoodFireRig
+    {
+        /// <summary>On: what he drags counts as weight in LoopHaul's one rule, so the rig adds no load and no slowing of its own for it</summary>
+        [System.NonSerialized] public bool OneRule;
+        const string StoneModel = "CrashWatch/CoverRock_Low_A";
+        static readonly Color RockCol = new Color(0.33f, 0.34f, 0.36f);
+        static readonly Color OreCol = new Color(0.40f, 0.22f, 0.13f);
+        static readonly Color MetalCol = new Color(0.22f, 0.23f, 0.25f);
+        Material stoneMat;
+        Mesh stoneMesh;
+        Matrix4x4 stoneFit = Matrix4x4.identity;
+
+        /// <summary>The rock's shape: a stand-in, the crash site's low cover rock (a cube where a project has none)</summary>
+        public static Mesh StoneShape()
+        {
+            var go = Resources.Load<GameObject>(StoneModel);
+            var mf = go ? go.GetComponentInChildren<MeshFilter>() : null;
+            return mf ? mf.sharedMesh : null;
+        }
+        WoodDraw.Kind StoneKind()
+        {
+            if (!stoneMesh)
+            {
+                stoneMesh = StoneShape();
+                if (!stoneMesh) stoneMesh = cubeMesh;
+                var b = stoneMesh.bounds;
+                // the model drawn into a box of one metre round its middle
+                stoneFit = Matrix4x4.Scale(new Vector3(1f / b.size.x, 1f / b.size.y, 1f / b.size.z)) * Matrix4x4.Translate(-b.center);
+            }
+            if (!stoneMat)
+            {
+                stoneMat = new Material(woodMat) { name = "hauled stone" };
+                stoneMat.SetFloat("_Smoothness", 0.25f);
+            }
+            return new WoodDraw.Kind { Mesh = stoneMesh, Mat = stoneMat };
+        }
+
+        /// <summary>Out of the hands or let go of the drag, without setting it down; the next in the arms comes up</summary>
+        public void LeaveHands(WoodPiece p)
+        {
+            if (p == null) return;
+            if (p == Dragged)
+            {
+                LetGoDragged();
+                return;
+            }
+            if (p == Live)
+            {
+                PutAway(p);
+                NextUp();
+                return;
+            }
+            Hands.Remove(p);
+            p.Held = false;
+        }
+
+        // ---------------- pieces that are data only ----------------
+        /// <summary>Changes when the batch is made anew: slots taken from the old one are void</summary>
+        public object DrawKey => draw;
+        /// <summary>The batch draws, or there is no picture at all (a run without a graphics card)</summary>
+        public bool CanDrawData => Instanced || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null;
+        public int SlotsOf(WoodPiece p) => SlotN(p);
+        public int TakeSlots(WoodPiece p) => Instanced ? draw.Alloc(SlotN(p)) : -1;
+        public void GiveSlots(int at, int n)
+        {
+            if (at >= 0 && Instanced) draw.Free(at, n);
+        }
+        public void DrawNow()
+        {
+            if (Instanced) draw.End();
+        }
+
+        /// <summary>One piece drawn as it lies between its ends, moved by m (cold pieces: no glow)</summary>
+        public void DrawPiece(int sl, WoodPiece p, Matrix4x4 m)
+        {
+            if (sl < 0 || !Instanced) return;
+            var axis = p.B - p.A;
+            var dir = axis.sqrMagnitude > 1e-8f ? axis.normalized : Vector3.right;
+            if (p.Stone)
+            {
+                var turn = Quaternion.FromToRotation(Vector3.forward, dir) * Quaternion.Euler(0f, 0f, p.Id * 97f);
+                float w = p.Cm * 0.01f;
+                var col = p.Kind == "ore" ? OreCol : p.Kind == "metal" || p.Kind == "plate" || p.Kind == "glow_scrap" ? MetalCol : RockCol;
+                col *= 0.9f + 0.2f * Mathf.Repeat(p.Id * 0.618f, 1f);
+                draw.Set(sl, 2, m * Matrix4x4.TRS(p.Mid, turn, new Vector3(w, w, p.Len)) * stoneFit, col, Color.black);
+                return;
+            }
+            var rot = Quaternion.FromToRotation(Vector3.up, dir);
+            int n = p.S.Length;
+            float segLen = axis.magnitude / n;
+            for (int i = 0; i < n; i++)
+            {
+                var s = p.S[i];
+                float r = VisR(p, i);
+                var col = ColdCol(p, i);
+                draw.Set(sl + i, 0, m * Matrix4x4.TRS(s.At, rot, new Vector3(r * 2f, segLen * 0.5f * (s.S == SegState.Ash ? 0.6f : 1f), r * 2f)), col, Color.black);
+                draw.Hide(sl + n + 2 + i);
+            }
+            for (int k = 0; k < 2; k++)
+            {
+                int i = k == 0 ? 0 : n - 1;
+                var s = p.S[i];
+                if (p.Cm < 5f || p.Kind == "trunk" || s.S == SegState.Ash)
+                {
+                    draw.Hide(sl + n + k);
+                    continue;
+                }
+                float r = VisR(p, i) * 1.94f;
+                var at = k == 0 ? p.A - dir * 0.004f : p.B + dir * 0.004f;
+                draw.Set(sl + n + k, 0, m * Matrix4x4.TRS(at, rot, new Vector3(r, 0.004f, r)), s.Charred ? ColdCol(p, i) : Grain, Color.black);
+            }
+        }
+        // the colours ShowWood gives a cold piece
+        static Color ColdCol(WoodPiece p, int i)
+        {
+            var s = p.S[i];
+            if (s.S == SegState.Ash) return Ash;
+            if (s.Charred) return Color.Lerp(Color.Lerp(Char, Crust, 0.15f + 0.7f * Mathf.Repeat(p.Id * 0.618f + i * 0.377f, 1f)), Char, Mathf.Clamp01(s.Wet / 0.5f) * 0.2f);
+            return Color.Lerp(DryPale, Dry * 0.55f, Mathf.Clamp01((s.Wet - 0.1f) / 0.3f));
+        }
+    }
+}

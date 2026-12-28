@@ -20,7 +20,7 @@ namespace GE.Survival.Loop
     //     The pull is a load on the walker (Walker.SetLoad, the Move rules' own load curve and no-run line): its weight with the logs
     //     x (friction + loose snow under it + the uphill share). Let go on ground steeper than sledgeSlideDeg it slides back down.
     [DefaultExecutionOrder(9400)]
-    public sealed class LoopHaul : MonoBehaviour, ICutGuide
+    public sealed partial class LoopHaul : MonoBehaviour, ICutGuide
     {
         public LoopSettings settings;
         public readonly List<WoodAxe.Standing> Big = new List<WoodAxe.Standing>();
@@ -36,7 +36,7 @@ namespace GE.Survival.Loop
         readonly Dictionary<WoodAxe.Standing, int> hits = new Dictionary<WoodAxe.Standing, int>(), seen = new Dictionary<WoodAxe.Standing, int>();
 
         void OnEnable() { if (!WoodAxe.Guides.Contains(this)) WoodAxe.Guides.Add(this); }
-        void OnDisable() => WoodAxe.Guides.Remove(this);
+        void OnDisable() { WoodAxe.Guides.Remove(this); SwitchOff(); }
         // the axe's cut ring on a big stem: a log length (thick enough at its thin end)
         public void Needed(Vector3 near, float radiusM, List<NeededPiece> into)
         {
@@ -50,9 +50,10 @@ namespace GE.Survival.Loop
             if (!settings || !rig || !rig.Ready || !ns || !axe || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (LoopRig.NewForest(axe, ref plantedFor)) Plant();
             Adopt();
-            rig.handsMaxKg = Mathf.Max(rig.handsMaxKg, settings.carryMaxKg);
+            rig.handsMaxKg = On ? Rules.handsKg : Mathf.Max(rig.handsMaxKg, settings.carryMaxKg);
             if (rig.Hold != null && rig.Hold.AcrossArms == null) rig.Hold.AcrossArms = t => { if (t == acT && Time.frameCount == acF) return acWas; acT = t; acF = Time.frameCount; acWas = false; foreach (var p in rig.W.Pieces) if (rig.TwinOf(p) == t) { acWas = IsLog(p); break; } return acWas; }; // logs across the arms
             Strikes();
+            ByWeight(); // HAUL-WEIGHT-1: nothing while its switch is off
             Pull();
             Runless();
         }
@@ -69,7 +70,7 @@ namespace GE.Survival.Loop
         void Plant()
         {
             Big.Clear(); hits.Clear(); seen.Clear(); BigFelled = 0;
-            if (TheSledge != null) { Destroy(TheSledge.Root.gameObject); TheSledge = null; }
+            if (TheSledge != null) { ForgetLoad(); Destroy(TheSledge.Root.gameObject); TheSledge = null; }
             if (Hosted) return;
             var up = ns.Upwind.sqrMagnitude > 0.01f ? ns.Upwind.normalized : Vector3.forward; var g = one.Valley.Ground;
             var rng = new System.Random(ns.Settings ? ns.Settings.seed * 17 + 11 : 17);
@@ -128,7 +129,7 @@ namespace GE.Survival.Loop
 
         // ---------------- logs ----------------
         GE.Survival.Hold.HoldPiece acT; bool acWas; int acF = -1;
-        public bool IsLog(WoodPiece p) => p != null && !p.AnyHot && !p.AllAsh && p.Cm >= settings.logMinCm && p.Len >= settings.logLenM * 0.6f && p.Len <= settings.logLenM * 1.6f && !(loop && loop.BurntIds.Contains(p.Id));
+        public bool IsLog(WoodPiece p) => p != null && !p.Stone && p.Kind != "plank" && !p.AnyHot && !p.AllAsh && p.Cm >= settings.logMinCm && p.Len >= settings.logLenM * 0.6f && p.Len <= settings.logLenM * 1.6f && !(loop && loop.BurntIds.Contains(p.Id));
         public WoodPiece LogInHands => rig.Dragged != null && IsLog(rig.Dragged) ? rig.Dragged : rig.Live != null && IsLog(rig.Live) ? rig.Live : FirstLog();
         WoodPiece FirstLog() { foreach (var p in rig.Hands) if (IsLog(p)) return p; return null; }
 
@@ -195,7 +196,7 @@ namespace GE.Survival.Loop
             s.At.y = (yf + yb) * 0.5f; float pitch = -Mathf.Atan2(yf - yb, 1.8f) * Mathf.Rad2Deg;
             s.Root.SetPositionAndRotation(s.At, Quaternion.Euler(pitch, s.Yaw, 0f));
         }
-        public float LoadKg { get { float k = 0f; if (TheSledge != null) foreach (var p in TheSledge.Load) k += p.Kg + p.S[0].Water * p.S.Length; return k; } }
+        public float LoadKg { get { if (On) return loadKg; float k = 0f; if (TheSledge != null) foreach (var p in TheSledge.Load) k += p.Kg + p.S[0].Water * p.S.Length; return k; } }
         public float SlopeDegAlong(Vector3 at, Vector3 dir) { var g = one.Valley.Ground; dir.y = 0f; dir.Normalize(); return Mathf.Atan2(g.SurfaceHeight(at.x + dir.x * 0.75f, at.z + dir.z * 0.75f) - g.SurfaceHeight(at.x - dir.x * 0.75f, at.z - dir.z * 0.75f), 1.5f) * Mathf.Rad2Deg; }
         public float LooseUnder(Vector3 at) { var b = one.Valley.Player.GetComponent<MoveBody>(); return b && b.Pack != null ? Mathf.Max(0f, b.Pack.LooseDepth(at.x, at.z)) : 0f; }
 
@@ -211,7 +212,7 @@ namespace GE.Survival.Loop
                 Pose(s); s.Rope.enabled = true; s.Rope.SetPosition(0, s.Front.position); s.Rope.SetPosition(1, hand);
                 // the pull, on the walker as a load: weight x (friction + loose snow under it + the uphill share)
                 float kg = settings.sledgeKg + LoadKg, loose = LooseUnder(s.At), up = Mathf.Max(0f, Mathf.Sin(SlopeDegAlong(s.At, to) * Mathf.Deg2Rad));
-                PullKg = kg * (settings.sledgeMu + settings.sledgeMuPerM * loose + up);
+                PullKg = On ? HaulRules.Pulled(kg, Rules.sledgeShare, Rules.sledgeLoose, loose, SlopeDegAlong(s.At, to)) : kg * (settings.sledgeMu + settings.sledgeMuPerM * loose + up);
                 player.SetLoad(this, PullKg);
                 if (d > settings.ropeM + 6f) { s.Roped = false; craft?.Note("the rope slipped out of the hand"); }
             }
@@ -245,13 +246,15 @@ namespace GE.Survival.Loop
         // CORE-F-1c (Lead 12-27): the crosshair itself on the sledge or its load, and F would do something there (rope, let go, a log on or off)
         public bool SledgeOnCross(Ray ray, float pad)
         {
-            var s = TheSledge; if (s == null || !s.Root || rig.Dragged != null) return false; bool aimed = SledgeAimed(out bool front);
+            var s = TheSledge; if (On) return s != null && s.Root && LoadBox(pad).IntersectRay(new Ray(s.Root.InverseTransformPoint(ray.origin), s.Root.InverseTransformDirection(ray.direction)));
+            if (s == null || !s.Root || rig.Dragged != null) return false; bool aimed = SledgeAimed(out bool front);
             bool does = s.Roped || aimed && (LogInHands != null ? s.Load.Count < settings.sledgeCap : rig.Hands.Count == 0); if (!does) return false;
             var box = new Bounds(new Vector3(0f, 0.17f, 0f), new Vector3(0.7f, 0.34f, 2.06f)); foreach (var t in s.Shown) if (t) box.Encapsulate(s.Root.InverseTransformPoint(t.position));
             box.Expand(pad * 2f); return box.IntersectRay(new Ray(s.Root.InverseTransformPoint(ray.origin), s.Root.InverseTransformDirection(ray.direction)));
         }
         public bool TapF()
         {
+            if (On) return TakeKey();
             var s = TheSledge; if (s == null) return false;
             bool aimed = SledgeAimed(out bool front); var log = LogInHands;
             if (aimed && log != null) { LayOn(log); return true; }
@@ -263,6 +266,7 @@ namespace GE.Survival.Loop
         }
         public bool LayOn(WoodPiece p)
         {
+            if (On) return LoadPiece(p, out _);
             var s = TheSledge; if (s == null || p == null) return false;
             if (s.Load.Count >= settings.sledgeCap) { craft?.Note($"the sledge is full ({settings.sledgeCap} logs)"); return false; }
             if (p == rig.Dragged) rig.FTap(); // the fire rig's own let-go of a dragged piece
@@ -275,6 +279,7 @@ namespace GE.Survival.Loop
         }
         public WoodPiece TakeOff()
         {
+            if (On) return Unload(0);
             var s = TheSledge; if (s == null || s.Load.Count == 0) return null;
             int i = s.Load.Count - 1; var p = s.Load[i]; s.Load.RemoveAt(i); Destroy(s.Shown[i].gameObject); s.Shown.RemoveAt(i);
             var side = Quaternion.Euler(0f, s.Yaw, 0f) * Vector3.right; var at = s.At + side * (0.9f + 0.35f * (i % 2)) + Quaternion.Euler(0f, s.Yaw, 0f) * Vector3.forward * (0.4f * (i / 2) - 0.4f);
@@ -282,7 +287,7 @@ namespace GE.Survival.Loop
             rig.W.Pieces.Add(p); rig.PlaceAt(p, at, Quaternion.Euler(0f, s.Yaw, 0f) * Vector3.forward);
             craft?.Note($"a log off the sledge ({s.Load.Count} left)"); return p;
         }
-        public void ClearSledge() { if (TheSledge != null && TheSledge.Root) Destroy(TheSledge.Root.gameObject); TheSledge = null; if (one != null && one.Valley != null) one.Valley.Player.SetLoad(this, 0f); PullKg = 0f; }
+        public void ClearSledge() { ForgetLoad(); if (TheSledge != null && TheSledge.Root) Destroy(TheSledge.Root.gameObject); TheSledge = null; if (one != null && one.Valley != null) one.Valley.Player.SetLoad(this, 0f); PullKg = 0f; }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
     }

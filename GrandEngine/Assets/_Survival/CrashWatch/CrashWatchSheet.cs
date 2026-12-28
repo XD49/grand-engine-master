@@ -126,6 +126,8 @@ namespace GE.Survival.CrashWatch
             H<WoodFireSettings>("fire.warm_edge_m", s => s.warmEdgeM.x, (s, v) => s.warmEdgeM.x = v);
             H<WoodFireSettings>("fire.warm_edge_per_kw", s => s.warmEdgeM.y, (s, v) => s.warmEdgeM.y = v);
             // what he carries and finds
+            // HAUL-WEIGHT-1: hauling by weight, off in the play world
+            foreach (var r in GE.Survival.Loop.HaulRules.Rows) { var row = r; H<GE.Survival.Loop.HaulRules>(row.Name, s => row.Get(s), (s, v) => row.Set(s, v)); }
             H<LoopGun>("rifle.damage", g => g.rifleDamage, (g, v) => g.rifleDamage = v);
             H<LoopGun>("rifle.rounds_per_s", g => g.rifleRps, (g, v) => g.rifleRps = v);
             H<LoopGun>("rifle.magazine", g => g.Frames[3].MagSize, (g, v) => { g.rifleMag = R(v); g.Frames[3].MagSize = g.Frames[3].Mag = R(v); }); // the gun filled its magazine as it woke
@@ -282,6 +284,7 @@ namespace GE.Survival.CrashWatch
             else if (t == typeof(WoodFireSettings)) { var f = FindAnyObjectByType<WoodFireRig>(); if (f) { yield return f.Fire; if (f.W != null && f.W.Set != f.Fire) yield return f.W.Set; } }
             else if (t == typeof(MoveSettings)) { var m = FindAnyObjectByType<MoveRig>(); if (m && m.Settings) yield return m.Settings; }
             else if (t == typeof(FreeClimbSettings)) { var f = FindAnyObjectByType<FreeClimber>(FindObjectsInactive.Include); if (f && f.S) yield return f.S; }
+            else if (t == typeof(GE.Survival.Loop.HaulRules)) yield return GE.Survival.Loop.HaulRules.Live;
             else if (t == typeof(LoopGun)) { foreach (var g in FindObjectsByType<LoopGun>(FindObjectsSortMode.None)) if (g.Frames[3] != null) yield return g; }
             else if (t == typeof(SwarmLife)) { foreach (var l in FindObjectsByType<SwarmLife>(FindObjectsSortMode.None)) yield return l; }
             else if (t == typeof(SwarmRig)) { if (SwarmRig.I) yield return SwarmRig.I; }

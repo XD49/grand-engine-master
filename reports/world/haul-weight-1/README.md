@@ -1,5 +1,89 @@
 # HAUL-WEIGHT-1: hauling by weight
 
+Branch `survival/haul-weight-1`, cut from the play trunk 3ef998a2c. Step B is built for the playground. The play world keeps today's rules: `haul.by_weight` is 0 in numbers.csv.
+The step A page (what existed before) is at the bottom.
+
+## Weak points first
+
+1. **Nobody has seen it.** Every run was without a window, so no picture exists yet. The look of the rock, the ore, the metal and the loaded sledge is unchecked.
+2. **The feel is unjudged.** All shares, limits and the two far points of the curve are my stand-ins.
+3. **The slope and deep snow shares are not proven by a gate.** They are in the code (they come from his existing ground rules); the gate walks only on flat ground.
+4. **Far piles as data work in the playground only** (`haul.park_m` 32 there, 0 in the sheet). A parked pile neither dries nor gets wet, and the crash world's wood refill counts pieces, so it must learn about parked ones first.
+5. **The rule on or off in the middle of a play is proven, a save is not.** Nothing here is kept in the world save.
+6. **The switch off is proven by the crash night and the old playground gate, not by every old gate.**
+7. **Rock size.** There is one rock kind now. The Lead's rule of 29 Dec (a hand rock in the forest, a big rock in the river) is not built yet.
+
+## How to play it
+
+1. Open the project on this branch, menu `Survival/Playground`, press Play.
+2. The camp is 29 m behind him. Beside it: a sledge, a thin tree, a thick tree, a grey rock and a rust-brown ore boulder. The axe is in the bar.
+3. Fell or break, then: **F** takes, **hold F** at a rock fills the arms, **Q** at the sledge lays it on, **hold Q** lays all on. **F** at the sledge's front takes the rope, **Q** lets it go. **F** at its back takes one off, **hold F** takes all off.
+
+To feel the old rules in the same place: start Unity with the environment variable `GE_HAUL=off`.
+
+## What is built
+
+| Asked | Built | Where |
+|---|---|---|
+| Weight | kg = real size x a density row per material | `Fire/WoodFire.cs`, `haul.*` rows |
+| One speed rule | felt kg = kg x the share of the way; the sum goes through one curve that now falls until 200 kg | `Loop/HaulRules.cs`, `Loop/HaulWeight.cs` |
+| Sledge | any bulk or counted piece, limit in kg, the load is plain data without a body | `Loop/HaulWeight.cs` |
+| Rock and ore | one boulder each, 4 blows of the axe a piece; it wears the axe | `Loop/HaulSource.cs` |
+| Readout | "5 logs · 35 kg"; counted things have no kg: "12 sticks"; mixed: "1 rock · 13 kg, 2 sticks" | `HaulRules.Words` |
+| Many pieces | piles farther than 32 m become data, one pile a frame at most | `Loop/HaulPark.cs` |
+| What crafting asks | kg and counts near a point, take, put (contract with Coder 5) | `Loop/HaulStock.cs` |
+
+No new key. The one change of a key's meaning, with the switch on only: at the sledge F takes and Q sets down, as everywhere else; before, F did both.
+
+## Numbers (all stand-ins unless said)
+
+| Row | Value | |
+|---|---|---|
+| `haul.wood_kg_m3`, plank | 500 | today's 500 for wood |
+| rock, ore, metal and plate | 2600, 4000, 7800 | real densities, rounded |
+| `haul.hands_kg` | 40 | today's |
+| pack share | 0.25 | agreed by the director to try |
+| drag share, + per m of loose snow | 0.35, 0.6 | |
+| sledge share, + per m of loose snow | 0.10, 0.3 | |
+| sledge limit | 300 kg | |
+| speed at 100 and 200 felt kg | 0.30, 0.15 | below 50 kg the curve is today's |
+| glowing scrap | the plate row | |
+
+## Proof
+
+All without a window. The input system was pumped by the gate, the cursor counted as taken, and the axe was swung through its gate hook.
+
+**`LoopTools.HaulWeightGate`: passed on the final code** (`runs/gate_final.txt`), and on two runs before. One run in between failed: the gate stood 0.8 m from a rock, the camera cannot look that far down, and the rock was at the edge of the crosshair rule. The gate now stands 1.4 m off; the game rule was not changed.
+
+| Asked | Result |
+|---|---|
+| Heavier is slower by the curve | empty 2.19 m/s; 33 kg in the arms 1.36 m/s (x0.62, the curve says x0.62); an 85 kg stem dragged x0.66 (curve x0.66) |
+| The sledge beats the hands | the same 33 kg: 2.12 m/s on the sledge, 1.36 m/s in the arms; 93 kg 1.96 m/s; 274 kg 1.44 m/s |
+| Same pieces and kg back | 15 pieces, 294.4 of 294.4 kg, same ids |
+| A big tree gives more | 14 cm tree 29 kg, 32 cm tree 244 kg |
+| Many pieces | 2000 far pieces became data in 10 s; the frame did not get longer (3.9 ms against 4.6 ms, nothing drawn) |
+| Crafting's calls | counted, taken whole, refused when too little lies there, also off the sledge; a coat and ammo boxes picked up with F |
+| Switch thrown in play | the old curve, the load beside the sledge, no parked piece left |
+
+**Play world, switch off, seed 1, the crash night (`-cw34`):** passed. Warmth, felt cold and fire heat read the same as on the trunk at the clock lines compared (20:30 and 21:00). The hour he first feeds the fire moves from run to run: 22:13 and 00:24 on this branch, 20:54 and 23:21 on the trunk. Two runs each cannot prove that this branch adds nothing to it. What does speak for it: for wood the burning code is unchanged (density is still 500, and the two new stone checks are never true for wood). The first branch run was before the loot rows were added, the second on the final code. In the second trunk run the branch was switched under it after its world was up.
+
+**Old playground gate with `GE_HAUL=off`:** the haul and sledge parts pass with the old keys. Three lines are red: the free cursor at the bench list, and two about setting a stone slab. The trunk shows the same three without a window, so they are not from this branch.
+
+## Changed outside my folders, to be named
+
+`Fire/WoodFire.cs`, `FireScene/` (WoodFireRig, WoodFireDrag2, ArmfulSettings, WoodAxe, new WoodFireHaul), `CrashWatch/CrashWatchSheet.cs` (the haul rows and one line), `Loop/Editor/` (LoopTools: no picture without a graphics card; Gun4PlayTools; PlaygroundWorldGate).
+
+## Next
+
+1. Two rock sizes: a hand rock in the forest, a big rock in the river that only the sledge or two hands move (Lead, 29 Dec).
+2. Proof for the slope and deep snow.
+3. The four stills, when a window is allowed.
+4. SMALL-DROPS-LOOK-1: fatter sticks and kindling first.
+
+---
+
+# Step A: what existed before
+
 Branch `survival/haul-weight-1`, cut from the play trunk 3ef998a2c. This is step A: what exists and what is missing. Nothing in the game is changed by this commit.
 All of it is read from the code; nothing was run for this page.
 
