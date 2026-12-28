@@ -184,17 +184,18 @@ namespace GE.Survival.WatchBeam.EditorTools
         // LAG-1 C and B: the frame with the switches off, each on, both on; the order turned round the second time
         static IEnumerator Mend()
         {
-            var set = W.W.Set; var ways = new[] { ("off", false, false), ("C", true, false), ("B", false, true), ("C+B", true, true) };
+            bool sleep = Has("-lagSleep"); // LAG-MEND-A: B and C stay on, sleeping cold wood off and on
+            var set = W.W.Set; var ways = sleep ? new[] { ("A off", true, true), ("A on", true, true) } : new[] { ("off", false, false), ("C", true, false), ("B", false, true), ("C+B", true, true) };
             foreach (var sp in new[] { Spots[0], Spots[3] })
             {
                 yield return Go(On(sp.x, sp.z)); yaw = 180f; O.Move.Place(hold, yaw); yield return Wait(3f);
                 for (int k = 0; k < 4; k++) for (int j = 0; j < ways.Length; j++)
                 {
-                    var (n, c, b) = ways[k % 2 == 0 ? j : ways.Length - 1 - j]; set.quickLookup = c; set.windNearHeat = b; yield return Wait(3f);
-                    yield return Measure($"mend {sp.n} {n} {k}", true); Say($"  wind asked at {W.W.WindAsked} of {W.W.Pieces.Count} pieces in the last step");
+                    var (n, c, b) = ways[k % 2 == 0 ? j : ways.Length - 1 - j]; set.quickLookup = c; set.windNearHeat = b; if (sleep) set.coldWoodSleeps = n == "A on"; yield return Wait(3f);
+                    yield return Measure($"mend {sp.n} {n} {k}", true); Say($"  wind asked at {W.W.WindAsked} of {W.W.Pieces.Count} pieces in the last step, {W.W.Sleepers} asleep");
                 }
             }
-            set.quickLookup = set.windNearHeat = false;
+            if (sleep) set.coldWoodSleeps = true; else set.quickLookup = set.windNearHeat = false;
         }
 
         // the same night burnt on copies of all the wood, side by side. The copies: the switch off, on, and a control (off, but its answers 1 s later).
@@ -220,7 +221,7 @@ namespace GE.Survival.WatchBeam.EditorTools
                 float Ray(Vector3 p) => GE.Survival.Snow.SnowRig.Rays(f0, gd, p, to, f0.fireRayLowM, f0.fireRayHighM, snow.WallCollider, walls, share);
                 Copy New(string n, bool near)
                 {
-                    var set = JsonUtility.FromJson<WoodFireSettings>(JsonUtility.ToJson(rig.Set)); set.windNearHeat = near; var c = new Copy { N = n, F = new WoodFire(set) { HeldNeverCatch = rig.HeldNeverCatch }, S = new Seen { G = gs, Now = () => now, Ray = Ray } }; c.F.Snow = c.S;
+                    var set = JsonUtility.FromJson<WoodFireSettings>(JsonUtility.ToJson(rig.Set)); if (Has("-lagSleep")) set.coldWoodSleeps = near; else set.windNearHeat = near; var c = new Copy { N = n, F = new WoodFire(set) { HeldNeverCatch = rig.HeldNeverCatch }, S = new Seen { G = gs, Now = () => now, Ray = Ray } }; c.F.Snow = c.S;
                     foreach (var p in rig.Pieces) if (!p.Held && !p.Carried) c.F.Pieces.Add(new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A, B = p.B, S = (WoodSeg[])p.S.Clone(), Id = p.Id, Fixed = p.Fixed, Alone = p.Alone }); return c;
                 }
                 var all = new[] { New("off", false), New("on", true), New("control", false) }; int hot0 = 0; foreach (var p in all[0].F.Pieces) if (p.AnyHot) hot0++;
@@ -245,7 +246,7 @@ namespace GE.Survival.WatchBeam.EditorTools
                     }
                     if (Time.realtimeSinceStartup - slice > 0.2f) { yield return null; slice = Time.realtimeSinceStartup; }
                 }
-                foreach (var c in all) Say($"PAIR   {c.N}: heat over the night {c.KJ / 1000.0:0.000} MJ, wood at the end {c.Kg[c.Kg.Count - 1]:0.0000} kg, pieces left {c.F.Pieces.Count}, ever hot {c.Lit.Count}, gone cold {c.Out.Count}; wind asked at {c.Asked / 6000.0:0} pieces a step, rays {c.S.Asked}; step mean {c.Ms / 6000.0:0.00} ms, worst {c.Worst:0.0}");
+                foreach (var c in all) Say($"PAIR   {c.N}: heat over the night {c.KJ / 1000.0:0.000} MJ, wood at the end {c.Kg[c.Kg.Count - 1]:0.0000} kg, pieces left {c.F.Pieces.Count}, ever hot {c.Lit.Count}, gone cold {c.Out.Count}; wind asked at {c.Asked / 6000.0:0} pieces a step, rays {c.S.Asked}; asleep at the end {c.F.Sleepers}; step mean {c.Ms / 6000.0:0.00} ms, worst {c.Worst:0.0}");
                 foreach (var c in new[] { all[1], all[2] })
                 {
                     var a = all[0]; int only = 0, cat = 0, outN = 0, gone = 0; float cm = 0f, om = 0f, dk = 0f, dg = 0f; foreach (var kv in a.Lit) { if (!c.Lit.TryGetValue(kv.Key, out float x)) only++; else if (x != kv.Value) { cat++; cm = Mathf.Max(cm, Mathf.Abs(x - kv.Value)); } } foreach (var kv in c.Lit) if (!a.Lit.ContainsKey(kv.Key)) only++;
