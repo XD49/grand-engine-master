@@ -1,6 +1,6 @@
 # OWNERS: who holds which code folder
 
-Ruled by the home Lead, 29 Dec 2026 (reversible). Paths are under `GrandEngine/Assets/_Survival/`.
+Ruled by the home Lead, 29 Dec 2026 (reversible). Coder 2 takes no more work (the laptop is away): its folders moved the same day. Paths are under `GrandEngine/Assets/_Survival/`.
 
 **Rules**
 - Only the owner changes a folder. Someone else who needs a change there asks the owner for a call.
@@ -21,12 +21,12 @@ Ruled by the home Lead, 29 Dec 2026 (reversible). Paths are under `GrandEngine/A
 | Smooth, LoopScene | Coder 4 | |
 | Camp | Coder 4 | `FrozenDead.cs` |
 | Food | Coder 4 | `FoodRules.cs` |
-| Fire | Coder 2 | `WoodFire.cs`, `Cold.cs` |
-| FireScene | Coder 2 | `WoodFireRig.cs`, `WoodAxe.cs`, `ColdBody.cs`, `NightScene.cs` |
-| Haul | Coder 2 | `TrunkRig.cs` |
-| Hold | Coder 2 | `HoldPiece.cs` |
-| Items | Coder 2 | `ItemsRig.cs` |
-| WatchBeam | Coder 2 | |
+| Fire | Lead holds, owner named after 1 Jan | `WoodFire.cs`, `Cold.cs` |
+| FireScene | Lead holds, owner named after 1 Jan | `WoodFireRig.cs`, `WoodAxe.cs`, `ColdBody.cs`, `NightScene.cs` |
+| Haul | Coder 6 | `TrunkRig.cs` |
+| Hold | Coder 6 | `HoldPiece.cs` |
+| Items | Coder 6 | `ItemsRig.cs` |
+| WatchBeam | Lead holds, owner named after 1 Jan | |
 | CrashWatch, without the sheet reader | Coder 3 | `CrashWatchRig.cs` |
 | WatchGaze | Coder 3 | `GazeRig.cs` |
 | Anim, Anim/Mix | Coder 5 | `MixBody.cs` |
@@ -38,8 +38,8 @@ Ruled by the home Lead, 29 Dec 2026 (reversible). Paths are under `GrandEngine/A
 | Playground | Coder 6 | |
 | Swarm | office Coder until about 7 Jan, then Coder 4 | `SwarmRig.cs`, `SwarmLife.cs`, `SwarmSleeper.cs` |
 | The sheet reader (`CrashWatch/CrashWatchSheet.cs` until SHEET-READER-1 moves it) | office Coder until about 7 Jan, then a home coder | |
-| Loop: Grid, BuildPlay | Coder 2 | `GridBuild.cs` |
-| Loop: LoopWood, LoopHaul, LoopGrip, LoopRig, LoopSettings, LoopFeedback | Coder 2 | |
+| Loop: Grid, BuildPlay | was Coder 2, not ruled yet: ask the Lead | `GridBuild.cs` |
+| Loop: LoopWood, LoopHaul, LoopGrip, LoopRig, LoopSettings, LoopFeedback | was Coder 2, not ruled yet: ask the Lead | |
 | Loop: GunPlay | Coder 5 | `LoopGun.cs` |
 | Loop: LoopCraft, LoopSwing | Coder 5 | `LoopCraft.cs` |
 | Loop: LoopInventory | Coder 6 | `LoopInventory.cs` |
@@ -50,7 +50,7 @@ Ruled by the home Lead, 29 Dec 2026 (reversible). Paths are under `GrandEngine/A
 
 **One holder each**
 - ProjectSettings and `Survival_Playground.unity`: Coder 3 until the crash rebuild is in.
-- `Mannequin_v03.controller`, `MixSettings.asset`: Coder 5. `FreeClimbSettings.asset`, `MoveSettings.asset`: Coder 6. `ItemTable.asset`: Coder 2.
+- `Mannequin_v03.controller`, `MixSettings.asset`: Coder 5. `FreeClimbSettings.asset`, `MoveSettings.asset`: Coder 6. `ItemTable.asset`: Coder 6 (goes with Items).
 - The full list and the ten worst tangles: `reports/office/own-map-1/README.md`.
 
 Coder 4's list is long. The home Lead splits it after 1 January.
