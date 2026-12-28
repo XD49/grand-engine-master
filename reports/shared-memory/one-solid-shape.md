@@ -16,3 +16,5 @@ The method he agreed to:
 **Why:** each system had its own idea of where the hull is (drawn model, hand-made colliders, soot sheets with nothing under them, the machines' closed-cell map), and every bug was two of them disagreeing; patches fixed one pair at a time.
 
 **How to apply:** no more per-system hull patches. Any new landmark (daughters, towers, rebel bases) follows the same rule. It must not change anything he has played and liked ([[liked-is-locked]], [[wood-is-physical-no-snap]]). Built by Coder 3 as HULL-NIGHT-BUGS-1 on survival/sleeper-1 behind one switch.
+
+**28 Dec, same talk (director):** "how ever I still want the wreck to be procedule so other spawn never is the same". Hard requirement: the solid belongs to each wreck PIECE; the seed lays pieces out differently each time and solids, snow, black lanes, wood, loot and the machines map follow any layout. Proof on seeds 2 and 3 too.
