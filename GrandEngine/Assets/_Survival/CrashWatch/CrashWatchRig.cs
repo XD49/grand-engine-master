@@ -222,6 +222,18 @@ namespace GE.Survival.CrashWatch
         // ================= the start: 20:00, the wreck, the fires =================
         Transform crashRoot; readonly List<WoodPiece> myWood = new List<WoodPiece>();
         public Transform CrashRoot => crashRoot;
+        // for the probe's stills: a spot on a soot lane under open sky, and a spot on top of a drift bank, both near the hull fire
+        public bool SootPoint(out Vector3 at)
+        {
+            at = Vector3.zero; float best = 1e9f; foreach (var (b, _, _, st, _) in topMeshes) { if (!st) continue; for (float z = Mathf.Floor(b.min.z); z <= b.max.z; z += 1f) for (float x = Mathf.Floor(b.min.x); x <= b.max.x; x += 1f) { float d = 1e9f; for (int fi = 0; fi < FirePoints.Count && fi < FireWood.Count; fi++) if (FireWood[fi].Count > 0) d = Mathf.Min(d, Flat(FirePoints[fi] - new Vector3(x, 0f, z)).magnitude); if (d < 2.2f || d > 7f || d >= best || !OpenSky(x, z)) continue; float f = FloorTop(x, z) - G(x, z); if (f < 0.005f || f > 0.08f) continue; best = d; at = new Vector3(x, G(x, z), z); } }
+            return best < 1e8f;
+        }
+        public bool BankPoint(out Vector3 at)
+        {
+            at = Vector3.zero; float best = 1e9f; if (!crashRoot) return false;
+            foreach (var c in crashRoot.GetComponentsInChildren<Collider>()) { if (!WalkBank(c) || c.isTrigger) continue; var m = c.bounds.center; float d = Flat(m - HullFireAt).magnitude; for (int fi = 0; fi < FirePoints.Count && fi < FireWood.Count; fi++) if (FireWood[fi].Count > 0) d = Mathf.Min(d, Flat(FirePoints[fi] - m).magnitude); if (d < 2f || d > 9f || d >= best) continue; if (c.Raycast(new Ray(new Vector3(m.x, c.bounds.max.y + 2f, m.z), Vector3.down), out var h, 10f) && h.point.y - G(m.x, m.z) > 0.25f) { best = d; at = h.point; } }
+            return best < 1e8f;
+        }
         public readonly List<List<WoodPiece>> FireWood = new List<List<WoodPiece>>();   // each fire's own pieces (the probe's hour-by-hour read)
         public readonly List<Collider> HullWalls = new List<Collider>();               // WORLD-CW-6: the hull in the wind-shelter rays
         void DropHullWalls() { if (one && one.Snow) foreach (var c in HullWalls) { one.Snow.ExtraWalls.Remove(c); one.Snow.ExtraShare.Remove(c); } HullWalls.Clear(); }
@@ -1232,11 +1244,13 @@ namespace GE.Survival.CrashWatch
         {
             float g0 = G(at.x, at.z), over0 = ModelTop(at.x, at.z) - g0; string note;
             string overS = over0 < -1e6f ? "beside (within 0.35 m of)" : (over0 * 100f).ToString("0") + " cm over the ground at";
-            if (OpenSky(at.x, at.z)) note = $"{name}: open sky at its place, not moved";
+            // the director 12-28 ("we should spawn the wood after the hull"): the spot is read over the whole lay of the wood (0.6 m round it), not only its middle, so no piece is laid under a drawn bank
+            bool OpenWide(float x, float z) { if (!OpenSky(x, z)) return false; for (int j = 0; j < 8; j++) if (!OpenSky(x + Mathf.Sin(j * Mathf.PI / 4f) * 0.6f, z + Mathf.Cos(j * Mathf.PI / 4f) * 0.6f)) return false; return true; }
+            if (OpenWide(at.x, at.z)) note = $"{name}: open sky at its place, not moved";
             else
             {
                 bool found = false; var best = at;
-                for (float r = 0.5f; r <= FireOpenM + 0.01f && !found; r += 0.5f) for (int k = 0; k < 16 && !found; k++) { float an = k * Mathf.PI / 8f; var c = at + new Vector3(Mathf.Sin(an), 0f, Mathf.Cos(an)) * r; if (!OpenSky(c.x, c.z) || Mathf.Abs(G(c.x, c.z) - g0) > 1.2f || (HullNightLaid && (Flat(c - PileAt).magnitude < 1.5f || Flat(c - HullBodyAt).magnitude < 1.5f || (AxeLaid && Flat(c - AxeAt).magnitude < 1.5f)))) continue; c.y = G(c.x, c.z); best = c; found = true; }
+                for (float r = 0.5f; r <= FireOpenM + 0.01f && !found; r += 0.5f) for (int k = 0; k < 16 && !found; k++) { float an = k * Mathf.PI / 8f; var c = at + new Vector3(Mathf.Sin(an), 0f, Mathf.Cos(an)) * r; if (!OpenWide(c.x, c.z) || Mathf.Abs(G(c.x, c.z) - g0) > 1.2f || (HullNightLaid && (Flat(c - PileAt).magnitude < 1.5f || Flat(c - HullBodyAt).magnitude < 1.5f || (AxeLaid && Flat(c - AxeAt).magnitude < 1.5f)))) continue; c.y = G(c.x, c.z); best = c; found = true; }
                 note = found ? $"{name}: the drawn model stood {overS} its place; MOVED {Flat(best - at).magnitude:0.0} m to open sky at ({best.x:0.0}, {best.z:0.0})" : $"{name}: the drawn model stands {over0 * 100f:0} cm over the ground at its place and NO open spot lies within {FireOpenM:0} m: left where it was";
                 at = best;
             }

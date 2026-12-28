@@ -203,3 +203,92 @@ Before the grants: 303 to 745 inside a solid, 1494 to 2176 feet in a plate. So i
 Wood under a drawn face in the 636-piece drop: 4 to 5 (2 under drawn bank snow, 2 under the leaning skin of HULL_Nose, 0 to 1 in DEB_Crate_27). Start wood: 4 of 83 under drawn bank snow (11 to 15 cm).
 
 The two HULL_Nose pieces lie on open ground with the hull's leaning skin 13 to 14 cm over them. Wood uses continuous collision, and no piece was found inside the hull's closed volume. I read them as sticks that slid under an overhang, which is how a real stick lies. Not proven by eye; no window run was made.
+
+## Things shape the land: the stamp rule (proposal, no code yet)
+
+The director, 28 Dec: "Yes crash shape the land. All thing can shape the land to help the biomes or its land mark procedule generation."
+
+**Frank first.** Every number of days and seconds below is my estimate. Nothing was built or timed. The land code is Coder 4's and I have read only its outline.
+
+### The rule, general (a crash, a daughter foundry, a tower)
+
+A **stamp** is a small change to the land's height, made from the seed alone:
+
+- a place and a turn (from the seed and the landmark's layout rule);
+- a footprint (a box or a line with a width);
+- a height curve inside it (cut down, push up, or flatten to a plane), with a soft rim so there is no step;
+- an optional ground tint (burnt, oiled, packed).
+
+A landmark is a list of stamps plus a list of pieces. The land asks every stamp whose footprint covers a point, once, when it makes that point's height. Near ground and far land read the same function, so the far view and the ground he walks agree.
+
+Because a stamp is made from the seed alone, the land comes out the same every time it is made. So the kept land on Alt+R (Coder 2's LAND-KEEP-1) stays identical.
+
+### Order of work, one pass, no loop
+
+1. The land, with every landmark's stamps already in its height.
+2. For the crash: a gouge along the slide line, banks pushed up at its sides and at the nose, burnt ground as a tint.
+3. The pieces settle on the cut land and tilt with its slope.
+4. Snow drifts against the pieces (the snow grid, not a model).
+5. Wood and loot, laid on what is there.
+6. The machines' map, last.
+
+No step reads a later step. That is what removes today's "lay, then read again 2 s later, then lift".
+
+### What it replaces
+
+- Art's bank meshes (BERM_), their solids (COL_BERM_) and the snow plugs go. A bank is real ground: he, wood and machines read it like any other ground.
+- The soot sheets go. Burnt ground is a tint on the land. So nothing can lie under a black lane any more.
+- With banks and soot gone, four of the seven patches in "what is still a patch" go with them: the wreck floor read for banks and soot, the soot solid, the drawn bank top as floor, and the plugs.
+
+### Locked, as checks in the start line
+
+- The banks still shelter the start fire in the first hull's lee (shelter at his place 0.9 or more, as today's 0.93).
+- No bank he meets on foot at the hull is steeper than he walks (60 degrees, a stand-in). The stamp's curve is capped at that slope, and the start check measures it.
+
+### What I would need to touch in Terrain/ (Coder 4's files)
+
+| File | Change |
+|---|---|
+| `TerrainGen.cs` | `Height(x, z)` adds the stamps that cover the point. A stamp list on the generator, filled from the seed before any height is asked. About 40 lines |
+| `TerrainOne.cs` | Builds the stamp list at start, before the ground window and the far land are made. About 20 lines |
+| `GroundWindow.cs`, `FarLand.cs` | No change if both only call `Height`. I have not checked every path; a tint needs one more channel in the near ground's colour |
+| `ValleyNet.cs` | None. It already stamps the river floor in its own way; I would not merge the two now |
+
+### Cost (estimate)
+
+| Part | Days |
+|---|---|
+| Stamp rule in the land, with the kept-land proof on Alt+R | 2 |
+| Crash stamps: gouge, side banks, nose bank, tint | 1.5 |
+| Pieces settle and tilt on the cut land | 1 |
+| Snow drift against pieces from the snow grid | 1.5 |
+| Start checks (shelter, slope, nothing under a face), seeds 1 to 3 | 1 |
+| **Added to the 7 days of the piece rule** | **7** |
+
+So the whole new crash is about 14 days of my work, after Art's pieces pass.
+
+Black start: each height asked near a landmark costs a few more operations; far from one it costs one box test. I expect under 0.5 s added to the 40 s start on the laptop and no change to the frame, because heights are made at start and when the window moves. **Not measured.** The first thing I would build is the timing probe.
+
+### Risks
+
+1. Snow drift from the grid may not look as good as Art's sculpted banks. That is a look he must judge in a window.
+2. The far land is coarser than the near ground. A 2 m bank may not show from far, or may pop when he comes near.
+3. The slide line gives the crash a direction. With the wind rule for the fires, that is two directions per seed to keep sensible.
+
+## Steel protects, and wood after the hull (28 Dec, later)
+
+**Steel protects** (the director: "No, steel protects"). A bite now needs a clear line from the machine to him. A wreck solid or a closed bank between them stops it: no harm, and the machine goes back to hunting him.
+
+| Seed 1 hull night, cap 9 | Night A | Night B |
+|---|---|---|
+| Bites landed | 188 | 221 |
+| Bites stopped by steel | 0 | 0 |
+| Different machines that bit him | 7 | 7 |
+| Biter's distance from him | 0.4 to 1.4 m | not read |
+
+- **Machines do reach him inside the hull.** Seven different machines got in and bit him with a clear line. The hull is not a safe box.
+- **No bite was stopped in either night.** Since the body rule keeps machines out of the walls, none stood behind a wall to bite. So the wall test has not fired in play yet.
+- The test itself is checked at each start: of 16 places 6 m round his hull place, 12 have steel between them and him; the clear lines are 0 to 68 degrees (the hull's open mouth).
+- His spot still counts as closed ground on the machines' map, yet they reach him. They come in by chasing him directly, not by the map. I did not measure the opening's width.
+
+**Wood after the hull** (the director: "we should spawn the wood after the hull"). A fire's spot is now read over the whole lay of its wood (0.6 m round it), not only its middle. Start wood under a drawn face: 4 of 83 before; 0 of 83 in two nights; 1 to 2 of 83 in the start check's restart lives (1 to 4 cm, soot rim and one bank). Three fires moved for it: F4 1.0 m (was 0.5), F5 0.5 m (was 0), F6 2.0 m (was 1.5).
