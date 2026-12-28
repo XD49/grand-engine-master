@@ -1,42 +1,86 @@
-# ART-HAULER-TEX-1: the Nose in its own aircraft skin
+# ART-HAULER-TEX-1: all eight crash pieces in their own aircraft skin
 
-One question for the director: is this the skin of a real aircraft? Mid, Tail and the five small pieces wait for the answer.
+The Nose, Mid and Tail each have their own skin. The engine, hull slice, propeller, fin and wing end share one.
 
-![before and new](sheet.jpg)
+![Nose](sheet_nose.jpg)
+![Mid](sheet_mid.jpg)
+![Tail](sheet_tail.jpg)
+![Five small pieces](sheet_small.jpg)
 
 ## Weak points
-- By the fire the inside still looks brown. The paint is now blue-grey; the orange light does the rest. The grey test man turns tan in the same picture. A less orange fire would show more steel.
-- The inside is busy. Ribs, blankets, pipes and boxes fill every wall.
-- The relief is painted, not modelled. Close up and from the side the ribs and pipes are flat.
-- Rivets are about one pixel wide. They show within a few metres and vanish further off.
-- The torn beams, strips and trims share small strips of the picture, so their detail does repeat.
-- The scraped chin is mostly hidden by the snow bank in the outside picture.
-- The black line up the wall behind the fire is the unlit side of a raised frame, not paint.
-- These are Blender pictures. Nothing was tested in the game.
+- Nothing was tested in the game. These are Blender pictures.
+- The game's steel shader cannot show the skins yet. See "Shader".
+- The damage is painted, not modelled. From the side, close up, the relief is flat.
+- On the Mid the slide scrapes run up and down, because it slid sideways. From far they can read as drips or icicles.
+- By the fire the insides still look brown. The paint is blue-grey; the orange light does the rest.
+- The insides are busy. Ribs, blankets, pipes and boxes fill every wall.
+- In white day light the hulls look a little blue.
+- The wing end lies under thick snow in these pictures. Its rivets, scrapes and burnt end barely show, from above or below.
+- The hull slice is small and torn on every side, so burnt metal covers much of it.
+- All blades of the propeller share one picture, so they carry the same marks. Both sides of the fin share one picture too.
+- Beams, torn strips and trims share small strips of the picture, so their detail repeats.
+- Rivets are about one pixel wide. They vanish beyond a few metres.
 
-## What is painted, and why it sits there
-- Outside: skin plates end on the frames. Rivets run only on seams and frames. Service doors, fuel caps, small air holes, side doors with a dull red rim, a roof way out, window frames.
-- Marks: a worn pale band with a red edge, a black patch before the glass, a dark walkway on the roof. No words, letters or numbers.
-- Inside: ribs on the same frames as the outside rivets, padded blankets between them (some torn or gone), cable and pipe runs, junction boxes, breaker cabinets, a hard lower lining with a lashing rail and rings.
-- The floor has its own skin: pressed tread, rail beds, tie-down rings, load lines, oil, old fire marks.
-- Crash: long scrapes along the chin and the torn side, bare metal and soot at the torn edge, soot by the fires.
-- Cold: frost on upward and windward faces and at the foot, packed snow on the roof, blown snow on the floor by the torn side.
+## What changed since the approved Nose
+- The inside of the Nose is the same, pixel for pixel, except where a face uses the outside skin.
+- Outside, all three hulls have stronger scrapes on the slide side, and wider soot and scorch at the torn edges. This was the Lead's note.
+- The crash damage now shows from 20 m in the pictures.
 
-## Cost
-- One picture set of 2048 x 2048 for the whole Nose, inside and outside: colour, normal, mask.
-- About 16 MB of texture memory in the game (three maps, BC7, with mips). It is about 13 MB with a BC1 colour map.
-- Three hulls would be about 48 MB if each has its own.
-- The hull runs at 64 px/m. A few small fittings are finer or stretched to fit.
-- One material instead of five. Shape, solids, plates and points are unchanged, and no triangle was added.
+## What belongs to each piece
+- Mid: wing roots, the cargo hold with its lashing gear, the side doors.
+- Tail: the rear dome, the fin root, the torn front door frame.
+- Engine: long opening covers, half-open cooling gills, two breathing pipes a side with smoke behind them, a burnt back end.
+- Hull slice: the same frames, windows, blankets and floor as the hulls.
+- Propeller: bare worn front edges, a rubber boot at the root, a dull yellow tip.
+- Fin: rudder on hinges, the hull's pale band and red line, scrapes and scorch at the broken foot.
+- Wing end: covers and hinges on top, long scrapes at the tip underneath.
+- No words, letters or numbers anywhere.
 
-## Shader
-- **The game's steel shader (`GE/Survival/WallPlate`) cannot show it as it is.** It lays its picture by world position and ignores the model's own layout.
-- It needs one switch: read the model's own layout (UV) instead of world metres, with the normal map following that layout, and the large-scale macro picture turned off.
-- Its lighting, snow and day air can stay. The mask uses the same channel order: metal, ledge, snow, smoothness.
-- The mask's snow channel is zero inside the hull, so the inside floor should stay clear of weather snow. The coder must check this, because the shader adds snow by its own sum.
-- Plain URP Lit can show the skin today, but without the weather snow and the day air. It also needs metal and smoothness repacked into its own map.
-- The corner colours (`Dirt`) are no longer needed. Dirt is in the picture.
+## Texture memory
+Worked out from the picture sizes, not measured in the game. Three maps each, BC7, with mips.
+
+| Set | Size | Memory |
+|---|---|---|
+| Nose | 2048 x 2048 | 16 MB |
+| Mid | 2048 x 2048 | 16 MB |
+| Tail | 2048 x 2048 | 16 MB |
+| Five small pieces, shared | 2048 x 1024 | 8 MB |
+| **Total** | | **56 MB** |
+
+With a BC1 colour map the total is about 47 MB.
+
+## Models
+| Piece | Triangles | Material |
+|---|---|---|
+| Nose | 1369 | Hull_Skin_Nose |
+| Mid | 1854 | Hull_Skin_Mid |
+| Tail | 1075 | Hull_Skin_Tail |
+| Engine | 386 | Hull_Skin_Small |
+| Hull slice | 378 | Hull_Skin_Small |
+| Propeller | 160 | Hull_Skin_Small |
+| Fin | 138 | Hull_Skin_Small |
+| Wing end | 108 | Hull_Skin_Small |
+
+- Each new FBX was read back and compared with v01. Shape, solid and points are the same in all eight.
+- Each has one material and one UV layer, called `skin` (UV0).
+- The old corner colours (`Dirt`) and the old tile and macro layouts are not in the new files. Nothing here needs them.
+
+## Shader: what the coder needs
+Read from the shader's code, not tried in Unity.
+
+1. `GE/Survival/WallPlate` lays its picture by world position. It needs a switch that reads UV0 instead, for all three maps.
+2. The normal map must then use the model's own tangents, not the world directions. Green is up (+Y).
+3. The large-scale macro picture must be off for these materials.
+4. The corner colour (`Dirt`) must be ignored, because the mesh no longer has it.
+5. Mask channels stay in the same order: R metal, G ledge, B may hold snow, A smoothness.
+6. Lighting, weather snow and day air can stay as they are.
+7. Check that weather snow stays off the inside floor. Mask B is zero there, but the shader adds snow by its own sum.
+8. Import: colour as sRGB, mask as linear, normal as a normal map. Import tangents, or let Unity make them.
+
+Until the switch exists, plain URP Lit can show the skins. It has no weather snow or day air, and needs metal and smoothness repacked.
 
 ## Files
-- `ArtSource/Vehicles/HaulerPieces/v02_skin/`: `skin.py` (layout), `paint.py` (paints the maps), `render.py`, `tex/`.
-- The FBX with the new layout is not exported yet. It follows a yes.
+- `ArtSource/Vehicles/HaulerPieces/v02_skin/fbx/`: the eight models.
+- `ArtSource/Vehicles/HaulerPieces/v02_skin/tex/`: `Nose`, `Mid`, `Tail` and `Small`, each with `_colour`, `_normal` and `_mask`.
+- `skin.py` makes the layout, `paint.py` the maps, `export.py` the FBX, `render.py` the pictures.
+- The old before/after sheet of the Nose is `sheet.jpg`.
