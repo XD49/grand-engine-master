@@ -1,0 +1,41 @@
+fw_t3.xml 7 of 7 passed, 0 failed
+Passed AtTheEdgeTheWordsDoNotBlink
+    
+Passed EmbersSaySoAndFreshWoodOnThemIsCatching(0.4f)
+    FIREWORDS embers 0.4 kW: fed, it says 'Catching.' (the count: last flame at 216 s); it flamed after 31.1 s
+Passed EmbersSaySoAndFreshWoodOnThemIsCatching(0.2f)
+    FIREWORDS embers 0.2 kW: fed, it says 'Catching.' (the count: last flame at 196 s); it flamed after 34.1 s
+Passed EmbersSaySoAndFreshWoodOnThemIsCatching(0.15f)
+    FIREWORDS embers 0.15 kW: fed, it says 'Catching.' (the count: last flame at 196 s); it flamed after 34.2 s
+Passed LookingAtTheHottestWoodFromTheEdgeIsLookingAtTheFire(1.15f)
+    FIREWORDS 1.15 kW: 720 looks, no fire 0 times, at most 8.3 deg off its hot wood; the old rule had no fire 248 times
+Passed LookingAtTheHottestWoodFromTheEdgeIsLookingAtTheFire(1.0f)
+    FIREWORDS 1 kW: 720 looks, no fire 0 times, at most 8.3 deg off its hot wood; the old rule had no fire 184 times
+Passed LookingAtTheHottestWoodFromTheEdgeIsLookingAtTheFire(0.6f)
+    FIREWORDS 0.6 kW: 720 looks, no fire 0 times, at most 8.2 deg off its hot wood; the old rule had no fire 0 times
+fw_t1.xml 188 of 190 passed, 2 failed
+Failed ACribBurnsDownWithoutPopping(0,1)
+    CRIB PROBE
+crib built: top 1.01 m, settled inside each other 0.010 m (twig 4 seg 0 in stick 7 seg 0)
+ 1 min | 26 left | 26 burning |  0 awake | top 0.87 | woken 80 | pushed up by the simulation 41 (most 0.008 m)
+ 2 min | 26 left | 22 burning |  0 awake | top 0.84 | woken 90 | pushed up by the simulation 41 (most 0.008 m)
+ 3 min | 22 left | 22 burning |  0 awake | top 0.80 | woken 116 | pushed up by the simulation 41 (most 0.008 m)
+ 4 min | 22 left | 22 burning |  0 awake | top 0.42 | woken 162 | pushed up by the simulation 57 (most 0.008 m)
+ 5 min | 22 left | 12 burning |  0 awake | top 0.42 | woken 162 | pushed up by the simulation 57 (most 0.008 m)
+ 6 min | 22 left | 12 burning |  0 awake | top 0.42 | woken 162 | pushed up by the simulation 57 (most 0.008 m)
+ 7 min | 22 left | 12 burning |  0 awake | top 0.36 | woken 182 | pushed up by the simulation 57 (most 0.008 m)
+ 8 min | 12 left 
+Passed AtTheEdgeTheWordsDoNotBlink
+    
+Passed EmbersSaySoAndFreshWoodOnThemIsCatching(0.4f)
+    FIREWORDS embers 0.4 kW: fed, it says 'Catching.' (the count: last flame at 216 s); it flamed after 31.1 s
+Passed EmbersSaySoAndFreshWoodOnThemIsCatching(0.2f)
+    FIREWORDS embers 0.2 kW: fed, it says 'Catching.' (the count: last flame at 196 s); it flamed after 34.1 s
+Failed EmbersSaySoAndFreshWoodOnThemIsCatching(0.1f)
+    
+Passed LookingAtTheHottestWoodFromTheEdgeIsLookingAtTheFire(1.15f)
+    FIREWORDS 1.15 kW: 720 looks, no fire 0 times, at most 1.3 deg off its hot wood; the old rule had no fire 0 times
+Passed LookingAtTheHottestWoodFromTheEdgeIsLookingAtTheFire(1.0f)
+    FIREWORDS 1 kW: 720 looks, no fire 0 times, at most 1.3 deg off its hot wood; the old rule had no fire 0 times
+Passed LookingAtTheHottestWoodFromTheEdgeIsLookingAtTheFire(0.6f)
+    FIREWORDS 0.6 kW: 720 looks, no fire 0 times, at most 1.3 deg off its hot wood; the old rule had no fire 0 times

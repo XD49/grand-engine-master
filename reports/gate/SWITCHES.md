@@ -24,6 +24,22 @@
 - **To turn it on:** write `cam.tight,1`
 - **To turn it off again:** delete the row, or write `cam.tight,0`
 
+### Roofs keep the snow off
+
+- **Its name in the file:** `fire.roof`
+- **What it does:** no snow falls under a roof: on a fire, on stored wood, or on the ground. Wind still blows snow in, and cold and the snow already lying stay as they are.
+- **Default: OFF.** Off means snow falls under roofs as it does today.
+- **To turn it on:** write `fire.roof,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.roof,0`
+
+### Fire words
+
+- **Its name in the file:** `fire.words`
+- **What it does:** the words a fire says when you look at it (how long it will last), shown with F12.
+- **Default: OFF.** With this off, F12 no longer shows fire words. Today F12 shows the old ones. Normal play (without F12) shows no fire words either way.
+- **To turn it on:** write `fire.words,1` (the new words, with F12). Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.words,0`
+
 ### Cold wood sleeps
 
 - **Its name in the file:** `fire.cold_wood_sleeps`

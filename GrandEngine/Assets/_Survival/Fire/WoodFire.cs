@@ -240,6 +240,12 @@ namespace GE.Survival.Fire
         // DRY-1: roofs (the placeholder board): wood inside one of these boxes, below its top, is under a roof
         public readonly List<Bounds> Roofs = new List<Bounds>();
         public bool RoofedAt(Vector3 at) { foreach (var b in Roofs) if (at.x >= b.min.x && at.x <= b.max.x && at.z >= b.min.z && at.z <= b.max.z && at.y <= b.max.y) return true; return false; }
+        // ROOF-1 (director 12-26): something solid straight over this point (null: nothing is asked). Wood that burns, glows or lies in a fire
+        // takes no falling snow there. Only the falling snow: it is no DRY-1 roof (no slow drying), and wind, cold and the snow it lies in stay
+        public System.Func<Vector3, bool> Overhead;
+        public bool NoFallOn(WoodPiece p, in WoodSeg g) => g.Roofed || !p.Held && (g.S != SegState.Cold || g.CanCatch || g.Q > 0f ? Overhead != null && Overhead(g.At) : OverheadStored != null && OverheadStored(g.At));
+        /// <summary>The same question for wood lying cold away from a fire (stored wood; director 12-26: "that is how roof work everywhere"). Null: it gathers snow as before.</summary>
+        public System.Func<Vector3, bool> OverheadStored;
         // DRY-1: the radiant heat the fires give a cold piece no flame touches, kW (only where it is over dryMinKwM2; never lights it)
         public float AwayKw(Vector3 at, bool held, float side)
         {
@@ -392,7 +398,7 @@ namespace GE.Survival.Fire
                     if (shake) g.SnowKg *= 1f - s.shakeShare;
                     g.Roofed = !p.Held && Roofs.Count > 0 && RoofedAt(g.At);
                     // the snow it lies in: what falls lands on the snow over it, not on it; the snow against it draws its heat
-                    float open = 1f - g.Cover, snowKgS = g.Roofed ? 0f : snowKgS0 * open, snowKw = snowKgS * s.snowKjPerKg, coverKw = s.coverKwM2 * side * g.Cover;
+                    float open = 1f - g.Cover, snowKgS = snowKgS0 <= 0f || NoFallOn(p, g) ? 0f : snowKgS0 * open, snowKw = snowKgS * s.snowKjPerKg, coverKw = s.coverKwM2 * side * g.Cover;
                     bool smothered = g.Buried || g.Cover >= s.coverOutShare;
                     if (g.Buried) g.Q = g.QOther = 0f; else { g.Q *= open; g.QOther *= open; }
                     // SNOW-SMOTHER (director 12-13): buried hot wood is quenched over quenchS x its buried share: no flame, the glow dims with it;

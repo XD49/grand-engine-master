@@ -1,0 +1,33 @@
+== mouth_old1: eb63550f3, without the log mend
+-- burn from last wood 190 to 389: count / real
+   168 counts, over 10% too long: 0; 221:184/168 233:169/156 245:157/144 257:145/132 269:125/120 281:113/108 294:98/96 306:86/84 318:74/71 330:58/59 342:46/47 354:34/35 366:22/23 378:11/11
+the two branches (161, 162): 24 steps of 0.5 cm or more in a second: 192 s #161 8.0 cm (ends' height -0.8 -2.0); 192 s #162 17.6 cm (ends' height -5.6 -0.3); 193 s #161 6.1 cm (ends' height -0.8 -1.1); 193 s #162 22.8 cm (ends' height -4.6 +0.3); 194 s #161 3.8 cm (ends' height -0.6 -0.6); 194 s #162 9.0 cm (ends' height -4.5 +0.3); 195 s #161 1.6 cm (ends' height -0.2 -0.3); 195 s #162 2.6 cm (ends' height +0.0 +0.2); 196 s #161 2.3 cm (ends' height -0.6 -0.7); 196 s #162 2.3 cm (ends' height -0.2 +0.2); 197 s #161 1.3 cm (ends' height -0.4 -0.3); 197 s #162 1.3 cm (ends' height -0.3 +0.1); 198 s #161 0.6 cm (ends' height -0.2 -0.2); 198 s #162 0.6 cm (ends' height +0.0 +0.0); 219 s #161 1.7 cm (ends' height -1.6 -0.1); 219 s #162 1.9 cm (ends' height -1.9 -0.9); 225 s #161 0.9 cm (ends' height -0.7 -0.4); 225 s #162 0.5 cm (ends' height -0.5 -0.4)
+the end told moved by over 2.5 s between two counts:
+225: end told 405->402; others #161 [1.64, 1.25, 0.56, 0.24] -> [1.64, 1.3, 0.58, 0.24] #162 [1.57, 1.18, 0.53, 0.25] -> [1.59, 1.25, 0.56, 0.26]
+259: end told 402->394; others #161 [1.51, 1.16, 0.51, 0.21] -> [1.51, 1.25, 0.59, 0.24] #162 [1.45, 1.12, 0.49, 0.22] -> [1.45, 1.17, 0.52, 0.23]
+294: end told 394->392; others #161 [1.37, 1.1, 0.51, 0.21] -> [1.37, 1.16, 0.56, 0.23] #162 [1.3, 1.03, 0.45, 0.2] -> [1.3, 1.08, 0.46, 0.21]
+== mouth_old2: eb63550f3, without the log mend
+-- burn from last wood 190 to 425: count / real
+   204 counts, over 10% too long: 38; 221:249/204 235:217/190 249:203/176 263:183/162 277:161/148 291:147/134 306:129/120 320:111/106 334:95/92 348:79/78 362:63/63 376:49/49 390:35/35 404:21/21 418:7/7
+the two branches (161, 162): 33 steps of 0.5 cm or more in a second: 192 s #161 29.0 cm (ends' height -26.8 -28.1); 192 s #162 38.8 cm (ends' height -31.4 -28.4); 193 s #161 6.4 cm (ends' height -0.9 -1.5); 193 s #162 21.9 cm (ends' height -7.6 +0.5); 194 s #161 1.9 cm (ends' height -0.1 +0.1); 194 s #162 2.1 cm (ends' height +0.1 +0.1); 195 s #161 1.8 cm (ends' height -0.2 +0.2); 195 s #162 2.0 cm (ends' height -0.1 +0.1); 196 s #161 1.8 cm (ends' height -0.3 +0.2); 196 s #162 2.2 cm (ends' height -0.1 +0.2); 197 s #161 1.7 cm (ends' height -0.4 +0.3); 197 s #162 2.3 cm (ends' height +0.0 +0.1); 198 s #161 2.2 cm (ends' height +0.0 +0.5); 198 s #162 0.9 cm (ends' height +0.1 +0.1); 219 s #161 1.6 cm (ends' height -1.6 -0.8); 219 s #162 1.9 cm (ends' height -1.8 -0.8); 225 s #161 0.9 cm (ends' height -0.7 -0.3); 225 s #162 0.5 cm (ends' height -0.5 -0.2)
+the end told moved by over 2.5 s between two counts:
+225: end told 470->464; others #161 [1.62, 1.0, 0.39, 0.15] -> [1.62, 1.04, 0.4, 0.16] #162 [1.52, 0.9, 0.33, 0.15] -> [1.52, 0.97, 0.34, 0.15]
+226: end told 464->475; others #161 [1.62, 1.04, 0.4, 0.16] -> [1.59, 0.94, 0.37, 0.15] #162 [1.52, 0.97, 0.34, 0.15] -> [1.48, 0.8, 0.3, 0.14]
+227: end told 475->472; others #161 [1.59, 0.94, 0.37, 0.15] -> [1.58, 0.94, 0.37, 0.15] #162 [1.48, 0.8, 0.3, 0.14] -> [1.48, 0.81, 0.31, 0.14]
+228: end told 472->457; others #161 [1.58, 0.94, 0.37, 0.15] -> [1.62, 1.06, 0.41, 0.16] #162 [1.48, 0.81, 0.31, 0.14] -> [1.52, 1.0, 0.36, 0.16]
+229: end told 457->453; others #161 [1.62, 1.06, 0.41, 0.16] -> [1.62, 1.08, 0.43, 0.17] #162 [1.52, 1.0, 0.36, 0.16] -> [1.52, 1.02, 0.37, 0.17]
+259: end told 452->446; others #161 [1.49, 0.98, 0.38, 0.15] -> [1.5, 1.04, 0.41, 0.16] #162 [1.39, 0.92, 0.33, 0.15] -> [1.4, 1.0, 0.35, 0.16]
+266: end told 446->443; others #161 [1.48, 1.02, 0.4, 0.16] -> [1.47, 1.01, 0.39, 0.16] #162 [1.37, 0.98, 0.35, 0.15] -> [1.37, 0.99, 0.35, 0.16]
+267: end told 443->439; others #161 [1.47, 1.01, 0.39, 0.16] -> [1.47, 1.04, 0.41, 0.16] #162 [1.37, 0.99, 0.35, 0.16] -> [1.36, 1.01, 0.36, 0.16]
+293: end told 438->435; others #161 [1.36, 0.94, 0.37, 0.14] -> [1.37, 0.99, 0.39, 0.15] #162 [1.25, 0.92, 0.33, 0.14] -> [1.26, 0.98, 0.35, 0.15]
+306: end told 434->430; others #161 [1.31, 0.94, 0.36, 0.14] -> [1.31, 0.95, 0.38, 0.15] #162 [1.2, 0.96, 0.33, 0.14] -> [1.19, 0.95, 0.35, 0.15]
+== mouth_new1: af378db69, with the log mend b153983fe
+-- burn from last wood 190 to 388: count / real
+   167 counts, over 10% too long: 0; 221:165/167 232:156/156 243:145/145 254:134/134 265:123/123 276:112/112 288:101/101 299:88/90 310:77/78 321:66/67 332:56/56 343:45/45 354:34/34 365:23/23 376:12/12 387:1/1
+the two branches (161, 162): 17 steps of 0.5 cm or more in a second: 192 s #161 6.0 cm (ends' height -0.8 -1.4); 192 s #162 15.7 cm (ends' height -4.3 +0.0); 193 s #161 5.7 cm (ends' height -1.0 -1.0); 193 s #162 12.7 cm (ends' height -3.3 +0.1); 194 s #161 3.8 cm (ends' height -0.7 -0.2); 194 s #162 7.6 cm (ends' height -1.7 +0.0); 195 s #161 1.4 cm (ends' height +0.0 +0.2); 195 s #162 1.9 cm (ends' height -0.7 -0.1); 218 s #161 1.8 cm (ends' height -1.8 -0.8); 218 s #162 1.6 cm (ends' height -1.6 -0.9); 225 s #161 0.7 cm (ends' height -0.6 -0.4); 225 s #162 1.2 cm (ends' height -1.2 -0.4); 259 s #161 1.2 cm (ends' height -1.2 -0.5); 259 s #162 1.9 cm (ends' height -1.8 -0.8); 294 s #161 0.5 cm (ends' height -0.5 -0.4); 294 s #162 1.0 cm (ends' height -1.0 -0.6); 328 s #162 0.7 cm (ends' height -0.7 -0.3)
+the end told moved by over 2.5 s between two counts:
+== mouth_new2: af378db69, with the log mend b153983fe
+-- burn from last wood 190 to 378: count / real
+   157 counts, over 10% too long: 0; 221:164/157 232:153/146 243:142/135 254:131/124 266:114/113 277:103/102 288:91/90 299:79/79 310:68/68 321:57/57 332:46/46 343:35/35 354:24/24 365:13/13 376:2/2
+the two branches (161, 162): 14 steps of 0.5 cm or more in a second: 192 s #161 18.1 cm (ends' height -16.4 -16.0); 192 s #162 30.0 cm (ends' height -20.7 -15.7); 193 s #161 5.7 cm (ends' height -1.1 -0.9); 193 s #162 14.6 cm (ends' height -5.6 +0.1); 194 s #161 1.5 cm (ends' height -0.4 +0.1); 194 s #162 1.8 cm (ends' height -1.0 +0.1); 215 s #161 1.6 cm (ends' height -1.6 -1.0); 215 s #162 1.7 cm (ends' height -1.7 -0.8); 225 s #161 0.6 cm (ends' height -0.6 -0.4); 225 s #162 0.6 cm (ends' height -0.6 -0.4); 260 s #161 1.0 cm (ends' height -1.0 -0.8); 260 s #162 1.1 cm (ends' height -1.1 -0.7); 294 s #161 0.7 cm (ends' height -0.3 -0.5); 294 s #162 0.6 cm (ends' height -0.6 -0.4)
+the end told moved by over 2.5 s between two counts:

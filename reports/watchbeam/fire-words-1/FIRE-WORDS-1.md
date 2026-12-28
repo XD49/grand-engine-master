@@ -1,0 +1,240 @@
+# FIRE-WORDS-1: what the fire says when he looks at it
+
+Branch `survival/fire-words-1`, off build-1. Not merged; nothing of it enters the play build before the director's first play.
+The words show only behind F12. This page replaces the one the Checker read at 8619e6590.
+
+## Weak points first
+
+0. **Standing: a gate result is not proof for the game.** All fire words gates (status, flicker, small fires) burn in the Playground.
+   What differs from Survival_Loop, read from the two scenes and the code, not measured:
+
+   | | Playground (the gates) | Survival_Loop (the game) |
+   |---|---|---|
+   | **how long wood lasts** (`fuelLastsMul`) | **x1** (the scene's value; the gate's log says "wood lasts x1.0") | **x3** (CampRig sets it from CampSettings at the start) |
+   | joining sticks (`buildPlayRules`) | on: more than 3 loose sticks become 3 bundles | off |
+   | wind eats the wood | added by the gate itself, x(1 + 0.25 per m/s) | the same, from the camp |
+   | place | flat bare yard, no roof, no hull | valley snow; the hull fire lies in the crash's hull |
+   | weather, wind, clock | set and held by the gate | the game's own |
+   | day and cold | held at noon, cold held (the gate moves the clock) | run |
+   | wood | the camp's logs and the gate's sticks | wreck wood, branches, what he finds |
+
+   So **0.92 and 35 % were fitted to five fires whose wood burns three times as fast as the game's.** **The Lead has declared both void** until
+   they are fitted again on five new burns at x3. The fire-status and flicker gate now take the wood life from CampSettings and join no sticks, and
+   are red if that does not take (compiled, not run). Left open: the hull and its roof, the game's own weather and clock. The gate needs a
+   held wind to compare a count with a burn, and a hull stand-in would be a new thing to build. The small-fires gate now sets x3 itself, from the camp's settings; its first run was at x1. Joins happened in every FIRE-STATUS and flicker log that was looked at (1 to 5 a run,
+   the first always 6 pieces into 3 bundles).
+   The night walks run in Survival_Loop, so they do have the game's values.
+1. **One small fire was counted about 60 % too long.** Night walk, 01:25: a stick was fed, the count said 208 s, the flames were gone after
+   about 130 s (04:05 to 04:09). At 04:05 it still said 91 s. The words were right only because dawn was 279 s away; with dawn 150 s away it
+   would have said "Lasts the night" and been wrong. The gate's line 6 does not see this: it burns four big logs, never sticks.
+   Cause not known. Wood that moved early in the burn does not explain it (the Checker's point; the first version of this page called it
+   likely): the game counts again about every second on the wood as it lies. At 03:41 and 04:05 the pile already had 2 pieces, and the fresh
+   counts still said 109 and 91 s. Then, within about 3 seconds, all flames went out, the pile went from 2 pieces to 1 and from 2.33 to
+   1.44 kW. What put them out the log does not show (`walk_night_2.txt`).
+   **Small-fires gate, run 2 (0872d3006, wood x3, `small_fires_run2.txt`, one run, red): the count leaves out the falling snow.** Flames after the feeding, in s; the third column
+   burns the same copy again with the snow that fell and nothing else changed:
+
+   | 6 m/s and 3 cm/h of snow | real | the count | the count + falling snow |
+   |---|---|---|---|
+   | a log and 2 sticks, fresh fire | 313 | 502 | 306 |
+   | 1 stick, old fire | 94 | 153 | 96 |
+   | a log and 2 sticks, old fire | 300 | 432 | 302 |
+   | 2 sticks, old fire | 168 | 188 | 174 |
+   | the other four | 151 to 176 | 164 to 177 | the same as the count |
+
+   Snow landing on burning wood costs it heat, and a weak flame drops to embers. Lying snow is not the cause here: it covered at most 0.19 of the thickness of
+   any wood in the snow round, and the replay with it added gives the same end as the count. So my earlier guess (snow over the last stick) is wrong for this gate.
+   Limits: the gate burns in the open, so this is **not proof for the hull fire of the walk**, which may stand under a roof; the three night walks decide that. The count takes
+   the snow that falls now; if snow starts later the count will still be too long.
+   In dry air and without joining all 14 counts that could be compared came right with the share (4 % too long to 11 % too short); without the share (0.92) a log and 2 sticks came out
+   14 % and 9 % too long, because the wood moves (replayed with its real movement: right).
+   Two other faults in the same run:
+   (a) **it counts a neighbour fire's flames.** Joined round, 4 sticks: 47 s after the first count it said 472 s, real 242 s. From then on the copy held 4 to 5 pieces, the fire 3. The copy takes
+   all hot wood within the fire's radius + 1.5 m, and the count ends at the last flame of any of it. The gate's fires lie 3 m apart, so this is easier there than in play.
+   The worst case of it is the joined round's log and 2 sticks on a fresh fire: 410 of 541 later counts too long, the worst 397 s for 2 s; from 160 s on the copy held 11 pieces, the fire 4 (the Checker).
+   (b) 1 stick on an old fire in 6 m/s: 10 of 178 later counts too long, the worst 61 s for 38 s. A lone stick at about 1.5 kW near the edge of being blown out. **Open; left as it is (Lead).**
+   (c) snow round, 2 sticks on a fresh fire: 42 of 173 later counts too long, the worst 36 s for 18 s. Neither named cause is shown for it: the falling snow changes nothing in
+   its replay, and the copy and the fire both hold 4 pieces. **Open;** the mend may leave it red (the Checker).
+   Not measured: a log and 2 sticks on an old fire in 6 m/s (the fed wood went out after 7 s; the gate asks for a count by then).
+   **Mended in 78005b632, not proved yet:** the count takes the snow that falls now, not under a roof, and only the flames of the fire he looks at. To run: the tests, this gate again, the walks again.
+   **Tonight's weather (the director 12-24: the words count tonight's weather). Built (Lead 12-26), compiles, not run yet.** The game knows the night ahead. In the played scene (LoopNight, `NightScene.MildWeather`) it is a
+   fixed rule without chance: day 1.2 m/s and 0.2 cm/h; from nightfall 180 s calm and clear (0.5 m/s, no snow); then a blizzard to dawn, 1.5 cm/h, its wind rising to 6 m/s in 32 s.
+   Seen in the first walk: Clear up to 177.9 s, Blizzard and 1.50 cm/h at 181.9 s. So a count made in the calm dusk knows nothing of the blizzard that comes within 3 minutes.
+   Seeded, changing weather (`WeatherSim`) exists, but no scene uses it; its tests show one seed gives one timeline, so it could be run ahead the same way.
+   **How:** `ITonightWeather.Ahead(seconds)` gives wind and snowfall that far ahead; the count asks it at each of its steps. NightScene answers with the fixed rule; a scene on `WeatherSim` can answer the same
+   question later (not built). Where the weather was set by hand the answer is "not known" and the count takes the weather of now, as before. Limits: the 6 s blend from one weather to the next is left out;
+   the rule stands a second time beside `MildWeather`, so whoever changes one must change the other: a test and the walk's log (AHEAD lines, against the weather that came) are there to catch it.
+   **FOR THE MERGE: `FireScene/Night/NightScene.cs` is outside my usual grant** (Lead's grant of 12-26, this branch only): `Ahead` and `RuleAt` added, `GustNow` can be asked ahead, and `Start` hands the
+   scene to the fire rig. What the weather does is not changed. The tests' assembly now also refers to `GE.Survival.One`, for the day clock.
+   **The hull fire, three night walks on the OLD count (0872d3006, in the build; `facts/hull_walk_old_count_1..3.txt`, read with `facts/hull.py`).** Counts from 30 s after the wood was laid to the last flame
+   before 20 s without one; "too long" = more than 10 % and 5 s over:
+   | burn | weather | counts too long, walk 1 / 2 / 3 | first compared count, said / real |
+   |---|---|---|---|
+   | wood laid at 256 s | blizzard all through | 120 of 120 / 121 of 121 / 120 of 120 | 256 / 120 s, 257 / 121 s, 259 / 120 s |
+   | at 681 s | by day, 0.2 cm/h | 198 of 390 / 199 of 387 / 198 of 403 | 415 / 391 s, 414 / 390 s, 429 / 404 s |
+   | at 426 s | blizzard, then day | 0 / 0 / 0 | no measure until dawn: a count stops once it is past dawn (93 s away). After dawn exact: 64 / 64 s |
+   The first burn (wood at 50 s, calm until its last minute) has an end that can be measured in walk 1 only: 0 of 158 too long.
+   - In the blizzard the last branch lost its flames with 27 to 43 % of its wood left (burnt down, a part stops at 15 %), in all three walks. Cover 0, quench 0, wet 0, no roof: snow lying over the wood is ruled out there.
+   - By day the count is about 25 s too long all the way down, so its share passes 10 % only near the end. The last branch, alone, went out with 21 % left.
+   - **Near miss (the Checker):** in the blizzard burn the count came within 1 to 3 s of dawn in walks 2 and 3 and passed it by 2 s in walk 1, while the fire died about 143 s before dawn. Only the margin rule held back a
+     false "Lasts the night". The words shown were right in all three walks.
+   - Falling snow is the likely cause in the blizzard, not proved: the same walks with the mend must show it.
+   - **(Since settled by the new walks below: it was falling snow.)** The day burn is not explained by falling snow alone (the Checker): after dawn the third burn stands in the same snow (0.2 cm/h) and wind (0.02 m/s), and there the count is right to 1 s in all three walks. One difference:
+     the day burn ends on one branch alone, the third burn has two. Not proved either. The two are judged apart in the new walks; the mend may leave the day burn as it is.
+   - **What the snow takes** (worked out from the logs with the fire's own formula): blizzard 0.27 kW of 4.04 kW, 7 %, at most 0.66 kW; by day 0.02 of 1.75 kW, 1 %. The same in all three walks. No part was ever under a roof.
+   - The logs here have every second's line and every count; the wood part by part only each fifth second.
+   **Small fires, run 3, with the two mends (32bc80fab, x3; `facts/small_fires_run3.txt`): the gate still FAILS, 4 failed checks in 3 cases (run 2: 12 in 9).** Not the same fires as run 2: every run builds and feeds its own.
+   | still red | said / real | cause |
+   |---|---|---|
+   | wind 6, a log and 2 sticks on a fresh fire | first count 546 / 479 s, 14 % too long; 101 of 479 later counts | the wood moves as it burns: the same count with the wood moved as it really moved gives 478, without 595. New in this run |
+   | wind 6, 1 stick on an old fire | 11 of 174 later counts, worst 76 / 35 s | known and left open (Lead) |
+   | wind 6 and snow, a log and 2 sticks on an old fire | 1 of 259 later counts, worst 272 / 249 s | each piece's own shelter and the wood's movement together: 253; neither alone |
+   - **What the mends did,** same fires, real / count now / count as it was: in the snow 4 sticks fresh 167 / 168 / 338, log and 2 fresh 263 / 263 / 381, 1 stick old 110 / 110 / 143, 2 sticks old 178 / 163 / 188, log and 2 old
+     258 / 287 / 453. The old count lacks both mends, so these pairs do not say which of the two did it. Without snow, by a neighbour: 4 sticks old 305 / 304 / 323.
+   - 2 sticks on a fresh fire in the snow (run 2: 42 of 173 too long): 0 of 180 now. One run, not shown to be gone.
+   **Fire tests at 32bc80fab: 208 of 215 passed, 7 FAILED (`facts/fire_tests_32bc80fab.txt`).** One is the crib on seed 1, known. The six others are new tests of mine whose set-up was wrong, so **falling snow, the weather ahead and the
+   cold branch by a neighbour are not proved by unit tests yet**: the 5 kW fire was still growing with cold wood in it that caught later (count 24 s, fire 233 s: what the ruling "only hot wood counts" gives), the 2 kW one had no
+   flame left, 3 kW burnt out before the snow came, at clock x3 the blizzard is shorter than the test asked for, and the cold branch lay too far off to be in the copy. Now they burn piles that are all alight, 1 to 6 branches. Compiled, not run.
+   **How far the count is over at its worst (Lead 12-26: wood that moves is a limit of the count, no forecast of it).** The count without the 0.92, each second after the feeding, run 3 (`facts/worst.py` on
+   `small_fires_run3.txt` and `small_fires_run3_every1s.txt`); seconds over, (said / real) then:
+   | fires, not joined | 0-60 s | 60-120 s | 120-240 s | after |
+   |---|---|---|---|---|
+   | calm, fresh fire (4) | +1 (302/301) | 0 | 0 | 0 |
+   | calm, settled fire (3) | +4 (317/313) | +3 (270/267) | +1 | 0 |
+   | 6 m/s, fresh fire, sticks only (3) | +1 | 0 | 0 | - |
+   | **6 m/s, fresh fire, a log and 2 sticks** | **+121 (579/458)** | **+114 (551/437)** | **+78 (455/377)** | **+36 (293/257)** |
+   | 6 m/s, settled fire (4) | +12 (186/174) | +7 (136/129) | **+48 (93/45), the lone stick** | +8 (41/33) |
+   | 6 m/s and snow, fresh fire (4) | +6 (163/157) | +1 | 0 | 0 |
+   | 6 m/s and snow, settled fire (4) | +47 (296/249) | +43 (259/216) | +2 | 0 |
+   - One fire of each kind, so these are the misses seen, not the worst there is. In run 2 (old count, dry) the log and 2 sticks were over by 69 s (593/524) in the calm and by 46 s (593/547) at 6 m/s.
+   - **In this one fire (6 m/s, fresh, a log and 2 sticks) the miss lasted past the first minutes:** 26 % of the real time in the first two minutes, 21 % in the next two, 14 % after that. A wider margin for the first minute or two alone would
+     not have covered it. It does not go with every log: of the five log fires measured, not joined, two were over by more than 10 s (+121 and +47), the other three by 8 s at most (the Checker).
+   - **6 m/s and snow, settled fire, a log and 2 sticks:** its first count is 286 against 258 s, 11 % too long. The gate's line for it is green only because of the 0.92, which is void until the refit (the Checker).
+   - The gate feeds 32 fires; 30 are measured. A log and 2 sticks on a settled fire in the calm never flamed, not joined nor joined: no number for it. The joined fires (7) were over by 9 s at most (512/503).
+   - With the 0.92 and the margin of max(15 s, 10 %) a false "Lasts the night" was still possible, had dawn lain just so, in 98 of 479 counts of that fire, 11 of 174 of the lone stick and 1 of 258 of the log and 2 sticks in snow; in none of
+     the others.
+   - **The lone stick, what the count misses:** the stick is on the edge of being blown out, and a small change of the heat round it tips the count from "to the end of its wood" to "out now". At 144 s the fire fell from 2.95 to 1.40 kW and from 5
+     pieces to 3, the count jumped from 48 to 93 s, stayed there 11 s and then said 0 s while the stick flamed 34 s more. The 10 s hold for a better word is just too short for it. Not mended.
+   **The weather told ahead against what came, in the walk logs:** each second `AHEAD <s> <clock> +0s <m/s> <cm/h> +30s ... +60s ... +120s ... +240s ...` is what is told; what came stands in the `SEC` line 30, 60, 120 or 240 s later
+   ("falls X cm/h, wind Y m/s"). The logs of the old count have no `AHEAD` lines.
+   **The same three night walks with the mends and the weather told ahead (6b410b2f1, count code of 32bc80fab; `facts/hull_walk_new_count_1..3.txt`, read with `facts/over.py` and `facts/ahead.py`).** Too long = more than 10 % and more
+   than 5 s over, both sets of walks counted again with that one rule (the table further up, from `hull.py`, let up to 5 s more pass: 198 there is 242 here):
+   | burn | old count: too long, worst | new count: too long, worst |
+   |---|---|---|
+   | first, calm (wood at 50 s) | 0 of 164, no measure, 0 of 170; +4 s | 0 of 164, 0 of 163, **33 of 163**; +3, +2, **+10 s (120/110)**, worst share 22 % (38/31) |
+   | second, blizzard | 121 of 121, 121 of 121, 120 of 120; +145 s | 0 of 120 in all three; +7 s (129/122). Walk 3's flames were out only 10 s before the new branch burnt: `over.py <log> 5` shows it (the Checker) |
+   | third, after dawn | 0 of 69, 68, 69 | 0 of 69, 70, 50; +1 s |
+   | fourth, by day | 242 of 384, 250 of 382, 244 of 397; +26 s | 0 of 383, 395, 288; +4 s (237/233) |
+   - **Falling snow is the cause of both misses, the day burn too.** Each new count was also made without falling snow, same wood, same second: that one is 67 to 153 s over in the blizzard and 18 to 27 s over by day, the old misses. Why the
+     third burn did not need it: the same count without snow is right there too, so its two branches burn to the end of their wood with or without it.
+   - **Still over:** walk 3, first burn, 33 of 163 counts (175 to 207 s), 10 s at most, in the calm and the same with or without snow, so another cause; the wood's movement is likely, not shown. In the blizzard the count is
+     1 to 7 s over all the way, about 6 %; toward the end 11 or 12 counts a walk with 10 s or more left are over 10 % but by less than 5 s (28/25, at worst 12/10).
+   - **The words:** "Lasts the night" came only from 416 to 434 s until dawn, on a fire that burnt 51 to 72 s past dawn. No false one. Three walks of one course.
+   - **Told ahead against what came,** 30, 60, 120 and 240 s ahead, about 1,000 seconds each: the snow was wrong 0 to 2 times, always the second in which the weather turned (180 and 490 s). The wind was off by more than 0.3 m/s only in the
+     5 to 6 s after a turn and the first 3 s of the walk; after dusk's turn the game's own wind swings to -13.8 m/s (Coder 3 has it).
+   - **Cost:** asking the weather ahead 0.44 us, one step of the count 0.04 ms, a whole count 4 ms in the middle and 24 ms at most, spread over up to 13 frames. One count of 3,503 took
+     2.81 ms a frame on average, over the 2.5 ms limit; the rest 2.37 ms at most. The game's whole frame was not measured here.
+   **The rewritten fire tests (ee75a0443; `facts/fire_tests_ee75a0443.txt`): 211 of 212 passed; the one red is the crib on seed 1, known.** Weak: of the piles of 1, 2, 3, 4 and 6 branches the snow (9 cm/h) made a difference to the single
+   branch only: 58.7 s dry, out at once in the snow, 40.1 s when the snow comes after 40 s, count and fire the same each time. The bigger piles burn 225.1 s with or without snow. The cold branch by a neighbour is now in the copy, catches there, and
+   is told as the neighbour's: "Embers. Will not last.", as it should.
+   **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
+   by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
+   A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
+   **One source, for the combiner (accepted twice for now, Lead 12-26; I do not change `MildWeather`):** `MildWeather` keeps its `night` / `wasNight` / `nightFrom` lines, then takes its three numbers from the same
+   function, in place of its own if / else: `RuleAt(settings, one.Clock?.S, T, scale, night, Time.time - nightFrom, 0f, out kindNow, out windNow, out fallNow)`, with `T` and `scale` as in `Ahead`. `FallSet = fallNow` in place of
+   its own line. `Phase` stays with it: night and `into` under `duskCalmMin` = "dusk", later "night", else "day"; so do `PhaseWord`, `BlizzardShare`, the gusts and the air. Nothing the weather does should change by it; `NightAheadTests` then
+   needs its own copy of the rule no longer, only numbers.
+   **The wind of -11.4 m/s when the blizzard starts (not mine; the Lead passes it to Coder 3):** first walk, 181.9 s, 23:38. Cause as I read it: `NightScene.MildWeather` sets `WindAdd = windNow - p.windMs`, the
+   blizzard's whole 15 m/s off at once, while `WeatherState.Update` (Snow/Felt.cs) takes 6 s to blend the wind up to those 15. So for the first seconds the sum is below zero. Not tested by a change.
+   In the walk's hull the fire's shelter is 0.98, so there the coming wind changes little and the coming snow is what counts. The fire model knows only one roof, the test board: **the hull is no roof to it**,
+   so snow lands on the hull fire in the model.
+   My stand-ins in this gate: later counts are read only while something flames, and errors under 10 s are let go. Run 1 (x1) only clears fires that could not join.
+2. **A sixth burn can break the numbers.** 0.92 and 35 % are the Lead's stand-ins, fitted to five burns. The cause is logs that move as they
+   burn, which the count cannot know ahead. Five new runs with these numbers are queued; they are the proof, not the five below.
+3. **It may say "Will not last the night" at a fire that just lasts.** Four of the five burns held longer than the count, by 18 to 34 %.
+   At such a fire, with dawn between the count and the real end, the words are wrong on the safe side.
+4. **The old 26.6 min burn is not explained.** The count said 14.1 min. It would still be red at 35 % (`gate_old_26min.txt`).
+   In one earlier run two logs caught late (43 s). That did not come back in five runs and is not explained either.
+5. **Two of my own tests were wrong.** Full FireScene and Fire tests at ab71f77f4: 200 of 208 passed, 2 failed, 6 gave no result.
+   Failed: the crib on seed 1 (known, CRIB-1) and "a cold log adds nothing", which started from a fire with no flame. The 6 are the
+   cold log test below 5 kW, where the test's fire never flames. Both changed in 9ef25cccc (test file only), **not run yet**. The cold log test
+   now starts at 10, 7 and 5 kW instead of 2, 1.2 and 0.7, so it says nothing about a fire as small as the one in point 1 at its end.
+6. **Worst frame over the 2.5 ms limit in four of the five runs** (2.42, 2.53, 2.61, 2.52, 2.52 ms). The share of a frame is now 2.2 ms instead of 2.5. Not measured yet with 2.2.
+7. **Forced silence is up to 1.4 s.** If the game forgets a fire he is already looking at, the words are gone for 1.1 to 1.4 s. The gate makes
+   this happen; it did not come up in the walks. Walking up to a fire: 0.0 s in all five runs.
+8. The look test does not repeat the old fault at 0.6 kW (the old rule lost it 0 of 720 times there). The first walk does show it near there:
+   08:18, 0.58 kW, 13.2 degrees by the old way, and the words are up.
+
+9. **The counted end jumps by up to 153 s from one second to the next.** The cause is shown for all three jumps the gate caught (50, 103 and 154 s,
+   one fire): **the logs settle by 2 to 9 cm.** Counted again with the wood lying as it lay a second before, the jump is gone (within 1 s); with
+   the old wind, or the old state of the wood, it stays. So it is the fire's own rule, very touchy to how logs lie, and not a fault in the count's inputs.
+   With dawn just inside those jumps the words would turn twice (a band of 140 s of dawns; worst case back in 3 s); at the dawn shown they turned 0 times.
+   Limits: one fire, one run, wood life x1 and sticks joined (the Checker). Not proved for a gusty night. No more runs for it now (Lead). `facts/flicker_cause_run1.txt` (the jumps are all in this run; the second, `run2.txt`, had none over the 20 s from which the gate writes a line).
+    **Proposed against it, not built; the Lead takes both as stand-ins, to be built after the five x3 burns and the fit:**
+    (a) it says "Lasts the night" only when the count reaches past dawn by 10 % of the time to dawn, **and never by less than 15 s** (now: 15 s);
+    (b) a better word must hold 10 s before it shows; a worse one shows at once.
+    The margin comes on top of the believed share (0.92, void for now): a fire must beat both.
+    **Weak: the 10 % is not shown for the times that matter (the Checker).** The four long looks are one kind of fire each time, logs fed to 38 to 53 kW
+    that would burn 32 to 39 minutes, with dawn put near the counted end, about 1,900 to 2,300 s away; there 10 % is 190 s or more. In play, from nightfall, dawn is 600 s
+    away at most: 10 % is then 60 s or less, and two of the three jumps were larger (103 and 154 s). How far a smaller fire near dawn jumps, or
+    any fire at x3, is not measured. All looks are at x1 with sticks joined.
+    Tried by arithmetic, every fifth second kept; dawns, in seconds of width, at which the words turn twice or more
+    (`flicker_look_run1.txt`, `run2.txt`, `flicker_cause_run1.txt`, `run2.txt`, the lines "2, fed again ... ENDS"):
+
+    | rule | look run 1 | look run 2 | cause run 1 | cause run 2 |
+    |---|---|---|---|---|
+    | now (15 s) | 8 | 114 | 137 | 0 |
+    | 15 s and hold 10 s | 7 | 113 | 34 | 0 |
+    | 15 s and hold 60 s | 7 | 105 | 31 | 0 |
+    | 8 %, at least 15 s | 0 | 19 | 9 | 0 |
+    | **10 %, at least 15 s** | **0** | **0** | **0** | **0** |
+
+    The four short looks in the same files (two logs, 38 to 47 s left): with 10 % alone the words turn twice at 3 and 4 s of dawns in two of
+    them; with at least 15 s, as now, in none. So the 15 s has to stay as a floor.
+    The 10 s hold is for the "Catching." flash and is a guess, no run tests it. The price: a fire that would last by less than the margin says "Will not last the night".
+10. **The 70 frames without words and the 0.6 s of "Catching." did not come back** in those two runs, so their cause is still open.
+    The third look, at a fire near 1 kW, never ran because its count was 0 s.
+
+## The five runs (19c2117a0, share 0.95, limits then 10 % long, 30 % short)
+
+| run | count at 0.95, min | real, min | | gate | the same count at 0.92 |
+|---|---|---|---|---|---|
+| 1 | 13.3 | 15.7 | 16 % short | passed | 18 % short |
+| 2 | 12.6 | 17.0 | 26 % short | passed | 28 % short |
+| 3 | 15.2 | 13.5 | **12 % long** | **red** | 9 % long |
+| 4 | 16.9 | 24.8 | **32 % short** | **red** | 34 % short |
+| 5 | 13.3 | 15.9 | 16 % short | passed | 19 % short |
+
+The last column is arithmetic on the same burns, not new runs. When the same wood is burnt again with the logs moved as they really moved,
+the end comes within 0.1 min of the real one in four, and within 0.2 in run 2 (17.2 against 17.0). Wind and shelter do not close the gap.
+Every line of all five runs, that second burn included: `gate_095_run1.txt` to `run5.txt`.
+
+**For the balance sheet, two rows, both marked "fitted to five burns":** share of the count believed 0.92; line 6, too short allowed 35 %.
+
+## What changed since 8619e6590
+
+- **Empty words.** The cause was a new look, not a running count: looking away dropped the answer. A fire now keeps its last words while it
+  still burns, has not lost its flame and has not fallen by more than a third. Gate line 7: a fire that burnt down while he was away never
+  said "Lasts the night" (0 frames in five runs). In both new walks 0 of 121 readings were empty.
+- **Counted before he looks.** Only the nearest fire within 10.5 m, again after 5 s. With 30 fires burning: 0.12 to 0.28 ms a frame on the
+  mean, 2.42 to 2.61 ms in the worst frame.
+- **Only wood that is already hot counts.** New logs were hot after 21 to 30 s in the five runs; until then it never said "Lasts the night".
+  In those seconds he hears the log drop, sees it darken, wet wood smokes, and he hears it catch. What the fire should say then is a
+  question for the director.
+- **A cold log draws nothing from the count:** it fell by exactly the seconds that passed, in all five runs.
+- **A flameless fire over 0.5 kW** gives new wood 90 s to flame, not 20. Test: a wet branch on 1.01 kW flamed after 48 s. With cold wood
+  no longer counted this rule has no say in play over 0.5 kW, so such a fire says "Will not last the night", as the Lead ruled.
+- **Each log with its own shelter** was tried and taken out: up to 16 % too long.
+- Line 6 is a share of the real time, both ways. Words: "Embers. Will not last." and "Catching." stay stand-ins behind F12.
+
+## Other gates
+
+The gate was blind since e8fe272f2 put the words behind F12; mended in caedd3cea. No other gate reads anything that commit hid.
+That is by reading the code, not by running them.
+
+## Still to come
+
+The five new gate runs, the full tests again, and how often the shown words turn back and forth on an edge night (measured only).
+
+Facts: `facts/tests_2.txt` (with the commits of fw_t1 and fw_t3), `walk_night_2.txt`, `walk_low_2.txt`, `gate_095_run1..5.txt`, `gate_old_26min.txt`.
+`gate_095_run1..5.txt` are from 19c2117a0. The other files without `_2` belong to 8619e6590.

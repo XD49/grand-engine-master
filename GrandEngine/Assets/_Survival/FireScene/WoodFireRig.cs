@@ -173,6 +173,11 @@ namespace GE.Survival.FireScene
         }
         void OnDestroy() { UnhookShift(); if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
+        // the director's switches (my-switches.csv, both off by default; reports/gate/SWITCHES.md): fire.roof = ROOF-1 (no snow falls under a roof: on the fire, stored wood, the ground);
+        // fire.words = the fire's words (FIRE-STATUS-1/FIRE-WORDS-1, behind F12). Off: none of the four roof questions is set (snow falls as before), and no fire words, no early count.
+        public static bool RoofOn, FireWordsOn;
+        public SnowOverhead SnowRoof { get; private set; } // ROOF-1: what keeps the falling snow off the fires
+        public GroundRoof GroundRoof { get; private set; } // ROOF-1: and off the ground
         // ---------------- the start ----------------
         public void Setup()
         {
@@ -182,7 +187,7 @@ namespace GE.Survival.FireScene
             caps.Clear(); draw?.Dispose(); draw = null; slotOf.Clear(); dirtyWood.Clear(); wasInst = false;
             if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
             draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat });
-            W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; Matches = startMatches; SceneS = 0f;
+            W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; SnowRoof = null; GroundRoof = null; if (RoofOn) { SnowRoof = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null) { Wood = W }; W.Overhead = SnowRoof.At; W.OverheadStored = SnowRoof.AtStored; GroundRoof = new GroundRoof(SnowRoof); } Matches = startMatches; SceneS = 0f; // ROOF-1 behind fire.roof: off, nothing over the fire or the ground is asked (snow falls as before)
             bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => { float h = g.SurfaceHeight(x, z); var over = FloorOver; return over != null ? Mathf.Max(h, over(x, z)) : h; }, () => Dragged, (x, z) => g.SurfaceHeight(x, z)); bodies.Rest.Hook(bound); // HULL-SOLID-1 (Lead grant 12-28): FloorOver, when a scene sets it, names a solid floor that lies over the ground at a spot (a hull plate at a fire); not set = the ground alone, as before
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;
@@ -257,7 +262,7 @@ namespace GE.Survival.FireScene
         void FixedUpdate() { if (bodies != null && W != null) bodies.Fixed(Time.fixedDeltaTime); }
 
         // ---------------- the frame ----------------
-        void LateUpdate() { if (helpSet && Snow && !Snow.HelpShown) Snow.HelpShown = true; }
+        void LateUpdate() { if (helpSet && Snow && !Snow.HelpShown) Snow.HelpShown = true; if (GroundRoof != null && one && one.Ready && Snow && bound == one.Valley.Ground && one.Valley.Player) GroundRoof.Tick(Snow.Field, one.Valley.Player.transform.position); }
         void Update()
         {
             if (!one || !one.Ready || one.Clock == null) return;
