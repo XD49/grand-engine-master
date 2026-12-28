@@ -652,6 +652,12 @@ namespace GE.Survival.Terrain
                 float rv = h - S.netRavineDepth * Sq(Mathf.Max(0f, 1f - dr / Mathf.Max(1f, S.netRavineHalfM)));
                 hc = Mathf.Min(hc, Mathf.Lerp(hc, rv, rRav[k]));
             }
+            // LAND-12K-1: no bank, junction or ravine cuts the start's level circle; past it the ground runs down to the channel over 28 m
+            if (S.land12k && hc < h)
+            {
+                float dh = Mathf.Sqrt(Sq(x - net.StartX) + Sq(z - net.StartZ)), r0 = net.S.startFlatR + 2f;
+                if (dh < r0 + 28f) hc = Mathf.Lerp(hc, h, Smooth(r0 + 28f, r0, dh));
+            }
             return ef >= 1f ? hc : Mathf.Lerp(h0, hc, ef);
         }
         // the floor's relief (raised only): knolls, rolling, a terrace on each side of the river in patches; none by the pond, fading up

@@ -19,7 +19,7 @@ namespace GE.Survival.Terrain
             var s = new ValleyNetSettings
             {
                 worldM = WorldM, cells = 1224, pad = 42, mend = true, roundR = 5200f, deepenK = 0.5f, form = 1, formScale = 1.5f, formOpen = 2, crownForm = 1,
-                startGiantMinM = 2500f, startGiantMaxM = 3500f, startRefuse = true, maxTries = 5, startFrontTan = 0.2f, startSeesM = 300f, startSeesPocket = 0.15f, startLevelM = 17f,
+                startGiantMinM = 2500f, startGiantMaxM = 3500f, startRefuse = true, maxTries = 5, startFrontTan = 0.2f, startSeesM = 300f, startSeesPocket = 0.15f, startLevelM = 17f, startWetShare = 0f, startRiverM = 85f, startBankM = 1.5f,
             };
             s.giants.Clear(); s.giants.Add(new ValleyNetSettings.Giant { x = (float)(0.5 + r * System.Math.Cos(a)), z = (float)(0.5 + r * System.Math.Sin(a)), heightM = 750f, radiusM = 1410f });
             return s;

@@ -120,6 +120,9 @@ namespace GE.Survival.Terrain
         public float startSeesPocket = 0f;   // the start must see this share of the high pocket's floor (0 = no rule); given up last, only if no spot has it
         public float startLevelM = 0f;       // no flat spot: take ground that varies up to this much and level the circle, m (0 = no)
         public bool startCount = false;      // print how many spots each start rule leaves
+        public float startWetShare = 1f;     // LAND-12K-1: at most this share of the start's circle is lake (1 = no rule: the circle's level ground is judged without its lakes)
+        public float startBankM = 0f;        // LAND-12K-1: no river or creek near may cut the start's circle down by more than this with its bank, m (0 = no rule)
+        public float startBankRise = 0.06f, startBankPower = 1.3f, startBankReachM = 150f; // ...the bank as the valley map carves it (bankRise, bankPower, carveWithin)
         public float startSeesM = 170f;       // the start must see this much of the crown over the land between, m (0 = no rule)
         public float startAtR = 400f;         // the search circle around it, m
     }
@@ -890,18 +893,20 @@ namespace GE.Survival.Terrain
                 if (S.form == 1 && S.startFrontTan > 0f) { Local(xm, zm, out float fu, out float fw); if (fw <= 0f || Math.Abs(fu) > (float)(S.startFrontTan * fw)) continue; }
                 if (S.startCount && Water[i] <= 0f && dRiver[i] >= S.startRiverM && dLake[i] >= 25f) { cn[0]++; bool wa = pass == 0 ? dLake[i] <= S.startPondM : dRiver[i] <= S.startRiverBesideM, ju = dJunc[i] <= S.startJunctionM, se = S.startSeesM <= 0f || SeesCrown(x, z), hi_ = !(S.startAboveWaterM > 0f) || AboveWater(x, z, Math.Min(dLake[i], dRiver[i])); float l0 = 1e9f, h0_ = -1e9f; for (int dz = -fr; dz <= fr; dz += 2) for (int dx = -fr; dx <= fr; dx += 2) if (dx * dx + dz * dz <= fr * fr) { int j = (z + dz) * N + x + dx; if (Water[j] > 0f) continue; l0 = Math.Min(l0, H[j]); h0_ = Math.Max(h0_, H[j]); } bool fl_ = (float)(h0_ - l0) <= S.startFlatM; if (wa) cn[1]++; if (ju) cn[2]++; if (fl_) cn[3]++; if (se) cn[4]++; if (wa && ju && fl_ && hi_) cn[5]++; if (wa && ju && se && hi_) cn[6]++; if (wa && fl_ && se && hi_) cn[7]++; if (ju && fl_ && se && hi_) cn[8]++; }
                 if (Water[i] > 0f || (pass == 0 ? dLake[i] > S.startPondM : dRiver[i] > S.startRiverBesideM) || dLake[i] < 25f || dJunc[i] > S.startJunctionM || dRiver[i] < S.startRiverM) continue;
-                float lo = H[i], hi = H[i]; bool ok = true;
+                float lo = H[i], hi = H[i]; bool ok = true; int wetC = 0, allC = 0;
                 for (int dz = -fr; dz <= fr && ok; dz += 2) for (int dx = -fr; dx <= fr; dx += 2)
                 {
                     if (dx * dx + dz * dz > fr * fr) continue; int j = (z + dz) * N + x + dx; if (j < 0 || j >= n2) { ok = false; break; }
-                    if (Water[j] > 0f) continue; float h = H[j]; if (h < lo) lo = h; if (h > hi) hi = h;
+                    allC++; if (Water[j] > 0f) { wetC++; continue; } float h = H[j]; if (h < lo) lo = h; if (h > hi) hi = h;
                 }
+                if (S.startWetShare < 1f && wetC > S.startWetShare * allC) continue;
                 if (!ok || (float)(hi - lo) > S.startFlatM) continue;
                 float score = (float)((float)((float)((float)(hi - lo) / S.startFlatM) + (float)(dJunc[i] / S.startJunctionM)) + (pass == 0 ? (float)((float)(0.5f * dLake[i]) / S.startPondM) : (float)((float)(0.5f * dRiver[i]) / S.startRiverBesideM)));
                 if (score >= best) continue;
                 if (S.startAboveWaterM > 0f && !AboveWater(x, z, Math.Min(dLake[i], dRiver[i]))) continue;
                 if (S.form == 1 && S.startSeesM > 0f && !SeesCrown(x, z)) continue;
                 if (S.formOpen >= 1 && S.startSeesPocket > 0f && SeesPocket(x, z) < S.startSeesPocket) continue;
+                if (S.startBankM > 0f && !BankClear(x, z)) continue;
                 best = score; bi = i;
             }
             }
@@ -913,6 +918,20 @@ namespace GE.Survival.Terrain
 
         // HOME-A: the start's ground stands startAboveWaterM over its nearest water: the nearest cell that is a lake (its surface) or on a
         // line (the net's ground there); among cells equally near, the lowest
+        // LAND-12K-1: the start's circle stays whole: every line's bank, risen from the line to the circle's rim, reaches the start's height
+        bool BankClear(int x, int z)
+        {
+            float h0 = (float)(H[z * N + x] - S.startBankM), far = (float)(S.startFlatR + S.startBankReachM); int r = (int)(float)(far / Cell) + 1;
+            for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++)
+            {
+                int xx = x + dx, zz = z + dz; if (xx < 0 || zz < 0 || xx >= N || zz >= N) continue; int j = zz * N + xx;
+                if (Area[j] < S.riverMinArea || H[j] >= h0) continue;
+                float d = (float)(Sqrtf((float)(dx * dx + dz * dz)) * Cell); if (d > far) continue;
+                float up = (float)(S.startBankRise * (float)Math.Pow(Math.Max((float)(d - S.startFlatR), 0f), S.startBankPower));
+                if ((float)(H[j] + up) < h0) return false;
+            }
+            return true;
+        }
         bool SeesCrown(int x, int z)
         {
             int t = 0; for (int i = 1; i < H.Length; i++) if (gH[i] > gH[t]) t = i;

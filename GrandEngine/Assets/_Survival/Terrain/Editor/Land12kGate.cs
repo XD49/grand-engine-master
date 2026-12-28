@@ -25,6 +25,7 @@ namespace GE.Survival.Terrain.EditorTools
             g.BornSnowM = t.bornSnowM; g.BornPackedM = t.bornPackedM; return g;
         }
         // name -> hash, for one seed
+        static float startUneven, startWet, startFlat; // the last land's start circle: height range m, share of water, share under 10 deg
         static List<string> Facts(TerrainSettings t, int seed, out string note)
         {
             var r = new List<string>(); var sw = System.Diagnostics.Stopwatch.StartNew(); var g = Land(t, seed); double made = sw.Elapsed.TotalSeconds; var at = Start(t, seed);
@@ -45,6 +46,7 @@ namespace GE.Survival.Terrain.EditorTools
             r.Add($"water sheets {n} {sh}");
             float lo = 1e9f, hi = -1e9f; int all = 0, water = 0, flat = 0; for (float z = -60f; z <= 60f; z += 2f) for (float x = -60f; x <= 60f; x += 2f) { if (x * x + z * z > 3600f) continue; float px = at.x + x, pz = at.y + z, h = g.Height(px, pz); all++; lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); if (g.WaterLevel(px, pz, out _, out _) > h) water++;
                 float gx = (g.Height(px + 1f, pz) - g.Height(px - 1f, pz)) * 0.5f, gz = (g.Height(px, pz + 1f) - g.Height(px, pz - 1f)) * 0.5f; if (gx * gx + gz * gz < 0.0311f) flat++; }
+            startUneven = hi - lo; startWet = (float)water / all; startFlat = (float)flat / all;
             note = $"made in {made:0.0} s, window {win:0.0} s; within 60 m of the start: {hi - lo:0.0} m of height, {100f * flat / all:0} % under 10 deg, {100f * water / all:0.0} % water; {wetN} far points wet; tries {g.Valley.Net.Tries}, start {(g.Valley.Net.HasStart ? "found" : "NOT FOUND")}";
             return r;
         }
@@ -74,6 +76,7 @@ namespace GE.Survival.Terrain.EditorTools
                 for (int s = 1; s <= Seeds; s++)
                 {
                     var w = want["seed " + s].ToList(); var f = Facts(t, s, out var note); int same = f.Where((x, i) => i < w.Count && w[i] == x).Count(); bool ok = f[1] != w[1] && !f.Contains(w.First(x => x.StartsWith("ground"))) && !f.Contains(w.First(x => x.StartsWith("far heights"))); if (!ok) bad++;
+                    bool circle = startWet <= 0f && startUneven <= 6f && startFlat >= 0.9f; if (!circle) bad++; Say($"{(circle ? "PASS" : "FAIL")} ON seed {s}: the start circle is dry, 6 m of height at most, nine tenths under 10 deg: {100f * startWet:0.0} % water, {startUneven:0.0} m, {100f * startFlat:0} %");
                     Say($"{(ok ? "PASS" : "FAIL")} ON seed {s}: another land ({same} facts alike); {f[0]}; {f[1]}; {f[9]}; {f[10]}; {note}");
                 }
                 // the compiled jobs against ValleyNet's own C#: one land (the C# is what runs outside Unity and off the main thread)
