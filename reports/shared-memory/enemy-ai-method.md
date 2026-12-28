@@ -41,3 +41,5 @@ Director, Wed 9 Dec 2026 ~21:00, after the Lead's research on The Forest's enemy
 **28 Dec (director, after play on fb8bc17c5):** "the enemy walked right through the snow... I think the enemy need to path find and sink in snow the same as player... so every thing slow movement player have enemy should have something similar". RULE: every slow-movement rule the player has, enemies have too (snow depth, sinking, slope, snow solids), and their way-finding costs it. Ordered as ENEMY-GROUND-1 from Coder 3 after HULL-SOLID-1. He had not yet seen the own-job behaviour when he said this.
 
 **28 Dec DECIDED (director):** "yes machine go round banks for now". Banks near the hull fire stay open to them so they can reach him (Lead condition).
+
+**28 Dec DECIDED (director):** "partrl can be more than six.. if it spawn quite far then lets do around 9 first" -> patrol.alive_max 9 (stand-in), on condition that machines appear far from him; Coder 3 reports the spawn distances.
