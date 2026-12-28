@@ -9,7 +9,7 @@ namespace GE.Survival.Loop
 {
     // HAUL-WEIGHT-1, the contract with crafting (Coder 5, 29 Dec): crafting asks here and never reads a piece itself.
     // Do not change a signature without telling Coder 5.
-    //   Bulk material, in kg: "log" (every wood piece bigger than a stick), "plank", "rock", "ore", "metal", "plate".
+    //   Bulk material, in kg: "log" (every wood piece bigger than a stick), "plank", "rock", "ore", "metal", "plate", "glow_scrap".
     //   Counted item, no kg: "stick", "kindling", and every thing that lies about by its pack name ("cloth", ...).
     //   Counted: what lies on the ground, in piles and (weight rule on) on the sledge, by the flat distance to its middle; the
     //   sledge's load by the distance to the sledge. Not: what he holds or drags, his pack, wood built in, burning or hot wood, ash.
@@ -167,6 +167,34 @@ namespace GE.Survival.Loop
             if (bundles) bundles.BundleN.Remove(p.Id);
         }
 
+        static int laid;
+        /// <summary>N counted things lying at the point, picked up like any loot: "clothes", "ammo_box" (more ids: a row in ItemsRig.Loot),
+        /// "stick", "kindling"</summary>
+        public static void PutItem(string item, int n, Vector3 at)
+        {
+            if (n <= 0 || !Ready()) return;
+            string wood = item == "kindling" ? "twig" : item == "stick" ? "stick" : null;
+            for (int i = 0; i < n; i++)
+            {
+                // side by side round the point, never in each other
+                var p = at;
+                if (i > 0) p += Quaternion.Euler(0f, i * 137.5f, 0f) * Vector3.forward * (0.35f * Mathf.Sqrt(i));
+                p.y = haul.GroundAt(p, at.y);
+                if (wood == null)
+                {
+                    if (!items || !items.SetByHand(item, p, i * 40f, 700000 + laid++)) return;
+                    continue;
+                }
+                foreach (var kd in WoodFire.Kinds)
+                {
+                    if (kd.kind != wood) continue;
+                    var half = Vector3.right * (kd.len * 0.5f);
+                    var made = haul.Fire.W.MakeOf(wood, kd.cm, kd.len, 0.1f, p - half, p + half);
+                    haul.Fire.W.Pieces.Add(made);
+                    haul.Fire.PlaceAt(made, p + Vector3.up * 0.05f, Vector3.right);
+                }
+            }
+        }
         /// <summary>One bulk piece of the material and the weight, lying at the point: hauled like any other</summary>
         public static void Put(string material, float kg, Vector3 at)
         {

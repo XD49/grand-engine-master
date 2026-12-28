@@ -21,6 +21,12 @@ namespace GE.Survival.Loop
         /// <summary>The switch is on and has been taken up</summary>
         public bool On { get; private set; }
         public WoodFireRig Fire => rig;
+        /// <summary>The height a thing lies at: the floor or the ground there, not more than 0.6 m from the height asked</summary>
+        public float GroundAt(Vector3 p, float y)
+        {
+            float g = one.Valley.Ground.SurfaceHeight(p.x, p.z);
+            return y - g > 0.6f ? y : g;
+        }
         public float DragKgNow { get; private set; }
         public float PackKg { get; private set; }
         readonly object dragKey = new object();

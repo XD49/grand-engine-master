@@ -92,7 +92,19 @@ namespace GE.Survival.Items
         readonly List<ItemShapes.Step> steps = new List<ItemShapes.Step>(64); int stepAt; string stepId;
         public float StepMsMax; public string StepMaxNote = "-"; public int StepsWithGc; public float StepGcMsMax; // the slowest single step (a root, a part or a body)
         public int CallsMax, CallsAll; // point calls (gen.Info) per cell on the worker
-        void Awake() { Table = Resources.Load<ItemTable>("ItemTable"); if (!Table) Table = ItemTable.CreateDefault(); }
+        void Awake()
+        {
+            Table = Resources.Load<ItemTable>("ItemTable");
+            Table = Table ? Instantiate(Table) : ItemTable.CreateDefault();
+            foreach (var row in Loot()) if (Table.Row(row.id) == null) Table.rows.Add(row);
+        }
+        // HAUL-WEIGHT-1: things that never lie on the land by themselves (no density: the placer lays none) but are put down by the game
+        // and picked up like any loot: what the bench makes (CRAFT-WEIGHT-1). Grey boxes, a stand-in look
+        static IEnumerable<ItemRule> Loot()
+        {
+            yield return new ItemRule { id = "clothes", thing = "Clothes", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.45f, 0.14f, 0.32f), grey = 0.34f, carry = Carry.Pack };
+            yield return new ItemRule { id = "ammo_box", thing = "Ammo box", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.28f, 0.18f, 0.16f), grey = 0.24f, carry = Carry.Pack };
+        }
         void OnDestroy()
         {
             Unhook(this); UnhookKeep();

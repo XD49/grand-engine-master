@@ -203,6 +203,20 @@ namespace GE.Survival.Loop.EditorTools
             Check(HaulStock.KgNear("metal", h.TheSledge.At, 5f) > 24.9f && HaulStock.TakeKg("metal", 25f, h.TheSledge.At, 1f) > 24.9f && h.TheSledge.Load.Count == 0 && h.LoadKg == 0f, "1b: metal on the sledge counts and is taken off it");
             Check(HaulRules.Words(new[] { ("log", 5) }, 35f, new (string, int)[0]) == "5 logs · 35 kg" && HaulRules.Words(new (string, int)[0], 0f, new[] { ("stick", 12) }) == "12 sticks", "1b: the readout's words: '5 logs · 35 kg', '12 sticks'");
 
+            HaulStock.Put("glow_scrap", 8f, bench + Vector3.forward * 2f);
+            Check(Mathf.Abs(HaulStock.KgNear("glow_scrap", bench, 5f) - 8f) < 0.01f && HaulStock.TakeKg("glow_scrap", 8f, bench, 5f) > 7.99f, "1b: glowing scrap counts and is taken like any bulk piece");
+            HaulStock.PutItem("clothes", 1, bench + Vector3.back * 2f);
+            HaulStock.PutItem("ammo_box", 2, bench + Vector3.back * 3f);
+            yield return null;
+            Check(HaulStock.CountNear("clothes", bench, 5f) == 1 && HaulStock.CountNear("ammo_box", bench, 5f) == 2, "1b: one coat and two ammo boxes lie at the bench's output");
+            int coats = I.Inv.CountOf("clothes");
+            yield return Walk(bench + Vector3.back * 2f + new Vector3(0f, 0f, 1.1f), 0.3f, 90f);
+            yield return Aim(bench + Vector3.back * 2f, 1f);
+            yield return Frames(4);
+            yield return GateInput.Tap(Key.F);
+            yield return Frames(6);
+            Check(I.Inv.CountOf("clothes") == coats + 1 && HaulStock.CountNear("clothes", bench, 5f) == 0, "1b: F picks the coat up like any loot");
+
             // ===== 2. weight from size =====
             var thinKg = 0f;
             var thickKg = 0f;
@@ -241,9 +255,11 @@ namespace GE.Survival.Loop.EditorTools
             float empty = hwSpeed;
             float emptyLoad = hwLoad;
             // the rocks into the arms: F held on one takes the like round it
-            yield return Walk(rock[0].Mid + new Vector3(0f, 0f, 0.8f), 0.3f, 90f);
+            yield return Walk(rock[0].Mid + new Vector3(0f, 0f, 1.4f), 0.2f, 90f);
             yield return Aim(rock[0].Mid, 0.8f);
             yield return Frames(4);
+            var ray = o.Valley.Camera.AimRay;
+            Debug.Log($"LOOPC at the rock {rock[0].Mid}: he stands {pl.transform.position}, off the crosshair {Vector3.Angle(ray.direction, rock[0].Mid - ray.origin):0.0} deg (the camera's own {Vector3.Angle(o.Valley.Camera.Cam.transform.forward, rock[0].Mid - o.Valley.Camera.Cam.transform.position):0.0}), aimed {(rig.Aimed != null ? rig.Aimed.Kind : "none")}; the rock lies in the world's list {rig.W.Pieces.Contains(rock[0])}, rocks at {string.Join(" ", rock.Select(p => p.Mid.ToString("0.00")))}");
             GateInput.Hold(Key.F, true);
             yield return Seconds(0.8f);
             GateInput.Hold(Key.F, false);

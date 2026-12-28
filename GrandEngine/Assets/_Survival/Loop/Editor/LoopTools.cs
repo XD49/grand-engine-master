@@ -832,6 +832,8 @@ namespace GE.Survival.Loop.EditorTools
         static Camera uiShotCam;
         static void Shot(string name, Vector3? camAt, Vector3? lookAt, string note)
         {
+            // no graphics card in this run (-nographics): nothing to draw, and Render would crash
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
             var fc = O.Valley.Camera; var cam = fc ? fc.GetComponent<Camera>() : Camera.main;
             if (camAt.HasValue && fc) fc.enabled = false;
             if (camAt.HasValue) { cam.transform.position = camAt.Value; cam.transform.LookAt(lookAt.Value); }
