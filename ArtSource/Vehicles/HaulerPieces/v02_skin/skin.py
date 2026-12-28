@@ -22,12 +22,12 @@ def _plate(s, *a, _f=pieces.plate, **k):
     s.tag.append(("plate", a, k))
     try: _f(s, *a, **k)
     finally: s.tag.pop()
-def build():
+def build(name="Hauler_Nose"):
     keep = {n: getattr(Hull, n) for n in ("build", "band", "pad", "wall", "rags")}; kb = {n: getattr(Shape, n) for n in ("beam", "box", "loft", "spike")}; pieces._C.clear()
     for n in keep: tagged(Hull, n)
     for n in kb: tagged(Shape, n)
     old = pieces.Shape, pieces.plate; pieces.Shape, pieces.plate = Rec, _plate
-    try: s, info = pieces.make("Hauler_Nose")
+    try: s, info = pieces.make(name)
     finally:
         pieces.Shape, pieces.plate = old; [setattr(Hull, n, f) for n, f in keep.items()]; [setattr(Shape, n, f) for n, f in kb.items()]; pieces._C.clear()
     h = info["h"]; cx = info["cx"]; per = h.per; s.auv = [lay(s, h, k, cx) for k in range(len(s.F))]; return s, info
