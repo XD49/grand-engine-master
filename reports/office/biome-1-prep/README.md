@@ -8,13 +8,15 @@ From the log = the log `park-12-12-early`, with entry number. A quote is his wor
 
 ## The smallest set of questions
 
-1. **How far does the dead tree forest reach: is it all of the near, low land (tier 1), or one part of tier 1 with other parts beside it?**
+**Update, 29 Dec, after this page (`biome-1-dead-forest-decisions`): questions 1 and 2 are answered, question 3 is open in a new form. Details at the end.** The counts above are from before.
+
+1. [ANSWERED 29 Dec: one part of the low land, placed by the rules] **How far does the dead tree forest reach: is it all of the near, low land (tier 1), or one part of tier 1 with other parts beside it?**
    Reason: every placing rule needs its area, and it also decides if the tier 1 boss and daughters stand in this biome. Blocks GENERATION, then ENEMY.
    Choices in the notes: "Some might be same difficulty but have different resources. Like Minecraft." (`biomes-by-rule-in-four-tiers`); the Level Designer's study parts, not his words: Valley floor, Open slopes, Low ridges, Far low land. Never asked.
-2. **Is it built on the land the game has now, or on the new 12 km land?**
+2. [ANSWERED 29 Dec: the whole game moves to the 12 km land] **Is it built on the land the game has now, or on the new 12 km land?**
    Reason: tiers and biome parts exist only on the 12 km study land; the game still runs the old land of about 5 km. Blocks GENERATION.
    Choices in the notes: these two lands (`island-world-idea`, `ld-land-is-not-the-games-land`). Never asked as a question for this biome.
-3. **What does each wreck piece hold?**
+3. [OPEN, new form: first the tier 1 craft list, then materials, then placing] **What does each wreck piece hold?**
    Reason: layer 8 of the crash (contents) has no approved list. Blocks LOOT.
    Choices in the notes: the Lead's list, see L-O1. Asked 28 Dec, not answered (from the log 640 to 655).
 
@@ -57,8 +59,8 @@ Not overruled: the locked first night, the wake place, the crash types.
 - **G-D21** More landmark layers: natural places, scavenger nests, old rebel bases; daughters running, crippled or dead. "Agree to daughter in 3 states and all ur suggestion in there." 26 Dec, `landmark-variety`. Counts are the Lead's stand-ins.
 
 ### Open
-- **G-O1** How far the forest reaches and what borders it. Never asked. (Question 1)
-- **G-O2** On which land it is built. Never asked for this biome. (Question 2)
+- [ANSWERED 29 Dec] **G-O1** How far the forest reaches and what borders it. Never asked. (Question 1)
+- [ANSWERED 29 Dec] **G-O2** On which land it is built. Never asked for this biome. (Question 2)
 - **G-O3** How dense the forest is. Never asked as a rule. A look target exists: his picture of 11 Dec, thin bare poles 2-5 m apart (`start-camp-dead-tree-forest`). Tunable.
 - **G-O4** The crash cuts a lane of felled and burnt trees. Lead's plan (28 Dec), not his words (`start-camp-dead-tree-forest`).
 - **G-O5** Does the first biome use the biome system, or stay the exception of G-D12? Never asked after 28 Dec.
@@ -108,7 +110,7 @@ Not overruled: the locked first night, the wake place, the crash types.
 - **L-D2** More to find near the hull. "More stuffs near hull to loot" 28 Dec, `first-night-fire-and-shelter`. What it is: L-O1.
 - **L-D3** The axe may cut wreck pieces. "Allow it" 22 Dec, `story-v5-rebel-crash`.
 - **L-D4** Six items of the first wreck: coat, tin of food, matches, flare, blanket, ammo case. 23 Dec, `wreck-finds-decisions`. Which piece holds which: L-O1.
-- **L-D5** First clothes come from frozen soldiers. "yes frozen soldiers as the source of the first cloths." 18 Dec, `frozen-soldiers-first-clothes`. Changed 23 Dec: a dead man's coat may be worn at once at half strength (`wreck-finds-decisions`).
+- [CHANGED 29 Dec: the cloth for the first warm clothes lies near the wreck] **L-D5** First clothes come from frozen soldiers. "yes frozen soldiers as the source of the first cloths." 18 Dec, `frozen-soldiers-first-clothes`. Changed 23 Dec: a dead man's coat may be worn at once at half strength (`wreck-finds-decisions`).
 - **L-D6** The gun is found, not in the hand. "should we pickup the gun on the ground somewhere ? not in the hand already like this ?" 24 Dec, `sleeper-play-1-12-24`. Replaces waking with the rifle (22 Dec, `story-v5-rebel-crash`). It is the rifle in the hull: Lead's reading, `night-siege-rule`.
 - **L-D7** First finds may lie frozen near the crash and thaw with a small fire. "that can be like a more easier task" 24 Dec, `more-to-do-than-cores`. His idea, no build order.
 
@@ -126,11 +128,11 @@ Not overruled: the locked first night, the wake place, the crash types.
 - **L-D18** Sticks, worn cloth, loot and components are counted, with no weight in recipes; only logs, rock, ore and metal use kilos there (the Lead's wording, also in the mail `msgs/20261228-193717-home-to-office-brief.md` on `origin/inbox`). His words cover sticks and cloth: "agree that loots like stick and worn cloths are counted items with no weight in recipes" 29 Dec, `weight-units-and-kilos`. Settles the Lead's proposal of the same day.
 
 ### Open
-- **L-O1** What each wreck piece holds. Asked 28 Dec, not answered. (Question 3) Lead's list, from the log 640: Nose = wake, start fire, axe, rifle, bench; Mid = main loot; Tail = far reward; Engine = long fire; small parts = shelter, landmark, metal.
+- [29 Dec: the Lead's list is NOT approved] **L-O1** What each wreck piece holds. Asked 28 Dec, not answered. (Question 3) Lead's list, from the log 640: Nose = wake, start fire, axe, rifle, bench; Mid = main loot; Tail = far reward; Engine = long fire; small parts = shelter, landmark, metal.
 - **L-O2** What a lone old hull in the forest holds. Never asked. For other old wrecks: metal (L-D8).
 - **L-O3** The forest's own common thing and rare thing (L-D13). Common = wood follows from L-D1. The rare one: never asked.
-- **L-O4** Is there ore in the first biome? Never asked. Known: "Iron mining comes later for bulk metal" (20 Dec, `scrap-and-raw-materials-talk`; the note's words). Ore colour also not decided.
-- **L-O5** Where rocks come from, and what a rock ring costs. Asked, not answered (from the log 681).
+- [ANSWERED 29 Dec: no ore] **L-O4** Is there ore in the first biome? Never asked. Known: "Iron mining comes later for bulk metal" (20 Dec, `scrap-and-raw-materials-talk`; the note's words). Ore colour also not decided.
+- [SOURCE ANSWERED 29 Dec: hand rocks everywhere in the forest, big rocks only in the river; the ring's price is still open] **L-O5** Where rocks come from, and what a rock ring costs. Asked, not answered (from the log 681).
 - [ANSWERED 29 Dec: logs + wreck metal by kilos; prices are stand-ins; same note] **L-O6** Bench made of logs or of wreck metal; craft prices. Asked, he moved it to the crafting talk (from the log 678 and 681). Round 1 was put to him on 29 Dec with the Lead's stand-in of logs plus wreck metal, unanswered (from the log 684).
 
 ### Clash
@@ -216,3 +218,20 @@ Also searched this way: `night-loop-and-matches-idea`, `proximity-crafting-and-c
 - Checked: no shared note I found says how far the forest reaches or on which land it is built.
 - **Crafting answers of 29 Dec** came after this page: L-C1 and L-O6 are settled. So the near ground must hold what the axe, the bench (logs, wreck metal) and the clothes (a coat, cloth) need.
 - **Daughters, 29 Dec** (`molten-metal-and-stolen-machines`): a daughter foundry is a place to steal a machine from; hauled home it teaches recipes. This matters here only if daughters stand in the forest (question 1).
+
+## His decisions of 29 Dec, after this page
+
+Source: `biome-1-dead-forest-decisions` on main, and home's mail `20261228-210043`. Without quote marks it is the note's wording.
+
+- **Place:** the forest is one part of the low land (about 600 m is the Lead's figure), placed by the rules, not by hand. "We can start putting one of the biomes in the low land is this deadtree forest."
+- **Land:** the whole game moves to the 12 km land. "I think A is okay. Im traveling. No need to test that often". Built behind a switch, OFF at first.
+- **Weather:** always sheltered from wind. "Dead forest should always be this temperature because wind get stuck from the trees." The note reads this as: cold comes from the night, not from wind.
+- **Rocks:** hand rocks everywhere in the forest, big ones only in the river. "rock has to be every where too".
+- **Ore:** none in the forest.
+- **First warm clothes:** the cloth lies near the wreck. "So it only reward exploration not try to risk our whole life on first night".
+- **With the coat:** he walks the whole forest by day.
+- **Way out:** the pickaxe. It brings iron, and later better and faster vehicles.
+- **Hot food in tier 1:** yes, his idea is a tin can. Details not designed.
+- **Look:** sticks, kindling and small rocks get fatter.
+- **Agreed from the Lead's small picks:** machines are today's patrols plus the charger as a sleeper; the crash cut a lane of felled and burnt trees; deeper snow and shorter sight.
+- **Still open:** the tier 1 craft list, what each wreck piece holds, what a rock ring costs, and whether the tier 1 boss and daughters stand in this forest (E-O2; no answer found).
