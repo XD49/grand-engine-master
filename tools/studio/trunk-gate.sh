@@ -21,7 +21,7 @@ seed1-start|900|-executeMethod GE.Survival.CrashWatch.EditorTools.CwProbe.RunAnd
 plain-start-walk|600|-executeMethod GE.Survival.CrashWatch.EditorTools.CwProbe.RunAndQuit -cwSeed 1 -cw31 -cw37|RESULT cw37 seed 1: PASS
 player-rig|600|-executeMethod GE.Survival.Playground.EditorTools.PlayerRigGate.Gate|PLAYER RIG GATE PASSED
 EOF
-if [ -n "$STEPFILE" ]; then STEPS="$(grep -v '^\s*#' "$STEPFILE" | grep -v '^\s*$')"; fi
+if [ -n "$STEPFILE" ]; then STEPS="$(tr -d '\r' < "$STEPFILE" | grep -v '^\s*#' | grep -v '^\s*$')"; fi
 if [ "$LISTONLY" = 1 ]; then echo "$STEPS"; exit 0; fi
 
 # ---- Unity ----
