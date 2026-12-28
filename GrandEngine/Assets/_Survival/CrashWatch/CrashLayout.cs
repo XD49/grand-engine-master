@@ -39,6 +39,16 @@ namespace GE.Survival.CrashWatch
         public readonly List<(Vector2 a, Vector2 b, float foot)> Banks = new List<(Vector2, Vector2, float)>();
         public Put WakePut; public bool Ok = true;
         public static CrashLayout Current;
+        // The crash cuts the land: the land's maker calls this before the ground is made, on every Rebuild (a restart makes the same land and the same layout again).
+        static readonly System.Action<TerrainGen, Vector3> maker = CutLand;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Hook() { Current = null; LandStamps.Makers.Remove(maker); LandStamps.Makers.Add(maker); }
+        static void CutLand(TerrainGen g, Vector3 site)
+        {
+            Current = null; var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); if (!CrashWatchRig.SwitchedOn(s) || (s && !s.crashOn)) return;
+            var camp = Resources.Load<GE.Survival.Camp.CampSettings>("Camp/CampSettings"); // the camp's own numbers when they can be read; its defaults else (36 bearings, 160 m, 25 degrees)
+            float wind = camp ? WindTowardDeg(g, site, camp.bearings, camp.landLookM, camp.landSteepDeg) : WindTowardDeg(g, site);
+            Current = Make(g, site, wind); Debug.Log("CW layout: " + Current.Describe());
+        }
 
         public static Vector2 Dir(float bearingDeg) => new Vector2(Mathf.Sin(bearingDeg * Mathf.Deg2Rad), Mathf.Cos(bearingDeg * Mathf.Deg2Rad));
         public static float Bearing(Vector2 d) => Mathf.Repeat(Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 360f);
@@ -198,7 +208,7 @@ namespace GE.Survival.CrashWatch
                 if (Mathf.Abs(Mathf.Atan2(Mean(g, b, 1.5f) - Mean(g, a, 1.5f), len) * Mathf.Rad2Deg) > 12f) Notes.Add($"the land under {p.Name} slopes more than 12 degrees along its long side; its bed is a deep cut");
                 Stamp(g, new LandStamp { Name = "bed of " + p.Name, Mode = LandStampMode.Level, A = a, B = b, HalfWidth = hw + 0.3f, Rim = R.BedRimM, LevelA = ha, LevelB = hb });
                 p.BedA = new Vector3(a.x, ha, a.y); p.BedB = new Vector3(b.x, hb, b.y); p.Axis = axis; p.PitchDeg = deg;
-                float t = len > 0.01f ? Mathf.Clamp01(Vector2.Dot(p.At - a, b - a) / (len * len)) : 0.5f; p.PivotY = Mathf.Lerp(ha, hb, t) - p.Sink;
+                float t = len > 0.01f ? Vector2.Dot(p.At - a, b - a) / (len * len) : 0.5f; p.PivotY = Mathf.LerpUnclamped(ha, hb, t) - p.Sink;
             }
         }
 
