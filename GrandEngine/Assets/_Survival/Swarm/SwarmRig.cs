@@ -113,6 +113,10 @@ namespace GE.Survival.Swarm
         bool siteSet; public void SetSite(Vector3 p) { Site = p; siteSet = true; main = null; hgt = null; }
         // the world's own blocks the flat ground cannot see (the one world: open water; rocks): true = no way through
         public System.Func<float, float, bool> Blocked;
+        // HULL-NIGHT-BUGS-1 (Lead grant 12-28, 'solid means solid'): a scene may name a solid floor over the ground (a machine stands on it, as he does) and a rule that keeps a body out of a solid
+        // (from where it stood, to where it would stand: the place it may take). Neither set = the ground alone and no rule, as before
+        public System.Func<float, float, float> FloorOver; public System.Func<Vector3, Vector3, Vector3> BodyRule;
+        float FeetY(IGroundQuery g, float x, float z) { float h = g.SurfaceHeight(x, z); return FloorOver != null ? Mathf.Max(h, FloorOver(x, z)) : h; }
 
         void Awake() { I = this; if (System.Environment.GetEnvironmentVariable("SWARM_PILE") == "1") settings.pileOn = true; } // PILE-1: gates may switch it on (the bot siege, a curiosity)
         void OnDestroy() { PileLog(); if (I == this) I = null; }
@@ -409,7 +413,7 @@ namespace GE.Survival.Swarm
                         var pk = Pos[k]; pk.x = me.x + o.x * ko; pk.z = me.z + o.z * ko; if (Open(Pos[k], pk)) Pos[k] = pk;
                     }
             }
-            for (int k = 0; k < Count; k++) if (alive[k] != 0 && !Air(k)) { var p = Pos[k]; p.y = g.SurfaceHeight(p.x, p.z); Pos[k] = p; }
+            for (int k = 0; k < Count; k++) if (alive[k] != 0 && !Air(k)) { var p = Pos[k]; if (BodyRule != null) p = BodyRule(p, p); p.y = FeetY(g, p.x, p.z); Pos[k] = p; }
         }
         void Hash()
         {
@@ -581,7 +585,8 @@ namespace GE.Survival.Swarm
                 }
                 Vel[k] = v; p = np;
                 if (!g.Contains(p.x, p.z)) { p.x = Mathf.Clamp(p.x, g.Origin.x + 0.5f, g.Origin.x + g.SizeX - 0.5f); p.z = Mathf.Clamp(p.z, g.Origin.y + 0.5f, g.Origin.y + g.SizeZ - 0.5f); }
-                p.y = g.SurfaceHeight(p.x, p.z); Pos[k] = p;
+                if (BodyRule != null) p = BodyRule(Pos[k], p);
+                p.y = FeetY(g, p.x, p.z); Pos[k] = p;
                 float hs = new Vector2(v.x, v.z).magnitude;
                 if ((m == Mode.Drag || back) && hs > 0.2f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(-v.x, -v.z) * Mathf.Rad2Deg, turn); // backs away, the wood in its jaws
                 else if (hs > 0.2f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, turn);
