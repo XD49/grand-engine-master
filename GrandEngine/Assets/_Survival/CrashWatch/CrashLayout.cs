@@ -23,6 +23,7 @@ namespace GE.Survival.CrashWatch
             public static float PileUpM = 0.5f, PileLeftM = 2.5f; // the wood pile, from the open edge
             public static float GougeDeepM = 0.5f, GougeRimM = 2.5f, BankHighM = 1.0f, BankRimM = 3.0f, NoseBankHighM = 2.0f, NoseBankRimM = 5.5f, BedRimM = 3f;
             public static float SinkM = 0.25f;               // every walk-in hull, inside Art's limits (10 to 40 cm; Mid 35)
+            public static float WaterMarginM = 10f;          // STAND-IN: the whole outline of the crash (pieces, shaped land, the fires and pile at the hull) keeps this far from any water
             public static float TiltShare = 0.7f;            // a hull leans with the land up to this share of Art's limit
         }
         public sealed class Put
@@ -68,31 +69,76 @@ namespace GE.Survival.CrashWatch
 
         // Where the crash lies. Its turn is the wind's, so on rough or wet land the whole site moves instead: the unmoved place when it is dry and even enough, else the most even dry place within SearchM.
         public const float SearchM = 60f, SearchStepM = 10f, EvenEnoughM = 9f; public float RoughM;
-        public static CrashLayout Make(TerrainGen g, Vector3 site, float windToward)
+        public static CrashLayout Make(TerrainGen g, Vector3 site, float windToward, float searchM = SearchM)
         {
-            CrashLayout best = null; float bestCost = float.MaxValue; int n = Mathf.RoundToInt(SearchM / SearchStepM);
-            CrashLayout Try(float up, float right)
-            {
-                var l = new CrashLayout { Seed = g.Seed, WindToward = windToward, Site = new Vector2(site.x, site.z), ShiftUpM = up, ShiftRightM = right };
-                bool dry = l.Place(g); l.RoughM = dry && l.Ok ? l.Rough(g) : float.MaxValue; return l;
-            }
+            CrashLayout best = null; float bestCost = float.MaxValue; int n = Mathf.RoundToInt(searchM / SearchStepM);
+            CrashLayout Try(float up, float right) => Plan(g, site, windToward, up, right);
             var first = Try(0f, 0f);
             if (!first.Ok || first.RoughM <= EvenEnoughM) best = first;
             else
             {
                 for (int j = -n; j <= n; j++) for (int i = -n; i <= n; i++)
                 {
-                    float up = j * SearchStepM, right = i * SearchStepM; if (up * up + right * right > SearchM * SearchM + 1f) continue;
+                    float up = j * SearchStepM, right = i * SearchStepM; if (up * up + right * right > searchM * searchM + 1f) continue;
                     var l = (i == 0 && j == 0) ? first : Try(up, right); if (l.RoughM == float.MaxValue) continue;
                     float cost = l.RoughM + 0.05f * Mathf.Sqrt(up * up + right * right); if (cost < bestCost) { bestCost = cost; best = l; }
                 }
-                if (best == null) { best = first; best.Ok = false; best.Notes.Add($"REFUSED: no dry place for the crash within {SearchM:0} m of the start"); }
-                else if (best.RoughM > EvenEnoughM) best.Notes.Add($"the most even dry place within {SearchM:0} m is still rough ({best.RoughM:0.0} m of height change under the hulls and across the slide)");
+                if (best == null) { best = first; best.Ok = false; best.Notes.Add($"REFUSED: no place for the crash within {searchM:0} m of the start where its whole outline lies {R.WaterMarginM:0} m clear of water"); }
+                else if (best.RoughM > EvenEnoughM) best.Notes.Add($"the most even dry place within {searchM:0} m is still rough ({best.RoughM:0.0} m of height change under the hulls and across the slide)");
             }
             best.Cut(g); best.Check(g); return best;
         }
+        // one candidate place: the pieces and fires placed, the stamps and fire moves worked out WITHOUT touching the land, so its true outline is known before anything is cut
+        static CrashLayout Plan(TerrainGen g, Vector3 site, float windToward, float up, float right, bool measure = false)
+        {
+            var l = new CrashLayout { Seed = g.Seed, WindToward = windToward, Site = new Vector2(site.x, site.z), ShiftUpM = up, ShiftRightM = right };
+            bool dry = l.Place(g);
+            if (l.Ok && l.WakePut != null)
+            {
+                int notes = l.Notes.Count; l.planOnly = true; l.Cut(g); l.planOnly = false; l.MoveFires(); l.Outline(); if (measure) l.ShapeToWaterM = l.ShapeToWater(g);
+                l.Stamps.Clear(); l.Banks.Clear(); l.Notes.RemoveRange(notes, l.Notes.Count - notes);
+                dry = dry && l.OutlineDry(g);
+            }
+            l.RoughM = dry && l.Ok ? l.Rough(g) : float.MaxValue; return l;
+        }
         // the crash at the start site with no move, not cut into the land: what the search began from (the layer maps draw it as the old place)
-        public static CrashLayout Unmoved(TerrainGen g, Vector3 site, float windToward) { var l = new CrashLayout { Seed = g.Seed, WindToward = windToward, Site = new Vector2(site.x, site.z) }; bool dry = l.Place(g); l.RoughM = dry && l.Ok ? l.Rough(g) : float.MaxValue; return l; }
+        public static CrashLayout Unmoved(TerrainGen g, Vector3 site, float windToward) => Plan(g, site, windToward, 0f, 0f, true);
+        // a reading for the maps only: how near water comes to the crash's true shape (each stamp to the end of its rim, the fires and pile at the hull), not to the box round it; under 0 = water inside the shape; 40 = 40 or more
+        public float ShapeToWaterM = -1f;
+        float ShapeToWater(TerrainGen g)
+        {
+            float best = 40f;
+            for (float a = OutA0 - 40f; a <= OutA1 + 40f; a += 1f) for (float c = OutC0 - 40f; c <= OutC1 + 40f; c += 1f)
+            {
+                var w = FromFrame(a, c); if (Dry(g, w)) continue;
+                foreach (var s in Stamps) { var ab = s.B - s.A; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(w - s.A, ab) / ab.sqrMagnitude) : 0f; best = Mathf.Min(best, Vector2.Distance(w, s.A + ab * t) - s.HalfWidth - Mathf.Max(s.Rim, 0f)); }
+                foreach (var f in Fires) if (f.Kind == "hull" || f.Kind == "near" || f.Kind == "second") best = Mathf.Min(best, Vector2.Distance(w, f.At) - 1f);
+                best = Mathf.Min(best, Vector2.Distance(w, Pile) - 1f);
+            }
+            return best;
+        }
+        // The site in the slide's frame, from the wake hull's pivot (A = m up the slide, C = m right of it). Box = the eight pieces + 5 m (the first outline).
+        // Out = what the crash really takes up: the pieces, every stamp out to the end of its rim, the hull fire, the two near fires and the pile (1 m each). The far fire and the middle ring are outside it.
+        public float BoxA0, BoxA1, BoxC0, BoxC1, OutA0, OutA1, OutC0, OutC1; bool planOnly;
+        public Vector2 InFrame(Vector2 w) { var d = w - WakePut.At; return new Vector2(Vector2.Dot(d, UpSlide), Vector2.Dot(d, RightUp)); }
+        public Vector2 FromFrame(float a, float c) => WakePut.At + UpSlide * a + RightUp * c;
+        void Grow(Vector2 w, float r) { var q = InFrame(w); OutA0 = Mathf.Min(OutA0, q.x - r); OutA1 = Mathf.Max(OutA1, q.x + r); OutC0 = Mathf.Min(OutC0, q.y - r); OutC1 = Mathf.Max(OutC1, q.y + r); }
+        void Outline()
+        {
+            OutA0 = OutC0 = float.MaxValue; OutA1 = OutC1 = float.MinValue;
+            foreach (var p in Puts) { var f = p.Fwd; var r = new Vector2(f.y, -f.x); for (int e = 0; e < 4; e++) Grow(p.At + f * (e < 2 ? p.F.AlongLo : p.F.AlongHi) + r * (e % 2 == 0 ? p.F.AcrossLo : p.F.AcrossHi), 0f); }
+            BoxA0 = OutA0 - 5f; BoxA1 = OutA1 + 5f; BoxC0 = OutC0 - 5f; BoxC1 = OutC1 + 5f;
+            foreach (var s in Stamps) { float r = s.HalfWidth + Mathf.Max(s.Rim, 0f); Grow(s.A, r); Grow(s.B, r); }
+            foreach (var f in Fires) if (f.Kind == "hull" || f.Kind == "near" || f.Kind == "second") Grow(f.At, 1f);
+            Grow(Pile, 1f);
+        }
+        // the whole outline and the water margin round it stand on dry land (lake, pond and river alike), read every 2 m
+        bool OutlineDry(TerrainGen g)
+        {
+            float m = R.WaterMarginM, a0 = OutA0 - m, a1 = OutA1 + m, c0 = OutC0 - m, c1 = OutC1 + m; int na = Mathf.CeilToInt((a1 - a0) / 2f), nc = Mathf.CeilToInt((c1 - c0) / 2f);
+            for (int i = 0; i <= na; i++) for (int j = 0; j <= nc; j++) if (!Dry(g, FromFrame(Mathf.Lerp(a0, a1, i / (float)na), Mathf.Lerp(c0, c1, j / (float)nc)))) return false;
+            return true;
+        }
         // how uneven the bare land is where the crash would lie, m: the height range under each walk-in hull, and the side lean across the slide
         float Rough(TerrainGen g)
         {
@@ -154,7 +200,7 @@ namespace GE.Survival.CrashWatch
             return true;
         }
 
-        void Stamp(TerrainGen g, LandStamp s) { Stamps.Add(s); g.Stamps.Add(s); }
+        void Stamp(TerrainGen g, LandStamp s) { Stamps.Add(s); if (!planOnly) g.Stamps.Add(s); }
         float Mean(TerrainGen g, Vector2 p, float r) { float s = 0f; for (int k = 0; k < 9; k++) s += g.Height(p.x + (k % 3 - 1) * r, p.y + (k / 3 - 1) * r); return s / 9f; }
         // the crash cuts the land: burnt ground, the gouges, the banks at their sides and ahead of each hull, then a bed under each hull
         void Cut(TerrainGen g)
@@ -206,9 +252,8 @@ namespace GE.Survival.CrashWatch
 
         public float FootOfBank(Vector2 p) { float best = float.MaxValue; foreach (var (a, b, foot) in Banks) { var ab = b - a; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f; best = Mathf.Min(best, Vector2.Distance(p, a + ab * t) - foot); } return best; }
         // the fires and the pile are moved clear of the pieces and of the banks' feet, then the layout is read against A2's ranges
-        void Check(TerrainGen g)
+        void MoveFires()
         {
-            if (!Ok) return;
             for (int k = 1; k < Fires.Count; k++)
             {
                 var f = Fires[k]; var from = f.At; float side = Vector2.Dot(f.At - WakePut.At, RightUp) >= 0f ? 1f : -1f;
@@ -218,8 +263,12 @@ namespace GE.Survival.CrashWatch
                     for (int j = 0; j < k; j++) if (Vector2.Distance(Fires[j].At, f.At) < 5f) bad = true;
                     if (!bad) break; f.At += (f.Kind == "near" || f.Kind == "far" ? UpSlide : RightUp * side) * 0.5f;
                 }
-                f.MovedM = Vector2.Distance(from, f.At); Fires[k] = f;
+                f.MovedM += Vector2.Distance(from, f.At); Fires[k] = f;
             }
+        }
+        void Check(TerrainGen g)
+        {
+            if (!Ok) return; MoveFires();
             float nearM = Vector2.Distance(OpenEdge, Fires[1].At), secM = Vector2.Distance(OpenEdge, Fires[2].At), standFire = Vector2.Distance(Stand, HullFire), pileM = Vector2.Distance(Stand, Pile); int ringN = 0, farN = 0; float minPair = float.MaxValue;
             for (int k = 0; k < Fires.Count; k++) { float d = Vector2.Distance(Stand, Fires[k].At); if (Fires[k].Kind == "ring" && d >= 40f && d <= 70f) ringN++; if (d >= 100f && d <= 130f) farN++; for (int j = 0; j < k; j++) minPair = Mathf.Min(minPair, Vector2.Distance(Fires[j].At, Fires[k].At)); }
             void Range(string what, float v, float lo, float hi) { if (v < lo - 0.05f || v > hi + 0.05f) { Ok = false; Notes.Add($"OUT OF RANGE: {what} {v:0.0} (rule {lo:0.#} to {hi:0.#})"); } }
