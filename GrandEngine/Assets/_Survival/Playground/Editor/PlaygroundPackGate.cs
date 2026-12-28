@@ -533,6 +533,8 @@ namespace GE.Survival.Playground.EditorTools
             int max = P.Inv.StackOf("stick");
             Say(P.Inv.CountOf("stick") == 15 && CountAt(0) == max && CountAt(1) == 15 - max, $"F held takes the rest: places of {CountAt(0)} and {CountAt(1)}: '{P.Note}'");
             Say(Shown(0) == $"stick|{max}" && Shown(1) == $"stick|{15 - max}" && Shown(2) == "|", $"the bar shows {Shown(0)} and {Shown(1)}");
+            // the hauling yard keeps the pack quiet; here the pack is asked for its own words
+            P.Quiet = false;
             yield return Key1(Key.F);
             Say(P.Inv.CountOf("stick") == 15 && P.Note.Contains("nothing"), $"F with nothing there: '{P.Note}'");
             yield return Stand(Patch(PlaygroundPack.KindlingZ));

@@ -5,7 +5,7 @@ The step A page (what existed before) is at the bottom.
 
 ## Weak points first
 
-1. **Pulling uphill he does not see what he pulls.** The game's camera looks up the slope and the sledge is under the picture; only the readout tells of the load. The rope starts at his hip, not in his hand, and in a drag the hand hangs beside the log.
+1. **Pulling uphill he does not see what he pulls.** The game's camera looks up the slope and the sledge is under the picture; only the readout tells of the load. The rope starts at his hip, not in his hand, and in a drag the hand hangs beside the log. The axe on his back stands clear of his body, upright.
 2. **The feel is unjudged.** All shares, limits and the two far points of the curve are my stand-ins.
 3. **Slope and loose snow are proven on the playground's own ramps only** (tables below). Loose snow was measured under the sledge, not under a dragged log.
 4. **Far piles as data work in the playground only** (`haul.park_m` 32 there, 0 in the sheet). A parked pile neither dries nor gets wet, and the crash world's wood refill counts pieces, so it must learn about parked ones first.
@@ -71,7 +71,7 @@ On the PC only: `reports/world/haul-weight-1/stills/`. `_play` is the game's own
 Found by the pictures and mended:
 
 - **A log dragged to the sledge and put on it became invisible.** It still counted, but its settling body wrote its old place once more and it was drawn some 280 m away. The gate now measures every loaded piece: red before the mend, green after.
-- **"nothing there to take" stood on the screen while he took the rope.** The playground's own stone pack answered the same F. It now keeps quiet where the hauling yard is.
+- **"nothing there to take" stood on the screen while he took the rope.** The playground's own stone pack answered the same F, and Q with "nothing in the hand". It now keeps quiet where the hauling yard is; the gate checks that it says nothing.
 
 ## Numbers (all stand-ins unless said)
 
@@ -104,6 +104,10 @@ All without a window. The input system was pumped by the gate, the cursor counte
 | Switch thrown in play | the old curve, the load beside the sledge, no parked piece left |
 
 **Play world, switch off, seed 1, the crash night (`-cw34`):** passed. Warmth, felt cold and fire heat read the same as on the trunk at the clock lines compared (20:30 and 21:00). The hour he first feeds the fire moves from run to run: 22:13 and 00:24 on this branch, 20:54 and 23:21 on the trunk. Two runs each cannot prove that this branch adds nothing to it. What does speak for it: for wood the burning code is unchanged (density is still 500, and the two new stone checks are never true for wood). The first branch run was before the loot rows were added, the second on the final code. In the second trunk run the branch was switched under it after its world was up.
+
+**The playground pack's own gate (`FreeClimbGate.Pack`), no window:** red on 13 lines (the open panel, clicks, Q), the same 13 with my two playground files put back to the version before. So they are not from the quiet pack.
+
+**Crash night after the invisible-log mend (`-cw34`, seed 1, switch off):** PASS. After it only the playground and its gates changed.
 
 **Old playground gate with `GE_HAUL=off`:** the haul and sledge parts pass with the old keys. Three lines are red: the free cursor at the bench list, and two about setting a stone slab. The trunk shows the same three without a window, so they are not from this branch.
 
