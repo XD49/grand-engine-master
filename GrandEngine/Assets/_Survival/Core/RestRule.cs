@@ -37,6 +37,11 @@ namespace GE.Survival.Core
         // (and a piece with any point buried is held by the snow: it wakes only once dug free). false (the bench): ground risen into
         // it wakes it (the bench's own bake lift puts it on top)
         public bool Bury;
+        // HULL-NIGHT-BUGS-1 (the Lead 12-28): what "buried" is measured against: the SNOW top alone. Not set = the Floor, as before.
+        // A scene whose Floor also names solid floors over the ground (a wreck plate) sets this to the snow, so a piece at a plate's
+        // rim is never held back as "buried by snow" by the plate
+        public Func<float, float, float> Snow;
+        float SnowGap(T p, int k) { var q = Vector3.Lerp(p.A, p.B, k / (GapN - 1f)); return q.y - p.RadiusM - Snow(q.x, q.z); }
         // a woken piece (the owner drops its own records of it: a glide, a pose)
         public Action<T> OnWake;
         // every wake with its reason (a gate's tally of who wakes what; null: none)
@@ -115,7 +120,7 @@ namespace GE.Survival.Core
                     {
                         if (was[k] < 0.03f && gapNow[k] > was[k] + SupportGapM) { wake = true; down = Mathf.Max(down, gapNow[k] - was[k]); }
                         if (gapNow[k] < was[k] - SupportGapM) { if (Bury) buried = true; else wake = true; }
-                        if (Bury && gapNow[k] < -BuriedM) buried = true;
+                        if (Bury && (Snow != null ? SnowGap(p, k) : gapNow[k]) < -BuriedM) buried = true;
                     }
                     if (!wake) continue;
                     if (buried) { HeldBySnow++; continue; }

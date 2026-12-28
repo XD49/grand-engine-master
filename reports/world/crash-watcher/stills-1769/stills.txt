@@ -1,0 +1,5 @@
+1_wake_view.png: the play camera as it stands: him at his place in the first hull, the hull fire lit, night
+2_crash_from_25m.png: the crash at night from 25 m outside, eye height 1.7 m, looking at the hull fire
+3_black_lane_sticks.png: a soot lane in a site fire's light with four sticks the probe let go 0.5 m over it 10 s before; standing height 1.65 m, 2.6 m away
+6_bank_with_wood.png: a drift bank in a fire's light with three sticks the probe let go 0.5 m over it 10 s before; standing height 1.65 m, 2.8 m away
+5_machine_on_floor_plates.png: machine 0 standing on a wreck floor 7 cm over the ground, 2.6 m from him; 2.6 m away, camera 1.1 m up, a clear line from the camera to it
