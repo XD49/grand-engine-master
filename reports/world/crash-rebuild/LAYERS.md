@@ -336,6 +336,16 @@ Stand-ins (CrashLayout.R): DriftHours 3, DriftWindMs 12, DriftMaxShare 3, DriftM
 
 Not in layer 6: snow on top of the pieces (Art's skins carry it), drift against wood and small things, any change to the falling snow or the slow world drift.
 
+## Layer 7, terms agreed with Coder 4 for the dead forest (29 Dec; not built, waits for the Lead's go)
+
+- The forest (branch survival/land-12k-1, 3d52e6d96, switch deadForest OFF, not yet run in Unity) has two slots: T.Gen.Valley.Forest.Burnt(x, z) and KeepFree(x, z). Null when the switch is off.
+- Fill both INSIDE the stamp maker. TerrainOne makes the forest just before LandStamps.Fill and the snow after it; filled later, the snow is laid wrong.
+- Both must be pure: worker threads call them.
+- Burnt = true within 90 m of every fire and of the wake spot, plus the lane. Why: the live forest shelters (0.8) and holds more snow (x1.4), which must not reach first-night ground.
+- KeepFree = the hulls, the lane, the fires.
+- Check: a restart that keeps the land also keeps the forest object; the maker must still run, or the old functions must still hold.
+- Check: the cover rocks' late look (a trunk's collider within 8 m) and the sleepers' TreeTick (no trees given inside the forest).
+
 ## Layer 8: the contents (director approved the tier 1 list 29 Dec; not built, waits for layers 6 and 7 to pass)
 
 - At the Nose (wake kernel, the same on every seed): the start fire, the coat, a few tin cans.

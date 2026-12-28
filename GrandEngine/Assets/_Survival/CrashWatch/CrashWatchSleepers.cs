@@ -64,7 +64,7 @@ namespace GE.Survival.CrashWatch
             var S = r.S; if (table == null) Load(); var crash = r.SpawnAt;
             bool Far(Vector3 p) { if (avoid != null) foreach (var a in avoid) if (new Vector2(p.x - a.x, p.z - a.z).magnitude < S.sleeperApartM) return false; return true; }
             bool Good(float x, float z, out float steep) { steep = Steepest(r, x, z, S.sleeperRayM); return steep <= S.sleeperRayDeg && Dry(r, x, z, S.sleeperWaterM); }
-            if (S.sleeperUseList && table != null && table.TryGetValue(seed, out var v))
+            if (S.sleeperUseList && !r.T.Land12kOn /* the list was counted on today's land */ && table != null && table.TryGetValue(seed, out var v))
             {
                 int n = (v.Length - 2) / 6;
                 for (int pass = 0; pass < 2; pass++) for (int i = 0; i < n; i++)

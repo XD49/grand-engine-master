@@ -2136,8 +2136,8 @@ namespace GE.Survival.CrashWatch
         IEnumerator BuildWatcher()
         {
             building = true; Built = false; var g = T.Gen; var sw = System.Diagnostics.Stopwatch.StartNew(); var t0 = Time.realtimeSinceStartup;
-            Vector3 sp = ns.StartAt; float cell = Mathf.Max(16f, S.farCellM), R = S.searchRadiusM + 1000f, edge = TerrainOne.EdgeM;
-            float x0 = Mathf.Max(-edge, sp.x - R), x1 = Mathf.Min(edge, sp.x + R), z0 = Mathf.Max(-edge, sp.z - R), z1 = Mathf.Min(edge, sp.z + R);
+            Vector3 sp = ns.StartAt; float cell = Mathf.Max(16f, S.farCellM), R = S.searchRadiusM + 1000f, edge = T.LandEdgeM; var lm = T.LandMiddle; // the land's own middle and edge (today: home and 5 km edge, as before)
+            float x0 = Mathf.Max(lm.x - edge, sp.x - R), x1 = Mathf.Min(lm.x + edge, sp.x + R), z0 = Mathf.Max(lm.y - edge, sp.z - R), z1 = Mathf.Min(lm.y + edge, sp.z + R);
             int nx = Mathf.FloorToInt((x1 - x0) / cell) + 1, nz = Mathf.FloorToInt((z1 - z0) / cell) + 1; var h = new float[nx * nz];
             for (int j = 0; j < nz; j++)
             {
