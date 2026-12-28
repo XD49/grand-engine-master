@@ -12,6 +12,8 @@
         "GE.Survival.FireScene",
         "GE.Survival.Haul",
         "GE.Survival.Anim",
+        "GE.Survival.Weather",
+        "GE.Survival.WeatherLook",
         "Unity.InputSystem"
     ],
     "includePlatforms": [
