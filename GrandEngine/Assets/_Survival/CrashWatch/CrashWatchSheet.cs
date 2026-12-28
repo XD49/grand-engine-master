@@ -259,7 +259,7 @@ namespace GE.Survival.CrashWatch
         static IEnumerable<object> Live(Type t)
         {
             var one = FindAnyObjectByType<OneRig>();
-            if (t == typeof(StaticSwitch)) { yield return StaticSwitch.One; yield break; } // a switch on a static (no object in the scene to find)
+            if (t == typeof(StaticSwitch)) yield break; // a switch on a static: set before the scene loads (EarlyStatics), not here
             if (t == typeof(DayClockSettings)) { if (one) { if (one.DaySettings) yield return one.DaySettings.clock; if (one.Clock != null && (!one.DaySettings || one.Clock.S != one.DaySettings.clock)) yield return one.Clock.S; } }
             else if (t == typeof(CrashWatchRig)) { if (CrashWatchRig.I) yield return CrashWatchRig.I; }
             else if (t == typeof(CrashWatchSettings)) { if (CrashWatchRig.I) yield return CrashWatchRig.I.S; }
@@ -374,10 +374,27 @@ namespace GE.Survival.CrashWatch
             }
             return got;
         }
+        static string MinePath() { string f = Arg("-mySwitches") ?? Path.Combine(Path.GetDirectoryName(Application.dataPath), MineFile); return !File.Exists(f) && File.Exists(f + ".txt") ? f + ".txt" : f; } // Notepad may add .txt
+        // the switches on a static (SwStatic) are read once as Play starts, before the scene loads: what they change is made before the crash world
+        // reads the file (the crash's land cut is made with the land), and they hold through restarts. Only rows in the file change them; Play's end puts back what was.
+        static readonly List<Action> earlyUndo = new List<Action>(); static bool earlyHooked;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void EarlyStatics()
+        {
+            EarlyUndo(); if (SwitchedOff) return; string f = MinePath(); if (!File.Exists(f)) return;
+            Dictionary<string, float> rows; try { rows = ParseMine(File.ReadAllText(f), new HashSet<string>(Switches), new List<string>()); } catch (Exception) { return; } // the refused lines are said at the crash world's start
+            foreach (var h in switches)
+            {
+                if (h.On != typeof(StaticSwitch) || !rows.TryGetValue(h.Name, out var v)) continue; float was = h.Get(StaticSwitch.One);
+                if (was == v) { Debug.Log($"MY-SWITCHES {h.Name}: already {(v > 0.5f ? "on" : "off")} (before the scene)"); continue; }
+                h.Set(StaticSwitch.One, v); var hh = h; earlyUndo.Add(() => hh.Set(StaticSwitch.One, was)); Debug.Log($"MY-SWITCHES {h.Name}: {(was > 0.5f ? "on" : "off")} -> {(v > 0.5f ? "on" : "off")} (before the scene)");
+            }
+            if (!earlyHooked) { Application.quitting += EarlyUndo; earlyHooked = true; }
+        }
+        static void EarlyUndo() { for (int i = earlyUndo.Count - 1; i >= 0; i--) earlyUndo[i](); earlyUndo.Clear(); }
         void LoadMine()
         {
-            string dir = Path.GetDirectoryName(Application.dataPath); MineFrom = Arg("-mySwitches") ?? Path.Combine(dir, MineFile);
-            if (!File.Exists(MineFrom) && File.Exists(MineFrom + ".txt")) MineFrom += ".txt"; // Notepad may add .txt
+            MineFrom = MinePath();
             if (!File.Exists(MineFrom)) { Debug.Log($"MY-SWITCHES none ({MineFrom} is not there): every switch at its default"); return; }
             var allowed = new HashSet<string>(Switches);
             try { foreach (var kv in ParseMine(File.ReadAllText(MineFrom), allowed, MineRefused)) Mine[kv.Key] = kv.Value; }

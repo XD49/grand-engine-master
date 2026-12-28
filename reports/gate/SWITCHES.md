@@ -10,7 +10,7 @@
 - **Your fetch leaves the file alone.** Git does not track this file, so `git checkout -f --detach origin/survival/sleeper-1` neither deletes nor changes it. (Tested on 29 Dec. See the end of this page.)
 - **Notepad quirks are handled.** If Notepad saves the file as `my-switches.csv.txt`, the game reads that one too. A file saved "with BOM" is also fine.
 - **A wrong row never stops the game.** A row with a name that is not on this list, or with a value other than 1 or 0, is skipped, and the game writes one line about it in the Console (`MY-SWITCHES refused: ...`). The game starts as usual. In a row, 1 also reads as on, yes or true, and 0 as off, no or false.
-- **Only the crash world reads the file.** The other playgrounds don't.
+- **Most switches work in the crash world only.** A switch marked "every playground" below is read as Play starts and works in every playground.
 
 ## The switches
 
@@ -20,7 +20,7 @@
 
 - **Its name in the file:** `cam.tight`
 - **What it does:** his camera in tight places (the hull, a hut, under any roof). It stays inside the room instead of going out through a gap in the wall. A low roof presses it down. It keeps the top of his head in the picture. It does not feel his own body's keep-out shape as a wall. It takes the other shoulder when a strut is in the way, but not while you are turning. Out in the open nothing changes.
-- **Default: OFF.** Off is his camera exactly as it was before this change, everywhere.
+- **Default: OFF.** Off is his camera exactly as it was before this change, everywhere. Every playground.
 - **To turn it on:** write `cam.tight,1`
 - **To turn it off again:** delete the row, or write `cam.tight,0`
 
