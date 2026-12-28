@@ -64,7 +64,7 @@ namespace GE.Survival.Terrain
 
         const float TwoPi = Mathf.PI * 2f;
 
-        public TerrainGen(int seed, TerrainShape shape)
+        public TerrainGen(int seed, TerrainShape shape, ValleyMap keptValley = null) // LAND-KEEP-1: a valley already made from this seed and shape
         {
             Seed = seed; Shape = Copy(shape);
             int n = Mathf.Clamp(Shape.wedges, 4, 5); Wedges = n;
@@ -102,7 +102,7 @@ namespace GE.Survival.Terrain
             lobe = Noise.Hash01(seed, 5, 67, 13) * TwoPi;
             BasinCentre = new Vector2(Mathf.Cos(lobe), Mathf.Sin(lobe)) * Shape.homeBasin.startOffset * Mathf.Max(10f, Shape.homeBasin.meanRadius);
             // BIOME-1: the valley land (the default): its own coarse map; the camera looks up the valley from the pond
-            if (Shape.form == LandShape.Valley) { Valley = new ValleyMap(seed, Shape.valley); Axis = Valley.Up; OutletDir = -Valley.Up; }
+            if (Shape.form == LandShape.Valley) { Valley = keptValley ?? new ValleyMap(seed, Shape.valley); Axis = Valley.Up; OutletDir = -Valley.Up; }
         }
         public readonly ValleyMap Valley; // null on the wedge land
         readonly float o17, lobe;

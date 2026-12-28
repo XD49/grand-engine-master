@@ -15,11 +15,11 @@ namespace GE.Survival.Terrain
         public int Tiles => tiles.Count;
         public float BuildMs { get; private set; }
 
-        sealed class Tile { public Vector2 o; public float size, cell; public int n; public float[] h; public Mesh mesh; public bool inner; public ulong mask = ulong.MaxValue; }
+        sealed class Tile { public Vector2 o; public float size, cell; public int n; public float[] h; public LandKeep.FarTile kept; public Mesh mesh; public bool inner; public ulong mask = ulong.MaxValue; }
         readonly List<Tile> tiles = new List<Tile>();
         GroundChunks chunks; TerrainGen gen;
 
-        public void Build(TerrainGen g, float patchSize, float farRadius, LookSettings look, Material mat, GroundChunks near)
+        public void Build(TerrainGen g, float patchSize, float farRadius, LookSettings look, Material mat, GroundChunks near, List<LandKeep.FarTile> kept = null, bool keep = false)
         {
             Clear(); gen = g; chunks = near;
             float t0 = Time.realtimeSinceStartup;
@@ -34,10 +34,12 @@ namespace GE.Survival.Terrain
                 float mid = new Vector2(x + OuterTile * 0.5f, z + OuterTile * 0.5f).magnitude;
                 if (!inPatch) tiles.Add(new Tile { o = new Vector2(x, z), size = OuterTile, cell = mid < MidReach ? MidCell : OuterCell });
             }
+            // LAND-KEEP-1: the tiles' heights and vertices from the start before this one (never changed after they are made; the triangles follow the near ring and are new)
+            if (kept != null && kept.Count == tiles.Count) for (int k = 0; k < tiles.Count; k++) { var t = tiles[k]; var q = kept[k]; if (q.X == t.o.x && q.Z == t.o.y && q.Size == t.size && q.Cell == t.cell) { t.kept = q; t.h = q.H; } }
             // heights on worker threads (one ring of extra points for the normals)
             Parallel.For(0, tiles.Count, k =>
             {
-                var t = tiles[k]; t.n = Mathf.RoundToInt(t.size / t.cell); int w = t.n + 3; t.h = new float[w * w];
+                var t = tiles[k]; t.n = Mathf.RoundToInt(t.size / t.cell); int w = t.n + 3; if (t.h != null) return; t.h = new float[w * w];
                 for (int j = 0; j < w; j++) for (int i = 0; i < w; i++) t.h[j * w + i] = g.Height(t.o.x + (i - 1) * t.cell, t.o.y + (j - 1) * t.cell);
             });
             var block = new MaterialPropertyBlock(); block.SetFloat("_NoShadows", 1f); if (look != null) block.SetColor("_SnowColor", look.snow);
@@ -50,6 +52,7 @@ namespace GE.Survival.Terrain
                 t.mesh = new Mesh { name = go.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; mf.sharedMesh = t.mesh;
                 Fill(t, look);
             }
+            if (keep) { LandKeep.Far = new List<LandKeep.FarTile>(tiles.Count); foreach (var t in tiles) LandKeep.Far.Add(t.kept); }
             Holes(true);
             if (chunks != null) chunks.RingChanged += OnRing;
             BuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
@@ -57,6 +60,7 @@ namespace GE.Survival.Terrain
 
         void Fill(Tile t, LookSettings look)
         {
+            if (t.kept != null) { Put(t, t.kept.V, t.kept.N, t.kept.C, t.kept.U); return; }
             int w = t.n + 1, hw = t.n + 3, ng = w * w, nv = ng + 8 * w; float drop = t.inner ? InnerDrop : OuterDrop;
             var vs = new Vector3[nv]; var ns = new Vector3[nv]; var cs = new Color[nv]; var uv = new Vector2[nv]; var degs = new float[ng];
             for (int k = 0; k < nv; k++) uv[k] = new Vector2(0f, 1f); // the same shader path as the near ground (bare ground, no snow), so both shade alike
@@ -94,6 +98,11 @@ namespace GE.Survival.Terrain
                 vs[sv] = vs[gv]; ns[sv] = ns[gv]; cs[sv] = cs[gv]; uv[sv] = uv[gv]; sv++;
                 vs[sv] = vs[gv] - new Vector3(0f, sd, 0f); ns[sv] = ns[gv]; cs[sv] = cs[gv]; uv[sv] = uv[gv]; sv++;
             }
+            t.kept = new LandKeep.FarTile { X = t.o.x, Z = t.o.y, Size = t.size, Cell = t.cell, H = t.h, V = vs, N = ns, C = cs, U = uv };
+            Put(t, vs, ns, cs, uv);
+        }
+        void Put(Tile t, Vector3[] vs, Vector3[] ns, Color[] cs, Vector2[] uv)
+        {
             t.mesh.Clear(); t.mesh.SetVertices(vs); t.mesh.SetNormals(ns); t.mesh.SetColors(cs); t.mesh.SetUVs(0, uv);
             t.mesh.SetTriangles(Triangles(t), 0, false); t.mesh.RecalculateBounds();
         }

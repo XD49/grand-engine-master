@@ -49,19 +49,34 @@ namespace GE.Survival.Terrain
         public Vector2 Offset => new Vector2((offI - startI) * cell, (offJ - startJ) * cell);
 
         // a window of pages x pages pages of `page` points, centred on the start
-        public GroundWindow(TerrainGen g, int page, int pages, float cellSize)
+        public GroundWindow(TerrainGen g, int page, int pages, float cellSize, LandKeep.GroundCopy copy = null)
         {
             gen = g; Page = page; Pages = pages; cell = cellSize;
             int n = page * pages;
             var origin = new Vector2(-n * 0.5f * cell, -n * 0.5f * cell);
             Data = new GroundData(origin, n, n, cell);
             startI = offI = -n / 2; startJ = offJ = -n / 2;
-            Generate(0, 0, n, n);
+            if (copy != null) PutBase(copy); else Generate(0, 0, n, n);
             worker = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "GroundWindow ahead" };
             worker.Start();
             worker2 = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "GroundWindow ahead 2" };
             worker2.Start();
             MakeAhead();
+        }
+
+        // LAND-KEEP-1: the window's generated points as they stand (only right after the land is made: nothing has changed a point yet)
+        public LandKeep.GroundCopy CopyBase()
+        {
+            var c = LandKeep.GroundCopy.Of(Data); c.OffI = offI; c.OffJ = offJ; c.Shifts = Shifts;
+            return c;
+        }
+        // the copy into this new window: the window stands where the copy was taken (its points are copied in, never shared)
+        void PutBase(LandKeep.GroundCopy c)
+        {
+            float t0 = Time.realtimeSinceStartup;
+            if (c.OffI != offI || c.OffJ != offJ) { Data.Shift((int)(c.OffI - offI), (int)(c.OffJ - offJ)); offI = c.OffI; offJ = c.OffJ; }
+            c.Into(Data);
+            Shifts = c.Shifts; LastGenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
 
         void Work()
