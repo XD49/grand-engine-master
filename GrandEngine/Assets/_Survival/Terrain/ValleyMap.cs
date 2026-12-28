@@ -585,10 +585,11 @@ namespace GE.Survival.Terrain
             float mx = x + SpawnM.x, mz = z + SpawnM.y, wl = WaterLevelM(mx, mz, out _, out iceM, out snowShare);
             // VALLEY-NATURAL-1: a snow lip, not a wall: on land by water the born snow thins to none at the waterline (over shoreLipH of rise)
             float near = wl != GroundData.NoWater ? wl : ShoreLevelM(mx, mz);
-            if (near == GroundData.NoWater || S.shoreLipH <= 0f) return wl;
+            if (near == GroundData.NoWater || S.shoreLipH <= 0f) { if (Forest != null && wl == GroundData.NoWater) snowShare = ForestSnow(x, z, snowShare); return wl; }
             float h = HeightM(mx, mz); if (wl != GroundData.NoWater && wl > h) return wl;
-            iceM = 0f; snowShare = Smooth(0f, S.shoreLipH, h - near); return wl;
+            iceM = 0f; snowShare = Smooth(0f, S.shoreLipH, h - near); if (Forest != null) snowShare = ForestSnow(x, z, snowShare); return wl;
         }
+        float ForestSnow(float x, float z, float share) => share * (1f + (DeadForest.SnowMul - 1f) * Forest.Alive(x, z)); // LAND-12K-1: deeper snow among the trees
         // the level of a water body whose bank this is (just past its shore), or NoWater
         float ShoreLevelM(float x, float z)
         {
@@ -928,7 +929,7 @@ namespace GE.Survival.Terrain
             float k = Smooth(0f, Mathf.Max(1f, S.windBlendM), above);
             var dir = Vector2.Lerp(down, reg, k); if (dir.sqrMagnitude < 1e-6f) dir = reg; dir.Normalize();
             share = (1f + S.windGainPer100m * above / 100f) * WindShare(Sub(x, z));
-            if (Forest != null) { float fs = Forest.Share(x, z); if (fs > 0f) share = Mathf.Lerp(share, DeadForest.WindShare, fs); } // LAND-12K-1: the trees hold the wind
+            if (Forest != null) { float fs = Forest.Alive(x, z); if (fs > 0f) share = Mathf.Lerp(share, DeadForest.WindShare, fs); } // LAND-12K-1: the trees hold the wind
             return dir;
         }
         public float RegionalWindDeg => regionalDeg;

@@ -12,7 +12,7 @@ namespace GE.Survival.Camp
     {
         public static ForestWood I { get; private set; }
         public float realM = 18f, dropM = 26f; public int plantsAFrame = 6;
-        TerrainOne T; WoodAxe axe; TerrainGen gen; int build = -1; float next;
+        GE.Survival.One.OneRig one; GE.Survival.Snow.SnowRig told; TerrainOne T; WoodAxe axe; TerrainGen gen; int build = -1; float next;
         readonly Dictionary<Vector2Int, WoodAxe.Standing> real = new Dictionary<Vector2Int, WoodAxe.Standing>(); readonly Dictionary<Vector2Int, Transform> burnt = new Dictionary<Vector2Int, Transform>(); readonly HashSet<Vector2Int> felled = new HashSet<Vector2Int>();
         readonly List<Vector2Int> gone = new List<Vector2Int>(); readonly List<ForestTree> near = new List<ForestTree>();
         public int Real => real.Count; public int BurntNear => burnt.Count; public int Felled => felled.Count; public IEnumerable<WoodAxe.Standing> Standing => real.Values;
@@ -27,6 +27,7 @@ namespace GE.Survival.Camp
             if (!T || !T.Ready || !axe || !view || view.Forest == null) return;
             // a new land or a restart: the axe has made its stand anew, so nothing planted here is left
             if (gen != T.Gen || build != axe.Builds) { foreach (var c in real.Keys) view.Hide(c, false); foreach (var c in felled) view.Hide(c, false); foreach (var kv in burnt) { view.Hide(kv.Key, false); if (kv.Value) Destroy(kv.Value.gameObject); } real.Clear(); felled.Clear(); burnt.Clear(); gen = T.Gen; build = axe.Builds; }
+            if (!one) one = FindAnyObjectByType<GE.Survival.One.OneRig>(); if (one && one.Snow && one.Snow != told) { told = one.Snow; told.StandShelter = q => { var f = view ? view.Forest : null; return f != null ? DeadForest.FullShelter * f.Alive(q.x, q.z) : 0f; }; }
             var p = T.Player.transform.position; gone.Clear();
             foreach (var kv in real)
             {
@@ -46,6 +47,6 @@ namespace GE.Survival.Camp
                 if (t.Burnt) { axe.Trees.Remove(s); burnt[t.Cell] = s.Go; s.Go = null; } else real[t.Cell] = s; view.Hide(t.Cell, true); made++;
             }
         }
-        void OnDestroy() { if (I == this) I = null; }
+        void OnDestroy() { if (told) told.StandShelter = null; if (I == this) I = null; }
     }
 }

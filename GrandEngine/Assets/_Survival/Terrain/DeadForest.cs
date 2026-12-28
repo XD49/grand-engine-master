@@ -24,8 +24,12 @@ namespace GE.Survival.Terrain
         /// <summary>Where the crash burnt the forest (its lane, its fires); the crash fills it. Null = StartBurntM round the start. World metres</summary>
         public Func<float, float, bool> Burnt;
         const float BurntStandShare = 0.6f; // the rest went down and burnt away
-        /// <summary>The wind inside, as a share of the weather's wind: always the same, whatever the ground under it</summary>
+        /// <summary>What the standing trees stop, as the shelter rays' own number (0 open, 1 full lee): the same everywhere inside, so the feels-like is steady (the director 12-29). First guess</summary>
+        public const float FullShelter = 0.8f;
+        /// <summary>The wind's share inside for whoever reads the land's wind (the items' rules): what FullShelter leaves of it</summary>
         public const float WindShare = 0.3f;
+        /// <summary>Born snow inside x this (the director 12-29: deeper snow). First guess, for his tuning</summary>
+        public const float SnowMul = 1.4f;
         /// <summary>Told when a land with a forest is made (Camp/ForestWood listens)</summary>
         public static event Action Made;
         public static void Tell() => Made?.Invoke();
@@ -59,6 +63,12 @@ namespace GE.Survival.Terrain
         {
             float dx = x - Centre.x, dz = z - Centre.y, d = Mathf.Sqrt(dx * dx + dz * dz); if (d > RadiusM * 1.35f) return 0f;
             float edge = RadiusM * (1f + 0.45f * Noise.Fbm(Seed + 411, x, z, 1f / 210f, 2)); float s = Mathf.Clamp01((edge - d) / EdgeSoftM); return s * s * (3f - 2f * s);
+        }
+        /// <summary>How much of the forest stands alive here, 0 to 1: Share, and none on the crash's burnt ground (its first night stays as it was)</summary>
+        public float Alive(float x, float z)
+        {
+            float s = Share(x, z); if (s <= 0f) return 0f; if (Burnt != null) return Burnt(x, z) ? 0f : s;
+            float d = Mathf.Sqrt((x - Start.x) * (x - Start.x) + (z - Start.y) * (z - Start.y)), k = Mathf.Clamp01((d - StartBurntM) / 25f); return s * k * k * (3f - 2f * k);
         }
         public static Vector2Int CellOf(float x, float z) => new Vector2Int(Mathf.FloorToInt(x / CellM), Mathf.FloorToInt(z / CellM));
         bool Raw(int cx, int cz, out Vector2 p, out float pick)

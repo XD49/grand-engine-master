@@ -28,6 +28,10 @@ namespace GE.Survival.Terrain.EditorTools
                     var g = t.GameLand(seed); Check(g.Valley.Forest == null, w + "no forest with the switch off"); ulong g0 = Ground(g, at), w0 = Winds(g, at);
                     int sc0 = TerrainTrees.TreesNear(g, at.x, at.y, 500f).Count;
                     t.shape.valley.deadForest = true; t.WithForest(g); var f = g.Valley.Forest; Check(f != null, w + "a forest with it on"); if (f == null) continue; Say("  " + f.Summary());
+                    // deeper snow among the live trees, the born snow of before on the burnt ground (the first night's)
+                    g.WaterLevel(at.x, at.y, out _, out float snB); g.Valley.Forest = null; g.WaterLevel(at.x, at.y, out _, out float sn0); int deep = 0, dry = 0; var some = f.Near(f.Centre.x, f.Centre.y, 430f).Where(q => !q.Burnt && f.Alive(q.Pos.x, q.Pos.y) >= 1f).Take(500).ToList(); var was = some.Select(q => { g.WaterLevel(q.Pos.x, q.Pos.y, out _, out float s); return s; }).ToList(); g.Valley.Forest = f;
+                    for (int k = 0; k < some.Count; k++) { g.WaterLevel(some[k].Pos.x, some[k].Pos.y, out _, out float s); dry++; if (Mathf.Abs(s - was[k] * DeadForest.SnowMul) < 1e-4f) deep++; } Check(snB == sn0 && dry > 100 && deep == dry, w + $"the snow is x{DeadForest.SnowMul} at {deep} of {dry} live trees; at the start as before ({sn0:0.00}, {snB:0.00})");
+                    bool burntAsBefore = true; for (float z = -90f; z <= 90f; z += 10f) for (float x = -90f; x <= 90f; x += 10f) if (x * x + z * z < 8100f && f.Alive(at.x + x, at.y + z) != 0f) burntAsBefore = false; Check(burntAsBefore, w + "no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was");
                     Check(Ground(g, at) == g0, w + "the forest moves no ground and no water"); Check(Winds(g, at) != w0, w + "it does change the wind");
                     var l = f.Near(f.Centre.x, f.Centre.y, 430f); var live = l.Where(q => !q.Burnt).ToList();
                     Check(f.Share(at.x, at.y) > 0.99f, w + $"the start stands inside it (share {f.Share(at.x, at.y):0.00})");
@@ -43,7 +47,7 @@ namespace GE.Survival.Terrain.EditorTools
                     // the same trees however they are asked for, and from a land made anew
                     var parts = new HashSet<Vector2Int>(); for (float z = -450f; z <= 450f; z += 60f) for (float x = -450f; x <= 450f; x += 60f) foreach (var q in f.Near(f.Centre.x + x, f.Centre.y + z, 50f)) parts.Add(q.Cell); Check(l.All(q => parts.Contains(q.Cell)), w + "asked for in parts: the same trees");
                     var f2 = t.GameLand(seed).Valley.Forest; Check(Trees(f2.Near(f.Centre.x, f.Centre.y, 430f)) == Trees(l), w + "a land made anew: the same trees");
-                    float wLo = 9f, wHi = -9f; foreach (var q in l) if (f.Share(q.Pos.x, q.Pos.y) >= 1f) { g.Valley.Wind(q.Pos.x, q.Pos.y, out float s); wLo = Mathf.Min(wLo, s); wHi = Mathf.Max(wHi, s); } Check(wLo > DeadForest.WindShare - 0.001f && wHi < DeadForest.WindShare + 0.001f, w + $"the wind inside is steady: {wLo:0.00} to {wHi:0.00} of the weather's");
+                    float wLo = 9f, wHi = -9f; foreach (var q in live) if (f.Alive(q.Pos.x, q.Pos.y) >= 1f) { g.Valley.Wind(q.Pos.x, q.Pos.y, out float s); wLo = Mathf.Min(wLo, s); wHi = Mathf.Max(wHi, s); } Check(wLo > DeadForest.WindShare - 0.001f && wHi < DeadForest.WindShare + 0.001f, w + $"the wind inside is steady: {wLo:0.00} to {wHi:0.00} of the weather's");
                     var sc = TerrainTrees.TreesNear(g, at.x, at.y, 500f); Check(sc.All(q => f.Share(q.Pos.x, q.Pos.y) <= 0f), w + $"none of the land's scattered trees stands in it ({sc0} within 500 m before, {sc.Count} now)"); Object.DestroyImmediate(t);
                 }
             }

@@ -32,7 +32,7 @@ namespace GE.Survival.Terrain
             if (hide ? !hidden.Add(cell) : !hidden.Remove(cell)) return;
             if (tiles.TryGetValue(new Vector2Int(Mathf.FloorToInt((float)cell.x / TileCells), Mathf.FloorToInt((float)cell.y / TileCells)), out var t)) t.Dirty = true;
         }
-        public float GroundY(float x, float z) => T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z) + T.Gen.BornSnowM;
+        public float GroundY(float x, float z) => T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z) + T.Gen.BornSnowM * (Forest != null ? 1f + (DeadForest.SnowMul - 1f) * Forest.Alive(x, z) : 1f);
 
         void Update()
         {
