@@ -34,10 +34,10 @@ namespace GE.Survival.FireScene
         // gameDt: clock seconds; minuteS: clock seconds in a game minute; dayS: a full cycle; windMs and windToward (xz, unit) at the stand
         public void Tick(float gameDt, float dayS, float windMs, Vector2 windToward, Vector3 player, Camera cam)
         {
-            Waiting = 0;
+            Waiting = 0; var there = rig.W.Set.quickLookup ? rig.W.PieceSet() : null; // LAG-1 C: a tree only asks after wood it laid before this tick
             foreach (var t in Trees)
             {
-                t.Lying.RemoveAll(p => p.Held || !rig.W.Pieces.Contains(p) || Flat(p.Mid - t.At).magnitude > t.Radius + 1f);
+                t.Lying.RemoveAll(p => p.Held || !(there != null ? there.Contains(p) : rig.W.Pieces.Contains(p)) || Flat(p.Mid - t.At).magnitude > t.Radius + 1f);
                 if (!t.Felled && t.Stand != null && t.Stand.Go == null) t.Felled = true;
                 bool near = Flat(t.At - player).magnitude <= s.realM;
                 if (!t.Real && near) { t.Real = true; for (int n = 0; n < t.Stock; n++) Lay(t, KindFor(t, n), false); t.Stock = 0; }

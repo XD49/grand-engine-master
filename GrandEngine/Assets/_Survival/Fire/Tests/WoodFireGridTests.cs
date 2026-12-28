@@ -169,5 +169,10 @@ namespace GE.Survival.Fire.Tests
             }
             int na = ((Lee)a.Snow).Asked, nb = ((Lee)b.Snow).Asked; Assert.Greater(lit, 1000); Assert.Less(nb, na * 0.7f, "the switch must really leave wood out"); Debug.Log($"WINDNEAR {windMs} m/s: asked {na} everywhere, {nb} near heat; {lit} burning and {caught} charred parts over the steps, no difference");
         }
+        [Test]
+        public void PieceSetIsTheList()
+        {
+            var f = Lays(); var gone = f.Pieces[3]; f.Pieces.RemoveAt(3); var s = f.PieceSet(); Assert.AreEqual(f.Pieces.Count, s.Count); foreach (var p in f.Pieces) Assert.IsTrue(s.Contains(p)); Assert.IsFalse(s.Contains(gone));
+        }
     }
 }
