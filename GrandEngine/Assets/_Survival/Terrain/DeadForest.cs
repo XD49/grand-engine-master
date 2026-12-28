@@ -25,9 +25,9 @@ namespace GE.Survival.Terrain
         public Func<float, float, bool> Burnt;
         const float BurntStandShare = 0.6f; // the rest went down and burnt away
         /// <summary>What the standing trees stop, as the shelter rays' own number (0 open, 1 full lee): the same everywhere inside, so the feels-like is steady (the director 12-29). First guess</summary>
-        public const float FullShelter = 0.8f;
+        public const float FullShelter = 1f;
         /// <summary>The wind's share inside for whoever reads the land's wind (the items' rules): what FullShelter leaves of it</summary>
-        public const float WindShare = 0.3f;
+        public const float WindShare = 0.15f;
         /// <summary>Born snow inside x this (the director 12-29: deeper snow). First guess, for his tuning</summary>
         public const float SnowMul = 1.4f;
         /// <summary>Told when a land with a forest is made (Camp/ForestWood listens)</summary>

@@ -66,7 +66,7 @@ namespace GE.Survival.LoopScene.EditorTools
             if (step == 6 && now - stepAt > 8f)
             {
                 fw = GE.Survival.Camp.ForestWood.I; axe = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodAxe>(); int want = f.Near(p.x, p.z, 17f).Count; Check(fw && fw.Real >= want && want > 20, $"the trees near him are the axe's own: {(fw ? fw.Real : 0)} real, {want} within 17 m; {v.TreesUp} drawn or held in {v.TilesUp} tiles");
-                var sn = Object.FindAnyObjectByType<GE.Survival.One.OneRig>()?.Snow; if (sn) { float sIn = sn.ShelterAt(p, 1f), sStart = f.Alive(f.Start.x, f.Start.y); var r = sn.ReadingAt(p); var hook = sn.StandShelter; sn.StandShelter = null; var r0 = sn.ReadingAt(p); sn.StandShelter = hook; Check(sIn >= DeadForest.FullShelter - 0.01f && sStart == 0f, $"sheltered among the trees: {sIn:0.00}; the start gets none from them ({sStart:0.00})"); Say($"  he feels {r.FeltC:0.0} C in the forest at midday, {r0.FeltC:0.0} C on the same spot without the trees' shelter; wind {r.WindMs:0.0} of {r.OpenWindMs:0.0} m/s; snow {t.Ground.SurfaceHeight(p.x, p.z) - t.Gen.Height(p.x, p.z):0.00} m deep here"); } else Check(false, "a snow rig");
+                var sn = Object.FindAnyObjectByType<GE.Survival.One.OneRig>()?.Snow; if (sn) { float sIn = sn.ShelterAt(p, 1f), sStart = f.Alive(f.Start.x, f.Start.y); var r = sn.ReadingAt(p); var hook = sn.StandShelter; sn.StandShelter = null; var r0 = sn.ReadingAt(p); sn.StandShelter = hook; Check(sIn >= DeadForest.FullShelter - 0.01f && sStart == 0f, $"sheltered among the trees: {sIn:0.00}; the start gets none from them ({sStart:0.00})"); Say($"  he feels {r.FeltC:0.0} C in the forest at midday, {r0.FeltC:0.0} C on the same spot without the trees' shelter; wind {r.WindMs:0.0} of {r.OpenWindMs:0.0} m/s; snow {t.Ground.SurfaceHeight(p.x, p.z) - t.Gen.Height(p.x, p.z):0.00} m deep here"); WindTest(sn, p, sIn); } else Check(false, "a snow rig");
                 int off = 0; if (fw) foreach (var s in fw.Standing) if (!axe.Trees.Contains(s) || !s.Go) off++; Check(off == 0, $"{off} of them unknown to the axe"); frames = 0; sum = slow = 0f; ForestStills(t, "day"); step = 7; stepAt = now;
             }
             if (step == 7) { if (now - stepAt > 2f) { frames++; sum += Time.unscaledDeltaTime; slow = Mathf.Max(slow, Time.unscaledDeltaTime); } if (now - stepAt > 7f) { Say($"  standing in it: {1000f * sum / Mathf.Max(1, frames):0.0} ms a frame, slowest {1000f * slow:0} ms (batch, home PC; no pass mark)"); ClockTo(true); step = 8; stepAt = now; } }
@@ -86,8 +86,24 @@ namespace GE.Survival.LoopScene.EditorTools
             if (step == 12 && now - stepAt > 8f)
             {
                 bool again = false; foreach (var s in axe.Trees) if ((new Vector2(s.At.x, s.At.z) - felledAt).magnitude < 0.2f) again = true; Check(!again && fw.Felled == 1 && fw.Real > 20, $"back again: {fw.Real} real, the felled one {(again ? "stands again" : "stays felled")}");
-                step = 5;
+                step = 13; stepAt = now; walkFrom = t.Player.transform.position; frames = longF = 0; sum = slow = 0f;
             }
+            // a walk of 40 s at 5 m/s from tree to tree towards the middle and on: what a frame costs while new trees come up round him
+            if (step == 13)
+            {
+                float s = now - stepAt; if (s > 2f) { float dt = Time.unscaledDeltaTime; frames++; sum += dt; slow = Mathf.Max(slow, dt); if (dt > 0.1f) longF++; mostReal = Mathf.Max(mostReal, fw.Real); }
+                if (s > 42f) { Say($"  walking through it, 200 m at 5 m/s (FORCED: moved, no key): {1000f * sum / Mathf.Max(1, frames):0.0} ms a frame, slowest {1000f * slow:0} ms, {longF} frames over 100 ms of {frames}; most real trees at once {mostReal} (batch, home PC; no pass mark)"); step = 5; return; }
+                var d = new Vector2(f.Centre.x - walkFrom.x, f.Centre.y - walkFrom.z).normalized; float go = Mathf.Max(0f, s - 2f) * 5f; float x = walkFrom.x + d.x * go, z = walkFrom.z + d.y * go; t.Player.Teleport(new Vector3(x, t.Ground.SurfaceHeight(x, z) + 0.1f, z), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg);
+            }
+        }
+        static Vector3 walkFrom; static int longF, mostReal;
+        // the rule: always wind-sheltered, so its feels-like is steady. The cold's own formula at this spot in calm, wind and storm, with the forest's shelter and in the open
+        static void WindTest(GE.Survival.Snow.SnowRig sn, Vector3 p, float shelter)
+        {
+            var fs = sn.Settings.felt; float F(float w, float sh) => GE.Survival.Snow.Felt.At(fs, -6f, w, p.y, sh, 0f, sn.ColdFloorY).FeltC;
+            float inS = F(1f, shelter) - F(12f, shelter), outS = F(1f, 0f) - F(12f, 0f);
+            Say($"  felt at -6 C air in 1, 5 and 12 m/s of wind: in the forest {F(1f, shelter):0.0}, {F(5f, shelter):0.0}, {F(12f, shelter):0.0} C; in the open {F(1f, 0f):0.0}, {F(5f, 0f):0.0}, {F(12f, 0f):0.0} C (computed by the cold's own formula, the weather not forced)");
+            Check(inS < 0.5f * outS, $"steadier in the forest: a storm takes {inS:0.0} C there, {outS:0.0} C in the open");
         }
         static Vector2 felledAt; static Vector3 back; static int Pieces() { var r = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); return r && r.W != null ? r.W.Pieces.Count : 0; }
         static void ForestStills(TerrainOne t, string when)
