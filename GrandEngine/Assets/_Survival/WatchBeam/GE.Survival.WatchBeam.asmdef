@@ -7,7 +7,8 @@
         "GE.Survival.Camp",
         "GE.Survival.CrashWatch",
         "Unity.InputSystem",
-        "GE.Survival.Terrain"
+        "GE.Survival.Terrain",
+        "GE.Survival.FireScene"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

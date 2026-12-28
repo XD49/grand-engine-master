@@ -1,0 +1,102 @@
+20:01  BUILD, development False, 1920x1080, NVIDIA GeForce RTX 3060 Laptop GPU, quality PC, seed 1; up after 7 s; new body yes, gaze yes, beam yes; day start hour 0
+20:06  still 1_start: weather Clear, watcher Wandering
+20:25  walked to the rifle: 34 m in 16 s, 0.5 m from it, stuck 0
+20:25  still 2_rifle_lies: weather Clear, watcher Wandering
+20:27  F: has the rifle True, the gun is on True, 45 rounds, body's rifle renderers drawn 0
+20:28  still 3_rifle_in_hand: weather Clear, watcher Wandering
+20:29  FORCED trigger 0.25 s: 29 rounds left
+20:34  walked to his place in the hull: 8 m in 4 s, 0.2 m from it, stuck 0
+20:35  the hull fire 8.3 kW, 2 pieces
+20:35  still 4_hull_fire: weather Clear, watcher Wandering
+20:36  still 7_end: weather Clear, watcher Wandering
+20:37  0.5 min played, 0 trips, locked 0 times; machines come 0
+shader names asked for: 24, missing in this build: 2
+  here    GE/DayFogVeil
+  here    GE/NoFogGlow
+  here    GE/ParticleVeil
+  here    GE/Survival/AirGlow
+  here    GE/Survival/BodyFrost
+  here    GE/Survival/CamDither
+  here    GE/Survival/Flame
+  here    GE/Survival/FlameBody
+  here    GE/Survival/Ghost
+  here    GE/Survival/GlareRays
+  here    GE/Survival/LitAir
+  here    GE/Survival/NearHaze
+  here    GE/WatchBeamLight
+  here    GE/WatcherBeam
+  here    GE/WatcherBody
+  here    GE/WatcherGlow
+  here    Hidden/GE/Survival/ColdFrost
+  here    Hidden/GE/Survival/TubeFill
+  here    Hidden/Internal-Colored
+  here    Sprites/Default
+  here    Universal Render Pipeline/Lit
+  MISSING Universal Render Pipeline/Particles/Simple Lit
+  here    Universal Render Pipeline/Particles/Unlit
+  MISSING Universal Render Pipeline/Unlit
+errors and exceptions: 4963
+  4253 x Exception: ArgumentNullException: Value cannot be null. @ UnityEngine.Material.CreateWithShader (UnityEngine.Material self, UnityEngine.Shader shader) (at <704296d74be64cf594ec85cd9c9cbb5e>:0)
+  16 x Exception: NullReferenceException: Object reference not set to an instance of an object @ GE.Survival.Loop.GunPlay.LoopGun.get_Muzzle () (at <5480ffac602047e3b3d4853f33eb3538>:0)
+  694 x Exception: NullReferenceException: Object reference not set to an instance of an object @ GE.Survival.Loop.GunPlay.LoopGun.HoldPose () (at <5480ffac602047e3b3d4853f33eb3538>:0)
+materials alive in the build (shader, keywords):
+  GE/DayFogVeil []
+  GE/HUD/Halo []
+  GE/HUD/Sprite []
+  GE/NoFogGlow []
+  GE/ParticleVeil [_SURFACE_TYPE_TRANSPARENT]
+  GE/Survival/ClearSky []
+  GE/Survival/Flame []
+  GE/Survival/FlameBody []
+  GE/Survival/Ghost []
+  GE/Survival/GroundVertexLit []
+  GE/WatchBeamLight []
+  GE/WatchBeamLight [] instanced
+  GE/WatcherBeam []
+  GE/WatcherBody []
+  GE/WatcherGlow []
+  GUI/Text Shader []
+  Hidden/BlitCopy []
+  Hidden/BlitCopyWithDepth []
+  Hidden/CoreSRP/CoreCopy []
+  Hidden/Internal-Colored []
+  Hidden/InternalErrorShader [] NOT SUPPORTED
+  Hidden/Internal-GUITexture []
+  Hidden/Universal Render Pipeline/Bloom []
+  Hidden/Universal Render Pipeline/CameraMotionBlur []
+  Hidden/Universal Render Pipeline/CameraMotionVectors []
+  Hidden/Universal Render Pipeline/ClusterDeferred []
+  Hidden/Universal Render Pipeline/CopyDepth []
+  Hidden/Universal Render Pipeline/Edge Adaptive Spatial Upsampling []
+  Hidden/Universal Render Pipeline/FinalPost []
+  Hidden/Universal Render Pipeline/LensFlareDataDriven []
+  Hidden/Universal Render Pipeline/LensFlareScreenSpace []
+  Hidden/Universal Render Pipeline/LutBuilderHdr []
+  Hidden/Universal Render Pipeline/LutBuilderLdr []
+  Hidden/Universal Render Pipeline/Sampling []
+  Hidden/Universal Render Pipeline/Scaling Setup []
+  Hidden/Universal Render Pipeline/ScreenSpaceAmbientOcclusion [_BLUE_NOISE _SAMPLE_COUNT_MEDIUM _SOURCE_DEPTH_NORMALS]
+  Hidden/Universal Render Pipeline/StencilDeferred []
+  Hidden/Universal Render Pipeline/StencilDitherMaskSeed []
+  Hidden/Universal Render Pipeline/Stop NaN []
+  Hidden/Universal Render Pipeline/SubpixelMorphologicalAntialiasing []
+  Hidden/Universal Render Pipeline/TemporalAA []
+  Hidden/Universal Render Pipeline/UberPost [_BLOOM_LQ _TONEMAP_ACES]
+  Hidden/Universal Render Pipeline/UIBackdropFilterComposite []
+  Hidden/Universal Render Pipeline/XR/XRMirrorView [] NOT SUPPORTED
+  Hidden/Universal Render Pipeline/XR/XRMotionVector [] NOT SUPPORTED
+  Hidden/Universal Render Pipeline/XR/XROcclusionMesh [] NOT SUPPORTED
+  Hidden/Universal/BlitHDROverlay [] NOT SUPPORTED
+  Hidden/Universal/CoreBlit []
+  Hidden/Universal/CoreBlitColorAndDepth []
+  Skybox/Procedural [_SUNDISK_SIMPLE]
+  Sprites/Default []
+  Sprites/Mask []
+  UI/Default []
+  Universal Render Pipeline/Lit []
+  Universal Render Pipeline/Lit [] instanced
+  Universal Render Pipeline/Lit [_EMISSION]
+  Universal Render Pipeline/Lit [_EMISSION] instanced
+  Universal Render Pipeline/Lit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit [_ALPHAMODULATE_ON _SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit [_SURFACE_TYPE_TRANSPARENT]

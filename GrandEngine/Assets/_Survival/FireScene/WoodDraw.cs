@@ -14,10 +14,11 @@ namespace GE.Survival.FireScene
     // instance with its own matrix and its own _BaseColor / _EmissionColor (URP Lit reads those per instance under DOTS instancing).
     // The ambient light is the scene's ambient probe (the scene has no light probes), given once for all. Forward+ lights it with the fire lamps.
     // Slots are kept: a piece owns its slots while it lives and writes them only when it changed (WoodDirty); a slot's kind -1 = hidden.
-    // Only the written slots go up to the GPU. To do for the first player build: GraphicsSettings "BatchRendererGroup variants" must keep
-    // the DOTS variants (now: strip).
+    // Only the written slots go up to the GPU. A build draws the wood only while GraphicsSettings "BatchRendererGroup variants" is "keep
+    // all" (BUILD-1 set it; stripped, a build has no wood).
     public sealed unsafe class WoodDraw : IDisposable
     {
+        public const byte BatchLayer = 1;
         public struct Kind { public Mesh Mesh; public Material Mat; }
         readonly Kind[] kinds; readonly BatchMeshID[] meshIds; readonly BatchMaterialID[] matIds;
         BatchRendererGroup brg; GraphicsBuffer buf; BatchID batch; int gpuCap;
@@ -179,10 +180,11 @@ namespace GE.Survival.FireScene
                     submeshIndex = 0, splitVisibilityMask = 0xff, flags = 0, sortingPosition = 0
                 };
             }
+            // batch layer 1, the wood's own (all else is on 0): read by WatchBeam/WatchBeamRig.cs, whose lock-light passes cannot draw a BatchRendererGroup and leave this layer out
             o->drawRanges[0] = new BatchDrawRange
             {
                 drawCommandsBegin = 0, drawCommandsCount = (uint)ng,
-                filterSettings = new BatchFilterSettings { renderingLayerMask = 0xffffffff, layer = 0, motionMode = MotionVectorGenerationMode.Camera, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, staticShadowCaster = false, allDepthSorted = false }
+                filterSettings = new BatchFilterSettings { batchLayer = BatchLayer, renderingLayerMask = 0xffffffff, layer = 0, motionMode = MotionVectorGenerationMode.Camera, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, staticShadowCaster = false, allDepthSorted = false }
             };
             fixed (int* v = vis) UnsafeUtility.MemCpy(o->visibleInstances, v, sizeof(int) * n);
             return default;
