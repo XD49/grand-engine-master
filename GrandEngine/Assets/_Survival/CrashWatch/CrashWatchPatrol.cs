@@ -456,6 +456,11 @@ namespace GE.Survival.CrashWatch
             if (!steelSaid && r && r.HullNightLaid && r.ModelWholeN > 0 && r.CrashRoot)
             {   // a check of the steel test itself, once: 16 places 6 m round his hull place, how many have a wreck solid between them and him
                 steelSaid = true; var h = r.HullBodyAt; int blk = 0; string open = ""; for (int k = 0; k < 16; k++) { var q = h + Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward * 6f; q.y = G(q.x, q.z); if (SteelBetween(q, h)) blk++; else open += $" {k * 22.5f:0}"; }
+                // the hull's opening as seen from his place: the widest run of clear lines at 3 m, in 5 degree steps; and how much of that run is open ground on the machines' map
+                { int run = 0, bestRun = 0, bestEnd = 0, mapOpen = 0; for (int k = 0; k < 144; k++) { var q = h + Quaternion.Euler(0f, k * 5f, 0f) * Vector3.forward * 3f; q.y = G(q.x, q.z); if (!SteelBetween(q, h)) { run++; if (run > bestRun && run <= 72) { bestRun = run; bestEnd = k; } } else run = 0; }
+                  for (int k = bestEnd - bestRun + 1; k <= bestEnd; k++) { var q = h + Quaternion.Euler(0f, k * 5f, 0f) * Vector3.forward * 3f; if (!RockAt(q.x, q.z)) mapOpen++; }
+                  var bench = Core.CraftAsk.BenchAt;
+                  Debug.Log($"CW opening: from his hull place the widest run of clear lines at 3 m is {bestRun * 5} degrees = {bestRun * 5f * Mathf.Deg2Rad * 3f:0.0} m across (ends at {(bestEnd * 5) % 360} degrees); {mapOpen} of its {bestRun} places are open ground on the machines' map (1 m cells). The bench: {(bench == Vector3.zero ? "none laid yet" : $"{Flat(bench - h).magnitude:0.0} m from his place")}"); }
                 Debug.Log($"CW steel check: of 16 places 6 m round his hull place, {blk} have a wreck solid or closed bank between them and him; a clear line from (degrees):{(open == "" ? " none" : open)}");
             }
             if (!Swarm || !WreckBlocks || !r.CrashRoot || Time.time < wreckT) return; wreckT = Time.time + 5f;

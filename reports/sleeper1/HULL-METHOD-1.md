@@ -292,3 +292,41 @@ Black start: each height asked near a landmark costs a few more operations; far 
 - His spot still counts as closed ground on the machines' map, yet they reach him. They come in by chasing him directly, not by the map. I did not measure the opening's width.
 
 **Wood after the hull** (the director: "we should spawn the wood after the hull"). A fire's spot is now read over the whole lay of its wood (0.6 m round it), not only its middle. Start wood under a drawn face: 4 of 83 before; 0 of 83 in two nights; 1 to 2 of 83 in the start check's restart lives (1 to 4 cm, soot rim and one bank). Three fires moved for it: F4 1.0 m (was 0.5), F5 0.5 m (was 0), F6 2.0 m (was 1.5).
+
+## Layout rule: the wind side (the Lead, 28 Dec; no code yet)
+
+The seed turns the crash. Today that also turns the cold walk against the wind, so one seed walks into the wind and another has it at his back.
+
+**Rule:** the layout is laid out relative to the WIND of the night, never to north.
+
+- The first hull's open mouth, the start fire and the nearest long fires keep the same bearing from the wind on every seed.
+- So the walk from the start fire to the nearest long fire has the same wind side on every seed.
+- The seed may still turn everything else: which pieces, their order along the gouge, the far fires, the finds.
+- The gouge line itself is the thing to pin: its bearing from the wind is one number in the sheet, with a small seed swing (stand-in: plus or minus 15 degrees).
+
+What I do not know yet: which wind side seed 1 has today as a number. It must be read from seed 1 first, since that is the night he played and locked. That read is owed before any code.
+
+## Noted, not chased (the Lead, 28 Dec)
+
+One spot in HULL_Nose at (-20.8, -156.5) lets a machine body stand up to 15 cm inside the steel. Seen in 1 night of 4 at first, then 0 and 1 samples in two more nights. It stays as it is on the old model; it goes with the model.
+
+## The stick that did not drop: mended (28 Dec, late)
+
+The rule now tests "buried" against the snow alone, never against a wreck floor. Files: `Core/RestRule.cs` (a `Snow` read, used on the buried line), `FireScene/WoodBodies.cs` (takes the snow read, `Buried` uses it), `FireScene/WoodFireRig.cs` (hands the snow read in). Nothing about how a free stick lands or rolls.
+
+Ten pieces, the snow under them dug 25 cm (seed 1):
+
+| Piece | Before the mend | After |
+|---|---|---|
+| 5 on open snow (1 log, 4 sticks) | fell 24.7 to 25.1 cm; one stick only 0.4 | all fell 24.8 to 25.1 cm |
+| 2 sticks at a wreck floor rim | 0.0 and 0.0 cm, never woken | woken; fell 5.9 and 4.2 cm, then rest 17 and 19 cm over the dug snow |
+| 1 branch, 1 log on a wreck part | 0.0 and 17.9 cm | the same (right: the wreck holds them) |
+| 2 twigs | 0.4 cm | 0.4 cm (the probe says "not at rest"; I have not found why) |
+
+- The two rim sticks now wake. They stop after 4 to 6 cm. My reading is that the wreck floor's rim holds them. I have no still that proves it.
+- The two twigs never fell, before or after. That is not this fault. Unexplained.
+- The rule's own "held back as buried" count read 33 in this night and 2 in the night before. The new test can only hold fewer pieces per check than the old one, so I read this as a longer count, not more holding. Not proven.
+
+**Hull opening (seed 1):** from his place the hull is open over 185 degrees, 9.7 m across at 3 m. 24 of those 37 places are open ground on the machines' map. No bench is laid at the start, so there is no bench distance to give.
+
+**New in this night:** one machine crossed DEB_Crate_24 once (15 cm inside it for one sample, running, 51 m from him). First crossing in five nights. Not chased on the old model.
