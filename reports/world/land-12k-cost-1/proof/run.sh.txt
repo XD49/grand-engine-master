@@ -1,0 +1,7 @@
+SET="D:/Game Dev/GE-veh2/GrandEngine/Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset"
+D="C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/DotNetSdk/dotnet.exe"; M="C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/MonoBleedingEdge/bin/mono.exe"
+echo "== .NET, today's land, trunk code untouched"; for s in 1 2 3 4 5 6 7 8; do "$D" exec o/p.dll "$SET" game $s; done
+echo "== .NET, the Level Designer's patch in, its switch off (roundR 0)"; for s in 1 2 3 4 5 6 7 8; do "$D" exec m/p.dll "$SET" round0 $s; done
+echo "== .NET, the patch on: 12 km"; for s in 1 2 3 4 5 6 7 8; do "$D" exec m/p.dll "$SET" r12 $s; done
+echo "== Unity's Mono (outside the editor), today's land"; for s in 1 2 3; do "$M" o/pm.exe "$SET" game $s; done
+echo "== Unity's Mono, the patch on: 12 km"; for s in 1 2 3; do "$M" m/pm.exe "$SET" r12 $s; done

@@ -1,0 +1,5 @@
+U="C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data"; REF=$(ls -d "$U"/DotNetSdk/packs/Microsoft.NETCore.App.Ref/*/ref/net8.0|head -1); CSC="$U/DotNetSdk/sdk/8.0.318/Roslyn/bincore/csc.dll"; L="$U/MonoBleedingEdge/lib/mono/4.5"
+for w in o m; do A=(); for f in "$REF"/*.dll; do A+=("-r:$f"); done
+"$U/DotNetSdk/dotnet.exe" "$CSC" -nologo -nostdlib -langversion:9 -optimize+ -nowarn:0649,0414,0169,0108,0660,0661 -out:$w/p.dll "${A[@]}" t/stub.cs t/prog.cs $w/*.cs 2>&1 | grep -v ": warning" | head
+"$U/DotNetSdk/dotnet.exe" "$CSC" -nologo -noconfig -nostdlib -langversion:9 -optimize+ -nowarn:0649,0414,0169,0108,0660,0661 -out:$w/pm.exe "-r:$L/mscorlib.dll" "-r:$L/System.dll" "-r:$L/System.Core.dll" t/stub.cs t/prog.cs $w/*.cs 2>&1 | grep -v ": warning" | head
+done

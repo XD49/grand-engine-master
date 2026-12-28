@@ -1,0 +1,24 @@
+// LAND-12K-COST-1: the game's ValleyNet + ValleyMap outside Unity: time, memory, fingerprint, the ground round home. prog <LoopTerrainSettings.asset> <game|round0|r12> <seeds...>
+using System; using System.IO; using System.Globalization; using System.Collections.Generic; using GE.Survival.Terrain; using UnityEngine;
+static class P { static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
+  static void Main(string[] a) {
+    var ci = CultureInfo.InvariantCulture; string mode = a[1];
+    for (int k = 2; k < a.Length; k++) {
+      var v = new ValleyShape(); bool on = false; int n = 0;
+      foreach (var l in File.ReadAllLines(a[0])) { if (l == "    valley:") { on = true; continue; } if (!on) continue; if (!l.StartsWith("      ")) break; if (l[6] == ' ' || l[6] == '-') continue;
+        int c = l.IndexOf(':'); string q = l.Substring(c + 1).Trim(); var f = typeof(ValleyShape).GetField(l.Substring(6, c - 6)); if (f == null || q == "") continue;
+        if (f.FieldType == typeof(float)) f.SetValue(v, F(q)); else if (f.FieldType == typeof(int)) f.SetValue(v, int.Parse(q)); else if (f.FieldType == typeof(bool)) f.SetValue(v, q == "1"); else if (f.FieldType == typeof(Vector2)) { var p = q.Trim('{', '}').Split(','); f.SetValue(v, new Vector2(F(p[0].Split(':')[1]), F(p[1].Split(':')[1]))); } else continue; n++; }
+      int seed = int.Parse(a[k]); v.netJson = "";
+      if (mode == "r12") { double an = GE.Survival.World.Noise.Hash01(seed, 5, 7, 3) * Math.PI * 2; float r = 1700f / 12000f;
+        v.netJson = "roundR=5200;worldM=12000;cells=1224;startGiantMinM=2500;startGiantMaxM=3500;deepenK=0.5;form=1;formScale=1.5;formOpen=2;crownForm=1;startRefuse=true;maxTries=5;startFrontTan=0.2;startSeesM=300;startSeesPocket=0.15;startLevelM=17;giant=" + (0.5f + r * (float)Math.Cos(an)).ToString("R", ci) + "," + (0.5f + r * (float)Math.Sin(an)).ToString("R", ci) + ",750,1410"; }
+      else if (mode == "round0") v.netJson = "roundR=0";
+      GC.Collect(); long m0 = GC.GetTotalMemory(true); var w = System.Diagnostics.Stopwatch.StartNew(); ValleyMap m; try { m = new ValleyMap(seed, v); } catch (Exception e) { Console.WriteLine($"{mode} seed {seed}: FAILED {e.GetType().Name} {e.Message} at {e.StackTrace.Split('\n')[0].Trim()}"); continue; }
+      double all = w.Elapsed.TotalMilliseconds; long m1 = GC.GetTotalMemory(true);
+      w.Restart(); float sum = 0; int cnt = 0; for (float z = -256; z < 256; z += 1f) for (float x = -256; x < 256; x += 1f) { sum += m.Height(x, z); cnt++; } double hs = w.Elapsed.TotalMilliseconds;
+      w.Restart(); for (float z = -128; z < 128; z += 1f) for (float x = -128; x < 128; x += 1f) sum += m.WaterLevel(x, z) > -999f ? 1f : 0f; double ws = w.Elapsed.TotalMilliseconds;
+      string Ring(float cx, float cz, float R) { float lo = 1e9f, hi = -1e9f; int flat = 0, steep = 0, all2 = 0, wet = 0; for (float z = -R; z <= R; z += 4f) for (float x = -R; x <= R; x += 4f) { if (x * x + z * z > R * R) continue; float px = cx + x, pz = cz + z, h = m.Height(px, pz); if (h < lo) lo = h; if (h > hi) hi = h; float gx = (m.Height(px + 2, pz) - m.Height(px - 2, pz)) / 4f, gz = (m.Height(px, pz + 2) - m.Height(px, pz - 2)) / 4f, s = (float)Math.Sqrt(gx * gx + gz * gz); all2++; if (s < 0.1763f) flat++; if (s > 0.9004f) steep++; if (m.WaterLevel(px, pz) > h) wet++; } return $"{hi - lo:F0} m of height, {100f * flat / all2:F0} % under 10 deg, {100f * steep / all2:F1} % over 42, {100f * wet / all2:F1} % water"; }
+      var net = m.Net; Console.WriteLine($"{mode} seed {seed}: numbers set {n}; net cells {net.N} x {net.N} ({net.Cell:F2} m), tries {net.Tries}, start {(net.HasStart ? "yes" : "NONE")}, net {net.BuildMs:F0} ms, whole valley map {all:F0} ms, kept memory {(m1 - m0) / 1048576.0:F0} MB, fingerprint {net.Fingerprint()}, near-land check sum {sum:R}");
+      Console.WriteLine($"   Height {hs / cnt * 1000:F2} us a point, WaterLevel {ws / 65536 * 1000:F2} us a point; rivers {net.Rivers.Count}; height of home {m.Height(0, 0):F1} m");
+      Console.WriteLine($"   crash place (8, -130): within 60 m {Ring(8, -130, 60)}; within 250 m {Ring(8, -130, 250)}\n   home itself (0, 0): within 60 m {Ring(0, 0, 60)}");
+    }
+  } }

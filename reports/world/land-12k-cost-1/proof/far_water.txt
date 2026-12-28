@@ -1,0 +1,10 @@
+game seed 1, detailed map 2048 m: whole valley map 3926 ms (net 2690), 28 MB kept; home at 903, 3325 of a 5000 m square; river points (draining netCreekArea or more) with water within 30 m, by distance from home:
+  0-1 km 3741/3776  1-2 km 1366/4489  2-3 km 0/2601  3-4 km 0/760  4-5 km 0/0  5-more km 0/0; farthest water 1341 m
+game seed 2, detailed map 2048 m: whole valley map 3863 ms (net 2727), 27 MB kept; home at 2622, 1001 of a 5000 m square; river points (draining netCreekArea or more) with water within 30 m, by distance from home:
+  0-1 km 3054/3069  1-2 km 726/3473  2-3 km 0/3474  3-4 km 0/368  4-5 km 0/0  5-more km 0/0; farthest water 1425 m
+r12 seed 1, detailed map 2048 m: whole valley map 19125 ms (net 17517), 153 MB kept; home at 5809, 6809 of a 12000 m square; river points (draining netCreekArea or more) with water within 30 m, by distance from home:
+  0-1 km 2298/2298  1-2 km 858/5766  2-3 km 0/6668  3-4 km 0/6654  4-5 km 0/5109  5-more km 0/14571; farthest water 1418 m
+r12 seed 1, detailed map 4096 m: whole valley map 19462 ms (net 17171), 184 MB kept; home at 5809, 6809 of a 12000 m square; river points (draining netCreekArea or more) with water within 30 m, by distance from home:
+  0-1 km 2298/2298  1-2 km 5728/5766  2-3 km 2384/6668  3-4 km 0/6654  4-5 km 0/5109  5-more km 0/14571; farthest water 2766 m
+r12 seed 1, detailed map 12000 m: whole valley map 27681 ms (net 16709), 499 MB kept; home at 5809, 6809 of a 12000 m square; river points (draining netCreekArea or more) with water within 30 m, by distance from home:
+  0-1 km 2298/2298  1-2 km 5728/5766  2-3 km 6668/6668  3-4 km 6652/6654  4-5 km 4841/5109  5-more km 14520/14571; farthest water 6265 m

@@ -1,0 +1,17 @@
+// LAND-12K-COST-1: is there water on the drawn rivers more than 1 km from home? far <settings> <game|r12> <mapSize> <seed>
+using System; using System.IO; using System.Globalization; using GE.Survival.Terrain; using UnityEngine;
+static class P { static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
+  static void Main(string[] a) {
+    var ci = CultureInfo.InvariantCulture; var v = new ValleyShape(); bool on = false;
+    foreach (var l in File.ReadAllLines(a[0])) { if (l == "    valley:") { on = true; continue; } if (!on) continue; if (!l.StartsWith("      ")) break; if (l[6] == ' ' || l[6] == '-') continue;
+      int c = l.IndexOf(':'); string q = l.Substring(c + 1).Trim(); var f = typeof(ValleyShape).GetField(l.Substring(6, c - 6)); if (f == null || q == "") continue;
+      if (f.FieldType == typeof(float)) f.SetValue(v, F(q)); else if (f.FieldType == typeof(int)) f.SetValue(v, int.Parse(q)); else if (f.FieldType == typeof(bool)) f.SetValue(v, q == "1"); else if (f.FieldType == typeof(Vector2)) { var p = q.Trim('{', '}').Split(','); f.SetValue(v, new Vector2(F(p[0].Split(':')[1]), F(p[1].Split(':')[1]))); } }
+    int seed = int.Parse(a[3]); v.netJson = ""; v.mapSize = F(a[2]);
+    if (a[1] == "r12") { double an = GE.Survival.World.Noise.Hash01(seed, 5, 7, 3) * Math.PI * 2; float r = 1700f / 12000f;
+      v.netJson = "roundR=5200;worldM=12000;cells=1224;startGiantMinM=2500;startGiantMaxM=3500;deepenK=0.5;form=1;formScale=1.5;formOpen=2;crownForm=1;startRefuse=true;maxTries=5;startFrontTan=0.2;startSeesM=300;startSeesPocket=0.15;startLevelM=17;giant=" + (0.5f + r * (float)Math.Cos(an)).ToString("R", ci) + "," + (0.5f + r * (float)Math.Sin(an)).ToString("R", ci) + ",750,1410"; }
+    long m0 = GC.GetTotalMemory(true); var w = System.Diagnostics.Stopwatch.StartNew(); var m = new ValleyMap(seed, v); double ms = w.Elapsed.TotalMilliseconds; long m1 = GC.GetTotalMemory(true);
+    var pts = new int[6]; var wet = new int[6]; float far = 0;
+    foreach (var ln in m.Net.Rivers) for (int i = 0; i < ln.X.Count; i++) { if (ln.Area[i] < v.netCreekArea) continue; float x = ln.X[i] - m.SpawnM.x, z = ln.Z[i] - m.SpawnM.y, d = (float)Math.Sqrt(x * x + z * z); int b = Math.Min(5, (int)(d / 1000f)); pts[b]++; if (m.WaterWithin(x, z, 30f)) { wet[b]++; if (d > far) far = d; } }
+    Console.WriteLine($"{a[1]} seed {seed}, detailed map {v.mapSize:F0} m: whole valley map {ms:F0} ms (net {m.Net.BuildMs:F0}), {(m1 - m0) / 1048576.0:F0} MB kept; home at {m.SpawnM.x:F0}, {m.SpawnM.y:F0} of a {m.Net.S.worldM:F0} m square; river points (draining netCreekArea or more) with water within 30 m, by distance from home:");
+    for (int b = 0; b < 6; b++) Console.Write($"  {b}-{(b == 5 ? "more" : (b + 1).ToString())} km {wet[b]}/{pts[b]}"); Console.WriteLine($"; farthest water {far:F0} m");
+  } }

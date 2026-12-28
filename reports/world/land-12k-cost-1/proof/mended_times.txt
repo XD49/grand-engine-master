@@ -1,0 +1,71 @@
+== .NET, both Level Designer patches in (round land + massif + the 26 Dec mend), switch off
+round0 seed 1: numbers set 146; net cells 512 x 512 (9.77 m), tries 1, start yes, net 2726 ms, whole valley map 3823 ms, kept memory 28 MB, fingerprint 2531789266050396126, near-land check sum 10441900
+   Height 0.78 us a point, WaterLevel 0.41 us a point; rivers 52; height of home 14.7 m
+   crash place (8, -130): within 60 m 18 m of height, 39 % under 10 deg, 1.6 % over 42, 31.5 % water; within 250 m 109 m of height, 42 % under 10 deg, 8.8 % over 42, 27.4 % water
+   home itself (0, 0): within 60 m 7 m of height, 81 % under 10 deg, 0.0 % over 42, 37.1 % water
+round0 seed 2: numbers set 146; net cells 512 x 512 (9.77 m), tries 1, start yes, net 2502 ms, whole valley map 3605 ms, kept memory 27 MB, fingerprint 14283164111262394901, near-land check sum -736618.44
+   Height 1.05 us a point, WaterLevel 1.16 us a point; rivers 56; height of home -25.8 m
+   crash place (8, -130): within 60 m 64 m of height, 10 % under 10 deg, 19.3 % over 42, 5.8 % water; within 250 m 209 m of height, 43 % under 10 deg, 22.1 % over 42, 28.2 % water
+   home itself (0, 0): within 60 m 5 m of height, 100 % under 10 deg, 0.0 % over 42, 0.0 % water
+round0 seed 3: numbers set 146; net cells 512 x 512 (9.77 m), tries 1, start yes, net 2461 ms, whole valley map 3585 ms, kept memory 27 MB, fingerprint 4776399931116305014, near-land check sum 8621211
+   Height 0.91 us a point, WaterLevel 0.73 us a point; rivers 54; height of home 7.8 m
+   crash place (8, -130): within 60 m 11 m of height, 79 % under 10 deg, 0.0 % over 42, 25.5 % water; within 250 m 104 m of height, 53 % under 10 deg, 4.4 % over 42, 6.9 % water
+   home itself (0, 0): within 60 m 6 m of height, 100 % under 10 deg, 0.0 % over 42, 13.5 % water
+round0 seed 4: numbers set 146; net cells 512 x 512 (9.77 m), tries 1, start yes, net 2441 ms, whole valley map 3447 ms, kept memory 27 MB, fingerprint 1969594045090129286, near-land check sum 474552.62
+   Height 0.55 us a point, WaterLevel 0.28 us a point; rivers 59; height of home -17.3 m
+   crash place (8, -130): within 60 m 14 m of height, 60 % under 10 deg, 0.0 % over 42, 28.5 % water; within 250 m 74 m of height, 63 % under 10 deg, 0.9 % over 42, 30.0 % water
+   home itself (0, 0): within 60 m 4 m of height, 100 % under 10 deg, 0.0 % over 42, 0.0 % water
+round0 seed 5: numbers set 146; net cells 512 x 512 (9.77 m), tries 1, start yes, net 2499 ms, whole valley map 3468 ms, kept memory 27 MB, fingerprint 7343021563485011527, near-land check sum 4731288
+   Height 0.68 us a point, WaterLevel 0.25 us a point; rivers 60; height of home -7.9 m
+   crash place (8, -130): within 60 m 10 m of height, 90 % under 10 deg, 0.0 % over 42, 12.0 % water; within 250 m 167 m of height, 51 % under 10 deg, 7.4 % over 42, 9.7 % water
+   home itself (0, 0): within 60 m 7 m of height, 99 % under 10 deg, 0.0 % over 42, 17.5 % water
+round0 seed 6: numbers set 146; net cells 512 x 512 (9.77 m), tries 1, start yes, net 2660 ms, whole valley map 3612 ms, kept memory 27 MB, fingerprint 13371034308646787740, near-land check sum 9986611
+   Height 1.15 us a point, WaterLevel 0.49 us a point; rivers 47; height of home 3.0 m
+   crash place (8, -130): within 60 m 9 m of height, 68 % under 10 deg, 0.0 % over 42, 42.7 % water; within 250 m 139 m of height, 41 % under 10 deg, 14.8 % over 42, 18.8 % water
+   home itself (0, 0): within 60 m 7 m of height, 100 % under 10 deg, 0.0 % over 42, 15.2 % water
+round0 seed 7: numbers set 146; net cells 512 x 512 (9.77 m), tries 1, start yes, net 2867 ms, whole valley map 3855 ms, kept memory 27 MB, fingerprint 602973555668180057, near-land check sum 2112186
+   Height 0.74 us a point, WaterLevel 0.45 us a point; rivers 60; height of home -8.3 m
+   crash place (8, -130): within 60 m 35 m of height, 38 % under 10 deg, 0.0 % over 42, 0.0 % water; within 250 m 185 m of height, 64 % under 10 deg, 9.0 % over 42, 9.8 % water
+   home itself (0, 0): within 60 m 5 m of height, 99 % under 10 deg, 0.0 % over 42, 5.9 % water
+round0 seed 8: numbers set 146; net cells 512 x 512 (9.77 m), tries 1, start yes, net 3069 ms, whole valley map 4214 ms, kept memory 27 MB, fingerprint 11667590516893170790, near-land check sum 12711613
+   Height 1.50 us a point, WaterLevel 0.45 us a point; rivers 65; height of home 18.3 m
+   crash place (8, -130): within 60 m 95 m of height, 1 % under 10 deg, 39.1 % over 42, 0.0 % water; within 250 m 173 m of height, 38 % under 10 deg, 14.8 % over 42, 11.3 % water
+   home itself (0, 0): within 60 m 7 m of height, 100 % under 10 deg, 0.0 % over 42, 25.1 % water
+== .NET, both patches, 12 km with the mend (pad 42)
+r12 seed 1: numbers set 146; net cells 1308 x 1308 (9.80 m), tries 1, start yes, net 19430 ms, whole valley map 20632 ms, kept memory 172 MB, fingerprint 445810172375667714, near-land check sum 20637038
+   Height 0.47 us a point, WaterLevel 0.09 us a point; rivers 183; height of home 79.8 m
+   crash place (8, -130): within 60 m 26 m of height, 20 % under 10 deg, 0.0 % over 42, 0.0 % water; within 250 m 54 m of height, 42 % under 10 deg, 0.1 % over 42, 0.0 % water
+   home itself (0, 0): within 60 m 5 m of height, 80 % under 10 deg, 0.0 % over 42, 0.0 % water
+r12 seed 2: numbers set 146; net cells 1308 x 1308 (9.80 m), tries 1, start yes, net 24387 ms, whole valley map 25813 ms, kept memory 172 MB, fingerprint 6568544926873308092, near-land check sum 14710399
+   Height 0.93 us a point, WaterLevel 0.41 us a point; rivers 170; height of home 50.3 m
+   crash place (8, -130): within 60 m 15 m of height, 87 % under 10 deg, 3.5 % over 42, 88.9 % water; within 250 m 100 m of height, 58 % under 10 deg, 4.5 % over 42, 44.3 % water
+   home itself (0, 0): within 60 m 13 m of height, 89 % under 10 deg, 2.8 % over 42, 17.1 % water
+r12 seed 3: numbers set 146; net cells 1308 x 1308 (9.80 m), tries 1, start yes, net 18217 ms, whole valley map 19348 ms, kept memory 172 MB, fingerprint 9855690658283011713, near-land check sum 27777544
+   Height 0.45 us a point, WaterLevel 0.23 us a point; rivers 188; height of home 85.4 m
+   crash place (8, -130): within 60 m 44 m of height, 9 % under 10 deg, 0.0 % over 42, 0.0 % water; within 250 m 113 m of height, 14 % under 10 deg, 2.1 % over 42, 0.0 % water
+   home itself (0, 0): within 60 m 10 m of height, 83 % under 10 deg, 3.7 % over 42, 0.0 % water
+r12 seed 4: numbers set 146; net cells 1308 x 1308 (9.80 m), tries 1, start yes, net 16878 ms, whole valley map 18085 ms, kept memory 172 MB, fingerprint 7376330362139763324, near-land check sum 15166036
+   Height 0.52 us a point, WaterLevel 0.29 us a point; rivers 184; height of home 48.8 m
+   crash place (8, -130): within 60 m 22 m of height, 85 % under 10 deg, 3.0 % over 42, 14.7 % water; within 250 m 110 m of height, 58 % under 10 deg, 5.2 % over 42, 26.1 % water
+   home itself (0, 0): within 60 m 4 m of height, 93 % under 10 deg, 0.0 % over 42, 18.2 % water
+r12 seed 5: numbers set 146; net cells 1308 x 1308 (9.80 m), tries 1, start yes, net 16141 ms, whole valley map 17697 ms, kept memory 172 MB, fingerprint 7590274637512451919, near-land check sum 16582573
+   Height 1.08 us a point, WaterLevel 0.62 us a point; rivers 184; height of home 50.8 m
+   crash place (8, -130): within 60 m 29 m of height, 34 % under 10 deg, 0.0 % over 42, 0.0 % water; within 250 m 69 m of height, 45 % under 10 deg, 0.2 % over 42, 6.6 % water
+   home itself (0, 0): within 60 m 3 m of height, 99 % under 10 deg, 0.0 % over 42, 7.6 % water
+r12 seed 6: numbers set 146; net cells 1308 x 1308 (9.80 m), tries 1, start yes, net 17984 ms, whole valley map 19477 ms, kept memory 173 MB, fingerprint 12221516716347577440, near-land check sum 20956424
+   Height 1.14 us a point, WaterLevel 1.20 us a point; rivers 205; height of home 78.2 m
+   crash place (8, -130): within 60 m 12 m of height, 64 % under 10 deg, 0.0 % over 42, 0.0 % water; within 250 m 61 m of height, 37 % under 10 deg, 0.1 % over 42, 0.0 % water
+   home itself (0, 0): within 60 m 0 m of height, 100 % under 10 deg, 0.0 % over 42, 0.0 % water
+r12 seed 7: numbers set 146; net cells 1308 x 1308 (9.80 m), tries 1, start yes, net 17102 ms, whole valley map 18345 ms, kept memory 172 MB, fingerprint 12487009341582463595, near-land check sum 19214416
+   Height 0.59 us a point, WaterLevel 0.19 us a point; rivers 194; height of home 86.1 m
+   crash place (8, -130): within 60 m 50 m of height, 15 % under 10 deg, 8.6 % over 42, 0.0 % water; within 250 m 95 m of height, 46 % under 10 deg, 4.3 % over 42, 6.8 % water
+   home itself (0, 0): within 60 m 14 m of height, 93 % under 10 deg, 4.2 % over 42, 0.0 % water
+r12 seed 8: numbers set 146; net cells 1308 x 1308 (9.80 m), tries 1, start yes, net 18684 ms, whole valley map 20260 ms, kept memory 172 MB, fingerprint 5423541281996324426, near-land check sum 22678478
+   Height 0.79 us a point, WaterLevel 0.89 us a point; rivers 191; height of home 89.6 m
+   crash place (8, -130): within 60 m 13 m of height, 45 % under 10 deg, 3.4 % over 42, 0.0 % water; within 250 m 48 m of height, 48 % under 10 deg, 0.4 % over 42, 0.0 % water
+   home itself (0, 0): within 60 m 0 m of height, 100 % under 10 deg, 0.0 % over 42, 0.0 % water
+== Unity's Mono, both patches, 12 km with the mend
+r12 seed 1: numbers set 146; net cells 1308 x 1308 (9.80 m), tries 1, start yes, net 50337 ms, whole valley map 53095 ms, kept memory 180 MB, fingerprint 13025540825451037221, near-land check sum 20637036
+   Height 2.46 us a point, WaterLevel 1.00 us a point; rivers 183; height of home 79.8 m
+   crash place (8, -130): within 60 m 26 m of height, 20 % under 10 deg, 0.0 % over 42, 0.0 % water; within 250 m 54 m of height, 42 % under 10 deg, 0.1 % over 42, 0.0 % water
+   home itself (0, 0): within 60 m 5 m of height, 80 % under 10 deg, 0.0 % over 42, 0.0 % water
