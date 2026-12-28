@@ -11,7 +11,7 @@ State of the Art session on 27 Dec 2026. Reports are in `reports/art/<task>/`.
 
 **One exception, done 28 Dec 2026: ART-HAULER-PIECES-1** (ordered by the Lead for the procedural crash site): 3 walk-in hulls + 5 scatter pieces with COL_ solids, `ArtSource/Vehicles/HaulerPieces/v01/`, page `reports/art/art-hauler-pieces-1/`. Waits for the Lead's look; Coder 3 imports after that. The pause goes on for everything else.
 
-**Second exception, done 28 Dec 2026: ART-COLOUR-1** (director: colour only on human things, loot, machines; important natural loot carries colour too). Three directions A/B/C, `reports/art/art-colour-1/`, `f76984a21`. My pick A (army red, brass, ice blue). Waits for the director's choice, and for how one loot colour lives with the approved loot grades. Back on the pause.
+**Second exception, done 28 Dec 2026: ART-COLOUR-1** (director: colour only on human things, loot, machines; important natural loot carries colour too). Three directions A/B/C, `reports/art/art-colour-1/`, `f76984a21`. My pick A (army red, brass, ice blue). DECIDED by the director 28 Dec: hull = yellow warning marks first, red unit marks fewer; loot keeps its grade colours; machines glow ice blue only; ore colour not decided.
 
 **Delivered**
 - ART-COMPOUND-1: v6 = fortress on the foundation block (`8db7862d5`), v7 = three variants of all eleven stations (`82fe9856f`, blocks in `compound_v05/`). Not yet checked by the Checker. Not started: the fortress using the new variants, new pictures of the crippled and dead states, a way up in the watch house, a faster pipe search.
@@ -33,3 +33,5 @@ State of the Art session on 27 Dec 2026. Reports are in `reports/art/<task>/`.
 - Related: [[story-holy-foundry]], [[concept-art-leads]], [[one-building-kit]], [[checker-session]].
 
 **28 Dec, ART-HAULER-TEX-1 (hull texture): FINISHED, all eight pieces.** The director approved the Nose skin, then the rest was done the same way. Nose, Mid and Tail have a 2048 set each; the five small pieces share one 2048 x 1024 set; about 56 MB in total (calculated). FBX in `ArtSource/Vehicles/HaulerPieces/v02_skin/fbx/`, page `reports/art/art-hauler-tex-1/`. Waits for: the Lead's look at Mid, Tail and the small pieces, and the coder's UV0 switch in the WallPlate shader. Nothing tested in the game. Art is back on the pause after this. See [[hull-texture-real-aircraft]].
+
+**Third exception, done 28 Dec 2026: the marks painted into all eight hauler skins.** `paint.py` (`marks_out`, `marks_in`, `marks_floor`, `MK` = which hatch gets which colour). Only the four `_colour` maps changed. Weak: Tail still more red than yellow, wing end shows almost none. Waits for the Lead's look; nothing tested in the game. Back on the pause.
