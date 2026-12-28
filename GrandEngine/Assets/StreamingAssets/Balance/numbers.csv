@@ -193,3 +193,30 @@ check.charger_hits_open,10,hits,9.9,10.1
 check.raid_total,84,machines,83.16,84.84
 check.raid_last_s,108,seconds,106.92,109.08
 check.thaw_25c_s,240,seconds,237.6,242.4
+craftw.reach_m,5,m stand-in,0,30
+craftw.axe.stick_n,1,sticks stand-in,0,20
+craftw.axe.rock_kg,2,kg stand-in,0,100
+craftw.bench.log_kg,30,kg stand-in,0,1000
+craftw.bench.metal_kg,10,kg stand-in,0,1000
+craftw.saw.log_kg,20,kg stand-in,0,1000
+craftw.saw.metal_kg,5,kg stand-in,0,1000
+craftw.clothes.coat_n,1,coat stand-in,0,5
+craftw.clothes.cloth_n,4,cloth stand-in,0,50
+craftw.ammo.powder_n,1,powder stand-in,0,50
+craftw.ammo.plate_kg,2,kg stand-in,0,100
+craftw.ammo.metal_kg,1,kg stand-in,0,100
+craftw.ammo.rounds,45,rounds stand-in,1,500
+craftw.bench2.plank_kg,40,kg stand-in,0,2000
+craftw.pick.plank_kg,5,kg stand-in,0,1000
+craftw.pick.plate_kg,4,kg stand-in,0,1000
+craftw.sawing.batch_kg,20,kg in stand-in,1,1000
+craftw.sawing.share,0.8,share out stand-in,0,1
+craftw.sawing.s_per_kg,0.5,s per kg stand-in,0,60
+craftw.sawing.reach_m,2,m stand-in,0,30
+craftw.heating.batch_kg,10,kg in stand-in,1,1000
+craftw.heating.share,1,share out stand-in,0,1
+craftw.heating.s_per_kg,2,s per kg stand-in,0,60
+craftw.heating.reach_m,2,m stand-in,0,30
+craftw.hammering.batch_kg,10,kg in stand-in,1,1000
+craftw.hammering.share,0.7,share out stand-in,0,1
+craftw.hammering.s_per_kg,1,s per kg stand-in,0,60

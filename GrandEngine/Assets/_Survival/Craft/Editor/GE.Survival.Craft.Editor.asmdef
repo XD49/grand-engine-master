@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.Craft.Editor",
+    "rootNamespace": "GE.Survival.Craft.EditorTools",
+    "references": ["GE.Survival.Craft", "GE.Survival.Core"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

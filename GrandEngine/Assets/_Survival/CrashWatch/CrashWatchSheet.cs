@@ -156,6 +156,7 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("craft.metal_big_n", s => s.craftMetalBigN, (s, v) => s.craftMetalBigN = R(v));
             H<CrashWatchSettings>("craft.metal_big_gives", s => s.craftMetalBigGives, (s, v) => s.craftMetalBigGives = R(v));
             H<CrashWatchSettings>("craft.metal_big_strikes", s => s.craftMetalBigStrikes, (s, v) => s.craftMetalBigStrikes = R(v));
+            foreach (var cn in GE.Survival.Core.CraftNumbers.Names) { string n = cn; H<CrashWatchSettings>(n, s => GE.Survival.Core.CraftNumbers.Get(n), (s, v) => GE.Survival.Core.CraftNumbers.Set(n, v)); } // CRAFT-WEIGHT-1: rows only; the numbers live in Core/CraftNumbers
             H<CampSettings>("clothes.cloth_no_coat", s => s.frozen.scrapsNoCoat, (s, v) => s.frozen.scrapsNoCoat = R(v));
             // the small machines
             H<CrashWatchSettings>("swarm.health", s => s.raidHp, (s, v) => s.raidHp = v);
