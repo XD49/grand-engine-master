@@ -183,6 +183,6 @@ def blade(s, a, b, n, m=PL, tint=STEEL, tips=(True, True), jag=None, root=None):
     for i in range(7): j = (i+1) % 7; w = (A[i]-A[j]).length; s.face([A[i], A[j], B[j], B[i]], [(A[i].x, 0), (A[j].x, 0), (B[j].x, L), (B[i].x, L)], m, c, tint) if w > .02 else 0
     if tips[0]: s.flat(A, m, c, tint)
     for q in ((0, 1, 6), (1, 2, 5, 6), (2, 3, 4, 5)) if jag else ():          # a torn end: three strips, each straight, so that each is a convex solid
-        s.solid([p[i] for p in (A, B) for i in q]); s.flat([B[i] for i in q], TR, c, SOOT) if tips[1] else 0
+        s.solid([p[i] for p in (A, B) for i in q]); s.flat([B[i] for i in q], TR, sum((B[i] for i in q), V())/len(q)-d*9, SOOT) if tips[1] else 0
     if not jag: s.solid(A+B); s.flat(B, m, c, tint) if tips[1] else 0
     return A, B

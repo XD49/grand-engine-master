@@ -62,21 +62,49 @@ All pictures are Blender (Eevee), not the game. The flame is a plain stand-in.
 ## For the import
 - Files: `ArtSource/Vehicles/HaulerPieces/v01/fbx/`. Each has the model, its `COL_` mesh, and on the hulls two empty points, `PLACE_Fire` and `PLACE_Stand`.
 - `COL_` is one mesh of closed convex parts. It works as one static, non-convex mesh collider.
-- The pivot is on the snow line. The hull goes 0.78 m below it and the floor is 12 cm above it.
-- **Do not sink the hulls a further 25 cm.** Snow would cover the floor.
-- The ground under a hull must stay below the floor. On a slope, flatten it or tilt the hull with it.
-- Snow may bank 30 to 40 cm against closed walls, but not in the openings.
+- Every FBX has three more empty points: `PLACE_SlideTo`, `PLACE_DugA` and `PLACE_DugB`. See the next part.
 - Materials by name: Hull_Plate and Hull_Trim take snow. Hull_Inside and Hull_TrimInside are the same steel with no snow. Hull_Cloth is the dark tarp.
 - First UV set is the steel at 64 px/m (128 on small fittings). The second is for large stains.
 
+## Sinking, tilt and the slide (changed 28 Dec: the crash shapes the real land)
+The FBX files hold steel only. There were never snow banks in them; the banks in the day and night pictures belong to my picture scene.
+
+**Sinking**
+- The pivots of the three hulls and the hull slice have moved. **Sink every piece 10 to 40 cm from its pivot.**
+- Sunk 10 cm, a hull's floor is 38 cm over the ground. Sunk 40 cm, it is 8 cm over it. The body can step up 40 cm.
+- 25 cm is the best depth. At 10 cm he only just gets in.
+- The ground inside a hull must be cut below its floor, or snow comes up through it.
+- Do not let banks or drifts close the ways in: nose, the torn side and back; mid, the front, the side bite and the back doorway; tail, the front and the side doorway.
+
+**Underside**
+- All eight pieces are closed underneath. I shot 60 000 rays at each, half from below. At most 8 rays for one piece met the back of a face, and those were at tiny joints.
+- `sheet_sunk_and_tilted.jpg` shows the hulls sunk 25 cm and tilted, with no banks.
+
+**Slide and dug-in edge.** The slide runs from the pivot to `PLACE_SlideTo`. The dug-in edge runs from `PLACE_DugA` to `PLACE_DugB`. Use these points, not the axis names, because the import turns the axes.
+
+| Piece | It slid | Edge to dig in | Tilt that edge down, at most |
+|---|---|---|---|
+| Nose | nose first | the chin | 2.5 degrees |
+| Mid | sideways, closed side first | the long lower edge of the closed side, under the float | 3 degrees (1.4 lengthways) |
+| Tail | tail first | the belly where it turns up at the rear | 3 degrees |
+| Engine | propeller first | the hub and lower front | free |
+| Hull slice | standing wall first | the lower edge under that wall | 3 degrees |
+| Propeller | hub first | the two lower blade tips | free |
+| Fin | front edge first | the whole root | free |
+| Wing end | tip first | the tip | free |
+
+- The slides are my choice. Each hull pushes its closed side into the bank, so the ways in stay clear. The mid body's sideways slide makes a gouge about 20 m wide.
+- The tilts are worked out for 25 cm of sinking, so that the floor stays over the ground and the step in stays under 40 cm. They are not tried in the game.
+
 ## Black lanes
 None are in the models. I would press them onto the ground like this:
-- One long lane behind the mid body and the nose, as wide as the hull (about 5 m), 25 to 40 m long, fading out at the far end.
+- One long lane behind each hull, inside its gouge, against its slide direction. About 5 m wide behind the nose and tail, broader and more broken behind the mid body. 25 to 40 m long, fading out at the far end.
 - Darkest at the hull, broken into streaks along the slide, with bare snow showing between.
 - A round scorch, 4 to 6 m, under the engine and at each torn end that has soot.
 - Dark grey-brown, never pure black. Fresh snow covers it over time.
 
 ## Pictures
 - `sheet_day.jpg`, `sheet_night.jpg`: each hull, outside and inside, with the body.
+- `sheet_sunk_and_tilted.jpg`: the hulls as the game will lay them, without banks.
 - `sheet_small_and_solid.jpg`: the five scatter pieces, then the solids of the three hulls, one colour for each part.
 - Single pictures lie beside them.

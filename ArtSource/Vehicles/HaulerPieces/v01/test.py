@@ -48,19 +48,19 @@ for name in A or [*HULLS, *SMALL]:
     # 4 where the body can stand and walk (flood from outside), and how much room is over him
     if name in HULLS:
         st = .1; h = info["h"]; x0, x1 = h.rows[0]-info["cx"]-3, h.rows[-1]-info["cx"]+3; X = np.arange(x0, x1, st); Y = np.arange(-6, 6.01, st)
-        def free(x, y, r):
-            z0 = T_.ray_cast(V((x, y, 1.0)), V((0, 0, -1)), 1.6); g = max(-.03, z0[0].z if z0[0] and z0[1].z > .6 else -.03)
+        def free(x, y, r, GZ=-.03):
+            z0 = T_.ray_cast(V((x, y, 1.0)), V((0, 0, -1)), 1.6); g = max(GZ, z0[0].z if z0[0] and z0[1].z > .6 else GZ)
             if inn(V((x, y, 1.0)), 0): return False
             if z0[0] and z0[0].z > .45: g = z0[0].z; return False
             for z in np.arange(g+.42+r*.0, g+TALL-r+.001, .2).tolist()+[g+TALL-r]:
                 if T_.find_nearest(V((x, y, max(z, DECK+.05+r))))[3] < r-.001: return False
             return True
-        for r, lab in ((R0, "the body"), (R0+.10, "the body and 10 cm each side")):
-            G = np.array([[free(x, y, r) for y in Y] for x in X]); seen = np.zeros_like(G); Q = deque([(0, 0)]); seen[0, 0] = True
+        for r, lab, GZ in ((R0, "the body", -.03), (R0+.10, "the body and 10 cm each side", -.03), (R0, "the body, piece sunk 10 cm,", .10-LIFT), (R0, "the body, piece sunk 40 cm,", .40-LIFT)):
+            G = np.array([[free(x, y, r, GZ) for y in Y] for x in X]); seen = np.zeros_like(G); Q = deque([(0, 0)]); seen[0, 0] = True
             while Q:
                 i, j = Q.popleft()
                 for a, b in ((i+1, j), (i-1, j), (i, j+1), (i, j-1)):
                     if 0 <= a < len(X) and 0 <= b < len(Y) and G[a, b] and not seen[a, b]: seen[a, b] = True; Q.append((a, b))
             hi, lo = h.rows[h.in1]-info["cx"], h.rows[h.in0]-info["cx"]; ins = np.array([[lo < x < hi and abs(y) < 2.2 for y in Y] for x in X]); print("TEST", name, "|", lab, "stands inside on", round((G & ins).sum()*st*st, 1), "m2, reached from outside", round((G & ins & seen).sum()*st*st, 1), "m2")
-            if r == R0: print("\n".join("MAP "+"".join("#" if not G[i, j] else "." if seen[i, j] else "x" for i in range(0, len(X), 2)) for j in range(len(Y)-1, -1, -3)))
+            if r == R0 and GZ == -.03: print("\n".join("MAP "+"".join("#" if not G[i, j] else "." if seen[i, j] else "x" for i in range(0, len(X), 2)) for j in range(len(Y)-1, -1, -3)))
         for x in np.arange(lo+.7, hi, 1.6): up = T_.ray_cast(V((x, .1, 1.)), V((0, 0, 1)), 9); a = T_.ray_cast(V((x, .1, 1.3)), V((0, 1, 0)), 9); b = T_.ray_cast(V((x, .1, 1.3)), V((0, -1, 0)), 9); fl_ = [c[0] for c in (T_.ray_cast(V((x, .1, .2)), V((0, d, 0)), 9) for d in (1, -1))]; print("ROOM", name, f"x {x:.1f}: roof {up[0].z-DECK:.2f} m" if up[0] else f"x {x:.1f}: open sky", "| width at the chest", f"{a[0].y-b[0].y:.2f}" if a[0] and b[0] else "open on a side", "| at the floor", f"{fl_[0].y-fl_[1].y:.2f}" if all(fl_) else "open")

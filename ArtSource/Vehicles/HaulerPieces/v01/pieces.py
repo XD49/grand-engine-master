@@ -1,5 +1,6 @@
 # ART-HAULER-PIECES-1: three walk-in hulls and five scatter pieces of the approved hauler (ART-PLANE-1, aircraft A), 1.3 times its first size.
 # blender -b --factory-startup -P pieces.py -- <folder>        writes one FBX for each piece: the steel, its COL_ solid, and empty points
+# The pivot lies on the ground before sinking: the game sinks a piece 10 to 40 cm. The Shapes here are drawn with their snow line at z = 0; the walk-in ones go out raised by LIFT.
 import sys, os; HV = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HV); from shape import *
 RX = lambda a: Matrix.Rotation(math.radians(a), 4, "X"); RY = lambda a: Matrix.Rotation(math.radians(a), 4, "Y"); RZ = lambda a: Matrix.Rotation(math.radians(a), 4, "Z"); MV = lambda *p: Matrix.Translation(p)
 W, H = 5.72, 5.46; ROOF = [3, 3.5, 4, 4.5, 5, 5.5, 6]; RIGHT, LEFT = ["D", 2, 3], [6, 7, "E"]; RING = ["D", 2, 3, 4, 5, 6, 7, "E"]
@@ -140,6 +141,19 @@ def wing():
     s.beam((1.3, 1.9, -.28), (1.0, .7, -1.9), .30, .16, tint=SOOT); s.beam((2.6, 1.9, -.28), (2.9, .9, -1.6), .24, .14, tint=SOOT)
     return s, MV(0, 0, 1.55) @ RX(-15) @ RY(7) @ MV(-2.6, -2.6, 0)
 HULLS = {"Hauler_Nose": nose, "Hauler_Mid": mid, "Hauler_Tail": tail}; SMALL = {"Hauler_Engine": engine, "Hauler_HullSlice": slice_, "Hauler_Propeller": propeller, "Hauler_Fin": fin, "Hauler_WingEnd": wing}
+LIFT = .36                                                 # the FBX of a walk-in piece is raised by this: sunk 10 to 40 cm its floor lies 38 to 8 cm over the ground
+SLIDE = {"Hauler_Nose": (-1, 0), "Hauler_Mid": (0, -1), "Hauler_Tail": (1, 0), "Hauler_Engine": (-1, 0), "Hauler_HullSlice": (0, -1), "Hauler_Propeller": (-1, 0), "Hauler_Fin": (-1, 0), "Hauler_WingEnd": (0, 1)}
+def lift(name): return LIFT if name in HULLS or name == "Hauler_HullSlice" else 0.
+def slide(name):
+    """-> a point 5 m ahead along its slide, and the two ends of the edge that is dug in, in the FBX's own frame"""
+    s, info = make(name); d = V((*SLIDE[name], 0)); z = V((0, 0, lift(name))); h = info.get("h"); X = lambda x, y, k: V((x-info["cx"], y, k))+z
+    if name == "Hauler_Nose": E = [X(3.38, y, h.P(3.38, 0).z) for y in (-1.3, 1.3)]           # the chin
+    elif name == "Hauler_Mid": E = [X(x, -2.86, BOT) for x in (1.1, 19.3)]                      # the closed side, under the float
+    elif name == "Hauler_Tail": E = [X(10.4, y, h.P(10.4, 0).z) for y in (-1.2, 1.2)]         # where the belly turns up
+    elif name == "Hauler_Fin": L = [p for p in s.v if p.z < .2]; E = [f(L, key=lambda p: p.x) for f in (min, max)]          # it stands in the line of its own root
+    else:
+        e = V((-d.y, d.x, 0)); L = [p for p in s.v if p.z < (-.4 if name == "Hauler_HullSlice" else .35)]; m = max(p.dot(d) for p in L); L = [p for p in L if p.dot(d) > m-.7]; a, b = min(L, key=lambda p: p.dot(e)), max(L, key=lambda p: p.dot(e)); E = [a+z, b+z]
+    return {"SlideTo": d*5, "DugA": E[0], "DugB": E[1]}
 _C = {}
 def make(name):
     """-> Shape in its own frame: the pivot on the snow in the middle of the piece, and the places (fire, a man)"""
@@ -165,7 +179,9 @@ if __name__ == "__main__":
     for n in {**HULLS, **SMALL}:
         [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]; o = drawn(n, mats, L); c, parts = solid(n, L); _, info = make(n); E = [o, c]
         for k in ("fire", "stand"):
-            if k in info: e = bpy.data.objects.new("PLACE_"+k.capitalize(), None); e.empty_display_size = .3; e.location = (info[k][0]-info["cx"], info[k][1], DECK); L(e); E.append(e)
+            if k in info: e = bpy.data.objects.new("PLACE_"+k.capitalize(), None); e.empty_display_size = .3; e.location = (info[k][0]-info["cx"], info[k][1], DECK+LIFT); L(e); E.append(e)
+        for q in (o, c): q.data.transform(MV(0, 0, lift(n))); q.data.update()
+        for k, p in slide(n).items(): e = bpy.data.objects.new("PLACE_"+k, None); e.empty_display_size = .3; e.location = p; L(e); E.append(e); print("SLIDE", n, k, [round(q, 2) for q in p])
         bpy.ops.object.select_all(action="DESELECT"); [q.select_set(True) for q in E]
         print("PIECE", n, "drawn tris", tris(o.data), "solid tris", tris(c.data), "convex parts", len(parts), "size", [round(q, 1) for q in o.dimensions], "z", round(min(v.co.z for v in o.data.vertices), 2), round(max(v.co.z for v in o.data.vertices), 2), "materials", len(o.data.materials))
         bpy.ops.export_scene.fbx(filepath=f"{O}/{n}.fbx", use_selection=True, object_types={"MESH", "EMPTY"}, axis_forward="-Z", axis_up="Y", bake_space_transform=True, apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False, colors_type="LINEAR")
