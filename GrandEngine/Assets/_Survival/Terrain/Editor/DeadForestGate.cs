@@ -36,7 +36,7 @@ namespace GE.Survival.Terrain.EditorTools
                     var l = f.Near(f.Centre.x, f.Centre.y, 430f); var live = l.Where(q => !q.Burnt).ToList();
                     Check(f.Share(at.x, at.y) > 0.99f, w + $"the start stands inside it (share {f.Share(at.x, at.y):0.00})");
                     int inside = 0; for (float z = -600f; z <= 600f; z += 10f) for (float x = -600f; x <= 600f; x += 10f) if (f.Share(f.Centre.x + x, f.Centre.y + z) > 0.5f) inside++; float across = 2f * Mathf.Sqrt(inside * 100f / Mathf.PI);
-                    Check(across > 480f && across < 720f, w + $"about 600 m across: {across:0} m"); Check(f.DryShare > 0.7f, w + $"{100f * f.DryShare:0} % of its ground can carry trees");
+                    Check(across > 480f && across < 720f, w + $"about 600 m across: {across:0} m"); { string s = w + $"{100f * f.DryShare:0} % of its ground can carry trees"; if (big) Check(f.DryShare > 0.7f, s); else Say("  " + s + " (no limit on today's land: Lead 29 Dec)"); }
                     int wet = l.Count(q => g.WaterLevel(q.Pos.x, q.Pos.y) > g.Height(q.Pos.x, q.Pos.y)); Check(wet == 0, w + $"{wet} trees in water");
                     float liveNear = live.Count == 0 ? 0f : live.Min(q => (q.Pos - at).magnitude); Check(liveNear >= DeadForest.StartBurntM, w + $"no tree he can fell within {DeadForest.StartBurntM:0} m of the start: nearest {liveNear:0} m"); Check(l.All(q => (q.Pos - at).magnitude >= DeadForest.StartClearM), w + "the start itself is bare");
                     // spacing where it is full forest, live trees

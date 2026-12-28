@@ -34,7 +34,8 @@ namespace GE.Survival.Camp
             var p = T.Player.transform.position; gone.Clear();
             foreach (var kv in real)
             {
-                var s = kv.Value; if (!s.Go || !axe.Trees.Contains(s)) { felled.Add(kv.Key); gone.Add(kv.Key); continue; }
+                var s = kv.Value; if (s.Falling && s.Go) { var rt = s.Go.Find("root"); if (rt) rt.gameObject.SetActive(false); } // what is under the snow stays there: it does not swing up with the falling trunk
+                if (!s.Go || !axe.Trees.Contains(s)) { felled.Add(kv.Key); gone.Add(kv.Key); continue; }
                 if (s.Falling || s.Swings > 0 || (new Vector2(s.At.x - p.x, s.At.z - p.z)).sqrMagnitude < dropM * dropM || axe.Trees[0] == s) continue; // the first tree of the list marks the stand for others
                 axe.Trees.Remove(s); Destroy(s.Go.gameObject); view.Hide(kv.Key, false); gone.Add(kv.Key);
             }
@@ -46,10 +47,12 @@ namespace GE.Survival.Camp
             {
                 if (made >= plantsAFrame) break; if (real.ContainsKey(t.Cell) || burnt.ContainsKey(t.Cell) || felled.Contains(t.Cell) || !g.Contains(t.Pos.x, t.Pos.y)) continue;
                 var at = new Vector3(t.Pos.x, view.GroundY(t.Pos.x, t.Pos.y) - 0.05f, t.Pos.y); var s = axe.PlantAt(at, t.ButtCm, t.TopCm, t.HeightM, t.Burnt ? "charred snag" : t.Kind == ForestTreeKind.Stump ? "dead stump" : "dead tree");
-                s.Go.rotation = DeadForestView.Lean(t); foreach (var r in s.Go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = t.Burnt ? view.Charred : view.Bark;
+                view.Root(s.Go, at, t.ButtCm); s.Go.rotation = DeadForestView.Lean(t); foreach (var r in s.Go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = t.Burnt ? view.Charred : view.Bark;
                 if (t.Burnt) { axe.Trees.Remove(s); burnt[t.Cell] = s.Go; s.Go = null; } else real[t.Cell] = s; view.Hide(t.Cell, true); made++;
             }
         }
+        /// <summary>The gates: the lower rim points of the trunks standing here as the axe's own and as burnt bodies, in the world</summary>
+        public void Ends(List<Vector3> into) { void One(Transform g) { if (!g) return; var r = g.Find("root"); if (!r) { into.Add(g.position + Vector3.up * 99f); return; } var v = r.GetComponent<MeshFilter>().sharedMesh.vertices; for (int i = 0; i < v.Length; i += 2) into.Add(r.TransformPoint(v[i])); } foreach (var s in real.Values) if (!s.Falling) One(s.Go); foreach (var b in burnt.Values) One(b); }
         void OnDestroy() { if (told) told.StandShelter = null; if (I == this) I = null; }
     }
 }

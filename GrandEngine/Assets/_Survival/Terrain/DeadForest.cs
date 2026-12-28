@@ -70,6 +70,11 @@ namespace GE.Survival.Terrain
             float s = Share(x, z); if (s <= 0f) return 0f; if (Burnt != null) return Burnt(x, z) ? 0f : s;
             float d = Mathf.Sqrt((x - Start.x) * (x - Start.x) + (z - Start.y) * (z - Start.y)), k = Mathf.Clamp01((d - StartBurntM) / 25f); return s * k * k * (3f - 2f * k);
         }
+        /// <summary>Big rocks (director 29 Dec): inside the forest they lie in the river only, or on its bank within bankM; outside it this says nothing. For whoever lays rocks to ask</summary>
+        public bool BigRockMayLie(float x, float z, float bankM = 6f)
+        {
+            if (Share(x, z) <= 0f) return true; var p = default(PointInfo); land.WaterNear(x, z, bankM + 1f, ref p); return p.Water != PointWater.None && p.Running && p.WaterDist <= bankM;
+        }
         public static Vector2Int CellOf(float x, float z) => new Vector2Int(Mathf.FloorToInt(x / CellM), Mathf.FloorToInt(z / CellM));
         bool Raw(int cx, int cz, out Vector2 p, out float pick)
         {
