@@ -12,15 +12,15 @@ namespace GE.Survival.LoopScene.EditorTools
     //   -executeMethod GE.Survival.LoopScene.EditorTools.Land12kStart.RunAndQuit -l12kOut <folder> [-l12kOn] [-l12kSeed n]
     public static class Land12kStart
     {
-        static string dir, tag; static bool on; static int seedWas, bad, step, lastF; static double t0; static float black0, liftAt; static readonly List<string> errors = new List<string>(); static System.Reflection.PropertyInfo blackUp;
+        static string dir, tag; static bool on, forest; static int seedWas, bad, step, lastF; static double t0; static float black0, liftAt; static readonly List<string> errors = new List<string>(); static System.Reflection.PropertyInfo blackUp;
         static void Say(string s) { Debug.Log("L12S " + s); File.AppendAllText(Path.Combine(dir, $"start_{tag}.txt"), s + "\n"); }
         static void Check(bool ok, string s) { if (!ok) bad++; Say((ok ? "PASS " : "FAIL ") + s); }
         static string Arg(string n) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
         public static void RunAndQuit()
         {
-            on = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kOn") >= 0; dir = Path.GetFullPath(Arg("-l12kOut")); Directory.CreateDirectory(dir); var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = int.TryParse(Arg("-l12kSeed"), out int sd) ? sd : 1;
-            tag = $"{(on ? "12km" : "today")}_seed{land.seed}"; File.Delete(Path.Combine(dir, $"start_{tag}.txt"));
-            land.shape.valley.land12k = on; Say($"=== {tag} ===");
+            on = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kOn") >= 0; forest = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kForest") >= 0; dir = Path.GetFullPath(Arg("-l12kOut")); Directory.CreateDirectory(dir); var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = int.TryParse(Arg("-l12kSeed"), out int sd) ? sd : 1;
+            tag = $"{(on ? "12km" : "today")}{(forest ? "_forest" : "")}_seed{land.seed}"; File.Delete(Path.Combine(dir, $"start_{tag}.txt"));
+            land.shape.valley.land12k = on; land.shape.valley.deadForest = forest; Say($"=== {tag} ===");
             foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies()) { var t = a.GetType("GE.Survival.CrashWatch.CrashWatchRestart", false); if (t != null) blackUp = t.GetProperty("BlackUp"); }
             Application.logMessageReceived += Heard; t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Step; EditorApplication.delayCall += () => { black0 = Time.realtimeSinceStartup; SleeperStart.Play(); };
         }
@@ -51,7 +51,53 @@ namespace GE.Survival.LoopScene.EditorTools
             var rt = RenderTexture.GetTemporary(1280, 720, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex);
         }
-        static void Done() { EditorApplication.update -= Step; Application.logMessageReceived -= Heard; var land = LoopSceneTools.Land(); land.seed = seedWas; land.shape.valley.land12k = false; SleeperStart.Set(false); Say(bad == 0 ? "PASS" : $"{bad} red"); EditorApplication.Exit(bad == 0 ? 0 : 1); }
+        // the forest: he is put in the middle of the live trees; they are the axe's own there; one is felled with the axe's own strikes
+        static GE.Survival.Camp.ForestWood fw; static GE.Survival.FireScene.WoodAxe axe; static GE.Survival.FireScene.WoodAxe.Standing tree; static float stepAt; static int wood0, felled0, frames; static float slow, sum; static float nextHit;
+        static void IntoForest(TerrainOne t, float now)
+        {
+            var f = t.Gen.Valley.Forest; Check(f != null, "a forest on the land"); if (f == null) { step = 5; return; }
+            var to = (f.Centre - f.Start).normalized; var q = f.Start + to * 190f; float best = 1e9f; for (int a = -6; a <= 6; a++) { float r = Mathf.Atan2(to.x, to.y) + a * 0.12f; var c = f.Start + new Vector2(Mathf.Sin(r), Mathf.Cos(r)) * 190f; float sl = t.Gen.SlopeDeg(c.x, c.y) + (t.Gen.WaterLevel(c.x, c.y) > t.Gen.Height(c.x, c.y) ? 90f : 0f); if (sl < best) { best = sl; q = c; } }
+            foreach (var tr in f.Near(q.x, q.y, 3f)) { var d = q - tr.Pos; if (d.magnitude < 1f) q = tr.Pos + (d.sqrMagnitude > 0.001f ? d.normalized : Vector2.right) * 1.2f; }
+            t.Player.Teleport(new Vector3(q.x, t.Gen.Height(q.x, q.y) + 1.2f, q.y), Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg); Say($"  FORCED for the forest: he is put at {q.x:0}, {q.y:0}, {(q - f.Start).magnitude:0} m from the start"); ClockTo(false); stepAt = now; step = 6;
+        }
+        static void ForestStep(TerrainOne t, float now)
+        {
+            var f = t.Gen.Valley.Forest; var p = t.Player.transform.position; var v = t.ForestView;
+            if (step == 6 && now - stepAt > 8f)
+            {
+                fw = GE.Survival.Camp.ForestWood.I; axe = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodAxe>(); int want = f.Near(p.x, p.z, 17f).Count; Check(fw && fw.Real >= want && want > 20, $"the trees near him are the axe's own: {(fw ? fw.Real : 0)} real, {want} within 17 m; {v.TreesUp} drawn or held in {v.TilesUp} tiles");
+                int off = 0; if (fw) foreach (var s in fw.Standing) if (!axe.Trees.Contains(s) || !s.Go) off++; Check(off == 0, $"{off} of them unknown to the axe"); frames = 0; sum = slow = 0f; ForestStills(t, "day"); step = 7; stepAt = now;
+            }
+            if (step == 7) { if (now - stepAt > 2f) { frames++; sum += Time.unscaledDeltaTime; slow = Mathf.Max(slow, Time.unscaledDeltaTime); } if (now - stepAt > 7f) { Say($"  standing in it: {1000f * sum / Mathf.Max(1, frames):0.0} ms a frame, slowest {1000f * slow:0} ms (batch, home PC; no pass mark)"); ClockTo(true); step = 8; stepAt = now; } }
+            if (step == 8 && now - stepAt > 6f)
+            {
+                ForestStills(t, "night"); ClockTo(false); float bd = 1e9f; tree = null; foreach (var s in fw.Standing) { float d = new Vector2(s.At.x - p.x, s.At.z - p.z).magnitude; if (s.H > 6f && d < bd) { bd = d; tree = s; } }
+                Check(tree != null, "a pole to fell"); if (tree == null) { step = 5; return; } felled0 = axe.Felled; wood0 = Pieces(); axe.GateTree = tree; nextHit = now; stepAt = now; step = 9; Say($"  the axe goes to a pole {tree.ButtCm:0.0} cm, {tree.H:0.0} m, {tree.Need} swings, {bd:0.0} m off (FORCED: the strike is called, no key)");
+            }
+            if (step == 9)
+            {
+                if (!tree.Falling && axe.Felled == felled0 && now > nextHit) { nextHit = now + 0.3f; axe.Hit(tree.At + Vector3.up); }
+                if (axe.Felled > felled0 && now - stepAt > 1f) { axe.GateTree = null; Check(Pieces() > wood0, $"the felled pole lies as wood: {Pieces() - wood0} pieces more after {tree.Swings} swings"); step = 10; stepAt = now; }
+                else if (now - stepAt > 60f) { axe.GateTree = null; Check(false, $"the pole fell ({tree.Swings} of {tree.Need} swings)"); step = 10; stepAt = now; }
+            }
+            if (step == 10 && now - stepAt > 2f) { Check(fw.Felled == 1, $"{fw.Felled} tree felled, by the forest's own count"); felledAt = new Vector2(tree.At.x, tree.At.z); back = p; var c = f.Start; t.Player.Teleport(new Vector3(c.x, t.Gen.Height(c.x, c.y) + 1.2f, c.y), 0f); step = 11; stepAt = now; }
+            if (step == 11 && now - stepAt > 6f) { Check(fw.Real <= 1, $"away from them they are drawn again: {fw.Real} real, {fw.BurntNear} burnt ones with a body by the start"); t.Player.Teleport(back + Vector3.up, 0f); step = 12; stepAt = now; }
+            if (step == 12 && now - stepAt > 8f)
+            {
+                bool again = false; foreach (var s in axe.Trees) if ((new Vector2(s.At.x, s.At.z) - felledAt).magnitude < 0.2f) again = true; Check(!again && fw.Felled == 1 && fw.Real > 20, $"back again: {fw.Real} real, the felled one {(again ? "stands again" : "stays felled")}");
+                step = 5;
+            }
+        }
+        static Vector2 felledAt; static Vector3 back; static int Pieces() { var r = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); return r && r.W != null ? r.W.Pieces.Count : 0; }
+        static void ForestStills(TerrainOne t, string when)
+        {
+            var fc = t.Camera; var cam = fc ? fc.Cam : Camera.main; if (!cam) return; Still(cam, $"{tag}_{when}_4_in_the_forest"); bool was = fc && fc.enabled; if (fc) fc.enabled = false; var p0 = cam.transform.position; var r0 = cam.transform.rotation; var p = t.Player.transform.position; var f = t.Gen.Valley.Forest;
+            var side = Quaternion.Euler(0f, 90f, 0f) * new Vector3(f.Centre.x - f.Start.x, 0f, f.Centre.y - f.Start.y).normalized;
+            cam.transform.position = p + side * 5f + Vector3.up * 1.7f; cam.transform.LookAt(p + side * 40f + Vector3.up * 3f); Still(cam, $"{tag}_{when}_5_eye_height");
+            var e = new Vector3(f.Start.x, 0f, f.Start.y) + new Vector3(f.Centre.x - f.Start.x, 0f, f.Centre.y - f.Start.y).normalized * 60f; e.y = t.Gen.Height(e.x, e.z) + 2.2f; var on2 = e + (e - new Vector3(f.Start.x, e.y, f.Start.y)); on2.y = e.y; cam.transform.position = e; cam.transform.LookAt(on2 + Vector3.up * 2f); Still(cam, $"{tag}_{when}_6_burnt_to_live");
+            cam.transform.position = p0; cam.transform.rotation = r0; if (fc) fc.enabled = was;
+        }
+        static void Done() { EditorApplication.update -= Step; Application.logMessageReceived -= Heard; var land = LoopSceneTools.Land(); land.seed = seedWas; land.shape.valley.land12k = false; land.shape.valley.deadForest = false; SleeperStart.Set(false); Say(bad == 0 ? "PASS" : $"{bad} red"); EditorApplication.Exit(bad == 0 ? 0 : 1); }
         static void Step()
         {
             if (EditorApplication.timeSinceStartup - t0 > 900) { Check(false, "timeout"); Done(); return; }
@@ -69,7 +115,8 @@ namespace GE.Survival.LoopScene.EditorTools
                 // the stills: the clock is set to midday, then to midnight, nothing else is forced; 6 s each for the light to settle
                 if (step == 1 && now - liftAt > 10f) { step = 2; ClockTo(false); }
                 if (step == 2 && now - liftAt > 16f) { step = 4; Stills(t, "day"); ClockTo(true); }
-                if (step == 4 && now - liftAt > 22f) { step = 5; Stills(t, "night"); }
+                if (step == 4 && now - liftAt > 22f) { step = forest ? 6 : 5; Stills(t, "night"); if (forest) IntoForest(t, now); }
+                if (step >= 6) ForestStep(t, now);
                 if (step == 5 && now - liftAt > 23f) { step = 3; Say($"errors in the start: {errors.Count}"); for (int k = 0; k < errors.Count && k < 12; k++) Say("  " + (errors[k].Length > 400 ? errors[k].Substring(0, 400) : errors[k])); Check(errors.Count == 0, "no error"); Done(); }
             }
             catch (System.Exception e) { Check(false, "exception " + e); Done(); }

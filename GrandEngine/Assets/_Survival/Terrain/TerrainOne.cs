@@ -114,6 +114,7 @@ namespace GE.Survival.Terrain
         int scaleStep;
         public string ScaleName => $"x{WorldScale:0.##}{(KeepFloorM > 0f ? $", home floor kept ({KeepFloorM:0} m)" : "")}";
         public TerrainTrees Trees { get; private set; }
+        public DeadForestView ForestView { get; private set; } // LAND-12K-1 stage 3; null without a forest
         int fogStep, flakeStep;
         public void SetScaleStep(int k) { scaleStep = ((k % Scales.Length) + Scales.Length) % Scales.Length; Rebuild(true); }
         // FOG-DAY 2 (director 12-17): with the two-part day fog on (Camp/DayFog draws it), F8 swaps it with Night1's 4-38 m only
@@ -150,6 +151,7 @@ namespace GE.Survival.Terrain
             worldRoot = new GameObject("World").transform; worldRoot.SetParent(transform, false);
             float t0 = Time.realtimeSinceStartup;
             Gen = new TerrainGen(Seed, settings.shape, have ? LandKeep.Valley : null) { BornSnowM = settings.bornSnowM > 0f ? settings.bornSnowM : bornSnowM, BornPackedM = settings.bornSnowM > 0f ? settings.bornPackedM : 0f, Scale = WorldScale, KeepFloorM = KeepFloorM };
+            settings.WithForest(Gen); if (Gen.Valley?.Forest != null) { if (!ForestView) { ForestView = new GameObject("Dead forest").AddComponent<DeadForestView>(); ForestView.transform.SetParent(transform, false); ForestView.Bind(this); } Debug.Log(Gen.Valley.Forest.Summary()); DeadForest.Tell(); }
             LandStamps.Fill(Gen, StartSite); // CRASH-REBUILD-1 (Coder 3, the Lead's grant 12-28): the landmarks' stamps go into the land before anything is made from it
             if (Trees) Trees.Clear();
             Window?.Dispose();

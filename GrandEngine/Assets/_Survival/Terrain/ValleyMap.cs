@@ -917,6 +917,7 @@ namespace GE.Survival.Terrain
         }
         // the wind field: the way the air goes here (unit, xz) times a strength share (1 = the open floor). Down the valley line
         // near the floor, blended to the regional bearing up high; stronger with height, weaker in sheltered sub-biomes.
+        public DeadForest Forest; // LAND-12K-1 stage 3; null = none
         public Vector2 Wind(float x, float z, out float share)
         {
             var m = new Vector2(x + SpawnM.x, z + SpawnM.y); Frame(m, out _, out float fl); float above = Mathf.Max(0f, HeightM(m.x, m.y) - fl);
@@ -927,6 +928,7 @@ namespace GE.Survival.Terrain
             float k = Smooth(0f, Mathf.Max(1f, S.windBlendM), above);
             var dir = Vector2.Lerp(down, reg, k); if (dir.sqrMagnitude < 1e-6f) dir = reg; dir.Normalize();
             share = (1f + S.windGainPer100m * above / 100f) * WindShare(Sub(x, z));
+            if (Forest != null) { float fs = Forest.Share(x, z); if (fs > 0f) share = Mathf.Lerp(share, DeadForest.WindShare, fs); } // LAND-12K-1: the trees hold the wind
             return dir;
         }
         public float RegionalWindDeg => regionalDeg;
