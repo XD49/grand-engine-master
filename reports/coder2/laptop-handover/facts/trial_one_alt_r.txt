@@ -1,0 +1,19 @@
+=== LAND-KEEP-1, seed 1, the switch ON, domain reload off True ===
+first load: 1024 x 1024 points kept to compare
+start 1: black 49.2 s; made: nothing kept yet; clock 1261, trees 18, wood 295, burning 67, trodden points 0, his place (-23.4, 15.2, -154.2); managed 284 MB, all 928 MB
+  his mess 1: walked 10.5 m away since; trodden points 67; the hole 90 cm deep; tree felled True after 4 blows; burning within 6 m of it 9
+PASS   the hole is a hole
+PASS   the tree is down
+PASS   its wood burns
+PASS load 2, before any rig: no point differs (1048576 points, 8 values each)
+PASS load 2: the far land's vertices and the water sheets are the same
+start 2: black 25.2 s; kept; clock 1261, trees 18, wood 295, burning 67, trodden points 0, his place (-23.4, 15.2, -154.2); managed 441 MB, all 912 MB
+  3 s after the lift, against start 1: loose 75432 points, most 0.885 cm; packed 81 points, most 0.81 cm; 
+PASS   trees 18 of 18, wood 295 of 295
+PASS   the clock 1260.6 against 1260.6
+PASS   the hole is gone: the surface there 0.0 cm from before the dig, snow 0.0 cm
+PASS   the felled tree stands again, uncut
+PASS   its fire is gone: 8 burning within 6 m of it (8 before)
+PASS loads 2, restarts 1
+PASS the land was kept 1 times
+done, code 0, 0 failed

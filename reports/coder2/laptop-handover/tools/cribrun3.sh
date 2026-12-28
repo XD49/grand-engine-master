@@ -1,0 +1,4 @@
+# cribrun.sh <S> <out name> <filter> [sure] [pictures]: the crib tests on what is checked out in the main worktree
+S="$1"; cd "D:/Game Dev/GE-coder2-loopc/GrandEngine"; tasklist | grep -i "^unity.exe" && exit 1; mkdir -p $S/crib1/$2
+GE_CRIB_MINKG="$4" GE_CRIB_APART="$6" GE_CRIB_OUT="$S/crib1/$2" GE_CRIB_PICTURES="$5" timeout 3000 "C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -assemblyNames "GE.Survival.FireScene.Tests" -testFilter "$3" -testResults "$S/crib1/$2/r.xml" -logFile "$S/crib1/$2/r.log" >/dev/null 2>&1; echo "== $2 exit $?"
+grep -a "error CS" $S/crib1/$2/r.log | sort -u | head -5; grep -o '<test-case [^>]*' $S/crib1/$2/r.xml | grep -o ' name="[^"]*"\|result="[^"]*"' | paste - - ; grep -aoh "MODE 0 SEED . rises.*\|CRIB1 .*" $S/crib1/$2/r.log | sort -u | cut -c1-330

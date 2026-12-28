@@ -1,0 +1,1 @@
+Get-CimInstance Win32_Process -Filter "name='Unity.exe'" | ? { $_.CommandLine -like '*GE-coder2-loopc*' -or $_.CommandLine -like '*f28b0496-d442-44c0-8214-99de2ec56a06*' } | % { "ending my $($_.ProcessId)"; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }

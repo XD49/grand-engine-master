@@ -1,0 +1,1 @@
+cd "D:/Game Dev/GE-coder2-loopc"; git checkout -q -- GrandEngine/Assets GrandEngine/ProjectSettings reports; git checkout -q ${2:-} "$1" && git log --oneline -1 | cut -c1-90; git status --porcelain | grep -v "^??" | head -5

@@ -1,0 +1,41 @@
+36bcb580b FIRE-WORDS-1: the Checker's five notes on the page; a round with four logs in the two-log gate
+compile exit 0 errors 0
+gate exit 0
+LOOPC ok: as in the game: wood lasts x3.0; two logs of 20 cm, 1.0 m, on six sticks of 2.5 cm
+LOOPC TWO wind 0, four logs, 1: 28 s, 48.5 kW, 8 flaming, gap 7.6 cm, the count 8514 s JUMP: the end told moved from 10772 to 8542 s; with the wood where it lay before 10773 s: the wood moved
+LOOPC TWO wind 0, four logs, 2: 28 s, 48.5 kW, 8 flaming, gap 14.8 cm, the count 629 s JUMP: the end told moved from 3209 to 657 s; with the wood where it lay before 3209 s: the wood moved
+LOOPC TWO wind 0, four logs, 1: 55 s, 47.0 kW, 8 flaming, gap 10.3 cm, the count 5354 s JUMP: the end told moved from 8543 to 5409 s; with the wood where it lay before 8543 s: the wood moved
+LOOPC TWO wind 0, four logs, 1: 100 s, 44.5 kW, 8 flaming, gap 12.6 cm, the count 2179 s JUMP: the end told moved from 5414 to 2279 s; with the wood where it lay before 5414 s: the wood moved
+LOOPC TWO wind 0, four logs, 1: 106 s, 44.1 kW, 8 flaming, gap 16.0 cm, the count 527 s JUMP: the end told moved from 2279 to 633 s; with the wood where it lay before 2279 s: the wood moved
+LOOPC TWO wind 0, four logs, 3: 106 s, 44.1 kW, 8 flaming, gap 10.1 cm, the count 5122 s JUMP: the end told moved from 10621 to 5228 s; with the wood where it lay before 10621 s: the wood moved
+LOOPC TWO wind 0, four logs, 3: 109 s, 43.9 kW, 8 flaming, gap 11.4 cm, the count 3238 s JUMP: the end told moved from 5228 to 3347 s; with the wood where it lay before 5228 s: the wood moved
+LOOPC TWO wind 0, four logs, 1: 124 s, 64.8 kW, 10 flaming, gap 16.0 cm, the count 8874 s JUMP: the end told moved from 633 to 8998 s; with the wood where it lay before 8998 s: not the wood's move
+LOOPC TWO wind 0, four logs, 2: 124 s, 64.8 kW, 10 flaming, gap 23.3 cm, the count 8874 s JUMP: the end told moved from 631 to 8998 s; with the wood where it lay before 8998 s: not the wood's move
+LOOPC TWO wind 0, four logs, 3: 124 s, 64.8 kW, 10 flaming, gap 11.4 cm, the count 8876 s JUMP: the end told moved from 3347 to 9000 s; with the wood where it lay before 9000 s: not the wood's move
+LOOPC TWO wind 0, four logs, 1: the sticks are out at 319 s, the logs 79.1 cm apart
+LOOPC TWO wind 0, four logs, 2: the sticks are out at 319 s, the logs 67.6 cm apart
+LOOPC TWO wind 0, four logs, 3: the sticks are out at 319 s, the logs 79.1 cm apart
+LOOPC TWO wind 0, two logs beside them: the sticks are out at 583 s, the logs 25.1 cm apart
+LOOPC ok: wind 0, four logs, 1: out after 154.7 min; the logs caught at 19 s, the sticks out at 319 s; gap 48.0 -> 90.1 cm (least 48.0, most 90.1); 0 of 192 counts over 10% and 15 s too long, the worst at 6842 s: said 42.1 min, real 40.7; the first count 147.1, real 151.9; the last count too long at 0 s
+LOOPC ok: wind 0, four logs, 2: out after 150.0 min; the logs caught at 19 s, the sticks out at 319 s; gap 68.8 -> 75.5 cm (least 66.5, most 75.5); 0 of 187 counts over 10% and 15 s too long, the worst at 196 s: said 157.5 min, real 146.7; the first count 154.2, real 147.1; the last count too long at 0 s
+LOOPC ok: wind 0, four logs, 3: out after 150.0 min; the logs caught at 19 s, the sticks out at 319 s; gap 30.6 -> 88.5 cm (least 30.6, most 88.5); 0 of 187 counts over 10% and 15 s too long, the worst at 226 s: said 150.1 min, real 146.3; the first count 147.1, real 147.2; the last count too long at 0 s
+LOOPC ok: wind 0, two logs beside them: out after 10.5 min; the logs caught at 20 s, the sticks out at 583 s; gap 26.2 -> 25.1 cm (least 24.3, most 26.2); 0 of 85 counts over 10% and 15 s too long, the worst at 601 s: said 0.6 min, real 0.5; the first count 10.2, real 10.2; the last count too long at 0 s
+LOOPC TWO STEP 121097 steps of 2686 counts, up to 14 pieces: middle 0.093 ms (0.31 M cycles), 1 in 1000 over 0.98 ms; over 1 ms: 74, over 2.5 ms: 15
+LOOPC TWO SLOW 5.29 ms, 16.20 M cycles (3.06 M a ms; the middle step 3.31): step 7, 13 pieces, 39 hot parts, parts of the step 0.01 5.11 0.05 0.11 ms, collections 0
+LOOPC TWO SLOW 4.35 ms, 14.25 M cycles (3.28 M a ms; the middle step 3.31): step 7, 14 pieces, 42 hot parts, parts of the step 0.01 0.56 0.02 3.75 ms, collections 0
+LOOPC TWO SLOW 4.29 ms, 13.83 M cycles (3.23 M a ms; the middle step 3.31): step 75, 4 pieces, 12 hot parts, parts of the step 0.00 0.07 4.19 0.02 ms, collections 0
+LOOPC TWO SLOW 4.00 ms, 12.18 M cycles (3.04 M a ms; the middle step 3.31): step 2, 14 pieces, 42 hot parts, parts of the step 0.01 3.65 0.03 0.32 ms, collections 0
+LOOPC TWO SLOW 3.86 ms, 11.33 M cycles (2.94 M a ms; the middle step 3.31): step 11, 14 pieces, 42 hot parts, parts of the step 0.01 3.64 0.02 0.19 ms, collections 0
+LOOPC TWO SLOW 3.78 ms, 12.38 M cycles (3.28 M a ms; the middle step 3.31): step 9, 7 pieces, 21 hot parts, parts of the step 0.01 3.70 0.01 0.06 ms, collections 0
+LOOPC TWO SLOW 3.73 ms, 11.35 M cycles (3.05 M a ms; the middle step 3.31): step 10, 13 pieces, 39 hot parts, parts of the step 0.01 3.61 0.02 0.09 ms, collections 0
+LOOPC TWO SLOW 3.53 ms, 10.90 M cycles (3.09 M a ms; the middle step 3.31): step 11, 8 pieces, 24 hot parts, parts of the step 0.00 3.41 0.02 0.10 ms, collections 0
+LOOPC TWO SLOW 3.24 ms, 9.51 M cycles (2.93 M a ms; the middle step 3.31): step 72, 4 pieces, 12 hot parts, parts of the step 0.00 3.19 0.01 0.04 ms, collections 0
+LOOPC TWO SLOW 3.24 ms, 9.63 M cycles (2.97 M a ms; the middle step 3.31): step 57, 4 pieces, 12 hot parts, parts of the step 0.00 3.21 0.00 0.03 ms, collections 0
+LOOPC TWO SLOW 3.22 ms, 9.57 M cycles (2.97 M a ms; the middle step 3.31): step 74, 4 pieces, 12 hot parts, parts of the step 0.00 3.19 0.01 0.03 ms, collections 0
+LOOPC TWO SLOW 3.22 ms, 9.05 M cycles (2.81 M a ms; the middle step 3.31): step 38, 4 pieces, 12 hot parts, parts of the step 0.00 3.19 0.00 0.03 ms, collections 0
+LOOPC TWO SLOW 3.21 ms, 9.46 M cycles (2.95 M a ms; the middle step 3.31): step 67, 4 pieces, 12 hot parts, parts of the step 0.00 3.17 0.01 0.03 ms, collections 0
+LOOPC TWO SLOW 3.19 ms, 9.51 M cycles (2.99 M a ms; the middle step 3.31): step 69, 4 pieces, 12 hot parts, parts of the step 0.00 3.15 0.00 0.03 ms, collections 0
+LOOPC TWO SLOW 3.18 ms, 8.66 M cycles (2.72 M a ms; the middle step 3.31): step 66, 4 pieces, 12 hot parts, parts of the step 0.00 3.15 0.00 0.02 ms, collections 0
+LOOPC TWO 0 fires counted too long at some time; 10 jumps of the count, 7 by the wood's move
+LOOPC GATE PASSED
+FOUR END
