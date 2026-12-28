@@ -205,3 +205,6 @@
 - [One solid shape](one-solid-shape.md) — 28 Dec DECIDED: one solid per wreck piece from the drawn model, all systems read it; fixed spawn order; start check
 - [Hauling is one system](hauling-one-system.md) — 28 Dec DECIDED: bodies can be hauled home for a special gain; drag, wood, bodies, later sledge = one system
 - [Landmarks shape the land](landmarks-shape-the-land.md) — 28 Dec DECIDED: crash cuts gouge + banks into real ground; any landmark or biome may stamp the land in generation
+- [Hull texture: real aircraft detail](hull-texture-real-aircraft.md) — 28 Dec: generic tiling metal rejected; detail must fit its place on the aircraft; Nose first
+- [Landmarks built in layers](landmarks-built-in-layers.md) — 28 Dec DECIDED: crash (and later landmarks) judged in 9 layers, one at a time, each on seeds 1-3
+- [Wreck differs every seed](wreck-different-every-seed.md) — 28 Dec DECIDED: only the wake place + items beside it fixed; all else varies by seed; similar night kept by guard numbers
