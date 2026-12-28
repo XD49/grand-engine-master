@@ -11,11 +11,11 @@ The Nose, Mid and Tail each have their own skin. The engine, hull slice, propell
 - Nothing was tested in the game. These are Blender pictures.
 - The game's steel shader cannot show the skins yet. See "Shader".
 - The damage is painted, not modelled. From the side, close up, the relief is flat.
-- The underside of the wing end, the engine's lower side and the Tail's belly still have the first kind of scrape: long hard lines. On the wing end they run across the piece.
+- The propeller's tips and hub still have small marks of the first kind. They are thin and do not show in the pictures.
 - By the fire the insides still look brown. The paint is blue-grey; the orange light does the rest.
 - The insides are busy. Ribs, blankets, pipes and boxes fill every wall.
 - In white day light the hulls look a little blue.
-- The wing end lies under thick snow in these pictures. Its rivets, scrapes and burnt end barely show, from above or below.
+- The top of the wing end lies under thick snow in these pictures, so its rivets and burnt end barely show there.
 - The hull slice is small and torn on every side, so burnt metal covers much of it.
 - All blades of the propeller share one picture, so they carry the same marks. Both sides of the fin share one picture too.
 - Beams, torn strips and trims share small strips of the picture, so their detail repeats.
@@ -30,6 +30,8 @@ The Nose, Mid and Tail each have their own skin. The engine, hull slice, propell
 - The Lead saw pale upright bars on the Mid, the hull slice, the fin and a little on the Nose chin. They read as a stretched picture.
 - They are now dragged metal, running along the hull: scuffed paint, chipped bare patches, single broken gouges, dents with dirt and packed snow.
 - The plate under the Mid had the same bars and was redone too.
+- Then the same was done on the wing end's underside and its hanging flap, the engine's lower side and the Tail's belly. On the wing end the marks run along its length, the way it slid.
+- The first small-pieces sheet called a picture of the wing end "underside", but it showed the top. The new one is taken from below.
 - Only those outside pictures changed. Every inside picture is the same, pixel for pixel. The layout and the FBX files did not change.
 
 ## What belongs to each piece

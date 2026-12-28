@@ -29,6 +29,7 @@ for t in ("day", "night") if not TINY else ():
     i = put_nose(); f = (i["fire"][0]-i["cx"], i["fire"][1]); (oc, oa), (ic, ia), mo, mi = VIEW; flames(*f); man(*mo[:2], mo[2]); man(mi[0], mi[1], mi[2], DECK); air(t, f)
     for q in V_: look(*((oc, oa, 62) if q == "outside" else (ic, ia, 78) if q == "inside" else EX[q])); shoot(f"{TX}_{t}_{q}")
 CAM = {"Hauler_Engine": ((-6.5, -7.5, 2.0), (0, 0, 1.4), (-3.4, -3.2)), "Hauler_HullSlice": ((5.0, 7.5, 2.0), (0, 0, 2.2), (3.0, 2.6)), "Hauler_Propeller": ((-6.0, -5.5, 1.9), (0, 0, 1.8), (-1.6, -2.8)), "Hauler_Fin": ((-6.5, -10., 2.0), (0, 0, 3.7), (-3.6, -2.0)), "Hauler_WingEnd": ((-7.0, 6.0, 2.2), (0, 0, 1.2), (-3.4, .6))}          # v01's own cameras
+LOW = dict(under=((4.2, -3.2, .45), (-.4, .2, 1.5), 90))          # low, from under the wing
 if TINY:
     c, a, m = CAM[WHO]
-    for q in J: put_nose(); man(*m, .6); air("day"); look(c if q == "one" else (6.5, 1.5, .9) if q == "under" else (-c[0], -c[1], c[2]), a, 62); shoot(f"{WHO[7:]}_{q}", 1200, 675)
+    for q in J: put_nose(); man(*m, .6); air("day"); look(*LOW[q]) if q in LOW else look(c if q == "one" else (-c[0], -c[1], c[2]), a, 62); shoot(f"{WHO[7:]}_{q}", 1200, 675)
