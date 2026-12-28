@@ -394,7 +394,12 @@ namespace GrandEngine
                 {
                     mineProgress += Time.deltaTime / GameState.MineTime;
                     // v8: a pick is a strike too (no drill: twins and a rare surge at your feet)
-                    if (mineProgress >= 1f) { mineProgress = 0; got = Surges.StrikeHand(transform.position, dep.type, dep.Rich); }
+                    if (mineProgress >= 1f)
+                    {
+                        mineProgress = 0; int s0 = Surges.SurgeHits + Surges.DeepHits;
+                        got = Surges.StrikeHand(transform.position, dep.type, dep.Rich);
+                        if (Surges.SurgeHits + Surges.DeepHits == s0) Sfx.Klink(got > 1 ? 1.25f : 1f, got > 1); // the striker's own klink (a surge has its own sound)
+                    }
                 }
                 if (got > 0)
                 {

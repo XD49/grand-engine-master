@@ -841,11 +841,11 @@ namespace GrandEngine
     // The meltdown blast: wrecks what's inside the ring, kills the engineer if inside, big ones crater the land.
     public static class Blast
     {
+        public static System.Action<float> Detonated; // recode sign-off: the boom, the shake, the slag and the flash are the view's (SimReactions)
         // v7.1: distance from the engine's outer wall (it is a 31-tile square now)
         public static float EdgeDist(Vector3 p) => Mathf.Max(0f, Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half);
         public static int Detonate(float radius)
         {
-            Sfx.Boom();
             int n = 0;
             foreach (var b in Grid.all.ToArray())
             {
@@ -866,16 +866,7 @@ namespace GrandEngine
                 for (int x = -1; x < 4; x++) for (int y = -1; y < 4; y++) if (!Grid.Free(o + new Vector2Int(x, y))) free = false;
                 if (free) Deposit.Make(o, 3, (OreType)Random.Range(0, 3), 1.6f, null);
             }
-            IsoCamera.Kick(1.2f + radius * 0.06f);
-            for (int i = 0; i < 10 + (int)(radius * 2); i++)
-            {
-                var slag = Prim.Shape(PrimitiveType.Cube, "Slag", null, Vector3.one * Random.Range(0.3f, 0.6f), Vector3.up * 5f, new Color(0.15f, 0.13f, 0.12f), true);
-                slag.layer = Layers.Debris;
-                var rb = slag.AddComponent<Rigidbody>();
-                rb.linearVelocity = Random.insideUnitSphere * (6f + radius * 0.6f) + Vector3.up * 8f;
-                Object.Destroy(slag, 6f);
-            }
-            BlastFlash.Make(radius + EngineCore.Half);
+            Detonated?.Invoke(radius);
             return n;
         }
     }

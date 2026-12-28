@@ -22,6 +22,7 @@ namespace GrandEngine
         public static int PileLo(float rich) => Mathf.RoundToInt(PileMin * rich);
         public static int PileHi(float rich) => Mathf.RoundToInt(PileMax * rich);
         public static int Strikes, Twins, SurgeHits, DeepHits, SurgeOre;
+        public static System.Action<Vector3, OreType, bool> Surged; // recode sign-off: the column, the sound and the shake are the view's (SimReactions)
         public static bool Resonant => Time.time < ResonanceUntil;
         public static float ResonanceLeft => Mathf.Max(0, ResonanceUntil - Time.time);
         public static float SurgeNow => SurgeOdds * (Resonant ? ResonanceMult : 1f);
@@ -59,8 +60,7 @@ namespace GrandEngine
             Strikes++; Swell += SwellPerStrike * rich;
             float r = Random.value;
             if (r < DeepNow + SurgeNow) { Surge(at + new Vector3(0.9f, 0, 0.9f), null, t, r < DeepNow, rich); return 1; }
-            if (r < DeepNow + SurgeNow + TwinOdds) { Twins++; Sfx.Klink(1.25f, true); return 2; }
-            Sfx.Klink(1f, false);
+            if (r < DeepNow + SurgeNow + TwinOdds) { Twins++; return 2; } // the klink is the striking player's (Engineer)
             return 1;
         }
 
@@ -73,9 +73,7 @@ namespace GrandEngine
             if (deep) DeepHits++; else SurgeHits++;
             SurgeOre += n;
             if (d != null) Spill.Make(d, n); else Spill.MakeAt(at, t, n);
-            SurgeColumn.Make(d != null ? d.Centre : at, Ore.Color(t), deep);
-            Sfx.Surge(deep);
-            IsoCamera.Kick(deep ? 1.1f : 0.45f);
+            Surged?.Invoke(d != null ? d.Centre : at, t, deep);
             string where = deep ? (d != null ? $"a {Ore.Name(t).ToLower()} drill released the Swell: {n} ore" : $"your pick released the Swell: {n} {Ore.Name(t).ToLower()}") : d != null ? $"a {Ore.Name(t).ToLower()} drill spilled {n} ore" : $"your pick broke open {n} {Ore.Name(t).ToLower()}";
             EngineCore.I?.Flash?.Invoke((deep ? "DEEP SURGE!!!   " : "SURGE!   ") + where + "   (hold E to gather it)", deep ? new Color(1f, 0.95f, 0.5f) : new Color(1f, 0.85f, 0.25f));
             Telemetry.Log(deep ? "deep_surge" : "surge", "ore", t.ToString(), "n", n, "resonant", Resonant, "odds", deep ? DeepNow : SurgeNow, "source", d != null ? "drill" : "hand");

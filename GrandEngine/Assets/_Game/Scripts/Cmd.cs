@@ -190,7 +190,6 @@ namespace GrandEngine
             var why = Builder.Check(k, origin, dep, en.transform.position, c.dir, null);
             if (why != null) return No(why);
             if (!(k == BKind.Wall && Gasket.WallIsFree(origin))) GameState.Stock[(int)k]--; // foundation walls: foundation_wall_cost_mult
-            Sfx.Place();
             Telemetry.Placed(k, origin, true);
             lastBelt.Remove(c.player);
             if (k == BKind.Belt && Builder.CanCross(origin, c.dir, null))

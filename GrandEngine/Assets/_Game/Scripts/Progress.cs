@@ -348,6 +348,7 @@ namespace GrandEngine
             Telemetry.Log("craft_cancel", "group", g);
         }
 
+        public static System.Action Done; // recode sign-off: the craft sound is the view's (SimReactions)
         public static void Tick(float dt)
         {
             if (Queue.Count == 0) { T = 0; return; }
@@ -359,7 +360,7 @@ namespace GrandEngine
             if (q.inner) return; // fed straight into the next step
             if (q.r.building) GameState.Stock[(int)q.r.kind] += q.r.amount;
             else { var en = Engineer.I; if (en) for (int k = 0; k < q.r.amount; k++) en.Add(q.r.item); }
-            Telemetry.Log("craft_done", "recipe", q.r.name); Sfx.Craft();
+            Telemetry.Log("craft_done", "recipe", q.r.name); Done?.Invoke();
         }
 
         public static float Progress => Queue.Count == 0 ? 0 : T / Queue[0].r.time;
