@@ -10,7 +10,7 @@ All pictures are Blender (Eevee), not the game. The flame is a plain stand-in.
 4. **The tail's front half has no roof.** This is on purpose: its shelter is the closed rear cave. The empty point there marks a spot under steel.
 5. **From far away in fog the hulls look plain.** Broad flat sides carry only the plate picture and a few patches.
 6. **The new plates are not tested in the game.** The walking test is my own, with the game body's size and a 25 cm step on a flat, tilted ground.
-7. **The plates' far ends can hang up to about 25 cm over the snow** at 10 cm of sinking and full tilt. He still steps on. It reads as a bent plate, not as a ramp set down.
+7. **The nose's and tail's plates can hang about 10 cm over the snow at the far end** at 10 cm of sinking and full tilt. He still steps on. It reads as a bent plate, not as a ramp set down.
 8. **The day, night and solid pictures are older than the plates.** Only `sheet_sunk_and_tilted.jpg` shows them.
 
 ## Where this differs from the approved card (art-plane-1)
