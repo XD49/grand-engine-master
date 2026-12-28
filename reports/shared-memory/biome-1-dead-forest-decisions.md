@@ -16,3 +16,10 @@ metadata:
 **Why:** content should follow from what the player makes, not from a list of containers; the forest must be a dependable, readable first biome.
 
 **How to apply:** design order = tier 1 craftables -> materials -> where each lies (wreck distance first, then forest). The coat is the gate from the wreck to the whole forest by day. Forest temperature is steady (wind blocked), so cold there comes from night, not from wind. Do not place wreck loot until he approves the craft list. Related: [[start-camp-dead-tree-forest]], [[crafting-round-1-12-29]], [[free-day-hard-night]], [[biomes-by-rule-in-four-tiers]], [[wreck-finds-decisions]].
+
+**29 Dec later, director, on the Lead's tier 1 craft list (three rings: wreck / forest with coat / exit):**
+1. Rocks: "crafting first axe means rock has to be every where too. I think maybe bigger rocks stay in the river. Where later we can start haulling. But normal rock can be every where in the Dead tree tbiomes." DECIDED: hand rocks everywhere in the forest, big rocks in the river for hauling later. This answers the open rock source.
+   Look complaint, same message: "the appearance of many drop such as kindling and stick is still bother me. Maybe it is too thin so in the far away. We see it as broken pixel instead. Rocks too. It turn into small things black and white wash out too much." Order SMALL-DROPS-LOOK-1 went to Coder 6.
+2. "Agree pickaxe can be the thing that bring iron. Which should bring better and faster vehicles. But that can be later." DECIDED: pickaxe = exit of the forest, opens iron; iron leads to better and faster vehicles, later.
+3. "We should have worm cloths nearby the wreck. So it only reward exploration not try to risk our whole life on first night". DECIDED: the cloth for the first warm clothes lies NEAR THE WRECK. Exploring further is a reward (more or better), never a need on the first night. The Lead's idea of cloth only from frozen soldiers across the forest is dropped as a requirement.
+4. Hot food in tier 1: "Yes from tin can ?" So yes, and his idea is a tin can (found, heated at the fire). Details not designed.
