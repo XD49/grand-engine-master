@@ -88,7 +88,7 @@ One caution. The opening's middle is a rough read (it is 185 degrees wide).
 The order, in one pass:
 
 1. The land, with every landmark's stamps already in it.
-2. The crash cuts it: a gouge along the slide line, banks at its sides and nose, burnt ground as a tint. Each gouge is as wide as its piece's dug-in edge (Art marks it on every piece): about 3 m for the nose and tail, 18 m for the mid body, which slid sideways.
+2. The crash cuts it: a gouge along the slide line, banks at its sides and nose, burnt ground as a tint. Each gouge is as wide as the wider of two measures: its piece's dug-in edge (Art marks it on every piece) or the piece's own width across the slide. That gives about 6 m for the nose and tail (their marked edges are only 2.4 to 2.6 m, narrower than the hull) and 18 to 20 m for the mid body, which slid sideways.
 3. The pieces settle on the cut land and tilt with it.
 4. Snow drifts against the pieces.
 5. Wood and loot are laid on what is there.
