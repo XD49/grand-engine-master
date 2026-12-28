@@ -38,7 +38,8 @@ namespace GE.Survival.CrashWatch
             public static float NearFireM = 5f, NearFireDeg = -5f, SecondFireM = 14f, SecondFireDeg = 20f; // from the wake hull's open edge; degrees clockwise of up the slide
             public static float PileUpM = 0.5f, PileLeftM = 2.5f; // the wood pile, from the open edge
             public static float GougeDeepM = 0.5f, GougeRimM = 2.5f, BankHighM = 1.0f, BankRimM = 3.0f, NoseBankHighM = 2.0f, NoseBankRimM = 5.5f, BedRimM = 3f;
-            public static float KernelSlopeDeg = 12f;        // GUARD (Lead's stand-in): the steepest ground under his place, the wake place's three fires and the pile; a steeper place is never taken
+            public static float WakeLandDeg = 25f;           // GUARD (director 12-29, stand-in): the site search takes land under the wake place (his place, its three fires, the pile) up to this steep; the crash cuts a shelf there
+            public static float ShelfFromDeg = 8f, ShelfTiltDeg = 3f, ShelfSpareM = 1.5f; // THE SHELF (stand-ins): cut when the land under the pile or the near fire is steeper than the first; it leans at most the second; it holds the pile and the near fire with this much to spare
             public static float FaceSteepDeg = 35f;          // GUARD (Lead's stand-in): the steepest face the crash may make; a bank, bed or own gouge widens its soft rim until it is under this
             public static float RimWidestM = 10f;            // the widest a soft rim may grow for that (stand-in)
             public static float SinkM = 0.25f;               // every walk-in hull, inside Art's limits (10 to 40 cm; Mid 35)
@@ -476,8 +477,24 @@ namespace GE.Survival.CrashWatch
                 bool noseP = p.Name == "Hauler_Nose"; float hi = noseP ? R.NoseBankHighM : R.BankHighM * 1.2f, rim = noseP ? R.NoseBankRimM : R.BankRimM * 1.2f, hw = noseP ? 1f : 0.6f; rim = SoftRim(g, a + ahead, b + ahead, rim, hi);
                 Stamp(g, new LandStamp { Name = "bank ahead of " + p.Name, Mode = LandStampMode.Add, A = a + ahead, B = b + ahead, HalfWidth = hw, Rim = rim, Depth = hi, DepthB = hi }); Banks.Add((a + ahead, b + ahead, hw + rim));
             }
+            // THE SHELF (director 12-29): on steep land the crash cuts a flat place beside the wake hull's open end for the pile and the near fire.
+            // It lies at the level of the hull's bed there, so he steps out onto it; the uphill side is cut, the downhill side filled. On gentle land there is none.
+            Shelf = null; WakeLandWasDeg = 0f; foreach (var k in Kernel()) WakeLandWasDeg = Mathf.Max(WakeLandWasDeg, SlopeDeg(g, k));
+            // the land there is read with the wake hull's bed on it: the bed's own rim can tip the ground at the pile
+            beds.TryGetValue(WakePut, out var wb); { var real = own; if (wb != null) { own = new LandStamps(); foreach (var st in real.List) own.Add(st); own.Add(wb); } ShelfLandDeg = Mathf.Max(SlopeDeg(g, Pile), SlopeDeg(g, Fires[1].At)); own = real; }
+            if (ShelfLandDeg > R.ShelfFromDeg && wb != null)
+            {
+                Vector2 pi = Pile - OpenEdge, fi = Fires[1].At - OpenEdge; float pa = Vector2.Dot(pi, UpSlide), fa = Vector2.Dot(fi, UpSlide), pc = Vector2.Dot(pi, RightUp), fc = Vector2.Dot(fi, RightUp);
+                float cm = (pc + fc) * 0.5f, hw = Mathf.Abs(pc - fc) * 0.5f + R.ShelfSpareM; var a = OpenEdge + UpSlide * Mathf.Min(pa, fa) + RightUp * cm; var b = OpenEdge + UpSlide * Mathf.Max(pa, fa) + RightUp * cm; float len = Vector2.Distance(a, b);
+                var wab = wb.B - wb.A; float wt = wab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(OpenEdge - wb.A, wab) / wab.sqrMagnitude) : 0f, h0 = Mathf.Lerp(wb.LevelA, wb.LevelB, wt);
+                float deg = Mathf.Clamp(Mathf.Atan2(Mean(g, b, 1.5f) - Mean(g, a, 1.5f), len) * Mathf.Rad2Deg, -R.ShelfTiltDeg, R.ShelfTiltDeg), hb = h0 + Mathf.Tan(deg * Mathf.Deg2Rad) * len;
+                float step = 0f; var sideV = RightUp;
+                for (int e = 0; e < 8; e++) { float te = e < 6 ? (e / 2) * 0.5f : e == 6 ? 0f : 1f; var q = e < 6 ? Vector2.Lerp(a, b, te) + sideV * (e % 2 == 0 ? hw : -hw) : e == 6 ? a - UpSlide * hw : b + UpSlide * hw; step = Mathf.Max(step, Mathf.Abs(Mathf.Lerp(h0, hb, te) - H(g, q.x, q.y))); }
+                Shelf = new LandStamp { Name = "shelf at the wake hull", Mode = LandStampMode.Level, A = a, B = b, HalfWidth = hw, Rim = SoftRim(g, a, b, R.BedRimM, step, 1.25f), LevelA = h0, LevelB = hb }; ShelfTiltWasDeg = deg; Stamp(g, Shelf);
+            }
             foreach (var p in Puts) { if (beds.TryGetValue(p, out var bed)) Stamp(g, bed); else p.PivotY = H(g, p.At.x, p.At.y) - p.Sink; }
         }
+        public LandStamp Shelf; public float WakeLandWasDeg, ShelfLandDeg, ShelfTiltWasDeg; // the shelf (null on gentle land); the steepest land under the wake place and under the pile and near fire before the shelf and the beds
 
         static float SegDist(Vector2 p, Vector2 a, Vector2 b) { var ab = b - a; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f; return Vector2.Distance(p, a + ab * t); }
         public float FootOfBank(Vector2 p) { float best = float.MaxValue; foreach (var (a, b, foot) in Banks) { var ab = b - a; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f; best = Mathf.Min(best, Vector2.Distance(p, a + ab * t) - foot); } return best; }
@@ -505,8 +522,8 @@ namespace GE.Survival.CrashWatch
             Range("fires at the start", Fires.Count, 8, 10); Range("his place to the hull fire, m", standFire, 1.2f, 1.5f); Range("near fire from the open edge, m", nearM, 4f, 6f); Range("second fire from the open edge, m", secM, 12f, 16f);
             Range("fires in the middle ring (40 to 70 m)", ringN, 3, 5); Range("far fires (100 to 130 m)", farN, 0, 1); Range("nearest two fires, m", minPair, 4f, 45f); Range("the pile from his place, m", pileM, 5f, 7f);
             foreach (var f in Fires) if (f.Kind != "hull" && Vector2.Distance(f.At, Pile) < 4f) { Ok = false; Notes.Add("OUT OF RANGE: a fire stands under 4 m from the pile"); }
-            // GUARD of layer 4: he can stand and the wood can lie where he wakes: the shaped ground under his place, the three fires and the pile is no steeper than R.KernelSlopeDeg
-            if (own != null) foreach (var k in Kernel()) { float sl = SlopeDeg(g, k); if (sl > R.KernelSlopeDeg + 0.05f) { Ok = false; Notes.Add($"OUT OF RANGE: the ground under the wake place slopes {sl:0.0} degrees (rule: up to {R.KernelSlopeDeg:0})"); break; } }
+            // GUARD of layer 4 (director 12-29): the crash may lie on steep land, up to R.WakeLandDeg under the wake place; the shelf makes the ground for the fire and the pile
+            if (own != null && WakeLandWasDeg > R.WakeLandDeg + 0.05f) { Ok = false; Notes.Add($"OUT OF RANGE: the land under the wake place slopes {WakeLandWasDeg:0.0} degrees (limit {R.WakeLandDeg:0})"); }
             // GUARDS of layer 3: the wake place's fires stand clear without being moved; no two pieces overlap; clear ground all round each walk-in hull
             foreach (var f in Fires) { if (f.Kind != "near" && f.Kind != "second") continue; bool bad = FootOfBank(f.At) < R.FireOffBankM; foreach (var p in Puts) if (p.Inside(f.At, 2.5f)) bad = true; if (bad) { Ok = false; Notes.Add($"OUT OF RANGE: the {f.Kind} fire of the wake place is not clear of a piece or a bank"); } }
             for (int i = 0; i < Puts.Count; i++) for (int j = 0; j < Puts.Count; j++)

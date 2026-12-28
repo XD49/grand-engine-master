@@ -53,13 +53,6 @@ namespace GE.Survival.CrashWatch.EditorTools
                     Debug.Log($"CW layers: PLACED seed {id:00}: wind toward {l.WindToward:0}, slide heads {l.SlideDeg:0}; moved {l.ShiftUpM:0} m upwind and {l.ShiftRightM:0} m right ({Mathf.Sqrt(l.ShiftUpM * l.ShiftUpM + l.ShiftRightM * l.ShiftRightM):0} m), turned {l.OffWindDeg - l.RolledOffWindDeg:+0;-0;0} degrees off the seed's own angle; unevenness {(l.RoughM == float.MaxValue ? "-" : l.RoughM.ToString("0.0"))} m (unmoved: {(s.Old.RoughM == float.MaxValue ? "not dry, not even or no room" : s.Old.RoughM.ToString("0.0") + " m")}); water comes within {l.ShapeToWaterM:0.0} m of the true shape; his place is {(l.WakePut != null ? l.Water.At(l.Stand) : 0f):0} m from water; {l.Puts.Count} pieces, {l.Stamps.Count} stamps; {(l.Ok ? "IN RANGE" : "NOT IN RANGE")}; {sw.Elapsed.TotalSeconds:0} s");
                     foreach (var n in l.Notes) Debug.Log($"CW layers: seed {id:00} note: {n}");
                 }
-                foreach (var s in seeds)
-                {
-                    if (s.L.Ok) continue; float k0 = CrashLayout.R.KernelSlopeDeg, f0 = CrashLayout.R.FaceSteepDeg; string line = "";
-                    foreach (var (kd, fd) in new[] { (15f, f0), (18f, f0), (21f, f0), (25f, f0), (k0, 90f) })
-                    { CrashLayout.R.KernelSlopeDeg = kd; CrashLayout.R.FaceSteepDeg = fd; var g = new TerrainGen(s.Id, t.shape) { Scale = TerrainOne.Scales[0] }; g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)); line += $" wake ground {kd:0} / face {fd:0}: {(l.Ok ? $"places, {Mathf.Sqrt(l.ShiftUpM * l.ShiftUpM + l.ShiftRightM * l.ShiftRightM):0} m" : "no")};"; }
-                    CrashLayout.R.KernelSlopeDeg = k0; CrashLayout.R.FaceSteepDeg = f0; Debug.Log($"CW layers: seed {s.Id} does not place; with one number loosened:{line}");
-                }
                 Debug.Log("CW layers: the wind blows toward, by the layer 1 rule:" + winds);
                 Debug.Log($"CW layers: types on seeds 1 to 12: {types[0]} slide, {types[1]} broken in the air, {types[2]} tumbled. The slide against the wind: rolled {rcw} clockwise and {racw} anticlockwise; placed {cw} clockwise and {acw} anticlockwise");
                 // does every seed place as each type? (numbers only; the sheet shows the seed's own type)
@@ -89,6 +82,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     {
                         var l = s.L; if (!l.Ok) continue;
                         Debug.Log($"CW layer4: seed {s.Id:00} ({(l.Type == 0 ? "slide" : l.Type == 1 ? "broken" : "tumbled")}): deepest cut {-s.CutM:0.0} m, highest raise {s.RaiseM:0.0} m; crash-made faces over 45 degrees {s.SteepCrash * a2:0} m2 (steepest {s.SteepMax:0}; by a bed {s.Cat[0] * a2:0}, a bank {s.Cat[1] * a2:0}, a gouge {s.Cat[2] * a2:0} m2), over 42 degrees {s.Rock * a2:0} m2; the nearest such face is {(s.SteepCrash == 0 ? "-" : s.SteepToStand.ToString("0"))} m from his place and {(s.SteepCrash == 0 ? "-" : s.SteepToHull.ToString("0.0"))} m from a walk-in hull; slope under his place {l.SlopeDeg(s.G, l.Stand):0.0}, the hull fire {l.SlopeDeg(s.G, l.HullFire):0.0}, the near fire {l.SlopeDeg(s.G, l.Fires[1].At):0.0}, the second fire {l.SlopeDeg(s.G, l.Fires[2].At):0.0}, the pile {l.SlopeDeg(s.G, l.Pile):0.0} degrees; shaped land to water {l.ShapeToWaterM:0.0} m; {l.Stamps.Count} stamps");
+                        Debug.Log($"CW shelf: seed {s.Id:00}: land under the wake place before the shelf and beds {l.WakeLandWasDeg:0.0} degrees, under the pile and near fire {l.ShelfLandDeg:0.0}; " + ShelfFacts(s));
                     }
                 }
                 // the close-up: the wake hull and its surroundings, 60 m across, lines every 0.5 m
@@ -106,6 +100,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     foreach (var s in seeds) { var l = s.L; if (!l.Ok) continue; string rims = ""; foreach (var st in l.Stamps) if (st.Name.StartsWith("bed of Hauler_") || st.Name.StartsWith("bank ahead")) rims += $" {st.Name.Replace("Hauler_", "")} {st.Rim:0.0};"; Debug.Log($"CW close: seed {s.Id:00}: within 30 m of the wake hull the steepest crash-shaped ground is {s.SlopeMax:0} degrees, over 45: {s.SteepCrash * Px * Px:0.0} m2, over 42: {s.Rock * Px * Px:0.0} m2; rims (m):{rims}"); }
                 }
                 Sections(seeds, t, site);
+                { Seed st = null; foreach (var s in seeds) if (s.L.Ok && s.L.Shelf != null && (st == null || s.L.WakeLandWasDeg > st.L.WakeLandWasDeg)) st = s; if (st != null) ShelfCut(st); else Debug.Log("CW shelf: no seed of the twelve cuts a shelf; no cut across drawn"); }
                 Px = 0.625f; foreach (var s in seeds.GetRange(0, 3)) Sample(s, false);
                 for (int layer = 1; layer <= 4; layer++) Save($"layer{layer}_seeds123.png", Sheet(seeds.GetRange(0, 3), layer), 1);
                 foreach (var s in seeds.GetRange(0, 3)) Debug.Log($"CW layers: seed {s.Id}: faces over {SteepDeg:0} degrees after the stamps: {s.SteepCrash * Px * Px:0} m2 on ground the crash shaped (steepest {s.SteepMax:0} degrees), {s.SteepLand * Px * Px:0} m2 on untouched land");
@@ -115,6 +110,43 @@ namespace GE.Survival.CrashWatch.EditorTools
             EditorApplication.Exit(code);
         }
 
+        // the shelf in numbers: its size, the tallest cut bank and fill against the land without it, the steepest face on its rim, how flat it lies
+        static string ShelfFacts(Seed s)
+        {
+            var l = s.L; var sh = l.Shelf; if (sh == null) return "no shelf (gentle land)";
+            var before = new LandStamps(); foreach (var st in l.Stamps) if (st != sh) before.Add(st);
+            float reach = sh.HalfWidth + sh.Rim, x0 = Mathf.Min(sh.A.x, sh.B.x) - reach, x1 = Mathf.Max(sh.A.x, sh.B.x) + reach, z0 = Mathf.Min(sh.A.y, sh.B.y) - reach, z1 = Mathf.Max(sh.A.y, sh.B.y) + reach; const float c = 0.2f;
+            float cut = 0f, fill = 0f, face = 0f, flat = 0f; int over35 = 0, over45 = 0;
+            for (float z = z0; z <= z1; z += c) for (float x = x0; x <= x1; x += c)
+            {
+                float w = sh.Weight(x, z, out _); if (w <= 0f || l.WakePut.Inside(new Vector2(x, z), 0f)) continue;
+                float d = s.G.Height(x, z) - before.Apply(x, z, s.G.BareHeight(x, z)); cut = Mathf.Max(cut, -d); fill = Mathf.Max(fill, d);
+                float gx = (s.G.Height(x + c, z) - s.G.Height(x - c, z)) / (2f * c), gz = (s.G.Height(x, z + c) - s.G.Height(x, z - c)) / (2f * c), sl = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
+                if (w >= 0.999f) flat = Mathf.Max(flat, sl); else { face = Mathf.Max(face, sl); if (sl > 35f) over35++; if (sl > 45f) over45++; }
+            }
+            float len = Vector2.Distance(sh.A, sh.B);
+            return $"SHELF {len + 2f * sh.HalfWidth:0.0} m long and {2f * sh.HalfWidth:0.0} m wide, soft rim {sh.Rim:0.0} m, leans {l.ShelfTiltWasDeg:0.0} degrees along; tallest cut bank {cut:0.0} m, tallest fill {fill:0.0} m; steepest face on its rim {face:0} degrees (over 35: {over35 * c * c:0.0} m2, over 45: {over45 * c * c:0.0} m2); steepest point on its flat {flat:0.0} degrees; now under the pile {l.SlopeDeg(s.G, l.Pile):0.0}, the near fire {l.SlopeDeg(s.G, l.Fires[1].At):0.0}";
+        }
+        // ONE CUT ACROSS THE SHELF, true scale (1 px = 5 cm both ways): through its middle, at right angles to the slide. Grey dashes = the bare land, white = after. The pile (brown) and the near fire (red) where they lie across; a 1.8 m figure
+        static void ShelfCut(Seed s)
+        {
+            const float S = 0.05f; const int W = 960, Hh = 560; var l = s.L; var sh = l.Shelf; var m = (sh.A + sh.B) * 0.5f; int n = W - 60; float half = n * S * 0.5f;
+            CW = W; CH = Hh; col = new Color[W * Hh]; var back = new Color(0.07f, 0.08f, 0.09f); for (int q = 0; q < col.Length; q++) col[q] = back;
+            var bare = new float[n]; var shp = new float[n];
+            for (int i = 0; i < n; i++) { var w = m + l.RightUp * (-half + i * S); bare[i] = s.G.BareHeight(w.x, w.y); shp[i] = s.G.Height(w.x, w.y); }
+            float mid = shp[n / 2] + 2.5f; int Y(float h) => Mathf.RoundToInt(Hh * 0.5f + (h - mid) / S); int X(float c) => 30 + Mathf.Clamp(Mathf.RoundToInt((c + half) / S), 0, n - 1);
+            for (int i = 0; i < n; i++) { int ys = Y(shp[i]); for (int y = 12; y < ys; y++) Set(30 + i, y, new Color(0.3f, 0.31f, 0.33f)); for (int v = 0; v < 3; v++) Set(30 + i, ys - v, Color.white); float d = shp[i] - bare[i]; if (Mathf.Abs(d) > 0.02f) { int yb = Y(bare[i]); for (int y = Mathf.Min(ys, yb); y < Mathf.Max(ys, yb); y++) Set(30 + i, y, d > 0f ? new Color(1f, 0.8f, 0.25f) : new Color(0.15f, 0.35f, 0.85f)); } }
+            for (int i = 0; i < n; i++) if ((i / 8) % 2 == 0) for (int v = 0; v < 2; v++) Set(30 + i, Y(bare[i]) - v, new Color(0.65f, 0.65f, 0.65f));
+            { float c = Vector2.Dot(l.Pile - m, l.RightUp); int x = X(c), y0 = Y(shp[x - 30]); for (int v = 0; v <= 10; v++) for (int u = -9; u <= 9; u++) Set(x + u, y0 + 1 + v, Mathf.Abs(u) > 6 || v > 7 ? Color.white : new Color(0.5f, 0.3f, 0.1f)); }
+            { float c = Vector2.Dot(l.Fires[1].At - m, l.RightUp); int x = X(c), y0 = Y(shp[x - 30]); Disc(x, y0 + 9, Color.white, 9f); Disc(x, y0 + 9, new Color(0.95f, 0.15f, 0.05f), 6.5f); }
+            { float c = Vector2.Dot(l.Pile - m, l.RightUp) * 0.5f + Vector2.Dot(l.Fires[1].At - m, l.RightUp) * 0.5f; int x = X(c); float y0 = Y(shp[x - 30]); var k = new Color(0.3f, 0.95f, 1f); Seg(new Vector2(x, y0), new Vector2(x, y0 + 1.55f / S), k, 2.2f); Disc(x, y0 + 1.67f / S, k, 0.13f / S); Seg(new Vector2(x - 5, y0 + 1.3f / S), new Vector2(x + 5, y0 + 1.3f / S), k, 1.5f); }
+            var tc = l.Type == 0 ? new Color(1f, 0.3f, 0.2f) : l.Type == 1 ? new Color(0.3f, 0.9f, 0.4f) : new Color(0.8f, 0.45f, 1f); for (int b = 0; b < 4; b++) { for (int i = 0; i < W; i++) { Set(i, b, tc); Set(i, Hh - 1 - b, tc); } for (int i = 0; i < Hh; i++) { Set(b, i, tc); Set(W - 1 - b, i, tc); } }
+            int bar = Mathf.RoundToInt(5f / S); for (int y = 0; y < 4; y++) for (int x = 0; x < bar; x++) Set(W - 30 - bar + x, 16 + y, Color.white); for (int y = 0; y < Mathf.RoundToInt(1f / S); y++) for (int x = 0; x < 4; x++) Set(W - 30 - 4 + x, 16 + y, Color.white); Text("5 M", W - 30 - bar, 40, 2, Color.white); Text("1 M", W - 30 - 34, 16 + 20 + 12 + 14, 2, Color.white);
+            Text("SEED " + s.Id, 14, Hh - 12, 3, Color.white);
+            var tex = new Texture2D(W, Hh, TextureFormat.RGB24, false); tex.SetPixels(col); tex.Apply();
+            string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", Out)); File.WriteAllBytes(Path.Combine(dir, "layer4_shelf_cut.png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex); CW = SheetW; CH = SheetH;
+            Debug.Log($"CW shelf: the cut across is seed {s.Id} (of the seeds with a shelf, the steepest land under the wake place: {l.WakeLandWasDeg:0.0} degrees); left of the picture = left of the slide looking up it; the picture shows {n * S:0} m");
+        }
         // ONE SIDE-ON CUT PER TYPE: the land along the wake hull's line before (grey dashes) and after (white, filled) the crash, the hull's box on it (yellow), a 1.8 m figure, true scale (1 px = 5 cm both ways)
         static void Sections(List<Seed> seeds, TerrainSettings ts, Vector3 site)
         {
@@ -214,6 +246,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     // the close-up's marks: piece boxes (black), his place (yellow dot in black), each fire (red dot in a white ring), the pile (brown square)
                     var l = s.L; if (l.Ok) { foreach (var p in l.Puts) Piece(p, P, new Color(0.05f, 0.05f, 0.05f), 1.4f);
+                    if (l.Shelf != null) { var sh = l.Shelf; var ax = (sh.B - sh.A).normalized; var sd = new Vector2(ax.y, -ax.x) * sh.HalfWidth; Seg(P(sh.A + sd), P(sh.B + sd), Color.white, 0.8f, 5f); Seg(P(sh.A - sd), P(sh.B - sd), Color.white, 0.8f, 5f); for (int e = 0; e < 12; e++) { float a0 = Mathf.PI * e / 12f, a1 = Mathf.PI * (e + 1) / 12f; if (e % 2 == 1) continue; Seg(P(sh.B + sd * Mathf.Cos(a0) + ax * sh.HalfWidth * Mathf.Sin(a0)), P(sh.B + sd * Mathf.Cos(a1) + ax * sh.HalfWidth * Mathf.Sin(a1)), Color.white, 0.8f); Seg(P(sh.A + sd * Mathf.Cos(a0) - ax * sh.HalfWidth * Mathf.Sin(a0)), P(sh.A + sd * Mathf.Cos(a1) - ax * sh.HalfWidth * Mathf.Sin(a1)), Color.white, 0.8f); } }
                     foreach (var f in l.Fires) { var w = P(f.At); Disc(w.x, w.y, Color.white, 9f); Disc(w.x, w.y, new Color(0.95f, 0.15f, 0.05f), 6.5f); }
                     { var w = P(l.Pile); for (int v = -8; v <= 8; v++) for (int u = -8; u <= 8; u++) Set(Mathf.RoundToInt(w.x) + u, Mathf.RoundToInt(w.y) + v, Mathf.Abs(u) > 5 || Mathf.Abs(v) > 5 ? Color.white : new Color(0.5f, 0.3f, 0.1f)); }
                     { var w = P(l.Stand); Disc(w.x, w.y, Color.black, 9f); Disc(w.x, w.y, new Color(1f, 0.87f, 0.15f), 6f); } }
