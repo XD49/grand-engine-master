@@ -28,7 +28,11 @@ All pictures are Blender (Eevee), not the game. The flame is a plain stand-in.
 | Hauler_Fin | 6.3 x 2.2, 8 m high | 138 | 120 | 9 |
 | Hauler_WingEnd | 5.4 x 9.6 | 108 | 108 | 8 |
 
-Hauler_WingEnd must lie near another piece. The other seven stand alone.
+## Placing rules for the generator
+- **Hauler_WingEnd lies near another piece.** It is never placed alone. The mid body, with the wing stump, suits it best.
+- The other seven stand alone, at any turn around the upright axis.
+- Each piece is used at scale 1.
+- The nose has one seat, and the bare rails of a second one that was torn out.
 
 ## How each hull is torn, and where the lee is
 - **Nose:** one side is ripped away and the roof reaches over it. Behind a doorway the flight deck is a closed room. The closed side and the wall with the doorway make the lee.
@@ -50,7 +54,7 @@ Hauler_WingEnd must lie near another piece. The other seven stand alone.
 
 ## The solid against the drawing
 - Where he can touch it, drawn steel lies at most 5.4 cm outside the solid. That is the raised frames.
-- The solid sticks out past the drawing by at most 8 cm, at two small places: the float's tail end and the hull slice's floor edge.
+- The solid sticks out past the drawing by at most 8 cm, at two small places: low on the mid body's torn side (7 cm) and the hull slice's floor edge (8 cm).
 - One larger gap (28 cm) is behind the tail's closed end wall, where nobody can get.
 - One 10 cm gap is 3.8 m up in the nose tip.
 - Full numbers: `test.txt`.
