@@ -1,0 +1,4 @@
+=== the switch OFF, seed 1: the layout not made; 0 stamps in the land; the played crash site laid at yaw 150, 9 fires: F1 (10.17, -131.79) F3 (32.93, -148.21) F4 (37.90, -132.83) F5 (39.81, -148.60) F6 (11.29, -104.56) F7 (14.64, -95.06) F8 (69.76, -205.00) F9 (-7.86, -154.56) F10 (53.57, -106.96); his hull place (9.14, -91.19) in HULL_Nose, the hull fire (10.39, -90.69), the pile (13.72, -84.98); he woke in the hull; start 20:00 ===
+  PASS torn earth with the switch OFF: 0 of 1048576 ground points round him are torn earth
+  the land-side walk, 36 bearings from the start site (8.0, -130.0): 0 differ between the trunk's walk and today's; the camp's pick: bearing 350 deg, 160 m; the runs in m (trunk's, /today's where they differ): 160 140 48 26 20 16 14 12 12 12 12 12 14 16 18 24 36 72 16 14 12 160 160 96 80 76 80 74 72 70 70 70 82 122 144 160
+RESULT switch OFF seed 1: PASS

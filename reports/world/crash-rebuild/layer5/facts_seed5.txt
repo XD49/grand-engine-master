@@ -1,4 +1,6 @@
 === LAYER 5, seed 5: TUMBLED; 8 of 8 pieces laid, 1 hull(s) on a side; shelf no; the layout in range; he woke in the hull (he wakes at his hull place (6.1, -117.9), 11.9 m from the old wake spot, 1.4 m from the hull fire, facing his way out to the pile (69 deg off the hull fire); the wake fire F1 is not laid (6 pieces taken), nor the camp's dying fire (2 pieces taken)); weather Clear; skins made 4, missing 0 ===
+  the ground round him: 4940 points of torn earth, 200869 points with no snow, of 1048576; the snow's lie: a patch 167 by 173 m, the wind toward 330 at 12 m/s for 3 h; the even cover 35 cm; deepest drift 105 cm; scoured bare 0.0% of the open patch, over twice the cover 3.7%; 666 ms
 --- night: the clock 20:10 ---
 --- day: the clock 12:03 ---
+  at the end: 4940 points of torn earth, 2066 of them not under a piece; on those the snow is 9.3 cm on average, 70.0 cm at most, packed 2.9 cm; a ground point is 0.50 m
 RESULT layer 5 stills seed 5: taken

@@ -1,8 +1,8 @@
 === LAYER 5 kept land against the stamps, seed 2: 2601 points under the 8 pieces and the shelf; 46 stamps; the land is cut at 1208 of them, the most 1.97 m; the land is made: nothing kept yet ===
-  restart (probe: the same world again): asked True; a new world came up after 12 s; the land is kept, reused 1 time(s)
+  restart (probe: the same world again): asked True; a new world came up after 14 s; the land is kept, reused 1 time(s)
   PASS 1: after a restart the land under the pieces is the same: the land's own height differs by at most 0.0 mm, the ground as made by at most 0.0 mm; the layout the same; 8 pieces laid; the land was kept
-  restart (probe: the rebuild switched OFF): asked True; a new world came up after 25 s; the land is made: another seed or shape, reused 1 time(s)
+  restart (probe: the rebuild switched OFF): asked True; a new world came up after 27 s; the land is made: another seed or shape, reused 1 time(s)
   PASS 2: switched OFF and restarted: 0 stamps; the land's own height is the bare land within 0.0 mm; the ground as made is within 22.1 mm of the bare land; the played crash site is laid; the land was made: another seed or shape
-  restart (probe: the rebuild switched ON again): asked True; a new world came up after 25 s; the land is made: another seed or shape, reused 1 time(s)
+  restart (probe: the rebuild switched ON again): asked True; a new world came up after 27 s; the land is made: another seed or shape, reused 1 time(s)
   PASS 3: switched ON again and restarted: the land's own height differs from the first start by at most 0.0 mm, the ground as made by at most 0.0 mm; the layout the same; the land was made: another seed or shape
 RESULT layer 5 kept land seed 2: PASS

@@ -1,4 +1,0 @@
-=== LAYER 5, seed 1: TUMBLED; 8 of 8 pieces laid, 0 hull(s) on a side; shelf no; the layout in range; he woke in the hull (he wakes at his hull place (-10.4, -116.2), 22.9 m from the old wake spot, 1.4 m from the hull fire, facing his way out to the pile (27 deg off the hull fire); the wake fire F1 is not laid (6 pieces taken), nor the camp's dying fire (2 pieces taken)); weather Clear; skins made 4, missing 0 ===
---- night: the clock 20:11 ---
---- day: the clock 12:03 ---
-RESULT layer 5 stills seed 1: taken
