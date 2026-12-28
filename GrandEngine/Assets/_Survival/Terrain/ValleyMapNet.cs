@@ -68,10 +68,10 @@ namespace GE.Survival.Terrain
         void NetFrame()
         {
             float tn = Time.realtimeSinceStartup;
-            net = new ValleyNet(Seed, NetSettingsOf(S.netJson)); var ns = net.S;
+            net = new ValleyNet(Seed, S.land12k ? Land12k.Net(Seed) : NetSettingsOf(S.netJson)); var ns = net.S;
             netBuildMs = (Time.realtimeSinceStartup - tn) * 1000f;
             NetFillLakes();
-            Cell = Mathf.Max(2f, S.mapCell); N = Mathf.Max(16, Mathf.RoundToInt(S.mapSize / Cell));
+            Cell = Mathf.Max(2f, S.mapCell); N = Mathf.Max(16, Mathf.RoundToInt((S.land12k ? S.land12kMapM : S.mapSize) / Cell));
             regionalDeg = S.regionalWindDeg >= 0f ? S.regionalWindDeg : R(6) * 360f;
             float prx = Mathf.Lerp(S.netPondLong.x, S.netPondLong.y, R(9)), pry = Mathf.Lerp(S.netPondShort.x, S.netPondShort.y, R(10));
             var st = new Vector2(net.StartX, net.StartZ);
@@ -444,15 +444,15 @@ namespace GE.Survival.Terrain
         }
         void NetLakes()
         {
-            int n = net.N; float c = net.Cell;
+            int n = net.N, np = net.Pad; float c = net.Cell; // np: LAND-12K-1, the net's cell 0 lies np cells before map metre 0
             float x0 = o.x, z0 = o.y, x1 = o.x + N * Cell, z1 = o.y + N * Cell;
             foreach (var lk in netLakeCells)
             {
                 var cellsOf = lk.cells; float lv = lk.lv, dp = lk.dp, nearPond = float.MaxValue, sx = 0f, sz = 0f; int cells = 0;
-                int ix0 = n, iz0 = n, ix1 = -1, iz1 = -1;
+                int ix0 = n, iz0 = n, ix1 = -n, iz1 = -n;
                 foreach (int i in cellsOf)
                 {
-                    int ix = i % n, iz = i / n; float x = (ix + 0.5f) * c, z = (iz + 0.5f) * c;
+                    int ix = i % n - np, iz = i / n - np; float x = (ix + 0.5f) * c, z = (iz + 0.5f) * c;
                     nearPond = Mathf.Min(nearPond, (new Vector2(x, z) - pcM).magnitude); cells++; sx += x; sz += z;
                     ix0 = Mathf.Min(ix0, ix); iz0 = Mathf.Min(iz0, iz); ix1 = Mathf.Max(ix1, ix); iz1 = Mathf.Max(iz1, iz);
                 }
@@ -461,7 +461,7 @@ namespace GE.Survival.Terrain
                 if (bx1 < x0 || bz1 < z0 || bx0 > x1 || bz0 > z1 || cells < 2) continue;
                 // the mask (1 in the lake), padded 3 cells, blurred twice (1-2-1 each way); the bed under it filled to the surface
                 const int pad = 3; int gw = ix1 - ix0 + 1 + 2 * pad, gh = iz1 - iz0 + 1 + 2 * pad; var g = new float[gw * gh];
-                foreach (int i in cellsOf) g[(i / n - iz0 + pad) * gw + (i % n - ix0 + pad)] = 1f;
+                foreach (int i in cellsOf) g[(i / n - np - iz0 + pad) * gw + (i % n - np - ix0 + pad)] = 1f;
                 for (int b = 0; b < 2; b++) g = Blur121(g, gw, gh);
                 var w = new Water { Kind = WaterKind.NetLake, C = new Vector2(sx / cells, sz / cells), Level = lv, Depth = dp, Bank = 0f, Ice = S.pondIce, Rx = 0.5f * (bx1 - bx0), Ry = 0.5f * (bz1 - bz0) };
                 w.Grid = g; w.GX0 = ix0 - pad; w.GZ0 = iz0 - pad; w.GW = gw; w.GH = gh;
@@ -651,6 +651,12 @@ namespace GE.Survival.Terrain
             {
                 float rv = h - S.netRavineDepth * Sq(Mathf.Max(0f, 1f - dr / Mathf.Max(1f, S.netRavineHalfM)));
                 hc = Mathf.Min(hc, Mathf.Lerp(hc, rv, rRav[k]));
+            }
+            // LAND-12K-1: no bank, junction or ravine cuts the start's level circle; past it the ground runs down to the channel over 28 m
+            if (S.land12k && hc < h)
+            {
+                float dh = Mathf.Sqrt(Sq(x - net.StartX) + Sq(z - net.StartZ)), r0 = net.S.startFlatR + 2f;
+                if (dh < r0 + 28f) hc = Mathf.Lerp(hc, h, Smooth(r0 + 28f, r0, dh));
             }
             return ef >= 1f ? hc : Mathf.Lerp(h0, hc, ef);
         }

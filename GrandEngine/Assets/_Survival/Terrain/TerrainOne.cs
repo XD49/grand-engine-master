@@ -108,8 +108,9 @@ namespace GE.Survival.Terrain
         public static readonly float[] Scales = { 0.75f, 1f, 0.5f }; public static readonly float[] ScaleKeepFloorM = { 0f, 0f, 0f };
         // START-1: the first fog step is Night1's (clear to 4 m, full at 38 m: NightSettings.fog), the default
         public static readonly float[] FogSteps = { 38f, 120f, 250f, 500f, 0f }, FlakeSteps = { 1f, 0.3f, 0f };
-        public float WorldScale => Scales[scaleStep];
-        public float KeepFloorM => ScaleKeepFloorM[scaleStep];
+        public float WorldScale => Land12kOn ? 1f : Scales[scaleStep]; // LAND-12K-1: only the old wedge land reads this; the river net land is always 1:1
+        public bool Land12kOn => settings && settings.shape.valley.land12k && settings.shape.valley.fromNet;
+        public float KeepFloorM => Land12kOn ? 0f : ScaleKeepFloorM[scaleStep];
         int scaleStep;
         public string ScaleName => $"x{WorldScale:0.##}{(KeepFloorM > 0f ? $", home floor kept ({KeepFloorM:0} m)" : "")}";
         public TerrainTrees Trees { get; private set; }
@@ -120,7 +121,7 @@ namespace GE.Survival.Terrain
         public bool DayFogSet => DayFog && FogMode != 2; // F1 "no fog" (2) still clears it
         public int FogStepNow => fogStep;
         // PULL-1: where a fresh land puts the walker (the world's middle unless a site is set)
-        public Vector3 StartSite => settings && settings.startSiteOn ? new Vector3(settings.startSiteM.x, 0f, settings.startSiteM.y) : Vector3.zero;
+        public Vector3 StartSite { get { if (!settings || !settings.startSiteOn) return Vector3.zero; var p = settings.StartPlaceM(Seed); return new Vector3(p.x, 0f, p.y); } }
         public void SetFogStep(int k)
         {
             if (DayFog) { fogStep = k % 2; ApplyDayFog(); return; }
@@ -239,11 +240,15 @@ namespace GE.Survival.Terrain
 
         public const float EdgeM = 5000f;
         public int EdgeStops { get; private set; }
+        // LAND-12K-1: the 12 km land is round about its own middle, not about home. Off: home and EdgeM, as before
+        public Vector2 LandMiddle => Land12kOn && Gen != null && Gen.Valley != null ? new Vector2(0.5f * Land12k.WorldM, 0.5f * Land12k.WorldM) - Gen.Valley.SpawnM : Vector2.zero;
+        public float LandEdgeM => Land12kOn ? Land12k.EdgeM : EdgeM;
+        public bool InsideEdge(Vector3 p) { var m = LandMiddle; float ex = p.x - m.x, ez = p.z - m.y, e = LandEdgeM; return ex * ex + ez * ez <= e * e; }
         void KeepInside()
         {
-            var p = Player.transform.position; float r = Mathf.Sqrt(p.x * p.x + p.z * p.z); if (r <= EdgeM) return;
-            float k = EdgeM / r - 1f; var c = Player.Controller;
-            if (c && c.enabled) c.Move(new Vector3(p.x * k, 0f, p.z * k)); else Player.transform.position = new Vector3(p.x * (1f + k), p.y, p.z * (1f + k));
+            var mid = LandMiddle; var p = Player.transform.position; float ex = p.x - mid.x, ez = p.z - mid.y, r = Mathf.Sqrt(ex * ex + ez * ez), edge = LandEdgeM; if (r <= edge) return;
+            float k = edge / r - 1f; var c = Player.Controller;
+            if (c && c.enabled) c.Move(new Vector3(ex * k, 0f, ez * k)); else Player.transform.position = new Vector3(p.x + ex * k, p.y, p.z + ez * k);
             EdgeStops++;
         }
 
