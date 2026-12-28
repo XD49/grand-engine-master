@@ -117,7 +117,7 @@ namespace GE.Survival.Fire.Tests
         {
             WoodFire Make(bool full)
             {
-                var f = Lays(); f.NoFastPath = full; f.Roofs.Add(new Bounds(new Vector3(6f, 1f, 0f), new Vector3(1.2f, 2f, 1.2f)));
+                var f = Lays(); f.NoFastPath = full; f.Set.coldWoodSleeps = false; /* the fast path alone; sleeping wood has its own tests */ f.Roofs.Add(new Bounds(new Vector3(6f, 1f, 0f), new Vector3(1.2f, 2f, 1.2f)));
                 var rng = new System.Random(11); for (int k = 0; k < 40; k++) Lay(f, "log", 11f, 0.45f, new Vector3(-6f + (float)rng.NextDouble() * 20f, 0.06f, -4f + (float)rng.NextDouble() * 16f), k * 37f, 0.05f + 0.4f * (float)rng.NextDouble());
                 return f;
             }
@@ -151,7 +151,7 @@ namespace GE.Survival.Fire.Tests
         {
             WoodFire Make(bool near)
             {
-                var f = Lays(); f.Set.windNearHeat = near; f.Snow = new Lee(); var rng = new System.Random(5);
+                var f = Lays(); f.Set.coldWoodSleeps = false; f.Set.windNearHeat = near; f.Snow = new Lee(); var rng = new System.Random(5);
                 for (int k = 0; k < 300; k++) Lay(f, k % 2 == 0 ? "stick" : "twig", k % 2 == 0 ? 3f : 1f, 0.5f, new Vector3(-20f + (float)rng.NextDouble() * 60f, 0.03f, -20f + (float)rng.NextDouble() * 60f), k * 31f);
                 return f;
             }
@@ -188,6 +188,72 @@ namespace GE.Survival.Fire.Tests
         public void PieceSetIsTheList()
         {
             var f = Lays(); var gone = f.Pieces[3]; f.Pieces.RemoveAt(3); var s = f.PieceSet(); Assert.AreEqual(f.Pieces.Count, s.Count); foreach (var p in f.Pieces) Assert.IsTrue(s.Contains(p)); Assert.IsFalse(s.Contains(gone));
+        }
+
+        // ---------------- LAG-MEND-A: cold wood with no heat in reach sleeps ----------------
+        // the same fires, the same cold wood round them, some of it laid onto the fire as it burns: every part in the same state at every step
+        [Timeout(900000), TestCase(2f), TestCase(6f), TestCase(12f)]
+        public void SleepingWoodSameAsAwake(float windMs)
+        {
+            WoodFire Make(bool sleep)
+            {
+                var f = Lays(); f.Set.coldWoodSleeps = sleep; f.Snow = new Lee(); var rng = new System.Random(5);
+                for (int k = 0; k < 300; k++) Lay(f, k % 2 == 0 ? "stick" : "twig", k % 2 == 0 ? 3f : 1f, 0.5f, new Vector3(-20f + (float)rng.NextDouble() * 60f, 0.03f, -20f + (float)rng.NextDouble() * 60f), k * 31f);
+                return f;
+            }
+            var a = Make(false); var b = Make(true); int lit = 0, asleepMax = 0; float dSnow = 0f, dHeat = 0f;
+            for (int step = 0; step < 3000; step++)
+            {
+                float t = step * Dt; ((Lee)a.Snow).T = ((Lee)b.Snow).T = t; float fall = step % 1000 < 500 ? 4f : 0f; var to = new Vector2(Mathf.Cos(t * 0.02f), Mathf.Sin(t * 0.02f));
+                if (step % 100 == 50) { int k = a.Pieces.Count - 1 - step / 100; foreach (var f in new[] { a, b }) { var p = f.Pieces[k]; var d = new Vector3(6f + (step % 300) * 0.002f, 0.5f, 0f) - p.Mid; p.A += d; p.B += d; } }
+                a.Step(Dt, to, windMs, fall); b.Step(Dt, to, windMs, fall); Assert.AreEqual(a.Pieces.Count, b.Pieces.Count, $"pieces at step {step}"); asleepMax = Mathf.Max(asleepMax, b.Sleepers);
+                for (int k = 0; k < a.Pieces.Count; k++) for (int i = 0; i < a.Pieces[k].S.Length; i++)
+                {
+                    var x = a.Pieces[k].S[i]; var y = b.Pieces[k].S[i]; if (x.S == SegState.Burning) lit++;
+                    dHeat = Mathf.Max(dHeat, Mathf.Abs(x.Heat - y.Heat)); if (!b.Pieces[k].Resting) dSnow = Mathf.Max(dSnow, Mathf.Abs(x.SnowKg - y.SnowKg));
+                    if (x.S != y.S || Mathf.Abs(x.Heat - y.Heat) > 1e-3f || Mathf.Abs(x.Kg - y.Kg) > 1e-5f || Mathf.Abs(x.Q - y.Q) > 1e-3f) Assert.Fail($"{a.Pieces[k].Kind} {k}/{i} step {step}: awake {x.S} heat {x.Heat} kg {x.Kg} Q {x.Q} / sleeping {y.S} heat {y.Heat} kg {y.Kg} Q {y.Q}");
+                }
+            }
+            Assert.Greater(lit, 1000); Assert.Greater(asleepMax, 200, "the switch must really put wood to sleep");
+            Debug.Log($"SLEEP {windMs} m/s: {a.Pieces.Count} pieces left in both, up to {asleepMax} asleep, {lit} burning parts over the steps, all in the same state; heat apart at most {dHeat:0.0000000}, snow on woken wood {dSnow:0.0000000} kg");
+        }
+        // worst case 1: a cold stick, long asleep, laid against a burning fire (and a fire lit beside a sleeping stick) catches no later
+        [TestCase(false), TestCase(true)]
+        public void ASleepingStickOnAFireCatchesNoLater(bool fireComes)
+        {
+            int Caught(bool sleep)
+            {
+                var f = new WoodFire(new WoodFireSettings { coldWoodSleeps = sleep }) { Snow = new Lee() };
+                for (int k = 0; k < 6; k++) Lay(f, "log", 11f, 0.45f, new Vector3(k % 3 * 0.12f, 0.055f + k / 3 * 0.11f, 0f), 0f);
+                var stick = f.Make("stick", 0.1f, new Vector3(30f, 0.02f, 0f), new Vector3(30f, 0.02f, 0.6f)); f.Pieces.Add(stick);
+                if (!fireComes) for (int k = 0; k < 6; k++) Burn(f.Pieces[k], 0, 9);
+                Step(f, 200, 3f); Assert.AreEqual(sleep, stick.Resting, "asleep before the test");
+                if (fireComes) for (int k = 0; k < 6; k++) { var p = f.Pieces[k]; p.A += new Vector3(30f, 0f, 0.3f); p.B += new Vector3(30f, 0f, 0.3f); Burn(p, 0, 9); }
+                else { stick.A = new Vector3(0.12f, 0.24f, -0.3f); stick.B = new Vector3(0.12f, 0.24f, 0.3f); }
+                for (int s = 1; s < 1200; s++) { Step(f, 1, 3f); if (stick.AnyBurning) return s; }
+                return -1;
+            }
+            int off = Caught(false), on = Caught(true); Debug.Log($"SLEEP CATCH, {(fireComes ? "a fire lit beside it" : "laid on a fire")}: caught after {off * Dt:0.0} s awake, {on * Dt:0.0} s from sleep");
+            Assert.Greater(off, 0); Assert.AreEqual(off, on);
+        }
+        // worst case 2: wood lying in falling snow, the snow rising round it: as much on it as before, in small even shares, never all at once
+        sealed class Rising : IWoodSnow { public float Top; public float SurfaceAt(Vector2 p) => Top; public float Melt(Vector2 p, float r, float m) => 0f; public float ShelterAt(Vector2 p) => 0f; }
+        [TestCase(0f), TestCase(0.04f)]
+        public void SleepingWoodGathersItsSnow(float riseM)
+        {
+            var got = new float[2, 40]; float maxAdd = 0f, end = 0f, maxCover = 0f; int most = 0; var f = new WoodFire[2];
+            for (int w = 0; w < 2; w++) { f[w] = new WoodFire(new WoodFireSettings { coldWoodSleeps = w == 1 }) { Snow = new Rising() }; for (int k = 0; k < 40; k++) Lay(f[w], "stick", 4f, 0.7f, new Vector3(k * 2f, 0.02f, 0f), k * 20f); }
+            const int N = 3000; float worst = 0f;
+            for (int step = 0; step < N; step++)
+            {
+                int turned = 0;
+                for (int w = 0; w < 2; w++) { ((Rising)f[w].Snow).Top = riseM * step / N; f[w].Step(Dt, new Vector2(1f, 0f), 2f, 6f); for (int k = 0; k < 40; k++) { float kg = f[w].Pieces[k].SnowKg; if (w == 1) { maxAdd = Mathf.Max(maxAdd, kg - got[1, k]); if (kg != got[1, k]) turned++; } got[w, k] = kg; } }
+                if (step > 20) most = Mathf.Max(most, turned);
+                for (int k = 0; k < 40; k++) { worst = Mathf.Max(worst, Mathf.Abs(got[0, k] - got[1, k])); maxCover = Mathf.Max(maxCover, Mathf.Abs(f[0].Pieces[k].S[0].Cover - f[1].Pieces[k].S[0].Cover)); }
+            }
+            for (int k = 0; k < 40; k++) end = Mathf.Max(end, Mathf.Abs(got[0, k] - got[1, k]));
+            Debug.Log($"SLEEP SNOW, snow rising {riseM * 100f:0} cm: {got[0, 0]:0.0000} kg awake, {got[1, 0]:0.0000} kg asleep on a stick after {N * Dt:0} s; apart at most {worst:0.00000} kg on the way, {end:0.00000} at the end; one share {maxAdd:0.00000} kg; {most} of 40 pieces at most in one step; cover apart at most {maxCover:0.000}");
+            Assert.Greater(f[1].Sleepers, 35); Assert.Less(worst, 0.02f * got[0, 0] + 1e-4f); Assert.LessOrEqual(most, 6);
         }
     }
 }
