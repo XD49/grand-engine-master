@@ -25,7 +25,7 @@ Taken from the layout you played and locked (seed 1).
 | Long-burning fires | All 9. Hull fire 9 game hours untended. Site fires end 6 to 11 hours after the start, spread evenly (02:00 to 07:00) | Same hours; which fire gets which by the seed (as today) |
 | Where he wakes | Inside the nose hull, 1.3 m from the hull fire, shelter 0.93 | Inside one walk-in hull, 1.2 to 1.5 m from its fire, shelter 0.9 or more |
 | Heat where he wakes | Feels-like +5 to +15 through a fed night | Must stay above 0 at his place while the hull fire flames |
-| Nearest site fire to his place | 4 m (F7), next 14 m (F6) | One at 4 to 6 m, one at 12 to 16 m |
+| Nearest site fire to his place | 4 m (F7), next 14 m (F6) | One at 4 to 6 m, one at 12 to 16 m, **counted from the wake hull's open edge** (the new hulls are bigger; counted from his place, 4 m could fall inside the hull) |
 | Middle ring of fires | 44, 48, 60, 64, 66 m from his place | 3 to 5 fires at 40 to 70 m |
 | Far fire | 127 m (F8), 63 m from any other fire | 0 or 1 fire at 100 to 130 m |
 | Fire to its nearest other fire | 5 to 41 m (the far one 63 m) | 5 to 45 m; never under 4 m (the pile rule already keeps 4 m) |
@@ -36,7 +36,8 @@ Taken from the layout you played and locked (seed 1).
 | Trees for wood | 12 dead trees 8 to 40 m from his place; 3 within 15 m; nearest 12 m | Same sheet rows (zone.start.trees_*); no change |
 | Lying sticks and logs | 8, at 4 to 15 m | Same sheet rows (zone.start.lying_*); no change |
 | Places to search | 8 within 40 m (24 to 37 m), each beside a wreck part, under open sky | 6 to 10 within 40 m, none nearer than 20 m, each beside a piece |
-| Walk-in hulls | 3 (mid 15.7 m, nose 11.1 m, tail 11.4 m long) | 3 (Art's three pieces at 1.3) |
+| Walk-in hulls | 3 (mid 15.7 m, nose 11.1 m, tail 11.4 m long) | 3, Art's new pieces: nose 16.0 m, mid 20.3 m (15.0 m wide with its wing), tail 14.2 m |
+| Step into a hull | Old model: floor up to 65 cm over the ground in places | 30 cm or less at every way in (the body steps 30 cm). The start check tests each way in, on every seed |
 | Patrol route | 4 points, 30 to 40 m from his place | Same sheet rows (patrol.route_*); each point on open ground |
 | Where machines appear | 61 to 80 m from him, out of his sight (sheet: 60 to 120 m) | Same rule; no change |
 | The wake hull's opening | Open over 185 degrees from his place, 9.7 m across at 3 m. Machines get in, but over ground their map calls closed | Every fire and the hull's opening reachable ON their map by a lane 3 m wide or more (their map has 1 m cells, so a lane is 1, 3 or 5 m) |
@@ -54,6 +55,7 @@ The seed turns the crash. Today that also turns the cold walk against the wind. 
 - So the walk from the start fire to the nearest long fire has the same wind side on every seed.
 - The seed still turns everything else: which pieces, their order, the far fires, the finds.
 - One number is pinned in the sheet: the bearing of the slide line from the wind, with a small seed swing (stand-in: 15 degrees either way).
+- **Each hull's open side is turned away from where its bank grows.** Art's pieces push their closed side into the bank; the drift then piles on the wind side. The rule keeps both off the ways in.
 
 **Seed 1 today, read at the start (28 Dec):**
 
@@ -69,7 +71,13 @@ So the night you locked has **the wind across the hull's opening and every cold 
 
 **Seeds 2 and 3 are the other way round today.** The crash is turned by the seed and the wind is not. There the wind blows toward 180 degrees; F7 lies 0 to 2 degrees off downwind and F6 about 40. He walks out to the near fires with the wind at his back and comes home into it. The opening is 75 degrees off on seed 2 and 20 on seed 3 (the wind blows nearly out of it). So the wind side you played is seed 1's alone until the rule is built.
 
-Three cautions. The valley's own log line names a second wind number (258 degrees on seed 1); the numbers above are the snow's wind, and I have not read which one the cold uses. The opening's middle is a rough read (it is 185 degrees wide). And this is the wind at the start; if a weather front turns the wind in the night, the walk's wind side turns with it. I have not read whether it does.
+**The cold uses 170 degrees (seed 1).** Read in the code, 28 Dec. The cold, the wind shelter, the snow and the flames all read one number, the snow's wind. The start sets it from the land: the wind blows from the land side of the camp. The other number in the logs (258 on seed 1) is the land's own regional wind. It only makes the wind stronger or weaker by place; nothing that chills him reads its direction.
+
+Nothing turns the wind during the night. Only a debug key or a loaded save changes it. So the wind side of a walk holds from dusk to dawn.
+
+**Seed 1 is the reference** (the Lead, 28 Dec): outward into the wind, home with it at your back. The rule must make every seed match that.
+
+One caution. The opening's middle is a rough read (it is 185 degrees wide).
 
 ## A4. How it would be made
 
@@ -80,7 +88,7 @@ Three cautions. The valley's own log line names a second wind number (258 degree
 The order, in one pass:
 
 1. The land, with every landmark's stamps already in it.
-2. The crash cuts it: a gouge along the slide line, banks at its sides and nose, burnt ground as a tint.
+2. The crash cuts it: a gouge along the slide line, banks at its sides and nose, burnt ground as a tint. Each gouge is as wide as its piece's dug-in edge (Art marks it on every piece): about 3 m for the nose and tail, 18 m for the mid body, which slid sideways.
 3. The pieces settle on the cut land and tilt with it.
 4. Snow drifts against the pieces.
 5. Wood and loot are laid on what is there.
@@ -127,7 +135,7 @@ Two checks stay locked in the start line: the banks still shelter the start fire
 | Crash: every other step of mine together | 0.4 s | 0.6 s | 0.5 s |
 
 - The land and the biome map together are longer than the first-start black. Some of that work must run off the main thread or before the black is counted; I did not read which. Read them as each step's own time, not as a sum.
-- **The snow plugs are the slow crash step, and they change most with the seed** (4 to 8 s). A stamp rule in the land would do that job in the height field, so this is the number it should take away.
+- **The snow plugs are the slow crash step, and they change most with the seed** (4 to 8 s). **This is a gain of the rebuild:** real ground replaces the plugs, so 4 to 8 s of the black start should go. They are not touched on the old model.
 - Steps spread over many frames (wood laid, trees, finds) are not in the table.
 - The land code is Coder 4's. It needs the Lead's grant, about 60 lines in two files.
 
