@@ -74,7 +74,7 @@ PROJ="$GW/GrandEngine"
 SWMD="$GW/reports/gate/SWITCHES.md"; SWCS="$GW/GrandEngine/Assets/_Survival/CrashWatch/CrashWatchSheet.cs"
 if [ -f "$SWMD" ]; then
   A="$(tr -d '\r' < "$SWMD" | grep -o 'Its name in the file:\*\* `[^`]*`' | sed 's/.*`\(.*\)`/\1/' | sort -u)"
-  B="$(tr -d '\r' < "$SWCS" | grep -o 'Sw<[^>]*>("[^"]*"' | sed 's/.*("\(.*\)"/\1/' | sort -u)"
+  B="$(tr -d '\r' < "$SWCS" | grep -o 'Sw\(<[^>]*>\|Static\)("[^"]*"' | sed 's/.*("\(.*\)"/\1/' | sort -u)"
   if [ "$A" = "$B" ]; then say "GREEN switches-list (0 s): SWITCHES.md and the game name the same $(echo "$B" | grep -c .) switches"
   else say "RED   switches-list (0 s): SWITCHES.md and the game's list differ: only on the page: $(comm -23 <(echo "$A") <(echo "$B") | tr '\n' ' ')only in the game: $(comm -13 <(echo "$A") <(echo "$B") | tr '\n' ' ')"; RED=1; fi
 fi

@@ -259,6 +259,7 @@ namespace GE.Survival.CrashWatch
         static IEnumerable<object> Live(Type t)
         {
             var one = FindAnyObjectByType<OneRig>();
+            if (t == typeof(StaticSwitch)) { yield return StaticSwitch.One; yield break; } // a switch on a static (no object in the scene to find)
             if (t == typeof(DayClockSettings)) { if (one) { if (one.DaySettings) yield return one.DaySettings.clock; if (one.Clock != null && (!one.DaySettings || one.Clock.S != one.DaySettings.clock)) yield return one.Clock.S; } }
             else if (t == typeof(CrashWatchRig)) { if (CrashWatchRig.I) yield return CrashWatchRig.I; }
             else if (t == typeof(CrashWatchSettings)) { if (CrashWatchRig.I) yield return CrashWatchRig.I.S; }
@@ -348,9 +349,12 @@ namespace GE.Survival.CrashWatch
         // and the start goes on. No file: every switch at its default. The list below is the only list (reports/gate/SWITCHES.md must name the same).
         public const string MineFile = "my-switches.csv";
         static readonly List<Home> switches = new List<Home>();
+        sealed class StaticSwitch { public static readonly StaticSwitch One = new StaticSwitch(); }
+        static void SwStatic(string name, Func<bool> get, Action<bool> set) => Sw<StaticSwitch>(name, _ => get(), (_, v) => set(v));
         static void Sw<T>(string name, Func<T, bool> get, Action<T, bool> set) => switches.Add(new Home { Name = name, On = typeof(T), Get = o => get((T)o) ? 1f : 0f, Set = (o, v) => set((T)o, v > 0.5f) });
         static void MySwitches()
         {
+            SwStatic("cam.tight", () => GE.Survival.Core.FollowCamera.TightOn, v => GE.Survival.Core.FollowCamera.TightOn = v); // CAM-TIGHT-1, off: his camera as before it
             Sw<WoodFireSettings>("fire.cold_wood_sleeps", s => s.coldWoodSleeps, (s, v) => s.coldWoodSleeps = v); // LAG-MEND-A, on by the home Lead's ruling of 29 Dec
         }
         public static IEnumerable<string> Switches { get { foreach (var h in switches) yield return h.Name; } }

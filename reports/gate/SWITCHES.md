@@ -14,7 +14,15 @@
 
 ## The switches
 
-(The first comes with the next merge. Each merge that adds a switch adds it here in the same change. The gate goes red when this list and the game's own list of switches differ.)
+(Each merge that adds a switch adds it here in the same change. The gate goes red when this list and the game's own list of switches differ.)
+
+### Tight camera
+
+- **Its name in the file:** `cam.tight`
+- **What it does:** his camera in tight places (the hull, a hut, under any roof). It stays inside the room instead of going out through a gap in the wall. A low roof presses it down. It keeps the top of his head in the picture. It does not feel his own body's keep-out shape as a wall. It takes the other shoulder when a strut is in the way, but not while you are turning. Out in the open nothing changes.
+- **Default: OFF.** Off is his camera exactly as it was before this change, everywhere.
+- **To turn it on:** write `cam.tight,1`
+- **To turn it off again:** delete the row, or write `cam.tight,0`
 
 ### Cold wood sleeps
 
