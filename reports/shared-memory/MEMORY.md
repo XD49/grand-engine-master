@@ -203,3 +203,4 @@
 - [Wood is physical, no snap](wood-is-physical-no-snap.md) — 28 Dec: he likes wood rolling; never add placing/snapping rules to wood without his order
 - [Liked is locked](liked-is-locked.md) — 28 Dec: 'not acceptable.. you change what I like already'; played-and-liked behaviour never changes without his words
 - [One solid shape](one-solid-shape.md) — 28 Dec DECIDED: one solid per wreck piece from the drawn model, all systems read it; fixed spawn order; start check
+- [Hauling is one system](hauling-one-system.md) — 28 Dec DECIDED: bodies can be hauled home for a special gain; drag, wood, bodies, later sledge = one system
