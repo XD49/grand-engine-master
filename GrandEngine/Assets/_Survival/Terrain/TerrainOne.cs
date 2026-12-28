@@ -139,10 +139,10 @@ namespace GE.Survival.Terrain
         public void Rebuild(bool toStart) => Rebuild(toStart, false);
         // LAND-KEEP-1: everything the kept parts are made from
         string KeepKey() => Key() + "|" + bornSnowM + "|" + ValleyMap.SpruceIslands + ValleyMap.NoHangCut + ValleyMap.NoCrossCut + FarLand.FarSnow + "|" + JsonUtility.ToJson(settings) + "|" + JsonUtility.ToJson(judge);
-        // keep: a scene's first land only (Awake): the keys that make the land again (End, F6, Home) and live shaping make it as before
-        void Rebuild(bool toStart, bool keep)
+        // keepLand: a scene's first land only (Awake): the keys that make the land again (End, F6, Home) and live shaping make it as before
+        void Rebuild(bool toStart, bool keepLand)
         {
-            keep &= settings.streamWindow && settings.shape.form == LandShape.Valley; bool have = keep && LandKeep.Open(KeepKey());
+            keepLand &= settings.streamWindow && settings.shape.form == LandShape.Valley; bool have = keepLand && LandKeep.Open(KeepKey());
             Ready = false;
             var keep = Player.transform.position;
             if (worldRoot) Destroy(worldRoot.gameObject);
@@ -163,7 +163,7 @@ namespace GE.Survival.Terrain
                 float pm = Window.Page * settings.cellSize; int si = Mathf.RoundToInt(StartSite.x / pm), sj = Mathf.RoundToInt(StartSite.z / pm);
                 if (si != 0 || sj != 0) Window.Shift(si * Window.Page, sj * Window.Page);
             }
-            if (keep && !have) { LandKeep.Valley = Gen.Valley; LandKeep.Ground = Window.CopyBase(); }
+            if (keepLand && !have) { LandKeep.Valley = Gen.Valley; LandKeep.Ground = Window.CopyBase(); }
             GenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
 
             var at = toStart ? StartSite : keep; at.y = Ground.SurfaceHeight(at.x, at.z);
@@ -173,12 +173,12 @@ namespace GE.Survival.Terrain
             Chunks.Build(Ground, settings.chunkSize, judge, body.groundMaterial);
             RingMs = (Time.realtimeSinceStartup - t0) * 1000f;
             Far = new GameObject("Far land").AddComponent<FarLand>(); Far.transform.SetParent(worldRoot, false);
-            Far.Build(Gen, settings.patchSize, settings.farRadius, judge, body.groundMaterial, Chunks, have ? LandKeep.Far : null, keep && !have);
+            Far.Build(Gen, settings.patchSize, settings.farRadius, judge, body.groundMaterial, Chunks, have ? LandKeep.Far : null, keepLand && !have);
             GE.Survival.Core.ViewOptions.FarClipMinM = Gen.Valley != null ? settings.farRadius + 10f : 0f; // BIOME-1: the walls read through the haze
             var sk = new GameObject("Ring skirts").AddComponent<Skirts>(); sk.transform.SetParent(worldRoot, false); sk.Build(Chunks, judge, body.groundMaterial);
             if (Window == null) EdgeWalls();
             WaterBodies = have ? WaterSurfaces.Put(LandKeep.Water, worldRoot) : Gen.Valley != null ? WaterSurfaces.Build(Gen.Valley, worldRoot) : 0;
-            if (keep && !have) LandKeep.Water = WaterSurfaces.Sheets(worldRoot);
+            if (keepLand && !have) LandKeep.Water = WaterSurfaces.Sheets(worldRoot);
             Player.Ground = Ground;
             Ice = Gen.Valley != null ? ThinIce.Make(worldRoot, Player, Ground) : null; // ICE-CRACK-1
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
@@ -188,7 +188,7 @@ namespace GE.Survival.Terrain
             builtKey = Key(); pendingKey = null; Builds++; Ready = true;
             if (Gen.Valley != null) Debug.Log("BIOME " + Gen.Valley.Describe());
             Debug.Log($"TERRAIN seed {Seed}: {Ground.Nx}x{Ground.Nz} points ({settings.patchSize:0} m at {settings.cellSize} m) generated in {GenerateMs:0} ms; " +
-                      $"ring {Chunks.Shown} of {Chunks.ChunksX * Chunks.ChunksZ} chunks drawn in {RingMs:0} ms; far land {Far.Tiles} tiles in {Far.BuildMs:0} ms; the land is {(keep ? LandKeep.LastSaid : "made, not kept")}");
+                      $"ring {Chunks.Shown} of {Chunks.ChunksX * Chunks.ChunksZ} chunks drawn in {RingMs:0} ms; far land {Far.Tiles} tiles in {Far.BuildMs:0} ms; the land is {(keepLand ? LandKeep.LastSaid : "made, not kept")}");
         }
 
         void EdgeWalls()

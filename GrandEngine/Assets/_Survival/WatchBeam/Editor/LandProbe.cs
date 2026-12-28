@@ -82,6 +82,7 @@ namespace GE.Survival.WatchBeam.EditorTools
             Check(s.Far == load0.Far && s.Water == load0.Water, $"load {loads}: the far land's vertices and the water sheets are the same");
         }
 
+        static IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
         static IEnumerator Wait(float s) { float u = Time.realtimeSinceStartup + s; while (Time.realtimeSinceStartup < u) yield return null; }
         static int Burning(WoodFire w, Vector3 at, float r) { int c = 0; foreach (var p in w.Pieces) if ((p.Mid - at).magnitude <= r) foreach (var g in p.S) if (g.S == SegState.Burning) { c++; break; } return c; }
         static float SurfAt(TerrainOne t, Vector3 p) => t.Ground.SurfaceHeight(p.x, p.z);
@@ -118,7 +119,7 @@ namespace GE.Survival.WatchBeam.EditorTools
                 var stem = fire.W.Pieces.Where(p => (p.Mid - tree).magnitude < 12f).OrderByDescending(p => p.Id).FirstOrDefault(); if (stem != null) fire.W.Light(stem, stem.A, false); yield return Wait(12f);
                 Say($"  his mess {round}: walked {(me - t.Player.transform.position).magnitude:0.0} m away since; trodden points {(prints ? prints.PressedPoints : -1)}; the hole {(holeWas - SurfAt(t, hole)) * 100f:0} cm deep; tree felled {near.Falling || !axe.Trees.Contains(near)} after {hits} blows; burning within 6 m of it {Burning(fire.W, tree, 6f)}");
                 Check(holeWas - SurfAt(t, hole) > 0.15f, "  the hole is a hole"); Check(!axe.Trees.Contains(near), "  the tree is down"); Check(Burning(fire.W, tree, 6f) > treesWas, "  its wood burns"); messed = true;
-                GateInput.Hold(Key.LeftAlt, true); yield return GateInput.Frames(3); GateInput.Hold(Key.R, true); yield return GateInput.Frames(3); GateInput.Hold(Key.R, false); GateInput.Hold(Key.LeftAlt, false); yield return GateInput.Frames(3); GateInput.End();
+                GateInput.Hold(Key.LeftAlt, true); yield return Frames(3); GateInput.Hold(Key.R, true); yield return Frames(3); GateInput.Hold(Key.R, false); GateInput.Hold(Key.LeftAlt, false); yield return Frames(3); GateInput.End();
             }
             Check(loads == 4 && CrashWatchRestart.Count == 3, $"loads {loads}, restarts {CrashWatchRestart.Count}"); Check(off || LandKeep.Reused == 3, $"the land was kept {LandKeep.Reused} times");
             Done(bad == 0 ? 0 : 1);
