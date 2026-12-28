@@ -1,0 +1,9 @@
+TRUNK GATE 3ef998a2c (Art's corrected Nose, Mid, Tail (main 594c98867 + f8199b729) re-import), 2026-12-29 04:29, Unity 6000.6.10f1
+GREEN fresh-checkout (98 s): 3ef998a2c checked out alone, nothing but git's files and Unity's Library cache
+GREEN compile (122 s)
+GREEN seed1-start (97 s)
+GREEN plain-start-walk (67 s)
+GREEN warmth-rays (88 s)
+GREEN player-rig (17 s)
+all steps: 391 s; logs in reports/gate/logs/3ef998a2c/
+GATE GREEN

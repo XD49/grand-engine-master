@@ -1,0 +1,9 @@
+TRUNK GATE 7cd0096b4 (scratch (local only, never pushed): planted compile error), 2026-12-29 04:45, Unity 6000.6.10f1
+GREEN fresh-checkout (8 s): 7cd0096b4 checked out alone, nothing but git's files and Unity's Library cache
+RED   compile (55 s): compile error: _Survival\Swarm\GateRedScratch.cs(1,99): error CS0029: Cannot implicitly convert type 'string' to 'int'
+RED   seed1-start (0 s): not run, the compile step is red
+RED   plain-start-walk (0 s): not run, the compile step is red
+RED   warmth-rays (0 s): not run, the compile step is red
+RED   player-rig (0 s): not run, the compile step is red
+all steps: 55 s; logs in reports/gate/logs/7cd0096b4/
+GATE RED
