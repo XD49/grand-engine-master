@@ -83,11 +83,33 @@ def machine(at, turn):
         if o.name.startswith("Ring") and "Mount" not in o.name: o.hide_render = True          # its saw ring lies flat; the thin halo below stands in for the faith ring
     c = T_ @ Vector((0, .30, 1.66)); bpy.ops.mesh.primitive_torus_add(major_radius=.58, minor_radius=.012, major_segments=40, minor_segments=6, location=c, rotation=(math.pi/2, 0, turn)); h = bpy.context.object; h.data.materials.append(em); OBJ.append(h)
     d = T_.to_3x3() @ Vector((0, 1, 0)); g = glow("ring", c+d*.02, ma, 2.1, 2.1, .30, up=False); g.rotation_euler = (0, 0, turn); lamp(c+d*.12, ma, 26, .5); lamp(T_ @ Vector((-.08, -.5, 1.5)), ma, 2.5, .05)
+def white(t, c):
+    """snow lies on what looks up"""
+    N, K = t.nodes.new, t.links.new; g = N("ShaderNodeNewGeometry"); z = N("ShaderNodeSeparateXYZ"); K(g.outputs["Normal"], z.inputs[0]); o = N("ShaderNodeTexCoord"); n = N("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 5; n.inputs["Detail"].default_value = 6; K(o.outputs["Object"], n.inputs["Vector"]); a = N("ShaderNodeMath"); a.operation = "MULTIPLY_ADD"; a.inputs[1].default_value = .7; K(n.outputs[0], a.inputs[0]); K(z.outputs[2], a.inputs[2]); e = N("ShaderNodeMapRange"); e.inputs[1].default_value, e.inputs[2].default_value = .92, 1.04; K(a.outputs[0], e.inputs[0]); m = N("ShaderNodeMix"); m.data_type = "RGBA"; K(e.outputs[0], m.inputs[0]); K(c, m.inputs[6]); m.inputs[7].default_value = (.50, .53, .58, 1); return m.outputs[2]
+def plain(t, c, k=2.6):
+    """ordinary nature: the picture without its colour"""
+    h = t.nodes.new("ShaderNodeHueSaturation"); h.inputs["Saturation"].default_value = .12; h.inputs["Value"].default_value = k; t.links.new(c, h.inputs["Color"]); return white(t, h.outputs[0])
+def vein(t, c):
+    """the ore itself: slanting seams of grains through the rock and thin threads off them, in the mineral's own colour, darker and lighter grain by grain. No light of its own"""
+    c = plain(t, c); N, K = t.nodes.new, t.links.new; o = N("ShaderNodeTexCoord"); s = N("ShaderNodeSeparateXYZ"); K(o.outputs["Object"], s.inputs[0])
+    def M(op, *a):
+        n = N("ShaderNodeMath"); n.operation = op
+        for k, v in enumerate(a): K(v, n.inputs[k]) if hasattr(v, "node") else setattr(n.inputs[k], "default_value", v)
+        return n.outputs[0]
+    def noise(q, d=5): n = N("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = q; n.inputs["Detail"].default_value = d; K(o.outputs["Object"], n.inputs["Vector"]); return n.outputs[0]
+    x, y, z = s.outputs[:3]; wob = M("MULTIPLY", M("SUBTRACT", noise(3.2), .5), .42); q = M("ADD", M("ADD", M("MULTIPLY_ADD", x, .8, z), M("MULTIPLY", y, .4)), wob); d = M("ABSOLUTE", M("SUBTRACT", M("FRACT", M("MULTIPLY_ADD", q, 2.9, .25)), .5)); grain = M("MULTIPLY", M("SUBTRACT", noise(26., 2), .5), .34); th = M("ADD", M("MULTIPLY_ADD", noise(2.3), .62, -.20), grain); seam = M("LESS_THAN", d, th); thr = M("LESS_THAN", M("ABSOLUTE", M("SUBTRACT", noise(3.4, 3), .5)), .007); f = M("MAXIMUM", seam, thr)
+    v = N("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 42; K(o.outputs["Object"], v.inputs["Vector"]); w = N("ShaderNodeSeparateColor"); K(v.outputs["Color"], w.inputs[0]); sc_ = N("ShaderNodeVectorMath"); sc_.operation = "SCALE"; sc_.inputs[0].default_value = LIN(lo); K(M("MULTIPLY_ADD", w.outputs[0], 1.5, .22), sc_.inputs["Scale"]); m = N("ShaderNodeMix"); m.data_type = "RGBA"; K(M("MULTIPLY", f, .94), m.inputs[0]); K(c, m.inputs[6]); K(sc_.outputs[0], m.inputs[7]); return m.outputs[2]
+PK = AS+"/Props/Pickups/"
+def nature():
+    """ordinary rock and dead trees in grey, and one rock with ore in it"""
+    ra, rb, tr = (PK+p for p in ("OreRock/d0_256_A/OreRockA_d0", "OreRock/d0_256_B/OreRockB_d0", "DeadTree/d0_256/DeadTreeA_d0"))
+    bring(rb+"_256.fbx", rb+"_atlas_256.png", (8.5, -5.0, -.30), .3, size=1.25, how=vein, rough=.6); bring(ra+"_256.fbx", ra+"_atlas_256.png", (9.55, -5.6, -.45), 1.1, size=.8, how=plain); bring(ra+"_256.fbx", ra+"_atlas_256.png", (7.35, -4.6, -.38), 2.6, size=.7, how=plain)
+    for p, a, q in (((9.6, -2.6, -.1), .4, 1.2), ((8.1, -2.2, -.1), 2.2, .95)): bring(tr+"_256.fbx", tr+"_atlas_256.png", p, a, size=q, how=lambda t, c: plain(t, c, .8))
 def dusk():
     air("night"); fl.energy = 0; bg.inputs[0].default_value = (.060, .072, .092, 1); bg2.inputs[0].default_value = (.085, .102, .128, 1); sl.energy = .05
     for k, e in FOG: k.inputs[1].default_value = -.016; e.inputs[0].default_value = (.085, .102, .128, 1)
 if "day" in JOBS:
-    i = put_nose(); f = (i["fire"][0]-i["cx"], i["fire"][1]); flames(*f); man(4.6, -5.0, -.6); look((8.6, -16.5, 2.2), (.4, 0, 1.9), 40); crate((-1.5, -5.6, -.05), .5, (.05, .03)); crate((-3.2, -5.1, -.10), -.35, (-.06, .10)); crate((-1.62, -5.5, .72), 1.2, size=.62); loot((1.6, -6.4, -.16), .5, False); air("day", f); shoot(f"{Q}_day")
+    i = put_nose(); f = (i["fire"][0]-i["cx"], i["fire"][1]); flames(*f); man(4.6, -5.0, -.6); look((8.6, -16.5, 2.2), (.4, 0, 1.9), 40); crate((-1.5, -5.6, -.05), .5, (.05, .03)); crate((-3.2, -5.1, -.10), -.35, (-.06, .10)); crate((-1.62, -5.5, .72), 1.2, size=.62); loot((1.6, -6.4, -.16), .5, False); nature(); air("day", f); shoot(f"{Q}_day"); look((7.6, -9.0, 1.5), (8.55, -5.0, .62), 26); shoot(f"{Q}_ore", 1600, 600)
 if "night" in JOBS:
     i = put_nose(); f = (i["fire"][0]-i["cx"], i["fire"][1]); flames(*f); look((6.0, -1.5, 1.8), (1.2, .7, 1.45), 78); c, _ = crate((.35, 1.35, DECK), .25, size=.85); hard(c); slab(DECK, .3, 1.2); blanket((.42, 1.15, DECK+.85), .35); loot((2.2, -.75, DECK), .9, True); air("night", f); shoot(f"{Q}_night")
 if "machine" in JOBS:
