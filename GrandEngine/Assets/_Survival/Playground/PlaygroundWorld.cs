@@ -48,6 +48,7 @@ namespace GE.Survival.Playground
             var lc = GetComponent<LoopCraft>(); if (lc) lc.settings = Copy;
             var lh = GetComponent<LoopHaul>(); if (lh) lh.settings = Copy;
             gameObject.AddComponent<HaulYard>(); // HAUL-WEIGHT-1
+            gameObject.AddComponent<CraftYard>(); // CRAFT-WEIGHT-1 (in batch only with GE_CRAFT=on)
         }
 
         bool Ready()

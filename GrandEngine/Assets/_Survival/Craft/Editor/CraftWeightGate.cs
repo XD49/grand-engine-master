@@ -68,8 +68,8 @@ namespace GE.Survival.Craft.EditorTools
             int hand = 0; foreach (var r in book.Recipes) if (r.Where == CraftWhere.Hand) hand++;
             Check(hand == 3 && book.Find("axe").Where == CraftWhere.Hand && book.Find("bench").Where == CraftWhere.Hand && book.Find("saw").Where == CraftWhere.Hand, $"by hand: the axe, the bench and the sawing place, nothing else ({hand} recipes)");
             var axe = book.Find("axe"); Check(!book.CanMake(axe, B, out why), $"the axe with nothing near is refused: '{why}'");
-            st.LayItem("stick", B + Vector3.right); st.Lay("rock", 2.5f, B + Vector3.forward);
-            Check(book.Make(axe, B, B, "hands", out said) && st.CountNear("stick", B, R) == 0 && Near(st.KgNear("rock", B, R), 0.5f), $"the axe from 1 stick + 2 kg of a 2.5 kg rock: '{said}'; the 0.5 kg off-cut lies there"); st.Bulk.RemoveAll(p => p.Id == "rock");
+            st.LayItem("stick", B + Vector3.right); st.LayItem("cobble", B + Vector3.forward); st.Lay("rock", 12f, B + Vector3.back);
+            Check(book.Make(axe, B, B, "hands", out said) && st.CountNear("stick", B, R) == 0 && st.CountNear("cobble", B, R) == 0 && Near(st.KgNear("rock", B, R), 12f), $"the axe from 1 stick + 1 hand rock: '{said}'; the 12 kg rock beside it is not touched"); st.Bulk.RemoveAll(p => p.Id == "rock");
 
             // ---- 2 the bench: refuses at 29 kg of logs, makes at 30
             var bench = book.Find("bench"); st.Lay("metal", 6f, B + new Vector3(1f, 0f, 1f)); st.Lay("metal", 5f, B + new Vector3(-1f, 0f, 1f));
@@ -90,7 +90,7 @@ namespace GE.Survival.Craft.EditorTools
             }
 
             // ---- 4 unlocks: hidden until the key first comes within the bench's reach
-            Check(!book.IsShown(book.Find("clothes")) && !book.IsShown(book.Find("ammo")) && !book.IsShown(book.Find("bench2")) && !book.IsShown(book.Find("pick")), "at a new bench every bench recipe is hidden");
+            Check(!book.IsShown(book.Find("clothes")) && !book.IsShown(book.Find("ammo")) && !book.IsShown(book.Find("bench2")) && !book.IsShown(book.Find("pickaxe")), "at a new bench every bench recipe is hidden");
             Check(book.Look(B) == 0 && shown.Count == 0, "nothing near: nothing appears");
             st.LayItem("cloth", B + new Vector3(8f, 0f, 0f)); Check(book.Look(B) == 0 && !book.IsShown(book.Find("clothes")), "cloth 8 m from the bench: warm clothes stay hidden");
             st.Loot[st.Loot.Count - 1].At = B + new Vector3(3f, 0f, 0f); int ap = book.Look(B);
@@ -135,8 +135,9 @@ namespace GE.Survival.Craft.EditorTools
             // the planks come home: level 2 appears; 40 kg needed
             foreach (var p in st.Bulk) if (p.Id == "plank") p.At = B + Vector3.right * 2f; shown.Clear(); book.Look(B); float pk = st.KgNear("plank", B, R);
             Check(shown.Contains("bench2") && !book.CanMake(book.Find("bench2"), B, out why), $"planks brought home ({pk} kg): 'Bench, level 2' appears and is refused: '{why}'");
-            st.Lay("plank", 40f - pk, B + Vector3.right); Check(!book.IsShown(book.Find("pick")), "the level 2 group is hidden at level 1");
-            Check(book.Make(book.Find("bench2"), B, BOut, "hands", out said) && book.BenchLevel == 2 && levels == 2 && st.KgNear("plank", B, R) == 0f, $"40 kg of planks: '{said}'; the bench is level {book.BenchLevel}");
+            st.Lay("plank", 40f - pk, B + Vector3.right); st.LayItem("machine_part", B + Vector3.right); shown.Clear(); book.Look(B); Check(!book.IsShown(book.Find("pickaxe")) && shown.Count == 0, "a machine part at the bench at level 1: the pickaxe stays hidden, no sign");
+            shown.Clear();
+            Check(book.Make(book.Find("bench2"), B, BOut, "hands", out said) && book.BenchLevel == 2 && levels == 2 && st.KgNear("plank", B, R) == 0f, $"40 kg of planks: '{said}'; the bench is level {book.BenchLevel}"); Check(shown.Contains("pickaxe") && book.IsShown(book.Find("pickaxe")), "at level 2 the pickaxe appears at once, its machine part was already home");
 
             // ---- b: scrap into plate. Heated at a burning fire (the place works by itself), then hammered at the bench
             var F = B + new Vector3(0f, 0f, 20f); bool burns = false; proc.FireBurnsNear = (at, r) => burns && (at - F).magnitude <= r; done = 0; stopped = 0;
@@ -155,9 +156,17 @@ namespace GE.Survival.Craft.EditorTools
             Check(done == 1 && Near(outKg, hin * CraftNumbers.Get("craftw.hammering.share")) && Near(st.KgNear("plate", BOut, 0.1f), outKg), $"plate out = scrap in x share: {hin} kg x {CraftNumbers.Get("craftw.hammering.share")} = {outKg} kg of plate at the bench's output point");
             Check(Near(hammer.Row.OutKg(10f), 7f) && Near(saw.Row.OutKg(50f), 40f), "the stand-ins hold as numbers: 10 kg scrap gives 7 kg plate; 50 kg logs give the 40 kg of planks of level 2");
             // plate home: the level 2 recipe, and ammo from plate, out as an item
-            shown.Clear(); book.Look(B); Check(shown.Contains("pick") && book.IsShown(book.Find("pick")), "plate at the bench, level 2: the level 2 recipe appears");
-            st.LayItem("powder", B + Vector3.left); st.Lay("metal", 1f, B + Vector3.left * 2f); book.Look(B); var ammo = book.Find("ammo"); bool usesPlate = ammo.Lines.Exists(l => l.Id == "plate" && Near(l.Need, 2f));
-            Check(usesPlate && book.IsShown(ammo) && book.Make(ammo, B, BOut, "hands", out said) && st.CountNear("ammo_box", BOut, 0.1f) == 1 && Near(st.KgNear("plate", B, R), 5.7f), $"({st.KgNear("plate", B, R)} kg of plate left) a powder tin brought home: rifle ammo appears, costs 2 kg plate plus powder and scrap, and comes out as one ammo box at the output point: '{said}'");
+            Check(book.Make(book.Find("pickaxe"), B, BOut, "hands", out said) && st.CountNear("pickaxe", BOut, 0.1f) == 1, $"'{said}'");
+            shown.Clear(); st.LayItem("glass", B + Vector3.left); st.LayItem("core", B + Vector3.left); book.Look(B); Check(shown.Contains("binoculars") && shown.Contains("flashbang"), "glass and a core brought home: binoculars and flashbang appear");
+            Check(book.Make(book.Find("flashbang"), B, BOut, "hands", out said) && st.CountNear("flashbang", BOut, 0.1f) == 4 && st.CountNear("core", B, R) == 0, $"one core gives 4 flashbangs: '{said}'");
+            {   // the approved list, whole: ring, where it is made, what it costs
+                string want = "fire1E: axe1H:stick+cobble rockring1E:rock bench1H:log+metal clothes1B:coat+cloth hotfood1E:tin_can sledge2E:log+stick saw2H:axe+log+metal shelter2E:log+stick+plank ammo2B:powder+plate bench22B:plank flashbang3B:core pickaxe3B:machine_part binoculars3B:glass+plate";
+                int hit = 0; var miss = new List<string>(); foreach (var w in want.Split(' ')) { bool ok = false; foreach (var r in book.Recipes) { var ids = new List<string>(); foreach (var l in r.Lines) ids.Add(l.Id); if (r.Id + r.Ring + r.Where.ToString()[0] + ":" + string.Join("+", ids) == w) ok = true; } if (ok) hit++; else miss.Add(w); }
+                Check(hit == 14 && book.Recipes.Count == 15, $"the approved tier 1 list: {hit} of 14 rows match in ring, place and materials (plate is a processing step, tested above){(miss.Count > 0 ? "; not: " + string.Join(" ", miss) : "")}; {book.Recipes.Count} recipes with this gate's own test recipe");
+                Check(!book.CanMake(book.Find("sledge"), B, out why), $"a row that is only a row is never made here: '{why}'");
+            }
+            st.LayItem("powder", B + Vector3.left); book.Look(B); var ammo = book.Find("ammo"); bool usesPlate = ammo.Lines.Exists(l => l.Id == "plate" && Near(l.Need, 2f));
+            Check(usesPlate && book.IsShown(ammo) && book.Make(ammo, B, BOut, "hands", out said) && st.CountNear("ammo_box", BOut, 0.1f) == 1 && Near(st.KgNear("plate", B, R), 5.7f), $"({st.KgNear("plate", B, R)} kg of plate left) a powder tin brought home: rifle ammo appears, costs 2 kg plate and a powder tin, and comes out as one ammo box at the output point: '{said}'");
             // a later smelter is one more row, not new code
             proc.Rows.Add(new ProcessRow { Id = "sawing", Name = "A later place", In = "plank", Out = "charcoal", InWord = "planks", OutWord = "charcoal" });
             var kiln = proc.AddPlace(proc.Rows[proc.Rows.Count - 1], "a later place", S + Vector3.back * 20f, S + Vector3.back * 22f); st.Lay("plank", 20f, kiln.InAt); done = 0; proc.Start(kiln, "hands", now, out said); now += 30f; proc.Tick(now);
@@ -165,7 +174,7 @@ namespace GE.Survival.Craft.EditorTools
 
             // ---- 6 saved: what is unlocked stays unlocked
             string save = book.Save(); var book2 = new CraftBook(st); Check(book2.BenchLevel == 1 && !book2.IsShown(book2.Find("clothes")), "a new game knows nothing");
-            book2.Load(save); Check(book2.BenchLevel == 2 && book2.IsShown(book2.Find("clothes")) && book2.IsShown(book2.Find("pick")) && book2.IsShown(book2.Find("ammo")) && !book2.CanMake(book2.Find("bench"), B, out _), $"loaded: level 2, the recipes shown and the bench made, as saved ({save})");
+            book2.Load(save); Check(book2.BenchLevel == 2 && book2.IsShown(book2.Find("clothes")) && book2.IsShown(book2.Find("pickaxe")) && book2.IsShown(book2.Find("ammo")) && !book2.CanMake(book2.Find("bench"), B, out _), $"loaded: level 2, the recipes shown and the bench made, as saved ({save})");
 
             // ---- 7 the play world: craft.on = 0 gives today's numbers
             float on = Row(csv, "craft.on"), cloth = Row(csv, "clothes.cloth");

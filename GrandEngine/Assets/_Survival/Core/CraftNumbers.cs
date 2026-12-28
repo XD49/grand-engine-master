@@ -14,13 +14,16 @@ namespace GE.Survival.Core
         {
             v.Clear(); names.Clear();
             D("craftw.reach_m", 5f);            // materials within this of the bench count
-            D("craftw.axe.stick_n", 1f); D("craftw.axe.rock_kg", 2f);
+            D("craftw.axe.stick_n", 1f); D("craftw.axe.hand_rock_n", 1f);
             D("craftw.bench.log_kg", 30f); D("craftw.bench.metal_kg", 10f);
             D("craftw.saw.log_kg", 20f); D("craftw.saw.metal_kg", 5f);
             D("craftw.clothes.coat_n", 1f); D("craftw.clothes.cloth_n", 4f);
-            D("craftw.ammo.powder_n", 1f); D("craftw.ammo.metal_kg", 1f); D("craftw.ammo.plate_kg", 2f); D("craftw.ammo.rounds", 45f);
+            D("craftw.ammo.powder_n", 1f); D("craftw.ammo.plate_kg", 2f); D("craftw.ammo.rounds", 45f);
             D("craftw.bench2.plank_kg", 40f);   // 50 kg of logs through the saw
-            D("craftw.pick.plank_kg", 5f); D("craftw.pick.plate_kg", 4f);
+            D("craftw.pickaxe.part_n", 1f); D("craftw.flashbang.core_n", 1f); D("craftw.flashbang.gives_n", 4f); D("craftw.binoculars.glass_n", 1f); D("craftw.binoculars.plate_kg", 1f);
+            // rows only: the thing itself is another owner's mechanic, these are its costs on the approved list
+            D("craftw.rockring.rock_kg", 12f); D("craftw.hotfood.can_n", 1f); D("craftw.sledge.log_kg", 40f); D("craftw.sledge.stick_n", 6f);
+            D("craftw.shelter.log_kg", 40f); D("craftw.shelter.stick_n", 10f); D("craftw.shelter.plank_kg", 10f);
             D("craftw.sawing.batch_kg", 20f); D("craftw.sawing.share", 0.8f); D("craftw.sawing.s_per_kg", 0.5f); D("craftw.sawing.reach_m", 2f);
             D("craftw.heating.batch_kg", 10f); D("craftw.heating.share", 1f); D("craftw.heating.s_per_kg", 2f); D("craftw.heating.reach_m", 2f);
             D("craftw.hammering.batch_kg", 10f); D("craftw.hammering.share", 0.7f); D("craftw.hammering.s_per_kg", 1f);

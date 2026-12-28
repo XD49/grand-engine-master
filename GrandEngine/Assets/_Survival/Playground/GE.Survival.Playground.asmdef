@@ -17,7 +17,9 @@
         "GE.Survival.FireScene",
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.View",
-        "GE.Survival.Hud"
+        "GE.Survival.Hud",
+        "GE.Survival.Craft",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

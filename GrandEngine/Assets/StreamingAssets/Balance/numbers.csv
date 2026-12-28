@@ -212,7 +212,7 @@ check.raid_last_s,108,seconds,106.92,109.08
 check.thaw_25c_s,240,seconds,237.6,242.4
 craftw.reach_m,5,m stand-in,0,30
 craftw.axe.stick_n,1,sticks stand-in,0,20
-craftw.axe.rock_kg,2,kg stand-in,0,100
+craftw.axe.hand_rock_n,1,hand rocks stand-in,0,20
 craftw.bench.log_kg,30,kg stand-in,0,1000
 craftw.bench.metal_kg,10,kg stand-in,0,1000
 craftw.saw.log_kg,20,kg stand-in,0,1000
@@ -221,11 +221,20 @@ craftw.clothes.coat_n,1,coat stand-in,0,5
 craftw.clothes.cloth_n,4,cloth stand-in,0,50
 craftw.ammo.powder_n,1,powder stand-in,0,50
 craftw.ammo.plate_kg,2,kg stand-in,0,100
-craftw.ammo.metal_kg,1,kg stand-in,0,100
 craftw.ammo.rounds,45,rounds stand-in,1,500
 craftw.bench2.plank_kg,40,kg stand-in,0,2000
-craftw.pick.plank_kg,5,kg stand-in,0,1000
-craftw.pick.plate_kg,4,kg stand-in,0,1000
+craftw.pickaxe.part_n,1,machine part stand-in,0,20
+craftw.flashbang.core_n,1,core stand-in,0,10
+craftw.flashbang.gives_n,4,flashbangs stand-in,1,20
+craftw.binoculars.glass_n,1,glass stand-in,0,20
+craftw.binoculars.plate_kg,1,kg stand-in,0,100
+craftw.rockring.rock_kg,12,kg stand-in row only,0,500
+craftw.hotfood.can_n,1,tin can stand-in row only,0,10
+craftw.sledge.log_kg,40,kg stand-in row only,0,1000
+craftw.sledge.stick_n,6,sticks stand-in row only,0,100
+craftw.shelter.log_kg,40,kg stand-in row only,0,2000
+craftw.shelter.stick_n,10,sticks stand-in row only,0,200
+craftw.shelter.plank_kg,10,kg stand-in row only,0,2000
 craftw.sawing.batch_kg,20,kg in stand-in,1,1000
 craftw.sawing.share,0.8,share out stand-in,0,1
 craftw.sawing.s_per_kg,0.5,s per kg stand-in,0,60

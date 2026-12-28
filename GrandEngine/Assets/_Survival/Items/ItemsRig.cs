@@ -104,6 +104,16 @@ namespace GE.Survival.Items
         {
             yield return new ItemRule { id = "clothes", thing = "Clothes", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.45f, 0.14f, 0.32f), grey = 0.34f, carry = Carry.Pack };
             yield return new ItemRule { id = "ammo_box", thing = "Ammo box", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.28f, 0.18f, 0.16f), grey = 0.24f, carry = Carry.Pack };
+            // CRAFT-WEIGHT-1 (Coder 5): what the playground's craft yard lays to be brought to the bench, and what its level 2 recipe gives. Grey boxes, a stand-in look
+            yield return new ItemRule { id = "cloth", thing = "Cloth", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.3f, 0.06f, 0.24f), grey = 0.42f, carry = Carry.Pack };
+            yield return new ItemRule { id = "coat", thing = "The dead man's coat", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.6f, 0.12f, 0.4f), grey = 0.2f, carry = Carry.Pack };
+            yield return new ItemRule { id = "powder", thing = "Powder tin", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.14f, 0.2f, 0.14f), grey = 0.3f, carry = Carry.Pack };
+            yield return new ItemRule { id = "glass", thing = "Glass", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.16f, 0.05f, 0.16f), grey = 0.55f, carry = Carry.Pack };
+            yield return new ItemRule { id = "machine_part", thing = "Machine part", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.3f, 0.2f, 0.24f), grey = 0.18f, carry = Carry.Pack };
+            yield return new ItemRule { id = "tin_can", thing = "Tin can", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.1f, 0.13f, 0.1f), grey = 0.45f, carry = Carry.Pack };
+            yield return new ItemRule { id = "pickaxe", thing = "Pickaxe", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.7f, 0.08f, 0.3f), grey = 0.28f, carry = Carry.Pack };
+            yield return new ItemRule { id = "flashbang", thing = "Flashbang", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.1f, 0.14f, 0.1f), grey = 0.5f, carry = Carry.Pack };
+            yield return new ItemRule { id = "binoculars", thing = "Binoculars", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.2f, 0.1f, 0.16f), grey = 0.12f, carry = Carry.Pack };
         }
         void OnDestroy()
         {

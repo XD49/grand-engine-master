@@ -23,14 +23,16 @@ namespace GE.Survival.Craft
         public CraftLine(string id, string word, bool bulk, float need, bool tool = false) { Id = id; Word = word; Bulk = bulk; Need = need; Tool = tool; }
     }
 
-    public enum CraftWhere { Hand, Bench }
+    // Elsewhere: on the approved list, but made by another owner's mechanic; only its costs and its key live here, and no list of mine offers it
+    public enum CraftWhere { Hand, Bench, Elsewhere }
 
     public sealed class CraftRecipe
     {
         // Key: what must first have lain within the bench's reach for the recipe to appear: a material, a counted item, or a big hauled THING (a stolen machine)
         // Out: a bench recipe gives a counted item at the bench's output point, which he (or later a machine) picks up; null = the world makes the thing (axe, bench, a place, a level)
-        public string Id, Name, Key, Out; public int OutN = 1; public CraftWhere Where; public int Level = 1; public readonly List<CraftLine> Lines = new List<CraftLine>();
+        public string Id, Name, Key, Out; public int OutN = 1; public CraftWhere Where; public int Level = 1, Ring = 1; public readonly List<CraftLine> Lines = new List<CraftLine>();
         public CraftRecipe Line(string id, string word, bool bulk, float need) { if (need > 0f) Lines.Add(new CraftLine(id, word, bulk, need)); return this; }
+        public CraftRecipe InRing(int ring) { Ring = ring; return this; }
         public CraftRecipe Needs(string id, string word) { Lines.Add(new CraftLine(id, word, false, 1f, true)); return this; }
         public CraftRecipe Gives(string item, int n = 1) { Out = item; OutN = n; return this; }
     }
@@ -51,14 +53,22 @@ namespace GE.Survival.Craft
         static float N(string n) => CraftNumbers.Get(n);
         public void Build()
         {
+            // the approved tier 1 list (director 12-29): ring 1 at the wreck, ring 2 the forest by day, ring 3 beyond. Costs are stand-ins in numbers.csv
             Recipes.Clear();
-            Add("axe", "Axe", CraftWhere.Hand, 1, null).Line("stick", "stick", false, N("craftw.axe.stick_n")).Line("rock", "rock", true, N("craftw.axe.rock_kg"));
+            Add("fire", "Fire", CraftWhere.Elsewhere, 1, null); // its cost is the fire rule's own
+            Add("axe", "Axe", CraftWhere.Hand, 1, null).Line("stick", "stick", false, N("craftw.axe.stick_n")).Line("cobble", "hand rock", false, N("craftw.axe.hand_rock_n"));
             Add("bench", "Bench", CraftWhere.Hand, 1, null).Line("log", "logs", true, N("craftw.bench.log_kg")).Line("metal", "scrap metal", true, N("craftw.bench.metal_kg"));
-            Add("saw", "Sawing place", CraftWhere.Hand, 1, null).Needs("axe", "axe").Line("log", "logs", true, N("craftw.saw.log_kg")).Line("metal", "scrap metal", true, N("craftw.saw.metal_kg"));
+            Add("saw", "Sawing place", CraftWhere.Hand, 1, null).Needs("axe", "axe").Line("log", "logs", true, N("craftw.saw.log_kg")).Line("metal", "scrap metal", true, N("craftw.saw.metal_kg")).InRing(2);
             Add("clothes", "Warm clothes", CraftWhere.Bench, 1, "cloth").Line("coat", "the dead man's coat", false, N("craftw.clothes.coat_n")).Line("cloth", "cloth", false, N("craftw.clothes.cloth_n")).Gives("clothes");
-            Add("ammo", "Rifle ammo", CraftWhere.Bench, 1, "powder").Line("powder", "powder tin", false, N("craftw.ammo.powder_n")).Line("metal", "scrap metal", true, N("craftw.ammo.metal_kg")).Line("plate", "plate", true, N("craftw.ammo.plate_kg")).Gives("ammo_box");
-            Add("bench2", "Bench, level 2", CraftWhere.Bench, 1, "plank").Line("plank", "planks", true, N("craftw.bench2.plank_kg"));
-            Add("pick", "Pick", CraftWhere.Bench, 2, "plate").Line("plank", "planks", true, N("craftw.pick.plank_kg")).Line("plate", "plate", true, N("craftw.pick.plate_kg")).Gives("pick");
+            Add("ammo", "Rifle ammo", CraftWhere.Bench, 1, "powder").Line("powder", "powder tin", false, N("craftw.ammo.powder_n")).Line("plate", "plate", true, N("craftw.ammo.plate_kg")).Gives("ammo_box").InRing(2);
+            Add("bench2", "Bench, level 2", CraftWhere.Bench, 1, "plank").Line("plank", "planks", true, N("craftw.bench2.plank_kg")).InRing(2);
+            Add("flashbang", "Flashbang", CraftWhere.Bench, 2, "core").Line("core", "core", false, N("craftw.flashbang.core_n")).Gives("flashbang", Mathf.RoundToInt(N("craftw.flashbang.gives_n"))).InRing(3);
+            Add("pickaxe", "Pickaxe", CraftWhere.Bench, 2, "machine_part").Line("machine_part", "machine part", false, N("craftw.pickaxe.part_n")).Gives("pickaxe").InRing(3);
+            Add("binoculars", "Binoculars", CraftWhere.Bench, 2, "glass").Line("glass", "glass", false, N("craftw.binoculars.glass_n")).Line("plate", "plate", true, N("craftw.binoculars.plate_kg")).Gives("binoculars").InRing(3);
+            Add("rockring", "Rock ring", CraftWhere.Elsewhere, 1, "rock").Line("rock", "rock", true, N("craftw.rockring.rock_kg"));
+            Add("hotfood", "Hot food", CraftWhere.Elsewhere, 1, "tin_can").Line("tin_can", "tin can", false, N("craftw.hotfood.can_n"));
+            Add("sledge", "Sledge", CraftWhere.Elsewhere, 1, "log").Line("log", "logs", true, N("craftw.sledge.log_kg")).Line("stick", "sticks", false, N("craftw.sledge.stick_n")).InRing(2);
+            Add("shelter", "Shelter", CraftWhere.Elsewhere, 1, "plank").Line("log", "logs", true, N("craftw.shelter.log_kg")).Line("stick", "sticks", false, N("craftw.shelter.stick_n")).Line("plank", "planks", true, N("craftw.shelter.plank_kg")).InRing(2);
         }
         public CraftRecipe Add(string id, string name, CraftWhere w, int level, string key) { var r = new CraftRecipe { Id = id, Name = name, Where = w, Level = level, Key = key }; Recipes.Add(r); return r; }
         public CraftRecipe Find(string id) => Recipes.Find(r => r.Id == id);
@@ -82,7 +92,7 @@ namespace GE.Survival.Craft
             {
                 if (r.Where != CraftWhere.Bench || r.Key == null || seen.Contains(r.Key)) continue;
                 bool here = Stock.KgNear(r.Key, bench, Reach) > 0f || Stock.CountNear(r.Key, bench, Reach) > 0; if (!here) continue;
-                seen.Add(r.Key); foreach (var q in Recipes) if (q.Key == r.Key && q.Level <= BenchLevel) { n++; Shown?.Invoke(q); }
+                seen.Add(r.Key); foreach (var q in Recipes) if (q.Where == CraftWhere.Bench && q.Key == r.Key && q.Level <= BenchLevel) { n++; Shown?.Invoke(q); }
             }
             return n;
         }
@@ -91,6 +101,7 @@ namespace GE.Survival.Craft
         public bool CanMake(CraftRecipe r, Vector3 at, out string why)
         {
             why = "";
+            if (r.Where == CraftWhere.Elsewhere) { why = "not made here"; return false; }
             if (r.Where == CraftWhere.Bench && !IsShown(r)) { why = "not known yet"; return false; }
             if (OneTime(r) && made.Contains(r.Id)) { why = "made"; return false; }
             foreach (var l in r.Lines) if (!Enough(l, at)) { why = "needs " + Text(l, at); return false; }
