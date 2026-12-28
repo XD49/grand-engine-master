@@ -39,7 +39,8 @@ Taken from the layout you played and locked (seed 1).
 | Walk-in hulls | 3 (mid 15.7 m, nose 11.1 m, tail 11.4 m long) | 3 (Art's three pieces at 1.3) |
 | Patrol route | 4 points, 30 to 40 m from his place | Same sheet rows (patrol.route_*); each point on open ground |
 | Where machines appear | 61 to 80 m from him, out of his sight (sheet: 60 to 120 m) | Same rule; no change |
-| The wake hull's opening | Open over 185 degrees from his place, 9.7 m across at 3 m. Machines get in, but over ground their map calls closed | Every fire and the hull's opening reachable ON their map by a lane 2 m wide or more. Lane widths between pieces are still not measured |
+| The wake hull's opening | Open over 185 degrees from his place, 9.7 m across at 3 m. Machines get in, but over ground their map calls closed | Every fire and the hull's opening reachable ON their map by a lane 3 m wide or more (their map has 1 m cells, so a lane is 1, 3 or 5 m) |
+| Narrowest lane on their map, from 70 m out (measured 28 Dec) | To each fire: 3 m (F3, F4, F5, F6), 5 m (F7), 19 m and 23 m or more (F10, F9). To the hull's opening: 3 m. To his place and to the hull fire: 1 m, one cell. F8 is outside the measured box | Seeds 2 and 3 read the same, but seed 2's opening has only a 1 m lane: it would fail the rule |
 
 The start check would print one line per seed and refuse a layout that is out of range.
 
@@ -56,17 +57,19 @@ The seed turns the crash. Today that also turns the cold walk against the wind. 
 
 **Seed 1 today, read at the start (28 Dec):**
 
-| From his place in the hull | Bearing | Against the wind |
+| Walk from the hull fire (the start fire) | Bearing | Against the wind |
 |---|---|---|
 | The wind blows toward | 170 degrees (about south) | |
-| The middle of the hull's opening | 90 degrees | 80 degrees off: the wind crosses the opening, it does not blow in |
-| Nearest fire, 4 m | 13 degrees | 157 off downwind: he walks into the wind |
-| Second fire, 13 m | 47 degrees | 123 off downwind: mostly into the wind |
-| Third fire, 44 m | 336 degrees | 166 off downwind: into the wind |
+| The middle of the hull's opening (from his place) | 90 degrees | 80 degrees off: the wind crosses the opening, it does not blow in |
+| To F7, 5 m | 10 degrees | 160 off downwind: he walks into the wind |
+| To F6, 14 m | 44 degrees | 126 off downwind: mostly into the wind |
+| To the third fire, 45 m | 336 degrees | 166 off downwind: into the wind |
 
 So the night you locked has **the wind across the hull's opening and every cold walk outward into the wind**. Coming home the wind is at your back. The rule pins those: opening 80 degrees off the wind, the near fires 120 to 160 degrees off downwind.
 
-Two cautions. The opening's middle is a rough read (it is 185 degrees wide). And this is the wind at the start; if a weather front turns the wind in the night, the walk's wind side turns with it. I have not read whether it does.
+**Seeds 2 and 3 are the other way round today.** The crash is turned by the seed and the wind is not. There the wind blows toward 180 degrees; F7 lies 0 to 2 degrees off downwind and F6 about 40. He walks out to the near fires with the wind at his back and comes home into it. The opening is 75 degrees off on seed 2 and 20 on seed 3 (the wind blows nearly out of it). So the wind side you played is seed 1's alone until the rule is built.
+
+Three cautions. The valley's own log line names a second wind number (258 degrees on seed 1); the numbers above are the snow's wind, and I have not read which one the cold uses. The opening's middle is a rough read (it is 185 degrees wide). And this is the wind at the start; if a weather front turns the wind in the night, the walk's wind side turns with it. I have not read whether it does.
 
 ## A4. How it would be made
 
@@ -106,7 +109,26 @@ Two checks stay locked in the start line: the banks still shelter the start fire
 | **Total** | **14** |
 
 - "Banks by rule" and "crash stamps" partly cover the same work. The total may come down by about 1.5 days. I have not recounted it.
-- Added start time: I expect under 0.5 s on the 40 s black start. **Not measured.** The timing probe is the first thing I would build.
+- Added start time: I expect under 0.5 s. The stamp rule itself is still not timed; the table below is the "before".
+
+**The start today, timed on the home PC in batch (28 Dec; the laptop is slower and is not timed):**
+
+| Step | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| First start: black until the world's scene is in | 11.6 s | 13.6 s | 12.2 s |
+| A restart: black until the world is ready | 9.7 s | 15.2 s | 13.0 s |
+| Land: the height field (1024 x 1024) | 7.7 to 8.0 s | 7.2 to 7.4 s | 7.5 to 7.8 s |
+| Land: drawn ring and far land | 0.24 + 0.73 s | 0.25 + 0.72 s | 0.23 + 0.73 s |
+| Biome map | 5.8 to 6.1 s | 5.7 to 5.9 s | 5.8 to 6.0 s |
+| River surface | 1.2 s | 2.4 s | 1.2 s |
+| Crash: the model laid and its floors read | 1.5 s | 1.5 s | 1.5 s |
+| Crash: snow plugs at the hull (three passes) | 4.0 s | 8.1 s | 7.2 s |
+| of that, in the two frames as the black lifts | 2.2 s | 3.8 s | 2.9 s |
+| Crash: every other step of mine together | 0.4 s | 0.6 s | 0.5 s |
+
+- The land and the biome map together are longer than the first-start black. Some of that work must run off the main thread or before the black is counted; I did not read which. Read them as each step's own time, not as a sum.
+- **The snow plugs are the slow crash step, and they change most with the seed** (4 to 8 s). A stamp rule in the land would do that job in the height field, so this is the number it should take away.
+- Steps spread over many frames (wood laid, trees, finds) are not in the table.
 - The land code is Coder 4's. It needs the Lead's grant, about 60 lines in two files.
 
 ## A6. What is yours to judge
@@ -139,6 +161,18 @@ Still wrong, and known:
 - Stills of a machine held at the wall could not be made in batch: away from a fire the night is near black.
 
 ## A8. A bench at the wake hull
+
+**Since 28 Dec the start reserves one bench spot** (the Lead's ruling: he builds the bench by hand, on one reserved spot). It is picked with his place and the hull fire. Lying wood keeps off it and its cell is closed on the machines' map from the start. The five points below are what stood before that.
+
+| Seed | Bench spot from his place | From the hull fire | From the axe | Off his way out | Spots that fit, of 120 tried |
+|---|---|---|---|---|---|
+| 1 | 3.0 m, under the roof | 2.0 m | 4.0 m | 2.6 m | 2 |
+| 2 | 3.0 m, under the roof | 2.7 m | 2.4 m | 2.4 m | 1 |
+| 3 | 3.0 m, under the roof | 1.8 m | 3.0 m | 2.1 m | 3 |
+
+- The spot is found on all three seeds, but with little to spare: one to three places fit. Most are refused because the old hull's floor is not level with his.
+- Read it with `CrashWatchRig.BenchSpot(out at, out yawDeg)`; the bench faces him. When it is built, `CrashWatchRig.BenchStands(its solid)` makes it a wall to machines and bites and its top a floor for wood. **That call is written but has never run**: no bench exists yet to test it with.
+- The bench stands 1.8 to 2.7 m from the hull fire. Whether that is too near the flame for a wooden-looking bench is yours and Art's to say.
 
 No bench is laid at the start today. Coder 5 builds one there. From reading my own start code, not from a run, and without having seen the bench's code:
 

@@ -386,9 +386,9 @@ namespace GE.Survival.CrashWatch
             foreach (var (f, t) in new[] { (a, b), (b, a) }) foreach (var h in Physics.RaycastAll(f, (t - f) / len, len, ~0, QueryTriggerInteraction.Ignore)) if (BodyWall(h.collider)) return true;
             return false;
         }
-        bool steelSaid; int bitesAll, blockedAll, bitesSeen, blockedSeen; readonly HashSet<int> bitersIn = new HashSet<int>(); public int BitersN => bitersIn.Count; int blockedSaid;
+        bool steelSaid; float openMid; int bitesAll, blockedAll, bitesSeen, blockedSeen; readonly HashSet<int> bitersIn = new HashSet<int>(); public int BitersN => bitersIn.Count; int blockedSaid;
         int BitersAdd(int k) { if (k >= 0) bitersIn.Add(k); return bitersIn.Count; }
-        bool BodyWall(Collider c) => c && !c.isTrigger && !c.attachedRigidbody && c.transform.IsChildOf(r.CrashRoot) && !CrashWatchRig.WalkBank(c) && c.name != "HULL_floor_fill";
+        bool BodyWall(Collider c) => c && !c.isTrigger && (r.BenchSolids.Contains(c) || (!c.attachedRigidbody && c.transform.IsChildOf(r.CrashRoot) && !CrashWatchRig.WalkBank(c) && c.name != "HULL_floor_fill")); // a built bench (BENCH-SPOT) is a wall too
         public Vector3 LastHeldAt { get; private set; } public float LastHeldT { get; private set; } = -99f;
         bool BodyIn(float x, float z)
         {
@@ -461,11 +461,26 @@ namespace GE.Survival.CrashWatch
                 { int run = 0, bestRun = 0, bestEnd = 0, mapOpen = 0; for (int k = 0; k < 144; k++) { var q = h + Quaternion.Euler(0f, k * 5f, 0f) * Vector3.forward * 3f; q.y = G(q.x, q.z); if (!SteelBetween(q, h)) { run++; if (run > bestRun && run <= 72) { bestRun = run; bestEnd = k; } } else run = 0; }
                   for (int k = bestEnd - bestRun + 1; k <= bestEnd; k++) { var q = h + Quaternion.Euler(0f, k * 5f, 0f) * Vector3.forward * 3f; if (!RockAt(q.x, q.z)) mapOpen++; }
                   var bench = Core.CraftAsk.BenchAt;
-                  { float Bear(Vector3 to) => Mathf.Repeat(Mathf.Atan2(to.x - h.x, to.z - h.z) * Mathf.Rad2Deg, 360f); float wd = one && one.Snow ? one.Snow.WindDeg : float.NaN; float Off(float bearing) => Mathf.DeltaAngle(wd, bearing); string fs = ""; var nearF = new List<(float d, int i)>(); for (int fi = 0; fi < r.FirePoints.Count && fi < r.FireWood.Count; fi++) if (r.FireWood[fi].Count > 0) nearF.Add((Flat(r.FirePoints[fi] - h).magnitude, fi)); nearF.Sort((x, y) => x.d.CompareTo(y.d));
+                  { var hf = r.HullFireAt; float Bear(Vector3 to) => Mathf.Repeat(Mathf.Atan2(to.x - hf.x, to.z - hf.z) * Mathf.Rad2Deg, 360f); float wd = one && one.Snow ? one.Snow.WindDeg : float.NaN; float Off(float bearing) => Mathf.DeltaAngle(wd, bearing); string fs = ""; var nearF = new List<(float d, int i)>(); for (int fi = 0; fi < r.FirePoints.Count && fi < r.FireWood.Count; fi++) if (r.FireWood[fi].Count > 0) nearF.Add((Flat(r.FirePoints[fi] - hf).magnitude, fi)); nearF.Sort((x, y) => x.d.CompareTo(y.d));
                     for (int nf = 0; nf < nearF.Count && nf < 3; nf++) { float bb = Bear(r.FirePoints[nearF[nf].i]); fs += $" fire {nf + 1} at {nearF[nf].d:0} m: bearing {bb:0}, {Off(bb):0} off downwind;"; }
-                    float mid = Mathf.Repeat((bestEnd - (bestRun - 1) * 0.5f) * 5f, 360f);
-                    Debug.Log($"CW wind side: the wind blows TOWARD {wd:0} degrees (0 = +z, 90 = +x). From his hull place: the middle of the hull's opening is at bearing {mid:0}, {Off(mid):0} off downwind;{fs} (0 off downwind = the wind at his back when he walks there; 180 = into the wind)"); }
+                    float mid = Mathf.Repeat((bestEnd - (bestRun - 1) * 0.5f) * 5f, 360f); openMid = mid;
+                    Debug.Log($"CW wind side: the wind blows TOWARD {wd:0} degrees (0 = +z, 90 = +x). Walks measured from the hull fire: the middle of the hull's opening (from his place) is at bearing {mid:0}, {Off(mid):0} off downwind;{fs} (0 off downwind = the wind at his back when he walks there; 180 = into the wind)"); }
                   Debug.Log($"CW opening: from his hull place the widest run of clear lines at 3 m is {bestRun * 5} degrees = {bestRun * 5f * Mathf.Deg2Rad * 3f:0.0} m across (ends at {(bestEnd * 5) % 360} degrees); {mapOpen} of its {bestRun} places are open ground on the machines' map (1 m cells). The bench: {(bench == Vector3.zero ? "none laid yet" : $"{Flat(bench - h).magnitude:0.0} m from his place")}"); }
+                if (Application.isBatchMode)
+                {   // a measure only, in batch: the narrowest lane on the machines' own map (1 m cells) from the edge of a 141 m box to each fire and to the hull's opening
+                    const int N = 141; var c0 = r.HullFireAt; var openC = new bool[N * N]; var clr = new int[N * N]; var best = new int[N * N]; var q = new Queue<int>();
+                    quiet = true; for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) { int c = x + z * N; openC[c] = !RockAt(c0.x + x - 70, c0.z + z - 70); clr[c] = openC[c] ? 99 : 0; if (!openC[c]) q.Enqueue(c); } quiet = false;
+                    while (q.Count > 0) { int c = q.Dequeue(), x = c % N, z = c / N; for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { int nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue; int m = nx + nz * N; if (clr[m] > clr[c] + 1) { clr[m] = clr[c] + 1; q.Enqueue(m); } } }
+                    var seen = new bool[N * N];
+                    for (int w = 12; w >= 1; w--)
+                    {   System.Array.Clear(seen, 0, seen.Length); q.Clear(); for (int i = 0; i < N; i++) foreach (int c in new[] { i, i + (N - 1) * N, i * N, N - 1 + i * N }) if (clr[c] >= w && !seen[c]) { seen[c] = true; q.Enqueue(c); }
+                        while (q.Count > 0) { int c = q.Dequeue(), x = c % N, z = c / N; if (best[c] == 0) best[c] = w; for (int d = 0; d < 4; d++) { int nx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), nz = z + (d == 2 ? 1 : d == 3 ? -1 : 0); if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue; int m = nx + nz * N; if (clr[m] < w || seen[m]) continue; seen[m] = true; q.Enqueue(m); } } }
+                    string Lane(Vector3 f) { int bw = 0; for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) if (best[x + z * N] > bw && Flat(new Vector3(c0.x + x - 70, 0f, c0.z + z - 70) - f).magnitude <= 1.5f) bw = best[x + z * N]; return bw == 0 ? "NO lane on the map comes within 1.5 m" : bw >= 12 ? "23 m or more" : $"{2 * bw - 1} m"; }
+                    string ls = $" the hull's opening (3 m out from his place at bearing {openMid:0}) {Lane(h + Quaternion.Euler(0f, openMid, 0f) * Vector3.forward * 3f)}; his place {Lane(h)}; the hull fire {Lane(c0)};"; int far = 0;
+                    for (int i = 0; i < r.FirePoints.Count && i < r.FireWood.Count; i++) { if (r.FireWood[i].Count == 0) continue; var f = r.FirePoints[i]; if (Mathf.Abs(f.x - c0.x) > 68f || Mathf.Abs(f.z - c0.z) > 68f) { far++; continue; } r.NearFire(f, 0.5f, out string fn); ls += $" {fn} ({Flat(f - c0).magnitude:0} m off) {Lane(f)};"; }
+                    Debug.Log($"CW lanes: the narrowest lane on the machines' map (1 m cells, so widths are odd whole metres) from the edge of a 141 m box round the hull fire to within 1.5 m of:{ls} {far} fire(s) outside the box, not measured");
+                }
+                Debug.Log($"CW bench spot on the map: {(r.BenchSpotSet ? $"its cell is {(RockAt(r.BenchSpotAt.x, r.BenchSpotAt.z) ? "closed" : "OPEN")} to the machines; {(r.AxeLaid ? $"the axe lies {Flat(r.AxeAt - r.BenchSpotAt).magnitude:0.0} m from it" : "the axe is not laid yet")}" : "no spot reserved")}");
                 Debug.Log($"CW steel check: of 16 places 6 m round his hull place, {blk} have a wreck solid or closed bank between them and him; a clear line from (degrees):{(open == "" ? " none" : open)}");
             }
             if (!Swarm || !WreckBlocks || !r.CrashRoot || Time.time < wreckT) return; wreckT = Time.time + 5f;
@@ -494,6 +509,7 @@ namespace GE.Survival.CrashWatch
         }
         bool RockAt(float x, float z)
         {
+            if (r && r.BenchSpotSet && Mathf.Abs(x - r.BenchSpotAt.x) <= 0.5f && Mathf.Abs(z - r.BenchSpotAt.z) <= 0.5f) return true; // BENCH-SPOT (the Lead 12-28): the reserved bench cell is closed on their map from the start, so the map needs no rebuild when the bench is built
             if (WreckAt(x, z)) return true;
             if (!RocksBlock || rockCols.Count == 0) return false; bool near = false;
             for (int i = 0; i < rockCols.Count && !near; i++) { var c = rockCols[i]; if (!c) continue; var b = c.bounds; near = x > b.min.x - 0.5f && x < b.max.x + 0.5f && z > b.min.z - 0.5f && z < b.max.z + 0.5f; }

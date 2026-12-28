@@ -132,7 +132,7 @@ namespace GE.Survival.CrashWatch
             if (on == ClearAirOn || !T) return; ClearAirOn = on;
             if (on) { fogWas = T.FogMode; T.SetFog(2); ProbeClearAir = true; } else { ProbeClearAir = false; T.SetFog(fogWas); }
         }
-        void OnDestroy() { if (sootFloorRoot) Destroy(sootFloorRoot); if (plates.Count > 0 || floorChunks.Count > 0) WoodFireRig.FloorOver = null; /* HULL-SOLID-1: the plate floor goes with the rig */ ZoneWindBack(); if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
+        void OnDestroy() { if (benchRig == this) benchRig = null; TmSay("at the end of this life"); if (sootFloorRoot) Destroy(sootFloorRoot); if (plates.Count > 0 || floorChunks.Count > 0) WoodFireRig.FloorOver = null; /* HULL-SOLID-1: the plate floor goes with the rig */ ZoneWindBack(); if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
         OneRig one; NightScene ns; WoodFireRig fire;
         WoodFire laidW; int laidRestarts = -1; Vector3 pinAt; int pinSeed = int.MinValue;
 
@@ -242,7 +242,11 @@ namespace GE.Survival.CrashWatch
             hour = Mathf.Repeat(hour, 24f); float day = DayClock.DayS(c), night = DayClock.NightS(c);
             return hour >= 7f && hour < 19f ? (hour - 7f) / 12f * day : day + Mathf.Repeat(hour - 19f, 24f) / 12f * night;
         }
-        void LayStart()
+        readonly Dictionary<string, (double ms, int n)> tm = new Dictionary<string, (double ms, int n)>();
+        void TmAdd(string k, System.Diagnostics.Stopwatch w) { tm.TryGetValue(k, out var v); tm[k] = (v.ms + w.Elapsed.TotalMilliseconds, v.n + 1); }
+        public void TmSay(string when) { if (tm.Count == 0) return; string o = ""; foreach (var kv in tm) o += $" {kv.Key} {kv.Value.ms:0} ms in {kv.Value.n} call(s);"; tm.Clear(); Debug.Log($"CW timing ({when}): the crash rig's start steps, real ms on the main thread (LayStart holds LayCrash and SolidFloors if they ran inside it; steps spread over frames are not in here):{o}"); }
+        void LayStart() { var tmS = System.Diagnostics.Stopwatch.StartNew(); LayStartIn(); TmAdd("LayStart", tmS); } // the timing probe (the Lead 12-28): black-start time by step
+        void LayStartIn()
         {
             // ONE-WORLD-1: a new start in the same world lays the SAME crash world. The night scene takes its start place from where he stands at that moment;
             // 1.33 m off his first place gave a world 1.33 m off and 69 cover rocks for 73 (cw31, check 7). The crash world keeps the first start place of its seed.
@@ -348,7 +352,8 @@ namespace GE.Survival.CrashWatch
             return n;
         }
         public float FloorTop(float x, float z) => floorChunks.Count > 0 || plates.Count > 0 ? PlateTop(x, z) : -1e9f; Bounds crashBox; public bool InCrashBox(Vector3 p) => crashBox.size.x > 0f && p.x > crashBox.min.x && p.x < crashBox.max.x && p.z > crashBox.min.z && p.z < crashBox.max.z;
-        void SolidFloors()
+        void SolidFloors() { var tmS = System.Diagnostics.Stopwatch.StartNew(); SolidFloorsIn(); TmAdd("SolidFloors", tmS); } // the timing probe (the Lead 12-28): black-start time by step
+        void SolidFloorsIn()
         {
             if (!S.solidFloors || !crashRoot) return; var sw = System.Diagnostics.Stopwatch.StartNew(); int hull = 0, bank = 0, deb = 0, soot = 0, sheets = 0;
             foreach (var mc in crashRoot.GetComponentsInChildren<MeshCollider>())
@@ -390,7 +395,8 @@ namespace GE.Survival.CrashWatch
             Debug.Log($"CW solid parts: {drawn} drawn parts of the wreck (soot, marks and drawn snow aside); {bare.Count} of them have no solid shape{(bare.Count > 0 ? ": " + string.Join(", ", bare.Keys) : "")}");
             SolidFloorNote = $"the wood's floor now knows the top of the wreck's low solids everywhere, on a 10 cm grid: {hull} spots of hull plate, {bank} of drift bank, {deb} of low debris, {soot} of soot sheet ({floorChunks.Count} blocks of 3.2 m); {sheets} soot sheets are solid {S.sootSolidOverM * 100f:0} cm over their drawn face; read in {sw.Elapsed.TotalMilliseconds:0} ms"; Debug.Log("CW solid floor: " + SolidFloorNote);
         }
-        void PlateFloors()
+        void PlateFloors() { var tmS = System.Diagnostics.Stopwatch.StartNew(); PlateFloorsIn(); TmAdd("PlateFloors", tmS); } // the timing probe (the Lead 12-28): black-start time by step
+        void PlateFloorsIn()
         {
             floorChunks.Clear(); if (sootFloorRoot) Destroy(sootFloorRoot); plates.Clear(); PlateCells = 0; WoodFireRig.FloorOver = null; if (!S.plateFloor || !crashRoot || fire == null) return; Physics.SyncTransforms(); string by = "";
             var at = new List<Vector3>(FirePoints); if (HullNightLaid) at.Add(HullFireAt);
@@ -410,7 +416,8 @@ namespace GE.Survival.CrashWatch
             Debug.Log($"CW hull floor: a hull floor plate lies over the ground at {plates.Count} of {at.Count} fires (within {S.plateFloorM:0.0} m, 10 cm grid):{by} {(plates.Count > 0 ? "the wood fire rests wood on the plate there now, not on the ground under it" : "nothing changes for the wood")}");
         }
         Transform fillRoot; public int FloorFillN { get; private set; }
-        void FloorFill()
+        void FloorFill() { var tmS = System.Diagnostics.Stopwatch.StartNew(); FloorFillIn(); TmAdd("FloorFill", tmS); } // the timing probe (the Lead 12-28): black-start time by step
+        void FloorFillIn()
         {
             if (!S.floorFill || !crashRoot) return; if (fillRoot) Destroy(fillRoot.gameObject); fillRoot = new GameObject("HULL floor fill (HULL-SOLID-1)").transform; fillRoot.SetParent(crashRoot, false); fillRoot.position = Vector3.zero; fillRoot.rotation = Quaternion.identity; fillRoot.localScale = Vector3.one; FloorFillN = 0; int parts = 0; float deep = S.floorFillDeepM; string by = "";
             foreach (var mf in crashRoot.GetComponentsInChildren<MeshFilter>())
@@ -434,7 +441,8 @@ namespace GE.Survival.CrashWatch
             var o = new Mesh { name = m.name + " (both sides, collider)", indexFormat = IndexFormat.UInt32 }; o.SetVertices(m.vertices); o.SetTriangles(both, 0); o.RecalculateBounds(); return o;
         }
         public readonly List<string> FirePlan = new List<string>(); // each fire as laid: big, or small with its wood and its planned hour
-        void LayCrash()
+        void LayCrash() { var tmS = System.Diagnostics.Stopwatch.StartNew(); LayCrashIn(); TmAdd("LayCrash", tmS); } // the timing probe (the Lead 12-28): black-start time by step
+        void LayCrashIn()
         {
             var prefab = Resources.Load<GameObject>("CrashWatch/CrashSite_v02");
             if (!prefab) { Debug.LogError("CW: CrashSite_v02 model missing (Resources/CrashWatch)"); return; }
@@ -827,7 +835,8 @@ namespace GE.Survival.CrashWatch
         // PLAY-FIX-4 (Lead 12-28): no soot sheet hangs over the solid under it. Every point of every SCORCH_ sheet is pressed down to SootOverM over the highest solid thing under it
         // (a collider of the crash model, or the fine ground); points that lie lower stay. The soot is not made solid. Done 2 s after he wakes, behind the black, when the model is whole.
         public const float SootOverM = 0.03f, SootCutM = 0.6f; public string SootNote { get; private set; } = "";
-        void SootPress()
+        void SootPress() { var tmS = System.Diagnostics.Stopwatch.StartNew(); SootPressIn(); TmAdd("SootPress", tmS); } // the timing probe (the Lead 12-28): black-start time by step
+        void SootPressIn()
         {
             if (!crashRoot) return; Physics.SyncTransforms(); int sheets = 0, moved = 0, pts = 0, cut = 0;
             var cutAt = new List<Vector3>(); for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++) if (FireWood[i].Count > 0) cutAt.Add(FirePoints[i]); if (HullNightLaid) cutAt.Add(HullFireAt);
@@ -863,7 +872,8 @@ namespace GE.Survival.CrashWatch
         }
         // PLAY-FIX-4 (2, the director 12-28: "it seem all wood are under the wreck 3D"): after the soot is pressed, every group of start wood (each crash fire, the pile, each lying piece) with a drawn
         // face over it: under a plate (the face over 35 cm above the ground) the pile or the lying piece goes sideways to open sky within 3 m; then, what a low face still covers is lifted onto it and held
-        void WoodOntoSeen()
+        void WoodOntoSeen() { var tmS = System.Diagnostics.Stopwatch.StartNew(); WoodOntoSeenIn(); TmAdd("WoodOntoSeen", tmS); } // the timing probe (the Lead 12-28): black-start time by step
+        void WoodOntoSeenIn()
         {
             var groups = new List<(string name, List<WoodPiece> w, bool isFire)>(); var taken = new HashSet<WoodPiece>(HullFireWood);
             for (int i = 0; i < FireWood.Count; i++) if (FireWood[i].Count > 0) { groups.Add((i < FireNames.Count ? FireNames[i] : "F?", FireWood[i], true)); taken.UnionWith(FireWood[i]); }
@@ -1280,7 +1290,7 @@ namespace GE.Survival.CrashWatch
             if (hullWoodDone || !HullNightLaid || !CrashLaid || !T || !T.Player || !ns || fire == null || fire.W == null) return;
             if (hullWoodT < 0f) hullWoodT = Time.time; if (!AxeLaid && Time.time - hullWoodT < 4f) return; // after the axe has its place (or 4 s)
             hullWoodDone = true; if (!axe13) axe13 = FindAnyObjectByType<WoodAxe>(); if (!axe13) { HullWoodNote = "no axe rig: no trees planted"; Debug.LogWarning("CW hull wood: " + HullWoodNote); return; }
-            var rng = new System.Random(T.Seed * 9176 + 431); var home = HullBodyAt; var NS = ns.Settings; var lying = new List<Vector3>(); var bench = Core.CraftAsk.BenchAt;
+            var rng = new System.Random(T.Seed * 9176 + 431); var home = HullBodyAt; var NS = ns.Settings; var lying = new List<Vector3>(); var bench = Core.CraftAsk.BenchAt; if (bench == Vector3.zero && BenchSpotSet) bench = BenchSpotAt; // the reserved bench spot is kept clear of lying wood before a bench stands
             float WayDist(Vector3 c) { float best = 1e9f; if (wakeWay != null) for (int k = 1; k < wakeWay.Count; k++) { var a = Flat(wakeWay[k - 1]); var b = Flat(wakeWay[k]) - a; float L2 = b.sqrMagnitude, t = L2 > 1e-4f ? Mathf.Clamp01(Vector3.Dot(Flat(c) - a, b) / L2) : 0f; best = Mathf.Min(best, (Flat(c) - a - b * t).magnitude); } return best; }
             bool Free(Vector3 c, float fromFire, float fromWay, float fromThings, float gap)
             {
@@ -1497,7 +1507,8 @@ namespace GE.Survival.CrashWatch
             Debug.Log($"CW scorch: {t.name} reads as a burn scar: {tl.Count / 3} faces in four bands by their distance from its edge (under 0.55 m {sub[0].Count / 3}, to 1.25 m {sub[1].Count / 3}, to 2.1 m {sub[2].Count / 3}, the char middle {sub[3].Count / 3}); greys {grey[0]}, {grey[1]}, {grey[2]}, {grey[3]}");
         }
         public string PocketCount = "";
-        void FillPockets(List<Vector3> keep)
+        void FillPockets(List<Vector3> keep) { var tmS = System.Diagnostics.Stopwatch.StartNew(); FillPocketsIn(keep); TmAdd("FillPockets", tmS); } // the timing probe (the Lead 12-28): black-start time by step
+        void FillPocketsIn(List<Vector3> keep)
         {
             const float cell = 0.25f, reach = 15f; var mid = HullBodyAt; float x0 = mid.x - reach - 3f, z0 = mid.z - reach - 3f; /* the gate's own grid, to the centimetre: 2 to 9 cm apart, one grid let a body 1.0 m wide through seed 7's way in and the other did not */ int n = Mathf.CeilToInt((2f * reach + 6f) / cell); float w0 = Time.realtimeSinceStartup;
             PocketLeftM2 = 0f; var notes = new List<string>();
@@ -1533,7 +1544,8 @@ namespace GE.Survival.CrashWatch
         }
         /// <summary>gap cells the rule left open because closing them shut his way from the pile to his hull place</summary>
         public readonly List<Vector3> WayKept = new List<Vector3>();
-        public void LayPlugs(bool last = false)
+        public void LayPlugs(bool last = false) { var tmS = System.Diagnostics.Stopwatch.StartNew(); LayPlugsIn(last); TmAdd("LayPlugs", tmS); }
+        void LayPlugsIn(bool last)
         {
             if (GapsOff || !crashRoot) { GapsClosed = GapsLeft = GapsGuarded = 0; return; } Physics.SyncTransforms();
             if (!plugRoot) { noseDone = false; NoseClosed = 0; NoseNote = ""; plugRoot = new GameObject("PLUG_snow (gaps under 1.0 m closed)").transform; plugRoot.SetParent(crashRoot, false); plugRoot.position = Vector3.zero; plugRoot.rotation = Quaternion.identity; plugCells.Clear(); plugYs.Clear(); WayKept.Clear(); PocketCellsFilled = 0; plugFill = null; }
@@ -1578,7 +1590,8 @@ namespace GE.Survival.CrashWatch
         // RESULT 12-25 (cw44 seed 1): OFF. The one pair closes 7 cells and his way stays (12.1 -> 12.2 m), but it walls off 1.8 m2 of ground inside the nose behind a narrow gap and the grid then reads 7 new gap cells
         // beside the closed ones: a second round. So by the Lead's rule it is dropped, left here switched off. In 21 walks with it on and 13 with it off he was held 0 times.
         public static bool NoseOff = true; public const int NoseMost = 40; public int NoseClosed { get; private set; } public string NoseNote { get; private set; } = "";
-        void NoseGap(List<Vector3> keep)
+        void NoseGap(List<Vector3> keep) { var tmS = System.Diagnostics.Stopwatch.StartNew(); NoseGapIn(keep); TmAdd("NoseGap", tmS); } // the timing probe (the Lead 12-28): black-start time by step
+        void NoseGapIn(List<Vector3> keep)
         {
             if (NoseOff || noseDone) return; noseDone = true; Physics.SyncTransforms(); const float cell = 0.25f, reach = 15f; var mid = HullBodyAt; var cells = new List<Vector3>(); var names = new SortedSet<string>();
             for (float z = Mathf.Round((mid.z - reach) * 4f) / 4f; z <= mid.z + reach; z += cell) for (float x = Mathf.Round((mid.x - reach) * 4f) / 4f; x <= mid.x + reach; x += cell)
@@ -1613,7 +1626,8 @@ namespace GE.Survival.CrashWatch
         //  - swappable: Art's real drift piece sets DriftArt. It gets this rig (PlugRuns: each run's cells; PlugAt) and the root to build under, returns true, and my stand-in is not drawn.
         public static System.Func<CrashWatchRig, Transform, bool> DriftArt; public readonly List<List<Vector3>> PlugRuns = new List<List<Vector3>>(); public int PlugsInHull { get; private set; } public readonly List<Vector3> HullPlugCells = new List<Vector3>(); public int NoPictureCells { get; private set; } public const float DriftHighM = 0.75f, DriftWideM = 3.0f;
         public bool UnderSteel(float x, float y, float z) { foreach (var h in Physics.RaycastAll(new Vector3(x, y + 0.4f, z), Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore)) if (h.collider.name != "PLUG_snow" && !WalkBank(h.collider) && WalkHit(h.collider)) return true; return false; }
-        void PlugMesh()
+        void PlugMesh() { var tmS = System.Diagnostics.Stopwatch.StartNew(); PlugMeshIn(); TmAdd("PlugMesh", tmS); } // the timing probe (the Lead 12-28): black-start time by step
+        void PlugMeshIn()
         {
             const float cell = 0.125f, R = DriftWideM * 0.5f, H = DriftHighM; var top = new Dictionary<(int, int), float>(); var outC = new List<Vector3>(); var inC = new List<(int, int)>(); PlugRuns.Clear();
             plugFill = new GameObject("PLUG_snow fill"); plugFill.transform.SetParent(plugRoot, false);
@@ -1796,6 +1810,52 @@ namespace GE.Survival.CrashWatch
         }
         public float HullFloorTiltM { get; private set; }
         public string HullFloorNote { get; private set; } = "";
+        // ================= BENCH-SPOT (the Lead 12-28) =================
+        // He builds the bench by hand; in the first slice it goes on ONE reserved spot at the wake hull. The spot is picked in the hull
+        // night lay, with his place and the hull fire: 2 to 4 m from his place, on his floor, in his sight, clear of the hull fire, the
+        // pile, the axe (if it lies already), every laid site fire and his way out, with standing room on it and in front of it; under
+        // the hull's roof if any such spot has room. Nothing is placed and his place, the fire, the pile and the axe are not moved.
+        // Read: CrashWatchRig.BenchSpot(out at, out yawDeg) (the bench faces him). When the bench is built: CrashWatchRig.BenchStands(its
+        // solid) puts its top into the wood's floor read and makes it a wall to machine bodies and to a bite (steel protects).
+        public bool BenchSpotSet { get; private set; } public Vector3 BenchSpotAt { get; private set; } public float BenchSpotYaw { get; private set; } public string BenchSpotNote { get; private set; } = "";
+        public readonly List<Collider> BenchSolids = new List<Collider>();
+        static CrashWatchRig benchRig; static readonly Dictionary<(int, int, int), (Vector3 at, float yaw)> benchLaid = new Dictionary<(int, int, int), (Vector3, float)>();
+        public static bool BenchSpot(out Vector3 at, out float yawDeg) { at = default; yawDeg = 0f; if (!benchRig || !benchRig.BenchSpotSet) return false; at = benchRig.BenchSpotAt; yawDeg = benchRig.BenchSpotYaw; return true; }
+        public static void BenchStands(Collider solid) { if (benchRig) benchRig.BenchStandsIn(solid); }
+        void BenchStandsIn(Collider c)
+        {
+            if (!c || BenchSolids.Contains(c)) return; BenchSolids.Add(c); Physics.SyncTransforms(); var b = c.bounds; int n = 0;
+            for (int gz = Mathf.CeilToInt(b.min.z / PlateCellM); gz <= Mathf.FloorToInt(b.max.z / PlateCellM); gz++) for (int gx = Mathf.CeilToInt(b.min.x / PlateCellM); gx <= Mathf.FloorToInt(b.max.x / PlateCellM); gx++)
+                if (c.Raycast(new Ray(new Vector3(gx * PlateCellM, b.max.y + 0.5f, gz * PlateCellM), Vector3.down), out var hit, b.size.y + 1f)) { FloorCell(gx, gz, hit.point.y); n++; }
+            if (n > 0 && WoodFireRig.FloorOver == null) WoodFireRig.FloorOver = PlateTop;
+            Debug.Log($"CW bench stands: its solid '{c.name}' is now a wall to machine bodies and to a bite, and its top is floor to wood at {n} spots of the 10 cm grid; {Flat(c.bounds.center - BenchSpotAt).magnitude:0.00} m from the reserved spot");
+        }
+        void PickBenchSpot(Vector3 body, Vector3 fAt)
+        {
+            benchRig = this; BenchSolids.Clear(); BenchSpotSet = false;
+            if (benchLaid.TryGetValue(LayKey, out var kept)) { BenchSpotAt = kept.at; BenchSpotYaw = kept.yaw; BenchSpotSet = true; BenchSpotNote = $"kept from this seed's first lay at ({kept.at.x:0.0}, {kept.at.z:0.0})"; Debug.Log("CW bench spot: " + BenchSpotNote); return; }
+            float WayD(Vector3 c) { float bestD = 1e9f; if (wakeWay != null) for (int k = 1; k < wakeWay.Count; k++) { var a = Flat(wakeWay[k - 1]); var bb = Flat(wakeWay[k]) - a; float L2 = bb.sqrMagnitude, t = L2 > 1e-4f ? Mathf.Clamp01(Vector3.Dot(Flat(c) - a, bb) / L2) : 0f; bestD = Mathf.Min(bestD, (Flat(c) - a - bb * t).magnitude); } return bestD; }
+            // the axe is laid a moment later (AxeTick): on his way out, or beside him at 2.2 m, or at the model's own axe point if that is near: all three are kept clear here
+            Vector3 axeA = WokeAtHull ? WakeAt + Quaternion.Euler(0f, 25f, 0f) * WakeView * Mathf.Min(2.2f, S.axeWithinM) : body, axeB = body; { Transform pt = Find(crashRoot, "PT_Axe"), haft = Find(crashRoot, "MRK_Axe_Haft"), head = Find(crashRoot, "MRK_Axe_Head"); if (pt || haft || head) axeB = pt ? pt.position : (haft ? haft : head).position; }
+            float best = 1e9f; Vector3 at = default; int tried = 0, noFloor = 0, nearThing = 0, onWay = 0, noRoom = 0, noFront = 0, unseen = 0, ok = 0; bool roofed = false;
+            for (float rr = 2f; rr <= 4.01f; rr += 0.5f) for (int k = 0; k < 24; k++)
+            {
+                var q = body + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * rr; if (T.Ground == null || !T.Ground.Contains(q.x, q.z)) continue; q.y = StandY(q.x, q.z); tried++;
+                if (Mathf.Abs(q.y - body.y) > 0.5f) { noFloor++; continue; }
+                bool near = Flat(q - fAt).magnitude < 1.8f || Flat(q - PileAt).magnitude < 1.8f || (AxeLaid && Flat(q - AxeAt).magnitude < 1.2f) || Flat(q - axeA).magnitude < 1.2f || Flat(q - axeB).magnitude < 1.2f; for (int i = 0; i < FirePoints.Count && i < FireWood.Count && !near; i++) if (FireWood[i].Count > 0 && Flat(FirePoints[i] - q).magnitude < 2.5f) near = true;
+                if (near) { nearThing++; continue; }
+                if (WayD(q) < 1.2f) { onWay++; continue; }
+                if (!StandFree(q.x, q.y, q.z, 1.8f, out _)) { noRoom++; continue; }
+                var front = q + Flat(body - q).normalized * 0.9f; front.y = StandY(front.x, front.z); if (Mathf.Abs(front.y - q.y) > 0.35f || !StandFree(front.x, front.y, front.z, 1.8f, out _)) { noFront++; continue; }
+                if (Physics.Linecast(body + Vector3.up * 1.0f, q + Vector3.up * 1.0f, ~0, QueryTriggerInteraction.Ignore)) { unseen++; continue; }
+                ok++; bool sky = OpenSky(q.x, q.z); float score = (sky ? 10f : 0f) + Mathf.Abs(rr - 3f) + k * 0.001f; if (score < best) { best = score; at = q; roofed = !sky; }
+            }
+            string counts = $"{tried} spots tried 2 to 4 m from his place: {ok} fit; refused: not on his floor {noFloor}, near the hull fire, the pile, the axe or a site fire {nearThing}, on his way out {onWay}, no room for it {noRoom}, no standing room in front {noFront}, a wall between it and him {unseen}";
+            if (best > 1e8f) { BenchSpotNote = "NO bench spot found. " + counts; Debug.LogWarning("CW bench spot: " + BenchSpotNote); return; }
+            var to = Flat(body - at); BenchSpotAt = at; BenchSpotYaw = Mathf.Repeat(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 360f); BenchSpotSet = true; benchLaid[LayKey] = (at, BenchSpotYaw);
+            BenchSpotNote = $"reserved at ({at.x:0.0}, {at.z:0.0}), {Flat(at - body).magnitude:0.0} m from his place, {Flat(at - fAt).magnitude:0.0} m from the hull fire, {Flat(at - PileAt).magnitude:0.0} m from the pile, {WayD(at):0.0} m off his way out, {(roofed ? "under the hull's roof" : "under open sky (no roofed spot had room)")}, facing him ({BenchSpotYaw:0} degrees){(AxeLaid ? $", {Flat(at - AxeAt).magnitude:0.0} m from the axe" : ", the axe not laid yet")}. {counts}";
+            Debug.Log("CW bench spot: " + BenchSpotNote);
+        }
         IEnumerator LayHullNight()
         {
             HullNightLaid = false; HullNightGivenUp = false; StartSettled = false; hearth.Clear(); hearthSeen = false; HullFireWood.Clear(); PileWood.Clear(); LooseTaken = 0; looseSeen = 0; HullNightNote = ""; HullFireNote = ""; HullWoodReset();
@@ -1848,6 +1908,7 @@ namespace GE.Survival.CrashWatch
             LayPlugs();
             HullNightLaid = true; HullLaidRealT = Time.realtimeSinceStartup;
             if (S.wakeAtHull && !ProbeWakeAtSpawn) WakeAtHull(body, fAt);
+            PickBenchSpot(body, fAt);
             HullNightNote = $"hull fire in {part} (floor under it and the step to his place: {HullFloorTiltM * 100f:0} cm; {HullFloorNote}): {S.hullFireLit} lit pieces of {HullFireCm:0.0} cm x {S.wreckWoodLenM} m; pile of {S.pilePieces} at {Flat(pile - fAt).magnitude:0.0} m from the hull fire, {Flat(pile - body).magnitude:0.0} m from his place{(near >= 0 ? $" (the model's fire point {near + 1}, {nd:0.0} m from the hull fire{(Mathf.Abs(PileTurnDeg) > 0.1f ? $"; turned {PileTurnDeg:0} degrees about the hull fire to stay {S.pileFromFireM:0} m clear of a burning site fire" : "")})" : "")}; {taken:0} site fires within {S.noLogsWithinM:0} m not laid";
             Debug.Log("CW hull night: " + HullNightNote);
         }
