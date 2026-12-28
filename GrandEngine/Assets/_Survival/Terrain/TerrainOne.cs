@@ -45,6 +45,7 @@ namespace GE.Survival.Terrain
         public bool Ready { get; private set; }
         // where the land started (0, 0)
         // CAP-A: on the river net, the start's ground (the land's start is world (0, 0)); the hand-built valley keeps the settings'
+        public Vector3 ZeroSite => Gen != null && Gen.CrashAt.HasValue ? new Vector3(Gen.CrashAt.Value.x, 0f, Gen.CrashAt.Value.y) : StartSite; // LAND-12K-1: the crash's own place when its maker names one
         public float ColdFloorY { get; private set; } = float.NaN;
         public Vector3 StartPoint => new Vector3(0f, Ground != null ? Ground.SurfaceHeight(0f, 0f) : 0f, 0f);
         public int FogMode { get; private set; }   // 0 far haze, 1 the game's fog, 2 off
@@ -188,7 +189,7 @@ namespace GE.Survival.Terrain
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
             Player.Place(at, toStart ? axisYaw : Player.transform.eulerAngles.y);
             if (toStart) Camera.ResetView(axisYaw);
-            ColdFloorY = Gen.Valley != null && settings.shape.valley.fromNet ? Gen.Height(StartSite.x, StartSite.z) : float.NaN; // PULL-1: the cold floor at the start (the camp feels as before)
+            ColdFloorY = Gen.Valley != null && settings.shape.valley.fromNet ? Gen.Height(ZeroSite.x, ZeroSite.z) : float.NaN; // PULL-1: the cold floor at the start (the camp feels as before)
             builtKey = Key(); pendingKey = null; Builds++; Ready = true;
             if (Gen.Valley != null) Debug.Log("BIOME " + Gen.Valley.Describe());
             Debug.Log($"TERRAIN seed {Seed}: {Ground.Nx}x{Ground.Nz} points ({settings.patchSize:0} m at {settings.cellSize} m) generated in {GenerateMs:0} ms; " +

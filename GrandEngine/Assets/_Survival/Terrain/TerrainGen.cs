@@ -176,6 +176,8 @@ namespace GE.Survival.Terrain
         float Back(float metresAtSource) => metresAtSource * Scale; // a length out past the floor, back to the land's metres
         // CRASH-REBUILD-1 (Coder 3, the Lead's grant 12-28): the land's height is the bare land shaped by the landmarks' stamps (LandStamps.cs). No stamps = the bare land, bit for bit.
         public LandStamps Stamps;
+        /// Where he wakes, world xz, set by the crash's stamp maker (inside LandStamps.Fill). The cold's zero height and the fog's floor are read there. Not set = the start place, as before.
+        public Vector2? CrashAt;
         public float BareHeight(float x, float z) => Valley != null ? Valley.Height(x, z) : SampleBare(x, z).Height;
         public float Height(float x, float z) { float h = BareHeight(x, z); return Stamps != null && Stamps.Count > 0 ? Stamps.Apply(x, z, h) : h; }
         // POINT-1: one read: sub-biome, height, slope (1 m steps), the nearest water and its facts, the wind's share. On the old
