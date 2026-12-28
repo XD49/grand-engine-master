@@ -58,18 +58,36 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (slide && da && db) { var s = slide.position - go.transform.position; var e = db.position - da.position; var mid = (da.position + db.position) / 2f - go.transform.position; Say($"{n} PLACE: the slide runs {new Vector2(s.x, s.z).magnitude:0.0} m flat (rise {s.y:0.00} m) at bearing {Bear(s):0}; the dug-in edge is {e.magnitude:0.0} m long at bearing {Bear(e):0}, its middle {new Vector2(mid.x, mid.z).magnitude:0.0} m from the pivot at bearing {Bear(mid):0} and {mid.y:0.00} m over it; the edge lies {Mathf.Abs(Mathf.DeltaAngle(Bear(s), Bear(e))):0} degrees off the slide line (90 = square across it)"); }
                 // ---- the walk-in test and the machines' map, at each sink
                 bool hull = n == "Hauler_Nose" || n == "Hauler_Mid" || n == "Hauler_Tail" || n == "Hauler_HullSlice";
-                foreach (float sink in new[] { 0.10f, 0.25f, 0.40f })
+                foreach (float sink in new[] { 0.10f, 0.25f, n == "Hauler_Mid" ? 0.35f : 0.40f })
                 {
                     go.transform.position = new Vector3(go.transform.position.x, -sink, go.transform.position.z); Physics.SyncTransforms();
-                    if (hull) foreach (float step in new[] { 0.30f, 0.40f }) Walk(n, go, mc, gcol, sink, step, stand, fireP);
+                    if (hull) foreach (float step in new[] { 0.30f }) Walk(n, go, mc, gcol, sink, step, stand, fireP);
                     if (sink == 0.25f) foreach (float yaw in new[] { 0f, 37f }) { go.transform.rotation = Quaternion.Euler(0f, yaw, 0f); Physics.SyncTransforms(); Map(n, go, mc, sink, yaw, stand, hull); }
                     go.transform.rotation = Quaternion.identity;
                 }
-                // Art's tilt limit, the dug-in edge down, about the pivot (the axis lies along the edge)
-                float tilt = n == "Hauler_Nose" ? 2.5f : hull ? 3f : 0f;
-                if (tilt > 0f && da && db) foreach (float sink in new[] { 0.25f, 0.40f })
+                // Art's corrected limits (main 594c98867): Nose and Tail 4 degrees any way, Mid 4 along the slide and 2 across (one oval), sink 10 to 40 cm (Mid 35).
+                // Eight directions of "this side down", at the shallowest and the deepest sink, the 30 cm step. The hull slice keeps 3 degrees, its edge down.
+                bool big = n == "Hauler_Nose" || n == "Hauler_Mid" || n == "Hauler_Tail";
+                if (big && slide)
                 {
-                    go.transform.rotation = Quaternion.identity; go.transform.position = new Vector3(go.transform.position.x, -sink, go.transform.position.z); var ax = db.position - da.position; ax.y = 0f; ax.Normalize(); var piv = go.transform.position; float y0 = (da.position.y + db.position.y) / 2f;
+                    go.transform.rotation = Quaternion.identity; var sd = slide.position - go.transform.position; sd.y = 0f; sd.Normalize(); float along = 4f, across = n == "Hauler_Mid" ? 2f : 4f, deep = n == "Hauler_Mid" ? 0.35f : 0.40f;
+                    foreach (float sink in new[] { 0.10f, 0.25f, deep })
+                    {
+                        int inN = 0, standN = 0; string worst = ""; float worstShare = 2f, steepest = 0f, highest = 0f; string fails = "";
+                        for (int d = 0; d < 8; d++)
+                        {
+                            float th = d * 45f * Mathf.Deg2Rad, c = Mathf.Cos(th), si = Mathf.Sin(th), lim = 1f / Mathf.Sqrt(c * c / (along * along) + si * si / (across * across)); var down = Quaternion.Euler(0f, d * 45f, 0f) * sd; var ax = Vector3.Cross(Vector3.up, down);
+                            go.transform.rotation = Quaternion.identity; go.transform.position = new Vector3(go.transform.position.x, -sink, go.transform.position.z); go.transform.RotateAround(go.transform.position, ax, lim); Physics.SyncTransforms();
+                            Quiet = true; Walk(n, go, mc, gcol, sink, 0.30f, stand, fireP); Quiet = false; float share = lastAll > 0f ? lastGot / lastAll : 0f;
+                            if (lastGot > 1f) inN++; else fails += $" [{d * 45} degrees off the slide, {lim:0.0} degrees]"; if (lastStand && lastGot > 1f) standN++; steepest = Mathf.Max(steepest, lastSteep); highest = Mathf.Max(highest, lastHigh);
+                            if (share < worstShare) { worstShare = share; worst = $"{d * 45} degrees off the slide down by {lim:0.0} degrees: {lastGot:0.0} of {lastAll:0.0} m2"; }
+                        }
+                        Say($"{n} TILT sunk {sink * 100f:0} cm, step 30 cm, tilted to Art's limit with each of 8 sides down: entered in {inN} of 8, PLACE_Stand reached in {standN} of 8; the least floor reached: {worst}; the steepest floor he walked {steepest:0} degrees (the body's limit is 45); the highest step from the ground onto the piece {highest * 100f:0} cm{(fails.Length > 0 ? "; NOT entered with this side down:" + fails : "")}");
+                    }
+                }
+                else if (hull && da && db) foreach (float sink in new[] { 0.25f, 0.40f })
+                {
+                    float tilt = 3f; go.transform.rotation = Quaternion.identity; go.transform.position = new Vector3(go.transform.position.x, -sink, go.transform.position.z); var ax = db.position - da.position; ax.y = 0f; ax.Normalize(); var piv = go.transform.position; float y0 = (da.position.y + db.position.y) / 2f;
                     go.transform.RotateAround(piv, ax, tilt); if ((da.position.y + db.position.y) / 2f > y0) go.transform.RotateAround(piv, ax, -2f * tilt); Physics.SyncTransforms();
                     Walk(n, go, mc, gcol, sink, 0.30f, stand, fireP, $" TILTED {tilt:0.#} degrees (the dug-in edge {(y0 - (da.position.y + db.position.y) / 2f) * 100f:0} cm lower)");
                 }
@@ -82,18 +100,20 @@ namespace GE.Survival.CrashWatch.EditorTools
         static float Bear(Vector3 v) => Mathf.Repeat(Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, 360f);
 
         // every near-level top face under (x, z), from above down: the ray is started again under each hit
-        static void Floors(float x, float z, float top, List<(float y, Collider c)> into)
+        static float lastSlope; static readonly Dictionary<long, float> slopeAt = new Dictionary<long, float>();
+        static void Floors(float x, float z, float top, List<(float y, Collider c)> into, List<float> slopes = null)
         {
-            into.Clear(); float y = top;
-            for (int i = 0; i < 12; i++) { if (!Physics.Raycast(new Vector3(x, y, z), Vector3.down, out var h, y + 2f, ~0, QueryTriggerInteraction.Ignore)) break; if (h.normal.y > 0.7f) into.Add((h.point.y, h.collider)); y = h.point.y - 0.03f; if (y < -1f) break; }
+            into.Clear(); slopes?.Clear(); float y = top;
+            for (int i = 0; i < 12; i++) { if (!Physics.Raycast(new Vector3(x, y, z), Vector3.down, out var h, y + 2f, ~0, QueryTriggerInteraction.Ignore)) break; if (h.normal.y > 0.7f) { into.Add((h.point.y, h.collider)); slopes?.Add(Mathf.Acos(Mathf.Clamp01(h.normal.y)) * Mathf.Rad2Deg); } y = h.point.y - 0.03f; if (y < -1f) break; }
         }
+        static float lastAll, lastGot, lastSteep, lastHigh; static bool lastStand; public static bool Quiet;
         static void Walk(string n, GameObject go, MeshCollider mc, Collider ground, float sink, float step, Transform stand, Transform fireP, string tag = "")
         {
             const float cell = 0.2f, R = CrashWatchRig.BodyR, head = 1.8f; var bb = mc.bounds; bb.Expand(new Vector3(4f, 0f, 4f));
-            int nx = Mathf.CeilToInt(bb.size.x / cell), nz = Mathf.CeilToInt(bb.size.z / cell); var nodes = new List<(float y, bool onPiece, bool ok)>[nx * nz]; var tmp = new List<(float y, Collider c)>();
+            int nx = Mathf.CeilToInt(bb.size.x / cell), nz = Mathf.CeilToInt(bb.size.z / cell); var nodes = new List<(float y, bool onPiece, bool ok)>[nx * nz]; var tmp = new List<(float y, Collider c)>(); var sl = new List<float>(); slopeAt.Clear();
             for (int z = 0; z < nz; z++) for (int x = 0; x < nx; x++)
             {
-                float wx = bb.min.x + (x + 0.5f) * cell, wz = bb.min.z + (z + 0.5f) * cell; Floors(wx, wz, bb.max.y + 1f, tmp); var l = new List<(float, bool, bool)>();
+                float wx = bb.min.x + (x + 0.5f) * cell, wz = bb.min.z + (z + 0.5f) * cell; Floors(wx, wz, bb.max.y + 1f, tmp, sl); var l = new List<(float, bool, bool)>(); for (int k = 0; k < sl.Count; k++) slopeAt[((long)(x + z * nx) << 8) | (long)k] = sl[k];
                 foreach (var (y, c) in tmp) { float lo = y + step + R, hi = Mathf.Max(lo, y + head - R); bool free = !Physics.CheckCapsule(new Vector3(wx, lo, wz), new Vector3(wx, hi, wz), R, ~0, QueryTriggerInteraction.Ignore); l.Add((y, c == mc, free)); }
                 nodes[x + z * nx] = l;
             }
@@ -110,10 +130,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                     for (int j = 0; j < l.Count; j++) { if (!l[j].ok) continue; float up = l[j].y - me.y; if (up > step + 0.005f || up < -1.5f) continue; long key = ((long)(ax + az * nx) << 8) | (long)j; if (!seen.Contains(key) && !me.onPiece && l[j].onPiece) highStep = Mathf.Max(highStep, up); Push(ax, az, j); }
                 }
             }
-            int all = 0, got = 0; float fLo = 1e9f, fHi = -1e9f, uLo = 1e9f; 
-            for (int i = 0; i < nodes.Length; i++) for (int k = 0; k < nodes[i].Count; k++) { var nd = nodes[i][k]; if (!nd.onPiece || !nd.ok || nd.y > 1.2f) continue; all++; if (seen.Contains(((long)i << 8) | (long)k)) { got++; fLo = Mathf.Min(fLo, nd.y); fHi = Mathf.Max(fHi, nd.y); } else uLo = Mathf.Min(uLo, nd.y); }
+            int all = 0, got = 0; float fLo = 1e9f, fHi = -1e9f, uLo = 1e9f, steep = 0f; 
+            for (int i = 0; i < nodes.Length; i++) for (int k = 0; k < nodes[i].Count; k++) { var nd = nodes[i][k]; if (!nd.onPiece || !nd.ok || nd.y > 1.2f) continue; all++; if (seen.Contains(((long)i << 8) | (long)k)) { got++; fLo = Mathf.Min(fLo, nd.y); fHi = Mathf.Max(fHi, nd.y); steep = Mathf.Max(steep, slopeAt[((long)i << 8) | (long)k]); } else uLo = Mathf.Min(uLo, nd.y); }
             string At(Transform t, string what) { if (!t) return ""; int x = Mathf.FloorToInt((t.position.x - bb.min.x) / cell), z = Mathf.FloorToInt((t.position.z - bb.min.z) / cell); bool r = false, any = false; for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) { int ax = x + dx, az = z + dz; if (ax < 0 || az < 0 || ax >= nx || az >= nz) continue; var l = nodes[ax + az * nx]; for (int k = 0; k < l.Count; k++) if (l[k].onPiece && l[k].ok && l[k].y < 1.2f) { any = true; if (seen.Contains(((long)(ax + az * nx) << 8) | (long)k)) r = true; } } return $"; {what}: {(r ? "reached" : any ? "NOT reached (he could stand there)" : "NO standing floor within 0.4 m of it")}"; }
-            Say($"{n} WALK{tag} sunk {sink * 100f:0} cm, step {step * 100f:0} cm: floor of the piece he can stand on (under 1.2 m) {all * cell * cell:0.0} m2, reached on foot from outside {got * cell * cell:0.0} m2{(got > 0 ? $" (floor {fLo * 100f:0} to {fHi * 100f:0} cm over the ground; the highest single step from the ground onto the piece that was used: {highStep * 100f:0} cm)" : $" (NOT ONE spot; the lowest floor he could stand on is {uLo * 100f:0} cm over the ground)")}{At(stand, "PLACE_Stand")}{At(fireP, "PLACE_Fire")}");
+            lastAll = all * cell * cell; lastGot = got * cell * cell; lastSteep = steep; lastHigh = highStep; lastStand = !stand || At(stand, "s").Contains(": reached");
+            if (!Quiet) Say($"{n} WALK{tag} sunk {sink * 100f:0} cm, step {step * 100f:0} cm: floor of the piece he can stand on (under 1.2 m) {all * cell * cell:0.0} m2, reached on foot from outside {got * cell * cell:0.0} m2{(got > 0 ? $" (floor {fLo * 100f:0} to {fHi * 100f:0} cm over the ground; the highest single step from the ground onto the piece that was used: {highStep * 100f:0} cm; the steepest floor of the piece he walked: {steep:0} degrees)" : $" (NOT ONE spot; the lowest floor he could stand on is {uLo * 100f:0} cm over the ground)")}{At(stand, "PLACE_Stand")}{At(fireP, "PLACE_Fire")}");
         }
         // the machines' map as the patrol makes it (1 m cells at whole metres; a cell is closed if a box 0.9 x 0.6 x 0.9 m at 0.65 m over the ground touches the solid)
         static void Map(string n, GameObject go, MeshCollider mc, float sink, float yaw, Transform stand, bool hull)
