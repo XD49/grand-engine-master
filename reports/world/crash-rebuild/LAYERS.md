@@ -137,19 +137,62 @@ Numbers the seed rolls from (layer 3), all stand-ins:
 
 Layers 2 and 3 are PASSED (director, 28 Dec, at 5dc27bbb8). This is the layer to judge now.
 
-Sheet: `layer4_seeds1to12.png`, the same twelve seeds, places and borders as the layer 2+3 sheet. Dark band = burnt ground. Blue tint = cut (gouges and beds). Pale yellow = raised (banks). Pink = any face over 45 degrees. Thin black boxes = the pieces, for place only. `layer4_seeds123.png` is the closer view of seeds 1 to 3.
+Pictures:
+- `layer4_closeup_seeds1to12.png`: the wake hull and its surroundings, 60 m across, height lines every 0.5 m (every 2 m darker). Blue = cut. Yellow = raised. Dark = burnt. Pink = over 45 degrees. Black boxes = pieces. Yellow dot in black = his place. Red dots = fires. Brown square = the wood pile.
+- `layer4_side_cuts.png`: one side-on cut per type along the wake hull's line, true scale. Grey dashes = the land before. White = after. Yellow box = the Nose's solid; its dashed line is the pivot's level. The blue figure is 1.8 m. Top: slide (seed 3 forced to a slide, because no seed of the twelve places as a slide now). Middle: broken (seed 3). Bottom: tumbled (seed 1).
+- `layer4_seeds1to12.png`: the whole site, as before.
+
+Two guards were built on the Lead's order: the ground under the wake place (12 degrees) and the steepest crash-made face (35 degrees, by wider soft rims).
 
 Weak points first.
-- **Three seeds have crash-made faces over 45 degrees, and each touches a walk-in hull's side** (seeds 1, 8, 11). They are small: 8, 6 and 13 m2, steepest 49 to 52 degrees. He walks up to 60, so he can cross them; the count here is over 45. The other nine seeds have none.
-  - Seeds 1 and 8: the edge of a side bank, 10 m from his place, against the wake hull's side.
-  - Seed 11: the bed of the far hull, 156 m from his place. Its bed is cut 2.1 m into a slope, the deepest cut of the twelve.
-  - Whether one sits at a door is not measured: the layout does not know where the doors are yet (layer 9).
-- **The wood pile and the second fire sit on a slope on some seeds.** The pile: 24 degrees on seed 2, 20 on seed 7, about 16 on seeds 1, 9, 10. The second fire: 20 degrees on seeds 2 and 7. He can stand and walk there. But the wood is free physical bodies and may roll on 20 degrees or more. Not tested (needs Play). Proposal: one number, "steepest ground under the wake place's fires and pile" (stand-in 12 degrees), as a guard in the site search. Not built.
-- His own place and the hull fire are near level on every seed: 0 to 2.8 degrees.
-- **Rims that turn to bare rock** (faces from 42 degrees on crash-shaped ground): 0 to 4 m2 on nine seeds; 21, 13 and 20 m2 on seeds 1, 8, 11. Proposal: one number, "steepest crash-made face" (stand-in 35 degrees). Each bank and bed would widen its soft rim until its own steepest face is under that, where the land is not already steeper. The land's rock rule stays untouched. Not built; a wider rim also widens the crash's true shape, so the layer 2 water test moves with it.
-- At this scale the shaping is small. The gouge is 9 to 28 px wide.
-- The burnt ground shows on the map only. The game's ground does not read the tint yet (waits for Art's skin).
-- The big pink areas are the land's own mountain sides, not the crash.
+- **Seed 2 no longer places within 200 m.** It is the only slide of the twelve. The 12 degrees under the wake place stops it: it places at 18 degrees (120 m move), not at 15. The 35 degree rule is not the cause. Seed 1 forced to a slide also fails. Every seed still places as broken and as tumbled.
+- **The 35 degree rule does not hold where the bank ahead meets a hull's bed.** The close-up shows it at the Nose's front on eleven seeds: 6 to 12 m2 over 45 degrees, steepest 50 to 56. The rule widens each stamp's own rim. This face comes from two stamps together: the bed cuts the foot of the 2 m bank. It lies against the hull's front wall (see the side cuts). The earlier, coarser map missed most of it. Seed 6 has none (its bed rim grew to 4.5 m).
+- What the rule did cure: the side-bank and far-bed faces of the earlier sheet. No face over 45 degrees is left by a bed or a gouge on any seed.
+- A cure for the bank face would be to make the Nose's bed rim at least 2.2 times the bank's height towards the bank (4.4 m), or to stand the bank further off. Not built; either changes the look of the bank he has on the sheet.
+- One change beyond the order: a bed is now worked out before the banks and stamped after them. Before, the bank ahead lifted the front of the Nose's bed, so the Nose pitched up to its limit (2.8 degrees) on flat land. Now it follows the land (0.2 to 2.8).
+- The wake place's ground is now gentle on every placed seed: pile at most 10.8 degrees, second fire at most 10.6, near fire at most 5.3.
+- Seven seeds lie in a different place than on the passed 2+3 sheet (1, 6, 7, 9, 10 moved or turned; 2 does not place). The 2+3 sheet is redrawn to match.
+- The burnt ground shows on the maps only (waits for Art's skin).
+
+Per seed, after both guards:
+
+| Seed | Type | Move | Deepest cut | Highest raise | Faces over 45, whole site (steepest) | Near the wake hull, fine scale | Shaped land to water | Slope: his place | Near fire | Second fire | Pile |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | tumbled | 50 m | 2.7 m | 1.9 m | 8 m2 (52) | 11.7 m2 (54) | 14.0 m | 2.8 | 1.3 | 3.9 | 4.2 |
+| 2 | slide | NOT PLACED | | | | | | | | | |
+| 3 | broken | 51 m | 0.7 m | 1.9 m | 7 m2 (48) | 8.8 m2 (51) | 13.1 m | 0.4 | 1.0 | 8.7 | 0.7 |
+| 4 | broken | 64 m | 0.5 m | 2.0 m | 6 m2 (49) | 8.7 m2 (51) | 15.0 m | 0.4 | 3.3 | 10.6 | 4.0 |
+| 5 | tumbled | 0 | 1.1 m | 2.0 m | 6 m2 (48) | 8.6 m2 (51) | 15.8 m | 0.2 | 0.7 | 6.3 | 0.4 |
+| 6 | tumbled | 36 m | 1.6 m | 1.7 m | none | none (42) | 14.6 m | 2.8 | 5.3 | 7.0 | 5.4 |
+| 7 | tumbled | 50 m | 1.0 m | 2.0 m | 8 m2 (53) | 11.3 m2 (56) | 27.0 m | 2.3 | 0.9 | 6.1 | 2.3 |
+| 8 | tumbled | 85 m | 0.9 m | 2.0 m | 7 m2 (52) | 10.2 m2 (54) | 13.3 m | 0.4 | 3.1 | 3.2 | 7.1 |
+| 9 | broken | 30 m | 0.7 m | 1.9 m | 4 m2 (47) | 6.9 m2 (50) | 13.4 m | 2.5 | 4.5 | 5.2 | 10.8 |
+| 10 | broken | 67 m | 0.9 m | 2.0 m | 10 m2 (53) | 12.4 m2 (55) | 19.7 m | 1.2 | 3.6 | 5.6 | 9.2 |
+| 11 | broken | 0 | 2.1 m | 2.0 m | 3 m2 (46) | 5.5 m2 (50) | 15.2 m | 1.2 | 1.9 | 7.0 | 1.2 |
+| 12 | broken | 41 m | 0.6 m | 1.9 m | 6 m2 (48) | 8.2 m2 (50) | 11.6 m | 0.6 | 1.6 | 7.6 | 3.8 |
+
+Every face over 45 degrees in this table is by a bank; none by a bed or a gouge. All placed seeds keep the shaped land, wider rims included, outside the 10 m water margin. Soft rims that grew: seed 1 Mid's bed 6.4 m, seed 6 Nose's bed 4.5 m, seed 11 Mid's bed 5.4 m; a few banks ahead 4.4 to 4.7 m. The rest keep their plain rim.
+
+Before the two guards (5ddd5568e), for the seeds the Lead asked about: seeds 1, 8, 11 had 8, 6, 13 m2 over 45 degrees by a side bank or the far bed; the pile lay on 24 degrees on seed 2 and 20 on seed 7. Now: those side-bank and bed faces are gone, the pile on seed 7 lies on 2.3 degrees, and seed 2 does not place.
+
+Every seed forced to each type, after both guards (move, unevenness):
+
+| Seed | As slide | As broken | As tumbled |
+|---|---|---|---|
+| 1 | NOT PLACED | 30 m, 5.9 | 50 m, 3.2 |
+| 2 | NOT PLACED | 82 m, 3.8 | 89 m, 2.8 |
+| 3 | 78 m, 2.7 | 51 m, 1.7 | 60 m, 0.9 |
+| 4 | 76 m, 2.1 | 64 m, 1.5 | 71 m, 1.8 |
+| 5 | 51 m, 3.9 | 0 m, 2.1 | 0 m, 2.0 |
+| 6 | 72 m, 2.8 | 72 m, 3.1 | 36 m, 6.7 |
+| 7 | 41 m, 5.6 | 42 m, 3.5 | 50 m, 3.0 |
+| 8 | 92 m, 4.3 | 80 m, 5.2 | 85 m, 3.3 |
+| 9 | 22 m, 4.3 | 30 m, 2.4 | 30 m, 2.3 |
+| 10 | 71 m, 1.9 | 67 m, 3.5 | 60 m, 3.9 |
+| 11 | 22 m, 2.8 | 0 m, 5.7 | 0 m, 4.9 |
+| 12 | 51 m, 1.5 | 41 m, 1.4 | 50 m, 1.0 |
+
+The side cuts in numbers: the Nose's solid is 16.1 m long and 7.5 m high. Its pivot sits 0.25 m under its bed. The bank ahead stands 1.9 m over the old land.
 
 What is shaped, per type:
 - SLIDE: one gouge along the whole line (deepest at the Nose), side banks along it, a bank ahead of each hull, a level bed under each hull, burnt ground along the line.
@@ -157,26 +200,7 @@ What is shaped, per type:
 - TUMBLED: as broken, with short deep gouges (6 to 12 m, 0.8 m deep).
 - Small pieces: a 7 m gouge, 0.3 m deep, lightly burnt.
 
-Per seed:
-
-| Seed | Type | Deepest cut | Highest raise | Crash-made faces over 45 (steepest) | Over 42 | Shaped land to water (margin 10 m) | Slope: his place | Near fire | Second fire | Pile |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | tumbled | 1.6 m | 1.9 m | 8 m2 (49), a side bank | 21 m2 | 12.8 m, inside | 2.8 | 3.2 | 7.9 | 15.7 |
-| 2 | slide | 0.9 m | 2.0 m | none | 1 m2 | 12.5 m, inside | 2.8 | 5.4 | 20.4 | 24.2 |
-| 3 | broken | 0.7 m | 1.9 m | none | 3 m2 | 13.1 m, inside | 2.8 | 1.0 | 9.9 | 2.7 |
-| 4 | broken | 0.5 m | 2.0 m | none | 3 m2 | 15.0 m, inside | 2.8 | 3.3 | 11.5 | 4.0 |
-| 5 | tumbled | 1.1 m | 2.0 m | none | 4 m2 | 15.8 m, inside | 2.8 | 0.7 | 7.2 | 1.2 |
-| 6 | tumbled | 1.2 m | 2.0 m | none | 2 m2 | 13.2 m, inside | 1.4 | 14.0 | 6.0 | 8.8 |
-| 7 | tumbled | 1.4 m | 1.9 m | none | 3 m2 | 19.7 m, inside | 0.3 | 13.5 | 19.8 | 19.7 |
-| 8 | tumbled | 0.9 m | 2.0 m | 6 m2 (51), a side bank | 13 m2 | 18.2 m, inside | 2.8 | 2.9 | 4.2 | 2.6 |
-| 9 | broken | 0.8 m | 1.9 m | none | 1 m2 | 43.4 m, inside | 0.0 | 4.6 | 3.3 | 16.2 |
-| 10 | broken | 1.1 m | 1.9 m | none | 0 | 18.2 m, inside | 2.8 | 6.7 | 4.3 | 16.6 |
-| 11 | broken | 2.1 m | 2.0 m | 13 m2 (52), mostly the far hull's bed | 20 m2 | 15.2 m, inside | 2.2 | 1.9 | 7.5 | 1.1 |
-| 12 | broken | 0.6 m | 1.9 m | none | 1 m2 | 11.6 m, inside | 2.8 | 1.6 | 8.4 | 3.8 |
-
-The hull fire's slope equals his place's (both on the hull's bed). The highest raise is always the bank ahead of the Nose (2.0 m). "Inside" = no shaped land, soft rims included, comes within the 10 m margin of water.
-
-Hull tilt: each piece carries its own two numbers from Art (tilt along, tilt across; Nose and Tail 4 and 4, Mid 4 and 2). The layout reads them per piece, so a piece Art allows on its side only needs its number raised. Lying on a side waits for Art's limits (director: "yes hulls can also lying on their side too").
+Hull tilt: each piece carries its own two numbers from Art (tilt along, tilt across). Lying on a side is approved for the tumbled type and waits to be built (Art's page ART-HAULER-SIDE-2).
 
 | Number | Value | What it does |
 |---|---|---|
@@ -192,8 +216,9 @@ Hull tilt: each piece carries its own two numbers from Art (tilt along, tilt acr
 | burnt ground | gouge width + 2.5 m each side, 4 m rim | The burnt band's size. |
 | a fallen hull's own gouge depth | 0.45 m (tumbled 0.8 m) | Deepest at the hull, nothing at its far end. |
 | a small piece's gouge | 7 m long, 0.3 m deep, 2 m rim | |
-| PROPOSED: steepest crash-made face | 35 degrees (stand-in) | Rims widen until no bank or bed is steeper. Not built. |
-| PROPOSED: steepest ground under the wake place's fires and pile | 12 degrees (stand-in) | A guard in the site search. Not built. |
+| steepest crash-made face | 35 degrees (Lead's stand-in) | A bank, bed or own gouge widens its soft rim until its own face is under this on the land it lies on. Land already steeper keeps the plain rim. |
+| widest soft rim | 10 m (stand-in) | The most a rim may grow for that. |
+| steepest ground under the wake place | 12 degrees (Lead's stand-in) | His place, the three fires and the pile. A steeper place is never taken. Seed 2 needs 18. |
 
 Results: 17 to 22 stamps on a straight, fan, broken or tumbled crash, 43 on a curved slide (the gouge and burnt ground follow the bend in 10 m pieces that act as one stamp). 
 

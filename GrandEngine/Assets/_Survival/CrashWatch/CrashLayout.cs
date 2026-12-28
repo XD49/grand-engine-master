@@ -38,6 +38,9 @@ namespace GE.Survival.CrashWatch
             public static float NearFireM = 5f, NearFireDeg = -5f, SecondFireM = 14f, SecondFireDeg = 20f; // from the wake hull's open edge; degrees clockwise of up the slide
             public static float PileUpM = 0.5f, PileLeftM = 2.5f; // the wood pile, from the open edge
             public static float GougeDeepM = 0.5f, GougeRimM = 2.5f, BankHighM = 1.0f, BankRimM = 3.0f, NoseBankHighM = 2.0f, NoseBankRimM = 5.5f, BedRimM = 3f;
+            public static float KernelSlopeDeg = 12f;        // GUARD (Lead's stand-in): the steepest ground under his place, the wake place's three fires and the pile; a steeper place is never taken
+            public static float FaceSteepDeg = 35f;          // GUARD (Lead's stand-in): the steepest face the crash may make; a bank, bed or own gouge widens its soft rim until it is under this
+            public static float RimWidestM = 10f;            // the widest a soft rim may grow for that (stand-in)
             public static float SinkM = 0.25f;               // every walk-in hull, inside Art's limits (10 to 40 cm; Mid 35)
             public static float WaterMarginM = 10f;          // STAND-IN: the whole outline of the crash (pieces, shaped land, the fires and pile at the hull) keeps this far from any water
             public static float TiltShare = 0.7f;            // a hull leans with the land up to this share of Art's limit
@@ -397,12 +400,24 @@ namespace GE.Survival.CrashWatch
             return true;
         }
 
-        void Stamp(TerrainGen g, LandStamp s) { Stamps.Add(s); if (!planOnly) g.Stamps.Add(s); }
-        float Mean(TerrainGen g, Vector2 p, float r) { float s = 0f; for (int k = 0; k < 9; k++) s += g.Height(p.x + (k % 3 - 1) * r, p.y + (k / 3 - 1) * r); return s / 9f; }
+        // the land with this crash's own stamps on it, the same whether the place is only being tried or is really cut
+        LandStamps own;
+        public float H(TerrainGen g, float x, float z) { float b = g.BareHeight(x, z); return own == null ? b : own.Apply(x, z, b); }
+        public float SlopeDeg(TerrainGen g, Vector2 p) { float gx = (H(g, p.x + 1f, p.y) - H(g, p.x - 1f, p.y)) * 0.5f, gz = (H(g, p.x, p.y + 1f) - H(g, p.x, p.y - 1f)) * 0.5f; return Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg; }
+        void Stamp(TerrainGen g, LandStamp s) { Stamps.Add(s); own.Add(s); if (!planOnly) g.Stamps.Add(s); }
+        float Mean(TerrainGen g, Vector2 p, float r) { float s = 0f; for (int k = 0; k < 9; k++) s += H(g, p.x + (k % 3 - 1) * r, p.y + (k / 3 - 1) * r); return s / 9f; }
+        // SOFT RIMS (R.FaceSteepDeg): how steeply the land already leans where a stamp will lie, and the rim that keeps the stamp's own face under the limit on that land.
+        // A soft rim's steepest point adds 1.5 x height / rim to the land's lean. Land already over the limit keeps the plain rim: that face is the land's own.
+        float LandTan(TerrainGen g, Vector2 a, Vector2 b) { float m = 0f; for (int k = 0; k <= 2; k++) { var p = Vector2.Lerp(a, b, k * 0.5f); float gx = (H(g, p.x + 2f, p.y) - H(g, p.x - 2f, p.y)) * 0.25f, gz = (H(g, p.x, p.y + 2f) - H(g, p.x, p.y - 2f)) * 0.25f; m = Mathf.Max(m, Mathf.Sqrt(gx * gx + gz * gz)); } return m; }
+        float SoftRim(TerrainGen g, Vector2 a, Vector2 b, float rim, float high, float landShare = 1f)
+        {
+            float lim = Mathf.Tan(R.FaceSteepDeg * Mathf.Deg2Rad), land = LandTan(g, a, b); if (land >= lim) return rim;
+            float room = lim - land * landShare; return Mathf.Clamp(room <= 0.02f ? R.RimWidestM : 1.5f * Mathf.Abs(high) / room, rim, Mathf.Max(rim, R.RimWidestM));
+        }
         // the crash cuts the land: burnt ground, the gouges, the banks at their sides and ahead of each hull, then a bed under each hull
         void Cut(TerrainGen g)
         {
-            if (!Ok || WakePut == null) return; if (g.Stamps == null) g.Stamps = new LandStamps();
+            if (!Ok || WakePut == null) return; if (g.Stamps == null) g.Stamps = new LandStamps(); own = new LandStamps();
             var nose = WakePut.At; float far = LineLen, half = WakePut.F.GougeWidth * 0.5f;
             // the burnt ground and the main gouge follow the line: one stamp when it is straight, a chain of 10 m pieces when it bends
             var ss = new List<float> { 0f }; if (BendDeg != 0f) for (float s = 10f; s < far - 5f; s += 10f) ss.Add(s); ss.Add(far);
@@ -417,7 +432,26 @@ namespace GE.Survival.CrashWatch
             {
                 if (p == WakePut) continue; float w = p.F.GougeWidth * 0.5f, back = p.GougeM, deep = p.GougeDeep; var up = -p.Fwd;
                 if (p.Burnt) Stamp(g, new LandStamp { Name = "burnt ground of " + p.Name, Mode = LandStampMode.Add, A = p.At + up * (back + 4f), B = p.At, HalfWidth = Mathf.Max(0.5f, w) + 2.5f, Rim = 4f, Tint = 0.9f });
-                Stamp(g, new LandStamp { Name = "gouge of " + p.Name, Mode = LandStampMode.Add, A = p.At + up * back, B = p.At, HalfWidth = Mathf.Max(0.5f, w), Rim = p.WalkIn ? R.GougeRimM : 2f, Depth = 0f, DepthB = -deep, Tint = p.WalkIn ? 0f : 0.6f });
+                Stamp(g, new LandStamp { Name = "gouge of " + p.Name, Mode = LandStampMode.Add, A = p.At + up * back, B = p.At, HalfWidth = Mathf.Max(0.5f, w), Rim = SoftRim(g, p.At + up * back * 0.5f, p.At, p.WalkIn ? R.GougeRimM : 2f, deep), Depth = 0f, DepthB = -deep, Tint = p.WalkIn ? 0f : 0.6f });
+            }
+            // a bed under each hull: the cut land drawn to one plane along the hull's long side, leaning with the land inside Art's limit.
+            // It is worked out here, before the banks, so its soft rim answers to the land and the gouge alone; it is stamped after the banks, so the ground under a hull is always its bed.
+            var beds = new Dictionary<Put, LandStamp>();
+            foreach (var p in Puts)
+            {
+                if (!p.WalkIn && p.Name != "Hauler_HullSlice") continue;
+                var f = p.F; var fw = p.Fwd; var rt = new Vector2(fw.y, -fw.x); float la = f.LowAlongHi - f.LowAlongLo, lc = f.LowAcrossHi - f.LowAcrossLo; bool along = la >= lc;
+                var axis = along ? fw : rt; float lo = along ? f.LowAlongLo : f.LowAcrossLo, hi = along ? f.LowAlongHi : f.LowAcrossHi, sLo = along ? f.LowAcrossLo : f.LowAlongLo, sHi = along ? f.LowAcrossHi : f.LowAlongHi, hw = (sHi - sLo) * 0.5f;
+                var mid = p.At + (along ? rt : fw) * ((sLo + sHi) * 0.5f); var a = mid + axis * (lo + hw); var b = mid + axis * (hi - hw); if (hi - lo < 2f * hw + 0.5f) { a = mid + axis * ((lo + hi) * 0.5f - 0.25f); b = mid + axis * ((lo + hi) * 0.5f + 0.25f); }
+                float ha = Mean(g, a, 1.5f), hb = Mean(g, b, 1.5f), len = Vector2.Distance(a, b), lim = (along ? f.Rule.TiltAlong : f.Rule.TiltAcross) * R.TiltShare, mean = (ha + hb) * 0.5f;
+                float deg = Mathf.Clamp(Mathf.Atan2(hb - ha, len) * Mathf.Rad2Deg, -lim, lim), dh = Mathf.Tan(deg * Mathf.Deg2Rad) * len * 0.5f; ha = mean - dh; hb = mean + dh;
+                if (Mathf.Abs(Mathf.Atan2(Mean(g, b, 1.5f) - Mean(g, a, 1.5f), len) * Mathf.Rad2Deg) > 12f) Notes.Add($"the land under {p.Name} slopes more than 12 degrees along its long side; its bed is a deep cut");
+                // how far the bed's plane stands off the land at its edge: that step is what its soft rim has to carry
+                float step = 0f, ew = hw + 0.3f; var sideV = along ? rt : fw;
+                for (int e = 0; e < 8; e++) { float te = e < 6 ? (e / 2) * 0.5f : e == 6 ? 0f : 1f; var q = e < 6 ? Vector2.Lerp(a, b, te) + sideV * (e % 2 == 0 ? ew : -ew) : e == 6 ? a - axis * ew : b + axis * ew; step = Mathf.Max(step, Mathf.Abs(Mathf.Lerp(ha, hb, te) - H(g, q.x, q.y))); }
+                beds[p] = new LandStamp { Name = "bed of " + p.Name, Mode = LandStampMode.Level, A = a, B = b, HalfWidth = ew, Rim = SoftRim(g, a, b, R.BedRimM, step, 1.25f), LevelA = ha, LevelB = hb };
+                p.BedA = new Vector3(a.x, ha, a.y); p.BedB = new Vector3(b.x, hb, b.y); p.Axis = axis; p.PitchDeg = deg;
+                float t = len > 0.01f ? Mathf.Clamp01(Vector2.Dot(p.At - a, b - a) / (len * len)) : 0.5f; p.PivotY = Mathf.Lerp(ha, hb, t) - p.Sink;
             }
             // side banks along the main gouge, in runs with gaps; none beside the mid body's own wide cut
             float off = half + R.GougeRimM + 2f; int run = 0; float midS = -999f; if (Type == 0) foreach (var p in Puts) if (p.Name == "Hauler_Mid" && !p.Wake) midS = p.S;
@@ -427,11 +461,11 @@ namespace GE.Survival.CrashWatch
                     float len = 12f + H01(Seed, run, 31) * 7f, gap = 5f + H01(Seed, run, 32) * 3f, s1 = Mathf.Min(s + len, far - 4f); run++;
                     if (Mathf.Abs((s + s1) * 0.5f - midS) > 17f + len * 0.5f)
                     {
-                        float hi = R.BankHighM * (0.8f + 0.4f * H01(Seed, run, 33)); var a = PathAt(s, side * off); var b = PathAt(s1, side * off);
-                        bool hits = false; foreach (var kp in Kernel()) if (SegDist(kp, a, b) < 0.4f + R.BankRimM + R.FireOffBankM + 0.25f) hits = true; // GUARD: no bank at the wake place's fires or pile
-                        if (Type != 0) foreach (var hp in Puts) { if (!hp.WalkIn || hp.Wake) continue; foreach (var e in Edge(hp, 3f)) if (SegDist(e, a, b) < 0.4f + R.BankRimM + 1f) hits = true; for (int e = 0; e <= 4; e++) if (hp.Inside(Vector2.Lerp(a, b, e / 4f), 1f)) hits = true; } // nor where a fallen hull lies
+                        float hi = R.BankHighM * (0.8f + 0.4f * H01(Seed, run, 33)); var a = PathAt(s, side * off); var b = PathAt(s1, side * off); float brim = SoftRim(g, a, b, R.BankRimM, hi);
+                        bool hits = false; foreach (var kp in Kernel()) if (SegDist(kp, a, b) < 0.4f + brim + R.FireOffBankM + 0.25f) hits = true; // GUARD: no bank at the wake place's fires or pile
+                        if (Type != 0) foreach (var hp in Puts) { if (!hp.WalkIn || hp.Wake) continue; foreach (var e in Edge(hp, 3f)) if (SegDist(e, a, b) < 0.4f + brim + 1f) hits = true; for (int e = 0; e <= 4; e++) if (hp.Inside(Vector2.Lerp(a, b, e / 4f), 1f)) hits = true; } // nor where a fallen hull lies
                         if (hits) { s = s1 + gap; continue; }
-                        Stamp(g, new LandStamp { Name = "side bank", Mode = LandStampMode.Add, A = a, B = b, HalfWidth = 0.4f, Rim = R.BankRimM, Depth = hi, DepthB = hi }); Banks.Add((a, b, 0.4f + R.BankRimM));
+                        Stamp(g, new LandStamp { Name = "side bank", Mode = LandStampMode.Add, A = a, B = b, HalfWidth = 0.4f, Rim = brim, Depth = hi, DepthB = hi }); Banks.Add((a, b, 0.4f + brim));
                     }
                     s = s1 + gap;
                 }
@@ -439,23 +473,10 @@ namespace GE.Survival.CrashWatch
             foreach (var p in Puts)
             {
                 if (!p.WalkIn) continue; var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var a = p.W(p.F.DugA); var b = p.W(p.F.DugB); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + 1.5f);
-                bool noseP = p.Name == "Hauler_Nose"; float hi = noseP ? R.NoseBankHighM : R.BankHighM * 1.2f, rim = noseP ? R.NoseBankRimM : R.BankRimM * 1.2f, hw = noseP ? 1f : 0.6f;
+                bool noseP = p.Name == "Hauler_Nose"; float hi = noseP ? R.NoseBankHighM : R.BankHighM * 1.2f, rim = noseP ? R.NoseBankRimM : R.BankRimM * 1.2f, hw = noseP ? 1f : 0.6f; rim = SoftRim(g, a + ahead, b + ahead, rim, hi);
                 Stamp(g, new LandStamp { Name = "bank ahead of " + p.Name, Mode = LandStampMode.Add, A = a + ahead, B = b + ahead, HalfWidth = hw, Rim = rim, Depth = hi, DepthB = hi }); Banks.Add((a + ahead, b + ahead, hw + rim));
             }
-            // a bed under each hull: the cut land drawn to one plane along the hull's long side, leaning with the land inside Art's limit
-            foreach (var p in Puts)
-            {
-                if (!p.WalkIn && p.Name != "Hauler_HullSlice") { p.PivotY = g.Height(p.At.x, p.At.y) - p.Sink; continue; }
-                var f = p.F; var fw = p.Fwd; var rt = new Vector2(fw.y, -fw.x); float la = f.LowAlongHi - f.LowAlongLo, lc = f.LowAcrossHi - f.LowAcrossLo; bool along = la >= lc;
-                var axis = along ? fw : rt; float lo = along ? f.LowAlongLo : f.LowAcrossLo, hi = along ? f.LowAlongHi : f.LowAcrossHi, sLo = along ? f.LowAcrossLo : f.LowAlongLo, sHi = along ? f.LowAcrossHi : f.LowAlongHi, hw = (sHi - sLo) * 0.5f;
-                var mid = p.At + (along ? rt : fw) * ((sLo + sHi) * 0.5f); var a = mid + axis * (lo + hw); var b = mid + axis * (hi - hw); if (hi - lo < 2f * hw + 0.5f) { a = mid + axis * ((lo + hi) * 0.5f - 0.25f); b = mid + axis * ((lo + hi) * 0.5f + 0.25f); }
-                float ha = Mean(g, a, 1.5f), hb = Mean(g, b, 1.5f), len = Vector2.Distance(a, b), lim = (along ? f.Rule.TiltAlong : f.Rule.TiltAcross) * R.TiltShare, mean = (ha + hb) * 0.5f;
-                float deg = Mathf.Clamp(Mathf.Atan2(hb - ha, len) * Mathf.Rad2Deg, -lim, lim), dh = Mathf.Tan(deg * Mathf.Deg2Rad) * len * 0.5f; ha = mean - dh; hb = mean + dh;
-                if (Mathf.Abs(Mathf.Atan2(Mean(g, b, 1.5f) - Mean(g, a, 1.5f), len) * Mathf.Rad2Deg) > 12f) Notes.Add($"the land under {p.Name} slopes more than 12 degrees along its long side; its bed is a deep cut");
-                Stamp(g, new LandStamp { Name = "bed of " + p.Name, Mode = LandStampMode.Level, A = a, B = b, HalfWidth = hw + 0.3f, Rim = R.BedRimM, LevelA = ha, LevelB = hb });
-                p.BedA = new Vector3(a.x, ha, a.y); p.BedB = new Vector3(b.x, hb, b.y); p.Axis = axis; p.PitchDeg = deg;
-                float t = len > 0.01f ? Mathf.Clamp01(Vector2.Dot(p.At - a, b - a) / (len * len)) : 0.5f; p.PivotY = Mathf.Lerp(ha, hb, t) - p.Sink;
-            }
+            foreach (var p in Puts) { if (beds.TryGetValue(p, out var bed)) Stamp(g, bed); else p.PivotY = H(g, p.At.x, p.At.y) - p.Sink; }
         }
 
         static float SegDist(Vector2 p, Vector2 a, Vector2 b) { var ab = b - a; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f; return Vector2.Distance(p, a + ab * t); }
@@ -484,6 +505,8 @@ namespace GE.Survival.CrashWatch
             Range("fires at the start", Fires.Count, 8, 10); Range("his place to the hull fire, m", standFire, 1.2f, 1.5f); Range("near fire from the open edge, m", nearM, 4f, 6f); Range("second fire from the open edge, m", secM, 12f, 16f);
             Range("fires in the middle ring (40 to 70 m)", ringN, 3, 5); Range("far fires (100 to 130 m)", farN, 0, 1); Range("nearest two fires, m", minPair, 4f, 45f); Range("the pile from his place, m", pileM, 5f, 7f);
             foreach (var f in Fires) if (f.Kind != "hull" && Vector2.Distance(f.At, Pile) < 4f) { Ok = false; Notes.Add("OUT OF RANGE: a fire stands under 4 m from the pile"); }
+            // GUARD of layer 4: he can stand and the wood can lie where he wakes: the shaped ground under his place, the three fires and the pile is no steeper than R.KernelSlopeDeg
+            if (own != null) foreach (var k in Kernel()) { float sl = SlopeDeg(g, k); if (sl > R.KernelSlopeDeg + 0.05f) { Ok = false; Notes.Add($"OUT OF RANGE: the ground under the wake place slopes {sl:0.0} degrees (rule: up to {R.KernelSlopeDeg:0})"); break; } }
             // GUARDS of layer 3: the wake place's fires stand clear without being moved; no two pieces overlap; clear ground all round each walk-in hull
             foreach (var f in Fires) { if (f.Kind != "near" && f.Kind != "second") continue; bool bad = FootOfBank(f.At) < R.FireOffBankM; foreach (var p in Puts) if (p.Inside(f.At, 2.5f)) bad = true; if (bad) { Ok = false; Notes.Add($"OUT OF RANGE: the {f.Kind} fire of the wake place is not clear of a piece or a bank"); } }
             for (int i = 0; i < Puts.Count; i++) for (int j = 0; j < Puts.Count; j++)

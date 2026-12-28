@@ -74,6 +74,7 @@ namespace GE.Survival.CrashWatch
             public CrashPieceRule Rule; public Vector3 Slide, Fire, Stand, DugA, DugB; // Slide: flat unit, the way it slid
             public float AlongLo, AlongHi, AcrossLo, AcrossHi;                     // the whole solid, against the pivot, along its slide and across it (across = to the right of the slide)
             public float LowAcrossLo, LowAcrossHi, LowAlongLo, LowAlongHi;         // only what lies under 1 m over the pivot
+            public float YLo = float.MaxValue, YHi = float.MinValue;                // the solid's lowest and highest point against the pivot
             public float GougeWidth => Mathf.Max(Rule.FrontDownOnly ? 0f : Vector3.Distance(DugA, DugB), LowAcrossHi - LowAcrossLo);
             public static float YawFor(Vector3 slideLocal, Vector2 slideWorld) => Mathf.Atan2(slideWorld.x, slideWorld.y) * Mathf.Rad2Deg - Mathf.Atan2(slideLocal.x, slideLocal.z) * Mathf.Rad2Deg;
             public Vector2 World(Vector3 local, Vector2 at, float yawDeg) { var v = Quaternion.Euler(0f, yawDeg, 0f) * local; return at + new Vector2(v.x, v.z); }
@@ -96,7 +97,7 @@ namespace GE.Survival.CrashWatch
             foreach (var v in solid.vertices)
             {
                 var p = root.InverseTransformPoint(st.TransformPoint(v)) * rule.Size; float a = Vector3.Dot(p, d), c = Vector3.Dot(p, n);
-                f.AlongLo = Mathf.Min(f.AlongLo, a); f.AlongHi = Mathf.Max(f.AlongHi, a); f.AcrossLo = Mathf.Min(f.AcrossLo, c); f.AcrossHi = Mathf.Max(f.AcrossHi, c);
+                f.YLo = Mathf.Min(f.YLo, p.y); f.YHi = Mathf.Max(f.YHi, p.y); f.AlongLo = Mathf.Min(f.AlongLo, a); f.AlongHi = Mathf.Max(f.AlongHi, a); f.AcrossLo = Mathf.Min(f.AcrossLo, c); f.AcrossHi = Mathf.Max(f.AcrossHi, c);
                 if (p.y <= 1f) { f.LowAlongLo = Mathf.Min(f.LowAlongLo, a); f.LowAlongHi = Mathf.Max(f.LowAlongHi, a); f.LowAcrossLo = Mathf.Min(f.LowAcrossLo, c); f.LowAcrossHi = Mathf.Max(f.LowAcrossHi, c); }
             }
             f.Fire *= rule.Size; f.Stand *= rule.Size; f.DugA *= rule.Size; f.DugB *= rule.Size; facts[name] = f; return f;

@@ -12,22 +12,22 @@ namespace GE.Survival.CrashWatch.EditorTools
     {
         const string Out = "../reports/world/crash-rebuild/";
         const int N = 512, Gap = 16, Head = 34, Foot = 12, SheetW = Gap + 3 * (N + Gap), SheetH = Head + N + Foot; const float SteepDeg = 45f; static float Px = 0.625f;
-        static Color[] col;
+        static Color[] col; static int CW = SheetW, CH = SheetH;
         static readonly Dictionary<char, string> Font = new Dictionary<char, string> {
             {'0',"111101101101111"},{'1',"010110010010111"},{'2',"111001111100111"},{'3',"111001111001111"},{'4',"101101111001001"},{'5',"111100111001111"},{'6',"111100111101111"},{'7',"111001001001001"},{'8',"111101111101111"},{'9',"111101111001111"},
             {'S',"111100111001111"},{'E',"111100111100111"},{'D',"110101101101110"},{'M',"101111111101101"},{' ',"000000000000000"} };
-        static void Set(int x, int y, Color k) { if (x >= 0 && y >= 0 && x < SheetW && y < SheetH) col[y * SheetW + x] = k; }
+        static void Set(int x, int y, Color k) { if (x >= 0 && y >= 0 && x < CW && y < CH) col[y * CW + x] = k; }
         static void Text(string s, int x, int yTop, int sc, Color k) { foreach (char ch in s) { var b = Font[ch]; for (int r = 0; r < 5; r++) for (int c = 0; c < 3; c++) if (b[r * 3 + c] == '1') for (int v = 0; v < sc; v++) for (int u = 0; u < sc; u++) Set(x + c * sc + u, yTop - r * sc - v, k); x += 4 * sc; } }
         static void Disc(float x, float y, Color k, float r) { int R = Mathf.CeilToInt(r); for (int j = -R; j <= R; j++) for (int i = -R; i <= R; i++) if (i * i + j * j <= r * r) Set(Mathf.RoundToInt(x) + i, Mathf.RoundToInt(y) + j, k); }
         static void Seg(Vector2 a, Vector2 b, Color k, float r, float dash = 0f) { float len = Vector2.Distance(a, b); int n = Mathf.Max(1, Mathf.CeilToInt(len * 2f)); for (int s = 0; s <= n; s++) { float t = s / (float)n; if (dash > 0f && Mathf.Repeat(t * len, dash * 2f) > dash) continue; var p = Vector2.Lerp(a, b, t); Disc(p.x, p.y, k, r); } }
         static void Arrow(Vector2 a, Vector2 b, Color k, float r, float head, float dash = 0f) { var d = (b - a).normalized; var n = new Vector2(d.y, -d.x); Seg(a, b, k, r, dash); Seg(b, b - d * head + n * head * 0.5f, k, r); Seg(b, b - d * head - n * head * 0.5f, k, r); }
 
-        sealed class Seed { public int Id; public TerrainGen G; public CrashLayout L, Old; public Vector2 C, Site; public float[] Bare, Shaped, Tint; public bool[] Wet; public float Lo, Hi; public int SteepCrash, SteepLand, Rock; public float SteepMax, CutM, RaiseM, SteepToStand, SteepToHull; public int[] Cat = new int[3]; }
+        sealed class Seed { public int Id; public TerrainGen G; public CrashLayout L, Old; public Vector2 C, Site; public float[] Bare, Shaped, Tint; public bool[] Wet; public float Lo, Hi; public int SteepCrash, SteepLand, Rock; public float SlopeMax, SteepMax, CutM, RaiseM, SteepToStand, SteepToHull; public int[] Cat = new int[3]; }
         // the land of one panel, read at the sheet's scale. always: the panel is centred on the middle of the crash; else only when the site moved far.
-        static void Sample(Seed s, bool always)
+        static void Sample(Seed s, bool always, Vector2? centre = null)
         {
-            s.C = s.Site;
-            if (s.L.WakePut != null) { var mid = s.L.FromFrame((s.L.OutA0 + s.L.OutA1) * 0.5f, (s.L.OutC0 + s.L.OutC1) * 0.5f); if (always) s.C = mid; else if (Vector2.Distance(mid, s.C) > 60f) { s.C = (s.C + mid) * 0.5f + (mid - s.C).normalized * 20f; Debug.Log($"CW layers: seed {s.Id}: the three-seed picture is centred {Vector2.Distance(s.C, s.Site):0} m off the start site so the whole site shows"); } }
+            s.C = s.Site; if (centre.HasValue) { s.C = centre.Value; always = true; }
+            if (s.L.WakePut != null) { var mid = s.L.FromFrame((s.L.OutA0 + s.L.OutA1) * 0.5f, (s.L.OutC0 + s.L.OutC1) * 0.5f); if (centre.HasValue) { } else if (always) s.C = mid; else if (Vector2.Distance(mid, s.C) > 60f) { s.C = (s.C + mid) * 0.5f + (mid - s.C).normalized * 20f; Debug.Log($"CW layers: seed {s.Id}: the three-seed picture is centred {Vector2.Distance(s.C, s.Site):0} m off the start site so the whole site shows"); } }
             int M = N + 2; s.Bare = new float[M * M]; s.Shaped = new float[M * M]; s.Tint = new float[M * M]; s.Wet = new bool[M * M]; s.Lo = float.MaxValue; s.Hi = float.MinValue;
             for (int j = 0; j < M; j++) for (int i = 0; i < M; i++)
             {
@@ -52,6 +52,13 @@ namespace GE.Survival.CrashWatch.EditorTools
                     Debug.Log("CW layers: ROLLED " + l.Rolled());
                     Debug.Log($"CW layers: PLACED seed {id:00}: wind toward {l.WindToward:0}, slide heads {l.SlideDeg:0}; moved {l.ShiftUpM:0} m upwind and {l.ShiftRightM:0} m right ({Mathf.Sqrt(l.ShiftUpM * l.ShiftUpM + l.ShiftRightM * l.ShiftRightM):0} m), turned {l.OffWindDeg - l.RolledOffWindDeg:+0;-0;0} degrees off the seed's own angle; unevenness {(l.RoughM == float.MaxValue ? "-" : l.RoughM.ToString("0.0"))} m (unmoved: {(s.Old.RoughM == float.MaxValue ? "not dry, not even or no room" : s.Old.RoughM.ToString("0.0") + " m")}); water comes within {l.ShapeToWaterM:0.0} m of the true shape; his place is {(l.WakePut != null ? l.Water.At(l.Stand) : 0f):0} m from water; {l.Puts.Count} pieces, {l.Stamps.Count} stamps; {(l.Ok ? "IN RANGE" : "NOT IN RANGE")}; {sw.Elapsed.TotalSeconds:0} s");
                     foreach (var n in l.Notes) Debug.Log($"CW layers: seed {id:00} note: {n}");
+                }
+                foreach (var s in seeds)
+                {
+                    if (s.L.Ok) continue; float k0 = CrashLayout.R.KernelSlopeDeg, f0 = CrashLayout.R.FaceSteepDeg; string line = "";
+                    foreach (var (kd, fd) in new[] { (15f, f0), (18f, f0), (21f, f0), (25f, f0), (k0, 90f) })
+                    { CrashLayout.R.KernelSlopeDeg = kd; CrashLayout.R.FaceSteepDeg = fd; var g = new TerrainGen(s.Id, t.shape) { Scale = TerrainOne.Scales[0] }; g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)); line += $" wake ground {kd:0} / face {fd:0}: {(l.Ok ? $"places, {Mathf.Sqrt(l.ShiftUpM * l.ShiftUpM + l.ShiftRightM * l.ShiftRightM):0} m" : "no")};"; }
+                    CrashLayout.R.KernelSlopeDeg = k0; CrashLayout.R.FaceSteepDeg = f0; Debug.Log($"CW layers: seed {s.Id} does not place; with one number loosened:{line}");
                 }
                 Debug.Log("CW layers: the wind blows toward, by the layer 1 rule:" + winds);
                 Debug.Log($"CW layers: types on seeds 1 to 12: {types[0]} slide, {types[1]} broken in the air, {types[2]} tumbled. The slide against the wind: rolled {rcw} clockwise and {racw} anticlockwise; placed {cw} clockwise and {acw} anticlockwise");
@@ -80,10 +87,25 @@ namespace GE.Survival.CrashWatch.EditorTools
                     Save("layer4_seeds1to12.png", all, 4);
                     foreach (var s in seeds)
                     {
-                        var l = s.L; if (l.WakePut == null) continue;
-                        Debug.Log($"CW layer4: seed {s.Id:00} ({(l.Type == 0 ? "slide" : l.Type == 1 ? "broken" : "tumbled")}): deepest cut {-s.CutM:0.0} m, highest raise {s.RaiseM:0.0} m; crash-made faces over 45 degrees {s.SteepCrash * a2:0} m2 (steepest {s.SteepMax:0}; by a bed {s.Cat[0] * a2:0}, a bank {s.Cat[1] * a2:0}, a gouge {s.Cat[2] * a2:0} m2), over 42 degrees {s.Rock * a2:0} m2; the nearest such face is {(s.SteepCrash == 0 ? "-" : s.SteepToStand.ToString("0"))} m from his place and {(s.SteepCrash == 0 ? "-" : s.SteepToHull.ToString("0.0"))} m from a walk-in hull; slope under his place {SlopeAt(s.G, l.Stand):0.0}, the hull fire {SlopeAt(s.G, l.HullFire):0.0}, the near fire {SlopeAt(s.G, l.Fires[1].At):0.0}, the second fire {SlopeAt(s.G, l.Fires[2].At):0.0}, the pile {SlopeAt(s.G, l.Pile):0.0} degrees; shaped land to water {l.ShapeToWaterM:0.0} m; {l.Stamps.Count} stamps");
+                        var l = s.L; if (!l.Ok) continue;
+                        Debug.Log($"CW layer4: seed {s.Id:00} ({(l.Type == 0 ? "slide" : l.Type == 1 ? "broken" : "tumbled")}): deepest cut {-s.CutM:0.0} m, highest raise {s.RaiseM:0.0} m; crash-made faces over 45 degrees {s.SteepCrash * a2:0} m2 (steepest {s.SteepMax:0}; by a bed {s.Cat[0] * a2:0}, a bank {s.Cat[1] * a2:0}, a gouge {s.Cat[2] * a2:0} m2), over 42 degrees {s.Rock * a2:0} m2; the nearest such face is {(s.SteepCrash == 0 ? "-" : s.SteepToStand.ToString("0"))} m from his place and {(s.SteepCrash == 0 ? "-" : s.SteepToHull.ToString("0.0"))} m from a walk-in hull; slope under his place {l.SlopeDeg(s.G, l.Stand):0.0}, the hull fire {l.SlopeDeg(s.G, l.HullFire):0.0}, the near fire {l.SlopeDeg(s.G, l.Fires[1].At):0.0}, the second fire {l.SlopeDeg(s.G, l.Fires[2].At):0.0}, the pile {l.SlopeDeg(s.G, l.Pile):0.0} degrees; shaped land to water {l.ShapeToWaterM:0.0} m; {l.Stamps.Count} stamps");
                     }
                 }
+                // the close-up: the wake hull and its surroundings, 60 m across, lines every 0.5 m
+                Px = 60f / N;
+                foreach (var s in seeds)
+                {
+                    var l = s.L; if (!l.Ok || l.Fires.Count < 3) { Sample(s, true, s.Site); continue; } Vector2 lo = l.Stand, hi = l.Stand; void G(Vector2 w) { lo = Vector2.Min(lo, w); hi = Vector2.Max(hi, w); }
+                    for (int e = 0; e < 4; e++) G(l.WakePut.Corner(e)); G(l.Pile); for (int k = 0; k < 3; k++) G(l.Fires[k].At); foreach (var st in l.Stamps) if (st.Name == "bank ahead of " + l.WakePut.Name) { G(st.A); G(st.B); }
+                    Sample(s, true, (lo + hi) * 0.5f);
+                }
+                {
+                    var all = new Color[SheetW * SheetH * 4];
+                    for (int r = 0; r < 4; r++) { var row = Sheet(seeds.GetRange(r * 3, 3), 6); System.Array.Copy(row, 0, all, (3 - r) * row.Length, row.Length); }
+                    Save("layer4_closeup_seeds1to12.png", all, 4);
+                    foreach (var s in seeds) { var l = s.L; if (!l.Ok) continue; string rims = ""; foreach (var st in l.Stamps) if (st.Name.StartsWith("bed of Hauler_") || st.Name.StartsWith("bank ahead")) rims += $" {st.Name.Replace("Hauler_", "")} {st.Rim:0.0};"; Debug.Log($"CW close: seed {s.Id:00}: within 30 m of the wake hull the steepest crash-shaped ground is {s.SlopeMax:0} degrees, over 45: {s.SteepCrash * Px * Px:0.0} m2, over 42: {s.Rock * Px * Px:0.0} m2; rims (m):{rims}"); }
+                }
+                Sections(seeds, t, site);
                 Px = 0.625f; foreach (var s in seeds.GetRange(0, 3)) Sample(s, false);
                 for (int layer = 1; layer <= 4; layer++) Save($"layer{layer}_seeds123.png", Sheet(seeds.GetRange(0, 3), layer), 1);
                 foreach (var s in seeds.GetRange(0, 3)) Debug.Log($"CW layers: seed {s.Id}: faces over {SteepDeg:0} degrees after the stamps: {s.SteepCrash * Px * Px:0} m2 on ground the crash shaped (steepest {s.SteepMax:0} degrees), {s.SteepLand * Px * Px:0} m2 on untouched land");
@@ -93,6 +115,42 @@ namespace GE.Survival.CrashWatch.EditorTools
             EditorApplication.Exit(code);
         }
 
+        // ONE SIDE-ON CUT PER TYPE: the land along the wake hull's line before (grey dashes) and after (white, filled) the crash, the hull's box on it (yellow), a 1.8 m figure, true scale (1 px = 5 cm both ways)
+        static void Sections(List<Seed> seeds, TerrainSettings ts, Vector3 site)
+        {
+            const float S = 0.05f; const int W = 1400, Hh = 330; var picks = new List<Seed>(); for (int ty = 0; ty < 3; ty++) {
+                bool got = false; foreach (var s in seeds) if (s.L.Ok && s.L.WakePut != null && s.L.Type == ty) { picks.Add(s); got = true; break; }
+                if (got) continue; // no seed of the twelve lies as this type: the first seed that places when forced to it stands in
+                float o0 = CrashLayout.R.TypeSlideOdds, o1 = CrashLayout.R.TypeBrokenOdds, o2 = CrashLayout.R.TypeTumbledOdds; CrashLayout.R.TypeSlideOdds = ty == 0 ? 1f : 0f; CrashLayout.R.TypeBrokenOdds = ty == 1 ? 1f : 0f; CrashLayout.R.TypeTumbledOdds = ty == 2 ? 1f : 0f;
+                for (int id = 1; id <= 12 && !got; id++) { var g = new TerrainGen(id, ts.shape) { Scale = TerrainOne.Scales[0] }; g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)); if (l.Ok) { picks.Add(new Seed { Id = id, G = g, L = l }); got = true; Debug.Log($"CW cut: no seed of the twelve places as type {ty}; seed {id} forced to it stands in"); } }
+                CrashLayout.R.TypeSlideOdds = o0; CrashLayout.R.TypeBrokenOdds = o1; CrashLayout.R.TypeTumbledOdds = o2;
+            }
+            var all = new Color[W * Hh * picks.Count]; int row = 0;
+            foreach (var s in picks)
+            {
+                CW = W; CH = Hh; col = new Color[W * Hh]; var back = new Color(0.07f, 0.08f, 0.09f); for (int q = 0; q < col.Length; q++) col[q] = back;
+                var l = s.L; var p = l.WakePut; var f = p.F; float sLo = -(f.AlongHi + 16f), sHi = sLo + (W - 60) * S; // s = m up the line from the hull's pivot; the picture runs from ahead of the Nose (left) up the slide (right)
+                int n = W - 60; var bare = new float[n]; var shp = new float[n]; float lo = float.MaxValue, hi = float.MinValue;
+                for (int i = 0; i < n; i++) { var w = l.PathAt(sLo + i * S, 0f); bare[i] = s.G.BareHeight(w.x, w.y); shp[i] = s.G.Height(w.x, w.y); lo = Mathf.Min(lo, Mathf.Min(bare[i], shp[i])); hi = Mathf.Max(hi, Mathf.Max(bare[i], shp[i])); }
+                float top = p.PivotY + f.YHi; hi = Mathf.Max(hi, top); float mid = (lo + hi) * 0.5f; int Y(float h) => Mathf.RoundToInt(Hh * 0.5f + (h - mid) / S); int X(float sv) => 30 + Mathf.RoundToInt((sv - sLo) / S);
+                for (int i = 0; i < n; i++) { int ys = Y(shp[i]); for (int y = 12; y < ys; y++) Set(30 + i, y, new Color(0.3f, 0.31f, 0.33f)); for (int v = 0; v < 3; v++) Set(30 + i, ys - v, Color.white); float d = shp[i] - bare[i]; if (Mathf.Abs(d) > 0.02f) { int yb = Y(bare[i]); for (int y = Mathf.Min(ys, yb); y < Mathf.Max(ys, yb); y++) Set(30 + i, y, d > 0f ? new Color(1f, 0.8f, 0.25f) : new Color(0.15f, 0.35f, 0.85f)); } }
+                for (int i = 0; i < n; i++) if ((i / 8) % 2 == 0) for (int v = 0; v < 2; v++) Set(30 + i, Y(bare[i]) - v, new Color(0.65f, 0.65f, 0.65f));
+                // the hull: its solid's box, sunk and pitched as the layout stands it (along its own slide = the line here)
+                { float t = Mathf.Tan(p.PitchDeg * Mathf.Deg2Rad) * (Vector2.Dot(p.Axis, p.Fwd) >= 0f ? 1f : -1f) * Mathf.Abs(Vector2.Dot(p.Axis, p.Fwd)); var k = new Color(1f, 0.87f, 0.15f);
+                  Vector2 C(float along, float y) => new Vector2(X(-along), Y(p.PivotY + y + along * t)); var c0 = C(f.AlongLo, f.YLo); var c1 = C(f.AlongHi, f.YLo); var c2 = C(f.AlongHi, f.YHi); var c3 = C(f.AlongLo, f.YHi);
+                  Seg(c0, c1, k, 1.3f); Seg(c1, c2, k, 1.3f); Seg(c2, c3, k, 1.3f); Seg(c3, c0, k, 1.3f); Seg(C(f.AlongLo, 0f), C(f.AlongHi, 0f), k, 0.6f, 4f); } // dashes: the pivot's level (the hull's floor line)
+                // a 1.8 m figure on the ground, 6 m up the slide from the hull's open end
+                { float sv = -f.AlongLo + 6f; int i = Mathf.Clamp(Mathf.RoundToInt((sv - sLo) / S), 0, n - 1); float x = 30 + i, y0 = Y(shp[i]); var k = new Color(0.3f, 0.95f, 1f); Seg(new Vector2(x, y0), new Vector2(x, y0 + 1.55f / S), k, 2.2f); Disc(x, y0 + 1.67f / S, k, 0.13f / S); Seg(new Vector2(x - 5, y0 + 1.3f / S), new Vector2(x + 5, y0 + 1.3f / S), k, 1.5f); }
+                var tc = l.Type == 0 ? new Color(1f, 0.3f, 0.2f) : l.Type == 1 ? new Color(0.3f, 0.9f, 0.4f) : new Color(0.8f, 0.45f, 1f); for (int b = 0; b < 4; b++) for (int i = 0; i < W; i++) { Set(i, b, tc); Set(i, Hh - 1 - b, tc); if (i < Hh) { Set(b, i, tc); Set(W - 1 - b, i, tc); } }
+                int bar = Mathf.RoundToInt(5f / S); for (int y = 0; y < 4; y++) for (int x = 0; x < bar; x++) Set(W - 30 - bar + x, 16 + y, Color.white); for (int y = 0; y < Mathf.RoundToInt(1f / S); y++) for (int x = 0; x < 4; x++) Set(W - 30 - 4 + x, 16 + y, Color.white); Text("5 M", W - 30 - bar, 40, 2, Color.white); Text("1 M", W - 30 - 34, 16 + 20 + 12 + 14, 2, Color.white);
+                Text("SEED " + s.Id, 14, Hh - 12, 3, Color.white);
+                int ib = Mathf.Clamp(X(-(f.AlongHi + 1.5f)) - 30, 0, n - 1); float bankTop = float.MinValue; for (int i = Mathf.Max(0, ib - 200); i < Mathf.Min(n, ib + 200); i++) bankTop = Mathf.Max(bankTop, shp[i] - bare[i]);
+                Debug.Log($"CW cut: seed {s.Id} ({(l.Type == 0 ? "slide" : l.Type == 1 ? "broken" : "tumbled")}): the wake hull's box is {f.AlongHi - f.AlongLo:0.0} m long and {f.YHi - f.YLo:0.0} m high, its pivot {p.Sink:0.00} m under its bed, pitched {p.PitchDeg:0.0} degrees; the bank ahead stands {bankTop:0.0} m over the old land on this line; the picture shows {sHi - sLo:0} m");
+                System.Array.Copy(col, 0, all, (picks.Count - 1 - row) * W * Hh, W * Hh); row++;
+            }
+            var tex = new Texture2D(W, Hh * picks.Count, TextureFormat.RGB24, false); tex.SetPixels(all); tex.Apply();
+            string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", Out)); File.WriteAllBytes(Path.Combine(dir, "layer4_side_cuts.png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex); CW = SheetW; CH = SheetH;
+        }
         static void Save(string name, Color[] c, int rows)
         {
             var tex = new Texture2D(SheetW, SheetH * rows, TextureFormat.RGB24, false); tex.SetPixels(c); tex.Apply();
@@ -100,22 +158,23 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static Color[] Sheet(List<Seed> seeds, int layer)
         {
-            col = new Color[SheetW * SheetH]; var back = new Color(0.07f, 0.08f, 0.09f); for (int q = 0; q < col.Length; q++) col[q] = back;
+            CW = SheetW; CH = SheetH; col = new Color[SheetW * SheetH]; var back = new Color(0.07f, 0.08f, 0.09f); for (int q = 0; q < col.Length; q++) col[q] = back;
             for (int k = 0; k < seeds.Count; k++)
             {
-                var s = seeds[k]; int ox = Gap + k * (N + Gap), oy = Foot, M = N + 2; var h = layer == 4 ? s.Shaped : s.Bare;
+                var s = seeds[k]; int ox = Gap + k * (N + Gap), oy = Foot, M = N + 2; bool shaped = layer == 4 || layer == 6, close = layer == 6; var h = shaped ? s.Shaped : s.Bare; float line = close ? 0.5f : 2f;
                 Vector2 P(Vector2 w) => new Vector2(ox + (w.x - s.C.x) / Px + N / 2, oy + (w.y - s.C.y) / Px + N / 2);
-                if (layer == 4) { s.SteepCrash = 0; s.SteepLand = 0; s.Rock = 0; s.SteepMax = 0f; s.CutM = 0f; s.RaiseM = 0f; s.SteepToStand = 999f; s.SteepToHull = 999f; s.Cat = new int[3]; }
+                if (shaped) { s.SteepCrash = 0; s.SteepLand = 0; s.Rock = 0; s.SteepMax = 0f; s.SlopeMax = 0f; s.CutM = 0f; s.RaiseM = 0f; s.SteepToStand = 999f; s.SteepToHull = 999f; s.Cat = new int[3]; }
                 for (int j = 0; j < N; j++) for (int i = 0; i < N; i++)
                 {
                     int q = (j + 1) * M + i + 1; float gx = (h[q + 1] - h[q - 1]) / (2f * Px), gz = (h[q + M] - h[q - M]) / (2f * Px);
                     float lit = (gx + 1f - gz) / Mathf.Sqrt(1f + gx * gx + gz * gz), tone = Mathf.Lerp(0.42f, 0.86f, Mathf.InverseLerp(s.Lo, s.Hi, h[q])) * Mathf.Clamp(0.55f + 0.45f * lit, 0.3f, 1.2f);
                     var c = new Color(tone, tone, tone * 1.04f);
-                    if (Mathf.Floor(h[q] / 2f) != Mathf.Floor(h[q + 1] / 2f) || Mathf.Floor(h[q] / 2f) != Mathf.Floor(h[q + M] / 2f)) c *= 0.78f; // a height line every 2 m
-                    if (layer == 4)
+                    if (Mathf.Floor(h[q] / line) != Mathf.Floor(h[q + 1] / line) || Mathf.Floor(h[q] / line) != Mathf.Floor(h[q + M] / line)) c *= Mathf.Floor(h[q] / 2f) != Mathf.Floor(h[q + 1] / 2f) || Mathf.Floor(h[q] / 2f) != Mathf.Floor(h[q + M] / 2f) || !close ? 0.78f : 0.9f; // a height line every 2 m (close-up: every 0.5 m, the 2 m ones darker)
+                    if (shaped)
                     {
-                        float d = s.Shaped[q] - s.Bare[q]; c *= 1f - 0.5f * s.Tint[q]; s.CutM = Mathf.Min(s.CutM, d); s.RaiseM = Mathf.Max(s.RaiseM, d);
-                        if (d > 0.02f) c = Color.Lerp(c, new Color(1f, 0.93f, 0.7f), Mathf.Clamp01(d) * 0.55f); else if (d < -0.02f) c = Color.Lerp(c, new Color(0.2f, 0.3f, 0.55f), Mathf.Clamp01(-d * 2f) * 0.65f);
+                        float d = s.Shaped[q] - s.Bare[q]; c *= 1f - 0.5f * s.Tint[q]; s.SlopeMax = Mathf.Abs(d) > 0.005f ? Mathf.Max(s.SlopeMax, Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg) : s.SlopeMax; s.CutM = Mathf.Min(s.CutM, d); s.RaiseM = Mathf.Max(s.RaiseM, d);
+                        if (close) { if (d > 0.02f) c = Color.Lerp(c, new Color(1f, 0.8f, 0.25f), 0.25f + Mathf.Clamp01(d / 2f) * 0.6f); else if (d < -0.02f) c = Color.Lerp(c, new Color(0.15f, 0.35f, 0.85f), 0.25f + Mathf.Clamp01(-d / 1f) * 0.6f); }
+                        else if (d > 0.02f) c = Color.Lerp(c, new Color(1f, 0.93f, 0.7f), Mathf.Clamp01(d) * 0.55f); else if (d < -0.02f) c = Color.Lerp(c, new Color(0.2f, 0.3f, 0.55f), Mathf.Clamp01(-d * 2f) * 0.65f);
                         float slope = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
                         if (slope > 42f && slope <= SteepDeg) { bool made = false; for (int v = -1; v <= 1 && !made; v++) for (int u = -1; u <= 1; u++) if (Mathf.Abs(s.Shaped[q + v * M + u] - s.Bare[q + v * M + u]) > 0.005f) { made = true; break; } if (made) s.Rock++; }
                         if (slope > SteepDeg) { c = new Color(1f, 0.1f, 0.55f); bool crash = false; for (int v = -1; v <= 1 && !crash; v++) for (int u = -1; u <= 1; u++) if (Mathf.Abs(s.Shaped[q + v * M + u] - s.Bare[q + v * M + u]) > 0.005f) { crash = true; break; } if (crash) { s.SteepCrash++; s.Rock++; s.SteepMax = Mathf.Max(s.SteepMax, slope); Steep(s, new Vector2(s.C.x + (i - N / 2) * Px, s.C.y + (j - N / 2) * Px)); } else s.SteepLand++; }
@@ -151,13 +210,21 @@ namespace GE.Survival.CrashWatch.EditorTools
                     var w = P(s.L.Stand); Disc(w.x, w.y, Color.black, 4f); Disc(w.x, w.y, new Color(1f, 0.87f, 0.15f), 2.6f);
                 }
                 if (layer == 4) foreach (var p in s.L.Puts) Piece(p, P, new Color(0.1f, 0.1f, 0.1f), 0.5f);
+                if (close)
+                {
+                    // the close-up's marks: piece boxes (black), his place (yellow dot in black), each fire (red dot in a white ring), the pile (brown square)
+                    var l = s.L; if (l.Ok) { foreach (var p in l.Puts) Piece(p, P, new Color(0.05f, 0.05f, 0.05f), 1.4f);
+                    foreach (var f in l.Fires) { var w = P(f.At); Disc(w.x, w.y, Color.white, 9f); Disc(w.x, w.y, new Color(0.95f, 0.15f, 0.05f), 6.5f); }
+                    { var w = P(l.Pile); for (int v = -8; v <= 8; v++) for (int u = -8; u <= 8; u++) Set(Mathf.RoundToInt(w.x) + u, Mathf.RoundToInt(w.y) + v, Mathf.Abs(u) > 5 || Mathf.Abs(v) > 5 ? Color.white : new Color(0.5f, 0.3f, 0.1f)); }
+                    { var w = P(l.Stand); Disc(w.x, w.y, Color.black, 9f); Disc(w.x, w.y, new Color(1f, 0.87f, 0.15f), 6f); } }
+                }
                 if (layer >= 3) { var tc = s.L.Type == 0 ? new Color(1f, 0.3f, 0.2f) : s.L.Type == 1 ? new Color(0.3f, 0.9f, 0.4f) : new Color(0.8f, 0.45f, 1f); for (int b = 0; b < 5; b++) for (int i = 0; i < N; i++) { Set(ox + i, oy + b, tc); Set(ox + i, oy + N - 1 - b, tc); Set(ox + b, oy + i, tc); Set(ox + N - 1 - b, oy + i, tc); } } // the type: red slide, green broken in the air, violet tumbled
                 col = keep; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { int q = (oy + j) * SheetW + ox + i; col[q] = draw[q]; }
                 // every panel: the wind (blue, points where it blows to), north (white, up), the scale, the seed
                 var wc = new Vector2(ox + 40, oy + N - 40); Disc(wc.x, wc.y, new Color(0f, 0f, 0f), 34f); var wd = CrashLayout.Dir(s.L.WindToward); Arrow(wc - wd * 24f, wc + wd * 24f, new Color(0.2f, 0.85f, 1f), 2f, 12f);
                 var nc = new Vector2(ox + N - 26, oy + N - 40); Disc(nc.x, nc.y, new Color(0f, 0f, 0f), 22f); Arrow(nc - Vector2.up * 15f, nc + Vector2.up * 15f, Color.white, 0.8f, 8f);
-                int bar = Mathf.RoundToInt(50f / Px); for (int y = 0; y < 30; y++) for (int x = 0; x < bar + 16; x++) Set(ox + 8 + x, oy + 8 + y, Color.black);
-                for (int y = 0; y < 4; y++) for (int x = 0; x < bar; x++) Set(ox + 16 + x, oy + 14 + y, Color.white); Text("50 M", ox + 16, oy + 33, 2, Color.white);
+                int barM = close ? 10 : 50; int bar = Mathf.RoundToInt(barM / Px); for (int y = 0; y < 30; y++) for (int x = 0; x < bar + 16; x++) Set(ox + 8 + x, oy + 8 + y, Color.black);
+                for (int y = 0; y < 4; y++) for (int x = 0; x < bar; x++) Set(ox + 16 + x, oy + 14 + y, Color.white); Text(barM + " M", ox + 16, oy + 33, 2, Color.white);
                 Text("SEED " + s.Id, ox, SheetH - 8, 4, Color.white);
             }
             return col;
@@ -171,7 +238,6 @@ namespace GE.Survival.CrashWatch.EditorTools
             foreach (var st in l.Stamps) { if (st.Tint > 0f && st.Depth == 0f && st.DepthB == 0f && st.Mode == LandStampMode.Add) continue; var ab = st.B - st.A; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(w - st.A, ab) / ab.sqrMagnitude) : 0f; float dd = Vector2.Distance(w, st.A + ab * t) - st.HalfWidth - Mathf.Max(st.Rim, 0f) * 0.5f; if (dd < best) { best = dd; cat = st.Name.StartsWith("bed") ? 0 : st.Name.Contains("bank") ? 1 : 2; } }
             s.Cat[cat]++;
         }
-        static float SlopeAt(TerrainGen g, Vector2 p) { float gx = (g.Height(p.x + 0.5f, p.y) - g.Height(p.x - 0.5f, p.y)), gz = (g.Height(p.x, p.y + 0.5f) - g.Height(p.x, p.y - 0.5f)); return Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg; }
         static void Piece(CrashLayout.Put p, System.Func<Vector2, Vector2> P, Color k, float r)
         {
             var f = p.Fwd; var rt = new Vector2(f.y, -f.x);
