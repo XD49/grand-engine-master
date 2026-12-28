@@ -21,31 +21,27 @@ The Nose, Mid and Tail each have their own skin. The engine, hull slice, propell
 - Beams, torn strips and trims share small strips of the picture, so their detail repeats.
 - Rivets are about one pixel wide. They vanish beyond a few metres.
 
-## Painted marks, 28 Dec
-The director's colour choice: worn yellow warning marks lead, and red unit marks are fewer.
+## Painted marks, second version, 28 Dec
+The director's change: all marks are yellow now, on dark steel, and a bit stronger. No red marks are left.
 
 Weak points of the marks:
-- The Tail still has more red than yellow. Its burnt front end and way in lost most of their yellow bars to soot.
-- The wing end shows almost no marks in the pictures. Snow covers the top, and scrapes and scorch cover the underside.
-- Inside, the marks are dim. By the fire the yellow turns the same brown as the walls, so it reads mostly on the crates and near the door.
-- Seen from 20 m, only the hull bands, the arrows and the big side doors read. The small hatch rims do not.
-- The scrapes cut some side-door frames in half.
+- They grew more than the order asked. The order was about a third stronger from 20 m. In the 20 m pictures the paint came out at 1.6 times on the Mid and 2.1 times on the Nose and the Tail (visible painted area times how yellow it is, against a hull without marks). Most of that is wider bands; each spot is only 13 to 32 percent stronger. The first try was 3 to 4 times and was toned down.
+- By the fire the inside marks read yellow near the light. Far from it they still go brown.
+- Small hatch rims still do not read from 20 m.
+- The two kinds of mark now differ only by shape, because both are yellow.
+- The wing end is still the weakest. Snow covers the top, and scrapes cover part of the new bar underneath.
+- A small red pipe, a fire bottle and a few small red-brown rings on the fin stay as tiny red details.
 
-What was painted:
-- Yellow and black slanted bars: the band round the Nose and the Mid, side-door frames, roof hatches, walkway ends, many hatch rims, the step plates, floor edges, the big crates' lids, the engine's front, the wing and fin moving edges.
-- Red: the nose ring, the band round the Tail, the hull slice and the fin, some hatch rims, stencil arrows, a stripe on the small crates, a few inside frames.
-- No hatch carries both. There are no letters, numbers or words.
-- The marks lie under the frost, rust, soot and scrapes.
-- Counted on the four colour pictures, yellow with its black bars is about 65 percent of the new paint and red about 35 percent. This is an estimate from the changed pixels. Counting only the yellow half of the bars, yellow and red are near equal (about 67,000 and 53,000 pixels).
+What there is:
+- Warning marks: slanted yellow and black bars on hull bands, side-door frames, roof hatches, hatch rims, step plates, floor edges, crate lids, the engine's front and the moving edges of wing and fin.
+- Unit marks: plain yellow. The nose ring, the band round the Tail, the hull slice and the fin, and the stencil arrows.
+- The steel directly beside each mark is darker.
+- Less frost and soot lies over the marks. Scrapes, burns and torn edges still cut them away.
+- Inside, the yellow is paler and has a dark edge.
+- The arrows on the far side of the Mid moved to a clear spot, because a hatch cut them into something like a letter.
+- There are no words and no numbers.
 
-What changed for the coder:
-- Only the four colour maps: `Nose_colour`, `Mid_colour`, `Tail_colour`, `Small_colour`.
-- The normal and mask maps are the same, pixel for pixel. The layout and the FBX files did not change.
-
-## What changed since the approved Nose
-- The inside of the Nose is the same, pixel for pixel, except where a face uses the outside skin.
-- Outside, all three hulls have stronger scrapes on the slide side, and wider soot and scorch at the torn edges. This was the Lead's note.
-- The crash damage now shows from 20 m in the pictures.
+Only the four `_colour` maps changed. The `_normal` and `_mask` maps are the same pixel for pixel. The layout and the FBX files are unchanged. Nothing was tested in the game.
 
 ## Scrapes redone, 28 Dec
 - The Lead saw pale upright bars on the Mid, the hull slice, the fin and a little on the Nose chin. They read as a stretched picture.
@@ -61,7 +57,7 @@ What changed for the coder:
 - Engine: long opening covers, half-open cooling gills, two breathing pipes a side with smoke behind them, a burnt back end.
 - Hull slice: the same frames, windows, blankets and floor as the hulls.
 - Propeller: bare worn front edges, a rubber boot at the root, a dull yellow tip.
-- Fin: rudder on hinges, a red band, scrapes and scorch at the broken foot.
+- Fin: rudder on hinges, a yellow band, scrapes and scorch at the broken foot.
 - Wing end: covers and hinges on top, long scrapes at the tip underneath.
 - No words, letters or numbers anywhere.
 

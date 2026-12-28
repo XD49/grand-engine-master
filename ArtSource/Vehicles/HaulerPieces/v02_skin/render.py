@@ -3,7 +3,7 @@ import sys, os; HV = os.path.dirname(os.path.abspath(__file__)); exec(open(HV+"/
 sys.path.insert(0, HV); import skin; WHO = A[1]; TX = WHO[7:] if WHO in pieces.HULLS else "Small"; TINY = WHO in pieces.SMALL
 def skinmat():
     m = bpy.data.materials.new("NoseSkin"); m.use_nodes = True; m.use_backface_culling = True; t = m.node_tree; N, K = t.nodes.new, t.links.new; b = t.nodes["Principled BSDF"]; u = N("ShaderNodeUVMap"); u.uv_map = "skin"
-    def im(n, c): i = N("ShaderNodeTexImage"); i.image = bpy.data.images.load(f"{HV}/tex/{TX}_{n}.png"); i.image.colorspace_settings.name = c; i.image.alpha_mode = "CHANNEL_PACKED"; K(u.outputs[0], i.inputs[0]); return i
+    def im(n, c): i = N("ShaderNodeTexImage"); i.image = bpy.data.images.load(os.environ.get("TEXDIR", HV+"/tex")+f"/{TX}_{n}.png"); i.image.colorspace_settings.name = c; i.image.alpha_mode = "CHANNEL_PACKED"; K(u.outputs[0], i.inputs[0]); return i
     c, n, k = im("colour", "sRGB"), im("normal", "Non-Color"), im("mask", "Non-Color"); nm = N("ShaderNodeNormalMap"); nm.uv_map = "skin"; K(n.outputs[0], nm.inputs["Color"]); K(nm.outputs[0], b.inputs["Normal"]); s = N("ShaderNodeSeparateColor"); K(k.outputs[0], s.inputs[0]); K(c.outputs[0], b.inputs["Base Color"])
     r = N("ShaderNodeMath"); r.operation = "SUBTRACT"; r.inputs[0].default_value = 1; K(k.outputs[1], r.inputs[1]); K(r.outputs[0], b.inputs["Roughness"]); K(s.outputs[0], b.inputs["Metallic"])
     # weather snow, as the game lays it: on what looks up, thicker behind the ledges, only where the mask lets it
