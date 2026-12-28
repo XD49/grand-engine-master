@@ -1,10 +1,10 @@
 === CRAFT-WEIGHT-1, the rules on a stand-in for hauling ===
-  ok   numbers.csv gives every crafting number: 27 of 27 rows read, 0 faults 
+  ok   numbers.csv gives every crafting number: 36 of 36 rows read, 0 faults 
   ok   a changed number changes the recipe (bench logs 31 kg when the number says 31)
   the numbers as read: reach 5 m; bench 30 kg logs + 10 kg metal; clothes 1 coat + 4 cloth; level 2 40 kg planks; ammo 2 kg plate; sawing share 0.8; plate share 0.7
   ok   by hand: the axe, the bench and the sawing place, nothing else (3 recipes)
   ok   the axe with nothing near is refused: 'needs 0 / 1 stick'
-  ok   the axe from 1 stick + 2 kg of a 2.5 kg rock: 'made: Axe (used 1 stick, 2 kg rock)'; the 0.5 kg off-cut lies there
+  ok   the axe from 1 stick + 1 hand rock: 'made: Axe (used 1 stick, 1 hand rock)'; the 12 kg rock beside it is not touched
   ok   29 kg of logs near: the bench is refused: 'needs 29 / 30 kg logs'; its lines read '29 / 30 kg logs' and '11 / 10 kg scrap metal'
   ok   a refused make takes nothing (29 kg logs and 11 kg metal still lie there)
   ok   30 kg of logs near: the bench can be made; the line reads '30 / 30 kg logs'
@@ -37,8 +37,9 @@
   ok   it gives the same: 20 kg in, 16 kg out, worker 'a machine'
   ok   501 idle places, 100 ticks: 0 runs looked at (idle places sleep)
   ok   planks brought home (33.6 kg): 'Bench, level 2' appears and is refused: 'needs 33.6 / 40 kg planks'
-  ok   the level 2 group is hidden at level 1
+  ok   a machine part at the bench at level 1: the pickaxe stays hidden, no sign
   ok   40 kg of planks: 'made: Bench, level 2 (used 40 kg planks)'; the bench is level 2
+  ok   at level 2 the pickaxe appears at once, its machine part was already home
   ok   11 kg of scrap by a dead fire: nothing heats
   ok   the fire burns: the heating starts by itself and the scrap stays lying there
   ok   the fire dies after 5 s: the heating stops, the scrap is still scrap
@@ -47,11 +48,15 @@
   ok   the glowing scrap brought to the bench: 'Hammer plate: 11 kg glowing scrap'
   ok   plate out = scrap in x share: 11 kg x 0.7 = 7.7 kg of plate at the bench's output point
   ok   the stand-ins hold as numbers: 10 kg scrap gives 7 kg plate; 50 kg logs give the 40 kg of planks of level 2
-  ok   plate at the bench, level 2: the level 2 recipe appears
-  ok   (5.7 kg of plate left) a powder tin brought home: rifle ammo appears, costs 2 kg plate plus powder and scrap, and comes out as one ammo box at the output point: 'made: Rifle ammo (used 1 powder tin, 1 kg scrap metal, 2 kg plate): pick up the rifle ammo'
+  ok   'made: Pickaxe (used 1 machine part): pick up the pickaxe'
+  ok   glass and a core brought home: binoculars and flashbang appear
+  ok   one core gives 4 flashbangs: 'made: Flashbang (used 1 core): pick up the flashbang'
+  ok   the approved tier 1 list: 14 of 14 rows match in ring, place and materials (plate is a processing step, tested above); 15 recipes with this gate's own test recipe
+  ok   a row that is only a row is never made here: 'not made here'
+  ok   (5.7 kg of plate left) a powder tin brought home: rifle ammo appears, costs 2 kg plate and a powder tin, and comes out as one ammo box at the output point: 'made: Rifle ammo (used 1 powder tin, 2 kg plate): pick up the rifle ammo'
   ok   one more row (planks into charcoal, on the sawing numbers) works with no new code: 16 kg out of 20
   ok   a new game knows nothing
-  ok   loaded: level 2, the recipes shown and the bench made, as saved ({"level":2,"seen":["cloth","plank","plate","powder","stolen_press"],"made":["ammo","axe","bench","bench2","clothes","saw"]})
+  ok   loaded: level 2, the recipes shown and the bench made, as saved ({"level":2,"seen":["cloth","core","glass","machine_part","plank","powder","stolen_press"],"made":["ammo","axe","bench","bench2","clothes","flashbang","pickaxe","saw"]})
   ok   numbers.csv: craft.on is 1 and clothes.cloth is 4 (with craft.on 0 it must be 3, the number he played)
   NOT PROVED here: this branch's file still has craft.on 1 (the slice's value); the office sets 0 and 3 on the trunk
 RESULT craft by weight, the rules: PASS
