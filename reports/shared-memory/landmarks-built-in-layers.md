@@ -20,3 +20,5 @@ Layers: 1 bare land + wind; 2 where the site sits; 3 slide line + which piece li
 **28 Dec: a FOREST pass is added to the layers** (dead tree forest start biome, see [[start-camp-dead-tree-forest]]); built later, noted in LAYERS.md. Layers 2 and 3 are now judged together (placement depends on the rolled shape).
 
 **28 Dec night: LAYERS 2 AND 3 PASSED** (director: "pass both layer") at crash-rebuild-1 5dc27bbb8, three crash types on twelve seeds. Layer 4 (land shaped) ordered next.
+
+**29 Dec DECIDED (director, layer 4):** "if the angle is high.. cant we just place it on that angle ? what is the bad thing about high angle ? fire right ?" then "yes" to: the crash places on steeper land (stand-in up to 25 deg) instead of searching for gentle ground; the crash cuts a small flat SHELF beside the Nose for the start fire and wood pile (wood is physical and rolls on a slope); far fires stay on the land as it is. Reason: searching for flat land makes every crash sit on the same kind of ground. General lesson: do not guard by hunting for easy land; let the landmark shape the land it needs.
