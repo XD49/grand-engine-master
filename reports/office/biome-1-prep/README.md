@@ -131,10 +131,10 @@ Not overruled: the locked first night, the wake place, the crash types.
 - **L-O3** The forest's own common thing and rare thing (L-D13). Common = wood follows from L-D1. The rare one: never asked.
 - **L-O4** Is there ore in the first biome? Never asked. Known: "Iron mining comes later for bulk metal" (20 Dec, `scrap-and-raw-materials-talk`; the note's words). Ore colour also not decided.
 - **L-O5** Where rocks come from, and what a rock ring costs. Asked, not answered (from the log 681).
-- **L-O6** Bench made of logs or of wreck metal; craft prices. Asked, he moved it to the crafting talk (from the log 678 and 681). Round 1 was put to him on 29 Dec with the Lead's stand-in of logs plus wreck metal, unanswered (from the log 684).
+- [ANSWERED 29 Dec: logs + wreck metal by kilos; prices are stand-ins; same note] **L-O6** Bench made of logs or of wreck metal; craft prices. Asked, he moved it to the crafting talk (from the log 678 and 681). Round 1 was put to him on 29 Dec with the Lead's stand-in of logs plus wreck metal, unanswered (from the log 684).
 
 ### Clash
-- **L-C1** The first thing made. Asked, not answered (from the log 678); put to him again on 29 Dec, with the Lead's pick axe, bench, clothes, ammo, still unanswered (from the log 684).
+- [ANSWERED 29 Dec: axe, bench, clothes, ammo; `crafting-round-1-12-29`] **L-C1** The first thing made. Asked, not answered (from the log 678); put to him again on 29 Dec, with the Lead's pick axe, bench, clothes, ammo, still unanswered (from the log 684).
   - A: "BENCH FIRST, WEAPON SECOND." (the note's words for his decision) 20 Dec, `scrap-and-raw-materials-talk`.
   - B: clothes first (18 Dec, `frozen-soldiers-first-clothes`), and "we might need to teach the first craft item as the first feels like 0 clothes. This would be awesome" 24 Dec, `sleeper-play-1-12-24`.
   - Not both: weapon and clothes cannot both be the first thing made at the bench. It decides what must lie near the crash: metal or cloth. B is newer, but his "we might need to" (same file `sleeper-play-1-12-24`) is not a firm order.
@@ -214,3 +214,4 @@ Also searched this way: `night-loop-and-matches-idea`, `proximity-crafting-and-c
 - **Rules, missed above:** `leave-camp-proposal-12-15`, 15 Dec. No placed goal or story beat as the reason to go out ("still a scripted game"). The near area must hold things on the ground, designed "per sub-biome of the first biome" (the note's words). So the first biome was once thought of as having parts. That supports asking question 1; it doesn't answer it.
 - **E-C1 swarm size:** ruled by the home Lead on 29 Dec: 40/12/3 stays. Not his own word.
 - Checked: no shared note I found says how far the forest reaches or on which land it is built.
+- **Crafting answers of 29 Dec** came after this page: L-C1 and L-O6 are settled. So the near ground must hold what the axe, the bench (logs, wreck metal) and the clothes (a coat, cloth) need.

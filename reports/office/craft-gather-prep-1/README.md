@@ -1,5 +1,11 @@
 # Crafting and gathering: what is written so far
 
+**ANSWERED 29 Dec 2026** (`crafting-round-1-12-29`): O1, O2, O3, C1 and M1. The counts below are from before these answers.
+- **C1:** order of making = axe by hand, bench, clothes, ammo. "Bench first, weapon second" is out of date.
+- **M1:** the bench is made of logs and wreck metal, both by kilos.
+- **O1:** by hand only the axe and the bench. **O2:** yes, within 5 m, also on the sledge. **O3:** the coat + 4 cloth, no metal.
+- **New:** a recipe appears when its key material first comes home; the bench has levels; the pack slows him below its limit; processing must be in before he judges.
+
 **70 decided, 25 open, 2 clashes, 13 maybe-clashes.**
 
 The three points that block the most (the page writer's reading, not a decision):
@@ -111,9 +117,9 @@ How to read this page:
 ## 2. OPEN
 
 ### Put to him, not answered
-- **O1** What can be made by hand, away from the bench? Stand-in: axe + bench only. Asked 28 Dec, not answered. From the log (613, 614, 617). First proposed 16 Dec [crafting-mechanic-12-16]
-- **O2** Do materials within 4-5 m of the bench count? Stand-in: yes, within 5 m. Asked 28 Dec, not answered. From the log (613, 617). See D22.
-- **O3** What do the clothes cost? Stand-in: 4 cloth + 2 metal. Asked 28 Dec, not answered. From the log (613, 617)
+- [ANSWERED 29 Dec, see top] **O1** What can be made by hand, away from the bench? Stand-in: axe + bench only. Asked 28 Dec, not answered. From the log (613, 614, 617). First proposed 16 Dec [crafting-mechanic-12-16]
+- [ANSWERED 29 Dec, see top] **O2** Do materials within 4-5 m of the bench count? Stand-in: yes, within 5 m. Asked 28 Dec, not answered. From the log (613, 617). See D22.
+- [ANSWERED 29 Dec, see top] **O3** What do the clothes cost? Stand-in: 4 cloth + 2 metal. Asked 28 Dec, not answered. From the log (613, 617)
 - **O4** What does each wreck piece hold? The Lead proposed one job per piece. Asked 28 Dec, not answered in the entries read. From the log (640, 651, 653)
 - **O5** Is the bench fixed, and is it improved with big wood to open the next tier? Lead's proposal, 16 Dec, asked, not answered [crafting-mechanic-12-16]
 - **O6** Is food the only way to heal? Found only, or one source that renews? Does its time count only away from a fire? 23 Dec, asked, not answered [wreck-finds-decisions]
@@ -143,7 +149,7 @@ How to read this page:
 
 ## 3. CLASH
 
-- **C1 First thing made at the bench**
+- [ANSWERED 29 Dec, see top] **C1 First thing made at the bench**
   - A: "BENCH FIRST, WEAPON SECOND." 20 Dec [scrap-and-raw-materials-talk]
   - B: He said 'approve' to the craft slice, with "clothes 4 cloth + 2 metal". The plan for it said "First craft at the bench = feels-like-0 clothes", then ammo, then the plain gun. 28 Dec, from the log (592, 617). The plan is the Lead's text.
   - Can't both be true: the second thing made is a weapon, and the second thing made is clothes.
@@ -155,7 +161,7 @@ How to read this page:
   - Newer: B, by its place in the file (same day, no hour given). It does not say it replaces A.
 
 ### Maybe a clash (depends on reading)
-- **M1 What the bench is made of.** A: logs are for "the bench step" and the sledge, 16 Dec [crafting-mechanic-12-16]. B: the approved slice builds the bench from metal, 28 Dec, from the log (617, 627). A clash if "the bench step" means making the bench; not if it means improving it. A also sits badly with its own ladder: bench in T1, logs in T2. Newer: B.
+- [ANSWERED 29 Dec, see top] **M1 What the bench is made of.** A: logs are for "the bench step" and the sledge, 16 Dec [crafting-mechanic-12-16]. B: the approved slice builds the bench from metal, 28 Dec, from the log (617, 627). A clash if "the bench step" means making the bench; not if it means improving it. A also sits badly with its own ladder: bench in T1, logs in T2. Newer: B.
 - **M2 Axe or bench first.** A: ladder T1 lists the axe by hand, then the bench, 16 Dec [crafting-mechanic-12-16]. B: "BENCH FIRST, WEAPON SECOND.", 20 Dec [scrap-and-raw-materials-talk]. A clash only if the axe counts as a weapon (D60 makes it a weapon frame). Newer: B.
 - **M3 Build anywhere.** A: no bench-range limit, build anywhere, 16 Dec [crafting-mechanic-12-16]. B: the bench can only be built within 5 m of one reserved spot, 28 Dec, from the log (632, 637). B is a Lead ruling, not his decision. A clash if the bench counts as furniture. Newer: B.
 - **M4 Metal in the pack.** A: big and bulk things, he names iron and coal, only by hauling, 16 Dec. B: metal blocks are in the pack's weight rule as heavy on purpose, 23 Dec. Both [inventory-direction-12-16]. A clash if metal should not travel in the pack in real amounts. Newer: B.
