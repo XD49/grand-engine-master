@@ -174,7 +174,10 @@ namespace GE.Survival.Terrain
             float k = (KeepFloorM + (r - KeepFloorM) / Scale) / r; x *= k; z *= k;
         }
         float Back(float metresAtSource) => metresAtSource * Scale; // a length out past the floor, back to the land's metres
-        public float Height(float x, float z) => Valley != null ? Valley.Height(x, z) : Sample(x, z).Height;
+        // CRASH-REBUILD-1 (Coder 3, the Lead's grant 12-28): the land's height is the bare land shaped by the landmarks' stamps (LandStamps.cs). No stamps = the bare land, bit for bit.
+        public LandStamps Stamps;
+        public float BareHeight(float x, float z) => Valley != null ? Valley.Height(x, z) : SampleBare(x, z).Height;
+        public float Height(float x, float z) { float h = BareHeight(x, z); return Stamps != null && Stamps.Count > 0 ? Stamps.Apply(x, z, h) : h; }
         // POINT-1: one read: sub-biome, height, slope (1 m steps), the nearest water and its facts, the wind's share. On the old
         // wedge land (no valley) there is no water and no wind share (1)
         public PointInfo Info(float x, float z, float maxWaterM = 64f)
@@ -183,7 +186,8 @@ namespace GE.Survival.Terrain
             if (Valley == null) { p.Sub = Sample(x, z).Sub; return p; }
             p.Sub = Valley.Sub(x, z); Valley.WaterNear(x, z, maxWaterM, ref p); Valley.Wind(x, z, out p.WindExposure); return p;
         }
-        public LandPoint Sample(float x, float z) { if (Valley != null) return new LandPoint { Height = Valley.Height(x, z), Sub = Valley.Sub(x, z), Basin = 1f }; Src(ref x, ref z); return SampleAt(x, z); }
+        LandPoint SampleBare(float x, float z) { Src(ref x, ref z); return SampleAt(x, z); }
+        public LandPoint Sample(float x, float z) { if (Valley != null) return new LandPoint { Height = Height(x, z), Sub = Valley.Sub(x, z), Basin = 1f }; float wx = x, wz = z; Src(ref x, ref z); var p = SampleAt(x, z); if (Stamps != null && Stamps.Count > 0) p.Height = Stamps.Apply(wx, wz, p.Height); return p; }
         // BIOME-1: open water's level here (GroundData.NoWater when dry): the pond, oxbows and the beaver pond. No snow is born on it.
         public float WaterLevel(float x, float z) => Valley != null ? Valley.WaterLevel(x, z) : GroundData.NoWater;
         public float WaterLevel(float x, float z, out float iceM, out float snowShare) { iceM = 0f; snowShare = 1f; return Valley != null ? Valley.WaterLevel(x, z, out iceM, out snowShare) : GroundData.NoWater; }

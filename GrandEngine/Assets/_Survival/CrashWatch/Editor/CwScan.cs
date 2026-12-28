@@ -10,7 +10,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     // WORLD-CW-1 probe: what the generator gives per seed (the highest ground, where, and the ground under the crash site)
     public static class CwScan
     {
-        const string TerrainPath = "Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset";
+        public const string TerrainPath = "Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset";
         static string Out => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/"));
 
         public static void ScanAndQuit()
