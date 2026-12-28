@@ -336,6 +336,14 @@ Stand-ins (CrashLayout.R): DriftHours 3, DriftWindMs 12, DriftMaxShare 3, DriftM
 
 Not in layer 6: snow on top of the pieces (Art's skins carry it), drift against wood and small things, any change to the falling snow or the slow world drift.
 
+## Layer 8: the contents (director approved the tier 1 list 29 Dec; not built, waits for layers 6 and 7 to pass)
+
+- At the Nose (wake kernel, the same on every seed): the start fire, the coat, a few tin cans.
+- Within sight of the wreck: sticks, logs, hand rocks, wreck metal, the cloth for the first warm clothes, the rifle.
+- Mid and Tail pieces: more metal and scrap, powder, more cans.
+- Not this layer (the forest pass, Coder 4): frozen soldiers with extra cloth, lone old hulls with powder and glass, big rocks in the river.
+- Source: reports/shared-memory/biome-1-dead-forest-decisions.md on main.
+
 ## Planned layer: the dead tree forest (noted, not built)
 
 Director, 28 Dec: the first and easiest biome is the dead tree forest; the wreck crashes into it; wood is easy there; the forest is added in a later pass.
