@@ -39,7 +39,7 @@ namespace GE.Survival.CrashWatch
             public static float PileUpM = 0.5f, PileLeftM = 2.5f; // the wood pile, from the open edge
             public static float GougeDeepM = 0.5f, GougeRimM = 2.5f, BankHighM = 1.0f, BankRimM = 3.0f, NoseBankHighM = 2.0f, NoseBankRimM = 5.5f, BedRimM = 3f;
             public static float WakeLandDeg = 25f;           // GUARD (director 12-29, stand-in): the site search takes land under the wake place (his place, its three fires, the pile) up to this steep; the crash cuts a shelf there
-            public static float ShelfFromDeg = 8f, ShelfTiltDeg = 3f, ShelfSpareM = 1.5f; // THE SHELF (stand-ins): cut when the land under the pile or the near fire is steeper than the first; it leans at most the second; it holds the pile and the near fire with this much to spare
+            public static float ShelfFromDeg = 10f, ShelfTiltDeg = 3f, ShelfSpareM = 1.5f, ShelfFillM = 0.6f; // THE SHELF (stand-ins): cut when the land under the pile or the near fire is steeper than the first; it leans at most the second; it holds the pile and the near fire with this much to spare; it is raised over the land by at most the last, sloping down from the bed's edge where more would be needed
             public static float FaceSteepDeg = 35f;          // GUARD (Lead's stand-in): the steepest face the crash may make; a bank, bed or own gouge widens its soft rim until it is under this
             public static float RimWidestM = 10f;            // the widest a soft rim may grow for that (stand-in)
             public static float SinkM = 0.25f;               // every walk-in hull, inside Art's limits (10 to 40 cm; Mid 35)
@@ -489,10 +489,70 @@ namespace GE.Survival.CrashWatch
                 var wab = wb.B - wb.A; float wt = wab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(OpenEdge - wb.A, wab) / wab.sqrMagnitude) : 0f, h0 = Mathf.Lerp(wb.LevelA, wb.LevelB, wt);
                 float deg = Mathf.Clamp(Mathf.Atan2(Mean(g, b, 1.5f) - Mean(g, a, 1.5f), len) * Mathf.Rad2Deg, -R.ShelfTiltDeg, R.ShelfTiltDeg), hb = h0 + Mathf.Tan(deg * Mathf.Deg2Rad) * len;
                 float step = 0f; var sideV = RightUp;
+                // THE FILL CAP (Lead 12-29): the shelf stands at most R.ShelfFillM over the land; where more would be needed its far end is lowered, so it slopes down from the bed's edge
+                for (int e = 2; e < 8; e++) { if (e == 6) continue; float te = e < 6 ? (e / 2) * 0.5f : 1f; var q = e < 6 ? Vector2.Lerp(a, b, te) + sideV * (e % 2 == 0 ? hw : -hw) : b + UpSlide * hw; hb = Mathf.Min(hb, h0 + (H(g, q.x, q.y) + R.ShelfFillM - h0) / te); }
+                deg = Mathf.Atan2(hb - h0, len) * Mathf.Rad2Deg;
                 for (int e = 0; e < 8; e++) { float te = e < 6 ? (e / 2) * 0.5f : e == 6 ? 0f : 1f; var q = e < 6 ? Vector2.Lerp(a, b, te) + sideV * (e % 2 == 0 ? hw : -hw) : e == 6 ? a - UpSlide * hw : b + UpSlide * hw; step = Mathf.Max(step, Mathf.Abs(Mathf.Lerp(h0, hb, te) - H(g, q.x, q.y))); }
                 Shelf = new LandStamp { Name = "shelf at the wake hull", Mode = LandStampMode.Level, A = a, B = b, HalfWidth = hw, Rim = SoftRim(g, a, b, R.BedRimM, step, 1.25f), LevelA = h0, LevelB = hb }; ShelfTiltWasDeg = deg; Stamp(g, Shelf);
             }
             foreach (var p in Puts) { if (beds.TryGetValue(p, out var bed)) Stamp(g, bed); else p.PivotY = H(g, p.At.x, p.At.y) - p.Sink; }
+            Eased.Clear(); EasedM2 = 0f; EasedMostM = 0f; EasedLeftM2 = 0f; if (!planOnly) Ease(g);
+        }
+        // THE LAST PASS (Lead 12-29): where several stamps together made a face over R.FaceSteepDeg, the shaped land there is eased until it is under it.
+        // Only land the crash shaped moves. Never: land the crash did not touch, the ground under a piece, a bed's or the shelf's flat part, the bank ahead of the wake hull (left as it is by order).
+        // It is one more stamp (a small grid of height changes), so every reader of the land gets the same eased land. It is not worked out for a place that is only tried: it moves no guard.
+        public readonly List<LandStamp> Eased = new List<LandStamp>(); public float EasedM2, EasedMostM, EasedLeftM2;
+        void Ease(TerrainGen g)
+        {
+            const float c = 0.5f; float find = Mathf.Tan(R.FaceSteepDeg * Mathf.Deg2Rad) * c, aim = Mathf.Tan((R.FaceSteepDeg - 4f) * Mathf.Deg2Rad) * c;
+            LandStamp nb = null; var flats = new List<LandStamp>(); foreach (var st in Stamps) { if (st.Name == "bank ahead of " + WakePut.Name) nb = st; if (st.Mode == LandStampMode.Level) flats.Add(st); }
+            var hc = new Dictionary<long, float>(); var fx = new Dictionary<long, bool>();
+            long Key(int i, int j) => ((long)(i + 1000000) << 32) | (uint)(j + 1000000);
+            float Hc(int i, int j) { long k = Key(i, j); if (!hc.TryGetValue(k, out float h)) { h = H(g, i * c, j * c); hc[k] = h; } return h; }
+            bool Fixed(int i, int j)
+            {
+                long k = Key(i, j); if (fx.TryGetValue(k, out bool f)) return f; var w = new Vector2(i * c, j * c);
+                f = Mathf.Abs(Hc(i, j) - g.BareHeight(w.x, w.y)) <= 0.005f || (nb != null && SegDist(w, nb.A, nb.B) < nb.HalfWidth + nb.Rim);
+                if (!f) foreach (var p in Puts) if (p.Inside(w, 0.3f)) { f = true; break; }
+                if (!f) foreach (var st in flats) { for (int o = 0; o < 9 && !f; o++) if (st.Weight(w.x + (o % 3 - 1) * c, w.y + (o / 3 - 1) * c, out _) >= 0.999f) f = true; if (f) break; } // a flat part and the grid points around it: the change is read between points, so a moved point beside a flat would tip its edge
+                fx[k] = f; return f;
+            }
+            float Lean(float h, float l, float r, float d, float u) { float gx = Mathf.Max(Mathf.Abs(l - h), Mathf.Abs(r - h)), gz = Mathf.Max(Mathf.Abs(d - h), Mathf.Abs(u - h)); return Mathf.Sqrt(gx * gx + gz * gz); }
+            // find the faces
+            var seen = new HashSet<long>(); var boxes = new List<int[]>(); const int pad = 8;
+            foreach (var st in Stamps)
+            {
+                if (st.Mode == LandStampMode.Add && st.Depth == 0f && st.DepthB == 0f) continue; float r = st.HalfWidth + Mathf.Max(st.Rim, 0f);
+                int i0 = Mathf.FloorToInt((Mathf.Min(st.A.x, st.B.x) - r) / c), i1 = Mathf.CeilToInt((Mathf.Max(st.A.x, st.B.x) + r) / c), j0 = Mathf.FloorToInt((Mathf.Min(st.A.y, st.B.y) - r) / c), j1 = Mathf.CeilToInt((Mathf.Max(st.A.y, st.B.y) + r) / c);
+                for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+                {
+                    if (!seen.Add(Key(i, j))) continue; var w = new Vector2(i * c, j * c); if (SegDist(w, st.A, st.B) > r) { seen.Remove(Key(i, j)); continue; }
+                    if (Lean(Hc(i, j), Hc(i - 1, j), Hc(i + 1, j), Hc(i, j - 1), Hc(i, j + 1)) <= find || Fixed(i, j)) continue;
+                    int[] hit = null; foreach (var bx in boxes) if (i >= bx[0] - pad && i <= bx[1] + pad && j >= bx[2] - pad && j <= bx[3] + pad) { hit = bx; break; }
+                    if (hit == null) boxes.Add(new[] { i, i, j, j }); else { hit[0] = Mathf.Min(hit[0], i); hit[1] = Mathf.Max(hit[1], i); hit[2] = Mathf.Min(hit[2], j); hit[3] = Mathf.Max(hit[3], j); }
+                }
+            }
+            for (int k = 0; k < boxes.Count; k++) { boxes[k][0] -= pad; boxes[k][1] += pad; boxes[k][2] -= pad; boxes[k][3] += pad; }
+            for (bool again = true; again;) { again = false; for (int a = 0; a < boxes.Count && !again; a++) for (int b = a + 1; b < boxes.Count; b++) { var A = boxes[a]; var B = boxes[b]; if (A[0] <= B[1] + 1 && B[0] <= A[1] + 1 && A[2] <= B[3] + 1 && B[2] <= A[3] + 1) { A[0] = Mathf.Min(A[0], B[0]); A[1] = Mathf.Max(A[1], B[1]); A[2] = Mathf.Min(A[2], B[2]); A[3] = Mathf.Max(A[3], B[3]); boxes.RemoveAt(b); again = true; break; } } }
+            // ease each: a point on a face too steep moves halfway to the mean of its four neighbours, again and again, until no face is left or nothing more can move
+            foreach (var bx in boxes)
+            {
+                int nx = bx[1] - bx[0] + 1, nz = bx[3] - bx[2] + 1; var h = new float[nx * nz]; var was = new float[nx * nz]; var mv = new bool[nx * nz];
+                for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) { int q = j * nx + i; h[q] = was[q] = Hc(bx[0] + i, bx[2] + j); mv[q] = i > 0 && j > 0 && i < nx - 1 && j < nz - 1 && !Fixed(bx[0] + i, bx[2] + j); }
+                var nh = (float[])h.Clone(); int left = 0;
+                for (int it = 0; it < 600; it++)
+                {
+                    left = 0;
+                    for (int j = 1; j < nz - 1; j++) for (int i = 1; i < nx - 1; i++) { int q = j * nx + i; if (!mv[q]) continue; if (Lean(h[q], h[q - 1], h[q + 1], h[q - nx], h[q + nx]) > aim) { nh[q] = h[q] + 0.5f * ((h[q - 1] + h[q + 1] + h[q - nx] + h[q + nx]) * 0.25f - h[q]); left++; } else nh[q] = h[q]; }
+                    var sw = h; h = nh; nh = sw; if (left == 0) break;
+                }
+                var dl = new float[nx * nz]; float most = 0f; int moved = 0, still = 0;
+                for (int q = 0; q < dl.Length; q++) { dl[q] = h[q] - was[q]; float ad = Mathf.Abs(dl[q]); if (ad > 0.01f) moved++; most = Mathf.Max(most, ad); }
+                for (int j = 1; j < nz - 1; j++) for (int i = 1; i < nx - 1; i++) { int q = j * nx + i; if (mv[q] && Lean(h[q], h[q - 1], h[q + 1], h[q - nx], h[q + nx]) > find) still++; }
+                EasedLeftM2 += still * c * c; if (most < 0.002f) continue;
+                var ps = new LandStamp { Name = "eased faces", Mode = LandStampMode.Patch, A = new Vector2((bx[0] + bx[1]) * 0.5f * c, (bx[2] + bx[3]) * 0.5f * c), B = new Vector2((bx[0] + bx[1]) * 0.5f * c, (bx[2] + bx[3]) * 0.5f * c), GX0 = bx[0] * c, GZ0 = bx[2] * c, GCell = c, GNx = nx, GNz = nz, GDelta = dl };
+                Eased.Add(ps); own.Add(ps); g.Stamps.Add(ps); EasedM2 += moved * c * c; EasedMostM = Mathf.Max(EasedMostM, most);
+            }
         }
         public LandStamp Shelf; public float WakeLandWasDeg, ShelfLandDeg, ShelfTiltWasDeg; // the shelf (null on gentle land); the steepest land under the wake place and under the pile and near fire before the shelf and the beds
 

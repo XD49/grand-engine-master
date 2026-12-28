@@ -135,9 +135,14 @@ Numbers the seed rolls from (layer 3), all stand-ins:
 
 ## Layer 4: land shaped
 
-Layers 2 and 3 are PASSED (director, 28 Dec, at 5dc27bbb8). This is the layer to judge now.
+Layers 2, 3 and 4 are PASSED (director, 29 Dec: "yes pass layer 4", with the two mends below).
 
 Director's ruling, 29 Dec: the crash may lie on steep land, and cuts a flat shelf for the pile and the near fire. The 12 degree site guard and its relaxing steps are gone.
+
+The Lead's two mends, 29 Dec, built:
+- **The fill cap.** The shelf stays at the level of the Nose's bed, but stands at most 0.6 m over the land. Where more would be needed its far end is lowered, so it slopes down from the bed's edge.
+- **The last easing pass.** After all stamps, any crash-shaped ground steeper than 35 degrees is eased, where it is free to move. It never moves land the crash did not touch, the ground under a piece, a flat part of a bed or the shelf, or the bank ahead of the Nose (left as it is by order).
+- A shelf is now cut from 10 degrees (was 8).
 
 Pictures:
 - `layer4_closeup_seeds1to12.png`: the wake hull and its surroundings, 60 m across, height lines every 0.5 m (every 2 m darker). Blue = cut. Yellow = raised. Dark = burnt. Pink = over 45 degrees. Black boxes = pieces. Yellow dot in black = his place. Red dots = fires. Brown square = the wood pile. White dashes = the shelf's flat part.
@@ -146,13 +151,14 @@ Pictures:
 - `layer4_seeds1to12.png`: the whole site.
 
 Weak points first.
-- **Half of the shelves are filled, not cut.** The shelf lies at the level of the Nose's bed, so he steps out of the hull onto it. Where the land falls away to the left of the open end, that level is above the land. Seeds 1, 2 and 10 are raised 0.4, 0.8 and 1.1 m; seeds 7 and 9 are cut; seed 6 is both. A cut-only shelf would lie up to 1.1 m under the hull's floor on those seeds.
-- **Seed 9: the shelf's cut bank is steep.** 7.6 m2 over 45 degrees, steepest 49. It is 0.8 m high and meets a side bank there (pink on the close-up, left of the pile). The same fault as the Nose's front: two stamps together.
-- **Seed 7: the tall bank.** 2.1 m at the uphill end of the shelf, face up to 45 degrees, 37 m2 over 35. Its soft rim grew to 7.2 m. The cut across the shelf's middle shows about 1 m of it.
+- **No crash-made face over 45 degrees is left outside the Nose's front bank**, on any of the twelve seeds. But the pass does not reach 35 everywhere: seven seeds keep 5 to 18 m2 between 35 and 43 degrees (seeds 2, 3, 5, 6, 7, 8, 11; most on seed 11, 18 m2). Those faces lie against a piece or a flat part, which may not move.
+- **A capped shelf is no longer flat.** Seed 10: it leans 9.2 degrees down from the bed's edge (the land there was 14.6). Seed 2: 6.3 degrees. The pile and the near fire lie at its two ends, on 2.6 to 4.6 degrees.
+- Seed 1 has no shelf any more: its pile lies on 9.4 degrees, just under the 10. Five seeds have a shelf (2, 6, 7, 9, 10).
+- Seed 7 keeps the tall bank: 2.1 m at the uphill end of the shelf. Its face is now 40 degrees at most (was 45).
+- Seed 9: the shelf's bank is 37 degrees at most (was 49).
 - The second fire has no guard, as ordered. It stands on 19.0 degrees on seed 2, 20.5 on seed 7, 10.6 on seed 4.
-- The shelf is not level within 3 degrees everywhere: up to 5.0 where it meets the Nose's bed.
-- On seeds 1, 9 and 10 the land is gentle (7 to 9 degrees). The shelf is cut there because the Nose's own bed rim tips the ground at the pile to 9 to 16 degrees. So six of twelve seeds have a shelf.
-- The steep face where the bank ahead meets the Nose's bed is left as it is (Lead, 29 Dec). It gives most of the pink on the sheets.
+- The shelf is up to about 5 degrees where it meets the Nose's bed (accepted by the Lead).
+- The steep face where the bank ahead meets the Nose's bed is left as it is (Lead, 29 Dec). It is all the pink left on the close-up: 5 to 19 m2 over 35 degrees per seed, up to 12 m2 over 45.
 - The burnt ground shows on the maps only (waits for Art's skin).
 
 All twelve seeds place, each as its own type. All twelve lie exactly where they lay on the passed 2+3 sheet (same move, same turn). Every seed also places when forced to each of the three types.
@@ -161,16 +167,16 @@ Per seed:
 
 | Seed | Type | Move | Land under the wake place | Shelf | Cut bank | Fill | Steepest face on its rim | Now: pile | Near fire | Second fire | Deepest cut | Shaped land to water |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | tumbled | 32 m | 7.0 | yes | 0.0 m | 0.4 m | 23 | 0.9 | 1.1 | 7.0 | 1.7 m | 12.8 m |
-| 2 | slide | 102 m | 19.0 | yes | 0.0 m | 0.8 m | 26 | 1.2 | 1.5 | 19.0 | 1.1 m | 12.5 m |
+| 1 | tumbled | 32 m | 7.0 | no | | | | 9.4 | 3.2 | 7.0 | 1.7 m | 12.8 m |
+| 2 | slide | 102 m | 19.0 | yes, leans 6.3 | 0.0 m | 0.7 m | 19 | 2.6 | 3.1 | 19.0 | 1.1 m | 12.5 m |
 | 3 | broken | 51 m | 8.7 | no | | | | 0.7 | 1.0 | 8.7 | 0.7 m | 13.1 m |
 | 4 | broken | 64 m | 10.6 | no | | | | 4.0 | 3.3 | 10.6 | 0.5 m | 15.0 m |
 | 5 | tumbled | 0 | 6.3 | no | | | | 0.4 | 0.7 | 6.3 | 1.1 m | 15.8 m |
 | 6 | tumbled | 36 m | 13.9 | yes | 0.6 m | 0.4 m | 29 | 0.2 | 0.3 | 6.7 | 1.2 m | 12.5 m |
-| 7 | tumbled | 32 m | 19.8 | yes | 2.1 m | 0.0 m | 45 | 1.1 | 1.5 | 20.5 | 2.4 m | 19.7 m |
+| 7 | tumbled | 32 m | 19.8 | yes | 2.1 m | 0.0 m | 40 | 1.1 | 1.5 | 20.5 | 2.3 m | 19.7 m |
 | 8 | tumbled | 81 m | 3.7 | no | | | | 5.9 | 2.9 | 3.1 | 0.9 m | 18.2 m |
-| 9 | broken | 0 | 6.5 | yes | 0.8 m | 0.0 m | 49 | 1.0 | 1.4 | 2.9 | 1.1 m | 43.4 m |
-| 10 | broken | 45 m | 8.5 | yes | 0.1 m | 1.1 m | 31 | 1.2 | 1.5 | 3.3 | 1.1 m | 18.2 m |
+| 9 | broken | 0 | 6.5 | yes | 0.8 m | 0.0 m | 37 | 1.0 | 1.4 | 2.9 | 1.0 m | 43.4 m |
+| 10 | broken | 45 m | 8.5 | yes, leans 9.2 | 0.1 m | 0.6 m | 31 | 3.8 | 4.6 | 3.3 | 1.1 m | 18.2 m |
 | 11 | broken | 0 | 7.0 | no | | | | 1.2 | 1.9 | 7.0 | 2.1 m | 15.2 m |
 | 12 | broken | 41 m | 7.6 | no | | | | 3.8 | 1.6 | 7.6 | 0.6 m | 11.6 m |
 
@@ -204,7 +210,7 @@ What is shaped, per type:
 - TUMBLED: as broken, with short deep gouges (6 to 12 m, 0.8 m deep).
 - Small pieces: a 7 m gouge, 0.3 m deep, lightly burnt.
 
-Hull tilt: each piece carries its own two numbers from Art (tilt along, tilt across). Lying on a side is approved for the tumbled type and waits to be built (Art's page ART-HAULER-SIDE-2).
+Hull tilt: each piece carries its own two numbers from Art (tilt along, tilt across). Lying on a side is approved for the tumbled type (director 29 Dec, chance 0.5) and is built next (Art's page ART-HAULER-SIDE-2).
 
 | Number | Value | What it does |
 |---|---|---|
@@ -220,12 +226,13 @@ Hull tilt: each piece carries its own two numbers from Art (tilt along, tilt acr
 | burnt ground | gouge width + 2.5 m each side, 4 m rim | The burnt band's size. |
 | a fallen hull's own gouge depth | 0.45 m (tumbled 0.8 m) | Deepest at the hull, nothing at its far end. |
 | a small piece's gouge | 7 m long, 0.3 m deep, 2 m rim | |
-| steepest crash-made face | 35 degrees (Lead's stand-in) | A bank, bed or own gouge widens its soft rim until its own face is under this on the land it lies on. Land already steeper keeps the plain rim. |
+| steepest crash-made face | 35 degrees (Lead's stand-in) | A bank, bed or own gouge widens its soft rim until its own face is under this on the land it lies on. Land already steeper keeps the plain rim. Then the last pass eases what several stamps made together. |
 | widest soft rim | 10 m (stand-in) | The most a rim may grow for that. |
 | steepest land under the wake place | 25 degrees (stand-in) | His place, the three wake fires and the pile, before the shelf. A steeper place is never taken. No seed of the twelve comes near it (19.8). |
-| shelf from | 8 degrees (stand-in) | A shelf is cut when the ground under the pile or the near fire is steeper, read with the Nose's bed on it. |
+| shelf from | 10 degrees (Lead, 29 Dec) | A shelf is cut when the ground under the pile or the near fire is steeper, read with the Nose's bed on it. |
 | shelf leans at most | 3 degrees | Along its length, with the land. Level across. |
 | shelf spare room | 1.5 m | Round the pile and the near fire. |
+| shelf fill cap | 0.6 m (Lead, 29 Dec) | The most the shelf stands over the land. Past it the shelf slopes down from the bed's edge. |
 
 Results: 17 to 22 stamps on a straight, fan, broken or tumbled crash, 43 on a curved slide (the gouge and burnt ground follow the bend in 10 m pieces that act as one stamp). 
 

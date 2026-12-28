@@ -82,6 +82,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     {
                         var l = s.L; if (!l.Ok) continue;
                         Debug.Log($"CW layer4: seed {s.Id:00} ({(l.Type == 0 ? "slide" : l.Type == 1 ? "broken" : "tumbled")}): deepest cut {-s.CutM:0.0} m, highest raise {s.RaiseM:0.0} m; crash-made faces over 45 degrees {s.SteepCrash * a2:0} m2 (steepest {s.SteepMax:0}; by a bed {s.Cat[0] * a2:0}, a bank {s.Cat[1] * a2:0}, a gouge {s.Cat[2] * a2:0} m2), over 42 degrees {s.Rock * a2:0} m2; the nearest such face is {(s.SteepCrash == 0 ? "-" : s.SteepToStand.ToString("0"))} m from his place and {(s.SteepCrash == 0 ? "-" : s.SteepToHull.ToString("0.0"))} m from a walk-in hull; slope under his place {l.SlopeDeg(s.G, l.Stand):0.0}, the hull fire {l.SlopeDeg(s.G, l.HullFire):0.0}, the near fire {l.SlopeDeg(s.G, l.Fires[1].At):0.0}, the second fire {l.SlopeDeg(s.G, l.Fires[2].At):0.0}, the pile {l.SlopeDeg(s.G, l.Pile):0.0} degrees; shaped land to water {l.ShapeToWaterM:0.0} m; {l.Stamps.Count} stamps");
+                        Debug.Log($"CW ease: seed {s.Id:00}: the last pass eased {l.EasedM2:0} m2 in {l.Eased.Count} places, most by {l.EasedMostM:0.00} m; by its own count {l.EasedLeftM2:0.0} m2 it could not ease; " + FacesLeft(s));
                         Debug.Log($"CW shelf: seed {s.Id:00}: land under the wake place before the shelf and beds {l.WakeLandWasDeg:0.0} degrees, under the pile and near fire {l.ShelfLandDeg:0.0}; " + ShelfFacts(s));
                     }
                 }
@@ -110,11 +111,28 @@ namespace GE.Survival.CrashWatch.EditorTools
             EditorApplication.Exit(code);
         }
 
+        // what is left after the last pass, measured apart from it on a 0.25 m grid: crash-shaped ground steeper than 35 and 45 degrees, leaving out the bank ahead of the wake hull and land that was that steep before the crash
+        static string FacesLeft(Seed s)
+        {
+            var l = s.L; const float c = 0.25f; LandStamp nb = null; foreach (var st in l.Stamps) if (st.Name == "bank ahead of " + l.WakePut.Name) nb = st;
+            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue; foreach (var st in l.Stamps) { if (st.Mode == LandStampMode.Add && st.Depth == 0f && st.DepthB == 0f) continue; float r = st.HalfWidth + Mathf.Max(st.Rim, 0f); x0 = Mathf.Min(x0, Mathf.Min(st.A.x, st.B.x) - r); x1 = Mathf.Max(x1, Mathf.Max(st.A.x, st.B.x) + r); z0 = Mathf.Min(z0, Mathf.Min(st.A.y, st.B.y) - r); z1 = Mathf.Max(z1, Mathf.Max(st.A.y, st.B.y) + r); }
+            int n35 = 0, n45 = 0, nose35 = 0, nose45 = 0; float worst = 0f; Vector2 at = Vector2.zero;
+            for (float z = z0; z <= z1; z += c) for (float x = x0; x <= x1; x += c)
+            {
+                if (!s.G.Stamps.Covers(x, z)) continue; float b = s.G.BareHeight(x, z), h = s.G.Height(x, z); if (Mathf.Abs(h - b) <= 0.005f) continue;
+                float gx = (s.G.Height(x + c, z) - s.G.Height(x - c, z)) / (2f * c), gz = (s.G.Height(x, z + c) - s.G.Height(x, z - c)) / (2f * c), sl = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg; if (sl <= 35f) continue;
+                float bx = (s.G.BareHeight(x + c, z) - s.G.BareHeight(x - c, z)) / (2f * c), bz = (s.G.BareHeight(x, z + c) - s.G.BareHeight(x, z - c)) / (2f * c); if (Mathf.Atan(Mathf.Sqrt(bx * bx + bz * bz)) * Mathf.Rad2Deg > 35f) continue;
+                var w = new Vector2(x, z); var ab = nb != null ? nb.B - nb.A : Vector2.zero; float t = nb != null && ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(w - nb.A, ab) / ab.sqrMagnitude) : 0f;
+                if (nb != null && Vector2.Distance(w, nb.A + ab * t) < nb.HalfWidth + nb.Rim) { nose35++; if (sl > 45f) nose45++; continue; }
+                n35++; if (sl > 45f) n45++; if (sl > worst) { worst = sl; at = w; }
+            }
+            return $"measured after: crash-shaped ground over 35 degrees {n35 * c * c:0.0} m2, over 45: {n45 * c * c:0.0} m2, steepest {worst:0} degrees{(n35 > 0 ? $" ({Vector2.Distance(at, l.Stand):0} m from his place)" : "")}; left out by order, the bank ahead of the wake hull: over 35 {nose35 * c * c:0.0} m2, over 45 {nose45 * c * c:0.0} m2";
+        }
         // the shelf in numbers: its size, the tallest cut bank and fill against the land without it, the steepest face on its rim, how flat it lies
         static string ShelfFacts(Seed s)
         {
             var l = s.L; var sh = l.Shelf; if (sh == null) return "no shelf (gentle land)";
-            var before = new LandStamps(); foreach (var st in l.Stamps) if (st != sh) before.Add(st);
+            var before = new LandStamps(); foreach (var st in l.Stamps) if (st != sh) before.Add(st); foreach (var st in l.Eased) before.Add(st);
             float reach = sh.HalfWidth + sh.Rim, x0 = Mathf.Min(sh.A.x, sh.B.x) - reach, x1 = Mathf.Max(sh.A.x, sh.B.x) + reach, z0 = Mathf.Min(sh.A.y, sh.B.y) - reach, z1 = Mathf.Max(sh.A.y, sh.B.y) + reach; const float c = 0.2f;
             float cut = 0f, fill = 0f, face = 0f, flat = 0f; int over35 = 0, over45 = 0;
             for (float z = z0; z <= z1; z += c) for (float x = x0; x <= x1; x += c)
@@ -268,7 +286,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var l = s.L; if (l.WakePut == null) return; s.SteepToStand = Mathf.Min(s.SteepToStand, Vector2.Distance(w, l.Stand));
             foreach (var p in l.Puts) { if (!p.WalkIn) continue; var d = w - p.At; var f = p.Fwd; float a = Vector2.Dot(d, f), c = Vector2.Dot(d, new Vector2(f.y, -f.x)), da = Mathf.Max(p.F.AlongLo - a, 0f, a - p.F.AlongHi), dc = Mathf.Max(p.F.AcrossLo - c, 0f, c - p.F.AcrossHi); s.SteepToHull = Mathf.Min(s.SteepToHull, Mathf.Sqrt(da * da + dc * dc)); }
             float best = float.MaxValue; int cat = 2;
-            foreach (var st in l.Stamps) { if (st.Tint > 0f && st.Depth == 0f && st.DepthB == 0f && st.Mode == LandStampMode.Add) continue; var ab = st.B - st.A; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(w - st.A, ab) / ab.sqrMagnitude) : 0f; float dd = Vector2.Distance(w, st.A + ab * t) - st.HalfWidth - Mathf.Max(st.Rim, 0f) * 0.5f; if (dd < best) { best = dd; cat = st.Name.StartsWith("bed") ? 0 : st.Name.Contains("bank") ? 1 : 2; } }
+            foreach (var st in l.Stamps) { if (st.Mode == LandStampMode.Patch) continue; if (st.Tint > 0f && st.Depth == 0f && st.DepthB == 0f && st.Mode == LandStampMode.Add) continue; var ab = st.B - st.A; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(w - st.A, ab) / ab.sqrMagnitude) : 0f; float dd = Vector2.Distance(w, st.A + ab * t) - st.HalfWidth - Mathf.Max(st.Rim, 0f) * 0.5f; if (dd < best) { best = dd; cat = st.Name.StartsWith("bed") ? 0 : st.Name.Contains("bank") ? 1 : 2; } }
             s.Cat[cat]++;
         }
         static void Piece(CrashLayout.Put p, System.Func<Vector2, Vector2> P, Color k, float r)

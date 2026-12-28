@@ -15,6 +15,7 @@ namespace GE.Survival.Terrain
     {
         Add = 0,   // height += Depth (at A) .. DepthB (at B), times the footprint's weight. Negative cuts (a gouge), positive piles (a bank)
         Level = 1, // height is drawn toward a plane: LevelA at A .. LevelB at B, by the footprint's weight (a bed for something to stand on)
+        Patch = 2, // height += a small grid of height changes, read between its points (a last easing pass over faces that several stamps made together)
     }
     public sealed class LandStamp
     {
@@ -26,9 +27,17 @@ namespace GE.Survival.Terrain
         public float LevelA, LevelB;  // Level: the plane's height at A and at B
         public int Chain;             // Add stamps laid one after another with the same Chain (not 0) act as ONE bent stamp: where they overlap only the strongest counts, so a joint is never cut twice
         public float Tint;            // 0..1: how burnt the ground is inside (the ground's colour reads it; the height does not)
+        public float GX0, GZ0, GCell; public int GNx, GNz; public float[] GDelta; // Patch: the grid's corner, its step, its size and the height change at each point (0 on its edge)
         internal float x0, x1, z0, z1, abx, abz, inv;
+        public float PatchAt(float x, float z)
+        {
+            if (x <= x0 || x >= x1 || z <= z0 || z >= z1) return 0f;
+            float fx = (x - GX0) / GCell, fz = (z - GZ0) / GCell; int i = Mathf.Min((int)fx, GNx - 2), j = Mathf.Min((int)fz, GNz - 2); float u = fx - i, v = fz - j; int q = j * GNx + i;
+            return Mathf.Lerp(Mathf.Lerp(GDelta[q], GDelta[q + 1], u), Mathf.Lerp(GDelta[q + GNx], GDelta[q + GNx + 1], u), v);
+        }
         internal void Prepare()
         {
+            if (Mode == LandStampMode.Patch) { x0 = GX0; z0 = GZ0; x1 = GX0 + (GNx - 1) * GCell; z1 = GZ0 + (GNz - 1) * GCell; return; }
             float r = HalfWidth + Mathf.Max(Rim, 0f);
             x0 = Mathf.Min(A.x, B.x) - r; x1 = Mathf.Max(A.x, B.x) + r; z0 = Mathf.Min(A.y, B.y) - r; z1 = Mathf.Max(A.y, B.y) + r;
             abx = B.x - A.x; abz = B.y - A.y; float l2 = abx * abx + abz * abz; inv = l2 > 1e-8f ? 1f / l2 : 0f;
@@ -58,7 +67,7 @@ namespace GE.Survival.Terrain
             if (x < x0 || x > x1 || z < z0 || z > z1) return h;
             for (int k = 0; k < list.Count; k++)
             {
-                var s = list[k]; float w = s.Weight(x, z, out float t);
+                var s = list[k]; if (s.Mode == LandStampMode.Patch) { h += s.PatchAt(x, z); continue; } float w = s.Weight(x, z, out float t);
                 if (s.Chain != 0 && s.Mode == LandStampMode.Add)
                 {
                     int c = s.Chain; for (int m = k + 1; m < list.Count && list[m].Chain == c && list[m].Mode == LandStampMode.Add; m++) { float wm = list[m].Weight(x, z, out float tm); if (wm > w) { w = wm; t = tm; s = list[m]; } k = m; }
