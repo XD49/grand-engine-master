@@ -151,8 +151,8 @@ namespace GE.Survival.Fire
         [Tooltip("Meltwater soaks wood up to this much water per kg of wood (charred wood and embers are porous: about its own weight)")] public float soakMaxWet = 1f;
         [Header("6: the forest burning threshold (director 12-12)")]
         [Tooltip("A fire's throw power P = kW x (1 + wind at it / this), m/s")] public float throwWindMs = 5f;
-        [Tooltip("LAG-1 B: work out the wind only at wood that uses it (hot or warm, or something hot in its reach). Off: at every piece, as before")] public bool windNearHeat = false;
-        [Tooltip("LAG-1 C: ask a set, not the list, whether a piece is still there (the hands, the dead trees). Off: the list, as before")] public bool quickLookup = false;
+        [Tooltip("LAG-1 B: work out the wind only at wood that uses it (hot or warm, or something hot in its reach). Off: at every piece, as before")] public bool windNearHeat = true;
+        [Tooltip("LAG-1 C: ask a set, not the list, whether a piece is still there (the hands, the dead trees, the drawn wood, the snow on it). Off: the list, as before")] public bool quickLookup = true;
         [Tooltip("Below this P a fire only dries and warms what its flames do not touch; at and above it, it throws heat and embers (calm 200 kW, 10 m/s 67 kW, 15 m/s 50 kW)")] public float throwP = 200f;
         [Tooltip("Thrown embers land downwind: within this many degrees of the wind's way (the forest's own cone)")] public float throwConeDeg = 30f;
         [Tooltip("... and on every side (upwind too, and all round in calm air) only this close, gap m")] public float throwSideM = 1f;
@@ -466,6 +466,12 @@ namespace GE.Survival.Fire
         // LAG-1 C: the pieces as a set, made anew at each call (many places change the list); ask it, do not keep it
         readonly HashSet<WoodPiece> pieceSet = new HashSet<WoodPiece>();
         public HashSet<WoodPiece> PieceSet() { pieceSet.Clear(); foreach (var p in Pieces) pieceSet.Add(p); return pieceSet; }
+        // the keys of d that are no longer in the list, in d's own order: by the set or by the list, the same answer
+        public void NotThere<T>(Dictionary<WoodPiece, T> d, List<WoodPiece> gone)
+        {
+            gone.Clear(); if (d.Count == 0) return; var there = Set.quickLookup ? PieceSet() : null;
+            foreach (var kv in d) if (!(there != null ? there.Contains(kv.Key) : Pieces.Contains(kv.Key))) gone.Add(kv.Key);
+        }
         void HeatPiece(WoodPiece p, float wMs, float windF, Vector2 windToward, List<int> from)
         {
             var s = Set;

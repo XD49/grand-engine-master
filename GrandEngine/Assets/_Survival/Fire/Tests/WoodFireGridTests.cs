@@ -169,6 +169,21 @@ namespace GE.Survival.Fire.Tests
             }
             int na = ((Lee)a.Snow).Asked, nb = ((Lee)b.Snow).Asked; Assert.Greater(lit, 1000); Assert.Less(nb, na * 0.7f, "the switch must really leave wood out"); Debug.Log($"WINDNEAR {windMs} m/s: asked {na} everywhere, {nb} near heat; {lit} burning and {caught} charred parts over the steps, no difference");
         }
+        // the drawn wood and the snow on it: what is taken away from the picture, by the set and by the list, piece for piece and in the same order
+        [Test]
+        public void NotThereSameBySetAndList()
+        {
+            var f = Lays(); var d = new Dictionary<WoodPiece, int>(); var a = new List<WoodPiece>(); var b = new List<WoodPiece>(); var rng = new System.Random(3); int taken = 0;
+            for (int step = 0; step < 200; step++)
+            {
+                foreach (var p in f.Pieces) d[p] = step;
+                for (int k = rng.Next(4); k > 0 && f.Pieces.Count > 0; k--) f.Pieces.RemoveAt(rng.Next(f.Pieces.Count));
+                for (int k = rng.Next(4); k > 0; k--) Lay(f, "stick", 3f, 0.5f, new Vector3(rng.Next(9), 0f, rng.Next(9)), rng.Next(360));
+                f.Set.quickLookup = false; f.NotThere(d, a); f.Set.quickLookup = true; f.NotThere(d, b); CollectionAssert.AreEqual(a, b, $"step {step}"); taken += a.Count; foreach (var p in b) d.Remove(p);
+                Assert.AreEqual(f.Pieces.FindAll(p => d.ContainsKey(p)).Count, d.Count);
+            }
+            Assert.Greater(taken, 100); Debug.Log($"NOTTHERE {taken} pieces taken away over 200 rounds, the same by set and by list");
+        }
         [Test]
         public void PieceSetIsTheList()
         {

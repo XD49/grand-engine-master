@@ -1,6 +1,6 @@
 # LAG-MEND-1: B (wind check only where it is used) and C (quick look-up), laptop, 28 Dec 2026
 
-Branch survival/lag-mend-1, from survival/sleeper-1 7e0de4f54. Both switches are in WoodFireSettings and OFF: `windNearHeat` (B), `quickLookup` (C).
+Branch survival/lag-mend-1, from survival/sleeper-1 7e0de4f54. Both switches are in WoodFireSettings (Fire/WoodFire.cs) and ON since the Lead's word of 28 Dec: `windNearHeat` (B), `quickLookup` (C). In the scene: the WoodFireRig object, Fire. Off = exactly as before.
 
 ## Weak points first
 - C has no night of its own on this page: it only acts in the live game, and two live plays never run alike. It asks the same question of a set made from the same list at that moment; a test shows the set holds the same pieces.
@@ -35,8 +35,10 @@ The feared shift of the 2 s wind memory did not show in any of the six nights (t
 C takes about 8 ms off every frame. B takes about 2 ms off the mean and more than half off the worst frames. B also halves the memory made each frame (hull 1,626 -> 868 KB).
 Run 1 had a looser reach test for B (220 pieces asked in place of about 85); its nights show no difference either.
 
-## Not touched, same slow list search
-`WoodFireRig.ShowWood` (line 547) and `WoodDryView` (line 45). Outside the grant.
+## The two further places (the Lead's grant, 28 Dec)
+`WoodFireRig.ShowWood` and `WoodDryView.Show` now ask through one helper, `WoodFire.NotThere`, behind the same switch. The test takes 309 pieces away over 200 rounds: the same pieces, in the same order, by set and by list.
+In the play build the wood is drawn in one batch, and there both lists are empty: no search was made there before either, so expect no gain in his play. It helps only with that drawing switched off.
+All fire tests with both on: 186 of 188 pass; the two that fail are the same old ones.
 
 ## Start check of 7e0de4f54
 No frame over 204 ms after the picture (308 on 9b6482daa). Black 42.2 s on the first start, 38.2 s after Alt+R; the 20 s safety did not fire. Correction to LAG-1: the 4 s frames were already behind the black on 9b6482daa in this run.
