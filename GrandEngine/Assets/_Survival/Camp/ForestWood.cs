@@ -20,7 +20,10 @@ namespace GE.Survival.Camp
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { DeadForest.Made -= Make; DeadForest.Made += Make; }
         static void Make() { if (!I && Application.isPlaying) I = new GameObject("Dead forest wood").AddComponent<ForestWood>(); }
 
-        void Update()
+        /// <summary>What this frame's planting and lifting took, ms (the gates read it)</summary>
+        public float WorkMs { get; private set; }
+        void Update() { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Work(); WorkMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency; }
+        void Work()
         {
             if (Time.time < next) return; next = Time.time + 0.1f;
             if (!T) T = FindAnyObjectByType<TerrainOne>(); if (!axe) axe = FindAnyObjectByType<WoodAxe>(); var view = DeadForestView.I;

@@ -34,7 +34,10 @@ namespace GE.Survival.Terrain
         }
         public float GroundY(float x, float z) => T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z) + T.Gen.BornSnowM * (Forest != null ? 1f + (DeadForest.SnowMul - 1f) * Forest.Alive(x, z) : 1f);
 
-        void Update()
+        /// <summary>What this frame's drawing work took, ms (the gates read it)</summary>
+        public float WorkMs { get; private set; }
+        void Update() { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Work(); WorkMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency; }
+        void Work()
         {
             if (T == null || !T.Ready || T.Gen == null) return;
             if (gen != T.Gen) { Clear(); gen = T.Gen; }
