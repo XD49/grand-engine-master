@@ -45,6 +45,8 @@ namespace GE.Survival.CrashWatch
             public static float GougeDeepM = 0.5f, GougeRimM = 2.5f, BankHighM = 1.0f, BankRimM = 3.0f, NoseBankHighM = 2.0f, NoseBankRimM = 5.5f, BedRimM = 3f;
             public static float WakeLandDeg = 25f;           // GUARD (director 12-29, stand-in): the site search takes land under the wake place (his place, its three fires, the pile) up to this steep; the crash cuts a shelf there
             public static float ShelfFromDeg = 10f, ShelfTiltDeg = 3f, ShelfSpareM = 1.5f, ShelfFillM = 0.6f; // THE SHELF (stand-ins): cut when the land under the pile or the near fire is steeper than the first; it leans at most the second; it holds the pile and the near fire with this much to spare; it is raised over the land by at most the last, sloping down from the bed's edge where more would be needed
+            public static float DriftHours = 3f, DriftWindMs = 12f, DriftMaxShare = 3f, DriftMarginM = 40f, DriftEdgeM = 10f, DriftWallEaseM = 1.5f, DriftFireClearM = 2.5f, DriftWayHalfM = 1.5f, DriftFloorShare = 0.6f; /* the snow thins to nothing over DriftWallEaseM toward a piece; within DriftFireClearM of a fire and DriftWayHalfM of his way out of the wake hull no drift builds (the even cover at most) */ // SNOW LIE (layer 6, stand-ins): the one wind works this long at this speed on the shaped land with the pieces standing on it; a drift is at most this many times the even cover; the patch reaches this far past the pieces and eases to the even cover over its last metres. No snow lies under a piece.
+            public static float TornFromM = 0.25f, TornFromDeg = 0f, TornDeepM = 0.6f, TornBuryShare = 1.6f, TornBareDeg = 16f, TornDustShare = 0.45f; /* 5b second pass: the lean no longer counts (gouge floors and bank tops are torn too); a drift of TornBuryShare times the even cover or more buries torn ground */ // TORN GROUND (layer 5b, stand-ins): land the crash moved this much and leaning this much lies bare (no snow); rock from the third, torn earth under it; a cut this deep is bare whatever its lean
             public static float FaceSteepDeg = 35f;          // GUARD (Lead's stand-in): the steepest face the crash may make; a bank, bed or own gouge widens its soft rim until it is under this
             public static float RimWidestM = 10f;            // the widest a soft rim may grow for that (stand-in)
             public static float SinkM = 0.25f;               // every walk-in hull, inside Art's limits (10 to 40 cm; Mid 35)
@@ -79,13 +81,46 @@ namespace GE.Survival.CrashWatch
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Hook() { Current = null; LandStamps.Makers.Remove(maker); LandStamps.Makers.Add(maker); LandStamps.Keys.Remove(keyOf); LandStamps.Keys.Add(keyOf); }
         // what the crash's stamps depend on besides the seed and the land: the switches and the rolled odds. Kept land (LAND-KEEP-1) is only taken again when this is the same
         static readonly System.Func<string> keyOf = KeyOf;
-        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn) && CrashWatchRig.RebuildOn(s); return on ? $"crash rebuild {R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}" : "crash as played"; }
+        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn) && CrashWatchRig.RebuildOn(s); return on ? $"crash rebuild {R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}" : "crash as played"; }
         static void CutLand(TerrainGen g, Vector3 site)
         {
             Current = null; var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); if (!CrashWatchRig.SwitchedOn(s) || (s && !s.crashOn) || !CrashWatchRig.RebuildOn(s)) return; // the one switch off: the land is not cut, the played crash site stands on it as before
             var camp = Resources.Load<GE.Survival.Camp.CampSettings>("Camp/CampSettings"); // the camp's own numbers when they can be read; its defaults else (36 bearings, 160 m, 25 degrees)
             float wind = camp ? WindTowardDeg(g, site, camp.bearings, camp.landLookM, camp.landSteepDeg) : WindTowardDeg(g, site);
-            Current = Make(g, site, wind); Debug.Log("CW layout: " + Current.Describe());
+            Current = Make(g, site, wind); Debug.Log("CW layout: " + Current.Describe()); if (g.Stamps != null) { g.Stamps.TornFromM = R.TornFromM; g.Stamps.TornFromDeg = R.TornFromDeg; g.Stamps.TornDeepM = R.TornDeepM; g.Stamps.TornBuryShare = R.TornBuryShare; g.Stamps.TornBareDeg = R.TornBareDeg; g.Stamps.TornDustShare = R.TornDustShare; SnowLie(g, Current); } /* layer 5b: the cut lies bare; layer 6: the snow's lie */
+        }
+
+        // LAYER 6: the snow's lie on the crash site. The world's own born drift (Core/BornDrift: the live drift's rules, the total kept) is run on a patch round the pieces,
+        // with each piece standing on the shaped land as a block, under the one wind. Its depth against the even cover is the share the land's snow takes there.
+        public static string SnowNote = "";
+        static void SnowLie(TerrainGen g, CrashLayout l)
+        {
+            var st = g.Stamps; SnowNote = ""; if (st == null || l == null || l.Puts.Count == 0 || R.DriftHours <= 0f) return; var sw = System.Diagnostics.Stopwatch.StartNew();
+            float xa = float.MaxValue, xb = float.MinValue, za = float.MaxValue, zb = float.MinValue;
+            foreach (var p in l.Puts) for (int e = 0; e < 4; e++) { var c = p.Corner(e); xa = Mathf.Min(xa, c.x); xb = Mathf.Max(xb, c.x); za = Mathf.Min(za, c.y); zb = Mathf.Max(zb, c.y); }
+            const float cell = 0.5f; xa = Mathf.Floor(xa - R.DriftMarginM); za = Mathf.Floor(za - R.DriftMarginM); int nx = Mathf.CeilToInt((xb + R.DriftMarginM - xa) / cell) + 1, nz = Mathf.CeilToInt((zb + R.DriftMarginM - za) / cell) + 1;
+            var ground = new float[nx, nz]; var under = new bool[nx * nz]; var near = new bool[nx * nz]; float cover = g.BornSnowM > 0f ? g.BornSnowM : 0.2f;
+            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+            {
+                float x = xa + i * cell, z = za + j * cell, h = g.Height(x, z); var pt = new Vector2(x, z);
+                foreach (var p in l.Puts) if (p.Inside(pt, 0f)) { h += Mathf.Max(0.5f, p.F.YHi - Mathf.Max(0f, p.Sink)); under[j * nx + i] = true; break; }
+                if (!under[j * nx + i]) foreach (var p in l.Puts) if (p.Inside(pt, R.DriftWallEaseM)) { near[j * nx + i] = true; break; }
+                ground[i, j] = h;
+            }
+            var depth = GE.Survival.Core.BornDrift.Make(ground, cell, Dir(l.WindToward), R.DriftWindMs, cover, GE.Survival.Core.DriftParams.Default, new GE.Survival.Core.BornDriftSettings { hours = R.DriftHours }, out var rep);
+            var share = new float[nx * nz]; float top = 0f; int bare = 0, deep = 0, open = 0;
+            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+            {
+                int q = j * nx + i; float s = under[q] ? 0f : Mathf.Min(depth[i, j] / cover, R.DriftMaxShare);
+                float edge = Mathf.Min(Mathf.Min(i, nx - 1 - i), Mathf.Min(j, nz - 1 - j)) * cell; if (edge < R.DriftEdgeM) s = Mathf.Lerp(1f, s, edge / R.DriftEdgeM);
+                if (!under[q] && s > 1f) { var pt = new Vector2(xa + i * cell, za + j * cell); bool keep = SegDist(pt, l.Stand, l.Pile) < R.DriftWayHalfM; if (!keep) foreach (var f in l.Fires) if ((f.At - pt).sqrMagnitude < R.DriftFireClearM * R.DriftFireClearM) { keep = true; break; } if (keep) s = 1f; }
+                if (near[q]) s = Mathf.Min(s, 1f) * 0.5f; if (!under[q]) s = Mathf.Max(s, R.DriftFloorShare); /* scoured ground keeps a thin crust: bare ground on the site is torn ground only */
+                share[q] = s; if (!under[q]) { open++; top = Mathf.Max(top, s); if (s < 0.1f) bare++; if (s > 2f) deep++; }
+            }
+            for (int pass = 0; pass < 2; pass++) { var b = (float[])share.Clone(); for (int j = 1; j < nz - 1; j++) for (int i = 1; i < nx - 1; i++) { int q = j * nx + i; if (under[q]) continue; share[q] = (b[q] * 4f + (b[q - 1] + b[q + 1] + b[q - nx] + b[q + nx]) * 2f + b[q - nx - 1] + b[q - nx + 1] + b[q + nx - 1] + b[q + nx + 1]) / 16f; } } // evened: no teeth where a drift meets a wall
+            st.SX0 = xa; st.SZ0 = za; st.SCell = cell; st.SNx = nx; st.SNz = nz; st.SShare = share;
+            SnowNote = $"the snow's lie: a patch {(nx - 1) * cell:0} by {(nz - 1) * cell:0} m, the wind toward {l.WindToward:0} at {R.DriftWindMs:0} m/s for {R.DriftHours:0.#} h; the even cover {cover * 100f:0} cm; deepest drift {top * cover * 100f:0} cm; scoured bare {100f * bare / Mathf.Max(1, open):0.0}% of the open patch, over twice the cover {100f * deep / Mathf.Max(1, open):0.0}%; {sw.ElapsedMilliseconds} ms";
+            Debug.Log("CW layout: " + SnowNote);
         }
 
         public static Vector2 Dir(float bearingDeg) => new Vector2(Mathf.Sin(bearingDeg * Mathf.Deg2Rad), Mathf.Cos(bearingDeg * Mathf.Deg2Rad));

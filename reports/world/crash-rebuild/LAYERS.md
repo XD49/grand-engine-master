@@ -307,6 +307,35 @@ Checks 2 and 3 pass because of a mend: each stamp maker now gives a key (`LandSt
 - `5_side_<hull>_outside` (25 m), `_mouth` (3 m out from the open end), `_inside`, `_inside_out`.
 - `6_upright_<hull>`: an upright free hull.
 
+## Layer 5b: the cut reads as a cut (Lead 12-29)
+
+Behind the same switch (crashRebuild). With the switch OFF no point in the world is torn earth (checked on seed 1: 0 of 1,048,576).
+
+- A fifth ground kind, torn earth. Every other system treats it as frozen soil: no code that asks for a kind had to change, they all fall to frozen soil for a kind they do not name.
+- Where: only inside a landmark's stamps, where the land moved by 25 cm or more (the number swings from 9 to 46 cm by a noise of 2 to 3 m lumps, so the rim is ragged), or any cut deeper than 60 cm. Ground under a piece is torn earth with no snow.
+- Its snow: none on faces leaning 16 degrees or more. Flatter torn ground takes snow back in lumps and tongues, up to 0.45 of the even cover. A drift of 1.6 times the cover or more buries it. Snowfall covers it like any ground.
+- Its colour: one number in the look settings (0.43 / 0.39 / 0.365). Three nearby tones by the place (clods of 1 to 2 m, a grain per ground point). It does not blend with its neighbours' colour, so the rim is hard.
+- The ground shader's pressed film (the 17 Dec fix for black footprints) skips it: the film is multiplied by the ground colour's alpha, and only torn earth has alpha 0. Proof: a dug hole and footprints on seed 1 OFF drawn with and without the line differ only in the smoke.
+- Rock on cut faces: not built. The cut faces are eased to 35 degrees, under the world's rock rule (42), so they are torn earth. A darker rock for cut faces only would need a sixth kind.
+- Limit: the tones are per ground point (0.5 m), so the earth is soft at arm's length. Clods and small rubble on it are not built.
+
+Stand-ins (CrashLayout.R): TornFromM 0.25, TornDeepM 0.6, TornBareDeg 16, TornDustShare 0.45, TornBuryShare 1.6.
+
+## Layer 6: the snow drifts (Lead 12-29)
+
+Behind the same switch. Built with 5b in one pass.
+
+- The world's own born-drift rule (Core/BornDrift) runs once at world start on a patch round the pieces (their corners plus 40 m, at 0.5 m). Each piece stands in it as a block of its own height. The wind is the snow's wind.
+- The result is kept as a share of the even cover per point (LandStamps.SnowShareAt). The land's fill multiplies its born snow by it. Outside the patch the share is 1, eased over 10 m at the edge.
+- No snow under a piece, upright or on a side (the pick for snow inside a side-lying hull). Within 1.5 m of a wall the share is halved, so no snow wall stands on the plating.
+- Kept clear (share 1 at most): 1.5 m each side of his way from the wake place to the wood pile, and 2.5 m round every fire.
+- Drifts are capped at 3 times the cover (about 1 m). Scoured ground keeps at least 0.6 of the cover (bare pale soil read as a fault).
+- Cost: 0.7 to 0.8 s at world start. The numbers are in the kept land's key, so kept land is remade when one changes.
+
+Stand-ins (CrashLayout.R): DriftHours 3, DriftWindMs 12, DriftMaxShare 3, DriftMarginM 40, DriftEdgeM 10, DriftWallEaseM 1.5, DriftFireClearM 2.5, DriftWayHalfM 1.5, DriftFloorShare 0.6.
+
+Not in layer 6: snow on top of the pieces (Art's skins carry it), drift against wood and small things, any change to the falling snow or the slow world drift.
+
 ## Planned layer: the dead tree forest (noted, not built)
 
 Director, 28 Dec: the first and easiest biome is the dead tree forest; the wreck crashes into it; wood is easy there; the forest is added in a later pass.

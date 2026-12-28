@@ -90,7 +90,7 @@ namespace GE.Survival.Dig
         static void NoteBite(DigPlan p, GroundKind k)
         {
             p.HitSnowOnly = false;
-            if (p.Softest == GroundKind.Rock || (k == GroundKind.Rubble) || (k == GroundKind.FrozenSoil && p.Softest == GroundKind.Ice)) p.Softest = k;
+            if (p.Softest == GroundKind.Rock || (k == GroundKind.Rubble) || ((k == GroundKind.FrozenSoil || k == GroundKind.TornEarth) && p.Softest == GroundKind.Ice)) p.Softest = k;
         }
 
         public static DigPlan Dig(GroundData d, Vector2 c, float radius, GroundToolSettings s)

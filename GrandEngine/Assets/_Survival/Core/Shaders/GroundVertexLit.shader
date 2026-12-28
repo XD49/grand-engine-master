@@ -122,7 +122,7 @@ Shader "GE/Survival/GroundVertexLit"
                     baseCol = lerp(baseCol, _GE_RockCol.rgb * strata, rk); bare = max(bare, rk); rockK = rk;
                 }
                 // FAST-1: trodden snow down to the ground keeps a pressed film: a soft grey-blue, not the dark soil
-                if (_GE_Rock.z > 0) { half trod = bare * (1 - rockK) * 0.85 * (1 - smoothstep(30.0, 60.0, distance(i.positionWS, _WorldSpaceCameraPos))); baseCol = lerp(baseCol, _SnowColor.rgb * half3(0.74, 0.79, 0.88), trod); bare *= 1 - trod; }
+                if (_GE_Rock.z > 0) { half trod = bare * (1 - rockK) * 0.85 * (1 - smoothstep(30.0, 60.0, distance(i.positionWS, _WorldSpaceCameraPos))); trod *= saturate(i.color.a); /* TORN EARTH (crash rebuild 5b): a ground colour with alpha 0 takes no pressed film (torn earth stays dark); every other ground colour has alpha 1 */ baseCol = lerp(baseCol, _SnowColor.rgb * half3(0.74, 0.79, 0.88), trod); bare *= 1 - trod; }
                 float3 n = normalize(i.normalWS);
                 // with the world position URP fades the sun's shadow out at the shadow distance (as Lit does); without it, ground past
                 // the distance sampled a junk cascade: thin dark lines up far walls (TERRAIN-1)
