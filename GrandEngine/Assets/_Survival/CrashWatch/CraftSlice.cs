@@ -14,7 +14,8 @@ namespace GE.Survival.CrashWatch
     // CRAFT-SLICE-1 (the Lead 12-28, the director's approved first crafting and gathering slice; picture reports/lead/craft-talk/craft_slice_v1.png):
     //   1 wreck metal: small scrap lies round the wreck, F takes one, a held F takes all near; a big plate is worked with the axe into pieces.
     //     A few loose pieces of cloth and powder tins lie there too (the searched places give cloth and powder tins as before)
-    //   2 the bench stands at the wake hull. A left click on it opens its list: name, cost, have / need. Nothing is made anywhere else
+    //   2 the bench is BUILT by him by hand from wreck metal (the pack's BY HAND, BENCH; craft.bench_metal) and appears on the one reserved spot at the
+    //     wake hull (BenchSpot: he does not choose its place). A left click on it opens its list: name, cost, have / need. Nothing is made anywhere else
     //   3 warm clothes: the coat he wears (+3) becomes the clothes (+6) for cloth and metal; ammo: powder and metal make rounds, as magazines in the pack
     //   4 stand-ins, each one number in numbers.csv: materials lying within craft.near_bench_m of the bench count as well as the pack;
     //     craft.hand_axe_bench_only (by hand only the axe and the bench: this list opens at the bench alone)
@@ -79,19 +80,20 @@ namespace GE.Survival.CrashWatch
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || Aimed >= 0 || tookFrame == Time.frameCount; }
             if (!FKey.CrossHas.Contains(OnCross)) FKey.CrossHas.Add(OnCross);
             Dig2Rig.AxeAlso = AxeOnPlate;
+            LoopCraft.ByHandBench = BuildBench; LoopCraft.ByHandBenchCan = () => CanBuildBench; LoopCraft.ByHandBenchNeeds = () => BenchNeeds;
             FrozenDead.BenchElsewhere = true;
         }
         void Clear()
         {
             CloseList(); Pieces.Clear(); grid.Clear(); foreach (var c in chunks.Values) if (c.Mesh) Destroy(c.Mesh); chunks.Clear(); dirty.Clear(); foreach (var p in Plates) if (p.Root) Destroy(p.Root.gameObject); Plates.Clear();
             if (root) Destroy(root.gameObject); root = null; bench = null; ListCanvas = null; panel = null; laid = false; Aimed = -1; BenchAimed = false;
-            Taken = PlatesBroken = ClothesMade = AmmoMade = 0;
+            Taken = PlatesBroken = ClothesMade = AmmoMade = BenchBuilds = 0; builtAt = -9f;
         }
         void OnDestroy()
         {
             Clear(); FKey.CrossHas.Remove(OnCross);
             if (Dig2Rig.AxeAlso == AxeOnPlate) Dig2Rig.AxeAlso = null;
-            if (I == this) FrozenDead.BenchElsewhere = false;
+            if (I == this) { FrozenDead.BenchElsewhere = false; LoopCraft.ByHandBench = null; LoopCraft.ByHandBenchCan = null; LoopCraft.ByHandBenchNeeds = null; }
             if (trigMine != null && LoopGun.TriggerTaken == trigMine) LoopGun.TriggerTaken = trigPrev;
             if (mats != null) foreach (var m in mats) if (m) Destroy(m); if (benchWood) Destroy(benchWood); if (benchSteel) Destroy(benchSteel);
             if (I == this) I = null;
@@ -121,7 +123,7 @@ namespace GE.Survival.CrashWatch
         {
             laid = true; int seed = r.T.Seed; var mid = r.HullMid; float field = Mathf.Max(8f, S.craftFieldM);
             root = new GameObject("Craft slice (CRAFT-SLICE-1)").transform;
-            LayBench();
+            { BenchSpot(out var at, out float yaw, out string note); BenchAt = at; BenchYaw = yaw; BenchNote = note; }
             int[] want = { Mathf.Max(0, S.craftMetalSmallN), Mathf.Max(0, S.craftLooseClothN), Mathf.Max(0, S.craftLoosePowderN) };
             for (int kind = 0; kind < 3; kind++)
                 for (int i = 0, tries = 0; i < want[kind] && tries < want[kind] * 12; tries++)
@@ -140,7 +142,7 @@ namespace GE.Survival.CrashWatch
                 Plates.Add(MakePlate(at, U(h, 3) * 360f)); i++;
             }
             int[] n = new int[3]; foreach (var p in Pieces) n[p.Kind]++;
-            Debug.Log($"CRAFT-SLICE-1 laid: scrap metal {n[0]} of {want[0]}, cloth {n[1]} of {want[1]}, powder tins {n[2]} of {want[2]}, plates {Plates.Count} of {S.craftMetalBigN}, within {field:0} m of the hull's middle; the bench {BenchNote}");
+            Debug.Log($"CRAFT-SLICE-1 laid: scrap metal {n[0]} of {want[0]}, cloth {n[1]} of {want[1]}, powder tins {n[2]} of {want[2]}, plates {Plates.Count} of {S.craftMetalBigN}, within {field:0} m of the hull's middle; the bench's spot {BenchNote}");
         }
         long Cell(Vector3 p) => ((long)Mathf.FloorToInt(p.x / CellM) << 32) ^ (uint)Mathf.FloorToInt(p.z / CellM);
         int Add(byte kind, Vector3 at, float yaw)
@@ -222,9 +224,11 @@ namespace GE.Survival.CrashWatch
         }
 
         // ---------------- the bench at the wake hull ----------------
-        void LayBench()
+        // THE RESERVED SPOT. STAND-IN (the Lead 12-28): Coder 3 reserves the spot in the crash's lay step and exposes a place and a facing (working name
+        // CrashWatch.BenchSpot). When that is up, this body becomes one line that reads it; until then the nearest clear, level, open-sky place to where he wakes
+        void BenchSpot(out Vector3 best, out float yaw, out string note)
         {
-            var f = r.WakeAt; Vector3 best = f; float bestC = 1e9f, yaw = 0f; float gy = r.GroundY(f.x, f.z);
+            var f = r.WakeAt; best = f; float bestC = 1e9f; yaw = 0f; float gy = r.GroundY(f.x, f.z);
             for (float m = 2.5f; m <= 12f; m += 0.5f)
                 for (int a = 0; a < 24; a++)
                 {
@@ -238,7 +242,25 @@ namespace GE.Survival.CrashWatch
                     best = p; bestC = m; yaw = turn.eulerAngles.y + 90f;
                 }
             bool found = bestC < 1e8f; if (!found) { best = f + Vector3.forward * 2.5f; best.y = r.GroundY(best.x, best.z); }
-            BenchAt = best; BenchYaw = yaw; BenchNote = found ? $"stands {Flat(best - f).magnitude:0.0} m from where he wakes" : "found no clear place: it stands 2.5 m north of where he wakes";
+            note = found ? $"{Flat(best - f).magnitude:0.0} m from where he wakes (STAND-IN spot)" : "no clear place found: 2.5 m north of where he wakes (STAND-IN spot)";
+        }
+        public bool BenchBuilt => bench; float builtAt = -9f; public int BenchBuilds { get; private set; }
+        public bool CanBuildBench => laid && !bench && Pack(Metal) >= Mathf.Max(0, S.craftBenchMetal);
+        public string BenchNeeds => bench ? "built, at the hull" : $"{Mathf.Max(0, S.craftBenchMetal)} scrap metal ({Pack(Metal)}), it stands at the hull";
+        /// <summary>BY HAND, BENCH: wreck metal out of the pack, the bench on its reserved spot</summary>
+        public bool BuildBench()
+        {
+            if (!laid || !inv || inv.Inv == null) return false; var me = one.Valley.Player.transform.position; int need = Mathf.Max(0, S.craftBenchMetal);
+            if (bench) { Sfx.Play("cant_thud", me, 0.6f); Say("the bench is built: it stands at the hull"); return false; }
+            if (Pack(Metal) < need) { Sfx.Play("cant_thud", me, 0.6f); Say($"the bench needs scrap metal {Pack(Metal)} / {need}"); return false; }
+            for (int k = 0; k < need; k++) inv.TakeOne(Metal);
+            MakeBench(); builtAt = Time.time; BenchBuilds++; bench.localScale = Vector3.one * 0.05f;
+            Sfx.Play("bullet_hit_metal", me, 0.8f, 0.7f); Sfx.Play("stone_drop_snow", BenchAt, 1f, 0.9f); Sfx.Play("bullet_hit_metal", BenchAt, 0.9f, 0.6f);
+            float m = Flat(BenchAt - me).magnitude; Say(m < 8f ? "built the bench: left click on it to craft" : $"built the bench: it stands at the hull, {m:0} m from here", 5f); PlayLog.Note("bench built by hand"); return true;
+        }
+        void MakeBench()
+        {
+            var best = BenchAt; float yaw = BenchYaw;
             if (!benchWood) benchWood = Mat("bench wood (grey-box)", new Color(0.36f, 0.33f, 0.3f), 0.1f, 0f);
             if (!benchSteel) benchSteel = Mat("wreck plate (grey-box)", new Color(0.15f, 0.16f, 0.18f), 0.4f, 0.8f);
             bench = new GameObject("Bench at the wake hull (CRAFT-SLICE-1)").transform; bench.SetParent(root, false); bench.SetPositionAndRotation(best, Quaternion.Euler(0f, yaw, 0f));
@@ -284,6 +306,7 @@ namespace GE.Survival.CrashWatch
             if (ListOpen) { ShowList(); if (Cursor.lockState != CursorLockMode.None) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
             else if (Aimed >= 0 && !FKey.CoreOwns) Hint($"{Words[Pieces[Aimed].Kind]}: F takes it, hold F takes all near");
             else if (BenchAimed && !FKey.CoreOwns) Hint("the bench: left click to craft");
+            if (bench && builtAt > 0f) { float k = Mathf.Clamp01((Time.time - builtAt) / 0.35f); bench.localScale = Vector3.one * Mathf.Lerp(0.05f, 1f, k * (2f - k)); if (k >= 1f) builtAt = -9f; } // it rises on its spot
             Ask();
         }
         void Keys(Vector3 me)
@@ -420,7 +443,7 @@ namespace GE.Survival.CrashWatch
             foreach (var c in k.Costs) { N.Add(new CraftAsk.Need { Id = c.Id, Have = c.Have, Want = c.Want }); sum = sum * 31 + c.Have; }
             CraftAsk.Open = !k.Done && (Have(Cloth) > 0 || Have(Metal) > 0);
             CraftAsk.Bench = CraftAsk.BenchBuilt = bench; CraftAsk.BenchAt = BenchAt; CraftAsk.Wood = default;
-            CraftAsk.Next = CraftAsk.Open && k.Ready; CraftAsk.NextAt = BenchAt;
+            CraftAsk.Next = CraftAsk.Open && k.Ready && bench; CraftAsk.NextAt = BenchAt;
             CraftAsk.Verb = false; CraftAsk.Hold = 0f;
             if (Aimed >= 0) { CraftAsk.Verb = true; CraftAsk.Key = "F"; CraftAsk.Word = "take"; CraftAsk.VerbAt = Pieces[Aimed].At; }
             else if (BenchAimed && !ListOpen) { CraftAsk.Verb = true; CraftAsk.Key = "LMB"; CraftAsk.Word = "craft"; CraftAsk.VerbAt = BenchAt + Vector3.up * 0.8f; CraftAsk.LookedAt = Time.time; }

@@ -2,10 +2,12 @@
   ok   the slice is laid in the play build's world
   ok   numbers.csv is read with no fault (0 faults)
   the numbers as read: clothes cloth 4 + metal 2; ammo powder 1 + metal 1 = 45 rounds; near the bench 5 m; by hand axe and bench only True
-  lying: scrap metal 16, cloth 3, powder tins 2, plates 4, in 16 drawn squares; the bench stands 3.0 m from where he wakes, 2.9 m from the hull fire
+  lying: scrap metal 16, cloth 3, powder tins 2, plates 4, in 16 drawn squares; the bench 3.0 m from where he wakes (STAND-IN spot), 2.9 m from the hull fire
   ok   small scrap and at least one plate found ground to lie on
   FORCED: the clock set to 13:00 and calm weather (for stills by day); he is kept warm and is put beside each thing; no patrol is waited for
-  ok   a piece of scrap metal 8 m from where he wakes is offered under the crosshair ('scrap metal: F takes it, hold F takes all near')
+  ok   no bench stands at the start; the pack's BY HAND row reads 'BENCH 6 scrap metal (0), it stands at the hull'
+  ok   BY HAND, BENCH with no metal is refused in words: 'the bench needs scrap metal 0 / 6'
+  ok   a piece of scrap metal 8 m from where he wakes is offered under the crosshair ('the bench needs scrap metal 0 / 6')
   still 1_scrap_offered: the top line says 'scrap metal: F takes it, hold F takes all near'
   ok   a tap of F takes that one piece and nothing else: scrap metal in the pack 0 to 1 ('scrap metal (1 in the pack)')
   FORCED: 3 more pieces of scrap metal and 1 cloth laid within 1.5 m of the next piece (the seed spreads them wider than a held F reaches)
@@ -17,11 +19,13 @@
   ok   3 strikes break the plate into 3 pieces in 4.2 s: lying scrap metal 14 to 17; said on the way: the axe bites the plate (1 / 3); the axe bites the plate (2 / 3); then 'the plate breaks: 3 pieces of scrap metal lie there'; the axe wore 3
   still 3_plate_broken: the top line says 'the plate breaks: 3 pieces of scrap metal lie there'
   ok   the pieces are picked up as any small scrap: scrap metal 5 to 8
-  ok   the bench is offered under the crosshair ('took scrap metal x3')
-  still 4_bench: the top line says 'the bench: left click to craft'
+  ok   BY HAND, BENCH (row 'BENCH 6 scrap metal (8), it stands at the hull') builds it from 6 scrap metal: in the pack 8 to 2; he stood 64 m from its spot ('built the bench: it stands at the hull, 64 m from here'); the row now reads 'BENCH built, at the hull'
+  ok   a second BY HAND, BENCH builds nothing: 'the bench is built: it stands at the hull'
+  ok   the bench is offered under the crosshair ('the bench is built: it stands at the hull')
+  still 4_bench: the top line says 'the bench is built: it stands at the hull'
   FORCED: the list opened by the gate's own call (the cursor was not locked in this batch run, and the click needs the locked cursor of play)
   ok   a left click on the bench opens its list (NOT proved by a click in this run)
-  the list, as he comes with what he picked up: Warm clothes: cloth 1/6 scrap metal 8/2 not yet | Rifle ammo: powder tin 0/1 scrap metal 8/1 not yet
+  the list, as he comes with what he picked up: Warm clothes: cloth 1/6 scrap metal 2/2 not yet | Rifle ammo: powder tin 0/1 scrap metal 2/1 not yet
   still 5_list_not_yet: the top line says 'the bench: left click to craft'
   ok   MAKE with too little is refused in words: 'Warm clothes: still needs cloth 1 / 6'
   FORCED: the found coat put on him (+3), cloth in the pack made up to 4, his scrap metal taken out of the pack; 3 scrap metal laid 2.2 m from the bench, one powder tin 3.5 m from it and one 6.5 m from it (outside the 5 m)
@@ -33,6 +37,6 @@
   still 7_list_made: the top line says 'made 45 rounds: 1 magazine into the pack'
   ok   a second MAKE with nothing left is refused in words: 'Rifle ammo: still needs powder tin 0 / 1, scrap metal 0 / 1'
   ok   F closes the list
-  FORCED: 5000 things laid 150 m off as data: laying took 0.6 ms, drawing all their squares once 28.5 ms (83 squares); taking one thing by him afterwards redrew its own square in 0.03 ms; bodies made by the slice: 0
+  FORCED: 5000 things laid 150 m off as data: laying took 0.6 ms, drawing all their squares once 25.7 ms (83 squares); taking one thing by him afterwards redrew its own square in 0.03 ms; bodies made by the slice: 0
   ok   5000 lying things add no object, no body and no frame work: a pick-up redraws one 16 m square
 RESULT craft slice seed 1: PASS

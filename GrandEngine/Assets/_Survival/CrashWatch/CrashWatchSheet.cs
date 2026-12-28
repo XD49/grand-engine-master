@@ -144,6 +144,7 @@ namespace GE.Survival.CrashWatch
             H<CampSettings>("soldier.cloth_most", s => s.frozen.scrapsPerBody.y, (s, v) => s.frozen.scrapsPerBody.y = R(v));
             H<CampSettings>("clothes.cloth", s => s.frozen.scrapsForClothes, (s, v) => s.frozen.scrapsForClothes = R(v));
             H<CrashWatchSettings>("craft.on", s => s.craftOn ? 1f : 0f, (s, v) => s.craftOn = v > 0.5f); // CRAFT-SLICE-1
+            H<CrashWatchSettings>("craft.bench_metal", s => s.craftBenchMetal, (s, v) => s.craftBenchMetal = R(v));
             H<CrashWatchSettings>("craft.clothes_metal", s => s.craftClothesMetal, (s, v) => s.craftClothesMetal = R(v));
             H<CrashWatchSettings>("craft.ammo_powder", s => s.craftAmmoPowder, (s, v) => s.craftAmmoPowder = R(v));
             H<CrashWatchSettings>("craft.ammo_metal", s => s.craftAmmoMetal, (s, v) => s.craftAmmoMetal = R(v));

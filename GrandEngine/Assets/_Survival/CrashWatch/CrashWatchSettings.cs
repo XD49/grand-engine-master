@@ -118,6 +118,7 @@ namespace GE.Survival.CrashWatch
         [Tooltip("The axe never lies nearer a crash fire than this, m")] public float axeFromFireM = 1.5f;
         [Tooltip("CRAFT-SLICE-1 (the Lead 12-28): the first crafting slice. Off = the play build as before it (the bench ghost by cloth, F on it)")] public bool craftOn = true;
         [Tooltip("CRAFT-SLICE-1, warm clothes: metal beside the cloth (the cloth is clothes.cloth). STAND-IN")] public int craftClothesMetal = 2;
+        [Tooltip("CRAFT-SLICE-1 (the Lead 12-28): the bench is built by hand from this much wreck metal. STAND-IN")] public int craftBenchMetal = 6;
         [Tooltip("CRAFT-SLICE-1, ammo: powder and metal in, rounds out (whole magazines of the rifle's size)")] public int craftAmmoPowder = 1, craftAmmoMetal = 1, craftAmmoRounds = 45;
         [Tooltip("CRAFT-SLICE-1 STAND-IN (not answered): materials lying within this of the bench count as well as the pack, m. 0 = the pack only")] public float craftNearBenchM = 5f;
         [Tooltip("CRAFT-SLICE-1 STAND-IN (not answered): by hand, without the bench, only the axe and the bench are made. Off = the list opens anywhere from the pack (not built)")] public bool craftHandAxeBenchOnly = true;

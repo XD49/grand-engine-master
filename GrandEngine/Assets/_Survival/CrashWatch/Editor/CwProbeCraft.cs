@@ -56,6 +56,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             int Nearest(int kind, Vector3 to) { int b = -1; float bd = 1e9f; for (int i = 0; i < cs.Pieces.Count; i++) { var p = cs.Pieces[i]; if (p.Gone || p.Kind != kind) continue; float d = Flat(p.At - to).sqrMagnitude; if (d < bd) { bd = d; b = i; } } return b; }
             int Metal() => inv.Inv.CountOf(CraftSlice.Metal);
 
+            // ---- 0 no bench at the start; by hand with no metal is refused ----
+            Check22(!cs.BenchBuilt && !inv.HandCan(1), $"no bench stands at the start; the pack's BY HAND row reads 'BENCH {inv.HandNeeds(1)}'");
+            inv.ByHand(1); yield return Wait(0.3f); Check22(!cs.BenchBuilt && cs.LastSaid.Contains("the bench needs"), $"BY HAND, BENCH with no metal is refused in words: '{cs.LastSaid}'");
             // ---- 1 small scrap: a tap of F takes one ----
             int i1 = Nearest(0, r.WakeAt); yield return Aim(cs.Pieces[i1].At + Vector3.up * 0.05f, 1.2f, () => cs.Aimed == i1);
             Check22(aimed, $"a piece of scrap metal {Flat(cs.Pieces[i1].At - r.WakeAt).magnitude:0} m from where he wakes is offered under the crosshair ('{W.LastSay}')");
@@ -88,6 +91,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                 inv.Inv.Selected = slot == 0 ? 1 : 0;
             }
 
+            // ---- 3b the bench, built by hand from wreck metal ----
+            {
+                int mb = Metal(); float spotFar = Flat(cs.BenchAt - pt.position).magnitude; bool can = inv.HandCan(1); string row = inv.HandNeeds(1); inv.ByHand(1); yield return Wait(0.8f);
+                Check22(can && cs.BenchBuilt && Metal() == mb - S.craftBenchMetal, $"BY HAND, BENCH (row 'BENCH {row}') builds it from {S.craftBenchMetal} scrap metal: in the pack {mb} to {Metal()}; he stood {spotFar:0} m from its spot ('{cs.LastSaid}'); the row now reads 'BENCH {inv.HandNeeds(1)}'");
+                inv.ByHand(1); yield return Wait(0.3f); Check22(cs.BenchBuilds == 1 && cs.LastSaid.Contains("is built"), $"a second BY HAND, BENCH builds nothing: '{cs.LastSaid}'");
+            }
             // ---- 4 the bench ----
             var fd = FrozenDead.I; var pat = CrashWatchPatrol.I; var bAt = cs.BenchAt + Vector3.up * 0.85f;
             yield return Aim(bAt, 1.7f, () => cs.BenchAimed); Check22(aimed, $"the bench is offered under the crosshair ('{W.LastSay}')"); yield return Still("4_bench");
