@@ -7,6 +7,6 @@ Not mine (named, not edited):
 - `CrashWatch/CrashWatchRig.cs:2167`: the far land's inner hole is 960 m round the zero point, not round the crash. On 12 km the zero point is the start centre; a crash 200 m off still lies inside.
 - `CrashWatch/Editor` CwLayerSheets 44 and 83, CwProbeLayout 17, CwProbeStamp 37, CwScan 34: read startSiteM, which is (8, -130) on both lands. They must call StartPlaceM(seed). CwProbeClothes 30 and 198 name (8, -130) itself.
 
-Already follow the crash: the calm zone (startZoneM 400 m + 200 m) and the patrols measure from SpawnAt. Two of these need a look in a run, because SpawnAt comes from NightScene.StartAt and not from the layout: whether the rebuild sets it to the wake place before the zone wind is read, and Camp/PlayLog's "height above the first camp".
+Measured from SpawnAt: the calm zone (startZoneM 400 m + 200 m) and the patrols. SpawnAt is pinned to NightScene.StartAt (CrashWatchRig 254), the start centre, not the wake place of the new layout (Lay.Stand). So with the rebuild they can be up to 200 m off the crash. Camp/PlayLog measures "height above the first camp" from the same point.
 
 Mine, changed in this commit: the cold's zero height (TerrainOne.ColdFloorY) and the fog's floor (DayFog) were read at the start centre. They now read TerrainGen.CrashAt when the crash's stamp maker sets it, else the start centre as before.
