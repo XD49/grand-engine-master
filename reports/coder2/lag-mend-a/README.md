@@ -3,16 +3,16 @@
 Branch `survival/lag-mend-a`. Switch: `WoodFireSettings.coldWoodSleeps`, next to `quickLookup` and `windNearHeat` (ON; off = every piece worked out every step, as before).
 
 ## Weak points
-1. **The worst frame is hardly better.** The longest frame of all the "on" readings is 72 ms at the hull and 77 ms at F3, against 71 and 80 ms off. The mean is what drops.
+1. **The gain on the longest frames is not settled.** First round: 72 ms at the hull and 77 at F3 with it on, 71 and 80 off. Second round, on today's build: 69 and 57 on, 98 and 93 off. The mean drops in both rounds.
 2. **Snow comes onto sleeping wood in shares**, one about every 1.6 s, not every 0.1 s; the pieces take turns, at most 3 of 40 in one step. A share is under 1 gram at 4 cm/h. After 300 s the snow on the wood is the same to within 0.0006 kg.
 3. **A fault found and mended today:** a sleeping log that something outside the fire turned to ash did not wake, and the stick on it hung in the air. Now it wakes, goes, and the stick falls. In play this needs wood burnt away while he is far off; it has not been seen in play.
 4. **Two older tests now run with the switch off** (`FastPathSameAsFull`, and `WindNearHeatSameAsEverywhere`). They compare every number of every step exactly, and the snow shares break that. Sleeping wood has its own tests.
-5. **The frames and the burnt nights were measured one mend earlier** (e54ca0bbe: before the ash mend and before 1769cdf27 came in). Not measured again.
+5. **The burnt nights in the game were run before the ash mend and before b69caeab6 came in.** The frames and all the tests were run again after both.
 6. Not seen by a person in play.
 
 ## He will also see this, and it is not the sleeping
 Wood drops when the snow under it is dug away or melts. That comes from sleeper-1 (the ground wakes the wood), with the switch on or off.
-Known there, not mine and not mended here: a stick at the rim of a wreck floor can count as buried and hang when its snow is dug (Coder 3 has it).
+A stick at the rim of a wreck floor that hung when its snow was dug is mended by Coder 3 in b69caeab6, which is in this branch. Left there: two twigs that do not fall when dug, and rim sticks that rest on the floor's rim.
 
 ## Proof
 **The same night burnt twice from the same wood** (about 1,185 pieces, 600 s of night, a log fed every 15 s, wind turning six times):
@@ -28,14 +28,16 @@ Known there, not mine and not mended here: a stick at the rim of a wreck floor c
 - Wood in falling snow: weak point 2.
 - Support dug away: drops 28.7 cm with the switch off and on, moving after 0.1 s off, 0.2 s on. Support burnt away: falls in both, after the mend in weak point 3.
 
-**Frames after the walk north** (about 1,185 pieces, about 1,040 asleep; four rounds each, off and on in turn; `facts/frames_and_nights.txt`)
+**Frames after the walk north** (about 1,185 pieces, about 1,030 to 1,040 asleep; four readings each, off and on in turn; on b69caeab6 merged, `facts/frames_merged.txt`)
 
 | place | mean off | mean on | rounds off | rounds on |
 |---|---|---|---|---|
-| hull | 40.6 ms | 31.1 ms | 38.3 40.4 41.3 42.5 | 26.6 30.3 35.1 32.4 |
-| F3 | 43.9 ms | 33.7 ms | 43.6 44.5 45.8 41.8 | 31.4 36.4 34.6 32.3 |
+| hull | 39.5 ms | 29.2 ms | 34.4 40.0 38.1 45.6 | 28.8 30.4 29.7 28.0 |
+| F3 | 46.8 ms | 32.6 ms | 43.1 50.2 48.4 45.3 | 31.1 34.1 33.1 31.9 |
 
-**Fire tests:** TESTS_LINE
+The round before the merge: hull 40.6 to 31.1, F3 43.9 to 33.7 ms (`facts/frames_and_nights.txt`).
+
+**Fire tests:** 197 of 199 on the merged build. The two that fail are the old ones, `ACribBurnsDownWithoutPopping(0,1)` and `CostOfABurningStand`.
 
 ## Stills
 Switch on, the game's own night, nothing forced but where he stands (clock about 1290). They show the pieces lie there as before; sleeping has no look of its own.
