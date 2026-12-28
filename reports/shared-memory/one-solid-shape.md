@@ -20,3 +20,5 @@ The method he agreed to:
 **28 Dec, same talk (director):** "how ever I still want the wreck to be procedule so other spawn never is the same". Hard requirement: the solid belongs to each wreck PIECE; the seed lays pieces out differently each time and solids, snow, black lanes, wood, loot and the machines map follow any layout. Proof on seeds 2 and 3 too.
 
 **28 Dec DECIDED (director, "1.3 times"):** every wreck hull piece is 1.3 times its present size (Lead aim: about 4 m wide and 3 m high inside). One scale number per piece, applied before the solid is made; built with the one-solid-shape work behind the same switch. Realism is not the yardstick for the hull ([[realistic-world-free-player]]). The start fire heat must still reach him in the first hull.
+
+**28 Dec (director):** "dont need to keep the switch.. just change it" -> the one-solid-shape method and the 1.3 size are built directly with no off switch; replaced patches are deleted. Going back = the commit before the change (3882b266b or later).
