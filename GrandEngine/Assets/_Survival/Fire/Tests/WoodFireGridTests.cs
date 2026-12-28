@@ -139,5 +139,35 @@ namespace GE.Survival.Fire.Tests
             Assert.Greater(fast, 10000, "much of the wood must take the fast path (else the test proves nothing)");
             Assert.Greater(lit, 100, "the lays must really burn");
         }
+
+        // LAG-1 B: a wind that differs from place to place and turns; no memory of its answers, so any piece given a wrong wind shows
+        sealed class Lee : IWoodSnow
+        {
+            public float T; public int Asked; public float SurfaceAt(Vector2 p) => 0f; public float Melt(Vector2 p, float r, float m) => 0f;
+            public float ShelterAt(Vector2 p) { Asked++; return Mathf.Clamp01(0.5f + 0.5f * Mathf.Sin(p.x * 1.7f + p.y * 0.9f + T * 0.05f)); }
+        }
+        [TestCase(2f), TestCase(6f), TestCase(12f)]
+        public void WindNearHeatSameAsEverywhere(float windMs)
+        {
+            WoodFire Make(bool near)
+            {
+                var f = Lays(); f.Set.windNearHeat = near; f.Snow = new Lee(); var rng = new System.Random(5);
+                for (int k = 0; k < 300; k++) Lay(f, k % 2 == 0 ? "stick" : "twig", k % 2 == 0 ? 3f : 1f, 0.5f, new Vector3(-20f + (float)rng.NextDouble() * 60f, 0.03f, -20f + (float)rng.NextDouble() * 60f), k * 31f);
+                return f;
+            }
+            var a = Make(false); var b = Make(true); int lit = 0, caught = 0;
+            for (int step = 0; step < 1500; step++)
+            {
+                float t = step * Dt; ((Lee)a.Snow).T = ((Lee)b.Snow).T = t; float fall = step < 500 ? 4f : 0f; var to = new Vector2(Mathf.Cos(t * 0.02f), Mathf.Sin(t * 0.02f));
+                if (step % 100 == 50) foreach (var f in new[] { a, b }) { var p = f.Pieces.Find(x => x.Kind == "stick" && x.Id == f.Pieces[f.Pieces.Count - 1 - step / 100].Id) ?? f.Pieces[f.Pieces.Count - 1 - step / 100]; var d = new Vector3(6f + (step % 300) * 0.002f, 0.5f, 0f) - p.Mid; p.A += d; p.B += d; } // cold wood is laid onto the fire
+                a.Step(Dt, to, windMs, fall); b.Step(Dt, to, windMs, fall); Assert.AreEqual(a.Pieces.Count, b.Pieces.Count, $"pieces at step {step}");
+                for (int k = 0; k < a.Pieces.Count; k++) for (int i = 0; i < a.Pieces[k].S.Length; i++)
+                {
+                    var x = a.Pieces[k].S[i]; var y = b.Pieces[k].S[i]; if (!x.Equals(y)) Assert.Fail($"{a.Pieces[k].Kind} {k}/{i} step {step}: everywhere {x.S} heat {x.Heat} Q {x.Q} / near heat {y.S} heat {y.Heat} Q {y.Q}");
+                    if (x.S == SegState.Burning) lit++; if (x.Charred) caught++;
+                }
+            }
+            int na = ((Lee)a.Snow).Asked, nb = ((Lee)b.Snow).Asked; Assert.Greater(lit, 1000); Assert.Less(nb, na * 0.7f, "the switch must really leave wood out"); Debug.Log($"WINDNEAR {windMs} m/s: asked {na} everywhere, {nb} near heat; {lit} burning and {caught} charred parts over the steps, no difference");
+        }
     }
 }
