@@ -20,3 +20,5 @@ metadata:
 **28 Dec DECIDED (director): "leave it to chance.."** -> no rule guaranteeing water within a short walk of the crash site; the wreck stays dry by the margin, nearness of water is whatever the seed gives.
 
 **28 Dec night (director):** far hull across water = NO as part of the crash; instead "a low chance we can find a hull just around the forest.. so it is not link to the crash site.. but a characteristic of this biome" -> lone old hulls by low chance in the dead tree forest biome (planned, not built; see [[start-camp-dead-tree-forest]]). Crash pieces keep a dry walk from the wake hull. "yes hulls can also lying on their side too" -> tumbled type may lay hulls on a side; Art asked for limits + cost first.
+
+**29 Dec DECIDED (director): "B for side lying hull"** -> side-lying hulls for the tumbled type use way B of ART-HAULER-SIDE-1: one extra model file each for Nose, Mid, Tail without crates and step plates, same skins. Wake Nose always upright. Art ordered (after the marks job); layout uses it only after Art gives limits per piece.
