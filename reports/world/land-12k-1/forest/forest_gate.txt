@@ -17,7 +17,7 @@ PASS today seed 1: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS today seed 1: 76 % poles
 PASS today seed 1: asked for in parts: the same trees
 PASS today seed 1: a land made anew: the same trees
-PASS today seed 1: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS today seed 1: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS today seed 1: none of the land's scattered trees stands in it (104 within 500 m before, 60 now)
 PASS today seed 2: no forest with the switch off
 PASS today seed 2: a forest with it on
@@ -37,7 +37,7 @@ PASS today seed 2: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS today seed 2: 76 % poles
 PASS today seed 2: asked for in parts: the same trees
 PASS today seed 2: a land made anew: the same trees
-PASS today seed 2: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS today seed 2: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS today seed 2: none of the land's scattered trees stands in it (82 within 500 m before, 45 now)
 PASS today seed 3: no forest with the switch off
 PASS today seed 3: a forest with it on
@@ -57,7 +57,7 @@ PASS today seed 3: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS today seed 3: 76 % poles
 PASS today seed 3: asked for in parts: the same trees
 PASS today seed 3: a land made anew: the same trees
-PASS today seed 3: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS today seed 3: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS today seed 3: none of the land's scattered trees stands in it (81 within 500 m before, 46 now)
 PASS today seed 4: no forest with the switch off
 PASS today seed 4: a forest with it on
@@ -77,7 +77,7 @@ PASS today seed 4: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS today seed 4: 76 % poles
 PASS today seed 4: asked for in parts: the same trees
 PASS today seed 4: a land made anew: the same trees
-PASS today seed 4: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS today seed 4: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS today seed 4: none of the land's scattered trees stands in it (77 within 500 m before, 47 now)
 PASS today seed 5: no forest with the switch off
 PASS today seed 5: a forest with it on
@@ -97,7 +97,7 @@ PASS today seed 5: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS today seed 5: 76 % poles
 PASS today seed 5: asked for in parts: the same trees
 PASS today seed 5: a land made anew: the same trees
-PASS today seed 5: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS today seed 5: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS today seed 5: none of the land's scattered trees stands in it (89 within 500 m before, 47 now)
 PASS today seed 6: no forest with the switch off
 PASS today seed 6: a forest with it on
@@ -117,7 +117,7 @@ PASS today seed 6: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS today seed 6: 75 % poles
 PASS today seed 6: asked for in parts: the same trees
 PASS today seed 6: a land made anew: the same trees
-PASS today seed 6: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS today seed 6: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS today seed 6: none of the land's scattered trees stands in it (76 within 500 m before, 43 now)
 PASS today seed 7: no forest with the switch off
 PASS today seed 7: a forest with it on
@@ -137,7 +137,7 @@ PASS today seed 7: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS today seed 7: 76 % poles
 PASS today seed 7: asked for in parts: the same trees
 PASS today seed 7: a land made anew: the same trees
-PASS today seed 7: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS today seed 7: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS today seed 7: none of the land's scattered trees stands in it (109 within 500 m before, 58 now)
 PASS today seed 8: no forest with the switch off
 PASS today seed 8: a forest with it on
@@ -157,7 +157,7 @@ PASS today seed 8: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS today seed 8: 76 % poles
 PASS today seed 8: asked for in parts: the same trees
 PASS today seed 8: a land made anew: the same trees
-PASS today seed 8: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS today seed 8: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS today seed 8: none of the land's scattered trees stands in it (64 within 500 m before, 33 now)
 PASS 12 km seed 1: no forest with the switch off
 PASS 12 km seed 1: a forest with it on
@@ -177,7 +177,7 @@ PASS 12 km seed 1: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS 12 km seed 1: 76 % poles
 PASS 12 km seed 1: asked for in parts: the same trees
 PASS 12 km seed 1: a land made anew: the same trees
-PASS 12 km seed 1: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS 12 km seed 1: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS 12 km seed 1: none of the land's scattered trees stands in it (143 within 500 m before, 88 now)
 PASS 12 km seed 2: no forest with the switch off
 PASS 12 km seed 2: a forest with it on
@@ -197,7 +197,7 @@ PASS 12 km seed 2: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS 12 km seed 2: 76 % poles
 PASS 12 km seed 2: asked for in parts: the same trees
 PASS 12 km seed 2: a land made anew: the same trees
-PASS 12 km seed 2: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS 12 km seed 2: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS 12 km seed 2: none of the land's scattered trees stands in it (107 within 500 m before, 53 now)
 PASS 12 km seed 3: no forest with the switch off
 PASS 12 km seed 3: a forest with it on
@@ -217,7 +217,7 @@ PASS 12 km seed 3: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS 12 km seed 3: 76 % poles
 PASS 12 km seed 3: asked for in parts: the same trees
 PASS 12 km seed 3: a land made anew: the same trees
-PASS 12 km seed 3: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS 12 km seed 3: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS 12 km seed 3: none of the land's scattered trees stands in it (113 within 500 m before, 73 now)
 PASS 12 km seed 4: no forest with the switch off
 PASS 12 km seed 4: a forest with it on
@@ -237,7 +237,7 @@ PASS 12 km seed 4: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS 12 km seed 4: 76 % poles
 PASS 12 km seed 4: asked for in parts: the same trees
 PASS 12 km seed 4: a land made anew: the same trees
-PASS 12 km seed 4: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS 12 km seed 4: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS 12 km seed 4: none of the land's scattered trees stands in it (138 within 500 m before, 87 now)
 PASS 12 km seed 5: no forest with the switch off
 PASS 12 km seed 5: a forest with it on
@@ -257,7 +257,7 @@ PASS 12 km seed 5: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS 12 km seed 5: 76 % poles
 PASS 12 km seed 5: asked for in parts: the same trees
 PASS 12 km seed 5: a land made anew: the same trees
-PASS 12 km seed 5: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS 12 km seed 5: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS 12 km seed 5: none of the land's scattered trees stands in it (123 within 500 m before, 70 now)
 PASS 12 km seed 6: no forest with the switch off
 PASS 12 km seed 6: a forest with it on
@@ -277,7 +277,7 @@ PASS 12 km seed 6: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS 12 km seed 6: 76 % poles
 PASS 12 km seed 6: asked for in parts: the same trees
 PASS 12 km seed 6: a land made anew: the same trees
-PASS 12 km seed 6: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS 12 km seed 6: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS 12 km seed 6: none of the land's scattered trees stands in it (157 within 500 m before, 111 now)
 PASS 12 km seed 7: no forest with the switch off
 PASS 12 km seed 7: a forest with it on
@@ -297,7 +297,7 @@ PASS 12 km seed 7: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS 12 km seed 7: 77 % poles
 PASS 12 km seed 7: asked for in parts: the same trees
 PASS 12 km seed 7: a land made anew: the same trees
-PASS 12 km seed 7: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS 12 km seed 7: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS 12 km seed 7: none of the land's scattered trees stands in it (146 within 500 m before, 81 now)
 PASS 12 km seed 8: no forest with the switch off
 PASS 12 km seed 8: a forest with it on
@@ -317,6 +317,6 @@ PASS 12 km seed 8: the nearest tree is 1.8 m away at the least, 2.8 m in the mid
 PASS 12 km seed 8: 76 % poles
 PASS 12 km seed 8: asked for in parts: the same trees
 PASS 12 km seed 8: a land made anew: the same trees
-PASS 12 km seed 8: the wind inside is steady: 0.30 to 0.30 of the weather's
+PASS 12 km seed 8: the wind inside is steady: 0.15 to 0.15 of the weather's
 PASS 12 km seed 8: none of the land's scattered trees stands in it (143 within 500 m before, 84 now)
 GATE FAIL 4

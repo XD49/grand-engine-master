@@ -3,19 +3,25 @@
 Coder 4, 29 Dec 2026. Branch `survival/land-12k-1`, on `survival/crash-rebuild-trunk` 63a72de6e.
 Numbers marked (study) are from `reports/world/land-12k-cost-1` and were measured outside Unity.
 
-## Weak points first (29 Dec, after the first runs)
-- **The first start is still long.** Home PC, editor batch, seed 1: 75.1 s of black at first, now 43.6 s and 50.8 s in two runs. Today's land: 27.5 s, now 21.3 s. About 18 s of it on either land is not the land. The laptop is not measured.
+## Weak points first (29 Dec, after the forest and tier runs)
+- **The first start is still long.** Home PC, editor batch, seed 1, 12 km with the forest: 54.5 s of black, of it 11.2 s the net and 20.1 s the land and its first window. Without the forest: 43.6 and 50.8 s. Today's land with the forest: 24.2 s. Other sessions' Unity runs share this PC, so these move by some seconds. The laptop is not measured. Cutting it is the office's job.
+- **Long frames on the 200 m walk are not the forest's any more, and their cause is not found.** 12 km: 14 of 3107 frames over 100 ms, slowest 244 ms; the forest's own work is 4 ms at the most. Today's land: 27 of 4135, slowest 261 ms, the forest 8 ms at the most.
+- **Tier borders still have straight pieces** about 390 m long (seed 1: 367 of 33,208 border points; seed 4: 378; counted outside Unity on the net's land).
+- **Nothing in the game reads the tiers yet.**
 - **The first gate failed once.** Run 1 (289e4b677): with the switch off only 4 of 12 facts matched the trunk, caused by my own casts. Mended; runs 2 and 3 pass (`proof/`).
 - **One sleeper is not placed.** 12 km seed 1: "no place found for sleeper 2". Coder 3 knows.
 - **Two computers:** .NET and Mono give one river net on 8 seeds. The ground laid on top of the net is not compared bit by bit.
 - **Water stops at the detailed map**, about 2.8 km from home (seed 1, study), until stage 7.
 - **Hand rocks are not in the forest yet.** The item table lays them on river bars only, and it is Coder 6's file. Big rocks are laid by Coder 3's rule, not only in the river yet.
-- **The forest's shelter (0.8), snow (x1.4) and tree mix are first guesses.** No one has walked it.
+- **The forest's shelter (1), the wind it lets through (0.15), snow (x1.4) and tree mix are first guesses.** No person has walked it.
+- **A fire in the forest does not get the forest's wind shelter** (read in code, not tested): the fire's own wind takes another path.
+- **The crash's lane of felled trees is not there.** Coder 3 fills it through `Forest.Burnt` and `Forest.KeepFree`.
 - The day counts are estimates, in coder-session days. Coder 3's part of the crash move is not in them.
 
 ## Settled since the first plan
 - The start circle: on 12 km seeds 1 to 8, in Unity, no water within 60 m, 5.6 m of height at most, 96 % or more under 10 degrees (`proof/gate_off_is_trunk.txt`). Outside Unity the same holds for water on seeds 1 to 24.
 - The start place is world (0, 0) on every 12 km seed.
+- The detailed map is 4 km on the 12 km land.
 - 12 km is 12 km: the 0.75 scale of the old land does not apply to it.
 
 ## Stages
@@ -27,7 +33,7 @@ Numbers marked (study) are from `reports/world/land-12k-cost-1` and were measure
 | | **First playable, the same as (b)** | **3.5 to 4.5** | stills day and night |
 | 4 | Dead tree forest, own switch `deadForest` (OFF), on either land | 1.5 to 2 | about 600 m wide; poles 2 to 5 m apart; hand rocks in it, big rocks only in the river; no ore; steady feels-like; a cut tree gives the wood it gives today |
 | 5 | Laptop measures and mends (through the Lead) | 1 to 2 | black time, frame time |
-| 6 | Tiers 2 to 4 coarse, massif, map wall, places for bosses and rail | 5 to 7 | each tier found on 8 of 8 seeds; walk from home to every tier |
+| 6 (begun: tiers and summit made, gate `tiers/tiers_gate.txt`) | Tiers 2 to 4 coarse, massif, map wall, places for bosses and rail | 5 to 7 | each tier found on 8 of 8 seeds; walk from home to every tier |
 | 7 | Water everywhere (streamed) | 2 | water on every river line in the window |
 | | **All of (a)** | **13 to 17.5** | |
 
