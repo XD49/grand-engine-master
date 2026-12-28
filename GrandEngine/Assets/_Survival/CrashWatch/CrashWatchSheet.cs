@@ -294,7 +294,7 @@ namespace GE.Survival.CrashWatch
         public static bool SwitchedOff => Array.IndexOf(Environment.GetCommandLineArgs(), "-sheetOff") >= 0; // gates: the game without the file
         public static void Begin(CrashWatchRig r)
         {
-            if (I || SwitchedOff) return; I = r.gameObject.AddComponent<CrashWatchSheet>(); I.r = r; I.Load();
+            if (I || SwitchedOff) return; I = r.gameObject.AddComponent<CrashWatchSheet>(); I.r = r; I.Load(); I.LoadMine();
         }
         CrashWatchRig r; public readonly List<string> FileFaults = new List<string>(); public bool LastGood { get; private set; } public string NoLast = ""; // the file was refused: why; the last good one is in use, or why not
         void Load()
@@ -328,7 +328,7 @@ namespace GE.Survival.CrashWatch
             }
         }
         // a thing made later: its numbers, before it is used
-        void Apply(object o) { Write(o, false); late.Add((o, Time.time + 1f)); }
+        void Apply(object o) { Write(o, false); WriteMine(o); late.Add((o, Time.time + 1f)); }
         public static void Made(object o) { if (I) I.Apply(o); }
         // read once more a second from now (the raid has begun: SwarmLife holds the raid's bite now, not the patrol's); writes nothing
         public static void Again(object o) { if (I && I.Data != null && !I.Data.Refused) { I.late.Add((o, Time.time + 1f)); I.AgainN++; } } public int AgainN { get; private set; }
@@ -338,6 +338,53 @@ namespace GE.Survival.CrashWatch
         {
             if (hooked) { RaidClock.OnMade -= Apply; RaidClock.OnPlain -= Apply; SwarmBreaker.OnMade -= Apply; hooked = false; }
             for (int i = undo.Count - 1; i >= 0; i--) undo[i](); undo.Clear(); if (I == this) I = null;
+        }
+
+        // ---------------- MY-SWITCHES: the director's own switches ----------------
+        // GrandEngine/my-switches.csv, on his PC only (git ignores it; his fetch, checkout -f, leaves it alone). Read after numbers.csv, every start
+        // of the crash world (not with -sheetOff). A row: name,value (the sheet's five cells are taken too; the rest is not read). 1, on, yes or true
+        // turns a switch on; 0, off, no or false off. A name that is not in Switches, or a value that is none of those, is refused with one log line
+        // and the start goes on. No file: every switch at its default. The list below is the only list (reports/gate/SWITCHES.md must name the same).
+        public const string MineFile = "my-switches.csv";
+        static readonly List<Home> switches = new List<Home>();
+        static void Sw<T>(string name, Func<T, bool> get, Action<T, bool> set) => switches.Add(new Home { Name = name, On = typeof(T), Get = o => get((T)o) ? 1f : 0f, Set = (o, v) => set((T)o, v > 0.5f) });
+        public static IEnumerable<string> Switches { get { foreach (var h in switches) yield return h.Name; } }
+        public readonly Dictionary<string, float> Mine = new Dictionary<string, float>(); public readonly List<string> MineRefused = new List<string>(); public string MineFrom = "";
+        // the rows of the file: what is taken (name -> 1 or 0), and one line for each row refused; allowed: the switch names
+        public static Dictionary<string, float> ParseMine(string text, ICollection<string> allowed, List<string> refused)
+        {
+            var got = new Dictionary<string, float>(); var lines = text.TrimStart('\uFEFF').Replace("\r", "").Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim().TrimStart('\uFEFF'); if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal) || line.StartsWith("name,", StringComparison.Ordinal)) continue;
+                var c = line.Split(','); string n = c[0].Trim(), v = c.Length > 1 ? c[1].Trim().ToLowerInvariant() : "";
+                if (!allowed.Contains(n)) { refused.Add($"line {i + 1} \"{line}\": {n} is not a switch"); continue; }
+                if (v == "1" || v == "on" || v == "yes" || v == "true") got[n] = 1f;
+                else if (v == "0" || v == "off" || v == "no" || v == "false") got[n] = 0f;
+                else refused.Add($"line {i + 1} \"{line}\": {(v.Length == 0 ? "no value" : v)} is not 1 or 0");
+            }
+            return got;
+        }
+        void LoadMine()
+        {
+            string dir = Path.GetDirectoryName(Application.dataPath); MineFrom = Arg("-mySwitches") ?? Path.Combine(dir, MineFile);
+            if (!File.Exists(MineFrom) && File.Exists(MineFrom + ".txt")) MineFrom += ".txt"; // Notepad may add .txt
+            if (!File.Exists(MineFrom)) { Debug.Log($"MY-SWITCHES none ({MineFrom} is not there): every switch at its default"); return; }
+            var allowed = new HashSet<string>(Switches);
+            try { foreach (var kv in ParseMine(File.ReadAllText(MineFrom), allowed, MineRefused)) Mine[kv.Key] = kv.Value; }
+            catch (Exception e) { MineRefused.Add("the file cannot be read: " + e.Message); }
+            foreach (var why in MineRefused) Debug.LogWarning($"MY-SWITCHES refused: {why}");
+            var done = new HashSet<Type>(); foreach (var h in switches) if (Mine.ContainsKey(h.Name) && done.Add(h.On)) foreach (var o in Live(h.On)) WriteMine(o);
+            Debug.Log($"MY-SWITCHES {MineFrom}: {Mine.Count} taken, {MineRefused.Count} refused");
+        }
+        void WriteMine(object o)
+        {
+            if (o == null || Mine.Count == 0) return; var t = o.GetType();
+            foreach (var h in switches)
+            {
+                if (h.On != t || !Mine.TryGetValue(h.Name, out var v)) continue; float was = h.Get(o); if (was == v) { Debug.Log($"MY-SWITCHES {h.Name}: already {(v > 0.5f ? "on" : "off")}"); continue; }
+                h.Set(o, v); var hh = h; undo.Add(() => hh.Set(o, was)); Debug.Log($"MY-SWITCHES {h.Name}: {(was > 0.5f ? "on" : "off")} -> {(v > 0.5f ? "on" : "off")}");
+            }
         }
 
         // ---------------- reading back, one second in ----------------
