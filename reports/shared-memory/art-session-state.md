@@ -29,3 +29,5 @@ State of the Art session on 27 Dec 2026. Reports are in `reports/art/<task>/`.
 - Scout tower blocks: `ArtSource/Buildings/Blocks/scout_v02/` (`tower.py` = support and climb test, `tower_scene.py` = Blender, `sheet.py` = labels).
 - Open every picture full size before sending. Weak points first. Deliver to the Checker and the Lead together.
 - Related: [[story-holy-foundry]], [[concept-art-leads]], [[one-building-kit]], [[checker-session]].
+
+**28 Dec, ART-HAULER-TEX-1 (hull texture):** the Nose has its own laid-out 2048 skin in `ArtSource/Vehicles/HaulerPieces/v02_skin/` (skin.py layout, paint.py paints, render.py same cameras); page `reports/art/art-hauler-tex-1/`. Waits for the director's verdict; FBX with the new UVs not exported yet; Mid, Tail and the five small pieces only after a yes. WallPlate shader needs a mesh-UV switch. See [[hull-texture-real-aircraft]].
