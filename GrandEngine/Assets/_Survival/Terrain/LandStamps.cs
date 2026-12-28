@@ -24,6 +24,7 @@ namespace GE.Survival.Terrain
         public float HalfWidth, Rim;  // m
         public float Depth, DepthB;   // Add: m at A and at B
         public float LevelA, LevelB;  // Level: the plane's height at A and at B
+        public int Chain;             // Add stamps laid one after another with the same Chain (not 0) act as ONE bent stamp: where they overlap only the strongest counts, so a joint is never cut twice
         public float Tint;            // 0..1: how burnt the ground is inside (the ground's colour reads it; the height does not)
         internal float x0, x1, z0, z1, abx, abz, inv;
         internal void Prepare()
@@ -57,7 +58,12 @@ namespace GE.Survival.Terrain
             if (x < x0 || x > x1 || z < z0 || z > z1) return h;
             for (int k = 0; k < list.Count; k++)
             {
-                var s = list[k]; float w = s.Weight(x, z, out float t); if (w <= 0f) continue;
+                var s = list[k]; float w = s.Weight(x, z, out float t);
+                if (s.Chain != 0 && s.Mode == LandStampMode.Add)
+                {
+                    int c = s.Chain; for (int m = k + 1; m < list.Count && list[m].Chain == c && list[m].Mode == LandStampMode.Add; m++) { float wm = list[m].Weight(x, z, out float tm); if (wm > w) { w = wm; t = tm; s = list[m]; } k = m; }
+                }
+                if (w <= 0f) continue;
                 if (s.Mode == LandStampMode.Add) h += (s.Depth + (s.DepthB - s.Depth) * t) * w;
                 else h += (s.LevelA + (s.LevelB - s.LevelA) * t - h) * w;
             }
