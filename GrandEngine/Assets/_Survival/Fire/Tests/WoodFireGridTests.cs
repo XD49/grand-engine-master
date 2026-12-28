@@ -117,7 +117,7 @@ namespace GE.Survival.Fire.Tests
         {
             WoodFire Make(bool full)
             {
-                var f = Lays(); f.NoFastPath = full; f.Roofs.Add(new Bounds(new Vector3(6f, 1f, 0f), new Vector3(1.2f, 2f, 1.2f)));
+                var f = Lays(); f.NoFastPath = full; f.Set.coldWoodSleeps = false; /* the fast path alone; sleeping wood has its own tests */ f.Roofs.Add(new Bounds(new Vector3(6f, 1f, 0f), new Vector3(1.2f, 2f, 1.2f)));
                 var rng = new System.Random(11); for (int k = 0; k < 40; k++) Lay(f, "log", 11f, 0.45f, new Vector3(-6f + (float)rng.NextDouble() * 20f, 0.06f, -4f + (float)rng.NextDouble() * 16f), k * 37f, 0.05f + 0.4f * (float)rng.NextDouble());
                 return f;
             }
@@ -151,7 +151,7 @@ namespace GE.Survival.Fire.Tests
         {
             WoodFire Make(bool near)
             {
-                var f = Lays(); f.Set.windNearHeat = near; f.Snow = new Lee(); var rng = new System.Random(5);
+                var f = Lays(); f.Set.coldWoodSleeps = false; f.Set.windNearHeat = near; f.Snow = new Lee(); var rng = new System.Random(5);
                 for (int k = 0; k < 300; k++) Lay(f, k % 2 == 0 ? "stick" : "twig", k % 2 == 0 ? 3f : 1f, 0.5f, new Vector3(-20f + (float)rng.NextDouble() * 60f, 0.03f, -20f + (float)rng.NextDouble() * 60f), k * 31f);
                 return f;
             }
@@ -192,7 +192,7 @@ namespace GE.Survival.Fire.Tests
 
         // ---------------- LAG-MEND-A: cold wood with no heat in reach sleeps ----------------
         // the same fires, the same cold wood round them, some of it laid onto the fire as it burns: every part in the same state at every step
-        [TestCase(2f), TestCase(6f), TestCase(12f)]
+        [Timeout(900000), TestCase(2f), TestCase(6f), TestCase(12f)]
         public void SleepingWoodSameAsAwake(float windMs)
         {
             WoodFire Make(bool sleep)
