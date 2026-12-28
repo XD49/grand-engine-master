@@ -229,7 +229,7 @@ namespace GE.Survival.CrashWatch
         bool ReadSpot()
         {
             if (!CrashWatchRig.BenchSpot(out var at, out float yaw)) { BenchSpotKnown = false; BenchNote = "the crash has reserved NO bench spot (yet)"; return false; }
-            at.y = Mathf.Max(at.y, r.SeenY(at.x, at.z)); BenchAt = at; BenchYaw = yaw; BenchSpotKnown = true; /* it stands on the floor he sees */ BenchNote = $"reserved by the crash lay, {Flat(at - r.WakeAt).magnitude:0.0} m from where he wakes"; return true;
+            BenchAt = at; BenchYaw = yaw; BenchSpotKnown = true; BenchNote = $"reserved by the crash lay, {Flat(at - r.WakeAt).magnitude:0.0} m from where he wakes"; return true;
         }
         public bool BenchSpotKnown { get; private set; } public Collider BenchSolid { get; private set; } bool stoodSaid;
         /// <summary>The bench's footprint and height (the Lead 12-28: little room at the spot, within about 1 m by 0.6 m)</summary>
@@ -307,9 +307,11 @@ namespace GE.Survival.CrashWatch
             if (bench && builtAt < 0f && !stoodSaid) { stoodSaid = true; Physics.SyncTransforms(); CrashWatchRig.BenchStands(BenchSolid); } // once, at its full size: wood rests on its top, machines and a bite meet a wall // it rises on its spot
             Ask();
         }
+        public int FPresses { get; private set; } public string FPressNote { get; private set; } = "";
         void Keys(Vector3 me)
         {
             var kb = Keyboard.current; var mouse = Mouse.current; if (kb == null) return;
+            if (kb.fKey.wasPressedThisFrame) { FPresses++; FPressNote = $"aimed {Aimed}, list open {ListOpen}, core {FKey.CoreOwns}, F used this frame {FKey.ActedFrame == Time.frameCount}"; } // for the gate: what a press of F met
             if (ListOpen)
             {
                 if (kb.escapeKey.wasPressedThisFrame || kb.fKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame || (mouse != null && mouse.rightButton.wasPressedThisFrame)) { if (kb.fKey.wasPressedThisFrame) { tookFrame = Time.frameCount; FKey.Acted(); } CloseList(); return; }
