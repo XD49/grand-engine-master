@@ -1,0 +1,10 @@
+TRUNK GATE 3ef998a2c on office/trunk-gate-1, 2026-12-29 04:09, Unity 6000.6.10f1
+GREEN compile (7 s)
+GREEN seed1-start (95 s)
+      (put back what the step wrote:1 files)
+GREEN plain-start-walk (65 s)
+      (put back what the step wrote:1 files)
+GREEN player-rig (17 s)
+      (put back what the step wrote:2 files)
+all steps: 187 s; logs in reports/gate/logs/3ef998a2c/
+GATE GREEN
