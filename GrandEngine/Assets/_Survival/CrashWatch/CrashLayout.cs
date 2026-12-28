@@ -91,6 +91,8 @@ namespace GE.Survival.CrashWatch
             }
             best.Cut(g); best.Check(g); return best;
         }
+        // the crash at the start site with no move, not cut into the land: what the search began from (the layer maps draw it as the old place)
+        public static CrashLayout Unmoved(TerrainGen g, Vector3 site, float windToward) { var l = new CrashLayout { Seed = g.Seed, WindToward = windToward, Site = new Vector2(site.x, site.z) }; bool dry = l.Place(g); l.RoughM = dry && l.Ok ? l.Rough(g) : float.MaxValue; return l; }
         // how uneven the bare land is where the crash would lie, m: the height range under each walk-in hull, and the side lean across the slide
         float Rough(TerrainGen g)
         {
