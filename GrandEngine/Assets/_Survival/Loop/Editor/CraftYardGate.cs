@@ -47,6 +47,19 @@ namespace GE.Survival.Loop.EditorTools
             yield return GateInput.Click(); yield return Frames(4);
         }
 
+        // can he walk and look? Who holds his input is written down, so a stuck run names its cause and stops here
+        static bool cyFree;
+        static IEnumerator CyFree(CraftYard y, LoopHaul h, string when)
+        {
+            var pl = O.Valley.Player; var cam = O.Valley.Camera; var p0 = pl.transform.position; float yaw0 = cam.Yaw;
+            GateInput.MoveDelta(new Vector2(300f, 0f)); yield return Frames(4); float turned = Mathf.Abs(Mathf.DeltaAngle(yaw0, cam.Yaw));
+            GateInput.Hold(Key.S, true); yield return Seconds(1.2f); string kb = $"{Keyboard.current?.name} S {Keyboard.current?.sKey.isPressed}"; var mv = pl.Move; GateInput.Hold(Key.S, false); yield return Frames(3);
+            float went = Flat(pl.transform.position - p0).magnitude; cyFree = turned > 1f && went > 0.3f; string ins = "";
+            foreach (var wi in Object.FindObjectsByType<WalkerInput>(FindObjectsInactive.Include, FindObjectsSortMode.None)) ins += $"[{wi.name} on {wi.enabled} active {wi.isActiveAndEnabled} its player {(wi.Walker == pl ? "same" : "OTHER")} its camera {(wi.Cam == cam ? "same" : "OTHER")}]";
+            Check(cyFree, $"{when}: he can look ({turned:0.0} deg) and walk ({went:0.00} m)");
+            Debug.Log($"LOOPC who holds him: inputs {ins}; keys {kb}; walker move {mv}, enabled {pl.enabled}, held {pl.Held}, controller {pl.Controller.enabled}; pack shown {I.PackShown}, list {y.Open}; cursor {Cursor.lockState}, driven {CursorGate.Driven}; log in hands {(h.LogInHands != null)}, roped {h.Roped}, driving {(O.Move && O.Move.Current != null ? (!O.Move.Current.Done).ToString() : "none")}; time scale {Time.timeScale}, view cap {cam.Cap:0}, near him: {string.Join(", ", System.Linq.Enumerable.Select(Physics.OverlapSphere(pl.transform.position + Vector3.up, 0.9f, ~0, QueryTriggerInteraction.Ignore), c => c.name))}");
+        }
+
         static IEnumerator CraftYardRun()
         {
             float t = Time.time; PlaygroundWorld pw = null; PlaygroundHost host = null; CraftYard y = null; HaulYard hy = null;
@@ -73,6 +86,7 @@ namespace GE.Survival.Loop.EditorTools
             HaulStock.Put("log", 1f, me + new Vector3(-1.5f, 0.3f, -1f)); yield return Seconds(0.5f); float metal0 = HaulStock.KgNear("metal", me, R);
             yield return CyClick(y, "BENCH"); Check(y.Bench && HaulStock.KgNear("log", me, R) < 0.05f, $"1: 30 kg: a click builds the bench at {(y.Bench ? y.BenchAt.ToString() : "nowhere")}, logs left {HaulStock.KgNear("log", me, R):0.0} kg, scrap {metal0:0.0} -> {HaulStock.KgNear("metal", me, R):0.0} kg");
             if (!y.Bench) { Done(); yield break; }
+            yield return CyFree(y, h, "after the bench is built"); if (!cyFree) { Done(); yield break; }
 
             // ===== 2. unlock: the cloth is brought home in the pack =====
             yield return CyOpen(y, y.Bench, new Vector3(0f, 0f, -1.7f)); Check(y.Open == CraftYard.ListOf.Bench && CyRow(y, "WARM CLOTHES") < 0, $"2: a click on the bench opens its list; warm clothes are not in it: {CyRows(y)}");
