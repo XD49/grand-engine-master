@@ -1,0 +1,23 @@
+#!/bin/sh
+# Studio rule (29 Dec 2026, director): git holds only what the game needs.
+# Pictures, models, sounds, videos and archives OUTSIDE GrandEngine/ never enter git.
+# Stills, approval art, raw art and logs stay on disk (and on Drive later).
+# Install on a PC:  cp tools/studio/hooks/pre-commit "$(git rev-parse --git-common-dir)/hooks/pre-commit"
+bad=0
+git diff --cached --name-only --diff-filter=ACMR -z | tr '\0' '\n' > "${TMPDIR:-/tmp}/ge-precommit.$$"
+while IFS= read -r f; do
+  case "$f" in GrandEngine/*) continue;; esac
+  ext=$(printf '%s' "${f##*.}" | tr 'A-Z' 'a-z')
+  case "$ext" in
+    fbx|blend|blend1|obj|glb|gltf|png|psd|tga|exr|jpg|jpeg|gif|webp|wav|ogg|mp3|spp|mp4|mov|webm|zip|7z|rar|npy)
+      echo "BLOCKED (not needed by the game, keep it on disk): $f"; bad=1; continue;;
+  esac
+  size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+  if [ "$size" -gt 2000000 ]; then echo "BLOCKED (over 2 MB outside GrandEngine): $f"; bad=1; fi
+done < "${TMPDIR:-/tmp}/ge-precommit.$$"
+rm -f "${TMPDIR:-/tmp}/ge-precommit.$$"
+if [ "$bad" = 1 ]; then
+  echo "Commit stopped. Unstage those files (git restore --staged <file>). Do not work around this rule; ask the Lead."
+  exit 1
+fi
+exit 0

@@ -65,3 +65,33 @@ __pycache__/
 ArtSource/_PhotoSource/**/*.usdc
 ArtSource/_PhotoSource/**/*.mtlx
 ArtSource/_PhotoSource/**/*.tres
+
+# 29 Dec 2026, director's rule: git holds only what the game needs.
+# Pictures, models, sounds, videos and archives outside GrandEngine/ stay on disk.
+*.fbx
+*.blend
+*.blend1
+*.obj
+*.glb
+*.gltf
+*.png
+*.psd
+*.tga
+*.exr
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.wav
+*.ogg
+*.mp3
+*.spp
+*.mp4
+*.mov
+*.webm
+*.zip
+*.7z
+*.rar
+*.npy
+*.log
+!/GrandEngine/**
