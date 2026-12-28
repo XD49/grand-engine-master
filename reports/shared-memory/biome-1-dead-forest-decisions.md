@@ -23,3 +23,5 @@ metadata:
 2. "Agree pickaxe can be the thing that bring iron. Which should bring better and faster vehicles. But that can be later." DECIDED: pickaxe = exit of the forest, opens iron; iron leads to better and faster vehicles, later.
 3. "We should have worm cloths nearby the wreck. So it only reward exploration not try to risk our whole life on first night". DECIDED: the cloth for the first warm clothes lies NEAR THE WRECK. Exploring further is a reward (more or better), never a need on the first night. The Lead's idea of cloth only from frozen soldiers across the forest is dropped as a requirement.
 4. Hot food in tier 1: "Yes from tin can ?" So yes, and his idea is a tin can (found, heated at the fire). Details not designed.
+
+**29 Dec, his pick for the small drops look:** "I think we need to make it fatter (opposite of thin)." So sticks and kindling get fatter as the main fix (Coder 6, two fatness steps to choose from); fade, clumps and contrast only for what is still wrong after that.
