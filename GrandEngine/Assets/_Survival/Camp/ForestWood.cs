@@ -11,7 +11,7 @@ namespace GE.Survival.Camp
     public sealed class ForestWood : MonoBehaviour
     {
         public static ForestWood I { get; private set; }
-        public float realM = 18f, dropM = 26f; public int plantsAFrame = 6;
+        public float realM = 18f, dropM = 26f; public int plantsAFrame = 3;
         GE.Survival.One.OneRig one; GE.Survival.Snow.SnowRig told; TerrainOne T; WoodAxe axe; TerrainGen gen; int build = -1; float next;
         readonly Dictionary<Vector2Int, WoodAxe.Standing> real = new Dictionary<Vector2Int, WoodAxe.Standing>(); readonly Dictionary<Vector2Int, Transform> burnt = new Dictionary<Vector2Int, Transform>(); readonly HashSet<Vector2Int> felled = new HashSet<Vector2Int>();
         readonly List<Vector2Int> gone = new List<Vector2Int>(); readonly List<ForestTree> near = new List<ForestTree>();
@@ -41,7 +41,7 @@ namespace GE.Survival.Camp
             foreach (var c in gone) real.Remove(c); gone.Clear();
             foreach (var kv in burnt) if (!kv.Value || (new Vector2(kv.Value.position.x - p.x, kv.Value.position.z - p.z)).sqrMagnitude > dropM * dropM) { if (kv.Value) Destroy(kv.Value.gameObject); view.Hide(kv.Key, false); gone.Add(kv.Key); }
             foreach (var c in gone) burnt.Remove(c);
-            near.Clear(); view.Forest.Near(p.x, p.z, realM, near); int made = 0; var g = T.Ground;
+            near.Clear(); view.Near(p.x, p.z, realM, near); int made = 0; var g = T.Ground;
             foreach (var t in near)
             {
                 if (made >= plantsAFrame) break; if (real.ContainsKey(t.Cell) || burnt.ContainsKey(t.Cell) || felled.Contains(t.Cell) || !g.Contains(t.Pos.x, t.Pos.y)) continue;

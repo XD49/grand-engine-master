@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace GE.Survival.Terrain.EditorTools
 {
-    // LAND-12K-1 stage 6's gate: the four tiers on the 12 km land, seeds 1 to 8, nothing played. The checks read the finished map, they do not ask the rule.
+    // LAND-12K-1 stage 6's gate: the four tiers on the 12 km land, seeds 1 to 8, nothing played. The land is the game's own (it levels hollows after the net is made). The checks read the finished map, they do not ask the rule.
     //   -executeMethod GE.Survival.Terrain.EditorTools.LandTiersGate.CheckAndQuit -tiersOut <file>
     public static class LandTiersGate
     {
@@ -18,7 +18,7 @@ namespace GE.Survival.Terrain.EditorTools
                 var asset = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset"); var off = Object.Instantiate(asset); off.shape.valley.land12k = false; Check(off.GameLand(1).Valley.Tiers == null, "today's land has no tiers");
                 for (int seed = 1; seed <= 8; seed++)
                 {
-                    string w = $"seed {seed}: "; var s = Object.Instantiate(asset); s.shape.valley.land12k = true; var net = new ValleyNet(seed, Land12k.Net(seed)); var t = new LandTiers(net); int N = net.N; float ha = net.Cell * net.Cell / 1e4f; var km = new float[5]; var foot = new float[5];
+                    string w = $"seed {seed}: "; var s = Object.Instantiate(asset); s.shape.valley.land12k = true; var v = s.GameLand(seed).Valley; var net = v.Net; var t = v.Tiers; int N = net.N; float ha = net.Cell * net.Cell / 1e4f; var km = new float[5]; var foot = new float[5];
                     int near = 0, low = 0, topLow = 0; float far = LandTiers.BeltM * 100f;
                     for (int i = 0; i < N * N; i++)
                     {
@@ -33,7 +33,7 @@ namespace GE.Survival.Terrain.EditorTools
                     // the walk itself, counted another way: straight lines are never longer than it, and a neighbour is never more than one step away
                     int shorter = 0, gap = 0; float hx = t.Home % N, hz = t.Home / N; for (int z = 1; z < N - 1; z++) for (int x = 1; x < N - 1; x++) { int i = z * N + x; if (t.WayOf(i) != 1) continue; float line = Mathf.Sqrt((x - hx) * (x - hx) + (z - hz) * (z - hz)) * net.Cell; if (t.WalkCmOf(i) / 100f < line - 1f - line * 1e-4f) shorter++; if (t.WayOf(i + 1) == 1 && Mathf.Abs(t.WalkCmOf(i) - t.WalkCmOf(i + 1)) > 100f * 1.02f * Mathf.Sqrt(net.Cell * net.Cell + (net.H[i] + net.Water[i] - net.H[i + 1] - net.Water[i + 1]) * (net.H[i] + net.Water[i] - net.H[i + 1] - net.Water[i + 1])) + 2f) gap++; }
                     Check(shorter == 0 && gap == 0, w + $"the walk holds: {shorter} shorter than the straight line, {gap} broken between neighbours");
-                    if (seed == 1) { var v = s.GameLand(seed).Valley; Check(v.Tiers != null && v.Tiers.Fingerprint() == t.Fingerprint(), w + "the game's own land gives the same tiers, made anew"); }
+                    if (seed <= 2) Check(s.GameLand(seed).Valley.Tiers.Fingerprint() == t.Fingerprint(), w + "the land made anew gives the same tiers");
                     Object.DestroyImmediate(s);
                 }
             }
