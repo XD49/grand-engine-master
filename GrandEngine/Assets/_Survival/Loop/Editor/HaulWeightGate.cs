@@ -24,6 +24,32 @@ namespace GE.Survival.Loop.EditorTools
             PlaygroundTools.MakeScene();
         });
 
+        // BATCH STAND-IN, as the crash gates have it: without a window the Input System is not updated and no cursor can be locked.
+        // It is pumped once at the start of each frame, the cursor counts as taken, and the gate's left button goes to the axe's hook.
+        [DefaultExecutionOrder(-32000)]
+        sealed class HwPump : MonoBehaviour
+        {
+            LoopCraft craft;
+            void Update()
+            {
+                InputSystem.Update();
+                if (!craft) craft = FindAnyObjectByType<LoopCraft>();
+                var mouse = UnityEngine.InputSystem.Mouse.current;
+                if (craft) craft.GateChop = mouse != null && mouse.leftButton.isPressed && craft.AxeInHand && !craft.PlacingBench && !craft.ListShown;
+            }
+        }
+        static void HwPumpOn()
+        {
+            if (!Application.isBatchMode) return;
+            var mine = Object.Instantiate(InputSystem.settings);
+            mine.updateMode = InputSettings.UpdateMode.ProcessEventsManually;
+            InputSystem.settings = mine;
+            var go = new GameObject("gate input pump (batch)") { hideFlags = HideFlags.HideAndDontSave };
+            go.AddComponent<HwPump>();
+            CursorGate.Driven = true;
+            Debug.Log("LOOPC batch stand-in: input pumped once a frame, the cursor counts as taken, the axe by its gate hook");
+        }
+
         static float hwSpeed;
         static float hwLoad;
         static Vector3 hwCamp;
@@ -94,6 +120,8 @@ namespace GE.Survival.Loop.EditorTools
         {
             var o = O;
             yield return Walk(tree.At + new Vector3(0f, 0f, -1.1f), 0.25f, 90f);
+            var body = o.Valley.Player.GetComponent<MoveBody>();
+            Debug.Log($"LOOPC at the tree {tree.At}: he stands {o.Valley.Player.transform.position}, note {o.Valley.Player.MoveNote}, grounded speed {o.Valley.Player.FlatVelocity.magnitude:0.00}");
             yield return Aim(tree.At + Vector3.up * 1.1f, 1f);
             float until = Time.time + 240f;
             GateInput.Mouse(true);
@@ -114,7 +142,7 @@ namespace GE.Survival.Loop.EditorTools
                 pw = Object.FindAnyObjectByType<PlaygroundWorld>();
                 host = Object.FindAnyObjectByType<PlaygroundHost>();
                 yard = Object.FindAnyObjectByType<HaulYard>();
-                if (W != null && W.Ready && I != null && I.Inv != null && pw && pw.Started && pw.Relaid >= 3 && host && host.Ready && yard && yard.Laid) break;
+                if (W != null && W.Ready && I != null && I.Inv != null && pw && pw.Started && pw.Relaid >= 3 && host && host.Ready && yard && yard.Laid && Time.time - t > 6f) break;
                 yield return null;
             }
             if (!yard || !yard.Laid)
@@ -123,6 +151,7 @@ namespace GE.Survival.Loop.EditorTools
                 Done();
                 yield break;
             }
+            HwPumpOn();
             var rig = W;
             var o = O;
             var h = rig.GetComponent<LoopHaul>();
@@ -149,6 +178,30 @@ namespace GE.Survival.Loop.EditorTools
             Check(!new HaulRules().byWeight, "1: off is also the code's own default");
             var curve = move.Settings.windLoad.load;
             Check(curve.Length == 5 && curve[4].x == 200f, $"1: the load curve goes on to {curve[curve.Length - 1].x:0} kg (x{curve[curve.Length - 1].y:0.00})");
+
+            Debug.Log($"LOOPC he stands {pl.transform.position}, the camp {hwCamp}, the thin tree {yard.ThinTree.At}, the rock {yard.Rock.transform.position}, the sledge {h.TheSledge.At}");
+
+            // ===== 1b. what crafting asks (HaulStock) =====
+            var bench = hwCamp + new Vector3(3f, 0f, -14f);
+            HaulStock.Put("plank", 6f, bench);
+            HaulStock.Put("plate", 9f, bench + Vector3.forward);
+            HaulStock.Put("metal", 10f, bench + Vector3.back);
+            HaulStock.Put("log", 12f, bench + Vector3.right * 1.5f);
+            HaulStock.Put("log", 20f, bench + Vector3.right * 3f);
+            HwPut("stick", 2f, 0.7f, bench + Vector3.left);
+            HwPut("stick", 2f, 0.7f, bench + Vector3.left * 1.5f);
+            yield return Seconds(1f);
+            Check(Mathf.Abs(HaulStock.KgNear("plank", bench, 5f) - 6f) < 0.01f && Mathf.Abs(HaulStock.KgNear("plate", bench, 5f) - 9f) < 0.01f && Mathf.Abs(HaulStock.KgNear("log", bench, 5f) - 32f) < 0.02f && HaulStock.PiecesNear("log", bench, 5f) == 2 && HaulStock.CountNear("stick", bench, 5f) == 2,
+                $"1b: near a point: {HaulStock.KgNear("plank", bench, 5f):0.0} kg plank, {HaulStock.KgNear("plate", bench, 5f):0.0} plate, {HaulStock.PiecesNear("log", bench, 5f)} logs of {HaulStock.KgNear("log", bench, 5f):0.0} kg, {HaulStock.CountNear("stick", bench, 5f)} sticks");
+            Check(HaulStock.TakeKg("log", 40f, bench, 5f) == 0f && HaulStock.PiecesNear("log", bench, 5f) == 2 && HaulStock.TakeCount("stick", 3, bench, 5f) == 0 && HaulStock.CountNear("stick", bench, 5f) == 2, "1b: too little there: nothing is taken");
+            float took = HaulStock.TakeKg("log", 15f, bench, 5f);
+            Check(Mathf.Abs(took - 20f) < 0.02f && Mathf.Abs(HaulStock.KgNear("log", bench, 5f) - 12f) < 0.02f, $"1b: 15 kg of log asked: {took:0.0} kg taken in whole pieces, {HaulStock.KgNear("log", bench, 5f):0.0} left");
+            Check(HaulStock.TakeCount("stick", 1, bench, 5f) == 1 && HaulStock.CountNear("stick", bench, 5f) == 1, "1b: one stick taken, one left");
+            var spool = HaulStock.Make(rig, "metal", 25f, h.TheSledge.At + new Vector3(1.5f, 0f, 0f));
+            yield return null;
+            h.LoadPiece(spool, out _);
+            Check(HaulStock.KgNear("metal", h.TheSledge.At, 5f) > 24.9f && HaulStock.TakeKg("metal", 25f, h.TheSledge.At, 1f) > 24.9f && h.TheSledge.Load.Count == 0 && h.LoadKg == 0f, "1b: metal on the sledge counts and is taken off it");
+            Check(HaulRules.Words(new[] { ("log", 5) }, 35f, new (string, int)[0]) == "5 logs · 35 kg" && HaulRules.Words(new (string, int)[0], 0f, new[] { ("stick", 12) }) == "12 sticks", "1b: the readout's words: '5 logs · 35 kg', '12 sticks'");
 
             // ===== 2. weight from size =====
             var thinKg = 0f;
@@ -286,8 +339,14 @@ namespace GE.Survival.Loop.EditorTools
             // ===== 6. a dragged stem counts by the same curve =====
             var stem = HwPut("trunk", 26f, 3.2f, hwCamp + new Vector3(3f, 0f, -11f));
             yield return Seconds(2f);
-            yield return TakeLog(stem);
-            Check(rig.Dragged == stem, $"6: a stem of {stem.Kg:0} kg dragged by its end {takeNote}");
+            // by its end: from the middle the game says "walk to its end"
+            var tip = stem.Mid + (stem.B - stem.Mid) * 0.85f;
+            yield return Walk(tip + new Vector3(0f, 0f, 0.9f), 0.3f, 60f);
+            yield return Aim(tip);
+            yield return Frames(3);
+            yield return GateInput.Tap(Key.F);
+            yield return Frames(4);
+            Check(rig.Dragged == stem, $"6: a stem of {stem.Kg:0} kg dragged by its end, F once");
             yield return HwWalk($"a {stem.Kg:0} kg stem dragged");
             Check(rig.Dragged == stem && Mathf.Abs(hwSpeed / empty - hwLoad / emptyLoad) < 0.06f && hwSpeed < empty * 0.95f && rig.DragShareNow == 1f, $"6: x{hwSpeed / empty:0.00} of the empty walk, the curve x{hwLoad / emptyLoad:0.00}, {h.DragKgNow:0} kg counted");
             yield return GateInput.Tap(Key.Q);
@@ -340,6 +399,16 @@ namespace GE.Survival.Loop.EditorTools
             var few2 = HwPut("rock", 20f, 0.24f, h.TheSledge.At + new Vector3(2f, 0f, 0f));
             yield return null;
             h.LoadPiece(few2, out _);
+            for (int i = 0; i < 2; i++)
+            {
+                var stick = HwPut("stick", 2f, 0.7f, h.TheSledge.At + new Vector3(2f, 0f, 0.5f + i * 0.4f));
+                yield return null;
+                h.LoadPiece(stick, out _);
+            }
+            yield return HwAtSledge(h, false);
+            yield return Seconds(0.5f);
+            words = h.LoadWords(out _, out _);
+            Check(words == $"1 rock · {HaulRules.Kg(few2.Kg)}, 2 sticks", $"8: a mixed load reads '{words}': sticks are counted, never weighed");
             rules.byWeight = false;
             yield return Frames(5);
             curve = move.Settings.windLoad.load;

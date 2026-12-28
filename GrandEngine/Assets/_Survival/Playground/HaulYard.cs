@@ -15,6 +15,8 @@ namespace GE.Survival.Playground
         PlaygroundWorld world;
         LoopHaul haul;
         WoodAxe axe;
+        float waited;
+        int build;
         public bool Laid { get; private set; }
         public WoodAxe.Standing ThinTree { get; private set; }
         public WoodAxe.Standing ThickTree { get; private set; }
@@ -29,10 +31,27 @@ namespace GE.Survival.Playground
         }
         void Update()
         {
-            if (Laid || !world || !world.Started || !haul) return;
+            if (!world || !world.Started || !haul) return;
             if (!axe) axe = world.Rig.GetComponent<WoodAxe>();
-            if (!axe) axe = FindAnyObjectByType<WoodAxe>();
             if (!axe || axe.Builds == 0) return;
+            // the stand is built anew at a start and at a restart, and the haul rule then clears its sledge and its big trees:
+            // the yard is laid again after that
+            if (axe.Builds != build)
+            {
+                build = axe.Builds;
+                waited = 0f;
+                Laid = false;
+                var c = world.Rig.CampAt;
+                ThinTree = axe.PlantAt(On(c + new Vector3(9f, 0f, 7f)), 14f, 6f, 7f, "yard tree, thin");
+                ThickTree = axe.PlantAt(On(c + new Vector3(14f, 0f, 7f)), 32f, 12f, 12f, "yard tree, thick");
+            }
+            if (Laid) return;
+            waited += Time.deltaTime;
+            if (waited < 5f && !haul.Big.Exists(t => t.Build == build)) return;
+            Lay();
+        }
+        void Lay()
+        {
             Laid = true;
             var path = System.IO.Path.Combine(Application.streamingAssetsPath, "Balance", "numbers.csv");
             var rules = HaulRules.Live;
@@ -42,12 +61,12 @@ namespace GE.Survival.Playground
             if (rules.parkM <= 0f) rules.parkM = ParkM;
             var c = world.Rig.CampAt;
             haul.MakeSledge(On(c + new Vector3(7.5f, 0f, 1f)), 0f);
-            ThinTree = axe.PlantAt(On(c + new Vector3(9f, 0f, 7f)), 14f, 6f, 7f, "yard tree, thin");
-            ThickTree = axe.PlantAt(On(c + new Vector3(14f, 0f, 7f)), 32f, 12f, 12f, "yard tree, thick");
             haul.Big.Add(ThickTree);
+            if (Rock) Destroy(Rock.gameObject);
+            if (Ore) Destroy(Ore.gameObject);
             Rock = HaulSource.Make("rock", On(c + new Vector3(12f, 0f, -3f)), new Vector3(1.8f, 1.3f, 1.6f), 8, new Color(0.33f, 0.34f, 0.36f));
             Ore = HaulSource.Make("ore", On(c + new Vector3(16f, 0f, -3f)), new Vector3(1.6f, 1.2f, 1.5f), 6, new Color(0.40f, 0.22f, 0.13f));
-            Debug.Log($"HAUL yard laid at the camp {c}: sledge, two trees, rock, ore; {n} rows read");
+            Debug.Log($"HAUL yard laid at the camp {c}, stand {build}: sledge, two trees, rock, ore; {n} rows read");
         }
         Vector3 On(Vector3 p)
         {

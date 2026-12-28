@@ -17,6 +17,8 @@ namespace GE.Survival.Loop
         public float rockKgM3 = 2600f;
         public float oreKgM3 = 4000f;
         public float metalKgM3 = 7800f;
+        public float plankKgM3 = 500f;
+        public float plateKgM3 = 7800f;
         [Header("What a way of carrying takes of the weight (the hands take all of it)")]
         [Tooltip("The hands and arms hold this much, kg; a heavier piece is dragged")] public float handsKg = 40f;
         [Tooltip("The pack: this share of its weight counts")] public float packShare = 0.25f;
@@ -51,6 +53,8 @@ namespace GE.Survival.Loop
             R("haul.rock_kg_m3", r => r.rockKgM3, (r, v) => r.rockKgM3 = v),
             R("haul.ore_kg_m3", r => r.oreKgM3, (r, v) => r.oreKgM3 = v),
             R("haul.metal_kg_m3", r => r.metalKgM3, (r, v) => r.metalKgM3 = v),
+            R("haul.plank_kg_m3", r => r.plankKgM3, (r, v) => r.plankKgM3 = v),
+            R("haul.plate_kg_m3", r => r.plateKgM3, (r, v) => r.plateKgM3 = v),
             R("haul.hands_kg", r => r.handsKg, (r, v) => r.handsKg = v),
             R("haul.pack_share", r => r.packShare, (r, v) => r.packShare = v),
             R("haul.drag_share", r => r.dragShare, (r, v) => r.dragShare = v),
@@ -96,12 +100,20 @@ namespace GE.Survival.Loop
             return l.ToArray();
         }
 
-        /// <summary>"5 logs, 2 rocks · 61 kg": the count of each kind, then the weight of all</summary>
-        public static string Words(IReadOnlyList<(string name, int n)> kinds, float kg)
+        /// <summary>"5 logs, 2 rocks · 61 kg, 12 sticks": the bulk pieces with the weight of all of them, then the counted things,
+        /// which never show a weight (the director, 29 Dec)</summary>
+        public static string Words(IReadOnlyList<(string name, int n)> bulk, float kg, IReadOnlyList<(string name, int n)> counted)
+        {
+            string s = Counts(bulk);
+            if (s.Length > 0) s += " · " + Kg(kg);
+            string c = Counts(counted);
+            return s.Length > 0 && c.Length > 0 ? s + ", " + c : s + c;
+        }
+        static string Counts(IReadOnlyList<(string name, int n)> kinds)
         {
             string s = "";
             foreach (var (name, n) in kinds) s += (s.Length > 0 ? ", " : "") + n + " " + (n == 1 ? name : Many(name));
-            return s.Length == 0 ? "" : s + " · " + Kg(kg);
+            return s;
         }
         static string Many(string name) => name == "kindling" || name == "metal" || name == "ore" ? name : name + "s";
         public static string Kg(float kg) => kg < 9.95f ? kg.ToString("0.#", CultureInfo.InvariantCulture) + " kg" : Mathf.RoundToInt(kg).ToString(CultureInfo.InvariantCulture) + " kg";

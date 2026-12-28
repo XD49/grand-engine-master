@@ -129,7 +129,7 @@ namespace GE.Survival.Loop
 
         // ---------------- logs ----------------
         GE.Survival.Hold.HoldPiece acT; bool acWas; int acF = -1;
-        public bool IsLog(WoodPiece p) => p != null && !p.Stone && !p.AnyHot && !p.AllAsh && p.Cm >= settings.logMinCm && p.Len >= settings.logLenM * 0.6f && p.Len <= settings.logLenM * 1.6f && !(loop && loop.BurntIds.Contains(p.Id));
+        public bool IsLog(WoodPiece p) => p != null && !p.Stone && p.Kind != "plank" && !p.AnyHot && !p.AllAsh && p.Cm >= settings.logMinCm && p.Len >= settings.logLenM * 0.6f && p.Len <= settings.logLenM * 1.6f && !(loop && loop.BurntIds.Contains(p.Id));
         public WoodPiece LogInHands => rig.Dragged != null && IsLog(rig.Dragged) ? rig.Dragged : rig.Live != null && IsLog(rig.Live) ? rig.Live : FirstLog();
         WoodPiece FirstLog() { foreach (var p in rig.Hands) if (IsLog(p)) return p; return null; }
 

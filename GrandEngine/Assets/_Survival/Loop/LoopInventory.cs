@@ -71,7 +71,7 @@ namespace GE.Survival.Loop
             if (p.Held || p.Carried) { why = $"the {p.Name} is in the hands"; return false; }
             if (p.AnyHot) { why = $"the {p.Name} is burning: no fire in the pack"; return false; }
             if (p.AllAsh) { why = "ash"; return false; }
-            if (p.Stone) { why = $"the {p.Name} is hauled, never in the pack"; return false; } // HAUL-WEIGHT-1
+            if (p.Stone || p.Kind == "plank") { why = $"the {p.Name} is hauled, never in the pack"; return false; } // HAUL-WEIGHT-1
             if (WoodRules && p.Kind == "stick" && TryGetComponent<LoopWood>(out var lw) && lw.BundleOf(p) > 1) { why = $"a {p.Name} is carried in the arms, not the pack"; return false; } // BUILD-PLAY-1 note 4
             if (WoodRules && (p.Kind == "round" || p.Kind == "log" || p.Kind == "trunk")) { why = $"a {p.Name} is hauled, never in the pack (split a log at its end into sticks)"; return false; } // BUILD-PLAY-1 rule 2 (the closing paren above)
             if (p.Len > settings.oneHandMaxLenM) { why = $"the {p.Name} is too long for one hand ({p.Len:0.0} m): haul it"; return false; }

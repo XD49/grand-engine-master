@@ -167,6 +167,18 @@ namespace GE.Survival.Loop
             Parked -= q.Pieces.Count;
             PilesWoken++;
         }
+        /// <summary>The piles that reach within r of a place are pieces again (crafting asks for what lies there)</summary>
+        public void WakeNear(Vector3 at, float r)
+        {
+            if (piles.Count == 0) return;
+            waking.Clear();
+            foreach (var q in piles)
+            {
+                var on = q.Box.ClosestPoint(new Vector3(at.x, q.Box.center.y, at.z));
+                if (Flat(on - at).sqrMagnitude <= r * r) waking.Add(q);
+            }
+            foreach (var q in waking) Back(q);
+        }
         void WakeAll()
         {
             if (rig && rig.W != null) foreach (var q in new List<Pile>(piles)) Back(q);

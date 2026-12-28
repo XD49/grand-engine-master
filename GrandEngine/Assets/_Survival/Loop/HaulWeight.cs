@@ -20,6 +20,7 @@ namespace GE.Survival.Loop
         public HaulRules Rules => HaulRules.Live;
         /// <summary>The switch is on and has been taken up</summary>
         public bool On { get; private set; }
+        public WoodFireRig Fire => rig;
         public float DragKgNow { get; private set; }
         public float PackKg { get; private set; }
         readonly object dragKey = new object();
@@ -44,6 +45,8 @@ namespace GE.Survival.Loop
             rig.W.RockKgM3 = Rules.rockKgM3;
             rig.W.OreKgM3 = Rules.oreKgM3;
             rig.W.MetalKgM3 = Rules.metalKgM3;
+            rig.W.PlankKgM3 = Rules.plankKgM3;
+            rig.W.PlateKgM3 = Rules.plateKgM3;
             CurveOn();
             var walker = one.Valley.Player;
             DragKgNow = 0f;
@@ -230,6 +233,11 @@ namespace GE.Survival.Loop
             loadTop = 0f;
             foreach (var p in all) if (!Stow(p)) Beside(p, 0);
             loadChanged = true;
+        }
+        /// <summary>Crafting took pieces from the load: what is left is laid afresh</summary>
+        public void LoadTaken()
+        {
+            if (On && TheSledge != null) Restow();
         }
         void ForgetLoad()
         {
@@ -481,6 +489,8 @@ namespace GE.Survival.Loop
         Vector3 wordsAt;
         bool wordsCarried;
         readonly List<(string name, int n)> kinds = new List<(string, int)>();
+        readonly List<(string name, int n)> counted = new List<(string, int)>();
+        float bulkKg;
         /// <summary>"5 logs · 35 kg" of what he looks at or carries; empty: nothing to count. at: the place it speaks of</summary>
         public string LoadWords(out Vector3 at, out bool carried)
         {
@@ -496,6 +506,8 @@ namespace GE.Survival.Loop
         string Count(out Vector3 at)
         {
             kinds.Clear();
+            counted.Clear();
+            bulkKg = 0f;
             wordsCarried = false;
             var s = TheSledge;
             var me = one.Valley.Player.transform.position;
@@ -505,23 +517,14 @@ namespace GE.Survival.Loop
                 at = s.At + Vector3.up * (DeckY + loadTop);
                 wordsCarried = s.Roped;
                 foreach (var p in s.Load) One(p);
-                return HaulRules.Words(kinds, loadKg);
+                return HaulRules.Words(kinds, bulkKg, counted);
             }
-            float kg = 0f;
             if (InHands != null)
             {
                 wordsCarried = true;
-                foreach (var p in rig.Hands)
-                {
-                    One(p);
-                    kg += ArmfulSettings.KgOf(p);
-                }
-                if (rig.Dragged != null)
-                {
-                    One(rig.Dragged);
-                    kg += ArmfulSettings.KgOf(rig.Dragged);
-                }
-                return HaulRules.Words(kinds, kg);
+                foreach (var p in rig.Hands) One(p);
+                if (rig.Dragged != null) One(rig.Dragged);
+                return HaulRules.Words(kinds, bulkKg, counted);
             }
             var a = rig.Aimed;
             if (a == null || a.AnyHot || a.AllAsh) return "";
@@ -531,9 +534,8 @@ namespace GE.Survival.Loop
                 if (p.Held || p.Carried || p.Fixed || p.AnyHot || p.AllAsh) continue;
                 if (p != a && (p.Mid - a.Mid).sqrMagnitude > 1.5f * 1.5f) continue;
                 One(p);
-                kg += ArmfulSettings.KgOf(p);
             }
-            return HaulRules.Words(kinds, kg);
+            return HaulRules.Words(kinds, bulkKg, counted);
         }
         LoopWood bundles;
         void One(WoodPiece p)
@@ -545,9 +547,12 @@ namespace GE.Survival.Loop
                 if (bundles) n = Mathf.Max(1, bundles.BundleOf(p));
             }
             string name = CountName(p);
-            int i = kinds.FindIndex(k => k.name == name);
-            if (i < 0) kinds.Add((name, n));
-            else kinds[i] = (name, kinds[i].n + n);
+            bool bulk = HaulStock.Material(p) != null;
+            if (bulk) bulkKg += ArmfulSettings.KgOf(p);
+            var list = bulk ? kinds : counted;
+            int i = list.FindIndex(k => k.name == name);
+            if (i < 0) list.Add((name, n));
+            else list[i] = (name, list[i].n + n);
         }
 
         // ---------------- the axe on a rock ----------------

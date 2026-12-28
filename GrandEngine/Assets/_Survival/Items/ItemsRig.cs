@@ -346,6 +346,48 @@ namespace GE.Survival.Items
             return list;
         }
 
+        // HAUL-WEIGHT-1, for crafting (HaulStock): how many of the pack line `id` lie within reach of a place, without a list made
+        public int CountNear(Vector2 at, string id, float reach)
+        {
+            if (Table == null) return 0;
+            int n = 0;
+            foreach (var t in ByHand) n += Counts(t, at, id, reach);
+            if (T == null || gen == null) return n;
+            var p = T.WorldPos(new Vector3(at.x, 0f, at.y));
+            int cx = Mathf.FloorToInt(p.x / Table.cellM);
+            int cz = Mathf.FloorToInt(p.z / Table.cellM);
+            for (int dz = -1; dz <= 1; dz++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    if (!made.TryGetValue(new Vector2Int(cx + dx, cz + dz), out var h) || !h) continue;
+                    for (int i = 0; i < h.childCount; i++) if (h.GetChild(i).TryGetComponent(out ItemThing t)) n += Counts(t, at, id, reach);
+                }
+            return n;
+        }
+        int Counts(ItemThing t, Vector2 at, string id, float reach)
+        {
+            if (!t || t.Row < 0 || t.Row >= Table.rows.Count) return 0;
+            var row = Table.rows[t.Row];
+            if (ItemsPack.Into(row) != id && row.id != id) return 0;
+            var p = t.transform.position;
+            return Vector2.Distance(at, new Vector2(p.x, p.z)) <= reach ? Mathf.Max(1, row.count) : 0;
+        }
+        // that many of them used up where they lie, the nearest first (a thing that counts for several goes whole)
+        public int TakeNear(Vector2 at, string id, float reach, int n)
+        {
+            int got = 0;
+            foreach (var t in InReach(at, id, reach))
+            {
+                if (got >= n) break;
+                var row = Table.rows[t.Row];
+                if (!Take(t)) continue;
+                int c = Mathf.Max(1, row.count);
+                Pack.Use(ItemsPack.Into(row), c);
+                got += c;
+            }
+            return got;
+        }
+
         // into the pack; gone from the world, and kept gone (Taken)
         public bool Take(ItemThing t)
         {

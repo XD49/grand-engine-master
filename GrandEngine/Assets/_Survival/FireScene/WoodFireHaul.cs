@@ -87,7 +87,7 @@ namespace GE.Survival.FireScene
             {
                 var turn = Quaternion.FromToRotation(Vector3.forward, dir) * Quaternion.Euler(0f, 0f, p.Id * 97f);
                 float w = p.Cm * 0.01f;
-                var col = p.Kind == "ore" ? OreCol : p.Kind == "metal" ? MetalCol : RockCol;
+                var col = p.Kind == "ore" ? OreCol : p.Kind == "metal" || p.Kind == "plate" ? MetalCol : RockCol;
                 col *= 0.9f + 0.2f * Mathf.Repeat(p.Id * 0.618f, 1f);
                 draw.Set(sl, 2, m * Matrix4x4.TRS(p.Mid, turn, new Vector3(w, w, p.Len)) * stoneFit, col, Color.black);
                 return;

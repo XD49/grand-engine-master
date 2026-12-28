@@ -29,7 +29,7 @@ namespace GE.Survival.FireScene
         public int CostOf(WoodPiece p)
         {
             if (p == null || p.Alone || p.Kind == "trunk") return 0; // WORLD-CW-11: a piece marked Alone is never an armful piece
-            if (p.Stone) return StoneCost != null ? StoneCost(p) : 0; // HAUL-WEIGHT-1: by weight (null: alone in empty arms)
+            if (p.Stone || p.Kind == "plank") return StoneCost != null ? StoneCost(p) : 0; // HAUL-WEIGHT-1: by weight (null: alone in empty arms)
             if (p.Kind == "twig") return twigCost;
             if (p.Kind == "stick") return stickCost;
             return KgOf(p) < pieceMaxKg ? pieceCost : 0;
