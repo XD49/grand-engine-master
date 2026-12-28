@@ -25,3 +25,5 @@ metadata:
 - Not decided: ore colour (Lead stand-in = the mineral's own colour); rare-blue loot vs ice-blue ring untested.
 
 **28 Dec night (director, on the painted hulls):** "Stronger hall mark abit.. I think we change colour to yellow on the dark grey metal..instead.. so it pop more than red." -> hull marks become YELLOW on dark grey steel, a bit stronger; red unit marks dropped (Lead's reading: both kinds of mark stay as shapes, both yellow). Supersedes "unit marks too" in red.
+
+**29 Dec (director, on the all-yellow sheets 1d0217c71):** "I think we can have yellow as the unit mark.. doesnt need to be all Warning marks.. we can have warning marks but not everywhere like this" -> yellow stays; MOST of it is plain yellow unit marking (bands, ring, arrows, stripes); black-and-yellow warning bars only in a few true hazard places (door sills, hatches, engine front). Lead stand-in: ~1/5 warning bars. Strength of 1d0217c71 not objected to.
