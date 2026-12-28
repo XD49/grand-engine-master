@@ -20,3 +20,5 @@ Nobody had. The snap came in about 23 Dec as a coder fix (CW-19, "fed wood lands
 **28 Dec LOCKED (director, after playing 87674aa49):** "free wood feel right now". Fed and dropped wood as a free falling, rolling body is played and liked = LOCKED under [[liked-is-locked]]. The hull floor mend (HULL-SOLID-1) may only fix the floor solid; it must not change how wood falls or rolls.
 
 **28 Dec (director, "Try it"):** sleeping cold wood (lag mend A) may be TRIED on a side branch for him to judge. It is a trial, not an approval: free wood stays locked, awake wood must behave exactly as now, one off switch. Merge into the play branch only after his verdict.
+
+**28 Dec DECIDED (director):** "yes wood should fall again when the snow under it is dug away or melt". The Rest.Hook line in WoodFireRig.cs Setup() (switched off by accident in 14ba97dc9) is restored on the play branch with no switch. This is part of what free wood is: it reacts to its support.
