@@ -13,8 +13,8 @@ namespace GE.Survival.One
     // rigs on it at once: Move (the walk, the body, packing and the footprints), Dig (shovel, pick, raise, level - on the grid
     // itself) and Snow (weather, snowfall, the drift in a window round the player, the fire, the feels-like HUD).
     // This rig adds no rules. It only switches the three rigs into their one-scene modes and owns the keys:
-    //   WASD + mouse, Shift run (the walker)     1-4 dig tools, G sizes, T level mode, B brush, E stake, mouse (Dig)
-    //   5 calm  6 snowfall  7 blizzard           [ ] turn the wind 45 deg        Y time x1 / x10 / x60
+    //   WASD + mouse, Shift run (the walker)     1-7 tool bar (ToolBar), G sizes, T level mode, B brush, E stake, mouse (Dig)
+    //   F5 calm  F6 snowfall  F7 blizzard        [ ] turn the wind 45 deg        Y time x1 / x10 / x60
     //   F light the fire in front of you         R start over (a fresh valley)   H hide the help
     //   N clock +3 min  Shift+N to the next dusk/dawn  P pause the clock
     // The last stage: a 30-minute day and night (DayClock): white day -> dark night light, the air cooling into the night and
@@ -41,9 +41,9 @@ namespace GE.Survival.One
         public bool Ready => valley && valley.Ready && move && move.Ready && dig && dig.Ready && snow && snow.Field != null;
 
         public const string Help =
-            "WASD walk  Shift run  mouse look   |   1 shovel  2 pick  3 raise  4 level  (click = swing; T stake / first hit, E stake, B big brush, G sizes)\n" +
-            "5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind   Y time x1/x10/x60   F fire here   R start over   H hide this\n" +
-            "N clock +3 min   Shift+N to the next dusk / dawn   P pause the clock   F5 save  F9 load (debug)";
+            "WASD walk  Shift run  mouse look   |   1-7 tool bar, the same key puts it away  (click = swing; T stake / first hit, E stake, B big brush, G sizes)\n" +
+            "F5 calm  F6 snowfall  F7 blizzard  F8 clear   [ ] turn the wind   Y time x1/x10/x60   F fire here   R start over   H hide this\n" +
+            "N clock +3 min   Shift+N to the next dusk / dawn   P pause the clock   Ctrl+F5 save  Ctrl+F9 load (debug)";
         bool helpSet; float[] times = { 1f, 10f, 60f };
 
         void Awake()
@@ -150,10 +150,12 @@ namespace GE.Survival.One
         {
             var kb = Keyboard.current; if (kb == null || !snow || snow.Weather == null) return;
             var ws = snow.Settings.weather;
-            if (kb.digit5Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Calm);
-            if (kb.digit6Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Snowfall);
-            if (kb.digit7Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Blizzard);
-            if (kb.digit8Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Clear);
+            // TOOLBAR (Lead 12-13): the number keys are the tool bar's; the weather moved to F5-F8, the debug save/load to Ctrl+F5 / Ctrl+F9
+            bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
+            if (!ctrl && kb.f5Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Calm);
+            if (kb.f6Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Snowfall);
+            if (kb.f7Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Blizzard);
+            if (kb.f8Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Clear);
             if (kb.leftBracketKey.wasPressedThisFrame) TurnWind(-45f);
             if (kb.rightBracketKey.wasPressedThisFrame) TurnWind(45f);
             if (kb.yKey.wasPressedThisFrame) NextTime();
@@ -166,8 +168,8 @@ namespace GE.Survival.One
                 if (kb.nKey.wasPressedThisFrame) { if (shift) Clock.JumpToNextTurn(); else Clock.Jump(day.clock.jumpMin * 60f); }
                 if (kb.pKey.wasPressedThisFrame) Clock.Paused = !Clock.Paused;
             }
-            if (kb.f5Key.wasPressedThisFrame) Say(SaveDebug(OneSave.Path));
-            if (kb.f9Key.wasPressedThisFrame) Say(LoadDebug(OneSave.Path));
+            if (ctrl && kb.f5Key.wasPressedThisFrame) Say(SaveDebug(OneSave.Path));
+            if (ctrl && kb.f9Key.wasPressedThisFrame) Say(LoadDebug(OneSave.Path));
         }
 
         // ---- the debug save (F5 / F9): the grid's changes + the snow layer + where things are; see OneSave ----

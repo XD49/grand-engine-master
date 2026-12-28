@@ -93,7 +93,7 @@ namespace GE.Survival.FireScene
             foreach (var t in Trees) t.Need = WoodCut.FellSwings(Cut, t.ButtCm * 0.01f); // CUT-1b: workMul changes live
             for (int i = Trees.Count - 1; i >= 0; i--) if (Trees[i].Falling) FallStep(Trees[i], i);
             Chips(Time.deltaTime);
-            bool axe = one.Dig && one.Dig.Tool == Dig2Tool.Axe && !one.Dig.Stowed;
+            bool axe = one.Dig && one.Dig.Tool == Dig2Tool.Axe && !one.Dig.OnBack;
             Label = ""; if (axe) PickTarget(one.Dig.Hold); else { OnTree = null; OnPiece = null; }
             needs.Clear(); if (axe) foreach (var gd in Guides) gd?.Needed(one.Valley.Player.transform.position, guideReach, needs);
             if (axe) Snap();
@@ -532,7 +532,7 @@ namespace GE.Survival.FireScene
         }
         // CUT-1c: the H help (all keys) gets the axe's line through the rig's extra-help registry (merge 12-13: one call each,
         // so the look keys' line and this one both show)
-        public const string AxeHelp = "5 axe: hold the left mouse to chop what the pale line is on     on a lying trunk the ring snaps to 0.33 / 0.7 / 1.4 / 2.5 m from the nearer end: aim along it to choose";
+        public const string AxeHelp = "1 axe: hold the left mouse to chop what the pale line is on     on a lying trunk the ring snaps to 0.33 / 0.7 / 1.4 / 2.5 m from the nearer end: aim along it to choose";
         bool axeHelpOn;
         void LateUpdate()
         {

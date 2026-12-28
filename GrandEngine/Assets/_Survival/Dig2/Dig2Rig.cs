@@ -39,6 +39,9 @@ namespace GE.Survival.Dig2
         public float ShapeRadius;
         public bool UseInput = true, Hold, ShowHelp = true;
         public bool Stowed; // FIRE2-GATE (opt-in): the hands hold something else: the tool hangs on the back, no swing pose
+        public bool Away; // TOOLBAR (opt-in): the tool bar put the tool away (empty hands, or a match in them): on the back, like Stowed
+        public bool OwnDigitKeys = true; // TOOLBAR: false = the tool bar owns 1-7 (this rig leaves the number keys alone)
+        public bool OnBack => Stowed || Away;
         public bool HideHud; // TRUNK8 (Survival_Fire): hides the dig panel and aim ring; false = unchanged
         // S0-SNOW-MERGE (Survival_One): dig the one grid as it is. The valley is not made again (no options, its own settings),
         // the tools work on the land grid's own snow and ground (FineGround.OnTheGrid), nothing is replayed, the walker's ground
@@ -228,11 +231,11 @@ namespace GE.Survival.Dig2
             bool locked = GE.Survival.Core.CursorGate.Locked;
             if (kb != null)
             {
-                if (kb.digit1Key.wasPressedThisFrame) SelectTool(Dig2Tool.Shovel);
-                if (kb.digit2Key.wasPressedThisFrame) SelectTool(Dig2Tool.Pick);
-                if (kb.digit3Key.wasPressedThisFrame) SelectTool(Dig2Tool.Raise);
-                if (kb.digit4Key.wasPressedThisFrame) SelectTool(Dig2Tool.Level);
-                if (kb.digit5Key.wasPressedThisFrame) SelectTool(Dig2Tool.Axe);
+                if (OwnDigitKeys && kb.digit1Key.wasPressedThisFrame) SelectTool(Dig2Tool.Shovel);
+                if (OwnDigitKeys && kb.digit2Key.wasPressedThisFrame) SelectTool(Dig2Tool.Pick);
+                if (OwnDigitKeys && kb.digit3Key.wasPressedThisFrame) SelectTool(Dig2Tool.Raise);
+                if (OwnDigitKeys && kb.digit4Key.wasPressedThisFrame) SelectTool(Dig2Tool.Level);
+                if (OwnDigitKeys && kb.digit5Key.wasPressedThisFrame) SelectTool(Dig2Tool.Axe);
                 if (kb.gKey.wasPressedThisFrame) SetBig(!Big);
                 if (kb.tKey.wasPressedThisFrame) { Mode = Mode == LevelMode.Stake ? LevelMode.FirstHit : LevelMode.Stake; LevelSet = false; Say(Mode == LevelMode.Stake ? "level to the stake" : "level to the first hit"); }
                 if (kb.bKey.wasPressedThisFrame) { LargeBrush = !LargeBrush; Say(LargeBrush ? $"large level brush ({settings.level.largeRadius * 2f:0} m)" : "normal level brush"); }
@@ -259,7 +262,7 @@ namespace GE.Survival.Dig2
         {
             if (mouse == null) return;
             float wheel = mouse.scroll.ReadValue().y;
-            if (Mathf.Abs(wheel) > 0.01f && locked && !Stowed) // HOLD-FEEL 3: hands full, the wheel turns the held piece instead
+            if (Mathf.Abs(wheel) > 0.01f && locked && !OnBack) // HOLD-FEEL 3: hands full, the wheel turns the held piece instead
             {
                 if (Tool == Dig2Tool.Level && Stake.Planted && LookingAtStake()) NudgeStake(Mathf.Sign(wheel));
                 else if (Tool == Dig2Tool.Raise || (Tool == Dig2Tool.Level && !LargeBrush))
@@ -377,7 +380,7 @@ namespace GE.Survival.Dig2
 
         void SwingUpdate()
         {
-            if (Stowed && swingT < 0f && throwT < 0f) return; // FIRE2-GATE: no new swing with the tool on the back
+            if (OnBack && swingT < 0f && throwT < 0f) return; // FIRE2-GATE: no new swing with the tool on the back
             if (Tool == Dig2Tool.Shovel || throwT >= 0f || (swingT >= 0f && swingTool == Dig2Tool.Shovel)) { ShovelUpdate(); return; }
             if (swingT < 0f)
             {
@@ -796,7 +799,7 @@ namespace GE.Survival.Dig2
             if (!pick) return;
             bool usePick = (swingT >= 0f ? swingTool : Tool) != Dig2Tool.Shovel && throwT < 0f;
             if (shovelHome == Vector3.zero) { shovelHome = shovel.localPosition; pickHome = pick.localPosition; }
-            if (Stowed)
+            if (OnBack)
             {   // on the back, handle up and across (blade over the shoulder), whichever tool is chosen
                 pick.gameObject.SetActive(usePick); shovel.gameObject.SetActive(!usePick); if (bladeLoad) bladeLoad.gameObject.SetActive(false);
                 var tl = usePick ? pick : shovel; tl.localPosition = new Vector3(0.15f, 0.45f, -0.36f); tl.localRotation = Quaternion.Euler(-100f, 0f, -25f); return;
