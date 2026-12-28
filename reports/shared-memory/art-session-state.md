@@ -9,6 +9,8 @@ State of the Art session on 27 Dec 2026. Reports are in `reports/art/<task>/`.
 
 **PAUSED 27 Dec 2026 (Lead, from the director: tokens are short this week).** Stopped after ART-COMPOUND-1 v7: fortress and variants are both finished and pushed, nothing half done. Start nothing, no Codex or Blender runs, until Art is restarted. First on restart: the Checker's notes on v6 and v7.
 
+**One exception, done 28 Dec 2026: ART-HAULER-PIECES-1** (ordered by the Lead for the procedural crash site): 3 walk-in hulls + 5 scatter pieces with COL_ solids, `ArtSource/Vehicles/HaulerPieces/v01/`, page `reports/art/art-hauler-pieces-1/`. Waits for the Lead's look; Coder 3 imports after that. The pause goes on for everything else.
+
 **Delivered**
 - ART-COMPOUND-1: v6 = fortress on the foundation block (`8db7862d5`), v7 = three variants of all eleven stations (`82fe9856f`, blocks in `compound_v05/`). Not yet checked by the Checker. Not started: the fortress using the new variants, new pictures of the crippled and dead states, a way up in the watch house, a faster pipe search.
 - ART-SHIFT-1, mended after the Checker's notes (`6e35ef02f`), all met.
