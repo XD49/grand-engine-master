@@ -360,6 +360,7 @@ namespace GE.Survival.CrashWatch
                 var go = new GameObject("SOOT_solid_" + mf.name); go.transform.SetParent(sootFloorRoot.transform, false); go.layer = mf.gameObject.layer; go.AddComponent<MeshCollider>().sharedMesh = cm; sheets++;
             }
             Physics.SyncTransforms(); sw.Stop();
+            { string o = ""; foreach (var t in crashRoot.GetComponentsInChildren<MeshFilter>()) { string n = t.name; if (!(n == "HULL_Mid" || n == "HULL_Nose" || n == "HULL_Tail") || !t.sharedMesh) continue; var lb = t.sharedMesh.bounds; var ls = t.transform.lossyScale; o += $" [{n}: mesh box {lb.size.x * ls.x:0.00} x {lb.size.y * ls.y:0.00} x {lb.size.z * ls.z:0.00} m (x, y, z of the model), scale on it {ls.x:0.###}, {t.sharedMesh.triangles.Length / 3} faces]"; } int faces = 0, cols = 0; foreach (var mc in crashRoot.GetComponentsInChildren<MeshCollider>()) if (mc.sharedMesh) { faces += mc.sharedMesh.triangles.Length / 3; cols++; } Debug.Log($"CW hull sizes:{o}; all solid shapes of the wreck: {cols} with {faces} faces"); }
             // B: every drawn part of the wreck that is not soot, a mark or drawn snow, and has no solid shape on itself
             var bare = new SortedDictionary<string, int>(); int drawn = 0; foreach (var mr in crashRoot.GetComponentsInChildren<MeshRenderer>()) { string n = mr.name; if (!mr.enabled || n.StartsWith("SCORCH_") || n.StartsWith("MRK_") || n.StartsWith("BERM_") || n.StartsWith("COL_")) continue; drawn++; if (mr.GetComponent<Collider>()) continue; bare[n] = 1; }
             Debug.Log($"CW solid parts: {drawn} drawn parts of the wreck (soot, marks and drawn snow aside); {bare.Count} of them have no solid shape{(bare.Count > 0 ? ": " + string.Join(", ", bare.Keys) : "")}");
@@ -1030,6 +1031,18 @@ namespace GE.Survival.CrashWatch
                 yield return null;
             }
             string J(SortedDictionary<string, int> d) { string o = ""; foreach (var kv in d) o += $" {kv.Key} {kv.Value};"; return o.Length > 0 ? o : " none"; }
+            // the director 12-28: 'wood should fall again when the snow under it is dug away or melt'. A stick and a log at rest on open snow; the snow under them is taken away; do they drop?
+            { object go = T.Ground; var gd = go as GE.Survival.Core.GroundData; Vector3 at = Vector3.zero; bool found = false;
+              for (float rr = 8f; rr < 30f && !found; rr += 2f) for (int a8 = 0; a8 < 12 && !found; a8++) { var q = HullFireAt + Quaternion.Euler(0f, a8 * 30f, 0f) * Vector3.forward * rr; if (T.Ground.Contains(q.x, q.z) && OpenSky(q.x, q.z) && ModelTop(q.x, q.z, 1e9f, true) < -1e8f && NearFire(q, 5f, out _) == false) { at = q; found = true; } }
+              if (gd == null || !found) Debug.Log("CW dig drop: no open spot or no ground data, not run");
+              else
+              {
+                var made = new List<WoodPiece>(); int ki = 0; foreach (string kind in new[] { "stick", "log" }) { float len = 0.7f; foreach (var k in WoodFire.Kinds) if (k.kind == kind) len = k.len; var q = at + Vector3.right * (ki++ * 0.6f); q.y = G(q.x, q.z); var p = fire.W.Make(kind, 0.1f, q, q + Vector3.forward * len); p.Alone = true; fire.W.Pieces.Add(p); fire.PlaceAt(p, q, Vector3.forward); var b = fire.Bodies != null ? fire.Bodies.Of(p) : null; if (b != null) { b.Lift(0.2f); b.Settle(); } made.Add(p); }
+                yield return new WaitForSeconds(8f); var y0 = new List<float>(); foreach (var p in made) y0.Add(p.Mid.y); float g0 = G(at.x, at.z);
+                int ci = Mathf.RoundToInt((at.x - gd.Origin.x) / gd.Cell), cj = Mathf.RoundToInt((at.z - gd.Origin.y) / gd.Cell), span = Mathf.CeilToInt(2.5f / gd.Cell); float took = 0f; for (int j = cj - span; j <= cj + span; j++) for (int i = ci - span; i <= ci + span; i++) took += -gd.AddSnow(i, j, -0.25f);
+                yield return new WaitForSeconds(8f); string o = ""; for (int i = 0; i < made.Count; i++) o += $" {made[i].Kind} {(y0[i] - made[i].Mid.y) * 100f:0.0} cm"; 
+                Debug.Log($"CW dig drop: at ({at.x:0.0}, {at.z:0.0}) the snow went down {(g0 - G(at.x, at.z)) * 100f:0.0} cm under a resting stick and log; they dropped:{o}"); foreach (var p in made) fire.W.Pieces.Remove(p);
+              } }
             StickDropUnder = under; StickDropDone = true;
             Debug.Log($"CW stick drop RESULT: {under} of {n} pieces rest with a drawn face over their top (more than 0.5 cm; {roofed} more lie on the solid in the open air under a roof or leaning part over 30 cm up, not counted); let go {fell:0.00} m up; {moved} came to rest over 1 m from where they were let go. By face:{J(byFace)} By place:{J(byPlace)} By kind:{J(byKind)} Pieces counted by place:{J(dropAt)}");
             if (detail.Length > 0) Debug.Log("CW stick drop detail:" + detail);
