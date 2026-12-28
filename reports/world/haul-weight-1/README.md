@@ -5,9 +5,9 @@ The step A page (what existed before) is at the bottom.
 
 ## Weak points first
 
-1. **Nobody has seen it.** Every run was without a window, so no picture exists yet. The look of the rock, the ore, the metal and the loaded sledge is unchecked.
+1. **Pulling uphill he does not see what he pulls.** The game's camera looks up the slope and the sledge is under the picture; only the readout tells of the load. The rope starts at his hip, not in his hand, and in a drag the hand hangs beside the log.
 2. **The feel is unjudged.** All shares, limits and the two far points of the curve are my stand-ins.
-3. **Slope and loose snow are proven for the sledge only**, on the playground's own ramps (table below). Dragging uses the same rule but was not walked on a slope.
+3. **Slope and loose snow are proven on the playground's own ramps only** (tables below). Loose snow was measured under the sledge, not under a dragged log.
 4. **Far piles as data work in the playground only** (`haul.park_m` 32 there, 0 in the sheet). A parked pile neither dries nor gets wet, and the crash world's wood refill counts pieces, so it must learn about parked ones first.
 5. **The rule on or off in the middle of a play is proven, a save is not.** Nothing here is kept in the world save.
 6. **The switch off is proven by the crash night and the old playground gate, not by every old gate.**
@@ -52,6 +52,27 @@ The same sledge with 101 kg on it, 116 kg with its own weight. Speeds have the s
 - On 20 degrees a loaded sledge that nobody holds slides off by itself (an older rule). He must take the rope before the slope.
 - Found and mended here: leaving the scene with a loaded sledge gave an error, because the load was laid down in a scene that was closing.
 
+Dragging a stem of 85 kg (26 cm thick, 3.2 m) by its end:
+
+| Ground | Counts on him | Load share | Speed | Without a load |
+|---|---|---|---|---|
+| Flat, packed | 29.7 kg | x0.66 | 1.44 m/s | 2.18 m/s |
+| 10 degrees up | 44.3 kg | x0.49 | 0.80 m/s | 1.62 m/s |
+| 20 degrees up | 58.2 kg | x0.44 | 0.52 m/s | 1.19 m/s |
+
+- Let go on 10 or 20 degrees, the stem stays where it is.
+
+## The pictures
+
+On the PC only: `reports/world/haul-weight-1/stills/`. `_play` is the game's own camera with the HUD, `_side` a free camera. White day with falling snow and fog; number 7 is at night by a fire. Taken by `LoopTools.HaulStills` with the graphics card and no window. The gate set the load (4 logs, 3 rocks, 2 ore, 145 kg) and gave him the axe.
+
+- The HUD was drawn from a small 640 x 480 screen onto a wide picture. Where plates stand sideways, and how close the letters come to a plate's edge, can differ from the real game.
+
+Found by the pictures and mended:
+
+- **A log dragged to the sledge and put on it became invisible.** It still counted, but its settling body wrote its old place once more and it was drawn some 280 m away. The gate now measures every loaded piece: red before the mend, green after.
+- **"nothing there to take" stood on the screen while he took the rope.** The playground's own stone pack answered the same F. It now keeps quiet where the hauling yard is.
+
 ## Numbers (all stand-ins unless said)
 
 | Row | Value | |
@@ -93,9 +114,8 @@ All without a window. The input system was pumped by the gate, the cursor counte
 ## Next
 
 1. Two rock sizes: built, see `../small-drops-look-1/README.md`. The river has no big rocks yet.
-2. Proof for the slope and deep snow: done for the sledge (`LoopTools.HaulGroundGate`).
-3. The four stills, when a window is allowed.
-4. SMALL-DROPS-LOOK-1: fat pieces built, stills missing.
+2. Proof for the slope: done for the sledge and the drag (`LoopTools.HaulGroundGate`).
+3. The rope in his hand and the hand on the log.
 
 ---
 

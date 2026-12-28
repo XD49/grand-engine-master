@@ -43,6 +43,8 @@ namespace GE.Survival.Playground
                 build = axe.Builds;
                 waited = 0f;
                 Laid = false;
+                var pack = FindAnyObjectByType<PlaygroundPack>();
+                if (pack) pack.Quiet = false;
                 var c = world.Rig.CampAt;
                 ThinTree = axe.PlantAt(On(c + new Vector3(9f, 0f, 7f)), 14f, 6f, 7f, "yard tree, thin");
                 ThickTree = axe.PlantAt(On(c + new Vector3(14f, 0f, 7f)), 32f, 12f, 12f, "yard tree, thick");
@@ -61,6 +63,9 @@ namespace GE.Survival.Playground
         void Lay()
         {
             Laid = true;
+            // the pack sits on the host, not on this object
+            var pack = FindAnyObjectByType<PlaygroundPack>();
+            if (pack) pack.Quiet = true;
             var path = System.IO.Path.Combine(Application.streamingAssetsPath, "Balance", "numbers.csv");
             var rules = HaulRules.Live;
             int n = System.IO.File.Exists(path) ? rules.Read(System.IO.File.ReadAllText(path)) : 0;

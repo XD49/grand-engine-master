@@ -117,6 +117,77 @@ namespace GE.Survival.Loop.EditorTools
             yield return Frames(4);
         }
 
+        // a stem dragged by its end up the same line: it lies behind him, along the way he goes
+        static IEnumerator HgDrag(LoopHaul h, string what, HgPlace p)
+        {
+            var g = O.Valley.Ground;
+            var pl = O.Valley.Player;
+            var body = pl.GetComponent<MoveBody>();
+            var rig = W;
+            float yaw = Mathf.Atan2(p.Dir.x, p.Dir.z) * Mathf.Rad2Deg;
+            h.ClearSledge();
+            var mid = p.From - p.Dir * 2.2f;
+            mid.y = g.SurfaceHeight(mid.x, mid.z) + 0.2f;
+            var stem = rig.W.MakeOf("trunk", 26f, 3.2f, 0f, mid - p.Dir * 1.6f, mid + p.Dir * 1.6f);
+            rig.W.Pieces.Add(stem);
+            rig.PlaceAt(stem, mid, p.Dir);
+            var at = p.From + Vector3.Cross(Vector3.up, p.Dir) * 0.9f - p.Dir * 0.8f;
+            at.y = g.SurfaceHeight(at.x, at.z);
+            O.Move.Place(at, yaw);
+            yield return Seconds(2f);
+            var near = Vector3.Dot(stem.B - stem.A, p.Dir) > 0f ? stem.B : stem.A;
+            var tip = stem.Mid + (near - stem.Mid) * 0.85f;
+            yield return Aim(tip);
+            yield return Frames(3);
+            yield return GateInput.Tap(Key.F);
+            yield return Frames(4);
+            Check(rig.Dragged == stem, $"{what}: a stem of {stem.Kg:0} kg in his hand by its end");
+            var far = p.From + p.Dir * (HgLine + 6f);
+            far.y = g.SurfaceHeight(far.x, far.z) + 1.4f;
+            yield return GateInput.LookAt(O.Valley.Camera, far, 2f);
+            GateInput.Hold(Key.W, true);
+            yield return Seconds(3.5f);
+            var rules = HaulRules.Live;
+            float kg = 0f;
+            float want = 0f;
+            float share = 0f;
+            float speed = 0f;
+            float deg = 0f;
+            int n = 0;
+            float end = Time.time + 4f;
+            while (Time.time < end)
+            {
+                var s = stem.Mid;
+                var way = Flat(pl.FlatVelocity).normalized;
+                float rise = g.SurfaceHeight(s.x + way.x * 0.75f, s.z + way.z * 0.75f) - g.SurfaceHeight(s.x - way.x * 0.75f, s.z - way.z * 0.75f);
+                float sin = Mathf.Max(0f, rise / Mathf.Sqrt(rise * rise + 2.25f));
+                want += stem.Kg * (rules.dragShare + rules.dragLoose * h.LooseUnder(s) + sin);
+                kg += h.DragKgNow;
+                deg += Mathf.Asin(sin) * Mathf.Rad2Deg;
+                share += body.LoadShare;
+                speed += Flat(pl.FlatVelocity).magnitude / Mathf.Max(0.01f, body.SnowShare * body.WindShare);
+                n++;
+                yield return null;
+            }
+            GateInput.Hold(Key.W, false);
+            yield return Seconds(0.8f);
+            hgKg = kg / n;
+            hgWant = want / n;
+            hgShare = share / n;
+            hgSpeed = speed / n;
+            Debug.Log($"LOOPC {what}: he went from {at} to {pl.transform.position}, the stem lies at {stem.Mid}, land under it {g.SurfaceHeight(stem.Mid.x, stem.Mid.z):0.00}, {deg / n:0.0} deg under it on average");
+            Debug.Log($"LOOPC {what}: a {stem.Kg:0} kg stem counts for {hgKg:0.0} kg (worked out {hgWant:0.0}); load share {hgShare:0.000}, {hgSpeed:0.00} m/s with snow and wind taken out");
+            Check(rig.Dragged == stem && Mathf.Abs(hgKg - hgWant) < 0.05f * hgWant + 0.5f, $"{what}: what counts on him is the rule's: {hgKg:0.0} kg, worked out from the land {hgWant:0.0} kg");
+            yield return GateInput.Tap(Key.Q);
+            yield return Seconds(1f);
+            Check(rig.Dragged == null, $"{what}: Q lets the stem go");
+            var let = stem.Mid;
+            yield return Seconds(3f);
+            Debug.Log($"LOOPC {what}: let go, the stem moved {(stem.Mid - let).magnitude:0.00} m in 3 s");
+            rig.W.Pieces.Remove(stem);
+            yield return Frames(4);
+        }
+
         // the same line without a load
         static IEnumerator HgEmpty(string what, HgPlace p)
         {
@@ -200,6 +271,18 @@ namespace GE.Survival.Loop.EditorTools
             Check(hgKg < gentleKg * 0.6f && hgKg > 0f, $"downhill it counts for {hgKg:0.0} kg: far less than up, and it never pushes him");
             yield return HgPull(h, "loose snow", deep, 5);
             Check(hgLoose > flatLoose + 0.05f && hgKg > flatKg * 1.1f && hgShare < flatShare, $"in {hgLoose * 100f:0} cm of loose snow it counts for {hgKg:0.0} kg, in {flatLoose * 100f:0} cm {flatKg:0.0}");
+            // ===== dragging, on the flat, 10 and 20 degrees =====
+            var ten = HgLane("10 packed");
+            ten.From.z = 1f;
+            yield return HgDrag(h, "dragging on the flat", flat);
+            float dragFlat = hgKg;
+            float dragFlatSpeed = hgSpeed;
+            yield return HgDrag(h, "dragging up 10 degrees", ten);
+            float dragTen = hgKg;
+            float dragTenSpeed = hgSpeed;
+            yield return HgDrag(h, "dragging up 20 degrees", hill);
+            Check(dragTen > dragFlat * 1.1f && hgKg > dragTen && dragTenSpeed < dragFlatSpeed && hgSpeed < dragTenSpeed, $"dragging: steeper counts more ({dragFlat:0.0}, {dragTen:0.0}, {hgKg:0.0} kg) and is slower ({dragFlatSpeed:0.00}, {dragTenSpeed:0.00}, {hgSpeed:0.00} m/s)");
+            yield return HgEmpty("10 degrees", ten);
             Time.captureFramerate = 0;
             Done();
         }

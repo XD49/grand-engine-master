@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using GE.Survival.Fire;
 using GE.Survival.Playground;
 using GE.Survival.Playground.EditorTools;
 using UnityEngine;
@@ -39,7 +40,18 @@ namespace GE.Survival.Loop.EditorTools
                 }
                 if (clear) open += 0.2f;
             }
-            return open;
+            // the eye stays on the patch's own level: no picture from a ramp or a rock, none past the land's edge
+            float worst = 0f;
+            for (float m = 2f; m <= 63f; m += 1f)
+            {
+                foreach (float side in new[] { -3f, 0f, 3f })
+                {
+                    var p = at + dir * m + Vector3.Cross(Vector3.up, dir) * side;
+                    if (!Physics.Raycast(p + Vector3.up * 30f, Vector3.down, out var hit, 60f, ~0, QueryTriggerInteraction.Ignore)) worst = 9f;
+                    else worst = Mathf.Max(worst, Mathf.Abs(hit.point.y - at.y));
+                }
+            }
+            return open - worst;
         }
         static void DsPicture(string path, Vector3 eye, Vector3 look)
         {
@@ -60,6 +72,35 @@ namespace GE.Survival.Loop.EditorTools
             RenderTexture.ReleaseTemporary(rt);
             File.WriteAllBytes(path, path.EndsWith(".jpg") ? tex.EncodeToJPG(95) : tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
+        }
+        // the approved look: the white day with falling snow and its fog, or the same at night
+        static void DsLight(PlaygroundWorld pw, bool night)
+        {
+            pw.Held = false;
+            var cold = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>();
+            if (cold) cold.Hold = true;
+            var c = O.Clock;
+            float day = GE.Survival.One.DayClock.DayS(c.S);
+            c.Paused = true;
+            c.Set(night ? day + GE.Survival.One.DayClock.NightS(c.S) * 0.5f : day * 0.5f);
+            O.SetWeatherNow(GE.Survival.Snow.WeatherKind.Snowfall);
+        }
+        // at night there is nothing to see without a light: a fire beside the patch, as he would have one
+        static IEnumerator DsFire(Vector3 c)
+        {
+            c.y = O.Valley.Ground.SurfaceHeight(c.x, c.z) + 0.05f;
+            string[] lay = { "twig", "twig", "twig", "twig", "stick", "stick", "stick", "branch", "branch", "log", "log", "log" };
+            WoodPiece first = null;
+            for (int k = 0; k < lay.Length; k++)
+            {
+                var d = Quaternion.Euler(0f, 37f * k, 0f) * Vector3.forward * (0.12f + 0.02f * k);
+                var up = Vector3.up * 0.04f * k;
+                var p = W.W.Make(lay[k], 0.12f, c - d + up, c + d + up);
+                W.W.Pieces.Add(p);
+                first ??= p;
+            }
+            Debug.Log($"LOOPC stills: the fire at {c}: {W.W.Light(first, first.Mid, true)}");
+            yield return Seconds(45f);
         }
         static IEnumerator DropsStillsRun()
         {
@@ -85,7 +126,7 @@ namespace GE.Survival.Loop.EditorTools
             Time.captureFramerate = 30;
             var at = yard.Patch;
             var best = Vector3.forward;
-            float open = -1f;
+            float open = -99f;
             for (int a = 0; a < 360; a += 10)
             {
                 var dir = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
@@ -94,11 +135,16 @@ namespace GE.Survival.Loop.EditorTools
                 open = o;
                 best = dir;
             }
-            Debug.Log($"LOOPC stills: seen along {best}, {open * 100f:0} of 100 of the way open");
+            Debug.Log($"LOOPC stills: seen along {best}, score {open:0.00} (1 = open and level all the way)");
             var follow = O.Valley.Camera;
             follow.enabled = false;
+            foreach (bool night in new[] { false, true })
             foreach (int step in new[] { 0, 1, 2 })
             {
+                DsLight(pw, night);
+                // the fog and the falling snow come in by themselves
+                if (step == 0) yield return Seconds(60f);
+                if (night && step == 0) yield return DsFire(at + Vector3.Cross(Vector3.up, best) * 5.5f);
                 HaulRules.Live.dropStep = step;
                 foreach (float m in new[] { 5f, 15f, 30f, 60f })
                 {
@@ -106,9 +152,10 @@ namespace GE.Survival.Loop.EditorTools
                     var eye = DsEye(at, best, m);
                     O.Move.Place(DsEye(at, best, m + 2.5f) - Vector3.up * 1.7f, 0f);
                     yield return Seconds(3f);
-                    DsPicture(Path.Combine(to, $"drops_{m:00}m_step{step}.png"), eye, at + Vector3.up * 0.1f);
+                    DsPicture(Path.Combine(to, $"drops_{(night ? "night" : "day")}_{m:00}m_step{step}.png"), eye, at + Vector3.up * 0.1f);
                     yield return null;
                 }
+                if (night) continue;
                 string frames = Path.Combine(to, $"walk_step{step}");
                 Directory.CreateDirectory(frames);
                 int n = 0;

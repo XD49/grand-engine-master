@@ -95,6 +95,20 @@ namespace GE.Survival.Loop.EditorTools
             yield return Aim(s.At + turn * new Vector3(0f, 0.3f, front ? 0.5f : -0.3f), 1f);
             yield return Frames(4);
         }
+        // every loaded piece keeps its place on the deck (measured on the sledge): a body that still wrote its pose sent the drawn piece far away
+        static void HwOnDeck(LoopHaul h, string what)
+        {
+            int off = 0;
+            float worst = 0f;
+            foreach (var p in h.TheSledge.Load)
+            {
+                var m = p.Mid;
+                float far = Mathf.Max(Mathf.Abs(m.x) - 0.35f, Mathf.Abs(m.z) - 0.95f, 0.2f - m.y, m.y - 1.6f, (p.S[0].At - m).magnitude - p.Len);
+                worst = Mathf.Max(worst, far);
+                if (far > 0f) off++;
+            }
+            Check(off == 0 && h.TheSledge.Load.Count > 0, $"5: {what}: {h.TheSledge.Load.Count} loaded pieces, {off} not on the deck (the worst {worst:0.0} m off)");
+        }
         static WoodPiece HwPut(string kind, float cm, float len, Vector3 at)
         {
             at.y = O.Valley.Ground.SurfaceHeight(at.x, at.z) + 0.2f;
@@ -397,10 +411,13 @@ namespace GE.Survival.Loop.EditorTools
             var load = h.TheSledge.Load;
             Check(load.Count == held.Count && rig.Hands.Count == 0 && load.All(p => !rig.W.Pieces.Contains(p)) && Mathf.Abs(h.LoadKg - heldKg) < 0.01f, $"5: Q held: {load.Count} on the sledge, {h.LoadKg:0.0} kg, {rig.Hands.Count} left in the arms");
             Check(load.All(p => rig.Bodies.Of(p) == null), "5: what lies on the sledge has no physics body");
+            HwOnDeck(h, "from the hands");
             yield return HwAtSledge(h, true);
             yield return GateInput.Tap(Key.F);
             yield return Frames(4);
             Check(h.Roped, "5: F at its front: the rope in his hand");
+            var pack = Object.FindAnyObjectByType<PlaygroundPack>();
+            Check(pack && pack.Note == "", $"5: the playground's own pack says nothing to the F and the Q before it ('{(pack ? pack.Note : "no pack")}')");
             yield return HwWalk($"{heldKg:0} kg on the sledge");
             float pulled = hwSpeed;
             Check(h.Roped && pulled > hands * 1.03f && hwLoad > handsLoad, $"5: the same {heldKg:0} kg: {pulled:0.00} m/s on the sledge, {hands:0.00} m/s in the arms");
@@ -442,6 +459,7 @@ namespace GE.Survival.Loop.EditorTools
                 h.LoadPiece(lump, out _);
             }
             Check(h.LoadKg <= rules.sledgeKg + 0.1f, $"5: never over its limit ({h.LoadKg:0} of {rules.sledgeKg:0} kg)");
+            HwOnDeck(h, "pieces still falling when they were loaded");
             // one off into the hands
             yield return HwAtSledge(h, false);
             int was = load.Count;
@@ -460,6 +478,25 @@ namespace GE.Survival.Loop.EditorTools
             yield return Seconds(2f);
             Check(load.Count == 0 && on.All(p => rig.W.Pieces.Contains(p)) && Mathf.Abs(on.Sum(p => p.Kg) - onKg) < 0.01f && ids.All(i => on.Any(p => p.Id == i)), $"5: F held: all {on.Count} off beside it, the same pieces, {on.Sum(p => p.Kg):0.0} of {onKg:0.0} kg");
             Check(on.All(p => rig.Bodies.Of(p) != null), "5: they have their bodies again");
+
+            // a log dragged up to the sledge and put on it
+            var side = h.TheSledge.At + Quaternion.Euler(0f, h.TheSledge.Yaw, 0f) * new Vector3(1.5f, 0f, -0.7f);
+            var shortStem = HwPut("trunk", 26f, 1.8f, side);
+            yield return Seconds(2f);
+            var shortTip = shortStem.Mid + (shortStem.B - shortStem.Mid) * 0.8f;
+            yield return Walk(shortTip + new Vector3(0f, 0f, -0.9f), 0.3f, 60f);
+            yield return Aim(shortTip);
+            yield return Frames(3);
+            yield return GateInput.Tap(Key.F);
+            yield return Frames(4);
+            bool dragged = rig.Dragged == shortStem;
+            yield return HwAtSledge(h, false);
+            yield return GateInput.Tap(Key.Q);
+            yield return Seconds(0.6f);
+            Check(dragged && load.Contains(shortStem), $"5: a dragged log of {shortStem.Kg:0} kg: Q at the sledge puts it on");
+            HwOnDeck(h, "a dragged log");
+            h.Unload(0);
+            yield return Seconds(1f);
 
             // ===== 6. a dragged stem counts by the same curve =====
             var stem = HwPut("trunk", 26f, 3.2f, hwCamp + new Vector3(3f, 0f, -11f));

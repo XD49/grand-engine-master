@@ -63,6 +63,11 @@ namespace GE.Survival.FireScene
         }
 
         // ---------------- pieces that are data only ----------------
+        /// <summary>Its body goes at once: a body still settling writes the piece's ends once more before the next Sync</summary>
+        public void DropBody(WoodPiece p)
+        {
+            bodies?.Drop(p);
+        }
         /// <summary>Changes when the batch is made anew: slots taken from the old one are void</summary>
         public object DrawKey => draw;
         /// <summary>The batch draws, or there is no picture at all (a run without a graphics card)</summary>

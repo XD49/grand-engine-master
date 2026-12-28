@@ -4,8 +4,8 @@ Branch `survival/haul-weight-1`. Built for the playground. The play world keeps 
 
 ## Weak points first
 
-1. **Nobody has seen it.** Every run was without a graphics card. The stills and the walk clip have their own run ready (`LoopTools.DropsStills`), which has never been run.
-2. **Whether fat alone stops the broken pixels is not known.** The fade, the clumps and the lower contrast are not built: they wait for the stills.
+1. **Fat helps near, not far.** At 30 m a stick is still a hard, jagged dark line: 1 to 2 pixels high today, 2 to 3 at 1.6x, about 4 at 2.2x. The fade or lower contrast is still needed there.
+2. **The ground looks like the sticks.** The dark bare patches in the playground's snow have the size and colour of sticks, so from 15 m on a stick is hard to tell from the ground at every step.
 3. **The body grows with the look.** What he grabs is as thick as what he sees, so a pile of sticks stands higher and takes more room.
 4. **A big bundle of sticks in a fire hardly changes.** It already draws thicker than one stick; it only grows if the fat stick would be thicker than it.
 5. **Seen while testing, older than this work:** with a hand rock close to a stick, F can take the rock although the crosshair is on the stick. The rule compares two near-equal numbers. Not changed.
@@ -24,6 +24,20 @@ Step 1 (x1.6) is my pick and what the playground starts with. Step 2 (x2.2) make
 | `drops.stone_1`, `_2` | 1.15, 1.35 | 29 x 24 cm, 18 high | 33 x 28, 26 high | 39 x 32, 30 high |
 
 All values are stand-ins. Changing `drops.step` in play changes what already lies about.
+
+## What the pictures show
+
+On the PC only: `reports/world/small-drops-look-1/stills/`. In it `compare/` has today, 1.6x and 2.2x side by side, and `walk_side_by_side.mp4` is the walk toward the scatter.
+
+| Distance | Day | Night, by a fire |
+|---|---|---|
+| 5 m | 1.6x clearly fuller. At 2.2x sticks look like short logs and hand rocks like smooth balls | reads at every step |
+| 15 m | sticks hold together from 1.6x on | only what lies near the fire |
+| 30 m | see weak point 1 | dark shapes beside the fire |
+| 60 m | nearly lost in the fog at every step | black |
+
+- "Today, 5 m, day" was the first picture and has thinner fog than the others: compare thickness there, not haze.
+- The first part of the walk goes over bare brown ground outside the yard.
 
 ## What stays the same (checked by the gate, at both steps)
 

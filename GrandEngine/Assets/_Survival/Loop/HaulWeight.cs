@@ -174,6 +174,7 @@ namespace GE.Survival.Loop
                 return false;
             }
             rig.LeaveHands(p);
+            rig.DropBody(p);
             rig.W.Pieces.Remove(p);
             p.Held = false;
             p.Carried = false;
