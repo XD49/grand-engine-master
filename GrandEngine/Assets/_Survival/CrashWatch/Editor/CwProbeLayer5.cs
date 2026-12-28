@@ -85,6 +85,18 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Off($"=== the switch OFF, seed {T.Seed}: the layout {(r.Lay == null && CrashLayout.Current == null ? "not made" : "MADE")}; {st} stamps in the land; the played crash site laid at yaw {r.CrashYaw:0}, {r.FirePoints.Count} fires:{fp}; his hull place ({r.HullBodyAt.x:0.00}, {r.HullBodyAt.z:0.00}) in {r.HullPart}, the hull fire ({r.HullFireAt.x:0.00}, {r.HullFireAt.z:0.00}), the pile ({r.PileAt.x:0.00}, {r.PileAt.z:0.00}); he woke {(r.WokeAtHull ? "in the hull" : "NOT in the hull")}; start {r.StartFace} ===");
                 var c0 = Cam().transform; Shot("1_wake_view_night", c0.position, c0.position + c0.forward * 10f, "the switch OFF: the play camera as it stands when he wakes"); yield return null;
                 var tg = r.HullFireAt + Vector3.up * 1.5f; var cm = StCam(tg, 35f, r.SpawnAt, 1.7f); Shot("2_site_35m_night", cm, tg, "the switch OFF: the played crash site from 35 m"); yield return null;
+                {   // the camp's land-side walk (the one line the rebuild changed in CampRig): the walk as the trunk has it against the walk as it is now, every bearing
+                    var camp = Object.FindAnyObjectByType<GE.Survival.Camp.CampRig>(); var cs = camp ? camp.settings : null; var g = T.Gen; int nb = cs ? Mathf.Max(8, cs.bearings) : 0, differ = 0; string rs = "";
+                    for (int b = 0; b < nb; b++)
+                    {
+                        float a = b * 2f * Mathf.PI / nb; var d = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var o = T.StartSite; var prev = o; float rOld = 0f, rNew = 0f;
+                        for (float m = 2f; m <= cs.landLookM; m += 2f) { var p = o + d * m; float dd = Vector2.Distance(new Vector2(prev.x, prev.z), new Vector2(p.x, p.z)); if (g.WaterLevel(p.x, p.z) > g.Height(p.x, p.z) + 0.05f || (dd > 0.01f && Mathf.Atan2(Mathf.Abs(g.Height(p.x, p.z) - g.Height(prev.x, prev.z)), dd) * Mathf.Rad2Deg > cs.landSteepDeg)) break; rOld = m; prev = p; }
+                        prev = o; for (float m = 2f; m <= cs.landLookM; m += 2f) { var p = o + d * m; float hp = g.BareHeight(p.x, p.z); if (g.WaterLevel(p.x, p.z) > hp + 0.05f || Mathf.Atan2(Mathf.Abs(hp - g.BareHeight(prev.x, prev.z)), 2f) * Mathf.Rad2Deg > cs.landSteepDeg) break; rNew = m; prev = p; }
+                        if (rOld != rNew) differ++; rs += $" {rOld:0}{(rOld != rNew ? $"/{rNew:0}" : "")}";
+                    }
+                    bool walkOk = camp && nb > 0 && differ == 0; ok &= walkOk;
+                    Off($"  the land-side walk, {nb} bearings from the start site ({T.StartSite.x:0.0}, {T.StartSite.z:0.0}): {differ} differ between the trunk's walk and today's; the camp's pick: bearing {(camp ? Mathf.Round(Mathf.Atan2(camp.LandDir.x, camp.LandDir.z) * Mathf.Rad2Deg + 360f) % 360f : -1f):0} deg, {(camp ? camp.LandReachM : -1f):0} m; the runs in m (trunk's, /today's where they differ):{rs}");
+                }
                 Off($"RESULT switch OFF seed {T.Seed}: {(ok ? "PASS" : "FAIL")}"); Done(ok ? 0 : 1); yield break;
             }
             if (T == null || r == null || !r.CrashLaid || L == null) { L5Say("the crash world did not come up, or the land was made without the layout"); Done(2); yield break; }

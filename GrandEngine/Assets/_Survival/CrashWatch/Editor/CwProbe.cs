@@ -21,7 +21,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static partial class CwProbe
     {
         const string ScenePath = "Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity";
-        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, lite, off; static double t0; static bool siteWas = true; static int seed = 1, seedWas = 1; static string outDir, pre; static string tag6 = "";
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, lite, off; static double t0; static bool siteWas = true; static bool keepWas; static int seed = 1, seedWas = 1; static string outDir, pre; static string tag6 = "";
         static float h0; static bool art0; static CrashWatchSettings set;
 
         public static void RunAndQuit()
@@ -40,7 +40,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             CrashWatchRig.GapsOff = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwGapsOff") >= 0; if (CrashWatchRig.GapsOff) Debug.Log("CWPROBE FORCED in this gate: the gap rule is OFF (a reading only, to tell the model's walls from the rule's snow)");
             CrashWatchPatrol.ProbeRifleInHand = !Cw38 && !CwCoreF && !Die41 && !CwHullNoRifle; CrashWatchPatrol.ProbeKeepWalkedOff = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwWalkedOld") >= 0; CrashWatchDeath.ProbeWrongClock = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwWrongClock") >= 0; /* ONE-WORLD-1: FORCED in every gate but cw38: the rifle in his hands at the start, as these gates were written */
             if (Cw30 || CwSwim || CwIce || Cw40 || Cw34 || Cw37 || Cw38 || Cw39 || CwCoreF) { CrashWatchRig.ForceOn = false; CrashWatchPatrol.ProbeOff = false; CrashWatchRig.DayStartHour = 0f; GE.Survival.Loop.EditorTools.SleeperStart.Set(true); } // the walk gate: the director's start line throws the switches, nothing else
-            var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; siteWas = land.startSiteOn; if (Cw23) land.startSiteOn = !OldCamp; // in memory only
+            var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; keepWas = land.keepLandOnRestart; if (System.Array.IndexOf(args, "-cwL5Keep") >= 0) land.keepLandOnRestart = true; /* the kept-land test needs the keeping on, whatever the trunk's default */ siteWas = land.startSiteOn; if (Cw23) land.startSiteOn = !OldCamp; // in memory only
             EditorSceneManager.OpenScene(ScenePath);
             CrashWatchRig.ForceRebuild = (CwL5 && !CwL5Off) || System.Array.IndexOf(args, "-cwRebuild") >= 0; // CRASH-REBUILD-1: the one switch, on for the layer 5 stills or by -cwRebuild; off for every other gate
             if (CwL5 && CwL5Side) { CrashLayout.R.TypeSlideOdds = 0f; CrashLayout.R.TypeBrokenOdds = 0f; CrashLayout.R.TypeTumbledOdds = 1f; CrashLayout.R.SideLyingOdds = 1f; }
@@ -50,7 +50,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static void Done(int code)
         {
-            running = false; EditorApplication.update -= Step; CrashWatchRig.ForceRebuild = false; LoopSceneTools.Land().seed = seedWas; LoopSceneTools.Land().startSiteOn = siteWas; if (set) { set.searchOn = true; set.heightM = h0; set.artSeat = art0; if (pw0 >= 0f) { set.patrolAfterWakeS = pw0; set.patrolAfterAxeS = pa0; pw0 = pa0 = -1f; } }
+            running = false; EditorApplication.update -= Step; CrashWatchRig.ForceRebuild = false; LoopSceneTools.Land().seed = seedWas; LoopSceneTools.Land().keepLandOnRestart = keepWas; LoopSceneTools.Land().startSiteOn = siteWas; if (set) { set.searchOn = true; set.heightM = h0; set.artSeat = art0; if (pw0 >= 0f) { set.patrolAfterWakeS = pw0; set.patrolAfterAxeS = pa0; pw0 = pa0 = -1f; } }
             CrashWatchRig.GapsOff = false; CrashWatchRig.ProbeNoHullSpot = false;
             CrashWatchPatrol.ProbeRifleInHand = false; CrashWatchPatrol.ProbeKeepWalkedOff = false; CrashWatchDeath.ProbeWrongClock = false; if (Cw30 || CwSwim || CwIce || Cw40 || Cw34 || Cw37 || Cw38 || Cw39 || CwCoreF) GE.Survival.Loop.EditorTools.SleeperStart.Set(false); CrashWatchRig.ForceOn = false; GE.Survival.WatchGaze.GazeRig.ForceOn = false; GE.Survival.WatchBeam.WatchBeamRig.ForceOn = false; CrashWatchRig.ShowOverride = -1f; CrashWatchPatrol.ProbeOff = false; CrashWatchPatrol.ProbeHold = false; CrashWatchRig.ProbeKeepBank = false; CrashWatchPatrol.RocksBlock = true; if (Cw31 || Cw32 || Cw36) CrashWatchRig.PlayOn = false; CrashWatchRig.ProbeClearAir = false; CrashWatchRig.HideBeam = false; CrashWatchRig.HideGlow = false; CrashWatchRig.HideBody = false; GE.Survival.Camp.DayFog.ForceLift = -1f;
             Debug.Log($"CWPROBE seed {seed} done, exit {code}"); EditorApplication.Exit(code);

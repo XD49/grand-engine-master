@@ -26,7 +26,7 @@ namespace GE.Survival.Terrain.Tests
         // the game's own land today: one patch (streamWindow off)
         [Test] public void APatchFromTheCopyIsTheSame()
         {
-            var s = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); Assert.IsFalse(s.streamWindow); Assert.IsTrue(s.keepLandOnRestart);
+            var s = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); Assert.IsFalse(s.streamWindow); /* the switch itself is the Lead's to turn (OFF in the trunk for now): not asserted here */
             var gen = new TerrainGen(1, s.shape) { BornSnowM = s.bornSnowM, BornPackedM = s.bornPackedM }; var a = gen.Fill(Vector2.zero, s.patchSize, s.cellSize); var c = LandKeep.GroundCopy.Of(a);
             for (int round = 0; round < 2; round++) { var b = c.Into(new GroundData(c.Origin, c.N, c.N, c.Cell)); Same(a, b); b.AddSnow(100, 100, -1f); b.PackSnow(140, 90, 0.1f, 0.4f); }
         }
