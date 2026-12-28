@@ -12,3 +12,5 @@ For the week from 27 Dec: only work that gets the combined world played runs. Ar
 **Why:** the home account's weekly tokens are nearly spent. This overrides [[no-one-waits-on-lead]] (refill idle sessions) and [[never-idle-overnight]] for the paused departments until he restarts them or the week resets.
 
 **How to apply:** do not refill idle non-coder sessions; keep Checker pages short and only on play-branch work; the Lead answers briefly and reads fewer pages. Offloading heavy work to the office PC's work account is his idea ("maybe"), in line with [[office-pc-work-account]] and [[one-combiner-mechanics-elsewhere]]; which work moves is not decided.
+
+**28 Dec (director):** "Art can do work if it is necessary just dont do work because it free". Rule for the pause: a paused department may get a job when the play build needs it; never a job to fill idle time. First use: ART-HAULER-PIECES-1.
