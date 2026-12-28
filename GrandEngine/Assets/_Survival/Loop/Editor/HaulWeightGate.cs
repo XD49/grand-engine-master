@@ -131,6 +131,113 @@ namespace GE.Survival.Loop.EditorTools
             yield return Seconds(2f);
         }
 
+        // ===== 1c. SMALL-DROPS-LOOK-1 and the two rock sizes =====
+        static (float kg, float len, float drawn, float body, float high) HwLook(WoodPiece p)
+        {
+            float high = p.Mid.y - O.Valley.Ground.SurfaceHeight(p.Mid.x, p.Mid.z);
+            return (p.Kg, p.Len, WoodFireRig.VisR(p) * 200f, W.GrabCm(p), high);
+        }
+        // a burning stick with a cold one resting on it: when the cold one catches, by the fire's own steps
+        static float HwCatch(LoopHaul h)
+        {
+            var w = new WoodFire(W.W.Set);
+            var a = w.Make("stick", 0f, Vector3.zero, Vector3.right * 0.7f);
+            var b = w.Make("stick", 0f, Vector3.zero, Vector3.right * 0.7f);
+            float r = WoodFireRig.VisR(a) + WoodFireRig.VisR(b);
+            b.A += Vector3.up * r;
+            b.B += Vector3.up * r;
+            b.Layout();
+            w.Pieces.Add(a);
+            w.Pieces.Add(b);
+            for (int i = 0; i < a.S.Length; i++)
+            {
+                a.S[i].S = SegState.Burning;
+                a.S[i].Heat = 1f;
+            }
+            for (int i = 1; i <= 6000; i++)
+            {
+                w.Step(0.1f, Vector2.zero, 0f);
+                if (b.AnyHot) return i * 0.1f;
+            }
+            return -1f;
+        }
+        static IEnumerator HwDrops(LoopHaul h, HaulYard yard, Vector3 bench)
+        {
+            var rules = HaulRules.Live;
+            var stones = Object.FindAnyObjectByType<GE.Survival.Items.ItemsRig>();
+            var stick = W.W.Pieces.First(p => p.Kind == "stick" && Flat(p.Mid - yard.Patch).magnitude < 9f);
+            var twig = W.W.Pieces.First(p => p.Kind == "twig" && Flat(p.Mid - yard.Patch).magnitude < 9f);
+            var stone = stones.ByHand.First(t => t && t.Id == "cobble" && Flat(t.transform.position - yard.Patch).magnitude < 9f);
+            Check(h.DropStep == 1, $"1c: the yard starts with step {h.DropStep}");
+            var s = new (float kg, float len, float drawn, float body, float high)[3];
+            var k = new (float kg, float len, float drawn, float body, float high)[3];
+            var stoneAt = new Vector3[3];
+            var caught = new float[3];
+            foreach (int step in new[] { 0, 1, 2 })
+            {
+                rules.dropStep = step;
+                yield return Seconds(3f);
+                s[step] = HwLook(stick);
+                k[step] = HwLook(twig);
+                stoneAt[step] = stone.transform.localScale;
+                caught[step] = HwCatch(h);
+                Debug.Log($"LOOPC step {step}: stick {s[step].drawn:0.0} cm drawn, {s[step].body:0.0} grabbed, {s[step].high * 100f:0.0} over the snow, {s[step].kg:0.000} kg, {s[step].len:0.00} m; kindling {k[step].drawn:0.0} cm, {k[step].body:0.0}, {k[step].high * 100f:0.0}, {k[step].kg:0.000} kg; stone x{stoneAt[step]}; a stick on a burning one catches after {caught[step]:0.0} s");
+            }
+            for (int i = 1; i < 3; i++)
+            {
+                float f = i == 1 ? rules.stick1 : rules.stick2;
+                Check(Mathf.Abs(s[i].drawn / s[0].drawn - f) < 0.02f && Mathf.Abs(k[i].drawn / k[0].drawn - f) < 0.02f && stoneAt[i].x > stoneAt[0].x && stoneAt[i].y > stoneAt[i].x, $"1c: step {i}: sticks and kindling are drawn x{f:0.0} as thick, stones bigger and rounder");
+                Check(Mathf.Abs(s[i].body - s[i].drawn) < 0.4f && Mathf.Abs(k[i].body - k[i].drawn) < 0.4f, $"1c: step {i}: what he grabs is as thick as what he sees");
+                Check(s[i].kg == s[0].kg && s[i].len == s[0].len && k[i].kg == k[0].kg && k[i].len == k[0].len, $"1c: step {i}: the same kg and length");
+                Check(s[i].high > s[0].high, $"1c: step {i}: it lies on the snow, not sunk in it");
+                Check(caught[0] > 0f && Mathf.Abs(caught[i] - caught[0]) < 0.11f, $"1c: step {i}: a stick on a burning one catches after {caught[i]:0.0} s, at step 0 after {caught[0]:0.0} s");
+            }
+            // picked up as before: what F would take in the crowded patch at step 0 and at step 2, from the same spot
+            yield return Walk(stick.Mid + new Vector3(0f, 0f, -1.4f), 0.2f, 90f);
+            var noted = new string[3];
+            foreach (int step in new[] { 0, 2 })
+            {
+                rules.dropStep = step;
+                yield return Seconds(2f);
+                yield return Aim(stick.Mid, 0.8f);
+                yield return Frames(6);
+                var thing = I.ItemAimed(out _);
+                noted[step] = $"wood {(W.Aimed != null ? W.Aimed.Id : -1)}, stone {(thing ? thing.transform.position.ToString("0.0") : "none")}";
+                Debug.Log($"LOOPC step {step}: the crosshair on stick {stick.Id}: {noted[step]}; {I.AimNote()}");
+            }
+            Check(noted[0] == noted[2], $"1c: the same things are under the crosshair thin and fat ({noted[0]} / {noted[2]})");
+            // and a stick with nothing else round it goes into the pack
+            var free = yard.Patch + new Vector3(0f, 0f, -11f);
+            free.y = O.Valley.Ground.SurfaceHeight(free.x, free.z);
+            var lone = W.W.Make("stick", 0.12f, free - Vector3.right * 0.35f, free + Vector3.right * 0.35f);
+            W.W.Pieces.Add(lone);
+            W.PlaceAt(lone, free, Vector3.right);
+            yield return Walk(free + new Vector3(0f, 0f, -1.4f), 0.2f, 90f);
+            int had = I.Inv.CountOf("stick");
+            yield return Aim(lone.Mid, 0.8f);
+            yield return Frames(4);
+            Debug.Log($"LOOPC the lone stick {lone.Id}: {I.AimNote()}");
+            yield return GateInput.Tap(Key.F);
+            yield return Frames(6);
+            Check(I.Inv.CountOf("stick") == had + 1, $"1c: F takes a fat stick into the pack ({had} -> {I.Inv.CountOf("stick")})");
+            rules.dropStep = 1f;
+            yield return Seconds(1f);
+
+            // the hand rock: counted, and rock by its kg
+            var at = bench + new Vector3(0f, 0f, -8f);
+            HaulStock.PutItem("cobble", 4, at);
+            yield return null;
+            float one = HaulStock.HandRockKg;
+            Check(HaulStock.CountNear("cobble", at, 3f) == 4 && Mathf.Abs(HaulStock.KgNear("rock", at, 3f) - 4f * one) < 0.01f, $"1c: four hand rocks: 4 counted, {HaulStock.KgNear("rock", at, 3f):0.0} kg of rock");
+            HaulStock.Put("rock", 20f, at + Vector3.right);
+            yield return null;
+            float took = HaulStock.TakeKg("rock", 20f + one, at, 3f);
+            Check(Mathf.Abs(took - 20f - one) < 0.02f && HaulStock.CountNear("cobble", at, 3f) == 3, $"1c: {20f + one:0.0} kg of rock asked: the big one and one hand rock taken ({took:0.0} kg), {HaulStock.CountNear("cobble", at, 3f)} hand rocks left");
+            Check(HaulStock.TakeCount("cobble", 1, at, 3f) == 1 && HaulStock.CountNear("cobble", at, 3f) == 2, "1c: one hand rock taken by number, as the axe asks");
+            float big = Mathf.PI * Mathf.Pow(yard.Rock.PieceCm / 200f, 2f) * yard.Rock.PieceLenM * W.W.DensityOf("rock");
+            Check(big > rules.handsKg * 0.5f && big < rules.handsKg, $"1c: a river rock is about {big:0} kg: one fills the arms ({rules.handsKg:0} kg)");
+        }
+
         static IEnumerator HaulWeightRun()
         {
             float t = Time.time;
@@ -174,7 +281,7 @@ namespace GE.Survival.Loop.EditorTools
             var world = new HaulRules { byWeight = true };
             int rows = world.Read(file);
             Check(h.On && rig.OneRule, "1: the weight rule is on in the playground");
-            Check(rows == HaulRules.Rows.Length && !world.byWeight && world.parkM == 0f, $"1: the play world's sheet has {rows} haul rows of {HaulRules.Rows.Length}, by weight {world.byWeight}, parking {world.parkM:0} m");
+            Check(rows == HaulRules.Rows.Length && !world.byWeight && world.parkM == 0f && world.dropStep == 0f, $"1: the play world's sheet has {rows} haul rows of {HaulRules.Rows.Length}, by weight {world.byWeight}, parking {world.parkM:0} m");
             Check(!new HaulRules().byWeight, "1: off is also the code's own default");
             var curve = move.Settings.windLoad.load;
             Check(curve.Length == 5 && curve[4].x == 200f, $"1: the load curve goes on to {curve[curve.Length - 1].x:0} kg (x{curve[curve.Length - 1].y:0.00})");
@@ -217,6 +324,8 @@ namespace GE.Survival.Loop.EditorTools
             yield return Frames(6);
             Check(I.Inv.CountOf("clothes") == coats + 1 && HaulStock.CountNear("clothes", bench, 5f) == 0, "1b: F picks the coat up like any loot");
 
+            yield return HwDrops(h, yard, bench);
+
             // ===== 2. weight from size =====
             var thinKg = 0f;
             var thickKg = 0f;
@@ -242,7 +351,7 @@ namespace GE.Survival.Loop.EditorTools
             yield return HwBreak(yard.Ore, 8);
             var ore = rig.W.Pieces.Where(p => p.Kind == "ore").ToList();
             var rock = rig.W.Pieces.Where(p => p.Kind == "rock").ToList();
-            Check(ore.Count == 2 && rock.Count > 0 && ore.Average(p => p.Kg) > rock.Average(p => p.Kg) * 1.2f, $"3: ore {ore.Count} pieces of {(ore.Count > 0 ? ore.Average(p => p.Kg) : 0f):0.0} kg, rock pieces of {(rock.Count > 0 ? rock.Average(p => p.Kg) : 0f):0.0} kg");
+            Check(ore.Count == 2 && rock.Count > 0 && ore.Average(p => p.Kg / (p.R * p.R * p.Len)) > rock.Average(p => p.Kg / (p.R * p.R * p.Len)) * 1.2f, $"3: ore {ore.Count} pieces of {(ore.Count > 0 ? ore.Average(p => p.Kg) : 0f):0.0} kg, rock pieces of {(rock.Count > 0 ? rock.Average(p => p.Kg) : 0f):0.0} kg");
             Check(rock.All(p => !p.AnyHot) && rock.Count > 0 && !rig.CanTake(null, out _) && !I.OneHand(rock[0], out _), "3: a rock never goes in the pack");
             if (rock.Count < 3)
             {
@@ -266,11 +375,11 @@ namespace GE.Survival.Loop.EditorTools
             yield return Seconds(1f);
             var held = rig.Hands.ToList();
             float heldKg = held.Sum(p => p.Kg);
-            Check(held.Count >= 2 && held.All(p => p.Kind == "rock") && heldKg <= rules.handsKg, $"4: F held at a rock: {held.Count} rocks in the arms, {heldKg:0.0} kg (the arms hold {rules.handsKg:0})");
+            Check(held.Count >= 1 && held.All(p => p.Kind == "rock") && heldKg <= rules.handsKg, $"4: F held at a rock: {held.Count} rocks in the arms, {heldKg:0.0} kg (the arms hold {rules.handsKg:0})");
             string words = h.LoadWords(out _, out bool carriedWords);
             yield return Seconds(0.4f);
             words = h.LoadWords(out _, out carriedWords);
-            Check(words == $"{held.Count} rocks · {HaulRules.Kg(heldKg)}" && carriedWords, $"4: the readout: '{words}'");
+            Check(words == $"{held.Count} rock{(held.Count > 1 ? "s" : "")} · {HaulRules.Kg(heldKg)}" && carriedWords, $"4: the readout: '{words}'");
             yield return HwWalk($"{heldKg:0} kg of rock in the arms");
             float hands = hwSpeed;
             float handsLoad = hwLoad;

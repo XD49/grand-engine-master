@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GE.Survival.Fire;
 using UnityEngine;
 
@@ -75,6 +76,31 @@ namespace GE.Survival.FireScene
         public void DrawNow()
         {
             if (Instanced) draw.End();
+        }
+
+        /// <summary>Pieces whose drawn thickness was changed: each lies again where it lay, with a body of the new size, the lowest first.
+        /// What he holds, what is built and what burns is left as it is</summary>
+        public void RestAgain(System.Predicate<WoodPiece> which)
+        {
+            var again = new List<WoodPiece>();
+            foreach (var p in W.Pieces)
+                if (which(p) && !p.Held && !p.Carried && !p.Fixed && !p.AnyHot && !p.AllAsh && p != Dragged) again.Add(p);
+            again.Sort((a, b) => a.Mid.y.CompareTo(b.Mid.y));
+            foreach (var p in again)
+            {
+                if (twin.TryGetValue(p, out var t))
+                {
+                    Hold.Remove(t);
+                    twin.Remove(p);
+                }
+                PlaceAt(p, p.Mid, p.B - p.A);
+            }
+        }
+
+        /// <summary>How thick the body is that his hands take hold of, cm (0: it has none)</summary>
+        public float GrabCm(WoodPiece p)
+        {
+            return twin.TryGetValue(p, out var t) ? t.RadiusM * 200f : 0f;
         }
 
         /// <summary>One piece drawn as it lies between its ends, moved by m (cold pieces: no glow)</summary>
