@@ -100,7 +100,9 @@ namespace GE.Survival.Loop
             if (!On) return;
             On = false;
             toHand.Clear();
-            WakeAll();
+            // the scene itself is closing: nothing can be laid down in it any more
+            bool closing = !gameObject.scene.isLoaded;
+            if (!closing) WakeAll();
             HooksOff();
             if (ArmfulSettings.StoneCost == StoneCost) ArmfulSettings.StoneCost = null;
             if (curveOn && curveWas != null) curveOn.windLoad.load = curveWas;
@@ -110,7 +112,7 @@ namespace GE.Survival.Loop
             rig.OneRule = false;
             rig.W.WoodKgM3 = 500f;
             if (one == null || one.Valley == null || !one.Valley.Player) return;
-            if (TheSledge != null) for (int i = 0; TheSledge.Load.Count > 0; i++) Unload(i);
+            if (TheSledge != null && !closing) for (int i = 0; TheSledge.Load.Count > 0; i++) Unload(i);
             one.Valley.Player.SetLoad(dragKey, 0f);
             one.Valley.Player.SetLoad(packKey, 0f);
             Debug.Log("HAUL by weight: off");

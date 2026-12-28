@@ -7,7 +7,7 @@ The step A page (what existed before) is at the bottom.
 
 1. **Nobody has seen it.** Every run was without a window, so no picture exists yet. The look of the rock, the ore, the metal and the loaded sledge is unchecked.
 2. **The feel is unjudged.** All shares, limits and the two far points of the curve are my stand-ins.
-3. **The slope and deep snow shares are not proven by a gate.** They are in the code (they come from his existing ground rules); the gate walks only on flat ground.
+3. **Slope and loose snow are proven for the sledge only**, on the playground's own ramps (table below). Dragging uses the same rule but was not walked on a slope.
 4. **Far piles as data work in the playground only** (`haul.park_m` 32 there, 0 in the sheet). A parked pile neither dries nor gets wet, and the crash world's wood refill counts pieces, so it must learn about parked ones first.
 5. **The rule on or off in the middle of a play is proven, a save is not.** Nothing here is kept in the world save.
 6. **The switch off is proven by the crash night and the old playground gate, not by every old gate.**
@@ -34,6 +34,23 @@ To feel the old rules in the same place: start Unity with the environment variab
 | What crafting asks | kg and counts near a point, take, put (contract with Coder 5) | `Loop/HaulStock.cs` |
 
 No new key. The one change of a key's meaning, with the switch on only: at the sledge F takes and Q sets down, as everywhere else; before, F did both.
+
+## The ground's part, measured
+
+The same sledge with 101 kg on it, 116 kg with its own weight. Speeds have the snow's and the wind's own slowing taken out.
+
+| Ground | Counts on him | Load share | Speed | Without a load |
+|---|---|---|---|---|
+| Flat, packed | 11.6 kg | x0.89 | 1.94 m/s | 2.18 m/s |
+| 10 degrees up | 31.6 kg | x0.64 | 1.04 m/s | not measured |
+| 20 degrees up (from the foot, so partly flat) | 44.2 kg | x0.53 | 0.63 m/s | 1.19 m/s |
+| 10 degrees down | 11.6 kg | x0.89 | 2.23 m/s | not measured |
+| Flat, 29 cm of loose snow under the sledge | 22.4 kg | x0.75 | 1.77 m/s | not measured |
+
+- The gate works the kg out again from the land under the sledge; it matches the game within 0.1 kg on every line.
+- Downhill the load never pushes him.
+- On 20 degrees a loaded sledge that nobody holds slides off by itself (an older rule). He must take the rope before the slope.
+- Found and mended here: leaving the scene with a loaded sledge gave an error, because the load was laid down in a scene that was closing.
 
 ## Numbers (all stand-ins unless said)
 
@@ -75,10 +92,10 @@ All without a window. The input system was pumped by the gate, the cursor counte
 
 ## Next
 
-1. Two rock sizes: a hand rock in the forest, a big rock in the river that only the sledge or two hands move (Lead, 29 Dec).
-2. Proof for the slope and deep snow.
+1. Two rock sizes: built, see `../small-drops-look-1/README.md`. The river has no big rocks yet.
+2. Proof for the slope and deep snow: done for the sledge (`LoopTools.HaulGroundGate`).
 3. The four stills, when a window is allowed.
-4. SMALL-DROPS-LOOK-1: fatter sticks and kindling first.
+4. SMALL-DROPS-LOOK-1: fat pieces built, stills missing.
 
 ---
 
@@ -147,3 +164,5 @@ The curve keeps his three points and goes on: 100 kg = 0.3, 200 kg = 0.15.
 
 - **Should the pack slow him?** My pick: yes, at a quarter of its weight. Today it never does below 500 kg.
 - **Sticks from a log.** He said sticks are counted, with no weight in recipes. My pick: leave the lost weight as it is.
+
+The logs in `runs/` are on the PC only, not in git (rule of 29 Dec).

@@ -52,3 +52,5 @@ A recipe that asks for kg of rock takes big pieces as before and makes up the re
 
 - `runs/gate_hwg14.txt`: the haul gate with the new part 1c, PASSED. It failed twice before: once on my own check of ore against rock, twice on the F press in the crowded patch (weak point 5).
 - Crash night, seed 1, on this code with the switch off: PASS, and the fat look never ran in it. The slider in the playground was added after that run; the haul gate was run again with it.
+
+The logs in `runs/` are on the PC only, not in git (rule of 29 Dec).
