@@ -1,0 +1,16 @@
+---
+name: lfs-storage-full
+description: 29 Dec: GitHub LFS storage hit 100% of 10 GB; measured 13.1 GB of big files, 7.9 GB stills under reports, 4.8 GB raw ArtSource, only 0.2 GB needed by the game; no new LFS files in commits until decided
+metadata:
+  type: project
+---
+
+29 Dec 2026: the director got GitHub's alert, 10.01 of 10 GB Git LFS storage used this cycle for the account (resets 1 Jan 2027); beyond it he is billed unless a $0 budget blocks LFS. He asked about Google Drive for big files and how much a clean-up gives back.
+
+Lead's measurement (all history, unique objects): 13.12 GB in 23,458 files. reports (stills, proofs) 7.90 GB; ArtSource (raw art) 4.82 GB; GrandEngine (what the game needs) 0.21 GB, of which the play build uses 0.18 GB; boards 0.2 GB. By type: png 11.0 GB. So about 98% of the store is not needed to run the game.
+
+Standing order since then: no new LFS file (png, jpg, fbx, blend, wav...) in commits; stills stay on disk, paths are sent. Coders 3, 4, 5, 6, the office and the laptop were told.
+
+**Why:** every proof still was committed and all png go through LFS.
+
+**How to apply:** game files stay in LFS (his one-line fetch depends on it); stills, proofs and raw art belong outside git (Google Drive was his idea). Not verified: GitHub may keep counting old objects after they leave the branches; getting space back may need the repository recreated. Budget and clean-up are his decisions, not made yet. Related: [[no-videos-in-commits]], [[laptop-travels-play-only]].
