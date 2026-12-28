@@ -1,4 +1,7 @@
 # OWN-MAP-1: one owner per code folder, and the ten worst tangles
+
+**RULED 29 Dec 2026 by the home Lead (msgs/20261228-191747):** owners as below, but Swarm, Siege and the sheet reader stay with the office only until about 7 January; then Swarm goes to Coder 4 and the reader to a home coder. All three contracts: yes. The working list is `GrandEngine/Assets/_Survival/OWNERS.md`.
+
 Trunk read: `origin/survival/sleeper-1` at 3ef998a2c, 2026-12-29. Read only. Nothing was compiled as a game or run.
 Paths are under `GrandEngine/Assets/_Survival/` unless said. Owners and contracts are proposals.
 
