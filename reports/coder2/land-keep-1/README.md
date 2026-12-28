@@ -25,7 +25,7 @@ Three restarts in a row. Before each: he walks, digs a 90 cm hole, fells a tree 
 - **The hole, his trail, the felled tree and its fire: gone** after all three. Trees 18 of 18, wood 295 of 295, the clock back at 1260.
 - **3 s after the picture comes back** the live snow differs from the first start's at about 75,400 points, by up to 5.7 cm at a point. It does the same with the switch off (up to 7.6 cm), so it is not the keeping.
 - 0 exceptions, 0 SHEET REFUSED. Terrain tests 27 of 27.
-- AFTER_MERGE_LINE
+- Run again with b69caeab6 merged in: all checks pass, black screen 25.4, 24.8 and 24.7 s, land kept three times (`facts/kept_merged.txt`). The switch-off run and the stills are from before that merge.
 
 ## What is kept
 The valley map, the base ground, the water sheets' meshes, the far land's vertices. Taken right after the land is made, before anything in the game can touch it, and copied into a new ground at the restart, never shared. Another seed, shape or setting, or a missing part: made as before. The keys that make the land again by hand (End, F6, Home) also make it as before.
