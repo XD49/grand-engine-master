@@ -23,3 +23,5 @@ metadata:
 - LOOT: keeps the 25 Dec grade colours (white, blue, gold, orange-red); no single loot colour.
 - MACHINES: ICE BLUE ONLY for their glowing energy (ring, eye, core). No other glow colour on a machine.
 - Not decided: ore colour (Lead stand-in = the mineral's own colour); rare-blue loot vs ice-blue ring untested.
+
+**28 Dec night (director, on the painted hulls):** "Stronger hall mark abit.. I think we change colour to yellow on the dark grey metal..instead.. so it pop more than red." -> hull marks become YELLOW on dark grey steel, a bit stronger; red unit marks dropped (Lead's reading: both kinds of mark stay as shapes, both yellow). Supersedes "unit marks too" in red.
