@@ -1852,8 +1852,11 @@ namespace GE.Survival.CrashWatch
             }
             string counts = $"{tried} spots tried 2 to 4 m from his place: {ok} fit; refused: not on his floor {noFloor}, near the hull fire, the pile, the axe or a site fire {nearThing}, on his way out {onWay}, no room for it {noRoom}, no standing room in front {noFront}, a wall between it and him {unseen}";
             if (best > 1e8f) { BenchSpotNote = "NO bench spot found. " + counts; Debug.LogWarning("CW bench spot: " + BenchSpotNote); return; }
+            // the Lead 12-28 (Coder 5's find: 14 cm under the floor he sees on seed 1): the spot's height is the floor he STANDS on there: the higher of the solid floor and the fine ground (the old read started from the coarse land). A drawn face over it is only named in the note
+            float ySolid = at.y, yFine = G(at.x, at.z), yBase = Mathf.Max(ySolid, yFine), yDrawn = ModelTop(at.x, at.z, yBase + 0.6f, true); at.y = yBase;
+            string hNote = $"; its height is the floor he stands on: {(at.y - ySolid) * 100f:0} cm over the old read (the fine ground lies {(yFine - ySolid) * 100f:0} cm over it; {(yDrawn > -1e8f ? $"a drawn face of the model lies {(yDrawn - at.y) * 100f:0} cm over the spot" : "no drawn face over it")}), {(at.y - body.y) * 100f:0} cm against his own feet";
             var to = Flat(body - at); BenchSpotAt = at; BenchSpotYaw = Mathf.Repeat(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 360f); BenchSpotSet = true; benchLaid[LayKey] = (at, BenchSpotYaw);
-            BenchSpotNote = $"reserved at ({at.x:0.0}, {at.z:0.0}), {Flat(at - body).magnitude:0.0} m from his place, {Flat(at - fAt).magnitude:0.0} m from the hull fire, {Flat(at - PileAt).magnitude:0.0} m from the pile, {WayD(at):0.0} m off his way out, {(roofed ? "under the hull's roof" : "under open sky (no roofed spot had room)")}, facing him ({BenchSpotYaw:0} degrees){(AxeLaid ? $", {Flat(at - AxeAt).magnitude:0.0} m from the axe" : ", the axe not laid yet")}. {counts}";
+            BenchSpotNote = $"reserved at ({at.x:0.0}, {at.z:0.0}), {Flat(at - body).magnitude:0.0} m from his place, {Flat(at - fAt).magnitude:0.0} m from the hull fire, {Flat(at - PileAt).magnitude:0.0} m from the pile, {WayD(at):0.0} m off his way out, {(roofed ? "under the hull's roof" : "under open sky (no roofed spot had room)")}, facing him ({BenchSpotYaw:0} degrees){(AxeLaid ? $", {Flat(at - AxeAt).magnitude:0.0} m from the axe" : ", the axe not laid yet")}{hNote}. {counts}";
             Debug.Log("CW bench spot: " + BenchSpotNote);
         }
         IEnumerator LayHullNight()

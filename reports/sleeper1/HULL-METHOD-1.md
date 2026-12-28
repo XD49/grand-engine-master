@@ -36,14 +36,27 @@ Taken from the layout you played and locked (seed 1).
 | Trees for wood | 12 dead trees 8 to 40 m from his place; 3 within 15 m; nearest 12 m | Same sheet rows (zone.start.trees_*); no change |
 | Lying sticks and logs | 8, at 4 to 15 m | Same sheet rows (zone.start.lying_*); no change |
 | Places to search | 8 within 40 m (24 to 37 m), each beside a wreck part, under open sky | 6 to 10 within 40 m, none nearer than 20 m, each beside a piece |
-| Walk-in hulls | 3 (mid 15.7 m, nose 11.1 m, tail 11.4 m long) | 3, Art's new pieces: nose 16.0 m, mid 20.3 m (15.0 m wide with its wing), tail 14.2 m |
-| Step into a hull | Old model: floor up to 65 cm over the ground in places | 30 cm or less at every way in (the body steps 30 cm). The start check tests each way in, on every seed |
+| Walk-in hulls | 3 (mid 15.7 m, nose 11.1 m, tail 11.4 m long) | 3, Art's new pieces. Whole piece / hull / floor to walk on: nose 16.1 / 13.8 / 11.3 m, mid 22.0 / 19.4 / 18.2 m (15.0 m wide with its wing), tail 15.6 / 14.2 / 9.7 m |
+| Step into a hull | Old model: floor up to 65 cm over the ground in places | 30 cm or less at every way in (the body steps 30 cm). The start check tests each way in, on every seed. Art's corrected pieces have a bent floor plate at each way in; see the test below the table |
 | Patrol route | 4 points, 30 to 40 m from his place | Same sheet rows (patrol.route_*); each point on open ground |
 | Where machines appear | 61 to 80 m from him, out of his sight (sheet: 60 to 120 m) | Same rule; no change |
 | The wake hull's opening | Open over 185 degrees from his place, 9.7 m across at 3 m. Machines get in, but over ground their map calls closed | Every fire and the hull's opening reachable ON their map by a lane 3 m wide or more (their map has 1 m cells, so a lane is 1, 3 or 5 m) |
 | Narrowest lane on their map, from 70 m out (measured 28 Dec) | To each fire: 3 m (F3, F4, F5, F6), 5 m (F7), 19 m and 23 m or more (F10, F9). To the hull's opening: 3 m. To his place and to the hull fire: 1 m, one cell. F8 is outside the measured box | Seeds 2 and 3 read the same, but seed 2's opening has only a 1 m lane: it would fail the rule |
 
 The start check would print one line per seed and refuse a layout that is out of range.
+
+**Art's corrected hulls, tried in a test scene (28 Dec, main 594c98867).** My own test: the body's size and its 30 cm step, on a flat floor, not the walker in Play.
+
+| Hull | Flat, sunk 10 / 25 / deepest | Tilted to Art's limit, 8 sides down, 3 depths | Floor reached, least case | Lane on the machines' map |
+|---|---|---|---|---|
+| Nose | entered at all three | entered 24 of 24 | 35 of 36 m2 | 3 m to his standing point; 5 to 7 m into the hull |
+| Mid (deepest 35 cm) | entered at all three | entered 24 of 24 | 78 of 86 m2 | 3 m to his standing point; 5 m into the hull |
+| Tail | entered at all three | entered 24 of 24 | 39 of 43 m2 | 3 m at one turn, **1 m at another** |
+
+- The plates slope 26 degrees flat. The body's limit is 45.
+- At full tilt the highest step he needed onto a piece was 27 to 30 cm. My test lets him use the whole 30 cm, so it does not prove Art's 5 cm of spare.
+- At full tilt he also walked some face of 44 to 45 degrees. I cannot say which face from this test; it is not a plate.
+- **The tail still has only a 1 m lane at some turns.** Its roofed cave lies behind the narrow part. The layout must turn the tail's open front to the machines, as Art says, and the start check must measure it.
 
 ## A3. The wind rule for fire places
 
@@ -179,8 +192,10 @@ Still wrong, and known:
 | 3 | 3.0 m, under the roof | 1.8 m | 3.0 m | 2.1 m | 3 |
 
 - The spot is found on all three seeds, but with little to spare: one to three places fit. Most are refused because the old hull's floor is not level with his.
-- Read it with `CrashWatchRig.BenchSpot(out at, out yawDeg)`; the bench faces him. When it is built, `CrashWatchRig.BenchStands(its solid)` makes it a wall to machines and bites and its top a floor for wood. **That call is written but has never run**: no bench exists yet to test it with.
-- The bench stands 1.8 to 2.7 m from the hull fire. Whether that is too near the flame for a wooden-looking bench is yours and Art's to say.
+- Read it with `CrashWatchRig.BenchSpot(out at, out yawDeg)`; the bench faces him. When it is built, `CrashWatchRig.BenchStands(its solid)` makes it a wall to machines and bites and its top a floor for wood. 
+- The spot's height is the floor he stands on (since 28 Dec; it was 14 cm too low on seed 1). On seed 1 that is 57 cm above his own feet: the old hull's floor is that uneven.
+- `BenchStands` has now run once, in Coder 5's build: 58 floor spots. **Known and left:** wood laid by the fire's own lay does not see the bench top and is pushed out by the bench's solid. That lay is Coder 2's and wood behaviour is locked.
+- The bench stands 1.8 to 2.7 m from the hull fire (accepted for the first slice). Whether that is too near the flame for a wooden-looking bench is yours and Art's to say.
 
 No bench is laid at the start today. Coder 5 builds one there. From reading my own start code, not from a run, and without having seen the bench's code:
 

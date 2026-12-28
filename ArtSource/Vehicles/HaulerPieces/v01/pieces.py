@@ -18,6 +18,15 @@ def bench(s, x0, x1, y, sd):
 def crate(s, x, y, z, a, b, c, turn=0., tint=(.36, .38, .34)):
     s.box((x-a/2, y-b/2, z), (x+a/2, y+b/2, z+c), IN, tint, turn=turn, skip=(0,)); Q = Matrix.Translation((x, y, 0)) @ RZ(turn)
     for d in (-.32, .32): s.box((x+d*a-.03, y-b/2-.015, z), (x+d*a+.03, y+b/2+.015, z+c+.015), TR, SOOT, solid=False, skip=(0,)) if not turn else 0
+def plate(s, a, b, out, L=2.0, skew=(0, 0), tint=STEEL):
+    """a floor plate torn loose and bent down at a way in: from the floor's edge a-b down into the ground, so that he walks up it at any depth. One convex solid"""
+    a, b = V((*a, DECK-.006)), V((*b, DECK-.006)); d = V((*out, 0)); e = (b-a).normalized(); R = []
+    for f, z, w in ((0, 0, 0), (.5, -.27, .06), (1, -.74, .22)): R.append((a+d*L*f+e*(w+skew[0]*f)+V((0, 0, z)), b+d*L*f-e*(w-skew[1]*f)+V((0, 0, z))))
+    U = [[p-V((0, 0, .09)) for p in r] for r in R]; c = sum((p for r in R+U for p in r), V())/12
+    for i in (0, 1):
+        s.flat([R[i][0], R[i][1], R[i+1][1], R[i+1][0]], PL, c, tint); s.flat([U[i][0], U[i][1], U[i+1][1], U[i+1][0]], PL, (R[i][0]+R[i+1][1])/2, SOOT)
+        for k in (0, 1): s.flat([R[i][k], R[i+1][k], U[i+1][k], U[i][k]], TR, (R[i][1-k]+R[i+1][1-k])/2, SOOT)
+    s.flat([R[2][0], R[2][1], U[2][1], U[2][0]], TR, c, SOOT); s.solid([p for r in R+U for p in r])
 def nose():
     """the flight deck stays a closed room behind a wall with a doorway; behind it one side is torn away and the roof reaches over"""
     s = Shape(3); s.soot = [((12.6, 1.0, 3.5), 4.2, .9), ((9.6, -2.8, 2.6), 2.4, .8), ((1.0, 0, 1.4), 1.8, .5)]
@@ -47,7 +56,7 @@ def nose():
     s.spike((3.3, -.95, DECK+.02), (3.42, -.90, DECK+.02), (3.25, -.72, DECK+.30), .03, TR, RUST)
     bench(s, 7.4, 9.7, 2.0, 1); crate(s, 7.55, -1.75, DECK, 1.0, .8, .75, 0); crate(s, 7.45, -1.75, DECK+.75, .7, .5, .42, 0, (.40, .33, .26))
     for x0, x1 in ((7.0, 12.4),): [s.box((x0, y, DECK), (x1, y+.10, DECK+.03), TR, STEEL, solid=False, skip=(0,)) for y in (-1.1, 1.0)]
-    s.indoor = False; h.rags(1, [6, 7, 8, 9, 10]); s.spike(h.N(5, 12, .06), h.N(4, 12, .06), h.N(5, 12, .06)+V((-.6, -.75, -.5)), .05)
+    s.indoor = False; plate(s, (9.75, -2.5), (12.2, -2.5), (0, -1), 1.9, (.1, -.25)); plate(s, (12.55, -1.95), (12.55, 2.0), (1, 0), 2.0, (.2, .05), RUST); h.rags(1, [6, 7, 8, 9, 10]); s.spike(h.N(5, 12, .06), h.N(4, 12, .06), h.N(5, 12, .06)+V((-.6, -.75, -.5)), .05)
     for y, L in ((-.6, .8), (.9, 1.25)): s.beam((12.9, y, 4.36), (13.2+L, y+.1, 4.30-L*.12), .10, .14)
     return s, (6.6, 0), dict(fire=(10.4, .9), stand=(9.2, .2), gaps=[(9.1, 14, -1)], h=h)
 def mid():
@@ -78,7 +87,7 @@ def mid():
     s.indoor = True          # inside: floor rails, benches, crates lashed at the back
     for y in (-1.1, 1.0): s.box((1.6, y, DECK), (18.6, y+.10, DECK+.03), TR, STEEL, solid=False, skip=(0,))
     bench(s, 12.8, 15.1, -2.0, -1); bench(s, 3.7, 6.1, -2.0, -1); crate(s, 17.6, -1.65, DECK, 1.3, 1.0, .85); crate(s, 17.75, -1.7, DECK+.85, .8, .6, .45, 0, (.40, .33, .26)); crate(s, 16.2, -1.75, DECK, .8, .7, .55, 17); crate(s, 4.6, 1.85, DECK, 1.0, .7, .6, -12)
-    s.indoor = False; h.rags(-1, [6, 7, 8, 9, 10, 11]); s.spike(h.N(3, 6, .06), h.N(4, 6, .06), h.N(4, 6, .06)+V((-.5, .8, -.35)), .05)
+    s.indoor = False; plate(s, (1.15, -2.0), (1.15, 1.95), (-1, 0), 2.0, (0, .1)); plate(s, (7.0, 2.5), (11.0, 2.5), (0, 1), 2.0, (.25, 0), RUST); plate(s, (19.25, -1.0), (19.25, 1.95), (1, 0), 1.9, (.05, 0)); h.rags(-1, [6, 7, 8, 9, 10, 11]); s.spike(h.N(3, 6, .06), h.N(4, 6, .06), h.N(4, 6, .06)+V((-.5, .8, -.35)), .05)
     for y, L in ((-1.0, .9), (1.2, .5)): s.beam((1.0, y, 4.36), (.2-L, y+.1, 4.36-L*.2), .10, .14)
     return s, (10.0, 0), dict(fire=(15.6, .75), stand=(13.6, .3), gaps=[(6.4, 12, 1)], h=h)
 def tail():
@@ -102,7 +111,7 @@ def tail():
     s.indoor = True          # inside
     for y in (-1.1, 1.0): s.box((1.2, y, DECK), (8.6, y+.10, DECK+.03), TR, STEEL, solid=False, skip=(0,))
     crate(s, 9.15, .55, DECK, .9, .8, .7); crate(s, 9.25, -.55, DECK, .8, .9, .5, 0, (.40, .33, .26)); bench(s, 6.6, 8.0, 1.75, 1)
-    s.indoor = False; a, b = h.N(3, 8, .05), h.N(3, 9, .05); s.spike(a, b, (a+b)/2+V((-1.9, .35, 1.0)), .05); a, b = h.N(3, 9, .05), h.N(3, 10, .05); s.spike(a, b, (a+b)/2+V((-1.0, -.3, -.55)), .05)
+    s.indoor = False; plate(s, (.75, -2.1), (.75, 2.05), (-1, 0), 2.0, (.1, .1), RUST); plate(s, (1.74, -2.5), (3.67, -2.5), (0, -1), 1.9, (-.1, .1)); a, b = h.N(3, 8, .05), h.N(3, 9, .05); s.spike(a, b, (a+b)/2+V((-1.9, .35, 1.0)), .05); a, b = h.N(3, 9, .05), h.N(3, 10, .05); s.spike(a, b, (a+b)/2+V((-1.0, -.3, -.55)), .05)
     a, b = h.N(1, 6, .06), h.N(2, 6, .06); s.spike(a, b, (a+b)/2+V((-.2, .9, .55)), .05); a, b = h.N(1, 12, .06), h.N(0, 12, .06); s.spike(a, b, (a+b)/2+V((-.3, -.5, .6)), .05)
     return s, (6.4, 0), dict(fire=(7.3, -.35), stand=(5.4, .4), gaps=[(1.7, 3.7, -1)], h=h)
 def prop(s, c, r, bent=(), w=.44):

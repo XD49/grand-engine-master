@@ -63,11 +63,11 @@ if __name__ == "__main__":
             (oc, oa), (ic, ia), mo, mi = VIEW[n]
             for t in ("day", "night"):
                 i = put(n); f = (i["fire"][0]-i["cx"], i["fire"][1]); flames(*f); man(*mo[:2], mo[2]); man(mi[0], mi[1], mi[2], DECK); air("night" if t == "night" else "day", f); look(oc, oa, 62); shoot(f"{n}_{t}_outside"); look(ic, ia, 78); shoot(f"{n}_{t}_inside")
-    if "sunk" in J:                                         # as the game will lay them: 25 cm in, the dug-in edge low, no banks
+    if "sunk" in J:                                         # as the game will lay them, no banks: at the page's tilt, once at the least sinking and once at the most
         from mathutils import Matrix, Vector
-        for n, t, cams in (("Hauler_Nose", 2.5, ((-13, -8, 1.3), (11, -9, 1.5))), ("Hauler_Mid", 3, ((-7, -14, 1.2), (6, 14, 1.5))), ("Hauler_Tail", 3, ((13, 8, 1.2), (-10, -9, 1.5)))):
-            i = put(n, False); OBJ[-1].hide_render = True; h = i["h"]; snow((h.rows[h.in0]-i["cx"], h.rows[h.in1]-i["cx"], 2.6), bank=0); d = Vector((*pieces.SLIDE[n], 0)); OBJ[0].matrix_world = Matrix.Translation((0, 0, pieces.LIFT-.25)) @ Matrix.Rotation(math.radians(t), 4, Vector((0, 0, 1)).cross(d)); man(*{"Hauler_Nose": (4, -5), "Hauler_Mid": (0, 5), "Hauler_Tail": (-4, -4.6)}[n], .5); air("day")
-            for k, c in enumerate(cams): look(c, (0, 0, 1.7), 66); shoot(f"sunk_{n}_{k}", 1200, 675)
+        for n, c, m, most in (("Hauler_Nose", (11.5, -9.5, 2.0), (6.2, -4.6), .40), ("Hauler_Mid", (-12.5, 11, 2.2), (-5.5, 5.4), .35), ("Hauler_Tail", (-11.5, -8.5, 2.0), (-6.4, -4.4), .40)):
+            for k, dep in enumerate((.10, most)):
+                i = put(n, False); OBJ[-1].hide_render = True; h = i["h"]; snow((h.rows[h.in0]-i["cx"], h.rows[h.in1]-i["cx"], 2.3), bank=0); d = Vector((*pieces.SLIDE[n], 0)); OBJ[0].matrix_world = Matrix.Translation((0, 0, pieces.LIFT-dep)) @ Matrix.Rotation(math.radians(4), 4, Vector((0, 0, 1)).cross(d)); man(*m, .5); air("day"); look(c, (0, 0, 1.6), 66); shoot(f"sunk_{n}_{k}", 1200, 675)
     if "small" in J:
         for n, c, a, m in (("Hauler_Engine", (-6.5, -7.5, 2.0), (0, 0, 1.4), (-3.4, -3.2)), ("Hauler_HullSlice", (5.0, 7.5, 2.0), (0, 0, 2.2), (3.0, 2.6)), ("Hauler_Propeller", (-6.0, -5.5, 1.9), (0, 0, 1.8), (-1.6, -2.8)), ("Hauler_Fin", (-6.5, -10., 2.0), (0, 0, 3.7), (-3.6, -2.0)), ("Hauler_WingEnd", (-7.0, 6.0, 2.2), (0, 0, 1.2), (-3.4, .6))):
             put(n); man(*m, .6); air("day"); look(c, a, 62); shoot("small_"+n, 1200, 675)
