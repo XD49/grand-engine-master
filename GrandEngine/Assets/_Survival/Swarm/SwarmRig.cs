@@ -56,6 +56,7 @@ namespace GE.Survival.Swarm
         [Tooltip("SWARM-5: run speed = the player's walk speed x a share in this range per group (off: speedMs as set); the walk is read from the player's mover at the start")] public bool walkSpeed = true; public Vector2 walkShare = new Vector2(0.92f, 1.08f);
         [Tooltip("SWARM-5: snow slows them as it slows him (his own snow rule at their feet)")] public bool snowSlows = true;
         [Tooltip("ENEMY-GROUND-1 (Coder 3, Lead grant 12-28; off = as before): the ground rules of the player on the machines. Shares: 1 = as the player, 0 = none. Snow slowing; uphill slowing by his slope rule (in place of climbSlow); how deep the drawn body stands in loose snow (look only); the extra map cost of deep snow")] public bool groundRules = true; public float snowSlowShare = 1f, slopeSlowShare = 1f, sinkShare = 1f, snowCostShare = 1f;
+        [Tooltip("ENEMY-GROUND-1 office (all OFF = as before; each is a sheet row enemy.*). slopeEveryFrame: the uphill slowing on the run speed every frame (off: one frame a cell, then it speeds back up). slopeStretch: the slope angle read through his SLOPE-50 stretch (his walk cap), as he reads it. trailRereadS: every this many s the deep-snow cost of the cells within trailRereadM of him is read again, so their way finds a trail he packed (0 = never). waterCloses: open water deeper than their belly is closed ground (they go round)")] public bool slopeEveryFrame = false, slopeStretch = false, waterCloses = false; public float trailRereadS = 0f, trailRereadM = 12f;
         [Tooltip("SWARM-5: shells never come closer than this share of the keep-apart (a hard floor)")] public float hardShare = 0.8f;
         [Tooltip("SWARM-5: unused (SwarmLife's keep-out sets the ring now); circles at this, deg/s")] public float pressM = 2.5f, circleDegS = 28f;
         [Tooltip("Fan-out: how far each steers sideways off the flow line (0 = one file down the flow)")] [Range(0f, 1f)] public float fanShare = 0.4f;
@@ -89,7 +90,7 @@ namespace GE.Survival.Swarm
         public readonly int[] Gen = new int[Max]; // bumped at each spawn (SwarmLife's tickets know a reused slot)
         public readonly float[] Ring = new float[Max], RingDeg = new float[Max]; public readonly sbyte[] RingDir = new sbyte[Max];
         readonly float[] snowK = new float[Max];
-        readonly float[] sinkM = new float[Max]; byte[] snowC; GE.Survival.Move.MoveBody gMb; public int SnowCostCells { get; private set; } // ENEMY-GROUND-1: how deep each is drawn in the snow, m; the map's extra cost per cell for deep snow; cells that carry one
+        readonly float[] sinkM = new float[Max]; byte[] snowC; GE.Survival.Move.MoveBody gMb; public int SnowCostCells { get; private set; } bool sheetRead; float trailT; public int TrailCellsChanged { get; private set; } // ENEMY-GROUND-1 office // ENEMY-GROUND-1: how deep each is drawn in the snow, m; the map's extra cost per cell for deep snow; cells that carry one
         // SWARM-5 part 2: how it reads (0 a raider, 1 a hunter, 2 a biter), its bite wind-up (0..1), backing off after a hit till,
         // its own run target (a wall-gnawer's wall, a guard's place round the site)
         public readonly byte[] Look = new byte[Max]; public readonly float[] Wind = new float[Max], BackUntil = new float[Max];
@@ -191,7 +192,7 @@ namespace GE.Survival.Swarm
                 for (int x = x0; x <= x1; x++)
                 {
                     float wx = fo.x + (x + 0.5f) * fc, wz = fo.y + (z + 0.5f) * fc; int c = z * fnx + x;
-                    bool on = g.Contains(wx, wz) && (Blocked == null || !Blocked(wx, wz));
+                    bool on = g.Contains(wx, wz) && (Blocked == null || !Blocked(wx, wz)) && !(settings.groundRules && settings.waterCloses && g.WaterDepth(wx, wz) > BellyM); // ENEMY-GROUND-1 office G4: deep open water closed (off = as before)
                     open[c] = (byte)(on ? 1 : 0); hgt[c] = on ? g.SurfaceHeight(wx, wz) : 0f;
                     if (settings.groundRules) { if (snowC == null || snowC.Length != open.Length) { snowC = new byte[open.Length]; SnowCostCells = 0; } if (snowC[c] != 0) SnowCostCells--; float sh = on ? SnowSpeedAt(g, wx, wz) : 1f; snowC[c] = (byte)Mathf.Clamp(Mathf.RoundToInt(settings.snowCostShare * (1f / Mathf.Max(0.1f, sh) - 1f) * 2f), 0, 20); if (snowC[c] != 0) SnowCostCells++; } // ENEMY-GROUND-1: a cell where the snow halves the speed costs 2 more
                 }
@@ -450,6 +451,8 @@ namespace GE.Survival.Swarm
             if (FollowPlayer && Host.Player) Target = me;
             if (S.walkSpeed && WalkMs <= 0f && Host.Player) ReadWalk();
             if (S.snowSlows) SnowShares(g);
+            if (!sheetRead) { sheetRead = true; SwarmSheetRows.Apply(this); } // ENEMY-GROUND-1 office: its own sheet rows (crash world only)
+            if (S.groundRules && S.trailRereadS > 0f && Host.Player && Time.time >= trailT) { trailT = Time.time + S.trailRereadS; TrailReread(g, me); }
             if (BreakCells.Version != wallsSeen || settings.climbWallM != wallsClimbM) Walls();
             Keep(main, Target);
             Chasers = 0; for (int k = 0; k < Count; k++) if (alive[k] != 0 && Doing[k] == Mode.Chase) Chasers++;
@@ -496,6 +499,7 @@ namespace GE.Survival.Swarm
                 }
                 if (S.fanShare > 0f && !Leaving[k] && aimCell[k] < 0 && !ring && !back && (m == Mode.Run || m == Mode.Chase) && dist > S.fanFadeM.x && f != Vector2.zero && !scramble) f = Fan(k, p, f, new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist), dist, S);
                 float run = speed[k] * (m == Mode.Drag ? 0.45f : back ? 1f : 1f) * snowK[k];
+                if (S.groundRules && S.slopeEveryFrame && f != Vector2.zero) { float rs = g.SurfaceHeight(p.x + f.x * fc, p.z + f.y * fc) - g.SurfaceHeight(p.x, p.z); if (rs > 0f) run *= SlopeSpeed(rs); } // ENEMY-GROUND-1 office G1: the uphill rule on the run speed every frame (one cell ahead on its way)
                 if (ring) run = Mathf.Min(run, 0.6f + dist * 2.5f); // eases onto its place on the ring, then walks round with it (never stands)
                 Vector3 want = new Vector3(f.x, 0f, f.y) * (dist > stopAt ? run : 0f);
                 // keep apart: the 3x3 cells round it
@@ -575,7 +579,7 @@ namespace GE.Survival.Swarm
                         }
                         if (!slid) { v = Vector3.zero; np = p; }
                     }
-                    else if (a != b) { float rise = hgt[b] - hgt[a]; if (rise > 0f) { float slow = S.groundRules ? SlopeSpeed(rise) : Mathf.Clamp(1f - S.climbSlow * rise / fc, 0.4f, 1f); v *= slow; np = p + v * dt; } }
+                    else if (a != b && !(S.groundRules && S.slopeEveryFrame)) { float rise = hgt[b] - hgt[a]; if (rise > 0f) { float slow = S.groundRules ? SlopeSpeed(rise) : Mathf.Clamp(1f - S.climbSlow * rise / fc, 0.4f, 1f); v *= slow; np = p + v * dt; } }
                 }
                 if (held != Vector3.zero)
                 {   // on top of the step the ground allowed, unless it would put it into a closed cell
@@ -623,8 +627,21 @@ namespace GE.Survival.Swarm
         float SlopeSpeed(float rise)
         {
             var mb = GMb(); if (!mb || !mb.Settings || mb.Spec == null) return Mathf.Clamp(1f - settings.climbSlow * rise / fc, 0.4f, 1f);
-            float deg = Mathf.Atan2(rise, fc) * Mathf.Rad2Deg; GE.Survival.Move.MoveRules.Slope(mb.Settings.slope, mb.Spec, deg, out float sp, out _, out bool refused, out _);
+            float deg = Mathf.Atan2(rise, fc) * Mathf.Rad2Deg; if (settings.slopeStretch) deg /= Mathf.Max(0.1f, mb.Stretch); /* ENEMY-GROUND-1 office G2: his SLOPE-50 stretch (off = as before) */ GE.Survival.Move.MoveRules.Slope(mb.Settings.slope, mb.Spec, deg, out float sp, out _, out bool refused, out _);
             if (refused) sp = Mathf.Min(0.25f, mb.Settings.slope.scrambleSpeed); return Mathf.Lerp(1f, Mathf.Clamp(sp, 0.25f, 1f), Mathf.Clamp01(settings.slopeSlowShare));
+        }
+        // ENEMY-GROUND-1 office G3: the deep-snow cost of the cells near him read again (his trail packs the snow after the map was read); the flow is made again only if a cost changed
+        void TrailReread(GroundData g, Vector3 me)
+        {
+            if (snowC == null || snowC.Length != open.Length) return; int r = Mathf.CeilToInt(settings.trailRereadM / fc), cx = Mathf.FloorToInt((me.x - fo.x) / fc), cz = Mathf.FloorToInt((me.z - fo.y) / fc), changed = 0;
+            for (int z = Mathf.Max(0, cz - r); z <= Mathf.Min(fnz - 1, cz + r); z++)
+                for (int x = Mathf.Max(0, cx - r); x <= Mathf.Min(fnx - 1, cx + r); x++)
+                {
+                    int c = z * fnx + x; if (open[c] == 0) continue; float sh = SnowSpeedAt(g, fo.x + (x + 0.5f) * fc, fo.y + (z + 0.5f) * fc);
+                    byte nb = (byte)Mathf.Clamp(Mathf.RoundToInt(settings.snowCostShare * (1f / Mathf.Max(0.1f, sh) - 1f) * 2f), 0, 20); if (nb == snowC[c]) continue;
+                    SnowCostCells += (nb != 0 ? 1 : 0) - (snowC[c] != 0 ? 1 : 0); snowC[c] = nb; changed++;
+                }
+            TrailCellsChanged += changed; if (changed > 0 && main != null) main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0);
         }
         int snowNext;
         void SnowShares(GroundData g)

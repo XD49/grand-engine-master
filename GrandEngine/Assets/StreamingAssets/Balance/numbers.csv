@@ -132,6 +132,12 @@ enemy.snow_slow_share,1,share of the player's snow slowing the machines get (ENE
 enemy.slope_slow_share,1,share of the player's uphill slowing the machines get (ENEMY-GROUND-1 Lead stand-in; director tunes),0,1
 enemy.sink_share,1,share of the player's sinking the machines are drawn with (ENEMY-GROUND-1 Lead stand-in; director tunes),0,2
 enemy.snow_cost_share,1,how much deep snow costs on the machines' map; 1 = a cell at half speed costs 2 more (ENEMY-GROUND-1 Lead stand-in; director tunes),0,5
+enemy.slope_every_frame,0,switch: 1 = the uphill slowing acts every frame (0 = one frame a map cell as before) (ENEMY-GROUND-1 office; changes reach),0,1
+enemy.slope_stretch,0,switch: 1 = machines read slopes through his walk cap stretch as he does (ENEMY-GROUND-1 office),0,1
+enemy.trail_reread_s,0,s between re-reads of the deep snow cost near him so their way finds his packed trail; 0 = never as before (ENEMY-GROUND-1 office),0,60
+enemy.water_closes,0,switch: 1 = open water deeper than their belly is closed to them and they go round (ENEMY-GROUND-1 office),0,1
+enemy.charger_snow_share,0,share of the player's snow slowing the charger gets; 0 = none as before (ENEMY-GROUND-1 office),0,1
+enemy.charger_slope_share,0,share of the player's uphill slowing the charger gets; 0 = none as before (ENEMY-GROUND-1 office),0,1
 patrol.remove_unseen_s,30,seconds unseen before it is taken out (OWN-JOB-1 Lead stand-in; director tunes),0,600
 sleeper.count,3,sleepers,0,3
 sleeper.thaw_s,120,seconds,5,1800

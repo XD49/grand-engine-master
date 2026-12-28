@@ -24,6 +24,7 @@ namespace GE.Survival.Swarm
         [Tooltip("After the charge (or a smash) it stands this long, s")] public float recoverS = 2.2f;
         [Tooltip("Health; a shot on the shell does this share of its damage (the vent: all)")] public float hp = 100f, armourX = 0.08f;
         [Tooltip("ENV-1: in open water it wades: this share of its speed (walk and charge)")] public float wadeX = 0.35f;
+        [Tooltip("ENEMY-GROUND-1 office (0 = as before: the ground does not slow it): the share of the player's snow slowing and of his uphill slowing it gets, walk and charge. Sheet rows enemy.charger_snow_share, enemy.charger_slope_share")] public float snowShare = 0f, slopeShare = 0f;
         [Tooltip("A hit on the player: health (or warmth) points; thrown back this far, m; down for this long, s")] public float hurt = 45f, throwM = 4f, downS = 1.8f;
         [Tooltip("SIEGE-DEATH: after it lost him (he went down) it picks him up again within this, m, or when shot; it never winds up on him for this long after he wakes, s; it stands this near the lit fire, m")] public float noticeM = 20f, wokeGraceS = 8f, homeM = 8f;
         [Tooltip("MOVE-1: the charge keeps the line it had at the end of the wind-up (off: it turns turnDeg a second toward him)")] public bool lockLine = true;
@@ -171,8 +172,8 @@ namespace GE.Survival.Swarm
                         if (to == Vector3.zero) break;
                         float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, 60f * dt);
                         if (Hunting && !fresh && dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
-                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * Wade * dt;
-                        if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { Move(next); Steps(S.walkMs * Wade * dt, 0.55f); }
+                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * Wade * Feet(fwd) * dt;
+                        if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { Move(next); Steps(S.walkMs * Wade * Feet(fwd) * dt, 0.55f); }
                         else if (Hunting && !fresh && dist <= S.chargeFromM * 1.6f) { Go(State.WindUp); WindT = now; if (Whine.clip) Whine.Play(); } // a wall in the way: it winds up to smash it
                         break;
                     }
@@ -193,7 +194,7 @@ namespace GE.Survival.Swarm
                         Lowered = Mathf.MoveTowards(Lowered, 0.5f, dt * 3f); Glow = Mathf.MoveTowards(Glow, 0.6f, dt);
                         if (!S.lockLine) { float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, S.turnDeg * dt); } // MOVE-1: the line is locked at the end of the wind-up
                         ChargeTurned = Mathf.Abs(Mathf.DeltaAngle(chargeYaw0, yaw));
-                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float step = S.chargeMs * Wade * dt;
+                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float step = S.chargeMs * Wade * Feet(fwd) * dt;
                         var nose = transform.position + fwd * (S.bodyM.z * 0.5f + 0.4f + step);
                         var cell = CellAt(nose);
                         if (cell != null)
@@ -295,6 +296,18 @@ namespace GE.Survival.Swarm
             if (SwarmRig.I) SwarmRig.I.Debris(at + Vector3.up * 0.6f, 14, -fwd * 2.5f + Vector3.up * 3f, 3.5f);
             Debug.Log($"BREAKER crashed into {what} ({LastCrashOn}) after a {ChargeRan:0.0} m charge: stunned {settings.stunS:0.0} s");
             Go(State.Stunned);
+        }
+        // ENEMY-GROUND-1 office G5: the player's own snow and uphill rules at its feet, by its shares (both 0 = 1, as before)
+        GE.Survival.Move.MoveBody gMb; bool sheetRead; public float LastFeet { get; private set; } = 1f;
+        float Feet(Vector3 fwd)
+        {
+            if (!sheetRead) { sheetRead = true; SwarmSheetRows.Apply(this); }
+            var S = settings; if ((S.snowShare <= 0f && S.slopeShare <= 0f) || host == null || host.Ground == null) return LastFeet = 1f;
+            if (!gMb && host.Player) gMb = host.Player.GetComponent<GE.Survival.Move.MoveBody>(); var mb = gMb; if (!mb || !mb.Settings || mb.Spec == null) return LastFeet = 1f;
+            var p = transform.position; float k = 1f;
+            if (S.snowShare > 0f) { float d = mb.Pack != null ? mb.Pack.LooseDepth(p.x, p.z) : host.Ground.LooseDepth(p.x, p.z); k *= Mathf.Lerp(1f, Mathf.Clamp(GE.Survival.Move.MoveRules.Ground(mb.Settings.ground, mb.Spec, d, GroundKind.FrozenSoil).Speed, 0.1f, 1f), Mathf.Clamp01(S.snowShare)); }
+            if (S.slopeShare > 0f) { float rise = host.Ground.SurfaceHeight(p.x + fwd.x, p.z + fwd.z) - host.Ground.SurfaceHeight(p.x, p.z); if (rise > 0f) { GE.Survival.Move.MoveRules.Slope(mb.Settings.slope, mb.Spec, Mathf.Atan2(rise, 1f) * Mathf.Rad2Deg / Mathf.Max(0.1f, mb.Stretch), out float sp, out _, out bool refused, out _); if (refused) sp = 0.25f; k *= Mathf.Lerp(1f, Mathf.Clamp(sp, 0.25f, 1f), Mathf.Clamp01(S.slopeShare)); } }
+            return LastFeet = k;
         }
         float Wade { get { var p = transform.position; return host.Ground != null && host.Ground.WaterDepth(p.x, p.z) > 0.2f ? settings.wadeX : 1f; } } // ENV-1: open water only slows it
         void Move(Vector3 p) { if (host.Ground != null) p.y = host.Ground.SurfaceHeight(p.x, p.z); transform.position = p; }
