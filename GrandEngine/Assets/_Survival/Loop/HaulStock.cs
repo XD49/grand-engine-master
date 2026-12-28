@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
+using GE.Survival.Inventory;
 using GE.Survival.Items;
 using UnityEngine;
 
@@ -70,19 +71,34 @@ namespace GE.Survival.Loop
                 if (material != null ? Material(p) == material : Counted(p) == counted) found.Add(p);
         }
 
+        // THE ROCK RULE (Lead, 29 Dec): two sizes. The hand rock lies about the forest and goes in the pack: "cobble", counted in a recipe
+        // that asks for a number, and rock by its kg where a recipe asks for kilos. The river's big rock is a piece: the arms or the sledge
+        const string HandRock = "cobble";
+        static CarrySettings weights;
+        /// <summary>One hand rock, kg: the pack's own table</summary>
+        public static float HandRockKg
+        {
+            get
+            {
+                if (!weights) weights = Resources.Load<CarrySettings>("CarrySettings");
+                return weights ? weights.KgOf(HandRock) : 1f;
+            }
+        }
+        static int HandRocks(string material, Vector3 at, float r) => material == "rock" && items ? items.CountNear(new Vector2(at.x, at.z), HandRock, r) : 0;
+
         /// <summary>Kg of a bulk material lying within r metres of the point</summary>
         public static float KgNear(string material, Vector3 at, float r)
         {
             Find(material, null, at, r);
             float kg = 0f;
             foreach (var p in found) kg += ArmfulSettings.KgOf(p);
-            return kg;
+            return kg + HandRocks(material, at, r) * HandRockKg;
         }
         /// <summary>How many pieces that is</summary>
         public static int PiecesNear(string material, Vector3 at, float r)
         {
             Find(material, null, at, r);
-            return found.Count;
+            return found.Count + HandRocks(material, at, r);
         }
         /// <summary>How many of a counted item lie within r metres of the point</summary>
         public static int CountNear(string item, Vector3 at, float r)
@@ -112,6 +128,12 @@ namespace GE.Survival.Loop
                 }
                 got += w;
                 chosen.Add(p);
+            }
+            // a rest of rock is made up with hand rocks, where enough of them lie there
+            if (got < kg - 0.001f)
+            {
+                int need = Mathf.CeilToInt((kg - got) / HandRockKg - 0.001f);
+                if (HandRocks(material, at, r) >= need) got += items.TakeNear(new Vector2(at.x, at.z), HandRock, r, need) * HandRockKg;
             }
             // what is still missing is less than any piece left: the lightest of them; what it makes needless stays, the farthest first
             if (got < kg - 0.001f && last != null)

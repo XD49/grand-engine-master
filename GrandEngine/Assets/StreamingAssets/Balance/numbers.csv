@@ -176,6 +176,13 @@ haul.sledge_limit_kg,300,kg,20,1000
 haul.speed_at_100kg,0.3,times,0.12,1
 haul.speed_at_200kg,0.15,times,0.12,1
 haul.park_m,0,m,0,200
+drops.step,0,0 off 1 fat 2 fatter,0,2
+drops.stick_1,1.6,times,1,4
+drops.stick_2,2.2,times,1,4
+drops.kindling_1,1.6,times,1,4
+drops.kindling_2,2.2,times,1,4
+drops.stone_1,1.15,times,1,3
+drops.stone_2,1.35,times,1,3
 check.day_air_c,-6,°C,-6.06,-5.94
 check.night_air_c,-20.5,°C,-20.705,-20.295
 check.day_felt_c,-6,°C,-6.06,-5.94

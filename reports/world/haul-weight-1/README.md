@@ -11,7 +11,7 @@ The step A page (what existed before) is at the bottom.
 4. **Far piles as data work in the playground only** (`haul.park_m` 32 there, 0 in the sheet). A parked pile neither dries nor gets wet, and the crash world's wood refill counts pieces, so it must learn about parked ones first.
 5. **The rule on or off in the middle of a play is proven, a save is not.** Nothing here is kept in the world save.
 6. **The switch off is proven by the crash night and the old playground gate, not by every old gate.**
-7. **Rock size.** There is one rock kind now. The Lead's rule of 29 Dec (a hand rock in the forest, a big rock in the river) is not built yet.
+7. **Rock size.** Two kinds since `../small-drops-look-1/README.md`: the hand rock in the pack and the big one for the arms or the sledge. The river has no big rocks yet.
 
 ## How to play it
 

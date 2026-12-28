@@ -469,9 +469,12 @@ namespace GE.Survival.Fire
         [NonSerialized] public int WindAsked;                // LAG-1: pieces whose wind was worked out in the last step
         float WindAt(WoodPiece p, float windMs) { if (Snow == null || p.Held) return windMs; WindAsked++; var m = p.Mid; return windMs * (1f - Mathf.Clamp01(Snow.ShelterAt(new Vector2(m.x, m.z)))); }
         // the same first distance test HeatPiece makes: with nothing passing it, no heat, touch or catch comes out of that pass whatever the wind
+        // SMALL-DROPS-LOOK-1: the radius the fat look adds to a piece, m (null: none). Like SizeLook, it comes off every gap the fire counts
+        public static Func<WoodPiece, float> ExtraR;
+        static float Fat(WoodPiece p) => ExtraR != null ? ExtraR(p) : 0f;
         bool HotInReach(WoodPiece p, List<int> from)
         {
-            foreach (int ix in from) { var (lp, li) = live[ix]; float r = Set.reachM + 0.5f + (lp == p ? 0f : (GE.Survival.Core.SizeLook.Wood - 1f) * (p.R + lp.R)); var at = lp.S[li].At; for (int i = 0; i < p.S.Length; i++) if ((p.S[i].At - at).sqrMagnitude <= r * r) return true; }
+            foreach (int ix in from) { var (lp, li) = live[ix]; float r = Set.reachM + 0.5f + (lp == p ? 0f : (GE.Survival.Core.SizeLook.Wood - 1f) * (p.R + lp.R) + Fat(p) + Fat(lp)); var at = lp.S[li].At; for (int i = 0; i < p.S.Length; i++) if ((p.S[i].At - at).sqrMagnitude <= r * r) return true; }
             return false;
         }
         static bool UsesWind(WoodPiece p)
@@ -501,7 +504,7 @@ namespace GE.Survival.Fire
                     var (lp, li) = live[ix];
                     if (lp == p && li == i) continue; if (lp.Held != p.Held && !p.Held) continue;
                     // SIZE-C: wood drawn thicker rests further apart; the extra drawn radius comes off the distance, so the heat sees the gaps it saw
-                    float ex = lp == p ? 0f : (GE.Survival.Core.SizeLook.Wood - 1f) * (p.R + lp.R);
+                    float ex = lp == p ? 0f : (GE.Survival.Core.SizeLook.Wood - 1f) * (p.R + lp.R) + Fat(p) + Fat(lp);
                     var src = lp.S[li]; if ((g.At - src.At).sqrMagnitude > (s.reachM + 0.5f + ex) * (s.reachM + 0.5f + ex)) continue;
                     SegEnds(lp, li, out var a0, out var a1); Closest(a0, a1, b0, b1, out var ca, out var cb);
                     var d3 = cb - ca; float dist = Mathf.Max(1e-4f, d3.magnitude - ex), gap = Mathf.Max(0f, dist - p.R - lp.R);
@@ -660,7 +663,7 @@ namespace GE.Survival.Fire
                     {
                         if (hot[a].p == hot[b].p) { parent[Find(a)] = Find(b); continue; }
                         if (hot[a].p.Held != hot[b].p.Held) continue;
-                        float gap = Vector3.Distance(hot[a].p.S[hot[a].i].At, hot[b].p.S[hot[b].i].At) - (hot[a].p.R + hot[b].p.R) * GE.Survival.Core.SizeLook.Wood;
+                        float gap = Vector3.Distance(hot[a].p.S[hot[a].i].At, hot[b].p.S[hot[b].i].At) - (hot[a].p.R + hot[b].p.R) * GE.Survival.Core.SizeLook.Wood - Fat(hot[a].p) - Fat(hot[b].p);
                         if (gap < Set.groupM) parent[Find(a)] = Find(b);
                     }
             }
@@ -669,7 +672,7 @@ namespace GE.Survival.Fire
                 // PERF-1: the same joins on a grid. A piece's hot segments sit together in the list: each joins the one before (the same
                 // partition as joining every pair of them); other pieces only within groupM + both radii, so cells of groupM + 2 x the
                 // thickest radius hold every pair that can join. The groups come out the same (only the roots' numbers differ)
-                float maxR = 0f; foreach (var h in hot) maxR = Mathf.Max(maxR, h.p.R * GE.Survival.Core.SizeLook.Wood);
+                float maxR = 0f; foreach (var h in hot) maxR = Mathf.Max(maxR, h.p.R * GE.Survival.Core.SizeLook.Wood + Fat(h.p));
                 for (int a = 1; a < hot.Count; a++) if (hot[a].p == hot[a - 1].p) parent[Find(a)] = Find(a - 1);
                 GridClear(); cellInv = 1f / Mathf.Max(0.05f, Set.groupM + 2f * maxR + 1e-3f);
                 for (int a = 0; a < hot.Count; a++) GridAdd(hot[a].p.S[hot[a].i].At, a);
@@ -679,7 +682,7 @@ namespace GE.Survival.Fire
                     foreach (int b in cand)
                     {
                         if (b <= a || hot[b].p == pa || hot[b].p.Held != pa.Held) continue;
-                        float gap = Vector3.Distance(at, hot[b].p.S[hot[b].i].At) - (pa.R + hot[b].p.R) * GE.Survival.Core.SizeLook.Wood;
+                        float gap = Vector3.Distance(at, hot[b].p.S[hot[b].i].At) - (pa.R + hot[b].p.R) * GE.Survival.Core.SizeLook.Wood - Fat(pa) - Fat(hot[b].p);
                         if (gap < Set.groupM) parent[Find(a)] = Find(b);
                     }
                 }

@@ -98,7 +98,7 @@ namespace GE.Survival.Loop
                 if (Vector3.Distance(c1, c2) <= WoodFireRig.VisR(a) + pad) { what = a.Name; return true; }
             }
             var it = ItemAimed(out _);
-            if (it) { var row = items.Table.rows[it.Row]; if (Inv.HasRoom(InvId(row)) && Passes(ray, it.transform.position, Mathf.Max(row.size.x, row.size.y, row.size.z) * 0.5f + pad)) { what = InvId(row); return true; } }
+            if (it) { var row = items.Table.rows[it.Row]; if (Inv.HasRoom(InvId(row)) && Passes(ray, it.transform.position, Mathf.Max(row.size.x, row.size.y, row.size.z) * 0.5f * GE.Survival.Items.DropLook.Of(row).z + pad)) { what = InvId(row); return true; } }
             if (BundleAimed(out var b) && Passes(ray, b.Go.position, 0.2f + pad)) { what = "the bundle"; return true; }
             if (rig.DipAimed) { what = "the fire, for the stick in his hand"; return true; }
             if (craft && craft.BenchOnCrosshair(out _)) { what = "the bench"; return true; }

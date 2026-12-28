@@ -33,6 +33,15 @@ namespace GE.Survival.Loop
         [Header("Pieces far off become data")]
         [Tooltip("Cold pieces at rest farther than this from him have no body and are not looked at, m (0: never; the crash world keeps 0, its fallen wood counts its own pieces)")] public float parkM;
 
+        [Header("SMALL-DROPS-LOOK-1: how fat the small things that lie about are drawn (the look only)")]
+        [Tooltip("0: as he played it, 1: fat, 2: fatter")] public float dropStep;
+        public float stick1 = 1.6f;
+        public float stick2 = 2.2f;
+        public float kindling1 = 1.6f;
+        public float kindling2 = 2.2f;
+        public float stone1 = 1.15f;
+        public float stone2 = 1.35f;
+
         /// <summary>The one set in use (the crash world's sheet and the playground write into it)</summary>
         public static HaulRules Live { get; private set; } = new HaulRules();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -65,6 +74,13 @@ namespace GE.Survival.Loop
             R("haul.speed_at_100kg", r => r.speedAt100, (r, v) => r.speedAt100 = v),
             R("haul.speed_at_200kg", r => r.speedAt200, (r, v) => r.speedAt200 = v),
             R("haul.park_m", r => r.parkM, (r, v) => r.parkM = v),
+            R("drops.step", r => r.dropStep, (r, v) => r.dropStep = v),
+            R("drops.stick_1", r => r.stick1, (r, v) => r.stick1 = v),
+            R("drops.stick_2", r => r.stick2, (r, v) => r.stick2 = v),
+            R("drops.kindling_1", r => r.kindling1, (r, v) => r.kindling1 = v),
+            R("drops.kindling_2", r => r.kindling2, (r, v) => r.kindling2 = v),
+            R("drops.stone_1", r => r.stone1, (r, v) => r.stone1 = v),
+            R("drops.stone_2", r => r.stone2, (r, v) => r.stone2 = v),
         };
         /// <summary>The haul rows of the sheet's text written into these rules; how many were found</summary>
         public int Read(string csv)
@@ -72,7 +88,7 @@ namespace GE.Survival.Loop
             int n = 0;
             foreach (var line in csv.Split('\n'))
             {
-                if (!line.StartsWith("haul.", StringComparison.Ordinal)) continue;
+                if (!line.StartsWith("haul.", StringComparison.Ordinal) && !line.StartsWith("drops.", StringComparison.Ordinal)) continue;
                 var c = line.Split(',');
                 var row = Array.Find(Rows, r => r.Name == c[0].Trim());
                 if (row == null || c.Length < 2) continue;
