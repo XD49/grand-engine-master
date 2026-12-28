@@ -142,7 +142,7 @@ namespace GE.Survival.Terrain
         // keepLand: a scene's first land only (Awake): the keys that make the land again (End, F6, Home) and live shaping make it as before
         void Rebuild(bool toStart, bool keepLand)
         {
-            keepLand &= settings.streamWindow && settings.shape.form == LandShape.Valley; bool have = keepLand && LandKeep.Open(KeepKey());
+            keepLand &= settings.shape.form == LandShape.Valley; bool have = keepLand && LandKeep.Open(KeepKey());
             Ready = false;
             var keep = Player.transform.position;
             if (worldRoot) Destroy(worldRoot.gameObject);
@@ -156,14 +156,14 @@ namespace GE.Survival.Terrain
                 int page = Mathf.RoundToInt(settings.chunkSize / settings.cellSize);
                 Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize, have ? LandKeep.Ground : null); Ground = Window.Data;
             }
-            else { Window = null; Ground = Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize); }
+            else { Window = null; Ground = have ? LandKeep.Ground.Into(new GroundData(LandKeep.Ground.Origin, LandKeep.Ground.N, LandKeep.Ground.N, LandKeep.Ground.Cell)) : Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize); }
             // PULL-1: a start away from the middle: the window is moved round it before anything stands on it (whole pages)
             if (!have && Window != null && toStart && StartSite != Vector3.zero)
             {
                 float pm = Window.Page * settings.cellSize; int si = Mathf.RoundToInt(StartSite.x / pm), sj = Mathf.RoundToInt(StartSite.z / pm);
                 if (si != 0 || sj != 0) Window.Shift(si * Window.Page, sj * Window.Page);
             }
-            if (keepLand && !have) { LandKeep.Valley = Gen.Valley; LandKeep.Ground = Window.CopyBase(); }
+            if (keepLand && !have) { LandKeep.Valley = Gen.Valley; LandKeep.Ground = Window != null ? Window.CopyBase() : LandKeep.GroundCopy.Of(Ground); }
             GenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
 
             var at = toStart ? StartSite : keep; at.y = Ground.SurfaceHeight(at.x, at.z);

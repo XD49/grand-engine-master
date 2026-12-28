@@ -23,6 +23,13 @@ namespace GE.Survival.Terrain.Tests
                 if (round == 1) { a.Shift(page, 0); using var c = new GroundWindow(gen2, page, pages, s.cellSize, copy); c.Shift(page, 0); Same(a.Data, c.Data); }
             }
         }
+        // the game's own land today: one patch (streamWindow off)
+        [Test] public void APatchFromTheCopyIsTheSame()
+        {
+            var s = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); Assert.IsFalse(s.streamWindow); Assert.IsTrue(s.keepLandOnRestart);
+            var gen = new TerrainGen(1, s.shape) { BornSnowM = s.bornSnowM, BornPackedM = s.bornPackedM }; var a = gen.Fill(Vector2.zero, s.patchSize, s.cellSize); var c = LandKeep.GroundCopy.Of(a);
+            for (int round = 0; round < 2; round++) { var b = c.Into(new GroundData(c.Origin, c.N, c.N, c.Cell)); Same(a, b); b.AddSnow(100, 100, -1f); b.PackSnow(140, 90, 0.1f, 0.4f); }
+        }
         [Test] public void AnotherKeyOrAMissingPartIsMadeAgain()
         {
             LandKeep.Clear(); Assert.IsFalse(LandKeep.Open("a")); Assert.IsFalse(LandKeep.Open("a"), "nothing was put in: made again");
