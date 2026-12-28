@@ -55,6 +55,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             int Nearest(int kind, Vector3 to) { int b = -1; float bd = 1e9f; for (int i = 0; i < cs.Pieces.Count; i++) { var p = cs.Pieces[i]; if (p.Gone || p.Kind != kind) continue; float d = Flat(p.At - to).sqrMagnitude; if (d < bd) { bd = d; b = i; } } return b; }
             int Metal() => inv.Inv.CountOf(CraftSlice.Metal);
+            int CountGone() { int g = 0; foreach (var p in cs.Pieces) if (p.Gone) g++; return g; }
+            int magsStart = inv.Inv.CountOf(CrashWatchPatrol.MagId); var lay0 = new[] { cs.Lying(0), cs.Lying(1), cs.Lying(2), cs.Plates.Count, cs.Pieces.Count };
 
             // ---- 0 no bench at the start; by hand with no metal is refused ----
             Check22(!cs.BenchBuilt && !inv.HandCan(1), $"no bench stands at the start; the pack's BY HAND row reads 'BENCH {inv.HandNeeds(1)}'");
@@ -93,36 +95,39 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ---- 3b the bench, built by hand from wreck metal ----
             {
-                int mb = Metal(); float spotFar = Flat(cs.BenchAt - pt.position).magnitude; bool can = inv.HandCan(1); string row = inv.HandNeeds(1); inv.ByHand(1); yield return Wait(0.8f);
-                Check22(can && cs.BenchBuilt && Metal() == mb - S.craftBenchMetal, $"BY HAND, BENCH (row 'BENCH {row}') builds it from {S.craftBenchMetal} scrap metal: in the pack {mb} to {Metal()}; he stood {spotFar:0} m from its spot ('{cs.LastSaid}'); the row now reads 'BENCH {inv.HandNeeds(1)}'");
+                int mb = Metal(); float spotFar = Flat(cs.BenchAt - pt.position).magnitude; string rowFar = inv.HandNeeds(1); bool canFar = inv.HandCan(1); inv.ByHand(1); yield return Wait(0.4f);
+                Check22(spotFar > S.craftBenchBuildM && !canFar && !cs.BenchBuilt && Metal() == mb && cs.LastSaid.Contains("go there"), $"{spotFar:0} m from the spot with {mb} scrap metal: the row reads 'BENCH {rowFar}' and BY HAND, BENCH is refused in words: '{cs.LastSaid}' (the limit {S.craftBenchBuildM:0} m)");
+                O.Move.Place(cs.BenchAt, cs.BenchYaw); yield return Wait(0.5f); inv.ByHand(1); yield return Wait(0.4f);
+                Check22(!cs.BenchBuilt && cs.LastSaid.Contains("step aside"), $"standing on the spot it is refused in words: '{cs.LastSaid}'");
+                yield return Aim(cs.BenchAt + Vector3.up * 0.5f, 2.5f, () => true); spotFar = Flat(cs.BenchAt - pt.position).magnitude; bool can = inv.HandCan(1); string row = inv.HandNeeds(1); inv.ByHand(1); yield return Wait(0.15f);
+                float sc = cs.BenchSolid ? cs.BenchSolid.transform.localScale.x : -1f; yield return Still("3c_bench_rising"); yield return Wait(0.8f);
+                Check22(can && cs.BenchBuilt && Metal() == mb - S.craftBenchMetal && sc > 0f && sc < 1f, $"BY HAND, BENCH (row 'BENCH {row}') builds it from {S.craftBenchMetal} scrap metal: in the pack {mb} to {Metal()}; he stood {spotFar:0.0} m from its spot and it rose before him (at {sc * 100f:0} percent of its size 0.15 s after the build; '{cs.LastSaid}'); the row now reads 'BENCH {inv.HandNeeds(1)}'");
                 inv.ByHand(1); yield return Wait(0.3f); Check22(cs.BenchBuilds == 1 && cs.LastSaid.Contains("is built"), $"a second BY HAND, BENCH builds nothing: '{cs.LastSaid}'");
             }
             // ---- 4 the bench ----
             var fd = FrozenDead.I; var pat = CrashWatchPatrol.I; var bAt = cs.BenchAt + Vector3.up * 0.85f; Check22(cs.BenchSpotKnown && r.BenchSolids.Contains(cs.BenchSolid), $"the bench stands on the crash's reserved spot ({Flat(cs.BenchSolid.bounds.center - r.BenchSpotAt).magnitude:0.00} m from it) and the crash was told its solid ({r.BenchSolids.Count} solid); footprint {CraftSlice.BenchLongM:0.0} m by {CraftSlice.BenchDeepM:0.0} m, top {CraftSlice.BenchTopM:0.00} m");
             yield return Aim(bAt, 1.7f, () => cs.BenchAimed); Check22(aimed, $"the bench is offered under the crosshair ('{W.LastSay}')"); yield return Still("4_bench");
-            // ---- 4b wood dropped on the bench top (BenchStands' first run) ----
+            // ---- 4b wood let go by HIS hand over the bench top (the call Q makes: WoodFireRig.QTap), a stick and a split log, 3 times each ----
             {
-                var rot = Quaternion.Euler(0f, cs.BenchYaw, 0f); float top = cs.BenchSolid.bounds.max.y, floor = r.SeenY(cs.BenchAt.x, cs.BenchAt.z);
-                Say($"  the bench top is at {top - floor:0.00} m over the floor he sees; the crash's wood floor read over its middle: {(GE.Survival.FireScene.WoodFireRig.FloorOver != null ? GE.Survival.FireScene.WoodFireRig.FloorOver(cs.BenchAt.x, cs.BenchAt.z) - floor : float.NaN):0.00} m over that floor");
-                var names = new[] { "along the bench (1.1 m of wood on a 1.0 m top)", "across the bench (its middle on the top, 0.25 m over each long edge)", "across its edge (its middle 0.15 m outside the top)" };
-                var ats = new[] { cs.BenchAt + rot * new Vector3(0f, 0f, -0.12f), cs.BenchAt + rot * new Vector3(0.3f, 0f, 0f), cs.BenchAt + rot * new Vector3(-0.3f, 0f, CraftSlice.BenchDeepM * 0.5f + 0.15f) };
-                var dirs = new[] { rot * Vector3.right, rot * Vector3.forward, rot * Vector3.forward }; var ps = new GE.Survival.Fire.WoodPiece[3]; var y0 = new float[3];
-                for (int k = 0; k < 3; k++) { ps[k] = r.WreckWood(false, ats[k], dirs[k]); y0[k] = (ps[k].A.y + ps[k].B.y) * 0.5f; }
-                yield return Wait(4f);
-                for (int k = 0; k < 3; k++)
+                var wf = Object.FindFirstObjectByType<WoodFireRig>(); var rot = Quaternion.Euler(0f, cs.BenchYaw, 0f); float top = cs.BenchSolid.bounds.max.y, floor = r.SeenY(cs.BenchAt.x, cs.BenchAt.z);
+                Say($"  the bench top is {top - floor:0.00} m over the floor he sees");
+                foreach (var kind in new[] { "stick", "log" }) for (int n = 0; n < 3; n++)
                 {
-                    var q = ps[k]; float rad = GE.Survival.FireScene.WoodFireRig.VisR(q), lowA = q.A.y - rad - top, lowB = q.B.y - rad - top; var mid = (q.A + q.B) * 0.5f; var loc = Quaternion.Inverse(rot) * (mid - cs.BenchAt);
-                    bool on = Mathf.Abs(lowA) < 0.04f && Mathf.Abs(lowB) < 0.04f, down = q.A.y - rad < floor + 0.15f && q.B.y - rad < floor + 0.15f;
-                    Say($"  WOOD ON THE BENCH {k + 1}, {names[k]}: put at {y0[k] - rad - top:+0.00;-0.00} m from the top; after 4 s its ends' undersides are {lowA * 100f:+0;-0} cm and {lowB * 100f:+0;-0} cm from the top, its middle {loc.x:+0.00;-0.00} m along and {loc.z:+0.00;-0.00} m across from the bench's middle: {(on ? "it LIES ON THE TOP" : down ? "it lies on the floor" : "it lies NEITHER on the top nor on the floor")}");
-                }
-                // the same piece kind, this time put by the gate just over the top (not by the fire's own lay), to see whether the top HOLDS wood that is on it
-                {
-                    var wf = Object.FindFirstObjectByType<GE.Survival.FireScene.WoodFireRig>(); var q = r.WreckWood(false, cs.BenchAt + rot * new Vector3(0f, 0f, 0.12f), rot * Vector3.right); float rad = GE.Survival.FireScene.WoodFireRig.VisR(q);
-                    q.A.y = q.B.y = top + rad + 0.05f; q.Layout(); wf.Bodies?.Put(q, true); yield return Wait(4f);
-                    float lowA = q.A.y - rad - top, lowB = q.B.y - rad - top; var loc = Quaternion.Inverse(rot) * ((q.A + q.B) * 0.5f - cs.BenchAt);
-                    Say($"  WOOD ON THE BENCH 4, FORCED 5 cm over the top along the bench: after 4 s its ends' undersides are {lowA * 100f:+0;-0} cm and {lowB * 100f:+0;-0} cm from the top, its middle {loc.x:+0.00;-0.00} m along and {loc.z:+0.00;-0.00} m across: {(Mathf.Abs(lowA) < 0.04f && Mathf.Abs(lowB) < 0.04f ? "the top HOLDS it" : "the top does NOT hold it level")}");
+                    yield return Aim(bAt + rot * new Vector3((n - 1) * 0.25f, 0f, 0f), 0.8f, () => cs.BenchAimed);
+                    float len = kind == "stick" ? 0.7f : 0.45f; var near = pt.position - pt.forward * 0.7f; near.y = r.SeenY(near.x, near.z);
+                    var q = wf.W.Make(kind, 0.1f, near, near + pt.right * len); wf.W.Pieces.Add(q); wf.PlaceAt(q, near, pt.right); yield return Wait(0.6f);
+                    bool took = wf.TakeIntoHand(q); yield return Wait(1f); float rad = WoodFireRig.VisR(q); var l0 = Quaternion.Inverse(rot) * ((q.A + q.B) * 0.5f - cs.BenchAt); float h0 = Mathf.Min(q.A.y, q.B.y) - rad - top;
+                    bool over = Mathf.Abs(l0.x) < CraftSlice.BenchLongM * 0.5f && Mathf.Abs(l0.z) < CraftSlice.BenchDeepM * 0.5f; bool let = wf.QTap(); string said = W.LastSay; yield return Wait(3.5f); var m1 = (q.A + q.B) * 0.5f; yield return Wait(0.5f);
+                    float lowA = q.A.y - rad - top, lowB = q.B.y - rad - top; var loc = Quaternion.Inverse(rot) * ((q.A + q.B) * 0.5f - cs.BenchAt); float drift = ((q.A + q.B) * 0.5f - m1).magnitude;
+                    bool on = Mathf.Abs(lowA) < 0.04f && Mathf.Abs(lowB) < 0.04f, down = Mathf.Abs(q.A.y - rad - floor) < 0.12f && Mathf.Abs(q.B.y - rad - floor) < 0.12f;
+                    Say($"  WOOD BY HAND {kind} {n + 1}: {(took ? "in his hand" : "NOT taken into the hand")}, standing {Flat(pt.position - cs.BenchAt).magnitude:0.00} m from the bench's middle; when let go its middle was {l0.x:+0.00;-0.00} m along and {l0.z:+0.00;-0.00} m across from the bench's middle, its lowest point {h0 * 100f:+0;-0} cm from the top ({(over ? "over the top" : "NOT over the top")}); Q {(let ? "let it go" : "did NOTHING")} ('{said}'); after 4 s its ends' undersides are {lowA * 100f:+0;-0} cm and {lowB * 100f:+0;-0} cm from the top, its middle {loc.x:+0.00;-0.00} m along and {loc.z:+0.00;-0.00} m across, it moved {drift * 100f:0.0} cm in the last half second: {(on ? "it LIES ON THE TOP" : down ? "it lies on the floor" : "it lies NEITHER flat on the top nor flat on the floor")}");
                 }
                 yield return Still("4b_wood_on_bench");
+                // the bench by the hull fire at night, no light of the gate's
+                O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 22f)); yield return Wait(1.5f);
+                { var toFire = Flat(r.HullFireAt - cs.BenchAt).normalized; var from = cs.BenchAt + toFire * 1.5f + Quaternion.Euler(0f, 90f, 0f) * toFire * 0.5f; from.y = r.SeenY(from.x, from.z); var to = Flat(cs.BenchAt - from); float yw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; O.Move.Place(from, yw); if (T.Camera) { T.Camera.Yaw = yw; T.Camera.Pitch = 20f; } }
+                yield return Wait(1f); Say($"  FORCED: the clock set to 22:00 for one still of the bench by the hull fire ({Flat(r.HullFireAt - cs.BenchAt).magnitude:0.0} m from it); no light added"); yield return Still("4c_bench_by_hull_fire_night");
+                O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); yield return Aim(bAt, 1.7f, () => cs.BenchAimed);
             }
             bool locked = Cursor.lockState == CursorLockMode.Locked; yield return Click5(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)); yield return Wait(0.3f);
             bool byClick = cs.ListOpen; if (!byClick) { cs.OpenList(); Say($"  FORCED: the list opened by the gate's own call (the cursor was {(locked ? "locked" : "not locked in this batch run, and the click needs the locked cursor of play")})"); }
@@ -156,6 +161,34 @@ namespace GE.Survival.CrashWatch.EditorTools
             int i5 = Nearest(0, pt.position); if (i5 >= 0 && Flat(cs.Pieces[i5].At - pt.position).magnitude < 40f) { yield return Aim(cs.Pieces[i5].At + Vector3.up * 0.05f, 1.2f, () => cs.Aimed == i5); yield return Tap5(Key.F); yield return Wait(0.3f); }
             Say($"  FORCED: 5000 things laid 150 m off as data: laying took {layMs:0.0} ms, drawing all their squares once {allMs:0.0} ms ({cs.Chunks} squares); taking one thing by him afterwards redrew its own square in {cs.LastRebuildMs:0.00} ms; bodies made by the slice: {objs}");
             Check22(cs.Pieces.Count == n0 + 5000 && cs.LastRebuildMs < 5f && objs == 0, "5000 lying things add no object, no body and no frame work: a pick-up redraws one 16 m square");
+            // ---- 6 restart (Alt+R) and death with the slice ----
+            {
+                var spot0 = cs.BenchAt; int made = (FrozenDead.ClothesOn ? 1 : 0); int magsNow = inv.Inv.CountOf(CrashWatchPatrol.MagId);
+                Say($"  before the restart: bench {(cs.BenchBuilt ? "built" : "not built")}, the crash holds {r.BenchSolids.Count} bench solid, scrap metal in the pack {Metal()}, warm clothes {(made == 1 ? "worn" : "not worn")}, magazines {magsNow}, lying things {cs.Pieces.Count - CountGone()}, plates broken {cs.PlatesBroken}");
+                for (int round = 0; round < 2; round++)
+                {
+                    string how = round == 0 ? "Alt+R" : "death"; int n0 = CrashWatchRestart.Count;
+                    if (round == 1)
+                    {   // something to lose again: metal into the pack, the bench built
+                        for (int k = 0; k < S.craftBenchMetal + 2; k++) inv.Inv.Add(CraftSlice.Metal, CraftSlice.Metal);
+                        yield return Aim(cs.BenchAt + Vector3.up * 0.5f, 2.5f, () => true); inv.ByHand(1); yield return Wait(1f);
+                        Say($"  FORCED before the death: {S.craftBenchMetal + 2} scrap metal put in the pack, the bench built again ({(cs.BenchBuilt ? "built" : "NOT built")}, the crash holds {r.BenchSolids.Count} solid), {Metal()} scrap metal left in the pack");
+                        cb.Kill("FORCED: killed by the gate");
+                    }
+                    else yield return AltR36();
+                    { double t0 = UnityEditor.EditorApplication.timeSinceStartup; while ((CrashWatchRestart.Count == n0 || CrashWatchRestart.Busy) && UnityEditor.EditorApplication.timeSinceStartup - t0 < 400.0) yield return null; }
+                    { double t0 = UnityEditor.EditorApplication.timeSinceStartup; while ((CraftSlice.I == null || !CraftSlice.I.Laid || Object.FindAnyObjectByType<LoopInventory>() == null || Object.FindAnyObjectByType<LoopInventory>().Inv == null) && UnityEditor.EditorApplication.timeSinceStartup - t0 < 120.0) yield return null; }
+                    cs = CraftSlice.I; r = CrashWatchRig.I; S = r.S; cb = Object.FindAnyObjectByType<ColdBody>(); inv = Object.FindAnyObjectByType<LoopInventory>(); pt = O.Valley.Player.transform; yield return Wait(1f);
+                    Check22(CrashWatchRestart.Count == n0 + 1 && cs && cs.Laid, $"{how}: the restart ran ({CrashWatchRestart.LastWhy}) and the slice is laid again");
+                    Check22(!cs.BenchBuilt && cs.BenchBuilds == 0 && r.BenchSolids.Count == 0 && !inv.HandCan(1), $"{how}: the bench is gone (the crash holds {r.BenchSolids.Count} bench solid); the row reads 'BENCH {inv.HandNeeds(1)}'");
+                    Check22(Flat(cs.BenchAt - spot0).magnitude < 0.01f, $"{how}: the reserved spot is the same place ({Flat(cs.BenchAt - spot0).magnitude:0.00} m from before)");
+                    Check22(Metal() == 0 && inv.Inv.CountOf(CraftSlice.Cloth) == 0 && inv.Inv.CountOf(CraftSlice.Powder) == 0, $"{how}: no scrap metal, cloth or powder tin in the pack ({Metal()}, {inv.Inv.CountOf(CraftSlice.Cloth)}, {inv.Inv.CountOf(CraftSlice.Powder)})");
+                    Check22(!FrozenDead.ClothesOn && SnowRig.ClothesC < 0.01f && FrozenDead.CoatC <= 0f, $"{how}: no warm clothes and no coat on him (what he wears warms him by {SnowRig.ClothesC:0.0})");
+                    Check22(inv.Inv.CountOf(CrashWatchPatrol.MagId) == magsStart, $"{how}: magazines in the pack {inv.Inv.CountOf(CrashWatchPatrol.MagId)}, as at the first start ({magsStart})");
+                    Check22(cs.Lying(0) == lay0[0] && cs.Lying(1) == lay0[1] && cs.Lying(2) == lay0[2] && cs.Plates.Count == lay0[3] && cs.PlatesBroken == 0 && cs.Pieces.Count == lay0[4], $"{how}: the wreck's things lie as at the first start: scrap metal {cs.Lying(0)}, cloth {cs.Lying(1)}, powder tins {cs.Lying(2)}, plates {cs.Plates.Count} whole (first start {lay0[0]}, {lay0[1]}, {lay0[2]}, {lay0[3]}); the 5000 laid by the gate are gone ({cs.Pieces.Count} things in all)");
+                    { var k2 = cs.Clothes(); var a2 = cs.Ammo(); Say($"  {how}: the recipes read: {Line(k2)} | {Line(a2)}"); }
+                }
+            }
             Time.captureFramerate = 0; In5.End();
         }
     }

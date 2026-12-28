@@ -235,8 +235,10 @@ namespace GE.Survival.CrashWatch
         /// <summary>The bench's footprint and height (the Lead 12-28: little room at the spot, within about 1 m by 0.6 m)</summary>
         public const float BenchLongM = 1f, BenchDeepM = 0.6f, BenchTopM = 0.86f;
         public bool BenchBuilt => bench; float builtAt = -9f; public int BenchBuilds { get; private set; }
-        public bool CanBuildBench => laid && !bench && (BenchSpotKnown || ReadSpot()) && Pack(Metal) >= Mathf.Max(0, S.craftBenchMetal);
-        public string BenchNeeds => bench ? "built, at the hull" : $"{Mathf.Max(0, S.craftBenchMetal)} scrap metal ({Pack(Metal)}), it stands at the hull";
+        float SpotFarM { get { var me = one.Valley.Player.transform.position; return Flat(BenchAt - me).magnitude; } }
+        bool SpotNear => SpotFarM <= Mathf.Max(0.5f, S.craftBenchBuildM);
+        public bool CanBuildBench => laid && !bench && (BenchSpotKnown || ReadSpot()) && SpotNear && Pack(Metal) >= Mathf.Max(0, S.craftBenchMetal);
+        public string BenchNeeds => bench ? "built, at the hull" : $"{Mathf.Max(0, S.craftBenchMetal)} scrap metal ({Pack(Metal)}), " + (!BenchSpotKnown && !ReadSpot() ? "at the hull" : SpotNear ? "it goes up here at the hull" : $"it goes up at the hull, {SpotFarM:0} m from here");
         /// <summary>BY HAND, BENCH: wreck metal out of the pack, the bench on its reserved spot</summary>
         public bool BuildBench()
         {
@@ -244,11 +246,12 @@ namespace GE.Survival.CrashWatch
             if (bench) { Sfx.Play("cant_thud", me, 0.6f); Say("the bench is built: it stands at the hull"); return false; }
             if (Pack(Metal) < need) { Sfx.Play("cant_thud", me, 0.6f); Say($"the bench needs scrap metal {Pack(Metal)} / {need}"); return false; }
             if (!ReadSpot()) { Sfx.Play("cant_thud", me, 0.6f); Say("no place for the bench at the hull yet"); return false; }
+            if (!SpotNear) { Sfx.Play("cant_thud", me, 0.6f); Say($"the bench goes up at the hull, {SpotFarM:0} m from here: go there to build it"); return false; }
             if (Flat(me - BenchAt).magnitude < 0.9f && Mathf.Abs(me.y - BenchAt.y) < 2f) { Sfx.Play("cant_thud", me, 0.6f); Say("he stands where the bench goes: step aside"); return false; }
             for (int k = 0; k < need; k++) inv.TakeOne(Metal);
             MakeBench(); builtAt = Time.time; BenchBuilds++; stoodSaid = false; bench.localScale = Vector3.one * 0.05f;
             Sfx.Play("bullet_hit_metal", me, 0.8f, 0.7f); Sfx.Play("stone_drop_snow", BenchAt, 1f, 0.9f); Sfx.Play("bullet_hit_metal", BenchAt, 0.9f, 0.6f);
-            float m = Flat(BenchAt - me).magnitude; Say(m < 8f ? "built the bench: left click on it to craft" : $"built the bench: it stands at the hull, {m:0} m from here", 5f); PlayLog.Note("bench built by hand"); return true;
+            Say("built the bench: left click on it to craft", 5f); PlayLog.Note("bench built by hand"); return true;
         }
         void MakeBench()
         {

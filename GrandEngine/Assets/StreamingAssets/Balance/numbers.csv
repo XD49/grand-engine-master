@@ -66,6 +66,7 @@ clothes.cloth,4,cloth,1,50
 clothes.cloth_no_coat,6,cloth,1,50
 craft.on,1,switch,0,1
 craft.bench_metal,6,metal,0,50
+craft.bench_build_m,5,m,0,50
 craft.clothes_metal,2,metal,0,50
 craft.ammo_powder,1,powder,1,50
 craft.ammo_metal,1,metal,0,50
