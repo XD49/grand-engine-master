@@ -21,10 +21,33 @@ namespace GE.Survival.Terrain
         public static int LastRiverHoles { get; private set; } public static int LastRiverFloating { get; private set; }
         public static int LastRiverCells { get; private set; } public static float LastRiverMs { get; private set; }
 
-        public static int Build(ValleyMap v, Transform parent, float step = 1f)
+        // LAND-KEEP-1: the sheets of the start before this one, on new objects with a new material
+        public static int Put(List<(string name, Mesh mesh)> kept, Transform parent)
+        {
+            var mat = Look();
+            foreach (var (name, mesh) in kept)
+            {
+                var go = new GameObject(name); go.transform.SetParent(parent, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            return kept.Count;
+        }
+        public static List<(string name, Mesh mesh)> Sheets(Transform parent)
+        {
+            var l = new List<(string name, Mesh mesh)>();
+            foreach (Transform c in parent) if (c.name == "Water (stand-in)" || c.name == "River (stand-in)") l.Add((c.name, c.GetComponent<MeshFilter>().sharedMesh));
+            return l;
+        }
+        static Material Look()
         {
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             mat.SetColor("_BaseColor", StandIn); mat.SetFloat("_Smoothness", 0.85f); mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Cull", 0f); // both faces: the river strip's winding follows its line
+            return mat;
+        }
+
+        public static int Build(ValleyMap v, Transform parent, float step = 1f)
+        {
+            var mat = Look();
             int made = 0;
             for (int k = 0; k < v.WaterBodies; k++)
             {

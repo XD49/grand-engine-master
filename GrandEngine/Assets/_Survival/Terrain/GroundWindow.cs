@@ -49,19 +49,43 @@ namespace GE.Survival.Terrain
         public Vector2 Offset => new Vector2((offI - startI) * cell, (offJ - startJ) * cell);
 
         // a window of pages x pages pages of `page` points, centred on the start
-        public GroundWindow(TerrainGen g, int page, int pages, float cellSize)
+        public GroundWindow(TerrainGen g, int page, int pages, float cellSize, LandKeep.GroundCopy copy = null)
         {
             gen = g; Page = page; Pages = pages; cell = cellSize;
             int n = page * pages;
             var origin = new Vector2(-n * 0.5f * cell, -n * 0.5f * cell);
             Data = new GroundData(origin, n, n, cell);
             startI = offI = -n / 2; startJ = offJ = -n / 2;
-            Generate(0, 0, n, n);
+            if (copy != null) PutBase(copy); else Generate(0, 0, n, n);
             worker = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "GroundWindow ahead" };
             worker.Start();
             worker2 = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "GroundWindow ahead 2" };
             worker2.Start();
             MakeAhead();
+        }
+
+        // LAND-KEEP-1: the window's generated points as they stand (only right after the land is made: nothing has changed a point yet)
+        public LandKeep.GroundCopy CopyBase()
+        {
+            int n = Page * Pages; var c = new LandKeep.GroundCopy { N = n, Cell = cell, OffI = offI, OffJ = offJ, Shifts = Shifts, Ground = new float[n * n], Snow = new float[n * n], Packed = new float[n * n], Ice = new float[n * n], Water = new float[n * n], Kind = new GroundKind[n * n] };
+            Parallel.For(0, n, j =>
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    int k = j * n + i; c.Ground[k] = Data.BaseGroundAt(i, j); c.Snow[k] = Data.BaseSnowAt(i, j); c.Packed[k] = Data.BasePackedAt(i, j);
+                    c.Ice[k] = Data.BaseIceAt(i, j); c.Water[k] = Data.WaterAt(i, j); c.Kind[k] = Data.KindAt(i, j);
+                }
+            });
+            return c;
+        }
+        // the copy into this new window: the window stands where the copy was taken (its points are copied in, never shared)
+        void PutBase(LandKeep.GroundCopy c)
+        {
+            float t0 = Time.realtimeSinceStartup; int n = Page * Pages;
+            if (c.OffI != offI || c.OffJ != offJ) { Data.Shift((int)(c.OffI - offI), (int)(c.OffJ - offJ)); offI = c.OffI; offJ = c.OffJ; }
+            Data.SetGeneratedBlock(0, 0, n, n, c.Ground, c.Kind, c.Snow, c.Ice);
+            Parallel.For(0, n, j => { for (int i = 0; i < n; i++) { int k = j * n + i; Data.SetWater(i, j, c.Water[k]); if (c.Packed[k] > 0f) Data.SetGeneratedPacked(i, j, c.Packed[k]); } });
+            Shifts = c.Shifts; LastGenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
 
         void Work()
