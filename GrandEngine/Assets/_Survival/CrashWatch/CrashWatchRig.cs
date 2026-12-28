@@ -335,6 +335,7 @@ namespace GE.Survival.CrashWatch
             }
             return n;
         }
+        public float FloorTop(float x, float z) => floorChunks.Count > 0 || plates.Count > 0 ? PlateTop(x, z) : -1e9f; Bounds crashBox; public bool InCrashBox(Vector3 p) => crashBox.size.x > 0f && p.x > crashBox.min.x && p.x < crashBox.max.x && p.z > crashBox.min.z && p.z < crashBox.max.z;
         void SolidFloors()
         {
             if (!S.solidFloors || !crashRoot) return; var sw = System.Diagnostics.Stopwatch.StartNew(); int hull = 0, bank = 0, deb = 0, soot = 0, sheets = 0;
@@ -349,6 +350,13 @@ namespace GE.Survival.CrashWatch
                     if (ny < 0.7f) continue; var mid = (a + b + c) / 3f; if (T.Ground == null || !T.Ground.Contains(mid.x, mid.z)) continue; float over = Mathf.Max(a.y, Mathf.Max(b.y, c.y)) - G(mid.x, mid.z); if (over < 0.005f || over > S.floorFillOverM) continue;
                     if (isHull) hull += FloorTri(a, b, c, 0f); else deb += FloorTri(a, b, c, 0f);
                 }
+            }
+            { bool first = true; foreach (var mc in crashRoot.GetComponentsInChildren<Collider>()) { if (first) { crashBox = mc.bounds; first = false; } else crashBox.Encapsulate(mc.bounds); } crashBox.Expand(2f); }
+            // the Lead 12-28: a piece rests on the bank's snow as he sees it: the drawn bank's top is floor too (it lies 1 to 8 cm over its solid in places)
+            foreach (var mf in crashRoot.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!mf.name.StartsWith("BERM_") || !mf.sharedMesh || !mf.sharedMesh.isReadable) continue; var mr0 = mf.GetComponent<MeshRenderer>(); if (!mr0 || !mr0.enabled) continue; var v = mf.sharedMesh.vertices; var tr = mf.sharedMesh.triangles; var tm = mf.transform.localToWorldMatrix; for (int i = 0; i < v.Length; i++) v[i] = tm.MultiplyPoint3x4(v[i]);
+                for (int i = 0; i + 2 < tr.Length; i += 3) { Vector3 a = v[tr[i]], b = v[tr[i + 1]], c = v[tr[i + 2]]; if (Mathf.Abs(Vector3.Cross(b - a, c - a).normalized.y) < 0.2f) continue; bank += FloorTri(a, b, c, 0f); }
             }
             sootFloorRoot = new GameObject("CW soot floor (solid, not drawn)");
             foreach (var mf in crashRoot.GetComponentsInChildren<MeshFilter>())

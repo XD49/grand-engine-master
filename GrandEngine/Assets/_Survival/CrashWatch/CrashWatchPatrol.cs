@@ -372,8 +372,28 @@ namespace GE.Survival.CrashWatch
         // and is its cell closed ground on its own map. Counted by solid and by what it was doing; a line every 60 s and the totals
         static readonly bool throughOn = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwThrough") >= 0; float throughT, throughSayT; int thN, thSolid, thCell, thBank, thWall, thPlate; float thPlateMost; string thWallFirst = ""; readonly Dictionary<int, Vector3> thLast = new Dictionary<int, Vector3>(); readonly SortedDictionary<string, int> thWallBy = new SortedDictionary<string, int>(); float thSinkDiff, thSinkMost, thDeep;
         readonly SortedDictionary<string, int> thBy = new SortedDictionary<string, int>(), thDoing = new SortedDictionary<string, int>(); readonly Collider[] thHits = new Collider[16]; string thFirst = "";
-        public string ThroughNote => $"{thN} samples of living machines (each 0.5 s); {thWall} times one CROSSED an upright face of the wreck between two samples (by solid:{ThJ(thWallBy)}){(thWallFirst.Length > 0 ? " first:" + thWallFirst : "")}; {thPlate} samples standing where a near-flat plate lies over the ground (drawn at the ground, so IN the plate; the plate up to {thPlateMost * 100f:0} cm over the ground); {thSolid} with the body inside a solid of the wreck ({thBank} of them inside a closed snow bank); {thCell} in a cell that is closed on their map; the deepest inside a solid {thDeep * 100f:0} cm; sunk at most {thSinkMost * 100f:0} cm, at most {thSinkDiff * 100f:0.0} cm off what he sinks at the same spot. By solid:{ThJ(thBy)} By what it was doing:{ThJ(thDoing)}{(thFirst.Length > 0 ? " First cases:" + thFirst : "")}";
+        public string ThroughNote => $"the body rule slid a machine along a wall {BodyPushes} times and held its step {BodyHeld} times; " + $"{thN} samples of living machines (each 0.5 s); {thWall} times one CROSSED an upright face of the wreck between two samples (by solid:{ThJ(thWallBy)}){(thWallFirst.Length > 0 ? " first:" + thWallFirst : "")}; {thPlate} samples with a near-flat plate over 5 cm above its feet (its feet IN the plate; at most {thPlateMost * 100f:0} cm); {thSolid} with the body inside a solid of the wreck ({thBank} of them inside a closed snow bank); {thCell} in a cell that is closed on their map; the deepest inside a solid {thDeep * 100f:0} cm; sunk at most {thSinkMost * 100f:0} cm, at most {thSinkDiff * 100f:0.0} cm off what he sinks at the same spot. By solid:{ThJ(thBy)} By what it was doing:{ThJ(thDoing)}{(thFirst.Length > 0 ? " First cases:" + thFirst : "")}";
         static string ThJ(SortedDictionary<string, int> d) { string o = ""; foreach (var kv in d) o += $" {kv.Key} {kv.Value};"; return o.Length > 0 ? o : " none"; }
+        // HULL-NIGHT-BUGS-1 (Lead grant 12-28): a machine's body never rests inside a solid of the wreck. Asked by the swarm for each step: from where it stands, to where it would stand.
+        // Its chest (a ball 0.25 m, at 0.45 and 0.9 m over its feet) is pushed sideways out of any upright solid of the wreck; if it is still inside, the step is not taken.
+        // Banks and floors are not walls here (the map closes banks; it stands ON floors). Nothing about when or whom it attacks
+        static readonly Collider[] bodyHits = new Collider[16]; public int BodyPushes { get; private set; } public int BodyHeld { get; private set; }
+        bool BodyWall(Collider c) => c && !c.isTrigger && !c.attachedRigidbody && c.transform.IsChildOf(r.CrashRoot) && !CrashWatchRig.WalkBank(c) && c.name != "HULL_floor_fill";
+        bool BodyIn(float x, float z)
+        {
+            float y = Mathf.Max(G(x, z), r.FloorTop(x, z));
+            foreach (float up in new[] { 0.45f, 0.9f }) { int n = Physics.OverlapSphereNonAlloc(new Vector3(x, y + up, z), 0.25f, bodyHits, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (BodyWall(bodyHits[i])) return true; }
+            return false;
+        }
+        // the step as it wants it; else along one axis only (it slides on the wall); else it stays. One already inside may move freely (its way out)
+        Vector3 BodyOut(Vector3 from, Vector3 to)
+        {
+            if (!r || !r.CrashRoot || !r.InCrashBox(to) || !BodyIn(to.x, to.z)) return to;
+            if ((from - to).sqrMagnitude < 1e-8f || BodyIn(from.x, from.z)) return to;
+            if (!BodyIn(to.x, from.z)) { BodyPushes++; return new Vector3(to.x, to.y, from.z); }
+            if (!BodyIn(from.x, to.z)) { BodyPushes++; return new Vector3(from.x, to.y, to.z); }
+            BodyHeld++; return new Vector3(from.x, to.y, from.z);
+        }
         void ThroughTick()
         {
             if (!throughOn || !Swarm || !r.CrashRoot || Time.time < throughT) return; throughT = Time.time + 0.5f;
@@ -383,7 +403,7 @@ namespace GE.Survival.CrashWatch
                 if (!Swarm.IsAlive(k)) continue; var p = Swarm.Pos[k]; float gy = G(p.x, p.z); thN++; string inName = null; float deep = 0f;
                 foreach (float up in new[] { 0.45f, 0.9f })
                 {
-                    var c0 = new Vector3(p.x, gy + up, p.z); int n = Physics.OverlapSphereNonAlloc(c0, 0.15f, thHits, ~0, QueryTriggerInteraction.Ignore);
+                    var c0 = new Vector3(p.x, p.y + up, p.z); int n = Physics.OverlapSphereNonAlloc(c0, 0.15f, thHits, ~0, QueryTriggerInteraction.Ignore);
                     for (int i = 0; i < n; i++)
                     {
                         var c = thHits[i]; if (!c || c.attachedRigidbody || !c.transform.IsChildOf(r.CrashRoot) || BankOpen(c) || c.name == "HULL_floor_fill") continue;
@@ -396,14 +416,14 @@ namespace GE.Survival.CrashWatch
                 // crossed a wall since the last sample? a line at knee and chest height between the two places, both ways (most solids are one-sided), against the wreck's upright faces
                 if (thLast.TryGetValue(k, out var was) && Flat(was - p).magnitude < 3f && Flat(was - p).magnitude > 0.02f)
                 {
-                    string wall = null; foreach (float up in new[] { 0.45f, 0.9f }) { Vector3 a0 = new Vector3(was.x, G(was.x, was.z) + up, was.z), b0 = new Vector3(p.x, gy + up, p.z);
+                    string wall = null; foreach (float up in new[] { 0.45f, 0.9f }) { Vector3 a0 = new Vector3(was.x, was.y + up, was.z), b0 = new Vector3(p.x, p.y + up, p.z);
                         foreach (var (f, t) in new[] { (a0, b0), (b0, a0) }) foreach (var h in Physics.RaycastAll(f, (t - f).normalized, (t - f).magnitude, ~0, QueryTriggerInteraction.Ignore)) { var c = h.collider; if (!c || c.attachedRigidbody || !c.transform.IsChildOf(r.CrashRoot) || BankOpen(c) || c.name == "HULL_floor_fill" || Mathf.Abs(h.normal.y) > 0.5f) continue; wall = c.name; } }
                     if (wall != null) { thWall++; thWallBy[wall] = (thWallBy.TryGetValue(wall, out int w0) ? w0 : 0) + 1; if (thWall <= 12) thWallFirst += $" [clock {(one && one.Clock != null ? one.Clock.Face : "-")}: machine {k} from ({was.x:0.0}, {was.z:0.0}) to ({p.x:0.0}, {p.z:0.0}) through {wall}, {Swarm.Doing[k]}, {Flat(p - Me()).magnitude:0.0} m from him]"; }
                 }
                 thLast[k] = p;
                 // standing in a floor plate: a near-flat face of the wreck over the ground at its place (it is drawn at the ground's height, under the plate)
                 { float plate = 0f; foreach (var h in Physics.RaycastAll(new Vector3(p.x, gy + 1.2f, p.z), Vector3.down, 1.15f, ~0, QueryTriggerInteraction.Ignore)) { var c = h.collider; if (!c || c.attachedRigidbody || !c.transform.IsChildOf(r.CrashRoot) || CrashWatchRig.WalkBank(c) || c.name == "HULL_floor_fill" || h.normal.y < 0.7f) continue; plate = Mathf.Max(plate, h.point.y - gy); }
-                  if (plate > 0.05f) { thPlate++; thPlateMost = Mathf.Max(thPlateMost, plate); } }
+                  plate -= p.y - gy; if (plate > 0.05f) { thPlate++; thPlateMost = Mathf.Max(thPlateMost, plate); } }
                 if (inName == null) continue; thSolid++; thDeep = Mathf.Max(thDeep, deep); if (inName.Contains("BERM") || inName.Contains("bank") || inName.Contains("PLUG")) thBank++;
                 thBy[inName] = (thBy.TryGetValue(inName, out int a) ? a : 0) + 1; string dn = Swarm.Doing[k].ToString() + (cell ? " in a closed cell" : " in an OPEN cell"); thDoing[dn] = (thDoing.TryGetValue(dn, out int b) ? b : 0) + 1;
                 if (thSolid <= 12) thFirst += $" [clock {(one && one.Clock != null ? one.Clock.Face : "-")}: machine {k} at ({p.x:0.0}, {p.z:0.0}) {deep * 100f:0} cm inside {inName}, {dn}, {Flat(p - Me()).magnitude:0.0} m from him]";
@@ -462,7 +482,7 @@ namespace GE.Survival.CrashWatch
         void MakeSwarm()
         {
             var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>(); CrashWatchSheet.Made(Swarm); CrashWatchSheet.Made(Life);
-            Swarm.Host = r.T; Swarm.Blocked = RockAt; RocksOnMap = -1; Swarm.FollowPlayer = false; Swarm.SetSite(r.SpawnAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
+            Swarm.Host = r.T; Swarm.Blocked = RockAt; Swarm.FloorOver = r.FloorTop; Swarm.BodyRule = BodyOut; RocksOnMap = -1; Swarm.FollowPlayer = false; Swarm.SetSite(r.SpawnAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
             hpWas = Swarm.settings.hp; biteHurtWas = Life.settings.biteHurt; biteEveryWas = Life.settings.biteEveryS; reachWas = Life.settings.reachM; bedFullWas = Life.settings.bedFullAt; farFullWas = Life.settings.farFullAt; bedNearWas = Life.settings.bedNearM; huntWas = Life.settings.huntTickets; biteTicketsWas = Life.settings.biteTickets;
         }
         void Live()
