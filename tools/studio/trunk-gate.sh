@@ -4,6 +4,8 @@
 #   bash tools/studio/trunk-gate.sh --steps FILE    run the steps listed in FILE instead (same format as STEPS below; used for the nightly list)
 #   bash tools/studio/trunk-gate.sh --list          print the steps and exit
 #   bash tools/studio/trunk-gate.sh --commit REV    test another commit, e.g. --commit origin/survival/sleeper-1 (the steps are this file's)
+#   ... --tests "ASM;ASM" [--baseline FILE]          also run those EditMode test assemblies; the failed tests are listed in reports/gate/<commit>-tests.txt;
+#                                                    with a baseline (such a list from the trunk) only a failure NOT in it is red, else every failure is red
 # Unity: $UNITY if set, else the version in GrandEngine/ProjectSettings/ProjectVersion.txt from the Unity Hub's usual places.
 # Prints one line per step, ends GATE GREEN or GATE RED, exit 0 or 1, writes reports/gate/<commit>.txt.
 # A step that did not start, timed out, left no log or no pass line is RED. Nothing here is written for one PC.
@@ -14,8 +16,8 @@
 set -u
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "GATE RED: not inside a git checkout"; exit 1; }
 PROJ="$ROOT/GrandEngine"
-STEPFILE=""; LISTONLY=0; REV=HEAD
-while [ $# -gt 0 ]; do case "$1" in --steps) STEPFILE="$2"; shift 2;; --list) LISTONLY=1; shift;; --commit) REV="$2"; shift 2;; *) echo "unknown argument $1"; exit 2;; esac; done
+STEPFILE=""; LISTONLY=0; REV=HEAD; TESTS=""; BASE=""
+while [ $# -gt 0 ]; do case "$1" in --steps) STEPFILE="$2"; shift 2;; --list) LISTONLY=1; shift;; --commit) REV="$2"; shift 2;; --tests) TESTS="$2"; shift 2;; --baseline) BASE="$2"; shift 2;; *) echo "unknown argument $1"; exit 2;; esac; done
 
 # ---- the steps: name | timeout seconds | batch arguments | the line that must be in the log for green ----
 # compile: no method, Unity opens the project and quits; green = exit 0 and no compile error.
@@ -92,5 +94,20 @@ while IFS='|' read -r NAME TMO ARGS PASS; do
   if [ -z "$WHY" ]; then say "GREEN $NAME (${DT} s)"; else say "RED   $NAME (${DT} s): $WHY"; RED=1; [ "$NAME" = compile ] && NOCODE="the compile step is red"
     grep -E "^(CWPROBE |RIGGATE )?.{0,12}(FAIL|FAILED)" "$LOG" 2>/dev/null | head -4 | cut -c1-200 | sed 's/^/      fail line: /' >> "$OUT"; fi
 done <<< "$STEPS"
+if [ -n "$TESTS" ]; then
+  T0=$SECONDS; XML="$LOGDIR/tests.xml"; TL="$OUTDIR/$COMMIT-tests.txt"; rm -f "$XML"
+  if [ -n "$NOCODE" ]; then say "RED   tests (0 s): not run, $NOCODE"; RED=1
+  else
+    ( timeout -k 30 3600 "$U" -batchmode -nographics -projectPath "$PROJ" -logFile "$LOGDIR/tests.log" -runTests -testPlatform EditMode -assemblyNames "$TESTS" -testResults "$XML" > /dev/null 2>&1 ) 2>/dev/null; CODE=$?
+    if [ ! -s "$XML" ]; then say "RED   tests ($((SECONDS - T0)) s): no results file (exit $CODE)"; RED=1
+    else
+      tr -d '\r' < "$XML" | grep -o '<test-case [^>]*' | grep 'result="Failed"' | sed 's/.*fullname="\([^"]*\)".*/\1/' | sort -u > "$TL"
+      NT="$(tr -d '\r' < "$XML" | grep -o '<test-run [^>]*' | sed 's/.*total="\([0-9]*\)".*passed="\([0-9]*\)".*failed="\([0-9]*\)".*/\1 run, \2 passed, \3 failed/')"
+      if [ -n "$BASE" ]; then NEW="$(tr -d '\r' < "$BASE" | sort -u | comm -13 - "$TL")"; else NEW="$(cat "$TL")"; fi
+      if [ -z "$NEW" ]; then say "GREEN tests ($((SECONDS - T0)) s): $NT${BASE:+, no failure that the baseline does not have}"
+      else say "RED   tests ($((SECONDS - T0)) s): $NT; new failures: $(echo "$NEW" | wc -l | tr -d ' ')"; echo "$NEW" | head -10 | sed 's/^/      failed: /' >> "$OUT"; echo "$NEW" | head -10 | sed 's/^/      failed: /'; RED=1; fi
+    fi
+  fi
+fi
 say "all steps: $((SECONDS - T_ALL)) s; logs in reports/gate/logs/$COMMIT/"
 if [ "$RED" = 0 ]; then say "GATE GREEN"; exit 0; else say "GATE RED"; exit 1; fi
