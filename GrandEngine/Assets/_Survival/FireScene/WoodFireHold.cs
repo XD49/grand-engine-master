@@ -343,7 +343,8 @@ namespace GE.Survival.FireScene
                 if (p.AllAsh || twin.ContainsKey(p)) continue;
                 twin[p] = Hold.NewPiece(p.Kind, p.A, p.B, Mathf.Max(0.004f, VisR(p)), Mathf.Max(0.01f, p.Kg));
             }
-            twinGone.Clear(); foreach (var kv in twin) if (kv.Key.AllAsh || !W.Pieces.Contains(kv.Key)) twinGone.Add(kv.Key);
+            twinGone.Clear(); var there = W.Set.quickLookup ? W.PieceSet() : null; // LAG-1 C
+            foreach (var kv in twin) if (kv.Key.AllAsh || !(there != null ? there.Contains(kv.Key) : W.Pieces.Contains(kv.Key))) twinGone.Add(kv.Key);
             foreach (var p in twinGone)
             {
                 bool wasLive = p == Live; Hold.Remove(twin[p]); twin.Remove(p); Hands.Remove(p); airborne.Remove(p);

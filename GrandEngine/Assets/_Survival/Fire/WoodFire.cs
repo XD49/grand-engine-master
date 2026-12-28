@@ -151,6 +151,8 @@ namespace GE.Survival.Fire
         [Tooltip("Meltwater soaks wood up to this much water per kg of wood (charred wood and embers are porous: about its own weight)")] public float soakMaxWet = 1f;
         [Header("6: the forest burning threshold (director 12-12)")]
         [Tooltip("A fire's throw power P = kW x (1 + wind at it / this), m/s")] public float throwWindMs = 5f;
+        [Tooltip("LAG-1 B: work out the wind only at wood that uses it (hot or warm, or something hot in its reach). Off: at every piece, as before")] public bool windNearHeat = true;
+        [Tooltip("LAG-1 C: ask a set, not the list, whether a piece is still there (the hands, the dead trees, the drawn wood, the snow on it). Off: the list, as before")] public bool quickLookup = true;
         [Tooltip("Below this P a fire only dries and warms what its flames do not touch; at and above it, it throws heat and embers (calm 200 kW, 10 m/s 67 kW, 15 m/s 50 kW)")] public float throwP = 200f;
         [Tooltip("Thrown embers land downwind: within this many degrees of the wind's way (the forest's own cone)")] public float throwConeDeg = 30f;
         [Tooltip("... and on every side (upwind too, and all round in calm air) only this close, gap m")] public float throwSideM = 1f;
@@ -298,7 +300,10 @@ namespace GE.Survival.Fire
             var s = Set;
             // FIRE step 4: each piece feels the wind the drift feels at it (a wall or a rise upwind keeps it off); Shelter: at the biggest fire
             if (pw.Length < Pieces.Count) pw = new float[Pieces.Count * 2];
-            for (int k = 0; k < Pieces.Count; k++) { var m = Pieces[k].Mid; pw[k] = Snow != null && !Pieces[k].Held ? windMs * (1f - Mathf.Clamp01(Snow.ShelterAt(new Vector2(m.x, m.z)))) : windMs; }
+            // LAG-1 B: cold wood with no heat in it and nothing hot in reach never uses its wind: with windNearHeat on it is not asked for
+            // (< 0 = not asked); pass 2 asks for it the moment it finds something hot in reach
+            WindAsked = 0; bool nearHeat = s.windNearHeat && !OldPass && Snow != null;
+            for (int k = 0; k < Pieces.Count; k++) pw[k] = nearHeat && !Pieces[k].Held && !UsesWind(Pieces[k]) ? -1f : WindAt(Pieces[k], windMs);
             Shelter = 0f; if (Snow != null) { WoodGroup big = null; foreach (var gr in Groups) if (!gr.Held && (big == null || gr.Kw > big.Kw)) big = gr; if (big != null) Shelter = Mathf.Clamp01(Snow.ShelterAt(new Vector2(big.At.x, big.At.z))); }
             int pk;
             // 1: what each gives off (the segments are laid from the piece's ends every step: whatever moves a piece only sets A and B).
@@ -349,6 +354,7 @@ namespace GE.Survival.Fire
                 p.QAt = mid;
                 List<int> src = allIdx;
                 if (!OldPass) { src = cand; cand.Clear(); var lo = Vector3.Min(p.A, p.B) - Vector3.one * reachQ; var hi = Vector3.Max(p.A, p.B) + Vector3.one * reachQ; GridQuery(lo, hi, cand); cand.Sort(); }
+                if (wMs < 0f) { if (HotInReach(p, src)) pw[pk] = WindAt(p, windMs); wMs = pw[pk] >= 0f ? pw[pk] : windMs; windF = Mathf.Clamp01(wMs / 8f); }
                 HeatPiece(p, wMs, windF, windToward, src); if (Traces.Count > 0 && Traces.Contains(p)) traceWhy[p] = $"heat pass (far {far}, moved {moved})";
             }
             PartMs[1] = sw.Elapsed.TotalMilliseconds - t0; t0 += PartMs[1];
@@ -359,7 +365,8 @@ namespace GE.Survival.Fire
             foreach (var p in Pieces)
             {
                 bool noCatch = HeldNeverCatch && (p.Held || p.Carried);
-                float wMs = pw[++pk], coolW = s.coolKw * (1f + s.windCool * Mathf.Min(wMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * wMs;
+                float wMs = pw[++pk]; if (wMs < 0f) wMs = windMs; // not asked: every part of it is cold with no heat reaching it, nothing below uses it
+                float coolW = s.coolKw * (1f + s.windCool * Mathf.Min(wMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * wMs;
                 float eat = 1f + Mathf.Max(0f, s.windEatPerMs) * Mathf.Min(wMs, 12f); // WIND-1 (director 12-18): unsheltered wind eats the wood faster (burn-away only);
                 // with it on, wind no longer blows the flame off wood inside an established fire (a group of 1 kW or more, last step's); a fire under 1 kW is still blown out as before
                 float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm) * keepW;
@@ -443,6 +450,28 @@ namespace GE.Survival.Fire
             StepMs = sw.Elapsed.TotalMilliseconds; PartMs[3] = StepMs - t0; StepGcs = GC.CollectionCount(0) - gc0;
         }
         // PERF-1: the heat reaching each segment of one piece from the live segments listed (indices into live, in live's order)
+        [NonSerialized] public int WindAsked;                // LAG-1: pieces whose wind was worked out in the last step
+        float WindAt(WoodPiece p, float windMs) { if (Snow == null || p.Held) return windMs; WindAsked++; var m = p.Mid; return windMs * (1f - Mathf.Clamp01(Snow.ShelterAt(new Vector2(m.x, m.z)))); }
+        // the same first distance test HeatPiece makes: with nothing passing it, no heat, touch or catch comes out of that pass whatever the wind
+        bool HotInReach(WoodPiece p, List<int> from)
+        {
+            foreach (int ix in from) { var (lp, li) = live[ix]; float r = Set.reachM + 0.5f + (lp == p ? 0f : (GE.Survival.Core.SizeLook.Wood - 1f) * (p.R + lp.R)); var at = lp.S[li].At; for (int i = 0; i < p.S.Length; i++) if ((p.S[i].At - at).sqrMagnitude <= r * r) return true; }
+            return false;
+        }
+        static bool UsesWind(WoodPiece p)
+        {
+            for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; if (g.S == SegState.Burning || g.S == SegState.Ember || g.S == SegState.Cold && (g.Heat > 0f || g.Q != 0f || g.QOther != 0f || g.HotTouch != 0)) return true; }
+            return false;
+        }
+        // LAG-1 C: the pieces as a set, made anew at each call (many places change the list); ask it, do not keep it
+        readonly HashSet<WoodPiece> pieceSet = new HashSet<WoodPiece>();
+        public HashSet<WoodPiece> PieceSet() { pieceSet.Clear(); foreach (var p in Pieces) pieceSet.Add(p); return pieceSet; }
+        // the keys of d that are no longer in the list, in d's own order: by the set or by the list, the same answer
+        public void NotThere<T>(Dictionary<WoodPiece, T> d, List<WoodPiece> gone)
+        {
+            gone.Clear(); if (d.Count == 0) return; var there = Set.quickLookup ? PieceSet() : null;
+            foreach (var kv in d) if (!(there != null ? there.Contains(kv.Key) : Pieces.Contains(kv.Key))) gone.Add(kv.Key);
+        }
         void HeatPiece(WoodPiece p, float wMs, float windF, Vector2 windToward, List<int> from)
         {
             var s = Set;

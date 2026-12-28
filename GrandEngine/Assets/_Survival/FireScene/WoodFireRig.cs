@@ -544,7 +544,7 @@ namespace GE.Survival.FireScene
             }
             else if (wasInst && draw != null) { foreach (var kv in slotOf) draw.Free(kv.Value, SlotN(kv.Key)); slotOf.Clear(); draw.End(); }
             wasInst = inst;
-            gone.Clear(); foreach (var kv in shown) if (!W.Pieces.Contains(kv.Key)) gone.Add(kv.Key);
+            W.NotThere(shown, gone);
             foreach (var p in gone) { foreach (var tr in shown[p]) if (tr) Destroy(tr.gameObject); shown.Remove(p); if (caps.TryGetValue(p, out var cp)) { foreach (var tr in cp) if (tr) Destroy(tr.gameObject); caps.Remove(p); } }
             float t = Time.time;
             foreach (var p in W.Pieces)

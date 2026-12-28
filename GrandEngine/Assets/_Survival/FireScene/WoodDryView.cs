@@ -42,7 +42,7 @@ namespace GE.Survival.FireScene
         public void Show(WoodFire w, float dt, Vector2 windToward, float windMs, WoodDraw draw = null)
         {
             if (draw != null && caps.Count > 0) { foreach (var kv in caps) foreach (var tr in kv.Value) if (tr) Object.Destroy(tr.gameObject); caps.Clear(); }
-            gone.Clear(); foreach (var kv in caps) if (!w.Pieces.Contains(kv.Key)) gone.Add(kv.Key);
+            w.NotThere(caps, gone);
             foreach (var p in gone) { foreach (var tr in caps[p]) if (tr) Object.Destroy(tr.gameObject); caps.Remove(p); }
             var em = new ParticleSystem.EmitParams();
             foreach (var p in w.Pieces)

@@ -1,0 +1,15 @@
+seed in the settings 1, played 1; profiler False; domain reload off True
+the black is up, frame 1
+the black went: it stood 42.2 s; frame 35 (lift 1)
+  frame of 200 ms, 2.2 s after the black (frame 64)
+  frame of 104 ms, 2.3 s after the black (frame 65)
+  frame of 131 ms, 20.2 s after the black (frame 735)
+lift 1: 1455 frames in 35.0 s, mean 24.1 ms, worst 200 ms, over 50 ms 139
+the black is up, frame 1498
+Alt+R pressed
+the black went: it stood 38.2 s; frame 1535 (lift 2)
+  frame of 102 ms, 0.1 s after the black (frame 1536)
+  frame of 186 ms, 2.2 s after the black (frame 1565)
+  frame of 106 ms, 2.4 s after the black (frame 1566)
+  frame of 123 ms, 20.1 s after the black (frame 2251)
+lift 2: 1487 frames in 35.0 s, mean 23.5 ms, worst 186 ms, over 50 ms 133; restarts 1
