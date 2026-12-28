@@ -1,163 +1,151 @@
-# TRUNK-GATE-1: the trunk gate
+# TRUNK-GATE-1: the trunk gate (v1)
 
-Office Coder, 29 Dec 2026, branch `office/trunk-gate-1` made from `origin/survival/sleeper-1` at 3ef998a2c. No game code was changed.
+Office Coder, 29 Dec 2026, branch `office/trunk-gate-1`, made from `origin/survival/sleeper-1` at 3ef998a2c. No game code was changed.
 
-## Weak points first
+## What the gate does NOT prove (read this first)
 
-1. **The gate covers very little of the game.** Today, only 4 checks on the trunk pass in batch `-nographics`: compile, the seed 1 start, the plain start walk (cw37) and the player-rig count. Nearly every other bot gate takes stills through a camera. Without graphics, Unity crashes in `Camera.Render`, or the check fails on `RenderTexture.Create`. This includes the sleeper-world, trail, plate, axe, playground-carry, climb, ice, swim and anim checks. Those need a window (and so the GPU) and stay out. A green gate means "it builds, the world starts on seed 1 without a refused sheet or an exception, he walks 40 m from the plain start, and there is one player". It does not mean wood, fire, cold, raids, climbing or the camera still work as he liked them.
-2. **Several checks on the trunk are red today.** They are not in the gate because they do not pass now. The table below lists each one. They need their owners, not the gate.
-3. **The cw40 clothes gate is red 3 times out of 3 on the trunk** (seed 1). Two runs ended DEAD ("the machines tore you down" while searching for cloth) and one ended FAULT (0 of 4 bench pieces). On its own branch it flaked. On the trunk it does not pass at all, so it is on the "fails today" list, not the nightly list.
-4. **The checks write into the checkout.** They write their own report files, and the anim check rewrites `Anim/Settings/AnimSettings.asset` (clip speeds). The gate notes which tracked files were already changed before it ran. After each step it puts back any tracked file that the step changed (`git checkout -- <file>`) and says how many. Files you had already changed are never touched. Untracked files that the checks make (stills, frames) are left where they are.
-5. **A timed-out Unity is killed with `timeout -k 30`.** Its helper processes (import workers, shader compiler) may stay alive for a while afterwards. If the next run then reports "another Unity has this project open", wait a minute.
-6. **One seed, no window, no GPU.** The gate does not check how anything looks, nor any seed other than 1.
-7. **Timing is from this PC.** These times are with a warm Library. A first run on a fresh checkout imports everything and can take far longer than 15 minutes. The compile step has a 900 s limit and goes RED if the limit runs out.
+1. **Very little of the game is covered.** Only five checks on the trunk run without a window and pass today:
+   - compile
+   - the seed 1 start
+   - the plain start walk (cw37)
+   - the warmth-rays run (cw32)
+   - the player-rig count
+
+   A green gate means: it builds from git's files alone, the crash world starts on seed 1 with no refused sheet and no exception, he walks 40 m from the plain start, cw32 runs to its end, and there is one player. It does **not** cover wood, fire, cold, raids, climbing, the camera, the HUD, how anything looks, save and load, the restart, the night, or any seed but 1.
+2. **Most bot checks need a real game window.** Without graphics they crash while drawing (`Camera.Render` → `GfxDevice::DrawSharedGeometryJobs`, exit 139) or fail on `RenderTexture.Create`. They stay out; see "Needs a window" below.
+3. **The clean start does not prove that his laptop can download the LFS files.** The gate's fresh checkout takes LFS files from this PC's local store. The Office Lead tests the download.
+4. **Unity's Library cache is kept between runs**, so a run takes minutes. Unity checks it against the files and rebuilds what changed, so a file missing from git still goes missing in the gate. A Library that is broken in some other way could hide a fault that a truly empty Library would show. A first run on a new PC imports everything and can take longer than the compile step's 900 s limit (it then goes RED).
+5. **cw32 (warmth-rays) is a measure, not a judge.** It goes red only if it crashes, does not finish or loses its RESULT line. The same holds for any part of a check that only reports.
+6. **The checks run in order and each starts Unity again.** A timed-out Unity is killed with `timeout -k 30`; its helper processes may stay alive for a while afterwards.
 
 ## How to run it
 
-From any checkout of the play branch (bash: Git Bash on Windows, or a normal shell on mac or Linux):
+From any checkout of the play branch (bash: Git Bash on Windows, or a normal shell on mac or Linux). No path of one PC is written in.
 
 ```
-bash tools/studio/trunk-gate.sh
+bash tools/studio/trunk-gate.sh                                       # tests this folder's last commit (HEAD)
+bash tools/studio/trunk-gate.sh --commit origin/survival/sleeper-1    # tests another commit, e.g. the trunk
+bash tools/studio/trunk-gate.sh --steps tools/studio/trunk-nightly.txt  # the nightly list
+bash tools/studio/trunk-gate.sh --list                                # prints the steps
 ```
 
-- **Unity:**
-  - If `UNITY` is set, the gate uses that path.
-  - Otherwise it takes the version from `GrandEngine/ProjectSettings/ProjectVersion.txt` (6000.6.10f1) and looks in the Unity Hub's usual folders on Windows, mac and Linux, then in the Hub's own other install folder (`secondaryInstallPath.json`).
-  - No path of one PC is written in the script.
-- **Batch only:** every step runs `-batchmode -nographics`, with no window, one Unity at a time. Close the Editor on this project first.
+- **Unity:** `UNITY` if set. Otherwise the version in `GrandEngine/ProjectSettings/ProjectVersion.txt` (6000.6.10f1), from the Unity Hub's usual folders, then the Hub's own other install folder.
+- **The gate never runs in your folder.** It tests the commit in its own checkout beside it (`<your folder>-gate`, or `TRUNK_GATE_DIR`).
+  - **Each run:** `git checkout -f --detach <commit>` (his fetch), then every file git does not know is removed, except Unity's Library cache. The step is RED if any file git does not know is left, or if a file reads changed right after checkout.
+  - **What this means:** a file that is not in git cannot make it green, a change you have not committed is not tested (the gate says so), and your own Unity Editor can stay open.
+- **Batch only:** `-batchmode -nographics`, no window, one Unity at a time.
 - **Output:**
-  - One line per step: `GREEN <step> (<s>)` or `RED <step> (<s>): <why>`.
+  - One line per step: `GREEN <step> (<s>)` or `RED <step> (<s>): <why>`, plus the step's own fail lines.
   - The last line is `GATE GREEN` (exit 0) or `GATE RED` (exit 1).
-- **Report file:**
-  - Everything is written to `reports/gate/<commit>.txt`.
-  - The commit gets `-dirty` when Assets, ProjectSettings or Packages have changes that are not committed.
+  - It is all written to `reports/gate/<commit>.txt`.
   - Unity logs go to `reports/gate/logs/<commit>/`, which git ignores.
 - **What counts as RED:** a step is RED if any of these happens:
-  - Unity was not found, did not start or left no log.
-  - The step timed out.
+  - Unity was not found or did not start.
+  - The step left no log or timed out.
   - Unity crashed.
   - The log has a compile error or `SHEET REFUSED`.
   - The exit code is not 0.
-  - The step's own pass line is missing from its log.
+  - The step's own pass line is missing.
   - The seed 1 start step also goes RED on any exception.
-- **Nightly list:** `bash tools/studio/trunk-gate.sh --steps tools/studio/trunk-nightly.txt`
-- **Steps:** `bash tools/studio/trunk-gate.sh --list` prints them.
+  - After a red compile, the other steps are "not run" and count as RED.
 
-## What the gate runs (merge gate, about 4 minutes)
+## The steps (about 6 to 7 minutes on this PC)
 
-| step | what | time on this PC | pass line |
+| step | what | time | green when |
 |---|---|---|---|
-| compile | Unity opens the project in batch and quits | 52 s | exit 0, no `error CS` |
+| fresh-checkout | the commit alone in the gate's checkout, as his laptop fetches it | 98 s the first time, 0-8 s after | nothing but git's files and the Library |
+| compile | Unity opens the project in batch and quits | 55-138 s (more when much changed) | exit 0, no `error CS` |
 | seed1-start | crash world, seed 1, the sleeper start (`CwProbe -cw38 -cwQuiet15 -cwQuietStand -cwQuietMin 1`): he wakes, stands one minute | 97 s | `RESULT cwQuiet15 seed 1: PASS`, no `SHEET REFUSED`, no exception |
-| plain-start-walk | `CwProbe -cw31 -cw37`: the plain Play start of the sleeper world at 20:00, W alone for 40 m, no climb begins | 66 s | `RESULT cw37 seed 1: PASS` |
-| player-rig | `PlayerRigGate.Gate`: one player at every moment a second could appear (Playground) | 18 s | `PLAYER RIG GATE PASSED` |
+| plain-start-walk | `CwProbe -cw31 -cw37`: the plain Play start at 20:00, W alone for 40 m, no climb begins | 67 s | `RESULT cw37 seed 1: PASS` |
+| warmth-rays | `CwProbe -cw32`: the NaN-warmth source probe, runs to its end | 88 s | a `RESULT cw32 seed 1:` line, exit 0 |
+| player-rig | `PlayerRigGate.Gate`: one player at every moment a second could appear (Playground) | 17 s | `PLAYER RIG GATE PASSED` |
 
-## Nightly (passes, but about ten minutes or more)
+## Proof
+
+**Green on the trunk**, from a fresh checkout of 3ef998a2c:
+```
+TRUNK GATE 3ef998a2c (Art's corrected Nose, Mid, Tail (main 594c98867 + f8199b729) re-import), 2026-12-29 04:29, Unity 6000.6.10f1
+GREEN fresh-checkout (98 s): 3ef998a2c checked out alone, nothing but git's files and Unity's Library cache
+GREEN compile (122 s)
+GREEN seed1-start (97 s)
+GREEN plain-start-walk (67 s)
+GREEN warmth-rays (88 s)
+GREEN player-rig (17 s)
+all steps: 391 s; logs in reports/gate/logs/3ef998a2c/
+GATE GREEN
+```
+The four-step version before it was green 3 times on the trunk, in 188-194 s.
+
+**Red on two planted faults.** Both were local commits made with git plumbing on top of 3ef998a2c, never pushed, deleted after.
+
+1. Compile error (one new file returning a string as an int):
+```
+TRUNK GATE 7cd0096b4 (scratch (local only, never pushed): planted compile error), 2026-12-29 04:45
+GREEN fresh-checkout (8 s): 7cd0096b4 checked out alone, nothing but git's files and Unity's Library cache
+RED   compile (55 s): compile error: _Survival\Swarm\GateRedScratch.cs(1,99): error CS0029: Cannot implicitly convert type 'string' to 'int'
+RED   seed1-start (0 s): not run, the compile step is red
+RED   plain-start-walk (0 s): not run, the compile step is red
+RED   warmth-rays (0 s): not run, the compile step is red
+RED   player-rig (0 s): not run, the compile step is red
+GATE RED
+```
+2. Behaviour fault. The sheet row `player.walk,1.5` was changed to `player.walk,0.2`, a value inside the row's own range, so the loader accepts it. The sheet loads and the world starts. The walk check goes red on what he does:
+```
+TRUNK GATE a42ba245b (scratch (local only, never pushed): planted behaviour fault player.walk 0.2), 2026-12-29 04:38
+GREEN fresh-checkout (0 s)
+GREEN compile (138 s)
+GREEN seed1-start (100 s)
+RED   plain-start-walk (70 s): exit code 1: CWPROBE RESULT cw37 seed 1: 1 FAILED
+      fail line: CWPROBE   FAIL W alone for 40 m: he HUNG 1.9 m out (W held, less than 0.3 m in 3 s); after Left Ctrl and W he moved 2.4 m
+GREEN warmth-rays (87 s)
+GREEN player-rig (16 s)
+GATE RED
+```
+3. Before these two, an earlier run of the planted compile error went red at `fresh-checkout`. I had stored the file with Windows line ends, so git showed it changed right after checkout. That was a fault in my planting, not in the code. It shows that the checkout check catches a commit that does not check out to itself.
+
+## Nightly (passes, but takes about ten minutes or more)
 
 | check | time | note |
 |---|---|---|
 | cw34 first night (`CwProbe -cwSeed 1 -cw34`) | 600 s | `RESULT cw34 seed 1: PASS` on 29 Dec |
 
-## Every batch check found on the trunk, and where it stands (run 29 Dec on 3ef998a2c, seed 1, `-nographics`)
+## Needs a real game window
 
-**Passes, in the gate:** compile; seed1-start; cw37 plain start walk; PlayerRigGate.
-
-**Passes, nightly:** cw34 first night (600 s).
-
-**Red today (not flaky, real fails; for their owners):**
-
-| check | time | what it said |
-|---|---|---|
-| cw40 clothes (`-cw40`) | 130-211 s | red 3 of 3: DEAD twice (machines), FAULT once (0 of 4 bench pieces) |
-| LoopHomeGate (seeds 1-8) | 56 s | `HOMEGATE FAIL seed 5: flat circle ... height range 5.5 m (page rule 5)` |
-| FireStatusGate | 74 s | `LOOPC FAIL 0: the kindling pile lit with a match (6 tries)` |
-| cw41 + cw19 sheet load | 67 s | `RESULT cw41 seed 1: 2 FAILED` |
-| cw31 + cw36 restart | about 24 min | `RESULT cw36 seed 1 (the restart part): 16 FAILED` |
-| cwCoreF hold gate | 348 s | exit 1 |
-| cwFallSave | 421 s | `1 FAILED (the world did not come up)` |
-| cwFirstBlack | 820 s | `1 FAILED` |
-| cwNoHull | 420 s | `2 FAILED` |
-
-**Needs a window or the GPU (Unity crashes in `Camera.Render` or fails on `RenderTexture.Create` without graphics; left out, by order):**
+These crash or fail without graphics, so the gate leaves them out. The laptop or the home desktop can run them in a window.
 - SleeperWorldGate, TrailWorldGate, PlateGate, AxeWorldGate
 - PlaygroundWorldGate, PlaygroundCarryGate
-- OneSceneTools.Check, AnimCheck.Check
+- FireStatusGate (its own header says it must run windowed)
+- OneSceneTools.Check, AnimCheck.Check (AnimCheck also rewrites `Anim/Settings/AnimSettings.asset`)
 - CwProbe `-cwIce`, `-cwSwim`, `-cw31 -cw38`, `-cw31 -cw39`
-- Also, by their own headers ("no -nographics"): FreeClimbGate.Gate, PlaygroundClimb.Gate, the MixPlayTools climb, crouch, dodge and hand gates.
+- By their own headers ("no -nographics"): FreeClimbGate.Gate, PlaygroundClimb.Gate, the MixPlayTools climb, crouch, dodge and hand gates
 
-**Not checks (tools, picture makers, measures that exit 0 whatever they find):**
-- ItemsTools.Proof (pictures; stopped after 6 min)
-- CwProbe `-cw32` (shows where the NaN warmth comes from; exit 0)
-- the MakeScene / MakeAssets / Stills / Film entries
+## Red today on the trunk without a window (cause not known; for their owners, not the gate)
 
-**Not run (older prototype scenes that the play branch no longer starts from; candidates for their owners to retire or move to nightly):**
-- the FireScene Night1, Cold1, Terrain1b, Biome1 and Stam1 probes and gates
-- Terrain1/1b gates
-- Siege, Gun, Gun3/4, Grid, Stair, Swarm3, Floor and Ice-night scene gates
-- SwarmGate (siege scene)
-- WatchBeam tools, Dig, Dig2/3, Snow, Move, World and Core scene checks
-- tools/bot (factory bench, older)
+| check | time | what it said | cause |
+|---|---|---|---|
+| cw40 clothes (`-cw40`) | 130-211 s | red 3 of 3: DEAD twice ("the machines tore you down" while searching for cloth), FAULT once (0 of 4 bench pieces) | not known |
+| LoopHomeGate (seeds 1-8) | 56 s | `HOMEGATE FAIL seed 5: flat circle ... height range 5.5 m (page rule 5)`, a near miss on one seed | not known (the Office Lead is reading it) |
+| cw41 + cw19 sheet load | 67 s | `RESULT cw41 seed 1: 2 FAILED` | not known |
+| cw31 + cw36 restart | about 24 min | `RESULT cw36 seed 1 (the restart part): 16 FAILED` | not known |
+| cwCoreF hold gate | 348 s | exit 1 | not known |
+| cwFallSave | 421 s | `1 FAILED (the world did not come up)` | not known |
+| cwFirstBlack | 820 s | `1 FAILED` | not known |
+| cwNoHull | 420 s | `2 FAILED` | not known |
 
-In all there are 219 batch entry methods in the Editor code (methods in a file that calls `EditorApplication.Exit`). The 30 runs above (25 checks; cw40 three times) cover the ones that start the play world (Survival_Loop crash world or Survival_Playground) or check it.
+**Not checks:** ItemsTools.Proof (pictures), and the MakeScene, MakeAssets, Stills and Film entries.
 
-## Two runs on the clean trunk (3ef998a2c, warm Library): both GATE GREEN
+**Not run:** the checks of older prototype scenes that the play branch no longer starts from:
+- the FireScene Night1, Cold1, Terrain1b, Biome1 and Stam1 probes
+- Terrain1/1b
+- the Siege, Gun, Grid, Stair, Swarm3, Floor and Ice-night scenes
+- SwarmGate
+- WatchBeam, Dig, Snow, Move, World and Core scene checks
+- tools/bot
 
-Run 1, 194 s wall:
-```
-TRUNK GATE 3ef998a2c on office/trunk-gate-1, 2026-12-29 04:06, Unity 6000.6.10f1
-GREEN compile (10 s)
-GREEN seed1-start (96 s)
-      (put back what the step wrote:1 files)
-GREEN plain-start-walk (68 s)
-      (put back what the step wrote:1 files)
-GREEN player-rig (17 s)
-      (put back what the step wrote:2 files)
-all steps: 193 s; logs in reports/gate/logs/3ef998a2c/
-GATE GREEN
-```
-Run 2, 188 s wall:
-```
-TRUNK GATE 3ef998a2c on office/trunk-gate-1, 2026-12-29 04:09, Unity 6000.6.10f1
-GREEN compile (7 s)
-GREEN seed1-start (95 s)
-      (put back what the step wrote:1 files)
-GREEN plain-start-walk (65 s)
-      (put back what the step wrote:1 files)
-GREEN player-rig (17 s)
-      (put back what the step wrote:2 files)
-all steps: 187 s; logs in reports/gate/logs/3ef998a2c/
-GATE GREEN
-```
+In all there are 219 batch entry methods in the Editor code. The 30 runs on 29 Dec covered 25 checks.
 
-## Proof that the gate can fail (scratch branch `scratch/trunk-gate-red`, local only, never pushed, deleted after)
+## Later (not in v1)
 
-1. A compile error (one new file returning a string as an int):
-```
-TRUNK GATE 2a194470e-dirty on scratch/trunk-gate-red, 2026-12-29 04:20, Unity 6000.6.10f1
-RED   compile (4 s): compile error: _Survival\Swarm\GateRedScratch.cs(1,99): error CS0029: Cannot implicitly convert type 'string' to 'int'
-RED   seed1-start (0 s): not run, the compile step is red
-RED   plain-start-walk (0 s): not run, the compile step is red
-RED   player-rig (0 s): not run, the compile step is red
-all steps: 4 s; logs in reports/gate/logs/2a194470e-dirty/
-GATE RED
-```
-2. A broken sheet row (`world.day_min,20` made `world.day_min,twenty` in numbers.csv). Compile and the player-rig gate (Playground, no sheet) stay green; both crash-world steps go red:
-```
-TRUNK GATE f4041cca8 on scratch/trunk-gate-red, 2026-12-29 04:20, Unity 6000.6.10f1
-GREEN compile (21 s)
-RED   seed1-start (95 s): SHEET REFUSED: GrandEngine/Assets/StreamingAssets\Balance/numbers.csv. world.day_min is twenty
-      (put back what the step wrote:1 files)
-RED   plain-start-walk (67 s): SHEET REFUSED: GrandEngine/Assets/StreamingAssets\Balance/numbers.csv. world.day_min is twenty
-      (put back what the step wrote:1 files)
-GREEN player-rig (17 s)
-      (put back what the step wrote:2 files)
-all steps: 202 s; logs in reports/gate/logs/f4041cca8/
-GATE RED
-```
-
-## What the gate does NOT cover
-
-- Anything seen through a camera: stills, the look, the HUD picture, animation by eye.
-- Every check in the "needs a window" list.
-- Seeds other than 1; the night (nightly only); raids; wood, fire and cold balance; save/load; the restart.
-- A build of the player (`tools/unity/build_player.sh` is not run).
+- **Compare with the trunk:** for checks that run without a window but are red on the trunk, keep the trunk's fail lines and go red only on a new one. Only checks that give the same fail lines twice in a row qualify.
+- **SWITCHES.md, checked by the gate:** red when a switch named there no longer exists, or when it differs from the list the code reads (comes with the director's local switches file).
+- **The window checks** on the laptop or the home desktop.
