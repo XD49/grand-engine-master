@@ -212,13 +212,14 @@ namespace GE.Survival.FireScene
             seen[p] = h; return true;
         }
         // once a frame: the pieces gone since the last sweep (into Removed)
-        public void Sweep(List<WoodPiece> pieces)
+        readonly WoodFire.ListWatch same = new WoodFire.ListWatch();
+        public void Sweep(List<WoodPiece> pieces, bool quick = false)
         {
-            Removed.Clear(); now.Clear(); foreach (var p in pieces) now.Add(p);
+            Removed.Clear(); if (quick && same.Same(pieces)) return; if (!quick) same.Forget(); now.Clear(); foreach (var p in pieces) now.Add(p);
             foreach (var kv in seen) if (!now.Contains(kv.Key)) Removed.Add(kv.Key);
-            foreach (var p in Removed) seen.Remove(p);
+            foreach (var p in Removed) { seen.Remove(p); p.DrawnTurn = -1; }
         }
-        public void Clear() { seen.Clear(); Removed.Clear(); }
+        public void Clear() { foreach (var kv in seen) kv.Key.DrawnTurn = -1; same.Forget(); seen.Clear(); Removed.Clear(); }
         static ulong Mix(ulong h, float f) { unchecked { h ^= (uint)BitConverter.SingleToInt32Bits(f); h *= 1099511628211UL; return h; } }
         static ulong Mix(ulong h, Vector3 v) => Mix(Mix(Mix(h, v.x), v.y), v.z);
         public static ulong Hash(WoodPiece p)

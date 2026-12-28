@@ -16,8 +16,17 @@
 
 (The first comes with the next merge. Each merge that adds a switch adds it here in the same change. The gate goes red when this list and the game's own list of switches differ.)
 
-*None yet.*
+### Cold wood sleeps
+
+- **Its name in the file:** `fire.cold_wood_sleeps`
+- **What it does:** wood lying cold and far from any heat stops being worked out every step, so the game runs smoother near large wood piles. It wakes the moment heat, a hand, a hit, a falling support or the snow reaches it. Nothing looks different.
+- **Default: ON**, by the home Lead's ruling of 29 Dec.
+- **To turn it off** (the way back to how wood worked before): write `fire.cold_wood_sleeps,0`
+- **To turn it on again:** delete the row, or write `fire.cold_wood_sleeps,1`
 
 ## Checked on 29 December
 
-- **The fetch leaves the file alone:** written below after the test.
+- **The fetch leaves the file alone.** A `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run. Afterwards the file was there, unchanged.
+- **A row turns a switch.** The crash world was started on seed 1 with the row `fire.cold_wood_sleeps,0`. The Console said `MY-SWITCHES fire.cold_wood_sleeps: on -> off` and `1 taken, 0 refused`, and the start check passed.
+- **Wrong rows are refused and the game still starts.** The test file was saved with a BOM and had a header line, `fire.no_such_switch,1`, `fire.cold_wood_sleeps,maybe` and `just words`. Each wrong row got its own refused line. The good row was taken (`already on`), and the start check passed.
+- **Changing numbers.csv by hand is a trap.** That file is tracked by git, so the fetch (`checkout -f`) throws a hand edit away without a word. A `git pull` would instead stop with "your local changes would be overwritten" whenever the fetched commit also changes that file. So use this file, not numbers.csv, for your own settings.

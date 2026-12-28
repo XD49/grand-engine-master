@@ -18,7 +18,7 @@ namespace GE.Survival.FireScene
     public sealed class WoodBody : IRestPiece
     {
         public readonly WoodPiece P; internal GameObject Go; internal Rigidbody Rb; internal MeshCollider[] Caps; internal float[] CapR;
-        internal WoodBodies Owner; internal float QuietS, AwakeS, Y0; internal bool HeldNow;
+        internal WoodBodies Owner; internal float QuietS, AwakeS, Y0; internal bool HeldNow, Loose; // Loose: the body is not kinematic (kept here: asking Unity for every body every step costs)
         public WoodBody(WoodPiece p) { P = p; }
         public string Kind => P.Kind;
         public Vector3 A => P.A;
@@ -27,9 +27,9 @@ namespace GE.Survival.FireScene
         public bool Frozen => Rb && Rb.isKinematic && !HeldNow;
         public bool Held => HeldNow;
         public Vector3 Pos => (P.A + P.B) * 0.5f;
-        public bool Awake => Rb && !Rb.isKinematic && !HeldNow;
+        public bool Awake => Loose && Rb && !Rb.isKinematic && !HeldNow;
         // a piece with any part under the snow is held by it (buried by snowfall or drift): it stays until dug free
-        public void Settle() { if (P.Fixed) return; if (HeldNow || !Rb || (Rb.isKinematic && Owner.Buried(this))) return; Owner.PoseFromModel(this); Rb.isKinematic = false; Rb.WakeUp(); QuietS = 0f; AwakeS = 0f; }
+        public void Settle() { if (P.Fixed) return; if (HeldNow || !Rb || (Rb.isKinematic && Owner.Buried(this))) return; Owner.PoseFromModel(this); Rb.isKinematic = false; Loose = true; Rb.WakeUp(); QuietS = 0f; AwakeS = 0f; }
         public void Lift(float dy) { if (P.Fixed) return; P.A.y += dy; P.B.y += dy; P.Layout(); Owner.PoseFromModel(this); }
         public float GapBelow(float max) => Owner.GapBelow(this, max);
     }
@@ -101,6 +101,7 @@ namespace GE.Survival.FireScene
             if (unload && made && scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
             if (mat) Kill(mat); made = false;
         }
+        readonly WoodFire.ListWatch same = new WoodFire.ListWatch(); WoodPiece lastDr; internal bool restDue; int restSkipped; const int RestEvery = 5;
         public WoodBody Of(WoodPiece p) => p != null && map.TryGetValue(p, out var b) ? b : null;
 
         WoodBody Add(WoodPiece p)
@@ -155,7 +156,7 @@ namespace GE.Survival.FireScene
         }
         internal void PoseFromModel(WoodBody b)
         {
-            var axis = b.P.B - b.P.A; var rot = Quaternion.FromToRotation(Vector3.up, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
+            restDue = true; var axis = b.P.B - b.P.A; var rot = Quaternion.FromToRotation(Vector3.up, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
             var at = (b.P.A + b.P.B) * 0.5f;
             b.Go.transform.SetPositionAndRotation(at, rot); b.Rb.position = at; b.Rb.rotation = rot;
             if (!b.Rb.isKinematic) { b.Rb.linearVelocity = Vector3.zero; b.Rb.angularVelocity = Vector3.zero; }
@@ -170,7 +171,7 @@ namespace GE.Survival.FireScene
         void Freeze(WoodBody b)
         {
             if (b.Rb.isKinematic) return;
-            b.Rb.linearVelocity = Vector3.zero; b.Rb.angularVelocity = Vector3.zero; b.Rb.isKinematic = true; ModelFromBody(b);
+            b.Rb.linearVelocity = Vector3.zero; b.Rb.angularVelocity = Vector3.zero; b.Rb.isKinematic = true; b.Loose = false; restDue = true; ModelFromBody(b);
         }
 
         // a piece put down (or let go): it drops from just above its rest and settles; settle false = frozen where it was put
@@ -178,7 +179,7 @@ namespace GE.Survival.FireScene
         {
             var b = Of(p) ?? Add(p);
             b.HeldNow = false; b.Rb.detectCollisions = true; Shape(b, true);
-            if (settle) { b.Rb.isKinematic = true; PoseFromModel(b); b.Settle(); }
+            if (settle) { b.Rb.isKinematic = true; b.Loose = false; PoseFromModel(b); b.Settle(); }
             else { Freeze(b); PoseFromModel(b); }
         }
 
@@ -187,30 +188,33 @@ namespace GE.Survival.FireScene
         public void Drop(WoodPiece p)
         {
             var b = Of(p); if (b == null) return;
-            Rest.WakeAbove(b, $"the {b.Kind} under it went with its page"); Rest.Forget(b);
+            restDue = true; same.Forget(); Rest.WakeAbove(b, $"the {b.Kind} under it went with its page"); Rest.Forget(b);
             if (b.Go) Kill(b.Go); List.Remove(b); map.Remove(p);
         }
 
         // once a frame (before the model's steps): bodies made for new pieces, dropped for gone ones; the hands' pieces carried
         public void Sync()
         {
-            live.Clear(); foreach (var p in w.Pieces) live.Add(p);
-            for (int k = List.Count - 1; k >= 0; k--)
+            // LAG-MEND-A: the list as it was at the last call: no body to drop; a sleeping piece nobody touched: its body lies as it lay
+            bool on = w.SleepOn && same.Same(w.Pieces) && map.Count == w.Pieces.Count; if (!w.SleepOn) same.Forget();
+            var dr = dragged(); if (dr != lastDr) { lastDr = dr; if (on) { on = false; restDue = true; } }
+            live.Clear(); if (!on) foreach (var p in w.Pieces) live.Add(p);
+            for (int k = on ? -1 : List.Count - 1; k >= 0; k--)
             {
-                var b = List[k]; if (live.Contains(b.P)) continue;
+                var b = List[k]; restDue = true; if (live.Contains(b.P)) continue;
                 Rest.WakeAbove(b, $"the {b.Kind} under it burned away"); Rest.Forget(b);
                 if (b.Go) Kill(b.Go); List.RemoveAt(k); map.Remove(b.P);
             }
-            var dr = dragged();
             foreach (var p in w.Pieces)
             {
+                if (on && p.Resting && p != dr) continue;
                 var b = Of(p) ?? Add(p);
                 bool held = p.Held || p == dr;
                 if (held && !b.HeldNow)
                 {
                     // taken: what rested on it wakes; it goes with the hands (no collisions: it passes through wood)
                     b.HeldNow = true; Rest.WakeAbove(b, $"the {b.Kind} under it was taken"); Rest.Forget(b);
-                    b.Rb.isKinematic = true; b.Rb.detectCollisions = false;
+                    b.Rb.isKinematic = true; b.Loose = false; b.Rb.detectCollisions = false;
                 }
                 // let go some other way than PlaceAt (a gate clearing Held): it drops where it is
                 if (b.HeldNow && !held) { Put(p, true); continue; }
@@ -225,8 +229,9 @@ namespace GE.Survival.FireScene
         {
             foreach (var b in List)
             {
-                if (b.HeldNow || !b.Go) continue;
+                if (b.P.Resting || b.HeldNow || !b.Go) continue;
                 if (!Shape(b, false)) continue;
+                restDue = true;
                 Shrunk++; b.Rb.mass = Mathf.Max(MinKg, b.P.Kg);
                 if (b.Frozen) { Rest.Wake(b, "it burned thinner"); Rest.WakeAbove(b, $"the {b.Kind} under it burned thinner"); }
                 else Rest.WakeAbove(b, $"the {b.Kind} under it burned thinner");
@@ -259,7 +264,8 @@ namespace GE.Survival.FireScene
                     if (b.QuietS > QuietHoldS || b.AwakeS > CreepS) Freeze(b);
                 }
             }
-            Rest.Step();
+            // LAG-MEND-A: with nothing awake and nothing changed the rest rule only looks every RestEvery steps (a dug or melted ground, 0.1 s at the most)
+            if (w == null || !w.SleepOn || awake > 0 || restDue || ++restSkipped >= RestEvery) { restDue = false; restSkipped = 0; Rest.Step(); }
             sw.Stop(); Ms = (float)sw.Elapsed.TotalMilliseconds; if (Ms > MsMax) MsMax = Ms; MsSum += Ms; MsN++;
         }
 

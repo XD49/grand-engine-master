@@ -1,0 +1,90 @@
+  LONG 815 ms at clock -1, frame 2, profiler False
+  LONG 20705 ms at clock -1, frame 3, profiler False
+  LONG 3415 ms at clock 1250, frame 4, profiler False
+  LONG 573 ms at clock 1250, frame 5, profiler False
+  LONG 9138 ms at clock 1250, frame 6, profiler False
+  LONG 780 ms at clock 1251, frame 7, profiler False
+  LONG 369 ms at clock 1251, frame 8, profiler False
+  LONG 4514 ms at clock 1251, frame 9, profiler False
+  LONG 584 ms at clock 1252, frame 10, profiler False
+  LONG 362 ms at clock 1252, frame 11, profiler False
+  LONG 815 ms at clock 1252, frame 12, profiler False
+  LONG 308 ms at clock 1253, frame 13, profiler False
+  LONG 234 ms at clock 1253, frame 14, profiler False
+  LONG 209 ms at clock 1253, frame 15, profiler False
+  LONG 410 ms at clock 1254, frame 17, profiler False
+  LONG 319 ms at clock 1255, frame 28, profiler False
+  LONG 4649 ms at clock 1256, frame 32, profiler False
+  LONG 362 ms at clock 1256, frame 33, profiler False
+=== LAG-1, seed 1, screen 1920x888, NVIDIA GeForce RTX 3060 Laptop GPU, feeding True, vSync 0, target -1 ===
+C|r0|clock 1256|fed 0|objects 5628|bodies 749 awake 71|colliders 1676|renderers 1595|wood 295 hot 67 fires 9 burning parts 137|lights 14 with shadows 3|particle systems 51 particles 6185|machines 0|meshes 771 textures 1102 materials 359|Unity 927 MB script 190 MB graphics 560 MB
+M|r0 hull 0|clock 1263|mean 68.9|worst 96|main 65.6|render 2.9|gpu 17.9|wait 0.0|alloc 1042 KB|gc 3|draws 1954|setpass 305|shadow 517|tris 3444k|18:55:33
+  fire model step 4.42 ms: give 0.09, reach 3.23, move 0.35, fires 0.75; 295 pieces
+M|r0 hull 180|clock 1274|mean 21.2|worst 50|main 19.1|render 2.7|gpu 4.6|wait 0.0|alloc 727 KB|gc 6|draws 1156|setpass 171|shadow 483|tris 3313k|18:55:45
+  fire model step 4.02 ms: give 0.10, reach 2.74, move 0.68, fires 0.51; 295 pieces
+M|r0 F6 0|clock 1281|mean 22.1|worst 44|main 19.7|render 2.8|gpu 5.1|wait 0.0|alloc 632 KB|gc 5|draws 1947|setpass 274|shadow 558|tris 3545k|18:55:52
+  fire model step 4.73 ms: give 0.10, reach 3.33, move 0.75, fires 0.55; 330 pieces
+M|r0 F6 180|clock 1290|mean 21.1|worst 42|main 18.8|render 2.6|gpu 5.5|wait 0.0|alloc 786 KB|gc 7|draws 1296|setpass 207|shadow 542|tris 3485k|18:56:02
+  fire model step 3.92 ms: give 0.11, reach 2.97, move 0.29, fires 0.55; 330 pieces
+M|r0 north 0|clock 1300|mean 31.3|worst 53|main 28.8|render 2.7|gpu 8.4|wait 0.0|alloc 1248 KB|gc 7|draws 1563|setpass 211|shadow 369|tris 3482k|18:56:11
+  fire model step 7.36 ms: give 0.15, reach 5.64, move 0.53, fires 1.04; 642 pieces
+M|r0 north 180|clock 1309|mean 21.6|worst 42|main 19.6|render 2.5|gpu 4.6|wait 0.0|alloc 768 KB|gc 6|draws 1415|setpass 179|shadow 506|tris 3736k|18:56:21
+  fire model step 4.55 ms: give 0.17, reach 3.11, move 0.40, fires 0.88; 642 pieces
+M|r0 F3 0|clock 1320|mean 33.6|worst 53|main 31.2|render 2.9|gpu 8.4|wait 0.0|alloc 1277 KB|gc 7|draws 1572|setpass 217|shadow 429|tris 5826k|18:56:32
+  fire model step 5.36 ms: give 0.18, reach 3.85, move 0.46, fires 0.87; 1179 pieces
+M|r0 F3 180|clock 1330|mean 29.1|worst 54|main 26.9|render 3.0|gpu 6.6|wait 0.0|alloc 970 KB|gc 6|draws 1818|setpass 263|shadow 596|tris 6099k|18:56:43
+  fire model step 4.99 ms: give 0.17, reach 3.65, move 0.42, fires 0.75; 1179 pieces
+M|r0 F5 0|clock 1342|mean 28.7|worst 52|main 26.3|render 2.8|gpu 7.0|wait 0.0|alloc 1052 KB|gc 7|draws 1474|setpass 166|shadow 403|tris 5764k|18:56:56
+  fire model step 4.84 ms: give 0.19, reach 3.50, move 0.42, fires 0.74; 1180 pieces
+M|r0 F5 180|clock 1351|mean 29.3|worst 58|main 26.9|render 2.9|gpu 7.1|wait 0.0|alloc 975 KB|gc 5|draws 1926|setpass 291|shadow 636|tris 6372k|18:57:07
+  fire model step 5.96 ms: give 1.22, reach 3.62, move 0.39, fires 0.72; 1180 pieces
+C|r1|clock 1351|fed 4|objects 10528|bodies 2399 awake 4|colliders 4282|renderers 2829|wood 1180 hot 71 fires 9 burning parts 146|lights 14 with shadows 3|particle systems 51 particles 4505|machines 3|meshes 1016 textures 1108 materials 360|Unity 1095 MB script 209 MB graphics 620 MB
+G|r1|seg # 639->2412|look 295->1180|stick # 136->673|stick 136->673|twig 95->443|twig # 95->443|Snow prints #,# 0->195|shape 197->309|trees #,# 293->324|items #,# 26->52
+M|mend hull A off 0|clock 1373|mean 34.4|worst 64|main 32.1|render 2.7|gpu 7.7|wait 0.0|alloc 1136 KB|gc 5|draws 1403|setpass 195|shadow 566|tris 5975k|18:57:29
+  fire model step 11.53 ms: give 0.48, reach 7.61, move 1.72, fires 1.73; 1181 pieces
+  wind asked at 83 of 1182 pieces in the last step, 1027 asleep
+M|mend hull A on 0|clock 1385|mean 28.8|worst 54|main 26.5|render 2.7|gpu 6.5|wait 0.0|alloc 1019 KB|gc 6|draws 1376|setpass 176|shadow 553|tris 6049k|18:57:42
+  fire model step 5.33 ms: give 0.21, reach 3.49, move 0.89, fires 0.74; 1182 pieces
+  wind asked at 83 of 1182 pieces in the last step, 1027 asleep
+M|mend hull A on 1|clock 1397|mean 30.4|worst 65|main 28.0|render 2.7|gpu 6.8|wait 0.0|alloc 1060 KB|gc 6|draws 1372|setpass 178|shadow 547|tris 6051k|18:57:54
+  fire model step 5.61 ms: give 0.19, reach 3.76, move 0.90, fires 0.76; 1183 pieces
+  wind asked at 84 of 1183 pieces in the last step, 1027 asleep
+M|mend hull A off 1|clock 1408|mean 40.0|worst 98|main 37.4|render 2.8|gpu 10.6|wait 0.0|alloc 1201 KB|gc 5|draws 1375|setpass 174|shadow 553|tris 6052k|18:58:06
+  fire model step 14.51 ms: give 0.94, reach 9.89, move 1.86, fires 1.81; 1183 pieces
+  wind asked at 84 of 1183 pieces in the last step, 1027 asleep
+M|mend hull A off 2|clock 1420|mean 38.1|worst 63|main 35.3|render 2.7|gpu 9.7|wait 0.0|alloc 1209 KB|gc 5|draws 1369|setpass 174|shadow 547|tris 6054k|18:58:20
+  fire model step 12.24 ms: give 0.43, reach 8.33, move 1.68, fires 1.80; 1184 pieces
+  wind asked at 85 of 1184 pieces in the last step, 1027 asleep
+M|mend hull A on 2|clock 1432|mean 29.7|worst 69|main 27.4|render 2.7|gpu 6.6|wait 0.0|alloc 1056 KB|gc 6|draws 1293|setpass 174|shadow 471|tris 6028k|18:58:33
+  fire model step 5.12 ms: give 0.19, reach 3.75, move 0.42, fires 0.76; 1184 pieces
+  wind asked at 86 of 1185 pieces in the last step, 1027 asleep
+M|mend hull A on 3|clock 1444|mean 28.0|worst 57|main 25.7|render 2.7|gpu 6.2|wait 0.0|alloc 965 KB|gc 6|draws 1211|setpass 177|shadow 385|tris 5922k|18:58:46
+  fire model step 5.48 ms: give 0.19, reach 3.68, move 0.40, fires 1.21; 1185 pieces
+  wind asked at 86 of 1185 pieces in the last step, 1027 asleep
+M|mend hull A off 3|clock 1455|mean 45.6|worst 91|main 42.9|render 2.8|gpu 11.9|wait 0.0|alloc 1218 KB|gc 5|draws 1233|setpass 177|shadow 406|tris 5927k|18:58:58
+  fire model step 13.04 ms: give 0.43, reach 8.18, move 2.63, fires 1.81; 1185 pieces
+  wind asked at 87 of 1186 pieces in the last step, 1027 asleep
+M|mend F3 A off 0|clock 1481|mean 43.1|worst 84|main 40.9|render 2.8|gpu 11.5|wait 0.0|alloc 1109 KB|gc 5|draws 1792|setpass 290|shadow 522|tris 6189k|18:59:25
+  fire model step 12.94 ms: give 0.51, reach 8.69, move 1.82, fires 1.92; 1187 pieces
+  wind asked at 88 of 1187 pieces in the last step, 1027 asleep
+M|mend F3 A on 0|clock 1494|mean 31.1|worst 57|main 28.9|render 2.9|gpu 7.0|wait 0.0|alloc 937 KB|gc 5|draws 1790|setpass 286|shadow 521|tris 6203k|18:59:40
+  fire model step 5.74 ms: give 0.30, reach 4.20, move 0.41, fires 0.83; 1187 pieces
+  wind asked at 89 of 1188 pieces in the last step, 1027 asleep
+M|mend F3 A on 1|clock 1506|mean 34.1|worst 57|main 31.5|render 2.9|gpu 7.6|wait 0.0|alloc 993 KB|gc 5|draws 1800|setpass 284|shadow 526|tris 6222k|18:59:53
+  fire model step 7.01 ms: give 1.70, reach 4.07, move 0.44, fires 0.79; 1188 pieces
+  wind asked at 89 of 1188 pieces in the last step, 1027 asleep
+M|mend F3 A off 1|clock 1518|mean 50.2|worst 93|main 46.9|render 2.9|gpu 11.7|wait 0.0|alloc 1201 KB|gc 4|draws 1873|setpass 290|shadow 526|tris 6496k|19:00:06
+  fire model step 16.09 ms: give 2.71, reach 9.22, move 2.34, fires 1.82; 1189 pieces
+  wind asked at 90 of 1189 pieces in the last step, 1027 asleep
+M|mend F3 A off 2|clock 1531|mean 48.4|worst 73|main 45.1|render 2.9|gpu 12.5|wait 0.0|alloc 1204 KB|gc 4|draws 1934|setpass 296|shadow 541|tris 6524k|19:00:20
+  fire model step 13.39 ms: give 0.46, reach 8.83, move 2.26, fires 1.85; 1189 pieces
+  wind asked at 91 of 1190 pieces in the last step, 1027 asleep
+M|mend F3 A on 2|clock 1544|mean 33.1|worst 56|main 30.7|render 3.0|gpu 7.4|wait 0.0|alloc 948 KB|gc 5|draws 1946|setpass 294|shadow 556|tris 6571k|19:00:35
+  fire model step 5.92 ms: give 0.26, reach 4.28, move 0.48, fires 0.90; 1190 pieces
+  wind asked at 91 of 1190 pieces in the last step, 1027 asleep
+M|mend F3 A on 3|clock 1556|mean 31.9|worst 49|main 29.4|render 3.0|gpu 6.9|wait 0.0|alloc 886 KB|gc 4|draws 1972|setpass 287|shadow 562|tris 6594k|19:00:48
+  fire model step 8.08 ms: give 0.25, reach 5.96, move 0.59, fires 1.28; 1190 pieces
+  wind asked at 92 of 1191 pieces in the last step, 1027 asleep
+M|mend F3 A off 3|clock 1568|mean 45.3|worst 80|main 42.8|render 3.0|gpu 12.7|wait 0.0|alloc 1117 KB|gc 4|draws 1952|setpass 279|shadow 560|tris 6619k|19:01:01
+  fire model step 13.79 ms: give 0.43, reach 9.80, move 1.71, fires 1.86; 1191 pieces
+  wind asked at 92 of 1191 pieces in the last step, 1027 asleep

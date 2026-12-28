@@ -280,18 +280,26 @@ namespace GE.Survival.FireScene
             // the model steps at a fixed 0.1 s (what its tests are tuned on), at most maxStepsPerFrame steps a frame (the rest of a slow frame is dropped)
             stepAcc = Mathf.Min(stepAcc + dt, Mathf.Max(1, maxStepsPerFrame) * StepS + 1e-4f); CostFrames++;
             while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); bodies?.AfterModelStep(); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
-            foreach (var p in W.Pieces) if (!CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Name} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
+            foreach (var p in W.Pieces) if (!p.Resting && !CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Name} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
             ShowWood(); ShowFires(dt); Hud(); LastTick(); // FIRE-STATUS-1: the fire's words
             if (!Quench) Quench = gameObject.AddComponent<QuenchView>(); Quench.Show(W, dt); // SNOW-SMOTHER: steam and hiss where snow buries hot wood
         }
         public QuenchView Quench { get; private set; }
 
         // the crosshair: the camera's middle. The point it is on (the ground or a piece), and the piece it is on or nearest to it
+        readonly List<WoodPiece> aimNear = new List<WoodPiece>();
         void Aim()
         {
             var cam = one.Valley.Camera.Cam.transform; Vector3 o = cam.position, f = cam.forward, end = o + f * 14f;
+            // LAG-MEND-A: only wood that can be within the 14 m of either line, or in reach of the player, is asked (the same answers)
+            var aimFrom = W.Pieces;
+            if (W.SleepOn)
+            {
+                aimFrom = aimNear; aimNear.Clear(); float far = 15f + Vector3.Distance(o, one.Valley.Camera.AimRay.origin) + Vector3.Distance(o, one.Valley.Player.transform.position);
+                foreach (var p in W.Pieces) { float m = far + p.Len * 0.5f; if ((p.Mid - o).sqrMagnitude <= m * m) aimNear.Add(p); }
+            }
             float best = 14f; WoodPiece hitP = null;
-            foreach (var p in W.Pieces)
+            foreach (var p in aimFrom)
             {
                 if (p.Held) continue; WoodFire.Closest(o, end, p.A, p.B, out var c1, out var c2);
                 if (Vector3.Distance(c1, c2) <= Mathf.Max(VisR(p) + 0.03f, PickMinR)) { float t = Vector3.Distance(o, c1); if (t < best) { best = t; hitP = p; } }
@@ -304,7 +312,7 @@ namespace GE.Survival.FireScene
             if (ar.direction.sqrMagnitude > 0.5f && (ar.origin - o).sqrMagnitude > 1e-8f)
             {
                 o = ar.origin; f = ar.direction; end = o + f * 14f; best = 14f; hitP = null;
-                foreach (var p in W.Pieces)
+                foreach (var p in aimFrom)
                 {
                     if (p.Held) continue; WoodFire.Closest(o, end, p.A, p.B, out var c1, out var c2);
                     if (Vector3.Distance(c1, c2) <= Mathf.Max(VisR(p) + 0.02f, PickMinR)) { float t = Vector3.Distance(o, c1); if (t < best) { best = t; hitP = p; } }
@@ -316,7 +324,7 @@ namespace GE.Survival.FireScene
                 MatchPick = null; float mCm = 1e9f, mD = 1e9f, line = view ? view.matchLineM : 0.15f, reach = view ? view.matchReachM : pickReachM;
                 float tl = 14f; for (float t = 0.3f; t < 14f; t += 0.05f) { var q = o + f * t; if (bound.SurfaceHeight(q.x, q.z) >= q.y) { tl = t; break; } }
                 var gEnd = o + f * tl; // the line runs to the first ground hit (through any piece on the way: a stick lying over the twigs does not hide them)
-                foreach (var p in W.Pieces)
+                foreach (var p in aimFrom)
                 {
                     if (p.Held || p.AnyHot || p.AllAsh || p == Dragged || p.Cm > Fire.tinderCm || p.Cm > mCm + 1e-4f) continue;
                     WoodFire.Closest(o, gEnd, p.A, p.B, out var c1, out var c2); float d = Vector3.Distance(c1, c2) - VisR(p);
@@ -324,7 +332,7 @@ namespace GE.Survival.FireScene
                     if (p.Cm < mCm - 1e-4f || d < mD) { mCm = p.Cm; mD = d; MatchPick = p; matchAt = c2; }
                 }
             }
-            foreach (var p in W.Pieces)
+            foreach (var p in aimFrom)
             {
                 if (p.Held || p.AllAsh || p == Dragged || p.Fixed) continue; WoodFire.Closest(o, end, p.A, p.B, out var c1, out var c2);
                 if (Vector3.Distance(Flat(c2), Flat(me)) > pickReachM) continue;
@@ -539,7 +547,7 @@ namespace GE.Survival.FireScene
             {
                 if (shown.Count > 0 || caps.Count > 0) DropObjects();
                 if (!wasInst) dirtyWood.Clear();
-                dirtyWood.Sweep(W.Pieces);
+                dirtyWood.Sweep(W.Pieces, W.SleepOn);
                 foreach (var g in dirtyWood.Removed) if (slotOf.TryGetValue(g, out var at0)) { draw.Free(at0, SlotN(g)); slotOf.Remove(g); }
             }
             else if (wasInst && draw != null) { foreach (var kv in slotOf) draw.Free(kv.Value, SlotN(kv.Key)); slotOf.Clear(); draw.End(); }
@@ -552,6 +560,8 @@ namespace GE.Survival.FireScene
                 Transform[] segs = null; int sl = 0;
                 if (inst)
                 {
+                    if (p.Resting && p.DrawnTurn == p.SnowTurns && !rebuildAllWood) continue; // LAG-MEND-A: asleep and drawn since its snow last changed
+                    p.DrawnTurn = p.Resting ? p.SnowTurns : -1;
                     bool fresh = !slotOf.TryGetValue(p, out sl); if (fresh) { sl = draw.Alloc(SlotN(p)); slotOf[p] = sl; }
                     bool changed = dirtyWood.Changed(p);
                     if (!fresh && !changed && !rebuildAllWood && !WoodDirty.Live(p)) continue;

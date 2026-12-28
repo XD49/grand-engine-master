@@ -232,6 +232,7 @@ namespace GE.Survival.CrashWatch
                 int i = w; H<RaidClockSettings>($"raid.wave{i + 1}_at_s", s => i < s.atS.Length ? s.atS[i] : float.NaN, (s, v) => { if (i < s.atS.Length) s.atS[i] = v; });
                 H<RaidClockSettings>($"raid.wave{i + 1}_machines", s => i < s.machines.Length ? s.machines[i] : float.NaN, (s, v) => { if (i < s.machines.Length) s.machines[i] = R(v); });
             }
+            MySwitches();
             checkNames = new HashSet<string> { "check.day_air_c", "check.night_air_c", "check.day_felt_c", "check.day_empty_s", "check.night_felt_c", "check.night_empty_s", "check.night_death_s", "check.night_hull_felt_c", "check.log_flame_still_min", "check.log_flame_hull_min", "check.warm_edge_10kw_m",
                 "check.rounds_start", "check.rounds_crash", "check.hits_small", "check.walk_ms", "check.run_ms", "check.swarm_fast_ms", "check.charger_hits_open", "check.raid_total", "check.raid_last_s", "check.thaw_25c_s" };
         }
@@ -348,6 +349,10 @@ namespace GE.Survival.CrashWatch
         public const string MineFile = "my-switches.csv";
         static readonly List<Home> switches = new List<Home>();
         static void Sw<T>(string name, Func<T, bool> get, Action<T, bool> set) => switches.Add(new Home { Name = name, On = typeof(T), Get = o => get((T)o) ? 1f : 0f, Set = (o, v) => set((T)o, v > 0.5f) });
+        static void MySwitches()
+        {
+            Sw<WoodFireSettings>("fire.cold_wood_sleeps", s => s.coldWoodSleeps, (s, v) => s.coldWoodSleeps = v); // LAG-MEND-A, on by the home Lead's ruling of 29 Dec
+        }
         public static IEnumerable<string> Switches { get { foreach (var h in switches) yield return h.Name; } }
         public readonly Dictionary<string, float> Mine = new Dictionary<string, float>(); public readonly List<string> MineRefused = new List<string>(); public string MineFrom = "";
         // the rows of the file: what is taken (name -> 1 or 0), and one line for each row refused; allowed: the switch names
