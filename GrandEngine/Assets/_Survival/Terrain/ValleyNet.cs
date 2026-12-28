@@ -982,6 +982,7 @@ namespace GE.Survival.Terrain
         public float WaterAt(float x, float z) => Sample(Water, x, z);
         float Sample(float[] f, float x, float z)
         {
+            if (sea == null && pad == 0) return SampleOld(f, x, z);
             float gx = (float)((float)((float)(x / Cell) + pad) - 0.5f), gz = (float)((float)((float)(z / Cell) + pad) - 0.5f); int ix = Noise.FloorToInt(gx), iz = Noise.FloorToInt(gz); float tx = (float)(gx - ix), tz = (float)(gz - iz);
             float r0 = Row(f, ix, iz - 1, tx), r1 = Row(f, ix, iz, tx), r2 = Row(f, ix, iz + 1, tx), r3 = Row(f, ix, iz + 2, tx);
             return Cr(r0, r1, r2, r3, tz);
@@ -990,6 +991,16 @@ namespace GE.Survival.Terrain
         // past the net's edge: mirrored back in (clamping drew the edge row out as stripes on the F3 map)
         float At(float[] f, int x, int z) { if (sea != null && (x < 0 || z < 0 || x >= N || z >= N)) return 0f; x = Mirror(x); z = Mirror(z); return f[z * N + x]; }
         int Mirror(int v) { if (v < 0) v = -v - 1; if (v >= N) v = 2 * N - 1 - v; return v < 0 ? 0 : v >= N ? N - 1 : v; }
+        // LAND-12K-1: the square land (land12k off) is sampled with these lines as they always were, steps not rounded: Mono's last bits are part of today's land. Do not round them
+        float SampleOld(float[] f, float x, float z)
+        {
+            float gx = x / Cell - 0.5f, gz = z / Cell - 0.5f; int ix = Noise.FloorToInt(gx), iz = Noise.FloorToInt(gz); float tx = gx - ix, tz = gz - iz;
+            float r0 = RowOld(f, ix, iz - 1, tx), r1 = RowOld(f, ix, iz, tx), r2 = RowOld(f, ix, iz + 1, tx), r3 = RowOld(f, ix, iz + 2, tx);
+            return CrOld(r0, r1, r2, r3, tz);
+        }
+        float RowOld(float[] f, int ix, int iz, float t) => CrOld(AtOld(f, ix - 1, iz), AtOld(f, ix, iz), AtOld(f, ix + 1, iz), AtOld(f, ix + 2, iz), t);
+        float AtOld(float[] f, int x, int z) { x = Mirror(x); z = Mirror(z); return f[z * N + x]; }
+        static float CrOld(float a, float b, float c, float d, float t) => b + 0.5f * t * (c - a + t * (2f * a - 5f * b + 4f * c - d + t * (3f * (b - c) + d - a)));
         static float Cr(float a, float b, float c, float d, float t) => (float)(b + (float)((float)(0.5f * t) * ((float)((float)(c - a) + (float)(t * ((float)((float)((float)((float)((float)(2f * a) - (float)(5f * b)) + (float)(4f * c)) - d) + (float)(t * ((float)((float)((float)(3f * ((float)(b - c))) + d) - a))))))))));
 
         // every cell's flow reaches the outlet (the filled land drains; lakes are filled cells)
