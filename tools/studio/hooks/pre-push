@@ -1,0 +1,20 @@
+#!/bin/sh
+# Studio guard (29 Dec 2026): a branch still on the OLD history must never reach the new repository.
+# Old commits carry pictures, models and sounds outside GrandEngine/; a commit on the new history has none.
+# Install on a PC:  cp tools/studio/hooks/pre-push "$(git rev-parse --git-common-dir)/hooks/pre-push"
+tmp="${TMPDIR:-/tmp}/ge-prepush.$$"
+cat > "$tmp"
+bad=0
+while read -r lref lsha rref rsha; do
+  case "$lsha" in 0000000000000000000000000000000000000000|"") continue;; esac
+  hit=$(git ls-tree -r --name-only "$lsha" 2>/dev/null | grep -v '^GrandEngine/' | grep -i -E '\.(fbx|blend|obj|png|psd|tga|exr|jpg|wav|ogg|mp3|spp)$' | head -1)
+  if [ -n "$hit" ]; then
+    echo >&2 "PUSH BLOCKED: $lref holds '$hit' outside GrandEngine."
+    echo >&2 "That means it sits on the OLD history, or a still was committed. Do not work around this; tell the Lead."
+    bad=1
+  fi
+done < "$tmp"
+if [ "$bad" = 1 ]; then rm -f "$tmp"; exit 1; fi
+command -v git-lfs >/dev/null 2>&1 || { rm -f "$tmp"; echo >&2 "git-lfs not found"; exit 2; }
+git lfs pre-push "$@" < "$tmp"; rc=$?
+rm -f "$tmp"; exit $rc
