@@ -1,0 +1,4 @@
+kind,play_s,clock,x,z,fire_m,feels_c,cold_reserve,stamina,fire_kw,carried_kg,light,height_above_camp_m,phase,event
+event,0,,0.0,0.0,0.0,0.0,0,0,0.0,0.0,off,0.0,day,play start
+event,0,1250,8.3,-129.6,2.0,0.0,100,100,0.0,0.0,off,0.0,day,night start
+row,0,1250,8.3,-129.6,2.0,0.0,100,100,0.0,0.0,off,0.0,day,

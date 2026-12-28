@@ -1,0 +1,37 @@
+KEYS: live after 2 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 2, gear False, slopes with bare hands True, unity frame step 1/60
+MOUTH seed 2: his hull place (39.4, -7.2, -104.3), the place outside (34.1, -6.7, -109.1), the rifle is on his way in: True, his start (7.0, -14.2, -129.9)
+MOUTH OLD WAY leg 1 out: THERE after 4.5 s at (34.5, -6.5, -108.7), 0.6 m from the end, on his feet
+MOUTH OLD WAY leg 2 in: THERE after 3.6 s at (38.8, -7.1, -104.4), 0.6 m from the end, on his feet
+MOUTH OLD WAY leg 3 out: THERE after 4.4 s at (34.5, -6.5, -108.7), 0.6 m from the end, on his feet
+MOUTH OLD WAY leg 4 in: THERE after 3.4 s at (38.8, -7.1, -104.4), 0.6 m from the end, on his feet
+MOUTH OLD WAY leg 5 out: THERE after 4.4 s at (34.5, -6.5, -108.7), 0.6 m from the end, on his feet
+MOUTH OLD WAY leg 6 in: THERE after 3.4 s at (38.8, -7.1, -104.4), 0.6 m from the end, on his feet
+MOUTH OLD WAY leg 7 out: THERE after 4.3 s at (34.5, -6.5, -108.7), 0.6 m from the end, on his feet
+MOUTH OLD WAY leg 8 in: THERE after 3.4 s at (38.8, -7.1, -104.3), 0.6 m from the end, on his feet
+MOUTH OLD WAY leg 9 out: THERE after 4.4 s at (34.5, -6.5, -108.7), 0.6 m from the end, on his feet
+MOUTH OLD WAY leg 10 in: THERE after 3.4 s at (38.8, -7.1, -104.4), 0.6 m from the end, on his feet
+MOUTH SUM seed 2 OLD WAY: out 5 of 5 there, HANGS 0, stands still 0; in 5 of 5 there, HANGS 0, stands still 0; took hold 0 times; frames with W not read 9; fix in the build True
+MOUTH WITH THE FIX leg 1 out: THERE after 4.4 s at (34.5, -6.5, -108.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 2 in: THERE after 3.4 s at (38.8, -7.1, -104.4), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 3 out: THERE after 4.4 s at (34.5, -6.5, -108.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 4 in: THERE after 3.4 s at (38.8, -7.1, -104.4), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 5 out: THERE after 4.4 s at (34.5, -6.5, -108.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 6 in: THERE after 3.4 s at (38.8, -7.1, -104.4), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 7 out: THERE after 4.4 s at (34.5, -6.5, -108.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 8 in: THERE after 3.4 s at (38.8, -7.1, -104.4), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 9 out: THERE after 4.4 s at (34.5, -6.5, -108.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 10 in: THERE after 3.4 s at (38.8, -7.1, -104.4), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 11 out, straight at the end: THERE after 4.4 s at (34.5, -6.4, -108.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 12 in, straight at the end: THERE after 3.5 s at (39.0, -6.9, -104.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 13 out, straight at the end: THERE after 4.1 s at (34.5, -6.4, -108.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 14 in, straight at the end: THERE after 3.3 s at (38.9, -6.9, -104.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 15 out, straight at the end: THERE after 4.1 s at (34.5, -6.4, -108.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 16 in, straight at the end: THERE after 3.3 s at (38.9, -6.9, -104.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 17 out, straight at the end: THERE after 4.1 s at (34.5, -6.4, -108.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 18 in, straight at the end: THERE after 3.3 s at (38.9, -6.9, -104.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 19 out, straight at the end: THERE after 4.1 s at (34.5, -6.4, -108.7), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 20 in, straight at the end: THERE after 3.3 s at (38.9, -6.9, -104.7), 0.6 m from the end, on his feet
+MOUTH SUM seed 2 WITH THE FIX: out 10 of 10 there, HANGS 0, stands still 0; in 10 of 10 there, HANGS 0, stands still 0; took hold 0 times; frames with W not read 29; fix in the build True
+SEED 2: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

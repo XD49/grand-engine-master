@@ -1,0 +1,5 @@
+KEYS: live after 5 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 3, gear False, slopes with bare hands True, unity frame step 1/60
+the river: nearest point (11.5, -129.3), 5 m from his start, 122 m of it walked, half width 9.7 m (ice to 11.4 m), kind 1, level 14.8 to 9.8 m
+SEED 3: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

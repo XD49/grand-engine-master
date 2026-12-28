@@ -1,0 +1,61 @@
+KEYS: live after 2 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 1, gear False, slopes with bare hands True, unity frame step 1/60
+BERM seed 1: his hull place (-23.3, 14.8, -154.1), he starts (7.0, 17.6, -130.1)
+BERM steep places within 20 m of his hull place: 0; by rise, m: 0 to 0.3: 0; 0.3 to 0.5: 0; 0.5 to 0.75: 0; 0.75 to 1: 0; 1 to 1.25: 0; 1.25 to 1.5: 0; 1.5 to 2: 0; 2 to 3: 0; 3 to 4: 0; 4 to 99: 0
+BERM WORLD all steep ground, 9182 spots of 65280 read (2 m apart, 400 m round the hull); on a face of, m: 0 to 0.3: 4; 0.3 to 0.5: 10; 0.5 to 0.75: 4; 0.75 to 1: 5; 1 to 1.25: 11; 1.25 to 1.5: 8; 1.5 to 2: 21; 2 to 3: 28; 3 to 4: 31; 4 to 99: 9060
+BERM WORLD steepest part 60 deg or less, 5838 spots of 65280 read (2 m apart, 400 m round the hull); on a face of, m: 0 to 0.3: 4; 0.3 to 0.5: 10; 0.5 to 0.75: 4; 0.75 to 1: 4; 1 to 1.25: 9; 1.25 to 1.5: 4; 1.5 to 2: 18; 2 to 3: 14; 3 to 4: 13; 4 to 99: 5758
+BERM WORLD by water, 34 spots of 65280 read (2 m apart, 400 m round the hull); on a face of, m: 0 to 0.3: 3; 0.3 to 0.5: 6; 0.5 to 0.75: 2; 0.75 to 1: 1; 1 to 1.25: 2; 1.25 to 1.5: 4; 1.5 to 2: 2; 2 to 3: 3; 3 to 4: 2; 4 to 99: 9
+BERM WALK out 0 from (-23.3, -149.1): 13.4 of 14 m, holds 0, health 100
+BERM WALK out 15 from (-22.1, -149.2): 8.3 of 14 m, holds 0, health 100
+BERM WALK out 30 from (-20.8, -149.7): 12.4 of 14 m, holds 0, health 100
+BERM WALK out 45 from (-19.8, -150.5): 11.7 of 14 m, holds 0, health 100
+BERM WALK out 60 from (-19.5, -151.3): 11.3 of 14 m, holds 0, health 100
+BERM WALK out 75 from (-18.5, -152.8): 11.1 of 14 m, holds 0, health 100
+BERM WALK out 90 from (-18.3, -154.1): 11.0 of 14 m, holds 0, health 100
+BERM WALK out 105 from (-18.5, -155.4): 1.9 of 14 m, holds 0, health 85
+BERM HOLD out 120 from (-17.8, -157.4): ground there 0.00 m up in 0.00 m, most 0 deg; he +0.92 m and 1.8 m on in 0.7 s; on the wall: 34 deg; ahead of him COL_BERM_W_06; after: walks out to the side
+BERM WALK out 120 from (-18.9, -156.7): 11.9 of 14 m, holds 1, health 85
+BERM WALK out 135 from (-19.8, -157.6): 11.9 of 14 m, holds 0, health 85
+BERM WALK out 150 from (-20.8, -158.4): 14.0 of 14 m, holds 0, health 85
+BERM WALK out 165 from (-22.6, -158.8): 0.4 of 14 m, holds 0, health 85
+BERM WALK out 180 from (-23.6, -159.0): 0.0 of 14 m, holds 0, health 85
+BERM WALK out 195 from (-24.6, -158.9): 0.5 of 14 m, holds 0, health 85
+BERM WALK out 210 from (-25.0, -158.7): 0.2 of 14 m, holds 0, health 85
+BERM WALK out 225 from (-26.9, -157.6): 14.0 of 14 m, holds 0, health 85
+BERM WALK out 240 from (-27.7, -156.6): 14.0 of 14 m, holds 0, health 85
+BERM WALK out 255 from (-28.3, -155.3): 14.0 of 14 m, holds 0, health 85
+BERM WALK out 270 from (-28.4, -154.1): 14.0 of 14 m, holds 0, health 85
+BERM WALK out 285 from (-28.3, -152.7): 14.0 of 14 m, holds 0, health 85
+BERM WALK out 300 from (-27.6, -151.7): 14.0 of 14 m, holds 0, health 85
+BERM WALK out 315 from (-27.0, -150.5): 14.0 of 14 m, holds 0, health 85
+BERM WALK out 330 from (-25.8, -149.7): 2.0 of 14 m, holds 0, health 85
+BERM WALK out 345 from (-24.6, -149.2): 14.0 of 14 m, holds 0, health 85
+BERM WALK in 0 from (-23.3, -170.1): 8.1 of 14 m, holds 0, health 85
+BERM WALK in 15 from (-27.5, -169.5): 6.7 of 14 m, holds 0, health 85
+BERM WALK in 30 from (-31.3, -167.9): 13.0 of 14 m, holds 0, health 85
+BERM WALK in 45 from (-34.7, -165.4): 12.6 of 14 m, holds 0, health 85
+BERM WALK in 60 from (-37.2, -162.1): 12.2 of 14 m, holds 0, health 85
+BERM WALK in 75 from (-38.8, -158.2): 7.1 of 14 m, holds 0, health 85
+BERM HOLD in 90 from (-34.9, -154.1): ground there 0.00 m up in 0.00 m, most 0 deg; he +2.29 m and 3.1 m on in 3.5 s; on the wall: 48 deg; ahead of him COL_BERM_NoseBank; after: over the thin top
+BERM WALK in 90 from (-39.3, -154.1): 9.4 of 14 m, holds 1, health 85
+BERM HOLD in 105 from (-34.8, -151.0): ground there 0.00 m up in 0.00 m, most 0 deg; he +2.34 m and 3.2 m on in 2.6 s; on the wall: 45 deg; ahead of him COL_BERM_NoseBank; after: over the laid-back crest
+BERM WALK in 105 from (-38.8, -149.9): 10.8 of 14 m, holds 1, health 85
+BERM HOLD in 120 from (-33.2, -148.4): ground there 0.00 m up in 0.00 m, most 0 deg; he +1.16 m and 1.8 m on in 1.2 s; on the wall: 44 deg; ahead of him COL_BERM_NoseBank; after: walks on
+BERM WALK in 120 from (-37.2, -146.1): 12.6 of 14 m, holds 1, health 85
+BERM WALK in 135 from (-34.7, -142.7): 14.0 of 14 m, holds 0, health 85
+BERM WALK in 150 from (-31.3, -140.2): 14.0 of 14 m, holds 0, health 85
+BERM WALK in 165 from (-27.5, -138.6): 14.0 of 14 m, holds 0, health 85
+BERM WALK in 180 from (-23.5, -138.0): 0.7 of 14 m, holds 0, health 85
+BERM WALK in 195 from (-19.2, -138.6): 14.0 of 14 m, holds 0, health 85
+BERM WALK in 210 from (-15.3, -140.2): 14.0 of 14 m, holds 0, health 85
+BERM WALK in 225 from (-12.1, -142.8): 14.0 of 14 m, holds 0, health 85
+BERM WALK in 240 from (-9.5, -146.1): 14.0 of 14 m, holds 0, health 85
+BERM WALK in 255 from (-7.9, -149.9): 14.0 of 14 m, holds 0, health 85
+BERM WALK in 270 from (-7.3, -154.1): 12.2 of 14 m, holds 0, health 85
+BERM WALK in 285 from (-7.9, -158.2): 12.2 of 14 m, holds 0, health 85
+BERM WALK in 300 from (-9.5, -162.1): 12.0 of 14 m, holds 0, health 85
+BERM WALK in 315 from (-12.0, -165.4): 11.7 of 14 m, holds 0, health 85
+BERM WALK in 330 from (-15.3, -167.9): 11.2 of 14 m, holds 0, health 85
+BERM WALK in 345 from (-19.2, -169.5): 11.1 of 14 m, holds 0, health 85
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

@@ -1,0 +1,203 @@
+KEYS: live after 3 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 2, gear False, slopes with bare hands True, unity frame step 1/60
+NAMED starts: 2.5, 3, 4 and 5 m, a round each in turn, straight back along the heading, on the snow; free = on his feet, off the wall and so through 2 s with no key
+NAMED (-4.5, -138.4) W 11 walk 1 from 2.5 m, W alone: no hang; at (-2.99, -135.18), 3.6 m from the place, on his feet
+NAMED (-4.5, -138.4) W 11 walk 2 from 2.5 m, S held till he stands (20 s at most): hung (on the free climb (On, no hold that way)); NOT FREE after 20.0 s of S, 10.25 m away, on the free climb (On, on the wall: 54 deg); W on: held again within 3 m, 3.0 m on, on the free climb (On, on the wall: 53 deg)
+NAMED (-4.5, -138.4) W 11 walk 3 from 2.5 m, left Ctrl, W let go: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.38 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 4 from 2.5 m, left Ctrl, W kept down: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.69 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 5 from 2.5 m, Space, W let go: hung (on the free climb (On, no hold that way)); NOT FREE, 0.03 m away, on the free climb (On, on the wall: 40 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 6 from 2.5 m, W let go 2 s: hung (on the free climb (On, no hold that way)); NOT FREE, 0.03 m away, on the free climb (On, on the wall: 40 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 7 from 3.0 m, W alone: no hang; at (-3.93, -134.92), 3.5 m from the place, on his feet
+NAMED (-4.5, -138.4) W 11 walk 8 from 3.0 m, S held till he stands (20 s at most): hung (on the free climb (On, no hold that way)); NOT FREE after 20.0 s of S, 9.70 m away, on the free climb (On, on the wall: 54 deg); W on: held again within 3 m, 3.0 m on, on the free climb (On, on the wall: 53 deg)
+NAMED (-4.5, -138.4) W 11 walk 9 from 3.0 m, left Ctrl, W let go: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.51 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 10 from 3.0 m, left Ctrl, W kept down: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.70 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 11 from 3.0 m, Space, W let go: hung (on the free climb (On, no hold that way)); NOT FREE, 0.02 m away, on the free climb (On, on the wall: 44 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 12 from 3.0 m, W let go 2 s: hung (on the free climb (On, no hold that way)); NOT FREE, 0.02 m away, on the free climb (On, on the wall: 44 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 13 from 4.0 m, W alone: no hang; at (-2.82, -136.44), 2.6 m from the place, on his feet
+NAMED (-4.5, -138.4) W 11 walk 14 from 4.0 m, S held till he stands (20 s at most): hung (on the free climb (On, no hold that way)); NOT FREE after 20.0 s of S, 10.90 m away, on the free climb (On, on the wall: 53 deg); W on: held again within 3 m, 3.0 m on, on the free climb (On, on the wall: 52 deg)
+NAMED (-4.5, -138.4) W 11 walk 15 from 4.0 m, left Ctrl, W let go: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.46 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 16 from 4.0 m, left Ctrl, W kept down: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.96 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 17 from 4.0 m, Space, W let go: hung (on the free climb (On, no hold that way)); NOT FREE, 0.01 m away, on the free climb (On, on the wall: 48 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 18 from 4.0 m, W let go 2 s: hung (on the free climb (On, no hold that way)); NOT FREE, 0.01 m away, on the free climb (On, on the wall: 48 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 19 from 5.0 m, W alone: no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 20 from 5.0 m, S held till he stands (20 s at most): no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 21 from 5.0 m, left Ctrl, W let go: no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 22 from 5.0 m, left Ctrl, W kept down: no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 23 from 5.0 m, Space, W let go: no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 24 from 5.0 m, W let go 2 s: no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 25 from 2.5 m, W alone: no hang; at (-2.99, -135.17), 3.6 m from the place, on his feet
+NAMED (-4.5, -138.4) W 11 walk 26 from 2.5 m, S held till he stands (20 s at most): hung (on the free climb (On, no hold that way)); NOT FREE after 20.0 s of S, 10.25 m away, on the free climb (On, on the wall: 54 deg); W on: held again within 3 m, 3.0 m on, on the free climb (On, on the wall: 53 deg)
+NAMED (-4.5, -138.4) W 11 walk 27 from 2.5 m, left Ctrl, W let go: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.38 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 28 from 2.5 m, left Ctrl, W kept down: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.69 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 29 from 2.5 m, Space, W let go: hung (on the free climb (On, no hold that way)); NOT FREE, 0.03 m away, on the free climb (On, on the wall: 40 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 30 from 2.5 m, W let go 2 s: hung (on the free climb (On, no hold that way)); NOT FREE, 0.03 m away, on the free climb (On, on the wall: 40 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 31 from 3.0 m, W alone: no hang; at (-3.93, -134.94), 3.5 m from the place, on his feet
+NAMED (-4.5, -138.4) W 11 walk 32 from 3.0 m, S held till he stands (20 s at most): hung (on the free climb (On, no hold that way)); NOT FREE after 20.0 s of S, 9.70 m away, on the free climb (On, on the wall: 54 deg); W on: held again within 3 m, 3.0 m on, on the free climb (On, on the wall: 53 deg)
+NAMED (-4.5, -138.4) W 11 walk 33 from 3.0 m, left Ctrl, W let go: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.51 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 34 from 3.0 m, left Ctrl, W kept down: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.70 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 35 from 3.0 m, Space, W let go: hung (on the free climb (On, no hold that way)); NOT FREE, 0.02 m away, on the free climb (On, on the wall: 44 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 36 from 3.0 m, W let go 2 s: hung (on the free climb (On, no hold that way)); NOT FREE, 0.02 m away, on the free climb (On, on the wall: 44 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 37 from 4.0 m, W alone: no hang; at (-2.81, -136.41), 2.6 m from the place, on his feet
+NAMED (-4.5, -138.4) W 11 walk 38 from 4.0 m, S held till he stands (20 s at most): hung (on the free climb (On, no hold that way)); NOT FREE after 20.0 s of S, 10.90 m away, on the free climb (On, on the wall: 53 deg); W on: held again within 3 m, 3.0 m on, on the free climb (On, on the wall: 52 deg)
+NAMED (-4.5, -138.4) W 11 walk 39 from 4.0 m, left Ctrl, W let go: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.46 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 40 from 4.0 m, left Ctrl, W kept down: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.96 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 41 from 4.0 m, Space, W let go: hung (on the free climb (On, no hold that way)); NOT FREE, 0.01 m away, on the free climb (On, on the wall: 48 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 42 from 4.0 m, W let go 2 s: hung (on the free climb (On, no hold that way)); NOT FREE, 0.01 m away, on the free climb (On, on the wall: 48 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 43 from 5.0 m, W alone: no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 44 from 5.0 m, S held till he stands (20 s at most): no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 45 from 5.0 m, left Ctrl, W let go: no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 46 from 5.0 m, left Ctrl, W kept down: no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 47 from 5.0 m, Space, W let go: no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 48 from 5.0 m, W let go 2 s: no hang; at (-4.91, -139.25), 0.9 m from the place, on the free climb (On, on the wall: 45 deg)
+NAMED (-4.5, -138.4) W 11 walk 49 from 2.5 m, W alone: no hang; at (-2.99, -135.17), 3.6 m from the place, on his feet
+NAMED (-4.5, -138.4) W 11 walk 50 from 2.5 m, S held till he stands (20 s at most): hung (on the free climb (On, no hold that way)); NOT FREE after 20.0 s of S, 10.25 m away, on the free climb (On, on the wall: 54 deg); W on: held again within 3 m, 3.0 m on, on the free climb (On, on the wall: 53 deg)
+NAMED (-4.5, -138.4) W 11 walk 51 from 2.5 m, left Ctrl, W let go: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.38 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 52 from 2.5 m, left Ctrl, W kept down: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.69 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 53 from 2.5 m, Space, W let go: hung (on the free climb (On, no hold that way)); NOT FREE, 0.03 m away, on the free climb (On, on the wall: 40 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 54 from 2.5 m, W let go 2 s: hung (on the free climb (On, no hold that way)); NOT FREE, 0.03 m away, on the free climb (On, on the wall: 40 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 55 from 3.0 m, W alone: no hang; at (-3.93, -134.94), 3.5 m from the place, on his feet
+NAMED (-4.5, -138.4) W 11 walk 56 from 3.0 m, S held till he stands (20 s at most): hung (on the free climb (On, no hold that way)); NOT FREE after 20.0 s of S, 9.70 m away, on the free climb (On, on the wall: 54 deg); W on: held again within 3 m, 3.0 m on, on the free climb (On, on the wall: 53 deg)
+NAMED (-4.5, -138.4) W 11 walk 57 from 3.0 m, left Ctrl, W let go: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.51 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 58 from 3.0 m, left Ctrl, W kept down: hung (on the free climb (On, no hold that way)); ON HIS FEET, 0.70 m away, on his feet; W on: not held within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 59 from 3.0 m, Space, W let go: hung (on the free climb (On, no hold that way)); NOT FREE, 0.02 m away, on the free climb (On, on the wall: 44 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED (-4.5, -138.4) W 11 walk 60 from 3.0 m, W let go 2 s: hung (on the free climb (On, no hold that way)); NOT FREE, 0.02 m away, on the free climb (On, on the wall: 44 deg); W on: held again within 3 m, 3.0 m on, on his feet
+NAMED SUM seed 2 (-4.5, -138.4) W 11: fix in the build True; took hold in 60 of 60 walks; frames with W not read 7; points of snow put back 9622; dead False; W alone hangs 0 of 10
+NAMED SUM seed 2 (-4.5, -138.4) W 11, S held till he stands (20 s at most): hung 8 / on his feet after 0 / held again within 3 m with W on 8 (hangs again 0)
+NAMED SUM seed 2 (-4.5, -138.4) W 11, left Ctrl, W let go: hung 8 / on his feet after 8 / held again within 3 m with W on 0 (hangs again 0)
+NAMED SUM seed 2 (-4.5, -138.4) W 11, left Ctrl, W kept down: hung 8 / on his feet after 8 / held again within 3 m with W on 0 (hangs again 0)
+NAMED SUM seed 2 (-4.5, -138.4) W 11, Space, W let go: hung 8 / on his feet after 0 / held again within 3 m with W on 8 (hangs again 0)
+NAMED SUM seed 2 (-4.5, -138.4) W 11, W let go 2 s: hung 8 / on his feet after 0 / held again within 3 m with W on 8 (hangs again 0)
+NAMED (-6.0, -132.4) W 176 walk 1 from 2.5 m, W alone: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 2 from 2.5 m, S held till he stands (20 s at most): no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 3 from 2.5 m, left Ctrl, W let go: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 4 from 2.5 m, left Ctrl, W kept down: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 5 from 2.5 m, Space, W let go: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 6 from 2.5 m, W let go 2 s: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 7 from 3.0 m, W alone: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 8 from 3.0 m, S held till he stands (20 s at most): no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 9 from 3.0 m, left Ctrl, W let go: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 10 from 3.0 m, left Ctrl, W kept down: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 11 from 3.0 m, Space, W let go: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 12 from 3.0 m, W let go 2 s: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 13 from 4.0 m, W alone: no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 14 from 4.0 m, S held till he stands (20 s at most): no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 15 from 4.0 m, left Ctrl, W let go: no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 16 from 4.0 m, left Ctrl, W kept down: no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 17 from 4.0 m, Space, W let go: no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 18 from 4.0 m, W let go 2 s: no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 19 from 5.0 m, W alone: no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 20 from 5.0 m, S held till he stands (20 s at most): no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 21 from 5.0 m, left Ctrl, W let go: no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 22 from 5.0 m, left Ctrl, W kept down: no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 23 from 5.0 m, Space, W let go: no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 24 from 5.0 m, W let go 2 s: no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 25 from 2.5 m, W alone: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 26 from 2.5 m, S held till he stands (20 s at most): no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 27 from 2.5 m, left Ctrl, W let go: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 28 from 2.5 m, left Ctrl, W kept down: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 29 from 2.5 m, Space, W let go: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 30 from 2.5 m, W let go 2 s: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 31 from 3.0 m, W alone: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 32 from 3.0 m, S held till he stands (20 s at most): no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 33 from 3.0 m, left Ctrl, W let go: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 34 from 3.0 m, left Ctrl, W kept down: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 35 from 3.0 m, Space, W let go: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 36 from 3.0 m, W let go 2 s: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 37 from 4.0 m, W alone: no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 38 from 4.0 m, S held till he stands (20 s at most): no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 39 from 4.0 m, left Ctrl, W let go: no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 40 from 4.0 m, left Ctrl, W kept down: no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 41 from 4.0 m, Space, W let go: no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 42 from 4.0 m, W let go 2 s: no hang; at (-6.20, -135.63), 3.2 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 43 from 5.0 m, W alone: no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 44 from 5.0 m, S held till he stands (20 s at most): no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 45 from 5.0 m, left Ctrl, W let go: no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 46 from 5.0 m, left Ctrl, W kept down: no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 47 from 5.0 m, Space, W let go: no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 48 from 5.0 m, W let go 2 s: no hang; at (-6.21, -135.27), 2.9 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 49 from 2.5 m, W alone: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 50 from 2.5 m, S held till he stands (20 s at most): no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 51 from 2.5 m, left Ctrl, W let go: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 52 from 2.5 m, left Ctrl, W kept down: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 53 from 2.5 m, Space, W let go: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 54 from 2.5 m, W let go 2 s: no hang; at (-6.22, -135.91), 3.5 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 55 from 3.0 m, W alone: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 56 from 3.0 m, S held till he stands (20 s at most): no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 57 from 3.0 m, left Ctrl, W let go: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 58 from 3.0 m, left Ctrl, W kept down: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 59 from 3.0 m, Space, W let go: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 176 walk 60 from 3.0 m, W let go 2 s: no hang; at (-6.12, -135.81), 3.4 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED SUM seed 2 (-6.0, -132.4) W 176: fix in the build True; took hold in 60 of 60 walks; frames with W not read 7; points of snow put back 13166; dead False; W alone hangs 0 of 10
+NAMED SUM seed 2 (-6.0, -132.4) W 176, S held till he stands (20 s at most): hung 0 / on his feet after 0 / held again within 3 m with W on 0 (hangs again 0)
+NAMED SUM seed 2 (-6.0, -132.4) W 176, left Ctrl, W let go: hung 0 / on his feet after 0 / held again within 3 m with W on 0 (hangs again 0)
+NAMED SUM seed 2 (-6.0, -132.4) W 176, left Ctrl, W kept down: hung 0 / on his feet after 0 / held again within 3 m with W on 0 (hangs again 0)
+NAMED SUM seed 2 (-6.0, -132.4) W 176, Space, W let go: hung 0 / on his feet after 0 / held again within 3 m with W on 0 (hangs again 0)
+NAMED SUM seed 2 (-6.0, -132.4) W 176, W let go 2 s: hung 0 / on his feet after 0 / held again within 3 m with W on 0 (hangs again 0)
+NAMED (-6.0, -132.4) W 6 walk 1 from 2.5 m, W alone: no hang; at (-6.02, -129.66), 2.7 m from the place, on the free climb (Over, over the top)
+NAMED (-6.0, -132.4) W 6 walk 2 from 2.5 m, S held till he stands (20 s at most): no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 3 from 2.5 m, left Ctrl, W let go: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 4 from 2.5 m, left Ctrl, W kept down: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 5 from 2.5 m, Space, W let go: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 6 from 2.5 m, W let go 2 s: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 7 from 3.0 m, W alone: no hang; at (-5.77, -130.19), 2.2 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 8 from 3.0 m, S held till he stands (20 s at most): no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 9 from 3.0 m, left Ctrl, W let go: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 10 from 3.0 m, left Ctrl, W kept down: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 11 from 3.0 m, Space, W let go: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 12 from 3.0 m, W let go 2 s: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 13 from 4.0 m, W alone: no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 14 from 4.0 m, S held till he stands (20 s at most): no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 15 from 4.0 m, left Ctrl, W let go: no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 16 from 4.0 m, left Ctrl, W kept down: no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 17 from 4.0 m, Space, W let go: no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 18 from 4.0 m, W let go 2 s: no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 19 from 5.0 m, W alone: no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 20 from 5.0 m, S held till he stands (20 s at most): no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 21 from 5.0 m, left Ctrl, W let go: no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 22 from 5.0 m, left Ctrl, W kept down: no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 23 from 5.0 m, Space, W let go: no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 24 from 5.0 m, W let go 2 s: no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 25 from 2.5 m, W alone: no hang; at (-6.02, -129.66), 2.7 m from the place, on the free climb (Over, over the top)
+NAMED (-6.0, -132.4) W 6 walk 26 from 2.5 m, S held till he stands (20 s at most): no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 27 from 2.5 m, left Ctrl, W let go: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 28 from 2.5 m, left Ctrl, W kept down: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 29 from 2.5 m, Space, W let go: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 30 from 2.5 m, W let go 2 s: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 31 from 3.0 m, W alone: no hang; at (-5.77, -130.19), 2.2 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 32 from 3.0 m, S held till he stands (20 s at most): no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 33 from 3.0 m, left Ctrl, W let go: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 34 from 3.0 m, left Ctrl, W kept down: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 35 from 3.0 m, Space, W let go: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 36 from 3.0 m, W let go 2 s: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 37 from 4.0 m, W alone: no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 38 from 4.0 m, S held till he stands (20 s at most): no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 39 from 4.0 m, left Ctrl, W let go: no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 40 from 4.0 m, left Ctrl, W kept down: no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 41 from 4.0 m, Space, W let go: no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 42 from 4.0 m, W let go 2 s: no hang; at (-6.20, -130.48), 1.9 m from the place, on the free climb (On, on the wall: 46 deg)
+NAMED (-6.0, -132.4) W 6 walk 43 from 5.0 m, W alone: no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 44 from 5.0 m, S held till he stands (20 s at most): no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 45 from 5.0 m, left Ctrl, W let go: no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 46 from 5.0 m, left Ctrl, W kept down: no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 47 from 5.0 m, Space, W let go: no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 48 from 5.0 m, W let go 2 s: no hang; at (-6.29, -131.43), 1.0 m from the place, on the free climb (On, on the wall: 47 deg)
+NAMED (-6.0, -132.4) W 6 walk 49 from 2.5 m, W alone: no hang; at (-6.02, -129.66), 2.7 m from the place, on the free climb (Over, over the top)
+NAMED (-6.0, -132.4) W 6 walk 50 from 2.5 m, S held till he stands (20 s at most): no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 51 from 2.5 m, left Ctrl, W let go: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 52 from 2.5 m, left Ctrl, W kept down: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 53 from 2.5 m, Space, W let go: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 54 from 2.5 m, W let go 2 s: no hang; at (-6.26, -129.62), 2.8 m from the place, on the free climb (On, packed snow)
+NAMED (-6.0, -132.4) W 6 walk 55 from 3.0 m, W alone: no hang; at (-5.77, -130.19), 2.2 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 56 from 3.0 m, S held till he stands (20 s at most): no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 57 from 3.0 m, left Ctrl, W let go: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 58 from 3.0 m, left Ctrl, W kept down: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 59 from 3.0 m, Space, W let go: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED (-6.0, -132.4) W 6 walk 60 from 3.0 m, W let go 2 s: no hang; at (-6.26, -129.66), 2.8 m from the place, on the free climb (On, on the wall: 48 deg)
+NAMED SUM seed 2 (-6.0, -132.4) W 6: fix in the build True; took hold in 60 of 60 walks; frames with W not read 7; points of snow put back 15735; dead False; W alone hangs 0 of 10
+NAMED SUM seed 2 (-6.0, -132.4) W 6, S held till he stands (20 s at most): hung 0 / on his feet after 0 / held again within 3 m with W on 0 (hangs again 0)
+NAMED SUM seed 2 (-6.0, -132.4) W 6, left Ctrl, W let go: hung 0 / on his feet after 0 / held again within 3 m with W on 0 (hangs again 0)
+NAMED SUM seed 2 (-6.0, -132.4) W 6, left Ctrl, W kept down: hung 0 / on his feet after 0 / held again within 3 m with W on 0 (hangs again 0)
+NAMED SUM seed 2 (-6.0, -132.4) W 6, Space, W let go: hung 0 / on his feet after 0 / held again within 3 m with W on 0 (hangs again 0)
+NAMED SUM seed 2 (-6.0, -132.4) W 6, W let go 2 s: hung 0 / on his feet after 0 / held again within 3 m with W on 0 (hangs again 0)
+SEED 2: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 180; errors 0 

@@ -1,0 +1,16 @@
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 1, gear False, slopes with bare hands True, unity frame step 1/60
+WALK the bank, walk 1: 35 m in 18 s, reached 3 of 3 points, put on 0 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 11 cm: right toe, the bank, walk 1, 8.5 s, (20.33, 15.48, -120.62), on his feet, the snow 44 deg, 2.0 m/s, 84.6 m from the river's middle (half width 8.8, kind 1)
+      highest toe -0.48 m from his hips: the bank, walk 1, 9.5 s, (21.88, 13.78, -119.84), on his feet, the snow 32 deg, 1.8 m/s, 85.6 m from the river's middle (half width 8.8, kind 1)
+BANKPORT walk 1: took hold 0 times, a leg up 0 times
+WALK the bank, walk 2: 35 m in 18 s, reached 3 of 3 points, put on 0 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 11 cm: right toe, the bank, walk 2, 8.3 s, (20.33, 15.48, -120.62), on his feet, the snow 45 deg, 2.0 m/s, 84.6 m from the river's middle (half width 8.8, kind 1)
+      highest toe -0.54 m from his hips: the bank, walk 2, 8.7 s, (20.96, 14.84, -120.30), on his feet, the snow 47 deg, 2.0 m/s, 85.0 m from the river's middle (half width 8.8, kind 1)
+BANKPORT walk 2: took hold 0 times, a leg up 0 times
+WALK the bank, walk 3: 35 m in 18 s, reached 3 of 3 points, put on 0 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 11 cm: right toe, the bank, walk 3, 0.5 s, (7.39, 17.51, -128.69), on his feet, the snow 14 deg, 2.3 m/s, 77.1 m from the river's middle (half width 8.8, kind 1)
+      highest toe -0.54 m from his hips: the bank, walk 3, 8.6 s, (20.95, 14.84, -120.30), on his feet, the snow 48 deg, 2.0 m/s, 85.0 m from the river's middle (half width 8.8, kind 1)
+BANKPORT walk 3: took hold 0 times, a leg up 0 times
+BANKPORT GREEN: rifle 0, holds 0 in 3 walks, legs up 0, dead False
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

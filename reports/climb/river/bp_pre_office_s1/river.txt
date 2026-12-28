@@ -1,0 +1,46 @@
+FORCED: rifle 1, CLIMB-LEG-1 as the build has it; the rifle is out: True
+seed 1, gear False, slopes with bare hands True, unity frame step 1/60
+OFFICE walk 1, x 23.14, 60 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 2, x 23.14, 30 frames/s: no stop, 12.2 s to z 43.49;
+OFFICE walk 3, x 23.14, real time: no stop, 12.1 s to z 43.50;
+OFFICE walk 4, x 23.16, 60 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 5, x 23.16, 30 frames/s: no stop, 12.2 s to z 43.48;
+OFFICE walk 6, x 23.16, real time: no stop, 12.1 s to z 43.50;
+OFFICE walk 7, x 23.18, 60 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 8, x 23.18, 30 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 9, x 23.18, real time: no stop, 12.1 s to z 43.49;
+OFFICE walk 10, x 23.20, 60 frames/s: no stop, 12.1 s to z 43.50;
+OFFICE walk 11, x 23.20, 30 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 12, x 23.20, real time: no stop, 12.2 s to z 43.50;
+OFFICE walk 13, x 23.22, 60 frames/s: no stop, 12.2 s to z 43.49;
+OFFICE walk 14, x 23.22, 30 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 15, x 23.22, real time: no stop, 12.1 s to z 43.50;
+OFFICE walk 16, x 23.24, 60 frames/s: no stop, 12.1 s to z 43.50;
+OFFICE walk 17, x 23.24, 30 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 18, x 23.24, real time: no stop, 12.1 s to z 43.50;
+OFFICE walk 19, x 23.26, 60 frames/s: no stop, 12.1 s to z 43.50;
+OFFICE walk 20, x 23.26, 30 frames/s: no stop, 12.2 s to z 43.49;
+OFFICE walk 21, x 23.26, real time: no stop, 12.1 s to z 43.50;
+OFFICE walk 22, x 23.14, 60 frames/s: no stop, 12.1 s to z 43.50;
+OFFICE walk 23, x 23.14, 30 frames/s: no stop, 12.2 s to z 43.49;
+OFFICE walk 24, x 23.14, real time: no stop, 12.1 s to z 43.50;
+OFFICE walk 25, x 23.16, 60 frames/s: no stop, 12.1 s to z 43.50;
+OFFICE walk 26, x 23.16, 30 frames/s: no stop, 12.2 s to z 43.48;
+OFFICE walk 27, x 23.16, real time: no stop, 12.1 s to z 43.50;
+OFFICE walk 28, x 23.18, 60 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 29, x 23.18, 30 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 30, x 23.18, real time: no stop, 12.1 s to z 43.49;
+OFFICE walk 31, x 23.20, 60 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 32, x 23.20, 30 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 33, x 23.20, real time: no stop, 12.1 s to z 43.49;
+OFFICE walk 34, x 23.22, 60 frames/s: no stop, 12.1 s to z 43.49;
+OFFICE walk 35, x 23.22, 30 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 36, x 23.22, real time: no stop, 12.1 s to z 43.49;
+OFFICE walk 37, x 23.24, 60 frames/s: no stop, 12.1 s to z 43.50;
+OFFICE walk 38, x 23.24, 30 frames/s: no stop, 12.2 s to z 43.50;
+OFFICE walk 39, x 23.24, real time: no stop, 12.1 s to z 43.49;
+OFFICE walk 40, x 23.26, 60 frames/s: no stop, 12.1 s to z 43.50;
+OFFICE walk 41, x 23.26, 30 frames/s: no stop, 12.2 s to z 43.49;
+OFFICE walk 42, x 23.26, real time: no stop, 12.1 s to z 43.50;
+OFFICE SUM: 42 walks, 0 stops; narrow top hold on in 0; W not read in 0; W read and the walker asks for no speed in 0; asks for speed and does not move in 0
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

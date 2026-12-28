@@ -1,0 +1,15 @@
+the climber: gear False, slopes without gear True, hands state False
+round his start (45 m): 41 places with a ledge, 0 places at the foot of steep ground
+   FAIL EDGE 0 snow drops to go over
+   FAIL EDGE gear False: Space at the top of a slope, going down: 0 jumps of 0 presses
+   ok   EDGE gear False: W alone over 0 drops, he takes the slope from its top 0 times (never wanted)
+   FAIL EDGE gear True: Space at the top of a slope, going down: 0 jumps of 0 presses
+   FAIL EDGE gear True: W alone over 0 drops, he takes the slope from its top 0 times (wanted: any angle is a climb)
+   ok   EDGE no walk killed him
+HIGH tries with a foot kept up by his hip while on his feet: 0
+   ok   errors logged: 0 
+GATE FAILED (4 lines)
+   FAIL EDGE 0 snow drops to go over
+   FAIL EDGE gear False: Space at the top of a slope, going down: 0 jumps of 0 presses
+   FAIL EDGE gear True: Space at the top of a slope, going down: 0 jumps of 0 presses
+   FAIL EDGE gear True: W alone over 0 drops, he takes the slope from its top 0 times (wanted: any angle is a climb)

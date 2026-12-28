@@ -1,0 +1,21 @@
+the climber: gear False, slopes without gear True, hands state False
+round his start (45 m): 53 places with a ledge, 1080 places at the foot of steep ground
+BANK 1 (0.0 m aside, 63 deg): goes on, 8.0 m in 7.4 s, 1.1 m up
+BANK 2 (0.0 m aside, 50 deg): goes on, 8.0 m in 5.6 s, 0.5 m up
+BANK 3 (0.0 m aside, 76 deg): goes on, 8.0 m in 11.5 s, 1.6 m up
+BANK 4 (-0.6 m aside, 63 deg): goes on, 8.0 m in 6.6 s, 1.4 m up
+BANK 5 (-0.6 m aside, 50 deg): goes on, 8.0 m in 5.5 s, 0.9 m up
+BANK 6 (-0.6 m aside, 76 deg): goes on, 8.0 m in 9.8 s, 1.9 m up
+BANK 7 (0.6 m aside, 63 deg): goes on, 8.0 m in 7.9 s, 0.9 m up
+BANK 8 (0.6 m aside, 50 deg): goes on, 8.0 m in 5.4 s, 0.4 m up
+BANK 9 (0.6 m aside, 76 deg): goes on, 8.0 m in 12.5 s, 1.4 m up
+BANK 10 (1.2 m aside, 63 deg): goes on, 8.0 m in 9.3 s, 0.6 m up
+BANK 11 (1.2 m aside, 50 deg): goes on, 8.0 m in 5.9 s, 0.1 m up
+BANK 12 (1.2 m aside, 76 deg): goes on, 7.4 m in 16.0 s, 0.7 m up
+BANK 13 (-1.2 m aside, 63 deg): goes on, 8.0 m in 6.2 s, 1.4 m up
+BANK 14 (-1.2 m aside, 50 deg): goes on, 8.0 m in 5.3 s, 0.6 m up
+BANK 15 (-1.2 m aside, 76 deg): goes on, 8.0 m in 8.0 s, 2.1 m up
+   ok   BANK seed 2, W up the snow bank east of the hull: he stopped 0 times in 15
+HIGH tries with a foot kept up by his hip while on his feet: 0
+   ok   errors logged: 0 
+GATE PASSED

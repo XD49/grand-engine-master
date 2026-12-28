@@ -1,0 +1,30 @@
+kind,play_s,clock,x,z,fire_m,feels_c,cold_reserve,stamina,fire_kw,carried_kg,light,height_above_camp_m,phase,event
+event,0,,0.0,0.0,0.0,0.0,0,0,0.0,0.0,off,0.0,day,play start
+event,0,1250,8.2,-129.5,2.0,0.0,100,100,0.0,0.0,off,0.0,day,night start
+row,0,1250,8.2,-129.5,2.0,0.0,100,100,0.0,0.0,off,0.0,day,
+event,0,1250,7.0,-130.1,2.6,-12.5,100,100,0.0,0.0,off,0.1,dusk,weather phase: dusk
+event,1,1251,7.0,-130.1,2.6,28.8,100,100,23.9,0.0,off,0.1,dusk,fire lit at 7.8;-127.6
+event,1,1251,7.0,-130.1,2.6,28.8,100,100,23.9,0.0,off,0.1,dusk,fire lit at 2.3;-99.6
+event,1,1251,7.0,-130.1,2.6,28.8,100,100,23.9,0.0,off,0.1,dusk,fire lit at -11.7;-107.1
+event,1,1251,7.0,-130.1,2.6,28.8,100,100,23.9,0.0,off,0.1,dusk,fire lit at -2.0;-94.1
+event,1,1251,7.0,-130.1,2.6,28.8,100,100,23.9,0.0,off,0.1,dusk,fire lit at -11.5;-145.0
+event,1,1251,7.0,-130.1,2.6,28.8,100,100,23.9,0.0,off,0.1,dusk,fire lit at -22.5;-150.1
+event,1,1251,7.0,-130.1,2.6,28.8,100,100,23.9,0.0,off,0.1,dusk,fire lit at 16.4;-33.4
+event,1,1251,7.0,-130.1,2.6,28.8,100,100,23.9,0.0,off,0.1,dusk,fire lit at 35.6;-123.9
+event,1,1251,7.0,-130.1,2.6,28.8,100,100,23.9,0.0,off,0.1,dusk,fire lit at -41.6;-114.1
+event,1,1251,7.0,-130.1,2.6,28.8,100,100,23.9,0.0,off,0.1,dusk,fire lit at -23.3;-155.3
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,fire catches (sound)
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,fire catches (sound)
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,fire catches (sound)
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,fire catches (sound)
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,fire catches (sound)
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,fire catches (sound)
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,fire catches (sound)
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,fire catches (sound)
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,fire catches (sound)
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,fire catches (sound)
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,fire catches (sound)
+event,1,1251,7.0,-130.1,2.6,28.6,100,100,23.9,0.0,off,0.1,dusk,idle start (no input 20 s)
+event,3,1253,7.0,-130.1,2.6,24.4,100,100,22.4,0.0,off,0.1,dusk,idle end (23 s)
+event,3,600,-2.5,-130.6,10.8,24.1,100,100,22.3,0.0,off,0.7,dusk,night end
+event,3,600,-2.5,-130.6,10.8,-7.4,100,100,22.3,0.0,off,0.7,day,weather phase: day

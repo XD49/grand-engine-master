@@ -1,0 +1,30 @@
+KEYS: live after 2 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 1, gear False, slopes with bare hands True, unity frame step 1/60
+LC HINGE from 295 frames: left (-0.99, 0.00, 0.16) right (-1.00, 0.00, 0.10)
+ST the build grid is in this world by itself: False
+ST 10201 places read
+ST the place (-105.8, 6.4, -277.6), 0.12 m from its lowest to its highest
+ST stair at (-2, -1) up to 0: its foot -0.03 m over the snow in front, he stands at -0.05
+ST stair at (3, -1) up to 1: its foot -0.03 m over the snow in front, he stands at -0.05
+ST stair at (-2, 0) up to 0: its foot -0.03 m over the snow in front, he stands at -0.05
+ST stair at (3, 0) up to 1: its foot -0.03 m over the snow in front, he stands at -0.05
+ST stair at (-2, 1) up to 0: its foot -0.03 m over the snow in front, he stands at -0.05
+ST stair at (3, 1) up to 1: its foot -0.03 m over the snow in front, he stands at -0.05
+ST stair at (-2, 4) up to 0: its foot -0.03 m over the snow in front, he stands at -0.05
+ST stair at (-2, 5) up to 0: its foot -0.03 m over the snow in front, he stands at -0.05
+ST stair at (-2, 6) up to 0: its foot -0.03 m over the snow in front, he stands at -0.05
+ST set: 9 stairs, 24 walls, 24 floor units standing; floor 0.97 m up; logs over the snow: 11 cm thick, top 0.16 m, 20 cm thick, top 0.29 m, 30 cm thick, top 0.44 m
+LR ST flat snow: went 12.0 of 12 m in 5.5 s, he 0.00 to +0.09 m; knee over hips 0 of 331 frames, near (5 cm) 0, highest -30 cm (10.9 m on); hips over his place 82 to 87 cm, middle 85; body jump most 1 cm in a frame (he moved 0) 8.9 m on, most more than he did 1; both toes over 12 cm 0, a toe under 0 cm; not standing 0 frames, holds 0, climbs 0, health 94 to 94
+LR ST stair up, floor, stair down: went 12.0 of 12 m in 6.1 s, he -0.02 to +1.01 m; knee over hips 0 of 316 frames, near (5 cm) 1, highest -5 cm (3.4 m on); hips over his place 72 to 92 cm, middle 83; body jump most 5 cm in a frame (he moved 7) 9.3 m on, most more than he did 4; both toes over 12 cm 19, a toe under -4 cm; not standing 49 frames, holds 1, climbs 1, health 94 to 94
+LR ST the same, back: went 12.0 of 12 m in 6.1 s, he -0.02 to +1.00 m; knee over hips 0 of 314 frames, near (5 cm) 0, highest -6 cm (3.4 m on); hips over his place 72 to 93 cm, middle 83; body jump most 5 cm in a frame (he moved 7) 9.3 m on, most more than he did 4; both toes over 12 cm 20, a toe under -4 cm; not standing 49 frames, holds 1, climbs 1, health 94 to 94
+LR ST stair up, floor, off its edge: went 12.0 of 12 m in 6.1 s, he -0.03 to +0.99 m; knee over hips 3 of 307 frames, near (5 cm) 6, highest 9 cm (8.8 m on); hips over his place 72 to 87 cm, middle 83; body jump most 35 cm in a frame (he moved 10) 8.5 m on, most more than he did 25; both toes over 12 cm 16, a toe under -7 cm; not standing 57 frames, holds 1, climbs 1, health 94 to 94
+LR ST over three logs: went 13.0 of 13 m in 6.0 s, he 0.00 to +0.06 m; knee over hips 0 of 359 frames, near (5 cm) 0, highest -11 cm (6.4 m on); hips over his place 82 to 88 cm, middle 85; body jump most 1 cm in a frame (he moved 0) 11.3 m on, most more than he did 1; both toes over 12 cm 0, a toe under -53 cm; not standing 0 frames, holds 0, climbs 0, health 94 to 94
+LR ST over three logs, back: went 13.0 of 13 m in 5.9 s, he -0.06 to +0.00 m; knee over hips 0 of 355 frames, near (5 cm) 0, highest -11 cm (2.4 m on); hips over his place 82 to 89 cm, middle 85; body jump most 1 cm in a frame (he moved 1) 1.3 m on, most more than he did 1; both toes over 12 cm 0, a toe under -44 cm; not standing 0 frames, holds 0, climbs 0, health 94 to 94
+LR ST flat snow, Shift: went 12.0 of 12 m in 3.4 s, he 0.00 to +0.09 m; knee over hips 0 of 201 frames, near (5 cm) 0, highest -29 cm (7.9 m on); hips over his place 83 to 89 cm, middle 86; body jump most 1 cm in a frame (he moved 0) 5.0 m on, most more than he did 1; both toes over 12 cm 0, a toe under 0 cm; not standing 0 frames, holds 0, climbs 0, health 94 to 94
+LR ST stair up, floor, stair down, Shift: went 12.0 of 12 m in 3.3 s, he -0.01 to +1.01 m; knee over hips 1 of 198 frames, near (5 cm) 4, highest 0 cm (3.0 m on); hips over his place 57 to 98 cm, middle 84; body jump most 7 cm in a frame (he moved 5) 3.3 m on, most more than he did 5; both toes over 12 cm 7, a toe under -13 cm; not standing 1 frames, holds 0, climbs 0, health 94 to 94
+LR ST the same, back, Shift: went 12.0 of 12 m in 3.3 s, he -0.01 to +1.01 m; knee over hips 1 of 197 frames, near (5 cm) 4, highest 0 cm (3.0 m on); hips over his place 57 to 98 cm, middle 84; body jump most 7 cm in a frame (he moved 5) 3.3 m on, most more than he did 5; both toes over 12 cm 7, a toe under -14 cm; not standing 1 frames, holds 0, climbs 0, health 94 to 94
+LR ST stair up, floor, off its edge, Shift: went 12.1 of 12 m in 3.3 s, he -0.03 to +1.00 m; knee over hips 3 of 191 frames, near (5 cm) 6, highest 1 cm (2.9 m on); hips over his place 57 to 89 cm, middle 84; body jump most 34 cm in a frame (he moved 10) 8.6 m on, most more than he did 24; both toes over 12 cm 0, a toe under -13 cm; not standing 8 frames, holds 0, climbs 0, health 94 to 94
+LR ST over three logs, Shift: went 13.0 of 13 m in 3.6 s, he 0.00 to +0.06 m; knee over hips 0 of 218 frames, near (5 cm) 0, highest -23 cm (10.4 m on); hips over his place 83 to 90 cm, middle 86; body jump most 1 cm in a frame (he moved 0) 5.0 m on, most more than he did 1; both toes over 12 cm 0, a toe under -44 cm; not standing 0 frames, holds 0, climbs 0, health 94 to 94
+LR ST over three logs, back, Shift: went 13.1 of 13 m in 3.6 s, he -0.05 to +0.00 m; knee over hips 0 of 216 frames, near (5 cm) 0, highest -18 cm (10.5 m on); hips over his place 84 to 90 cm, middle 86; body jump most 1 cm in a frame (he moved 0) 2.9 m on, most more than he did 1; both toes over 12 cm 0, a toe under -46 cm; not standing 0 frames, holds 0, climbs 0, health 94 to 94
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

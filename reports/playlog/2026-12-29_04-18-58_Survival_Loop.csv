@@ -1,0 +1,19 @@
+kind,play_s,clock,x,z,fire_m,feels_c,cold_reserve,stamina,fire_kw,carried_kg,light,height_above_camp_m,phase,event,fire_name,hull_fire_kw,hull_fire_state
+event,0,,0.0,0.0,-1.0,0.0,0,0,0.0,0.0,off,0.0,day,play start,none,,
+event,0,1250,-23.3,-154.1,1.2,-13.3,100,100,11.3,0.0,off,-2.4,dusk,fire dies (sound),hull fire,11.3,flames
+event,0,1251,-23.3,-154.1,1.2,21.2,100,100,11.3,0.0,off,-2.4,dusk,fire catches (sound),hull fire,11.3,flames
+event,0,1251,-23.3,-154.1,1.2,21.2,100,100,11.3,0.0,off,-2.4,dusk,fire catches (sound),hull fire,11.3,flames
+event,0,1251,-23.3,-154.1,1.2,21.2,100,100,11.3,0.0,off,-2.4,dusk,fire catches (sound),hull fire,11.3,flames
+event,0,1251,-23.3,-154.1,1.2,21.2,100,100,11.3,0.0,off,-2.4,dusk,fire catches (sound),hull fire,11.3,flames
+event,0,1251,-23.3,-154.1,1.2,21.2,100,100,11.3,0.0,off,-2.4,dusk,fire catches (sound),hull fire,11.3,flames
+event,0,1251,-23.3,-154.1,1.2,21.2,100,100,11.3,0.0,off,-2.4,dusk,fire catches (sound),hull fire,11.3,flames
+event,0,1251,-23.3,-154.1,1.2,21.2,100,100,11.3,0.0,off,-2.4,dusk,fire catches (sound),hull fire,11.3,flames
+event,0,1251,-23.3,-154.1,1.2,21.2,100,100,11.3,0.0,off,-2.4,dusk,fire catches (sound),hull fire,11.3,flames
+event,0,1251,-23.3,-154.1,1.2,21.2,100,100,11.3,0.0,off,-2.4,dusk,fire catches (sound),hull fire,11.3,flames
+event,0,1253,-23.4,-154.2,1.2,21.0,100,100,11.3,0.0,off,-2.3,dusk,fire catches (sound),hull fire,11.3,flames
+event,0,,0.0,0.0,94.3,26.6,100,100,3.8,0.0,off,-17.5,day,play stop,F5,7.5,flames
+total,0,,,,,,,,,,,minutes played 0.0; active 0.0; idle 0.0; paused 0.0; metres walked 0; max distance 0 m; within 10 m of the fire 0.0 min; by night 0.0 min
+count,,,,,,,,,,,,play start x1
+count,,,,,,,,,,,,fire dies x1
+count,,,,,,,,,,,,fire catches x10
+count,,,,,,,,,,,,play stop x1

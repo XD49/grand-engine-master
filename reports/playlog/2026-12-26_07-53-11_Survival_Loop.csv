@@ -1,0 +1,70 @@
+kind,play_s,clock,x,z,fire_m,feels_c,cold_reserve,stamina,fire_kw,carried_kg,light,height_above_camp_m,phase,event
+event,0,,0.0,0.0,0.0,0.0,0,0,0.0,0.0,off,0.0,day,play start
+event,0,1250,7.7,-130.4,2.0,0.0,100,100,0.0,0.0,off,0.0,day,night start
+row,0,1250,7.7,-130.4,2.0,0.0,100,100,0.0,0.0,off,0.0,day,
+event,1,1250,7.7,-130.4,2.0,-12.5,100,100,4.3,0.0,off,0.0,dusk,weather phase: dusk
+event,1,1251,6.4,-130.7,2.6,26.8,100,100,4.9,0.0,off,0.0,dusk,fire catches (sound)
+event,1,1251,6.4,-130.7,2.6,26.8,100,100,4.9,0.0,off,0.0,dusk,fire catches (sound)
+event,1,1251,6.4,-130.7,2.6,26.8,100,100,4.9,0.0,off,0.0,dusk,fire catches (sound)
+event,1,1251,6.4,-130.7,2.6,26.8,100,100,4.9,0.0,off,0.0,dusk,fire catches (sound)
+event,1,1251,6.4,-130.7,2.6,26.8,100,100,4.9,0.0,off,0.0,dusk,fire catches (sound)
+event,1,1251,6.4,-130.7,2.6,26.8,100,100,4.9,0.0,off,0.0,dusk,fire catches (sound)
+event,1,1251,6.4,-130.7,2.6,26.8,100,100,4.9,0.0,off,0.0,dusk,fire catches (sound)
+event,1,1251,6.4,-130.7,2.6,26.8,100,100,4.9,0.0,off,0.0,dusk,fire catches (sound)
+event,1,1251,6.4,-130.7,2.6,26.8,100,100,4.9,0.0,off,0.0,dusk,fire catches (sound)
+event,1,1251,6.4,-130.7,2.6,26.8,100,100,4.9,0.0,off,0.0,dusk,fire catches (sound)
+event,1,1251,6.4,-130.7,2.6,26.8,100,100,4.9,0.0,off,0.0,dusk,fire catches (sound)
+event,1,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,idle start (no input 20 s)
+event,2,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,fire lit at 7.7;-128.3
+event,2,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,fire lit at 9.1;-132.6
+event,2,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,fire lit at 13.6;-160.4
+event,2,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,fire lit at 27.4;-152.8
+event,2,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,fire lit at 17.9;-165.8
+event,2,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,fire lit at 27.1;-114.9
+event,2,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,fire lit at 38.2;-109.8
+event,2,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,fire lit at -0.5;-226.6
+event,2,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,fire lit at -19.6;-135.9
+event,2,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,fire lit at 57.4;-145.8
+event,2,1251,6.4,-130.7,2.6,26.6,100,100,4.9,0.0,off,0.0,dusk,fire lit at 39.8;-101.0
+event,10,1260,6.4,-130.7,2.6,18.4,100,100,6.3,0.0,off,0.0,dusk,idle end (30 s)
+event,10,600,44.7,-214.2,93.4,18.4,100,100,6.3,0.0,off,3.9,dusk,jump 92 m (a wake or a teleport)
+event,10,600,44.7,-214.2,93.4,18.4,100,100,6.3,0.0,off,3.9,dusk,night end
+event,10,600,44.7,-214.2,93.4,18.4,100,100,6.3,0.0,off,3.9,dusk,first time beyond 30 m from the fire
+event,10,600,44.7,-214.2,93.4,18.4,100,100,6.3,0.0,off,3.9,dusk,first time beyond 60 m from the fire
+event,10,600,44.7,-214.2,93.4,-14.1,100,100,6.3,0.0,off,3.9,day,weather phase: day
+row,10,601,44.7,-214.2,93.4,-15.0,99,100,6.2,0.0,off,3.9,day,
+row,20,611,38.7,-209.3,86.7,-6.3,90,100,6.3,0.0,off,3.8,day,
+row,30,621,23.6,-198.9,72.3,-6.2,84,100,6.1,0.0,off,3.4,day,
+row,40,631,8.9,-187.9,59.6,-6.2,77,100,6.0,0.0,off,3.2,day,
+row,50,641,3.6,-184.4,56.2,-6.3,71,100,5.7,0.0,off,3.7,day,
+row,60,651,1.0,-179.4,51.5,-6.3,70,100,5.6,0.0,off,4.5,day,
+row,70,661,-3.6,-164.0,37.4,-6.2,70,100,5.4,0.0,off,3.0,day,
+row,80,671,1.4,-147.1,19.8,-6.2,70,100,5.2,0.0,off,2.2,day,
+event,86,677,1.0,-135.8,10.0,-6.1,70,100,5.1,0.0,off,0.8,day,back within 10 m of the fire
+row,90,681,-0.4,-128.4,8.1,-6.0,70,100,5.0,0.0,off,0.1,day,
+event,100,,0.0,0.0,128.6,-6.0,70,0,4.8,0.0,off,-11.0,day,play stop
+total,100,,,,,,,,,,,minutes played 1.7; active 1.2; idle 0.5; paused 0.0; metres walked 130; max distance 93 m; within 10 m of the fire 0.3 min; by night 0.2 min
+count,,,,,,,,,,,,play start x1
+count,,,,,,,,,,,,night start x1
+count,,,,,,,,,,,,weather phase: dusk x1
+count,,,,,,,,,,,,fire catches x11
+count,,,,,,,,,,,,idle start x1
+count,,,,,,,,,,,,fire lit at 7.7,-128.3 x1
+count,,,,,,,,,,,,fire lit at 9.1,-132.6 x1
+count,,,,,,,,,,,,fire lit at 13.6,-160.4 x1
+count,,,,,,,,,,,,fire lit at 27.4,-152.8 x1
+count,,,,,,,,,,,,fire lit at 17.9,-165.8 x1
+count,,,,,,,,,,,,fire lit at 27.1,-114.9 x1
+count,,,,,,,,,,,,fire lit at 38.2,-109.8 x1
+count,,,,,,,,,,,,fire lit at -0.5,-226.6 x1
+count,,,,,,,,,,,,fire lit at -19.6,-135.9 x1
+count,,,,,,,,,,,,fire lit at 57.4,-145.8 x1
+count,,,,,,,,,,,,fire lit at 39.8,-101.0 x1
+count,,,,,,,,,,,,idle end x1
+count,,,,,,,,,,,,jump 92 m x1
+count,,,,,,,,,,,,night end x1
+count,,,,,,,,,,,,first time beyond 30 m from the fire x1
+count,,,,,,,,,,,,first time beyond 60 m from the fire x1
+count,,,,,,,,,,,,weather phase: day x1
+count,,,,,,,,,,,,back within 10 m of the fire x1
+count,,,,,,,,,,,,play stop x1

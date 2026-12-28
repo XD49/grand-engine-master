@@ -1,0 +1,42 @@
+KEYS: live after 1 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 1, gear False, slopes with bare hands True, unity frame step 1/60
+MOUTH seed 1: his hull place (-23.3, 14.8, -154.1), the place outside (-16.3, 16.9, -151.8), the rifle is on his way in: True, his start (7.0, 17.6, -130.1)
+MOUTH OLD WAY leg 1 out: HANGS after 7.8 s at (-20.4, 16.7, -153.4), 4.3 m from the end, on the free climb (On, no hold that way), the face 43 deg, his way -71 deg off straight into it, side shut True, up shut False, dropped 1, stamina 99
+MOUTH OLD WAY leg 2 in: HANGS after 9.8 s at (-21.3, 15.8, -153.6), 2.0 m from the end, on the free climb (On, no hold that way), the face 47 deg, his way 109 deg off straight into it, side shut True, up shut False, dropped 1, stamina 99
+MOUTH OLD WAY leg 3 out: THERE after 11.4 s at (-16.8, 17.0, -152.2), 0.6 m from the end, on his feet
+MOUTH OLD WAY leg 4 in: HANGS after 9.2 s at (-21.4, 15.8, -153.6), 2.0 m from the end, on the free climb (On, no hold that way), the face 47 deg, his way 109 deg off straight into it, side shut True, up shut False, dropped 1, stamina 99
+MOUTH OLD WAY leg 5 out: HANGS after 7.9 s at (-20.4, 16.7, -153.4), 4.3 m from the end, on the free climb (On, no hold that way), the face 43 deg, his way -71 deg off straight into it, side shut True, up shut False, dropped 1, stamina 99
+MOUTH OLD WAY leg 6 in: HANGS after 9.2 s at (-21.4, 15.8, -153.6), 2.0 m from the end, on the free climb (On, no hold that way), the face 47 deg, his way 109 deg off straight into it, side shut True, up shut False, dropped 1, stamina 99
+MOUTH OLD WAY leg 7 out: HANGS after 7.9 s at (-20.4, 16.7, -153.4), 4.3 m from the end, on the free climb (On, no hold that way), the face 43 deg, his way -71 deg off straight into it, side shut True, up shut False, dropped 1, stamina 99
+MOUTH OLD WAY leg 8 in: HANGS after 9.4 s at (-21.3, 15.8, -153.6), 2.0 m from the end, on the free climb (On, no hold that way), the face 47 deg, his way 109 deg off straight into it, side shut True, up shut False, dropped 1, stamina 99
+MOUTH OLD WAY leg 9 out: HANGS after 7.9 s at (-20.4, 16.7, -153.4), 4.3 m from the end, on the free climb (On, no hold that way), the face 43 deg, his way -71 deg off straight into it, side shut True, up shut False, dropped 1, stamina 99
+MOUTH OLD WAY leg 10 in: HANGS after 9.2 s at (-21.4, 15.8, -153.6), 2.0 m from the end, on the free climb (On, no hold that way), the face 47 deg, his way 109 deg off straight into it, side shut True, up shut False, dropped 1, stamina 99
+MOUTH SUM seed 1 OLD WAY: out 1 of 5 there, HANGS 4, stands still 0; in 0 of 5 there, HANGS 5, stands still 0; took hold 10 times; frames with W not read 9; fix in the build True
+MOUTH WITH THE FIX leg 1 out: THERE after 11.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 2 in: HANGS after 9.1 s at (-21.3, 15.8, -153.6), 2.0 m from the end, on the free climb (On, no hold that way), the face 46 deg, his way 109 deg off straight into it, side shut False, up shut False, dropped 0, stamina 99
+MOUTH KEY MOUTH WITH THE FIX leg 2 in, W held on, the view on his way (20 s): off the wall after 1.0 s, 0.7 m away, 0.2 m lower, hurt 0 by the fall rule, on his feet
+MOUTH WITH THE FIX leg 3 out: THERE after 11.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 4 in: HANGS after 9.6 s at (-21.3, 15.8, -153.6), 2.1 m from the end, on the free climb (On, no hold that way), the face 46 deg, his way 110 deg off straight into it, side shut False, up shut False, dropped 0, stamina 99
+MOUTH KEY MOUTH WITH THE FIX leg 4 in, W held, the view back the way he came (20 s): off the wall after 6.1 s, 2.4 m away, -1.3 m lower, hurt 0 by the fall rule, on his feet
+MOUTH WITH THE FIX leg 5 out: THERE after 11.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 6 in: HANGS after 9.6 s at (-21.3, 15.8, -153.6), 2.0 m from the end, on the free climb (On, no hold that way), the face 46 deg, his way 111 deg off straight into it, side shut False, up shut False, dropped 0, stamina 99
+MOUTH KEY MOUTH WITH THE FIX leg 6 in, left Ctrl: off the wall after 0.0 s, 0.3 m away, -0.3 m lower, hurt 0 by the fall rule, on his feet
+MOUTH WITH THE FIX leg 7 out: THERE after 11.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 8 in: HANGS after 9.6 s at (-21.3, 15.8, -153.6), 2.0 m from the end, on the free climb (On, no hold that way), the face 46 deg, his way 109 deg off straight into it, side shut True, up shut False, dropped 1, stamina 99
+MOUTH KEY MOUTH WITH THE FIX leg 8 in, S held (20 s): off the wall after 2.5 s, 1.3 m away, 0.1 m lower, hurt 0 by the fall rule, on his feet
+MOUTH WITH THE FIX leg 9 out: THERE after 11.8 s at (-16.8, 17.0, -152.2), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 10 in: HANGS after 9.6 s at (-21.3, 15.8, -153.6), 2.0 m from the end, on the free climb (On, no hold that way), the face 46 deg, his way 109 deg off straight into it, side shut True, up shut False, dropped 1, stamina 99
+MOUTH KEY MOUTH WITH THE FIX leg 10 in, no key (20 s): STILL ON THE WALL after 20.0 s, 0.0 m away, 0.0 m lower, hurt 0 by the fall rule, on the free climb (On, on the wall: 46 deg)
+MOUTH WITH THE FIX leg 11 out, straight at the end: THERE after 9.4 s at (-16.8, 17.0, -152.1), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 12 in, straight at the end: THERE after 5.7 s at (-22.8, 15.2, -153.8), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 13 out, straight at the end: THERE after 9.3 s at (-16.9, 17.0, -152.1), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 14 in, straight at the end: THERE after 5.6 s at (-22.8, 15.2, -153.8), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 15 out, straight at the end: THERE after 9.2 s at (-16.9, 17.0, -152.1), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 16 in, straight at the end: THERE after 5.6 s at (-22.9, 15.2, -153.8), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 17 out, straight at the end: THERE after 9.2 s at (-16.9, 17.0, -152.1), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 18 in, straight at the end: THERE after 5.5 s at (-22.8, 15.2, -153.8), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 19 out, straight at the end: THERE after 9.2 s at (-16.9, 17.0, -152.1), 0.6 m from the end, on his feet
+MOUTH WITH THE FIX leg 20 in, straight at the end: THERE after 5.5 s at (-22.9, 15.2, -153.8), 0.6 m from the end, on his feet
+MOUTH SUM seed 1 WITH THE FIX: out 10 of 10 there, HANGS 0, stands still 0; in 5 of 10 there, HANGS 5, stands still 0; took hold 20 times; frames with W not read 25; fix in the build True
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

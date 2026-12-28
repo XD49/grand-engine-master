@@ -1,0 +1,10 @@
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 1, gear False, slopes with bare hands True, unity frame step 1/60
+HANGS seed 1: 56 ways along slopes in 60 m, 18 walked
+HANG SUM seed 1: walked 18, took hold in 8, hung still 3 s with W held in 0
+HANG WAY W let go for 2 s: comes free 0 of 0
+HANG WAY S held for 2 s: comes free 0 of 0
+HANG WAY Space once: comes free 0 of 0
+HANG WAY W with the view turned up the slope, 2 s: comes free 0 of 0
+HANG WAY left Ctrl once: comes free 0 of 0
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 8; errors 0 

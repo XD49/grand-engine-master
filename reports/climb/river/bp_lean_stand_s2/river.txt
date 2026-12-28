@@ -1,0 +1,15 @@
+KEYS: live after 2 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 2, gear False, slopes with bare hands True, unity frame step 1/60
+STAND1 OPEN: 3 rises of 19 to 29 deg over 8 m, 30 m and more from the hull
+STAND1 OPEN 22 deg at (48.2, -15.2, -75.6), stamina 60: 19.0 m in 15.0 s, worn out never, lowest wanted 1.07 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 1.08 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 22 deg at (48.2, -15.2, -75.6), stamina 17: 13.8 m in 11.8 s, worn out after 9.7 s, lowest wanted 0.26 m/s, wanted 1 s after worn out 0.27, least way in any 1 s 0.26 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 22 deg at (48.2, -15.2, -75.6), stamina 6: 8.0 m in 13.0 s, worn out after 3.6 s, lowest wanted 0.29 m/s, wanted 1 s after worn out 0.30, least way in any 1 s 0.30 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 23 deg at (66.2, -14.1, -64.5), stamina 60: 18.5 m in 15.0 s, worn out never, lowest wanted 1.05 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 1.06 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 23 deg at (66.2, -14.1, -64.5), stamina 17: 13.3 m in 11.7 s, worn out after 9.7 s, lowest wanted 0.25 m/s, wanted 1 s after worn out 0.26, least way in any 1 s 0.26 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 23 deg at (66.2, -14.1, -64.5), stamina 6: 8.0 m in 13.5 s, worn out after 3.6 s, lowest wanted 0.28 m/s, wanted 1 s after worn out 0.30, least way in any 1 s 0.28 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 24 deg at (212.6, 141.9, -200.3), stamina 60: 18.3 m in 15.0 s, worn out never, lowest wanted 1.13 m/s, wanted 1 s after worn out -1.00, least way in any 1 s 1.14 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 24 deg at (212.6, 141.9, -200.3), stamina 17: 12.8 m in 11.6 s, worn out after 9.6 s, lowest wanted 0.25 m/s, wanted 1 s after worn out 0.25, least way in any 1 s 0.25 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN 24 deg at (212.6, 141.9, -200.3), stamina 6: 8.0 m in 14.7 s, worn out after 3.6 s, lowest wanted 0.26 m/s, wanted 1 s after worn out 0.29, least way in any 1 s 0.26 m, longest without moving 0.00 s, on his feet
+STAND1 OPEN SUM seed 2: 0 stands of 1 s or more in 9 walks
+SEED 2: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

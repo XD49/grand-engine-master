@@ -1,0 +1,107 @@
+KEYS: live after 3 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 3, gear False, slopes with bare hands True, unity frame step 1/60
+MOUTH seed 3: his hull place (37.0, 11.1, -103.2), the place outside (32.7, 10.5, -109.1), the rifle is on his way in: True, his start (6.4, 11.0, -130.7)
+MOUTH OLD WAY leg 1 out: THERE after 4.9 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH OLD WAY leg 2 in: THERE after 4.5 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 3 out: THERE after 4.7 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH OLD WAY leg 4 in: THERE after 4.3 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 5 out: THERE after 4.7 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH OLD WAY leg 6 in: THERE after 4.3 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 7 out: THERE after 4.7 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH OLD WAY leg 8 in: THERE after 4.2 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 9 out: THERE after 4.7 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH OLD WAY leg 10 in: THERE after 4.2 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 11 out, start 0.0 m to the side, sprinting: THERE after 3.5 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH OLD WAY leg 12 in, start 0.0 m to the side, sprinting: THERE after 2.6 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH OLD WAY leg 13 out, start 0.0 m to the side: THERE after 4.5 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH OLD WAY leg 14 in, start 0.0 m to the side: THERE after 4.1 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 15 out, start 0.3 m to the side, sprinting: THERE after 3.5 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH OLD WAY leg 16 in, start 0.3 m to the side, sprinting: THERE after 2.5 s at (36.8, 11.2, -103.7), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH OLD WAY leg 17 out, start 0.3 m to the side: THERE after 4.6 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH OLD WAY leg 18 in, start 0.3 m to the side: THERE after 3.9 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 19 out, start -0.3 m to the side, sprinting: THERE after 3.4 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH OLD WAY leg 20 in, start -0.3 m to the side, sprinting: THERE after 2.7 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 21 out, start -0.3 m to the side: THERE after 4.5 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH OLD WAY leg 22 in, start -0.3 m to the side: THERE after 4.2 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 23 out, start 0.6 m to the side, sprinting: THERE after 3.5 s at (33.1, 11.0, -108.8), 0.5 m from the end, longest in one place 0.6 s, on his feet
+MOUTH OLD WAY leg 24 in, start 0.6 m to the side, sprinting: THERE after 4.0 s at (36.8, 11.2, -103.7), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH OLD WAY leg 25 out, start 0.6 m to the side: THERE after 4.6 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH OLD WAY leg 26 in, start 0.6 m to the side: THERE after 4.0 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 27 out, start -0.6 m to the side, sprinting: THERE after 3.6 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH OLD WAY leg 28 in, start -0.6 m to the side, sprinting: THERE after 2.7 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH OLD WAY leg 29 out, start -0.6 m to the side: THERE after 4.9 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH OLD WAY leg 30 in, start -0.6 m to the side: THERE after 4.2 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH SUM seed 3 OLD WAY: out 15 of 15 there, HANGS 0, stands still 0; in 15 of 15 there, HANGS 0, stands still 0; of these the shifted and sprinting starts: 0 hang of 20; took hold 15 times; rifle in his hands False; frames with W not read 29; fix in the build True
+MOUTH WITH THE FIX leg 1 out: THERE after 4.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 2 in: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 3 out: THERE after 4.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 4 in: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 5 out: THERE after 4.4 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 6 in: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 7 out: THERE after 4.4 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 8 in: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 9 out: THERE after 4.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 10 in: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 11 out: THERE after 4.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 12 in: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 13 out: THERE after 4.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 14 in: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 15 out: THERE after 4.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 16 in: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 17 out: THERE after 4.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 18 in: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 19 out: THERE after 4.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 20 in: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 21 out, start 0.0 m to the side, sprinting: THERE after 3.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 22 in, start 0.0 m to the side, sprinting: THERE after 2.5 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH WITH THE FIX leg 23 out, start 0.0 m to the side: THERE after 4.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 24 in, start 0.0 m to the side: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 25 out, start 0.3 m to the side, sprinting: THERE after 3.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 26 in, start 0.3 m to the side, sprinting: THERE after 2.4 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH WITH THE FIX leg 27 out, start 0.3 m to the side: THERE after 4.5 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 28 in, start 0.3 m to the side: THERE after 3.7 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 29 out, start -0.3 m to the side, sprinting: THERE after 3.3 s at (33.1, 11.0, -108.8), 0.5 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 30 in, start -0.3 m to the side, sprinting: THERE after 2.6 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 31 out, start -0.3 m to the side: THERE after 4.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 32 in, start -0.3 m to the side: THERE after 4.0 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 33 out, start 0.6 m to the side, sprinting: THERE after 3.4 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 34 in, start 0.6 m to the side, sprinting: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH WITH THE FIX leg 35 out, start 0.6 m to the side: THERE after 4.5 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 36 in, start 0.6 m to the side: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 37 out, start -0.6 m to the side, sprinting: THERE after 3.6 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 38 in, start -0.6 m to the side, sprinting: THERE after 2.7 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH WITH THE FIX leg 39 out, start -0.6 m to the side: THERE after 4.8 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 40 in, start -0.6 m to the side: THERE after 4.1 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 41 out, start 0.0 m to the side, sprinting: THERE after 3.3 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 42 in, start 0.0 m to the side, sprinting: THERE after 2.4 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH WITH THE FIX leg 43 out, start 0.0 m to the side: THERE after 4.4 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 44 in, start 0.0 m to the side: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 45 out, start 0.3 m to the side, sprinting: THERE after 3.4 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 46 in, start 0.3 m to the side, sprinting: THERE after 2.4 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH WITH THE FIX leg 47 out, start 0.3 m to the side: THERE after 4.5 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 48 in, start 0.3 m to the side: THERE after 3.7 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 49 out, start -0.3 m to the side, sprinting: THERE after 3.3 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 50 in, start -0.3 m to the side, sprinting: THERE after 2.5 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 51 out, start -0.3 m to the side: THERE after 4.4 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 52 in, start -0.3 m to the side: THERE after 3.9 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 53 out, start 0.6 m to the side, sprinting: THERE after 3.4 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 54 in, start 0.6 m to the side, sprinting: THERE after 3.9 s at (36.8, 11.2, -103.7), 0.5 m from the end, longest in one place 0.2 s, on his feet
+MOUTH WITH THE FIX leg 55 out, start 0.6 m to the side: THERE after 4.5 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 56 in, start 0.6 m to the side: THERE after 3.8 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 57 out, start -0.6 m to the side, sprinting: THERE after 3.6 s at (33.2, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 58 in, start -0.6 m to the side, sprinting: THERE after 2.7 s at (36.8, 11.2, -103.7), 0.6 m from the end, longest in one place 0.2 s, on his feet
+MOUTH WITH THE FIX leg 59 out, start -0.6 m to the side: THERE after 4.9 s at (33.1, 11.0, -108.8), 0.6 m from the end, longest in one place 0.6 s, on his feet
+MOUTH WITH THE FIX leg 60 in, start -0.6 m to the side: THERE after 4.1 s at (36.8, 11.2, -103.8), 0.6 m from the end, longest in one place 0.3 s, on his feet
+MOUTH WITH THE FIX leg 61 out, straight at the end: THERE after 4.7 s at (33.0, 10.9, -108.7), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH WITH THE FIX leg 62 in, straight at the end: THERE after 4.7 s at (36.7, 11.2, -103.7), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH WITH THE FIX leg 63 out, straight at the end: THERE after 4.5 s at (33.0, 10.9, -108.7), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH WITH THE FIX leg 64 in, straight at the end: THERE after 4.6 s at (36.7, 11.2, -103.7), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH WITH THE FIX leg 65 out, straight at the end: THERE after 4.5 s at (33.0, 10.9, -108.7), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH WITH THE FIX leg 66 in, straight at the end: THERE after 4.6 s at (36.7, 11.2, -103.7), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH WITH THE FIX leg 67 out, straight at the end: THERE after 4.5 s at (33.0, 10.9, -108.7), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH WITH THE FIX leg 68 in, straight at the end: THERE after 4.6 s at (36.7, 11.2, -103.7), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH WITH THE FIX leg 69 out, straight at the end: THERE after 4.5 s at (33.0, 10.9, -108.7), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH WITH THE FIX leg 70 in, straight at the end: THERE after 4.6 s at (36.7, 11.2, -103.7), 0.6 m from the end, longest in one place 0.7 s, on his feet
+MOUTH SUM seed 3 WITH THE FIX: out 35 of 35 there, HANGS 0, stands still 0; in 35 of 35 there, HANGS 0, stands still 0; of these the shifted and sprinting starts: 0 hang of 40; took hold 40 times; rifle in his hands False; frames with W not read 99; fix in the build True
+SEED 3: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

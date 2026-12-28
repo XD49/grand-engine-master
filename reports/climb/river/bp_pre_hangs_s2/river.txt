@@ -1,0 +1,139 @@
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 2, gear False, slopes with bare hands True, unity frame step 1/60
+HANGS the list is new, saved now: C:/Users/User/AppData/Local/Temp/claude/s/916411075309/scratchpad/keep/hanglist_s2.txt
+HANGS seed 2: 33832 ways along slopes in 160 m, 213 walked
+HANG 1: seed 2, slope at (-4.5, -138.4) 45 deg, W towards 11 deg: hangs at (-4.29, -139.78), the face 40 deg, no hold that way; the game reads move (0.00, 1.00), focused True
+HANG S 1: 2 s 0.00 m (on the free climb (On, no hold that way)), 5 s 0.00 m (on the free climb (On, no hold that way)), then W 3 s: 0.00 m from the place, on the free climb (On, no hold that way): NOT AWAY
+HANG 2: seed 2, slope at (-9.0, -126.4) 45 deg, W towards 138 deg: hangs at (-10.46, -124.64), the face 44 deg, packed snow; the game reads move (0.00, 1.00), focused True
+HANG S 2: 2 s 1.20 m (on the free climb (On, on the wall: 46 deg)), 5 s 3.17 m (on the free climb (On, on the wall: 45 deg)), then W 3 s: 1.28 m from the place, on the free climb (On, on the wall: 47 deg): AWAY
+HANG 3: seed 2, slope at (-9.0, -126.4) 45 deg, W towards 337 deg: hangs at (-9.43, -125.19), the face 44 deg, packed snow; the game reads move (0.00, 1.00), focused True
+HANG S 3: 2 s 1.15 m (on the free climb (On, on the wall: 45 deg)), 5 s 2.94 m (on the free climb (On, on the wall: 46 deg)), then W 3 s: 1.17 m from the place, on the free climb (On, on the wall: 45 deg): AWAY
+HANG 4: seed 2, slope at (39.0, -127.9) 45 deg, W towards 22 deg: hangs at (38.16, -130.09), the face 44 deg, no hold that way; the game reads move (0.00, 1.00), focused True
+HANG S 4: 2 s 1.19 m (on the free climb (On, on the wall: 47 deg)), 5 s 1.67 m (on the free climb (On, no hold that way)), then W 3 s: 0.31 m from the place, on the free climb (On, no hold that way): AWAY
+HANG 5: seed 2, slope at (39.0, -123.4) 44 deg, W towards 174 deg: hangs at (38.14, -121.47), the face 50 deg, no hold that way; the game reads move (0.00, 1.00), focused True
+HANG S 5: 2 s 1.32 m (on the free climb (On, on the wall: 51 deg)), 5 s 2.22 m (on the free climb (On, too steep for bare hands)), then W 3 s: 2.19 m from the place, on the free climb (On, too steep for bare hands): AWAY
+HANG 6: seed 2, slope at (34.5, -150.4) 47 deg, W towards 29 deg: hangs at (33.72, -151.80), the face 47 deg, no hold that way; the game reads move (0.00, 1.00), focused True
+HANG S 6: 2 s 1.25 m (on the free climb (On, on the wall: 45 deg)), 5 s 3.07 m (on the free climb (On, on the wall: 45 deg)), then W 3 s: 1.25 m from the place, on the free climb (On, on the wall: 44 deg): AWAY
+HANG 7: seed 2, slope at (34.5, -150.4) 47 deg, W towards 181 deg: hangs at (33.91, -150.64), the face 50 deg, no hold that way; the game reads move (0.00, 1.00), focused True
+HANG S 7: 2 s 1.18 m (on the free climb (On, on the wall: 50 deg)), 5 s 3.04 m (on the free climb (On, on the wall: 47 deg)), then W 3 s: 1.22 m from the place, on the free climb (On, on the wall: 49 deg): AWAY
+HANG 8: seed 2, slope at (-10.5, -166.9) 47 deg, W towards 32 deg: hangs at (-10.62, -166.16), the face 47 deg, no hold that way; the game reads move (0.00, 1.00), focused False
+HANG S 8: 2 s 1.08 m (on the free climb (On, on the wall: 47 deg)), 5 s 1.22 m (on the free climb (On, no hold that way)), then W 3 s: 0.90 m from the place, on the free climb (On, no hold that way): AWAY
+HANG 9: seed 2, slope at (43.5, -118.9) 50 deg, W towards 22 deg: hangs at (43.04, -118.36), the face 47 deg, no hold that way; the game reads move (0.00, 1.00), focused False
+HANG S 9: 2 s 1.24 m (on the free climb (On, on the wall: 47 deg)), 5 s 2.99 m (on the free climb (On, on the wall: 47 deg)), then W 3 s: 1.23 m from the place, on the free climb (On, on the wall: 46 deg): AWAY
+HANG 10: seed 2, slope at (43.5, -118.9) 50 deg, W towards 13 deg: hangs at (43.33, -119.73), the face 47 deg, no hold that way; the game reads move (0.00, 1.00), focused False
+HANG S 10: 2 s 1.18 m (on the free climb (On, on the wall: 47 deg)), 5 s 2.99 m (on the free climb (On, on the wall: 48 deg)), then W 3 s: 1.21 m from the place, on the free climb (On, on the wall: 47 deg): AWAY
+HANG 11: seed 2, slope at (-6.0, -132.4) 47 deg, W towards 6 deg: hangs at (-5.93, -131.64), the face 47 deg, packed snow; the game reads move (0.00, 1.00), focused True
+HANG S 11: 2 s 1.23 m (on the free climb (On, on the wall: 46 deg)), 5 s 3.10 m (on the free climb (On, on the wall: 46 deg)), then W 3 s: 1.21 m from the place, on the free climb (On, on the wall: 46 deg): AWAY
+HANG 12: seed 2, slope at (-6.0, -132.4) 47 deg, W towards 176 deg: hangs at (-5.89, -130.63), the face 47 deg, packed snow; the game reads move (0.00, 1.00), focused True
+HANG S 12: 2 s 0.81 m (on the free climb (On, packed snow)), 5 s 0.80 m (on the free climb (On, packed snow)), then W 3 s: 0.06 m from the place, on the free climb (On, packed snow): NOT AWAY
+HANG 13: seed 2, slope at (-4.5, -138.4) 44 deg, W towards 11 deg: hangs at (-4.86, -138.77), the face 44 deg, no hold that way; the game reads move (0.00, 1.00), focused True
+HANG S 13: 2 s 0.36 m (on the free climb (On, no hold that way)), 5 s 0.36 m (on the free climb (On, no hold that way)), then W 3 s: 0.03 m from the place, on the free climb (On, no hold that way): NOT AWAY
+HANG 14: seed 2, slope at (-9.0, -126.4) 45 deg, W towards 137 deg: hangs at (-10.47, -124.66), the face 44 deg, packed snow; the game reads move (0.00, 1.00), focused False
+HANG S 14: 2 s 1.20 m (on the free climb (On, on the wall: 46 deg)), 5 s 3.16 m (on the free climb (On, on the wall: 45 deg)), then W 3 s: 1.27 m from the place, on the free climb (On, on the wall: 47 deg): AWAY
+HANG 15: seed 2, slope at (-9.0, -126.4) 45 deg, W towards 336 deg: hangs at (-9.39, -125.17), the face 44 deg, packed snow; the game reads move (0.00, 1.00), focused False
+HANG S 15: 2 s 1.25 m (on the free climb (On, on the wall: 45 deg)), 5 s 3.09 m (on the free climb (On, on the wall: 46 deg)), then W 3 s: 1.25 m from the place, on the free climb (On, on the wall: 45 deg): AWAY
+HANG 16: seed 2, slope at (-12.0, -150.4) 46 deg, W towards 37 deg: hangs at (-11.38, -148.77), the face 45 deg, no hold that way; the game reads move (0.00, 1.00), focused True
+HANG S 16: 2 s 1.23 m (on the free climb (On, on the wall: 44 deg)), 5 s 2.98 m (on the free climb (On, on the wall: 47 deg)), then W 3 s: 1.22 m from the place, on the free climb (On, on the wall: 46 deg): AWAY
+HANG 17: seed 2, slope at (-12.0, -150.4) 46 deg, W towards 28 deg: hangs at (-11.81, -150.17), the face 47 deg, no hold that way; the game reads move (0.00, 1.00), focused False
+HANG S 17: 2 s 1.26 m (on the free climb (On, on the wall: 47 deg)), 5 s 3.06 m (on the free climb (On, on the wall: 47 deg)), then W 3 s: 1.26 m from the place, on the free climb (On, on the wall: 47 deg): AWAY
+HANG 18: seed 2, slope at (39.0, -123.4) 44 deg, W towards 173 deg: hangs at (38.14, -121.45), the face 50 deg, no hold that way; the game reads move (0.00, 1.00), focused False
+HANG S 18: 2 s 1.30 m (on the free climb (On, on the wall: 51 deg)), 5 s 2.20 m (on the free climb (On, too steep for bare hands)), then W 3 s: 0.40 m from the place, on the free climb (On, on the wall: 51 deg): AWAY
+HANG 19: seed 2, slope at (34.5, -147.4) 45 deg, W towards 29 deg: hangs at (34.83, -145.34), the face 46 deg, no hold that way; the game reads move (0.00, 1.00), focused False
+HANG S 19: 2 s 1.14 m (on the free climb (On, on the wall: 48 deg)), 5 s 3.00 m (on the free climb (On, on the wall: 46 deg)), then W 3 s: 1.17 m from the place, on the free climb (On, on the wall: 48 deg): AWAY
+HANG 20: seed 2, slope at (-10.5, -166.9) 47 deg, W towards 32 deg: hangs at (-10.61, -166.17), the face 47 deg, no hold that way; the game reads move (0.00, 1.00), focused False
+HANG S 20: 2 s 1.08 m (on the free climb (On, on the wall: 47 deg)), 5 s 1.21 m (on the free climb (On, no hold that way)), then W 3 s: 0.92 m from the place, on the free climb (On, no hold that way): AWAY
+HANG 21: seed 2, slope at (43.5, -118.9) 50 deg, W towards 22 deg: hangs at (43.13, -118.61), the face 48 deg, no hold that way; the game reads move (0.00, 1.00), focused False
+HANG S 21: 2 s 1.24 m (on the free climb (On, on the wall: 46 deg)), 5 s 3.05 m (on the free climb (On, on the wall: 47 deg)), then W 3 s: 1.25 m from the place, on the free climb (On, on the wall: 46 deg): AWAY
+HANG 22: seed 2, slope at (43.5, -118.9) 50 deg, W towards 13 deg: hangs at (43.32, -119.72), the face 47 deg, no hold that way; the game reads move (0.00, 1.00), focused False
+HANG S 22: 2 s 1.20 m (on the free climb (On, on the wall: 47 deg)), 5 s 2.98 m (on the free climb (On, on the wall: 48 deg)), then W 3 s: 1.21 m from the place, on the free climb (On, on the wall: 47 deg): AWAY
+HANG SUM seed 2: frames with W not read 0; walked 213, took hold in 187, hung still 3 s with W held in 22, S gets him away in 19 of 22
+HANG OFF 1 left Ctrl once: comes free, holds on False, 0.36 m from the place, on his feet
+HANG OFF 1 Space once: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 40 deg)
+HANG OFF 1 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 40 deg)
+HANG OFF 1 W with the view turned up the slope, 2 s: comes free, holds on False, 1.90 m from the place, on his feet
+HANG OFF 2 left Ctrl once: he did not hang again in 3 walks, not tested
+HANG OFF 2 Space once: he did not hang again in 3 walks, not tested
+HANG OFF 2 W let go for 2 s: he did not hang again in 3 walks, not tested
+HANG OFF 2 W with the view turned up the slope, 2 s: he did not hang again in 3 walks, not tested
+HANG OFF 3 left Ctrl once: comes free, holds on False, 0.57 m from the place, on his feet
+HANG OFF 3 Space once: comes free, holds on True, 0.72 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 3 W let go for 2 s: STILL HANGS, holds on True, 0.01 m from the place, on the free climb (On, on the wall: 44 deg)
+HANG OFF 3 W with the view turned up the slope, 2 s: comes free, holds on True, 0.76 m from the place, on the free climb (On, packed snow)
+HANG OFF 4 left Ctrl once: he did not hang again in 3 walks, not tested
+HANG OFF 4 Space once: he did not hang again in 3 walks, not tested
+HANG OFF 4 W let go for 2 s: he did not hang again in 3 walks, not tested
+HANG OFF 4 W with the view turned up the slope, 2 s: he did not hang again in 3 walks, not tested
+HANG OFF 5 left Ctrl once: comes free, holds on False, 0.56 m from the place, on his feet
+HANG OFF 5 Space once: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 51 deg)
+HANG OFF 5 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 51 deg)
+HANG OFF 5 W with the view turned up the slope, 2 s: comes free, holds on True, 0.40 m from the place, on the free climb (On, overhang above)
+HANG OFF 6 left Ctrl once: comes free, holds on False, 0.56 m from the place, on his feet
+HANG OFF 6 Space once: comes free, holds on True, 0.87 m from the place, on the free climb (On, on the wall: 51 deg)
+HANG OFF 6 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 6 W with the view turned up the slope, 2 s: comes free, holds on True, 1.45 m from the place, on the free climb (On, on the wall: 51 deg)
+HANG OFF 7 left Ctrl once: he did not hang again in 3 walks, not tested
+HANG OFF 7 Space once: he did not hang again in 3 walks, not tested
+HANG OFF 7 W let go for 2 s: he did not hang again in 3 walks, not tested
+HANG OFF 7 W with the view turned up the slope, 2 s: he did not hang again in 3 walks, not tested
+HANG OFF 8 left Ctrl once: comes free, holds on False, 0.49 m from the place, on his feet
+HANG OFF 8 Space once: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 8 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 8 W with the view turned up the slope, 2 s: comes free, holds on False, 2.00 m from the place, on his feet
+HANG OFF 9 left Ctrl once: comes free, holds on False, 0.59 m from the place, on his feet
+HANG OFF 9 Space once: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 48 deg)
+HANG OFF 9 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 48 deg)
+HANG OFF 9 W with the view turned up the slope, 2 s: comes free, holds on False, 1.99 m from the place, climb '?' out
+HANG OFF 10 left Ctrl once: comes free, holds on False, 0.49 m from the place, on his feet
+HANG OFF 10 Space once: comes free, holds on True, 0.90 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 10 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 10 W with the view turned up the slope, 2 s: comes free, holds on True, 1.45 m from the place, on the free climb (On, on the wall: 46 deg)
+HANG OFF 11 left Ctrl once: comes free, holds on False, 0.62 m from the place, on his feet
+HANG OFF 11 Space once: comes free, holds on True, 0.58 m from the place, on the free climb (On, on the wall: 48 deg)
+HANG OFF 11 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 46 deg)
+HANG OFF 11 W with the view turned up the slope, 2 s: STILL HANGS, holds on True, 0.27 m from the place, on the free climb (On, packed snow)
+HANG OFF 12 left Ctrl once: comes free, holds on False, 0.61 m from the place, on his feet
+HANG OFF 12 Space once: comes free, holds on True, 0.75 m from the place, on the free climb (On, on the wall: 46 deg)
+HANG OFF 12 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 12 W with the view turned up the slope, 2 s: STILL HANGS, holds on True, 0.17 m from the place, on the free climb (On, packed snow)
+HANG OFF 13 left Ctrl once: comes free, holds on False, 0.51 m from the place, on his feet
+HANG OFF 13 Space once: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 44 deg)
+HANG OFF 13 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 44 deg)
+HANG OFF 13 W with the view turned up the slope, 2 s: comes free, holds on False, 0.62 m from the place, on his feet
+HANG OFF 14 left Ctrl once: comes free, holds on False, 0.52 m from the place, on his feet
+HANG OFF 14 Space once: comes free, holds on True, 0.87 m from the place, on the free climb (On, on the wall: 48 deg)
+HANG OFF 14 W let go for 2 s: STILL HANGS, holds on True, 0.01 m from the place, on the free climb (On, on the wall: 43 deg)
+HANG OFF 14 W with the view turned up the slope, 2 s: comes free, holds on True, 1.09 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 15 left Ctrl once: comes free, holds on False, 0.61 m from the place, on his feet
+HANG OFF 15 Space once: comes free, holds on True, 0.72 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 15 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 44 deg)
+HANG OFF 15 W with the view turned up the slope, 2 s: comes free, holds on True, 1.07 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 16 left Ctrl once: comes free, holds on False, 0.57 m from the place, on his feet
+HANG OFF 16 Space once: comes free, holds on True, 0.86 m from the place, on the free climb (On, on the wall: 49 deg)
+HANG OFF 16 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 43 deg)
+HANG OFF 16 W with the view turned up the slope, 2 s: comes free, holds on True, 1.40 m from the place, on the free climb (On, on the wall: 51 deg)
+HANG OFF 17 left Ctrl once: he did not hang again in 3 walks, not tested
+HANG OFF 17 Space once: he did not hang again in 3 walks, not tested
+HANG OFF 17 W let go for 2 s: he did not hang again in 3 walks, not tested
+HANG OFF 17 W with the view turned up the slope, 2 s: he did not hang again in 3 walks, not tested
+HANG OFF 18 left Ctrl once: he did not hang again in 3 walks, not tested
+HANG OFF 18 Space once: he did not hang again in 3 walks, not tested
+HANG OFF 18 W let go for 2 s: he did not hang again in 3 walks, not tested
+HANG OFF 18 W with the view turned up the slope, 2 s: he did not hang again in 3 walks, not tested
+HANG OFF 19 left Ctrl once: comes free, holds on False, 0.42 m from the place, on his feet
+HANG OFF 19 Space once: comes free, holds on True, 0.88 m from the place, on the free climb (On, on the wall: 48 deg)
+HANG OFF 19 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 45 deg)
+HANG OFF 19 W with the view turned up the slope, 2 s: comes free, holds on True, 1.46 m from the place, on the free climb (On, on the wall: 48 deg)
+HANG OFF 20 left Ctrl once: comes free, holds on False, 0.49 m from the place, on his feet
+HANG OFF 20 Space once: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 20 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 20 W with the view turned up the slope, 2 s: comes free, holds on False, 2.00 m from the place, on his feet
+HANG OFF 21 left Ctrl once: comes free, holds on False, 0.59 m from the place, on his feet
+HANG OFF 21 Space once: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 48 deg)
+HANG OFF 21 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 48 deg)
+HANG OFF 21 W with the view turned up the slope, 2 s: comes free, holds on False, 1.99 m from the place, climb '?' out
+HANG OFF 22 left Ctrl once: comes free, holds on False, 0.46 m from the place, on his feet
+HANG OFF 22 Space once: comes free, holds on True, 0.90 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 22 W let go for 2 s: STILL HANGS, holds on True, 0.00 m from the place, on the free climb (On, on the wall: 47 deg)
+HANG OFF 22 W with the view turned up the slope, 2 s: comes free, holds on True, 1.44 m from the place, on the free climb (On, on the wall: 45 deg)
+HANG WAY seed 2: S gets him away 19 of 22; left Ctrl once 17 of 17; Space once 10 of 17; W let go for 2 s 0 of 17; W with the view turned up the slope, 2 s 15 of 17
+SEED 2: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 309; errors 0 

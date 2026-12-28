@@ -1,0 +1,101 @@
+KEYS: live after 2 s, he was not moved before that
+FORCED: rifle 0, CLIMB-LEG-1 as the build has it; the rifle is out: False
+seed 1, gear False, slopes with bare hands True, unity frame step 1/60
+BERM seed 1: his hull place (-23.3, 14.8, -154.1), the hull fire (-23.3, 14.8, -155.3), in HULL_Nose
+BERM snow shapes 23; nearest the hull fire: COL_BERM_Wedge_Nose_Open 0.8 m, COL_BERM_Wedge_Nose_Tip 3.3 m, COL_BERM_E_08 3.7 m, COL_BERM_NoseBank 5.0 m, COL_BERM_W_06 6.4 m, COL_BERM_E_07 8.3 m, COL_BERM_W_05 14.3 m, COL_BERM_Wedge_Mid_Front 22.6 m
+BERM SHAPE COL_BERM_Wedge_Nose_Open: 0.8 m from the fire, 8.2 x 8.8 m, top at (-18.8, 17.9, -153.7), most 1.65 m over the snow under it; slope middle 33 deg, steepest 56; of its top side over 30 deg 61%, over 42 27%, over 50 2%, over 60 0%
+BERM   drawn BERM_Wedge_Nose_Open against the solid: 5 cm apart on average, 26 at most, 632 spots
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 0: foot 2.9 m out, 1.30 m lower; slope at the foot 35 deg, a quarter up 27, halfway 34, three quarters 21, steepest 35
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 23: foot 2.9 m out, 1.08 m lower; slope at the foot 17 deg, a quarter up 34, halfway 33, three quarters 33, steepest 34
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 45: foot 2.7 m out, 0.96 m lower; slope at the foot 25 deg, a quarter up 25, halfway 33, three quarters 21, steepest 33
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 68: foot 2.5 m out, 0.97 m lower; slope at the foot 33 deg, a quarter up 33, halfway 27, three quarters 21, steepest 33
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 90: foot 2.6 m out, 0.99 m lower; slope at the foot 33 deg, a quarter up 27, halfway 33, three quarters 33, steepest 33
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 113: foot 2.5 m out, 1.08 m lower; slope at the foot 33 deg, a quarter up 33, halfway 33, three quarters 33, steepest 33
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 135: foot 2.7 m out, 1.23 m lower; slope at the foot 33 deg, a quarter up 33, halfway 27, three quarters 33, steepest 33
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 158: foot 3.1 m out, 1.45 m lower; slope at the foot 36 deg, a quarter up 26, halfway 43, three quarters 33, steepest 43
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 180: foot 3.0 m out, 1.72 m lower; slope at the foot 35 deg, a quarter up 26, halfway 39, three quarters 47, steepest 47
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 203: foot 3.0 m out, 2.02 m lower; slope at the foot 38 deg, a quarter up 38, halfway 47, three quarters 47, steepest 47
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 225: foot 3.1 m out, 2.21 m lower; slope at the foot 40 deg, a quarter up 40, halfway 47, three quarters 47, steepest 47
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 248: foot 3.3 m out, 2.39 m lower; slope at the foot 35 deg, a quarter up 34, halfway 56, three quarters 47, steepest 56
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 270: foot 2.9 m out, 2.28 m lower; slope at the foot 46 deg, a quarter up 44, halfway 48, three quarters 49, steepest 49
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 293: foot 2.7 m out, 2.09 m lower; slope at the foot 44 deg, a quarter up 44, halfway 49, three quarters 49, steepest 49
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 315: foot 2.7 m out, 1.87 m lower; slope at the foot 45 deg, a quarter up 45, halfway 49, three quarters 49, steepest 49
+BERM   COL_BERM_Wedge_Nose_Open, down its side toward 338: foot 2.7 m out, 1.64 m lower; slope at the foot 48 deg, a quarter up 48, halfway 48, three quarters 21, steepest 49
+BERM WALK to COL_BERM_Wedge_Nose_Open 180 from (-18.8, -149.8): 14.0 of 14 m, holds 0, health 100
+BERM WALK to COL_BERM_Wedge_Nose_Open 203 from (-17.3, -150.1): 4.9 of 14 m, holds 0, health 100
+BERM WALK to COL_BERM_Wedge_Nose_Open 225 from (-16.2, -151.1): 4.8 of 14 m, holds 0, health 100
+BERM WALK to COL_BERM_Wedge_Nose_Open 248 from (-15.6, -152.4): 4.5 of 14 m, holds 0, health 100
+BERM HOLD to COL_BERM_Wedge_Nose_Open 270 from (-19.4, -153.4): ground there 0.00 m up in 0.00 m, most 0 deg; he -2.19 m and 3.2 m on in 1.9 s; on the wall: 48 deg; ahead of him nothing at 0.6 m; after: down on the ground
+BERM WALK to COL_BERM_Wedge_Nose_Open 270 from (-15.4, -153.6): 7.7 of 14 m, holds 1, health 100
+BERM HOLD to COL_BERM_Wedge_Nose_Open 315 from (-19.3, -153.2): ground there 0.00 m up in 0.00 m, most 0 deg; he -1.80 m and 2.7 m on in 1.2 s; on the wall: 46 deg; ahead of him nothing at 0.6 m; after: down on the ground
+BERM WALK to COL_BERM_Wedge_Nose_Open 315 from (-16.2, -156.3): 14.0 of 14 m, holds 1, health 96
+BERM WALK to COL_BERM_Wedge_Nose_Open 338 from (-17.5, -157.4): 14.0 of 14 m, holds 0, health 100
+BERM WALK to COL_BERM_Wedge_Nose_Open 0 from (-18.8, -157.7): 14.0 of 14 m, holds 0, health 100
+BERM WALK to COL_BERM_Wedge_Nose_Open 23 from (-20.3, -157.4): 7.3 of 14 m, holds 0, health 85
+BERM HOLD to COL_BERM_Wedge_Nose_Open 45 from (-21.1, -154.6): ground there 0.00 m up in 0.00 m, most 0 deg; he +1.62 m and 2.7 m on in 4.1 s; on the wall: 48 deg; ahead of him COL_BERM_Wedge_Nose_Open 56 deg; after: over the thin top
+BERM WALK to COL_BERM_Wedge_Nose_Open 45 from (-21.7, -156.6): 6.9 of 14 m, holds 1, health 85
+BERM WALK to COL_BERM_Wedge_Nose_Open 68 from (-22.8, -155.3): 2.1 of 14 m, holds 1, STILL HOLDS after +0.30 m, ground there 0.00 m up in 0.00 m, ahead COL_BERM_Wedge_Nose_Open 56 deg, health 86
+BERM WALK to COL_BERM_Wedge_Nose_Open 90 from (-22.7, -153.7): 2.0 of 14 m, holds 1, STILL HOLDS after +0.94 m, ground there 0.00 m up in 0.00 m, ahead COL_BERM_Wedge_Nose_Open 46 deg, health 85
+BERM HOLD to COL_BERM_Wedge_Nose_Open 113 from (-21.7, -152.5): ground there 0.00 m up in 0.00 m, most 0 deg; he +2.20 m and 3.4 m on in 3.9 s; on the wall: 45 deg; ahead of him COL_BERM_Wedge_Nose_Open 44 deg; after: over the thin top
+BERM WALK to COL_BERM_Wedge_Nose_Open 113 from (-22.2, -152.3): 6.6 of 14 m, holds 1, health 85
+BERM HOLD to COL_BERM_Wedge_Nose_Open 135 from (-20.8, -151.7): ground there 0.00 m up in 0.00 m, most 0 deg; he +1.49 m and 2.4 m on in 1.5 s; on the wall: 46 deg; ahead of him COL_BERM_Wedge_Nose_Open 45 deg; after: over the laid-back crest
+BERM WALK to COL_BERM_Wedge_Nose_Open 135 from (-21.4, -151.1): 7.9 of 14 m, holds 1, health 85
+BERM HOLD to COL_BERM_Wedge_Nose_Open 158 from (-19.9, -151.1): ground there 0.00 m up in 0.00 m, most 0 deg; he +0.82 m and 1.4 m on in 0.9 s; on the wall: 41 deg; ahead of him COL_BERM_Wedge_Nose_Open 48 deg; after: walks on
+BERM WALK to COL_BERM_Wedge_Nose_Open 158 from (-20.2, -150.3): 11.9 of 14 m, holds 1, health 85
+BERM SHAPE COL_BERM_Wedge_Nose_Tip: 3.3 m from the fire, 8.4 x 8.5 m, top at (-21.6, 15.4, -160.6), most 0.65 m over the snow under it; slope middle 26 deg, steepest 39; of its top side over 30 deg 30%, over 42 0%, over 50 0%, over 60 0%
+BERM   drawn BERM_Wedge_Nose_Tip against the solid: 9 cm apart on average, 42 at most, 473 spots
+BERM   COL_BERM_Wedge_Nose_Tip, down its side toward 0: foot 0.4 m out, 0.02 m lower; slope at the foot 5 deg, a quarter up 5, halfway 5, three quarters 5, steepest 5
+BERM   COL_BERM_Wedge_Nose_Tip, down its side toward 180: foot 0.7 m out, 0.04 m lower; slope at the foot 8 deg, a quarter up 8, halfway 8, three quarters 8, steepest 8
+BERM   COL_BERM_Wedge_Nose_Tip, down its side toward 203: foot 2.1 m out, 0.27 m lower; slope at the foot 19 deg, a quarter up 19, halfway 19, three quarters 14, steepest 19
+BERM   COL_BERM_Wedge_Nose_Tip, down its side toward 225: foot 4.3 m out, 0.83 m lower; slope at the foot 27 deg, a quarter up 26, halfway 21, three quarters 12, steepest 27
+BERM   COL_BERM_Wedge_Nose_Tip, down its side toward 248: foot 5.5 m out, 1.26 m lower; slope at the foot 37 deg, a quarter up 34, halfway 29, three quarters 26, steepest 37
+BERM   COL_BERM_Wedge_Nose_Tip, down its side toward 270: foot 1.9 m out, 0.48 m lower; slope at the foot 14 deg, a quarter up 14, halfway 26, three quarters 16, steepest 26
+BERM   COL_BERM_Wedge_Nose_Tip, down its side toward 293: foot 1.6 m out, 0.37 m lower; slope at the foot 14 deg, a quarter up 14, halfway 16, three quarters 17, steepest 26
+BERM   COL_BERM_Wedge_Nose_Tip, down its side toward 315: foot 0.9 m out, 0.17 m lower; slope at the foot 17 deg, a quarter up 17, halfway 17, three quarters 5, steepest 17
+BERM   COL_BERM_Wedge_Nose_Tip, down its side toward 338: foot 0.7 m out, 0.08 m lower; slope at the foot 12 deg, a quarter up 12, halfway 12, three quarters 5, steepest 12
+BERM WALK to COL_BERM_Wedge_Nose_Tip 180 from (-21.3, -159.4): 14.0 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_Wedge_Nose_Tip 0 from (-21.6, -162.3): 5.1 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_Wedge_Nose_Tip 23 from (-22.7, -163.4): 12.9 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_Wedge_Nose_Tip 45 from (-25.3, -164.3): 12.3 of 14 m, holds 0, health 85
+BERM HOLD to COL_BERM_Wedge_Nose_Tip 68 from (-19.0, -160.6): ground there 0.00 m up in 0.00 m, most 0 deg; he +0.92 m and 1.4 m on in 0.8 s; on the wall: 32 deg; ahead of him COL_BERM_W_06 53 deg; after: walks on
+BERM WALK to COL_BERM_Wedge_Nose_Tip 68 from (-27.6, -163.0): 9.9 of 14 m, holds 1, health 85
+BERM WALK to COL_BERM_Wedge_Nose_Tip 90 from (-24.7, -160.6): 0.0 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_Wedge_Nose_Tip 113 from (-24.0, -159.5): 0.0 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_Wedge_Nose_Tip 135 from (-22.8, -159.1): 0.2 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_Wedge_Nose_Tip 158 from (-22.6, -158.9): 0.3 of 14 m, holds 0, health 85
+BERM SHAPE COL_BERM_E_08: 3.7 m from the fire, 7.6 x 12.1 m, top at (-27.7, 14.9, -151.0), most 0.63 m over the snow under it; slope middle 16 deg, steepest 47; of its top side over 30 deg 28%, over 42 12%, over 50 0%, over 60 0%
+BERM   drawn BERM_E_08 against the solid: 3 cm apart on average, 16 at most, 612 spots
+BERM   COL_BERM_E_08, down its side toward 0: foot 1.4 m out, 0.31 m lower; slope at the foot 15 deg, a quarter up 15, halfway 15, three quarters 15, steepest 15
+BERM   COL_BERM_E_08, down its side toward 23: foot 1.2 m out, 0.22 m lower; slope at the foot 11 deg, a quarter up 11, halfway 11, three quarters 11, steepest 11
+BERM   COL_BERM_E_08, down its side toward 45: foot 1.2 m out, 0.18 m lower; slope at the foot 11 deg, a quarter up 11, halfway 11, three quarters 11, steepest 11
+BERM   COL_BERM_E_08, down its side toward 68: foot 1.2 m out, 0.15 m lower; slope at the foot 11 deg, a quarter up 11, halfway 11, three quarters 11, steepest 11
+BERM   COL_BERM_E_08, down its side toward 90: foot 1.3 m out, 0.13 m lower; slope at the foot 11 deg, a quarter up 11, halfway 11, three quarters 11, steepest 11
+BERM   COL_BERM_E_08, down its side toward 113: foot 1.6 m out, 0.14 m lower; slope at the foot 9 deg, a quarter up 9, halfway 9, three quarters 6, steepest 9
+BERM   COL_BERM_E_08, down its side toward 135: foot 1.9 m out, 0.22 m lower; slope at the foot 9 deg, a quarter up 9, halfway 9, three quarters 6, steepest 9
+BERM   COL_BERM_E_08, down its side toward 158: foot 3.0 m out, 0.37 m lower; slope at the foot 9 deg, a quarter up 9, halfway 9, three quarters 6, steepest 9
+BERM   COL_BERM_E_08, down its side toward 180: foot 5.4 m out, 0.79 m lower; slope at the foot 16 deg, a quarter up 16, halfway 10, three quarters 6, steepest 16
+BERM   COL_BERM_E_08, down its side toward 203: foot 8.6 m out, 1.64 m lower; slope at the foot 22 deg, a quarter up 22, halfway 18, three quarters 40, steepest 42
+BERM   COL_BERM_E_08, down its side toward 225: foot 2.0 m out, 0.82 m lower; slope at the foot 36 deg, a quarter up 36, halfway 41, three quarters 42, steepest 43
+BERM   COL_BERM_E_08, down its side toward 248: foot 1.0 m out, 0.64 m lower; slope at the foot 43 deg, a quarter up 37, halfway 43, three quarters 43, steepest 43
+BERM   COL_BERM_E_08, down its side toward 270: foot 0.7 m out, 0.54 m lower; slope at the foot 43 deg, a quarter up 37, halfway 43, three quarters 43, steepest 43
+BERM   COL_BERM_E_08, down its side toward 293: foot 0.7 m out, 0.54 m lower; slope at the foot 43 deg, a quarter up 37, halfway 43, three quarters 43, steepest 43
+BERM   COL_BERM_E_08, down its side toward 315: foot 0.7 m out, 0.46 m lower; slope at the foot 43 deg, a quarter up 43, halfway 43, three quarters 43, steepest 43
+BERM   COL_BERM_E_08, down its side toward 338: foot 0.9 m out, 0.41 m lower; slope at the foot 43 deg, a quarter up 43, halfway 43, three quarters 43, steepest 43
+BERM WALK to COL_BERM_E_08 180 from (-27.7, -148.8): 14.0 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_E_08 203 from (-26.8, -149.0): 14.0 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_E_08 225 from (-26.1, -149.5): 14.0 of 14 m, holds 0, health 85
+BERM HOLD to COL_BERM_E_08 248 from (-33.6, -153.9): ground there 0.00 m up in 0.00 m, most 0 deg; he -1.48 m and 1.9 m on in 1.5 s; on the wall: 55 deg; ahead of him nothing at 0.6 m; after: down on the ground
+BERM WALK to COL_BERM_E_08 248 from (-25.7, -150.2): 14.0 of 14 m, holds 1, health 85
+BERM HOLD to COL_BERM_E_08 270 from (-32.2, -151.0): ground there 0.00 m up in 0.00 m, most 0 deg; he -2.24 m and 3.2 m on in 2.5 s; on the wall: 59 deg; ahead of him nothing at 0.6 m; after: down on the ground
+BERM WALK to COL_BERM_E_08 270 from (-25.4, -151.0): 14.0 of 14 m, holds 1, health 85
+BERM WALK to COL_BERM_E_08 293 from (-25.3, -152.0): 14.0 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_E_08 315 from (-25.6, -153.1): 14.0 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_E_08 338 from (-26.2, -154.7): 14.0 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_E_08 0 from (-27.7, -157.4): 9.1 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_E_08 23 from (-31.4, -159.9): 13.5 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_E_08 45 from (-29.6, -153.2): 12.0 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_E_08 68 from (-29.4, -151.9): 11.6 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_E_08 113 from (-29.1, -150.3): 9.1 of 14 m, holds 1, STILL HOLDS after +0.78 m, ground there 0.00 m up in 0.00 m, ahead COL_BERM_Wedge_Nose_Open 44 deg, health 85
+BERM WALK to COL_BERM_E_08 135 from (-28.9, -149.8): 6.9 of 14 m, holds 0, health 85
+BERM WALK to COL_BERM_E_08 158 from (-28.4, -149.2): 12.8 of 14 m, holds 0, health 85
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

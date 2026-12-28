@@ -1,0 +1,113 @@
+   seed 1; FORCED: noon; the bench takes thin dead wood
+-- rows 1, 2, 7: the rifle
+   ok   row 1: beside the rifle: [F] take the rifle / line ''
+   ok   row 2: the word RIFLE is not drawn over it
+   still 1_rifle_a: [F] take the rifle / line ''
+   ok   row 2: the beam stands and pulses (its strength from 0.40 to 0.90)
+   still 1_rifle_b: [F] take the rifle / line ''
+   ok   row 7: prompt key is white: RGBA(0.894, 0.918, 0.941, 1.000), RGBA(0.894, 0.918, 0.941, 1.000)
+   ok   row 7: prompt hold is white: RGBA(0.894, 0.918, 0.941, 1.000), RGBA(0.894, 0.918, 0.941, 1.000)
+   ok   row 7: the letter as drawn: RGBA(0.894, 0.918, 0.941, 1.000)
+   no open ground found, he stays where he is
+   FORCED: open ground at (7.0, -130.1), 0 m from where he woke
+-- row 3: a click with nothing near
+   ok   row 3: no line: ''
+   FAIL row 3: the refusing sound stays (0)
+   still 9_click: []  / line ''
+-- rows 4, 5, 6: a thin tree (FORCED: laid there)
+   before F: [F] take thin tree, heating 29%, dry / line ''; the tree is a 'thin tree', 7.1 kg
+   ok   he drags it: [Q] let go / line 'took the thin tree by one end: drag it, walk into the fire to push it in'
+   ok   row 4: the first seconds: [Q] let go / line 'took the thin tree by one end: drag it, walk into the fire to push it in'
+   ok   row 4: the take line has no key in it: 'took the thin tree by one end: drag it, walk into the fire to push it in'
+   still 2_drag_first: [Q] let go / line 'took the thin tree by one end: drag it, walk into the fire to push it in'
+   ok   row 4: later no plate: []  / line ''
+   the aim is on stick
+   ok   row 5: a stick under the aim while he drags: []  / line ''
+   still 2_drag_stick: []  / line ''
+   ok   row 4: F while he drags brings the plate back: [Q] let go / line ''
+   ok   row 4: and no line: ''
+   ok   row 4: and the refusing sound (1)
+   still 3_drag_F: [Q] let go / line ''
+   ok   Q lets it go
+   ok   row 6: and no line: ''
+   still 9_let_go: [F] take stick, dry / line ''
+-- row 5, PROMPT-TAKE-1: the plate against the key (FORCED: the wood laid there each time)
+   tree 0.30 m off, under the aim False: plate False, F took it False; []  / line ''; after F 'nothing there to take'
+   tree 0.60 m off, under the aim True: plate True, F took it True; [F] take thin tree, heating 96%, dry / line ''; after F 'took the thin tree by one end: drag it, walk into the fire to push it in'
+   tree 0.85 m off, under the aim True: plate True, F took it True; [F] take thin tree, heating 93%, dry / line ''; after F 'took the thin tree by one end: drag it, walk into the fire to push it in'
+   tree 1.05 m off, under the aim True: plate False, F took it False; []  / line ''; after F 'the thin tree's end is out of reach (1.1 m): walk to its end'
+   still 7_thin_tree_out_of_reach: []  / line ''
+   tree 1.10 m off, under the aim True: plate False, F took it False; []  / line ''; after F 'the thin tree's end is out of reach (1.1 m): walk to its end'
+   tree 1.30 m off, under the aim True: plate False, F took it False; []  / line ''; after F 'the thin tree's end is out of reach (1.3 m): walk to its end'
+   tree 1.80 m off, under the aim True: plate False, F took it False; []  / line ''; after F 'the thin tree's end is out of reach (1.8 m): walk to its end'
+   log 0.70 m off, under the aim False: plate True, F took it False   <-- NOT THE SAME; [F] take stick, burning / line ''; after F 'took the burning stick out'
+   log 1.10 m off, under the aim False: plate True, F took it False   <-- NOT THE SAME; [F] take stick, burning / line ''; after F 'took the burning stick out'
+   log 1.40 m off, under the aim False: plate True, F took it False   <-- NOT THE SAME; [F] take stick, burning / line ''; after F 'took the burning stick out'
+   log 1.60 m off, under the aim True: plate False, F took it False; []  / line ''; after F 'the split log is out of reach (1.6 m): step up to it'
+   log 1.90 m off, under the aim True: plate False, F took it False; []  / line ''; after F 'the split log is out of reach (1.9 m): step up to it'
+   log 2.30 m off, under the aim True: plate False, F took it False; []  / line ''; after F 'the split log is out of reach (2.3 m): step up to it'
+   FAIL both happened: F took it 2 times and refused 11 times
+   FAIL row 5: the plate and the key agree: 3 times not
+-- row 9: a stone (FORCED: laid there)
+   ok   row 9: [F] take stone / line ''
+   still 4_stone: [F] take stone / line ''
+   ok   row 9: once taken: 'stone into the inventory (1)'
+-- row 15: a frozen soldier
+   ok   he stands at one with nothing else to search
+   ok   row 15: before the hold: [F] hold to search / line ''
+   ok   row 15: no line: ''
+   still 5_soldier_before: [F] hold to search / line ''
+   ok   F held: the search runs (0.90 s)
+   FAIL row 15: in the middle of it: [F] searching / line '', the bar at -1.00
+   ok   row 15: no line during the hold: 
+   still 5_soldier_middle: [F] searching / line ''
+   what he found: 'found: cloth (warm clothes: 1 / 6)'
+-- row 16: the bench
+   FORCED: 7 cloth in the pack; the bench's ghost then stands by itself
+   ok   the ghost stands: 3.0 m from the wake spot, 5.0 m from the camp fire
+   FORCED: the ghost moved to the open ground
+   aimed at the bench True, wood under the aim none, sticks in the pack 0, in the arms 0
+   ok   row 16a, nothing with him: the plate does not show: []  / line 'the bench: thin dead wood 0 / 4'
+   ok   row 16a, nothing with him: the line has no key: 'the bench: thin dead wood 0 / 4'
+   a log in the arms: True; the bench would take it: True ()
+   aimed at the bench True, wood under the aim none, sticks in the pack 0, in the arms 1
+   FAIL row 16a, wood it refuses in the arms: the plate shows: [F] lay the wood / line 'the bench: thin dead wood 0 / 4'
+   ok   row 16a, wood it refuses in the arms: the line has no key: 'the bench: thin dead wood 0 / 4'
+   still 6_bench_refused_wood: [F] lay the wood / line 'the bench: thin dead wood 0 / 4'
+   FAIL and F lays nothing (0 -> 1): 'the bench: 1 / 4'
+   ok   a standing tree is marked for the bench (FORCED: 1 lying trees taken away)
+   FORCED: the marked tree is felled without the axe, and its wood laid on the open ground 4 m from there or less
+   ok   row 16c, at its end: [F] drag it to the bench / line ''
+   ok   row 16c: and no line: ''
+   still 7_felled_end: [F] drag it to the bench / line ''
+   ok   row 16c, at its middle, out of the hand's reach: []  / line 'take it by its end: the whole tree goes to the bench'
+   ok   row 16c: the line has no key: 'take it by its end: the whole tree goes to the bench'
+   still 7_felled_middle: []  / line 'take it by its end: the whole tree goes to the bench'
+   ok   F takes it by the end: [Q] let go / line 'took the thin tree by one end: drag it, walk into the fire to push it in'
+   good wood: a split log, in the arms True, fits True 
+   aimed at the bench True, wood under the aim none, sticks in the pack 0, in the arms 1
+   ok   row 16a, good wood with him: the plate shows: [F] lay the wood / line 'the bench: thin dead wood 1 / 4'
+   ok   row 16a, good wood with him: the line has no key: 'the bench: thin dead wood 1 / 4'
+   still 6_bench_good_wood: [F] lay the wood / line 'the bench: thin dead wood 1 / 4'
+   ok   and F lays it (1 -> 2): 'the bench: 2 / 4'
+   ok   the bench is built (4): 'the bench is built'
+   ok   row 16b: the line at the end of the building has no key
+   aimed at the bench True, wood under the aim none, sticks in the pack 0, in the arms 0
+   ok   row 16b, built with enough cloth: the plate shows: [F] make the warm clothes / line ''
+   ok   row 16b, built with enough cloth: the line has no key: ''
+   still 6_bench_built: [F] make the warm clothes / line ''
+   ok   and F makes them: 'made clothes from the scraps: worn (+6 warmer)'
+-- the ammo case before a body to search
+   ok   he has the rifle
+   ok   he aims at a body, and there is a full case
+   FORCED: a full case set beside the body
+   ok   both in reach (body True, case True): [F] take the ammo case / line ''
+   still 8_case_first: [F] take the ammo case / line ''
+   and F: 'took 1 rifle magazine, powder tin (2 magazines in the pack)'
+GATE FAILED (6 lines)
+   FAIL row 3: the refusing sound stays (0)
+   FAIL both happened: F took it 2 times and refused 11 times
+   FAIL row 5: the plate and the key agree: 3 times not
+   FAIL row 15: in the middle of it: [F] searching / line '', the bar at -1.00
+   FAIL row 16a, wood it refuses in the arms: the plate shows: [F] lay the wood / line 'the bench: thin dead wood 0 / 4'
+   FAIL and F lays nothing (0 -> 1): 'the bench: 1 / 4'
