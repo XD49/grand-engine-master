@@ -191,3 +191,9 @@ How to read this page:
 I read this page and checked C1, C2 and the pack lines (D31 to D34) at the source. The other lines were checked by the page writer only.
 - **C1:** the 20 Dec file also says it a second way: "weapon = first thing made ON the bench". So A is clear. The clothes-first order is the Lead's text in add 592; his own word on the slice is only 'approve'.
 - **C2 is softer than it looks.** The later line in the same file is headed "12-23 food concept AGREED (director)" and gives his words for hot and cold food. It reads like the newer rule. It stays under CLASH only because the file does not say it replaces "eat at the fire only".
+
+## 6. Added 29 Dec: later tiers (`molten-metal-and-stolen-machines`)
+
+- **Molten metal** is its own system at the smelter tier: ore and fuel melt into a crucible in kilos, are poured into moulds and cool into bars, hauled like any bulk piece. No free-flowing lava.
+- **Better technology comes from stolen machines.** "I think we can get better technology from stealing the machine from daugther... so we can bring to base as new recipe learn instead... and it is automation to the molten bar system"
+- "all process need to be design for later automation too".

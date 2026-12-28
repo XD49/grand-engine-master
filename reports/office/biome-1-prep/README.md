@@ -215,3 +215,4 @@ Also searched this way: `night-loop-and-matches-idea`, `proximity-crafting-and-c
 - **E-C1 swarm size:** ruled by the home Lead on 29 Dec: 40/12/3 stays. Not his own word.
 - Checked: no shared note I found says how far the forest reaches or on which land it is built.
 - **Crafting answers of 29 Dec** came after this page: L-C1 and L-O6 are settled. So the near ground must hold what the axe, the bench (logs, wreck metal) and the clothes (a coat, cloth) need.
+- **Daughters, 29 Dec** (`molten-metal-and-stolen-machines`): a daughter foundry is a place to steal a machine from; hauled home it teaches recipes. This matters here only if daughters stand in the forest (question 1).
