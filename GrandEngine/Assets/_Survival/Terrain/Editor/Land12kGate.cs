@@ -63,7 +63,7 @@ namespace GE.Survival.Terrain.EditorTools
             try
             {
                 var want = File.ReadAllLines(Arg("-landRef")).ToLookup(l => l.Substring(0, l.IndexOf(" | ")), l => l.Substring(l.IndexOf(" | ") + 3)); var t = Copy();
-                Say($"the asset's own switch is {(t.shape.valley.land12k ? "ON (FAIL: it must land off)" : "off")}"); if (t.shape.valley.land12k) bad++;
+                bool own = (bool)(typeof(ValleyShape).GetField("land12k")?.GetValue(t.shape.valley) ?? false); Say($"the asset's own switch is {(own ? "ON (FAIL: it must land off)" : "off")}"); if (own) bad++;
                 if (!SetSwitch(t.shape, false)) { Say("FAIL no switch land12k"); bad++; }
                 for (int s = 1; s <= Seeds; s++)
                 {

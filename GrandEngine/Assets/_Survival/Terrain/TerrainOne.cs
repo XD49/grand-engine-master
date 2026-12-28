@@ -108,7 +108,7 @@ namespace GE.Survival.Terrain
         public static readonly float[] Scales = { 0.75f, 1f, 0.5f }; public static readonly float[] ScaleKeepFloorM = { 0f, 0f, 0f };
         // START-1: the first fog step is Night1's (clear to 4 m, full at 38 m: NightSettings.fog), the default
         public static readonly float[] FogSteps = { 38f, 120f, 250f, 500f, 0f }, FlakeSteps = { 1f, 0.3f, 0f };
-        public float WorldScale => Land12kOn ? 1f : Scales[scaleStep]; // LAND-12K-1: 12 km is 12 km to walk, never shrunk
+        public float WorldScale => Land12kOn ? 1f : Scales[scaleStep]; // LAND-12K-1: only the old wedge land reads this; the river net land is always 1:1
         public bool Land12kOn => settings && settings.shape.valley.land12k && settings.shape.valley.fromNet;
         public float KeepFloorM => Land12kOn ? 0f : ScaleKeepFloorM[scaleStep];
         int scaleStep;
