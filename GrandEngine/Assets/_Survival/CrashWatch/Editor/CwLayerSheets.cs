@@ -11,7 +11,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static class CwLayerSheets
     {
         const string Out = "../reports/world/crash-rebuild/";
-        const int N = 512, Gap = 16, Head = 34, Foot = 12, SheetW = Gap + 3 * (N + Gap), SheetH = Head + N + Foot; const float Px = 0.625f, SteepDeg = 45f;
+        const int N = 512, Gap = 16, Head = 34, Foot = 12, SheetW = Gap + 3 * (N + Gap), SheetH = Head + N + Foot; const float SteepDeg = 45f; static float Px = 0.625f;
         static Color[] col;
         static readonly Dictionary<char, string> Font = new Dictionary<char, string> {
             {'0',"111101101101111"},{'1',"010110010010111"},{'2',"111001111100111"},{'3',"111001111001111"},{'4',"101101111001001"},{'5',"111100111001111"},{'6',"111100111101111"},{'7',"111001001001001"},{'8',"111101111101111"},{'9',"111101111001111"},
@@ -22,45 +22,59 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void Seg(Vector2 a, Vector2 b, Color k, float r, float dash = 0f) { float len = Vector2.Distance(a, b); int n = Mathf.Max(1, Mathf.CeilToInt(len * 2f)); for (int s = 0; s <= n; s++) { float t = s / (float)n; if (dash > 0f && Mathf.Repeat(t * len, dash * 2f) > dash) continue; var p = Vector2.Lerp(a, b, t); Disc(p.x, p.y, k, r); } }
         static void Arrow(Vector2 a, Vector2 b, Color k, float r, float head, float dash = 0f) { var d = (b - a).normalized; var n = new Vector2(d.y, -d.x); Seg(a, b, k, r, dash); Seg(b, b - d * head + n * head * 0.5f, k, r); Seg(b, b - d * head - n * head * 0.5f, k, r); }
 
-        sealed class Seed { public int Id; public TerrainGen G; public CrashLayout L, Old; public Vector2 C; public float[] Bare, Shaped, Tint; public bool[] Wet; public float Lo, Hi; public int SteepCrash, SteepLand; public float SteepMax; }
+        sealed class Seed { public int Id; public TerrainGen G; public CrashLayout L, Old; public Vector2 C, Site; public float[] Bare, Shaped, Tint; public bool[] Wet; public float Lo, Hi; public int SteepCrash, SteepLand; public float SteepMax; }
+        // the land of one panel, read at the sheet's scale. always: the panel is centred on the middle of the crash; else only when the site moved far.
+        static void Sample(Seed s, bool always)
+        {
+            s.C = s.Site;
+            if (s.L.WakePut != null) { var mid = s.L.FromFrame((s.L.OutA0 + s.L.OutA1) * 0.5f, (s.L.OutC0 + s.L.OutC1) * 0.5f); if (always) s.C = mid; else if (Vector2.Distance(mid, s.C) > 60f) { s.C = (s.C + mid) * 0.5f + (mid - s.C).normalized * 20f; Debug.Log($"CW layers: seed {s.Id}: the three-seed picture is centred {Vector2.Distance(s.C, s.Site):0} m off the start site so the whole site shows"); } }
+            int M = N + 2; s.Bare = new float[M * M]; s.Shaped = new float[M * M]; s.Tint = new float[M * M]; s.Wet = new bool[M * M]; s.Lo = float.MaxValue; s.Hi = float.MinValue;
+            for (int j = 0; j < M; j++) for (int i = 0; i < M; i++)
+            {
+                float x = s.C.x + (i - 1 - N / 2) * Px, z = s.C.y + (j - 1 - N / 2) * Px; int q = j * M + i;
+                float b = s.G.BareHeight(x, z); s.Bare[q] = b; s.Shaped[q] = s.G.Height(x, z); s.Tint[q] = s.G.Stamps.TintAt(x, z); s.Wet[q] = s.G.WaterLevel(x, z) > b + 0.05f; s.Lo = Mathf.Min(s.Lo, b); s.Hi = Mathf.Max(s.Hi, b);
+            }
+        }
         public static void Run()
         {
             int code = 0;
             try
             {
                 var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(CwScan.TerrainPath); var site = t.startSiteOn ? new Vector3(t.startSiteM.x, 0f, t.startSiteM.y) : Vector3.zero;
-                string winds = ""; for (int id = 1; id <= 12; id++) { var wg = new TerrainGen(id, t.shape); wg.Scale = TerrainOne.Scales[0]; winds += " seed " + id + ": " + CrashLayout.WindTowardDeg(wg, site).ToString("0") + ";"; }
-                Debug.Log("CW layers: the wind blows toward, by the layer 1 rule:" + winds);
-                var seeds = new List<Seed>();
-                foreach (int id in new[] { 1, 2, 3, 4, 5, 6 })
+                var seeds = new List<Seed>(); string winds = ""; int cw = 0, acw = 0, rcw = 0, racw = 0; var types = new int[3];
+                for (int id = 1; id <= 12; id++)
                 {
                     var sw = System.Diagnostics.Stopwatch.StartNew();
-                    var s = new Seed { Id = id, G = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }, C = new Vector2(site.x, site.z) }; s.G.Stamps = new LandStamps();
-                    float wind = CrashLayout.WindTowardDeg(s.G, site); s.Old = CrashLayout.Unmoved(s.G, site, wind); s.L = CrashLayout.Make(s.G, site, wind);
-                    if (!s.L.Ok)
-                    {
-                        code = 1; foreach (var n in s.L.Notes) Debug.Log($"CW layers: seed {id}: {n}");
-                        if (s.L.Notes.Exists(n => n.StartsWith("REFUSED")))
-                        {
-                            s.G.Stamps = new LandStamps(); float need = CrashLayout.NeededLimit(s.G, site, wind, 200f, out var found);
-                        Debug.Log($"CW layers: seed {id}: NOT PLACED at the {CrashLayout.SearchM:0} m limit; " + (need > 0f ? $"a limit of {need:0} m is needed (the map shows that place)" : "no place within 200 m either"));
-                        if (found != null) s.L = found.Finish(s.G);
-                        }
-                    }
-                    if (s.L.WakePut != null) { var mid = s.L.FromFrame((s.L.OutA0 + s.L.OutA1) * 0.5f, (s.L.OutC0 + s.L.OutC1) * 0.5f); if (Vector2.Distance(mid, s.C) > 60f) { s.C = (s.C + mid) * 0.5f + (mid - s.C).normalized * 20f; Debug.Log($"CW layers: seed {id}: the picture is centred {Vector2.Distance(s.C, new Vector2(site.x, site.z)):0} m off the start site so the whole site shows"); } }
-                    int M = N + 2; s.Bare = new float[M * M]; s.Shaped = new float[M * M]; s.Tint = new float[M * M]; s.Wet = new bool[M * M]; s.Lo = float.MaxValue; s.Hi = float.MinValue;
-                    for (int j = 0; j < M; j++) for (int i = 0; i < M; i++)
-                    {
-                        float x = s.C.x + (i - 1 - N / 2) * Px, z = s.C.y + (j - 1 - N / 2) * Px; int q = j * M + i;
-                        float b = s.G.BareHeight(x, z); s.Bare[q] = b; s.Shaped[q] = s.G.Height(x, z); s.Tint[q] = s.G.Stamps.TintAt(x, z); s.Wet[q] = s.G.WaterLevel(x, z) > b + 0.05f; s.Lo = Mathf.Min(s.Lo, b); s.Hi = Mathf.Max(s.Hi, b);
-                    }
-                    seeds.Add(s); var l = s.L;
+                    var s = new Seed { Id = id, G = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }, Site = new Vector2(site.x, site.z) }; s.G.Stamps = new LandStamps();
+                    float wind = CrashLayout.WindTowardDeg(s.G, site); winds += " seed " + id + ": " + wind.ToString("0") + ";"; s.Old = CrashLayout.Unmoved(s.G, site, wind); s.L = CrashLayout.Make(s.G, site, wind);
+                    seeds.Add(s); var l = s.L; types[l.Type]++; if (l.OffWindDeg > 0f) cw++; else acw++; if (l.RolledOffWindDeg > 0f) rcw++; else racw++;
+                    if (!l.Ok) { code = 1; Debug.Log($"CW layers: seed {id}: NOT PLACED within the {CrashLayout.SearchM:0} m limit"); }
                     Debug.Log("CW layers: ROLLED " + l.Rolled());
-                    Debug.Log($"CW layers: PLACED seed {id}: wind toward {l.WindToward:0}, slide heads {l.SlideDeg:0}; moved {l.ShiftUpM:0} m upwind and {l.ShiftRightM:0} m right ({Mathf.Sqrt(l.ShiftUpM * l.ShiftUpM + l.ShiftRightM * l.ShiftRightM):0} m), turned {l.OffWindDeg - l.RolledOffWindDeg:+0;-0;0} degrees off the seed's own angle; unevenness {l.RoughM:0.0} m (unmoved: {(s.Old.RoughM == float.MaxValue ? "not dry" : s.Old.RoughM.ToString("0.0") + " m")}); water comes within {l.ShapeToWaterM:0.0} m of the true shape (unmoved: {s.Old.ShapeToWaterM:0.0}); his place is {ToWater(s.G, l.Stand):0} m from water; {l.Puts.Count} pieces, {l.Stamps.Count} stamps; {(l.Ok ? "IN RANGE" : "NOT IN RANGE")}; {sw.Elapsed.TotalSeconds:0} s");
-                    foreach (var n in l.Notes) Debug.Log($"CW layers: seed {id} note: {n}");
+                    Debug.Log($"CW layers: PLACED seed {id:00}: wind toward {l.WindToward:0}, slide heads {l.SlideDeg:0}; moved {l.ShiftUpM:0} m upwind and {l.ShiftRightM:0} m right ({Mathf.Sqrt(l.ShiftUpM * l.ShiftUpM + l.ShiftRightM * l.ShiftRightM):0} m), turned {l.OffWindDeg - l.RolledOffWindDeg:+0;-0;0} degrees off the seed's own angle; unevenness {(l.RoughM == float.MaxValue ? "-" : l.RoughM.ToString("0.0"))} m (unmoved: {(s.Old.RoughM == float.MaxValue ? "not dry, not even or no room" : s.Old.RoughM.ToString("0.0") + " m")}); water comes within {l.ShapeToWaterM:0.0} m of the true shape; his place is {(l.WakePut != null ? l.Water.At(l.Stand) : 0f):0} m from water; {l.Puts.Count} pieces, {l.Stamps.Count} stamps; {(l.Ok ? "IN RANGE" : "NOT IN RANGE")}; {sw.Elapsed.TotalSeconds:0} s");
+                    foreach (var n in l.Notes) Debug.Log($"CW layers: seed {id:00} note: {n}");
                 }
+                Debug.Log("CW layers: the wind blows toward, by the layer 1 rule:" + winds);
+                Debug.Log($"CW layers: types on seeds 1 to 12: {types[0]} slide, {types[1]} broken in the air, {types[2]} tumbled. The slide against the wind: rolled {rcw} clockwise and {racw} anticlockwise; placed {cw} clockwise and {acw} anticlockwise");
+                // does every seed place as each type? (numbers only; the sheet shows the seed's own type)
+                {
+                    float o0 = CrashLayout.R.TypeSlideOdds, o1 = CrashLayout.R.TypeBrokenOdds, o2 = CrashLayout.R.TypeTumbledOdds; string[] names = { "slide", "broken in the air", "tumbled" };
+                    for (int ty = 0; ty < 3; ty++)
+                    {
+                        CrashLayout.R.TypeSlideOdds = ty == 0 ? 1f : 0f; CrashLayout.R.TypeBrokenOdds = ty == 1 ? 1f : 0f; CrashLayout.R.TypeTumbledOdds = ty == 2 ? 1f : 0f; string line = "";
+                        for (int id = 1; id <= 12; id++) { var g = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }; g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)); line += $" {id}: {(l.Ok ? $"{Mathf.Sqrt(l.ShiftUpM * l.ShiftUpM + l.ShiftRightM * l.ShiftRightM):0} m, {l.RoughM:0.0}" : "NOT PLACED")};"; if (!l.Ok) code = 1; }
+                        Debug.Log($"CW layers: every seed forced to {names[ty]} (seed: move, unevenness):{line}");
+                    }
+                    CrashLayout.R.TypeSlideOdds = o0; CrashLayout.R.TypeBrokenOdds = o1; CrashLayout.R.TypeTumbledOdds = o2;
+                }
+                // layers 2 and 3 together on twelve seeds: 1 px = 0.8 m, each panel centred on the middle of its crash; the border's colour is the type
+                Px = 0.8f; foreach (var s in seeds) Sample(s, true);
+                {
+                    var all = new Color[SheetW * SheetH * 4];
+                    for (int r = 0; r < 4; r++) { var row = Sheet(seeds.GetRange(r * 3, 3), 5); System.Array.Copy(row, 0, all, (3 - r) * row.Length, row.Length); }
+                    Save("layer23_seeds1to12.png", all, 4);
+                }
+                Px = 0.625f; foreach (var s in seeds.GetRange(0, 3)) Sample(s, false);
                 for (int layer = 1; layer <= 4; layer++) Save($"layer{layer}_seeds123.png", Sheet(seeds.GetRange(0, 3), layer), 1);
-                { var top = Sheet(seeds.GetRange(0, 3), 5); var low = Sheet(seeds.GetRange(3, 3), 5); var both = new Color[SheetW * SheetH * 2]; System.Array.Copy(low, 0, both, 0, low.Length); System.Array.Copy(top, 0, both, low.Length, top.Length); Save("layer23_seeds1to6.png", both, 2); }
                 foreach (var s in seeds.GetRange(0, 3)) Debug.Log($"CW layers: seed {s.Id}: faces over {SteepDeg:0} degrees after the stamps: {s.SteepCrash * Px * Px:0} m2 on ground the crash shaped (steepest {s.SteepMax:0} degrees), {s.SteepLand * Px * Px:0} m2 on untouched land");
                 Debug.Log("CW layers: RESULT: " + (code == 0 ? "PASS" : "FAIL"));
             }
@@ -107,23 +121,25 @@ namespace GE.Survival.CrashWatch.EditorTools
                     for (int j = 0; j < N; j++) for (int i = 0; i < N; i++)
                     {
                         var w = new Vector2(s.C.x + (i - N / 2) * Px, s.C.y + (j - N / 2) * Px);
-                        if (layer != 3 && moved && s.Old.WakePut != null) { var qo = s.Old.InFrame(w); if (qo.x > s.Old.OutA0 - 2f && qo.x < s.Old.OutA1 + 2f && qo.y > s.Old.OutC0 - 2f && qo.y < s.Old.OutC1 + 2f) { float d0 = s.Old.ShapeDist(w); if (d0 >= 0f && d0 < 0.65f) Set(ox + i, oy + j, new Color(0.5f, 0.5f, 0.5f)); } }
+                        if (layer != 3 && moved && s.Old.Puts.Count == 8) { var qo = s.Old.InFrame(w); if (qo.x > s.Old.OutA0 - 2f && qo.x < s.Old.OutA1 + 2f && qo.y > s.Old.OutC0 - 2f && qo.y < s.Old.OutC1 + 2f) { float d0 = s.Old.ShapeDist(w); if (d0 >= 0f && d0 < 0.65f) Set(ox + i, oy + j, new Color(0.5f, 0.5f, 0.5f)); } }
                         var q = l.InFrame(w); if (q.x < l.OutA0 - m - 2f || q.x > l.OutA1 + m + 2f || q.y < l.OutC0 - m - 2f || q.y > l.OutC1 + m + 2f) continue;
                         float d = l.ShapeDist(w);
                         if (d >= 0f && d < edge) Set(ox + i, oy + j, Color.white);
                         else if (layer != 3 && Mathf.Abs(d - m) < 0.45f && ((i + j) / 4) % 2 == 0) Set(ox + i, oy + j, Color.white);
                     }
-                    if (layer != 3 && moved && s.Old.WakePut != null) Arrow(P(s.Old.Stand), P(l.Stand), new Color(1f, 0.6f, 0.2f), 0.9f, 9f);
+                    if (layer != 3 && moved && s.Old.Puts.Count == 8) Arrow(P(s.Old.Stand), P(l.Stand), new Color(1f, 0.6f, 0.2f), 0.9f, 9f);
                 }
                 if (layer == 3 || layer == 5)
                 {
-                    var red = new Color(1f, 0.3f, 0.2f); float top = s.L.FarS + 34f; // the line it slid along, drawn down the slide to past the wake hull
+                    var red = new Color(1f, 0.3f, 0.2f); float top = s.L.Type == 0 ? s.L.FarS + 34f : s.L.LineLen + 6f; // the line it slid along, drawn down the slide to past the wake hull
                     for (float u = top; u > -8f; u -= 12f) Seg(P(s.L.PathAt(u, 0f)), P(s.L.PathAt(Mathf.Max(u - 6f, -8f), 0f)), red, 1.1f);
                     Arrow(P(s.L.PathAt(-8f, 0f)), P(s.L.PathAt(-13f, 0f)), red, 1.1f, 12f);
+                    if (s.L.Type != 0) foreach (var p in s.L.Puts) if (p.WalkIn && !p.Wake) Arrow(P(p.At - p.Fwd * (p.GougeM + 10f)), P(p.At - p.Fwd * 2f), red, 1.1f, 9f, 5f); // a fallen hull's own heading
                     foreach (var p in s.L.Puts) Piece(p, P, p.Wake ? new Color(1f, 0.87f, 0.15f) : p.WalkIn ? new Color(1f, 0.55f, 0.1f) : new Color(0.25f, 0.9f, 1f), p.WalkIn ? 1.3f : 0.6f);
                     var w = P(s.L.Stand); Disc(w.x, w.y, Color.black, 4f); Disc(w.x, w.y, new Color(1f, 0.87f, 0.15f), 2.6f);
                 }
                 if (layer == 4) foreach (var p in s.L.Puts) Piece(p, P, new Color(0.1f, 0.1f, 0.1f), 0.5f);
+                if (layer == 3 || layer == 5) { var tc = s.L.Type == 0 ? new Color(1f, 0.3f, 0.2f) : s.L.Type == 1 ? new Color(0.3f, 0.9f, 0.4f) : new Color(0.8f, 0.45f, 1f); for (int b = 0; b < 5; b++) for (int i = 0; i < N; i++) { Set(ox + i, oy + b, tc); Set(ox + i, oy + N - 1 - b, tc); Set(ox + b, oy + i, tc); Set(ox + N - 1 - b, oy + i, tc); } } // the type: red slide, green broken in the air, violet tumbled
                 col = keep; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { int q = (oy + j) * SheetW + ox + i; col[q] = draw[q]; }
                 // every panel: the wind (blue, points where it blows to), north (white, up), the scale, the seed
                 var wc = new Vector2(ox + 40, oy + N - 40); Disc(wc.x, wc.y, new Color(0f, 0f, 0f), 34f); var wd = CrashLayout.Dir(s.L.WindToward); Arrow(wc - wd * 24f, wc + wd * 24f, new Color(0.2f, 0.85f, 1f), 2f, 12f);
@@ -133,11 +149,6 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Text("SEED " + s.Id, ox, SheetH - 8, 4, Color.white);
             }
             return col;
-        }
-        static float ToWater(TerrainGen g, Vector2 p, float lookM = 200f)
-        {
-            float best = lookM; for (float z = -lookM; z <= lookM; z += 1f) for (float x = -lookM; x <= lookM; x += 1f) { float d = Mathf.Sqrt(x * x + z * z); if (d < best && g.WaterLevel(p.x + x, p.y + z) > g.BareHeight(p.x + x, p.y + z) + 0.05f) best = d; }
-            return best;
         }
         static void Piece(CrashLayout.Put p, System.Func<Vector2, Vector2> P, Color k, float r)
         {
