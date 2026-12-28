@@ -4,6 +4,7 @@ using GE.Survival.Craft;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Loop;
+using GE.Survival.Loop.GunPlay;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
