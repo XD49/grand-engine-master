@@ -197,6 +197,13 @@ namespace GE.Survival.Terrain
             BuildMs = sw.Elapsed.TotalMilliseconds;
         }
 
+        // LAND-12K-1: work that is each cell's own, shared out over the cores. No sum runs across cells here, so the land is the same on any number of cores
+        void Cells(Action<int> one)
+        {
+            int n = N;
+            System.Threading.Tasks.Parallel.For(0, n, z => { for (int i = z * n, e = i + n; i < e; i++) one(i); });
+        }
+
         // ---- helpers ----
         float Rnd(int seed, int salt) => Noise.Hash01(seed, salt, 7, 3);
         int pad; // EDGE-1: rows of cells added outside the 12 km square on each side. World places stay as they were
@@ -215,7 +222,7 @@ namespace GE.Survival.Terrain
             foreach (var g in S.giants)
             {
                 float ex = (float)(x - (float)(g.x * S.worldM)), ez = (float)(z - (float)(g.z * S.worldM));
-                float e = (float)((float)((float)(g.radiusM + S.roundGiantClearM) + (float)(w * S.roundWobbleM)) - Sqrtf((float)((float)(ex * ex) + (float)(ez * ez)))); if (S.form > 0) { Local(x, z); float hu = S.form == 1 ? (float)(1050f * S.formScale) : 0f, hr = S.form == 1 ? (float)(1750f * S.formScale) : S.form == 2 ? 1950f : S.form == 3 ? 1500f : 2150f, qu = Math.Max(0f, (float)(Math.Abs(fu) - hu)); e = (float)((float)((float)(hr + S.formClearM) + (float)((float)(w * S.roundWobbleM) * 0.5f)) - Sqrtf((float)((float)(qu * qu) + (float)(fw * fw)))); }
+                float e = (float)((float)((float)(g.radiusM + S.roundGiantClearM) + (float)(w * S.roundWobbleM)) - Sqrtf((float)((float)(ex * ex) + (float)(ez * ez)))); if (S.form > 0) { Local(x, z, out float fu, out float fw); float hu = S.form == 1 ? (float)(1050f * S.formScale) : 0f, hr = S.form == 1 ? (float)(1750f * S.formScale) : S.form == 2 ? 1950f : S.form == 3 ? 1500f : 2150f, qu = Math.Max(0f, (float)(Math.Abs(fu) - hu)); e = (float)((float)((float)(hr + S.formClearM) + (float)((float)(w * S.roundWobbleM) * 0.5f)) - Sqrtf((float)((float)(qu * qu) + (float)(fw * fw)))); }
                 if (e > v) v = e;
             }
             float b = (float)(Math.Min(Math.Min(x, (float)(S.worldM - x)), Math.Min(z, (float)(S.worldM - z))) - (float)((2 - pad) * Cell)); // always some flat before the grid ends
@@ -240,7 +247,7 @@ namespace GE.Survival.Terrain
             if (S.roundR > 0f)
             {
                 sea = new bool[n2]; inland = new float[n2];
-                for (int i = 0; i < n2; i++) { inland[i] = Inland(X(i), Z(i)); sea[i] = inland[i] <= 0f; }
+                Cells(i => { inland[i] = Inland(X(i), Z(i)); sea[i] = inland[i] <= 0f; });
             }
             pathD = null;
             if (S.roundR > 0f && S.trunk)
@@ -259,12 +266,12 @@ namespace GE.Survival.Terrain
                     px[q] = (float)((float)(c0 + x) + (float)(bend * Fbm(seed + 61, (float)(u * 7000f), 11f, 1f / 1500f, 3))); pz[q] = (float)((float)(c0 + z) + (float)(bend * Fbm(seed + 62, (float)(u * 7000f), 37f, 1f / 1500f, 3)));
                 }
                 gateX[0] = px[0]; gateZ[0] = pz[0]; gateX[1] = px[M]; gateZ[1] = pz[M]; pathD = new float[n2]; pathU = new float[n2];
-                for (int i = 0; i < n2; i++)
+                Cells(i =>
                 {
                     float x = X(i), z = Z(i), b = float.MaxValue; int bq = 0;
                     for (int q = 0; q <= M; q++) { float dx = (float)(x - px[q]), dz = (float)(z - pz[q]), d2 = (float)((float)(dx * dx) + (float)(dz * dz)); if (d2 < b) { b = d2; bq = q; } }
                     pathD[i] = Sqrtf(b); pathU[i] = (float)((float)Math.Min(bq, M - bq) / M); // how far along from the nearer gap, share
-                }
+                });
             }
             else gateX = null;
             // while the rivers cut, only the gaps are open; the rest of the outside is left out (off). The land sinks to the flat afterwards
@@ -287,10 +294,10 @@ namespace GE.Survival.Terrain
                 }
             }
             Outlet = oz * N + ox; kf = new float[n2]; jit = new float[n2 * 8]; float rj = S.routeJitter;
-            for (int i = 0; i < n2; i++) for (int d = 0; d < 8; d++) jit[i * 8 + d] = (float)(1f + (float)(rj * (float)((float)(2f * Noise.Hash01(seed, JitId(i), d, 77)) - 1f)));
+            Cells(i => { for (int d = 0; d < 8; d++) jit[i * 8 + d] = (float)(1f + (float)(rj * (float)((float)(2f * Noise.Hash01(seed, JitId(i), d, 77)) - 1f))); });
             float oxm = X(Outlet), ozm = Z(Outlet), W = S.worldM;
             float un = (float)(1f / S.upliftNoiseM), rk = (float)(1f / S.rockSizeM), st0 = (float)(1f / 120f);
-            for (int i = 0; i < n2; i++)
+            Cells(i =>
             {
                 float x = X(i), z = Z(i);
                 float edge = Math.Min(Math.Min(x, (float)(W - x)), Math.Min(z, (float)(W - z)));
@@ -310,13 +317,17 @@ namespace GE.Survival.Terrain
                 kf[i] = Clamp((float)(1f + (float)((float)(S.rockVar * 2.5f) * Fbm(seed + 41, x, z, rk, 3))), 0.3f, 2f); // rock: soft cuts fast, hard holds (bends, bars)
                 H[i] = (float)((float)(S.startTilt * dOut) + (float)(S.startNoiseM * (float)(Fbm(seed + 13, x, z, st0, 4) + 1f)));
                 if (sea != null && sea[i]) H[i] = 0f;
-            }
+            });
             var pr = Probe; if (pr != null) { pr("upl", upl); pr("kf", kf); pr("H0", H); pr("jit", jit); }
             if (S.form > 0 && S.giants.Count > 0) FormUplift(); else GiantUplift();
             H[Outlet] = 0f;
             var ew = System.Diagnostics.Stopwatch.StartNew();
             float K = (float)(S.uplift / (float)(S.slopeAt1km2 * 1000f)), stt = S.stepTime;
-            for (int st = 0; st < S.steps; st++)
+            int st0c = 0;
+#if UNITY_5_3_OR_NEWER
+            if (NetJobs.Can && pr == null && S.steps > 0) { NetJobs.Cut(N, Cell, Outlet, S.steps, stt, K, S.maxSlope, H, hf, Area, Recv, order, jit, sea, off, kf, upl, capOf, gTop); st0c = S.steps; }
+#endif
+            for (int st = st0c; st < S.steps; st++)
             {
                 Route();
                 // stream power, implicit, in flow order (receivers first): h = (h + U dt + F h_r) / (1 + F), F = K dt sqrt(A) / L
@@ -372,6 +383,9 @@ namespace GE.Survival.Terrain
         // the order lowest first (every receiver comes before its donors), the area summed down the flow
         void Route()
         {
+#if UNITY_5_3_OR_NEWER
+            if (NetJobs.Can && Probe == null) { NetJobs.Cut(N, Cell, Outlet, 0, 0f, 0f, 0f, H, hf, Area, Recv, order, jit, sea, off, null, null, null, null); return; }
+#endif
             int n2 = N * N; var done = new bool[n2]; var heap = new Heap(n2);
             hf[Outlet] = H[Outlet]; heap.Push(hf[Outlet], Outlet); done[Outlet] = true; int k = 0;
             if (sea != null) for (int i = 0; i < n2; i++) if (sea[i] && !done[i]) { hf[i] = H[i]; heap.Push(hf[i], i); done[i] = true; }
@@ -386,9 +400,9 @@ namespace GE.Survival.Terrain
                 }
             }
             if (off != null) for (int i = 0; i < n2; i++) if (off[i]) { hf[i] = H[i]; order[k++] = i; }
-            for (int i = 0; i < n2; i++)
+            Cells(i =>
             {
-                if (Out(i)) { Recv[i] = i; continue; }
+                if (Out(i)) { Recv[i] = i; return; }
                 int x = i % N, z = i / N, best = -1; float bs = 0f;
                 for (int d = 0; d < 8; d++)
                 {
@@ -398,15 +412,15 @@ namespace GE.Survival.Terrain
                     if (s > bs) { bs = s; best = j; }
                 }
                 Recv[i] = best;
-            }
+            });
             float a0 = (float)(Cell * Cell);
             for (int i = 0; i < n2; i++) Area[i] = a0;
             for (int q = n2 - 1; q > 0; q--) { int i = order[q]; if (Recv[i] == i) continue; Area[Recv[i]] = (float)(Area[Recv[i]] + Area[i]); }
         }
 
         // ---- LD-GIANT-2. u = along the massif, w = toward the middle of the land (toward the start), m from the first giant's spot. Heights in m over the lowest gap (the start lies about 20 up)
-        float fu, fw, fHalfU, fHalfW; float[] fFlat, fOut;
-        void Local(float x, float z)
+        float[] fFlat, fOut;
+        void Local(float x, float z, out float fu, out float fw)
         {
             var g = S.giants[0]; double a = Math.Atan2(g.z - 0.5, g.x - 0.5); float ca = (float)Math.Cos(a), sa = (float)Math.Sin(a), dx = (float)(x - (float)(g.x * S.worldM)), dz = (float)(z - (float)(g.z * S.worldM));
             fw = -((float)((float)(dx * ca) + (float)(dz * sa))); fu = (float)((float)(dx * sa) - (float)(dz * ca));
@@ -472,7 +486,7 @@ namespace GE.Survival.Terrain
         static readonly float[] Step3 = { -760, 960, 238, 96, -420, 1010, 236, 96 };
         float Form(float x, float z, out float hold)
         {
-            hold = 0f; Local(x, z); float f1 = 1f / 900f, f2 = 1f / 260f, big = (float)(2.2f * Fbm(bSeed + 91, x, z, f1, 3)), big2 = (float)(2.2f * Fbm(bSeed + 92, x, z, f1, 3)), sm1 = (float)(2.2f * Fbm(bSeed + 94, x, z, f2, 3)), sm2 = (float)(2.2f * Fbm(bSeed + 95, x, z, f2, 3)), roll = (float)(2.2f * Fbm(bSeed + 96, x, z, 1f / 420f, 3));
+            hold = 0f; Local(x, z, out float fu, out float fw); float f1 = 1f / 900f, f2 = 1f / 260f, big = (float)(2.2f * Fbm(bSeed + 91, x, z, f1, 3)), big2 = (float)(2.2f * Fbm(bSeed + 92, x, z, f1, 3)), sm1 = (float)(2.2f * Fbm(bSeed + 94, x, z, f2, 3)), sm2 = (float)(2.2f * Fbm(bSeed + 95, x, z, f2, 3)), roll = (float)(2.2f * Fbm(bSeed + 96, x, z, 1f / 420f, 3));
             // only the back and the far wings are stretched: the front, the crown and the way from the start stay as at 8 km
             float ks = S.formScale, au = Math.Abs(fu), u = ks == 1f || au < 600f ? fu : (float)(Math.Sign(fu) * ((float)(600f + (float)(((float)(au - 600f)) / ks)))), w = ks == 1f || fw > 0f ? fw : (float)(fw / ks), ru = fu, rw = fw;
             ks = ks == 1f ? 1f : (float)(1f + (float)(((float)(ks - 1f)) * Math.Max(Smooth(0f, 500f, -fw), Smooth(600f, 1100f, au))));
@@ -532,11 +546,11 @@ namespace GE.Survival.Terrain
         void FormUplift()
         {
             int n2 = N * N; var g = new float[n2]; var cap = new float[n2]; var top = new float[n2]; fFlat = new float[n2]; fOut = new float[n2]; float sm = (float)(S.maxSlope * Cell), gm = (float)(S.giantMaxSlope * Cell), cm = (float)(S.formCrownSlope * Cell), per = (float)(S.giantKeep / ((float)(S.steps * S.stepTime)));
-            for (int i = 0; i < n2; i++)
+            Cells(i =>
             {
-                float v = Form(X(i), Z(i), out float hold); if (sea != null && sea[i]) v = 0f; g[i] = v; fFlat[i] = hold; cap[i] = sm; top[i] = float.MaxValue; if (v <= 0f) continue;
+                float v = Form(X(i), Z(i), out float hold); if (sea != null && sea[i]) v = 0f; g[i] = v; fFlat[i] = hold; cap[i] = sm; top[i] = float.MaxValue; if (v <= 0f) return;
                 float on = Math.Max(Smooth(150f, 330f, v), Smooth(0.3f, 0.7f, hold)); fOut[i] = on; H[i] = Math.Max(H[i], v); upl[i] = (float)(upl[i] + ((float)(v * per))); cap[i] = (float)((float)((float)(sm + (float)(Smooth(0f, 30f, v) * ((float)(gm - sm)))) + (float)(Smooth(430f, 520f, v) * ((float)(cm - gm)))) + (float)((float)(Smooth(600f, 625f, v) * 1.5f) * cm)); kf[i] = (float)(kf[i] * ((float)(1f - (float)(S.giantHard * Smooth(330f, 520f, v))))); top[i] = (float)((float)(v + 4f) + (float)(((float)(1f - on)) * 100000f));
-            }
+            });
             capOf = cap; gH = g; gTop = top; gPeak = null;
         }
         // after the rivers and the ice: nothing on the form lies more than formCutM under it (3 m on a flat), nothing higher than it
@@ -873,7 +887,7 @@ namespace GE.Survival.Terrain
                 if (dSea != null && dSea[i] < inl) continue;
                 if (S.startAtX >= 0f) { float ax = (float)(xm - (float)(S.startAtX * S.worldM)), az = (float)(zm - (float)(S.startAtZ * S.worldM)); if (Sqrtf((float)((float)(ax * ax) + (float)(az * az))) > (float)(S.startAtR * startGrow)) continue; }
                 else if (S.giants != null && S.giants.Count > 0) { var g0 = S.giants[0]; float gx = (float)(xm - (float)(g0.x * S.worldM)), gz = (float)(zm - (float)(g0.z * S.worldM)), gd = Sqrtf((float)((float)(gx * gx) + (float)(gz * gz))); if (gd < S.startGiantMinM || gd > S.startGiantMaxM) continue; }
-                if (S.form == 1 && S.startFrontTan > 0f) { Local(xm, zm); if (fw <= 0f || Math.Abs(fu) > (float)(S.startFrontTan * fw)) continue; }
+                if (S.form == 1 && S.startFrontTan > 0f) { Local(xm, zm, out float fu, out float fw); if (fw <= 0f || Math.Abs(fu) > (float)(S.startFrontTan * fw)) continue; }
                 if (S.startCount && Water[i] <= 0f && dRiver[i] >= S.startRiverM && dLake[i] >= 25f) { cn[0]++; bool wa = pass == 0 ? dLake[i] <= S.startPondM : dRiver[i] <= S.startRiverBesideM, ju = dJunc[i] <= S.startJunctionM, se = S.startSeesM <= 0f || SeesCrown(x, z), hi_ = !(S.startAboveWaterM > 0f) || AboveWater(x, z, Math.Min(dLake[i], dRiver[i])); float l0 = 1e9f, h0_ = -1e9f; for (int dz = -fr; dz <= fr; dz += 2) for (int dx = -fr; dx <= fr; dx += 2) if (dx * dx + dz * dz <= fr * fr) { int j = (z + dz) * N + x + dx; if (Water[j] > 0f) continue; l0 = Math.Min(l0, H[j]); h0_ = Math.Max(h0_, H[j]); } bool fl_ = (float)(h0_ - l0) <= S.startFlatM; if (wa) cn[1]++; if (ju) cn[2]++; if (fl_) cn[3]++; if (se) cn[4]++; if (wa && ju && fl_ && hi_) cn[5]++; if (wa && ju && se && hi_) cn[6]++; if (wa && fl_ && se && hi_) cn[7]++; if (ju && fl_ && se && hi_) cn[8]++; }
                 if (Water[i] > 0f || (pass == 0 ? dLake[i] > S.startPondM : dRiver[i] > S.startRiverBesideM) || dLake[i] < 25f || dJunc[i] > S.startJunctionM || dRiver[i] < S.startRiverM) continue;
                 float lo = H[i], hi = H[i]; bool ok = true;
@@ -998,22 +1012,36 @@ namespace GE.Survival.Terrain
         }
 
         // min-heap on (height, index): ties by index, so the order is the same everywhere
+        // the height and the cell's number in one key: lowest height first, then the lowest number. That is a full order, so any heap gives the cells in the same order
         sealed class Heap
         {
-            readonly float[] k; readonly int[] v; public int Count;
-            public Heap(int cap) { k = new float[cap]; v = new int[cap]; }
-            bool Less(int a, int b) => k[a] < k[b] || (k[a] == k[b] && v[a] < v[b]);
-            void Swap(int a, int b) { float tk = k[a]; k[a] = k[b]; k[b] = tk; int tv = v[a]; v[a] = v[b]; v[b] = tv; }
+            readonly ulong[] a; public int Count;
+            public Heap(int cap) { a = new ulong[cap]; }
+            [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Explicit)] struct Bits { [System.Runtime.InteropServices.FieldOffset(0)] public float F; [System.Runtime.InteropServices.FieldOffset(0)] public uint U; }
+            static ulong Key(float h, int v)
+            {
+                Bits b = default; b.F = h == 0f ? 0f : h; // -0 and 0 are one height
+                uint u = (b.U & 0x80000000u) != 0 ? ~b.U : b.U | 0x80000000u;
+                return ((ulong)u << 32) | (uint)v;
+            }
             public void Push(float key, int val)
             {
-                int i = Count++; k[i] = key; v[i] = val;
-                while (i > 0) { int p = (i - 1) >> 1; if (!Less(i, p)) break; Swap(i, p); i = p; }
+                var q = a; ulong k = Key(key, val); int i = Count++;
+                while (i > 0) { int p = (i - 1) >> 2; ulong pk = q[p]; if (k >= pk) break; q[i] = pk; i = p; }
+                q[i] = k;
             }
             public int Pop()
             {
-                int top = v[0]; Count--; if (Count > 0) { k[0] = k[Count]; v[0] = v[Count]; int i = 0;
-                    while (true) { int l = 2 * i + 1, r = l + 1, m = i; if (l < Count && Less(l, m)) m = l; if (r < Count && Less(r, m)) m = r; if (m == i) break; Swap(i, m); i = m; } }
-                return top;
+                var q = a; int top = (int)(uint)q[0], n = --Count; if (n == 0) return top;
+                ulong k = q[n]; int i = 0;
+                while (true)
+                {
+                    int c = 4 * i + 1; if (c >= n) break;
+                    ulong m = q[c]; int mi = c, e = c + 4 < n ? c + 4 : n;
+                    for (int j = c + 1; j < e; j++) { ulong t = q[j]; if (t < m) { m = t; mi = j; } }
+                    if (m >= k) break; q[i] = m; i = mi;
+                }
+                q[i] = k; return top;
             }
         }
     }

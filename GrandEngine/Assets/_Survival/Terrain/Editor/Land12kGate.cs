@@ -76,6 +76,15 @@ namespace GE.Survival.Terrain.EditorTools
                     var w = want["seed " + s].ToList(); var f = Facts(t, s, out var note); int same = f.Where((x, i) => i < w.Count && w[i] == x).Count(); bool ok = f[1] != w[1] && !f.Contains(w.First(x => x.StartsWith("ground"))) && !f.Contains(w.First(x => x.StartsWith("far heights"))); if (!ok) bad++;
                     Say($"{(ok ? "PASS" : "FAIL")} ON seed {s}: another land ({same} facts alike); {f[0]}; {f[1]}; {f[9]}; {f[10]}; {note}");
                 }
+                // the compiled jobs against ValleyNet's own C#: one land (the C# is what runs outside Unity and off the main thread)
+                var sw = typeof(ValleyShape).Assembly.GetType("GE.Survival.Terrain.NetJobs")?.GetField("On");
+                if (sw == null) { Say("FAIL no NetJobs.On"); bad++; }
+                else for (int s = 1; s <= 3; s++) foreach (bool big in new[] { false, true })
+                {
+                    SetSwitch(t.shape, big); var clock = System.Diagnostics.Stopwatch.StartNew(); ulong jobs = Land(t, s).Valley.Net.Fingerprint(); double tj = clock.Elapsed.TotalSeconds;
+                    sw.SetValue(null, false); ulong own2; double tc; try { clock.Restart(); own2 = Land(t, s).Valley.Net.Fingerprint(); tc = clock.Elapsed.TotalSeconds; } finally { sw.SetValue(null, true); }
+                    bool ok = jobs == own2; if (!ok) bad++; Say($"{(ok ? "PASS" : "FAIL")} {(big ? "ON" : "OFF")} seed {s}: compiled jobs {jobs} in {tj:F1} s, plain C# {own2} in {tc:F1} s");
+                }
             }
             catch (System.Exception e) { Say("FAIL exception " + e); bad++; }
             Say(bad == 0 ? "GATE PASS" : $"GATE FAIL, {bad} red"); File.WriteAllLines(Arg("-landOut"), o); EditorApplication.Exit(bad == 0 ? 0 : 1);
