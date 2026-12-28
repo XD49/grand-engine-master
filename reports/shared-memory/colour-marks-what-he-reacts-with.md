@@ -15,3 +15,5 @@ metadata:
 **Why:** the game read as all grey with only fire as colour. This AMENDS [[washed-out-look]] (9 Dec: all grey, models sit in the scene): things still sit in the scene, but reactive things now carry worn colour.
 
 **How to apply:** when ordering or judging art, check that colour is worn paint/cloth/glow that belongs to the object, never a tint; no written words ([[story-holy-foundry]]); halo ring only on machines. Loot colour ties to [[raid-fog-brute-drops]] (drops show colour + name). First step: ART-COLOUR-1, three directions on one sheet, he picks one.
+
+**28 Dec, same talk (director):** "I think in nature if there are important loot then it is exception too" -> an important natural thing he gathers (ore vein, berries, a special plant) counts as loot and carries colour; ordinary nature stays muted. Colour must be the thing's own (mineral, fruit), not a glow laid on it (Lead's reading).
