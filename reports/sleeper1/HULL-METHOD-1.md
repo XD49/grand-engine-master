@@ -118,3 +118,88 @@ Cost, rough:
 About 7 days. It changes the first night's layout, so the locked night has to be judged again.
 
 **What I would do instead, now:** keep the old model as it is until Art's pieces are in. Ship the five gap mends on it (2 are done): soot solid, low solids as floor, machines out of walls, machine feet on plates, drawn bank on its solid. Build the piece rule and the seed layout on Art's new pieces, at 1.3, where it is not thrown away.
+
+## Layout rule for a seed-made crash (proposal, no code yet)
+
+For the director. Taken from the layout he has played and locked (seed 1, batch start, 28 Dec). A new seed must give a similar night.
+
+**Frank first.** Today there is only ONE layout, so every "min to max" below is the spread inside that one layout. It is not a tested range. Numbers I did not measure are marked.
+
+| What | Today (seed 1) | Rule for a new seed |
+|---|---|---|
+| Fires burning at the start | 9: the hull fire and 8 site fires | 8 to 10 |
+| Long-burning fires | All 9. Hull fire 9 game hours untended. Site fires end 6 to 11 hours after the start, spread evenly (02:00 to 07:00) | Same hours; which fire gets which by the seed (as today) |
+| Where he wakes | Inside the nose hull, 1.3 m from the hull fire, shelter 0.93 | Inside one walk-in hull, 1.2 to 1.5 m from its fire, shelter 0.9 or more |
+| Heat where he wakes | Feels-like +5 to +15 through a fed night | Must stay above 0 at his place while the hull fire flames |
+| Nearest site fire to his place | 4 m (F7), next 14 m (F6) | One at 4 to 6 m, one at 12 to 16 m |
+| Middle ring of fires | 44, 48, 60, 64, 66 m from his place | 3 to 5 fires at 40 to 70 m |
+| Far fire | 127 m (F8), 63 m from any other fire | 0 or 1 fire at 100 to 130 m |
+| Fire to its nearest other fire | 5 to 41 m (the far one 63 m) | 5 to 45 m; never under 4 m (the pile rule already keeps 4 m) |
+| The cold walk between fires | About -19 feels-like (locked as a feeling) | No rule on the number. The distances above make the walk; the cold itself is not touched |
+| Wood pile | 5.5 m from his place, 6.5 m from the hull fire | 5 to 7 m, outside the hull, 4 m clear of any other fire |
+| Axe | 1.4 m from his place | Within 2 m, inside the wake hull |
+| Bench | Not measured in this run | At the wake hull. I owe the number |
+| Trees for wood | 12 dead trees 8 to 40 m from his place; 3 within 15 m; nearest 12 m | Same sheet rows (zone.start.trees_*); no change |
+| Lying sticks and logs | 8, at 4 to 15 m | Same sheet rows (zone.start.lying_*); no change |
+| Places to search | 8 within 40 m (24 to 37 m), each beside a wreck part, under open sky | 6 to 10 within 40 m, none nearer than 20 m, each beside a piece |
+| Walk-in hulls | 3 (mid 15.7 m, nose 11.1 m, tail 11.4 m long) | 3 (Art's three pieces at 1.3) |
+| Patrol route | 4 points, 30 to 40 m from his place | Same sheet rows (patrol.route_*); each point on open ground |
+| Where machines appear | 61 to 80 m from him, out of his sight (sheet: 60 to 120 m) | Same rule; no change |
+| Open ground for machines | Not measured as a number. Today 1411 of 4458 machine samples were in a cell closed on their map | Rule to add: every fire and his hull door reachable on their map by a lane 2 m wide or more. I owe today's lane widths |
+
+**What "similar" would mean in the start check** (one log line per seed, refused if out of range): fire count; the two near fires; the middle ring; his place's shelter and heat; pile, axe and bench in reach; trees and search places in range; every fire reachable on the machines' map.
+
+**What will differ even inside these ranges.** The direction of each fire from the hull changes with the seed. So the wind side of the walk changes, and a walk that was downwind today can be upwind on another seed. If he wants the same wind side, that is one more rule (fires placed relative to the night wind).
+
+**Not decided here.** Whether the far fire stays. Whether the wake hull is always the nose piece. Both change what he sees first.
+
+## The stick that did not drop when the snow under it was dug (28 Dec, found)
+
+**Cause, proven in two batch nights (seed 1).** It is a side effect of my own floor patch, not of free wood.
+
+- The wood's floor is "the snow, or the wreck floor read if that is higher". The wreck floor read is the 10 cm grid I added for this order (hull plates, low debris, soot sheets, bank tops).
+- The rest rule holds a piece back as "buried by snow" if any of its 7 points is more than 1 cm under that floor. A held piece is never woken, whatever happens under it.
+- At the edge of a wreck floor (a soot sheet's rim, a bank's foot) a stick lies on the snow with one point 1.4 to 1.5 cm under the floor read. The rule calls it buried. The snow is dug away; it stays in the air.
+
+**The proof.** Ten pieces on snow, 25 cm dug from under them:
+
+| Piece | Wreck floor read along it | Lowest point against that floor | Dropped |
+|---|---|---|---|
+| 5 pieces (2 logs, 3 sticks) and 2 twigs | none | n/a | 24.7 to 25.1 cm |
+| stick | up to 5.6 cm over the snow | 1.5 cm under it | 0.0 cm, hangs 26.7 cm up |
+| stick | up to 8.0 cm over the snow | 1.4 cm under it | 0.0 cm, hangs 27.6 cm up |
+| branch | 28.4 cm over the snow | rests on it | 0.0 cm (right: it lies on a wreck part) |
+| log | 14 cm under the snow | n/a | 17.9 cm, then lies on that part (right) |
+
+The rule's own count in that run: "held back as buried by snow: 2". Those are the two sticks.
+
+**Not mended.** The mend is in the rest rule and the wood bodies (`Core/RestRule.cs` line 118 and `FireScene/WoodBodies.cs` Buried), which are not my files and Coder 2 is working there. Proposal: "buried" is tested against the SNOW only, never against a wreck floor. That is 3 lines in the rule, 1 in the bodies, 1 in the floor hook. It changes nothing about how a free stick lands or rolls. It needs the Lead's word on who edits those files.
+
+**What this means in play today.** A stick lying across the rim of a soot lane or the foot of a bank may stay in the air when the snow beside it is dug or melts. Before this order the same sticks lay UNDER the black lane (212 of 636). So it is a smaller fault that replaced a bigger one, and it is still a fault.
+
+## What is still a patch (28 Dec)
+
+All of these go when the piece rule stands (piece = drawn model + its COL_ solid + a scale number):
+
+1. **The wreck floor read** (10 cm grid, made once at the start from the solids and the drawn bank tops). It is a second reading of the shapes. It causes the buried-stick fault above.
+2. **The soot solid**, 1 cm over the drawn sheet, so wood rests on the black lane.
+3. **The drawn bank top as floor.** The bank's solid is lower than its drawn snow; the floor read papers over the gap.
+4. **The machine body rule** (a per-step test: slide along the wall or hold the step). The machines' map still does not know the walls' true shape.
+5. **The plugs and fills** (snow boxes in gaps, the pocket fill, the nose gap, the floor fill).
+6. **The soot press and "wood onto the seen top"** at the start.
+7. **The `solidFloors` switch.** Still there; it goes with the old model.
+
+## Counts after the three grants (seed 1, hull night, patrol cap 9)
+
+| Night | Machine samples | Crossed an upright wreck face | Body inside a wreck solid | Feet in a plate |
+|---|---|---|---|---|
+| 1 | 4458 | 0 | 0 | 0 |
+| 2 | 5682 | 0 | 0 | 114 (at most 20 cm) |
+| 3 | 5673 | 0 | 5 (one spot in HULL_Nose, 15 cm) | 0 |
+| 4 | 5682 | 0 | 0 | 5 (a low wing piece the floor read left out; wings and engines are now in it, start check only) |
+
+Before the grants: 303 to 745 inside a solid, 1494 to 2176 feet in a plate. So it is far lower, and it is not 0 on every night.
+
+Wood under a drawn face in the 636-piece drop: 4 to 5 (2 under drawn bank snow, 2 under the leaning skin of HULL_Nose, 0 to 1 in DEB_Crate_27). Start wood: 4 of 83 under drawn bank snow (11 to 15 cm).
+
+The two HULL_Nose pieces lie on open ground with the hull's leaning skin 13 to 14 cm over them. Wood uses continuous collision, and no piece was found inside the hull's closed volume. I read them as sticks that slid under an overhang, which is how a real stick lies. Not proven by eye; no window run was made.
