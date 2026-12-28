@@ -57,17 +57,18 @@ put_back() {
   while IFS= read -r f; do [ -z "$f" ] && continue; printf '%s\n' "$BEFORE" | grep -qxF "$f" && continue; git -C "$ROOT" checkout -q -- "$f" 2>/dev/null && changed="$changed $f"; done <<< "$(git -C "$ROOT" status --porcelain --untracked-files=no | cut -c4-)"
   [ -n "$changed" ] && echo "      (put back what the step wrote:$(echo "$changed" | wc -w | tr -d ' ') files)" >> "$OUT"
 }
-RED=0; T_ALL=$SECONDS
+RED=0; NOCODE=""; T_ALL=$SECONDS
 while IFS='|' read -r NAME TMO ARGS PASS; do
   [ -z "$NAME" ] && continue
   LOG="$LOGDIR/$NAME.log"; rm -f "$LOG"; T0=$SECONDS
+  if [ -n "$NOCODE" ]; then say "RED   $NAME (0 s): not run, $NOCODE"; RED=1; continue; fi
   # shellcheck disable=SC2086
   ( timeout -k 30 "$TMO" "$U" -batchmode -nographics -projectPath "$PROJ" -logFile "$LOG" $ARGS > /dev/null 2>&1 ) 2>/dev/null; CODE=$?
   DT=$((SECONDS - T0)); WHY=""
   if [ "$CODE" = 124 ] || [ "$CODE" = 137 ]; then WHY="timed out after ${TMO} s"
   elif [ "$CODE" = 139 ] || grep -q "Received signal SIGSEGV\|Crash!!!" "$LOG" 2>/dev/null; then WHY="Unity crashed$(grep -q 'Camera:Render' "$LOG" && echo ' in Camera.Render (this check needs graphics: it is not a -nographics check)')"
   elif [ ! -s "$LOG" ]; then WHY="no log (Unity did not start?)"
-  elif grep -q "error CS[0-9]" "$LOG"; then WHY="compile error: $(grep -m1 -o 'Assets[^ ]*error CS[0-9]*: .*' "$LOG" | cut -c1-200)"
+  elif grep -q "error CS[0-9]" "$LOG"; then WHY="compile error: $(grep -m1 'error CS[0-9]' "$LOG" | sed 's/^.*Assets[\\/]//' | cut -c1-220)"
   elif grep -q "Scripts have compiler errors" "$LOG"; then WHY="Scripts have compiler errors"
   elif grep -q "another Unity instance is running\|It looks like another Unity instance" "$LOG"; then WHY="another Unity has this project open"
   elif grep -q "^SHEET REFUSED" "$LOG"; then WHY="$(grep -m1 '^SHEET REFUSED' "$LOG" | cut -c1-200)"
@@ -75,7 +76,7 @@ while IFS='|' read -r NAME TMO ARGS PASS; do
   elif [ "$CODE" != 0 ]; then WHY="exit code $CODE$(grep -m1 -E '^(RESULT|.*FAILED)' "$LOG" | cut -c1-160 | sed 's/^/: /')"
   elif [ -n "$PASS" ] && ! grep -qF "$PASS" "$LOG"; then WHY="its pass line is missing ($PASS)"
   fi
-  if [ -z "$WHY" ]; then say "GREEN $NAME (${DT} s)"; else say "RED   $NAME (${DT} s): $WHY"; RED=1; fi
+  if [ -z "$WHY" ]; then say "GREEN $NAME (${DT} s)"; else say "RED   $NAME (${DT} s): $WHY"; RED=1; [ "$NAME" = compile ] && NOCODE="the compile step is red"; fi
   put_back
 done <<< "$STEPS"
 say "all steps: $((SECONDS - T_ALL)) s; logs in reports/gate/logs/$COMMIT/"
