@@ -137,7 +137,7 @@ namespace GE.Survival.Camp
             for (int b = 0; b < nb; b++)
             {
                 float a = b * 2f * Mathf.PI / nb; var d = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var o = T.StartSite; var prev = o; float r = 0f; // PULL-1: round the start site
-                for (float m = 2f; m <= settings.landLookM; m += 2f) { var p = o + d * m; if (Wet(p.x, p.z) || Steep(prev, p)) break; r = m; prev = p; }
+                for (float m = 2f; m <= settings.landLookM; m += 2f) { var p = o + d * m; float hp = T.Gen.BareHeight(p.x, p.z); if (T.Gen.WaterLevel(p.x, p.z) > hp + 0.05f || Mathf.Atan2(Mathf.Abs(hp - T.Gen.BareHeight(prev.x, prev.z)), 2f) * Mathf.Rad2Deg > settings.landSteepDeg) break; r = m; prev = p; } // CRASH-REBUILD-1: the wind reads the BARE land, so a landmark cut into the land never turns it
                 reach[b] = r;
             }
             int best = 0; float bs = -1f;

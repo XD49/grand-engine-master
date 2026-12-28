@@ -69,6 +69,7 @@ namespace GE.Survival.Terrain
         [Tooltip("FAR-1: by day the haze is total at farRadius x this (the far land's edge never shows; under 1 for a walker away from the start)")] [Range(0.5f, 1f)] public float farFogShut = 0.85f;
         [Tooltip("TERRAIN-1b: the ground is a window that follows the player (any distance; changes kept when you leave and come back). Off = the one patch above")] public bool streamWindow;
         [Tooltip("TERRAIN-1b: the window is this many chunks a side (16 x 32 m = 512 m)")] public int windowChunks = 16;
+        [Tooltip("LAND-KEEP-1: a restart (Alt+R, a death) with the same seed and shape keeps the land's seed-made part (valley map, base ground, water sheets, far land); snow, digging, trails, trees, fires and all else are fresh. Off: the land is made again each time, as before")] public bool keepLandOnRestart = false; // OFF in the trunk (Lead 12-29) until one real window restart test on the home desktop
 
         public TerrainShape shape = new TerrainShape();
     }
