@@ -2,17 +2,17 @@
 read-out, open water on the patrol's map: 3095 of 16384 cells, 484 deeper than a machine's belly (63 cm; those close with enemy.water_closes on); the deepest 0.68 m
 straight lines over water deeper than a belly that a machine can walk today: 290
 the place: from (3.2, -119.9) to (28.2, -94.9), 35 m apart, 14 cells of deep water between; the gate's own rig, one speed 2.18 m/s; every other new switch off
-  enemy.water_closes OFF: got there in 18.7 s, 5.0 m off the straight line at most, the deepest water it stood in 0.68 m, 974 frames in a map square whose middle is deeper than its belly (0.63 m)
+  enemy.water_closes OFF: got there in 18.7 s, 5.0 m off the straight line at most, the deepest water it stood in 0.68 m, 1065 frames in a map square whose middle is deeper than its belly (0.63 m)
   enemy.water_closes ON: got there in 17.2 s, 2.9 m off the straight line at most, the deepest water it stood in 0.64 m, 0 frames in a map square whose middle is deeper than its belly (0.63 m)
 ok     switch OFF: it goes through the deep water, as today
 ok     switch ON, alone: it goes round and arrives, never in a square whose middle is deeper than its belly
 ok       planted fault: the switch left off fails that same question
 ok     the line's deepest water (0.68 m) is over the charger's own depth (0.60 m, the row enemy.charger_wade_m)
-  charger, switch OFF, walking to the far side: got there in 39.6 s, deepest under its middle 0.68 m, 6639 frames deeper than its depth; it changed its turning side 0 times, turned 0 deg in all
+  charger, switch OFF, walking to the far side: got there in 39.6 s, deepest under its middle 0.68 m, 6744 frames deeper than its depth; it changed its turning side 0 times, turned 0 deg in all
   charger, switch OFF, a charge at the water from 9 m off (FORCED): Recover, ran 34.0 m, deepest under its middle 0.68 m, stops at an edge 0, came to rest in 0.66 m
   charger, switch OFF, a wall piece 6 m ahead on dry ground (made up): smashed 1, crashed into a wall
   charger, switch ON, walking to the far side: got there in 46.5 s, deepest under its middle 0.60 m, 0 frames deeper than its depth; it changed its turning side 5 times, turned 712 deg in all
-  charger, switch ON, a charge at the water from 9 m off (FORCED): Recover, ran 7.7 m, deepest under its middle 0.00 m, stops at an edge 1, came to rest in 0.00 m
+  charger, switch ON, a charge at the water from 9 m off (FORCED): Recover, ran 7.8 m, deepest under its middle 0.00 m, stops at an edge 1, came to rest in 0.00 m
   charger, switch ON, a wall piece 6 m ahead on dry ground (made up): smashed 1, crashed into a wall
 ok     charger, switch OFF: it walks and charges into the deep water, as today
 ok     charger, switch ON: walking or charging, its middle never stands in water deeper than its own depth; the charge stops at the edge
@@ -20,7 +20,7 @@ ok       planted fault: the switch left off fails that same question
 ok     charger, switch ON, to the far side: no shaking (5 changes of turning side in 46 s; on its way round, at most one in 5 s)
 FORCED: he is set down in the deep at (7.8, -115.3) and stands still; the charger, made at (3.2, -119.9), is told to hunt him
   charger, switch OFF, he stands still in the deep: it came at him after 2.4 s; changes of turning side 0, frames too deep 0; looks for a way 0, the dearest 0.00 ms
-  charger, switch ON, he stands still in the deep: after 45 s it stands 3.9 m from him, 0 deg off facing him, still for the last 43.9 s; changes of turning side 0, frames too deep 0; looks for a way 5, the dearest 2.03 ms
+  charger, switch ON, he stands still in the deep: after 45 s it stands 4.0 m from him, 0 deg off facing him, still for the last 43.9 s; changes of turning side 0, frames too deep 0; looks for a way 5, the dearest 4.72 ms
 ok     charger, switch ON: barred from him it stands at the edge and waits (0 changes of turning side; at most 2)
 ok       planted fault: the switch left off fails that same question
 ok     charger, switch ON: he comes round to its side (12 m from it) and it charges again, after 2.4 s

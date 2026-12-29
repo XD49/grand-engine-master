@@ -1,14 +1,25 @@
 === ENEMY-GROUND-1 gate, batch True
 the lane: from (-4.1, -149.0) along (1.00, 0.00), 30 m; its own loose snow 20 cm; FORCED: 2635 snow points set to 60 cm of loose snow
-  along the line, every metre, loose cm (its nearest snow point): before 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 39(36) 5(0) 0(0) 64(74) 147(158) 101(92) 62(57) 62(63) 60(60)
-  one charge, enemy.packs_snow OFF: ran 34.0 m, 0 snow points pressed; loose snow along its line 58.0 cm before, 58.0 cm after (deepest 147.0); a frame 4.9 ms on average, 12.8 at most (574 frames, no window)
-  one charge, enemy.packs_snow ON: ran 34.0 m, 267 snow points pressed; loose snow along its line 58.0 cm before, 5.8 cm after (deepest 20.1); a frame 7.3 ms on average, 19.5 at most (386 frames, no window)
-  along the line: after 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 4(4) 0(0) 0(0) 0(0) 20(23) 11(9) 5(4) 7(8) 6(6)
-ok     enemy.packs_snow ON: one charge leaves a lane (58 cm loose to 5.8 cm; the surface 32 cm lower at its middle)
+  along the line, every metre, loose cm (its nearest snow point): before 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 60(60) 41(36) 7(0) 0(0) 59(74) 142(158) 105(92) 64(57) 62(63) 61(60)
+  the snow before any charge, by the game's own F5 save: saved (debug, world): 773 KB, 15 pages
+  one charge, enemy.packs_snow OFF: ran 34.0 m, 0 snow points pressed; loose snow along its line 60.0 cm before, 60.0 cm after (deepest 60.0); a frame 4.9 ms on average, 13.8 at most (578 frames, no window)
+  one charge, enemy.packs_snow ON: ran 34.1 m, 256 snow points pressed; loose snow along its line 60.0 cm before, 6.0 cm after (deepest 6.0); a frame 5.4 ms on average, 25.7 at most (527 frames, no window)
+  along the line: after 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 6(6) 4(4) 1(0) 0(0) 0(0) 19(23) 12(9) 5(4) 7(8) 6(6)
+ok     enemy.packs_snow ON: one charge leaves a lane (60 cm loose to 6.0 cm; the surface 32 cm lower at its middle)
 ok       planted fault: the switch left off fails that same question, and the snow is as it was
-ok     he walks the lane faster: by his own snow rule 2.01 m/s on it, 0.82 beside it (his walk 2.18; computed, not walked)
-read-out, wide: loose snow across the lane at its middle: -2.0 m 60 cm; -1.5 m 60 cm; -1.0 m 10 cm; -0.5 m 6 cm; 0.0 m 6 cm; 0.5 m 6 cm; 1.0 m 56 cm; 1.5 m 60 cm; 2.0 m 60 cm;; the drawn cut 38 cm deep at its middle, 0 cm 3 m beside it
-read-out, the pressing itself: 0.52 ms a frame on average, 3.55 at most
-ok     with enemy.trail_reread on too, a swarm machine sent 3 m beside the lane goes over to it: 12 m in 19.71 s before it, 16.12 s with it (2.0 m off its line; 6.0 before)
+ok     he walks the lane faster: by his own snow rule 2.00 m/s on it, 0.66 beside it (his walk 2.18; computed, not walked)
+read-out, wide: loose snow across the lane at its middle: -2.0 m 60 cm; -1.5 m 60 cm; -1.0 m 58 cm; -0.5 m 6 cm; 0.0 m 6 cm; 0.5 m 8 cm; 1.0 m 50 cm; 1.5 m 60 cm; 2.0 m 60 cm;; the drawn cut 38 cm deep at its middle, 0 cm 3 m beside it
+read-out, the pressing itself: 0.14 ms a frame on average, 6.91 at most
+ok     with enemy.trail_reread on too, a swarm machine sent 3 m beside the lane goes over to it: 12 m in 19.10 s before it, 7.03 s with it (2.0 m off its line; 6.0 before)
+save and load: saved (debug, world): 913 KB, 15 pages; loaded (debug save)
+ok       planted fault: with 60 cm put back on the lane it is not the same (up to 60.0 cm apart)
+ok     the lane is there after F5 and F9: loose snow within 0.0 mm along 30 m, its surface within 0.0 mm, the drawn cut 38 cm and 38 cm
+  cost, enemy.packs_snow OFF: a frame 4.82 ms on average, 11.1 at most (587 frames, 34.0 m, 2.8 s). The whole charge, ms: pressing 0, prints pressed 0, prints drawn 6 (52 tiles), ground drawn 55 (40 chunks), colliders 35 (23); most in one frame: pressing 0.0, drawing 5.2. More than OFF: 0.00 ms a metre, 0.00 ms a frame at 60 frames a second
+  cost, a press step of 0.0 m: a frame 7.15 ms on average, 18.8 at most (395 frames, 34.1 m, 2.8 s). The whole charge, ms: pressing 2, prints pressed 202, prints drawn 229 (3611 tiles), ground drawn 343 (270 chunks), colliders 50 (53); most in one frame: pressing 3.9, drawing 6.8. More than OFF: 21.40 ms a metre, 4.28 ms a frame at 60 frames a second
+  cost, a press step of 0.4 m: a frame 5.92 ms on average, 16.3 at most (478 frames, 34.1 m, 2.8 s). The whole charge, ms: pressing 1, prints pressed 88, prints drawn 109 (1609 tiles), ground drawn 174 (132 chunks), colliders 50 (41); most in one frame: pressing 4.1, drawing 7.3. More than OFF: 9.51 ms a metre, 1.90 ms a frame at 60 frames a second
+  cost, a press step of 1.0 m: a frame 5.30 ms on average, 19.0 at most (533 frames, 34.0 m, 2.8 s). The whole charge, ms: pressing 1, prints pressed 65, prints drawn 65 (851 tiles), ground drawn 140 (88 chunks), colliders 40 (44); most in one frame: pressing 5.0, drawing 6.1. More than OFF: 6.28 ms a metre, 1.26 ms a frame at 60 frames a second
+  cost, a press step of 1.5 m: a frame 5.59 ms on average, 18.0 at most (506 frames, 34.0 m, 2.8 s). The whole charge, ms: pressing 1, prints pressed 73, prints drawn 52 (635 tiles), ground drawn 96 (61 chunks), colliders 37 (33); most in one frame: pressing 6.2, drawing 7.4. More than OFF: 4.74 ms a metre, 0.95 ms a frame at 60 frames a second
+  cost, a press step of 1.5 m: a frame 5.21 ms on average, 19.1 at most (544 frames, 34.1 m, 2.8 s). The whole charge, ms: pressing 1, prints pressed 68, prints drawn 53 (658 tiles), ground drawn 95 (61 chunks), colliders 30 (29); most in one frame: pressing 6.4, drawing 7.4. More than OFF: 4.42 ms a metre, 0.88 ms a frame at 60 frames a second
+ok     the lane costs under 1 ms a frame at 60 frames a second (0.88; pressed every frame, as before, 4.28)
 ok     no SHEET REFUSED line in the run (0)
 RESULT ENEMY-GROUND-1 gate: PASSED

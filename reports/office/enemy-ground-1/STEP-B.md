@@ -91,14 +91,15 @@ One charge through 60 cm of loose snow (seed 1, `gate_lane_seed1.txt`; the snow 
 | Loose snow on its line, the first 22 m | 60 cm | 6 cm |
 | The surface at the lane's middle | as it was | 32 cm lower; the drawn cut is 38 cm |
 | His speed by his own snow rule (computed, not walked) | 0.82 m/s beside it | 2.01 m/s on it |
-| A swarm machine sent 3 m beside it, `enemy.trail_reread` on, 12 m | 19.7 s | 16.1 s, it goes over to the lane |
-| A frame during the charge, average (three runs) | 4.8 to 5.0 ms | 7.3 to 7.6 ms |
-| The worst frame | 12.8 to 14.5 ms | 16.0 to 20.3 ms |
+| A swarm machine sent 3 m beside it, `enemy.trail_reread` on, 12 m | 19.1 s | 7.0 s, it goes over to the lane |
+| A frame during the charge, average (two charges with it on) | 4.8 ms | 5.2 and 5.6 ms |
+| The worst frame | 11.1 ms | 18.0 and 19.1 ms |
 
 - **The lane is about 2 m wide**, the width of its body.
-- **What it costs:** the pressing is 0.5 to 0.6 ms a frame (4.9 at most). The rest, about 2 ms, is most likely the snow being drawn again; not measured apart. No window, so the picture's own cost is not in it.
+- **What it costs:** 0.88 and 0.95 ms a frame more at 60 frames a second, in two charges (4.28 before 29 Dec, evening, when it pressed every frame). It now presses once 1.5 m lies behind it (`packEveryM` in its settings; 0 = every frame) and the rest when it stops, and draws fewer, wider-spaced discs. Most of the cost was the ground and the prints being drawn again each frame. One press takes about 6 ms in its own frame, so that frame is longer. No window, so the picture's own cost is not in it.
+- **The gate measures the first 18 m of the lane.** Past about 22 m the snow it sets by code did not hold evenly (0 to 158 cm before any charge); why was not looked for.
 - **Past 22 m** the gate's 60 cm did not hold: 0 to 158 cm lay there by the time of the charge. Why was not looked into. The gate's own average (58 to 5.8 cm) includes that stretch.
-- **Saved:** the lane is in the ground pages, loose and packed snow point by point, as his own trail is. The loop scene writes them with F5 (`One/OneRig.cs`, debug keys on). Read in the code; a save and a load with a lane were not tried.
+- **Saved:** after F5 and F9 the lane is there, its loose snow and its surface within 0.0 mm along 30 m (the gate saves, wipes and loads). F5 and F9 are the debug save of the loop scene (`One/OneRig.cs`).
 - **Only the charge was measured.** Walking presses through the same call.
 
 ## Measured, not judged
