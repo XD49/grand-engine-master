@@ -26,7 +26,7 @@
 ### Tight camera
 
 - **Its name in the file:** `cam.tight`
-- **What it does:** his camera in tight places (the hull, a hut, under any roof). It stays inside the room instead of going out through a gap in the wall. A low roof presses it down. It keeps the top of his head in the picture. It does not feel his own body's keep-out shape as a wall. It takes the other shoulder when a strut is in the way, but not while you are turning. Out in the open nothing changes.
+- **What it does:** his camera in tight places (the hull, a hut, under any roof). It stays inside the room instead of going out through a gap in the wall. A low roof presses it down. It keeps the top of his head in the picture. It does not feel his own body's keep-out shape as a wall. It always stays over his right shoulder, at one distance to the side: when something is in the way it only moves nearer and back out. When he touches a wall and there is no room there, it slides in toward his head and never goes into the wall; very near his head he fades out. Out in the open, looking down no longer moves it further to the side.
 - **Default: OFF.** Off is his camera exactly as it was before this change, everywhere. Every playground.
 - **To turn it on:** write `cam.tight,1`
 - **To turn it off again:** delete the row, or write `cam.tight,0`
@@ -34,7 +34,7 @@
 ### Soot on the snow
 
 - **Its name in the file:** `snow.soot`
-- **What it does:** soot is a mark in the snow itself, not a sheet or a heap laid on it. Fires, torches and the crash can blacken the snow. New snow covers it slowly, for now at the same pace in calm weather and in a blizzard (rows `snow.soot_fade_calm_day` and `snow.soot_fade_blizzard_day`, where 0 = never fades). Digging the snow away takes the soot with it.
+- **What it does:** soot is a mark in the snow itself, not a sheet or a heap laid on it. Fires, torches and the crash can blacken the snow. New snow covers it slowly, for now at the same pace in calm weather and in a blizzard (rows `snow.soot_fade_calm_day` and `snow.soot_fade_blizzard_day`, where 0 = never fades). Digging the snow away takes the soot with it. On bare ground soot shows as charred earth, about half as strong as on snow (row `snow.soot_on_bare_ground`, where 0 = none there). The crash's torn earth is left as it is.
 - **Default: OFF.** Off is the snow exactly as before. Every playground, but it only fades where the day clock runs.
 - **To turn it on:** write `snow.soot,1`
 - **To turn it off again:** delete the row, or write `snow.soot,0`
@@ -104,6 +104,14 @@
 - **Default: OFF.** Off means no cobble is laid or counted and the fire burns exactly as today.
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
+
+### Head light
+
+- **Its name in the file:** `gear.head_lamp`
+- **What it does:** he wears a small lamp on a strap round his head. U turns it on and off. The battery runs down only while it is on, for three nights of light when full. In the last tenth it flickers, then it goes dark and stays on his head. U on the empty lamp puts in a new power cell, if he has one. Nothing on it wears or breaks. He has none at the start: the bench makes it from 1 lens, 2 wire and 2 cloth. The recipe shows once he has held a lens. The bench list is there only with `craft.slice,1` too. The new lamp is worn at once and is empty: U takes a power cell from the pack.
+- **Default: OFF.** Off means no head light and no recipe. Every playground (a playground without the bench: `lamp.debug_cells,2` in numbers.csv puts one on him with two cells).
+- **To turn it on:** write `gear.head_lamp,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `gear.head_lamp,0`
 
 ### Machines drop parts
 

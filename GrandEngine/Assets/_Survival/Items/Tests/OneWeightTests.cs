@@ -137,7 +137,7 @@ namespace GE.Survival.Items.Tests
         {
             var t = Things; int n = 0;
             foreach (var r in t.Rows) if (r.Has("real_kg")) { n++; Assert.IsFalse(r.Has("volume_l"), $"{r.Id}: a measured thing counts by volume, not real_kg"); Assert.Greater(r.Number("kg"), 0f - 1e-6f, $"{r.Id}: its play weight stays"); }
-            Assert.AreEqual(24, n, "the 24 things of the list");
+            Assert.AreEqual(25, n, "the 24 things of the list and the head lamp (0.2 kg real, the Lead 12-30)");
             Assert.AreEqual(4f, t["rifle"].Number("real_kg"), 1e-6f, "rifle: 10 to play, 4 real"); Assert.AreEqual(10f, t["rifle"].Number("kg"), 1e-6f);
             Assert.AreEqual(1.5f, t["axe"].Number("real_kg"), 1e-6f, "axe"); Assert.IsFalse(t["metal"].Has("real_kg"), "metal stays heavy on purpose");
         }

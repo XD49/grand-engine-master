@@ -320,7 +320,7 @@ namespace GE.Survival.CrashWatch
                 if (mouse != null && mouse.leftButton.wasPressedThisFrame && Time.frameCount > openedFrame + 1)
                 {
                     Vector2 m = mouse.position.ReadValue();
-                    if (Over(make[0], m)) Make(0); else if (Over(make[1], m)) Make(1); else if (!Over(panel, m)) CloseList();
+                    if (Over(make[0], m)) Make(0); else if (Over(make[1], m)) Make(1); else if (Rows > 2 && Over(make[2], m)) Make(2); /* HEADLAMP-1 */ else if (!Over(panel, m)) CloseList();
                 }
                 return;
             }
@@ -404,6 +404,14 @@ namespace GE.Survival.CrashWatch
             k.Costs.Add(C(Powder, "powder tin", Mathf.Max(1, S.craftAmmoPowder))); if (S.craftAmmoMetal > 0) k.Costs.Add(C(Metal, "scrap metal", S.craftAmmoMetal));
             return k;
         }
+        // HEADLAMP-1: the head light, a third row: only with gear.head_lamp, and only once he has held a lens. Made empty and worn at once; its cost is lamp.cost_* in numbers.csv
+        public int Rows => GE.Survival.Rig.HeadLamp.SwitchOn && GE.Survival.Rig.HeadLamp.I && (GE.Survival.Rig.HeadLamp.I.LensHeld || Pack("lens") > 0) ? 3 : 2;
+        public Recipe HeadLight()
+        {
+            var z = GE.Survival.Rig.HeadLampSettings.Live; var k = new Recipe { Name = "Head light", Gives = "worn at once, empty: it takes a power cell (U)" }; var l = GE.Survival.Rig.HeadLamp.I; k.Done = l && l.Worn; if (!l) k.Blocked = "not in this world";
+            foreach (var (id, word, n) in new[] { ("lens", "lens", z.costLens), ("wire", "wire", z.costWire), (Cloth, "cloth", z.costCloth) }) if (n >= 1f) k.Costs.Add(C(id, word, Mathf.RoundToInt(n)));
+            return k;
+        }
         // what a recipe takes: what lies by the bench first (it need not be carried), then the pack
         void Spend(Recipe k)
         {
@@ -422,6 +430,11 @@ namespace GE.Survival.CrashWatch
                 var k = Clothes(); if (!k.Ready) { Refuse(k); return false; }
                 Spend(k); fd.SetClothes(true); ClothesMade++; Sfx.Play("pickup_rustle", me, 1f, 0.7f);
                 Say($"made the warm clothes: worn (+{fd.settings.frozen.clothesC:0} warmer)", 4f); PlayLog.Note("clothes made"); return true;
+            }
+            if (which == 2)
+            {
+                if (Rows < 3) return false; var k = HeadLight(); if (!k.Ready) { Refuse(k); return false; }
+                Spend(k); GE.Survival.Rig.HeadLamp.I.Wear(); Sfx.Play("pickup_rustle", me, 1f, 0.9f); Say("made the head light: worn, and empty (U puts a power cell in)", 4f); PlayLog.Note("head light made"); return true;
             }
             var a = Ammo(); if (!a.Ready) { Refuse(a); return false; }
             var pat = CrashWatchPatrol.I; int mags = AmmoMags, got = pat.AddMags(mags);
@@ -459,10 +472,10 @@ namespace GE.Survival.CrashWatch
         // the list is drawn on its own canvas over the game: a dark plate, one row a recipe (name, what it gives, each cost with have / need), a MAKE button a row
         static readonly Color Ink = new Color(0.86f, 0.88f, 0.9f), Dim = new Color(0.55f, 0.58f, 0.62f), Ok = new Color(0.62f, 0.8f, 0.62f), Miss = new Color(0.86f, 0.52f, 0.36f), Amber = new Color(0.92f, 0.7f, 0.3f);
         public Canvas ListCanvas { get; private set; }
-        RectTransform panel; readonly RectTransform[] make = new RectTransform[2]; readonly UnityEngine.UI.Image[] makeBg = new UnityEngine.UI.Image[2];
-        readonly UnityEngine.UI.Text[] rowName = new UnityEngine.UI.Text[2], rowGives = new UnityEngine.UI.Text[2], rowCost = new UnityEngine.UI.Text[2], rowHave = new UnityEngine.UI.Text[2], makeWord = new UnityEngine.UI.Text[2]; UnityEngine.UI.Text noteText;
+        RectTransform panel; readonly RectTransform[] make = new RectTransform[3]; readonly UnityEngine.UI.Image[] makeBg = new UnityEngine.UI.Image[3];
+        readonly UnityEngine.UI.Text[] rowName = new UnityEngine.UI.Text[3], rowGives = new UnityEngine.UI.Text[3], rowCost = new UnityEngine.UI.Text[3], rowHave = new UnityEngine.UI.Text[3], makeWord = new UnityEngine.UI.Text[3]; UnityEngine.UI.Text noteText;
         /// <summary>The two MAKE buttons as the mouse sees them (screen points, from the bottom left)</summary>
-        public Vector2 MakeAt0, MakeAt1;
+        public Vector2 MakeAt0, MakeAt1, MakeAt2;
         bool Over(RectTransform rt, Vector2 screen) => rt && RectTransformUtility.RectangleContainsScreenPoint(rt, screen, ListCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : ListCanvas.worldCamera);
         Vector2 ScreenOf(RectTransform rt) => RectTransformUtility.WorldToScreenPoint(ListCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : ListCanvas.worldCamera, rt.position);
         static string Hex(Color c) => ColorUtility.ToHtmlStringRGB(c);
@@ -477,17 +490,17 @@ namespace GE.Survival.CrashWatch
             rt.anchoredPosition = new Vector2(at.x, -at.y); rt.sizeDelta = size; var t = go.AddComponent<UnityEngine.UI.Text>(); t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); t.fontSize = px; t.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             t.color = c; t.alignment = a; t.supportRichText = true; t.raycastTarget = false; t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; return t;
         }
-        void BuildList()
+        int drawn; void BuildList()
         {
             var go = new GameObject("Bench list (CRAFT-SLICE-1)"); go.transform.SetParent(root, false); ListCanvas = go.AddComponent<Canvas>(); ListCanvas.renderMode = RenderMode.ScreenSpaceOverlay; ListCanvas.sortingOrder = 500;
             var sc = go.AddComponent<UnityEngine.UI.CanvasScaler>(); sc.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920f, 1080f); sc.matchWidthOrHeight = 1f;
-            const float W = 620f, RowH = 176f, H = 76f + RowH * 2f + 44f;
+            const float W = 620f, RowH = 176f; int rows = drawn = Rows; float H = 76f + RowH * rows + 44f;
             var pgo = new GameObject("plate", typeof(RectTransform)); panel = (RectTransform)pgo.transform; panel.SetParent(go.transform, false); panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 0.5f); panel.sizeDelta = new Vector2(W, H);
             var bg = pgo.AddComponent<UnityEngine.UI.Image>(); bg.color = new Color(0.05f, 0.06f, 0.075f, 0.94f); bg.raycastTarget = false;
             Tile(panel, "top line", Vector2.zero, new Vector2(W, 3f), Amber, out _);
             Words_(panel, new Vector2(24f, 18f), new Vector2(300f, 34f), 24, true, Ink).text = "THE BENCH";
             noteText = Words_(panel, new Vector2(W - 424f, 24f), new Vector2(400f, 26f), 16, false, Dim, TextAnchor.UpperRight);
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < rows; i++)
             {
                 var row = Tile(panel, "row", new Vector2(16f, 70f + i * RowH), new Vector2(W - 32f, RowH - 12f), new Color(1f, 1f, 1f, 0.045f), out _);
                 rowName[i] = Words_(row, new Vector2(14f, 10f), new Vector2(380f, 30f), 21, true, Ink); rowGives[i] = Words_(row, new Vector2(14f, 40f), new Vector2(400f, 24f), 15, false, Dim);
@@ -499,18 +512,18 @@ namespace GE.Survival.CrashWatch
         }
         void ShowList()
         {
-            if (!ListCanvas) BuildList(); if (!ListCanvas.gameObject.activeSelf) ListCanvas.gameObject.SetActive(true);
+            if (ListCanvas && drawn != Rows) { DestroyImmediate(ListCanvas.gameObject); ListCanvas = null; } if (!ListCanvas) BuildList(); if (!ListCanvas.gameObject.activeSelf) ListCanvas.gameObject.SetActive(true);
             noteText.text = S.craftNearBenchM > 0f ? $"uses the pack and what lies within {S.craftNearBenchM:0} m" : "uses the pack";
             Vector2 m = Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < drawn; i++)
             {
-                var k = i == 0 ? Clothes() : Ammo(); rowName[i].text = k.Name; rowGives[i].text = k.Gives; string cost = "", have = "";
+                var k = i == 0 ? Clothes() : i == 1 ? Ammo() : HeadLight(); rowName[i].text = k.Name; rowGives[i].text = k.Gives; string cost = "", have = "";
                 foreach (var c in k.Costs) { cost += c.Word + "\n"; have += $"<color=#{Hex(k.Done ? Dim : c.Met ? Ok : Miss)}>{c.Have} / {c.Want}</color>\n"; }
                 rowCost[i].text = cost; rowHave[i].text = have; bool ready = k.Ready;
                 makeBg[i].color = ready ? (Over(make[i], m) ? new Color(0.98f, 0.78f, 0.36f) : Amber) : new Color(1f, 1f, 1f, 0.07f);
                 makeWord[i].color = ready ? new Color(0.08f, 0.07f, 0.05f) : Dim; makeWord[i].text = k.Done ? "WORN" : k.Blocked.Length > 0 ? "-" : ready ? "MAKE" : "NOT YET";
             }
-            MakeAt0 = ScreenOf((RectTransform)makeWord[0].transform.parent) + new Vector2(77f, -26f) * ListCanvas.scaleFactor; MakeAt1 = ScreenOf((RectTransform)makeWord[1].transform.parent) + new Vector2(77f, -26f) * ListCanvas.scaleFactor;
+            MakeAt0 = ScreenOf((RectTransform)makeWord[0].transform.parent) + new Vector2(77f, -26f) * ListCanvas.scaleFactor; MakeAt1 = ScreenOf((RectTransform)makeWord[1].transform.parent) + new Vector2(77f, -26f) * ListCanvas.scaleFactor; if (drawn > 2) MakeAt2 = ScreenOf((RectTransform)makeWord[2].transform.parent) + new Vector2(77f, -26f) * ListCanvas.scaleFactor;
         }
     }
 }

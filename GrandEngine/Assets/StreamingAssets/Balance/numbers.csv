@@ -38,6 +38,7 @@ snow.soot_fade_calm_day,0.33,soot a day,0,4
 snow.soot_fade_blizzard_day,0.33,soot a day,0,16
 snow.soot_darkest,0.86,share of the snow's white hidden by the blackest soot,0,1
 snow.soot_uneven,0.45,share of the soot missing at the palest flecks,0,1
+snow.soot_on_bare_ground,0.5,share of its strength on snow (0 = none on bare ground),0,1
 cold.wake_warmth,30,points,1,100
 cold.wake_health,50,points,1,100
 fire.burn_speed,3,times,0.1,60
@@ -223,6 +224,48 @@ haul.alone_kg_real,3,kg (only with haul.one_weight on; home 12-29),0.5,50
 drops.stick,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.kindling,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.stone,1,times,1,3
+lamp.drain_per_s,0.05556,charge the head light uses in a second of light; a power cell of 100 gives 30 min (HEADLAMP-1 stand-in; director tunes),0.00001,100
+lamp.flicker_share,0.1,share of the battery left when it starts to flicker (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.flicker_hz,7,flickers a second at most (HEADLAMP-1 stand-in; director tunes),0.5,30
+lamp.flicker_low,0.15,share of the light in a flicker (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.debug_cells,0,above 0 = he wears the lamp from the start and has this many cells (for test worlds without a bench),0,99
+lamp.pool_m,20,m the wide pool reaches (HEADLAMP-1 stand-in; director tunes),1,60
+lamp.pool_deg,174,degrees the wide pool in all (HEADLAMP-1 stand-in; director tunes),20,176
+lamp.pool_light,14,light of the wide pool (HEADLAMP-1 stand-in; director tunes),0,500
+lamp.pool_down_deg,0,degrees the pool points under the centre (HEADLAMP-1 stand-in; director tunes),0,80
+lamp.pool_ahead_m,0.1,m the pool starts ahead of the lamp (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.pool_soft,0.1,share of the pool that is evenly bright (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.pool_near_light,0.45,most light of the pool on near snow (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.wall_back_m,0.15,m the pool draws back into his head at a wall (HEADLAMP-1 stand-in; director tunes),0,0.3
+lamp.wall_soft,0.7,share of the pool that is evenly bright at a wall (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.wall_light,3,most light of the pool on a wall right before him (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.centre_soft,0.16,share of the bright centre that is evenly bright (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.centre_up_deg,4,degrees the bright centre points over the crosshair (HEADLAMP-1 stand-in; director tunes),0,20
+lamp.cost_lens,1,lenses for one head light (HEADLAMP-1 stand-in; director tunes),0,99
+lamp.cost_wire,2,wire for one head light (HEADLAMP-1 stand-in; director tunes),0,99
+lamp.cost_cloth,2,cloth for one head light (HEADLAMP-1 stand-in; director tunes),0,99
+lamp.centre_m,60,m the bright centre reaches (HEADLAMP-1 stand-in; director tunes),1,100
+lamp.centre_deg,40,degrees the bright centre in all (HEADLAMP-1 stand-in; director tunes),5,120
+lamp.centre_light,1850,light of the bright centre (HEADLAMP-1 stand-in; director tunes),0,5000
+lamp.near_light,0.85,most light on the nearest thing it shines at (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.near_from_m,0.5,m: nearer than this does not dim it more (HEADLAMP-1 stand-in; director tunes),0.1,20
+lamp.shadow,1,1 = the centre casts shadows (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.shadow_near_m,0.5,m from the lamp where shadows start (HEADLAMP-1 stand-in; director tunes),0.05,5
+lamp.view_share,0.85,0 = the head's own way; 1 = the crosshair's way (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.yaw_deg,60,degrees it turns from the body to a side (HEADLAMP-1 stand-in; director tunes),0,120
+lamp.up_deg,60,degrees it looks up at most (HEADLAMP-1 stand-in; director tunes),0,89
+lamp.down_deg,50,degrees it looks down at most (HEADLAMP-1 stand-in; director tunes),0,89
+lamp.bob_s,0.3,seconds that smooth out the head's nod (HEADLAMP-1 stand-in; director tunes),0,3
+lamp.turn_s,0.06,seconds the beam trails (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.turn_most_deg_s,300,degrees a second the beam turns at most (HEADLAMP-1 stand-in; director tunes),30,3000
+lamp.strap_up_m,0.13,m the strap sits over the head's joint (HEADLAMP-1 stand-in; director tunes),0,0.3
+lamp.strap_ahead_m,0.135,m from the head's joint to his forehead (measured from his model),0.03,0.25
+lamp.strap_behind_m,0.074,m from the head's joint to its back (measured from his model),0.03,0.25
+lamp.strap_side_m,0.077,m from the head's joint to its side (measured from his model),0.03,0.2
+lamp.red,1,colour of the light (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.green,0.95,colour of the light (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.blue,0.86,colour of the light (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.seen_from_m,40,m a lit lamp is seen from (nothing reads it yet) (HEADLAMP-1 stand-in; director tunes),0,500
 check.day_air_c,-6,°C,-6.06,-5.94
 check.night_air_c,-20.5,°C,-20.705,-20.295
 check.day_felt_c,-6,°C,-6.06,-5.94
