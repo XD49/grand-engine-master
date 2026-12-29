@@ -29,6 +29,8 @@ namespace GE.Survival.Core
 
         /// <summary>Takes one cell of this kind from what he carries; false: he has none of it. The pack sets it (Loop.LoopCells). With none there, the granted cells below are used</summary>
         public static Func<string, bool> TakeCell;
+        /// <summary>How many of a thing he carries in his pack. The pack sets it (Loop.LoopCells); null: no pack in this world</summary>
+        public static Func<string, int> InPack;
         /// <summary>The granted stand-in power cells left, for all devices together</summary>
         public static int DebugCells;
 

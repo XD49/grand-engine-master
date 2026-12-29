@@ -64,6 +64,17 @@ namespace GE.Survival.Rig
         void OnDestroy() { if (gear) Destroy(gear.gameObject); if (centre) Destroy(centre.gameObject); if (pool) Destroy(pool.gameObject); if (lensMat) Destroy(lensMat); if (I == this) I = null; }
 
         // ---------------- having one ----------------
+        /// <summary>He has had a lens in his pack since this world began: the bench shows the recipe from then on, also when the lens is gone</summary>
+        public bool LensHeld { get; private set; }
+        /// <summary>The thing's id in Tables/things.csv: one he finds goes on his head at once, empty, like the made one. While he wears one, another stays in the pack</summary>
+        public const string ThingId = "head_lamp";
+        void LookInPack()
+        {
+            if (CellPower.InPack == null) return;
+            if (!LensHeld && CellPower.InPack("lens") > 0) LensHeld = true;
+            if (Worn || CellPower.InPack(ThingId) <= 0 || !CellPower.TakeCell(ThingId)) return;
+            Wear(); Sfx.Play("pickup_rustle", lens.position, 1f, 0.9f); Tell("the head light: worn, and empty (U puts a power cell in)");
+        }
         /// <summary>Puts one on him, switched off, with no cell in it (a crafted one) or with this one</summary>
         public void Wear(CellPower.Kept cell = default) { Worn = true; Power.Put(cell); Set(false); gear.gameObject.SetActive(Worn); }
         /// <summary>Off his head</summary>
@@ -91,7 +102,7 @@ namespace GE.Survival.Rig
 
         void Update()
         {
-            var kb = Keyboard.current;
+            LookInPack(); var kb = Keyboard.current;
             if (Worn && kb != null && Time.timeScale > 0f && kb.uKey.wasPressedThisFrame) Click();
             if (On && Power.Drain(Time.deltaTime)) Empty();
             // its charge: a sign with a line that gets shorter, by the HUD's own call (the HUD shows it once its list has the name)

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using GE.Survival.Core;
+using GE.Survival.Hud;
 using GE.Survival.Loop;
 using GE.Survival.Loop.Grid;
 using GE.Survival.Rig;
@@ -70,7 +71,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return go(1f); Say($"  FORCED: {r.S.craftBenchMetal} scrap metal and a place beside the bench's spot; BY HAND, BENCH: '{cs.LastSaid}'");
             }
             if (!cs.BenchBuilt) { Check22(false, "the bench was not built"); yield break; }
-            while (Has("lens") > 0) inv.TakeOne("lens"); cs.OpenList(); yield return go(0.4f); Check22(cs.ListOpen && cs.Rows == 2, "before he has held a lens the bench shows its two recipes, no head light"); cs.CloseList();
+            while (Has("lens") > 0) inv.TakeOne("lens"); cs.OpenList(); yield return go(0.4f); Check22(cs.ListOpen && cs.Rows == 2, "before he has held a lens the bench shows its two recipes, no head light"); cs.CloseList(); yield return go(0.2f); bool held0 = HeadLamp.I.LensHeld;
+            Give("lens", 1); yield return null; yield return null; bool held1 = HeadLamp.I.LensHeld; inv.TakeOne("lens"); yield return go(0.2f); bool gone = Has("lens") == 0; cs.OpenList(); yield return go(0.4f);
+            Check22(!held0 && held1 && gone && cs.ListOpen && cs.Rows == 3, $"a lens was in his pack for two frames with the list closed, then lost: the recipe was unlocked at once and stays ({cs.Rows} recipes, {Has("lens")} lenses)"); cs.CloseList(); yield return go(0.2f);
             Give("lens", 1); cs.OpenList(); yield return go(0.4f); var k = cs.HeadLight(); string cost = ""; foreach (var c in k.Costs) cost += $"{c.Word} {c.Have} / {c.Want}, ";
             Check22(cs.ListOpen && cs.Rows == 3 && k.Costs.Count == 3 && k.Costs[0].Want == 1 && k.Costs[1].Want == 2 && k.Costs[2].Want == 2, $"with a lens in his pack the head light is on the list: {cost}");
             int l0 = Has("lens"), w0 = Has("wire"), c0 = Has(CraftSlice.Cloth); if (!k.Ready) { yield return Click5(cs.MakeAt2); yield return go(0.3f); Check22(!HeadLamp.I.Worn && Has("lens") == l0 && Has("wire") == w0, $"MAKE without the rest is refused: '{cs.LastSaid}'"); }
@@ -138,6 +141,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 foreach (var (id, n) in new[] { ("lens", 1), ("wire", 2), (CraftSlice.Cloth, 2) }) for (int i = 0; i < n; i++) inv.Inv.Add(id, id); yield return Go(0.2f); int lens0 = inv.Inv.CountOf("lens");
                 Check22(lens0 >= 1 && CraftSlice.I.Rows == 2 && !CraftSlice.I.Make(2) && inv.Inv.CountOf("lens") == lens0, "off: with a lens, wire and cloth in his pack the bench still shows its two recipes and makes no head light");
+                inv.Inv.Add(HeadLamp.ThingId, HeadLamp.ThingId); yield return Go(0.5f); Check22(inv.Inv.CountOf(HeadLamp.ThingId) == 1, "off: a head light put into his pack just stays there");
                 yield return Tap(Key.U); int made = 0; foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (t.name.StartsWith("Head light")) made++;
                 Check22(!HeadLamp.SwitchOn && !L() && made == 0 && !Object.FindAnyObjectByType<HeadLamp>(), $"off: no head light exists after U was pressed ({made} things of it)"); In5.End(); yield break;
             }
@@ -235,6 +239,36 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var hk = JsonUtility.FromJson<CellPower.Kept>(JsonUtility.ToJson(heater.Keep())); var again = new CellPower(() => 0.3f); again.Put(hk); Check22(Mathf.Abs(again.Charge - heater.Charge) < 0.001f && again.Kind == heater.Kind, "its cell and charge are kept and put back");
                 CellPower.GateKinds["probe_better_cell"] = CellPower.ChargeOf(CellPower.PowerCell) * 2f; int took = 0; CellPower.TakeCell = kind => { if (kind != "probe_better_cell") return false; took++; return true; }; bool no2 = L().Refill(); L().Put(new HeadLamp.Kept { worn = true }); bool up = L().Refill(); Check22(!no2 && up && took == 1 && Mathf.Abs(L().LeftS - LampFullS * 2f) < 1f, $"a better cell of the same shape is refused while the lamp has charge, and fits the empty lamp: {L().LeftS / 60f:0} min of light instead of {LampFullS / 60f:0}");
                 CellPower.TakeCell = fromPack; CellPower.GateKinds.Remove("probe_better_cell"); L().Put(LampKept(lampOn, LampFullS));
+            }
+            // ---- one he finds: laid on the snow as the machines' drops are, taken by walking over it ----
+            {
+                var sr = CrashWatchPatrol.I.Swarm; int Own() => inv.Inv.CountOf(HeadLamp.ThingId); if (L().On) L().Click(); SetCells(0); var at = T.Player.transform.position;
+                var d1 = sr ? GE.Survival.Swarm.GroundDrops.Lay(HeadLamp.ThingId, 1, at, sr.Host, Vector3.zero) : null; yield return Go(2f); Check22(d1 != null && Own() == 1 && L().Worn, "FORCED: a head light laid at his feet while he wears one: taken, and it stays in the pack");
+                L().TakeOff(); yield return Go(0.3f); Check22(Own() == 0 && L().Worn && !L().On && L().Power.Empty && L().Lens.gameObject.activeInHierarchy, "FORCED: the worn one taken off: the found one goes on his head at once, dark and empty");
+                L().TakeOff(); yield return Go(0.3f); Check22(!L().Worn, "none in the pack: none on his head"); at = T.Player.transform.position; var d2 = sr ? GE.Survival.Swarm.GroundDrops.Lay(HeadLamp.ThingId, 1, at, sr.Host, Vector3.zero) : null; yield return Go(2f);
+                Check22(d2 != null && Own() == 0 && L().Worn && L().Power.Empty, "FORCED: a head light laid at his feet while he wears none: walked over, and worn at once, empty"); yield return Tap(Key.U); bool dark = !L().On; SetCells(1); yield return Tap(Key.U); Check22(dark && L().On && Cells() == 0, "it works as the made one: dark without a cell, U with a cell lights it");
+            }
+            // ---- its sign on the one HUD: full, half, empty ----
+            {
+                var hud = Object.FindAnyObjectByType<GameHud>(); var top = hud && hud.look ? hud.look.top : null; if (!top) Check22(false, "the one HUD is in this world");
+                else
+                {
+                    HudTopLook.Sign own = null; Texture2D disc = null;
+                    if (!top.signs.Exists(x => x.name == HeadLamp.HudName))
+                    { // the HUD's list has no row for it before its picture comes: the probe's own row for the run, a plain disc on another sign's plate; taken out again below
+                        disc = new Texture2D(64, 64, TextureFormat.RGBA32, false); for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) disc.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(14f - new Vector2(x - 31.5f, y - 31.5f).magnitude))); disc.Apply();
+                        var like = top.signs.Find(x => x.good && x.timed); own = new HudTopLook.Sign { name = HeadLamp.HudName, good = true, timed = true, plate = like != null ? like.plate : null, picture = disc }; top.signs.Add(own); top.Touch();
+                    }
+                    Say($"  the HUD's list {(own == null ? "has its own row for the head light" : "has NO row for the head light yet: FORCED a stand-in row, a plain disc for its picture")}; HudSigns.HeadLight is '{HudSigns.HeadLight}', the lamp says '{HeadLamp.HudName}'"); Check22(HudSigns.HeadLight == HeadLamp.HudName, "the HUD and the lamp call the sign by one name");
+                    yield return Stand(4.5f, 0.5f, 8f); var cam = Cam(); var rt = new RenderTexture(1920, 1080, 24); bool hid = hud.Hidden; var sc = hud.StillCam; hud.Hidden = false;
+                    foreach (var (tag, share) in new[] { ("full", 1f), ("half", 0.5f), ("empty", 0f) })
+                    {
+                        if (share == 1f) { L().Put(new HeadLamp.Kept { worn = true }); SetCells(0); CellPower.DebugCells = 1; yield return Tap(Key.U); Check22(L().On && CellPower.DebugCells == 0, "a cell of lamp.debug_cells lights it"); } else if (share > 0f) L().Put(LampKept(true, LampFullS * share)); else { L().Put(LampKept(true, 0.5f)); yield return Go(1f); }
+                        yield return Go(1f); hud.StillCam = cam; var old = cam.targetTexture; cam.targetTexture = rt; for (int i = 0; i < 4; i++) yield return null; Canvas.ForceUpdateCanvases(); cam.Render(); RenderTexture.active = rt; var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; hud.StillCam = sc;
+                        string f = Path.GetFullPath(LampDir + $"seed{T.Seed}_8_sign_{tag}.png"); File.WriteAllBytes(f, tex.EncodeToPNG()); Object.DestroyImmediate(tex); Say($"  still {f}: {L().LeftS:0} of {L().Power.FullS:0} s left, light {(L().On ? "on" : "off")}");
+                    }
+                    hud.Hidden = hid; if (own != null) { top.signs.Remove(own); top.Touch(); yield return null; Object.Destroy(disc); } rt.Release(); Object.Destroy(rt);
+                }
             }
             Object.Destroy(walls.gameObject); In5.End(); Time.captureFramerate = 0; CrashWatchPatrol.ProbeHold = false; O.Clock.Paused = false;
         }

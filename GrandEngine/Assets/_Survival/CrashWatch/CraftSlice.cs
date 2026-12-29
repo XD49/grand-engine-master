@@ -405,7 +405,7 @@ namespace GE.Survival.CrashWatch
             return k;
         }
         // HEADLAMP-1: the head light, a third row: only with gear.head_lamp, and only once he has held a lens. Made empty and worn at once; its cost is lamp.cost_* in numbers.csv
-        bool lensHeld; public int Rows => GE.Survival.Rig.HeadLamp.SwitchOn && GE.Survival.Rig.HeadLamp.I && (lensHeld |= Pack("lens") > 0) ? 3 : 2;
+        public int Rows => GE.Survival.Rig.HeadLamp.SwitchOn && GE.Survival.Rig.HeadLamp.I && (GE.Survival.Rig.HeadLamp.I.LensHeld || Pack("lens") > 0) ? 3 : 2;
         public Recipe HeadLight()
         {
             var z = GE.Survival.Rig.HeadLampSettings.Live; var k = new Recipe { Name = "Head light", Gives = "worn at once, empty: it takes a power cell (U)" }; var l = GE.Survival.Rig.HeadLamp.I; k.Done = l && l.Worn; if (!l) k.Blocked = "not in this world";

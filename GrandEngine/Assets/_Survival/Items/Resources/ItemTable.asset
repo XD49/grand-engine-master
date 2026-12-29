@@ -471,3 +471,26 @@ MonoBehaviour:
     seen: Nothing drops it yet
     gives: Nothing yet
     note: 'LOOT-1 (director 12-29), rare: what sees or shines. Never placed by the land (all densities 0). Its size is a stand-in'
+  - id: head_lamp
+    thing: Head light
+    subs: 
+    place: 0
+    minM: 0
+    maxM: 0
+    maxSlopeDeg: 0
+    perHa: 0
+    perBankM: 0
+    perTree: 0
+    tree: 0
+    patch: {x: 1, y: 1}
+    patchR: 0
+    spacingM: 0
+    beat: 0
+    shape: 11
+    size: {x: 0.18, y: 0.08, z: 0.16}
+    grey: 0.4
+    rarity: rare
+    carry: 1
+    seen: Nothing drops it yet
+    gives: Worn at once when he wears none
+    note: 'HEADLAMP-1: a found head light, worn at once and empty. Nothing drops it yet. Its size is a stand-in'
