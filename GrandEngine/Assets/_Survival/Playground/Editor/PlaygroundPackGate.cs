@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GE.Survival.Inventory;
+using GE.Survival.Loop;
 using GE.Survival.Move;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -42,8 +43,10 @@ namespace GE.Survival.Playground.EditorTools
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
+        // the playground's own pack, on the ground without the world's rigs: with them it stands down (PackWorld below looks at that)
         public static void Pack()
         {
+            System.Environment.SetEnvironmentVariable("PG_BARE", "1");
             plays = 1;
             more = PackNext;
             PackBegin("pack", PackFirst());
@@ -718,6 +721,118 @@ namespace GE.Survival.Playground.EditorTools
             yield return Key1(Key.Tab);
             Say(!P.Open && H.Input.enabled && P.Inv.Total == 0, "dropped and closed, once each: nothing of the first Play listens too");
             Whole("second Play");
+        }
+
+        // ---- the playground as he plays it: the world's rigs stand there, and the one pack is the world's ----
+        static LoopInventory wBag;
+        static InventoryView wView;
+        static bool WOpen => wView.Open || wBag.PackShown;
+        static IEnumerator WClick(Rect r)
+        {
+            FreeClimbKeys.Click(Mid(r));
+            yield return Frames(7);
+        }
+        static float wWent;
+        static Vector3 wStand;
+        // W for a second: how far he comes
+        static IEnumerator WWalk()
+        {
+            // the same flat place every time
+            H.Player.Place(wStand, 0f);
+            yield return Go(0.3f);
+            var a = H.Player.transform.position;
+            Mv(0f, 1f);
+            yield return Go(1f);
+            Mv(0f, 0f);
+            wWent = FlatFar(a, H.Player.transform.position);
+            yield return Go(0.5f);
+        }
+        public static void PackWorld()
+        {
+            more = null;
+            PackBegin("packworld", PackWorldRun());
+        }
+        static IEnumerator PackWorldRun()
+        {
+            yield return Ready();
+            PlaygroundWorld pw = null;
+            yield return Go(60f, () => (pw = Object.FindAnyObjectByType<PlaygroundWorld>()) && pw.Started);
+            yield return Go(3f);
+            wBag = Object.FindAnyObjectByType<LoopInventory>();
+            wView = GE.Survival.Hud.GameHud.Get().Pack;
+            Say(pw && pw.Started && wBag && wBag.Inv != null && wView, "the playground is up with the world's rigs, the pack screen is there");
+            var own = H.GetComponent<PlaygroundPack>();
+            Say(own && !own.On && !own.View, "the playground's own test pack stands down and has no screen");
+            Say(wView.Inv == wBag.Inv, "the pack screen and the bar show HIS things");
+            var inv = wBag.Inv;
+            int axe = System.Array.FindIndex(inv.Slots, s => s.Id == "axe");
+            int fire = System.Array.FindIndex(inv.Slots, s => s.Id == LoopInventory.Match);
+            Say(axe >= 0 && fire >= 0 && wView.IconOf("axe") && wView.Written(fire).EndsWith("|" + inv.Slots[fire].Count), $"the axe he is given is at place {axe + 1}, with its picture; the matches at {fire + 1}, their number shown '{(fire >= 0 ? wView.Written(fire) : "")}'");
+            yield return Frames(5);
+            wStand = H.Player.transform.position;
+
+            // the number keys are the item bar, with the test panel open and closed
+            for (int k = 0; k < 2; k++)
+            {
+                string panel = H.ShowReadout ? "open" : "closed";
+                int lane = H.LaneAt;
+                yield return Key1(Key.Digit6);
+                Say(inv.Selected == 5 && H.LaneAt == lane, $"test panel {panel}: 6 picks the bar's sixth place ({inv.Selected + 1}), no lane jump");
+                yield return Key1(Key.Digit6);
+                Say(inv.Selected == -1 && H.LaneAt == lane, $"test panel {panel}: 6 again, hands empty");
+                yield return Key1(Key.Backquote);
+            }
+            yield return WWalk();
+            Say(wWent > 0.5f, $"he walks ({wWent:0.0} m)");
+
+            Tap(Key.Tab);
+            yield return Go(0.5f);
+            Say(WOpen && wView.Open, "Tab opens it");
+            yield return WWalk();
+            Say(wWent < 0.05f, $"W while it is open: he stands ({wWent:0.00} m)");
+            int free = System.Array.FindLastIndex(inv.Slots, s => s.Empty);
+            int many = fire >= 0 ? inv.Slots[fire].Count : 0;
+            yield return WClick(wView.PlaceRect(fire));
+            Say(wView.Picked == fire && wView.PickedN == many, $"one click picks the {many} matches (picked place {wView.Picked + 1}, {wView.PickedN})");
+            yield return WClick(wView.PlaceRect(free));
+            Say(inv.Slots[free].Id == LoopInventory.Match && inv.Slots[free].Count == many && inv.Slots[fire].Empty && wView.Picked < 0, $"one click lays them in place {free + 1}");
+            yield return WClick(wView.PlaceRect(free));
+            yield return WClick(wView.PlaceRect(fire));
+            Say(inv.Slots[fire].Id == LoopInventory.Match && inv.Slots[free].Empty, "and back again");
+            int lie = wBag.Bundles.Count;
+            yield return WClick(wView.PlaceRect(fire));
+            yield return ClickOut();
+            Say(inv.CountOf(LoopInventory.Match) == 0 && wBag.Bundles.Count == lie + 1, $"a click outside drops them, once ({wBag.Bundles.Count - lie} bundle)");
+
+            yield return Key1(Key.Escape);
+            bool shut = !WOpen;
+            yield return Go(0.5f);
+            Say(shut && !WOpen, "Esc closes it and it stays closed");
+            yield return WWalk();
+            Say(H.Input.enabled && wWent > 0.5f, $"after Esc he walks ({wWent:0.0} m)");
+            for (int k = 0; k < 2; k++)
+            {
+                yield return Key1(Key.Tab);
+                Say(WOpen == (k == 0), k == 0 ? "Tab opens it again" : "Tab closes it");
+            }
+            yield return WWalk();
+            Say(H.Input.enabled && wWent > 0.5f, $"after Tab he walks ({wWent:0.0} m)");
+            yield return Key1(Key.Tab);
+            yield return Key1(Key.Backquote);
+            yield return Go(0.3f);
+            Say(!WOpen && H.ShowReadout, "` while it is open: the pack closes, the test panel opens");
+            yield return Key1(Key.Backquote);
+            yield return WWalk();
+            Say(H.Input.enabled && !H.ShowReadout && wWent > 0.5f, $"and he walks ({wWent:0.0} m)");
+
+            // what makes something from the pack closes it by itself
+            yield return Key1(Key.Tab);
+            yield return WClick(wView.HandRect(1));
+            yield return Go(0.5f);
+            Say(!WOpen, "a click on Bench closes the pack");
+            yield return WWalk();
+            Say(H.Input.enabled && wWent > 0.5f, $"after the click on Bench he walks ({wWent:0.0} m)");
+            Say(wView.Inv == wBag.Inv && !own.On, "at the end still his things, the test pack still down");
         }
 
         // ---- the pictures ----

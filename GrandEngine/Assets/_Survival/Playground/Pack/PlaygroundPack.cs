@@ -175,11 +175,14 @@ namespace GE.Survival.Playground
                 enabled = false;
                 return;
             }
+            // the world's rigs stand here: the pack screen, the bar and the keys are the world's (PlaygroundWorld), this one makes nothing
+            if (FindAnyObjectByType<PlaygroundWorld>()) StandDown();
             Recall();
             if (stoodDown)
             {
                 wasOn = On;
                 On = false;
+                return;
             }
             load = new PackLoad { Pack = this };
             Inv = new Inv(Numbers.barSlots, Carry.packPlaces) { StackOf = StackOf };
@@ -530,7 +533,8 @@ namespace GE.Survival.Playground
 
         void Update()
         {
-            if (!Host || !Host.Ready || !Host.Player) return;
+            // stood down before it woke: it has no pack
+            if (!View || !Host || !Host.Ready || !Host.Player) return;
             if (!climb) climb = GetComponent<PlaygroundFreeClimb>();
             if (!ground) TestThings();
             if (giveBack) GiveBack();
