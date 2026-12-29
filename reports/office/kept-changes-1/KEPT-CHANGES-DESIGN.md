@@ -33,7 +33,7 @@ Office side session, 29 Dec 2026. Read on `survival/trunk-next` at d28d7e226, st
 | Case | What happens |
 |---|---|
 | Same seed, same game | same grown ids, nothing stored until touched |
-| Game update moves where things grow | Every row also holds kind and place, so it stands on its own. A row whose grown thing is gone: a "taken" row is dropped; a "changed" row (stump, searched box) is made from the row at its old place, and nothing new grows within its own size. **Pinned layers** (sleepers, loot boxes, frozen dead: few and important) write their whole list into the save at the first save, so an update never moves them in an old save. |
+| Game update moves where things grow | Every row also holds kind and place, so it stands on its own. A row whose grown thing is gone: a "taken" row is dropped; a "changed" row (stump, searched box) is made from the row at its old place, and nothing new grows within its own size. **Pinned layers** (sleepers, loot boxes, frozen dead: few and important) write their whole list into the save at the first save, so an update never moves them in an old save. A taken sleeper comes back at a NEW place (decided 24 Dec): the old one's row stays "gone" for ever, and the new one is a new thing with a made id. |
 | Two equal things grow in one 0.25 m cell (a pile, a cluster) | the rank in the cell tells them apart; no use of the placing rule's inner order |
 | A birth place on a cell edge lands on the other side on another PC | the row is paired by its kept birth place (own cell and the 8 around, 5 cm) and takes the id that PC computes |
 | An update adds one more equal thing to a spot | the old save's rows pair with the things nearest their kept places, so what was taken stays taken and what was changed stays changed; the added thing has no row and lies there untouched, even if its rank pushed the others' ids along |
@@ -74,7 +74,7 @@ Rule for every user: `state now = MoveOn(state as of T, now - T)`, run once, whe
 | Felled trees | not kept | stump: nothing. Trunk: cold wood, only its snow cover grows with the snowfall |
 | Walls | not kept | nothing. No decay. Question 4. |
 | Bodies | not kept | nothing until its time is up, then gone. Question 5. |
-| Sleepers | not kept | asleep: nothing. Woken or dead: stays so. |
+| Sleepers | not kept | asleep: nothing. Woken or dead: stays so. A taken one stays "gone"; the one that comes back (decided 24 Dec: "many per world, respawn so they never run out") is a new made thing at a new place, not the old row waking. |
 | Enemies | far and unseen ones are taken out of the world (`CrashWatch/CrashWatchOwnJob.cs:208-209`) | the group's place = where its route puts it after dt; its count stays; no fighting while far. Question 6. |
 
 ## 5. Moving today's stores over
@@ -112,7 +112,7 @@ Unsure: the sizes in 3 are estimates. The Coder's counts (47 save files, 13 away
 | # | Question | My pick |
 |---|---|---|
 | 1 | After an update that changes the land, what happens to an old save? Keep the old land for that save, refuse the save, or put the changes on the new land where they may float or be buried? | Refuse, as today, until release; after release keep the old land for old saves. |
-| 2 | Does anything you took ever come back? | No. Only dead wood under standing trees, as today. |
+| 2 | Does anything you took ever come back? | No. Only dead wood under standing trees, as today. Already decided on 24 Dec as an exception: a taken sleeper comes back at a new place, as a new thing with a made id; the old one stays gone. |
 | 3 | Do your old footprints fill with new snow while you are away? | Yes. |
 | 4 | Can your base be harmed while you are far away? | No, not for now. Harm only where a player is near. |
 | 5 | How long does a killed enemy's body stay? | Three game days; the frozen dead stay for ever. |
