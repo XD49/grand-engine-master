@@ -174,7 +174,7 @@ namespace GE.Survival.FireScene
         void OnDestroy() { UnhookShift(); if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
         // the director's switches (my-switches.csv, both off by default; reports/gate/SWITCHES.md): fire.roof = ROOF-1 (no snow falls under a roof: on the fire, stored wood, the ground);
-        // fire.words = the fire's words (FIRE-STATUS-1/FIRE-WORDS-1, behind F12). Off: none of the four roof questions is set (snow falls as before), and no fire words, no early count.
+        // fire.words = the fire's words (FIRE-STATUS-1/FIRE-WORDS-1; no key since FIRE-WORDS-SHOW-1). Off: none of the four roof questions is set (snow falls as before), and no fire words, no early count.
         public static bool RoofOn, FireWordsOn;
         public SnowOverhead SnowRoof { get; private set; } // ROOF-1: what keeps the falling snow off the fires
         public GroundRoof GroundRoof { get; private set; } // ROOF-1: and off the ground
@@ -630,6 +630,7 @@ namespace GE.Survival.FireScene
                 if (vis < 0.02f) { if (v.gameObject.activeSelf) v.gameObject.SetActive(false); continue; }
                 if (!v.gameObject.activeSelf) v.gameObject.SetActive(true);
                 var look = LookOf(g); look.Glow *= vis; float wet = g.WoodKg > 0f ? g.WaterKg / g.WoodKg : 0f;
+                v.Held = g.Held;
                 WoodFlames.FeetOf(W, g, v);   // FIRE-VIEW-W (Coder 4): the flames on its burning segments
                 v.Show(look, g.Kw * vis, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), WindToward, WindMs, dt, g.Burning, Fading.None, g.WaterKg);
             }

@@ -182,14 +182,20 @@ namespace GE.Survival.Loop.EditorTools
             var stick = W.W.Pieces.First(p => p.Kind == "stick" && Flat(p.Mid - yard.Patch).magnitude < 9f);
             var twig = W.W.Pieces.First(p => p.Kind == "twig" && Flat(p.Mid - yard.Patch).magnitude < 9f);
             var stone = stones.ByHand.First(t => t && t.Id == "cobble" && Flat(t.transform.position - yard.Patch).magnitude < 9f);
-            Check(h.DropStep == 1, $"1c: the yard starts with step {h.DropStep}");
-            var s = new (float kg, float len, float drawn, float body, float high)[3];
-            var k = new (float kg, float len, float drawn, float body, float high)[3];
-            var stoneAt = new Vector3[3];
-            var caught = new float[3];
-            foreach (int step in new[] { 0, 1, 2 })
+            Check(GE.Survival.Items.DropLook.Stick == 1.6f && GE.Survival.Items.DropLook.Kindling == 1.6f && GE.Survival.Items.DropLook.Stone == 1f, "1c: it starts with sticks and kindling at 1.6, hand stones as before");
+            // 0: the thin look, 1: the sheet's
+            void Look(int step)
             {
-                rules.dropStep = step;
+                rules.fatStick = step == 0 ? 1f : 1.6f;
+                rules.fatKindling = rules.fatStick;
+            }
+            var s = new (float kg, float len, float drawn, float body, float high)[2];
+            var k = new (float kg, float len, float drawn, float body, float high)[2];
+            var stoneAt = new Vector3[2];
+            var caught = new float[2];
+            foreach (int step in new[] { 0, 1 })
+            {
+                Look(step);
                 yield return Seconds(3f);
                 s[step] = HwLook(stick);
                 k[step] = HwLook(twig);
@@ -197,21 +203,21 @@ namespace GE.Survival.Loop.EditorTools
                 caught[step] = HwCatch(h);
                 Debug.Log($"LOOPC step {step}: stick {s[step].drawn:0.0} cm drawn, {s[step].body:0.0} grabbed, {s[step].high * 100f:0.0} over the snow, {s[step].kg:0.000} kg, {s[step].len:0.00} m; kindling {k[step].drawn:0.0} cm, {k[step].body:0.0}, {k[step].high * 100f:0.0}, {k[step].kg:0.000} kg; stone x{stoneAt[step]}; a stick on a burning one catches after {caught[step]:0.0} s");
             }
-            for (int i = 1; i < 3; i++)
+            for (int i = 1; i < 2; i++)
             {
-                float f = i == 1 ? rules.stick1 : rules.stick2;
-                Check(Mathf.Abs(s[i].drawn / s[0].drawn - f) < 0.02f && Mathf.Abs(k[i].drawn / k[0].drawn - f) < 0.02f && stoneAt[i].x > stoneAt[0].x && stoneAt[i].y > stoneAt[i].x, $"1c: step {i}: sticks and kindling are drawn x{f:0.0} as thick, stones bigger and rounder");
+                const float f = 1.6f;
+                Check(Mathf.Abs(s[i].drawn / s[0].drawn - f) < 0.02f && Mathf.Abs(k[i].drawn / k[0].drawn - f) < 0.02f && stoneAt[i] == stoneAt[0], $"1c: step {i}: sticks and kindling are drawn x{f:0.0} as thick, stones as before");
                 Check(Mathf.Abs(s[i].body - s[i].drawn) < 0.4f && Mathf.Abs(k[i].body - k[i].drawn) < 0.4f, $"1c: step {i}: what he grabs is as thick as what he sees");
                 Check(s[i].kg == s[0].kg && s[i].len == s[0].len && k[i].kg == k[0].kg && k[i].len == k[0].len, $"1c: step {i}: the same kg and length");
                 Check(s[i].high > s[0].high, $"1c: step {i}: it lies on the snow, not sunk in it");
                 Check(caught[0] > 0f && Mathf.Abs(caught[i] - caught[0]) < 0.11f, $"1c: step {i}: a stick on a burning one catches after {caught[i]:0.0} s, at step 0 after {caught[0]:0.0} s");
             }
-            // picked up as before: what F would take in the crowded patch at step 0 and at step 2, from the same spot
+            // picked up as before: what F would take in the crowded patch thin and at 1.6, from the same spot
             yield return Walk(stick.Mid + new Vector3(0f, 0f, -1.4f), 0.2f, 90f);
-            var noted = new string[3];
-            foreach (int step in new[] { 0, 2 })
+            var noted = new string[2];
+            foreach (int step in new[] { 0, 1 })
             {
-                rules.dropStep = step;
+                Look(step);
                 yield return Seconds(2f);
                 yield return Aim(stick.Mid, 0.8f);
                 yield return Frames(6);
@@ -219,7 +225,7 @@ namespace GE.Survival.Loop.EditorTools
                 noted[step] = $"wood {(W.Aimed != null ? W.Aimed.Id : -1)}, stone {(thing ? thing.transform.position.ToString("0.0") : "none")}";
                 Debug.Log($"LOOPC step {step}: the crosshair on stick {stick.Id}: {noted[step]}; {I.AimNote()}");
             }
-            Check(noted[0] == noted[2], $"1c: the same things are under the crosshair thin and fat ({noted[0]} / {noted[2]})");
+            Check(noted[0] == noted[1], $"1c: the same things are under the crosshair thin and fat ({noted[0]} / {noted[1]})");
             // and a stick with nothing else round it goes into the pack
             var free = yard.Patch + new Vector3(0f, 0f, -11f);
             free.y = O.Valley.Ground.SurfaceHeight(free.x, free.z);
@@ -234,7 +240,6 @@ namespace GE.Survival.Loop.EditorTools
             yield return GateInput.Tap(Key.F);
             yield return Frames(6);
             Check(I.Inv.CountOf("stick") == had + 1, $"1c: F takes a fat stick into the pack ({had} -> {I.Inv.CountOf("stick")})");
-            rules.dropStep = 1f;
             yield return Seconds(1f);
 
             // the hand rock: counted, and rock by its kg
@@ -295,7 +300,7 @@ namespace GE.Survival.Loop.EditorTools
             var world = new HaulRules { byWeight = true, camera = true, lookBack = true };
             int rows = world.Read(file);
             Check(h.On && rig.OneRule, "1: the weight rule is on in the playground");
-            Check(rows == HaulRules.Rows.Length && !world.byWeight && world.parkM == 0f && world.dropStep == 0f && !world.camera && !world.lookBack, $"1: the play world's sheet has {rows} haul rows of {HaulRules.Rows.Length}, by weight {world.byWeight}, parking {world.parkM:0} m");
+            Check(rows == HaulRules.Rows.Length && !world.byWeight && world.parkM == 0f && world.fatStick == 1.6f && world.fatKindling == 1.6f && world.fatStone == 1f && !world.camera && !world.lookBack, $"1: the play world's sheet has {rows} haul rows of {HaulRules.Rows.Length}, by weight {world.byWeight}, parking {world.parkM:0} m");
             Check(!new HaulRules().byWeight, "1: off is also the code's own default");
             var curve = move.Settings.windLoad.load;
             Check(curve.Length == 5 && curve[4].x == 200f, $"1: the load curve goes on to {curve[curve.Length - 1].x:0} kg (x{curve[curve.Length - 1].y:0.00})");

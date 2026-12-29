@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace GE.Survival.Loop.EditorTools
 {
-    // SMALL-DROPS-LOOK-1: the yard's patch of sticks, kindling and hand rocks from 5, 15, 30 and 60 m, at step 0, 1 and 2 from the same
+    // SMALL-DROPS-LOOK-1: the yard's patch of sticks, kindling and hand rocks from 5, 15, 30 and 60 m, thin (0) and as it is (1) from the same
     // spots, then the frames of a walk up to it. Needs the graphics card (-batchmode WITHOUT -nographics); it opens no window.
     //   GE_DROPS_OUT = the folder the pictures go to (outside the repository)
     public static partial class LoopTools
@@ -139,13 +139,14 @@ namespace GE.Survival.Loop.EditorTools
             var follow = O.Valley.Camera;
             follow.enabled = false;
             foreach (bool night in new[] { false, true })
-            foreach (int step in new[] { 0, 1, 2 })
+            foreach (int step in new[] { 0, 1 })
             {
                 DsLight(pw, night);
                 // the fog and the falling snow come in by themselves
                 if (step == 0) yield return Seconds(60f);
                 if (night && step == 0) yield return DsFire(at + Vector3.Cross(Vector3.up, best) * 5.5f);
-                HaulRules.Live.dropStep = step;
+                HaulRules.Live.fatStick = step == 0 ? 1f : 1.6f;
+                HaulRules.Live.fatKindling = HaulRules.Live.fatStick;
                 foreach (float m in new[] { 5f, 15f, 30f, 60f })
                 {
                     // he stands behind the camera, so what depends on where he is is as it would be in play

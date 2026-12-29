@@ -13,8 +13,6 @@ namespace GE.Survival.Playground
         public const string OffKey = "GE_HAUL";
         const float ParkM = 32f;
         PlaygroundWorld world;
-        [Tooltip("SMALL-DROPS-LOOK-1, in play: 0 the thin look, 1 fat, 2 fatter")] [Range(0, 2)] public int fat = 1;
-        int fatSet = -1;
         [Tooltip("HAUL-WEIGHT-1, in play: the look back at the load, middle mouse button held")] public bool lookBack;
         bool lookSet;
         LoopHaul haul;
@@ -51,12 +49,7 @@ namespace GE.Survival.Playground
                 ThinTree = axe.PlantAt(On(c + new Vector3(9f, 0f, 7f)), 14f, 6f, 7f, "yard tree, thin");
                 ThickTree = axe.PlantAt(On(c + new Vector3(14f, 0f, 7f)), 32f, 12f, 12f, "yard tree, thick");
             }
-            // the slider speaks only when it is moved, so a gate can set the rule itself
-            if (Laid && fat != fatSet)
-            {
-                fatSet = fat;
-                HaulRules.Live.dropStep = fat;
-            }
+            // the box speaks only when it is ticked, so a gate can set the rule itself
             if (Laid && lookBack != lookSet)
             {
                 lookSet = lookBack;
@@ -79,8 +72,6 @@ namespace GE.Survival.Playground
             if (n != HaulRules.Rows.Length) Debug.LogWarning($"HAUL yard: {n} of {HaulRules.Rows.Length} haul rows in the sheet; the rest are the code's own");
             rules.byWeight = true;
             if (rules.parkM <= 0f) rules.parkM = ParkM;
-            if (rules.dropStep >= 1f) fat = Mathf.RoundToInt(rules.dropStep);
-            fatSet = -1;
             lookBack |= rules.lookBack;
             lookSet = !lookBack;
             var c = world.Rig.CampAt;

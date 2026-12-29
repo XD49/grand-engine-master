@@ -233,6 +233,8 @@ namespace GE.Survival.Hud
         void FireWords()
         {
             var s = hud.State;
+            // nothing beside the death line
+            if (CrashWatchDeath.Down) return;
             if (!fire || !fire.Ready) return;
             var eye = Eye;
             if (!eye) return;

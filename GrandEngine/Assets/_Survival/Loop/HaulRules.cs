@@ -47,14 +47,10 @@ namespace GE.Survival.Loop
         [Tooltip("...and this high over his feet, m")] public float lookUp = 2.4f;
         [Tooltip("Round and back over this time, s")] public float lookS = 0.35f;
 
-        [Header("SMALL-DROPS-LOOK-1: how fat the small things that lie about are drawn (the look only)")]
-        [Tooltip("0: as he played it, 1: fat, 2: fatter")] public float dropStep;
-        public float stick1 = 1.6f;
-        public float stick2 = 2.2f;
-        public float kindling1 = 1.6f;
-        public float kindling2 = 2.2f;
-        public float stone1 = 1.15f;
-        public float stone2 = 1.35f;
+        [Header("SMALL-DROPS-LOOK-1: how fat the small things that lie about are drawn, times (the look only; 1 = the thin look). The director picked 1.6 for sticks and kindling on 29 Dec")]
+        public float fatStick = 1.6f;
+        public float fatKindling = 1.6f;
+        public float fatStone = 1f;
 
         /// <summary>The one set in use (the crash world's sheet and the playground write into it)</summary>
         public static HaulRules Live { get; private set; } = new HaulRules();
@@ -98,13 +94,9 @@ namespace GE.Survival.Loop
             R("haul.look_side_m", r => r.lookSide, (r, v) => r.lookSide = v),
             R("haul.look_up_m", r => r.lookUp, (r, v) => r.lookUp = v),
             R("haul.look_s", r => r.lookS, (r, v) => r.lookS = v),
-            R("drops.step", r => r.dropStep, (r, v) => r.dropStep = v),
-            R("drops.stick_1", r => r.stick1, (r, v) => r.stick1 = v),
-            R("drops.stick_2", r => r.stick2, (r, v) => r.stick2 = v),
-            R("drops.kindling_1", r => r.kindling1, (r, v) => r.kindling1 = v),
-            R("drops.kindling_2", r => r.kindling2, (r, v) => r.kindling2 = v),
-            R("drops.stone_1", r => r.stone1, (r, v) => r.stone1 = v),
-            R("drops.stone_2", r => r.stone2, (r, v) => r.stone2 = v),
+            R("drops.stick", r => r.fatStick, (r, v) => r.fatStick = v),
+            R("drops.kindling", r => r.fatKindling, (r, v) => r.fatKindling = v),
+            R("drops.stone", r => r.fatStone, (r, v) => r.fatStone = v),
         };
         /// <summary>The haul rows of the sheet's text written into these rules; how many were found</summary>
         public int Read(string csv)

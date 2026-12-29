@@ -8,7 +8,7 @@ Branch `survival/haul-weight-1`. Measured in the play world, seed 1, 29 Dec, fro
 2. **1.6x is on thickness only, the length stays.** Volume grows 2.56 times. The stick and the kindling as drawn are then 50 kg/m3.
 3. **The hand rock has the largest gap in the pack.** It is drawn 29 x 18 x 24 cm. That is 6.2 litres, and in stone 16 kg. The pack says 2 kg.
 4. **The river rock is right:** 24.5 kg, 2670 kg/m3.
-5. **I reported something wrong before.** The 1.6x did nothing to sticks and kindling in the play world until today, only in the playground. It is mended; the code is pushed after its test set. The test now reads the thickness itself: 4.0 cm at 1x, 6.4 cm at 1.6x.
+5. **I reported something wrong before.** The 1.6x did nothing to sticks and kindling in the play world until today, only in the playground. It is mended. The test now reads the thickness itself: 4.0 cm at 1x, 6.4 cm at 1.6x.
 
 ## The table (play world)
 

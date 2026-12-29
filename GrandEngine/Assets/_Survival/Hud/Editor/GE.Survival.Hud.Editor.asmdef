@@ -2,6 +2,7 @@
     "name": "GE.Survival.Hud.Editor",
     "rootNamespace": "GE.Survival.Hud.EditorTools",
     "references": [
+        "GE.Survival.Items",
         "GE.Survival.Hud",
         "GE.Survival.Core",
         "GE.Survival.Move",

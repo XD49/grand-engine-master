@@ -1,6 +1,23 @@
 # SMALL-DROPS-LOOK-1: fatter sticks, kindling and stones; and the two rock sizes
 
-Branch `survival/haul-weight-1`. Built for the playground. The play world keeps today's look: `drops.step` is 0 in numbers.csv.
+Branch `survival/haul-weight-1`.
+
+**Decided by the director on 29 Dec: 1.6x for sticks and kindling.** It is on in the play world and in the playground. The 2.2x variant is gone. Hand stones stay as they were.
+
+| Row in numbers.csv | Value | |
+|---|---|---|
+| `drops.stick` | 1.6 | 4.0 cm drawn before, 6.4 cm now |
+| `drops.kindling` | 1.6 | the same |
+| `drops.stone` | 1 | as before |
+
+- 1 is the thin look. The numbers can be changed in play, and what lies about changes at once.
+- **Mended on 29 Dec, late:** the first build of these numbers did nothing to sticks and kindling in the play world, only in the playground, so the first play world pictures at 1x and 1.6x showed the same sticks. The test now reads the thickness itself: 4.0 cm at 1x, 6.4 cm at 1.6x.
+- In the play world a kindling is one rod: 2.0 cm before, 3.2 cm now. The 4.0 and 6.4 cm above are the playground's bundle.
+- **No longer look only (the director, 29 Dec):** weight is to follow the drawn volume. The office changes the masses; the numbers are in `reports/world/weights-1/README.md`.
+- Kg, length, stacks and burning are as before. **What he grabs is as thick as what he sees**, so a pile stands a little higher.
+- Pictures in the play world, day, 15 m, on the PC only: `stills/play_day_15m_0` to `_3`, each at x1.6 and x1.0. Number 3 shows it best.
+
+What follows is the study he picked from; "Step 1" is what was picked.
 
 ## Weak points first
 
@@ -14,16 +31,14 @@ Branch `survival/haul-weight-1`. Built for the playground. The play world keeps 
 
 ## The pick
 
-Step 1 (x1.6) is my pick and what the playground starts with. Step 2 (x2.2) makes a stick 9 cm across, as thick as a young tree.
+Step 1 (x1.6) was my pick. Step 2 (x2.2) makes a stick 9 cm across, as thick as a young tree.
 
-| Row in numbers.csv | Value | Drawn today | Step 1 | Step 2 |
+| Row at the time | Value | Drawn thin | Step 1 | Step 2 |
 |---|---|---|---|---|
 | `drops.step` | 0 | | playground 1 | |
 | `drops.stick_1`, `_2` | 1.6, 2.2 | 4.0 cm | 6.4 cm | 8.8 cm |
 | `drops.kindling_1`, `_2` | 1.6, 2.2 | 4.0 cm (a small bundle already) | 6.4 cm | 8.8 cm |
 | `drops.stone_1`, `_2` | 1.15, 1.35 | 29 x 24 cm, 18 high | 33 x 28, 26 high | 39 x 32, 30 high |
-
-All values are stand-ins. Changing `drops.step` in play changes what already lies about.
 
 ## What the pictures show
 
@@ -55,12 +70,6 @@ On the PC only: `reports/world/small-drops-look-1/stills/`. In it `compare/` has
 | In a recipe | counted (the axe asks for one); also rock by its kg | rock by its kg |
 
 A recipe that asks for kg of rock takes big pieces as before and makes up the rest with hand rocks. The calls crafting uses have not changed.
-
-## How to see it
-
-1. Open the project on this branch, menu `Survival/Playground`, press Play.
-2. The patch of sticks, kindling and hand rocks lies about 28 m to the side of the haul yard.
-3. Click the object `WoodFireRig` in the Hierarchy; its part `Haul Yard` has the slider `fat`: 0 thin, 1 fat, 2 fatter. The patch changes at once.
 
 ## Runs
 

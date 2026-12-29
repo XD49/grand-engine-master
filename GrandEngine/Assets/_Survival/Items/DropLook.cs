@@ -4,7 +4,7 @@ namespace GE.Survival.Items
 {
     // SMALL-DROPS-LOOK-1 (the director, 29 Dec): "I think we need to make it fatter (opposite of thin)". How much thicker the small
     // things that lie about are drawn and grabbed: sticks, kindling, hand stones. Only the shape: length, kg, burning and stacks stay.
-    // 1 everywhere is the look he has played. The step is the row drops.step (0 off, 1 fat, 2 fatter); the loop's haul rules set it.
+    // 1 everywhere is the look he has played. The numbers are the rows drops.stick, drops.kindling and drops.stone; the loop's haul rules set them.
     public static class DropLook
     {
         public static float Stick = 1f;

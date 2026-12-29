@@ -24,6 +24,14 @@
 - **To turn it on:** write `cam.tight,1`
 - **To turn it off again:** delete the row, or write `cam.tight,0`
 
+### The two brightest fires cast shadows
+
+- **Its name in the file:** `fire.shadow_brightest`
+- **What it does:** near him, the two brightest real fires cast shadows, all the time. A burning stick on the ground never does. When another fire becomes clearly brighter, one shadow fades out and the other fades in.
+- **Default: OFF.** Off is as before: the two fire lights nearest him cast, burning sticks too. Every playground.
+- **To turn it on:** write `fire.shadow_brightest,1`
+- **To turn it off again:** delete the row, or write `fire.shadow_brightest,0`
+
 ### Roofs keep the snow off
 
 - **Its name in the file:** `fire.roof`
@@ -35,9 +43,9 @@
 ### Fire words
 
 - **Its name in the file:** `fire.words`
-- **What it does:** the words a fire says when you look at it (how long it will last), shown with F12.
-- **Default: OFF.** With this off, F12 no longer shows fire words. Today F12 shows the old ones. Normal play (without F12) shows no fire words either way.
-- **To turn it on:** write `fire.words,1` (the new words, with F12). Works in every playground (read as Play starts).
+- **What it does:** the words a fire says when you look at it (whether it lasts the night). They stand on a small plate beside the fire, with no key to press.
+- **Default: OFF.** With this off, no fire says anything, with or without F12.
+- **To turn it on:** write `fire.words,1` (the words show by themselves; F12 is not needed). Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.words,0`
 
 ### Crafting slice

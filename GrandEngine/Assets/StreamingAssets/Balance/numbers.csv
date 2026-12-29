@@ -199,13 +199,9 @@ haul.look_front_m,3,m,1,8
 haul.look_side_m,2.2,m,0,4
 haul.look_up_m,2.4,m,0.5,5
 haul.look_s,0.35,s,0.05,2
-drops.step,0,0 off 1 fat 2 fatter,0,2
-drops.stick_1,1.6,times,1,4
-drops.stick_2,2.2,times,1,4
-drops.kindling_1,1.6,times,1,4
-drops.kindling_2,2.2,times,1,4
-drops.stone_1,1.15,times,1,3
-drops.stone_2,1.35,times,1,3
+drops.stick,1.6,times (the director 29 Dec; 1 = the thin look),1,4
+drops.kindling,1.6,times (the director 29 Dec; 1 = the thin look),1,4
+drops.stone,1,times,1,3
 check.day_air_c,-6,°C,-6.06,-5.94
 check.night_air_c,-20.5,°C,-20.705,-20.295
 check.day_felt_c,-6,°C,-6.06,-5.94
@@ -227,3 +223,7 @@ check.charger_hits_open,10,hits,9.9,10.1
 check.raid_total,84,machines,83.16,84.84
 check.raid_last_s,108,seconds,106.92,109.08
 check.thaw_25c_s,240,seconds,237.6,242.4
+fire.shadow_min_kw,5,kW (stand-in; a burning stick is 1 to 3),0,100
+fire.shadow_area_m,30,m (stand-in),1,200
+fire.shadow_margin,0.25,share (stand-in),0,5
+fire.shadow_fade_s,0.8,seconds,0,10
