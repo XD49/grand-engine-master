@@ -1,0 +1,84 @@
+MINE today seed  1 SL  60 m round the start: water 32.3 %, dry under 10 deg 19.7 %, 10-25 43.0 %, over 25 5.0 %, range 18.2 m, mean slope 13.3, steepest 72.7
+MINE today seed  1 SL 120 m round the start: water 47.2 %, dry under 10 deg 22.9 %, 10-25 27.5 %, over 25 2.3 %, range 22.0 m, mean slope 11.7, steepest 73.9
+MINE today seed  1 SL 200 m round the start: water 38.4 %, dry under 10 deg 21.6 %, 10-25 33.4 %, over 25 6.6 %, range 46.0 m, mean slope 13.9, steepest 73.9
+MINE today seed  1 RING 70 to 200 m (where the crash may lie): water 38.9 %, dry under 10 deg 21.6 %, 10-25 32.5 %, over 25 7.0 %, range 46.0 m, mean slope 14.1, steepest 73.9; its land lies -14.5 to +31.6 m against the start centre; nearest water to the start centre 17 m
+MINE today seed  1 PEAK -3240,1678, 523 m over the start centre, 3717 m off
+MINE today seed  1 WAKE at -10.4,-116.2 (23 m, bearing 307): the start centre lies +0.0 to +0.3 m against it, theirs +0.1 FITS; bare slope there 3.4 to 4.1 deg, theirs 7.0; water from the wake place 35 m, theirs from the crash's outline 12.8; their peak 2448,1672, 528 m up, 3033 m off
+MINE today seed  1 ROUND HIS PLACE 75 m (his fires reach 73 m): water 31.0 %, dry under 10 deg 30.8 %, 10-25 35.3 %, over 25 2.9 %, range 19.2 m, mean slope 11.2, steepest 73.3; their pieces span 5.4 m
+MINE today seed  2 SL  60 m round the start: water 5.6 %, dry under 10 deg 4.7 %, 10-25 53.1 %, over 25 36.6 %, range 64.9 m, mean slope 25.9, steepest 64.0
+MINE today seed  2 SL 120 m round the start: water 17.8 %, dry under 10 deg 17.1 %, 10-25 23.6 %, over 25 41.5 %, range 132.8 m, mean slope 26.9, steepest 67.6
+MINE today seed  2 SL 200 m round the start: water 25.8 %, dry under 10 deg 18.5 %, 10-25 14.5 %, over 25 41.2 %, range 188.3 m, mean slope 28.5, steepest 67.6
+MINE today seed  2 RING 70 to 200 m (where the crash may lie): water 28.4 %, dry under 10 deg 19.8 %, 10-25 10.1 %, over 25 41.7 %, range 188.3 m, mean slope 29.0, steepest 67.6; its land lies -18.4 to +169.9 m against the start centre; nearest water to the start centre 25 m
+MINE today seed  2 PEAK 2376,-1002, 500 m over the start centre, 2523 m off
+MINE today seed  2 WAKE at -31.0,-81.8 (62 m, bearing 321): the start centre lies +10.1 to +10.6 m against it, theirs +10.4 FITS; bare slope there 6.4 to 7.4 deg, theirs 19.0; water from the wake place 33 m, theirs from the crash's outline 12.5; their peak 2376,1632, 495 m up, 2952 m off
+MINE today seed  2 ROUND HIS PLACE 75 m (his fires reach 73 m): water 24.8 %, dry under 10 deg 39.7 %, 10-25 30.7 %, over 25 4.8 %, range 27.8 m, mean slope 10.4, steepest 54.0; their pieces span 3.8 m
+MINE today seed  3 SL  60 m round the start: water 23.7 %, dry under 10 deg 55.6 %, 10-25 20.4 %, over 25 0.3 %, range 11.0 m, mean slope 8.0, steepest 28.0
+MINE today seed  3 SL 120 m round the start: water 12.2 %, dry under 10 deg 70.8 %, 10-25 16.7 %, over 25 0.3 %, range 22.2 m, mean slope 6.4, steepest 28.0
+MINE today seed  3 SL 200 m round the start: water 7.3 %, dry under 10 deg 58.2 %, 10-25 23.1 %, over 25 11.4 %, range 70.7 m, mean slope 10.8, steepest 45.5
+MINE today seed  3 RING 70 to 200 m (where the crash may lie): water 5.5 %, dry under 10 deg 57.6 %, 10-25 24.0 %, over 25 12.9 %, range 70.7 m, mean slope 11.2, steepest 45.5; its land lies -7.5 to +63.2 m against the start centre; nearest water to the start centre 0 m
+MINE today seed  3 PEAK -2952,758, 569 m over the start centre, 3090 m off
+MINE today seed  3 WAKE at 64.2,-156.2 (62 m, bearing 115): the start centre lies -6.4 to -6.3 m against it, theirs -6.4 FITS; bare slope there 0.4 to 0.7 deg, theirs 8.7; water from the wake place 37 m, theirs from the crash's outline 13.1; their peak -2952,752, 569 m up, 3089 m off
+MINE today seed  3 ROUND HIS PLACE 75 m (his fires reach 73 m): water 17.3 %, dry under 10 deg 70.3 %, 10-25 12.4 %, over 25 0.0 %, range 11.4 m, mean slope 5.7, steepest 18.7; their pieces span 4.4 m
+MINE today seed  4 SL  60 m round the start: water 27.0 %, dry under 10 deg 32.1 %, 10-25 40.9 %, over 25 0.0 %, range 13.6 m, mean slope 9.7, steepest 14.6
+MINE today seed  4 SL 120 m round the start: water 21.4 %, dry under 10 deg 54.4 %, 10-25 23.0 %, over 25 1.2 %, range 15.7 m, mean slope 7.4, steepest 51.2
+MINE today seed  4 SL 200 m round the start: water 28.6 %, dry under 10 deg 43.0 %, 10-25 26.0 %, over 25 2.5 %, range 37.6 m, mean slope 8.9, steepest 51.2
+MINE today seed  4 RING 70 to 200 m (where the crash may lie): water 29.2 %, dry under 10 deg 43.3 %, 10-25 24.6 %, over 25 2.9 %, range 37.6 m, mean slope 8.9, steepest 51.2; its land lies -5.7 to +31.9 m against the start centre; nearest water to the start centre 8 m
+MINE today seed  4 PEAK -3016,1318, 535 m over the start centre, 3353 m off
+MINE today seed  4 WAKE at 62.3,-89.1 (68 m, bearing 53): the start centre lies -0.6 to -0.5 m against it, theirs -0.5 FITS; bare slope there 0.5 to 1.0 deg, theirs 10.6; water from the wake place 27 m, theirs from the crash's outline 15.0; their peak -3016,1016, 530 m up, 3234 m off
+MINE today seed  4 ROUND HIS PLACE 75 m (his fires reach 73 m): water 17.1 %, dry under 10 deg 72.0 %, 10-25 10.9 %, over 25 0.0 %, range 11.2 m, mean slope 5.2, steepest 23.4; their pieces span 4.7 m
+MINE today seed  5 SL  60 m round the start: water 10.7 %, dry under 10 deg 79.1 %, 10-25 10.2 %, over 25 0.0 %, range 9.8 m, mean slope 4.6, steepest 16.6
+MINE today seed  5 SL 120 m round the start: water 12.9 %, dry under 10 deg 60.4 %, 10-25 17.8 %, over 25 8.8 %, range 43.9 m, mean slope 9.2, steepest 40.0
+MINE today seed  5 SL 200 m round the start: water 10.5 %, dry under 10 deg 49.5 %, 10-25 21.0 %, over 25 19.0 %, range 123.7 m, mean slope 13.8, steepest 54.1
+MINE today seed  5 RING 70 to 200 m (where the crash may lie): water 9.8 %, dry under 10 deg 46.4 %, 10-25 22.0 %, over 25 21.7 %, range 123.7 m, mean slope 14.9, steepest 54.1; its land lies -8.5 to +115.2 m against the start centre; nearest water to the start centre 38 m
+MINE today seed  5 PEAK 888,3606, 558 m over the start centre, 3838 m off
+MINE today seed  5 WAKE at 6.1,-118.1 (12 m, bearing 351): the start centre lies -0.1 to -0.1 m against it, theirs -0.1 FITS; bare slope there 0.4 to 0.7 deg, theirs 6.3; water from the wake place 38 m, theirs from the crash's outline 15.8; their peak 888,3608, 558 m up, 3840 m off
+MINE today seed  5 ROUND HIS PLACE 75 m (his fires reach 73 m): water 19.6 %, dry under 10 deg 70.6 %, 10-25 9.8 %, over 25 0.0 %, range 11.9 m, mean slope 5.1, steepest 19.3; their pieces span 1.9 m
+MINE today seed  6 SL  60 m round the start: water 40.7 %, dry under 10 deg 30.8 %, 10-25 27.5 %, over 25 1.0 %, range 9.5 m, mean slope 9.7, steepest 33.1
+MINE today seed  6 SL 120 m round the start: water 35.3 %, dry under 10 deg 42.3 %, 10-25 19.4 %, over 25 3.1 %, range 19.4 m, mean slope 9.2, steepest 69.5
+MINE today seed  6 SL 200 m round the start: water 25.4 %, dry under 10 deg 27.9 %, 10-25 20.0 %, over 25 26.6 %, range 85.1 m, mean slope 20.0, steepest 69.9
+MINE today seed  6 RING 70 to 200 m (where the crash may lie): water 23.2 %, dry under 10 deg 26.7 %, 10-25 19.9 %, over 25 30.2 %, range 85.1 m, mean slope 21.2, steepest 69.9; its land lies -8.7 to +76.4 m against the start centre; nearest water to the start centre 21 m
+MINE today seed  6 PEAK -2544,-2218, 579 m over the start centre, 3297 m off
+MINE today seed  6 WAKE at -12.7,-147.4 (27 m, bearing 230): the start centre lies -4.6 to -4.1 m against it, theirs -4.6 FITS; bare slope there 1.1 to 12.7 deg, theirs 13.9; water from the wake place 31 m, theirs from the crash's outline 12.5; their peak -2544,-2216, 578 m up, 3296 m off
+MINE today seed  6 ROUND HIS PLACE 75 m (his fires reach 73 m): water 28.7 %, dry under 10 deg 47.4 %, 10-25 22.3 %, over 25 1.5 %, range 11.5 m, mean slope 8.3, steepest 48.6; their pieces span 3.0 m
+MINE today seed  7 SL  60 m round the start: water 0.0 %, dry under 10 deg 37.6 %, 10-25 44.7 %, over 25 17.6 %, range 34.8 m, mean slope 14.8, steepest 40.5
+MINE today seed  7 SL 120 m round the start: water 4.3 %, dry under 10 deg 51.1 %, 10-25 25.4 %, over 25 19.3 %, range 65.2 m, mean slope 12.8, steepest 42.3
+MINE today seed  7 SL 200 m round the start: water 11.5 %, dry under 10 deg 50.2 %, 10-25 19.1 %, over 25 19.1 %, range 130.1 m, mean slope 13.8, steepest 55.3
+MINE today seed  7 RING 70 to 200 m (where the crash may lie): water 13.1 %, dry under 10 deg 51.1 %, 10-25 16.6 %, over 25 19.1 %, range 130.1 m, mean slope 13.8, steepest 55.3; its land lies -20.5 to +109.6 m against the start centre; nearest water to the start centre 92 m
+MINE today seed  7 PEAK -3384,-1946, 520 m over the start centre, 3848 m off
+MINE today seed  7 WAKE at 23.6,-175.4 (48 m, bearing 161): the start centre lies +10.4 to +10.7 m against it, theirs +10.6 FITS; bare slope there 3.9 to 5.8 deg, theirs 19.8; water from the wake place 45 m, theirs from the crash's outline 20.9; their peak -3384,-136, 520 m up, 3392 m off
+MINE today seed  7 ROUND HIS PLACE 75 m (his fires reach 73 m): water 7.4 %, dry under 10 deg 51.9 %, 10-25 33.1 %, over 25 7.7 %, range 33.4 m, mean slope 10.7, steepest 40.5; their pieces span 10.6 m
+MINE today seed  8 SL  60 m round the start: water 0.0 %, dry under 10 deg 0.9 %, 10-25 27.1 %, over 25 72.0 %, range 95.1 m, mean slope 35.2, steepest 62.9
+MINE today seed  8 SL 120 m round the start: water 0.0 %, dry under 10 deg 24.2 %, 10-25 24.7 %, over 25 51.0 %, range 132.7 m, mean slope 27.1, steepest 62.9
+MINE today seed  8 SL 200 m round the start: water 9.1 %, dry under 10 deg 28.9 %, 10-25 18.6 %, over 25 43.4 %, range 157.0 m, mean slope 24.3, steepest 62.9
+MINE today seed  8 RING 70 to 200 m (where the crash may lie): water 10.3 %, dry under 10 deg 32.3 %, 10-25 17.2 %, over 25 40.2 %, range 157.0 m, mean slope 22.8, steepest 61.5; its land lies -39.6 to +117.5 m against the start centre; nearest water to the start centre 127 m
+MINE today seed  8 PEAK 1784,-1058, 470 m over the start centre, 2004 m off
+MINE today seed  8 WAKE at -2.6,-54.7 (76 m, bearing 352): the start centre lies +30.1 to +30.4 m against it, theirs +30.3 FITS; bare slope there 3.5 to 4.3 deg, theirs 3.7; water from the wake place 83 m, theirs from the crash's outline 18.2; their peak -1840,2048, 467 m up, 2856 m off
+MINE today seed  8 ROUND HIS PLACE 75 m (his fires reach 73 m): water 0.0 %, dry under 10 deg 64.7 %, 10-25 24.2 %, over 25 11.1 %, range 34.6 m, mean slope 10.2, steepest 48.8; their pieces span 3.6 m
+MINE today seed  9 SL  60 m round the start: water 0.0 %, dry under 10 deg 78.6 %, 10-25 21.4 %, over 25 0.0 %, range 16.1 m, mean slope 6.3, steepest 24.5
+MINE today seed  9 SL 120 m round the start: water 5.4 %, dry under 10 deg 58.5 %, 10-25 20.6 %, over 25 15.5 %, range 64.4 m, mean slope 11.5, steepest 52.9
+MINE today seed  9 SL 200 m round the start: water 9.5 %, dry under 10 deg 41.4 %, 10-25 24.0 %, over 25 25.0 %, range 150.4 m, mean slope 17.7, steepest 58.9
+MINE today seed  9 RING 70 to 200 m (where the crash may lie): water 10.8 %, dry under 10 deg 36.9 %, 10-25 24.0 %, over 25 28.2 %, range 150.4 m, mean slope 19.3, steepest 58.9; its land lies -11.8 to +138.6 m against the start centre; nearest water to the start centre 66 m
+MINE today seed  9 PEAK -144,3102, 541 m over the start centre, 3236 m off
+MINE today seed  9 WAKE at 14.0,-140.4 (12 m, bearing 150): the start centre lies +0.3 to +0.7 m against it, theirs +0.5 FITS; bare slope there 5.7 to 6.2 deg, theirs 6.5; water from the wake place 60 m, theirs from the crash's outline 43.4; their peak -144,3104, 542 m up, 3238 m off
+MINE today seed  9 ROUND HIS PLACE 75 m (his fires reach 73 m): water 1.8 %, dry under 10 deg 69.5 %, 10-25 25.1 %, over 25 3.6 %, range 26.1 m, mean slope 8.0, steepest 32.9; their pieces span 1.8 m
+MINE today seed 10 SL  60 m round the start: water 33.6 %, dry under 10 deg 43.9 %, 10-25 22.5 %, over 25 0.0 %, range 9.9 m, mean slope 8.2, steepest 16.1
+MINE today seed 10 SL 120 m round the start: water 16.4 %, dry under 10 deg 65.9 %, 10-25 17.2 %, over 25 0.5 %, range 18.5 m, mean slope 5.9, steepest 36.3
+MINE today seed 10 SL 200 m round the start: water 18.9 %, dry under 10 deg 57.2 %, 10-25 19.5 %, over 25 4.4 %, range 54.4 m, mean slope 8.3, steepest 58.7
+MINE today seed 10 RING 70 to 200 m (where the crash may lie): water 17.5 %, dry under 10 deg 58.4 %, 10-25 19.1 %, over 25 5.0 %, range 54.4 m, mean slope 8.3, steepest 58.7; its land lies -10.4 to +44.0 m against the start centre; nearest water to the start centre 21 m
+MINE today seed 10 PEAK 2384,-3210, 550 m over the start centre, 3890 m off
+MINE today seed 10 WAKE at -7.0,-157.1 (31 m, bearing 209): the start centre lies -3.8 to -3.5 m against it, theirs -3.7 FITS; bare slope there 2.4 to 8.7 deg, theirs 8.5; water from the wake place 36 m, theirs from the crash's outline 18.2; their peak 2384,-3208, 550 m up, 3888 m off
+MINE today seed 10 ROUND HIS PLACE 75 m (his fires reach 73 m): water 20.6 %, dry under 10 deg 58.8 %, 10-25 19.5 %, over 25 1.1 %, range 14.4 m, mean slope 7.2, steepest 36.2; their pieces span 4.6 m
+MINE today seed 11 SL  60 m round the start: water 15.9 %, dry under 10 deg 68.5 %, 10-25 13.1 %, over 25 2.4 %, range 13.8 m, mean slope 6.5, steepest 39.6
+MINE today seed 11 SL 120 m round the start: water 11.7 %, dry under 10 deg 53.7 %, 10-25 24.3 %, over 25 10.4 %, range 45.0 m, mean slope 10.2, steepest 39.6
+MINE today seed 11 SL 200 m round the start: water 10.2 %, dry under 10 deg 39.7 %, 10-25 28.4 %, over 25 21.7 %, range 111.8 m, mean slope 14.9, steepest 51.9
+MINE today seed 11 RING 70 to 200 m (where the crash may lie): water 9.5 %, dry under 10 deg 36.1 %, 10-25 30.0 %, over 25 24.3 %, range 111.8 m, mean slope 15.9, steepest 51.9; its land lies -19.4 to +92.4 m against the start centre; nearest water to the start centre 30 m
+MINE today seed 11 PEAK 3448,-2034, 560 m over the start centre, 3932 m off
+MINE today seed 11 WAKE at -1.6,-122.8 (12 m, bearing 307): the start centre lies +0.0 to +0.2 m against it, theirs +0.1 FITS; bare slope there 2.6 to 3.1 deg, theirs 7.0; water from the wake place 27 m, theirs from the crash's outline 15.2; their peak 3448,-2040, 560 m up, 3935 m off
+MINE today seed 11 ROUND HIS PLACE 75 m (his fires reach 73 m): water 15.7 %, dry under 10 deg 66.4 %, 10-25 15.8 %, over 25 2.1 %, range 17.5 m, mean slope 7.0, steepest 39.5; their pieces span 5.8 m
+MINE today seed 12 SL  60 m round the start: water 26.4 %, dry under 10 deg 61.6 %, 10-25 12.0 %, over 25 0.0 %, range 6.4 m, mean slope 5.4, steepest 12.3
+MINE today seed 12 SL 120 m round the start: water 16.1 %, dry under 10 deg 68.7 %, 10-25 13.7 %, over 25 1.6 %, range 21.0 m, mean slope 5.5, steepest 32.6
+MINE today seed 12 SL 200 m round the start: water 9.9 %, dry under 10 deg 63.7 %, 10-25 21.7 %, over 25 4.8 %, range 44.9 m, mean slope 8.0, steepest 42.0
+MINE today seed 12 RING 70 to 200 m (where the crash may lie): water 8.0 %, dry under 10 deg 63.4 %, 10-25 23.0 %, over 25 5.5 %, range 44.9 m, mean slope 8.3, steepest 42.0; its land lies -5.2 to +39.7 m against the start centre; nearest water to the start centre 0 m
+MINE today seed 12 PEAK 4008,-122, 565 m over the start centre, 4000 m off
+MINE today seed 12 WAKE at -23.5,-154.6 (40 m, bearing 232): the start centre lies -2.7 to -2.7 m against it, theirs -2.7 FITS; bare slope there 0.7 to 0.9 deg, theirs 7.6; water from the wake place 25 m, theirs from the crash's outline 11.6; their peak 4016,-128, 567 m up, 4008 m off
+MINE today seed 12 ROUND HIS PLACE 75 m (his fires reach 73 m): water 25.5 %, dry under 10 deg 61.5 %, 10-25 13.0 %, over 25 0.0 %, range 8.1 m, mean slope 5.1, steepest 12.7; their pieces span 1.4 m
