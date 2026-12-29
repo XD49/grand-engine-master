@@ -4,6 +4,7 @@ using System.IO;
 using GE.Survival.Camp;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
+using GE.Survival.Loop.EditorTools;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
