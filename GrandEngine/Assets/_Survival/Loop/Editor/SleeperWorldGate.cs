@@ -37,6 +37,7 @@ namespace GE.Survival.Loop.EditorTools
             var rig = wp.Rig; var mix = rig.Mix; var pl = rig.Player.transform; var cam = rig.Cam; var gun = wp.Gun;
             Check(gun != null && gun.Ready, "0: the crash world handed the rifle over (LoopGun ready)");
             Time.captureFramerate = 30;
+            KeepAlive();
             yield return Seconds(6f); // the crash world lays its site and stands him at it
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
 
