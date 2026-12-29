@@ -237,5 +237,8 @@ fire.shadow_fade_s,0.8,seconds,0,10
 loot.light_strength,0.05,strength of the small light on a drop; works only with the switch loot.parts on (office stand-in),0,20
 loot.light_range_m,1,m; how far that light reaches over the snow (office stand-in),0,20
 loot.seen_m,30,m; how far its glint is seen through fog (office stand-in),0,200
+loot.glint_min_px,3,pixels of a 1080-line picture; its glint is never drawn narrower than this however far off (another height: the same share),0,20
+loot.glint_far_strength,1,share; how strong the glint still is at loot.seen_m (office stand-in),0,1
+loot.glint_twinkle,0.3,share of the glint that slowly comes and goes; 0 = steady (office stand-in),0,1
 loot.most_lying,40,drops lying about at most; the oldest goes,1,200
 loot.take_m,1.3,m; a drop is taken by walking this near,0.2,5
