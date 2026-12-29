@@ -59,6 +59,7 @@ namespace GE.Survival.Loop
             SheetRows.H<TorchSettings>("fire.torch_pile_m", s => s.pileM, (s, v) => s.pileM = v);
             SheetRows.H<TorchSettings>("fire.torch_word_m", s => s.wordM, (s, v) => s.wordM = v);
             SheetRows.SwStatic("fire.torch", () => LoopTorch.On, v => LoopTorch.On = v);
+            SheetRows.SwStatic("fire.torch_two_logs", () => LoopTorch.TwoLogs, v => LoopTorch.TwoLogs = v);
         }
     }
 
@@ -230,6 +231,8 @@ namespace GE.Survival.Loop
 
         public static readonly TorchSettings S = new TorchSettings();
         public static LoopTorch I { get; private set; }
+        // on: a thrown one is laid where two logs hold its weight (TorchRest). Off: over the top log at the middle of the hot wood, as before
+        public static bool TwoLogs = true;
         static bool on;
         public static bool On
         {
@@ -655,7 +658,7 @@ namespace GE.Survival.Loop
             if (Flat(rig.Hold.TossLand - at).magnitude > 0.8f) return;
             Vector3 a;
             Vector3 b;
-            if (Rest(p, t, at, out var lie))
+            if (TwoLogs && Rest(p, t, at, out var lie))
             {
                 a = lie.A + Vector3.up * TouchDownM;
                 b = lie.B + Vector3.up * TouchDownM;
@@ -667,7 +670,7 @@ namespace GE.Survival.Loop
                 TorchRule.Across(at, top.B - top.A, Along(p, t, 1f) - Along(p, t, 0f), p.Len, t.Drawn, out a, out b);
                 a.y = rig.RestY(a, Vector3.Lerp(a, b, t.Drawn), WoodFireRig.VisR(p), p) + WoodBodies.DropM;
                 b.y = a.y;
-                LastLie = "no place on the pile would hold it: laid over its top log";
+                LastLie = TwoLogs ? "no place on the pile would hold it: laid over its top log" : "fire.torch_two_logs is off: laid over the top log";
             }
             if (p.Mid.y > (a.y + b.y) * 0.5f + 0.25f) return;
             t.Laid = true;

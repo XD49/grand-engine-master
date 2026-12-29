@@ -137,6 +137,14 @@
 - **To turn it on:** write `fire.torch,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.torch,0`
 
+### A thrown torch rests on two logs
+
+- **Its name in the file:** `fire.torch_two_logs`
+- **What it does:** only with `fire.torch` on. A burning stick thrown on a fire is laid where a log holds it on each side of its weight.
+- **Default: ON.** Off lays it over the top log at the middle of the hot wood, as before; it could leave the pile within seconds.
+- **To turn it off:** write `fire.torch_two_logs,0`. Works in every playground (read as Play starts).
+- **To turn it on again:** delete the row, or write `fire.torch_two_logs,1`
+
 ### Hand light from the start
 
 - **Its name in the file:** `light.hand_from_start`

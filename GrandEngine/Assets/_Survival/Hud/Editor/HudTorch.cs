@@ -410,6 +410,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return Under(p, 60);
             Say(lit && !p.AnyHot, $"under the snow it dies in {Time.timeAsDouble - torchT0:0} s: {Parts(p)}");
 
+            Log($"the switches in this run: fire.torch_two_logs {(LoopTorch.TwoLogs ? "on" : "off")}, fire.log_turn {(WoodBodies.LogTurnOn ? "on" : "off")}");
             // Thrown into a fire, five times: from five sides and distances, onto a pile turned another way each time, with less and less of
             // the stick left. All must lie on it. The first is as long in the hand as the one throw of the runs before
             var sides = new[] { 180f, 60f, 300f, 0f, 120f };
