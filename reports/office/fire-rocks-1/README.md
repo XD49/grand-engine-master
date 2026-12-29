@@ -36,7 +36,8 @@ In the fire area's own rows file (`FireScene/FireSceneSheetRows.cs`), added the 
 |---|---|
 | sheet dump, switch off, before and after | every existing row reads the same (the SHEET-READER-1 compare) |
 | plain start and seed-1 start, switch off | today's play |
-| ON: a log going down a slope | stops against a cobble in its way; without it the log goes on |
+| ON: a log going down a slope, at 25 and 35 degrees | stops against a cobble 45 cm below; without it the log goes on past (the log starts to roll between 20 and 22.5 degrees, swept 29 Dec) |
+| ON: the same log at 20 degrees | does not roll: it stays put alone and with the cobble, so the cobble changes nothing there |
 | ON: the count | 0, 1, 8 and 9 cobbles; 1.49 m counts, 1.51 m does not |
-| ON: a burning piece with cobbles | burns longer by exactly the count's share; switch off: the same to the last bit |
+| ON: a burning piece with cobbles | burns longer by the count's share, within 1 %: that 1 % covers float rounding only (one 0.1 s step burns about 0.08 g off a log of about 2 kg, so the kilos before minus after keep 3 to 4 digits); switch off: the same to the last bit |
 | `fire.log_turn` | stays off in every check |

@@ -49,7 +49,7 @@ namespace GE.Survival.FireScene.Tests
             float none = BurntInOneStep(false, false), off = BurntInOneStep(true, false), on = BurntInOneStep(true, true);
             Assert.That(none, Is.GreaterThan(0f), "the log burns");
             Assert.That(off, Is.EqualTo(none), "switch off: the same to the last bit");
-            Assert.That(on, Is.EqualTo(none / 1.2f).Within(none * 0.01f), "4 cobbles: 1.2 times slower (within 1 %: a small part of the loss in a step is not the burning away, and does not slow)");
+            Assert.That(on, Is.EqualTo(none / 1.2f).Within(none * 0.01f), "4 cobbles: 1.2 times slower (within 1 %: float rounding only. One 0.1 s step burns about 0.08 g off a log of about 2 kg, so the kilos before minus after keep only 3 to 4 digits; the burn itself is divided by exactly 1.2)");
             var f = FireRocks.Away(w.Pieces); Assert.That(f[0], Is.EqualTo(1.2f).Within(1e-6f), "away: the piece keeps the count it last had");
             FireRocks.On = false; Assert.That(FireRocks.Away(w.Pieces), Is.Null, "switch off: nothing away either");
         }
@@ -70,13 +70,24 @@ namespace GE.Survival.FireScene.Tests
             float gone = log.Mid.x - x0; if (scene.IsValid()) EditorSceneManager.ClosePreviewScene(scene);
             return gone;
         }
+        // the log starts to roll between 20 and 22.5 degrees (swept 29 Dec: 4 cm at 20, 77 cm at 22.5, 96 cm at 25, 136 cm at 35); so the proof uses 25 and 35
         [Test]
-        public void ALogGoingDownASlopeStopsAtACobble([Values(20f, 30f)] float deg)
+        public void ALogGoingDownASlopeStopsAtACobble([Values(25f, 35f)] float deg)
         {
             float free = LogGoesDown(deg, false, out _), stopped = LogGoesDown(deg, true, out float cx);
             Debug.Log($"FIRE-ROCKS slope {deg} deg: the log went {free * 100f:0} cm alone, {stopped * 100f:0} cm with a cobble {cx * 100f:0} cm below");
             Assert.That(free, Is.GreaterThan(cx + 0.3f), "alone, the log goes on past where the cobble would be");
             Assert.That(stopped, Is.LessThan(cx), "with the cobble, it stops before the cobble's middle");
+        }
+        // at 20 degrees the log does not roll at all: it stays put alone and with the cobble, so the cobble changes nothing there
+        [Test]
+        public void At20DegreesTheLogStaysPutWithAndWithoutACobble()
+        {
+            float free = LogGoesDown(20f, false, out _), stopped = LogGoesDown(20f, true, out _);
+            Debug.Log($"FIRE-ROCKS slope 20 deg: the log went {free * 100f:0} cm alone, {stopped * 100f:0} cm with a cobble");
+            Assert.That(free, Is.LessThan(0.1f), "alone it settles where it lands (under 10 cm)");
+            Assert.That(stopped, Is.LessThan(0.1f), "with the cobble too");
+            Assert.That(stopped, Is.EqualTo(free).Within(0.02f), "the cobble 45 cm below does not touch it");
         }
     }
 }
