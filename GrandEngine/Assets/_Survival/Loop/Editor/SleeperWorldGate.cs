@@ -75,8 +75,10 @@ namespace GE.Survival.Loop.EditorTools
             if (wp == null || !wp.Rig || !wp.Rig.Mix) { Check(false, "0: the one player did not come up in the crash world"); SleeperStart.Set(false); Done(); yield break; }
             var rig = wp.Rig; var mix = rig.Mix; var pl = rig.Player.transform; var cam = rig.Cam; var gun = wp.Gun;
             Check(gun != null && gun.Ready, "0: the crash world handed the rifle over (LoopGun ready)");
-            Time.captureFramerate = 30;
             KeepAlive();
+            yield return BlackLifts();
+            if (!lifted) yield break;
+            Time.captureFramerate = 30;
             yield return Seconds(6f); // the crash world lays its site and stands him at it
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
 

@@ -1,3 +1,5 @@
+using System.Collections;
+using GE.Survival.CrashWatch;
 using GE.Survival.FireScene;
 using GE.Survival.Loop.GunPlay;
 using GE.Survival.Swarm;
@@ -30,6 +32,24 @@ namespace GE.Survival.Loop.EditorTools
             Debug.Log($"LOOPC he is kept alive in this gate: health and warmth held at 100, a raid's machines cleared (body {(bool)aliveCold}, swarm {(bool)aliveSwarm})");
             EditorApplication.update -= AliveTick;
             EditorApplication.update += AliveTick;
+        }
+
+        const float LiftMaxS = 300f;
+        static bool lifted;
+
+        // His keys are dead until the start's black lifts, and the black waits for a fire within 8 m of him: a gate that carries him away
+        // before that never gets his keys. So: no key, no click and no move before this has passed. If it does not lift the gate ends here.
+        static IEnumerator BlackLifts()
+        {
+            float from = Time.realtimeSinceStartup;
+            while ((CrashWatchRestart.Lifts.Count == 0 || CrashWatchRestart.KeysDead) && Time.realtimeSinceStartup - from < LiftMaxS) yield return null;
+            float waited = Time.realtimeSinceStartup - from;
+            lifted = CrashWatchRestart.Lifts.Count > 0 && !CrashWatchRestart.KeysDead;
+            CrashWatchRestart.WorldReady(out string state);
+            Check(lifted, $"0: the start's black lifted and his keys are live, {waited:0.0} real s waited ({state})");
+            if (lifted) yield break;
+            SleeperStart.Set(false);
+            Done();
         }
 
         static void AliveTick()
