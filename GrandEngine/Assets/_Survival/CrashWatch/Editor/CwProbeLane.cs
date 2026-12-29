@@ -1,0 +1,89 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using GE.Survival.FireScene;
+using GE.Survival.Snow;
+using GE.Survival.Terrain;
+using UnityEngine;
+
+namespace GE.Survival.CrashWatch.EditorTools
+{
+    // CRASH-REBUILD-1 layer 7: the fires on dry ground, the lane through the dead forest, the felled trees. Gates and stills of one seed. The rebuild and the forest are switched on for the run only.
+    //   -cwLane -cwSeed N [-cw12k] [-cwNoForest]      -cwFarCut -cwSeed N [-cw12k]: walks up to the farthest hull on a clear day (Lead 12-29)
+    public static partial class CwProbe
+    {
+        static bool HasArg(string a) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), a) >= 0;
+        static bool CwLane => HasArg("-cwLane"); static bool CwFarCut => HasArg("-cwFarCut"); static bool forestWas;
+        static string laneFile; static int laneBad;
+        static void LSay(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(laneFile, s + "\n"); }
+        static void LGate(bool ok, string s) { if (!ok) laneBad++; LSay($"  {(ok ? "PASS" : "FAIL")} {s}"); }
+        static IEnumerator RunLane()
+        {
+            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, CwLayerSheets.On12k ? "../../reports/world/crash-rebuild/layer7_12k/" : "../../reports/world/crash-rebuild/layer7/")); Directory.CreateDirectory(outDir);
+            bool forest = !HasArg("-cwNoForest"); pre = $"s{seed}_{(CwFarCut ? "far_" : forest ? "" : "noforest_")}"; laneFile = outDir + $"{(CwFarCut ? "far" : "lane")}_seed{seed}{(forest ? "" : "_noforest")}.txt"; File.WriteAllText(laneFile, ""); laneBad = 0;
+            CrashWatchRig.PlayOn = true; yield return Up6(); var r = CrashWatchRig.I; var L = r ? r.Lay : null; if (T == null || !r || !r.CrashLaid || L == null) { LSay("the crash world did not come up"); Done(2); yield break; }
+            var cb = Object.FindAnyObjectByType<ColdBody>(); void Keep() { if (cb) { cb.Warmth = 100f; cb.Health = 100f; } }
+            IEnumerator Wait(float s) { float t = Time.time; while (Time.time - t < s) { Keep(); if (CwFarCut && O.Snow.Weather.Kind != WeatherKind.Clear && T.FogStepNow == 4) O.Snow.SetWeatherNow(WeatherKind.Clear); yield return null; } }
+            { float t = Time.time; while (!r.HullNightLaid && Time.time - t < 60f) { Keep(); yield return null; } } yield return Wait(8f);
+            var f = T.Gen.Valley?.Forest; var lane = L.Lane; Vector3 P3(Vector2 v, float up) => new Vector3(v.x, r.GroundY(v.x, v.y) + up, v.y);
+            LSay($"=== LAYER 7, seed {T.Seed}, {(T.Land12kOn ? "the 12 km land" : "today's land")}, the forest {(f != null ? "ON" : "off")}: {L.Rolled()}");
+            if (CwFarCut) { yield return FarCut(r, L, Wait); Done(0); yield break; }
+            // 1 the fires
+            {
+                int wet = 0, moved = 0; string s = ""; foreach (var q in L.Fires) { bool dry = true; for (int k = 0; k < 17; k++) { var p = q.At + (k == 0 ? Vector2.zero : CrashLayout.Dir(k * 45f) * (k > 8 ? 2f : 1f)); if (T.Gen.WaterLevel(p.x, p.y) > T.Gen.BareHeight(p.x, p.y) + 0.05f) dry = false; } if (!dry) wet++; if (q.MovedM > 0.01f) moved++; s += $" {q.Kind} {Vector2.Distance(q.At, L.Stand):0} m{(q.MovedM > 0.01f ? $" (moved {q.MovedM:0.0})" : "")};"; }
+                LGate(wet == 0, $"no fire on or within 2 m of water or ice: {wet} of {L.Fires.Count}; {moved} moved;{s}");
+                int burn = 0, meant = 0; string how = ""; for (int i = 0; i < r.FireWood.Count; i++) { if (!r.FirePlan[i].Contains("NIGHT-FIX-1")) meant++; int on = 0; foreach (var p in r.FireWood[i]) foreach (var g in p.S) if (g.S == GE.Survival.Fire.SegState.Burning) { on++; break; } if (on > 0) burn++; how += $" {r.FireName(i)} {on}/{r.FireWood[i].Count}"; }
+                LGate(r.FirePoints.Count == L.Fires.Count - 1 && burn == meant && meant == r.FirePoints.Count - 1, $"every wreck fire meant to burn is laid and burns: {burn} of {meant} (one of the {r.FirePoints.Count} is none by order: the old wake spot) (the layout has {L.Fires.Count} with the hull's);{how}");
+                foreach (var l in r.FirePlan) LSay("    " + l);
+            }
+            var axe = Object.FindAnyObjectByType<WoodAxe>(); { int inZone = 0; foreach (var t in axe.Trees) if (t != null && t.Go && !r.HullTree(t) && r.ZoneDist(t.At) <= r.S.noTreeM) inZone++; LGate(inZone == 0, $"no tree he can fell within {r.S.noTreeM:0} m of his wake place or a fire, but the {r.HullTreesN} the hull night plants for him: {inZone}; the crash's own charred stand took {r.TreesCleared}, laid again {r.CharredTwice}"); }
+            Transform root = null; foreach (var c in r.GetComponentsInChildren<Transform>()) if (c.name.StartsWith("Felled trees")) root = c; if (!root) { var g0 = GameObject.Find("Felled trees of the lane (no wood)"); if (g0) root = g0.transform; }
+            if (f == null) LGate(lane == null && !root, "no forest: no lane, no felled trees");
+            else
+            {
+                LSay("  " + (lane != null ? lane.Note : "NO LANE")); if (lane == null || !root) { LGate(false, "the lane is there"); Done(1); yield break; }
+                var all = f.Near(L.Stand.x, L.Stand.y, 320f); int live = 0, burnt = 0, badLive = 0, badFree = 0, inHull = 0; foreach (var t in all) { if (t.Burnt) burnt++; else { live++; if (r.ZoneDist(new Vector3(t.Pos.x, 0f, t.Pos.y)) <= r.S.noTreeM) badLive++; } if (lane.Axis(t.Pos) < CrashLane.R.HalfM - 1.5f) badFree++; foreach (var p in L.Puts) if (p.Inside(t.Pos, 1f)) inHull++; }
+                LGate(badLive == 0 && live > 100, $"the forest within 320 m: {live} live trees, {burnt} burnt; live ones inside the crash's zone {badLive}"); LGate(badFree == 0 && inHull == 0, $"trees standing in the lane {badFree}, against a piece of the wreck {inHull}");
+                float al = 0f; foreach (var q in L.Fires) al = Mathf.Max(al, f.Alive(q.At.x, q.At.y)); LGate(al == 0f, $"the live forest's shelter and deeper snow at the fires: {al:0.00} at most");
+                int hit = 0, caps = 0; string who = ""; var hulls = new HashSet<Collider>(); foreach (var pc in r.Pieces) foreach (var c in pc.Root.GetComponentsInChildren<Collider>()) hulls.Add(c);
+                foreach (var c in root.GetComponentsInChildren<CapsuleCollider>()) { caps++; var a = c.transform.position; var b = a + c.transform.up * c.height; foreach (var o in Physics.OverlapCapsule(a, b, c.radius * 0.9f, ~0, QueryTriggerInteraction.Ignore)) if (hulls.Contains(o)) { hit++; who += " " + o.name; break; } }
+                LGate(hit == 0 && caps == lane.Laid && caps > 0, $"{caps} felled trunks lie ({lane.Skipped} left out over dips), {hit} touch the wreck{who}");
+                bool wood = false; foreach (var t in axe.Trees) if (t != null && t.Go && t.Go.IsChildOf(root)) wood = true; LGate(!wood && root.GetComponentsInChildren<Rigidbody>().Length == 0, "the felled trees are no axe trees and no loose bodies: they carry no wood");
+                // the night walk is locked. The lee is read off the ground and the walls given to it (SnowRig.ExtraWalls), never off a bare collider; so: no trunk given to it, and no forest lee on his walk
+                int given = 0; foreach (var c in root.GetComponentsInChildren<Collider>()) if (O.Snow.ExtraWalls.Contains(c)) given++; LGate(given == 0, $"felled trunks given to the wind's lee as walls: {given}");
+                var pts = new List<Vector2>(); foreach (var q in L.Fires) { pts.Add(q.At + L.Slide * 2f); for (float k = 0.2f; k < 1f; k += 0.2f) pts.Add(Vector2.Lerp(L.OpenEdge, q.At, k)); }
+                var stand = O.Snow.StandShelter; float most = 0f; int over = 0; foreach (var p in pts) { var at = P3(p, 0f); float a = O.Snow.ShelterAt(at, 1f); O.Snow.StandShelter = null; float b = O.Snow.ShelterAt(at, 1f); O.Snow.StandShelter = stand; most = Mathf.Max(most, a - b); if (a - b > 0.001f) over++; }
+                LGate(stand != null && over == 0, $"the forest's lee on his walk between the fires, {pts.Count} places: {over} have any, at most {most:0.00}");
+                { ForestTree t = default; float low = 9f; O.Snow.StandShelter = null; foreach (var x in all) if (!x.Burnt && f.Alive(x.Pos.x, x.Pos.y) > 0.5f && Vector2.Distance(x.Pos, L.Stand) > 150f) { float open = O.Snow.ShelterAt(P3(x.Pos, 0f), 1f); if (open < low) { low = open; t = x; if (low < 0.05f) break; } } O.Snow.StandShelter = stand; var at = P3(t.Pos, 0f); float a = O.Snow.ShelterAt(at, 1f); O.Snow.StandShelter = null; float b = O.Snow.ShelterAt(at, 1f); O.Snow.StandShelter = stand; LGate(a > b + 0.1f, $"that reading can fail: in the live forest the same reading goes from {b:0.00} to {a:0.00}"); }
+                int through = 0; foreach (var k in lane.Trunks) foreach (var x in all) if (CrashLane.Seg(x.Pos, k.Foot, k.Tip) < 0.5f) { through++; break; } LGate(through == 0, $"felled trunks lying through a tree that still stands: {through}");
+            }
+            for (int pass = 0; pass < 2; pass++)
+            {
+                string tag = pass == 0 ? "night" : "day"; if (pass == 1) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); yield return Wait(6f); } LSay($"--- {tag}: {O.Clock.Face}, {O.Snow.Weather.Kind}");
+                var c = Cam().transform; Shot($"1_wake_{tag}", c.position, c.position + c.forward * 10f, "the play camera as he wakes"); yield return null;
+                var a0 = L.OpenEdge + L.UpSlide * 9f + L.RightUp * 4f; Shot($"2_up_the_lane_{tag}", P3(a0, 1.7f), P3(L.PathAt(55f, 0f), 1.2f), "from by the hull, eye height, up the lane"); yield return null;
+                Shot($"3_down_the_lane_{tag}", P3(L.PathAt(72f, 2f), 1.7f), P3(L.PathAt(20f, 0f), 1.2f), "from 72 m up the line, eye height, down the lane to the hull"); yield return null;
+                if (lane != null && lane.Trunks.Count > 0) { CrashLane.Trunk best = lane.Trunks[0]; float bd = 1e9f; foreach (var t in lane.Trunks) { float d = Vector2.Distance(t.Foot, L.OpenEdge); if (d < bd && d > 14f) { bd = d; best = t; } } var m = (best.Foot + best.Tip) * 0.5f; var tgt = P3(m, 0.3f); Shot($"4_felled_{tag}", StCam(tgt, 8f, P3(L.WakePut.Centre, 0f), 1.7f), tgt, "a felled tree from 8 m, eye height"); yield return null; }
+                if (pass == 1) { var mid = L.PathAt(45f, 0f); var tgt = P3(mid, 0f); Shot("5_above_day", tgt + new Vector3(L.Slide.x, 0f, L.Slide.y) * 45f + Vector3.up * 55f, tgt, "from 55 m up"); yield return null; }
+            }
+            LSay($"RESULT layer 7 seed {T.Seed}: {(laneBad == 0 ? "PASS" : laneBad + " FAILED")}"); Done(laneBad == 0 ? 0 : 1);
+        }
+        // the far cut: the ground is drawn in full only in a ring round him (128 m). He walks up to the farthest hull on a clear day; the play camera's own height and lens
+        static IEnumerator FarCut(CrashWatchRig r, CrashLayout L, System.Func<float, IEnumerator> wait)
+        {
+            CrashLayout.Put far = null; foreach (var p in L.Puts) if (p.WalkIn && !p.Wake && (far == null || Vector2.Distance(p.Centre, L.Stand) > Vector2.Distance(far.Centre, L.Stand))) far = p; var ds = new[] { 200f, 160f, 130f, 120f, 60f };
+            var aim = far.G0 - far.Fwd * (far.GougeM * 0.6f); /* the torn earth itself */ float back0 = CrashLayout.Bearing(-far.Fwd), best = float.MaxValue, brg = 0f; for (int k = 0; k < 72; k++) { float bad = Mathf.Abs(Mathf.DeltaAngle(k * 5f, back0)) / 30f; /* from behind it, along its own gouge */ var d = CrashLayout.Dir(k * 5f); foreach (float m in ds) { var a = aim + d * m; float ya = T.Gen.Height(a.x, a.y) + 1.9f; if (T.Gen.WaterLevel(a.x, a.y) > T.Gen.Height(a.x, a.y)) bad += 3f; float yb = T.Gen.Height(aim.x, aim.y) + 0.4f; for (float u = 6f; u < m - 8f; u += 3f) { var q = Vector2.Lerp(a, aim, u / m); float over = T.Gen.Height(q.x, q.y) - Mathf.Lerp(ya, yb, u / m); if (over > 0f) bad += Mathf.Min(1f, over); } foreach (var p in L.Puts) if (p != far && (p.Inside(a, 4f) || CrashLane.Seg(p.Centre, a, aim) < p.Rad + 6f)) bad += 5f; /* no other piece in the line of sight */ } if (bad < best) { best = bad; brg = k * 5f; } }
+            LSay($"  the farthest hull is {far.Name}, {Vector2.Distance(far.Centre, L.Stand):0} m from his wake place; walked up to from bearing {brg:0} (sight fault {best:0.0}); its own gouge {far.GougeM:0} m");
+            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); int step0 = T.FogStepNow; T.SetFogStep(4); var night = Object.FindAnyObjectByType<GE.Survival.FireScene.NightScene>(); if (night) night.enabled = false; /* it brings the day's snowfall back */ O.Snow.SetWeatherNow(WeatherKind.Clear); yield return wait(12f); LSay($"  FORCED: midday, the weather {O.Snow.Weather.Kind}, the fog step 'the weather's own' (was step {step0})");
+            foreach (float m in ds)
+            {
+                var a = aim + CrashLayout.Dir(brg) * m; O.Move.Place(new Vector3(a.x, T.Gen.Height(a.x, a.y) + 0.6f, a.y), brg + 180f); O.Snow.SetWeatherNow(WeatherKind.Clear); yield return wait(6f); var me = T.Player.transform.position; var h = new Vector3(aim.x, T.Gen.Height(aim.x, aim.y) + 0.3f, aim.y); var back = Flat(me - h).normalized;
+                Shot($"{m:000}m_clearday", me + back * 3f + Vector3.Cross(Vector3.up, back) * 2.5f + Vector3.up * 2f, h, "the farthest hull"); yield return null;
+                // a test view, not his: the ring is round HIM, so from 25 m over him with a long lens it shows whether the torn earth is drawn out there, whatever the haze on the ground
+                { var cam = Cam(); float fov0 = cam.fieldOfView; cam.fieldOfView = Mathf.Clamp(2f * Mathf.Atan(22f / m) * Mathf.Rad2Deg, 8f, 45f); Shot($"{m:000}m_clearday_longlens", me + Vector3.up * 25f, h, "a test view from 25 m over him, long lens"); cam.fieldOfView = fov0; }
+                LSay($"  {O.Snow.Weather.Kind}, {m:0} m: he stands {Flat(me - h).magnitude:0} m from the middle of its torn earth; the others: {string.Join(", ", L.Puts.FindAll(p => p.WalkIn && p != far).ConvertAll(p => $"{p.Name} {Vector2.Distance(p.Centre, new Vector2(me.x, me.z)):0} m"))}"); yield return null;
+            }
+            LSay("RESULT far cut: stills taken");
+        }
+    }
+}

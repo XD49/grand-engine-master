@@ -120,8 +120,8 @@ namespace GE.Survival.Terrain
             {
                 int k = (j + 1) * W + i + 1;
                 float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
-                m.H[j * Page + i] = hs[k]; m.K[j * Page + i] = gen.KindFor(Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg);
-                float wl = gen.WaterLevel((bi + i + 1) * cell, (bj + j + 1) * cell, out float iceM, out float snowSh);
+                m.H[j * Page + i] = hs[k];
+                float wl = gen.WaterLevel((bi + i + 1) * cell, (bj + j + 1) * cell, out float iceM, out float snowSh); m.K[j * Page + i] = gen.KindAt((bi + i + 1) * cell, (bj + j + 1) * cell, hs[k], Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg, ref snowSh);
                 if (wl > hs[k]) { if (m.W == null) { m.W = new float[Page * Page]; m.I = new float[Page * Page]; for (int w = 0; w < m.W.Length; w++) m.W[w] = GroundData.NoWater; } m.W[j * Page + i] = wl; m.I[j * Page + i] = iceM; }
                 // OFFICE-SNOW-RELOAD-1: every point's snow share, dry land too (the shore's snow lip), as Generate -> SetPoint reads it.
                 // It was kept only on the water points of a page with water, so every dry point there came back with share 0: no born
@@ -175,7 +175,7 @@ namespace GE.Survival.Terrain
                     int k = (j + 1) * W + i + 1;
                     float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
                     float deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
-                    var kd = gen.KindFor(deg); float wl = gen.WaterLevel(WorldX(i0 + i), WorldZ(j0 + j), out float iceM, out float snowSh);
+                    float wl = gen.WaterLevel(WorldX(i0 + i), WorldZ(j0 + j), out float iceM, out float snowSh); var kd = gen.KindAt(WorldX(i0 + i), WorldZ(j0 + j), hs[k], deg, ref snowSh);
                     gen.SetPoint(d, i0 + i, j0 + j, hs[k], kd, wl, iceM, snowSh);
                 }
             });

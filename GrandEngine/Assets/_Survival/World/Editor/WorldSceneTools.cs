@@ -357,7 +357,7 @@ namespace GE.Survival.World.EditorTools
 
         static void Census(SurvivalWorld w)
         {
-            var st = w.Stream; int trees = 0, rocks = 0, onBad = 0, pieces = 0; float snowSum = 0f; int pts = 0; int[] kinds = new int[4];
+            var st = w.Stream; int trees = 0, rocks = 0, onBad = 0, pieces = 0; float snowSum = 0f; int pts = 0; int[] kinds = new int[5];
             foreach (var v in st.Loaded)
             {
                 pieces++; var d = v.Ground;
