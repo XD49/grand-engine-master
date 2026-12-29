@@ -70,12 +70,13 @@ namespace GE.Survival.Swarm.Hide.EditorTools
             Check(red || g.Poorly != null, "ON: the gaze's hook is filled");
 
             // the weather
-            float Cm() => one.Snow.Weather.FallCmPerHour; var ws = one.Snow.Settings.weather; var kind0 = one.Snow.Weather.Kind;
+            float Cm() => one.Snow.Weather.FallCmPerHour; var ws = one.Snow.Settings.weather; var kind0 = one.Snow.Weather.Kind; var night = Object.FindAnyObjectByType<NightScene>(); var ns = night.Settings; var was = (ns.mild.kind, ns.duskKind, ns.nightKind);
+            void Sky(WeatherKind k) { ns.mild.kind = ns.duskKind = ns.nightKind = k; one.Snow.SetWeatherNow(k); } // the evening and the night write their own weather over a set one: while the gate sets it, theirs is the same one
             Check(!Poor(), $"in the open, the weather as it is ({one.Snow.Weather.Kind}, {Cm():0.0} cm an hour): in plain sight");
-            var fog0 = ws.calm.fog; ws.calm.fog = ws.blizzard.fog; one.Snow.SetWeatherNow(WeatherKind.Calm); yield return Wait(1f); Check(!Poor(), $"FORCED: fog as thick as a blizzard's (full at {one.Snow.Weather.Fog.y:0} m), {Cm():0.0} cm an hour: fog alone does not hide him"); ws.calm.fog = fog0;
-            one.Snow.SetWeatherNow(WeatherKind.Snowfall); yield return Wait(1f); Check(!Poor(), $"FORCED: a snowfall ({Cm():0.0} cm an hour): in plain sight");
-            one.Snow.SetWeatherNow(WeatherKind.Blizzard); yield return Wait(1f); Check(Poor(), $"FORCED: a blizzard ({Cm():0.0} cm an hour) hides him");
-            yield return Hunt("in the blizzard", false); one.Snow.SetWeatherNow(kind0); yield return Wait(1f); Check(!Poor(), "the blizzard over: in plain sight again");
+            var fog0 = ws.calm.fog; ws.calm.fog = ws.blizzard.fog; Sky(WeatherKind.Calm); yield return Wait(1f); Check(!Poor(), $"FORCED: fog as thick as a blizzard's (full at {one.Snow.Weather.Fog.y:0} m), {Cm():0.0} cm an hour: fog alone does not hide him"); ws.calm.fog = fog0;
+            Sky(WeatherKind.Snowfall); yield return Wait(1f); Check(!Poor(), $"FORCED: a snowfall ({Cm():0.0} cm an hour): in plain sight");
+            Sky(WeatherKind.Blizzard); yield return Wait(1f); Check(Poor(), $"FORCED: a blizzard (the weather is {one.Snow.Weather.Kind}, {Cm():0.0} cm an hour) hides him");
+            yield return Hunt("in the blizzard", false); Sky(kind0 == WeatherKind.Blizzard ? WeatherKind.Calm : kind0); yield return Wait(1f); Check(!Poor(), "the blizzard over: in plain sight again");
 
             // trees: beside him, not between him and the eye
             var side = Vector3.Cross(Vector3.up, Flat(g.Host.Eye - him.position).normalized); var made = new List<WoodAxe.Standing>();
@@ -87,6 +88,9 @@ namespace GE.Survival.Swarm.Hide.EditorTools
             Check(!axe.Trees.Contains(third) && !Poor(), "one of the three felled: in plain sight again");
             Transform lone = null; foreach (Transform c in land.transform) foreach (Transform t in c) if (t.gameObject.activeSelf) lone = t; if (lone && PoorSight.I) Check(PoorSight.I.TreesRound(lone.position, 1f) == 1, "a tree of the land's, not the axe's, is counted once");
             foreach (var t in made) { axe.Trees.Remove(t); if (t.Go) Object.Destroy(t.Go.gameObject); } yield return Wait(0.6f);
+            // read-out, no verdict: what the game's own night does to the rule (its weather let go again, the clock put into the night)
+            (ns.mild.kind, ns.duskKind, ns.nightKind) = was; one.Snow.SetWeatherNow(was.Item1); var c0 = one.DaySettings.clock; float T0 = one.Clock.T; one.Clock.Set(DayClock.DayS(c0) + DayClock.NightS(c0) * 0.4f); float n0 = Time.time; while (night.Phase != "night" && Time.time - n0 < 240f) { Keep(); yield return null; } yield return Wait(40f);
+            Say($"READ-OUT the game's own night at {one.Clock.Face} (phase {night.Phase}): its weather is {one.Snow.Weather.Kind}, wind {one.Snow.Weather.WindMs:0.0} m/s, {Cm():0.0} cm an hour; the rule says he is {(Poor() ? "HIDDEN" : "in plain sight")} in the open"); one.Clock.Set(T0); Sky(WeatherKind.Calm); yield return Wait(1f);
             PoorSight.On = false; yield return Hunt("in the open, switched off", true);
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
