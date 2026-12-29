@@ -2542,3 +2542,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - SWARM CLIMB DECIDED to try: climb walls any height, some gnaw, overhang/ceiling stops them, pile like a horde, he tunes in play. SWARM-CLIMB-1 mailed to the office (inbox c3b13758e): plan + hours first, switch enemy.climb_high OFF. Memory: swarm-climbs-walls. Told the office NOT to mend the two SwarmRig stuck causes yet (fan-out look-ahead, route flip).
 - Coder 3 machine gate: stuck 0/0/1/1/4 on seeds 1/5/9/2/3 before its body-rule mend; rerun going. Coder 6: torch fourth proof + gates running, lamp HUD sign drawn (I have not seen it).
 - Mail watcher restarted against c3b13758e.
+
+## Update 734 (29 Dec 2026, ~22:15 Bangkok)
+- PLAY VERSION: survival/sleeper-1 = survival/trunk-next = 348d20092 (joint gate 802 passed / 0 failed / 8 skipped at the office; I checked ancestor + no big files and pushed). In it, all new switches OFF: LIGHT-OFF-1 (no light on him, U does nothing), five loot item rows, charger lane, ice blue glow, fat sticks. NOT PROVEN: PlayFixGate (crashed without graphics at the office); ordered one windowed run at Coder 4.
+- SWARM-CLIMB-1: office plan accepted (4-5 h, four steps); STEP 1 ONLY ordered (playground: 3 m wall, 6 m wall, lip wall, flush-roof hut; rows enemy.climb_*), after hiding, glow pictures, LOOT-1 step 2. Steps 2-4 after his verdict; step 3 needs Coder 3's BodyOut (CrashWatchPatrol.cs:528), not ordered. Consequence told to him: a flush roof no longer stops them, only a lip >= 0.5 m.
+- ROUTE FLIP: Coder 3 misread its trace; real cause = machine circling a four-cell corner on seed 3 (x 119.4, z -303.0), one cell sends it south (likely a 0.9 m ledge). My margin mend order is WITHDRAWN; the office's Enemy Coder repeats it on seed 3 first, then chooses.
+- Coder 3: seed 3 machine gate 0 stuck after its mend; seeds 9/2/5/1 running. Coders 4/5/6 told to merge the new trunk. Mail watcher against 6ab40bcb4.
