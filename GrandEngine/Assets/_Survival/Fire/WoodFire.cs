@@ -244,6 +244,7 @@ namespace GE.Survival.Fire
         // ROOF-1 (director 12-26): something solid straight over this point (null: nothing is asked). Wood that burns, glows or lies in a fire
         // takes no falling snow there. Only the falling snow: it is no DRY-1 roof (no slow drying), and wind, cold and the snow it lies in stay
         public System.Func<Vector3, bool> Overhead;
+        public System.Func<WoodPiece, float> LastsHook; // FIRE-ROCKS-1: a hot piece burns away this many times slower (null: 1; cobbles round the fire)
         public bool NoFallOn(WoodPiece p, in WoodSeg g) => g.Roofed || !p.Held && (g.S != SegState.Cold || g.CanCatch || g.Q > 0f ? Overhead != null && Overhead(g.At) : OverheadStored != null && OverheadStored(g.At));
         /// <summary>The same question for wood lying cold away from a fire (stored wood; director 12-26: "that is how roof work everywhere"). Null: it gathers snow as before.</summary>
         public System.Func<Vector3, bool> OverheadStored;
@@ -387,7 +388,7 @@ namespace GE.Survival.Fire
                 bool noCatch = HeldNeverCatch && (p.Held || p.Carried);
                 float wMs = pw[++pk]; if (wMs < 0f) wMs = windMs; // not asked: every part of it is cold with no heat reaching it, nothing below uses it
                 float coolW = s.coolKw * (1f + s.windCool * Mathf.Min(wMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * wMs;
-                float eat = 1f + Mathf.Max(0f, s.windEatPerMs) * Mathf.Min(wMs, 12f); // WIND-1 (director 12-18): unsheltered wind eats the wood faster (burn-away only);
+                float eat = 1f + Mathf.Max(0f, s.windEatPerMs) * Mathf.Min(wMs, 12f); if (LastsHook != null && p.AnyHot) eat /= Mathf.Max(1f, LastsHook(p)); // FIRE-ROCKS-1: burn-away only, as WIND-1's eat. WIND-1 (director 12-18): unsheltered wind eats the wood faster (burn-away only);
                 // with it on, wind no longer blows the flame off wood inside an established fire (a group of 1 kW or more, last step's); a fire under 1 kW is still blown out as before
                 float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm) * keepW;
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;

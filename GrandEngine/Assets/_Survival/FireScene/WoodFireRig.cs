@@ -187,7 +187,7 @@ namespace GE.Survival.FireScene
             caps.Clear(); draw?.Dispose(); draw = null; slotOf.Clear(); dirtyWood.Clear(); wasInst = false;
             if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
             draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat });
-            W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; SnowRoof = null; GroundRoof = null; if (RoofOn) { SnowRoof = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null) { Wood = W }; W.Overhead = SnowRoof.At; W.OverheadStored = SnowRoof.AtStored; GroundRoof = new GroundRoof(SnowRoof); } Matches = startMatches; SceneS = 0f; // ROOF-1 behind fire.roof: off, nothing over the fire or the ground is asked (snow falls as before)
+            W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; FireRocks.Hook(W); SnowRoof = null; GroundRoof = null; if (RoofOn) { SnowRoof = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null) { Wood = W }; W.Overhead = SnowRoof.At; W.OverheadStored = SnowRoof.AtStored; GroundRoof = new GroundRoof(SnowRoof); } Matches = startMatches; SceneS = 0f; // ROOF-1 behind fire.roof: off, nothing over the fire or the ground is asked (snow falls as before)
             bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => { float h = g.SurfaceHeight(x, z); var over = FloorOver; return over != null ? Mathf.Max(h, over(x, z)) : h; }, () => Dragged, (x, z) => g.SurfaceHeight(x, z)); bodies.Rest.Hook(bound); // HULL-SOLID-1 (Lead grant 12-28): FloorOver, when a scene sets it, names a solid floor that lies over the ground at a spot (a hull plate at a fire); not set = the ground alone, as before
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;
@@ -268,6 +268,7 @@ namespace GE.Survival.FireScene
             if (!one || !one.Ready || one.Clock == null) return;
             HookShift(); HookFreeze(); // TERRAIN-1b: follow the host's window, freeze the pages that leave it
             if (bound != one.Valley.Ground) Setup();
+            if (FireRocks.On) FireRocks.Tend(this, bodies, one.Valley.Player.transform, (x, z) => one.Valley.Ground.SurfaceHeight(x, z), SceneS); // FIRE-ROCKS-1: cobbles round the fire
             if (!helpSet && Snow.HelpReady) { helpSet = true; ApplyHelp(); }
             if (one.Valley.Camera) one.Valley.Camera.LookDownMin = view.lookDownDeg;
             // FIRE2-GATE (Coder 4): the boom drops when looking down at the fire; the tool on the back while the hands hold wood; the debug rows off

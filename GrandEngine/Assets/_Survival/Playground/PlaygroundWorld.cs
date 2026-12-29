@@ -59,7 +59,7 @@ namespace GE.Survival.Playground
             Started = true;
             var c = Rig.CampAt; var right = Vector3.right; var fwd = Vector3.forward;
             LogPile = Flat(c + right * 5f + fwd * 1f); StickPile = Flat(c + right * 5f - fwd * 2.5f); KindlingPile = Flat(c + right * 3f - fwd * 4.5f);
-            if (Inv.Inv.CountOf("axe") == 0) Inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", Copy.axeDurability));
+            if (Inv.Inv.CountOf("axe") == 0) Inv.Inv.Add("axe", GE.Survival.Loop.LoopCraft.NewAxe());
             Inv.GiveMatches(Mathf.Max(0, 5 - Inv.Inv.CountOf(LoopInventory.Match)));
             for (int i = 0; i < 8; i++) Relay();
             Debug.Log($"PLAYWORLD start: camp {c}, piles: logs {LogPile}, sticks {StickPile}, kindling {KindlingPile}; axe and matches given; day held at noon, cold held");

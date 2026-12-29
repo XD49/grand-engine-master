@@ -7,7 +7,14 @@
 **To turn a switch back to its default:** delete its row, or put `#` at the start of the line. With no file at all, every switch is at its default.
 
 **Good to know:**
-- **Your fetch leaves the file alone.** Git does not track this file, so `git checkout -f --detach origin/survival/sleeper-1` neither deletes nor changes it. (Tested on 29 Dec. See the end of this page.)
+- **Your fetch leaves the file alone.** Git does not track this file. Fetch the game with this pair, which leaves it as it is (tested on 29 Dec, see the end of this page):
+  ```
+  git fetch origin survival/sleeper-1
+  git reset -q origin/survival/sleeper-1
+  git checkout -f
+  ```
+- **Warning:** never use `git checkout -f --detach origin/survival/sleeper-1` in a folder that is still on the OLD history: it deletes the 9,419 files outside GrandEngine from the disk.
+- **Only in a play folder on no branch.** On a named branch, `reset` moves that branch, and its own commits drop out of it. It is safe when `git status` says "HEAD detached" (or "Not currently on any branch").
 - **Notepad quirks are handled.** If Notepad saves the file as `my-switches.csv.txt`, the game reads that one too. A file saved "with BOM" is also fine.
 - **A wrong row never stops the game.** A row with a name that is not on this list, or with a value other than 1 or 0, is skipped, and the game writes one line about it in the Console (`MY-SWITCHES refused: ...`). The game starts as usual. In a row, 1 also reads as on, yes or true, and 0 as off, no or false.
 - **Most switches work in the crash world only.** A switch marked "every playground" below is read as Play starts and works in every playground.
@@ -64,10 +71,20 @@
 - **Default: ON**, by the home Lead's ruling of 29 Dec.
 - **To turn it off** (the way back to how wood worked before): write `fire.cold_wood_sleeps,0`
 - **To turn it on again:** delete the row, or write `fire.cold_wood_sleeps,1`
+- **Where it works:** only in the crash world. In a plain Play of a playground (Loop, Playground, AnimMix, Fire2) the row is not read and the wood sleeps as by default (found by SHEET-READER-1, 29 Dec).
+
+### Cobbles round a campfire
+
+- **Its name in the file:** `fire.rocks`
+- **What it does:** cobbles set round a fire (F takes one, Q sets it down, as today) make it burn longer, a little more for each cobble close to it, up to eight. A cobble is solid to wood: a log that rolls or creeps into it stops there. A few loose cobbles lie near the start (a stand-in: real cobbles lie only on river gravel and at camp).
+- **Default: OFF.** Off means no cobble is laid or counted and the fire burns exactly as today.
+- **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.rocks,0`
 
 ## Checked on 29 December
 
-- **The fetch leaves the file alone.** A `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run. Afterwards the file was there, unchanged.
+- **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
+- **The pair leaves it alone too.** Also on 29 Dec, in a throwaway folder on the new history and on no branch, with `GrandEngine/my-switches.csv` written: the folder was put back 5 commits, then the pair was run (`git fetch origin survival/sleeper-1`, `git reset -q origin/survival/sleeper-1`, `git checkout -f`). It moved from fb0a600a5 to ba269c6f0 (28 files changed), `git status` said "Not currently on any branch" and nothing to commit, and the file was there, byte for byte the same.
 - **A row turns a switch.** The crash world was started on seed 1 with the row `fire.cold_wood_sleeps,0`. The Console said `MY-SWITCHES fire.cold_wood_sleeps: on -> off` and `1 taken, 0 refused`, and the start check passed.
 - **Wrong rows are refused and the game still starts.** The test file was saved with a BOM and had a header line, `fire.no_such_switch,1`, `fire.cold_wood_sleeps,maybe` and `just words`. Each wrong row got its own refused line. The good row was taken (`already on`), and the start check passed.
-- **Changing numbers.csv by hand is a trap.** That file is tracked by git, so the fetch (`checkout -f`) throws a hand edit away without a word. A `git pull` would instead stop with "your local changes would be overwritten" whenever the fetched commit also changes that file. So use this file, not numbers.csv, for your own settings.
+- **Changing numbers.csv by hand is a trap.** That file is tracked by git, so the fetch (its `checkout -f`) throws a hand edit away without a word. A `git pull` would instead stop with "your local changes would be overwritten" whenever the fetched commit also changes that file. So use this file, not numbers.csv, for your own settings.

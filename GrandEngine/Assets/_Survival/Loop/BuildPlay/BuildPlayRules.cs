@@ -64,7 +64,7 @@ namespace GE.Survival.Loop.BuildPlay
             started = true;
             var c = rig.CampAt; var me = one.Valley.Player.transform; var right = me.right; var fwd = me.forward;
             LogPile = Flat(c + right * 5f + fwd * 1f); StickPile = Flat(c + right * 5f - fwd * 2.5f); KindlingPile = Flat(c + right * 3f - fwd * 4.5f);
-            if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", Copy.axeDurability));
+            if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", GE.Survival.Loop.LoopCraft.NewAxe());
             inv.GiveMatches(Mathf.Max(0, 5 - inv.Inv.CountOf(LoopInventory.Match)));
             for (int i = 0; i < 8; i++) Relay();
             Debug.Log($"BUILDPLAY start: camp {c}, piles: logs {LogPile}, sticks {StickPile}, kindling {KindlingPile}; axe given; day held at noon, cold held");
