@@ -21,15 +21,16 @@ namespace GE.Survival.CrashWatch
         {
             along.Normalize(); for (int k = -1; k <= 1; k++) { var q = at + along * (k * RifleLieLongM * 0.5f); float y = r.StandY(q.x, q.z); if (Mathf.Abs(y - at.y) > 0.12f || !r.StandFree(q.x, y, q.z, 1.0f, out _)) return false; } return true;
         }
+        readonly System.Collections.Generic.Dictionary<string, int> sightBy = new System.Collections.Generic.Dictionary<string, int>(); // what stood between, for the log
         bool SightClear(Vector3 eye, Vector3 q)
         {
-            var d = q - eye; float len = d.magnitude; foreach (var h in Physics.RaycastAll(eye, d / len, len - 0.05f, ~0, QueryTriggerInteraction.Ignore)) if (h.collider.name != "body keep-out") return false; return true;
+            var d = q - eye; float len = d.magnitude; foreach (var h in Physics.RaycastAll(eye, d / len, len - 0.05f, ~0, QueryTriggerInteraction.Ignore)) if (h.collider.name != "body keep-out") { sightBy.TryGetValue(h.collider.name, out int n); sightBy[h.collider.name] = n + 1; return false; } return true;
         }
         /// <summary>as the black lifts, before the beam's height is set; only when he stands where he woke in the hull</summary>
         public void RifleToSight(Camera cm)
         {
             if (!RifleInSight || !rifleLie || HasRifle || !r || !r.WokeAtHull || !one || one.Valley == null || !one.Valley.Player || Flat(one.Valley.Player.transform.position - r.HullBodyAt).magnitude > 1.5f) return;
-            var sw = System.Diagnostics.Stopwatch.StartNew(); Physics.SyncTransforms(); var body = r.HullBodyAt; var eye = cm.transform.position; int asked = 0, seen = 0, free = 0;
+            sightBy.Clear(); var sw = System.Diagnostics.Stopwatch.StartNew(); Physics.SyncTransforms(); var body = r.HullBodyAt; var eye = cm.transform.position; int asked = 0, seen = 0, free = 0;
             bool InView(Vector3 q) { var v = cm.WorldToViewportPoint(q); return v.z > 0f && v.x > 0.12f && v.x < 0.88f && v.y > 0.08f && v.y < 0.95f && SightClear(eye, q); }
             Vector3 to = default, line = default; int bestKind = 9; float far = 0f; var ahead = Flat(cm.transform.forward).normalized;
             for (float d = 1.5f; d <= 12.01f && bestKind > 0; d += 0.5f) for (int k = 0; k < 23 && bestKind > 0; k++)
@@ -43,7 +44,8 @@ namespace GE.Survival.CrashWatch
                 var way = r.WayOnFoot(body, q); if (way == null) continue; float run = 0f; for (int i = 1; i < way.Count; i++) run += Flat(way[i] - way[i - 1]).magnitude; if (run > 1.6f * d + 3f) continue;
                 bestKind = kind; to = q; line = al; far = d;
             }
-            if (bestKind > 2) { RifleSightNote = $"no free place in his wake picture ({asked} asked, {seen} seen, {free} free): it stays where it lay"; Debug.Log("CW rifle in sight: " + RifleSightNote); return; }
+            string by = ""; foreach (var kv in sightBy) by += $" {kv.Key} x{kv.Value}";
+            if (bestKind > 2) { RifleSightNote = $"no free place in his wake picture ({asked} asked, {seen} seen, {free} free): it stays where it lay"; Debug.Log($"CW rifle in sight: {RifleSightNote}; in the way:{by}; his camera at {eye}, he at {body}"); return; }
             RifleFireLit = FireReaches(to); RifleOutside = bestKind < 2; RifleOnWayIn = false; RifleMouthM = 0f; var was = RifleAt; MoveRifle(to, line);
             RifleSightNote = $"{(RifleOutside ? "outside" : "on the hull's floor")}, {(RifleFireLit ? "in a fire's light" : "not in a fire's light")}, {far:0.0} m from where he wakes at ({to.x:0.0}, {to.z:0.0}); it lay {Flat(to - was).magnitude:0.0} m from there"; Debug.Log($"CW rifle in sight: {RifleSightNote} ({asked} asked, {seen} seen, {free} free, {sw.Elapsed.TotalMilliseconds:0} ms)");
         }
