@@ -317,10 +317,10 @@ namespace GE.Survival.Swarm
         public int EdgeStops { get; private set; } public int ShoreSide => shoreSide; // read-outs (gates)
         bool DeepAt(Vector3 p) { ground.Host = host; return host.Ground != null && ground.WaterCloses(p.x, p.z, FeetData); }
         bool InDeep => DeepAt(transform.position); // it already stands in it (thrown in, or the switch came on): nothing holds it, it walks out as before
-        // no closed water under its front feet from here to ahead m on, along dir
+        // no closed water from its middle to ahead m past its front feet, along dir (a corner of the pool between the two counts too)
         bool Dry(Vector3 dir, float ahead)
         {
-            dir.y = 0f; dir.Normalize(); var p = transform.position + dir * FrontM; int n = Mathf.Max(1, Mathf.CeilToInt(ahead / 0.5f)); for (int i = 0; i <= n; i++) if (DeepAt(p + dir * (ahead * i / n))) return false; return true;
+            dir.y = 0f; dir.Normalize(); var p = transform.position; float far = FrontM + ahead; int n = Mathf.Max(1, Mathf.CeilToInt(far / 0.35f)); for (int i = 1; i <= n; i++) if (DeepAt(p + dir * (far * i / n))) return false; return true;
         }
         // at the edge: it keeps to one side along the water till the way is clear and it is nearer than where it met it; no luck for shoreFor s: the
         // other side; no luck there: it stands 3 s facing him, then tries again for twice as long. Not a way finder (it has no map). zero = stand
