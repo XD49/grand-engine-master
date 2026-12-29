@@ -236,3 +236,6 @@
 - [Weather linked, biomes react](weather-linked-biomes-react.md) — 29 Dec DECIDED: one world weather + reaction row per biome; forest never blizzards (replaces 2% at start); whole world at once first, travelling storms later
 - [Swarm climbs walls](swarm-climbs-walls.md) — 29 Dec DECIDED to try: climb any height, some gnaw, overhang stops them, pile like a horde; he tunes in play
 - [Laptop = second test PC](laptop-second-test-pc.md) — 30 Dec: laptop Coder 2 may run gates for home coders; his play first, never in GE-play, pushed branches only
+- [Soot on snow: one effect](soot-on-snow-one-effect.md) — 30 Dec: wreck dark patch + ash = one snow shader layer, no new mesh; Lead proposal awaits his yes
+- [Fire light = warmth reach](fire-light-matches-warmth.md) — 30 Dec DECIDED: light edge lies on the warm edge; warmth is the master
+- [Charcoal from dead fires](charcoal-from-dead-fires.md) — 30 Dec DECIDED: fire that dies with wood left gives charcoal = better fuel; ash is never a material

@@ -14,3 +14,5 @@ Standing order since then: no new LFS file (png, jpg, fbx, blend, wav...) in com
 **Why:** every proof still was committed and all png go through LFS.
 
 **How to apply:** game files stay in LFS (his one-line fetch depends on it); stills, proofs and raw art belong outside git (Google Drive was his idea). Not verified: GitHub may keep counting old objects after they leave the branches; getting space back may need the repository recreated. Budget and clean-up are his decisions, not made yet. Related: [[no-videos-in-commits]], [[laptop-travels-play-only]].
+
+**30 Dec DECIDED (director):** "I think i want to wait for github reset". No LFS budget is set; no new picture, model or sound in any push until 1 Jan 2027, then he reruns the step 4 upload. Held until then: Coder 6's lamp sign picture (local commit 4f2574020), the office's 22 missing Hauler files.
