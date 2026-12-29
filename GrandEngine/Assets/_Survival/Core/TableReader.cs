@@ -44,6 +44,8 @@ namespace GE.Survival.Core
         /// <summary>A number that may be left empty, and empty means NOT SET (TableRow.Has(col) is false; Number(col) refuses), never 0:
         /// a 0 harm share would mean "cannot be harmed" (REWORK-1, the materials principle 12-29)</summary>
         public TableSpec Optional(string name, float lo, float hi, bool whole = false) => Add(new TableColumn { Name = name, Kind = whole ? CellKind.Whole : CellKind.Number, Lo = lo, Hi = hi, MayBeEmpty = true, EmptyIsUnset = true });
+        /// <summary>Text that may be left empty, and empty means NOT SET (TableRow.Has(col) is false), like Optional</summary>
+        public TableSpec OptionalText(string name, int maxLen = 200) => Add(new TableColumn { Name = name, Kind = CellKind.Text, MaxLen = maxLen, MayBeEmpty = true, EmptyIsUnset = true });
         /// <summary>id:amount pairs split by ; (a recipe's parts: stick:4;cloth:1). The ids are not checked against another table</summary>
         public TableSpec Pairs(string name, float lo, float hi, int maxItems = 16, bool mayBeEmpty = true, bool whole = true) => Add(new TableColumn { Name = name, Kind = CellKind.Pairs, Lo = lo, Hi = hi, MaxItems = maxItems, MayBeEmpty = mayBeEmpty, WholeAmounts = whole });
     }
