@@ -1,0 +1,39 @@
+=== hull_nopatrol
+CWPROBE   the patrol: wanted off, it is OFF; the search is OFF
+CWPROBE RESULT cwFireNight seed 1, bank out, 1.3 m from the hull fire, never fed (first heat 11.2 kW, at the end 2.8 kW): the night phase began 23:36; feels-like in the night phase 5.2 to 15.3 C (lowest of the whole run 5.2); lowest warmth 100 at 20:07; warmth 0 from never for 0 game s in all (health held, FORCED); logs fed 0; put back in place 0 times; ended at 07:12 (a measure: 0 FAILED)
+=== hull_seed2
+CWPROBE   the patrol: wanted on, it is ON; the search is ON
+CWPROBE   WITHIN 2 M, the hour 20: 0.0 machines on average, 0 at most (looked 43 times)
+CWPROBE   WITHIN 2 M, the hour 21: 0.0 machines on average, 0 at most (looked 50 times)
+CWPROBE   FIRST BITE at 22:29, 2.0 real minutes after the black lifted, 2.1 after the patrol's own count began
+CWPROBE   WITHIN 2 M, the hour 22: 0.4 machines on average, 1 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 23: 1.4 machines on average, 2 at most (looked 49 times)
+CWPROBE   WITHIN 2 M, the hour 00: 1.4 machines on average, 2 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 01: 1.5 machines on average, 2 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 02: 1.5 machines on average, 2 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 03: 1.4 machines on average, 2 at most (looked 49 times)
+CWPROBE   WITHIN 2 M, the hour 04: 1.6 machines on average, 3 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 05: 2.5 machines on average, 4 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 06: 2.6 machines on average, 4 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 07: 2.5 machines on average, 4 at most (looked 20 times)
+CWPROBE   THE PATROL: first bite at 22:29, 2.0 real minutes after the black lifted; the most machines within 2 m of him at once 4 (at 05:39)
+CWPROBE RESULT cwFireNight seed 2, bank out, 1.3 m from the hull fire, never fed (first heat 11.2 kW, at the end 1.6 kW): the night phase began 23:36; feels-like in the night phase 5.5 to 15.1 C (lowest of the whole run 5.5); lowest warmth 100 at 20:08; warmth 0 from never for 0 game s in all (health held, FORCED); logs fed 0; put back in place 0 times; ended at 07:12 (a measure: 0 FAILED)
+CWPROBE   OWN-JOB-1: made 9, visits 3, alive at the end 9 (the most 9); saw him 4, lost him 0, heard a shot 0, fire watches 5, taken out far and unseen 0, visits held for a place 0; the nearest a machine on a fire visit came to his place by the hull fire no visit to the hull fire; health held at 100 by the probe
+=== hull_steel1
+CWPROBE   the patrol: wanted on, it is ON; the search is ON
+CWPROBE   MOST STEEL: 76 roofed cells of HULL_Nose asked; he is put at (-23.8, -158.3), 3.0 m from the hull fire, 35 of 36 lines stopped by steel; his own place has 27
+CWPROBE   WITHIN 2 M, the hour 20: 0.0 machines on average, 0 at most (looked 44 times)
+CWPROBE   WITHIN 2 M, the hour 21: 0.0 machines on average, 0 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 22: 0.0 machines on average, 0 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 23: 0.0 machines on average, 0 at most (looked 49 times)
+CWPROBE   WITHIN 2 M, the hour 00: 0.0 machines on average, 0 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 01: 0.0 machines on average, 0 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 02: 0.0 machines on average, 0 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 03: 0.0 machines on average, 0 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 04: 0.0 machines on average, 0 at most (looked 49 times)
+CWPROBE   WITHIN 2 M, the hour 05: 0.0 machines on average, 0 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 06: 0.0 machines on average, 0 at most (looked 50 times)
+CWPROBE   WITHIN 2 M, the hour 07: 0.0 machines on average, 0 at most (looked 20 times)
+CWPROBE   THE PATROL: first bite never; the most machines within 2 m of him at once 0 (at -)
+CWPROBE RESULT cwFireNight seed 1, bank out, 3.0 m from the hull fire, never fed (first heat 11.2 kW, at the end 2.8 kW): the night phase began 23:36; feels-like in the night phase -13.4 to 11.0 C (lowest of the whole run -13.4); lowest warmth 0 at 03:11; warmth 0 from 03:11 for 162 game s in all (health held, FORCED); logs fed 0; put back in place 1 times; ended at 07:12 (a measure: 0 FAILED)
+CWPROBE   OWN-JOB-1: made 9, visits 3, alive at the end 9 (the most 9); saw him 6, lost him 5, heard a shot 0, fire watches 7, taken out far and unseen 0, visits held for a place 0; the nearest a machine on a fire visit came to his place by the hull fire 5.4 m; health held at 100 by the probe
