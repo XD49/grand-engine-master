@@ -2,6 +2,7 @@
 
 29 Dec 2026, Coder 5. Data only; no game code changed.
 The table is [recipes.csv](recipes.csv): one row per recipe and place, 39 rows for 29 things.
+It is plain csv: one header row, the first column a unique id, no commas or quotes inside a cell. Where a recipe exists in several places the id ends in `_a`, `_b`, `_c` or `_d` (the letters below), and `recipe` holds the shared name.
 
 **Weak points first**
 - Nothing here was checked in play. It was read from the code.
