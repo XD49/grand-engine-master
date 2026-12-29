@@ -201,6 +201,7 @@ namespace GE.Survival.FireScene
         {
             var s = p.S[i];
             if (s.S == SegState.Ash) return Ash;
+            if (s.Charred && p.Kind == "charcoal") return Char;
             if (s.Charred) return Color.Lerp(Color.Lerp(Char, Crust, 0.15f + 0.7f * Mathf.Repeat(p.Id * 0.618f + i * 0.377f, 1f)), Char, Mathf.Clamp01(s.Wet / 0.5f) * 0.2f);
             return Color.Lerp(DryPale, Dry * 0.55f, Mathf.Clamp01((s.Wet - 0.1f) / 0.3f));
         }

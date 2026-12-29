@@ -360,6 +360,7 @@ namespace GE.Survival.Fire
                     }
                     else if (g.S == SegState.Ember) { g.Rate = 1f + s.emberFan * windF; g.Kw = s.kjPerKg * Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * Mathf.Clamp01(g.Heat) * g.Rate; } // only the outer glowing share: a log that went out early smoulders
                     else { g.Rate = 0f; g.Kw = 0f; }
+                    if (FuelHeat.Of != null) g.Kw *= FuelHeat.Of(p.Kind); // CHARCOAL-1: heat per kilo by kind (null: as before); the burn-off reads Rate, so the heat counts once
                     p.S[i] = g; if (g.Kw > 0f) live.Add((p, i));
                 }
             }

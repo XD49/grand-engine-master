@@ -32,7 +32,7 @@ namespace GE.Survival.Items.Tests
         public void OnlyMeasuredThingsHaveAVolumeAndEachNamesAMaterialWithADensity()
         {
             var t = Things; var measured = t.Rows.Where(r => r.Has("volume_l")).Select(r => r.Id).ToArray();
-            CollectionAssert.AreEquivalent(new[] { "stick", "kindling", "cobble", "flake", "twig" }, measured, "the pieces Coder 6 measured (reports/world/weights-1) and the small hand rock");
+            CollectionAssert.AreEquivalent(new[] { "stick", "kindling", "cobble", "flake", "twig", "charcoal" }, measured, "the pieces Coder 6 measured (reports/world/weights-1) and the small hand rock");
             foreach (var r in t.Rows) Assert.AreEqual(r.Has("volume_l"), r.Has("material"), $"{r.Id}: a volume and a material go together");
             foreach (var id in measured) Assert.Greater(Density(t[id].Text("material")), 0f, id);
         }

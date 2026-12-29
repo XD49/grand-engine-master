@@ -208,3 +208,11 @@
 - **A row turns a switch.** The crash world was started on seed 1 with the row `fire.cold_wood_sleeps,0`. The Console said `MY-SWITCHES fire.cold_wood_sleeps: on -> off` and `1 taken, 0 refused`, and the start check passed.
 - **Wrong rows are refused and the game still starts.** The test file was saved with a BOM and had a header line, `fire.no_such_switch,1`, `fire.cold_wood_sleeps,maybe` and `just words`. Each wrong row got its own refused line. The good row was taken (`already on`), and the start check passed.
 - **Changing numbers.csv by hand is a trap.** That file is tracked by git, so the fetch (its `checkout -f`) throws a hand edit away without a word. A `git pull` would instead stop with "your local changes would be overwritten" whenever the fetched commit also changes that file. So use this file, not numbers.csv, for your own settings.
+
+### Charcoal
+
+- **Its name in the file:** `fire.charcoal`
+- **What it does:** a minute after a fire's last glow, the charred wood left in it turns into black lumps of charcoal, a quarter of its weight. A fire that burnt everything leaves none. Pick the lumps up with F like any wood. A match does not light one, a burning fire does, and each kilo gives 1.8 times the heat of wood. A single charred stick is too little and stays a stick.
+- **Default: OFF.** Off is the fire of today: charred wood stays where it is.
+- **To turn it on:** write `fire.charcoal,1`
+- **To turn it off again:** delete the row, or write `fire.charcoal,0`
