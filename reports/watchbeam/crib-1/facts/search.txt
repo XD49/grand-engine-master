@@ -1,0 +1,73 @@
+The search: test ACribBurnsDownWithoutPopping at each commit, from the test result files (oldest first)
+== 62cea2067 2026-12-12 FIRE2-REST crib c (the Lead's calls 12-12): rises classed tip / pop; overlap logged with a 6 cm guard; the floating-log
+   ACribBurnsDownWithoutPopping(0,1) Passed 
+   ACribBurnsDownWithoutPopping(0,2) Passed 
+   ACribBurnsDownWithoutPopping(0,3) Failed a pop over 3 cm: branch 28 at 1.5 min
+   ACribBurnsDownWithoutPopping(0,4) Passed 
+   ACribBurnsDownWithoutPopping(0,5) Passed 
+   ALogCrossedOverAnotherRestsOnItNotInIt Passed 
+   ALogPutOnABurningPileRestsOnItAndSinks Passed 
+== c9fac8a84 2026-12-13 NIGHT-1 bot P on the real keys (Lead pick a): sticks first, fell + cut the nearest snag with the axe, carry home betwee
+   ACribBurnsDownWithoutPopping(0,1) Passed 
+   ACribBurnsDownWithoutPopping(0,2) Passed 
+   ACribBurnsDownWithoutPopping(0,3) Passed 
+   ACribBurnsDownWithoutPopping(0,4) Passed 
+   ACribBurnsDownWithoutPopping(0,5) Passed 
+   ALogCrossedOverAnotherRestsOnItNotInIt Passed 
+   ALogPutOnABurningPileRestsOnItAndSinks Passed 
+== 4ebfd3ba7 2026-12-16 ITEMS-1 step 4: FireRig F-tap hook for ground items (Lead 12-16, own commit)
+   ACribBurnsDownWithoutPopping(0,1) Passed 
+   ACribBurnsDownWithoutPopping(0,2) Passed 
+   ACribBurnsDownWithoutPopping(0,3) Passed 
+   ACribBurnsDownWithoutPopping(0,4) Passed 
+   ACribBurnsDownWithoutPopping(0,5) Passed 
+   ALogCrossedOverAnotherRestsOnItNotInIt Passed 
+   ALogPutOnABurningPileRestsOnItAndSinks Passed 
+== df4fbb52f 2026-12-18 POST-WALL-1 day 1: posts on a 0.5 m grid, joined into solid pole walls that stop the wind
+   ACribBurnsDownWithoutPopping(0,1) Passed 
+   ACribBurnsDownWithoutPopping(0,2) Passed 
+   ACribBurnsDownWithoutPopping(0,3) Passed 
+   ACribBurnsDownWithoutPopping(0,4) Passed 
+   ACribBurnsDownWithoutPopping(0,5) Passed 
+   ALogCrossedOverAnotherRestsOnItNotInIt Passed 
+   ALogPutOnABurningPileRestsOnItAndSinks Passed 
+== 0c4280ab9 2026-12-19 Merge survival/loop-g 4501464b (GUN-PLAY-1: the rifle + mods, to test the swarm against) into coder4/pull1-wip
+   ACribBurnsDownWithoutPopping(0,1) Passed 
+   ACribBurnsDownWithoutPopping(0,2) Passed 
+   ACribBurnsDownWithoutPopping(0,3) Passed 
+   ACribBurnsDownWithoutPopping(0,4) Passed 
+   ACribBurnsDownWithoutPopping(0,5) Passed 
+   ALogCrossedOverAnotherRestsOnItNotInIt Passed 
+   ALogPutOnABurningPileRestsOnItAndSinks Passed 
+== 51fb34c11 2026-12-19 SIEGE-DEATH (Lead 12-20): no death loop at the wake spot: when he goes down the breakers and the swarm lose him (a wind
+   ACribBurnsDownWithoutPopping(0,1) Passed 
+   ACribBurnsDownWithoutPopping(0,2) Passed 
+   ACribBurnsDownWithoutPopping(0,3) Passed 
+   ACribBurnsDownWithoutPopping(0,4) Passed 
+   ACribBurnsDownWithoutPopping(0,5) Passed 
+   ALogCrossedOverAnotherRestsOnItNotInIt Passed 
+   ALogPutOnABurningPileRestsOnItAndSinks Passed 
+== aacbb0cce 2026-12-20 H2 fix: a doused / snow-quenched segment loses its heat input too. The gate's Douse kept the burning fire's ~4.2 kW hea
+   ACribBurnsDownWithoutPopping(0,1) Passed 
+   ACribBurnsDownWithoutPopping(0,2) Passed 
+   ACribBurnsDownWithoutPopping(0,3) Passed 
+   ACribBurnsDownWithoutPopping(0,4) Passed 
+   ACribBurnsDownWithoutPopping(0,5) Passed 
+   ALogCrossedOverAnotherRestsOnItNotInIt Passed 
+   ALogPutOnABurningPileRestsOnItAndSinks Passed 
+== 2d7372dbb 2026-12-22 WORLD-CW-11: a cold piece on flame or hot embers always catches (sure catch, Fire rule); the crash's hull night is real
+   ACribBurnsDownWithoutPopping(0,1) Failed a pop over 3 cm: log 16 at 3.4 min
+   ACribBurnsDownWithoutPopping(0,2) Passed 
+   ACribBurnsDownWithoutPopping(0,3) Passed 
+   ACribBurnsDownWithoutPopping(0,4) Passed 
+   ACribBurnsDownWithoutPopping(0,5) Passed 
+   ALogCrossedOverAnotherRestsOnItNotInIt Passed 
+   ALogPutOnABurningPileRestsOnItAndSinks Passed 
+== 488139272 2026-12-23 WIP CW-20: wreck searching, true fire words, soldiers on their ground
+   ACribBurnsDownWithoutPopping(0,1) Failed a pop over 3 cm: log 16 at 3.4 min
+   ACribBurnsDownWithoutPopping(0,2) Passed 
+   ACribBurnsDownWithoutPopping(0,3) Passed 
+   ACribBurnsDownWithoutPopping(0,4) Passed 
+   ACribBurnsDownWithoutPopping(0,5) Passed 
+   ALogCrossedOverAnotherRestsOnItNotInIt Passed 
+   ALogPutOnABurningPileRestsOnItAndSinks Passed 

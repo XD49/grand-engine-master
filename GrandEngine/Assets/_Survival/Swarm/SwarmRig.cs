@@ -56,7 +56,7 @@ namespace GE.Survival.Swarm
         [Tooltip("SWARM-5: run speed = the player's walk speed x a share in this range per group (off: speedMs as set); the walk is read from the player's mover at the start")] public bool walkSpeed = true; public Vector2 walkShare = new Vector2(0.92f, 1.08f);
         [Tooltip("SWARM-5: snow slows them as it slows him (his own snow rule at their feet)")] public bool snowSlows = true;
         [Tooltip("ENEMY-GROUND-1 (Coder 3, Lead grant 12-28; off = as before): the ground rules of the player on the machines. Shares: 1 = as the player, 0 = none. Snow slowing; uphill slowing by his slope rule (in place of climbSlow); how deep the drawn body stands in loose snow (look only); the extra map cost of deep snow")] public bool groundRules = true; public float snowSlowShare = 1f, slopeSlowShare = 1f, sinkShare = 1f, snowCostShare = 1f;
-        [Tooltip("ENEMY-GROUND-1 office (all OFF = as before; each is a sheet row enemy.*). slopeEveryFrame: the uphill slowing on the run speed every frame (off: one frame a cell, then it speeds back up). slopeStretch: the slope angle read through his SLOPE-50 stretch (his walk cap), as he reads it. trailRereadS: every this many s the deep-snow cost of the cells within trailRereadM of him is read again, so their way finds a trail he packed (0 = never). waterCloses: open water deeper than their belly is closed ground (they go round)")] public bool slopeEveryFrame = false, slopeStretch = false, waterCloses = false; public float trailRereadS = 0f, trailRereadM = 12f;
+        [Tooltip("ENEMY-GROUND-1 office (all OFF = as before; each is a my-switches row enemy.*). slopeEveryFrame: the uphill slowing on the run speed every frame (off: one frame a cell, then it speeds back up). slopeStretch: the slope angle read through his SLOPE-50 stretch (his walk cap), as he reads it. trailReread: every trailRereadS s the deep-snow cost of the cells within trailRereadM of him is read again, so their way finds a trail he packed. waterCloses: open water deeper than their belly is closed ground (they go round)")] public bool slopeEveryFrame = false, slopeStretch = false, waterCloses = false, trailReread = false; public float trailRereadS = 3f, trailRereadM = 12f;
         [Tooltip("SWARM-5: shells never come closer than this share of the keep-apart (a hard floor)")] public float hardShare = 0.8f;
         [Tooltip("SWARM-5: unused (SwarmLife's keep-out sets the ring now); circles at this, deg/s")] public float pressM = 2.5f, circleDegS = 28f;
         [Tooltip("Fan-out: how far each steers sideways off the flow line (0 = one file down the flow)")] [Range(0f, 1f)] public float fanShare = 0.4f;
@@ -90,7 +90,7 @@ namespace GE.Survival.Swarm
         public readonly int[] Gen = new int[Max]; // bumped at each spawn (SwarmLife's tickets know a reused slot)
         public readonly float[] Ring = new float[Max], RingDeg = new float[Max]; public readonly sbyte[] RingDir = new sbyte[Max];
         readonly float[] snowK = new float[Max];
-        readonly float[] sinkM = new float[Max]; byte[] snowC; GE.Survival.Move.MoveBody gMb; public int SnowCostCells { get; private set; } bool sheetRead; float trailT; public int TrailCellsChanged { get; private set; } // ENEMY-GROUND-1 office // ENEMY-GROUND-1: how deep each is drawn in the snow, m; the map's extra cost per cell for deep snow; cells that carry one
+        readonly float[] sinkM = new float[Max]; byte[] snowC; GE.Survival.Move.MoveBody gMb; public int SnowCostCells { get; private set; } float trailT; public int TrailCellsChanged { get; private set; } // ENEMY-GROUND-1 office // ENEMY-GROUND-1: how deep each is drawn in the snow, m; the map's extra cost per cell for deep snow; cells that carry one
         // SWARM-5 part 2: how it reads (0 a raider, 1 a hunter, 2 a biter), its bite wind-up (0..1), backing off after a hit till,
         // its own run target (a wall-gnawer's wall, a guard's place round the site)
         public readonly byte[] Look = new byte[Max]; public readonly float[] Wind = new float[Max], BackUntil = new float[Max];
@@ -451,8 +451,7 @@ namespace GE.Survival.Swarm
             if (FollowPlayer && Host.Player) Target = me;
             if (S.walkSpeed && WalkMs <= 0f && Host.Player) ReadWalk();
             if (S.snowSlows) SnowShares(g);
-            if (!sheetRead) { sheetRead = true; SwarmSheetRows.Apply(this); } // ENEMY-GROUND-1 office: its own sheet rows (crash world only)
-            if (S.groundRules && S.trailRereadS > 0f && Host.Player && Time.time >= trailT) { trailT = Time.time + S.trailRereadS; TrailReread(g, me); }
+            if (S.groundRules && S.trailReread && Host.Player && Time.time >= trailT) { trailT = Time.time + S.trailRereadS; TrailReread(g, me); }
             if (BreakCells.Version != wallsSeen || settings.climbWallM != wallsClimbM) Walls();
             Keep(main, Target);
             Chasers = 0; for (int k = 0; k < Count; k++) if (alive[k] != 0 && Doing[k] == Mode.Chase) Chasers++;

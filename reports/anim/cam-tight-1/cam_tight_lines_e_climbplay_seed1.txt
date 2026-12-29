@@ -1,0 +1,321 @@
+=== HULL-CAM-1 (e_climbplay), seed 1, 20:01: his own camera at his hull place; the slot rule on: True, the room rule on: True; THE PLAY BRANCH'S CAMERA (-cwCamPlay: under any roof off, keep-in off, the looking-down pose off); the camera's numbers: back 1.85, up 1.8, right 0.4, start view 12 deg down ===
+  his hull place (-23.3, 14.8, -154.1), the hull fire 1.3 m away: the room at chest height, degrees from facing the fire: 0: open; 45: 2.0 m HULL_Nose; 90: 0.7 m HULL_Nose; 135: 0.6 m HULL_Nose; 180: open; 225: 5.1 m Chunk 7,7 ground; 270: 2.2 m COL_BERM_Wedge_Nose_Open; 315: 3.8 m HULL_Nose; over his head: 4.1 m over his feet, HULL_Nose
+  FORCED: the clock is set to 13:00 (the stills in the white day)
+  FORCED: he was set down at the lying rifle and the game's own TakeRifle was called: he has the rifle; rifle in his hands: True. FORCED for the whole run: the machines are held off (the probe's hold, the swarm cleared), his warmth is set to 100 and his health filled every frame
+    its pieces: 50, colliders 236 on of 328, their box 4.0 x 3.0 x 4.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): hut 2.6 x 2.6 m inside, one door a piece wide and 2 m high in the wall he has behind him at turn 0; walls 3 pieces high, the roof laid on them as the game does, the roof's underside 2.92 m over the ground in its middle; the ground under it differs by 0.00 m; 24 m from where he wakes, 62 m from his hull place
+    its pieces: 71, colliders 333 on of 459, their box 5.0 x 3.0 x 5.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): hut 3.6 x 3.6 m inside, one door a piece wide and 2 m high in the wall he has behind him at turn 0; walls 3 pieces high, the roof laid on them as the game does, the roof's underside 2.92 m over the ground in its middle; the ground under it differs by 0.00 m; 30 m from where he wakes, 58 m from his hull place
+    its pieces: 49, colliders 227 on of 321, their box 3.0 x 3.0 x 5.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): long room 1.6 x 3.6 m inside, one door a piece wide and 2 m high in the wall he has behind him at turn 0; walls 3 pieces high, the roof laid on them as the game does, the roof's underside 2.92 m over the ground in its middle; the ground under it differs by 0.00 m; 42 m from where he wakes, 81 m from his hull place
+    its pieces: 54, colliders 234 on of 342, their box 3.0 x 3.0 x 6.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): corridor 1.6 m wide, 6 m long, open at both ends, no end walls; walls 3 pieces high, the roof laid on them as the game does, the roof's underside 2.92 m over the ground in its middle; the ground under it differs by 0.00 m; 42 m from where he wakes, 80 m from his hull place
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 50 pieces, at 2.1 m
+=== hut 2.6 x 2.6 m inside, the middle: the room at chest height, degrees from turn 0: 0: 1.31 m col arm 0; 45: 1.77 m col pole; 90: 1.31 m col arm 2; 135: 1.77 m col pole; 180: open; 225: 1.77 m col pole; 270: 1.31 m col arm 2; 315: 1.77 m col pole; over his head: 2.88 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 50 pieces, at 2.4 m
+=== hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls): the room at chest height, degrees from turn 0: 0: 0.50 m col arm 1; 45: 0.71 m col arm 0; 90: 2.13 m col arm 2; 135: 2.92 m col pole; 180: 2.13 m col arm 1; 225: 0.71 m col arm 3; 270: 0.50 m col arm 2; 315: 0.62 m col pole; over his head: 2.88 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 71 pieces, at 2.8 m
+=== hut 3.6 x 3.6 m inside, the middle: the room at chest height, degrees from turn 0: 0: 1.81 m col arm 1; 45: 2.47 m col pole; 90: 1.81 m col arm 3; 135: 2.47 m col pole; 180: open; 225: 2.47 m col pole; 270: 1.81 m col arm 3; 315: 2.47 m col pole; over his head: 2.88 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 71 pieces, at 3.4 m
+=== hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls): the room at chest height, degrees from turn 0: 0: 0.50 m col arm 1; 45: 0.71 m col arm 0; 90: 3.13 m col arm 2; 135: 4.33 m col pole; 180: 3.13 m col arm 1; 225: 0.71 m col arm 3; 270: 0.50 m col arm 2; 315: 0.62 m col pole; over his head: 2.88 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 49 pieces, at 2.2 m
+=== long room 1.6 x 3.6 m inside, the middle: the room at chest height, degrees from turn 0: 0: 1.81 m col arm 1; 45: 1.15 m col arm 3; 90: 0.81 m col arm 3; 135: 1.15 m col arm 2; 180: open; 225: 1.15 m col arm 2; 270: 0.81 m col arm 3; 315: 1.15 m col arm 3; over his head: 2.88 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 49 pieces, at 3.5 m
+=== long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall): the room at chest height, degrees from turn 0: 0: 0.50 m col arm 1; 45: 0.71 m col arm 0; 90: 0.81 m col arm 2; 135: 1.15 m col arm 3; 180: open; 225: 1.15 m col arm 3; 270: 0.81 m col arm 2; 315: 0.71 m col arm 1; over his head: 2.88 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 54 pieces, at 2.7 m
+=== corridor 1.6 m wide, 6 m long, open at both ends, the middle: the room at chest height, degrees from turn 0: 0: open; 45: 1.15 m col arm 2; 90: 0.81 m col arm 2; 135: 1.15 m col arm 3; 180: open; 225: 1.15 m col arm 3; 270: 0.81 m col arm 3; 315: 1.15 m col arm 2; over his head: 2.88 m over his feet, floor unit (FLOOR-1) ===
+    still climb_hut26_00: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: floor unit (FLOOR-1) at 0.70 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.50 m
+      the middle meets col arm 1 at 2.19 m
+      left (0.25, 0.5) meets col arm 1 at 2.41 m
+      right (0.75, 0.5) meets col arm 3 at 2.12 m
+      top (0.5, 0.8) meets col arm 1 at 2.18 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still climb_hut26_01: the camera 1.93 m from his head, 0.39 m over it; his head in the picture at (0.39, 0.50); over the camera: floor unit (FLOOR-1) at 0.89 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.69 m
+      the middle meets col arm 1 at 2.23 m
+      left (0.25, 0.5) meets col arm 1 at 2.46 m
+      right (0.75, 0.5) meets col arm 3 at 2.12 m
+      top (0.5, 0.8) meets col arm 1 at 2.22 m
+      low (0.5, 0.2) meets col arm 1 at 2.66 m
+    still climb_hut26_02: the camera 1.88 m from his head, 0.13 m over it; his head in the picture at (0.39, 0.60); over the camera: floor unit (FLOOR-1) at 0.97 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.77 m
+      the middle meets body keep-out at 1.68 m
+      left (0.25, 0.5) meets col arm 1 at 2.53 m
+      right (0.75, 0.5) meets col arm 2 at 2.11 m
+      top (0.5, 0.8) meets col arm 1 at 2.28 m
+      low (0.5, 0.2) meets col arm 1 at 2.74 m
+    still climb_hut26_03: the camera 1.97 m from his head, 0.40 m over it; his head in the picture at (0.40, 0.50); over the camera: floor unit (FLOOR-1) at 0.17 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 2.36 m
+      left (0.25, 0.5) meets col arm 1 at 2.61 m
+      right (0.75, 0.5) meets col arm 3 at 1.65 m
+      top (0.5, 0.8) meets floor unit (FLOOR-1) at 0.85 m
+      low (0.5, 0.2) meets body keep-out at 2.04 m
+    still climb_hut26_04: the camera 1.12 m from his head, 0.21 m over it; his head in the picture at (0.12, 0.61); over the camera: floor unit (FLOOR-1) at 0.08 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.33 m
+      left (0.25, 0.5) meets body keep-out at 0.75 m
+      right (0.75, 0.5) meets col arm 3 at 1.39 m
+      top (0.5, 0.8) meets col arm 0 at 1.23 m
+      low (0.5, 0.2) meets col arm 0 at 1.75 m
+    still climb_hut26_05: the camera 0.88 m from his head, 0.18 m over it; his head in the picture at (0.00, 0.57); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.04 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 1 at 1.15 m
+      top (0.5, 0.8) meets col arm 0 at 0.96 m
+      low (0.5, 0.2) meets col arm 0 at 1.37 m
+    still climb_hut26_06: the camera 0.88 m from his head, 0.18 m over it; his head in the picture at (-0.01, 0.57); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.04 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 1 at 1.14 m
+      top (0.5, 0.8) meets col arm 0 at 0.96 m
+      low (0.5, 0.2) meets col arm 0 at 1.36 m
+    still climb_hut26_07: the camera 0.88 m from his head, 0.18 m over it; his head in the picture at (-0.01, 0.57); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.04 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 1 at 1.14 m
+      top (0.5, 0.8) meets col arm 0 at 0.96 m
+      low (0.5, 0.2) meets col arm 0 at 1.36 m
+    still climb_hut26_08: the camera 0.88 m from his head, 0.18 m over it; his head in the picture at (-0.01, 0.57); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.04 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 1 at 1.14 m
+      top (0.5, 0.8) meets col arm 0 at 0.96 m
+      low (0.5, 0.2) meets col arm 0 at 1.36 m
+    still climb_hut26_09: the camera 0.88 m from his head, 0.18 m over it; his head in the picture at (-0.01, 0.57); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.04 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 1 at 1.14 m
+      top (0.5, 0.8) meets col arm 0 at 0.96 m
+      low (0.5, 0.2) meets col arm 0 at 1.36 m
+    still climb_hut26_10: the camera 0.88 m from his head, 0.18 m over it; his head in the picture at (-0.01, 0.57); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.04 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 1 at 1.14 m
+      top (0.5, 0.8) meets col arm 0 at 0.96 m
+      low (0.5, 0.2) meets col arm 0 at 1.36 m
+    still climb_hut26_11: the camera 0.88 m from his head, 0.18 m over it; his head in the picture at (-0.01, 0.57); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.04 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 1 at 1.14 m
+      top (0.5, 0.8) meets col arm 0 at 0.96 m
+      low (0.5, 0.2) meets col arm 0 at 1.36 m
+    still climb_hut26_12: the camera 0.88 m from his head, 0.18 m over it; his head in the picture at (-0.01, 0.57); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.04 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 1 at 1.14 m
+      top (0.5, 0.8) meets col arm 0 at 0.96 m
+      low (0.5, 0.2) meets col arm 0 at 1.36 m
+    still climb_hut26_13: the camera 0.88 m from his head, 0.18 m over it; his head in the picture at (-0.01, 0.57); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.04 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 1 at 1.14 m
+      top (0.5, 0.8) meets col arm 0 at 0.96 m
+      low (0.5, 0.2) meets col arm 0 at 1.36 m
+    still climb_hut26_14: the camera 0.88 m from his head, 0.18 m over it; his head in the picture at (-0.01, 0.57); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.04 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 1 at 1.14 m
+      top (0.5, 0.8) meets col arm 0 at 0.96 m
+      low (0.5, 0.2) meets col arm 0 at 1.36 m
+    still climb_hut26_15: the camera 0.88 m from his head, 0.18 m over it; his head in the picture at (-0.01, 0.57); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 1.04 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 1 at 1.14 m
+      top (0.5, 0.8) meets col arm 0 at 0.96 m
+      low (0.5, 0.2) meets col arm 0 at 1.36 m
+  CLIMB UNDER A ROOF, hut 2.6 x 2.6 m inside (the climbing gear FORCED on, W held into the far wall for 8 s): on the wall for 7.9 s, his feet rose 0.99 m at the most; the climber's states: Off > On (on the wall: 90 deg); while on the wall: (a) over a quarter covered for 0.77 s unbroken at the longest; (b) under half his body in frame for 0.00 s unbroken; a wall between his head and the camera for 0.00 s
+  ok   climb under a roof, hut 2.6 x 2.6 m inside: he is on the wall for more than 1 s (else the measures prove nothing)
+    still climb_hut36_00: the camera 1.68 m from his head, 0.52 m over it; his head in the picture at (0.37, 0.42); over the camera: floor unit (FLOOR-1) at 0.76 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.56 m
+      the middle meets col arm 0 at 2.53 m
+      left (0.25, 0.5) meets col arm 0 at 2.79 m
+      right (0.75, 0.5) meets col arm 1 at 2.79 m
+      top (0.5, 0.8) meets col arm 0 at 2.51 m
+      low (0.5, 0.2) meets body keep-out at 1.65 m
+    still climb_hut36_01: the camera 2.13 m from his head, 0.37 m over it; his head in the picture at (0.40, 0.52); over the camera: floor unit (FLOOR-1) at 0.78 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.58 m
+      the middle meets body keep-out at 2.06 m
+      left (0.25, 0.5) meets col arm 0 at 2.81 m
+      right (0.75, 0.5) meets col arm 1 at 2.81 m
+      top (0.5, 0.8) meets col arm 0 at 2.53 m
+      low (0.5, 0.2) meets col arm 0 at 3.03 m
+    still climb_hut36_02: the camera 1.84 m from his head, 0.25 m over it; his head in the picture at (0.40, 0.55); over the camera: floor unit (FLOOR-1) at 0.41 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.21 m
+      the middle meets body keep-out at 1.61 m
+      left (0.25, 0.5) meets col arm 0 at 2.60 m
+      right (0.75, 0.5) meets col arm 1 at 2.60 m
+      top (0.5, 0.8) meets floor unit (FLOOR-1) at 2.16 m
+      low (0.5, 0.2) meets body keep-out at 1.93 m
+    still climb_hut36_03: the camera 1.49 m from his head, 0.41 m over it; his head in the picture at (0.30, 0.50); over the camera: floor unit (FLOOR-1) at 0.10 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 1 at 1.71 m
+      left (0.25, 0.5) meets body keep-out at 1.18 m
+      right (0.75, 0.5) meets col arm 1 at 1.89 m
+      top (0.5, 0.8) meets floor unit (FLOOR-1) at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 2.13 m
+    still climb_hut36_04: the camera 0.87 m from his head, 0.17 m over it; his head in the picture at (-0.02, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.02 m
+      left (0.25, 0.5) meets body keep-out at 0.54 m
+      right (0.75, 0.5) meets col arm 0 at 1.13 m
+      top (0.5, 0.8) meets col arm 1 at 0.95 m
+      low (0.5, 0.2) meets col arm 1 at 1.34 m
+    still climb_hut36_05: the camera 0.85 m from his head, 0.17 m over it; his head in the picture at (-0.04, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.00 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 0 at 1.10 m
+      top (0.5, 0.8) meets col arm 1 at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 1.31 m
+    still climb_hut36_06: the camera 0.85 m from his head, 0.16 m over it; his head in the picture at (-0.04, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.00 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 0 at 1.10 m
+      top (0.5, 0.8) meets col arm 1 at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 1.31 m
+    still climb_hut36_07: the camera 0.85 m from his head, 0.16 m over it; his head in the picture at (-0.04, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.00 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 0 at 1.10 m
+      top (0.5, 0.8) meets col arm 1 at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 1.31 m
+    still climb_hut36_08: the camera 0.85 m from his head, 0.16 m over it; his head in the picture at (-0.04, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.00 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 0 at 1.10 m
+      top (0.5, 0.8) meets col arm 1 at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 1.31 m
+    still climb_hut36_09: the camera 0.85 m from his head, 0.16 m over it; his head in the picture at (-0.04, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.00 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 0 at 1.10 m
+      top (0.5, 0.8) meets col arm 1 at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 1.31 m
+    still climb_hut36_10: the camera 0.85 m from his head, 0.16 m over it; his head in the picture at (-0.04, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.00 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 0 at 1.10 m
+      top (0.5, 0.8) meets col arm 1 at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 1.31 m
+    still climb_hut36_11: the camera 0.85 m from his head, 0.16 m over it; his head in the picture at (-0.04, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.00 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 0 at 1.10 m
+      top (0.5, 0.8) meets col arm 1 at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 1.31 m
+    still climb_hut36_12: the camera 0.85 m from his head, 0.16 m over it; his head in the picture at (-0.04, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.00 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 0 at 1.10 m
+      top (0.5, 0.8) meets col arm 1 at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 1.31 m
+    still climb_hut36_13: the camera 0.85 m from his head, 0.16 m over it; his head in the picture at (-0.04, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.00 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 0 at 1.10 m
+      top (0.5, 0.8) meets col arm 1 at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 1.31 m
+    still climb_hut36_14: the camera 0.85 m from his head, 0.16 m over it; his head in the picture at (-0.04, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.00 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 0 at 1.10 m
+      top (0.5, 0.8) meets col arm 1 at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 1.31 m
+    still climb_hut36_15: the camera 0.85 m from his head, 0.16 m over it; his head in the picture at (-0.04, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.01 m
+      the middle meets col arm 1 at 1.00 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 0 at 1.10 m
+      top (0.5, 0.8) meets col arm 1 at 0.92 m
+      low (0.5, 0.2) meets col arm 1 at 1.31 m
+  CLIMB UNDER A ROOF, hut 3.6 x 3.6 m inside (the climbing gear FORCED on, W held into the far wall for 8 s): on the wall for 7.9 s, his feet rose 1.00 m at the most; the climber's states: Off > On (on the wall: 90 deg); while on the wall: (a) over a quarter covered for 0.20 s unbroken at the longest; (b) under half his body in frame for 0.00 s unbroken; a wall between his head and the camera for 0.00 s
+  ok   climb under a roof, hut 3.6 x 3.6 m inside: he is on the wall for more than 1 s (else the measures prove nothing)
+    still climb_long16_00: the camera 1.58 m from his head, 0.50 m over it; his head in the picture at (0.36, 0.41); over the camera: floor unit (FLOOR-1) at 0.78 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.58 m
+      the middle meets col arm 0 at 2.42 m
+      left (0.25, 0.5) meets col arm 0 at 2.67 m
+      right (0.75, 0.5) meets col arm 2 at 0.94 m
+      top (0.5, 0.8) meets col arm 0 at 2.41 m
+      low (0.5, 0.2) meets body keep-out at 1.54 m
+    still climb_long16_01: the camera 2.07 m from his head, 0.34 m over it; his head in the picture at (0.39, 0.53); over the camera: floor unit (FLOOR-1) at 0.81 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.61 m
+      the middle meets body keep-out at 1.97 m
+      left (0.25, 0.5) meets col pole at 2.68 m
+      right (0.75, 0.5) meets col arm 2 at 0.95 m
+      top (0.5, 0.8) meets col arm 0 at 2.47 m
+      low (0.5, 0.2) meets col arm 0 at 2.96 m
+    still climb_long16_02: the camera 1.50 m from his head, 0.07 m over it; his head in the picture at (0.39, 0.62); over the camera: floor unit (FLOOR-1) at 0.60 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.40 m
+      the middle meets body keep-out at 1.33 m
+      left (0.25, 0.5) meets body keep-out at 1.25 m
+      right (0.75, 0.5) meets col arm 2 at 0.74 m
+      top (0.5, 0.8) meets col arm 0 at 2.02 m
+      low (0.5, 0.2) meets body keep-out at 1.48 m
+    still climb_long16_03: the camera 1.32 m from his head, 0.37 m over it; his head in the picture at (0.27, 0.49); over the camera: floor unit (FLOOR-1) at 0.14 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.02 m
+      the middle meets col arm 1 at 1.50 m
+      left (0.25, 0.5) meets body keep-out at 1.01 m
+      right (0.75, 0.5) meets col arm 3 at 0.21 m
+      top (0.5, 0.8) meets floor unit (FLOOR-1) at 1.26 m
+      low (0.5, 0.2) meets col arm 1 at 1.87 m
+    still climb_long16_04: the camera 0.87 m from his head, 0.17 m over it; his head in the picture at (0.01, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 1 at 1.05 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 2 at 0.35 m
+      top (0.5, 0.8) meets col arm 1 at 0.97 m
+      low (0.5, 0.2) meets col arm 1 at 1.38 m
+    still climb_long16_05: the camera 0.86 m from his head, 0.17 m over it; his head in the picture at (-0.02, 0.58); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 1 at 1.02 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 2 at 0.33 m
+      top (0.5, 0.8) meets col arm 1 at 0.95 m
+      low (0.5, 0.2) meets col arm 1 at 1.35 m
+    still climb_long16_06: the camera 1.07 m from his head, 0.50 m over it; his head in the picture at (0.17, 0.33); over the camera: floor unit (FLOOR-1) at 0.71 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.51 m
+      the middle meets col arm 1 at 1.39 m
+      left (0.25, 0.5) meets body keep-out at 0.73 m
+      right (0.75, 0.5) meets col arm 3 at 0.42 m
+      top (0.5, 0.8) meets col arm 1 at 1.30 m
+      low (0.5, 0.2) meets col arm 1 at 1.78 m
+    still climb_long16_07: the camera 1.47 m from his head, 0.30 m over it; his head in the picture at (0.35, 0.50); over the camera: floor unit (FLOOR-1) at 0.95 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.75 m
+      the middle meets col arm 0 at 2.04 m
+      left (0.25, 0.5) meets body keep-out at 1.21 m
+      right (0.75, 0.5) meets col arm 2 at 0.77 m
+      top (0.5, 0.8) meets col arm 0 at 2.03 m
+      low (0.5, 0.2) meets body keep-out at 1.47 m
+    still climb_long16_08: the camera 1.61 m from his head, 0.51 m over it; his head in the picture at (0.36, 0.41); over the camera: floor unit (FLOOR-1) at 0.74 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.54 m
+      the middle meets col arm 0 at 1.88 m
+      left (0.25, 0.5) meets col arm 1 at 2.07 m
+      right (0.75, 0.5) meets col arm 3 at 0.76 m
+      top (0.5, 0.8) meets col arm 0 at 1.87 m
+      low (0.5, 0.2) meets body keep-out at 1.58 m
+    still climb_long16_09: the camera 1.80 m from his head, 0.55 m over it; his head in the picture at (0.38, 0.42); over the camera: floor unit (FLOOR-1) at 0.70 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.50 m
+      the middle meets col arm 0 at 2.07 m
+      left (0.25, 0.5) meets col arm 0 at 2.28 m
+      right (0.75, 0.5) meets col arm 2 at 0.76 m
+      top (0.5, 0.8) meets col arm 0 at 2.06 m
+      low (0.5, 0.2) meets body keep-out at 1.81 m
+    still climb_long16_10: the camera 1.88 m from his head, 0.57 m over it; his head in the picture at (0.38, 0.42); over the camera: floor unit (FLOOR-1) at 0.68 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.48 m
+      the middle meets col arm 0 at 2.15 m
+      left (0.25, 0.5) meets col arm 0 at 2.37 m
+      right (0.75, 0.5) meets col arm 2 at 0.76 m
+      top (0.5, 0.8) meets col arm 0 at 2.14 m
+      low (0.5, 0.2) meets body keep-out at 1.91 m
+    still climb_long16_11: the camera 1.91 m from his head, 0.58 m over it; his head in the picture at (0.38, 0.43); over the camera: floor unit (FLOOR-1) at 0.67 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.47 m
+      the middle meets col arm 0 at 2.19 m
+      left (0.25, 0.5) meets col arm 0 at 2.41 m
+      right (0.75, 0.5) meets col arm 2 at 0.76 m
+      top (0.5, 0.8) meets col arm 0 at 2.18 m
+      low (0.5, 0.2) meets body keep-out at 1.95 m
+    still climb_long16_12: the camera 1.93 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: floor unit (FLOOR-1) at 0.67 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.47 m
+      the middle meets col arm 0 at 2.20 m
+      left (0.25, 0.5) meets col arm 0 at 2.43 m
+      right (0.75, 0.5) meets col arm 2 at 0.76 m
+      top (0.5, 0.8) meets col arm 0 at 2.19 m
+      low (0.5, 0.2) meets body keep-out at 1.97 m
+    still climb_long16_13: the camera 1.93 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: floor unit (FLOOR-1) at 0.67 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.47 m
+      the middle meets col arm 0 at 2.21 m
+      left (0.25, 0.5) meets col arm 0 at 2.44 m
+      right (0.75, 0.5) meets col arm 2 at 0.76 m
+      top (0.5, 0.8) meets col arm 0 at 2.20 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still climb_long16_14: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: floor unit (FLOOR-1) at 0.67 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.47 m
+      the middle meets col arm 0 at 2.21 m
+      left (0.25, 0.5) meets col arm 0 at 2.44 m
+      right (0.75, 0.5) meets col arm 2 at 0.76 m
+      top (0.5, 0.8) meets col arm 0 at 2.20 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still climb_long16_15: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: floor unit (FLOOR-1) at 0.66 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.46 m
+      the middle meets col arm 0 at 2.21 m
+      left (0.25, 0.5) meets col arm 0 at 2.44 m
+      right (0.75, 0.5) meets col arm 2 at 0.76 m
+      top (0.5, 0.8) meets col arm 0 at 2.20 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+  CLIMB UNDER A ROOF, long room 1.6 x 3.6 m inside (the climbing gear FORCED on, W held into the far wall for 8 s): on the wall for 2.6 s, his feet rose 1.00 m at the most; the climber's states: Off > On > Off (out of stamina: he falls); while on the wall: (a) over a quarter covered for 2.55 s unbroken at the longest; (b) under half his body in frame for 0.00 s unbroken; a wall between his head and the camera for 0.00 s
+  ok   climb under a roof, long room 1.6 x 3.6 m inside: he is on the wall for more than 1 s (else the measures prove nothing)
+  COST of the camera's pose, this whole run in the rooms (3039 frames): 9.9 casts a frame, 0.064 ms a frame (this PC, batch mode, the meter itself included)

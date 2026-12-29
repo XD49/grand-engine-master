@@ -298,10 +298,9 @@ namespace GE.Survival.Swarm
             Go(State.Stunned);
         }
         // ENEMY-GROUND-1 office G5: the player's own snow and uphill rules at its feet, by its shares (both 0 = 1, as before)
-        GE.Survival.Move.MoveBody gMb; bool sheetRead; public float LastFeet { get; private set; } = 1f;
+        GE.Survival.Move.MoveBody gMb; public float LastFeet { get; private set; } = 1f;
         float Feet(Vector3 fwd)
         {
-            if (!sheetRead) { sheetRead = true; SwarmSheetRows.Apply(this); }
             var S = settings; if ((S.snowShare <= 0f && S.slopeShare <= 0f) || host == null || host.Ground == null) return LastFeet = 1f;
             if (!gMb && host.Player) gMb = host.Player.GetComponent<GE.Survival.Move.MoveBody>(); var mb = gMb; if (!mb || !mb.Settings || mb.Spec == null) return LastFeet = 1f;
             var p = transform.position; float k = 1f;

@@ -1,0 +1,17 @@
+20 fires
+margin flat 15 s (the game now)
+ dawn in  180 s: wrong yes 0; wrong no 34 of 1294 while the sticks burn, 10 of 886 later; not known yet 0 of 1294 while they burn (0 %), 0 % of all 2180; of those the fire then fell short in 0
+ dawn in  370 s: wrong yes 0; wrong no 58 of 1294 while the sticks burn, 1 of 870 later; not known yet 102 of 1294 while they burn (8 %), 5 % of all 2164; of those the fire then fell short in 0
+ dawn in  450 s: wrong yes 0; wrong no 56 of 1294 while the sticks burn, 4 of 870 later; not known yet 394 of 1294 while they burn (30 %), 18 % of all 2164; of those the fire then fell short in 6
+ dawn in  500 s: wrong yes 0; wrong no 50 of 1294 while the sticks burn, 3 of 870 later; not known yet 637 of 1294 while they burn (49 %), 29 % of all 2164; of those the fire then fell short in 22
+ dawn in  550 s: wrong yes 0; wrong no 33 of 1294 while the sticks burn, 4 of 870 later; not known yet 860 of 1294 while they burn (66 %), 40 % of all 2164; of those the fire then fell short in 39
+ dawn in  600 s: wrong yes 0; wrong no 20 of 1294 while the sticks burn, 5 of 854 later; not known yet 859 of 1294 while they burn (66 %), 40 % of all 2148; of those the fire then fell short in 56
+ dawn in 1200 s: wrong yes 0; wrong no 33 of 1294 while the sticks burn, 2 of 822 later; not known yet 829 of 1294 while they burn (64 %), 39 % of all 2116; of those the fire then fell short in 60
+margin 10 %, at least 15 s (ruled, not built)
+ dawn in  180 s: wrong yes 0; wrong no 35 of 1294 while the sticks burn, 10 of 886 later; not known yet 0 of 1294 while they burn (0 %), 0 % of all 2180; of those the fire then fell short in 0
+ dawn in  370 s: wrong yes 0; wrong no 60 of 1294 while the sticks burn, 3 of 870 later; not known yet 120 of 1294 while they burn (9 %), 6 % of all 2164; of those the fire then fell short in 0
+ dawn in  450 s: wrong yes 0; wrong no 66 of 1294 while the sticks burn, 6 of 870 later; not known yet 539 of 1294 while they burn (42 %), 25 % of all 2164; of those the fire then fell short in 6
+ dawn in  500 s: wrong yes 0; wrong no 50 of 1294 while the sticks burn, 6 of 870 later; not known yet 801 of 1294 while they burn (62 %), 37 % of all 2164; of those the fire then fell short in 22
+ dawn in  550 s: wrong yes 0; wrong no 33 of 1294 while the sticks burn, 7 of 870 later; not known yet 860 of 1294 while they burn (66 %), 40 % of all 2164; of those the fire then fell short in 39
+ dawn in  600 s: wrong yes 0; wrong no 30 of 1294 while the sticks burn, 8 of 854 later; not known yet 849 of 1294 while they burn (66 %), 40 % of all 2148; of those the fire then fell short in 56
+ dawn in 1200 s: wrong yes 0; wrong no 43 of 1294 while the sticks burn, 9 of 822 later; not known yet 821 of 1294 while they burn (63 %), 39 % of all 2116; of those the fire then fell short in 60

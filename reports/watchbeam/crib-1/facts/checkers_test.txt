@@ -1,0 +1,23 @@
+# the Checker's test: 2d7372dbb with sureCatchS = 0, and with 15
+== sureCatchS 0
+MODE 0 SEED 1 rises over 2 cm: tips 0 (most 0.000 m), pops 1 (most 0.030 m log 16 at 3.4 min); first classing's pops 1 (most 0.030 m), second's (both ends up) 1 (most 0.030 m); popped: log 16 at 3.4 min: up 0.030 m, ends +0.014 / +0.045 m
+MODE 0 SEED 1 settled inside each other most 0.015 m (log 18 seg 1 in log 20 seg 0 at 11.0 min); while awake most 0.019 m; most hanging 0.102 m (branch 28 at 6.3 min); woken 254
+MODE 0 SEED 2 rises over 2 cm: tips 8 (most 0.100 m), pops 0 (most 0.000 m ); first classing's pops 3 (most 0.030 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 2 settled inside each other most 0.021 m (log 13 seg 0 in branch 27 seg 2 at 3.3 min); while awake most 0.024 m; most hanging 0.015 m (log 20 at 3.3 min); woken 396
+MODE 0 SEED 3 rises over 2 cm: tips 2 (most 0.112 m), pops 0 (most 0.000 m ); first classing's pops 0 (most 0.000 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 3 settled inside each other most 0.019 m (log 14 seg 1 in log 15 seg 0 at 0.5 min); while awake most 0.028 m; most hanging 0.015 m (log 14 at 3.4 min); woken 273
+MODE 0 SEED 4 rises over 2 cm: tips 50 (most 0.066 m), pops 0 (most 0.000 m ); first classing's pops 47 (most 0.024 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 4 settled inside each other most 0.034 m (branch 23 seg 0 in branch 26 seg 1 at 0.0 min); while awake most 0.034 m; most hanging 0.016 m (log 13 at 3.3 min); woken 561
+MODE 0 SEED 5 rises over 2 cm: tips 2 (most 0.085 m), pops 0 (most 0.000 m ); first classing's pops 0 (most 0.000 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 5 settled inside each other most 0.012 m (log 11 seg 0 in log 14 seg 1 at 1.1 min); while awake most 0.017 m; most hanging 0.013 m (log 16 at 13.0 min); woken 232
+== sureCatchS 15
+MODE 0 SEED 1 rises over 2 cm: tips 0 (most 0.000 m), pops 1 (most 0.049 m log 16 at 3.4 min); first classing's pops 1 (most 0.049 m), second's (both ends up) 1 (most 0.049 m); popped: log 16 at 3.4 min: up 0.049 m, ends +0.039 / +0.060 m
+MODE 0 SEED 1 settled inside each other most 0.019 m (branch 28 seg 0 in branch 30 seg 0 at 3.5 min); while awake most 0.043 m; most hanging 0.012 m (log 20 at 6.2 min); woken 296
+MODE 0 SEED 2 rises over 2 cm: tips 6 (most 0.052 m), pops 0 (most 0.000 m ); first classing's pops 0 (most 0.000 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 2 settled inside each other most 0.017 m (log 11 seg 1 in log 13 seg 1 at 0.9 min); while awake most 0.023 m; most hanging 0.015 m (log 11 at 3.3 min); woken 431
+MODE 0 SEED 3 rises over 2 cm: tips 1 (most 0.029 m), pops 0 (most 0.000 m ); first classing's pops 0 (most 0.000 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 3 settled inside each other most 0.028 m (log 11 seg 1 in log 13 seg 1 at 16.4 min); while awake most 0.028 m; most hanging 0.017 m (log 19 at 6.2 min); woken 316
+MODE 0 SEED 4 rises over 2 cm: tips 196 (most 0.062 m), pops 0 (most 0.000 m ); first classing's pops 192 (most 0.025 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 4 settled inside each other most 0.034 m (branch 23 seg 0 in branch 26 seg 1 at 0.0 min); while awake most 0.034 m; most hanging 0.015 m (log 13 at 3.3 min); woken 603
+MODE 0 SEED 5 rises over 2 cm: tips 1 (most 0.036 m), pops 0 (most 0.000 m ); first classing's pops 0 (most 0.000 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 5 settled inside each other most 0.012 m (twig 4 seg 1 in log 11 seg 1 at 0.6 min); while awake most 0.017 m; most hanging 0.015 m (log 16 at 13.0 min); woken 289

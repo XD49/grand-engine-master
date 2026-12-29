@@ -1,75 +1,59 @@
-using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
 using UnityEngine;
+using GE.Survival.Core;
+using static GE.Survival.Core.SheetRows;
+using static UnityEngine.Object;
+
+[assembly: GE.Survival.Core.SheetRowsFrom(typeof(GE.Survival.Swarm.SwarmSheetRows))]
 
 namespace GE.Survival.Swarm
 {
-    // ENEMY-GROUND-1 office (29 Dec): the machines' own new rows of the balance sheet, read from the same file the crash world reads
-    // (StreamingAssets/Balance/numbers.csv, or -sheetFile), in the same form (name,value,unit,lowest,highest; 5 cells a row).
-    // Why here: the sheet's table lives in CrashWatch/CrashWatchSheet.cs, which is crash code (not ours to touch). A row that table does
-    // not know is only warned of there ("a name the game does not know"), never refused, so these rows ride in the same file.
-    // Only in the crash world (its sheet is live). A row missing, unreadable or out of its range is said and left as the code has it.
-    // Every row starts at the value that gives the behaviour from before: switches 0 (off), charger shares 0.
-    public static class SwarmSheetRows
+    // SHEET-READER-1: this area's rows of the balance sheet (numbers.csv) and its my-switches, moved here unchanged from CrashWatchSheet.
+    // A new row: one H<Settings>("area.name", get, set) line below (and the row in numbers.csv); a new kind of thing: one Where<Kind>(...) line saying where it lives now. Who may edit this file: the folder's owner in OWNERS.md (a merge may, as OWNERS.md says).
+    static class SwarmSheetRows
     {
-        static readonly string[] rigRows = { "enemy.slope_every_frame", "enemy.slope_stretch", "enemy.trail_reread_s", "enemy.water_closes" };
-        static readonly string[] chargerRows = { "enemy.charger_snow_share", "enemy.charger_slope_share" };
-        static Dictionary<string, float> rows; static string said;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { rows = null; said = null; }
-
-        // the crash world's sheet is up (read by name: Swarm may not reference CrashWatch)
-        public static bool CrashOn
+        static void Rows()
         {
-            get
+            Where<SwarmLife>(SwarmLifeLive);
+            Where<SwarmRig>(SwarmRigLive);
+            Where<RaidClockSettings>(RaidClockSettingsLive);
+            Where<BreakerSettings>(BreakerSettingsLive);
+            H<SwarmLife>("swarm.bite_wind_s", l => l.settings.biteWindS, (l, v) => l.settings.biteWindS = v);
+            H<SwarmRig>("swarm.speed_low", r => r.settings.walkShare.x, (r, v) => r.settings.walkShare.x = v);
+            H<SwarmRig>("swarm.speed_high", r => r.settings.walkShare.y, (r, v) => r.settings.walkShare.y = v);
+            H<SwarmRig>("enemy.snow_slow_share", r => r.settings.snowSlowShare, (r, v) => r.settings.snowSlowShare = v); // ENEMY-GROUND-1
+            H<SwarmRig>("enemy.slope_slow_share", r => r.settings.slopeSlowShare, (r, v) => r.settings.slopeSlowShare = v); // ENEMY-GROUND-1
+            H<SwarmRig>("enemy.sink_share", r => r.settings.sinkShare, (r, v) => r.settings.sinkShare = v); // ENEMY-GROUND-1
+            H<SwarmRig>("enemy.snow_cost_share", r => r.settings.snowCostShare, (r, v) => r.settings.snowCostShare = v); // ENEMY-GROUND-1
+            H<BreakerSettings>("enemy.charger_snow_share", s => s.snowShare, (s, v) => s.snowShare = v); // ENEMY-GROUND-1 step B
+            H<BreakerSettings>("enemy.charger_slope_share", s => s.slopeShare, (s, v) => s.slopeShare = v); // ENEMY-GROUND-1 step B
+            Sw<SwarmRig>("enemy.slope_every_frame", r => r.settings.slopeEveryFrame, (r, v) => r.settings.slopeEveryFrame = v);
+            Sw<SwarmRig>("enemy.slope_stretch", r => r.settings.slopeStretch, (r, v) => r.settings.slopeStretch = v);
+            Sw<SwarmRig>("enemy.trail_reread", r => r.settings.trailReread, (r, v) => r.settings.trailReread = v);
+            Sw<SwarmRig>("enemy.water_closes", r => r.settings.waterCloses, (r, v) => { if (r.settings.waterCloses == v) return; r.settings.waterCloses = v; r.ReadGround(); }); // the map is read again
+            H<BreakerSettings>("charger.health", s => s.hp, (s, v) => s.hp = v);
+            H<BreakerSettings>("charger.shell_share", s => s.armourX, (s, v) => s.armourX = v);
+            H<BreakerSettings>("charger.hit", s => s.hurt, (s, v) => s.hurt = v);
+            H<BreakerSettings>("charger.wind_s", s => s.windS, (s, v) => s.windS = v);
+            H<BreakerSettings>("charger.speed", s => s.chargeMs, (s, v) => s.chargeMs = v);
+            H<RaidClockSettings>("raid.most_alive", s => s.maxAlive, (s, v) => s.maxAlive = R(v));
+            H<RaidClockSettings>("raid.charger_wave", s => s.breakerWave, (s, v) => s.breakerWave = R(v));
+            H<SleeperSettings>("raid.group", s => s.groupMax, (s, v) => s.groupMax = R(v));
+            H<SleeperSettings>("raid.sides", s => s.sidesMax, (s, v) => s.sidesMax = R(v));
+            H<SleeperSettings>("raid.spawn_near_m", s => s.spawnM.x, (s, v) => s.spawnM.x = v);
+            H<SleeperSettings>("raid.spawn_far_m", s => s.spawnM.y, (s, v) => s.spawnM.y = v);
+            H<SleeperSettings>("sleeper.heat_none_c", s => s.stallC, (s, v) => s.stallC = v);
+            H<SleeperSettings>("sleeper.heat_full_c", s => s.fullC, (s, v) => s.fullC = v);
+            H<SleeperSettings>("sleeper.take_s", s => s.takeHoldS, (s, v) => s.takeHoldS = v);
+            for (int w = 0; w < 9; w++)
             {
-                var t = Type.GetType("GE.Survival.CrashWatch.CrashWatchSheet, GE.Survival.CrashWatch"); var p = t?.GetProperty("I", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-                return p != null && p.GetValue(null) is UnityEngine.Object o && o;
+                int i = w; H<RaidClockSettings>($"raid.wave{i + 1}_at_s", s => i < s.atS.Length ? s.atS[i] : float.NaN, (s, v) => { if (i < s.atS.Length) s.atS[i] = v; });
+                H<RaidClockSettings>($"raid.wave{i + 1}_machines", s => i < s.machines.Length ? s.machines[i] : float.NaN, (s, v) => { if (i < s.machines.Length) s.machines[i] = R(v); });
             }
         }
-
-        public static void Apply(SwarmRig r)
-        {
-            if (!r || !Read()) return; var s = r.settings;
-            if (Get("enemy.slope_every_frame", out float v)) s.slopeEveryFrame = v >= 0.5f;
-            if (Get("enemy.slope_stretch", out v)) s.slopeStretch = v >= 0.5f;
-            if (Get("enemy.trail_reread_s", out v)) s.trailRereadS = v;
-            if (Get("enemy.water_closes", out v)) s.waterCloses = v >= 0.5f;
-            Debug.Log($"SWARM SHEET rows (ENEMY-GROUND-1 office): slope every frame {(s.slopeEveryFrame ? "ON" : "off")}, slope stretch {(s.slopeStretch ? "ON" : "off")}, trail re-read {(s.trailRereadS > 0f ? $"every {s.trailRereadS:0.#} s" : "off")}, water closed {(s.waterCloses ? "ON" : "off")}");
-        }
-        public static void Apply(SwarmBreaker b)
-        {
-            if (!b || !Read()) return; var s = b.settings;
-            if (Get("enemy.charger_snow_share", out float v)) s.snowShare = v;
-            if (Get("enemy.charger_slope_share", out v)) s.slopeShare = v;
-            Debug.Log($"SWARM SHEET rows (ENEMY-GROUND-1 office): charger snow share {s.snowShare:0.##}, slope share {s.slopeShare:0.##}");
-        }
-
-        static bool Get(string n, out float v) => rows.TryGetValue(n, out v);
-        static bool Read()
-        {
-            if (rows != null) return rows.Count > 0; rows = new Dictionary<string, float>();
-            if (!CrashOn) return false;
-            string from = Arg("-sheetFile") ?? Path.Combine(Application.streamingAssetsPath, "Balance/numbers.csv"); var faults = new List<string>();
-            try
-            {
-                var want = new HashSet<string>(rigRows); want.UnionWith(chargerRows);
-                foreach (var line in File.ReadAllText(from).Replace("\r", "").Split('\n'))
-                {
-                    var c = line.Split(','); if (c.Length == 0 || !want.Contains(c[0].Trim())) continue; string n = c[0].Trim();
-                    if (c.Length != 5) { faults.Add($"{n} has {c.Length} cells, not 5"); continue; }
-                    if (!Num(c[1], out float v) || !Num(c[3], out float lo) || !Num(c[4], out float hi)) { faults.Add($"{n} is not a number"); continue; }
-                    if (v < lo || v > hi) { faults.Add($"{n} {v} is outside {lo} to {hi}"); continue; }
-                    rows[n] = v;
-                }
-                foreach (var n in want) if (!rows.ContainsKey(n) && !faults.Exists(f => f.StartsWith(n))) faults.Add($"{n} is not in the file");
-            }
-            catch (Exception e) { faults.Add(e.Message); }
-            if (faults.Count > 0 && said != from) { said = from; Debug.LogWarning($"SWARM SHEET (ENEMY-GROUND-1 office): {Path.GetFileName(from)}: {string.Join("; ", faults)}. Those rows keep the code's own values (the behaviour from before)"); }
-            return rows.Count > 0;
-        }
-        static bool Num(string s, out float v) => float.TryParse(s.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
-        static string Arg(string name) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+        static IEnumerable<SwarmLife> SwarmLifeLive() { foreach (var l in FindObjectsByType<SwarmLife>(FindObjectsSortMode.None)) yield return l; yield break; }
+        static IEnumerable<SwarmRig> SwarmRigLive() { if (SwarmRig.I) yield return SwarmRig.I; yield break; }
+        static IEnumerable<RaidClockSettings> RaidClockSettingsLive() { if (RaidClock.I) yield return RaidClock.I.settings; yield break; }
+        static IEnumerable<BreakerSettings> BreakerSettingsLive() { foreach (var b in SwarmBreaker.All) if (b) yield return b.settings; yield break; }
     }
 }

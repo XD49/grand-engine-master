@@ -1,0 +1,47 @@
+20:01  BUILD, development False, 1920x1080, NVIDIA GeForce RTX 3060 Laptop GPU, quality PC, seed 1; up after 7 s; new body yes, gaze yes, beam yes; day start hour 0
+20:06  still 1_start: weather Clear, watcher Wandering
+20:06  WOOD by the fire: 225 instances drawn; wood pixels 7075. The same twice: 10577 of 2073600, at most 10
+20:06  WOOD by the fire, only the sun or moon (1 on): layer 1: 18 pixels darker with the wood's shadow, wood's mean brightness 92.4;
+20:06  WOOD by the fire, only the fire lamps (17 on): layer 1: 43 pixels darker with the wood's shadow, wood's mean brightness 173.8;
+20:06  WOOD by the fire, no lamp and no sun: wood's mean brightness 92.0
+20:06  WOOD by the fire: the HUD hidden meanwhile; pictures that never came to rest: 8
+20:30  FORCED: put 2.6 m from the wood, side 0 of 8, about 29 pixels of wood seen
+20:30  WOOD at the pile: 251 instances drawn; wood pixels 7. The same twice: 28008 of 2073600, at most 4
+20:30  WOOD at the pile, only the sun or moon (1 on): layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 1.0;
+20:30  WOOD at the pile, only the fire lamps (17 on): layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 51.7;
+20:30  WOOD at the pile, no lamp and no sun: wood's mean brightness 0.0
+20:30  WOOD at the pile: the HUD hidden meanwhile; pictures that never came to rest: 8
+20:37  FORCED: put among the trees, 1 trees within 25 m, 12 pieces of wood lying within 40 m
+21:01  FORCED: put 2.6 m from the wood, side 6 of 8, about 32 pixels of wood seen
+21:01  WOOD in the forest: 291 instances drawn; wood pixels 2251. The same twice: 7989 of 2073600, at most 4
+21:01  WOOD in the forest, only the sun or moon (1 on): layer 1: 3 pixels darker with the wood's shadow, wood's mean brightness 2.1;
+21:01  WOOD in the forest, only the fire lamps (16 on): layer 1: 1 pixels darker with the wood's shadow, wood's mean brightness 1.9;
+21:01  WOOD in the forest, no lamp and no sun: wood's mean brightness 1.9
+21:01  WOOD in the forest: the HUD hidden meanwhile; pictures that never came to rest: 8
+shader names asked for: 24, missing in this build: 0
+  here    GE/DayFogVeil
+  here    GE/NoFogGlow
+  here    GE/ParticleVeil
+  here    GE/Survival/AirGlow
+  here    GE/Survival/BodyFrost
+  here    GE/Survival/CamDither
+  here    GE/Survival/Flame
+  here    GE/Survival/FlameBody
+  here    GE/Survival/Ghost
+  here    GE/Survival/GlareRays
+  here    GE/Survival/LitAir
+  here    GE/Survival/NearHaze
+  here    GE/WatchBeamLight
+  here    GE/WatcherBeam
+  here    GE/WatcherBody
+  here    GE/WatcherGlow
+  here    Hidden/GE/Survival/ColdFrost
+  here    Hidden/GE/Survival/TubeFill
+  here    Hidden/Internal-Colored
+  here    Sprites/Default
+  here    Universal Render Pipeline/Lit
+  here    Universal Render Pipeline/Particles/Simple Lit
+  here    Universal Render Pipeline/Particles/Unlit
+  here    Universal Render Pipeline/Unlit
+errors and exceptions: 0
+materials alive in the build (shader, keywords):

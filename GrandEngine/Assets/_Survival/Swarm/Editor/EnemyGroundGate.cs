@@ -25,10 +25,10 @@ namespace GE.Survival.Swarm.EditorTools
         static readonly bool on = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-enemyGround1") >= 0;
         static readonly bool off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-egOff") >= 0;
         const float Share = 0.5f;
-        static IEnumerator job; static int refused, swarmSheet, fails; static readonly List<string> lines = new List<string>(); static bool done;
+        static IEnumerator job; static int refused, fails; static readonly List<string> lines = new List<string>(); static bool done;
         static EnemyGroundGate()
         {
-            if (!on) return; Application.logMessageReceived += (m, st, t) => { if (m.StartsWith("SHEET REFUSED")) refused++; if (m.StartsWith("SWARM SHEET")) swarmSheet++; };
+            if (!on) return; Application.logMessageReceived += (m, st, t) => { if (m.StartsWith("SHEET REFUSED")) refused++; };
             EditorApplication.update += Step;
         }
         static void Say(string s) { lines.Add(s); Debug.Log("ENEMYGROUND " + s); }
@@ -63,8 +63,8 @@ namespace GE.Survival.Swarm.EditorTools
             }
             yield return Wait(4f);
             var g = pat.Host.Ground; var me = pat.Host.Player.transform.position;
-            Say($"the patrol's swarm stands: groundRules {pat.settings.groundRules}, snow share {pat.settings.snowSlowShare}, slope share {pat.settings.slopeSlowShare}; slope every frame {pat.settings.slopeEveryFrame}, stretch {pat.settings.slopeStretch}, trail re-read {pat.settings.trailRereadS} s, water closed {pat.settings.waterCloses} (the sheet's values: all new switches must be off)");
-            Check(!pat.settings.slopeEveryFrame && !pat.settings.slopeStretch && pat.settings.trailRereadS == 0f && !pat.settings.waterCloses, "every new switch is OFF in his game (the behaviour from before)");
+            Say($"the patrol's swarm stands: groundRules {pat.settings.groundRules}, snow share {pat.settings.snowSlowShare}, slope share {pat.settings.slopeSlowShare}; slope every frame {pat.settings.slopeEveryFrame}, stretch {pat.settings.slopeStretch}, trail re-read {pat.settings.trailReread}, water closed {pat.settings.waterCloses} (the sheet's values: all new switches must be off)");
+            Check(!pat.settings.slopeEveryFrame && !pat.settings.slopeStretch && !pat.settings.trailReread && !pat.settings.waterCloses, "every new switch is OFF in his game (the behaviour from before)");
             // the places first (with the rules as he plays them), then the red run's switch
             bool lanes = FindLanes(g, pat, me, out Vector3 a0, out Vector3 dir, out Vector3 side), banked = FindBank(g, pat, me, out Collider bank, out Vector3 s1, out Vector3 s2);
             if (off) { pat.settings.groundRules = false; Say("FORCED (red run): the patrol's groundRules OFF, so drift banks read open"); }
@@ -112,7 +112,6 @@ namespace GE.Survival.Swarm.EditorTools
             Object.Destroy(rig.gameObject); RestoreI(pat);
             // ---- C. the sheet ----
             Check(refused == 0, $"no SHEET REFUSED line in the run ({refused})");
-            Say($"SWARM SHEET lines (the machines' own new rows): {swarmSheet}");
         }
 
         static string P(Vector3 v) => $"({v.x:0.0}, {v.z:0.0})";

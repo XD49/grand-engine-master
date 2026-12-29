@@ -2,6 +2,8 @@
 
 Office Coder, 29 Dec 2026. Branch `office/enemy-ground-1`, made from `origin/survival/sleeper-1` at **3ef998a2c**. Home's ORDER 1 (msgs/20261228-185424).
 
+**Later note (29 Dec, Enemy Coder):** the "small reader in `Swarm/`" below was dropped. Since SHEET-READER-1 the charger's two shares are rows in `Swarm/SwarmSheetRows.cs`, and G1 to G4 are switches in `reports/gate/SWITCHES.md`.
+
 **Step A is this page, and it changes no code.** Everything here is **read** from the code and assets at 3ef998a2c, unless a line says **run**. No Unity run has been made for step A.
 
 ## In short

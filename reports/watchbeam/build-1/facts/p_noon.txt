@@ -1,0 +1,22 @@
+12:00  EDITOR, development True, 1920x1080, NVIDIA GeForce RTX 3060 Laptop GPU, quality PC, seed 1; up after 9 s; new body yes, gaze yes, beam yes; day start hour 12
+12:03  still 1_start: weather Snowfall, watcher Wandering
+12:03  WOOD by the fire: 225 instances drawn; wood pixels 5890. Layer 0 (before) against 1 (after): whole picture 0 of 2073600, at most 0; wood pixels 0 of 5890, at most 0. The same twice: 0 of 2073600, at most 0
+12:03  WOOD by the fire, only the sun or moon (1 on): layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 102.5; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 102.5; layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 102.5; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 102.5;
+12:03  WOOD by the fire, only the fire lamps (15 on): layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 121.5; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 121.5; layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 121.5; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 121.5;
+12:03  WOOD by the fire, no lamp and no sun: wood's mean brightness 99.7
+12:03  WOOD by the fire: the HUD hidden meanwhile; pictures that never came to rest: 0
+12:15  FORCED: put 2.6 m from the wood, side 0 of 8, about 66 pixels of wood seen
+12:15  WOOD at the pile: 251 instances drawn; wood pixels 65. Layer 0 (before) against 1 (after): whole picture 0 of 2073600, at most 0; wood pixels 0 of 65, at most 0. The same twice: 0 of 2073600, at most 0
+12:15  WOOD at the pile, only the sun or moon (1 on): layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 72.0; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 72.0; layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 72.0; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 72.0;
+12:15  WOOD at the pile, only the fire lamps (15 on): layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 67.1; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 67.1; layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 67.1; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 67.1;
+12:15  WOOD at the pile, no lamp and no sun: wood's mean brightness 67.1
+12:15  WOOD at the pile: the HUD hidden meanwhile; pictures that never came to rest: 0
+12:18  FORCED: put among the trees, 1 trees within 25 m, 12 pieces of wood lying within 40 m
+12:30  FORCED: put 2.6 m from the wood, side 2 of 8, about 5127 pixels of wood seen
+12:30  WOOD in the forest: 291 instances drawn; wood pixels 5098. Layer 0 (before) against 1 (after): whole picture 0 of 2073600, at most 0; wood pixels 0 of 5098, at most 0. The same twice: 0 of 2073600, at most 0
+12:30  WOOD in the forest, only the sun or moon (1 on): layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 44.0; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 44.0; layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 44.0; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 44.0;
+12:30  WOOD in the forest, only the fire lamps (14 on): layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 25.4; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 25.4; layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 25.4; layer 0: 0 pixels darker with the wood's shadow, wood's mean brightness 25.4;
+12:30  WOOD in the forest, no lamp and no sun: wood's mean brightness 25.4
+12:30  WOOD in the forest: the HUD hidden meanwhile; pictures that never came to rest: 0
+errors and exceptions: 0
+materials alive in the build (shader, keywords):
