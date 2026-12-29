@@ -51,3 +51,6 @@ final = (base + all flat) x (1 + all percent added together). Damage taken = dam
 
 ## Closed by the director, 29 Dec
 Body slots as listed. No durability on anything for now. Weapon and Tool are one part, Attack. One weight per thing, decided 29 Dec: "sticks ... are ingredients ... it shouldn't weigh the player. Only the hauling ... like log or rocks."
+
+## Approved by the director, 29 Dec (later)
+Every thing in the world has a material: items, trees, rocks, buildings, enemy armour. Heat is the fifth kind of harm beside bullet, blast, cut and crush. MATERIALS carries, per row: the share taken from each kind of harm, density, how fast it takes heat, how much it holds, how fast it loses it, and what happens at which temperature (catches, softens, melts, nothing). One weight per thing = volume x density. Built now: the heat rule for wood and rocks, with temperature. Built later with their features: burning buildings, melting in a furnace, enemy armour plates.
