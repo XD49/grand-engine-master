@@ -48,7 +48,7 @@ namespace GE.Survival.Items
         [Tooltip("No two spots of this thing closer than this, m (0 = no check)")] public float spacingM;
         [Tooltip("Also keeps the table's beat spacing to every other beat thing")] public bool beat;
         public GreyShape shape; public Vector3 size = Vector3.one; [Range(0f, 1f)] public float grey = 0.4f;
-        [Tooltip("LOOT-1: a stand-in colour for the box instead of its grey (alpha 0 = the grey)")] public Color tint = Color.clear;
+        [Tooltip("LOOT-1: a row of Tables/rarities.csv; the box is drawn in its colour (empty = the grey)")] public string rarity = "";
         public Carry carry;
         [TextArea] public string seen = "", gives = "";
         [Tooltip("Step 4: how many go into the pack (or the kindling count) per thing picked up. A PLACEHOLDER (amounts are the director's)")] public int count = 1;

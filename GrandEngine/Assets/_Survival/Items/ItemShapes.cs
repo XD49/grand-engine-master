@@ -39,14 +39,14 @@ namespace GE.Survival.Items
             m.SetColor("_BaseColor", new Color(g, g, g)); m.SetFloat("_Smoothness", 0.08f); mats[k] = m; return m;
         }
 
-        // LOOT-1: a row with a colour of its own (a stand-in) is drawn in it, every other row in its grey as before
+        // LOOT-1: a row with a rarity is drawn in that rarity's colour, every other row in its grey as before
         static readonly Dictionary<Color32, Material> tints = new Dictionary<Color32, Material>();
         static Material Look(ItemRule row)
         {
-            if (row.tint.a <= 0f) return Grey(row.grey);
-            Color32 k = row.tint; if (tints.TryGetValue(k, out var m) && m) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = $"Item colour {row.id}", enableInstancing = true };
-            m.SetColor("_BaseColor", new Color(row.tint.r, row.tint.g, row.tint.b)); m.SetFloat("_Smoothness", 0.08f); tints[k] = m; return m;
+            if (!Rarities.Colour(row.rarity, out var c)) return Grey(row.grey);
+            Color32 k = c; if (tints.TryGetValue(k, out var m) && m) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = $"Item colour {row.rarity}", enableInstancing = true };
+            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", 0.08f); tints[k] = m; return m;
         }
 
         // the meshes and every row's material, made once when a land is bound (not while walking: the first material of a kind

@@ -53,12 +53,29 @@ namespace GE.Survival.Items.Tests
                 Assert.IsNotNull(t[id], id); Assert.AreEqual("pack", t[id].Text("carried"), $"{id}: carried"); Assert.Greater(t[id].Number("kg"), 0f, $"{id}: kg");
                 var row = items.Row(id); Assert.IsNotNull(row, $"{id}: its row on the ground"); Assert.AreEqual(id, ItemsPack.Into(row), $"{id}: goes into the pack as itself");
                 Assert.AreEqual(0f, row.perHa + row.perBankM + row.openPerHa + row.perTree, $"{id}: the land lays none");
-                Assert.AreEqual(GreyShape.Box, row.shape, $"{id}: a plain box"); Assert.Greater(row.tint.a, 0f, $"{id}: a colour of its own");
+                Assert.AreEqual(GreyShape.Box, row.shape, $"{id}: a plain box"); Assert.AreEqual(id == "chip" || id == "lens" ? "rare" : "normal", row.rarity, $"{id}: its rarity");
             }
-            Assert.AreEqual(Parts.Length, Parts.Select(id => (Color32)items.Row(id).tint).Distinct().Count(), "five colours");
-            foreach (var rare in new[] { "power_cell", "chip", "lens" }) foreach (var common in new[] { "wire", "moving_part" })
+            foreach (var rare in new[] { "chip", "lens" }) foreach (var common in new[] { "wire", "moving_part" })
                 Assert.Less(t[rare].Whole("stack"), t[common].Whole("stack"), $"{rare} stacks lower than {common}");
-            Assert.AreEqual(0f, items.Row("cobble").tint.a, "the old things keep their grey");
+            Assert.IsFalse(Rarities.Colour(items.Row("cobble").rarity, out _), "the old things keep their grey");
+        }
+
+        [Test]
+        public void EveryRarityHasItsOwnColourInOneTable()
+        {
+            var t = Load("rarities"); Assert.IsFalse(t.Refused, string.Join(" | ", t.Faults)); var items = Resources.Load<ItemTable>("ItemTable");
+            CollectionAssert.AreEqual(new[] { "normal", "rare", "special", "unique" }, t.Rows.Select(r => r.Id).ToArray());
+            Assert.AreEqual(4, t.Rows.Select(r => (r.Number("r"), r.Number("g"), r.Number("b"))).Distinct().Count(), "four colours");
+            foreach (var row in items.rows) if (!string.IsNullOrEmpty(row.rarity)) Assert.IsTrue(t.Has(row.rarity), $"{row.id}: its rarity {row.rarity} is no row of rarities.csv");
+            Assert.IsTrue(Rarities.Colour("rare", out var c)); Assert.AreEqual(t["rare"].Number("b"), c.b, 1e-4f, "the game reads the table");
+        }
+
+        [Test]
+        public void EveryCellKindIsAThingAndHoldsCharge()
+        {
+            var t = Load("cells"); Assert.IsFalse(t.Refused, string.Join(" | ", t.Faults)); var things = Load("things");
+            Assert.IsNotNull(t["power_cell"], "the first cell");
+            foreach (var r in t.Rows) { Assert.IsTrue(things.Has(r.Id), $"{r.Id}: no row in things.csv"); Assert.Greater(r.Number("charge"), 0f, $"{r.Id}: charge"); }
         }
 
         [Test]

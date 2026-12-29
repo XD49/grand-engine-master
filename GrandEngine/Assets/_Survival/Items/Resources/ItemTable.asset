@@ -374,11 +374,11 @@ MonoBehaviour:
     shape: 11
     size: {x: 0.16, y: 0.05, z: 0.12}
     grey: 0.4
-    tint: {r: 0.72, g: 0.4, b: 0.2, a: 1}
+    rarity: normal
     carry: 1
     seen: Nothing drops it yet
     gives: Nothing yet
-    note: 'LOOT-1 (director 12-29), common. Never placed by the land (all densities 0). Size and colour are stand-ins'
+    note: 'LOOT-1 (director 12-29), common. Never placed by the land (all densities 0). Its size is a stand-in'
   - id: moving_part
     thing: Moving part
     subs: 
@@ -397,11 +397,11 @@ MonoBehaviour:
     shape: 11
     size: {x: 0.14, y: 0.1, z: 0.12}
     grey: 0.4
-    tint: {r: 0.45, g: 0.5, b: 0.55, a: 1}
+    rarity: normal
     carry: 1
     seen: Nothing drops it yet
     gives: Nothing yet
-    note: 'LOOT-1 (director 12-29), common. Never placed by the land (all densities 0). Size and colour are stand-ins'
+    note: 'LOOT-1 (director 12-29), common. Never placed by the land (all densities 0). Its size is a stand-in'
   - id: power_cell
     thing: Power cell
     subs: 
@@ -420,11 +420,11 @@ MonoBehaviour:
     shape: 11
     size: {x: 0.1, y: 0.16, z: 0.1}
     grey: 0.4
-    tint: {r: 0.95, g: 0.75, b: 0.15, a: 1}
+    rarity: normal
     carry: 1
     seen: Nothing drops it yet
     gives: Nothing yet
-    note: 'LOOT-1 (director 12-29), rare: what needs power. Never placed by the land (all densities 0). Size and colour are stand-ins'
+    note: 'LOOT-1 (director 12-29), common: a battery, its charge is in Tables/cells.csv. Never placed by the land (all densities 0). Its size is a stand-in'
   - id: chip
     thing: Chip
     subs: 
@@ -443,11 +443,11 @@ MonoBehaviour:
     shape: 11
     size: {x: 0.12, y: 0.04, z: 0.12}
     grey: 0.4
-    tint: {r: 0.15, g: 0.6, b: 0.3, a: 1}
+    rarity: rare
     carry: 1
     seen: Nothing drops it yet
     gives: Nothing yet
-    note: 'LOOT-1 (director 12-29), rare: what thinks. Never placed by the land (all densities 0). Size and colour are stand-ins'
+    note: 'LOOT-1 (director 12-29), rare: what thinks. Never placed by the land (all densities 0). Its size is a stand-in'
   - id: lens
     thing: Lens
     subs: 
@@ -466,8 +466,8 @@ MonoBehaviour:
     shape: 11
     size: {x: 0.12, y: 0.05, z: 0.12}
     grey: 0.4
-    tint: {r: 0.25, g: 0.55, b: 0.9, a: 1}
+    rarity: rare
     carry: 1
     seen: Nothing drops it yet
     gives: Nothing yet
-    note: 'LOOT-1 (director 12-29), rare: what sees or shines. Never placed by the land (all densities 0). Size and colour are stand-ins'
+    note: 'LOOT-1 (director 12-29), rare: what sees or shines. Never placed by the land (all densities 0). Its size is a stand-in'
