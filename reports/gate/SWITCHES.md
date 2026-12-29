@@ -137,6 +137,22 @@
 - **To turn it on:** write `light.box_lamp,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `light.box_lamp,0`
 
+### Machines: ice blue glow
+
+- **Its name in the file:** `enemy.ice_blue_glow`
+- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core, its pulse ring, and the core on your back. Fires stay as they are.
+- **Default: OFF.** Off is the orange glow of today. Works in every playground (read as Play starts).
+- **To turn it on:** write `enemy.ice_blue_glow,1`
+- **To turn it off again:** delete the row, or write `enemy.ice_blue_glow,0`
+
+### Machines: the charger packs the snow
+
+- **Its name in the file:** `enemy.packs_snow`
+- **What it does:** the charger presses the snow down where it walks and charges, and leaves a lane you can see and walk. The small machines leave no lane. How hard it presses is the row `enemy.charger_pack_share`.
+- **Default: OFF.** Off is how it is today: it leaves the snow as it was.
+- **To turn it on:** write `enemy.packs_snow,1`
+- **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
