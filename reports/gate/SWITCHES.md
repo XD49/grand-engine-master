@@ -89,6 +89,14 @@
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
 
+### Machines drop parts
+
+- **Its name in the file:** `loot.parts`
+- **What it does:** a killed machine leaves parts instead of machine scrap: wire, moving parts, power cells, and now and then a chip or a lens. The charger always leaves a chip or a lens. Each lies on the snow with a small light in its rarity's colour; walk over it to take it. What drops, how much and how often: `StreamingAssets/Tables/drop_lists.csv` and `drops.csv`. The lights: the rows starting `loot.`.
+- **Default: OFF.** Off is how it is today: 1 kill in 5 leaves machine scrap, and the charger leaves nothing.
+- **To turn it on:** write `loot.parts,1`
+- **To turn it off again:** delete the row, or write `loot.parts,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
