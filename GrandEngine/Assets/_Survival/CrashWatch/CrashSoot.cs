@@ -36,25 +36,28 @@ namespace GE.Survival.CrashWatch
             int calls = 0; foreach (var s in list) if (s.Tint > 0.5f) calls += Lane(s.A, s.B, s.HalfWidth, s.Rim); return calls;
         }
 
-        /// <summary>a burn in the shape of a sheet (corners in the world, three to a face): the soot keeps inside its outline. Gives back how many calls it took</summary>
-        public static int Sheet(List<Vector3> v, float most = 2.5f)
+        /// <summary>a burn in the shape of a sheet (corners in the world, three to a face): the soot keeps inside its outline. Laid a little at a time: every step is a small piece of the
+        /// work, so the caller can spread it over frames; calls[0] counts the calls. The soot is the same however it is spread</summary>
+        public static IEnumerable<bool> Sheet(List<Vector3> v, int[] calls, float most = 2.5f)
         {
             // the outline: the edges only one face has (corners meet when they lie within 2 cm)
             (int, int) K(Vector3 p) => (Mathf.RoundToInt(p.x * 50f), Mathf.RoundToInt(p.z * 50f)); var edge = new Dictionary<((int, int), (int, int)), (int n, Vector2 a, Vector2 b)>();
-            for (int i = 0; i + 2 < v.Count; i += 3) for (int e = 0; e < 3; e++) { Vector3 p = v[i + e], q = v[i + (e + 1) % 3]; var kp = K(p); var kq = K(q); var k = kp.CompareTo(kq) < 0 ? (kp, kq) : (kq, kp); edge[k] = (edge.TryGetValue(k, out var o) ? o.n + 1 : 1, new Vector2(p.x, p.z), new Vector2(q.x, q.z)); }
-            var rim = new List<(Vector2 a, Vector2 b)>(); foreach (var x in edge.Values) if (x.n == 1) rim.Add((x.a, x.b)); if (rim.Count == 0) return 0;
-            const float grid = 0.5f; var done = new HashSet<(int, int)>(); int calls = 0;
+            for (int i = 0; i + 2 < v.Count; i += 3) { if (i % 768 == 0) yield return true; for (int e = 0; e < 3; e++) { Vector3 p = v[i + e], q = v[i + (e + 1) % 3]; var kp = K(p); var kq = K(q); var k = kp.CompareTo(kq) < 0 ? (kp, kq) : (kq, kp); edge[k] = (edge.TryGetValue(k, out var o) ? o.n + 1 : 1, new Vector2(p.x, p.z), new Vector2(q.x, q.z)); } }
+            var rim = new List<(Vector2 a, Vector2 b)>(); foreach (var x in edge.Values) if (x.n == 1) rim.Add((x.a, x.b)); if (rim.Count == 0) yield break; yield return true;
+            // only the outline near a place counts (further off the radius is `most` anyway): each outline edge is kept in every `cellM` box it comes within `far` of
+            float far = most * BlackShare + 0.01f; const float cellM = 2.5f; var near = new Dictionary<(int, int), List<int>>();
+            for (int k = 0; k < rim.Count; k++) { var (ra, rb) = rim[k]; for (int z = Mathf.FloorToInt((Mathf.Min(ra.y, rb.y) - far) / cellM); z <= Mathf.FloorToInt((Mathf.Max(ra.y, rb.y) + far) / cellM); z++) for (int x = Mathf.FloorToInt((Mathf.Min(ra.x, rb.x) - far) / cellM); x <= Mathf.FloorToInt((Mathf.Max(ra.x, rb.x) + far) / cellM); x++) { if (!near.TryGetValue((x, z), out var l)) near[(x, z)] = l = new List<int>(); l.Add(k); } if (k % 256 == 255) yield return true; }
+            const float grid = 0.5f; var done = new HashSet<(int, int)>();
             for (int i = 0; i + 2 < v.Count; i += 3)
             {
-                Vector2 a = new Vector2(v[i].x, v[i].z), b = new Vector2(v[i + 1].x, v[i + 1].z), c = new Vector2(v[i + 2].x, v[i + 2].z); float area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x); if (Mathf.Abs(area) < 1e-6f) continue;
+                if (i % 768 == 0) yield return true; Vector2 a = new Vector2(v[i].x, v[i].z), b = new Vector2(v[i + 1].x, v[i + 1].z), c = new Vector2(v[i + 2].x, v[i + 2].z); float area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x); if (Mathf.Abs(area) < 1e-6f) continue;
                 for (int gz = Mathf.CeilToInt(Mathf.Min(a.y, Mathf.Min(b.y, c.y)) / grid); gz * grid <= Mathf.Max(a.y, Mathf.Max(b.y, c.y)); gz++) for (int gx = Mathf.CeilToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x)) / grid); gx * grid <= Mathf.Max(a.x, Mathf.Max(b.x, c.x)); gx++)
                 {
                     var p = new Vector2(gx * grid, gz * grid); float u = ((b.x - p.x) * (c.y - p.y) - (b.y - p.y) * (c.x - p.x)) / area, w = ((c.x - p.x) * (a.y - p.y) - (c.y - p.y) * (a.x - p.x)) / area; if (u < 0f || w < 0f || u + w > 1f || !done.Add((gx, gz))) continue;
-                    float best = 1e9f; foreach (var (ra, rb) in rim) { var ab = rb - ra; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - ra, ab) / ab.sqrMagnitude) : 0f; best = Mathf.Min(best, (p - (ra + ab * t)).sqrMagnitude); }
-                    float r = Mathf.Min(most, Mathf.Sqrt(best) / BlackShare); if (r < 0.3f) continue; if (SnowSoot.Add(new Vector3(p.x, 0f, p.y), r, Lasting)) calls++;
+                    float best = 1e9f; if (near.TryGetValue((Mathf.FloorToInt(p.x / cellM), Mathf.FloorToInt(p.y / cellM)), out var by)) foreach (int k in by) { var (ra, rb) = rim[k]; var ab = rb - ra; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - ra, ab) / ab.sqrMagnitude) : 0f; best = Mathf.Min(best, (p - (ra + ab * t)).sqrMagnitude); }
+                    float r = Mathf.Min(most, Mathf.Sqrt(best) / BlackShare); if (r < 0.3f) continue; if (SnowSoot.Add(new Vector3(p.x, 0f, p.y), r, Lasting)) calls[0]++; yield return true;
                 }
             }
-            return calls;
         }
     }
 }

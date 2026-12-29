@@ -47,7 +47,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 eye = e.at + e.outw * 9f - side * 6f; eye.y = g.SurfaceHeight(eye.x, eye.z) + 8f; yield return Take($"edge{k + 1}_from_8m_up", eye, e.at);
             }
             { var c = edges.Count > 0 ? edges[edges.Count / 2] : (mid, Vector3.right, 0f); var eye = c.Item1 + c.Item2 * 35f; eye.y = T.Gen.Height(eye.x, eye.z) + 25f; yield return Take("whole_from_25m_up", eye, c.Item1); }
-            bool ok = SnowSoot.On && r.SootLaidNote != "" && onSnow > 20f; Say($"RESULT cwSoot seed {T.Seed} {tag}: {(ok ? "PASS" : "1 FAILED")}; {r.SootLaidNote}; {onSnow:0} m2 on snow"); CrashWatchRestart.ProbeFocus = false; Done(ok ? 0 : 1);
+            bool ok = SnowSoot.On && r.SootLaidNote != "" && onSnow > 20f && r.SootWorstMs < 20f; Say($"RESULT cwSoot seed {T.Seed} {tag}: {(ok ? "PASS" : "1 FAILED")}; {r.SootLaidNote}; {onSnow:0} m2 on snow"); CrashWatchRestart.ProbeFocus = false; Done(ok ? 0 : 1);
         }
     }
 }
