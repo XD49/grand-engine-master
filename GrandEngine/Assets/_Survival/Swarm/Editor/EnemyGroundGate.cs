@@ -179,11 +179,12 @@ namespace GE.Survival.Swarm.EditorTools
             var fo = (Vector2)Get(rt, "fo"); float fc = (float)Get(rt, "fc"); var open = (byte[])Get(rt, "open"); int r = Mathf.CeilToInt(half / fc), cx = Mathf.FloorToInt((me.x - fo.x) / fc), cz = Mathf.FloorToInt((me.z - fo.y) / fc); byte[] before = null;
             float Sh(int c) => rt.GroundCall.Snow(fo.x + (c % rt.Nx + 0.5f) * fc, fo.y + (c / rt.Nx + 0.5f) * fc, rt.Feet); byte Fresh(float sh, int parts) => (byte)Mathf.Clamp(Mathf.RoundToInt(rt.settings.snowCostShare * (1f / Mathf.Max(0.1f, sh) - 1f) * 2f * parts), 0, 20 * parts);
             void Snap() => before = (byte[])((byte[])Get(rt, "snowC")).Clone();
+            var oddC = new List<int>();
             bool Map(out string say)
             {
-                var now = (byte[])Get(rt, "snowC"); int inCh = 0, outCh = 0, stale = 0, outStale = 0;
-                for (int c = 0; c < now.Length; c++) { if (open[c] == 0) continue; bool near = Mathf.Abs(c % rt.Nx - cx) <= r && Mathf.Abs(c / rt.Nx - cz) <= r; if (now[c] != before[c]) { if (near) inCh++; else outCh++; } if (now[c] != Fresh(Sh(c), rt.PointParts)) { if (near) stale++; else outStale++; } }
-                say = $"{inCh} cells inside its reach took the packed snow's cost, {stale} there still old; outside it {outCh} changed, {outStale} still old"; return inCh > 0 && stale == 0 && outCh == 0 && outStale > 0;
+                var now = (byte[])Get(rt, "snowC"); int inCh = 0, outCh = 0, stale = 0, outStale = 0; oddC.Clear(); string odd = ""; var hm = pat.Host.Player.transform.position; cx = Mathf.FloorToInt((hm.x - fo.x) / fc); cz = Mathf.FloorToInt((hm.z - fo.y) / fc); // where he stands now, as the rig reads it
+                for (int c = 0; c < now.Length; c++) { if (open[c] == 0) continue; bool near = Mathf.Abs(c % rt.Nx - cx) <= r && Mathf.Abs(c / rt.Nx - cz) <= r; if (now[c] != before[c]) { if (near) inCh++; else outCh++; } if (now[c] != Fresh(Sh(c), rt.PointParts)) { if (near) { stale++; oddC.Add(c); if (stale <= 6) odd += $" ({c % rt.Nx - cx}, {c / rt.Nx - cz}) holds {now[c]}, the snow now gives {Fresh(Sh(c), rt.PointParts)};"; } else outStale++; } }
+                say = $"{inCh} cells inside its reach took the packed snow's cost, {stale} there still old; outside it {outCh} changed, {outStale} still old; he moved {Flat(hm - me):0.00} m since the test began, reach {r} cells{(odd.Length > 0 ? "; still old, cells from him:" + odd : "")}"; return inCh > 0 && stale == 0 && outCh == 0 && outStale > 0;
             }
             // the squares whose middle lies on the trail (0.7 m of its middle line): the price the map holds, and the whole-number price of the same snow
             void Prices(out float held, out float whole) { var now = (byte[])Get(rt, "snowC"); held = whole = 0f; int n = 0; for (int c = 0; c < now.Length; c++) { var p = new Vector3(fo.x + (c % rt.Nx + 0.5f) * fc, 0f, fo.y + (c / rt.Nx + 0.5f) * fc) - trail; p.y = 0f; float al = Vector3.Dot(p, dir); if (al < 1f || al > L - 1f || Mathf.Abs(Vector3.Dot(p, side)) > 0.7f) continue; n++; held += now[c] / (float)rt.PointParts; whole += Fresh(Sh(c), 1); } held /= Mathf.Max(1, n); whole /= Mathf.Max(1, n); }
@@ -198,7 +199,13 @@ namespace GE.Survival.Swarm.EditorTools
             for (int i = 0; i < 4; i++)
             {
                 if (i > 0) PackLane(mb, trail, dir, L, at[i] - at[i - 1]); yield return Wait(4f);
-                if (i == 1) { m1 = Map(out s1); rt.settings.trailRereadM = half + 30f; yield return Wait(4f); } while (!rt.FlowReady) yield return null;
+                if (i == 1)
+                {
+                    // up to trailRereadS after a reading the snow itself may have changed (first the read-out); the question is asked right after a reading: the map must then hold the snow as it is
+                    Map(out string late); Say($"read-out, up to {rt.settings.trailRereadS:0} s after its last reading: {late}"); var watch = oddC.GetRange(0, Mathf.Min(6, oddC.Count)); var hist = new string[watch.Count]; var pk = mb.Pack;
+                    for (int t = 0; t < 5 && watch.Count > 0; t++) { for (int k = 0; k < watch.Count; k++) { float x = fo.x + (watch[k] % rt.Nx + 0.5f) * fc, z = fo.y + (watch[k] / rt.Nx + 0.5f) * fc; if (t == 0) hist[k] = $"({x:0.0}, {z:0.0})"; hist[k] += $" {rt.GroundCall.LooseDepth(x, z) * 100f:0.00}/{pk.PackedDepth(x, z) * 100f:0.00}"; } yield return Wait(1f); }
+                    foreach (var h in hist) Say($"  such a square, loose/packed cm at its middle, once a second: {h}");
+                    typeof(SwarmRig).GetField("trailT", Any).SetValue(rt, 0f); yield return null; m1 = Map(out s1); rt.settings.trailRereadM = half + 30f; yield return Wait(4f); } while (!rt.FlowReady) yield return null;
                 Prices(out held[i], out whole[i]); float ob = 0f; int n = i; yield return Walk(rt, w2, dir, L, (x, y) => { t2[n] = x; o = y; }); yield return Walk(rt, w35, dir, L, (x, y) => { t35[n] = x; ob = y; }); var q = trail + dir * 8f;
                 Say($"  after {at[i]} passes: {rt.GroundCall.LooseDepth(q.x, q.z) * 100f:0.0} cm loose on the trail; its map asks {held[i]:0.000} snow points a metre there (in whole points: {whole[i]:0.000}); 12 m from 2 m beside it {t2[i]:0.00} s ({o:0.0} m off its line), from 3.5 m {t35[i]:0.00} s ({ob:0.0} m off)");
             }
