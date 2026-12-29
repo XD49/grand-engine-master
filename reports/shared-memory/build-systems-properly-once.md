@@ -24,3 +24,8 @@ He also ordered an audit of the whole code for spots still coded piece by piece 
 
 **RULE, 29 Dec, director's words: "When we build new system. We build it for the whole game. Not just random one off code we cant scale."** Standing rule for every order: a new system is built for the whole game (a shared function + rows things opt into), never as one-off code for one thing. Every coder order for a new mechanic says which table/part it uses; a one-off needs the Lead's stated reason (unique feel code).
 **APPROVED 29 Dec:** the conversion order 0-8 in reports/lead/system-audit-20261229.md, steps 0-2 to start now (0 table reader beside the sheet, 1 thing table, 2 recipe table). Each step through the office gate with before/after proof; once an area has its table nothing new is added the old way. Step 7 needs his pick of the real building system first.
+
+**DECIDED 29 Dec ~15:00 (director):**
+- Damage kinds = bullet, blast, cut, crush: YES. (Shotgun = bullets, several at once.)
+- Critical hits by AIM (weak-point multiplier, no dice): YES. NOISE as a weapon stat: YES.
+- Modifier lines per rarity, Path of Exile way: Normal = NONE; Rare = 1 or 2; Special = 3 to 6; Unique = fixed (my earlier "Normal carries one" is overruled).
