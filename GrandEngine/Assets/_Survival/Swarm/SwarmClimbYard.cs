@@ -8,7 +8,7 @@ namespace GE.Survival.Swarm
     // Nothing is built until the switch or a button is pressed: the playground is as it was.
     public sealed class SwarmClimbYard : MonoBehaviour
     {
-        public const float PieceM = 1.5f, ThickM = 0.3f, LipOutM = 0.8f, YardZ = -42f; public const int SendN = 12;
+        public const float PieceM = 1.5f, ThickM = 0.3f, LipOutM = 1f, YardZ = -42f; public const int SendN = 12;
         public static readonly string[] Names = { "3 m wall", "6 m wall", "3 m, a lip", "hut" };
         static readonly float[] X = { -34f, -12f, 12f, 34f }; static readonly int[] Side = { 11, 11, 11, 5 }; static readonly int[] High = { 2, 4, 2, 2 };
         public readonly List<SwarmWallCell>[] Pieces = { new List<SwarmWallCell>(), new List<SwarmWallCell>(), new List<SwarmWallCell>(), new List<SwarmWallCell>() };

@@ -96,6 +96,7 @@ namespace GE.Survival.Swarm
         // ---- the climb itself: to the foot, up the face, over the edge, along the top, down (climbed, or dropped off) ----
         enum High : byte { No, Walk, Up, Top, Down, Fall }
         readonly High[] high = new High[Max]; readonly Vector3[] highDir = new Vector3[Max]; readonly int[] highCell = new int[Max]; readonly float[] highT = new float[Max], highV = new float[Max], highFrom = new float[Max]; float[] faceBusy;
+        public string ClimbNote(int k) { if (!InWindow(Pos[k])) return $"off the map at {Pos[k]:0.0}"; int c = Idx(Pos[k]); var pl = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; var f = MapOf(k, pl); var h = pl == main ? mainHigh : toPlayerHigh; return $"{Doing[k]} {high[k]} look {Look[k]} run-to {HasRunTo[k]} at {Pos[k]:0.00} {(f.High ? "climb map" : "plain map")} cost {f.Cost[c]} way {f.Dir[c]:0.0} (climb map cost {(h != null ? h.Cost[c] : -1)}) speed {Vel[k].magnitude:0.0}"; } // gates
         public bool OnWall(int k) => high[k] >= High.Up;
         void Fall(int k) { high[k] = High.Fall; highV[k] = 0f; climbPitch[k] = 0f; }
         float LandY(Vector3 p, float over) { float g = FeetY(Host.Ground, p.x, p.z), d = SwarmFace.Ray(p + Vector3.up * over, Vector3.down, over + Mathf.Max(0f, p.y - g)); return d >= 0f ? Mathf.Max(g, p.y + over - d) : g; }
