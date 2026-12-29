@@ -100,6 +100,7 @@ One charge through 60 cm of loose snow (seed 1, `gate_lane_seed1.txt`; the snow 
 - **The gate measures the first 18 m of the lane.** Past about 22 m the snow it sets by code did not hold evenly (0 to 158 cm before any charge); why was not looked for.
 - **Past 22 m** the gate's 60 cm did not hold: 0 to 158 cm lay there by the time of the charge. Why was not looked into. The gate's own average (58 to 5.8 cm) includes that stretch.
 - **Saved:** after F5 and F9 the lane is there, its loose snow and its surface within 0.0 mm along 30 m (the gate saves, wipes and loads). F5 and F9 are the debug save of the loop scene (`One/OneRig.cs`).
+- **The one 6 ms press is not spread over frames.** Every extra frame that presses also redraws the ground: at 1 m steps that is 1.26 ms a frame, at 0.4 m steps 1.90, against 0.88 now, and one small press alone still peaks at 3.9 ms.
 - **Only the charge was measured.** Walking presses through the same call.
 
 ## Measured, not judged

@@ -148,7 +148,7 @@
 ### Machines: ice blue glow
 
 - **Its name in the file:** `enemy.ice_blue_glow`
-- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core, its pulse ring, and the core on your back. Fires stay as they are.
+- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core and its pulse ring. The core on your back stays warm; the row `sleeper.carried_core_warm` set to 0 turns it blue too. Fires stay as they are.
 - **Default: OFF.** Off is the orange glow of today. Works in every playground (read as Play starts).
 - **To turn it on:** write `enemy.ice_blue_glow,1`
 - **To turn it off again:** delete the row, or write `enemy.ice_blue_glow,0`
@@ -168,6 +168,14 @@
 - **Default: OFF.** Off means every weight and the hand rock's size are exactly as today.
 - **To turn it on:** write `haul.one_weight,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `haul.one_weight,0`
+
+### The Watcher: a storm and trees hide him
+
+- **Its name in the file:** `watch.poor_sight`
+- **What it does:** in a storm, or with three trees standing within 6 m of him, the Watcher sees him only poorly. It cannot lock on, and wanted falls. A storm is a blizzard whose own wind is 10 m/s or more; an ordinary night (6 m/s) does not hide him. Fog alone never hides him. The numbers are the rows `watch.hide_storm_wind_ms`, `watch.hide_trees_m` and `watch.hide_trees_n`.
+- **Default: OFF.** Off is how it is today: weather and trees make no difference to the Watcher. It does something only where the Watcher's gaze itself is on (`WatchGazeSettings`, off today).
+- **To turn it on:** write `watch.poor_sight,1`
+- **To turn it off again:** delete the row, or write `watch.poor_sight,0`
 
 ## Checked on 29 December
 
