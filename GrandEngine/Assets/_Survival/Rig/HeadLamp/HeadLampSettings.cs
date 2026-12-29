@@ -16,9 +16,11 @@ namespace GE.Survival.Rig
         // the same pool on a wall right before him (he climbs): this far back into his head, this even, this bright at most
         public float wallDeg = 174f, wallBackM = 0.15f, wallSoft = 0.7f, wallLight = 3f;
         // on a wall and looking down: a narrower cone down the wall to his footholds, this bright at most
-        public float footDeg = 90f, footLight = 3f, footAheadM = 0.4f;
+        public float footDeg = 90f, footLight = 3f, footAheadM = 0.4f, footOffM = 0.15f;
         // the weak wide spill (the Lead 12-30): the snow at his feet and the wall round his hands, dimly; its back edge hangs straight down, so nothing behind his heels
-        public float spillM = 3f, spillDeg = 110f, spillLight = 0.4f, spillWallLight = 0.6f, spillSoft = 0.4f;
+        public float spillM = 3.5f, spillDeg = 120f, spillLight = 0.22f, spillWallLight = 0.6f, spillSoft = 0.4f;
+        // it starts this share of the lamp's height lower and this far ahead, under his hands and his gun, so it never lights them; this much of it is left while he aims
+        public float spillDrop = 0.3f, spillAheadM = 0.25f, spillAimShare = 0.5f;
         // the bright centre; nearLight: the most light the nearest thing in it gets (light / distance squared), so near snow never burns white
         public float centreM = 60f, centreDeg = 40f, centreLight = 1850f, centreSoft = 0.16f, centreUpDeg = 4f, downShare = 0.45f, nearLight = 0.85f, nearFromM = 0.5f, shadow = 1f, shadowNearM = 0.5f;
         // where it points: viewShare 0 = only the head's own way, 1 = only the crosshair's; the head turns this far from the body; eased over these seconds

@@ -146,9 +146,9 @@ namespace GE.Survival.Rig
             float clear = Mathf.Min(s.poolAheadM, Mathf.Min(front, low) * 0.4f), go = Mathf.Lerp(clear, Mathf.Lerp(-s.wallBackM, s.footAheadM, under), wall), e = 1f - Mathf.Exp(-dt / 0.15f); ahead = relit ? go : Mathf.Lerp(ahead, go, e); even = relit ? wall : Mathf.Lerp(even, wall, e); footing = relit ? under : Mathf.Lerp(footing, under, e); coneDeg = 2f * Mathf.Rad2Deg * Mathf.Atan(Mathf.Tan(s.poolDeg * 0.5f * Mathf.Deg2Rad) * low / Mathf.Max(0.1f, low - Mathf.Max(0f, ahead)));
             float most = Mathf.Lerp(s.poolNearLight, Mathf.Lerp(s.wallLight, s.footLight, under), wall) / Mathf.Max(0.01f, s.nearLight), p = Mathf.Min(s.poolLight, most * Mathf.Min(Most(s, low - ahead, cos), Most(s, front - ahead, 1f)));
             centreC = relit ? c : Mathf.Lerp(centreC, c, e); poolC = relit ? p : Mathf.Lerp(poolC, p, e);
-            pool.transform.SetPositionAndRotation(at + wayNow * ahead, down1); centre.transform.SetPositionAndRotation(at + wayNow * Mathf.Max(0f, ahead), up1);
+            var offWall = stand * Vector3.back * (s.footOffM * footing); pool.transform.SetPositionAndRotation(at + wayNow * ahead + offWall, down1); centre.transform.SetPositionAndRotation(at + wayNow * Mathf.Max(0f, ahead), up1);
             // the spill leans down till its back edge hangs straight under the lamp, never further; on a wall he looks down on it may lean on, and starts past his hands like the cone
-            { var level = Vector3.ProjectOnPlane(wayNow, Vector3.up); if (level.sqrMagnitude < 1e-4f) level = stand * Vector3.forward; float lean = 90f - s.spillDeg * 0.5f + 30f * footing; spill.transform.SetPositionAndRotation(at + wayNow * (Mathf.Max(0f, ahead) * footing), Quaternion.LookRotation(Quaternion.AngleAxis(lean, Vector3.Cross(Vector3.up, level.normalized)) * level.normalized, Vector3.up)); }
+            { var level = Vector3.ProjectOnPlane(wayNow, Vector3.up); if (level.sqrMagnitude < 1e-4f) level = stand * Vector3.forward; float lean = 90f - s.spillDeg * 0.5f + 30f * footing; level.Normalize(); /* under his hands and his gun, so they are never in it; on a wall it stays at the lamp */ var from = at + (level * Mathf.Min(s.spillAheadM, Mathf.Min(front, flat) * 0.5f) + Vector3.down * (Mathf.Max(0f, at.y - rig.Player.transform.position.y) * s.spillDrop)) * (1f - even) + wayNow * (Mathf.Max(0f, ahead) * footing) + offWall; spill.transform.SetPositionAndRotation(from, Quaternion.LookRotation(Quaternion.AngleAxis(lean, Vector3.Cross(Vector3.up, level)) * level, Vector3.up)); }
             Seen(s, at, cam.position); Flicker(s); relit = false; Show(flick);
         }
         // the most a light may give a thing this far off that it meets at this slant
@@ -166,7 +166,7 @@ namespace GE.Survival.Rig
             centre.enabled = pool.enabled = lit; spill.enabled = lit && s.spillLight > 0f;
             if (lit)
             {
-                centre.color = pool.color = spill.color = c; spill.range = s.spillM; spill.spotAngle = s.spillDeg; spill.innerSpotAngle = s.spillDeg * s.spillSoft; spill.intensity = Mathf.Lerp(s.spillLight, s.spillWallLight, even) * k; centre.range = s.centreM; pool.range = s.poolM;
+                centre.color = pool.color = spill.color = c; spill.range = s.spillM; spill.spotAngle = s.spillDeg; spill.innerSpotAngle = s.spillDeg * s.spillSoft; spill.intensity = Mathf.Lerp(s.spillLight * Mathf.Lerp(1f, s.spillAimShare, rig.Mix.AimLayerW), s.spillWallLight, even) * k; centre.range = s.centreM; pool.range = s.poolM;
                 centre.spotAngle = s.centreDeg; centre.innerSpotAngle = s.centreDeg * s.centreSoft; pool.spotAngle = Mathf.Clamp(Mathf.Lerp(coneDeg, Mathf.Lerp(s.wallDeg, s.footDeg, footing), even), 5f, 176f); pool.innerSpotAngle = pool.spotAngle * Mathf.Lerp(s.poolSoft, s.wallSoft, even);
                 centre.intensity = centreC * k; pool.intensity = poolC * k;
                 centre.shadows = s.shadow > 0.5f ? LightShadows.Soft : LightShadows.None; centre.shadowNearPlane = s.shadowNearM;

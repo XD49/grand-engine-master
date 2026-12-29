@@ -39,6 +39,10 @@ namespace GE.Survival.Rig
             H<HeadLampSettings>("lamp.spill_light", s => s.spillLight, (s, v) => s.spillLight = v);
             H<HeadLampSettings>("lamp.spill_wall_light", s => s.spillWallLight, (s, v) => s.spillWallLight = v);
             H<HeadLampSettings>("lamp.spill_soft", s => s.spillSoft, (s, v) => s.spillSoft = v);
+            H<HeadLampSettings>("lamp.spill_drop", s => s.spillDrop, (s, v) => s.spillDrop = v);
+            H<HeadLampSettings>("lamp.spill_ahead_m", s => s.spillAheadM, (s, v) => s.spillAheadM = v);
+            H<HeadLampSettings>("lamp.spill_aim_share", s => s.spillAimShare, (s, v) => s.spillAimShare = v);
+            H<HeadLampSettings>("lamp.foot_off_m", s => s.footOffM, (s, v) => s.footOffM = v);
             H<HeadLampSettings>("lamp.down_share", s => s.downShare, (s, v) => s.downShare = v);
             H<HeadLampSettings>("lamp.wall_back_m", s => s.wallBackM, (s, v) => s.wallBackM = v);
             H<HeadLampSettings>("lamp.wall_soft", s => s.wallSoft, (s, v) => s.wallSoft = v);

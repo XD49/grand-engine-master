@@ -231,11 +231,15 @@ lamp.foot_light,3,most light down the wall when he looks down on it (HEADLAMP-2 
 lamp.meet_m,5,m ahead of him where the beam crosses his own line (the lamp hangs a little beside it) (HEADLAMP-2 stand-in; director tunes),1,60
 lamp.rest_s,1.5,seconds until the way his head is held counts as his stance and no longer turns the beam (HEADLAMP-2 stand-in; director tunes),0.1,20
 lamp.foot_ahead_m,0.4,m ahead of the lamp the light starts when he looks down on a wall; it then leaves his shoulders dark (HEADLAMP-2 stand-in; director tunes),0,0.5
-lamp.spill_m,3,m the weak wide light round his feet reaches (HEADLAMP-2 stand-in; director tunes),0.5,10
-lamp.spill_deg,110,degrees the weak wide light opens to (HEADLAMP-2 stand-in; director tunes),20,170
-lamp.spill_light,0.4,how strong the weak wide light is on the ground (HEADLAMP-2 stand-in; director tunes),0,5
+lamp.spill_m,3.5,m the weak wide light round his feet reaches (HEADLAMP-2 stand-in; director tunes),0.5,10
+lamp.spill_deg,120,degrees the weak wide light opens to (HEADLAMP-2 stand-in; director tunes),20,170
+lamp.spill_light,0.22,how strong the weak wide light is on the ground (HEADLAMP-2 stand-in; director tunes),0,5
 lamp.spill_wall_light,0.6,how strong the weak wide light is on a wall right before him (HEADLAMP-2 stand-in; director tunes),0,5
 lamp.spill_soft,0.4,share of the weak wide light that is even before it fades to its edge (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.spill_drop,0.3,share of the lamp's height the weak wide light starts lower so his hands and gun stay out of it (HEADLAMP-2 stand-in; director tunes),0,0.9
+lamp.spill_ahead_m,0.25,m ahead of the lamp the weak wide light starts (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.spill_aim_share,0.5,share of the weak wide light that is left while he aims (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.foot_off_m,0.15,m further off the wall the light starts when he looks down on a wall (HEADLAMP-2 stand-in; director tunes),0,0.5
 lamp.down_share,0.45,share of the bright middle that is left when he looks at the ground before his feet (HEADLAMP-2 stand-in; director tunes),0,1
 lamp.wall_back_m,0.15,m the pool draws back into his head at a wall (HEADLAMP-1 stand-in; director tunes),0,0.3
 lamp.wall_soft,0.7,share of the pool that is evenly bright at a wall (HEADLAMP-1 stand-in; director tunes),0,1
