@@ -291,7 +291,7 @@ namespace GE.Survival.Camp
             else { var cap = GameObject.CreatePrimitive(PrimitiveType.Capsule); Destroy(cap.GetComponent<Collider>()); cap.transform.SetParent(bodyGo.transform, false); cap.transform.localPosition = Vector3.up * 0.9f; cap.transform.localScale = new Vector3(0.45f, 0.9f, 0.3f); cap.GetComponent<MeshRenderer>().sharedMaterial = dark; b.Look = cap.GetComponent<MeshRenderer>(); }
             var wb = b.Look.bounds; go.transform.position = at; float minY = b.Look.bounds.min.y; bodyGo.transform.position += Vector3.up * (at.y - minY - sink);
             wb = b.Look.bounds;
-            var snow = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(snow.GetComponent<Collider>()); snow.name = "snow on it"; snow.transform.SetParent(go.transform, true);
+            var snow = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(snow.GetComponent<Collider>()); snow.name = "snow on it"; snow.AddComponent<SoftSnow>(); snow.transform.SetParent(go.transform, true);
             snow.transform.position = new Vector3(wb.center.x, wb.max.y - wb.size.y * 0.25f, wb.center.z); snow.transform.rotation = Quaternion.LookRotation(facing);
             snow.transform.localScale = new Vector3(Mathf.Max(0.5f, Mathf.Min(wb.size.x, wb.size.z) * 0.9f), Mathf.Max(0.18f, wb.size.y * 0.45f), Mathf.Max(0.6f, Mathf.Max(wb.size.x, wb.size.z) * 0.85f));
             snow.GetComponent<MeshRenderer>().sharedMaterial = snowMat; b.Cap = snow.transform;

@@ -82,7 +82,7 @@ namespace GE.Survival.Camp
         // gone once the player digs here (the real dig shows then)
         void Patch(Vector3 at)
         {
-            patch = new GameObject("Dug-at patch"); patch.transform.SetParent(root, false);
+            patch = new GameObject("Dug-at patch"); patch.AddComponent<SoftSnow>(); patch.transform.SetParent(root, false);
             int rings = 6, segs = 28; float R = settings.patchM * 0.5f; var v = new List<Vector3>(); var tri = new List<int>();
             float lift = settings.patchLiftM; // over the far (coarser) ground mesh too, so it reads from ~30 m
             v.Add(new Vector3(at.x, Surf(at.x, at.z) + lift, at.z));
