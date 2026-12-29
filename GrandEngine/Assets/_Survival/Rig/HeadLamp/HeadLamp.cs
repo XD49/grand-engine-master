@@ -23,17 +23,14 @@ namespace GE.Survival.Rig
         public bool Worn { get; private set; }
         public bool On { get; private set; }
         /// <summary>Seconds of light left</summary>
-        public float LeftS { get; private set; }
+        public float LeftS => Power.LeftS;
+        /// <summary>Its power cell: the part any device can use</summary>
+        public readonly CellPower Power = new CellPower(() => HeadLampSettings.Live.batteryMin * 60f);
         public static float FullS => Mathf.Max(1f, HeadLampSettings.Live.batteryMin * 60f);
-        public float Share => Mathf.Clamp01(LeftS / FullS);
+        public float Share => Power.Share;
         /// <summary>Times he switched it, times it ran empty (gates)</summary>
         public int Clicks { get; private set; }
         public int RanOut { get; private set; }
-
-        /// <summary>Takes one power cell from what he carries; false: he has none. The inventory sets this once the item exists; until then (null) the granted cells are used</summary>
-        public static Func<bool> TakeCell;
-        /// <summary>The stand-in cells left (lamp.debug_cells at the start)</summary>
-        public int DebugCells { get; set; }
 
         /// <summary>What it gives off for whoever looks for light: on or off, the place, which way, how far it is seen, how wide it shines (all of it, the wide pool, in degrees)</summary>
         public struct Signal { public string Kind; public bool On; public Vector3 At, Way; public float FarM, WideDeg; }
@@ -63,13 +60,13 @@ namespace GE.Survival.Rig
             if (!SwitchOn || !rig || !rig.Mix || rig.GetComponent<HeadLamp>()) return;
             var l = rig.gameObject.AddComponent<HeadLamp>(); l.rig = rig; I = l;
             if (!l.Fit()) { Debug.LogError("HEADLAMP: his body has no head bone; no lamp"); Destroy(l); return; }
-            l.Wear(FullS); l.DebugCells = Mathf.RoundToInt(HeadLampSettings.Live.debugCells); // the stand-ins for crafting one and for finding a cell
+            l.Wear(FullS); CellPower.DebugCells = Mathf.RoundToInt(HeadLampSettings.Live.debugCells); // the stand-ins for crafting one and for finding a cell
         }
         void OnDestroy() { if (gear) Destroy(gear.gameObject); if (centre) Destroy(centre.gameObject); if (pool) Destroy(pool.gameObject); if (lensMat) Destroy(lensMat); if (I == this) I = null; }
 
         // ---------------- having one ----------------
         /// <summary>Puts one on him with this much light left (the crafted one: FullS). It comes switched off</summary>
-        public void Wear(float leftS) { Worn = true; LeftS = Mathf.Clamp(leftS, 0f, FullS); Set(false); gear.gameObject.SetActive(Worn); }
+        public void Wear(float leftS) { Worn = true; Power.Set(leftS); Set(false); gear.gameObject.SetActive(Worn); }
         /// <summary>Off his head</summary>
         public Kept TakeOff() { var k = Keep(); Set(false); Worn = false; gear.gameObject.SetActive(false); return k; }
         /// <summary>For a save, and back from it</summary>
@@ -79,25 +76,25 @@ namespace GE.Survival.Rig
         /// <summary>Takes one power cell and makes the lamp full, on or off as it was. False, and no cell is taken: no lamp on his head, the lamp is full already, or he has no cell. For the pack too</summary>
         public bool Refill()
         {
-            if (!Worn || LeftS >= FullS || !(TakeCell != null ? TakeCell() : DebugCells-- > 0)) { DebugCells = Mathf.Max(0, DebugCells); return false; }
-            LeftS = FullS; Sfx.Play("lamp_on", lens.position, 0.6f, 0.8f); return true;
+            if (!Worn || !Power.Refill()) return false;
+            Sfx.Play("lamp_on", lens.position, 0.6f, 0.8f); return true;
         }
         /// <summary>U: the switch on the lamp. On an empty lamp it puts in a new power cell if he has one, and lights it</summary>
         public void Click()
         {
             if (!Worn) return;
-            if (LeftS <= 0f && !Refill()) { Sfx.Play("lamp_off", lens.position, 0.4f, 1.2f); Tell("the head light needs a power cell"); return; }
+            if (Power.Empty && !Refill()) { Sfx.Play("lamp_off", lens.position, 0.4f, 1.2f); Tell("the head light needs a power cell"); return; }
             Set(!On); Clicks++; Sfx.Play(On ? "lamp_on" : "lamp_off", lens.position, 0.6f);
         }
-        void Set(bool on) { On = on && Worn && LeftS > 0f; fresh = true; Show(On ? 1f : 0f); }
-        void Empty() { LeftS = 0f; Set(false); RanOut++; Sfx.Play("lamp_off", lens.position, 0.8f, 0.6f); Tell("the head light is empty"); }
+        void Set(bool on) { On = on && Worn && !Power.Empty; fresh = true; Show(On ? 1f : 0f); }
+        void Empty() { Set(false); RanOut++; Sfx.Play("lamp_off", lens.position, 0.8f, 0.6f); Tell("the head light is empty"); }
         void Tell(string s) { say = s; sayT = Time.time; }
 
         void Update()
         {
             var kb = Keyboard.current;
             if (Worn && kb != null && Time.timeScale > 0f && kb.uKey.wasPressedThisFrame) Click();
-            if (On) { LeftS -= Time.deltaTime; if (LeftS <= 0f) Empty(); }
+            if (On && Power.Drain(Time.deltaTime)) Empty();
             // its charge: a sign with a line that gets shorter, by the HUD's own call (the HUD shows it once its list has the name)
             if (!hud && Time.unscaledTime >= hudT) { hudT = Time.unscaledTime + 1f; hud = FindAnyObjectByType<GameHud>(); }
             if (!hud) return;
