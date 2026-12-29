@@ -5,6 +5,7 @@ Home's order of 28 Dec (mail 20261228-210422). Nothing was mended: no game code 
 Where the results come from:
 - The Office gate's survey of 29 Dec (`reports/gate/logs/3ef998a2c*` in GE-gate-office), run in batch with `-nographics`. Since then the trunk has gained only the switched-off merges, and none of them touches the land, home, input or start code.
 - Three checks the logs could not settle were rerun alone on today's trunk, 84e7a3935, under the lock. They failed exactly as before.
+- 29 Dec, later: home said cwNoHull, cwFallSave and cwFirstBlack need `-cw38` (pass on seed 1 with it, fail without). Rerun with `-cw38` on ba269c6f0, alone under the lock: their rows below say what was seen.
 
 ## List A: needs a window (crashes in `GfxDevice::DrawSharedGeometryJobs` without graphics)
 
@@ -38,8 +39,8 @@ Each line gives my best reading and what failed.
 | cw40 clothes, run 3 | FAULT: 0 axe cuts in 165 s, 0 of 4 bench pieces; also "the cloth is on the standing tree" failed | **old check:** the bot's axe route fails. CwProbe movement itself works (cw37 and cw34 pass). |
 | cw41 + cw19 sheet load | 158 of 159 numbers read back: `climb.steep_walk_x` is still waiting. The "good file" line fails because of that one. | **old check:** that number is read only when he walks a steep slope, which this run never does. The 21 results agree with the sheet. |
 | cwCoreF hold gate | 9 RED: the core prompt is not drawn, and the F hold takes nothing, with the claim on and with it off | **no graphics:** F never reaches the game in batch. The craft probe shows the same: "key seen False". |
-| cwFallSave | 1 failed: "the world did not come up" after the load. Same on the 84e7a3935 rerun (421 s). | **real fault, likely:** loading a save made during the fall never brings the world back. It could also be the check's forced kill; a windowed run settles which. |
-| cwFirstBlack | 1 failed: Alt+R in the first start's black "took the black over" in 0.06 s while the world was loading. Same on the rerun (821 s). | **old check, likely:** the key lands before the first black is up ("the first black up: False"), so it tests the wrong moment |
-| cwNoHull | 2 failed: with no standing spot in the hull (forced), the first black never lifts in 400 s. Same on the rerun (420 s). | **real fault:** no fallback when the hull has no standing spot, so the start never becomes ready |
+| cwFallSave | without `-cw38`: 1 failed, "the world did not come up" after the load (also on the 84e7a3935 rerun, 421 s). **With `-cw38`** (home, 29 Dec; rerun on ba269c6f0, 229 s): **PASS**. A save made 0.5 s into the fall loads back to where he fell, both after he wakes and after a fresh start, two runs. | **old check, run without its switch:** it needs `-cw38`. Not a game fault. |
+| cwFirstBlack | without `-cw38`: 1 failed, Alt+R "took the black over" in 0.06 s while the world was loading (also on the rerun, 821 s). **With `-cw38`** (rerun on ba269c6f0): its first three lines pass (Alt+R in the first black, with the black up: True; the cursor lock is asked for; the view turns with no click), then Unity crashed in `Camera.Render` after 69 s. | **needs a window** with `-cw38`; move it to list A. The part that ran passes. |
+| cwNoHull | without `-cw38`: 2 failed, with no standing spot in the hull (forced) the first black never lifts in 400 s (also on the rerun, 420 s). **With `-cw38`** (rerun on ba269c6f0, 172 s): **PASS**. The black lifts as ready, the hull night is given up, the rifle is in his hands, W walks him 4.6 m, and Alt+R lifts again. | **old check, run without its switch:** it needs `-cw38`. Not a game fault. |
 
 Not counted as checks: ItemsTools.Proof (pictures), and warmth-rays / cw32, which is green in the gate.
