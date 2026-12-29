@@ -304,7 +304,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float tF = Time.time; int sw0 = axe.SwingsFell, fell0 = axe.Felled, fightsF = 0;
                 while (!Dead30 && Time.time - tF < 240f && axe.Trees.Contains(tree) && !tree.Falling)
                 {
-                    yield return Go30(tree.At, 1.7f, 120f, true, false, () => { Nearest30(pl.position, out float bd); return bd < 8f; });
+                    yield return Go30(tree.At, 1.3f /* inside the axe's reach, 1.5 m since AXE-MIX-1 */, 120f, true, false, () => { Nearest30(pl.position, out float bd); return bd < 8f; });
                     if (go30Why == "stopped") { fightsF++; if (inv.Inv.Selected >= 0) { yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); yield return Seconds(0.4f); } yield return Fight30(14f, 25f); continue; }
                     if (!go30Ok) break;
                     if (!craft.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeSlot)); float t = Time.time; while (!craft.AxeInHand && Time.time - t < 2f) yield return null; }
@@ -359,6 +359,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var coreStand = sl.Front + fwd * 1.4f; coreStand.y = r.GroundY(coreStand.x, coreStand.z);
             yield return Go30(coreStand, 0.5f, 30f, false); yield return GateInput.LookAt(cam, sl.CorePos, 1.5f, 200);
             GateInput.Hold(Key.F, true); { float t = Time.time; while (Time.time - t < sl.settings.takeHoldS + 1.0f) { Aim30(cam, sl.CorePos, 1.5f); yield return null; } } GateInput.Hold(Key.F, false); yield return Seconds(0.3f);
+            if (Dead30 || !pl || !sl || CrashWatchRestart.Count != restarts30) { Check22(false, $"6: he lives to try the core before the thaw (dead {Dead30}, the world started over {CrashWatchRestart.Count - restarts30} times; he reached the sleeper with warmth and health as line 3 says)"); End30("DEAD", "before the thaw"); yield break; }
             Check22(!sl.Taken && sl.Thaw < 1f, $"6: with the ice on, hold F at the core takes nothing (taken {sl.Taken}, thaw {sl.Thaw:0.00}, {Flat(pl.position - sl.Front).magnitude:0.0} m from its face)");
             if (W.Hands.Count > 0) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.3f); } // F may have picked wood up at his feet: set it down
 

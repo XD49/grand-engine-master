@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.CrashWatch.EditorTools
 {
     // TRAP-CHECK (12-30): can he get away from a place? cw40's bot stood fast 126 times at one spot on the mid hull, whatever way it pressed. He is set down there on every floor there is, then W is held
-    // for 2.5 s in 16 directions, walking; and where that leaves him within 0.8 m in all 16, again with Space tapped. -cwTrap <x> <z>
+    // for 2.5 s in 16 directions, walking; and where that leaves him within 0.8 m in all 16, again with Space tapped. -cwTrap <x> <z> [y]: with y, there and nowhere else, whether the free-standing test likes it or not
     static partial class CwProbe
     {
         static bool CwTrap => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwTrap") >= 0;
@@ -16,9 +16,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             var ar = System.Environment.GetCommandLineArgs(); int ix = System.Array.IndexOf(ar, "-cwTrap"); float x = float.Parse(ar[ix + 1], CultureInfo.InvariantCulture), z = float.Parse(ar[ix + 2], CultureInfo.InvariantCulture);
             yield return KeysLive(); In5.Begin(); CrashWatchPatrol.ProbeOff = true; var pl = T.Player; var r = CrashWatchRig.I; Physics.SyncTransforms();
             var floors = new List<float>(); foreach (var h in Physics.RaycastAll(new Vector3(x, r.GroundY(x, z) + 12f, z), Vector3.down, 14f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pl.transform.root) && h.collider.name != "body keep-out" && r.StandFree(x, h.point.y, z, 1.7f, out _)) floors.Add(h.point.y);
-            int traps = 0; Say($"=== TRAP-CHECK seed {T.Seed} at ({x:0.0}, {z:0.0}): {floors.Count} floors he can stand on; the ground there {r.GroundY(x, z):0.00}");
+            if (ar.Length > ix + 3 && float.TryParse(ar[ix + 3], NumberStyles.Float, CultureInfo.InvariantCulture, out float yy)) { floors.Clear(); floors.Add(yy); } int traps = 0; Say($"=== TRAP-CHECK seed {T.Seed} at ({x:0.0}, {z:0.0}): {floors.Count} floors he can stand on; the ground there {r.GroundY(x, z):0.00}");
             foreach (float y in floors)
             {
+                pl.Teleport(new Vector3(x, y + 0.03f, z), 0f); yield return Seconds(1f); { var me = pl.transform.position; var on = new HashSet<string>(); foreach (var c in Physics.OverlapCapsule(me + Vector3.up * 0.35f, me + Vector3.up * 1.6f, 0.75f, ~0, QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(pl.transform)) on.Add(c.name); Say($"  set down at {y:0.00}, a second later at ({me.x:0.00}, {me.y:0.00}, {me.z:0.00}); round him: {string.Join(", ", on)}"); ShotOwn($"trap_{y:0.0}", "where he is held"); }
                 bool away = false; foreach (bool jump in new[] { false, true })
                 {
                     if (away) break; int left = 0; float best = 0f; string row = "";

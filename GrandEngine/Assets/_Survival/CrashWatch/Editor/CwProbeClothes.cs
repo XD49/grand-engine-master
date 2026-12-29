@@ -122,7 +122,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             int fell0 = axe.Felled; float tTree = Time.time; felled32 = false;
             while (!Dead30 && Time.time - tTree < 300f && axe.Trees.Contains(tree) && !tree.Falling)
             {
-                yield return Go32(tree.At, 1.7f, 120f); if (!go30Ok) break;
+                yield return Go32(tree.At, 1.3f, 120f); if (!go30Ok) break;
                 if (!craft.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeSlot)); float t = Time.time; while (!craft.AxeInHand && Time.time - t < 2f) yield return null; }
                 if (!craft.AxeInHand) { Say($"  the axe did not come into the hand with key {axeSlot + 1}"); break; }
                 var notch = tree.At + Vector3.up * 0.5f; yield return GateInput.LookAt(cam, notch, 1.2f, 200); yield return Seconds(0.2f);
@@ -267,7 +267,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var before = new HashSet<WoodPiece>(W.W.Pieces); int fell0 = axe.Felled, sw0 = axe.SwingsFell, fightsT = 0;
                 while (!Dead30 && Time.time - tTree < 300f && axe.Trees.Contains(tree) && !tree.Falling)
                 {
-                    yield return Go30(tree.At, 1.7f, 120f, true, false, () => { Nearest30(pl.position, out float bd); return bd < 8f; });
+                    yield return Go30(tree.At, 1.3f, 120f, true, false, () => { Nearest30(pl.position, out float bd); return bd < 8f; });
                     if (go30Why == "stopped") { fightsT++; if (inv.Inv.Selected >= 0) { yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); yield return Seconds(0.4f); } yield return Fight30(14f, 25f); continue; }
                     if (!go30Ok) break;
                     if (!craft.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeSlot)); float t = Time.time; while (!craft.AxeInHand && Time.time - t < 2f) yield return null; }
