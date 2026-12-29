@@ -1,0 +1,129 @@
+20:01  BUILD, development False, 1920x1080, NVIDIA GeForce RTX 3060 Laptop GPU, quality PC, seed 1; up after 7 s; new body yes, gaze yes, beam yes; day start hour 0
+20:06  still 1_start: weather Clear, watcher Wandering
+20:25  walked to the rifle: 34 m in 16 s, 0.5 m from it, stuck 0
+20:25  still 2_rifle_lies: weather Clear, watcher Wandering
+20:27  F: has the rifle True, the gun is on True, 45 rounds, body's rifle renderers drawn 7
+20:28  still 3_rifle_in_hand: weather Clear, watcher Wandering
+20:29  FORCED trigger 0.25 s: 42 rounds left
+20:34  walked to his place in the hull: 8 m in 4 s, 0.2 m from it, stuck 0
+20:35  the hull fire 8.3 kW, 2 pieces
+20:35  still 4_hull_fire: weather Clear, watcher Wandering
+20:35  the roof map is written; the mouth found: True
+20:36  FORCED a breaker where he woke: a bare ray from under it meets it True, it is a roof False
+20:36  FORCED question: 3 sleepers asked
+20:36  FORCED question, the world's own sleeper Sleeper 1 (crash world) at 28,230, wood -10 cm out from its box edge: 22 of 36 points have a roof, 21 lie inside the box; over them: ITS OWN BOX, sleeper part
+20:36  FORCED question, the world's own sleeper Sleeper 1 (crash world) at 28,230, wood -2 cm out from its box edge: 13 of 36 points have a roof, 15 lie inside the box; over them: ITS OWN BOX, sleeper part
+20:36  FORCED question, the world's own sleeper Sleeper 1 (crash world) at 28,230, wood 10 cm out from its box edge: 6 of 36 points have a roof, 6 lie inside the box; over them: sleeper part
+20:36  FORCED question, the world's own sleeper Sleeper 1 (crash world) at 28,230, wood 30 cm out from its box edge: 0 of 36 points have a roof, 0 lie inside the box; over them: nothing
+20:36  FORCED question, the world's own sleeper Sleeper 1 (crash world) at 28,230, wood 60 cm out from its box edge: 0 of 36 points have a roof, 0 lie inside the box; over them: nothing
+20:36  FORCED question, the world's own sleeper Sleeper 2 (crash world) at 298,210, wood -10 cm out from its box edge: 20 of 36 points have a roof, 22 lie inside the box; over them: ITS OWN BOX, sleeper part
+20:36  FORCED question, the world's own sleeper Sleeper 2 (crash world) at 298,210, wood -2 cm out from its box edge: 15 of 36 points have a roof, 14 lie inside the box; over them: ITS OWN BOX, sleeper part
+20:36  FORCED question, the world's own sleeper Sleeper 2 (crash world) at 298,210, wood 10 cm out from its box edge: 5 of 36 points have a roof, 2 lie inside the box; over them: sleeper part, ITS OWN BOX
+20:36  FORCED question, the world's own sleeper Sleeper 2 (crash world) at 298,210, wood 30 cm out from its box edge: 0 of 36 points have a roof, 0 lie inside the box; over them: nothing
+20:36  FORCED question, the world's own sleeper Sleeper 2 (crash world) at 298,210, wood 60 cm out from its box edge: 0 of 36 points have a roof, 0 lie inside the box; over them: nothing
+20:36  FORCED question, the world's own sleeper Sleeper 3 (crash world) at -352,-250, wood -10 cm out from its box edge: 22 of 36 points have a roof, 19 lie inside the box; over them: ITS OWN BOX, sleeper part
+20:36  FORCED question, the world's own sleeper Sleeper 3 (crash world) at -352,-250, wood -2 cm out from its box edge: 18 of 36 points have a roof, 8 lie inside the box; over them: ITS OWN BOX, sleeper part
+20:36  FORCED question, the world's own sleeper Sleeper 3 (crash world) at -352,-250, wood 10 cm out from its box edge: 9 of 36 points have a roof, 2 lie inside the box; over them: ITS OWN BOX, sleeper part
+20:36  FORCED question, the world's own sleeper Sleeper 3 (crash world) at -352,-250, wood 30 cm out from its box edge: 0 of 36 points have a roof, 0 lie inside the box; over them: nothing
+20:36  FORCED question, the world's own sleeper Sleeper 3 (crash world) at -352,-250, wood 60 cm out from its box edge: 0 of 36 points have a roof, 0 lie inside the box; over them: nothing
+20:36  FORCED a raider (0): a bare ray from under it meets it True, it is a roof False
+00:25  FORCED: nine grid floor tiles of 1 m, 2.6 m over a fire of two lit branches in the open: 9 of 13 hot parts under it; falls 1.5 cm/h, wind there 1.6 m/s; the count 235 s
+00:25  FORCED under the tiles: the snow takes 0.062 kW of its 4.10, with no roof it would take 0.578; counted from here it flames 235 s, with no roof 133 s; kW by part, now/no roof: #43 0.018/0.018 0.018/0.018 0.018/0.018 #44 0.000/0.077 0.009/0.009 #161 0.000/0.055 0.000/0.055 0.000/0.055 0.000/0.055 #162 0.000/0.055 0.000/0.055 0.000/0.055 0.000/0.055
+00:26  FORCED: they fall; no hot part is told as under it any more after 0.36 s; the count then 131 s
+00:26  FORCED with the tiles gone: the snow takes 0.578 kW of its 4.09, with no roof it would take 0.578; counted from here it flames 131 s, with no roof 131 s; kW by part, now/no roof: #43 0.018/0.018 0.018/0.018 0.018/0.018 #44 0.077/0.077 0.009/0.009 #161 0.055/0.055 0.055/0.055 0.055/0.055 0.055/0.055 #162 0.055/0.055 0.055/0.055 0.055/0.055 0.055/0.055
+02:52  the fire flamed 82 s more after that count
+shader names asked for: 24, missing in this build: 0
+  here    GE/DayFogVeil
+  here    GE/NoFogGlow
+  here    GE/ParticleVeil
+  here    GE/Survival/AirGlow
+  here    GE/Survival/BodyFrost
+  here    GE/Survival/CamDither
+  here    GE/Survival/Flame
+  here    GE/Survival/FlameBody
+  here    GE/Survival/Ghost
+  here    GE/Survival/GlareRays
+  here    GE/Survival/LitAir
+  here    GE/Survival/NearHaze
+  here    GE/WatchBeamLight
+  here    GE/WatcherBeam
+  here    GE/WatcherBody
+  here    GE/WatcherGlow
+  here    Hidden/GE/Survival/ColdFrost
+  here    Hidden/GE/Survival/TubeFill
+  here    Hidden/Internal-Colored
+  here    Sprites/Default
+  here    Universal Render Pipeline/Lit
+  here    Universal Render Pipeline/Particles/Simple Lit
+  here    Universal Render Pipeline/Particles/Unlit
+  here    Universal Render Pipeline/Unlit
+errors and exceptions: 0
+materials alive in the build (shader, keywords):
+  GE/DayFogVeil []
+  GE/HUD/Halo []
+  GE/HUD/Sprite []
+  GE/NoFogGlow []
+  GE/ParticleVeil [_SURFACE_TYPE_TRANSPARENT]
+  GE/Survival/AirGlow []
+  GE/Survival/ClearSky []
+  GE/Survival/Flame []
+  GE/Survival/FlameBody []
+  GE/Survival/Ghost []
+  GE/Survival/GlareRays []
+  GE/Survival/GroundVertexLit []
+  GE/Survival/LitAir []
+  GE/WatchBeamLight []
+  GE/WatchBeamLight [] instanced
+  GE/WatcherBeam []
+  GE/WatcherBody []
+  GE/WatcherGlow []
+  GUI/Text Shader []
+  Hidden/BlitCopy []
+  Hidden/BlitCopyWithDepth []
+  Hidden/CoreSRP/CoreCopy []
+  Hidden/Internal-Colored []
+  Hidden/InternalErrorShader [] NOT SUPPORTED
+  Hidden/Internal-GUITexture []
+  Hidden/Universal Render Pipeline/Bloom []
+  Hidden/Universal Render Pipeline/CameraMotionBlur []
+  Hidden/Universal Render Pipeline/CameraMotionVectors []
+  Hidden/Universal Render Pipeline/ClusterDeferred []
+  Hidden/Universal Render Pipeline/CopyDepth []
+  Hidden/Universal Render Pipeline/Edge Adaptive Spatial Upsampling []
+  Hidden/Universal Render Pipeline/FinalPost []
+  Hidden/Universal Render Pipeline/LensFlareDataDriven []
+  Hidden/Universal Render Pipeline/LensFlareScreenSpace []
+  Hidden/Universal Render Pipeline/LutBuilderHdr []
+  Hidden/Universal Render Pipeline/LutBuilderLdr []
+  Hidden/Universal Render Pipeline/Sampling []
+  Hidden/Universal Render Pipeline/Scaling Setup []
+  Hidden/Universal Render Pipeline/ScreenSpaceAmbientOcclusion [_BLUE_NOISE _SAMPLE_COUNT_MEDIUM _SOURCE_DEPTH_NORMALS]
+  Hidden/Universal Render Pipeline/StencilDeferred []
+  Hidden/Universal Render Pipeline/StencilDitherMaskSeed []
+  Hidden/Universal Render Pipeline/Stop NaN []
+  Hidden/Universal Render Pipeline/SubpixelMorphologicalAntialiasing []
+  Hidden/Universal Render Pipeline/TemporalAA []
+  Hidden/Universal Render Pipeline/UberPost [_BLOOM_LQ _TONEMAP_ACES]
+  Hidden/Universal Render Pipeline/UIBackdropFilterComposite []
+  Hidden/Universal Render Pipeline/XR/XRMirrorView [] NOT SUPPORTED
+  Hidden/Universal Render Pipeline/XR/XRMotionVector [] NOT SUPPORTED
+  Hidden/Universal Render Pipeline/XR/XROcclusionMesh [] NOT SUPPORTED
+  Hidden/Universal/BlitHDROverlay [] NOT SUPPORTED
+  Hidden/Universal/CoreBlit []
+  Hidden/Universal/CoreBlitColorAndDepth []
+  Skybox/Procedural [_SUNDISK_SIMPLE]
+  Sprites/Default []
+  Sprites/Mask []
+  UI/Default []
+  Universal Render Pipeline/Lit []
+  Universal Render Pipeline/Lit [] instanced
+  Universal Render Pipeline/Lit [_EMISSION]
+  Universal Render Pipeline/Lit [_EMISSION] instanced
+  Universal Render Pipeline/Lit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Simple Lit [_FADING_ON _SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Simple Lit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit []
+  Universal Render Pipeline/Particles/Unlit [_ALPHAMODULATE_ON _SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Unlit []
+  Universal Render Pipeline/Unlit [_SURFACE_TYPE_TRANSPARENT]

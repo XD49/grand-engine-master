@@ -1,0 +1,22 @@
+using System; using System.IO; using System.Linq; using System.Reflection; using System.Runtime.CompilerServices;
+static class T {
+  const BindingFlags F = BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
+  static void Main(string[] a) {
+    var dirs = a.Skip(1).ToArray();
+    AppDomain.CurrentDomain.AssemblyResolve += (o,e) => { var n = new AssemblyName(e.Name).Name; foreach (var d in dirs) foreach (var x in new[]{".dll",".ref.dll"}) { var p = Path.Combine(d, n + x); if (File.Exists(p)) return Assembly.LoadFrom(p); } return null; };
+    var ta = Assembly.LoadFrom(Path.Combine(a[0],"GE.Survival.FireScene.Tests.dll")).GetType("GE.Survival.FireScene.Tests.LogSideTests");
+    var fs = Assembly.LoadFrom(Path.Combine(a[0],"GE.Survival.FireScene.dll")).GetType("GE.Survival.FireScene.WoodFireRig");
+    var wf = Assembly.LoadFrom(Path.Combine(a[0],"GE.Survival.Fire.dll")).GetType("GE.Survival.Fire.WoodFire");
+    var t = RuntimeHelpers.GetUninitializedObject(ta); var w = Activator.CreateInstance(wf, new object[]{null}); ta.GetField("w",F).SetValue(t,w);
+    var rig = RuntimeHelpers.GetUninitializedObject(fs); fs.GetProperty("W",F).SetValue(rig,w);
+    object Page() => ta.GetMethod("Page",F).Invoke(t,null);
+    float[] OldE(object f) => (float[])ta.GetMethod("OldEncode",F).Invoke(null,new[]{f}); object OldD(float[] x) => ta.GetMethod("OldDecode",F).Invoke(null,new object[]{x});
+    float[] NewE(object f) => (float[])fs.GetMethod("Encode",F).Invoke(null,new[]{f}); object NewD(float[] x) => fs.GetMethod("Decode",F).Invoke(rig,new object[]{x});
+    System.Collections.IList P(object f) => (System.Collections.IList)f.GetType().GetField("Pieces").GetValue(f);
+    var sf = P(Page())[0].GetType().GetField("Side"); string Sides(object f) => string.Join(" ", P(f).Cast<object>().Select(p => sf.GetValue(p)));
+    void Say(string n, object want, object got) => Console.WriteLine($"{n}: {P(got).Count} of {P(want).Count} pieces, numbers the same {OldE(got).SequenceEqual(OldE(want))}, sides {Sides(got)}");
+    var f = Page(); float[] s = {0f,7.25f,-1f,359.5f}; for (int k=0;k<4;k++) sf.SetValue(P(f)[k], s[k]);
+    Say("old save, new reader", f, NewD(OldE(f))); Say("new save, old reader", f, OldD(NewE(f))); Say("new save, new reader", f, NewD(NewE(f)));
+    Console.WriteLine($"lengths old {OldE(f).Length} new {NewE(f).Length}");
+  }
+}

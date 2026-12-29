@@ -1,0 +1,25 @@
+=== ICE-BLUE gate, batch True
+FORCED: a charger made 60 m from him; the sleeper's core taken by code (so the carried core is seen); vent and core held glowing. The switch at the start: False
+ok     the switch is OFF by default
+ok     OFF = today: 10 of 10 glows have the colour from before
+ok     the carried core is there
+  swarm eyeMat: (2.400, 0.800, 0.220) -> (0.465, 1.210, 1.861), brightness 1.098 -> 1.098
+  swarm hotMat: (9.000, 4.500, 1.600) -> (2.223, 5.779, 8.890), brightness 5.247 -> 5.247
+  swarm flashMat: (1.200, 1.100, 1.000) -> (0.472, 1.227, 1.887), brightness 1.114 -> 1.114
+  swarm eye base: (1.000, 0.450, 0.150) -> (0.413, 0.642, 0.779), brightness 0.336 -> 0.336
+  swarm hot base: (1.000, 0.850, 0.600) -> (0.740, 0.891, 1.000), brightness 0.731 -> 0.731
+  charger vent light: (1.000, 0.380, 0.100) -> (0.391, 0.609, 0.739), brightness 0.299 -> 0.299, strength 10.00 -> 10.00, range 10.0 -> 10.0 m
+  charger ground light: (1.000, 0.380, 0.100) -> (0.391, 0.609, 0.739), brightness 0.299 -> 0.299, strength 4.00 -> 4.00, range 6.0 -> 6.0 m
+  charger vent: (24.000, 9.120, 2.400) -> (4.997, 12.993, 19.989), brightness 11.798 -> 11.798
+  sleeper core light: (1.000, 0.420, 0.120) -> (0.403, 0.627, 0.761), brightness 0.319 -> 0.319, strength 0.00 -> 0.00, range 9.0 -> 9.0 m
+  sleeper core: (16.200, 6.804, 1.944) -> (3.579, 9.306, 14.318), brightness 8.451 -> 8.451
+  pulse ring: (1.000, 0.420, 0.080) -> (0.403, 0.627, 0.761), brightness 0.318 -> 0.318
+  carried core: (11.500, 4.830, 1.380) -> (11.500, 4.830, 1.380), brightness 5.999 -> 5.999
+  carried core light: (1.000, 0.420, 0.120) -> (1.000, 0.420, 0.120), brightness 0.319 -> 0.319, strength 8.40 -> 8.40, range 6.0 -> 6.0 m
+ok     ON: 11 of 11 glows on machines are blue
+ok     ON: the core on his back and its light stay as they were (2 of 2)
+ok     ON: 13 of 13 as bright as before (within 2 %)
+ok     ON: 4 of 4 lights keep their strength and range
+ok     ON, sleeper.carried_core_warm 0: they turn blue too (2 of 2)
+ok     OFF again: 13 of 13 are back
+RESULT ICE-BLUE gate: PASSED

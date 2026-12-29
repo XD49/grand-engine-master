@@ -1,0 +1,18 @@
+All fire tests at eb63550f3 (roof-1), 27 December: 227, 226 passed; red: ACribBurnsDownWithoutPopping(0,1), a pop over 3 cm: log 16 at 3.4 min (known)
+ROOF1 1 branches half under the edge: 1 parts under, 1 outside; no snow 58.7 s, all in the snow 0.0 s, half under 58.7 s; the count 58.7 s; 2 rays
+ROOF1 2 branches half under the edge: 2 parts under, 2 outside; no snow 225.1 s, all in the snow 225.1 s, half under 225.1 s; the count 225.1 s; 3 rays
+ROOF1 4 branches half under the edge: 3 parts under, 3 outside; no snow 225.1 s, all in the snow 225.1 s, half under 225.1 s; the count 225.1 s; 4 rays
+ROOF1 a built roof 6 m up: 0 of its 9 logs in the count's copy; the count 58.7 s, the fire 58.7 s, dry 58.7 s, in the snow 0.0 s
+ROOF1 a lean-to turned 0: 16 of 16 squares inside are under it, 16 with no cover on the poles, 0 when all its wood is loose
+ROOF1 a lean-to turned 20: 16 of 16 squares inside are under it, 15 with no cover on the poles, 0 when all its wood is loose
+ROOF1 a lean-to turned 45: 16 of 16 squares inside are under it, 16 with no cover on the poles, 0 when all its wood is loose
+ROOF1 a lean-to turned 70: 16 of 16 squares inside are under it, 15 with no cover on the poles, 0 when all its wood is loose
+ROOF1 just outside the mouth: 0.0 s, in the open 0.0 s, dry 58.7 s; the count 0.0 s
+ROOF1 much stored wood: 5000 of 5000 squares known under the roof, lost again 0 times, at most 20 looks a frame, 20000 looks in 20 s
+ROOF1 one branch: dry 58.7 s, in the snow 0.0 s, under a slab 58.7 s; the count 58.7 s
+ROOF1 stored wood, 10 min of snow: beside the roof 180.0 g on it (no roof function 180.0), the most on 12 pieces under it 0.03 g; 4680 looks, at most 20 in a step
+ROOF1 the roof goes at 20 s: the count at the start 58.7 s, just before 38.7 s, after 0.0 s; the fire burnt 0.0 s more
+
+The cost walk (a build of eb63550f3)
+00:18  ROOFCOST a big fire in the open: 81 hot parts in 24 pieces near, 0 built of 91 in the world; 1046 frames in 20 s; the looks 0.0176 ms a frame on the mean, 0.434 ms in the worst (69 looks); 3897 looks for 91327 askings; an asking answered from the kept ones 0.061 us, so 0.0053 ms a frame more on the mean
+00:44  ROOFCOST the same fire, a lean-to over it: 174 hot parts in 45 pieces near, 21 built of 103 in the world; 751 frames in 20 s; the looks 0.0524 ms a frame on the mean, 0.951 ms in the worst (119 looks); 6360 looks for 107618 askings; an asking answered from the kept ones 0.062 us, so 0.0088 ms a frame more on the mean

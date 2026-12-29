@@ -1,0 +1,194 @@
+# Switches: how to turn things on and off on the laptop
+
+1. **Open the file.** In your play folder, open PowerShell and type `notepad GrandEngine\my-switches.csv`, then press Enter. If Notepad says the file does not exist and asks whether to create it, click **Yes**.
+2. **Write the row.** Type the switch's row on a line of its own, for example `fire.cold_wood_sleeps,0`. Each switch below gives its row. Then save the file (Ctrl+S).
+3. **Start the game.** Press Play as usual. The file is read every time the crash world starts. To change a switch, save the file again and press Play again; nothing needs to be restarted.
+
+**To turn a switch back to its default:** delete its row, or put `#` at the start of the line. With no file at all, every switch is at its default.
+
+**Good to know:**
+- **Your fetch leaves the file alone.** Git does not track this file. Fetch the game with this pair, which leaves it as it is (tested on 29 Dec, see the end of this page):
+  ```
+  git fetch origin survival/sleeper-1
+  git reset -q origin/survival/sleeper-1
+  git checkout -f
+  ```
+- **Warning:** never use `git checkout -f --detach origin/survival/sleeper-1` in a folder that is still on the OLD history: it deletes the 9,419 files outside GrandEngine from the disk.
+- **Only in a play folder on no branch.** On a named branch, `reset` moves that branch, and its own commits drop out of it. It is safe when `git status` says "HEAD detached" (or "Not currently on any branch").
+- **Notepad quirks are handled.** If Notepad saves the file as `my-switches.csv.txt`, the game reads that one too. A file saved "with BOM" is also fine.
+- **A wrong row never stops the game.** A row with a name that is not on this list, or with a value other than 1 or 0, is skipped, and the game writes one line about it in the Console (`MY-SWITCHES refused: ...`). The game starts as usual. In a row, 1 also reads as on, yes or true, and 0 as off, no or false.
+- **Most switches work in the crash world only.** A switch marked "every playground" below is read as Play starts and works in every playground.
+
+## The switches
+
+(Each merge that adds a switch adds it here in the same change. The gate goes red when this list and the game's own list of switches differ.)
+
+### Tight camera
+
+- **Its name in the file:** `cam.tight`
+- **What it does:** his camera in tight places (the hull, a hut, under any roof). It stays inside the room instead of going out through a gap in the wall. A low roof presses it down. It keeps the top of his head in the picture. It does not feel his own body's keep-out shape as a wall. It takes the other shoulder when a strut is in the way, but not while you are turning. Out in the open nothing changes.
+- **Default: OFF.** Off is his camera exactly as it was before this change, everywhere. Every playground.
+- **To turn it on:** write `cam.tight,1`
+- **To turn it off again:** delete the row, or write `cam.tight,0`
+
+### Soot on the snow
+
+- **Its name in the file:** `snow.soot`
+- **What it does:** soot is a mark in the snow itself, not a sheet or a heap laid on it. Fires, torches and the crash can blacken the snow. New snow covers it slowly, for now at the same pace in calm weather and in a blizzard (rows `snow.soot_fade_calm_day` and `snow.soot_fade_blizzard_day`, where 0 = never fades). Digging the snow away takes the soot with it.
+- **Default: OFF.** Off is the snow exactly as before. Every playground, but it only fades where the day clock runs.
+- **To turn it on:** write `snow.soot,1`
+- **To turn it off again:** delete the row, or write `snow.soot,0`
+
+### The two brightest fires cast shadows
+
+- **Its name in the file:** `fire.shadow_brightest`
+- **What it does:** near him, the two brightest real fires cast shadows, all the time. A burning stick on the ground never does. When another fire becomes clearly brighter, one shadow fades out and the other fades in.
+- **Default: OFF.** Off is as before: the two fire lights nearest him cast, burning sticks too. Every playground.
+- **To turn it on:** write `fire.shadow_brightest,1`
+- **To turn it off again:** delete the row, or write `fire.shadow_brightest,0`
+
+### Fat sticks burn longer
+
+- **Its name in the file:** `fire.fat_sticks`
+- **What it does:** the fire counts sticks and kindling as thick as they are drawn by `drops.stick` and `drops.kindling` (1.6: a stick 3.2 cm, a kindling 1.6 cm, 2.56 times the wood), so they burn longer. A match lights wood thinner than `fire.match_cm` (2 cm): one kindling, not one stick. Branches, split logs and trunks stay as they are. How big they look, how they lie and how close they must be to catch do not change. With the drops rows at 1, nothing changes.
+- **Default: OFF.** Off is the fire as before: a stick 2 cm, a kindling 1 cm, a match up to 1.5 cm. Every playground.
+- **To turn it on:** write `fire.fat_sticks,1`. Wood lying cold takes the new fuel at once; wood already burning keeps what it has.
+- **To turn it off again:** delete the row, or write `fire.fat_sticks,0`
+
+### Roofs keep the snow off
+
+- **Its name in the file:** `fire.roof`
+- **What it does:** no snow falls under a roof: on a fire, on stored wood, or on the ground. Wind still blows snow in, and cold and the snow already lying stay as they are.
+- **Default: OFF.** Off means snow falls under roofs as it does today.
+- **To turn it on:** write `fire.roof,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.roof,0`
+
+### Fire words
+
+- **Its name in the file:** `fire.words`
+- **What it does:** the words a fire says when you look at it (whether it lasts the night). They stand on a small plate beside the fire, with no key to press.
+- **Default: OFF.** With this off, no fire says anything, with or without F12.
+- **To turn it on:** write `fire.words,1` (the words show by themselves; F12 is not needed). Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.words,0`
+
+### Crafting slice
+
+- **Its name in the file:** `craft.slice`
+- **What it does:** the first crafting slice: a bench at the wake hull, built by hand from wreck metal, with its own list (warm clothes, ammo), scrap and loose cloth and powder lying round the wreck, and the axe breaking big scrap.
+- **Default: OFF.** Off is the old bench as today: its ghost by the cloth, F on it.
+- **Not finished:** in some worlds a press of F picks nothing up, and the bench can't be used after it is built.
+- **To turn it on:** write `craft.slice,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `craft.slice,0`
+
+### Logs keep their side
+
+- **Its name in the file:** `fire.log_turn`
+- **What it does:** when a log's body is made anew (after a load, or when wood comes back into play) it lies on the side it lay on before. It no longer stands on an edge and tips over.
+- **Default: OFF.** Off is how logs are laid today. The side is still saved; that changes nothing while the switch is off, and old saves still load.
+- **To turn it on:** write `fire.log_turn,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.log_turn,0`
+
+### Cold wood sleeps
+
+- **Its name in the file:** `fire.cold_wood_sleeps`
+- **What it does:** wood lying cold and far from any heat stops being worked out every step, so the game runs smoother near large wood piles. It wakes the moment heat, a hand, a hit, a falling support or the snow reaches it. Nothing looks different.
+- **Default: ON**, by the home Lead's ruling of 29 Dec.
+- **To turn it off** (the way back to how wood worked before): write `fire.cold_wood_sleeps,0`
+- **To turn it on again:** delete the row, or write `fire.cold_wood_sleeps,1`
+- **Where it works:** only in the crash world. In a plain Play of a playground (Loop, Playground, AnimMix, Fire2) the row is not read and the wood sleeps as by default (found by SHEET-READER-1, 29 Dec).
+
+### Cobbles round a campfire
+
+- **Its name in the file:** `fire.rocks`
+- **What it does:** cobbles set round a fire (F takes one, Q sets it down, as today) make it burn longer, a little more for each cobble close to it, up to eight. A cobble is solid to wood: a log that rolls or creeps into it stops there. A few loose cobbles lie near the start (a stand-in: real cobbles lie only on river gravel and at camp).
+- **Default: OFF.** Off means no cobble is laid or counted and the fire burns exactly as today.
+- **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.rocks,0`
+
+### Machines: slopes slow them all the way up
+
+- **Its name in the file:** `enemy.slope_every_frame`
+- **What it does:** a machine walking uphill stays slow for the whole climb, by your own slope rule. Today it slows for a moment at each metre and speeds up again.
+- **Default: OFF.** Off is how the machines walk today. On means they reach you later over hills.
+- **To turn it on:** write `enemy.slope_every_frame,1`
+- **To turn it off again:** delete the row, or write `enemy.slope_every_frame,0`
+
+### Machines: slopes as you feel them
+
+- **Its name in the file:** `enemy.slope_stretch`
+- **What it does:** the machines read how steep a slope is the same way your own body does. They are a little faster on slopes of about 35 to 42 degrees.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.slope_stretch,1`
+- **To turn it off again:** delete the row, or write `enemy.slope_stretch,0`
+
+### Machines: they find your trail
+
+- **Its name in the file:** `enemy.trail_reread`
+- **What it does:** every 3 seconds the machines look again at the snow within 12 m of you, so their way can follow a trail you have just packed. Their map also counts the snow in finer steps, so each pass makes your trail a little cheaper for them.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.trail_reread,1`
+- **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
+
+### Machines: deep water is closed
+
+- **Its name in the file:** `enemy.water_closes`
+- **What it does:** machines go round open water that is deeper than their belly. Today they walk along the bottom. The charger keeps out of it too: it goes round if it finds a dry way within 24 m, else it stops at the edge, faces you and waits, and its charge stops at the edge. It does not wind up at you across deep water. How deep it may wade is the row `enemy.charger_wade_m`.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.water_closes,1`
+- **To turn it off again:** delete the row, or write `enemy.water_closes,0`
+
+### Hand light from the start
+
+- **Its name in the file:** `light.hand_from_start`
+- **What it does:** the weak hand light he owned from the first minute, on U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec. Off means he has no light of his own from the start. A burning stick in the hand works as before.
+- **To turn it on:** write `light.hand_from_start,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.hand_from_start,0`
+
+### Lamp in the buried box
+
+- **Its name in the file:** `light.box_lamp`
+- **What it does:** opening the buried box puts a lamp in his hands that lights about 9 m round him, on and off with U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec ("clean slate. We have no light on us"). Off means the box still hums, steams, is dug out and opens with F, but nothing is in it. With this and the hand light both off, U does nothing.
+- **To turn it on:** write `light.box_lamp,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.box_lamp,0`
+
+### Machines: ice blue glow
+
+- **Its name in the file:** `enemy.ice_blue_glow`
+- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core and its pulse ring. The core on your back stays warm; the row `sleeper.carried_core_warm` set to 0 turns it blue too. Fires stay as they are.
+- **Default: OFF.** Off is the orange glow of today. Works in every playground (read as Play starts).
+- **To turn it on:** write `enemy.ice_blue_glow,1`
+- **To turn it off again:** delete the row, or write `enemy.ice_blue_glow,0`
+
+### Machines: the charger packs the snow
+
+- **Its name in the file:** `enemy.packs_snow`
+- **What it does:** the charger presses the snow down where it walks and charges, and leaves a lane you can see and walk. The small machines leave no lane. How hard it presses is the row `enemy.charger_pack_share`.
+- **Default: OFF.** Off is how it is today: it leaves the snow as it was.
+- **To turn it on:** write `enemy.packs_snow,1`
+- **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
+
+### One weight: things weigh what they are
+
+- **Its name in the file:** `haul.one_weight`
+- **What it does:** a thing weighs its drawn size times what its material weighs (wood 500 kg a cubic metre, rock 2600; the list is `Tables/materials.csv`). In the pack: a stick 1.1 kg (was 2), a kindling 0.2 kg (was 0.5), a flake 0.2 kg (was 1). In the arms, on the sledge and dragged, wood weighs as thick as it is drawn: a branch 2.5 kg, a split log 8.4 kg, a trunk 155 kg (was 39), so a trunk drags much slower. The hand rock is drawn smaller, 14 x 9 x 12 cm, and still weighs 2 kg. How long wood burns does not change. The pack's limit and how many fit in one place do not change.
+- **Default: OFF.** Off means every weight and the hand rock's size are exactly as today.
+- **To turn it on:** write `haul.one_weight,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `haul.one_weight,0`
+
+### The Watcher: a storm and trees hide him
+
+- **Its name in the file:** `watch.poor_sight`
+- **What it does:** in a storm, or with three trees standing within 6 m of him, the Watcher sees him only poorly. It cannot lock on, and wanted falls. A storm is a blizzard whose own wind is 10 m/s or more; an ordinary night (6 m/s) does not hide him. Fog alone never hides him. The numbers are the rows `watch.hide_storm_wind_ms`, `watch.hide_trees_m` and `watch.hide_trees_n`.
+- **Default: OFF.** Off is how it is today: weather and trees make no difference to the Watcher. It does something only where the Watcher's gaze itself is on (`WatchGazeSettings`, off today).
+- **To turn it on:** write `watch.poor_sight,1`
+- **To turn it off again:** delete the row, or write `watch.poor_sight,0`
+
+## Checked on 29 December
+
+- **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
+- **The pair leaves it alone too.** Also on 29 Dec, in a throwaway folder on the new history and on no branch, with `GrandEngine/my-switches.csv` written: the folder was put back 5 commits, then the pair was run (`git fetch origin survival/sleeper-1`, `git reset -q origin/survival/sleeper-1`, `git checkout -f`). It moved from fb0a600a5 to ba269c6f0 (28 files changed), `git status` said "Not currently on any branch" and nothing to commit, and the file was there, byte for byte the same.
+- **A row turns a switch.** The crash world was started on seed 1 with the row `fire.cold_wood_sleeps,0`. The Console said `MY-SWITCHES fire.cold_wood_sleeps: on -> off` and `1 taken, 0 refused`, and the start check passed.
+- **Wrong rows are refused and the game still starts.** The test file was saved with a BOM and had a header line, `fire.no_such_switch,1`, `fire.cold_wood_sleeps,maybe` and `just words`. Each wrong row got its own refused line. The good row was taken (`already on`), and the start check passed.
+- **Changing numbers.csv by hand is a trap.** That file is tracked by git, so the fetch (its `checkout -f`) throws a hand edit away without a word. A `git pull` would instead stop with "your local changes would be overwritten" whenever the fetched commit also changes that file. So use this file, not numbers.csv, for your own settings.

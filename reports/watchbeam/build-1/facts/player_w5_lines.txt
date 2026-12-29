@@ -1,0 +1,39 @@
+177:WOODFIRE took the rifle: 45 rounds in it, 1 magazine into the pack
+181:BUILDWALK 20:29  FORCED trigger 0.25 s: 42 rounds left
+194:WOODFIRE took the stick
+195:BUILDWALK 20:45  FORCED the first tester's stick, out of the fire if it lies there: the branch, 0.140 kg, cold True
+206:WOODFIRE the stick on the fire
+208:BUILDWALK 21:02  trip 1: a piece taken True, Q: set down True, the game says 'the stick on the fire', counts it on a fire True; the crosshair was 0.13 m from hot wood; the hull fire 7.6 kW
+209:WOODFIRE caught: stick 2 cm after 1.6 s
+217:BUILDWALK 21:36  FORCED: the Watcher called to him by the game's own call: True
+247:WOODFIRE took the burning stick out
+248:BUILDWALK 23:56  FORCED the first tester's stick, out of the fire if it lies there: the branch, 0.041 kg, cold False
+259:WOODFIRE the stick on the fire
+261:WOODFIRE the fire catches
+263:BUILDWALK 00:11  trip 2: a piece taken True, Q: set down True, the game says 'the fire catches', counts it on a fire True; the crosshair was 0.42 m from hot wood; the hull fire 1.9 kW
+269:WOODFIRE the fire is down to embers: feed it
+275:WOODFIRE took the burning stick out
+276:BUILDWALK 01:29  FORCED the first tester's stick, out of the fire if it lies there: the branch, 0.014 kg, cold False
+284:WOODFIRE the stick on the fire
+287:BUILDWALK 01:44  trip 3: a piece taken True, Q: set down True, the game says 'the stick on the fire', counts it on a fire True; the crosshair was 0.43 m from hot wood; the hull fire 0.8 kW
+294:WOODFIRE took the burning stick out
+295:BUILDWALK 02:25  FORCED the first tester's stick, out of the fire if it lies there: the branch, 0.005 kg, cold False
+302:WOODFIRE the stick on the fire
+305:BUILDWALK 02:40  trip 4: a piece taken True, Q: set down True, the game says 'the stick on the fire', counts it on a fire True; the crosshair was 0.42 m from hot wood; the hull fire 0.5 kW
+311:WOODFIRE took the burning stick out
+312:BUILDWALK 02:56  FORCED the first tester's stick, out of the fire if it lies there: the branch, 0.001 kg, cold False
+318:WOODFIRE nothing in the hands
+319:BUILDWALK 03:11  trip 5: a piece taken True, Q: set down True, the game says 'nothing in the hands', counts it on a fire False; the crosshair was 0.41 m from hot wood; the hull fire 0.3 kW
+320:WOODFIRE the fire is dead
+329:WOODFIRE took the stick
+330:BUILDWALK 04:21  FORCED the first tester's stick, out of the fire if it lies there: the branch, 0.140 kg, cold True
+331:WOODFIRE the fire is dead
+338:WOODFIRE set the stick down
+339:BUILDWALK 04:36  trip 6: a piece taken True, Q: set down True, the game says 'set the stick down', counts it on a fire False; the crosshair was 44.62 m from hot wood; the hull fire 0.0 kW
+341:WOODFIRE the fire is out: the stick will not catch, it needs a flame
+349:WOODFIRE took the stick
+350:BUILDWALK 05:46  FORCED the first tester's stick, out of the fire if it lies there: the branch, 0.140 kg, cold True
+357:WOODFIRE set the stick down
+358:BUILDWALK 06:01  trip 7: a piece taken True, Q: set down True, the game says 'set the stick down', counts it on a fire False; the crosshair was 44.63 m from hot wood; the hull fire 0.0 kW
+360:WOODFIRE the fire is out: the stick will not catch, it needs a flame
+365:BUILDWALK 07:02  9.2 min played, 7 trips, locked 1 times; machines come 3

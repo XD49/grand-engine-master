@@ -31,11 +31,26 @@ namespace GE.Survival.FireScene
         void LateUpdate()
         {
             Rank();
+            Pick();
             // after FakeBounce has set its light this frame
             if (!shadowsOn) { BouncesHidden = 0; return; }
             int h = 0;
             foreach (var b in bounces) if (b && b.enabled && hidden.TryGetValue(b, out bool hid) && hid) { b.intensity *= hiddenBounce; h++; }
             BouncesHidden = h;
+        }
+
+        // FIRE-SHADOW-RANK-1: with its switch on, the two brightest real fires, every frame
+        readonly FireShadowPick pick = new FireShadowPick();
+        bool picking;
+        void Pick()
+        {
+            bool on = FireShadowRules.On && shadowsOn;
+            if (picking && !on) pick.Clear();
+            picking = on;
+            var player = one && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform : null;
+            if (!on || !player) return;
+            pick.Step(player.position, player.position + Vector3.up * 1.3f, ownLampM, nearPlane, Time.deltaTime);
+            Shadowed = pick.Casting;
         }
 
         void Rank()
@@ -60,6 +75,8 @@ namespace GE.Survival.FireScene
                 if (len > 0.5f && Physics.Raycast(from, d / len, out var hit, len - 0.3f, ~0, QueryTriggerInteraction.Ignore)) hid = !hit.transform.IsChildOf(player);
                 hidden[b] = hid;
             }
+            Lamps = lamps.Count;
+            if (picking) return;
             var at = player.position; lamps.Sort((a, b) => (a.transform.position - at).sqrMagnitude.CompareTo((b.transform.position - at).sqrMagnitude));
             int n = 0;
             foreach (var l in lamps)

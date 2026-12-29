@@ -1,0 +1,90 @@
+# 3dda9455c: eleven of eleven proofs, then 72 made-up push outs, other logs landing beside (36) or on (36) the pushed log
+ name="ACarriedRiseFasterThanHalfAMetreASecondIsAPop"	result="Passed"
+ name="ACarriedRiseOverASecondIsAPop"	result="Passed"
+ name="ALeverStillPasses"	result="Passed"
+ name="ALogReallyPushedOutOfAnotherIsAPop"	result="Passed"
+ name="APushOutIsAPopWhileOtherLogsFall(False)"	result="Passed"
+ name="APushOutIsAPopWhileOtherLogsFall(True)"	result="Passed"
+ name="ARiseCarriedByAFallingPileIsNot"	result="Passed"
+ name="ARisePaidByHalfIsAPop"	result="Passed"
+ name="ARiseThePileDoesNotPayForIsAPop"	result="Passed"
+ name="TheEndThatIsAshDoesNotCount"	result="Passed"
+ name="TurningToAshIsNotARise"	result="Passed"
+RISE PUSHED ALL (the others land beside it): 36 logs pushed out over 3 cm while others fell; the rule before CRIB-1 hid 12, the rule without looking at what it sits in hid 23, the full rule hid 0
+RISE PUSHED ALL (the others land on it): 36 logs pushed out over 3 cm while others fell; the rule before CRIB-1 hid 13, the rule without looking at what it sits in hid 20, the full rule hid 0
+RISE PUSHED 6.0 cm inside, 0 others falling 0.00 m beside it, touching it in 0 of 100 steps: up 0.052 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 1 others falling 0.03 m ON IT, touching it in 98 of 100 steps: up 0.054 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 1 others falling 0.03 m ON IT, touching it in 81 of 100 steps: up 0.058 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 1 others falling 0.03 m beside it, touching it in 0 of 100 steps: up 0.061 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 1 others falling 0.10 m ON IT, touching it in 86 of 100 steps: up 0.061 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 1 others falling 0.10 m beside it, touching it in 0 of 100 steps: up 0.061 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 1 others falling 0.30 m ON IT, touching it in 44 of 100 steps: up 0.061 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 1 others falling 0.30 m beside it, touching it in 0 of 100 steps: up 0.061 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 1 others falling 0.60 m ON IT, touching it in 12 of 100 steps: up 0.059 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 1 others falling 0.60 m beside it, touching it in 0 of 100 steps: up 0.061 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 2 others falling 0.03 m ON IT, touching it in 93 of 100 steps: up 0.059 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 2 others falling 0.03 m beside it, touching it in 0 of 100 steps: up 0.060 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 2 others falling 0.10 m ON IT, touching it in 77 of 100 steps: up 0.062 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 2 others falling 0.10 m beside it, touching it in 0 of 100 steps: up 0.060 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 2 others falling 0.30 m ON IT, touching it in 22 of 100 steps: up 0.062 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 2 others falling 0.30 m beside it, touching it in 0 of 100 steps: up 0.061 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 2 others falling 0.60 m ON IT, touching it in 15 of 100 steps: up 0.058 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 2 others falling 0.60 m beside it, touching it in 0 of 100 steps: up 0.061 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 4 others falling 0.03 m ON IT, touching it in 13 of 100 steps: up 0.061 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 4 others falling 0.03 m beside it, touching it in 0 of 100 steps: up 0.062 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 4 others falling 0.10 m ON IT, touching it in 15 of 100 steps: up 0.059 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 4 others falling 0.10 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 4 others falling 0.30 m ON IT, touching it in 69 of 100 steps: up 0.060 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 4 others falling 0.30 m beside it, touching it in 0 of 100 steps: up 0.060 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 4 others falling 0.60 m ON IT, touching it in 6 of 100 steps: up 0.057 m
+RISE PUSHED HIDDEN by the old rule, HIDDEN by the first rule, seen by the full one: 8.0 cm inside, 4 others falling 0.60 m beside it, touching it in 0 of 100 steps: up 0.061 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 1 others falling 0.10 m ON IT, touching it in 93 of 100 steps: up 0.058 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 1 others falling 0.10 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 1 others falling 0.30 m ON IT, touching it in 88 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 1 others falling 0.30 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 1 others falling 0.60 m ON IT, touching it in 79 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 1 others falling 0.60 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 2 others falling 0.03 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 2 others falling 0.10 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 2 others falling 0.30 m ON IT, touching it in 91 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 2 others falling 0.30 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 2 others falling 0.60 m ON IT, touching it in 85 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 2 others falling 0.60 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 4 others falling 0.03 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 4 others falling 0.10 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 4 others falling 0.30 m ON IT, touching it in 82 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 4 others falling 0.30 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 4 others falling 0.60 m ON IT, touching it in 66 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, HIDDEN by the first rule, seen by the full one: 6.0 cm inside, 4 others falling 0.60 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 1 others falling 0.03 m ON IT, touching it in 99 of 100 steps: up 0.052 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 1 others falling 0.03 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 1 others falling 0.10 m ON IT, touching it in 96 of 100 steps: up 0.056 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 1 others falling 0.10 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 1 others falling 0.30 m ON IT, touching it in 88 of 100 steps: up 0.072 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 1 others falling 0.30 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 1 others falling 0.60 m ON IT, touching it in 17 of 100 steps: up 0.087 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 1 others falling 0.60 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 2 others falling 0.03 m ON IT, touching it in 99 of 100 steps: up 0.052 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 2 others falling 0.03 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 2 others falling 0.10 m ON IT, touching it in 96 of 100 steps: up 0.053 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 2 others falling 0.10 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 2 others falling 0.30 m ON IT, touching it in 87 of 100 steps: up 0.050 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 2 others falling 0.30 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 2 others falling 0.60 m ON IT, touching it in 78 of 100 steps: up 0.049 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 2 others falling 0.60 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 4 others falling 0.03 m ON IT, touching it in 38 of 100 steps: up 0.052 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 4 others falling 0.03 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 4 others falling 0.10 m ON IT, touching it in 37 of 100 steps: up 0.053 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 4 others falling 0.10 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 4 others falling 0.30 m ON IT, touching it in 14 of 100 steps: up 0.052 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 4 others falling 0.30 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 4 others falling 0.60 m ON IT, touching it in 6 of 100 steps: up 0.050 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 4.5 cm inside, 4 others falling 0.60 m beside it, touching it in 0 of 100 steps: up 0.045 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 6.0 cm inside, 1 others falling 0.03 m beside it, touching it in 0 of 100 steps: up 0.059 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 6.0 cm inside, 2 others falling 0.03 m ON IT, touching it in 90 of 100 steps: up 0.061 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 6.0 cm inside, 2 others falling 0.10 m ON IT, touching it in 95 of 100 steps: up 0.061 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 6.0 cm inside, 4 others falling 0.03 m ON IT, touching it in 86 of 100 steps: up 0.058 m
+RISE PUSHED seen by the old rule, seen by the first rule, seen by the full one: 6.0 cm inside, 4 others falling 0.10 m ON IT, touching it in 86 of 100 steps: up 0.060 m
+ name="ARealPushOutFromHisEyes"	result="Passed"
+ name="TheRiseFromHisEyes(2)"	result="Passed"
+ name="TheRiseFromHisEyes(4)"	result="Passed"

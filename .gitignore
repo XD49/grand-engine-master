@@ -65,3 +65,7 @@ __pycache__/
 ArtSource/_PhotoSource/**/*.usdc
 ArtSource/_PhotoSource/**/*.mtlx
 ArtSource/_PhotoSource/**/*.tres
+
+# MY-SWITCHES: the director's own switches file, on his PC only (reports/gate/SWITCHES.md)
+/GrandEngine/my-switches.csv
+/GrandEngine/my-switches.csv.txt

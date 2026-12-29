@@ -33,6 +33,7 @@ namespace GE.Survival.Loop.EditorTools
         {
             running = true; errors = 0; firstError = ""; fails.Clear();
             Application.logMessageReceived += OnLog;
+            System.Environment.SetEnvironmentVariable(GE.Survival.Playground.HaulYard.OffKey, "off"); // HAUL-WEIGHT-1: these gates play without the weight rule (its own gate turns it on in make)
             make(); EditorSceneManager.OpenScene(scene);
             jobs.Clear(); jobs.Push(run); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;

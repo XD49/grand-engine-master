@@ -1,0 +1,870 @@
+=== HULL-CAM-1 (a_new24), seed 1, 20:01: his own camera at his hull place; the slot rule on: True, the room rule on: True; the camera of this branch; the camera's numbers: back 1.85, up 1.8, right 0.4, start view 12 deg down ===
+  his hull place (-23.3, 14.8, -154.1), the hull fire 1.3 m away: the room at chest height, degrees from facing the fire: 0: open; 45: 2.0 m HULL_Nose; 90: 0.7 m HULL_Nose; 135: 0.6 m HULL_Nose; 180: open; 225: 5.1 m Chunk 7,7 ground; 270: 2.2 m COL_BERM_Wedge_Nose_Open; 315: 3.8 m HULL_Nose; over his head: 4.1 m over his feet, HULL_Nose
+  FORCED: the clock is set to 13:00 (the stills in the white day)
+  FORCED: he was set down at the lying rifle and the game's own TakeRifle was called: he has the rifle; rifle in his hands: True. FORCED for the whole run: the machines are held off (the probe's hold, the swarm cleared), his warmth is set to 100 and his health filled every frame
+    its pieces: 50, colliders 236 on of 328, their box 4.0 x 3.0 x 4.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): hut 2.6 x 2.6 m inside, one door a piece wide and 2 m high in the wall he has behind him at turn 0; walls 3 pieces high, the roof FORCED to a free height (the game lays a floor unit on whole pieces only), the roof's underside 2.40 m over the ground in its middle; the ground under it differs by 0.00 m; 24 m from where he wakes, 62 m from his hull place
+    its pieces: 71, colliders 333 on of 459, their box 5.0 x 3.0 x 5.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): hut 3.6 x 3.6 m inside, one door a piece wide and 2 m high in the wall he has behind him at turn 0; walls 3 pieces high, the roof FORCED to a free height (the game lays a floor unit on whole pieces only), the roof's underside 2.40 m over the ground in its middle; the ground under it differs by 0.00 m; 30 m from where he wakes, 58 m from his hull place
+    its pieces: 49, colliders 227 on of 321, their box 3.0 x 3.0 x 5.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): long room 1.6 x 3.6 m inside, one door a piece wide and 2 m high in the wall he has behind him at turn 0; walls 3 pieces high, the roof FORCED to a free height (the game lays a floor unit on whole pieces only), the roof's underside 2.40 m over the ground in its middle; the ground under it differs by 0.00 m; 42 m from where he wakes, 81 m from his hull place
+    its pieces: 54, colliders 234 on of 342, their box 3.0 x 3.0 x 6.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): corridor 1.6 m wide, 6 m long, open at both ends, no end walls; walls 3 pieces high, the roof FORCED to a free height (the game lays a floor unit on whole pieces only), the roof's underside 2.40 m over the ground in its middle; the ground under it differs by 0.00 m; 42 m from where he wakes, 80 m from his hull place
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 50 pieces, at 2.1 m
+=== hut 2.6 x 2.6 m inside, the middle: the room at chest height, degrees from turn 0: 0: 1.31 m col arm 0; 45: 1.77 m col pole; 90: 1.31 m col arm 2; 135: 1.77 m col pole; 180: open; 225: 1.77 m col pole; 270: 1.31 m col arm 2; 315: 1.77 m col pole; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    why, hut 2.6 x 2.6 m inside, the middle, turn 0 deg, standing 2.5 s: the camera -1.18 m ahead, 0.60 m right, 2.03 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.28 m (wanted 1.28, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 0; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind open; right 1.31 m col arm 2; left 1.31 m col arm 2; ahead 1.31 m col arm 0; what covers the picture nearer than he is: col arm 3 0.03; col arm 3 (under 1 m) 0.15; col arm 2 0.10; col arm 2 (under 1 m) 0.01; his head in the picture at (0.36, 0.47); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, the middle, turn   0 deg (259 frames): (a) covered by something nearer than he is: at the most 0.30 of the picture (without the floor 0.30), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still hut26_mid_turn0: the camera 1.40 m from his head, 0.43 m over it; his head in the picture at (0.34, 0.53); over the camera: floor unit (FLOOR-1) at 0.33 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.13 m
+      the middle meets col arm 0 at 2.66 m
+      left (0.25, 0.5) meets body keep-out at 1.17 m
+      right (0.75, 0.5) meets col arm 2 at 1.15 m
+      top (0.5, 0.8) meets col arm 0 at 2.46 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.90 m
+    why, hut 2.6 x 2.6 m inside, the middle, turn 45 deg, standing 2.5 s: the camera -1.15 m ahead, 0.40 m right, 2.01 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.24 m (wanted 1.24, whole 1.85), side 0.40, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 1; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.77 m col pole; right 1.77 m col pole; left 1.77 m col pole; ahead 1.77 m col pole; what covers the picture nearer than he is: nothing his head in the picture at (0.40, 0.47); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, the middle, turn  45 deg (273 frames): (a) covered by something nearer than he is: at the most 0.00 of the picture (without the floor 0.00), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut26_mid_turn45: the camera 1.28 m from his head, 0.41 m over it; his head in the picture at (0.39, 0.53); over the camera: floor unit (FLOOR-1) at 0.35 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.15 m
+      the middle meets col arm 2 at 2.77 m
+      left (0.25, 0.5) meets col arm 0 at 2.50 m
+      right (0.75, 0.5) meets col arm 3 at 1.90 m
+      top (0.5, 0.8) meets col arm 2 at 2.57 m
+      low (0.5, 0.2) meets body keep-out at 1.37 m
+    why, hut 2.6 x 2.6 m inside, the middle, turn 90 deg, standing 2.5 s: the camera -1.18 m ahead, 0.40 m right, 2.03 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.28 m (wanted 1.28, whole 1.85), side 0.40, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.31 m col arm 2; right open; left 1.31 m col arm 0; ahead 1.31 m col arm 2; what covers the picture nearer than he is: col pole 0.12; col pole (under 1 m) 0.02; col arm 0 0.04; col arm 1 0.01; his head in the picture at (0.41, 0.47); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, the middle, turn  90 deg (284 frames): (a) covered by something nearer than he is: at the most 0.19 of the picture (without the floor 0.19), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut26_mid_turn90: the camera 1.32 m from his head, 0.43 m over it; his head in the picture at (0.39, 0.53); over the camera: floor unit (FLOOR-1) at 0.33 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.13 m
+      the middle meets col arm 2 at 2.66 m
+      left (0.25, 0.5) meets col arm 0 at 2.83 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 6.85 m
+      top (0.5, 0.8) meets col arm 2 at 2.46 m
+      low (0.5, 0.2) meets body keep-out at 1.42 m
+    why, hut 2.6 x 2.6 m inside, the middle, turn 135 deg, standing 2.5 s: the camera -1.14 m ahead, 0.40 m right, 2.01 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.23 m (wanted 1.24, whole 1.85), side 0.40, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.77 m col pole; right 1.77 m col pole; left 1.77 m col pole; ahead 1.77 m col pole; what covers the picture nearer than he is: col arm 2 (under 1 m) 0.03; col arm 2 0.01; col arm 3 0.02; his head in the picture at (0.40, 0.47); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, the middle, turn 135 deg (277 frames): (a) covered by something nearer than he is: at the most 0.06 of the picture (without the floor 0.06), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut26_mid_turn135: the camera 1.28 m from his head, 0.41 m over it; his head in the picture at (0.39, 0.53); over the camera: floor unit (FLOOR-1) at 0.35 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.15 m
+      the middle meets Chunk 9,7 ground at 5.45 m
+      left (0.25, 0.5) meets col arm 3 at 2.50 m
+      right (0.75, 0.5) meets col arm 1 at 1.90 m
+      top (0.5, 0.8) meets col arm 0 at 2.57 m
+      low (0.5, 0.2) meets body keep-out at 1.37 m
+    why, hut 2.6 x 2.6 m inside, the middle, turn 180 deg, standing 2.5 s: the camera -1.18 m ahead, 0.60 m right, 2.03 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.28 m (wanted 1.28, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 1; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.31 m col arm 0; right 1.31 m col arm 2; left 1.31 m col arm 2; ahead open; what covers the picture nearer than he is: col arm 2 0.03; col arm 2 (under 1 m) 0.15; col arm 3 0.10; col arm 3 (under 1 m) 0.01; his head in the picture at (0.36, 0.47); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, the middle, turn 180 deg (291 frames): (a) covered by something nearer than he is: at the most 0.30 of the picture (without the floor 0.30), over a quarter for 2.51 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still hut26_mid_turn180: the camera 1.40 m from his head, 0.43 m over it; his head in the picture at (0.34, 0.53); over the camera: floor unit (FLOOR-1) at 0.33 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.13 m
+      the middle meets col pole at 2.60 m
+      left (0.25, 0.5) meets body keep-out at 1.17 m
+      right (0.75, 0.5) meets col arm 3 at 1.15 m
+      top (0.5, 0.8) meets col arm 1 at 2.46 m
+      low (0.5, 0.2) meets Chunk 8,8 ground at 2.90 m
+    why, hut 2.6 x 2.6 m inside, the middle, turn 225 deg, standing 2.5 s: the camera -1.14 m ahead, 0.40 m right, 2.01 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.23 m (wanted 1.24, whole 1.85), side 0.40, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 0; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.77 m col pole; right 1.77 m col pole; left 1.77 m col pole; ahead 1.77 m col pole; what covers the picture nearer than he is: col arm 0 (under 1 m) 0.03; col arm 0 0.01; col arm 1 0.02; his head in the picture at (0.40, 0.47); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, the middle, turn 225 deg (298 frames): (a) covered by something nearer than he is: at the most 0.06 of the picture (without the floor 0.06), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut26_mid_turn225: the camera 1.28 m from his head, 0.41 m over it; his head in the picture at (0.39, 0.53); over the camera: floor unit (FLOOR-1) at 0.35 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.15 m
+      the middle meets col arm 3 at 2.77 m
+      left (0.25, 0.5) meets Chunk 8,7 ground at 6.80 m
+      right (0.75, 0.5) meets col arm 2 at 1.90 m
+      top (0.5, 0.8) meets col arm 3 at 2.57 m
+      low (0.5, 0.2) meets body keep-out at 1.37 m
+    why, hut 2.6 x 2.6 m inside, the middle, turn 270 deg, standing 2.5 s: the camera -1.18 m ahead, 0.60 m right, 2.03 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.28 m (wanted 1.28, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.31 m col arm 2; right 1.31 m col arm 0; left open; ahead 1.31 m col arm 2; what covers the picture nearer than he is: col arm 0 0.03; col arm 0 (under 1 m) 0.15; col arm 1 0.10; col arm 1 (under 1 m) 0.01; his head in the picture at (0.36, 0.47); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, the middle, turn 270 deg (252 frames): (a) covered by something nearer than he is: at the most 0.30 of the picture (without the floor 0.30), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still hut26_mid_turn270: the camera 1.40 m from his head, 0.43 m over it; his head in the picture at (0.34, 0.53); over the camera: floor unit (FLOOR-1) at 0.33 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.13 m
+      the middle meets col arm 2 at 2.66 m
+      left (0.25, 0.5) meets body keep-out at 1.17 m
+      right (0.75, 0.5) meets col arm 1 at 1.15 m
+      top (0.5, 0.8) meets col arm 2 at 2.46 m
+      low (0.5, 0.2) meets Chunk 8,8 ground at 2.90 m
+    why, hut 2.6 x 2.6 m inside, the middle, turn 315 deg, standing 2.5 s: the camera -1.14 m ahead, 0.40 m right, 2.01 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.23 m (wanted 1.24, whole 1.85), side 0.40, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.77 m col pole; right 1.77 m col pole; left 1.77 m col pole; ahead 1.77 m col pole; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.03; col arm 3 0.01; col arm 2 0.02; his head in the picture at (0.40, 0.47); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, the middle, turn 315 deg (223 frames): (a) covered by something nearer than he is: at the most 0.06 of the picture (without the floor 0.06), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut26_mid_turn315: the camera 1.28 m from his head, 0.41 m over it; his head in the picture at (0.39, 0.53); over the camera: floor unit (FLOOR-1) at 0.35 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.15 m
+      the middle meets col arm 1 at 2.77 m
+      left (0.25, 0.5) meets col arm 2 at 2.50 m
+      right (0.75, 0.5) meets col arm 0 at 1.90 m
+      top (0.5, 0.8) meets col arm 1 at 2.57 m
+      low (0.5, 0.2) meets body keep-out at 1.37 m
+  PICTURE NUMBERS, hut 2.6 x 2.6 m inside, the middle: bad turns 3 of 8 (a: 3, b: 0), turns 0a 180a 270a; a wall between his head and the camera in 0 of 8
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 50 pieces, at 2.4 m
+=== hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls): the room at chest height, degrees from turn 0: 0: 0.50 m col arm 1; 45: 0.71 m col arm 0; 90: 2.13 m col arm 2; 135: 2.92 m col pole; 180: 2.13 m col arm 1; 225: 0.71 m col arm 3; 270: 0.50 m col arm 2; 315: 0.62 m col pole; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    why, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 0 deg, standing 2.5 s: the camera -1.43 m ahead, 0.60 m right, 2.13 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.55 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 2.13 m col arm 1; right 2.13 m col arm 2; left 0.50 m col arm 2; ahead 0.50 m col arm 1; what covers the picture nearer than he is: col arm 2 0.02; col arm 3 0.15; floor unit (FLOOR-1) 0.07; his head in the picture at (0.38, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn   0 deg (223 frames): (a) covered by something nearer than he is: at the most 0.24 of the picture (without the floor 0.24), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut26_corner_turn0: the camera 1.64 m from his head, 0.53 m over it; his head in the picture at (0.37, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 0 at 2.06 m
+      left (0.25, 0.5) meets col arm 2 at 1.80 m
+      right (0.75, 0.5) meets col pole at 2.48 m
+      top (0.5, 0.8) meets col arm 0 at 1.90 m
+      low (0.5, 0.2) meets col arm 0 at 2.69 m
+    why, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 45 deg, standing 2.5 s: the camera -0.92 m ahead, 0.53 m right, 2.00 m over his feet; looks 25 deg down, turned 0 from the asked view; arm 1.07 m (wanted 1.08, whole 1.85), side 0.60, rise 0.00, slot 0.25, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.71 m col arm 3; right 2.92 m col pole; left 0.62 m col pole; ahead 0.71 m col arm 0; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.01; col arm 2 (under 1 m) 0.03; col arm 2 0.01; his head in the picture at (0.34, 0.45); of 16 body points out of the frame: below 2, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn  45 deg (261 frames): (a) covered by something nearer than he is: at the most 0.06 of the picture (without the floor 0.06), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.88 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.88; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.25; at the Lead's starting limits: ok
+    still hut26_corner_turn45: the camera 1.14 m from his head, 0.40 m over it; his head in the picture at (0.32, 0.52); over the camera: floor unit (FLOOR-1) at 0.36 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.16 m
+      the middle meets col arm 1 at 2.36 m
+      left (0.25, 0.5) meets body keep-out at 0.86 m
+      right (0.75, 0.5) meets col arm 3 at 2.52 m
+      top (0.5, 0.8) meets col arm 1 at 2.14 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.74 m
+    why, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 90 deg, standing 2.5 s: the camera -0.37 m ahead, 0.12 m right, 2.25 m over his feet; looks 46 deg down, turned 0 from the asked view; arm 0.40 m (wanted 0.40, whole 1.85), side 0.60, rise 0.00, slot 1.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.50 m col arm 2; right 2.13 m col arm 1; left 0.50 m col arm 1; ahead 2.13 m col arm 2; what covers the picture nearer than he is: col arm 0 (under 1 m) 0.03; col arm 1 (under 1 m) 0.19; his head in the picture at (0.47, 0.26); of 16 body points out of the frame: below 2, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn  90 deg (271 frames): (a) covered by something nearer than he is: at the most 0.22 of the picture (without the floor 0.22), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.88 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.88; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 1.00; at the Lead's starting limits: ok
+    still hut26_corner_turn90: the camera 0.76 m from his head, 0.65 m over it; his head in the picture at (0.44, 0.31); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets body keep-out at 0.64 m
+      left (0.25, 0.5) meets col arm 1 at 1.00 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 3.96 m
+      top (0.5, 0.8) meets col arm 2 at 2.68 m
+      low (0.5, 0.2) meets body keep-out at 0.51 m
+    why, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 135 deg, standing 2.5 s: the camera -0.49 m ahead, 0.05 m right, 2.25 m over his feet; looks 41 deg down, turned 0 from the asked view; arm 0.15 m (wanted 0.15, whole 1.85), side 0.40, rise 0.00, slot 1.00, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.62 m col pole; right 0.71 m col arm 3; left 0.71 m col arm 0; ahead 2.92 m col pole; what covers the picture nearer than he is: col arm 1 (under 0.5 m) 0.03; col arm 1 (under 1 m) 0.07; col arm 2 (under 1 m) 0.03; col arm 2 (under 0.5 m) 0.10; col arm 0 (under 1 m) 0.03; col arm 3 (under 1 m) 0.03; his head in the picture at (0.50, 0.29); of 16 body points out of the frame: below 3, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 135 deg (294 frames): (a) covered by something nearer than he is: at the most 0.28 of the picture (without the floor 0.28), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.81 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.81; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 1.00; at the Lead's starting limits: RED (a)
+    still hut26_corner_turn135: the camera 0.81 m from his head, 0.65 m over it; his head in the picture at (0.48, 0.35); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.05 m
+      the middle meets body keep-out at 0.66 m
+      left (0.25, 0.5) meets col arm 3 at 2.91 m
+      right (0.75, 0.5) meets col arm 0 at 2.83 m
+      top (0.5, 0.8) meets col pole at 3.60 m
+      low (0.5, 0.2) meets body keep-out at 0.55 m
+    why, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 180 deg, standing 2.5 s: the camera -0.37 m ahead, -0.12 m right, 2.25 m over his feet; looks 46 deg down, turned 0 from the asked view; arm 0.40 m (wanted 0.40, whole 1.85), side 0.60, rise 0.00, slot 1.00, room 1.00; last thing that cut it: col arm 0; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.50 m col arm 1; right 0.50 m col arm 2; left 2.13 m col arm 2; ahead 2.13 m col arm 1; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.03; col arm 2 (under 1 m) 0.19; his head in the picture at (0.57, 0.26); of 16 body points out of the frame: below 2, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 180 deg (296 frames): (a) covered by something nearer than he is: at the most 0.22 of the picture (without the floor 0.22), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.88 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.88; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 1.00; at the Lead's starting limits: ok
+    still hut26_corner_turn180: the camera 0.76 m from his head, 0.65 m over it; his head in the picture at (0.56, 0.31); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets body keep-out at 0.64 m
+      left (0.25, 0.5) meets col arm 3 at 3.31 m
+      right (0.75, 0.5) meets col arm 2 at 1.00 m
+      top (0.5, 0.8) meets col pole at 2.61 m
+      low (0.5, 0.2) meets body keep-out at 0.51 m
+    why, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 225 deg, standing 2.5 s: the camera -0.96 m ahead, -0.60 m right, 1.94 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.03 m (wanted 1.08, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 1; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.71 m col arm 0; right 0.62 m col pole; left 2.92 m col pole; ahead 0.71 m col arm 3; what covers the picture nearer than he is: col arm 1 0.01; col arm 0 (under 1 m) 0.01; col arm 1 (under 1 m) 0.01; his head in the picture at (0.71, 0.47); of 16 body points out of the frame: below 2, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 225 deg (280 frames): (a) covered by something nearer than he is: at the most 0.06 of the picture (without the floor 0.06), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.88 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.88; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut26_corner_turn225: the camera 1.22 m from his head, 0.35 m over it; his head in the picture at (0.69, 0.53); over the camera: floor unit (FLOOR-1) at 0.41 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.21 m
+      the middle meets col arm 3 at 2.46 m
+      left (0.25, 0.5) meets Chunk 8,7 ground at 6.60 m
+      right (0.75, 0.5) meets body keep-out at 0.90 m
+      top (0.5, 0.8) meets col arm 3 at 2.27 m
+      low (0.5, 0.2) meets Chunk 8,8 ground at 2.80 m
+    why, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 270 deg, standing 2.5 s: the camera -1.37 m ahead, -0.60 m right, 2.10 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.48 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 1; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 2.13 m col arm 2; right 0.50 m col arm 1; left 2.13 m col arm 1; ahead 0.50 m col arm 2; what covers the picture nearer than he is: col arm 0 0.15; col arm 1 0.01; floor unit (FLOOR-1) 0.03; his head in the picture at (0.65, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 270 deg (257 frames): (a) covered by something nearer than he is: at the most 0.24 of the picture (without the floor 0.24), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut26_corner_turn270: the camera 1.64 m from his head, 0.53 m over it; his head in the picture at (0.63, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 3 at 2.06 m
+      left (0.25, 0.5) meets col pole at 2.48 m
+      right (0.75, 0.5) meets col arm 1 at 1.80 m
+      top (0.5, 0.8) meets col arm 3 at 1.90 m
+      low (0.5, 0.2) meets col arm 3 at 2.69 m
+    why, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 315 deg, standing 2.5 s: the camera -1.43 m ahead, 0.54 m right, 2.13 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.55 m (wanted 1.55, whole 1.85), side 0.54, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 0; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 2.92 m col pole; right 0.71 m col arm 0; left 0.71 m col arm 3; ahead 0.62 m col pole; what covers the picture nearer than he is: col arm 0 0.31; col arm 1 0.14; floor unit (FLOOR-1) 0.03; his head in the picture at (0.40, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls), turn 315 deg (258 frames): (a) covered by something nearer than he is: at the most 0.48 of the picture (without the floor 0.48), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still hut26_corner_turn315: the camera 1.62 m from his head, 0.53 m over it; his head in the picture at (0.38, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 1 at 1.70 m
+      left (0.25, 0.5) meets col arm 3 at 1.96 m
+      right (0.75, 0.5) meets col arm 1 at 1.16 m
+      top (0.5, 0.8) meets col arm 1 at 1.57 m
+      low (0.5, 0.2) meets col arm 1 at 2.23 m
+  PICTURE NUMBERS, hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls): bad turns 2 of 8 (a: 2, b: 0), turns 135a 315a; a wall between his head and the camera in 0 of 8
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 71 pieces, at 2.8 m
+=== hut 3.6 x 3.6 m inside, the middle: the room at chest height, degrees from turn 0: 0: 1.81 m col arm 1; 45: 2.47 m col pole; 90: 1.81 m col arm 3; 135: 2.47 m col pole; 180: open; 225: 2.47 m col pole; 270: 1.81 m col arm 3; 315: 2.47 m col pole; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    why, hut 3.6 x 3.6 m inside, the middle, turn 0 deg, standing 2.5 s: the camera -1.57 m ahead, 0.60 m right, 2.18 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.69 m (wanted 1.70, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 1; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind open; right 1.81 m col arm 3; left 1.81 m col arm 3; ahead 1.81 m col arm 1; what covers the picture nearer than he is: col arm 2 0.13; col arm 3 0.03; floor unit (FLOOR-1) 0.09; floor unit (FLOOR-1) (under 1 m) 0.01; his head in the picture at (0.39, 0.48); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, the middle, turn   0 deg (274 frames): (a) covered by something nearer than he is: at the most 0.27 of the picture (without the floor 0.27), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still hut36_mid_turn0: the camera 1.78 m from his head, 0.59 m over it; his head in the picture at (0.38, 0.52); over the camera: floor unit (FLOOR-1) at 0.17 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.00 m
+      the middle meets col arm 1 at 3.62 m
+      left (0.25, 0.5) meets col arm 2 at 3.99 m
+      right (0.75, 0.5) meets col arm 3 at 1.99 m
+      top (0.5, 0.8) meets col arm 1 at 3.35 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 3.13 m
+    why, hut 3.6 x 3.6 m inside, the middle, turn 45 deg, standing 2.5 s: the camera -1.57 m ahead, 0.60 m right, 2.18 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.69 m (wanted 1.70, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 1; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 2.47 m col pole; right 2.47 m col pole; left 2.47 m col pole; ahead 2.47 m col pole; what covers the picture nearer than he is: col pole 0.08; col arm 1 0.01; floor unit (FLOOR-1) 0.10; floor unit (FLOOR-1) (under 1 m) 0.01; his head in the picture at (0.39, 0.48); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, the middle, turn  45 deg (271 frames): (a) covered by something nearer than he is: at the most 0.19 of the picture (without the floor 0.19), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut36_mid_turn45: the camera 1.78 m from his head, 0.59 m over it; his head in the picture at (0.38, 0.52); over the camera: floor unit (FLOOR-1) at 0.17 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.11 m
+      the middle meets col arm 3 at 3.78 m
+      left (0.25, 0.5) meets col arm 1 at 3.49 m
+      right (0.75, 0.5) meets col arm 3 at 2.60 m
+      top (0.5, 0.8) meets col arm 3 at 3.50 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 3.13 m
+    why, hut 3.6 x 3.6 m inside, the middle, turn 90 deg, standing 2.5 s: the camera -1.57 m ahead, 0.60 m right, 2.19 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.70 m (wanted 1.70, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.81 m col arm 3; right open; left 1.81 m col arm 1; ahead 1.81 m col arm 3; what covers the picture nearer than he is: col pole 0.06; col arm 0 0.03; col arm 1 0.02; floor unit (FLOOR-1) 0.10; floor unit (FLOOR-1) (under 1 m) 0.01; his head in the picture at (0.39, 0.48); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, the middle, turn  90 deg (303 frames): (a) covered by something nearer than he is: at the most 0.23 of the picture (without the floor 0.23), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut36_mid_turn90: the camera 1.78 m from his head, 0.59 m over it; his head in the picture at (0.38, 0.52); over the camera: floor unit (FLOOR-1) at 0.17 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.00 m
+      the middle meets col arm 2 at 3.62 m
+      left (0.25, 0.5) meets col arm 0 at 3.99 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 7.38 m
+      top (0.5, 0.8) meets col arm 2 at 3.35 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 3.13 m
+    why, hut 3.6 x 3.6 m inside, the middle, turn 135 deg, standing 2.5 s: the camera -1.57 m ahead, 0.60 m right, 2.18 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.69 m (wanted 1.70, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 2.47 m col pole; right 2.47 m col pole; left 2.47 m col pole; ahead 2.47 m col pole; what covers the picture nearer than he is: col arm 3 0.03; col arm 3 (under 1 m) 0.01; col arm 2 0.02; floor unit (FLOOR-1) 0.10; floor unit (FLOOR-1) (under 1 m) 0.01; his head in the picture at (0.39, 0.48); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, the middle, turn 135 deg (331 frames): (a) covered by something nearer than he is: at the most 0.18 of the picture (without the floor 0.18), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut36_mid_turn135: the camera 1.78 m from his head, 0.59 m over it; his head in the picture at (0.38, 0.52); over the camera: floor unit (FLOOR-1) at 0.17 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.11 m
+      the middle meets col pole at 3.69 m
+      left (0.25, 0.5) meets col arm 2 at 3.49 m
+      right (0.75, 0.5) meets col arm 1 at 2.60 m
+      top (0.5, 0.8) meets col arm 1 at 3.50 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 3.13 m
+    why, hut 3.6 x 3.6 m inside, the middle, turn 180 deg, standing 2.5 s: the camera -1.57 m ahead, 0.60 m right, 2.19 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.70 m (wanted 1.70, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 0; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.81 m col arm 1; right 1.81 m col arm 3; left 1.81 m col arm 3; ahead open; what covers the picture nearer than he is: col arm 3 0.13; col arm 2 0.03; floor unit (FLOOR-1) 0.10; floor unit (FLOOR-1) (under 1 m) 0.01; his head in the picture at (0.39, 0.48); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, the middle, turn 180 deg (291 frames): (a) covered by something nearer than he is: at the most 0.27 of the picture (without the floor 0.27), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still hut36_mid_turn180: the camera 1.78 m from his head, 0.59 m over it; his head in the picture at (0.38, 0.52); over the camera: floor unit (FLOOR-1) at 0.17 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.00 m
+      the middle meets Chunk 9,7 ground at 5.91 m
+      left (0.25, 0.5) meets col arm 3 at 3.99 m
+      right (0.75, 0.5) meets col arm 2 at 1.99 m
+      top (0.5, 0.8) meets col arm 0 at 3.35 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 3.13 m
+    why, hut 3.6 x 3.6 m inside, the middle, turn 225 deg, standing 2.5 s: the camera -1.57 m ahead, 0.60 m right, 2.18 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.69 m (wanted 1.70, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 0; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 2.47 m col pole; right 2.47 m col pole; left 2.47 m col pole; ahead 2.47 m col pole; what covers the picture nearer than he is: col arm 1 0.03; col arm 1 (under 1 m) 0.01; col arm 0 0.02; floor unit (FLOOR-1) 0.10; floor unit (FLOOR-1) (under 1 m) 0.01; his head in the picture at (0.39, 0.48); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, the middle, turn 225 deg (294 frames): (a) covered by something nearer than he is: at the most 0.18 of the picture (without the floor 0.18), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut36_mid_turn225: the camera 1.78 m from his head, 0.59 m over it; his head in the picture at (0.38, 0.52); over the camera: floor unit (FLOOR-1) at 0.17 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.11 m
+      the middle meets col arm 2 at 3.78 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 7.38 m
+      right (0.75, 0.5) meets col arm 2 at 2.60 m
+      top (0.5, 0.8) meets col arm 2 at 3.50 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 3.13 m
+    why, hut 3.6 x 3.6 m inside, the middle, turn 270 deg, standing 2.5 s: the camera -1.57 m ahead, 0.60 m right, 2.19 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.70 m (wanted 1.70, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.81 m col arm 3; right 1.81 m col arm 1; left open; ahead 1.81 m col arm 3; what covers the picture nearer than he is: col arm 1 0.13; col arm 0 0.03; floor unit (FLOOR-1) 0.10; floor unit (FLOOR-1) (under 1 m) 0.01; his head in the picture at (0.39, 0.48); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, the middle, turn 270 deg (272 frames): (a) covered by something nearer than he is: at the most 0.27 of the picture (without the floor 0.27), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still hut36_mid_turn270: the camera 1.78 m from his head, 0.59 m over it; his head in the picture at (0.38, 0.52); over the camera: floor unit (FLOOR-1) at 0.17 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.00 m
+      the middle meets col arm 3 at 3.62 m
+      left (0.25, 0.5) meets col arm 1 at 3.99 m
+      right (0.75, 0.5) meets col arm 0 at 1.99 m
+      top (0.5, 0.8) meets col arm 3 at 3.35 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 3.13 m
+    why, hut 3.6 x 3.6 m inside, the middle, turn 315 deg, standing 2.5 s: the camera -1.57 m ahead, 0.60 m right, 2.18 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.69 m (wanted 1.70, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 2.47 m col pole; right 2.47 m col pole; left 2.47 m col pole; ahead 2.47 m col pole; what covers the picture nearer than he is: col arm 2 0.03; col arm 2 (under 1 m) 0.01; col arm 3 0.03; floor unit (FLOOR-1) 0.10; floor unit (FLOOR-1) (under 1 m) 0.01; his head in the picture at (0.39, 0.48); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, the middle, turn 315 deg (280 frames): (a) covered by something nearer than he is: at the most 0.18 of the picture (without the floor 0.18), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut36_mid_turn315: the camera 1.78 m from his head, 0.59 m over it; his head in the picture at (0.38, 0.52); over the camera: floor unit (FLOOR-1) at 0.17 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.11 m
+      the middle meets col arm 0 at 3.78 m
+      left (0.25, 0.5) meets col arm 3 at 3.49 m
+      right (0.75, 0.5) meets col arm 0 at 2.60 m
+      top (0.5, 0.8) meets col arm 0 at 3.50 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 3.13 m
+  PICTURE NUMBERS, hut 3.6 x 3.6 m inside, the middle: bad turns 3 of 8 (a: 3, b: 0), turns 0a 180a 270a; a wall between his head and the camera in 0 of 8
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 71 pieces, at 3.4 m
+=== hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls): the room at chest height, degrees from turn 0: 0: 0.50 m col arm 1; 45: 0.71 m col arm 0; 90: 3.13 m col arm 2; 135: 4.33 m col pole; 180: 3.13 m col arm 1; 225: 0.71 m col arm 3; 270: 0.50 m col arm 2; 315: 0.62 m col pole; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    why, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 0 deg, standing 2.5 s: the camera -1.43 m ahead, 0.60 m right, 2.13 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.55 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 3.13 m col arm 1; right 3.13 m col arm 2; left 0.50 m col arm 2; ahead 0.50 m col arm 1; what covers the picture nearer than he is: col arm 2 0.02; col arm 3 0.15; floor unit (FLOOR-1) 0.07; his head in the picture at (0.38, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn   0 deg (243 frames): (a) covered by something nearer than he is: at the most 0.24 of the picture (without the floor 0.24), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut36_corner_turn0: the camera 1.64 m from his head, 0.53 m over it; his head in the picture at (0.37, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 0 at 2.06 m
+      left (0.25, 0.5) meets col arm 2 at 1.80 m
+      right (0.75, 0.5) meets col arm 1 at 2.57 m
+      top (0.5, 0.8) meets col arm 0 at 1.90 m
+      low (0.5, 0.2) meets col arm 0 at 2.69 m
+    why, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 45 deg, standing 2.5 s: the camera -0.92 m ahead, 0.53 m right, 2.00 m over his feet; looks 25 deg down, turned 0 from the asked view; arm 1.07 m (wanted 1.08, whole 1.85), side 0.60, rise 0.00, slot 0.25, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.71 m col arm 3; right 4.33 m col pole; left 0.62 m col pole; ahead 0.71 m col arm 0; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.01; col arm 2 (under 1 m) 0.03; col arm 2 0.01; his head in the picture at (0.34, 0.45); of 16 body points out of the frame: below 2, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn  45 deg (300 frames): (a) covered by something nearer than he is: at the most 0.06 of the picture (without the floor 0.06), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.88 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.88; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.25; at the Lead's starting limits: ok
+    still hut36_corner_turn45: the camera 1.14 m from his head, 0.40 m over it; his head in the picture at (0.32, 0.52); over the camera: floor unit (FLOOR-1) at 0.36 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.16 m
+      the middle meets col arm 1 at 2.36 m
+      left (0.25, 0.5) meets body keep-out at 0.86 m
+      right (0.75, 0.5) meets col arm 3 at 3.59 m
+      top (0.5, 0.8) meets col arm 1 at 2.14 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 2.74 m
+    why, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 90 deg, standing 2.5 s: the camera -0.37 m ahead, 0.12 m right, 2.25 m over his feet; looks 46 deg down, turned 0 from the asked view; arm 0.40 m (wanted 0.40, whole 1.85), side 0.60, rise 0.00, slot 1.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.50 m col arm 2; right 3.13 m col arm 1; left 0.50 m col arm 1; ahead 3.13 m col arm 2; what covers the picture nearer than he is: col arm 0 (under 1 m) 0.03; col arm 1 (under 1 m) 0.19; his head in the picture at (0.47, 0.26); of 16 body points out of the frame: below 2, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn  90 deg (370 frames): (a) covered by something nearer than he is: at the most 0.22 of the picture (without the floor 0.22), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.88 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.88; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 1.00; at the Lead's starting limits: ok
+    still hut36_corner_turn90: the camera 0.76 m from his head, 0.65 m over it; his head in the picture at (0.44, 0.31); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets body keep-out at 0.64 m
+      left (0.25, 0.5) meets col arm 1 at 1.00 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 3.96 m
+      top (0.5, 0.8) meets col arm 2 at 3.76 m
+      low (0.5, 0.2) meets body keep-out at 0.51 m
+    why, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 135 deg, standing 2.5 s: the camera -0.49 m ahead, 0.05 m right, 2.25 m over his feet; looks 41 deg down, turned 0 from the asked view; arm 0.15 m (wanted 0.15, whole 1.85), side 0.40, rise 0.00, slot 1.00, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.62 m col pole; right 0.71 m col arm 3; left 0.71 m col arm 0; ahead 4.33 m col pole; what covers the picture nearer than he is: col arm 1 (under 0.5 m) 0.03; col arm 1 (under 1 m) 0.07; col arm 2 (under 1 m) 0.03; col arm 2 (under 0.5 m) 0.10; col arm 0 (under 1 m) 0.03; col arm 3 (under 1 m) 0.03; his head in the picture at (0.50, 0.29); of 16 body points out of the frame: below 3, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 135 deg (350 frames): (a) covered by something nearer than he is: at the most 0.28 of the picture (without the floor 0.28), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.81 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.81; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 1.00; at the Lead's starting limits: RED (a)
+    still hut36_corner_turn135: the camera 0.81 m from his head, 0.65 m over it; his head in the picture at (0.48, 0.35); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.05 m
+      the middle meets body keep-out at 0.66 m
+      left (0.25, 0.5) meets col arm 3 at 4.08 m
+      right (0.75, 0.5) meets col arm 0 at 4.01 m
+      top (0.5, 0.8) meets col arm 1 at 5.09 m
+      low (0.5, 0.2) meets body keep-out at 0.55 m
+    why, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 180 deg, standing 2.5 s: the camera -0.37 m ahead, -0.12 m right, 2.25 m over his feet; looks 46 deg down, turned 0 from the asked view; arm 0.40 m (wanted 0.40, whole 1.85), side 0.60, rise 0.00, slot 1.00, room 1.00; last thing that cut it: col arm 0; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.50 m col arm 1; right 0.50 m col arm 2; left 3.13 m col arm 2; ahead 3.13 m col arm 1; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.03; col arm 2 (under 1 m) 0.19; his head in the picture at (0.57, 0.26); of 16 body points out of the frame: below 2, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 180 deg (367 frames): (a) covered by something nearer than he is: at the most 0.22 of the picture (without the floor 0.22), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.88 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.88; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 1.00; at the Lead's starting limits: ok
+    still hut36_corner_turn180: the camera 0.76 m from his head, 0.65 m over it; his head in the picture at (0.56, 0.31); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets body keep-out at 0.64 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 3.96 m
+      right (0.75, 0.5) meets col arm 2 at 1.00 m
+      top (0.5, 0.8) meets col pole at 3.69 m
+      low (0.5, 0.2) meets body keep-out at 0.51 m
+    why, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 225 deg, standing 2.5 s: the camera -0.96 m ahead, -0.60 m right, 1.94 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.03 m (wanted 1.08, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 1; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.71 m col arm 0; right 0.62 m col pole; left 4.33 m col pole; ahead 0.71 m col arm 3; what covers the picture nearer than he is: col arm 1 0.01; col arm 0 (under 1 m) 0.01; col arm 1 (under 1 m) 0.01; his head in the picture at (0.71, 0.47); of 16 body points out of the frame: below 2, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 225 deg (354 frames): (a) covered by something nearer than he is: at the most 0.06 of the picture (without the floor 0.06), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.88 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.88; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut36_corner_turn225: the camera 1.22 m from his head, 0.35 m over it; his head in the picture at (0.69, 0.53); over the camera: floor unit (FLOOR-1) at 0.41 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.21 m
+      the middle meets col arm 3 at 2.46 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 6.60 m
+      right (0.75, 0.5) meets body keep-out at 0.90 m
+      top (0.5, 0.8) meets col arm 3 at 2.27 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 2.80 m
+    why, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 270 deg, standing 2.5 s: the camera -1.37 m ahead, -0.60 m right, 2.10 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.48 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 1; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 3.13 m col arm 2; right 0.50 m col arm 1; left 3.13 m col arm 1; ahead 0.50 m col arm 2; what covers the picture nearer than he is: col arm 0 0.15; col arm 1 0.01; floor unit (FLOOR-1) 0.03; his head in the picture at (0.65, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 270 deg (199 frames): (a) covered by something nearer than he is: at the most 0.24 of the picture (without the floor 0.24), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 0.00; at the Lead's starting limits: ok
+    still hut36_corner_turn270: the camera 1.64 m from his head, 0.53 m over it; his head in the picture at (0.63, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 3 at 2.06 m
+      left (0.25, 0.5) meets col arm 2 at 2.57 m
+      right (0.75, 0.5) meets col arm 1 at 1.80 m
+      top (0.5, 0.8) meets col arm 3 at 1.90 m
+      low (0.5, 0.2) meets col arm 3 at 2.69 m
+    why, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 315 deg, standing 2.5 s: the camera -1.43 m ahead, 0.54 m right, 2.13 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.55 m (wanted 1.55, whole 1.85), side 0.54, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 0; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 4.33 m col pole; right 0.71 m col arm 0; left 0.71 m col arm 3; ahead 0.62 m col pole; what covers the picture nearer than he is: col arm 0 0.31; col arm 1 0.14; floor unit (FLOOR-1) 0.03; his head in the picture at (0.40, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls), turn 315 deg (233 frames): (a) covered by something nearer than he is: at the most 0.48 of the picture (without the floor 0.48), over a quarter for 2.51 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still hut36_corner_turn315: the camera 1.62 m from his head, 0.53 m over it; his head in the picture at (0.38, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 1 at 1.70 m
+      left (0.25, 0.5) meets col arm 3 at 1.96 m
+      right (0.75, 0.5) meets col arm 1 at 1.16 m
+      top (0.5, 0.8) meets col arm 1 at 1.57 m
+      low (0.5, 0.2) meets col arm 1 at 2.23 m
+  PICTURE NUMBERS, hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls): bad turns 2 of 8 (a: 2, b: 0), turns 135a 315a; a wall between his head and the camera in 0 of 8
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 49 pieces, at 2.2 m
+=== long room 1.6 x 3.6 m inside, the middle: the room at chest height, degrees from turn 0: 0: 1.81 m col arm 1; 45: 1.15 m col arm 3; 90: 0.81 m col arm 3; 135: 1.15 m col arm 2; 180: open; 225: 1.15 m col arm 2; 270: 0.81 m col arm 3; 315: 1.15 m col arm 3; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    why, long room 1.6 x 3.6 m inside, the middle, turn 0 deg, standing 2.5 s: the camera -0.60 m ahead, 0.40 m right, 1.79 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 0.64 m (wanted 0.65, whole 1.85), side 0.40, rise 0.00, slot 0.00, room 1.00; last thing that cut it: floor unit (FLOOR-1); the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind open; right 0.81 m col arm 3; left 0.81 m col arm 3; ahead 1.81 m col arm 1; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.17; col arm 3 (under 0.5 m) 0.10; col arm 2 (under 1 m) 0.01; his head in the picture at (0.32, 0.45); of 16 body points out of the frame: below 5, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, the middle, turn   0 deg (190 frames): (a) covered by something nearer than he is: at the most 0.28 of the picture (without the floor 0.28), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.69 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.69; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still long16_mid_turn0: the camera 0.75 m from his head, 0.19 m over it; his head in the picture at (0.29, 0.55); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.37 m
+      the middle meets col arm 0 at 2.57 m
+      left (0.25, 0.5) meets body keep-out at 0.39 m
+      right (0.75, 0.5) meets col arm 3 at 0.65 m
+      top (0.5, 0.8) meets col arm 0 at 2.38 m
+      low (0.5, 0.2) meets body keep-out at 0.60 m
+    why, long room 1.6 x 3.6 m inside, the middle, turn 45 deg, standing 2.5 s: the camera -1.43 m ahead, 0.60 m right, 2.13 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.55 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.15 m col arm 2; right 1.15 m col arm 2; left 1.15 m col arm 3; ahead 1.15 m col arm 3; what covers the picture nearer than he is: col arm 2 (under 1 m) 0.03; col arm 3 0.17; col pole 0.03; col arm 2 0.15; col arm 3 (under 1 m) 0.01; floor unit (FLOOR-1) 0.06; his head in the picture at (0.38, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, the middle, turn  45 deg (203 frames): (a) covered by something nearer than he is: at the most 0.44 of the picture (without the floor 0.44), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still long16_mid_turn45: the camera 1.65 m from his head, 0.53 m over it; his head in the picture at (0.37, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 3 at 2.12 m
+      left (0.25, 0.5) meets col arm 1 at 3.40 m
+      right (0.75, 0.5) meets col arm 3 at 1.45 m
+      top (0.5, 0.8) meets col arm 3 at 1.96 m
+      low (0.5, 0.2) meets col arm 3 at 2.77 m
+    why, long room 1.6 x 3.6 m inside, the middle, turn 90 deg, standing 2.5 s: the camera -0.63 m ahead, 0.35 m right, 2.09 m over his feet; looks 31 deg down, turned 0 from the asked view; arm 0.74 m (wanted 0.74, whole 1.85), side 0.60, rise 0.00, slot 0.58, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.81 m col arm 3; right open; left 1.81 m col arm 1; ahead 0.81 m col arm 3; what covers the picture nearer than he is: nothing his head in the picture at (0.38, 0.35); of 16 body points out of the frame: below 3, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, the middle, turn  90 deg (224 frames): (a) covered by something nearer than he is: at the most 0.00 of the picture (without the floor 0.00), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.81 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.81; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.58; at the Lead's starting limits: ok
+    still long16_mid_turn90: the camera 0.87 m from his head, 0.49 m over it; his head in the picture at (0.35, 0.42); over the camera: floor unit (FLOOR-1) at 0.27 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.07 m
+      the middle meets col arm 3 at 1.66 m
+      left (0.25, 0.5) meets body keep-out at 0.73 m
+      right (0.75, 0.5) meets col arm 2 at 2.07 m
+      top (0.5, 0.8) meets col arm 3 at 1.43 m
+      low (0.5, 0.2) meets body keep-out at 0.68 m
+    why, long room 1.6 x 3.6 m inside, the middle, turn 135 deg, standing 2.5 s: the camera -1.38 m ahead, -0.60 m right, 2.11 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.48 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.15 m col arm 3; right 1.15 m col arm 2; left 1.15 m col arm 3; ahead 1.15 m col arm 2; what covers the picture nearer than he is: col arm 1 0.01; col arm 2 0.19; col arm 3 (under 1 m) 0.01; col pole 0.01; col arm 3 0.14; floor unit (FLOOR-1) 0.03; his head in the picture at (0.65, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, the middle, turn 135 deg (220 frames): (a) covered by something nearer than he is: at the most 0.44 of the picture (without the floor 0.44), over a quarter for 2.51 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still long16_mid_turn135: the camera 1.65 m from his head, 0.53 m over it; his head in the picture at (0.63, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 2 at 2.12 m
+      left (0.25, 0.5) meets col arm 2 at 1.45 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 7.20 m
+      top (0.5, 0.8) meets col arm 2 at 1.96 m
+      low (0.5, 0.2) meets col arm 2 at 2.77 m
+    why, long room 1.6 x 3.6 m inside, the middle, turn 180 deg, standing 2.5 s: the camera -0.60 m ahead, 0.40 m right, 1.79 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 0.64 m (wanted 0.65, whole 1.85), side 0.40, rise 0.00, slot 0.00, room 1.00; last thing that cut it: floor unit (FLOOR-1); the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.81 m col arm 1; right 0.81 m col arm 3; left 0.81 m col arm 3; ahead open; what covers the picture nearer than he is: col arm 2 (under 1 m) 0.17; col arm 2 (under 0.5 m) 0.10; col arm 3 (under 1 m) 0.01; his head in the picture at (0.32, 0.45); of 16 body points out of the frame: below 5, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, the middle, turn 180 deg (189 frames): (a) covered by something nearer than he is: at the most 0.28 of the picture (without the floor 0.28), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.69 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.69; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still long16_mid_turn180: the camera 0.75 m from his head, 0.19 m over it; his head in the picture at (0.29, 0.55); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.37 m
+      the middle meets Chunk 9,8 ground at 4.86 m
+      left (0.25, 0.5) meets body keep-out at 0.39 m
+      right (0.75, 0.5) meets col arm 2 at 0.65 m
+      top (0.5, 0.8) meets floor unit (FLOOR-1) at 45.25 m
+      low (0.5, 0.2) meets body keep-out at 0.60 m
+    why, long room 1.6 x 3.6 m inside, the middle, turn 225 deg, standing 2.5 s: the camera -1.43 m ahead, 0.60 m right, 2.13 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.55 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.15 m col arm 3; right 1.15 m col arm 3; left 1.15 m col arm 2; ahead 1.15 m col arm 2; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.03; col arm 2 0.17; col arm 0 0.01; col pole 0.02; col arm 3 0.15; col arm 2 (under 1 m) 0.01; floor unit (FLOOR-1) 0.06; his head in the picture at (0.38, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, the middle, turn 225 deg (222 frames): (a) covered by something nearer than he is: at the most 0.44 of the picture (without the floor 0.44), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still long16_mid_turn225: the camera 1.65 m from his head, 0.53 m over it; his head in the picture at (0.37, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 2 at 2.12 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 7.20 m
+      right (0.75, 0.5) meets col arm 2 at 1.45 m
+      top (0.5, 0.8) meets col arm 2 at 1.96 m
+      low (0.5, 0.2) meets col arm 2 at 2.77 m
+    why, long room 1.6 x 3.6 m inside, the middle, turn 270 deg, standing 2.5 s: the camera -0.63 m ahead, 0.35 m right, 2.09 m over his feet; looks 31 deg down, turned 0 from the asked view; arm 0.74 m (wanted 0.74, whole 1.85), side 0.60, rise 0.00, slot 0.58, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.81 m col arm 3; right 1.81 m col arm 1; left open; ahead 0.81 m col arm 3; what covers the picture nearer than he is: nothing his head in the picture at (0.38, 0.35); of 16 body points out of the frame: below 3, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, the middle, turn 270 deg (212 frames): (a) covered by something nearer than he is: at the most 0.00 of the picture (without the floor 0.00), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.81 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.81; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.58; at the Lead's starting limits: ok
+    still long16_mid_turn270: the camera 0.87 m from his head, 0.49 m over it; his head in the picture at (0.35, 0.42); over the camera: floor unit (FLOOR-1) at 0.27 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.07 m
+      the middle meets col arm 2 at 1.66 m
+      left (0.25, 0.5) meets body keep-out at 0.73 m
+      right (0.75, 0.5) meets col arm 3 at 2.07 m
+      top (0.5, 0.8) meets col arm 2 at 1.43 m
+      low (0.5, 0.2) meets body keep-out at 0.68 m
+    why, long room 1.6 x 3.6 m inside, the middle, turn 315 deg, standing 2.5 s: the camera -1.37 m ahead, -0.60 m right, 2.11 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.48 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.15 m col arm 2; right 1.15 m col arm 3; left 1.15 m col arm 2; ahead 1.15 m col arm 3; what covers the picture nearer than he is: col pole 0.02; col arm 3 0.19; col arm 2 (under 1 m) 0.01; col arm 2 0.14; floor unit (FLOOR-1) 0.03; his head in the picture at (0.65, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, the middle, turn 315 deg (224 frames): (a) covered by something nearer than he is: at the most 0.44 of the picture (without the floor 0.44), over a quarter for 2.51 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still long16_mid_turn315: the camera 1.65 m from his head, 0.53 m over it; his head in the picture at (0.63, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 3 at 2.11 m
+      left (0.25, 0.5) meets col arm 3 at 1.45 m
+      right (0.75, 0.5) meets col arm 0 at 3.39 m
+      top (0.5, 0.8) meets col arm 3 at 1.96 m
+      low (0.5, 0.2) meets col arm 3 at 2.77 m
+  PICTURE NUMBERS, long room 1.6 x 3.6 m inside, the middle: bad turns 6 of 8 (a: 6, b: 0), turns 0a 45a 135a 180a 225a 315a; a wall between his head and the camera in 0 of 8
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 49 pieces, at 3.5 m
+=== long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall): the room at chest height, degrees from turn 0: 0: 0.50 m col arm 1; 45: 0.71 m col arm 1; 90: 0.81 m col arm 2; 135: 1.15 m col arm 2; 180: open; 225: 1.15 m col arm 3; 270: 0.81 m col arm 2; 315: 0.71 m col arm 1; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    why, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 0 deg, standing 2.5 s: the camera -0.60 m ahead, 0.40 m right, 1.79 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 0.64 m (wanted 0.65, whole 1.85), side 0.40, rise 0.00, slot 0.00, room 1.00; last thing that cut it: floor unit (FLOOR-1); the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind open; right 0.81 m col arm 2; left 0.81 m col arm 2; ahead 0.50 m col arm 1; what covers the picture nearer than he is: col arm 2 (under 1 m) 0.17; col arm 3 (under 1 m) 0.02; col arm 3 (under 0.5 m) 0.04; col arm 2 (under 0.5 m) 0.06; his head in the picture at (0.32, 0.45); of 16 body points out of the frame: below 5, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn   0 deg (203 frames): (a) covered by something nearer than he is: at the most 0.28 of the picture (without the floor 0.28), over a quarter for 2.51 s unbroken (floor left out); (b) of 16 points of his body at the least 0.69 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.69; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still long16_end_turn0: the camera 0.75 m from his head, 0.19 m over it; his head in the picture at (0.29, 0.55); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.37 m
+      the middle meets col arm 0 at 1.16 m
+      left (0.25, 0.5) meets body keep-out at 0.39 m
+      right (0.75, 0.5) meets col arm 2 at 0.65 m
+      top (0.5, 0.8) meets col arm 0 at 1.07 m
+      low (0.5, 0.2) meets body keep-out at 0.60 m
+    why, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 45 deg, standing 2.5 s: the camera -1.43 m ahead, 0.60 m right, 2.13 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.55 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.15 m col arm 3; right 1.15 m col arm 3; left 0.71 m col arm 1; ahead 0.71 m col arm 1; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.03; col arm 2 0.13; col arm 3 0.22; floor unit (FLOOR-1) 0.06; his head in the picture at (0.38, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn  45 deg (221 frames): (a) covered by something nearer than he is: at the most 0.44 of the picture (without the floor 0.44), over a quarter for 2.51 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still long16_end_turn45: the camera 1.65 m from his head, 0.53 m over it; his head in the picture at (0.37, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 2 at 2.12 m
+      left (0.25, 0.5) meets col arm 1 at 2.01 m
+      right (0.75, 0.5) meets col arm 2 at 1.45 m
+      top (0.5, 0.8) meets col arm 2 at 1.96 m
+      low (0.5, 0.2) meets col arm 2 at 2.77 m
+    why, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 90 deg, standing 2.5 s: the camera -0.63 m ahead, 0.35 m right, 2.09 m over his feet; looks 31 deg down, turned 0 from the asked view; arm 0.74 m (wanted 0.74, whole 1.85), side 0.60, rise 0.00, slot 0.58, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.81 m col arm 2; right open; left 0.50 m col arm 1; ahead 0.81 m col arm 2; what covers the picture nearer than he is: nothing his head in the picture at (0.38, 0.35); of 16 body points out of the frame: below 3, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn  90 deg (225 frames): (a) covered by something nearer than he is: at the most 0.00 of the picture (without the floor 0.00), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.81 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.81; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.58; at the Lead's starting limits: ok
+    still long16_end_turn90: the camera 0.87 m from his head, 0.49 m over it; his head in the picture at (0.35, 0.42); over the camera: floor unit (FLOOR-1) at 0.27 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.07 m
+      the middle meets col arm 3 at 1.66 m
+      left (0.25, 0.5) meets body keep-out at 0.73 m
+      right (0.75, 0.5) meets col arm 3 at 2.07 m
+      top (0.5, 0.8) meets col arm 3 at 1.43 m
+      low (0.5, 0.2) meets body keep-out at 0.68 m
+    why, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 135 deg, standing 2.5 s: the camera -0.57 m ahead, 0.36 m right, 1.85 m over his feet; looks 25 deg down, turned 0 from the asked view; arm 0.62 m (wanted 0.62, whole 1.85), side 0.40, rise 0.00, slot 0.25, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.71 m col arm 1; right 1.15 m col arm 3; left 0.71 m col arm 1; ahead 1.15 m col arm 3; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.04; col arm 2 (under 0.5 m) 0.01; his head in the picture at (0.34, 0.40); of 16 body points out of the frame: below 5, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 135 deg (233 frames): (a) covered by something nearer than he is: at the most 0.06 of the picture (without the floor 0.06), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.69 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.69; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.25; at the Lead's starting limits: ok
+    still long16_end_turn135: the camera 0.72 m from his head, 0.25 m over it; his head in the picture at (0.31, 0.51); over the camera: floor unit (FLOOR-1) at 0.51 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.31 m
+      the middle meets body keep-out at 0.57 m
+      left (0.25, 0.5) meets body keep-out at 0.40 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 5.63 m
+      top (0.5, 0.8) meets col arm 3 at 2.05 m
+      low (0.5, 0.2) meets body keep-out at 0.49 m
+    why, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 180 deg, standing 2.5 s: the camera -0.37 m ahead, 0.12 m right, 2.25 m over his feet; looks 46 deg down, turned 0 from the asked view; arm 0.40 m (wanted 0.40, whole 1.85), side 0.60, rise 0.00, slot 1.00, room 1.00; last thing that cut it: col arm 0; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.50 m col arm 1; right 0.81 m col arm 2; left 0.81 m col arm 2; ahead open; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.02; col arm 2 (under 1 m) 0.14; his head in the picture at (0.47, 0.26); of 16 body points out of the frame: below 2, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 180 deg (186 frames): (a) covered by something nearer than he is: at the most 0.16 of the picture (without the floor 0.16), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.88 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.88; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 1.00; at the Lead's starting limits: ok
+    still long16_end_turn180: the camera 0.76 m from his head, 0.65 m over it; his head in the picture at (0.44, 0.31); over the camera: floor unit (FLOOR-1) at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets body keep-out at 0.64 m
+      left (0.25, 0.5) meets col arm 3 at 1.52 m
+      right (0.75, 0.5) meets col arm 2 at 1.12 m
+      top (0.5, 0.8) meets Chunk 9,8 ground at 5.85 m
+      low (0.5, 0.2) meets body keep-out at 0.51 m
+    why, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 225 deg, standing 2.5 s: the camera -0.55 m ahead, -0.24 m right, 2.05 m over his feet; looks 32 deg down, turned 0 from the asked view; arm 0.61 m (wanted 0.62, whole 1.85), side 0.40, rise 0.00, slot 0.55, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.71 m col arm 0; right 0.71 m col arm 1; left 1.15 m col arm 3; ahead 1.15 m col arm 3; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.03; col arm 1 (under 1 m) 0.01; his head in the picture at (0.63, 0.33); of 16 body points out of the frame: below 4, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 225 deg (195 frames): (a) covered by something nearer than he is: at the most 0.04 of the picture (without the floor 0.04), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.75 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.75; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 0.55; at the Lead's starting limits: ok
+    still long16_end_turn225: the camera 0.75 m from his head, 0.45 m over it; his head in the picture at (0.61, 0.41); over the camera: floor unit (FLOOR-1) at 0.31 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.11 m
+      the middle meets body keep-out at 0.58 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 4.88 m
+      right (0.75, 0.5) meets body keep-out at 0.68 m
+      top (0.5, 0.8) meets col arm 2 at 1.93 m
+      low (0.5, 0.2) meets body keep-out at 0.49 m
+    why, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 270 deg, standing 2.5 s: the camera -0.63 m ahead, -0.35 m right, 2.09 m over his feet; looks 31 deg down, turned 0 from the asked view; arm 0.73 m (wanted 0.74, whole 1.85), side 0.60, rise 0.00, slot 0.58, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.81 m col arm 2; right 0.50 m col arm 1; left open; ahead 0.81 m col arm 2; what covers the picture nearer than he is: nothing his head in the picture at (0.66, 0.35); of 16 body points out of the frame: below 3, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 270 deg (202 frames): (a) covered by something nearer than he is: at the most 0.00 of the picture (without the floor 0.00), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.81 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.81; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 0.58; at the Lead's starting limits: ok
+    still long16_end_turn270: the camera 0.87 m from his head, 0.49 m over it; his head in the picture at (0.65, 0.42); over the camera: floor unit (FLOOR-1) at 0.27 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.07 m
+      the middle meets col arm 3 at 1.66 m
+      left (0.25, 0.5) meets col arm 3 at 2.07 m
+      right (0.75, 0.5) meets body keep-out at 0.73 m
+      top (0.5, 0.8) meets col arm 3 at 1.43 m
+      low (0.5, 0.2) meets body keep-out at 0.68 m
+    why, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 315 deg, standing 2.5 s: the camera -1.37 m ahead, -0.60 m right, 2.11 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.48 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.15 m col arm 3; right 0.71 m col arm 1; left 1.15 m col arm 3; ahead 0.71 m col arm 1; what covers the picture nearer than he is: col arm 3 0.20; col arm 3 (under 1 m) 0.01; col arm 2 0.14; floor unit (FLOOR-1) 0.03; his head in the picture at (0.65, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall), turn 315 deg (231 frames): (a) covered by something nearer than he is: at the most 0.44 of the picture (without the floor 0.44), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still long16_end_turn315: the camera 1.65 m from his head, 0.53 m over it; his head in the picture at (0.63, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 2 at 2.12 m
+      left (0.25, 0.5) meets col arm 2 at 1.45 m
+      right (0.75, 0.5) meets col arm 0 at 2.01 m
+      top (0.5, 0.8) meets col arm 2 at 1.96 m
+      low (0.5, 0.2) meets col arm 2 at 2.77 m
+  PICTURE NUMBERS, long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall): bad turns 3 of 8 (a: 3, b: 0), turns 0a 45a 315a; a wall between his head and the camera in 0 of 8
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 54 pieces, at 2.7 m
+=== corridor 1.6 m wide, 6 m long, open at both ends, the middle: the room at chest height, degrees from turn 0: 0: open; 45: 1.15 m col arm 2; 90: 0.81 m col arm 2; 135: 1.15 m col arm 3; 180: open; 225: 1.15 m col arm 3; 270: 0.81 m col arm 2; 315: 1.15 m col arm 2; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    why, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 0 deg, standing 2.5 s: the camera -0.60 m ahead, 0.40 m right, 1.79 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 0.64 m (wanted 0.65, whole 1.85), side 0.40, rise 0.00, slot 0.00, room 1.00; last thing that cut it: floor unit (FLOOR-1); the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind open; right 0.81 m col arm 3; left 0.81 m col arm 2; ahead open; what covers the picture nearer than he is: col arm 2 (under 1 m) 0.17; col arm 2 (under 0.5 m) 0.10; col arm 3 (under 1 m) 0.01; his head in the picture at (0.32, 0.45); of 16 body points out of the frame: below 5, left 0, right 0, top 0, behind the camera 0
+    picture, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn   0 deg (207 frames): (a) covered by something nearer than he is: at the most 0.28 of the picture (without the floor 0.28), over a quarter for 2.51 s unbroken (floor left out); (b) of 16 points of his body at the least 0.69 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.69; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still corridor_mid_turn0: the camera 0.75 m from his head, 0.19 m over it; his head in the picture at (0.29, 0.55); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.37 m
+      the middle meets Chunk 9,8 ground at 4.86 m
+      left (0.25, 0.5) meets body keep-out at 0.39 m
+      right (0.75, 0.5) meets col arm 2 at 0.65 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 0.60 m
+    why, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 45 deg, standing 2.5 s: the camera -1.43 m ahead, 0.60 m right, 2.13 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.54 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.15 m col arm 3; right 1.15 m col arm 3; left 1.15 m col arm 2; ahead 1.15 m col arm 2; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.03; col arm 2 0.17; col arm 3 0.18; col arm 2 (under 1 m) 0.01; floor unit (FLOOR-1) 0.06; his head in the picture at (0.38, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn  45 deg (192 frames): (a) covered by something nearer than he is: at the most 0.44 of the picture (without the floor 0.44), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still corridor_mid_turn45: the camera 1.65 m from his head, 0.53 m over it; his head in the picture at (0.37, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 2 at 2.12 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 7.20 m
+      right (0.75, 0.5) meets col arm 2 at 1.45 m
+      top (0.5, 0.8) meets col arm 2 at 1.96 m
+      low (0.5, 0.2) meets col arm 2 at 2.77 m
+    why, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 90 deg, standing 2.5 s: the camera -0.63 m ahead, 0.35 m right, 2.09 m over his feet; looks 31 deg down, turned 0 from the asked view; arm 0.74 m (wanted 0.74, whole 1.85), side 0.60, rise 0.00, slot 0.58, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.81 m col arm 2; right open; left open; ahead 0.81 m col arm 3; what covers the picture nearer than he is: nothing his head in the picture at (0.38, 0.35); of 16 body points out of the frame: below 3, left 0, right 0, top 0, behind the camera 0
+    picture, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn  90 deg (216 frames): (a) covered by something nearer than he is: at the most 0.00 of the picture (without the floor 0.00), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.81 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.81; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.58; at the Lead's starting limits: ok
+    still corridor_mid_turn90: the camera 0.87 m from his head, 0.49 m over it; his head in the picture at (0.35, 0.42); over the camera: floor unit (FLOOR-1) at 0.27 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.07 m
+      the middle meets col arm 2 at 1.66 m
+      left (0.25, 0.5) meets body keep-out at 0.73 m
+      right (0.75, 0.5) meets col arm 3 at 2.07 m
+      top (0.5, 0.8) meets col arm 2 at 1.43 m
+      low (0.5, 0.2) meets body keep-out at 0.68 m
+    why, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 135 deg, standing 2.5 s: the camera -1.37 m ahead, -0.60 m right, 2.11 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.48 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.15 m col arm 2; right 1.15 m col arm 3; left 1.15 m col arm 2; ahead 1.15 m col arm 3; what covers the picture nearer than he is: col arm 3 0.19; col arm 2 (under 1 m) 0.01; col arm 2 0.15; floor unit (FLOOR-1) 0.03; his head in the picture at (0.65, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 135 deg (236 frames): (a) covered by something nearer than he is: at the most 0.44 of the picture (without the floor 0.44), over a quarter for 2.51 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still corridor_mid_turn135: the camera 1.65 m from his head, 0.53 m over it; his head in the picture at (0.63, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 3 at 2.12 m
+      left (0.25, 0.5) meets col arm 3 at 1.45 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 7.20 m
+      top (0.5, 0.8) meets col arm 3 at 1.96 m
+      low (0.5, 0.2) meets col arm 3 at 2.77 m
+    why, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 180 deg, standing 2.5 s: the camera -0.60 m ahead, 0.40 m right, 1.79 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 0.65 m (wanted 0.65, whole 1.85), side 0.40, rise 0.00, slot 0.00, room 1.00; last thing that cut it: floor unit (FLOOR-1); the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind open; right 0.81 m col arm 2; left 0.81 m col arm 3; ahead open; what covers the picture nearer than he is: col arm 3 (under 1 m) 0.17; col arm 3 (under 0.5 m) 0.10; col arm 2 (under 1 m) 0.01; his head in the picture at (0.32, 0.45); of 16 body points out of the frame: below 5, left 0, right 0, top 0, behind the camera 0
+    picture, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 180 deg (226 frames): (a) covered by something nearer than he is: at the most 0.28 of the picture (without the floor 0.28), over a quarter for 2.51 s unbroken (floor left out); (b) of 16 points of his body at the least 0.69 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.69; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still corridor_mid_turn180: the camera 0.75 m from his head, 0.19 m over it; his head in the picture at (0.29, 0.55); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.37 m
+      the middle meets Chunk 9,8 ground at 4.86 m
+      left (0.25, 0.5) meets body keep-out at 0.39 m
+      right (0.75, 0.5) meets col arm 3 at 0.65 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 0.60 m
+    why, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 225 deg, standing 2.5 s: the camera -1.43 m ahead, 0.60 m right, 2.13 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.55 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.15 m col arm 2; right 1.15 m col arm 2; left 1.15 m col arm 3; ahead 1.15 m col arm 3; what covers the picture nearer than he is: col arm 2 (under 1 m) 0.03; col arm 3 0.17; col arm 2 0.18; col arm 3 (under 1 m) 0.01; floor unit (FLOOR-1) 0.06; his head in the picture at (0.38, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 225 deg (233 frames): (a) covered by something nearer than he is: at the most 0.44 of the picture (without the floor 0.44), over a quarter for 2.50 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still corridor_mid_turn225: the camera 1.65 m from his head, 0.53 m over it; his head in the picture at (0.37, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 3 at 2.12 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 7.20 m
+      right (0.75, 0.5) meets col arm 3 at 1.45 m
+      top (0.5, 0.8) meets col arm 3 at 1.96 m
+      low (0.5, 0.2) meets col arm 3 at 2.77 m
+    why, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 270 deg, standing 2.5 s: the camera -0.63 m ahead, 0.35 m right, 2.09 m over his feet; looks 31 deg down, turned 0 from the asked view; arm 0.74 m (wanted 0.74, whole 1.85), side 0.60, rise 0.00, slot 0.58, room 1.00; last thing that cut it: col arm 2; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 0.81 m col arm 3; right open; left open; ahead 0.81 m col arm 2; what covers the picture nearer than he is: nothing his head in the picture at (0.38, 0.35); of 16 body points out of the frame: below 3, left 0, right 0, top 0, behind the camera 0
+    picture, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 270 deg (240 frames): (a) covered by something nearer than he is: at the most 0.00 of the picture (without the floor 0.00), over a quarter for 0.00 s unbroken (floor left out); (b) of 16 points of his body at the least 0.81 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.81; a wall between his head and the camera for 0.00 s; shoulder right (1.00 to 1.00), slot 0.58; at the Lead's starting limits: ok
+    still corridor_mid_turn270: the camera 0.87 m from his head, 0.49 m over it; his head in the picture at (0.35, 0.42); over the camera: floor unit (FLOOR-1) at 0.27 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.07 m
+      the middle meets col arm 3 at 1.66 m
+      left (0.25, 0.5) meets body keep-out at 0.73 m
+      right (0.75, 0.5) meets col arm 2 at 2.07 m
+      top (0.5, 0.8) meets col arm 3 at 1.43 m
+      low (0.5, 0.2) meets body keep-out at 0.68 m
+    why, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 315 deg, standing 2.5 s: the camera -1.37 m ahead, -0.60 m right, 2.11 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.48 m (wanted 1.55, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: col arm 3; the roof over him: 2.36 m over his feet (floor unit (FLOOR-1)); walls at his chest in the view's frame: behind 1.15 m col arm 3; right 1.15 m col arm 2; left 1.15 m col arm 3; ahead 1.15 m col arm 2; what covers the picture nearer than he is: col arm 2 0.19; col arm 3 (under 1 m) 0.01; col arm 3 0.15; floor unit (FLOOR-1) 0.03; his head in the picture at (0.65, 0.48); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    picture, corridor 1.6 m wide, 6 m long, open at both ends, the middle, turn 315 deg (220 frames): (a) covered by something nearer than he is: at the most 0.44 of the picture (without the floor 0.44), over a quarter for 2.51 s unbroken (floor left out); (b) of 16 points of his body at the least 0.94 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.94; a wall between his head and the camera for 0.00 s; shoulder LEFT (-1.00 to -1.00), slot 0.00; at the Lead's starting limits: RED (a)
+    still corridor_mid_turn315: the camera 1.65 m from his head, 0.53 m over it; his head in the picture at (0.63, 0.52); over the camera: floor unit (FLOOR-1) at 0.23 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.03 m
+      the middle meets col arm 2 at 2.12 m
+      left (0.25, 0.5) meets col arm 2 at 1.45 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 7.20 m
+      top (0.5, 0.8) meets col arm 2 at 1.96 m
+      low (0.5, 0.2) meets col arm 2 at 2.77 m
+  PICTURE NUMBERS, corridor 1.6 m wide, 6 m long, open at both ends, the middle: bad turns 6 of 8 (a: 6, b: 0), turns 0a 45a 135a 180a 225a 315a; a wall between his head and the camera in 0 of 8
+    still walk_hut26_in_00: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.43, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 7.76 m
+      left (0.25, 0.5) meets Chunk 8,8 ground at 13.16 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 13.29 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still walk_hut26_in_01: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.43, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.80 m
+      left (0.25, 0.5) meets col arm 3 at 5.58 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 13.47 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.93 m
+    still walk_hut26_in_02: the camera 1.28 m from his head, 0.44 m over it; his head in the picture at (0.39, 0.39); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,7 ground at 10.11 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 12.62 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 12.62 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.14 m
+    still walk_hut26_in_03: the camera 0.55 m from his head, 0.26 m over it; his head in the picture at (-0.12, -0.11); over the camera: floor unit (FLOOR-1) at 0.47 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.27 m
+      the middle meets Chunk 8,7 ground at 7.15 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 8.93 m
+      right (0.75, 0.5) meets Chunk 8,7 ground at 8.93 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets Chunk 8,7 ground at 3.06 m
+    still walk_hut26_in_04: the camera 0.78 m from his head, 0.18 m over it; his head in the picture at (0.20, 0.56); over the camera: floor unit (FLOOR-1) at 0.55 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.35 m
+      the middle meets col pole at 1.68 m
+      left (0.25, 0.5) meets body keep-out at 0.44 m
+      right (0.75, 0.5) meets col arm 2 at 2.25 m
+      top (0.5, 0.8) meets col pole at 1.54 m
+      low (0.5, 0.2) meets col pole at 2.23 m
+    still walk_hut26_in_05: the camera 0.67 m from his head, 0.12 m over it; his head in the picture at (0.13, 0.57); over the camera: floor unit (FLOOR-1) at 0.60 m; felt for with a 0.2 m ball: col arm 2 at 0.03 m
+      the middle meets col arm 1 at 2.50 m
+      left (0.25, 0.5) meets body keep-out at 0.31 m
+      right (0.75, 0.5) meets col arm 0 at 1.65 m
+      top (0.5, 0.8) meets col arm 1 at 2.31 m
+      low (0.5, 0.2) meets Chunk 8,8 ground at 2.52 m
+  WALK, hut 2.6 x 2.6 m inside, in (4.5 m, the view turned 360 deg on the way, 173 frames, 2.6 s; he came through): (a) over a quarter covered: 0.04 s in all, 0.04 s unbroken at the longest; (b) under half his body in frame: 0.65 s in all, 0.65 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 0 time(s); the camera's largest move in one frame beyond his own: 0.24 m; 6 stills; at the Lead's starting limits: RED (b)
+  ok   walk, hut 2.6 x 2.6 m inside, in: he comes through on real keys
+    still walk_hut26_out_00: the camera 1.39 m from his head, 0.43 m over it; his head in the picture at (0.34, 0.53); over the camera: floor unit (FLOOR-1) at 0.31 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.11 m
+      the middle meets Chunk 8,7 ground at 5.51 m
+      left (0.25, 0.5) meets body keep-out at 1.16 m
+      right (0.75, 0.5) meets col arm 2 at 1.99 m
+      top (0.5, 0.8) meets col arm 0 at 2.46 m
+      low (0.5, 0.2) meets Chunk 8,8 ground at 2.91 m
+    still walk_hut26_out_01: the camera 0.89 m from his head, 0.22 m over it; his head in the picture at (0.23, 0.55); over the camera: floor unit (FLOOR-1) at 0.51 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.31 m
+      the middle meets Chunk 9,7 ground at 5.01 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 6.25 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.65 m
+    still walk_hut26_out_02: the camera 0.54 m from his head, 0.16 m over it; his head in the picture at (0.47, 0.57); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: col arm 1 at 0.00 m
+      the middle meets body keep-out at 0.21 m
+      left (0.25, 0.5) meets body keep-out at 0.28 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 5.90 m
+      top (0.5, 0.8) meets body keep-out at 0.33 m
+      low (0.5, 0.2) meets body keep-out at 0.20 m
+    still walk_hut26_out_03: the camera 0.69 m from his head, 0.20 m over it; his head in the picture at (0.74, 0.49); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 4.57 m
+      left (0.25, 0.5) meets col arm 0 at 1.93 m
+      right (0.75, 0.5) meets body keep-out at 0.37 m
+      top (0.5, 0.8) meets col arm 0 at 4.31 m
+      low (0.5, 0.2) meets body keep-out at 0.52 m
+    still walk_hut26_out_04: the camera 1.39 m from his head, 0.46 m over it; his head in the picture at (0.60, 0.40); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 8,8 ground at 9.64 m
+      left (0.25, 0.5) meets Chunk 8,7 ground at 11.29 m
+      right (0.75, 0.5) meets col pole at 3.04 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.39 m
+    still walk_hut26_out_05: the camera 1.66 m from his head, 0.53 m over it; his head in the picture at (0.51, 0.42); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets body keep-out at 1.57 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 13.25 m
+      right (0.75, 0.5) meets Chunk 8,7 ground at 11.56 m
+      top (0.5, 0.8) meets Chunk 8,7 ground at 31.03 m
+      low (0.5, 0.2) meets body keep-out at 1.34 m
+  WALK, hut 2.6 x 2.6 m inside, out again (4.5 m, the view turned -360 deg on the way, 194 frames, 2.6 s; he came through): (a) over a quarter covered: 0.12 s in all, 0.12 s unbroken at the longest; (b) under half his body in frame: 0.26 s in all, 0.26 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 1 time(s) at 1.6 m; the camera's largest move in one frame beyond his own: 0.20 m; 6 stills; at the Lead's starting limits: ok
+  ok   walk, hut 2.6 x 2.6 m inside, out again: he comes through on real keys
+    still walk_hut36_in_00: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.43, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 8.78 m
+      left (0.25, 0.5) meets Chunk 8,7 ground at 13.29 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 13.29 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still walk_hut36_in_01: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.43, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,7 ground at 10.80 m
+      left (0.25, 0.5) meets col arm 0 at 7.82 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 13.48 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.86 m
+    still walk_hut36_in_02: the camera 1.37 m from his head, 0.46 m over it; his head in the picture at (0.40, 0.39); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,7 ground at 10.17 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 12.69 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 12.69 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.23 m
+    still walk_hut36_in_03: the camera 0.62 m from his head, 0.28 m over it; his head in the picture at (0.12, 0.18); over the camera: floor unit (FLOOR-1) at 0.45 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.25 m
+      the middle meets Chunk 9,7 ground at 7.11 m
+      left (0.25, 0.5) meets body keep-out at 0.45 m
+      right (0.75, 0.5) meets Chunk 8,7 ground at 8.88 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 3.04 m
+    still walk_hut36_in_04: the camera 0.55 m from his head, 0.16 m over it; his head in the picture at (0.44, 0.56); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.37 m
+      the middle meets body keep-out at 0.24 m
+      left (0.25, 0.5) meets body keep-out at 0.28 m
+      right (0.75, 0.5) meets col arm 3 at 2.31 m
+      top (0.5, 0.8) meets body keep-out at 0.40 m
+      low (0.5, 0.2) meets body keep-out at 0.23 m
+    still walk_hut36_in_05: the camera 0.62 m from his head, 0.17 m over it; his head in the picture at (0.64, 0.56); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.37 m
+      the middle meets body keep-out at 0.28 m
+      left (0.25, 0.5) meets col arm 2 at 2.39 m
+      right (0.75, 0.5) meets body keep-out at 0.27 m
+      top (0.5, 0.8) meets col arm 3 at 2.55 m
+      low (0.5, 0.2) meets body keep-out at 0.27 m
+  WALK, hut 3.6 x 3.6 m inside, in (5.0 m, the view turned 360 deg on the way, 227 frames, 2.8 s; he came through): (a) over a quarter covered: 0.00 s in all, 0.00 s unbroken at the longest; (b) under half his body in frame: 0.54 s in all, 0.54 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 1 time(s) at 3.6 m; the camera's largest move in one frame beyond his own: 0.25 m; 6 stills; at the Lead's starting limits: RED (b)
+  ok   walk, hut 3.6 x 3.6 m inside, in: he comes through on real keys
+    still walk_hut36_out_00: the camera 1.83 m from his head, 0.60 m over it; his head in the picture at (0.38, 0.52); over the camera: floor unit (FLOOR-1) at 0.12 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.00 m
+      the middle meets Chunk 9,7 ground at 6.03 m
+      left (0.25, 0.5) meets col arm 3 at 3.99 m
+      right (0.75, 0.5) meets col arm 2 at 1.99 m
+      top (0.5, 0.8) meets col arm 0 at 3.40 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 3.19 m
+    still walk_hut36_out_01: the camera 1.33 m from his head, 0.41 m over it; his head in the picture at (0.34, 0.53); over the camera: floor unit (FLOOR-1) at 0.32 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.12 m
+      the middle meets col pole at 2.58 m
+      left (0.25, 0.5) meets body keep-out at 1.06 m
+      right (0.75, 0.5) meets col pole at 1.24 m
+      top (0.5, 0.8) meets col arm 1 at 2.09 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 2.89 m
+    still walk_hut36_out_02: the camera 0.70 m from his head, 0.21 m over it; his head in the picture at (0.40, 0.55); over the camera: col arm 1 at 0.12 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.32 m
+      the middle meets body keep-out at 0.39 m
+      left (0.25, 0.5) meets body keep-out at 0.41 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 6.22 m
+      top (0.5, 0.8) meets col arm 3 at 2.37 m
+      low (0.5, 0.2) meets body keep-out at 0.38 m
+    still walk_hut36_out_03: the camera 0.48 m from his head, 0.11 m over it; his head in the picture at (0.70, 0.58); over the camera: nothing within 8 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.56 m
+      the middle meets body keep-out at 0.18 m
+      left (0.25, 0.5) meets col pole at 1.05 m
+      right (0.75, 0.5) meets body keep-out at 0.15 m
+      top (0.5, 0.8) meets body keep-out at 0.33 m
+      low (0.5, 0.2) meets body keep-out at 0.17 m
+    still walk_hut36_out_04: the camera 1.07 m from his head, 0.39 m over it; his head in the picture at (0.64, 0.36); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col pole at 3.11 m
+      left (0.25, 0.5) meets Chunk 8,7 ground at 10.87 m
+      right (0.75, 0.5) meets col arm 1 at 6.20 m
+      top (0.5, 0.8) meets col pole at 3.09 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 3.58 m
+    still walk_hut36_out_05: the camera 1.51 m from his head, 0.50 m over it; his head in the picture at (0.53, 0.41); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 8,7 ground at 10.47 m
+      left (0.25, 0.5) meets Chunk 8,7 ground at 13.06 m
+      right (0.75, 0.5) meets Chunk 8,7 ground at 11.91 m
+      top (0.5, 0.8) meets Chunk 8,7 ground at 16.84 m
+      low (0.5, 0.2) meets body keep-out at 1.19 m
+  WALK, hut 3.6 x 3.6 m inside, out again (5.0 m, the view turned -360 deg on the way, 242 frames, 2.9 s; he came through): (a) over a quarter covered: 0.19 s in all, 0.11 s unbroken at the longest; (b) under half his body in frame: 0.23 s in all, 0.23 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 2 time(s) at 1.9 m 4.5 m; the camera's largest move in one frame beyond his own: 0.20 m; 6 stills; at the Lead's starting limits: ok
+  ok   walk, hut 3.6 x 3.6 m inside, out again: he comes through on real keys
+    still walk_long16_in_00: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.43, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 8.78 m
+      left (0.25, 0.5) meets Chunk 8,9 ground at 13.29 m
+      right (0.75, 0.5) meets Chunk 9,9 ground at 13.29 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still walk_long16_in_01: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.43, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.80 m
+      left (0.25, 0.5) meets col arm 2 at 6.98 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 13.48 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.93 m
+    still walk_long16_in_02: the camera 1.37 m from his head, 0.46 m over it; his head in the picture at (0.40, 0.39); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.20 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 12.73 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 12.73 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.22 m
+    still walk_long16_in_03: the camera 0.61 m from his head, 0.27 m over it; his head in the picture at (0.11, 0.18); over the camera: floor unit (FLOOR-1) at 0.47 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.27 m
+      the middle meets Chunk 9,8 ground at 7.06 m
+      left (0.25, 0.5) meets body keep-out at 0.43 m
+      right (0.75, 0.5) meets Chunk 8,8 ground at 8.81 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 3.02 m
+    still walk_long16_in_04: the camera 0.86 m from his head, 0.22 m over it; his head in the picture at (0.26, 0.55); over the camera: floor unit (FLOOR-1) at 0.51 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.31 m
+      the middle meets col pole at 1.38 m
+      left (0.25, 0.5) meets body keep-out at 0.53 m
+      right (0.75, 0.5) meets col arm 2 at 1.08 m
+      top (0.5, 0.8) meets col pole at 1.28 m
+      low (0.5, 0.2) meets col pole at 1.82 m
+    still walk_long16_in_05: the camera 0.80 m from his head, 0.44 m over it; his head in the picture at (0.35, 0.42); over the camera: floor unit (FLOOR-1) at 0.29 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.09 m
+      the middle meets col arm 3 at 1.77 m
+      left (0.25, 0.5) meets body keep-out at 0.60 m
+      right (0.75, 0.5) meets col arm 2 at 2.58 m
+      top (0.5, 0.8) meets col arm 3 at 1.53 m
+      low (0.5, 0.2) meets body keep-out at 0.62 m
+  WALK, long room 1.6 x 3.6 m inside, in (5.0 m, the view turned 360 deg on the way, 218 frames, 2.9 s; he came through): (a) over a quarter covered: 0.00 s in all, 0.00 s unbroken at the longest; (b) under half his body in frame: 0.52 s in all, 0.52 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 0 time(s); the camera's largest move in one frame beyond his own: 0.23 m; 6 stills; at the Lead's starting limits: RED (b)
+  ok   walk, long room 1.6 x 3.6 m inside, in: he comes through on real keys
+    still walk_long16_out_00: the camera 0.71 m from his head, 0.17 m over it; his head in the picture at (0.27, 0.56); over the camera: floor unit (FLOOR-1) at 0.56 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.36 m
+      the middle meets Chunk 9,8 ground at 4.82 m
+      left (0.25, 0.5) meets body keep-out at 0.35 m
+      right (0.75, 0.5) meets col arm 2 at 0.65 m
+      top (0.5, 0.8) meets floor unit (FLOOR-1) at 45.20 m
+      low (0.5, 0.2) meets body keep-out at 0.53 m
+    still walk_long16_out_01: the camera 0.64 m from his head, 0.18 m over it; his head in the picture at (0.35, 0.56); over the camera: floor unit (FLOOR-1) at 0.55 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.35 m
+      the middle meets body keep-out at 0.35 m
+      left (0.25, 0.5) meets body keep-out at 0.29 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 6.11 m
+      top (0.5, 0.8) meets col pole at 1.87 m
+      low (0.5, 0.2) meets body keep-out at 0.32 m
+    still walk_long16_out_02: the camera 0.71 m from his head, 0.43 m over it; his head in the picture at (0.54, 0.41); over the camera: floor unit (FLOOR-1) at 0.30 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.10 m
+      the middle meets body keep-out at 0.46 m
+      left (0.25, 0.5) meets col arm 2 at 2.16 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 5.07 m
+      top (0.5, 0.8) meets col arm 3 at 1.27 m
+      low (0.5, 0.2) meets body keep-out at 0.40 m
+    still walk_long16_out_03: the camera 0.65 m from his head, 0.14 m over it; his head in the picture at (0.80, 0.57); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,9 ground at 4.82 m
+      left (0.25, 0.5) meets col pole at 0.62 m
+      right (0.75, 0.5) meets body keep-out at 0.31 m
+      top (0.5, 0.8) meets col arm 1 at 4.60 m
+      low (0.5, 0.2) meets body keep-out at 0.68 m
+    still walk_long16_out_04: the camera 1.01 m from his head, 0.38 m over it; his head in the picture at (0.59, 0.36); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 8,9 ground at 9.56 m
+      left (0.25, 0.5) meets Chunk 8,8 ground at 11.28 m
+      right (0.75, 0.5) meets col arm 2 at 5.63 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 0.74 m
+    still walk_long16_out_05: the camera 1.50 m from his head, 0.50 m over it; his head in the picture at (0.48, 0.41); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets body keep-out at 1.42 m
+      left (0.25, 0.5) meets Chunk 8,8 ground at 13.05 m
+      right (0.75, 0.5) meets Chunk 8,8 ground at 12.24 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.15 m
+  WALK, long room 1.6 x 3.6 m inside, out again (5.0 m, the view turned -360 deg on the way, 246 frames, 2.9 s; he came through): (a) over a quarter covered: 0.00 s in all, 0.00 s unbroken at the longest; (b) under half his body in frame: 0.26 s in all, 0.26 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 2 time(s) at 1.4 m 3.9 m; the camera's largest move in one frame beyond his own: 0.48 m; 6 stills; at the Lead's starting limits: ok
+  ok   walk, long room 1.6 x 3.6 m inside, out again: he comes through on real keys
+    still walk_corridor_in_00: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.43, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.65 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 13.29 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 13.29 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still walk_corridor_in_01: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.43, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.79 m
+      left (0.25, 0.5) meets col pole at 3.89 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 13.47 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.87 m
+    still walk_corridor_in_02: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.43, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.79 m
+      left (0.25, 0.5) meets col arm 2 at 7.46 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 13.47 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.93 m
+    still walk_corridor_in_03: the camera 1.33 m from his head, 0.51 m over it; his head in the picture at (0.41, 0.40); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 8.13 m
+      left (0.25, 0.5) meets col arm 2 at 2.84 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 10.15 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.11 m
+    still walk_corridor_in_04: the camera 0.70 m from his head, 0.43 m over it; his head in the picture at (0.51, 0.41); over the camera: floor unit (FLOOR-1) at 0.30 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.10 m
+      the middle meets body keep-out at 0.46 m
+      left (0.25, 0.5) meets col arm 2 at 1.46 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 5.06 m
+      top (0.5, 0.8) meets col pole at 1.26 m
+      low (0.5, 0.2) meets body keep-out at 0.40 m
+    still walk_corridor_in_05: the camera 0.93 m from his head, 0.24 m over it; his head in the picture at (0.74, 0.54); over the camera: floor unit (FLOOR-1) at 0.49 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.29 m
+      the middle meets col arm 3 at 1.63 m
+      left (0.25, 0.5) meets col arm 3 at 0.83 m
+      right (0.75, 0.5) meets body keep-out at 0.61 m
+      top (0.5, 0.8) meets col arm 3 at 1.51 m
+      low (0.5, 0.2) meets col arm 3 at 2.14 m
+    still walk_corridor_in_06: the camera 0.96 m from his head, 0.28 m over it; his head in the picture at (0.65, 0.54); over the camera: floor unit (FLOOR-1) at 0.44 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.24 m
+      the middle meets body keep-out at 0.94 m
+      left (0.25, 0.5) meets col arm 3 at 0.80 m
+      right (0.75, 0.5) meets body keep-out at 0.71 m
+      top (0.5, 0.8) meets col pole at 2.84 m
+      low (0.5, 0.2) meets body keep-out at 0.98 m
+    still walk_corridor_in_07: the camera 0.67 m from his head, 0.16 m over it; his head in the picture at (0.74, 0.56); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.37 m
+      the middle meets body keep-out at 0.56 m
+      left (0.25, 0.5) meets col arm 3 at 0.71 m
+      right (0.75, 0.5) meets body keep-out at 0.34 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 0.52 m
+    still walk_corridor_in_08: the camera 0.55 m from his head, 0.16 m over it; his head in the picture at (0.54, 0.56); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.37 m
+      the middle meets body keep-out at 0.22 m
+      left (0.25, 0.5) meets col arm 3 at 2.71 m
+      right (0.75, 0.5) meets body keep-out at 0.31 m
+      top (0.5, 0.8) meets body keep-out at 0.34 m
+      low (0.5, 0.2) meets body keep-out at 0.21 m
+    still walk_corridor_in_09: the camera 0.68 m from his head, 0.19 m over it; his head in the picture at (0.35, 0.55); over the camera: floor unit (FLOOR-1) at 0.55 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.35 m
+      the middle meets body keep-out at 0.43 m
+      left (0.25, 0.5) meets body keep-out at 0.36 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 6.14 m
+      top (0.5, 0.8) meets col arm 3 at 1.34 m
+      low (0.5, 0.2) meets body keep-out at 0.42 m
+    still walk_corridor_in_10: the camera 0.64 m from his head, 0.07 m over it; his head in the picture at (-0.11, 0.61); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 4.62 m
+      left (0.25, 0.5) meets body keep-out at 0.32 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 5.77 m
+      top (0.5, 0.8) meets Chunk 8,8 ground at 30.65 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.44 m
+    still walk_corridor_in_11: the camera 1.30 m from his head, 0.44 m over it; his head in the picture at (0.39, 0.39); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.13 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 12.65 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 12.65 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.26 m
+    still walk_corridor_in_12: the camera 1.66 m from his head, 0.52 m over it; his head in the picture at (0.42, 0.41); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets charred snag 42 cm x 1.6 m at 7.12 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 13.12 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 13.12 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.59 m
+  WALK, corridor 1.6 m wide, 6 m long, open at both ends, in (11.0 m, the view turned 360 deg on the way, 485 frames, 6.2 s; he came through): (a) over a quarter covered: 0.81 s in all, 0.79 s unbroken at the longest; (b) under half his body in frame: 0.33 s in all, 0.33 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 2 time(s) at 3.4 m 7.1 m; the camera's largest move in one frame beyond his own: 0.16 m; 13 stills; at the Lead's starting limits: RED (a)
+  ok   walk, corridor 1.6 m wide, 6 m long, open at both ends, in: he comes through on real keys
+    still walk_corridor_out_00: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.43, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.66 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 13.37 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 13.37 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still walk_corridor_out_01: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.43, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col pole at 4.38 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 13.47 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 13.47 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 2.10 m
+    still walk_corridor_out_02: the camera 1.60 m from his head, 0.51 m over it; his head in the picture at (0.41, 0.41); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col pole at 2.78 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 13.04 m
+      right (0.75, 0.5) meets col pole at 1.67 m
+      top (0.5, 0.8) meets col pole at 2.76 m
+      low (0.5, 0.2) meets body keep-out at 1.60 m
+    still walk_corridor_out_03: the camera 0.75 m from his head, 0.30 m over it; his head in the picture at (0.23, 0.31); over the camera: floor unit (FLOOR-1) at 0.42 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.22 m
+      the middle meets col pole at 1.43 m
+      left (0.25, 0.5) meets body keep-out at 0.55 m
+      right (0.75, 0.5) meets col arm 2 at 2.20 m
+      top (0.5, 0.8) meets col pole at 1.38 m
+      low (0.5, 0.2) meets col pole at 1.75 m
+    still walk_corridor_out_04: the camera 0.83 m from his head, 0.44 m over it; his head in the picture at (0.35, 0.44); over the camera: floor unit (FLOOR-1) at 0.27 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.07 m
+      the middle meets col arm 3 at 1.47 m
+      left (0.25, 0.5) meets body keep-out at 0.64 m
+      right (0.75, 0.5) meets col arm 3 at 1.18 m
+      top (0.5, 0.8) meets col arm 3 at 1.27 m
+      low (0.5, 0.2) meets body keep-out at 0.73 m
+    still walk_corridor_out_05: the camera 1.25 m from his head, 0.38 m over it; his head in the picture at (0.33, 0.53); over the camera: floor unit (FLOOR-1) at 0.34 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.14 m
+      the middle meets col arm 2 at 2.04 m
+      left (0.25, 0.5) meets body keep-out at 0.99 m
+      right (0.75, 0.5) meets col arm 3 at 0.92 m
+      top (0.5, 0.8) meets col arm 2 at 1.89 m
+      low (0.5, 0.2) meets col arm 2 at 2.67 m
+    still walk_corridor_out_06: the camera 0.93 m from his head, 0.27 m over it; his head in the picture at (0.34, 0.54); over the camera: floor unit (FLOOR-1) at 0.44 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.24 m
+      the middle meets col pole at 3.03 m
+      left (0.25, 0.5) meets body keep-out at 0.64 m
+      right (0.75, 0.5) meets col arm 2 at 0.78 m
+      top (0.5, 0.8) meets col pole at 2.81 m
+      low (0.5, 0.2) meets body keep-out at 0.90 m
+    still walk_corridor_out_07: the camera 0.63 m from his head, 0.15 m over it; his head in the picture at (0.26, 0.57); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.37 m
+      the middle meets body keep-out at 0.43 m
+      left (0.25, 0.5) meets body keep-out at 0.28 m
+      right (0.75, 0.5) meets col arm 2 at 0.76 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 0.39 m
+    still walk_corridor_out_08: the camera 0.52 m from his head, 0.15 m over it; his head in the picture at (0.48, 0.56); over the camera: floor unit (FLOOR-1) at 0.57 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.37 m
+      the middle meets body keep-out at 0.19 m
+      left (0.25, 0.5) meets body keep-out at 0.28 m
+      right (0.75, 0.5) meets body keep-out at 0.36 m
+      top (0.5, 0.8) meets body keep-out at 0.29 m
+      low (0.5, 0.2) meets body keep-out at 0.18 m
+    still walk_corridor_out_09: the camera 0.71 m from his head, 0.20 m over it; his head in the picture at (0.66, 0.55); over the camera: floor unit (FLOOR-1) at 0.52 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.32 m
+      the middle meets body keep-out at 0.47 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 6.22 m
+      right (0.75, 0.5) meets body keep-out at 0.39 m
+      top (0.5, 0.8) meets col arm 2 at 1.36 m
+      low (0.5, 0.2) meets body keep-out at 0.45 m
+    still walk_corridor_out_10: the camera 0.62 m from his head, 0.08 m over it; his head in the picture at (1.02, 0.59); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 4.71 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 5.87 m
+      right (0.75, 0.5) meets body keep-out at 0.27 m
+      top (0.5, 0.8) meets Chunk 8,7 ground at 30.57 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.48 m
+    still walk_corridor_out_11: the camera 1.26 m from his head, 0.45 m over it; his head in the picture at (0.51, 0.39); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets body keep-out at 1.18 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 12.75 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 12.75 m
+      top (0.5, 0.8) meets Chunk 8,7 ground at 48.58 m
+      low (0.5, 0.2) meets body keep-out at 0.89 m
+    still walk_corridor_out_12: the camera 1.64 m from his head, 0.52 m over it; his head in the picture at (0.44, 0.41); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,7 ground at 10.58 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 13.21 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 13.20 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.43 m
+  WALK, corridor 1.6 m wide, 6 m long, open at both ends, out again (11.0 m, the view turned -360 deg on the way, 505 frames, 6.2 s; he came through): (a) over a quarter covered: 1.29 s in all, 0.98 s unbroken at the longest; (b) under half his body in frame: 0.51 s in all, 0.29 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 2 time(s) at 7.1 m 9.8 m; the camera's largest move in one frame beyond his own: 0.25 m; 13 stills; at the Lead's starting limits: RED (a)
+  ok   walk, corridor 1.6 m wide, 6 m long, open at both ends, out again: he comes through on real keys
+  ALL PLACES, PICTURE: bad turns 25 of 56 (a: 25, b: 0); a wall between his head and the camera in 0 of 56

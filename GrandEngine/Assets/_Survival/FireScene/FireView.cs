@@ -47,6 +47,10 @@ namespace GE.Survival.FireScene
         static readonly System.Comparison<FireView> byNear = (a, b) => (a.transform.position - rankEye).sqrMagnitude.CompareTo((b.transform.position - rankEye).sqrMagnitude);
         public int NearRank { get; private set; } int cheapTick;
         public bool Cheap => NearRank >= FullNear || PoolRadius > 0f;   // FLAME-4: an oil trail patch is always one cheap flame (an 8 m trail is ~29 patches)
+        // FIRE-SHADOW-RANK-1: every fire drawn; its output, which is what its lamp shines by at night; a fire that casts keeps its lamp however far down the ranking (FireShadowPick.HasPlaceAt)
+        public static IReadOnlyList<FireView> All => all;
+        [System.NonSerialized] public bool Held;
+        public float KwShown { get; private set; }
         static void RankAll(Vector3 eye)
         {
             if (++shows < all.Count) return; shows = 0; rankEye = eye;
@@ -503,7 +507,8 @@ namespace GE.Survival.FireScene
             float bed = Mathf.Max(0.22f + 0.5f * Mathf.Sqrt(look.Glow), 2f * BedRadius(kwp) * (H > 0.03f ? Mathf.Clamp01(0.3f + 1.4f * look.Glow) : 0f), 0.2f + 0.4f * Mathf.Sqrt(left), 1.9f * piecesV.LitRadius);   // PILE-1: the coals under the lit pile
             if (piecesV.Shown > 0 && !oil) bed = Mathf.Min(bed, Mathf.Max(0.3f, (OneBody ? 1.3f : 2.4f) * piecesV.PileRadius));   // PILE-2: inside the teepee's foot   // TEEPEE: the coals lie under the wood, not as a plate round it
             coals.localScale = new Vector3(bed, 0.05f, bed); coals.localPosition = new Vector3(0f, 0.01f, 0f);
-            if (NearRank < LightNear) { ShowLight(look, kwp, H, drowned ? 0f : dying, sputter, look.Size == FireSize.Dead && !oil); if (OnWood) lamp.intensity *= Mathf.Lerp(1f, 0.12f, WoodDay()) / DayBoost(); }
+            KwShown = kwp;
+            if (NearRank < LightNear || FireShadowPick.HasPlaceAt(transform.position)) { ShowLight(look, kwp, H, drowned ? 0f : dying, sputter, look.Size == FireSize.Dead && !oil); if (OnWood) lamp.intensity *= Mathf.Lerp(1f, 0.12f, WoodDay()) / DayBoost(); }
             else if (lamp.enabled) lamp.enabled = false;   // FLAME-3: far fires: no light (the halo and the coals still glow)
             // TEEPEE: a piece put on answers at once: sparks, a jump in light, a lick of flame climbing it (look only: the rules light it in their own time)
             { float dtv = Mathf.Clamp(t - lastT, 0f, 0.1f); lastT = t; bump = Mathf.Max(0f, bump - dtv / 0.8f);

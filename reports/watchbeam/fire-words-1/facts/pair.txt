@@ -1,0 +1,129 @@
+46 fires; 37 lasted 40 min; the others:
+  calm 1: 2 logs dropped, 2: out at 612 s, ground 50 deg
+  calm 2: 2 logs side by side, 2: out at 1339 s, ground 0 deg
+  calm 2: 2 logs as the gate lays them, 3: out at 630 s, ground 17 deg
+  calm 2: 2 logs dropped, 3: out at 2230 s, ground 76 deg
+  wind 3: 2 logs dropped, 2: out at 315 s, ground 55 deg
+  wind 6: 2 logs crossed, 1: out at 536 s, ground 1 deg
+  wind 6, apart: close (3 cm): out at 5510 s, ground -1 deg
+  wind 6, apart: apart (40 cm): out at 406 s, ground -1 deg
+  wind 6, apart: as the gate lays them, 1: out at 7718 s, ground -1 deg
+
+all fires: 46
+ dawn 400 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                  0 (0) |  146 (3) |    0 (0)  of 3194
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |  146 (3) |  562 (12)  of 3194
+   slope over 10 deg only, 0.92, 15 s          0 (0) |  146 (3) |   13 (1)  of 3194
+   share 0.87 + margin only, no guard          0 (0) |  147 (4) |    0 (0)  of 3194
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |  147 (4) |   14 (1)  of 3194
+   guard always + 0.87 + margin                0 (0) |  147 (4) |  683 (16)  of 3194
+ dawn 550 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                  6 (1) |   71 (3) |    0 (0)  of 3636
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |   71 (3) |  811 (16)  of 3636
+   slope over 10 deg only, 0.92, 15 s          6 (1) |   71 (3) |   17 (1)  of 3636
+   share 0.87 + margin only, no guard          0 (0) |   71 (3) |    0 (0)  of 3636
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |   71 (3) |   83 (3)  of 3636
+   guard always + 0.87 + margin                0 (0) |   71 (3) | 1624 (30)  of 3636
+ dawn 600 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                  0 (0) |  101 (4) |    0 (0)  of 3765
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |  109 (5) | 1763 (31)  of 3765
+   slope over 10 deg only, 0.92, 15 s          0 (0) |  109 (5) |  188 (4)  of 3765
+   share 0.87 + margin only, no guard          0 (0) |  119 (5) |    0 (0)  of 3765
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |  119 (5) |  199 (4)  of 3765
+   guard always + 0.87 + margin                0 (0) |  119 (5) | 1780 (31)  of 3765
+ dawn 1200 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                 60 (1) |   47 (4) |    0 (0)  of 4797
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |   47 (4) | 1780 (33)  of 4797
+   slope over 10 deg only, 0.92, 15 s          0 (0) |   47 (4) |  216 (5)  of 4797
+   share 0.87 + margin only, no guard         60 (1) |   80 (4) |    0 (0)  of 4797
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |   80 (4) |  220 (5)  of 4797
+   guard always + 0.87 + margin                0 (0) |   80 (4) | 1776 (33)  of 4797
+ dawn 1800 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                 60 (1) |   15 (3) |    0 (0)  of 4894
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |   15 (3) | 1768 (34)  of 4894
+   slope over 10 deg only, 0.92, 15 s          0 (0) |   15 (3) |  228 (6)  of 4894
+   share 0.87 + margin only, no guard         60 (1) |   16 (4) |    0 (0)  of 4894
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |   16 (4) |  228 (6)  of 4894
+   guard always + 0.87 + margin                0 (0) |   16 (4) | 1770 (34)  of 4894
+
+the 20 calm fires (the rule was chosen on these): 20
+ dawn 400 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                  0 (0) |   68 (1) |    0 (0)  of 1394
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |   68 (1) |    0 (0)  of 1394
+   slope over 10 deg only, 0.92, 15 s          0 (0) |   68 (1) |    0 (0)  of 1394
+   share 0.87 + margin only, no guard          0 (0) |   68 (1) |    0 (0)  of 1394
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |   68 (1) |    0 (0)  of 1394
+   guard always + 0.87 + margin                0 (0) |   68 (1) |    0 (0)  of 1394
+ dawn 550 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                  0 (0) |   69 (1) |    0 (0)  of 1594
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |   69 (1) |    0 (0)  of 1594
+   slope over 10 deg only, 0.92, 15 s          0 (0) |   69 (1) |    0 (0)  of 1594
+   share 0.87 + margin only, no guard          0 (0) |   69 (1) |    0 (0)  of 1594
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |   69 (1) |   61 (2)  of 1594
+   guard always + 0.87 + margin                0 (0) |   69 (1) |  730 (13)  of 1594
+ dawn 600 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                  0 (0) |   99 (2) |    0 (0)  of 1654
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |  107 (3) |  865 (14)  of 1654
+   slope over 10 deg only, 0.92, 15 s          0 (0) |  107 (3) |  167 (3)  of 1654
+   share 0.87 + margin only, no guard          0 (0) |  117 (3) |    0 (0)  of 1654
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |  117 (3) |  163 (3)  of 1654
+   guard always + 0.87 + margin                0 (0) |  117 (3) |  860 (14)  of 1654
+ dawn 1200 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                 60 (1) |   45 (2) |    0 (0)  of 2111
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |   45 (2) |  840 (14)  of 2111
+   slope over 10 deg only, 0.92, 15 s          0 (0) |   45 (2) |  169 (3)  of 2111
+   share 0.87 + margin only, no guard         60 (1) |   78 (2) |    0 (0)  of 2111
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |   78 (2) |  173 (3)  of 2111
+   guard always + 0.87 + margin                0 (0) |   78 (2) |  834 (14)  of 2111
+ dawn 1800 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                 60 (1) |   11 (1) |    0 (0)  of 2146
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |   11 (1) |  815 (15)  of 2146
+   slope over 10 deg only, 0.92, 15 s          0 (0) |   11 (1) |  174 (4)  of 2146
+   share 0.87 + margin only, no guard         60 (1) |   12 (2) |    0 (0)  of 2146
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |   12 (2) |  173 (4)  of 2146
+   guard always + 0.87 + margin                0 (0) |   12 (2) |  815 (15)  of 2146
+
+the NEW fires, in wind: 26
+ dawn 400 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                  0 (0) |   78 (2) |    0 (0)  of 1800
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |   78 (2) |  562 (12)  of 1800
+   slope over 10 deg only, 0.92, 15 s          0 (0) |   78 (2) |   13 (1)  of 1800
+   share 0.87 + margin only, no guard          0 (0) |   79 (3) |    0 (0)  of 1800
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |   79 (3) |   14 (1)  of 1800
+   guard always + 0.87 + margin                0 (0) |   79 (3) |  683 (16)  of 1800
+ dawn 550 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                  6 (1) |    2 (2) |    0 (0)  of 2042
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |    2 (2) |  811 (16)  of 2042
+   slope over 10 deg only, 0.92, 15 s          6 (1) |    2 (2) |   17 (1)  of 2042
+   share 0.87 + margin only, no guard          0 (0) |    2 (2) |    0 (0)  of 2042
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |    2 (2) |   22 (1)  of 2042
+   guard always + 0.87 + margin                0 (0) |    2 (2) |  894 (17)  of 2042
+ dawn 600 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                  0 (0) |    2 (2) |    0 (0)  of 2111
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |    2 (2) |  898 (17)  of 2111
+   slope over 10 deg only, 0.92, 15 s          0 (0) |    2 (2) |   21 (1)  of 2111
+   share 0.87 + margin only, no guard          0 (0) |    2 (2) |    0 (0)  of 2111
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |    2 (2) |   36 (1)  of 2111
+   guard always + 0.87 + margin                0 (0) |    2 (2) |  920 (17)  of 2111
+ dawn 1200 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                  0 (0) |    2 (2) |    0 (0)  of 2686
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |    2 (2) |  940 (19)  of 2686
+   slope over 10 deg only, 0.92, 15 s          0 (0) |    2 (2) |   47 (2)  of 2686
+   share 0.87 + margin only, no guard          0 (0) |    2 (2) |    0 (0)  of 2686
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |    2 (2) |   47 (2)  of 2686
+   guard always + 0.87 + margin                0 (0) |    2 (2) |  942 (19)  of 2686
+ dawn 1800 s: wrong yes (fires) | wrong no (fires) | too soon (fires), of counts
+   no guard, share 0.92, 15 s                  0 (0) |    4 (2) |    0 (0)  of 2748
+   AS BUILT: guard always, 0.92, 15 s          0 (0) |    4 (2) |  953 (19)  of 2748
+   slope over 10 deg only, 0.92, 15 s          0 (0) |    4 (2) |   54 (2)  of 2748
+   share 0.87 + margin only, no guard          0 (0) |    4 (2) |    0 (0)  of 2748
+   THE PAIR: slope over 10, 0.87, margin       0 (0) |    4 (2) |   55 (2)  of 2748
+   guard always + 0.87 + margin                0 (0) |    4 (2) |  955 (19)  of 2748
+
+every dawn from 400 to 1800 s in steps of 25: wrong yes, by which fire
+  no guard, share 0.92, 15 s: wind 6: 2 logs crossed, 1 (out 536 s): dawns 550 to 575, up to 6 counts; calm 2: 2 logs as the gate lays them, 3 (out 630 s): dawns 650 to 1800, up to 60 counts; calm 2: 2 logs side by side, 2 (out 1339 s): dawns 1350 to 1550, up to 10 counts
+  AS BUILT: guard always, 0.92, 15 s: none
+  slope over 10 deg only, 0.92, 15 s: wind 6: 2 logs crossed, 1 (out 536 s): dawns 550 to 575, up to 6 counts; calm 2: 2 logs side by side, 2 (out 1339 s): dawns 1350 to 1550, up to 10 counts
+  share 0.87 + margin only, no guard: calm 2: 2 logs as the gate lays them, 3 (out 630 s): dawns 650 to 1800, up to 60 counts
+  THE PAIR: slope over 10, 0.87, margin: none
+  guard always + 0.87 + margin: none

@@ -1,0 +1,183 @@
+20:01  BUILD, development False, 1920x1080, NVIDIA GeForce RTX 3060 Laptop GPU, quality PC, seed 1; up after 7 s; new body yes, gaze yes, beam yes; day start hour 0
+20:06  still 1_start: weather Clear, watcher Wandering
+20:25  walked to the rifle: 34 m in 16 s, 0.6 m from it, stuck 0
+20:25  still 2_rifle_lies: weather Clear, watcher Wandering
+20:27  F: has the rifle True, the gun is on True, 45 rounds, body's rifle renderers drawn 7
+20:28  still 3_rifle_in_hand: weather Clear, watcher Wandering
+20:29  FORCED trigger 0.25 s: 42 rounds left
+20:34  walked to his place in the hull: 8 m in 4 s, 0.2 m from it, stuck 0
+20:35  the hull fire 8.3 kW, 2 pieces
+20:35  still 4_hull_fire: weather Clear, watcher Wandering
+20:42  walked to the wood pile: 9 m in 6 s, 1.2 m from it, stuck 0
+20:43  still 5_wood_pile: weather Clear, watcher Wandering
+20:50  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+20:54  walked to the hull fire: 6 m in 3 s, 0.1 m from it, stuck 0
+20:57  trip 1: a piece taken True, set down True, the game counts it on a fire False; the hull fire 7.7 kW
+21:22  walked to where he woke, in the open: 43 m in 21 s, 0.8 m from it, stuck 0
+21:23  still 6_footprints: weather Clear, watcher Wandering
+21:23  FORCED: the Watcher called to him by the game's own call: True
+21:35  the Watcher has locked on him
+21:39  its light is on him: True, state Locked
+21:39  still beam_on_him: weather Clear, watcher Locked
+21:39  WOOD beam: 251 instances drawn; wood pixels 15. The same twice: 18460 of 2073600, at most 3
+21:39  WOOD beam, only the sun or moon (1 on): layer 1: 1 pixels darker with the wood's shadow, wood's mean brightness 45.3;
+21:39  WOOD beam, only the fire lamps (16 on): layer 1: 0 pixels darker with the wood's shadow, wood's mean brightness 86.3;
+21:39  WOOD beam, no lamp and no sun: wood's mean brightness 42.6
+21:39  WOOD beam: the HUD hidden meanwhile; pictures that never came to rest: 8
+22:26  walked to the wood pile: 44 m in 18 s, 1.1 m from it, stuck 0
+22:33  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+22:37  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+22:40  trip 2: a piece taken True, set down True, the game counts it on a fire False; the hull fire 5.2 kW
+22:42  the Watcher has locked on him
+23:04  walked to where he woke, in the open: 43 m in 20 s, 0.8 m from it, stuck 0
+23:49  walked to the wood pile: 44 m in 17 s, 1.2 m from it, stuck 0
+23:54  the Watcher has locked on him
+23:56  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+00:00  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+00:03  trip 3: a piece taken True, set down True, the game counts it on a fire False; the hull fire 2.0 kW
+00:05  the Watcher has locked on him
+00:26  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+01:11  walked to the wood pile: 44 m in 17 s, 1.2 m from it, stuck 0
+01:16  the Watcher has locked on him
+01:18  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+01:22  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+01:25  trip 4: a piece taken True, set down True, the game counts it on a fire False; the hull fire 0.9 kW
+01:27  the Watcher has locked on him
+01:48  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+02:33  walked to the wood pile: 44 m in 17 s, 1.2 m from it, stuck 0
+02:38  the Watcher has locked on him
+02:40  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+02:44  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+02:47  trip 5: a piece taken True, set down True, the game counts it on a fire False; the hull fire 0.4 kW
+02:49  the Watcher has locked on him
+03:11  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+03:55  walked to the wood pile: 44 m in 17 s, 1.2 m from it, stuck 0
+04:00  the Watcher has locked on him
+04:02  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+04:06  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+04:09  trip 6: a piece taken True, set down True, the game counts it on a fire False; the hull fire 0.0 kW
+04:15  the Watcher has locked on him
+04:32  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+05:17  walked to the wood pile: 44 m in 17 s, 1.2 m from it, stuck 0
+05:22  the Watcher has locked on him
+05:24  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+05:28  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+05:31  trip 7: a piece taken True, set down True, the game counts it on a fire False; the hull fire 0.0 kW
+05:36  the Watcher has locked on him
+05:54  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+06:39  walked to the wood pile: 44 m in 17 s, 1.2 m from it, stuck 0
+06:44  the Watcher has locked on him
+06:46  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+06:50  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+06:53  trip 8: a piece taken True, set down True, the game counts it on a fire False; the hull fire 0.0 kW
+06:55  the Watcher has locked on him
+07:08  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+07:30  walked to the wood pile: 44 m in 17 s, 1.2 m from it, stuck 0
+07:32  the Watcher has locked on him
+07:33  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+07:35  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+07:37  trip 9: a piece taken True, set down True, the game counts it on a fire False; the hull fire 0.0 kW
+07:38  the Watcher has locked on him
+07:48  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+08:01  still 7_end: weather Snowfall, watcher Locked
+08:01  10.9 min played, 9 trips, locked 16 times; machines come 3
+shader names asked for: 24, missing in this build: 0
+  here    GE/DayFogVeil
+  here    GE/NoFogGlow
+  here    GE/ParticleVeil
+  here    GE/Survival/AirGlow
+  here    GE/Survival/BodyFrost
+  here    GE/Survival/CamDither
+  here    GE/Survival/Flame
+  here    GE/Survival/FlameBody
+  here    GE/Survival/Ghost
+  here    GE/Survival/GlareRays
+  here    GE/Survival/LitAir
+  here    GE/Survival/NearHaze
+  here    GE/WatchBeamLight
+  here    GE/WatcherBeam
+  here    GE/WatcherBody
+  here    GE/WatcherGlow
+  here    Hidden/GE/Survival/ColdFrost
+  here    Hidden/GE/Survival/TubeFill
+  here    Hidden/Internal-Colored
+  here    Sprites/Default
+  here    Universal Render Pipeline/Lit
+  here    Universal Render Pipeline/Particles/Simple Lit
+  here    Universal Render Pipeline/Particles/Unlit
+  here    Universal Render Pipeline/Unlit
+errors and exceptions: 0
+materials alive in the build (shader, keywords):
+  GE/DayFogVeil []
+  GE/HUD/Halo []
+  GE/HUD/Sprite []
+  GE/NoFogGlow []
+  GE/ParticleVeil [_SURFACE_TYPE_TRANSPARENT]
+  GE/Survival/AirGlow []
+  GE/Survival/CamDither []
+  GE/Survival/ClearSky []
+  GE/Survival/Flame []
+  GE/Survival/FlameBody []
+  GE/Survival/Ghost []
+  GE/Survival/GlareRays []
+  GE/Survival/GroundVertexLit []
+  GE/Survival/LitAir []
+  GE/WatchBeamLight []
+  GE/WatchBeamLight [] instanced
+  GE/WatcherBeam []
+  GE/WatcherBody []
+  GE/WatcherGlow []
+  GUI/Text Shader []
+  Hidden/BlitCopy []
+  Hidden/BlitCopyWithDepth []
+  Hidden/CoreSRP/CoreCopy []
+  Hidden/GE/Survival/ColdFrost []
+  Hidden/Internal-Colored []
+  Hidden/InternalErrorShader [] NOT SUPPORTED
+  Hidden/Internal-GUIRoundedRect []
+  Hidden/Internal-GUIRoundedRectWithColorPerBorder []
+  Hidden/Internal-GUITexture []
+  Hidden/Internal-GUITextureClip []
+  Hidden/Universal Render Pipeline/Bloom []
+  Hidden/Universal Render Pipeline/CameraMotionBlur []
+  Hidden/Universal Render Pipeline/CameraMotionVectors []
+  Hidden/Universal Render Pipeline/ClusterDeferred []
+  Hidden/Universal Render Pipeline/CopyDepth []
+  Hidden/Universal Render Pipeline/Edge Adaptive Spatial Upsampling []
+  Hidden/Universal Render Pipeline/FinalPost []
+  Hidden/Universal Render Pipeline/LensFlareDataDriven []
+  Hidden/Universal Render Pipeline/LensFlareScreenSpace []
+  Hidden/Universal Render Pipeline/LutBuilderHdr []
+  Hidden/Universal Render Pipeline/LutBuilderLdr []
+  Hidden/Universal Render Pipeline/Sampling []
+  Hidden/Universal Render Pipeline/Scaling Setup []
+  Hidden/Universal Render Pipeline/ScreenSpaceAmbientOcclusion [_BLUE_NOISE _SAMPLE_COUNT_MEDIUM _SOURCE_DEPTH_NORMALS]
+  Hidden/Universal Render Pipeline/StencilDeferred []
+  Hidden/Universal Render Pipeline/StencilDitherMaskSeed []
+  Hidden/Universal Render Pipeline/Stop NaN []
+  Hidden/Universal Render Pipeline/SubpixelMorphologicalAntialiasing []
+  Hidden/Universal Render Pipeline/TemporalAA []
+  Hidden/Universal Render Pipeline/UberPost [_BLOOM_LQ _TONEMAP_ACES]
+  Hidden/Universal Render Pipeline/UIBackdropFilterComposite []
+  Hidden/Universal Render Pipeline/XR/XRMirrorView [] NOT SUPPORTED
+  Hidden/Universal Render Pipeline/XR/XRMotionVector [] NOT SUPPORTED
+  Hidden/Universal Render Pipeline/XR/XROcclusionMesh [] NOT SUPPORTED
+  Hidden/Universal/BlitHDROverlay [] NOT SUPPORTED
+  Hidden/Universal/CoreBlit []
+  Hidden/Universal/CoreBlitColorAndDepth []
+  Skybox/Procedural [_SUNDISK_SIMPLE]
+  Sprites/Default []
+  Sprites/Mask []
+  UI/Default []
+  Universal Render Pipeline/Lit []
+  Universal Render Pipeline/Lit [] instanced
+  Universal Render Pipeline/Lit [_EMISSION]
+  Universal Render Pipeline/Lit [_EMISSION] instanced
+  Universal Render Pipeline/Lit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Simple Lit [_FADING_ON _SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Simple Lit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit []
+  Universal Render Pipeline/Particles/Unlit [_ALPHAMODULATE_ON _SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Unlit []
+  Universal Render Pipeline/Unlit [_SURFACE_TYPE_TRANSPARENT]

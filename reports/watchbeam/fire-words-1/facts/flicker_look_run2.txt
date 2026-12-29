@@ -1,0 +1,11 @@
+BUILDPLAY bundle: 6 pieces in the fire -> 3 bundles of 2, 2, 2 sticks
+LOOPC FLICK 1, two logs in a held wind of 6 m/s: SHOWN with dawn 0.7 min off at the start (the fire's own count then): the words turned 0 times in 42 s, the shortest stood - s, 0 frames without words, 43 counts; fire 54.2 -> 12.3 kW, wind 6.0 to 6.0 m/s: 
+LOOPC FLICK 1, two logs in a held wind of 6 m/s: ALL DAWNS: the fire's end as counted each second lies between 39 and 45 s (middle 43), the largest jump from one second to the next 5 s; the worst dawn (29 s) turns the words 1 times; dawns with 2 or more turns: 0 s wide, 4 or more: 0 s wide; the quickest back and forth - s; to or from embers 0 times
+LOOPC FLICK 1, two logs in a held wind of 6 m/s: ENDS 43 43 43 43 43 44 44 45 40
+BUILDPLAY bundle: 4 pieces in the fire -> 3 bundles of 2, 1, 1 sticks
+LOOPC FLICK 2, fed again, the night's own wind: SHOWN with dawn 28.5 min off at the start (the fire's own count then): the words turned 0 times in 300 s, the shortest stood - s, 70 frames without words, 81 counts; fire 50.0 -> 20.6 kW, wind 1.2 to 1.2 m/s: 
+LOOPC FLICK 2, fed again, the night's own wind: ALL DAWNS: the fire's end as counted each second lies between 2102 and 2279 s (middle 2175), the largest jump from one second to the next 113 s; the worst dawn (2152 s) turns the words 2 times; dawns with 2 or more turns: 115 s wide, 4 or more: 0 s wide; the quickest back and forth 29 s; to or from embers 0 times
+LOOPC FLICK 2, fed again, the night's own wind: ENDS 2165 2165 2166 2166 2167 2167 2168 2168 2168 2169 2169 2170 2170 2170 2171 2171 2171 2171 2172 2172 2173 2173 2173 2174 2174 2175 2175 2178 2179 2276 2277 2277 2278 2278 2278 2279 2255 2256 2256 2257 2257 2257 2258 2258 2259 2259 2264 2264 2265 2265 2266 2266 2266 2267 2267 2268 2215 2104 2104 2104
+LOOPC FLICK burnt down for 2400 s
+LOOPC FLICK 3, burnt down to about 1 kW, the night's own wind: the count said 0 s: too short to look at
+LOOPC GATE PASSED

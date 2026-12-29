@@ -48,10 +48,17 @@ namespace GE.Survival.Loop
         float Radius(WoodPiece p)
         {
             if (!settings || p == null) return 1f;
-            if (p.Kind == "stick") return Mathf.Max(0.1f, settings.stickLookK) * (BundleN.TryGetValue(p.Id, out int bn) && bn > 1 ? Mathf.Max(1f, settings.bundleLookK * Mathf.Sqrt(bn)) : 1f);
-            if (p.Kind == "twig") return Mathf.Max(1f, settings.kindlingBundleCm / Mathf.Max(0.1f, p.Cm));
+            return LookOf(p, GE.Survival.Items.DropLook.Stick, GE.Survival.Items.DropLook.Kindling);
+        }
+        // SMALL-DROPS-LOOK-1: fat and kindlingFat are 1 in the look he played; a bundle in the fire is not made fatter by them
+        float LookOf(WoodPiece p, float fat, float kindlingFat)
+        {
+            if (p.Kind == "stick") return Mathf.Max(0.1f, settings.stickLookK) * (BundleN.TryGetValue(p.Id, out int bn) && bn > 1 ? Mathf.Max(fat, settings.bundleLookK * Mathf.Sqrt(bn)) : fat);
+            if (p.Kind == "twig") return Mathf.Max(1f, settings.kindlingBundleCm / Mathf.Max(0.1f, p.Cm)) * kindlingFat;
             return 1f;
         }
+        /// <summary>How much of a piece's drawn radius (over its drawn wood) is the fat look's own</summary>
+        public float FatRadius(WoodPiece p) => settings ? Radius(p) - LookOf(p, 1f, 1f) : 0f;
         Vector3 Me => one.Valley.Player.transform.position;
         Vector3 Hand() { var t = one.Valley.Player.transform; return t.position + Vector3.up * 1.0f + t.forward * 0.4f + t.right * 0.15f; }
 

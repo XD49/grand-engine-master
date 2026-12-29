@@ -39,9 +39,9 @@ namespace GE.Survival.FireScene
         }
 
         // one segment moved on by h game seconds with the heat reaching it held: q (all), qo (from other pieces)
-        void SegStep(ref WoodSeg g, float cm, float h, float q, float qo)
+        void SegStep(ref WoodSeg g, float cm, float h, float q, float qo, float lasts = 1f)
         {
-            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul)); // WOOD-PLENTY-1: as the near fire
+            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) / Mathf.Max(1f, lasts)); // WOOD-PLENTY-1: as the near fire; FIRE-ROCKS-1: lasts
             float k0 = Mathf.Max(1e-6f, g.Kg0), eKg = s.emberShare * k0, rate = Mathf.Max(1e-3f, g.Rate), was = g.Kg;
             float need = W.KeepNeed(cm) * (1f + s.windKeep * W.WindNow);
             if (g.S == SegState.Burning)
@@ -83,7 +83,7 @@ namespace GE.Survival.FireScene
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     pl.FireOf[k][i] = NearestFire(f, p.S[i].At - corner);
-                    float kw = SegKw(p.S[i], p.Cm); pl.Piece0[k] += kw; if (pl.FireOf[k][i] >= 0) pl.Fire0[pl.FireOf[k][i]] += kw;
+                    float kw = SegKw(p.S[i], p.FireCm); pl.Piece0[k] += kw; if (pl.FireOf[k][i] >= 0) pl.Fire0[pl.FireOf[k][i]] += kw;
                     if (IsHot(p.S[i])) pl.Hot.Add((k, i));
                 }
             }
@@ -94,19 +94,20 @@ namespace GE.Survival.FireScene
         {
             int nf = f.Fires.Count, n = Math.Max(1, (int)Math.Ceiling(dt / AwayStepS)); float h = (float)(dt / n);
             var fireN = new float[nf]; var pieceN = new float[pl.Segs.Length]; var alive = new bool[nf];
+            var lasts = FireRocks.Away(f.Pieces); // FIRE-ROCKS-1: null with its switch off
             for (int step = 0; step < n && dt > 0; step++)
             {
                 Array.Clear(fireN, 0, nf); foreach (var (k, i) in pl.Hot) pieceN[k] = 0f;
-                foreach (var (k, i) in pl.Hot) { float kw = SegKw(pl.Segs[k][i], f.Pieces[k].Cm); pieceN[k] += kw; int fi = pl.FireOf[k][i]; if (fi >= 0) fireN[fi] += kw; }
+                foreach (var (k, i) in pl.Hot) { float kw = SegKw(pl.Segs[k][i], f.Pieces[k].FireCm); pieceN[k] += kw; int fi = pl.FireOf[k][i]; if (fi >= 0) fireN[fi] += kw; }
                 bool any = false;
                 foreach (var (k, i) in pl.Hot)
                 {
-                    float cm = f.Pieces[k].Cm;
+                    float cm = f.Pieces[k].FireCm;
                     {
                         var g = pl.Segs[k][i]; if (!IsHot(g)) continue; int fi = pl.FireOf[k][i]; float own = SegKw(g, cm);
                         float all0 = fi >= 0 ? pl.Fire0[fi] : 0f, allN = fi >= 0 ? fireN[fi] - own : 0f, oth0 = fi >= 0 ? pl.Fire0[fi] - pl.Piece0[k] : 0f, othN = fi >= 0 ? fireN[fi] - pieceN[k] : 0f;
                         float q = all0 > 1e-4f ? g.Q * Mathf.Clamp(allN / all0, 0f, 1.5f) : 0f, qo = oth0 > 1e-4f ? g.QOther * Mathf.Clamp(othN / oth0, 0f, 1.5f) : 0f;
-                        SegStep(ref g, cm, h, q, qo); pl.Segs[k][i] = g;
+                        SegStep(ref g, cm, h, q, qo, lasts != null ? lasts[k] : 1f); pl.Segs[k][i] = g;
                         if (IsHot(g)) { any = true; if (fi >= 0 && lastHot != null) lastHot[fi] = pl.T + (step + 1) * (double)h; }
                     }
                 }
@@ -155,7 +156,7 @@ namespace GE.Survival.FireScene
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     if (!IsHot(p.S[i])) continue;
-                    var g = pl.Segs[kp][i]; float was = p.S[i].Kg; g.Kw = SegKw(g, p.Cm); p.S[i] = g;
+                    var g = pl.Segs[kp][i]; float was = p.S[i].Kg; g.Kw = SegKw(g, p.FireCm); p.S[i] = g;
                     int k = pl.FireOf[kp][i]; if (k >= 0) { kw[k] += g.Kw; lost[k] += was - g.Kg; }
                 }
             }

@@ -175,9 +175,11 @@ namespace GE.Survival.Core
             if (!InRange(i, j) || delta == 0f) return 0f;
             int n = Index(i, j); float was = loose[n] + packed[n];
             SnowDelta(n, delta);
+            if (delta < 0f) SnowTaken?.Invoke(i, j, was - loose[n] - packed[n]);
             CellChanged?.Invoke(i, j);
             return loose[n] + packed[n] - was;
         }
+        public event Action<int, int, float> SnowTaken; // SOOT-1: snow dug away at a point, m (what lies on it goes with it). Not for melt, drift or footprints
         // PERF-1: AddSnow without the event, for bulk rules that mark their box once after (the fire's melt). Returns the change.
         public float AddSnowQuiet(int i, int j, float delta)
         {

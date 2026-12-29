@@ -1,0 +1,357 @@
+Mono path[0] = '<scratch>/b1/walk/GrandEngine_Data/Managed'
+Mono config path = '<scratch>/b1/walk/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.6.10f1 (40e81493c67d)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path <scratch>/b1/walk/GrandEngine_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 3060 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.15.8129
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 5996 MB
+[D3D12 Device Filter] Processor Count: 12
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 3060 Laptop GPU (ID=0x2560)
+    Vendor:          NVIDIA
+    VRAM:            5996 MB
+    App VRAM Budget: 5228 MB
+    Driver:          32.0.15.8129
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.016 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+BUILD start: the sleeper world, 4 of 4 switches on
+<RI> Initializing input.
+Using Windows.Gaming.Input
+UnloadTime: 7.740400 ms
+ONE player: the PlayerRig is this world's player (1 old body switched off)
+WATER river surface from the field: 192372 nodes sampled, 112332 cells drawn, 2024 ms; open pools in the ice under 4 m 0 (8-way, ice all round; slivers under 4 m where a seam meets the bank 2, deepest 0.03 m); wet nodes not drawn 0; edge vertices over dry ground by 5 cm+ 0 (worst 0.00 m)
+BIOME valley seed 1: axis 23 deg, no pond, 0 oxbows, beaver yes, wind 258 deg; map 512x512 at 4 m in 9923 ms; Burned 20%, Side 66%, Spruce 7%, Open 3%, Wet 1%, River 0%, Ravine 0%, Water 3%
+TERRAIN seed 1: 1024x1024 points (1024 m at 0.5 m) generated in 13068 ms; ring 66 of 256 chunks drawn in 473 ms; far land 76 tiles in 1203 ms
+CW: the switch is ON - crash site + Watcher (WORLD-CW-1)
+WATCHBEAM: the switch is ON
+WATCHGAZE: the switch is ON
+CAMP land side: bearing 350 deg, dry and walkable 160 m out (of 160)
+MOVE bound for the one scene (no course)
+DIG2 option A: cell 0.5 m, fine 0.500 m (owns ground False), 0 ops done again in 1 ms
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+NIGHT-1 laid: camp (7.85, 17.57, -127.57), upwind (-0.17, 0.00, 0.98), lighthouse (73.63, 13.20, -151.51), snags 0, stand 0, deadfall trees 0
+CW-17 ammo case (thrown, south-west): the plan's place lies in 5.4 m of snow; laid 14 m aside
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW start: the clock 20:00, spawn (8.2, 17.5, -129.5), crash laid at yaw 15, 9 fires
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+CW ammo box: at a sleeper, (30.2, 228.8), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (295.6, 210.1), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-353.8, -247.9), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+SWARM-5 bodies walk at his walk 2.18 m/s x 0.92-1.08 = 2.00-2.35 m/s
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 9 cells; 13 cells under the wreck's steel get dark struts, no snow
+CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 23 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 3 cm, HULL_Nose 23 cm, HULL_Tail 3 cm; his way out passes 1.25 m from the fire; the fire lies 20 cm below his feet; his shelter 0.91 (best in the nose 0.96); most level spot among the well sheltered 23 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 5.9 m from his place (the model's fire point 7, 8.9 m from the hull fire; turned -30 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 stand: 6 thin dead trees (15 cm at the butt, 4.0 m) around a spot 115 m from the wake spot, 115 m from the nearest crash fire; ground rise over 10 m there 0.0 m; 93 places looked at
+CW-18 search: 8 places to search laid; 9 of the model's markers put away
+CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 9 cells; 13 cells under the wreck's steel get dark struts, no snow
+CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+WOODFIRE caught: stick 4 cm after 0.7 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+GUNPLAY start: pistol 14 rounds, launcher 1 in the tube, the axe, the rifle 45 + 6 magazines (315 rounds); ammo ON; 0 dummies (0 rushers); the pile at (0.00, 0.00, 0.00)
+CAMP lying tree: 15/6 cm x 4.0 m (18 kg, as 11 cm), 7.5 m from the fire at 90 deg off upwind
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+CAMP stones: 7 laid by home
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 191 deg; maze 14 boulders at 22 m; far light 200 m at 0 deg; box 70 m at 235 deg under 41 cm of snow
+CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 14 boulders round (4, -148), in frame 4, 0.69 s after the scene loaded
+CW rifle: the way in from where he wakes: 135 points, the first inside the hull is point 117; 1 lies tried; outside at the hull's mouth: True
+CW rifle: lying outside at the hull's mouth, in the light of a crash fire 5.4 m off, on a dark plate, a drop beam and its name over it, at (-18.6, 17.8, -153.6), 6.4 m from his hull place, 7.6 m from the hull fire; his hands are empty; 45 rounds in its magazine
+FROZEN-1 laid 35 dead in 12 places: near x1 at 40 m; fire ring x4 at 126 m; fire ring x3 at 166 m; fire ring x3 at 267 m; low route x6 at 137 m; low route x8 at 199 m; lee x1 at 258 m; lee x1 at 371 m; lee x1 at 419 m; lee x2 at 385 m; lee x3 at 439 m; lee x2 at 319 m
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 5, 1.02 s after the scene loaded
+CW seat: height 1000 m (x3.29), seat 344 m below the peak (wanted 965), 808 m out from it, 2225 m from the spawn; head top +656 m against the peak, 1184 m above the spawn; from the spawn it stands 24.2 deg tall
+CW Watcher: seed 1, peak (2448, 545, 1672) = 528 m above the spawn, 3033 m away; far land 157x155 cells of 64 m, 37108 tris, built in 4.8 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+BUILDWALK 20:01  BUILD, development False, 1920x1080, NVIDIA GeForce RTX 3060 Laptop GPU, quality PC, seed 1; up after 7 s; new body yes, gaze yes, beam yes; day start hour 0
+CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 275 allowed, 31 groups laid (73 rocks); refused: near the start 29, over 25 degrees 501, bare field 195, not seen by the Watcher 56, cover within 45 m 80, near water 68, something stands there 1 (last: snag 21 m); the rule took 4215 ms, all of it 4275 ms
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 410 m from the wake spot; 70 rocks stand
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+SWARM-SPIKE 159 ms frame 68 t 3.8: swarm rig 0.88 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +0, calls 0, refills 0, bites 0
+SWARM-SPIKE 281 ms frame 69 t 4.1: swarm rig 0.87 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +2, calls 0, refills 0, bites 0
+BUILDWALK 20:06  still 1_start: weather Clear, watcher Wandering
+SWARM-SPIKE 389 ms frame 153 t 5.7: swarm rig 0.06 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +3, calls 0, refills 0, bites 0
+SWARM-SPIKE 271 ms frame 340 t 9.1: swarm rig 0.06 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +2, calls 0, refills 0, bites 0
+CW charred stand settled 15 s after the scene loaded: 48 trees cleared, 18 stumps, 26 snags, 4 trunks, 48 parts under its root; 0 second lays taken away
+CRASHWATCH cover rocks settled 15 s after the lay: 70 rocks in 30 groups; the sum of their places (3299.52, -5658.81); places code -214361739348241997
+BUILDWALK 20:25  walked to the rifle: 34 m in 16 s, 0.5 m from it, stuck 0
+BUILDWALK 20:25  still 2_rifle_lies: weather Clear, watcher Wandering
+WOODFIRE took the rifle: 45 rounds in it, 1 magazine into the pack
+CW rifle: picked up 22 s after waking; 45 in the magazine, 1 magazines in the pack
+BUILDWALK 20:27  F: has the rifle True, the gun is on True, 45 rounds, body's rifle renderers drawn 7
+BUILDWALK 20:28  still 3_rifle_in_hand: weather Clear, watcher Wandering
+BUILDWALK 20:29  FORCED trigger 0.25 s: 42 rounds left
+SWARM-SPIKE 127 ms frame 1405 t 24.7: swarm rig 0.07 ms (flow slice 0.85), life 0.01 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+BUILDWALK 20:34  walked to his place in the hull: 8 m in 4 s, 0.2 m from it, stuck 0
+BUILDWALK 20:35  the hull fire 8.3 kW, 2 pieces
+BUILDWALK 20:35  still 4_hull_fire: weather Clear, watcher Wandering
+SWARM-SPIKE 156 ms frame 1696 t 29.8: swarm rig 0.07 ms (flow slice 0.82), life 0.02 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+BUILDWALK 20:42  walked to the wood pile: 9 m in 6 s, 1.1 m from it, stuck 0
+BUILDWALK 20:43  still 5_wood_pile: weather Clear, watcher Wandering
+HOLD took the stick (0.14 kg) by its end
+WOODFIRE took the stick
+SWARM-SPIKE 124 ms frame 2149 t 37.1: swarm rig 0.11 ms (flow slice 0.83), life 0.02 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+HOLD take of the branch: nothing near moved (7 pieces near)
+BUILDWALK 20:50  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+SWARM-SPIKE 127 ms frame 2491 t 42.1: swarm rig 0.07 ms (flow slice 0.83), life 0.02 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+BUILDWALK 20:54  walked to the hull fire: 6 m in 3 s, 0.1 m from it, stuck 0
+SWARM-SPIKE 289 ms frame 2713 t 45.7: swarm rig 0.11 ms (flow slice 0.82), life 0.03 ms, alive 0, gc0 +0, calls 0, refills 0, bites 0
+BUILDWALK 20:59  still 8_before_feeding: weather Clear, watcher Wandering
+HOLD tossed the stick (0.14 kg) at 1.9 m/s, onto the crosshair
+tossed the stick (0.14 kg) at 1.9 m/s, onto the crosshair
+WOODFIRE the stick on the fire
+CW feed: the stick laid across the hot wood, 1.4 cm between them, crosshair 27 cm from hot wood
+BUILDWALK 21:00  trip 1: a piece taken True, Q: set down True, the game says 'the stick on the fire', counts it on a fire True; the crosshair was 0.27 m from hot wood; the hull fire 7.7 kW
+WOODFIRE caught: stick 2 cm after 1.8 s
+BUILDWALK 21:08    7 s later: that piece burns True; the hull fire 7.5 kW; its words 'Will not last the night' (140 s left) before, 'Will not last the night' (180 s left) now, dawn in 493 s
+BUILDWALK 21:08  still 9_fed: weather Clear, watcher Wandering
+SWARM-SPIKE 444 ms frame 3625 t 57.8: swarm rig 0.07 ms (flow slice 0.82), life 0.02 ms, alive 0, gc0 +3, calls 0, refills 0, bites 0
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 21:29, 75 s after waking
+BUILDWALK 21:33  walked to where he woke, in the open: 43 m in 21 s, 0.8 m from it, stuck 0
+BUILDWALK 21:34  still 6_footprints: weather Clear, watcher Wandering
+WATCHGAZE Wandering -> Turning at 79.16 s, frame 5180 (wanted 0; it lands 1031 m from the called place)
+BUILDWALK 21:34  FORCED: the Watcher called to him by the game's own call: True
+WATCHGAZE the turn starts: 18.3 degrees to go at 15 a second; it lands at (1003.61, 182.66, 78.81), the slow search at (1003.83, 181.53, 76.64), called to (7.56, 17.64, -130.07)
+WATCHGAZE Turning -> Holding at 80.39 s, frame 5269 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Locked at 89.17 s, frame 5936 (wanted 60; it lands 0 m from the called place)
+BUILDWALK 21:46  the Watcher has locked on him
+BUILDWALK 21:50  its light is on him: True, state Locked
+BUILDWALK 21:50  still beam_on_him: weather Clear, watcher Locked
+BUILDWALK 21:51  the nearest wood lies 2.1 m from him; the light: strength 1.00, watcher Locked
+SWARM-SPIKE 207 ms frame 6277 t 92.7: swarm rig 0.16 ms (flow slice 0.82), life 0.03 ms, alive 3, gc0 +1, calls 0, refills 0, bites 0
+BUILDWALK 21:51  WOOD in the Watcher's light: 251 instances drawn; wood pixels 25664. The same twice: 147674 of 2073600, at most 170
+SWARM-SPIKE 291 ms frame 6397 t 92.7: swarm rig 0.12 ms (flow slice 0.82), life 0.03 ms, alive 3, gc0 +30, calls 0, refills 0, bites 0
+BUILDWALK 21:51  WOOD in the Watcher's light, only the sun or moon (1 on): layer 1: 1242 pixels darker with the wood's shadow, wood's mean brightness 77.7;
+BUILDWALK 21:51  WOOD in the Watcher's light, only the fire lamps (17 on): layer 1: 657 pixels darker with the wood's shadow, wood's mean brightness 93.5;
+BUILDWALK 21:51  WOOD in the Watcher's light, no lamp and no sun: wood's mean brightness 77.8
+BUILDWALK 21:51  WOOD in the Watcher's light: the HUD hidden meanwhile; pictures that never came to rest: 8
+SWARM-SPIKE 440 ms frame 8228 t 113.3: swarm rig 0.12 ms (flow slice 0.82), life 0.04 ms, alive 3, gc0 +3, calls 0, refills 0, bites 0
+BUILDWALK 22:37  walked to the wood pile: 44 m in 18 s, 1.2 m from it, stuck 0
+HOLD took the stick (0.08 kg) by its end
+WOODFIRE took the burning stick out
+SWARM-SPIKE 112 ms frame 9398 t 132.7: swarm rig 0.14 ms (flow slice 0.82), life 0.04 ms, alive 3, gc0 +1, calls 0, refills 0, bites 1
+HOLD take of the branch: nothing near moved (2 pieces near)
+BUILDWALK 22:44  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+SWARM-SPIKE 138 ms frame 9724 t 137.6: swarm rig 0.11 ms (flow slice 0.82), life 0.03 ms, alive 3, gc0 +1, calls 0, refills 0, bites 4
+WATCHGAZE Locked -> Lost at 139.50 s, frame 9845 (wanted 80; it lands 39 m from the called place)
+BUILDWALK 22:48  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+HOLD set the stick down: let go 3 cm up (onto the stick, as aimed), it settles
+set the stick down: let go 3 cm up (onto the stick, as aimed), it settles
+WOODFIRE the stick on the fire
+CW feed: the stick laid across the hot wood, 0.4 cm between them, crosshair 2 cm from hot wood
+WATCHGAZE Lost -> Searching at 144.53 s, frame 10252 (wanted 70; it lands 39 m from the called place)
+BUILDWALK 22:54  trip 2: a piece taken True, Q: set down True, the game says 'the stick on the fire', counts it on a fire True; the crosshair was 0.02 m from hot wood; the hull fire 4.9 kW
+BUILDWALK 23:01    6 s later: that piece burns True; the hull fire 4.7 kW; its words 'Will not last the night' (44 s left) before, 'Will not last the night' (92 s left) now, dawn in 399 s
+SWARM-SPIKE 444 ms frame 10796 t 151.7: swarm rig 0.12 ms (flow slice 0.81), life 0.07 ms, alive 3, gc0 +3, calls 0, refills 0, bites 13
+WATCHGAZE Searching -> Locked at 155.78 s, frame 11097 (wanted 65; it lands 53 m from the called place)
+BUILDWALK 23:06  the Watcher has locked on him
+BUILDWALK 23:25  walked to where he woke, in the open: 43 m in 20 s, 0.8 m from it, stuck 0
+SWARM-SPIKE 431 ms frame 13741 t 191.5: swarm rig 0.13 ms (flow slice 0.82), life 0.04 ms, alive 3, gc0 +3, calls 0, refills 0, bites 26
+CW-17 patrol: 3 still alive lose him and walk off at 00:00
+WATCHGAZE Locked -> Lost at 204.76 s, frame 14544 (wanted 84; it lands 29 m from the called place)
+BUILDWALK 00:10  walked to the wood pile: 44 m in 18 s, 1.2 m from it, stuck 0
+WOODFIRE the fire is down to embers: feed it
+HOLD took the stick (0.04 kg) by its end
+WOODFIRE took the burning stick out
+WATCHGAZE Lost -> Searching at 209.77 s, frame 14848 (wanted 74; it lands 29 m from the called place)
+SWARM-SPIKE 110 ms frame 14869 t 210.2: swarm rig 0.12 ms (flow slice 0.81), life 0.03 ms, alive 3, gc0 +1, calls 0, refills 0, bites 27
+HOLD take of the branch: nothing near moved (2 pieces near)
+WATCHGAZE Searching -> Locked at 212.79 s, frame 15058 (wanted 85; it lands 40 m from the called place)
+BUILDWALK 00:15  the Watcher has locked on him
+BUILDWALK 00:17  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+SWARM-SPIKE 114 ms frame 15203 t 214.8: swarm rig 0.14 ms (flow slice 0.81), life 0.03 ms, alive 3, gc0 +1, calls 0, refills 0, bites 27
+WATCHGAZE Locked -> Lost at 216.91 s, frame 15330 (wanted 87; it lands 40 m from the called place)
+BUILDWALK 00:21  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+HOLD tossed the stick (0.04 kg) at 2.1 m/s, 0.1 m short of the crosshair (as hard as the arms throw it)
+tossed the stick (0.04 kg) at 2.1 m/s, 0.1 m short of the crosshair (as hard as the arms throw it)
+WOODFIRE the stick on the fire
+CW feed: the stick laid across the hot wood, 0.0 cm between them, crosshair 26 cm from hot wood
+WOODFIRE the fire catches
+WATCHGAZE Lost -> Searching at 221.91 s, frame 15746 (wanted 77; it lands 40 m from the called place)
+BUILDWALK 00:27  trip 3: a piece taken True, Q: set down True, the game says 'the fire catches', counts it on a fire True; the crosshair was 0.27 m from hot wood; the hull fire 1.6 kW
+BUILDWALK 00:34    6 s later: that piece burns True; the hull fire 1.5 kW; its words '' (0 s left) before, 'Will not last the night' (0 s left) now, dawn in 322 s
+SWARM-SPIKE 438 ms frame 16288 t 229.0: swarm rig 0.14 ms (flow slice 0.81), life 0.03 ms, alive 3, gc0 +3, calls 0, refills 0, bites 27
+WATCHGAZE Searching -> Locked at 233.05 s, frame 16592 (wanted 72; it lands 54 m from the called place)
+BUILDWALK 00:39  the Watcher has locked on him
+WOODFIRE the fire is down to embers: feed it
+BUILDWALK 00:57  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+WATCHGAZE Locked -> Lost at 281.36 s, frame 19982 (wanted 91; it lands 28 m from the called place)
+BUILDWALK 01:42  walked to the wood pile: 44 m in 17 s, 1.2 m from it, stuck 0
+HOLD took the stick (0.04 kg) by its end
+WOODFIRE took the burning stick out
+WATCHGAZE Lost -> Searching at 286.36 s, frame 20312 (wanted 81; it lands 28 m from the called place)
+HOLD take of the branch: nothing near moved (2 pieces near)
+WATCHGAZE Searching -> Locked at 289.37 s, frame 20531 (wanted 92; it lands 39 m from the called place)
+BUILDWALK 01:47  the Watcher has locked on him
+BUILDWALK 01:49  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+WATCHGAZE Locked -> Lost at 293.71 s, frame 20838 (wanted 93; it lands 40 m from the called place)
+BUILDWALK 01:53  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+HOLD tossed the stick (0.04 kg) at 2.1 m/s, 0.1 m short of the crosshair (as hard as the arms throw it)
+tossed the stick (0.04 kg) at 2.1 m/s, 0.1 m short of the crosshair (as hard as the arms throw it)
+WOODFIRE the stick on the fire
+CW feed: the stick laid across the hot wood, 0.0 cm between them, crosshair 26 cm from hot wood
+WATCHGAZE Lost -> Searching at 298.71 s, frame 21294 (wanted 83; it lands 40 m from the called place)
+BUILDWALK 01:59  trip 4: a piece taken True, Q: set down True, the game says 'the stick on the fire', counts it on a fire True; the crosshair was 0.26 m from hot wood; the hull fire 0.7 kW
+BUILDWALK 02:06    6 s later: that piece burns True; the hull fire 0.6 kW; its words '' (0 s left) before, 'Will not last the night' (0 s left) now, dawn in 246 s
+WATCHGAZE Searching -> Locked at 309.78 s, frame 22231 (wanted 78; it lands 55 m from the called place)
+BUILDWALK 02:11  the Watcher has locked on him
+BUILDWALK 02:29  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+WATCHGAZE Locked -> Lost at 357.73 s, frame 25762 (wanted 97; it lands 27 m from the called place)
+BUILDWALK 03:14  walked to the wood pile: 44 m in 17 s, 1.2 m from it, stuck 0
+HOLD took the stick (0.04 kg) by its end
+WOODFIRE took the burning stick out
+WATCHGAZE Lost -> Searching at 362.74 s, frame 26111 (wanted 87; it lands 27 m from the called place)
+HOLD take of the branch: nothing near moved (2 pieces near)
+WATCHGAZE Searching -> Locked at 365.74 s, frame 26339 (wanted 98; it lands 39 m from the called place)
+BUILDWALK 03:18  the Watcher has locked on him
+BUILDWALK 03:21  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+WOODFIRE the fire is dead
+WATCHGAZE Locked -> Lost at 370.25 s, frame 26678 (wanted 100; it lands 40 m from the called place)
+CW wood: the stick at rest cold, 5.61 m from hot wood, 4.93 m from a crash fire's middle
+BUILDWALK 03:25  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+WOODFIRE nothing in the hands
+WATCHGAZE Lost -> Searching at 375.25 s, frame 27197 (wanted 90; it lands 40 m from the called place)
+BUILDWALK 03:31  trip 5: a piece taken True, Q: set down True, the game says 'nothing in the hands', counts it on a fire False; the crosshair was 8.58 m from hot wood; the hull fire 0.0 kW
+WOODFIRE the fire is dead
+WATCHGAZE Searching -> Returning at 420.22 s, frame 31867 (wanted 0; it lands 15 m from the called place)
+WATCHGAZE the turn starts: 20.2 degrees to go at 15 a second; it lands at (-3.50, 20.48, -139.75), the slow search at (-531.39, 176.35, 544.65), called to (-531.39, 176.35, 544.65)
+WATCHGAZE Returning -> Wandering at 421.57 s, frame 32010 (wanted 0; it lands 655 m from the called place)
+BUILDWALK 04:32    51 s later: that piece burns False; the hull fire 0.0 kW; its words '' (0 s left) before, '' (0 s left) now, dawn in 246 s
+BUILDWALK 04:55  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+BUILDWALK 05:39  walked to the wood pile: 44 m in 17 s, 1.2 m from it, stuck 0
+HOLD took the stick (0.14 kg) in the middle
+WOODFIRE took the stick
+HOLD take of the branch: nothing near moved (6 pieces near)
+BUILDWALK 05:46  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+BUILDWALK 05:50  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+HOLD tossed the stick (0.14 kg) at 2.4 m/s, onto the crosshair
+tossed the stick (0.14 kg) at 2.4 m/s, onto the crosshair
+WOODFIRE set the stick down
+BUILDWALK 05:56  trip 6: a piece taken True, Q: set down True, the game says 'set the stick down', counts it on a fire False; the crosshair was 44.62 m from hot wood; the hull fire 0.0 kW
+CW wood: the stick at rest cold, 9.00 m from hot wood, 0.44 m from a crash fire's middle
+WOODFIRE the fire is out: the stick will not catch, it needs a flame
+BUILDWALK 06:57    51 s later: that piece burns False; the hull fire 0.0 kW; its words '' (0 s left) before, '' (0 s left) now, dawn in 246 s
+WOODFIRE the fire is dead
+BUILDWALK 07:10  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+BUILDWALK 07:32  walked to the wood pile: 44 m in 17 s, 1.2 m from it, stuck 0
+HOLD took the stick (0.14 kg) by its end
+WOODFIRE took the stick
+HOLD take of the branch: nothing near moved (0 pieces near)
+BUILDWALK 07:35  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+BUILDWALK 07:37  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+HOLD tossed the stick (0.14 kg) at 1.9 m/s, onto the crosshair
+tossed the stick (0.14 kg) at 1.9 m/s, onto the crosshair
+WOODFIRE set the stick down
+BUILDWALK 07:40  trip 7: a piece taken True, Q: set down True, the game says 'set the stick down', counts it on a fire False; the crosshair was 340282300000000000000000000000000000000.00 m from hot wood; the hull fire 0.0 kW
+CW wood: the stick at rest cold, 9.00 m from hot wood, 0.43 m from a crash fire's middle
+WOODFIRE the fire is out: the stick will not catch, it needs a flame
+BUILDWALK 08:11    51 s later: that piece burns False; the hull fire 0.0 kW; its words '' (0 s left) before, '' (0 s left) now, dawn in 246 s
+BUILDWALK 08:22  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+BUILDWALK 08:35  still 7_end: weather Snowfall, watcher Wandering
+BUILDWALK 08:35  11.8 min played, 7 trips, locked 7 times; machines come 3
+PLAYLOG written: <user>/AppData/LocalLow/DefaultCompany/Grand Engine (graybox)\playlog/2026-12-25_23-40-20_Survival_Loop.csv
+ITEMS rig: 48 cells made, worker slowest cell 687.6 ms, point calls 372 (7.8 a cell made, most in one cell 55), main thread most in a frame 3.72 ms at frame 5: asking 0.01 ms (dropped 0), made 1 things in 3.63 ms, slowest step 3.63 ms (edge_rock), new cell holder 0.04 ms, GC in the frame no, busy frames 4353 (over 1 ms 5), slowest single step 3.63 ms (edge_rock), steps a GC ran in 0 (slowest 0.00 ms)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+CodeReloadManager destroyed

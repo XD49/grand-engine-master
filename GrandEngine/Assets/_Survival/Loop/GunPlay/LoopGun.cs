@@ -488,7 +488,7 @@ namespace GE.Survival.Loop.GunPlay
         {
             for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "axe") return i;
             if (!give) return -1;
-            inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", inv.settings.axeDurability));
+            inv.Inv.Add("axe", GE.Survival.Loop.LoopCraft.NewAxe());
             return AxeSlot(false);
         }
 
