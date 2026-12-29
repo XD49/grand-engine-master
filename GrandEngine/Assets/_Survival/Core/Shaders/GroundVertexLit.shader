@@ -97,13 +97,13 @@ Shader "GE/Survival/GroundVertexLit"
                     float2 w = float2(ValueNoise(p.xz * 2.3 + 5.1), ValueNoise(p.xz * 2.3 + 41.7)) - 0.5;                        // the place read wanders by up to 0.12 m
                     float s = SAMPLE_TEXTURE2D_LOD(_GE_SootNear, sampler_GE_SootNear, (p.xz + w * 0.24 + 0.125) * _GE_SootWin.w, 0).r * _GE_Soot.y;
                     float nz = ValueNoise(p.xz * 1.7 + 9.3) * 0.5 + ValueNoise(p.xz * 6.1 + 23.9) * 0.32 + ValueNoise(p.xz * 17.0 + 3.7) * 0.18;
-                    k = saturate(s + (nz - 0.5) * 1.1 * saturate(s * 4) * saturate(1.7 - s)) * (0.88 + 0.12 * nz);
+                    k = saturate(s + (nz - 0.5) * 1.1 * saturate(s * 4) * saturate(1.7 - s)) * (1 - _GE_SootFarWin.w * (1 - smoothstep(0.25, 0.75, ValueNoise(p.xz * 0.9 + 61.3) * 0.45 + ValueNoise(p.xz * 3.7 + 12.9) * 0.35 + ValueNoise(p.xz * 11.0 + 31.1) * 0.2))); // the middle too is flecked, never one flat black
                 }
                 if (nr < 1)
                 {
                     float2 uv = (p.xz - _GE_SootFarWin.xy) * _GE_SootFarWin.z; float f = 0;
                     if (all(uv > 0) && all(uv < 1)) f = SAMPLE_TEXTURE2D_LOD(_GE_SootFar, sampler_GE_SootFar, uv, 0).r;
-                    k = lerp(saturate(f + (ValueNoise(p.xz * 0.31 + 2.2) - 0.5) * 0.5 * saturate(f * 3) * saturate(1.4 - f)), k, nr);
+                    k = lerp(saturate(f + (ValueNoise(p.xz * 0.31 + 2.2) - 0.5) * 0.5 * saturate(f * 3) * saturate(1.4 - f)) * (1 - _GE_SootFarWin.w * 0.5), k, nr);
                 }
                 return k;
             }

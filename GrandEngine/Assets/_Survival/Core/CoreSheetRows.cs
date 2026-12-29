@@ -18,6 +18,8 @@ namespace GE.Survival.Core
             Where<SootSettings>(() => new[] { SnowSoot.S });
             H<SootSettings>("snow.soot_fade_calm_day", s => s.fadeCalmDay, (s, v) => s.fadeCalmDay = v);
             H<SootSettings>("snow.soot_fade_blizzard_day", s => s.fadeBlizzardDay, (s, v) => s.fadeBlizzardDay = v);
+            H<SootSettings>("snow.soot_darkest", s => s.dark, (s, v) => s.dark = v);
+            H<SootSettings>("snow.soot_uneven", s => s.uneven, (s, v) => s.uneven = v);
         }
     }
 }

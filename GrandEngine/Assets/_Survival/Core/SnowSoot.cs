@@ -11,7 +11,8 @@ namespace GE.Survival.Core
         [Tooltip("Soot covered by new snow in one game day of anything but a blizzard (1 = a full black mark gone). 0 = never fades")] public float fadeCalmDay = 0.33f;
         [Tooltip("The same in one game day of blizzard. 0 = never fades")] public float fadeBlizzardDay = 0.33f; // the Lead 12-30: the crash must still read after an ordinary week (a stand-in he tunes)
         [Tooltip("Snow this deep holds the soot: taking it away takes the soot with it, m")] public float deepM = 0.05f;
-        [Tooltip("How much of the snow's own white full soot hides, 0..1")] public float dark = 0.93f;
+        [Tooltip("The darkest tone: how much of the snow's own white the blackest soot hides, 0..1 (0.93 read as an ink blot)")] public float dark = 0.86f;
+        [Tooltip("How uneven full soot is: the palest flecks in the middle of a mark keep this much of the soot off, 0..1")] public float uneven = 0.45f;
         [Tooltip("Full soot's colour: a cold grey-black, never pure black")] public Color colour = new Color(0.115f, 0.12f, 0.132f);
         [Tooltip("The fine cells give way to the coarse far ones between these distances from the camera, m")] public Vector2 farM = new Vector2(60f, 100f);
     }
@@ -166,7 +167,7 @@ namespace GE.Survival.Core
             // a cell's value sits at its own place (its number times 0.25 m); the picture reads it at its texel's middle
             float half = (Slots / 2 - 1) * TileN * Cell, midX = m.Item1 * TileN * Cell, midZ = m.Item2 * TileN * Cell, u = 1f / (NearN * Cell);
             Shader.SetGlobalTexture(idNear, near); Shader.SetGlobalTexture(idFar, far); Shader.SetGlobalVector(idWin, new Vector4(midX, midZ, half, u)); // the near picture is trusted this far from its middle
-            Shader.SetGlobalVector(idFarWin, new Vector4((farMid.x - FarN / 2) * FarCell - Cell * 0.5f, (farMid.y - FarN / 2) * FarCell - Cell * 0.5f, 1f / (FarN * FarCell), 0f));
+            Shader.SetGlobalVector(idFarWin, new Vector4((farMid.x - FarN / 2) * FarCell - Cell * 0.5f, (farMid.y - FarN / 2) * FarCell - Cell * 0.5f, 1f / (FarN * FarCell), Mathf.Clamp01(S.uneven)));
             var c = S.colour.linear; Shader.SetGlobalVector(idCol, new Vector4(c.r, c.g, c.b, Mathf.Clamp01(S.dark))); Shader.SetGlobalVector(idOn, new Vector4(tiles.Count > 0 ? 1f : 0f, 255f / One, S.farM.x, Mathf.Max(S.farM.x + 1f, S.farM.y)));
         }
         static readonly byte[] clean = new byte[TileN * TileN];
