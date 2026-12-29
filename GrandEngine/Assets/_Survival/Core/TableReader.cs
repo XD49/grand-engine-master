@@ -24,6 +24,7 @@ namespace GE.Survival.Core
     {
         public string Name; public CellKind Kind; public float Lo = float.NegativeInfinity, Hi = float.PositiveInfinity; public int MaxLen = 200, MaxItems = 16;
         public bool MayBeEmpty; public string Default = ""; public bool WholeAmounts = true; // Pairs: Lo/Hi limit each amount
+        public bool EmptyIsUnset; // Optional: an empty cell is "not set" (TableRow.Has false), never a default and never 0
     }
 
     /// <summary>A table's columns and their limits (the code side); the rows are the file's</summary>
@@ -40,6 +41,9 @@ namespace GE.Survival.Core
         public TableSpec Number(string name, float lo, float hi, bool mayBeEmpty = false, float dflt = 0f) => Add(new TableColumn { Name = name, Kind = CellKind.Number, Lo = lo, Hi = hi, MayBeEmpty = mayBeEmpty, Default = dflt.ToString(CultureInfo.InvariantCulture) });
         public TableSpec Whole(string name, int lo, int hi, bool mayBeEmpty = false, int dflt = 0) => Add(new TableColumn { Name = name, Kind = CellKind.Whole, Lo = lo, Hi = hi, MayBeEmpty = mayBeEmpty, Default = dflt.ToString(CultureInfo.InvariantCulture) });
         public TableSpec List(string name, int maxItems = 16, bool mayBeEmpty = true, int maxLen = 60) => Add(new TableColumn { Name = name, Kind = CellKind.List, MaxItems = maxItems, MayBeEmpty = mayBeEmpty, MaxLen = maxLen });
+        /// <summary>A number that may be left empty, and empty means NOT SET (TableRow.Has(col) is false; Number(col) refuses), never 0:
+        /// a 0 harm share would mean "cannot be harmed" (REWORK-1, the materials principle 12-29)</summary>
+        public TableSpec Optional(string name, float lo, float hi, bool whole = false) => Add(new TableColumn { Name = name, Kind = whole ? CellKind.Whole : CellKind.Number, Lo = lo, Hi = hi, MayBeEmpty = true, EmptyIsUnset = true });
         /// <summary>id:amount pairs split by ; (a recipe's parts: stick:4;cloth:1). The ids are not checked against another table</summary>
         public TableSpec Pairs(string name, float lo, float hi, int maxItems = 16, bool mayBeEmpty = true, bool whole = true) => Add(new TableColumn { Name = name, Kind = CellKind.Pairs, Lo = lo, Hi = hi, MaxItems = maxItems, MayBeEmpty = mayBeEmpty, WholeAmounts = whole });
     }
@@ -52,7 +56,10 @@ namespace GE.Survival.Core
         public IReadOnlyList<KeyValuePair<string, float>> Pairs(string col) => pairs.TryGetValue(col, out var v) ? v : throw new KeyNotFoundException($"TABLE row {Id}: no pairs column {col}");
         internal void SetText(string c, string v) => text[c] = v; internal void SetNum(string c, float v) => num[c] = v; internal void SetList(string c, string[] v) => list[c] = v;
         public string Text(string col) => text.TryGetValue(col, out var v) ? v : throw new KeyNotFoundException($"TABLE row {Id}: no text column {col}");
-        public float Number(string col) => num.TryGetValue(col, out var v) ? v : throw new KeyNotFoundException($"TABLE row {Id}: no number column {col}");
+        public float Number(string col) => num.TryGetValue(col, out var v) ? v : throw new KeyNotFoundException(unset.Contains(col) ? $"TABLE row {Id}: {col} is not set (ask Has first)" : $"TABLE row {Id}: no number column {col}");
+        /// <summary>Is this cell set: false only for an Optional column left empty</summary>
+        public bool Has(string col) => !unset.Contains(col) && (num.ContainsKey(col) || text.ContainsKey(col) || list.ContainsKey(col) || pairs.ContainsKey(col));
+        readonly HashSet<string> unset = new HashSet<string>(); internal void SetUnset(string c) => unset.Add(c);
         public int Whole(string col) => Mathf.RoundToInt(Number(col));
         public IReadOnlyList<string> List(string col) => list.TryGetValue(col, out var v) ? v : throw new KeyNotFoundException($"TABLE row {Id}: no list column {col}");
     }
@@ -164,6 +171,7 @@ namespace GE.Survival.Core
                 foreach (var c in spec.Columns)
                 {
                     string v = cells[at[c.Name]].Trim(), wc = $"{where}, column {c.Name}: ";
+                    if (v.Length == 0 && c.EmptyIsUnset) { row.SetUnset(c.Name); continue; }
                     if (v.Length == 0 && c.Kind != CellKind.List && c.Kind != CellKind.Pairs) { if (!c.MayBeEmpty) { Fault(wc, "empty"); ok = false; continue; } v = c.Default; }
                     switch (c.Kind)
                     {

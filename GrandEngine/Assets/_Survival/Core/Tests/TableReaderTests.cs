@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Threading;
@@ -90,6 +91,21 @@ namespace GE.Survival.Core.Tests
                 var t3 = TableReader.Load(Spec(), file, keep); Assert.That(t3.Rows, Is.Empty, "no good copy yet: an empty table"); Assert.That(t3.LastGood, Is.False);
             }
             finally { Directory.Delete(dir, true); }
+        }
+
+        // REWORK-1 (the materials principle 12-29): an empty Optional cell is NOT SET, never 0 (a 0 harm share = cannot be harmed)
+        [Test]
+        public void AnEmptyOptionalCellIsNotSetNeverZero()
+        {
+            var spec = new TableSpec("m").Optional("bullet", 0f, 10f).Optional("parts", 0f, 99f, whole: true).Number("density", 0f, 30000f);
+            var t = TableReader.Parse(spec, "id,bullet,parts,density\nwood,,,500\nrock,0,3,2600\n", "m.csv");
+            Assert.That(t.Refused, Is.False, string.Join("; ", t.Faults));
+            Assert.That(t["wood"].Has("bullet"), Is.False); Assert.That(t["wood"].Has("parts"), Is.False); Assert.That(t["wood"].Has("density"), Is.True);
+            Assert.Throws<KeyNotFoundException>(() => t["wood"].Number("bullet"), "reading a cell that is not set refuses, it does not give 0");
+            Assert.That(t["rock"].Has("bullet"), Is.True); Assert.That(t["rock"].Number("bullet"), Is.EqualTo(0f), "a written 0 is a 0");
+            Assert.That(t["rock"].Whole("parts"), Is.EqualTo(3));
+            var bad = TableReader.Parse(spec, "id,bullet,parts,density\nx,11,,1\ny,1,2.5,1\n", "m.csv");
+            Assert.That(bad.Refused, Is.True, "a set Optional cell is still checked (limits, whole)"); Assert.That(bad.Faults.Count, Is.EqualTo(2));
         }
 
         [Test]
