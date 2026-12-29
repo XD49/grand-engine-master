@@ -132,7 +132,7 @@
 ### A burning stick is a torch
 
 - **Its name in the file:** `fire.torch`
-- **What it does:** a burning stick in the hand burns from its far end toward the hand, about 4 minutes for a whole found stick. Over the last 20 cm before the hand the flame sinks, its pool of light draws in and gutters, and it crackles more often. Near the hand it warns once, then hurts a little each second until he lets go. Dropped it is ordinary burning wood with the weight it has left. Thrown at a fire it lies down across the pile. With it on, "the fire catches", "the fire is down to embers" and "the fire is dead" are only said for a fire within 3 m of him, or one within 8 m that he sees, never for a torch he put down.
+- **What it does:** a burning stick in the hand burns from its far end toward the hand, about 4 minutes for a whole found stick. Over the last 20 cm before the hand the flame sinks, its pool of light draws in and gutters, and it crackles more often. Near the hand it warns once, then hurts a little each second until he lets go. The small flame sign beside the thermometer is on while the torch burns well, in any wind, and goes out as the flame sinks. Dropped it is ordinary burning wood with the weight it has left. Thrown at a fire it lies down across the pile. With it on, "the fire catches", "the fire is down to embers" and "the fire is dead" are only said for a fire within 3 m of him, or one within 8 m that he sees, never for a torch he put down.
 - **Default: OFF.** Off means a held burning stick burns as today.
 - **To turn it on:** write `fire.torch,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.torch,0`

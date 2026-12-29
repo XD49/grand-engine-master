@@ -80,6 +80,14 @@ namespace GE.Survival.Hud.EditorTools
         }
         static string Parts(WoodPiece p) => string.Join(" ", p.S.Select(s => $"{s.S}:{s.Kg * 1000f:0}g")) + $", {p.Kg * 1000f:0} g, {p.S.Sum(s => s.Kw):0.00} kW";
         static float DrawnM(WoodPiece p) => LoopTorch.I.Torches.TryGetValue(p, out var t) ? t.Drawn * p.Len : -1f;
+        // the flame sign beside the ring, as drawn
+        static void HeatedSign(string when, bool want)
+        {
+            if (!H) H = Object.FindAnyObjectByType<GameHud>();
+            bool lit = H.Top.Signs(true).Any(s => s.name == HudSigns.Heated);
+            Say(lit == want, $"{when}: the flame sign is {(lit ? "on" : "off")}; the torch gives {LoopTorch.I.WarmShare:0.00} of a held flame's most, the fires on him {O.Snow.Now.HeatC:0.0} C, wind {O.Snow.ShownHereMs:0.0} m/s");
+        }
+
         static IEnumerator TorchStill(string name, bool day = false)
         {
             string to = System.Environment.GetEnvironmentVariable("GE_TORCH_OUT");
@@ -262,6 +270,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return Until(() => TorchRule.Left(p) < 0.55f || !TorchLit(p), 200);
             Say(TorchLit(p), $"half way at {Time.timeAsDouble - torchT0:0} s: drawn {DrawnM(p):0.00} m; {Parts(p)}");
             yield return TorchStill("half");
+            HeatedSign("half way", true);
             yield return SnowPool("half way");
             var redHalf = poolRed;
             yield return Until(() => T.Warnings > 0 || !TorchLit(p), 200);
@@ -275,6 +284,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(p.S.Sum(s => s.Kw) < 0.3f * kwOn, "the flame has sunk to under a third");
             Say(T.LampReachM > 0f && T.LampReachM < 0.6f * reachNew, $"its light reaches {T.LampReachM:0.0} m now, strength {T.LampK:0.00}, against {reachNew:0.0} m");
             yield return TorchStill("at_the_hand");
+            HeatedSign("at the hand", false);
             yield return SnowPool("at the hand");
             // the picture decides: the same rings on the snow, as the player sees them
             var rings = Enumerable.Range(0, poolAt.Length).Where(r => redHalf[r] >= 0f && poolRed[r] >= 0f).ToArray();
@@ -478,6 +488,7 @@ namespace GE.Survival.Hud.EditorTools
             }, 20);
             Log($"a found stick, fire.fat_sticks on: {fat * 1000f:0} g, x{fat / full:0.00}; blown out at {TorchRule.OutAtMs(W, p):0.0} m/s, the wind now {Wood.WindMs:0.0}; {Parts(p)}");
             yield return TorchStill("fat");
+            HeatedSign("a fat torch", true);
             yield return Until(() =>
             {
                 if (Wood.LastSay.StartsWith("the fire")) told = Wood.LastSay;

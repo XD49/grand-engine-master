@@ -185,6 +185,8 @@ namespace GE.Survival.Hud
                 // told is where it blows to; shown is where it comes from
                 if (eye) s.WindFromDeg = Mathf.DeltaAngle(eye.transform.eulerAngles.y, snow.WindDeg + 180f);
                 body.HeatC = snow.Now.HeatC;
+                // a good torch in the hand lights the sign in any wind; it goes out as the flame sinks near the hand
+                if (LoopTorch.I) body.HeatC = Mathf.Max(body.HeatC, top.heatedOnC * LoopTorch.I.WarmShare);
                 body.Blocked = snow.Now.Shelter;
                 if (one.Clock != null) s.Light = Mathf.Clamp01(one.Clock.Light);
             }

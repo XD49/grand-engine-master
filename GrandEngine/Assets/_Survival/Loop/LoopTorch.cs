@@ -65,6 +65,9 @@ namespace GE.Survival.Loop
     // the burn front as numbers, no scene in it (tested alone)
     public static class TorchRule
     {
+        // a flame at arm's length, the nearest the fire's own heat rule counts (0.5 m), against that rule's most for a held one
+        public static float WarmShare(WoodFireSettings s, float kw) => Mathf.Clamp01(s.feltCPerKw / 0.25f * kw / Mathf.Max(0.01f, s.handsFeltMaxC));
+
         // the part j places from the hand's end
         public static int Part(WoodPiece p, bool handAtA, int j) => handAtA ? j : p.S.Length - 1 - j;
 
@@ -286,6 +289,23 @@ namespace GE.Survival.Loop
             TorchHook.Look = null;
             HoldRig.HandPull = 0f;
             if (I == this) I = null;
+        }
+
+        // What the torch in his hand warms him in still air, a share of the most a held flame can (WoodFireSettings.handsFeltMaxC), 0..1.
+        // The heat he feels cannot say it: a held flame stops at 5 C, the very line of the "heated" sign, so any wind put the sign out
+        public float WarmShare
+        {
+            get
+            {
+                if (!rig || rig.W == null) return 0f;
+                float kw = 0f;
+                foreach (var t in Torches)
+                {
+                    if (!t.Key.Held || !t.Value.Alight) continue;
+                    foreach (var s in t.Key.S) if (s.S == SegState.Burning) kw += s.Kw;
+                }
+                return TorchRule.WarmShare(rig.W.Set, kw);
+            }
         }
 
         bool Ready(WoodFire w)

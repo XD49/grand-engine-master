@@ -21,6 +21,15 @@ namespace GE.Survival.Loop.Tests
         }
 
         [Test]
+        public void AGoodTorchWarmsFullyAndASinkingOneDoesNot()
+        {
+            var s = new WoodFireSettings();
+            Assert.AreEqual(1f, TorchRule.WarmShare(s, 1.2f));
+            Assert.Less(TorchRule.WarmShare(s, 0.24f), 0.6f);
+            Assert.AreEqual(0f, TorchRule.WarmShare(s, 0f));
+        }
+
+        [Test]
         public void WhatIsWrittenIsReadBack()
         {
             var p = Stick(new WoodFire(new WoodFireSettings()));
