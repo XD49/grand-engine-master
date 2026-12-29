@@ -225,3 +225,4 @@
 - [Camera stays on the right shoulder](camera-stays-on-right-shoulder.md) — 29 Dec: cam.tight smoothness liked; never slide sideways, only in and out
 - [Berm is ground, one fire shadow](berm-is-ground-shadows-one-fire.md) — 29 Dec DECIDED: berm in the height surface, no berm mesh; only real fires cast; top 2 brightest in the area always, never more
 - [Feel is the director's to judge](feel-is-the-directors-to-judge.md) — 29 Dec: old feel locks are not limits on proposals; easy night is okay now; Lead says the effect, he judges
+- [One heat rule, all materials](one-heat-rule-all-materials.md) — 29 Dec APPROVED: shared heat rule, behaviour per material row; wood + rocks first (wood proven unchanged), oil next
