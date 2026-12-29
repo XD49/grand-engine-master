@@ -1,0 +1,145 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using GE.Survival.Core;
+using GE.Survival.Loop;
+using GE.Survival.Loop.Grid;
+using GE.Survival.Rig;
+using GE.Survival.Snow;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.CrashWatch.EditorTools
+{
+    // HEADLAMP-1 (Coder 5): the head light at night, by the game's own keys. -cw31 -cw38 -cwHeadLamp -cwSeed 1, with gear.head_lamp,1 in the -mySwitches file.
+    // With the row at 0 (or no row) it only checks that nothing of the lamp exists and that U makes none.
+    // FORCED and said in the lines: the night, calm weather, his warmth, no machines, two walls stood up by the probe, the climbing gear, a sledge with its rope in his hand, the rifle taken by the game's own call.
+    public static partial class CwProbe
+    {
+        static bool CwHeadLamp => Arg("-cwHeadLamp");
+        const string LampDir = "../reports/anim/headlamp-1/";
+        static void LampStill(string name)
+        {
+            Directory.CreateDirectory(LampDir); var cam = Cam(); const int Wd = 1280, Ht = 720; var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            var px = tex.GetPixels32(); long sum = 0; int white = 0; foreach (var c in px) { int l = (c.r * 2 + c.g * 5 + c.b) / 8; sum += l; if (l > 245) white++; }
+            string file = Path.GetFullPath(LampDir + $"seed{T.Seed}_{name}.png"); File.WriteAllBytes(file, tex.EncodeToPNG()); Object.DestroyImmediate(tex); Say($"  still {file}: mean light {sum / (float)px.Length:0.0} of 255, burnt white {white * 100f / px.Length:0.00} %");
+        }
+        static float LampRenderMs(int n)
+        {
+            var cam = Cam(); var rt = RenderTexture.GetTemporary(1920, 1080, 24); var one = new Texture2D(1, 1, TextureFormat.RGB24, false); var old = cam.targetTexture; cam.targetTexture = rt; var w = new System.Diagnostics.Stopwatch();
+            for (int i = 0; i < n + 5; i++) { if (i == 5) w.Start(); cam.Render(); RenderTexture.active = rt; one.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = null; } // the read waits for the picture to be done
+            w.Stop(); cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(one); return (float)w.Elapsed.TotalMilliseconds / n;
+        }
+        // what is watched while a movement plays: the lamp on the head, the beam's turn from frame to frame, the head's own
+        sealed class LampWatch
+        {
+            public int N, Seen; public float OffMax, StepMax, StepSum, HeadStepMax, HeadStepSum, ApartSum, ApartMax; Vector3 home, beam, headW; bool any;
+            public void Tick(HeadLamp l, bool doing)
+            {
+                if (!l || !l.Worn || !l.Head) return; var p = l.Head.InverseTransformPoint(l.Lens.position); if (!any) home = p; OffMax = Mathf.Max(OffMax, Vector3.Scale(p - home, l.Head.lossyScale).magnitude);
+                var b = l.Centre.transform.forward; var h = l.HeadWay;
+                if (any && l.On) { float s = Vector3.Angle(b, beam), q = Vector3.Angle(h, headW); StepMax = Mathf.Max(StepMax, s); StepSum += s; HeadStepMax = Mathf.Max(HeadStepMax, q); HeadStepSum += q; float a = Vector3.Angle(b, h); ApartSum += a; ApartMax = Mathf.Max(ApartMax, a); N++; }
+                beam = b; headW = h; any = true; if (doing) Seen++;
+            }
+            public string Tell() { float n = Mathf.Max(1, N); return $"{N} frames, {Seen} of them in the movement; the lamp left its place on the head by {OffMax * 100f:0.00} cm at most; the beam turned {StepSum / n:0.0} deg a frame, at most {StepMax:0.0} (the head itself {HeadStepSum / n:0.0}, at most {HeadStepMax:0.0}); beam and head {ApartSum / n:0} deg apart, at most {ApartMax:0}"; }
+        }
+        static Material lampWood, lampDark;
+        static void LampWall(Transform root, TightRoom rm, int i0, int i1, int j, int levels)
+        {
+            var has = new HashSet<Vector3Int>(); for (int i = i0; i <= i1; i++) for (int lv = 0; lv < levels; lv++) has.Add(new Vector3Int(i, lv, j));
+            foreach (var c in has) { var at = rm.Origin + rm.Rot * new Vector3(c.x, 0f, c.z); at.y = rm.BaseY + c.y * GridWall.LevelH; var w = GridWall.Make(root, at, rm.Yaw, lampWood, lampDark, (wl, st) => { }); var nb = new bool[4]; for (int d = 0; d < 4; d++) nb[d] = has.Contains(new Vector3Int(c.x + GridWall.D4[d].x, c.y, c.z + GridWall.D4[d].y)); w.Shape(nb, true); }
+        }
+        static IEnumerator HeadLampRun()
+        {
+            var r = CrashWatchRig.I; bool want = CrashWatchSheet.I && CrashWatchSheet.I.Mine.TryGetValue("gear.head_lamp", out var row) && row > 0.5f; HeadLamp L() => HeadLamp.I;
+            Say($"=== HEADLAMP-1, seed {T.Seed}, the switch's row {(want ? "on" : "off")} ===");
+            { float tw = Time.realtimeSinceStartup; while (CrashWatchRestart.KeysDead && Time.realtimeSinceStartup - tw < 180f) yield return null; }
+            CrashWatchPatrol.ProbeHold = true; O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 23f)); O.Clock.Paused = true; O.Snow.SetWeatherNow(WeatherKind.Calm); Time.captureFramerate = 30; In5.Begin();
+            IEnumerator Go(float s) { float until = Time.time + s; while (Time.time < until) { TightKeep(); In5.Tick(); yield return null; } }
+            IEnumerator Tap(Key k) { In5.Hold(k, true); yield return Go(0.1f); In5.Hold(k, false); yield return Go(0.1f); }
+            Light Old() { var g = GameObject.Find("Hand light (FAST-1)"); return g ? g.GetComponent<Light>() : null; }
+            yield return Go(2f);
+            if (!want)
+            {
+                yield return Tap(Key.U); int made = 0; foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (t.name.StartsWith("Head light")) made++;
+                Check22(!HeadLamp.SwitchOn && !L() && made == 0 && !Object.FindAnyObjectByType<HeadLamp>(), $"off: no head light exists after U was pressed ({made} things of it)"); In5.End(); yield break;
+            }
+            Check22(L() && L().Worn && !L().On, "on: he wears a head light from the start (the stand-in for crafting it), switched off"); if (!L()) { In5.End(); yield break; }
+            Say("  the strap, read from his head: " + L().Fitted);
+            var free = T.Player ? Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>() : null; var mix = Object.FindAnyObjectByType<GE.Survival.AnimMix.MixBody>(); var act = T.Player.GetComponent<GE.Survival.Move.MoveAct>(); var fc = T.Camera;
+
+            // ---- the place: open ground, a high wall and a low one ----
+            var rm = new TightRoom { Name = "the lamp's ground", File = "lamp", Nx = 9, Nz = 10 }; var hull = r.HullFireAt; if (!TightFind(rm, r.WakeAt, hull, new List<Vector3>())) { Check22(false, "a flat free place for the walls"); In5.End(); yield break; }
+            var sh = Shader.Find("Universal Render Pipeline/Lit"); lampWood = new Material(sh); lampWood.SetColor("_BaseColor", new Color(0.36f, 0.27f, 0.18f)); lampDark = new Material(sh); lampDark.SetColor("_BaseColor", new Color(0.15f, 0.11f, 0.07f));
+            var walls = new GameObject("HEADLAMP-1 walls (probe)").transform; LampWall(walls, rm, 0, 3, 9, 5); LampWall(walls, rm, 6, 8, 9, 1); Physics.SyncTransforms();
+            Say($"  FORCED: 23:00 and held there, calm, no machines; two walls stood up on open ground, {5 * GridWall.LevelH:0.0} m and {GridWall.LevelH:0.0} m high; the ground's spread there {rm.Spread * 100f:0} cm");
+            IEnumerator Stand(float x, float z, float pitch) { T.Player.Teleport(rm.At(x, z) + Vector3.up * 0.1f, rm.Yaw); fc.Yaw = rm.Yaw; fc.Pitch = pitch; fc.ResetClip(); yield return Go(1.5f); }
+
+            // ---- U ----
+            yield return Stand(4.5f, 0.5f, 8f); LampStill("0_dark_lamp_off"); int c0 = L().Clicks; yield return Tap(Key.U); Check22(L().On && L().Clicks == c0 + 1 && L().Centre.enabled && L().Pool.enabled, "U turns it on: both lights burn");
+            var old = Old(); Say($"  the old hand light after the same U: {(old ? (old.enabled ? "ALSO ON (it goes with LIGHT-OFF-1)" : "off") : "not in this world")}");
+            yield return Tap(Key.U); Check22(!L().On && !L().Centre.enabled && !L().Pool.enabled, "U turns it off: no light left"); bool oldOff = !Old() || !Old().enabled; Say($"  for the pictures and the rest: the old hand light is {(oldOff ? "off" : "ON")}");
+
+            // ---- the battery ----
+            float a0 = L().LeftS, t0 = Time.time; yield return Go(3f); Check22(L().LeftS == a0, $"off for {Time.time - t0:0.0} s: the battery stays at {L().LeftS:0.0} s"); L().Click(); a0 = L().LeftS; t0 = Time.time; yield return Go(3f);
+            Check22(Mathf.Abs((a0 - L().LeftS) - (Time.time - t0)) < 0.1f, $"on for {Time.time - t0:0.0} s: the battery gave {a0 - L().LeftS:0.0} s of its {HeadLamp.FullS:0} s; the night is {O.DaySettings.clock.nightMin:0} min, so full is {HeadLamp.FullS / (O.DaySettings.clock.nightMin * 60f):0.0} nights");
+            var sg = HeadLamp.Shining(); Check22(sg.On && sg.Kind == "light" && (sg.At - L().Lens.position).magnitude < 0.01f && Vector3.Angle(sg.Way, L().Centre.transform.forward) < 1f, $"the signal says: {sg.Kind}, on, at the lamp, its way, seen from {sg.FarM:0} m, {sg.WideDeg:0} deg wide");
+
+            // ---- the pictures and the light at his feet ----
+            LampStill("1_standing"); fc.Pitch = 45f; yield return Go(1f); LampStill("2_looking_down"); fc.Pitch = 8f;
+            { var p = L().Pool.transform; var to = T.Player.transform.position + T.Player.transform.forward * 0.4f - p.position; float off = Vector3.Angle(p.forward, to); Check22(off < L().Pool.spotAngle * 0.5f && to.magnitude < L().Pool.range, $"the ground 40 cm before his feet is in the wide pool: {off:0} deg off its middle of {L().Pool.spotAngle * 0.5f:0}"); }
+
+            // ---- the movements; U twice in each ----
+            IEnumerator Move(string name, float s, System.Func<bool> doing, string still, System.Action each = null)
+            {
+                var w = new LampWatch(); int c1 = L().Clicks; float t = Time.time; bool on0 = L().On, tapped = false, shot = still == null; int seenAt = 0; bool flipped = false;
+                while (Time.time - t < s)
+                {
+                    each?.Invoke(); TightKeep(); In5.Tick(); yield return null; if (!L()) break; bool d = doing(); w.Tick(L(), d);
+                    if (!shot && w.Seen >= 12) { shot = true; LampStill(still); }
+                    if (!tapped && shot && w.Seen >= 14) { tapped = true; seenAt = w.Seen; In5.Hold(Key.U, true); } else if (tapped && w.Seen == seenAt + 3) In5.Hold(Key.U, false); else if (tapped && w.Seen == seenAt + 6) { flipped = L().On != on0; In5.Hold(Key.U, true); } else if (tapped && w.Seen == seenAt + 9) In5.Hold(Key.U, false);
+                }
+                In5.Hold(Key.U, false); In5.Tick(); yield return null; if (L().On != on0) L().Click(); // the movement ended between the two presses
+                Say($"  {name}: {w.Tell()}"); Check22(w.Seen >= 12 && w.OffMax < 0.002f, $"{name}: it was played ({w.Seen} frames) and the lamp stays on his head"); Check22(tapped && flipped, $"{name}: U works in it ({L().Clicks - c1} presses taken)"); Check22(w.StepMax < 12f, $"{name}: the beam never jumps (at most {w.StepMax:0.0} deg in a frame of 1/30 s)");
+            }
+            float Speed() { var v = T.Player.GetComponent<CharacterController>().velocity; v.y = 0f; return v.magnitude; }
+            yield return Stand(4.5f, 0f, 8f); In5.Hold(Key.W, true); yield return Move("walk", 2.5f, () => Speed() > 0.5f, "3_walking"); In5.Hold(Key.W, false);
+            yield return Stand(4.5f, -1f, 8f); In5.Hold(Key.LeftShift, true); In5.Hold(Key.W, true); yield return Move("run", 2f, () => Speed() > 1.5f, null); In5.Hold(Key.W, false); In5.Hold(Key.LeftShift, false);
+            yield return Stand(4.5f, 0f, 8f); In5.Hold(Key.W, true); yield return Go(0.4f); In5.Hold(Key.LeftCtrl, true); yield return Go(0.1f); In5.Hold(Key.LeftCtrl, false); yield return Move("tumble (Left Ctrl)", 1.8f, () => act && act.Now != GE.Survival.Move.MoveAct.Act.None, null); In5.Hold(Key.W, false); yield return Go(1f);
+            // the low wall: Space
+            yield return Stand(7f, 7.6f, 8f); In5.Hold(Key.W, true); yield return Go(0.5f); In5.Hold(Key.Space, true); yield return Go(0.1f); In5.Hold(Key.Space, false); yield return Move("mantle (Space at the low wall)", 2.5f, () => (mix && mix.Climbing) || (act && act.Now == GE.Survival.Move.MoveAct.Act.Climb) || (free && free.OnWall), null); In5.Hold(Key.W, false);
+            // the high wall
+            if (free) { bool gear = free.Gear; free.Gear = true; yield return Stand(1.5f, 8.4f, -10f); In5.Hold(Key.W, true); yield return Move("climb (the high wall)", 5f, () => free.OnWall, "4_on_the_wall"); In5.Hold(Key.W, false); free.Gear = gear; } else Check22(false, "climb: no climber");
+            // hauling: the sledge's rope
+            {
+                var haul = Object.FindAnyObjectByType<LoopHaul>(); yield return Stand(4.5f, 1f, 8f);
+                if (!haul) Check22(false, "haul: the world has no hauling"); else { var s = haul.MakeSledge(rm.At(4.5f, -0.6f), rm.Yaw); s.Roped = true; Say("  FORCED: a sledge behind him, its rope put in his hand"); In5.Hold(Key.W, true); yield return Move("haul (the sledge's rope)", 3f, () => haul.Roped && Speed() > 0.2f, "5_hauling"); In5.Hold(Key.W, false); haul.ClearSledge(); }
+            }
+            // aiming
+            {
+                var pat = CrashWatchPatrol.I; T.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, 0f); yield return Go(0.6f); bool took = pat.TakeRifle(); yield return Go(0.6f); Say($"  FORCED: set down at the lying rifle, the game's own TakeRifle: {took}"); yield return Stand(4.5f, 0f, 3f);
+                GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return Go(0.8f); yield return Move("aim (the gate's aim switch)", 2f, () => mix && mix.AimLayerW > 0.5f, "6_aiming", () => fc.Yaw += 0.5f); GE.Survival.Loop.GunPlay.LoopGun.GateAim = false;
+            }
+
+            // ---- keep and put back ----
+            {
+                yield return Go(0.5f); if (!L().On) L().Click(); var k = L().Keep(); string f = Path.Combine(Application.temporaryCachePath, "headlamp_probe.json"); File.WriteAllText(f, JsonUtility.ToJson(k)); L().Put(new HeadLamp.Kept { worn = true, on = false, leftS = 5f }); yield return Go(0.2f);
+                L().Put(JsonUtility.FromJson<HeadLamp.Kept>(File.ReadAllText(f))); Check22(L().Worn && L().On && Mathf.Abs(L().LeftS - k.leftS) < 0.01f, $"written to a file, changed, read back: {L().LeftS:0.0} s of light (was {k.leftS:0.0}), worn and on (by the lamp's own calls: this world has no save of his things)"); File.Delete(f);
+            }
+            // ---- the cost ----
+            {
+                yield return Stand(4.5f, 0f, 8f); var s = HeadLampSettings.Live; float shWas = s.shadow; var ms = new float[3]; for (int k = 0; k < 9; k++) { int m = k % 3; if (L().On != (m > 0)) L().Click(); s.shadow = m == 2 ? 1f : 0f; yield return Go(0.2f); ms[m] += LampRenderMs(40) / 3f; } s.shadow = shWas; if (!L().On) L().Click();
+                Say($"  COST, one 1920 x 1080 picture drawn and waited for, 120 of each: lamp off {ms[0]:0.00} ms, on without a shadow {ms[1]:0.00} ms, on with its shadow {ms[2]:0.00} ms (this PC, batch)");
+            }
+            // ---- the last tenth, and the end ----
+            {
+                L().Put(new HeadLamp.Kept { worn = true, on = true, leftS = HeadLamp.FullS * 0.5f }); int drops = 0; for (float t = Time.time; Time.time - t < 4f;) { yield return Go(0.03f); if (L().Pool.intensity < HeadLampSettings.Live.poolLight * 0.9f) drops++; } Check22(drops == 0, $"at half charge it burns steady ({drops} dim frames in 4 s)");
+                L().Put(new HeadLamp.Kept { worn = true, on = true, leftS = HeadLamp.FullS * 0.05f }); drops = 0; int all = 0; for (float t = Time.time; Time.time - t < 4f;) { yield return Go(0.03f); all++; if (L().Pool.intensity < HeadLampSettings.Live.poolLight * 0.9f) drops++; } Check22(drops > 0 && drops < all, $"in the last tenth it flickers ({drops} dim of {all} frames)");
+                int b0 = L().Broken; L().Put(new HeadLamp.Kept { worn = true, on = true, leftS = 1f }); yield return Go(1.5f); Check22(L().Broken == b0 + 1 && !L().Worn && !L().On && !L().Centre.enabled && !L().Lens.gameObject.activeInHierarchy && !HeadLamp.Shining().On, "empty: it breaks, its light goes out and it is gone from his head");
+                yield return Tap(Key.U); Check22(!L().On && !L().Centre.enabled, "U does nothing after that"); L().Wear(HeadLamp.FullS); yield return Tap(Key.U); Check22(L().Worn && L().On && L().LeftS > HeadLamp.FullS - 1f, "a new one works at once, full");
+            }
+            Object.Destroy(walls.gameObject); In5.End(); Time.captureFramerate = 0; CrashWatchPatrol.ProbeHold = false; O.Clock.Paused = false;
+        }
+    }
+}

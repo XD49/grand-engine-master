@@ -92,6 +92,7 @@ namespace GE.Survival.Rig
                 FreeCopy = Instantiate(Settings.freeClimb); FreeCopy.name = Settings.freeClimb.name + " (Play copy)";
                 Free.S = FreeCopy; Free.Climber = Climber; Free.Cam = Cam;
             }
+            HeadLamp.Begin(this); // HEADLAMP-1: only with gear.head_lamp on
         }
 
         void Update()

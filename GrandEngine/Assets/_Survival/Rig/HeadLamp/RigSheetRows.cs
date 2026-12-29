@@ -1,0 +1,44 @@
+using GE.Survival.Core;
+using static GE.Survival.Core.SheetRows;
+
+[assembly: GE.Survival.Core.SheetRowsFrom(typeof(GE.Survival.Rig.RigSheetRows))]
+
+namespace GE.Survival.Rig
+{
+    // This area's rows of the balance sheet (numbers.csv) and its my-switches. HEADLAMP-1: all stand-ins; the director tunes them.
+    static class RigSheetRows
+    {
+        static void Rows()
+        {
+            SwStatic("gear.head_lamp", () => HeadLamp.SwitchOn, v => HeadLamp.SwitchOn = v); // off: no head light is made
+            Where<HeadLampSettings>(() => new[] { HeadLampSettings.Live });
+            H<HeadLampSettings>("lamp.battery_min", s => s.batteryMin, (s, v) => s.batteryMin = v);
+            H<HeadLampSettings>("lamp.flicker_share", s => s.flickerShare, (s, v) => s.flickerShare = v);
+            H<HeadLampSettings>("lamp.flicker_hz", s => s.flickerHz, (s, v) => s.flickerHz = v);
+            H<HeadLampSettings>("lamp.flicker_low", s => s.flickerLow, (s, v) => s.flickerLow = v);
+            H<HeadLampSettings>("lamp.pool_m", s => s.poolM, (s, v) => s.poolM = v);
+            H<HeadLampSettings>("lamp.pool_deg", s => s.poolDeg, (s, v) => s.poolDeg = v);
+            H<HeadLampSettings>("lamp.pool_light", s => s.poolLight, (s, v) => s.poolLight = v);
+            H<HeadLampSettings>("lamp.pool_down_deg", s => s.poolDownDeg, (s, v) => s.poolDownDeg = v);
+            H<HeadLampSettings>("lamp.pool_ahead_m", s => s.poolAheadM, (s, v) => s.poolAheadM = v);
+            H<HeadLampSettings>("lamp.centre_m", s => s.centreM, (s, v) => s.centreM = v);
+            H<HeadLampSettings>("lamp.centre_deg", s => s.centreDeg, (s, v) => s.centreDeg = v);
+            H<HeadLampSettings>("lamp.centre_light", s => s.centreLight, (s, v) => s.centreLight = v);
+            H<HeadLampSettings>("lamp.near_light", s => s.nearLight, (s, v) => s.nearLight = v);
+            H<HeadLampSettings>("lamp.near_from_m", s => s.nearFromM, (s, v) => s.nearFromM = v);
+            H<HeadLampSettings>("lamp.shadow", s => s.shadow, (s, v) => s.shadow = v);
+            H<HeadLampSettings>("lamp.shadow_near_m", s => s.shadowNearM, (s, v) => s.shadowNearM = v);
+            H<HeadLampSettings>("lamp.view_share", s => s.viewShare, (s, v) => s.viewShare = v);
+            H<HeadLampSettings>("lamp.yaw_deg", s => s.yawDeg, (s, v) => s.yawDeg = v);
+            H<HeadLampSettings>("lamp.up_deg", s => s.upDeg, (s, v) => s.upDeg = v);
+            H<HeadLampSettings>("lamp.down_deg", s => s.downDeg, (s, v) => s.downDeg = v);
+            H<HeadLampSettings>("lamp.bob_s", s => s.bobS, (s, v) => s.bobS = v);
+            H<HeadLampSettings>("lamp.turn_s", s => s.turnS, (s, v) => s.turnS = v);
+            H<HeadLampSettings>("lamp.strap_up_m", s => s.strapUpM, (s, v) => s.strapUpM = v);
+            H<HeadLampSettings>("lamp.red", s => s.red, (s, v) => s.red = v);
+            H<HeadLampSettings>("lamp.green", s => s.green, (s, v) => s.green = v);
+            H<HeadLampSettings>("lamp.blue", s => s.blue, (s, v) => s.blue = v);
+            H<HeadLampSettings>("lamp.seen_from_m", s => s.seenFromM, (s, v) => s.seenFromM = v);
+        }
+    }
+}

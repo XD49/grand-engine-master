@@ -89,6 +89,14 @@
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
 
+### Head light
+
+- **Its name in the file:** `gear.head_lamp`
+- **What it does:** he wears a small lamp on a strap round his head. U turns it on and off. The battery runs down only while it is on, for three nights of light when full. In the last tenth it flickers, then it breaks and is gone. For now he has one from the start; crafting it comes later.
+- **Default: OFF.** Off means no head light is made. Every playground.
+- **To turn it on:** write `gear.head_lamp,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `gear.head_lamp,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
