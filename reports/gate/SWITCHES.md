@@ -132,7 +132,7 @@
 ### The Watcher: a blizzard and trees hide him
 
 - **Its name in the file:** `watch.poor_sight`
-- **What it does:** in a blizzard, or with three trees standing within 6 m of him, the Watcher sees him only poorly. It cannot lock on, and wanted falls. Fog alone never hides him. The numbers are the rows `watch.hide_trees_m`, `watch.hide_trees_n` and `watch.hide_snow_cm_h`.
+- **What it does:** in a blizzard, or with three trees standing within 6 m of him, the Watcher sees him only poorly. It cannot lock on, and wanted falls. Fog alone never hides him. The numbers are the rows `watch.hide_trees_m` and `watch.hide_trees_n`.
 - **Default: OFF.** Off is how it is today: weather and trees make no difference to the Watcher. It does something only where the Watcher's gaze itself is on (`WatchGazeSettings`, off today).
 - **To turn it on:** write `watch.poor_sight,1`
 - **To turn it off again:** delete the row, or write `watch.poor_sight,0`

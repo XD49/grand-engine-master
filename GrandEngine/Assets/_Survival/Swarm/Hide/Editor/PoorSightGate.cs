@@ -54,11 +54,14 @@ namespace GE.Survival.Swarm.Hide.EditorTools
             int thick = 0, best = 0; float near = 1e9f; var p0 = him.position; foreach (var a in at) { int n = 0; foreach (var b in at) if (Flat(a - b).magnitude <= PoorSight.S.treesM) n++; best = Mathf.Max(best, n); if (n >= PoorSight.S.treesN) { thick++; near = Mathf.Min(near, Flat(a - p0).magnitude); } }
             Say($"the world as it is: {at.Count} trees stand ({axes} the axe can fell, {at.Count - axes} of the land's); {thick} of them have {PoorSight.S.treesN} or more within {PoorSight.S.treesM:0} m, itself counted (the most is {best}){(thick > 0 ? $"; the nearest is {near:0} m from him" : "")}");
 
+            float three = 1e9f; foreach (var a in at) { var ds = new List<float>(); foreach (var b in at) ds.Add(Flat(a - b).magnitude); ds.Sort(); if (ds.Count > 2) three = Mathf.Min(three, ds[2]); }
+            Say($"read-out: the closest three trees anywhere here stand within {three:0.0} m of one of them");
+
             // an open place: no tree near, the eye sees his head and his hips
             var gr = one.Valley.Ground; Vector3 open = p0; bool got = false;
-            for (int r = 2; r < 9 && !got; r++) for (int a = 0; a < 12 && !got; a++)
+            for (int r = 2; r < 30 && !got; r++) for (int a = 0; a < 12 && !got; a++)
             {
-                var q = p0 + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * r * 10f; if (!gr.Contains(q.x, q.z)) continue; q.y = gr.SurfaceHeight(q.x, q.z);
+                var q = p0 + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * r * 10f; if (!gr.Contains(q.x, q.z) || GE.Survival.CrashWatch.CrashWatchRig.I && GE.Survival.CrashWatch.CrashWatchRig.I.ZoneDist(q) <= GE.Survival.CrashWatch.CrashWatchRig.I.S.noTreeM + 8f) continue; /* the crash clears every tree near it */ q.y = gr.SurfaceHeight(q.x, q.z);
                 if (Physics.CheckCapsule(q + Vector3.up * 0.6f, q + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore) || !g.SightFree(q)) continue; bool clear = true; foreach (var t in at) if (Flat(t - q).magnitude < 15f) clear = false; if (clear) { open = q; got = true; }
             }
             Check(got, "an open place in the eye's sight, no tree within 15 m"); if (!got) yield break;
@@ -79,7 +82,7 @@ namespace GE.Survival.Swarm.Hide.EditorTools
             WoodAxe.Standing Plant(Vector3 off) { var q = him.position + off; q.y = gr.SurfaceHeight(q.x, q.z) - 0.05f; var t = axe.PlantAt(q, 28f, 10f, 7f, "gate tree"); made.Add(t); return t; }
             Plant(side * 4f); Plant(side * -4f); yield return Wait(0.6f); Check(!Poor(), "FORCED: two trees planted 4 m beside him: in plain sight");
             var third = Plant(Vector3.Cross(side, Vector3.up) * 4f); if (Vector3.Dot(Flat(third.At - him.position), Flat(g.Host.Eye - him.position)) > 0f) { axe.Trees.Remove(third); Object.Destroy(third.Go.gameObject); made.Remove(third); third = Plant(Vector3.Cross(Vector3.up, side) * 4f); }
-            yield return Wait(0.6f); Check(Poor(), "a third tree hides him"); yield return Hunt("among three trees", false);
+            yield return Wait(0.6f); int stand = made.FindAll(t => axe.Trees.Contains(t)).Count; Check(stand == 3, $"the {stand} planted trees stand"); Check(Poor(), "a third tree hides him"); yield return Hunt("among three trees", false);
             third.Falling = true; third.FallT = 0f; third.FallDir = side; float w = Time.time; while (axe.Trees.Contains(third) && Time.time - w < 20f) { Keep(); yield return null; } yield return Wait(0.6f);
             Check(!axe.Trees.Contains(third) && !Poor(), "one of the three felled: in plain sight again");
             Transform lone = null; foreach (Transform c in land.transform) foreach (Transform t in c) if (t.gameObject.activeSelf) lone = t; if (lone && PoorSight.I) Check(PoorSight.I.TreesRound(lone.position, 1f) == 1, "a tree of the land's, not the axe's, is counted once");

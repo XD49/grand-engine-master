@@ -19,7 +19,6 @@ namespace GE.Survival.Swarm.Hide
     {
         public float treesM = 6f;     // trees standing within this of him, m (stand-in)
         public int treesN = 3;        // this many of them hide him (stand-in)
-        public float snowCmH = 4f;    // snow falling at least this hard hides him, cm an hour: a blizzard is 8, a snowfall 3 (stand-in)
     }
 
     static class PoorSightRows
@@ -29,7 +28,6 @@ namespace GE.Survival.Swarm.Hide
             Where<PoorSightSettings>(() => new[] { PoorSight.S });
             H<PoorSightSettings>("watch.hide_trees_m", s => s.treesM, (s, v) => s.treesM = v);
             H<PoorSightSettings>("watch.hide_trees_n", s => s.treesN, (s, v) => s.treesN = R(v));
-            H<PoorSightSettings>("watch.hide_snow_cm_h", s => s.snowCmH, (s, v) => s.snowCmH = v);
             SwStatic("watch.poor_sight", () => PoorSight.On, v => PoorSight.On = v);
         }
     }
@@ -60,11 +58,13 @@ namespace GE.Survival.Swarm.Hide
         }
         public bool Look(Vector3 feet)
         {
-            float cmH = SnowCmH(); if (S.snowCmH > 0f && cmH >= S.snowCmH) { Why = $"snow falls at {cmH:0.0} cm an hour"; return true; }
+            if (Blizzard()) { Why = "a blizzard"; return true; }
             int n = S.treesN > 0 ? TreesRound(feet, S.treesM) : 0; if (S.treesN > 0 && n >= S.treesN) { Why = $"{n} trees within {S.treesM:0.#} m"; return true; }
             Why = ""; return false;
         }
-        public float SnowCmH() { if (!one) one = FindAnyObjectByType<OneRig>(); return one && one.Snow && one.Snow.Weather != null ? one.Snow.Weather.FallCmPerHour : 0f; }
+        // the weather's kind, as the cold and the day's look ask it. Not the snow that falls: an area may set that itself (WeatherState.FallSet),
+        // and the crash world has it at 0 in a blizzard too
+        public bool Blizzard() { if (!one) one = FindAnyObjectByType<OneRig>(); return one && one.Snow && one.Snow.Weather != null && one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Blizzard; }
         // the trees that STAND there now: the axe's (a felled one leaves its list) and the land's as drawn (one that became the axe's is hidden).
         // Not the land's own call (TerrainTrees.StandingNear): that one is the seed's, and still counts a tree he has felled
         public int TreesRound(Vector3 p, float m)

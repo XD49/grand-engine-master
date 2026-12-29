@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.Swarm.Hide.Editor",
     "rootNamespace": "GE.Survival.Swarm.Hide.EditorTools",
-    "references": ["GE.Survival.Swarm.Hide", "GE.Survival.Core", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Terrain", "GE.Survival.FireScene", "GE.Survival.WatchGaze", "GE.Survival.Move"],
+    "references": ["GE.Survival.Swarm.Hide", "GE.Survival.Core", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Terrain", "GE.Survival.FireScene", "GE.Survival.WatchGaze", "GE.Survival.Move", "GE.Survival.CrashWatch"],
     "includePlatforms": ["Editor"],
     "autoReferenced": false
 }
