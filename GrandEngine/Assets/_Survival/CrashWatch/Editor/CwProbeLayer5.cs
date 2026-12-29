@@ -27,7 +27,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var was = CrashWatchRig.I; bool went = CrashWatchRestart.Go(why); double w0 = UnityEditor.EditorApplication.timeSinceStartup;
             while ((CrashWatchRig.I == was || CrashWatchRig.I == null || !CrashWatchRig.I.CrashLaid) && UnityEditor.EditorApplication.timeSinceStartup - w0 < 300) { keep(); yield return null; }
             yield return Up6(); { float t = Time.time; while (Time.time - t < 3f) yield return null; }
-            L5Say($"  restart ({why}): asked {went}; a new world {(CrashWatchRig.I != was && CrashWatchRig.I ? "came up" : "DID NOT come up")} after {UnityEditor.EditorApplication.timeSinceStartup - w0:0} s; the land is {GE.Survival.Terrain.LandKeep.LastSaid}, reused {GE.Survival.Terrain.LandKeep.Reused} time(s)");
+            L5Say($"  restart ({why}): asked {went}; a new world {(CrashWatchRig.I != was && CrashWatchRig.I ? "came up" : "DID NOT come up")} after {UnityEditor.EditorApplication.timeSinceStartup - w0:0} s; the land is {GE.Survival.Terrain.LandKeep.LastSaid}, reused {GE.Survival.Terrain.LandKeep.Reused} time(s)"); if (T.Gen.Valley?.Forest != null) { var fo = T.Gen.Valley.Forest; var rr = CrashWatchRig.I; int n = 0; foreach (var c in Object.FindObjectsByType<Transform>()) if (c.name.StartsWith("Felled trees")) n++; L5Say($"  the forest after it: burnt answer {(fo.Burnt != null ? "given" : "none")}, free answer {(fo.KeepFree != null ? "given" : "none")}, heaps of felled trees in the scene {n}, felled trunks {(rr && rr.Lay != null && rr.Lay.Lane != null ? rr.Lay.Lane.Laid : 0)}, trees within 100 m of his place {fo.Near(rr.SpawnAt.x, rr.SpawnAt.z, 100f).Count}"); }
         }
         static IEnumerator L5Keep(CrashWatchRig r, System.Action keep)
         {

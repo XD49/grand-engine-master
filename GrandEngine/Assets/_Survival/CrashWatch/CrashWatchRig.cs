@@ -134,6 +134,8 @@ namespace GE.Survival.CrashWatch
         }
         void OnDestroy() { if (benchRig == this) benchRig = null; TmSay("at the end of this life"); if (sootFloorRoot) Destroy(sootFloorRoot); if (plates.Count > 0 || floorChunks.Count > 0) WoodFireRig.FloorOver = null; /* HULL-SOLID-1: the plate floor goes with the rig */ ZoneWindBack(); if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
         OneRig one; NightScene ns; WoodFireRig fire;
+        // THE WOOD CONTRACT (the Lead 12-28): the crash lays, moves, lights and takes wood through this one call (Fire/WoodAsk.cs) and writes into no piece itself; the gate CwProbe.WoodWrites counts the places that do (0)
+        WoodAsks asks; WoodFireRig asksOf; WoodPiece Wood(in WoodAsk k) { if (asks == null || asksOf != fire) { var f = fire; asksOf = f; asks = new WoodAsks(() => f.W, f.PlaceAt, (p, settle) => f.Bodies?.Put(p, settle), f.PlacedAt, f.CaughtAfter); } return asks.Ask(k); }
         WoodFire laidW; int laidRestarts = -1; Vector3 pinAt; int pinSeed = int.MinValue;
 
         // ---- facts for the probe ----
@@ -220,7 +222,7 @@ namespace GE.Survival.CrashWatch
         }
 
         // ================= the start: 20:00, the wreck, the fires =================
-        Transform crashRoot; readonly List<WoodPiece> myWood = new List<WoodPiece>();
+        Transform crashRoot; readonly List<WoodPiece> myWood = new List<WoodPiece>(); public IReadOnlyList<WoodPiece> MyWood => myWood;
         public Transform CrashRoot => crashRoot;
         // for the probe's stills: a spot on a soot lane under open sky, and a spot on top of a drift bank, both near the hull fire
         public bool SootPoint(out Vector3 at)
@@ -505,6 +507,8 @@ namespace GE.Survival.CrashWatch
                 int n = Mathf.Clamp(Mathf.RoundToInt(S.firePiecesBase + S.firePiecesPerSize * size), 2, 10);
                 float cm = BuildSmallFire(at, outHour, n); FirePlan.Add($"{n} pieces of {cm:0.0} cm: flames planned to {Mathf.FloorToInt(outHour):00}:{Mathf.RoundToInt((outHour - Mathf.Floor(outHour)) * 60f):00}");
             }
+            // layer 7: the trees the hauler felled in the dead forest, laid once with the pieces; no wood in them
+            if (L0.Lane != null) { L0.Lane.Build(crashRoot, (x, z) => T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z) + T.Gen.BornSnowM, CharMat()); Physics.SyncTransforms(); }
             return true;
         } // the timing probe (the Lead 12-28): black-start time by step
         void LayCrashIn()
@@ -679,7 +683,7 @@ namespace GE.Survival.CrashWatch
             for (int i = 0; i < fireOut.Count && i < FireWood.Count; i++)
             {
                 float o = fireOut[i]; if (o < 12f) o += 24f; if (h < o + S.fireLateMin / 60f) continue; bool any = false;
-                foreach (var p in FireWood[i]) for (int k = 0; k < p.S.Length; k++) { var g = p.S[k]; if (g.S != SegState.Burning) continue; g.S = SegState.Ember; g.Kg = Mathf.Min(g.Kg, fire.W.Set.emberShare * g.Kg0); p.S[k] = g; any = true; } // down to its glowing share, so the fire's own rule keeps it an ember
+                foreach (var p in FireWood[i]) if (Wood(WoodAsk.Embers(p)) != null) any = true;
                 if (any) FiresHeld++;
             }
         }
@@ -816,11 +820,7 @@ namespace GE.Survival.CrashWatch
             }
             a.y += lift; b.y += lift;
         }
-        void LayStill(WoodPiece p, Vector3 a, Vector3 b)
-        {
-            bool hadP = fire.PlacedAt.TryGetValue(p.Id, out float t0), hadC = fire.CaughtAfter.TryGetValue(p.Id, out float c0); fire.PlaceAt(p, (a + b) * 0.5f, b - a, false); p.A = a; p.B = b; p.Layout();
-            if (hadP) fire.PlacedAt[p.Id] = t0; if (hadC) fire.CaughtAfter[p.Id] = c0; // it was not laid anew
-        }
+        void LayStill(WoodPiece p, Vector3 a, Vector3 b) => Wood(WoodAsk.Still(p, a, b)); // it was not laid anew
         // the hot part of any fire's wood nearest the crosshair, m from it (its point, or its line of sight); fills hotSegs
         Vector3? probeAim; public float HotNear(WoodPiece p, out Vector3 at)
         {
@@ -840,7 +840,7 @@ namespace GE.Survival.CrashWatch
         // CW-20 (Lead 12-23): the words "on the fire" are said only for wood the crash lays on the hot wood (the same test, S.feedOnM)
         bool LandsOnFire(WoodPiece p) => !S.feedLays || !CrashLaid || HotNear(p, out _) <= S.feedOnM;
         // probe only: a piece laid as his hand lays it with the crosshair on this point
-        public bool ProbeLay(WoodPiece p, Vector3 aim) { if (S.freeFedWood) { fire.PlaceAt(p, aim, p.B - p.A); freed[p] = (Time.time, p.Mid, p.Mid); catchWait[p] = Time.time; return true; } probeAim = aim; var sw = System.Diagnostics.Stopwatch.StartNew(); int tc = topCalls; bool ok = LayOnFire(p); sw.Stop(); Debug.Log($"CW feed: {sw.Elapsed.TotalMilliseconds:0.0} ms to work out the resting place of 1 fed piece(s) (the bot's lay): {topCalls - tc} reads of the drawn crash model's faces, {hotSegs.Count} hot parts near"); probeAim = null; catchWait[p] = Time.time; return ok; }
+        public bool ProbeLay(WoodPiece p, Vector3 aim) { if (S.freeFedWood) { Wood(WoodAsk.Again(p, aim, p.B - p.A)); freed[p] = (Time.time, p.Mid, p.Mid); catchWait[p] = Time.time; return true; } probeAim = aim; var sw = System.Diagnostics.Stopwatch.StartNew(); int tc = topCalls; bool ok = LayOnFire(p); sw.Stop(); Debug.Log($"CW feed: {sw.Elapsed.TotalMilliseconds:0.0} ms to work out the resting place of 1 fed piece(s) (the bot's lay): {topCalls - tc} reads of the drawn crash model's faces, {hotSegs.Count} hot parts near"); probeAim = null; catchWait[p] = Time.time; return ok; }
         // CW-20 (Lead 12-23, "every action answers"): cold wood he put by a crash fire that will not catch says so. The rule itself is the fire's:
         // fresh wood on a flame or an ember catches; a fire with no ember left is dead and needs a flame brought to it
         readonly Dictionary<WoodPiece, float> catchWait = new Dictionary<WoodPiece, float>(); readonly List<WoodPiece> catchDone = new List<WoodPiece>(); readonly Dictionary<WoodPiece, (Vector3 at, float t)> catchRest = new Dictionary<WoodPiece, (Vector3, float)>(); public string CatchSaid { get; private set; } = "";
@@ -969,7 +969,7 @@ namespace GE.Survival.CrashWatch
                     for (float r = 0.5f; r <= 5f + 0.01f && !found; r += 0.5f) for (int k = 0; k < 16 && !found; k++) { float an = k * Mathf.PI / 8f; var q = c + new Vector3(Mathf.Sin(an), 0f, Mathf.Cos(an)) * r; if (!Wide(q) || !SpotClear(null, q, G(q.x, q.z)) || Mathf.Abs(G(q.x, q.z) - G(c.x, c.z)) > 1.2f || (HullNightLaid && (Flat(q - HullFireAt).magnitude < 1.2f || Flat(q - HullBodyAt).magnitude < 1f))) continue; bool hot = false; foreach (var f in FirePoints) if (Flat(q - f).magnitude < 1.5f) hot = true; if (hot) continue; to = q; found = true; }
                     if (found)
                     {
-                        var d = Flat(to - c); d.y = G(to.x, to.z) - G(c.x, c.z); foreach (var p in w) { if (p == null || p.Held) continue; p.A += d; p.B += d; p.Layout(); fire.Bodies?.Put(p, true); }
+                        var d = Flat(to - c); d.y = G(to.x, to.z) - G(c.x, c.z); foreach (var p in w) { if (p == null || p.Held) continue; Wood(WoodAsk.Shift(p, d)); }
                         movedN++; o += $" [{name}: under a drawn face of {over} {high * 100f:0} cm over the ground, MOVED {Flat(to - c).magnitude:0.0} m to open sky at ({to.x:0.0}, {to.z:0.0})]"; if (w == PileWood) { to.y = G(to.x, to.z); PileAt = to; }
                         Read(out need, out high, out c); if (need <= 0.005f) continue;
                     }
@@ -980,7 +980,7 @@ namespace GE.Survival.CrashWatch
                 {
                     if (p == null || p.Held) continue; float r = WoodFireRig.VisR(p), y = -1e9f; bool drawnOnly = false;
                     foreach (var q in new[] { p.A, p.Mid, p.B }) { float sd = SeenY(q.x, q.z), top = ModelTop(q.x, q.z, q.y + 1.5f, true); if (top > sd + 0.08f) drawnOnly = true; y = Mathf.Max(y, Mathf.Max(sd, top)); }
-                    y += r + 0.01f + k2 * 2f * r * 0.5f; k2++; upMost = Mathf.Max(upMost, y - p.Mid.y); p.A.y = p.B.y = y; p.Layout(); if (drawnOnly) { Vector3 a0 = p.A, b0 = p.B; fire.Bodies?.Put(p, false); p.A = a0; p.B = b0; p.Layout(); fire.Bodies?.Put(p, false); /* the first Put reads a moving body's pose back into the piece */ } else fire.Bodies?.Put(p, true); heldAny |= drawnOnly;
+                    y += r + 0.01f + k2 * 2f * r * 0.5f; k2++; upMost = Mathf.Max(upMost, y - p.Mid.y); Wood(WoodAsk.Put(p, new Vector3(p.A.x, y, p.A.z), new Vector3(p.B.x, y, p.B.z), !drawnOnly, true)); heldAny |= drawnOnly;
                 }
                 lifted++; o += $" [{name}: laid again on the top over it, up to {upMost * 100f:0} cm higher{(heldAny ? ", HELD (nothing solid under that face)" : ", on solid")}]";
             }
@@ -1115,7 +1115,7 @@ namespace GE.Survival.CrashWatch
                 {
                     var q = pts[i]; if (T.Ground == null || !T.Ground.Contains(q.x, q.z)) continue; string kind = kinds[i % 4]; float len = 0.7f; foreach (var k in WoodFire.Kinds) if (k.kind == kind) len = k.len;
                     float ang = (i * 37 % 180) * Mathf.Deg2Rad; var dir = new Vector3(Mathf.Sin(ang), 0f, Mathf.Cos(ang)); q.y = LayY(q.x, q.z);
-                    var p = fire.W.Make(kind, 0.1f, q, q + dir * len); p.Alone = true; fire.W.Pieces.Add(p); fire.PlaceAt(p, q, dir);
+                    var p = Wood(WoodAsk.Lay(kind, 0f, len, q, dir, true));
                     var b = fire.Bodies != null ? fire.Bodies.Of(p) : null; if (b != null) { b.Lift(1f); b.Settle(); } batch.Add((p, q));
                 }
                 yield return new WaitForFixedUpdate(); yield return new WaitForFixedUpdate(); foreach (var (p, q) in batch) fell = Mathf.Max(fell, p.Mid.y - q.y);
@@ -1132,7 +1132,7 @@ namespace GE.Survival.CrashWatch
                         if (under <= 40) { float gy = G(wq.x, wq.z), sol = gy; foreach (var h in Physics.RaycastAll(new Vector3(wq.x, wq.y + 2f, wq.z), Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.attachedRigidbody && h.point.y > sol && h.point.y < wq.y + 0.5f) sol = h.point.y;
                           detail += $" [{pl}: {p.Kind} {p.Cm:0} cm at ({wq.x:0.0}, {wq.z:0.0}): {wn} {worst * 100f:0.0} cm over its top; its underside {(wq.y - r - sol) * 100f:0.0} cm over the solid under it, the face {(worst + 2f * r + wq.y - r - sol) * 100f:0.0} cm over that solid, the ground {(sol - gy) * 100f:0} cm under that solid]"; }
                     }
-                    fire.W.Pieces.Remove(p);
+                    Wood(WoodAsk.Take(p));
                 }
                 yield return null;
             }
@@ -1143,11 +1143,11 @@ namespace GE.Survival.CrashWatch
               if (gd == null || !found) Debug.Log("CW dig drop: no open spot or no ground data, not run");
               else
               {
-                var made = new List<WoodPiece>(); int ki = 0; foreach (string kind in new[] { "stick", "log", "stick", "twig", "stick", "branch", "stick", "log", "stick", "twig" }) { float len = 0.7f; foreach (var k in WoodFire.Kinds) if (k.kind == kind) len = k.len; var q = at + Vector3.right * ((ki % 5) * 0.5f - 1f) + Vector3.forward * ((ki / 5) * 1.0f - 0.5f); ki++; q.y = G(q.x, q.z); var p = fire.W.Make(kind, 0.1f, q, q + Vector3.forward * len); p.Alone = true; fire.W.Pieces.Add(p); fire.PlaceAt(p, q, Vector3.forward); var b = fire.Bodies != null ? fire.Bodies.Of(p) : null; if (b != null) { b.Lift(0.2f); b.Settle(); } made.Add(p); }
+                var made = new List<WoodPiece>(); int ki = 0; foreach (string kind in new[] { "stick", "log", "stick", "twig", "stick", "branch", "stick", "log", "stick", "twig" }) { float len = 0.7f; foreach (var k in WoodFire.Kinds) if (k.kind == kind) len = k.len; var q = at + Vector3.right * ((ki % 5) * 0.5f - 1f) + Vector3.forward * ((ki / 5) * 1.0f - 0.5f); ki++; q.y = G(q.x, q.z); var p = Wood(WoodAsk.Lay(kind, 0f, len, q, Vector3.forward, true)); var b = fire.Bodies != null ? fire.Bodies.Of(p) : null; if (b != null) { b.Lift(0.2f); b.Settle(); } made.Add(p); }
                 yield return new WaitForSeconds(8f); var y0 = new List<float>(); var fz = new List<bool>(); foreach (var p in made) { y0.Add(p.Mid.y); var b0 = fire.Bodies != null ? fire.Bodies.Of(p) : null; fz.Add(b0 != null && b0.Frozen); } float g0 = G(at.x, at.z); var gp = new List<float>(); foreach (var p in made) gp.Add(G(p.Mid.x, p.Mid.z)); var lowGap = new List<float>(); foreach (var p in made) { var b1 = fire.Bodies != null ? fire.Bodies.Of(p) : null; float lg = 9f; if (b1 != null) for (int k = 0; k < 7; k++) { var q7 = Vector3.Lerp(b1.A, b1.B, k / 6f); lg = Mathf.Min(lg, q7.y - b1.RadiusM - G(q7.x, q7.z)); } lowGap.Add(lg); } var overF = new List<float>(); var underF = new List<float>(); foreach (var p in made) { var b1 = fire.Bodies != null ? fire.Bodies.Of(p) : null; float of = -9f, uf = 9f; if (b1 != null) for (int k = 0; k < 7; k++) { var q7 = Vector3.Lerp(b1.A, b1.B, k / 6f); float ft = FloorTop(q7.x, q7.z); of = Mathf.Max(of, ft - G(q7.x, q7.z)); if (ft > -1e8f) uf = Mathf.Min(uf, q7.y - b1.RadiusM - ft); } overF.Add(of); underF.Add(uf); } var wl = new List<string>(); int held0 = 0; if (fire.Bodies != null) { fire.Bodies.Rest.WakeLog = wl; held0 = fire.Bodies.Rest.HeldBySnow; }
                 int ci = Mathf.RoundToInt((at.x - gd.Origin.x) / gd.Cell), cj = Mathf.RoundToInt((at.z - gd.Origin.y) / gd.Cell), span = Mathf.CeilToInt(2.5f / gd.Cell); float took = 0f; for (int j = cj - span; j <= cj + span; j++) for (int i = ci - span; i <= ci + span; i++) took += -gd.AddSnow(i, j, -0.25f);
                 yield return new WaitForSeconds(8f); string o = ""; for (int i = 0; i < made.Count; i++) o += $" {made[i].Kind} {(y0[i] - made[i].Mid.y) * 100f:0.0} cm ({(fz[i] ? "at rest" : "NOT yet at rest")} when dug; the snow under its middle went down {(gp[i] - G(made[i].Mid.x, made[i].Mid.z)) * 100f:0.0} cm; before the dig the lowest of the 7 points the rule keeps along it was {lowGap[i] * 100f:0.0} cm over the snow (the rule wakes it only if one was under 3 cm); {(overF[i] > -8f ? $"the wreck floor read lies up to {overF[i] * 100f:0.0} cm over the snow along it and its lowest point is {underF[i] * 100f:0.0} cm over that floor" : "no wreck floor read along it")}; its underside now {(made[i].Mid.y - WoodFireRig.VisR(made[i]) - G(made[i].Mid.x, made[i].Mid.z)) * 100f:0.0} cm over the snow)"; 
-                Debug.Log($"CW dig drop: at ({at.x:0.0}, {at.z:0.0}) the snow went down {(g0 - G(at.x, at.z)) * 100f:0.0} cm under ten pieces let go 8 s before; they dropped:{o}. Wakes the rest rule logged: {wl.Count} [{string.Join(" | ", wl)}]; held back as buried by snow: {(fire.Bodies != null ? fire.Bodies.Rest.HeldBySnow - held0 : -1)}; bury rule {(fire.Bodies != null && fire.Bodies.Rest.Bury ? "on" : "off")}"); if (fire.Bodies != null) fire.Bodies.Rest.WakeLog = null; foreach (var p in made) fire.W.Pieces.Remove(p);
+                Debug.Log($"CW dig drop: at ({at.x:0.0}, {at.z:0.0}) the snow went down {(g0 - G(at.x, at.z)) * 100f:0.0} cm under ten pieces let go 8 s before; they dropped:{o}. Wakes the rest rule logged: {wl.Count} [{string.Join(" | ", wl)}]; held back as buried by snow: {(fire.Bodies != null ? fire.Bodies.Rest.HeldBySnow - held0 : -1)}; bury rule {(fire.Bodies != null && fire.Bodies.Rest.Bury ? "on" : "off")}"); if (fire.Bodies != null) fire.Bodies.Rest.WakeLog = null; foreach (var p in made) Wood(WoodAsk.Take(p));
               } }
             StickDropUnder = under; StickDropDone = true;
             Debug.Log($"CW stick drop RESULT: {under} of {n} pieces rest with a drawn face over their top (more than 0.5 cm; {roofed} more lie on the solid in the open air under a roof or leaning part over 30 cm up, not counted); let go {fell:0.00} m up; {moved} came to rest over 1 m from where they were let go. By face:{J(byFace)} By place:{J(byPlace)} By kind:{J(byKind)} Pieces counted by place:{J(dropAt)}");
@@ -1258,8 +1258,8 @@ namespace GE.Survival.CrashWatch
         public float HullFireCm { get { if (!S.longFires || fire == null || fire.W == null) return S.wreckWoodCm; var W = fire.W.Set; float playS = S.hullFireFlameH / 12f * DayClock.NightS(one.DaySettings.clock), share = 1f - Mathf.Sqrt(Mathf.Clamp01(W.emberShare)); return Mathf.Clamp(Mathf.Pow(Mathf.Max(1f, playS * W.burnSpeed / Mathf.Max(0.1f, W.fuelLastsMul) / (share * Mathf.Max(1f, W.lifeS))), 1f / Mathf.Max(0.5f, W.lifePow)), S.wreckWoodCm, 11f); } }
         public WoodPiece WreckWood(bool lit, Vector3 at, Vector3 dir, bool settle = true)
         {
-            var p = fire.W.MakeOf("branch", lit ? HullFireCm : S.wreckWoodCm, S.wreckWoodLenM, 0.1f, at, at + Vector3.forward * S.wreckWoodLenM); p.Alone = true; fire.W.Pieces.Add(p); fire.PlaceAt(p, at, dir, settle); // carried one at a time (ArmfulSettings.CostOf)
-            if (lit) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Heat = 1f; g.Charred = true; g.S = SegState.Burning; p.S[i] = g; }
+            var p = Wood(WoodAsk.Lay("branch", lit ? HullFireCm : S.wreckWoodCm, S.wreckWoodLenM, at, dir, true, settle)); // carried one at a time (ArmfulSettings.CostOf)
+            if (lit) Wood(WoodAsk.Light(p));
             myWood.Add(p); return p;
         }
         // PLAY-FIX-2 (the director's second play, 12-27: "these light seem to be under the model of the crash site"): the fires were laid on the fine ground, and Art's DRAWN model (plates, drifts,
@@ -1349,7 +1349,7 @@ namespace GE.Survival.CrashWatch
             var a = at - dir * (p.Len * 0.5f); var b = at + dir * (p.Len * 0.5f); float r = WoodFireRig.VisR(p);
             float solid = Mathf.Max(SeenY(a.x, a.z), Mathf.Max(SeenY(b.x, b.z), SeenY(at.x, at.z))), lim = solid + 1f, seen = Mathf.Max(solid, Mathf.Max(ModelTop(a.x, a.z, lim, true), Mathf.Max(ModelTop(b.x, b.z, lim, true), ModelTop(at.x, at.z, lim, true)))), was = (p.A.y + p.B.y) * 0.5f - r - WoodBodies.DropM;
             float y = Mathf.Max(fire.RestY(a, b, r, p), seen + r) + WoodBodies.DropM;
-            bool drawnOnly = seen > solid + 0.02f; /* PLAY-FIX-2: a drawn face with nothing solid under the wood (a drift drawn over a gap): the piece is held where it is laid, or it would fall through */ if (y > p.A.y + 0.005f) { p.A.y = p.B.y = y; p.Layout(); fire.Bodies?.Put(p, !drawnOnly); }
+            bool drawnOnly = seen > solid + 0.02f; /* PLAY-FIX-2: a drawn face with nothing solid under the wood (a drift drawn over a gap): the piece is held where it is laid, or it would fall through */ if (y > p.A.y + 0.005f) Wood(WoodAsk.Put(p, new Vector3(p.A.x, y, p.A.z), new Vector3(p.B.x, y, p.B.z), !drawnOnly, false));
             HullFireNote += $"{(HullFireNote == "" ? "" : "; ")}piece {HullFireWood.Count + 1}: the surface he sees {seen:0.00} m (ground {G(at.x, at.z):0.00}, solid floor {solid:0.00}{(drawnOnly ? ", a DRAWN face over it: the piece is held, not dropped" : "")}), laid on the ground alone its underside was {(was - seen) * 100f:+0;-0} cm from it, laid now {((p.A.y + p.B.y) * 0.5f - r - seen) * 100f:+0;-0} cm";
             return p;
         }
@@ -1390,7 +1390,7 @@ namespace GE.Survival.CrashWatch
                 {
                     var c = Ring(S.hullLyingMinM, Mathf.Max(S.hullLyingMinM + 1f, S.hullLyingMaxM)); if (!Free(c, 2.5f, 1f, 1.2f, 1f)) continue;
                     string kind = i % 2 == 0 ? "stick" : "log"; float len = 0.7f; foreach (var k in WoodFire.Kinds) if (k.kind == kind) len = k.len;
-                    var dir = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f) * Vector3.forward; var p = fire.W.Make(kind, 0.1f, c, c + dir * len); p.Alone = true; fire.W.Pieces.Add(p); fire.PlaceAt(p, c, dir); myWood.Add(p);
+                    var dir = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f) * Vector3.forward; var p = Wood(WoodAsk.Lay(kind, 0f, len, c, dir, true)); myWood.Add(p);
                     lying.Add(c); laid++; break;
                 }
             float nearest = 1e9f; foreach (var t in hullTrees) nearest = Mathf.Min(nearest, Flat(t.At - home).magnitude);
@@ -1853,7 +1853,7 @@ namespace GE.Survival.CrashWatch
             for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++)
             {
                 if (FireWood[i].Count == 0) continue; var was = FirePoints[i]; var now = FireSpot(was, i < FireNames.Count ? FireNames[i] : "F?"); var d = Flat(now - was); if (d.sqrMagnitude < 1e-4f) continue;
-                d.y = G(now.x, now.z) - G(was.x, was.z); foreach (var pw in FireWood[i]) { if (pw == null || pw.Held) continue; pw.A += d; pw.B += d; pw.Layout(); fire.Bodies?.Put(pw, true); }
+                d.y = G(now.x, now.z) - G(was.x, was.z); foreach (var pw in FireWood[i]) { if (pw == null || pw.Held) continue; Wood(WoodAsk.Shift(pw, d)); }
                 now.y = G(now.x, now.z); FirePoints[i] = now;
             }
             SootPress(); topFor = null; if (HullNightLaid) { hearthSeen = false; HearthTick(); } // PLAY-FIX-3: the hull fire's wood is laid again now that the drawn model is whole
@@ -1876,8 +1876,8 @@ namespace GE.Survival.CrashWatch
         void WakeAtHull(Vector3 body, Vector3 fAt)
         {
             int taken = 0; int i1 = FireIndex(S.wakeFireName);
-            if (i1 >= 0 && i1 < FireWood.Count) { taken = FireWood[i1].Count; foreach (var p in FireWood[i1]) { fire.W.Pieces.Remove(p); myWood.Remove(p); } FireWood[i1].Clear(); if (i1 < FirePlan.Count) FirePlan[i1] = "none (NIGHT-FIX-1: he wakes at the hull; no fire burns at the old wake spot)"; }
-            int camp = 0; if (ns) foreach (var p in new[] { ns.Torch, ns.EmberBed }) if (p != null && fire.W.Pieces.Remove(p)) camp++; // the night scene's own dying fire at the old wake spot (an ember bed and a burning stick)
+            if (i1 >= 0 && i1 < FireWood.Count) { taken = FireWood[i1].Count; foreach (var p in FireWood[i1]) { Wood(WoodAsk.Take(p)); myWood.Remove(p); } FireWood[i1].Clear(); if (i1 < FirePlan.Count) FirePlan[i1] = "none (NIGHT-FIX-1: he wakes at the hull; no fire burns at the old wake spot)"; }
+            int camp = 0; if (ns) foreach (var p in new[] { ns.Torch, ns.EmberBed }) if (p != null && Wood(WoodAsk.Take(p)) != null) camp++; // the night scene's own dying fire at the old wake spot (an ember bed and a burning stick)
             // he faces his way out (the Lead 12-27: W walks him out, never at a wall): the point 1.5 m along his own way to the pile; no way found: the fire
             var d = Flat(fAt - body); string faces = "the hull fire (no way out was found)"; wakeWay = PileAt != Vector3.zero ? WayOnFoot(body, PileAt) : null;
             if (wakeWay != null && wakeWay.Count > 1) { foreach (var q in wakeWay) { var o = Flat(q - body); if (o.magnitude >= 1.5f) { faces = $"his way out to the pile ({Vector3.Angle(o, d):0} deg off the hull fire)"; d = o; break; } } }
@@ -1947,14 +1947,14 @@ namespace GE.Survival.CrashWatch
             HullBodyAt = body; HullFireAt = fAt; HullPart = part;
             { int i7 = FireIndex("F7"); if (i7 >= 0 && i7 < FireWood.Count) { float m = ProbeF7M; if (m > 0f && FireWood[i7].Count > 0)
               { var dir = Flat(FirePoints[i7] - fAt); dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward; var at7 = fAt + dir * m; at7.y = G(at7.x, at7.z); int n7 = FireWood[i7].Count - 2;
-                foreach (var p in FireWood[i7]) { fire.W.Pieces.Remove(p); myWood.Remove(p); } FireWood.RemoveAt(i7); FirePoints[i7] = at7; BuildSmallFire(at7, i7 < fireOut.Count ? fireOut[i7] : 24f, n7); var l7 = FireWood[FireWood.Count - 1]; FireWood.RemoveAt(FireWood.Count - 1); FireWood.Insert(i7, l7); Debug.Log($"CW probe: F7 laid {m:0} m from the hull fire"); }
+                foreach (var p in FireWood[i7]) { Wood(WoodAsk.Take(p)); myWood.Remove(p); } FireWood.RemoveAt(i7); FirePoints[i7] = at7; BuildSmallFire(at7, i7 < fireOut.Count ? fireOut[i7] : 24f, n7); var l7 = FireWood[FireWood.Count - 1]; FireWood.RemoveAt(FireWood.Count - 1); FireWood.Insert(i7, l7); Debug.Log($"CW probe: F7 laid {m:0} m from the hull fire"); }
               F7FromHullM = Flat(FirePoints[i7] - fAt).magnitude; } }
             // a site fire this near the hull fire is not laid: its place stays in the lists, with no wood
             float taken = 0;
             for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++)
             {
                 float d = Flat(FirePoints[i] - fAt).magnitude; if (d > S.noLogsWithinM) continue;
-                foreach (var p in FireWood[i]) { fire.W.Pieces.Remove(p); myWood.Remove(p); } FireWood[i].Clear(); taken++;
+                foreach (var p in FireWood[i]) { Wood(WoodAsk.Take(p)); myWood.Remove(p); } FireWood[i].Clear(); taken++;
                 if (i < FirePlan.Count) FirePlan[i] = $"none (the hull night: no site fire within {S.noLogsWithinM:0} m of the hull fire)";
             }
             // the pile's place goes by the model's own fire points, as before (the way out of the hull was searched toward them)
@@ -2047,6 +2047,7 @@ namespace GE.Survival.CrashWatch
             if (HullNightLaid) d = Mathf.Min(d, Flat(p - HullFireAt).magnitude); return d;
         }
         Transform charRoot; Material charMat; WoodAxe axe13; float treeT; readonly List<Vector3> charredAt = new List<Vector3>(); public int CharredTwice { get; private set; } bool charSaid;
+        public bool HullTree(WoodAxe.Standing t) => hullTrees.Contains(t); // one of the few trees the hull night plants for him to cut
         void TreeZoneTick()
         {
             if (!CrashLaid || S.noTreeM <= 0f || Time.time < treeT) return; treeT = Time.time + 0.25f;
@@ -2062,10 +2063,11 @@ namespace GE.Survival.CrashWatch
                 Charred(t);
             }
         }
+        Material CharMat() { if (!charMat) { charMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Charred wood (CW-13a stand-in)", color = new Color(0.045f, 0.04f, 0.038f) }; charMat.SetFloat("_Smoothness", 0.04f); } return charMat; }
         void Charred(WoodAxe.Standing t)
         {
             if (!charRoot) { charRoot = new GameObject("Charred stand (CW-13a, stand-in look)").transform; charRoot.SetParent(crashRoot ? crashRoot : transform, true); }
-            if (!charMat) { charMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Charred wood (CW-13a stand-in)", color = new Color(0.045f, 0.04f, 0.038f) }; charMat.SetFloat("_Smoothness", 0.04f); }
+            CharMat();
             Vector3 mid = SpawnAt; if (FirePoints.Count > 0) { mid = Vector3.zero; foreach (var f in FirePoints) mid += f; mid /= FirePoints.Count; }
             var away = Flat(t.At - mid); away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward;
             int hx = Mathf.RoundToInt(t.At.x * 7f) * 73856093 ^ Mathf.RoundToInt(t.At.z * 7f) * 19349663; float u = Mathf.Abs(hx % 1000) / 1000f, v = Mathf.Abs(hx / 1000 % 1000) / 1000f;
@@ -2094,7 +2096,7 @@ namespace GE.Survival.CrashWatch
             for (; looseSeen < sc.Pieces.Count; looseSeen++)
             {
                 var p = sc.Pieces[looseSeen]; if (p == null || p.Held || p.Carried || p.AnyHot) continue;
-                if (Flat((p.A + p.B) * 0.5f - HullFireAt).magnitude <= S.noLooseWoodM && fire.W.Pieces.Remove(p)) LooseTaken++;
+                if (Flat((p.A + p.B) * 0.5f - HullFireAt).magnitude <= S.noLooseWoodM && Wood(WoodAsk.Take(p)) != null) LooseTaken++;
             }
         }
         // a small fire: four pieces of one thickness, chosen by the wood fire's own burn rule so the flames die near the hour, on two sticks
@@ -2107,11 +2109,11 @@ namespace GE.Survival.CrashWatch
             var list = new List<WoodPiece>(); at.y = fire.RestY(at, at, 0f, null);
             void Put(string k, float thick, float len, float yaw, Vector3 off)
             {
-                var p = fire.W.MakeOf(k, thick, len, 0.1f, at, at + Vector3.forward * len); fire.W.Pieces.Add(p); fire.PlaceAt(p, at + off, Quaternion.Euler(0f, yaw, 0f) * Vector3.forward); list.Add(p);
+                list.Add(Wood(WoodAsk.Lay(k, thick, len, at + off, Quaternion.Euler(0f, yaw, 0f) * Vector3.forward, false)));
             }
             for (int k = 0; k < pieces; k++) Put(cm >= 8f ? "log" : "branch", cm, cm >= 8f ? 0.45f : 0.7f, k < 4 ? (k % 2 == 0 ? 0f : 90f) : 45f + 90f * (k % 2) + 22f * (k / 2 - 2), k < 4 ? new Vector3((k % 2 - 0.5f) * 0.12f, 0f, (k / 2 - 0.5f) * 0.12f) : Vector3.zero);
             Put(bed < 1.5f ? "twig" : "stick", bed, 0.7f, 45f, Vector3.zero); Put(bed < 1.5f ? "twig" : "stick", bed, 0.7f, 135f, Vector3.zero);
-            foreach (var p in list) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Heat = 1f; g.Charred = true; g.S = SegState.Burning; p.S[i] = g; }
+            foreach (var p in list) Wood(WoodAsk.Light(p));
             myWood.AddRange(list); FireWood.Add(list); return cm;
         }
         // size 2 = the big one (4 logs), 1 = a camp fire (2 logs), 0 = the small one (1 log); all alight (the wood fire gate's own way)
@@ -2121,12 +2123,12 @@ namespace GE.Survival.CrashWatch
             void Put(string k, float yaw, Vector3 off)
             {
                 float len = 0.5f; foreach (var x in WoodFire.Kinds) if (x.kind == k) len = x.len;
-                var p = fire.W.Make(k, 0.1f, at, at + Vector3.forward * len); fire.W.Pieces.Add(p); fire.PlaceAt(p, at + off, Quaternion.Euler(0f, yaw, 0f) * Vector3.forward); list.Add(p);
+                list.Add(Wood(WoodAsk.Lay(k, 0f, len, at + off, Quaternion.Euler(0f, yaw, 0f) * Vector3.forward, false)));
             }
             if (size >= 2) { for (int k = 0; k < 4; k++) Put("log", k % 2 == 0 ? 0f : 90f, new Vector3((k % 2 - 0.5f) * 0.2f, 0f, (k / 2 - 0.5f) * 0.2f)); for (int k = 0; k < 3; k++) Put("branch", 60f * k, Vector3.zero); for (int k = 0; k < 3; k++) Put("stick", 60f * k + 30f, Vector3.zero); }
             else if (size == 1) { Put("log", 0f, new Vector3(-0.09f, 0f, 0f)); Put("log", 0f, new Vector3(0.09f, 0f, 0f)); Put("branch", 90f, Vector3.zero); Put("stick", 45f, Vector3.zero); Put("stick", 135f, Vector3.zero); }
             else { Put("log", 0f, Vector3.zero); Put("stick", 45f, Vector3.zero); Put("stick", 135f, Vector3.zero); }
-            foreach (var p in list) for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; s.Heat = 1f; s.Charred = true; s.S = SegState.Burning; p.S[i] = s; }
+            foreach (var p in list) Wood(WoodAsk.Light(p));
             myWood.AddRange(list); FireWood.Add(list);
         }
 
@@ -2257,7 +2259,7 @@ namespace GE.Survival.CrashWatch
         public void Hide(bool watcher, bool crash)
         {
             hideWatcher = watcher; if (watcherRoot) watcherRoot.gameObject.SetActive(!watcher); if (beamGo && watcher) beamGo.SetActive(false); if (farLand) farLand.SetActive(!watcher); if (glow) glow.gameObject.SetActive(!watcher);
-            if (crash) { if (crashRoot) crashRoot.gameObject.SetActive(false); if (fire && fire.W != null) foreach (var p in myWood) fire.W.Pieces.Remove(p); myWood.Clear(); }
+            if (crash) { if (crashRoot) crashRoot.gameObject.SetActive(false); if (fire && fire.W != null) foreach (var p in myWood) Wood(WoodAsk.Take(p)); myWood.Clear(); }
         }
         public float ShowNow { get; private set; }   // the body's extra show share through the fog (0 = the fog's own rule)
         public static bool HideBeam, HideGlow, HideBody; // a probe: one part away for one drawn frame, to measure what it adds

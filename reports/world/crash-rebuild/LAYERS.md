@@ -1,4 +1,4 @@
-# Crash generation, layers 1 to 5
+# Crash generation, layers 1 to 7
 
 **Read first: `layer23_seeds1to12.png`.** It shows layers 2 and 3 together on twelve seeds, with the three crash TYPES the director asked for. The border colour is the type: red = slide, green = broken in the air, violet = tumbled. That sheet is 1 px = 0.8 m; each panel is centred on the middle of its crash. The three-seed sheets are redrawn to match (1 px = 0.625 m).
 
@@ -41,7 +41,6 @@ Weak points first.
 - Three stand-in numbers in the side-lying guards are mine, not Art's and not the director's: 4 m clear out from the open end, the bed may turn the land at most 6 degrees to meet Art's slope limits, the ground the wings go into is at most 15 degrees steep ("near flat" on Art's page).
 - A side-lying hull gets no bank ahead at all. The order said no bank at the open end; a rolled hull pushed nothing ahead of it, and the Mid's front runs along its whole length, open end included. Its short gouge and burnt ground stay.
 - "15 to 35 m apart" for tumbled is clear ground between two hulls' boxes. Their middles end 40 to 56 m apart.
-- The far fire and the middle ring still lie along the wake hull's line on every type. On broken and tumbled that is open ground, not by the other hulls. Their places are layer 7.
 - "Every hull door reachable on foot" is still only: 3 m clear round each walk-in hull, plus the dry walk above. Slope and step wait for layer 9.
 - Not proven: that the start fire stays sheltered when the wake hull lies on the other side of the wind. That needs a Play run.
 - The water test reads the land every 2 m. A stream under 2 m wide could slip through. The reading allows 1.5 m for that grid, so "water comes within" never reads under 11.5 m.
@@ -324,7 +323,7 @@ Stand-ins (CrashLayout.R): TornFromM 0.25, TornDeepM 0.6, TornBareDeg 16, TornDu
 ### The fallen hulls' own cuts (mended 29 Dec)
 
 - The fault: a fallen hull's own gouge was measured from the hull's middle. The hull hid the deepest half and the rest faded to about 15 cm, so little of it was torn earth (seed 9 Tail 15 %, seed 12 Mid 10 %).
-- The mend: the gouge keeps its full depth over 70 % of its length and runs out over the rest (OwnGougeFullShare 0.7, a stand-in; 0 = as before). Seed 9 Tail is now 71 % torn, seed 12 Mid 69 %.
+- The mend: the gouge keeps its full depth over 70 % of its length and runs out over the rest (a stand-in, in the numbers sheet as crash.own_gouge_full_share 0.7; 0 = as before; read once when the land is cut). Seed 9 Tail is now 71 % torn, seed 12 Mid 69 %.
 - No piece and no site moved on 12 seeds, on today's land or the 12 km land.
 - How much of the gouge lies clear of snow (under 4 cm at the game's 35 cm cover) is less: 6 to 63 % on today's land, 8 to 96 % on the 12 km land.
 - Least torn after the mend: seed 1 Mid (26 %; 32 % on the 12 km land). The Tails of seeds 1 and 6 have gouges wholly under the hull, so the mend gives them nothing.
@@ -382,15 +381,41 @@ Play, rebuild on: seeds 1, 5 and 7 lay 8 of 8 pieces, he wakes in the hull, 3 of
 
 Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cwCentre]`; `CwProbe.RunAndQuit -cwSeed N -cwL5 -cw12k`. Sheets stay on disk: `land12k/`, `land12k_centre/`, `layer5_12k/`.
 
-## Layer 7, terms agreed with Coder 4 for the dead forest (29 Dec; not built, waits for the Lead's go)
+## Layer 7: the fires, their wood, the lane through the dead forest (29 Dec, built behind the rebuild switch)
 
-- The forest (branch survival/land-12k-1, 3d52e6d96, switch deadForest OFF, not yet run in Unity) has two slots: T.Gen.Valley.Forest.Burnt(x, z) and KeepFree(x, z). Null when the switch is off.
-- Fill both INSIDE the stamp maker. TerrainOne makes the forest just before LandStamps.Fill and the snow after it; filled later, the snow is laid wrong.
-- Both must be pure: worker threads call them.
-- Burnt = true within 90 m of every fire and of the wake spot, plus the lane. Why: the live forest shelters (0.8) and holds more snow (x1.4), which must not reach first-night ground.
-- KeepFree = the hulls, the lane, the fires.
-- Check: a restart that keeps the land also keeps the forest object; the maker must still run, or the old functions must still hold.
-- Check: the cover rocks' late look (a trunk's collider within 8 m) and the sleepers' TreeTick (no trees given inside the forest).
+### The wood
+- The crash code writes no wood any more. All 24 places ask one call, `Fire/WoodAsk.cs`. A gate counts the places that still write themselves: 0.
+- Played site, rebuild OFF, old code beside new: 71 pieces when the crash is laid, 83 when the hull night is laid, the same places to the last bit (seeds 1, 2, 7).
+- After that the loose pieces roll. Two runs of the OLD code part from each other too. On seed 2 one fire's wood sometimes rolls down a slope (about 5 m of height instead of 2): 1 run in 6 with the old code, 1 in 6 with the new.
+
+### The fires
+- No fire burns on water or ice, or within 2 m of it (stand-in). A ring fire or the far fire that would, moves to the nearest dry and clear ground, up to 60 m (stand-in). If there is none the layout is refused.
+- The site search no longer refuses a place because a ring fire or the far fire is wet. Only the three fires at the wake hull still do that.
+- The far fire keeps its 127 m. On a curved slide it now lies on the curve.
+- Nothing was shortened, softened or taken away. The fires' hours are as they were.
+
+### The lane (`CrashWatch/CrashLane.cs`)
+- 18 m wide, along the hull's line, and along the own gouge of every hull that came down alone. All widths are stand-ins.
+- It gives the forest its two answers inside the stamp maker: burnt (91 m round his wake place and every fire, and 5 m past the lane) and kept free (the lane, the pieces, the fires, the pile, his ways).
+- The felled trees are the forest's own trees that stood there. They lie the way the hull slid, turned outward, with broken stumps. Charred, solid, no wood in them, no axe.
+- Off the forest switch there is no lane.
+- Agreed with Coder 4: the answers are read once (a kept land's old workers may still ask), and the forest's bald spot round the start goes when the crash gives its shape. In his branch at 6c208a16c.
+- One Play gate and stills: `CwProbe.RunAndQuit -cwLane -cwSeed N [-cw12k] [-cwNoForest]`. The far cut: `-cwFarCut`.
+
+### The far cut (seed 9, Tail, a clear day, 29 Dec)
+- The torn earth does pop in. At 200 and 160 m from it none is drawn, at 130 and 120 m all of it is.
+- From the low ground the haze hides the change: the eye cannot find the earth at 130 m either. It takes a long lens and stretched contrast.
+- From a slope above the haze the air is clear, and there he would most likely see it come. Not caught in a still.
+- Proposed, not built: a dark patch on the far ground under each hull's cut.
+- The stills: `s9_far_*`; the `_longlens` ones are a test view from 25 m over him, not his. The snowfall was held off for them.
+
+### Weak points
+- Far hulls stand on plain white ground until he is about 130 m from them (above).
+- The burnt ground's edge is a hard step: at the last burnt metre the snow goes from 1 to 1.4 times deep. Coder 4's `Alive()` would have to fade it.
+- The snow in the lane is white, not sooted.
+- The trunks and stumps are flat black tubes with no snow on them. Look pass.
+- On broken and tumbled crashes the ring fires still burn on open ground along the wake hull's line, not by the other hulls.
+- A ring fire or the far fire can lie across a river from him. No order speaks of it.
 
 ## Layer 8: the contents (director approved the tier 1 list 29 Dec; not built, waits for layers 6 and 7 to pass)
 
@@ -400,25 +425,12 @@ Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cw
 - Not this layer (the forest pass, Coder 4): frozen soldiers with extra cloth, lone old hulls with powder and glass, big rocks in the river.
 - Source: reports/shared-memory/biome-1-dead-forest-decisions.md on main.
 
-## Planned layer: the dead tree forest (noted, not built)
-
-Director, 28 Dec: the first and easiest biome is the dead tree forest; the wreck crashes into it; wood is easy there; the forest is added in a later pass.
-- The start land carries a dead tree forest before the crash.
-- The crash cuts a swath through it: felled, snapped and burnt trees along each gouge.
-- Plenty of wood within a short walk of the wake place.
-- Nothing in the layout code blocks trees standing inside the site. It only places pieces, fires and land stamps. The forest pass can ask the layout how far any point is from the crash's true shape and from each gouge, to clear, fell or burn trees there.
-- One thing to decide then: the evenness and room tests do not know trees, and should not need to.
-
 ## Planned biome feature: lone old hulls (noted, not built)
 
 Director, 28 Dec: by a low chance, a hull can be found standing about the forest. It is not linked to the crash site; it is a characteristic of this biome.
 - So a hull across water is never part of the crash. The dry-walk guard stays for every piece of the crash itself.
 - One number when it is built: the chance (or count per area) of a lone hull in the start biome.
 
-## Layers 7 and 8: rule noted, not built
+## Layer 8: rule noted, not built
 
-Fires, wood and loot that lie outside the outline (the middle ring, the far fire, any loot point beyond it) each need their own check in their own layer: never on water or ice; if the place is wet, move to the nearest dry ground. The outline's water margin does not cover them.
-
-Today the site search still refuses a place when any fire's first place is wet. That is stricter than this rule and goes when layer 7 is built.
-
-The middle ring now follows the bent line; the far fire still lies straight up from his place. Both are layer 7 and their places are not settled.
+Loot that lies outside the outline needs its own check in its own layer: never on water or ice; if the place is wet, move to the nearest dry ground.
