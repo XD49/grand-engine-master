@@ -18,6 +18,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static float SolidY(Vector3 p, Transform self) { float y = -99f; foreach (var h in Physics.RaycastAll(p + Vector3.up * 0.8f, Vector3.down, 2f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(self) && h.collider.name != "body keep-out" && !(h.collider is CharacterController) && h.point.y > y) y = h.point.y; return y; }
         static IEnumerator RunWakeTurn()
         {
+            { var ar = System.Environment.GetCommandLineArgs(); int ox = System.Array.IndexOf(ar, "-cwOut"); if (ox >= 0 && ox + 1 < ar.Length) { outDir = ar[ox + 1].TrimEnd('/') + "/"; System.IO.Directory.CreateDirectory(outDir); } }
             CrashWatchRestart.ProbeFocus = true; { double w0 = EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count < 1 && EditorApplication.timeSinceStartup - w0 < 600) yield return null; }
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; if (CrashWatchRestart.Lifts.Count < 1 || !r || !pat || !pat.RifleLies || !T.Player) { Say("RESULT cwWakeTurn: 1 FAILED (the world did not come up, or no rifle lies)"); Done(1); yield break; }
             CrashWatchPatrol.ProbeOff = true; pre = $"waketurn_seed{T.Seed}_{(CrashWatchRig.WakeFacingOn ? "on" : "off")}_"; var pl = T.Player; var at = pl.transform.position; float yaw0 = pl.Yaw; yield return Seconds(1f);
