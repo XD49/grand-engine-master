@@ -45,3 +45,8 @@ ammo_box,1,5,,,fallback,pack
 powder_tin,1,5,,,fallback,pack
 magazine,1,6,,,fallback,pack
 ash_pile,1,1,ash,,made,fixed
+wire,0.1,50,,,carry,pack
+moving_part,0.2,50,,,carry,pack
+power_cell,0.5,10,,,carry,pack
+chip,0.1,10,,,carry,pack
+lens,0.2,10,,,carry,pack

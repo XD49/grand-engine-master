@@ -19,6 +19,10 @@ namespace GE.Survival.Items
     //   harms (bullet, blast, cut, crush, heat), how fast it takes heat, how much it holds, how fast it loses it, and "at": what happens
     //   at which temperature, as result:C pairs (catch:300;soften:600;melt:1538). Every number is Optional: an empty cell is NOT SET,
     //   never 0 (a 0 share would mean "cannot be harmed"). Nothing reads materials yet.
+    // rarities (LOOT-1): the one place for the colour of each rarity (0 to 1, as picked on screen); boxes, and later the drop lights, read it.
+    //   The four colours are home's stand-ins until the director has seen them on snow.
+    // cells (LOOT-1): the kinds of battery, one row a kind, by thing id: how much charge a full one holds (100 is a stand-in; the unit is
+    //   set by what drains it). One cell shape fits every device; a better cell is a new row with more charge. Nothing reads it yet.
     static class ItemsTables
     {
         static void Tables()
@@ -35,6 +39,20 @@ namespace GE.Survival.Items
                 .Pairs("at", -273f, 10000f, 8, mayBeEmpty: true, whole: false)
                 .OptionalText("hit_sound", 60).OptionalText("debris", 60)
                 .OptionalText("source", 300));
+            GE.Survival.Core.TableReader.Define(new GE.Survival.Core.TableSpec("rarities")
+                .Text("name", 30).Number("r", 0f, 1f).Number("g", 0f, 1f).Number("b", 0f, 1f));
+            GE.Survival.Core.TableReader.Define(new GE.Survival.Core.TableSpec("cells").Number("charge", 0.01f, 1000000f));
+        }
+    }
+
+    /// <summary>LOOT-1: a rarity's colour, from Tables/rarities.csv</summary>
+    public static class Rarities
+    {
+        public static bool Colour(string rarity, out UnityEngine.Color c)
+        {
+            c = default; if (string.IsNullOrEmpty(rarity)) return false;
+            var r = GE.Survival.Core.TableReader.Get("rarities")[rarity]; if (r == null) return false;
+            c = new UnityEngine.Color(r.Number("r"), r.Number("g"), r.Number("b")); return true;
         }
     }
 }

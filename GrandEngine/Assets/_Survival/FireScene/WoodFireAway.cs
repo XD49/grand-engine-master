@@ -83,7 +83,7 @@ namespace GE.Survival.FireScene
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     pl.FireOf[k][i] = NearestFire(f, p.S[i].At - corner);
-                    float kw = SegKw(p.S[i], p.Cm); pl.Piece0[k] += kw; if (pl.FireOf[k][i] >= 0) pl.Fire0[pl.FireOf[k][i]] += kw;
+                    float kw = SegKw(p.S[i], p.FireCm); pl.Piece0[k] += kw; if (pl.FireOf[k][i] >= 0) pl.Fire0[pl.FireOf[k][i]] += kw;
                     if (IsHot(p.S[i])) pl.Hot.Add((k, i));
                 }
             }
@@ -98,11 +98,11 @@ namespace GE.Survival.FireScene
             for (int step = 0; step < n && dt > 0; step++)
             {
                 Array.Clear(fireN, 0, nf); foreach (var (k, i) in pl.Hot) pieceN[k] = 0f;
-                foreach (var (k, i) in pl.Hot) { float kw = SegKw(pl.Segs[k][i], f.Pieces[k].Cm); pieceN[k] += kw; int fi = pl.FireOf[k][i]; if (fi >= 0) fireN[fi] += kw; }
+                foreach (var (k, i) in pl.Hot) { float kw = SegKw(pl.Segs[k][i], f.Pieces[k].FireCm); pieceN[k] += kw; int fi = pl.FireOf[k][i]; if (fi >= 0) fireN[fi] += kw; }
                 bool any = false;
                 foreach (var (k, i) in pl.Hot)
                 {
-                    float cm = f.Pieces[k].Cm;
+                    float cm = f.Pieces[k].FireCm;
                     {
                         var g = pl.Segs[k][i]; if (!IsHot(g)) continue; int fi = pl.FireOf[k][i]; float own = SegKw(g, cm);
                         float all0 = fi >= 0 ? pl.Fire0[fi] : 0f, allN = fi >= 0 ? fireN[fi] - own : 0f, oth0 = fi >= 0 ? pl.Fire0[fi] - pl.Piece0[k] : 0f, othN = fi >= 0 ? fireN[fi] - pieceN[k] : 0f;
@@ -156,7 +156,7 @@ namespace GE.Survival.FireScene
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     if (!IsHot(p.S[i])) continue;
-                    var g = pl.Segs[kp][i]; float was = p.S[i].Kg; g.Kw = SegKw(g, p.Cm); AshOut.BurntAway(W, p, p.S[i], g); p.S[i] = g;
+                    var g = pl.Segs[kp][i]; float was = p.S[i].Kg; g.Kw = SegKw(g, p.FireCm); AshOut.BurntAway(W, p, p.S[i], g); p.S[i] = g;
                     int k = pl.FireOf[kp][i]; if (k >= 0) { kw[k] += g.Kw; lost[k] += was - g.Kg; }
                 }
             }
