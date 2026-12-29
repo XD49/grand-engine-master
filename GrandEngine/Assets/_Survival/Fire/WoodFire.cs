@@ -295,7 +295,8 @@ namespace GE.Survival.Fire
         public float DensityOf(string kind) => kind == "plank" ? PlankKgM3 : !WoodPiece.IsStone(kind) ? WoodKgM3 : (kind == "plate" || kind == "glow_scrap" ? PlateKgM3 : kind == "rock" ? RockKgM3 : kind == "ore" ? OreKgM3 : MetalKgM3) * 2f / 3f;
         public WoodPiece MakeOf(string kind, float cm, float len, float wet, Vector3 a, Vector3 b)
         {
-            float r = cm * FireK(kind) / 200f, kg = Mathf.PI * r * r * len * DensityOf(kind); // FIRE-FAT-STICKS-1: the fuel follows the fire's thickness (1 with the switch off) int n = Mathf.Max(1, Mathf.CeilToInt(len / 0.35f - 0.01f));
+            // FIRE-FAT-STICKS-1: the fuel follows the fire's thickness (FireK is 1 with the switch off)
+            float r = cm * FireK(kind) / 200f, kg = Mathf.PI * r * r * len * DensityOf(kind); int n = Mathf.Max(1, Mathf.CeilToInt(len / 0.35f - 0.01f));
             var p = new WoodPiece { Kind = kind, Cm = cm, Len = len, A = a, B = b, S = new WoodSeg[n], Id = ++nextId };
             for (int i = 0; i < n; i++) p.S[i] = new WoodSeg { Kg = kg / n, Kg0 = kg / n, Water = kg / n * wet };
             p.Layout(); return p;

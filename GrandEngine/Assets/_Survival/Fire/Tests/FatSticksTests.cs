@@ -64,7 +64,7 @@ namespace GE.Survival.Fire.Tests
         public void ThrowingTheSwitchRefuelsColdWoodOnly()
         {
             var f = Fire(); var cold = Lay(f, "stick", Vector3.zero); var lit = Lay(f, "stick", Vector3.right * 2f);
-            float c0 = Kg0(cold), l0 = Kg0(lit); f.Light(lit, lit.S[0].At, false);
+            float c0 = Kg0(cold), l0 = Kg0(lit); for (int i = 0; i < lit.S.Length; i++) { var s = lit.S[i]; s.S = SegState.Burning; s.Heat = 1f; s.Charred = true; lit.S[i] = s; }
             On(1.6f); f.FireThickAgain();
             Assert.AreEqual(2.56f, Kg0(cold) / c0, 1e-3f, "a cold, whole stick takes the fat fuel");
             Assert.AreEqual(l0, Kg0(lit), 1e-6f, "a burning stick keeps what it has");
