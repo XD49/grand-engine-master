@@ -1883,6 +1883,7 @@ namespace GE.Survival.CrashWatch
         // The crash keeps its place (SpawnAt is still where the wreck is laid from); only his body is put in the hull, once the hull night lies. No hull spot (given up): he wakes where he did, by the wake fire.
         public Vector3 WakeAt => WokeAtHull ? HullBodyAt : SpawnAt; public Vector3 WakeView { get; private set; } = Vector3.forward; List<Vector3> wakeWay; /* where he wakes; things laid "round the wake spot" follow it */
         public static bool ProbeWakeAtSpawn; public bool WokeAtHull { get; private set; } public string WakeNote { get; private set; } = "";
+        public static bool WakeFacingOn; public string WakeFacingNote { get; private set; } = ""; // WAKE-FACING-1, crash.wake_facing, off: as before
         void WakeAtHull(Vector3 body, Vector3 fAt)
         {
             int taken = 0; int i1 = FireIndex(S.wakeFireName);
