@@ -18,11 +18,16 @@ namespace GE.Survival.Swarm
         public float WaterCloseM;
         /// <summary>how hard it packs the snow it walks on: the share of the loose snow one pass presses down (his own pass: his pack rule); 0 = leaves the snow as it is</summary>
         public float PackShare;
+        /// <summary>it presses in steps this long (m): the ground is redrawn once a step, not every frame. Keep it under half the body's length, then the step is under the body; 0 = every frame</summary>
+        public float PackEveryM;
         /// <summary>his SLOPE-50 stretch counts for it too</summary>
         public bool Stretch;
         /// <summary>used only where there is no mover to read the rules from: the uphill slowing per metre up a metre</summary>
         public float PlainClimbSlow;
     }
+
+    /// <summary>where a machine's pressing stands: the ground it covered and has not pressed yet (one for each machine that packs)</summary>
+    public struct PackTrail { public Vector3 From, Last; public bool On; }
 
     public sealed class SwarmGround
     {
@@ -42,16 +47,27 @@ namespace GE.Survival.Swarm
         }
         /// <summary>the water part of Closed, alone: for a kind that meets walls and rocks its own way (the charger breaks them) but is stopped by deep water like the rest</summary>
         public bool WaterCloses(float x, float z, in GroundFeet f) => f.WaterCloseM > 0f && Host.Ground.WaterDepth(x, z) > f.WaterCloseM;
+        /// <summary>a machine that packs went from a to b this frame: pressed once PackEveryM is behind it. Returns the points pressed</summary>
+        public int Tread(ref PackTrail t, Vector3 a, Vector3 b, float halfWideM, in GroundFeet f, int who)
+        {
+            DiscMs = 0f; if (f.PackShare <= 0f) { t.On = false; return 0; }
+            if (!t.On || Far(t.Last, a) > 0.5f) { t.From = a; t.On = true; } // it was put somewhere else: a new trail
+            t.Last = b; if (Far(t.From, b) < f.PackEveryM) return 0; int k = Press(t.From, b, halfWideM, f, who); t.From = b; return k;
+        }
+        /// <summary>it stands: what is left of the trail is pressed</summary>
+        public int TreadEnd(ref PackTrail t, float halfWideM, in GroundFeet f, int who) { DiscMs = 0f; if (!t.On) return 0; t.On = false; return Press(t.From, t.Last, halfWideM, f, who); }
+        static float Far(Vector3 a, Vector3 b) => new Vector2(b.x - a.x, b.z - a.z).magnitude;
+        public float DiscMs { get; private set; } // read-out (gates): the drawn part of the last press, ms
         readonly PackRules press = new PackRules();
         /// <summary>it went from a to b: the snow under it is pressed, in the one snow layer, by his own pack rule and drawn by his own prints, only as hard as its kind packs. who = its own number (one pass each). Returns the points pressed</summary>
         public int Press(Vector3 a, Vector3 b, float halfWideM, in GroundFeet f, int who)
         {
             var mb = Mover; if (f.PackShare <= 0f || !mb || mb.Pack == null || !mb.Settings) return 0; press.passShare = f.PackShare; press.density = mb.Settings.pack.density; press.passGap = mb.Settings.pack.passGap;
-            float now = mb.Clock != null ? mb.Clock() : Time.time; int n = Mathf.Max(1, Mathf.CeilToInt(new Vector2(b.x - a.x, b.z - a.z).magnitude / 0.4f)), hit = 0;
+            DiscMs = 0f; float now = mb.Clock != null ? mb.Clock() : Time.time; int n = Mathf.Max(1, Mathf.CeilToInt(new Vector2(b.x - a.x, b.z - a.z).magnitude / 0.4f)), hit = 0;
             for (int i = 1; i <= n; i++)
             {
                 var p = Vector3.Lerp(a, b, i / (float)n); int k = mb.Pack.Pass(press, who, p.x, p.z, halfWideM, now); hit += k;
-                if (k > 0 && mb.Prints && mb.Prints.Data != null) mb.Prints.PressDisc(p.x, p.z, halfWideM, Host.Ground.SurfaceHeight(p.x, p.z) - LooseDepth(p.x, p.z));
+                if (k > 0 && mb.Prints && mb.Prints.Data != null) { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); mb.Prints.PressDisc(p.x, p.z, halfWideM, Host.Ground.SurfaceHeight(p.x, p.z) - LooseDepth(p.x, p.z)); DiscMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency; }
             }
             return hit;
         }

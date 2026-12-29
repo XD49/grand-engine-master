@@ -339,6 +339,7 @@ namespace GE.Survival.Swarm.EditorTools
             var rt = MakeRig(pat, a + dir * 10f); rt.settings.snowSlowShare = pat.settings.snowSlowShare; rt.settings.trailRereadM = 200f; One(rt, "trail_reread"); while (!rt.FlowReady || rt.WalkMs <= 0f) yield return null; float v0 = rt.WalkMs; rt.settings.speedMs = new Vector2(v0, v0); yield return Wait(4f); float w0 = -1f, w1 = -1f, o0 = 0f, o1 = 0f; yield return Walk(rt, a + side * 3f, dir, 16f, (x, y) => { w0 = x; o0 = y; }); RestoreI(pat);
             string Line() { string t = ""; for (float s = 0f; s <= L; s += 1f) { var p = a + dir * s; pg.NearestPoint(p.x, p.z, out int i, out int j); t += $" {gc.LooseDepth(p.x, p.z) * 100f:0}({pg.PointLoose(i, j) * 100f:0})"; } return t; }
             Say($"  along the line, every metre, loose cm (its nearest snow point): before{Line()}");
+            var one = Object.FindAnyObjectByType<GE.Survival.One.OneRig>(); string fresh = Path.Combine(Application.temporaryCachePath, "enemyground_fresh.sav"), lane = Path.Combine(Application.temporaryCachePath, "enemyground_lane.sav"); if (one) Say($"  the snow before any charge, by the game's own F5 save: {one.SaveDebug(fresh)}");
             var after = new float[2]; var fAvg = new float[2]; var fMax = new float[2]; float pAvg = 0f, pMax = 0f; int frames = 0; float before = Mean(0f, out _), h0 = 0f, h1 = 0f; { var m = a + dir * 15f; h0 = g.SurfaceHeight(m.x, m.z); }
             for (int n = 0; n < 2; n++)
             {
@@ -353,6 +354,30 @@ namespace GE.Survival.Swarm.EditorTools
             Say($"read-out, the pressing itself: {pAvg / Mathf.Max(1, frames):0.00} ms a frame on average, {pMax:0.00} at most");
             yield return Wait(4f); while (!rt.FlowReady) yield return null; yield return Walk(rt, a + side * 3f, dir, 16f, (x, y) => { w1 = x; o1 = y; });
             Check(w0 > 0f && w1 > 0f && w1 < w0 * 0.97f, $"with enemy.trail_reread on too, a swarm machine sent 3 m beside the lane goes over to it: 12 m in {w0:0.00} s before it, {w1:0.00} s with it ({o1:0.0} m off its line; {o0:0.0} before)"); Object.Destroy(rt.gameObject); RestoreI(pat); yield return null;
+            if (!one) { Check(false, "the world's F5 save is there"); yield break; }
+            // the lane through the game's own save: F5, the snow put back to 60 cm by hand, F9
+            float[] Depths() { var d = new float[(int)L + 1]; for (int s = 0; s <= (int)L; s++) { var p = a + dir * s; d[s] = gc.LooseDepth(p.x, p.z); } return d; }
+            float Off(float[] x, float[] y) { float o = 0f; for (int i = 0; i < x.Length; i++) o = Mathf.Max(o, Mathf.Abs(x[i] - y[i])); return o; }
+            float Cut() => drawn ? mb.Prints.PressDepth(mid.x, mid.z) : 0f; float Top() => g.SurfaceHeight(mid.x, mid.z);
+            var d0 = Depths(); float c0 = Cut(), t0s = Top(); string sv = one.SaveDebug(lane); for (float s = -2f; s <= L + 2f; s += pg.PointCell * 0.5f) for (float q = -2f; q <= 2f; q += pg.PointCell * 0.5f) { var p = a + dir * s + side * q; if (!pg.NearestPoint(p.x, p.z, out int i, out int j) || Mathf.Abs(pg.PointLoose(i, j) - 0.6f) < 0.001f) continue; var e = pg.PointEdit(i, j); e.Snow += 0.6f - pg.PointLoose(i, j); pg.SetPointEdit(i, j, e); }
+            var d1 = Depths(); string ld = one.LoadDebug(lane); var d2 = Depths(); float c2 = Cut(), t2 = Top(); Say($"save and load: {sv}; {ld}"); Check(d1[15] > 0.5f && Off(d0, d1) > 0.3f, $"  planted fault: with 60 cm put back on the lane it is not the same (up to {Off(d0, d1) * 100f:0.0} cm apart)");
+            Check(ld.StartsWith("loaded") && Off(d0, d2) < 0.002f && Mathf.Abs(t2 - t0s) < 0.002f && Mathf.Abs(c2 - c0) < 0.01f, $"the lane is there after F5 and F9: loose snow within {Off(d0, d2) * 1000f:0.0} mm along {L:0} m, its surface within {Mathf.Abs(t2 - t0s) * 1000f:0.0} mm, the drawn cut {c0 * 100f:0} cm and {c2 * 100f:0} cm");
+            // what a charge costs, by the length of its press step; every one on the same fresh snow (loaded)
+            var names = new[] { "GE.Chunks.Flush", "GE.Chunks.Bake", "GE.Prints.Late" }; var recs = new List<Unity.Profiling.ProfilerRecorder>(); foreach (var x in names) recs.Add(Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Scripts, x, 1));
+            var ch = one.Valley.Chunks; var still = new double[names.Length]; float baseMs = 0f, cost = -1f, cost0 = -1f; var tries = new[] { -1f, 0f, 0.4f, 1f, 1.5f, 1.5f };
+            for (int n = 0; n < tries.Length; n++)
+            {
+                string l = one.LoadDebug(fresh); yield return Wait(8f); pat.settings.packsSnow = tries[n] >= 0f; var b = SwarmBreaker.Make(a, dir); float own1 = b.settings.packEveryM; if (tries[n] >= 0f) b.settings.packEveryM = tries[n]; yield return null; yield return null; Launch(b, dir); yield return null;
+                var sum = new double[names.Length]; double pass = 0, disc = 0, fr = 0, topPress = 0, topDraw = 0, topAll = 0; int k = 0; float secs = 0f; int r0 = ch.Rebuilds, b0 = ch.Bakes, p0 = mb.Prints ? mb.Prints.Rebuilds : 0; var sw = System.Diagnostics.Stopwatch.StartNew(); float tail = 0f;
+                while (tail < 0.5f && k < 9000)
+                {
+                    float was = b.PressMs, wasD = was > 0f ? b.PressDiscMs : 0f; yield return null; double ms = sw.Elapsed.TotalMilliseconds; sw.Restart(); bool run = b.Now == SwarmBreaker.State.Charge; if (run) { fr += ms; k++; secs += Time.deltaTime; topAll = System.Math.Max(topAll, ms); } else tail += Time.deltaTime;
+                    double dr = 0; for (int x = 0; x < names.Length; x++) { double v = recs[x].Valid ? recs[x].LastValue * 1e-6 : 0; sum[x] += v; dr += v; } topDraw = System.Math.Max(topDraw, dr); disc += wasD; pass += was - wasD; topPress = System.Math.Max(topPress, was);
+                }
+                double all = pass + disc; for (int x = 0; x < names.Length; x++) all += sum[x]; float perM = (float)all / Mathf.Max(1f, b.ChargeRan); if (n == 0) baseMs = perM; float at60 = (perM - baseMs) * 12f / 60f; if (tries[n] == 0f) cost0 = at60; if (tries[n] == own1) cost = at60;
+                Say($"  cost, {(tries[n] < 0f ? "enemy.packs_snow OFF" : $"a press step of {tries[n]:0.0} m")}: a frame {fr / System.Math.Max(1, k):0.00} ms on average, {topAll:0.0} at most ({k} frames, {b.ChargeRan:0.0} m, {secs:0.0} s). The whole charge, ms: pressing {pass:0}, prints pressed {disc:0}, prints drawn {sum[2]:0} ({(mb.Prints ? mb.Prints.Rebuilds : 0) - p0} tiles), ground drawn {sum[0]:0} ({ch.Rebuilds - r0} chunks), colliders {sum[1]:0} ({ch.Bakes - b0}); most in one frame: pressing {topPress:0.0}, drawing {topDraw:0.0}. More than OFF: {perM - baseMs:0.00} ms a metre, {at60:0.00} ms a frame at 60 frames a second"); Object.Destroy(b.gameObject); yield return null;
+            }
+            foreach (var x in recs) x.Dispose(); pat.settings.packsSnow = false; Check(cost >= 0f && cost < 1f, $"the lane costs under 1 ms a frame at 60 frames a second ({cost:0.00}; pressed every frame, as before, {cost0:0.00})"); File.Delete(fresh); File.Delete(lane);
         }
         static string Cross(SwarmGround gc, Vector3 m, Vector3 side) { string s = ""; for (float q = -2f; q <= 2f; q += 0.5f) { var p = m + side * q; s += $" {q:0.0} m {gc.LooseDepth(p.x, p.z) * 100f:0} cm;"; } return s; }
         // the two slope switches: one machine up a hill, watched frame by frame against the gate's own copy of the slope rule
