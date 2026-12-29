@@ -83,7 +83,8 @@ namespace GE.Survival.One
         {
             if (Clock == null || !snow || snow.Weather == null) return;
             Clock.S = day.clock;
-            Clock.Advance(rdt * snow.TimeScale);
+            float t0 = Clock.T; Clock.Advance(rdt * snow.TimeScale); float cyc = DayClock.CycleS(Clock.S);
+            GE.Survival.Core.SnowSoot.Tick(Valley.Player.transform.position, Mathf.Repeat(Clock.T - t0, cyc) / cyc, snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Blizzard); // SOOT-1: new snow covers it by the game's own days
             snow.AirOffsetC = DayClock.Offset(snow.Settings.weather.calm.airC, Clock.Air, snow.Weather.NightSwing) + AirShiftC;
             snow.ExtraInfo = $"{Clock.Face} {(PhaseWord ?? (Clock.Night ? "night" : "day"))}{(Clock.Paused ? "  (clock paused)" : "")}" + (Time.unscaledTime < sayUntil ? "   " + LastSay : "");
         }

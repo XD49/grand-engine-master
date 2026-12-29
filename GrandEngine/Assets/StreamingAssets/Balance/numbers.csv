@@ -34,6 +34,8 @@ cold.health_back_from,50,points,0,100
 cold.coat_c,3,°C,0,30
 cold.clothes_c,6,°C,0,30
 cold.wall_stops,0.85,share,0,1
+snow.soot_fade_calm_day,0.33,soot a day,0,4
+snow.soot_fade_blizzard_day,2,soot a day,0,16
 cold.wake_warmth,30,points,1,100
 cold.wake_health,50,points,1,100
 fire.burn_speed,3,times,0.1,60
@@ -154,12 +156,16 @@ enemy.charger_snow_share,0,share of the player's snow slowing the charger gets; 
 enemy.charger_slope_share,0,share of the player's uphill slowing the charger gets; 0 = none as before (ENEMY-GROUND-1 office),0,1
 enemy.charger_wade_m,0.6,how deep the charger may wade in m; works only with the switch enemy.water_closes on; its belly height (ENEMY-GROUND-1 office stand-in; director tunes),0,3
 enemy.charger_pack_share,0.9,share of the loose snow one pass of the charger presses down; the player's pass is 0.55; works only with the switch enemy.packs_snow on (ENEMY-GROUND-1 office stand-in; director tunes),0,1
+watch.hide_storm_wind_ms,10,m/s; a blizzard hides him from the Watcher only when its own wind is at least this (an ordinary night has 6; only with the switch watch.poor_sight on; office stand-in),0,50
+watch.hide_trees_m,6,m; trees standing within this of him count toward hiding him (only with the switch watch.poor_sight on; office stand-in),0,50
+watch.hide_trees_n,3,trees that near hide him from the Watcher; 0 = trees never do (only with watch.poor_sight on; office stand-in),0,50
 patrol.remove_unseen_s,30,seconds unseen before it is taken out (OWN-JOB-1 Lead stand-in; director tunes),0,600
 sleeper.count,3,sleepers,0,3
 sleeper.thaw_s,120,seconds,5,1800
 sleeper.heat_none_c,10,°C,0,100
 sleeper.heat_full_c,40,°C,1,150
 sleeper.take_s,1.2,seconds,0,20
+sleeper.carried_core_warm,1,1 = the core on his back keeps its warm colour; 0 = it turns ice blue like the machines; works only with the switch enemy.ice_blue_glow on (home stand-in until the director answers),0,1
 sleeper.most_alive,40,machines,1,200
 sleeper.charger_from,0.75,share,0,1
 sleeper.chargers,1,chargers,0,10
@@ -182,12 +188,6 @@ raid.wave8_machines,15,machines,0,60
 raid.wave9_at_s,108,seconds,0,1800
 raid.wave9_machines,16,machines,0,60
 haul.by_weight,0,1 is on,0,1
-haul.wood_kg_m3,500,kg/m3,200,1000
-haul.rock_kg_m3,2600,kg/m3,500,5000
-haul.ore_kg_m3,4000,kg/m3,500,8000
-haul.metal_kg_m3,7800,kg/m3,500,12000
-haul.plank_kg_m3,500,kg/m3,200,1000
-haul.plate_kg_m3,7800,kg/m3,500,12000
 haul.hands_kg,40,kg,5,100
 haul.pack_share,0.25,times,0,1
 haul.drag_share,0.35,times,0,1

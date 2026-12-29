@@ -9,7 +9,7 @@ namespace GE.Survival.Items
     // The fixed machine gets a collider only. Small things (cobble, twigs, bark, reeds, grass, boughs) have no collider yet (step 4).
     public static class ItemShapes
     {
-        public const float RockKgM3 = 2600f;          // granite-ish (Lead 12-15: ~2600)
+        public static float RockKgM3 => GE.Survival.Fire.Materials.KgM3("rock", 2600f); // granite-ish (Lead 12-15: ~2600); ONE-WEIGHT-1: Tables/materials.csv
         public const float FrozenLogKgM3 = 700f;      // a guess: wet, frozen spruce
         public const float TrunkRadiusM = 0.14f;      // TerrainTrees' stand trees: 24-40 cm at the butt (radius 0.12-0.2), cones
         // SIZE-C (Lead 12-17): edge rocks and boulders drawn and collided x SizeLook.Rock (the root scaled: its parts and its box
@@ -21,7 +21,7 @@ namespace GE.Survival.Items
         public static bool InsideRock(ItemRule rockRow, Vector3 rockAt, float rockYaw, float k, Vector3 p)
         {
             var d = Quaternion.Euler(0f, -rockYaw, 0f) * new Vector3(p.x - rockAt.x, 0f, p.z - rockAt.z);
-            float ax = Mathf.Max(0.05f, rockRow.size.x * 0.5f * k), az = Mathf.Max(0.05f, rockRow.size.z * 0.5f * k);
+            float ax = Mathf.Max(0.05f, rockRow.Size.x * 0.5f * k), az = Mathf.Max(0.05f, rockRow.Size.z * 0.5f * k);
             return (d.x / ax) * (d.x / ax) + (d.z / az) * (d.z / az) < 1f;
         }
         static Mesh sphere, cylinder, cube; static readonly Dictionary<int, Material> mats = new Dictionary<int, Material>();
@@ -68,7 +68,7 @@ namespace GE.Survival.Items
         // the mass of a thing that is a real object (0 = not one)
         public static float MassKg(ItemRule row)
         {
-            var s = row.size;
+            var s = row.Size;
             switch (row.shape)
             {
                 case GreyShape.Boulder: case GreyShape.HalfSunkRock: return Mathf.PI / 6f * s.x * s.y * s.z * RockKgM3; // an ellipsoid of the size
@@ -103,14 +103,14 @@ namespace GE.Survival.Items
             if (row.place == Place.OnTree && it.HasTree)
             {
                 var d = new Vector2(it.At.x, it.At.z) - it.Tree; if (d.sqrMagnitude < 1e-6f) d = Vector2.up; d.Normalize();
-                float outM = row.shape == GreyShape.BoughSpray ? row.size.x * 0.5f + 0.08f : TrunkRadiusM * GE.Survival.Core.SizeLook.Wood + row.size.z * 0.5f; // SIZE-C: out of the drawn bark
+                float outM = row.shape == GreyShape.BoughSpray ? row.Size.x * 0.5f + 0.08f : TrunkRadiusM * GE.Survival.Core.SizeLook.Wood + row.Size.z * 0.5f; // SIZE-C: out of the drawn bark
                 var w = it.Tree + d * outM; tr.localPosition = local + new Vector3(w.x - it.At.x, 0f, w.y - it.At.z);
                 tr.localRotation = Quaternion.LookRotation(new Vector3(d.x, 0f, d.y));
             }
             float rk = SizeOf(row); if (rk != 1f) tr.localScale = Vector3.one * rk; // SIZE-C
             if (DropLook.On && rk == 1f) tr.localScale = DropLook.Of(row); // SMALL-DROPS-LOOK-1
             var th = go.AddComponent<ItemThing>(); th.Key = it.Key; th.Id = row.id; th.Row = it.Row; th.Cx = it.Cx; th.Cz = it.Cz; th.K = it.K; th.Member = it.Member; th.At = new Vector2(it.At.x, it.At.z);
-            var s = row.size; var mat = Look(row); float f = Frac(it.Yaw * 7.31f); // a second number from the yaw (no new draws: keys stay)
+            var s = row.Size; var mat = Look(row); float f = Frac(it.Yaw * 7.31f); // a second number from the yaw (no new draws: keys stay)
             bool small = s.y < 0.2f && s.x < 0.6f;
             switch (row.shape)
             {
@@ -166,7 +166,7 @@ namespace GE.Survival.Items
         }
         static void Body(ItemRule row, GameObject go, ItemThing th)
         {
-            var s = row.size;
+            var s = row.Size;
             if (row.carry == Carry.Kindling || row.carry == Carry.Pack) { SmallBox(go); return; }
             {
                 var box = go.AddComponent<BoxCollider>();
