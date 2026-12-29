@@ -77,7 +77,8 @@ namespace GE.Survival.Core
         [Tooltip("8 (HULL-PICTURE-1, a PROPOSAL, the Lead 12-27): under a roof with the wall behind him so near that the arm is under this, m, the camera goes up over his head and looks down at him as in a slot (rule 7); it comes in over the 0.2 m under it; 0 = off (as before)")] public float roomSlotArmM = 0.7f;
         // 9 (CAM-TIGHT-2, the director 12-29: "we should always stay the same place shoulder wise and moving in and out instead"): with cam.tight on the camera is
         // CameraSettings.right to his right, always: no slide, no other shoulder, no swing round him. Walls and trees change the length of the arm only.
-        [Tooltip("9: where no place on the arm's line is free (he stands against a wall on his right): the arm is this long, m. The side does not give way")] public float sideShutArmM = 0.6f;
+        [Tooltip("9: where no place at the fixed side is free the camera slides in toward his head. From this near his head he starts to fade out, m")] public float himFadeFromM = 0.6f;
+        [Tooltip("9: ... and this near he is wholly gone, m")] public float himGoneM = 0.4f;
         public static CamClip Default => new CamClip();
     }
 
@@ -95,7 +96,7 @@ namespace GE.Survival.Core
         public int Faded => fades.Count;
 
         float fallRate, distNow = -1f, sideNow = 1f, riseNow, orbitNow, lastLookT = -9f; Vector3 lastBody; bool haveBody;
-        float rNow, lastYaw, yawVel; Vector3 bodyVel; bool haveYaw;
+        float rNow, lastYaw, yawVel, pullEased = 1f, shareAt = 1f, himF; Vector3 bodyVel; bool haveYaw;
 
         void ClipLook(Vector2 d)
         {
@@ -183,12 +184,22 @@ namespace GE.Survival.Core
         /// <summary>9 (CAM-TIGHT-2): true while no place on the arm's line is free: the shoulder's side is inside something solid.</summary>
         public bool SideShut { get; private set; }
         // 9: the longest arm at the fixed side. The way over the shoulder free: the plain boom. Not free (a wall or a trunk at his right): the longest arm whose end is free and seen from his head.
-        float ArmRoom(Vector3 head, Vector3 pivot, Quaternion rot, float back, float r, float step, out bool shut)
+        // None is (he touches a wall): the arm on whose line the camera can stay farthest from his head, and `share` = how far out on that line it may be (0 = at his head).
+        float ArmRoom(Vector3 head, Vector3 pivot, Quaternion rot, float back, float r, float step, out bool shut, out float share)
         {
-            shut = false; var d = pivot - head; float len = d.magnitude;
+            shut = false; share = 1f; float far = -1f, arm = 0f; var d = pivot - head; float len = d.magnitude;
             if (len < 0.01f || !ClipCast(head, r, d / len, len, out _)) return BoomRoom(pivot, rot, back, r);
-            for (float a = back; a >= 0f; a -= step) { var p = pivot + rot * Vector3.back * a; var to = p - head; float l = to.magnitude; if (!ClipCast(head, r, to / l, l, out _) && !InsideSolid(p, r)) return a; }
-            shut = true; return Mathf.Min(back, Clip.sideShutArmM);
+            for (float a = back; a >= 0f; a -= step) { var p = pivot + rot * Vector3.back * a; var to = p - head; float l = to.magnitude; bool cut = ClipCast(head, r, to / l, l, out var hc); if (!cut && !InsideSolid(p, r)) return a; float f = cut ? Mathf.Max(0f, hc.distance - 0.03f) : 0f; if (f > far + 0.01f) { far = f; arm = a; share = Mathf.Clamp01(f / l); } }
+            shut = true; return arm;
+        }
+        /// <summary>9: 1 = the camera is at its set side; under 1 it is slid in toward his head by this share, because no place at the set side is free (he touches a wall).</summary>
+        public float PullNow => pullNow; float pullNow = 1f;
+        // 9: how far out from his head on the straight line to `to` the camera may be, 0..1 (a head pressed close to a wall is tried with a thinner feeler)
+        float FreeShare(Vector3 head, Vector3 to, float r)
+        {
+            var d = to - head; float len = d.magnitude; if (len < 0.01f) return 1f;
+            for (int i = 0; i < 3; i++) { float rr = i == 0 ? r : i == 1 ? r * 0.6f : 0.03f; if (InsideSolid(head, rr / 0.8f)) continue; return ClipCast(head, rr, d / len, len, out var h) ? Mathf.Clamp01((h.distance - 0.03f) / len) : 1f; }
+            return 0f;
         }
         Vector3 ClipPose(float k, float run, CameraSettings s, out Quaternion rotC)
         {
@@ -242,7 +253,7 @@ namespace GE.Survival.Core
             var pivot = head + toP * sideNow; SideM = lenP * sideNow;
 
             // the boom's room behind the pivot
-            bool shut = false; float room0 = TightOn ? ArmRoom(head, pivot, rotC, back, r, 0.1f, out shut) : BoomRoom(pivot, rotC, back, r); SideShut = shut; RoofArmFree = room0; RoofArmNow = -1f; if (roofNow && c.roomAnyRoof && keepNow && !shut) { room0 = UnderRoof(pivot, rotC, room0); RoofArmNow = room0; } float wantD = room0; // 8 (round 3): the camera stays in the room
+            bool shut = false; float pullWant = 1f; float room0 = TightOn ? ArmRoom(head, pivot, rotC, back, r, 0.1f, out shut, out pullWant) : BoomRoom(pivot, rotC, back, r); SideShut = shut; RoofArmFree = room0; RoofArmNow = -1f; if (roofNow && c.roomAnyRoof && keepNow && !shut) { room0 = UnderRoof(pivot, rotC, room0); RoofArmNow = room0; } float wantD = room0; // 8 (round 3): the camera stays in the room
             // 1 ahead: where the turn and the walk will put the boom in t; to be there in time at inMaxMS, start now
             // (the turn's arc is tried at least every 6 deg, up to 90 deg ahead, so a narrow trunk is not stepped over in a quick turn)
             if (c.leadS > 0f && (Mathf.Abs(yawVel) > 5f || bodyVel.sqrMagnitude > 0.04f))
@@ -253,7 +264,7 @@ namespace GE.Survival.Core
                 {
                     float t = tEnd * i / n, yA = Yaw + orbitNow + yawVel * t; var bA = body + new Vector3(bodyVel.x, 0f, bodyVel.z) * t;
                     var rA = Quaternion.Euler(Pitch + HaulDown, yA, 0f); var pvA = bA + Vector3.up * (up + riseNow) + Quaternion.Euler(0f, yA, 0f) * Vector3.right * right * sideNow;
-                    wantD = Mathf.Min(wantD, RoomAt(bA, pvA, rA) + c.inMaxMS * 0.7f * t); // (0.7: room for a turn that speeds up)
+                    wantD = Mathf.Min(wantD, RoomAt(bA, pvA, rA) + c.inMaxMS * 0.7f * t); if (TightOn) pullWant = Mathf.Min(pullWant, shareAt + c.inMaxMS * 0.7f * t); // (0.7: room for a turn that speeds up)
                 }
             }
             // 6: the fall ahead (his arc, not under the ground he will land on)
@@ -269,7 +280,7 @@ namespace GE.Survival.Core
                     pvA.x = pivot.x; pvA.z = pivot.z; bA.x = body.x; bA.z = body.z; wantD = Mathf.Min(wantD, RoomAt(bA, pvA, rotC) + c.fallInMS * c.fallPlan * t); // and straight down (he may lose his way forward in the air)
                 }
             }
-            WantDist = wantD;
+            WantDist = wantD; if (TightOn) { pullEased = Ease(pullEased, pullWant, dt, 1f); if (pullEased > 0.995f && pullWant >= 1f) pullEased = 1f; }
             if (room0 < back - 0.01f && ClipCast(pivot, r, rotC * Vector3.back, back, out var hb)) LastHit = hb.collider;
             // tight: rise (fast in, slow out like the boom)
             float riseWant = room0 < c.minBoomM ? c.riseM * Mathf.Clamp01(1f - room0 / Mathf.Max(0.01f, c.minBoomM)) : 0f; if (roomW > 0f) riseWant *= 1f - roomW; /* 8: in a room the pivot does not rise */ if (shut) riseWant = 0f; // 9: a rise frees nothing there
@@ -311,13 +322,19 @@ namespace GE.Survival.Core
                 }
                 want.y += headLiftNow;
             }
-            OpenAt = want; OpenRot = rotC;
+            var free = want; if (TightOn) want = Pull(want); OpenAt = want; OpenRot = rotC;
             // 7: a slot (0 anywhere else: the pose above goes out as it is)
             slotNow = Mathf.MoveTowards(slotNow, c.slotOn ? SlotWant(body, yawC, h, right, back, r) : 0f, dt / Mathf.Max(0.02f, c.slotS));
-            if (slotNow > 0f) want = SlotPose(want, body, yawC, right, back, r, ref rotC);
+            if (slotNow > 0f) { want = SlotPose(free, body, yawC, right, back, r, ref rotC); if (TightOn) want = Pull(want); }
             if (Meter) MeterMs += meterSw.Elapsed.TotalMilliseconds; if (traceTo != null) TraceOne(want, rotC); return want;
 
-            float RoomAt(Vector3 bodyA, Vector3 pivotA, Quaternion rotA) => TightOn ? ArmRoom(bodyA + (head - body), pivotA, rotA, back, r, 0.3f, out _) : BoomRoom(pivotA, rotA, back, r);
+            float RoomAt(Vector3 bodyA, Vector3 pivotA, Quaternion rotA) => TightOn ? ArmRoom(bodyA + (head - body), pivotA, rotA, back, r, 0.3f, out _, out shareAt) : BoomRoom(pivotA, rotA, back, r);
+            // 9: never in a wall. Where no place at the set side is free (or the eased one is in something solid) the camera is on the straight line to his head, as far out as it is free; back out smoothly
+            Vector3 Pull(Vector3 at)
+            {
+                bool must = shut || pullEased < 0.999f || InsideSolid(at, r); float lim = must ? FreeShare(head, at, r) : 1f; pullNow = Mathf.Min(pullEased, lim); if (pullNow < pullEased) pullEased = pullNow;
+                return pullNow >= 0.999f ? at : head + (at - head) * pullNow;
+            }
             float Room(float o) { var rr = Quaternion.Euler(Pitch + HaulDown, Yaw + o, 0f); var yr = Quaternion.Euler(0f, Yaw + o, 0f); var pv = body + Vector3.up * (up + riseNow) + yr * Vector3.right * right; return BoomRoom(pv, rr, back, r); }
         }
 
@@ -411,7 +428,7 @@ namespace GE.Survival.Core
             var c = Clip; float w = Mathf.SmoothStep(0f, 1f, slotNow);
             // up over his head as far as there is room, then back as far as the wall lets it, the side shift in the same share as the boom
             bool close = roofNow && c.roomAnyRoof && c.roomSlotArmM > 0f && c.roomSlotDownMaxDeg >= 0f; /* CAM-TIGHT-1: in a room the pose is a close one over his shoulder at nearly his own view, not a look down on his head */ float from = 1.2f, up = close ? Mathf.Min(c.slotUpM, hNow + c.roomSlotOverHeadM) : c.slotUpM; if (ClipCast(body + Vector3.up * from, r, Vector3.up, up - from, out var hu)) up = from + Mathf.Max(0f, hu.distance - 0.03f);
-            var top = body + Vector3.up * up; if (TightOn) { var pvS = top + yawC * Vector3.right * right; float bS = ArmRoom(top, pvS, yawC, c.slotBackM, r, 0.1f, out _); return Aim(pvS + yawC * Vector3.back * bS, bS, ref rotC); } // 9: over his head at the same side
+            var top = body + Vector3.up * up; if (TightOn) { var pvS = top + yawC * Vector3.right * right; float bS = ArmRoom(top, pvS, yawC, c.slotBackM, r, 0.1f, out _, out _); return Aim(pvS + yawC * Vector3.back * bS, bS, ref rotC); } // 9: over his head at the same side
             var at = top; float b = ClipCast(at, r, yawC * Vector3.back, c.slotBackM, out var hb) ? Mathf.Max(0f, hb.distance - 0.03f) : c.slotBackM;
             float side = right * Mathf.Clamp01(b / Mathf.Max(0.01f, back)); at += yawC * Vector3.back * b;
             if (ClipCast(at, r, yawC * Vector3.right * Mathf.Sign(side), Mathf.Abs(side), out var hs)) side = Mathf.Sign(side) * Mathf.Max(0f, hs.distance - 0.03f); at += yawC * Vector3.right * side; return Aim(at, b, ref rotC);
@@ -440,18 +457,24 @@ namespace GE.Survival.Core
         static Vector3 ClosestOnSeg(Vector3 p, Vector3 a, Vector3 b) { var ab = b - a; float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude)); return a + ab * t; }
 
         // ---- 2: thin things between the camera and the head, dithered out ----
-        sealed class Fade { public Material[] Orig; public Material[] Dith; public float F; public bool On; }
+        sealed class Fade { public Material[] Orig; public Material[] Dith; public float F; public bool On, Him; }
         readonly Dictionary<Renderer, Fade> fades = new Dictionary<Renderer, Fade>();
         readonly Dictionary<Material, Material> dithOf = new Dictionary<Material, Material>();
         readonly HashSet<Renderer> seen = new HashSet<Renderer>(); readonly List<Renderer> drop = new List<Renderer>();
         static readonly List<Renderer> rs = new List<Renderer>();
         MaterialPropertyBlock mpb; static readonly int FadeId = Shader.PropertyToID("_Fade");
 
+        /// <summary>9: the share of him that is faded out now, 0 = he is all there, 1 = gone (his shadow stays).</summary>
+        public float HimFaded => himF;
+        float HimShare(Vector3 camAt)
+        {
+            var at = TargetAt + Vector3.up * ((Target.Settings != null ? Target.Settings.height : 1.8f) * 0.9f); return Mathf.Clamp01((Clip.himFadeFromM - (camAt - at).magnitude) / Mathf.Max(0.01f, Clip.himFadeFromM - Clip.himGoneM));
+        }
         void ClipAfter(Vector3 camAt)
         {
             if (FadeShader == null) FadeShader = Shader.Find("GE/Survival/CamDither");
             if (FadeShader == null || Clip.fadeMax <= 0f) return;
-            seen.Clear();
+            seen.Clear(); himF = TightOn ? HimShare(camAt) : 0f;
             var head = TargetAt + Vector3.up * (Target.Settings != null ? Target.Settings.height * 0.75f : 1.35f);
             var d = head - camAt; float len = d.magnitude;
             if (len > 0.05f)
@@ -467,11 +490,12 @@ namespace GE.Survival.Core
             }
             float step = Time.deltaTime / Mathf.Max(1e-3f, Clip.fadeS);
             foreach (var rd in seen) if (!fades.ContainsKey(rd)) fades[rd] = new Fade();
+            if (himF > 0f) { Target.GetComponentsInChildren(false, rs); foreach (var rd in rs) if (rd is SkinnedMeshRenderer || rd is MeshRenderer) { seen.Add(rd); if (!fades.ContainsKey(rd)) fades[rd] = new Fade { Him = true }; } } // 9: he and what he carries
             drop.Clear();
             foreach (var kv in fades)
             {
                 var rd = kv.Key; var f = kv.Value; if (!rd) { drop.Add(rd); continue; }
-                f.F = Mathf.MoveTowards(f.F, seen.Contains(rd) ? 1f : 0f, step);
+                f.F = Mathf.MoveTowards(f.F, seen.Contains(rd) ? f.Him ? himF : 1f : 0f, step);
                 if (f.F > 0f && !f.On)
                 {
                     f.Orig = rd.sharedMaterials; f.Dith = new Material[f.Orig.Length];
@@ -480,7 +504,7 @@ namespace GE.Survival.Core
                 }
                 if (f.On)
                 {
-                    mpb ??= new MaterialPropertyBlock(); rd.GetPropertyBlock(mpb); mpb.SetFloat(FadeId, f.F * Clip.fadeMax); rd.SetPropertyBlock(mpb);
+                    mpb ??= new MaterialPropertyBlock(); rd.GetPropertyBlock(mpb); mpb.SetFloat(FadeId, f.F * (f.Him ? 1f : Clip.fadeMax)); rd.SetPropertyBlock(mpb);
                     if (f.F <= 0f) { if (SameAs(rd.sharedMaterials, f.Dith)) rd.sharedMaterials = f.Orig; mpb.SetFloat(FadeId, 0f); rd.SetPropertyBlock(mpb); f.On = false; drop.Add(rd); }
                 }
             }
@@ -503,7 +527,7 @@ namespace GE.Survival.Core
         }
         // every faded renderer back to its own materials and the fade materials dropped (they are made again on the next fade)
         /// <summary>The clip's eased state forgotten (boom length, side, rise): after a teleport the next frame starts from the room there is, not from where the last place left it.</summary>
-        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; slotNow = 0f; roomNow = 0f; fallRate = 0f; haveBody = false; upLowNow = 0f; headLiftNow = 0f; }
+        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; slotNow = 0f; roomNow = 0f; fallRate = 0f; haveBody = false; upLowNow = 0f; headLiftNow = 0f; pullEased = pullNow = 1f; }
         public void ResetFades()
         {
             foreach (var kv in fades) if (kv.Key && kv.Value.On && SameAs(kv.Key.sharedMaterials, kv.Value.Dith)) kv.Key.sharedMaterials = kv.Value.Orig;

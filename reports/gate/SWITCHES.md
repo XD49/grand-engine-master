@@ -26,7 +26,7 @@
 ### Tight camera
 
 - **Its name in the file:** `cam.tight`
-- **What it does:** his camera in tight places (the hull, a hut, under any roof). It stays inside the room instead of going out through a gap in the wall. A low roof presses it down. It keeps the top of his head in the picture. It does not feel his own body's keep-out shape as a wall. It always stays over his right shoulder, at one distance to the side: when something is in the way it only moves nearer and back out. Out in the open, looking down no longer moves it further to the side.
+- **What it does:** his camera in tight places (the hull, a hut, under any roof). It stays inside the room instead of going out through a gap in the wall. A low roof presses it down. It keeps the top of his head in the picture. It does not feel his own body's keep-out shape as a wall. It always stays over his right shoulder, at one distance to the side: when something is in the way it only moves nearer and back out. When he touches a wall and there is no room there, it slides in toward his head and never goes into the wall; very near his head he fades out. Out in the open, looking down no longer moves it further to the side.
 - **Default: OFF.** Off is his camera exactly as it was before this change, everywhere. Every playground.
 - **To turn it on:** write `cam.tight,1`
 - **To turn it off again:** delete the row, or write `cam.tight,0`

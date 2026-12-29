@@ -15,18 +15,28 @@ namespace GE.Survival.CrashWatch.EditorTools
     //   ... -cw31 -cw38 -cwCam -cwCamSide -cwCamTag <tag> -cwSeed 1
     public static partial class CwProbe
     {
-        sealed class SideSum { public float Off, OffAt, Near = 9f, NearAt, Jump, JumpAt, Shut, In, All, InLong, Seen, CovMax; public int Frames; }
+        sealed class SideSum { public float Off, OffAt, Slid, SlidLong, Faded, BackS, Step, StepAt; public int Wall, Line; public string WallAt = ""; public float Near = 9f, NearAt, Jump, JumpAt, Shut, In, All, InLong, Seen, CovMax; public int Frames; }
+        // the camera or a corner of its picture inside something solid (his own body and the ground's own skin not counted out: the ground counts)
+        static readonly Collider[] sideHits = new Collider[16];
+        static bool SideInWall(Camera cam, Walker pl, out string name)
+        {
+            float n = cam.nearClipPlane, h = n * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), w = h * cam.aspect; int k = Physics.OverlapSphereNonAlloc(cam.transform.position, Mathf.Sqrt(n * n + h * h + w * w), sideHits, ~0, QueryTriggerInteraction.Ignore); name = "";
+            for (int i = 0; i < k; i++) if (!CamMine(sideHits[i], pl)) { name = sideHits[i].name; return true; } return false;
+        }
         // one full turn of the view, 90 deg a second to the right, as the mouse does it
         static IEnumerator SideTurn(Vector3 at, float yaw0, float pitch, bool aim, SideSum o, List<string> rows, string tag)
         {
             var pl = T.Player; var fc = T.Camera; pl.Teleport(at + Vector3.up * 0.1f, yaw0); fc.Yaw = yaw0; fc.Pitch = pitch; fc.ResetClip(); GE.Survival.Loop.GunPlay.LoopGun.GateAim = aim; yield return TightWait(1.5f);
-            float turned = 0f, inRun = 0f, set = fc.Settings.right, dWas = -1f; int next = 0;
+            float slidRun = 0f; Vector3 relWas = Vector3.zero; bool haveRel = false; float turned = 0f, inRun = 0f, set = fc.Settings.right, dWas = -1f; int next = 0;
             while (turned < 360f)
             {
                 float dt = Time.deltaTime, step = Mathf.Min(90f * dt, 360f - turned); fc.Look(new Vector2(step / fc.Settings.mouseSens, 0f)); turned += step; TightKeep(); yield return null;
                 var cp = fc.Cam.transform.position; var him = pl.transform.position; var rel = Quaternion.Inverse(Quaternion.Euler(0f, fc.Cam.transform.eulerAngles.y, 0f)) * (cp - him); float off = Mathf.Abs(rel.x - set);
                 float d = (cp - (him + Vector3.up * 1.6f)).magnitude; bool solid = CamLine(him + Vector3.up * 1.6f, cp, pl, out var hs, 0f); o.Frames++; o.All += dt;
-                if (off > o.Off) { o.Off = off; o.OffAt = turned; } if (d < o.Near) { o.Near = d; o.NearAt = turned; } if (dWas >= 0f && Mathf.Abs(fc.DistNow - dWas) > o.Jump) { o.Jump = Mathf.Abs(fc.DistNow - dWas); o.JumpAt = turned; } dWas = fc.DistNow;
+                bool slid = fc.PullNow < 1f; if (slid) { o.Slid += dt; slidRun += dt; o.SlidLong = Mathf.Max(o.SlidLong, slidRun); } else slidRun = 0f; if (fc.HimFaded > 0f) o.Faded += dt;
+                if (SideInWall(fc.Cam, pl, out var wn)) { o.Wall++; if (o.WallAt == "") o.WallAt = $"{wn} at {turned:0} deg"; } if (CamLine(him + Vector3.up * 1.6f, cp, pl, out _, 0f)) o.Line++;
+                if (haveRel && (rel - relWas).magnitude > o.Step) { o.Step = (rel - relWas).magnitude; o.StepAt = turned; } relWas = rel; haveRel = true;
+                if (!slid && off > o.Off) { o.Off = off; o.OffAt = turned; } if (d < o.Near) { o.Near = d; o.NearAt = turned; } if (dWas >= 0f && Mathf.Abs(fc.DistNow - dWas) > o.Jump) { o.Jump = Mathf.Abs(fc.DistNow - dWas); o.JumpAt = turned; } dWas = fc.DistNow;
                 if (fc.SideShut) o.Shut += dt; if (solid) { o.In += dt; inRun += dt; o.InLong = Mathf.Max(o.InLong, inRun); } else inRun = 0f;
                 var vp = fc.Cam.WorldToViewportPoint(him + Vector3.up * 1.5f); if (vp.z > 0f && vp.x > 0f && vp.x < 1f && vp.y > 0f && vp.y < 1f) o.Seen += dt;
                 if (turned >= next) { rows.Add(FormattableString($"{tag},{next},{rel.x:0.000},{-rel.z:0.000},{rel.y:0.000},{fc.DistNow:0.00},{d:0.00},{(fc.SideShut ? 1 : 0)},{(solid ? hs.collider.name + " " + hs.distance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "-")}")); next += 15; }
@@ -65,8 +75,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     var o = new SideSum(); string tag = s.f + " " + nm; yield return SideTurn(s.at, s.yaw, pitch, aim, o, rows, tag);
                     if (o.Off > worst) { worst = o.Off; worstAt = tag; } if (o.Near < nearest) { nearest = o.Near; nearestAt = $"{tag}, turned {o.NearAt:0} deg"; }
-                    CamSay($"  {s.n}, {nm}: he stands {(T.Player.transform.position - s.at).magnitude:0.00} m from the asked spot; {o.Frames} frames; side off the set value at most {o.Off * 100f:0.0} cm (turned {o.OffAt:0} deg); nearest to his head {o.Near:0.00} m (turned {o.NearAt:0}); the arm's biggest change in a frame {o.Jump * 100f:0} cm (turned {o.JumpAt:0}); no free place on the arm's line {o.Shut:0.00} s of {o.All:0.00}; something solid between his head and the camera {o.In:0.00} s, unbroken {o.InLong:0.00} s; his chest inside the frame {o.Seen / Mathf.Max(0.01f, o.All) * 100f:0}% of the time");
-                    CamCheck(o.Off <= 0.02f, $"S: {s.n}, {nm}: the side offset stays within 2 cm over the full turn ({o.Off * 100f:0.0} cm)");
+                    CamSay($"  {s.n}, {nm}: he stands {(T.Player.transform.position - s.at).magnitude:0.00} m from the asked spot; {o.Frames} frames; side off the set value at most {o.Off * 100f:0.0} cm (turned {o.OffAt:0} deg); nearest to his head {o.Near:0.00} m (turned {o.NearAt:0}); the arm's biggest change in a frame {o.Jump * 100f:0} cm (turned {o.JumpAt:0}); no free place at the set side {o.Shut:0.00} s of {o.All:0.00}; slid in toward his head {o.Slid:0.00} s, longest {o.SlidLong:0.00} s; he is fading or gone {o.Faded:0.00} s; frames inside something solid {o.Wall}{(o.Wall > 0 ? " (" + o.WallAt + ")" : "")}; frames with something solid between him and the camera {o.Line}; the camera's biggest step round him in a frame {o.Step * 100f:0} cm (turned {o.StepAt:0}); something solid between his head and the camera {o.In:0.00} s, unbroken {o.InLong:0.00} s; his chest inside the frame {o.Seen / Mathf.Max(0.01f, o.All) * 100f:0}% of the time");
+                    CamCheck(o.Off <= 0.02f, $"S: {s.n}, {nm}: the side offset stays within 2 cm wherever a place at the set side is free ({o.Off * 100f:0.0} cm)"); CamCheck(o.Wall == 0 && o.Line == 0, $"W: {s.n}, {nm}: 0 frames inside a wall and 0 with a wall between him and the camera ({o.Wall}, {o.Line})"); if (!s.f.Contains("touch")) CamCheck(o.Slid <= 0f, $"K: {s.n}, {nm}: he does not touch a wall, so the camera never leaves its set side ({o.Slid:0.00} s slid)");
                 }
                 O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); T.Player.Teleport(s.at + Vector3.up * 0.1f, s.yaw); fc.Yaw = s.yaw; fc.Pitch = p0; fc.ResetClip(); yield return TightWait(2f); CamStill(fc, T.Player, s.f);
             }
