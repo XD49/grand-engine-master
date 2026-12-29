@@ -16,13 +16,21 @@ namespace GE.Survival.Terrain.EditorTools
         static ulong Ground(TerrainGen g, Vector2 c) { ulong h = H0; for (float z = -500f; z <= 500f; z += 10f) for (float x = -500f; x <= 500f; x += 10f) { h = Mix(h, g.Height(c.x + x, c.y + z)); h = Mix(h, g.WaterLevel(c.x + x, c.y + z)); } return h; }
         static ulong Winds(TerrainGen g, Vector2 c) { ulong h = H0; for (float z = -500f; z <= 500f; z += 25f) for (float x = -500f; x <= 500f; x += 25f) { var d = g.Valley.Wind(c.x + x, c.y + z, out float s); h = Mix(Mix(Mix(h, d.x), d.y), s); } return h; }
         static ulong Trees(IEnumerable<ForestTree> l) { ulong h = H0; foreach (var t in l) { h = Mix(Mix(Mix(Mix(h, t.Pos.x), t.Pos.y), t.ButtCm), t.HeightM); h = Mix(h, (int)t.Kind + (t.Burnt ? 10 : 0)); } return h; }
+        // -forestOnly "today 5,12km 3": these lands only (a look at one fault; the gate itself runs without it)
+        static bool Asked(bool big, int seed) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-forestOnly"); return i < 0 || i + 1 >= a.Length || a[i + 1].Split(',').Contains($"{(big ? "12km" : "today")} {seed}"); }
+        // what the land says of water round a point the rule and the search disagree on
+        static string Why(TerrainGen g, Vector2 q)
+        {
+            var i = g.Info(q.x, q.y, 7f); float most = -99f, d0 = 99f; string kind = "none"; for (float r = 0f; r <= 7.5f; r += 0.25f) for (int k = 0; k < 48; k++) { float a = k * Mathf.PI / 24f, x = q.x + r * Mathf.Cos(a), z = q.y + r * Mathf.Sin(a), wl = g.WaterLevel(x, z); if (wl == GE.Survival.Core.GroundData.NoWater) continue; float o = wl - g.Height(x, z); if (o > most) most = o; if (o > 0f && r < d0) { d0 = r; kind = g.Info(x, z, 2f).Water.ToString(); } }
+            return $" [the land's own answer: {i.Water}, running {i.Running}, {i.WaterDist:0.00} m; standing water in 7.5 m: {kind} at {d0:0.00} m, at its deepest {most:0.00} m over the ground]";
+        }
         public static void CheckAndQuit()
         {
-            int bad = 0; var o = new List<string>(); void Say(string s) { o.Add(s); Debug.Log("FORG " + s); } void Check(bool ok, string s) { if (!ok) bad++; Say((ok ? "PASS " : "FAIL ") + s); }
+            int bad = 0, rockWater = 0, rockBank = 0; var o = new List<string>(); void Say(string s) { o.Add(s); Debug.Log("FORG " + s); } void Check(bool ok, string s) { if (!ok) bad++; Say((ok ? "PASS " : "FAIL ") + s); }
             try
             {
                 var asset = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset"); Check(!asset.shape.valley.deadForest, "the asset's own switch is off");
-                foreach (bool big in new[] { false, true }) for (int seed = 1; seed <= 8; seed++)
+                foreach (bool big in new[] { false, true }) for (int seed = 1; seed <= 8; seed++) if (Asked(big, seed))
                 {
                     string w = $"{(big ? "12 km" : "today")} seed {seed}: "; var t = Object.Instantiate(asset); t.shape.valley.land12k = big; t.shape.valley.deadForest = false; var at = t.StartPlaceM(seed);
                     var g = t.GameLand(seed); Check(g.Valley.Forest == null, w + "no forest with the switch off"); ulong g0 = Ground(g, at), w0 = Winds(g, at);
@@ -36,7 +44,7 @@ namespace GE.Survival.Terrain.EditorTools
                     var l = f.Near(f.Centre.x, f.Centre.y, 430f); var live = l.Where(q => !q.Burnt).ToList();
                     Check(f.Share(at.x, at.y) > 0.99f, w + $"the start stands inside it (share {f.Share(at.x, at.y):0.00})");
                     int inside = 0; for (float z = -600f; z <= 600f; z += 10f) for (float x = -600f; x <= 600f; x += 10f) if (f.Share(f.Centre.x + x, f.Centre.y + z) > 0.5f) inside++; float across = 2f * Mathf.Sqrt(inside * 100f / Mathf.PI);
-                    Check(across > 480f && across < 720f, w + $"about 600 m across: {across:0} m"); Check(f.DryShare > 0.7f, w + $"{100f * f.DryShare:0} % of its ground can carry trees");
+                    Check(across > 480f && across < 720f, w + $"about 600 m across: {across:0} m"); { string s = w + $"{100f * f.DryShare:0} % of its ground can carry trees"; if (big) Check(f.DryShare > 0.7f, s); else Say("  " + s + " (no limit on today's land: Lead 29 Dec)"); }
                     int wet = l.Count(q => g.WaterLevel(q.Pos.x, q.Pos.y) > g.Height(q.Pos.x, q.Pos.y)); Check(wet == 0, w + $"{wet} trees in water");
                     float liveNear = live.Count == 0 ? 0f : live.Min(q => (q.Pos - at).magnitude); Check(liveNear >= DeadForest.StartBurntM, w + $"no tree he can fell within {DeadForest.StartBurntM:0} m of the start: nearest {liveNear:0} m"); Check(l.All(q => (q.Pos - at).magnitude >= DeadForest.StartClearM), w + "the start itself is bare");
                     // spacing where it is full forest, live trees
@@ -48,10 +56,26 @@ namespace GE.Survival.Terrain.EditorTools
                     var parts = new HashSet<Vector2Int>(); for (float z = -450f; z <= 450f; z += 60f) for (float x = -450f; x <= 450f; x += 60f) foreach (var q in f.Near(f.Centre.x + x, f.Centre.y + z, 50f)) parts.Add(q.Cell); Check(l.All(q => parts.Contains(q.Cell)), w + "asked for in parts: the same trees");
                     var f2 = t.GameLand(seed).Valley.Forest; Check(Trees(f2.Near(f.Centre.x, f.Centre.y, 430f)) == Trees(l), w + "a land made anew: the same trees");
                     float wLo = 9f, wHi = -9f; foreach (var q in live) if (f.Alive(q.Pos.x, q.Pos.y) >= 1f) { g.Valley.Wind(q.Pos.x, q.Pos.y, out float s); wLo = Mathf.Min(wLo, s); wHi = Mathf.Max(wHi, s); } Check(wLo > DeadForest.WindShare - 0.001f && wHi < DeadForest.WindShare + 0.001f, w + $"the wind inside is steady: {wLo:0.00} to {wHi:0.00} of the weather's");
+                    // big rocks (d): against a search of its own, 0.5 m steps over the ground round the point, for running water that stands over the ground
+                    {
+                        float bank = DeadForest.BigRockBankM; bool Runs(float x, float z) => g.WaterLevel(x, z) > g.Height(x, z) && g.Info(x, z, 2f).Running;
+                        float River(Vector2 q) { if (Runs(q.x, q.y)) return 0f; for (float r = 0.5f; r <= bank + 1.5f; r += 0.5f) { int n = Mathf.CeilToInt(2f * Mathf.PI * r / 0.5f); for (int i = 0; i < n; i++) { float a = 2f * Mathf.PI * i / n; if (Runs(q.x + r * Mathf.Cos(a), q.y + r * Mathf.Sin(a))) return r; } } return 99f; }
+                        int outN = 0, outBad = 0, inWater = 0, inBank = 0, inFar = 0, edge = 0, wrong = 0; string first = ""; var ask = new List<Vector2>(); void One(Vector2 q) => ask.Add(q); void Judge(Vector2 q, float d)
+                        {
+                            bool may = f.BigRockMayLie(q.x, q.y); if (f.Share(q.x, q.y) <= 0f) { outN++; if (!may) outBad++; return; }
+                            if (d > bank - 0.75f && d < bank + 0.75f) { edge++; return; } bool want = d <= bank; if (d <= 0f) inWater++; else if (want) inBank++; else inFar++; if (may != want) { wrong++; if (wrong <= 4) first += $"; at {q.x:0.0}, {q.y:0.0}: river {d:0.0} m off, the rule says {may}{Why(g, q)}"; }
+                        }
+                        for (float z = -560f; z <= 560f; z += 40f) for (float x = -560f; x <= 560f; x += 40f) One(f.Centre + new Vector2(x, z));
+                        var run = new List<Vector2>(); for (int k = 0; k < g.Valley.RiverPoints; k++) { var c = g.Valley.RiverWorld(k); if (f.Share(c.x, c.y) > 0f && g.Valley.RiverWetAt(k)) run.Add(c); }
+                        for (int k = 0; k < run.Count; k += Mathf.Max(1, run.Count / 60)) { var c = run[k]; One(c); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f, r = 3f + 3f * (i % 4); One(c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r); } }
+                        var far = new float[ask.Count]; System.Threading.Tasks.Parallel.For(0, ask.Count, k => far[k] = f.Share(ask[k].x, ask[k].y) <= 0f ? 99f : River(ask[k])); for (int k = 0; k < ask.Count; k++) Judge(ask[k], far[k]);
+                        rockWater += inWater; rockBank += inBank; Check(outN > 50 && outBad == 0 && inFar > 50 && wrong == 0, w + $"big rocks: allowed at all {outN - outBad} of {outN} points outside the forest; inside it {inWater} in the river, {inBank} on its bank, {inFar} away from it, {wrong} answered wrong ({edge} too near the {bank:0.#} m line to judge){first}");
+                    }
                     var sc = TerrainTrees.TreesNear(g, at.x, at.y, 500f); Check(sc.All(q => f.Share(q.Pos.x, q.Pos.y) <= 0f), w + $"none of the land's scattered trees stands in it ({sc0} within 500 m before, {sc.Count} now)"); Object.DestroyImmediate(t);
                 }
             }
             catch (System.Exception e) { bad++; Say("FAIL " + e); }
+            Check(rockWater > 20 && rockBank > 20, $"the river rule was tried in the water ({rockWater} points) and on the bank ({rockBank}) over all lands");
             Say(bad == 0 ? "GATE PASS" : $"GATE FAIL {bad}"); var p = Arg("-forestOut"); if (p != null) File.WriteAllLines(p, o); EditorApplication.Exit(bad == 0 ? 0 : 1);
         }
     }

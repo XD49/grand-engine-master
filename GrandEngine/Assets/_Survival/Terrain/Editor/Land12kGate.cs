@@ -13,20 +13,20 @@ namespace GE.Survival.Terrain.EditorTools
     public static class Land12kGate
     {
         const string Path0 = "Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset"; const int Seeds = 8;
-        static string Arg(string n) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
-        static ulong Mix(ulong h, float v) { h ^= (uint)System.BitConverter.SingleToInt32Bits(v); return h * 1099511628211UL; }
+        internal static string Arg(string n) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+        internal static ulong Mix(ulong h, float v) { h ^= (uint)System.BitConverter.SingleToInt32Bits(v); return h * 1099511628211UL; }
         const ulong H0 = 1469598103934665603UL;
 
-        static bool SetSwitch(TerrainShape s, bool on) { var f = typeof(ValleyShape).GetField("land12k"); if (f == null) return false; f.SetValue(s.valley, on); return true; }
+        internal static bool SetSwitch(TerrainShape s, bool on) { var f = typeof(ValleyShape).GetField("land12k"); if (f == null) return false; f.SetValue(s.valley, on); return true; }
         static Vector2 Start(TerrainSettings t, int seed) { var m = typeof(TerrainSettings).GetMethod("StartPlaceM"); return m != null ? (Vector2)m.Invoke(t, new object[] { seed }) : t.startSiteOn ? t.startSiteM : Vector2.zero; }
-        static TerrainGen Land(TerrainSettings t, int seed)
+        internal static TerrainGen Land(TerrainSettings t, int seed)
         {
             var m = typeof(TerrainSettings).GetMethod("GameLand"); var g = m != null ? (TerrainGen)m.Invoke(t, new object[] { seed }) : new TerrainGen(seed, t.shape) { Scale = TerrainOne.Scales[0], KeepFloorM = TerrainOne.ScaleKeepFloorM[0] };
             g.BornSnowM = t.bornSnowM; g.BornPackedM = t.bornPackedM; return g;
         }
         // name -> hash, for one seed
         static float startUneven, startWet, startFlat; // the last land's start circle: height range m, share of water, share under 10 deg
-        static List<string> Facts(TerrainSettings t, int seed, out string note)
+        internal static List<string> Facts(TerrainSettings t, int seed, out string note)
         {
             var r = new List<string>(); var sw = System.Diagnostics.Stopwatch.StartNew(); var g = Land(t, seed); double made = sw.Elapsed.TotalSeconds; var at = Start(t, seed);
             r.Add($"start place {at.x:R},{at.y:R}"); r.Add($"net {g.Valley.Net.Fingerprint()}");
@@ -51,7 +51,7 @@ namespace GE.Survival.Terrain.EditorTools
             return r;
         }
 
-        static TerrainSettings Copy() => Object.Instantiate(AssetDatabase.LoadAssetAtPath<TerrainSettings>(Path0));
+        internal static TerrainSettings Copy() => Object.Instantiate(AssetDatabase.LoadAssetAtPath<TerrainSettings>(Path0));
         public static void WriteAndQuit()
         {
             int code = 0; var o = new List<string>();

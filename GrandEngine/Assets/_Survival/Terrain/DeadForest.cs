@@ -25,9 +25,9 @@ namespace GE.Survival.Terrain
         public Func<float, float, bool> Burnt;
         const float BurntStandShare = 0.6f; // the rest went down and burnt away
         /// <summary>What the standing trees stop, as the shelter rays' own number (0 open, 1 full lee): the same everywhere inside, so the feels-like is steady (the director 12-29). First guess</summary>
-        public const float FullShelter = 0.8f;
+        public const float FullShelter = 1f;
         /// <summary>The wind's share inside for whoever reads the land's wind (the items' rules): what FullShelter leaves of it</summary>
-        public const float WindShare = 0.3f;
+        public const float WindShare = 0.15f;
         /// <summary>Born snow inside x this (the director 12-29: deeper snow). First guess, for his tuning</summary>
         public const float SnowMul = 1.4f;
         /// <summary>Told when a land with a forest is made (Camp/ForestWood listens)</summary>
@@ -69,6 +69,16 @@ namespace GE.Survival.Terrain
         {
             float s = Share(x, z); if (s <= 0f) return 0f; if (Burnt != null) return Burnt(x, z) ? 0f : s;
             float d = Mathf.Sqrt((x - Start.x) * (x - Start.x) + (z - Start.y) * (z - Start.y)), k = Mathf.Clamp01((d - StartBurntM) / 25f); return s * k * k * (3f - 2f * k);
+        }
+        /// <summary>Big rocks (director 29 Dec): inside the forest they lie in the river only, or on its bank within BigRockBankM; outside it this says nothing. For whoever lays rocks to ask</summary>
+        public static float BigRockBankM = 6f; // a stand-in (Lead 29 Dec); its row in numbers.csv is forest.big_rock_bank_m
+        public bool BigRockMayLie(float x, float z)
+        {
+            if (Share(x, z) <= 0f || land.RunningAt(x, z)) return true;
+            // running water that stands there, looked for on a 0.5 m grid: the land's nearest-water answer takes a lake's shore for the creek that runs into it, and once a dry line for water
+            float bankM = BigRockBankM; const float step = 0.5f; int n = Mathf.FloorToInt(bankM / step);
+            for (int j = -n; j <= n; j++) for (int i = -n; i <= n; i++) { float dx = i * step, dz = j * step; if (dx * dx + dz * dz <= bankM * bankM && land.RunningAt(x + dx, z + dz)) return true; }
+            return false;
         }
         public static Vector2Int CellOf(float x, float z) => new Vector2Int(Mathf.FloorToInt(x / CellM), Mathf.FloorToInt(z / CellM));
         bool Raw(int cx, int cz, out Vector2 p, out float pick)

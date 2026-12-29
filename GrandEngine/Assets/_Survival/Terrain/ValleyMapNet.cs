@@ -50,6 +50,9 @@ namespace GE.Survival.Terrain
         }
         float[] dMainC; Vector2[] mainPts;
         public ValleyNet Net => net;
+        LandTiers tiers;
+        /// <summary>LAND-12K-1 stage 6: the walk from home and the four tiers of the 12 km land, made when first asked for (about a second); null on today's land</summary>
+        public LandTiers Tiers => tiers ?? (S.land12k && net != null ? tiers = new LandTiers(net) : null);
         float netBuildMs; bool pondOnCreek; float reliefR; float spawnFromMain; int[] lineOrder;
 
         [System.Serializable] sealed class NetPaste { public ValleyNetSettings net = new ValleyNetSettings(); }
@@ -68,7 +71,7 @@ namespace GE.Survival.Terrain
         void NetFrame()
         {
             float tn = Time.realtimeSinceStartup;
-            net = new ValleyNet(Seed, S.land12k ? Land12k.Net(Seed) : NetSettingsOf(S.netJson)); var ns = net.S;
+            net = NetKeep.Get(Seed, S.land12k ? Land12k.Net(Seed) : NetSettingsOf(S.netJson)); var ns = net.S;
             netBuildMs = (Time.realtimeSinceStartup - tn) * 1000f;
             NetFillLakes();
             Cell = Mathf.Max(2f, S.mapCell); N = Mathf.Max(16, Mathf.RoundToInt((S.land12k ? S.land12kMapM : S.mapSize) / Cell));

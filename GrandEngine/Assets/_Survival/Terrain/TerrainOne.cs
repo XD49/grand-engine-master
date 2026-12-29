@@ -151,9 +151,12 @@ namespace GE.Survival.Terrain
             if (worldRoot) Destroy(worldRoot.gameObject);
             worldRoot = new GameObject("World").transform; worldRoot.SetParent(transform, false);
             float t0 = Time.realtimeSinceStartup;
+            NetKeep.On = keepLand && !have; // cut 2: a start's own land may take its river net from the disk
             Gen = new TerrainGen(Seed, settings.shape, have ? LandKeep.Valley : null) { BornSnowM = settings.bornSnowM > 0f ? settings.bornSnowM : bornSnowM, BornPackedM = settings.bornSnowM > 0f ? settings.bornPackedM : 0f, Scale = WorldScale, KeepFloorM = KeepFloorM };
-            settings.WithForest(Gen); if (Gen.Valley?.Forest != null) { if (!ForestView) { ForestView = new GameObject("Dead forest").AddComponent<DeadForestView>(); ForestView.transform.SetParent(transform, false); ForestView.Bind(this); } Debug.Log(Gen.Valley.Forest.Summary()); DeadForest.Tell(); }
+            NetKeep.On = false; settings.WithForest(Gen); if (Gen.Valley?.Forest != null) { if (!ForestView) { ForestView = new GameObject("Dead forest").AddComponent<DeadForestView>(); ForestView.transform.SetParent(transform, false); ForestView.Bind(this); } Debug.Log(Gen.Valley.Forest.Summary()); DeadForest.Tell(); }
             LandStamps.Fill(Gen, StartSite); // CRASH-REBUILD-1 (Coder 3, the Lead's grant 12-28): the landmarks' stamps go into the land before anything is made from it
+            // LAND-12K-1 cut 1: the water's sheets are counted on other threads while the ground is made (they read the valley's numbers alone, never the stamps)
+            WaterOnTheWay = !have && Gen.Valley != null && Application.isPlaying && !WaterAtOnce ? WaterSurfaces.Later(Gen.Valley, new Vector2(toStart ? StartSite.x : keep.x, toStart ? StartSite.z : keep.z)) : null;
             if (Trees) Trees.Clear();
             Window?.Dispose();
             if (settings.streamWindow || forceWindow)
@@ -182,8 +185,13 @@ namespace GE.Survival.Terrain
             GE.Survival.Core.ViewOptions.FarClipMinM = Gen.Valley != null ? settings.farRadius + 10f : 0f; // BIOME-1: the walls read through the haze
             var sk = new GameObject("Ring skirts").AddComponent<Skirts>(); sk.transform.SetParent(worldRoot, false); sk.Build(Chunks, judge, body.groundMaterial);
             if (Window == null) EdgeWalls();
-            WaterBodies = have ? WaterSurfaces.Put(LandKeep.Water, worldRoot) : Gen.Valley != null ? WaterSurfaces.Build(Gen.Valley, worldRoot) : 0;
-            if (keepLand && !have) LandKeep.Water = WaterSurfaces.Sheets(worldRoot);
+            keepWater = keepLand && !have;
+            if (WaterOnTheWay != null) HangWater(int.MaxValue);
+            else
+            {
+                WaterBodies = have ? WaterSurfaces.Put(LandKeep.Water, worldRoot) : Gen.Valley != null ? WaterSurfaces.Build(Gen.Valley, worldRoot) : 0;
+                if (keepWater) LandKeep.Water = WaterSurfaces.Sheets(worldRoot);
+            }
             Player.Ground = Ground;
             Ice = Gen.Valley != null ? ThinIce.Make(worldRoot, Player, Ground) : null; // ICE-CRACK-1
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
@@ -193,7 +201,17 @@ namespace GE.Survival.Terrain
             builtKey = Key(); pendingKey = null; Builds++; Ready = true;
             if (Gen.Valley != null) Debug.Log("BIOME " + Gen.Valley.Describe());
             Debug.Log($"TERRAIN seed {Seed}: {Ground.Nx}x{Ground.Nz} points ({settings.patchSize:0} m at {settings.cellSize} m) generated in {GenerateMs:0} ms; " +
-                      $"ring {Chunks.Shown} of {Chunks.ChunksX * Chunks.ChunksZ} chunks drawn in {RingMs:0} ms; far land {Far.Tiles} tiles in {Far.BuildMs:0} ms; the land is {(keepLand ? LandKeep.LastSaid : "made, not kept")}");
+                      $"ring {Chunks.Shown} of {Chunks.ChunksX * Chunks.ChunksZ} chunks drawn in {RingMs:0} ms; far land {Far.Tiles} tiles in {Far.BuildMs:0} ms; the land is {(keepLand ? LandKeep.LastSaid : "made, not kept")}{(have ? "" : "; its river net " + NetKeep.LastSaid)}");
+        }
+
+        // LAND-12K-1 cut 1: the sheets hang as they come, the nearest first; the ones not ready when the land is come in the frames after
+        public static bool WaterAtOnce = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-waterAtOnce") >= 0; // the old way, for comparison
+        public WaterSurfaces.WaterLater WaterOnTheWay { get; private set; } bool keepWater;
+        void HangWater(int most)
+        {
+            if (WaterOnTheWay == null) return; bool all = WaterOnTheWay.Put(worldRoot, most); WaterBodies = WaterOnTheWay.Made; if (!all) return;
+            if (keepWater && LandKeep.Valley == Gen.Valley) LandKeep.Water = WaterOnTheWay.Sheets(); // a restart before this finds a part missing and makes the land again
+            WaterOnTheWay = null;
         }
 
         void EdgeWalls()
@@ -211,6 +229,7 @@ namespace GE.Survival.Terrain
         void Update()
         {
             if (!Ready) return;
+            HangWater(1);
             if (DayFog) ApplyDayFog(); // live
             var kb = Keyboard.current;
             if (kb != null && GE.Survival.Core.ViewOptions.DebugOk(kb)) // KEYS-2: Alt in play; fast is Alt+F10 there (Alt+F4 closes the window)

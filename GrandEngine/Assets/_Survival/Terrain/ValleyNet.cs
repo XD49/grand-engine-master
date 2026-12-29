@@ -127,7 +127,7 @@ namespace GE.Survival.Terrain
         public float startAtR = 400f;         // the search circle around it, m
     }
 
-    public sealed class ValleyNet
+    public sealed partial class ValleyNet
     {
         public struct Junction { public float X, Z; public int Arms; public float Area; public bool Major; }
         public sealed class RiverLine { public List<float> X = new List<float>(), Z = new List<float>(), Area = new List<float>(), H = new List<float>(); public int From = -1, To = -1; }
@@ -141,7 +141,7 @@ namespace GE.Survival.Terrain
         public readonly List<Junction> Junctions = new List<Junction>();
         public readonly List<RiverLine> Rivers = new List<RiverLine>();
         public float StartX, StartZ; public bool HasStart;
-        public double BuildMs, ErodeMs;
+        public double BuildMs, ErodeMs; // BuildMs: making it, or reading it from the disk (NetKeep)
 
         float[] hf; int[] order; float[] upl; float[] kf, jit; float[] capOf, gH, gTop, gPeak; float gb; int startGrow = 1, bSeed;
         public static Action<string, float[]> Probe; // parity gate only: each stage's numbers (null in the game)
