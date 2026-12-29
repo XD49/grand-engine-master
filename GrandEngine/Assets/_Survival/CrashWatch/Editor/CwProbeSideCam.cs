@@ -18,9 +18,9 @@ namespace GE.Survival.CrashWatch.EditorTools
         sealed class SideSum { public float Off, OffAt, Slid, SlidLong, Faded, BackS, Step, StepAt; public int Wall, Line; public string WallAt = ""; public float Near = 9f, NearAt, Jump, JumpAt, Shut, In, All, InLong, Seen, CovMax; public int Frames; }
         // the camera or a corner of its picture inside something solid (his own body and the ground's own skin not counted out: the ground counts)
         static readonly Collider[] sideHits = new Collider[16];
-        static bool SideInWall(Camera cam, Walker pl, out string name)
+        static bool SideInWall(FollowCamera fc, Vector3 at, Walker pl, out string name) // with the near clip the picture is really drawn with: the look writes 0.1 into the camera each frame, the follow camera's own (NearDrawn) goes in right before it draws
         {
-            float n = cam.nearClipPlane, h = n * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), w = h * cam.aspect; int k = Physics.OverlapSphereNonAlloc(cam.transform.position, Mathf.Sqrt(n * n + h * h + w * w), sideHits, ~0, QueryTriggerInteraction.Ignore); name = "";
+            var cam = fc.Cam; float n = fc.NearDrawn > 0f ? fc.NearDrawn : cam.nearClipPlane, h = n * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), w = h * cam.aspect; int k = Physics.OverlapSphereNonAlloc(at, Mathf.Sqrt(n * n + h * h + w * w), sideHits, ~0, QueryTriggerInteraction.Ignore); name = "";
             for (int i = 0; i < k; i++) if (!CamMine(sideHits[i], pl)) { name = sideHits[i].name; return true; } return false;
         }
         // one full turn of the view, 90 deg a second to the right, as the mouse does it
@@ -34,7 +34,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var cp = fc.Cam.transform.position; var him = pl.transform.position; var rel = Quaternion.Inverse(Quaternion.Euler(0f, fc.Cam.transform.eulerAngles.y, 0f)) * (cp - him); float off = Mathf.Abs(rel.x - set);
                 float d = (cp - (him + Vector3.up * 1.6f)).magnitude; bool solid = CamLine(him + Vector3.up * 1.6f, cp, pl, out var hs, 0f); o.Frames++; o.All += dt;
                 bool slid = fc.PullNow < 1f; if (slid) { o.Slid += dt; slidRun += dt; o.SlidLong = Mathf.Max(o.SlidLong, slidRun); } else slidRun = 0f; if (fc.HimFaded > 0f) o.Faded += dt;
-                if (SideInWall(fc.Cam, pl, out var wn)) { o.Wall++; if (o.WallAt == "") o.WallAt = $"{wn} at {turned:0} deg"; } if (CamLine(him + Vector3.up * 1.6f, cp, pl, out _, 0f)) o.Line++;
+                if (SideInWall(fc, cp, pl, out var wn)) { o.Wall++; if (o.WallAt == "") o.WallAt = $"{wn} at {turned:0} deg"; } if (CamLine(him + Vector3.up * 1.6f, cp, pl, out _, 0f)) o.Line++;
                 if (haveRel && (rel - relWas).magnitude > o.Step) { o.Step = (rel - relWas).magnitude; o.StepAt = turned; } relWas = rel; haveRel = true;
                 if (!slid && off > o.Off) { o.Off = off; o.OffAt = turned; } if (d < o.Near) { o.Near = d; o.NearAt = turned; } if (dWas >= 0f && Mathf.Abs(fc.DistNow - dWas) > o.Jump) { o.Jump = Mathf.Abs(fc.DistNow - dWas); o.JumpAt = turned; } dWas = fc.DistNow;
                 if (fc.SideShut) o.Shut += dt; if (solid) { o.In += dt; inRun += dt; o.InLong = Mathf.Max(o.InLong, inRun); } else inRun = 0f;
@@ -81,6 +81,10 @@ namespace GE.Survival.CrashWatch.EditorTools
                 O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); T.Player.Teleport(s.at + Vector3.up * 0.1f, s.yaw); fc.Yaw = s.yaw; fc.Pitch = p0; fc.ResetClip(); yield return TightWait(2f); CamStill(fc, T.Player, s.f);
             }
             CamSay($"  ALL PLACES: side off the set value at most {worst * 100f:0.0} cm ({worstAt}); nearest to his head {nearest:0.00} m ({nearestAt})");
+            { // the check can see a camera in the wall: the same count at places 8 cm and 2 cm before its face and in its middle
+                var c0 = new Vector3(mid.x, mid.y + 1.5f, face); bool before = SideInWall(fc, c0 + Vector3.back * 0.08f, T.Player, out _), edge = SideInWall(fc, c0 + Vector3.back * 0.02f, T.Player, out _), deep = SideInWall(fc, c0 + Vector3.forward * 0.15f, T.Player, out _);
+                CamCheck(!before && edge && deep, $"W0: the same count sees a camera 2 cm before the wall's face ({edge}) and inside it ({deep}), and none 8 cm before it ({before}); the picture is drawn from {fc.NearDrawn * 100f:0} cm on");
+            }
             // the check can see a slide: today's old camera at the wall on his right
             { bool was = FollowCamera.TightOn; FollowCamera.TightOn = false; var o = new SideSum(); yield return SideTurn(By(touch), 270f, p0, false, o, rows, "OLD CAMERA right_touch"); FollowCamera.TightOn = was; CamCheck(o.Off > 0.05f, $"S0: the same count on the old camera (cam.tight off), touching the wall, does see its side slide ({o.Off * 100f:0} cm)"); }
             File.WriteAllLines(outDir + $"side_turns_{CamTag}_seed{seed}.csv", rows); Object.Destroy(root.gameObject); CrashWatchPatrol.ProbeHold = false;
