@@ -251,3 +251,7 @@ fire.charcoal_heat_x,1.8,times the heat of the same weight of wood (stand-in),1,
 fire.charcoal_lump_cm,6,cm as the fire counts it; drawn twice as thick (stand-in),2,20
 fire.charcoal_lump_m,0.2,m (stand-in),0.05,0.34
 fire.charcoal_near_m,1.5,m: a glow this near keeps the wood a fire's (stand-in),0.3,5
+fire.charcoal_grey,0.17,how light a lump's black is: 0 = pure black; 1 = white (stand-in; read as the world opens),0.02,1
+fire.charcoal_ash_grey,0.42,how light the ash on it is (stand-in; read as the world opens),0.02,1
+fire.charcoal_ash_share,0.25,more = more of a lump under ash (stand-in; read as the world opens),0,1
+fire.charcoal_uneven,0.3,share a lump is drawn smaller or bigger than its weight says (stand-in),0,0.6

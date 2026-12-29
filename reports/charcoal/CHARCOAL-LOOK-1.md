@@ -1,8 +1,10 @@
 # CHARCOAL-LOOK-1: the look run, and the plan for soot and charcoal
 
-30 Dec 2026, Coder 6. Branch `survival/charcoal-look-1`, one gate on top of the trunk 67f20c377. No game code is changed.
+30 Dec 2026, Coder 6. Branch `survival/charcoal-look-1`, one gate and the look of the lumps (`FireScene/CharcoalLook.cs`) on top of the trunk 67f20c377.
 
-**Not proven yet:** the gate compiles (76 assemblies, 0 errors). It has not run in Unity. No picture exists yet.
+**First run (laptop, 8ff0132be): failed at "the crosshair finds a lump".** The fault was the gate's: without a window the mouse cannot be locked, so the view never turned down to the lumps. Mended: it now logs what is aimed at and goes on after a fail.
+
+**Not proven yet:** the mended gate and the new look of the lumps compile. They have not run in Unity.
 
 ## The run
 
@@ -16,7 +18,7 @@
 
 ## The plan, no code yet: what the director will see
 
-All numbers are stand-ins. Points 1 to 5 are built on `survival/soot-fire-1` and wait for their Unity run. Points 6 to 10 are not built.
+All numbers are stand-ins. Points 1 to 5 are built on `survival/soot-fire-1` and wait for their Unity run. Points 6 to 10 are not built, but for 8.
 
 1. **A camp fire** darkens the snow round its melted hole, slowly: a little each minute, clearly black after ten.
 2. **Wood burnt right through** adds its own soot where it lay, so a big fire leaves a bigger mark.
@@ -25,7 +27,7 @@ All numbers are stand-ins. Points 1 to 5 are built on `survival/soot-fire-1` and
 5. **New snow covers all of it** in days, as it covers the crash's soot.
 6. **A torch in the hand** leaves nothing while he walks. My pick: keep it so. A black trail behind him would hide his footprints and lead back to camp by itself.
 7. **A torch that burns down to the hand and is let go** leaves the same small smudge as one put down. The stub is nearly all burnt, so today's rule may give it no flame long enough. To be checked in the soot run.
-8. **Charcoal lumps** are plain black rods today, 12 cm thick and 20 cm long. Plan: the hand stone's broken shape, drawn black with a grey edge, so they read as lumps and not as short sticks. No new art.
+8. **Charcoal lumps** were plain black rods, 12 cm thick and 20 cm long. Built now: the hauled stone's broken shape, uneven sizes, dull grey-black with a little ash grey. No new art file. Rows `fire.charcoal_grey`, `_ash_grey`, `_ash_share`, `_uneven`.
 9. **Charcoal burning** glows red with little flame, where wood flames. The heat stays 1.8 times wood's. This needs the fire's drawing, which is the office's file, so it is a request to them.
 10. **Turning to charcoal** leaves the fire's black mark on the snow, with the lumps lying on it. The change itself adds no soot, and burning the lumps adds a little.
 

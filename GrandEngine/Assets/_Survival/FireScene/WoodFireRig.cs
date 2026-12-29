@@ -187,7 +187,7 @@ namespace GE.Survival.FireScene
             shown.Clear(); views.Clear(); Hands.Clear(); PlacedAt.Clear(); CaughtAfter.Clear(); Dragged = null; dry?.Destroy(); dry = new WoodDryView(root);
             caps.Clear(); draw?.Dispose(); draw = null; slotOf.Clear(); dirtyWood.Clear(); wasInst = false;
             if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
-            draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat }, StoneKind());
+            draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat }, StoneKind(), LumpKind());
             W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; FireRocks.Hook(W); SnowRoof = null; GroundRoof = null; if (RoofOn) { SnowRoof = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null) { Wood = W }; W.Overhead = SnowRoof.At; W.OverheadStored = SnowRoof.AtStored; GroundRoof = new GroundRoof(SnowRoof); } Matches = startMatches; SceneS = 0f; // ROOF-1 behind fire.roof: off, nothing over the fire or the ground is asked (snow falls as before)
             bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => { float h = g.SurfaceHeight(x, z); var over = FloorOver; return over != null ? Mathf.Max(h, over(x, z)) : h; }, () => Dragged, (x, z) => g.SurfaceHeight(x, z)); bodies.Rest.Hook(bound); // HULL-SOLID-1 (Lead grant 12-28): FloorOver, when a scene sets it, names a solid floor that lies over the ground at a spot (a hull plate at a fire); not set = the ground alone, as before
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
@@ -516,7 +516,7 @@ namespace GE.Survival.FireScene
         {
             if (Instanced)
             {
-                var ax = axis.sqrMagnitude > 1e-8f ? axis.normalized : Vector3.right; bool none = p.Cm < 5f || p.Kind == "trunk";
+                var ax = axis.sqrMagnitude > 1e-8f ? axis.normalized : Vector3.right; bool none = p.Cm < 5f || p.Kind == "trunk" || CharcoalLook.Is(p);
                 for (int k = 0; k < 2; k++)
                 {
                     if (p.S.Length > 1 && k != (i == 0 ? 0 : 1)) continue;
@@ -600,13 +600,16 @@ namespace GE.Survival.FireScene
                     var col = s.S == SegState.Ash ? Ash : Color.Lerp(wood, Char, Mathf.Clamp01(scorch));
                     // SIZZLE (4): burnt wood out of the fire is matte black under a grey crust; water darkens it only a little (it does not go brown)
                     if (s.S == SegState.Cold && s.Charred) col = p.Kind == "charcoal" ? Char : Color.Lerp(Color.Lerp(Char, Crust, 0.15f + 0.7f * Mathf.Repeat(p.Id * 0.618f + i * 0.377f, 1f)), Char, Mathf.Clamp01(s.Wet / 0.5f) * 0.2f + Mathf.Clamp01(s.Heat) * 0.5f);
+                    bool lump = inst && CharcoalLook.Is(p);
+                    if (lump) col = CharcoalLook.Tint(s);
                     float flick = 0.75f + 0.5f * Mathf.PerlinNoise(t * 4f, p.Id * 1.7f + i);
                     var em = WoodFlames.Glow(s, flick, ref col);   // FIRE-VIEW-W 2 (Coder 4): the burning wood's look is the view's
                     if (inst)
                     {
-                        draw.Set(sl + i, 0, Matrix4x4.TRS(s.At, rot, scl), col, em);
+                        if (lump) DrawLump(sl + i, p, i, Matrix4x4.identity, col, em);
+                        else draw.Set(sl + i, 0, Matrix4x4.TRS(s.At, rot, scl), col, em);
                         int cs = sl + p.S.Length + 2 + i;
-                        if (dry != null && dry.CapPose(p, i, out var cm)) draw.Set(cs, 1, cm, WoodDryView.SnowCol, Color.black); else draw.Hide(cs);
+                        if (dry != null && dry.CapPose(p, i, out var cm)) draw.Set(cs, 1, lump ? CharcoalLook.Cap(p, s.At, r, cm) : cm, WoodDryView.SnowCol, Color.black); else draw.Hide(cs);
                     }
                     else { mpb.SetColor(BaseId, col); mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb); }
                     if (i == 0 || i == p.S.Length - 1) EndGrain(p, i, rot, axis, r, s, col, em, sl);
