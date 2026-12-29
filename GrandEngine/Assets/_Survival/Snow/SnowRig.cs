@@ -317,6 +317,8 @@ namespace GE.Survival.Snow
         // FIRESHELTER: the one-point form is the FIRE's (its only caller): rays at campfire height, so a knee-high wall shelters it.
         public float ShelterAt(Vector3 fireGround) => FireShelterAt(fireGround);
         public float FireShelterAt(Vector3 fireGround) => WithStand(fireGround, Rays(settings.felt, bound, fireGround, WindTowardAt(fireGround), settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider, ExtraWalls, ExtraShare));
+        // WEATHER-WORLD-1: the same rays against the home wind, whatever the live wind does (the fire's words count with it)
+        public float FireShelterHomeAt(Vector3 fireGround) => WithStand(fireGround, Rays(settings.felt, bound, fireGround, HomeToward, settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider, ExtraWalls, ExtraShare));
         // a body: rays at its knee and chest (x tall = its height / 1.8 m), as the felt cold has always read them
         public float ShelterAt(Vector3 feet, float tall) => WithStand(feet, Rays(settings.felt, bound, feet, WindTowardAt(feet), settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider, ExtraWalls, ExtraShare));
         // LAND-12K-1: the shelter a stand of trees gives at a place (0..1; null = none). The better of it and the rays counts; the cold's and the fire's own rules are as they were

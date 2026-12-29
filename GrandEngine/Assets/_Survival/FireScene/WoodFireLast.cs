@@ -72,19 +72,21 @@ namespace GE.Survival.FireScene
         // the open wind's mean over the last windMeanS (one sample a second)
         public float LastOpenWindMs
         {
-            get { float now = WindMs; return lastWind.Count > 0 ? lastWindSum / lastWind.Count : now; }
+            get { float now = LastHomeMs; return lastWind.Count > 0 ? lastWindSum / lastWind.Count : now; }
         }
         void LastWindSample()
         {
             if (Time.time - lastWindSampleAt < 1f) return; lastWindSampleAt = Time.time;
-            float w = WindMs; lastWind.Enqueue(w); lastWindSum += w;
+            float w = LastHomeMs; lastWind.Enqueue(w); lastWindSum += w;
             int keep = Mathf.Max(1, Mathf.RoundToInt(Last.windMeanS));
             while (lastWind.Count > keep) lastWindSum -= lastWind.Dequeue();
         }
         // the gates: forget the wind's past (after the weather was set by hand)
         public void LastWindReset() { lastWind.Clear(); lastWindSum = 0f; lastWindSampleAt = -1e9f; lastCountAt = -1e9f; }
 
-        public float LastShelterAt(Vector3 at) => W != null && W.Snow != null ? Mathf.Clamp01(W.Snow.ShelterAt(new Vector2(at.x, at.z))) : 0f;
+        // WEATHER-WORLD-1: the words count with the home wind (its direction, its shelter, no lull), so a short turn of the wind never flips them
+        float LastHomeMs => one && one.Snow ? WindMs / one.Snow.LiveShare : WindMs; Vector2 LastHomeToward => one && one.Snow ? one.Snow.HomeToward : WindToward;
+        public float LastShelterAt(Vector3 at) => W != null && W.Snow != null ? Mathf.Clamp01(W.Snow is GridWoodSnow gs ? gs.HomeShelterAt(new Vector2(at.x, at.z)) : W.Snow.ShelterAt(new Vector2(at.x, at.z))) : 0f;
         // the wind that reaches this fire: the open wind (tonight's, or the mean of now) after the fire's shelter, as the wood feels it
         public float LastWindAt(WoodGroup g) => Mathf.Max(0f, TonightWindMs != null ? TonightWindMs() : LastOpenWindMs) * (g != null ? 1f - LastShelterAt(g.At) : 1f);
         // game seconds to the next dawn (by day: the rest of the day and the night)
@@ -104,7 +106,7 @@ namespace GE.Survival.FireScene
         }
         public LastSim LastStart(WoodGroup g, float windAtFire, float horizon, string why = "asked", bool ahead = false)
         {
-            var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS), Embers = LastEmbers(g, Last) }; sim.GoneS = g != null && g.Burning == 0 ? Mathf.Max(Last.emberWaitS, Last.flameGoneS) : Last.flameGoneS;
+            var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = LastHomeToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS), Embers = LastEmbers(g, Last) }; sim.GoneS = g != null && g.Burning == 0 ? Mathf.Max(Last.emberWaitS, Last.flameGoneS) : Last.flameGoneS;
             sim.Sure = Mathf.Clamp(Last.sureShare, 0.5f, 1f); if (g == null || W == null) return sim; sim.Kw0 = g.Kw; sim.Burning0 = g.Burning;
             sim.At = g.At; sim.R = g.Radius + 1.5f; sim.F = new WoodFire(W.Set) { HeldNeverCatch = W.HeldNeverCatch }; sim.F.Roofs.AddRange(W.Roofs); sim.F.Overhead = W.Overhead; sim.F.OverheadStored = W.OverheadStored; // ROOF-1: the same answer the fire itself gets
             sim.Fall = Mathf.Max(0f, TonightFallCmH != null ? TonightFallCmH() : FallCmH) * (W.Snow != null ? W.Set.burnSpeed : 1f); // the fire's own rule: with a snow ground, landing snow counts on the burn clock; the copy has no snow ground, so it is put on here

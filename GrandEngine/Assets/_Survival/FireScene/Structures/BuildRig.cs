@@ -399,9 +399,9 @@ namespace GE.Survival.FireScene.Build
         {
             windUsed = 0;
             var snow = one ? one.Snow : null;
-            if (Preview != null && snow != null && snow.WindToward.sqrMagnitude > 1e-4f)
+            if (Preview != null && snow != null && snow.HomeToward.sqrMagnitude > 1e-4f)
             {
-                var down = new Vector3(snow.WindToward.x, 0f, snow.WindToward.y).normalized; var across = new Vector3(down.z, 0f, -down.x);
+                var down = new Vector3(snow.HomeToward.x, 0f, snow.HomeToward.y).normalized; var across = new Vector3(down.z, 0f, -down.x);
                 foreach (float x in new[] { -0.8f, 0f, 0.8f })
                 {
                     var a = Preview.Origin + across * x - down * 1.2f; var b = Preview.Origin + across * x + down * 0.3f;

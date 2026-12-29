@@ -183,7 +183,7 @@ namespace GE.Survival.Hud
                 s.WindHereMs = snow.ShownHereMs; // PLAY-FIX-1 (4): the wind where he stands, shown in knots under the ring
                 var eye = Eye;
                 // told is where it blows to; shown is where it comes from
-                if (eye) s.WindFromDeg = Mathf.DeltaAngle(eye.transform.eulerAngles.y, snow.WindDeg + 180f);
+                if (eye) s.WindFromDeg = Mathf.DeltaAngle(eye.transform.eulerAngles.y, snow.LiveDeg + 180f);
                 body.HeatC = snow.Now.HeatC;
                 body.Blocked = snow.Now.Shelter;
                 if (one.Clock != null) s.Light = Mathf.Clamp01(one.Clock.Light);

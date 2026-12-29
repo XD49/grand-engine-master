@@ -55,21 +55,35 @@ namespace GE.Survival.FireScene
         // the drift window's own shelter (the upwind horizon: a wall, a bank, a rise); outside the window: open
         public float ShelterAt(Vector2 xz)
         {
-            var d = field.Drift; if (d == null) return 0f; float c = field.Data.Cell;
-            int lx = Mathf.FloorToInt((xz.x - field.Data.Origin.x + c * 0.5f) / d.Cell) - field.WinX0, lz = Mathf.FloorToInt((xz.y - field.Data.Origin.y + c * 0.5f) / d.Cell) - field.WinZ0;
-            float sh = lx >= 0 && lz >= 0 && lx < d.Nx && lz < d.Nz ? d.Shelter[d.Index(lx, lz)] : 0f;
+            float sh = DriftShelterAt(xz, out bool none); if (none) return 0f; if (DriftShare != null) sh *= DriftShare(xz);
             return RayShelter == null ? sh : Mathf.Max(sh, RayCached(xz));
+        }
+        // WEATHER-WORLD-1: the drift window's shelter is laid for the home wind. DriftShare (set by WorldWeather; null = 1): how much of it still counts at a point
+        // while the live wind is turned. RayHome (set with it): the same rays against the home wind; HomeShelterAt: the shelter as the home wind has it, for the fire's words
+        public System.Func<Vector2, float> DriftShare; public System.Func<Vector3, float> RayHome;
+        readonly System.Collections.Generic.Dictionary<long, (float t, float v)> homeCache = new System.Collections.Generic.Dictionary<long, (float, float)>();
+        public float HomeShelterAt(Vector2 xz)
+        {
+            if (RayHome == null) return ShelterAt(xz); float sh = DriftShelterAt(xz, out bool none); if (none) return 0f;
+            return RayShelter == null ? sh : Mathf.Max(sh, RayCached(xz, homeCache, RayHome));
+        }
+        float DriftShelterAt(Vector2 xz, out bool none)
+        {
+            var d = field.Drift; none = d == null; if (none) return 0f; float c = field.Data.Cell;
+            int lx = Mathf.FloorToInt((xz.x - field.Data.Origin.x + c * 0.5f) / d.Cell) - field.WinX0, lz = Mathf.FloorToInt((xz.y - field.Data.Origin.y + c * 0.5f) / d.Cell) - field.WinZ0;
+            return lx >= 0 && lz >= 0 && lx < d.Nx && lz < d.Nz ? d.Shelter[d.Index(lx, lz)] : 0f;
         }
         // WIND-1 (director 12-18): walls (the lean-to, the start's rock bank, a snow wall) shelter the burning wood too: the snow rig's
         // fire rays, cached per 1 m cell for 2 s (set by WindShelter; null = the drift's shelter alone, as before)
         public System.Func<Vector3, float> RayShelter;
         readonly System.Collections.Generic.Dictionary<long, (float t, float v)> rayCache = new System.Collections.Generic.Dictionary<long, (float, float)>();
-        float RayCached(Vector2 xz)
+        float RayCached(Vector2 xz) => RayCached(xz, rayCache, RayShelter);
+        float RayCached(Vector2 xz, System.Collections.Generic.Dictionary<long, (float t, float v)> kept, System.Func<Vector3, float> rays)
         {
             int cx = Mathf.FloorToInt(xz.x), cz = Mathf.FloorToInt(xz.y); long k = ((long)cx << 32) ^ (uint)cz; float now = Time.time;
-            if (rayCache.TryGetValue(k, out var e) && now - e.t < 2f) return e.v;
-            if (rayCache.Count > 4096) rayCache.Clear();
-            float v = Mathf.Clamp01(RayShelter(new Vector3(cx + 0.5f, SurfaceAt(new Vector2(cx + 0.5f, cz + 0.5f)), cz + 0.5f))); rayCache[k] = (now, v); return v;
+            if (kept.TryGetValue(k, out var e) && now - e.t < 2f) return e.v;
+            if (kept.Count > 4096) kept.Clear();
+            float v = Mathf.Clamp01(rays(new Vector3(cx + 0.5f, SurfaceAt(new Vector2(cx + 0.5f, cz + 0.5f)), cz + 0.5f))); kept[k] = (now, v); return v;
         }
     }
 
