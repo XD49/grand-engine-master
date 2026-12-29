@@ -19,8 +19,29 @@ namespace GE.Survival.Items.EditorTools
     //   eff   what the game gives: for each live inventory, how many of each id one place holds (its own StackOf, with every wrapper on it),
     //         and for each carry table, each id's kilos and stack (KgOf, StackOf); plus the switches that change them.
     // Run: -executeMethod GE.Survival.Items.EditorTools.ThingDump.RunScene -dumpScene Assets/....unity -thingDump <file> [-dumpWait 15] [-mySwitches <file>]
+    //   (plain Play does not read -mySwitches: there the switch-set runs equal the plain ones and prove nothing about switches)
+    // The crash world (the director's game: its pack wrap, the magazine, craft.slice's metal), with the switches read:
+    //   CwProbe.RunAndQuit -cwSeed 1 -cw41 -cw19 -cwSheetHomes -mySwitches <file> -sheetDump <file> -thingDump <file>
+    //   written as soon as the crash world is armed (its rifle handed over), before the probe's own sheet dump ends the run.
+    [InitializeOnLoad]
     public static class ThingDump
     {
+        static ThingDump()
+        {
+            if (Arg("-thingDump") == null || Arg("-dumpScene") != null) return;
+            double armedT = -1, playT = -1; bool done = false;
+            EditorApplication.update += () =>
+            {
+                if (done || !EditorApplication.isPlaying) return; double now = EditorApplication.timeSinceStartup; if (playT < 0) playT = now;
+                var patT = Find("CrashWatchPatrol"); var pat = patT?.GetProperty("I", S)?.GetValue(null);
+                bool armed = pat != null && (bool)patT.GetProperty("Armed").GetValue(pat);
+                if (armed && armedT < 0) armedT = now;
+                bool late = now - playT > 120;
+                if (!(armed && now - armedT > 1.0) && !late) return;
+                done = true; string to = Arg("-thingDump"); int n = Write(to, armed ? "crash world armed" : "crash world NOT armed after 120 s");
+                Debug.Log($"THING DUMP written: {n} lines to {to} (crash world{(armed ? "" : ", NOT armed")})");
+            };
+        }
         static string Arg(string n) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
         public static void RunScene()
         {
@@ -46,7 +67,7 @@ namespace GE.Survival.Items.EditorTools
             "rifle_mag", "rifle", "launcher", "pistol", "mag", "shell", "stone", "sledge", "bench", "twig", "cloth", "burnt", "component", "flashbang", "shotgun",
             "sniper", "mg", "pistol_mag", "shotgun_shells", "sniper_clip", "mg_belt", "mod", "pickaxe", "mount", "coal" };
         // statics that change what a thing gives (switches), read where they live
-        static readonly (string type, string member)[] Switches = { ("LoopInventory", "WoodRules"), ("CraftSlice", "On") };
+        static readonly (string type, string member)[] Switches = { ("LoopInventory", "WoodRules"), ("CraftSlice", "On"), ("FireRocks", "On"), ("CrashWatchSheet", "SwitchedOff") };
 
         const BindingFlags I = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, S = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         static string F(object v) => v is float f ? f.ToString("R", CultureInfo.InvariantCulture) : v is double d ? d.ToString("R", CultureInfo.InvariantCulture) : v is IFormattable x ? x.ToString(null, CultureInfo.InvariantCulture) : v?.ToString() ?? "null";
@@ -66,9 +87,9 @@ namespace GE.Survival.Items.EditorTools
         static IEnumerable<MonoBehaviour> Live() => UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None)
             .Where(mb => mb && (mb.GetType().Namespace ?? "").StartsWith("GE.Survival", StringComparison.Ordinal));
 
-        public static int Write(string path)
+        public static int Write(string path, string where = "plain Play")
         {
-            var lines = new List<string>();
+            var lines = new List<string> { $"where {where}" };
             var ids = new SortedSet<string>(Asked, StringComparer.Ordinal);
             // obj: every serialized value
             foreach (var name in Holders)
