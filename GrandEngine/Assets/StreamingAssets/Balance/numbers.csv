@@ -206,8 +206,7 @@ haul.look_s,0.35,s,0.05,2
 drops.stick,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.kindling,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.stone,1,times,1,3
-cell.power_cell_charge,30,charge in one power cell (HEADLAMP-1 stand-in; director tunes),0.1,10000
-lamp.drain_per_min,1,charge the head light uses in a minute of light (HEADLAMP-1 stand-in; director tunes),0.001,1000
+lamp.drain_per_s,0.05556,charge the head light uses in a second of light; a power cell of 100 gives 30 min (HEADLAMP-1 stand-in; director tunes),0.00001,100
 lamp.flicker_share,0.1,share of the battery left when it starts to flicker (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.flicker_hz,7,flickers a second at most (HEADLAMP-1 stand-in; director tunes),0.5,30
 lamp.flicker_low,0.15,share of the light in a flicker (HEADLAMP-1 stand-in; director tunes),0,1

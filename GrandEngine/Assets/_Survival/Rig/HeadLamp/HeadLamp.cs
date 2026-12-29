@@ -25,7 +25,7 @@ namespace GE.Survival.Rig
         /// <summary>Seconds of light left</summary>
         public float LeftS => Power.LeftS;
         /// <summary>Its power cell: the part any device can use</summary>
-        public readonly CellPower Power = new CellPower(() => HeadLampSettings.Live.drainPerMin);
+        public readonly CellPower Power = new CellPower(() => HeadLampSettings.Live.drainPerS);
         public float Share => Power.Share;
         /// <summary>Times he switched it, times it ran empty (gates)</summary>
         public int Clicks { get; private set; }

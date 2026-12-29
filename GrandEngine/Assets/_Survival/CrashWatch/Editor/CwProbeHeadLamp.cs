@@ -50,8 +50,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             var has = new HashSet<Vector3Int>(); for (int i = i0; i <= i1; i++) for (int lv = 0; lv < levels; lv++) has.Add(new Vector3Int(i, lv, j));
             foreach (var c in has) { var at = rm.Origin + rm.Rot * new Vector3(c.x, 0f, c.z); at.y = rm.BaseY + c.y * GridWall.LevelH; var w = GridWall.Make(root, at, rm.Yaw, lampWood, lampDark, (wl, st) => { }); var nb = new bool[4]; for (int d = 0; d < 4; d++) nb[d] = has.Contains(new Vector3Int(c.x + GridWall.D4[d].x, c.y, c.z + GridWall.D4[d].y)); w.Shape(nb, true); }
         }
-        static float LampFullS => CellPower.ChargeOf(CellPower.PowerCell) / HeadLampSettings.Live.drainPerMin * 60f;
-        static HeadLamp.Kept LampKept(bool on, float leftS) => new HeadLamp.Kept { worn = true, on = on, cell = new CellPower.Kept { kind = CellPower.PowerCell, charge = leftS / 60f * HeadLampSettings.Live.drainPerMin } };
+        static float LampFullS => CellPower.ChargeOf(CellPower.PowerCell) / HeadLampSettings.Live.drainPerS;
+        static HeadLamp.Kept LampKept(bool on, float leftS) => new HeadLamp.Kept { worn = true, on = on, cell = new CellPower.Kept { kind = CellPower.PowerCell, charge = leftS * HeadLampSettings.Live.drainPerS } };
         static IEnumerator HeadLampRun()
         {
             var r = CrashWatchRig.I; bool want = CrashWatchSheet.I && CrashWatchSheet.I.Mine.TryGetValue("gear.head_lamp", out var row) && row > 0.5f; HeadLamp L() => HeadLamp.I;
@@ -146,12 +146,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             // ---- the shared part: a second device, and a better cell of the same shape (both made up by the probe) ----
             {
-                CellPower.DebugCells = 1; var heater = new CellPower(() => 6f); float lamp0 = L().Power.Charge; Check22(heater.Empty && heater.Refill() && CellPower.DebugCells == 0 && heater.Kind == CellPower.PowerCell, "a second device takes the same power cell from the same stock");
-                Check22(Mathf.Abs(heater.FullS * 6f - LampFullS * HeadLampSettings.Live.drainPerMin) < 1f, $"its own drain gives its own time: {heater.FullS:0} s from a full cell, the lamp {LampFullS:0} s"); Check22(!heater.Refill(), "a full device takes no cell");
-                bool lampOn = L().On; if (lampOn) L().Click(); lamp0 = L().Power.Charge; float h0 = heater.Charge, th = Time.time; while (Time.time - th < 2f) { TightKeep(); In5.Tick(); yield return null; heater.Drain(Time.deltaTime); } Check22(Mathf.Abs(h0 - heater.Charge - (Time.time - th) * 0.1f) < 0.02f && L().Power.Charge == lamp0, $"it drained {h0 - heater.Charge:0.00} in {Time.time - th:0.0} s and the lamp's cell did not move");
-                var hk = JsonUtility.FromJson<CellPower.Kept>(JsonUtility.ToJson(heater.Keep())); var again = new CellPower(() => 6f); again.Put(hk); Check22(Mathf.Abs(again.Charge - heater.Charge) < 0.001f && again.Kind == heater.Kind, "its cell and charge are kept and put back");
-                CellPower.Kinds["probe_better_cell"] = () => CellPower.ChargeOf(CellPower.PowerCell) * 2f; int took = 0; CellPower.TakeCell = kind => { if (kind != "probe_better_cell") return false; took++; return true; }; bool no2 = L().Refill(); L().Put(new HeadLamp.Kept { worn = true }); bool up = L().Refill(); Check22(!no2 && up && took == 1 && Mathf.Abs(L().LeftS - LampFullS * 2f) < 1f, $"a better cell of the same shape is refused while the lamp has charge, and fits the empty lamp: {L().LeftS / 60f:0} min of light instead of {LampFullS / 60f:0}");
-                CellPower.TakeCell = null; CellPower.Kinds.Remove("probe_better_cell"); L().Put(LampKept(lampOn, LampFullS));
+                CellPower.DebugCells = 1; var heater = new CellPower(() => 0.3f); float lamp0 = L().Power.Charge; Check22(heater.Empty && heater.Refill() && CellPower.DebugCells == 0 && heater.Kind == CellPower.PowerCell, "a second device takes the same power cell from the same stock");
+                Check22(Mathf.Abs(heater.FullS * 0.3f - LampFullS * HeadLampSettings.Live.drainPerS) < 1f, $"its own drain gives its own time: {heater.FullS:0} s from a full cell, the lamp {LampFullS:0} s"); Check22(!heater.Refill(), "a full device takes no cell");
+                bool lampOn = L().On; if (lampOn) L().Click(); lamp0 = L().Power.Charge; float h0 = heater.Charge, th = Time.time; while (Time.time - th < 2f) { TightKeep(); In5.Tick(); yield return null; heater.Drain(Time.deltaTime); } Check22(Mathf.Abs(h0 - heater.Charge - (Time.time - th) * 0.3f) < 0.02f && L().Power.Charge == lamp0, $"it drained {h0 - heater.Charge:0.00} in {Time.time - th:0.0} s and the lamp's cell did not move");
+                var hk = JsonUtility.FromJson<CellPower.Kept>(JsonUtility.ToJson(heater.Keep())); var again = new CellPower(() => 0.3f); again.Put(hk); Check22(Mathf.Abs(again.Charge - heater.Charge) < 0.001f && again.Kind == heater.Kind, "its cell and charge are kept and put back");
+                CellPower.GateKinds["probe_better_cell"] = CellPower.ChargeOf(CellPower.PowerCell) * 2f; int took = 0; CellPower.TakeCell = kind => { if (kind != "probe_better_cell") return false; took++; return true; }; bool no2 = L().Refill(); L().Put(new HeadLamp.Kept { worn = true }); bool up = L().Refill(); Check22(!no2 && up && took == 1 && Mathf.Abs(L().LeftS - LampFullS * 2f) < 1f, $"a better cell of the same shape is refused while the lamp has charge, and fits the empty lamp: {L().LeftS / 60f:0} min of light instead of {LampFullS / 60f:0}");
+                CellPower.TakeCell = null; CellPower.GateKinds.Remove("probe_better_cell"); L().Put(LampKept(lampOn, LampFullS));
             }
             Object.Destroy(walls.gameObject); In5.End(); Time.captureFramerate = 0; CrashWatchPatrol.ProbeHold = false; O.Clock.Paused = false;
         }
