@@ -34,6 +34,12 @@ Numbers marked (study) are from `reports/world/land-12k-cost-1` and were measure
 ## Known faults
 - **Far camera:** a camera about 140 m from the player shows a pale, hard-edged slab of land near it. With the player standing there, and from his own camera, it is gone. Seen on seed 1 at one place; the mesh is not named. It does not matter in play; a film camera away from him would show it.
 
+## Note for the office gate (for 1 Jan)
+- With every switch OFF the snow's raw numbers differ slightly from the trunk's. The saved pictures (8 bits a colour) are identical, day and night, near and far.
+- The difference is not the soot: the joined branch `0355791a9` gives the same raw numbers as this branch without soot (`99abf32e8`).
+- The one other change in the snow's shader (GroundVertexLit) is the crash rebuild's torn earth line (`trod *= saturate(i.color.a)`), which has no switch. So that line is almost certainly the cause; it was not tested by taking it out.
+- A byte for byte check of the snow's picture data against the trunk will therefore say DIFFERENT. Compare the pictures instead. The land's own OFF proof is byte for byte and passed at `0355791a9`.
+
 ## Stages
 | # | Stage | Days | Its gate |
 |---|---|---|---|

@@ -77,7 +77,7 @@ namespace GE.Survival.Loop.EditorTools
             GateInput.Begin(); yield return null; yield return null;
             yield return GateInput.Click(); yield return null;
             Check(CursorGate.Locked, $"a left click locks the cursor (lockState {Cursor.lockState}, focused {Application.isFocused})");
-            Debug.Log($"LOOPC T0 numbers: fistAxeTimeX {ls.fistAxeTimeX}, fistMaxButtCm {ls.fistMaxButtCm}, swingS {ls.swingS}, fistQuickDrawS {ls.fistQuickDrawS}, axeQuickDrawS {ls.axeQuickDrawS}, quickEverySwing {ls.quickEverySwing}, axe swing {loop.AxeSwingS:0.00} s, axe {ls.axeSticks} stick + {ls.axeStones} stone, axeDurability {ls.axeDurability}, wholeTreeMinM {ls.wholeTreeMinM}, fallen {ls.fallenCount} x {ls.fallenButtCm}/{ls.fallenTopCm} cm {ls.fallenH} m at {ls.fallenFromM}-{ls.fallenToM} m");
+            Debug.Log($"LOOPC T0 numbers: fistAxeTimeX {ls.fistAxeTimeX}, fistMaxButtCm {ls.fistMaxButtCm}, swingS {ls.swingS}, fistQuickDrawS {ls.fistQuickDrawS}, axeQuickDrawS {ls.axeQuickDrawS}, quickEverySwing {ls.quickEverySwing}, axe swing {loop.AxeSwingS:0.00} s, axe {ls.axeSticks} stick + {ls.axeStones} stone, wholeTreeMinM {ls.wholeTreeMinM}, fallen {ls.fallenCount} x {ls.fallenButtCm}/{ls.fallenTopCm} cm {ls.fallenH} m at {ls.fallenFromM}-{ls.fallenToM} m");
 
             // ---------------- 0. wake: no axe; the keys ----------------
             Check(inv.Inv.CountOf("axe") == 0 && !ns.Has("axe") && Flat(pl.position - fire).magnitude < 8f, $"wakes {Flat(pl.position - fire).magnitude:0.0} m from the fire with no axe (kit: {string.Join(", ", ns.settings.startKit)})");
@@ -195,9 +195,9 @@ namespace GE.Survival.Loop.EditorTools
             Check(inv.Inv.CountOf("cobble") >= ls.axeStones * 2 && inv.Inv.CountOf("stick") >= ls.axeSticks * 2, $"stones and sticks taken by F: {inv.Inv.CountOf("cobble")} stones, {inv.Inv.CountOf("stick")} sticks (two axes' worth)");
             int st0 = inv.Inv.CountOf("stick"), co0 = inv.Inv.CountOf("cobble");
             yield return MakeAxeByHand();
-            int axeAt = AxePlace(); var w1 = axeAt >= 0 ? inv.Inv.WornAt(axeAt) : null;
-            Check(axeAt >= 0 && axeAt < inv.Inv.BarSlots && w1 != null && w1.Full && w1.Max == ls.axeDurability && inv.Inv.CountOf("stick") == st0 - ls.axeSticks && inv.Inv.CountOf("cobble") == co0 - ls.axeStones && ns.Has("axe") && inv.WearShown(axeAt) < 0f && !k.AxeInHand,
-                $"Tab, a click on BY HAND's AXE line, Tab: the axe on bar place {axeAt + 1} at full ({(w1 != null ? $"{w1.Left} / {w1.Max}" : "-")}, no bar drawn when full), sticks {st0} -> {inv.Inv.CountOf("stick")}, stones {co0} -> {inv.Inv.CountOf("cobble")}; still empty hands");
+            int axeAt = AxePlace(); var w1 = axeAt >= 0 ? inv.Inv.WornAt(axeAt) : null; // REWORK-1 (12-29): no wear, so no Worn
+            Check(axeAt >= 0 && axeAt < inv.Inv.BarSlots && w1 == null && inv.Inv.CountOf("stick") == st0 - ls.axeSticks && inv.Inv.CountOf("cobble") == co0 - ls.axeStones && ns.Has("axe") && inv.WearShown(axeAt) < 0f && !k.AxeInHand,
+                $"Tab, a click on BY HAND's AXE line, Tab: the axe on bar place {axeAt + 1} with no wear (a plain thing: no wear bar), sticks {st0} -> {inv.Inv.CountOf("stick")}, stones {co0} -> {inv.Inv.CountOf("cobble")}; still empty hands");
             if (axeAt < 0) { Done(); yield break; }
 
             // ---------------- 3. one thin tree punched down: it lies whole ----------------
@@ -270,53 +270,13 @@ namespace GE.Survival.Loop.EditorTools
                 SwingCheck(sw, c0, true, false, "the overhead swing at lying wood, quick first wind-up");
             }
 
-            // ---------------- 6. durability: strike until it breaks; the bar goes down; a new axe at full ----------------
-            // the five-minute strike beat outlasts the fed fire: the gate turns the fire's run end off for it (said in the report)
-            ls.runEndsWhenFireDies = false; Debug.Log("LOOPC T0 the durability beat runs with runEndsWhenFireDies off (a 5-minute strike beat; the fire is not fed meanwhile)");
-            var wa = inv.Inv.WornAt(axeAt);
-            Check(wa != null && wa.Left < wa.Max && Mathf.Abs(inv.WearShown(axeAt) - wa.Share) < 0.02f, $"each landed strike cost 1: {(wa != null ? $"{wa.Left} / {wa.Max}" : "-")} left, the bar under its icon drawn at {inv.WearShown(axeAt):0.00}");
-            if (wa != null)
-            {
-                int b0 = k.AxesBroken; float tb = Time.time; var marks = new List<string>(); int nextMark = (wa.Left / 30) * 30;
-                WoodPiece lyingT = null; WoodAxe.Standing standT = null; bool pressed = false;
-                while (k.AxesBroken == b0 && Time.time - tb < 900f)
-                {
-                    Warm();
-                    if (wa.Left <= nextMark && nextMark > 0) { marks.Add($"{wa.Left} left: bar {inv.WearShown(axeAt):0.00}"); nextMark -= 30; }
-                    bool alive = (standT != null && !standT.Falling && axe.Trees.Contains(standT)) || (lyingT != null && rig.W.Pieces.Contains(lyingT) && lyingT.Len > 0.8f && !lyingT.AnyHot);
-                    if (!alive)
-                    {
-                        GateInput.Mouse(false); pressed = false; standT = null; lyingT = null; yield return Frames(30);
-                        // a lying stem first (cuts land), else the nearest standing tree
-                        foreach (var p in rig.W.Pieces) if (!p.Held && !p.Carried && !p.AnyHot && p.Cm >= 6f && p.Len > 1.6f && p.Kind != "stick" && p.Kind != "twig" && Flat(p.Mid - pl.position).magnitude < 25f && (lyingT == null || Flat(p.Mid - pl.position).magnitude < Flat(lyingT.Mid - pl.position).magnitude)) lyingT = p;
-                        if (lyingT == null) foreach (var x in axe.Trees) if (!x.Falling && Flat(x.At - fire).magnitude < 70f && (standT == null || Flat(x.At - pl.position).magnitude < Flat(standT.At - pl.position).magnitude)) standT = x;
-                        if (lyingT != null)
-                        {
-                            var ax = (lyingT.B - lyingT.A).normalized; var cutAt = lyingT.A + ax * 1.0f; var perp = Vector3.Cross(Vector3.up, Flat(ax)).normalized; if (Vector3.Dot(perp, Flat(pl.position - cutAt)) < 0f) perp = -perp;
-                            yield return Walk(cutAt + perp * 1.0f, 0.3f, 60f); yield return Aim(cutAt + Vector3.up * lyingT.R); yield return Frames(3);
-                        }
-                        else if (standT != null) { yield return Walk(Stop(standT.At, 1.2f + standT.ButtCm * 0.005f), 0.3f, 150f); yield return Aim(standT.At + Vector3.up * 1.4f); }
-                        else break;
-                        if (!k.AxeInHand && inv.Inv.CountOf("axe") > 0) { yield return GateInput.Tap(GateInput.Digit(axeAt)); yield return Seconds(0.6f); }
-                        continue;
-                    }
-                    if (!pressed) { GateInput.Mouse(true); pressed = true; }
-                    yield return null;
-                }
-                GateInput.Mouse(false); yield return Frames(6);
-                Check(k.AxesBroken == b0 + 1 && wa.Left == 0 && inv.Inv.CountOf("axe") == 0 && !k.AxeInHand && k.Hint.Contains("breaks") && Shown().Contains("breaks"),
-                    $"struck until it broke: after {wa.Max} landed strikes ({Time.time - tb:0} s of this beat) it is gone (axes {inv.Inv.CountOf("axe")}), the help line: \"{k.Hint}\"; the bar on the way: {string.Join("; ", marks)}");
-                Check(marks.Count >= 2, $"the bar went down as it wore ({marks.Count} marks)");
-                int st1 = inv.Inv.CountOf("stick"), co1 = inv.Inv.CountOf("cobble");
-                yield return MakeAxeByHand();
-                int a2 = AxePlace(); var w2 = a2 >= 0 ? inv.Inv.WornAt(a2) : null;
-                Check(w2 != null && w2 != wa && w2.Full && inv.WearShown(a2) < 0f && inv.Inv.CountOf("stick") == st1 - ls.axeSticks && inv.Inv.CountOf("cobble") == co1 - ls.axeStones,
-                    $"a new axe from stone + stick: place {a2 + 1}, {(w2 != null ? $"{w2.Left} / {w2.Max}" : "-")} (full: no bar)");
-            }
+            // ---------------- 6. no durability (director 12-29: none on anything for now): the strikes above wore nothing ----------------
+            Check(inv.Inv.CountOf("axe") == 1 && inv.Inv.WornAt(axeAt) == null && inv.WearShown(axeAt) < 0f && LoopSound.Count(LoopSound.ToolBreaks) == 0,
+                $"the axe after its strikes: still there (axes {inv.Inv.CountOf("axe")}), no wear, no wear bar, nothing broke (tool_breaks {LoopSound.Count(LoopSound.ToolBreaks)})");
             if (tree != null) Debug.Log($"LOOPC T0 the whole tree on the fire at the end: [{Segs(tree)}], {(rig.W.Pieces.Contains(tree) ? $"{tree.Kg:0.0} kg left" : "gone to ash")}, the camp {ns.CampKw():0.0} kW");
             var sounds = new System.Text.StringBuilder(); foreach (var id in LoopSound.All) sounds.Append($"{id} {LoopSound.Count(id)}, ");
             Debug.Log($"LOOPC T0 sound hooks called this run: {sounds.ToString().TrimEnd(' ', ',')}; camera kicks {(fb ? fb.Kicks : 0)}; last fire word '{(fb ? fb.FireWord : "")}'");
-            Check(LoopSound.Count(LoopSound.CraftAxe) == 2 && LoopSound.Count(LoopSound.ToolBreaks) == 1 && LoopSound.Count(LoopSound.PickUp) > 0 && LoopSound.Count(LoopSound.DragStart) >= 2 && LoopSound.Count(LoopSound.DragEnd) >= 2,
+            Check(LoopSound.Count(LoopSound.CraftAxe) == 1 && LoopSound.Count(LoopSound.ToolBreaks) == 0 && LoopSound.Count(LoopSound.PickUp) > 0 && LoopSound.Count(LoopSound.DragStart) >= 2 && LoopSound.Count(LoopSound.DragEnd) >= 2,
                 $"point 8: craft_axe {LoopSound.Count(LoopSound.CraftAxe)}, tool_breaks {LoopSound.Count(LoopSound.ToolBreaks)}, pick_up {LoopSound.Count(LoopSound.PickUp)}, drag_start {LoopSound.Count(LoopSound.DragStart)} / drag_end {LoopSound.Count(LoopSound.DragEnd)}");
             ls.runEndsWhenFireDies = true; // the asset as it was
             yield return Seconds(1f);

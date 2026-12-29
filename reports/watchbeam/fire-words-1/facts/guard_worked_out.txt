@@ -1,0 +1,61 @@
+BEFORE the mend 11 fires
+  dawn in 180 s, guard none   : gap 0 cm: wrong yes 0 in 0 fires, wrong no 9 in 4, of 1125; gap 8 cm: wrong yes 0 in 0 fires, wrong no 73 in 6, of 1125; gap 12 cm: wrong yes 0 in 0 fires, wrong no 75 in 6, of 1125
+  dawn in 180 s, guard to 330 s: gap 0 cm: wrong yes 0 in 0 fires, wrong no 719 in 11, of 1125; gap 8 cm: wrong yes 0 in 0 fires, wrong no 783 in 11, of 1125; gap 12 cm: wrong yes 0 in 0 fires, wrong no 785 in 11, of 1125
+  dawn in 370 s, guard none   : gap 0 cm: wrong yes 1 in 1 fires, wrong no 11 in 3, of 1119; gap 8 cm: wrong yes 0 in 0 fires, wrong no 87 in 6, of 1119; gap 12 cm: wrong yes 0 in 0 fires, wrong no 94 in 6, of 1119
+  dawn in 370 s, guard to 330 s: gap 0 cm: wrong yes 1 in 1 fires, wrong no 694 in 11, of 1119; gap 8 cm: wrong yes 0 in 0 fires, wrong no 763 in 11, of 1119; gap 12 cm: wrong yes 0 in 0 fires, wrong no 764 in 11, of 1119
+  dawn in 600 s, guard none   : gap 0 cm: wrong yes 139 in 5 fires, wrong no 0 in 0, of 1113; gap 8 cm: wrong yes 88 in 2 fires, wrong no 121 in 4, of 1113; gap 12 cm: wrong yes 72 in 2 fires, wrong no 135 in 5, of 1113
+  dawn in 600 s, guard to 330 s: gap 0 cm: wrong yes 2 in 1 fires, wrong no 470 in 11, of 1113; gap 8 cm: wrong yes 0 in 0 fires, wrong no 538 in 11, of 1113; gap 12 cm: wrong yes 0 in 0 fires, wrong no 538 in 11, of 1113
+  dawn in 1200 s, guard none   : gap 0 cm: wrong yes 147 in 5 fires, wrong no 0 in 0, of 1101; gap 8 cm: wrong yes 98 in 2 fires, wrong no 106 in 2, of 1101; gap 12 cm: wrong yes 77 in 2 fires, wrong no 137 in 2, of 1101
+  dawn in 1200 s, guard to 330 s: gap 0 cm: wrong yes 8 in 1 fires, wrong no 451 in 7, of 1101; gap 8 cm: wrong yes 0 in 0 fires, wrong no 510 in 7, of 1101; gap 12 cm: wrong yes 0 in 0 fires, wrong no 531 in 7, of 1101
+AFTER, same laying 11 fires
+  dawn in 180 s, guard none   : gap 0 cm: wrong yes 0 in 0 fires, wrong no 41 in 1, of 1202; gap 8 cm: wrong yes 0 in 0 fires, wrong no 99 in 3, of 1202; gap 12 cm: wrong yes 0 in 0 fires, wrong no 142 in 5, of 1202
+  dawn in 180 s, guard to 330 s: gap 0 cm: wrong yes 0 in 0 fires, wrong no 718 in 11, of 1202; gap 8 cm: wrong yes 0 in 0 fires, wrong no 799 in 11, of 1202; gap 12 cm: wrong yes 0 in 0 fires, wrong no 844 in 11, of 1202
+  dawn in 370 s, guard none   : gap 0 cm: wrong yes 0 in 0 fires, wrong no 58 in 1, of 1192; gap 8 cm: wrong yes 0 in 0 fires, wrong no 158 in 3, of 1192; gap 12 cm: wrong yes 0 in 0 fires, wrong no 213 in 5, of 1192
+  dawn in 370 s, guard to 330 s: gap 0 cm: wrong yes 0 in 0 fires, wrong no 706 in 11, of 1192; gap 8 cm: wrong yes 0 in 0 fires, wrong no 798 in 11, of 1192; gap 12 cm: wrong yes 0 in 0 fires, wrong no 846 in 11, of 1192
+  dawn in 600 s, guard none   : gap 0 cm: wrong yes 0 in 0 fires, wrong no 1 in 1, of 1182; gap 8 cm: wrong yes 0 in 0 fires, wrong no 158 in 3, of 1182; gap 12 cm: wrong yes 0 in 0 fires, wrong no 292 in 4, of 1182
+  dawn in 600 s, guard to 330 s: gap 0 cm: wrong yes 0 in 0 fires, wrong no 648 in 10, of 1182; gap 8 cm: wrong yes 0 in 0 fires, wrong no 738 in 10, of 1182; gap 12 cm: wrong yes 0 in 0 fires, wrong no 786 in 10, of 1182
+  dawn in 1200 s, guard none   : gap 0 cm: wrong yes 0 in 0 fires, wrong no 11 in 1, of 1162; gap 8 cm: wrong yes 0 in 0 fires, wrong no 159 in 3, of 1162; gap 12 cm: wrong yes 0 in 0 fires, wrong no 337 in 4, of 1162
+  dawn in 1200 s, guard to 330 s: gap 0 cm: wrong yes 0 in 0 fires, wrong no 648 in 10, of 1162; gap 8 cm: wrong yes 0 in 0 fires, wrong no 734 in 10, of 1162; gap 12 cm: wrong yes 0 in 0 fires, wrong no 792 in 10, of 1162
+AFTER, new fires 9 fires
+  dawn in 180 s, guard none   : gap 0 cm: wrong yes 0 in 0 fires, wrong no 3 in 2, of 978; gap 8 cm: wrong yes 0 in 0 fires, wrong no 78 in 3, of 978; gap 12 cm: wrong yes 0 in 0 fires, wrong no 119 in 4, of 978
+  dawn in 180 s, guard to 330 s: gap 0 cm: wrong yes 0 in 0 fires, wrong no 586 in 9, of 978; gap 8 cm: wrong yes 0 in 0 fires, wrong no 661 in 9, of 978; gap 12 cm: wrong yes 0 in 0 fires, wrong no 702 in 9, of 978
+  dawn in 370 s, guard none   : gap 0 cm: wrong yes 0 in 0 fires, wrong no 1 in 1, of 972; gap 8 cm: wrong yes 0 in 0 fires, wrong no 104 in 3, of 972; gap 12 cm: wrong yes 0 in 0 fires, wrong no 156 in 4, of 972
+  dawn in 370 s, guard to 330 s: gap 0 cm: wrong yes 0 in 0 fires, wrong no 580 in 9, of 972; gap 8 cm: wrong yes 0 in 0 fires, wrong no 665 in 9, of 972; gap 12 cm: wrong yes 0 in 0 fires, wrong no 711 in 9, of 972
+  dawn in 600 s, guard none   : gap 0 cm: wrong yes 56 in 1 fires, wrong no 24 in 1, of 966; gap 8 cm: wrong yes 23 in 1 fires, wrong no 184 in 2, of 966; gap 12 cm: wrong yes 9 in 1 fires, wrong no 236 in 3, of 966
+  dawn in 600 s, guard to 330 s: gap 0 cm: wrong yes 0 in 0 fires, wrong no 528 in 9, of 966; gap 8 cm: wrong yes 0 in 0 fires, wrong no 596 in 9, of 966; gap 12 cm: wrong yes 0 in 0 fires, wrong no 641 in 9, of 966
+  dawn in 1200 s, guard none   : gap 0 cm: wrong yes 60 in 1 fires, wrong no 24 in 2, of 954; gap 8 cm: wrong yes 26 in 1 fires, wrong no 129 in 2, of 954; gap 12 cm: wrong yes 13 in 1 fires, wrong no 210 in 4, of 954
+  dawn in 1200 s, guard to 330 s: gap 0 cm: wrong yes 0 in 0 fires, wrong no 498 in 8, of 954; gap 8 cm: wrong yes 0 in 0 fires, wrong no 537 in 8, of 954; gap 12 cm: wrong yes 0 in 0 fires, wrong no 580 in 8, of 954
+
+RULE TABLE (after the mend, both sets, 20 fires)
+before, dawn in 180, plain: wrong yes 0 (0 fires), wrong no 9 (4 fires) of 1125; in the first 330 s wrong no 0 of 710
+before, dawn in 180, 12 cm always: wrong yes 0 (0 fires), wrong no 75 (6 fires) of 1125; in the first 330 s wrong no 0 of 710
+before, dawn in 180, A: no yes to 330 s, then 12 cm: wrong yes 0 (0 fires), wrong no 785 (11 fires) of 1125; in the first 330 s wrong no 710 of 710
+before, dawn in 180, far to 330 s, then plain: wrong yes 0 (0 fires), wrong no 10 (4 fires) of 1125; in the first 330 s wrong no 1 of 710
+before, dawn in 370, plain: wrong yes 1 (1 fires), wrong no 11 (3 fires) of 1119; in the first 330 s wrong no 11 of 710
+before, dawn in 370, 12 cm always: wrong yes 0 (0 fires), wrong no 94 (6 fires) of 1119; in the first 330 s wrong no 24 of 710
+before, dawn in 370, A: no yes to 330 s, then 12 cm: wrong yes 0 (0 fires), wrong no 764 (11 fires) of 1119; in the first 330 s wrong no 694 of 710
+before, dawn in 370, far to 330 s, then plain: wrong yes 1 (1 fires), wrong no 52 (9 fires) of 1119; in the first 330 s wrong no 52 of 710
+before, dawn in 600, plain: wrong yes 139 (5 fires), wrong no 0 (0 fires) of 1113; in the first 330 s wrong no 0 of 710
+before, dawn in 600, 12 cm always: wrong yes 72 (2 fires), wrong no 135 (5 fires) of 1113; in the first 330 s wrong no 67 of 710
+before, dawn in 600, A: no yes to 330 s, then 12 cm: wrong yes 0 (0 fires), wrong no 538 (11 fires) of 1113; in the first 330 s wrong no 470 of 710
+before, dawn in 600, far to 330 s, then plain: wrong yes 2 (1 fires), wrong no 272 (9 fires) of 1113; in the first 330 s wrong no 272 of 710
+before, dawn in 1200, plain: wrong yes 147 (5 fires), wrong no 0 (0 fires) of 1101; in the first 330 s wrong no 0 of 710
+before, dawn in 1200, 12 cm always: wrong yes 77 (2 fires), wrong no 137 (2 fires) of 1101; in the first 330 s wrong no 57 of 710
+before, dawn in 1200, A: no yes to 330 s, then 12 cm: wrong yes 0 (0 fires), wrong no 531 (7 fires) of 1101; in the first 330 s wrong no 451 of 710
+before, dawn in 1200, far to 330 s, then plain: wrong yes 8 (1 fires), wrong no 267 (5 fires) of 1101; in the first 330 s wrong no 267 of 710
+after, dawn in 180, plain: wrong yes 0 (0 fires), wrong no 44 (3 fires) of 2180; in the first 330 s wrong no 34 of 1294
+after, dawn in 180, 12 cm always: wrong yes 0 (0 fires), wrong no 261 (9 fires) of 2180; in the first 330 s wrong no 9 of 1294
+after, dawn in 180, A: no yes to 330 s, then 12 cm: wrong yes 0 (0 fires), wrong no 1546 (20 fires) of 2180; in the first 330 s wrong no 1294 of 1294
+after, dawn in 180, far to 330 s, then plain: wrong yes 0 (0 fires), wrong no 44 (3 fires) of 2180; in the first 330 s wrong no 34 of 1294
+after, dawn in 370, plain: wrong yes 0 (0 fires), wrong no 59 (2 fires) of 2164; in the first 330 s wrong no 58 of 1294
+after, dawn in 370, 12 cm always: wrong yes 0 (0 fires), wrong no 369 (9 fires) of 2164; in the first 330 s wrong no 97 of 1294
+after, dawn in 370, A: no yes to 330 s, then 12 cm: wrong yes 0 (0 fires), wrong no 1557 (20 fires) of 2164; in the first 330 s wrong no 1285 of 1294
+after, dawn in 370, far to 330 s, then plain: wrong yes 0 (0 fires), wrong no 161 (15 fires) of 2164; in the first 330 s wrong no 160 of 1294
+after, dawn in 600, plain: wrong yes 56 (1 fires), wrong no 25 (2 fires) of 2148; in the first 330 s wrong no 20 of 1294
+after, dawn in 600, 12 cm always: wrong yes 9 (1 fires), wrong no 528 (7 fires) of 2148; in the first 330 s wrong no 272 of 1294
+after, dawn in 600, A: no yes to 330 s, then 12 cm: wrong yes 0 (0 fires), wrong no 1427 (19 fires) of 2148; in the first 330 s wrong no 1171 of 1294
+after, dawn in 600, far to 330 s, then plain: wrong yes 0 (0 fires), wrong no 828 (14 fires) of 2148; in the first 330 s wrong no 823 of 1294
+after, dawn in 1200, plain: wrong yes 60 (1 fires), wrong no 35 (3 fires) of 2116; in the first 330 s wrong no 33 of 1294
+after, dawn in 1200, 12 cm always: wrong yes 13 (1 fires), wrong no 547 (8 fires) of 2116; in the first 330 s wrong no 319 of 1294
+after, dawn in 1200, A: no yes to 330 s, then 12 cm: wrong yes 0 (0 fires), wrong no 1372 (18 fires) of 2116; in the first 330 s wrong no 1144 of 1294
+after, dawn in 1200, far to 330 s, then plain: wrong yes 0 (0 fires), wrong no 804 (13 fires) of 2116; in the first 330 s wrong no 802 of 1294

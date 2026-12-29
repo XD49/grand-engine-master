@@ -1,0 +1,5 @@
+the writer and reader of c5e4a7123 against the ones at 0416a8b41 (copied in LogSideTests), run in plain .NET, no Unity (trip.cs.txt). One page: 4 pieces, 1 burning, 1 fire
+old save, new reader: 4 of 4 pieces, numbers the same True, sides -1 -1 -1 -1
+new save, old reader: 4 of 4 pieces, numbers the same True, sides -1 -1 -1 -1
+new save, new reader: 4 of 4 pieces, numbers the same True, sides 0 7.25 -1 359.5
+lengths old 282 new 286

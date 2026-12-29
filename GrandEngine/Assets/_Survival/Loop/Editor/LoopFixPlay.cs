@@ -206,7 +206,7 @@ namespace GE.Survival.Loop.EditorTools
             }
 
             // ================= 4. THE AXE: the wind-up =================
-            if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", ls.axeDurability));
+            if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", GE.Survival.Loop.LoopCraft.NewAxe());
             var axe = rig.GetComponent<WoodAxe>(); int axeAt = AxePlace();
             yield return GateInput.Tap(GateInput.Digit(axeAt)); yield return Seconds(0.8f);
             Check(k.AxeInHand, $"4: the axe in the hand by its number ({axeAt + 1})");

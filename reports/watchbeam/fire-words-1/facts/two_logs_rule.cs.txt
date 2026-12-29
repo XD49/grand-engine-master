@@ -1,0 +1,26 @@
+using System; using System.Linq; using GE.Survival.Fire; using UnityEngine;
+static class P {
+  static WoodFire Fire(float gap, float skew, bool sticks, float mul) {
+    var w = new WoodFire(new WoodFireSettings { fuelLastsMul = mul, windEatPerMs = 0.25f });
+    float h = 0.1f, x = 0.1f + gap * 0.5f; // two 20 cm logs, 1 m, side by side on the ground; skew: one end further apart, m
+    w.Pieces.Add(w.MakeOf("round", 20f, 1f, 0.12f, new Vector3(-x, h, -0.5f), new Vector3(-x - skew, h, 0.5f)));
+    w.Pieces.Add(w.MakeOf("round", 20f, 1f, 0.12f, new Vector3(x, h, -0.5f), new Vector3(x + skew, h, 0.5f)));
+    if (sticks) for (int i = 0; i < 6; i++) { float z = -0.35f + 0.14f * i; w.Pieces.Add(w.MakeOf("stick", 2.5f, 0.7f, 0.12f, new Vector3(-0.35f, 0.02f, z), new Vector3(0.35f, 0.02f, z))); }
+    foreach (var p in w.Pieces) for (int i = 0; i < p.S.Length; i++) { p.S[i].S = SegState.Burning; p.S[i].Heat = 1f; p.S[i].Water = 0f; p.S[i].Charred = true; }
+    return w;
+  }
+  public static (float all, float sticks, float qmin) Out(WoodFire w, float wind, float dt, float max = 12000f) {
+    float now = 0f, last = 0f, st = 0f, q = 0f; while (now < max && now - last < 20f) { w.Step(dt, new Vector2(1f, 0f), wind, 0f); now += dt; bool a = false; foreach (var p in w.Pieces) if (p.AnyBurning) { a = true; if (p.Kind == "stick") st = now; } if (a) last = now; if (q == 0f && now > 30f) q = w.Pieces[0].S.Min(s => s.QOther); }
+    return (last, st, q);
+  }
+  static void Main() {
+    var set = new WoodFire(new WoodFireSettings()); Console.WriteLine($"a 20 cm log needs {set.KeepNeed(20f):0.00} kW from itself and others to flame; a 2.5 cm stick lives {set.LifeS(2.5f):0} s in the game");
+    foreach (float wind in new[] { 0f, 0.1f, 5f, 6f }) foreach (bool st in new[] { false, true }) {
+      Console.Write($"wind {wind} {(st ? "with sticks" : "logs alone ")}: ");
+      foreach (float g in new[] { 0f, .01f, .02f, .03f, .04f, .05f, .06f, .07f, .08f, .1f, .12f, .15f, .2f, .3f }) { var r = Out(Fire(g, 0f, st, 3f), wind, 1f); Console.Write($"{g * 100:0}cm {(r.all > 11900 ? ">" : "")}{r.all / 60f:0.0} | "); }
+      Console.WriteLine(); }
+    Console.WriteLine("skew (one end further apart by), gap 0, calm, with sticks: " + string.Join(" | ", new[] { 0f, .02f, .05f, .08f, .1f, .15f, .2f, .3f, .4f }.Select(k => $"{k * 100:0}cm {Out(Fire(0f, k, true, 3f), .1f, 1f).all / 60f:0.0}")));
+    // the edge, fine, and by the step
+    foreach (float dt in new[] { 1f, 0.1f }) { float lo = 0f, hi = 0.5f; for (int i = 0; i < 14; i++) { float m = (lo + hi) / 2f; if (Out(Fire(m, 0f, true, 3f), .1f, dt, 3000f).all > 1500f) lo = m; else hi = m; } Console.WriteLine($"step {dt}: the edge, calm, with sticks, lies at a gap of {lo * 1000f:0.0} mm: under it {Out(Fire(lo - .0005f, 0f, true, 3f), .1f, dt).all / 60f:0.0} min, over it {Out(Fire(hi + .0005f, 0f, true, 3f), .1f, dt).all / 60f:0.0} min"); }
+  }
+}

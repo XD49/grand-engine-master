@@ -1,0 +1,171 @@
+Mono path[0] = '<scratch>/b1/plain/GrandEngine_Data/Managed'
+Mono config path = '<scratch>/b1/plain/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.6.10f1 (40e81493c67d)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path <scratch>/b1/plain/GrandEngine_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 3060 Laptop GPU
+[D3D12 Device Filter] Driver Version: 32.0.15.8129
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 5996 MB
+[D3D12 Device Filter] Processor Count: 12
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 3060 Laptop GPU (ID=0x2560)
+    Vendor:          NVIDIA
+    VRAM:            5996 MB
+    App VRAM Budget: 5228 MB
+    Driver:          32.0.15.8129
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.016 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+BUILD start: the sleeper world, 4 of 4 switches on
+<RI> Initializing input.
+Using Windows.Gaming.Input
+UnloadTime: 5.921200 ms
+ONE player: the PlayerRig is this world's player (1 old body switched off)
+WATER river surface from the field: 192372 nodes sampled, 112332 cells drawn, 2079 ms; open pools in the ice under 4 m 0 (8-way, ice all round; slivers under 4 m where a seam meets the bank 2, deepest 0.03 m); wet nodes not drawn 0; edge vertices over dry ground by 5 cm+ 0 (worst 0.00 m)
+BIOME valley seed 1: axis 23 deg, no pond, 0 oxbows, beaver yes, wind 258 deg; map 512x512 at 4 m in 10303 ms; Burned 20%, Side 66%, Spruce 7%, Open 3%, Wet 1%, River 0%, Ravine 0%, Water 3%
+TERRAIN seed 1: 1024x1024 points (1024 m at 0.5 m) generated in 13456 ms; ring 66 of 256 chunks drawn in 419 ms; far land 76 tiles in 1296 ms
+CW: the switch is ON - crash site + Watcher (WORLD-CW-1)
+WATCHBEAM: the switch is ON
+WATCHGAZE: the switch is ON
+CAMP land side: bearing 350 deg, dry and walkable 160 m out (of 160)
+MOVE bound for the one scene (no course)
+DIG2 option A: cell 0.5 m, fine 0.500 m (owns ground False), 0 ops done again in 1 ms
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+NIGHT-1 laid: camp (7.85, 17.57, -127.57), upwind (-0.17, 0.00, 0.98), lighthouse (73.63, 13.20, -151.51), snags 0, stand 0, deadfall trees 0
+CW-17 ammo case (thrown, south-west): the plan's place lies in 5.4 m of snow; laid 14 m aside
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW start: the clock 20:00, spawn (8.2, 17.5, -129.5), crash laid at yaw 15, 9 fires
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+CW ammo box: at a sleeper, (30.2, 228.8), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (295.6, 210.1), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-353.8, -247.9), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+SWARM-5 bodies walk at his walk 2.18 m/s x 0.92-1.08 = 2.00-2.35 m/s
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 9 cells; 13 cells under the wreck's steel get dark struts, no snow
+CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 23 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 3 cm, HULL_Nose 23 cm, HULL_Tail 3 cm; his way out passes 1.25 m from the fire; the fire lies 20 cm below his feet; his shelter 0.91 (best in the nose 0.96); most level spot among the well sheltered 23 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 5.9 m from his place (the model's fire point 7, 8.9 m from the hull fire; turned -30 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 stand: 6 thin dead trees (15 cm at the butt, 4.0 m) around a spot 115 m from the wake spot, 115 m from the nearest crash fire; ground rise over 10 m there 0.0 m; 93 places looked at
+CW-18 search: 8 places to search laid; 9 of the model's markers put away
+CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 9 cells; 13 cells under the wreck's steel get dark struts, no snow
+CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+WOODFIRE caught: stick 4 cm after 0.7 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+GUNPLAY start: pistol 14 rounds, launcher 1 in the tube, the axe, the rifle 45 + 6 magazines (315 rounds); ammo ON; 0 dummies (0 rushers); the pile at (0.00, 0.00, 0.00)
+CAMP lying tree: 15/6 cm x 4.0 m (18 kg, as 11 cm), 7.5 m from the fire at 90 deg off upwind
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+CAMP stones: 7 laid by home
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 191 deg; maze 14 boulders at 22 m; far light 200 m at 0 deg; box 70 m at 235 deg under 41 cm of snow
+CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 14 boulders round (4, -148), in frame 4, 0.69 s after the scene loaded
+CW rifle: the way in from where he wakes: 135 points, the first inside the hull is point 117; 1 lies tried; outside at the hull's mouth: True
+CW rifle: lying outside at the hull's mouth, in the light of a crash fire 5.4 m off, on a dark plate, a drop beam and its name over it, at (-18.6, 17.8, -153.6), 6.4 m from his hull place, 7.6 m from the hull fire; his hands are empty; 45 rounds in its magazine
+FROZEN-1 laid 35 dead in 12 places: near x1 at 40 m; fire ring x4 at 126 m; fire ring x3 at 166 m; fire ring x3 at 267 m; low route x6 at 137 m; low route x8 at 199 m; lee x1 at 258 m; lee x1 at 371 m; lee x1 at 419 m; lee x2 at 385 m; lee x3 at 439 m; lee x2 at 319 m
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 5, 1.02 s after the scene loaded
+CW seat: height 1000 m (x3.29), seat 344 m below the peak (wanted 965), 808 m out from it, 2225 m from the spawn; head top +656 m against the peak, 1184 m above the spawn; from the spawn it stands 24.2 deg tall
+CW Watcher: seed 1, peak (2448, 545, 1672) = 528 m above the spawn, 3033 m away; far land 157x155 cells of 64 m, 37108 tris, built in 4.7 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 275 allowed, 31 groups laid (73 rocks); refused: near the start 29, over 25 degrees 501, bare field 195, not seen by the Watcher 56, cover within 45 m 80, near water 68, something stands there 1 (last: snag 21 m); the rule took 4187 ms, all of it 4257 ms
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 410 m from the wake spot; 70 rocks stand
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+SWARM-SPIKE 159 ms frame 67 t 3.7: swarm rig 0.89 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +0, calls 0, refills 0, bites 0
+SWARM-SPIKE 297 ms frame 69 t 4.0: swarm rig 0.89 ms (flow slice 0.82), life 0.02 ms, alive 0, gc0 +2, calls 0, refills 0, bites 0
+SWARM-SPIKE 270 ms frame 408 t 9.0: swarm rig 0.09 ms (flow slice 0.82), life 0.02 ms, alive 0, gc0 +2, calls 0, refills 0, bites 0
+CW charred stand settled 15 s after the scene loaded: 48 trees cleared, 18 stumps, 26 snags, 4 trunks, 48 parts under its root; 0 second lays taken away
+CRASHWATCH cover rocks settled 15 s after the lay: 70 rocks in 30 groups; the sum of their places (3299.52, -5658.81); places code -214361739348241997

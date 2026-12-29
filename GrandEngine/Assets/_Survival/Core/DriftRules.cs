@@ -35,6 +35,7 @@ namespace GE.Survival.Core
         public readonly bool[] Blocked;      // the wall stands here: no snow, no flow
         public readonly float[] ObstacleTop; // the wall's top (used for shelter), NaN elsewhere
         public readonly float[] GroundSlope; // tan of the ground's slope
+        public bool[] Covered;               // ROOF-1: cells under a roof: no snow FALLS on them, the wind moves it there as before (null = none)
         public float LostOffEdge;            // snow blown off the grid (m of depth x cells), for the checks
 
         // S0-SNOW-MERGE (Survival_One): a window inside a bigger snow field. An open UPWIND side lets in what the wind can carry at its
@@ -219,7 +220,7 @@ namespace GE.Survival.Core
         void FallRow(in DriftParams s, float dt, float fallMs, int j)
         {
             float holdTan = Mathf.Tan(Mathf.Clamp(s.fallHoldDeg, 1f, 89f) * Mathf.Deg2Rad);
-            for (int i = 0; i < Nx; i++) { int k = Index(i, j); if (!Blocked[k] && GroundSlope[k] < holdTan) Snow[k] += fallMs * dt; }
+            for (int i = 0; i < Nx; i++) { int k = Index(i, j); if (!Blocked[k] && (Covered == null || !Covered[k]) && GroundSlope[k] < holdTan) Snow[k] += fallMs * dt; }
         }
 
         // 1 + 2. shelter and what the wind can carry, rows j0..j1-1 (each cell reads only, so rows may run on several threads)

@@ -1,0 +1,4 @@
+# TRUNK-GATE-1 nightly list: checks that pass in batch -nographics but are too slow for the merge gate (about ten minutes or more).
+#   bash tools/studio/trunk-gate.sh --steps tools/studio/trunk-nightly.txt
+# name | timeout seconds | batch arguments | the line that must be in the log for green
+first-night|1800|-executeMethod GE.Survival.CrashWatch.EditorTools.CwProbe.RunAndQuit -cwSeed 1 -cw34|RESULT cw34 seed 1: PASS

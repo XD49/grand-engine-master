@@ -27,6 +27,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             return $"within 0.7 m: [{string.Join(" | ", l)}]; nearest boulder {(bd > 1e8f ? "none in 30 m" : bd.ToString("0.0") + " m")}";
         }
         static bool Cw41 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw41") >= 0;
+        static string DumpTo41 { get { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-sheetDump"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; } }
         static string Tag41 { get { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-cwSheetTag"); return i >= 0 && i + 1 < a.Length ? "_" + a[i + 1] : ""; } }
 
         static bool Die41 => Cw41 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetDie") >= 0; static bool again41;
@@ -56,6 +57,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             // a charger, far from him, so its numbers can be read and its open spot shot (Blast stuns it: the spot is open)
             var pt = O.Valley.Player.transform; var at = pt.position + pt.forward * 60f; at.y = r.GroundY(at.x, at.z); var br = SwarmBreaker.Make(at, Vector3.forward); br.enabled = true; yield return Until(() => false, 1.5f);
+            if (DumpTo41 != null) { int n = SheetDump.Write(DumpTo41); Say($"SHEET DUMP written: {n} lines to {DumpTo41}"); Done(0); yield break; } // SHEET-READER-1: rows and switches, before/after compare
             var snap = CrashWatchSheet.Snapshot(); Say($"--- the homes: {CrashWatchSheet.NameCount} numbers in {CrashWatchSheet.HomeCount} homes ---"); foreach (var k in snap) { Say($"HOME {k.Key} = {k.Value}"); read.Add(k.Key + " = " + k.Value); }
             if (!offS)
             {

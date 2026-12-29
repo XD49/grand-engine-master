@@ -335,16 +335,20 @@ namespace GE.Survival.FireScene
         }
 
         // every frame (after the keys and the armful's pose): twins made and removed, poses copied the right way
+        WoodPiece twinDrag; readonly WoodFire.ListWatch twinSame = new WoodFire.ListWatch();
         void SyncHold()
         {
             if (Hold == null || !Hold.Ready) return;
-            foreach (var p in W.Pieces)
+            // LAG-MEND-A: the same wood as at the last frame: only what is awake can have burned away or need its twin moved
+            bool quick = W.SleepOn && twinSame.Same(W.Pieces) && twin.Count == W.Pieces.Count; if (!W.SleepOn) twinSame.Forget();
+            if (!quick) foreach (var p in W.Pieces)
             {
                 if (p.AllAsh || twin.ContainsKey(p)) continue;
                 twin[p] = Hold.NewPiece(p.Kind, p.A, p.B, Mathf.Max(0.004f, VisR(p)), Mathf.Max(0.01f, p.Kg));
             }
-            twinGone.Clear(); var there = W.Set.quickLookup ? W.PieceSet() : null; // LAG-1 C
-            foreach (var kv in twin) if (kv.Key.AllAsh || !(there != null ? there.Contains(kv.Key) : W.Pieces.Contains(kv.Key))) twinGone.Add(kv.Key);
+            twinGone.Clear(); var there = !quick && W.Set.quickLookup ? W.PieceSet() : null; // LAG-1 C
+            if (quick) { foreach (var p in W.Pieces) if (!p.Resting && p.AllAsh) twinGone.Add(p); }
+            else foreach (var kv in twin) if (kv.Key.AllAsh || !(there != null ? there.Contains(kv.Key) : W.Pieces.Contains(kv.Key))) twinGone.Add(kv.Key);
             foreach (var p in twinGone)
             {
                 bool wasLive = p == Live; Hold.Remove(twin[p]); twin.Remove(p); Hands.Remove(p); airborne.Remove(p);
@@ -356,13 +360,14 @@ namespace GE.Survival.FireScene
             if (Live != null && Hold.Mover.Piece != TwinOf(Live)) { var p = Live; Off(p); Say($"the grip slipped off the {p.Name}"); NextUp(); }
             foreach (var kv in twin)
             {
-                var p = kv.Key; var t = kv.Value;
+                var p = kv.Key; var t = kv.Value; if (p.Resting && p != Dragged && p != twinDrag) continue;
                 float r = Mathf.Max(0.004f, VisR(p)); if (Mathf.Abs(t.RadiusM - r) > 0.002f) t.ShrinkTo(r / Mathf.Max(1e-4f, t.StartRadiusM));
                 if (p == Live || airborne.ContainsKey(p)) { p.A = t.A; p.B = t.B; p.Held = true; p.Layout(); continue; }
                 if (Hands.Contains(p)) { Pose(t, p); continue; }   // the armful: posed in the arms, no collider
                 // at rest (or dragged): the twin follows the wood; a dragged trunk goes through the other wood (no collider)
                 t.Col.enabled = p != Dragged; Pose(t, p);
             }
+            twinDrag = Dragged;
             // in the air: down once the hold has laid it to rest (frozen, not gliding); stuck in the air too long: laid down level
             landed.Clear();
             foreach (var kv in airborne)

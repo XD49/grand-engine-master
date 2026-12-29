@@ -92,7 +92,19 @@ namespace GE.Survival.Items
         readonly List<ItemShapes.Step> steps = new List<ItemShapes.Step>(64); int stepAt; string stepId;
         public float StepMsMax; public string StepMaxNote = "-"; public int StepsWithGc; public float StepGcMsMax; // the slowest single step (a root, a part or a body)
         public int CallsMax, CallsAll; // point calls (gen.Info) per cell on the worker
-        void Awake() { Table = Resources.Load<ItemTable>("ItemTable"); if (!Table) Table = ItemTable.CreateDefault(); }
+        void Awake()
+        {
+            Table = Resources.Load<ItemTable>("ItemTable");
+            Table = Table ? Instantiate(Table) : ItemTable.CreateDefault();
+            foreach (var row in Loot()) if (Table.Row(row.id) == null) Table.rows.Add(row);
+        }
+        // HAUL-WEIGHT-1: things that never lie on the land by themselves (no density: the placer lays none) but are put down by the game
+        // and picked up like any loot: what the bench makes (CRAFT-WEIGHT-1). Grey boxes, a stand-in look
+        static IEnumerable<ItemRule> Loot()
+        {
+            yield return new ItemRule { id = "clothes", thing = "Clothes", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.45f, 0.14f, 0.32f), grey = 0.34f, carry = Carry.Pack };
+            yield return new ItemRule { id = "ammo_box", thing = "Ammo box", place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.28f, 0.18f, 0.16f), grey = 0.24f, carry = Carry.Pack };
+        }
         void OnDestroy()
         {
             Unhook(this); UnhookKeep();
@@ -258,9 +270,10 @@ namespace GE.Survival.Items
         void OnDisable() { Unhook(this); UnhookKeep(); }
         // Lead 12-16: FireRig's static hooks never call a dead rig. OnDisable (also run on destroy and on a scene unload) takes them
         // off; and a rig destroyed without it answers "nothing" (AimedCost MaxValue, TakeAimed false).
-        public static void Hook(ItemsRig r) { FireScene.FireRig.ItemsCost = r.AimedCost; FireScene.FireRig.ItemsTake = r.TakeAimed; }
+        public static void Hook(ItemsRig r) { HookFireRocks(r); FireScene.FireRig.ItemsCost = r.AimedCost; FireScene.FireRig.ItemsTake = r.TakeAimed; }
         public static void Unhook(ItemsRig r)
         {
+            UnhookFireRocks(r); // FIRE-ROCKS-1
             if (FireScene.FireRig.ItemsCost != null && ReferenceEquals(FireScene.FireRig.ItemsCost.Target, r)) FireScene.FireRig.ItemsCost = null;
             if (FireScene.FireRig.ItemsTake != null && ReferenceEquals(FireScene.FireRig.ItemsTake.Target, r)) FireScene.FireRig.ItemsTake = null;
         }
@@ -344,6 +357,48 @@ namespace GE.Survival.Items
             }
             list.Sort((a, b) => Vector2.Distance(body, new Vector2(a.transform.position.x, a.transform.position.z)).CompareTo(Vector2.Distance(body, new Vector2(b.transform.position.x, b.transform.position.z))));
             return list;
+        }
+
+        // HAUL-WEIGHT-1, for crafting (HaulStock): how many of the pack line `id` lie within reach of a place, without a list made
+        public int CountNear(Vector2 at, string id, float reach)
+        {
+            if (Table == null) return 0;
+            int n = 0;
+            foreach (var t in ByHand) n += Counts(t, at, id, reach);
+            if (T == null || gen == null) return n;
+            var p = T.WorldPos(new Vector3(at.x, 0f, at.y));
+            int cx = Mathf.FloorToInt(p.x / Table.cellM);
+            int cz = Mathf.FloorToInt(p.z / Table.cellM);
+            for (int dz = -1; dz <= 1; dz++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    if (!made.TryGetValue(new Vector2Int(cx + dx, cz + dz), out var h) || !h) continue;
+                    for (int i = 0; i < h.childCount; i++) if (h.GetChild(i).TryGetComponent(out ItemThing t)) n += Counts(t, at, id, reach);
+                }
+            return n;
+        }
+        int Counts(ItemThing t, Vector2 at, string id, float reach)
+        {
+            if (!t || t.Row < 0 || t.Row >= Table.rows.Count) return 0;
+            var row = Table.rows[t.Row];
+            if (ItemsPack.Into(row) != id && row.id != id) return 0;
+            var p = t.transform.position;
+            return Vector2.Distance(at, new Vector2(p.x, p.z)) <= reach ? Mathf.Max(1, row.count) : 0;
+        }
+        // that many of them used up where they lie, the nearest first (a thing that counts for several goes whole)
+        public int TakeNear(Vector2 at, string id, float reach, int n)
+        {
+            int got = 0;
+            foreach (var t in InReach(at, id, reach))
+            {
+                if (got >= n) break;
+                var row = Table.rows[t.Row];
+                if (!Take(t)) continue;
+                int c = Mathf.Max(1, row.count);
+                Pack.Use(ItemsPack.Into(row), c);
+                got += c;
+            }
+            return got;
         }
 
         // into the pack; gone from the world, and kept gone (Taken)

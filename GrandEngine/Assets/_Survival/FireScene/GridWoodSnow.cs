@@ -53,12 +53,14 @@ namespace GE.Survival.FireScene
             if (a1 >= 0) D.MarkSnowChanged(a0, b0, a1, b1);
         }
         // the drift window's own shelter (the upwind horizon: a wall, a bank, a rise); outside the window: open
-        public float ShelterAt(Vector2 xz)
+        public float ShelterAt(Vector2 xz) => ShelterAt(xz, false);
+        /// <summary>home: the cobble ring's shield by the home wind's way (the fire's words); else the live way</summary>
+        public float ShelterAt(Vector2 xz, bool home)
         {
-            var d = field.Drift; if (d == null) return 0f; float c = field.Data.Cell;
+            var d = field.Drift; if (d == null) return FireRocks.WithRing(0f, xz, home); float c = field.Data.Cell;
             int lx = Mathf.FloorToInt((xz.x - field.Data.Origin.x + c * 0.5f) / d.Cell) - field.WinX0, lz = Mathf.FloorToInt((xz.y - field.Data.Origin.y + c * 0.5f) / d.Cell) - field.WinZ0;
             float sh = lx >= 0 && lz >= 0 && lx < d.Nx && lz < d.Nz ? d.Shelter[d.Index(lx, lz)] : 0f;
-            return RayShelter == null ? sh : Mathf.Max(sh, RayCached(xz));
+            return FireRocks.WithRing(RayShelter == null ? sh : Mathf.Max(sh, RayCached(xz)), xz, home); // FIRE-ROCKS-2: the cobble ring's shield, outside the ray cache
         }
         // WIND-1 (director 12-18): walls (the lean-to, the start's rock bank, a snow wall) shelter the burning wood too: the snow rig's
         // fire rays, cached per 1 m cell for 2 s (set by WindShelter; null = the drift's shelter alone, as before)
@@ -70,6 +72,138 @@ namespace GE.Survival.FireScene
             if (rayCache.TryGetValue(k, out var e) && now - e.t < 2f) return e.v;
             if (rayCache.Count > 4096) rayCache.Clear();
             float v = Mathf.Clamp01(RayShelter(new Vector3(cx + 0.5f, SurfaceAt(new Vector2(cx + 0.5f, cz + 0.5f)), cz + 0.5f))); rayCache[k] = (now, v); return v;
+        }
+    }
+
+    // ROOF-1 (director 12-26: the hull counts as a roof): is something solid straight over this point? One ray up from it (triggers are not met), kept 0.5 s for each
+    // 25 cm. General: a hull, a rock, a built roof. What moves is no roof: he, what he carries, a monster, a loose body. The ray
+    // never meets the wood (its bodies are in a physics scene of their own), so BUILT wood is asked of the wood itself: a piece held in a
+    // structure (WoodPiece.Fixed: a lean-to's poles and cover) is a roof for the squares it passes over; loose firewood never is. Snow the wind drives in from the side is not looked at.
+    public sealed class SnowOverhead
+    {
+        public const float UpM = 20f, CellM = 0.25f, KeepS = 0.5f;
+        readonly Transform him; readonly RaycastHit[] hits = new RaycastHit[16];
+        readonly System.Collections.Generic.Dictionary<(int, int, int), (float t, bool v)> kept = new System.Collections.Generic.Dictionary<(int, int, int), (float, bool)>();
+        public WoodFire Wood; public System.Func<float> Clock = () => Time.time; // the clock: the tests turn it
+        const float SideM = 0.175f; // built wood covers this much to its sides: gaps up to 35 cm between two sticks are closed (the lean-to's cover rows lie 33 cm apart)
+        const float OverM = 0.3f; // built wood must pass this much higher than the asker (a built piece is no roof for itself)
+        public int Rays { get; private set; } public int Asked { get; private set; } public long Ticks { get; private set; } // cast so far, asked so far, the time the looks took (the gates)
+        public SnowOverhead(Transform player) { him = player; }
+        public bool At(Vector3 at)
+        {
+            Asked++;
+            var k = (Mathf.FloorToInt(at.x / CellM), Mathf.FloorToInt(at.y / CellM), Mathf.FloorToInt(at.z / CellM)); float now = Clock();
+            if (kept.TryGetValue(k, out var e) && now - e.t < KeepS) return e.v;
+            if (kept.Count > keptMost) Forget(now);
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); bool v = Look(new Vector3((k.Item1 + 0.5f) * CellM, at.y, (k.Item3 + 0.5f) * CellM)); Ticks += System.Diagnostics.Stopwatch.GetTimestamp() - t0; kept[k] = (now, v); return v; // from the square's middle: every part in it has one answer, whoever asks first
+        }
+        // only answers nobody has asked anew for ForgetS go (before: all of them past 4096, and stored wood under a roof was then snowed on until it was asked again: the Checker 12-26)
+        public const float ForgetS = 60f; public const int KeptMost = 4096; int keptMost = KeptMost; readonly System.Collections.Generic.List<(int, int, int)> stale = new System.Collections.Generic.List<(int, int, int)>();
+        void Forget(float now) { stale.Clear(); foreach (var e in kept) if (now - e.Value.t > ForgetS) stale.Add(e.Key); foreach (var k in stale) kept.Remove(k); keptMost = Mathf.Max(KeptMost, kept.Count * 2); }
+        // stored wood lies all over the world and its roof seldom changes: an answer serves for StoredS, and at most StoredLooks new looks a frame; past that the old answer holds (none yet: no roof, for that frame)
+        public const float StoredS = 5f; public const int StoredLooks = 20; float storedT = float.NaN; int storedLeft;
+        public bool AtStored(Vector3 at)
+        {
+            var k = (Mathf.FloorToInt(at.x / CellM), Mathf.FloorToInt(at.y / CellM), Mathf.FloorToInt(at.z / CellM)); float now = Clock(); bool known = kept.TryGetValue(k, out var e);
+            if (known && now - e.t < StoredS) { Asked++; return e.v; }
+            if (now != storedT) { storedT = now; storedLeft = StoredLooks; }
+            if (storedLeft <= 0) { Asked++; return known && e.v; }
+            storedLeft--; return At(at);
+        }
+        bool Look(Vector3 from)
+        {
+            Rays++; int n = Physics.RaycastNonAlloc(from, Vector3.up, hits, UpM, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (Still(hits[i].collider)) return true; return Built(from);
+        }
+        // the ground's own look (GroundRoof keeps its answers): the same rule, from a point on the snow. The built pieces are picked out once a frame (GatherBuilt), not once a look
+        readonly System.Collections.Generic.List<WoodPiece> builtNow = new System.Collections.Generic.List<WoodPiece>();
+        public void GatherBuilt() { builtNow.Clear(); if (Wood != null) foreach (var p in Wood.Pieces) if (p.Fixed && !p.Held && !p.Carried) builtNow.Add(p); }
+        public bool OverGround(Vector3 from)
+        {
+            int n = Physics.RaycastNonAlloc(from, Vector3.up, hits, UpM, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (Still(hits[i].collider)) return true; return BuiltOver(builtNow, from);
+        }
+        bool Built(Vector3 from) => Wood != null && BuiltOver(Wood.Pieces, from);
+        bool BuiltOver(System.Collections.Generic.List<WoodPiece> pieces, Vector3 from)
+        {
+            var o = new Vector2(from.x, from.z);
+            foreach (var p in pieces)
+            {
+                if (!p.Fixed || p.Held || p.Carried) continue; float reach = p.R + SideM;
+                {   // the whole piece first: most lie nowhere near
+                    var pa = new Vector2(p.A.x, p.A.z); var pab = new Vector2(p.B.x, p.B.z) - pa; float q = pab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector2.Dot(o - pa, pab) / pab.sqrMagnitude) : 0f; if ((pa + pab * q - o).sqrMagnitude > reach * reach) continue;
+                }
+                for (int i = 0; i < p.S.Length; i++)
+                {
+                    if (p.S[i].S == SegState.Ash) continue; WoodFire.SegEnds(p, i, out var a, out var b); var a2 = new Vector2(a.x, a.z); var ab = new Vector2(b.x, b.z) - a2;
+                    float k = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector2.Dot(o - a2, ab) / ab.sqrMagnitude) : 0f; float y = Mathf.Lerp(a.y, b.y, k);
+                    if (y >= from.y + OverM && y <= from.y + UpM && (a2 + ab * k - o).sqrMagnitude <= reach * reach) return true;
+                }
+            }
+            return false;
+        }
+        bool Still(Collider c)
+        {
+            if (him && c.transform.IsChildOf(him) || c is CharacterController) return false;
+            if (c.attachedRigidbody) return false; // a body, held still or not: raiders' boxes, items, what he carries. Nothing built or wrecked has one
+            if (c.GetComponentInParent<GE.Survival.Core.IHit>() != null) return false; // what the gun can hit: the breaker, the raiders
+            return !c.GetComponentInParent<Animator>() && !c.GetComponentInParent<CharacterController>();
+        }
+    }
+
+    // ROOF-1, the ground (director 12-26: "that is how roof work everywhere"): no snow FALLS on ground under a roof. Snow the wind drives in, and snow that lay there before, are left alone.
+    // One look for each drift cell (1 m), from the snow at its middle, by the roof rule above. The answers are kept by their place in the world, so a window that moves finds them.
+    // The live window (DriftGrid.Covered) is filled from them, at most Looks a frame: half on the square round him (a roof he builds counts within a second), half on the rest and
+    // on a margin round the window, places not yet known first. Far ground that catches up (SnowField.Roofed) is answered from the same store, or looked at then and there.
+    public sealed class GroundRoof
+    {
+        public const int Looks = 32, NearCells = 12, MarginCells = 32, WalkCells = 2048, MostCells = 512; // a frame; half the near square; past the window's edge; places passed over a frame; no bigger a store than this squared
+        readonly SnowOverhead roof; SnowField f; int n, near, seek, again; int[] gx, gz; byte[] ans; bool[] cov; Vector2Int corner; DriftSim drift;
+        public int Looked { get; private set; } public int LookedFar { get; private set; } public long Ticks { get; private set; } public long TicksFar { get; private set; } // looks and time: the store's filling, and the ground that asked for itself
+        public int Under { get { int c = 0; if (cov != null) foreach (var b in cov) if (b) c++; return c; } } // cells of the window under a roof now
+        public GroundRoof(SnowOverhead r) { roof = r; }
+
+        // the lattice cell's place in the world, in whole cells: the same land keeps it when the ground's window moves
+        Vector2Int Base() { float dc = f.Data.Cell * f.K; return new Vector2Int(Mathf.FloorToInt(f.Data.Origin.x / dc + 0.1f), Mathf.FloorToInt(f.Data.Origin.y / dc + 0.1f)); }
+        int Slot(int x, int z) => ((z % n + n) % n) * n + (x % n + n) % n;
+        bool Look(int lx, int lz)
+        {
+            var D = f.Data; float mid = (f.K - 1) * 0.5f, x = D.Origin.x + Mathf.Min(lx * f.K + mid, D.Nx - 1) * D.Cell, z = D.Origin.y + Mathf.Min(lz * f.K + mid, D.Nz - 1) * D.Cell;
+            return roof.OverGround(new Vector3(x, D.SurfaceHeight(x, z) + 0.05f, z));
+        }
+        void Keep(int wx, int wz, bool v)
+        {
+            int s = Slot(wx, wz); gx[s] = wx; gz[s] = wz; ans[s] = v ? (byte)2 : (byte)1;
+            int i = wx - corner.x, j = wz - corner.y; if (i >= 0 && j >= 0 && i < drift.Nx && j < drift.Nz) cov[j * drift.Nx + i] = v;
+        }
+        byte Known(int wx, int wz) { int s = Slot(wx, wz); return ans[s] != 0 && gx[s] == wx && gz[s] == wz ? ans[s] : (byte)0; }
+        bool Far(int lx, int lz)
+        {
+            var b = Base(); int wx = b.x + lx, wz = b.y + lz; byte k = Known(wx, wz); if (k != 0) return k == 2;
+            long t = System.Diagnostics.Stopwatch.GetTimestamp(); bool v = Look(lx, lz); TicksFar += System.Diagnostics.Stopwatch.GetTimestamp() - t; LookedFar++; if (v) RoofedFar++; if (f.InWindow(lx, lz)) Keep(wx, wz, v); if (!v && OpenFar != null) OpenFar.Add(new Vector2Int(wx, wz)); return v; // kept if it lies in the window (a slot far off would push out one near him)
+        }
+        // the gates: far ground told open, looked at again later (had what stands over it its colliders by then?). Null: nothing is noted
+        public System.Collections.Generic.List<Vector2Int> OpenFar; public int RoofedFar; // RoofedFar: far looks that said roof
+        public int OpenFarRoofedNow(out int looked) { looked = 0; int c = 0; var b = Base(); roof.GatherBuilt(); foreach (var w in OpenFar) { int lx = w.x - b.x, lz = w.y - b.y; if (lx < 0 || lz < 0 || lx >= f.LatticeX || lz >= f.LatticeZ) continue; looked++; if (Look(lx, lz)) c++; } return c; }
+        // once a frame, after the snow has taken its step and moved its window
+        public void Tick(SnowField field, Vector3 him)
+        {
+            if (field == null || field.Drift == null) return; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); roof.GatherBuilt();
+            if (field != f || field.Drift != drift)
+            {
+                int size = Mathf.Max(field.Drift.Nx, field.Drift.Nz) + 2 * MarginCells + 8; if (size > MostCells) { f = null; drift = null; return; }
+                if (field != f || size != n) { gx = new int[size * size]; gz = new int[size * size]; ans = new byte[size * size]; near = seek = again = 0; } // the same ground with a new window (a long jump makes one) keeps the store: it holds what that jump has just looked at
+                f = field; drift = f.Drift; n = size; cov = new bool[drift.Nx * drift.Nz]; corner = new Vector2Int(int.MinValue, 0); drift.Grid.Covered = cov; f.Roofed = Far;
+            }
+            var b = Base(); var c = new Vector2Int(b.x + f.WinX0, b.y + f.WinZ0);
+            if (c != corner) { corner = c; for (int j = 0; j < drift.Nz; j++) for (int i = 0; i < drift.Nx; i++) cov[j * drift.Nx + i] = Known(c.x + i, c.y + j) == 2; } // the window moved: its cells anew from the store
+            float dc = f.Data.Cell * f.K; int hx = Mathf.FloorToInt((him.x - f.Data.Origin.x) / dc), hz = Mathf.FloorToInt((him.z - f.Data.Origin.y) / dc);
+            int side = 2 * NearCells; for (int k = 0; k < Looks / 2; k++) { int q = near = (near + 1) % (side * side); At(hx - NearCells + q % side, hz - NearCells + q / side); }
+            int w = Mathf.Max(drift.Nx, drift.Nz) + 2 * MarginCells, x0 = hx - w / 2, z0 = hz - w / 2, left = Looks / 2;
+            for (int k = 0; k < WalkCells && left > 0; k++) { int q = seek = (seek + 1) % (w * w), lx = x0 + q % w, lz = z0 + q / w; if (Known(b.x + lx, b.y + lz) == 0 && At(lx, lz)) left--; }
+            for (; left > 0; left--) { int q = again = (again + 1) % (w * w); At(x0 + q % w, z0 + q / w); }
+            Ticks += System.Diagnostics.Stopwatch.GetTimestamp() - t0;
+            bool At(int lx, int lz) { if (lx < 0 || lz < 0 || lx >= f.LatticeX || lz >= f.LatticeZ) return false; Keep(b.x + lx, b.y + lz, Look(lx, lz)); Looked++; return true; }
         }
     }
 }

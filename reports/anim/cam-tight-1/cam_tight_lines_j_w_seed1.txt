@@ -1,0 +1,415 @@
+=== HULL-CAM-1 (j_w), seed 1, 20:01: his own camera at his hull place; the slot rule on: True, the room rule on: True; the camera of this branch; the camera's numbers: back 1.85, up 1.8, right 0.4, start view 12 deg down ===
+  his hull place (-23.3, 14.8, -154.1), the hull fire 1.3 m away: the room at chest height, degrees from facing the fire: 0: open; 45: 2.0 m HULL_Nose; 90: 0.7 m HULL_Nose; 135: 0.6 m HULL_Nose; 180: open; 225: 5.1 m Chunk 7,7 ground; 270: 2.2 m COL_BERM_Wedge_Nose_Open; 315: 3.8 m HULL_Nose; over his head: 4.1 m over his feet, HULL_Nose
+  FORCED: the clock is set to 13:00 (the stills in the white day)
+  FORCED: he was set down at the lying rifle and the game's own TakeRifle was called: he has the rifle; rifle in his hands: True. FORCED for the whole run: the machines are held off (the probe's hold, the swarm cleared), his warmth is set to 100 and his health filled every frame
+    its pieces: 50, colliders 236 on of 328, their box 4.0 x 3.0 x 4.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): hut 2.6 x 2.6 m inside, one door a piece wide and 2 m high in the wall he has behind him at turn 0; walls 3 pieces high, the roof FORCED to a free height (the game lays a floor unit on whole pieces only), the roof's underside 2.40 m over the ground in its middle; the ground under it differs by 0.00 m; 24 m from where he wakes, 62 m from his hull place
+    its pieces: 71, colliders 333 on of 459, their box 5.0 x 3.0 x 5.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): hut 3.6 x 3.6 m inside, one door a piece wide and 2 m high in the wall he has behind him at turn 0; walls 3 pieces high, the roof FORCED to a free height (the game lays a floor unit on whole pieces only), the roof's underside 2.40 m over the ground in its middle; the ground under it differs by 0.00 m; 30 m from where he wakes, 58 m from his hull place
+    its pieces: 49, colliders 227 on of 321, their box 3.0 x 3.0 x 5.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): long room 1.6 x 3.6 m inside, one door a piece wide and 2 m high in the wall he has behind him at turn 0; walls 3 pieces high, the roof FORCED to a free height (the game lays a floor unit on whole pieces only), the roof's underside 2.40 m over the ground in its middle; the ground under it differs by 0.00 m; 42 m from where he wakes, 81 m from his hull place
+    its pieces: 54, colliders 234 on of 342, their box 3.0 x 3.0 x 6.0 m, its middle 0.0, 1.5, 0.0 m from the room's middle on the ground
+  BUILT by the probe from the game's own pieces (GridWall, GridFloor; not by a player): corridor 1.6 m wide, 6 m long, open at both ends, no end walls; walls 3 pieces high, the roof FORCED to a free height (the game lays a floor unit on whole pieces only), the roof's underside 2.40 m over the ground in its middle; the ground under it differs by 0.00 m; 42 m from where he wakes, 80 m from his hull place
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 50 pieces, at 2.1 m
+=== hut 2.6 x 2.6 m inside, the middle: the room at chest height, degrees from turn 0: 0: 1.31 m col arm 0; 45: 1.77 m col pole; 90: 1.31 m col arm 2; 135: 1.77 m col pole; 180: open; 225: 1.77 m col pole; 270: 1.31 m col arm 2; 315: 1.77 m col pole; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 50 pieces, at 2.4 m
+=== hut 2.6 x 2.6 m inside, a corner (0.5 m from two walls): the room at chest height, degrees from turn 0: 0: 0.50 m col arm 1; 45: 0.71 m col arm 0; 90: 2.13 m col arm 2; 135: 2.92 m col pole; 180: 2.13 m col arm 1; 225: 0.71 m col arm 3; 270: 0.50 m col arm 2; 315: 0.62 m col pole; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 71 pieces, at 2.8 m
+=== hut 3.6 x 3.6 m inside, the middle: the room at chest height, degrees from turn 0: 0: 1.81 m col arm 1; 45: 2.47 m col pole; 90: 1.81 m col arm 3; 135: 2.47 m col pole; 180: open; 225: 2.47 m col pole; 270: 1.81 m col arm 3; 315: 2.47 m col pole; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 71 pieces, at 3.4 m
+=== hut 3.6 x 3.6 m inside, a corner (0.5 m from two walls): the room at chest height, degrees from turn 0: 0: 0.50 m col arm 1; 45: 0.71 m col arm 0; 90: 3.13 m col arm 2; 135: 4.33 m col pole; 180: 3.13 m col arm 1; 225: 0.71 m col arm 3; 270: 0.50 m col arm 2; 315: 0.62 m col pole; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 49 pieces, at 2.2 m
+=== long room 1.6 x 3.6 m inside, the middle: the room at chest height, degrees from turn 0: 0: 1.81 m col arm 1; 45: 1.15 m col arm 3; 90: 0.81 m col arm 3; 135: 1.15 m col arm 2; 180: open; 225: 1.15 m col arm 2; 270: 0.81 m col arm 3; 315: 1.15 m col arm 3; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 49 pieces, at 3.5 m
+=== long room 1.6 x 3.6 m inside, its far end (0.5 m from the end wall): the room at chest height, degrees from turn 0: 0: 0.50 m col arm 1; 45: 0.71 m col arm 1; 90: 0.81 m col arm 2; 135: 1.15 m col arm 2; 180: open; 225: 1.15 m col arm 3; 270: 0.81 m col arm 2; 315: 0.71 m col arm 1; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    he stands 0.00, 0.04, 0.00 m from the asked spot; the room's root is there, 54 pieces, at 2.7 m
+=== corridor 1.6 m wide, 6 m long, open at both ends, the middle: the room at chest height, degrees from turn 0: 0: open; 45: 1.15 m col arm 2; 90: 0.81 m col arm 2; 135: 1.15 m col arm 3; 180: open; 225: 1.15 m col arm 3; 270: 0.81 m col arm 2; 315: 1.15 m col arm 2; over his head: 2.36 m over his feet, floor unit (FLOOR-1) ===
+    still walk_hut26_in_00: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 7.76 m
+      left (0.25, 0.5) meets col pole at 5.11 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 11.76 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still walk_hut26_in_01: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.80 m
+      left (0.25, 0.5) meets col pole at 3.95 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 11.92 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.88 m
+    still walk_hut26_in_02: the camera 1.26 m from his head, 0.43 m over it; his head in the picture at (0.32, 0.38); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,7 ground at 10.09 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 11.14 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 11.14 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.11 m
+    still walk_hut26_in_03: the camera 0.57 m from his head, 0.25 m over it; his head in the picture at (-0.56, -0.06); over the camera: floor unit (FLOOR-1) at 0.48 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.28 m
+      the middle meets Chunk 8,7 ground at 6.74 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 7.43 m
+      right (0.75, 0.5) meets Chunk 8,7 ground at 7.43 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets Chunk 8,7 ground at 2.99 m
+    still walk_hut26_in_04: the camera 0.84 m from his head, 0.20 m over it; his head in the picture at (0.06, 0.57); over the camera: floor unit (FLOOR-1) at 0.53 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.33 m
+      the middle meets col arm 0 at 2.24 m
+      left (0.25, 0.5) meets body keep-out at 0.52 m
+      right (0.75, 0.5) meets col arm 2 at 2.34 m
+      top (0.5, 0.8) meets col arm 0 at 2.05 m
+      low (0.5, 0.2) meets Chunk 8,8 ground at 2.56 m
+    still walk_hut26_in_05: the camera 0.67 m from his head, 0.19 m over it; his head in the picture at (-0.03, 0.48); over the camera: floor unit (FLOOR-1) at 0.54 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.34 m
+      the middle meets col arm 0 at 2.42 m
+      left (0.25, 0.5) meets body keep-out at 0.38 m
+      right (0.75, 0.5) meets col arm 0 at 1.78 m
+      top (0.5, 0.8) meets col arm 0 at 2.24 m
+      low (0.5, 0.2) meets Chunk 8,8 ground at 2.61 m
+  WALK, hut 2.6 x 2.6 m inside, in (4.5 m, the view turned 360 deg on the way, 157 frames, 2.6 s; he came through): (a) over a quarter covered by the world: 0.08 s in all, 0.08 s unbroken at the longest; (b) under half his body in frame: 0.73 s in all, 0.59 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 0 time(s); the camera's largest move in one frame beyond his own: 1.49 m; 6 stills; (c) his own body: fills at the most 0.19 of the picture; the camera nearest the top of his head 0.50 m, nearer than 1.0 m for 1.39 s unbroken; the top of his head outside the frame for 0.26 s unbroken (nearest at 2.5 m: the camera -0.07 m ahead, 0.51 m right, 1.85 m over his feet, arm 0.19, side 0.51, slot 0.00, room 0.47, roof over him 2.33 m, pressed down 0.00 m, last cut by col arm 1); at the Lead's starting limits: RED (b) (c)
+  ok   walk, hut 2.6 x 2.6 m inside, in: he comes through on real keys
+    still walk_hut26_out_00: the camera 1.30 m from his head, 0.37 m over it; his head in the picture at (0.33, 0.55); over the camera: floor unit (FLOOR-1) at 0.36 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.16 m
+      the middle meets body keep-out at 1.19 m
+      left (0.25, 0.5) meets body keep-out at 0.97 m
+      right (0.75, 0.5) meets col arm 0 at 2.93 m
+      top (0.5, 0.8) meets col arm 1 at 2.46 m
+      low (0.5, 0.2) meets body keep-out at 1.41 m
+    still walk_hut26_out_01: the camera 1.03 m from his head, 0.31 m over it; his head in the picture at (0.26, 0.54); over the camera: floor unit (FLOOR-1) at 0.42 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.22 m
+      the middle meets col pole at 2.06 m
+      left (0.25, 0.5) meets body keep-out at 0.67 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 5.80 m
+      top (0.5, 0.8) meets col arm 0 at 1.47 m
+      low (0.5, 0.2) meets col pole at 2.70 m
+    still walk_hut26_out_02: the camera 0.58 m from his head, 0.18 m over it; his head in the picture at (0.41, 0.55); over the camera: floor unit (FLOOR-1) at 0.55 m; felt for with a 0.2 m ball: col arm 0 at 0.07 m
+      the middle meets body keep-out at 0.28 m
+      left (0.25, 0.5) meets body keep-out at 0.28 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 5.30 m
+      top (0.5, 0.8) meets col arm 2 at 1.29 m
+      low (0.5, 0.2) meets body keep-out at 0.27 m
+    still walk_hut26_out_03: the camera 0.83 m from his head, 0.26 m over it; his head in the picture at (0.72, 0.50); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets body keep-out at 0.66 m
+      left (0.25, 0.5) meets col pole at 1.77 m
+      right (0.75, 0.5) meets body keep-out at 0.55 m
+      top (0.5, 0.8) meets col arm 1 at 1.44 m
+      low (0.5, 0.2) meets body keep-out at 0.64 m
+    still walk_hut26_out_04: the camera 1.48 m from his head, 0.48 m over it; his head in the picture at (0.65, 0.40); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 8,8 ground at 9.75 m
+      left (0.25, 0.5) meets Chunk 8,7 ground at 10.19 m
+      right (0.75, 0.5) meets col arm 0 at 3.68 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets Chunk 8,7 ground at 3.77 m
+    still walk_hut26_out_05: the camera 1.69 m from his head, 0.54 m over it; his head in the picture at (0.52, 0.42); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 8,7 ground at 10.66 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 11.76 m
+      right (0.75, 0.5) meets Chunk 8,7 ground at 11.01 m
+      top (0.5, 0.8) meets Chunk 8,7 ground at 30.91 m
+      low (0.5, 0.2) meets body keep-out at 1.37 m
+  WALK, hut 2.6 x 2.6 m inside, out again (4.5 m, the view turned -360 deg on the way, 198 frames, 2.6 s; he came through): (a) over a quarter covered by the world: 0.00 s in all, 0.00 s unbroken at the longest; (b) under half his body in frame: 0.00 s in all, 0.00 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 1 time(s) at 1.7 m; the camera's largest move in one frame beyond his own: 0.22 m; 6 stills; (c) his own body: fills at the most 0.27 of the picture; the camera nearest the top of his head 0.61 m, nearer than 1.0 m for 0.90 s unbroken; the top of his head outside the frame for 0.00 s unbroken (nearest at 1.6 m: the camera -0.49 m ahead, 0.00 m right, 1.78 m over his feet, arm 0.51, side 0.00, slot 0.00, room 1.00, roof over him 1.93 m, pressed down 0.18 m, last cut by col pole); at the Lead's starting limits: RED (c)
+  ok   walk, hut 2.6 x 2.6 m inside, out again: he comes through on real keys
+    still walk_hut36_in_00: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 8.78 m
+      left (0.25, 0.5) meets col pole at 5.11 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 11.76 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still walk_hut36_in_01: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,7 ground at 10.80 m
+      left (0.25, 0.5) meets col pole at 4.00 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 11.92 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.94 m
+    still walk_hut36_in_02: the camera 1.37 m from his head, 0.46 m over it; his head in the picture at (0.33, 0.39); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,7 ground at 10.17 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 11.23 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 11.23 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.26 m
+    still walk_hut36_in_03: the camera 0.56 m from his head, 0.27 m over it; his head in the picture at (0.00, 0.17); over the camera: floor unit (FLOOR-1) at 0.45 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.25 m
+      the middle meets Chunk 9,7 ground at 7.15 m
+      left (0.25, 0.5) meets body keep-out at 0.43 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 7.89 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 0.40 m
+    still walk_hut36_in_04: the camera 0.52 m from his head, 0.20 m over it; his head in the picture at (0.52, 0.49); over the camera: floor unit (FLOOR-1) at 0.53 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.33 m
+      the middle meets body keep-out at 0.21 m
+      left (0.25, 0.5) meets body keep-out at 0.26 m
+      right (0.75, 0.5) meets body keep-out at 0.25 m
+      top (0.5, 0.8) meets Chunk 8,7 ground at 15.97 m
+      low (0.5, 0.2) meets body keep-out at 0.19 m
+    still walk_hut36_in_05: the camera 0.78 m from his head, 0.22 m over it; his head in the picture at (0.77, 0.55); over the camera: floor unit (FLOOR-1) at 0.52 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.32 m
+      the middle meets body keep-out at 0.53 m
+      left (0.25, 0.5) meets col arm 2 at 2.48 m
+      right (0.75, 0.5) meets body keep-out at 0.41 m
+      top (0.5, 0.8) meets col arm 3 at 2.57 m
+      low (0.5, 0.2) meets body keep-out at 0.51 m
+  WALK, hut 3.6 x 3.6 m inside, in (5.0 m, the view turned 360 deg on the way, 229 frames, 2.9 s; he came through): (a) over a quarter covered by the world: 0.00 s in all, 0.00 s unbroken at the longest; (b) under half his body in frame: 0.65 s in all, 0.55 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 1 time(s) at 3.3 m; the camera's largest move in one frame beyond his own: 0.24 m; 6 stills; (c) his own body: fills at the most 0.28 of the picture; the camera nearest the top of his head 0.45 m, nearer than 1.0 m for 1.27 s unbroken; the top of his head outside the frame for 0.00 s unbroken (nearest at 2.6 m: the camera -0.26 m ahead, 0.31 m right, 1.80 m over his feet, arm 0.33, side 0.27, slot 0.00, room 0.79, roof over him 2.33 m, pressed down 0.00 m, last cut by col arm 1); at the Lead's starting limits: RED (b) (c)
+  ok   walk, hut 3.6 x 3.6 m inside, in: he comes through on real keys
+    still walk_hut36_out_00: the camera 1.78 m from his head, 0.46 m over it; his head in the picture at (0.38, 0.58); over the camera: floor unit (FLOOR-1) at 0.27 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.07 m
+      the middle meets body keep-out at 1.63 m
+      left (0.25, 0.5) meets body keep-out at 1.63 m
+      right (0.75, 0.5) meets col arm 3 at 3.30 m
+      top (0.5, 0.8) meets col arm 1 at 3.45 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 2.97 m
+    still walk_hut36_out_01: the camera 1.39 m from his head, 0.36 m over it; his head in the picture at (0.34, 0.58); over the camera: floor unit (FLOOR-1) at 0.37 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.17 m
+      the middle meets body keep-out at 1.28 m
+      left (0.25, 0.5) meets body keep-out at 1.05 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 5.95 m
+      top (0.5, 0.8) meets col arm 1 at 2.47 m
+      low (0.5, 0.2) meets Chunk 9,7 ground at 2.81 m
+    still walk_hut36_out_02: the camera 0.76 m from his head, 0.22 m over it; his head in the picture at (0.27, 0.55); over the camera: col arm 1 at 0.11 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.31 m
+      the middle meets body keep-out at 0.50 m
+      left (0.25, 0.5) meets body keep-out at 0.41 m
+      right (0.75, 0.5) meets col pole at 1.19 m
+      top (0.5, 0.8) meets col arm 3 at 2.37 m
+      low (0.5, 0.2) meets body keep-out at 0.49 m
+    still walk_hut36_out_03: the camera 0.54 m from his head, 0.20 m over it; his head in the picture at (0.63, 0.49); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets body keep-out at 0.24 m
+      left (0.25, 0.5) meets col arm 1 at 4.97 m
+      right (0.75, 0.5) meets body keep-out at 0.24 m
+      top (0.5, 0.8) meets col arm 1 at 4.68 m
+      low (0.5, 0.2) meets body keep-out at 0.21 m
+    still walk_hut36_out_04: the camera 1.23 m from his head, 0.43 m over it; his head in the picture at (0.69, 0.38); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col pole at 3.18 m
+      left (0.25, 0.5) meets Chunk 8,7 ground at 10.48 m
+      right (0.75, 0.5) meets body keep-out at 1.19 m
+      top (0.5, 0.8) meets col pole at 3.16 m
+      low (0.5, 0.2) meets body keep-out at 1.20 m
+    still walk_hut36_out_05: the camera 1.60 m from his head, 0.52 m over it; his head in the picture at (0.57, 0.41); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 8,7 ground at 10.55 m
+      left (0.25, 0.5) meets Chunk 8,7 ground at 11.64 m
+      right (0.75, 0.5) meets Chunk 8,7 ground at 11.13 m
+      top (0.5, 0.8) meets Chunk 8,7 ground at 17.04 m
+      low (0.5, 0.2) meets body keep-out at 1.33 m
+  WALK, hut 3.6 x 3.6 m inside, out again (5.0 m, the view turned -360 deg on the way, 251 frames, 2.9 s; he came through): (a) over a quarter covered by the world: 0.00 s in all, 0.00 s unbroken at the longest; (b) under half his body in frame: 0.00 s in all, 0.00 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 2 time(s) at 2.1 m 4.7 m; the camera's largest move in one frame beyond his own: 0.23 m; 6 stills; (c) his own body: fills at the most 0.28 of the picture; the camera nearest the top of his head 0.65 m, nearer than 1.0 m for 1.02 s unbroken; the top of his head outside the frame for 0.00 s unbroken (nearest at 1.9 m: the camera -0.49 m ahead, 0.03 m right, 1.77 m over his feet, arm 0.53, side 0.02, slot 0.00, room 1.00, roof over him 1.92 m, pressed down 0.19 m, last cut by col arm 1); at the Lead's starting limits: RED (c)
+  ok   walk, hut 3.6 x 3.6 m inside, out again: he comes through on real keys
+    still walk_long16_in_00: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col arm 0 at 8.78 m
+      left (0.25, 0.5) meets Chunk 8,9 ground at 11.76 m
+      right (0.75, 0.5) meets Chunk 9,9 ground at 11.76 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still walk_long16_in_01: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.80 m
+      left (0.25, 0.5) meets col pole at 4.08 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 11.92 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.88 m
+    still walk_long16_in_02: the camera 1.37 m from his head, 0.46 m over it; his head in the picture at (0.33, 0.39); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.21 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 11.27 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 11.27 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.23 m
+    still walk_long16_in_03: the camera 0.56 m from his head, 0.28 m over it; his head in the picture at (0.01, 0.16); over the camera: floor unit (FLOOR-1) at 0.45 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.25 m
+      the middle meets Chunk 9,8 ground at 7.31 m
+      left (0.25, 0.5) meets body keep-out at 0.48 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 8.07 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 0.41 m
+    still walk_long16_in_04: the camera 0.52 m from his head, 0.20 m over it; his head in the picture at (0.52, 0.49); over the camera: floor unit (FLOOR-1) at 0.53 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.33 m
+      the middle meets body keep-out at 0.22 m
+      left (0.25, 0.5) meets body keep-out at 0.27 m
+      right (0.75, 0.5) meets body keep-out at 0.27 m
+      top (0.5, 0.8) meets Chunk 8,8 ground at 21.38 m
+      low (0.5, 0.2) meets body keep-out at 0.20 m
+    still walk_long16_in_05: the camera 0.74 m from his head, 0.28 m over it; his head in the picture at (0.81, 0.49); over the camera: floor unit (FLOOR-1) at 0.45 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.25 m
+      the middle meets body keep-out at 0.61 m
+      left (0.25, 0.5) meets col arm 2 at 1.36 m
+      right (0.75, 0.5) meets body keep-out at 0.41 m
+      top (0.5, 0.8) meets col arm 2 at 1.36 m
+      low (0.5, 0.2) meets body keep-out at 0.49 m
+  WALK, long room 1.6 x 3.6 m inside, in (5.0 m, the view turned 360 deg on the way, 245 frames, 2.9 s; he came through): (a) over a quarter covered by the world: 0.00 s in all, 0.00 s unbroken at the longest; (b) under half his body in frame: 0.54 s in all, 0.54 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 1 time(s) at 3.3 m; the camera's largest move in one frame beyond his own: 0.21 m; 6 stills; (c) his own body: fills at the most 0.28 of the picture; the camera nearest the top of his head 0.45 m, nearer than 1.0 m for 1.33 s unbroken; the top of his head outside the frame for 0.00 s unbroken (nearest at 2.6 m: the camera -0.26 m ahead, 0.31 m right, 1.80 m over his feet, arm 0.33, side 0.27, slot 0.00, room 0.80, roof over him 2.02 m, pressed down 0.01 m, last cut by col arm 1); at the Lead's starting limits: RED (b) (c)
+  ok   walk, long room 1.6 x 3.6 m inside, in: he comes through on real keys
+    still walk_long16_out_00: the camera 1.47 m from his head, 0.37 m over it; his head in the picture at (0.35, 0.58); over the camera: floor unit (FLOOR-1) at 0.36 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.16 m
+      the middle meets body keep-out at 1.32 m
+      left (0.25, 0.5) meets body keep-out at 1.16 m
+      right (0.75, 0.5) meets col arm 3 at 0.94 m
+      top (0.5, 0.8) meets col arm 1 at 3.15 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.83 m
+    still walk_long16_out_01: the camera 0.73 m from his head, 0.23 m over it; his head in the picture at (0.40, 0.55); over the camera: floor unit (FLOOR-1) at 0.50 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.30 m
+      the middle meets body keep-out at 0.39 m
+      left (0.25, 0.5) meets body keep-out at 0.40 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 5.55 m
+      top (0.5, 0.8) meets col pole at 1.87 m
+      low (0.5, 0.2) meets body keep-out at 0.38 m
+    still walk_long16_out_02: the camera 0.69 m from his head, 0.28 m over it; his head in the picture at (0.72, 0.48); over the camera: floor unit (FLOOR-1) at 0.45 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.25 m
+      the middle meets body keep-out at 0.43 m
+      left (0.25, 0.5) meets col arm 2 at 1.59 m
+      right (0.75, 0.5) meets body keep-out at 0.37 m
+      top (0.5, 0.8) meets col arm 3 at 1.26 m
+      low (0.5, 0.2) meets body keep-out at 0.38 m
+    still walk_long16_out_03: the camera 0.77 m from his head, 0.28 m over it; his head in the picture at (0.79, 0.51); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets body keep-out at 0.66 m
+      left (0.25, 0.5) meets col arm 3 at 1.53 m
+      right (0.75, 0.5) meets body keep-out at 0.46 m
+      top (0.5, 0.8) meets col arm 1 at 4.77 m
+      low (0.5, 0.2) meets body keep-out at 0.60 m
+    still walk_long16_out_04: the camera 1.31 m from his head, 0.45 m over it; his head in the picture at (0.58, 0.40); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 8,9 ground at 10.00 m
+      left (0.25, 0.5) meets Chunk 8,8 ground at 11.04 m
+      right (0.75, 0.5) meets col arm 2 at 3.78 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.03 m
+    still walk_long16_out_05: the camera 1.64 m from his head, 0.53 m over it; his head in the picture at (0.45, 0.42); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 8,8 ground at 10.60 m
+      left (0.25, 0.5) meets Chunk 8,8 ground at 11.70 m
+      right (0.75, 0.5) meets Chunk 8,8 ground at 11.70 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.32 m
+  WALK, long room 1.6 x 3.6 m inside, out again (5.0 m, the view turned -360 deg on the way, 279 frames, 2.9 s; he came through): (a) over a quarter covered by the world: 0.20 s in all, 0.20 s unbroken at the longest; (b) under half his body in frame: 0.06 s in all, 0.06 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 2 time(s) at 1.2 m 3.8 m; the camera's largest move in one frame beyond his own: 0.41 m; 6 stills; (c) his own body: fills at the most 0.28 of the picture; the camera nearest the top of his head 0.54 m, nearer than 1.0 m for 1.16 s unbroken; the top of his head outside the frame for 0.03 s unbroken (nearest at 1.7 m: the camera -0.15 m ahead, -0.28 m right, 1.83 m over his feet, arm 0.60, side 0.40, slot 0.62, room 1.00, roof over him 1.95 m, pressed down 0.11 m, last cut by col arm 2); at the Lead's starting limits: RED (c)
+  ok   walk, long room 1.6 x 3.6 m inside, out again: he comes through on real keys
+    still walk_corridor_in_00: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.65 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 11.76 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 11.76 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still walk_corridor_in_01: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.80 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 11.91 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 11.91 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.88 m
+    still walk_corridor_in_02: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.80 m
+      left (0.25, 0.5) meets col arm 2 at 4.45 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 11.92 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.91 m
+    still walk_corridor_in_03: the camera 1.28 m from his head, 0.41 m over it; his head in the picture at (0.34, 0.45); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 7.60 m
+      left (0.25, 0.5) meets body keep-out at 1.11 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 8.38 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.07 m
+    still walk_corridor_in_04: the camera 0.62 m from his head, 0.29 m over it; his head in the picture at (0.53, 0.47); over the camera: floor unit (FLOOR-1) at 0.44 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.24 m
+      the middle meets body keep-out at 0.33 m
+      left (0.25, 0.5) meets col arm 3 at 1.35 m
+      right (0.75, 0.5) meets body keep-out at 0.38 m
+      top (0.5, 0.8) meets col pole at 1.25 m
+      low (0.5, 0.2) meets body keep-out at 0.30 m
+    still walk_corridor_in_05: the camera 0.84 m from his head, 0.24 m over it; his head in the picture at (0.76, 0.54); over the camera: floor unit (FLOOR-1) at 0.49 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.29 m
+      the middle meets body keep-out at 0.67 m
+      left (0.25, 0.5) meets col arm 2 at 1.14 m
+      right (0.75, 0.5) meets body keep-out at 0.50 m
+      top (0.5, 0.8) meets col arm 2 at 1.87 m
+      low (0.5, 0.2) meets body keep-out at 0.69 m
+    still walk_corridor_in_06: the camera 1.19 m from his head, 0.37 m over it; his head in the picture at (0.69, 0.54); over the camera: floor unit (FLOOR-1) at 0.36 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.16 m
+      the middle meets body keep-out at 1.16 m
+      left (0.25, 0.5) meets col arm 2 at 1.11 m
+      right (0.75, 0.5) meets body keep-out at 0.87 m
+      top (0.5, 0.8) meets col pole at 3.07 m
+      low (0.5, 0.2) meets body keep-out at 1.27 m
+    still walk_corridor_in_07: the camera 1.22 m from his head, 0.37 m over it; his head in the picture at (0.64, 0.55); over the camera: floor unit (FLOOR-1) at 0.36 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.16 m
+      the middle meets body keep-out at 0.98 m
+      left (0.25, 0.5) meets col arm 2 at 1.08 m
+      right (0.75, 0.5) meets body keep-out at 0.93 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.15 m
+    still walk_corridor_in_08: the camera 0.51 m from his head, 0.18 m over it; his head in the picture at (0.48, 0.51); over the camera: floor unit (FLOOR-1) at 0.55 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.35 m
+      the middle meets body keep-out at 0.21 m
+      left (0.25, 0.5) meets body keep-out at 0.23 m
+      right (0.75, 0.5) meets body keep-out at 0.26 m
+      top (0.5, 0.8) meets body keep-out at 0.37 m
+      low (0.5, 0.2) meets body keep-out at 0.19 m
+    still walk_corridor_in_09: the camera 0.81 m from his head, 0.28 m over it; his head in the picture at (0.20, 0.51); over the camera: floor unit (FLOOR-1) at 0.45 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.25 m
+      the middle meets col pole at 1.38 m
+      left (0.25, 0.5) meets body keep-out at 0.49 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 5.20 m
+      top (0.5, 0.8) meets col pole at 1.25 m
+      low (0.5, 0.2) meets body keep-out at 0.76 m
+    still walk_corridor_in_10: the camera 1.16 m from his head, 0.33 m over it; his head in the picture at (0.18, 0.53); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 5.31 m
+      left (0.25, 0.5) meets body keep-out at 0.82 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 5.86 m
+      top (0.5, 0.8) meets Chunk 8,8 ground at 32.94 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.80 m
+    still walk_corridor_in_11: the camera 1.59 m from his head, 0.51 m over it; his head in the picture at (0.36, 0.41); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.43 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 11.52 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 11.52 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.57 m
+    still walk_corridor_in_12: the camera 1.79 m from his head, 0.55 m over it; his head in the picture at (0.38, 0.42); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets charred snag 42 cm x 1.6 m at 7.21 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 11.75 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 11.75 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.75 m
+  WALK, corridor 1.6 m wide, 6 m long, open at both ends, in (11.0 m, the view turned 360 deg on the way, 522 frames, 6.2 s; he came through): (a) over a quarter covered by the world: 0.80 s in all, 0.80 s unbroken at the longest; (b) under half his body in frame: 0.00 s in all, 0.00 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 2 time(s) at 3.4 m 6.9 m; the camera's largest move in one frame beyond his own: 0.17 m; 13 stills; (c) his own body: fills at the most 0.28 of the picture; the camera nearest the top of his head 0.59 m, nearer than 1.0 m for 1.01 s unbroken; the top of his head outside the frame for 0.00 s unbroken (nearest at 7.2 m: the camera -0.42 m ahead, 0.26 m right, 1.78 m over his feet, arm 0.52, side 0.11, slot 0.00, room 1.00, roof over him 2.33 m, pressed down 0.00 m, last cut by col pole); at the Lead's starting limits: RED (a) (c)
+  ok   walk, corridor 1.6 m wide, 6 m long, open at both ends, in: he comes through on real keys
+    still walk_corridor_out_00: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 10.67 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 11.83 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 11.83 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.98 m
+    still walk_corridor_out_01: the camera 1.94 m from his head, 0.58 m over it; his head in the picture at (0.39, 0.43); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col pole at 4.38 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 11.92 m
+      right (0.75, 0.5) meets col pole at 3.48 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 2.01 m
+    still walk_corridor_out_02: the camera 1.59 m from his head, 0.51 m over it; his head in the picture at (0.36, 0.41); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets col pole at 2.78 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 11.52 m
+      right (0.75, 0.5) meets col arm 3 at 4.82 m
+      top (0.5, 0.8) meets col pole at 2.76 m
+      low (0.5, 0.2) meets body keep-out at 1.57 m
+    still walk_corridor_out_03: the camera 0.75 m from his head, 0.29 m over it; his head in the picture at (0.07, 0.32); over the camera: floor unit (FLOOR-1) at 0.43 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.23 m
+      the middle meets col pole at 1.42 m
+      left (0.25, 0.5) meets body keep-out at 0.62 m
+      right (0.75, 0.5) meets col arm 2 at 1.81 m
+      top (0.5, 0.8) meets col pole at 1.38 m
+      low (0.5, 0.2) meets col pole at 1.75 m
+    still walk_corridor_out_04: the camera 0.69 m from his head, 0.29 m over it; his head in the picture at (0.35, 0.49); over the camera: floor unit (FLOOR-1) at 0.42 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.22 m
+      the middle meets body keep-out at 0.42 m
+      left (0.25, 0.5) meets body keep-out at 0.40 m
+      right (0.75, 0.5) meets col arm 2 at 1.23 m
+      top (0.5, 0.8) meets col pole at 1.27 m
+      low (0.5, 0.2) meets body keep-out at 0.39 m
+    still walk_corridor_out_05: the camera 0.57 m from his head, 0.17 m over it; his head in the picture at (0.69, 0.54); over the camera: floor unit (FLOOR-1) at 0.54 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.34 m
+      the middle meets body keep-out at 0.26 m
+      left (0.25, 0.5) meets col pole at 1.80 m
+      right (0.75, 0.5) meets body keep-out at 0.24 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 0.24 m
+    still walk_corridor_out_06: the camera 1.10 m from his head, 0.34 m over it; his head in the picture at (0.71, 0.53); over the camera: floor unit (FLOOR-1) at 0.37 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.17 m
+      the middle meets Chunk 9,8 ground at 5.38 m
+      left (0.25, 0.5) meets col arm 3 at 0.91 m
+      right (0.75, 0.5) meets body keep-out at 0.80 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.24 m
+    still walk_corridor_out_07: the camera 1.29 m from his head, 0.36 m over it; his head in the picture at (0.68, 0.56); over the camera: floor unit (FLOOR-1) at 0.36 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.16 m
+      the middle meets body keep-out at 1.18 m
+      left (0.25, 0.5) meets col arm 3 at 1.21 m
+      right (0.75, 0.5) meets body keep-out at 0.96 m
+      top (0.5, 0.8) meets col arm 2 at 2.58 m
+      low (0.5, 0.2) meets body keep-out at 1.43 m
+    still walk_corridor_out_08: the camera 1.46 m from his head, 0.35 m over it; his head in the picture at (0.65, 0.59); over the camera: floor unit (FLOOR-1) at 0.36 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.16 m
+      the middle meets body keep-out at 1.35 m
+      left (0.25, 0.5) meets col arm 2 at 1.58 m
+      right (0.75, 0.5) meets body keep-out at 1.15 m
+      top (0.5, 0.8) meets col arm 2 at 2.04 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.86 m
+    still walk_corridor_out_09: the camera 1.33 m from his head, 0.36 m over it; his head in the picture at (0.75, 0.56); over the camera: nothing within 8 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.24 m
+      the middle meets col pole at 1.91 m
+      left (0.25, 0.5) meets Chunk 9,8 ground at 5.97 m
+      right (0.75, 0.5) meets body keep-out at 0.97 m
+      top (0.5, 0.8) meets col pole at 1.76 m
+      low (0.5, 0.2) meets col pole at 2.50 m
+    still walk_corridor_out_10: the camera 1.34 m from his head, 0.41 m over it; his head in the picture at (0.75, 0.52); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,8 ground at 5.60 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 6.18 m
+      right (0.75, 0.5) meets body keep-out at 1.00 m
+      top (0.5, 0.8) meets Chunk 8,7 ground at 31.78 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.95 m
+    still walk_corridor_out_11: the camera 1.63 m from his head, 0.53 m over it; his head in the picture at (0.52, 0.41); over the camera: nothing within 8 m; felt for with a 0.2 m ball: floor unit (FLOOR-1) at 0.00 m
+      the middle meets body keep-out at 1.59 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 11.70 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 11.70 m
+      top (0.5, 0.8) meets Chunk 8,7 ground at 49.28 m
+      low (0.5, 0.2) meets body keep-out at 1.30 m
+    still walk_corridor_out_12: the camera 1.80 m from his head, 0.56 m over it; his head in the picture at (0.41, 0.42); over the camera: nothing within 8 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets Chunk 9,7 ground at 10.75 m
+      left (0.25, 0.5) meets Chunk 9,7 ground at 11.87 m
+      right (0.75, 0.5) meets Chunk 9,7 ground at 11.87 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 1.59 m
+  WALK, corridor 1.6 m wide, 6 m long, open at both ends, out again (11.0 m, the view turned -360 deg on the way, 551 frames, 6.2 s; he came through): (a) over a quarter covered by the world: 0.65 s in all, 0.65 s unbroken at the longest; (b) under half his body in frame: 0.18 s in all, 0.18 s unbroken; a wall between his head and the camera for 0.00 s; the shoulder changed 2 time(s) at 3.8 m 9.8 m; the camera's largest move in one frame beyond his own: 0.25 m; 13 stills; (c) his own body: fills at the most 0.27 of the picture; the camera nearest the top of his head 0.63 m, nearer than 1.0 m for 1.34 s unbroken; the top of his head outside the frame for 0.00 s unbroken (nearest at 3.8 m: the camera -0.46 m ahead, 0.15 m right, 1.80 m over his feet, arm 0.51, side 0.02, slot 0.20, room 1.00, roof over him 2.32 m, pressed down 0.00 m, last cut by col arm 2); at the Lead's starting limits: RED (a) (c)
+  ok   walk, corridor 1.6 m wide, 6 m long, open at both ends, out again: he comes through on real keys
+  COST of the camera's pose, this whole run in the rooms (5232 frames): 128.5 casts a frame, 0.248 ms a frame (this PC, batch mode, the meter itself included)

@@ -1,0 +1,137 @@
+12:00  EDITOR, development True, 1920x1080, NVIDIA GeForce RTX 3060 Laptop GPU, quality PC, seed 1; up after 10 s; new body yes, gaze yes, beam yes; day start hour 12
+12:03  still 1_start: weather Snowfall, watcher Wandering
+12:12  walked to the rifle: 34 m in 16 s, 0.5 m from it, stuck 0
+12:13  still 2_rifle_lies: weather Snowfall, watcher Wandering
+12:13  F: has the rifle True, the gun is on True, 45 rounds, body's rifle renderers drawn 7
+12:14  still 3_rifle_in_hand: weather Snowfall, watcher Wandering
+12:14  FORCED trigger 0.25 s: 42 rounds left
+12:17  walked to his place in the hull: 8 m in 4 s, 0.1 m from it, stuck 0
+12:18  the hull fire 8.3 kW, 2 pieces
+12:18  still 4_hull_fire: weather Snowfall, watcher Wandering
+12:21  walked to the wood pile: 9 m in 6 s, 1.2 m from it, stuck 0
+12:22  still 5_wood_pile: weather Snowfall, watcher Wandering
+12:25  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+12:27  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+12:29  still 8_before_feeding: weather Snowfall, watcher Wandering
+12:30  trip 1: a piece taken True, Q: set down True, the game says 'the stick on the fire', counts it on a fire True; the crosshair was 0.18 m from hot wood; the hull fire 7.7 kW
+12:34    7 s later: that piece burns True; the hull fire 7.4 kW; its words 'Will not last the night' (136 s left) before, 'Will not last the night' (180 s left) now, dawn in 1242 s
+12:34  still 9_fed: weather Snowfall, watcher Wandering
+12:47  walked to where he woke, in the open: 43 m in 21 s, 0.7 m from it, stuck 0
+12:48  still 6_footprints: weather Snowfall, watcher Wandering
+12:48  FORCED: the Watcher called to him by the game's own call: True
+12:54  the Watcher has locked on him
+12:55  its light is on him: True, state Locked
+12:55  still beam_on_him: weather Snowfall, watcher Locked
+12:56  the nearest wood lies 2.1 m from him; the light: strength 1.00, watcher Locked
+12:56  WOOD in the Watcher's light, 12 pictures of each layer in turn: 0 of 2073600 pixels lie apart, by at most 0 of 255; 159841 pixels move by themselves in the 12 of layer 1
+12:56  WOOD in the Watcher's light: 251 instances drawn; wood pixels 34521. Layer 0 (before) against 1 (after): whole picture 172491 of 2073600, at most 112; wood pixels 19632 of 34521, at most 111. The same twice: 106619 of 2073600, at most 112
+12:56  WOOD in the Watcher's light, only the sun or moon (1 on): layer 1: 606 pixels darker with the wood's shadow, wood's mean brightness 113.1; layer 0: 577 pixels darker with the wood's shadow, wood's mean brightness 113.5; layer 1: 583 pixels darker with the wood's shadow, wood's mean brightness 113.9; layer 0: 542 pixels darker with the wood's shadow, wood's mean brightness 114.3;
+12:56  WOOD in the Watcher's light, only the fire lamps (15 on): layer 1: 531 pixels darker with the wood's shadow, wood's mean brightness 111.4; layer 0: 561 pixels darker with the wood's shadow, wood's mean brightness 111.6; layer 1: 512 pixels darker with the wood's shadow, wood's mean brightness 111.9; layer 0: 515 pixels darker with the wood's shadow, wood's mean brightness 112.1;
+12:56  WOOD in the Watcher's light, no lamp and no sun: wood's mean brightness 110.2
+12:56  WOOD in the Watcher's light: the HUD hidden meanwhile; pictures that never came to rest: 21
+13:19  walked to the wood pile: 44 m in 18 s, 1.1 m from it, stuck 0
+13:23  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+13:25  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+13:28  trip 2: a piece taken True, Q: set down True, the game says 'the stick on the fire', counts it on a fire True; the crosshair was 0.02 m from hot wood; the hull fire 4.8 kW
+13:31    6 s later: that piece burns True; the hull fire 4.6 kW; its words 'Will not last the night' (40 s left) before, 'Will not last the night' (88 s left) now, dawn in 1148 s
+13:34  the Watcher has locked on him
+13:43  walked to where he woke, in the open: 43 m in 19 s, 0.8 m from it, stuck 0
+13:56  still 7_end: weather Snowfall, watcher Locked
+13:56  3.2 min played, 2 trips, locked 2 times; machines come 3
+errors and exceptions: 0
+materials alive in the build (shader, keywords):
+  GE/DayFogVeil []
+  GE/HUD/Halo []
+  GE/HUD/Sprite []
+  GE/NoFogGlow []
+  GE/ParticleVeil [_SURFACE_TYPE_TRANSPARENT]
+  GE/Survival/CamDither []
+  GE/Survival/ClearSky []
+  GE/Survival/Flame []
+  GE/Survival/FlameBody []
+  GE/Survival/Ghost []
+  GE/Survival/GroundVertexLit []
+  GE/Survival/LitAir []
+  GE/WatchBeamLight []
+  GE/WatchBeamLight [] instanced
+  GE/WatcherBeam []
+  GE/WatcherBody []
+  GE/WatcherGlow []
+  GUI/Text Shader []
+  Hidden/BlitCopy []
+  Hidden/BlitCopyHDRTonemap []
+  Hidden/BlitCopyWithDepth []
+  Hidden/Compositing []
+  Hidden/CoreSRP/CoreCopy []
+  Hidden/GUITextureBlit2Linear []
+  Hidden/Internal-Colored []
+  Hidden/InternalErrorShader [] NOT SUPPORTED
+  Hidden/Internal-GUIRoundedRect []
+  Hidden/Internal-GUIRoundedRectWithColorPerBorder []
+  Hidden/Internal-GUITexture []
+  Hidden/Internal-GUITextureBlit []
+  Hidden/Internal-GUITextureClip []
+  Hidden/Internal-Loading []
+  Hidden/Internal-UIRAtlasBlitCopy []
+  Hidden/Internal-UIRDefault []
+  Hidden/TextCore/Distance Field SSD []
+  Hidden/TextCore/Editor/Distance Field SSD []
+  Hidden/TextCore/Editor/Sprite []
+  Hidden/TextCore/Sprite []
+  Hidden/Universal Render Pipeline/Bloom []
+  Hidden/Universal Render Pipeline/BokehDepthOfField []
+  Hidden/Universal Render Pipeline/CameraMotionBlur []
+  Hidden/Universal Render Pipeline/CameraMotionVectors []
+  Hidden/Universal Render Pipeline/ClusterDeferred []
+  Hidden/Universal Render Pipeline/CopyDepth []
+  Hidden/Universal Render Pipeline/Debug/DebugReplacement []
+  Hidden/Universal Render Pipeline/Edge Adaptive Spatial Upsampling []
+  Hidden/Universal Render Pipeline/FallbackError []
+  Hidden/Universal Render Pipeline/FinalPost []
+  Hidden/Universal Render Pipeline/GaussianDepthOfField []
+  Hidden/Universal Render Pipeline/LensFlareDataDriven []
+  Hidden/Universal Render Pipeline/LensFlareScreenSpace []
+  Hidden/Universal Render Pipeline/LutBuilderHdr []
+  Hidden/Universal Render Pipeline/LutBuilderLdr []
+  Hidden/Universal Render Pipeline/PaniniProjection []
+  Hidden/Universal Render Pipeline/Sampling []
+  Hidden/Universal Render Pipeline/Scaling Setup []
+  Hidden/Universal Render Pipeline/ScreenSpaceAmbientOcclusion [_BLUE_NOISE _SAMPLE_COUNT_MEDIUM _SOURCE_DEPTH_NORMALS]
+  Hidden/Universal Render Pipeline/StencilDeferred []
+  Hidden/Universal Render Pipeline/StencilDitherMaskSeed []
+  Hidden/Universal Render Pipeline/Stop NaN []
+  Hidden/Universal Render Pipeline/SubpixelMorphologicalAntialiasing []
+  Hidden/Universal Render Pipeline/TemporalAA []
+  Hidden/Universal Render Pipeline/UberPost [_BLOOM_LQ _TONEMAP_ACES]
+  Hidden/Universal Render Pipeline/UIBackdropFilterComposite []
+  Hidden/Universal Render Pipeline/XR/XRMirrorView []
+  Hidden/Universal Render Pipeline/XR/XRMotionVector []
+  Hidden/Universal Render Pipeline/XR/XROcclusionMesh []
+  Hidden/Universal/BlitHDROverlay []
+  Hidden/Universal/CoreBlit []
+  Hidden/Universal/CoreBlitColorAndDepth []
+  Hidden/Universal/HDRDebugView []
+  Hidden/VideoComposite []
+  Hidden/VideoDecode []
+  Shader Graphs/Decal [] instanced
+  Skybox/Procedural [_SUNDISK_SIMPLE]
+  Sprites/Default []
+  UI/Default []
+  Universal Render Pipeline/2D/Mesh2D-Lit-Default []
+  Universal Render Pipeline/2D/Sprite-Lit-Default []
+  Universal Render Pipeline/2D/Sprite-Mask []
+  Universal Render Pipeline/2D/Sprite-Unlit-Default []
+  Universal Render Pipeline/Lit []
+  Universal Render Pipeline/Lit [] instanced
+  Universal Render Pipeline/Lit [_EMISSION]
+  Universal Render Pipeline/Lit [_EMISSION] instanced
+  Universal Render Pipeline/Lit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Simple Lit [_FADING_ON _SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Simple Lit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit []
+  Universal Render Pipeline/Particles/Unlit [_ALPHAMODULATE_ON _SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Simple Lit [_GLOSSINESS_FROM_BASE_ALPHA _SPECULAR_COLOR]
+  Universal Render Pipeline/Terrain/Lit [_TERRAIN_INSTANCED_PERPIXEL_NORMAL]
+  Universal Render Pipeline/Unlit []
+  Universal Render Pipeline/Unlit [_SURFACE_TYPE_TRANSPARENT]

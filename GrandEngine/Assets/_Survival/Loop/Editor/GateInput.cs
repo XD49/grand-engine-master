@@ -15,7 +15,7 @@ namespace GE.Survival.Loop.EditorTools
     public static class GateInput
     {
         static Keyboard kb; static Mouse ms; static readonly HashSet<Key> down = new HashSet<Key>();
-        static bool lmb; static Vector2 pos, delta; static bool dirty;
+        static bool lmb, mmb; static Vector2 pos, delta; static bool dirty;
         public static bool On => kb != null;
 
         public static void Begin()
@@ -24,11 +24,11 @@ namespace GE.Survival.Loop.EditorTools
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             kb = InputSystem.AddDevice<Keyboard>("GateKeyboard"); ms = InputSystem.AddDevice<Mouse>("GateMouse");
-            pos = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f); down.Clear(); lmb = false; delta = Vector2.zero; dirty = true; Tick();
+            pos = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f); down.Clear(); lmb = false; mmb = false; delta = Vector2.zero; dirty = true; Tick();
         }
         public static void End()
         {
-            if (kb != null) InputSystem.RemoveDevice(kb); if (ms != null) InputSystem.RemoveDevice(ms); kb = null; ms = null; down.Clear(); lmb = false;
+            if (kb != null) InputSystem.RemoveDevice(kb); if (ms != null) InputSystem.RemoveDevice(ms); kb = null; ms = null; down.Clear(); lmb = false; mmb = false;
         }
         // once a gate tick (before the job steps): the state goes in as an event for the next frame
         public static void Tick()
@@ -38,12 +38,13 @@ namespace GE.Survival.Loop.EditorTools
             if (dirty || delta != Vector2.zero)
             {
                 InputSystem.QueueStateEvent(kb, new KeyboardState(down.ToArray()));
-                InputSystem.QueueStateEvent(ms, new MouseState { position = pos, delta = delta, buttons = (ushort)(lmb ? 1 : 0) });
+                InputSystem.QueueStateEvent(ms, new MouseState { position = pos, delta = delta, buttons = (ushort)((lmb ? 1 : 0) | (mmb ? 4 : 0)) });
                 dirty = false; delta = Vector2.zero;
             }
         }
         public static void Hold(Key k, bool on) { if (on ? down.Add(k) : down.Remove(k)) dirty = true; }
         public static void Mouse(bool on) { if (lmb != on) { lmb = on; dirty = true; } }
+        public static void Middle(bool on) { if (mmb != on) { mmb = on; dirty = true; } }
         public static void MoveDelta(Vector2 d) { delta += d; }
         public static void At(Vector2 screen) { pos = screen; dirty = true; }
         public static bool Down(Key k) => down.Contains(k);

@@ -1,0 +1,2 @@
+BUILDGAME Succeeded, 0 errors, 186 MB, 42 s, scenes: Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity, define 'GE_BUILDWALK'
+BUILDKEEP: every shader asked for by name is kept (19 rows)

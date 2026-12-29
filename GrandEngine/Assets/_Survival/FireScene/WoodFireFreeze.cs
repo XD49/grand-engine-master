@@ -26,6 +26,7 @@ namespace GE.Survival.FireScene
             public double FrozenAt;  // the ground's play time (GroundData.PlayTime, game seconds) when it left
             public float ClockT;     // the day clock then
             public double DiesAt;    // FIRE-AWAY-1: the game time its last fire dies (FrozenAt when nothing burns)
+            public List<float> WindMs;  // fire.away_wind: each piece's wind after its shelter at the freeze, m/s (null: switch off then, or an older save)
         }
         readonly Dictionary<GroundData.Page, FrozenPage> frozen = new Dictionary<GroundData.Page, FrozenPage>();
         readonly List<(GroundData.Page p, int i0, int j0)> thawing = new List<(GroundData.Page, int, int)>();
@@ -64,6 +65,7 @@ namespace GE.Survival.FireScene
             {
                 var p = W.Pieces[k]; if (Stays(p) || !In(p.Mid)) continue;
                 f ??= new FrozenPage { FrozenAt = g.PlayTime, ClockT = one.Clock != null ? one.Clock.T : 0f };
+                if (AwayWind) (f.WindMs ??= new List<float>()).Add(W.ShelteredWind(p, FireWind.At(p.Mid, home: true).ms)); // while the page is still in the window: its shelter can be read; the HOME wind there (WIND-1: not a lull or a turn)
                 bodies?.Drop(p); W.Pieces.RemoveAt(k); p.A -= c; p.B -= c; p.Layout(); f.Pieces.Add(p); PiecesFrozen++;
             }
             if (f == null) { freezeMs += (Time.realtimeSinceStartup - t0) * 1000f; return; }
@@ -109,8 +111,8 @@ namespace GE.Survival.FireScene
             foreach (var p in W.Pieces)
             {
                 if (Stays(p) || !inPage(p.Mid)) continue;
-                var q = new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A - c, B = p.B - c, S = (WoodSeg[])p.S.Clone(), Id = p.Id };
-                f.Pieces.Add(q);
+                var q = new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A - c, B = p.B - c, S = (WoodSeg[])p.S.Clone(), Id = p.Id, Side = p.Side };
+                f.Pieces.Add(q); if (AwayWind) (f.WindMs ??= new List<float>()).Add(W.ShelteredWind(p, FireWind.At(p.Mid, home: true).ms));
             }
             if (f.Pieces.Count == 0) return;
             foreach (var gr in W.Groups)
@@ -125,9 +127,11 @@ namespace GE.Survival.FireScene
         }
 
         // a frozen page as floats: version, frozen-at (two floats), clock, counts; each piece: kind (length + chars), cm, length,
-        // A, B, id, segments (19 numbers each); each fire: where, kW, wood kg, wetness
+        // A, B, id, segments (19 numbers each); each fire: where, kW, wood kg, wetness.
+        // LOG-SIDE-1: behind all that, one number a piece: the side it lies on. At the end and with the format number unchanged on purpose: a
+        // reader leaves out ALL wood of another number, so this way old saves are read here and new saves by older builds (they stop before it)
         const int WoodFormat = 1, SegFloats = 19;
-        static float[] Encode(FrozenPage f)
+        internal static float[] Encode(FrozenPage f)
         {
             var a = new List<float> { WoodFormat, (float)f.FrozenAt, (float)(f.FrozenAt - (float)f.FrozenAt), f.ClockT, f.Pieces.Count, f.Fires.Count };
             foreach (var p in f.Pieces)
@@ -142,9 +146,11 @@ namespace GE.Survival.FireScene
                 }
             }
             foreach (var r in f.Fires) { a.Add(r.At.x); a.Add(r.At.y); a.Add(r.At.z); a.Add(r.Kw); a.Add(r.WoodKg); a.Add(r.Wet); }
+            foreach (var p in f.Pieces) a.Add(p.Side);
+            if (f.WindMs != null && f.WindMs.Count == f.Pieces.Count) a.AddRange(f.WindMs); // fire.away_wind: written only when kept, so a save with the switch off is as before
             return a.ToArray();
         }
-        FrozenPage Decode(float[] a)
+        internal FrozenPage Decode(float[] a)
         {
             int i = 0; float N() => a[i++];
             if ((int)N() != WoodFormat) { Debug.LogWarning("WOOD a saved page's wood is of another format: left out"); return new FrozenPage(); }
@@ -162,6 +168,8 @@ namespace GE.Survival.FireScene
                 p.Layout(); W?.SeenId(p.Id); f.Pieces.Add(p);
             }
             for (int k = 0; k < nf; k++) f.Fires.Add(new FrozenFire { At = new Vector3(N(), N(), N()), Kw = N(), WoodKg = N(), Wet = N() });
+            if (a.Length - i >= np) foreach (var p in f.Pieces) p.Side = N(); // an old save ends here: the side stays not known
+            if (np > 0 && a.Length - i >= np) { f.WindMs = new List<float>(np); for (int k = 0; k < np; k++) f.WindMs.Add(N()); } // fire.away_wind: each piece's wind, when kept
             SetDeath(f); return f;
         }
 

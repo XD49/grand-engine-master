@@ -1,0 +1,8 @@
+id,density,bullet,blast,cut,crush,heat,takes_heat,holds_heat,loses_heat,at,hit_sound,debris,source
+wood,500,,,,,,,,,,,,ONE-WEIGHT-1: was numbers.csv haul.wood_kg_m3 and the fire's own 500 (HAUL-WEIGHT-1 stand-in; dry spruce is about 450-500)
+rock,2600,,,,,,,,,,,,ONE-WEIGHT-1: was numbers.csv haul.rock_kg_m3 and ItemShapes.RockKgM3 (granite-ish; Lead 12-15: ~2600)
+ore,4000,,,,,,,,,,,,ONE-WEIGHT-1: was numbers.csv haul.ore_kg_m3 (HAUL-WEIGHT-1 stand-in)
+metal,7800,,,,,,,,,,,,ONE-WEIGHT-1: was numbers.csv haul.metal_kg_m3 (steel)
+plank,500,,,,,,,,,,,,ONE-WEIGHT-1: was numbers.csv haul.plank_kg_m3 (HAUL-WEIGHT-1 stand-in)
+plate,7800,,,,,,,,,,,,ONE-WEIGHT-1: was numbers.csv haul.plate_kg_m3 (steel plate)
+charcoal,250,,,,,,,,,,,,CHARCOAL-1 stand-in (home 12-30): wood charcoal in the lump is about 200-300

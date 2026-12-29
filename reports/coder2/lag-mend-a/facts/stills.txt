@@ -1,0 +1,25 @@
+  LONG 1134 ms at clock -1, frame 2, profiler False
+  LONG 20150 ms at clock -1, frame 3, profiler False
+  LONG 3352 ms at clock 1250, frame 4, profiler False
+  LONG 558 ms at clock 1250, frame 5, profiler False
+  LONG 5118 ms at clock 1250, frame 6, profiler False
+  LONG 932 ms at clock 1251, frame 7, profiler False
+  LONG 320 ms at clock 1251, frame 8, profiler False
+  LONG 4601 ms at clock 1251, frame 9, profiler False
+  LONG 584 ms at clock 1252, frame 10, profiler False
+  LONG 372 ms at clock 1252, frame 11, profiler False
+  LONG 716 ms at clock 1253, frame 13, profiler False
+  LONG 265 ms at clock 1253, frame 14, profiler False
+  LONG 341 ms at clock 1254, frame 18, profiler False
+  LONG 267 ms at clock 1255, frame 30, profiler False
+  LONG 4626 ms at clock 1256, frame 33, profiler False
+  LONG 324 ms at clock 1256, frame 34, profiler False
+  LONG 4227 ms at clock 1256, frame 35, profiler False
+STILLS: 189 of 295 pieces asleep, 3 fires with sleeping wood within 9 m
+  a_still1.png: fire at (-13.3, 17.9, -145.8), nearest sleeping piece 6.4 m from it, 17 asleep within 9 m, clock 1286
+  LONG 207 ms at clock 1286, frame 1161, profiler False
+  LONG 247 ms at clock 1286, frame 1162, profiler False
+  LONG 303 ms at clock 1287, frame 1163, profiler False
+  LONG 262 ms at clock 1287, frame 1164, profiler False
+  a_still2.png: fire at (-41.4, 11.9, -114.0), nearest sleeping piece 7.3 m from it, 4 asleep within 9 m, clock 1292
+  a_still3.png: fire at (-22.7, 15.4, -150.2), nearest sleeping piece 8.8 m from it, 1 asleep within 9 m, clock 1298

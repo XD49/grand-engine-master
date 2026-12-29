@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace GE.Survival.FireScene.Tests
 {
     // FIRE2-REST crib (the Lead 12-12): the gate's log cabin built on flat snow with the bodies alone (no scene), lit, burned down.
-    // The crib run classes rises over 2 cm (RiseWatch: tip passes, a pop over 3 cm fails); logs how deep settled pieces sit inside each
+    // The crib run classes rises over 2 cm (WoodRise: a tip and a rise paid by the falling pile pass, a pop over 3 cm fails); logs how deep settled pieces sit inside each
     // other (on the colliders) and the most a frozen piece hangs over what holds it. 5 jittered seeds (the headless crib is chaotic)
     public class CribProbeTests
     {
@@ -104,15 +104,42 @@ namespace GE.Survival.FireScene.Tests
             }
             var log = new System.Text.StringBuilder();
             log.AppendLine($"crib built: top {Top():0.00} m, settled inside each other {bodies.Deepest(out var who0, true):0.000} m ({who0})");
-            var rw = new RiseWatch(); rw.Start(crib);
+            var rw = new RiseWatch(); rw.Start(crib); var rise = new WoodRise { Inside = bodies.InsideOf, Named = p => mode == 0 && p.Kind == "branch" && (seed == 2 && p.Id == 22 || seed == 4 && p.Id == 30) };   // Named: the two a person judged (the Lead 12-26)
+            var low = new WoodRise { Inside = bodies.InsideOf, Named = rise.Named, Anew = false }; low.Start(crib);   // low: every rise from the lowest, as before 12-27, only told
+            rise.Start(crib); Assert.That(rise.Followed, Is.EqualTo(crib.Count), "the rule follows no wood: a green result would mean nothing");   // rw: the rule before CRIB-1, only told
             foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
+            // branch 30 of seed 4, its height over time (the Checker 12-27: it rose twice): a line each time it moved 1 mm, with the others that moved over 1 cm since the line before
+            var tr = seed == 4 && mode == 0 ? crib.Find(p => p.Id == 30) : null; float trUp = -1f, trT = 0f; var trAt = new Dictionary<WoodPiece, Vector3>(); foreach (var p in crib) trAt[p] = p.Mid;
+            // and its swings: from one turning point of its height to the next (over 3 mm back), what the others did over the WHOLE of it (a line of 0.02 s hides a slow fall beside it)
+            int dir = 0; float exH = 0f, exT = 0f, toH = 0f, toT = 0f; Dictionary<WoodPiece, Vector3> Mids() { var d = new Dictionary<WoodPiece, Vector3>(); foreach (var p in crib) if (w.Pieces.Contains(p)) d[p] = p.Mid; return d; } var exM = Mids(); var toM = exM; bool ended = false;
+            void Swing(float now)
+            {
+                if (tr == null || ended) return; if (now > 300f || !w.Pieces.Contains(tr)) { ended = true; if (dir != 0) Line(" (it had not turned back by then)"); return; } float h = tr.Mid.y; if (exT == 0f && toT == 0f) { exH = toH = h; exT = toT = now; exM = toM = Mids(); return; }
+                if (dir == 0) { if (Mathf.Abs(h - exH) > 0.003f) { dir = h > exH ? 1 : -1; toH = h; toT = now; toM = Mids(); } return; }
+                if ((h - toH) * dir > 0f) { toH = h; toT = now; toM = Mids(); return; } if (Mathf.Abs(h - toH) < 0.003f) return;
+                Line(""); exH = toH; exT = toT; exM = toM; dir = -dir; toH = h; toT = now; toM = Mids();
+            }
+            void Line(string note)
+            {
+                var l = new List<(float d, string s)>(); foreach (var e in exM) if (e.Key != tr && toM.TryGetValue(e.Key, out var b)) { var m = b - e.Value; if (m.magnitude > 0.003f) l.Add((m.magnitude, $"{e.Key.Kind} {e.Key.Id} {m.magnitude * 100f:0.0} (height {m.y * 100f:+0.0;-0.0})")); } l.Sort((x, y) => y.d.CompareTo(x.d));
+                log.AppendLine($"SWING seed {seed} {tr.Kind} {tr.Id} | {exT:0.00} to {toT:0.00} s | {(toH - exH) * 100f:+0.0;-0.0} cm in {toT - exT:0.00} s | {l.Count} others moved over 3 mm meanwhile, cm: {string.Join(", ", l.GetRange(0, Mathf.Min(6, l.Count)).ConvertAll(x => x.s))}{note}");
+            }
+            void Trace(float now)
+            {
+                Swing(now);
+                if (tr == null || now > 100f || !w.Pieces.Contains(tr) || !rise.Now(tr, out float up, out float ea, out float eb, out float lowest) || trUp >= 0f && Mathf.Abs(up - trUp) < 0.001f) return;
+                int c = 0; var big = new List<(float d, string s)>(); foreach (var p in crib) if (p != tr && w.Pieces.Contains(p)) { var m = p.Mid - trAt[p]; if (m.magnitude > 0.01f) { c++; big.Add((m.magnitude, $"{p.Kind} {p.Id} {m.magnitude * 100f:0.0} cm (height {m.y * 100f:+0.0;-0.0})")); } }
+                big.Sort((x, y) => y.d.CompareTo(x.d)); foreach (var p in crib) trAt[p] = p.Mid;
+                log.AppendLine($"TRACE seed {seed} {tr.Kind} {tr.Id} | {now:0.00} s | {up * 100f:0.0} cm over its lowest ({lowest * 100f:0.0}) | ends {ea * 100f:+0.0;-0.0} / {eb * 100f:+0.0;-0.0} | {bodies.InsideOf(tr) * 100f:0.0} cm inside another | awake {bodies.Of(tr)?.Awake} | {now - trT:0.00} s since the line before; {c} others moved over 1 cm{(c > 0 ? ": " + string.Join(", ", big.GetRange(0, Mathf.Min(3, big.Count)).ConvertAll(x => x.s)) : "")}");
+                trUp = up; trT = now;
+            }
             float inside = 0f, insideAny = 0f, hang = 0f; string inWho = "", hangWho = ""; float t = 0f;
             for (int min = 1; min <= 40; min++)
             {
                 for (int k = 0; k < 600; k++)
                 {
                     w.Step(0.1f, Vector2.zero, 0f); bodies.AfterModelStep(); bodies.Sync();
-                    for (int f = 0; f < 5; f++) bodies.Fixed(0.02f);
+                    for (int f = 0; f < 5; f++) { bodies.Fixed(0.02f); rise.Step(t + (f + 1) * 0.02f, w.Pieces.Contains); low.Step(t + (f + 1) * 0.02f, w.Pieces.Contains); Trace(t + (f + 1) * 0.02f); }
                     t += 0.1f;
                     if (k % 5 != 0) continue;
                     foreach (var p in crib)
@@ -129,10 +156,14 @@ namespace GE.Survival.FireScene.Tests
                 log.AppendLine($"{min,2} min | {w.Pieces.Count,2} left | {burning,2} burning | {awake,2} awake | top {Top():0.00} | woken {bodies.Rest.Woken} | pushed up by the simulation {bodies.UpBySim} (most {bodies.UpSimMaxM:0.000} m)");
                 if (w.Pieces.Count == 0 || burning == 0 && min > 3) break;
             }
-            log.AppendLine($"MODE {mode} SEED {seed} {rw.Line}");
+            log.AppendLine($"MODE {mode} SEED {seed} {rise.Line}"); foreach (var o in rise.Told) log.AppendLine($"MODE {mode} SEED {seed} rises POP: {o}");
+            // each piece the old way and the new: the highest it rose over its lowest, and what of it was counted as a pop (0: a tip or carried)
+            float Of(Dictionary<WoodPiece, float> d, WoodPiece p) => d.TryGetValue(p, out float v) ? v : 0f; int small = 0; foreach (var p in crib) { float h = Mathf.Max(Of(rise.HighOf, p), Of(low.HighOf, p)); if (h <= WoodRise.RiseM) { small++; continue; } log.AppendLine($"MODE {mode} SEED {seed} PIECE {p.Kind} {p.Id}: rose {h:0.000} m at most; pop counted the old way {Of(low.PopOf, p):0.000}, the new way {Of(rise.PopOf, p):0.000}"); }
+            log.AppendLine($"MODE {mode} SEED {seed} PIECES {small} of {crib.Count} never rose over 2 cm; old way {(low.Fail ? "RED" : "green")} (pops {low.Pops}, most {low.PopMax:0.000}), new way {(rise.Fail ? "RED" : "green")} (pops {rise.Pops}, most {rise.PopMax:0.000})");
+            log.AppendLine($"MODE {mode} SEED {seed} by the rule before CRIB-1: {(rw.Fail ? "FAIL" : "PASS")}, {rw.Line}");
             log.AppendLine($"MODE {mode} SEED {seed} settled inside each other most {inside:0.000} m ({inWho}); while awake most {insideAny:0.000} m; most hanging {hang:0.000} m ({hangWho}); woken {bodies.Rest.Woken}");
             Debug.Log("CRIB PROBE\n" + log);
-            Assert.That(rw.Fail, Is.False, "a pop over 3 cm: " + rw.PopWho + "\n" + log);
+            Assert.That(rise.Fail, Is.False, "a pop over 3 cm: " + rise.PopWho + "\n" + log);
             Assert.That(inside, Is.LessThanOrEqualTo(0.06f), "a settled piece over 6 cm inside another (the guard): " + inWho + "\n" + log);
         }
     }

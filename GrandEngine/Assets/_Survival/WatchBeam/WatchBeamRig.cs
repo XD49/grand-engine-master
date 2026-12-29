@@ -210,6 +210,8 @@ namespace GE.Survival.WatchBeam
         void NoPicture() { shOn = false; shP = Vector4.zero; if (shD) { shD.Release(); Destroy(shD); shD = null; } if (shN) { shN.Release(); Destroy(shN); shN = null; } if (shPr) { shPr.Release(); Destroy(shPr); shPr = null; } if (shCam) { Destroy(shCam.gameObject); shCam = null; } }
         void OnEnable() => RenderPipelineManager.beginCameraRendering += Picture;
         void OnDisable() { RenderPipelineManager.beginCameraRendering -= Picture; shOn = false; }
+        // the wood is drawn by a BatchRendererGroup, and these passes cannot draw one: the editor leaves it out without a word, a build says an error. So the wood's own batch layer is left out here; all else is on layer 0
+        static FilteringSettings NoWood(FilteringSettings f) { f.batchLayerMask = ~(1u << FireScene.WoodDraw.BatchLayer); return f; }
         void Picture(ScriptableRenderContext ctx, Camera cam)
         {
             if (!shOn || !shD || !shCam || cam.cameraType != CameraType.Game || !cam.CompareTag("MainCamera")) return;
@@ -228,14 +230,14 @@ namespace GE.Survival.WatchBeam
             shCmd ??= new CommandBuffer { name = "Watch beam shadow picture" }; shCmd.Clear();
             for (int i = 0; i <= ProbeCopies; i++)
             {
-                var lp = new RendererListParams(seen, ds, new FilteringSettings(RenderQueueRange.opaque, cam.cullingMask)); var list = ctx.CreateRendererList(ref lp);
+                var lp = new RendererListParams(seen, ds, NoWood(new FilteringSettings(RenderQueueRange.opaque, cam.cullingMask))); var list = ctx.CreateRendererList(ref lp);
                 int part = i == 0 ? (ProbeNoCast ? 5 : 6) : ProbePart;
                 if (rough) { shCmd.SetRenderTarget(shN.colorBuffer, shD.depthBuffer); shCmd.SetViewport(new Rect(0, 0, w, h)); shCmd.ClearRenderTarget(true, true, new Color(1f, 9999f, 0f, 1f), 1f); if ((part & 2) != 0) shCmd.DrawRendererList(list);
-                    if (!prints || (part & 4) == 0) continue; var pp = new RendererListParams(seen, dn, new FilteringSettings(RenderQueueRange.opaque, cam.cullingMask, SnowPrints.LayerBit)); var pl = ctx.CreateRendererList(ref pp);
+                    if (!prints || (part & 4) == 0) continue; var pp = new RendererListParams(seen, dn, NoWood(new FilteringSettings(RenderQueueRange.opaque, cam.cullingMask, SnowPrints.LayerBit))); var pl = ctx.CreateRendererList(ref pp);
                     shCmd.SetGlobalMatrix("_WbVP", GL.GetGPUProjectionMatrix(cam.projectionMatrix, true) * cam.worldToCameraMatrix); shCmd.SetRenderTarget(shPr); shCmd.SetViewport(new Rect(0, 0, cw0, ch0)); shCmd.ClearRenderTarget(true, true, Color.clear, 1f); shCmd.DrawRendererList(pl); continue; }
                 if ((part & 3) != 0) { shCmd.SetRenderTarget(shD); shCmd.SetViewport(new Rect(0, 0, shD.width, shD.width)); shCmd.ClearRenderTarget(true, false, Color.clear, 1f); if ((part & 2) != 0) shCmd.DrawRendererList(list); }
                 if ((part & 4) == 0) continue;
-                var np = new RendererListParams(seen, dn, new FilteringSettings(RenderQueueRange.opaque, cam.cullingMask)); var nl = ctx.CreateRendererList(ref np);
+                var np = new RendererListParams(seen, dn, NoWood(new FilteringSettings(RenderQueueRange.opaque, cam.cullingMask))); var nl = ctx.CreateRendererList(ref np);
                 shCmd.SetGlobalMatrix("_WbVP", GL.GetGPUProjectionMatrix(cam.projectionMatrix, true) * cam.worldToCameraMatrix); shCmd.SetRenderTarget(shN); shCmd.SetViewport(new Rect(0, 0, w, h)); shCmd.ClearRenderTarget(true, true, Color.clear, 1f); shCmd.DrawRendererList(nl);
             }
             ctx.ExecuteCommandBuffer(shCmd); ctx.Submit();

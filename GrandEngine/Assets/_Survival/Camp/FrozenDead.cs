@@ -57,7 +57,7 @@ namespace GE.Survival.Camp
         // never both; lost where the clothes are lost). SearchMove: see Searching.
         public delegate bool FindsFn(Body b, out int got, out string say);
         public static FindsFn Finds; public static float CoatC; public static System.Action<Vector3, float, float> SearchMove;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Finds = null; CoatC = 0f; SearchMove = null; ClothesOn = false; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Finds = null; CoatC = 0f; SearchMove = null; ClothesOn = false; BenchElsewhere = false; }
         // THE one place for the search movement (Coder 5's MixBody.Act), for the soldiers and the wreck alike: the thing, how long the
         // search takes, how far it is (0 to 1 each frame: Act at 0, then ActShare; below 0 = he let go: ActStop)
         public static void Searching(Vector3 at, float seconds, float share) => SearchMove?.Invoke(at, seconds, share);
@@ -85,8 +85,8 @@ namespace GE.Survival.Camp
             bool on = S.on;
             NightScene.ColdShiftC = on ? S.coldShiftC : 0f;
             GE.Survival.Snow.SnowRig.ClothesC = !on ? 0f : ClothesOn ? S.clothesC : CoatC;
-            GE.Survival.Loop.LoopCraft.BenchHook = on ? MakeClothes : (System.Func<bool>)null;
-            GE.Survival.Loop.LoopCraft.BenchLine = on ? BenchLine : (System.Func<string>)null;
+            GE.Survival.Loop.LoopCraft.BenchHook = on && !BenchElsewhere ? MakeClothes : (System.Func<bool>)null;
+            GE.Survival.Loop.LoopCraft.BenchLine = on && !BenchElsewhere ? BenchLine : (System.Func<string>)null;
             if (!on) { if (root) Destroy(root.gameObject); laidFor = -1; return; }
             if (!one) { one = FindAnyObjectByType<OneRig>(); T = FindAnyObjectByType<TerrainOne>(); }
             if (!inv) inv = GetComponent<GE.Survival.Loop.LoopInventory>() ?? FindAnyObjectByType<GE.Survival.Loop.LoopInventory>();
@@ -149,6 +149,8 @@ namespace GE.Survival.Camp
 
         // ---------------- clothes ----------------
         // what the bench takes now: fewer scraps with the dead man's coat on him (crash world only: no other world has a coat)
+        /// <summary>CRAFT-SLICE-1: another bench makes the clothes (the crash world's, with its own list and cost): a bench built by hand does not</summary>
+        public static bool BenchElsewhere;
         public int ClothPrice => Finds != null && CoatC <= 0f ? S.scrapsNoCoat : S.scrapsForClothes;
         public int ClothHave => inv && inv.Inv != null ? inv.Inv.CountOf("scrap") : 0;
         // after a find of cloth: what it is for and how much is still missing (the line the crash world's own search had lost)

@@ -1,0 +1,10 @@
+TRUNK GATE a42ba245b (scratch (local only, never pushed): planted behaviour fault player.wal), 2026-12-29 04:38, Unity 6000.6.10f1
+GREEN fresh-checkout (0 s): a42ba245b checked out alone, nothing but git's files and Unity's Library cache
+GREEN compile (138 s)
+GREEN seed1-start (100 s)
+RED   plain-start-walk (70 s): exit code 1: CWPROBE RESULT cw37 seed 1: 1 FAILED
+      fail line: CWPROBE   FAIL W alone for 40 m: he HUNG 1.9 m out (W held, less than 0.3 m in 3 s); after Left Ctrl and W he moved 2.4 m
+GREEN warmth-rays (87 s)
+GREEN player-rig (16 s)
+all steps: 412 s; logs in reports/gate/logs/a42ba245b/
+GATE RED

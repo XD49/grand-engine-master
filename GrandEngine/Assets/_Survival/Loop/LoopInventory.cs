@@ -71,10 +71,13 @@ namespace GE.Survival.Loop
             if (p.Held || p.Carried) { why = $"the {p.Name} is in the hands"; return false; }
             if (p.AnyHot) { why = $"the {p.Name} is burning: no fire in the pack"; return false; }
             if (p.AllAsh) { why = "ash"; return false; }
+            if (p.Stone || p.Kind == "plank") { why = $"the {p.Name} is hauled, never in the pack"; return false; } // HAUL-WEIGHT-1
             if (WoodRules && p.Kind == "stick" && TryGetComponent<LoopWood>(out var lw) && lw.BundleOf(p) > 1) { why = $"a {p.Name} is carried in the arms, not the pack"; return false; } // BUILD-PLAY-1 note 4
             if (WoodRules && (p.Kind == "round" || p.Kind == "log" || p.Kind == "trunk")) { why = $"a {p.Name} is hauled, never in the pack (split a log at its end into sticks)"; return false; } // BUILD-PLAY-1 rule 2 (the closing paren above)
             if (p.Len > settings.oneHandMaxLenM) { why = $"the {p.Name} is too long for one hand ({p.Len:0.0} m): haul it"; return false; }
-            if (ArmfulSettings.KgOf(p) > settings.oneHandMaxKg) { why = $"the {p.Name} is too heavy for one hand ({ArmfulSettings.KgOf(p):0.0} kg): haul it"; return false; }
+            // ONE-WEIGHT-1: the fire's wood and water with the switch on too. As drawn, a snow-soaked stick (water over a third of its wood)
+            // would pass 1.5 kg and be refused, while the pack counts every stick the same (things.csv); which pieces go in stays as today.
+            if (ArmfulSettings.FireKg(p) > settings.oneHandMaxKg) { why = $"the {p.Name} is too heavy for one hand ({ArmfulSettings.FireKg(p):0.0} kg): haul it"; return false; }
             return true;
         }
         // F-CLAIM (Lead 12-19, for Coder 4's buried box "hold F to dig"): an aimed object sets this; while it returns true, tap F
@@ -97,7 +100,7 @@ namespace GE.Survival.Loop
                 if (Vector3.Distance(c1, c2) <= WoodFireRig.VisR(a) + pad) { what = a.Name; return true; }
             }
             var it = ItemAimed(out _);
-            if (it) { var row = items.Table.rows[it.Row]; if (Inv.HasRoom(InvId(row)) && Passes(ray, it.transform.position, Mathf.Max(row.size.x, row.size.y, row.size.z) * 0.5f + pad)) { what = InvId(row); return true; } }
+            if (it) { var row = items.Table.rows[it.Row]; if (Inv.HasRoom(InvId(row)) && Passes(ray, it.transform.position, Mathf.Max(row.Size.x, row.Size.y, row.Size.z) * 0.5f * GE.Survival.Items.DropLook.Of(row).z + pad)) { what = InvId(row); return true; } }
             if (BundleAimed(out var b) && Passes(ray, b.Go.position, 0.2f + pad)) { what = "the bundle"; return true; }
             if (rig.DipAimed) { what = "the fire, for the stick in his hand"; return true; }
             if (craft && craft.BenchOnCrosshair(out _)) { what = "the bench"; return true; }
@@ -120,13 +123,13 @@ namespace GE.Survival.Loop
             // F: tap = one into the inventory, hold = all of that kind in reach
             if (CoreOwnsF || (FClaimed != null && FClaimed())) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
             else if (kb.fKey.wasPressedThisFrame && FActedFrame != Time.frameCount) { fDownAt = Time.time; fHeld = false; } // a press that just did something (a building frame filled) does nothing more in the bag
-            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; fDid = rig.Live != null && rig.DipStart(); if (!fDid && !(rig.Live != null && rig.DipRefused > dipRef0)) fDid = GatherAll() > 0; dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
+            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; fDid = rig.Live != null && rig.DipStart(); if (!fDid && !(rig.Live != null && rig.DipRefused > dipRef0)) fDid = (haul && haul.HoldTakeKey()) || GatherAll() > 0; dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
             if (!kb.fKey.isPressed) fDid = false; if (fDid) FActedFrame = Time.frameCount; // it dips or took something (a hold that did nothing still goes on to the core)
             if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fHeld) TapF(); fDownAt = -1f; rig.DipStop(); }
             // Q: tap one down, hold the armful (the fire rig's own timing)
             if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }
-            if (kb.qKey.isPressed && qDownAt >= 0f && !qHeld && Time.time - qDownAt >= ArmfulSettings.Live.allHoldS && (rig.Hands.Count > 0 || rig.Dragged != null)) { qHeld = true; rig.QAll(); }
-            if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld && !PutStone()) rig.QTap(); qDownAt = -1f; }
+            if (kb.qKey.isPressed && qDownAt >= 0f && !qHeld && Time.time - qDownAt >= ArmfulSettings.Live.allHoldS && (rig.Hands.Count > 0 || rig.Dragged != null)) { qHeld = true; if (!(haul && haul.HoldPutKey())) rig.QAll(); }
+            if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld && !(haul && haul.PutKey()) && !PutStone()) rig.QTap(); qDownAt = -1f; }
             if (kb.gKey.wasPressedThisFrame) { int h0 = rig.Hands.Count; rig.ThrowTop(); if (rig.Hands.Count < h0) { LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.Throw, one.Valley.Player.transform.position + Vector3.up); } }
             if (kb.cKey.wasPressedThisFrame && Inv.CountOf(Match) > 0) StrikeMatch();
             if (GE.Survival.Core.OldHud.Tests && kb.iKey.wasPressedThisFrame) rig.DebugShown = !rig.DebugShown;
@@ -210,8 +213,8 @@ namespace GE.Survival.Loop
             var pl = one.Valley.Player.transform; var me = pl.position; var d = rig.AimPoint - me; d.y = 0f;
             float reach = Mathf.Min(rig.pickReachM, settings ? settings.stoneDownM : 2f), near = 0.7f;
             if (d.sqrMagnitude < 1e-4f) { d = pl.forward; d.y = 0f; }
-            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
-            float yaw = Random.Range(0f, 360f); at.y -= rig.StoneDent(at, items.Table.rows[row].size, yaw); // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
+            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].Size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
+            float yaw = Random.Range(0f, 360f); at.y -= rig.StoneDent(at, items.Table.rows[row].Size, yaw); // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
             Inv.TakeFrom(Inv.Selected); StonesDown++;
             LastStone = items.SetByHand(id, at, yaw, 100000 + StonesDown);
             Say($"{id} put down ({Inv.CountOf(id)} left)"); return true;
@@ -534,11 +537,12 @@ namespace GE.Survival.Loop
             if (out_ > 0) Say(out_ == 1 ? $"dropped {name}" : $"dropped {name} x{out_}");
         }
         /// <summary>What is made by hand: 0 the axe, 1 the bench. What it takes, and whether he has it</summary>
-        public bool HandCan(int i) => craft && (i == 0 ? craft.CanAxe : craft.TheBench == null);
+        public bool HandCan(int i) => craft && (i == 0 ? craft.CanAxe : LoopCraft.ByHandBenchCan != null ? LoopCraft.ByHandBenchCan() : craft.TheBench == null);
         public string HandNeeds(int i)
         {
             if (!craft) return "";
             if (i == 0) return craft.AxeNeeds;
+            if (LoopCraft.ByHandBenchNeeds != null) return LoopCraft.ByHandBenchNeeds(); // CRAFT-SLICE-1
             string s = craft.SticksBench ? $"{settings.benchSticks} sticks (F on it)" : $"{settings.benchPieces} thin dead wood carried to it";
             if (craft.TheBench == null) return s;
             return craft.TheBench.Built ? "built" : $"{craft.TheBench.Filled} / {craft.BenchNeed}";
@@ -606,12 +610,13 @@ namespace GE.Survival.Loop
             bool on = craft && PackShown; byRoot.gameObject.SetActive(on);
             if (on)
             {
-                bool axeOk = craft.CanAxe, benchOk = craft.TheBench == null || (craft.TheBench.Filled == 0 && !craft.TheBench.Built);
+                bool axeOk = craft.CanAxe, benchOk = LoopCraft.ByHandBenchCan != null ? LoopCraft.ByHandBenchCan() : craft.TheBench == null || (craft.TheBench.Filled == 0 && !craft.TheBench.Built);
                 byRows[0].box.color = axeOk ? new Color(0.5f, 0.5f, 0.5f, 0.95f) : new Color(0.26f, 0.26f, 0.26f, 0.9f);
                 byRows[0].txt.color = axeOk ? Color.white : new Color(0.62f, 0.62f, 0.62f);
                 byRows[0].txt.text = "AXE    " + craft.AxeNeeds;
                 byRows[1].box.color = benchOk ? new Color(0.5f, 0.5f, 0.5f, 0.95f) : new Color(0.26f, 0.26f, 0.26f, 0.9f);
                 byRows[1].txt.color = benchOk ? Color.white : new Color(0.62f, 0.62f, 0.62f);
+                if (LoopCraft.ByHandBenchNeeds != null) byRows[1].txt.text = "BENCH    " + LoopCraft.ByHandBenchNeeds(); else
                 byRows[1].txt.text = "BENCH    a ghost, then " + (craft.SticksBench ? settings.benchSticks + " sticks (F on it)" : settings.benchPieces + " thin dead wood carried to it") + (craft.TheBench != null ? (craft.TheBench.Built ? "  (built)" : $"  ({craft.TheBench.Filled} / {craft.BenchNeed})") : "");
             }
             bool list = craft && craft.ListShown && craft.TheBench != null && craft.TheBench.Built; listRoot.gameObject.SetActive(list);
