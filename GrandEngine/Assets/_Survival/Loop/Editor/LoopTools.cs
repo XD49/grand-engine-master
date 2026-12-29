@@ -358,7 +358,7 @@ namespace GE.Survival.Loop.EditorTools
             // 5. die of cold -> wake by the fire (Night1's rule: the clock runs, what you carried lies where you fell)
             var cold = C; var away = ns.Camp + ns.Upwind * 20f; away.y = O.Valley.Ground.SurfaceHeight(away.x, away.z); Face(away, ns.Camp); yield return Seconds(1f);
             var invD = I; for (int k = 0; k < 3; k++) { var sp = Stick(away + Quaternion.Euler(0f, k * 40f, 0f) * Vector3.forward * 0.8f, 2f, 0.6f); yield return null; invD.Store(sp); }
-            var wornAxe = new GE.Survival.Inventory.Worn("axe", ls0.axeDurability) { Left = ls0.axeDurability - 7 }; invD.Inv.Add("axe", wornAxe); invD.Inv.Add("cobble", "cobble"); yield return null; bool axeKit = N.Has("axe");
+            var axeT = GE.Survival.Loop.LoopCraft.NewAxe(); invD.Inv.Add("axe", axeT); invD.Inv.Add("cobble", "cobble"); yield return null; bool axeKit = N.Has("axe");
             int carried = invD.Inv.CountOf("stick");
             int deaths0 = cold.Deaths; float clock0 = Time.time;
             cold.Warmth = 0f; cold.Health = 0f;
@@ -371,12 +371,12 @@ namespace GE.Survival.Loop.EditorTools
             Shot("06_woke_by_fire", null, null, $"woke by the fire after dying of cold ({fromFire:0.0} m from it)");
             // LOOP-E: the axe went with the inventory, as a grey bundle where he fell; F takes it back
             var bun = invD.Bundles.Count > 0 ? invD.Bundles[invD.Bundles.Count - 1] : null;
-            Check(axeKit && !N.Has("axe") && bun != null && bun.Things.Contains(wornAxe) && bun.Things.Contains("cobble") && Flat(bun.Go.position - away).magnitude < 2.5f, $"death drops the axe: a bundle where he fell ({(bun != null ? string.Join(", ", bun.Things) : "none")}), the kit has no axe");
+            Check(axeKit && !N.Has("axe") && bun != null && bun.Things.Contains(axeT) && bun.Things.Contains("cobble") && Flat(bun.Go.position - away).magnitude < 2.5f, $"death drops the axe: a bundle where he fell ({(bun != null ? string.Join(", ", bun.Things) : "none")}), the kit has no axe");
             if (bun != null)
             {
                 Face(bun.Go.position + Flat(ns.Camp - bun.Go.position).normalized * 1.2f, bun.Go.position); O.Valley.Camera.Pitch = 35f; yield return null; yield return null;
                 invD.TapF(); yield return null; yield return null;
-                Check(invD.Inv.CountOf("axe") == 1 && invD.Bundles.Count == 0 && N.Has("axe") && wornAxe.Left == ls0.axeDurability - 7, $"F on the bundle: the axe back, its wear kept (axes {invD.Inv.CountOf("axe")}, kit axe {N.Has("axe")}, left {wornAxe.Left} / {wornAxe.Max})");
+                Check(invD.Inv.CountOf("axe") == 1 && invD.Bundles.Count == 0 && N.Has("axe"), $"F on the bundle: the axe back (axes {invD.Inv.CountOf("axe")}, kit axe {N.Has("axe")})");
             }
             // R resets all: the inventory, the axe, the bench, the stones taken
             var kR = K; var oldStream = kR.Stream; O.StartOver(); t = Time.time; while (Time.time - t < 20f && (kR.Stream == oldStream || kR.Stream == null)) yield return null; yield return Seconds(1f);

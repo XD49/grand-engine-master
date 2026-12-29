@@ -1916,7 +1916,7 @@ namespace GE.Survival.CrashWatch
             Debug.Log("CW hull night: " + HullNightNote);
         }
         // ================= WORLD-CW-11: the axe by the wake spot (story v5, director 12-19) =================
-        // The Loop's own axe (a Worn "axe" with its full strikes) lies as one of the Loop's dropped bundles: F takes it, as after a
+        // The Loop's own axe (a plain "axe": no wear since 12-29) lies as one of the Loop's dropped bundles: F takes it, as after a
         // death. Its look is the LD model's own axe marker (MRK_Axe_*), brought to within axeWithinM of the wake spot, in his first
         // view, when the model has it farther off. No new item, no new rule. A new run lays it again.
         GE.Survival.Loop.LoopInventory inv11; GE.Survival.Loop.LoopInventory.Bundle axeBundle; bool axeNone;
@@ -1947,10 +1947,9 @@ namespace GE.Survival.CrashWatch
                 if (!m) continue; var c = Instantiate(m.gameObject, go, true); c.SetActive(true); m.gameObject.SetActive(false);
                 Vector3 o = Flat(m.position - src), q = at + o; c.transform.position = new Vector3(q.x, G(q.x, q.z) + lift + Mathf.Max(0.02f, m.position.y - G(m.position.x, m.position.z)), q.z);
             }
-            int strikes = inv11.settings.axeDurability;
-            axeBundle = new GE.Survival.Loop.LoopInventory.Bundle { Go = go, Things = new List<object> { new GE.Survival.Inventory.Worn("axe", strikes) } }; inv11.Bundles.Add(axeBundle);
+            axeBundle = new GE.Survival.Loop.LoopInventory.Bundle { Go = go, Things = new List<object> { GE.Survival.Loop.LoopCraft.NewAxe() } }; inv11.Bundles.Add(axeBundle);
             AxeAt = at; AxeLaid = true;
-            AxeNote = $"the axe ({strikes} strikes) lies at ({at.x:0.0}, {at.z:0.0}), {Flat(at - wake).magnitude:0.0} m from where he wakes{(WokeAtHull ? $" (his hull place; {(onWay ? "on his way out" : "beside him, not on his way out")}; {Flat(HullFireAt - at).magnitude:0.0} m from the hull fire; {lift * 100f:0} cm above the ground)" : "")}, {Vector3.Angle(view, Flat(at - wake)):0} deg off his first view{(d0 <= S.axeWithinM ? " (at the model's own axe point)" : $" (brought in: the model's axe point is {d0:0.0} m from the wake spot)")}; F takes it (the Loop's dropped bundle, reach {inv11.settings.gatherReachM} m)";
+            AxeNote = $"the axe lies at ({at.x:0.0}, {at.z:0.0}), {Flat(at - wake).magnitude:0.0} m from where he wakes{(WokeAtHull ? $" (his hull place; {(onWay ? "on his way out" : "beside him, not on his way out")}; {Flat(HullFireAt - at).magnitude:0.0} m from the hull fire; {lift * 100f:0} cm above the ground)" : "")}, {Vector3.Angle(view, Flat(at - wake)):0} deg off his first view{(d0 <= S.axeWithinM ? " (at the model's own axe point)" : $" (brought in: the model's axe point is {d0:0.0} m from the wake spot)")}; F takes it (the Loop's dropped bundle, reach {inv11.settings.gatherReachM} m)";
             Debug.Log("CW axe: " + AxeNote);
         }
         // WORLD-CW-13a (director 12-22): no tree he can fell stands near the crash: the crash burnt and flattened the stand; trees are the day-two

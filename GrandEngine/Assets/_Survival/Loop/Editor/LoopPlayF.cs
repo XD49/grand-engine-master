@@ -114,7 +114,7 @@ namespace GE.Survival.Loop.EditorTools
             }
 
             // ---------------- SET UP (earlier steps) ----------------
-            if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", ls.axeDurability));
+            if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", GE.Survival.Loop.LoopCraft.NewAxe());
             while (inv.Inv.CountOf("reeds") < ls.sledgeCord) if (inv.Inv.Add("reeds", "reeds") < 0) break;
             var toFire0 = Flat(fire - pl.position); var landSide = Flat(pl.position - fire).sqrMagnitude > 1f ? Flat(pl.position - fire).normalized : Vector3.forward;
             WoodAxe.Standing bt = null; foreach (var b in h.Big) if (!b.Falling && (bt == null || Flat(b.At - fire).magnitude < Flat(bt.At - fire).magnitude)) bt = b;

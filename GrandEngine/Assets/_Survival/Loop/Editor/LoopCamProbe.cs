@@ -145,7 +145,7 @@ namespace GE.Survival.Loop.EditorTools
                 yield return Watched("A-sweep", tree, 4.0f, u => new Vector2(Mathf.Cos(u * Mathf.PI * 4f) * 0.8f, 0f));
                 if (rig.Dragged != null) yield return GateInput.Tap(Key.F); yield return Frames(5);
             }
-            if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", ls.axeDurability));
+            if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", GE.Survival.Loop.LoopCraft.NewAxe());
             int at = AxePlace(); if (at >= 0 && at < 10) yield return GateInput.Tap(GateInput.Digit(at)); yield return Seconds(0.8f);
             yield return WalkW("B-to", Stop(tree.At, 2.8f), 0.3f, 120f); yield return LookW("B-look", tree.At + Vector3.up * 1.2f);
             yield return Watched("B-walkin", tree, 2.0f, u => Vector2.zero, Key.W);
