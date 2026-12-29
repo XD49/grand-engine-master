@@ -18,12 +18,12 @@ namespace GE.Survival.Core
     [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
     public sealed class TablesFromAttribute : Attribute { public readonly Type Tables; public TablesFromAttribute(Type tables) { Tables = tables; } }
 
-    public enum CellKind { Text, Number, Whole, List }
+    public enum CellKind { Text, Number, Whole, List, Pairs }
 
     public sealed class TableColumn
     {
         public string Name; public CellKind Kind; public float Lo = float.NegativeInfinity, Hi = float.PositiveInfinity; public int MaxLen = 200, MaxItems = 16;
-        public bool MayBeEmpty; public string Default = "";
+        public bool MayBeEmpty; public string Default = ""; public bool WholeAmounts = true; // Pairs: Lo/Hi limit each amount
     }
 
     /// <summary>A table's columns and their limits (the code side); the rows are the file's</summary>
@@ -40,12 +40,16 @@ namespace GE.Survival.Core
         public TableSpec Number(string name, float lo, float hi, bool mayBeEmpty = false, float dflt = 0f) => Add(new TableColumn { Name = name, Kind = CellKind.Number, Lo = lo, Hi = hi, MayBeEmpty = mayBeEmpty, Default = dflt.ToString(CultureInfo.InvariantCulture) });
         public TableSpec Whole(string name, int lo, int hi, bool mayBeEmpty = false, int dflt = 0) => Add(new TableColumn { Name = name, Kind = CellKind.Whole, Lo = lo, Hi = hi, MayBeEmpty = mayBeEmpty, Default = dflt.ToString(CultureInfo.InvariantCulture) });
         public TableSpec List(string name, int maxItems = 16, bool mayBeEmpty = true, int maxLen = 60) => Add(new TableColumn { Name = name, Kind = CellKind.List, MaxItems = maxItems, MayBeEmpty = mayBeEmpty, MaxLen = maxLen });
+        /// <summary>id:amount pairs split by ; (a recipe's parts: stick:4;cloth:1). The ids are not checked against another table</summary>
+        public TableSpec Pairs(string name, float lo, float hi, int maxItems = 16, bool mayBeEmpty = true, bool whole = true) => Add(new TableColumn { Name = name, Kind = CellKind.Pairs, Lo = lo, Hi = hi, MaxItems = maxItems, MayBeEmpty = mayBeEmpty, WholeAmounts = whole });
     }
 
     public sealed class TableRow
     {
         public string Id; public int Line; readonly Dictionary<string, string> text = new Dictionary<string, string>(); readonly Dictionary<string, float> num = new Dictionary<string, float>();
-        readonly Dictionary<string, string[]> list = new Dictionary<string, string[]>();
+        readonly Dictionary<string, string[]> list = new Dictionary<string, string[]>(); readonly Dictionary<string, KeyValuePair<string, float>[]> pairs = new Dictionary<string, KeyValuePair<string, float>[]>();
+        internal void SetPairs(string c, KeyValuePair<string, float>[] v) => pairs[c] = v;
+        public IReadOnlyList<KeyValuePair<string, float>> Pairs(string col) => pairs.TryGetValue(col, out var v) ? v : throw new KeyNotFoundException($"TABLE row {Id}: no pairs column {col}");
         internal void SetText(string c, string v) => text[c] = v; internal void SetNum(string c, float v) => num[c] = v; internal void SetList(string c, string[] v) => list[c] = v;
         public string Text(string col) => text.TryGetValue(col, out var v) ? v : throw new KeyNotFoundException($"TABLE row {Id}: no text column {col}");
         public float Number(string col) => num.TryGetValue(col, out var v) ? v : throw new KeyNotFoundException($"TABLE row {Id}: no number column {col}");
@@ -160,7 +164,7 @@ namespace GE.Survival.Core
                 foreach (var c in spec.Columns)
                 {
                     string v = cells[at[c.Name]].Trim(), wc = $"{where}, column {c.Name}: ";
-                    if (v.Length == 0 && c.Kind != CellKind.List) { if (!c.MayBeEmpty) { Fault(wc, "empty"); ok = false; continue; } v = c.Default; }
+                    if (v.Length == 0 && c.Kind != CellKind.List && c.Kind != CellKind.Pairs) { if (!c.MayBeEmpty) { Fault(wc, "empty"); ok = false; continue; } v = c.Default; }
                     switch (c.Kind)
                     {
                         case CellKind.Text:
@@ -177,6 +181,24 @@ namespace GE.Survival.Core
                             if (items.Any(x => x.Length == 0)) { Fault(wc, "an empty item (two ; together?)"); ok = false; break; }
                             if (items.Any(x => x.Length > c.MaxLen)) { Fault(wc, $"an item longer than {c.MaxLen} letters"); ok = false; break; }
                             row.SetList(c.Name, items); break;
+                        case CellKind.Pairs:
+                            var ps = new List<KeyValuePair<string, float>>(); var got = new HashSet<string>(); string pf = null;
+                            foreach (var raw in v.Length == 0 ? new string[0] : v.Split(';'))
+                            {
+                                var x = raw.Trim(); int k = x.IndexOf(':'); string pid = k < 0 ? x : x.Substring(0, k).Trim(), am = k < 0 ? "" : x.Substring(k + 1).Trim();
+                                if (x.Length == 0) { pf = "an empty pair (two ; together?)"; break; }
+                                if (!IdOk(pid)) { pf = $"\"{pid}\" is not an id"; break; }
+                                if (am.Length == 0) { pf = $"{pid} has no amount (write {pid}:1)"; break; }
+                                if (!Num(am, out float a)) { pf = $"{pid}: \"{am}\" is not a number"; break; }
+                                if (c.WholeAmounts && a != Mathf.Round(a)) { pf = $"{pid}: {am} is not a whole number"; break; }
+                                if (a < c.Lo || a > c.Hi) { pf = $"{pid}: {am} is outside {N(c.Lo)} to {N(c.Hi)}"; break; }
+                                if (!got.Add(pid)) { pf = $"{pid} is named twice"; break; }
+                                ps.Add(new KeyValuePair<string, float>(pid, a));
+                            }
+                            if (pf == null && ps.Count == 0 && !c.MayBeEmpty) pf = "empty";
+                            if (pf == null && ps.Count > c.MaxItems) pf = $"{ps.Count} pairs, at most {c.MaxItems}";
+                            if (pf != null) { Fault(wc, pf); ok = false; break; }
+                            row.SetPairs(c.Name, ps.ToArray()); break;
                     }
                 }
                 if (ok) t.Add(row);

@@ -58,6 +58,20 @@ namespace GE.Survival.Core.Tests
         [Test] public void ABadIdAndATextTooLong() { Assert.That(Fault(P(Head + "Big Rock,A,2,5,\n")), Does.Contain("column id")); Assert.That(Fault(P(Head + $"a,{new string('x', 41)},2,5,\n")), Does.Contain("41 letters, at most 40")); }
         [Test] public void OneBadRowRefusesTheWholeFile() { var t = P(Head + "a,A,2,5,\nb,B,-1,5,\nc,C,2,5,\n"); Fault(t); Assert.That(t.Faults.Count, Is.EqualTo(1)); }
 
+        // pairs: a recipe's parts, id:amount split by ; (the ids are not checked against another table)
+        static Table PP(string cell) => TableReader.Parse(new TableSpec("r").Pairs("parts", 1f, 99f, maxItems: 3), "id,parts\nr1," + cell + "\n", "r.csv");
+        [Test]
+        public void PairsRead()
+        {
+            var t = PP("stick:4;cloth:1"); Assert.That(t.Refused, Is.False, string.Join("; ", t.Faults));
+            var p = t["r1"].Pairs("parts"); Assert.That(p.Count, Is.EqualTo(2)); Assert.That(p[0].Key, Is.EqualTo("stick")); Assert.That(p[0].Value, Is.EqualTo(4f)); Assert.That(p[1].Key, Is.EqualTo("cloth"));
+            Assert.That(PP(" stick : 4 ; cloth:1 ").Refused, Is.False, "spaces are fine"); Assert.That(PP("").Refused, Is.False, "may be empty");
+        }
+        [Test] public void PairsADoubledId() => Assert.That(Fault(PP("stick:4;stick:1")), Does.Contain("line 2 (id r1), column parts").And.Contain("stick is named twice"));
+        [Test] public void PairsAMissingAmount() { Assert.That(Fault(PP("stick:4;cloth")), Does.Contain("cloth has no amount")); Assert.That(Fault(PP("stick:")), Does.Contain("stick has no amount")); }
+        [Test] public void PairsAnAmountOverItsLimit() { Assert.That(Fault(PP("stick:100")), Does.Contain("stick: 100 is outside 1 to 99")); Assert.That(Fault(PP("stick:0")), Does.Contain("outside 1 to 99")); }
+        [Test] public void PairsBadAmountsAndIds() { Assert.That(Fault(PP("stick:2.5")), Does.Contain("not a whole number")); Assert.That(Fault(PP("stick:four")), Does.Contain("not a number")); Assert.That(Fault(PP("Big Stick:1")), Does.Contain("not an id")); Assert.That(Fault(PP("a:1;b:1;c:1;d:1")), Does.Contain("4 pairs, at most 3")); }
+
         [Test]
         public void TheLastGoodCopyIsKeptAfterABadEdit()
         {
@@ -82,7 +96,8 @@ namespace GE.Survival.Core.Tests
         public void TheExampleTableInTheGameFits()
         {
             var t = TableReader.Parse(TableReader.Spec("example"), File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Tables", "example.csv")), "example.csv");
-            Assert.That(t.Refused, Is.False, string.Join("; ", t.Faults)); Assert.That(t.Rows.Count, Is.EqualTo(3)); Assert.That(t["spruce_stick"].Text("name"), Is.EqualTo("Stick, spruce"));
+            Assert.That(t.Refused, Is.False, string.Join("; ", t.Faults)); Assert.That(t.Rows.Count, Is.EqualTo(3)); Assert.That(t["test_twig"].Text("name"), Is.EqualTo("Twig, test"));
+            Assert.That(t["test_bundle"].Pairs("parts")[0].Key, Is.EqualTo("test_twig")); Assert.That(t["test_bundle"].Pairs("parts")[0].Value, Is.EqualTo(4f));
         }
     }
 }

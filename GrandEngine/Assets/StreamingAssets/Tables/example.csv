@@ -1,4 +1,4 @@
-id,name,kg,stack,tags
-cobble,Cobble,2,50,stone;tool
-spruce_stick,"Stick, spruce",0.4,20,wood
-flake,Flake,0.1,30,
+id,name,kg,stack,tags,parts
+cobble,Cobble,2,50,stone;tool,
+test_twig,"Twig, test",0.4,20,wood,
+test_bundle,Test bundle,1,5,,test_twig:4;cobble:1
