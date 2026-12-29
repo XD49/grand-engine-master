@@ -52,13 +52,15 @@ namespace GE.Survival.Terrain.EditorTools
                     {
                         float bank = DeadForest.BigRockBankM; bool Runs(float x, float z) => g.WaterLevel(x, z) > g.Height(x, z) && g.Info(x, z, 2f).Running;
                         float River(Vector2 q) { if (Runs(q.x, q.y)) return 0f; for (float r = 0.5f; r <= bank + 1.5f; r += 0.5f) { int n = Mathf.CeilToInt(2f * Mathf.PI * r / 0.5f); for (int i = 0; i < n; i++) { float a = 2f * Mathf.PI * i / n; if (Runs(q.x + r * Mathf.Cos(a), q.y + r * Mathf.Sin(a))) return r; } } return 99f; }
-                        int outN = 0, outBad = 0, inWater = 0, inBank = 0, inFar = 0, edge = 0, wrong = 0; string first = ""; void One(Vector2 q)
+                        int outN = 0, outBad = 0, inWater = 0, inBank = 0, inFar = 0, edge = 0, wrong = 0; string first = ""; var ask = new List<Vector2>(); void One(Vector2 q) => ask.Add(q); void Judge(Vector2 q, float d)
                         {
                             bool may = f.BigRockMayLie(q.x, q.y); if (f.Share(q.x, q.y) <= 0f) { outN++; if (!may) outBad++; return; }
-                            float d = River(q); if (d > bank - 0.75f && d < bank + 0.75f) { edge++; return; } bool want = d <= bank; if (d <= 0f) inWater++; else if (want) inBank++; else inFar++; if (may != want) { wrong++; if (first == "") first = $", the first at {q.x:0.0}, {q.y:0.0}: river {d:0.0} m off, the rule says {may}"; }
+                            if (d > bank - 0.75f && d < bank + 0.75f) { edge++; return; } bool want = d <= bank; if (d <= 0f) inWater++; else if (want) inBank++; else inFar++; if (may != want) { wrong++; if (first == "") first = $", the first at {q.x:0.0}, {q.y:0.0}: river {d:0.0} m off, the rule says {may}"; }
                         }
                         for (float z = -560f; z <= 560f; z += 40f) for (float x = -560f; x <= 560f; x += 40f) One(f.Centre + new Vector2(x, z));
-                        for (int k = 0; k < g.Valley.RiverPoints; k++) { if (!g.Valley.RiverWetAt(k)) continue; var c = g.Valley.RiverWorld(k); if (f.Share(c.x, c.y) <= 0f || (inWater + inBank) > 400) continue; One(c); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f, r = 3f + 3f * (i % 4); One(c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r); } }
+                        var run = new List<Vector2>(); for (int k = 0; k < g.Valley.RiverPoints; k++) { var c = g.Valley.RiverWorld(k); if (f.Share(c.x, c.y) > 0f && g.Valley.RiverWetAt(k)) run.Add(c); }
+                        for (int k = 0; k < run.Count; k += Mathf.Max(1, run.Count / 60)) { var c = run[k]; One(c); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f, r = 3f + 3f * (i % 4); One(c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r); } }
+                        var far = new float[ask.Count]; System.Threading.Tasks.Parallel.For(0, ask.Count, k => far[k] = f.Share(ask[k].x, ask[k].y) <= 0f ? 99f : River(ask[k])); for (int k = 0; k < ask.Count; k++) Judge(ask[k], far[k]);
                         rockWater += inWater; rockBank += inBank; Check(outN > 50 && outBad == 0 && inFar > 50 && wrong == 0, w + $"big rocks: allowed at all {outN - outBad} of {outN} points outside the forest; inside it {inWater} in the river, {inBank} on its bank, {inFar} away from it, {wrong} answered wrong ({edge} too near the {bank:0.#} m line to judge){first}");
                     }
                     var sc = TerrainTrees.TreesNear(g, at.x, at.y, 500f); Check(sc.All(q => f.Share(q.Pos.x, q.Pos.y) <= 0f), w + $"none of the land's scattered trees stands in it ({sc0} within 500 m before, {sc.Count} now)"); Object.DestroyImmediate(t);
