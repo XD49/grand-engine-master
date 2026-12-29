@@ -59,12 +59,18 @@ namespace GE.Survival.Fire
             }
         }
         public bool Fixed; // LEAN-TO 1 (Coder 4): held in a structure by rule (frozen where it was put; the rest rule never moves it)
+        public float Side = -1f; // LOG-SIDE-1 (Lead grant 12-27): the side it lies on: the angle about its length that points down, 0 .. 360; -1 not known (WoodBodies writes it; saved)
         public bool Alone; // WORLD-CW-11 (Lead grant 12-22): carried one at a time, in empty arms, whatever it weighs (the crash's wreck wood; ArmfulSettings.CostOf)
         internal bool WasHeld; // DRY-1: picking it up shakes the snow off once
         // CARRY-1 (Lead 12-13): dragged by the player (Held stays false: it lies on the ground); its heat warms the body as hands only
         [System.NonSerialized] public bool Carried;
         public float SnowKg { get { float k = 0f; foreach (var s in S) k += s.SnowKg; return k; } }
         internal Vector3 QAt = new Vector3(1e9f, 0f, 0f); // where its heat was last worked out (pieces far from flame redo it every few steps)
+        // LAG-MEND-A: cold wood with no heat in reach sleeps (coldWoodSleeps): the fire's step leaves it alone. Set and cleared by WoodFire only
+        internal bool Asleep; internal int Calm, SeenStep; internal Vector3 SleepA, SleepB; internal double FellSeen, TimeSeen;
+        [System.NonSerialized] public int SnowTurns; [System.NonSerialized] public int DrawnTurn = -1; // its snow was looked at again; the turn it was last drawn at
+        // asleep, and nothing has moved it or taken it up since: what is kept up for it (its body, its drawing) may stay as it is
+        public bool Resting => Asleep && !Held && !Carried && A.Equals(SleepA) && B.Equals(SleepB);
         public float R => Cm / 200f;
         public float Kg { get { float k = 0f; foreach (var s in S) k += s.Kg; return k; } }
         public bool AnyBurning { get { foreach (var s in S) if (s.S == SegState.Burning) return true; return false; } }
@@ -164,6 +170,7 @@ namespace GE.Survival.Fire
         [Tooltip("A fire's throw power P = kW x (1 + wind at it / this), m/s")] public float throwWindMs = 5f;
         [Tooltip("LAG-1 B: work out the wind only at wood that uses it (hot or warm, or something hot in its reach). Off: at every piece, as before")] public bool windNearHeat = true;
         [Tooltip("LAG-1 C: ask a set, not the list, whether a piece is still there (the hands, the dead trees, the drawn wood, the snow on it). Off: the list, as before")] public bool quickLookup = true;
+        [Tooltip("LAG-1 A: cold wood with no heat in reach sleeps: no fire step, no physics upkeep, no hands upkeep until heat, a hand, a hit, its support or the snow wakes it. Off: every piece, every step, as before")] public bool coldWoodSleeps = true;
         [Tooltip("Below this P a fire only dries and warms what its flames do not touch; at and above it, it throws heat and embers (calm 200 kW, 10 m/s 67 kW, 15 m/s 50 kW)")] public float throwP = 200f;
         [Tooltip("Thrown embers land downwind: within this many degrees of the wind's way (the forest's own cone)")] public float throwConeDeg = 30f;
         [Tooltip("... and on every side (upwind too, and all round in calm air) only this close, gap m")] public float throwSideM = 1f;
@@ -245,6 +252,12 @@ namespace GE.Survival.Fire
         // DRY-1: roofs (the placeholder board): wood inside one of these boxes, below its top, is under a roof
         public readonly List<Bounds> Roofs = new List<Bounds>();
         public bool RoofedAt(Vector3 at) { foreach (var b in Roofs) if (at.x >= b.min.x && at.x <= b.max.x && at.z >= b.min.z && at.z <= b.max.z && at.y <= b.max.y) return true; return false; }
+        // ROOF-1 (director 12-26): something solid straight over this point (null: nothing is asked). Wood that burns, glows or lies in a fire
+        // takes no falling snow there. Only the falling snow: it is no DRY-1 roof (no slow drying), and wind, cold and the snow it lies in stay
+        public System.Func<Vector3, bool> Overhead;
+        public bool NoFallOn(WoodPiece p, in WoodSeg g) => g.Roofed || !p.Held && (g.S != SegState.Cold || g.CanCatch || g.Q > 0f ? Overhead != null && Overhead(g.At) : OverheadStored != null && OverheadStored(g.At));
+        /// <summary>The same question for wood lying cold away from a fire (stored wood; director 12-26: "that is how roof work everywhere"). Null: it gathers snow as before.</summary>
+        public System.Func<Vector3, bool> OverheadStored;
         // DRY-1: the radiant heat the fires give a cold piece no flame touches, kW (only where it is over dryMinKwM2; never lights it)
         public float AwayKw(Vector3 at, bool held, float side)
         {
@@ -304,7 +317,7 @@ namespace GE.Survival.Fire
             if (match && p.Cm > Set.tinderCm) return LightResult.TooThick;
             int bi = 0; float bd = 1e9f; for (int i = 0; i < p.S.Length; i++) { float d = (p.S[i].At - near).sqrMagnitude; if (p.S[i].S != SegState.Ash && d < bd) { bd = d; bi = i; } }
             var s = p.S[bi]; if (s.Wet >= Set.smotherWet * 0.5f) return LightResult.TooWet;
-            s.S = SegState.Burning; s.Heat = 1f; s.Charred = true; p.S[bi] = s; return LightResult.Lit;
+            s.S = SegState.Burning; s.Heat = 1f; s.Charred = true; p.S[bi] = s; Rouse(p); return LightResult.Lit;
         }
 
         readonly List<(WoodPiece p, int i)> live = new List<(WoodPiece, int)>(); int stepN;
@@ -318,7 +331,8 @@ namespace GE.Survival.Fire
             // LAG-1 B: cold wood with no heat in it and nothing hot in reach never uses its wind: with windNearHeat on it is not asked for
             // (< 0 = not asked); pass 2 asks for it the moment it finds something hot in reach
             WindAsked = 0; bool nearHeat = s.windNearHeat && !OldPass && Snow != null;
-            for (int k = 0; k < Pieces.Count; k++) pw[k] = nearHeat && !Pieces[k].Held && !UsesWind(Pieces[k]) ? -1f : WindAt(Pieces[k], windMs);
+            SleepScan();
+            for (int k = 0; k < Pieces.Count; k++) pw[k] = Pieces[k].Asleep || nearHeat && !Pieces[k].Held && !UsesWind(Pieces[k]) ? -1f : WindAt(Pieces[k], windMs);
             Shelter = 0f; if (Snow != null) { WoodGroup big = null; foreach (var gr in Groups) if (!gr.Held && (big == null || gr.Kw > big.Kw)) big = gr; if (big != null) Shelter = Mathf.Clamp01(Snow.ShelterAt(new Vector2(big.At.x, big.At.z))); }
             int pk;
             // 1: what each gives off (the segments are laid from the piece's ends every step: whatever moves a piece only sets A and B).
@@ -326,7 +340,7 @@ namespace GE.Survival.Fire
             live.Clear(); double t0 = 0; pk = -1;
             foreach (var p in Pieces)
             {
-                float windF = Mathf.Clamp01(pw[++pk] / 8f);
+                float windF = Mathf.Clamp01(pw[++pk] / 8f); if (p.Asleep) continue;
                 p.Layout();
                 float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm);
                 for (int i = 0; i < p.S.Length; i++)
@@ -352,8 +366,11 @@ namespace GE.Survival.Fire
             // of reachM + 0.5 m; a piece takes only the live segments in the cells round it, in the old order, so the sums are the same
             float reachQ = s.reachM + 0.5f; if (!OldPass) GridBuild(reachQ);
             else { allIdx.Clear(); for (int k = 0; k < live.Count; k++) allIdx.Add(k); }
+            if (sleepOn) WarmWake(reachQ, nearHeat, windMs);
+            hadLive = live.Count > 0;
             foreach (var p in Pieces)
             {
+                if (p.Asleep) { pk++; continue; }
                 float wMs = pw[++pk], windF = Mathf.Clamp01(wMs / 8f);
                 if (p.Stone) continue; // HAUL-WEIGHT-1: stone takes no heat
                 if (live.Count == 0) { for (int i = 0; i < p.S.Length; i++) { var z = p.S[i]; z.Q = z.QOther = 0f; z.HotTouch = 0; /* CW-20: nothing glows anywhere, so nothing touches it (it kept the last touch and warmed from nothing) */ p.S[i] = z; } p.QAt = new Vector3(1e9f, 0f, 0f); if (Traces.Count > 0 && Traces.Contains(p)) traceWhy[p] = "no live segs: Q zeroed"; continue; }
@@ -378,8 +395,11 @@ namespace GE.Survival.Fire
             // 3: each segment moves on (falling snow wets cold wood; on hot wood it costs heat)
             // (C, Lead 12-12: the snow landing on the wood counts on the burn clock, burnSpeed; the grid's own snowfall is untouched)
             float snowM2 = Mathf.Max(0f, fallCmH) / 3600f * s.snowWet * (Snow != null ? s.burnSpeed : 1f); pk = -1;
+            fellSum += snowM2 * dt; timeSum += dt;
             foreach (var p in Pieces)
             {
+                p.SeenStep = stepN;
+                if (p.Asleep) { pk++; if ((stepN + p.Id) % SnowTurn == 0) GiveSnow(p, true); continue; }
                 bool noCatch = HeldNeverCatch && (p.Held || p.Carried);
                 float wMs = pw[++pk]; if (wMs < 0f) wMs = windMs; // not asked: every part of it is cold with no heat reaching it, nothing below uses it
                 float coolW = s.coolKw * (1f + s.windCool * Mathf.Min(wMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * wMs;
@@ -395,7 +415,7 @@ namespace GE.Survival.Fire
                     if (shake) g.SnowKg *= 1f - s.shakeShare;
                     g.Roofed = !p.Held && Roofs.Count > 0 && RoofedAt(g.At);
                     // the snow it lies in: what falls lands on the snow over it, not on it; the snow against it draws its heat
-                    float open = 1f - g.Cover, snowKgS = g.Roofed ? 0f : snowKgS0 * open, snowKw = snowKgS * s.snowKjPerKg, coverKw = s.coverKwM2 * side * g.Cover;
+                    float open = 1f - g.Cover, snowKgS = snowKgS0 <= 0f || NoFallOn(p, g) ? 0f : snowKgS0 * open, snowKw = snowKgS * s.snowKjPerKg, coverKw = s.coverKwM2 * side * g.Cover;
                     bool smothered = g.Buried || g.Cover >= s.coverOutShare;
                     if (g.Buried) g.Q = g.QOther = 0f; else { g.Q *= open; g.QOther *= open; }
                     // SNOW-SMOTHER (director 12-13): buried hot wood is quenched over quenchS x its buried share: no flame, the glow dims with it;
@@ -458,9 +478,10 @@ namespace GE.Survival.Fire
                     }
                     p.S[i] = g;
                 }
+                if (sleepOn) TrySleep(p);
             }
             if (Traces.Count > 0) TraceEnd(stepN, live.Count);
-            for (int k = Pieces.Count - 1; k >= 0; k--) if (Pieces[k].AllAsh && !Pieces[k].Held) Pieces.RemoveAt(k);
+            for (int k = Pieces.Count - 1; k >= 0; k--) if (!Pieces[k].Asleep && Pieces[k].AllAsh && !Pieces[k].Held) Pieces.RemoveAt(k);
             PartMs[2] = sw.Elapsed.TotalMilliseconds - t0; t0 += PartMs[2];
             MakeGroups(); HotSegs = hot.Count;
             StepMs = sw.Elapsed.TotalMilliseconds; PartMs[3] = StepMs - t0; StepGcs = GC.CollectionCount(0) - gc0;
@@ -547,9 +568,96 @@ namespace GE.Survival.Fire
             if ((long)(x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > cells.Count) { foreach (var l in cells.Values) into.AddRange(l); return; } // a box bigger than the fire: all of it
             for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) if (cells.TryGetValue(CellKey(x, y, z), out var l)) into.AddRange(l);
         }
+        // LAG-MEND-A: whether the list holds the same pieces in the same order as when it was last asked (many places change it)
+        public sealed class ListWatch
+        {
+            readonly List<WoodPiece> was = new List<WoodPiece>();
+            public bool Same(List<WoodPiece> l)
+            {
+                bool same = was.Count == l.Count; for (int k = 0; same && k < l.Count; k++) same = ReferenceEquals(was[k], l[k]);
+                if (!same) { was.Clear(); was.AddRange(l); } return same;
+            }
+            public void Forget() => was.Clear();
+        }
         // PERF-1: a piece was moved by something outside the model (the rig's physics rest, a throw): it works out its heat on the next
         // step even when far from any flame (the far-piece skip waits for a move it would otherwise only see by its middle)
-        public void Moved(WoodPiece p) { if (p != null) p.QAt = new Vector3(1e9f, 0f, 0f); }
+        public void Moved(WoodPiece p) { if (p != null) { Rouse(p); p.QAt = new Vector3(1e9f, 0f, 0f); } }
+
+        // ---------------- LAG-MEND-A: cold wood with no heat in reach sleeps ----------------
+        // A piece sleeps once it has been calm for CalmSteps steps: lying, stone cold, nothing hot anywhere it could feel. Asleep it takes
+        // no part in the step but its share of the falling snow, every SnowTurn steps (never all the pieces at once). It wakes in the
+        // same step in which a live segment or a fire's drying heat comes in reach, when it was moved or taken up, or when anything lit
+        // or warmed it from outside; from then on it is worked out as if it had never slept.
+        const int CalmSteps = 8, SnowTurn = 16; const float WarmCell = 2f;
+        bool sleepOn, hadLive; double fellSum, timeSum; readonly HashSet<long> warm = new HashSet<long>();
+        [NonSerialized] public int Sleepers;                 // asleep after the last wake test
+        public bool SleepOn => sleepOn;
+        void WarmMark(Vector3 at, float r)
+        {
+            int x0 = Mathf.FloorToInt((at.x - r) / WarmCell), x1 = Mathf.FloorToInt((at.x + r) / WarmCell), z0 = Mathf.FloorToInt((at.z - r) / WarmCell), z1 = Mathf.FloorToInt((at.z + r) / WarmCell);
+            for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) warm.Add(CellKey(x, 0, z));
+        }
+        bool WarmAt(WoodPiece p)
+        {
+            if (warm.Count == 0) return false; float r = p.R;
+            int x0 = Mathf.FloorToInt((Mathf.Min(p.A.x, p.B.x) - r) / WarmCell), x1 = Mathf.FloorToInt((Mathf.Max(p.A.x, p.B.x) + r) / WarmCell), z0 = Mathf.FloorToInt((Mathf.Min(p.A.z, p.B.z) - r) / WarmCell), z1 = Mathf.FloorToInt((Mathf.Max(p.A.z, p.B.z) + r) / WarmCell);
+            for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) if (warm.Contains(CellKey(x, 0, z))) return true;
+            return false;
+        }
+        static bool SegCalm(in WoodSeg g) => g.S == SegState.Ash || g.S == SegState.Cold && g.Heat <= 0f && g.Q == 0f && g.QOther == 0f && g.HotTouch == 0 && !g.CanCatch && g.Kw == 0f && g.DryKgS == 0f && g.Quench == 0f && g.MeltKg == 0f;
+        // before the step: what changed from outside wakes (moved, taken up, lit, warmed); a piece that left the list and came back starts anew
+        void SleepScan()
+        {
+            sleepOn = Set.coldWoodSleeps && !OldPass && !NoFastPath && Traces.Count == 0;
+            foreach (var p in Pieces)
+            {
+                if (p.SeenStep != stepN - 1) { p.Asleep = false; p.Calm = 0; }
+                if (!p.Asleep) continue;
+                bool wake = !sleepOn || !p.Resting; bool ash = true; // ash: something outside burned it away (a fire worked out while he was gone): it goes, and what lay on it falls
+                for (int i = 0; !wake && i < p.S.Length; i++) { ref var g = ref p.S[i]; ash &= g.S == SegState.Ash; wake = g.S == SegState.Burning || g.S == SegState.Ember || g.Heat > 0f; }
+                if (wake || ash) Rouse(p);
+            }
+        }
+        // what gives off heat now, and how far: the cells the heat pass asks (up to two of its cells away), and each fire's drying reach
+        void WarmWake(float reachQ, bool nearHeat, float windMs)
+        {
+            warm.Clear(); Sleepers = 0;
+            foreach (var (lp, li) in live) if (!lp.Held) WarmMark(lp.S[li].At, 2f * reachQ + 0.01f);
+            foreach (var g in Groups) if (!g.Held && g.Kw > 0f) WarmMark(g.At, Mathf.Max(DryReachM(Set, g.Kw), g.Radius + 0.2f) + 0.01f);
+            for (int k = 0; k < Pieces.Count; k++) { var p = Pieces[k]; if (!p.Asleep) continue; if (WarmAt(p)) { Rouse(p); pw[k] = nearHeat ? -1f : WindAt(p, windMs); } else Sleepers++; }
+        }
+        void Rouse(WoodPiece p)
+        {
+            p.Calm = 0; if (!p.Asleep) return; GiveSnow(p, false); p.Asleep = false;
+            p.QAt = hadLive ? (p.SleepA + p.SleepB) * 0.5f : new Vector3(1e9f, 0f, 0f); // as the far-piece skip would have left it
+        }
+        void TrySleep(WoodPiece p)
+        {
+            bool calm = !p.Held && !p.Carried && !WarmAt(p) && !p.AllAsh; for (int i = 0; calm && i < p.S.Length; i++) calm = SegCalm(p.S[i]);
+            if (!calm) { p.Calm = 0; return; }
+            if (++p.Calm < CalmSteps) return;
+            p.Asleep = true; p.SleepA = p.A; p.SleepB = p.B; p.FellSeen = fellSum; p.TimeSeen = timeSum;
+        }
+        // the snow (and the drying under a roof) owed since its last turn, as the step's fast path gives it; look: see how the snow stands
+        // round it now, and count what fell by the middle of then and now
+        void GiveSnow(WoodPiece p, bool look)
+        {
+            var s = Set; float fell = (float)(fellSum - p.FellSeen), t = (float)(timeSum - p.TimeSeen), side = p.Cm / 100f * p.Len / p.S.Length; p.FellSeen = fellSum; p.TimeSeen = timeSum; p.SnowTurns++;
+            for (int i = 0; i < p.S.Length; i++)
+            {
+                var g = p.S[i]; if (g.S == SegState.Ash) continue; float was = g.Cover;
+                if (look)
+                {
+                    g.Roofed = Roofs.Count > 0 && RoofedAt(g.At);
+                    if (Snow != null) { float rs = SegR(p, i), c = Snow.SurfaceAt(new Vector2(g.At.x, g.At.z)) - g.At.y; g.Cover = Mathf.Clamp01(c / Mathf.Max(rs, s.coverMinM)); g.Buried = c >= rs + s.buryOverM; }
+                }
+                float snow = NoFallOn(p, g) ? 0f : fell * side * (1f - 0.5f * (was + g.Cover)); // TRUNK-MERGE-1: sleeping wood asks ROOF-1's roof too (null hooks: g.Roofed, as before)
+                if (g.Roofed && g.Wet > s.roofDryTo) g.Water = Mathf.Max(s.roofDryTo * g.Kg, g.Water - s.roofDryPerS * g.Kg * t);
+                if (g.Charred && g.Cover > 0.5f) g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + snow, s.soakMaxWet * g.Kg));
+                else g.SnowKg = Mathf.Min(g.SnowKg + snow, s.snowCapKgM2 * side);
+                p.S[i] = g;
+            }
+        }
 
         // PERF S2: pieces near a stick on the ground plane, for the rig's rest pass (Settle asked every piece about every other piece:
         // 152 ms a call at 500 trunks). BuildNear files each piece in the 2 m cells its xz box touches; PiecesNear gives each piece
@@ -597,6 +705,7 @@ namespace GE.Survival.Fire
             Pits.Step(this, dt, write);
             foreach (var p in Pieces)
             {
+                if (p.Asleep) continue;
                 if (p.Held) { for (int i = 0; i < p.S.Length; i++) { var h = p.S[i]; h.Cover = 0f; h.Buried = false; p.S[i] = h; } continue; }
                 float r = Mathf.Max(s.meltRadiusM, p.R + 0.1f), area = Mathf.PI * r * r;
                 for (int i = 0; i < p.S.Length; i++)
@@ -655,7 +764,7 @@ namespace GE.Survival.Fire
         void MakeGroups()
         {
             Groups.Clear(); hot.Clear(); parent.Clear();
-            foreach (var p in Pieces) { for (int i = 0; i < p.S.Length; i++) if (p.S[i].Kw > 0f && p.S[i].S != SegState.Ash) { hot.Add((p, i)); parent.Add(parent.Count); } }
+            foreach (var p in Pieces) { if (p.Asleep) continue; for (int i = 0; i < p.S.Length; i++) if (p.S[i].Kw > 0f && p.S[i].S != SegState.Ash) { hot.Add((p, i)); parent.Add(parent.Count); } }
             if (OldPass)
             {
                 for (int a = 0; a < hot.Count; a++)
@@ -706,10 +815,12 @@ namespace GE.Survival.Fire
             // wood and water near each fire (for the view: steam, how much is in it)
             foreach (var g in Groups)
             {
-                foreach (var p in Pieces) { if (p.Held != g.Held) continue; foreach (var s in p.S) { var d = s.At - g.At; if (new Vector2(d.x, d.z).magnitude > g.Radius + 0.2f) continue; g.WoodKg += s.Kg; g.WaterKg += s.Water; g.DryKgS += s.DryKgS; } }
+                foreach (var p in Pieces) { if (p.Held != g.Held || p.Asleep && AsideOf(p, g)) continue; foreach (var s in p.S) { var d = s.At - g.At; if (new Vector2(d.x, d.z).magnitude > g.Radius + 0.2f) continue; g.WoodKg += s.Kg; g.WaterKg += s.Water; g.DryKgS += s.DryKgS; } }
                 g.FlameM = FlameHeight(g.Kw - g.EmberKw);
             }
         }
+
+        static bool AsideOf(WoodPiece p, WoodGroup g) { float r = g.Radius + 0.25f + p.Len * 0.5f, x = (p.A.x + p.B.x) * 0.5f - g.At.x, z = (p.A.z + p.B.z) * 0.5f - g.At.z; return x * x + z * z > r * r; } // LAG-MEND-A: none of it can be inside
 
         // FOREST step 6: a fire's throw power (the director's Forest Burning Threshold: fire size and wind together)
         public float ThrowPower(float kw, float windMs) => kw * (1f + Mathf.Max(0f, windMs) / Set.throwWindMs);

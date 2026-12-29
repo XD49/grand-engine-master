@@ -1,0 +1,9 @@
+# md5 of the results: three runs before; three at 3276372da; one at 6f203e16b and one at 085874d85 (same rule, one more printed number, taken out)
+7eed33b8831d05379ae6168da9a3f870 *before1/facts.txt
+7eed33b8831d05379ae6168da9a3f870 *before2/facts.txt
+7eed33b8831d05379ae6168da9a3f870 *before3/facts.txt
+0019cb78570444a7c97bd4599e74f90e n2_1
+0019cb78570444a7c97bd4599e74f90e n2_2
+0019cb78570444a7c97bd4599e74f90e n2_3
+4b247fa4976ba5f2155888ae18feacf9 n3_1
+4b247fa4976ba5f2155888ae18feacf9 n4_1

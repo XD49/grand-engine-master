@@ -1,0 +1,160 @@
+=== HULL-CAM-1 (g_hop), seed 2, 20:01: his own camera at his hull place; the slot rule on: True, the room rule on: True; the camera of this branch; the camera's numbers: back 1.85, up 1.8, right 0.4, start view 12 deg down ===
+  his hull place (39.4, -7.2, -104.3), the hull fire 1.3 m away: the room at chest height, degrees from facing the fire: 0: 2.7 m HULL_Nose_BulkTop; 45: 2.1 m HULL_Nose_BulkR; 90: 0.5 m HULL_Nose; 135: 0.4 m HULL_Nose; 180: 0.8 m HULL_Nose; 225: 5.6 m Chunk 9,8 ground; 270: open; 315: 3.9 m HULL_Nose; over his head: 2.6 m over his feet, HULL_Nose
+  the look-through mend for this run: on (after)
+  FORCED (-cwCamRifle): he was set down at the lying rifle and the game's own TakeRifle was called: he has the rifle; rifle in his hands: True
+    why, turn 0 deg, standing 2.5 s, before the hop: the camera -1.07 m ahead, -0.60 m right, 1.77 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.16 m (wanted 1.20, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: HULL_Nose; the roof over him: 2.72 m over his feet (HULL_Nose); walls at his chest in the view's frame: behind 0.83 m HULL_Nose; right 0.57 m HULL_Nose; left open; ahead 2.78 m HULL_Nose_BulkTop; what covers the picture nearer than he is: nothing his head in the picture at (0.80, 0.53); of 16 body points out of the frame: below 1, left 0, right 0, top 0, behind the camera 0
+    still hop_turn0_at_0.6s: the camera 1.28 m from his head, 0.27 m over it; his head in the picture at (0.79, 0.60); over the camera: HULL_Nose at 0.54 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets HULL_Nose_BulkL at 4.25 m
+      left (0.25, 0.5) meets HULL_Nose at 4.32 m
+      right (0.75, 0.5) meets body keep-out at 0.89 m
+      top (0.5, 0.8) meets HULL_Nose_BulkTop at 4.62 m
+      low (0.5, 0.2) meets HULL_Nose at 4.27 m
+    still hop_turn0_at_1.2s: the camera 1.29 m from his head, 0.28 m over it; his head in the picture at (0.78, 0.60); over the camera: HULL_Nose at 0.89 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets HULL_Nose_BulkL at 4.26 m
+      left (0.25, 0.5) meets HULL_Nose at 4.32 m
+      right (0.75, 0.5) meets body keep-out at 0.90 m
+      top (0.5, 0.8) meets HULL_Nose_BulkTop at 4.63 m
+      low (0.5, 0.2) meets HULL_Nose at 4.27 m
+  hop at his hull place, turn   0 deg (40 frames): he rose 0.19 m; something looked through for 0.00 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s, of that with him not seen or the picture covered 0.00 s; in all frames of the turn: the share of the picture nearer than 0.3 m at the most 0.00, over a quarter for 0.00 s; the share nearer than 1 m at the most 0.00; his body fills at the least 0.153 of the picture
+    picture, turn   0 deg: (a) covered by something nearer than he is: at the most 0.20 of the picture (without the floor 0.20); over a quarter for 0.00 s unbroken (without the floor 0.00 s); (b) of 16 points of his body at the least 0.81 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 0.81, under half for 0.00 s unbroken; at the Lead's starting limits: ok
+    why, turn 45 deg, standing 2.5 s, before the hop: the camera -1.62 m ahead, -0.59 m right, 1.99 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.75 m (wanted 1.85, whole 1.85), side 0.59, rise 0.00, slot 0.00, room 1.00; last thing that cut it: HULL_Nose; the roof over him: 2.72 m over his feet (HULL_Nose); walls at his chest in the view's frame: behind open; right 0.48 m HULL_Nose; left 3.85 m HULL_Nose; ahead 2.12 m HULL_Nose_BulkR; what covers the picture nearer than he is: HULL_Nose 0.10; his head in the picture at (0.70, 0.52); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    still hop_turn45_camera_out_first_frame: the camera 1.77 m from his head, 0.38 m over it; his head in the picture at (0.69, 0.61); over the camera: nothing within 8 m; felt for with a 0.2 m ball: HULL_Nose at 1.64 m
+      the middle meets HULL_Nose_BulkR at 3.73 m
+      left (0.25, 0.5) meets HULL_Nose at 7.62 m
+      right (0.75, 0.5) meets body keep-out at 1.42 m
+      top (0.5, 0.8) meets HULL_Nose_BulkR at 3.91 m
+      low (0.5, 0.2) meets HULL_Nose at 3.89 m
+    still hop_turn45_camera_out_after_0.3s: the camera 1.85 m from his head, 0.57 m over it; his head in the picture at (0.68, 0.54); over the camera: nothing within 8 m; felt for with a 0.2 m ball: HULL_Nose at 1.54 m
+      the middle meets HULL_Nose_BulkR at 3.81 m
+      left (0.25, 0.5) meets HULL_Nose_BulkTop at 4.06 m
+      right (0.75, 0.5) meets body keep-out at 1.55 m
+      top (0.5, 0.8) meets HULL_Nose_BulkR at 3.99 m
+      low (0.5, 0.2) meets branch at 3.93 m
+    still hop_turn45_at_0.6s: the camera 1.88 m from his head, 0.58 m over it; his head in the picture at (0.68, 0.54); over the camera: nothing within 8 m; felt for with a 0.2 m ball: HULL_Nose at 1.54 m
+      the middle meets HULL_Nose_BulkR at 3.83 m
+      left (0.25, 0.5) meets HULL_Nose_BulkTop at 4.08 m
+      right (0.75, 0.5) meets body keep-out at 1.58 m
+      top (0.5, 0.8) meets HULL_Nose_BulkR at 4.01 m
+      low (0.5, 0.2) meets branch at 3.95 m
+    still hop_turn45_at_1.2s: the camera 1.90 m from his head, 0.59 m over it; his head in the picture at (0.68, 0.54); over the camera: nothing within 8 m; felt for with a 0.2 m ball: HULL_Nose at 1.55 m
+      the middle meets HULL_Nose_BulkR at 3.85 m
+      left (0.25, 0.5) meets HULL_Nose_BulkTop at 4.10 m
+      right (0.75, 0.5) meets body keep-out at 1.60 m
+      top (0.5, 0.8) meets HULL_Nose_BulkR at 4.04 m
+      low (0.5, 0.2) meets branch at 3.87 m
+  hop at his hull place, turn  45 deg (218 frames): he rose 0.26 m; something looked through for 0.00 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 2.51 s, of that with him not seen or the picture covered 0.00 s; in all frames of the turn: the share of the picture nearer than 0.3 m at the most 0.00, over a quarter for 0.00 s; the share nearer than 1 m at the most 0.00; his body fills at the least 0.056 of the picture
+    picture, turn  45 deg: (a) covered by something nearer than he is: at the most 0.22 of the picture (without the floor 0.22); over a quarter for 0.00 s unbroken (without the floor 0.00 s); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00, under half for 0.00 s unbroken; at the Lead's starting limits: ok
+    why, turn 90 deg, standing 2.5 s, before the hop: the camera -1.71 m ahead, 0.40 m right, 2.03 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.85 m (wanted 1.85, whole 1.85), side 0.40, rise 0.00, slot 0.00, room 1.00; last thing that cut it: HULL_Nose; the roof over him: 2.72 m over his feet (HULL_Nose); walls at his chest in the view's frame: behind open; right 0.83 m HULL_Nose; left 2.78 m HULL_Nose_BulkTop; ahead 0.57 m HULL_Nose; what covers the picture nearer than he is: HULL_Nose 0.19; his head in the picture at (0.39, 0.56); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    still hop_turn90_at_0.6s: the camera 1.87 m from his head, 0.64 m over it; his head in the picture at (0.38, 0.52); over the camera: HULL_Nose at 1.83 m; felt for with a 0.2 m ball: HULL_Nose at 1.60 m
+      the middle meets HULL_Nose at 2.19 m
+      left (0.25, 0.5) meets HULL_Nose_BulkR at 3.90 m
+      right (0.75, 0.5) meets HULL_Nose at 1.70 m
+      top (0.5, 0.8) meets HULL_Nose at 1.69 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.89 m
+    still hop_turn90_over_a_limit_for_0.5s: the camera 1.87 m from his head, 0.64 m over it; his head in the picture at (0.38, 0.52); over the camera: HULL_Nose at 1.83 m; felt for with a 0.2 m ball: HULL_Nose at 1.60 m
+      the middle meets HULL_Nose at 2.19 m
+      left (0.25, 0.5) meets HULL_Nose_BulkR at 3.90 m
+      right (0.75, 0.5) meets HULL_Nose at 1.70 m
+      top (0.5, 0.8) meets HULL_Nose at 1.69 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.89 m
+    still hop_turn90_at_1.2s: the camera 1.87 m from his head, 0.64 m over it; his head in the picture at (0.38, 0.52); over the camera: HULL_Nose at 1.83 m; felt for with a 0.2 m ball: HULL_Nose at 1.60 m
+      the middle meets HULL_Nose at 2.19 m
+      left (0.25, 0.5) meets HULL_Nose_BulkR at 3.90 m
+      right (0.75, 0.5) meets HULL_Nose at 1.70 m
+      top (0.5, 0.8) meets HULL_Nose at 1.68 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.89 m
+  hop at his hull place, turn  90 deg (223 frames): he rose 0.33 m; something looked through for 0.00 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s, of that with him not seen or the picture covered 0.00 s; in all frames of the turn: the share of the picture nearer than 0.3 m at the most 0.00, over a quarter for 0.00 s; the share nearer than 1 m at the most 0.00; his body fills at the least 0.063 of the picture
+    picture, turn  90 deg: (a) covered by something nearer than he is: at the most 0.28 of the picture (without the floor 0.28); over a quarter for 2.21 s unbroken (without the floor 2.21 s); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00, under half for 0.00 s unbroken; at the Lead's starting limits: RED (a)
+    why, turn 135 deg, standing 2.5 s, before the hop: the camera -1.71 m ahead, 0.60 m right, 2.03 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.85 m (wanted 1.85, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: HULL_Nose; the roof over him: 2.72 m over his feet (HULL_Nose); walls at his chest in the view's frame: behind 3.85 m HULL_Nose; right open; left 2.12 m HULL_Nose_BulkR; ahead 0.48 m HULL_Nose; what covers the picture nearer than he is: nothing his head in the picture at (0.33, 0.56); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    still hop_turn135_at_0.6s: the camera 1.87 m from his head, 0.46 m over it; his head in the picture at (0.32, 0.59); over the camera: HULL_Nose at 1.52 m; felt for with a 0.2 m ball: HULL_Nose at 1.29 m
+      the middle meets HULL_Nose at 2.53 m
+      left (0.25, 0.5) meets body keep-out at 1.53 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 3.37 m
+      top (0.5, 0.8) meets HULL_Nose at 2.01 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.68 m
+    still hop_turn135_at_1.2s: the camera 1.87 m from his head, 0.46 m over it; his head in the picture at (0.32, 0.59); over the camera: HULL_Nose at 1.52 m; felt for with a 0.2 m ball: HULL_Nose at 1.29 m
+      the middle meets HULL_Nose at 2.53 m
+      left (0.25, 0.5) meets body keep-out at 1.53 m
+      right (0.75, 0.5) meets Chunk 9,8 ground at 3.37 m
+      top (0.5, 0.8) meets HULL_Nose at 2.01 m
+      low (0.5, 0.2) meets Chunk 9,8 ground at 2.68 m
+  hop at his hull place, turn 135 deg (266 frames): he rose 0.14 m; something looked through for 0.00 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s, of that with him not seen or the picture covered 0.00 s; in all frames of the turn: the share of the picture nearer than 0.3 m at the most 0.00, over a quarter for 0.00 s; the share nearer than 1 m at the most 0.00; his body fills at the least 0.069 of the picture
+    picture, turn 135 deg: (a) covered by something nearer than he is: at the most 0.08 of the picture (without the floor 0.08); over a quarter for 0.00 s unbroken (without the floor 0.00 s); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00, under half for 0.00 s unbroken; at the Lead's starting limits: ok
+    why, turn 180 deg, standing 2.5 s, before the hop: the camera -1.71 m ahead, 0.60 m right, 2.03 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.84 m (wanted 1.85, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: HULL_Nose; the roof over him: 2.72 m over his feet (HULL_Nose); walls at his chest in the view's frame: behind 2.78 m HULL_Nose_BulkTop; right open; left 0.57 m HULL_Nose; ahead 0.83 m HULL_Nose; what covers the picture nearer than he is: HULL_Nose 0.08; his head in the picture at (0.34, 0.51); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    still hop_turn180_at_0.6s: the camera 1.87 m from his head, 0.45 m over it; his head in the picture at (0.32, 0.59); over the camera: HULL_Nose at 1.17 m; felt for with a 0.2 m ball: HULL_Nose at 0.95 m
+      the middle meets Chunk 9,8 ground at 3.69 m
+      left (0.25, 0.5) meets body keep-out at 1.53 m
+      right (0.75, 0.5) meets COL_BERM_Wedge_Nose_Open at 3.74 m
+      top (0.5, 0.8) meets Chunk 9,8 ground at 6.50 m
+      low (0.5, 0.2) meets COL_BERM_Wedge_Nose_Open at 2.83 m
+    still hop_turn180_at_1.2s: the camera 1.87 m from his head, 0.45 m over it; his head in the picture at (0.32, 0.59); over the camera: HULL_Nose at 1.17 m; felt for with a 0.2 m ball: HULL_Nose at 0.94 m
+      the middle meets Chunk 9,8 ground at 3.70 m
+      left (0.25, 0.5) meets body keep-out at 1.53 m
+      right (0.75, 0.5) meets COL_BERM_Wedge_Nose_Open at 3.75 m
+      top (0.5, 0.8) meets Chunk 9,8 ground at 6.50 m
+      low (0.5, 0.2) meets COL_BERM_Wedge_Nose_Open at 2.83 m
+  hop at his hull place, turn 180 deg (243 frames): he rose 0.13 m; something looked through for 0.00 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s, of that with him not seen or the picture covered 0.00 s; in all frames of the turn: the share of the picture nearer than 0.3 m at the most 0.00, over a quarter for 0.00 s; the share nearer than 1 m at the most 0.00; his body fills at the least 0.069 of the picture
+    picture, turn 180 deg: (a) covered by something nearer than he is: at the most 0.15 of the picture (without the floor 0.15); over a quarter for 0.00 s unbroken (without the floor 0.00 s); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00, under half for 0.00 s unbroken; at the Lead's starting limits: ok
+    why, turn 225 deg, standing 2.5 s, before the hop: the camera -1.70 m ahead, 0.60 m right, 2.03 m over his feet; looks 22 deg down, turned 0 from the asked view; arm 1.83 m (wanted 1.85, whole 1.85), side 0.60, rise 0.00, slot 0.00, room 1.00; last thing that cut it: HULL_Nose; the roof over him: 2.72 m over his feet (HULL_Nose); walls at his chest in the view's frame: behind 2.12 m HULL_Nose_BulkR; right 3.85 m HULL_Nose; left 0.48 m HULL_Nose; ahead open; what covers the picture nearer than he is: HULL_Nose 0.13; HULL_Nose (under 1 m) 0.03; his head in the picture at (0.34, 0.51); of 16 body points out of the frame: below 0, left 0, right 0, top 0, behind the camera 0
+    still hop_turn225_at_0.6s: the camera 1.84 m from his head, 0.43 m over it; his head in the picture at (0.31, 0.60); over the camera: HULL_Nose at 0.71 m; felt for with a 0.2 m ball: HULL_Nose at 0.48 m
+      the middle meets COL_BERM_Wedge_Nose_Open at 3.86 m
+      left (0.25, 0.5) meets body keep-out at 1.50 m
+      right (0.75, 0.5) meets COL_BERM_Wedge_Nose_Open at 4.16 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets COL_BERM_Wedge_Nose_Open at 3.03 m
+    still hop_turn225_at_1.2s: the camera 1.86 m from his head, 0.43 m over it; his head in the picture at (0.32, 0.60); over the camera: HULL_Nose at 0.70 m; felt for with a 0.2 m ball: HULL_Nose at 0.47 m
+      the middle meets COL_BERM_Wedge_Nose_Open at 3.87 m
+      left (0.25, 0.5) meets body keep-out at 1.52 m
+      right (0.75, 0.5) meets COL_BERM_Wedge_Nose_Open at 4.18 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets COL_BERM_Wedge_Nose_Open at 3.05 m
+  hop at his hull place, turn 225 deg (271 frames): he rose 0.12 m; something looked through for 0.00 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s, of that with him not seen or the picture covered 0.00 s; in all frames of the turn: the share of the picture nearer than 0.3 m at the most 0.00, over a quarter for 0.00 s; the share nearer than 1 m at the most 0.03; his body fills at the least 0.069 of the picture
+    picture, turn 225 deg: (a) covered by something nearer than he is: at the most 0.24 of the picture (without the floor 0.24); over a quarter for 0.00 s unbroken (without the floor 0.00 s); (b) of 16 points of his body at the least 1.00 inside the frame, under half for 0.00 s unbroken; inside and not hidden at the least 1.00, under half for 0.00 s unbroken; at the Lead's starting limits: ok
+    why, turn 270 deg, standing 2.5 s, before the hop: the camera -0.15 m ahead, 0.18 m right, 1.95 m over his feet; looks 27 deg down, turned 0 from the asked view; arm 0.74 m (wanted 0.75, whole 1.85), side 0.60, rise 0.00, slot 1.00, room 1.00; last thing that cut it: HULL_Nose; the roof over him: 2.72 m over his feet (HULL_Nose); walls at his chest in the view's frame: behind 0.57 m HULL_Nose; right 2.78 m HULL_Nose_BulkTop; left 0.83 m HULL_Nose; ahead open; what covers the picture nearer than he is: nothing his head in the picture at (0.32, -0.32); of 16 body points out of the frame: below 15, left 0, right 0, top 0, behind the camera 0
+    still hop_turn270_over_a_limit_for_0.5s: the camera 0.43 m from his head, 0.35 m over it; his head in the picture at (0.18, -0.06); over the camera: HULL_Nose at 0.70 m; felt for with a 0.2 m ball: HULL_Nose at 0.07 m
+      the middle meets COL_BERM_Wedge_Nose_Open at 2.91 m
+      left (0.25, 0.5) meets COL_BERM_Wedge_Nose_Open at 2.88 m
+      right (0.75, 0.5) meets HULL_Nose at 3.83 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 0.22 m
+    still hop_turn270_at_0.6s: the camera 0.43 m from his head, 0.35 m over it; his head in the picture at (0.18, -0.06); over the camera: HULL_Nose at 0.70 m; felt for with a 0.2 m ball: HULL_Nose at 0.07 m
+      the middle meets COL_BERM_Wedge_Nose_Open at 2.91 m
+      left (0.25, 0.5) meets COL_BERM_Wedge_Nose_Open at 2.88 m
+      right (0.75, 0.5) meets HULL_Nose at 3.83 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 0.22 m
+    still hop_turn270_at_1.2s: the camera 0.43 m from his head, 0.35 m over it; his head in the picture at (0.18, -0.06); over the camera: HULL_Nose at 0.70 m; felt for with a 0.2 m ball: HULL_Nose at 0.07 m
+      the middle meets COL_BERM_Wedge_Nose_Open at 2.91 m
+      left (0.25, 0.5) meets COL_BERM_Wedge_Nose_Open at 2.88 m
+      right (0.75, 0.5) meets HULL_Nose at 3.83 m
+      top (0.5, 0.8) meets nothing within 80 m
+      low (0.5, 0.2) meets body keep-out at 0.22 m
+  hop at his hull place, turn 270 deg (262 frames): he rose 0.14 m; something looked through for 0.00 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s, of that with him not seen or the picture covered 0.00 s; in all frames of the turn: the share of the picture nearer than 0.3 m at the most 0.00, over a quarter for 0.00 s; the share nearer than 1 m at the most 0.00; his body fills at the least 0.028 of the picture
+    picture, turn 270 deg: (a) covered by something nearer than he is: at the most 0.11 of the picture (without the floor 0.11); over a quarter for 0.00 s unbroken (without the floor 0.00 s); (b) of 16 points of his body at the least 0.06 inside the frame, under half for 2.51 s unbroken; inside and not hidden at the least 0.06, under half for 2.51 s unbroken; at the Lead's starting limits: RED (b)
+    why, turn 315 deg, standing 2.5 s, before the hop: the camera -0.12 m ahead, 0.13 m right, 1.95 m over his feet; looks 27 deg down, turned 0 from the asked view; arm 0.20 m (wanted 0.20, whole 1.85), side 0.60, rise 0.00, slot 1.00, room 1.00; last thing that cut it: HULL_Nose; the roof over him: 2.72 m over his feet (HULL_Nose); walls at his chest in the view's frame: behind 0.48 m HULL_Nose; right 2.12 m HULL_Nose_BulkR; left open; ahead 3.85 m HULL_Nose; what covers the picture nearer than he is: nothing his head in the picture at (0.37, -0.40); of 16 body points out of the frame: below 15, left 0, right 0, top 0, behind the camera 0
+    still hop_turn315_over_a_limit_for_0.5s: the camera 0.39 m from his head, 0.35 m over it; his head in the picture at (0.25, -0.17); over the camera: HULL_Nose at 0.34 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets HULL_Nose at 4.01 m
+      left (0.25, 0.5) meets HULL_Nose at 4.08 m
+      right (0.75, 0.5) meets HULL_Nose_BulkL at 3.53 m
+      top (0.5, 0.8) meets HULL_Nose at 4.04 m
+      low (0.5, 0.2) meets body keep-out at 0.19 m
+    still hop_turn315_at_0.6s: the camera 0.39 m from his head, 0.35 m over it; his head in the picture at (0.25, -0.17); over the camera: HULL_Nose at 0.34 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets HULL_Nose at 4.01 m
+      left (0.25, 0.5) meets HULL_Nose at 4.08 m
+      right (0.75, 0.5) meets HULL_Nose_BulkL at 3.53 m
+      top (0.5, 0.8) meets HULL_Nose at 4.04 m
+      low (0.5, 0.2) meets body keep-out at 0.19 m
+    still hop_turn315_at_1.2s: the camera 0.39 m from his head, 0.35 m over it; his head in the picture at (0.25, -0.17); over the camera: HULL_Nose at 0.34 m; felt for with a 0.2 m ball: nothing within 8 m
+      the middle meets HULL_Nose at 4.01 m
+      left (0.25, 0.5) meets HULL_Nose at 4.08 m
+      right (0.75, 0.5) meets HULL_Nose_BulkL at 3.53 m
+      top (0.5, 0.8) meets HULL_Nose at 4.04 m
+      low (0.5, 0.2) meets body keep-out at 0.19 m
+  hop at his hull place, turn 315 deg (214 frames): he rose 0.13 m; something looked through for 0.00 s; a wall between his head and the camera for 0.00 s; the camera with no roof over it (he has one: True) for 0.00 s, of that with him not seen or the picture covered 0.00 s; in all frames of the turn: the share of the picture nearer than 0.3 m at the most 0.00, over a quarter for 0.00 s; the share nearer than 1 m at the most 0.00; his body fills at the least 0.014 of the picture
+    picture, turn 315 deg: (a) covered by something nearer than he is: at the most 0.08 of the picture (without the floor 0.08); over a quarter for 0.00 s unbroken (without the floor 0.00 s); (b) of 16 points of his body at the least 0.06 inside the frame, under half for 2.50 s unbroken; inside and not hidden at the least 0.06, under half for 2.50 s unbroken; at the Lead's starting limits: RED (b)
+  FAIL H0: he does jump in every turn (3 of 8 rose more than 0.15 m); without a jump the lines below prove nothing
+  ok   H1: after a hop inside the hull nothing is looked through (0 of 8 turns with something looked through, the longest 0.00 s)
+  ok   H2: after a hop inside the hull never a wall between his head and the camera (0 of 8 turns, the longest 0.00 s)
+  NUMBERS, not yet a gate line (the Lead 12-27, starting limits): (a) more than a quarter of the picture covered by something nearer than he is, the floor left out, for longer than 0.5 s unbroken: 1 of 8 turns; (b) less than half of his body inside the frame for longer than 0.5 s unbroken: 2 of 8 turns; the look-through mend: on (after); the switch was found changed and set again in 0 frames
+  note: the camera has no roof straight over it (a line with no width, straight up 8 m) in 1 of 8 turns; that alone is not a fault (the Lead 12-27: judged by picture)
+  ok   H3: where the camera has no roof over it after a hop inside the hull, he is still seen and the picture is not covered: no wall between his head and the camera, his head inside the picture, not more than a quarter of the picture nearer than 0.3 m (0 of 8 turns fail this)

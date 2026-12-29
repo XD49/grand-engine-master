@@ -1,0 +1,1 @@
+BUILDGAME Succeeded, 0 errors, 177 MB, 12 s, scenes: Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity, define 'GE_BUILDWALK'

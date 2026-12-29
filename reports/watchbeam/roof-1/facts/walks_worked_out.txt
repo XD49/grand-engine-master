@@ -1,0 +1,79 @@
+wi_night1 feeds [1.4, 51.3, 257.6, 426.4, 681.3, 1159.6]
+  weather 1.4 Clear 0.0
+  weather 180.7 Blizzard 1.5
+  weather 490.7 Snowfall 0.2
+  Blizzard: 308 s, snow takes 0.2745 of 4.04 kW, max 0.660; parts under 0, not 3526
+  Snowfall: 686 s, snow takes 0.0218 of 1.76 kW, max 0.038; parts under 0, not 3882
+  flames [(1.4, 240.1), (265.3, 407.2), (434.4, 620.4), (694.8, 1101.0), (1172.4, 1179.5)]
+  to 240.1: 158 counts, too long 0, worst +3 s, short worst -0;  82:158/158 101:139/139 120:123/120 139:104/101 158:82/82 178:63/62 197:44/43 216:25/24 235:5/5
+  to 407.2: 112 counts, too long 0, worst +7 s, short worst 0;  296:119/112 310:104/98 324:89/84 338:74/69 352:59/55 366:44/41 380:30/27 394:15/13
+  to 620.4: 156 counts, too long 0, worst +0 s, short worst -53;  464:110/156 484:89/137 503:68/118 522:47/98 541:27/79 560:60/60 579:41/41 598:22/22 617:3/3
+  to 1101.0: 375 counts, too long 0, worst +2 s, short worst 0;  725:377/376 771:331/330 818:284/284 864:238/237 910:192/191 956:146/145 1002:100/98 1049:53/52 1095:7/6
+  to 1179.5: 0 counts, too long 0, worst +0 s, short worst 0;  
+wi_night2 feeds [1.4, 50.2, 256.6, 425.7, 681.9, 1159.9]
+  weather 1.4 Clear 0.0
+  weather 180.8 Blizzard 1.5
+  weather 490.8 Snowfall 0.2
+  Blizzard: 308 s, snow takes 0.2697 of 4.05 kW, max 0.660; parts under 0, not 3529
+  Snowfall: 685 s, snow takes 0.0226 of 1.75 kW, max 0.038; parts under 0, not 3835
+  flames [(1.4, 238.1), (264.3, 406.3), (434.5, 621.5), (704.0, 1115.2), (1171.5, 1178.5)]
+  to 238.1: 157 counts, too long 0, worst +2 s, short worst -0;  81:158/157 100:138/138 119:121/119 138:102/100 158:81/80 177:62/61 196:43/42 215:24/23 234:4/4
+  to 406.3: 112 counts, too long 0, worst +6 s, short worst 0;  294:118/112 309:104/98 323:89/84 337:74/70 351:59/55 365:44/41 379:30/27 393:15/13
+  to 621.5: 157 counts, too long 0, worst +1 s, short worst -54;  465:110/157 484:89/138 503:68/119 522:47/100 541:27/80 560:61/61 579:42/42 598:23/23 617:4/4
+  to 1115.2: 380 counts, too long 0, worst +1 s, short worst -0;  734:381/381 781:334/334 829:287/286 876:240/239 923:192/192 970:145/145 1018:98/98 1065:51/50 1112:4/3
+  to 1178.5: 0 counts, too long 0, worst +0 s, short worst 0;  
+wi_night3 feeds [1.4, 50.2, 256.6, 408.1, 673.0, 1108.4, 1160.2]
+  weather 1.4 Clear 0.0
+  weather 180.9 Blizzard 1.5
+  weather 491.0 Snowfall 0.2
+  Blizzard: 308 s, snow takes 0.2938 of 4.26 kW, max 0.660; parts under 0, not 3588
+  Snowfall: 678 s, snow takes 0.0216 of 1.99 kW, max 0.060; parts under 0, not 3987
+  flames [(1.4, 238.3), (264.5, 601.6), (685.0, 988.7), (1126.4, 1171.6)]
+  to 238.3: 157 counts, too long 0, worst +10 s, short worst -0;  81:158/157 100:138/138 119:129/119 139:109/100 158:83/81 177:69/61 196:50/42 215:24/23 234:4/4
+  to 601.6: 163 counts, too long 0, worst +0 s, short worst -34;  439:138/163 459:116/143 479:94/123 499:72/103 519:50/82 539:29/62 559:42/42 580:22/22 600:2/2
+  to 988.7: 273 counts, too long 0, worst +4 s, short worst -5;  715:270/274 749:239/239 784:206/205 818:172/171 852:138/137 886:104/103 920:70/68 954:35/34 989:0/0
+  to 1171.6: 0 counts, too long 0, worst +0 s, short worst 0;  
+roof_night1 feeds [1.4, 50.2, 260.9, 425.4, 683.6, 1118.3, 1160.1]
+  weather 1.4 Clear 0.0
+  weather 181.1 Blizzard 1.5
+  weather 490.1 Snowfall 0.2
+  Blizzard: 307 s, snow takes 0.0000 of 4.02 kW, max 0.000; parts under 3502, not 0
+  Snowfall: 679 s, snow takes 0.0000 of 2.04 kW, max 0.000; parts under 4028, not 0
+  flames [(1.4, 237.5), (268.7, 619.8), (695.2, 1019.0), (1135.6, 1171.8)]
+  to 237.5: 157 counts, too long 0, worst +3 s, short worst -0;  80:158/157 99:139/138 118:120/119 138:101/100 157:82/81 176:63/62 195:44/42 214:24/23 233:4/4
+  to 619.8: 164 counts, too long 0, worst +0 s, short worst -53;  456:119/164 476:97/144 496:75/124 516:53/104 536:32/83 556:63/63 577:43/43 597:23/23 617:3/3
+  to 1019.0: 293 counts, too long 0, worst +2 s, short worst -14;  725:293/294 762:257/257 798:221/221 834:186/185 870:150/149 906:114/113 943:77/76 979:41/40 1015:5/4
+  to 1171.8: 0 counts, too long 0, worst +0 s, short worst 0;  
+roof_night2 feeds [1.4, 50.7, 258.8, 445.8, 696.3, 1160.3]
+  weather 1.4 Clear 0.0
+  weather 181.3 Blizzard 1.5
+  weather 490.4 Snowfall 0.2
+  Blizzard: 307 s, snow takes 0.0000 of 3.92 kW, max 0.000; parts under 3535, not 0
+  Snowfall: 685 s, snow takes 0.0000 of 1.86 kW, max 0.000; parts under 3883, not 0
+  flames [(1.4, 653.3), (711.6, 1145.1), (1171.3, 1178.3)]
+  to 653.3: 177 counts, too long 0, worst +0 s, short worst -87;  476:97/177 498:73/155 520:49/133 543:25/111 565:87/88 587:65/66 609:43/44 631:21/22 653:0/0
+  to 1145.1: 402 counts, too long 0, worst +1 s, short worst -0;  742:403/403 792:353/353 842:303/303 893:253/252 943:202/202 993:152/152 1043:102/102 1094:52/51 1144:2/1
+  to 1178.3: 0 counts, too long 0, worst +0 s, short worst 0;  
+roof_night3 feeds [1.4, 52.5, 258.8, 427.9, 683.9, 1110.7, 1160.0]
+  weather 1.4 Clear 0.0
+  weather 181.2 Blizzard 1.5
+  weather 490.2 Snowfall 0.2
+  Blizzard: 307 s, snow takes 0.0000 of 4.00 kW, max 0.000; parts under 3505, not 0
+  Snowfall: 678 s, snow takes 0.0000 of 2.09 kW, max 0.000; parts under 4050, not 0
+  flames [(1.4, 241.6), (266.8, 622.9), (695.3, 1004.9), (1128.7, 1171.0)]
+  to 241.6: 158 counts, too long 0, worst +2 s, short worst -1;  83:158/158 102:138/139 122:119/120 141:101/101 160:82/82 179:63/62 198:44/43 217:25/24 236:5/5
+  to 622.9: 165 counts, too long 0, worst +0 s, short worst -56;  458:117/165 478:95/145 498:73/125 518:51/104 538:29/84 559:64/64 579:44/44 599:24/24 619:4/4
+  to 1004.9: 279 counts, too long 0, worst +1 s, short worst -2;  726:277/279 760:244/245 794:211/211 828:178/177 862:143/143 896:109/108 930:75/74 965:41/40 999:7/6
+  to 1171.0: 0 counts, too long 0, worst +0 s, short worst 0;  
+roof_mouth feeds [1.4, 190.4]
+  weather 1.4 Clear 0.0
+  weather 180.8 Blizzard 1.5
+  Blizzard: 290 s, snow takes 0.0000 of 4.62 kW, max 0.000; parts under 2320, not 0
+  flames [(1.4, 431.3)]
+  to 431.3: 210 counts, too long 72, worst +63 s, short worst -0;  221:270/210 247:225/184 273:182/158 300:148/132 326:111/106 352:81/79 378:53/53 404:27/27 430:1/1
+roof_grid feeds [1.4, 190.4, 191.4]
+  weather 1.4 Clear 0.0
+  weather 181.2 Blizzard 1.5
+  Blizzard: 162 s, snow takes 0.3441 of 2.95 kW, max 0.580; parts under 344, not 1670
+  flames [(1.4, 304.0)]
+  to 304.0: 83 counts, too long 0, worst +12 s, short worst -60;  222:94/82 232:84/72 242:68/62 252:0/52 262:0/42 272:0/32 282:0/22 292:0/12 302:0/2

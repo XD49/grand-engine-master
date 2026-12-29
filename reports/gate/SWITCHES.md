@@ -1,0 +1,73 @@
+# Switches: how to turn things on and off on the laptop
+
+1. **Open the file.** In your play folder, open PowerShell and type `notepad GrandEngine\my-switches.csv`, then press Enter. If Notepad says the file does not exist and asks whether to create it, click **Yes**.
+2. **Write the row.** Type the switch's row on a line of its own, for example `fire.cold_wood_sleeps,0`. Each switch below gives its row. Then save the file (Ctrl+S).
+3. **Start the game.** Press Play as usual. The file is read every time the crash world starts. To change a switch, save the file again and press Play again; nothing needs to be restarted.
+
+**To turn a switch back to its default:** delete its row, or put `#` at the start of the line. With no file at all, every switch is at its default.
+
+**Good to know:**
+- **Your fetch leaves the file alone.** Git does not track this file, so `git checkout -f --detach origin/survival/sleeper-1` neither deletes nor changes it. (Tested on 29 Dec. See the end of this page.)
+- **Notepad quirks are handled.** If Notepad saves the file as `my-switches.csv.txt`, the game reads that one too. A file saved "with BOM" is also fine.
+- **A wrong row never stops the game.** A row with a name that is not on this list, or with a value other than 1 or 0, is skipped, and the game writes one line about it in the Console (`MY-SWITCHES refused: ...`). The game starts as usual. In a row, 1 also reads as on, yes or true, and 0 as off, no or false.
+- **Most switches work in the crash world only.** A switch marked "every playground" below is read as Play starts and works in every playground.
+
+## The switches
+
+(Each merge that adds a switch adds it here in the same change. The gate goes red when this list and the game's own list of switches differ.)
+
+### Tight camera
+
+- **Its name in the file:** `cam.tight`
+- **What it does:** his camera in tight places (the hull, a hut, under any roof). It stays inside the room instead of going out through a gap in the wall. A low roof presses it down. It keeps the top of his head in the picture. It does not feel his own body's keep-out shape as a wall. It takes the other shoulder when a strut is in the way, but not while you are turning. Out in the open nothing changes.
+- **Default: OFF.** Off is his camera exactly as it was before this change, everywhere. Every playground.
+- **To turn it on:** write `cam.tight,1`
+- **To turn it off again:** delete the row, or write `cam.tight,0`
+
+### Roofs keep the snow off
+
+- **Its name in the file:** `fire.roof`
+- **What it does:** no snow falls under a roof: on a fire, on stored wood, or on the ground. Wind still blows snow in, and cold and the snow already lying stay as they are.
+- **Default: OFF.** Off means snow falls under roofs as it does today.
+- **To turn it on:** write `fire.roof,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.roof,0`
+
+### Fire words
+
+- **Its name in the file:** `fire.words`
+- **What it does:** the words a fire says when you look at it (how long it will last), shown with F12.
+- **Default: OFF.** With this off, F12 no longer shows fire words. Today F12 shows the old ones. Normal play (without F12) shows no fire words either way.
+- **To turn it on:** write `fire.words,1` (the new words, with F12). Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.words,0`
+
+### Crafting slice
+
+- **Its name in the file:** `craft.slice`
+- **What it does:** the first crafting slice: a bench at the wake hull, built by hand from wreck metal, with its own list (warm clothes, ammo), scrap and loose cloth and powder lying round the wreck, and the axe breaking big scrap.
+- **Default: OFF.** Off is the old bench as today: its ghost by the cloth, F on it.
+- **Not finished:** in some worlds a press of F picks nothing up, and the bench can't be used after it is built.
+- **To turn it on:** write `craft.slice,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `craft.slice,0`
+
+### Logs keep their side
+
+- **Its name in the file:** `fire.log_turn`
+- **What it does:** when a log's body is made anew (after a load, or when wood comes back into play) it lies on the side it lay on before. It no longer stands on an edge and tips over.
+- **Default: OFF.** Off is how logs are laid today. The side is still saved; that changes nothing while the switch is off, and old saves still load.
+- **To turn it on:** write `fire.log_turn,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.log_turn,0`
+
+### Cold wood sleeps
+
+- **Its name in the file:** `fire.cold_wood_sleeps`
+- **What it does:** wood lying cold and far from any heat stops being worked out every step, so the game runs smoother near large wood piles. It wakes the moment heat, a hand, a hit, a falling support or the snow reaches it. Nothing looks different.
+- **Default: ON**, by the home Lead's ruling of 29 Dec.
+- **To turn it off** (the way back to how wood worked before): write `fire.cold_wood_sleeps,0`
+- **To turn it on again:** delete the row, or write `fire.cold_wood_sleeps,1`
+
+## Checked on 29 December
+
+- **The fetch leaves the file alone.** A `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run. Afterwards the file was there, unchanged.
+- **A row turns a switch.** The crash world was started on seed 1 with the row `fire.cold_wood_sleeps,0`. The Console said `MY-SWITCHES fire.cold_wood_sleeps: on -> off` and `1 taken, 0 refused`, and the start check passed.
+- **Wrong rows are refused and the game still starts.** The test file was saved with a BOM and had a header line, `fire.no_such_switch,1`, `fire.cold_wood_sleeps,maybe` and `just words`. Each wrong row got its own refused line. The good row was taken (`already on`), and the start check passed.
+- **Changing numbers.csv by hand is a trap.** That file is tracked by git, so the fetch (`checkout -f`) throws a hand edit away without a word. A `git pull` would instead stop with "your local changes would be overwritten" whenever the fetched commit also changes that file. So use this file, not numbers.csv, for your own settings.

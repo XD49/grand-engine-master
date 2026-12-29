@@ -1,0 +1,5 @@
+MODE 0 SEED 1 rises over 2 cm: tips 0 (most 0.000 m), pops 1 (most 0.049 m log 16 at 3.4 min); first classing's pops 1 (most 0.049 m), second's (both ends up) 1 (most 0.049 m); popped: log 16 at 3.4 min: up 0.049 m, ends +0.039 / +0.060 m
+MODE 0 SEED 2 rises over 2 cm: tips 6 (most 0.052 m), pops 0 (most 0.000 m ); first classing's pops 0 (most 0.000 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 3 rises over 2 cm: tips 1 (most 0.029 m), pops 0 (most 0.000 m ); first classing's pops 0 (most 0.000 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 4 rises over 2 cm: tips 196 (most 0.062 m), pops 0 (most 0.000 m ); first classing's pops 192 (most 0.025 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 5 rises over 2 cm: tips 1 (most 0.036 m), pops 0 (most 0.000 m ); first classing's pops 0 (most 0.000 m), second's (both ends up) 0 (most 0.000 m)

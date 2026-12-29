@@ -47,6 +47,7 @@ namespace GE.Survival.FireScene
             var em = new ParticleSystem.EmitParams();
             foreach (var p in w.Pieces)
             {
+                if (draw != null && p.Resting) continue; // LAG-MEND-A: asleep: nothing dries on it, no steam
                 Transform[] cs = null;
                 if (draw == null && !caps.TryGetValue(p, out cs))
                 {

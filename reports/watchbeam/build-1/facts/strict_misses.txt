@@ -1,0 +1,6 @@
+     33 Shader Universal Render Pipeline/Particles/Unlit, subshader 0, pass 2, stage vertex: variant DOTS_INSTANCING_ON PROCEDURAL_INSTANCING_ON not found.
+     33 Shader Universal Render Pipeline/Particles/Unlit, subshader 0, pass 2, stage fragment: variant DOTS_INSTANCING_ON PROCEDURAL_INSTANCING_ON not found.
+     33 Shader GE/ParticleVeil, subshader 0, pass 2, stage vertex: variant DOTS_INSTANCING_ON PROCEDURAL_INSTANCING_ON not found.
+     33 Shader GE/ParticleVeil, subshader 0, pass 2, stage fragment: variant DOTS_INSTANCING_ON PROCEDURAL_INSTANCING_ON not found.
+      3 Shader Universal Render Pipeline/Particles/Simple Lit, subshader 0, pass 2, stage vertex: variant DOTS_INSTANCING_ON PROCEDURAL_INSTANCING_ON not found.
+      3 Shader Universal Render Pipeline/Particles/Simple Lit, subshader 0, pass 2, stage fragment: variant DOTS_INSTANCING_ON PROCEDURAL_INSTANCING_ON not found.

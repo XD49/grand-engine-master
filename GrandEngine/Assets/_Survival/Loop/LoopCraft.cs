@@ -219,8 +219,12 @@ namespace GE.Survival.Loop
         public static System.Func<bool> BenchHook; public static System.Func<string> BenchLine; // FROZEN-1 (Coder 4, Lead grant 12-18): the clothes at the bench
         Material ghostMat, woodMat;
 
+        /// <summary>CRAFT-SLICE-1: a world that builds its own bench by hand (the crash world: from wreck metal, on its reserved spot) answers BY HAND, BENCH here: the build, its row's words, whether he has what it takes</summary>
+        public static System.Func<bool> ByHandBench, ByHandBenchCan; public static System.Func<string> ByHandBenchNeeds;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetByHandBench() { ByHandBench = null; ByHandBenchCan = null; ByHandBenchNeeds = null; }
         public void StartBench()
         {
+            if (ByHandBench != null) { ByHandBench(); return; }
             if (TheBench != null && TheBench.Built) { Note("the bench is built"); return; }
             if (TheBench != null && TheBench.Filled == 0 && !PlacingBench) { PlacingBench = true; placedFrom = Time.frameCount; Note(PlaceNote, 1f); return; } // CLOTHES-CRAFT-1: an empty ghost can be moved
             if (TheBench != null) { Note("the bench ghost is set: carry thin dead wood to it"); return; }

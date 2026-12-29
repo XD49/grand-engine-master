@@ -1,0 +1,79 @@
+=== CRAFT-SLICE-1, seed 3 ===
+  ok   the slice is laid in the play build's world
+  ok   numbers.csv is read with no fault (0 faults)
+  the numbers as read: clothes cloth 4 + metal 2; ammo powder 1 + metal 1 = 45 rounds; near the bench 5 m; by hand axe and bench only True
+  lying: scrap metal 16, cloth 3, powder tins 2, plates 4, in 14 drawn squares; the bench's spot: reserved by the crash lay, 3.0 m from where he wakes, 1.8 m from the hull fire, facing 315 degrees (reserved at (39.1, -105.3), 3.0 m from his place, 1.8 m from the hull fire, 6.0 m from the pile, 2.1 m off his way out, under the hull's roof, facing him (315 degrees), the axe not laid yet; its height is the floor he stands on: 35 cm over the old read (the fine ground lies 35 cm over it; a drawn face of the model lies 11 cm over the spot), 63 cm against his own feet. 120 spots tried 2 to 4 m from his place: 3 fit; refused: not on his floor 52, near the hull fire, the pile, the axe or a site fire 18, on his way out 5, no room for it 25, no standing room in front 7, a wall between it and him 10)
+  ok   small scrap and at least one plate found ground to lie on
+  FORCED: the clock set to 13:00 and calm weather (for stills by day); he is kept warm and is put beside each thing; no patrol is waited for
+  ok   no bench stands at the start; the pack's BY HAND row reads 'BENCH 6 scrap metal (0), it goes up here at the hull'
+  ok   BY HAND, BENCH with no metal is refused in words: 'the bench needs scrap metal 0 / 6'
+  ok   a piece of scrap metal 19 m from where he wakes is offered under the crosshair ('the bench needs scrap metal 0 / 6')
+  still 1_scrap_offered: the top line says 'scrap metal: F takes it, hold F takes all near'
+  ok   a tap of F takes that one piece and nothing else: scrap metal in the pack 0 to 1 ('scrap metal (1 in the pack)')
+  FORCED: 3 more pieces of scrap metal and 1 cloth laid within 1.5 m of the next piece (the seed spreads them wider than a held F reaches)
+  still 2_scrap_heap: the top line says 'scrap metal: F takes it, hold F takes all near'
+  ok   a held F takes all that lies near: scrap metal 1 to 6, cloth 0 to 1 ('took scrap metal x5, cloth x1')
+  FORCED: an axe put into his pack (he makes it by hand in the game)
+  plate 1 of 4: the gate found no place to stand with it in the axe's reach
+  ok   the plate is under the crosshair and in the axe's reach
+  still 3_plate_before: the top line says 'took scrap metal x5, cloth x1'
+  ok   3 strikes break the plate into 3 pieces in 4.2 s: lying scrap metal 13 to 16; said on the way: the axe bites the plate (1 / 3); the axe bites the plate (2 / 3); then 'the plate breaks: 3 pieces of scrap metal lie there'; the axe wore 3
+  still 3_plate_broken: the top line says 'the plate breaks: 3 pieces of scrap metal lie there'
+  ok   the pieces are picked up as any small scrap: scrap metal 6 to 9
+  ok   39 m from the spot with 9 scrap metal: the row reads 'BENCH 6 scrap metal (9), it goes up at the hull, 39 m from here' and BY HAND, BENCH is refused in words: 'the bench goes up at the hull, 39 m from here: go there to build it' (the limit 5 m)
+  ok   standing on the spot it is refused in words: 'he stands where the bench goes: step aside'
+  still 3c_bench_rising: the top line says 'built the bench: left click on it to craft'
+  ok   BY HAND, BENCH (row 'BENCH 6 scrap metal (9), it goes up here at the hull') builds it from 6 scrap metal: in the pack 9 to 3; he stood 2.5 m from its spot and it rose before him (at 89 percent of its size 0.15 s after the build; 'built the bench: left click on it to craft'); the row now reads 'BENCH built, at the hull'
+  ok   a second BY HAND, BENCH builds nothing: 'the bench is built: it stands at the hull'
+  ok   the bench stands on the crash's reserved spot (0.00 m from it) and the crash was told its solid (1 solid); footprint 1.0 m by 0.6 m, top 0.86 m
+  ok   the bench is offered under the crosshair ('the bench is built: it stands at the hull')
+  still 4_bench: the top line says 'the bench is built: it stands at the hull'
+  the spot's height 11.68: the solid floor there 11.33, the fine ground 11.67, the drawn old model's top face 14.93 (+326 cm from the spot); his wake place is at 11.05 (+63 cm from it to the spot)
+  ok   he walks (W held) from his wake place to 0.9 m in front of the bench: 2.1 m in 1.4 s, ends 0.19 m from that place, his feet -24 cm from the bench's foot height (he rose +23 cm on the way), 1.09 m from the bench's middle
+  still 4a_bench_feet_after_the_walk: the top line says 'the bench: left click to craft'
+  the bench top is 0.86 m over the floor he sees
+  WOOD BY HAND stick 1, camera pitch 35 (down is plus): in his hand, standing 0.73 m from the bench's middle; when let go its middle was -0.14 m along and -0.09 m across from the bench's middle, its lowest point -21 cm from the top (over the top); Q let it go ('set the stick down'); 0.3 s later its middle was -0.04 m across, its lowest point +1 cm from the top; after 4 s its ends' undersides are -95 cm and -96 cm from the top, its middle -1.71 m along and +0.36 m across, it moved 0.5 cm in the last half second: it lies on the floor
+  WOOD BY HAND stick 2, camera pitch 5 (down is plus): in his hand, standing 0.73 m from the bench's middle; when let go its middle was -0.16 m along and -0.05 m across from the bench's middle, its lowest point +7 cm from the top (over the top); Q let it go ('set the stick down'); 0.3 s later its middle was -0.24 m across, its lowest point +100 cm from the top; after 4 s its ends' undersides are -86 cm and -94 cm from the top, its middle -2.94 m along and -0.33 m across, it moved 1.3 cm in the last half second: it lies on the floor
+  WOOD BY HAND stick 3, camera pitch -25 (down is plus): in his hand, standing 0.73 m from the bench's middle; when let go its middle was -0.16 m along and -0.05 m across from the bench's middle, its lowest point +7 cm from the top (over the top); Q let it go ('set the stick down'); 0.3 s later its middle was -0.02 m across, its lowest point +46 cm from the top; after 4 s its ends' undersides are -1 cm and -1 cm from the top, its middle +0.14 m along and +0.17 m across, it moved 0.0 cm in the last half second: it LIES ON THE TOP
+  WOOD BY HAND log 1, camera pitch 35 (down is plus): in his hand, standing 0.73 m from the bench's middle; when let go its middle was -0.13 m along and +0.02 m across from the bench's middle, its lowest point -30 cm from the top (over the top); Q let it go ('set the split log down'); 0.3 s later its middle was -0.01 m across, its lowest point +0 cm from the top; after 4 s its ends' undersides are +0 cm and -1 cm from the top, its middle -0.13 m along and -0.01 m across, it moved 0.0 cm in the last half second: it LIES ON THE TOP
+  WOOD BY HAND log 2, camera pitch 5 (down is plus): in his hand, standing 0.73 m from the bench's middle; when let go its middle was -0.14 m along and +0.05 m across from the bench's middle, its lowest point -2 cm from the top (over the top); Q let it go ('set the split log down'); 0.3 s later its middle was -0.22 m across, its lowest point +35 cm from the top; after 4 s its ends' undersides are -91 cm and -89 cm from the top, its middle -0.97 m along and +0.11 m across, it moved 4.4 cm in the last half second: it lies on the floor
+  WOOD BY HAND log 3, camera pitch -25 (down is plus): in his hand, standing 0.73 m from the bench's middle; when let go its middle was -0.14 m along and +0.05 m across from the bench's middle, its lowest point -2 cm from the top (over the top); Q let it go ('set the split log down'); 0.3 s later its middle was -0.13 m across, its lowest point +52 cm from the top; after 4 s its ends' undersides are -102 cm and -96 cm from the top, its middle -1.18 m along and +0.90 m across, it moved 0.0 cm in the last half second: it lies NEITHER flat on the top nor flat on the floor
+  WOOD BY HAND with NO bench near (he stands 2.6 m from it, his back to it, pitch 5): in his hand; let go 103 cm over his feet; in the next second it rose at most +95 cm; after 4 s it lies 0.45 m from where it was let go, -11 cm from his feet's height
+  still 4b_wood_on_bench: the top line says 'set the stick down'
+  FORCED: the clock set to 22:00 for one still of the bench by the hull fire (1.8 m from it); no light added
+  still 4c_bench_by_hull_fire_night: the top line says 'the bench: left click to craft'
+  FORCED: the list opened by the gate's own call (the cursor was not locked in this batch run, and the click needs the locked cursor of play)
+  ok   a left click on the bench opens its list (NOT proved by a click in this run)
+  the list, as he comes with what he picked up: Warm clothes: cloth 1/6 scrap metal 3/2 not yet | Rifle ammo: powder tin 0/1 scrap metal 3/1 not yet
+  still 5_list_not_yet: the top line says 'the bench: left click to craft'
+  ok   MAKE with too little is refused in words: 'Warm clothes: still needs cloth 1 / 6'
+  FORCED: the found coat put on him (+3), cloth in the pack made up to 4, his scrap metal taken out of the pack; 3 scrap metal laid 2.2 m from the bench, one powder tin 3.5 m from it and one 6.5 m from it (outside the 5 m)
+  the list now: Warm clothes: coat, worn 1/1 cloth 4/4 scrap metal 3/2 READY | Rifle ammo: powder tin 1/1 scrap metal 3/1 READY
+  ok   what lies within 5 m of the bench counts and what lies beyond does not: scrap metal 3 with 0 in the pack, powder tins 1 of the 2 laid
+  still 6_list_ready: the top line says 'Warm clothes: still needs cloth 1 / 6'
+  ok   MAKE on the warm clothes: worn at once, 4 cloth and 2 lying scrap metal spent ('made the warm clothes: worn (+6 warmer)'); what he wears warms him by 3.0 then 6.0 deg C (the cold's own number, SnowRig.ClothesC)
+  ok   MAKE on the ammo: magazines in the pack 0 to 1 (a magazine holds 45), one lying powder tin and 1 scrap metal spent ('made 45 rounds: 1 magazine into the pack')
+  still 7_list_made: the top line says 'made 45 rounds: 1 magazine into the pack'
+  ok   a second MAKE with nothing left is refused in words: 'Rifle ammo: still needs powder tin 0 / 1, scrap metal 0 / 1'
+  ok   F closes the list
+  FORCED: 5000 things laid 150 m off as data: laying took 0.6 ms, drawing all their squares once 24.7 ms (75 squares); taking one thing by him afterwards redrew its own square in 0.02 ms; bodies made by the slice: 0
+  ok   5000 lying things add no object, no body and no frame work: a pick-up redraws one 16 m square
+  before the restart: bench built, the crash holds 1 bench solid, scrap metal in the pack 1, warm clothes worn, magazines 1, lying things 5018, plates broken 1
+  ok   Alt+R: the restart ran (Alt+R) and the slice is laid again
+  ok   Alt+R: the bench is gone (the crash holds 0 bench solid); the row reads 'BENCH 6 scrap metal (0), it goes up here at the hull'
+  ok   Alt+R: the reserved spot is the same place (0.00 m from before)
+  ok   Alt+R: no scrap metal, cloth or powder tin in the pack (0, 0, 0)
+  ok   Alt+R: no warm clothes and no coat on him (what he wears warms him by 0.0)
+  ok   Alt+R: magazines in the pack 0, as at the first start (0)
+  ok   Alt+R: the wreck's things lie as at the first start: scrap metal 16, cloth 3, powder tins 2, plates 4 whole (first start 16, 3, 2, 4); the 5000 laid by the gate are gone (21 things in all)
+  Alt+R: the recipes read: Warm clothes: cloth 0/6 scrap metal 0/2 not yet | Rifle ammo: powder tin 0/1 scrap metal 0/1 not yet
+  FORCED before the death: 8 scrap metal put in the pack, the bench built again (built, the crash holds 1 solid), 2 scrap metal left in the pack
+  ok   death: the restart ran (by itself, 3.0 real seconds after the line came) and the slice is laid again
+  ok   death: the bench is gone (the crash holds 0 bench solid); the row reads 'BENCH 6 scrap metal (0), it goes up here at the hull'
+  ok   death: the reserved spot is the same place (0.00 m from before)
+  ok   death: no scrap metal, cloth or powder tin in the pack (0, 0, 0)
+  ok   death: no warm clothes and no coat on him (what he wears warms him by 0.0)
+  ok   death: magazines in the pack 0, as at the first start (0)
+  ok   death: the wreck's things lie as at the first start: scrap metal 16, cloth 3, powder tins 2, plates 4 whole (first start 16, 3, 2, 4); the 5000 laid by the gate are gone (21 things in all)
+  death: the recipes read: Warm clothes: cloth 0/6 scrap metal 0/2 not yet | Rifle ammo: powder tin 0/1 scrap metal 0/1 not yet
+RESULT craft slice seed 3: PASS
