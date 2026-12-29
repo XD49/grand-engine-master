@@ -37,9 +37,9 @@ Shader "GE/SwarmGlowRing"
             half4 frag (V i) : SV_Target
             {
                 float r = length(i.uv), aa = max(fwidth(r), 1e-4); float t = (FOG_LINEAR || FOG_EXP || FOG_EXP2) ? ComputeFogIntensity(i.k.y) : 1.0; // no fog: all of it; t: the share of light that comes through the air
-                float ring = smoothstep(1.0 - i.c.w - aa, 1.0 - i.c.w + aa, r) * (1.0 - smoothstep(1.0 - aa, 1.0 + aa, r)) * i.k.x * saturate(t * 6.0) * saturate(i.c.w * 1000.0); // very far off in fog the ball itself is blue: the ring gives way to it
+                float ring = smoothstep(1.0 - i.c.w - aa, 1.0 - i.c.w + aa, r) * (1.0 - smoothstep(1.0 - aa, 1.0 + aa, r)) * i.k.x * saturate(t * 12.0) * saturate(i.c.w * 1000.0); // very far off in fog the ball itself is blue: the ring gives way to it
                 float g = saturate((i.g.x - r) / (i.g.x - 1.0)); g = r > 1.0 - aa ? g * g * i.g.y * i.k.x * sqrt(t) * (1.0 - ring) : 0.0; // the air round it glows, so fog takes less of it
-                return half4((i.c.rgb * t + unity_FogColor.rgb * (1.0 - t)) * ring + i.c.rgb * g, ring);
+                return half4((i.c.rgb * saturate(2.0 * sqrt(t)) + unity_FogColor.rgb * (1.0 - t)) * ring + i.c.rgb * g, ring);
             }
             ENDHLSL
         }

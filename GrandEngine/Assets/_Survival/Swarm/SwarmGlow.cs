@@ -24,8 +24,8 @@ namespace GE.Survival.Swarm
         /// <summary>what the ring and glow make of the light behind them (linear, before exposure), r ball radii from the middle, t the share of light the air lets through: the shader's own sum (SwarmGlowRing.shader; change both)</summary>
         public static Color OverAt(float r, float t, Color under, Color fog, float strength = 1f)
         {
-            float ring = r > 1f - RingShare && r <= 1f ? strength * Mathf.Clamp01(t * 6f) : 0f, g = Mathf.Clamp01((GlowSize - r) / Mathf.Max(0.01f, GlowSize - 1f)); g = r > 1f ? g * g * GlowStrength * strength * Mathf.Sqrt(t) : 0f;
-            var c = RingColor; return (c * t + fog * (1f - t)) * ring + c * g + under * (1f - ring);
+            float ring = r > 1f - RingShare && r <= 1f ? strength * Mathf.Clamp01(t * 12f) : 0f, g = Mathf.Clamp01((GlowSize - r) / Mathf.Max(0.01f, GlowSize - 1f)); g = r > 1f ? g * g * GlowStrength * strength * Mathf.Sqrt(t) : 0f;
+            var c = RingColor; return (c * Mathf.Min(1f, 2f * Mathf.Sqrt(t)) + fog * (1f - t)) * ring + c * g + under * (1f - ring);
         }
         /// <summary>a glow already in linear light (an emission colour, a vertex colour); may go over 1</summary>
         public static Color Hdr(Color was) => IceBlue ? Blue(Bright(was), was.a) : was;

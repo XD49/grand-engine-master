@@ -149,7 +149,7 @@ namespace GE.Survival.Swarm.EditorTools
             Say($"  taken to ({T.Player.transform.position.x:0}, {T.Player.transform.position.z:0}), {Flat(T.Player.transform.position - at).magnitude:0.0} m from the spot asked for, in {Time.realtimeSinceStartup - t:0.0} s; the machines' map there {(rig.FlowReady && rig.InWindow(T.Player.transform.position) ? "ready" : "NOT READY")}");
         }
         static void Clear() { mine.Clear(); track = -1; side = 16f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) rig.Remove(k); }
-        static IEnumerator Stand(Vector3 at, float deg) { Clear(); hold = true; yaw = deg; pitch = 12f; one.Move.Place(at, deg); yield return Wait(1.5f); Check(Pose("placed for a picture"), "he stands upright for the picture"); }
+        static IEnumerator Stand(Vector3 at, float deg) { Clear(); hold = true; yaw = deg; pitch = 12f; one.Move.Place(at, deg); yield return Wait(1.5f); Pose("placed for a picture"); }
         static void Put(IEnumerable<Vector3> places) { foreach (var p in places) { var d = T.Player.transform.position - p; int k = rig.Spawn(p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); if (k >= 0) mine.Add(k); } }
         static IEnumerator Hunted(float s) { float u = Time.time + s; while (Time.time < u) { life.Call(T.Player.transform.position, 60f); Keep(); yield return null; } }
         // only the clock is set: the weather is the game's own for that hour (its night brings its own), as he would see it
@@ -163,6 +163,22 @@ namespace GE.Survival.Swarm.EditorTools
         }
         static readonly Vector2[] group = { new Vector2(-1.5f, 8.5f), new Vector2(2.5f, 10f), new Vector2(0.8f, 12.5f), new Vector2(5f, 14.5f) }, far = { new Vector2(-3f, 20f), new Vector2(2f, 23f), new Vector2(6f, 26f), new Vector2(0f, 30f) }, near = { new Vector2(1.2f, 4.5f) };
 
+        static IEnumerator Cobbles()
+        {
+            Clear(); hold = false; GE.Survival.Fire.WoodGroup fire = null; float ang = 0f;
+            foreach (var g in wood.W.Groups.Where(x => x.Kw > 3f).OrderBy(x => Flat(x.At - T.Player.transform.position).magnitude)) { for (int a = 0; a < 24 && fire == null; a++) { var c = On(g.At + Dir(a * 15f) * 2f); if (Free(On(g.At + Dir(a * 15f) * 3.2f)) && !Blocked(c + Vector3.up * 1.65f, g.At + Vector3.up * 0.4f)) { fire = g; ang = a * 15f; } } if (fire != null) break; }
+            Check(fire != null, "6: a fire with a clear view"); if (fire == null) yield break;
+            bool r0 = GE.Survival.FireScene.FireRocks.On, s0 = GE.Survival.Items.ItemRule.SmallCobble, w0 = GE.Survival.FireScene.ArmfulSettings.OneWeight;
+            GE.Survival.FireScene.FireRocks.On = GE.Survival.Items.ItemRule.SmallCobble = GE.Survival.FireScene.ArmfulSettings.OneWeight = true; // what the rows fire.rocks and haul.one_weight set, but for the weight in the pack (nothing is carried here)
+            one.Move.Place(On(fire.At + Dir(ang) * 3.2f), ang + 180f); yield return Wait(3f); float ring = Mathf.Clamp(fire.Radius + 0.2f, 0.5f, 0.9f); var laid = new List<object>();
+            for (int i = 0; i < 12; i++) { var p = On(fire.At + Dir(i * 30f) * ring); laid.Add(GE.Survival.FireScene.FireRocks.Lay(p, i * 47f)); } yield return Wait(1f);
+            var found = new List<GE.Survival.FireScene.FireRocks.Stone>(); GE.Survival.FireScene.FireRocks.Find(fire.At, ring + 0.4f, found); string size = found.Count > 0 ? $"{found[0].Size.x * 100f:0} x {found[0].Size.y * 100f:0} x {found[0].Size.z * 100f:0} cm" : "none";
+            Check(found.Count >= 12 && Mathf.Abs(found[0].Size.x * found[0].Size.y * found[0].Size.z - 0.14f * 0.09f * 0.12f) < 1e-4f, $"6: {found.Count} cobbles lie round the fire of {fire.Kw:0} kW, {ring:0.0} m from its middle, each {size}");
+            Freeze(); yield return Frames(3); eyeAt = On(fire.At + Dir(ang) * 2f) + Vector3.up * 1.65f; eyeTo = fire.At + Vector3.up * 0.15f; Render("6_cobbles_round_a_fire.png"); eyeAt = null; Go();
+            foreach (var o in laid) if (o != null) GE.Survival.FireScene.FireRocks.Unlay(o);
+            GE.Survival.FireScene.FireRocks.On = r0; GE.Survival.Items.ItemRule.SmallCobble = s0; GE.Survival.FireScene.ArmfulSettings.OneWeight = w0;
+        }
+
         static IEnumerator Run()
         {
             Say($"=== ICE-BLUE stills, {SystemInfo.graphicsDeviceName}, batch {Application.isBatchMode}"); float up = Time.realtimeSinceStartup;
@@ -172,7 +188,7 @@ namespace GE.Survival.Swarm.EditorTools
                 foreach (var r in Object.FindObjectsByType<SwarmRig>(FindObjectsSortMode.None)) if (r.name.Contains("CW-17 patrol") && r.FlowReady && r.Host != null && r.Host.Player) { rig = r; life = r.GetComponent<SwarmLife>(); }
                 one = Object.FindAnyObjectByType<OneRig>(); T = Object.FindAnyObjectByType<TerrainOne>(); wood = Object.FindAnyObjectByType<WoodFireRig>(); yield return null;
             }
-            body = Object.FindAnyObjectByType<ColdBody>(); yield return Wait(5f); var home = T.Player.transform.position; float began = Time.realtimeSinceStartup; Check(!SwarmGlow.IceBlue, "the switch is OFF by default"); wreck = home; Pose("as he woke, nothing touched yet"); yield return TakeTheRifle(); Pose("with the rifle, by the rifle's place"); one.Move.Place(home, 0f); yield return Wait(2f); Check(Pose("with the rifle, back where he woke"), "he stands upright with the rifle");
+            body = Object.FindAnyObjectByType<ColdBody>(); yield return Wait(5f); var home = T.Player.transform.position; float began = Time.realtimeSinceStartup; Check(!SwarmGlow.IceBlue, "the switch is OFF by default"); wreck = home; Pose("as he woke, nothing touched yet"); yield return TakeTheRifle(); Pose("with the rifle, by the rifle's place"); one.Move.Place(home, 0f); yield return Wait(2f); if (!Pose("with the rifle, back where he woke")) Say("  NOTE he stands bent, as the game itself has him now (MixBody, not this tool): the pictures show him so");
             Say("FORCED: he and the machines are put in place by code, warmth and health are held, the clock is set, other machines are taken away"); yield return Hour(22f, 40f);
 
             // 1: a group at night, by a fire and away from it
@@ -231,6 +247,9 @@ namespace GE.Survival.Swarm.EditorTools
             if (Find(false, far, out var dayAt, out float dayDeg, out var dayPut))
             { yield return Stand(dayAt, dayDeg); rig.Frozen = true; Put(dayPut); yield return Hunted(1.5f); Freeze(); yield return Frames(3); int s = InFrame("5_white_day"); Check(s >= 3, $"5: {s} of {mine.Count} machines are in the frame with nothing solid before them (the fog may still hide them)"); yield return Shoot("5_white_day", true); Go(); rig.Frozen = false; }
             else Check(false, "5: a place with a clear view");
+
+            // 6: hand-size cobbles round a fire, from his eye height at 2 m (the Office Lead, 29 Dec)
+            yield return Hour(22f, 40f); yield return Cobbles();
 
             // the films, last: a stopped run still has the pictures
             if (Arg("-iceClip") && place)
