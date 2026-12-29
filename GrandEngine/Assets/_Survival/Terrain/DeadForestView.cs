@@ -79,13 +79,13 @@ namespace GE.Survival.Terrain
         // THE FOOT (Lead 29 Dec: no trunk may look like a cut cylinder standing on the snow): a low pile of snow round every trunk, uneven,
         // longer on the lee side, in the ground's own material so it shades as the snow round it. Made for every tree of a tile, also the ones
         // the axe stands (a felled one's stump keeps it). It follows the snow: where that is dug, trodden or melted the pile sinks with it.
-        const int FootN = 8; int feetAt; float feetNext; MaterialPropertyBlock feetBlock; static readonly List<Vector2> Uv = new List<Vector2>(), Uv1 = new List<Vector2>(); static readonly List<Color> Cl = new List<Color>(); static readonly List<int> IxF = new List<int>();
+        const float FootShade = 0.72f; const int FootN = 8; int feetAt; float feetNext; MaterialPropertyBlock feetBlock; static readonly List<Vector2> Uv = new List<Vector2>(), Uv1 = new List<Vector2>(); static readonly List<Color> Cl = new List<Color>(); static readonly List<int> IxF = new List<int>();
         static float Hash(Vector2Int c, int k) { unchecked { uint h = (uint)(c.x * 73856093 ^ c.y * 19349663 ^ k * 83492791); h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; return (h & 0xffff) / 65535f; } }
         void FeetOf(Tile t)
         {
             var mat = T.Settings ? ((IGroundHost)T).GroundMaterial : null; if (!mat || !t.Go) return; var o = t.Go.transform.position;
             if (!t.Feet) { t.Feet = new Mesh { name = "forest feet" }; var g = new GameObject("feet"); g.transform.SetParent(t.Go.transform, false); g.AddComponent<MeshFilter>().sharedMesh = t.Feet; var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; if (feetBlock == null) feetBlock = new MaterialPropertyBlock(); if (T.Chunks && T.Chunks.Look != null) feetBlock.SetColor("_SnowColor", T.Chunks.Look.snow); mr.SetPropertyBlock(feetBlock); t.FeetY = new float[t.Trees.Count]; }
-            V.Clear(); Nm.Clear(); Uv.Clear(); Uv1.Clear(); Cl.Clear(); IxF.Clear(); var grid = T.Ground;
+            V.Clear(); Nm.Clear(); Uv.Clear(); Uv1.Clear(); Cl.Clear(); IxF.Clear(); var grid = T.Ground; var plain = (T.Chunks && T.Chunks.Look != null ? T.Chunks.Look.snow : new Color(0.9f, 0.91f, 0.94f)).linear; var rim = plain * FootShade; rim.a = plain.a; // the snow's own colour at the edge, darker against the trunk: a contact that shows by day and by a fire at night alike
             for (int m = 0; m < t.Trees.Count; m++)
             {
                 var tr = t.Trees[m]; bool near = grid.Contains(tr.Pos.x, tr.Pos.y); float y = near ? grid.SurfaceHeight(tr.Pos.x, tr.Pos.y) : t.FarY[m]; t.FeetY[m] = y; float snow = y - t.LandY[m]; if (snow < 0.05f) continue;
@@ -95,7 +95,7 @@ namespace GE.Survival.Terrain
                     float a = (i + 0.5f * Hash(tr.Cell, i)) * Mathf.PI * 2f / FootN; var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); float side = Vector2.Dot(d, lee), out1 = r0 + (0.22f + 0.9f * r0 + 0.16f * Hash(tr.Cell, 20 + i)) * (1f + 0.7f * Mathf.Max(0f, side)), hi = up * (0.65f + 0.35f * Hash(tr.Cell, 40 + i) + 0.3f * side);
                     var pi = tr.Pos + d * (r0 * 0.8f); var po = tr.Pos + d * out1; float yo = near && grid.Contains(po.x, po.y) ? grid.SurfaceHeight(po.x, po.y) : y + Vector2.Dot(gr, d) * out1;
                     V.Add(new Vector3(pi.x, y + Vector2.Dot(gr, d) * r0 + hi, pi.y) - o); V.Add(new Vector3(po.x, yo - 0.03f, po.y) - o); var tilt = (flat * (out1 - r0) + new Vector3(d.x, 0f, d.y) * (0.12f * hi)).normalized; Nm.Add(tilt); Nm.Add(flat);
-                    for (int e = 0; e < 2; e++) { Uv.Add(new Vector2(1f, 1f)); Uv1.Add(Vector2.zero); Cl.Add(Color.grey); }
+                    for (int e = 0; e < 2; e++) { Uv.Add(Vector2.zero); Uv1.Add(Vector2.zero); Cl.Add(e == 0 ? rim : plain); }
                 }
                 for (int i = 0; i < FootN; i++) { int k = (i + 1) % FootN, a0 = b + 2 * i, a1 = a0 + 1, c0 = b + 2 * k, c1 = c0 + 1; IxF.Add(a0); IxF.Add(c0); IxF.Add(a1); IxF.Add(c0); IxF.Add(c1); IxF.Add(a1); }
             }
