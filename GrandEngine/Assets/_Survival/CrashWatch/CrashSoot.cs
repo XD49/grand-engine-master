@@ -21,6 +21,12 @@ namespace GE.Survival.CrashWatch
             {
                 var p = a + ab * (along > 0 ? (float)i / along : 0f) + n * (across > 0 ? Mathf.Lerp(-side, side, (float)j / across) : 0f); if (SnowSoot.Add(new Vector3(p.x, 0f, p.y), r, amount)) calls++;
             }
+            // the lane's outline is a ruled line and read as one (stills of 12-30): outside it thinner soot of uneven reach, 0.5 to 2.5 m, the same for the same place
+            for (int k = -1; k <= 1; k += 2) for (float m = 0f; m <= len; m += 1.5f)
+            {
+                var q = a + d * m; float h = Mathf.Repeat(Mathf.Sin(Mathf.Floor(q.x * 0.5f) * 12.9898f + Mathf.Floor(q.y * 0.5f) * 78.233f + k) * 43758.547f, 1f); float reach = 1f + 2.5f * h * h; var p = q + n * (k * (half + rim * 0.5f - 0.3f * reach));
+                if (SnowSoot.Add(new Vector3(p.x, 0f, p.y), 1.3f * reach, 0.8f)) calls++;
+            }
             return calls;
         }
 
