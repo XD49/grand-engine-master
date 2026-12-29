@@ -59,6 +59,8 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("zone.start.near_fire_flame_h", s => s.nearFireFlameH, (s, v) => s.nearFireFlameH = v); // PLAY-FIX-6 (1)
             H<CrashWatchSettings>("zone.start.fires_flame_min_h", s => s.firesFlameMinH, (s, v) => s.firesFlameMinH = v); // PLAY-FIX-6 (2)
             H<CrashWatchSettings>("zone.start.fires_flame_max_h", s => s.firesFlameMaxH, (s, v) => s.firesFlameMaxH = v); // PLAY-FIX-6 (2)
+            H<CrashWatchSettings>("forest.big_rock_bank_m", s => GE.Survival.Terrain.DeadForest.BigRockBankM, (s, v) => GE.Survival.Terrain.DeadForest.BigRockBankM = v); // LAND-12K-1 (Coder 4): one number for the whole game, written beside the rig's own
+            H<CrashWatchSettings>("crash.own_gouge_full_share", s => CrashLayout.R.OwnGougeFullShare, (s, v) => CrashLayout.R.OwnGougeFullShare = v); // CRASH-REBUILD-1: the land is cut before this file is loaded, so CrashLayout asks Early() for it
             // the cold
             H<CrashWatchSettings>("cold.coat_c", s => s.coatC, (s, v) => s.coatC = v);
             // the fire
@@ -181,6 +183,14 @@ namespace GE.Survival.CrashWatch
             if (I || SwitchedOff) return; I = r.gameObject.AddComponent<CrashWatchSheet>(); I.r = r; I.Load(); I.LoadMine();
         }
         CrashWatchRig r; public readonly List<string> FileFaults = new List<string>(); public bool LastGood { get; private set; } public string NoLast = ""; // the file was refused: why; the last good one is in use, or why not
+        // a number the land is made from, asked before the rig has loaded the file: the same file as Load, then the same last good one, else the game's own
+        public static float Early(string name, float own)
+        {
+            if (SwitchedOff) return own;
+            foreach (var f in new[] { Arg("-sheetFile") ?? Path.Combine(Application.streamingAssetsPath, FileName), Arg("-sheetLast") ?? Path.Combine(Application.persistentDataPath, "Balance", "numbers_last_good.csv") })
+                try { if (!File.Exists(f)) continue; var sh = Parse(File.ReadAllText(f)); if (!sh.Refused) return sh.Numbers.TryGetValue(name, out var row) ? row.Value : own; } catch (Exception) { }
+            return own;
+        }
         void Load()
         {
             From = Arg("-sheetFile") ?? Path.Combine(Application.streamingAssetsPath, FileName);

@@ -208,7 +208,7 @@ namespace GE.Survival.CrashWatch
             if (!one) one = FindAnyObjectByType<OneRig>(); if (!ns) ns = FindAnyObjectByType<NightScene>(); if (!fire) fire = FindAnyObjectByType<WoodFireRig>();
             if (!T || !T.Ready || !one || !one.Ready || !ns || !ns.Done || !fire || !fire.Ready || fire.W == null) return;
             // Lead 12-24 (the Level Designer's fault list): the crash is the fixed point on every seed, and on these ten it is open water or a 22 to 38 degree slope. Until a crash place per seed is in (LD-CRASH-PLACE-1) such a seed is refused: the world is seed 1
-            if (!RebuildOn(S) && System.Array.IndexOf(BadCrashSeeds, T.Seed) >= 0) { /* the rebuild finds its own dry place per seed: the list is about the old fixed point only */ Debug.LogWarning($"CW crash: seed {T.Seed} is REFUSED (the crash point there is open water or a steep slope; Level Designer 12-24). The world is made on seed 1 instead"); SeedRefused = T.Seed; T.NewSeed(1); return; }
+            if (!Rebuilt && System.Array.IndexOf(BadCrashSeeds, T.Seed) >= 0) { /* the rebuild finds its own dry place per seed: the list is about the old fixed point only */ Debug.LogWarning($"CW crash: seed {T.Seed} is REFUSED (the crash point there is open water or a steep slope; Level Designer 12-24). The world is made on seed 1 instead"); SeedRefused = T.Seed; T.NewSeed(1); return; }
             // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
             if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); dayStartDone = false; /* SLEEPER-FIX-1: a new start (Alt+R, a new seed) lays 20:00 again, so the noon switch is applied again */ }
             // Lead 12-24 (the director's first play): the start line begins by day. The decided first night (the hull with a fed fire) is not in this play: at 20:00 the walk to the sleeper freezes him 190 m out. Once per start (SLEEPER-FIX-1: also after Alt+R), live switch DayStartHour (0 = the 20:00 wake as before)
@@ -248,7 +248,7 @@ namespace GE.Survival.CrashWatch
         void TmAdd(string k, System.Diagnostics.Stopwatch w) { tm.TryGetValue(k, out var v); tm[k] = (v.ms + w.Elapsed.TotalMilliseconds, v.n + 1); }
         public void TmSay(string when) { if (tm.Count == 0) return; string o = ""; foreach (var kv in tm) o += $" {kv.Key} {kv.Value.ms:0} ms in {kv.Value.n} call(s);"; tm.Clear(); Debug.Log($"CW timing ({when}): the crash rig's start steps, real ms on the main thread (LayStart holds LayCrash and SolidFloors if they ran inside it; steps spread over frames are not in here):{o}"); }
         // the crash's own place: with the rebuild on, where the layout wakes him (the calm zone, the patrols, the sleepers and the Watcher's mountain are measured from it); off, the old wake spot as before
-        Vector3 Home(Vector3 old) { var l = RebuildOn(S) && S.crashOn ? CrashLayout.Current : null; return l != null && l.Ok && l.Seed == T.Seed && l.WakePut != null ? new Vector3(l.Stand.x, T.Gen.Height(l.Stand.x, l.Stand.y), l.Stand.y) : old; }
+        Vector3 Home(Vector3 old) { var l = Rebuilt && S.crashOn ? CrashLayout.Current : null; return l != null && l.Ok && l.Seed == T.Seed && l.WakePut != null ? new Vector3(l.Stand.x, T.Gen.Height(l.Stand.x, l.Stand.y), l.Stand.y) : old; }
         void LayStart() { var tmS = System.Diagnostics.Stopwatch.StartNew(); LayStartIn(); TmAdd("LayStart", tmS); } // the timing probe (the Lead 12-28): black-start time by step
         void LayStartIn()
         {
@@ -448,7 +448,7 @@ namespace GE.Survival.CrashWatch
         // CRASH-REBUILD-1, THE ONE SWITCH (Lead 12-29). OFF (default): the crash site he has played, laid from the Level Designer's model as before, the land uncut.
         // ON: the rebuild: the land is cut by the layout (CrashLayout) and Art's pieces are laid once from it. On by the settings' crashRebuild, by -crashRebuild on the command line, or by a probe.
         public static bool ForceRebuild; static readonly bool rebuildArg = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashRebuild") >= 0;
-        public static bool RebuildOn(CrashWatchSettings s) => ForceRebuild || rebuildArg || (s && s.crashRebuild);
+        public static bool RebuildOn(CrashWatchSettings s, bool land12k) => ForceRebuild || rebuildArg || (s && s.crashRebuild) || land12k; /* Lead 12-29: on the 12 km land the crash place is always the rule's: the played place and its refused seeds belong to today's land */ bool Rebuilt => RebuildOn(S, T && T.Land12kOn);
         public CrashLayout Lay { get; private set; } public readonly List<CrashPiece> Pieces = new List<CrashPiece>(); // the rebuild's layout and pieces; null and empty with the switch off
         void LayCrash() { var tmS = System.Diagnostics.Stopwatch.StartNew(); LayCrashIn(); TmAdd("LayCrash", tmS); }
         // the rebuild's lay: Art's eight pieces, laid ONCE from the layout the land was cut by, and the fires at the layout's places. Nothing after this moves a piece.
@@ -514,7 +514,7 @@ namespace GE.Survival.CrashWatch
         void LayCrashIn()
         {
             Lay = null; Pieces.Clear();
-            if (RebuildOn(S)) { if (!LayPieces()) return; LdFitWorstM = 0f; LdFitNote = "the plan is laid in the crash's own frame (no fit)"; LayCrashEnd(); return; }
+            if (Rebuilt) { if (!LayPieces()) return; LdFitWorstM = 0f; LdFitNote = "the plan is laid in the crash's own frame (no fit)"; LayCrashEnd(); return; }
             var prefab = Resources.Load<GameObject>("CrashWatch/CrashSite_v02");
             if (!prefab) { Debug.LogError("CW: CrashSite_v02 model missing (Resources/CrashWatch)"); return; }
             crashRoot = new GameObject("Crash site (LD grey box CrashSite_v02)").transform;
@@ -1208,7 +1208,7 @@ namespace GE.Survival.CrashWatch
         public float F7FromHullM { get; private set; } = -1f;
         public int SolidParts { get; private set; }
         bool Solid(string n) { if (S.solidParts != null) foreach (var s in S.solidParts) if (!string.IsNullOrEmpty(s) && n.StartsWith(s)) return true; return false; }
-        public bool LdOk => Lay != null || (!RebuildOn(S) && ModelFires.Count >= 8);
+        public bool LdOk => Lay != null || (!Rebuilt && ModelFires.Count >= 8);
         static readonly Vector2 LdWake = new Vector2(24.06f, 31.9f); // the rebuild: his hull place in plan metres, as seed 1 was played. Plan north = the way the hauler slid
         // the plan laid on the world: the best turn-and-shift (no stretch) of the plan's wake spot and fires onto where they were laid
         public void FitPlan()

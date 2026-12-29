@@ -87,10 +87,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             try
             {
                 float eyeOver = 0f; foreach (var a in System.Environment.GetCommandLineArgs()) if (a.StartsWith("-cwEyeOver=")) eyeOver = float.Parse(a.Substring(11), System.Globalization.CultureInfo.InvariantCulture);
-                float offM = CrashLayout.R.OffFlatM; foreach (int run in new[] { 0, 1, 2 })
+                var ids = new List<int>(); foreach (var a in System.Environment.GetCommandLineArgs()) if (a.StartsWith("-cwSeeds=")) foreach (var x in a.Substring(9).Split(',')) ids.Add(int.Parse(x)); bool only = ids.Count > 0; /* -cwSeeds=1,2,3: those seeds, the 12 km land with the rule only */ if (!only) for (int i = 1; i <= 12; i++) ids.Add(i);
+                float offM = CrashLayout.R.OffFlatM; foreach (int run in only ? new[] { 2 } : new[] { 0, 1, 2 })
                 {
                     bool on = run > 0; var t = CwLayerSheets.LandSet(on); CrashLayout.R.OffFlatM = run == 2 ? offM : 0f; string land = run == 0 ? "TODAY" : run == 1 ? "12KM-CENTRE" : "12KM-OFF"; int refused = 0, walkBad = 0;
-                    for (int id = 1; id <= 12; id++)
+                    foreach (int id in ids)
                     {
                         var sw = System.Diagnostics.Stopwatch.StartNew(); var g = t.GameLand(id); double made = sw.Elapsed.TotalSeconds; var site = CwLayerSheets.At(t, id); g.Stamps = new LandStamps(); var c0 = new Vector2(site.x, site.z);
                         // the land about the start place, before anything is cut

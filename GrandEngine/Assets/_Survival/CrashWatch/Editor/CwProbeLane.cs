@@ -28,6 +28,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             var f = T.Gen.Valley?.Forest; var lane = L.Lane; Vector3 P3(Vector2 v, float up) => new Vector3(v.x, r.GroundY(v.x, v.y) + up, v.y);
             LSay($"=== LAYER 7, seed {T.Seed}, {(T.Land12kOn ? "the 12 km land" : "today's land")}, the forest {(f != null ? "ON" : "off")}: {L.Rolled()}");
             if (CwFarCut) { yield return FarCut(r, L, Wait); Done(0); yield break; }
+            {
+                float t = Time.time; while (r.S.sleepersOn && !CrashWatchSleepers.Picked && Time.time - t < 60f) { Keep(); yield return null; }
+                int ok = 0; string s = ""; foreach (var q in CrashWatchSleepers.Spots) { if (q.Ok) ok++; s += $" {Flat(q.At - r.SpawnAt).magnitude:0} m{(q.FromList ? " FROM THE LIST" : "")};"; }
+                LSay($"  the seed asked {seed}, the world made {T.Seed}; the rebuild forced by this gate {CrashWatchRig.ForceRebuild}; the wreck laid by the layout {r.Lay != null}");
+                LGate(T.Seed == seed && CrashWatchRig.SeedRefused == 0, "the world is the seed asked for, none refused"); LGate(!r.S.sleepersOn || ok == r.S.sleeperN, $"sleepers {(r.S.sleepersOn ? "on" : "OFF in this gate")}: {ok} of {r.S.sleeperN} placed:{s}");
+                if (T.Land12kOn) { int listed = 0; foreach (var q in CrashWatchSleepers.Spots) if (q.FromList) listed++; LGate(listed == 0, $"sleepers taken from the hand list on the 12 km land: {listed}"); }
+            }
             // 1 the fires
             {
                 int wet = 0, moved = 0; string s = ""; foreach (var q in L.Fires) { bool dry = true; for (int k = 0; k < 17; k++) { var p = q.At + (k == 0 ? Vector2.zero : CrashLayout.Dir(k * 45f) * (k > 8 ? 2f : 1f)); if (T.Gen.WaterLevel(p.x, p.y) > T.Gen.BareHeight(p.x, p.y) + 0.05f) dry = false; } if (!dry) wet++; if (q.MovedM > 0.01f) moved++; s += $" {q.Kind} {Vector2.Distance(q.At, L.Stand):0} m{(q.MovedM > 0.01f ? $" (moved {q.MovedM:0.0})" : "")};"; }
@@ -57,7 +64,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 { ForestTree t = default; float low = 9f; O.Snow.StandShelter = null; foreach (var x in all) if (!x.Burnt && f.Alive(x.Pos.x, x.Pos.y) > 0.5f && Vector2.Distance(x.Pos, L.Stand) > 150f) { float open = O.Snow.ShelterAt(P3(x.Pos, 0f), 1f); if (open < low) { low = open; t = x; if (low < 0.05f) break; } } O.Snow.StandShelter = stand; var at = P3(t.Pos, 0f); float a = O.Snow.ShelterAt(at, 1f); O.Snow.StandShelter = null; float b = O.Snow.ShelterAt(at, 1f); O.Snow.StandShelter = stand; LGate(a > b + 0.1f, $"that reading can fail: in the live forest the same reading goes from {b:0.00} to {a:0.00}"); }
                 int through = 0; foreach (var k in lane.Trunks) foreach (var x in all) if (CrashLane.Seg(x.Pos, k.Foot, k.Tip) < 0.5f) { through++; break; } LGate(through == 0, $"felled trunks lying through a tree that still stands: {through}");
             }
-            for (int pass = 0; pass < 2; pass++)
+            if (!HasArg("-cwNoStills")) for (int pass = 0; pass < 2; pass++)
             {
                 string tag = pass == 0 ? "night" : "day"; if (pass == 1) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); yield return Wait(6f); } LSay($"--- {tag}: {O.Clock.Face}, {O.Snow.Weather.Kind}");
                 var c = Cam().transform; Shot($"1_wake_{tag}", c.position, c.position + c.forward * 10f, "the play camera as he wakes"); yield return null;
