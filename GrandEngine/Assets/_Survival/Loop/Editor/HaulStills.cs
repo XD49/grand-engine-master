@@ -134,10 +134,12 @@ namespace GE.Survival.Loop.EditorTools
             var watch = HandStart(h, null);
             yield return Seconds(4f);
             HandEnd(watch, name);
-            yield return HsPlay(name);
+            if (HsScanning) yield return HsScan(h, name);
+            else yield return HsPlay(name);
             var mid = (pl.transform.position + h.TheSledge.At) * 0.5f + Vector3.up * 0.7f;
             HsSide(name, mid, new Vector3(-4.6f, 0.9f, 0.6f));
-            yield return HsCam(h, name, h.TheSledge.At + Vector3.up * 0.3f);
+            if (!HsScanning) yield return HsTry(h, name);
+            if (!HsScanning) yield return HsCam(h, name, h.TheSledge.At + Vector3.up * 0.3f);
             GateInput.Hold(Key.W, false);
             yield return Seconds(0.5f);
             yield return GateInput.Tap(Key.Q);
@@ -208,7 +210,7 @@ namespace GE.Survival.Loop.EditorTools
             var axe = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodAxe>();
             var pl = O.Valley.Player;
 
-            bool haulOnly = System.Environment.GetEnvironmentVariable("GE_HAUL_ONLY") == "up";
+            bool haulOnly = System.Environment.GetEnvironmentVariable("GE_HAUL_ONLY") is "up" or "scan";
             var spot = W.CampAt + new Vector3(8f, 0f, -9f);
             if (haulOnly)
             {
@@ -279,9 +281,11 @@ namespace GE.Survival.Loop.EditorTools
             var held = HandStart(h, stem);
             yield return Seconds(4f);
             HandEnd(held, "6_drag_up_10");
-            yield return HsPlay("6_drag_up_10");
+            if (HsScanning) yield return HsScan(h, "6_drag_up_10");
+            else yield return HsPlay("6_drag_up_10");
             HsSide("6_drag_up_10", (pl.transform.position + stem.Mid) * 0.5f + Vector3.up * 0.7f, new Vector3(-4.6f, 0.9f, 0.6f));
-            yield return HsCam(h, "6_drag_up_10", stem.Mid);
+            if (!HsScanning) yield return HsTry(h, "6_drag_up_10");
+            if (!HsScanning) yield return HsCam(h, "6_drag_up_10", stem.Mid);
             GateInput.Hold(Key.W, false);
             yield return Seconds(0.5f);
             yield return GateInput.Tap(Key.Q);

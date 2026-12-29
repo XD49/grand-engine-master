@@ -77,6 +77,64 @@ namespace GE.Survival.Loop.EditorTools
             if (w.Log != null) Check(w.FarUpMax < 0.05f, $"{what}: the far end is on the snow, at most {w.FarUpMax * 100f:0.0} cm off");
             Object.Destroy(w.gameObject);
         }
+        // GE_HAUL_ONLY=scan: he stands still, the camera goes through distances, heights and tilts, and what is in the picture is written down
+        static IEnumerator HsScan(LoopHaul h, string name)
+        {
+            GateInput.Hold(UnityEngine.InputSystem.Key.W, false);
+            yield return Seconds(1f);
+            var r = HaulRules.Live;
+            float b0 = r.cameraBack, u0 = r.cameraUp, d0 = r.cameraDown, s0 = r.cameraS;
+            var cam = O.Valley.Camera.Cam;
+            var pl = O.Valley.Player.transform;
+            r.cameraS = 0.05f;
+            r.camera = true;
+            foreach (float back in new[] { 0f, 1f, 2f, 3f })
+                foreach (float up in new[] { 0f, 1f, 2f, 3f, 4f })
+                    foreach (float down in new[] { 0f, 15f, 30f, 45f, 60f, 75f })
+                    {
+                        r.cameraBack = back;
+                        r.cameraUp = up;
+                        r.cameraDown = down;
+                        yield return Seconds(0.4f);
+                        var me = pl.position;
+                        var mid = h.Roped ? h.TheSledge.At + Vector3.up * 0.3f : W.Dragged.Mid;
+                        var to = Vector3.ProjectOnPlane(me - mid, Vector3.up).normalized;
+                        Vector3 V(Vector3 p) => cam.WorldToViewportPoint(p);
+                        Debug.Log($"LOOPC scan {name} back {back:0} up {up:0} down {down:0}: camera {Vector3.Distance(cam.transform.position, me + Vector3.up):0.0} m from him, pitch {cam.transform.eulerAngles.x:0}; load {V(mid)} its front {V(mid + to * 0.7f)} feet {V(me)} head {V(me + Vector3.up * 1.75f)}");
+                    }
+            r.camera = false;
+            r.cameraBack = b0;
+            r.cameraUp = u0;
+            r.cameraDown = d0;
+            r.cameraS = s0;
+            yield return Seconds(0.5f);
+        }
+        static bool HsScanning => System.Environment.GetEnvironmentVariable("GE_HAUL_ONLY") == "scan";
+        // the second try (the Lead, 29 Dec): near today's distance, raised and tilted down. "near" is that; "steep" is the nearest that shows the load's front edge
+        static IEnumerator HsTry(LoopHaul h, string name)
+        {
+            var r = HaulRules.Live;
+            float b0 = r.cameraBack, u0 = r.cameraUp, d0 = r.cameraDown, s0 = r.cameraS;
+            var cam = O.Valley.Camera.Cam;
+            r.cameraS = 0.05f;
+            r.camera = true;
+            foreach (var (what, back, up, down) in new[] { ("near", 1f, 2f, 45f), ("steep", 3f, 0f, 75f) })
+            {
+                r.cameraBack = back;
+                r.cameraUp = up;
+                r.cameraDown = down;
+                yield return Seconds(0.6f);
+                var mid = h.Roped ? h.TheSledge.At + Vector3.up * 0.3f : W.Dragged.Mid;
+                Debug.Log($"LOOPC try {name} {what}: {Vector3.Distance(cam.transform.position, O.Valley.Player.transform.position + Vector3.up):0.0} m from him, the load's middle {cam.WorldToViewportPoint(mid)}");
+                yield return HsPlay(name + "_" + what);
+            }
+            r.camera = false;
+            r.cameraBack = b0;
+            r.cameraUp = u0;
+            r.cameraDown = d0;
+            yield return Seconds(0.5f);
+            r.cameraS = s0;
+        }
         // the same spot with the haul camera on; the row is put back
         static IEnumerator HsCam(LoopHaul h, string name, Vector3 load)
         {

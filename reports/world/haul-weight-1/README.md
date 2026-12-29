@@ -5,13 +5,13 @@ The step A page (what existed before) is at the bottom.
 
 ## Weak points first
 
-1. **Without the new camera switch he still does not see what he pulls uphill.** `haul.camera` is 0 until the director has judged it. With it on the load is in the picture, but the camera stands 7.2 m further back (about 9 m in all) and he looks small. Less does not reach: the sledge's middle is about 3 m behind him, and looking further down does not help, because the camera then swings over the load. On 20 degrees the sledge's back half is behind the item bar.
+1. **He still does not see what he pulls uphill, and no camera setting I tried is good enough.** The 9 m pull-back was refused: he becomes a dot. The second try, near him but higher and tilted down, does not work either (see "The haul camera, second try"). `haul.camera` stays 0. Seeing the load needs another idea, for example a key to look back; that is a design choice.
 2. **The feel is unjudged.** All shares, limits and the two far points of the curve are my stand-ins.
 3. **Slope and loose snow are proven on the playground's own ramps only** (tables below). Loose snow was measured under the sledge, not under a dragged log.
 4. **Far piles as data work in the playground only** (`haul.park_m` 32 there, 0 in the sheet). A parked pile neither dries nor gets wet, and the crash world's wood refill counts pieces, so it must learn about parked ones first.
 5. **The rule on or off in the middle of a play is proven, a save is not.** Nothing here is kept in the world save.
 6. **The switch off is proven by the crash night and the old playground gate, not by every old gate.**
-7. **The playground's pack does not answer clicks** (found by the 13 red lines, see Proof). Not mended yet.
+7. **The pack's test sees the clicks and his steps, not the real mouse pointer.** Whether the pointer is free or hidden cannot be judged without a window.
 8. **The hand is on the rope and the log by calculation, not by a clip.** He uses one hand, the fingers do not close, and the log's end touches his hip. The axe's handle sticks out a little below his back.
 9. **Rock size.** Two kinds since `../small-drops-look-1/README.md`: the hand rock in the pack and the big one for the arms or the sledge. The river has no big rocks yet.
 
@@ -85,9 +85,25 @@ Found by the pictures and mended:
 | The end lifted to the hand | low, behind him | the end's middle 0.69 m over the snow, the far end on the snow (0.0 cm off) |
 | Axe | upright in the air | against his back, head behind the right shoulder, beside the rifle |
 | Rope | from the hip | from his hand, at most 4 cm off |
-| Load in the play view uphill | out of the picture | in it on 10 and 20 degrees and in the drag, only with `haul.camera` 1 |
+| Load in the play view uphill | out of the picture | in it only with `haul.camera` 1, from 9 m: refused |
 
 Only with `haul.by_weight` on. With it off the drag, the axe and the camera are the old ones.
+
+### The haul camera, second try
+
+`compare_camera2/`, three sheets, each from one spot: today, near and tilted, steep. He stood still while 120 settings were measured in each place: 0 to 3 m back, 0 to 4 m up, 0 to 75 degrees down. "In" means the load's middle is in the picture above its lowest 8 percent (the item bar covers about that much), and his head is in it too.
+
+| Place | Settings with the load's middle in | The nearest of them |
+|---|---|---|
+| Sledge, 10 degrees | 2 of 120 | 8.5 m from him, 75 degrees down |
+| Sledge, 20 degrees | 0 of 120 | none |
+| Dragged tree, 10 degrees | 28 of 120 | 3.6 m, 75 degrees down; or 4.4 m with no tilt |
+
+- Today the camera is about 1.9 m from him, and the sledge's middle is behind it.
+- 1 m back, 2 m up, 45 degrees down: the load is not in the picture on either slope, and he slides down behind the item bar.
+- 3 m back, 75 degrees down, about 5 m from him: the sledge's front edge shows at the bottom, but he is seen from above and the way ahead is gone.
+- A dragged tree alone could be shown from 4.4 m, by going back only. The sledge could not.
+
 
 ## Numbers (all stand-ins unless said)
 
@@ -123,18 +139,19 @@ All without a window. The input system was pumped by the gate, the cursor counte
 
 **Play world, switch off, seed 1, the crash night (`-cw34`):** passed. Warmth, felt cold and fire heat read the same as on the trunk at the clock lines compared (20:30 and 21:00). The hour he first feeds the fire moves from run to run: 22:13 and 00:24 on this branch, 20:54 and 23:21 on the trunk. Two runs each cannot prove that this branch adds nothing to it. What does speak for it: for wood the burning code is unchanged (density is still 500, and the two new stone checks are never true for wood). The first branch run was before the loot rows were added, the second on the final code. In the second trunk run the branch was switched under it after its world was up.
 
-**The playground pack's own gate (`FreeClimbGate.Pack`): 13 red lines, none of them because there is no window.** The gate's keys and clicks arrive. They are older than this branch.
+**The playground's pack: mended.** With the world's rigs there, the pack screen had two owners: the playground's test pack and the world's HUD. Every click was heard by both, Esc closed it and it opened again, and it showed the test pack's things. Now the test pack stands down there, and the one pack is his.
 
-| Red lines | Cause | Real? |
+It also froze him: after a click on "Bench" the pack closed but his keys never came back. He walked 0.0 m in a second of W before, 1.8 m after.
+
+| Gate | Before | After |
 |---|---|---|
-| "panel open: 6 jumps to lane 50 rock" | With the world's rigs in the playground 1 to 0 are the item bar, and lanes go by [ ] and Home (`PlaygroundHost.cs:176`). The gate still asks for the old key | the line is out of date |
-| "Esc closes it too" | One pack screen has two owners: the playground's test pack and the world's HUD (`WorldHud.Pack`). The test pack closes it, the HUD opens it again in the same frame | **real** |
-| the 7 lines about moving stacks by clicks, and "closed with a stack picked" | Each click is heard by both: the first picks the stack, the second lays it back | **real** |
-| "Q puts one stick down", "a click outside drops the stack", "a click on the plate drops nothing" | follow from the stacks that did not move | same cause |
+| `FreeClimbGate.PackWorld` (new): the playground as he plays it, 25 lines | 12 red | all green |
+| `FreeClimbGate.Pack` (old): the test pack, now on the bare playground without the world's rigs, where it still lives | 13 red | passed |
 
-Proof: with only the HUD's part of the pack silenced, all 12 go green and the gate runs to its end (110 lines green). Two stay red, both the lane key; the second ("off: ... the numbers jump to the lanes") was never reached before.
+The two lines about the lane key were out of date only where the world's rigs are. The new gate asks there that 6 picks the bar's sixth place and does not jump to a lane, with the test panel open and closed.
 
-The test pack has a `StandDown()` for exactly this, made when the world's rigs came into the playground, and no game code calls it. So in the playground the bar and the pack show the test pack's things, not the axe and matches he was given. The play world has no test pack, so it is not touched by this.
+One line of the "after" run is a mended test, not a mended game: the axe has a picture and no letters, and the first version asked for letters. His walks are now all measured from the same flat place.
+
 
 **Crash night after the invisible-log mend (`-cw34`, seed 1, switch off):** PASS. Run again after the hand and the haul camera: PASS.
 
@@ -149,7 +166,9 @@ The test pack has a `StandDown()` for exactly this, made when the world's rigs c
 1. Two rock sizes: built, see `../small-drops-look-1/README.md`. The river has no big rocks yet.
 2. Proof for the slope: done for the sledge and the drag (`LoopTools.HaulGroundGate`).
 3. The rope in his hand and the hand on the log: done.
-4. One owner for the playground's pack screen, and the gate's two lane lines brought up to date.
+4. One owner for the playground's pack screen: done.
+5. Seeing the load uphill: waits for a design choice.
+6. Later: a two-hand grip with closed fingers, the length of the axe's handle.
 
 ---
 
