@@ -41,3 +41,25 @@ LoopGun FrameRow/ModRow; FoodKind rows; CrashWatchSettings.finds; CrashWatchOwnJ
 ## Lead's proposed order (NOT approved)
 0 table reader beside the sheet; 1 thing table; 2 recipes; 3 stat list + modifiers; 4 held thing + weapon rows + ammo as item;
 5 enemy table; 6 loot + container; 7 one building system; 8 zone/biome rows. Side: key table, interact list, delete old duplicates.
+
+## Second sweep, 29 Dec evening (asked by the director: "check again")
+Read by one reader on a copy of the trunk, static only; the Lead checked the quoted lines of 1-5, 7, 9, 12, 13 himself. Counts are from searches. Not checked: scenes and assets (which copy runs live is inferred), whether grid walls can burn.
+
+1. HARM: no common "can be harmed". Core/IHit.cs:7 Hit(dmg, point, weakPoint) has no kind of harm and no material; walls use a second interface (Core/IBreakCell.cs:8); trees count axe swings (FireScene/WoodAxe.cs:313); the core blast handles swarm, breakers, ice by hand (Swarm/SwarmSleeper.cs:419-431). Harm to the player is the same four lines copied in Swarm/SwarmLife.cs:394, Swarm/SwarmBreaker.cs:324, Camp/FallHurt.cs:50, NightHealth, LoopGun.
+2. MATERIAL guessed from object names: LoopGun.cs:1066 (n.Contains("wood") || "log" || "plank" ...), FireScene/FireRig.cs:588 (n == "Metal plate"), weak point = a collider named "eye" (LoopGun.cs:681), wreck parts by name prefix. Name tests in 33 runtime files.
+3. CATCHING FIRE x4: loose wood (Fire/WoodFire.cs), standing trees (Fire/ForestStand.cs), wall posts with their own timer (Camp/PostWall.cs:241-245), old Fire/Burn.cs.
+4. HEAT GIVEN OFF: one function slot, Snow/SnowRig.cs:54 ExtraHeat, wrapped by each new source (FireScene/WoodFireRig.cs:167, Camp/WindShelter.cs:62); wind weakening of fire heat has two formulas (WoodFireRig.cs:497, WindShelter.cs:70); fire burn harm reaches the player only (FireScene/Night/NightHealth.cs:34-42).
+5. SIGNALS AND SENSES: CrashWatchOwnJob.cs:36-48 Interest.Raise(kind, at) is a good start but has only Fire and Shot and only patrols listen; shots found by polling a counter twice; "nearest fire" written 8+ times; line of sight ~4 times; fog share twice.
+6. KEPT CHANGES AND FAR-AWAY RUNNING: four users each packing their own numbers (snow, prints, picked items, fires); nothing for walls, felled trees, bodies, loot, sleepers, enemies; only fires advance while away; four save formats.
+7. GROUND KINDS as if-chains: speed (Move/MoveRules.cs:90), sliding (:123), haul friction (Haul/TrunkRules.cs:118), colour, climbing; GroundKind tested in 28 files. Live footsteps always "footstep_snow" (Camp/LoopSfx.cs:70).
+8. THIN ICE x2: Terrain/ThinIce.cs player only, no weight; Loop/IcePlay/IceField.cs has weight, blast, fire melt but is used in Loop only.
+9. TEXT drives behaviour: refusal sound by matching message words (Camp/LoopSfx.cs:46,64), self-harm by why.StartsWith("your") (LoopGun.cs:756); ~20 Say() methods, WorldHud.cs:259-347 nine fixed branches; no text table, no map-marker list.
+10. PLACING: Items/ItemPlacer rows are right; dead wood, trees, wreck rocks, sleepers, frozen dead, camp stones each have own code; no general respawn rule.
+11. WEATHER read by its name: WeatherKind tested in 14 files instead of reading wind or snowfall.
+12. CLIMB MOVES by clip name: `climb.name == "climb low b"` style in 7 files (Anim/Mix/MixBody.cs:103).
+13. LIGHTS: AddComponent<Light> in 14 files with typed-in colour and range; fire lamps found by the name "Firelight" (FireScene/FireLampShadows.cs:51).
+14. HOOKS: features extend others by wrapping one function slot (order matters); command-line switches parsed by hand in 11 files.
+
+Already a system: Core/WalkerEnv (cold + wind per walker), Snow/Felt.cs feels-like, Weather/WeatherSim + ClimateMap, One/DayClock, Items/ItemRules, Core/RestRule, Core/SheetRows, Core/Sfx.
+
+Duplicates, the Lead's pick: fire = Fire/WoodFire; digging = Dig2; stack = CarrySettings; health = the body's (ColdBody), then a STATS row; building = Loop/Grid/GridBuild (his 26 Dec "from the wall mechanic we already build"); pack = Inventory (drop PlaygroundPack copy); food into the inventory; thin ice = IceField's rules in the world; hauling and hand lights not yet picked.
