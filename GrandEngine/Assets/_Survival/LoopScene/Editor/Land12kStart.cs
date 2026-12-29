@@ -11,7 +11,7 @@ namespace GE.Survival.LoopScene.EditorTools
 {
     // LAND-12K-1: the menu's own start on the 12 km land (or today's, without -l12kOn): seconds of black, where they went, where he stands, the errors, one picture.
     // The land asset is changed in memory for this run only.
-    //   -executeMethod GE.Survival.LoopScene.EditorTools.Land12kStart.RunAndQuit -l12kOut <folder> [-l12kOn] [-l12kSeed n] [-l12kForest [-l12kProfile]] [-l12kQuick] [-l12kSecond: this start must read its net]
+    //   -executeMethod GE.Survival.LoopScene.EditorTools.Land12kStart.RunAndQuit -l12kOut <folder> [-l12kOn] [-l12kSeed n] [-l12kForest [-l12kProfile]] [-l12kQuick] [-l12kDie: at the end he falls 14 m, dies, and the world must come back whole] [-l12kSecond: this start must read its net]
     public static class Land12kStart
     {
         static float waterAt = -1f; static bool waterDark; static readonly bool quick = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kQuick") >= 0; // quick: the start's seconds alone
@@ -61,6 +61,36 @@ namespace GE.Survival.LoopScene.EditorTools
             var rt = RenderTexture.GetTemporary(1280, 720, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex);
         }
+        // the gate's walk: 1 m steps towards the forest's middle and on, each the straightest that does not go over a step or a steep place (over 0.7 m of height in the next metre, 1.6 m in the next three) or into water.
+        // He is moved, not walked, so a bank he would climb down or go round would else be a drop. The straight line's own worst steps are said beside it: the way must not hide a cliff from the reader
+        static readonly List<Vector2> way = new List<Vector2>(); static bool dieWanted = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kDie") >= 0; static bool sawBlack; static GE.Survival.FireScene.ColdBody cold;
+        static void LayWay(TerrainOne t, Vector2 from, Vector2 to, int metres)
+        {
+            way.Clear(); way.Add(from); var g = t.Gen; float H(Vector2 q) => g.Height(q.x, q.y); bool Wet(Vector2 q) => g.WaterLevel(q.x, q.y) > g.Height(q.x, q.y); var d0 = (to - from).normalized; var p = from; int bent = 0, stuck = 0; float worst1 = 0f, worst3 = 0f, line1 = 0f, line3 = 0f, lineAt = 0f, last = 0f;
+            for (int k = 0; k < metres; k++) { float s1 = Mathf.Abs(H(from + d0 * (k + 1)) - H(from + d0 * k)), s3 = H(from + d0 * k) - H(from + d0 * (k + 3)); if (s1 > line1) { line1 = s1; lineAt = k; } line3 = Mathf.Max(line3, s3); }
+            var goal = from + d0 * metres * 1.5f;
+            for (int k = 0; k < metres; k++)
+            {
+                var d = (goal - p).normalized; float bestC = 1e9f; var bestD = d; float bestA = 0f;
+                for (int a = -12; a <= 12; a++) { float r = a * 12.5f * Mathf.Deg2Rad, ca = Mathf.Cos(r), sa = Mathf.Sin(r); var v = new Vector2(d.x * ca - d.y * sa, d.x * sa + d.y * ca); float h = H(p), s1 = Mathf.Abs(H(p + v) - h), s3 = Mathf.Abs(H(p + v * 3f) - h); bool no = s1 > 0.7f || s3 > 1.6f || Wet(p + v) || Wet(p + v * 3f); float c = Mathf.Abs(a) + 0.5f * Mathf.Abs(a - last) + s3 * 2f + (no ? 1000f + 100f * s1 : 0f); if (c < bestC) { bestC = c; bestD = v; bestA = a; } }
+                if (bestC >= 1000f) stuck++; if (bestA != 0f) bent++; last = bestA; var n = p + bestD; worst1 = Mathf.Max(worst1, Mathf.Abs(H(n) - H(p))); if (way.Count > 2) worst3 = Mathf.Max(worst3, H(way[way.Count - 3]) - H(n)); p = n; way.Add(p);
+            }
+            Say($"  the gate's way: {metres} m, {bent} steps bent off the straight line, ends {(p - from).magnitude:0} m from its start; its worst step {worst1:0.00} m in 1 m, {worst3:0.00} m down in 3 m; the straight line's worst {line1:0.00} m in 1 m ({lineAt:0} m on), {line3:0.00} m down in 3 m; land {H(from):0.0} m at its start, {H(p):0.0} m at its end"); Check(stuck == 0, $"a way without a drop or water was found ({stuck} steps had none)");
+        }
+        static Vector2 WayAt(float m) { int i = Mathf.Clamp(Mathf.FloorToInt(m), 0, way.Count - 2); return Vector2.Lerp(way[i], way[i + 1], Mathf.Clamp01(m - i)); }
+        // -l12kDie: a true fall, the game's own death and restart; then the world must be whole again
+        static void DieStep(TerrainOne t, float now, bool black)
+        {
+            if (step == 20) { cold = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); var p = t.Player.transform.position; t.Player.Teleport(p + Vector3.up * 14f, 0f); sawBlack = false; step = 21; stepAt = now; Say($"  FORCED for the restart: he is let go 14 m over the ground at {p.x:0}, {p.z:0}"); return; }
+            if (step == 21) { if (black) { sawBlack = true; step = 22; stepAt = now; Say($"  the restart's black came; errors so far {errors.Count}"); } else if (now - stepAt > 30f) { Check(false, $"he died and a restart began (health {(cold ? cold.Health : -1f):0}, dying {(cold && cold.Dying)})"); step = 5; } return; }
+            if (step == 22) { if (t && t.Ready && !black) { step = 23; stepAt = now; } else if (now - stepAt > 300f) { Check(false, "the world came back within 300 s"); step = 5; } return; }
+            if (step == 23 && now - stepAt > 6f)
+            {
+                var p = t.Player.transform.position; cold = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); float off = (new Vector2(p.x, p.z) - Wake(t)).magnitude, g = t.Ground.SurfaceHeight(p.x, p.z); Check(cold && !cold.Dying && cold.Health > 90f, $"after the restart he lives: health {(cold ? cold.Health : -1f):0}"); Check(off < 5f && Mathf.Abs(p.y - g) < 3f, $"he wakes where he first woke, on the ground: {off:0.0} m from it, {p.y - g:0.00} m over it");
+                if (forest) { var f = t.Gen.Valley.Forest; fw = GE.Survival.Camp.ForestWood.I; var v = t.ForestView; Check(f != null && fw && v && v.TreesUp > 100, $"the forest stands again: {(v ? v.TreesUp : 0)} trees drawn or held; felled ones forgotten: {(fw ? fw.Felled : -1)}"); }
+                dieWanted = false; step = 5;
+            }
+        }
         // the forest: he is put in the middle of the live trees; they are the axe's own there; one is felled with the axe's own strikes
         static GE.Survival.Camp.ForestWood fw; static GE.Survival.FireScene.WoodAxe axe; static GE.Survival.FireScene.WoodAxe.Standing tree; static float stepAt; static int wood0, felled0, frames; static float slow, sum; static float nextHit;
         static void IntoForest(TerrainOne t, float now)
@@ -96,14 +126,15 @@ namespace GE.Survival.LoopScene.EditorTools
             if (step == 12 && now - stepAt > 8f)
             {
                 bool again = false; foreach (var s in axe.Trees) if ((new Vector2(s.At.x, s.At.z) - felledAt).magnitude < 0.2f) again = true; Check(!again && fw.Felled == 1 && fw.Real > 20, $"back again: {fw.Real} real, the felled one {(again ? "stands again" : "stays felled")}");
-                step = 13; stepAt = now; ProfileOn(); Cpu(true); walkFrom = t.Player.transform.position; frames = longF = 0; sum = slow = 0f;
+                step = 13; walkFrom = t.Player.transform.position; LayWay(t, new Vector2(walkFrom.x, walkFrom.z), f.Centre, 200); stepAt = now; ProfileOn(); Cpu(true); frames = longF = 0; sum = slow = 0f;
             }
             // a walk of 40 s at 5 m/s from tree to tree towards the middle and on: what a frame costs while new trees come up round him
             if (step == 13)
             {
                 float s = now - stepAt; if (s > 2f) { float dt = Time.unscaledDeltaTime; frames++; sum += dt; slow = Mathf.Max(slow, dt); if (dt > 0.1f) longF++; float ours = fw.WorkMs + v.WorkMs; oursMax = Mathf.Max(oursMax, ours); if (ours > 20f) oursLong++; mostReal = Mathf.Max(mostReal, fw.Real); }
                 if (s > 42f) { Say($"  walking through it, 200 m at 5 m/s (FORCED: moved, no key): {1000f * sum / Mathf.Max(1, frames):0.0} ms a frame, slowest {1000f * slow:0} ms, {longF} frames over 100 ms of {frames}; the forest's own work {oursMax:0} ms at the most, over 20 ms in {oursLong} frames; most real trees at once {mostReal} (batch, home PC; no pass mark)"); Say($"  this gate's own step in the walk: {ownMax:0} ms at the most"); ProfileOff(); CpuSum(); ToSlope(t); step = 14; stepAt = now; return; }
-                var d = new Vector2(f.Centre.x - walkFrom.x, f.Centre.y - walkFrom.z).normalized; float go = Mathf.Max(0f, s - 2f) * 5f; float x = walkFrom.x + d.x * go, z = walkFrom.z + d.y * go; long own0 = System.Diagnostics.Stopwatch.GetTimestamp(); t.Player.Teleport(new Vector3(x, t.Ground.SurfaceHeight(x, z) + 0.1f, z), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg); ownMax = Mathf.Max(ownMax, (System.Diagnostics.Stopwatch.GetTimestamp() - own0) * 1000f / System.Diagnostics.Stopwatch.Frequency);
+                float go = Mathf.Min(way.Count - 1.01f, Mathf.Max(0f, s - 2f) * 5f); var at = WayAt(go); var d = (WayAt(go + 1f) - WayAt(go - 1f)).normalized; long own0 = System.Diagnostics.Stopwatch.GetTimestamp();
+                t.Player.Teleport(new Vector3(at.x, t.Player.SupportHeight(at.x, at.y) + 0.1f, at.y), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg); t.Player.Controller.Move(Vector3.down * 0.3f); /* onto the ground every frame: held 0.1 m over it he never stood, and a way downhill added up to one long fall */ ownMax = Mathf.Max(ownMax, (System.Diagnostics.Stopwatch.GetTimestamp() - own0) * 1000f / System.Diagnostics.Stopwatch.Frequency);
                 Cpu(false); ProfileRead(false);
             }
             if (step == 14 && now - stepAt > 10f) { Ends(t, $"on a slope of {t.Gen.SlopeDeg(p.x, p.z):0} degrees"); SlopeStill(t); ToOpen(t); step = 18; stepAt = now; }
@@ -252,6 +283,10 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (step == 1 && now - liftAt > 10f) { step = 2; ClockTo(false); }
                 if (step == 2 && now - liftAt > 16f) { step = 4; Stills(t, "day"); ClockTo(true); }
                 if (step == 4 && now - liftAt > 22f) { step = forest ? 6 : 5; Stills(t, "night"); if (forest) IntoForest(t, now); }
+                // he died where the gate did not want it, or the scene is being loaded anew: said in words and ended, never read on
+                if (step >= 1 && step < 20) { if (!cold) cold = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); if (!t || !t.Ready || black || (cold && cold.Dying)) { Check(false, $"he died or the world was loaded anew at the gate's step {step}: a fault of the gate's own walk, or something killed him (health {(cold ? cold.Health : -1f):0}, warmth {(cold ? cold.Warmth : -1f):0}, the land there {(bool)t}, black {black}); the FALL or death line is in the log"); for (int k = 0; k < errors.Count && k < 12; k++) Say("  " + errors[k]); Done(); return; } }
+                if (step == 5 && dieWanted && now - liftAt > 23f) step = 20;
+                if (step >= 20) { DieStep(t, now, black); return; }
                 if (step >= 6) ForestStep(t, now);
                 if (step == 5 && now - liftAt > 23f) { step = 3; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kSleepers") >= 0) SleeperWhy.Run(t, Say); Say($"errors in the start: {errors.Count}"); for (int k = 0; k < errors.Count && k < 12; k++) Say("  " + (errors[k].Length > 400 ? errors[k].Substring(0, 400) : errors[k])); Check(errors.Count == 0, "no error"); Done(); }
             }

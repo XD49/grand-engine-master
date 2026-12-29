@@ -9,12 +9,13 @@ namespace GE.Survival.Terrain.EditorTools
 {
     // LAND-12K-1: where the seconds of a first start's river net go, per seed and per try. It calls ValleyNet's own steps in the constructor's order (no game code changed),
     // times each, and checks on -costCheck seeds that the land it made is the constructor's own.
-    //   -executeMethod GE.Survival.Terrain.EditorTools.NetCost.RunAndQuit -costOut <file> -costSeeds 1,21,85,91 [-costCheck 85]
+    //   -executeMethod GE.Survival.Terrain.EditorTools.NetCost.RunAndQuit -costOut <file> -costSeeds 1,21,85,91 [-costCheck 85] | -costPair 1,21,85,91 -costToday 1,2
     public static class NetCost
     {
         const BindingFlags B = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         static string Arg(string n) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
         static object Call(ValleyNet v, string m, params object[] a) { try { return typeof(ValleyNet).GetMethod(m, B).Invoke(v, a); } catch (TargetInvocationException e) { throw e.InnerException; } }
+        static ValleyNetSettings Today(int seed) => ValleyMap.NetSettingsOf(AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset").shape.valley.netJson);
         public static void RunAndQuit()
         {
             int code = 0; string file = Arg("-costOut");
@@ -23,13 +24,25 @@ namespace GE.Survival.Terrain.EditorTools
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(file)); File.WriteAllText(file, ""); var check = new List<string>((Arg("-costCheck") ?? "").Split(','));
                 var warm = new ValleyNet(1, Land12k.Net(1)); Say($"warm up: seed 1 once ({warm.BuildMs / 1000:0.0} s, the cutting jobs compiled in it; not counted below); other Unity programs {Process.GetProcessesByName("Unity").Length - 1} (its own workers among them)");
+                // -costPair: each seed made by the plain search and by the list of spots, on the 12 km land and (-costToday) on today's: everything a start and a land hang on must be equal
+                if (Arg("-costPair") != null)
+                {
+                    int all = 0, red = 0; var was = ValleyNet.PlainSearch;
+                    foreach (var kind in new[] { "12 km", "today" }) foreach (var one in (Arg(kind == "today" ? "-costToday" : "-costPair") ?? "").Split(','))
+                    {
+                        if (one == "") continue; int seed = int.Parse(one); var got = new string[2]; var took = new double[2]; float at = 0f;
+                        for (int k = 0; k < 2; k++) { ValleyNet.PlainSearch = k == 0; var s = kind == "today" ? Today(seed) : Land12k.Net(seed); var v = new ValleyNet(seed, s); took[k] = v.BuildMs / 1000; at = v.StartUneven; got[k] = $"net {v.Fingerprint()}, start {v.StartX:R} {v.StartZ:R} (found {v.HasStart}), used seed {v.UsedSeed}, try {v.Tries}, uneven {v.StartUneven:R}, no pocket {v.StartNoPocket}, front {s.startFrontTan:R}, levelled {s.startLevelM:R}, {v.Rivers.Count} rivers, {v.HomeFilledCells} filled, {v.HomeCheck}"; }
+                        bool same = got[0] == got[1]; all++; if (!same) red++; Say($"{(same ? "PASS" : "FAIL")} {kind} seed {seed}: {(same ? "the same" : "DIFFERENT")}; plain {took[0]:0.0} s, now {took[1]:0.0} s; {got[1]}{(same ? "" : "\n     plain: " + got[0])}");
+                    }
+                    ValleyNet.PlainSearch = was; Say(red == 0 && all > 0 ? $"PASS {all} lands, all the same" : $"FAIL {red} of {all} differ"); EditorApplication.Exit(red == 0 && all > 0 ? 0 : 1); return;
+                }
                 foreach (var one in Arg("-costSeeds").Split(','))
                 {
                     int seed = int.Parse(one); var s = Land12k.Net(seed); int tries = s.maxTries; float level = s.startLevelM; s.maxTries = 0; var v = new ValleyNet(seed, s); s.maxTries = tries; // the empty net; its tries are made below
                     double all = 0; string lines = ""; bool got = false; int used = 0, t = 1;
                     for (; t <= tries && !got; t++)
                     {
-                        used = t == 1 ? seed : seed * 7919 + t * 104729; v.UsedSeed = used; v.Tries = t; var sw = Stopwatch.StartNew(); Call(v, "Build", used); double build = sw.Elapsed.TotalSeconds, cut = v.ErodeMs / 1000;
+                        used = t == 1 ? seed : seed * 7919 + t * 104729; v.UsedSeed = used; v.Tries = t; var sw = Stopwatch.StartNew(); typeof(ValleyNet).GetField("spots", B).SetValue(v, null); Call(v, "Build", used); double build = sw.Elapsed.TotalSeconds, cut = v.ErodeMs / 1000;
                         // FindStart, step by step as ValleyNet has it
                         sw.Restart(); double look = 0, slow = 0, mend = 0; int looks = 0; string where = "no main junction";
                         var big = (bool[])Call(v, "BigLakes"); var water = v.Area; float rma = s.riverMinArea; var sea = (bool[])typeof(ValleyNet).GetField("sea", B).GetValue(v); int n = v.N;

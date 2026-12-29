@@ -803,7 +803,7 @@ namespace GE.Survival.Terrain
             if (js.Count == 0) return false;
             var dJunc = Chamfer(i => false, js);
             var dSea = sea != null ? Chamfer(i => sea[i]) : null;
-            float front0 = S.startFrontTan, level0 = S.startLevelM;
+            float front0 = S.startFrontTan, level0 = S.startLevelM; spots = null;
             for (float inl = sea != null ? S.startInlandM : 0f; ; inl = (float)(inl - 250f))
             {
             float ff = S.startFlatM; bool got = FindStartAt(inl, dSea, big, dLake, dRiver, dJunc);
@@ -874,7 +874,60 @@ namespace GE.Survival.Terrain
             int x0 = Ci(StartX), z0 = Ci(StartZ), n = (int)((float)(((float)(S.startFlatR + 90f)) / Cell)) + 1; float h = H[z0 * N + x0];
             for (int z = z0 - n; z <= z0 + n; z++) for (int x = x0 - n; x <= x0 + n; x++) { int i = z * N + x; if (Water[i] > 0f || Area[i] >= S.riverMinArea) continue; float d = (float)(Sqrtf((float)((x - x0) * (x - x0) + (z - z0) * (z - z0))) * Cell); H[i] = (float)(H[i] + ((float)(((float)(1f - Smooth(S.startFlatR, (float)(S.startFlatR + 90f), d))) * ((float)(h - H[i]))))); }
         }
+        // LAND-12K-1 (the Lead 12-29, first starts): one try asks for a start up to 540 times, each time a little looser. What a spot IS does not change between those looks (its water, junction, height
+        // range, view, banks), only what is ALLOWED does (metres from the shore, the front, the unevenness, the pocket's share). So the spots that can ever do are listed once per try with their
+        // facts, the dear facts are worked out once when first asked for, and each look reads the list in the plain search's order: the same start, found or not found, as the plain search below
+        sealed class Spot { public int I, X, Z; public float Sea, Fu, Fw, Range, Sees; public int Rest; }
+        List<Spot>[] spots; /// <summary>a probe only: the plain search, for the comparison (also -netSearchPlain)</summary>
+        public static bool PlainSearch = Array.IndexOf(Environment.GetCommandLineArgs(), "-netSearchPlain") >= 0;
+        List<Spot> Spots(int pass, float[] dSea, float[] dLake, float[] dRiver, float[] dJunc)
+        {
+            if (spots == null) spots = new List<Spot>[2]; if (spots[pass] != null) return spots[pass];
+            var l = new List<Spot>(); int n2 = N * N, fr = (int)(float)(S.startFlatR / Cell);
+            for (int z = 2; z < N - 2; z += 2) for (int x = 2; x < N - 2; x += 2)
+            {
+                int i = z * N + x; float xm = X(i), zm = Z(i);
+                if (Math.Min(Math.Min(xm, (float)(S.worldM - xm)), Math.Min(zm, (float)(S.worldM - zm))) < S.startEdgeM) continue;
+                if (S.startAtX >= 0f) { float ax = (float)(xm - (float)(S.startAtX * S.worldM)), az = (float)(zm - (float)(S.startAtZ * S.worldM)); if (Sqrtf((float)((float)(ax * ax) + (float)(az * az))) > (float)(S.startAtR * startGrow)) continue; }
+                else if (S.giants != null && S.giants.Count > 0) { var g0 = S.giants[0]; float gx = (float)(xm - (float)(g0.x * S.worldM)), gz = (float)(zm - (float)(g0.z * S.worldM)), gd = Sqrtf((float)((float)(gx * gx) + (float)(gz * gz))); if (gd < S.startGiantMinM || gd > S.startGiantMaxM) continue; }
+                if (Water[i] > 0f || (pass == 0 ? dLake[i] > S.startPondM : dRiver[i] > S.startRiverBesideM) || dLake[i] < 25f || dJunc[i] > S.startJunctionM || dRiver[i] < S.startRiverM) continue;
+                float lo = H[i], hi = H[i]; bool ok = true; int wetC = 0, allC = 0;
+                for (int dz = -fr; dz <= fr && ok; dz += 2) for (int dx = -fr; dx <= fr; dx += 2)
+                {
+                    if (dx * dx + dz * dz > fr * fr) continue; int j = (z + dz) * N + x + dx; if (j < 0 || j >= n2) { ok = false; break; }
+                    allC++; if (Water[j] > 0f) { wetC++; continue; } float h = H[j]; if (h < lo) lo = h; if (h > hi) hi = h;
+                }
+                if (!ok || (S.startWetShare < 1f && wetC > S.startWetShare * allC)) continue;
+                var s = new Spot { I = i, X = x, Z = z, Sea = dSea != null ? dSea[i] : 0f, Range = (float)(hi - lo), Sees = -1f }; if (S.form == 1) { Local(xm, zm, out float fu, out float fw); s.Fu = fu; s.Fw = fw; }
+                l.Add(s);
+            }
+            return spots[pass] = l;
+        }
         bool FindStartAt(float inl, float[] dSea, bool[] big, float[] dLake, float[] dRiver, float[] dJunc)
+        {
+            if (PlainSearch || S.startCount) return FindStartPlain(inl, dSea, big, dLake, dRiver, dJunc);
+            float best = float.MaxValue; int bi = -1;
+            for (int pass = 0; pass < 2 && bi < 0; pass++)
+            {
+                if (pass == 1 && !(S.startRiverBesideM > 0f)) break;
+                foreach (var s in Spots(pass, dSea, dLake, dRiver, dJunc))
+                {
+                    int i = s.I; if (dSea != null && s.Sea < inl) continue;
+                    if (S.form == 1 && S.startFrontTan > 0f && (s.Fw <= 0f || Math.Abs(s.Fu) > (float)(S.startFrontTan * s.Fw))) continue;
+                    if (s.Range > S.startFlatM) continue;
+                    float score = (float)((float)((float)(s.Range / S.startFlatM) + (float)(dJunc[i] / S.startJunctionM)) + (pass == 0 ? (float)((float)(0.5f * dLake[i]) / S.startPondM) : (float)((float)(0.5f * dRiver[i]) / S.startRiverBesideM)));
+                    if (score >= best) continue;
+                    if (s.Rest == 0) s.Rest = (!(S.startAboveWaterM > 0f) || AboveWater(s.X, s.Z, Math.Min(dLake[i], dRiver[i]))) && (!(S.startBankM > 0f) || BankClear(s.X, s.Z)) && (!(S.form == 1 && S.startSeesM > 0f) || SeesCrown(s.X, s.Z)) ? 1 : 2;
+                    if (s.Rest == 2) continue;
+                    if (S.formOpen >= 1 && S.startSeesPocket > 0f) { if (s.Sees < 0f) s.Sees = SeesPocket(s.X, s.Z); if (s.Sees < S.startSeesPocket) continue; }
+                    best = score; bi = i;
+                }
+            }
+            if (bi < 0) return false;
+            StartX = X(bi); StartZ = Z(bi); HasStart = true; return true;
+        }
+        // the plain search: every spot looked at again on every call. Kept for the count (startCount) and for the proof that the list above gives the same start
+        bool FindStartPlain(float inl, float[] dSea, bool[] big, float[] dLake, float[] dRiver, float[] dJunc)
         {
             int n2 = N * N;
             int fr = (int)(float)(S.startFlatR / Cell); float best = float.MaxValue; int bi = -1;
