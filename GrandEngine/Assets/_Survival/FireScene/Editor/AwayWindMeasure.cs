@@ -70,6 +70,8 @@ namespace GE.Survival.FireScene.EditorTools
             var f = Path.Combine(Application.streamingAssetsPath, "Balance", "numbers.csv"); var val = new Dictionary<string, float>();
             if (File.Exists(f)) foreach (var l in File.ReadAllLines(f)) { var x = l.Split(','); if (x.Length > 1 && SheetRows.Num(x[1], out var v)) val[x[0].Trim()] = v; }
             foreach (var h in SheetRows.homes) if (h.On == typeof(WoodFireSettings) && h.Set != null && val.TryGetValue(h.Name, out var v)) h.Set(set, v);
+            // the wind eat is written into the fire each frame by WindShelter from the camp's row fire.wind_eats (its wind on by default): read it the same way
+            if (val.TryGetValue("fire.wind_eats", out var eat)) set.windEatPerMs = eat;
             if (val.TryGetValue("world.night_min", out var nm)) c.nightMin = nm;
             nightS = GE.Survival.One.DayClock.NightS(c); return set;
         }
