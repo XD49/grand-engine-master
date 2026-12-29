@@ -401,6 +401,8 @@ namespace GE.Survival.Camp
             OpenBox(kb, p); LidSwing();
             if (HasLamp && kb != null && kb.uKey.wasPressedThisFrame) SetLamp(!LampOn);
             // FAST-1 (director 12-17): a weak narrow hand light from minute 0 on U, so the night by the fire is not dead time; the box lamp replaces it
+            // LIGHT-OFF-1 (director 29 Dec: "We scrap the while thing"): made only with the switch light.hand_from_start on; off, no light, U does nothing before the box lamp
+            if (!HandFromStart && !TestHand) return;
             var cam = Camera.main;
             if (!hand && cam)
             {
@@ -463,6 +465,7 @@ namespace GE.Survival.Camp
             lid.parent.localRotation = Quaternion.Euler(0f, 0f, 110f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.4f)));
             if (inner) { inner.intensity = 3f * Mathf.Clamp01(1f - (t - 0.3f) / 2.5f); if (inner.intensity <= 0f) { Destroy(inner.gameObject); inner = null; } }
         }
+        public static bool HandFromStart; // my-switches light.hand_from_start (CampSheetRows), off
         public bool HandOn { get; private set; } bool handSaid; public static bool TestHand;
         public Light HandLight => hand;
         public void TakeLamp()
