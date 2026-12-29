@@ -100,7 +100,7 @@
 ### A fire's light reaches as far as its warmth
 
 - **Its name in the file:** `fire.light_follows_warmth`
-- **What it does:** a fire's light on the snow ends where its warmth ends, for a small fire and a big one alike. The warmth is not changed; only the light is moved (a bigger fire lights a wider ring of snow than today).
+- **What it does:** a fire's light on the snow ends where its warmth ends, for a small fire and a big one alike. The warmth is not changed; only the light is moved (a bigger fire lights a wider ring of snow than today). Close to the fire the light is never brighter than today, and a little softer, so the snow, stones, logs and flames there are no longer washed out to flat yellow. The rows starting `fire.light_` tune it.
 - **Default: OFF.** Off means the fire's light is exactly as today.
 - **To turn it on:** write `fire.light_follows_warmth,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.light_follows_warmth,0`

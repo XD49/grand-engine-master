@@ -31,7 +31,7 @@ namespace GE.Survival.FireScene
         public static bool OneBody = true; public static int BodyTongues = 5;   // PILE-2: one flame body + a few tongues over a lit pile (off = PILE-1's spikes)
 
         const int MaxTongues = 14;   // PILE-1: a wide pile takes more tongues (was 9)
-        FireSceneSettings s; Transform coals, wood; Light lamp; ParticleSystem smoke, steam, sparks;
+        FireSceneSettings s; Transform coals, wood; Light lamp, farLamp; float farK, farRange, farH; ParticleSystem smoke, steam, sparks;
         Material coalMat, woodMat; Transform glowQ; Renderer glowR; ParticleSystem.MainModule steamMain; ParticleSystem.ColorOverLifetimeModule smokeCol, steamCol; ParticleSystem.EmissionModule smokeEm, steamEm, sparkEm; ParticleSystem.MainModule smokeMain, sparkMain;
         ParticleSystem.VelocityOverLifetimeModule smokeVel, steamVel, sparkVel;
         readonly Transform[] tongue = new Transform[MaxTongues]; readonly Renderer[] tongueR = new Renderer[MaxTongues];
@@ -515,6 +515,7 @@ namespace GE.Survival.FireScene
               bool alive = !drowned && !oil && (H > 0.03f || look.Glow > 0.15f);
               if (alive && piecesV.Landed > 0) { sparks.Emit(6 + 5 * Mathf.Min(4, piecesV.Landed)); bump = 1f; }
               if (lamp) lamp.intensity *= 1f + 0.35f * bump * bump;
+              if (farK > 0f || farLamp) FarLamp();
               for (int k = 0; k < FirePieces.MaxLicks; k++)
               {
                   bool on = alive && !Cheap && k < piecesV.LickN; if (lick[k].gameObject.activeSelf != on) lick[k].gameObject.SetActive(on); if (!on) continue;
@@ -646,14 +647,30 @@ namespace GE.Survival.FireScene
                 lamp.color = Color.Lerp(lamp.color, new Color(1f, 0.45f, 0.16f), 0.6f * flameShare);
                 lamp.transform.localPosition = new Vector3(0f, Mathf.Clamp(0.3f * H, 0.15f, 0.5f), 0f);
             }
+            farK = 0f;
             if (FireLight.On && PoolM > 0f && !dead && flameShare > 0f)
-            {   // FIRE-LIGHT-1: the flame light's pool on the snow ends at the warm edge (the coals' own glow below the flame is left as it is)
-                var (r, fi) = FireLight.Follow(PoolM, lamp.transform.localPosition.y);
-                lamp.range = Mathf.Lerp(lamp.range, r, flameShare);
-                lamp.intensity = Mathf.Lerp(lamp.intensity, fi * flicker * DayBoost(), flameShare);
-                if (lamp.enabled != lamp.intensity > 0.01f) lamp.enabled = lamp.intensity > 0.01f;
+            {   // FIRE-LIGHT-1: the near lamp turned down (never brighter than today at 0.5 / 1 / 2 m) and a high far lamp whose broad pool
+                // ends at the warm edge (FireLight.For); both by the flame share, so the coals' own glow below the flame is left as it is
+                var pl = FireLight.For(lamp.range, lamp.transform.localPosition.y, PoolM);
+                lamp.intensity *= Mathf.Lerp(1f, pl.near, flameShare); farK = pl.farPerNear * flameShare; farRange = pl.farRange; farH = pl.farH;
             }
         }
+
+        // FIRE-LIGHT-1: the far lamp follows the near one (its flicker, the day, a piece put on) at farK of its intensity; made only when
+        // the switch is first used, so with it off nothing changes
+        void FarLamp()
+        {
+            bool on = FireLight.On && farK > 0f && lamp && lamp.enabled;
+            if (on && !farLamp)
+            {
+                farLamp = new GameObject("Firelight far").AddComponent<Light>(); farLamp.transform.SetParent(transform, false);
+                farLamp.type = LightType.Point; farLamp.shadows = LightShadows.None; farLamp.renderMode = LightRenderMode.ForcePixel;
+            }
+            if (!farLamp) return; if (farLamp.enabled != on) farLamp.enabled = on; if (!on) return;
+            farLamp.intensity = Mathf.Min(FireLight.S.maxIntensity, lamp.intensity * farK); farLamp.range = farRange; farLamp.color = lamp.color;
+            farLamp.transform.localPosition = new Vector3(0f, farH, 0f);
+        }
+        public Light FarLight => farLamp;
 
         // FLAME LOOK: the flame's height for the output. The class limits (2.5 / 8 / 22 kW) land on knee / waist / chest steps:
         // Small 0.35 -> 0.75 m, Steady 0.75 -> 1.25 m, Big 1.25 m up to 1.8 m; Ember shows no flame unless wood on it is lit
