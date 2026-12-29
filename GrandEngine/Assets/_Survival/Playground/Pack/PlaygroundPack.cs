@@ -175,11 +175,14 @@ namespace GE.Survival.Playground
                 enabled = false;
                 return;
             }
+            // the world's rigs stand here: the pack screen, the bar and the keys are the world's (PlaygroundWorld), this one makes nothing
+            if (FindAnyObjectByType<PlaygroundWorld>()) StandDown();
             Recall();
             if (stoodDown)
             {
                 wasOn = On;
                 On = false;
+                return;
             }
             load = new PackLoad { Pack = this };
             Inv = new Inv(Numbers.barSlots, Carry.packPlaces) { StackOf = StackOf };
@@ -295,6 +298,8 @@ namespace GE.Survival.Playground
             d = new Vector2(v.x, v.z).magnitude;
             return l.There && d <= Numbers.gatherReachM && Mathf.Abs(v.y) <= ReachUpM;
         }
+        /// <summary>Another taker answers F here too (the hauling yard): F with none of the pack's things in reach, or Q with nothing of it in the hand, says nothing</summary>
+        public bool Quiet;
         /// <summary>What F would take: the nearest thing in reach</summary>
         public Lying Nearest()
         {
@@ -341,7 +346,7 @@ namespace GE.Survival.Playground
             var l = Nearest();
             if (l == null)
             {
-                Say("nothing there to take");
+                if (!Quiet) Say("nothing there to take");
                 return;
             }
             int n = TakeUp(l, out string why);
@@ -352,7 +357,7 @@ namespace GE.Survival.Playground
             var first = Nearest();
             if (first == null)
             {
-                Say("nothing there to take");
+                if (!Quiet) Say("nothing there to take");
                 return;
             }
             if (HoldAll)
@@ -431,7 +436,7 @@ namespace GE.Survival.Playground
             string id = InHand;
             if (id == null)
             {
-                Say(Inv.Selected < 0 ? "nothing in the hand: 1 to 0 pick a place" : "that place is empty");
+                if (!Quiet) Say(Inv.Selected < 0 ? "nothing in the hand: 1 to 0 pick a place" : "that place is empty");
                 return;
             }
             Lay(id, Inv.TakeFrom(Inv.Selected), DropAt());
@@ -528,7 +533,8 @@ namespace GE.Survival.Playground
 
         void Update()
         {
-            if (!Host || !Host.Ready || !Host.Player) return;
+            // stood down before it woke: it has no pack
+            if (!View || !Host || !Host.Ready || !Host.Player) return;
             if (!climb) climb = GetComponent<PlaygroundFreeClimb>();
             if (!ground) TestThings();
             if (giveBack) GiveBack();

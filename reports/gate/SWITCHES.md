@@ -31,6 +31,22 @@
 - **To turn it on:** write `cam.tight,1`
 - **To turn it off again:** delete the row, or write `cam.tight,0`
 
+### The two brightest fires cast shadows
+
+- **Its name in the file:** `fire.shadow_brightest`
+- **What it does:** near him, the two brightest real fires cast shadows, all the time. A burning stick on the ground never does. When another fire becomes clearly brighter, one shadow fades out and the other fades in.
+- **Default: OFF.** Off is as before: the two fire lights nearest him cast, burning sticks too. Every playground.
+- **To turn it on:** write `fire.shadow_brightest,1`
+- **To turn it off again:** delete the row, or write `fire.shadow_brightest,0`
+
+### Fat sticks burn longer
+
+- **Its name in the file:** `fire.fat_sticks`
+- **What it does:** the fire counts sticks and kindling as thick as they are drawn by `drops.stick` and `drops.kindling` (1.6: a stick 3.2 cm, a kindling 1.6 cm, 2.56 times the wood), so they burn longer. A match lights wood thinner than `fire.match_cm` (2 cm): one kindling, not one stick. Branches, split logs and trunks stay as they are. How big they look, how they lie and how close they must be to catch do not change. With the drops rows at 1, nothing changes.
+- **Default: OFF.** Off is the fire as before: a stick 2 cm, a kindling 1 cm, a match up to 1.5 cm. Every playground.
+- **To turn it on:** write `fire.fat_sticks,1`. Wood lying cold takes the new fuel at once; wood already burning keeps what it has.
+- **To turn it off again:** delete the row, or write `fire.fat_sticks,0`
+
 ### Roofs keep the snow off
 
 - **Its name in the file:** `fire.roof`
@@ -42,9 +58,9 @@
 ### Fire words
 
 - **Its name in the file:** `fire.words`
-- **What it does:** the words a fire says when you look at it (how long it will last), shown with F12.
-- **Default: OFF.** With this off, F12 no longer shows fire words. Today F12 shows the old ones. Normal play (without F12) shows no fire words either way.
-- **To turn it on:** write `fire.words,1` (the new words, with F12). Works in every playground (read as Play starts).
+- **What it does:** the words a fire says when you look at it (whether it lasts the night). They stand on a small plate beside the fire, with no key to press.
+- **Default: OFF.** With this off, no fire says anything, with or without F12.
+- **To turn it on:** write `fire.words,1` (the words show by themselves; F12 is not needed). Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.words,0`
 
 ### Crafting slice
@@ -113,6 +129,22 @@
 - **To turn it on:** write `enemy.water_closes,1`
 - **To turn it off again:** delete the row, or write `enemy.water_closes,0`
 
+### Hand light from the start
+
+- **Its name in the file:** `light.hand_from_start`
+- **What it does:** the weak hand light he owned from the first minute, on U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec. Off means he has no light of his own from the start. A burning stick in the hand works as before.
+- **To turn it on:** write `light.hand_from_start,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.hand_from_start,0`
+
+### Lamp in the buried box
+
+- **Its name in the file:** `light.box_lamp`
+- **What it does:** opening the buried box puts a lamp in his hands that lights about 9 m round him, on and off with U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec ("clean slate. We have no light on us"). Off means the box still hums, steams, is dug out and opens with F, but nothing is in it. With this and the hand light both off, U does nothing.
+- **To turn it on:** write `light.box_lamp,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.box_lamp,0`
+
 ### Machines: ice blue glow
 
 - **Its name in the file:** `enemy.ice_blue_glow`
@@ -128,6 +160,14 @@
 - **Default: OFF.** Off is how it is today: it leaves the snow as it was.
 - **To turn it on:** write `enemy.packs_snow,1`
 - **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
+
+### One weight: things weigh what they are
+
+- **Its name in the file:** `haul.one_weight`
+- **What it does:** a thing weighs its drawn size times what its material weighs (wood 500 kg a cubic metre, rock 2600; the list is `Tables/materials.csv`). In the pack: a stick 1.1 kg (was 2), a kindling 0.2 kg (was 0.5), a flake 0.2 kg (was 1). In the arms, on the sledge and dragged, wood weighs as thick as it is drawn: a branch 2.5 kg, a split log 8.4 kg, a trunk 155 kg (was 39), so a trunk drags much slower. The hand rock is drawn smaller, 14 x 9 x 12 cm, and still weighs 2 kg. How long wood burns does not change. The pack's limit and how many fit in one place do not change.
+- **Default: OFF.** Off means every weight and the hand rock's size are exactly as today.
+- **To turn it on:** write `haul.one_weight,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `haul.one_weight,0`
 
 ### The Watcher: a storm and trees hide him
 

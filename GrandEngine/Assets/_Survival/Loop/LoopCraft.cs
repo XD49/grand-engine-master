@@ -13,7 +13,7 @@ namespace GE.Survival.Loop
     //   the stones: a frozen stream stand-in (a grey ice band) streamFromM from the fire, crosswind, with edge rocks on its water line,
     //     cobbles on its bar and reed tufts beside it, set by hand through ItemsRig (this land is not TerrainOne);
     //   TIER-0 (Lead 12-17): no flake. By hand (the Tab pack screen): the AXE (axeSticks sticks + axeStones stones, no binding: it
-    //     lands on the first free bar place, a Worn at axeDurability: each landed strike costs 1, at 0 it breaks and is gone) and
+    //     lands on the first free bar place; no wear: the director, 12-29, no durability on anything for now) and
     //     the BENCH (a ghost at the aim point, F sets it; benchPieces pieces of thin dead wood carried to it in the hands, F on it with
     //     one in the hand sets each; fixed where built);
     //   the axe in the kit: the axe is an inventory thing; while it is in the inventory the kit has "axe" (a per-run copy of the night
@@ -130,7 +130,7 @@ namespace GE.Survival.Loop
             if (!CanAxe) { Refuse("the axe needs " + AxeNeeds); return false; }
             for (int i = 0; i < settings.axeSticks; i++) inv.TakeOne("stick");
             for (int i = 0; i < settings.axeStones; i++) inv.TakeOne("cobble");
-            int at = inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", settings.axeDurability)); // the first free bar place (the bar fills first); a new axe is at full
+            int at = inv.Inv.Add("axe", NewAxe()); // the first free bar place (the bar fills first)
             if (at < 0) { Refuse("no place for the axe"); return false; }
             AxesMade++; LoopSound.Play(LoopSound.CraftAxe, Me); Note($"made an axe: place {(at < inv.Inv.BarSlots ? ((at + 1) % 10).ToString() : "in the pack")}"); Debug.Log($"LOOP-E axe made, place {at + 1}");
             return true;
@@ -143,7 +143,8 @@ namespace GE.Survival.Loop
         }
 
         // the axe in the hand: the left mouse to the dig rig (its own keys stay off: they clash with the bar and the pack)
-        int swingsSeen; public int AxesBroken;
+        // REWORK-1 (director 12-29): no durability on anything for now. The axe is a plain thing: it never wears and never breaks
+        public static object NewAxe() => "axe";
 
         // TIER-0 point 6: the axe's wind-up cut, as the fist's: the first swing of a press plays its wind-up in axeQuickDrawS, so the
         // strike starts near the top of it and the click feels instant; the strike (the contact frame) and the recover are untouched.
@@ -192,19 +193,6 @@ namespace GE.Survival.Loop
                 dig.Hold = (GateChop || mouse) && !dig.Stowed && !GE.Survival.Move.MoveAct.Busy; // MOVE-1: no swing while he climbs, dives or is down
             }
             else { dig.Hold = false; dig.Stowed = true; }
-            // TIER-0 point 7: the axe in the hand wears: each strike that lands on wood (a notch, a cut, a split: the axe's own count)
-            // costs 1; at 0 it breaks and is gone. A swing at nothing costs nothing; the fist has no wear
-            int all = axe.SwingsAll + ExtraStrikes; // GUN-PLAY-3b: + the strikes that landed on enemies (LoopGun)
-            if (AxeInHand && all > swingsSeen)
-            {
-                var w = inv.Inv.WornAt(inv.Inv.Selected);
-                if (w != null && inv.Inv.Wear(w, all - swingsSeen))
-                {
-                    AxesBroken++; LoopSound.Play(LoopSound.ToolBreaks, Me); GE.Survival.Core.Sfx.Play("tool_break", Me); dig.Hold = false; dig.Stowed = true; // the sound: Coder 4's Sfx (no such clip yet = silent)
-                    Note("the axe breaks: make a new one (1 stick + 1 stone)", 5f); Debug.Log($"TIER-0 the axe broke after {w.Max} strikes");
-                }
-            }
-            swingsSeen = all;
             QuickAxe(dig);
         }
 
@@ -212,7 +200,7 @@ namespace GE.Survival.Loop
         public sealed class Bench { public Vector3 At; public float Yaw; public int Filled; public bool Built; public Transform Root, Ghost, Seat; public readonly List<Transform> Laid = new List<Transform>(); }
         public Bench TheBench { get; private set; }
         public bool PlacingBench { get; private set; }
-        public static int ExtraStrikes; // GUN-PLAY-3b: landed axe strikes that are not the wood rule's (an enemy hit): they wear the axe too
+        public static int ExtraStrikes; // GUN-PLAY-3b: landed axe strikes that are not the wood rule's (an enemy hit); a count the checks read (the axe no longer wears, 12-29)
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStrikes() { ExtraStrikes = 0; } // AUDIT-STATICS-1: Play starts without a domain reload; a new axe must not take the last Play's wear
         const string PlaceNote = "left mouse or F: set the bench here"; int placedFrom;
         public bool ListShown;

@@ -33,6 +33,7 @@ namespace GE.Survival.Loop.EditorTools
             var h = rig.GetComponent<LoopHaul>(); var pr = host.Rig; var mix = host.Mix; var grid = Object.FindAnyObjectByType<GridBuild>();
             Time.captureFramerate = 30;
             yield return Seconds(2f);
+            HwPumpOn();
             GateInput.Begin(); yield return null; yield return null;
             yield return GateInput.Click(); yield return null;
             Vector3 On(Vector3 p) => new Vector3(p.x, g.SurfaceHeight(p.x, p.z), p.z);

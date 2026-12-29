@@ -94,7 +94,6 @@ namespace GE.Survival.Loop
         [Tooltip("... this long and this wide, m")] public Vector2 streamSize = new Vector2(40f, 3f);
         [Tooltip("Edge rocks on its water line, cobbles on its bar, reed tufts beside it")] public int edgeRocks = 2, cobbles = 5, reedTufts = 8;
         [Tooltip("TIER-0: the axe by hand, one step: sticks and stones (cobbles) it takes; no flake")] public int axeSticks = 1, axeStones = 1;
-        [Tooltip("TIER-0 point 7: a new tool's strikes before it breaks (each landed strike costs 1; the fist has none): the stone axe")] public int axeDurability = 120;
         [Tooltip("The bench: pieces of thin dead wood it needs (FIX-PLAY 6, director 12-17: about one thin log cut in four)")] public int benchPieces = 4;
         [Tooltip("A bench piece: cold dead wood (not burnt) this thick, cm (min, max)")] public Vector2 benchPieceCm = new Vector2(4f, 18f);
         [Tooltip("... and at least this long, m")] public float benchPieceMinLenM = 0.6f;
