@@ -1069,6 +1069,7 @@ namespace GE.Survival.Swarm
             {
                 var b = d.B; b.Expand(S.drawCellM > 0f ? 5f * Mathf.Max(1f, z) : 20000f); // the group's places, and 2.5 m round them for body, legs and leaps
                 Put(rpBody, cube, d.Body, b); Put(rpFlash, cube, d.Flash, b); Put(rpLeg, cube, d.Leg, b); Put(rpEye, ball, d.Eye, b); Put(rpHot, ball, d.Hot, b); Put(rpDead, cube, d.Dead, b); d.B = b;
+                if (SwarmGlow.IceBlue) { foreach (var m in d.Eye) SwarmGlow.Ring(m); foreach (var m in d.Hot) SwarmGlow.Ring(m); }
             }
         }
         static void Seg(List<Matrix4x4> into, Vector3 a, Vector3 b, float w) { var d = b - a; float n = d.magnitude; if (n < 1e-4f) return; into.Add(Matrix4x4.TRS((a + b) * 0.5f, Quaternion.FromToRotation(Vector3.up, d / n), new Vector3(w, n, w))); }

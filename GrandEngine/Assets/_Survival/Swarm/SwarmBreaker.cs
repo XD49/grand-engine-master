@@ -243,7 +243,7 @@ namespace GE.Survival.Swarm
             if (Now == State.Stunned) { float k = Time.time - stateT; float shake = Mathf.Exp(-k * 1.6f); body.localRotation *= Quaternion.Euler(-14f * shake + Mathf.Sin(k * 9f) * 3f * shake, 0f, Mathf.Sin(k * 6.5f) * 9f * shake); } // the stagger
             ventMat.SetColor("_EmissionColor", SwarmGlow.Hdr(glowC) * (Glow * 24f)); ventLight.color = groundLight.color = SwarmGlow.Lamp(glowC); ventLight.intensity = Glow * 10f; // FIRST-RAID-1b: brighter (was x9: lost in the fog from the front)
             groundLight.intensity = Now == State.WindUp || Now == State.Charge ? Glow * 16f : Glow * 4f; // FIRST-RAID-1b: the snow in front of it lights up orange as it winds up
-            vent.localScale = new Vector3(0.6f, Mathf.Lerp(0.12f, 0.36f, Now == State.WindUp ? 1f : Glow), 0.3f);
+            vent.localScale = new Vector3(0.6f, Mathf.Lerp(0.12f, 0.36f, Now == State.WindUp ? 1f : Glow), 0.3f); if (SwarmGlow.IceBlue) SwarmGlow.Ring(vent.localToWorldMatrix, Glow * 2f);
             if (Whine.isPlaying && Now != State.WindUp) Whine.volume = Mathf.MoveTowards(Whine.volume, 0f, dt * 2f);
             if (Whine.isPlaying && Now == State.WindUp) Whine.pitch = 0.8f + 0.5f * Lowered;
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
