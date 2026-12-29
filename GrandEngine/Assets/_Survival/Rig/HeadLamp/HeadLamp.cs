@@ -45,12 +45,13 @@ namespace GE.Survival.Rig
         public Transform Lens => lens;
         public Light Centre => centre;
         public Light Pool => pool;
+        public Light Spill => spill;
         /// <summary>The way the head itself looks now</summary>
         public Vector3 HeadWay => head ? head.rotation * bindToBody * Vector3.forward : Vector3.forward;
         public string Fitted { get; private set; } = "";
 
-        PlayerRig rig; Transform head, gear, lens; Light centre, pool; Material lensMat; Quaternion bindToBody = Quaternion.identity;
-        Vector3 bobWay = Vector3.forward, wayNow; bool fresh = true, relit = true; float even; Quaternion standWas = Quaternion.identity; float centreC, poolC, ahead, sayT = -99f, flick = 1f; string say = ""; GameHud hud; float hudT;
+        PlayerRig rig; Transform head, gear, lens; Light centre, pool, spill; Material lensMat; Transform tail, lensGlow, tailGlow; Material glowMat, tailMat; Quaternion bindToBody = Quaternion.identity;
+        Vector3 bobWay = Vector3.forward, restWay = Vector3.forward, wayNow; bool fresh = true, relit = true; float even, footing, coneDeg = 60f; Quaternion standWas = Quaternion.identity; float centreC, poolC, ahead, sayT = -99f, flick = 1f; string say = ""; GameHud hud; float hudT;
         readonly RaycastHit[] hits = new RaycastHit[16];
 
         /// <summary>PlayerRig calls it once his body stands; with the switch off it does nothing</summary>
@@ -61,7 +62,7 @@ namespace GE.Survival.Rig
             if (!l.Fit()) { Debug.LogError("HEADLAMP: his body has no head bone; no lamp"); Destroy(l); return; }
             l.gear.gameObject.SetActive(false); CellPower.DebugCells = Mathf.RoundToInt(HeadLampSettings.Live.debugCells); if (CellPower.DebugCells > 0) l.Wear(); // lamp.debug_cells: a test world without a bench
         }
-        void OnDestroy() { if (gear) Destroy(gear.gameObject); if (centre) Destroy(centre.gameObject); if (pool) Destroy(pool.gameObject); if (lensMat) Destroy(lensMat); if (I == this) I = null; }
+        void OnDestroy() { if (gear) Destroy(gear.gameObject); if (centre) Destroy(centre.gameObject); if (pool) Destroy(pool.gameObject); if (spill) Destroy(spill.gameObject); foreach (var m in new UnityEngine.Object[] { lensMat, glowMat, tailGlowMat, tailMat }) if (m) Destroy(m); foreach (var t in new[] { lensGlow, tailGlow }) if (t) Destroy(t.gameObject); if (I == this) I = null; }
 
         // ---------------- having one ----------------
         /// <summary>He has had a lens in his pack since this world began: the bench shows the recipe from then on, also when the lens is gone</summary>
@@ -123,23 +124,32 @@ namespace GE.Survival.Rig
             var stand = !fresh && body.up.y < 0.7f ? standWas : Quaternion.LookRotation(fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward); standWas = stand;
             // the head's own way, in his standing frame, its nod smoothed out
             var own = Quaternion.Inverse(stand) * HeadWay; bobWay = fresh ? own : Vector3.Slerp(bobWay, own, 1f - Mathf.Exp(-dt / Mathf.Max(0.001f, s.bobS)));
+            restWay = fresh ? own : Vector3.Slerp(restWay, own, 1f - Mathf.Exp(-dt / Mathf.Max(0.001f, s.restS))); // the way his head is held in this stance (with a gun it is turned to one side): that is not a look, and it pulled the beam to the right
             // the crosshair's way, inside the head's turn; looked at from behind his back it fades to straight ahead
             var cam = rig.Cam.Cam ? rig.Cam.Cam.transform : rig.Cam.transform; var view = Quaternion.Inverse(stand) * cam.forward;
             float yaw = Mathf.Atan2(view.x, view.z) * Mathf.Rad2Deg, down = -Mathf.Asin(Mathf.Clamp(view.y, -1f, 1f)) * Mathf.Rad2Deg, back = Mathf.InverseLerp(170f, 110f, Mathf.Abs(yaw));
             var look = Quaternion.Euler(Mathf.Clamp(down, -s.upDeg, s.downDeg), Mathf.Clamp(yaw, -s.yawDeg, s.yawDeg) * back, 0f) * Vector3.forward;
-            var way = stand * Vector3.Slerp(bobWay, look, s.viewShare);
+            var way = stand * (Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(restWay, bobWay), 1f - s.viewShare) * look); // what the head does beside its stance swings the beam a little
+            { var ri = Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(way, Vector3.up).normalized); way = Quaternion.AngleAxis(-Mathf.Atan(Vector3.Dot(lens.position - rig.Player.transform.position, ri) / Mathf.Max(1f, s.meetM)) * Mathf.Rad2Deg, Vector3.up) * way; } // he stands half turned, so the lamp hangs beside his own line: the beam meets that line some steps ahead, and left and right get the same
             wayNow = fresh ? way : Vector3.RotateTowards(wayNow, Vector3.Slerp(wayNow, way, 1f - Mathf.Exp(-dt / Mathf.Max(0.001f, s.turnS))), s.turnDegS * Mathf.Deg2Rad * dt, 0f);
             var rot = Quaternion.LookRotation(wayNow, Vector3.up); var at = lens.position + wayNow * 0.03f;
-            centre.transform.SetPositionAndRotation(at, Quaternion.AngleAxis(-s.centreUpDeg, rot * Vector3.right) * rot); var down1 = Quaternion.AngleAxis(s.poolDownDeg, rot * Vector3.right) * rot; fresh = false; if (!On) return;
+            var up1 = Quaternion.AngleAxis(-s.centreUpDeg, rot * Vector3.right) * rot; var down1 = Quaternion.AngleAxis(s.poolDownDeg, rot * Vector3.right) * rot; fresh = false; if (!On) { centre.transform.SetPositionAndRotation(at, up1); return; }
+            float lookDown = Mathf.InverseLerp(15f, 45f, -Mathf.Asin(Mathf.Clamp(wayNow.y, -1f, 1f)) * Mathf.Rad2Deg);
             // the nearest thing straight ahead, to the sides and above sets how bright the centre may be: near snow never burns white, far things still get all of it
             float off = Mathf.Tan(s.centreDeg * 0.4f * Mathf.Deg2Rad), c = s.centreLight, front = s.centreM, cos;
             for (int k = 0; k < 4; k++) { float d = Free(at, rot * new Vector3(k == 1 ? off : k == 2 ? -off : 0f, k == 3 ? off : 0f, 1f).normalized, s.centreM, out cos); if (k == 0) front = d; c = Mathf.Min(c, Most(s, d, cos)); }
-            // the wide pool: at a wall right before him (he climbs) it goes back inside his head, evener and brighter, so the wall gets a wide patch and not a dot; never behind him, where it would light his back
-            float wall = Mathf.InverseLerp(1.5f, 0.6f, front), go = Mathf.Lerp(s.poolAheadM, -s.wallBackM, wall), e = 1f - Mathf.Exp(-dt / 0.15f); ahead = relit ? go : Mathf.Lerp(ahead, go, e); even = relit ? wall : Mathf.Lerp(even, wall, e);
-            float most = Mathf.Lerp(s.poolNearLight, s.wallLight, wall) / Mathf.Max(0.01f, s.nearLight), low = Free(at, down1 * Vector3.forward, s.poolM, out cos), p = Mathf.Min(s.poolLight, most * Mathf.Min(Most(s, low - Mathf.Min(0f, ahead), cos), Most(s, front - Mathf.Min(0f, ahead), 1f)));
+            // the snow in the lower edge of the centre, a few steps ahead: on open ground nothing else holds the centre back
+            { float half = s.centreDeg * 0.5f, inner = Mathf.Cos(half * s.centreSoft * Mathf.Deg2Rad), outer = Mathf.Cos(half * Mathf.Deg2Rad), share = Mathf.Clamp01((Mathf.Cos(half * 0.8f * Mathf.Deg2Rad) - outer) / Mathf.Max(1e-4f, inner - outer)); float d = Free(at, rot * new Vector3(0f, -off, 1f).normalized, s.centreM, out cos); c = Mathf.Min(c, Most(s, d, cos) * s.poolNearLight / Mathf.Max(0.01f, s.nearLight) / Mathf.Max(0.05f, share * share)); }
+            // the forward cone he walks by (HEADLAMP-2; it was a pool all round him). At a wall right before him (he climbs) it goes back inside his head, evener and brighter, so the wall gets a wide patch and not a dot; never behind him, where it would light his back
+            float flat = Free(at, stand * Vector3.forward, 2f, out _), wall = Mathf.InverseLerp(1.5f, 0.6f, Mathf.Min(front, flat)), low = Free(at, down1 * Vector3.forward, s.poolM, out cos), under = wall * lookDown; c *= Mathf.Lerp(1f, s.downShare, lookDown); // looking at the snow before his feet both lights fall on one spot: the centre gives way there
+            // both lights start a step ahead of him, so his own hands and gun are never in them (nearer to a thing, less far); the cone opens by as much as that takes from it, so what it covers stays the same
+            float clear = Mathf.Min(s.poolAheadM, Mathf.Min(front, low) * 0.4f), go = Mathf.Lerp(clear, Mathf.Lerp(-s.wallBackM, s.footAheadM, under), wall), e = 1f - Mathf.Exp(-dt / 0.15f); ahead = relit ? go : Mathf.Lerp(ahead, go, e); even = relit ? wall : Mathf.Lerp(even, wall, e); footing = relit ? under : Mathf.Lerp(footing, under, e); coneDeg = 2f * Mathf.Rad2Deg * Mathf.Atan(Mathf.Tan(s.poolDeg * 0.5f * Mathf.Deg2Rad) * low / Mathf.Max(0.1f, low - Mathf.Max(0f, ahead)));
+            float most = Mathf.Lerp(s.poolNearLight, Mathf.Lerp(s.wallLight, s.footLight, under), wall) / Mathf.Max(0.01f, s.nearLight), p = Mathf.Min(s.poolLight, most * Mathf.Min(Most(s, low - ahead, cos), Most(s, front - ahead, 1f)));
             centreC = relit ? c : Mathf.Lerp(centreC, c, e); poolC = relit ? p : Mathf.Lerp(poolC, p, e);
-            pool.transform.SetPositionAndRotation(at + wayNow * ahead, down1);
-            Flicker(s); relit = false; Show(flick);
+            pool.transform.SetPositionAndRotation(at + wayNow * ahead, down1); centre.transform.SetPositionAndRotation(at + wayNow * Mathf.Max(0f, ahead), up1);
+            // the spill leans down till its back edge hangs straight under the lamp, never further; on a wall he looks down on it may lean on, and starts past his hands like the cone
+            { var level = Vector3.ProjectOnPlane(wayNow, Vector3.up); if (level.sqrMagnitude < 1e-4f) level = stand * Vector3.forward; float lean = 90f - s.spillDeg * 0.5f + 30f * footing; spill.transform.SetPositionAndRotation(at + wayNow * (Mathf.Max(0f, ahead) * footing), Quaternion.LookRotation(Quaternion.AngleAxis(lean, Vector3.Cross(Vector3.up, level.normalized)) * level.normalized, Vector3.up)); }
+            Seen(s, at, cam.position); Flicker(s); relit = false; Show(flick);
         }
         // the most a light may give a thing this far off that it meets at this slant
         static float Most(HeadLampSettings s, float d, float cos) { float m = Mathf.Max(s.nearFromM, d); return s.nearLight * m * m / Mathf.Max(0.5f, cos); }
@@ -153,15 +163,34 @@ namespace GE.Survival.Rig
         {
             if (!centre) return;
             var s = HeadLampSettings.Live; var c = new Color(s.red, s.green, s.blue); bool lit = On;
-            centre.enabled = pool.enabled = lit;
+            centre.enabled = pool.enabled = lit; spill.enabled = lit && s.spillLight > 0f;
             if (lit)
             {
-                centre.color = pool.color = c; centre.range = s.centreM; pool.range = s.poolM;
-                centre.spotAngle = s.centreDeg; centre.innerSpotAngle = s.centreDeg * s.centreSoft; pool.spotAngle = s.poolDeg; pool.innerSpotAngle = s.poolDeg * Mathf.Lerp(s.poolSoft, s.wallSoft, even);
+                centre.color = pool.color = spill.color = c; spill.range = s.spillM; spill.spotAngle = s.spillDeg; spill.innerSpotAngle = s.spillDeg * s.spillSoft; spill.intensity = Mathf.Lerp(s.spillLight, s.spillWallLight, even) * k; centre.range = s.centreM; pool.range = s.poolM;
+                centre.spotAngle = s.centreDeg; centre.innerSpotAngle = s.centreDeg * s.centreSoft; pool.spotAngle = Mathf.Clamp(Mathf.Lerp(coneDeg, Mathf.Lerp(s.wallDeg, s.footDeg, footing), even), 5f, 176f); pool.innerSpotAngle = pool.spotAngle * Mathf.Lerp(s.poolSoft, s.wallSoft, even);
                 centre.intensity = centreC * k; pool.intensity = poolC * k;
                 centre.shadows = s.shadow > 0.5f ? LightShadows.Soft : LightShadows.None; centre.shadowNearPlane = s.shadowNearM;
             }
-            if (lensMat) lensMat.SetColor("_EmissionColor", c * (lit ? 6f * k : 0f));
+            if (lensMat) lensMat.SetColor("_EmissionColor", c * (lit ? 6f * k : 0f)); if (tailMat) tailMat.SetColor("_EmissionColor", c * (lit ? s.tailLight * k : 0f));
+            if (lensGlow) { lensGlow.gameObject.SetActive(lit && s.glowLight > 0f); tailGlow.gameObject.SetActive(lit && s.tailLight > 0f); glowMat.SetColor("_Color", new Color(c.r * s.glowLight, c.g * s.glowLight, c.b * s.glowLight, k)); tailGlowMat.SetColor("_Color", new Color(c.r * s.tailLight, c.g * s.tailLight, c.b * s.tailLight, k)); }
+        }
+        // ---------------- the lamp itself, seen (HEADLAMP-2) ----------------
+        // a soft glow at the lens (his head hides its middle from behind) and a small point on the battery at the back of the strap. Neither lights anything
+        Material tailGlowMat;
+        void Seen(HeadLampSettings s, Vector3 at, Vector3 eye)
+        {
+            if (!lensGlow) return;
+            void Face(Transform t, Vector3 p, float r, float near) { var to = eye - p; float m = to.magnitude; if (m < 0.01f) return; t.SetPositionAndRotation(p + to / m * Mathf.Min(near, m * 0.5f), Quaternion.LookRotation(-to)); t.localScale = Vector3.one * (r * 2f); }
+            Face(lensGlow, lens.position, s.glowM, 0.01f); Face(tailGlow, tail ? tail.position : gear.TransformPoint(new Vector3(0f, 0f, -s.strapBehindM - 0.03f)), s.tailM, 0.03f);
+        }
+        /// <summary>For a gate's camera: turns the glows to this eye</summary>
+        public void FaceEye(Vector3 eye) { if (On) Seen(HeadLampSettings.Live, lens.position + wayNow * 0.03f, eye); }
+        void MakeSeen()
+        {
+            var gs = Shader.Find("GE/NoFogGlow"); if (!gs) { Debug.LogError("HEADLAMP: a glow shader is missing; the lamp shows no point"); return; }
+            glowMat = new Material(gs) { name = "head light glow" }; tailGlowMat = new Material(gs) { name = "head light back glow" };
+            Transform Flat(string name, Mesh mesh, Material m) { var g = GameObject.CreatePrimitive(PrimitiveType.Quad); g.name = name; DestroyImmediate(g.GetComponent<Collider>()); if (mesh) g.GetComponent<MeshFilter>().sharedMesh = mesh; var r = g.GetComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; g.SetActive(false); return g.transform; }
+            lensGlow = Flat("Head light, glow at the lens", null, glowMat); tailGlow = Flat("Head light, point at the back", null, tailGlowMat);
         }
         float Free(Vector3 at, Vector3 d, float max, out float cos)
         {
@@ -183,12 +212,12 @@ namespace GE.Survival.Rig
             gear = new GameObject("Head light (HEADLAMP-1)").transform; gear.SetParent(head, false); gear.localRotation = bindToBody; gear.localScale = Inv(head.lossyScale); gear.localPosition = Vector3.Scale(bindToBody * new Vector3(0f, up, 0f), Inv(head.lossyScale));
             if (rig.Settings.headLamp)
             {
-                var m = Instantiate(rig.Settings.headLamp, gear, false); foreach (var t in m.GetComponentsInChildren<Transform>()) if (t.name == "lens") lens = t; if (!lens) lens = m.transform;
+                var m = Instantiate(rig.Settings.headLamp, gear, false); foreach (var t in m.GetComponentsInChildren<Transform>()) if (t.name == "lens") lens = t; else if (t.name == "tail") tail = t; if (!lens) lens = m.transform;
                 var lr = lens.GetComponent<Renderer>(); if (lr) lensMat = lr.material; // its own copy: it glows with the light
             }
             else StandIn(front, rear, side);
             foreach (var r in gear.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // its own case must not shade its light
-            centre = Spot("Head light, the bright centre"); pool = Spot("Head light, the wide pool");
+            centre = Spot("Head light, the bright centre"); pool = Spot("Head light, the wide pool"); spill = Spot("Head light, the weak spill"); MakeSeen();
             return true;
         }
         // the grey stand-in, until Art's model is set in PlayerRigSettings.headLamp
@@ -198,17 +227,18 @@ namespace GE.Survival.Rig
             var grey = new Material(lit) { name = "head light case" }; grey.SetColor("_BaseColor", new Color(0.36f, 0.37f, 0.38f)); grey.SetFloat("_Smoothness", 0.35f);
             lensMat = new Material(lit) { name = "head light lens" }; lensMat.SetColor("_BaseColor", new Color(0.7f, 0.7f, 0.66f)); lensMat.EnableKeyword("_EMISSION"); lensMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             // the strap: a flat band round the head, 2.5 cm high, a few mm off it
-            const int N = 24; const float High = 0.0125f, Off = 0.006f; var mid = (front + rear) * 0.5f; float rz = (front - rear) * 0.5f + Off, rx = side + Off; var vs = new Vector3[N * 2]; var ts = new int[N * 12];
+            const int N = 24; const float High = 0.0125f, Off = 0.004f; var mid = (front + rear) * 0.5f; var shape = HeadLampSettings.HeadShape; float kz = (front - rear) * 0.5f / shape[0], kx = side / 0.077f; var vs = new Vector3[N * 2]; var ts = new int[N * 12];
             for (int i = 0; i < N; i++)
             {
-                float g = i * Mathf.PI * 2f / N; var q = new Vector3(Mathf.Sin(g) * rx, 0f, mid + Mathf.Cos(g) * rz); vs[i * 2] = q - Vector3.up * High; vs[i * 2 + 1] = q + Vector3.up * High;
+                float g = i * Mathf.PI * 2f / N; float r = shape[i <= N / 2 ? i : N - i]; var q = new Vector3(Mathf.Sin(g) * (r * kx + Off), 0f, mid + Mathf.Cos(g) * (r * kz + Off)); vs[i * 2] = q - Vector3.up * High; vs[i * 2 + 1] = q + Vector3.up * High;
                 int j = (i + 1) % N, o = i * 12; int A = i * 2, B = A + 1, C = j * 2, D = C + 1; int[] both = { A, C, B, B, C, D, A, B, C, B, D, C }; Array.Copy(both, 0, ts, o, 12);
             }
             var band = new Mesh { name = "head light strap", vertices = vs, triangles = ts }; band.RecalculateNormals(); band.RecalculateBounds();
             var bandGo = new GameObject("strap", typeof(MeshFilter), typeof(MeshRenderer)); bandGo.transform.SetParent(gear, false); bandGo.GetComponent<MeshFilter>().sharedMesh = band; bandGo.GetComponent<MeshRenderer>().sharedMaterial = dark;
-            Part(PrimitiveType.Cube, "case", new Vector3(0f, 0f, front + Off + 0.015f), Vector3.zero, new Vector3(0.055f, 0.042f, 0.03f), grey);
-            Part(PrimitiveType.Cube, "battery", new Vector3(0f, 0f, rear - Off - 0.012f), Vector3.zero, new Vector3(0.06f, 0.036f, 0.024f), grey);
+            Part(PrimitiveType.Cube, "case", new Vector3(0f, 0f, front + Off + 0.005f), Vector3.zero, new Vector3(0.055f, 0.042f, 0.05f), grey); // both boxes reach 2 cm into the head: his brow falls away to the sides and left a slit
+            Part(PrimitiveType.Cube, "battery", new Vector3(0f, 0f, rear - Off - 0.002f), Vector3.zero, new Vector3(0.06f, 0.036f, 0.044f), grey);
             lens = Part(PrimitiveType.Cylinder, "lens", new Vector3(0f, 0f, front + Off + 0.032f), new Vector3(90f, 0f, 0f), new Vector3(0.032f, 0.004f, 0.032f), lensMat);
+            tailMat = new Material(lensMat) { name = "head light back point" }; tail = Part(PrimitiveType.Cube, "tail", new Vector3(0f, 0f, rear - Off - 0.026f), Vector3.zero, new Vector3(0.016f, 0.012f, 0.006f), tailMat);
         }
         static Vector3 Inv(Vector3 s) => new Vector3(1f / Mathf.Max(1e-5f, s.x), 1f / Mathf.Max(1e-5f, s.y), 1f / Mathf.Max(1e-5f, s.z));
         Transform Part(PrimitiveType t, string name, Vector3 at, Vector3 turn, Vector3 size, Material m)
