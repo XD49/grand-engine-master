@@ -35,7 +35,8 @@ namespace GE.Survival.Rig
         float SurfaceY(float x, float z) => surfaceY != null ? surfaceY(x, z) : 0f;
         // WATER-1: the camera stays over the water, not over the bed; and his feet hang in it (no bed to reach for)
         float TopY(float x, float z) { float y = SurfaceY(x, z); return Player && Player.Ground is IWaterGround g && g.WaterDepth(x, z) > 0f && g.WaterLevel(x, z, out float l) ? Mathf.Max(y, l) : y; }
-        float FeetY(float x, float z) => Player && Player.Swimming ? Player.transform.position.y : SurfaceY(x, z);
+        // KNEES-1: his feet stand where his body stands. He sinks through the loose snow, and feet set on its top were lifted to 14 cm over his body: his knees stayed bent
+        float FeetY(float x, float z) => !Player ? SurfaceY(x, z) : Player.Swimming ? Player.transform.position.y : Player.SupportHeight(x, z);
         float FirmY(float x, float z) => firmY != null ? firmY(x, z) : SurfaceY(x, z);
 
         /// <summary>The camera, the walker and the keys, as children of `on` (the scene host's own object)</summary>
