@@ -2548,3 +2548,12 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - SWARM-CLIMB-1: office plan accepted (4-5 h, four steps); STEP 1 ONLY ordered (playground: 3 m wall, 6 m wall, lip wall, flush-roof hut; rows enemy.climb_*), after hiding, glow pictures, LOOT-1 step 2. Steps 2-4 after his verdict; step 3 needs Coder 3's BodyOut (CrashWatchPatrol.cs:528), not ordered. Consequence told to him: a flush roof no longer stops them, only a lip >= 0.5 m.
 - ROUTE FLIP: Coder 3 misread its trace; real cause = machine circling a four-cell corner on seed 3 (x 119.4, z -303.0), one cell sends it south (likely a 0.9 m ledge). My margin mend order is WITHDRAWN; the office's Enemy Coder repeats it on seed 3 first, then chooses.
 - Coder 3: seed 3 machine gate 0 stuck after its mend; seeds 9/2/5/1 running. Coders 4/5/6 told to merge the new trunk. Mail watcher against 6ab40bcb4.
+
+## Update 735 (30 Dec ~01:00 Bangkok)
+- LAPTOP = second test PC (his word, see laptop-second-test-pc). Coder 2 (bridge:session_01YRMHyfgGjCPdEcJKkuhtrW) moved GE-play to 348d20092 (0 errors, 530 big files) and STARTED Coder 4's box gate (survival/box-loot-1 1b5a9dc67) in GE-coder2; PlayFixGate with a window on 348d20092 follows. Coder 4 dropped both. Owed to the laptop next: Coder 6's run sheet (torch Loop.Tests + night proof, ASH-1, head light sign).
+- He will NOT playtest until there is more than fat sticks and no light.
+- WEATHER-WORLD-1 plan (Coder 3, ~5 h, switch world.weather OFF) still waits for his yes. Open with it: wind. He wants wind alive: prevailing direction + noise + a rare short turn-round. Code fact: play build has ONE wind direction world-wide; only strength varies. Lead proposed swing +-25 deg, rare 10-30 s turn, drifts never re-laid; awaits his answer. Coder 3 NOT started on weather.
+- TORCH-1 pushed survival/torch-1 6bddc01c4 (4.1 min thin, 10.4 min fat); merge HELD until its four Loop.Tests run. Rulings sent to Coder 6 (no cap on split sticks, mend redraw after load, trace the 'embers: feed it' line).
+- Coder 3: core gate 11 reds explained (gate pressed keys under the start black screen; fire line over the core prompt), gate mended locally, trunk merged locally, runs from 02:00: core gate, compile, 20-seed table. Solid check mesh list passed to Coder 4 (FrozenDead snow lumps + dug patch).
+- Home Unity: Coder 4's seed 21 run (pid 44532, from 23:16) alone; then Coder 5 (camera, head lamp), Coder 6 closed.
+- Mail watcher b26hmgakg on inbox fbe50b934. Glow pictures still not on Drive.

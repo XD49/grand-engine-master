@@ -14,3 +14,5 @@ metadata:
 **How to apply:** build it as "any mover packs snow by its row" (weight/feet), not a charger special ([[build-systems-properly-once]]). Lead's reading, not his words: swarm machines may pack lightly by the same rule; ask before making that visible.
 
 **29 Dec, ice blue glow (office, enemy.ice_blue_glow OFF):** director DECIDED the sleeper core he carries on his back stays warm, not blue ("yes, the carry core stay warm as you rule"). He wants screenshots before judging whether it is the right blue; whether a bite can still be seen coming he judges in play.
+
+**29 Dec, glow DECIDED (typed in the office chat after seeing the pictures, per office mail 160722): 'A'** = the hunting eye keeps its brightness: white middle, blue ring, blue glow around it, like the waking sleeper. (B, an eye ~7 times weaker and blue all over, rejected.) Office builds it after LOOT-1 step 2 behind enemy.ice_blue_glow (OFF). Found in the pictures: up close the eye is plain white on or off; blue shows from ~12 m at night; the carried core shows as a flat yellow disc bigger than his head (Lead ordered a mend).

@@ -235,3 +235,4 @@
 - [Battery system](battery-system.md) — 29 Dec DECIDED: common power cells (1 in 15), one shape for all devices, NO durability on anything, better cells from stronger enemies; charger gives the sure rare part
 - [Weather linked, biomes react](weather-linked-biomes-react.md) — 29 Dec DECIDED: one world weather + reaction row per biome; forest never blizzards (replaces 2% at start); whole world at once first, travelling storms later
 - [Swarm climbs walls](swarm-climbs-walls.md) — 29 Dec DECIDED to try: climb any height, some gnaw, overhang stops them, pile like a horde; he tunes in play
+- [Laptop = second test PC](laptop-second-test-pc.md) — 30 Dec: laptop Coder 2 may run gates for home coders; his play first, never in GE-play, pushed branches only
