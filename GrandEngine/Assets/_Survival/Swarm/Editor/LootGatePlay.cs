@@ -30,18 +30,21 @@ namespace GE.Survival.Swarm.EditorTools
             var t = cw.GetType(); one.Move.Place(On((Vector3)t.GetProperty("RifleAt").GetValue(cw)), one.Valley.Player.transform.eulerAngles.y); yield return Wait(1f); t.GetMethod("TakeRifle").Invoke(cw, null); yield return Wait(3f);
             var gun = t.GetProperty("Gun").GetValue(cw) as LoopGun; Check(gun && (bool)t.GetProperty("HasRifle").GetValue(cw), "he took the rifle"); if (!gun) yield break;
             Clean(); int kills0 = rig.Kills, laid0 = GroundDrops.I.Laid, scraps0 = life.ScrapsDropped, shots0 = gun.Shots, hits0 = gun.Hits, made = 0, waves = 0; float nearest = 1e9f; var spots = new List<Vector3>(); void Saw(int k, Vector3 at) => spots.Add(at); rig.Died += Saw;
-            for (; waves < 8 && GroundDrops.I.Laid == laid0; waves++)
+            var seen = new HashSet<GroundDrops.Lying>(); var left = new List<(string item, int n)>(); void Note() { foreach (var d in GroundDrops.I.All) if (seen.Add(d)) left.Add((d.Item, d.Count)); }
+            for (; waves < 6 && rig.Kills - kills0 < 36; waves++)
             {
-                made += (int)t.GetMethod("SpawnPatrol").Invoke(cw, new object[] { 6, 0 }); float t0 = Time.time;
+                made += (int)t.GetMethod("SpawnPatrol").Invoke(cw, new object[] { 12, 0 }); float t0 = Time.time;
                 while (rig.Alive > 0 && Time.time - t0 < 150f)
                 {
                     var me = one.Valley.Player.transform.position; int best = -1; float bd = 30f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { float d = (rig.Pos[k] - me).magnitude; nearest = Mathf.Min(nearest, d); if (d < bd) { bd = d; best = k; } }
                     if (best < 0) { yield return Wait(0.25f); continue; }
-                    yield return Look(rig.Pos[best] + Vector3.up * 0.5f); if (gun.InMag <= 0) gun.GateFill(); LoopGun.GateTrigger = true; yield return Wait(0.08f);
+                    yield return Look(rig.Pos[best] + Vector3.up * 0.5f); if (gun.InMag <= 0) gun.GateFill(); LoopGun.GateTrigger = true; for (int f = 0; f < 5; f++) { yield return Wait(0f); yield return null; Note(); }
                 }
                 for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) rig.Remove(k);
             }
-            rig.Died -= Saw; int kills = rig.Kills - kills0, laid = GroundDrops.I.Laid - laid0; float off = 0f; foreach (var d in GroundDrops.I.All) off = Mathf.Max(off, spots.Count == 0 ? 99f : spots.Min(s => Vector2.Distance(new Vector2(s.x, s.z), new Vector2(d.Root.position.x, d.Root.position.z))));
+            rig.Died -= Saw; int kills = rig.Kills - kills0, laid = GroundDrops.I.Laid - laid0; var rows = File.ReadAllLines(Path.Combine(Application.streamingAssetsPath, "Tables/drops.csv")).Select(x => x.Split(',')).Where(x => x.Length >= 6 && x[1].StartsWith("small_")).ToDictionary(x => x[2], x => (int.Parse(x[4]), int.Parse(x[5]))); int wrong = left.Count(x => !rows.TryGetValue(x.item, out var m) || x.n < m.Item1 || x.n > m.Item2);
+            Check(wrong == 0 && left.Count > 0, $"IN PLAY: {left.Count} drops from {kills} kills, {wrong} against the table's things and amounts; by its chances about {kills * (1f / 5f + 1f / 15f + 1f / 20f):0.0} are due: {string.Join(", ", left.GroupBy(x => x.item).Select(g => $"{g.Key} {g.Count()} times ({string.Join("+", g.Select(x => x.n))})"))}");
+            float off = 0f; foreach (var d in GroundDrops.I.All) off = Mathf.Max(off, spots.Count == 0 ? 99f : spots.Min(s => Vector2.Distance(new Vector2(s.x, s.z), new Vector2(d.Root.position.x, d.Root.position.z))));
             Check(kills > 0 && gun.Hits > hits0, $"IN PLAY: {made} machines of the patrol came in {waves} groups (nearest {nearest:0.0} m), {kills} died by his rifle ({gun.Shots - shots0} rounds, {gun.Hits - hits0} hits)");
             Check(laid > 0 && life.ScrapsDropped == scraps0 && off < 3f, $"IN PLAY: they left {laid} things by the table's own chances ({string.Join(", ", GroundDrops.I.All.Select(d => $"{d.Count} {d.Item}"))} still lying, at most {off:0.0} m from where one died) and {life.ScrapsDropped - scraps0} machine scraps"); Clean();
             for (int f = 0; f < 5; f++) yield return null;
@@ -77,15 +80,18 @@ namespace GE.Survival.Swarm.EditorTools
             var c = one.DaySettings.clock; float day = DayClock.DayS(c), night = DayClock.NightS(c); void Ten() => one.Clock.Set(day + 3f / 12f * night); Ten(); var ns = Object.FindAnyObjectByType<NightScene>(); if (ns) ns.Settings.duskCalmMin = 0f; yield return Wait(40f); Ten(); yield return Wait(1f);
             var wood = Object.FindAnyObjectByType<WoodFireRig>(); var home = one.Valley.Player.transform.position; Vector3 at = home; float deg = -1f; var g = rig.Host.Ground;
             bool Open(Vector3 p) => g.Contains(p.x, p.z) && !Physics.CheckCapsule(p + Vector3.up * 0.7f, p + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore);
-            bool Clear(Vector3 p, float d) { for (int i = 1; i <= 14; i++) { var q = On(p + Dir(d) * i); if (!Open(q) || Mathf.Abs(q.y - p.y) > 0.12f * i) return false; } return !Physics.Raycast(p + Vector3.up * 1.7f, -Dir(d), 3f, ~0, QueryTriggerInteraction.Ignore); }
+            bool Clear(Vector3 p, float d) { for (int i = 1; i <= 14; i++) { var q = On(p + Dir(d) * i); if (!Open(q) || Mathf.Abs(q.y - p.y) > 0.12f * i) return false; } if (Physics.Raycast(p + Vector3.up * 1.7f, -Dir(d), 3f, ~0, QueryTriggerInteraction.Ignore)) return false;
+                foreach (float side in new[] { 0.3f, 2.4f }) { Vector3 eye = p + Vector3.up * 1.7f, end = On(p + Dir(d) * 30f + Dir(d + 90f) * side) + Vector3.up * 0.25f; if (!g.Contains(end.x, end.z) || Physics.Linecast(eye + Dir(d), end, ~0, QueryTriggerInteraction.Ignore)) return false; for (int i = 1; i < 30; i++) { var q = Vector3.Lerp(eye, end, i / 30f); if (g.SurfaceHeight(q.x, q.z) > q.y - 0.05f) return false; } } return true; }
             for (int r = 2; r < 14 && deg < 0f; r++) for (int b = 0; b < 16 && deg < 0f; b++) { var q = On(home + Dir(b * 22.5f) * r * 5f); if (!Open(q) || wood && wood.W != null && wood.W.Groups.Any(x => x.Kw > 3f && (x.At - q).magnitude < 25f)) continue; for (int d = 0; d < 12; d++) if (Clear(q, d * 30f)) { at = q; deg = d * 30f; break; } }
             Check(deg >= 0f, "an open place far from every fire"); if (deg < 0f) yield break;
-            foreach (float m in new[] { 4f, 12f })
+            foreach (float m in new[] { 5f, 12f, 30f })
             {
                 Clean(); one.Move.Place(at, deg); yield return Wait(1f); var f = Dir(deg); var rt = Dir(deg + 90f); GroundDrops.Lay("wire", 3, On(at + f * m + rt * (m > 5f ? 0.4f : 0.3f)), rig.Host, Vector3.zero); GroundDrops.Lay("chip", 1, On(at + f * m + rt * (m > 5f ? 2.4f : 1.7f)), rig.Host, Vector3.zero); yield return Wait(1.5f);
                 yield return Look(On(at + f * m + rt) + Vector3.up * 0.3f); Time.timeScale = 0f; for (int i = 0; i < 4; i++) yield return null;
                 var cam = one.Valley.Camera.Cam; string where = string.Join(", ", GroundDrops.I.All.Select(d => { var v = cam.WorldToViewportPoint(d.Root.position); return $"{d.Item} {(d.Root.position - cam.transform.position).magnitude:0.0} m from the camera at {v.x * 100f:0} % across, {v.y * 100f:0} % up, light {(d.Lamp.enabled ? "on" : "off")}"; }));
-                Check(Lie() == 2, $"{m:0} m: {where}; his clock {one.Clock.Face}, {one.Snow.Weather.Kind}, fog {one.Snow.Weather.Fog}"); if (!dry) Render($"7_drops_{m:0}_m.png"); Time.timeScale = 1f;
+                Check(Lie() == 2, $"{m:0} m: {where}; his clock {one.Clock.Face}, {one.Snow.Weather.Kind}, fog {one.Snow.Weather.Fog}"); if (!dry) Render($"7_drops_{m:00}_m.png");
+                if (m < 6f && !dry) { float s0 = GroundDrops.S.lightStrength, r0 = GroundDrops.S.lightRangeM; foreach (var v in new[] { (0f, 1f), (0.3f, 1.5f), (0.6f, 1.5f), (0.6f, 2.5f) }) { foreach (var d in GroundDrops.I.All) { d.Lamp.enabled = v.Item1 > 0f; d.Lamp.intensity = v.Item1; d.Lamp.range = v.Item2; } Render($"7_drops_05_m_strength_{v.Item1:0.0}_range_{v.Item2:0.0}.png"); } foreach (var d in GroundDrops.I.All) { d.Lamp.enabled = true; d.Lamp.intensity = s0; d.Lamp.range = r0; } }
+                Time.timeScale = 1f;
             }
             yield return Forty(); yield return Look(On(at + Dir(deg) * 6f)); Time.timeScale = 0f; for (int i = 0; i < 4; i++) yield return null;
             if (!dry)
