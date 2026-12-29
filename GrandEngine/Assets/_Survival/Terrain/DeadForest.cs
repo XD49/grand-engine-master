@@ -17,7 +17,7 @@ namespace GE.Survival.Terrain
         public const float MinGapM = 1.8f;        // a tree with an earlier one nearer than this is left out
         const float MaxSlopeDeg = 32f, EdgeSoftM = 45f;
         public readonly int Seed; public readonly Vector2 Start, Centre; public readonly float RadiusM; public readonly float DryShare;
-        /// <summary>Bare round the start, m</summary>
+        /// <summary>Bare round the start, m. Only until the crash gives its own shape (Burnt): it lies off the start, and a bare ring there would be a hole in the forest</summary>
         public const float StartClearM = 14f;
         /// <summary>Burnt round the start, m: the crash's own rule (CrashWatch noTreeM 90) lets no tree he can fell stand within 90 m of its fires; here they are drawn charred and carry no wood. Used until the crash gives its own shape (Burnt)</summary>
         public const float StartBurntM = 95f;
@@ -67,7 +67,7 @@ namespace GE.Survival.Terrain
         /// <summary>How much of the forest stands alive here, 0 to 1: Share, and none on the crash's burnt ground (its first night stays as it was)</summary>
         public float Alive(float x, float z)
         {
-            float s = Share(x, z); if (s <= 0f) return 0f; if (Burnt != null) return Burnt(x, z) ? 0f : s;
+            float s = Share(x, z); if (s <= 0f) return 0f; var burnt = Burnt; if (burnt != null) return burnt(x, z) ? 0f : s;
             float d = Mathf.Sqrt((x - Start.x) * (x - Start.x) + (z - Start.y) * (z - Start.y)), k = Mathf.Clamp01((d - StartBurntM) / 25f); return s * k * k * (3f - 2f * k);
         }
         /// <summary>Big rocks (director 29 Dec): inside the forest they lie in the river only, or on its bank within BigRockBankM; outside it this says nothing. For whoever lays rocks to ask</summary>
@@ -93,14 +93,15 @@ namespace GE.Survival.Terrain
         public bool TreeInCell(Vector2Int c, out ForestTree t)
         {
             t = default; if (!Raw(c.x, c.y, out var p, out _)) return false;
-            if ((p - Start).sqrMagnitude < StartClearM * StartClearM) return false;
+            var burnt = Burnt; var free = KeepFree; // read once: a kept land's old workers may ask while the crash fills them anew
+            if (burnt == null && (p - Start).sqrMagnitude < StartClearM * StartClearM) return false;
             // the cells before it in order (left, and the row below): the later of two too near gives way, whatever else that one meets
             for (int k = 0; k < 4; k++) { int ox = k == 0 ? -1 : k - 2, oz = k == 0 ? 0 : -1; if (Raw(c.x + ox, c.y + oz, out var q, out _) && (q - p).sqrMagnitude < MinGapM * MinGapM) return false; }
             if (!Stands(p.x, p.y) || land.WaterWithin(p.x, p.y, 2f)) return false;
-            if (KeepFree != null && KeepFree(p.x, p.y)) return false;
+            if (free != null && free(p.x, p.y)) return false;
             float kind = Hash(c.x, c.y, 4), a = Hash(c.x, c.y, 5), b = Hash(c.x, c.y, 6), l = Hash(c.x, c.y, 7);
             t.Cell = c; t.Pos = p; t.LeanYaw = 360f * Hash(c.x, c.y, 8);
-            if (Burnt != null ? Burnt(p.x, p.y) : (p - Start).sqrMagnitude < StartBurntM * StartBurntM)
+            if (burnt != null ? burnt(p.x, p.y) : (p - Start).sqrMagnitude < StartBurntM * StartBurntM)
             {
                 if (Hash(c.x, c.y, 9) > BurntStandShare) return false;
                 // the crash's own charred stand's shares and heights (CrashWatchRig.Charred): six in ten a low stump, the rest a snag
