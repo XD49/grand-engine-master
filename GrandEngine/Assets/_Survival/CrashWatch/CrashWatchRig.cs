@@ -202,13 +202,19 @@ namespace GE.Survival.CrashWatch
             b.gameObject.SetActive(false); BanksRemoved++; Debug.Log($"CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), {b.childCount} pieces at ({b.position.x:0}, {b.position.z:0}), in frame {Time.frameCount}, {Time.timeSinceLevelLoad:0.00} s after the scene loaded");
         }
         public static readonly int[] BadCrashSeeds = { 8, 12, 20, 21, 25, 26, 30, 35, 38, 40 }; public static int SeedRefused { get; private set; }
+        /// <summary>The seed the land is to be made from: a listed seed becomes seed 1 while the crash stands on its old fixed point (rebuild off, today's land). Says so in one plain line. Asked before the land is built (TerrainOne.SeedAsk), and once more by the rig</summary>
+        public static int SeedFor(CrashWatchSettings s, bool land12k, int seed)
+        {
+            if (RebuildOn(s, land12k) || System.Array.IndexOf(BadCrashSeeds, seed) < 0) return seed; /* the rebuild finds its own dry place per seed: the list is about the old fixed point only */
+            SeedRefused = seed; Debug.LogWarning($"CW crash: seed {seed} refused, using seed 1 (the old crash point there is open water or a steep slope)"); return 1;
+        }
         void Update()
         {
             if (PlayOn && !firstAsked) { firstAsked = true; CrashWatchRestart.FirstStart(); } // the Lead 12-25: the first start of a Play is black until the world is ready, as after a death
             if (!one) one = FindAnyObjectByType<OneRig>(); if (!ns) ns = FindAnyObjectByType<NightScene>(); if (!fire) fire = FindAnyObjectByType<WoodFireRig>();
             if (!T || !T.Ready || !one || !one.Ready || !ns || !ns.Done || !fire || !fire.Ready || fire.W == null) return;
             // Lead 12-24 (the Level Designer's fault list): the crash is the fixed point on every seed, and on these ten it is open water or a 22 to 38 degree slope. Until a crash place per seed is in (LD-CRASH-PLACE-1) such a seed is refused: the world is seed 1
-            if (!Rebuilt && System.Array.IndexOf(BadCrashSeeds, T.Seed) >= 0) { /* the rebuild finds its own dry place per seed: the list is about the old fixed point only */ Debug.LogWarning($"CW crash: seed {T.Seed} is REFUSED (the crash point there is open water or a steep slope; Level Designer 12-24). The world is made on seed 1 instead"); SeedRefused = T.Seed; T.NewSeed(1); return; }
+            { int sd = SeedFor(S, T.Land12kOn, T.Seed); if (sd != T.Seed) { T.NewSeed(sd); return; } } // the safety net: a land made without the early question
             // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
             if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); dayStartDone = false; /* SLEEPER-FIX-1: a new start (Alt+R, a new seed) lays 20:00 again, so the noon switch is applied again */ }
             // Lead 12-24 (the director's first play): the start line begins by day. The decided first night (the hull with a fed fire) is not in this play: at 20:00 the walk to the sleeper freezes him 190 m out. Once per start (SLEEPER-FIX-1: also after Alt+R), live switch DayStartHour (0 = the 20:00 wake as before)
