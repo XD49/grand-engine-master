@@ -646,6 +646,13 @@ namespace GE.Survival.FireScene
                 lamp.color = Color.Lerp(lamp.color, new Color(1f, 0.45f, 0.16f), 0.6f * flameShare);
                 lamp.transform.localPosition = new Vector3(0f, Mathf.Clamp(0.3f * H, 0.15f, 0.5f), 0f);
             }
+            if (FireLight.On && PoolM > 0f && !dead && flameShare > 0f)
+            {   // FIRE-LIGHT-1: the flame light's pool on the snow ends at the warm edge (the coals' own glow below the flame is left as it is)
+                var (r, fi) = FireLight.Follow(PoolM, lamp.transform.localPosition.y);
+                lamp.range = Mathf.Lerp(lamp.range, r, flameShare);
+                lamp.intensity = Mathf.Lerp(lamp.intensity, fi * flicker * DayBoost(), flameShare);
+                if (lamp.enabled != lamp.intensity > 0.01f) lamp.enabled = lamp.intensity > 0.01f;
+            }
         }
 
         // FLAME LOOK: the flame's height for the output. The class limits (2.5 / 8 / 22 kW) land on knee / waist / chest steps:

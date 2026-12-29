@@ -97,6 +97,14 @@
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
 
+### A fire's light reaches as far as its warmth
+
+- **Its name in the file:** `fire.light_follows_warmth`
+- **What it does:** a fire's light on the snow ends where its warmth ends, for a small fire and a big one alike. The warmth is not changed; only the light is moved (a bigger fire lights a wider ring of snow than today).
+- **Default: OFF.** Off means the fire's light is exactly as today.
+- **To turn it on:** write `fire.light_follows_warmth,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.light_follows_warmth,0`
+
 ### Machines: slopes slow them all the way up
 
 - **Its name in the file:** `enemy.slope_every_frame`

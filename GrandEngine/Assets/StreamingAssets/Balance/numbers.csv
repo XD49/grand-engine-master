@@ -47,6 +47,9 @@ fire.rock_lasts_each,0.05,share,0,1
 fire.rock_reach_m,1.5,m,0.1,5
 fire.rocks_most,8,cobbles,0,30
 fire.rocks_at_start,4,cobbles,0,30
+fire.light_range_x,1.3,x the warm edge (only with fire.light_follows_warmth on),1.05,3
+fire.light_edge_level,0.05,light at the warm edge (only with fire.light_follows_warmth on),0.001,2
+fire.light_max_intensity,60,intensity (only with fire.light_follows_warmth on),1,500
 fire.match_cm,2,cm (a match lights wood thinner than this; read only with fire.fat_sticks on; home's pick 29 Dec),0.5,5
 fire.wind_heat_ms,10,m/s (Lead stand-in; director tunes; was 6.2),0.5,50
 fire.warm_edge_m,2.4,m,0,20

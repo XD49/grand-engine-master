@@ -19,6 +19,7 @@ namespace GE.Survival.FireScene
             Where<ColdSettings>(ColdSettingsLive);
             Where<WoodFireSettings>(WoodFireSettingsLive);
             Where<FireRocksSettings>(() => new[] { FireRocks.S }); // FIRE-ROCKS-1: one set, the game's own
+            Where<FireLightSettings>(() => new[] { FireLight.S }); // FIRE-LIGHT-1: one set, the game's own
             H<NightSettings>("world.day_air_c", s => s.mild.dayAirC, (s, v) => s.mild.dayAirC = v);
             H<NightSettings>("world.dusk_air_c", s => s.mild.nightDuskC, (s, v) => s.mild.nightDuskC = v);
             H<NightSettings>("world.dawn_air_c", s => s.mild.nightDawnC, (s, v) => s.mild.nightDawnC = v);
@@ -50,6 +51,10 @@ namespace GE.Survival.FireScene
             H<FireRocksSettings>("fire.rocks_at_start", s => s.atStart, (s, v) => s.atStart = R(v));
             H<WoodFireSettings>("fire.match_cm", s => s.fatMatchCm, (s, v) => s.fatMatchCm = v); // FIRE-FAT-STICKS-1: read only with fire.fat_sticks on
             SwStatic("fire.fat_sticks", () => WoodFire.FatSticksOn, v => WoodFire.FatSticksOn = v); // FIRE-FAT-STICKS-1, off: the fire counts sticks and kindling as before
+            H<FireLightSettings>("fire.light_range_x", s => s.rangeX, (s, v) => s.rangeX = v); // FIRE-LIGHT-1: the light's range = the warm edge x this
+            H<FireLightSettings>("fire.light_edge_level", s => s.edgeLevel, (s, v) => s.edgeLevel = v); // FIRE-LIGHT-1: the light on the snow at the warm edge
+            H<FireLightSettings>("fire.light_max_intensity", s => s.maxIntensity, (s, v) => s.maxIntensity = v);
+            SwStatic("fire.light_follows_warmth", () => FireLight.On, v => FireLight.On = v); // FIRE-LIGHT-1, off: the fire's light as before
             SwStatic("fire.rocks", () => FireRocks.On, v => FireRocks.On = v); // FIRE-ROCKS-1, off: no cobble is asked for, laid or counted; the fire as before
         }
         static IEnumerable<NightSettings> NightSettingsLive() { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings; yield break; }
