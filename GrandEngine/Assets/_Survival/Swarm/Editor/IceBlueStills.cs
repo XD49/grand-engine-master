@@ -124,6 +124,15 @@ namespace GE.Survival.Swarm.EditorTools
             }
             return false;
         }
+        // far off (the ground in memory is only the land round him): the crash world's own jump, which holds him until the land there stands
+        static IEnumerator Far(Vector3 at)
+        {
+            MonoBehaviour cw = null; foreach (var b in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (b.GetType().Name == "CrashWatchRig") cw = b; if (!cw) { Check(false, "the crash world's jump is found"); yield break; }
+            var f = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public; Clear(); hold = false; cw.StartCoroutine((IEnumerator)cw.GetType().GetMethod("JumpTo", f).Invoke(cw, new object[] { at }));
+            var busy = cw.GetType().GetProperty("Jumping", f); float t = Time.realtimeSinceStartup; while ((bool)busy.GetValue(cw) && Time.realtimeSinceStartup - t < 40f) { Keep(); yield return null; }
+            yield return Wait(3f); while ((!rig.FlowReady || !rig.InWindow(T.Player.transform.position)) && Time.realtimeSinceStartup - t < 60f) { Keep(); yield return null; }
+            Say($"  taken to ({T.Player.transform.position.x:0}, {T.Player.transform.position.z:0}), {Flat(T.Player.transform.position - at).magnitude:0.0} m from the spot asked for, in {Time.realtimeSinceStartup - t:0.0} s; the machines' map there {(rig.FlowReady && rig.InWindow(T.Player.transform.position) ? "ready" : "NOT READY")}");
+        }
         static void Clear() { mine.Clear(); track = -1; side = 16f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) rig.Remove(k); }
         static IEnumerator Stand(Vector3 at, float deg) { Clear(); hold = true; yaw = deg; pitch = 12f; one.Move.Place(at, deg); yield return Wait(1.5f); }
         static void Put(IEnumerable<Vector3> places) { foreach (var p in places) { var d = T.Player.transform.position - p; int k = rig.Spawn(p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); if (k >= 0) mine.Add(k); } }
@@ -175,7 +184,7 @@ namespace GE.Survival.Swarm.EditorTools
             SwarmSleeper sl = null; bool ok = false; Vector3 slAt = Vector3.zero; float slDeg = 0f; var sleepers = SwarmSleeper.All.Where(x => x && !x.Taken).OrderBy(x => Flat(x.transform.position - home).magnitude).ToList(); Check(sleepers.Count > 0, $"3: {sleepers.Count} sleepers stand in the world");
             foreach (var x in sleepers)
             {
-                if (ok) break; sl = x; own = x.transform; int off = 0, full = 0, hid = 0; string by = "";
+                if (ok) break; sl = x; own = x.transform; yield return Far(x.Front + x.transform.forward * 8f); int off = 0, full = 0, hid = 0; string by = "";
                 foreach (float m in new[] { 5.5f, 6.5f, 4.5f, 7.5f, 3.5f }) foreach (float a in new[] { 20f, -20f, 35f, -35f, 0f, 50f, -50f })
                 {
                     if (ok) break; var q = On(sl.Front + Quaternion.Euler(0f, a, 0f) * sl.transform.forward * m); var d = Flat(sl.Front - q); slDeg = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - 14f;
@@ -197,7 +206,7 @@ namespace GE.Survival.Swarm.EditorTools
                 // 4: from behind with the core on his back, a machine in the frame
                 if (place)
                 {
-                    yield return Stand(biteAt, biteDeg); sl.TakeNow(T.Player.transform); rig.Frozen = true; var p = On(biteAt + Dir(biteDeg) * 5f + Dir(biteDeg + 90f) * 1.8f); Put(new[] { p }); yield return Hunted(1.5f); Freeze(); yield return Frames(3);
+                    yield return Far(biteAt); yield return Stand(biteAt, biteDeg); sl.TakeNow(T.Player.transform); rig.Frozen = true; var p = On(biteAt + Dir(biteDeg) * 5f + Dir(biteDeg + 90f) * 1.8f); Put(new[] { p }); yield return Hunted(1.5f); Freeze(); yield return Frames(3);
                     int s = InFrame("4_core_on_his_back"); Check(s == 1 && sl.CarriedShown, "4: the core is on his back and the machine is seen"); yield return Shoot("4_core_on_his_back", false); Go(); rig.Frozen = false; sl.Refreeze(); life.Lost = false; yield return Wait(0.5f); Check(!sl.CarriedShown, "the core is back in the sleeper");
                 }
             }
