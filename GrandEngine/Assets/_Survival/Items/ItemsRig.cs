@@ -258,9 +258,10 @@ namespace GE.Survival.Items
         void OnDisable() { Unhook(this); UnhookKeep(); }
         // Lead 12-16: FireRig's static hooks never call a dead rig. OnDisable (also run on destroy and on a scene unload) takes them
         // off; and a rig destroyed without it answers "nothing" (AimedCost MaxValue, TakeAimed false).
-        public static void Hook(ItemsRig r) { FireScene.FireRig.ItemsCost = r.AimedCost; FireScene.FireRig.ItemsTake = r.TakeAimed; }
+        public static void Hook(ItemsRig r) { HookFireRocks(r); FireScene.FireRig.ItemsCost = r.AimedCost; FireScene.FireRig.ItemsTake = r.TakeAimed; }
         public static void Unhook(ItemsRig r)
         {
+            UnhookFireRocks(r); // FIRE-ROCKS-1
             if (FireScene.FireRig.ItemsCost != null && ReferenceEquals(FireScene.FireRig.ItemsCost.Target, r)) FireScene.FireRig.ItemsCost = null;
             if (FireScene.FireRig.ItemsTake != null && ReferenceEquals(FireScene.FireRig.ItemsTake.Target, r)) FireScene.FireRig.ItemsTake = null;
         }
