@@ -332,7 +332,7 @@ namespace GE.Survival.FireScene
                 var gEnd = o + f * tl; // the line runs to the first ground hit (through any piece on the way: a stick lying over the twigs does not hide them)
                 foreach (var p in aimFrom)
                 {
-                    if (p.Held || p.AnyHot || p.AllAsh || p == Dragged || p.Cm > Fire.tinderCm || p.Cm > mCm + 1e-4f) continue;
+                    if (p.Held || p.AnyHot || p.AllAsh || p == Dragged || W.MatchTooThick(p) || p.Cm > mCm + 1e-4f) continue;
                     WoodFire.Closest(o, gEnd, p.A, p.B, out var c1, out var c2); float d = Vector3.Distance(c1, c2) - VisR(p);
                     if (d > line || Vector3.Distance(Flat(c2), Flat(me)) > reach || !DryAt(p, c2)) continue;
                     if (p.Cm < mCm - 1e-4f || d < mD) { mCm = p.Cm; mD = d; MatchPick = p; matchAt = c2; }
@@ -359,7 +359,7 @@ namespace GE.Survival.FireScene
             return bi >= 0 && p.S[bi].Wet < Fire.smotherWet * 0.5f;
         }
         // why the piece under the crosshair takes no match (the label, when nothing near the line does)
-        string NoMatch(WoodPiece a) => a == null || a.AnyHot || a.AllAsh ? "" : a.Cm > Fire.tinderCm ? ", too thick for a match" : !DryAt(a, AimPoint) ? ", too wet for a match" : "";
+        string NoMatch(WoodPiece a) => a == null || a.AnyHot || a.AllAsh ? "" : W.MatchTooThick(a) ? ", too thick for a match" : !DryAt(a, AimPoint) ? ", too wet for a match" : "";
 
         void Keys()
         {

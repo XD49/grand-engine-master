@@ -44,11 +44,52 @@ namespace GE.Survival.Loop.EditorTools
             sb.AppendLine("== 3. loose scatter beside a burning lay of 4 logs (gaps surface to surface, thin)");
             var a = Scatter(1f); var b = Scatter(1.6f);
             for (int i = 0; i < a.names.Count; i++) sb.AppendLine($"  {a.names[i],-24} catches at  drops 1 {S(a.catchS[i])}   drops 1.6 {S(b.catchS[i])}");
-            WoodFire.ExtraR = null;
+            FatSticks(sb);
+            WoodFire.ExtraR = null; WoodFire.FatSticksOn = false; WoodFire.FireKHook = null;
             File.WriteAllText(to, sb.ToString());
             Debug.Log(sb.ToString());
             Debug.Log($"FAT FIRE MEASURE written: {to}");
             if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        // FIRE-FAT-STICKS-1: the same fires with the drops rows at 1.6, the switch fire.fat_sticks off and on
+        static void FatSticks(StringBuilder sb)
+        {
+            sb.AppendLine("== FAT STICKS (fire.fat_sticks), drops 1.6, off against on");
+            Result[] pile = new Result[4], start = new Result[2]; string[] four = new string[2], alone = new string[2], match = new string[2];
+            for (int o = 0; o < 2; o++)
+            {
+                bool on = o == 1; WoodFire.FatSticksOn = on; WoodFire.FireKHook = kind => kind == "stick" || kind == "twig" ? 1.6f : 1f;
+                pile[o] = Pile(1.6f, 0f); pile[2 + o] = Pile(1.6f, Wind); start[o] = Standard(1.6f, true);
+                var (f4, h4) = Sticks(4); var (f1, _) = Sticks(1); four[o] = $"flame {f4:0} s, hot {h4:0} s"; alone[o] = $"flame {f1:0} s";
+                Fat(1.6f); var w = new WoodFire(new WoodFireSettings()); var tw = Lay(w, "twig", Vector3.zero, 0f); var st = Lay(w, "stick", Vector3.right, 0f);
+                match[o] = $"one kindling {w.Light(tw, tw.S[0].At, true)}, one stick {w.Light(st, st.S[0].At, true)}";
+            }
+            sb.AppendLine($"standard pile, calm:   off {H(pile[0].outS)} {pile[0].kwh:0.000} kWh   on {H(pile[1].outS)} {pile[1].kwh:0.000} kWh");
+            sb.AppendLine($"standard pile, wind 2: off {H(pile[2].outS)} {pile[2].kwh:0.000} kWh   on {H(pile[3].outS)} {pile[3].kwh:0.000} kWh");
+            sb.AppendLine($"small start, touching: off {H(start[0].outS)} {start[0].kwh:0.000} kWh   on {H(start[1].outS)} {start[1].kwh:0.000} kWh");
+            for (int i = 0; i < start[0].names.Count; i++) sb.AppendLine($"  {start[0].names[i],-12} catches at  off {S(start[0].catchS[i])}   on {S(start[1].catchS[i])}");
+            sb.AppendLine($"four sticks together, dry, calm, all lit: off {four[0]}   on {four[1]}");
+            sb.AppendLine($"one stick alone, dry, calm, lit:          off {alone[0]}   on {alone[1]}");
+            sb.AppendLine($"a match: off {match[0]}   on {match[1]}");
+        }
+
+        // Coder 6's burn table (HudWeights.Burns): dry sticks side by side, touching as drawn, all lit, no wind; flame and hot seconds
+        static (float flame, float hot) Sticks(int n)
+        {
+            Fat(1.6f);
+            var w = new WoodFire(new WoodFireSettings()); var ps = new List<WoodPiece>();
+            for (int k = 0; k < n; k++)
+            {
+                var p = w.MakeOf("stick", 2f, 0.7f, 0f, Vector3.zero, Vector3.right * 0.7f);
+                float gap = 2f * p.R * SizeLook.Wood + 2f * (WoodFire.ExtraR != null ? WoodFire.ExtraR(p) : 0f);
+                p.A += Vector3.forward * gap * k; p.B += Vector3.forward * gap * k;
+                for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; s.S = SegState.Burning; s.Heat = 1f; s.Charred = true; p.S[i] = s; }
+                p.Layout(); w.Pieces.Add(p); ps.Add(p);
+            }
+            float t = 0f, flame = 0f;
+            while (t < 40000f) { bool hot = false, fl = false; foreach (var p in ps) foreach (var s in p.S) { if (s.S == SegState.Burning) fl = true; if (s.S == SegState.Burning || s.S == SegState.Ember) hot = true; } if (!hot) break; if (fl) flame = t; w.Step(0.1f, Vector2.up, 0f); t += 0.1f; }
+            return (flame, t);
         }
 
         static void Fat(float k) => WoodFire.ExtraR = k == 1f ? null : (System.Func<WoodPiece, float>)(p => p.Kind == "stick" || p.Kind == "twig" ? p.R * SizeLook.Wood * (k - 1f) : 0f);
