@@ -34,6 +34,10 @@ cold.health_back_from,50,points,0,100
 cold.coat_c,3,°C,0,30
 cold.clothes_c,6,°C,0,30
 cold.wall_stops,0.85,share,0,1
+snow.soot_fade_calm_day,0.33,soot a day,0,4
+snow.soot_fade_blizzard_day,0.33,soot a day,0,16
+snow.soot_darkest,0.86,share of the snow's white hidden by the blackest soot,0,1
+snow.soot_uneven,0.45,share of the soot missing at the palest flecks,0,1
 cold.wake_warmth,30,points,1,100
 cold.wake_health,50,points,1,100
 fire.burn_speed,3,times,0.1,60
