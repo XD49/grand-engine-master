@@ -20,7 +20,7 @@ namespace GE.Survival.CrashWatch
         public sealed class Shape
         {
             public readonly float HalfM, EntryM, OwnEntryM, SingeM, ZoneSpareM, BedClearM, FelledShare, HullClearM, PieceClearM, FireClearM, PileClearM, WayHalfM, StandClearM, FloatM;
-            public Shape(CrashTables.Row r) { HalfM = r["half_m"]; EntryM = r["entry_m"]; OwnEntryM = r["own_entry_m"]; SingeM = r["singe_m"]; ZoneSpareM = r["zone_spare_m"]; BedClearM = r["bed_clear_m"]; FelledShare = r["felled_share"]; HullClearM = r["hull_clear_m"]; PieceClearM = r["piece_clear_m"]; FireClearM = r["fire_clear_m"]; PileClearM = r["pile_clear_m"]; WayHalfM = r["way_half_m"]; StandClearM = r["stand_clear_m"]; FloatM = r["float_m"]; }
+            public Shape(TableRow r) { HalfM = r.Number("half_m"); EntryM = r.Number("entry_m"); OwnEntryM = r.Number("own_entry_m"); SingeM = r.Number("singe_m"); ZoneSpareM = r.Number("zone_spare_m"); BedClearM = r.Number("bed_clear_m"); FelledShare = r.Number("felled_share"); HullClearM = r.Number("hull_clear_m"); PieceClearM = r.Number("piece_clear_m"); FireClearM = r.Number("fire_clear_m"); PileClearM = r.Number("pile_clear_m"); WayHalfM = r.Number("way_half_m"); StandClearM = r.Number("stand_clear_m"); FloatM = r.Number("float_m"); }
         }
         public readonly Shape R; CrashLane(Shape shape) { R = shape; }
         struct Leg { public Vector2 A, B; }
@@ -37,6 +37,12 @@ namespace GE.Survival.CrashWatch
             if (x < lo.x || z < lo.y || x > hi.x || z > hi.y) return false; var p = new Vector2(x, z);
             foreach (var f in burn) if ((f - p).sqrMagnitude <= burnR * burnR) return true;
             return Axis(p) <= R.HalfM + R.SingeM;
+        }
+        // metres from the burnt ground's edge, 0 on it. Far outside it is the way to the box round the burnt ground, less than the true way but well past what the forest fades over
+        public float BurntOffM(float x, float z)
+        {
+            float bx = Mathf.Max(0f, Mathf.Max(lo.x - x, x - hi.x)), bz = Mathf.Max(0f, Mathf.Max(lo.y - z, z - hi.y)), box = Mathf.Sqrt(bx * bx + bz * bz); if (box > 60f) return box; var p = new Vector2(x, z);
+            float d = Axis(p) - R.HalfM - R.SingeM; foreach (var f in burn) d = Mathf.Min(d, Vector2.Distance(f, p) - burnR); return Mathf.Max(0f, d);
         }
         public bool KeepFree(float x, float z)
         {
@@ -57,8 +63,8 @@ namespace GE.Survival.CrashWatch
 
         public static CrashLane Give(TerrainGen g, CrashLayout l, float noTreeM, string row = "crash")
         {
-            var f = g?.Valley?.Forest; if (f == null) return null; f.Burnt = null; f.KeepFree = null; // a kept land keeps its forest: the crash's last answers go first
-            if (l == null || !l.Ok || l.WakePut == null) return null; if (!CrashTables.Get("crash_lanes").TryGetValue(row, out var cells)) { Debug.LogError($"CW lane: crash_lanes.csv has no row {row}; no lane is cut"); return null; }
+            var f = g?.Valley?.Forest; if (f == null) return null; f.BurntOffM = null; f.Burnt = null; f.KeepFree = null; // a kept land keeps its forest: the crash's last answers go first
+            if (l == null || !l.Ok || l.WakePut == null) return null; var cells = TableReader.Get("crash_lanes")[row]; if (cells == null) { Debug.LogError($"CW lane: crash_lanes.csv has no row {row}; no lane is cut"); return null; }
             var R = new Shape(cells);
             var n = new CrashLane(R) { seed = l.Seed, puts = l.Puts.ToArray(), banks = l.Banks.ToArray(), burnR = Mathf.Max(0f, noTreeM) + (noTreeM > 0f ? R.ZoneSpareM : 0f) }; var sw = System.Diagnostics.Stopwatch.StartNew();
             var legs = new List<Leg>(); void Line(float s0, float s1) { for (float s = s0; s < s1 - 0.1f; s += 8f) legs.Add(new Leg { A = l.PathAt(Mathf.Min(s + 8f, s1), 0f), B = l.PathAt(s, 0f) }); } // each leg runs the way it slid
@@ -85,7 +91,7 @@ namespace GE.Survival.CrashWatch
             float reach = R.HalfM + 16f; var spots = new HashSet<Vector2Int>();
             foreach (var a in legs) for (float s = 0f; ; s += 8f) { float len = Vector2.Distance(a.A, a.B); var m = Vector2.Lerp(a.A, a.B, len > 0f ? Mathf.Min(1f, s / len) : 0f); int x0 = Mathf.FloorToInt((m.x - reach) / DeadForest.CellM), x1 = Mathf.FloorToInt((m.x + reach) / DeadForest.CellM), z0 = Mathf.FloorToInt((m.y - reach) / DeadForest.CellM), z1 = Mathf.FloorToInt((m.y + reach) / DeadForest.CellM); for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) spots.Add(new Vector2Int(x, z)); if (s >= len) break; }
             foreach (var c in spots) if (Axis(new Vector2((c.x + 0.5f) * DeadForest.CellM, (c.y + 0.5f) * DeadForest.CellM)) < reach + DeadForest.CellM && f.TreeInCell(c, out var t0)) had.Add(t0);
-            f.Burnt = Burnt; f.KeepFree = KeepFree; // from here on the forest is as the crash left it: what still stands is in the felled ones' way
+            f.BurntOffM = BurntOffM; f.Burnt = Burnt; f.KeepFree = KeepFree; // from here on the forest is as the crash left it: what still stands is in the felled ones' way
             foreach (var h in had) if (!KeepFree(h.Pos.x, h.Pos.y) && f.TreeInCell(h.Cell, out var t1)) standing.Add(t1.Pos);
             had.RemoveAll(h => Axis(h.Pos) > R.HalfM + 2f);
             for (int li = 0; li < legs.Length; li++)

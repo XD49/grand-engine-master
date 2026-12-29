@@ -418,7 +418,7 @@ Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cw
 
 ### Weak points
 - Far hulls stand on plain white ground until he is about 130 m from them (above).
-- The burnt ground's edge is a hard step: at the last burnt metre the snow goes from 1 to 1.4 times deep. Coder 4's `Alive()` would have to fade it.
+- The burnt ground's edge is no longer a hard step: the forest's deeper snow and its shelter come in over 25 m (Coder 4's `BurntOffM`, filled by CrashLane).
 - The snow in the lane is white, not sooted.
 - The trunks and stumps are flat black tubes with no snow on them. Look pass.
 - On broken and tumbled crashes the ring fires still burn on open ground along the wake hull's line, not by the other hulls.
@@ -429,15 +429,17 @@ Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cw
 - The rule: a berm is the ground's own height surface, never a mesh laid on it. It is solid, takes tracks and the snow's rules, and machines path over it.
 - One function lays it for any wreck or crater: `CrashWatch/CrashBerm.cs`. Its height, width and falloff are a row of `Tables/berms.csv`.
 - Three tables in `GrandEngine/Assets/StreamingAssets/Tables/`: `berms.csv` (side, ahead, ahead_<piece>), `crash_fires.csv` (one row a fire: where it stands, its name), `crash_lanes.csv` (the burnt lane and its felled trees; row `crash`).
-- A new fire, berm or lane is a new row, no code. A file with one bad cell is refused whole and the Console names the line and the column.
+- A new fire, berm or lane is a new row, no code. A file with one bad cell is refused whole and the Console names the line and the column. The last good copy on that PC is used instead.
 - The rows hold the same numbers as the code did. Checked: the land and layout on 20 seeds for the berms, on 10 for the fires and lane.
-- `CrashWatch/CrashTables.cs` is a stand-in reader in the form of the office's TABLE-READER-1 page. When `Core/TableReader.cs` is on the trunk it takes over.
+- The files are read by the shared `Core/TableReader.cs`. `CrashWatch/CrashTables.cs` only names the columns and their limits.
 - Not a row yet: how much wood a fire starts with. It stays in the settings and the numbers sheet, by the fire's name. A new fire gets the settings' plain size.
 - With the rebuild on, the crash lays no loose snow heap in the narrow gaps beside the hull any more: it was drawn snow he walked through. A gap under a hull's steel is still closed, by debris that is drawn. A gap in the open stays open.
 - That breaks the letter of the 25 Dec order (no gap of 0.5 to 1.0 m within 15 m of the hull). The walk test goes into each such gap and out again.
 - With the rebuild off, today's crash keeps its heaps as played.
 - Test: `CwProbe.RunAndQuit -cwBerm -cwRebuild [-cw12k] -cwSeed N`. He walks over every berm both ways each 3 m; the whole berm is asked on a 10 cm grid if it is solid.
 - Result, seeds 1 and 5 on today's land and 1, 19, 40 on the 12 km land: 0 pass-throughs, held 0 times, 0 berm meshes on the hulls. Held in 0 open gaps.
+- A changed row changes the crash, no code: side berm 1 to 1.6 m gives 1.71 m of rise (was 1.03); a new fire row burns as F9; a lane 28 m wide fells 102 trees (was 22).
+- `crash.own_gouge_full_share` from the sheet, 0.7 to 0.2: seed 9 Tail 71 to 26 % torn, seed 12 Mid 69 to 22 %. The Nose stays.
 - Not judged: the drifts at the feet of the cover rocks are still their own solid meshes (77 to 176 a seed). Asked the Lead.
 
 ## Layer 8: the contents (director approved the tier 1 list 29 Dec; not built, waits for layers 6 and 7 to pass)

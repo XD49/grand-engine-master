@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GE.Survival.Core;
 using GE.Survival.Terrain;
 using UnityEngine;
 
@@ -83,8 +84,8 @@ namespace GE.Survival.CrashWatch
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Hook() { Current = null; LandStamps.Makers.Remove(maker); LandStamps.Makers.Add(maker); LandStamps.Keys.Remove(keyOf); LandStamps.Keys.Add(keyOf); }
         // what the crash's stamps depend on besides the seed and the land: the switches and the rolled odds. Kept land (LAND-KEEP-1) is only taken again when this is the same
         static readonly System.Func<string> keyOf = KeyOf;
-        public static void ReadSheet() { CrashTables.Forget(); R.OwnGougeFullShare = CrashWatchSheet.Early("crash.own_gouge_full_share", R.OwnGougeFullShare); } // the land is cut before the rig loads the sheet
-        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn), all = CrashWatchRig.RebuildOn(s, false); /* the land's own settings are in the key beside this, so its 12 km switch is not asked here */ if (on) ReadSheet(); return on ? $"crash rebuild{(all ? "" : " on the 12 km land only")} {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}/{R.OwnGougeFullShare}/{R.FireDryM}/{CrashTables.Text("crash_lanes")}/{CrashTables.Text("crash_fires")}/{CrashTables.Text("berms")}/{(s ? s.noTreeM : 0f)}" : "crash as played"; }
+        public static void ReadSheet() { R.OwnGougeFullShare = CrashWatchSheet.Early("crash.own_gouge_full_share", R.OwnGougeFullShare); } // the land is cut before the rig loads the sheet
+        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn), all = CrashWatchRig.RebuildOn(s, false); /* the land's own settings are in the key beside this, so its 12 km switch is not asked here */ if (on) ReadSheet(); return on ? $"crash rebuild{(all ? "" : " on the 12 km land only")} {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}/{R.OwnGougeFullShare}/{R.FireDryM}/{CrashTables.Key("crash_lanes")}/{CrashTables.Key("crash_fires")}/{CrashTables.Key("berms")}/{(s ? s.noTreeM : 0f)}" : "crash as played"; }
         public CrashLane Lane; // layer 7: null without a forest
         static void CutLand(TerrainGen g, Vector3 site)
         {
@@ -403,7 +404,7 @@ namespace GE.Survival.CrashWatch
         }
         static float SideFalloff => CrashBerm.Find("side", null, out var s) ? s.Falloff : 0f; // how far a side berm falls away: the room the fires and the free-lying hulls ask for
         // the widest berm any hull pushes ahead of itself: the room a free-lying hull is asked to keep, whichever hull it is
-        static float WidestAhead { get { float w = 0f; foreach (var kv in CrashTables.Get("berms")) if (kv.Key.StartsWith("ahead", System.StringComparison.Ordinal)) w = Mathf.Max(w, new CrashBerm.Shape(kv.Value).Reach); return w; } }
+        static float WidestAhead { get { float w = 0f; foreach (var r in TableReader.Get("berms").Rows) if (r.Id.StartsWith("ahead", System.StringComparison.Ordinal)) w = Mathf.Max(w, new CrashBerm.Shape(r).Reach); return w; } }
         // the bank a sliding hull pushed up ahead of its dug-in edge: its two ends and how far it reaches (plain rim)
         void BankAhead(Put p, out Vector2 a, out Vector2 b, out float reach)
         {
@@ -486,18 +487,18 @@ namespace GE.Survival.CrashWatch
         //         line       up_m along the slide's line and right_m off it, each moved up to jitter_m by the seed; goes to dry ground by itself
         //         stand      dist_m from his place up the slide, on the line when it bends; goes to dry ground by itself
         //   name: as the sheet and the settings know it (F1 to F8). kind: what the notes call it. The hull's own fire is a mark on the hull model, no row
-        static List<CrashTables.Row> FireRows(string from) { var l = new List<CrashTables.Row>(); foreach (var r in CrashTables.Get("crash_fires").Values) if (r.Word("from") == from) l.Add(r); return l; }
-        void FiresAtWake(float upDeg) { foreach (var r in FireRows("open_edge")) Fires.Add(new FirePlace { Kind = r.Word("kind"), Name = r.Word("name"), AtWake = true, At = OpenEdge + Dir(upDeg + r["bearing_deg"]) * r["dist_m"] }); }
+        static List<TableRow> FireRows(string from) { var l = new List<TableRow>(); foreach (var r in TableReader.Get("crash_fires").Rows) if (r.Text("from") == from) l.Add(r); return l; }
+        void FiresAtWake(float upDeg) { foreach (var r in FireRows("open_edge")) Fires.Add(new FirePlace { Kind = r.Text("kind"), Name = r.Text("name"), AtWake = true, At = OpenEdge + Dir(upDeg + r.Number("bearing_deg")) * r.Number("dist_m") }); }
         void FiresAlong()
         {
-            int k = 0; foreach (var r in FireRows("line")) { float j = r["jitter_m"]; Fires.Add(new FirePlace { Kind = r.Word("kind"), Name = r.Word("name"), At = PathAt(r["up_m"] + Jit(Seed, 20 + k, 11, j), r["right_m"] + Jit(Seed, 20 + k, 13, j)) }); k++; }
+            int k = 0; foreach (var r in FireRows("line")) { float j = r.Number("jitter_m"); Fires.Add(new FirePlace { Kind = r.Text("kind"), Name = r.Text("name"), At = PathAt(r.Number("up_m") + Jit(Seed, 20 + k, 11, j), r.Number("right_m") + Jit(Seed, 20 + k, 13, j)) }); k++; }
             foreach (var r in FireRows("stand"))
             {   // as far from his place as ever; on a curved line it lies on the line, not off beside it
-                float m = r["dist_m"]; var at = Stand + UpSlide * m; if (Type == 0 && BendDeg != 0f) { float s = m * 0.8f; while (s < m * 1.4f && Vector2.Distance(PathAt(s, 0f), Stand) < m) s += 0.25f; at = PathAt(s, 0f); }
-                Fires.Add(new FirePlace { Kind = r.Word("kind"), Name = r.Word("name"), At = at });
+                float m = r.Number("dist_m"); var at = Stand + UpSlide * m; if (Type == 0 && BendDeg != 0f) { float s = m * 0.8f; while (s < m * 1.4f && Vector2.Distance(PathAt(s, 0f), Stand) < m) s += 0.25f; at = PathAt(s, 0f); }
+                Fires.Add(new FirePlace { Kind = r.Text("kind"), Name = r.Text("name"), At = at });
             }
         }
-        static float WakeFiresReach() { float m = 0f; foreach (var r in FireRows("open_edge")) m = Mathf.Max(m, r["dist_m"] * Mathf.Cos(r["bearing_deg"] * Mathf.Deg2Rad)); return m; } // up the slide from the open edge
+        static float WakeFiresReach() { float m = 0f; foreach (var r in FireRows("open_edge")) m = Mathf.Max(m, r.Number("dist_m") * Mathf.Cos(r.Number("bearing_deg") * Mathf.Deg2Rad)); return m; } // up the slide from the open edge
         IEnumerable<Vector2> Kernel() { yield return Stand; yield return Pile; foreach (var f in Fires) if (f.AtWake) yield return f.At; }
         // which pieces, where, which turn; the fire places. True when every piece and fire stands on dry land.
         // THE WAKE KERNEL never moves by seed: he wakes at the same place in the wake hull, its fire, the two near fires and the pile at the same offsets from the hull. All else is rolled from the seed.

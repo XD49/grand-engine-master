@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GE.Survival.Core;
 using GE.Survival.Terrain;
 using UnityEngine;
 
@@ -16,7 +17,7 @@ namespace GE.Survival.CrashWatch
         public readonly struct Shape
         {
             public readonly string Id; public readonly float High, Vary, Half, Falloff, RunLo, RunHi, GapLo, GapHi;
-            public Shape(CrashTables.Row r) { Id = r.Id; High = r["high_m"]; Vary = r["high_vary"]; Half = r["half_m"]; Falloff = r["falloff_m"]; RunLo = r["run_lo_m"]; RunHi = r["run_hi_m"]; GapLo = r["gap_lo_m"]; GapHi = r["gap_hi_m"]; }
+            public Shape(TableRow r) { Id = r.Id; High = r.Number("high_m"); Vary = r.Number("high_vary"); Half = r.Number("half_m"); Falloff = r.Number("falloff_m"); RunLo = r.Number("run_lo_m"); RunHi = r.Number("run_hi_m"); GapLo = r.Number("gap_lo_m"); GapHi = r.Number("gap_hi_m"); }
             /// <summary>the crest's height for a seed's roll of 0 to 1</summary>
             public float HighAt(float roll) => High * (1f - Vary + 2f * Vary * roll);
             public float Reach => Half + Falloff;
@@ -24,7 +25,7 @@ namespace GE.Survival.CrashWatch
         /// <summary>the row for a berm of this kind at this piece: the piece's own, else the kind's. False (and said once per cut) when the table has neither</summary>
         public static bool Find(string kind, string piece, out Shape s)
         {
-            var t = CrashTables.Get("berms"); if ((piece != null && t.TryGetValue(kind + "_" + piece.ToLowerInvariant(), out var r)) || t.TryGetValue(kind, out r)) { s = new Shape(r); return true; }
+            var t = TableReader.Get("berms"); var r = (piece != null ? t[kind + "_" + piece.ToLowerInvariant()] : null) ?? t[kind]; if (r != null) { s = new Shape(r); return true; }
             s = default; return false;
         }
         /// <summary>the stamp that raises the ground: from a to b, the crest high over the land, falling to it over falloff metres</summary>
