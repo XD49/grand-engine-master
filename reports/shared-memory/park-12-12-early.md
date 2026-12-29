@@ -2536,3 +2536,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - HIDING (watch.poor_sight OFF): I confirmed the office stand-in: only a real storm hides him (blizzard weather AND own wind >= row watch.hide_storm_wind_ms). FACTS FOR THE HOME PLAN: every night sets weather 'blizzard' ~3 min after dusk; the game has NO real storm (weather simulation in no scene; night scene resets a day blizzard); no tree groups on today's land. STORMS + FOREST are home's to place in the plan; told him.
 - GLOW PICTURES: he said yes to Drive in the office chat; folder made, private to him, empty; upload needs his browser sign-in at the office; pictures not taken. If I open Drive with another account he must share the folder. Core stays warm is tested, comes one gate after the glow.
 - Joint office gate still queued: LIGHT-OFF-1 + item rows + fat sticks + lane + glow.
+
+## Update 733 (29 Dec 2026, ~22:00 Bangkok)
+- WEATHER DECIDED ("Yes to all 3"): one world weather + reaction row per biome; dead forest never blizzards (replaces 2 % at start); whole world at once first, travelling storms later. WEATHER-WORLD-1 = PLAN ONLY at Coder 3 (draft written, comes after its machine gate rerun, 20-seed table, gate part 17). I bring him the plan + hours before any build. Memory: weather-linked-biomes-react.
+- SWARM CLIMB DECIDED to try: climb walls any height, some gnaw, overhang/ceiling stops them, pile like a horde, he tunes in play. SWARM-CLIMB-1 mailed to the office (inbox c3b13758e): plan + hours first, switch enemy.climb_high OFF. Memory: swarm-climbs-walls. Told the office NOT to mend the two SwarmRig stuck causes yet (fan-out look-ahead, route flip).
+- Coder 3 machine gate: stuck 0/0/1/1/4 on seeds 1/5/9/2/3 before its body-rule mend; rerun going. Coder 6: torch fourth proof + gates running, lamp HUD sign drawn (I have not seen it).
+- Mail watcher restarted against c3b13758e.

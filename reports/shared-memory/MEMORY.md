@@ -229,3 +229,9 @@
 - [Charger ignores snow, packs it](charger-ignores-snow-packs-it.md) — 29 Dec DECIDED: never slowed by snow; packs a lane the player can use; shows its strength
 - [Kept changes: seven picks](kept-changes-seven-picks.md) — 29 Dec DECIDED: what the world remembers; many ground things respawn (a column per row), groups stay, base safe while away
 - [Heater is a slot](heater-is-a-slot-heat-carriers.md) — 29 Dec DECIDED: heater holds a heat source (stone, embers tin, heat cell); hot things warm whoever holds or carries them; torch + hot rock in arms
+- [No light at start, craft a head light](hand-light-scrapped-craftable.md) — 29 Dec DECIDED: U light + box lamp go; early craft = head light on the head bone, U switch, battery only drains while on; spent = new power cell
+- [Torch burns down](torch-burns-down.md) — 29 Dec DECIDED: held burning stick burns from the far end to the hand (4 / 10 min), warning then hurt, blizzard blows it out, thrown in a fire = fuel
+- [Enemy loot: three layers](enemy-loot-middle-ingredient.md) — 29 Dec DECIDED: wreck metal, enemy parts; common wire + moving parts, rare chip / lens (cell: see battery-system); lamp recipe; boxes = range row per biome; raid = 84 machines
+- [Battery system](battery-system.md) — 29 Dec DECIDED: common power cells (1 in 15), one shape for all devices, NO durability on anything, better cells from stronger enemies; charger gives the sure rare part
+- [Weather linked, biomes react](weather-linked-biomes-react.md) — 29 Dec DECIDED: one world weather + reaction row per biome; forest never blizzards (replaces 2% at start); whole world at once first, travelling storms later
+- [Swarm climbs walls](swarm-climbs-walls.md) — 29 Dec DECIDED to try: climb any height, some gnaw, overhang stops them, pile like a horde; he tunes in play
