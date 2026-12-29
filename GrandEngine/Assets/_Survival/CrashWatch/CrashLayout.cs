@@ -209,6 +209,22 @@ namespace GE.Survival.CrashWatch
                 foreach (int mask in new[] { 3, 1, 2 }) { var sl = Plan(g, site, windToward, best.ShiftUpM, best.ShiftRightM, best.OffWindDeg, false, mask); if (sl.Ok && sl.RoughM <= EvenEnoughM && sl.SideLaid > 0 && (!off || sl.OffFlat(g))) { best = sl; break; } }
             return best.Finish(g);
         }
+        // a reading for a refused seed (CwLandCompare -cwWhy): every place out to searchM round the start centre, off the circle, and what stops it. Nothing is cut or taken
+        public static string Why(TerrainGen g, Vector3 site, float windToward, float searchM)
+        {
+            int n = Mathf.RoundToInt(searchM / SearchStepM), all = 0, wet = 0, rough = 0, lean = 0, near = 0, good = 0; float least = 999f, leastC = 0f, nearest = 9999f; var by = new int[6]; string low = "";
+            for (int j = -n; j <= n; j++) for (int i = -n; i <= n; i++)
+            {
+                float up = j * SearchStepM, right = i * SearchStepM, c = Mathf.Sqrt(up * up + right * right); if (c > searchM + 0.5f || c < R.OffFlatM) continue;
+                for (float turn = -R.SlideOffWindHiDeg; turn <= R.SlideOffWindHiDeg + 0.01f; turn += R.TurnStepDeg)
+                {
+                    if (Mathf.Abs(turn) < R.SlideOffWindLoDeg - 0.01f) continue; all++; var l = Plan(g, site, windToward, up, right, turn); if (l.RoughM > 1e6f) { wet++; continue; }
+                    bool off = l.OffFlat(g); if (l.RoughM > EvenEnoughM) { rough++; if (off) { for (int k = 0; k < 6; k++) if (l.RoughM <= 9.5f + k * 0.5f) by[k]++; if (l.RoughM < least) { least = l.RoughM; leastC = c; } } continue; }
+                    if (off) { good++; nearest = Mathf.Min(nearest, c); if (low.Length < 200) low += $" {c:0} m out {l.RoughM:0.0};"; } else { bool onC = false; foreach (var k in l.Kernel()) if (Vector2.Distance(k, l.Site) < R.OffFlatM + R.OffFlatSpareM) onC = true; if (onC) near++; else lean++; }
+                }
+            }
+            return $"out to {searchM:0} m: {all} places and turns; water, or a guard fails {wet}; over {EvenEnoughM:0} m uneven {rough}; even but he would wake on the start circle {near}; even but a piece on land over {R.WakeLandDeg:0} deg {lean}; GOOD {good}{(good > 0 ? $", the nearest {nearest:0} m out:{low}" : "")}; too uneven only, the least {least:0.00} m at {leastC:0} m out; would pass (evenness) at 9.5 / 10 / 10.5 / 11 / 11.5 / 12 m: {string.Join(" / ", by)}";
+        }
         // the whole wake place (his place, its fires, the pile) lies off the flat start circle, with the spare; and no piece lies on land over WakeLandDeg (the site is on land up to 25 degrees)
         bool OffFlat(TerrainGen g) { foreach (var p in Puts) { var c = p.Centre; float gx = (g.BareHeight(c.x + 2f, c.y) - g.BareHeight(c.x - 2f, c.y)) * 0.25f, gz = (g.BareHeight(c.x, c.y + 2f) - g.BareHeight(c.x, c.y - 2f)) * 0.25f; if (Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg > R.WakeLandDeg) return false; } /* the bare land, before the cut */ foreach (var k in Kernel()) if (Vector2.Distance(k, Site) < R.OffFlatM + R.OffFlatSpareM) return false; return true; }
         public CrashLayout Finish(TerrainGen g) { Cut(g); Check(g); return this; }

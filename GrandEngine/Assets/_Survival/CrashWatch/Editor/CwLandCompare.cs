@@ -97,7 +97,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                         // the land about the start place, before anything is cut
                         string rel = ""; foreach (float r in new[] { 60f, 100f, 200f }) { float lo = float.MaxValue, hi = float.MinValue, sum = 0f; int n = 0, wet = 0, over25 = 0; for (float z = -r; z <= r; z += 4f) for (float x = -r; x <= r; x += 4f) { if (x * x + z * z > r * r) continue; var p = c0 + new Vector2(x, z); float h = g.BareHeight(p.x, p.y), sl = Slope(g, p); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); sum += sl; n++; if (Wet(g, p)) wet++; if (sl > 25f) over25++; } rel += $" r{r:0}: relief {hi - lo:0.0} m, mean slope {sum / n:0.0}, over 25 deg {100f * over25 / n:0} %, water {100f * wet / n:0} %;"; }
                         float wind = CrashLayout.WindTowardDeg(g, site); sw.Restart(); var l = CrashLayout.Make(g, site, wind); double lay = sw.Elapsed.TotalSeconds;
-                        if (!l.Ok) { refused++; code = 1; Debug.Log($"CWCMP {land} seed {id:00} REFUSED as {tn[l.Type]}; {string.Join("; ", l.Notes)} |{rel} wind toward {wind:0}"); }
+                        if (!l.Ok && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwWhy") >= 0) foreach (float m in new[] { 200f, 240f, 300f }) Debug.Log($"CWCMP {land} seed {id:00} WHY {CrashLayout.Why(g, site, wind, m)}"); if (!l.Ok) { refused++; code = 1; Debug.Log($"CWCMP {land} seed {id:00} REFUSED as {tn[l.Type]}; {string.Join("; ", l.Notes)} |{rel} wind toward {wind:0}"); }
                         else
                         {
                             float meanS = 0f, maxS = 0f; int ns = 0, outside = 0; float farthest = 0f; string walk = ""; int bad = 0; string far = "";
