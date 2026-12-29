@@ -86,7 +86,7 @@ namespace GE.Survival.Items.Tests
             var one = TableReader.Parse(TableReader.Spec("materials"), "id,density,bullet,blast,cut,crush,heat,takes_heat,holds_heat,loses_heat,at,hit_sound,debris,source\nsteel,7850,,,,,,,,,soften:600;melt:1510,,,test\n", "m.csv");
             Assert.IsFalse(one.Refused, string.Join(" | ", one.Faults));
             Assert.IsFalse(one["steel"].Has("bullet"), "an empty harm share is not set, never 0");
-            Assert.AreEqual(2, one["steel"].Pairs("at").Length); Assert.AreEqual(600f, one["steel"].Pairs("at")[0].Value);
+            Assert.AreEqual(2, one["steel"].Pairs("at").Count); Assert.AreEqual(600f, one["steel"].Pairs("at")[0].Value);
         }
     }
 }
