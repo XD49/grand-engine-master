@@ -177,6 +177,14 @@
 - **To turn it on:** write `watch.poor_sight,1`
 - **To turn it off again:** delete the row, or write `watch.poor_sight,0`
 
+### The wind eats a fire he has left
+
+- **Its name in the file:** `fire.away_wind`
+- **What it does:** a fire far from him (out of the world near him) burns down faster in a wind, as a fire near him does. Each piece of wood keeps the wind it had when he left, after its shelter (a wall, a snow bank, cobbles), so a sheltered fire lasts longer than one in the open.
+- **Default: OFF.** Off is how it is today: a fire he has left burns as if there were no wind eating it.
+- **To turn it on:** write `fire.away_wind,1`
+- **To turn it off again:** delete the row, or write `fire.away_wind,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.

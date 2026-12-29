@@ -409,7 +409,7 @@ namespace GE.Survival.Fire
                 bool noCatch = HeldNeverCatch && (p.Held || p.Carried);
                 float wMs = pw[++pk]; if (wMs < 0f) wMs = windMs; // not asked: every part of it is cold with no heat reaching it, nothing below uses it
                 float coolW = s.coolKw * (1f + s.windCool * Mathf.Min(wMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * wMs;
-                float eat = 1f + Mathf.Max(0f, s.windEatPerMs) * Mathf.Min(wMs, 12f); if (LastsHook != null && p.AnyHot) eat /= Mathf.Max(1f, LastsHook(p)); // FIRE-ROCKS-1: burn-away only, as WIND-1's eat. WIND-1 (director 12-18): unsheltered wind eats the wood faster (burn-away only);
+                float eat = WindEat(wMs); if (LastsHook != null && p.AnyHot) eat /= Mathf.Max(1f, LastsHook(p)); // FIRE-ROCKS-1: burn-away only, as WIND-1's eat. WIND-1 (director 12-18): unsheltered wind eats the wood faster (burn-away only);
                 // with it on, wind no longer blows the flame off wood inside an established fire (a group of 1 kW or more, last step's); a fire under 1 kW is still blown out as before
                 float life = LifeS(p.FireCm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.FireCm) * keepW;
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;
@@ -494,6 +494,10 @@ namespace GE.Survival.Fire
         }
         // PERF-1: the heat reaching each segment of one piece from the live segments listed (indices into live, in live's order)
         [NonSerialized] public int WindAsked;                // LAG-1: pieces whose wind was worked out in the last step
+        /// <summary>WIND-1's eat: the burn-away x this at a piece with wMs of wind after its shelter (the away fire asks the same, fire.away_wind)</summary>
+        public float WindEat(float wMs) => 1f + Mathf.Max(0f, Set.windEatPerMs) * Mathf.Min(wMs, 12f);
+        /// <summary>The wind at a piece now, after its shelter (the last step's wind; the away fire keeps it at the freeze)</summary>
+        public float ShelteredWind(WoodPiece p) => WindAt(p, lastWindMs);
         float WindAt(WoodPiece p, float windMs) { if (Snow == null || p.Held) return windMs; WindAsked++; var m = p.Mid; return windMs * (1f - Mathf.Clamp01(Snow.ShelterAt(new Vector2(m.x, m.z)))); }
         // the same first distance test HeatPiece makes: with nothing passing it, no heat, touch or catch comes out of that pass whatever the wind
         // SMALL-DROPS-LOOK-1: the radius the fat look adds to a piece, m (null: none). Like SizeLook, it comes off every gap the fire counts
