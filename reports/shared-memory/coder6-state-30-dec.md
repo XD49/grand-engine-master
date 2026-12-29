@@ -7,7 +7,7 @@ metadata:
 
 Coder 6 state, 30 Dec 2026 (nothing here was run in Unity at home: the editor stays closed until the Lead says so).
 
-- `survival/torch-1` f35b5045c: the five laptop findings mended. Waits for the laptop rerun (night proof and stills).
+- `survival/torch-1` 94f466191: run 3 findings mended (LookTest reset the held lamp). Waits for laptop run 4.
 - `survival/charcoal-1` 7d5d14d1e: behind `fire.charcoal`, off. Waits for the office's one line in Fire/WoodFire.cs and a Unity proof.
 - `survival/soot-fire-1` 6c1a51453: not to be merged before Coder 4's soot gate passes; then take in their newer soot-1 and make a Unity soot proof.
 - Parked until the Lead's word: forest boulder, STAND-1, UI-MEND-1, LEG-RIVER-2.
