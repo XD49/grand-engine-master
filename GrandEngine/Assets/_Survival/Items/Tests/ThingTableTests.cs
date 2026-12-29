@@ -23,7 +23,7 @@ namespace GE.Survival.Items.Tests
             var t = Load("things");
             Assert.IsFalse(t.Refused, t.Why + " " + string.Join(" | ", t.Faults));
             Assert.AreEqual(0, t.Faults.Count, string.Join(" | ", t.Faults));
-            foreach (var r in t.Rows) Assert.That(r.Text("today"), Is.EqualTo("carry").Or.EqualTo("fallback"), $"{r.Id}: today");
+            foreach (var r in t.Rows) Assert.That(r.Text("today"), Is.EqualTo("carry").Or.EqualTo("fallback").Or.EqualTo("made"), $"{r.Id}: today");
         }
 
         [Test]
@@ -65,15 +65,26 @@ namespace GE.Survival.Items.Tests
             CollectionAssert.AreEquivalent(new[] { "burnt", "rifle_mag", "component", "powder", "flashbang", "shotgun", "sniper", "mg", "pistol_mag",
                 "shotgun_shells", "sniper_clip", "mg_belt", "mod", "pickaxe", "mount", "coal" }, notSet, "not in Coder 6's list");
             CollectionAssert.AreEquivalent(new[] { "rifle", "launcher", "pistol" }, t.Rows.Where(r => r.Has("carried") && r.Text("carried") == "hands").Select(r => r.Id).ToArray());
-            Assert.IsTrue(t.Rows.Where(r => r.Has("carried")).All(r => r.Text("carried") == "pack" || r.Text("carried") == "hands"), "today's things are pack or hands");
+            Assert.IsTrue(t.Rows.Where(r => r.Has("carried") && r.Text("today") != "made").All(r => r.Text("carried") == "pack" || r.Text("carried") == "hands"), "today's things are pack or hands");
             var bad = TableReader.Parse(TableReader.Spec("things"), "id,kg,stack,material,volume_l,today,carried\nx,1,1,,,carry,pocket\n", "t.csv");
             Assert.IsTrue(bad.Refused, "a word outside the four is refused");
+        }
+
+        // ASH-1: one made row, of ash; it is never carried
+        [Test]
+        public void OneMadeRowOfAsh()
+        {
+            var t = Load("things");
+            var made = t.Rows.Where(r => r.Text("today") == "made").ToArray();
+            Assert.AreEqual(1, made.Length);
+            Assert.AreEqual("ash", made[0].Text("material"));
+            Assert.AreEqual("fixed", made[0].Text("carried"));
         }
 
         [Test]
         public void MaterialAndVolumeAreNotSetYet()
         {
-            foreach (var r in Load("things").Rows) { Assert.IsFalse(r.Has("material"), $"{r.Id}: material"); Assert.IsFalse(r.Has("volume_l"), $"{r.Id}: volume_l"); }
+            foreach (var r in Load("things").Rows.Where(r => r.Text("today") != "made")) { Assert.IsFalse(r.Has("material"), $"{r.Id}: material"); Assert.IsFalse(r.Has("volume_l"), $"{r.Id}: volume_l"); }
         }
 
         [Test]

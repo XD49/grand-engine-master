@@ -472,7 +472,7 @@ namespace GE.Survival.Fire
                             g.Heat = Mathf.Max(0f, g.Heat + (g.Q + self - cool * g.Heat - snowKw * s.emberSnowShare - coverKw) * dt / cap);
                             g.Kg = Mathf.Max(0f, g.Kg - Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * dt * s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) * rate * eat);
                             if (g.HoldStep == stepN + 1 && !g.Buried) { g.Kg = Mathf.Max(g.Kg, 0.021f * g.Kg0); g.Heat = Mathf.Max(g.Heat, 0.3f); } // EMBER-HOLD: it lives until the wood on it takes
-                            if (g.Kg <= 0.02f * g.Kg0) { g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; }
+                            if (g.Kg <= 0.02f * g.Kg0) { AshOut.Burnt(this, p, g); g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; }
                             else if (g.Heat < 0.3f) g.S = SegState.Cold; // out: charred wood, it can catch again
                             else if (g.Kg > s.emberShare * g.Kg0 && g.QOther + self - snowKw >= need * 1.2f && g.Wet < s.smotherWet && !smothered) g.S = SegState.Burning;
                             break;

@@ -12,6 +12,8 @@ namespace GE.Survival.Items
     //   Both stay empty ("not set", never 0) until Coder 6's measured pieces come in.
     //   carried: pack / hands / hauled / fixed, from Coder 6's list (survival/haul-weight-1 reports/world/things-1/things.csv), matched by id;
     //   a thing not in that list stays not set (listed on reports/office/rework-1). Any other word is refused. Nothing reads it yet.
+    //   today = made: a thing the game makes itself, never in a pack (ASH-1); no reader takes its kg or stack.
+    //   The code that makes it finds it by its material (ash: FireScene/AshPiles, where wood burnt out).
     //   hit_sound, debris (materials): text, empty today; later they replace guessing "wood" from an object's name. Not harm.
     // materials: the shape the materials principle (director 12-29) asks for, no rows yet: density, the share taken from each of the five
     //   harms (bullet, blast, cut, crush, heat), how fast it takes heat, how much it holds, how fast it loses it, and "at": what happens

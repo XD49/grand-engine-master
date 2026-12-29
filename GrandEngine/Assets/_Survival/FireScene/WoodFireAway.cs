@@ -156,7 +156,7 @@ namespace GE.Survival.FireScene
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     if (!IsHot(p.S[i])) continue;
-                    var g = pl.Segs[kp][i]; float was = p.S[i].Kg; g.Kw = SegKw(g, p.Cm); p.S[i] = g;
+                    var g = pl.Segs[kp][i]; float was = p.S[i].Kg; g.Kw = SegKw(g, p.Cm); AshOut.BurntAway(W, p, p.S[i], g); p.S[i] = g;
                     int k = pl.FireOf[kp][i]; if (k >= 0) { kw[k] += g.Kw; lost[k] += was - g.Kg; }
                 }
             }

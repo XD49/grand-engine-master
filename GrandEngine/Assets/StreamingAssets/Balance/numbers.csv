@@ -47,6 +47,10 @@ fire.rock_lasts_each,0.05,share,0,1
 fire.rock_reach_m,1.5,m,0.1,5
 fire.rocks_most,8,cobbles,0,30
 fire.rocks_at_start,4,cobbles,0,30
+fire.ash_join_m,1,m (the Lead 29 Dec),0,10
+fire.ash_full_kg,12,kg of wood burnt at the biggest pile (stand-in),0.1,500
+fire.ash_most_m,0.7,m radius of the biggest pile (stand-in),0.05,3
+fire.ash_high_cm,6,cm at the middle (stand-in),0.5,50
 fire.wind_heat_ms,10,m/s (Lead stand-in; director tunes; was 6.2),0.5,50
 fire.warm_edge_m,2.4,m,0,20
 fire.warm_edge_per_kw,0.74,m,0,10

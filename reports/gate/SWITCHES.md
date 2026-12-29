@@ -89,6 +89,14 @@
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
 
+### Ash where a fire burnt out
+
+- **Its name in the file:** `fire.ash_pile`
+- **What it does:** wood that has burnt to ash leaves a low grey-black heap on the ground. It is only a mark to look at: it blocks nothing and changes no fire. It stays when he goes away and comes back, and through a save. Wood that goes out before it has burnt through stays charred wood, and leaves no ash.
+- **Default: OFF.** Off means burnt-out wood disappears, as today.
+- **To turn it on:** write `fire.ash_pile,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.ash_pile,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.

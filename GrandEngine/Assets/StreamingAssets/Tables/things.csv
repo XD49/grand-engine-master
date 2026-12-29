@@ -44,3 +44,4 @@ machine_scrap,1,5,,,fallback,pack
 ammo_box,1,5,,,fallback,pack
 powder_tin,1,5,,,fallback,pack
 magazine,1,6,,,fallback,pack
+ash_pile,1,1,ash,,made,fixed
