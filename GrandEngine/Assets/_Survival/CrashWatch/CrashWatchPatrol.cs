@@ -481,7 +481,7 @@ namespace GE.Survival.CrashWatch
                     Debug.Log($"CW lanes: the narrowest lane on the machines' map (1 m cells, so widths are odd whole metres) from the edge of a 141 m box round the hull fire to within 1.5 m of:{ls} {far} fire(s) outside the box, not measured");
                 }
                 Debug.Log($"CW bench spot on the map: {(r.BenchSpotSet ? $"its cell is {(RockAt(r.BenchSpotAt.x, r.BenchSpotAt.z) ? "closed" : "OPEN")} to the machines; {(r.AxeLaid ? $"the axe lies {Flat(r.AxeAt - r.BenchSpotAt).magnitude:0.0} m from it" : "the axe is not laid yet")}" : "no spot reserved")}");
-                Debug.Log($"CW steel check: of 16 places 6 m round his hull place, {blk} have a wreck solid or closed bank between them and him; a clear line from (degrees):{(open == "" ? " none" : open)}");
+                Debug.Log($"CW steel check: of 16 places 6 m round his hull place, {blk} have a wreck solid or a built bench between them and him; a clear line from (degrees):{(open == "" ? " none" : open)}");
             }
             if (!Swarm || !WreckBlocks || !r.CrashRoot || Time.time < wreckT) return; wreckT = Time.time + 5f;
             if (Swarm.settings.groundRules && Time.time > groundSaidT) { int m = 0; float s0 = 9f, s1 = 0f, k0 = 9f, k1 = 0f; for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k)) { m++; float s = Swarm.SnowShareOf(k), d = Swarm.SinkOf(k); s0 = Mathf.Min(s0, s); s1 = Mathf.Max(s1, s); k0 = Mathf.Min(k0, d); k1 = Mathf.Max(k1, d); }

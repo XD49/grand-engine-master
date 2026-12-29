@@ -1618,7 +1618,7 @@ Commits: parts 1+2 `7a047272c`, part 3 `354f311f3`, the mend after the Checker's
 - `fire.wind_heat_ms` = 10 (was 6.2).
 - In code settings, not in the sheet: the zone's reach 400 m and edge 200 m.
 
-**The one "after" night**, seed 1, held at his hull place 1.3 m from the hull fire, fed one pile piece when the fire fell under 60% of its first heat (5 pieces in the night, 3 left of 8). FORCED: held in place, patrol and search off, health held at 100.
+**The one "after" night**, seed 1, held at his hull place 1.3 m from the hull fire, fed one pile piece when the fire fell under 60% of its first heat (5 pieces in the night, 3 left of 8). FORCED: held in place, health held at 100. (Corrected 30 December: this said "patrol and search off". The probe set that switch too late, after both were laid, so the night patrol very likely came. The saved file keeps only the probe's own lines, so it cannot show it.)
 - Open wind in the night phase 2.0 m/s (before 6.0). On him 0.4 m/s (before 1.3), shelter 0.92.
 - Fire heat kept 0.96 (before 0.82).
 - Feels-like in the night phase +8.7 to +18.2. Warmth 100 from 23:36 to 07:12. 0 exceptions.
