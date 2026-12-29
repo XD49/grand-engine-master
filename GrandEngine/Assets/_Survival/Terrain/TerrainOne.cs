@@ -152,6 +152,7 @@ namespace GE.Survival.Terrain
                 Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize); Ground = Window.Data;
             }
             else { Window = null; Ground = Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize); }
+            SnowSoot.Begin(Ground); // SOOT-1: clean snow on a new land
             // PULL-1: a start away from the middle: the window is moved round it before anything stands on it (whole pages)
             if (Window != null && toStart && StartSite != Vector3.zero)
             {
