@@ -57,7 +57,8 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void OwnCF() { if (ownCF > 2) Add1(barCoreCF, DrawnCF(HudParts.Message)); }
         static readonly List<string> readCF = new List<string>();
         // F up, nothing pressed: the line over the bar as it stands, for 1 s after a short settling
-        static IEnumerator ReadCF() { readCF.Clear(); yield return null; yield return null; yield return null; float t = Time.time; while (Time.time - t < 1f) { Add1(readCF, DrawnCF(HudParts.Message)); yield return null; } }
+        // the fire's own news (it catches, it is down to embers, it is dead) stands over any other line for a few seconds: waited out, and said
+        static IEnumerator ReadCF() { readCF.Clear(); yield return null; yield return null; yield return null; { float q = Time.realtimeSinceStartup; string news = ""; while (DrawnCF(HudParts.Message).StartsWith("the fire ") && Time.realtimeSinceStartup - q < 20f) { news = DrawnCF(HudParts.Message); yield return null; } if (news != "") Say($"      (the fire's own line \"{news}\" was waited out, {Time.realtimeSinceStartup - q:0.0} real s)"); } float t = Time.time; while (Time.time - t < 1f) { Add1(readCF, DrawnCF(HudParts.Message)); yield return null; } }
         // the crosshair on the core with another thing's words at hand: the core's words; the claim off: the other's words are back
         static IEnumerator WordsCF(string nm, System.Func<bool> there, string others)
         {
@@ -100,6 +101,8 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             fails22 = 0; yield return Up6(); var r = CrashWatchRig.I;
             { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed || CrashWatchSleepers.Made.Count == 0) && Time.time - t < 240f) yield return null; }
+            // every key and the mouse are dead until the start's black lifts (START-FREEZE d83b1c551 keeps it up longer): without this wait cases 1 to 3 ran behind the black, 9 red for nothing
+            { float t = Time.realtimeSinceStartup; while (CrashWatchRestart.KeysDead && Time.realtimeSinceStartup - t < 240f) yield return null; Say($"  waited {Time.realtimeSinceStartup - t:0.0} real s for the start's black to lift; the keys are {(CrashWatchRestart.KeysDead ? "STILL DEAD" : "live")}"); Check22(!CrashWatchRestart.KeysDead, "the start's black has lifted, his keys are live"); }
             var pat = CrashWatchPatrol.I; var search = CrashWatchSearch.I; var fz = Object.FindAnyObjectByType<FrozenDead>(); var items = Object.FindAnyObjectByType<ItemsRig>(); cb30 = Object.FindAnyObjectByType<ColdBody>(); invCF = Object.FindAnyObjectByType<LoopInventory>(); hudCF = Object.FindAnyObjectByType<GameHud>();
             Say($"=== CORE-F-1, seed {T.Seed}: one hold of F at the core does one thing; batch {Application.isBatchMode}{(Application.isBatchMode ? " (BATCH STAND-IN: the Input System pumped once a frame, the cursor lock passed by CursorGate.Driven; no stills)" : "")} ===");
             Check22(pat && search && fz && items && cb30 && invCF != null && hudCF && CrashWatchSleepers.Made.Count > 0, $"the world is up (patrol {(bool)pat}, search {(bool)search}, dead {(bool)fz}, things {(bool)items}, body {(bool)cb30}, HUD {(bool)hudCF}, sleepers {CrashWatchSleepers.Made.Count})"); if (fails22 > 0) { Done(1); yield break; }
