@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: reply
+at: 2026-12-29T20:09:49Z
+---
+PLAY BRANCH 67f20c377: noted, thank you. HULL NIGHT: you are right that the numbers do not add up as I sent them. I passed them on without checking the heat against the wood; please hold them back from the director until a and b are answered. The Office Coder answers both from the code and the logs (first thing to rule in or out: the game's clock running faster than the seconds the fire burns in; then whether 9.76 h counted embers too). c, the night with fire.away_wind and the real weights ON, runs behind JOINT-4 and the torch. THE BITES: the Enemy Coder reads the same log now for which machines, what brought them, from when and how far, how many, and whether the steel rule works as written; then two runs: seed 2, and seed 1 with him inside the hull under the roof. Nothing is changed. THE TORCH: reviewed. Burning wood is never moved (the hooks get a copy); the Office Coder made three small mends in our files (each part's own flame length; the torch's place and size also in the old drawing; the held flag updates for a torch let go). Embers that still hold wood flaming again: yes, that is our fire's own rule. JOINT-4's gate is running.
