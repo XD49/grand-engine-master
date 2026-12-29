@@ -12,9 +12,9 @@ namespace GE.Survival.FireScene.Tests
     {
         [TearDown] public void End() { WoodFireRig.AwayWind = false; }
 
-        static WoodFire Fire(float windMs)
+        static WoodFire Fire(float windMs, float eatPerMs = 0.1f)
         {
-            var w = new WoodFire(new WoodFireSettings { windEatPerMs = 0.1f });
+            var w = new WoodFire(new WoodFireSettings { windEatPerMs = eatPerMs });
             w.Step(0.01f, Vector2.right, windMs); // the last step's wind (WindNow), as the live fire leaves it at the freeze
             return w;
         }
@@ -37,17 +37,19 @@ namespace GE.Survival.FireScene.Tests
             try { var rig = go.AddComponent<WoodFireRig>(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); return rig.Decode(saved); }
             finally { Object.DestroyImmediate(go); }
         }
-        static double Dies(float windMs, bool on, List<float> kept = null)
+        static double Dies(float windMs, bool on, List<float> kept = null, float eatPerMs = 0.1f)
         {
-            WoodFireRig.AwayWind = on; var w = Fire(windMs); return Load(w, WoodFireRig.Encode(Page(w, kept))).DiesAt;
+            WoodFireRig.AwayWind = on; var w = Fire(windMs, eatPerMs); return Load(w, WoodFireRig.Encode(Page(w, kept))).DiesAt;
         }
 
         [Test]
         public void OffTheDeathTimeIsAsBeforeWhateverTheWind()
         {
-            double calm = Dies(0f, false), windy = Dies(6f, false);
-            Assert.That(calm, Is.GreaterThan(100.0), "the pile burns a while");
-            Assert.That(windy, Is.EqualTo(calm), "switch off: the wind's eat is not asked while away (as before)");
+            // the away fire already felt the wind before (its keep need and its cooling, at the wind of the freeze): that stays; the eat is not asked
+            double noEat = Dies(6f, false, null, 0f), eat = Dies(6f, false, null, 0.1f), kept = Dies(6f, false, new List<float> { 6f, 6f, 6f }, 0.1f);
+            Assert.That(noEat, Is.GreaterThan(100.0), "the pile burns a while");
+            Assert.That(eat, Is.EqualTo(noEat), "switch off: the wind's eat is not asked while away (as before)");
+            Assert.That(kept, Is.EqualTo(noEat), "switch off: kept winds change nothing");
         }
 
         [Test]

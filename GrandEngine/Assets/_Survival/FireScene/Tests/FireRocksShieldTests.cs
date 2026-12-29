@@ -34,7 +34,10 @@ namespace GE.Survival.FireScene.Tests
         {
             float r = FireRocks.RingShelter(Vector2.zero, East, Round(8, 1f));
             Assert.That(r, Is.EqualTo(0.1f * (1f + 2f * Mathf.Cos(45f * Mathf.Deg2Rad))).Within(1e-4f), "eight round the fire at 1 m: the upwind three");
-            Assert.That(FireRocks.RingShelter(Vector2.zero, East, Round(16, 1f)), Is.LessThanOrEqualTo(r + 0.1f * 2f), "at most Most (8) counted");
+            float c = 0.1f * (1f + 2f * (Mathf.Cos(22.5f * Mathf.Deg2Rad) + Mathf.Cos(45f * Mathf.Deg2Rad) + Mathf.Cos(67.5f * Mathf.Deg2Rad)));
+            Assert.That(FireRocks.RingShelter(Vector2.zero, East, Round(16, 1f)), Is.EqualTo(c).Within(1e-4f), "sixteen: the upwind seven");
+            var row = new List<Vector3>(); for (int i = 0; i < 12; i++) row.Add(new Vector3(-0.3f - 0.1f * i, 0f, 0f));
+            Assert.That(FireRocks.RingShelter(Vector2.zero, East, row), Is.EqualTo(0.1f * FireRocks.Most).Within(1e-4f), "twelve straight upwind: at most Most counted");
             FireRocks.S.shieldEach = 0f; Assert.That(FireRocks.RingShelter(Vector2.zero, East, Round(8, 1f)), Is.EqualTo(0f), "row at 0: no shield");
         }
 
