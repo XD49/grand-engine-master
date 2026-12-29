@@ -12,19 +12,17 @@ namespace GE.Survival.CrashWatch
     // No forest on this land: nothing is made here.
     public sealed class CrashLane
     {
-        // STAND-INS, all of them
-        public static class R
+        // one row of Tables/crash_lanes.csv: a second crash place takes these or its own row. All stand-ins
+        //   half_m: the lane's half width, the hull and what was left of its wings. entry_m: it starts this far behind the last hull of one long slide; own_entry_m: this far behind each hull that has its own gouge
+        //   singe_m: burnt this far past the lane's edge, all the way along. zone_spare_m: the burnt ground reaches this much past the crash's own no-tree zone, so no live tree is planted in it and taken away again
+        //   bed_clear_m: no felled trunk within this of the middle of the lane, the hull went over them there. felled_share: of the trees that stood along the sides, how many still lie there
+        //   *_clear_m, way_half_m: room round the pieces, the fires, the pile, his ways between them. float_m: a trunk that would hang higher than this over a dip is not laid there
+        public sealed class Shape
         {
-            public static float HalfM = 9f;              // the lane's half width: the hull and what was left of its wings
-            public static float EntryM = 60f, OwnEntryM = 25f; // it starts this far behind the last hull of one long slide; this far behind each hull that has its own gouge
-            public static float SingeM = 5f;             // burnt this far past the lane's edge, all the way along
-            public static float ZoneSpareM = 1f;         // the burnt ground reaches this much past the crash's own no-tree zone, so no live tree is planted in it and taken away again
-            public static float BedClearM = 4.5f;        // no felled trunk within this of the middle of the lane: the hull went over them there
-            public static float FelledShare = 0.6f;      // of the trees that stood along the sides, how many still lie there
-            public static float HullClearM = 3.5f, PieceClearM = 1f, FireClearM = 3.5f, PileClearM = 3f, WayHalfM = 1.5f, StandClearM = 4f; // room round the pieces, the fires, the pile, his ways between them
-            public static float FloatM = 0.45f;          // a trunk that would hang higher than this over a dip is not laid there
+            public readonly float HalfM, EntryM, OwnEntryM, SingeM, ZoneSpareM, BedClearM, FelledShare, HullClearM, PieceClearM, FireClearM, PileClearM, WayHalfM, StandClearM, FloatM;
+            public Shape(CrashTables.Row r) { HalfM = r["half_m"]; EntryM = r["entry_m"]; OwnEntryM = r["own_entry_m"]; SingeM = r["singe_m"]; ZoneSpareM = r["zone_spare_m"]; BedClearM = r["bed_clear_m"]; FelledShare = r["felled_share"]; HullClearM = r["hull_clear_m"]; PieceClearM = r["piece_clear_m"]; FireClearM = r["fire_clear_m"]; PileClearM = r["pile_clear_m"]; WayHalfM = r["way_half_m"]; StandClearM = r["stand_clear_m"]; FloatM = r["float_m"]; }
         }
-        public static string Key => $"{R.HalfM}/{R.EntryM}/{R.OwnEntryM}/{R.SingeM}/{R.ZoneSpareM}";
+        public readonly Shape R; CrashLane(Shape shape) { R = shape; }
         struct Leg { public Vector2 A, B; }
         public struct Trunk { public Vector2 Foot, Tip; public float ButtM, TopM; }         // radii as the sim's, m; Foot is where the thick end lies
         public struct Stub { public Vector2 At; public float ButtM, HighM, LeanDeg, LeanYaw; } // what is left standing of a felled tree
@@ -57,18 +55,19 @@ namespace GE.Survival.CrashWatch
         }
         bool OnBank(Vector2 p) { foreach (var (a, b, foot) in banks) if (Seg(p, a, b) < foot) return true; return false; }
 
-        public static CrashLane Give(TerrainGen g, CrashLayout l, float noTreeM)
+        public static CrashLane Give(TerrainGen g, CrashLayout l, float noTreeM, string row = "crash")
         {
             var f = g?.Valley?.Forest; if (f == null) return null; f.Burnt = null; f.KeepFree = null; // a kept land keeps its forest: the crash's last answers go first
-            if (l == null || !l.Ok || l.WakePut == null) return null;
-            var n = new CrashLane { seed = l.Seed, puts = l.Puts.ToArray(), banks = l.Banks.ToArray(), burnR = Mathf.Max(0f, noTreeM) + (noTreeM > 0f ? R.ZoneSpareM : 0f) }; var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (l == null || !l.Ok || l.WakePut == null) return null; if (!CrashTables.Get("crash_lanes").TryGetValue(row, out var cells)) { Debug.LogError($"CW lane: crash_lanes.csv has no row {row}; no lane is cut"); return null; }
+            var R = new Shape(cells);
+            var n = new CrashLane(R) { seed = l.Seed, puts = l.Puts.ToArray(), banks = l.Banks.ToArray(), burnR = Mathf.Max(0f, noTreeM) + (noTreeM > 0f ? R.ZoneSpareM : 0f) }; var sw = System.Diagnostics.Stopwatch.StartNew();
             var legs = new List<Leg>(); void Line(float s0, float s1) { for (float s = s0; s < s1 - 0.1f; s += 8f) legs.Add(new Leg { A = l.PathAt(Mathf.Min(s + 8f, s1), 0f), B = l.PathAt(s, 0f) }); } // each leg runs the way it slid
             Line(0f, l.LineLen + (l.Type == 0 ? R.EntryM : R.OwnEntryM));
             if (l.Type != 0) foreach (var p in l.Puts) if (p.WalkIn && !p.Wake) legs.Add(new Leg { A = p.Centre - p.Fwd * (p.GougeM + R.OwnEntryM), B = p.Centre });
             n.legs = legs.ToArray(); foreach (var q in n.legs) n.LongM += Vector2.Distance(q.A, q.B);
             var burn = new List<Vector2> { l.Stand }; var free = new List<Vector2> { l.Stand, l.Pile }; var fr = new List<float> { R.StandClearM, R.PileClearM }; foreach (var q in l.Fires) { burn.Add(q.At); free.Add(q.At); fr.Add(R.FireClearM); }
             n.burn = burn.ToArray(); n.free = free.ToArray(); n.freeR = fr.ToArray();
-            n.ways = new[] { new Leg { A = l.Stand, B = l.Pile }, new Leg { A = l.OpenEdge, B = l.Fires[1].At }, new Leg { A = l.OpenEdge, B = l.Fires[2].At }, new Leg { A = l.Pile, B = l.Fires[1].At } };
+            { var ways = new List<Leg> { new Leg { A = l.Stand, B = l.Pile }, new Leg { A = l.Pile, B = l.Fires[1].At } }; foreach (var q in l.Fires) if (q.AtWake && q.Kind != "hull") ways.Add(new Leg { A = l.OpenEdge, B = q.At }); n.ways = ways.ToArray(); }
             n.lo = new Vector2(float.MaxValue, float.MaxValue); n.hi = -n.lo; void Box(Vector2 p, float r) { n.lo = Vector2.Min(n.lo, p - Vector2.one * r); n.hi = Vector2.Max(n.hi, p + Vector2.one * r); }
             foreach (var b in n.burn) Box(b, Mathf.Max(n.burnR, 10f)); foreach (var q in n.legs) { Box(q.A, R.HalfM + 10f); Box(q.B, R.HalfM + 10f); } foreach (var p in l.Puts) Box(p.Centre, p.Rad + 10f);
             n.Fell(g, f); // leaves the forest with its two answers

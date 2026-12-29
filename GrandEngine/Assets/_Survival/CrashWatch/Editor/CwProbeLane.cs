@@ -49,7 +49,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             else
             {
                 LSay("  " + (lane != null ? lane.Note : "NO LANE")); if (lane == null || !root) { LGate(false, "the lane is there"); Done(1); yield break; }
-                var all = f.Near(L.Stand.x, L.Stand.y, 320f); int live = 0, burnt = 0, badLive = 0, badFree = 0, inHull = 0; foreach (var t in all) { if (t.Burnt) burnt++; else { live++; if (r.ZoneDist(new Vector3(t.Pos.x, 0f, t.Pos.y)) <= r.S.noTreeM) badLive++; } if (lane.Axis(t.Pos) < CrashLane.R.HalfM - 1.5f) badFree++; foreach (var p in L.Puts) if (p.Inside(t.Pos, 1f)) inHull++; }
+                var all = f.Near(L.Stand.x, L.Stand.y, 320f); int live = 0, burnt = 0, badLive = 0, badFree = 0, inHull = 0; foreach (var t in all) { if (t.Burnt) burnt++; else { live++; if (r.ZoneDist(new Vector3(t.Pos.x, 0f, t.Pos.y)) <= r.S.noTreeM) badLive++; } if (lane.Axis(t.Pos) < lane.R.HalfM - 1.5f) badFree++; foreach (var p in L.Puts) if (p.Inside(t.Pos, 1f)) inHull++; }
                 LGate(badLive == 0 && live > 100, $"the forest within 320 m: {live} live trees, {burnt} burnt; live ones inside the crash's zone {badLive}"); LGate(badFree == 0 && inHull == 0, $"trees standing in the lane {badFree}, against a piece of the wreck {inHull}");
                 float al = 0f; foreach (var q in L.Fires) al = Mathf.Max(al, f.Alive(q.At.x, q.At.y)); LGate(al == 0f, $"the live forest's shelter and deeper snow at the fires: {al:0.00} at most");
                 int hit = 0, caps = 0; string who = ""; var hulls = new HashSet<Collider>(); foreach (var pc in r.Pieces) foreach (var c in pc.Root.GetComponentsInChildren<Collider>()) hulls.Add(c);

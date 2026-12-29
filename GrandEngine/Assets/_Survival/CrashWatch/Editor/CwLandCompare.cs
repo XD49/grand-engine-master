@@ -64,7 +64,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             int code = 0; try
             {
-                bool on = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw12k") >= 0; var t = CwLayerSheets.LandSet(on);
+                bool on = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw12k") >= 0; var t = CwLayerSheets.LandSet(on); CrashLayout.ReadSheet(); // Make alone reads no sheet, the game's cut does
                 for (int id = 1; id <= 12; id++)
                 {
                     var g = t.GameLand(id); if (t.bornSnowM > 0f) g.BornSnowM = t.bornSnowM; var site = CwLayerSheets.At(t, id); g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)); if (!l.Ok) { Debug.Log($"CWCUT seed {id:00} REFUSED"); continue; } CrashLayout.Dress(g, l);
