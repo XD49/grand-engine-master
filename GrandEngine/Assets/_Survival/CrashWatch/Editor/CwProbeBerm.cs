@@ -23,7 +23,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var cb = Object.FindAnyObjectByType<ColdBody>(); IEnumerator Wait(float s) { float t = Time.time; while (Time.time - t < s) { if (cb) { cb.Warmth = 100f; cb.Health = 100f; } yield return null; } }
             { float t = Time.time; while (!r.HullNightLaid && Time.time - t < 60f) yield return null; } yield return Wait(12f); Physics.SyncTransforms();
             var fire = r.HullFireAt; const float c = 0.1f, reach = 20f; int n = Mathf.RoundToInt(2f * reach / c) + 1; float x0 = fire.x - reach, z0 = fire.z - reach;
-            LSay($"=== BERM reading, seed {T.Seed}, {(r.Lay != null ? "the REBUILD" : "TODAY's crash")}; within {reach:0} m of the hull fire ({fire.x:0.0}, {fire.z:0.0}); grid {c * 100f:0} cm");
+            LSay($"=== BERM reading, seed {T.Seed}, {(r.Lay != null ? "the REBUILD" : "TODAY's crash")}; within {reach:0} m of the hull fire ({fire.x:0.0}, {fire.z:0.0}); grid {c * 100f:0} cm"); if (!HasArg("-cwNoStills")) yield return NightStill(r, fire, Wait);
             var ground = new float[n * n]; for (int k = 0; k < n * n; k++) { float x = x0 + (k % n) * c, z = z0 + (k / n) * c; ground[k] = r.GroundY(x, z); }
             var tops = new List<(string name, float[] top)>(); int all = 0;
             foreach (var mr in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
@@ -52,9 +52,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             for (int a = 0; a < tops.Count; a++) for (int b = a + 1; b < tops.Count; b++) { int o = 0, cr = 0; int am = 0, bm = 0; for (int k = 0; k < n * n; k++) { bool A = tops[a].top[k] > ground[k] + 0.05f, B = tops[b].top[k] > ground[k] + 0.05f; if (!A || !B) continue; o++; if (tops[a].top[k] > tops[b].top[k]) am++; else bm++; } cr = Mathf.Min(am, bm); if (o * c * c > 0.1f) LSay($"  OVERLAP {tops[a].name} with {tops[b].name}: {o * c * c:0.0} m2; the first on top over {am * c * c:0.0}, the second over {bm * c * c:0.0} m2{(cr > 0 ? " (drawn THROUGH each other)" : "")}"); }
             // the ground's own banks: how high the land stands over the land a little way out, round the wake hull
             if (r.Lay != null) foreach (var (A, B, half) in r.Lay.Banks) { var m = (A + B) * 0.5f; float d = Vector2.Distance(m, new Vector2(fire.x, fire.z)); if (d > 25f) continue; var dir = (B - A).normalized; var sd = new Vector2(dir.y, -dir.x); float top = T.Gen.Height(m.x, m.y), foot = 0.5f * (T.Gen.Height((m + sd * half).x, (m + sd * half).y) + T.Gen.Height((m - sd * half).x, (m - sd * half).y)); LSay($"  GROUND bank {d:0.0} m from the fire: {Vector2.Distance(A, B) + 2f * half:0.0} m long, {2f * half:0.0} m wide, {top - foot:0.00} m over its feet; solid (it is the land)"); }
-            if (r.Lay != null) { BermGaps(r); yield return BermWalk(r, cb); }
+            SolidCheck(r); if (r.Lay != null) { BermGaps(r); yield return BermWalk(r, cb); }
             if (!HasArg("-cwNoStills")) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); O.Snow.SetWeatherNow(WeatherKind.Clear); yield return Wait(6f); O.Snow.SetWeatherNow(WeatherKind.Clear); yield return null; var tgt = fire + Vector3.up * 0.8f; for (int i = 0; i < 4; i++) { var d = Quaternion.Euler(0f, 45f + 90f * i, 0f) * Vector3.forward * 11f; var p = fire + d; p.y = Mathf.Max(r.GroundY(p.x, p.z), T.Gen.Height(p.x, p.z)) + 1.9f; Shot($"{i + 1}_day", p, tgt, $"11 m from the hull fire, bearing {45 + 90 * i}"); yield return null; } }
-            Done(0);
+            Done(laneBad == 0 ? 0 : 1);
         }
         // what stands on both sides of each narrow gap by the hull (the old rule filled these with a drawn drift)
         static void BermGaps(CrashWatchRig r)
@@ -108,20 +108,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             int own = 0, rocks = 0; var ownN = new SortedDictionary<string, int>(); foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None)) if (BermLike(mf.name) && r.CrashRoot && mf.transform.IsChildOf(r.CrashRoot)) { if (mf.name.StartsWith("CoverRock")) { rocks++; continue; } own++; ownN[mf.name] = ownN.TryGetValue(mf.name, out int q0) ? q0 + 1 : 1; } int onHull = 0; foreach (var pc in r.Pieces) foreach (var mf in pc.Root.GetComponentsInChildren<MeshFilter>(true)) if (BermLike(mf.name)) onHull++;
             LSay($"{(ghost == 0 && through == 0 && held == 0 && own == 0 && onHull == 0 && walks > 0 ? "PASS" : "FAIL")} the berms: {no} berms, {walks} walks over them ({noRoom} not walked, no room to stand), pass-throughs {through}, held {held}, stopped {blocked}; {pts} grid points, {ghost} with no solid at the firm snow (worst {worst:0.00} m); his feet at most {worstFeet * 100f:0} cm under the firm snow; the loose snow drawn over it, which he wades in everywhere, is at most {loose * 100f:0} cm deep here; berm meshes on the {r.Pieces.Count} hull models {onHull}, in the whole crash {own}{(own > 0 ? ": " + string.Join(", ", ownN.Select(q => q.Value + " " + q.Key)) : "")}; NOT judged here: {rocks} snow meshes at the feet of the cover rocks (the Lead's open question)");
-            // the narrow gaps the rebuild leaves open: W into each, then S back out
-            var gaps = r.GapsOpenNow(out _); int gw = 0, gh = 0; string gs = ""; var done = new List<Vector3>();
-            foreach (var g in gaps)
-            {
-                bool near = false; foreach (var d in done) if (Flat(d - g).sqrMagnitude < 0.8f * 0.8f) near = true; if (near) continue; done.Add(g);
-                foreach (float turn in new[] { 0f, 45f, 90f, 135f, 180f, 225f, 270f, 315f })
-                {
-                    var from = g + Quaternion.Euler(0f, turn, 0f) * Vector3.forward * 1.8f; from.y = r.StandY(from.x, from.z); if (Mathf.Abs(from.y - g.y) > 0.8f || !r.BodyFree(from.x, from.y, from.z, 1.8f, CrashWatchRig.BodyR, out _)) continue; if (cb) { cb.Warmth = 100f; cb.Health = 100f; }
-                    float yw = turn + 180f; pl.Teleport(from + Vector3.up * 0.1f, yw); T.Camera.Yaw = yw; yield return Seconds(0.6f); if (!pl) yield break; gw++; In5.Hold(Key.W, true); float t = Time.time; while (Time.time - t < 4f && pl) { T.Camera.Yaw = yw; In5.Tick(); yield return null; } In5.Hold(Key.W, false); In5.Tick(); yield return Seconds(0.2f); if (!pl) yield break;
-                    var p1 = pl.transform.position; In5.Hold(Key.S, true); t = Time.time; while (Time.time - t < 3f && pl) { T.Camera.Yaw = yw; In5.Tick(); yield return null; } In5.Hold(Key.S, false); In5.Tick(); yield return Seconds(0.2f); if (!pl) yield break;
-                    if (Flat(pl.transform.position - p1).magnitude < 0.5f) { gh++; gs += $" ({p1.x:0.0}, {p1.z:0.0}) going {yw % 360f:0};"; }
-                }
-            }
-            In5.End(); LSay($"{(gh == 0 ? "PASS" : "FAIL")} the open gaps: {gaps.Count} cells in {done.Count} places, {gw} walks in with W and out with S, held {gh}{gs}");
+            In5.End(); if (ghost + through + held + own + onHull > 0 || walks == 0) laneBad++; yield return GapWalk(r, cb);
         }
     }
 }

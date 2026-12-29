@@ -440,7 +440,21 @@ Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cw
 - Result, seeds 1 and 5 on today's land and 1, 19, 40 on the 12 km land: 0 pass-throughs, held 0 times, 0 berm meshes on the hulls. Held in 0 open gaps.
 - A changed row changes the crash, no code: side berm 1 to 1.6 m gives 1.71 m of rise (was 1.03); a new fire row burns as F9; a lane 28 m wide fells 102 trees (was 22).
 - `crash.own_gouge_full_share` from the sheet, 0.7 to 0.2: seed 9 Tail 71 to 26 % torn, seed 12 Mid 69 to 22 %. The Nose stays.
-- Not judged: the drifts at the feet of the cover rocks are still their own solid meshes (77 to 176 a seed). Asked the Lead.
+- Those sheet numbers are from a rerun with the hull models loaded. The first report's run had no models, so its line "the land was cut with that value" was wrong.
+- The drifts at the feet of the cover rocks stay their own solid meshes for now (Lead, 29 Dec).
+
+## No drawn ground that is not solid, and machines that never stick (Lead 29 Dec)
+
+- Gaps: every gap under 1.0 m within 15 m of his place is walked, the ones left open too. Seeds 1, 5, 9: held 0, slipped under a hull 0. No ground had to be raised.
+- Solid check, part of `-cwBerm`: every mesh named or coloured as snow or ground is asked each 10 cm if it is solid. It is RED on all three seeds. What is left is not this folder's: the snow lumps on the frozen dead (`Camp/FrozenDead.cs`) and the dug patch at the buried box (`Camp/Expedition.cs`).
+- The struts under the steel lean 4 degrees at most in the rebuild (was 16): one stood out past its solid box on seed 5.
+- After that mend the strut is gone from the red list on seed 5: 7 meshes, 8.0 m2 left, none from this folder. The planted fault (`-cwPlantGhost`) is written, not run yet.
+- Snow or ground meshes that share more than 2 m2: only cover rocks with their own drifts, 4 to 7 pairs a seed.
+- Machines: `-cwRound -cwRebuild`. 12 machines are sent round each piece from four sides and 12 to him, 396 a seed. None may stay within 1 m of one spot for more than 10 s.
+- Result, seeds 1, 2, 3, 5, 9: 1980 sent, 0 stuck, 12 of 12 reached him on each. With the old two height bands, seed 1: 24 stuck.
+- What it took, all in `CrashWatchPatrol.cs` and only with the rebuild on: one height band (0.20 to 1.15 m) for the map and the body; a cell is open only if the body can stand at 25 places in it; a blocked step turns off the wall by 45 or 90 degrees; a shoulder may brush a steel tip by at most 18 cm, the middle never.
+- Not explained: one machine on seed 9 and one on seed 2 stood at the hull slice before the last mend. The swarm's fan-out is suspected (it looks 1.5 and 3 m ahead, past a thin wall). Both seeds now pass with it on and off, so nothing is proven. The gate prints the fan-out's say if it comes back.
+- Seen once, not the wreck's: seed 3 at (119.42, -303.02), a machine circled the corner of four map cells on open snow. The office has it.
 
 ## Layer 8: the contents (director approved the tier 1 list 29 Dec; not built, waits for layers 6 and 7 to pass)
 
@@ -461,6 +475,8 @@ Director, 28 Dec: by a low chance, a hull can be found standing about the forest
 Loot that lies outside the outline needs its own check in its own layer: never on water or ice; if the place is wet, move to the nearest dry ground.
 
 ## The 12 km land with the real models, 20 seeds (29 Dec)
+
+OLD: made before the one wind (bf5859d3c). Most seeds have a new wind bearing since, so other crash places. A new table follows.
 
 | Seed | Crash | Dry walk | Spread in height | Steepest step on foot | Steepest land under a piece | Felled trunks | Sleepers |
 |---|---|---|---|---|---|---|---|

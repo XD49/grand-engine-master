@@ -1720,7 +1720,7 @@ namespace GE.Survival.CrashWatch
                 {
                     var rg = new System.Random(ci * 73856093 ^ cj * 19349663); float R1() => (float)rg.NextDouble(); float hh = Mathf.Lerp(0.8f, 1.5f, R1());
                     var d = GameObject.CreatePrimitive(PrimitiveType.Cube); DestroyImmediate(d.GetComponent<Collider>()); d.name = "PLUG_debris (stand-in strut)"; d.transform.SetParent(plugFill.transform, false);
-                    d.transform.rotation = Quaternion.Euler(Mathf.Lerp(-16f, 16f, R1()), R1() * 360f, Mathf.Lerp(-16f, 16f, R1())); d.transform.localScale = new Vector3(Mathf.Lerp(0.12f, 0.24f, R1()), hh, Mathf.Lerp(0.2f, 0.3f, R1()));
+                    float lean = Lay != null ? 4f : 16f; /* the rebuild: a tall strut leaning 16 deg stood out past its cell's box at the top (gate -cwBerm, seed 5): drawn, not solid */ d.transform.rotation = Quaternion.Euler(Mathf.Lerp(-lean, lean, R1()), R1() * 360f, Mathf.Lerp(-lean, lean, R1())); d.transform.localScale = new Vector3(Mathf.Lerp(0.12f, 0.24f, R1()), hh, Mathf.Lerp(0.2f, 0.3f, R1()));
                     d.transform.position = new Vector3(ci * 0.25f, plugYs[(ci, cj)] + hh * 0.5f - 0.08f, cj * 0.25f); d.GetComponent<MeshRenderer>().sharedMaterial = hm;
                 }
             }
