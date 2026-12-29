@@ -72,7 +72,7 @@ namespace GE.Survival.Rig
         public Kept Keep() => new Kept { worn = Worn, on = On, cell = Power.Keep() };
         public void Put(Kept k) { if (k.worn) { Wear(k.cell); Set(k.on); } else TakeOff(); }
 
-        /// <summary>Takes one power cell and makes the lamp full, on or off as it was. False, and no cell is taken: no lamp on his head, the lamp is full already, or he has no cell. For the pack too</summary>
+        /// <summary>Puts one power cell in the empty lamp; it stays off. False, and no cell is taken: no lamp on his head, the lamp still has charge, or he has no cell. For the pack too</summary>
         public bool Refill()
         {
             if (!Worn || !Power.Refill()) return false;

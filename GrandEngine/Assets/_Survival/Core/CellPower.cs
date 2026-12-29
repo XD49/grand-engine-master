@@ -45,10 +45,10 @@ namespace GE.Survival.Core
         /// <summary>Call it only while the device is on. True: it ran empty just now</summary>
         public bool Drain(float dt) { if (Empty) return false; Charge = Mathf.Max(0f, Charge - PerS * dt); return Empty; }
 
-        /// <summary>A new cell of this kind in the old one's place; what the old one still held is lost. False, and no cell is taken: it would hold no more than now, or he has none</summary>
+        /// <summary>A new cell of this kind. Only an empty device takes one, and a cell never comes out again, so no part-used cell exists anywhere (the Lead 12-29, a stand-in the director judges). False, and no cell is taken: the device still has charge, or he has none</summary>
         public bool Refill(string kind)
         {
-            float c = ChargeOf(kind); if (c <= Charge) return false;
+            float c = ChargeOf(kind); if (!Empty || c <= 0f) return false;
             if (TakeCell != null) { if (!TakeCell(kind)) return false; } else if (kind == PowerCell && DebugCells > 0) DebugCells--; else return false;
             Kind = kind; Charge = c; return true;
         }
