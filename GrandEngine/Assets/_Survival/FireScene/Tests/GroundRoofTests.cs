@@ -84,10 +84,13 @@ namespace GE.Survival.FireScene.Tests
         public void ALongJumpThatMakesANewWindowKeepsWhatItLookedAt()
         {
             const int N = 401; var g = Hills(N, true); var f = new SnowField(g, 2, 20f); var him = new Vector3(60f, 0f, 60f); f.SetFocus(him); Slab(230f, 70f, 6f, 6f); var r = new GroundRoof(new SnowOverhead(null)); for (int k = 0; k < 600; k++) r.Tick(f, him); Fell(f, 1); var was = f.Drift;
-            g.Shift(300, 0); for (int j = 0; j < N; j++) for (int i = N - 300; i < N; i++) g.SetGenerated(i, j, 0f, 0.3f, GroundKind.FrozenSoil);
-            him = new Vector3(225f, 0f, 70f); int far0 = r.LookedFar; f.SetFocus(him); int asked = r.LookedFar - far0; Assert.AreNotSame(was, f.Drift, "no new window: the case proves nothing"); r.Tick(f, him); int under = r.Under; Fell(f, 1);
-            Debug.Log($"ROOF1 ground long jump: {asked} looks in one frame; {under} cells known under the roof in that frame; under it {f.DepthAt(230f, 70f) * 100f:0.00} cm, beside it {f.DepthAt(235f, 70f) * 100f:0.00}");
-            Assert.AreEqual(f.Drift.Nx * f.Drift.Nz, asked); Assert.AreEqual(36, under, 13); Assert.AreEqual(0.3f, f.DepthAt(230f, 70f), 1e-4f); Assert.AreEqual(0.36f, f.DepthAt(235f, 70f), 1e-3f);
+            // TRUNK-MERGE-1: counted from before the shift. The shift itself makes a window at the ground's middle and catches it up (asking the store);
+            // the cells it shares with the window round him are up to date when he gets there and are rightly not asked again
+            int far0 = r.LookedFar; g.Shift(300, 0); for (int j = 0; j < N; j++) for (int i = N - 300; i < N; i++) g.SetGenerated(i, j, 0f, 0.3f, GroundKind.FrozenSoil);
+            int mx = f.WinX0, mz = f.WinZ0, mid = f.Drift.Nx * f.Drift.Nz; him = new Vector3(225f, 0f, 70f); f.SetFocus(him); int asked = r.LookedFar - far0;
+            int both = Mathf.Max(0, Mathf.Min(mx, f.WinX0) + f.Drift.Nx - Mathf.Max(mx, f.WinX0)) * Mathf.Max(0, Mathf.Min(mz, f.WinZ0) + f.Drift.Nz - Mathf.Max(mz, f.WinZ0)); Assert.AreNotSame(was, f.Drift, "no new window: the case proves nothing"); r.Tick(f, him); int under = r.Under; Fell(f, 1);
+            Debug.Log($"ROOF1 ground long jump: {asked} looks over the shift and the jump ({mid} the middle window, {both} shared with his); {under} cells known under the roof in that frame; under it {f.DepthAt(230f, 70f) * 100f:0.00} cm, beside it {f.DepthAt(235f, 70f) * 100f:0.00}");
+            Assert.AreEqual(mid + f.Drift.Nx * f.Drift.Nz - both, asked, "every cell of both windows asked once"); Assert.AreEqual(36, under, 13); Assert.AreEqual(0.3f, f.DepthAt(230f, 70f), 1e-4f); Assert.AreEqual(0.36f, f.DepthAt(235f, 70f), 1e-3f);
         }
 
         // the wind is left alone: with no snow falling a roof changes nothing, to the last bit
