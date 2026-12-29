@@ -7,7 +7,7 @@ namespace GE.Survival.Swarm
     [DefaultExecutionOrder(900)]
     public sealed class SwarmCarried : MonoBehaviour
     {
-        const float BallShare = 0.45f, FromChestM = 0.2f; // the ball's share of the glow's width; from the chest bone to the ball's middle
+        const float BallShare = 0.45f, FromChestM = 0.13f; // the ball's share of the glow's width; from the chest bone to the ball's middle: half sunk in his back (at 0.2 the pictures showed it hang free behind him)
         public SwarmSleeper Of; public Animator Body { get; private set; } bool small; Material mat; Light lamp; float look;
         public float WideM { get; private set; } public float ShouldersM { get; private set; } // read-outs
         void Awake() { mat = GetComponent<Renderer>().sharedMaterial; lamp = GetComponentInChildren<Light>(); }

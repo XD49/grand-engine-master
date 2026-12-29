@@ -167,6 +167,9 @@ enemy.glow_ring_share,0.35,share of the eye's radius that is the blue ring; the 
 enemy.glow_size,3,how far the blue glow reaches from the middle of the eye in eye radiuses; only with enemy.ice_blue_glow on (office start value),1.1,10
 enemy.glow_strength,3,how strong the blue glow round the eye is; 0 = only the ring; only with enemy.ice_blue_glow on (office start value),0,5
 enemy.glow_ring_bright,0.45,how bright the ring and glow are; about 1 and more starts to turn white on the screen; only with enemy.ice_blue_glow on (office start value),0.05,2
+enemy.glow_near_m,3,up to this many metres from the camera the eye's ring is soft and its glow narrower; far off (3 times this) the plain ring; 0 = never; only with enemy.ice_blue_glow on (office start value),0,10
+enemy.glow_near_size,1.7,how far the blue glow reaches up close in eye radiuses; only with enemy.ice_blue_glow on (office start value),1.1,10
+enemy.glow_near_bright,1.8,how bright the ring and glow are up close against far off; only with enemy.ice_blue_glow on (office start value),0.1,5
 sleeper.carried_glow_m,0.3,how wide the warm glow of the core on his back is in metres; works only with the switch enemy.ice_blue_glow on (office start value),0.1,0.45
 sleeper.carried_glow_strength,1,how strong the warm glow of the core on his back is; only with enemy.ice_blue_glow on (office start value),0,3
 sleeper.carried_core_warm,1,1 = the core on his back keeps its warm colour; 0 = it turns ice blue like the machines; works only with the switch enemy.ice_blue_glow on (home stand-in until the director answers),0,1

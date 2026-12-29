@@ -58,8 +58,8 @@ namespace GE.Survival.Swarm.EditorTools
             var hot = new Color(9f, 4.5f, 1.6f); if (name == "hunting eye") { var was = Screen(ball); Check(!SeenBlue(was), $"today's eye alone does NOT pass as blue close by: {Px(was)} on the screen"); }
             foreach (float d in new[] { 1f, 3f, 12f, 17f })
             {
-                float t = Through(d); var body = new Color(0.01f, 0.01f, 0.011f); var under = ball * t + nightAir * (1f - t); var ring = Screen(SwarmGlow.OverAt(1f - SwarmGlow.RingShare * 0.5f, t, under, nightAir)); float wide = SwarmGlow.RingShare * radius * PxPerM(d);
-                var behind = d < 5f ? body : nightAir; var glow = Screen(SwarmGlow.OverAt(1f + (SwarmGlow.GlowSize - 1f) * 0.25f, t, behind * t + nightAir * (1f - t), nightAir)); var bare = Screen(behind * t + nightAir * (1f - t)); float across = 2f * SwarmGlow.GlowSize * radius * PxPerM(d); float more = (glow.b - glow.r) - (bare.b - bare.r);
+                float t = Through(d); var body = new Color(0.01f, 0.01f, 0.011f); var under = ball * t + nightAir * (1f - t); var ring = Screen(SwarmGlow.OverAt(1f - SwarmGlow.RingShare * 0.3f, t, under, nightAir, 1f, d)); float wide = SwarmGlow.RingShare * radius * PxPerM(d);
+                var behind = d < 5f ? body : nightAir; var glow = Screen(SwarmGlow.OverAt(1f + (SwarmGlow.Reach(d) - 1f) * 0.25f, t, behind * t + nightAir * (1f - t), nightAir, 1f, d)); var bare = Screen(behind * t + nightAir * (1f - t)); float across = 2f * SwarmGlow.Reach(d) * radius * PxPerM(d); float more = (glow.b - glow.r) - (bare.b - bare.r);
                 string line = $"{name} at {d:0} m, night fog: ring {Px(ring)} {wide:0.0} px wide, glow {Px(glow)} {across:0} px across over {Px(bare)}, the middle {Px(Screen(under))}";
                 Check(d < 5f ? SeenBlue(ring) && wide >= 3f : SeenBlue(ring) && more >= 0.1f && across >= 12f, line);
             }

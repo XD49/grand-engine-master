@@ -53,6 +53,9 @@ namespace GE.Survival.Swarm
             H<SleeperSettings>("sleeper.heat_none_c", s => s.stallC, (s, v) => s.stallC = v);
             H<SleeperSettings>("sleeper.heat_full_c", s => s.fullC, (s, v) => s.fullC = v);
             H<SleeperSettings>("sleeper.take_s", s => s.takeHoldS, (s, v) => s.takeHoldS = v);
+            H<SwarmRig>("enemy.glow_near_m", _ => SwarmGlow.NearM, (_, v) => SwarmGlow.NearM = v);
+            H<SwarmRig>("enemy.glow_near_size", _ => SwarmGlow.NearSize, (_, v) => SwarmGlow.NearSize = v);
+            H<SwarmRig>("enemy.glow_near_bright", _ => SwarmGlow.NearBright, (_, v) => SwarmGlow.NearBright = v);
             H<SleeperSettings>("sleeper.carried_core_warm", s => s.carriedCoreWarm, (s, v) => s.carriedCoreWarm = v); // ICE-BLUE: only with enemy.ice_blue_glow on
             H<SleeperSettings>("sleeper.carried_glow_m", s => s.carriedGlowM, (s, v) => s.carriedGlowM = v); // these two only with enemy.ice_blue_glow on
             H<SleeperSettings>("sleeper.carried_glow_strength", s => s.carriedGlowStrength, (s, v) => s.carriedGlowStrength = v);

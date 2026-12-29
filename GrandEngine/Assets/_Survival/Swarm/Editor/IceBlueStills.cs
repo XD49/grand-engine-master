@@ -205,7 +205,7 @@ namespace GE.Survival.Swarm.EditorTools
                 yield return Stand(biteAt, biteDeg); Put(bitePut); track = mine.FirstOrDefault(); side = 50f; yield return Bite(false); bool got = Time.timeScale == 0f; Check(got, "2: a bite wound up");
                 if (got)
                 {
-                    yield return Frames(3); int s = InFrame("2a_bite_wind_up"); Check(s == 1, "2a: the biter is seen"); yield return Shoot("2a_bite_wind_up", true); Go(); yield return Bite(true); got = Time.timeScale == 0f; Check(got, "2b: the bite landed");
+                    yield return Frames(3); int s = InFrame("2a_bite_wind_up"); Check(s == 1, "2a: the biter is seen"); yield return Shoot("2a_bite_wind_up", true); { float nm = SwarmGlow.NearM; SwarmGlow.NearM = 0f; yield return Shoot("2a_bite_wind_up_plain_ring", false); SwarmGlow.NearM = nm; } Go(); yield return Bite(true); got = Time.timeScale == 0f; Check(got, "2b: the bite landed");
                     if (got) { yield return Frames(3); InFrame("2b_bite_lands"); yield return Shoot("2b_bite_lands", true, 0.45f); Go(); }
                 }
                 Go();
@@ -238,7 +238,7 @@ namespace GE.Survival.Swarm.EditorTools
                 if (place)
                 {
                     yield return Far(biteAt); yield return Stand(biteAt, biteDeg); sl.TakeNow(T.Player.transform); rig.Frozen = true; var p = On(biteAt + Dir(biteDeg) * 5f + Dir(biteDeg + 90f) * 1.8f); Put(new[] { p }); yield return Hunted(1.5f); Freeze(); yield return Frames(3);
-                    int s = InFrame("4_core_on_his_back"); Check(s == 1 && sl.CarriedShown, "4: the core is on his back and the machine is seen"); yield return Shoot("4a_core_from_behind", false); var me = T.Player.transform.position; eyeTo = me + Vector3.up * 1.25f; eyeAt = eyeTo + Dir(biteDeg + 80f) * 2.4f; Check(!Blocked(eyeTo, eyeAt.Value), "4b: a clear view from the side"); yield return Shoot("4b_core_from_the_side", false); eyeAt = null; Go(); rig.Frozen = false; sl.Refreeze(); life.Lost = false; yield return Wait(0.5f); Check(!sl.CarriedShown, "the core is back in the sleeper");
+                    int s = InFrame("4_core_on_his_back"); Check(s == 1 && sl.CarriedShown, "4: the core is on his back and the machine is seen"); yield return Shoot("4a_core_from_behind", false); var me = T.Player.transform.position; eyeTo = me + Vector3.up * 1.25f; var ball = GameObject.Find("carried core"); var behind = Vector3.ProjectOnPlane(ball.transform.position - ball.GetComponent<SwarmCarried>().Body.GetBoneTransform(HumanBodyBones.Hips).position, Vector3.up).normalized; eyeAt = eyeTo + Quaternion.AngleAxis(80f, Vector3.up) * behind * 2.4f; if (Blocked(eyeTo, eyeAt.Value)) eyeAt = eyeTo + Quaternion.AngleAxis(-80f, Vector3.up) * behind * 2.4f; Check(!Blocked(eyeTo, eyeAt.Value), "4b: a clear view from the side"); yield return Shoot("4b_core_from_the_side", false); eyeAt = eyeTo + behind * 2.4f; Check(!Blocked(eyeTo, eyeAt.Value), "4c: a clear view from straight behind"); yield return Shoot("4c_core_from_straight_behind", false); eyeAt = null; Go(); rig.Frozen = false; sl.Refreeze(); life.Lost = false; yield return Wait(0.5f); Check(!sl.CarriedShown, "the core is back in the sleeper");
                 }
             }
 
