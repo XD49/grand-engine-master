@@ -137,6 +137,14 @@
 - **To turn it on:** write `enemy.trail_reread,1`
 - **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
 
+### Machines: some climb high walls
+
+- **Its name in the file:** `enemy.climb_high`
+- **What it does:** about half of the machines climb a wall of any height: up, over the top and down the other side. The other half gnaws at it. A part of the wall that stands out half a metre or more stops the climbers there. How many climb, how fast, and how wide such a lip must be: the rows starting `enemy.climb_`.
+- **Default: OFF.** Off is how it is today: they go over a wall up to 1.5 m high, and go round or gnaw at a higher one.
+- **To turn it on:** write `enemy.climb_high,1`. In the swarm playground: Alt+T, the panel on the left.
+- **To turn it off again:** delete the row, or write `enemy.climb_high,0`
+
 ### Machines: deep water is closed
 
 - **Its name in the file:** `enemy.water_closes`

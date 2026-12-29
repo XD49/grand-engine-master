@@ -40,6 +40,7 @@ namespace GE.Survival.Swarm.EditorTools
                         }
                 GE.Survival.Core.BreakCells.Changed(); rig.Host.Player.Place(me + Vector3.up * 0.1f, 0f); return;
             }
+            Random.InitState(4711 + n); // every frame: something that goes by the real clock draws from the same dice
             if (n < 60) return; if (n == 60) { Random.InitState(4711); rig.Clear(); rig.SpawnGroup(On(20f, -68f), Vector3.forward, 20, SwarmRig.Shape.Clump); rig.SpawnGroup(On(45f, -45f), Vector3.left, 20, SwarmRig.Shape.Line); }
             if (n % 30 == 0) { ulong h = 1469598103934665603UL; for (int k = 0; k < rig.Count; k++) { var p = rig.Pos[k]; foreach (var v in new[] { p.x, p.y, p.z, rig.Yaw(k) }) h = (h ^ (uint)System.BitConverter.ToInt32(System.BitConverter.GetBytes(v), 0)) * 1099511628211UL; } var q = rig.Pos[0]; lines.Add($"{(n - 60) / 30,3} s  alive {rig.Alive}  hash {h:x16}  first ({q.x:R}, {q.y:R}, {q.z:R})  gnaws {life.Gnaws}  bites {life.Bites}"); }
             if (n >= 60 + 40 * 30) End(0);

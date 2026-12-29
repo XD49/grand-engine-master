@@ -1101,7 +1101,7 @@ namespace GE.Survival.Swarm
         // ---------------- hit colliders (pooled: the close ones, then the ones along the aim line) ----------------
         // The body carries the IHit; the eye is a child collider named "eye" with none of its own, so the gun finds the body's IHit from
         // either (one target per machine for pierce and bounce) and reads the weak point from the collider's name.
-        sealed class Proxy : MonoBehaviour, IHit
+        internal sealed class Proxy : MonoBehaviour, IHit
         {
             public SwarmRig Rig; public int K = -1;
             public void Hit(float dmg, Vector3 point, bool weakPoint) { if (Rig) Rig.HitAgent(K, dmg, point, weakPoint); }

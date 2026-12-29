@@ -9,7 +9,7 @@ namespace GE.Survival.Swarm
     {
         static readonly RaycastHit[] hits = new RaycastHit[16];
         // what a machine can hold on to: solid, not a body (his, another machine's, the charger's), not a loose thing, not the land itself (its heights are the map's)
-        public static bool Solid(Collider c) => c && !c.isTrigger && !(c is CharacterController) && !(c is TerrainCollider) && !c.attachedRigidbody && !c.GetComponentInParent<SwarmRig>() && !c.GetComponentInParent<SwarmBreaker>() && !c.GetComponentInParent<GroundChunks>() && !c.GetComponentInParent<Walker>();
+        public static bool Solid(Collider c) => c && !c.isTrigger && !(c is CharacterController) && !(c is TerrainCollider) && !c.attachedRigidbody && !c.GetComponentInParent<SwarmRig.Proxy>() && !c.GetComponentInParent<SwarmBreaker>() && !c.GetComponentInParent<GroundChunks>() && !c.GetComponentInParent<Walker>();
         // the nearest solid along the ray, or -1
         public static float Ray(Vector3 from, Vector3 dir, float len)
         {
