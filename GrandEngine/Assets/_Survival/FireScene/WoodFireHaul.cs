@@ -10,6 +10,54 @@ namespace GE.Survival.FireScene
     {
         /// <summary>On: what he drags counts as weight in LoopHaul's one rule, so the rig adds no load and no slowing of its own for it</summary>
         [System.NonSerialized] public bool OneRule;
+        /// <summary>Set by the hands' own script: where the middle of the end he drags is to be (the piece, its far end)</summary>
+        [System.NonSerialized] public System.Func<WoodPiece, Vector3, Vector3?> DragHold;
+        [Tooltip("The end comes to his hand at this speed, m/s")] public float dragToHandMS = 1.5f;
+        WoodPiece handDrag;
+        Vector3 handOff;
+        /// <summary>The one rule's drag: the end in his hand at the hand's height, the far end on the ground, towed</summary>
+        bool DragByHand(Vector3 bodyAt)
+        {
+            var p = Dragged;
+            if (!OneRule || DragHold == null || p == null || p.AllAsh || !W.Pieces.Contains(p)) return false;
+            var grip = dragByA ? p.A : p.B;
+            var far = dragByA ? p.B : p.A;
+            var asked = DragHold(p, far);
+            if (asked == null) return false;
+            if (handDrag != p)
+            {
+                handDrag = p;
+                handOff = grip - bodyAt;
+            }
+            handOff = Vector3.MoveTowards(handOff, asked.Value - bodyAt, dragToHandMS * Time.deltaTime);
+            float r = VisR(p);
+            var to = bodyAt + handOff;
+            float low = bound.SurfaceHeight(to.x, to.z) + r;
+            to.y = Mathf.Clamp(to.y, low, low + p.Len * 0.6f);
+            var back = Flat(far - to);
+            back = back.sqrMagnitude > 1e-6f ? back.normalized : -Flat(one.Valley.Player.transform.forward).normalized;
+            // the far end is where the piece's length meets the ground on that line
+            var end = far;
+            for (int i = 0; i < 4; i++)
+            {
+                float dy = to.y - end.y;
+                float flat = Mathf.Sqrt(Mathf.Max(0.01f, p.Len * p.Len - dy * dy));
+                end = new Vector3(to.x, 0f, to.z) + back * flat;
+                end.y = bound.SurfaceHeight(end.x, end.z) + r;
+            }
+            if (dragByA)
+            {
+                p.A = to;
+                p.B = end;
+            }
+            else
+            {
+                p.A = end;
+                p.B = to;
+            }
+            p.Layout();
+            return true;
+        }
         const string StoneModel = "CrashWatch/CoverRock_Low_A";
         static readonly Color RockCol = new Color(0.33f, 0.34f, 0.36f);
         static readonly Color OreCol = new Color(0.40f, 0.22f, 0.13f);
@@ -63,6 +111,11 @@ namespace GE.Survival.FireScene
         }
 
         // ---------------- pieces that are data only ----------------
+        /// <summary>Its body goes at once: a body still settling writes the piece's ends once more before the next Sync</summary>
+        public void DropBody(WoodPiece p)
+        {
+            bodies?.Drop(p);
+        }
         /// <summary>Changes when the batch is made anew: slots taken from the old one are void</summary>
         public object DrawKey => draw;
         /// <summary>The batch draws, or there is no picture at all (a run without a graphics card)</summary>

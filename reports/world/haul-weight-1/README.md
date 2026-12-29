@@ -5,13 +5,15 @@ The step A page (what existed before) is at the bottom.
 
 ## Weak points first
 
-1. **Nobody has seen it.** Every run was without a window, so no picture exists yet. The look of the rock, the ore, the metal and the loaded sledge is unchecked.
+1. **He still does not see what he pulls uphill, and no camera setting I tried is good enough.** The 9 m pull-back was refused: he becomes a dot. The second try, near him but higher and tilted down, does not work either (see "The haul camera, second try"). `haul.camera` stays 0. Seeing the load needs another idea, for example a key to look back; that is a design choice.
 2. **The feel is unjudged.** All shares, limits and the two far points of the curve are my stand-ins.
-3. **The slope and deep snow shares are not proven by a gate.** They are in the code (they come from his existing ground rules); the gate walks only on flat ground.
+3. **Slope and loose snow are proven on the playground's own ramps only** (tables below). Loose snow was measured under the sledge, not under a dragged log.
 4. **Far piles as data work in the playground only** (`haul.park_m` 32 there, 0 in the sheet). A parked pile neither dries nor gets wet, and the crash world's wood refill counts pieces, so it must learn about parked ones first.
 5. **The rule on or off in the middle of a play is proven, a save is not.** Nothing here is kept in the world save.
 6. **The switch off is proven by the crash night and the old playground gate, not by every old gate.**
-7. **Rock size.** Two kinds since `../small-drops-look-1/README.md`: the hand rock in the pack and the big one for the arms or the sledge. The river has no big rocks yet.
+7. **The pack's test sees the clicks and his steps, not the real mouse pointer.** Whether the pointer is free or hidden cannot be judged without a window.
+8. **The hand is on the rope and the log by calculation, not by a clip.** He uses one hand, the fingers do not close, and the log's end touches his hip. The axe's handle sticks out a little below his back.
+9. **Rock size.** Two kinds since `../small-drops-look-1/README.md`: the hand rock in the pack and the big one for the arms or the sledge. The river has no big rocks yet.
 
 ## How to play it
 
@@ -35,6 +37,74 @@ To feel the old rules in the same place: start Unity with the environment variab
 
 No new key. The one change of a key's meaning, with the switch on only: at the sledge F takes and Q sets down, as everywhere else; before, F did both.
 
+## The ground's part, measured
+
+The same sledge with 101 kg on it, 116 kg with its own weight. Speeds have the snow's and the wind's own slowing taken out.
+
+| Ground | Counts on him | Load share | Speed | Without a load |
+|---|---|---|---|---|
+| Flat, packed | 11.6 kg | x0.89 | 1.94 m/s | 2.18 m/s |
+| 10 degrees up | 31.6 kg | x0.64 | 1.04 m/s | not measured |
+| 20 degrees up (from the foot, so partly flat) | 44.2 kg | x0.53 | 0.63 m/s | 1.19 m/s |
+| 10 degrees down | 11.6 kg | x0.89 | 2.23 m/s | not measured |
+| Flat, 29 cm of loose snow under the sledge | 22.4 kg | x0.75 | 1.77 m/s | not measured |
+
+- The gate works the kg out again from the land under the sledge; it matches the game within 0.1 kg on every line.
+- Downhill the load never pushes him.
+- On 20 degrees a loaded sledge that nobody holds slides off by itself (an older rule). He must take the rope before the slope.
+- Found and mended here: leaving the scene with a loaded sledge gave an error, because the load was laid down in a scene that was closing.
+
+Dragging a stem of 85 kg (26 cm thick, 3.2 m) by its end:
+
+| Ground | Counts on him | Load share | Speed | Without a load |
+|---|---|---|---|---|
+| Flat, packed | 29.7 kg | x0.66 | 1.44 m/s | 2.18 m/s |
+| 10 degrees up | 44.3 kg | x0.49 | 0.80 m/s | 1.62 m/s |
+| 20 degrees up | 58.2 kg | x0.44 | 0.52 m/s | 1.19 m/s |
+
+- Let go on 10 or 20 degrees, the stem stays where it is.
+
+## The pictures
+
+On the PC only: `reports/world/haul-weight-1/stills/`. `_play` is the game's own camera with the HUD, `_side` a free camera. White day with falling snow and fog; number 7 is at night by a fire. Taken by `LoopTools.HaulStills` with the graphics card and no window. The gate set the load (4 logs, 3 rocks, 2 ore, 145 kg) and gave him the axe.
+
+- The HUD was drawn from a small 640 x 480 screen onto a wide picture. Where plates stand sideways, and how close the letters come to a plate's edge, can differ from the real game.
+
+Found by the pictures and mended:
+
+- **A log dragged to the sledge and put on it became invisible.** It still counted, but its settling body wrote its old place once more and it was drawn some 280 m away. The gate now measures every loaded piece: red before the mend, green after.
+- **"nothing there to take" stood on the screen while he took the rope.** The playground's own stone pack answered the same F, and Q with "nothing in the hand". It now keeps quiet where the hauling yard is; the gate checks that it says nothing.
+
+### Before and after: the hand and the load
+
+`compare_hand/`, six sheets from the same places, before left and after right; the `_play` sheets have a third picture with the haul camera on.
+
+| Asked | Before | After |
+|---|---|---|
+| Hand on the log's end | a body's width away | the wrist at most 5 cm from the top of the end, on the flat, 10 and 20 degrees |
+| The end lifted to the hand | low, behind him | the end's middle 0.69 m over the snow, the far end on the snow (0.0 cm off) |
+| Axe | upright in the air | against his back, head behind the right shoulder, beside the rifle |
+| Rope | from the hip | from his hand, at most 4 cm off |
+| Load in the play view uphill | out of the picture | in it only with `haul.camera` 1, from 9 m: refused |
+
+Only with `haul.by_weight` on. With it off the drag, the axe and the camera are the old ones.
+
+### The haul camera, second try
+
+`compare_camera2/`, three sheets, each from one spot: today, near and tilted, steep. He stood still while 120 settings were measured in each place: 0 to 3 m back, 0 to 4 m up, 0 to 75 degrees down. "In" means the load's middle is in the picture above its lowest 8 percent (the item bar covers about that much), and his head is in it too.
+
+| Place | Settings with the load's middle in | The nearest of them |
+|---|---|---|
+| Sledge, 10 degrees | 2 of 120 | 8.5 m from him, 75 degrees down |
+| Sledge, 20 degrees | 0 of 120 | none |
+| Dragged tree, 10 degrees | 28 of 120 | 3.6 m, 75 degrees down; or 4.4 m with no tilt |
+
+- Today the camera is about 1.9 m from him, and the sledge's middle is behind it.
+- 1 m back, 2 m up, 45 degrees down: the load is not in the picture on either slope, and he slides down behind the item bar.
+- 3 m back, 75 degrees down, about 5 m from him: the sledge's front edge shows at the bottom, but he is seen from above and the way ahead is gone.
+- A dragged tree alone could be shown from 4.4 m, by going back only. The sledge could not.
+
+
 ## Numbers (all stand-ins unless said)
 
 | Row | Value | |
@@ -48,12 +118,14 @@ No new key. The one change of a key's meaning, with the switch on only: at the s
 | sledge limit | 300 kg | |
 | speed at 100 and 200 felt kg | 0.30, 0.15 | below 50 kg the curve is today's |
 | glowing scrap | the plate row | |
+| `haul.camera` | 0 (off) | 1 turns the haul camera on |
+| `haul.camera_back_m`, `_up_m`, `_down_deg`, `_s` | 7.2, 0.5, 4, 0.8 | further back, higher, further down, in and out over |
 
 ## Proof
 
 All without a window. The input system was pumped by the gate, the cursor counted as taken, and the axe was swung through its gate hook.
 
-**`LoopTools.HaulWeightGate`: passed on the final code** (`runs/gate_final.txt`), and on two runs before. One run in between failed: the gate stood 0.8 m from a rock, the camera cannot look that far down, and the rock was at the edge of the crosshair rule. The gate now stands 1.4 m off; the game rule was not changed.
+**`LoopTools.HaulWeightGate`: passed on the final code** (`runs/gate_final.txt`), and on two runs before. One run in between failed: the gate stood 0.8 m from a rock, the camera cannot look that far down, and the rock was at the edge of the crosshair rule. The gate now stands 1.4 m off; the game rule was not changed. With the hand and the haul camera in: one run red on the frame time alone (9.0 against 4.3 ms, other Unity runs on the PC), the next passed whole (4.7 against 4.8 ms).
 
 | Asked | Result |
 |---|---|
@@ -67,18 +139,36 @@ All without a window. The input system was pumped by the gate, the cursor counte
 
 **Play world, switch off, seed 1, the crash night (`-cw34`):** passed. Warmth, felt cold and fire heat read the same as on the trunk at the clock lines compared (20:30 and 21:00). The hour he first feeds the fire moves from run to run: 22:13 and 00:24 on this branch, 20:54 and 23:21 on the trunk. Two runs each cannot prove that this branch adds nothing to it. What does speak for it: for wood the burning code is unchanged (density is still 500, and the two new stone checks are never true for wood). The first branch run was before the loot rows were added, the second on the final code. In the second trunk run the branch was switched under it after its world was up.
 
+**The playground's pack: mended.** With the world's rigs there, the pack screen had two owners: the playground's test pack and the world's HUD. Every click was heard by both, Esc closed it and it opened again, and it showed the test pack's things. Now the test pack stands down there, and the one pack is his.
+
+It also froze him: after a click on "Bench" the pack closed but his keys never came back. He walked 0.0 m in a second of W before, 1.8 m after.
+
+| Gate | Before | After |
+|---|---|---|
+| `FreeClimbGate.PackWorld` (new): the playground as he plays it, 25 lines | 12 red | all green |
+| `FreeClimbGate.Pack` (old): the test pack, now on the bare playground without the world's rigs, where it still lives | 13 red | passed |
+
+The two lines about the lane key were out of date only where the world's rigs are. The new gate asks there that 6 picks the bar's sixth place and does not jump to a lane, with the test panel open and closed.
+
+One line of the "after" run is a mended test, not a mended game: the axe has a picture and no letters, and the first version asked for letters. His walks are now all measured from the same flat place.
+
+
+**Crash night after the invisible-log mend (`-cw34`, seed 1, switch off):** PASS. Run again after the hand and the haul camera: PASS.
+
 **Old playground gate with `GE_HAUL=off`:** the haul and sledge parts pass with the old keys. Three lines are red: the free cursor at the bench list, and two about setting a stone slab. The trunk shows the same three without a window, so they are not from this branch.
 
 ## Changed outside my folders, to be named
 
-`Fire/WoodFire.cs`, `FireScene/` (WoodFireRig, WoodFireDrag2, ArmfulSettings, WoodAxe, new WoodFireHaul), `CrashWatch/CrashWatchSheet.cs` (the haul rows and one line), `Loop/Editor/` (LoopTools: no picture without a graphics card; Gun4PlayTools; PlaygroundWorldGate).
+`Fire/WoodFire.cs`, `FireScene/` (WoodFireRig, WoodFireDrag2, ArmfulSettings, WoodAxe, new WoodFireHaul), `CrashWatch/CrashWatchSheet.cs` (the haul rows and one line), `Core/FollowCamera.cs` and `FollowCameraClip.cs` (three numbers for the haul camera, all 0 = as before), `Loop/Editor/` (LoopTools: no picture without a graphics card; Gun4PlayTools; PlaygroundWorldGate).
 
 ## Next
 
-1. Two rock sizes: a hand rock in the forest, a big rock in the river that only the sledge or two hands move (Lead, 29 Dec).
-2. Proof for the slope and deep snow.
-3. The four stills, when a window is allowed.
-4. SMALL-DROPS-LOOK-1: fatter sticks and kindling first.
+1. Two rock sizes: built, see `../small-drops-look-1/README.md`. The river has no big rocks yet.
+2. Proof for the slope: done for the sledge and the drag (`LoopTools.HaulGroundGate`).
+3. The rope in his hand and the hand on the log: done.
+4. One owner for the playground's pack screen: done.
+5. Seeing the load uphill: waits for a design choice.
+6. Later: a two-hand grip with closed fingers, the length of the axe's handle.
 
 ---
 
@@ -147,3 +237,5 @@ The curve keeps his three points and goes on: 100 kg = 0.3, 200 kg = 0.15.
 
 - **Should the pack slow him?** My pick: yes, at a quarter of its weight. Today it never does below 500 kg.
 - **Sticks from a log.** He said sticks are counted, with no weight in recipes. My pick: leave the lost weight as it is.
+
+The logs in `runs/` are on the PC only, not in git (rule of 29 Dec).

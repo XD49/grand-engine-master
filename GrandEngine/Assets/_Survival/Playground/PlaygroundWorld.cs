@@ -3,6 +3,7 @@ using GE.Survival.FireScene;
 using GE.Survival.Loop;
 using GE.Survival.One;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GE.Survival.Playground
 {
@@ -68,8 +69,43 @@ namespace GE.Survival.Playground
         }
         Vector3 Flat(Vector3 p) => new Vector3(p.x, host.Ground.SurfaceHeight(p.x, p.z), p.z);
 
+        bool packOpen;
+        // His pack is open: the walk, look and climb keys rest, as they did with the playground's own pack; Esc, Tab or ` closes it once.
+        // The keys follow the pack's state every frame, so whatever closes it (the Bench button too) gives them back.
+        void PackKeys()
+        {
+            if (!Inv || !host || !host.Input || !host.Player) return;
+            if (!Inv.PackShown)
+            {
+                if (!packOpen) return;
+                packOpen = false;
+                host.Input.enabled = true;
+                if (Application.isBatchMode) return;
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                return;
+            }
+            if (!packOpen)
+            {
+                packOpen = true;
+                // the test panel and the pack do not stand on the screen together
+                host.ShowReadout = false;
+                host.Player.Move = Vector2.zero;
+                host.Player.Sprint = false;
+            }
+            if (host.Input.enabled) host.Input.enabled = false;
+            var kb = Keyboard.current;
+            if (kb == null) return;
+            bool panel = kb.backquoteKey.wasPressedThisFrame;
+            if (!panel && !kb.escapeKey.wasPressedThisFrame) return;
+            // his keys come back a frame later: the walker's input would read the same Esc and free the mouse
+            Inv.PackShown = false;
+            if (panel) host.ShowReadout = true;
+        }
+
         void Update()
         {
+            PackKeys();
             if (host || (host = FindAnyObjectByType<PlaygroundHost>())) host.WorldKeys = true;
             if (!keepOut && host && host.Rig && Time.frameCount % 15 == 0) foreach (var c in FindObjectsByType<CapsuleCollider>(FindObjectsSortMode.None)) if (c.name == "body keep-out") { keepOut = c; host.Rig.NotTheWorld(c); } // the hold's capsule round him is not a wall to climb
             if (!Started && host && host.Ready)
