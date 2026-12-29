@@ -121,6 +121,22 @@
 - **To turn it on:** write `enemy.water_closes,1`
 - **To turn it off again:** delete the row, or write `enemy.water_closes,0`
 
+### Hand light from the start
+
+- **Its name in the file:** `light.hand_from_start`
+- **What it does:** the weak hand light he owned from the first minute, on U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec. Off means he has no light of his own from the start. A burning stick in the hand works as before.
+- **To turn it on:** write `light.hand_from_start,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.hand_from_start,0`
+
+### Lamp in the buried box
+
+- **Its name in the file:** `light.box_lamp`
+- **What it does:** opening the buried box puts a lamp in his hands that lights about 9 m round him, on and off with U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec ("clean slate. We have no light on us"). Off means the box still hums, steams, is dug out and opens with F, but nothing is in it. With this and the hand light both off, U does nothing.
+- **To turn it on:** write `light.box_lamp,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.box_lamp,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
