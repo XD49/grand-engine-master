@@ -4,17 +4,17 @@ Coder 4, 29 Dec 2026. Branch `survival/land-12k-1`, on `survival/crash-rebuild-t
 Numbers marked (study) are from `reports/world/land-12k-cost-1` and were measured outside Unity.
 
 ## Weak points first (29 Dec, after the forest and tier runs)
-- **The first start is still long.** Home PC, editor batch, seed 1, 12 km with the forest: 54.5 s of black, of it 11.2 s the net and 20.1 s the land and its first window. Without the forest: 43.6 and 50.8 s. Today's land with the forest: 24.2 s. Other sessions' Unity runs share this PC, so these move by some seconds. The laptop is not measured. Cutting it is the office's job.
-- **Long frames on the 200 m walk are not the forest's any more, and their cause is not found.** 12 km: 14 of 3107 frames over 100 ms, slowest 244 ms; the forest's own work is 4 ms at the most. Today's land: 27 of 4135, slowest 261 ms, the forest 8 ms at the most.
+- **The first start of a seed is still long.** Home PC, editor batch, seed 1, no other Unity on: 12 km 44.5 s before the two cuts, 35.6 s now, 26.4 s from the second start of that seed on. Today's land: 21.4, 20.5, 19.4 s. About 13 s of each is after the land, most of it the crash wreck (not mine). The laptop is not measured. See `start/README.md`.
+- **The long frames on the walk were other programs taking the processor.** With no other Unity on: 0 of 4322 frames over 100 ms, slowest 39 ms (`start/walk_12km_forest/`). With other Unity runs on: 2 to 26, slowest 345 ms or so; in each one looked at the game's thread ran less than half the time, with the PC 92 to 100 % busy. No code of ours was found behind them. Today's land was not walked again on a quiet PC.
 - **Tier borders still have straight pieces** about 390 m long (seed 1: 367 of 33,208 border points; seed 4: 378; counted outside Unity on the net's land).
 - **Nothing in the game reads the tiers yet.**
 - **The first gate failed once.** Run 1 (289e4b677): with the switch off only 4 of 12 facts matched the trunk, caused by my own casts. Mended; runs 2 and 3 pass (`proof/`).
 - **One sleeper is not placed.** 12 km seed 1: "no place found for sleeper 2". Coder 3 knows.
 - **Two computers:** .NET and Mono give one river net on 8 seeds. The ground laid on top of the net is not compared bit by bit.
 - **Water stops at the detailed map**, about 2.8 km from home (seed 1, study), until stage 7.
-- **Hand rocks are not in the forest yet.** The item table lays them on river bars only, and it is Coder 6's file. Big rocks are laid by Coder 3's rule, not only in the river yet.
+- **Hand rocks are not in the forest yet.** The item table lays them on river bars only, and it is Coder 6's file. Big rocks: the forest answers where one may lie (`DeadForest.BigRockMayLie`: in running water or within 6 m of it). The lone boulder does not ask it yet: one line owed by Coder 6. The crash's cover rocks stay as they are (Lead 29 Dec). The 6 m is my stand-in, `forest.big_rock_bank_m` in numbers.csv; the sheet's loader does not read that row yet, so changing it there changes nothing until Coder 3 adds a line.
 - **The forest's shelter (1), the wind it lets through (0.15), snow (x1.4) and tree mix are first guesses.** No person has walked it.
-- **A fire in the forest does not get the forest's wind shelter** (read in code, not tested): the fire's own wind takes another path.
+- **A fire in the forest never feels the wind there.** I said the opposite before, from reading the code, and was wrong. Tested on level ground in a blizzard of 15 m/s: 0 % of the wind reaches the fire, 42 % with the forest's shelter taken away. It eats 0.46 kg a minute against 1.73 (`forest/start_12km_forest_seed1.txt`, one fire, seed 1). So a forest fire lasts almost four times as long in a storm. That is the forest's shelter at 1, a first guess.
 - **The crash's lane of felled trees is not there.** Coder 3 fills it through `Forest.Burnt` and `Forest.KeepFree`.
 - The day counts are estimates, in coder-session days. Coder 3's part of the crash move is not in them.
 
