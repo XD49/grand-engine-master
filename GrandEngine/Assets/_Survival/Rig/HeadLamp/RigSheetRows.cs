@@ -12,7 +12,9 @@ namespace GE.Survival.Rig
         {
             SwStatic("gear.head_lamp", () => HeadLamp.SwitchOn, v => HeadLamp.SwitchOn = v); // off: no head light is made
             Where<HeadLampSettings>(() => new[] { HeadLampSettings.Live });
-            H<HeadLampSettings>("lamp.battery_min", s => s.batteryMin, (s, v) => s.batteryMin = v);
+            Where<CellCharges>(() => new[] { CellCharges.Live });
+            H<CellCharges>("cell.power_cell_charge", s => s.powerCell, (s, v) => s.powerCell = v);
+            H<HeadLampSettings>("lamp.drain_per_min", s => s.drainPerMin, (s, v) => s.drainPerMin = v);
             H<HeadLampSettings>("lamp.flicker_share", s => s.flickerShare, (s, v) => s.flickerShare = v);
             H<HeadLampSettings>("lamp.flicker_hz", s => s.flickerHz, (s, v) => s.flickerHz = v);
             H<HeadLampSettings>("lamp.flicker_low", s => s.flickerLow, (s, v) => s.flickerLow = v);

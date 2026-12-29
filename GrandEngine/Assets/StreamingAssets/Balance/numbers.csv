@@ -206,11 +206,12 @@ haul.look_s,0.35,s,0.05,2
 drops.stick,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.kindling,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.stone,1,times,1,3
-lamp.battery_min,30,minutes of light from full: three 10 min nights (HEADLAMP-1 stand-in; director tunes),0.1,600
+cell.power_cell_charge,30,charge in one power cell (HEADLAMP-1 stand-in; director tunes),0.1,10000
+lamp.drain_per_min,1,charge the head light uses in a minute of light (HEADLAMP-1 stand-in; director tunes),0.001,1000
 lamp.flicker_share,0.1,share of the battery left when it starts to flicker (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.flicker_hz,7,flickers a second at most (HEADLAMP-1 stand-in; director tunes),0.5,30
 lamp.flicker_low,0.15,share of the light in a flicker (HEADLAMP-1 stand-in; director tunes),0,1
-lamp.debug_cells,1,power cells given with the switch on until the item exists (HEADLAMP-1 stand-in),0,99
+lamp.debug_cells,2,power cells given with the switch on until the item exists (HEADLAMP-1 stand-in),0,99
 lamp.pool_m,15,m the wide pool reaches (HEADLAMP-1 stand-in; director tunes),1,60
 lamp.pool_deg,120,degrees the wide pool in all (HEADLAMP-1 stand-in; director tunes),20,170
 lamp.pool_light,16,light of the wide pool (HEADLAMP-1 stand-in; director tunes),0,500

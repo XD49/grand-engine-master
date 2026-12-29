@@ -50,6 +50,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             var has = new HashSet<Vector3Int>(); for (int i = i0; i <= i1; i++) for (int lv = 0; lv < levels; lv++) has.Add(new Vector3Int(i, lv, j));
             foreach (var c in has) { var at = rm.Origin + rm.Rot * new Vector3(c.x, 0f, c.z); at.y = rm.BaseY + c.y * GridWall.LevelH; var w = GridWall.Make(root, at, rm.Yaw, lampWood, lampDark, (wl, st) => { }); var nb = new bool[4]; for (int d = 0; d < 4; d++) nb[d] = has.Contains(new Vector3Int(c.x + GridWall.D4[d].x, c.y, c.z + GridWall.D4[d].y)); w.Shape(nb, true); }
         }
+        static float LampFullS => CellPower.ChargeOf(CellPower.PowerCell) / HeadLampSettings.Live.drainPerMin * 60f;
+        static HeadLamp.Kept LampKept(bool on, float leftS) => new HeadLamp.Kept { worn = true, on = on, cell = new CellPower.Kept { kind = CellPower.PowerCell, charge = leftS / 60f * HeadLampSettings.Live.drainPerMin } };
         static IEnumerator HeadLampRun()
         {
             var r = CrashWatchRig.I; bool want = CrashWatchSheet.I && CrashWatchSheet.I.Mine.TryGetValue("gear.head_lamp", out var row) && row > 0.5f; HeadLamp L() => HeadLamp.I;
@@ -65,7 +67,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return Tap(Key.U); int made = 0; foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (t.name.StartsWith("Head light")) made++;
                 Check22(!HeadLamp.SwitchOn && !L() && made == 0 && !Object.FindAnyObjectByType<HeadLamp>(), $"off: no head light exists after U was pressed ({made} things of it)"); In5.End(); yield break;
             }
-            Check22(L() && L().Worn && !L().On, "on: he wears a head light from the start (the stand-in for crafting it), switched off"); if (!L()) { In5.End(); yield break; }
+            Check22(L() && L().Worn && !L().On && L().Power.Empty && CellPower.DebugCells == 2, "on: he wears a head light from the start (the stand-in for crafting it), switched off and with no cell in it; two cells granted"); if (!L()) { In5.End(); yield break; }
             Say("  the strap, read from his head: " + L().Fitted);
             var free = T.Player ? Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>() : null; var mix = Object.FindAnyObjectByType<GE.Survival.AnimMix.MixBody>(); var act = T.Player.GetComponent<GE.Survival.Move.MoveAct>(); var fc = T.Camera;
 
@@ -77,13 +79,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             IEnumerator Stand(float x, float z, float pitch) { T.Player.Teleport(rm.At(x, z) + Vector3.up * 0.1f, rm.Yaw); fc.Yaw = rm.Yaw; fc.Pitch = pitch; fc.ResetClip(); yield return Go(1.5f); }
 
             // ---- U ----
-            yield return Stand(4.5f, 0.5f, 8f); LampStill("0_dark_lamp_off"); int c0 = L().Clicks; yield return Tap(Key.U); Check22(L().On && L().Clicks == c0 + 1 && L().Centre.enabled && L().Pool.enabled, "U turns it on: both lights burn");
+            yield return Stand(4.5f, 0.5f, 8f); LampStill("0_dark_lamp_off"); int c0 = L().Clicks; yield return Tap(Key.U); Check22(L().On && L().Clicks == c0 + 1 && L().Centre.enabled && L().Pool.enabled, "the first U puts a cell in and turns it on: both lights burn"); Check22(CellPower.DebugCells == 1 && L().Power.Share > 0.99f, $"one cell gone, {CellPower.DebugCells} left; full");
             var old = Old(); Say($"  the old hand light after the same U: {(old ? (old.enabled ? "ALSO ON (it goes with LIGHT-OFF-1)" : "off") : "not in this world")}");
             yield return Tap(Key.U); Check22(!L().On && !L().Centre.enabled && !L().Pool.enabled, "U turns it off: no light left"); bool oldOff = !Old() || !Old().enabled; Say($"  for the pictures and the rest: the old hand light is {(oldOff ? "off" : "ON")}");
 
             // ---- the battery ----
             float a0 = L().LeftS, t0 = Time.time; yield return Go(3f); Check22(L().LeftS == a0, $"off for {Time.time - t0:0.0} s: the battery stays at {L().LeftS:0.0} s"); L().Click(); a0 = L().LeftS; t0 = Time.time; yield return Go(3f);
-            Check22(Mathf.Abs((a0 - L().LeftS) - (Time.time - t0)) < 0.1f, $"on for {Time.time - t0:0.0} s: the battery gave {a0 - L().LeftS:0.0} s of its {HeadLamp.FullS:0} s; the night is {O.DaySettings.clock.nightMin:0} min, so full is {HeadLamp.FullS / (O.DaySettings.clock.nightMin * 60f):0.0} nights");
+            Check22(Mathf.Abs((a0 - L().LeftS) - (Time.time - t0)) < 0.1f, $"on for {Time.time - t0:0.0} s: the battery gave {a0 - L().LeftS:0.0} s of its {LampFullS:0} s; the night is {O.DaySettings.clock.nightMin:0} min, so full is {LampFullS / (O.DaySettings.clock.nightMin * 60f):0.0} nights");
             var sg = HeadLamp.Shining(); Check22(sg.On && sg.Kind == "light" && (sg.At - L().Lens.position).magnitude < 0.01f && Vector3.Angle(sg.Way, L().Centre.transform.forward) < 1f, $"the signal says: {sg.Kind}, on, at the lamp, its way, seen from {sg.FarM:0} m, {sg.WideDeg:0} deg wide");
 
             // ---- the pictures and the light at his feet ----
@@ -124,8 +126,8 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ---- keep and put back ----
             {
-                yield return Go(0.5f); if (!L().On) L().Click(); var k = L().Keep(); string f = Path.Combine(Application.temporaryCachePath, "headlamp_probe.json"); File.WriteAllText(f, JsonUtility.ToJson(k)); L().Put(new HeadLamp.Kept { worn = true, on = false, leftS = 5f }); yield return Go(0.2f);
-                L().Put(JsonUtility.FromJson<HeadLamp.Kept>(File.ReadAllText(f))); Check22(L().Worn && L().On && Mathf.Abs(L().LeftS - k.leftS) < 0.01f, $"written to a file, changed, read back: {L().LeftS:0.0} s of light (was {k.leftS:0.0}), worn and on (by the lamp's own calls: this world has no save of his things)"); File.Delete(f);
+                yield return Go(0.5f); if (!L().On) L().Click(); var k = L().Keep(); string f = Path.Combine(Application.temporaryCachePath, "headlamp_probe.json"); File.WriteAllText(f, JsonUtility.ToJson(k)); L().Put(LampKept(false, 5f)); yield return Go(0.2f);
+                L().Put(JsonUtility.FromJson<HeadLamp.Kept>(File.ReadAllText(f))); Check22(L().Worn && L().On && Mathf.Abs(L().Power.Charge - k.cell.charge) < 0.001f && L().Power.Kind == k.cell.kind, $"written to a file, changed, read back: {L().Power.Charge:0.00} (was {k.cell.charge:0.00} of charge), worn and on (by the lamp's own calls: this world has no save of his things)"); File.Delete(f);
             }
             // ---- the cost ----
             {
@@ -134,13 +136,22 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             // ---- the last tenth, and the end ----
             {
-                L().Put(new HeadLamp.Kept { worn = true, on = true, leftS = HeadLamp.FullS * 0.5f }); int drops = 0; for (float t = Time.time; Time.time - t < 4f;) { yield return Go(0.03f); if (L().Pool.intensity < HeadLampSettings.Live.poolLight * 0.9f) drops++; } Check22(drops == 0, $"at half charge it burns steady ({drops} dim frames in 4 s)");
-                L().Put(new HeadLamp.Kept { worn = true, on = true, leftS = HeadLamp.FullS * 0.05f }); drops = 0; int all = 0; for (float t = Time.time; Time.time - t < 4f;) { yield return Go(0.03f); all++; if (L().Pool.intensity < HeadLampSettings.Live.poolLight * 0.9f) drops++; } Check22(drops > 0 && drops < all, $"in the last tenth it flickers ({drops} dim of {all} frames)");
-                CellPower.DebugCells = 1; Check22(L().Refill() && L().LeftS == HeadLamp.FullS && CellPower.DebugCells == 0, "a cell put in before it is empty makes it full and is used up"); CellPower.DebugCells = 1; Check22(!L().Refill() && CellPower.DebugCells == 1, "a full lamp takes no cell");
-                int b0 = L().RanOut; L().Put(new HeadLamp.Kept { worn = true, on = true, leftS = 1f }); yield return Go(1.5f); Check22(L().RanOut == b0 + 1 && L().Worn && !L().On && L().LeftS == 0f && !L().Centre.enabled && !L().Pool.enabled && L().Lens.gameObject.activeInHierarchy && !HeadLamp.Shining().On, "empty: it goes dark and stays on his head");
-                var ke = L().Keep(); L().Wear(HeadLamp.FullS); L().Put(ke); Check22(L().Worn && !L().On && L().LeftS == 0f, "an empty lamp is kept as an empty lamp");
-                CellPower.DebugCells = 0; yield return Tap(Key.U); Check22(!L().On && L().LeftS == 0f, "U on the empty lamp without a cell: it stays dark"); CellPower.DebugCells = 1; yield return Tap(Key.U); Check22(L().On && CellPower.DebugCells == 0 && L().LeftS > HeadLamp.FullS - 1f, "U on the empty lamp with a cell: one cell gone, full, and lit");
-                int asked = 0; CellPower.TakeCell = () => { asked++; return asked > 1; }; L().Put(ke); bool no = L().Refill(), yes = L().Refill(); CellPower.TakeCell = null; Check22(!no && yes && asked == 2 && L().LeftS == HeadLamp.FullS, "the inventory's call: refused when it has no cell, full when it gives one");
+                L().Put(LampKept(true, LampFullS * 0.5f)); int drops = 0; for (float t = Time.time; Time.time - t < 4f;) { yield return Go(0.03f); if (L().Pool.intensity < HeadLampSettings.Live.poolLight * 0.9f) drops++; } Check22(drops == 0, $"at half charge it burns steady ({drops} dim frames in 4 s)");
+                L().Put(LampKept(true, LampFullS * 0.05f)); drops = 0; int all = 0; for (float t = Time.time; Time.time - t < 4f;) { yield return Go(0.03f); all++; if (L().Pool.intensity < HeadLampSettings.Live.poolLight * 0.9f) drops++; } Check22(drops > 0 && drops < all, $"in the last tenth it flickers ({drops} dim of {all} frames)");
+                CellPower.DebugCells = 1; Check22(L().Refill() && L().LeftS == LampFullS && CellPower.DebugCells == 0, "a cell put in before it is empty makes it full and is used up"); CellPower.DebugCells = 1; Check22(!L().Refill() && CellPower.DebugCells == 1, "a full lamp takes no cell");
+                int b0 = L().RanOut; L().Put(LampKept(true, 1f)); yield return Go(1.5f); Check22(L().RanOut == b0 + 1 && L().Worn && !L().On && L().LeftS == 0f && !L().Centre.enabled && !L().Pool.enabled && L().Lens.gameObject.activeInHierarchy && !HeadLamp.Shining().On, "empty: it goes dark and stays on his head");
+                var ke = L().Keep(); L().Put(LampKept(true, LampFullS)); L().Put(ke); Check22(L().Worn && !L().On && L().LeftS == 0f, "an empty lamp is kept as an empty lamp");
+                CellPower.DebugCells = 0; yield return Tap(Key.U); Check22(!L().On && L().LeftS == 0f, "U on the empty lamp without a cell: it stays dark"); CellPower.DebugCells = 1; yield return Tap(Key.U); Check22(L().On && CellPower.DebugCells == 0 && L().LeftS > LampFullS - 1f, "U on the empty lamp with a cell: one cell gone, full, and lit");
+                int asked = 0; CellPower.TakeCell = kind => { asked++; return asked > 1; }; L().Put(ke); bool no = L().Refill(), yes = L().Refill(); CellPower.TakeCell = null; Check22(!no && yes && asked == 2 && L().LeftS == LampFullS, "the inventory's call: refused when it has no cell, full when it gives one");
+            }
+            // ---- the shared part: a second device, and a better cell of the same shape (both made up by the probe) ----
+            {
+                CellPower.DebugCells = 1; var heater = new CellPower(() => 6f); float lamp0 = L().Power.Charge; Check22(heater.Empty && heater.Refill() && CellPower.DebugCells == 0 && heater.Kind == CellPower.PowerCell, "a second device takes the same power cell from the same stock");
+                Check22(Mathf.Abs(heater.FullS * 6f - LampFullS * HeadLampSettings.Live.drainPerMin) < 1f, $"its own drain gives its own time: {heater.FullS:0} s from a full cell, the lamp {LampFullS:0} s"); Check22(!heater.Refill(), "a full device takes no cell");
+                bool lampOn = L().On; if (lampOn) L().Click(); lamp0 = L().Power.Charge; float h0 = heater.Charge, th = Time.time; while (Time.time - th < 2f) { TightKeep(); In5.Tick(); yield return null; heater.Drain(Time.deltaTime); } Check22(Mathf.Abs(h0 - heater.Charge - (Time.time - th) * 0.1f) < 0.02f && L().Power.Charge == lamp0, $"it drained {h0 - heater.Charge:0.00} in {Time.time - th:0.0} s and the lamp's cell did not move");
+                var hk = JsonUtility.FromJson<CellPower.Kept>(JsonUtility.ToJson(heater.Keep())); var again = new CellPower(() => 6f); again.Put(hk); Check22(Mathf.Abs(again.Charge - heater.Charge) < 0.001f && again.Kind == heater.Kind, "its cell and charge are kept and put back");
+                CellPower.Kinds["probe_better_cell"] = () => CellPower.ChargeOf(CellPower.PowerCell) * 2f; int took = 0; CellPower.TakeCell = kind => { if (kind != "probe_better_cell") return false; took++; return true; }; bool up = L().Refill(); Check22(up && took == 1 && Mathf.Abs(L().LeftS - LampFullS * 2f) < 1f, $"a better cell of the same shape fits the lamp: {L().LeftS / 60f:0} min of light instead of {LampFullS / 60f:0}");
+                CellPower.TakeCell = null; CellPower.Kinds.Remove("probe_better_cell"); L().Put(LampKept(lampOn, LampFullS));
             }
             Object.Destroy(walls.gameObject); In5.End(); Time.captureFramerate = 0; CrashWatchPatrol.ProbeHold = false; O.Clock.Paused = false;
         }

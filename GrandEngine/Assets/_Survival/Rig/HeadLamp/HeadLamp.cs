@@ -18,15 +18,14 @@ namespace GE.Survival.Rig
         public static HeadLamp I { get; private set; }
 
         /// <summary>What a save keeps of it</summary>
-        [Serializable] public struct Kept { public bool worn, on; public float leftS; }
+        [Serializable] public struct Kept { public bool worn, on; public CellPower.Kept cell; }
 
         public bool Worn { get; private set; }
         public bool On { get; private set; }
         /// <summary>Seconds of light left</summary>
         public float LeftS => Power.LeftS;
         /// <summary>Its power cell: the part any device can use</summary>
-        public readonly CellPower Power = new CellPower(() => HeadLampSettings.Live.batteryMin * 60f);
-        public static float FullS => Mathf.Max(1f, HeadLampSettings.Live.batteryMin * 60f);
+        public readonly CellPower Power = new CellPower(() => HeadLampSettings.Live.drainPerMin);
         public float Share => Power.Share;
         /// <summary>Times he switched it, times it ran empty (gates)</summary>
         public int Clicks { get; private set; }
@@ -60,18 +59,18 @@ namespace GE.Survival.Rig
             if (!SwitchOn || !rig || !rig.Mix || rig.GetComponent<HeadLamp>()) return;
             var l = rig.gameObject.AddComponent<HeadLamp>(); l.rig = rig; I = l;
             if (!l.Fit()) { Debug.LogError("HEADLAMP: his body has no head bone; no lamp"); Destroy(l); return; }
-            l.Wear(FullS); CellPower.DebugCells = Mathf.RoundToInt(HeadLampSettings.Live.debugCells); // the stand-ins for crafting one and for finding a cell
+            l.Wear(); CellPower.DebugCells = Mathf.RoundToInt(HeadLampSettings.Live.debugCells); // the stand-ins for crafting one and for the first box's cells
         }
         void OnDestroy() { if (gear) Destroy(gear.gameObject); if (centre) Destroy(centre.gameObject); if (pool) Destroy(pool.gameObject); if (lensMat) Destroy(lensMat); if (I == this) I = null; }
 
         // ---------------- having one ----------------
-        /// <summary>Puts one on him with this much light left (the crafted one: FullS). It comes switched off</summary>
-        public void Wear(float leftS) { Worn = true; Power.Set(leftS); Set(false); gear.gameObject.SetActive(Worn); }
+        /// <summary>Puts one on him, switched off, with no cell in it (a crafted one) or with this one</summary>
+        public void Wear(CellPower.Kept cell = default) { Worn = true; Power.Put(cell); Set(false); gear.gameObject.SetActive(Worn); }
         /// <summary>Off his head</summary>
         public Kept TakeOff() { var k = Keep(); Set(false); Worn = false; gear.gameObject.SetActive(false); return k; }
         /// <summary>For a save, and back from it</summary>
-        public Kept Keep() => new Kept { worn = Worn, on = On, leftS = LeftS };
-        public void Put(Kept k) { if (k.worn) { Wear(k.leftS); Set(k.on); } else TakeOff(); }
+        public Kept Keep() => new Kept { worn = Worn, on = On, cell = Power.Keep() };
+        public void Put(Kept k) { if (k.worn) { Wear(k.cell); Set(k.on); } else TakeOff(); }
 
         /// <summary>Takes one power cell and makes the lamp full, on or off as it was. False, and no cell is taken: no lamp on his head, the lamp is full already, or he has no cell. For the pack too</summary>
         public bool Refill()
@@ -98,7 +97,7 @@ namespace GE.Survival.Rig
             // its charge: a sign with a line that gets shorter, by the HUD's own call (the HUD shows it once its list has the name)
             if (!hud && Time.unscaledTime >= hudT) { hudT = Time.unscaledTime + 1f; hud = FindAnyObjectByType<GameHud>(); }
             if (!hud) return;
-            if (Worn) hud.State.Sign(HudName, LeftS, FullS);
+            if (Worn) hud.State.Sign(HudName, LeftS, Mathf.Max(1f, Power.FullS));
             if (Time.time - sayT < 3f && string.IsNullOrEmpty(hud.State.Message)) hud.State.Message = say;
         }
         public const string HudName = "head light";

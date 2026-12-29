@@ -92,7 +92,7 @@
 ### Head light
 
 - **Its name in the file:** `gear.head_lamp`
-- **What it does:** he wears a small lamp on a strap round his head. U turns it on and off. The battery runs down only while it is on, for three nights of light when full. In the last tenth it flickers, then it goes dark and stays on his head. U on the empty lamp puts in a new power cell, if he has one. For now he has the lamp and one spare cell from the start; crafting and finding them come later.
+- **What it does:** he wears a small lamp on a strap round his head. U turns it on and off. The battery runs down only while it is on, for three nights of light when full. In the last tenth it flickers, then it goes dark and stays on his head. U on the empty lamp puts in a new power cell, if he has one. Nothing on it wears or breaks. For now he has the lamp, empty, and two cells from the start, so the first U puts one in; crafting and finding them come later.
 - **Default: OFF.** Off means no head light is made. Every playground.
 - **To turn it on:** write `gear.head_lamp,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `gear.head_lamp,0`

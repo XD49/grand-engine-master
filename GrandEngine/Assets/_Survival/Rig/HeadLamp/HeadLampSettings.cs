@@ -5,10 +5,10 @@ namespace GE.Survival.Rig
     {
         /// <summary>The one set the game uses: the sheet writes into it</summary>
         public static readonly HeadLampSettings Live = new HeadLampSettings();
-        // the battery: minutes of light from full (three of the game's 10 min nights); the last share of it flickers
-        public float batteryMin = 30f, flickerShare = 0.1f, flickerHz = 7f, flickerLow = 0.15f;
+        // charge it uses in a minute of light (a power cell holds cell.power_cell_charge: 30 = three of the game's 10 min nights); the last share of the cell flickers
+        public float drainPerMin = 1f, flickerShare = 0.1f, flickerHz = 7f, flickerLow = 0.15f;
         // power cells he is given with the switch on, until the item exists
-        public float debugCells = 1f;
+        public float debugCells = 2f;
         // the wide soft pool he walks by
         public float poolM = 15f, poolDeg = 120f, poolLight = 16f, poolDownDeg = 28f, poolAheadM = 0.3f;
         // the bright centre; nearLight: the most light the nearest thing in it gets (light / distance squared), so near snow never burns white
