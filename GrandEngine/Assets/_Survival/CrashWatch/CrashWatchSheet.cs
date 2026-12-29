@@ -236,6 +236,7 @@ namespace GE.Survival.CrashWatch
 
         static void MySwitches()
         {
+            SwStatic("crash.forest_side", () => CrashLayout.ForestSideOn, v => CrashLayout.ForestSideOn = v); // CRASH-FOREST-SIDE-1, off: the crash on any side of the start; read as Play starts, before the land is cut
             SwStatic("craft.slice", () => CraftSlice.SwitchOn, v => CraftSlice.SwitchOn = v); // CRAFT-SLICE-1, off: the old bench (ghost by cloth, F on it)
         }
         public readonly Dictionary<string, float> Mine = new Dictionary<string, float>(); public readonly List<string> MineRefused = new List<string>(); public string MineFrom = "";
