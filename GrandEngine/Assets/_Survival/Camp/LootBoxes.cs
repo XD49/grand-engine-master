@@ -12,7 +12,7 @@ namespace GE.Survival.Camp
     // BOX-LOOT-1 (the director, 29 Dec: "we can have more box in the world giving more things"): what a box holds is data, StreamingAssets/Tables.
     //   box_items.csv: the drop table's own four columns: source, item, count (2, or 1-3), chance (against the other rows of the same source)
     //   box_pools.csv: a kind of box, a source it gives from, how many different rows of that source (least to most)
-    //   box_biomes.csv: a biome (LandBiome's word), the kind of box there, boxes a square km of dry land (least to most), the share on ledges and at cliff feet, how far
+    //   box_biomes.csv: a biome (LandBiome's word), the kind of box there, the fewest there may be however small it is, boxes a square km of dry land (least to most), the share on ledges and at cliff feet, how far
     //     from each other and from the crash, the steepest ground. A biome with no row gets no box
     //   box_kinds.csv: how far a kind's steam is made for, how near he is when it exists, what counts as a cliff beside it (this much up or down within that)
     // A new kind of box or a new thing in one is a row; no name of either stands in code. All numbers are stand-ins.
@@ -22,7 +22,7 @@ namespace GE.Survival.Camp
         {
             TableReader.Define(new TableSpec("box_pools").Text("box", 40).Text("source", 60).Whole("least", 0, 20).Whole("most", 0, 20));
             TableReader.Define(new TableSpec("box_items").Text("source", 60).Text("item", 60).Text("count", 9).Number("chance", 0f, 1000f));
-            TableReader.Define(new TableSpec("box_biomes").Text("box", 40).Number("least_km2", 0f, 50f).Number("most_km2", 0f, 50f).Number("ledge_share", 0f, 1f).Number("apart_m", 0f, 5000f).Number("crash_m", 0f, 5000f).Number("slope_deg", 1f, 45f));
+            TableReader.Define(new TableSpec("box_biomes").Text("box", 40).Whole("least", 0, 1000).Number("least_km2", 0f, 50f).Number("most_km2", 0f, 50f).Number("ledge_share", 0f, 1f).Number("apart_m", 0f, 5000f).Number("crash_m", 0f, 5000f).Number("slope_deg", 1f, 45f));
             TableReader.Define(new TableSpec("box_kinds").Number("steam_m", 10f, 1000f).Number("near_m", 20f, 230f).Number("cliff_m", 1f, 200f).Number("cliff_within_m", 2f, 60f));
         }
     }
