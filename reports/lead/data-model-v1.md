@@ -29,7 +29,7 @@ Lead's change to the first list: Weapon and Tool are ONE part, Attack. With dama
 | MODIFIERS | id, stat, flat or percent, lowest and highest per tier, fits (which part or slot), how common |
 | MODS (decided 19 Dec) | id, fits shape, what it changes, its drawback |
 | SLOTS | owner (body / weapon / vehicle / building), slot name, accepts. Body: body, back, feet, climbing, lamp, weapon 1, weapon 2, quick use |
-| MATERIALS | id, takes x from bullet, blast, cut, crush, sound, debris. Wood, rock, ore, ice, machine, snow |
+| MATERIALS | id; share of harm taken from bullet, blast, cut, crush, heat; density; heat numbers (takes, holds, loses, what happens at which temperature); hit sound and debris (what a hit on it sounds and looks like, NOT kinds of harm). Wood, rock, ore, ice, machine, snow |
 | RECIPES | id, inputs, outputs, made where (hand / bench / in place), seconds, tool needed, unlocked by |
 | RESOURCES | id, material, health from (thickness or fixed), gives (loot id), comes back yes/no | tree, rock, ore, wreck plate |
 | LOOT | source, tier, thing, count, chance, rarity odds |
