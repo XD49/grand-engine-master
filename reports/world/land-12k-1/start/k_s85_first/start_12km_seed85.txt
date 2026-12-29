@@ -1,0 +1,30 @@
+=== 12km_seed85 ===
+  [69.4 s] BIOME valley seed 85: axis -180 deg, no pond, 2 oxbows, beaver yes, wind 175 deg; map 1024x1024 at 4 m in 66235 ms; Burned 10%, Side 84%, Spruce 4%, Open 1%, Wet 0%, River 0%, Ravine 0%, Water 2%
+  [69.4 s] TERRAIN seed 85: 1024x1024 points (1024 m at 0.5 m) generated in 67997 ms; ring 64 of 256 chunks drawn in 317 ms; far land 76 tiles in 909 ms; the land is made, not kept; its river net made: not on the disk yet
+  [72.4 s] CW felt log (clock 1250): he at (0.0, -0.5) feels -38.7 C = air -27.0 - wind chill 11.7 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 5.0 m/s (its own added part -7.6), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 5.0 m/s, his shelter 0.00; the fire heat's share kept in the wind 1.00 (before the wind 0.0 C); wet 0.00; phase day; frames since the last row: mean 70998.3 ms, worst 70998 ms, 1 frames; seen: lights lit 2 (1 in reach of him), fire lamps 0, casting shadows 0; flakes alive 0; robots alive -1, dead or gone -1; nearest fire F1 2.7 m, 0.0 kW; free memory 10.58 GB of 31.1 GB (65 % in use), Unity holds 1.59 GB, graphics 0.29 GB
+  [93.0 s] CW solid floor: the wood's floor now knows the top of the wreck's low solids everywhere, on a 10 cm grid: 32756 spots of hull plate, 350475 of drift bank, 17185 of low debris, 182703 of soot sheet (273 blocks of 3.2 m); 2 soot sheets are solid 1 cm over their drawn face; read in 69 ms
+  [97.3 s] CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (146 ms); counts: thin free 20042, wide free 19570, thin reach 19961, wide reach 19515, gap cells 0; pile cell thin 10841, wide 10841; grid from (-7.57, -60.60)
+  [97.6 s] CW timing (as the black lifts): the crash rig's start steps, real ms on the main thread (LayStart holds LayCrash and SolidFloors if they ran inside it; steps spread over frames are not in here): LayCrash 1573 ms in 1 call(s); LayStart 1583 ms in 1 call(s); PlugMesh 58 ms in 3 call(s); LayPlugs 4774 ms in 3 call(s); SootPress 58 ms in 1 call(s); FloorFill 1 ms in 1 call(s); SolidFloors 77 ms in 1 call(s); PlateFloors 120 ms in 1 call(s); WoodOntoSeen 4 ms in 1 call(s); FillPockets 148 ms in 1 call(s); NoseGap 1 ms in 1 call(s);
+  [97.6 s] CW lift: the work done as the black lifts took 2842 ms (two frames before the picture, behind the black)
+BLACK 98.0 s from the press; the net 61.3 s, the land and its first window 68.0 s, near ground 0.3 s, far land 0.9 s; memory 383 MB managed, 784 MB in all
+PASS every water sheet hung before the first picture: 8 sheets, the last 70.7 s from the press
+PASS a start keeps its net: made: not on the disk yet
+  the net: made: not on the disk yet; Unity programs on the PC now: 2
+PASS the switch is on
+  he is at (10.33, 72.33, -42.60), the start place (0.00, 0.00, 0.00), the land's middle (1661.77, 857.84), its edge 5900 m from there
+PASS he is inside the edge
+PASS he stands on the ground: 0.10 m over it
+PASS he is within 210 m of the start place
+PASS he is not in water
+  [103.6 s] CW felt log (clock 1260): he at (10.3, -42.6) feels 19.8 C = air -13.8 - wind chill 0.0 + fire heat 33.7 + clothes 0.0 - wet 0.0; the weather's open wind 0.5 m/s (its own added part 0.0), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.1 m/s, his shelter 0.98; the fire heat's share kept in the wind 0.99 (before the wind 34.0 C); wet 0.00; phase dusk; frames since the last row: mean 133.8 ms, worst 15043 ms, 246 frames; seen: lights lit 13 (3 in reach of him), fire lamps 9, casting shadows 2; flakes alive 74; robots alive 0, dead or gone 0; nearest fire F7 9.5 m, 27.1 kW; free memory 10.44 GB of 31.1 GB (66 % in use), Unity holds 1.59 GB, graphics 0.28 GB
+  FORCED for the stills: the clock set to 11:48
+  [113.7 s] CW felt log (clock 486): he at (10.3, -42.6) feels 27.2 C = air -6.0 - wind chill 0.0 + fire heat 33.2 + clothes 0.0 - wet 0.0; the weather's open wind 1.2 m/s (its own added part -3.8), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.2 m/s, his shelter 0.98; the fire heat's share kept in the wind 0.98 (before the wind 34.0 C); wet 0.00; phase day; frames since the last row: mean 7.3 ms, worst 31 ms, 1371 frames; seen: lights lit 11 (3 in reach of him), fire lamps 9, casting shadows 2; flakes alive 2435; robots alive 0, dead or gone 0; nearest fire F7 9.5 m, 6.7 kW; free memory 10.52 GB of 31.1 GB (66 % in use), Unity holds 1.59 GB, graphics 0.28 GB
+  the land's top 1107 m, 3483 m from the start, 1035 m over it
+  FORCED for the stills: the clock set to 01:00
+  [114.5 s] CW long frame: 500 ms, 16.5 s after the black lifted (frame 1664; number 1 since the lift)
+  the land's top 1107 m, 3483 m from the start, 1035 m over it
+  [120.1 s] CW long frame: 170 ms, 22.2 s after the black lifted (frame 2412; number 2 since the lift)
+errors in the start: 1
+  SLEEPER-1 seed 85: no place found for sleeper 3 | UnityEngine.Debug:LogError (object)
+FAIL no error
+1 red
