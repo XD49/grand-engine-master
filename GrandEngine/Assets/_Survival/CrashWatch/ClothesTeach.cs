@@ -37,6 +37,7 @@ namespace GE.Survival.CrashWatch
             se = CrashWatchSearch.I; var fd = FrozenDead.I;
             if (!r || !se || !se.Laid || !fd || !fd.settings || !fd.settings.frozen.on || !craft || !craft.settings || !axe || !fire || !one || one.Valley == null || !one.Valley.Player) return;
             if (!loaded) { loaded = true; Load(fd); }
+            if (CraftSlice.On) { Marks(); return; } // CRAFT-SLICE-1: the bench stands at the wake hull and its list makes the clothes; the cloth on the dead stays marked
             int have = fd.ClothHave, price = fd.ClothPrice; var b = craft.TheBench; bool set = b != null && !craft.PlacingBench;
             Marks();
             bool enough = !FrozenDead.ClothesOn && have >= price;

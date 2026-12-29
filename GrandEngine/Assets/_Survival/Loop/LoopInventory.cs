@@ -534,11 +534,12 @@ namespace GE.Survival.Loop
             if (out_ > 0) Say(out_ == 1 ? $"dropped {name}" : $"dropped {name} x{out_}");
         }
         /// <summary>What is made by hand: 0 the axe, 1 the bench. What it takes, and whether he has it</summary>
-        public bool HandCan(int i) => craft && (i == 0 ? craft.CanAxe : craft.TheBench == null);
+        public bool HandCan(int i) => craft && (i == 0 ? craft.CanAxe : LoopCraft.ByHandBenchCan != null ? LoopCraft.ByHandBenchCan() : craft.TheBench == null);
         public string HandNeeds(int i)
         {
             if (!craft) return "";
             if (i == 0) return craft.AxeNeeds;
+            if (LoopCraft.ByHandBenchNeeds != null) return LoopCraft.ByHandBenchNeeds(); // CRAFT-SLICE-1
             string s = craft.SticksBench ? $"{settings.benchSticks} sticks (F on it)" : $"{settings.benchPieces} thin dead wood carried to it";
             if (craft.TheBench == null) return s;
             return craft.TheBench.Built ? "built" : $"{craft.TheBench.Filled} / {craft.BenchNeed}";
@@ -606,12 +607,13 @@ namespace GE.Survival.Loop
             bool on = craft && PackShown; byRoot.gameObject.SetActive(on);
             if (on)
             {
-                bool axeOk = craft.CanAxe, benchOk = craft.TheBench == null || (craft.TheBench.Filled == 0 && !craft.TheBench.Built);
+                bool axeOk = craft.CanAxe, benchOk = LoopCraft.ByHandBenchCan != null ? LoopCraft.ByHandBenchCan() : craft.TheBench == null || (craft.TheBench.Filled == 0 && !craft.TheBench.Built);
                 byRows[0].box.color = axeOk ? new Color(0.5f, 0.5f, 0.5f, 0.95f) : new Color(0.26f, 0.26f, 0.26f, 0.9f);
                 byRows[0].txt.color = axeOk ? Color.white : new Color(0.62f, 0.62f, 0.62f);
                 byRows[0].txt.text = "AXE    " + craft.AxeNeeds;
                 byRows[1].box.color = benchOk ? new Color(0.5f, 0.5f, 0.5f, 0.95f) : new Color(0.26f, 0.26f, 0.26f, 0.9f);
                 byRows[1].txt.color = benchOk ? Color.white : new Color(0.62f, 0.62f, 0.62f);
+                if (LoopCraft.ByHandBenchNeeds != null) byRows[1].txt.text = "BENCH    " + LoopCraft.ByHandBenchNeeds(); else
                 byRows[1].txt.text = "BENCH    a ghost, then " + (craft.SticksBench ? settings.benchSticks + " sticks (F on it)" : settings.benchPieces + " thin dead wood carried to it") + (craft.TheBench != null ? (craft.TheBench.Built ? "  (built)" : $"  ({craft.TheBench.Filled} / {craft.BenchNeed})") : "");
             }
             bool list = craft && craft.ListShown && craft.TheBench != null && craft.TheBench.Built; listRoot.gameObject.SetActive(list);

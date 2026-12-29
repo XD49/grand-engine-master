@@ -143,6 +143,19 @@ namespace GE.Survival.CrashWatch
             H<CampSettings>("soldier.cloth_least", s => s.frozen.scrapsPerBody.x, (s, v) => s.frozen.scrapsPerBody.x = R(v));
             H<CampSettings>("soldier.cloth_most", s => s.frozen.scrapsPerBody.y, (s, v) => s.frozen.scrapsPerBody.y = R(v));
             H<CampSettings>("clothes.cloth", s => s.frozen.scrapsForClothes, (s, v) => s.frozen.scrapsForClothes = R(v));
+            H<CrashWatchSettings>("craft.on", s => s.craftOn ? 1f : 0f, (s, v) => s.craftOn = v > 0.5f); // CRAFT-SLICE-1
+            H<CrashWatchSettings>("craft.bench_metal", s => s.craftBenchMetal, (s, v) => s.craftBenchMetal = R(v));
+            H<CrashWatchSettings>("craft.bench_build_m", s => s.craftBenchBuildM, (s, v) => s.craftBenchBuildM = v);
+            H<CrashWatchSettings>("craft.clothes_metal", s => s.craftClothesMetal, (s, v) => s.craftClothesMetal = R(v));
+            H<CrashWatchSettings>("craft.ammo_powder", s => s.craftAmmoPowder, (s, v) => s.craftAmmoPowder = R(v));
+            H<CrashWatchSettings>("craft.ammo_metal", s => s.craftAmmoMetal, (s, v) => s.craftAmmoMetal = R(v));
+            H<CrashWatchSettings>("craft.ammo_rounds", s => s.craftAmmoRounds, (s, v) => s.craftAmmoRounds = R(v));
+            H<CrashWatchSettings>("craft.near_bench_m", s => s.craftNearBenchM, (s, v) => s.craftNearBenchM = v);
+            H<CrashWatchSettings>("craft.hand_axe_bench_only", s => s.craftHandAxeBenchOnly ? 1f : 0f, (s, v) => s.craftHandAxeBenchOnly = v > 0.5f);
+            H<CrashWatchSettings>("craft.metal_small_n", s => s.craftMetalSmallN, (s, v) => s.craftMetalSmallN = R(v));
+            H<CrashWatchSettings>("craft.metal_big_n", s => s.craftMetalBigN, (s, v) => s.craftMetalBigN = R(v));
+            H<CrashWatchSettings>("craft.metal_big_gives", s => s.craftMetalBigGives, (s, v) => s.craftMetalBigGives = R(v));
+            H<CrashWatchSettings>("craft.metal_big_strikes", s => s.craftMetalBigStrikes, (s, v) => s.craftMetalBigStrikes = R(v));
             H<CampSettings>("clothes.cloth_no_coat", s => s.frozen.scrapsNoCoat, (s, v) => s.frozen.scrapsNoCoat = R(v));
             // the small machines
             H<CrashWatchSettings>("swarm.health", s => s.raidHp, (s, v) => s.raidHp = v);
@@ -357,6 +370,7 @@ namespace GE.Survival.CrashWatch
             SwStatic("cam.tight", () => GE.Survival.Core.FollowCamera.TightOn, v => GE.Survival.Core.FollowCamera.TightOn = v); // CAM-TIGHT-1, off: his camera as before it
             SwStatic("fire.roof", () => WoodFireRig.RoofOn, v => WoodFireRig.RoofOn = v); // ROOF-1, off: snow falls under roofs as before
             SwStatic("fire.words", () => WoodFireRig.FireWordsOn, v => WoodFireRig.FireWordsOn = v); // FIRE-WORDS-1, off: no fire words (F12)
+            SwStatic("craft.slice", () => CraftSlice.SwitchOn, v => CraftSlice.SwitchOn = v); // CRAFT-SLICE-1, off: the old bench (ghost by cloth, F on it)
             Sw<WoodFireSettings>("fire.cold_wood_sleeps", s => s.coldWoodSleeps, (s, v) => s.coldWoodSleeps = v); // LAG-MEND-A, on by the home Lead's ruling of 29 Dec
         }
         public static IEnumerable<string> Switches { get { foreach (var h in switches) yield return h.Name; } }

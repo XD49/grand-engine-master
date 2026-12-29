@@ -40,6 +40,14 @@
 - **To turn it on:** write `fire.words,1` (the new words, with F12). Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.words,0`
 
+### Crafting slice
+
+- **Its name in the file:** `craft.slice`
+- **What it does:** the first crafting slice: a bench at the wake hull, built by hand from wreck metal, with its own list (warm clothes, ammo), scrap and loose cloth and powder lying round the wreck, and the axe breaking big scrap.
+- **Default: OFF.** Off is the old bench as today: its ghost by the cloth, F on it.
+- **To turn it on:** write `craft.slice,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `craft.slice,0`
+
 ### Cold wood sleeps
 
 - **Its name in the file:** `fire.cold_wood_sleeps`
