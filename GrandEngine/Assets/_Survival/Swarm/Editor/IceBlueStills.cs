@@ -172,17 +172,17 @@ namespace GE.Survival.Swarm.EditorTools
             }
 
             // 3: a sleeper frozen, then waking: the nearest one that can be seen well
-            SwarmSleeper sl = null; bool ok = false; Vector3 at = Vector3.zero; float deg = 0f; var sleepers = SwarmSleeper.All.Where(x => x && !x.Taken).OrderBy(x => Flat(x.transform.position - home).magnitude).ToList(); Check(sleepers.Count > 0, $"3: {sleepers.Count} sleepers stand in the world");
+            SwarmSleeper sl = null; bool ok = false; Vector3 slAt = Vector3.zero; float slDeg = 0f; var sleepers = SwarmSleeper.All.Where(x => x && !x.Taken).OrderBy(x => Flat(x.transform.position - home).magnitude).ToList(); Check(sleepers.Count > 0, $"3: {sleepers.Count} sleepers stand in the world");
             foreach (var x in sleepers)
             {
                 if (ok) break; sl = x; own = x.transform; int off = 0, full = 0, hid = 0; string by = "";
                 foreach (float m in new[] { 5.5f, 6.5f, 4.5f, 7.5f, 3.5f }) foreach (float a in new[] { 20f, -20f, 35f, -35f, 0f, 50f, -50f })
                 {
-                    if (ok) break; var q = On(sl.Front + Quaternion.Euler(0f, a, 0f) * sl.transform.forward * m); var d = Flat(sl.Front - q); deg = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - 14f;
+                    if (ok) break; var q = On(sl.Front + Quaternion.Euler(0f, a, 0f) * sl.transform.forward * m); var d = Flat(sl.Front - q); slDeg = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - 14f;
                     if (!T.Ground.Contains(q.x, q.z)) { off++; continue; } if (Physics.CheckCapsule(q + Vector3.up * 0.8f, q + Vector3.up * 1.6f, 0.35f, ~0, QueryTriggerInteraction.Ignore)) { full++; continue; }
-                    if (Blocked(q + Vector3.up * 2.1f - Dir(deg) * 1.8f + Dir(deg + 90f) * 0.4f, sl.Front + Vector3.up * 1.2f + sl.transform.forward * 0.5f)) { hid++; by = blocker; continue; } ok = true; at = q;
+                    if (Blocked(q + Vector3.up * 2.1f - Dir(slDeg) * 1.8f + Dir(slDeg + 90f) * 0.4f, sl.Front + Vector3.up * 1.2f + sl.transform.forward * 0.5f)) { hid++; by = blocker; continue; } ok = true; slAt = q;
                 }
-                Say($"  the sleeper {x.name} at ({x.transform.position.x:0}, {x.transform.position.z:0}): {(ok ? $"seen from {Flat(at - x.Front).magnitude:0.0} m" : $"no place (off the land {off}, no room {full}, hidden {hid}, last behind {by})")}");
+                Say($"  the sleeper {x.name} at ({x.transform.position.x:0}, {x.transform.position.z:0}): {(ok ? $"seen from {Flat(slAt - x.Front).magnitude:0.0} m" : $"no place (off the land {off}, no room {full}, hidden {hid}, last behind {by})")}");
             }
             own = sl ? sl.transform : null;
             if (sl)
@@ -190,7 +190,7 @@ namespace GE.Survival.Swarm.EditorTools
                 Check(ok, "3: a place before the sleeper with a clear view");
                 if (ok)
                 {
-                    yield return Stand(at, deg); sl.GateSetThaw(0f); yield return Wait(1f); Freeze(); yield return Frames(3); InFrame("3a_sleeper_frozen"); Check(Seen(sl.Front + Vector3.up * 1.2f + sl.transform.forward * 0.4f, out _), "3a: the sleeper is seen"); yield return Shoot("3a_sleeper_frozen", false); Go();
+                    yield return Stand(slAt, slDeg); sl.GateSetThaw(0f); yield return Wait(1f); Freeze(); yield return Frames(3); InFrame("3a_sleeper_frozen"); Check(Seen(sl.Front + Vector3.up * 1.2f + sl.transform.forward * 0.4f, out _), "3a: the sleeper is seen"); yield return Shoot("3a_sleeper_frozen", false); Go();
                     int p0 = sl.Pulses; sl.GateFaceC = 40f; sl.GateLit = 1; sl.GateSetThaw(0.7f); float t = Time.time; while (sl.Pulses == p0 && Time.time - t < 40f) { Keep(); yield return null; }
                     Check(sl.Pulses > p0, "3b: it beats by itself as it wakes"); yield return Wait(0.2f); Freeze(); yield return Frames(3); InFrame("3b_sleeper_waking"); Say($"  3b: thaw {sl.Thaw:0.00}, {Time.time - sl.LastBeatT:0.00} s after its beat, the ring {sl.RingR:0.0} m out"); yield return Shoot("3b_sleeper_waking", false); Go(); sl.GateLit = 0; sl.GateSetThaw(0f);
                 }
