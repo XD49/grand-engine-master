@@ -82,8 +82,8 @@ namespace GE.Survival.LoopScene.EditorTools
         static void DieStep(TerrainOne t, float now, bool black)
         {
             if (step == 20) { cold = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); var p = t.Player.transform.position; t.Player.Teleport(p + Vector3.up * 14f, 0f); sawBlack = false; step = 21; stepAt = now; Say($"  FORCED for the restart: he is let go 14 m over the ground at {p.x:0}, {p.z:0}"); return; }
-            if (step == 21) { if (black) { sawBlack = true; step = 22; stepAt = now; Say($"  the restart's black came; errors so far {errors.Count}"); } else if (now - stepAt > 30f) { Check(false, $"he died and a restart began (health {(cold ? cold.Health : -1f):0}, dying {(cold && cold.Dying)})"); step = 5; } return; }
-            if (step == 22) { if (t && t.Ready && !black) { step = 23; stepAt = now; } else if (now - stepAt > 300f) { Check(false, "the world came back within 300 s"); step = 5; } return; }
+            if (step == 21) { if (black) { sawBlack = true; step = 22; stepAt = now; Say($"  the restart's black came; errors so far {errors.Count}"); } else if (now - stepAt > 30f) { Check(false, $"he died and a restart began (health {(cold ? cold.Health : -1f):0}, dying {(cold && cold.Dying)})"); dieWanted = false; step = 5; } return; }
+            if (step == 22) { if (t && t.Ready && !black) { step = 23; stepAt = now; } else if (now - stepAt > 300f) { Check(false, "the world came back within 300 s"); dieWanted = false; step = 5; } return; }
             if (step == 23 && now - stepAt > 6f)
             {
                 var p = t.Player.transform.position; cold = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); float off = (new Vector2(p.x, p.z) - Wake(t)).magnitude, g = t.Ground.SurfaceHeight(p.x, p.z); Check(cold && !cold.Dying && cold.Health > 90f, $"after the restart he lives: health {(cold ? cold.Health : -1f):0}"); Check(off < 5f && Mathf.Abs(p.y - g) < 3f, $"he wakes where he first woke, on the ground: {off:0.0} m from it, {p.y - g:0.00} m over it");
@@ -261,7 +261,7 @@ namespace GE.Survival.LoopScene.EditorTools
             var e = new Vector3(wake.x, 0f, wake.y) + new Vector3(f.Centre.x - wake.x, 0f, f.Centre.y - wake.y).normalized * 60f; e.y = t.Gen.Height(e.x, e.z) + 2.2f; var on2 = e + (e - new Vector3(wake.x, e.y, wake.y)); on2.y = e.y; cam.transform.position = e; cam.transform.LookAt(on2 + Vector3.up * 2f); Still(cam, $"{tag}_{when}_6_burnt_to_live");
             cam.transform.position = p0; cam.transform.rotation = r0; if (fc) fc.enabled = was;
         }
-        static void Done() { EditorApplication.update -= Step; Application.logMessageReceived -= Heard; var land = LoopSceneTools.Land(); land.seed = seedWas; land.shape.valley.land12k = false; land.shape.valley.deadForest = false; SleeperStart.Set(false); Say(bad == 0 ? "PASS" : $"{bad} red"); EditorApplication.Exit(bad == 0 ? 0 : 1); }
+        static void Done() { EditorApplication.update -= Step; Application.logMessageReceived -= Heard; var land = LoopSceneTools.Land(); land.seed = seedWas; land.shape.valley.land12k = false; land.shape.valley.deadForest = false; SleeperStart.Set(false); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kDie") >= 0) Check(sawBlack, "the death and restart asked for did run"); Say(bad == 0 ? "PASS" : $"{bad} red"); EditorApplication.Exit(bad == 0 ? 0 : 1); }
         static void Step()
         {
             if (EditorApplication.timeSinceStartup - t0 > 900) { Check(false, "timeout"); Done(); return; }
@@ -288,7 +288,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (step == 5 && dieWanted && now - liftAt > 23f) step = 20;
                 if (step >= 20) { DieStep(t, now, black); return; }
                 if (step >= 6) ForestStep(t, now);
-                if (step == 5 && now - liftAt > 23f) { step = 3; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kSleepers") >= 0) SleeperWhy.Run(t, Say); Say($"errors in the start: {errors.Count}"); for (int k = 0; k < errors.Count && k < 12; k++) Say("  " + (errors[k].Length > 400 ? errors[k].Substring(0, 400) : errors[k])); Check(errors.Count == 0, "no error"); Done(); }
+                if (step == 5 && !dieWanted && now - liftAt > 23f) { step = 3; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kSleepers") >= 0) SleeperWhy.Run(t, Say); Say($"errors in the start: {errors.Count}"); for (int k = 0; k < errors.Count && k < 12; k++) Say("  " + (errors[k].Length > 400 ? errors[k].Substring(0, 400) : errors[k])); Check(errors.Count == 0, "no error"); Done(); }
             }
             catch (System.Exception e) { Check(false, "exception " + e); Done(); }
         }
