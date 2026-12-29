@@ -28,6 +28,7 @@ namespace GE.Survival.Snow
         public int WindowMoves { get; private set; }
         public int CaughtUp { get; private set; }               // cells brought up to date outside the window so far
         public double Fallen { get; private set; }              // m of snow fallen on open ground since the start
+        public System.Func<int, int, bool> Roofed;              // ROOF-1: is this lattice cell under a roof? no snow falls on it (null = no roofs, as before)
         public float HoldDeg = 50f;                             // snowfall only lands where the ground is under this slope
 
         bool[] wallPoint;                                        // ground points under a wall: no snow
@@ -167,6 +168,7 @@ namespace GE.Survival.Snow
             if (add <= 0f) return false;
             if (add < min) return false;
             clock[c] = (float)Fallen;
+            if (Roofed != null && Roofed(lx, lz)) return false; // ROOF-1: under a roof: up to date, nothing landed
             Points(lx, lz, out int i0, out int j0, out int i1, out int j1);
             float holdTan = Mathf.Tan(Mathf.Clamp(HoldDeg, 1f, 89f) * Mathf.Deg2Rad);
             var loose = Data.LooseLayer;

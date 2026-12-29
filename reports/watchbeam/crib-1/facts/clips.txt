@@ -1,0 +1,3 @@
+crib test, seed 2: branch 22: its middle up 5.1 cm from 195.75 to 197.05 s (1.30 s); 1.65 m high, 3 m from the pile's middle, seen across the piece
+crib test, seed 4: branch 30: its middle up 5.3 cm from 23.94 to 25.16 s (1.22 s); 1.65 m high, 3 m from the pile's middle, seen across the piece
+MADE BY THE TEST: a log set 8 cm into another: its middle up 6.2 cm from 1.98 to 2.34 s (0.36 s); 1.65 m high, 3 m from the pile's middle, seen across the piece

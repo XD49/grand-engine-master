@@ -73,6 +73,43 @@ namespace GE.Survival.FireScene.Tests
             Assert.That(Gap(p), Is.LessThan(0.02f), why);
         }
 
+        // LAG-MEND-A worst case 3: a stick long asleep whose support goes: dug from under it (told by the ground alone, no call from the
+        // dig), and burned away under it. Asleep or not, it falls and lies on what is there
+        [Test]
+        public void ASleepingStickWhoseSupportGoesFalls([Values(false, true)] bool sleep, [Values(false, true)] bool burned)
+        {
+            var f = Field(0.25f); w.Set.coldWoodSleeps = sleep; bodies.Rest.Hook(f.Data); float top = ground(0f, 0f); WoodPiece under = null;
+            if (burned) { under = w.Make("log", 0.1f, new Vector3(-0.225f, top + 0.06f, 0f), new Vector3(0.225f, top + 0.06f, 0f)); w.Pieces.Add(under); bodies.Sync(); bodies.Put(under, true); Run(2f); top += 0.11f; }
+            var p = w.Make("branch", 0.1f, new Vector3(0f, top + 0.06f, -0.5f), new Vector3(0f, top + 0.06f, 0.5f)); w.Pieces.Add(p); bodies.Sync(); bodies.Put(p, true);
+            void Live(float s) { int k = 0; for (float t = 0f; t < s; t += 0.02f) { if (k++ % 5 == 0) { bodies.Sync(); w.Step(0.1f, Vector2.right, 0f); bodies.AfterModelStep(); } bodies.Fixed(0.02f); } }
+            Live(6f); Assert.That(bodies.Of(p).Frozen, Is.True, "settled"); Assert.That(p.Resting, Is.EqualTo(sleep), "asleep before its support goes"); float y0 = p.Mid.y;
+            if (burned) { for (int i = 0; i < under.S.Length; i++) { var g = under.S[i]; g.S = SegState.Ash; g.Kg = 0f; under.S[i] = g; } }
+            else { for (int k = 0; k < 3; k++) f.Scoop(0f, 0f, 0.45f, 0.7f); f.Scoop(0f, -0.4f, 0.45f, 0.7f); f.Scoop(0f, 0.4f, 0.45f, 0.7f); }
+            float first = -1f; for (float t = 0f; t < 6f; t += 0.1f) { Live(0.1f); if (first < 0f && y0 - p.Mid.y > 0.005f) first = t + 0.1f; }
+            string why = $"SLEEP SUPPORT {(burned ? "burned away" : "dug away")}, sleeping {(sleep ? "on" : "off")}: dropped {y0 - p.Mid.y:0.000} m, moving after {first:0.0} s, gap left {Gap(p):0.000} m, frozen {bodies.Of(p).Frozen}"; Debug.Log(why);
+            Assert.That(y0 - p.Mid.y, Is.GreaterThan(0.02f), why); Assert.That(Gap(p), Is.LessThan(0.02f), why); Assert.That(bodies.Of(p).Frozen, Is.True, why);
+        }
+
+        // TRUNK-MERGE-1 (office, crib-1 with lag-mend-a): a crib of four logs at rest stays where it lies, asleep or not; one bottom log taken
+        // from under it by a hand, the two logs on it fall onto what is left
+        [Test]
+        public void ACribAtRestStaysAndFallsWhenALogIsPulled([Values(false, true)] bool sleep)
+        {
+            var f = Field(0.25f); w.Set.coldWoodSleeps = sleep; bodies.Rest.Hook(f.Data); float top = ground(0f, 0f);
+            WoodPiece Log(Vector3 a, Vector3 b) { var p = w.Make("log", 0.1f, a, b); w.Pieces.Add(p); bodies.Sync(); bodies.Put(p, true); return p; }
+            var low0 = Log(new Vector3(-0.25f, top + 0.06f, -0.15f), new Vector3(0.25f, top + 0.06f, -0.15f));
+            var low1 = Log(new Vector3(-0.25f, top + 0.06f, 0.15f), new Vector3(0.25f, top + 0.06f, 0.15f)); Run(2f);
+            var up0 = Log(new Vector3(-0.15f, top + 0.18f, -0.25f), new Vector3(-0.15f, top + 0.18f, 0.25f));
+            var up1 = Log(new Vector3(0.15f, top + 0.18f, -0.25f), new Vector3(0.15f, top + 0.18f, 0.25f));
+            void Live(float s) { int k = 0; for (float t = 0f; t < s; t += 0.02f) { if (k++ % 5 == 0) { bodies.Sync(); w.Step(0.1f, Vector2.right, 0f); bodies.AfterModelStep(); } bodies.Fixed(0.02f); } }
+            Live(6f); foreach (var p in new[] { low0, low1, up0, up1 }) { Assert.That(bodies.Of(p).Frozen, Is.True, "settled"); Assert.That(p.Resting, Is.EqualTo(sleep), "asleep at rest"); }
+            float a0 = up0.Mid.y, a1 = up1.Mid.y; Live(4f); float stay = Mathf.Max(Mathf.Abs(up0.Mid.y - a0), Mathf.Abs(up1.Mid.y - a1));
+            low1.Held = true; Live(0.1f); low1.A += new Vector3(0f, 0f, 2f); low1.B += new Vector3(0f, 0f, 2f); Live(4f);
+            float d0 = a0 - up0.Mid.y, d1 = a1 - up1.Mid.y;
+            string why = $"CRIB SLEEP sleeping {(sleep ? "on" : "off")}: at rest moved {stay:0.0000} m in 4 s; a bottom log taken: the logs on it dropped {d0:0.000} and {d1:0.000} m"; Debug.Log(why);
+            Assert.That(stay, Is.LessThan(0.002f), why); Assert.That(d0, Is.GreaterThan(0.02f), why); Assert.That(d1, Is.GreaterThan(0.02f), why);
+        }
+
         // PC1 run H packed FAIL (12-12): the gate's packed snow (a 0.15 m heap pressed by six prints 12 cm apart), a log put on it
         // along the prints' row: its underside on the top (never over 1 cm in it), gap under 2 cm
         [Test]

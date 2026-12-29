@@ -117,6 +117,15 @@ namespace GE.Survival.CrashWatch
         [Tooltip("CW-20: a piece lying against embers that has not caught after this, s: the game says so (fresh dry wood on an ember catches within about 40 s)")] public float noCatchSayS = 45f;
         [Tooltip("WORLD-CW-18: model parts whose names start like this are made solid, so he can stand on them (the Level Designer's two fight spots: the bench stack by the hold, the snow bank at the nose). The other banks and markers stay walk-through")] public string[] solidParts = { "MRK_Bench_", "BERM_NoseBank" };
         [Tooltip("The axe never lies nearer a crash fire than this, m")] public float axeFromFireM = 1.5f;
+        [Tooltip("CRAFT-SLICE-1 (the Lead 12-28): the first crafting slice. Off = the play build as before it (the bench ghost by cloth, F on it). Off by default (TRUNK-MERGE-1); the director's switch craft.slice")] public bool craftOn = false;
+        [Tooltip("CRAFT-SLICE-1, warm clothes: metal beside the cloth (the cloth is clothes.cloth). STAND-IN")] public int craftClothesMetal = 2;
+        [Tooltip("CRAFT-SLICE-1 (the Lead 12-28): the bench is built by hand from this much wreck metal. STAND-IN")] public int craftBenchMetal = 6;
+        [Tooltip("CRAFT-SLICE-1 (the Lead 12-28): he builds the bench only within this many metres of its reserved spot. STAND-IN")] public float craftBenchBuildM = 5f;
+        [Tooltip("CRAFT-SLICE-1, ammo: powder and metal in, rounds out (whole magazines of the rifle's size)")] public int craftAmmoPowder = 1, craftAmmoMetal = 1, craftAmmoRounds = 45;
+        [Tooltip("CRAFT-SLICE-1 STAND-IN (not answered): materials lying within this of the bench count as well as the pack, m. 0 = the pack only")] public float craftNearBenchM = 5f;
+        [Tooltip("CRAFT-SLICE-1 STAND-IN (not answered): by hand, without the bench, only the axe and the bench are made. Off = the list opens anywhere from the pack (not built)")] public bool craftHandAxeBenchOnly = true;
+        [Tooltip("CRAFT-SLICE-1: small scrap lying round the wreck (pieces), big scrap (plates), what one plate breaks into (pieces), axe strikes a plate takes")] public int craftMetalSmallN = 16, craftMetalBigN = 4, craftMetalBigGives = 3, craftMetalBigStrikes = 3;
+        [Tooltip("CRAFT-SLICE-1: loose cloth and powder tins lying at the wreck (pieces each); the scrap lies within this of the hull's middle, m; a held F takes all within this, m")] public int craftLooseClothN = 3, craftLoosePowderN = 2; public float craftFieldM = 38f, craftGatherM = 3f;
         [Tooltip("THE search switch. Off: nothing at the crash can be searched (the ammo cases stay)")] public bool searchOn = true;
         [Tooltip("Hold F this long to search, s (the frozen soldier's time) / within this, m / aimed within this, degrees")] public float searchHoldS = 1.5f; public float searchReachM = 2f, searchAimDeg = 30f;
         [Tooltip("A thing to search is never laid nearer a fire, his place in the hull or the pile than this, m / the model's own orange marker within this of one is put away, m")] public float findClearM = 1.5f, findHidesMarkerM = 2f;

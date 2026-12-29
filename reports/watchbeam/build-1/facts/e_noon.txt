@@ -1,0 +1,292 @@
+12:00  EDITOR, development True, 1920x1080, NVIDIA GeForce RTX 3060 Laptop GPU, quality PC, seed 1; up after 10 s; new body yes, gaze yes, beam yes; day start hour 12
+12:03  still 1_start: weather Snowfall, watcher Wandering
+12:12  walked to the rifle: 34 m in 16 s, 0.5 m from it, stuck 0
+12:13  still 2_rifle_lies: weather Snowfall, watcher Wandering
+12:13  F: has the rifle True, the gun is on True, 45 rounds, body's rifle renderers drawn 7
+12:14  still 3_rifle_in_hand: weather Snowfall, watcher Wandering
+12:15  FORCED trigger 0.25 s: 42 rounds left
+12:17  walked to his place in the hull: 8 m in 4 s, 0.1 m from it, stuck 0
+12:18  the hull fire 8.3 kW, 2 pieces
+12:18  still 4_hull_fire: weather Snowfall, watcher Wandering
+12:21  walked to the wood pile: 9 m in 6 s, 1.2 m from it, stuck 0
+12:22  still 5_wood_pile: weather Snowfall, watcher Wandering
+12:25  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+12:27  walked to the hull fire: 7 m in 3 s, 0.1 m from it, stuck 0
+12:29  trip 1: a piece taken True, set down True, the game counts it on a fire False; the hull fire 7.7 kW
+12:42  walked to where he woke, in the open: 43 m in 21 s, 0.8 m from it, stuck 0
+12:42  still 6_footprints: weather Snowfall, watcher Wandering
+12:42  FORCED: the Watcher called to him by the game's own call: True
+12:48  the Watcher has locked on him
+12:50  its light is on him: True, state Locked
+12:50  still beam_on_him: weather Snowfall, watcher Locked
+12:50  the beam's pictures with the wood kept out against as before, time standing still: 1885610 of 2073600 pixels, at most 124 of 255; the same twice (out, out): 0 of 2073600 pixels, at most 0 of 255; (before, before): 0 of 2073600 pixels, at most 0 of 255
+13:03  still 7_end: weather Snowfall, watcher Locked
+13:04  1.8 min played, 1 trips, locked 1 times; machines come 3
+shader names asked for: 24, missing in this build: 0
+  here    GE/DayFogVeil
+  here    GE/NoFogGlow
+  here    GE/ParticleVeil
+  here    GE/Survival/AirGlow
+  here    GE/Survival/BodyFrost
+  here    GE/Survival/CamDither
+  here    GE/Survival/Flame
+  here    GE/Survival/FlameBody
+  here    GE/Survival/Ghost
+  here    GE/Survival/GlareRays
+  here    GE/Survival/LitAir
+  here    GE/Survival/NearHaze
+  here    GE/WatchBeamLight
+  here    GE/WatcherBeam
+  here    GE/WatcherBody
+  here    GE/WatcherGlow
+  here    Hidden/GE/Survival/ColdFrost
+  here    Hidden/GE/Survival/TubeFill
+  here    Hidden/Internal-Colored
+  here    Sprites/Default
+  here    Universal Render Pipeline/Lit
+  here    Universal Render Pipeline/Particles/Simple Lit
+  here    Universal Render Pipeline/Particles/Unlit
+  here    Universal Render Pipeline/Unlit
+errors and exceptions: 0
+materials alive in the build (shader, keywords):
+  GE/DayFogVeil []
+  GE/HUD/Halo []
+  GE/HUD/Sprite []
+  GE/NoFogGlow []
+  GE/ParticleVeil [_SURFACE_TYPE_TRANSPARENT]
+  GE/Survival/CamDither []
+  GE/Survival/ClearSky []
+  GE/Survival/Flame []
+  GE/Survival/FlameBody []
+  GE/Survival/Ghost []
+  GE/Survival/GroundVertexLit []
+  GE/Survival/LitAir []
+  GE/WatchBeamLight []
+  GE/WatchBeamLight [] instanced
+  GE/WatcherBeam []
+  GE/WatcherBody []
+  GE/WatcherGlow []
+  GUI/Text Shader []
+  Hidden/BlitCopy []
+  Hidden/BlitCopyHDRTonemap []
+  Hidden/BlitCopyWithDepth []
+  Hidden/Compositing []
+  Hidden/CoreSRP/CoreCopy []
+  Hidden/GUITextureBlit2Linear []
+  Hidden/Internal-Colored []
+  Hidden/InternalErrorShader [] NOT SUPPORTED
+  Hidden/Internal-GUIRoundedRect []
+  Hidden/Internal-GUIRoundedRectWithColorPerBorder []
+  Hidden/Internal-GUITexture []
+  Hidden/Internal-GUITextureBlit []
+  Hidden/Internal-GUITextureClip []
+  Hidden/Internal-Loading []
+  Hidden/Internal-UIRAtlasBlitCopy []
+  Hidden/Internal-UIRDefault []
+  Hidden/TextCore/Distance Field SSD []
+  Hidden/TextCore/Editor/Distance Field SSD []
+  Hidden/TextCore/Editor/Sprite []
+  Hidden/TextCore/Sprite []
+  Hidden/Universal Render Pipeline/Bloom []
+  Hidden/Universal Render Pipeline/BokehDepthOfField []
+  Hidden/Universal Render Pipeline/CameraMotionBlur []
+  Hidden/Universal Render Pipeline/CameraMotionVectors []
+  Hidden/Universal Render Pipeline/ClusterDeferred []
+  Hidden/Universal Render Pipeline/CopyDepth []
+  Hidden/Universal Render Pipeline/Debug/DebugReplacement []
+  Hidden/Universal Render Pipeline/Edge Adaptive Spatial Upsampling []
+  Hidden/Universal Render Pipeline/FallbackError []
+  Hidden/Universal Render Pipeline/FinalPost []
+  Hidden/Universal Render Pipeline/GaussianDepthOfField []
+  Hidden/Universal Render Pipeline/LensFlareDataDriven []
+  Hidden/Universal Render Pipeline/LensFlareScreenSpace []
+  Hidden/Universal Render Pipeline/LutBuilderHdr []
+  Hidden/Universal Render Pipeline/LutBuilderLdr []
+  Hidden/Universal Render Pipeline/PaniniProjection []
+  Hidden/Universal Render Pipeline/Sampling []
+  Hidden/Universal Render Pipeline/Scaling Setup []
+  Hidden/Universal Render Pipeline/ScreenSpaceAmbientOcclusion [_BLUE_NOISE _SAMPLE_COUNT_MEDIUM _SOURCE_DEPTH_NORMALS]
+  Hidden/Universal Render Pipeline/StencilDeferred []
+  Hidden/Universal Render Pipeline/StencilDitherMaskSeed []
+  Hidden/Universal Render Pipeline/Stop NaN []
+  Hidden/Universal Render Pipeline/SubpixelMorphologicalAntialiasing []
+  Hidden/Universal Render Pipeline/TemporalAA []
+  Hidden/Universal Render Pipeline/UberPost [_BLOOM_LQ _TONEMAP_ACES]
+  Hidden/Universal Render Pipeline/UIBackdropFilterComposite []
+  Hidden/Universal Render Pipeline/XR/XRMirrorView []
+  Hidden/Universal Render Pipeline/XR/XRMotionVector []
+  Hidden/Universal Render Pipeline/XR/XROcclusionMesh []
+  Hidden/Universal/BlitHDROverlay []
+  Hidden/Universal/CoreBlit []
+  Hidden/Universal/CoreBlitColorAndDepth []
+  Hidden/Universal/HDRDebugView []
+  Hidden/VideoComposite []
+  Hidden/VideoDecode []
+  Shader Graphs/Decal [] instanced
+  Skybox/Procedural [_SUNDISK_SIMPLE]
+  Sprites/Default []
+  UI/Default []
+  Universal Render Pipeline/2D/Mesh2D-Lit-Default []
+  Universal Render Pipeline/2D/Sprite-Lit-Default []
+  Universal Render Pipeline/2D/Sprite-Mask []
+  Universal Render Pipeline/2D/Sprite-Unlit-Default []
+  Universal Render Pipeline/Lit []
+  Universal Render Pipeline/Lit [] instanced
+  Universal Render Pipeline/Lit [_EMISSION]
+  Universal Render Pipeline/Lit [_EMISSION] instanced
+  Universal Render Pipeline/Lit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Simple Lit [_FADING_ON _SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Simple Lit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit []
+  Universal Render Pipeline/Particles/Unlit [_ALPHAMODULATE_ON _SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Simple Lit [_GLOSSINESS_FROM_BASE_ALPHA _SPECULAR_COLOR]
+  Universal Render Pipeline/Terrain/Lit [_TERRAIN_INSTANCED_PERPIXEL_NORMAL]
+  Universal Render Pipeline/Unlit []
+  Universal Render Pipeline/Unlit [_SURFACE_TYPE_TRANSPARENT]
+12:00  EDITOR, development True, 1920x1080, NVIDIA GeForce RTX 3060 Laptop GPU, quality PC, seed 1; up after 10 s; new body yes, gaze yes, beam yes; day start hour 12
+12:03  still 1_start: weather Snowfall, watcher Wandering
+12:12  walked to the rifle: 34 m in 16 s, 0.5 m from it, stuck 0
+12:13  still 2_rifle_lies: weather Snowfall, watcher Wandering
+12:13  F: has the rifle True, the gun is on True, 45 rounds, body's rifle renderers drawn 7
+12:14  still 3_rifle_in_hand: weather Snowfall, watcher Wandering
+12:15  FORCED trigger 0.25 s: 42 rounds left
+12:17  walked to his place in the hull: 8 m in 4 s, 0.1 m from it, stuck 0
+12:18  the hull fire 8.3 kW, 2 pieces
+12:18  still 4_hull_fire: weather Snowfall, watcher Wandering
+12:21  walked to the wood pile: 9 m in 6 s, 1.2 m from it, stuck 0
+12:22  still 5_wood_pile: weather Snowfall, watcher Wandering
+12:25  walked to the rifle's place: 7 m in 5 s, 0.7 m from it, stuck 0
+12:27  walked to the hull fire: 6 m in 3 s, 0.2 m from it, stuck 0
+12:29  trip 1: a piece taken True, set down True, the game counts it on a fire False; the hull fire 7.7 kW
+12:41  walked to where he woke, in the open: 43 m in 21 s, 0.8 m from it, stuck 0
+12:42  still 6_footprints: weather Snowfall, watcher Wandering
+12:42  FORCED: the Watcher called to him by the game's own call: True
+12:48  the Watcher has locked on him
+12:50  its light is on him: True, state Locked
+12:50  still beam_on_him: weather Snowfall, watcher Locked
+12:50  the beam's pictures by batch layer mask, time standing still, against all: mask FFFFFFFF: 0 pixels, at most 0; mask FFFFFFFF: 0 pixels, at most 0; mask FFFFFFFE: 1881757 pixels, at most 127; mask 00000001: 0 pixels, at most 0; mask 00000002: 1881757 pixels, at most 127; mask FFFFFFFD: 0 pixels, at most 0; mask 00000000: 1881757 pixels, at most 127;
+13:03  still 7_end: weather Snowfall, watcher Locked
+13:04  1.8 min played, 1 trips, locked 1 times; machines come 3
+shader names asked for: 24, missing in this build: 0
+  here    GE/DayFogVeil
+  here    GE/NoFogGlow
+  here    GE/ParticleVeil
+  here    GE/Survival/AirGlow
+  here    GE/Survival/BodyFrost
+  here    GE/Survival/CamDither
+  here    GE/Survival/Flame
+  here    GE/Survival/FlameBody
+  here    GE/Survival/Ghost
+  here    GE/Survival/GlareRays
+  here    GE/Survival/LitAir
+  here    GE/Survival/NearHaze
+  here    GE/WatchBeamLight
+  here    GE/WatcherBeam
+  here    GE/WatcherBody
+  here    GE/WatcherGlow
+  here    Hidden/GE/Survival/ColdFrost
+  here    Hidden/GE/Survival/TubeFill
+  here    Hidden/Internal-Colored
+  here    Sprites/Default
+  here    Universal Render Pipeline/Lit
+  here    Universal Render Pipeline/Particles/Simple Lit
+  here    Universal Render Pipeline/Particles/Unlit
+  here    Universal Render Pipeline/Unlit
+errors and exceptions: 0
+materials alive in the build (shader, keywords):
+  GE/DayFogVeil []
+  GE/HUD/Halo []
+  GE/HUD/Sprite []
+  GE/NoFogGlow []
+  GE/ParticleVeil [_SURFACE_TYPE_TRANSPARENT]
+  GE/Survival/CamDither []
+  GE/Survival/ClearSky []
+  GE/Survival/Flame []
+  GE/Survival/FlameBody []
+  GE/Survival/Ghost []
+  GE/Survival/GroundVertexLit []
+  GE/Survival/LitAir []
+  GE/WatchBeamLight []
+  GE/WatchBeamLight [] instanced
+  GE/WatcherBeam []
+  GE/WatcherBody []
+  GE/WatcherGlow []
+  GUI/Text Shader []
+  Hidden/BlitCopy []
+  Hidden/BlitCopyHDRTonemap []
+  Hidden/BlitCopyWithDepth []
+  Hidden/Compositing []
+  Hidden/CoreSRP/CoreCopy []
+  Hidden/GUITextureBlit2Linear []
+  Hidden/Internal-Colored []
+  Hidden/InternalErrorShader [] NOT SUPPORTED
+  Hidden/Internal-GUIRoundedRect []
+  Hidden/Internal-GUIRoundedRectWithColorPerBorder []
+  Hidden/Internal-GUITexture []
+  Hidden/Internal-GUITextureBlit []
+  Hidden/Internal-GUITextureClip []
+  Hidden/Internal-Loading []
+  Hidden/Internal-UIRAtlasBlitCopy []
+  Hidden/Internal-UIRDefault []
+  Hidden/TextCore/Distance Field SSD []
+  Hidden/TextCore/Editor/Distance Field SSD []
+  Hidden/TextCore/Editor/Sprite []
+  Hidden/TextCore/Sprite []
+  Hidden/Universal Render Pipeline/Bloom []
+  Hidden/Universal Render Pipeline/BokehDepthOfField []
+  Hidden/Universal Render Pipeline/CameraMotionBlur []
+  Hidden/Universal Render Pipeline/CameraMotionVectors []
+  Hidden/Universal Render Pipeline/ClusterDeferred []
+  Hidden/Universal Render Pipeline/CopyDepth []
+  Hidden/Universal Render Pipeline/Debug/DebugReplacement []
+  Hidden/Universal Render Pipeline/Edge Adaptive Spatial Upsampling []
+  Hidden/Universal Render Pipeline/FallbackError []
+  Hidden/Universal Render Pipeline/FinalPost []
+  Hidden/Universal Render Pipeline/GaussianDepthOfField []
+  Hidden/Universal Render Pipeline/LensFlareDataDriven []
+  Hidden/Universal Render Pipeline/LensFlareScreenSpace []
+  Hidden/Universal Render Pipeline/LutBuilderHdr []
+  Hidden/Universal Render Pipeline/LutBuilderLdr []
+  Hidden/Universal Render Pipeline/PaniniProjection []
+  Hidden/Universal Render Pipeline/Sampling []
+  Hidden/Universal Render Pipeline/Scaling Setup []
+  Hidden/Universal Render Pipeline/ScreenSpaceAmbientOcclusion [_BLUE_NOISE _SAMPLE_COUNT_MEDIUM _SOURCE_DEPTH_NORMALS]
+  Hidden/Universal Render Pipeline/StencilDeferred []
+  Hidden/Universal Render Pipeline/StencilDitherMaskSeed []
+  Hidden/Universal Render Pipeline/Stop NaN []
+  Hidden/Universal Render Pipeline/SubpixelMorphologicalAntialiasing []
+  Hidden/Universal Render Pipeline/TemporalAA []
+  Hidden/Universal Render Pipeline/UberPost [_BLOOM_LQ _TONEMAP_ACES]
+  Hidden/Universal Render Pipeline/UIBackdropFilterComposite []
+  Hidden/Universal Render Pipeline/XR/XRMirrorView []
+  Hidden/Universal Render Pipeline/XR/XRMotionVector []
+  Hidden/Universal Render Pipeline/XR/XROcclusionMesh []
+  Hidden/Universal/BlitHDROverlay []
+  Hidden/Universal/CoreBlit []
+  Hidden/Universal/CoreBlitColorAndDepth []
+  Hidden/Universal/HDRDebugView []
+  Hidden/VideoComposite []
+  Hidden/VideoDecode []
+  Shader Graphs/Decal [] instanced
+  Skybox/Procedural [_SUNDISK_SIMPLE]
+  Sprites/Default []
+  UI/Default []
+  Universal Render Pipeline/2D/Mesh2D-Lit-Default []
+  Universal Render Pipeline/2D/Sprite-Lit-Default []
+  Universal Render Pipeline/2D/Sprite-Mask []
+  Universal Render Pipeline/2D/Sprite-Unlit-Default []
+  Universal Render Pipeline/Lit []
+  Universal Render Pipeline/Lit [] instanced
+  Universal Render Pipeline/Lit [_EMISSION]
+  Universal Render Pipeline/Lit [_EMISSION] instanced
+  Universal Render Pipeline/Lit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Simple Lit [_FADING_ON _SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Simple Lit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit []
+  Universal Render Pipeline/Particles/Unlit [_ALPHAMODULATE_ON _SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Particles/Unlit [_SURFACE_TYPE_TRANSPARENT]
+  Universal Render Pipeline/Simple Lit [_GLOSSINESS_FROM_BASE_ALPHA _SPECULAR_COLOR]
+  Universal Render Pipeline/Terrain/Lit [_TERRAIN_INSTANCED_PERPIXEL_NORMAL]
+  Universal Render Pipeline/Unlit []
+  Universal Render Pipeline/Unlit [_SURFACE_TYPE_TRANSPARENT]

@@ -1,0 +1,26 @@
+using System; using System.Linq; using GE.Survival.Fire; using UnityEngine;
+static class P {
+  static WoodFire Fire(float gap, float skew, bool sticks, float mul) {
+    var w = new WoodFire(new WoodFireSettings { fuelLastsMul = mul, windEatPerMs = 0.25f });
+    float h = 0.1f, x = 0.1f + gap * 0.5f; // two 20 cm logs, 1 m, side by side on the ground; skew: one end further apart, m
+    w.Pieces.Add(w.MakeOf("round", 20f, 1f, 0.12f, new Vector3(-x, h, -0.5f), new Vector3(-x - skew, h, 0.5f)));
+    w.Pieces.Add(w.MakeOf("round", 20f, 1f, 0.12f, new Vector3(x, h, -0.5f), new Vector3(x + skew, h, 0.5f)));
+    if (sticks) for (int i = 0; i < 6; i++) { float z = -0.35f + 0.14f * i; w.Pieces.Add(w.MakeOf("stick", 2.5f, 0.7f, 0.12f, new Vector3(-0.35f, 0.02f, z), new Vector3(0.35f, 0.02f, z))); }
+    foreach (var p in w.Pieces) for (int i = 0; i < p.S.Length; i++) { p.S[i].S = SegState.Burning; p.S[i].Heat = 1f; p.S[i].Water = 0f; p.S[i].Charred = true; }
+    return w;
+  }
+  public static (float all, float sticks, float qmin) Out(WoodFire w, float wind, float dt, float max = 12000f) {
+    float now = 0f, last = 0f, st = 0f, q = 0f; while (now < max && now - last < 20f) { w.Step(dt, new Vector2(1f, 0f), wind, 0f); now += dt; bool a = false; foreach (var p in w.Pieces) if (p.AnyBurning) { a = true; if (p.Kind == "stick") st = now; } if (a) last = now; if (q == 0f && now > 30f) q = w.Pieces[0].S.Min(s => s.QOther); }
+    return (last, st, q);
+  }
+  static void Main() {
+    // near end's gap (down) by far end's gap (across), minutes; logs + 6 sticks all alight, then one state later: the sticks gone
+    foreach (float wind in new[] { 0.1f, 5f }) foreach (bool st in new[] { true, false }) {
+      var far = new[] { 0f, .1f, .2f, .3f, .4f, .5f, .6f, .8f }; Console.WriteLine($"wind {wind}, {(st ? "with sticks" : "logs alone")}; far end's gap cm: " + string.Join(" ", far.Select(f => $"{f * 100,6:0}")));
+      foreach (float n in new[] { 0f, .03f, .06f, .1f, .13f, .16f, .2f, .25f, .3f }) Console.WriteLine($"  near {n * 100,3:0} cm: " + string.Join(" ", far.Select(f => f < n ? "     -" : $"{Out(Fire(n, (f - n) / 2f, st, 3f), wind, 1f).all / 60f,6:0.0}"))); }
+    // how sharp: a grid of near/far gaps, share of cells where 2 cm at both ends changes the count over 1.5 times
+    int cells = 0, sharp = 0; float worst = 0f; string at = "";
+    for (float n = 0f; n <= .3f; n += .03f) for (float f = n; f <= .6f; f += .06f) { float a = Out(Fire(n, (f - n) / 2f, true, 3f), .1f, 1f).all, c = Out(Fire(n + .02f, (f - n) / 2f, true, 3f), .1f, 1f).all; cells++; float r = Mathf.Max(a, c) / Mathf.Max(1f, Mathf.Min(a, c)); if (r > 1.5f) sharp++; if (r > worst) { worst = r; at = $"near {n * 100:0} far {f * 100:0} cm: {a / 60f:0.0} -> {c / 60f:0.0} min"; } }
+    Console.WriteLine($"calm, with sticks: 2 cm further apart changes the count over 1.5 times in {sharp} of {cells} places; the worst x{worst:0.0} at {at}");
+  }
+}

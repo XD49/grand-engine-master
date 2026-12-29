@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity
+    guid: 1495c562422c66244bf60761aa15deb4
+  - enabled: 0
     path: Assets/_Survival/Scenes/Survival_Fire2.unity
     guid: 1710d390ed1b1074f8706f8e2aa0e92e
   m_configObjects:

@@ -1,0 +1,22 @@
+total="228" passed="226" failed="2"
+MODE 0 SEED 1 rises over 2 cm: tips 25 (most 0.055 m), pops 0 (most 0.000 m ); first classing's pops 23 (most 0.028 m), second's (both ends up) 1 (most 0.028 m)
+MODE 0 SEED 2 rises over 2 cm: tips 4 (most 0.091 m), pops 0 (most 0.000 m ); first classing's pops 0 (most 0.000 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 3 rises over 2 cm: tips 4 (most 0.044 m), pops 0 (most 0.000 m ); first classing's pops 1 (most 0.021 m), second's (both ends up) 0 (most 0.000 m)
+MODE 0 SEED 4 rises over 2 cm: tips 3 (most 0.120 m), pops 1 (most 0.051 m branch 24 at 2.7 min); first classing's pops 1 (most 0.051 m), second's (both ends up) 1 (most 0.051 m); popped: branch 24 at 2.7 min: up 0.051 m, ends +0.071 / +0.030 m
+MODE 0 SEED 5 rises over 2 cm: tips 52 (most 0.049 m), pops 0 (most 0.000 m ); first classing's pops 0 (most 0.000 m), second's (both ends up) 0 (most 0.000 m)
+WOODROLL fire yaw 0: the logs went 6 and 5 cm (whole way 7, 15), fell 0.7, 0.6; the gap 5.0 -> 0.0 cm; woken 32 times; moves (s, cm of each log): 173s 0/2 174s 2/4
+WOODROLL fire yaw 11.25: the logs went 1 and 2 cm (whole way 4, 3), fell 0.8, 0.6; the gap 5.0 -> 4.6 cm; woken 45 times; moves (s, cm of each log):
+WOODROLL fire yaw 22.5: the logs went 5 and 7 cm (whole way 9, 13), fell 1.9, 1.0; the gap 0.8 -> 1.5 cm; woken 41 times; moves (s, cm of each log): 85s 3/1 167s 1/2 168s 1/3
+WOODROLL fire yaw 33.75: the logs went 9 and 9 cm (whole way 11, 11), fell 2.5, 2.5; the gap 5.0 -> 0.0 cm; woken 33 times; moves (s, cm of each log): 171s 6/4
+WOODROLL moves yaw 0:  slope 10 deg 1 cm; slope 20 deg 168 cm; slope 30 deg 283 cm; slope 45 deg 544 cm; pushed at 2 m/s 25 cm; dropped from 1.2 m aslant: rests 9 cm up, 11 cm away; one of the two logs under it gone: it fell 8 cm
+WOODROLL moves yaw 11.25:  slope 10 deg 0 cm; slope 20 deg 167 cm; slope 30 deg 282 cm; slope 45 deg 556 cm; pushed at 2 m/s 25 cm; dropped from 1.2 m aslant: rests 9 cm up, 10 cm away; one of the two logs under it gone: it fell 8 cm
+WOODROLL moves yaw 22.5:  slope 10 deg 0 cm; slope 20 deg 160 cm; slope 30 deg 278 cm; slope 45 deg 490 cm; pushed at 2 m/s 24 cm; dropped from 1.2 m aslant: rests 9 cm up, 11 cm away; one of the two logs under it gone: it fell 10 cm
+WOODROLL moves yaw 33.75:  slope 10 deg 13 cm; slope 20 deg 168 cm; slope 30 deg 273 cm; slope 45 deg 531 cm; pushed at 2 m/s 25 cm; dropped from 1.2 m aslant: rests 9 cm up, 10 cm away; one of the two logs under it gone: it fell 8 cm
+WOODROLL still yaw 0: lay 0.0 deg off a flat; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm;
+WOODROLL still yaw 11.25: lay 0.0 deg off a flat; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm;
+WOODROLL still yaw 16.875: lay 0.0 deg off a flat; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm;
+WOODROLL still yaw 22.5: lay 22.5 deg off a flat; 22.5>22.5 deg 0.0 cm; 22.5>22.5 deg 0.0 cm; 22.5>22.4 deg 0.0 cm; 22.4>21.8 deg 0.1 cm; 21.8>0.0 deg 3.8 cm; 0.0>0.0 deg 3.8 cm; 0.0>0.0 deg 3.8 cm; 0.0>0.0 deg 3.8 cm; 0.0>0.0 deg 3.8 cm; 0.0>0.0 deg 3.8 cm;
+WOODROLL still yaw 28.125: lay 0.0 deg off a flat; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm;
+WOODROLL still yaw 33.75: lay 0.0 deg off a flat; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm;
+WOODROLL still yaw 45: lay 0.0 deg off a flat; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm;
+WOODROLL still yaw 5.625: lay 0.0 deg off a flat; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm; 0.0>0.0 deg 0.0 cm;
