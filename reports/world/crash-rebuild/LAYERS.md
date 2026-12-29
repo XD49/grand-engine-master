@@ -399,6 +399,7 @@ Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cw
 - It gives the forest its two answers inside the stamp maker: burnt (91 m round his wake place and every fire, and 5 m past the lane) and kept free (the lane, the pieces, the fires, the pile, his ways).
 - The felled trees are the forest's own trees that stood there. They lie the way the hull slid, turned outward, with broken stumps. Charred, solid, no wood in them, no axe.
 - Off the forest switch there is no lane.
+- Felled trunks on the 12 km land, seeds 1 to 12: 22, 54, 39, 33, 46, 35, 23, 47, 43, 71, 60, 51. The limit to act on is under 10 (Lead 29 Dec).
 - Agreed with Coder 4: the answers are read once (a kept land's old workers may still ask), and the forest's bald spot round the start goes when the crash gives its shape. In his branch at 6c208a16c.
 - One Play gate and stills: `CwProbe.RunAndQuit -cwLane -cwSeed N [-cw12k] [-cwNoForest]`. The far cut: `-cwFarCut`.
 
@@ -410,8 +411,9 @@ Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cw
 ### The far cut (seed 9, Tail, a clear day, 29 Dec)
 - The torn earth does pop in. At 200 and 160 m from it none is drawn, at 130 and 120 m all of it is.
 - From the low ground the haze hides the change: the eye cannot find the earth at 130 m either. It takes a long lens and stretched contrast.
-- From a slope above the haze the air is clear, and there he would most likely see it come. Not caught in a still.
-- Proposed, not built: a dark patch on the far ground under each hull's cut.
+- From a slope above the haze the air is clear and he sees it come: at 200 and 160 m the hull stands on plain snow, at 130 m its torn earth and its snow bank are there (`s9_far_*_slope`, made with `-cwFarHigh`). It is small in the picture, about 30 of 1280 pixels wide.
+- In the same stills the far ground meets the near ground in a straight-edged step of tint.
+- Proposed, not built, waits for the Lead: a dark patch on the far ground under each hull's cut.
 - The stills: `s9_far_*`; the `_longlens` ones are a test view from 25 m over him, not his. The snowfall was held off for them.
 
 ### Weak points
