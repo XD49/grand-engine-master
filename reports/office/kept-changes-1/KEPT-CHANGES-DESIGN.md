@@ -1,0 +1,115 @@
+# Kept changes: ids, one store, moving on in time (design, no code)
+
+Office side session, 29 Dec 2026. Read on `survival/trunk-next` at d28d7e226, static only: nothing was run. Paths are under `GrandEngine/Assets/_Survival/`. For the home Lead and the director to rule on.
+
+**The design in five lines**
+1. Two kinds of id in one 64-bit number: **grown** (worked out from the seed and the place a thing was born) and **made** (a counter per maker, never given out twice).
+2. A thing gets a row in the store only when it differs from what the seed grows. An untouched world stores nothing.
+3. Every row carries the game time its numbers were true ("as of"). Far away nothing ticks; a row is moved on in one jump when someone comes back or asks. That is today's fire rule, made general.
+4. Areas (snow, ground edits, prints) stay in the ground pages. They are not things and get no id.
+5. The four users move one at a time behind OFF switches, writing the old and the new form side by side until each step is ruled done.
+
+## 1. What gets an id
+
+| Gets an id | Kind of id | Note |
+|---|---|---|
+| A thing lying in the world: wood piece, item, tool, ammo case | grown if the seed laid it, made otherwise | a stack of equal things is ONE row with a count |
+| A standing tree, a rock that can be worked | grown | row only once chopped, felled or burnt |
+| A built structure (a slab of the grid, a post wall) | made | its cells are addressed inside it: structure id + cell (`Loop/Grid/GridBuild.cs:67`, `Camp/PostWall.cs:51`); a cell has no id of its own |
+| A body (frozen dead, killed enemy), a loot box, a sleeper | grown; made for a body from a kill | sleepers, boxes and frozen dead are "pinned", see 2 |
+| An enemy GROUP (a patrol, a raid, a sleeper's swarm) | made | one row: type, count, route, place |
+| A player | made | needed for co-op and for "who holds it" |
+
+**Must not get an id:** the snow, ground and water grids and the prints (areas, keyed by page and cell); a fire (it is the state of its wood: today's fire numbers are worked out again from the pieces after a load, `FireScene/WoodFireFreeze.cs:169`); single swarm bodies in a group; one stick inside a stack or a pack slot; flakes, sparks, sounds, lights; anything the seed grows that nobody has touched.
+
+## 2. How an id is made
+
+**Grown id** = hash of (layer name, thing-table id, birth place rounded to 0.25 m), top bit 0. It comes from where the thing IS, not from the placing rule's inner numbers. Today's item key uses the rule's candidate number K (`Items/ItemsKeep.cs:26`, `Items/ItemPlacer.cs:256`), so any change to the rule's order re-numbers things and old picks hit the wrong item.
+
+**Made id** = top bit 1, then 15 bits maker, 48 bits counter. Maker 0 is the world, 1 and up are the players of this save. Each maker's counter is in the save and only goes up. No clock in the id.
+
+| Case | What happens |
+|---|---|
+| Same seed, same game | same grown ids, nothing stored until touched |
+| Game update moves where things grow | Every row also holds kind and place, so it stands on its own. A row whose grown thing is gone: a "taken" row is dropped; a "changed" row (stump, searched box) is made from the row at its old place, and nothing new grows within its own size. **Pinned layers** (sleepers, loot boxes, frozen dead: few and important) write their whole list into the save at the first save, so an update never moves them in an old save. |
+| The player makes a thing | made id from that player's counter |
+| A pile splits | the part left keeps the id, the part taken gets a new made id |
+| Piles join | the one joined into keeps its id, the other row ends |
+| A thing becomes other things (tree to trunk, log to halves) | the old id ends (a grown one keeps a "gone" row for ever), the new things get made ids |
+| A thing moves | the id never changes; the row's place does; the store's index by page (32 m) follows. In a pack or sledge the place is "holder id + slot" |
+| Two things in the same moment | the counter orders them; two makers cannot clash |
+| Several players | each makes ids on its own counter with no question to the host. The host holds the store and settles two changes to one id (first wins). Not built now; only the maker bits are reserved. |
+
+Today's wood counter starts again from the highest number still seen at a load (`Fire/WoodFire.cs:234-236`, `FireScene/WoodFireFreeze.cs:165`), so the number of a piece that burnt away can be given out again. I read this; I did not run it.
+
+## 3. The one store
+
+One row per id: id (8 bytes), kind (4), place or holder (16), turn (4), state bits (gone, felled, searched, asleep, dead: 2), count (4), as-of game time (8), then one block per part the thing has (Fuel, Container, Placeable, Enemy: the parts of `data-model-v1.md`). About 46 bytes plus parts.
+
+| After 50 hours (my estimates, not measured) | Rows | Size |
+|---|---|---|
+| Things taken (about 20 an hour) | 1,000 | 20 KB |
+| Wood lying about, at most (a 4-part log is about 370 bytes today: 11 numbers + 19 a part, `WoodFireFreeze.cs:137-143`) | 3,000 | 1.2 MB |
+| Felled trees, structures and their cells, bodies, pinned places, groups | 3,500 | 0.3 MB |
+| **The store, before zip** | | **about 1.5 MB** |
+| NOT in the store: ground pages. A kept page is 64 x 64 points x 2 numbers = 32 KB (`Core/GroundData.cs:387`, `Terrain/TerrainOne.cs:151`), and footprints alone mark a page as kept (`Core/SnowPrints.cs:114`). | 3,000 walked pages | about 100 MB |
+
+So the things are small; the snow pages are the size problem, and that is a separate job (store a page as its difference from the seed, or drop the snow of old untouched pages).
+
+## 4. "Move on by this much time"
+
+Rule for every user: `state now = MoveOn(state as of T, now - T)`, run once, when a player comes within reach or another rule asks. Nothing far away is stepped. A question like "is that fire still lit?" is answered without writing.
+
+| User | Today | Move on by dt |
+|---|---|---|
+| Fires | frozen with their page, death time set, caught up at the return in 2-second steps (`FireScene/WoodFireAway.cs:27`, `:130`, `:148`) | **Unchanged.** The store hands the fire rule the same two times it gets today and calls it ONCE per return. It must never cut dt in parts: the rule scales heat against the pile at the freeze (`WoodFireAway.cs:16-17`), so two half jumps would not equal one. |
+| Snow (area) | each page keeps its snowfall clocks (`Snow/SnowField.cs:84-97`) | as today; stays in the page |
+| Prints (area) | kept as pressed, no time (`Core/SnowPrints.cs:109-133`) | filled by the snow fallen since the page's time. Question 3. |
+| Picked items | stay taken (`Items/ItemsKeep.cs:7`) | nothing. Dead wood under standing trees refills as today (`FireScene/Night/Deadfall.cs:9-11`). Question 2. |
+| Felled trees | not kept | stump: nothing. Trunk: cold wood, only its snow cover grows with the snowfall |
+| Walls | not kept | nothing. No decay. Question 4. |
+| Bodies | not kept | nothing until its time is up, then gone. Question 5. |
+| Sleepers | not kept | asleep: nothing. Woken or dead: stays so. |
+| Enemies | far and unseen ones are taken out of the world (`CrashWatch/CrashWatchOwnJob.cs:208-209`) | the group's place = where its route puts it after dt; its count stays; no fighting while far. Question 6. |
+
+## 5. Moving today's stores over
+
+Today: four users pack their own numbers into `Page.Extra` under their own names (`"items"`, `"wood"`, `"snow.clock"`, `"prints.*"`), and a name nobody reads is kept and written back (`Core/GroundData.cs:379-382`). Four save formats: `SOW1` window save, the live one (`One/OneSave.cs:79`); `SON1` whole-grid debug save (`One/OneSave.cs:14`); `GESW` v2 of the old world (`World/WorldSave.cs:14-15`); the dig scene's JSON v3 (`Dig2/Dig3Stake.cs:22-24`).
+
+| Step | What moves | Old saves | Undo |
+|---|---|---|---|
+| 0 | Nothing. Ids, the store, and a new save section "things" inside the `SOW1` file, written only when the switch is on. | load as today | switch OFF: file is byte-equal to today's |
+| 1 | Picked items become "gone" rows | `Extra["items"]` is read into rows at load | the save keeps writing `Extra["items"]` too; OFF reads that |
+| 2 | Wood and fires become rows, numbers unchanged | `Extra["wood"]` read into rows, with its frozen-at time | same double writing; the fire gate must give the same numbers to the last digit |
+| 3 | Snow clocks and prints stay in the pages; they only get the common as-of time and the move-on call | unchanged | switch |
+| 4 | New users (felled trees, walls, bodies, loot, sleepers, groups) are built on the store from the start | nothing to move | each its own switch |
+| 5 | `SON1`, `GESW`, dig JSON: test-scene saves. My pick: leave them as they are, readers kept, never moved. | load as today | nothing changes |
+
+The double writing ends only when home rules a step done. Until then a save made with the switch on still loads with it off, and the other way round.
+
+## 6. The first piece: KEPT-1
+
+- **What:** the id maker (grown and made), the store with its page index, split, join, move and "gone", the "things" save section, and picked items as the first user **in shadow**: the store is filled beside today's list and compared with it at every save, but the game still reads today's list.
+- **Size:** 14 to 18 hours of a coder, tests included.
+- **Proof:** (1) tests: a million made ids from four makers, no clash; grown ids equal on two runs of one seed, and equal when the placing rule's order is shuffled; split, join and move keep the rules of 2; save, load, save gives the same bytes. (2) Switch OFF: a save is byte-equal to one from d28d7e226. (3) Switch ON, seeds 1 to 8: pick things, let pages leave and come back, save and load: 0 differences between the store and today's list. (4) A `SOW1` file written by today's build loads with the switch on.
+- **Switch:** `keptStore`, OFF. With it off no id is made and no byte is written.
+
+## 7. Riskiest points, and what I am unsure of
+
+1. **A changed land refuses every save, and ids do not fix that.** A window save loads only when the seed and the whole land shape are equal (`Terrain/TerrainOne.cs:101`, `:284`); turning `land12k` on is such a change. Question 1.
+2. **The fire's exact hours.** Safe only if the store calls the fire rule once per return with today's two times. Also the death search stops at 4 game hours (`WoodFireAway.cs:28`) and the frozen-at time is kept as two small numbers (`WoodFireFreeze.cs:134`); both must go over untouched.
+3. **Co-op authority.** The id scheme is ready for several players; who may change a row, and one world clock for all, are not designed here.
+
+Unsure: the sizes in 3 are estimates. The Coder's counts (47 save files, 13 away files) I did not recount. I skimmed the grid building code only as far as its cells. I did not read how the Loop scenes keep their own state.
+
+**Questions for the director** (each changes what the player feels)
+
+| # | Question | My pick |
+|---|---|---|
+| 1 | After an update that changes the land, what happens to an old save? Keep the old land for that save, refuse the save, or put the changes on the new land where they may float or be buried? | Refuse, as today, until release; after release keep the old land for old saves. |
+| 2 | Does anything you took ever come back? | No. Only dead wood under standing trees, as today. |
+| 3 | Do your old footprints fill with new snow while you are away? | Yes. |
+| 4 | Can your base be harmed while you are far away? | No, not for now. Harm only where a player is near. |
+| 5 | How long does a killed enemy's body stay? | Three game days; the frozen dead stay for ever. |
+| 6 | Enemies you walked away from vanish today. Should the group be remembered and be there, the same size, when you return? | Yes. |
+| 7 | After an update that lays small finds differently, may new finds appear in a place you already emptied? | Yes for small finds; never for sleepers, boxes and bodies. |
