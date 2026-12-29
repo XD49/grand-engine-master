@@ -190,6 +190,7 @@ namespace GE.Survival.CrashWatch
         public float findsNearM = 40f; public string[] findsExtraHolds = { "tin", "cloth", "bar", "flare", "cloth, tin", "magazine", "matches x2", "cloth", "bar", "tin" };
         [Tooltip("The swarm's fire role (dragging burning wood off a fire). Off for the first patrol; it cannot yet spare the hull fire and his pile")] public bool patrolFireRole = false;
         [Tooltip("SHEET-LOAD-1: rifle magazines in the full ammo box beside each sleeper (was the const BoxFullMags)")] public int sleeperBoxMags = 10;
+        [Tooltip("The rifle's drop beam stops widening past this far from his camera, m (0 = no cap, it widens without end)")] public float dropBeamGrowCapM = 0f;
         [Tooltip("He wakes with one magazine in the rifle and this many spare")] [Range(0, 6)] public int startSpareMags = 1;
         [Tooltip("A tap of F (or standing at a sleeper's box) tops the pack up to this many magazines and stops; holding F takes more")] [Range(1, 15)] public int spareMagsMax = 6;
         [Tooltip("How many magazines lie in one place of the pack")] [Range(1, 20)] public int magStack = 6;
