@@ -29,19 +29,24 @@ namespace GE.Survival.Swarm.EditorTools
             var cw = Named("CrashWatchPatrol"); if (!cw) { Check(false, "the patrol's script is found"); yield break; }
             var t = cw.GetType(); one.Move.Place(On((Vector3)t.GetProperty("RifleAt").GetValue(cw)), one.Valley.Player.transform.eulerAngles.y); yield return Wait(1f); t.GetMethod("TakeRifle").Invoke(cw, null); yield return Wait(3f);
             var gun = t.GetProperty("Gun").GetValue(cw) as LoopGun; Check(gun && (bool)t.GetProperty("HasRifle").GetValue(cw), "he took the rifle"); if (!gun) yield break;
+            // out of the wreck: ground where nothing stands between him and what comes, 11 m round (the first run stood at the hull's mouth: 6352 rounds, not one hit)
+            var home = one.Valley.Player.transform.position; bool Round(Vector3 p) { if (!rig.Host.Ground.Contains(p.x, p.z) || !rig.InWindow(p) || !rig.Reachable(p)) return false; for (int a = 0; a < 16; a++) { var far = On(p + Dir(a * 22.5f) * 11f); if (Physics.Linecast(p + Vector3.up * 1.7f, far + Vector3.up * 0.6f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(far.y - p.y) > 2f || Physics.CheckCapsule(p + Vector3.up * 0.7f, p + Vector3.up * 1.6f, 0.5f, ~0, QueryTriggerInteraction.Ignore)) return false; } return true; }
+            bool stood = false; for (int q = 2; q < 14 && !stood; q++) for (int a = 0; a < 16 && !stood; a++) { var p = On(home + Dir(a * 22.5f) * q * 5f); if (Round(p)) { one.Move.Place(p, 0f); stood = true; } } Check(stood, "FORCED: he is put on open ground"); if (!stood) yield break; yield return Wait(2f); var struck = new Dictionary<string, int>();
             Clean(); int kills0 = rig.Kills, laid0 = GroundDrops.I.Laid, scraps0 = life.ScrapsDropped, shots0 = gun.Shots, hits0 = gun.Hits, made = 0, waves = 0; float nearest = 1e9f; var spots = new List<Vector3>(); void Saw(int k, Vector3 at) => spots.Add(at); rig.Died += Saw;
             var seen = new HashSet<GroundDrops.Lying>(); var left = new List<(string item, int n)>(); void Note() { foreach (var d in GroundDrops.I.All) if (seen.Add(d)) left.Add((d.Item, d.Count)); }
             for (; waves < 6 && rig.Kills - kills0 < 36; waves++)
             {
                 made += (int)t.GetMethod("SpawnPatrol").Invoke(cw, new object[] { 12, 0 }); float t0 = Time.time;
-                while (rig.Alive > 0 && Time.time - t0 < 150f)
+                while (rig.Alive > 0 && Time.time - t0 < 120f)
                 {
                     var me = one.Valley.Player.transform.position; int best = -1; float bd = 30f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { float d = (rig.Pos[k] - me).magnitude; nearest = Mathf.Min(nearest, d); if (d < bd) { bd = d; best = k; } }
                     if (best < 0) { yield return Wait(0.25f); continue; }
-                    yield return Look(rig.Pos[best] + Vector3.up * 0.5f); if (gun.InMag <= 0) gun.GateFill(); LoopGun.GateTrigger = true; for (int f = 0; f < 5; f++) { yield return Wait(0f); yield return null; Note(); }
+                    yield return Look(rig.Pos[best] + Vector3.up * 0.5f); { var c = one.Valley.Camera.Cam.transform; string what = "nothing"; float hd = 1e9f; foreach (var h in Physics.RaycastAll(c.position, c.forward, 60f, ~0, QueryTriggerInteraction.Ignore)) if (h.distance < hd && !h.collider.transform.IsChildOf(one.Valley.Player.transform)) { hd = h.distance; what = h.collider.name; } what += rig.HasCollider(best) ? "" : " (the machine has no collider)"; struck.TryGetValue(what, out int sn); struck[what] = sn + 1; }
+                    if (gun.InMag <= 0) gun.GateFill(); LoopGun.GateTrigger = true; for (int f = 0; f < 5; f++) { yield return Wait(0f); yield return null; Note(); }
                 }
                 for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) rig.Remove(k);
             }
+            Say("  his aim fell on: " + string.Join(", ", struck.OrderByDescending(x => x.Value).Take(6).Select(x => $"{x.Key} {x.Value} times")));
             rig.Died -= Saw; int kills = rig.Kills - kills0, laid = GroundDrops.I.Laid - laid0; var rows = File.ReadAllLines(Path.Combine(Application.streamingAssetsPath, "Tables/drops.csv")).Select(x => x.Split(',')).Where(x => x.Length >= 6 && x[1].StartsWith("small_")).ToDictionary(x => x[2], x => (int.Parse(x[4]), int.Parse(x[5]))); int wrong = left.Count(x => !rows.TryGetValue(x.item, out var m) || x.n < m.Item1 || x.n > m.Item2);
             Check(wrong == 0 && left.Count > 0, $"IN PLAY: {left.Count} drops from {kills} kills, {wrong} against the table's things and amounts; by its chances about {kills * (1f / 5f + 1f / 15f + 1f / 20f):0.0} are due: {string.Join(", ", left.GroupBy(x => x.item).Select(g => $"{g.Key} {g.Count()} times ({string.Join("+", g.Select(x => x.n))})"))}");
             float off = 0f; foreach (var d in GroundDrops.I.All) off = Mathf.Max(off, spots.Count == 0 ? 99f : spots.Min(s => Vector2.Distance(new Vector2(s.x, s.z), new Vector2(d.Root.position.x, d.Root.position.z))));

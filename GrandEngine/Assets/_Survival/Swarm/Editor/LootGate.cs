@@ -51,6 +51,7 @@ namespace GE.Survival.Swarm.EditorTools
             body = Object.FindAnyObjectByType<ColdBody>(); yield return Wait(5f); var me = one.Valley.Player.transform; var gr = rig.Host.Ground;
             Vector3 Spot(float right, float ahead) { var p = me.position + me.right * right + me.forward * ahead; p.y = gr.SurfaceHeight(p.x, p.z); return p; }
             if (stills) { yield return Stills(); yield break; }
+            if (Arg("-lootPlay")) { GroundDrops.On = true; GroundDrops.Lay("wire", 1, Spot(0f, 8f), rig.Host, Vector3.zero); yield return Cost(); yield return PatrolShot(); yield break; } // these two alone
             var far = Spot(0f, 8f); const int N = 300;
 
             // OFF = today
