@@ -9,6 +9,14 @@ namespace GE.Survival.FireScene.Tests
     // SOOT-1: what a fire tells the soot layer, and that listening changes nothing in the fire
     public class FireSootTests
     {
+        // Unity keeps one object for the whole class: each test starts with no marks of the one before
+        [SetUp]
+        public void Clean()
+        {
+            marks.Clear();
+            AshOut.Hook = null;
+        }
+
         [TearDown] public void Off() => AshOut.Hook = null;
 
         readonly List<(Vector2 at, float r, float a)> marks = new List<(Vector2, float, float)>();
