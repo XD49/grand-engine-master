@@ -39,12 +39,22 @@ namespace GE.Survival.Items
             m.SetColor("_BaseColor", new Color(g, g, g)); m.SetFloat("_Smoothness", 0.08f); mats[k] = m; return m;
         }
 
+        // LOOT-1: a row with a colour of its own (a stand-in) is drawn in it, every other row in its grey as before
+        static readonly Dictionary<Color32, Material> tints = new Dictionary<Color32, Material>();
+        static Material Look(ItemRule row)
+        {
+            if (row.tint.a <= 0f) return Grey(row.grey);
+            Color32 k = row.tint; if (tints.TryGetValue(k, out var m) && m) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = $"Item colour {row.id}", enableInstancing = true };
+            m.SetColor("_BaseColor", new Color(row.tint.r, row.tint.g, row.tint.b)); m.SetFloat("_Smoothness", 0.08f); tints[k] = m; return m;
+        }
+
         // the meshes and every row's material, made once when a land is bound (not while walking: the first material of a kind
         // costs a few ms)
         public static void Warm(ItemTable t)
         {
             Prim(ref sphere, PrimitiveType.Sphere); Prim(ref cylinder, PrimitiveType.Cylinder); Prim(ref cube, PrimitiveType.Cube);
-            foreach (var r in t.rows) { Grey(r.grey); if (r.shape == GreyShape.Mound) Grey(r.grey * 0.6f); }
+            foreach (var r in t.rows) { Look(r); if (r.shape == GreyShape.Mound) Grey(r.grey * 0.6f); }
             // the first Rigidbody + collider made costs ~6 ms (the physics' first use): pay it here, on the land's own (re)make frame,
             // one of each thing, far below the land
             for (int i = 0; i < t.rows.Count; i++)
@@ -100,7 +110,7 @@ namespace GE.Survival.Items
             float rk = SizeOf(row); if (rk != 1f) tr.localScale = Vector3.one * rk; // SIZE-C
             if (DropLook.On && rk == 1f) tr.localScale = DropLook.Of(row); // SMALL-DROPS-LOOK-1
             var th = go.AddComponent<ItemThing>(); th.Key = it.Key; th.Id = row.id; th.Row = it.Row; th.Cx = it.Cx; th.Cz = it.Cz; th.K = it.K; th.Member = it.Member; th.At = new Vector2(it.At.x, it.At.z);
-            var s = row.size; var mat = Grey(row.grey); float f = Frac(it.Yaw * 7.31f); // a second number from the yaw (no new draws: keys stay)
+            var s = row.size; var mat = Look(row); float f = Frac(it.Yaw * 7.31f); // a second number from the yaw (no new draws: keys stay)
             bool small = s.y < 0.2f && s.x < 0.6f;
             switch (row.shape)
             {
