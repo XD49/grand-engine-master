@@ -33,6 +33,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             // the game camera's own picture, as it stands (batch draws no screen: the game's HUD and its top line are not on it; the bench list is, on its canvas)
             IEnumerator Still(string name)
             {
+                // TRUNK-MERGE-1 (the Lead 12-29): a -nographics gate has no picture to take (Camera.Render crashes): the still is skipped, said plainly, and
+                // proves nothing; the waits stay as they were so every check runs at the same moments. No check reads a still
+                if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) { yield return Wait(0.2f); Say($"  STILL SKIPPED, no graphics: {name} (the top line says '{W.LastSay}')"); yield return Wait(0.2f); yield break; }
                 yield return Wait(0.2f); var cam = Cam(); const int Wd = 1280, Ht = 720; var lc = cs.ListCanvas; bool list = cs.ListOpen && lc;
                 var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt;
                 if (list) { lc.renderMode = RenderMode.ScreenSpaceCamera; lc.worldCamera = cam; lc.planeDistance = 0.4f; Canvas.ForceUpdateCanvases(); }
