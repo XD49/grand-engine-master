@@ -1,0 +1,9 @@
+=== seed 1, snow.soot at its default ===
+PASS snow.soot is off
+PASS flat deep snow found 72 m from him
+  saved (debug, world): 721 KB, 14 pages
+PASS the call answers false and keeps nothing
+PASS the shader is told nothing, no picture is made
+PASS the save holds no soot
+PASS no error in the log (0)
+SOOT GATE PASS
