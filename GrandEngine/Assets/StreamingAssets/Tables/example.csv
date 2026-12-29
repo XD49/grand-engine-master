@@ -1,0 +1,4 @@
+id,name,kg,stack,tags
+cobble,Cobble,2,50,stone;tool
+spruce_stick,"Stick, spruce",0.4,20,wood
+flake,Flake,0.1,30,
