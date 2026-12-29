@@ -143,7 +143,7 @@ namespace GE.Survival.Camp
         void SteamTick()
         {
             if (!steam) return;
-            if (HasLamp) { if (steam.isEmitting) steam.Stop(true, ParticleSystemStopBehavior.StopEmitting); if (slitLight) slitLight.enabled = false; return; }
+            if (BoxOpen) { if (steam.isEmitting) steam.Stop(true, ParticleSystemStopBehavior.StopEmitting); if (slitLight) slitLight.enabled = false; return; }
             var w = one && one.Snow ? one.Snow.WindToward * (one.Snow.Weather != null ? one.Snow.Weather.WindMs : 0f) : Vector2.zero; float k = settings.steamWindShare;
             steamVel.x = new ParticleSystem.MinMaxCurve(w.x * k * 0.8f, w.x * k * 1.2f); steamVel.z = new ParticleSystem.MinMaxCurve(w.y * k * 0.8f, w.y * k * 1.2f);
             if (slitLight) slitLight.intensity = settings.slitNightLight * (one && one.Clock != null ? 1f - one.Clock.Light : 0f);
@@ -347,7 +347,7 @@ namespace GE.Survival.Camp
         {
             if (!hum) return; float over = SnowOverBoxM; Uncovered = over < -0.1f;
             muffle.cutoffFrequency = Mathf.Lerp(muffle.cutoffFrequency, Uncovered ? 6000f : Mathf.Lerp(settings.humBuriedHz * 1.8f, settings.humBuriedHz, Mathf.InverseLerp(0f, settings.buryM, over)), Time.deltaTime * 2f);
-            if (HasLamp) hum.volume = Mathf.MoveTowards(hum.volume, settings.humVol * Sfx.Master * 0.35f, Time.deltaTime * 0.2f); // quieter once the lamp is out
+            if (BoxOpen) hum.volume = Mathf.MoveTowards(hum.volume, settings.humVol * Sfx.Master * 0.35f, Time.deltaTime * 0.2f); // quieter once the box is open
         }
 
         // hold Z: scoop the snow at the hands (1.1 m ahead) and throw it aside; slow, by hand
@@ -424,7 +424,7 @@ namespace GE.Survival.Camp
         // a warm light spills out and the lamp comes to the hands. Hold Z still digs anywhere.
         void OpenBox(Keyboard kb, Transform p)
         {
-            BoxAimed = false; if (HasLamp || !boxT) { OpenHold = 0f; return; }
+            BoxAimed = false; if (BoxOpen || !boxT) { OpenHold = 0f; return; }
             var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; if (!cam) return;
             var top = BoxAt + Vector3.up * settings.boxSize.y;
             BoxDistNow = Flat(p.position - BoxAt); var cf = cam.transform.forward; cf.y = 0f; var tc = top - cam.transform.position; tc.y = 0f;
@@ -447,7 +447,7 @@ namespace GE.Survival.Camp
         }
         public void OpenNow()
         {
-            if (HasLamp || !boxT) return; OpenHold = 0f; openT = Time.time;
+            if (BoxOpen || !boxT) return; OpenHold = 0f; openT = Time.time;
             // the lid: a slab on the box's top, hinged on the buried end, swings up ~110 deg over 0.4 s (LidSwing)
             var hinge = new GameObject("Box lid hinge").transform; hinge.SetParent(boxT, false); hinge.localPosition = new Vector3(-0.5f, 0.5f, 0f);
             lid = GameObject.CreatePrimitive(PrimitiveType.Cube).transform; lid.name = "Box lid"; Destroy(lid.GetComponent<Collider>()); lid.SetParent(hinge, false);
@@ -455,7 +455,7 @@ namespace GE.Survival.Camp
             inner = new GameObject("Box inner light").AddComponent<Light>(); inner.transform.SetParent(boxT, false); inner.transform.localPosition = new Vector3(0f, 0.9f, 0f);
             inner.type = LightType.Point; inner.color = new Color(1f, 0.62f, 0.3f); inner.range = 3f; inner.intensity = 3f; inner.shadows = LightShadows.None;
             if (steam) steam.Emit(30);
-            Sfx.Play("stone_clack", boxT.position, 1f, 0.55f); Sfx.Play("lamp_on", boxT.position, 0.5f, 0.8f); // a heavy lid clunk, then the lamp's click
+            Sfx.Play("stone_clack", boxT.position, 1f, 0.55f); if (BoxLamp) Sfx.Play("lamp_on", boxT.position, 0.5f, 0.8f); // a heavy lid clunk, then the lamp's click
             PlayLog.Note($"box opened at {BoxAt.x:0},{BoxAt.z:0}");
             TakeLamp();
         }
@@ -466,11 +466,13 @@ namespace GE.Survival.Camp
             if (inner) { inner.intensity = 3f * Mathf.Clamp01(1f - (t - 0.3f) / 2.5f); if (inner.intensity <= 0f) { Destroy(inner.gameObject); inner = null; } }
         }
         public static bool HandFromStart; // my-switches light.hand_from_start (CampSheetRows), off
+        public static bool BoxLamp; // my-switches light.box_lamp, off (director 29 Dec: "clean slate. We have no light on us"): the box opens and gives no lamp
+        public bool BoxOpen => openT >= 0f; // opened, with or without a lamp in it
         public bool HandOn { get; private set; } bool handSaid; public static bool TestHand;
         public Light HandLight => hand;
         public void TakeLamp()
         {
-            if (HasLamp) return; HasLamp = true; var p = one.Valley.Player.transform;
+            if (HasLamp || !BoxLamp) return; HasLamp = true; var p = one.Valley.Player.transform;
             lampBody = GameObject.CreatePrimitive(PrimitiveType.Cube).transform; lampBody.name = "Lamp (held)"; Destroy(lampBody.GetComponent<Collider>());
             lampBody.SetParent(p, false); lampBody.localPosition = new Vector3(0.22f, 1.0f, 0.18f); lampBody.localScale = new Vector3(0.12f, 0.18f, 0.12f); lampBody.GetComponent<MeshRenderer>().sharedMaterial = boxMat;
             lamp = new GameObject("Lamp light").AddComponent<Light>(); lamp.transform.SetParent(p, false); lamp.transform.localPosition = new Vector3(0.2f, 1.25f, 0.35f);
