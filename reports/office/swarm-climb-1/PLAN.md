@@ -89,3 +89,12 @@ My own working time. Waiting for the Unity lock comes on top, and was hours toda
 | `enemy.climb_uneatable` | 1 = gnawers climb what cannot be eaten |
 
 The charger does not climb: it has its own code (`Swarm/SwarmBreaker.cs`), which this does not touch.
+
+## Accepted (29 December, home and the Office Lead)
+
+Build step 1 only, after hiding, the glow pictures and LOOT-1 step 2. Steps 2 to 4 wait until the director has played step 1. All stand-ins above are confirmed. Piling stays OFF in step 1. Added to step 1:
+
+- A fourth test building in the swarm playground: a small hut with a roof flush with its walls, and room for him to stand inside.
+- One line on the panel, next to the live rows for share, speed and lip: how many machines climb and how many gnaw right now.
+
+**The mend for the flipping way (cause b), not to be built now:** a machine keeps the way it is on until another is clearly cheaper (a margin, one row) or its own is closed. About 1 hour with its check.
