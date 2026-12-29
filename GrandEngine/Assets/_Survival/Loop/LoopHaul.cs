@@ -36,7 +36,7 @@ namespace GE.Survival.Loop
         readonly Dictionary<WoodAxe.Standing, int> hits = new Dictionary<WoodAxe.Standing, int>(), seen = new Dictionary<WoodAxe.Standing, int>();
 
         void OnEnable() { if (!WoodAxe.Guides.Contains(this)) WoodAxe.Guides.Add(this); }
-        void OnDisable() { WoodAxe.Guides.Remove(this); SwitchOff(); DropsOff(); }
+        void OnDisable() { WoodAxe.Guides.Remove(this); SwitchOff(); DropsOff(); WatchOff(); }
         // the axe's cut ring on a big stem: a log length (thick enough at its thin end)
         public void Needed(Vector3 near, float radiusM, List<NeededPiece> into)
         {
@@ -56,6 +56,7 @@ namespace GE.Survival.Loop
             ByWeight(); // HAUL-WEIGHT-1: nothing while its switch is off
             Drops(); // SMALL-DROPS-LOOK-1: nothing at step 0
             Pull();
+            Watch();
             Runless();
         }
 

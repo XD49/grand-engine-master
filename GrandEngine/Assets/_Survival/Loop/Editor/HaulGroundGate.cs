@@ -75,6 +75,7 @@ namespace GE.Survival.Loop.EditorTools
             yield return GateInput.LookAt(O.Valley.Camera, far, 2f);
             GateInput.Hold(Key.W, true);
             yield return Seconds(2.5f);
+            var held = HandStart(h, null);
             var rules = HaulRules.Live;
             float all = h.settings.sledgeKg + h.LoadKg;
             float kg = 0f;
@@ -101,6 +102,7 @@ namespace GE.Survival.Loop.EditorTools
                 n++;
                 yield return null;
             }
+            HandEnd(held, what);
             GateInput.Hold(Key.W, false);
             yield return Seconds(0.8f);
             hgHeld = h.Roped;
@@ -147,6 +149,7 @@ namespace GE.Survival.Loop.EditorTools
             yield return GateInput.LookAt(O.Valley.Camera, far, 2f);
             GateInput.Hold(Key.W, true);
             yield return Seconds(3.5f);
+            var held = HandStart(h, stem);
             var rules = HaulRules.Live;
             float kg = 0f;
             float want = 0f;
@@ -169,6 +172,7 @@ namespace GE.Survival.Loop.EditorTools
                 n++;
                 yield return null;
             }
+            HandEnd(held, what);
             GateInput.Hold(Key.W, false);
             yield return Seconds(0.8f);
             hgKg = kg / n;

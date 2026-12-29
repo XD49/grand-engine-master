@@ -33,6 +33,13 @@ namespace GE.Survival.Loop
         [Header("Pieces far off become data")]
         [Tooltip("Cold pieces at rest farther than this from him have no body and are not looked at, m (0: never; the crash world keeps 0, its fallen wood counts its own pieces)")] public float parkM;
 
+        [Header("The camera while a rope or a log is in his hand (off until the director has judged it)")]
+        [Tooltip("The switch of its own. Off: the camera as it is")] public bool camera;
+        [Tooltip("This much further back, m")] public float cameraBack = 7.2f;
+        [Tooltip("This much higher, m")] public float cameraUp = 0.5f;
+        [Tooltip("Looking this much further down, deg")] public float cameraDown = 4f;
+        [Tooltip("In and out over this time, s")] public float cameraS = 0.8f;
+
         [Header("SMALL-DROPS-LOOK-1: how fat the small things that lie about are drawn (the look only)")]
         [Tooltip("0: as he played it, 1: fat, 2: fatter")] public float dropStep;
         public float stick1 = 1.6f;
@@ -74,6 +81,11 @@ namespace GE.Survival.Loop
             R("haul.speed_at_100kg", r => r.speedAt100, (r, v) => r.speedAt100 = v),
             R("haul.speed_at_200kg", r => r.speedAt200, (r, v) => r.speedAt200 = v),
             R("haul.park_m", r => r.parkM, (r, v) => r.parkM = v),
+            R("haul.camera", r => r.camera ? 1f : 0f, (r, v) => r.camera = v > 0.5f),
+            R("haul.camera_back_m", r => r.cameraBack, (r, v) => r.cameraBack = v),
+            R("haul.camera_up_m", r => r.cameraUp, (r, v) => r.cameraUp = v),
+            R("haul.camera_down_deg", r => r.cameraDown, (r, v) => r.cameraDown = v),
+            R("haul.camera_s", r => r.cameraS, (r, v) => r.cameraS = v),
             R("drops.step", r => r.dropStep, (r, v) => r.dropStep = v),
             R("drops.stick_1", r => r.stick1, (r, v) => r.stick1 = v),
             R("drops.stick_2", r => r.stick2, (r, v) => r.stick2 = v),

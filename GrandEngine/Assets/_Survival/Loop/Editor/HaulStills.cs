@@ -130,10 +130,14 @@ namespace GE.Survival.Loop.EditorTools
             far.y = O.Valley.Ground.SurfaceHeight(far.x, far.z) + 1.4f;
             yield return GateInput.LookAt(O.Valley.Camera, far, 2f);
             GateInput.Hold(Key.W, true);
-            yield return Seconds(8f);
+            yield return Seconds(4f);
+            var watch = HandStart(h, null);
+            yield return Seconds(4f);
+            HandEnd(watch, name);
             yield return HsPlay(name);
             var mid = (pl.transform.position + h.TheSledge.At) * 0.5f + Vector3.up * 0.7f;
             HsSide(name, mid, new Vector3(-4.6f, 0.9f, 0.6f));
+            yield return HsCam(h, name, h.TheSledge.At + Vector3.up * 0.3f);
             GateInput.Hold(Key.W, false);
             yield return Seconds(0.5f);
             yield return GateInput.Tap(Key.Q);
@@ -204,6 +208,16 @@ namespace GE.Survival.Loop.EditorTools
             var axe = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodAxe>();
             var pl = O.Valley.Player;
 
+            bool haulOnly = System.Environment.GetEnvironmentVariable("GE_HAUL_ONLY") == "up";
+            var spot = W.CampAt + new Vector3(8f, 0f, -9f);
+            if (haulOnly)
+            {
+                I.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", 999));
+                yield return Frames(3);
+                I.Inv.Selected = System.Array.FindIndex(I.Inv.Slots, s => s.Id == "axe");
+                yield return Seconds(1f);
+                goto hauling;
+            }
             if (System.Environment.GetEnvironmentVariable("GE_HAUL_ONLY") == "sledge")
             {
                 yield return HsSledge(h, W.CampAt + new Vector3(8f, 0f, -9f), "3_sledge");
@@ -234,9 +248,9 @@ namespace GE.Survival.Loop.EditorTools
             yield return Seconds(2f);
 
             // ===== 2. the loaded sledge and the readout, he looks at it =====
-            var spot = W.CampAt + new Vector3(8f, 0f, -9f);
             yield return HsSledge(h, spot, "3_sledge");
 
+            hauling:
             // ===== 3. pulling uphill, 10 and 20 degrees; dragging a stem up 10 =====
             yield return HsUp(h, "10 packed", "4_pull_up_10");
             yield return HsUp(h, "20 packed", "5_pull_up_20");
@@ -261,12 +275,23 @@ namespace GE.Survival.Loop.EditorTools
             up.y = O.Valley.Ground.SurfaceHeight(up.x, up.z) + 1.4f;
             yield return GateInput.LookAt(O.Valley.Camera, up, 2f);
             GateInput.Hold(Key.W, true);
-            yield return Seconds(7f);
+            yield return Seconds(3f);
+            var held = HandStart(h, stem);
+            yield return Seconds(4f);
+            HandEnd(held, "6_drag_up_10");
             yield return HsPlay("6_drag_up_10");
             HsSide("6_drag_up_10", (pl.transform.position + stem.Mid) * 0.5f + Vector3.up * 0.7f, new Vector3(-4.6f, 0.9f, 0.6f));
+            yield return HsCam(h, "6_drag_up_10", stem.Mid);
             GateInput.Hold(Key.W, false);
             yield return Seconds(0.5f);
             yield return GateInput.Tap(Key.Q);
+
+            if (haulOnly)
+            {
+                Time.captureFramerate = 0;
+                Done();
+                yield break;
+            }
 
             // ===== 4. at night, by a fire =====
             DsLight(pw, true);

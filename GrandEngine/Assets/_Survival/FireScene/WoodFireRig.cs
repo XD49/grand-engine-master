@@ -422,7 +422,8 @@ namespace GE.Survival.FireScene
         void HoldInHands()
         {
             var t = one.Valley.Player.transform; var fwd = Flat(t.forward).normalized;
-            if (Dragged != null)
+            if (Dragged == null) handDrag = null;
+            if (Dragged != null && !DragByHand(t.position))
             {
                 // FIX-PLAY 3: held where it was taken; it comes in to dragReachM only as he walks (dragSettle per m), lifted over dragLiftS
                 float walked = Vector2.Distance(new Vector2(t.position.x, t.position.z), new Vector2(dragBody0.x, dragBody0.z)); dragBody0 = t.position;

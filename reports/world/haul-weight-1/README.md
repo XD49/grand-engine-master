@@ -5,13 +5,15 @@ The step A page (what existed before) is at the bottom.
 
 ## Weak points first
 
-1. **Pulling uphill he does not see what he pulls.** The game's camera looks up the slope and the sledge is under the picture; only the readout tells of the load. The rope starts at his hip, not in his hand, and in a drag the hand hangs beside the log. The axe on his back stands clear of his body, upright.
+1. **Without the new camera switch he still does not see what he pulls uphill.** `haul.camera` is 0 until the director has judged it. With it on the load is in the picture, but the camera stands 7.2 m further back (about 9 m in all) and he looks small. Less does not reach: the sledge's middle is about 3 m behind him, and looking further down does not help, because the camera then swings over the load. On 20 degrees the sledge's back half is behind the item bar.
 2. **The feel is unjudged.** All shares, limits and the two far points of the curve are my stand-ins.
 3. **Slope and loose snow are proven on the playground's own ramps only** (tables below). Loose snow was measured under the sledge, not under a dragged log.
 4. **Far piles as data work in the playground only** (`haul.park_m` 32 there, 0 in the sheet). A parked pile neither dries nor gets wet, and the crash world's wood refill counts pieces, so it must learn about parked ones first.
 5. **The rule on or off in the middle of a play is proven, a save is not.** Nothing here is kept in the world save.
 6. **The switch off is proven by the crash night and the old playground gate, not by every old gate.**
-7. **Rock size.** Two kinds since `../small-drops-look-1/README.md`: the hand rock in the pack and the big one for the arms or the sledge. The river has no big rocks yet.
+7. **The playground's pack does not answer clicks** (found by the 13 red lines, see Proof). Not mended yet.
+8. **The hand is on the rope and the log by calculation, not by a clip.** He uses one hand, the fingers do not close, and the log's end touches his hip. The axe's handle sticks out a little below his back.
+9. **Rock size.** Two kinds since `../small-drops-look-1/README.md`: the hand rock in the pack and the big one for the arms or the sledge. The river has no big rocks yet.
 
 ## How to play it
 
@@ -73,6 +75,20 @@ Found by the pictures and mended:
 - **A log dragged to the sledge and put on it became invisible.** It still counted, but its settling body wrote its old place once more and it was drawn some 280 m away. The gate now measures every loaded piece: red before the mend, green after.
 - **"nothing there to take" stood on the screen while he took the rope.** The playground's own stone pack answered the same F, and Q with "nothing in the hand". It now keeps quiet where the hauling yard is; the gate checks that it says nothing.
 
+### Before and after: the hand and the load
+
+`compare_hand/`, six sheets from the same places, before left and after right; the `_play` sheets have a third picture with the haul camera on.
+
+| Asked | Before | After |
+|---|---|---|
+| Hand on the log's end | a body's width away | the wrist at most 5 cm from the top of the end, on the flat, 10 and 20 degrees |
+| The end lifted to the hand | low, behind him | the end's middle 0.69 m over the snow, the far end on the snow (0.0 cm off) |
+| Axe | upright in the air | against his back, head behind the right shoulder, beside the rifle |
+| Rope | from the hip | from his hand, at most 4 cm off |
+| Load in the play view uphill | out of the picture | in it on 10 and 20 degrees and in the drag, only with `haul.camera` 1 |
+
+Only with `haul.by_weight` on. With it off the drag, the axe and the camera are the old ones.
+
 ## Numbers (all stand-ins unless said)
 
 | Row | Value | |
@@ -86,12 +102,14 @@ Found by the pictures and mended:
 | sledge limit | 300 kg | |
 | speed at 100 and 200 felt kg | 0.30, 0.15 | below 50 kg the curve is today's |
 | glowing scrap | the plate row | |
+| `haul.camera` | 0 (off) | 1 turns the haul camera on |
+| `haul.camera_back_m`, `_up_m`, `_down_deg`, `_s` | 7.2, 0.5, 4, 0.8 | further back, higher, further down, in and out over |
 
 ## Proof
 
 All without a window. The input system was pumped by the gate, the cursor counted as taken, and the axe was swung through its gate hook.
 
-**`LoopTools.HaulWeightGate`: passed on the final code** (`runs/gate_final.txt`), and on two runs before. One run in between failed: the gate stood 0.8 m from a rock, the camera cannot look that far down, and the rock was at the edge of the crosshair rule. The gate now stands 1.4 m off; the game rule was not changed.
+**`LoopTools.HaulWeightGate`: passed on the final code** (`runs/gate_final.txt`), and on two runs before. One run in between failed: the gate stood 0.8 m from a rock, the camera cannot look that far down, and the rock was at the edge of the crosshair rule. The gate now stands 1.4 m off; the game rule was not changed. With the hand and the haul camera in: one run red on the frame time alone (9.0 against 4.3 ms, other Unity runs on the PC), the next passed whole (4.7 against 4.8 ms).
 
 | Asked | Result |
 |---|---|
@@ -105,21 +123,33 @@ All without a window. The input system was pumped by the gate, the cursor counte
 
 **Play world, switch off, seed 1, the crash night (`-cw34`):** passed. Warmth, felt cold and fire heat read the same as on the trunk at the clock lines compared (20:30 and 21:00). The hour he first feeds the fire moves from run to run: 22:13 and 00:24 on this branch, 20:54 and 23:21 on the trunk. Two runs each cannot prove that this branch adds nothing to it. What does speak for it: for wood the burning code is unchanged (density is still 500, and the two new stone checks are never true for wood). The first branch run was before the loot rows were added, the second on the final code. In the second trunk run the branch was switched under it after its world was up.
 
-**The playground pack's own gate (`FreeClimbGate.Pack`), no window:** red on 13 lines (the open panel, clicks, Q), the same 13 with my two playground files put back to the version before. So they are not from the quiet pack.
+**The playground pack's own gate (`FreeClimbGate.Pack`): 13 red lines, none of them because there is no window.** The gate's keys and clicks arrive. They are older than this branch.
 
-**Crash night after the invisible-log mend (`-cw34`, seed 1, switch off):** PASS. After it only the playground and its gates changed.
+| Red lines | Cause | Real? |
+|---|---|---|
+| "panel open: 6 jumps to lane 50 rock" | With the world's rigs in the playground 1 to 0 are the item bar, and lanes go by [ ] and Home (`PlaygroundHost.cs:176`). The gate still asks for the old key | the line is out of date |
+| "Esc closes it too" | One pack screen has two owners: the playground's test pack and the world's HUD (`WorldHud.Pack`). The test pack closes it, the HUD opens it again in the same frame | **real** |
+| the 7 lines about moving stacks by clicks, and "closed with a stack picked" | Each click is heard by both: the first picks the stack, the second lays it back | **real** |
+| "Q puts one stick down", "a click outside drops the stack", "a click on the plate drops nothing" | follow from the stacks that did not move | same cause |
+
+Proof: with only the HUD's part of the pack silenced, all 12 go green and the gate runs to its end (110 lines green). Two stay red, both the lane key; the second ("off: ... the numbers jump to the lanes") was never reached before.
+
+The test pack has a `StandDown()` for exactly this, made when the world's rigs came into the playground, and no game code calls it. So in the playground the bar and the pack show the test pack's things, not the axe and matches he was given. The play world has no test pack, so it is not touched by this.
+
+**Crash night after the invisible-log mend (`-cw34`, seed 1, switch off):** PASS. Run again after the hand and the haul camera: PASS.
 
 **Old playground gate with `GE_HAUL=off`:** the haul and sledge parts pass with the old keys. Three lines are red: the free cursor at the bench list, and two about setting a stone slab. The trunk shows the same three without a window, so they are not from this branch.
 
 ## Changed outside my folders, to be named
 
-`Fire/WoodFire.cs`, `FireScene/` (WoodFireRig, WoodFireDrag2, ArmfulSettings, WoodAxe, new WoodFireHaul), `CrashWatch/CrashWatchSheet.cs` (the haul rows and one line), `Loop/Editor/` (LoopTools: no picture without a graphics card; Gun4PlayTools; PlaygroundWorldGate).
+`Fire/WoodFire.cs`, `FireScene/` (WoodFireRig, WoodFireDrag2, ArmfulSettings, WoodAxe, new WoodFireHaul), `CrashWatch/CrashWatchSheet.cs` (the haul rows and one line), `Core/FollowCamera.cs` and `FollowCameraClip.cs` (three numbers for the haul camera, all 0 = as before), `Loop/Editor/` (LoopTools: no picture without a graphics card; Gun4PlayTools; PlaygroundWorldGate).
 
 ## Next
 
 1. Two rock sizes: built, see `../small-drops-look-1/README.md`. The river has no big rocks yet.
 2. Proof for the slope: done for the sledge and the drag (`LoopTools.HaulGroundGate`).
-3. The rope in his hand and the hand on the log.
+3. The rope in his hand and the hand on the log: done.
+4. One owner for the playground's pack screen, and the gate's two lane lines brought up to date.
 
 ---
 
