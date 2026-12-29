@@ -68,7 +68,14 @@ namespace GE.Survival.Snow
         public float ShownFeltC => smoothFelt; public float ShownOpenMs => avgOpen.Value; public float ShownHereMs => avgHere.Value; // the HUD's averages (SNOW-UI-1)
         public string HudBig => big ? big.text : ""; public string HudSigns => signs ? signs.text : ""; public string HudInfo => info ? info.text : "";
 
-        public Vector2 WindToward => WeatherState.Toward(WindDeg);
+        // WEATHER-WORLD-1, the living wind: WindDeg is the HOME direction (the land's; drifts, banks and all that is laid follow it, and it is what is saved).
+        // LiveOffset (deg added at a place) and LiveStrength (x the wind) are set by WorldWeather only while the world stands and is played; null = as before,
+        // so whatever is laid at a start still reads the home direction. WindToward is the one live value: at the player; WindTowardAt: at any place
+        public System.Func<Vector3, float> LiveOffset; public System.Func<float> LiveStrength; public float LiveShare { get; private set; } = 1f; // LiveShare: what the wind's strength was multiplied with last
+        public Vector2 HomeToward => WeatherState.Toward(WindDeg);
+        public float LiveDeg => LiveOffset == null || Host == null || !Host.Player ? WindDeg : Mathf.Repeat(WindDeg + LiveOffset(Host.Player.transform.position), 360f);
+        public Vector2 WindToward => LiveOffset == null ? HomeToward : WeatherState.Toward(LiveDeg);
+        public Vector2 WindTowardAt(Vector3 at) => LiveOffset == null ? HomeToward : WeatherState.Toward(WindDeg + LiveOffset(at));
         // S0-SNOW-MERGE: Survival_One's rig owns the keys and writes its own help line here
         public bool HelpReady => help;
         // LIFE-BAR-1: the key-hint line's bottom, in screen px above the screen's bottom (its own 14 canvas px when 0); grows upward
@@ -141,7 +148,7 @@ namespace GE.Survival.Snow
             if (settings.timeScale != seenTime) TimeScale = seenTime = settings.timeScale;
             if (settings.weather.windTowardDeg != seenWind) WindDeg = seenWind = settings.weather.windTowardDeg;
             Weather.Update(settings.weather, rdt);
-            StarterMild();
+            StarterMild(); LiveShare = LiveStrength == null ? 1f : Mathf.Max(0.05f, LiveStrength()); if (LiveStrength != null) Weather.WindMs *= LiveShare;
             float gdt = rdt * TimeScale; GameSeconds += gdt;
 
             // the drift, a few steps a second
@@ -157,7 +164,7 @@ namespace GE.Survival.Snow
             if (!Field.WholeGrid)
             {
                 sw.Restart(); Field.CatchUpSome(settings.drift.catchUpCellsPerFrame, settings.drift.writeStep);
-                if (Coarse != null) Coarse.Tick(ValleyDrift.Params(settings.drift, settings.valley), gdt, GateRun.Deterministic ? float.MaxValue : settings.valley.budgetMs, settings.valley.maxPassGameS, WindToward, Weather.WindMs, settings.valley.minPassGameS);
+                if (Coarse != null) Coarse.Tick(ValleyDrift.Params(settings.drift, settings.valley), gdt, GateRun.Deterministic ? float.MaxValue : settings.valley.budgetMs, settings.valley.maxPassGameS, HomeToward, Weather.WindMs, settings.valley.minPassGameS);
                 FrameDriftMs += (float)sw.Elapsed.TotalMilliseconds; WorstFrameDriftMs = Mathf.Max(WorstFrameDriftMs, FrameDriftMs);
             }
 
@@ -178,7 +185,7 @@ namespace GE.Survival.Snow
         {
             if (gameDt <= 0f || Field == null) return;
             float t0 = Time.realtimeSinceStartup;
-            Field.Step(settings.drift, settings.tracks, gameDt, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
+            Field.Step(settings.drift, settings.tracks, gameDt, HomeToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
             if (FireLit)
             {
                 BurnSeconds += gameDt; float r = Felt.MeltRadius(settings.fire, BurnSeconds);
@@ -198,7 +205,7 @@ namespace GE.Survival.Snow
             if (!Field.Stepping && stepAcc >= interval)
             {
                 float g = gameAcc + Field.TakeAbortedDt(); gameAcc = 0f; stepAcc = 0f; stepMsAcc = 0f;
-                if (g > 0f) Field.BeginStep(settings.drift, g, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
+                if (g > 0f) Field.BeginStep(settings.drift, g, HomeToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
             }
             if (!Field.Stepping) return;
             sw.Restart(); double budget = GateRun.Deterministic ? double.MaxValue : settings.drift.sliceBudgetMs; bool done = false;
@@ -301,7 +308,7 @@ namespace GE.Survival.Snow
             var r = ReadingAt(feet, tall);
             if (w.Settings != null && w.Wet > 0f) { r.WetC = w.Wet * w.Settings.wetChillC; r.FeltC -= r.WetC; } // ICE-WET-1
             if (ClothesC != 0f && w == Host.Player) { r.ClothesC = ClothesC; r.FeltC += ClothesC; } // FROZEN-1
-            e.Fed = true; e.WetC = r.WetC; e.Wind = WindToward * r.WindMs; e.WindMs = r.WindMs; e.OpenWindMs = r.OpenWindMs; e.Shelter = r.Shelter;
+            e.Fed = true; e.WetC = r.WetC; e.Wind = WindTowardAt(feet) * r.WindMs; e.WindMs = r.WindMs; e.OpenWindMs = r.OpenWindMs; e.Shelter = r.Shelter;
             e.AirC = r.AirC; e.ChillC = r.ChillC; e.HeatC = r.HeatC; e.FeltC = r.FeltC;
             if (w == Host.Player) { Now = r; nowFrame = Time.frameCount; }
         }
@@ -309,9 +316,9 @@ namespace GE.Survival.Snow
         // 0..1: how much of the wind is blocked upwind of a body standing here (rays against the ground and the wall)
         // FIRESHELTER: the one-point form is the FIRE's (its only caller): rays at campfire height, so a knee-high wall shelters it.
         public float ShelterAt(Vector3 fireGround) => FireShelterAt(fireGround);
-        public float FireShelterAt(Vector3 fireGround) => WithStand(fireGround, Rays(settings.felt, bound, fireGround, WindToward, settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider, ExtraWalls, ExtraShare));
+        public float FireShelterAt(Vector3 fireGround) => WithStand(fireGround, Rays(settings.felt, bound, fireGround, WindTowardAt(fireGround), settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider, ExtraWalls, ExtraShare));
         // a body: rays at its knee and chest (x tall = its height / 1.8 m), as the felt cold has always read them
-        public float ShelterAt(Vector3 feet, float tall) => WithStand(feet, Rays(settings.felt, bound, feet, WindToward, settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider, ExtraWalls, ExtraShare));
+        public float ShelterAt(Vector3 feet, float tall) => WithStand(feet, Rays(settings.felt, bound, feet, WindTowardAt(feet), settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider, ExtraWalls, ExtraShare));
         // LAND-12K-1: the shelter a stand of trees gives at a place (0..1; null = none). The better of it and the rays counts; the cold's and the fire's own rules are as they were
         public System.Func<Vector3, float> StandShelter;
         float WithStand(Vector3 at, float rays) => StandShelter == null ? rays : Mathf.Max(rays, Mathf.Clamp01(StandShelter(at)));
@@ -479,7 +486,7 @@ namespace GE.Survival.Snow
             // SNOW-UI-1: the shown number is the few seconds' average, held against flicker at the half degree
             shownFelt = shownFelt == int.MinValue ? Mathf.RoundToInt(smoothFelt) : SnowHud.Hold(shownFelt, smoothFelt, hs.holdBand);
             var cam = Host.Camera ? Host.Camera.Cam : null; float view = cam ? cam.transform.eulerAngles.y : Host.Player.transform.eulerAngles.y;
-            float open = avgOpen.Value, here = avgHere.Value; string from = hs.showWind ? SnowHud.From(WindDeg, view) : null; // From returns literals
+            float open = avgOpen.Value, here = avgHere.Value; string from = hs.showWind ? SnowHud.From(LiveDeg, view) : null; // From returns literals
             var bk = (shownFelt, tr > th ? 1 : tr < -th ? -1 : 0, hs.showWind, open < hs.calmMs ? int.MinValue : K2(open), K2(here),
                       open - here >= Mathf.Max(hs.shelterShowMs, hs.shelterShowShare * open), from, Word(open, r.Shelter));
             if (!hudBuilt || !bk.Equals(bigKey))

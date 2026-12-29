@@ -85,7 +85,7 @@ namespace GE.Survival.FireScene
         {
             var snow = one.Snow; var g = one.Valley.Ground;
             snow.SetWeatherNow(WeatherKind.Calm); snow.Weather.WindAdd = settings.startWindMs;
-            var t2 = snow.WindToward; var toward = new Vector3(t2.x, 0f, t2.y).normalized; Upwind = -toward;
+            var t2 = snow.HomeToward; var toward = new Vector3(t2.x, 0f, t2.y).normalized; Upwind = -toward;
             // the player faces upwind (toward the forest), the camp laid ahead of them by the rig
             var p = one.Valley.Player.transform; one.Move.Place(p.position, Mathf.Atan2(Upwind.x, Upwind.z) * Mathf.Rad2Deg);
             StartAt = p.position; StartYaw = Mathf.Atan2(Upwind.x, Upwind.z) * Mathf.Rad2Deg;
@@ -176,7 +176,7 @@ namespace GE.Survival.FireScene
             // a debug weather key (Alt) or a gate changed the kind: that weather's own snowfall, its wind as set, the area's air kept
             if (snow.Weather.Kind != kindNow) { snow.Weather.FallSet = -1f; return; }
             var p = snow.Settings.weather.Get(kindNow);
-            snow.Weather.WindAdd = windAddLast = windNow - (snow.Weather.WindMs - windAddLast) + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f); /* WARMTH-SWING-1 (Lead's grant 12-28): the weather's wind BEFORE its add is its wind less the add this scene wrote last (the one its last step used). The add read back from the weather was wrong: the snow rig sets it to 0 after each step (StarterMild), so the wind stood one frame on the wanted wind and the next on the kind's own (blizzard 15 m/s) */ // PLAY-FIX-1 (3), the Lead's grant: on the weather's wind as it is blended this frame (was p.windMs, the kind's own: through the 6 s blend from dusk's clear to the night's blizzard the open wind stood near -14 m/s)
+            snow.Weather.WindAdd = windAddLast = windNow - (snow.Weather.WindMs / snow.LiveShare - windAddLast) + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f); /* WARMTH-SWING-1 (Lead's grant 12-28): the weather's wind BEFORE its add is its wind less the add this scene wrote last (the one its last step used). The add read back from the weather was wrong: the snow rig sets it to 0 after each step (StarterMild), so the wind stood one frame on the wanted wind and the next on the kind's own (blizzard 15 m/s) */ // PLAY-FIX-1 (3), the Lead's grant: on the weather's wind as it is blended this frame (was p.windMs, the kind's own: through the 6 s blend from dusk's clear to the night's blizzard the open wind stood near -14 m/s)
             snow.Weather.FallSet = kindNow == m.kind ? m.fallCmH : kindNow == settings.nightKind ? settings.nightFallCmH : 0f; // dusk: none
             if (one.Clock == null) { one.AirShiftC = m.dayAirC + ColdShiftC - p.airC; return; }
             // the air the rig will give (the weather's air + the clock's cooling) moved onto the area's own day/night air
@@ -253,7 +253,7 @@ namespace GE.Survival.FireScene
         {
             if (!rig || rig.W == null) return;
             var g = one.Valley.Ground; var rng = new System.Random(settings.seed * 31 + 7);
-            var camp = rig.CampAt; var up = Upwind.sqrMagnitude > 0.5f ? Upwind : -new Vector3(one.Snow.WindToward.x, 0f, one.Snow.WindToward.y).normalized;
+            var camp = rig.CampAt; var up = Upwind.sqrMagnitude > 0.5f ? Upwind : -new Vector3(one.Snow.HomeToward.x, 0f, one.Snow.HomeToward.y).normalized;
             Snags.Clear(); Stand.Clear();
             Fall = new Deadfall(settings.deadfall, rig, g, settings.seed);
             bool Dry(float x, float z) { g.Nearest(x, z, out int i, out int j); return g.WaterAt(i, j) <= GE.Survival.Core.GroundData.NoWater * 0.5f && g.IceAt(i, j) <= 0f && g.Kind(x, z) != GE.Survival.Core.GroundKind.Ice; }
