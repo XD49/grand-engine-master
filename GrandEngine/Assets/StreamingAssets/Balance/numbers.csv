@@ -234,3 +234,9 @@ fire.shadow_min_kw,5,kW (stand-in; a burning stick is 1 to 3),0,100
 fire.shadow_area_m,30,m (stand-in),1,200
 fire.shadow_margin,0.25,share (stand-in),0,5
 fire.shadow_fade_s,0.8,seconds,0,10
+fire.charcoal_yield,0.25,share of the charred wood left (stand-in),0,1
+fire.charcoal_wait_s,60,seconds after the last glow (stand-in),2,3600
+fire.charcoal_heat_x,1.8,times the heat of the same weight of wood (stand-in),1,5
+fire.charcoal_lump_cm,6,cm as the fire counts it; drawn twice as thick (stand-in),2,20
+fire.charcoal_lump_m,0.2,m (stand-in),0.05,0.34
+fire.charcoal_near_m,1.5,m: a glow this near keeps the wood a fire's (stand-in),0.3,5

@@ -32,7 +32,7 @@ namespace GE.Survival.Items.Tests
             var carry = Carry(); Assert.IsNotNull(carry, "the carry table asset");
             var rows = Load("things").Rows.Where(r => r.Text("today") == "carry").ToList();
             // new things go in things.csv only, after the old ones (CarrySettings.cs): the rows past the asset's are exactly these
-            CollectionAssert.AreEqual(Parts, rows.Skip(carry.weights.Count).Select(r => r.Id).ToArray(), "one carry row a carry-table row, then the new things");
+            CollectionAssert.AreEqual(Parts.Append("charcoal"), rows.Skip(carry.weights.Count).Select(r => r.Id).ToArray(), "one carry row a carry-table row, then the new things");
             for (int i = 0; i < carry.weights.Count; i++)
             {
                 var r = rows[i]; var c = carry.weights[i];
@@ -112,7 +112,7 @@ namespace GE.Survival.Items.Tests
         public void MaterialAndVolumeAreSetOnlyForTheMeasuredPieces()
         {
             // ONE-WEIGHT-1 step 2: Coder 6's measured pieces (reports/world/weights-1) and the small hand rock; the rest stay not set (OneWeightTests)
-            var set = new[] { "stick", "kindling", "cobble", "flake", "twig" };
+            var set = new[] { "stick", "kindling", "cobble", "flake", "twig", "charcoal" }; // CHARCOAL-1: the lump
             foreach (var r in Load("things").Rows) { Assert.AreEqual(set.Contains(r.Id), r.Has("material"), $"{r.Id}: material"); Assert.AreEqual(set.Contains(r.Id), r.Has("volume_l"), $"{r.Id}: volume_l"); }
         }
 
@@ -121,7 +121,7 @@ namespace GE.Survival.Items.Tests
         {
             var t = Load("materials"); // ONE-WEIGHT-1 step 1: the densities moved in (Fire/Tests/MaterialsTests checks their numbers)
             Assert.IsFalse(t.Refused, string.Join(" | ", t.Faults));
-            CollectionAssert.AreEqual(new[] { "wood", "rock", "ore", "metal", "plank", "plate" }, t.Rows.Select(r => r.Id).ToArray());
+            CollectionAssert.AreEqual(new[] { "wood", "rock", "ore", "metal", "plank", "plate", "charcoal" }, t.Rows.Select(r => r.Id).ToArray());
             foreach (var r in t.Rows) { Assert.IsTrue(r.Has("density"), r.Id); Assert.IsTrue(r.Has("source"), r.Id); Assert.IsFalse(r.Has("bullet") || r.Has("heat"), $"{r.Id}: only the density is set"); }
             var cols = TableReader.Spec("materials").Columns.Select(c => c.Name).ToArray();
             CollectionAssert.AreEqual(new[] { "density", "bullet", "blast", "cut", "crush", "heat", "takes_heat", "holds_heat", "loses_heat", "at", "hit_sound", "debris", "source" }, cols);
