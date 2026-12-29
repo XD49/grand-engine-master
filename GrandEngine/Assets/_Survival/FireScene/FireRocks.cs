@@ -62,7 +62,8 @@ namespace GE.Survival.FireScene
         /// <summary>One helper for every shelter the wood asks (GridWoodSnow.ShelterAt, WindShelter's fire term): the ring joins the other
         /// shelter by the larger of the two, so in a wall's lee it adds nothing. With the switch off: the shelter as given</summary>
         // the wind's way at the spot now, through the one call (WIND-1): a turn of the wind moves which cobbles shield, never below what walls give
-        public static float WithRing(float shelter, Vector2 at) => On && S.shieldEach > 0f && xz.Count > 0 ? Mathf.Max(shelter, RingShelter(at, FireWind.At(new Vector3(at.x, 0f, at.y)).toward, xz)) : shelter;
+        // home: the home wind's way (the fire's words count with it); the live shield takes the live way
+        public static float WithRing(float shelter, Vector2 at, bool home = false) => On && S.shieldEach > 0f && xz.Count > 0 ? Mathf.Max(shelter, RingShelter(at, FireWind.At(new Vector3(at.x, 0f, at.y), home).toward, xz)) : shelter;
 
         /// <summary>How many times longer it burns with n cobbles</summary>
         public static float Lasts(int n) => 1f + Mathf.Max(0f, S.lastsEach) * Mathf.Clamp(n, 0, Most);
