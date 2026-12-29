@@ -14,7 +14,7 @@ namespace GE.Survival.Swarm.EditorTools
     // LOOT-1 step 2 gate, batch: add -lootGate to the quiet start of the crash world (see EnemyGroundGate for the line). Off, machines leave what
     // they left before; on, parts lie on the snow with their light and are taken by walking there. -lootRed: the switch is never turned on.
     [InitializeOnLoad]
-    public static class LootGate
+    public static partial class LootGate
     {
         static bool Arg(string a) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), a) >= 0;
         static readonly bool on = Arg("-lootGate"), red = Arg("-lootRed"); static readonly List<string> lines = new List<string>(); static int fails, frame = -1; static readonly Stack<IEnumerator> stack = new Stack<IEnumerator>();
@@ -30,7 +30,7 @@ namespace GE.Survival.Swarm.EditorTools
         static void End(int code)
         {
             Say($"RESULT LOOT-1 gate{(red ? " (RED RUN)" : "")}: {(code == 0 ? "PASSED" : code == 1 ? $"{fails} FAILED" : "EXCEPTION")}"); EditorApplication.update -= Step;
-            try { var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/loot-1")); Directory.CreateDirectory(dir); File.WriteAllLines(Path.Combine(dir, red ? "gate_red.txt" : "gate.txt"), lines); } catch { }
+            try { var to = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/loot-1")); Directory.CreateDirectory(to); File.WriteAllLines(Path.Combine(to, stills ? "stills.txt" : red ? "gate_red.txt" : "gate.txt"), lines); } catch { }
             EditorApplication.Exit(code);
         }
         static ColdBody body; static OneRig one; static SwarmRig rig; static SwarmLife life; static LoopInventory inv;
@@ -50,6 +50,7 @@ namespace GE.Survival.Swarm.EditorTools
             }
             body = Object.FindAnyObjectByType<ColdBody>(); yield return Wait(5f); var me = one.Valley.Player.transform; var gr = rig.Host.Ground;
             Vector3 Spot(float right, float ahead) { var p = me.position + me.right * right + me.forward * ahead; p.y = gr.SurfaceHeight(p.x, p.z); return p; }
+            if (stills) { yield return Stills(); yield break; }
             var far = Spot(0f, 8f); const int N = 300;
 
             // OFF = today
@@ -59,7 +60,7 @@ namespace GE.Survival.Swarm.EditorTools
 
             if (!red) GroundDrops.On = true; int s1 = life.ScrapsDropped; GroundDrops.S.mostLying = 200; for (int i = 0; i < N; i++) Die(far); yield return null;
             Check(Lie() > 50 && life.ScrapsDropped == s1, $"ON: {N} forced kills leave {Lie()} drops and {life.ScrapsDropped - s1} machine scraps"); if (!GroundDrops.I) { Check(false, "nothing was laid: the rest cannot be read"); yield break; }
-            var kinds = new SortedDictionary<string, int>(); foreach (var d in GroundDrops.I.All) { kinds.TryGetValue(d.Item, out int k); kinds[d.Item] = k + 1; } Say("  what lies there: " + string.Join(", ", System.Linq.Enumerable.Select(kinds, k => $"{k.Value} {k.Key}")));
+            var kinds = new SortedDictionary<string, int>(); foreach (var d in GroundDrops.I.All) { kinds.TryGetValue(d.Item, out int k); kinds[d.Item] = k + 1; } Check(!kinds.ContainsKey("component"), "ON: no machine leaves a component"); Say("  what lies there: " + string.Join(", ", System.Linq.Enumerable.Select(kinds, k => $"{k.Value} {k.Key}")));
             yield return Wait(3f); int low = 0, lit = 0, right = 0; var table = Resources.Load<ItemTable>("ItemTable");
             foreach (var d in GroundDrops.I.All)
             {
@@ -70,9 +71,7 @@ namespace GE.Survival.Swarm.EditorTools
             GroundDrops.S.mostLying = 40; for (int i = 0; i < 40; i++) Die(far); Check(Lie() <= 40, $"at most 40 lie about ({Lie()})");
             foreach (var d in GroundDrops.I.All) Object.Destroy(d.Root.gameObject); GroundDrops.I.All.Clear();
 
-            // a real machine shot, and the charger
-            int kAlive = -1; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { kAlive = k; break; }
-            if (kAlive >= 0) { int a0 = rig.Alive, laid = GroundDrops.I.Laid; var src = life.settings.dropSource; life.settings.dropSource = "charger"; rig.HitAgent(kAlive, 1e6f, rig.Pos[kAlive], false); life.settings.dropSource = src; Check(rig.Alive == a0 - 1 && GroundDrops.I.Laid == laid + 1, "a machine of the patrol killed by a hit leaves its drop (its source set to one that always gives)"); } else Say("  no machine of the patrol is alive: its real kill is not read");
+            // the charger (the patrol in play and the cost: LootGatePlay, below)
             foreach (var d in GroundDrops.I.All) Object.Destroy(d.Root.gameObject); GroundDrops.I.All.Clear();
             var br = SwarmBreaker.Make(Spot(0f, 14f), -me.forward); yield return null; yield return null; br.Hit(1e7f, br.transform.position, true); br.Hit(1e7f, br.transform.position, true);
             Check(br.Now == SwarmBreaker.State.Dead && Lie() == 1 && (GroundDrops.I.All[0].Item == "chip" || GroundDrops.I.All[0].Item == "lens"), $"the charger killed leaves {Lie()} thing: {(Lie() > 0 ? GroundDrops.I.All[0].Item : "nothing")}");
@@ -83,7 +82,8 @@ namespace GE.Survival.Swarm.EditorTools
             one.Move.Place(w.Root.position, 0f); yield return Wait(0.5f); Check(inv.Inv.CountOf("wire") == w0 + 3 && Lie() == 0, $"FORCED: he stands on it: wire in the pack {w0} to {inv.Inv.CountOf("wire")}, {Lie()} left lying");
             int put = 0; while (put < 500 && inv.Inv.Add("gate_filler_" + put, "x") >= 0) put++; var full = GroundDrops.Lay("lens", 1, me.position, rig.Host, Vector3.zero); yield return Wait(1.5f);
             Check(Lie() == 1 && inv.Inv.CountOf("lens") == 0, $"FORCED: the pack full ({put} fillers): the lens stays on the snow"); for (int i = 0; i < put; i++) inv.Inv.TakeFrom(System.Array.FindIndex(inv.Inv.Slots, s => s.Id == "gate_filler_" + i));
-            yield return Wait(0.5f); Check(Lie() == 0 && inv.Inv.CountOf("lens") == 1, "room again: it is taken"); GroundDrops.On = false; int s2 = life.ScrapsDropped, l2 = GroundDrops.I.Laid; for (int i = 0; i < N; i++) Die(far);
+            yield return Wait(0.5f); Check(Lie() == 0 && inv.Inv.CountOf("lens") == 1, "room again: it is taken");
+            yield return Cost(); yield return PatrolShot(); GroundDrops.On = false; int s2 = life.ScrapsDropped, l2 = GroundDrops.I.Laid; for (int i = 0; i < N; i++) Die(far);
             Check(GroundDrops.I.Laid == l2, "OFF again: no more parts");
         }
     }
