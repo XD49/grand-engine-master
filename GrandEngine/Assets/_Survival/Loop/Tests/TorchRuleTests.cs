@@ -93,5 +93,14 @@ namespace GE.Survival.Loop.Tests
                 WoodFire.FireKHook = null;
             }
         }
+
+        [Test]
+        public void TheFlameShrinksAtTheHand()
+        {
+            Assert.AreEqual(1f, TorchRule.FlameShare(0.5f, 0.12f, 0.06f), 1e-4f);
+            Assert.AreEqual(1f, TorchRule.FlameShare(0.12f, 0.12f, 0.06f), 1e-4f);
+            Assert.AreEqual(0.25f, TorchRule.FlameShare(0.03f, 0.12f, 0.06f), 1e-4f);
+            Assert.AreEqual(0f, TorchRule.FlameShare(-0.06f, 0.12f, 0.06f), 1e-4f);
+        }
     }
 }

@@ -11,6 +11,7 @@
         "GE.Survival.Rig",
         "GE.Survival.Fire",
         "GE.Survival.FireScene",
+        "GE.Survival.Hold",
         "GE.Survival.Snow",
         "GE.Survival.Terrain",
         "GE.Survival.One",

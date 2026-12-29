@@ -144,6 +144,14 @@ namespace GE.Survival.Loop
             return kw;
         }
 
+        // The flame stands on the last bit of the stick. When less than that bit is free of the hand, the flame, its light and its
+        // warmth get smaller (shorter and lower, so by the square): whole until then, nothing when the torch is spent. The burning is not slower for it
+        public static float FlameShare(float freeM, float flameM, float handM)
+        {
+            float k = Mathf.Clamp01((freeM + handM) / Mathf.Max(0.01f, flameM + handM));
+            return k * k;
+        }
+
         // a small fire's own rule: the flame keeps if its own heat and its neighbours' cover the need, which grows with the wind
         public static bool Keeps(WoodFire w, WoodPiece p, int i, float windMs)
         {
@@ -272,10 +280,11 @@ namespace GE.Survival.Loop
             int i = TorchRule.Part(p, t.HandAtA, TorchRule.Front(p, left));
             var g = p.S[i];
             g.Rate = w.Set.aloneBurn;
-            g.Kw = Mathf.Lerp(t.Kw0, TorchRule.WholeKw(w, p), fade);
+            float grip = GripM(p, t);
+            float share = grip >= 0f ? TorchRule.FlameShare(left * p.Len - grip, S.flameM, S.handM) : 1f;
+            g.Kw = Mathf.Lerp(t.Kw0, TorchRule.WholeKw(w, p), fade) * share;
             g.At = Along(p, t, Mathf.Max(0f, Mathf.Min(t.Drawn, 1f) - S.flameM * 0.5f / p.Len));
             bool keeps = TorchRule.Keeps(w, p, i, windMs);
-            float grip = GripM(p, t);
             bool spent = grip >= 0f ? left * p.Len <= Mathf.Max(0.02f, grip - S.handM) : left * p.Len <= 0.02f;
             if (!keeps)
             {
