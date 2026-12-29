@@ -9,7 +9,7 @@ namespace GE.Survival.Items
     // The fixed machine gets a collider only. Small things (cobble, twigs, bark, reeds, grass, boughs) have no collider yet (step 4).
     public static class ItemShapes
     {
-        public const float RockKgM3 = 2600f;          // granite-ish (Lead 12-15: ~2600)
+        public static float RockKgM3 => GE.Survival.Fire.Materials.KgM3("rock", 2600f); // granite-ish (Lead 12-15: ~2600); ONE-WEIGHT-1: Tables/materials.csv
         public const float FrozenLogKgM3 = 700f;      // a guess: wet, frozen spruce
         public const float TrunkRadiusM = 0.14f;      // TerrainTrees' stand trees: 24-40 cm at the butt (radius 0.12-0.2), cones
         // SIZE-C (Lead 12-17): edge rocks and boulders drawn and collided x SizeLook.Rock (the root scaled: its parts and its box
@@ -21,7 +21,7 @@ namespace GE.Survival.Items
         public static bool InsideRock(ItemRule rockRow, Vector3 rockAt, float rockYaw, float k, Vector3 p)
         {
             var d = Quaternion.Euler(0f, -rockYaw, 0f) * new Vector3(p.x - rockAt.x, 0f, p.z - rockAt.z);
-            float ax = Mathf.Max(0.05f, rockRow.size.x * 0.5f * k), az = Mathf.Max(0.05f, rockRow.size.z * 0.5f * k);
+            float ax = Mathf.Max(0.05f, rockRow.Size.x * 0.5f * k), az = Mathf.Max(0.05f, rockRow.Size.z * 0.5f * k);
             return (d.x / ax) * (d.x / ax) + (d.z / az) * (d.z / az) < 1f;
         }
         static Mesh sphere, cylinder, cube; static readonly Dictionary<int, Material> mats = new Dictionary<int, Material>();
@@ -39,12 +39,22 @@ namespace GE.Survival.Items
             m.SetColor("_BaseColor", new Color(g, g, g)); m.SetFloat("_Smoothness", 0.08f); mats[k] = m; return m;
         }
 
+        // LOOT-1: a row with a rarity is drawn in that rarity's colour, every other row in its grey as before
+        static readonly Dictionary<Color32, Material> tints = new Dictionary<Color32, Material>();
+        static Material Look(ItemRule row)
+        {
+            if (!Rarities.Colour(row.rarity, out var c)) return Grey(row.grey);
+            Color32 k = c; if (tints.TryGetValue(k, out var m) && m) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = $"Item colour {row.rarity}", enableInstancing = true };
+            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", 0.08f); tints[k] = m; return m;
+        }
+
         // the meshes and every row's material, made once when a land is bound (not while walking: the first material of a kind
         // costs a few ms)
         public static void Warm(ItemTable t)
         {
             Prim(ref sphere, PrimitiveType.Sphere); Prim(ref cylinder, PrimitiveType.Cylinder); Prim(ref cube, PrimitiveType.Cube);
-            foreach (var r in t.rows) { Grey(r.grey); if (r.shape == GreyShape.Mound) Grey(r.grey * 0.6f); }
+            foreach (var r in t.rows) { Look(r); if (r.shape == GreyShape.Mound) Grey(r.grey * 0.6f); }
             // the first Rigidbody + collider made costs ~6 ms (the physics' first use): pay it here, on the land's own (re)make frame,
             // one of each thing, far below the land
             for (int i = 0; i < t.rows.Count; i++)
@@ -58,7 +68,7 @@ namespace GE.Survival.Items
         // the mass of a thing that is a real object (0 = not one)
         public static float MassKg(ItemRule row)
         {
-            var s = row.size;
+            var s = row.Size;
             switch (row.shape)
             {
                 case GreyShape.Boulder: case GreyShape.HalfSunkRock: return Mathf.PI / 6f * s.x * s.y * s.z * RockKgM3; // an ellipsoid of the size
@@ -93,13 +103,14 @@ namespace GE.Survival.Items
             if (row.place == Place.OnTree && it.HasTree)
             {
                 var d = new Vector2(it.At.x, it.At.z) - it.Tree; if (d.sqrMagnitude < 1e-6f) d = Vector2.up; d.Normalize();
-                float outM = row.shape == GreyShape.BoughSpray ? row.size.x * 0.5f + 0.08f : TrunkRadiusM * GE.Survival.Core.SizeLook.Wood + row.size.z * 0.5f; // SIZE-C: out of the drawn bark
+                float outM = row.shape == GreyShape.BoughSpray ? row.Size.x * 0.5f + 0.08f : TrunkRadiusM * GE.Survival.Core.SizeLook.Wood + row.Size.z * 0.5f; // SIZE-C: out of the drawn bark
                 var w = it.Tree + d * outM; tr.localPosition = local + new Vector3(w.x - it.At.x, 0f, w.y - it.At.z);
                 tr.localRotation = Quaternion.LookRotation(new Vector3(d.x, 0f, d.y));
             }
             float rk = SizeOf(row); if (rk != 1f) tr.localScale = Vector3.one * rk; // SIZE-C
+            if (DropLook.On && rk == 1f) tr.localScale = DropLook.Of(row); // SMALL-DROPS-LOOK-1
             var th = go.AddComponent<ItemThing>(); th.Key = it.Key; th.Id = row.id; th.Row = it.Row; th.Cx = it.Cx; th.Cz = it.Cz; th.K = it.K; th.Member = it.Member; th.At = new Vector2(it.At.x, it.At.z);
-            var s = row.size; var mat = Grey(row.grey); float f = Frac(it.Yaw * 7.31f); // a second number from the yaw (no new draws: keys stay)
+            var s = row.Size; var mat = Look(row); float f = Frac(it.Yaw * 7.31f); // a second number from the yaw (no new draws: keys stay)
             bool small = s.y < 0.2f && s.x < 0.6f;
             switch (row.shape)
             {
@@ -128,6 +139,7 @@ namespace GE.Survival.Items
                     for (int k = 0; k < 4; k++) Part(tr, PrimitiveType.Cylinder, new Vector3(0f, 0.02f + k * 0.01f, (k - 1.5f) * 0.03f), Quaternion.Euler(0f, k * 23f * (f - 0.5f), 90f), new Vector3(0.018f, s.x * 0.5f, 0.018f), mat, false);
                     break;
                 case GreyShape.BoughSpray: Part(tr, PrimitiveType.Sphere, new Vector3(0f, 0.6f + 1.0f * f, 0f), Quaternion.Euler(12f, 0f, 0f), new Vector3(s.z, s.y, s.x), mat, true); break; // a low bough, out from the trunk, drooping
+                case GreyShape.Box: Part(tr, PrimitiveType.Cube, new Vector3(0f, s.y * 0.5f, 0f), Quaternion.identity, s, mat, true); break;
                 case GreyShape.BarkFlake: Part(tr, PrimitiveType.Cube, new Vector3(0f, 0.6f + 1.2f * f, 0f), Quaternion.Euler(-4f, 0f, 0f), new Vector3(s.x, s.y, s.z), mat, false); break; // flat on the trunk
                 case GreyShape.Pole: Part(tr, PrimitiveType.Cylinder, new Vector3(0f, s.y * 0.5f, 0f), Quaternion.identity, new Vector3(s.x, s.y * 0.5f, s.z), mat, true); break;
                 case GreyShape.Mound:
@@ -144,9 +156,17 @@ namespace GE.Survival.Items
             return go;
         }
 
+        /// <summary>SMALL-DROPS-LOOK-1: a thing already made takes the fat look's scale (its pick-up box with it)</summary>
+        public static void Fit(ItemThing t)
+        {
+            var rig = t.GetComponentInParent<ItemsRig>(true);
+            if (!rig || rig.Table == null || t.Row < 0 || t.Row >= rig.Table.rows.Count) return;
+            var row = rig.Table.rows[t.Row];
+            if (SizeOf(row) == 1f) t.transform.localScale = DropLook.Of(row);
+        }
         static void Body(ItemRule row, GameObject go, ItemThing th)
         {
-            var s = row.size;
+            var s = row.Size;
             if (row.carry == Carry.Kindling || row.carry == Carry.Pack) { SmallBox(go); return; }
             {
                 var box = go.AddComponent<BoxCollider>();

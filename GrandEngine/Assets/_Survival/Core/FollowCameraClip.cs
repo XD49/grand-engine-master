@@ -196,8 +196,8 @@ namespace GE.Survival.Core
             Cam.nearClipPlane = c.nearM; float r = rNow = Radius();
             // 3: the look sets near 0.1 each frame (SurvivalLook); ours goes in right before this camera draws
             if (!nearHooked) { nearHooked = true; UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += NearHook; }
-            float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = TightOn ? s.right : Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k); // 9: the same side at every pitch
-            float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run);
+            float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k) + HaulUp, right = TightOn ? s.right : Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k); // 9: the same side at every pitch
+            float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run) + HaulBack;
             var body = TargetAt; // ANIM-1o: the follow point (Follow null = the walker, as before)
             // the turn and the walk now, for the look ahead (1)
             if (haveYaw) { yawVel = Mathf.Lerp(yawVel, Mathf.DeltaAngle(lastYaw, Yaw + orbitNow) / dt, 1f - Mathf.Exp(-dt / 0.06f)); } lastYaw = Yaw + orbitNow; haveYaw = true;
@@ -232,7 +232,7 @@ namespace GE.Survival.Core
                 }
                 orbitNow = Mathf.MoveTowards(orbitNow, goal, c.orbitDegS * dt);
             }
-            rotC = Quaternion.Euler(Pitch + roomDown, Yaw + orbitNow, 0f); var yawC = Quaternion.Euler(0f, Yaw + orbitNow, 0f);
+            rotC = Quaternion.Euler(Pitch + roomDown + HaulDown, Yaw + orbitNow, 0f); var yawC = Quaternion.Euler(0f, Yaw + orbitNow, 0f);
 
             // the pivot: up and over the shoulder, risen in a tight spot; the way from the head to it may be cut (fast in, slow out)
             var pivotFull = body + Vector3.up * (up + riseNow) + yawC * Vector3.right * right;
@@ -252,7 +252,7 @@ namespace GE.Survival.Core
                 for (int i = 1; i <= n; i++)
                 {
                     float t = tEnd * i / n, yA = Yaw + orbitNow + yawVel * t; var bA = body + new Vector3(bodyVel.x, 0f, bodyVel.z) * t;
-                    var rA = Quaternion.Euler(Pitch, yA, 0f); var pvA = bA + Vector3.up * (up + riseNow) + Quaternion.Euler(0f, yA, 0f) * Vector3.right * right * sideNow;
+                    var rA = Quaternion.Euler(Pitch + HaulDown, yA, 0f); var pvA = bA + Vector3.up * (up + riseNow) + Quaternion.Euler(0f, yA, 0f) * Vector3.right * right * sideNow;
                     wantD = Mathf.Min(wantD, RoomAt(bA, pvA, rA) + c.inMaxMS * 0.7f * t); // (0.7: room for a turn that speeds up)
                 }
             }
@@ -318,7 +318,7 @@ namespace GE.Survival.Core
             if (Meter) MeterMs += meterSw.Elapsed.TotalMilliseconds; if (traceTo != null) TraceOne(want, rotC); return want;
 
             float RoomAt(Vector3 bodyA, Vector3 pivotA, Quaternion rotA) => TightOn ? ArmRoom(bodyA + (head - body), pivotA, rotA, back, r, 0.3f, out _) : BoomRoom(pivotA, rotA, back, r);
-            float Room(float o) { var rr = Quaternion.Euler(Pitch, Yaw + o, 0f); var yr = Quaternion.Euler(0f, Yaw + o, 0f); var pv = body + Vector3.up * (up + riseNow) + yr * Vector3.right * right; return BoomRoom(pv, rr, back, r); }
+            float Room(float o) { var rr = Quaternion.Euler(Pitch + HaulDown, Yaw + o, 0f); var yr = Quaternion.Euler(0f, Yaw + o, 0f); var pv = body + Vector3.up * (up + riseNow) + yr * Vector3.right * right; return BoomRoom(pv, rr, back, r); }
         }
 
         // ---- 8: a room ----

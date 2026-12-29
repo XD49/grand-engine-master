@@ -28,6 +28,10 @@ namespace GE.Survival.Core
         // aiming at the ground 1.5 m ahead (a fire being fed) is about -30 deg from about 2.5 m, not -51 deg from 4 m. Null = as before.
         public LowBoom Boom;
 
+        // HAUL-WEIGHT-1 (opt-in): while a load is in his hand the camera sits further back and higher and looks further down.
+        // All 0 (default) = as before.
+        [System.NonSerialized] public float HaulBack, HaulUp, HaulDown;
+
         Camera cam;
         public Camera Cam => cam ? cam : cam = GetComponent<Camera>();
 
@@ -48,7 +52,7 @@ namespace GE.Survival.Core
             var s = Settings; if (s == null || !Target) return;
             float run = Target.SprintShare;
             if (Pitch > Cap) Pitch = Mathf.MoveTowards(Pitch, Cap, 120f * Time.deltaTime);
-            var rot = Quaternion.Euler(Pitch, Yaw, 0f);
+            var rot = Quaternion.Euler(Pitch + HaulDown, Yaw, 0f);
             float k = Boom != null ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Boom.fromDeg, Boom.fullDeg, Pitch)) : 0f, kGoal = k;
             // HOLD-FEEL 2 (opt-in, Boom.smoothS > 0): the drop follows the pitch over time, so a fast look up and down does not
             // whip the camera's position (the view still turns at once)
@@ -90,9 +94,9 @@ namespace GE.Survival.Core
         }
         Vector3 PoseFor(float k, Quaternion rot, float run, CameraSettings s)
         {
-            float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = Clip != null && TightOn ? s.right : Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k); // CAM-TIGHT-2: with cam.tight on the side is one number
+            float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k) + HaulUp, right = Clip != null && TightOn ? s.right : Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k); // CAM-TIGHT-2: with cam.tight on the side is one number
             var pivot = TargetAt + Vector3.up * up + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * right;
-            float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run);
+            float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run) + HaulBack;
             var head = TargetAt + Vector3.up * Mathf.Min(up, Target.Settings != null ? Target.Settings.height * 0.9f : 1.6f);
             // keep the camera out of the ground: cast from the head to the pivot, then from the pivot backwards
             var dir = pivot - head; float len = dir.magnitude;

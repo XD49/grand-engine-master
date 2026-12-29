@@ -97,7 +97,7 @@ namespace GE.Survival.FireScene
         {
             Rest.Unhook();
             foreach (var b in List) if (b.Go) Kill(b.Go);
-            List.Clear(); map.Clear(); foreach (var r in pads) if (r) Kill(r.gameObject); pads.Clear();
+            List.Clear(); map.Clear(); foreach (var r in pads) if (r) Kill(r.gameObject); pads.Clear(); foreach (var b in stoneBoxes) if (b) Kill(b.gameObject); stoneBoxes.Clear();
             if (unload && made && scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
             if (mat) Kill(mat); made = false;
         }
@@ -349,6 +349,21 @@ namespace GE.Survival.FireScene
                     }
                 }
             return worst;
+        }
+        // FIRE-ROCKS-1: the cobbles lying near (FireRocks, only with fire.rocks on), each a still box of its size on the floor here, so wood stops against it
+        readonly List<BoxCollider> stoneBoxes = new List<BoxCollider>();
+        public int StonesNow { get; private set; }
+        public void SetStones(IList<FireRocks.Stone> stones)
+        {
+            Make(); int n = stones.Count;
+            for (int i = 0; i < n; i++)
+            {
+                if (i == stoneBoxes.Count) { var g = new GameObject("cobble"); SceneManager.MoveGameObjectToScene(g, scene); var bx = g.AddComponent<BoxCollider>(); bx.sharedMaterial = mat; stoneBoxes.Add(bx); }
+                var b = stoneBoxes[i]; var s = stones[i]; if (!b.gameObject.activeSelf) b.gameObject.SetActive(true);
+                b.size = s.Size; b.transform.SetPositionAndRotation(new Vector3(s.At.x, floor(s.At.x, s.At.z) + s.Size.y * 0.5f, s.At.z), Quaternion.Euler(0f, s.Yaw, 0f));
+            }
+            for (int i = n; i < stoneBoxes.Count; i++) if (stoneBoxes[i] && stoneBoxes[i].gameObject.activeSelf) stoneBoxes[i].gameObject.SetActive(false);
+            StonesNow = n; Physics.SyncTransforms();
         }
         Rigidbody Pad()
         {

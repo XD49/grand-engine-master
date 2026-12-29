@@ -24,7 +24,7 @@ namespace GE.Survival.Items
     }
 
     public enum TreeKind : byte { None = 0, LiveSpruce = 1, BurnedDead = 2, DeadSnag = 3 }
-    public enum GreyShape : byte { Pebble, HalfSunkRock, LogPile, ReedTuft, TwigBundle, BoughSpray, Pole, BarkFlake, GrassTuft, Mound, Boulder }
+    public enum GreyShape : byte { Pebble, HalfSunkRock, LogPile, ReedTuft, TwigBundle, BoughSpray, Pole, BarkFlake, GrassTuft, Mound, Boulder, Box }
     public enum Carry : byte { Kindling, Pack, Physical, Fixed } // step 4: kindling = one counted item; pack; stays a real object; never picked up
 
     [Serializable]
@@ -48,6 +48,13 @@ namespace GE.Survival.Items
         [Tooltip("No two spots of this thing closer than this, m (0 = no check)")] public float spacingM;
         [Tooltip("Also keeps the table's beat spacing to every other beat thing")] public bool beat;
         public GreyShape shape; public Vector3 size = Vector3.one; [Range(0f, 1f)] public float grey = 0.4f;
+        // ONE-WEIGHT-1 (home 12-29, switch haul.one_weight): on, the hand rock is drawn 14 x 9 x 12 cm (0.775 l, 2.0 kg of stone, which is
+        // its pack weight by volume) in place of the asset's 28.8 x 17.6 x 24 cm (6.2 l, 16 kg of stone, 2 kg in the pack). Off: the asset's.
+        // Every reader of a row's size reads Size. Set as Play starts, before the world is made.
+        public static bool SmallCobble;
+        public static readonly Vector3 SmallCobbleSize = new Vector3(0.14f, 0.09f, 0.12f);
+        public Vector3 Size => SmallCobble && id == "cobble" ? SmallCobbleSize : size;
+        [Tooltip("LOOT-1: a row of Tables/rarities.csv; the box is drawn in its colour (empty = the grey)")] public string rarity = "";
         public Carry carry;
         [TextArea] public string seen = "", gives = "";
         [Tooltip("Step 4: how many go into the pack (or the kindling count) per thing picked up. A PLACEHOLDER (amounts are the director's)")] public int count = 1;
