@@ -36,8 +36,10 @@ namespace GE.Survival.Swarm
             var g = Host.Ground; if (!g.Contains(x, z)) return true;
             if (blocked != null && blocked(x, z)) return true;
             if (SwarmSolids.Count > 0 && SwarmSolids.At(x, z, g)) return true;
-            return f.WaterCloseM > 0f && g.WaterDepth(x, z) > f.WaterCloseM;
+            return WaterCloses(x, z, f);
         }
+        /// <summary>the water part of Closed, alone: for a kind that meets walls and rocks its own way (the charger breaks them) but is stopped by deep water like the rest</summary>
+        public bool WaterCloses(float x, float z, in GroundFeet f) => f.WaterCloseM > 0f && Host.Ground.WaterDepth(x, z) > f.WaterCloseM;
         public float LooseDepth(float x, float z) { var mb = Mover; return mb && mb.Pack != null ? mb.Pack.LooseDepth(x, z) : Host.Ground.LooseDepth(x, z); }
         /// <summary>his own snow rule at a spot, 0.1..1, before any share</summary>
         public float SnowRule(float x, float z) => SnowRuleAt(LooseDepth(x, z));

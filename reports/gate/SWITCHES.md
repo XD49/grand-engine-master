@@ -108,7 +108,7 @@
 ### Machines: deep water is closed
 
 - **Its name in the file:** `enemy.water_closes`
-- **What it does:** machines go round open water that is deeper than their belly. Today they walk along the bottom.
+- **What it does:** machines go round open water that is deeper than their belly. Today they walk along the bottom. The charger keeps out of it too: it walks along the edge, or stands there facing you, and its charge stops at the edge. It does not wind up at you across deep water. How deep it may wade is the row `enemy.charger_wade_m`.
 - **Default: OFF.** Off is how the machines walk today.
 - **To turn it on:** write `enemy.water_closes,1`
 - **To turn it off again:** delete the row, or write `enemy.water_closes,0`

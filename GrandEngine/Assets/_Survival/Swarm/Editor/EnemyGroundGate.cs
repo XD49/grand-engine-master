@@ -223,9 +223,47 @@ namespace GE.Survival.Swarm.EditorTools
             }
             Check(res[0].In && res[0].Frames > 0, "switch OFF: it goes through the deep water, as today"); Check(res[1].In && res[1].Frames == 0, "switch ON, alone: it goes round and arrives, never in a square whose middle is deeper than its belly");
             Check(!(res[0].In && res[0].Frames == 0), "  planted fault: the switch left off fails that same question");
-            // the charger as it is today: read-out only
-            var b = SwarmBreaker.Make(from, way); b.LeaveTo = to + way * 8f; float tt = 0f, wetM = 0f, sB = 0f; while (tt < 90f && b && sB < len) { var p = b.transform.position; wetM = Mathf.Max(wetM, g.WaterDepth(p.x, p.z)); var q = p - from; q.y = 0f; sB = Vector3.Dot(q, way); tt += Time.deltaTime; yield return null; }
-            Say($"read-out, the charger today on the same line: {(sB >= len ? "got across" : $"did not get across ({sB:0.0} of {len:0} m)")} in {tt:0.0} s, the deepest water it stood in {wetM:0.00} m"); if (b) Object.Destroy(b.gameObject);
+            yield return ChargerWater(pat, from, to, way, len);
+        }
+        // the charger and deep water (home 12-29): the same switch (the patrol's), its own depth; every part with the switch OFF, then ON
+        sealed class FakeWall : IBreakCell { public Bounds B; public bool Up = true; public void Damage(float d) { Up = false; BreakCells.Changed(); } public bool Blocking => Up; public Bounds Bounds => B; }
+        struct Big { public bool In; public float T, Deep, Turn, Near; public int Frames, Flips, Stops, Walls; }
+        static void Launch(SwarmBreaker b, Vector3 way) { var t = typeof(SwarmBreaker); t.GetField("yaw", Any).SetValue(b, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg); t.GetMethod("Go", Any).Invoke(b, new object[] { SwarmBreaker.State.Charge }); } // FORCED: a charge along way, no wind-up
+        static IEnumerator Drive(SwarmBreaker b, GroundData g, Vector3 to, float secs, bool untilStop, System.Action<Big> got)
+        {
+            var r = new Big { Near = 999f }; float lim = b.settings.waterCloseM, y0 = b.transform.eulerAngles.y, sgn = 0f; int frame = Time.frameCount;
+            while (r.T < secs && b)
+            {
+                if (Time.frameCount == frame) { yield return null; continue; } frame = Time.frameCount; r.T += Time.deltaTime; var p = b.transform.position; float d = g.WaterDepth(p.x, p.z), y = b.transform.eulerAngles.y, dy = Mathf.DeltaAngle(y0, y); y0 = y; r.Deep = Mathf.Max(r.Deep, d); if (d > lim) r.Frames++;
+                r.Turn += Mathf.Abs(dy); if (Mathf.Abs(dy) > 0.05f) { if (sgn != 0f && Mathf.Sign(dy) != sgn) r.Flips++; sgn = Mathf.Sign(dy); } r.Near = Mathf.Min(r.Near, Flat(p - to)); r.Stops = b.EdgeStops; r.Walls = b.Smashed; if (r.Near < 2.5f) { r.In = true; break; } if (untilStop && b.Now != SwarmBreaker.State.Charge) break; yield return null;
+            }
+            got(r);
+        }
+        static IEnumerator ChargerWater(SwarmRig pat, Vector3 from, Vector3 to, Vector3 way, float len)
+        {
+            var g = pat.Host.Ground; var walk = new Big[2]; var run = new Big[2]; var wall = new Big[2]; float lim = new BreakerSettings().waterCloseM; var gc = pat.GroundCall;
+            // the spot in the deep water on the line where it is deepest, and a dry line for the wall
+            Vector3 deep = from; float dm = 0f; for (float s = 0f; s < len; s += 0.5f) { var q = from + way * s; float d = g.WaterDepth(q.x, q.z); if (d > dm) { dm = d; deep = q; } } deep.y = g.SurfaceHeight(deep.x, deep.z);
+            Check(dm > lim, $"the line's deepest water ({dm:0.00} m) is over the charger's own depth ({lim:0.00} m, the row enemy.charger_wade_m)");
+            Vector3 shore = from; for (float s = 0f; s < len; s += 0.25f) { var q = from + way * s; if (g.WaterDepth(q.x, q.z) > lim) { shore = q - way * 9f; break; } } shore.y = g.SurfaceHeight(shore.x, shore.z);
+            Vector3 dry = Vector3.zero, dway = Vector3.forward; bool gotDry = false; for (int i = 0; i < 400 && !gotDry; i++) { var c = pat.Site + Quaternion.Euler(0f, i * 37f, 0f) * Vector3.forward * (10f + i * 0.1f); for (int j = 0; j < 8 && !gotDry; j++) { dway = Quaternion.Euler(0f, j * 45f, 0f) * Vector3.forward; if (LaneOk(g, pat, c, dway, 6f, false)) { dry = c; gotDry = true; } } } dry.y = g.SurfaceHeight(dry.x, dry.z);
+            for (int n = 0; n < 2; n++)
+            {
+                pat.settings.waterCloses = n == 1; string sw = n == 0 ? "OFF" : "ON"; SwarmBreaker b;
+                b = SwarmBreaker.Make(from, way); b.LeaveTo = to; yield return Drive(b, g, to, 100f, false, r => walk[n] = r); Object.Destroy(b.gameObject); yield return null;
+                Say($"  charger, switch {sw}, walking to the far side: {(walk[n].In ? "got there" : $"not there ({walk[n].Near:0.0} m short at its nearest)")} in {walk[n].T:0.0} s, deepest under its middle {walk[n].Deep:0.00} m, {walk[n].Frames} frames deeper than its depth; it changed its turning side {walk[n].Flips} times, turned {walk[n].Turn:0} deg in all");
+                b = SwarmBreaker.Make(shore, way); yield return null; yield return null; b.LeaveTo = to; Launch(b, way); yield return Drive(b, g, to, 8f, true, r => run[n] = r); var stop = b.transform.position; string ended = $"{b.Now}, ran {b.ChargeRan:0.0} m{(b.LastCrash.Length > 0 ? ", crashed into " + b.LastCrash : "")}"; Object.Destroy(b.gameObject); yield return null;
+                Say($"  charger, switch {sw}, a charge at the water from 9 m off (FORCED): {ended}, deepest under its middle {run[n].Deep:0.00} m, stops at an edge {run[n].Stops}, came to rest in {g.WaterDepth(stop.x, stop.z):0.00} m");
+                if (gotDry) { var fw = new FakeWall { B = new Bounds(dry + dway * 6f + Vector3.up, new Vector3(1.2f, 2f, 1.2f)) }; BreakCells.Register(fw); b = SwarmBreaker.Make(dry, dway); yield return null; yield return null; Launch(b, dway); yield return Drive(b, g, dry + dway * 60f, 6f, true, r => wall[n] = r); string on = b.LastCrash; Object.Destroy(b.gameObject); BreakCells.Unregister(fw); yield return null; Say($"  charger, switch {sw}, a wall piece 6 m ahead on dry ground (made up): smashed {wall[n].Walls}, crashed into {on}"); }
+            }
+            bool Holds(Big r) => r.Frames == 0;
+            Check(walk[0].Frames > 0 && run[0].Frames > 0, "charger, switch OFF: it walks and charges into the deep water, as today");
+            Check(Holds(walk[1]) && Holds(run[1]) && run[1].Stops == 1, "charger, switch ON: walking or charging, its middle never stands in water deeper than its own depth; the charge stops at the edge"); Check(!Holds(walk[0]) && !Holds(run[0]), "  planted fault: the switch left off fails that same question");
+            Check(walk[1].Flips <= walk[1].T * 0.5f, $"charger, switch ON: no shaking at the edge ({walk[1].Flips} changes of turning side in {walk[1].T:0} s; at most one in 2 s)");
+            Check(gotDry && wall[0].Walls == 1 && wall[1].Walls == 1, "charger: it smashes a wall the same with the switch OFF and ON");
+            // the switch comes on while it stands in the deep
+            pat.settings.waterCloses = false; var t = SwarmBreaker.Make(deep, way); yield return null; yield return null; t.LeaveTo = to; pat.settings.waterCloses = true; float tt = 0f; while (tt < 60f && gc.Host.Ground.WaterDepth(t.transform.position.x, t.transform.position.z) > lim) { tt += Time.deltaTime; yield return null; }
+            Check(tt < 60f, $"charger, the switch turned on while it stands in {dm:0.00} m: not trapped, its middle is out of the deep after {tt:0.0} s"); Object.Destroy(t.gameObject); pat.settings.waterCloses = false; yield return null;
         }
         // the two slope switches: one machine up a hill, watched frame by frame against the gate's own copy of the slope rule
         struct Climb { public float T, Went, Rule; public int With, Plain, Cross; }

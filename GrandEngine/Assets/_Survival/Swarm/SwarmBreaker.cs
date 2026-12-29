@@ -25,6 +25,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Health; a shot on the shell does this share of its damage (the vent: all)")] public float hp = 100f, armourX = 0.08f;
         [Tooltip("ENV-1: in open water it wades: this share of its speed (walk and charge)")] public float wadeX = 0.35f;
         [Tooltip("ENEMY-GROUND-1 office (0 = as before: the ground does not slow it): the share of the player's snow slowing and of his uphill slowing it gets, walk and charge. Sheet rows enemy.charger_snow_share, enemy.charger_slope_share")] public float snowShare = 0f, slopeShare = 0f;
+        [Tooltip("ENEMY-GROUND-1 (home 12-29): open water deeper than this, m, is closed to it (its belly height: a stand-in), only while the swarm's own switch enemy.water_closes is on; 0 = never. Sheet row enemy.charger_wade_m")] public float waterCloseM = 0.6f;
         [Tooltip("A hit on the player: health (or warmth) points; thrown back this far, m; down for this long, s")] public float hurt = 45f, throwM = 4f, downS = 1.8f;
         [Tooltip("SIEGE-DEATH: after it lost him (he went down) it picks him up again within this, m, or when shot; it never winds up on him for this long after he wakes, s; it stands this near the lit fire, m")] public float noticeM = 20f, wokeGraceS = 8f, homeM = 8f;
         [Tooltip("MOVE-1: the charge keeps the line it had at the end of the wind-up (off: it turns turnDeg a second toward him)")] public bool lockLine = true;
@@ -170,9 +171,12 @@ namespace GE.Survival.Swarm
                     {
                         Lowered = Mathf.MoveTowards(Lowered, 0f, dt * 2f); Glow = Mathf.MoveTowards(Glow, 0f, dt * 2f);
                         if (to == Vector3.zero) break;
+                        bool wary = WaterOn && !InDeep, over = wary && !Dry(to, Mathf.Max(0f, dist - FrontM)); // over: deep water between it and what it wants
+                        if (wary) { var w = Shore(to, dist, now); if (w == Vector3.zero) { yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 60f * dt); break; } to = w; } else shoreSide = 0; // no way along the edge: it stands, facing him
                         float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, 60f * dt);
-                        if (Hunting && !fresh && dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
+                        if (Hunting && !fresh && !over && dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
                         var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * Wade * Feet(fwd) * dt;
+                        if (wary && CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null && !Dry(fwd, S.walkMs * dt)) break; // still turning at the edge: no step into it (a wall ahead is met as before)
                         if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { Move(next); Steps(S.walkMs * Wade * Feet(fwd) * dt, 0.55f); }
                         else if (Hunting && !fresh && dist <= S.chargeFromM * 1.6f) { Go(State.WindUp); WindT = now; if (Whine.clip) Whine.Play(); } // a wall in the way: it winds up to smash it
                         break;
@@ -208,6 +212,7 @@ namespace GE.Survival.Swarm
                             string what = Ahead(nose, fwd, out var at);
                             if (what != null) { Crash(what, at, fwd, true); break; }
                         }
+                        if (WaterOn && !InDeep && !Dry(fwd, step)) { EdgeStops++; Sfx.Play("breaker_step", transform.position, 0.9f, 0.6f); Go(State.Recover); break; } // deep water ahead: it digs in at the edge, as at the end of a charge
                         Move(transform.position + fwd * step); ChargeRan += step; Steps(step, 1f);
                         var toP = pl.position - transform.position; toP.y = 0f;
                         if (toP.magnitude < S.bodyM.z * 0.5f + 0.7f && Vector3.Dot(toP.normalized, fwd) > 0.2f)
@@ -299,12 +304,40 @@ namespace GE.Survival.Swarm
         }
         // ENEMY-GROUND-1 office G5: the player's own snow and uphill rules at its feet, by its shares (both 0 = 1, as before)
         readonly SwarmGround ground = new SwarmGround(); public float LastFeet { get; private set; } = 1f;
-        public GroundFeet FeetData => new GroundFeet { SnowShare = settings.snowShare, SlopeShare = settings.slopeShare, Stretch = true }; // what it is to the ground (the shared ground call reads it)
+        public GroundFeet FeetData => new GroundFeet { SnowShare = settings.snowShare, SlopeShare = settings.slopeShare, Stretch = true, WaterCloseM = WaterOn ? settings.waterCloseM : 0f }; // what it is to the ground (the shared ground call reads it)
         float Feet(Vector3 fwd)
         {
             var f = FeetData; if ((f.SnowShare <= 0f && f.SlopeShare <= 0f) || host == null || host.Ground == null) return LastFeet = 1f;
             ground.Host = host; if (!ground.HasRules) return LastFeet = 1f;
             var p = transform.position; return LastFeet = ground.Speed(p.x, p.z, fwd.x, fwd.z, 1f, f);
+        }
+        // ENEMY-GROUND-1 (home 12-29): deep water stops it too, by the shared ground call's one rule; walls, rocks and trees stay its own (above)
+        static bool WaterOn { get { var r = SwarmRig.I; return r && r.settings.groundRules && r.settings.waterCloses; } } // the swarm's switch: one for every machine
+        const float FrontM = 1f; // its front feet, m ahead of its middle
+        public int EdgeStops { get; private set; } public int ShoreSide => shoreSide; // read-outs (gates)
+        bool DeepAt(Vector3 p) { ground.Host = host; return host.Ground != null && ground.WaterCloses(p.x, p.z, FeetData); }
+        bool InDeep => DeepAt(transform.position); // it already stands in it (thrown in, or the switch came on): nothing holds it, it walks out as before
+        // no closed water under its front feet from here to ahead m on, along dir
+        bool Dry(Vector3 dir, float ahead)
+        {
+            dir.y = 0f; dir.Normalize(); var p = transform.position + dir * FrontM; int n = Mathf.Max(1, Mathf.CeilToInt(ahead / 0.5f)); for (int i = 0; i <= n; i++) if (DeepAt(p + dir * (ahead * i / n))) return false; return true;
+        }
+        // at the edge: it keeps to one side along the water till the way is clear and it is nearer than where it met it; no luck for shoreFor s: the
+        // other side; no luck there: it stands 3 s facing him, then tries again for twice as long. Not a way finder (it has no map). zero = stand
+        int shoreSide, shoreTries; float shoreHit, shoreT, shoreFor = 10f, shoreWait, shorePick; Vector3 shoreWay;
+        Vector3 Shore(Vector3 to, float dist, float now)
+        {
+            var d = to.normalized; if (now < shoreWait) return Dry(d, Mathf.Min(3f, dist)) ? d : Vector3.zero;
+            if (shoreSide == 0)
+            {
+                if (Dry(d, 1f)) return d; float l = 999f, r = 999f; for (float a = 15f; a <= 165f; a += 15f) { if (r > 900f && Dry(Quaternion.Euler(0f, a, 0f) * d, 1.5f)) r = a; if (l > 900f && Dry(Quaternion.Euler(0f, -a, 0f) * d, 1.5f)) l = a; }
+                if (l > 900f && r > 900f) return Vector3.zero; shoreSide = l < r ? -1 : 1; shoreHit = dist; shoreT = now; shoreTries = 0; shorePick = 0f;
+            }
+            else if (dist < shoreHit - 1f && Dry(d, 3f)) { shoreSide = 0; shoreFor = 10f; return d; }
+            if (now - shoreT > shoreFor) { shoreT = now; shorePick = 0f; shoreSide = -shoreSide; if (++shoreTries >= 2) { shoreSide = 0; shoreFor = Mathf.Min(80f, shoreFor * 2f); shoreWait = now + 3f; return Vector3.zero; } }
+            if (now < shorePick && Dry(shoreWay, 0.5f)) return shoreWay; // it holds a way for half a second: no shaking between two
+            shorePick = now + 0.5f; for (float a = 15f; a <= 165f; a += 15f) { shoreWay = Quaternion.Euler(0f, shoreSide * a, 0f) * d; if (Dry(shoreWay, 1.5f)) return shoreWay; }
+            shorePick = 0f; return Vector3.zero;
         }
         float Wade { get { var p = transform.position; return host.Ground != null && host.Ground.WaterDepth(p.x, p.z) > 0.2f ? settings.wadeX : 1f; } } // ENV-1: open water only slows it
         void Move(Vector3 p) { if (host.Ground != null) p.y = host.Ground.SurfaceHeight(p.x, p.z); transform.position = p; }
