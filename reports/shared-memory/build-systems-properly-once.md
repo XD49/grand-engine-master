@@ -29,3 +29,9 @@ He also ordered an audit of the whole code for spots still coded piece by piece 
 - Damage kinds = bullet, blast, cut, crush: YES. (Shotgun = bullets, several at once.)
 - Critical hits by AIM (weak-point multiplier, no dice): YES. NOISE as a weapon stat: YES.
 - Modifier lines per rarity, Path of Exile way: Normal = NONE; Rare = 1 or 2; Special = 3 to 6; Unique = fixed (my earlier "Normal carries one" is overruled).
+
+**DECIDED 29 Dec ~16:00 (director), closing data-model-v1 (reports/lead/data-model-v1.md):**
+- Body slots AGREED: body, back, feet, climbing gear, lamp, weapon 1, weapon 2, one quick use.
+- NO DURABILITY for now, on anything ("we can add it later easily"); the axe's 120 goes. Later it is one column.
+- Weapon + Tool = ONE part, Attack: AGREED.
+- His idea for LATER (not ordered): a grenade shapes the land a bit, so weapons can "dig". Lead: the model allows it, ground kinds become MATERIALS rows that take a share from blast; cost is terrain/snow rebuild, save size and co-op sync, so later.
