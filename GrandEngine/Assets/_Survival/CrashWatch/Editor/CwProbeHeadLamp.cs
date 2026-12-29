@@ -18,7 +18,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static partial class CwProbe
     {
         static bool CwHeadLamp => Arg("-cwHeadLamp");
-        const string LampDir = "../reports/anim/headlamp-2/";
+        static string LampDir => Arg("-cwFeetOld") ? "../reports/anim/knees-1/full_before/" : Arg("-cwFeetNew") ? "../reports/anim/knees-1/full_after/" : "../reports/anim/headlamp-2/";
         static float LampStill(string name) // gives back the share of the picture that is flat bright, %: this picture's tones end at about 213, so 200 is a burnt patch
         {
             Directory.CreateDirectory(LampDir); var cam = Cam(); const int Wd = 1280, Ht = 720; var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
@@ -162,7 +162,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var inv = Object.FindAnyObjectByType<LoopInventory>(); var fromPack = CellPower.TakeCell; { float tw = Time.realtimeSinceStartup; while ((!inv || inv.Inv == null || !CraftSlice.I || !CraftSlice.I.Laid) && Time.realtimeSinceStartup - tw < (want ? 90f : 30f)) { yield return null; if (!inv) inv = Object.FindAnyObjectByType<LoopInventory>(); } }
             int Cells() => inv.Inv.CountOf(CellPower.PowerCell); void SetCells(int n) { while (Cells() > n && inv.TakeOne(CellPower.PowerCell) != null) { } while (Cells() < n && inv.Inv.Add(CellPower.PowerCell, CellPower.PowerCell) >= 0) { } }
             Check22(fromPack != null && inv, "the pack gives a device its cells"); if (want || CraftSlice.I) Check22(CraftSlice.I, "the bench's list runs in this world" + (CraftSlice.I ? "" : ": it does not; the -mySwitches file needs the line craft.slice,1 beside gear.head_lamp")); if (!inv || (want && !CraftSlice.I)) { In5.End(); yield break; }
-            yield return Go(2f); KneeLine("where he woke");
+            yield return Go(2f); KneeLine("where he woke"); if (Arg("-cwKnees")) { yield return KneeRun(Go); In5.End(); Time.captureFramerate = 0; yield break; }
             if (!want)
             {
                 if (!CraftSlice.I) Say("  no bench in this world (craft.slice is off): its lines are skipped");
@@ -182,6 +182,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say("  the strap, read from his head: " + L().Fitted);
             var free = T.Player ? Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>() : null; var mix = Object.FindAnyObjectByType<GE.Survival.AnimMix.MixBody>(); var act = T.Player.GetComponent<GE.Survival.Move.MoveAct>(); var fc = T.Camera;
 
+            if (Arg("-cwFeetOld") && mix) { var pl = T.Player; mix.Ground = (x, z) => pl.Swimming ? pl.transform.position.y : T.Ground.SurfaceHeight(x, z); Say("  FORCED: his feet on the snow's top, as before KNEES-1"); }
             // ---- the place: open ground, a high wall and a low one ----
             var rm = new TightRoom { Name = "the lamp's ground", File = "lamp", Nx = 9, Nz = 10 }; var hull = r.HullFireAt; if (!TightFind(rm, r.WakeAt, hull, new List<Vector3>())) { Check22(false, "a flat free place for the walls"); In5.End(); yield break; }
             var sh = Shader.Find("Universal Render Pipeline/Lit"); lampWood = new Material(sh); lampWood.SetColor("_BaseColor", new Color(0.36f, 0.27f, 0.18f)); lampDark = new Material(sh); lampDark.SetColor("_BaseColor", new Color(0.15f, 0.11f, 0.07f));
@@ -233,17 +234,21 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ---- the movements; U twice in each ----
             IEnumerator Move(string name, float s, System.Func<bool> doing, string still, System.Action each = null)
             {
-                var w = new LampWatch(); int c1 = L().Clicks; float t = Time.time; bool on0 = L().On, tapped = false, shot = still == null; int seenAt = 0; bool flipped = false;
+                var w = new LampWatch(); var feet = new FeetWatch(); int c1 = L().Clicks; float t = Time.time; bool on0 = L().On, tapped = false, shot = still == null; int seenAt = 0; bool flipped = false;
                 while (Time.time - t < s)
                 {
-                    each?.Invoke(); TightKeep(); In5.Tick(); yield return null; if (!L()) break; bool d = doing(); w.Tick(L(), d);
+                    each?.Invoke(); TightKeep(); In5.Tick(); yield return null; if (!L()) break; bool d = doing(); w.Tick(L(), d); feet.Tick(d);
                     if (!shot && w.Seen >= 12) { shot = true; float fl = LampStill(still); Check22(fl < 0.5f, $"{name}: nothing is burnt white ({fl:0.00} % of the picture)"); var me = T.Player.transform; if (still == "5_hauling") LampFrom("5_hauling_sledge", me.position + me.right * 4.5f - me.forward * 2.5f + Vector3.up * 1.8f, me.position + Vector3.up * 0.7f); if (still == "6_aiming") LampFrom("6_aiming_side", me.position + me.right * 2.2f + me.forward * 0.6f + Vector3.up * 1.7f, me.position + me.forward * 0.5f + Vector3.up * 1.4f); if (still == "4_on_the_wall") LampOnWall(rm); }
                     if (!tapped && shot && w.Seen >= 14) { tapped = true; seenAt = w.Seen; In5.Hold(Key.U, true); } else if (tapped && w.Seen == seenAt + 3) In5.Hold(Key.U, false); else if (tapped && w.Seen == seenAt + 6) { flipped = L().On != on0; In5.Hold(Key.U, true); } else if (tapped && w.Seen == seenAt + 9) In5.Hold(Key.U, false);
                 }
                 In5.Hold(Key.U, false); In5.Tick(); yield return null; if (L().On != on0) L().Click(); // the movement ended between the two presses
-                Say($"  {name}: {w.Tell()}"); Check22(w.Seen >= 12 && w.OffMax < 0.002f, $"{name}: it was played ({w.Seen} frames) and the lamp stays on his head"); Check22(tapped && flipped, $"{name}: U works in it ({L().Clicks - c1} presses taken)"); Check22(w.StepMax < 12f, $"{name}: the beam never jumps (at most {w.StepMax:0.0} deg in a frame of 1/30 s)");
+                Say($"  {name}: {w.Tell()}"); Say($"  FEET, {name}: {feet.Tell()}"); Check22(w.Seen >= 12 && w.OffMax < 0.002f, $"{name}: it was played ({w.Seen} frames) and the lamp stays on his head"); Check22(tapped && flipped, $"{name}: U works in it ({L().Clicks - c1} presses taken)"); Check22(w.StepMax < 12f, $"{name}: the beam never jumps (at most {w.StepMax:0.0} deg in a frame of 1/30 s)");
             }
             float Speed() { var v = T.Player.GetComponent<CharacterController>().velocity; v.y = 0f; return v.magnitude; }
+            { // hard ground: a floor laid over the snow for one walk
+                float top = -999f; for (float x = 3f; x <= 6f; x += 0.5f) for (float z = -1.5f; z <= 6f; z += 0.5f) { var q = rm.At(x, z); top = Mathf.Max(top, T.Ground.SurfaceHeight(q.x, q.z)); } top += 0.05f; var fl = GameObject.CreatePrimitive(PrimitiveType.Cube); fl.name = "hard floor (probe)"; var c = rm.At(4.5f, 2.25f); c.y = top - 0.15f; fl.transform.SetPositionAndRotation(c, rm.Rot); fl.transform.localScale = new Vector3(3f, 0.3f, 7.5f); fl.GetComponent<Renderer>().sharedMaterial = lampWood; Physics.SyncTransforms();
+                var st = rm.At(4.5f, -1f); st.y = top + 0.1f; T.Player.Teleport(st, rm.Yaw); fc.Yaw = rm.Yaw; fc.Pitch = 8f; fc.ResetClip(); yield return Go(1.5f); KneeLine("on a hard flat floor"); In5.Hold(Key.W, true); yield return Move("walk on a hard floor", 1.6f, () => Speed() > 0.5f && T.Player.transform.position.y > top - 0.05f, null); In5.Hold(Key.W, false); Object.Destroy(fl); yield return Go(0.5f);
+            }
             yield return Stand(4.5f, 0f, 8f); In5.Hold(Key.W, true); yield return Move("walk", 2.5f, () => Speed() > 0.5f, "3_walking"); In5.Hold(Key.W, false);
             yield return Stand(4.5f, -1f, 8f); In5.Hold(Key.LeftShift, true); In5.Hold(Key.W, true); yield return Move("run", 2f, () => Speed() > 1.5f, null); In5.Hold(Key.W, false); In5.Hold(Key.LeftShift, false);
             yield return Stand(4.5f, 0f, 8f); In5.Hold(Key.W, true); yield return Go(0.4f); In5.Hold(Key.LeftCtrl, true); yield return Go(0.1f); In5.Hold(Key.LeftCtrl, false); yield return Move("tumble (Left Ctrl)", 1.8f, () => act && act.Now != GE.Survival.Move.MoveAct.Act.None, null); In5.Hold(Key.W, false); yield return Go(1f);
