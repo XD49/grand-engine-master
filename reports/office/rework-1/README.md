@@ -53,6 +53,16 @@ They stay where they are until 1c; 1c removes a shadowed number only with the du
   fire.log_turn, fire.rocks) differ only by the Armful settings being loaded by then.
 - The plain-Play dump does NOT read -mySwitches: its "all" run equals "none" and proves nothing about switches. The crash-world run does.
 
+## carried, hit_sound, debris (home 12-29, before the full gate)
+
+- THINGS `carried` = pack / hands / hauled / fixed (any other word is refused), from Coder 6's list (survival/haul-weight-1
+  reports/world/things-1/things.csv), matched by id. Today's things are all pack, except rifle, launcher and pistol = hands (as in his list).
+- Not set, not in his list (not guessed): burnt, rifle_mag, component, powder, flashbang, shotgun, sniper, mg, pistol_mag, shotgun_shells,
+  sniper_clip, mg_belt, mod, pickaxe, mount, coal.
+- To check by home: his list says hands for rifle, launcher and pistol, while the pack carries them today (a carry row, stack 1). Kept as he wrote it.
+- MATERIALS `hit_sound`, `debris`: text, empty today. Not harm; later they replace guessing "wood" from an object's name.
+- Nothing reads any of the three yet. Hauling stays one rule (a hauled thing + a carrier as rows); nothing else goes into the thing table for it.
+
 ## Two questions from the Lead
 
 - Armful (30 points, 10 sticks): read in play. WoodFireRig.cs:383 refuses a pick-up when the arms are full, :724 shows "arms n/30";

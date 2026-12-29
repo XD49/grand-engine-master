@@ -25,6 +25,7 @@ namespace GE.Survival.Core
         public string Name; public CellKind Kind; public float Lo = float.NegativeInfinity, Hi = float.PositiveInfinity; public int MaxLen = 200, MaxItems = 16;
         public bool MayBeEmpty; public string Default = ""; public bool WholeAmounts = true; // Pairs: Lo/Hi limit each amount
         public bool EmptyIsUnset; // Optional: an empty cell is "not set" (TableRow.Has false), never a default and never 0
+        public string[] Words; // Text: when set, the cell must be one of these words
     }
 
     /// <summary>A table's columns and their limits (the code side); the rows are the file's</summary>
@@ -46,6 +47,8 @@ namespace GE.Survival.Core
         public TableSpec Optional(string name, float lo, float hi, bool whole = false) => Add(new TableColumn { Name = name, Kind = whole ? CellKind.Whole : CellKind.Number, Lo = lo, Hi = hi, MayBeEmpty = true, EmptyIsUnset = true });
         /// <summary>Text that may be left empty, and empty means NOT SET (TableRow.Has(col) is false), like Optional</summary>
         public TableSpec OptionalText(string name, int maxLen = 200) => Add(new TableColumn { Name = name, Kind = CellKind.Text, MaxLen = maxLen, MayBeEmpty = true, EmptyIsUnset = true });
+        /// <summary>One word out of a fixed list, or empty = NOT SET (TableRow.Has false); any other word is refused</summary>
+        public TableSpec OptionalWord(string name, params string[] words) => Add(new TableColumn { Name = name, Kind = CellKind.Text, MaxLen = 200, MayBeEmpty = true, EmptyIsUnset = true, Words = words });
         /// <summary>id:amount pairs split by ; (a recipe's parts: stick:4;cloth:1). The ids are not checked against another table</summary>
         public TableSpec Pairs(string name, float lo, float hi, int maxItems = 16, bool mayBeEmpty = true, bool whole = true) => Add(new TableColumn { Name = name, Kind = CellKind.Pairs, Lo = lo, Hi = hi, MaxItems = maxItems, MayBeEmpty = mayBeEmpty, WholeAmounts = whole });
     }
@@ -178,7 +181,9 @@ namespace GE.Survival.Core
                     switch (c.Kind)
                     {
                         case CellKind.Text:
-                            if (v.Length > c.MaxLen) { Fault(wc, $"{v.Length} letters, at most {c.MaxLen}"); ok = false; } else row.SetText(c.Name, v); break;
+                            if (v.Length > c.MaxLen) { Fault(wc, $"{v.Length} letters, at most {c.MaxLen}"); ok = false; }
+                            else if (c.Words != null && System.Array.IndexOf(c.Words, v) < 0) { Fault(wc, $"\"{v}\" is not one of {string.Join(", ", c.Words)}"); ok = false; }
+                            else row.SetText(c.Name, v); break;
                         case CellKind.Number: case CellKind.Whole:
                             if (!Num(v, out float f)) { Fault(wc, $"\"{v}\" is not a number{(v.Contains(',') ? $" (use a point: {v.Replace(',', '.')})" : "")}"); ok = false; break; }
                             if (c.Kind == CellKind.Whole && f != Mathf.Round(f)) { Fault(wc, $"{v} is not a whole number"); ok = false; break; }

@@ -10,6 +10,9 @@ namespace GE.Survival.Items
     //   crash world's CrashWatchMags.cs:73). The readers skip these rows, so nothing changes in play; they are here so every thing has a row.
     //   material, volume_l: every thing names its material, and its one weight will be volume x the material's density (the director 12-29).
     //   Both stay empty ("not set", never 0) until Coder 6's measured pieces come in.
+    //   carried: pack / hands / hauled / fixed, from Coder 6's list (survival/haul-weight-1 reports/world/things-1/things.csv), matched by id;
+    //   a thing not in that list stays not set (listed on reports/office/rework-1). Any other word is refused. Nothing reads it yet.
+    //   hit_sound, debris (materials): text, empty today; later they replace guessing "wood" from an object's name. Not harm.
     // materials: the shape the materials principle (director 12-29) asks for, no rows yet: density, the share taken from each of the five
     //   harms (bullet, blast, cut, crush, heat), how fast it takes heat, how much it holds, how fast it loses it, and "at": what happens
     //   at which temperature, as result:C pairs (catch:300;soften:600;melt:1538). Every number is Optional: an empty cell is NOT SET,
@@ -21,12 +24,14 @@ namespace GE.Survival.Items
             GE.Survival.Core.TableReader.Define(new GE.Survival.Core.TableSpec("things")
                 .Number("kg", 0f, 500f).Whole("stack", 1, 999)
                 .OptionalText("material", 40).Optional("volume_l", 0f, 100000f)
-                .Text("today", 10));
+                .Text("today", 10)
+                .OptionalWord("carried", "pack", "hands", "hauled", "fixed"));
             GE.Survival.Core.TableReader.Define(new GE.Survival.Core.TableSpec("materials")
                 .Optional("density", 0f, 30000f)
                 .Optional("bullet", 0f, 100f).Optional("blast", 0f, 100f).Optional("cut", 0f, 100f).Optional("crush", 0f, 100f).Optional("heat", 0f, 100f)
                 .Optional("takes_heat", 0f, 1e9f).Optional("holds_heat", 0f, 1e9f).Optional("loses_heat", 0f, 1e9f)
                 .Pairs("at", -273f, 10000f, 8, mayBeEmpty: true, whole: false)
+                .OptionalText("hit_sound", 60).OptionalText("debris", 60)
                 .OptionalText("source", 300));
         }
     }

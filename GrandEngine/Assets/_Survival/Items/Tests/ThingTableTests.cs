@@ -55,6 +55,21 @@ namespace GE.Survival.Items.Tests
             }
         }
 
+        // carried comes from Coder 6's list (survival/haul-weight-1 reports/world/things-1/things.csv), matched by id; the things not in
+        // that list stay not set (reports/office/rework-1). Any word but pack / hands / hauled / fixed is refused.
+        [Test]
+        public void CarriedIsOneOfFourWordsOrNotSet()
+        {
+            var t = Load("things");
+            var notSet = t.Rows.Where(r => !r.Has("carried")).Select(r => r.Id).ToArray();
+            CollectionAssert.AreEquivalent(new[] { "burnt", "rifle_mag", "component", "powder", "flashbang", "shotgun", "sniper", "mg", "pistol_mag",
+                "shotgun_shells", "sniper_clip", "mg_belt", "mod", "pickaxe", "mount", "coal" }, notSet, "not in Coder 6's list");
+            CollectionAssert.AreEquivalent(new[] { "rifle", "launcher", "pistol" }, t.Rows.Where(r => r.Has("carried") && r.Text("carried") == "hands").Select(r => r.Id).ToArray());
+            Assert.IsTrue(t.Rows.Where(r => r.Has("carried")).All(r => r.Text("carried") == "pack" || r.Text("carried") == "hands"), "today's things are pack or hands");
+            var bad = TableReader.Parse(TableReader.Spec("things"), "id,kg,stack,material,volume_l,today,carried\nx,1,1,,,carry,pocket\n", "t.csv");
+            Assert.IsTrue(bad.Refused, "a word outside the four is refused");
+        }
+
         [Test]
         public void MaterialAndVolumeAreNotSetYet()
         {
@@ -67,8 +82,8 @@ namespace GE.Survival.Items.Tests
             var t = Load("materials");
             Assert.IsFalse(t.Refused, string.Join(" | ", t.Faults)); Assert.AreEqual(0, t.Rows.Count);
             var cols = TableReader.Spec("materials").Columns.Select(c => c.Name).ToArray();
-            CollectionAssert.AreEqual(new[] { "density", "bullet", "blast", "cut", "crush", "heat", "takes_heat", "holds_heat", "loses_heat", "at", "source" }, cols);
-            var one = TableReader.Parse(TableReader.Spec("materials"), "id,density,bullet,blast,cut,crush,heat,takes_heat,holds_heat,loses_heat,at,source\nsteel,7850,,,,,,,,,soften:600;melt:1510,test\n", "m.csv");
+            CollectionAssert.AreEqual(new[] { "density", "bullet", "blast", "cut", "crush", "heat", "takes_heat", "holds_heat", "loses_heat", "at", "hit_sound", "debris", "source" }, cols);
+            var one = TableReader.Parse(TableReader.Spec("materials"), "id,density,bullet,blast,cut,crush,heat,takes_heat,holds_heat,loses_heat,at,hit_sound,debris,source\nsteel,7850,,,,,,,,,soften:600;melt:1510,,,test\n", "m.csv");
             Assert.IsFalse(one.Refused, string.Join(" | ", one.Faults));
             Assert.IsFalse(one["steel"].Has("bullet"), "an empty harm share is not set, never 0");
             Assert.AreEqual(2, one["steel"].Pairs("at").Length); Assert.AreEqual(600f, one["steel"].Pairs("at")[0].Value);
