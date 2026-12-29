@@ -930,10 +930,13 @@ namespace GE.Survival.Terrain
             if (net == null && Vector2.Dot(down, reg) < 0f) down = -down;
             float k = Smooth(0f, Mathf.Max(1f, S.windBlendM), above);
             var dir = Vector2.Lerp(down, reg, k); if (dir.sqrMagnitude < 1e-6f) dir = reg; dir.Normalize();
-            share = (1f + S.windGainPer100m * above / 100f) * WindShare(Sub(x, z));
+            share = WindGain(above) * WindShare(Sub(x, z));
             if (Forest != null) { float fs = Forest.Alive(x, z); if (fs > 0f) share = Mathf.Lerp(share, DeadForest.WindShare, fs); } // LAND-12K-1: the trees hold the wind
             return dir;
         }
+        float WindGain(float above) => 1f + S.windGainPer100m * above / 100f;
+        /// <summary>The height part of the wind's share alone (1 on the valley floor), without the sub-biome and the forest: WEATHER-WORLD-1 (Coder 3) reads it</summary>
+        public float WindHeight(float x, float z) { var m = new Vector2(x + SpawnM.x, z + SpawnM.y); Frame(m, out _, out float fl); return WindGain(Mathf.Max(0f, HeightM(m.x, m.y) - fl)); }
         public float RegionalWindDeg => regionalDeg;
         float WindShare(SubBiome b)
         {
