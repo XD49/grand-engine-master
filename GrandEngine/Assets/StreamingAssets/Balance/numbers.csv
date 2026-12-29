@@ -213,21 +213,30 @@ lamp.drain_per_s,0.05556,charge the head light uses in a second of light; a powe
 lamp.flicker_share,0.1,share of the battery left when it starts to flicker (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.flicker_hz,7,flickers a second at most (HEADLAMP-1 stand-in; director tunes),0.5,30
 lamp.flicker_low,0.15,share of the light in a flicker (HEADLAMP-1 stand-in; director tunes),0,1
-lamp.debug_cells,2,power cells given with the switch on until the item exists (HEADLAMP-1 stand-in),0,99
-lamp.pool_m,15,m the wide pool reaches (HEADLAMP-1 stand-in; director tunes),1,60
-lamp.pool_deg,140,degrees the wide pool in all (HEADLAMP-1 stand-in; director tunes),20,170
-lamp.pool_light,12,light of the wide pool (HEADLAMP-1 stand-in; director tunes),0,500
+lamp.debug_cells,0,above 0 = he wears the lamp from the start and has this many cells (for test worlds without a bench),0,99
+lamp.pool_m,20,m the wide pool reaches (HEADLAMP-1 stand-in; director tunes),1,60
+lamp.pool_deg,174,degrees the wide pool in all (HEADLAMP-1 stand-in; director tunes),20,176
+lamp.pool_light,24,light of the wide pool (HEADLAMP-1 stand-in; director tunes),0,500
 lamp.pool_down_deg,10,degrees the pool points under the centre (HEADLAMP-1 stand-in; director tunes),0,80
-lamp.pool_ahead_m,0.3,m the pool starts ahead of the lamp (HEADLAMP-1 stand-in; director tunes),0,1
-lamp.pool_off_wall_m,0.9,m the wide pool keeps from a wall ahead (HEADLAMP-1 stand-in; director tunes),0,3
-lamp.centre_m,30,m the bright centre reaches (HEADLAMP-1 stand-in; director tunes),1,100
-lamp.centre_deg,36,degrees the bright centre in all (HEADLAMP-1 stand-in; director tunes),5,120
-lamp.centre_light,900,light of the bright centre (HEADLAMP-1 stand-in; director tunes),0,5000
-lamp.near_light,0.6,most light on the nearest thing it shines at (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.pool_ahead_m,0.1,m the pool starts ahead of the lamp (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.pool_soft,0.1,share of the pool that is evenly bright (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.pool_near_light,1.3,most light of the pool on near snow (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.wall_back_m,0.15,m the pool draws back into his head at a wall (HEADLAMP-1 stand-in; director tunes),0,0.3
+lamp.wall_soft,0.7,share of the pool that is evenly bright at a wall (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.wall_light,3,most light of the pool on a wall right before him (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.centre_soft,0.16,share of the bright centre that is evenly bright (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.centre_up_deg,4,degrees the bright centre points over the crosshair (HEADLAMP-1 stand-in; director tunes),0,20
+lamp.cost_lens,1,lenses for one head light (HEADLAMP-1 stand-in; director tunes),0,99
+lamp.cost_wire,2,wire for one head light (HEADLAMP-1 stand-in; director tunes),0,99
+lamp.cost_cloth,2,cloth for one head light (HEADLAMP-1 stand-in; director tunes),0,99
+lamp.centre_m,60,m the bright centre reaches (HEADLAMP-1 stand-in; director tunes),1,100
+lamp.centre_deg,40,degrees the bright centre in all (HEADLAMP-1 stand-in; director tunes),5,120
+lamp.centre_light,1850,light of the bright centre (HEADLAMP-1 stand-in; director tunes),0,5000
+lamp.near_light,0.85,most light on the nearest thing it shines at (HEADLAMP-1 stand-in; director tunes),0.01,20
 lamp.near_from_m,0.5,m: nearer than this does not dim it more (HEADLAMP-1 stand-in; director tunes),0.1,20
 lamp.shadow,1,1 = the centre casts shadows (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.shadow_near_m,0.5,m from the lamp where shadows start (HEADLAMP-1 stand-in; director tunes),0.05,5
-lamp.view_share,0.7,0 = the head's own way; 1 = the crosshair's way (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.view_share,0.85,0 = the head's own way; 1 = the crosshair's way (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.yaw_deg,60,degrees it turns from the body to a side (HEADLAMP-1 stand-in; director tunes),0,120
 lamp.up_deg,60,degrees it looks up at most (HEADLAMP-1 stand-in; director tunes),0,89
 lamp.down_deg,50,degrees it looks down at most (HEADLAMP-1 stand-in; director tunes),0,89

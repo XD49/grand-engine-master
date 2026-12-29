@@ -27,7 +27,7 @@ namespace GE.Survival.Core
             var l = new List<string>(GateKinds.Keys); foreach (var r in Rows.Rows) l.Add(r.Id); return l;
         }
 
-        /// <summary>Takes one cell of this kind from what he carries; false: he has none of it. The inventory sets this once the item exists; until then (null) the granted cells are used</summary>
+        /// <summary>Takes one cell of this kind from what he carries; false: he has none of it. The pack sets it (Loop.LoopCells). With none there, the granted cells below are used</summary>
         public static Func<string, bool> TakeCell;
         /// <summary>The granted stand-in power cells left, for all devices together</summary>
         public static int DebugCells;
@@ -53,7 +53,7 @@ namespace GE.Survival.Core
         public bool Refill(string kind)
         {
             float c = ChargeOf(kind); if (!Empty || c <= 0f) return false;
-            if (TakeCell != null) { if (!TakeCell(kind)) return false; } else if (kind == PowerCell && DebugCells > 0) DebugCells--; else return false;
+            if (TakeCell != null && TakeCell(kind)) { } else if (kind == PowerCell && DebugCells > 0) DebugCells--; else return false;
             Kind = kind; Charge = c; return true;
         }
         /// <summary>The same with whatever he has, the plainest cell first</summary>

@@ -9,7 +9,7 @@ namespace GE.Survival.Rig
     // HEADLAMP-1 (the director 12-29: "this time make it useful so we can use it", "stick to the head", "turn it on and off, so we can plan how we use it"):
     // a small lamp on a strap round his head. It is a child of the head bone, so whatever poses the body (clip, climb, haul, dodge) carries it.
     // U: on / off. The battery drains only while it is on. Empty, it goes dark and stays on his head; a new power cell makes it full again (the director 12-29: "the power cell instead of remaking the whole lamp").
-    // Behind gear.head_lamp, OFF: nothing of this is made. Until the item and its recipe are in the game's tables, the switch itself gives him one at the start.
+    // Behind gear.head_lamp, OFF: nothing of this is made. ON: he has none at the start; the bench makes one (CrashWatch.CraftSlice.HeadLight), worn at once and empty.
     [DefaultExecutionOrder(30200)] // after everything that poses the body (the axe 30000, the grip 30100)
     public sealed class HeadLamp : MonoBehaviour
     {
@@ -50,7 +50,7 @@ namespace GE.Survival.Rig
         public string Fitted { get; private set; } = "";
 
         PlayerRig rig; Transform head, gear, lens; Light centre, pool; Material lensMat; Quaternion bindToBody = Quaternion.identity;
-        Vector3 bobWay = Vector3.forward, wayNow; bool fresh = true; Quaternion standWas = Quaternion.identity; float centreC, poolC, ahead, sayT = -99f, flick = 1f; string say = ""; GameHud hud; float hudT;
+        Vector3 bobWay = Vector3.forward, wayNow; bool fresh = true, relit = true; float even; Quaternion standWas = Quaternion.identity; float centreC, poolC, ahead, sayT = -99f, flick = 1f; string say = ""; GameHud hud; float hudT;
         readonly RaycastHit[] hits = new RaycastHit[16];
 
         /// <summary>PlayerRig calls it once his body stands; with the switch off it does nothing</summary>
@@ -59,7 +59,7 @@ namespace GE.Survival.Rig
             if (!SwitchOn || !rig || !rig.Mix || rig.GetComponent<HeadLamp>()) return;
             var l = rig.gameObject.AddComponent<HeadLamp>(); l.rig = rig; I = l;
             if (!l.Fit()) { Debug.LogError("HEADLAMP: his body has no head bone; no lamp"); Destroy(l); return; }
-            l.Wear(); CellPower.DebugCells = Mathf.RoundToInt(HeadLampSettings.Live.debugCells); // the stand-ins for crafting one and for the first box's cells
+            l.gear.gameObject.SetActive(false); CellPower.DebugCells = Mathf.RoundToInt(HeadLampSettings.Live.debugCells); if (CellPower.DebugCells > 0) l.Wear(); // lamp.debug_cells: a test world without a bench
         }
         void OnDestroy() { if (gear) Destroy(gear.gameObject); if (centre) Destroy(centre.gameObject); if (pool) Destroy(pool.gameObject); if (lensMat) Destroy(lensMat); if (I == this) I = null; }
 
@@ -85,7 +85,7 @@ namespace GE.Survival.Rig
             if (Power.Empty && !Refill()) { Sfx.Play("lamp_off", lens.position, 0.4f, 1.2f); Tell("the head light needs a power cell"); return; }
             Set(!On); Clicks++; Sfx.Play(On ? "lamp_on" : "lamp_off", lens.position, 0.6f);
         }
-        void Set(bool on) { On = on && Worn && !Power.Empty; fresh = true; Show(On ? 1f : 0f); }
+        void Set(bool on) { On = on && Worn && !Power.Empty; relit = true; Show(On ? 1f : 0f); }
         void Empty() { Set(false); RanOut++; Sfx.Play("lamp_off", lens.position, 0.8f, 0.6f); Tell("the head light is empty"); }
         void Tell(string s) { say = s; sayT = Time.time; }
 
@@ -105,7 +105,7 @@ namespace GE.Survival.Rig
         // ---------------- the light ----------------
         void LateUpdate()
         {
-            if (!On || !head) return;
+            if (!Worn || !head) { fresh = true; return; } // it keeps its way while it is dark too, so a light switched on in a tumble goes on from there
             var s = HeadLampSettings.Live; float dt = Time.deltaTime; var body = rig.Mix.transform;
             var fwd = body.forward; fwd.y = 0f; if (fwd.sqrMagnitude < 1e-4f) fwd = rig.Player.transform.forward; fwd.y = 0f;
             // his standing frame: which way he faces. Head over heels (the tumble) the body has none, so the last one stands
@@ -119,16 +119,16 @@ namespace GE.Survival.Rig
             var way = stand * Vector3.Slerp(bobWay, look, s.viewShare);
             wayNow = fresh ? way : Vector3.RotateTowards(wayNow, Vector3.Slerp(wayNow, way, 1f - Mathf.Exp(-dt / Mathf.Max(0.001f, s.turnS))), s.turnDegS * Mathf.Deg2Rad * dt, 0f);
             var rot = Quaternion.LookRotation(wayNow, Vector3.up); var at = lens.position + wayNow * 0.03f;
-            centre.transform.SetPositionAndRotation(at, rot); var down1 = Quaternion.AngleAxis(s.poolDownDeg, rot * Vector3.right) * rot;
+            centre.transform.SetPositionAndRotation(at, Quaternion.AngleAxis(-s.centreUpDeg, rot * Vector3.right) * rot); var down1 = Quaternion.AngleAxis(s.poolDownDeg, rot * Vector3.right) * rot; fresh = false; if (!On) return;
             // the nearest thing straight ahead, to the sides and above sets how bright the centre may be: near snow never burns white, far things still get all of it
             float off = Mathf.Tan(s.centreDeg * 0.4f * Mathf.Deg2Rad), c = s.centreLight, front = s.centreM, cos;
             for (int k = 0; k < 4; k++) { float d = Free(at, rot * new Vector3(k == 1 ? off : k == 2 ? -off : 0f, k == 3 ? off : 0f, 1f).normalized, s.centreM, out cos); if (k == 0) front = d; c = Mathf.Min(c, Most(s, d, cos)); }
-            // the wide pool: close to a wall it draws back from it, so the wall he climbs gets a wide patch and not a dot
-            float go = Mathf.Clamp(front - s.poolOffWallM, -s.poolOffWallM, s.poolAheadM), e = 1f - Mathf.Exp(-dt / 0.15f); ahead = fresh ? go : Mathf.Lerp(ahead, go, e);
-            float low = Free(at, down1 * Vector3.forward, s.poolM, out cos), p = Mathf.Min(s.poolLight, Mathf.Min(Most(s, low - Mathf.Min(0f, ahead), cos), Most(s, front - Mathf.Min(0f, ahead), 1f)));
-            centreC = fresh ? c : Mathf.Lerp(centreC, c, e); poolC = fresh ? p : Mathf.Lerp(poolC, p, e);
+            // the wide pool: at a wall right before him (he climbs) it goes back inside his head, evener and brighter, so the wall gets a wide patch and not a dot; never behind him, where it would light his back
+            float wall = Mathf.InverseLerp(1.5f, 0.6f, front), go = Mathf.Lerp(s.poolAheadM, -s.wallBackM, wall), e = 1f - Mathf.Exp(-dt / 0.15f); ahead = relit ? go : Mathf.Lerp(ahead, go, e); even = relit ? wall : Mathf.Lerp(even, wall, e);
+            float most = Mathf.Lerp(s.poolNearLight, s.wallLight, wall) / Mathf.Max(0.01f, s.nearLight), low = Free(at, down1 * Vector3.forward, s.poolM, out cos), p = Mathf.Min(s.poolLight, most * Mathf.Min(Most(s, low - Mathf.Min(0f, ahead), cos), Most(s, front - Mathf.Min(0f, ahead), 1f)));
+            centreC = relit ? c : Mathf.Lerp(centreC, c, e); poolC = relit ? p : Mathf.Lerp(poolC, p, e);
             pool.transform.SetPositionAndRotation(at + wayNow * ahead, down1);
-            Flicker(s); fresh = false; Show(flick);
+            Flicker(s); relit = false; Show(flick);
         }
         // the most a light may give a thing this far off that it meets at this slant
         static float Most(HeadLampSettings s, float d, float cos) { float m = Mathf.Max(s.nearFromM, d); return s.nearLight * m * m / Mathf.Max(0.5f, cos); }
@@ -146,7 +146,7 @@ namespace GE.Survival.Rig
             if (lit)
             {
                 centre.color = pool.color = c; centre.range = s.centreM; pool.range = s.poolM;
-                centre.spotAngle = s.centreDeg; centre.innerSpotAngle = s.centreDeg * 0.25f; pool.spotAngle = s.poolDeg; pool.innerSpotAngle = s.poolDeg * 0.2f;
+                centre.spotAngle = s.centreDeg; centre.innerSpotAngle = s.centreDeg * s.centreSoft; pool.spotAngle = s.poolDeg; pool.innerSpotAngle = s.poolDeg * Mathf.Lerp(s.poolSoft, s.wallSoft, even);
                 centre.intensity = centreC * k; pool.intensity = poolC * k;
                 centre.shadows = s.shadow > 0.5f ? LightShadows.Soft : LightShadows.None; centre.shadowNearPlane = s.shadowNearM;
             }

@@ -22,7 +22,16 @@ namespace GE.Survival.Rig
             H<HeadLampSettings>("lamp.pool_light", s => s.poolLight, (s, v) => s.poolLight = v);
             H<HeadLampSettings>("lamp.pool_down_deg", s => s.poolDownDeg, (s, v) => s.poolDownDeg = v);
             H<HeadLampSettings>("lamp.pool_ahead_m", s => s.poolAheadM, (s, v) => s.poolAheadM = v);
-            H<HeadLampSettings>("lamp.pool_off_wall_m", s => s.poolOffWallM, (s, v) => s.poolOffWallM = v);
+            H<HeadLampSettings>("lamp.pool_soft", s => s.poolSoft, (s, v) => s.poolSoft = v);
+            H<HeadLampSettings>("lamp.pool_near_light", s => s.poolNearLight, (s, v) => s.poolNearLight = v);
+            H<HeadLampSettings>("lamp.wall_back_m", s => s.wallBackM, (s, v) => s.wallBackM = v);
+            H<HeadLampSettings>("lamp.wall_soft", s => s.wallSoft, (s, v) => s.wallSoft = v);
+            H<HeadLampSettings>("lamp.wall_light", s => s.wallLight, (s, v) => s.wallLight = v);
+            H<HeadLampSettings>("lamp.centre_soft", s => s.centreSoft, (s, v) => s.centreSoft = v);
+            H<HeadLampSettings>("lamp.centre_up_deg", s => s.centreUpDeg, (s, v) => s.centreUpDeg = v);
+            H<HeadLampSettings>("lamp.cost_lens", s => s.costLens, (s, v) => s.costLens = v);
+            H<HeadLampSettings>("lamp.cost_wire", s => s.costWire, (s, v) => s.costWire = v);
+            H<HeadLampSettings>("lamp.cost_cloth", s => s.costCloth, (s, v) => s.costCloth = v);
             H<HeadLampSettings>("lamp.centre_m", s => s.centreM, (s, v) => s.centreM = v);
             H<HeadLampSettings>("lamp.centre_deg", s => s.centreDeg, (s, v) => s.centreDeg = v);
             H<HeadLampSettings>("lamp.centre_light", s => s.centreLight, (s, v) => s.centreLight = v);
