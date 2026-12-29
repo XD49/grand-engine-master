@@ -45,6 +45,7 @@
 - **Its name in the file:** `craft.slice`
 - **What it does:** the first crafting slice: a bench at the wake hull, built by hand from wreck metal, with its own list (warm clothes, ammo), scrap and loose cloth and powder lying round the wreck, and the axe breaking big scrap.
 - **Default: OFF.** Off is the old bench as today: its ghost by the cloth, F on it.
+- **Not finished:** in some worlds a press of F picks nothing up, and the bench can't be used after it is built.
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
