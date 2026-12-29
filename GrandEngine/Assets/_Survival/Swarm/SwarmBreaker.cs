@@ -172,7 +172,7 @@ namespace GE.Survival.Swarm
                         Lowered = Mathf.MoveTowards(Lowered, 0f, dt * 2f); Glow = Mathf.MoveTowards(Glow, 0f, dt * 2f);
                         if (to == Vector3.zero) break;
                         bool wary = WaterOn && !InDeep, over = wary && !Dry(to, Mathf.Max(0f, dist - FrontM)); // over: deep water between it and what it wants
-                        if (wary) { var w = Shore(to, dist, now); if (w == Vector3.zero) { yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 60f * dt); break; } to = w; } else shoreSide = 0; // no way along the edge: it stands, facing him
+                        if (wary) { var w = Shore(to, dist, now); if (w == Vector3.zero) { yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 60f * dt); break; } to = w; } else way.Clear(); // no way in reach: it stands at the edge, facing him
                         float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, 60f * dt);
                         if (Hunting && !fresh && !over && dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
                         var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * Wade * Feet(fwd) * dt;
@@ -314,7 +314,7 @@ namespace GE.Survival.Swarm
         // ENEMY-GROUND-1 (home 12-29): deep water stops it too, by the shared ground call's one rule; walls, rocks and trees stay its own (above)
         static bool WaterOn { get { var r = SwarmRig.I; return r && r.settings.groundRules && r.settings.waterCloses; } } // the swarm's switch: one for every machine
         const float FrontM = 1f; // its front feet, m ahead of its middle
-        public int EdgeStops { get; private set; } public int ShoreSide => shoreSide; // read-outs (gates)
+        public int EdgeStops { get; private set; } public int WaySearches { get; private set; } public float WayMs { get; private set; } public bool OnWay => way.Count > 0; // read-outs (gates)
         bool DeepAt(Vector3 p) { ground.Host = host; return host.Ground != null && ground.WaterCloses(p.x, p.z, FeetData); }
         bool InDeep => DeepAt(transform.position); // it already stands in it (thrown in, or the switch came on): nothing holds it, it walks out as before
         // no closed water from its middle to ahead m past its front feet, along dir (a corner of the pool between the two counts too)
@@ -322,22 +322,45 @@ namespace GE.Survival.Swarm
         {
             dir.y = 0f; dir.Normalize(); var p = transform.position; float far = FrontM + ahead; int n = Mathf.Max(1, Mathf.CeilToInt(far / 0.35f)); for (int i = 1; i <= n; i++) if (DeepAt(p + dir * (far * i / n))) return false; return true;
         }
-        // at the edge: it keeps to one side along the water till the way is clear and it is nearer than where it met it; no luck for shoreFor s: the
-        // other side; no luck there: it stands 3 s facing him, then tries again for twice as long. Not a way finder (it has no map). zero = stand
-        int shoreSide, shoreTries; float shoreHit, shoreT, shoreFor = 10f, shoreWait, shorePick; Vector3 shoreWay;
+        // deep water between it and him: it looks once for a dry way within WayR m (to a spot with a clear line to him) and walks it. None: it goes to the
+        // edge, turns to him and waits. It looks again when he has moved 2 m, when it has come to the edge, or after 10 s (ice may have closed). zero = stand
+        const int WayR = 24; readonly List<Vector3> way = new List<Vector3>(); Vector3 wayTo, wayFrom, wayPos; float wayT = -99f, wayPosT; bool atEdge;
         Vector3 Shore(Vector3 to, float dist, float now)
         {
-            var d = to.normalized; if (now < shoreWait) return Dry(d, Mathf.Min(3f, dist)) ? d : Vector3.zero;
-            if (shoreSide == 0)
+            var me = transform.position; var d = to.normalized; if (Dry(to, Mathf.Max(0f, dist - FrontM))) { way.Clear(); atEdge = false; return d; }
+            float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
+            bool edge = !Dry(d, 0.5f), look = Flat(me + to - wayTo) > 2f || now - wayT >= 10f || (edge && way.Count == 0 && Flat(me - wayFrom) > 3f);
+            if (look && now - wayT >= 1f) { var sw = System.Diagnostics.Stopwatch.StartNew(); FindWay(me, me + to); wayTo = me + to; wayFrom = wayPos = me; wayT = wayPosT = now; WaySearches++; WayMs = Mathf.Max(WayMs, (float)sw.Elapsed.TotalMilliseconds); }
+            if (way.Count > 0)
             {
-                if (Dry(d, 1f)) return d; float l = 999f, r = 999f; for (float a = 15f; a <= 165f; a += 15f) { if (r > 900f && Dry(Quaternion.Euler(0f, a, 0f) * d, 1.5f)) r = a; if (l > 900f && Dry(Quaternion.Euler(0f, -a, 0f) * d, 1.5f)) l = a; }
-                if (l > 900f && r > 900f) return Vector3.zero; shoreSide = l < r ? -1 : 1; shoreHit = dist; shoreT = now; shoreTries = 0; shorePick = 0f;
+                if (Flat(me - wayPos) > 0.5f) { wayPos = me; wayPosT = now; } else if (now - wayPosT > 5f) way.Clear(); // something else holds it: it waits instead
+                while (way.Count > 1 && (Flat(way[0] - me) < 0.8f || Dry(way[1] - me, Mathf.Max(0f, Flat(way[1] - me) - FrontM)))) way.RemoveAt(0);
+                if (way.Count == 1 && Flat(way[0] - me) < 0.8f) way.Clear();
+                if (way.Count > 0) { atEdge = false; var w = way[0] - me; w.y = 0f; return w.normalized; }
             }
-            else if (dist < shoreHit - 1f && Dry(d, 3f)) { shoreSide = 0; shoreFor = 10f; return d; }
-            if (now - shoreT > shoreFor) { shoreT = now; shorePick = 0f; shoreSide = -shoreSide; if (++shoreTries >= 2) { shoreSide = 0; shoreFor = Mathf.Min(80f, shoreFor * 2f); shoreWait = now + 3f; return Vector3.zero; } }
-            if (now < shorePick && Dry(shoreWay, 0.5f)) return shoreWay; // it holds a way for half a second: no shaking between two
-            shorePick = now + 0.5f; for (float a = 15f; a <= 165f; a += 15f) { shoreWay = Quaternion.Euler(0f, shoreSide * a, 0f) * d; if (Dry(shoreWay, 1.5f)) return shoreWay; }
-            shorePick = 0f; return Vector3.zero;
+            if (atEdge ? Dry(d, 1.5f) : !edge) { atEdge = false; return d; } atEdge = true; return Vector3.zero;
+        }
+        // the squares (1 m) round it that its feet can use, from its own outward; the first whose straight line to him is dry ends the way
+        void FindWay(Vector3 me, Vector3 goal)
+        {
+            way.Clear(); const int n = WayR * 2 + 1; var deep = new bool[n * n]; var from = new int[n * n]; Vector3 At(int c) => new Vector3(me.x + c % n - WayR, 0f, me.z + c / n - WayR);
+            for (int c = 0; c < deep.Length; c++) { var p = At(c); deep[c] = !host.Ground.Contains(p.x, p.z) || DeepAt(p); from[c] = -1; }
+            bool Near(int c) { int x = c % n, z = c / n; for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { int a = x + dx, b = z + dz; if (a >= 0 && b >= 0 && a < n && b < n && deep[b * n + a]) return true; } return false; }
+            int s0 = WayR * n + WayR; var q = new Queue<int>(); q.Enqueue(s0); from[s0] = s0;
+            while (q.Count > 0)
+            {
+                int c = q.Dequeue(), x = c % n, z = c / n; var p = At(c);
+                if (c != s0 && x % 2 == 0 && z % 2 == 0 && !Near(c))
+                {
+                    var l = goal - p; l.y = 0f; float len = l.magnitude; bool dry = true; for (float s = 0f; s <= len && dry; s += 0.7f) dry = !DeepAt(p + l * (s / Mathf.Max(0.01f, len)));
+                    if (dry) { for (int k = c; k != s0; k = from[k]) way.Add(At(k)); way.Reverse(); return; }
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    int a = x + (i == 0 ? 1 : i == 1 ? -1 : 0), b = z + (i == 2 ? 1 : i == 3 ? -1 : 0); if (a < 0 || b < 0 || a >= n || b >= n) continue; int k = b * n + a; if (from[k] >= 0 || deep[k]) continue;
+                    if (Near(k) && Mathf.Abs(a - WayR) + Mathf.Abs(b - WayR) > 3) continue; from[k] = c; q.Enqueue(k); // a square beside deep water only to get away from the edge it stands at
+                }
+            }
         }
         float Wade { get { var p = transform.position; return host.Ground != null && host.Ground.WaterDepth(p.x, p.z) > 0.2f ? settings.wadeX : 1f; } } // ENV-1: open water only slows it
         void Move(Vector3 p) { if (host.Ground != null) p.y = host.Ground.SurfaceHeight(p.x, p.z); transform.position = p; }

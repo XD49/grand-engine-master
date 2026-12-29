@@ -282,11 +282,35 @@ namespace GE.Survival.Swarm.EditorTools
             bool Holds(Big r) => r.Frames == 0;
             Check(walk[0].Frames > 0 && run[0].Frames > 0, "charger, switch OFF: it walks and charges into the deep water, as today");
             Check(Holds(walk[1]) && Holds(run[1]) && run[1].Stops == 1, "charger, switch ON: walking or charging, its middle never stands in water deeper than its own depth; the charge stops at the edge"); Check(!Holds(walk[0]) && !Holds(run[0]), "  planted fault: the switch left off fails that same question");
-            Check(walk[1].Flips <= walk[1].T * 0.5f, $"charger, switch ON: no shaking at the edge ({walk[1].Flips} changes of turning side in {walk[1].T:0} s; at most one in 2 s)");
+            Check(walk[1].Flips <= (walk[1].In ? walk[1].T * 0.2f : 2f), $"charger, switch ON, to the far side: no shaking ({walk[1].Flips} changes of turning side in {walk[1].T:0} s; {(walk[1].In ? "on its way round, at most one in 5 s" : "no way found, at most 2")})");
+            yield return Waits(pat, from, way, deep, lim);
             Check(gotDry && wall[0].Walls == 1 && wall[1].Walls == 1, "charger: it smashes a wall the same with the switch OFF and ON");
             // the switch comes on while it stands in the deep
             pat.settings.waterCloses = false; var t = SwarmBreaker.Make(deep, way); yield return null; yield return null; t.LeaveTo = to; pat.settings.waterCloses = true; float tt = 0f; while (tt < 60f && gc.Host.Ground.WaterDepth(t.transform.position.x, t.transform.position.z) > lim) { tt += Time.deltaTime; yield return null; }
             Check(tt < 60f, $"charger, the switch turned on while it stands in {dm:0.00} m: not trapped, its middle is out of the deep after {tt:0.0} s"); Object.Destroy(t.gameObject); pat.settings.waterCloses = false; yield return null;
+        }
+        // he stands still where no dry way leads (in the deep itself): it goes to the edge, turns to him once and waits; he comes round to its side: it charges
+        static IEnumerator Waits(SwarmRig pat, Vector3 from, Vector3 way, Vector3 deep, float lim)
+        {
+            var g = pat.Host.Ground; var pl = pat.Host.Player; var keep = pl.transform.position; float yaw0 = pl.transform.eulerAngles.y; var hunt = typeof(SwarmBreaker).GetField("huntTo", Any); var got = new Big[2]; var still = new float[2]; SwarmBreaker b = null;
+            Say($"FORCED: he is set down in the deep at {P(deep)} and stands still; the charger, made at {P(from)}, is told to hunt him");
+            for (int n = 0; n < 2; n++)
+            {
+                pat.settings.waterCloses = n == 1; b = SwarmBreaker.Make(from, way); yield return null; yield return null; float t = 0f, y0 = b.transform.eulerAngles.y, sgn = 0f, st = 0f; var r = new Big { Near = 999f }; var last = b.transform.position;
+                while (t < 45f && !r.In)
+                {
+                    pl.Teleport(deep + Vector3.up * 0.05f, yaw0); hunt.SetValue(b, Time.time + 5f); yield return null; float dt = Time.deltaTime; t += dt; var p = b.transform.position; float y = b.transform.eulerAngles.y, dy = Mathf.DeltaAngle(y0, y); y0 = y; if (g.WaterDepth(p.x, p.z) > lim) r.Frames++;
+                    if (Mathf.Abs(dy) > 0.02f) { if (sgn != 0f && Mathf.Sign(dy) != sgn) r.Flips++; sgn = Mathf.Sign(dy); } if (Flat(p - last) > 0.02f || Mathf.Abs(dy) > 0.02f) st = 0f; else st += dt; last = p; r.Near = Mathf.Min(r.Near, Flat(p - deep)); r.In = r.Near < 3f || b.Now == SwarmBreaker.State.Charge;
+                }
+                r.T = t; got[n] = r; still[n] = st; var face = deep - b.transform.position; float offDeg = Mathf.Abs(Mathf.DeltaAngle(b.transform.eulerAngles.y, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg));
+                Say($"  charger, switch {(n == 0 ? "OFF" : "ON")}, he stands still in the deep: {(r.In ? $"it came at him after {t:0.0} s" : $"after {t:0} s it stands {Flat(face):0.0} m from him, {offDeg:0} deg off facing him, still for the last {st:0.0} s")}; changes of turning side {r.Flips}, frames too deep {r.Frames}; looks for a way {b.WaySearches}, the dearest {b.WayMs:0.00} ms"); if (n == 0) { Object.Destroy(b.gameObject); yield return null; }
+            }
+            bool Stood(int n) => !got[n].In && got[n].Frames == 0 && got[n].Flips <= 2 && still[n] > 10f;
+            Check(Stood(1), $"charger, switch ON: barred from him it stands at the edge and waits ({got[1].Flips} changes of turning side; at most 2)"); Check(!Stood(0), "  planted fault: the switch left off fails that same question");
+            // he comes round: a dry spot on its side, 12 m from it, a dry line between
+            var c = b.transform.position; Vector3 spot = default; bool ok = false; for (int i = 0; i < 24 && !ok; i++) { var d = Quaternion.Euler(0f, 180f + (i % 2 == 0 ? 1 : -1) * (i / 2) * 15f, 0f) * way; ok = true; for (float s = 1f; s <= 13f && ok; s += 0.5f) { var q = c + d * s; ok = g.Contains(q.x, q.z) && g.WaterDepth(q.x, q.z) < 0.2f && (pat.Blocked == null || !pat.Blocked(q.x, q.z)); } spot = c + d * 12f; }
+            spot.y = g.SurfaceHeight(spot.x, spot.z); float tc = 0f; while (ok && tc < 25f && b.Now != SwarmBreaker.State.Charge) { pl.Teleport(spot + Vector3.up * 0.05f, yaw0); hunt.SetValue(b, Time.time + 5f); tc += Time.deltaTime; yield return null; }
+            Check(ok && b.Now == SwarmBreaker.State.Charge, $"charger, switch ON: he comes round to its side (12 m from it) and it charges again, after {tc:0.0} s"); Object.Destroy(b.gameObject); pl.Teleport(keep, yaw0); pat.settings.waterCloses = false; yield return null;
         }
         // the two slope switches: one machine up a hill, watched frame by frame against the gate's own copy of the slope rule
         struct Climb { public float T, Went, Rule; public int With, Plain, Cross; }
