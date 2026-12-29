@@ -12,7 +12,7 @@ namespace GE.Survival.FireScene
     // the fine snow layer. The pole trails behind the hand (Drag: towed), so a turn swings it round late.
     public sealed partial class WoodFireRig
     {
-        public bool DragOnly(WoodPiece p) => p != null && (p.Kg + p.S[0].Water * p.S.Length > handsMaxKg || p.Len > ArmfulSettings.Live.dragFromLenM);
+        public bool DragOnly(WoodPiece p) => p != null && (ArmfulSettings.KgOf(p) > handsMaxKg || p.Len > ArmfulSettings.Live.dragFromLenM);
         public float DragPullNow { get; private set; }
         public float DragShareNow { get; private set; } = 1f;
         [System.NonSerialized] public int GrooveCalls, GroovePresses; [System.NonSerialized] public string GrooveWhy = "-"; [System.NonSerialized] public Vector3 GrooveAt; [System.NonSerialized] public float GrooveDeepest;
@@ -25,7 +25,7 @@ namespace GE.Survival.FireScene
             var w = one.Valley.Player;
             if (Dragged == null || Hold == null) { DragPullNow = 0f; DragShareNow = 1f; w.SetSpeedShare(this, 1f); grooveSet = false; return; }
             var p = Dragged; var far = dragByA ? p.B : p.A;
-            float kg = p.Kg + p.S[0].Water * p.S.Length, groundKg = kg * (1f - dragLoad);
+            float kg = ArmfulSettings.KgOf(p), groundKg = kg * (1f - dragLoad); // ONE-WEIGHT-1: on, as drawn
             float loose = bound != null ? bound.LooseDepth(far.x, far.z) : 0f, sin = 0f;
             var dir = w.FlatVelocity; dir.y = 0f;
             if (dir.sqrMagnitude > 0.01f && bound != null)
@@ -53,7 +53,7 @@ namespace GE.Survival.FireScene
             float loose = dragFeet && dragFeet.Rig && dragFeet.Rig.Body ? Mathf.Max(0f, top - dragFeet.Rig.Body.SoleY(c.x, c.z)) : bound != null ? bound.LooseDepth(c.x, c.z) : 0.08f;
             // SNOW-MARK (director 12-17): the groove's depth by the stem's kg per metre (18 kg x 5 m thin tree about 2.5 cm, rounds and big
             // stems deeper), never deeper than the loose snow (the crust and firm ground under it stay)
-            float kgm = (p.Kg + p.S[0].Water * p.S.Length) / Mathf.Max(0.3f, p.Len);
+            float kgm = ArmfulSettings.KgOf(p) / Mathf.Max(0.3f, p.Len); // ONE-WEIGHT-1: on, as drawn
             float depth = Mathf.Min(Mathf.Clamp(GrooveBaseM + GroovePerKgM * kgm, 0.01f, GrooveMaxM), loose);
             GrooveWhy = $"loose {loose * 100f:0.0} cm, depth {depth * 100f:0.0} cm, top {top:0.00}, feet {(dragFeet ? "yes" : "no")}";
             if (depth <= 0.005f) return;

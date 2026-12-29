@@ -98,7 +98,7 @@ namespace GE.Survival.Loop
                 if (Vector3.Distance(c1, c2) <= WoodFireRig.VisR(a) + pad) { what = a.Name; return true; }
             }
             var it = ItemAimed(out _);
-            if (it) { var row = items.Table.rows[it.Row]; if (Inv.HasRoom(InvId(row)) && Passes(ray, it.transform.position, Mathf.Max(row.size.x, row.size.y, row.size.z) * 0.5f * GE.Survival.Items.DropLook.Of(row).z + pad)) { what = InvId(row); return true; } }
+            if (it) { var row = items.Table.rows[it.Row]; if (Inv.HasRoom(InvId(row)) && Passes(ray, it.transform.position, Mathf.Max(row.Size.x, row.Size.y, row.Size.z) * 0.5f * GE.Survival.Items.DropLook.Of(row).z + pad)) { what = InvId(row); return true; } }
             if (BundleAimed(out var b) && Passes(ray, b.Go.position, 0.2f + pad)) { what = "the bundle"; return true; }
             if (rig.DipAimed) { what = "the fire, for the stick in his hand"; return true; }
             if (craft && craft.BenchOnCrosshair(out _)) { what = "the bench"; return true; }
@@ -211,8 +211,8 @@ namespace GE.Survival.Loop
             var pl = one.Valley.Player.transform; var me = pl.position; var d = rig.AimPoint - me; d.y = 0f;
             float reach = Mathf.Min(rig.pickReachM, settings ? settings.stoneDownM : 2f), near = 0.7f;
             if (d.sqrMagnitude < 1e-4f) { d = pl.forward; d.y = 0f; }
-            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
-            float yaw = Random.Range(0f, 360f); at.y -= rig.StoneDent(at, items.Table.rows[row].size, yaw); // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
+            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].Size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
+            float yaw = Random.Range(0f, 360f); at.y -= rig.StoneDent(at, items.Table.rows[row].Size, yaw); // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
             Inv.TakeFrom(Inv.Selected); StonesDown++;
             LastStone = items.SetByHand(id, at, yaw, 100000 + StonesDown);
             Say($"{id} put down ({Inv.CountOf(id)} left)"); return true;

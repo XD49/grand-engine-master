@@ -370,7 +370,8 @@ namespace GE.Survival.FireScene
             if (GE.Survival.Core.OldHud.Tests && kb.f3Key.wasPressedThisFrame) Snow.InfoRowsShown = !Snow.InfoRowsShown; // FIRE2-GATE: the weather/snow/load rows (debug)
             if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
         }
-        float HandsKg { get { float k = 0f; foreach (var h in Hands) k += h.Kg; return k; } }
+        float HandsKg { get { float k = 0f; foreach (var h in Hands) k += HandKg(h); return k; } }
+        static float HandKg(WoodPiece h) => ArmfulSettings.OneWeight ? ArmfulSettings.KgOf(h) : h.Kg; // ONE-WEIGHT-1: off, the wood alone as before; on, as drawn (with its water)
         // what F may take (the aim label asks this too, so the label and F agree): a burning piece only if thin (a stick) or by a cold end
         // (3+ parts: a branch, a trunk); heavier than the hands carry: dragged by one end, with empty hands
         public bool CanTake(WoodPiece p, out string why)
@@ -383,7 +384,7 @@ namespace GE.Survival.FireScene
             if (Live != null && !ArmFits(p)) { why = $"the arms are full ({ArmLoad}/{ArmfulSettings.Live.budget}): Q set down, hold Q all"; return false; }
             if (p.AnyHot && p.Cm > brandMaxCm && ColdEnd(p) < 0) { why = $"the {p.Name} is burning: no cold end to take it by"; return false; }
             if (Heavy(p)) { if (Hands.Count > 0) { why = $"the {p.Name} needs both hands: put the rest down"; return false; } return true; }
-            if (HandsKg + p.Kg > handsMaxKg) { why = "the hands are full"; return false; }
+            if (HandsKg + HandKg(p) > handsMaxKg) { why = "the hands are full"; return false; }
             return true;
         }
         // HANDS-2 (Lead 12-13): drag only when longer than ArmfulSettings.dragFromLenM or heavier than handsMaxKg
