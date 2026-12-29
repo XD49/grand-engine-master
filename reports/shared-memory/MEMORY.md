@@ -228,3 +228,4 @@
 - [One heat rule, all materials](one-heat-rule-all-materials.md) — 29 Dec APPROVED: every thing has a material, heat = 5th harm kind, temperature in the rule; wood + rocks first, rest per feature
 - [Charger ignores snow, packs it](charger-ignores-snow-packs-it.md) — 29 Dec DECIDED: never slowed by snow; packs a lane the player can use; shows its strength
 - [Kept changes: seven picks](kept-changes-seven-picks.md) — 29 Dec DECIDED: what the world remembers; many ground things respawn (a column per row), groups stay, base safe while away
+- [Heater is a slot](heater-is-a-slot-heat-carriers.md) — 29 Dec DECIDED: heater holds a heat source (stone, embers tin, heat cell); hot things warm whoever holds or carries them; torch + hot rock in arms
