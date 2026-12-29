@@ -18,7 +18,7 @@ namespace GE.Survival.FireScene
     {
         [Tooltip("The far light's range = its distance to the snow at the warm edge x this (a point light fades to nothing at its range)")] public float rangeX = 1.3f;
         [Tooltip("The light on the snow at the warm edge, as a share of the light on the snow at 1 m (fitted: the 5 % line on the edge)")] public float edgeShare = 0.05f;
-        [Tooltip("The far light's height over the fire = the warm edge x this: higher is a flatter, broader pool (the falloff)")] public float farHeightX = 0.5f;
+        [Tooltip("The far light's height over the fire = the warm edge x this: higher is a flatter, broader pool (the falloff); raised by itself when a big fire's edge is too far for it")] public float farHeightX = 0.5f;
         [Tooltip("Near the fire (0.5, 1, 2 m) at most this share of today's light, the far light counted in (below 1 mends the burnt-out yellow)")] public float nearMost = 0.7f;
         [Tooltip("The far light at most this intensity (a huge fire stays a fire, not a flood lamp)")] public float maxIntensity = 60f;
     }
@@ -45,6 +45,9 @@ namespace GE.Survival.FireScene
             var p = new Plan { near = 1f }; if (edgeM <= 0.05f || r0 <= 0f) return p;
             h0 = Mathf.Max(0.05f, h0); float q = Mathf.Max(0f, S.edgeShare);
             p.farH = Mathf.Max(0.5f, edgeM * Mathf.Max(0.05f, S.farHeightX)); p.farRange = Mathf.Sqrt(edgeM * edgeM + p.farH * p.farH) * Mathf.Max(1.05f, S.rangeX);
+            // a big fire's edge is far: a far lamp that low lights the edge under q of what it gives at 1 m, and no share of it makes the edge q. Raised until it can (at most 2 x the edge up)
+            for (int up = 0; up < 40 && p.farH < 2f * edgeM && FloorLight(edgeM, p.farH, p.farRange) < 1.5f * q * FloorLight(1f, p.farH, p.farRange); up++)
+            { p.farH *= 1.1f; p.farRange = Mathf.Sqrt(edgeM * edgeM + p.farH * p.farH) * Mathf.Max(1.05f, S.rangeX); }
             float g01 = FloorLight(1f, h0, r0), g0e = FloorLight(edgeM, h0, r0), gf1 = FloorLight(1f, p.farH, p.farRange), gfe = FloorLight(edgeM, p.farH, p.farRange);
             float den = gfe - q * gf1; float k = den > 1e-9f ? Mathf.Max(0f, q * g01 - g0e) / den : 0f;   // far per near: edge = q x (the light at 1 m)
             float keep = 1f; foreach (var d in NearAt) { float g0 = FloorLight(d, h0, r0), gf = FloorLight(d, p.farH, p.farRange); if (g0 + k * gf > 1e-9f) keep = Mathf.Min(keep, g0 / (g0 + k * gf)); }
