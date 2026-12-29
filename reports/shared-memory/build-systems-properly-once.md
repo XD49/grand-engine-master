@@ -35,3 +35,7 @@ He also ordered an audit of the whole code for spots still coded piece by piece 
 - NO DURABILITY for now, on anything ("we can add it later easily"); the axe's 120 goes. Later it is one column.
 - Weapon + Tool = ONE part, Attack: AGREED.
 - His idea for LATER (not ordered): a grenade shapes the land a bit, so weapons can "dig". Lead: the model allows it, ground kinds become MATERIALS rows that take a share from blast; cost is terrain/snow rebuild, save size and co-op sync, so later.
+
+**29 Dec late, director: "I want office coder to have more real work. We have less token to spare here."** The whole rework (steps 0-3, then 4-6) moved to the OFFICE Coder as REWORK-1, with ownership of Items, Inventory, LoopInventory, ItemTable.asset, LoopCraft. Home = play fixes (Coders 5, 6) + 12 km world (Coders 4, 3); home coders stop when their queue is empty (home tokens short). Home hands over data lists only (recipes 4ef1a6531, things list from Coder 6). craft.slice is finished on the tables, not the old way.
+
+**29 Dec, stick 2 kg in the pack vs 0.11 kg real wood: NOT DECIDED.** The director ASKED "the weight is bigger in the backpack because the size why it's bigger" (= is it because of size? why?). I misread it as his explanation and recorded a decision; he corrected me: "No. I asked a questions." Facts: pack weights are hand-set numbers in CarrySettings, the real pieces came later with the wood fire; nobody tied them together. A pack stick (2 kg) weighs almost as much as a split log (2.14 kg). Open until he decides.
