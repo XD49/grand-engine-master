@@ -25,6 +25,8 @@ namespace GE.Survival.Swarm
         [Tooltip("Health; a shot on the shell does this share of its damage (the vent: all)")] public float hp = 100f, armourX = 0.08f;
         [Tooltip("ENV-1: in open water it wades: this share of its speed (walk and charge)")] public float wadeX = 0.35f;
         [Tooltip("ENEMY-GROUND-1 office (0 = as before: the ground does not slow it): the share of the player's snow slowing and of his uphill slowing it gets, walk and charge. Sheet rows enemy.charger_snow_share, enemy.charger_slope_share")] public float snowShare = 0f, slopeShare = 0f;
+        [Tooltip("ENEMY-GROUND-1 (home 12-29): open water deeper than this, m, is closed to it (its belly height: a stand-in), only while the swarm's own switch enemy.water_closes is on; 0 = never. Sheet row enemy.charger_wade_m")] public float waterCloseM = 0.6f;
+        [Tooltip("ENEMY-GROUND-1 (director 12-29: it packs the snow for him): the share of the loose snow one pass of it presses down (his own pass 0.55), only with the switch enemy.packs_snow on. Sheet row enemy.charger_pack_share")] [Range(0f, 1f)] public float packShare = 0.9f;
         [Tooltip("A hit on the player: health (or warmth) points; thrown back this far, m; down for this long, s")] public float hurt = 45f, throwM = 4f, downS = 1.8f;
         [Tooltip("SIEGE-DEATH: after it lost him (he went down) it picks him up again within this, m, or when shot; it never winds up on him for this long after he wakes, s; it stands this near the lit fire, m")] public float noticeM = 20f, wokeGraceS = 8f, homeM = 8f;
         [Tooltip("MOVE-1: the charge keeps the line it had at the end of the wind-up (off: it turns turnDeg a second toward him)")] public bool lockLine = true;
@@ -170,10 +172,13 @@ namespace GE.Survival.Swarm
                     {
                         Lowered = Mathf.MoveTowards(Lowered, 0f, dt * 2f); Glow = Mathf.MoveTowards(Glow, 0f, dt * 2f);
                         if (to == Vector3.zero) break;
+                        bool wary = WaterOn && !InDeep, over = wary && !Dry(to, Mathf.Max(0f, dist - FrontM)); // over: deep water between it and what it wants
+                        if (wary) { var w = Shore(to, dist, now); if (w == Vector3.zero) { yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 60f * dt); break; } to = w; } else way.Clear(); // no way in reach: it stands at the edge, facing him
                         float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, 60f * dt);
-                        if (Hunting && !fresh && dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
+                        if (Hunting && !fresh && !over && dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
                         var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * Wade * Feet(fwd) * dt;
-                        if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { Move(next); Steps(S.walkMs * Wade * Feet(fwd) * dt, 0.55f); }
+                        if (wary && CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null && !Dry(fwd, S.walkMs * dt)) break; // still turning at the edge: no step into it (a wall ahead is met as before)
+                        if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { var was0 = transform.position; Move(next); Tread(was0); Steps(S.walkMs * Wade * Feet(fwd) * dt, 0.55f); }
                         else if (Hunting && !fresh && dist <= S.chargeFromM * 1.6f) { Go(State.WindUp); WindT = now; if (Whine.clip) Whine.Play(); } // a wall in the way: it winds up to smash it
                         break;
                     }
@@ -208,7 +213,8 @@ namespace GE.Survival.Swarm
                             string what = Ahead(nose, fwd, out var at);
                             if (what != null) { Crash(what, at, fwd, true); break; }
                         }
-                        Move(transform.position + fwd * step); ChargeRan += step; Steps(step, 1f);
+                        if (WaterOn && !InDeep && !Dry(fwd, step)) { EdgeStops++; Sfx.Play("breaker_step", transform.position, 0.9f, 0.6f); Go(State.Recover); break; } // deep water ahead: it digs in at the edge, as at the end of a charge
+                        var was1 = transform.position; Move(was1 + fwd * step); Tread(was1); ChargeRan += step; Steps(step, 1f);
                         var toP = pl.position - transform.position; toP.y = 0f;
                         if (toP.magnitude < S.bodyM.z * 0.5f + 0.7f && Vector3.Dot(toP.normalized, fwd) > 0.2f)
                         {   // KNOCK-FIX: down, getting up or just up: it runs over him without a second knock-down (no chain-lock)
@@ -299,12 +305,66 @@ namespace GE.Survival.Swarm
         }
         // ENEMY-GROUND-1 office G5: the player's own snow and uphill rules at its feet, by its shares (both 0 = 1, as before)
         readonly SwarmGround ground = new SwarmGround(); public float LastFeet { get; private set; } = 1f;
-        public GroundFeet FeetData => new GroundFeet { SnowShare = settings.snowShare, SlopeShare = settings.slopeShare, Stretch = true }; // what it is to the ground (the shared ground call reads it)
+        public GroundFeet FeetData => new GroundFeet { SnowShare = settings.snowShare, SlopeShare = settings.slopeShare, Stretch = true, WaterCloseM = WaterOn ? settings.waterCloseM : 0f, PackShare = PackOn ? settings.packShare : 0f }; // what it is to the ground (the shared ground call reads it)
         float Feet(Vector3 fwd)
         {
             var f = FeetData; if ((f.SnowShare <= 0f && f.SlopeShare <= 0f) || host == null || host.Ground == null) return LastFeet = 1f;
             ground.Host = host; if (!ground.HasRules) return LastFeet = 1f;
             var p = transform.position; return LastFeet = ground.Speed(p.x, p.z, fwd.x, fwd.z, 1f, f);
+        }
+        // ENEMY-GROUND-1 (home 12-29): deep water stops it too, by the shared ground call's one rule; walls, rocks and trees stay its own (above)
+        static bool WaterOn { get { var r = SwarmRig.I; return r && r.settings.groundRules && r.settings.waterCloses; } } // the swarm's switch: one for every machine
+        static bool PackOn { get { var r = SwarmRig.I; return r && r.settings.groundRules && r.settings.packsSnow; } }
+        static int made; readonly int packId = 9000 + made++ % 20000; public int PointsPressed { get; private set; } public float PressMs { get; private set; } // read-outs (gates): this frame's pressing, ms
+        void Tread(Vector3 from) { PressMs = 0f; if (!PackOn) return; var sw = System.Diagnostics.Stopwatch.StartNew(); ground.Host = host; PointsPressed += ground.Press(from, transform.position, settings.bodyM.x * 0.5f, FeetData, packId); PressMs = (float)sw.Elapsed.TotalMilliseconds; }
+        const float FrontM = 1f; // its front feet, m ahead of its middle
+        public int EdgeStops { get; private set; } public int WaySearches { get; private set; } public float WayMs { get; private set; } public bool OnWay => way.Count > 0; // read-outs (gates)
+        bool DeepAt(Vector3 p) { ground.Host = host; return host.Ground != null && ground.WaterCloses(p.x, p.z, FeetData); }
+        bool InDeep => DeepAt(transform.position); // it already stands in it (thrown in, or the switch came on): nothing holds it, it walks out as before
+        // no closed water from its middle to ahead m past its front feet, along dir (a corner of the pool between the two counts too)
+        bool Dry(Vector3 dir, float ahead)
+        {
+            dir.y = 0f; dir.Normalize(); var p = transform.position; float far = FrontM + ahead; int n = Mathf.Max(1, Mathf.CeilToInt(far / 0.35f)); for (int i = 1; i <= n; i++) if (DeepAt(p + dir * (far * i / n))) return false; return true;
+        }
+        // deep water between it and him: it looks once for a dry way within WayR m (to a spot with a clear line to him) and walks it. None: it goes to the
+        // edge, turns to him and waits. It looks again when he has moved 2 m, when it has come to the edge, or after 10 s (ice may have closed). zero = stand
+        const int WayR = 24; readonly List<Vector3> way = new List<Vector3>(); Vector3 wayTo, wayFrom, wayPos; float wayT = -99f, wayPosT; bool atEdge;
+        Vector3 Shore(Vector3 to, float dist, float now)
+        {
+            var me = transform.position; var d = to.normalized; if (Dry(to, Mathf.Max(0f, dist - FrontM))) { way.Clear(); atEdge = false; return d; }
+            float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
+            bool edge = !Dry(d, 0.5f), look = Flat(me + to - wayTo) > 2f || now - wayT >= 10f || (edge && way.Count == 0 && Flat(me - wayFrom) > 3f);
+            if (look && now - wayT >= 1f) { var sw = System.Diagnostics.Stopwatch.StartNew(); FindWay(me, me + to); wayTo = me + to; wayFrom = wayPos = me; wayT = wayPosT = now; WaySearches++; WayMs = Mathf.Max(WayMs, (float)sw.Elapsed.TotalMilliseconds); }
+            if (way.Count > 0)
+            {
+                if (Flat(me - wayPos) > 0.5f) { wayPos = me; wayPosT = now; } else if (now - wayPosT > 5f) way.Clear(); // something else holds it: it waits instead
+                while (way.Count > 1 && (Flat(way[0] - me) < 0.8f || Dry(way[1] - me, Mathf.Max(0f, Flat(way[1] - me) - FrontM)))) way.RemoveAt(0);
+                if (way.Count == 1 && Flat(way[0] - me) < 0.8f) way.Clear();
+                if (way.Count > 0) { atEdge = false; var w = way[0] - me; w.y = 0f; return w.normalized; }
+            }
+            if (atEdge ? Dry(d, 1.5f) : !edge) { atEdge = false; return d; } atEdge = true; return Vector3.zero;
+        }
+        // the squares (1 m) round it that its feet can use, from its own outward; the first whose straight line to him is dry ends the way
+        void FindWay(Vector3 me, Vector3 goal)
+        {
+            way.Clear(); const int n = WayR * 2 + 1; var deep = new bool[n * n]; var from = new int[n * n]; Vector3 At(int c) => new Vector3(me.x + c % n - WayR, 0f, me.z + c / n - WayR);
+            for (int c = 0; c < deep.Length; c++) { var p = At(c); deep[c] = !host.Ground.Contains(p.x, p.z) || DeepAt(p); from[c] = -1; }
+            bool Near(int c) { int x = c % n, z = c / n; for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { int a = x + dx, b = z + dz; if (a >= 0 && b >= 0 && a < n && b < n && deep[b * n + a]) return true; } return false; }
+            int s0 = WayR * n + WayR; var q = new Queue<int>(); q.Enqueue(s0); from[s0] = s0;
+            while (q.Count > 0)
+            {
+                int c = q.Dequeue(), x = c % n, z = c / n; var p = At(c);
+                if (c != s0 && x % 2 == 0 && z % 2 == 0 && !Near(c))
+                {
+                    var l = goal - p; l.y = 0f; float len = l.magnitude; bool dry = true; for (float s = 0f; s <= len && dry; s += 0.7f) dry = !DeepAt(p + l * (s / Mathf.Max(0.01f, len)));
+                    if (dry) { for (int k = c; k != s0; k = from[k]) way.Add(At(k)); way.Reverse(); return; }
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    int a = x + (i == 0 ? 1 : i == 1 ? -1 : 0), b = z + (i == 2 ? 1 : i == 3 ? -1 : 0); if (a < 0 || b < 0 || a >= n || b >= n) continue; int k = b * n + a; if (from[k] >= 0 || deep[k]) continue;
+                    if (Near(k) && Mathf.Abs(a - WayR) + Mathf.Abs(b - WayR) > 3) continue; from[k] = c; q.Enqueue(k); // a square beside deep water only to get away from the edge it stands at
+                }
+            }
         }
         float Wade { get { var p = transform.position; return host.Ground != null && host.Ground.WaterDepth(p.x, p.z) > 0.2f ? settings.wadeX : 1f; } } // ENV-1: open water only slows it
         void Move(Vector3 p) { if (host.Ground != null) p.y = host.Ground.SurfaceHeight(p.x, p.z); transform.position = p; }

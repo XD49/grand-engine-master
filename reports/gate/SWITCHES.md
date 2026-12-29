@@ -100,7 +100,7 @@
 ### Machines: they find your trail
 
 - **Its name in the file:** `enemy.trail_reread`
-- **What it does:** every 3 seconds the machines look again at the snow within 12 m of you, so their way can follow a trail you have just packed.
+- **What it does:** every 3 seconds the machines look again at the snow within 12 m of you, so their way can follow a trail you have just packed. Their map also counts the snow in finer steps, so each pass makes your trail a little cheaper for them.
 - **Default: OFF.** Off is how the machines walk today.
 - **To turn it on:** write `enemy.trail_reread,1`
 - **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
@@ -108,7 +108,7 @@
 ### Machines: deep water is closed
 
 - **Its name in the file:** `enemy.water_closes`
-- **What it does:** machines go round open water that is deeper than their belly. Today they walk along the bottom.
+- **What it does:** machines go round open water that is deeper than their belly. Today they walk along the bottom. The charger keeps out of it too: it goes round if it finds a dry way within 24 m, else it stops at the edge, faces you and waits, and its charge stops at the edge. It does not wind up at you across deep water. How deep it may wade is the row `enemy.charger_wade_m`.
 - **Default: OFF.** Off is how the machines walk today.
 - **To turn it on:** write `enemy.water_closes,1`
 - **To turn it off again:** delete the row, or write `enemy.water_closes,0`
@@ -120,6 +120,14 @@
 - **Default: OFF.** Off is the orange glow of today. Works in every playground (read as Play starts).
 - **To turn it on:** write `enemy.ice_blue_glow,1`
 - **To turn it off again:** delete the row, or write `enemy.ice_blue_glow,0`
+
+### Machines: the charger packs the snow
+
+- **Its name in the file:** `enemy.packs_snow`
+- **What it does:** the charger presses the snow down where it walks and charges, and leaves a lane you can see and walk. The small machines leave no lane. How hard it presses is the row `enemy.charger_pack_share`.
+- **Default: OFF.** Off is how it is today: it leaves the snow as it was.
+- **To turn it on:** write `enemy.packs_snow,1`
+- **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
 
 ## Checked on 29 December
 
