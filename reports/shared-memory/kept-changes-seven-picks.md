@@ -19,3 +19,5 @@ Decided:
 **How to apply:** respawn must be a rule in the table, never per-item code ([[build-systems-properly-once]]). Which things respawn and how fast is HIS to judge in play ([[feel-is-the-directors-to-judge]]).
 
 **29 Dec, director said "Yes" to the Lead's table of what comes back:** sticks, kindling, boughs, cobbles, flake, forage = yes; standing trees = no; sleepers = yes at a new place; loot boxes, bodies, wreck plates = no. So the reading under point 2 is now HIS decision. Times and counts are rows he sets in play. Office adds: dead wood refill (Deadfall.cs) moves onto the same rule; reloading or returning often gives no more than waiting once; nothing regrows inside what he built.
+
+**29 Dec DECIDED (director, question 8): "Agree with A with fire place"** -> things DO come back on a bare spot he uses but built nothing on; only something built stops regrowth; a FIRE PLACE counts as built (a spot where a fire has burned stays clear around it, like a wall). No guessing of "used" spots.
