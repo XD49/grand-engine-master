@@ -25,6 +25,30 @@ namespace GE.Survival.CrashWatch.EditorTools
             var px = tex.GetPixels32(); long sum = 0; int flat = 0; foreach (var c in px) { int l = (c.r * 2 + c.g * 5 + c.b) / 8; sum += l; if (l >= 200) flat++; }
             string file = Path.GetFullPath(LampDir + $"seed{T.Seed}_{name}.png"); File.WriteAllBytes(file, tex.EncodeToPNG()); Object.DestroyImmediate(tex); Say($"  still {file}: mean light {sum / (float)px.Length:0.0} of 255, flat bright {flat * 100f / px.Length:0.00} %"); return flat * 100f / px.Length;
         }
+        // the light that leaves these places toward the camera, before the picture's tones (no post, real numbers); each a mean of 5 x 5 points of the picture
+        static float[] LampLin(Vector3[] pts)
+        {
+            var cam = Cam(); const int N = 1024; var rt = RenderTexture.GetTemporary(N, N, 24, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear); var old = cam.targetTexture; var d = cam.GetComponent("UniversalAdditionalCameraData"); var post = d ? d.GetType().GetProperty("renderPostProcessing") : null; bool had = post != null && (bool)post.GetValue(d);
+            post?.SetValue(d, false); cam.targetTexture = rt; cam.Render(); var scr = new Vector3[pts.Length]; for (int i = 0; i < pts.Length; i++) scr[i] = cam.WorldToScreenPoint(pts[i]); RenderTexture.active = rt; var tex = new Texture2D(N, N, TextureFormat.RGBAFloat, false, true); tex.ReadPixels(new Rect(0, 0, N, N), 0, 0); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); post?.SetValue(d, had);
+            var o = new float[pts.Length]; for (int i = 0; i < pts.Length; i++) { int x = Mathf.RoundToInt(scr[i].x), y = Mathf.RoundToInt(scr[i].y); if (scr[i].z <= 0f || x < 2 || y < 2 || x > N - 3 || y > N - 3) { o[i] = -1f; continue; } float s = 0f; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { var c = tex.GetPixel(x + a, y + b); s += c.r * 0.2126f + c.g * 0.7152f + c.b * 0.0722f; } o[i] = s / 25f; }
+            Object.DestroyImmediate(tex); return o;
+        }
+        // the same places with the lamp's two lights and without them, in one frame
+        static (float[] lit, float[] dark) LampOnOff(Vector3[] pts)
+        {
+            var l = HeadLamp.I; var lit = LampLin(pts); l.Centre.enabled = l.Pool.enabled = false; var dark = LampLin(pts); l.Centre.enabled = l.Pool.enabled = true; return (lit, dark);
+        }
+        // the beam in plain numbers: he stands and looks level; seen from high over the snow ahead of him
+        static void LampBeam(string how)
+        {
+            var cam = Cam(); var p0 = cam.transform.position; var r0 = cam.transform.rotation; float f0 = cam.fieldOfView, a0 = cam.aspect; var me = T.Player.transform; var fwd = me.forward; fwd.y = 0f; fwd.Normalize(); var right = Vector3.Cross(Vector3.up, fwd);
+            Vector3 On(float ahead, float side) { var q = me.position + fwd * ahead + right * side; q.y = TightY(q.x, q.z); return q; }
+            var ah = new[] { 0.5f, 1f, 2f, 3f, 5f, 8f, 10f, 12f, 15f, 20f, 25f, 30f }; var sd = new[] { 1f, 2f, 3f, 4f, 5f, 6f, 8f, 10f }; var pts = new List<Vector3>(); foreach (var a in ah) pts.Add(On(a, 0f)); foreach (var s in sd) pts.Add(On(5f, s)); foreach (var s in sd) pts.Add(On(5f, -s));
+            cam.fieldOfView = 90f; cam.aspect = 1f; cam.transform.SetPositionAndRotation(me.position + fwd * 14f + Vector3.up * 18f, Quaternion.LookRotation(Vector3.down, fwd)); var (lit, dark) = LampOnOff(pts.ToArray()); cam.transform.SetPositionAndRotation(p0, r0); cam.fieldOfView = f0; cam.aspect = a0; cam.ResetAspect();
+            float at5 = Mathf.Max(1e-6f, lit[4] - dark[4]); var inv = System.Globalization.CultureInfo.InvariantCulture; string A(int i) => lit[i] < 0f ? "-" : ((lit[i] - dark[i]) / at5).ToString("0.00", inv);
+            string far = "", wide = ""; float reach = 0f, w = 0f; for (int i = 0; i < ah.Length; i++) { far += $" {ah[i]:0.#} m {A(i)}"; if (lit[i] >= dark[i] * 2f) reach = ah[i]; } for (int i = 0; i < sd.Length; i++) { int l = ah.Length + sd.Length + i, k = ah.Length + i; wide += $" {sd[i]:0} m {A(l)} / {A(k)}"; if (lit[l] >= dark[l] * 2f && lit[k] >= dark[k] * 2f) w = sd[i]; }
+            Say($"  BEAM ({how}), the light it adds to the snow, 1.00 = 5 m ahead (there the lit snow is {lit[4] / Mathf.Max(1e-6f, dark[4]):0.0} times the dark night's): ahead{far}; to the left / right at 5 m ahead{wide}. It at least doubles the night's own light as far as {reach:0.#} m ahead and {w:0} m to each side at 5 m; at his feet (0.5 m) {A(0)} times the light at 5 m");
+        }
         static float LampRenderMs(int n)
         {
             var cam = Cam(); var rt = RenderTexture.GetTemporary(1920, 1080, 24); var one = new Texture2D(1, 1, TextureFormat.RGB24, false); var old = cam.targetTexture; cam.targetTexture = rt; var w = new System.Diagnostics.Stopwatch();
@@ -49,6 +73,16 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             var has = new HashSet<Vector3Int>(); for (int i = i0; i <= i1; i++) for (int lv = 0; lv < levels; lv++) has.Add(new Vector3Int(i, lv, j));
             foreach (var c in has) { var at = rm.Origin + rm.Rot * new Vector3(c.x, 0f, c.z); at.y = rm.BaseY + c.y * GridWall.LevelH; var w = GridWall.Make(root, at, rm.Yaw, lampWood, lampDark, (wl, st) => { }); var nb = new bool[4]; for (int d = 0; d < 4; d++) nb[d] = has.Contains(new Vector3Int(c.x + GridWall.D4[d].x, c.y, c.z + GridWall.D4[d].y)); w.Shape(nb, true); }
+        }
+        // is the wall he climbs lit: places on its face round his head, with the lamp and without
+        static void LampOnWall(TightRoom rm)
+        {
+            var h = HeadLamp.I.Lens.position; var fwd = rm.Rot * Vector3.forward; var right = rm.Rot * Vector3.right; var names = new List<string>(); var pts = new List<Vector3>();
+            foreach (var (n, x, y) in new[] { ("0.5 m over the lamp", 0f, 0.5f), ("1 m over", 0f, 1f), ("0.7 m left", -0.7f, 0f), ("0.7 m right", 0.7f, 0f), ("1.2 m left", -1.2f, 0f), ("1.2 m right", 1.2f, 0f), ("left, 1 m under", -0.7f, -1f), ("right, 1 m under", 0.7f, -1f) })
+            { var from = h + right * x + Vector3.up * y - fwd * 0.6f; if (!Physics.Raycast(from, fwd, out var hit, 2f, ~0, QueryTriggerInteraction.Ignore) || hit.collider.transform.IsChildOf(T.Player.transform)) continue; var c = Cam().transform.position; if (CamLine(c, hit.point - fwd * 0.02f, T.Player, out _, 0f)) continue; names.Add(n); pts.Add(hit.point); }
+            if (pts.Count == 0) { Check22(false, "the wall he climbs: no place on it to look at"); return; }
+            var (lit, dark) = LampOnOff(pts.ToArray()); string line = ""; int good = 0; for (int i = 0; i < pts.Count; i++) { float k = lit[i] / Mathf.Max(1e-6f, dark[i]); line += $"; {names[i]} {k:0.0}"; if (k >= 2f) good++; }
+            Check22(good * 2 > pts.Count, $"the wall he climbs is lit: {good} of {pts.Count} places on it at least twice as bright as without the lamp (times the dark wall{line})");
         }
         static float LampFullS => CellPower.ChargeOf(CellPower.PowerCell) / HeadLampSettings.Live.drainPerS;
         static HeadLamp.Kept LampKept(bool on, float leftS) => new HeadLamp.Kept { worn = true, on = on, cell = new CellPower.Kept { kind = CellPower.PowerCell, charge = leftS * HeadLampSettings.Live.drainPerS } };
@@ -94,7 +128,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ---- the pictures and the light at his feet ----
             float f1 = LampStill("1_standing"); fc.Pitch = 45f; yield return Go(1f); float f2 = LampStill("2_looking_down"); Check22(f1 < 3f && f2 < 3f, $"the snow is not burnt to a flat patch: {f1:0.0} % of the picture standing, {f2:0.0} % looking down");
             // the same three views, half as bright and twice as bright, for whoever judges the light
-            { var s = HeadLampSettings.Live; float n0 = s.nearLight, p0 = s.poolLight, c0b = s.centreLight; foreach (var (tag, m) in new[] { ("half", 0.5f), ("twice", 2f) }) { s.nearLight = n0 * m; s.poolLight = p0 * m; s.centreLight = c0b * m; fc.Pitch = 45f; yield return Go(1f); LampStill("look_down_" + tag); yield return Stand(4.5f, 0.5f, 8f); LampStill("look_standing_" + tag); yield return Stand(1.5f, 5.5f, 0f); LampStill("look_wall_" + tag); } s.nearLight = n0; s.poolLight = p0; s.centreLight = c0b; yield return Stand(1.5f, 5.5f, 0f); LampStill("look_wall_now"); yield return Stand(4.5f, 0.5f, 45f); }
+            yield return Stand(4.5f, 0.5f, 8f); LampBeam("looking 8 deg down, the start view"); yield return Stand(4.5f, 0.5f, 0f); LampBeam("looking level");
+            { var s = HeadLampSettings.Live; float n0 = s.nearLight, p0 = s.poolLight, c0b = s.centreLight; foreach (var (tag, m) in new[] { ("half", 0.5f), ("twice", 2f) }) { s.nearLight = n0 * m; s.poolLight = p0 * m; s.centreLight = c0b * m; fc.Pitch = 45f; yield return Go(1f); LampStill("look_down_" + tag); yield return Stand(4.5f, 0.5f, 8f); LampStill("look_standing_" + tag); LampBeam(tag + " as bright"); yield return Stand(1.5f, 5.5f, 0f); LampStill("look_wall_" + tag); } s.nearLight = n0; s.poolLight = p0; s.centreLight = c0b; yield return Stand(1.5f, 5.5f, 0f); LampStill("look_wall_now"); yield return Stand(4.5f, 0.5f, 45f); }
             { var p = L().Pool.transform; var to = T.Player.transform.position + T.Player.transform.forward * 0.4f - p.position; float off = Vector3.Angle(p.forward, to); Check22(off < L().Pool.spotAngle * 0.5f && to.magnitude < L().Pool.range, $"the ground 40 cm before his feet is in the wide pool: {off:0} deg off its middle of {L().Pool.spotAngle * 0.5f:0}"); }
 
             // ---- the movements; U twice in each ----
@@ -104,7 +139,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 while (Time.time - t < s)
                 {
                     each?.Invoke(); TightKeep(); In5.Tick(); yield return null; if (!L()) break; bool d = doing(); w.Tick(L(), d);
-                    if (!shot && w.Seen >= 12) { shot = true; LampStill(still); }
+                    if (!shot && w.Seen >= 12) { shot = true; LampStill(still); if (still == "4_on_the_wall") LampOnWall(rm); }
                     if (!tapped && shot && w.Seen >= 14) { tapped = true; seenAt = w.Seen; In5.Hold(Key.U, true); } else if (tapped && w.Seen == seenAt + 3) In5.Hold(Key.U, false); else if (tapped && w.Seen == seenAt + 6) { flipped = L().On != on0; In5.Hold(Key.U, true); } else if (tapped && w.Seen == seenAt + 9) In5.Hold(Key.U, false);
                 }
                 In5.Hold(Key.U, false); In5.Tick(); yield return null; if (L().On != on0) L().Click(); // the movement ended between the two presses
