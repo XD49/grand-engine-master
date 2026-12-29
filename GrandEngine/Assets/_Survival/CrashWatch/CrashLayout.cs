@@ -165,8 +165,7 @@ namespace GE.Survival.CrashWatch
                 }
                 reach[b] = r;
             }
-            int best = 0; float bs = -1f;
-            for (int b = 0; b < nb; b++) { float s = reach[b] * 2f + reach[(b + 1) % nb] + reach[(b + nb - 1) % nb]; if (s > bs) { bs = s; best = b; } }
+            int best = GE.Survival.Terrain.LandSide.Best(g, reach); // one pick for the camp and the crash
             return Mathf.Repeat(best * 360f / nb + 180f, 360f);
         }
 
