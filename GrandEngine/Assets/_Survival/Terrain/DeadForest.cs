@@ -23,6 +23,9 @@ namespace GE.Survival.Terrain
         public const float StartBurntM = 95f;
         /// <summary>Where the crash burnt the forest (its lane, its fires); the crash fills it. Null = StartBurntM round the start. World metres</summary>
         public Func<float, float, bool> Burnt;
+        /// <summary>How far a place lies from the burnt ground's edge, m; 0 on burnt ground. Beside Burnt, filled by the crash: the live forest's snow and lee come in over BurntFadeM from there. Null = one step at the edge. Pure, as Burnt</summary>
+        public Func<float, float, float> BurntOffM;
+        const float BurntFadeM = 25f;
         const float BurntStandShare = 0.6f; // the rest went down and burnt away
         /// <summary>What the standing trees stop, as the shelter rays' own number (0 open, 1 full lee): the same everywhere inside, so the feels-like is steady (the director 12-29). First guess</summary>
         public const float FullShelter = 1f;
@@ -67,8 +70,9 @@ namespace GE.Survival.Terrain
         /// <summary>How much of the forest stands alive here, 0 to 1: Share, and none on the crash's burnt ground (its first night stays as it was)</summary>
         public float Alive(float x, float z)
         {
-            float s = Share(x, z); if (s <= 0f) return 0f; var burnt = Burnt; if (burnt != null) return burnt(x, z) ? 0f : s;
-            float d = Mathf.Sqrt((x - Start.x) * (x - Start.x) + (z - Start.y) * (z - Start.y)), k = Mathf.Clamp01((d - StartBurntM) / 25f); return s * k * k * (3f - 2f * k);
+            float s = Share(x, z); if (s <= 0f) return 0f; float d, k; var burnt = Burnt;
+            if (burnt != null) { if (burnt(x, z)) return 0f; var off = BurntOffM; if (off == null) return s; k = Mathf.Clamp01(off(x, z) / BurntFadeM); return s * k * k * (3f - 2f * k); }
+            d = Mathf.Sqrt((x - Start.x) * (x - Start.x) + (z - Start.y) * (z - Start.y)); k = Mathf.Clamp01((d - StartBurntM) / BurntFadeM); return s * k * k * (3f - 2f * k);
         }
         /// <summary>Big rocks (director 29 Dec): inside the forest they lie in the river only, or on its bank within BigRockBankM; outside it this says nothing. For whoever lays rocks to ask</summary>
         public static float BigRockBankM = 6f; // a stand-in (Lead 29 Dec); its row in numbers.csv is forest.big_rock_bank_m

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace GE.Survival.Terrain.EditorTools
 {
-    // LAND-12K-1 stage 3's gate: the dead forest on today's land and on the 12 km one, seeds 1 to 8, nothing played.
+    // LAND-12K-1 stage 3's gate: the dead forest on today's land and on the 12 km one, seeds 1 to 8, and on the 12 km one the four worst crash rings too (Hard), nothing played.
     //   -executeMethod GE.Survival.Terrain.EditorTools.DeadForestGate.CheckAndQuit -forestOut <file>
     public static class DeadForestGate
     {
@@ -16,6 +16,8 @@ namespace GE.Survival.Terrain.EditorTools
         static ulong Ground(TerrainGen g, Vector2 c) { ulong h = H0; for (float z = -500f; z <= 500f; z += 10f) for (float x = -500f; x <= 500f; x += 10f) { h = Mix(h, g.Height(c.x + x, c.y + z)); h = Mix(h, g.WaterLevel(c.x + x, c.y + z)); } return h; }
         static ulong Winds(TerrainGen g, Vector2 c) { ulong h = H0; for (float z = -500f; z <= 500f; z += 25f) for (float x = -500f; x <= 500f; x += 25f) { var d = g.Valley.Wind(c.x + x, c.y + z, out float s); h = Mix(Mix(Mix(h, d.x), d.y), s); } return h; }
         static ulong Trees(IEnumerable<ForestTree> l) { ulong h = H0; foreach (var t in l) { h = Mix(Mix(Mix(Mix(h, t.Pos.x), t.Pos.y), t.ButtCm), t.HeightM); h = Mix(h, (int)t.Kind + (t.Burnt ? 10 : 0)); } return h; }
+        /// <summary>The 12 km lands with the hardest crash ring of seeds 1 to 40 (the office's review, Lead 29 Dec): 24 and 31 steep, 19 and 40 wet</summary>
+        public static readonly int[] Hard = { 19, 24, 31, 40 };
         // -forestOnly "today 5,12km 3": these lands only (a look at one fault; the gate itself runs without it)
         static bool Asked(bool big, int seed) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-forestOnly"); return i < 0 || i + 1 >= a.Length || a[i + 1].Split(',').Contains($"{(big ? "12km" : "today")} {seed}"); }
         // what the land says of water round a point the rule and the search disagree on
@@ -30,9 +32,9 @@ namespace GE.Survival.Terrain.EditorTools
             try
             {
                 var asset = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset"); Check(!asset.shape.valley.deadForest, "the asset's own switch is off");
-                foreach (bool big in new[] { false, true }) for (int seed = 1; seed <= 8; seed++) if (Asked(big, seed))
+                foreach (bool big in new[] { false, true }) foreach (int seed in big ? Enumerable.Range(1, 8).Concat(Hard) : Enumerable.Range(1, 8)) if (Asked(big, seed))
                 {
-                    string w = $"{(big ? "12 km" : "today")} seed {seed}: "; var t = Object.Instantiate(asset); t.shape.valley.land12k = big; t.shape.valley.deadForest = false; var at = t.StartPlaceM(seed);
+                    int bad0 = bad; string w = $"{(big ? "12 km" : "today")} seed {seed}: "; var t = Object.Instantiate(asset); t.shape.valley.land12k = big; t.shape.valley.deadForest = false; var at = t.StartPlaceM(seed);
                     var g = t.GameLand(seed); Check(g.Valley.Forest == null, w + "no forest with the switch off"); ulong g0 = Ground(g, at), w0 = Winds(g, at);
                     int sc0 = TerrainTrees.TreesNear(g, at.x, at.y, 500f).Count;
                     t.shape.valley.deadForest = true; t.WithForest(g); var f = g.Valley.Forest; Check(f != null, w + "a forest with it on"); if (f == null) continue; Say("  " + f.Summary());
@@ -59,6 +61,14 @@ namespace GE.Survival.Terrain.EditorTools
                     f2.Burnt = (x, z) => false; var full = f2.Near(at.x, at.y, DeadForest.StartBurntM); int inSpot = full.Count(q => (q.Pos - at).magnitude < DeadForest.StartClearM); int could = 0; for (float z = -14f; z <= 14f; z += 2f) for (float x = -14f; x <= 14f; x += 2f) if (x * x + z * z < 196f && f2.Share(at.x + x, at.y + z) > 0.9f) could++;
                     f2.KeepFree = (x, z) => (new Vector2(x, z) - at).sqrMagnitude < 400f; int inFree = f2.Near(at.x, at.y, 19.9f).Count; f2.Burnt = null; f2.KeepFree = null;
                     Check((could < 100 || inSpot > 5) && full.All(q => !q.Burnt) && inFree == 0 && Trees(f2.Near(f.Centre.x, f.Centre.y, 430f)) == Trees(l), w + $"the crash's shape: {inSpot} trees within {DeadForest.StartClearM:0} m of the start with nothing burnt ({could} of 145 points there are full forest), {full.Count} standing whole within {DeadForest.StartBurntM:0} m, {inFree} where it keeps free, and the same trees again without it");
+                    // the snow and the lee come in over a slope at the burnt edge, not in a step: tried with a burnt circle as the crash would give it
+                    f2.Burnt = (x, z) => (new Vector2(x, z) - at).magnitude < 60f; float step0 = 0f, step1 = 0f, end = 0f; bool bare = true; for (int turn = 0; turn < 2; turn++)
+                    {
+                        f2.BurntOffM = turn == 0 ? null : (x, z) => Mathf.Max(0f, (new Vector2(x, z) - at).magnitude - 60f);
+                        for (int a = 0; a < 8; a++) { var d = new Vector2(Mathf.Sin(a * Mathf.PI / 4f), Mathf.Cos(a * Mathf.PI / 4f)); float was0 = 0f; for (float r = 55f; r <= 90f; r += 0.5f) { var q = at + d * r; float v = f2.Alive(q.x, q.y); if (r < 59.9f && v != 0f) bare = false; float up = Mathf.Abs(v - was0); if (turn == 0) step0 = Mathf.Max(step0, up); else { step1 = Mathf.Max(step1, up); if (r == 90f) end = Mathf.Max(end, Mathf.Abs(v - f2.Share(q.x, q.y))); } was0 = v; } }
+                    }
+                    f2.Burnt = null; f2.BurntOffM = null;
+                    Check(step0 > 0.9f && step1 < 0.05f && end == 0f && bare, w + $"the burnt edge: the forest's share jumps {step0:0.00} in half a metre with no distance given, {step1:0.000} with it; none on burnt ground, all of it 30 m out");
                     float wLo = 9f, wHi = -9f; foreach (var q in live) if (f.Alive(q.Pos.x, q.Pos.y) >= 1f) { g.Valley.Wind(q.Pos.x, q.Pos.y, out float s); wLo = Mathf.Min(wLo, s); wHi = Mathf.Max(wHi, s); } Check(wLo > DeadForest.WindShare - 0.001f && wHi < DeadForest.WindShare + 0.001f, w + $"the wind inside is steady: {wLo:0.00} to {wHi:0.00} of the weather's");
                     // big rocks (d): against a search of its own, 0.5 m steps over the ground round the point, for running water that stands over the ground
                     {
@@ -76,6 +86,7 @@ namespace GE.Survival.Terrain.EditorTools
                         rockWater += inWater; rockBank += inBank; Check(outN > 50 && outBad == 0 && inFar > 50 && wrong == 0, w + $"big rocks: allowed at all {outN - outBad} of {outN} points outside the forest; inside it {inWater} in the river, {inBank} on its bank, {inFar} away from it, {wrong} answered wrong ({edge} too near the {bank:0.#} m line to judge){first}");
                     }
                     var sc = TerrainTrees.TreesNear(g, at.x, at.y, 500f); Check(sc.All(q => f.Share(q.Pos.x, q.Pos.y) <= 0f), w + $"none of the land's scattered trees stands in it ({sc0} within 500 m before, {sc.Count} now)"); Object.DestroyImmediate(t);
+                    if (big && Hard.Contains(seed)) Say($"HARD LAND {w}{(bad == bad0 ? "all its checks pass" : $"{bad - bad0} of its checks FAIL")}");
                 }
             }
             catch (System.Exception e) { bad++; Say("FAIL " + e); }
