@@ -239,3 +239,4 @@
 - [Soot on snow: one effect](soot-on-snow-one-effect.md) — 30 Dec: wreck dark patch + ash = one snow shader layer, no new mesh; Lead proposal awaits his yes
 - [Fire light = warmth reach](fire-light-matches-warmth.md) — 30 Dec DECIDED: light edge lies on the warm edge; warmth is the master
 - [Charcoal from dead fires](charcoal-from-dead-fires.md) — 30 Dec DECIDED: fire that dies with wood left gives charcoal = better fuel; ash is never a material
+- [Coder 6 state 30 Dec](coder6-state-30-dec.md) — torch-1, charcoal-1, soot-fire-1: heads and what each waits for
