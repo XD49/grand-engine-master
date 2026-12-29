@@ -231,8 +231,9 @@ namespace GE.Survival.Loop
 
         public static readonly TorchSettings S = new TorchSettings();
         public static LoopTorch I { get; private set; }
-        // on: a thrown one is laid where two logs hold its weight (TorchRest). Off: over the top log at the middle of the hot wood, as before
-        public static bool TwoLogs = true;
+        // on: a thrown one is laid where two logs hold its weight (TorchRest). Off: over the top log at the middle of the hot wood, as before.
+        // Off since 30 Dec: of five throws on the laptop it kept three, the old way four (the fifth was the gate's own fault in both)
+        public static bool TwoLogs = false;
         static bool on;
         public static bool On
         {

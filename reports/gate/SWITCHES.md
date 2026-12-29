@@ -141,9 +141,9 @@
 
 - **Its name in the file:** `fire.torch_two_logs`
 - **What it does:** only with `fire.torch` on. A burning stick thrown on a fire is laid where a log holds it on each side of its weight.
-- **Default: ON.** Off lays it over the top log at the middle of the hot wood, as before; it could leave the pile within seconds.
-- **To turn it off:** write `fire.torch_two_logs,0`. Works in every playground (read as Play starts).
-- **To turn it on again:** delete the row, or write `fire.torch_two_logs,1`
+- **Default: OFF.** Off lays it over the top log at the middle of the hot wood. In the test of 30 Dec that kept more sticks on the fire than this rule did.
+- **To turn it on:** write `fire.torch_two_logs,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.torch_two_logs,0`
 
 ### Hand light from the start
 

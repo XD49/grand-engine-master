@@ -62,16 +62,19 @@ namespace GE.Survival.Hud.EditorTools
                 Log($"the wind ({Wood.WindMs:0.0} m/s) had it before the hand did: {before}; lit again in the hand");
             }
             Say(took && Wood.Live == p, "the burning stick is in the hand");
+            // the fire's next step puts it on the torch list. Asked before that it reads as gone out: so the waits before throws 2 to 5
+            // ended at once, and those sticks were thrown nearly whole
+            if (fresh && LoopTorch.On) yield return Until(() => LoopTorch.I && LoopTorch.I.Torches.ContainsKey(p), 3);
         }
 
-        // is it a burning torch now: one that is not on the list is said in words, once
+        // is it a burning torch now: one that is not on the list is a fail, said once for each stick
         static WoodPiece missed;
         static bool TorchLit(WoodPiece p)
         {
             if (LoopTorch.I && LoopTorch.I.Torches.TryGetValue(p, out var t)) return t.Alight;
             if (missed == p) return false;
             missed = p;
-            Log($"NOT ON THE TORCH LIST: {Parts(p)}; Held {p.Held}, in Hands {Wood.Hands.Contains(p)}, Live {Wood.Live == p}, in the world {Wood.W.Pieces.Contains(p)}, wind {Wood.WindMs:0.0} m/s, fire.torch {LoopTorch.On}");
+            Say(false, $"NOT ON THE TORCH LIST: {Parts(p)}; Held {p.Held}, in Hands {Wood.Hands.Contains(p)}, Live {Wood.Live == p}, in the world {Wood.W.Pieces.Contains(p)}, wind {Wood.WindMs:0.0} m/s, fire.torch {LoopTorch.On}");
             return false;
         }
 
@@ -222,6 +225,46 @@ namespace GE.Survival.Hud.EditorTools
             float to = 0f;
             for (int r = 0; r < red.Length; r++) if (red[r] >= over) to = poolAt[r];
             return to;
+        }
+
+        // Is this ground fit for a throw: the fire here, he stands on this side of it this far off. All of it level with the fire (LevelM up or
+        // down), also 3 m behind him where the camera is; nothing lies over the ground or stands in the way; no other fire and no fire's hole near
+        const float LevelM = 0.3f;
+        const float OnPileM = 0.45f;
+        static bool ThrowSpot(Vector3 fireAt, Vector3 from, float far)
+        {
+            var g = O.Valley.Ground;
+            for (float m = -1f; m <= far + 3f; m += 0.5f)
+            {
+                var q = fireAt + from * m;
+                if (!g.Contains(q.x, q.z)) return false;
+                float y = g.SurfaceHeight(q.x, q.z);
+                if (Mathf.Abs(y - fireAt.y) > LevelM) return false;
+                q.y = y;
+                if (Physics.Raycast(q + Vector3.up * 20f, Vector3.down, out var hit, 40f, ~0, QueryTriggerInteraction.Ignore) && hit.point.y > y + 0.3f && !hit.transform.IsChildOf(O.Valley.Player.transform)) return false;
+            }
+            var side = Vector3.Cross(Vector3.up, from);
+            for (int k = -1; k <= 1; k += 2)
+            {
+                var q = fireAt + side * k;
+                if (Mathf.Abs(g.SurfaceHeight(q.x, q.z) - fireAt.y) > LevelM) return false;
+            }
+            foreach (var pit in Wood.W.Pits.Pits) if (Vector2.Distance(pit.At, new Vector2(fireAt.x, fireAt.z)) < pit.R + far + 1f) return false;
+            foreach (var q in Wood.W.Pieces) if (!q.Held && Flat(q.Mid - fireAt).magnitude < far + 1.5f) return false;
+            return true;
+        }
+        static bool FindThrowSpot(Vector3 near, Vector3 from, float far, out Vector3 fireAt)
+        {
+            for (float r = 4f; r <= 60f; r += 2f)
+            {
+                for (int k = 0; k < 24; k++)
+                {
+                    fireAt = Ground(near + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.right * r);
+                    if (ThrowSpot(fireAt, from, far)) return true;
+                }
+            }
+            fireAt = near;
+            return false;
         }
 
         static IEnumerator RunTorch()
@@ -426,12 +469,18 @@ namespace GE.Survival.Hud.EditorTools
                 if (go > 0) W.Pieces.Remove(p);
                 fire.Clear();
                 yield return StepOn();
-                fireAt = Ground(O.Valley.Player.transform.position + Vector3.right * 4f);
                 var from = Quaternion.Euler(0f, sides[go], 0f) * Vector3.right;
+                if (!FindThrowSpot(O.Valley.Player.transform.position, from, fars[go], out fireAt))
+                {
+                    Say(false, $"throw {go + 1}: no level open ground within 60 m for a fire with him {fars[go]:0.0} m off: not thrown");
+                    continue;
+                }
                 O.Move.Place(Ground(fireAt + from * fars[go]), sides[go] - 90f);
                 yield return Kept(2);
                 yield return LookAt(fireAt + Vector3.up * 0.1f);
                 fireAt = Ground(fireAt);
+                float over = Ground(O.Valley.Player.transform.position).y - fireAt.y;
+                Say(Mathf.Abs(over) <= LevelM && Mathf.Abs(Flat(O.Valley.Player.transform.position - fireAt).magnitude - fars[go]) < 0.5f, $"throw {go + 1}: he stands {Flat(O.Valley.Player.transform.position - fireAt).magnitude:0.0} m from the fire, his ground {over * 100f:0} cm over the fire's");
                 for (int k = 0; k < 6; k++)
                 {
                     var turn = Quaternion.Euler(0f, turns[go], 0f);
@@ -451,6 +500,7 @@ namespace GE.Survival.Hud.EditorTools
                     LoopTorch.S.burnGs = burnGs * 10f;
                     yield return Until(() => TorchRule.Left(p) <= lefts[go] || !TorchLit(p), 60);
                     LoopTorch.S.burnGs = burnGs;
+                    Say(TorchLit(p) && TorchRule.Left(p) <= lefts[go], $"throw {go + 1}: burnt down for it, {TorchRule.Left(p) * 100f:0} in 100 left ({lefts[go] * 100f:0} wanted)");
                     yield return Kept(8);
                 }
                 yield return ThrowOn(go + 1, p, fire, full);
@@ -470,15 +520,16 @@ namespace GE.Survival.Hud.EditorTools
             Say(!W.Pieces.Contains(p) || p.Kg < before - 0.02f * full && p.S.Any(s => s.QOther > 0.05f), $"it is fuel again: {before * 1000f:0} g -> {Parts(p)} in 10 s");
 
             // A fire he stands at still says that it goes down. First as run 3 did it: embers with their wood still on them, to see if they flare up again
+            toldEmbers = "";
             Wood.Say("-");
             yield return ToEmbers(fireAt, false);
             // then wood burnt down to its embers, which cannot flame again
-            if (!Wood.LastSay.Contains("down to embers"))
+            if (toldEmbers == "")
             {
                 Wood.Say("-");
                 yield return ToEmbers(fireAt, true);
             }
-            Say(Wood.LastSay.Contains("down to embers"), $"the fire before him goes down and he is told: \"{Wood.LastSay}\"");
+            Say(toldEmbers != "", $"the fire before him goes down and he is told: \"{toldEmbers}\"");
 
             // blown out, by the small fire's own rule
             yield return StepOn();
@@ -547,10 +598,16 @@ namespace GE.Survival.Hud.EditorTools
             // aimed at the logs themselves: a point over them has the crosshair on the snow behind the fire, and the throw goes there
             var core = Vector3.zero;
             foreach (var l in fire) core += l.Mid / fire.Count;
-            yield return LookAt(core);
+            for (int k = 0; k < 4; k++)
+            {
+                yield return LookAt(core);
+                if (Flat(Wood.AimPoint - core).magnitude <= OnPileM) break;
+            }
+            float cross = Flat(Wood.AimPoint - core).magnitude;
+            Say(cross <= OnPileM && Mathf.Abs(Wood.AimPoint.y - core.y) <= LevelM, $"throw {go}: the crosshair is on the pile, {cross:0.00} m from its middle, {(Wood.AimPoint.y - core.y) * 100f:0} cm over it");
             float far = Flat(O.Valley.Player.transform.position - core).magnitude;
             int laid = T.Laids;
-            Say(Wood.ThrowTop(), $"throw {go}, from {far:0.0} m, {TorchRule.Left(p) * 100f:0} in 100 of the stick left, wind {Wood.WindMs:0.0} m/s: the crosshair {Flat(Wood.AimPoint - core).magnitude:0.00} m from the fire's middle, planned to land {Flat(Wood.Hold.TossLand - core).magnitude:0.00} m from it");
+            Say(Wood.ThrowTop(), $"throw {go}, from {far:0.0} m, {TorchRule.Left(p) * 100f:0} in 100 of the stick left, wind {Wood.WindMs:0.0} m/s: planned to land {Flat(Wood.Hold.TossLand - core).magnitude:0.00} m from it");
             // it burns on in the air and in the fire's heat: only wood that did not burn away as heat is lost
             float left0 = p.Kg;
             float burnt = 0f;
@@ -568,7 +625,7 @@ namespace GE.Survival.Hud.EditorTools
             // the wind eats wood on top of the heat it gives (the fire's own rule): the most it can be here
             float eaten = burnt * (1f + Mathf.Max(0f, W.Set.windEatPerMs) * Mathf.Min(Wood.WindMs, 12f));
             Say(lost > 0.8f * burnt - 0.01f * full && lost < 1.2f * eaten + 0.01f * full && jump < 0.02f * full, $"down after {Time.timeAsDouble - thrownAt:0.0} s: {lost * 1000f:0.0} g gone, the fire's own rule burns {burnt * 1000f:0.0} to {eaten * 1000f:0.0} g in that time, {jump * 1000f:0.0} g at most in one frame: {was} -> {Parts(p)}");
-            Log($"   laid {T.Laids - laid} times: {T.LastLie}");
+            Log($"   laid {T.Laids - laid} times: {(T.Laids > laid ? T.LastLie : "this one was not laid on the pile")}");
             Vector3 lies = default;
             float up = 0f;
             float gap = 0f;
@@ -591,6 +648,9 @@ namespace GE.Survival.Hud.EditorTools
             Say(lay, $"throw {go}: the stick lies ON the pile after 8 s: its wood {up * 100f:0} cm over the logs' middle, {gap:0.00} m from hot wood; the heat it takes from the fire {p.S.Max(s => s.QOther):0.00} kW");
         }
 
+        // the word is looked for on each of 3 s of frames, never fewer than 30, also after it came: is it said once, and is it still true
+        static string toldEmbers = "";
+        const int EmberFrames = 30;
         static IEnumerator ToEmbers(Vector3 fireAt, bool burntDown)
         {
             var near = Wood.W.Pieces.Where(q => !q.Held && Flat(q.Mid - fireAt).magnitude < 2.5f).ToList();
@@ -605,15 +665,30 @@ namespace GE.Survival.Hud.EditorTools
             int frames = 0;
             var quiet = new HashSet<string>();
             double to = Time.timeAsDouble + 3;
-            while (Time.timeAsDouble < to && !Wood.LastSay.Contains("down to embers"))
+            int toldAt = -1;
+            int flamesAfter = 0;
+            string words = "";
+            while (Time.timeAsDouble < to || frames < EmberFrames)
             {
                 Keep();
                 yield return null;
                 frames++;
-                if (near.Any(l => l.S.Any(s => s.S == SegState.Burning))) flames++;
+                bool flame = near.Any(l => l.S.Any(s => s.S == SegState.Burning));
+                if (flame) flames++;
+                if (flame && toldAt >= 0) flamesAfter++;
+                if (Wood.LastSay != "-" && Wood.LastSay != words)
+                {
+                    words = Wood.LastSay;
+                    Log($"   frame {frames}: he is told \"{words}\"");
+                }
+                if (toldAt < 0 && words.Contains("down to embers"))
+                {
+                    toldAt = frames;
+                    toldEmbers = words;
+                }
                 if (LoopTorch.Quiet != "") quiet.Add(LoopTorch.Quiet);
             }
-            Log($"   to embers ({(burntDown ? "burnt down" : "wood still on them")}): a flame again in {flames} of {frames} frames; the word held back because: {(quiet.Count > 0 ? string.Join(", ", quiet) : "never")}; the last words \"{Wood.LastSay}\"; wind {Wood.WindMs:0.0} m/s, {near.Count} pieces, the most heat one part takes from the others {near.SelectMany(l => l.S).Select(s => s.QOther).DefaultIfEmpty(0f).Max():0.00} kW");
+            Log($"   to embers ({(burntDown ? "burnt down" : "wood still on them")}): a flame again in {flames} of {frames} frames; {(toldAt < 0 ? "the word never came" : $"the word came at frame {toldAt}, a flame in {flamesAfter} frames after it")}; the word held back because: {(quiet.Count > 0 ? string.Join(", ", quiet) : "never")}; the last words \"{Wood.LastSay}\"; wind {Wood.WindMs:0.0} m/s, {near.Count} pieces, the most heat one part takes from the others {near.SelectMany(l => l.S).Select(s => s.QOther).DefaultIfEmpty(0f).Max():0.00} kW");
         }
 
         // how long a stick would last, from 20 s of its burning
