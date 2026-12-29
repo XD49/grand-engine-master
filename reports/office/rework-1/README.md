@@ -51,7 +51,17 @@ They stay where they are until 1c; 1c removes a shadowed number only with the du
 - Every carry id gives the carry stack; magazine gives 6 (CrashWatchMags.cs:73); the other no-row things 5; twig 20 (LoopInventory).
 - Switches none / three (fire.roof, craft.slice, fire.cold_wood_sleeps 0) give the same things. All switches (adds cam.tight, fire.words,
   fire.log_turn, fire.rocks) differ only by the Armful settings being loaded by then.
-- The plain-Play dump does NOT read -mySwitches: its "all" run equals "none" and proves nothing about switches. The crash-world run does.
+- Plain Play reads only fire.rocks from -mySwitches (its dump shows FireRocks.On True); its things are the same either way, so its "all"
+  run proves nothing about the other switches. The crash-world run does.
+
+## Proof of 1b + 1c (e58819d0e, own tests and dumps, 29 Dec)
+
+- Own tests (Items, Inventory, Loop, Core): 138 run, 138 passed.
+- Crash world, switches none / all / three: all 2438 / 2454 / 2438 lines read the same as before the table (794ea054a).
+- Plain Play, Survival_Loop and Survival_Playground, none / all: all 1928 / 2084 lines read the same as 1a (d28d7e226), leaving out
+  only the dump tool's own new lines (`where`, and the switch lines FireRocks.On and CrashWatchSheet.SwitchedOff it began to print in 794ea054a).
+- Planted fault (stick stack 49 in things.csv, scratch, never pushed): shows in both, plain Play and the crash world (the pack's stack and the carry line).
+- Two red compiles on the way, both mine and caught by the gate before any push: an asmdef line outside its list (fixed d2416e2cd), Length for Count in a test (fixed e58819d0e).
 
 ## carried, hit_sound, debris (home 12-29, before the full gate)
 
