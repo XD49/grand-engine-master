@@ -55,10 +55,10 @@ namespace GE.Survival.FireScene
         // the drift window's own shelter (the upwind horizon: a wall, a bank, a rise); outside the window: open
         public float ShelterAt(Vector2 xz)
         {
-            var d = field.Drift; if (d == null) return 0f; float c = field.Data.Cell;
+            var d = field.Drift; if (d == null) return FireRocks.WithRing(0f, xz); float c = field.Data.Cell;
             int lx = Mathf.FloorToInt((xz.x - field.Data.Origin.x + c * 0.5f) / d.Cell) - field.WinX0, lz = Mathf.FloorToInt((xz.y - field.Data.Origin.y + c * 0.5f) / d.Cell) - field.WinZ0;
             float sh = lx >= 0 && lz >= 0 && lx < d.Nx && lz < d.Nz ? d.Shelter[d.Index(lx, lz)] : 0f;
-            return RayShelter == null ? sh : Mathf.Max(sh, RayCached(xz));
+            return FireRocks.WithRing(RayShelter == null ? sh : Mathf.Max(sh, RayCached(xz)), xz); // FIRE-ROCKS-2: the cobble ring's shield, outside the ray cache
         }
         // WIND-1 (director 12-18): walls (the lean-to, the start's rock bank, a snow wall) shelter the burning wood too: the snow rig's
         // fire rays, cached per 1 m cell for 2 s (set by WindShelter; null = the drift's shelter alone, as before)
