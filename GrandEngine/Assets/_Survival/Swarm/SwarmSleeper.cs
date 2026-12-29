@@ -149,7 +149,7 @@ namespace GE.Survival.Swarm
         public int Breakers { get; private set; }
 
         SwarmRig rig; SwarmLife life; WoodFireRig fire; GE.Survival.FireScene.ColdBody cbody; Vector3 coreHome; bool coreHomeSet;
-        Transform block, ice, core, carried; Light coreLight; Material iceMat, coreMat, ringMat; Color coreGlow = new Color(1f, 0.42f, 0.12f);
+        Transform block, ice, core, carried; Light coreLight; Material iceMat, coreMat, ringMat; Color coreGlow = new Color(1f, 0.42f, 0.12f); static readonly Color ringC = new Color(1f, 0.42f, 0.08f, 1f); bool ringBlue; /* ICE-BLUE: the glows ask SwarmGlow */
         float nextPulse = -1f, flash, lookT = -9f; bool laid, setUp, blockedSet;
         readonly List<(float t0, Vector3 at)> rings = new List<(float, Vector3)>();
         Material ringDarkMat; readonly List<Mesh> ringMeshes = new List<Mesh>(); const int RingSeg = 96;
@@ -178,7 +178,7 @@ namespace GE.Survival.Swarm
             Ice();
             // the ring: draped over the ground each frame; an orange band (bright at night) with a dark band trailing it (a shadow
             // of churned snow: reads on white snow by day). Both plain alpha blend, unlit.
-            ringMat = Clear(new Color(1f, 0.42f, 0.08f, 1f), false, 0f, true); ringDarkMat = Clear(new Color(0.1f, 0.08f, 0.07f, 1f), false, 0f, true); curtainMat = Clear(Color.white, false, 0f, true);
+            ringBlue = false; ringMat = Clear(ringC, false, 0f, true); ringDarkMat = Clear(new Color(0.1f, 0.08f, 0.07f, 1f), false, 0f, true); curtainMat = Clear(Color.white, false, 0f, true);
             // the fire spot: a ring of stones
             var stoneMat = Lit(new Color(0.3f, 0.3f, 0.31f), Color.black, 0.1f);
             for (int i = 0; i < 8; i++)
@@ -283,8 +283,8 @@ namespace GE.Survival.Swarm
             flash = Mathf.Max(0f, flash - dt / 0.8f);
             float asleep = Taken || Dropped || FireLit ? 1f : 0f; // the fire out: the core's glow goes out with it (the thaw kept)
             float glow = Escaped ? 0f : (Taken ? 0.5f : Dropped ? 1f : Thaw * asleep) * 0.6f + flash * 2.4f;
-            coreMat.SetColor("_EmissionColor", coreGlow * (glow * 6f)); coreLight.intensity = Escaped ? 0f : (Taken ? 0f : (Dropped ? 1f : Thaw * asleep) * 2f + flash * 14f);
-            if (carried) { var cm = carried.GetComponent<Renderer>().sharedMaterial; cm.SetColor("_EmissionColor", coreGlow * (Escaped ? 0f : 1.5f + flash * 10f)); var cl = carried.GetComponentInChildren<Light>(); if (cl) cl.intensity = Escaped ? 0f : 0.4f + flash * 8f; }
+            coreMat.SetColor("_EmissionColor", SwarmGlow.Hdr(coreGlow) * (glow * 6f)); coreLight.color = SwarmGlow.Lamp(coreGlow); if (ringBlue != SwarmGlow.IceBlue) { ringBlue = SwarmGlow.IceBlue; ringMat.SetColor("_BaseColor", SwarmGlow.Lamp(ringC)); } coreLight.intensity = Escaped ? 0f : (Taken ? 0f : (Dropped ? 1f : Thaw * asleep) * 2f + flash * 14f);
+            if (carried) { var cm = carried.GetComponent<Renderer>().sharedMaterial; cm.SetColor("_EmissionColor", SwarmGlow.Hdr(coreGlow) * (Escaped ? 0f : 1.5f + flash * 10f)); var cl = carried.GetComponentInChildren<Light>(); if (cl) { cl.color = SwarmGlow.Lamp(coreGlow); cl.intensity = Escaped ? 0f : 0.4f + flash * 8f; } }
             Rings(now);
         }
         float Every(float now)
@@ -379,8 +379,8 @@ namespace GE.Survival.Swarm
             // seen: the core rides on the back, glowing through the straps
             carried = GameObject.CreatePrimitive(PrimitiveType.Sphere).transform; carried.name = "carried core"; Destroy(carried.GetComponent<Collider>());
             carried.SetParent(pl, false); carried.localPosition = new Vector3(0f, 1.25f, -0.32f); carried.localScale = Vector3.one * 0.32f;
-            carried.GetComponent<Renderer>().sharedMaterial = Lit(new Color(0.35f, 0.2f, 0.12f), coreGlow * 1.5f, 0.6f);
-            var l = new GameObject("carried core light").AddComponent<Light>(); l.transform.SetParent(carried, false); l.type = LightType.Point; l.color = coreGlow; l.range = 6f; l.intensity = 0.4f; l.shadows = LightShadows.None;
+            carried.GetComponent<Renderer>().sharedMaterial = Lit(new Color(0.35f, 0.2f, 0.12f), SwarmGlow.Hdr(coreGlow) * 1.5f, 0.6f);
+            var l = new GameObject("carried core light").AddComponent<Light>(); l.transform.SetParent(carried, false); l.type = LightType.Point; l.color = SwarmGlow.Lamp(coreGlow); l.range = 6f; l.intensity = 0.4f; l.shadows = LightShadows.None;
             Claim(); rig.FollowPlayer = !WatcherRaid; // the swarm's flow now leads to him (this sleeper leads now)
             Debug.Log($"SLEEPER core taken{(ThawT > 0f ? $" {Time.time - ThawT:0.0} s after the thaw" : "")}{(inPack ? " into the pack" : " (no inventory row yet: carried flag only)")}");
         }
@@ -496,7 +496,7 @@ namespace GE.Survival.Swarm
         void Curtain(Mesh m, Vector3 c, float r, float h, GroundData g, float a)
         {
             int n = RingSeg * 3; if (cv == null) { cv = new Vector3[n]; cc = new Color[n]; ct = new int[RingSeg * 12]; }
-            var foot = new Color(1f, 0.42f, 0.08f, 0.85f * a); var mid = new Color(0.16f, 0.12f, 0.1f, 0.6f * a); var top = new Color(0.16f, 0.12f, 0.1f, 0f);
+            var foot = SwarmGlow.Hdr(new Color(1f, 0.42f, 0.08f, 0.85f * a)); var mid = new Color(0.16f, 0.12f, 0.1f, 0.6f * a); var top = new Color(0.16f, 0.12f, 0.1f, 0f);
             for (int i = 0; i < RingSeg; i++)
             {
                 float ang = i * Mathf.PI * 2f / RingSeg; var p = c + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r; float y = g.SurfaceHeight(p.x, p.z);

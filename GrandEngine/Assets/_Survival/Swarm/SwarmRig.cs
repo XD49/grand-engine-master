@@ -994,14 +994,22 @@ namespace GE.Survival.Swarm
             return least;
         }
         static readonly Vector3[] hips = { new Vector3(-0.5f, 0f, 0.38f), new Vector3(0.5f, 0f, 0.38f), new Vector3(-0.5f, 0f, -0.38f), new Vector3(0.5f, 0f, -0.38f) };
+        // the glows of a machine; SwarmGlow (ICE-BLUE) gives them their colour when its switch changes
+        static readonly Color eyeC = new Color(1f, 0.45f, 0.15f), eyeE = new Color(2.4f, 0.8f, 0.22f), hotC = new Color(1f, 0.85f, 0.6f), hotE = new Color(9f, 4.5f, 1.6f), flashE = new Color(1.2f, 1.1f, 1f); bool glowIs;
+        void Glows()
+        {
+            if (glowIs == SwarmGlow.IceBlue || !eyeMat) return; glowIs = SwarmGlow.IceBlue;
+            eyeMat.SetColor("_BaseColor", SwarmGlow.Lamp(eyeC)); eyeMat.SetColor("_EmissionColor", SwarmGlow.Hdr(eyeE)); hotMat.SetColor("_BaseColor", SwarmGlow.Lamp(hotC)); hotMat.SetColor("_EmissionColor", SwarmGlow.Hdr(hotE)); flashMat.SetColor("_EmissionColor", SwarmGlow.Hdr(flashE));
+        }
         void Draw()
         {
+            Glows();
             if (!cube)
             {
                 var a = GameObject.CreatePrimitive(PrimitiveType.Cube); cube = a.GetComponent<MeshFilter>().sharedMesh; Destroy(a);
                 var b = GameObject.CreatePrimitive(PrimitiveType.Sphere); ball = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b);
-                bodyMat = Mat(new Color(0.16f, 0.16f, 0.17f), Color.black); legMat = Mat(new Color(0.10f, 0.10f, 0.11f), Color.black); eyeMat = Mat(new Color(1f, 0.45f, 0.15f), new Color(2.4f, 0.8f, 0.22f)); hotMat = Mat(new Color(1f, 0.85f, 0.6f), new Color(9f, 4.5f, 1.6f));
-                flashMat = Mat(new Color(0.85f, 0.85f, 0.82f), new Color(1.2f, 1.1f, 1f)); deadMat = Mat(new Color(0.09f, 0.09f, 0.095f), Color.black);
+                bodyMat = Mat(new Color(0.16f, 0.16f, 0.17f), Color.black); legMat = Mat(new Color(0.10f, 0.10f, 0.11f), Color.black); eyeMat = Mat(eyeC, eyeE); hotMat = Mat(hotC, hotE);
+                flashMat = Mat(new Color(0.85f, 0.85f, 0.82f), flashE); glowIs = false; deadMat = Mat(new Color(0.09f, 0.09f, 0.095f), Color.black);
                 rpBody = new RenderParams(bodyMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, receiveShadows = true };
                 rpLeg = new RenderParams(legMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off };
                 rpHot = new RenderParams(hotMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off };

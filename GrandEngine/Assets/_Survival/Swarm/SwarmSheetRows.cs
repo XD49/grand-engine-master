@@ -31,6 +31,7 @@ namespace GE.Survival.Swarm
             Sw<SwarmRig>("enemy.slope_stretch", r => r.settings.slopeStretch, (r, v) => r.settings.slopeStretch = v);
             Sw<SwarmRig>("enemy.trail_reread", r => r.settings.trailReread, (r, v) => r.settings.trailReread = v);
             Sw<SwarmRig>("enemy.water_closes", r => r.settings.waterCloses, (r, v) => { if (r.settings.waterCloses == v) return; r.settings.waterCloses = v; r.ReadGround(); }); // the map is read again
+            SwStatic("enemy.ice_blue_glow", () => SwarmGlow.IceBlue, v => SwarmGlow.IceBlue = v); // ICE-BLUE, off: the orange glows as before
             H<BreakerSettings>("charger.health", s => s.hp, (s, v) => s.hp = v);
             H<BreakerSettings>("charger.shell_share", s => s.armourX, (s, v) => s.armourX = v);
             H<BreakerSettings>("charger.hit", s => s.hurt, (s, v) => s.hurt = v);
