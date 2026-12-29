@@ -1,10 +1,10 @@
 === LOOT-1 gate, batch True
 ok     the switch is OFF by default
 ok     OFF = today: 300 forced kills leave 40 machine scraps, the count the old rule gives for the same draws (40), and nothing new is made
-ok     ON: 300 forced kills leave 83 drops and 0 machine scraps
-  what lies there: 6 chip, 1 lens, 32 moving_part, 23 power_cell, 21 wire
-ok     83 of 83 lie on the snow after 3 s
-ok     83 of 83 have their light on, 83 in the colour of their rarity
+ok     ON: 300 forced kills leave 97 drops and 0 machine scraps
+  what lies there: 10 chip, 6 lens, 27 moving_part, 26 power_cell, 28 wire
+ok     97 of 97 lie on the snow after 3 s
+ok     97 of 97 have their light on, 97 in the colour of their rarity
 ok     at most 40 lie about (40)
   no machine of the patrol is alive: its real kill is not read
 ok     the charger killed leaves 1 thing: chip

@@ -20,7 +20,7 @@ To move a thing to another list or chance, change its row. No code knows a thing
 
 ## Proven (29 December, no picture drawn)
 
-- 146 of 146 tests of the tables, pack, core and loop passed.
+- With trunk `e8887fb9b` merged in (29 Dec): 257 of 257 tests of the tables, pack, core, loop and fire passed, and the check below passed again.
 - The check passed (`gate.txt`): off, 300 forced kills leave 40 machine scraps, the count of the old rule for the same draws, and nothing new is made. On, they leave 83 drops and no scrap; all lie on the snow with a light in their rarity's colour; at most 40 lie about; a killed charger leaves one chip; wire is taken by standing on it; a lens stays when the pack is full and is taken when there is room.
 - The red run (`gate_red.txt`) fails as it should.
 
