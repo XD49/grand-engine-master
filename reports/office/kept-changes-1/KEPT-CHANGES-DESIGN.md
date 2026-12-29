@@ -40,7 +40,7 @@ Office side session, 29 Dec 2026. Read on `survival/trunk-next` at d28d7e226, st
 | The player makes a thing | made id from that player's counter |
 | A pile splits | the part left keeps the id, the part taken gets a new made id |
 | Piles join | the one joined into keeps its id, the other row ends |
-| A thing becomes other things (tree to trunk, log to halves) | the old id ends (a grown one keeps a "gone" row for ever), the new things get made ids |
+| A thing becomes other things (tree to trunk, log to halves) | the old id ends (a grown one keeps a "gone" row until its table row lets it come back, see 4b; for ever where the row says no), the new things get made ids |
 | A thing moves | the id never changes; the row's place does; the store's index by page (32 m) follows. In a pack or sledge the place is "holder id + slot" |
 | Two things in the same moment | the counter orders them; two makers cannot clash |
 | Several players | each makes ids on its own counter with no question to the host. The host holds the store and settles two changes to one id (first wins). Not built now; only the maker bits are reserved. |
@@ -70,12 +70,49 @@ Rule for every user: `state now = MoveOn(state as of T, now - T)`, run once, whe
 | Fires | frozen with their page, death time set, caught up at the return in 2-second steps (`FireScene/WoodFireAway.cs:27`, `:130`, `:148`) | **Unchanged.** The store hands the fire rule the same two times it gets today and calls it ONCE per return. It must never cut dt in parts: the rule scales heat against the pile at the freeze (`WoodFireAway.cs:16-17`), so two half jumps would not equal one. |
 | Snow (area) | each page keeps its snowfall clocks (`Snow/SnowField.cs:84-97`) | as today; stays in the page |
 | Prints (area) | kept as pressed, no time (`Core/SnowPrints.cs:109-133`) | filled by the snow fallen since the page's time. Question 3. |
-| Picked items | stay taken (`Items/ItemsKeep.cs:7`) | nothing. Dead wood under standing trees refills as today (`FireScene/Night/Deadfall.cs:9-11`). Question 2. |
+| Picked items | stay taken (`Items/ItemsKeep.cs:7`) | the "gone" row ends when its table row lets the thing come back: see 4b (question 2, ruled 29 Dec) |
 | Felled trees | not kept | stump: nothing. Trunk: cold wood, only its snow cover grows with the snowfall |
 | Walls | not kept | nothing. No decay. Question 4. |
 | Bodies | not kept | nothing until its time is up, then gone. Question 5. |
 | Sleepers | not kept | asleep: nothing. Woken or dead: stays so. A taken one stays "gone"; the one that comes back (decided 24 Dec: "many per world, respawn so they never run out") is a new made thing at a new place, not the old row waking. |
 | Enemies | far and unseen ones are taken out of the world (`CrashWatch/CrashWatchOwnJob.cs:208-209`) | the group's place = where its route puts it after dt; its count stays; no fighting while far. Question 6. |
+
+## 4b. What comes back (added 29 Dec, after the director's ruling on question 2)
+
+The director: "many things on the ground is respawnable". So "comes back" is a rule read from the table, never code per item.
+
+**The columns**, added to the existing "comes back yes/no" of RESOURCES in `data-model-v1.md` (a find layer that regrows names its RESOURCES row; no second place):
+
+| Column | Meaning |
+|---|---|
+| comes back | no / same place / new place |
+| after | game days from the moment it was taken |
+| most in a place | how many of this kind may lie loose in the place (the 32 m page, or "under its tree"); things the player left there count |
+| away | how far every player must be, m. Empty = out of every player's ground window. |
+
+**One mechanism for "the world regrows a find" and "an update adds a find": a grown thing with no row is simply there.**
+- *Same place:* the "gone" row ends, and the seed's own thing lies there again with its own grown id. Nothing new is made, so a place can never hold more than the seed grew. The pairing rule of 2 needs no change. If an update took the seed's thing away meanwhile, the row is dropped as before (question 7).
+- *New place:* the old row stays "gone" for ever and a new made thing is laid elsewhere (sleepers, 24 Dec). The same columns and the same clock.
+
+**When.** A "gone" row's time to come back is fixed when the thing is taken: taken-at + after, plus up to a quarter more from the id's hash so a cleared field does not pop back as one. It is a game time, kept in the row (the as-of time the row already has). The row ends in the first move-on jump at or after that time in which the place is away. "Away" = out of every player's ground window (512 m a side, `Terrain/TerrainSettings.cs:71`), so never in sight or reach; in co-op away from EVERY player. A row with its own "away" metres is checked the same way inside the window, plus "not in his picture", at a slow beat. Nothing far is ticked: the jump only compares the clock with the kept times.
+
+**Not a farm.** The time is fixed at the taking, so ten trips give what one wait gives. Saving and loading does not move the game clock. "Most in a place" counts what the player left lying, so a place does not fill up beside his pile.
+
+**A base.** Nothing comes back within a set distance of anything the player built (structure rows in the store, found by the page index; my pick 25 m, a sheet number). Its time waits and is not lost. Question 8.
+
+**Dead wood under trees** refills today by its own rule: 3 pieces a tree a game day, more in wind over 6 m/s, landing 15 m or more from him and out of view, up to the tree's cap, never under a felled tree (`FireScene/Night/Deadfall.cs:45-55`, `Night/NightSettings.cs:118-122`). It moves ONTO this rule as its last user, as rows with the same numbers (new place, place = under its tree, away 15 m), behind its own switch, so the world ends with one regrow rule. One point is not the same: the wind extra. Near him the rule reads the live wind as today; far away it must use the weather's wind over the time away, which today's code never does, because it counts every tree's stock each frame (`Deadfall.cs:51`). To be compared in play before the old rule is removed.
+
+**Defaults: the home Lead's, not the director's.** The times are rows for him to judge in play; the numbers here are my place-holders.
+
+| Row | comes back | after | most in a place |
+|---|---|---|---|
+| Sticks, kindling, boughs, cobbles, flake, forage | same place | 5 game days | what the seed grew there |
+| Dead wood under a standing tree | new place, under its tree | as today | the tree's cap, as today |
+| Standing trees (director 16 Dec) | no | | |
+| Sleepers (24 Dec) | new place | a row | a row |
+| Loot boxes, bodies, wreck plates | no | | |
+
+**Size and KEPT-1.** The store gets smaller, not bigger: a "gone" row needs no new number, and rows now end. A new-place row needs one small counter per place. KEPT-1 does not change: it regrows nothing, and the rule comes later behind its own switch `comesBack`, OFF. One thing to keep in KEPT-1: a "gone" row's as-of time is the game time the thing was taken. A row read from an old save has no such time and starts its wait at that load.
 
 ## 5. Moving today's stores over
 
@@ -107,14 +144,15 @@ The double writing ends only when home rules a step done. Until then a save made
 
 Unsure: the sizes in 3 are estimates. The Coder's counts (47 save files, 13 away files) I did not recount. I skimmed the grid building code only as far as its cells. I did not read how the Loop scenes keep their own state.
 
-**Questions for the director** (each changes what the player feels)
+**Questions for the director** (each changes what the player feels). Ruled 29 Dec: 1, 3, 4, 5, 6 and 7 as picked; 2 changed; 8 is new.
 
 | # | Question | My pick |
 |---|---|---|
 | 1 | After an update that changes the land, what happens to an old save? Keep the old land for that save, refuse the save, or put the changes on the new land where they may float or be buried? | Refuse, as today, until release; after release keep the old land for old saves. |
-| 2 | Does anything you took ever come back? | No. Only dead wood under standing trees, as today. Already decided on 24 Dec as an exception: a taken sleeper comes back at a new place, as a new thing with a made id; the old one stays gone. |
+| 2 | Does anything you took ever come back? | **Ruled 29 Dec, not my pick:** yes, "many things on the ground is respawnable". See 4b. My pick was no. Sleepers come back at a new place (24 Dec); trees never (16 Dec). |
 | 3 | Do your old footprints fill with new snow while you are away? | Yes. |
 | 4 | Can your base be harmed while you are far away? | No, not for now. Harm only where a player is near. |
 | 5 | How long does a killed enemy's body stay? | Three game days; the frozen dead stay for ever. |
 | 6 | Enemies you walked away from vanish today. Should the group be remembered and be there, the same size, when you return? | Yes. |
 | 7 | After an update that lays small finds differently, may new finds appear in a place you already emptied? | Yes for small finds; never for sleepers, boxes and bodies. |
+| 8 | Should things on the ground come back near your base? | No: nothing within 25 m of anything you built. A bare camp fire with nothing built does not stop it. |
