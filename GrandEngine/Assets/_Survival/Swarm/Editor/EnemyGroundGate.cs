@@ -90,6 +90,7 @@ namespace GE.Survival.Swarm.EditorTools
             float v0 = rig.WalkMs; rig.settings.speedMs = new Vector2(v0, v0);
             var rt = MakeRig(pat, a0 + dir * (L * 0.5f) + side * 1.75f); One(rt, ""); while (!rt.FlowReady || rt.WalkMs <= 0f) yield return null; rt.settings.speedMs = new Vector2(v0, v0); // for the trail switch alone (G): its map too is read before the trail
             Say($"FORCED: the gate's rig: the patrol's settings, snow share {Share} (so the share shows), one speed {v0:0.00} m/s for both lanes, no fan-out, groundRules {rig.settings.groundRules}");
+            bare.Clear(); Strip(mb, b0, dir, side, L, (pg, i, j) => bare[((long)i << 32) | (uint)j] = pg.PointEdit(i, j));
             int passes = 8; float now = 1e6f; for (int n = 0; n < passes; n++) { now += 500f; for (float s = -2f; s <= L + 2f; s += 0.4f) { var q = b0 + dir * s; mb.Pack.Pass(mb.Settings.pack, 7777, q.x, q.z, 1.4f, now, 1f); } }
             yield return null;
             float spA = Predict(g, mb, a0, dir, L, out float dA), spB = Predict(g, mb, b0, dir, L, out float dB);
@@ -148,13 +149,11 @@ namespace GE.Survival.Swarm.EditorTools
             float sum = 0f, dsum = 0f; int n = 0; for (float s = 2f; s <= L - 2f; s += 0.5f, n++) { var q = a + dir * s; float d = mb.Pack.LooseDepth(q.x, q.z); dsum += d; sum += Mathf.Lerp(1f, Mathf.Clamp(MoveRules.Ground(mb.Settings.ground, mb.Spec, d, GroundKind.FrozenSoil).Speed, 0.1f, 1f), share); }
             depth = dsum / n; return sum / n;
         }
-        static System.Func<Vector3, float> priced; static float price; // the snow points of the way walked, a point per square and metre (null = not asked)
         static IEnumerator Walk(SwarmRig rig, Vector3 a, Vector3 dir, float L, System.Action<float, float> got)
         {
-            rig.Clear(); rig.Target = a + dir * (L + 6f); yield return Wait(2f); /* the way to the new target is made first */ int k = rig.Spawn(a - dir * 1.5f, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg); float t0 = -1f, t = 0f, offM = 0f; price = 0f; var lastP = rig.Pos[k];
+            rig.Clear(); rig.Target = a + dir * (L + 6f); yield return Wait(2f); /* the way to the new target is made first */ int k = rig.Spawn(a - dir * 1.5f, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg); float t0 = -1f, t = 0f, offM = 0f;
             while (t < 60f && rig.IsAlive(k))
             {
-                if (priced != null && t0 >= 0f) price += priced(rig.Pos[k]) * Flat(rig.Pos[k] - lastP); lastP = rig.Pos[k];
                 var p = rig.Pos[k] - a; p.y = 0f; float along = Vector3.Dot(p, dir); offM = Mathf.Max(offM, (p - dir * along).magnitude);
                 if (t0 < 0f && along >= 2f) t0 = t; if (along >= 14f) { got(t0 >= 0f ? t - t0 : -1f, offM); rig.Clear(); yield break; }
                 t += Time.deltaTime; yield return null;
@@ -166,31 +165,51 @@ namespace GE.Survival.Swarm.EditorTools
         // "it works" question is also asked of the walk with the switch off, and must then say no
         static void One(SwarmRig r, string which) { if (off) { which = ""; r.settings.groundRules = r.settings.snowSlows = true; } var s = r.settings; s.slopeEveryFrame = which == "slope_every_frame"; s.slopeStretch = which == "slope_stretch"; s.trailReread = which == "trail_reread"; s.waterCloses = which == "water_closes"; }
         // trail_reread: this rig (rt) read its map BEFORE the trail was packed
+        // it has a trail of his packed step by step (1, 3 and 6 passes) while the switch is on, and asks for the price each time and walks beside it
+        static readonly Dictionary<long, CellEdit> bare = new Dictionary<long, CellEdit>(); // the trail's strip before the first pass
+        static void Strip(MoveBody mb, Vector3 b, Vector3 dir, Vector3 side, float L, System.Action<GE.Survival.Core.IPointGround, int, int> each)
+        {
+            var pg = mb.Pack.Ground; var seen = new HashSet<long>(); for (float s = -5f; s <= L + 5f; s += pg.PointCell * 0.5f) for (float q = -3f; q <= 3f; q += pg.PointCell * 0.5f) { var p = b + dir * s + side * q; if (pg.NearestPoint(p.x, p.z, out int i, out int j) && seen.Add(((long)i << 32) | (uint)j)) each(pg, i, j); }
+        }
+        static float packNow = 2e6f;
+        static void PackLane(MoveBody mb, Vector3 b, Vector3 dir, float L, int passes) { for (int n = 0; n < passes; n++) { packNow += 500f; for (float s = -2f; s <= L + 2f; s += 0.4f) { var q = b + dir * s; mb.Pack.Pass(mb.Settings.pack, 7777, q.x, q.z, 1.4f, packNow, 1f); } } }
         static IEnumerator TrailAlone(SwarmRig rt, SwarmRig pat, Vector3 a, Vector3 dir, Vector3 side, float L)
         {
-            var me = pat.Host.Player.transform.position; var mid = a + dir * (L * 0.5f) + side * 3.5f; float half = Mathf.Max(Mathf.Abs(mid.x - me.x), Mathf.Abs(mid.z - me.z)), keep = rt.settings.trailRereadM; rt.settings.trailRereadM = half;
-            var before = (byte[])((byte[])Get(rt, "snowC")).Clone(); var fo = (Vector2)Get(rt, "fo"); float fc = (float)Get(rt, "fc"); var open = (byte[])Get(rt, "open"); int r = Mathf.CeilToInt(half / fc), cx = Mathf.FloorToInt((me.x - fo.x) / fc), cz = Mathf.FloorToInt((me.z - fo.y) / fc);
+            var mb = pat.Host.Player.GetComponent<MoveBody>(); var trail = a + side * 3.5f; var me = pat.Host.Player.transform.position; var mid = trail + dir * (L * 0.5f); float half = Mathf.Max(Mathf.Abs(mid.x - me.x), Mathf.Abs(mid.z - me.z)), keep = rt.settings.trailRereadM; rt.settings.trailRereadM = half;
+            var fo = (Vector2)Get(rt, "fo"); float fc = (float)Get(rt, "fc"); var open = (byte[])Get(rt, "open"); int r = Mathf.CeilToInt(half / fc), cx = Mathf.FloorToInt((me.x - fo.x) / fc), cz = Mathf.FloorToInt((me.z - fo.y) / fc); byte[] before = null;
+            float Sh(int c) => rt.GroundCall.SnowRule(fo.x + (c % rt.Nx + 0.5f) * fc, fo.y + (c / rt.Nx + 0.5f) * fc); byte Fresh(float sh, int parts) => (byte)Mathf.Clamp(Mathf.RoundToInt(rt.settings.snowCostShare * (1f / Mathf.Max(0.1f, sh) - 1f) * 2f * parts), 0, 20 * parts);
+            void Snap() => before = (byte[])((byte[])Get(rt, "snowC")).Clone();
             bool Map(out string say)
             {
                 var now = (byte[])Get(rt, "snowC"); int inCh = 0, outCh = 0, stale = 0, outStale = 0;
-                for (int z = 0; z < rt.Nz; z++) for (int x = 0; x < rt.Nx; x++)
-                    {
-                        int c = z * rt.Nx + x; if (open[c] == 0) continue; bool near = Mathf.Abs(x - cx) <= r && Mathf.Abs(z - cz) <= r; if (now[c] != before[c]) { if (near) inCh++; else outCh++; }
-                        byte fresh = (byte)Mathf.Clamp(Mathf.RoundToInt(rt.settings.snowCostShare * (1f / Mathf.Max(0.1f, rt.GroundCall.SnowRule(fo.x + (x + 0.5f) * fc, fo.y + (z + 0.5f) * fc)) - 1f) * 2f), 0, 20); if (now[c] != fresh) { if (near) stale++; else outStale++; }
-                    }
+                for (int c = 0; c < now.Length; c++) { if (open[c] == 0) continue; bool near = Mathf.Abs(c % rt.Nx - cx) <= r && Mathf.Abs(c / rt.Nx - cz) <= r; if (now[c] != before[c]) { if (near) inCh++; else outCh++; } if (now[c] != Fresh(Sh(c), rt.PointParts)) { if (near) stale++; else outStale++; } }
                 say = $"{inCh} cells inside its reach took the packed snow's cost, {stale} there still old; outside it {outCh} changed, {outStale} still old"; return inCh > 0 && stale == 0 && outCh == 0 && outStale > 0;
             }
-            One(rt, ""); rt.settings.trailRereadM = half; yield return Wait(4f); bool m0 = Map(out string s0); float t0 = -1f, o0 = 0f, t1 = -1f, o1 = 0f, t2 = -1f, o2 = 0f; var w = a + side * 1.5f; float c0 = 0f, c1 = 0f;
-            // the snow points its map asks for the way it walked, with the snow as it lies now (the same price list for every walk)
-            priced = p => { float x = fo.x + (Mathf.Floor((p.x - fo.x) / fc) + 0.5f) * fc, z = fo.y + (Mathf.Floor((p.z - fo.y) / fc) + 0.5f) * fc; return Mathf.Clamp(Mathf.RoundToInt((1f / Mathf.Max(0.1f, rt.GroundCall.SnowRule(x, z)) - 1f) * 2f), 0, 20); };
-            { string cut = ""; var m = w + dir * (L * 0.5f); for (float q = -1f; q <= 4f; q += 0.5f) { var at = m + side * q; cut += $" {q:0.0} m: {rt.GroundCall.LooseDepth(at.x, at.z) * 100f:0} cm, {priced(at):0} point;"; } Say($"across the trail, from the walked line sideways: loose snow, and the points its map asks for that square:{cut}"); }
-            yield return Walk(rt, w, dir, L, (x, y) => { t0 = x; o0 = y; }); c0 = price;
-            One(rt, "trail_reread"); Say($"FORCED: enemy.trail_reread alone; its reach set to {half:0} m in place of {keep:0} (the lane is that far from him), so its edge cuts the packed trail in two; then 30 m more for the walk"); yield return Wait(4f); bool m1 = Map(out string s1);
-            Check(m1, $"enemy.trail_reread alone, the map: {s1}"); rt.settings.trailRereadM = half + 30f; yield return Wait(4f); while (!rt.FlowReady) yield return null; yield return Walk(rt, w, dir, L, (x, y) => { t1 = x; o1 = y; }); c1 = price; float keepC = rt.settings.snowCostShare; rt.settings.snowCostShare = 5f; yield return Wait(4f); yield return Walk(rt, w, dir, L, (x, y) => { t2 = x; o2 = y; }); rt.settings.snowCostShare = keepC; priced = null;
-            bool Way(float t, float c) => t > 0f && c < c0 * 0.7f; // the switch's own job: a way that costs its map less, now the trail is on the map
-            Check(Way(t1, c1), $"enemy.trail_reread alone, the way: sent through the snow 2 m beside the packed trail, its way now costs its map {c1:0.0} snow points where it cost {c0:0.0} ({o1:0.0} m off the straight line)");
-            Say($"read-out, is it quicker (12 m): switch off {t0:0.00} s; on {t1:0.00} s; on, with enemy.snow_cost_share at 5 in place of {keepC:0.#} {t2:0.00} s ({o2:0.0} m off the line)");
-            Check(!m0 && t0 > 0f && !Way(t0, c0), $"  planted fault: the switch left off is seen: {s0}; its way {o0:0.0} m off the line, 12 m in {t0:0.00} s");
+            // the squares whose middle lies on the trail (0.7 m of its middle line): the price the map holds, and the whole-number price of the same snow
+            void Prices(out float held, out float whole) { var now = (byte[])Get(rt, "snowC"); held = whole = 0f; int n = 0; for (int c = 0; c < now.Length; c++) { var p = new Vector3(fo.x + (c % rt.Nx + 0.5f) * fc, 0f, fo.y + (c / rt.Nx + 0.5f) * fc) - trail; p.y = 0f; float al = Vector3.Dot(p, dir); if (al < 1f || al > L - 1f || Mathf.Abs(Vector3.Dot(p, side)) > 0.7f) continue; n++; held += now[c] / (float)rt.PointParts; whole += Fresh(Sh(c), 1); } held /= Mathf.Max(1, n); whole /= Mathf.Max(1, n); }
+            IEnumerator Cost(System.Action<float, float> got) { float sum = 0f, most = 0f; int n = 0; var t0 = rt.Target; for (int i = 0; i < 12; i++) { rt.Target = a + dir * (2f + i); yield return Wait(1f); if (i < 2) continue; sum += rt.FlowMs; most = Mathf.Max(most, rt.FlowMs); n++; } rt.Target = t0; got(sum / n, most); }
+            // the switch off, the 8-pass trail packed after its map was read: the game as it is
+            One(rt, ""); yield return Wait(4f); Snap(); float off2 = -1f, off35 = -1f, o = 0f, ms0 = 0f, mx0 = 0f, ms1 = 0f, mx1 = 0f; Vector3 w2 = a + side * 1.5f, w35 = a;
+            yield return Walk(rt, w2, dir, L, (x, y) => { off2 = x; }); yield return Walk(rt, w35, dir, L, (x, y) => { off35 = x; }); rt.ReadGround(); yield return Wait(2f); float offRead = -1f; yield return Walk(rt, w2, dir, L, (x, y) => { offRead = x; }); yield return Cost((x, y) => { ms0 = x; mx0 = y; });
+            // the snow put back as it was, the switch on, and his passes one after another
+            foreach (var e in bare) mb.Pack.Ground.SetPointEdit((int)(e.Key >> 32), (int)(e.Key & 0xFFFFFFFF), e.Value); yield return null; rt.ReadGround();
+            One(rt, "trail_reread"); Say($"FORCED: enemy.trail_reread alone; the trail's snow put back, then packed again by his own pack rule while the switch is on; its reach set to {half:0} m in place of {keep:0} (the lane is that far from him), so its edge cuts the trail in two; then 30 m more for the walks"); yield return Wait(4f); Snap();
+            int[] at = { 0, 1, 3, 6 }; var held = new float[4]; var whole = new float[4]; var t2 = new float[4]; var t35 = new float[4]; bool m1 = false; string s1 = "";
+            for (int i = 0; i < 4; i++)
+            {
+                if (i > 0) PackLane(mb, trail, dir, L, at[i] - at[i - 1]); yield return Wait(4f);
+                if (i == 1) { m1 = Map(out s1); rt.settings.trailRereadM = half + 30f; yield return Wait(4f); } while (!rt.FlowReady) yield return null;
+                Prices(out held[i], out whole[i]); float ob = 0f; int n = i; yield return Walk(rt, w2, dir, L, (x, y) => { t2[n] = x; o = y; }); yield return Walk(rt, w35, dir, L, (x, y) => { t35[n] = x; ob = y; }); var q = trail + dir * 8f;
+                Say($"  after {at[i]} passes: {rt.GroundCall.LooseDepth(q.x, q.z) * 100f:0.0} cm loose on the trail; its map asks {held[i]:0.000} snow points a metre there (in whole points: {whole[i]:0.000}); 12 m from 2 m beside it {t2[i]:0.00} s ({o:0.0} m off its line), from 3.5 m {t35[i]:0.00} s ({ob:0.0} m off)");
+            }
+            yield return Cost((x, y) => { ms1 = x; mx1 = y; });
+            Check(m1, $"enemy.trail_reread alone, the map: {s1}");
+            bool Easier(float[] p) => p[1] > p[2] && p[2] > p[3] && p[0] > p[1];
+            Check(Easier(held), "enemy.trail_reread alone, easier each pass: the price its map holds falls from 0 to 1, to 3 and to 6 passes"); Check(!Easier(whole), "  planted fault: the same snow priced in whole points, as today, fails that same question");
+            bool Sooner(float t) => t > 0f && t < t2[0] * 0.97f; float gain = (t2[0] - t2[3]) / t2[0];
+            Check(Sooner(t2[3]), $"enemy.trail_reread alone, the way: beside a 6-pass trail it goes over to it and arrives sooner ({t2[0]:0.00} s with no trail, {t2[3]:0.00} s: {t2[0] - t2[3]:0.00} s, {gain * 100f:0} % of 12 m)"); Check(!Sooner(off2), $"  planted fault: the switch left off fails that same question ({off2:0.00} s from 2 m, {off35:0.00} s from 3.5 m, 8 passes)");
+            Say($"read-out: the switch off but its map read again by hand after 8 passes: {offRead:0.00} s from 2 m (what re-reading alone gives, in whole points)");
+            Say($"read-out, the way map's own work for one whole rebuild (spread over frames, {rt.settings.flowBudgetMs:0.0} ms a frame at most): switch off {ms0:0.00} ms (most {mx0:0.00}), on {ms1:0.00} ms (most {mx1:0.00}); 10 rebuilds each, {rt.Nx * rt.Nz} squares");
         }
         // water_closes on a seed with open water on the patrol's map (-egWater, its own run)
         static IEnumerator WaterSeed(SwarmRig pat, MoveBody mb)

@@ -100,7 +100,7 @@
 ### Machines: they find your trail
 
 - **Its name in the file:** `enemy.trail_reread`
-- **What it does:** every 3 seconds the machines look again at the snow within 12 m of you, so their way can follow a trail you have just packed.
+- **What it does:** every 3 seconds the machines look again at the snow within 12 m of you, so their way can follow a trail you have just packed. Their map also counts the snow in finer steps, so each pass makes your trail a little cheaper for them.
 - **Default: OFF.** Off is how the machines walk today.
 - **To turn it on:** write `enemy.trail_reread,1`
 - **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
