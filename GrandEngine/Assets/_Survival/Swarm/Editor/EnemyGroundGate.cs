@@ -175,9 +175,9 @@ namespace GE.Survival.Swarm.EditorTools
         static void PackLane(MoveBody mb, Vector3 b, Vector3 dir, float L, int passes) { for (int n = 0; n < passes; n++) { packNow += 500f; for (float s = -2f; s <= L + 2f; s += 0.4f) { var q = b + dir * s; mb.Pack.Pass(mb.Settings.pack, 7777, q.x, q.z, 1.4f, packNow, 1f); } } }
         static IEnumerator TrailAlone(SwarmRig rt, SwarmRig pat, Vector3 a, Vector3 dir, Vector3 side, float L)
         {
-            var mb = pat.Host.Player.GetComponent<MoveBody>(); var trail = a + side * 3.5f; var me = pat.Host.Player.transform.position; var mid = trail + dir * (L * 0.5f); float half = Mathf.Max(Mathf.Abs(mid.x - me.x), Mathf.Abs(mid.z - me.z)), keep = rt.settings.trailRereadM; rt.settings.trailRereadM = half;
+            var mb = pat.Host.Player.GetComponent<MoveBody>(); var trail = a + side * 3.5f; var me = pat.Host.Player.transform.position; var mid = trail + dir * (L * 0.5f); float half = Mathf.Max(Mathf.Abs(mid.x - me.x), Mathf.Abs(mid.z - me.z)), keep = rt.settings.trailRereadM; rt.settings.trailRereadM = half; rt.settings.snowSlowShare = pat.settings.snowSlowShare; // the real share, not the gate's own
             var fo = (Vector2)Get(rt, "fo"); float fc = (float)Get(rt, "fc"); var open = (byte[])Get(rt, "open"); int r = Mathf.CeilToInt(half / fc), cx = Mathf.FloorToInt((me.x - fo.x) / fc), cz = Mathf.FloorToInt((me.z - fo.y) / fc); byte[] before = null;
-            float Sh(int c) => rt.GroundCall.SnowRule(fo.x + (c % rt.Nx + 0.5f) * fc, fo.y + (c / rt.Nx + 0.5f) * fc); byte Fresh(float sh, int parts) => (byte)Mathf.Clamp(Mathf.RoundToInt(rt.settings.snowCostShare * (1f / Mathf.Max(0.1f, sh) - 1f) * 2f * parts), 0, 20 * parts);
+            float Sh(int c) => rt.GroundCall.Snow(fo.x + (c % rt.Nx + 0.5f) * fc, fo.y + (c / rt.Nx + 0.5f) * fc, rt.Feet); byte Fresh(float sh, int parts) => (byte)Mathf.Clamp(Mathf.RoundToInt(rt.settings.snowCostShare * (1f / Mathf.Max(0.1f, sh) - 1f) * 2f * parts), 0, 20 * parts);
             void Snap() => before = (byte[])((byte[])Get(rt, "snowC")).Clone();
             bool Map(out string say)
             {
@@ -203,6 +203,10 @@ namespace GE.Survival.Swarm.EditorTools
                 Say($"  after {at[i]} passes: {rt.GroundCall.LooseDepth(q.x, q.z) * 100f:0.0} cm loose on the trail; its map asks {held[i]:0.000} snow points a metre there (in whole points: {whole[i]:0.000}); 12 m from 2 m beside it {t2[i]:0.00} s ({o:0.0} m off its line), from 3.5 m {t35[i]:0.00} s ({ob:0.0} m off)");
             }
             yield return Cost((x, y) => { ms1 = x; mx1 = y; });
+            // one source: bodies told to feel no snow must have a map without snow prices
+            int Priced() { int n = 0; foreach (var b in (byte[])Get(rt, "snowC")) if (b != 0) n++; return n; }
+            float sk = rt.settings.snowSlowShare; int p1 = Priced(); rt.settings.snowSlowShare = 0f; rt.ReadGround(); int p0 = Priced(); One(rt, ""); yield return Wait(1f); rt.ReadGround(); int pOff = Priced(); rt.settings.snowSlowShare = sk; One(rt, "trail_reread"); yield return Wait(2f);
+            Check(p1 > 0 && p0 == 0, $"enemy.trail_reread alone, one source: {p1} squares carry a snow price; with the bodies' own snow share at 0 the map has {p0}"); Check(pOff > 0, $"  planted fault: the switch left off fails that same question ({pOff} squares still priced)");
             Check(m1, $"enemy.trail_reread alone, the map: {s1}");
             bool Easier(float[] p) => p[1] > p[2] && p[2] > p[3] && p[0] > p[1];
             Check(Easier(held), "enemy.trail_reread alone, easier each pass: the price its map holds falls from 0 to 1, to 3 and to 6 passes"); Check(!Easier(whole), "  planted fault: the same snow priced in whole points, as today, fails that same question");

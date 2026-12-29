@@ -195,7 +195,7 @@ namespace GE.Survival.Swarm
                     float wx = fo.x + (x + 0.5f) * fc, wz = fo.y + (z + 0.5f) * fc; int c = z * fnx + x;
                     bool on = !gc.Closed(wx, wz, feet, Blocked); // the shared ground call: the land's edge, the scene's older hook, the handed-over solids, deep open water (its switch off = as before)
                     open[c] = (byte)(on ? 1 : 0); hgt[c] = on ? g.SurfaceHeight(wx, wz) : 0f;
-                    if (settings.groundRules) { if (snowC == null || snowC.Length != open.Length) { snowC = new byte[open.Length]; SnowCostCells = 0; } if (snowC[c] != 0) SnowCostCells--; snowC[c] = SnowPrice(on ? gc.SnowRule(wx, wz) : 1f); if (snowC[c] != 0) SnowCostCells++; } // ENEMY-GROUND-1: a cell where the snow halves the speed costs 2 more
+                    if (settings.groundRules) { if (snowC == null || snowC.Length != open.Length) { snowC = new byte[open.Length]; SnowCostCells = 0; } if (snowC[c] != 0) SnowCostCells--; snowC[c] = SnowPrice(on ? SnowLeaves(gc, wx, wz, feet) : 1f); if (snowC[c] != 0) SnowCostCells++; } // ENEMY-GROUND-1: a cell where the snow halves the speed costs 2 more
                 }
             if (main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); }
             wallsSeen = int.MinValue; // the low/high wall marks read the ground height
@@ -204,6 +204,8 @@ namespace GE.Survival.Swarm
         // times and six times has three prices; in whole points all three were 0. Off = whole points, as before. Every price is in the same unit (StepCost)
         const int FinePoint = 8; int point = 1; public int PointParts => point;
         byte SnowPrice(float sh) => (byte)Mathf.Clamp(Mathf.RoundToInt(settings.snowCostShare * (1f / Mathf.Max(0.1f, sh) - 1f) * 2f * point), 0, 20 * point);
+        // one source: with the switch on the map asks the very question the bodies ask (their own share of the snow with it); off = his whole rule, as before
+        float SnowLeaves(SwarmGround gc, float x, float z, in GroundFeet feet) => point > 1 ? gc.Snow(x, z, feet) : gc.SnowRule(x, z);
         void PointUnit()
         {
             int want = settings.groundRules && settings.trailReread ? FinePoint : 1; if (want == point) return;
@@ -635,11 +637,11 @@ namespace GE.Survival.Swarm
         // ENEMY-GROUND-1 office G3: the deep-snow cost of the cells near him read again (his trail packs the snow after the map was read); the flow is made again only if a cost changed
         void TrailReread(GroundData g, Vector3 me)
         {
-            if (snowC == null || snowC.Length != open.Length) return; int r = Mathf.CeilToInt(settings.trailRereadM / fc), cx = Mathf.FloorToInt((me.x - fo.x) / fc), cz = Mathf.FloorToInt((me.z - fo.y) / fc), changed = 0;
+            var gc = GroundCall; var feet = Feet; if (snowC == null || snowC.Length != open.Length) return; int r = Mathf.CeilToInt(settings.trailRereadM / fc), cx = Mathf.FloorToInt((me.x - fo.x) / fc), cz = Mathf.FloorToInt((me.z - fo.y) / fc), changed = 0;
             for (int z = Mathf.Max(0, cz - r); z <= Mathf.Min(fnz - 1, cz + r); z++)
                 for (int x = Mathf.Max(0, cx - r); x <= Mathf.Min(fnx - 1, cx + r); x++)
                 {
-                    int c = z * fnx + x; if (open[c] == 0) continue; float sh = GroundCall.SnowRule(fo.x + (x + 0.5f) * fc, fo.y + (z + 0.5f) * fc);
+                    int c = z * fnx + x; if (open[c] == 0) continue; float sh = SnowLeaves(gc, fo.x + (x + 0.5f) * fc, fo.y + (z + 0.5f) * fc, feet);
                     byte nb = SnowPrice(sh); if (nb == snowC[c]) continue;
                     SnowCostCells += (nb != 0 ? 1 : 0) - (snowC[c] != 0 ? 1 : 0); snowC[c] = nb; changed++;
                 }
