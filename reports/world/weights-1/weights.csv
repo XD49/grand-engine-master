@@ -1,0 +1,13 @@
+piece,material,drawn_today,drawn_at_1.6,litres_today,litres_at_1.6,mass_now_kg,density_now_kg_m3,pack_weight_kg,mass_by_volume_kg,ok
+kindling,wood,2.0 cm x 0.5 m,3.2 cm x 0.5 m,0.155,0.396,0.020,127,0.5,0.20,off
+stick,wood,4.0 cm x 0.7 m,6.4 cm x 0.7 m,0.865,2.215,0.110,127,2,1.11,off
+branch,wood,8.0 cm x 1.0 m,same,4.944,4.944,0.628,127,,2.47,off
+split log,wood,22 cm x 0.45 m,same,16.826,16.826,2.138,127,,8.41,off
+trunk,wood,40 cm x 2.5 m,same,309.017,309.017,39.270,127,,154.5,off
+round,wood,50 cm x 0.4 m,same,77.254,77.254,9.817,127,,38.6,off
+hand rock (cobble),stone,28.8 x 17.6 x 24 cm,same,6.233,6.233,,,2,16.2,off
+river rock piece,stone,24.5 x 24.5 x 30 cm,same,9.196,9.196,24.515,2666,,23.9,right
+ore piece,ore,20 x 20 x 24 cm,same,4.903,4.903,20.106,4101,,19.6,right
+flake,stone,9 x 3 x 6 cm,same,0.083,0.083,,,1,0.22,off
+dead twigs (lying),wood,4 rods 1.8 cm x 0.5 m,4 rods 2.9 cm x 0.5 m,0.501,1.282,,,,0.64,no mass
+charred bark,wood,25 x 35 x 4 cm,same,3.500,3.500,,,,1.75,no mass

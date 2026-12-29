@@ -242,7 +242,7 @@ namespace GE.Survival.FireScene
 
         bool Cuttable(WoodPiece p)
         {
-            if (p == null || p.Held || p == rig.Dragged || p.AnyHot) return false;
+            if (p == null || p.Stone || p.Kind == "plank" || p.Held || p == rig.Dragged || p.AnyHot) return false;
             if (p.Kind == "round") return WoodCut.CanSplit(Cut, p.Cm * 0.01f);
             if (p.Kind == "twig" || p.Kind == "stick") return false; // CUT-2 (director 12-13): a long "log" (a thin felled top, a thin stem's rest) cuts by its length like any stem; a short one is not offered (NextCutM)
             var st = StemOf(p); return CutM(p, st) > 0f && st.Len > Cut.roundM;
@@ -326,6 +326,7 @@ namespace GE.Survival.FireScene
             }
             var p = held ?? rig.Aimed; if (p == null || p.Held || p == rig.Dragged) return false;
             if (held == null && SegDist(Chest, p.A, p.B) - p.R > pieceReach) return false; // the crosshair's piece, out of the axe's reach
+            if (p.Stone || p.Kind == "plank") { rig.Say($"the axe does not cut the {p.Name}"); return true; }
             if (p.AnyHot) { rig.Say("too hot to cut"); return true; }
             SwingsAll++;
             if (p.Kind == "round")

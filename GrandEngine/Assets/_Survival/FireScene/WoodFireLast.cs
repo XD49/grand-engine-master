@@ -296,8 +296,9 @@ namespace GE.Survival.FireScene
         {
             if (W == null || one == null || one.Clock == null) return;
             LastWindSample(); if (lastMemoryOf != W) { lastMemoryOf = W; lastMemory.Clear(); earlySim = null; }
-            var g = Last.on && FireWordsOn && GE.Survival.Core.OldHud.Tests ? LastLookedAt() : null; // Lead 12-25: the fire's words only behind F12 until FIRE-STATUS-1 passes the Checker
-            if (g == null) { LastFire = null; LastWords = ""; lastSim = null; lastHas = false; lastDirty = false; lastGapFrom = -1f; if (lastText) lastText.text = ""; if (Last.on && FireWordsOn && GE.Survival.Core.OldHud.Tests) LastEarlyTick(); else earlySim = null; return; }
+            // FIRE-WORDS-SHOW-1 (Lead 12-29): fire.words alone decides, no F12 any more
+            var g = Last.on && FireWordsOn ? LastLookedAt() : null;
+            if (g == null) { LastFire = null; LastWords = ""; lastSim = null; lastHas = false; lastDirty = false; lastGapFrom = -1f; if (lastText) lastText.text = ""; if (Last.on && FireWordsOn) LastEarlyTick(); else earlySim = null; return; }
             string why = null;
             if (g != LastFire && (LastFire == null || (g.At - lastSigAt).sqrMagnitude > 1f)) {
                 why = "he looks at it"; lastSim = null; lastDirty = false; lastHas = lastMemory.Find(g.At, out var was); if (lastHas && !LastMemory.Stands(was, g.Kw, g.Burning)) { lastHas = false; LastDropped++; }
@@ -323,7 +324,8 @@ namespace GE.Survival.FireScene
                 lastText = Label(aimText.transform.parent, aimText.font, 18, TextAnchor.UpperCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -48f), new Vector2(600f, 30f));
                 lastText.name = "fire lasts the night (FIRE-STATUS-1)";
             }
-            if (lastText) lastText.text = LastWords;
+            // the one HUD writes the words on its own plate: this bare line is for a scene without it
+            if (lastText) lastText.text = GE.Survival.Core.OldHud.Off ? "" : LastWords;
         }
     }
 }

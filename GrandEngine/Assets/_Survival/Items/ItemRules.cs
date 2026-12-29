@@ -24,7 +24,7 @@ namespace GE.Survival.Items
     }
 
     public enum TreeKind : byte { None = 0, LiveSpruce = 1, BurnedDead = 2, DeadSnag = 3 }
-    public enum GreyShape : byte { Pebble, HalfSunkRock, LogPile, ReedTuft, TwigBundle, BoughSpray, Pole, BarkFlake, GrassTuft, Mound, Boulder }
+    public enum GreyShape : byte { Pebble, HalfSunkRock, LogPile, ReedTuft, TwigBundle, BoughSpray, Pole, BarkFlake, GrassTuft, Mound, Boulder, Box }
     public enum Carry : byte { Kindling, Pack, Physical, Fixed } // step 4: kindling = one counted item; pack; stays a real object; never picked up
 
     [Serializable]

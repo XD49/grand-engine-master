@@ -33,7 +33,7 @@ namespace GE.Survival.FireScene
                 dir.Normalize(); float ah = bound.SurfaceHeight(far.x + dir.x * 0.5f, far.z + dir.z * 0.5f) - bound.SurfaceHeight(far.x - dir.x * 0.5f, far.z - dir.z * 0.5f);
                 sin = ah / Mathf.Sqrt(1f + ah * ah);
             }
-            DragPullNow = HoldRules.DragPullN(Hold.Hold, groundKg, loose, sin); DragShareNow = HoldRules.DragShare(Hold.Hold, DragPullNow);
+            DragPullNow = HoldRules.DragPullN(Hold.Hold, groundKg, loose, sin); DragShareNow = OneRule ? 1f : HoldRules.DragShare(Hold.Hold, DragPullNow);
             w.SetSpeedShare(this, DragShareNow);
             Groove(p, far);
         }

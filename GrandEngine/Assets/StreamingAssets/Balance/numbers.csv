@@ -176,6 +176,36 @@ raid.wave8_at_s,103,seconds,0,1800
 raid.wave8_machines,15,machines,0,60
 raid.wave9_at_s,108,seconds,0,1800
 raid.wave9_machines,16,machines,0,60
+haul.by_weight,0,1 is on,0,1
+haul.wood_kg_m3,500,kg/m3,200,1000
+haul.rock_kg_m3,2600,kg/m3,500,5000
+haul.ore_kg_m3,4000,kg/m3,500,8000
+haul.metal_kg_m3,7800,kg/m3,500,12000
+haul.plank_kg_m3,500,kg/m3,200,1000
+haul.plate_kg_m3,7800,kg/m3,500,12000
+haul.hands_kg,40,kg,5,100
+haul.pack_share,0.25,times,0,1
+haul.drag_share,0.35,times,0,1
+haul.drag_loose_per_m,0.6,times,0,5
+haul.sledge_share,0.1,times,0,1
+haul.sledge_loose_per_m,0.3,times,0,5
+haul.sledge_limit_kg,300,kg,20,1000
+haul.speed_at_100kg,0.3,times,0.12,1
+haul.speed_at_200kg,0.15,times,0.12,1
+haul.park_m,0,m,0,200
+haul.camera,0,1 is on,0,1
+haul.camera_back_m,7.2,m,0,10
+haul.camera_up_m,0.5,m,0,3
+haul.camera_down_deg,4,deg,0,40
+haul.camera_s,0.8,s,0.1,3
+haul.look_back,0,1 is on,0,1
+haul.look_front_m,3,m,1,8
+haul.look_side_m,2.2,m,0,4
+haul.look_up_m,2.4,m,0.5,5
+haul.look_s,0.35,s,0.05,2
+drops.stick,1.6,times (the director 29 Dec; 1 = the thin look),1,4
+drops.kindling,1.6,times (the director 29 Dec; 1 = the thin look),1,4
+drops.stone,1,times,1,3
 check.day_air_c,-6,°C,-6.06,-5.94
 check.night_air_c,-20.5,°C,-20.705,-20.295
 check.day_felt_c,-6,°C,-6.06,-5.94
@@ -197,3 +227,7 @@ check.charger_hits_open,10,hits,9.9,10.1
 check.raid_total,84,machines,83.16,84.84
 check.raid_last_s,108,seconds,106.92,109.08
 check.thaw_25c_s,240,seconds,237.6,242.4
+fire.shadow_min_kw,5,kW (stand-in; a burning stick is 1 to 3),0,100
+fire.shadow_area_m,30,m (stand-in),1,200
+fire.shadow_margin,0.25,share (stand-in),0,5
+fire.shadow_fade_s,0.8,seconds,0,10

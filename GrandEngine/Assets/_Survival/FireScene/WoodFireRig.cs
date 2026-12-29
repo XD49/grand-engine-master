@@ -174,7 +174,7 @@ namespace GE.Survival.FireScene
         void OnDestroy() { UnhookShift(); if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
         // the director's switches (my-switches.csv, both off by default; reports/gate/SWITCHES.md): fire.roof = ROOF-1 (no snow falls under a roof: on the fire, stored wood, the ground);
-        // fire.words = the fire's words (FIRE-STATUS-1/FIRE-WORDS-1, behind F12). Off: none of the four roof questions is set (snow falls as before), and no fire words, no early count.
+        // fire.words = the fire's words (FIRE-STATUS-1/FIRE-WORDS-1; no key since FIRE-WORDS-SHOW-1). Off: none of the four roof questions is set (snow falls as before), and no fire words, no early count.
         public static bool RoofOn, FireWordsOn;
         public SnowOverhead SnowRoof { get; private set; } // ROOF-1: what keeps the falling snow off the fires
         public GroundRoof GroundRoof { get; private set; } // ROOF-1: and off the ground
@@ -186,7 +186,7 @@ namespace GE.Survival.FireScene
             shown.Clear(); views.Clear(); Hands.Clear(); PlacedAt.Clear(); CaughtAfter.Clear(); Dragged = null; dry?.Destroy(); dry = new WoodDryView(root);
             caps.Clear(); draw?.Dispose(); draw = null; slotOf.Clear(); dirtyWood.Clear(); wasInst = false;
             if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
-            draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat });
+            draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat }, StoneKind());
             W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; FireRocks.Hook(W); SnowRoof = null; GroundRoof = null; if (RoofOn) { SnowRoof = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null) { Wood = W }; W.Overhead = SnowRoof.At; W.OverheadStored = SnowRoof.AtStored; GroundRoof = new GroundRoof(SnowRoof); } Matches = startMatches; SceneS = 0f; // ROOF-1 behind fire.roof: off, nothing over the fire or the ground is asked (snow falls as before)
             bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => { float h = g.SurfaceHeight(x, z); var over = FloorOver; return over != null ? Mathf.Max(h, over(x, z)) : h; }, () => Dragged, (x, z) => g.SurfaceHeight(x, z)); bodies.Rest.Hook(bound); // HULL-SOLID-1 (Lead grant 12-28): FloorOver, when a scene sets it, names a solid floor that lies over the ground at a spot (a hull plate at a fire); not set = the ground alone, as before
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
@@ -229,7 +229,7 @@ namespace GE.Survival.FireScene
         // FIRE2-GATE (Coder 4): the crosshair takes a thin piece it passes within this of (a twig in a pile is pickable), m
         public const float PickMinR = 0.04f;
         public static System.Func<WoodPiece, float> RadiusHook; // BUILD-PLAY-1: a game rule's radius factor by piece (null = 1)
-        public static float VisR(WoodPiece p, int i) { var s = p.S[i]; return p.R * GE.Survival.Core.SizeLook.Wood * (RadiusHook != null ? RadiusHook(p) : 1f) * Mathf.Sqrt(Mathf.Clamp(s.Kg0 > 0f ? s.Kg / s.Kg0 : 0f, 0.2f, 1f)); }
+        public static float VisR(WoodPiece p, int i) { if (p.Stone) return p.R; var s = p.S[i]; return p.R * GE.Survival.Core.SizeLook.Wood * (RadiusHook != null ? RadiusHook(p) : 1f) * Mathf.Sqrt(Mathf.Clamp(s.Kg0 > 0f ? s.Kg / s.Kg0 : 0f, 0.2f, 1f)); }
         public static float VisR(WoodPiece p) { float r = 0f; for (int i = 0; i < p.S.Length; i++) r = Mathf.Max(r, VisR(p, i)); return r; }
         // the height of the axis of a level piece a..b of radius r: on the ground, or on the pieces under it (touching, never inside)
         public float RestY(Vector3 a, Vector3 b, float r, WoodPiece self, float below = float.MaxValue)
@@ -280,7 +280,7 @@ namespace GE.Survival.FireScene
             HotOutOfHands();
             HoldInHands(); HandsLeftOutside(); SyncHold(); // FIRE2-HOLD: the twins first (a piece landed from the hold clears Held), then the bodies take it
             bodies?.Sync();
-            float handKg = DragKg; foreach (var h in Hands) handKg += h.Kg + h.S[0].Water * h.S.Length;
+            float handKg = OneRule ? 0f : DragKg; foreach (var h in Hands) handKg += h.Kg + h.S[0].Water * h.S.Length;
             one.Valley.Player.SetLoad(this, handKg);
             DragFeel();
             // the model steps at a fixed 0.1 s (what its tests are tuned on), at most maxStepsPerFrame steps a frame (the rest of a slow frame is dropped)
@@ -436,7 +436,8 @@ namespace GE.Survival.FireScene
         void HoldInHands()
         {
             var t = one.Valley.Player.transform; var fwd = Flat(t.forward).normalized;
-            if (Dragged != null)
+            if (Dragged == null) handDrag = null;
+            if (Dragged != null && !DragByHand(t.position))
             {
                 // FIX-PLAY 3: held where it was taken; it comes in to dragReachM only as he walks (dragSettle per m), lifted over dragLiftS
                 float walked = Vector2.Distance(new Vector2(t.position.x, t.position.z), new Vector2(dragBody0.x, dragBody0.z)); dragBody0 = t.position;
@@ -572,6 +573,7 @@ namespace GE.Survival.FireScene
                     bool changed = dirtyWood.Changed(p);
                     if (!fresh && !changed && !rebuildAllWood && !WoodDirty.Live(p)) continue;
                     WoodRebuilt++;
+                    if (p.Stone) { DrawPiece(sl, p, Matrix4x4.identity); continue; }
                 }
                 if (!inst && !shown.TryGetValue(p, out segs))
                 {
@@ -629,6 +631,7 @@ namespace GE.Survival.FireScene
                 if (vis < 0.02f) { if (v.gameObject.activeSelf) v.gameObject.SetActive(false); continue; }
                 if (!v.gameObject.activeSelf) v.gameObject.SetActive(true);
                 var look = LookOf(g); look.Glow *= vis; float wet = g.WoodKg > 0f ? g.WaterKg / g.WoodKg : 0f;
+                v.Held = g.Held;
                 WoodFlames.FeetOf(W, g, v);   // FIRE-VIEW-W (Coder 4): the flames on its burning segments
                 v.Show(look, g.Kw * vis, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), WindToward, WindMs, dt, g.Burning, Fading.None, g.WaterKg);
             }
