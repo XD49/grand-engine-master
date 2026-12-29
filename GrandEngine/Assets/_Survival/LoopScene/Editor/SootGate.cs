@@ -106,14 +106,14 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (!found) Say("  no clean snow beside the crash's soot for the scale still");
             }
             // the wreck's drift banks (BERM_) are meshes of their own in the ground's material: soot must show on them as on the ground (Coder 3's question)
-            SnowSoot.Cover(9f); int bn = 0, bok = 0; foreach (var m in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).Where(m => m.name.StartsWith("BERM_") && m.sharedMesh && m.sharedMesh.isReadable && m.GetComponent<MeshRenderer>() && m.GetComponent<MeshRenderer>().enabled).OrderByDescending(m => m.GetComponent<MeshRenderer>().bounds.size.y).Take(4))
+            SnowSoot.Cover(9f); int bn = 0, bok = 0; /* the four highest banks that can be SEEN from above: on seed 3 a wreck piece lay over one, and the still was of the metal */ foreach (var m in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).Where(m => m.name.StartsWith("BERM_") && m.sharedMesh && m.sharedMesh.isReadable && m.GetComponent<MeshRenderer>() && m.GetComponent<MeshRenderer>().enabled).OrderByDescending(m => m.GetComponent<MeshRenderer>().bounds.size.y).Take(12))
             {
-                var v = m.sharedMesh.vertices; var nn = m.sharedMesh.normals; var uv = m.sharedMesh.uv; int best = -1; for (int k = 0; k < v.Length; k++) if (k < nn.Length && m.transform.TransformDirection(nn[k]).y > 0.6f && (best < 0 || m.transform.TransformPoint(v[k]).y > m.transform.TransformPoint(v[best]).y)) best = k; if (best < 0) continue;
+                var v = m.sharedMesh.vertices; var nn = m.sharedMesh.normals; var uv = m.sharedMesh.uv; if (bn >= 4) break; int best = -1; for (int k = 0; k < v.Length; k++) if (k < nn.Length && m.transform.TransformDirection(nn[k]).y > 0.6f && (best < 0 || m.transform.TransformPoint(v[k]).y > m.transform.TransformPoint(v[best]).y)) best = k; if (best < 0) continue;
                 var top = m.transform.TransformPoint(v[best]); float over = top.y - g.SurfaceHeight(top.x, top.z); var eye = top + new Vector3(0.6f, 5f, 0.6f); yield return Stand(top + new Vector3(12f, 0f, 0f), top); string f0 = Path.Combine(dir, $"bank_{bn}_1_clean.png"), f1 = Path.Combine(dir, $"bank_{bn}_2_soot.png"); Still(cam, eye, top, f0); SnowSoot.Add(top, 1.5f, 1f); yield return Secs(1f); Still(cam, eye, top, f1);
-                float Mid(string f) { var tx = new Texture2D(2, 2); tx.LoadImage(File.ReadAllBytes(f)); float q = tx.GetPixels(760, 410, 80, 80).Average(c => c.grayscale); Object.DestroyImmediate(tx); return q; } float d0 = Mid(f0), d1 = Mid(f1); bn++; if (d1 < d0 * 0.8f) bok++; /* 0.8: full soot is grey, not black (the Lead 12-30) */
+                float Mid(string f) { var tx = new Texture2D(2, 2); tx.LoadImage(File.ReadAllBytes(f)); float q = tx.GetPixels(760, 410, 80, 80).Average(c => c.grayscale); Object.DestroyImmediate(tx); return q; } float d0 = Mid(f0), d1 = Mid(f1); if (d0 < 0.3f) { Say($"  {m.name}: a wreck piece lies over its top (brightness {d0:0.00} clean, no snow in view), not counted"); SnowSoot.Cover(9f); continue; } bn++; if (d1 < d0 * 0.8f) bok++; /* 0.8: full soot is grey, not black (the Lead 12-30) */
                 Say($"  {m.name}, {over:0.00} m over the ground's snow: {m.GetComponent<MeshRenderer>().sharedMaterial.shader.name}, its cover {(uv.Length > 0 ? uv[best].ToString("0.00") : "none")}; brightness {d0:0.00} clean, {d1:0.00} with soot"); SnowSoot.Cover(9f);
             }
-            Check(bn > 0 && bok == bn, $"soot shows on {bok} of {bn} drift banks");
+            Check(bn >= 3 && bok == bn, $"soot shows on {bok} of {bn} drift banks");
             foreach (var m in sheets) if (m) m.GetComponent<MeshRenderer>().enabled = true; S.fadeCalmDay = c0;
         }
     }
