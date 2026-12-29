@@ -23,10 +23,10 @@ To move a thing to another list or chance, change its row. No code knows a thing
 By `gate.txt`, in the crash world, seed 1, no window. The planted fault (`gate_red.txt`) fails as it should.
 
 - **Off equals today:** 300 forced kills leave 40 machine scraps, the count of the old rule for the same draws, and nothing new is made.
-- **On:** 300 forced kills leave 83 drops, no scrap and no `component`. All lie on the snow with a light in their rarity's colour, and at most 40 lie about.
+- **On:** 300 forced kills leave 95 drops, no scrap and no `component`. All lie on the snow with a light in their rarity's colour, and at most 40 lie about.
 - **Taking them:** wire is taken by standing on it. A lens stays when the pack is full and is taken when there is room. A killed charger leaves one chip.
-- **In play:** the patrol came at him and 22 machines died by the real rifle. They left 4 drops; about 7 are due by the chances. All are things and amounts the table allows. Earlier runs: 9 from 24 and 3 from 21.
-- **Cost:** 40 lying drops take 0.056 ms a frame, measured alone on the PC. Drawing them takes about 0.1 to 0.3 ms at 1920 x 1080 (two runs).
+- **In play:** the patrol came at him and 22 machines died by the real rifle. They left 8 drops; about 7 are due by the chances. All are things and amounts the table allows. Earlier runs: 4 from 22, 9 from 24 and 3 from 21.
+- **Cost:** 40 lying drops take 0.045 ms a frame, measured alone on the PC. Drawing them takes about 0.1 to 0.3 ms at 1920 x 1080 (three runs).
 - 257 of 257 tests of the tables, pack, core, loop and fire passed on 29 December.
 
 ## The light, from pictures (night, blizzard)
@@ -41,15 +41,19 @@ By `gate.txt`, in the crash world, seed 1, no window. The planted fault (`gate_r
 
 It is 0.07 m wide near him. Further off it grows in metres, so it is never drawn under 3 pixels wide at 1080 lines (`loot.glint_min_px`). It allows for the camera's angle, and at another screen height it keeps the same share of the picture. It keeps its strength to 30 m (`loot.glint_far_strength`) and is gone by 33 m. A slow twinkle takes up to 30 % of it, about once in 4 seconds, each drop on its own beat (`loot.glint_twinkle`).
 
+Far off it has a white core with the drop's colour as the rim (`loot.glint_core`, 0.7 of its width; 0 = all colour everywhere). Near him, to 7.5 m, it is all colour. The core grows in from there to 20 m.
+
 | From him | Width | On a screen of 1080 lines | Strength in the check, twinkle and all |
 |---|---|---|---|
-| 5 m | 0.07 m | 7.5 to 8.0 pixels | 70 to 88 % |
-| 12 m | 0.07 m | 3.9 to 4.1 pixels | 70 to 87 % |
-| 28 m | 0.11 m | 3.0 pixels | 94 to 97 % |
-| 30 m | 0.11 to 0.12 m | 3.0 pixels | 82 to 89 % |
+| 5 m | 0.07 m | 7.5 to 8.0 pixels | 75 to 97 % |
+| 12 m | 0.07 m | 3.9 to 4.1 pixels | 73 to 100 % |
+| 28 m | 0.11 m | 3.0 pixels | 70 to 100 % |
+| 30 m | 0.11 to 0.12 m | 3.0 pixels | 68 to 86 % |
 
-- **28 and 30 m:** the white dot stands out against the fog. The blue one is weaker; in the picture it lies in front of a distant fire and is easy to miss.
-- **40 drops, 14 to 30 m off:** scattered sparks, white and blue, sharp and without a glow. It is close to a string of lights along the slope, but the uneven places keep it from that. Strengths 0.7 and 0.4 at the far end look nearly the same with 40, and only make one drop harder to find. So it stays at 1.
+- **5 m:** all colour, one white and two blue. The colour reads at once.
+- **12 m:** one white dot and two blue ones. The core is about one pixel, so they still read as blue.
+- **28 m:** three small near-white points, equally easy to find, also the blue one in front of the distant fire. Close up in the picture the blue ones have a thin blue edge; in play he will hardly read the colour until he comes nearer.
+- **40 drops, 14 to 30 m off** (home accepts it for now): scattered sparks, white and blue, sharp and without a glow. It is close to a string of lights along the slope, but the uneven places keep it from that. Strengths 0.7 and 0.4 at the far end look nearly the same with 40, and only make one drop harder to find. So it stays at 1.
 - The twinkle was not watched moving: these are still pictures.
 
 `loot.seen_m` stays 30.

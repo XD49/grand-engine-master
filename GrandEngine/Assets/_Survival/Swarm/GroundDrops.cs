@@ -14,6 +14,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Its glint is seen through fog from this far, m (gone a tenth further off)")] public float seenM = 30f;
         [Tooltip("The glint is never drawn narrower than this, in pixels of a picture 1080 lines high (another height: the same share of it); near him it is 0.07 m wide")] public float glintPx = 3f;
         [Tooltip("The glint's strength at seenM (1 = as strong as near him)")] [Range(0f, 1f)] public float glintFar = 1f;
+        [Tooltip("Far off the glint has a white core, its colour is the rim (home, 30 Dec: a blue one is found as easily as a white one): the core's share of its width there. It comes in from a quarter to two thirds of seenM; near him the glint is all colour. 0 = all colour everywhere")] [Range(0f, 1f)] public float glintCore = 0.7f;
         [Tooltip("The glint's slow twinkle: how much of its strength comes and goes (0 = steady)")] [Range(0f, 1f)] public float twinkle = 0.3f;
         [Tooltip("At most this many lie about; the oldest goes")] public int mostLying = 40;
         [Tooltip("Taken by walking within this, m (the machine scrap's own)")] public float takeM = 1.3f;
@@ -30,10 +31,10 @@ namespace GE.Survival.Swarm
         static readonly System.Random free = new System.Random();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => I = null;
 
-        public sealed class Lying { public string Item; public int Count; public Transform Root; public Light Lamp; public Renderer Glint; public Color Colour; public Vector3 Speed; public bool Down; public float Beat; }
+        public sealed class Lying { public string Item; public int Count; public Transform Root; public Light Lamp; public Renderer Glint, Core; public Color Colour; public Vector3 Speed; public bool Down; public float Beat; }
         public readonly List<Lying> All = new List<Lying>();
         public int Laid { get; private set; } public int Taken { get; private set; } // read-outs (gates): things, not piles
-        IGroundHost host; LoopInventory inv; WoodFireRig fire; ItemTable items; float lookT = -9f, fullT = -9f; MaterialPropertyBlock block; Material glintMat; Camera cam; const float GlintM = 0.07f;
+        IGroundHost host; LoopInventory inv; WoodFireRig fire; ItemTable items; float lookT = -9f, fullT = -9f; MaterialPropertyBlock block; Material glintMat, coreMat; Camera cam; const float GlintM = 0.07f;
 
         /// <summary>A source left something at a place (a kill rolls freely; give a seeded rng for the same things each time)</summary>
         public static int From(string source, Vector3 at, IGroundHost host, System.Random rng = null)
@@ -62,6 +63,9 @@ namespace GE.Survival.Swarm
             var g = GameObject.CreatePrimitive(PrimitiveType.Sphere); g.name = "drop glint"; Destroy(g.GetComponent<Collider>()); g.transform.SetParent(d.Root, false); g.transform.localPosition = Vector3.up * 0.25f; g.transform.localScale = Vector3.one * GlintM;
             if (!glintMat) glintMat = new Material(Shader.Find("Sprites/Default")) { name = "drop glint" };
             d.Glint = g.GetComponent<Renderer>(); d.Glint.sharedMaterial = glintMat; d.Glint.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // its white core: a smaller ball inside it, drawn after it (neither writes depth, so the later one shows)
+            if (!coreMat) coreMat = new Material(glintMat) { name = "drop glint core", renderQueue = glintMat.renderQueue + 1 };
+            var w = GameObject.CreatePrimitive(PrimitiveType.Sphere); w.name = "drop glint core"; Destroy(w.GetComponent<Collider>()); w.transform.SetParent(g.transform, false); d.Core = w.GetComponent<Renderer>(); d.Core.sharedMaterial = coreMat; d.Core.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             All.Add(d); Laid += count; Shine(d, at); return d;
         }
         void Gone(int i) { if (All[i].Root) Destroy(All[i].Root.gameObject); All.RemoveAt(i); }
@@ -75,7 +79,8 @@ namespace GE.Survival.Swarm
                 float w = GlintM; if (cam) { var ct = cam.transform; float deep = Vector3.Dot(d.Glint.transform.position - ct.position, ct.forward); if (deep > 0f) w = Mathf.Max(w, S.glintPx / 1080f * 2f * deep * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)); }
                 d.Glint.transform.localScale = Vector3.one * w;
             }
-            block = block ?? new MaterialPropertyBlock(); var c = d.Colour; c.a = a; block.SetColor("_Color", c); d.Glint.SetPropertyBlock(block);
+            float core = S.glintCore * Mathf.SmoothStep(0f, 1f, (m - far / 4f) / (far * 5f / 12f)); d.Core.enabled = d.Glint.enabled && core > 0.01f; if (d.Core.enabled) d.Core.transform.localScale = Vector3.one * core;
+            block = block ?? new MaterialPropertyBlock(); var c = d.Colour; c.a = a; block.SetColor("_Color", c); d.Glint.SetPropertyBlock(block); if (d.Core.enabled) { block.SetColor("_Color", new Color(1f, 1f, 1f, a)); d.Core.SetPropertyBlock(block); }
         }
         void Update()
         {
@@ -101,6 +106,6 @@ namespace GE.Survival.Swarm
             else if (Time.time - fullT > 1f) { fullT = Time.time; if (fire) fire.Say($"no room in the pack for the {name}", 1f); }
             if (d.Count <= 0) Gone(i);
         }
-        void OnDestroy() { if (glintMat) Destroy(glintMat); if (I == this) I = null; }
+        void OnDestroy() { if (glintMat) Destroy(glintMat); if (coreMat) Destroy(coreMat); if (I == this) I = null; }
     }
 }

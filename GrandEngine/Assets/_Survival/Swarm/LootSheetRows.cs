@@ -16,6 +16,7 @@ namespace GE.Survival.Swarm
             H<GroundDropSettings>("loot.seen_m", s => s.seenM, (s, v) => s.seenM = v);
             H<GroundDropSettings>("loot.glint_min_px", s => s.glintPx, (s, v) => s.glintPx = v);
             H<GroundDropSettings>("loot.glint_far_strength", s => s.glintFar, (s, v) => s.glintFar = v);
+            H<GroundDropSettings>("loot.glint_core", s => s.glintCore, (s, v) => s.glintCore = v);
             H<GroundDropSettings>("loot.glint_twinkle", s => s.twinkle, (s, v) => s.twinkle = v);
             H<GroundDropSettings>("loot.most_lying", s => s.mostLying, (s, v) => s.mostLying = R(v));
             H<GroundDropSettings>("loot.take_m", s => s.takeM, (s, v) => s.takeM = v);

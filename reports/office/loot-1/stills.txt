@@ -1,21 +1,37 @@
 === LOOT-1 gate, batch True
 FORCED: he is put in place, the clock is set, the drops are laid by code, machines are taken away
 ok     an open place far from every fire
-  the glint of the wire at 5 m from him: 0.070 m across, 8.0 pixels of 1080, 70 % strong
-  the glint of the chip at 5 m from him: 0.070 m across, 7.5 pixels of 1080, 88 % strong
-ok     5 m: wire 7.1 m from the camera at 36 % across, 47 % up, light on, chip 7.3 m from the camera at 46 % across, 50 % up, light on; his clock 22:00, Blizzard, fog (1.00, 14.00)
-  the glint of the wire at 12 m from him: 0.070 m across, 4.1 pixels of 1080, 87 % strong
-  the glint of the chip at 12 m from him: 0.070 m across, 3.9 pixels of 1080, 70 % strong
-ok     12 m: wire 13.9 m from the camera at 33 % across, 59 % up, light off, chip 14.1 m from the camera at 41 % across, 61 % up, light off; his clock 22:00, Blizzard, fog (1.00, 14.00)
-  the glint of the wire at 28 m from him: 0.107 m across, 3.0 pixels of 1080, 94 % strong
-  the glint of the chip at 28 m from him: 0.109 m across, 3.0 pixels of 1080, 97 % strong
-ok     28 m: wire 29.8 m from the camera at 31 % across, 67 % up, light off, chip 30.0 m from the camera at 35 % across, 68 % up, light off; his clock 22:00, Blizzard, fog (1.00, 14.00)
-  the glint of the wire at 30 m from him: 0.114 m across, 3.0 pixels of 1080, 82 % strong
-  the glint of the chip at 30 m from him: 0.116 m across, 3.0 pixels of 1080, 89 % strong
-ok     30 m: wire 31.8 m from the camera at 31 % across, 67 % up, light off, chip 32.0 m from the camera at 35 % across, 67 % up, light off; his clock 22:00, Blizzard, fog (1.00, 14.00)
+  the glint of the wire at 5 m from him: 0.070 m across, 8.0 pixels of 1080, 75 % strong
+  the glint of the chip at 5 m from him: 0.070 m across, 7.5 pixels of 1080, 90 % strong
+  the glint of the chip at 5 m from him: 0.070 m across, 7.7 pixels of 1080, 97 % strong
+ok     5 m, wire: all colour (0 % of its width)
+ok     5 m, chip: all colour (0 % of its width)
+ok     5 m, chip: all colour (0 % of its width)
+ok     5 m: wire 7.1 m from the camera at 36 % across, 47 % up, light on, chip 7.3 m from the camera at 46 % across, 50 % up, light on, chip 7.1 m from the camera at 41 % across, 49 % up, light on; his clock 22:00, Blizzard, fog (1.00, 14.00)
+  the glint of the wire at 12 m from him: 0.070 m across, 4.1 pixels of 1080, 85 % strong
+  the glint of the chip at 12 m from him: 0.070 m across, 3.9 pixels of 1080, 73 % strong
+  the glint of the chip at 12 m from him: 0.070 m across, 4.0 pixels of 1080, 100 % strong
+ok     12 m, wire: a small white core (21 % of its width)
+ok     12 m, chip: a small white core (23 % of its width)
+ok     12 m, chip: a small white core (22 % of its width)
+ok     12 m: wire 13.9 m from the camera at 33 % across, 59 % up, light off, chip 14.1 m from the camera at 41 % across, 61 % up, light off, chip 14.0 m from the camera at 37 % across, 60 % up, light off; his clock 22:00, Blizzard, fog (1.00, 14.00)
+  the glint of the wire at 28 m from him: 0.107 m across, 3.0 pixels of 1080, 88 % strong
+  the glint of the chip at 28 m from him: 0.109 m across, 3.0 pixels of 1080, 100 % strong
+  the glint of the chip at 28 m from him: 0.108 m across, 3.0 pixels of 1080, 70 % strong
+ok     28 m, wire: a white core with its colour as the rim (70 % of its width)
+ok     28 m, chip: a white core with its colour as the rim (70 % of its width)
+ok     28 m, chip: a white core with its colour as the rim (70 % of its width)
+ok     28 m: wire 29.8 m from the camera at 31 % across, 67 % up, light off, chip 30.0 m from the camera at 35 % across, 68 % up, light off, chip 29.9 m from the camera at 33 % across, 67 % up, light off; his clock 22:00, Blizzard, fog (1.00, 14.00)
+  the glint of the wire at 30 m from him: 0.114 m across, 3.0 pixels of 1080, 86 % strong
+  the glint of the chip at 30 m from him: 0.116 m across, 3.0 pixels of 1080, 68 % strong
+  the glint of the chip at 30 m from him: 0.115 m across, 3.0 pixels of 1080, 75 % strong
+ok     30 m, wire: a white core with its colour as the rim (70 % of its width)
+ok     30 m, chip: a white core with its colour as the rim (70 % of its width)
+ok     30 m, chip: a white core with its colour as the rim (70 % of its width)
+ok     30 m: wire 31.8 m from the camera at 31 % across, 67 % up, light off, chip 32.0 m from the camera at 35 % across, 67 % up, light off, chip 31.9 m from the camera at 33 % across, 67 % up, light off; his clock 22:00, Blizzard, fog (1.00, 14.00)
 ok     near him the glint is its real size: 0.070 m at 5 m
 ok     never under about 3 pixels wide at 1080 lines, at 5, 12, 28 and 30 m from him (thinnest 3.00)
-ok     and never fainter than half, twinkle and all, out to 30 m (faintest 70 %)
+ok     and never fainter than half, twinkle and all, out to 30 m (faintest 68 %)
 ok       planted fault: with loot.glint_min_px at 0 the same question fails (1.81 pixels at 30 m)
-  one 1920 x 1080 picture drawn and waited for: 5.13 ms without the 40 drops, 5.26 ms with them (middle values of 175 each)
+  one 1920 x 1080 picture drawn and waited for: 5.61 ms without the 40 drops, 5.89 ms with them (middle values of 175 each)
 RESULT LOOT-1 gate: PASSED
