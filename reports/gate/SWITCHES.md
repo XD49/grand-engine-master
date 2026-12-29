@@ -72,6 +72,15 @@
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
+### The crash lies on the forest's side
+
+- **Its name in the file:** `crash.forest_side`
+- **What it does:** on the 12 km land, the search for the crash place begins on the side of the start where the dead forest lies. On rough or wet land the crash can still end on another side. On today's land it does nothing.
+- **Default: OFF.** Off, the crash lies on any side, as before.
+- **Start a new world after changing it.** The crash moves, and a saved world would not fit it.
+- **To turn it on:** write `crash.forest_side,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.forest_side,0`
+
 ### Logs keep their side
 
 - **Its name in the file:** `fire.log_turn`
