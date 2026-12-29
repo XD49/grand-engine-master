@@ -77,6 +77,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return S(HudSigns.Sheltered, true, "36_c", "roof");
             yield return S(HudSigns.FedHot, true, "36_a", "fed_hot", true);
             yield return S(HudSigns.FedCold, true, "36_a", "fed_cold", true);
+            yield return S(HudSigns.HeadLight, true, "36_a", "lamp", true);
         }
     }
 }

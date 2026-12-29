@@ -9,6 +9,7 @@ namespace GE.Survival.Hud
     {
         public const string Burning = "burning", Frostbite = "frostbite", Wet = "wet", Oiled = "oiled", TooHeavy = "too heavy";
         public const string Heated = "heated", Sheltered = "sheltered", FedHot = "fed hot", FedCold = "fed cold";
+        public const string HeadLight = "head light";
     }
 
     // UI-TOP-BUILD-1: the top of the screen. Px on a 1920 x 1080 screen. A change here shows at once, in Play too, and stays after Play.
