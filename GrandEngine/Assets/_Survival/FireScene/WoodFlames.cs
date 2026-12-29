@@ -52,6 +52,7 @@ namespace GE.Survival.FireScene
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var s = p.S[i]; if (s.S != SegState.Burning) continue;
+                    TorchHook.Flame(p, i, ref s.At, ref segLen); // TORCH-1
                     var d = s.At - g.At; if (new Vector2(d.x, d.z).magnitude > g.Radius + 0.3f || Mathf.Abs(d.y) > 1.5f) continue;
                     v.Feet.Add(new FireView.Foot { At = s.At, Axis = axis, Kw = s.Kw, R = WoodFireRig.VisR(p, i), Len = segLen });
                 }

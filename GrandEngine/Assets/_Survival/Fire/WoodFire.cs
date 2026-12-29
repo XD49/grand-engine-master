@@ -407,6 +407,7 @@ namespace GE.Survival.Fire
                 float eat = 1f + Mathf.Max(0f, s.windEatPerMs) * Mathf.Min(wMs, 12f); if (LastsHook != null && p.AnyHot) eat /= Mathf.Max(1f, LastsHook(p)); // FIRE-ROCKS-1: burn-away only, as WIND-1's eat. WIND-1 (director 12-18): unsheltered wind eats the wood faster (burn-away only);
                 // with it on, wind no longer blows the flame off wood inside an established fire (a group of 1 kW or more, last step's); a fire under 1 kW is still blown out as before
                 float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm) * keepW;
+                if (TorchHook.Burns(this, p, dt, wMs)) continue; // TORCH-1
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;
                 bool shake = p.Held && !p.WasHeld; p.WasHeld = p.Held;
                 float coolCm = Mathf.Pow(Mathf.Min(p.Cm, s.catchCapCm), 0.6f); // PERF S2: once a piece (was once a segment; same value)

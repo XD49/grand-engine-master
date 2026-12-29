@@ -600,6 +600,7 @@ namespace GE.Survival.FireScene
                     if (s.S == SegState.Cold && s.Charred) col = Color.Lerp(Color.Lerp(Char, Crust, 0.15f + 0.7f * Mathf.Repeat(p.Id * 0.618f + i * 0.377f, 1f)), Char, Mathf.Clamp01(s.Wet / 0.5f) * 0.2f + Mathf.Clamp01(s.Heat) * 0.5f);
                     float flick = 0.75f + 0.5f * Mathf.PerlinNoise(t * 4f, p.Id * 1.7f + i);
                     var em = WoodFlames.Glow(s, flick, ref col);   // FIRE-VIEW-W 2 (Coder 4): the burning wood's look is the view's
+                    TorchHook.Draw(p, i, ref s.At, ref scl, ref col, ref em); // TORCH-1
                     if (inst)
                     {
                         draw.Set(sl + i, 0, Matrix4x4.TRS(s.At, rot, scl), col, em);

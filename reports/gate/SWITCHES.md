@@ -121,6 +121,14 @@
 - **To turn it on:** write `enemy.water_closes,1`
 - **To turn it off again:** delete the row, or write `enemy.water_closes,0`
 
+### A burning stick is a torch
+
+- **Its name in the file:** `fire.torch`
+- **What it does:** a burning stick in the hand burns from its far end toward the hand, about 4 minutes for a whole found stick. Near the hand it warns once, then hurts a little each second until he lets go. Dropped or thrown it is ordinary burning wood with the weight it has left.
+- **Default: OFF.** Off means a held burning stick burns as today.
+- **To turn it on:** write `fire.torch,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.torch,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.

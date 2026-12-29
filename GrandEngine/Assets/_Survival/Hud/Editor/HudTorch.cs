@@ -1,0 +1,347 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GE.Survival.CrashWatch;
+using GE.Survival.Fire;
+using GE.Survival.FireScene;
+using GE.Survival.Loop;
+using GE.Survival.Loop.EditorTools;
+using GE.Survival.One;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GE.Survival.Hud.EditorTools
+{
+    // TORCH-1: the play world, seed 1, at night. A burning stick from the pick-up to the hand on the real clock, dropped in the
+    // snow, thrown in a fire, blown out, a fat stick, and the switch off. Pictures go to GE_TORCH_OUT, outside git.
+    public static partial class HudGate
+    {
+        public static void Torch()
+        {
+            EditorSceneManager.OpenScene(SleeperStart.LoopScene);
+            SleeperStart.Set(true);
+            System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
+            Begin("torch.txt", RunTorch());
+        }
+
+        static WoodPiece TorchStick(float cm, float len)
+        {
+            var at = O.Valley.Player.transform.position + O.Valley.Player.transform.forward * 0.6f + Vector3.up * 0.3f;
+            var p = Wood.W.MakeOf("stick", cm, len, 0f, at - Vector3.right * len * 0.5f, at + Vector3.right * len * 0.5f);
+            Alight(p);
+            Wood.W.Pieces.Add(p);
+            return p;
+        }
+        static void Alight(WoodPiece p)
+        {
+            for (int i = 0; i < p.S.Length; i++)
+            {
+                p.S[i].S = SegState.Burning;
+                p.S[i].Heat = 1f;
+                p.S[i].Charred = true;
+            }
+        }
+        static IEnumerator IntoHand(WoodPiece p)
+        {
+            yield return null;
+            yield return null;
+            Say(Wood.TakeIntoHand(p) && Wood.Live == p, "the burning stick is in the hand");
+        }
+        static string Parts(WoodPiece p) => string.Join(" ", p.S.Select(s => $"{s.S}:{s.Kg * 1000f:0}g")) + $", {p.Kg * 1000f:0} g, {p.S.Sum(s => s.Kw):0.00} kW";
+        static float DrawnM(WoodPiece p) => LoopTorch.I.Torches.TryGetValue(p, out var t) ? t.Drawn * p.Len : -1f;
+        static IEnumerator TorchStill(string name)
+        {
+            string to = System.Environment.GetEnvironmentVariable("GE_TORCH_OUT");
+            if (string.IsNullOrEmpty(to)) yield break;
+            O.Clock.Set(DayClock.DayS(O.DaySettings.clock) + 60f);
+            yield return Kept(0.5);
+            yield return Shot();
+            Directory.CreateDirectory(to);
+            File.WriteAllBytes(Path.Combine(to, name + ".png"), shot.EncodeToPNG());
+            var me = O.Valley.Player.transform;
+            var cam = new GameObject("torch still").AddComponent<Camera>();
+            cam.CopyFrom(Camera.main);
+            cam.transform.position = me.position + Vector3.up * 1.5f + me.forward * 2.1f + me.right * 1.3f;
+            cam.transform.LookAt(me.position + Vector3.up * 1.15f + me.forward * 0.35f);
+            var rt = new RenderTexture(1280, 720, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var t = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            t.Apply();
+            RenderTexture.active = null;
+            File.WriteAllBytes(Path.Combine(to, name + "_close.png"), t.EncodeToPNG());
+            cam.targetTexture = null;
+            Object.Destroy(cam.gameObject);
+            Object.Destroy(rt);
+            Object.Destroy(t);
+        }
+
+        static IEnumerator RunTorch()
+        {
+            Say(!LoopTorch.On, "fire.torch is off as the game stands");
+            yield return Play(true);
+            yield return Until(() =>
+            {
+                O = Object.FindAnyObjectByType<OneRig>();
+                Wood = Object.FindAnyObjectByType<WoodFireRig>();
+                Cold = Object.FindAnyObjectByType<ColdBody>();
+                return O && O.Ready && Wood && Wood.Ready && CrashWatchRig.I && CrashWatchRig.I.HullNightLaid;
+            }, 400);
+            while (CrashWatchRestart.BlackUp) yield return null;
+            yield return Wait(8);
+            keepWell = true;
+            foreach (var l in Object.FindObjectsByType<GE.Survival.Swarm.SwarmLife>(FindObjectsSortMode.None)) l.enabled = false;
+            foreach (var death in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) death.enabled = false;
+            var home = O.Valley.Player.transform.position;
+            var spot = Ground(home + new Vector3(25f, 0f, -12f));
+            O.Move.Place(spot, 90f);
+            O.Clock.Set(DayClock.DayS(O.DaySettings.clock) + 60f);
+            yield return Kept(4);
+            yield return LookAt(spot + Vector3.right * 12f + Vector3.up * 1.2f);
+            var W = Wood.W;
+            var ls = Object.FindAnyObjectByType<LoopRig>().settings;
+            var found = WoodFire.Kinds.First(k => k.kind == "stick");
+            float len = found.len;
+            bool fatWas = WoodFire.FatSticksOn;
+            WoodFire.FatSticksOn = false;
+            Log($"a found stick is {found.cm} cm and {len} m, a split one {ls.stickCm} cm and {ls.stickLenM} m; wind {Wood.WindMs:0.0} m/s; weather {O.Snow.Weather.Kind}");
+
+            // off: today's held stick, for the numbers to compare with
+            var p = TorchStick(found.cm, len);
+            float full = p.Kg;
+            yield return IntoHand(p);
+            yield return Kept(4);
+            float kwOff = p.S.Sum(s => s.Kw);
+            Say(TorchHook.Step == null && TorchHook.Foot == null && TorchHook.Look == null && !LoopTorch.I, "off: the three hooks are empty and nothing of it is in the scene");
+            Log($"off, after 4 s: {Parts(p)}");
+            yield return TorchStill("off");
+            torchT0 = Time.timeAsDouble;
+            yield return Until(() => !p.S.Any(s => s.S == SegState.Burning), 400);
+            Log($"off: today's held stick flames for {Time.timeAsDouble - torchT0 + 4:0} s: {Parts(p)}");
+            if (Wood.Live == p) Wood.SetDown();
+            // and the same stick dropped in the snow after 20 s in the hand
+            yield return StepOn();
+            p = TorchStick(found.cm, len);
+            yield return IntoHand(p);
+            yield return Kept(20);
+            Wood.SetDown();
+            yield return Until(() => !p.Held, 10);
+            torchT0 = Time.timeAsDouble;
+            yield return LastFlame(p, 300);
+            Log($"off: today's stick dropped on top of the snow ({LooseCm(p):0} cm of it loose): its last flame in 300 s was at {lastFlame:0} s: {Parts(p)}");
+            yield return Under(p, 60);
+            Log($"off: then pushed under the snow: hot {p.AnyHot} after {Time.timeAsDouble - torchT0:0} s: {Parts(p)}");
+            yield return StepOn();
+
+            // on: a whole stick, from the pick-up to the hand
+            LoopTorch.On = true;
+            yield return Kept(1);
+            var T = LoopTorch.I;
+            p = TorchStick(found.cm, len);
+            yield return IntoHand(p);
+            torchT0 = Time.timeAsDouble;
+            for (int i = 0; i < 4; i++)
+            {
+                yield return Kept(1);
+                Log($"   {Time.timeAsDouble - torchT0:0.0} s: drawn {DrawnM(p):0.00} m; {Parts(p)}");
+                if (i == 0) yield return TorchStill("fade");
+            }
+            Say(p.S.Count(s => s.S == SegState.Burning) == 1, "after the fade only the far end burns");
+            float kwOn = p.S.Sum(s => s.Kw);
+            Log($"a whole stick {full * 1000f:0} g; flame {kwOn:0.00} kW against {kwOff:0.00} kW with the switch off; the wind that blows it out: {TorchRule.OutAtMs(W, p):0.0} m/s; the wind now {Wood.WindMs:0.0} m/s");
+            yield return LookAt(O.Valley.Player.transform.position + Vector3.right * 12f + Vector3.up * 1.2f);
+            yield return TorchStill("new");
+            yield return Until(() => TorchRule.Left(p) < 0.55f || !T.Torches[p].Alight, 200);
+            Say(T.Torches[p].Alight, $"half way at {Time.timeAsDouble - torchT0:0} s: drawn {DrawnM(p):0.00} m; {Parts(p)}");
+            yield return TorchStill("half");
+            yield return Until(() => T.Warnings > 0 || !T.Torches[p].Alight, 200);
+            double warnAt = Time.timeAsDouble - torchT0;
+            float health = Cold.Health;
+            Say(T.Warnings == 1 && T.Hurts == 0, $"the warning comes first, at {warnAt:0} s: drawn {DrawnM(p):0.00} m");
+            yield return Until(() => T.Hurts > 0 || !T.Torches[p].Alight, 100);
+            double handAt = Time.timeAsDouble - torchT0;
+            Say(handAt > 200 && handAt < 280, $"the front is at the hand at {handAt:0} s");
+            yield return TorchStill("at_the_hand");
+            keepWell = false;
+            Cold.Health = 80f;
+            int hurts = T.Hurts;
+            yield return Wait(5);
+            Say(Wood.Live == p && T.Hurts - hurts >= 4 && Cold.Health < 76f, $"five seconds more: {T.Hurts - hurts} hurts, health 80 to {Cold.Health:0}; the stick is still in the hand");
+            keepWell = true;
+            yield return Until(() => !T.Torches[p].Alight, 100);
+            Say(Wood.Live == p && T.Spent == 1 && p.Kg > 0f && !p.AnyHot, $"held on to the end: spent at {Time.timeAsDouble - torchT0:0} s after {T.Hurts} hurts, still in the hand: {Parts(p)}");
+            hurts = T.Hurts;
+            yield return Kept(3);
+            Say(T.Hurts == hurts, "a spent stub hurts no more");
+            yield return TorchStill("spent");
+            Wood.SetDown();
+            yield return Kept(3);
+            Say(W.Pieces.Contains(p) && !p.Held, $"let go, the stub lies there: {Parts(p)}");
+            yield return TorchStill("stub_down");
+
+            // dropped in the snow
+            yield return StepOn();
+            p = TorchStick(found.cm, len);
+            yield return IntoHand(p);
+            yield return Kept(20);
+            string was = Parts(p);
+            float kg = p.Kg;
+            Wood.SetDown();
+            yield return Kept(0.5);
+            Say(Mathf.Abs(p.Kg - kg) < 0.05f * full, $"dropped with the weight it had: {was} -> {Parts(p)}");
+            torchT0 = Time.timeAsDouble;
+            yield return TorchStill("dropped");
+            yield return LastFlame(p, 300);
+            Log($"dropped on top of the snow ({LooseCm(p):0} cm of it loose): its last flame in 300 s was at {lastFlame:0} s: {Parts(p)}");
+
+            // dropped and buried by the snow
+            yield return StepOn();
+            p = TorchStick(found.cm, len);
+            yield return IntoHand(p);
+            yield return Kept(20);
+            Wood.SetDown();
+            yield return Until(() => !p.Held, 10);
+            bool lit = p.S.Any(s => s.S == SegState.Burning);
+            torchT0 = Time.timeAsDouble;
+            yield return Under(p, 60);
+            Say(lit && !p.AnyHot, $"under the snow it dies in {Time.timeAsDouble - torchT0:0} s: {Parts(p)}");
+
+            // thrown into a fire
+            yield return StepOn();
+            var me = O.Valley.Player.transform;
+            var fireAt = Ground(me.position + Vector3.right * 1.6f);
+            var fire = new List<WoodPiece>();
+            for (int k = 0; k < 6; k++)
+            {
+                var along = k / 3 == 0 ? Vector3.right : Vector3.forward;
+                var side = k / 3 == 0 ? Vector3.forward : Vector3.right;
+                var mid = fireAt + Vector3.up * (0.05f + 0.06f * (k / 3)) + side * (0.09f * (k % 3 - 1));
+                var l = W.MakeOf("log", 7f, 0.7f, 0f, mid - along * 0.35f, mid + along * 0.35f);
+                Alight(l);
+                W.Pieces.Add(l);
+                fire.Add(l);
+            }
+            p = TorchStick(found.cm, len);
+            yield return IntoHand(p);
+            yield return Kept(60);
+            was = Parts(p);
+            kg = p.Kg;
+            yield return LookAt(fireAt + Vector3.up * 0.2f);
+            Say(Wood.ThrowTop(), "thrown at the fire");
+            yield return Until(() => !p.Held, 10);
+            Say(Mathf.Abs(p.Kg - kg) < 0.05f * full, $"it lands {Vector3.Distance(p.Mid, fireAt):0.00} m from the fire's middle with the weight it had: {was} -> {Parts(p)}");
+            yield return Kept(6);
+            Log($"6 s later: {Parts(p)}, the heat it takes from the fire {p.S.Max(s => s.QOther):0.00} kW");
+            yield return TorchStill("thrown");
+            if (W.Pieces.Contains(p) && !p.Held && Wood.HotGap(p) > 0.05f)
+            {
+                Log("the throw did not lie on it: laid on the fire by hand");
+                yield return IntoHand(p);
+                Wood.FeedAll(W.Groups.Where(g => !g.Held).OrderBy(g => (g.At - fireAt).sqrMagnitude).First());
+            }
+            torchT0 = Time.timeAsDouble;
+            float before = p.Kg;
+            yield return Kept(10);
+            Say(!W.Pieces.Contains(p) || p.Kg < before - 0.02f * full && p.S.Any(s => s.QOther > 0.05f), $"it is fuel again: {before * 1000f:0} g -> {Parts(p)} in 10 s");
+
+            // blown out, by the small fire's own rule
+            yield return StepOn();
+            p = TorchStick(found.cm, len);
+            yield return IntoHand(p);
+            yield return Kept(5);
+            float outMs = TorchRule.OutAtMs(W, p);
+            W.Step(0.1f, Vector2.right, outMs - 0.3f);
+            Say(T.Torches[p].Alight, $"a wind of {outMs - 0.3f:0.0} m/s leaves it alight");
+            W.Step(0.1f, Vector2.right, outMs + 0.3f);
+            Say(!T.Torches[p].Alight && !p.S.Any(s => s.S == SegState.Burning), $"a wind of {outMs + 0.3f:0.0} m/s blows it to embers: {Parts(p)}");
+            yield return Kept(5);
+            Log($"5 s later in {Wood.WindMs:0.0} m/s: {Parts(p)}, alight {T.Torches[p].Alight}");
+            Wood.SetDown();
+
+            // a stick split from a log, thin
+            yield return StepOn();
+            yield return Pace("split stick, fire.fat_sticks off", ls.stickCm, ls.stickLenM, handAt, full);
+
+            // the same two sticks with fire.fat_sticks on
+            WoodFire.FatSticksOn = true;
+            yield return StepOn();
+            yield return Pace("split stick, fire.fat_sticks on", ls.stickCm, ls.stickLenM, handAt, full);
+            yield return StepOn();
+            p = TorchStick(found.cm, len);
+            float fat = p.Kg;
+            int hurtsWas = T.Hurts;
+            yield return IntoHand(p);
+            torchT0 = Time.timeAsDouble;
+            yield return Kept(20);
+            Log($"a found stick, fire.fat_sticks on: {fat * 1000f:0} g, x{fat / full:0.00}; blown out at {TorchRule.OutAtMs(W, p):0.0} m/s, the wind now {Wood.WindMs:0.0}; {Parts(p)}");
+            yield return TorchStill("fat");
+            yield return Until(() => T.Hurts > hurtsWas || !T.Torches[p].Alight, 900);
+            double fatAt = Time.timeAsDouble - torchT0;
+            Say(T.Hurts > hurtsWas && fatAt > 520 && fatAt < 700, $"the fat stick's front is at the hand at {fatAt:0} s ({fatAt / 60:0.0} min)");
+            WoodFire.FatSticksOn = fatWas;
+
+            // off again with one in the hand
+            LoopTorch.On = false;
+            yield return Kept(2);
+            Say(TorchHook.Step == null && TorchHook.Foot == null && TorchHook.Look == null && !LoopTorch.I, "off again: the hooks are empty, nothing of it is left");
+            keepWell = false;
+            Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
+        }
+
+        // how long a stick would last, from 20 s of its burning
+        static IEnumerator Pace(string name, float cm, float len, double handAt, float foundKg)
+        {
+            var p = TorchStick(cm, len);
+            float kg = p.Kg;
+            yield return IntoHand(p);
+            float k0 = p.Kg;
+            double from = Time.timeAsDouble;
+            yield return Kept(20);
+            float rate = (k0 - p.Kg) / (float)(Time.timeAsDouble - from);
+            Say(LoopTorch.I.Torches[p].Alight, $"{name}: {kg * 1000f:0} g, burns {rate * 1000f:0.000} g/s: about {kg / rate / 60f:0.0} min to nothing, {handAt * kg / foundKg / 60f:0.0} min to the hand; blown out at {TorchRule.OutAtMs(Wood.W, p):0.0} m/s; {p.S.Sum(s => s.Kw):0.00} kW");
+        }
+
+        static float LooseCm(WoodPiece p) => O.Valley.Ground is GE.Survival.Core.IFirmGround g ? g.LooseDepth(p.Mid.x, p.Mid.z) * 100f : -1f;
+        static double torchT0;
+        static double lastFlame;
+
+        // when the last flame was seen on it: a stick in embers can flame up again
+        static IEnumerator LastFlame(WoodPiece p, double s)
+        {
+            double from = Time.timeAsDouble;
+            lastFlame = 0;
+            while (Time.timeAsDouble - from < s)
+            {
+                if (p.S.Any(g => g.S == SegState.Burning)) lastFlame = Time.timeAsDouble - from;
+                yield return Kept(0.5);
+            }
+        }
+
+        // held 10 cm under the snow's top until it is cold
+        static IEnumerator Under(WoodPiece p, double s)
+        {
+            torchT0 = Time.timeAsDouble;
+            while (p.AnyHot && Time.timeAsDouble - torchT0 < s)
+            {
+                float a = Wood.W.Snow.SurfaceAt(new Vector2(p.A.x, p.A.z)) - 0.1f;
+                float b = Wood.W.Snow.SurfaceAt(new Vector2(p.B.x, p.B.z)) - 0.1f;
+                p.A = new Vector3(p.A.x, a, p.A.z);
+                p.B = new Vector3(p.B.x, b, p.B.z);
+                yield return null;
+            }
+        }
+
+        static IEnumerator StepOn()
+        {
+            if (Wood.Hands.Count > 0) Wood.DropAll();
+            var at = O.Valley.Player.transform.position + Vector3.forward * -6f;
+            O.Move.Place(Ground(at), 90f);
+            O.Clock.Set(DayClock.DayS(O.DaySettings.clock) + 60f);
+            yield return Kept(2);
+            yield return LookAt(at + Vector3.right * 12f + Vector3.up * 1.2f);
+        }
+    }
+}

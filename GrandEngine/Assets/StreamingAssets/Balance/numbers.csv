@@ -47,6 +47,13 @@ fire.rock_lasts_each,0.05,share,0,1
 fire.rock_reach_m,1.5,m,0.1,5
 fire.rocks_most,8,cobbles,0,30
 fire.rocks_at_start,4,cobbles,0,30
+fire.torch_burn_g_s,0.375,grams of wood a second (stand-in; a found stick lasts about 4 minutes),0.01,50
+fire.torch_fade_s,3,seconds (stand-in),0.1,20
+fire.torch_flame_m,0.12,m of the stick alight (stand-in),0.02,1
+fire.torch_hand_m,0.06,m from the grip where it burns the hand (stand-in),0,0.5
+fire.torch_warn_m,0.08,m before the hand (stand-in),0,0.5
+fire.torch_hurt,2,health a second (stand-in),0,50
+fire.torch_pull_m,0.12,m the hand jerks back (stand-in),0,0.5
 fire.wind_heat_ms,10,m/s (Lead stand-in; director tunes; was 6.2),0.5,50
 fire.warm_edge_m,2.4,m,0,20
 fire.warm_edge_per_kw,0.74,m,0,10
