@@ -2530,3 +2530,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - ICE BLUE GLOW: he wants PICTURES before judging the blue; bite visibility he judges in play; DECIDED: the carried core stays warm. Pictures ordered from the office (inbox e73cf8b44: 5 sets OFF/ON, not in git, they mail the place). I MUST OPEN THEM before showing him.
 - My rulings: tree-hiding rule stays (groups come from the dead forest, prove there); cell goes in only when a device is empty and never out (stand-in, told him); old Worn counter goes with the inventory rework.
 - Home: Coder 5 lamp local 326129750 (not run); Coder 4 box gate third run (first box 1 lens + 2 cells at 80 m passes seed 1), then 12 km report; Coder 6 torch first run going, ASH-1 push owed; Coder 3 tracing last stuck machines, gate part 17 written.
+
+## Update 732 (29 Dec 2026, ~21:15 Bangkok)
+- FAT STICK NUMBERS given to him (office mail 135248): one stick 186 -> 239 s, four 74 -> 158 s (Coder 6: 223 -> 473 s), a night 8 -> 4 sticks small fire, 14 -> 5 big; single fat stick only 1.3x longer (burn rate row if he wants more). No verdict from him yet.
+- HIDING (watch.poor_sight OFF): I confirmed the office stand-in: only a real storm hides him (blizzard weather AND own wind >= row watch.hide_storm_wind_ms). FACTS FOR THE HOME PLAN: every night sets weather 'blizzard' ~3 min after dusk; the game has NO real storm (weather simulation in no scene; night scene resets a day blizzard); no tree groups on today's land. STORMS + FOREST are home's to place in the plan; told him.
+- GLOW PICTURES: he said yes to Drive in the office chat; folder made, private to him, empty; upload needs his browser sign-in at the office; pictures not taken. If I open Drive with another account he must share the folder. Core stays warm is tested, comes one gate after the glow.
+- Joint office gate still queued: LIGHT-OFF-1 + item rows + fat sticks + lane + glow.
