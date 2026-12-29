@@ -59,6 +59,14 @@ namespace GE.Survival.Terrain.EditorTools
                     f2.Burnt = (x, z) => false; var full = f2.Near(at.x, at.y, DeadForest.StartBurntM); int inSpot = full.Count(q => (q.Pos - at).magnitude < DeadForest.StartClearM); int could = 0; for (float z = -14f; z <= 14f; z += 2f) for (float x = -14f; x <= 14f; x += 2f) if (x * x + z * z < 196f && f2.Share(at.x + x, at.y + z) > 0.9f) could++;
                     f2.KeepFree = (x, z) => (new Vector2(x, z) - at).sqrMagnitude < 400f; int inFree = f2.Near(at.x, at.y, 19.9f).Count; f2.Burnt = null; f2.KeepFree = null;
                     Check((could < 100 || inSpot > 5) && full.All(q => !q.Burnt) && inFree == 0 && Trees(f2.Near(f.Centre.x, f.Centre.y, 430f)) == Trees(l), w + $"the crash's shape: {inSpot} trees within {DeadForest.StartClearM:0} m of the start with nothing burnt ({could} of 145 points there are full forest), {full.Count} standing whole within {DeadForest.StartBurntM:0} m, {inFree} where it keeps free, and the same trees again without it");
+                    // the snow and the lee come in over a slope at the burnt edge, not in a step: tried with a burnt circle as the crash would give it
+                    f2.Burnt = (x, z) => (new Vector2(x, z) - at).magnitude < 60f; float step0 = 0f, step1 = 0f, end = 0f; bool bare = true; for (int turn = 0; turn < 2; turn++)
+                    {
+                        f2.BurntOffM = turn == 0 ? null : (x, z) => Mathf.Max(0f, (new Vector2(x, z) - at).magnitude - 60f);
+                        for (int a = 0; a < 8; a++) { var d = new Vector2(Mathf.Sin(a * Mathf.PI / 4f), Mathf.Cos(a * Mathf.PI / 4f)); float was0 = 0f; for (float r = 55f; r <= 90f; r += 0.5f) { var q = at + d * r; float v = f2.Alive(q.x, q.y); if (r < 59.9f && v != 0f) bare = false; float up = Mathf.Abs(v - was0); if (turn == 0) step0 = Mathf.Max(step0, up); else { step1 = Mathf.Max(step1, up); if (r == 90f) end = Mathf.Max(end, Mathf.Abs(v - f2.Share(q.x, q.y))); } was0 = v; } }
+                    }
+                    f2.Burnt = null; f2.BurntOffM = null;
+                    Check(step0 > 0.9f && step1 < 0.05f && end == 0f && bare, w + $"the burnt edge: the forest's share jumps {step0:0.00} in half a metre with no distance given, {step1:0.000} with it; none on burnt ground, all of it 30 m out");
                     float wLo = 9f, wHi = -9f; foreach (var q in live) if (f.Alive(q.Pos.x, q.Pos.y) >= 1f) { g.Valley.Wind(q.Pos.x, q.Pos.y, out float s); wLo = Mathf.Min(wLo, s); wHi = Mathf.Max(wHi, s); } Check(wLo > DeadForest.WindShare - 0.001f && wHi < DeadForest.WindShare + 0.001f, w + $"the wind inside is steady: {wLo:0.00} to {wHi:0.00} of the weather's");
                     // big rocks (d): against a search of its own, 0.5 m steps over the ground round the point, for running water that stands over the ground
                     {
