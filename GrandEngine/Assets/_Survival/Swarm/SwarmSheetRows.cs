@@ -49,6 +49,7 @@ namespace GE.Survival.Swarm
             H<SleeperSettings>("sleeper.heat_none_c", s => s.stallC, (s, v) => s.stallC = v);
             H<SleeperSettings>("sleeper.heat_full_c", s => s.fullC, (s, v) => s.fullC = v);
             H<SleeperSettings>("sleeper.take_s", s => s.takeHoldS, (s, v) => s.takeHoldS = v);
+            H<SleeperSettings>("sleeper.carried_core_warm", s => s.carriedCoreWarm, (s, v) => s.carriedCoreWarm = v); // ICE-BLUE: only with enemy.ice_blue_glow on
             for (int w = 0; w < 9; w++)
             {
                 int i = w; H<RaidClockSettings>($"raid.wave{i + 1}_at_s", s => i < s.atS.Length ? s.atS[i] : float.NaN, (s, v) => { if (i < s.atS.Length) s.atS[i] = v; });
