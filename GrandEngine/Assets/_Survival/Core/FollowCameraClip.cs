@@ -60,11 +60,6 @@ namespace GE.Survival.Core
         [Tooltip("8: under any roof in full (the Lead 12-25); off = only as far as a wall cuts the boom (the first form)")] public bool roomAnyRoof = true;
         [Tooltip("8 (round 3, the new hull 12-26): under a roof the camera itself stays under a roof and the picture is not cut by something near the camera (the arm is cut, or the camera goes over his other shoulder); off = round 2")] public bool roomKeepIn = true;
         [Tooltip("8 (round 3): of 15 lines through the picture, this many may meet something near the camera")] public int roomCutMax = 1;
-        [Tooltip("8 (round 3): each cut line counts as this much arm lost, m, when the two shoulders are weighed")] public float roomCutCostM = 0.3f;
-        [Tooltip("8 (round 3): the other shoulder only when it is this much better, m")] public float roomSwapGainM = 0.4f;
-        [Tooltip("8 (round 3): from one shoulder to the other over this time, s")] public float roomSwapS = 1.2f;
-        [Tooltip("8 (round 3): on the way from one shoulder to the other the arm comes in to this, m")] public float roomSwapArmM = 0.5f;
-        [Tooltip("8 (round 3): after a change of shoulder, no change back for this long, s")] public float roomSwapHoldS = 1.5f;
         [Tooltip("8 (round 3): the roof is felt for with a ball this wide, m (a thin one slips through the seam between two roof panels)")] public float roomRoofR = 0.2f;
         [Tooltip("8: a roof: something over him nearer than this, m over his feet")] public float roomRoofM = 5f;
         [Tooltip("8: full when the boom has only this much room, m (it comes in from the whole boom down to this)")] public float roomFullM = 0.6f;
@@ -74,21 +69,15 @@ namespace GE.Survival.Core
         [Tooltip("8: in and out over this time, s")] public float roomS = 0.35f;
         [Tooltip("8 (CAM-TIGHT-1, a PROPOSAL): a low roof presses the camera down before it cuts the arm: the camera stays this far under the roof, m (the pivot comes down, never under roomUpMinM); 0 = off")] public float roomRoofClearM = 0.15f;
         [Tooltip("8 (CAM-TIGHT-1): ... the pivot never lower than this, m over his feet")] public float roomUpMinM = 1.1f;
-        [Tooltip("8 (CAM-TIGHT-1): no step out to roomRightM while a wall stands within this of that spot, on that side, m (the wall beside the camera filled a third of the picture); 0 = off")] public float roomSideClearM = 1.4f;
-        [Tooltip("8 (CAM-TIGHT-1): when the two shoulders are weighed, a wall right beside the camera counts as this much arm lost, m (whole at 0 m, nothing at 1 m)")] public float roomSideCostM = 0.4f;
-        [Tooltip("8 (CAM-TIGHT-1): ... and a shoulder from which the round cannot reach the point under the crosshair (a wall or a door post beside the muzzle) counts as this much arm lost, m; 0 = off")] public float roomMuzzleCostM = 0.8f;
-        [Tooltip("8 (CAM-TIGHT-1): where the muzzle is taken to be, m right, up and ahead of his feet in the view's frame (measured on the rifle: 0.24, 1.26, 0.79)")] public Vector3 roomMuzzleAt = new Vector3(0.24f, 1.26f, 0.79f);
-        [Tooltip("8 (CAM-TIGHT-1): no change of shoulder while the view turns faster than this, deg/s ...")] public float roomSwapTurnDegS = 25f;
-        [Tooltip("8 (CAM-TIGHT-1, the Lead 12-27): no change of shoulder while a climb carries him (on a wall the change pulled the camera to 0.55 m behind his head and his back filled the picture)")] public bool roomSwapNotCarried = true;
         [Tooltip("8 (CAM-TIGHT-1, the Lead 12-27): in a room the camera lifts so the top of his head stays inside this share of the half picture height (0 = off), and the top of his head is this far over his height, m")] public float roomHeadInK = 0.85f; public float roomHeadTopM = 0.05f;
         [Tooltip("8 (CAM-TIGHT-1, the Lead 12-27): the rule that keeps walls out of the picture never brings the camera nearer than this, m, while there is room behind him (on a wall in a 1.6 m room it brought it to 0.35 m and his back filled the picture)")] public float roomKeepMinM = 1.2f;
         [Tooltip("8 (CAM-TIGHT-1): under a roof the camera's side spot stays this far off a side wall, m (at 0.03 the arm slid along the wall and caught a wall post 0.06 m proud: arm 0.35 m in a 1.6 m room)")] public float roomSideGapM = 0.12f;
-        [Tooltip("8 (CAM-TIGHT-1): ... nor for this long after, s ...")] public float roomSwapQuietS = 0.5f;
-        [Tooltip("8 (CAM-TIGHT-1): ... unless the shoulder he has is worth less than this, m (then it changes at once)")] public float roomSwapMustM = 0.35f;
         [Tooltip("8 (CAM-TIGHT-1): the pose with no arm behind him turns his view at most this much further down, deg (it was as far as it took to see his hips: up to 50); under 0 = as HULL-PICTURE-1 (view B, tipped: the director picked view A on 12-27, so play keeps this at 15; under 0 is for the probe's -cwClip only)")] public float roomSlotDownMaxDeg = 15f;
         [Tooltip("8 (CAM-TIGHT-1): ... and the camera sits this far over the top of his head, m, a shoulder's width to the side (it was at slotUpM, straight behind his head)")] public float roomSlotOverHeadM = 0.15f;
-        [Tooltip("8 (CAM-TIGHT-1): ... to the side by this share of how far it is behind him (0.58 = his head 30 deg left of the middle), never less than roomSlotSideMinM")] public float roomSlotSideK = 0.58f; public float roomSlotSideMinM = 0.18f;
         [Tooltip("8 (HULL-PICTURE-1, a PROPOSAL, the Lead 12-27): under a roof with the wall behind him so near that the arm is under this, m, the camera goes up over his head and looks down at him as in a slot (rule 7); it comes in over the 0.2 m under it; 0 = off (as before)")] public float roomSlotArmM = 0.7f;
+        // 9 (CAM-TIGHT-2, the director 12-29: "we should always stay the same place shoulder wise and moving in and out instead"): with cam.tight on the camera is
+        // CameraSettings.right to his right, always: no slide, no other shoulder, no swing round him. Walls and trees change the length of the arm only.
+        [Tooltip("9: where no place on the arm's line is free (he stands against a wall on his right): the arm is this long, m. The side does not give way")] public float sideShutArmM = 0.6f;
         public static CamClip Default => new CamClip();
     }
 
@@ -191,13 +180,23 @@ namespace GE.Survival.Core
 
         /// <summary>6: true while something else carries him (a climb clip): the fall look-ahead stays out of it.</summary>
         public System.Func<bool> FallLeadOff;
+        /// <summary>9 (CAM-TIGHT-2): true while no place on the arm's line is free: the shoulder's side is inside something solid.</summary>
+        public bool SideShut { get; private set; }
+        // 9: the longest arm at the fixed side. The way over the shoulder free: the plain boom. Not free (a wall or a trunk at his right): the longest arm whose end is free and seen from his head.
+        float ArmRoom(Vector3 head, Vector3 pivot, Quaternion rot, float back, float r, float step, out bool shut)
+        {
+            shut = false; var d = pivot - head; float len = d.magnitude;
+            if (len < 0.01f || !ClipCast(head, r, d / len, len, out _)) return BoomRoom(pivot, rot, back, r);
+            for (float a = back; a >= 0f; a -= step) { var p = pivot + rot * Vector3.back * a; var to = p - head; float l = to.magnitude; if (!ClipCast(head, r, to / l, l, out _) && !InsideSolid(p, r)) return a; }
+            shut = true; return Mathf.Min(back, Clip.sideShutArmM);
+        }
         Vector3 ClipPose(float k, float run, CameraSettings s, out Quaternion rotC)
         {
             if (Meter) meterSw.Restart(); var c = Clip; float dt = Mathf.Max(1e-4f, Time.deltaTime);
             Cam.nearClipPlane = c.nearM; float r = rNow = Radius();
             // 3: the look sets near 0.1 each frame (SurvivalLook); ours goes in right before this camera draws
             if (!nearHooked) { nearHooked = true; UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += NearHook; }
-            float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k);
+            float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = TightOn ? s.right : Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k); // 9: the same side at every pitch
             float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run);
             var body = TargetAt; // ANIM-1o: the follow point (Follow null = the walker, as before)
             // the turn and the walk now, for the look ahead (1)
@@ -207,7 +206,7 @@ namespace GE.Survival.Core
             float h = Target.Settings != null ? Target.Settings.height : 1.8f, br = Target.Settings != null ? Target.Settings.radius : 0.3f;
             // 8: a room (0 with no roof over him: every number below is as before)
             float roomW = RoomW(body, h, up, right, back, r, dt), roomDown = 0f;
-            if (roomW > 0f) { up = Mathf.Lerp(up, Mathf.Min(up, c.roomUpM), roomW); right = Mathf.Lerp(right, Mathf.Max(right, c.roomRightM), roomW * roomRightNow) * roomSideNow; roomDown = Mathf.Max(0f, Mathf.Min(Pitch + c.roomDownDeg * roomW, Mathf.Max(Pitch, 60f)) - Pitch); } else right *= roomSideNow; // round 5: the shoulder is the shoulder also once the room rule has eased out (the hold can keep the other one for a moment outside the roof; without this the side jumped back whole in one frame when roomW reached 0)
+            if (roomW > 0f) { up = Mathf.Lerp(up, Mathf.Min(up, c.roomUpM), roomW); if (!TightOn) right = Mathf.Lerp(right, Mathf.Max(right, c.roomRightM), roomW); roomDown = Mathf.Max(0f, Mathf.Min(Pitch + c.roomDownDeg * roomW, Mathf.Max(Pitch, 60f)) - Pitch); }
             { // CAM-TIGHT-1: a low roof presses the camera down before it cuts the arm (the whole boom at this view must end roomRoofClearM under the roof)
                 float low = 0f; if (roomW > 0f && c.roomRoofClearM > 0f && roofOverM < 50f && c.roomAnyRoof && keepNow) { float pt = Pitch + roomDown; if (pt > 0f) low = Mathf.Max(0f, up - Mathf.Max(c.roomUpMinM, roofOverM - r - c.roomRoofClearM - (distNow < 0f ? back : Mathf.Min(back, distNow + 0.3f)) * Mathf.Sin(pt * Mathf.Deg2Rad))); }
                 upLowNow = Mathf.MoveTowards(upLowNow, low, 1.5f * dt); up -= upLowNow * roomW;
@@ -217,7 +216,8 @@ namespace GE.Survival.Core
             // 4: the side feelers (the boom tried round), only while walking and the mouse still
             float speed = haveBody ? new Vector2(body.x - lastBody.x, body.z - lastBody.z).magnitude / dt : 0f; lastBody = body; haveBody = true;
             bool steer = speed > c.moveMS && Time.time - lastLookT > c.lookQuietS;
-            if (steer)
+            if (TightOn) orbitNow = 0f; // 9: no swing round him, the arm comes in instead
+            else if (steer)
             {
                 float roomNow = Room(orbitNow), goal = orbitNow;
                 if (Room(0f) >= back * 0.97f) goal = 0f;
@@ -237,12 +237,12 @@ namespace GE.Survival.Core
             // the pivot: up and over the shoulder, risen in a tight spot; the way from the head to it may be cut (fast in, slow out)
             var pivotFull = body + Vector3.up * (up + riseNow) + yawC * Vector3.right * right;
             var toP = pivotFull - head; float lenP = toP.magnitude, sideWant = 1f;
-            if (lenP > 0.01f && ClipCast(head, r, toP / lenP, lenP, out var hp)) { sideWant = Mathf.Clamp01((hp.distance - (roofNow && c.roomAnyRoof ? c.roomSideGapM : 0.03f)) / lenP); LastHit = hp.collider; }
-            sideNow = Ease(sideNow, sideWant, dt, 1f);
+            if (!TightOn && lenP > 0.01f && ClipCast(head, r, toP / lenP, lenP, out var hp)) { sideWant = Mathf.Clamp01((hp.distance - 0.03f) / lenP); LastHit = hp.collider; }
+            sideNow = TightOn ? 1f : Ease(sideNow, sideWant, dt, 1f); // 9: the shoulder does not give way
             var pivot = head + toP * sideNow; SideM = lenP * sideNow;
 
             // the boom's room behind the pivot
-            float room0 = BoomRoom(pivot, rotC, back, r); RoofArmFree = room0; RoofArmNow = -1f; if (roofNow && c.roomAnyRoof && keepNow) { room0 = UnderRoof(pivot, rotC, room0); RoofArmNow = room0; } float wantD = room0; // 8 (round 3): the camera stays in the room
+            bool shut = false; float room0 = TightOn ? ArmRoom(head, pivot, rotC, back, r, 0.1f, out shut) : BoomRoom(pivot, rotC, back, r); SideShut = shut; RoofArmFree = room0; RoofArmNow = -1f; if (roofNow && c.roomAnyRoof && keepNow && !shut) { room0 = UnderRoof(pivot, rotC, room0); RoofArmNow = room0; } float wantD = room0; // 8 (round 3): the camera stays in the room
             // 1 ahead: where the turn and the walk will put the boom in t; to be there in time at inMaxMS, start now
             // (the turn's arc is tried at least every 6 deg, up to 90 deg ahead, so a narrow trunk is not stepped over in a quick turn)
             if (c.leadS > 0f && (Mathf.Abs(yawVel) > 5f || bodyVel.sqrMagnitude > 0.04f))
@@ -253,7 +253,7 @@ namespace GE.Survival.Core
                 {
                     float t = tEnd * i / n, yA = Yaw + orbitNow + yawVel * t; var bA = body + new Vector3(bodyVel.x, 0f, bodyVel.z) * t;
                     var rA = Quaternion.Euler(Pitch, yA, 0f); var pvA = bA + Vector3.up * (up + riseNow) + Quaternion.Euler(0f, yA, 0f) * Vector3.right * right * sideNow;
-                    wantD = Mathf.Min(wantD, BoomRoom(pvA, rA, back, r) + c.inMaxMS * 0.7f * t); // (0.7: room for a turn that speeds up)
+                    wantD = Mathf.Min(wantD, RoomAt(bA, pvA, rA) + c.inMaxMS * 0.7f * t); // (0.7: room for a turn that speeds up)
                 }
             }
             // 6: the fall ahead (his arc, not under the ground he will land on)
@@ -265,16 +265,15 @@ namespace GE.Survival.Core
                 {
                     float t = c.fallLeadS * i / 16f; var bA = body + bodyVel * t + Physics.gravity * (0.5f * t * t); bA.y = Mathf.Max(bA.y, floor);
                     var pvA = bA + Vector3.up * (up + riseNow) + yawC * Vector3.right * right * sideNow;
-                    wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * c.fallPlan * t);
-                    pvA.x = pivot.x; pvA.z = pivot.z; wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * c.fallPlan * t); // and straight down (he may lose his way forward in the air)
+                    wantD = Mathf.Min(wantD, RoomAt(bA, pvA, rotC) + c.fallInMS * c.fallPlan * t);
+                    pvA.x = pivot.x; pvA.z = pivot.z; bA.x = body.x; bA.z = body.z; wantD = Mathf.Min(wantD, RoomAt(bA, pvA, rotC) + c.fallInMS * c.fallPlan * t); // and straight down (he may lose his way forward in the air)
                 }
             }
             WantDist = wantD;
             if (room0 < back - 0.01f && ClipCast(pivot, r, rotC * Vector3.back, back, out var hb)) LastHit = hb.collider;
             // tight: rise (fast in, slow out like the boom)
-            float riseWant = room0 < c.minBoomM ? c.riseM * Mathf.Clamp01(1f - room0 / Mathf.Max(0.01f, c.minBoomM)) : 0f; if (roomW > 0f) riseWant *= 1f - roomW; // 8: in a room the pivot does not rise
+            float riseWant = room0 < c.minBoomM ? c.riseM * Mathf.Clamp01(1f - room0 / Mathf.Max(0.01f, c.minBoomM)) : 0f; if (roomW > 0f) riseWant *= 1f - roomW; /* 8: in a room the pivot does not rise */ if (shut) riseWant = 0f; // 9: a rise frees nothing there
             riseNow = Mathf.Max(0f, Ease(riseNow, riseWant, dt, c.riseM, true));
-            if (roofNow && roomSideNow != sideWant) wantD = Mathf.Min(wantD, Mathf.Lerp(c.roomSwapArmM, back, roomSideNow * roomSideNow)); // 8 (round 3): on the way from one shoulder to the other the arm comes in close behind his head (a strut may stand between the two shoulders); eased like any way in, so the picture does not jump
             if (distNow < 0f) distNow = room0;
             float distWas = distNow; distNow = Ease(distNow, wantD, dt, back);
             // in a fall the way in gathers speed (fallAccel): whole at once, the first frame of a fall moved the picture 9 cm more than the one before
@@ -282,12 +281,13 @@ namespace GE.Survival.Core
             if (fallIn) distNow = Mathf.MoveTowards(distWas, wantD, fallRate * dt);
             // never inside a solid: in at once if the eased spot would be
             var want = pivot + rotC * Vector3.back * distNow;
-            if (distNow > room0 + 0.02f && InsideSolid(want, r)) { distNow = room0; want = pivot + rotC * Vector3.back * distNow; }
+            if (distNow > room0 + 0.02f && !shut && InsideSolid(want, r)) { distNow = room0; want = pivot + rotC * Vector3.back * distNow; }
 
             // the body: never nearer its axis than bodyClearM (up and to the side, not through it)
             var a0 = body + Vector3.up * br; var a1 = body + Vector3.up * Mathf.Max(br, h - br);
             var q = ClosestOnSeg(want, a0, a1); var off = want - q; float clear = Mathf.Max(c.bodyClearM, br + 0.1f);
-            if (off.magnitude < clear)
+            if (off.magnitude < clear && TightOn) want.y += Mathf.Sqrt(Mathf.Max(0f, clear * clear - off.x * off.x - off.z * off.z)) - off.y; // 9: up only, never to the side
+            else if (off.magnitude < clear)
             {
                 var flat = new Vector3(off.x, 0f, off.z); if (flat.sqrMagnitude < 1e-4f) flat = yawC * Vector3.right;
                 want = q + (off.sqrMagnitude > 1e-6f ? off.normalized : flat.normalized) * clear;
@@ -317,16 +317,17 @@ namespace GE.Survival.Core
             if (slotNow > 0f) want = SlotPose(want, body, yawC, right, back, r, ref rotC);
             if (Meter) MeterMs += meterSw.Elapsed.TotalMilliseconds; if (traceTo != null) TraceOne(want, rotC); return want;
 
+            float RoomAt(Vector3 bodyA, Vector3 pivotA, Quaternion rotA) => TightOn ? ArmRoom(bodyA + (head - body), pivotA, rotA, back, r, 0.3f, out _) : BoomRoom(pivotA, rotA, back, r);
             float Room(float o) { var rr = Quaternion.Euler(Pitch, Yaw + o, 0f); var yr = Quaternion.Euler(0f, Yaw + o, 0f); var pv = body + Vector3.up * (up + riseNow) + yr * Vector3.right * right; return BoomRoom(pv, rr, back, r); }
         }
 
         // ---- 8: a room ----
-        public float RoomNow => roomNow; float roomNow, roomRightNow = 1f, roomSideNow = 1f, sideWant = 1f, swapHoldT; bool keepNow; /// <summary>Round 3: while this says yes (the free climber, on a climb) the keep-in part of the room rule stands off: the wider roof feeler took the wall he climbs for a roof and cut the arm (out of the picture 6.4 s under the overhang)</summary>
-        [System.NonSerialized] public System.Func<bool> RoomHold; bool roofNow, slotIsRoom; float roofOverM = 99f, upLowNow, headLiftNow, turnT = -9f, hNow = 1.8f;
-        /// <summary>Probes only (CAM-TIGHT-1): the roof the rule found, m over his feet (99 = none); how far the roof presses the pivot down, m; whether the shoulder weighed last frame had a blocked muzzle line</summary>
-        public float RoofOverM => roofOverM; public float UpLowNow => upLowNow; public bool MuzzleBlockedNow { get; private set; }
-        /// <summary>8 (round 3): the shoulder the camera is over, 1 right to -1 left.</summary>
-        public float RoomSideNow => roomSideNow;
+        public float RoomNow => roomNow; float roomNow; bool keepNow; /// <summary>Round 3: while this says yes (the free climber, on a climb) the keep-in part of the room rule stands off: the wider roof feeler took the wall he climbs for a roof and cut the arm (out of the picture 6.4 s under the overhang)</summary>
+        [System.NonSerialized] public System.Func<bool> RoomHold; bool roofNow, slotIsRoom; float roofOverM = 99f, upLowNow, headLiftNow, hNow = 1.8f;
+        /// <summary>Probes only (CAM-TIGHT-1): the roof the rule found, m over his feet (99 = none); how far the roof presses the pivot down, m</summary>
+        public float RoofOverM => roofOverM; public float UpLowNow => upLowNow;
+        /// <summary>Probes only: the shoulder the camera is over, 1 = right. CAM-TIGHT-2: always his right one.</summary>
+        public float RoomSideNow => 1f;
         /// <summary>8: true while the rule finds a roof over him.</summary>
         public bool RoofNow => roofNow;
         /// <summary>Probes only (round 9): the arm the roof rule gave this frame (-1 = the rule did not act), and the free arm before it</summary>
@@ -353,7 +354,7 @@ namespace GE.Survival.Core
         // CAM-TIGHT-1 switch off: the room rule as it was before CAM-TIGHT-1 (word for word)
         float RoomW0(Vector3 body, float h, float up, float right, float back, float r, float dt)
         {
-            var c = Clip; float want = 0f; roofNow = false; keepNow = false; roomRightNow = 1f; roomSideNow = 1f; sideWant = 1f; roofOverM = 99f; // the switch off
+            var c = Clip; float want = 0f; roofNow = false; keepNow = false; roofOverM = 99f; // the switch off
             if (haveBody && (body - lastBody).sqrMagnitude > 4f) roomNow = 0f; // moved away (a respawn)
             if (c.roomOn && ClipCast(body + Vector3.up * (h * 0.9f), 0.05f, Vector3.up, Mathf.Max(0.1f, c.roomRoofM - h * 0.9f), out _))
             {
@@ -367,40 +368,17 @@ namespace GE.Survival.Core
         float RoomW(Vector3 body, float h, float up, float right, float back, float r, float dt)
         {
             if (!TightOn) return RoomW0(body, h, up, right, back, r, dt);
-            var c = Clip; float want = 0f, rightWant = 1f; roofNow = false; sideWant = Mathf.Sign(sideWant); keepNow = c.roomKeepIn && (RoomHold == null || !RoomHold());
-            if (haveBody && (body - lastBody).sqrMagnitude > 4f) { roomNow = 0f; roomRightNow = 1f; roomSideNow = 1f; sideWant = 1f; } // moved away (a respawn)
-            roofOverM = 99f; hNow = h; if (Mathf.Abs(yawVel) > c.roomSwapTurnDegS) turnT = Time.time;
+            var c = Clip; float want = 0f; roofNow = false; keepNow = c.roomKeepIn && (RoomHold == null || !RoomHold());
+            if (haveBody && (body - lastBody).sqrMagnitude > 4f) roomNow = 0f; // moved away (a respawn)
+            roofOverM = 99f; hNow = h;
             if (c.roomOn && ClipCast(body + Vector3.up * (h * 0.9f), keepNow ? c.roomRoofR : 0.05f, Vector3.up, Mathf.Max(0.1f, c.roomRoofM - h * 0.9f), out var hRoof))
             {
                 roofOverM = h * 0.9f + hRoof.distance + (keepNow ? c.roomRoofR : 0.05f); RoofHitSay = $"{hRoof.collider.name} at {hRoof.point - body} normal {hRoof.normal}";
                 var yawQ = Quaternion.Euler(0f, Yaw + orbitNow, 0f); var head = body + Vector3.up * Mathf.Min(up, h * 0.9f); var toP = body + Vector3.up * up + yawQ * Vector3.right * right - head; float len = toP.magnitude;
                 var pivot = len > 0.01f && ClipCast(head, r, toP / len, len, out var hp) ? head + toP * Mathf.Clamp01((hp.distance - (c.roomAnyRoof ? c.roomSideGapM : 0.03f)) / len) : head + toP;
                 roofNow = true;
-                if (c.roomAnyRoof && keepNow)
-                {
-                    // round 3: the arm the rule has over each shoulder, kept in the room and the picture not cut. The step out to the side only where it costs no arm.
-                    float upR = Mathf.Min(up, c.roomUpM) - upLowNow, down = Mathf.Max(0f, Mathf.Min(Pitch + c.roomDownDeg, Mathf.Max(Pitch, 60f)) - Pitch); var rotR = Quaternion.Euler(Pitch + down, Yaw + orbitNow, 0f);
-                    var headR = body + Vector3.up * Mathf.Min(upR, h * 0.9f);
-                    float ArmAt(float rightM, out int cut, out Vector3 camAt) { var tp = body + Vector3.up * upR + yawQ * Vector3.right * rightM - headR; float l = tp.magnitude; var pv = l > 0.01f && ClipCast(headR, r, tp / l, l, out var hq) ? headR + tp * Mathf.Clamp01((hq.distance - (c.roomAnyRoof ? c.roomSideGapM : 0.03f)) / l) : headR + tp; float arm = UnderRoof(pv, rotR, BoomRoom(pv, rotR, back, r), out cut); camAt = pv + rotR * Vector3.back * arm; return arm; }
-                    // CAM-TIGHT-1: a wall right beside the camera on its own side (it fills the picture's edge), and the round's way from the muzzle to the point under the crosshair
-                    float SideCost(float sg) { if (c.roomSideCostM <= 0f) return 0f; float reach = Mathf.Abs(right) + 1f; return ClipCast(headR, 0.05f, yawQ * Vector3.right * sg, reach, out var hs) ? c.roomSideCostM * (1f - Mathf.Clamp01((hs.distance - Mathf.Abs(right)) / 1f)) : 0f; }
-                    bool MuzzleCut(Vector3 camAt) { if (c.roomMuzzleCostM <= 0f) return false; var fw = rotR * Vector3.forward; var pt = ClipCast(camAt, 0.02f, fw, 60f, out var ha) ? ha.point : camAt + fw * 60f; var chest = body + Vector3.up * c.roomMuzzleAt.y; var mz = body + yawQ * new Vector3(c.roomMuzzleAt.x, c.roomMuzzleAt.y, c.roomMuzzleAt.z); var cm = mz - chest; if (ClipCast(chest, 0.02f, cm.normalized, cm.magnitude, out _)) return false; /* the gun itself is in a wall: not the camera's to mend */ var to = pt - mz; float l = to.magnitude; if (l < 0.3f || Vector3.Dot(to, fw) <= 0f) return false; return ClipCast(mz, 0.02f, to / l, l - 0.15f, out _); }
-                    // the shoulder: the side he has now, and the other one; the other only when it is plainly better (a strut beside him on this side cuts the picture at any arm)
-                    float outM = Mathf.Max(right, c.roomRightM); float armIn = 0f, armOut = 0f, scoreNow = 0f;
-                    for (int pass = 0; pass < 2; pass++)
-                    {
-                        float sg = pass == 0 ? sideWant : -sideWant; float aI = ArmAt(sg * right, out int cI, out var camI), aO = ArmAt(sg * outM, out int cO, out _);
-                        bool mzCut = MuzzleCut(camI); float score = Mathf.Max(aI - c.roomCutCostM * cI, aO - c.roomCutCostM * cO) - SideCost(sg) - (mzCut ? c.roomMuzzleCostM : 0f);
-                        if (pass == 0) { armIn = aI; armOut = aO; scoreNow = score; MuzzleBlockedNow = mzCut; }
-                        else if (score > scoreNow + c.roomSwapGainM && Time.time >= swapHoldT && !(c.roomSwapNotCarried && FallLeadOff != null && FallLeadOff()) && (Time.time - turnT >= c.roomSwapQuietS || scoreNow < c.roomSwapMustM)) /* CAM-TIGHT-1: not while he turns the view (it went back and forth), unless the shoulder he has is no good at all */ { sideWant = sg; armIn = aI; armOut = aO; swapHoldT = Time.time + c.roomSwapHoldS; }
-                    }
-                    rightWant = armOut >= armIn - 0.05f ? 1f : 0f; if (rightWant > 0f && c.roomSideClearM > 0f && ClipCast(headR, 0.05f, yawQ * Vector3.right * sideWant, outM + c.roomSideClearM, out _)) rightWant = 0f; // CAM-TIGHT-1: no step out toward a near wall
-                    want = 1f; // in full under any roof (the Lead 12-25), as round 2
-                }
-                else if (c.roomAnyRoof) want = 1f; /* the Lead 12-25: one rule for any roof over his head, also with room behind him */ else want = Mathf.Clamp01((back - BoomRoom(pivot, Quaternion.Euler(Pitch, Yaw + orbitNow, 0f), back, r)) / Mathf.Max(0.05f, back - c.roomFullM));
+                if (c.roomAnyRoof) want = 1f; /* the Lead 12-25: one rule for any roof over his head, also with room behind him */ else want = Mathf.Clamp01((back - BoomRoom(pivot, Quaternion.Euler(Pitch, Yaw + orbitNow, 0f), back, r)) / Mathf.Max(0.05f, back - c.roomFullM));
             }
-            if ((!roofNow || !(c.roomAnyRoof && keepNow)) && sideWant < 0f && Time.time >= swapHoldT) { sideWant = 1f; swapHoldT = Time.time + c.roomSwapHoldS; } /* round 5 (the Lead 12-26): the roof lost, or the keep-in off: back to his own shoulder, but never sooner than the hold after the last change (it went back at once: a change 1.2 s after the last on the walk through the mouth) */ roomSideNow = Mathf.MoveTowards(roomSideNow, sideWant, dt / Mathf.Max(0.02f, c.roomSwapS) * 2f);
-            roomRightNow = Mathf.MoveTowards(roomRightNow, rightWant, dt / Mathf.Max(0.02f, c.roomS));
             roomNow = Mathf.MoveTowards(roomNow, want, dt / Mathf.Max(0.02f, c.roomS)); return Mathf.SmoothStep(0f, 1f, roomNow);
         }
 
@@ -433,14 +411,18 @@ namespace GE.Survival.Core
             var c = Clip; float w = Mathf.SmoothStep(0f, 1f, slotNow);
             // up over his head as far as there is room, then back as far as the wall lets it, the side shift in the same share as the boom
             bool close = roofNow && c.roomAnyRoof && c.roomSlotArmM > 0f && c.roomSlotDownMaxDeg >= 0f; /* CAM-TIGHT-1: in a room the pose is a close one over his shoulder at nearly his own view, not a look down on his head */ float from = 1.2f, up = close ? Mathf.Min(c.slotUpM, hNow + c.roomSlotOverHeadM) : c.slotUpM; if (ClipCast(body + Vector3.up * from, r, Vector3.up, up - from, out var hu)) up = from + Mathf.Max(0f, hu.distance - 0.03f);
-            var at = body + Vector3.up * up; float b = ClipCast(at, r, yawC * Vector3.back, c.slotBackM, out var hb) ? Mathf.Max(0f, hb.distance - 0.03f) : c.slotBackM;
-            float side = close ? Mathf.Sign(right) * Mathf.Min(Mathf.Abs(right), Mathf.Max(c.roomSlotSideMinM, c.roomSlotSideK * b)) : right * Mathf.Clamp01(b / Mathf.Max(0.01f, back)); at += yawC * Vector3.back * b;
-            if (ClipCast(at, r, yawC * Vector3.right * Mathf.Sign(side), Mathf.Abs(side), out var hs)) side = Mathf.Sign(side) * Mathf.Max(0f, hs.distance - 0.03f); at += yawC * Vector3.right * side;
+            var top = body + Vector3.up * up; if (TightOn) { var pvS = top + yawC * Vector3.right * right; float bS = ArmRoom(top, pvS, yawC, c.slotBackM, r, 0.1f, out _); return Aim(pvS + yawC * Vector3.back * bS, bS, ref rotC); } // 9: over his head at the same side
+            var at = top; float b = ClipCast(at, r, yawC * Vector3.back, c.slotBackM, out var hb) ? Mathf.Max(0f, hb.distance - 0.03f) : c.slotBackM;
+            float side = right * Mathf.Clamp01(b / Mathf.Max(0.01f, back)); at += yawC * Vector3.back * b;
+            if (ClipCast(at, r, yawC * Vector3.right * Mathf.Sign(side), Mathf.Abs(side), out var hs)) side = Mathf.Sign(side) * Mathf.Max(0f, hs.distance - 0.03f); at += yawC * Vector3.right * side; return Aim(at, b, ref rotC);
+            Vector3 Aim(Vector3 at, float b, ref Quaternion rotC)
+            {
             // the view goes down with it: at the start pitch his hips are just inside the picture; the mouse goes on from there
             float need = Mathf.Atan2(up - c.slotSeeM, Mathf.Max(0.05f, b)) * Mathf.Rad2Deg - Cam.fieldOfView * 0.5f + c.slotEdgeDeg;
             float down = Mathf.Max(0f, need - Settings.startPitchDeg); if (close) down = Mathf.Min(down, c.roomSlotDownMaxDeg); float pitch = Mathf.Max(Pitch, Mathf.Min(Pitch + down, 85f));
             rotC = Quaternion.Slerp(rotC, yawC * Quaternion.Euler(pitch, 0f, 0f), w);
             return Vector3.Lerp(open, at, w);
+            }
         }
 
         // fast in (down), slow out (up); `span` scales the speed cap
@@ -521,7 +503,7 @@ namespace GE.Survival.Core
         }
         // every faded renderer back to its own materials and the fade materials dropped (they are made again on the next fade)
         /// <summary>The clip's eased state forgotten (boom length, side, rise): after a teleport the next frame starts from the room there is, not from where the last place left it.</summary>
-        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; slotNow = 0f; roomNow = 0f; roomRightNow = 1f; roomSideNow = 1f; sideWant = 1f; fallRate = 0f; haveBody = false; upLowNow = 0f; headLiftNow = 0f; turnT = -9f; }
+        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; slotNow = 0f; roomNow = 0f; fallRate = 0f; haveBody = false; upLowNow = 0f; headLiftNow = 0f; }
         public void ResetFades()
         {
             foreach (var kv in fades) if (kv.Key && kv.Value.On && SameAs(kv.Key.sharedMaterials, kv.Value.Dith)) kv.Key.sharedMaterials = kv.Value.Orig;
