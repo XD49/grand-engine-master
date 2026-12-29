@@ -16,6 +16,7 @@ namespace GE.Survival.Rig
             H<HeadLampSettings>("lamp.flicker_share", s => s.flickerShare, (s, v) => s.flickerShare = v);
             H<HeadLampSettings>("lamp.flicker_hz", s => s.flickerHz, (s, v) => s.flickerHz = v);
             H<HeadLampSettings>("lamp.flicker_low", s => s.flickerLow, (s, v) => s.flickerLow = v);
+            H<HeadLampSettings>("lamp.debug_cells", s => s.debugCells, (s, v) => s.debugCells = v);
             H<HeadLampSettings>("lamp.pool_m", s => s.poolM, (s, v) => s.poolM = v);
             H<HeadLampSettings>("lamp.pool_deg", s => s.poolDeg, (s, v) => s.poolDeg = v);
             H<HeadLampSettings>("lamp.pool_light", s => s.poolLight, (s, v) => s.poolLight = v);

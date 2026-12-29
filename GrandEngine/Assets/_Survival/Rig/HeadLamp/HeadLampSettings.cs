@@ -7,6 +7,8 @@ namespace GE.Survival.Rig
         public static readonly HeadLampSettings Live = new HeadLampSettings();
         // the battery: minutes of light from full (three of the game's 10 min nights); the last share of it flickers
         public float batteryMin = 30f, flickerShare = 0.1f, flickerHz = 7f, flickerLow = 0.15f;
+        // power cells he is given with the switch on, until the item exists
+        public float debugCells = 1f;
         // the wide soft pool he walks by
         public float poolM = 15f, poolDeg = 120f, poolLight = 16f, poolDownDeg = 28f, poolAheadM = 0.3f;
         // the bright centre; nearLight: the most light the nearest thing in it gets (light / distance squared), so near snow never burns white
