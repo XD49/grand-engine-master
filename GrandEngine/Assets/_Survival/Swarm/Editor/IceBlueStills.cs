@@ -24,7 +24,7 @@ namespace GE.Survival.Swarm.EditorTools
         static readonly bool on = Arg("-iceStills"); static bool Dry => SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null;
         static readonly List<string> lines = new List<string>(); static readonly Stack<IEnumerator> stack = new Stack<IEnumerator>(); static int fails, taken; static string dir; static bool hooked, done;
         static OneRig one; static TerrainOne T; static SwarmRig rig; static SwarmLife life; static WoodFireRig wood; static ColdBody body; static readonly HashSet<int> mine = new HashSet<int>();
-        static float yaw, pitch = 12f; static bool hold; static int track = -1;
+        static float yaw, pitch = 12f; static bool hold; static int track = -1; static float side = 16f; static string blocker = ""; static Transform own;
         static IceBlueStills() { if (on) EditorApplication.update += Hook; }
         struct First { } struct Last { }
 
@@ -46,7 +46,7 @@ namespace GE.Survival.Swarm.EditorTools
         static void Before()
         {
             if (done || !hold || !T || !T.Camera) return;
-            if (track >= 0 && rig.IsAlive(track)) { var d = rig.Pos[track] - T.Player.transform.position; yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - 16f; } // it stands right of him in the frame, not behind his back
+            if (track >= 0 && rig.IsAlive(track)) { var d = rig.Pos[track] - T.Player.transform.position; yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - side; } // it stands right of him in the frame, not behind his back (at arm's length the camera must look well past it)
             T.Camera.Yaw = yaw; T.Camera.Pitch = pitch;
         }
         static void After()
@@ -85,11 +85,11 @@ namespace GE.Survival.Swarm.EditorTools
         static void Freeze() => Time.timeScale = 0f; static void Go() => Time.timeScale = 1f;
         // what stands in the frame: each machine's place on the picture, and whether something solid is before it
         static bool Seen(Vector3 p, out Vector3 v) { var c = T.Camera.Cam; float asp = c.aspect; c.aspect = W / (float)H; v = c.WorldToViewportPoint(p); c.aspect = asp; var o = c.transform.position; return v.z > 0f && v.x > 0.03f && v.x < 0.97f && v.y > 0.03f && v.y < 0.97f && !Blocked(o, p); }
-        static bool Blocked(Vector3 a, Vector3 b) { var d = b - a; foreach (var h in Physics.RaycastAll(a, d.normalized, d.magnitude - 0.35f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(T.Player.transform) && !h.collider.GetComponentInParent<SwarmRig>()) return true; for (int i = 1; i < 12; i++) { var p = Vector3.Lerp(a, b, i / 12f); if (T.Ground.SurfaceHeight(p.x, p.z) > p.y) return true; } return false; }
+        static bool Blocked(Vector3 a, Vector3 b) { var d = b - a; blocker = ""; foreach (var h in Physics.RaycastAll(a, d.normalized, d.magnitude - 0.35f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(T.Player.transform) && !h.collider.GetComponentInParent<SwarmRig>() && !(own && h.collider.transform.IsChildOf(own))) { blocker = $"{h.collider.name} {h.distance:0.0} m from the camera"; return true; } for (int i = 1; i < 12; i++) { var p = Vector3.Lerp(a, b, i / 12f); if (T.Ground.SurfaceHeight(p.x, p.z) > p.y) { blocker = $"the snow {d.magnitude * i / 12f:0.0} m from the camera"; return true; } } return false; }
         static int InFrame(string name)
         {
             int n = 0; var cam = T.Camera.Cam.transform.position; Say($"  {name}: his clock {one.Clock.Face}, night {one.Clock.Night}, weather {one.Snow.Weather.Kind}, fog {one.Snow.Weather.Fog}, camera {(cam - T.Player.transform.position).magnitude:0.0} m from him");
-            foreach (int k in mine) { if (!rig.IsAlive(k)) continue; bool s = Seen(rig.Pos[k] + Vector3.up * 0.5f, out var v); if (s) n++; Say($"    machine {k}: {Flat(rig.Pos[k] - T.Player.transform.position).magnitude:0.0} m from him, {(rig.Pos[k] - cam).magnitude:0.0} m from the camera, at {v.x * 100f:0} % across, {v.y * 100f:0} % up, {(s ? "seen" : "NOT SEEN")}, look {rig.Look[k]}, wind-up {rig.Wind[k]:0.00}"); }
+            foreach (int k in mine) { if (!rig.IsAlive(k)) continue; bool s = Seen(rig.Pos[k] + Vector3.up * 0.5f, out var v); if (s) n++; Say($"    machine {k}: {Flat(rig.Pos[k] - T.Player.transform.position).magnitude:0.0} m from him, {(rig.Pos[k] - cam).magnitude:0.0} m from the camera, at {v.x * 100f:0} % across, {v.y * 100f:0} % up, {(s ? "seen" : "NOT SEEN (" + (blocker == "" ? "outside the picture" : "behind " + blocker) + ")")}, look {rig.Look[k]}, wind-up {rig.Wind[k]:0.00}"); }
             return n;
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z); static Vector3 Dir(float deg) => Quaternion.Euler(0f, deg, 0f) * Vector3.forward;
@@ -124,7 +124,7 @@ namespace GE.Survival.Swarm.EditorTools
             }
             return false;
         }
-        static void Clear() { mine.Clear(); track = -1; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) rig.Remove(k); }
+        static void Clear() { mine.Clear(); track = -1; side = 16f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) rig.Remove(k); }
         static IEnumerator Stand(Vector3 at, float deg) { Clear(); hold = true; yaw = deg; pitch = 12f; one.Move.Place(at, deg); yield return Wait(1.5f); }
         static void Put(IEnumerable<Vector3> places) { foreach (var p in places) { var d = T.Player.transform.position - p; int k = rig.Spawn(p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); if (k >= 0) mine.Add(k); } }
         static IEnumerator Hunted(float s) { float u = Time.time + s; while (Time.time < u) { life.Call(T.Player.transform.position, 60f); Keep(); yield return null; } }
@@ -162,7 +162,7 @@ namespace GE.Survival.Swarm.EditorTools
             Vector3 biteAt = home; float biteDeg = 0f; List<Vector3> bitePut = null; bool place = Find(false, near, out biteAt, out biteDeg, out bitePut); Check(place, "2: an open place for the bite");
             if (place)
             {
-                yield return Stand(biteAt, biteDeg); Put(bitePut); track = mine.FirstOrDefault(); yield return Bite(false); bool got = Time.timeScale == 0f; Check(got, "2: a bite wound up");
+                yield return Stand(biteAt, biteDeg); Put(bitePut); track = mine.FirstOrDefault(); side = 50f; yield return Bite(false); bool got = Time.timeScale == 0f; Check(got, "2: a bite wound up");
                 if (got)
                 {
                     yield return Frames(3); int s = InFrame("2a_bite_wind_up"); Check(s == 1, "2a: the biter is seen"); yield return Shoot("2a_bite_wind_up", true); Go(); yield return Bite(true); got = Time.timeScale == 0f; Check(got, "2b: the bite landed");
@@ -171,13 +171,22 @@ namespace GE.Survival.Swarm.EditorTools
                 Go();
             }
 
-            // 3: a sleeper frozen, then waking
-            SwarmSleeper sl = null; foreach (var x in SwarmSleeper.All) if (x && !x.Taken && (!sl || Flat(x.transform.position - home).magnitude < Flat(sl.transform.position - home).magnitude)) sl = x;
-            Check(sl, "3: a sleeper stands in the world");
+            // 3: a sleeper frozen, then waking: the nearest one that can be seen well
+            SwarmSleeper sl = null; bool ok = false; Vector3 at = Vector3.zero; float deg = 0f; var sleepers = SwarmSleeper.All.Where(x => x && !x.Taken).OrderBy(x => Flat(x.transform.position - home).magnitude).ToList(); Check(sleepers.Count > 0, $"3: {sleepers.Count} sleepers stand in the world");
+            foreach (var x in sleepers)
+            {
+                if (ok) break; sl = x; own = x.transform; int off = 0, full = 0, hid = 0; string by = "";
+                foreach (float m in new[] { 5.5f, 6.5f, 4.5f, 7.5f, 3.5f }) foreach (float a in new[] { 20f, -20f, 35f, -35f, 0f, 50f, -50f })
+                {
+                    if (ok) break; var q = On(sl.Front + Quaternion.Euler(0f, a, 0f) * sl.transform.forward * m); var d = Flat(sl.Front - q); deg = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - 14f;
+                    if (!T.Ground.Contains(q.x, q.z)) { off++; continue; } if (Physics.CheckCapsule(q + Vector3.up * 0.8f, q + Vector3.up * 1.6f, 0.35f, ~0, QueryTriggerInteraction.Ignore)) { full++; continue; }
+                    if (Blocked(q + Vector3.up * 2.1f - Dir(deg) * 1.8f + Dir(deg + 90f) * 0.4f, sl.Front + Vector3.up * 1.2f + sl.transform.forward * 0.5f)) { hid++; by = blocker; continue; } ok = true; at = q;
+                }
+                Say($"  the sleeper {x.name} at ({x.transform.position.x:0}, {x.transform.position.z:0}): {(ok ? $"seen from {Flat(at - x.Front).magnitude:0.0} m" : $"no place (off the land {off}, no room {full}, hidden {hid}, last behind {by})")}");
+            }
+            own = sl ? sl.transform : null;
             if (sl)
             {
-                bool ok = false; Vector3 at = Vector3.zero; float deg = 0f;
-                foreach (float m in new[] { 6.5f, 5.5f, 7.5f, 4.5f }) foreach (float a in new[] { 20f, -20f, 35f, -35f, 0f }) { if (ok) break; var q = On(sl.Front + Quaternion.Euler(0f, a, 0f) * sl.transform.forward * m); var d = Flat(sl.CorePos - q); deg = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - 10f; if (T.Ground.Contains(q.x, q.z) && !Physics.CheckCapsule(q + Vector3.up * 0.7f, q + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore) && !Blocked(q + Vector3.up * 1.9f - Dir(deg) * 1.8f, sl.Front + Vector3.up * 1.2f + sl.transform.forward * 0.5f)) { ok = true; at = q; } }
                 Check(ok, "3: a place before the sleeper with a clear view");
                 if (ok)
                 {
@@ -205,7 +214,7 @@ namespace GE.Survival.Swarm.EditorTools
                 yield return Hour(22f, 40f);
                 foreach (bool blue in new[] { false, true })
                 {
-                    yield return Stand(biteAt, biteDeg); SwarmGlow.IceBlue = blue; Put(bitePut); track = mine.FirstOrDefault(); int b0 = life.Bites, f = 0; float bitT = -9f; Time.captureDeltaTime = 1f / 30f; string sub = blue ? "clip_ON" : "clip_OFF"; Directory.CreateDirectory(Path.Combine(dir, sub));
+                    yield return Stand(biteAt, biteDeg); SwarmGlow.IceBlue = blue; Put(bitePut); track = mine.FirstOrDefault(); side = 50f; int b0 = life.Bites, f = 0; float bitT = -9f, w0 = Time.time; while (life.BiteWind(track) <= 0f && Time.time - w0 < 25f) { Keep(); life.Call(T.Player.transform.position, 60f); yield return null; } /* the film starts as it winds up */ Time.captureDeltaTime = 1f / 30f; string sub = blue ? "clip_ON" : "clip_OFF"; Directory.CreateDirectory(Path.Combine(dir, sub));
                     while (f < 75) { Keep(); life.Call(T.Player.transform.position, 60f); if (life.Bites > b0) { b0 = life.Bites; bitT = Time.time; } Render($"{sub}/f{f:000}.jpg", true, Mathf.Clamp01(1f - (Time.time - bitT) / 0.25f) * 0.45f); f++; yield return null; }
                     Time.captureDeltaTime = 0f; Check(bitT > 0f, $"{sub}: {f} frames, a bite lands in them"); SwarmGlow.IceBlue = false;
                 }
