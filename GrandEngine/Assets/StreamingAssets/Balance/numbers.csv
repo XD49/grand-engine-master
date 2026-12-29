@@ -162,6 +162,12 @@ sleeper.thaw_s,120,seconds,5,1800
 sleeper.heat_none_c,10,°C,0,100
 sleeper.heat_full_c,40,°C,1,150
 sleeper.take_s,1.2,seconds,0,20
+enemy.glow_ring_share,0.35,share of the eye's radius that is the blue ring; the middle stays white; works only with the switch enemy.ice_blue_glow on (office start value),0.05,0.9
+enemy.glow_size,3,how far the blue glow reaches from the middle of the eye in eye radiuses; only with enemy.ice_blue_glow on (office start value),1.1,10
+enemy.glow_strength,3,how strong the blue glow round the eye is; 0 = only the ring; only with enemy.ice_blue_glow on (office start value),0,5
+enemy.glow_ring_bright,0.45,how bright the ring and glow are; about 1 and more starts to turn white on the screen; only with enemy.ice_blue_glow on (office start value),0.05,2
+sleeper.carried_glow_m,0.3,how wide the warm glow of the core on his back is in metres; works only with the switch enemy.ice_blue_glow on (office start value),0.1,0.45
+sleeper.carried_glow_strength,1,how strong the warm glow of the core on his back is; only with enemy.ice_blue_glow on (office start value),0,3
 sleeper.carried_core_warm,1,1 = the core on his back keeps its warm colour; 0 = it turns ice blue like the machines; works only with the switch enemy.ice_blue_glow on (home stand-in until the director answers),0,1
 sleeper.most_alive,40,machines,1,200
 sleeper.charger_from,0.75,share,0,1

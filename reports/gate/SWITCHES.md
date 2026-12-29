@@ -116,7 +116,7 @@
 ### Machines: ice blue glow
 
 - **Its name in the file:** `enemy.ice_blue_glow`
-- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core and its pulse ring. The core on your back stays warm; the row `sleeper.carried_core_warm` set to 0 turns it blue too. Fires stay as they are.
+- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core and its pulse ring. The bright middle stays white; a blue ring and a blue glow lie round it (rows `enemy.glow_ring_share`, `enemy.glow_size`, `enemy.glow_strength`, `enemy.glow_ring_bright`). The core on your back stays warm and becomes a small glow on the back itself (rows `sleeper.carried_glow_m`, `sleeper.carried_glow_strength`) in place of today's big ball and lamp; the row `sleeper.carried_core_warm` set to 0 turns it blue too. Fires stay as they are.
 - **Default: OFF.** Off is the orange glow of today. Works in every playground (read as Play starts).
 - **To turn it on:** write `enemy.ice_blue_glow,1`
 - **To turn it off again:** delete the row, or write `enemy.ice_blue_glow,0`

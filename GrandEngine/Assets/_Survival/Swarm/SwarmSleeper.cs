@@ -32,6 +32,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Waves come from this far out round the site, m; never nearer the player than this, m")] public Vector2 spawnM = new Vector2(40f, 55f); public float notNearPlayerM = 25f;
         [Tooltip("Take: within this, m, aimed within this flat angle, deg; hold F this long, s")] public float takeM = 2.8f, takeDeg = 22f, takeHoldS = 1.2f;
         [Tooltip("ICE-BLUE (home 29 Dec): with the ice blue glow on, the core on his back keeps its warm colour: it is his, not a machine's. 1 = warm, 0 = blue like the machines")] public float carriedCoreWarm = 1f;
+        [Tooltip("With the ice blue glow on: the whole warm glow on his back is this wide, m; and this strong (1 = the start value)")] public float carriedGlowM = 0.3f, carriedGlowStrength = 1f;
         [Tooltip("CORE-F-1b: the crosshair is on the core when the aim line passes this near its middle, m (the ball is 0.28); it is on another thing when it passes this near that thing's edge, m")] public float crossCoreM = 0.3f, crossPadM = 0.12f;
         [Tooltip("SWARM-2: the fire counts as lit while a flame burns within this of the fire spot, m (embers alone = out)")] public float litM = 2.5f;
         [Tooltip("CORE-DROP: the swarm and the breakers on a dropped core guard it: they go for him only inside this of it, m (or when shot)")] public float dropGuardM = 8f;
@@ -285,7 +286,8 @@ namespace GE.Survival.Swarm
             float asleep = Taken || Dropped || FireLit ? 1f : 0f; // the fire out: the core's glow goes out with it (the thaw kept)
             float glow = Escaped ? 0f : (Taken ? 0.5f : Dropped ? 1f : Thaw * asleep) * 0.6f + flash * 2.4f;
             coreMat.SetColor("_EmissionColor", SwarmGlow.Hdr(coreGlow) * (glow * 6f)); coreLight.color = SwarmGlow.Lamp(coreGlow); if (ringBlue != SwarmGlow.IceBlue) { ringBlue = SwarmGlow.IceBlue; ringMat.SetColor("_BaseColor", SwarmGlow.Lamp(ringC)); } coreLight.intensity = Escaped ? 0f : (Taken ? 0f : (Dropped ? 1f : Thaw * asleep) * 2f + flash * 14f);
-            if (carried) { var cm = carried.GetComponent<Renderer>().sharedMaterial; cm.SetColor("_EmissionColor", CarriedHdr * (Escaped ? 0f : 1.5f + flash * 10f)); var cl = carried.GetComponentInChildren<Light>(); if (cl) { cl.color = CarriedLamp; cl.intensity = Escaped ? 0f : 0.4f + flash * 8f; } }
+            if (SwarmGlow.IceBlue && core.gameObject.activeInHierarchy) SwarmGlow.Ring(core.localToWorldMatrix, glow / 0.6f, !Dropped);
+            if (carried) carried.GetComponent<SwarmCarried>().Show(CarriedHdr, CarriedLamp, flash, Escaped);
             Rings(now);
         }
         Color CarriedHdr => settings.carriedCoreWarm > 0.5f ? coreGlow : SwarmGlow.Hdr(coreGlow); Color CarriedLamp => settings.carriedCoreWarm > 0.5f ? coreGlow : SwarmGlow.Lamp(coreGlow);
@@ -382,7 +384,7 @@ namespace GE.Survival.Swarm
             carried = GameObject.CreatePrimitive(PrimitiveType.Sphere).transform; carried.name = "carried core"; Destroy(carried.GetComponent<Collider>());
             carried.SetParent(pl, false); carried.localPosition = new Vector3(0f, 1.25f, -0.32f); carried.localScale = Vector3.one * 0.32f;
             carried.GetComponent<Renderer>().sharedMaterial = Lit(new Color(0.35f, 0.2f, 0.12f), CarriedHdr * 1.5f, 0.6f);
-            var l = new GameObject("carried core light").AddComponent<Light>(); l.transform.SetParent(carried, false); l.type = LightType.Point; l.color = CarriedLamp; l.range = 6f; l.intensity = 0.4f; l.shadows = LightShadows.None;
+            var l = new GameObject("carried core light").AddComponent<Light>(); l.transform.SetParent(carried, false); l.type = LightType.Point; l.color = CarriedLamp; l.range = 6f; l.intensity = 0.4f; l.shadows = LightShadows.None; carried.gameObject.AddComponent<SwarmCarried>().Of = this;
             Claim(); rig.FollowPlayer = !WatcherRaid; // the swarm's flow now leads to him (this sleeper leads now)
             Debug.Log($"SLEEPER core taken{(ThawT > 0f ? $" {Time.time - ThawT:0.0} s after the thaw" : "")}{(inPack ? " into the pack" : " (no inventory row yet: carried flag only)")}");
         }
