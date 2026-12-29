@@ -45,10 +45,11 @@ namespace GE.Survival.Fire.Tests
         [Test]
         public void EachFireTakesTheWindAtItsOwnPlace()
         {
-            var one = TwoFires(); Burn(one, 300f, 10f);
+            var one = TwoFires(); Burn(one, 300f, 10f); var calm = TwoFires(); Burn(calm, 300f, 0f);
             var hooked = TwoFires(); hooked.WindHook = q => (Vector2.right, q.x < 15f ? 0f : 10f); Burn(hooked, 300f, 10f);
             Assert.That(KgNear(hooked, 30f), Is.EqualTo(KgNear(one, 30f)).Within(1e-4f), "the windy fire: as with the one wind of 10");
-            Assert.That(KgNear(hooked, 0f), Is.GreaterThan(KgNear(one, 0f)), "the calm fire eats slower than in the shared gale");
+            Assert.That(KgNear(hooked, 0f), Is.EqualTo(KgNear(calm, 0f)).Within(1e-4f), "the calm fire: as with the one wind of 0");
+            Assert.That(Mathf.Abs(KgNear(hooked, 0f) - KgNear(one, 0f)), Is.GreaterThan(0.01f), "and not as in the shared gale (the gale cools a fire as much as it feeds it, so no side is asked)");
             foreach (var g in hooked.Groups) if (g.At.x < 15f) Assert.That(g.WindMs, Is.EqualTo(0f), "its fire's wind is its own");
         }
     }
