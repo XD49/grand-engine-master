@@ -24,7 +24,9 @@ Office side session, 29 Dec 2026. Read on `survival/trunk-next` at d28d7e226, st
 
 ## 2. How an id is made
 
-**Grown id** = hash of (layer name, thing-table id, birth place rounded to 0.25 m), top bit 0. It comes from where the thing IS, not from the placing rule's inner numbers. Today's item key uses the rule's candidate number K (`Items/ItemsKeep.cs:26`, `Items/ItemPlacer.cs:256`), so any change to the rule's order re-numbers things and old picks hit the wrong item.
+**Grown id** = hash of (layer name, thing-table id, the 0.25 m cell of its birth place, its rank in that cell), top bit 0. The rank counts the EQUAL things (same layer, same kind) born in the same cell, in the order of their exact birth place: x, then z, then height. Added 29 Dec after the Office Lead's catch: without the rank, sticks in one pile or stones in one cluster share an id (today's key tells them apart by its member number, `Items/ItemsKeep.cs:26`). It comes from where the thing IS, not from the placing rule's inner numbers. Today's item key uses the rule's candidate number K (`Items/ItemsKeep.cs:26`, `Items/ItemPlacer.cs:256`), so any change to the rule's order re-numbers things and old picks hit the wrong item.
+
+**The id is the quick key, the birth place is the check.** Every grown row keeps its exact birth place. At a load, the rows of one kind are paired one to one with the grown things of that kind, each row with the nearest free thing, looking in its own cell and the 8 around it, within 5 cm. A row whose id no longer fits its pair gets the new id. This settles three things at once: a place on a rounding edge that lands in the next cell on another PC, two near-equal places that swap rank, and an update that adds an equal thing to the same spot. Equal things nearer than 5 cm to each other are free to swap: they are the same in every number, so which of them is "the taken one" cannot be seen. In co-op only the host works out grown ids and sends them; a client never computes one.
 
 **Made id** = top bit 1, then 15 bits maker, 48 bits counter. Maker 0 is the world, 1 and up are the players of this save. Each maker's counter is in the save and only goes up. No clock in the id.
 
@@ -32,6 +34,9 @@ Office side session, 29 Dec 2026. Read on `survival/trunk-next` at d28d7e226, st
 |---|---|
 | Same seed, same game | same grown ids, nothing stored until touched |
 | Game update moves where things grow | Every row also holds kind and place, so it stands on its own. A row whose grown thing is gone: a "taken" row is dropped; a "changed" row (stump, searched box) is made from the row at its old place, and nothing new grows within its own size. **Pinned layers** (sleepers, loot boxes, frozen dead: few and important) write their whole list into the save at the first save, so an update never moves them in an old save. |
+| Two equal things grow in one 0.25 m cell (a pile, a cluster) | the rank in the cell tells them apart; no use of the placing rule's inner order |
+| A birth place on a cell edge lands on the other side on another PC | the row is paired by its kept birth place (own cell and the 8 around, 5 cm) and takes the id that PC computes |
+| An update adds one more equal thing to a spot | the old save's rows pair with the things nearest their kept places, so what was taken stays taken and what was changed stays changed; the added thing has no row and lies there untouched, even if its rank pushed the others' ids along |
 | The player makes a thing | made id from that player's counter |
 | A pile splits | the part left keeps the id, the part taken gets a new made id |
 | Piles join | the one joined into keeps its id, the other row ends |
@@ -91,7 +96,7 @@ The double writing ends only when home rules a step done. Until then a save made
 
 - **What:** the id maker (grown and made), the store with its page index, split, join, move and "gone", the "things" save section, and picked items as the first user **in shadow**: the store is filled beside today's list and compared with it at every save, but the game still reads today's list.
 - **Size:** 14 to 18 hours of a coder, tests included.
-- **Proof:** (1) tests: a million made ids from four makers, no clash; grown ids equal on two runs of one seed, and equal when the placing rule's order is shuffled; split, join and move keep the rules of 2; save, load, save gives the same bytes. (2) Switch OFF: a save is byte-equal to one from d28d7e226. (3) Switch ON, seeds 1 to 8: pick things, let pages leave and come back, save and load: 0 differences between the store and today's list. (4) A `SOW1` file written by today's build loads with the switch on.
+- **Proof:** (1) tests: a million made ids from four makers, no clash; grown ids equal on two runs of one seed, and equal when the placing rule's order is shuffled; every grown id on seeds 1 to 8 is unique, with the count of things, the fullest cell and the closest equal pair (kind, place, distance) printed for each seed; with every birth place nudged by 1 mm the rows pair as before; with one equal thing added to a cell that has a taken one, the taken one stays taken and the added one is there; split, join and move keep the rules of 2; save, load, save gives the same bytes. (2) Switch OFF: a save is byte-equal to one from d28d7e226. (3) Switch ON, seeds 1 to 8: pick things, let pages leave and come back, save and load: 0 differences between the store and today's list. (4) A `SOW1` file written by today's build loads with the switch on.
 - **Switch:** `keptStore`, OFF. With it off no id is made and no byte is written.
 
 ## 7. Riskiest points, and what I am unsure of
