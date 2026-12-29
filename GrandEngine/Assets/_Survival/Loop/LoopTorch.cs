@@ -108,6 +108,31 @@ namespace GE.Survival.Loop
             }
         }
 
+        // How long the stick is drawn and which end is the hand's, kept in the parts themselves, so it comes back with a page or a save.
+        // It stands as a number under 0 in P of the parts that do not burn: the fire writes P (0 and up) in hot parts only, and the save keeps it
+        public static void Mark(WoodPiece p, bool handAtA, float drawn)
+        {
+            for (int i = 0; i < p.S.Length; i++)
+            {
+                if (p.S[i].S != SegState.Cold && p.S[i].S != SegState.Ash) continue;
+                p.S[i].P = -(handAtA ? drawn : drawn + 2f);
+            }
+        }
+
+        public static bool Marked(WoodPiece p, out bool handAtA, out float drawn)
+        {
+            handAtA = true;
+            drawn = 1f;
+            foreach (var s in p.S)
+            {
+                if (s.P >= 0f) continue;
+                handAtA = s.P > -2f;
+                drawn = Mathf.Clamp01(handAtA ? -s.P : -s.P - 2f);
+                return true;
+            }
+            return false;
+        }
+
         // what the flame of a whole part gives, burning alone, as today's held stick
         public static float FlameKw(WoodFire w, WoodPiece p, int i) => w.Set.kjPerKg * 2f * p.S[i].Kg0 / w.LifeS(p.FireCm) * w.Set.aloneBurn;
 
@@ -224,9 +249,9 @@ namespace GE.Survival.Loop
         // ---------------- the burning, in the fire's own step ----------------
         bool Step(WoodFire w, WoodPiece p, float dt, float windMs)
         {
-            bool known = Torches.TryGetValue(p, out var t);
-            if (!known && !p.Held) return false;
             if (p.Kind != "stick" || !Ready(w)) return false;
+            bool known = Known(p, out var t);
+            if (!known && !p.Held) return false;
             if (!p.Held || !rig.Hands.Contains(p))
             {
                 if (known && t.Alight) LetGo(p, t);
@@ -339,10 +364,23 @@ namespace GE.Survival.Loop
             return 0;
         }
 
+        // a torch of before: known still, or come back with a page or a save and read from its parts
+        bool Known(WoodPiece p, out Torch t)
+        {
+            if (Torches.TryGetValue(p, out t)) return true;
+            if (p.Kind != "stick" || !TorchRule.Marked(p, out bool handAtA, out float drawn)) return false;
+            t = new Torch();
+            t.HandAtA = handAtA;
+            t.Drawn = drawn;
+            t.KgAtDrop = Mathf.Max(p.Kg, drawn * FullKg(p));
+            Torches[p] = t;
+            return true;
+        }
+
         void Foot(WoodPiece p, int part, ref Vector3 at, ref float len)
         {
             len = p.Len / p.S.Length;
-            if (!Torches.TryGetValue(p, out var t)) return;
+            if (!Known(p, out var t)) return;
             int front = FrontNow(p, t);
             if (part != TorchRule.Part(p, t.HandAtA, front)) return;
             float tip = t.Drawn;
@@ -355,7 +393,7 @@ namespace GE.Survival.Loop
 
         void Look(WoodPiece p, int part, ref Vector3 at, ref Vector3 scale, ref Color col, ref Color glow)
         {
-            if (!Torches.TryGetValue(p, out var t)) return;
+            if (!Known(p, out var t)) return;
             int n = p.S.Length;
             int front = FrontNow(p, t);
             int j = TorchRule.Part(p, t.HandAtA, part);
@@ -414,6 +452,7 @@ namespace GE.Survival.Loop
                 {
                     // back under the usual rules: it never looks longer than the parts it has left
                     kv.Value.Drawn = Mathf.Min(kv.Value.Drawn, (FrontNow(kv.Key, kv.Value) + 1f) / kv.Key.S.Length);
+                    TorchRule.Mark(kv.Key, kv.Value.HandAtA, kv.Value.Drawn);
                     continue;
                 }
                 float left = TorchRule.Left(kv.Key);
@@ -424,7 +463,12 @@ namespace GE.Survival.Loop
             if (Time.time < nextTidy) return;
             nextTidy = Time.time + 5f;
             gone.Clear();
-            foreach (var p in Torches.Keys) if (p.AllAsh || !rig.W.Pieces.Contains(p)) gone.Add(p);
+            // one that left with its page comes back as the same piece: it is kept, unless there are very many
+            foreach (var kv in Torches)
+            {
+                bool away = !rig.W.Pieces.Contains(kv.Key);
+                if (kv.Key.AllAsh || away && (kv.Value.Alight || Torches.Count > 64)) gone.Add(kv.Key);
+            }
             foreach (var p in gone) Torches.Remove(p);
         }
 

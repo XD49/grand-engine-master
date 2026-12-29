@@ -46,6 +46,26 @@ namespace GE.Survival.Loop.Tests
         }
 
         [Test]
+        public void TheDrawnLengthComesBackFromThePartsAfterTheFiresOwnSteps()
+        {
+            foreach (bool atA in new[] { true, false })
+            {
+                var w = new WoodFire(new WoodFireSettings());
+                var p = Stick(w);
+                Assert.IsFalse(TorchRule.Marked(p, out _, out _));
+                w.Pieces.Add(p);
+                TorchRule.Write(p, atA, 0.45f, 1f);
+                TorchRule.Mark(p, atA, 0.45f);
+                for (int s = 0; s < 100; s++) w.Step(0.1f, Vector2.right, 0f);
+                // as a save and a load make it: a new piece with the parts' own numbers
+                var back = new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A, B = p.B, S = (WoodSeg[])p.S.Clone() };
+                Assert.IsTrue(TorchRule.Marked(back, out bool handAtA, out float drawn));
+                Assert.AreEqual(atA, handAtA);
+                Assert.AreEqual(0.45f, drawn, 1e-3f);
+            }
+        }
+
+        [Test]
         public void WindBlowsItOutByTheSmallFiresOwnNumber()
         {
             var w = new WoodFire(new WoodFireSettings());

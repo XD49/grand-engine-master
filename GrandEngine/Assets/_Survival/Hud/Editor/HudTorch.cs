@@ -197,6 +197,28 @@ namespace GE.Survival.Hud.EditorTools
             yield return LastFlame(p, 300);
             Log($"dropped on top of the snow ({LooseCm(p):0} cm of it loose): its last flame in 300 s was at {lastFlame:0} s: {Parts(p)}");
 
+            // half burnt (sped up), dropped, and back as after a load: a new piece with the same parts
+            yield return StepOn();
+            p = TorchStick(found.cm, len);
+            yield return IntoHand(p);
+            yield return Kept(4);
+            float burnGs = LoopTorch.S.burnGs;
+            LoopTorch.S.burnGs = burnGs * 10f;
+            yield return Until(() => TorchRule.Left(p) < 0.4f, 60);
+            LoopTorch.S.burnGs = burnGs;
+            yield return Kept(4);
+            Wood.SetDown();
+            yield return Until(() => !p.Held, 10);
+            yield return Kept(1);
+            float drawnWas = DrawnM(p);
+            var back = new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A, B = p.B, S = (WoodSeg[])p.S.Clone(), Id = p.Id, Side = p.Side };
+            W.Pieces.Remove(p);
+            T.Torches.Remove(p);
+            W.Pieces.Add(back);
+            yield return Kept(1);
+            Say(drawnWas < 0.45f * len && Mathf.Abs(DrawnM(back) - drawnWas) < 0.02f, $"a dropped half torch comes back as long as it was: {drawnWas:0.00} m, then {DrawnM(back):0.00} m of {len} m");
+            yield return TorchStill("back");
+
             // dropped and buried by the snow
             yield return StepOn();
             p = TorchStick(found.cm, len);
