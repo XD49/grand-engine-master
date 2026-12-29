@@ -52,6 +52,10 @@ namespace GE.Survival.Loop.EditorTools
             // ===== 2. the rifle in his hands =====
             if (gun != null && gun.Ready)
             {
+                // since 137d72026 he starts with empty hands: the rifle lies at the hull's mouth
+                var pat = GE.Survival.CrashWatch.CrashWatchPatrol.I; float wr = Time.time; while (pat && !pat.Armed && Time.time - wr < 40f) yield return null;
+                if (pat && !pat.HasRifle) { rig.Player.Teleport(pat.RifleAt + Vector3.up * 0.1f, pl.eulerAngles.y); yield return Seconds(0.6f); pat.TakeRifle(); yield return Seconds(0.6f); }
+                Check(pat && pat.HasRifle, "2: FORCED: set down at the lying rifle, the game's own TakeRifle gives it to him");
                 float w = Time.time; while (Time.time - w < 5f && (!wp.RifleOut || mix.RifleStowed || mix.Reaching)) yield return null;
                 var held = gun.Held;
                 Check(wp.RifleOut && !mix.RifleStowed, $"2: the rifle is in his hands (out {wp.RifleOut}, on his back {mix.RifleStowed})");
