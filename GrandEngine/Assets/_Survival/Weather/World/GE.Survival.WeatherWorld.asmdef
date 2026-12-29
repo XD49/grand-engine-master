@@ -1,0 +1,22 @@
+{
+    "name": "GE.Survival.WeatherWorld",
+    "rootNamespace": "GE.Survival.Weather",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Snow",
+        "GE.Survival.One",
+        "GE.Survival.Terrain",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene",
+        "GE.Survival.Weather"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

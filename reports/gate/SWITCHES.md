@@ -47,6 +47,14 @@
 - **To turn it on:** write `fire.fat_sticks,1`. Wood lying cold takes the new fuel at once; wood already burning keeps what it has.
 - **To turn it off again:** delete the row, or write `fire.fat_sticks,0`
 
+### The living wind
+
+- **Its name in the file:** `world.weather`
+- **What it does:** the wind wanders about 25 degrees either side of its home direction, not the same everywhere, and a few times a night it drops for some seconds and swings right round. Snow in the air, flames, smoke and the shelter behind walls follow it; drifts and the wreck's lay-out stay on the home direction. The rows `wind.*` tune it. The fire's own burning still takes the one wind at the player.
+- **Default: OFF.** Off is one steady wind for the whole world, as before. Every playground.
+- **To turn it on:** write `world.weather,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `world.weather,0`
+
 ### Roofs keep the snow off
 
 - **Its name in the file:** `fire.roof`

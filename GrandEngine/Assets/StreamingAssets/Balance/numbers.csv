@@ -238,3 +238,18 @@ fire.shadow_min_kw,5,kW (stand-in; a burning stick is 1 to 3),0,100
 fire.shadow_area_m,30,m (stand-in),1,200
 fire.shadow_margin,0.25,share (stand-in),0,5
 fire.shadow_fade_s,0.8,seconds,0,10
+wind.swing_deg,25,deg (stand-in),0,90
+wind.swing_s,60,seconds (stand-in),5,1200
+wind.place_m,100,m (stand-in),5,2000
+wind.turns_night,3,a night (stand-in),0,20
+wind.turn_min_s,10,seconds (stand-in),1,300
+wind.turn_max_s,30,seconds (stand-in),1,300
+wind.turn_deg,180,deg (stand-in),0,180
+wind.turn_over_s,3,seconds (stand-in),0.5,30
+wind.lull_min_s,3,seconds (stand-in),0,30
+wind.lull_max_s,5,seconds (stand-in),0,30
+wind.lull_share,0.25,share (stand-in),0.05,1
+wind.first_turn_min,5,minutes (stand-in),0,60
+wind.turn_spread_s,2,seconds (stand-in),0,20
+wind.drift_full_deg,45,deg (stand-in),0,180
+wind.drift_none_deg,110,deg (stand-in),1,180

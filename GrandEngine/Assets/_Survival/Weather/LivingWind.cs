@@ -19,6 +19,7 @@ namespace GE.Survival.Weather
         [Tooltip("The wind's strength left in the lull, share")] public float lullShare = 0.25f;
         [Tooltip("No turn-round in the first minutes after he wakes")] public float turnNotFirstMin = 5f;
         [Tooltip("A turn-round reaches places up to this much sooner or later, s")] public float turnSpreadS = 2f;
+        [Tooltip("A drift shelters in full while the wind is at most this far off home; past the second it shelters nothing, deg")] public float driftFullDeg = 45f, driftNoneDeg = 110f;
     }
 
     // Pure and seeded: the same seed, time and place give the same wind, on any frame rate. No state, nothing to save but the clock.
