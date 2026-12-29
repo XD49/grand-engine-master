@@ -78,7 +78,7 @@ namespace GE.Survival.Items.Tests
             Assert.AreEqual(s, Things["cobble"].Number("volume_l"), 0.01f, "the row's litres are the small stone's");
         }
 
-        static WoodPiece Piece(string kind) { var w = new WoodFire(new WoodFireSettings()); return w.Make(kind, 0.1f, Vector3.zero, Vector3.forward); }
+        static WoodPiece Piece(string kind) { var w = new WoodFire(new WoodFireSettings()); float len = WoodFire.Kinds.First(k => k.kind == kind).len; return w.Make(kind, 0.1f, Vector3.zero, Vector3.forward * len); } // at its standard length
 
         [Test]
         public void OffEveryPieceWeighsWhatTheFireCounts()
@@ -108,7 +108,7 @@ namespace GE.Survival.Items.Tests
         public void OnTheOneHandCheckKeepsTheFiresMeasure()
         {
             SizeLook.Set(true, 2f, 1f, 1f); WoodFireRig.RadiusHook = p => p.Kind == "stick" ? 1.6f : 1f; ArmfulSettings.OneWeight = true;
-            var w = new WoodFire(new WoodFireSettings()); var soaked = w.Make("stick", 0.5f, Vector3.zero, Vector3.forward);
+            var w = new WoodFire(new WoodFireSettings()); var soaked = w.Make("stick", 0.5f, Vector3.zero, Vector3.forward * 0.7f);
             Assert.Greater(ArmfulSettings.KgOf(soaked), 1.5f, "as drawn, a soaked stick is over the one-hand 1.5 kg");
             Assert.Less(ArmfulSettings.FireKg(soaked), 1.5f, "the fire's measure keeps it a one-hand piece, as today");
             ArmfulSettings.OneWeight = false; Assert.AreEqual(ArmfulSettings.KgOf(soaked), ArmfulSettings.FireKg(soaked), 0f, "off they are one number");
