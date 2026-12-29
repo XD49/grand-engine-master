@@ -64,6 +64,15 @@
 - **Default: ON**, by the home Lead's ruling of 29 Dec.
 - **To turn it off** (the way back to how wood worked before): write `fire.cold_wood_sleeps,0`
 - **To turn it on again:** delete the row, or write `fire.cold_wood_sleeps,1`
+- **Where it works:** only in the crash world. In a plain Play of a playground (Loop, Playground, AnimMix, Fire2) the row is not read and the wood sleeps as by default (found by SHEET-READER-1, 29 Dec).
+
+### Cobbles round a campfire
+
+- **Its name in the file:** `fire.rocks`
+- **What it does:** cobbles set round a fire (F takes one, Q sets it down, as today) make it burn longer, a little more for each cobble close to it, up to eight. A cobble is solid to wood: a log that rolls or creeps into it stops there. A few loose cobbles lie near the start (a stand-in: real cobbles lie only on river gravel and at camp).
+- **Default: OFF.** Off means no cobble is laid or counted and the fire burns exactly as today.
+- **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.rocks,0`
 
 ## Checked on 29 December
 

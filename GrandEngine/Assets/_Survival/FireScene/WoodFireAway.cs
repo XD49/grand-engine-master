@@ -39,9 +39,9 @@ namespace GE.Survival.FireScene
         }
 
         // one segment moved on by h game seconds with the heat reaching it held: q (all), qo (from other pieces)
-        void SegStep(ref WoodSeg g, float cm, float h, float q, float qo)
+        void SegStep(ref WoodSeg g, float cm, float h, float q, float qo, float lasts = 1f)
         {
-            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul)); // WOOD-PLENTY-1: as the near fire
+            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) / Mathf.Max(1f, lasts)); // WOOD-PLENTY-1: as the near fire; FIRE-ROCKS-1: lasts
             float k0 = Mathf.Max(1e-6f, g.Kg0), eKg = s.emberShare * k0, rate = Mathf.Max(1e-3f, g.Rate), was = g.Kg;
             float need = W.KeepNeed(cm) * (1f + s.windKeep * W.WindNow);
             if (g.S == SegState.Burning)
@@ -94,6 +94,7 @@ namespace GE.Survival.FireScene
         {
             int nf = f.Fires.Count, n = Math.Max(1, (int)Math.Ceiling(dt / AwayStepS)); float h = (float)(dt / n);
             var fireN = new float[nf]; var pieceN = new float[pl.Segs.Length]; var alive = new bool[nf];
+            var lasts = FireRocks.Away(f.Pieces); // FIRE-ROCKS-1: null with its switch off
             for (int step = 0; step < n && dt > 0; step++)
             {
                 Array.Clear(fireN, 0, nf); foreach (var (k, i) in pl.Hot) pieceN[k] = 0f;
@@ -106,7 +107,7 @@ namespace GE.Survival.FireScene
                         var g = pl.Segs[k][i]; if (!IsHot(g)) continue; int fi = pl.FireOf[k][i]; float own = SegKw(g, cm);
                         float all0 = fi >= 0 ? pl.Fire0[fi] : 0f, allN = fi >= 0 ? fireN[fi] - own : 0f, oth0 = fi >= 0 ? pl.Fire0[fi] - pl.Piece0[k] : 0f, othN = fi >= 0 ? fireN[fi] - pieceN[k] : 0f;
                         float q = all0 > 1e-4f ? g.Q * Mathf.Clamp(allN / all0, 0f, 1.5f) : 0f, qo = oth0 > 1e-4f ? g.QOther * Mathf.Clamp(othN / oth0, 0f, 1.5f) : 0f;
-                        SegStep(ref g, cm, h, q, qo); pl.Segs[k][i] = g;
+                        SegStep(ref g, cm, h, q, qo, lasts != null ? lasts[k] : 1f); pl.Segs[k][i] = g;
                         if (IsHot(g)) { any = true; if (fi >= 0 && lastHot != null) lastHot[fi] = pl.T + (step + 1) * (double)h; }
                     }
                 }

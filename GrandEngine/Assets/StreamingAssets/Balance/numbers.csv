@@ -43,6 +43,10 @@ fire.life_pow,1.6,,0.5,3
 fire.ember_share,0.15,share,0.03,0.9
 fire.ember_life_share,0.3,share,0.01,3
 fire.wind_eats,0.25,share,0,2
+fire.rock_lasts_each,0.05,share,0,1
+fire.rock_reach_m,1.5,m,0.1,5
+fire.rocks_most,8,cobbles,0,30
+fire.rocks_at_start,4,cobbles,0,30
 fire.wind_heat_ms,10,m/s (Lead stand-in; director tunes; was 6.2),0.5,50
 fire.warm_edge_m,2.4,m,0,20
 fire.warm_edge_per_kw,0.74,m,0,10
