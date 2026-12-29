@@ -26,23 +26,23 @@ FAILED ON: the charger's vent has a ring
 FAILED ON: the glow on his back is 0.00 m wide, his shoulders 0.00 m
 ok     ON: between beats the middle of the core on his back is warm on the screen, not white: (206, 147, 77); the old ball (239, 207, 145)
 ok     today's eye alone does NOT pass as blue close by: (248, 245, 238) on the screen
-ok     hunting eye at 1 m, night fog: ring (97, 155, 184) 41.7 px wide, glow (145, 192, 212) 716 px across over (11, 11, 13), the middle (248, 245, 238)
-ok     hunting eye at 3 m, night fog: ring (102, 158, 185) 13.9 px wide, glow (144, 191, 211) 239 px across over (19, 21, 24), the middle (248, 244, 237)
+FAILED hunting eye at 1 m, night fog: ring (228, 222, 219) 41.7 px wide, glow (102, 158, 185) 405 px across over (11, 11, 13), the middle (248, 245, 238)
+FAILED hunting eye at 3 m, night fog: ring (227, 221, 218) 13.9 px wide, glow (103, 157, 185) 135 px across over (19, 21, 24), the middle (248, 244, 237)
 ok     hunting eye at 12 m, night fog: ring (132, 175, 197) 3.5 px wide, glow (133, 173, 194) 60 px across over (81, 98, 109), the middle (241, 228, 202)
 FAILED hunting eye at 17 m, night fog: ring (157, 158, 162) 2.5 px wide, glow (108, 143, 164) 42 px across over (81, 98, 109), the middle (202, 174, 146)
   read-out: hunting eye on a white day at 25 m: glow (202, 216, 223) on snow (181, 184, 186), 9.5 px eye
-ok     calm eye at 1 m, night fog: ring (97, 155, 184) 29.5 px wide, glow (145, 192, 212) 505 px across over (11, 11, 13), the middle (247, 218, 164)
-ok     calm eye at 3 m, night fog: ring (102, 158, 185) 9.8 px wide, glow (144, 191, 211) 168 px across over (19, 21, 24), the middle (246, 215, 161)
+FAILED calm eye at 1 m, night fog: ring (188, 198, 211) 29.5 px wide, glow (102, 158, 185) 286 px across over (11, 11, 13), the middle (247, 218, 164)
+FAILED calm eye at 3 m, night fog: ring (186, 196, 210) 9.8 px wide, glow (103, 157, 185) 95 px across over (19, 21, 24), the middle (246, 215, 161)
 ok     calm eye at 12 m, night fog: ring (132, 175, 197) 2.5 px wide, glow (133, 173, 194) 42 px across over (81, 98, 109), the middle (209, 158, 124)
 FAILED calm eye at 17 m, night fog: ring (119, 138, 155) 1.7 px wide, glow (108, 143, 164) 30 px across over (81, 98, 109), the middle (135, 115, 112)
   read-out: calm eye on a white day at 25 m: glow (202, 216, 223) on snow (181, 184, 186), 6.7 px eye
-ok     charger vent at 1 m, night fog: ring (97, 155, 184) 58.9 px wide, glow (145, 192, 212) 1010 px across over (11, 11, 13), the middle (249, 247, 243)
-ok     charger vent at 3 m, night fog: ring (102, 158, 185) 19.6 px wide, glow (144, 191, 211) 337 px across over (19, 21, 24), the middle (249, 247, 243)
+FAILED charger vent at 1 m, night fog: ring (243, 234, 225) 58.9 px wide, glow (102, 158, 185) 572 px across over (11, 11, 13), the middle (249, 247, 243)
+FAILED charger vent at 3 m, night fog: ring (243, 232, 224) 19.6 px wide, glow (103, 157, 185) 191 px across over (19, 21, 24), the middle (249, 247, 243)
 ok     charger vent at 12 m, night fog: ring (132, 175, 197) 4.9 px wide, glow (133, 173, 194) 84 px across over (81, 98, 109), the middle (248, 240, 222)
 FAILED charger vent at 17 m, night fog: ring (200, 176, 167) 3.5 px wide, glow (108, 143, 164) 59 px across over (81, 98, 109), the middle (237, 207, 167)
   read-out: charger vent on a white day at 25 m: glow (202, 216, 223) on snow (181, 184, 186), 13.5 px eye
-ok     sleeper core at 1 m, night fog: ring (97, 155, 184) 90.0 px wide, glow (145, 192, 212) 1543 px across over (11, 11, 13), the middle (247, 234, 204)
-ok     sleeper core at 3 m, night fog: ring (102, 158, 185) 30.0 px wide, glow (144, 191, 211) 514 px across over (19, 21, 24), the middle (246, 232, 200)
+FAILED sleeper core at 1 m, night fog: ring (202, 205, 212) 90.0 px wide, glow (102, 158, 185) 875 px across over (11, 11, 13), the middle (247, 234, 204)
+FAILED sleeper core at 3 m, night fog: ring (199, 203, 211) 30.0 px wide, glow (103, 157, 185) 292 px across over (19, 21, 24), the middle (246, 232, 200)
 ok     sleeper core at 12 m, night fog: ring (132, 175, 197) 7.5 px wide, glow (133, 173, 194) 129 px across over (81, 98, 109), the middle (224, 189, 146)
 FAILED sleeper core at 17 m, night fog: ring (127, 142, 156) 5.3 px wide, glow (108, 143, 164) 91 px across over (81, 98, 109), the middle (155, 131, 119)
   read-out: sleeper core on a white day at 25 m: glow (202, 216, 223) on snow (181, 184, 186), 20.6 px eye
@@ -53,5 +53,5 @@ FAILED ON, sleeper.carried_core_warm 0: they turn blue too (0 of 2)
 ok     OFF again: 13 of 13 are back
 ok     FORCED: 84 machines stand round him for the cost
 ok     ON: 84 of 84 machine eyes have a ring
-ok     the cost with 84 machines: the swarm's frame 0.350 ms off, 0.397 ms on (0.030 of it the drawer), one draw for 85 rings (limit 0.2 ms more)
-RESULT ICE-BLUE gate (RED RUN): 9 FAILED
+ok     the cost with 84 machines: the swarm's frame 0.391 ms off, 0.431 ms on (0.034 of it the drawer), one draw for 85 rings (limit 0.2 ms more)
+RESULT ICE-BLUE gate (RED RUN): 17 FAILED
