@@ -9,7 +9,7 @@ namespace GE.Survival.Core
     public sealed class SootSettings
     {
         [Tooltip("Soot covered by new snow in one game day of anything but a blizzard (1 = a full black mark gone). 0 = never fades")] public float fadeCalmDay = 0.33f;
-        [Tooltip("The same in one game day of blizzard. 0 = never fades")] public float fadeBlizzardDay = 2f;
+        [Tooltip("The same in one game day of blizzard. 0 = never fades")] public float fadeBlizzardDay = 0.33f; // the Lead 12-30: the crash must still read after an ordinary week (a stand-in he tunes)
         [Tooltip("Snow this deep holds the soot: taking it away takes the soot with it, m")] public float deepM = 0.05f;
         [Tooltip("How much of the snow's own white full soot hides, 0..1")] public float dark = 0.93f;
         [Tooltip("Full soot's colour: a cold grey-black, never pure black")] public Color colour = new Color(0.115f, 0.12f, 0.132f);

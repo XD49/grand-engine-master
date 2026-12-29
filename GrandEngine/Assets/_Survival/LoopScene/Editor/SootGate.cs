@@ -16,7 +16,7 @@ namespace GE.Survival.LoopScene.EditorTools
 {
     // SOOT-1 in the crash world, from the menu's own start. With snow.soot on (a -mySwitches file and -soOn): the one call writes, adds up and keeps its ceilings; digging takes the
     // soot; the days cover it by the rows; a save and load give it back; what it costs; and the stills for the director. Without -soOn: the call does nothing and nothing is kept, drawn or saved.
-    //   -executeMethod GE.Survival.LoopScene.EditorTools.SootGate.RunAndQuit -soOut <file> [-soOn -mySwitches <file>] [-soStill <folder>]      needs GE_PLAYLOG_TEST=1
+    //   -executeMethod GE.Survival.LoopScene.EditorTools.SootGate.RunAndQuit -soOut <file> [-soOn -mySwitches <file>] [-soStill <folder>] [-soSeed n]      needs GE_PLAYLOG_TEST=1
     public static class SootGate
     {
         static string file; static bool on; static int bad, lastF; static double t0; static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static System.Reflection.PropertyInfo blackUp; static readonly List<string> errors = new List<string>();
@@ -26,7 +26,7 @@ namespace GE.Survival.LoopScene.EditorTools
         static string Arg(string n) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
         public static void RunAndQuit()
         {
-            on = Has("-soOn"); file = Path.GetFullPath(Arg("-soOut")); Directory.CreateDirectory(Path.GetDirectoryName(file)); File.Delete(file); Say($"=== seed {LoopSceneTools.Land().seed}, snow.soot {(on ? "ON" : "at its default")} ===");
+            on = Has("-soOn"); { var L = LoopSceneTools.Land(); seedWas = L.seed; if (int.TryParse(Arg("-soSeed"), out int sd)) L.seed = sd; } file = Path.GetFullPath(Arg("-soOut")); Directory.CreateDirectory(Path.GetDirectoryName(file)); File.Delete(file); Say($"=== seed {LoopSceneTools.Land().seed}, snow.soot {(on ? "ON" : "at its default")} ===");
             foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies()) { var t = a.GetType("GE.Survival.CrashWatch.CrashWatchRestart", false); if (t != null) blackUp = t.GetProperty("BlackUp"); }
             Application.logMessageReceived += Heard; t0 = EditorApplication.timeSinceStartup; jobs.Push(Run()); EditorApplication.update += Step; EditorApplication.delayCall += SleeperStart.Play;
         }
@@ -38,9 +38,10 @@ namespace GE.Survival.LoopScene.EditorTools
             try { var j = jobs.Peek(); if (j.MoveNext()) { if (j.Current is IEnumerator k) jobs.Push(k); } else { jobs.Pop(); if (jobs.Count == 0) Done(); } }
             catch (System.Exception e) { Check(false, "exception " + e); Done(); }
         }
+        static int seedWas;
         static void Done()
         {
-            EditorApplication.update -= Step; Application.logMessageReceived -= Heard; Check(errors.Count == 0, $"no error in the log ({errors.Count})"); foreach (var e in errors.Take(6)) Say("  " + e);
+            EditorApplication.update -= Step; Application.logMessageReceived -= Heard; LoopSceneTools.Land().seed = seedWas; Check(errors.Count == 0, $"no error in the log ({errors.Count})"); foreach (var e in errors.Take(6)) Say("  " + e);
             Say(bad == 0 ? "SOOT GATE PASS" : $"SOOT GATE FAIL {bad}"); EditorApplication.Exit(bad == 0 ? 0 : 1);
         }
         static IEnumerator Secs(float s) { float t = Time.time; while (Time.time - t < s) yield return null; }
@@ -97,7 +98,7 @@ namespace GE.Survival.LoopScene.EditorTools
             foreach (float d in new[] { 60f, 200f }) foreach (float up in new[] { 1.8f, 14f }) { int most = -1; Vector3 bestE = mid; for (int k = 0; k < 72; k++) { var q = mid + Quaternion.Euler(0f, k * 5f, 0f) * Vector3.forward * d; q.y = t.Gen.Height(q.x, q.z) + up; int see = 0; foreach (var w in pts) { bool ok = true; for (float m = 0.04f; ok && m < 0.97f; m += 0.03f) { var a = Vector3.Lerp(q, w, m); ok = a.y > t.Gen.Height(a.x, a.z); } if (ok && Physics.Linecast(q, w, out var hit, ~0, QueryTriggerInteraction.Ignore) && (hit.point - w).magnitude > 1.5f) ok = false; if (ok) see++; } if (see > most) { most = see; bestE = q; } } eyes.Add(($"crash_{d:0}m{(up > 2f ? "_from_14m_up" : "")}", bestE)); Say($"  the eye at {d:0} m, {up:0.0} m up: ({bestE.x:0}, {bestE.z:0}), sees {most} of {pts.Count} points of the scorched snow"); }
             foreach (var (n, eye) in eyes) { yield return Stand(eye, mid); Still(cam, eye, mid, Path.Combine(dir, n + "_1_sheets_as_today.png")); }
             int calls = 0; double tc = EditorApplication.timeSinceStartup; foreach (var m in sheets) { var v = m.sharedMesh.vertices; var tr = m.sharedMesh.triangles; var done = new HashSet<(int, int)>(); for (int k = 0; k < tr.Length; k += 3) { Vector3 p = m.transform.TransformPoint(v[tr[k]]), q = m.transform.TransformPoint(v[tr[k + 1]]), r = m.transform.TransformPoint(v[tr[k + 2]]); int steps = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max((q - p).magnitude, Mathf.Max((r - q).magnitude, (p - r).magnitude)) / 0.75f), 1, 60); for (int a = 0; a <= steps; a++) for (int b = 0; a + b <= steps; b++) { var w = p + (q - p) * a / steps + (r - p) * b / steps; if (done.Add((Mathf.RoundToInt(w.x), Mathf.RoundToInt(w.z)))) { SnowSoot.Add(new Vector3(Mathf.Round(w.x), 0f, Mathf.Round(w.z)), 1.8f, 4f); calls++; } } } m.GetComponent<MeshRenderer>().enabled = false; }
-            Say($"  {calls} calls of 1.8 m wrote it in {(EditorApplication.timeSinceStartup - tc) * 1000:0} ms, {SnowSoot.Tiles} tiles");
+            Say($"  {calls} calls of 1.8 m wrote it in {(EditorApplication.timeSinceStartup - tc) * 1000:0} ms, {SnowSoot.Tiles} tiles"); { float w = 0f, all = 0f; for (int k = 0; k < 30; k++) { yield return null; w = Mathf.Max(w, SnowSoot.LastMs); all += SnowSoot.LastMs; } Say($"  sending those tiles to the pictures: {all:0.0} ms over 30 frames, {w:0.0} ms in the worst one (main thread)"); }
             foreach (var (n, eye) in eyes) { yield return Stand(eye, mid); Still(cam, eye, mid, Path.Combine(dir, n + "_2_soot.png")); }
             // the wreck's drift banks (BERM_) are meshes of their own in the ground's material: soot must show on them as on the ground (Coder 3's question)
             SnowSoot.Cover(9f); int bn = 0, bok = 0; foreach (var m in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).Where(m => m.name.StartsWith("BERM_") && m.sharedMesh && m.sharedMesh.isReadable && m.GetComponent<MeshRenderer>() && m.GetComponent<MeshRenderer>().enabled).OrderByDescending(m => m.GetComponent<MeshRenderer>().bounds.size.y).Take(4))
