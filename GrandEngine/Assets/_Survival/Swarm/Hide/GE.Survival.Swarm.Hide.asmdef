@@ -1,6 +1,6 @@
 {
     "name": "GE.Survival.Swarm.Hide",
     "rootNamespace": "GE.Survival.Swarm.Hide",
-    "references": ["GE.Survival.Core", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Terrain", "GE.Survival.FireScene", "GE.Survival.WatchGaze"],
+    "references": ["GE.Survival.Core", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Terrain", "GE.Survival.FireScene", "GE.Survival.WatchGaze", "GE.Survival.CrashWatch"],
     "autoReferenced": false
 }

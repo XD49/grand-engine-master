@@ -70,13 +70,15 @@ namespace GE.Survival.Swarm.Hide.EditorTools
             Check(red || g.Poorly != null, "ON: the gaze's hook is filled");
 
             // the weather
-            float Cm() => one.Snow.Weather.FallCmPerHour; var ws = one.Snow.Settings.weather; var kind0 = one.Snow.Weather.Kind; var night = Object.FindAnyObjectByType<NightScene>(); var ns = night.Settings; var was = (ns.mild.kind, ns.duskKind, ns.nightKind);
-            void Sky(WeatherKind k) { ns.mild.kind = ns.duskKind = ns.nightKind = k; one.Snow.SetWeatherNow(k); } // the evening and the night write their own weather over a set one: while the gate sets it, theirs is the same one
+            float Cm() => one.Snow.Weather.FallCmPerHour; var ws = one.Snow.Settings.weather; var night = Object.FindAnyObjectByType<NightScene>(); var ns = night.Settings; var was = (ns.mild.kind, ns.duskKind, ns.nightKind);
+            // the evening and the night write their own weather over a set one: while the gate sets it, theirs is the same one. A blizzard is left alone by them only when none of theirs is that kind: then it blows with its own wind
+            void Sky(WeatherKind k) { ns.mild.kind = ns.duskKind = ns.nightKind = k == WeatherKind.Blizzard ? WeatherKind.Calm : k; one.Snow.SetWeatherNow(k); }
+            string Air() => $"{one.Clock.Face}, phase {night.Phase}, weather {one.Snow.Weather.Kind}, wind at him {one.Snow.Weather.WindMs:0.0} m/s, the storm's own {(PoorSight.I ? PoorSight.I.StormWindMs() : -1f):0.0}";
             Check(!Poor(), $"in the open, the weather as it is ({one.Snow.Weather.Kind}, {Cm():0.0} cm an hour): in plain sight");
             var fog0 = ws.calm.fog; ws.calm.fog = ws.blizzard.fog; Sky(WeatherKind.Calm); yield return Wait(1f); Check(!Poor(), $"FORCED: fog as thick as a blizzard's (full at {one.Snow.Weather.Fog.y:0} m), {Cm():0.0} cm an hour: fog alone does not hide him"); ws.calm.fog = fog0;
             Sky(WeatherKind.Snowfall); yield return Wait(1f); Check(!Poor(), $"FORCED: a snowfall ({Cm():0.0} cm an hour): in plain sight");
-            Sky(WeatherKind.Blizzard); yield return Wait(1f); Check(Poor(), $"FORCED: a blizzard (the weather is {one.Snow.Weather.Kind}, {Cm():0.0} cm an hour) hides him");
-            yield return Hunt("in the blizzard", false); Sky(kind0 == WeatherKind.Blizzard ? WeatherKind.Calm : kind0); yield return Wait(1f); Check(!Poor(), "the blizzard over: in plain sight again");
+            Sky(WeatherKind.Blizzard); yield return Wait(1f); Check(Poor(), $"FORCED: a storm by day hides him ({Air()})");
+            yield return Hunt("in the storm by day", false); Sky(WeatherKind.Calm); yield return Wait(1f); Check(!Poor(), $"a calm day: in plain sight ({Air()})");
 
             // trees: beside him, not between him and the eye
             var side = Vector3.Cross(Vector3.up, Flat(g.Host.Eye - him.position).normalized); var made = new List<WoodAxe.Standing>();
@@ -88,9 +90,15 @@ namespace GE.Survival.Swarm.Hide.EditorTools
             Check(!axe.Trees.Contains(third) && !Poor(), "one of the three felled: in plain sight again");
             Transform lone = null; foreach (Transform c in land.transform) foreach (Transform t in c) if (t.gameObject.activeSelf) lone = t; if (lone && PoorSight.I) Check(PoorSight.I.TreesRound(lone.position, 1f) == 1, "a tree of the land's, not the axe's, is counted once");
             foreach (var t in made) { axe.Trees.Remove(t); if (t.Go) Object.Destroy(t.Go.gameObject); } yield return Wait(0.6f);
-            // read-out, no verdict: what the game's own night does to the rule (its weather let go again, the clock put into the night)
-            (ns.mild.kind, ns.duskKind, ns.nightKind) = was; one.Snow.SetWeatherNow(was.Item1); var c0 = one.DaySettings.clock; float T0 = one.Clock.T; one.Clock.Set(DayClock.DayS(c0) + DayClock.NightS(c0) * 0.4f); float n0 = Time.time; while (night.Phase != "night" && Time.time - n0 < 240f) { Keep(); yield return null; } yield return Wait(40f);
-            Say($"READ-OUT the game's own night at {one.Clock.Face} (phase {night.Phase}): its weather is {one.Snow.Weather.Kind}, wind {one.Snow.Weather.WindMs:0.0} m/s, {Cm():0.0} cm an hour; the rule says he is {(Poor() ? "HIDDEN" : "in plain sight")} in the open"); one.Clock.Set(T0); Sky(WeatherKind.Calm); yield return Wait(1f);
+            // the night, its weather let go again. An ordinary one is a blizzard by name; a stormy one has a stronger wind in the world, which the starting zone calms
+            (ns.mild.kind, ns.duskKind, ns.nightKind) = was; float calm0 = ns.duskCalmMin; ns.duskCalmMin = 0f; one.Snow.SetWeatherNow(was.Item1); var c0 = one.DaySettings.clock; float T0 = one.Clock.T;
+            void Midnight() => one.Clock.Set(DayClock.DayS(c0) + DayClock.NightS(c0) * 0.3f);
+            Midnight(); yield return Wait(45f); Check(night.Phase == "night" && !Poor(), $"FORCED clock: an ordinary night does not hide him ({Air()})"); yield return Hunt("on an ordinary night, the switch on", true);
+            float lim = PoorSight.S.stormMs; PoorSight.S.stormMs = 0f; yield return Wait(0.6f); Check(Poor(), "the same night with watch.hide_storm_wind_ms at 0: hidden, so the wind is what decides"); PoorSight.S.stormMs = lim;
+            GE.Survival.CrashWatch.CrashWatchRig.ProbeZoneWindOff = true; yield return Wait(0.5f); float world0 = ns.nightWindMs; ns.nightWindMs = 12f; GE.Survival.CrashWatch.CrashWatchRig.ProbeZoneWindOff = false; Midnight(); yield return Wait(3f);
+            Check(night.Phase == "night" && Poor() && one.Snow.Weather.WindMs < lim, $"FORCED: the world's night wind at 12 m/s: hidden, though the zone keeps it calm round him ({Air()})"); yield return Hunt("on a stormy night in the starting zone", false); Say("after it: " + Air());
+            GE.Survival.CrashWatch.CrashWatchRig.ProbeZoneWindOff = true; yield return Wait(0.5f); ns.nightWindMs = world0; GE.Survival.CrashWatch.CrashWatchRig.ProbeZoneWindOff = false;
+            ns.duskCalmMin = calm0; one.Clock.Set(T0); Sky(WeatherKind.Calm); yield return Wait(1f);
             PoorSight.On = false; yield return Hunt("in the open, switched off", true);
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
