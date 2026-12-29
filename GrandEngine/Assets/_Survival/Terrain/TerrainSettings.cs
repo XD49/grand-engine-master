@@ -69,8 +69,17 @@ namespace GE.Survival.Terrain
         [Tooltip("FAR-1: by day the haze is total at farRadius x this (the far land's edge never shows; under 1 for a walker away from the start)")] [Range(0.5f, 1f)] public float farFogShut = 0.85f;
         [Tooltip("TERRAIN-1b: the ground is a window that follows the player (any distance; changes kept when you leave and come back). Off = the one patch above")] public bool streamWindow;
         [Tooltip("TERRAIN-1b: the window is this many chunks a side (16 x 32 m = 512 m)")] public int windowChunks = 16;
+        [Tooltip("LAND-KEEP-1: a restart (Alt+R, a death) with the same seed and shape keeps the land's seed-made part (valley map, base ground, water sheets, far land); snow, digging, trails, trees, fires and all else are fresh. Off: the land is made again each time, as before")] public bool keepLandOnRestart = false; // OFF in the trunk (Lead 12-29) until one real window restart test on the home desktop
+        [Tooltip("LAND-12K-1 cut 2, only with land12k on (today's land never keeps a net): a start takes its river net from this PC's disk when this very net was made here before (the same numbers, checked), else makes it and keeps it (about 35 MB, the newest 4). Off: the net is made at every start")] public bool keepNetOnDisk = true;
 
         public TerrainShape shape = new TerrainShape();
+
+        // LAND-12K-1: the start place for a seed, the one place everything asks (the walker, the crash, the camp's cold floor). Never keep it across seeds
+        public Vector2 StartPlaceM(int seed) => !startSiteOn ? Vector2.zero : shape.valley.land12k ? Land12k.StartM(seed) : startSiteM;
+        /// <summary>The bare land the game makes from a seed: the shape at the game's own scale. For tools and gates, so none keeps its own copy of the scale</summary>
+        public TerrainGen GameLand(int seed) => WithForest(new TerrainGen(seed, shape) { Scale = shape.valley.land12k ? 1f : TerrainOne.Scales[0], KeepFloorM = shape.valley.land12k ? 0f : TerrainOne.ScaleKeepFloorM[0] });
+        /// <summary>The dead forest on a land, when its switch is on (made once; the game's land and the tools' go through here)</summary>
+        public TerrainGen WithForest(TerrainGen g) { if (g.Valley != null) { if (!shape.valley.deadForest) g.Valley.Forest = null; else if (g.Valley.Forest == null) g.Valley.Forest = new DeadForest(g.Valley, g.Seed, StartPlaceM(g.Seed), shape.valley.deadForestM); } return g; }
     }
 
     // TERRAIN-1c (director 14 Dec): the land round the start is split into 4-5 uneven wedges by angle; the seed picks the widths
@@ -116,6 +125,12 @@ namespace GE.Survival.Terrain
         [Tooltip("Make the land from the river net (5 km, rivers cutting rising ground, then the glacier rule) instead of the hand-built valley")] public bool fromNet = false;
         [Tooltip("MOUNTAIN-1: the numbers block copied from the land tuner page (Copy settings), pasted here; empty = the built-in numbers. Only the net part is read (the seed and walk cap stay where they are)")]
         [TextArea(2, 8)] public string netJson = "";
+        [Header("LAND-12K-1: the 12 km land (Land12k.cs). Off = today's land, bit for bit")]
+        [Tooltip("The Level Designer's round 12 km land with the one massif, in place of the 5 km land. Its numbers are in Land12k.cs; netJson is not read. Needs fromNet")] public bool land12k = false;
+        [Tooltip("The detailed map with land12k on, m across (water, creeks and sub-biomes live inside it)")] public float land12kMapM = 4096f;
+        [Header("LAND-12K-1 stage 3: the dead tree forest (DeadForest.cs). Off = no forest, any land as it was")]
+        [Tooltip("The dead tree forest stands round the start, placed by rule and seed; works on today's land and on the 12 km one")] public bool deadForest = false;
+        [Tooltip("...how far across, m")] public float deadForestM = 600f;
         [Tooltip("The start pond's half length, m (the seed picks between)")] public Vector2 netPondLong = new Vector2(30f, 60f);
         [Tooltip("...its half width, m")] public Vector2 netPondShort = new Vector2(14f, 28f);
         [Tooltip("A river's meander, a share of its flat floor's half width")] public float netMeanderShare = 0.35f;

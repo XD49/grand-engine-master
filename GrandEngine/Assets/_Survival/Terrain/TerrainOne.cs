@@ -45,6 +45,7 @@ namespace GE.Survival.Terrain
         public bool Ready { get; private set; }
         // where the land started (0, 0)
         // CAP-A: on the river net, the start's ground (the land's start is world (0, 0)); the hand-built valley keeps the settings'
+        public Vector3 ZeroSite => Gen != null && Gen.CrashAt.HasValue ? new Vector3(Gen.CrashAt.Value.x, 0f, Gen.CrashAt.Value.y) : StartSite; // LAND-12K-1: the crash's own place when its maker names one
         public float ColdFloorY { get; private set; } = float.NaN;
         public Vector3 StartPoint => new Vector3(0f, Ground != null ? Ground.SurfaceHeight(0f, 0f) : 0f, 0f);
         public int FogMode { get; private set; }   // 0 far haze, 1 the game's fog, 2 off
@@ -93,7 +94,7 @@ namespace GE.Survival.Terrain
             Seed = settings.newSeedEachPlay ? Random.Range(1, 1000000) : settings.seed;
             ViewOptions.Reset(); SetFogStep(settings.startSiteOn ? settings.fogStepAtStart : 0); // PULL-1: Night1's fog by default where the settings say
             Trees = new GameObject("Ruler trees").AddComponent<TerrainTrees>(); Trees.transform.SetParent(transform, false); Trees.Bind(this);
-            Rebuild(true);
+            Rebuild(true, settings.keepLandOnRestart, settings.keepNetOnDisk);
             SetFog(0);
         }
 
@@ -108,11 +109,13 @@ namespace GE.Survival.Terrain
         public static readonly float[] Scales = { 0.75f, 1f, 0.5f }; public static readonly float[] ScaleKeepFloorM = { 0f, 0f, 0f };
         // START-1: the first fog step is Night1's (clear to 4 m, full at 38 m: NightSettings.fog), the default
         public static readonly float[] FogSteps = { 38f, 120f, 250f, 500f, 0f }, FlakeSteps = { 1f, 0.3f, 0f };
-        public float WorldScale => Scales[scaleStep];
-        public float KeepFloorM => ScaleKeepFloorM[scaleStep];
+        public float WorldScale => Land12kOn ? 1f : Scales[scaleStep]; // LAND-12K-1: only the old wedge land reads this; the river net land is always 1:1
+        public bool Land12kOn => settings && settings.shape.valley.land12k && settings.shape.valley.fromNet;
+        public float KeepFloorM => Land12kOn ? 0f : ScaleKeepFloorM[scaleStep];
         int scaleStep;
         public string ScaleName => $"x{WorldScale:0.##}{(KeepFloorM > 0f ? $", home floor kept ({KeepFloorM:0} m)" : "")}";
         public TerrainTrees Trees { get; private set; }
+        public DeadForestView ForestView { get; private set; } // LAND-12K-1 stage 3; null without a forest
         int fogStep, flakeStep;
         public void SetScaleStep(int k) { scaleStep = ((k % Scales.Length) + Scales.Length) % Scales.Length; Rebuild(true); }
         // FOG-DAY 2 (director 12-17): with the two-part day fog on (Camp/DayFog draws it), F8 swaps it with Night1's 4-38 m only
@@ -120,7 +123,7 @@ namespace GE.Survival.Terrain
         public bool DayFogSet => DayFog && FogMode != 2; // F1 "no fog" (2) still clears it
         public int FogStepNow => fogStep;
         // PULL-1: where a fresh land puts the walker (the world's middle unless a site is set)
-        public Vector3 StartSite => settings && settings.startSiteOn ? new Vector3(settings.startSiteM.x, 0f, settings.startSiteM.y) : Vector3.zero;
+        public Vector3 StartSite { get { if (!settings || !settings.startSiteOn) return Vector3.zero; var p = settings.StartPlaceM(Seed); return new Vector3(p.x, 0f, p.y); } }
         public void SetFogStep(int k)
         {
             if (DayFog) { fogStep = k % 2; ApplyDayFog(); return; }
@@ -136,28 +139,39 @@ namespace GE.Survival.Terrain
         }
 
         // make the land from the seed and shape; `toStart` puts the walker at the start, else it keeps its place (live shaping)
-        public void Rebuild(bool toStart)
+        public void Rebuild(bool toStart) => Rebuild(toStart, false);
+        // LAND-KEEP-1: everything the kept parts are made from
+        string KeepKey() => Key() + "|" + bornSnowM + "|" + ValleyMap.SpruceIslands + ValleyMap.NoHangCut + ValleyMap.NoCrossCut + FarLand.FarSnow + "|" + JsonUtility.ToJson(settings) + "|" + JsonUtility.ToJson(judge) + "|" + LandStamps.KeyNow(); // the last part: what the landmarks' stamps depend on (CRASH-REBUILD-1)
+        // keepLand: a scene's first land only (Awake): the keys that make the land again (End, F6, Home) and live shaping make it as before
+        void Rebuild(bool toStart, bool keepLand, bool keepNet = false)
         {
+            keepLand &= settings.shape.form == LandShape.Valley; bool have = keepLand && LandKeep.Open(KeepKey());
             Ready = false;
             var keep = Player.transform.position;
             if (worldRoot) Destroy(worldRoot.gameObject);
             worldRoot = new GameObject("World").transform; worldRoot.SetParent(transform, false);
             float t0 = Time.realtimeSinceStartup;
-            Gen = new TerrainGen(Seed, settings.shape) { BornSnowM = settings.bornSnowM > 0f ? settings.bornSnowM : bornSnowM, BornPackedM = settings.bornSnowM > 0f ? settings.bornPackedM : 0f, Scale = WorldScale, KeepFloorM = KeepFloorM };
+            NetKeep.On = keepNet && settings.shape.valley.land12k && !have; // cut 2: a start's own land may take its river net from the disk, the 12 km land only (Lead 29 Dec): today's land makes its net at every start, as before
+            Gen = new TerrainGen(Seed, settings.shape, have ? LandKeep.Valley : null) { BornSnowM = settings.bornSnowM > 0f ? settings.bornSnowM : bornSnowM, BornPackedM = settings.bornSnowM > 0f ? settings.bornPackedM : 0f, Scale = WorldScale, KeepFloorM = KeepFloorM };
+            NetKeep.On = false; settings.WithForest(Gen); if (Gen.Valley?.Forest != null) { if (!ForestView) { ForestView = new GameObject("Dead forest").AddComponent<DeadForestView>(); ForestView.transform.SetParent(transform, false); ForestView.Bind(this); } Debug.Log(Gen.Valley.Forest.Summary()); DeadForest.Tell(); }
+            LandStamps.Fill(Gen, StartSite); // CRASH-REBUILD-1 (Coder 3, the Lead's grant 12-28): the landmarks' stamps go into the land before anything is made from it
+            // LAND-12K-1 cut 1: the water's sheets are counted on other threads while the ground is made (they read the valley's numbers alone, never the stamps)
+            WaterOnTheWay = !have && Gen.Valley != null && Application.isPlaying && !WaterAtOnce ? WaterSurfaces.Later(Gen.Valley, new Vector2(toStart ? StartSite.x : keep.x, toStart ? StartSite.z : keep.z)) : null;
             if (Trees) Trees.Clear();
             Window?.Dispose();
             if (settings.streamWindow || forceWindow)
             {
                 int page = Mathf.RoundToInt(settings.chunkSize / settings.cellSize);
-                Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize); Ground = Window.Data;
+                Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize, have ? LandKeep.Ground : null); Ground = Window.Data;
             }
-            else { Window = null; Ground = Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize); }
+            else { Window = null; Ground = have ? LandKeep.Ground.Into(new GroundData(LandKeep.Ground.Origin, LandKeep.Ground.N, LandKeep.Ground.N, LandKeep.Ground.Cell)) : Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize); }
             // PULL-1: a start away from the middle: the window is moved round it before anything stands on it (whole pages)
-            if (Window != null && toStart && StartSite != Vector3.zero)
+            if (!have && Window != null && toStart && StartSite != Vector3.zero)
             {
                 float pm = Window.Page * settings.cellSize; int si = Mathf.RoundToInt(StartSite.x / pm), sj = Mathf.RoundToInt(StartSite.z / pm);
                 if (si != 0 || sj != 0) Window.Shift(si * Window.Page, sj * Window.Page);
             }
+            if (keepLand && !have) { LandKeep.Valley = Gen.Valley; LandKeep.Ground = Window != null ? Window.CopyBase() : LandKeep.GroundCopy.Of(Ground); }
             GenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
 
             var at = toStart ? StartSite : keep; at.y = Ground.SurfaceHeight(at.x, at.z);
@@ -167,21 +181,37 @@ namespace GE.Survival.Terrain
             Chunks.Build(Ground, settings.chunkSize, judge, body.groundMaterial);
             RingMs = (Time.realtimeSinceStartup - t0) * 1000f;
             Far = new GameObject("Far land").AddComponent<FarLand>(); Far.transform.SetParent(worldRoot, false);
-            Far.Build(Gen, settings.patchSize, settings.farRadius, judge, body.groundMaterial, Chunks);
+            Far.Build(Gen, settings.patchSize, settings.farRadius, judge, body.groundMaterial, Chunks, have ? LandKeep.Far : null, keepLand && !have);
             GE.Survival.Core.ViewOptions.FarClipMinM = Gen.Valley != null ? settings.farRadius + 10f : 0f; // BIOME-1: the walls read through the haze
             var sk = new GameObject("Ring skirts").AddComponent<Skirts>(); sk.transform.SetParent(worldRoot, false); sk.Build(Chunks, judge, body.groundMaterial);
             if (Window == null) EdgeWalls();
-            WaterBodies = Gen.Valley != null ? WaterSurfaces.Build(Gen.Valley, worldRoot) : 0;
+            keepWater = keepLand && !have;
+            if (WaterOnTheWay != null) HangWater(int.MaxValue);
+            else
+            {
+                WaterBodies = have ? WaterSurfaces.Put(LandKeep.Water, worldRoot) : Gen.Valley != null ? WaterSurfaces.Build(Gen.Valley, worldRoot) : 0;
+                if (keepWater) LandKeep.Water = WaterSurfaces.Sheets(worldRoot);
+            }
             Player.Ground = Ground;
             Ice = Gen.Valley != null ? ThinIce.Make(worldRoot, Player, Ground) : null; // ICE-CRACK-1
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
             Player.Place(at, toStart ? axisYaw : Player.transform.eulerAngles.y);
             if (toStart) Camera.ResetView(axisYaw);
-            ColdFloorY = Gen.Valley != null && settings.shape.valley.fromNet ? Gen.Height(StartSite.x, StartSite.z) : float.NaN; // PULL-1: the cold floor at the start (the camp feels as before)
+            ColdFloorY = Gen.Valley != null && settings.shape.valley.fromNet ? Gen.Height(ZeroSite.x, ZeroSite.z) : float.NaN; // PULL-1: the cold floor at the start (the camp feels as before)
             builtKey = Key(); pendingKey = null; Builds++; Ready = true;
             if (Gen.Valley != null) Debug.Log("BIOME " + Gen.Valley.Describe());
             Debug.Log($"TERRAIN seed {Seed}: {Ground.Nx}x{Ground.Nz} points ({settings.patchSize:0} m at {settings.cellSize} m) generated in {GenerateMs:0} ms; " +
-                      $"ring {Chunks.Shown} of {Chunks.ChunksX * Chunks.ChunksZ} chunks drawn in {RingMs:0} ms; far land {Far.Tiles} tiles in {Far.BuildMs:0} ms");
+                      $"ring {Chunks.Shown} of {Chunks.ChunksX * Chunks.ChunksZ} chunks drawn in {RingMs:0} ms; far land {Far.Tiles} tiles in {Far.BuildMs:0} ms; the land is {(keepLand ? LandKeep.LastSaid : "made, not kept")}{(have ? "" : "; its river net " + NetKeep.LastSaid)}");
+        }
+
+        // LAND-12K-1 cut 1: the sheets hang as they come, the nearest first; the ones not ready when the land is come in the frames after
+        public static bool WaterAtOnce = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-waterAtOnce") >= 0; // the old way, for comparison
+        public WaterSurfaces.WaterLater WaterOnTheWay { get; private set; } bool keepWater;
+        void HangWater(int most)
+        {
+            if (WaterOnTheWay == null) return; bool all = WaterOnTheWay.Put(worldRoot, most); WaterBodies = WaterOnTheWay.Made; if (!all) return;
+            if (keepWater && LandKeep.Valley == Gen.Valley) LandKeep.Water = WaterOnTheWay.Sheets(); // a restart before this finds a part missing and makes the land again
+            WaterOnTheWay = null;
         }
 
         void EdgeWalls()
@@ -199,6 +229,7 @@ namespace GE.Survival.Terrain
         void Update()
         {
             if (!Ready) return;
+            HangWater(1);
             if (DayFog) ApplyDayFog(); // live
             var kb = Keyboard.current;
             if (kb != null && GE.Survival.Core.ViewOptions.DebugOk(kb)) // KEYS-2: Alt in play; fast is Alt+F10 there (Alt+F4 closes the window)
@@ -231,11 +262,15 @@ namespace GE.Survival.Terrain
 
         public const float EdgeM = 5000f;
         public int EdgeStops { get; private set; }
+        // LAND-12K-1: the 12 km land is round about its own middle, not about home. Off: home and EdgeM, as before
+        public Vector2 LandMiddle => Land12kOn && Gen != null && Gen.Valley != null ? new Vector2(0.5f * Land12k.WorldM, 0.5f * Land12k.WorldM) - Gen.Valley.SpawnM : Vector2.zero;
+        public float LandEdgeM => Land12kOn ? Land12k.EdgeM : EdgeM;
+        public bool InsideEdge(Vector3 p) { var m = LandMiddle; float ex = p.x - m.x, ez = p.z - m.y, e = LandEdgeM; return ex * ex + ez * ez <= e * e; }
         void KeepInside()
         {
-            var p = Player.transform.position; float r = Mathf.Sqrt(p.x * p.x + p.z * p.z); if (r <= EdgeM) return;
-            float k = EdgeM / r - 1f; var c = Player.Controller;
-            if (c && c.enabled) c.Move(new Vector3(p.x * k, 0f, p.z * k)); else Player.transform.position = new Vector3(p.x * (1f + k), p.y, p.z * (1f + k));
+            var mid = LandMiddle; var p = Player.transform.position; float ex = p.x - mid.x, ez = p.z - mid.y, r = Mathf.Sqrt(ex * ex + ez * ez), edge = LandEdgeM; if (r <= edge) return;
+            float k = edge / r - 1f; var c = Player.Controller;
+            if (c && c.enabled) c.Move(new Vector3(ex * k, 0f, ez * k)); else Player.transform.position = new Vector3(p.x + ex * k, p.y, p.z + ez * k);
             EdgeStops++;
         }
 

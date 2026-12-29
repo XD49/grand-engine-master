@@ -1,0 +1,339 @@
+PASS the asset's own switch is off
+PASS today seed 1: no forest with the switch off
+PASS today seed 1: a forest with it on
+  dead forest seed 1: middle 60,-5, 600 m across, 135 m from the start; 62 % of it can carry trees
+PASS today seed 1: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS today seed 1: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS today seed 1: the forest moves no ground and no water
+PASS today seed 1: it does change the wind
+PASS today seed 1: the start stands inside it (share 1.00)
+PASS today seed 1: about 600 m across: 553 m
+  today seed 1: 62 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
+PASS today seed 1: 0 trees in water
+PASS today seed 1: no tree he can fell within 95 m of the start: nearest 95 m
+PASS today seed 1: the start itself is bare
+PASS today seed 1: 8001 live trees, 452 burnt, 3944 measured
+PASS today seed 1: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS today seed 1: 76 % poles
+PASS today seed 1: asked for in parts: the same trees
+PASS today seed 1: a land made anew: the same trees
+PASS today seed 1: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 1: big rocks: allowed at all 668 of 668 points outside the forest; inside it 364 in the river, 152 on its bank, 235 away from it, 0 answered wrong (16 too near the 6 m line to judge)
+PASS today seed 1: none of the land's scattered trees stands in it (104 within 500 m before, 60 now)
+PASS today seed 2: no forest with the switch off
+PASS today seed 2: a forest with it on
+  dead forest seed 2: middle 60,-5, 600 m across, 135 m from the start; 54 % of it can carry trees
+PASS today seed 2: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS today seed 2: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS today seed 2: the forest moves no ground and no water
+PASS today seed 2: it does change the wind
+PASS today seed 2: the start stands inside it (share 1.00)
+PASS today seed 2: about 600 m across: 568 m
+  today seed 2: 54 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
+PASS today seed 2: 0 trees in water
+PASS today seed 2: no tree he can fell within 95 m of the start: nearest 95 m
+PASS today seed 2: the start itself is bare
+PASS today seed 2: 6794 live trees, 496 burnt, 3309 measured
+PASS today seed 2: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 3.9 m for 95 in 100
+PASS today seed 2: 76 % poles
+PASS today seed 2: asked for in parts: the same trees
+PASS today seed 2: a land made anew: the same trees
+PASS today seed 2: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 2: big rocks: allowed at all 659 of 659 points outside the forest; inside it 351 in the river, 88 on its bank, 329 away from it, 0 answered wrong (17 too near the 6 m line to judge)
+PASS today seed 2: none of the land's scattered trees stands in it (82 within 500 m before, 45 now)
+PASS today seed 3: no forest with the switch off
+PASS today seed 3: a forest with it on
+  dead forest seed 3: middle -44,-255, 600 m across, 135 m from the start; 72 % of it can carry trees
+PASS today seed 3: the snow is x1.4 at 500 of 500 live trees; at the start as before (0.40, 0.40)
+PASS today seed 3: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS today seed 3: the forest moves no ground and no water
+PASS today seed 3: it does change the wind
+PASS today seed 3: the start stands inside it (share 1.00)
+PASS today seed 3: about 600 m across: 559 m
+  today seed 3: 72 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
+PASS today seed 3: 0 trees in water
+PASS today seed 3: no tree he can fell within 95 m of the start: nearest 95 m
+PASS today seed 3: the start itself is bare
+PASS today seed 3: 8663 live trees, 824 burnt, 4498 measured
+PASS today seed 3: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS today seed 3: 76 % poles
+PASS today seed 3: asked for in parts: the same trees
+PASS today seed 3: a land made anew: the same trees
+PASS today seed 3: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 3: big rocks: allowed at all 657 of 657 points outside the forest; inside it 566 in the river, 35 on its bank, 173 away from it, 0 answered wrong (4 too near the 6 m line to judge)
+PASS today seed 3: none of the land's scattered trees stands in it (81 within 500 m before, 46 now)
+PASS today seed 4: no forest with the switch off
+PASS today seed 4: a forest with it on
+  dead forest seed 4: middle 143,-130, 600 m across, 135 m from the start; 72 % of it can carry trees
+PASS today seed 4: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS today seed 4: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS today seed 4: the forest moves no ground and no water
+PASS today seed 4: it does change the wind
+PASS today seed 4: the start stands inside it (share 1.00)
+PASS today seed 4: about 600 m across: 562 m
+  today seed 4: 72 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
+PASS today seed 4: 0 trees in water
+PASS today seed 4: no tree he can fell within 95 m of the start: nearest 95 m
+PASS today seed 4: the start itself is bare
+PASS today seed 4: 9070 live trees, 737 burnt, 4643 measured
+PASS today seed 4: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 3.9 m for 95 in 100
+PASS today seed 4: 76 % poles
+PASS today seed 4: asked for in parts: the same trees
+PASS today seed 4: a land made anew: the same trees
+PASS today seed 4: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 4: big rocks: allowed at all 672 of 672 points outside the forest; inside it 637 in the river, 1 on its bank, 159 away from it, 0 answered wrong (2 too near the 6 m line to judge)
+PASS today seed 4: none of the land's scattered trees stands in it (77 within 500 m before, 47 now)
+PASS today seed 5: no forest with the switch off
+PASS today seed 5: a forest with it on
+  dead forest seed 5: middle 133,-78, 600 m across, 135 m from the start; 72 % of it can carry trees
+PASS today seed 5: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS today seed 5: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS today seed 5: the forest moves no ground and no water
+PASS today seed 5: it does change the wind
+PASS today seed 5: the start stands inside it (share 1.00)
+PASS today seed 5: about 600 m across: 563 m
+  today seed 5: 72 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
+PASS today seed 5: 0 trees in water
+PASS today seed 5: no tree he can fell within 95 m of the start: nearest 95 m
+PASS today seed 5: the start itself is bare
+PASS today seed 5: 8901 live trees, 773 burnt, 4414 measured
+PASS today seed 5: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS today seed 5: 76 % poles
+PASS today seed 5: asked for in parts: the same trees
+PASS today seed 5: a land made anew: the same trees
+PASS today seed 5: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 5: big rocks: allowed at all 665 of 665 points outside the forest; inside it 503 in the river, 23 on its bank, 195 away from it, 0 answered wrong (4 too near the 6 m line to judge)
+PASS today seed 5: none of the land's scattered trees stands in it (89 within 500 m before, 47 now)
+PASS today seed 6: no forest with the switch off
+PASS today seed 6: a forest with it on
+  dead forest seed 6: middle -44,-5, 600 m across, 135 m from the start; 54 % of it can carry trees
+PASS today seed 6: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS today seed 6: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS today seed 6: the forest moves no ground and no water
+PASS today seed 6: it does change the wind
+PASS today seed 6: the start stands inside it (share 1.00)
+PASS today seed 6: about 600 m across: 545 m
+  today seed 6: 54 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
+PASS today seed 6: 0 trees in water
+PASS today seed 6: no tree he can fell within 95 m of the start: nearest 95 m
+PASS today seed 6: the start itself is bare
+PASS today seed 6: 6735 live trees, 568 burnt, 3825 measured
+PASS today seed 6: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS today seed 6: 75 % poles
+PASS today seed 6: asked for in parts: the same trees
+PASS today seed 6: a land made anew: the same trees
+PASS today seed 6: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 6: big rocks: allowed at all 680 of 680 points outside the forest; inside it 531 in the river, 3 on its bank, 296 away from it, 0 answered wrong (6 too near the 6 m line to judge)
+PASS today seed 6: none of the land's scattered trees stands in it (76 within 500 m before, 43 now)
+PASS today seed 7: no forest with the switch off
+PASS today seed 7: a forest with it on
+  dead forest seed 7: middle 103,-225, 600 m across, 135 m from the start; 86 % of it can carry trees
+PASS today seed 7: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS today seed 7: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS today seed 7: the forest moves no ground and no water
+PASS today seed 7: it does change the wind
+PASS today seed 7: the start stands inside it (share 1.00)
+PASS today seed 7: about 600 m across: 560 m
+  today seed 7: 86 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
+PASS today seed 7: 0 trees in water
+PASS today seed 7: no tree he can fell within 95 m of the start: nearest 95 m
+PASS today seed 7: the start itself is bare
+PASS today seed 7: 10862 live trees, 972 burnt, 4812 measured
+PASS today seed 7: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS today seed 7: 76 % poles
+PASS today seed 7: asked for in parts: the same trees
+PASS today seed 7: a land made anew: the same trees
+PASS today seed 7: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 7: big rocks: allowed at all 670 of 670 points outside the forest; inside it 572 in the river, 35 on its bank, 169 away from it, 0 answered wrong (7 too near the 6 m line to judge)
+PASS today seed 7: none of the land's scattered trees stands in it (109 within 500 m before, 58 now)
+PASS today seed 8: no forest with the switch off
+PASS today seed 8: a forest with it on
+  dead forest seed 8: middle -87,-35, 600 m across, 135 m from the start; 61 % of it can carry trees
+PASS today seed 8: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS today seed 8: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS today seed 8: the forest moves no ground and no water
+PASS today seed 8: it does change the wind
+PASS today seed 8: the start stands inside it (share 1.00)
+PASS today seed 8: about 600 m across: 551 m
+  today seed 8: 61 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
+PASS today seed 8: 0 trees in water
+PASS today seed 8: no tree he can fell within 95 m of the start: nearest 95 m
+PASS today seed 8: the start itself is bare
+PASS today seed 8: 7742 live trees, 566 burnt, 4078 measured
+PASS today seed 8: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS today seed 8: 76 % poles
+PASS today seed 8: asked for in parts: the same trees
+PASS today seed 8: a land made anew: the same trees
+PASS today seed 8: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 8: big rocks: allowed at all 673 of 673 points outside the forest; inside it 504 in the river, 8 on its bank, 203 away from it, 0 answered wrong (2 too near the 6 m line to judge)
+PASS today seed 8: none of the land's scattered trees stands in it (64 within 500 m before, 33 now)
+PASS 12 km seed 1: no forest with the switch off
+PASS 12 km seed 1: a forest with it on
+  dead forest seed 1: middle -52,-125, 600 m across, 135 m from the start; 96 % of it can carry trees
+PASS 12 km seed 1: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 1: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 1: the forest moves no ground and no water
+PASS 12 km seed 1: it does change the wind
+PASS 12 km seed 1: the start stands inside it (share 1.00)
+PASS 12 km seed 1: about 600 m across: 568 m
+PASS 12 km seed 1: 96 % of its ground can carry trees
+PASS 12 km seed 1: 0 trees in water
+PASS 12 km seed 1: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 1: the start itself is bare
+PASS 12 km seed 1: 12844 live trees, 924 burnt, 5462 measured
+PASS 12 km seed 1: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS 12 km seed 1: 76 % poles
+PASS 12 km seed 1: asked for in parts: the same trees
+PASS 12 km seed 1: a land made anew: the same trees
+PASS 12 km seed 1: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 1: big rocks: allowed at all 662 of 662 points outside the forest; inside it 0 in the river, 0 on its bank, 179 away from it, 0 answered wrong (0 too near the 6 m line to judge)
+PASS 12 km seed 1: none of the land's scattered trees stands in it (143 within 500 m before, 88 now)
+PASS 12 km seed 2: no forest with the switch off
+PASS 12 km seed 2: a forest with it on
+  dead forest seed 2: middle 135,0, 600 m across, 135 m from the start; 83 % of it can carry trees
+PASS 12 km seed 2: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 2: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 2: the forest moves no ground and no water
+PASS 12 km seed 2: it does change the wind
+PASS 12 km seed 2: the start stands inside it (share 1.00)
+PASS 12 km seed 2: about 600 m across: 569 m
+PASS 12 km seed 2: 83 % of its ground can carry trees
+PASS 12 km seed 2: 0 trees in water
+PASS 12 km seed 2: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 2: the start itself is bare
+PASS 12 km seed 2: 10920 live trees, 948 burnt, 5269 measured
+PASS 12 km seed 2: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS 12 km seed 2: 76 % poles
+PASS 12 km seed 2: asked for in parts: the same trees
+PASS 12 km seed 2: a land made anew: the same trees
+PASS 12 km seed 2: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 2: big rocks: allowed at all 684 of 684 points outside the forest; inside it 423 in the river, 32 on its bank, 314 away from it, 0 answered wrong (0 too near the 6 m line to judge)
+PASS 12 km seed 2: none of the land's scattered trees stands in it (107 within 500 m before, 53 now)
+PASS 12 km seed 3: no forest with the switch off
+PASS 12 km seed 3: a forest with it on
+  dead forest seed 3: middle 125,52, 600 m across, 135 m from the start; 99 % of it can carry trees
+PASS 12 km seed 3: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 3: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 3: the forest moves no ground and no water
+PASS 12 km seed 3: it does change the wind
+PASS 12 km seed 3: the start stands inside it (share 1.00)
+PASS 12 km seed 3: about 600 m across: 570 m
+PASS 12 km seed 3: 99 % of its ground can carry trees
+PASS 12 km seed 3: 0 trees in water
+PASS 12 km seed 3: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 3: the start itself is bare
+PASS 12 km seed 3: 13242 live trees, 966 burnt, 5658 measured
+PASS 12 km seed 3: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 3.9 m for 95 in 100
+PASS 12 km seed 3: 76 % poles
+PASS 12 km seed 3: asked for in parts: the same trees
+PASS 12 km seed 3: a land made anew: the same trees
+PASS 12 km seed 3: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 3: big rocks: allowed at all 685 of 685 points outside the forest; inside it 425 in the river, 117 on its bank, 260 away from it, 0 answered wrong (29 too near the 6 m line to judge)
+PASS 12 km seed 3: none of the land's scattered trees stands in it (113 within 500 m before, 73 now)
+PASS 12 km seed 4: no forest with the switch off
+PASS 12 km seed 4: a forest with it on
+  dead forest seed 4: middle 0,135, 600 m across, 135 m from the start; 97 % of it can carry trees
+PASS 12 km seed 4: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 4: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 4: the forest moves no ground and no water
+PASS 12 km seed 4: it does change the wind
+PASS 12 km seed 4: the start stands inside it (share 1.00)
+PASS 12 km seed 4: about 600 m across: 556 m
+PASS 12 km seed 4: 97 % of its ground can carry trees
+PASS 12 km seed 4: 0 trees in water
+PASS 12 km seed 4: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 4: the start itself is bare
+PASS 12 km seed 4: 12472 live trees, 951 burnt, 5635 measured
+PASS 12 km seed 4: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 3.9 m for 95 in 100
+PASS 12 km seed 4: 76 % poles
+PASS 12 km seed 4: asked for in parts: the same trees
+PASS 12 km seed 4: a land made anew: the same trees
+PASS 12 km seed 4: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 4: big rocks: allowed at all 688 of 688 points outside the forest; inside it 145 in the river, 0 on its bank, 178 away from it, 0 answered wrong (1 too near the 6 m line to judge)
+PASS 12 km seed 4: none of the land's scattered trees stands in it (138 within 500 m before, 87 now)
+PASS 12 km seed 5: no forest with the switch off
+PASS 12 km seed 5: a forest with it on
+  dead forest seed 5: middle 125,-52, 600 m across, 135 m from the start; 87 % of it can carry trees
+PASS 12 km seed 5: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 5: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 5: the forest moves no ground and no water
+PASS 12 km seed 5: it does change the wind
+PASS 12 km seed 5: the start stands inside it (share 1.00)
+PASS 12 km seed 5: about 600 m across: 562 m
+PASS 12 km seed 5: 87 % of its ground can carry trees
+PASS 12 km seed 5: 0 trees in water
+PASS 12 km seed 5: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 5: the start itself is bare
+PASS 12 km seed 5: 11241 live trees, 913 burnt, 5108 measured
+PASS 12 km seed 5: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 3.9 m for 95 in 100
+PASS 12 km seed 5: 76 % poles
+PASS 12 km seed 5: asked for in parts: the same trees
+PASS 12 km seed 5: a land made anew: the same trees
+PASS 12 km seed 5: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 5: big rocks: allowed at all 678 of 678 points outside the forest; inside it 514 in the river, 37 on its bank, 201 away from it, 0 answered wrong (5 too near the 6 m line to judge)
+PASS 12 km seed 5: none of the land's scattered trees stands in it (123 within 500 m before, 70 now)
+PASS 12 km seed 6: no forest with the switch off
+PASS 12 km seed 6: a forest with it on
+  dead forest seed 6: middle 135,0, 600 m across, 135 m from the start; 99 % of it can carry trees
+PASS 12 km seed 6: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 6: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 6: the forest moves no ground and no water
+PASS 12 km seed 6: it does change the wind
+PASS 12 km seed 6: the start stands inside it (share 1.00)
+PASS 12 km seed 6: about 600 m across: 555 m
+PASS 12 km seed 6: 99 % of its ground can carry trees
+PASS 12 km seed 6: 0 trees in water
+PASS 12 km seed 6: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 6: the start itself is bare
+PASS 12 km seed 6: 12569 live trees, 959 burnt, 5677 measured
+PASS 12 km seed 6: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS 12 km seed 6: 76 % poles
+PASS 12 km seed 6: asked for in parts: the same trees
+PASS 12 km seed 6: a land made anew: the same trees
+PASS 12 km seed 6: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 6: big rocks: allowed at all 679 of 679 points outside the forest; inside it 429 in the river, 61 on its bank, 175 away from it, 0 answered wrong (1 too near the 6 m line to judge)
+PASS 12 km seed 6: none of the land's scattered trees stands in it (157 within 500 m before, 111 now)
+PASS 12 km seed 7: no forest with the switch off
+PASS 12 km seed 7: a forest with it on
+  dead forest seed 7: middle 95,95, 600 m across, 135 m from the start; 96 % of it can carry trees
+PASS 12 km seed 7: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 7: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 7: the forest moves no ground and no water
+PASS 12 km seed 7: it does change the wind
+PASS 12 km seed 7: the start stands inside it (share 1.00)
+PASS 12 km seed 7: about 600 m across: 545 m
+PASS 12 km seed 7: 96 % of its ground can carry trees
+PASS 12 km seed 7: 0 trees in water
+PASS 12 km seed 7: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 7: the start itself is bare
+PASS 12 km seed 7: 11602 live trees, 932 burnt, 5589 measured
+PASS 12 km seed 7: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS 12 km seed 7: 77 % poles
+PASS 12 km seed 7: asked for in parts: the same trees
+PASS 12 km seed 7: a land made anew: the same trees
+PASS 12 km seed 7: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 7: big rocks: allowed at all 692 of 692 points outside the forest; inside it 621 in the river, 15 on its bank, 177 away from it, 0 answered wrong (2 too near the 6 m line to judge)
+PASS 12 km seed 7: none of the land's scattered trees stands in it (146 within 500 m before, 81 now)
+PASS 12 km seed 8: no forest with the switch off
+PASS 12 km seed 8: a forest with it on
+  dead forest seed 8: middle -95,95, 600 m across, 135 m from the start; 99 % of it can carry trees
+PASS 12 km seed 8: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 8: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 8: the forest moves no ground and no water
+PASS 12 km seed 8: it does change the wind
+PASS 12 km seed 8: the start stands inside it (share 1.00)
+PASS 12 km seed 8: about 600 m across: 552 m
+PASS 12 km seed 8: 99 % of its ground can carry trees
+PASS 12 km seed 8: 0 trees in water
+PASS 12 km seed 8: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 8: the start itself is bare
+PASS 12 km seed 8: 12550 live trees, 937 burnt, 5759 measured
+PASS 12 km seed 8: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 3.9 m for 95 in 100
+PASS 12 km seed 8: 76 % poles
+PASS 12 km seed 8: asked for in parts: the same trees
+PASS 12 km seed 8: a land made anew: the same trees
+PASS 12 km seed 8: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 8: big rocks: allowed at all 668 of 668 points outside the forest; inside it 0 in the river, 0 on its bank, 173 away from it, 0 answered wrong (0 too near the 6 m line to judge)
+PASS 12 km seed 8: none of the land's scattered trees stands in it (143 within 500 m before, 84 now)
+PASS the river rule was tried in the water (6585 points) and on the bank (607) over all lands
+GATE PASS
