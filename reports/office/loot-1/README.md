@@ -23,10 +23,10 @@ To move a thing to another list or chance, change its row. No code knows a thing
 By `gate.txt`, in the crash world, seed 1, no window. The planted fault (`gate_red.txt`) fails as it should.
 
 - **Off equals today:** 300 forced kills leave 40 machine scraps, the count of the old rule for the same draws, and nothing new is made.
-- **On:** 300 forced kills leave 98 drops, no scrap and no `component`. All lie on the snow with a light in their rarity's colour, and at most 40 lie about.
+- **On:** 300 forced kills leave 83 drops, no scrap and no `component`. All lie on the snow with a light in their rarity's colour, and at most 40 lie about.
 - **Taking them:** wire is taken by standing on it. A lens stays when the pack is full and is taken when there is room. A killed charger leaves one chip.
-- **In play:** patrol machines came at him and died by the real rifle in two runs, 24 and 21 of them. They left 9 and 3 drops, about 7.6 and 6.7 due. All are things and amounts the table allows.
-- **Cost:** 40 lying drops take 0.024 ms a frame, measured alone on the PC. Drawing them takes about 0.3 ms at 1920 x 1080 (5.70 to 5.98).
+- **In play:** the patrol came at him and 22 machines died by the real rifle. They left 4 drops; about 7 are due by the chances. All are things and amounts the table allows. Earlier runs: 9 from 24 and 3 from 21.
+- **Cost:** 40 lying drops take 0.056 ms a frame, measured alone on the PC. Drawing them takes about 0.1 to 0.3 ms at 1920 x 1080 (two runs).
 - 257 of 257 tests of the tables, pack, core, loop and fire passed on 29 December.
 
 ## The light, from pictures (night, blizzard)
@@ -35,16 +35,22 @@ By `gate.txt`, in the crash world, seed 1, no window. The planted fault (`gate_r
 
 - **5 m:** a faint patch in the drop's colour, with the drop dark in the middle. White and blue are easy to tell apart. From 0.1 up the patch begins to look like a lamp; at 0.3 it is one.
 - **12 m:** no patch, only two small sharp dots, one white and one blue.
-- **28 m:** two dots so faint in this fog that he must know where to look.
-- **40 drops together:** this picture was taken at 0.1, where the near ones light the snow like a row of lamps. At 0.05 it was not taken.
+- **40 drops round him:** faint patches in white and blue. They do not light the snow between them.
 
-The glint is a ball 0.07 m wide at every distance:
+## The glint, from pictures
 
-| From him | On a screen of 1080 lines | Strength left after the 30 m fade |
-|---|---|---|
-| 5 m | 7.5 to 7.7 pixels | 100 % |
-| 12 m | 3.8 to 3.9 pixels | 100 % |
-| 28 m | 1.8 pixels | 17 to 19 % |
+It is 0.07 m wide near him. Further off it grows in metres, so it is never drawn under 3 pixels wide at 1080 lines (`loot.glint_min_px`). It allows for the camera's angle, and at another screen height it keeps the same share of the picture. It keeps its strength to 30 m (`loot.glint_far_strength`) and is gone by 33 m. A slow twinkle takes up to 30 % of it, about once in 4 seconds, each drop on its own beat (`loot.glint_twinkle`).
+
+| From him | Width | On a screen of 1080 lines | Strength in the check, twinkle and all |
+|---|---|---|---|
+| 5 m | 0.07 m | 7.5 to 8.0 pixels | 70 to 88 % |
+| 12 m | 0.07 m | 3.9 to 4.1 pixels | 70 to 87 % |
+| 28 m | 0.11 m | 3.0 pixels | 94 to 97 % |
+| 30 m | 0.11 to 0.12 m | 3.0 pixels | 82 to 89 % |
+
+- **28 and 30 m:** the white dot stands out against the fog. The blue one is weaker; in the picture it lies in front of a distant fire and is easy to miss.
+- **40 drops, 14 to 30 m off:** scattered sparks, white and blue, sharp and without a glow. It is close to a string of lights along the slope, but the uneven places keep it from that. Strengths 0.7 and 0.4 at the far end look nearly the same with 40, and only make one drop harder to find. So it stays at 1.
+- The twinkle was not watched moving: these are still pictures.
 
 `loot.seen_m` stays 30.
 
