@@ -182,12 +182,6 @@ raid.wave8_machines,15,machines,0,60
 raid.wave9_at_s,108,seconds,0,1800
 raid.wave9_machines,16,machines,0,60
 haul.by_weight,0,1 is on,0,1
-haul.wood_kg_m3,500,kg/m3,200,1000
-haul.rock_kg_m3,2600,kg/m3,500,5000
-haul.ore_kg_m3,4000,kg/m3,500,8000
-haul.metal_kg_m3,7800,kg/m3,500,12000
-haul.plank_kg_m3,500,kg/m3,200,1000
-haul.plate_kg_m3,7800,kg/m3,500,12000
 haul.hands_kg,40,kg,5,100
 haul.pack_share,0.25,times,0,1
 haul.drag_share,0.35,times,0,1
