@@ -72,6 +72,51 @@ namespace GE.Survival.Loop.EditorTools
             sb.AppendLine($"four sticks together, dry, calm, all lit: off {four[0]}   on {four[1]}");
             sb.AppendLine($"one stick alone, dry, calm, lit:          off {alone[0]}   on {alone[1]}");
             sb.AppendLine($"a match: off {match[0]}   on {match[1]}");
+            float nightS = NightS();
+            sb.AppendLine($"== STICKS PER NIGHT: the fire alone (no hull, no shelter), wind {Wind:0} m/s, wet 0.1; a bed of 6 kindling and 2 sticks across, lit at one kindling with a match;");
+            sb.AppendLine($"   one stick laid across the middle whenever the flame falls below the line, at most one every {FeedGapS:0} s; one night = {nightS:0} s (world.night_min, the game's clock)");
+            foreach (float line in FeedKw)
+            {
+                var n = new string[2];
+                for (int o = 0; o < 2; o++) { WoodFire.FatSticksOn = o == 1; WoodFire.FireKHook = kind => kind == "stick" || kind == "twig" ? 1.6f : 1f; n[o] = Night(line, nightS); }
+                sb.AppendLine($"   below {line:0.0} kW:  off {n[0]}   on {n[1]}");
+            }
+        }
+
+        const float FeedGapS = 20f; static readonly float[] FeedKw = { 1f, 1.5f, 2.5f };
+        // the night's length from the game's clock: world.night_min in numbers.csv, else the clock's own default
+        static float NightS()
+        {
+            var c = new GE.Survival.One.DayClockSettings();
+            var f = Path.Combine(Application.streamingAssetsPath, "Balance", "numbers.csv");
+            if (File.Exists(f)) foreach (var l in File.ReadAllLines(f)) { var x = l.Split(','); if (x.Length > 1 && x[0] == "world.night_min" && float.TryParse(x[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) c.nightMin = v; }
+            return GE.Survival.One.DayClock.NightS(c);
+        }
+        // feeds one stick at a time so that the fire never dies; gives the sticks laid on, and whether it lived to the end
+        static string Night(float lineKw, float nightS)
+        {
+            Fat(1.6f);
+            var f = new WoodFire(new WoodFireSettings { throwP = 0.01f });
+            float kr = RadiusOf("twig") * SizeLook.Wood * 1.6f, sr = RadiusOf("stick") * SizeLook.Wood * 1.6f;
+            var bed = new List<WoodPiece>();
+            for (int i = 0; i < 6; i++) bed.Add(Lay(f, "twig", new Vector3((i - 2.5f) * 2f * kr, kr, 0f), 0f));
+            float y1 = 2f * kr + sr;
+            for (int i = 0; i < 2; i++) Lay(f, "stick", new Vector3(0f, y1, (i - 0.5f) * 2f * sr), 90f);
+            f.Light(bed[2], bed[2].S[0].At, true);
+            float t = 0f, lastFeed = -FeedGapS, minKw = float.MaxValue; int fed = 0; string died = null;
+            while (t < nightS)
+            {
+                f.Step(Dt, Vector2.right, Wind); t += Dt;
+                float flame = 0f; bool hot = false;
+                foreach (var p in f.Pieces) foreach (var s in p.S) { if (s.S == SegState.Burning) flame += s.Kw; if (s.S == SegState.Burning || s.S == SegState.Ember) hot = true; }
+                if (!hot) { died = $"went out at {t:0} s"; break; }
+                if (t > 30f) minKw = Mathf.Min(minKw, flame);
+                if (t > 30f && flame < lineKw && t - lastFeed >= FeedGapS)
+                {
+                    Lay(f, "stick", new Vector3(((fed % 3) - 1) * sr, y1 + 2f * sr, 0f), fed % 2 == 0 ? 0f : 90f); fed++; lastFeed = t;
+                }
+            }
+            return $"{fed} sticks{(died != null ? $", {died}" : ", alive at dawn")}, flame at least {(minKw == float.MaxValue ? 0f : minKw):0.00} kW after the first 30 s";
         }
 
         // Coder 6's burn table (HudWeights.Burns): dry sticks side by side, touching as drawn, all lit, no wind; flame and hot seconds
