@@ -39,6 +39,14 @@
 - **To turn it on:** write `fire.shadow_brightest,1`
 - **To turn it off again:** delete the row, or write `fire.shadow_brightest,0`
 
+### Fat sticks burn longer
+
+- **Its name in the file:** `fire.fat_sticks`
+- **What it does:** the fire counts sticks and kindling as thick as they are drawn by `drops.stick` and `drops.kindling` (1.6: a stick 3.2 cm, a kindling 1.6 cm, 2.56 times the wood), so they burn longer. A match lights wood thinner than `fire.match_cm` (2 cm): one kindling, not one stick. Branches, split logs and trunks stay as they are. How big they look, how they lie and how close they must be to catch do not change. With the drops rows at 1, nothing changes.
+- **Default: OFF.** Off is the fire as before: a stick 2 cm, a kindling 1 cm, a match up to 1.5 cm. Every playground.
+- **To turn it on:** write `fire.fat_sticks,1`. Wood lying cold takes the new fuel at once; wood already burning keeps what it has.
+- **To turn it off again:** delete the row, or write `fire.fat_sticks,0`
+
 ### Roofs keep the snow off
 
 - **Its name in the file:** `fire.roof`
