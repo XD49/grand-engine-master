@@ -90,8 +90,32 @@ namespace GE.Survival.LoopScene.EditorTools
             Say("  " + one.LoadDebug(sv)); yield return Secs(3f); Check(SnowSoot.Tiles == tl && q0.SequenceEqual(Enumerable.Range(-12, 25).Select(k => At(k * 0.25f))) && SnowSoot.Read(far.x, far.z) == 2f, $"the load gives every cell back, the mark 900 m off too ({SnowSoot.Tiles} tiles)"); Say("  " + one.LoadDebug(clean)); yield return Secs(3f); Check(SnowSoot.Tiles == 0, "a save from before it: clean snow"); S.fadeCalmDay = c0;
             // what it costs: the same place burning for 200 frames
             float ms = 0f, top = 0f; for (int k = 0; k < 200; k++) { SnowSoot.Add(sp2, 1.5f, 0.02f); yield return null; ms += SnowSoot.LastMs; top = Mathf.Max(top, SnowSoot.LastMs); } Say($"  one fire writing every frame: {ms / 200f:0.000} ms a frame on average, {top:0.00} the most (the main thread; the graphics card not measured)");
-            SnowSoot.Cover(9f);
+            SnowSoot.Cover(9f); yield return Bare(t, one, spot, Path.GetFullPath(Arg("-soStill") ?? dir)); SnowSoot.Cover(9f);
             if (Arg("-soStill") != null) yield return Stills(t, one, spot, Path.GetFullPath(Arg("-soStill")));
+        }
+
+        // SOOT-2: soot on bare ground is charred earth, weaker than on snow; a ground colour with alpha 0 (the crash's torn earth) takes none; the row at 0 = none
+        static IEnumerator Bare(TerrainOne t, OneRig one, Vector3 spot, string dir)
+        {
+            Directory.CreateDirectory(dir); var g = t.Ground; var S = SnowSoot.S; float c0 = S.fadeCalmDay, z0 = S.fadeBlizzardDay, r0 = S.onBare; S.fadeCalmDay = S.fadeBlizzardDay = 0f; one.Clock.Set(DayClock.DayS(one.Clock.S) * 0.5f); one.Snow.SetWeatherNow(WeatherKind.Clear); var cam = Camera.main;
+            Check(r0 > 0f && r0 < 1f, $"soot on bare ground is {r0:0.00} of its strength on snow"); var torn = typeof(LookSettings).GetField("tornEarth"); if (torn == null) Say("  no torn earth on this branch: its rule is checked on the plate with alpha 0 only"); else { var L = Object.FindAnyObjectByType<GroundChunks>().Look; Check(L != null && ((Color)torn.GetValue(L)).a == 0f, "the crash's torn earth has alpha 0, the mark that keeps soot off it"); }
+            one.Move.Place(new Vector3(spot.x + 7f, t.Gen.Height(spot.x + 7f, spot.z) + 1f, spot.z), 0f); yield return Secs(6f);
+            float Lit(Vector3 p, string f) { f = Path.Combine(dir, f + ".png"); Still(cam, p + new Vector3(0.05f, 2.6f, 0.05f), p, f); var tx = new Texture2D(2, 2); tx.LoadImage(File.ReadAllBytes(f)); float q = tx.GetPixels(660, 310, 280, 280).Average(c => c.grayscale); Object.DestroyImmediate(tx); return q; }
+            // three plates in the ground's own material, 0.6 m over the snow: snow, bare earth, bare earth with alpha 0
+            Material mat = null; foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (r.sharedMaterial && r.sharedMaterial.shader.name == "GE/Survival/GroundVertexLit") { mat = r.sharedMaterial; break; } if (!mat) { Check(false, "no ground material found"); yield break; }
+            var made = new List<GameObject>(); var at = new Vector3[3]; string[] nm = { "snow", "bare", "torn" }; var look = Object.FindAnyObjectByType<GroundChunks>().Look; var soil = GroundChunks.ToLinear(look != null ? look.frozenSoil : new Color(0.66f, 0.6f, 0.53f));
+            for (int k = 0; k < 3; k++)
+            {
+                at[k] = spot + new Vector3((k - 1) * 1.7f, 0f, 0f); at[k].y = g.SurfaceHeight(spot.x, spot.z) + 0.6f; soil.a = k == 2 ? 0f : 1f; var u = new Vector2(k == 0 ? 2f : -1f, 1f); var m = new Mesh { vertices = new[] { new Vector3(-0.8f, 0f, -0.8f), new Vector3(-0.8f, 0f, 0.8f), new Vector3(0.8f, 0f, 0.8f), new Vector3(0.8f, 0f, -0.8f) }, normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up }, colors = new[] { soil, soil, soil, soil }, uv = new[] { u, u, u, u }, uv2 = new Vector2[4], triangles = new[] { 0, 1, 2, 0, 2, 3 } };
+                var o = new GameObject("soot plate " + nm[k], typeof(MeshFilter), typeof(MeshRenderer)); o.transform.position = at[k]; o.GetComponent<MeshFilter>().sharedMesh = m; o.GetComponent<MeshRenderer>().sharedMaterial = mat; made.Add(o);
+            }
+            yield return Secs(1f); var a = new float[3]; var b = new float[3]; for (int k = 0; k < 3; k++) a[k] = Lit(at[k], $"plate_{nm[k]}_1_clean"); SnowSoot.Add(spot, 8f, 1f); yield return Secs(1f); for (int k = 0; k < 3; k++) b[k] = Lit(at[k], $"plate_{nm[k]}_2_soot"); S.onBare = 0f; yield return Secs(0.5f); float none = Lit(at[1], "plate_bare_3_row_0"); S.onBare = r0;
+            Say($"  brightness clean, with soot: snow {a[0]:0.000} {b[0]:0.000}; bare earth {a[1]:0.000} {b[1]:0.000}, with the row at 0 {none:0.000}; alpha 0 {a[2]:0.000} {b[2]:0.000}");
+            Check(a[1] - b[1] > 0.05f, "bare ground goes darker under soot"); Check(a[0] - b[0] > a[1] - b[1], "and less than snow does"); Check(Mathf.Abs(a[2] - b[2]) < 0.015f, "ground with alpha 0 (torn earth) takes none"); Check(Mathf.Abs(a[1] - none) < 0.015f, "the row at 0: bare ground as before"); foreach (var o in made) { Object.DestroyImmediate(o.GetComponent<MeshFilter>().sharedMesh); Object.DestroyImmediate(o); }
+            // the real thing: a hole down to the ground, 1.3 m across the middle as a fire melts it, and the soot in it
+            SnowSoot.Cover(9f); var kept = new List<(int i, int j, float l, float p)>(); int R = Mathf.CeilToInt(1.3f / g.Cell); g.Nearest(spot.x, spot.z, out int ci, out int cj); for (int j = -R; j <= R; j++) for (int i = -R; i <= R; i++) if (g.InRange(ci + i, cj + j) && new Vector2(i, j).magnitude * g.Cell <= 1.3f) { kept.Add((ci + i, cj + j, g.LooseAt(ci + i, cj + j), g.PackedAt(ci + i, cj + j))); g.SetSnow(ci + i, cj + j, 0f, 0f); }
+            yield return Secs(3f); var pit = new Vector3(g.Origin.x + ci * g.Cell, 0f, g.Origin.y + cj * g.Cell); pit.y = g.SurfaceHeight(pit.x, pit.z); var eye = pit + new Vector3(-2.4f, 2.6f, -1.8f); float h0 = Lit(pit, "hole_1_clean"); Still(cam, eye, pit, Path.Combine(dir, "hole_side_1_clean.png")); SnowSoot.Add(pit, 2.6f, 0.86f); yield return Secs(1f); float h1 = Lit(pit, "hole_2_soot"); Still(cam, eye, pit, Path.Combine(dir, "hole_side_2_soot.png"));
+            Say($"  a hole in the snow down to the ground, {kept.Count} points, {g.KindAt(ci, cj)}: brightness {h0:0.000} clean, {h1:0.000} with soot 0.86"); Check(h0 - h1 > 0.04f, "the soot shows on the floor of the hole"); foreach (var q in kept) g.SetSnow(q.i, q.j, q.l, q.p); S.fadeCalmDay = c0; S.fadeBlizzardDay = z0; yield return Secs(1f);
         }
 
         static IEnumerator Stills(TerrainOne t, OneRig one, Vector3 spot, string dir)
