@@ -263,7 +263,7 @@ namespace GE.Survival.Camp
         /// <summary>BOX-LOOT-1: is this a world with a crash, and where he wakes there (null: not laid yet). Set by LoopScene/World/CrashPlace.cs</summary>
         public static System.Func<(bool crash, Vector3? wake)> CrashPlace;
         public string BoxSpotNote { get; private set; } = "";
-        // the first box's place with box.loot on: the same rule as Box (dry, flat, walked to in a straight line, off the far light and the wall), from the crash, on a spot with
+        // the first box's place with box.loot on: the same rule as Box (dry, flat, he can walk there, off the far light), from the crash; the walk may bend round what is in the way (up to twice the straight line), on a spot with
         // nothing solid on it. No spot in the ring: a wider one, said as a warning. None at all: no box, said as an error; never a place nobody looked at
         void BoxRoundCrash(Vector3 c)
         {
@@ -271,16 +271,16 @@ namespace GE.Survival.Camp
             int looked = 0, off = 0, wet = 0, steep = 0, noWay = 0, solid = 0; string what = ""; var hit = new Collider[1];
             while (true)
             {
-                found.Clear();
+                found.Clear(); var walk = camp.WalksFrom(c, to + 30f);
                 for (int b = 0; b < 72; b++)
                 {
-                    float deg = b * 5f; if (Off(deg, lightDeg) < 90f || Off(deg, WallDeg) < 40f) continue; var d = Dir(deg);
+                    float deg = b * 5f; if (Off(deg, lightDeg) < 90f) continue; var d = Dir(deg); // the wall's bearing is the old camp's: not asked here
                     for (float m = from; m <= to; m += 5f)
                     {
                         var p = c + d * m; p.y = H(p.x, p.z); looked++; if (!g.Contains(p.x - 5f, p.z - 5f) || !g.Contains(p.x + 5f, p.z + 5f)) { off++; continue; }
                         if (Wet(p.x, p.z) || (T.Gen.Valley != null && T.Gen.Valley.WaterWithin(p.x, p.z, 10f))) { wet++; continue; }
                         if (SlopeDeg(p.x, p.z) > 15f) { steep++; continue; }
-                        if (!camp.Reachable(c, p, 2f)) { noWay++; continue; }
+                        float way = walk(p); if (way < 0f || way > 2f * m) { noWay++; continue; } // no walk there, or more than twice round
                         found.Add((Mathf.Abs(m - settings.boxM.y) + Off(deg, lightDeg + 180f) * 0.1f, p));
                     }
                 }
@@ -294,7 +294,7 @@ namespace GE.Survival.Camp
                 }
                 if (to >= most) break; from = to + 5f; to = Mathf.Min(most, to + Mathf.Max(5f, settings.boxWidenM.x));
             }
-            BoxSpotNote = $"no box: no spot passes within {most:0} m of the crash; {looked} looked at: off the ground's window {off}, water {wet}, steeper than 15 deg {steep}, no straight walk {noWay}, something solid on it {solid} (the last: {what})"; Debug.LogError("PULL-1 " + BoxSpotNote);
+            BoxSpotNote = $"no box: no spot passes within {most:0} m of the crash; {looked} looked at: off the ground's window {off}, water {wet}, steeper than 15 deg {steep}, no walk, or over twice round {noWay}, something solid on it {solid} (the last: {what})"; Debug.LogError("PULL-1 " + BoxSpotNote);
         }
         void Box(Vector3 c)
         {
