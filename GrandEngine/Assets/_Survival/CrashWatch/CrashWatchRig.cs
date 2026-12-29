@@ -1840,8 +1840,11 @@ namespace GE.Survival.CrashWatch
         // WindOutMs = the world's night wind (the sheet's world.wind_night_ms), the wind of every other zone.
         public static bool ZoneWindOn { get; private set; } public static float WindOutMs { get; private set; } public float ZoneWindNow { get; private set; } public float ZoneShare { get; private set; } float zoneWrote = float.NaN; public static bool ProbeZoneWindOff;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetZone() { ZoneWindOn = false; WindOutMs = 0f; }
+        // WEATHER-WORLD-1: with world.weather on, the starting zone is a place of the world's weather (row crash_lane of biome_weather) and nothing is written into the night scene's number
+        (string, float) WeatherZone(Vector3 at) => ("crash_lane", 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Flat(at - SpawnAt).magnitude - S.startZoneM) / Mathf.Max(1f, S.startZoneEdgeM))));
         void ZoneWindTick()
         {
+            if (GE.Survival.Weather.WorldWeather.I) { ZoneWindBack(); GE.Survival.Weather.WorldWeather.I.Zone = S && PlayOn && S.startZoneOn && !ProbeZoneWindOff ? WeatherZone : (System.Func<Vector3, (string, float)>)null; return; }
             if (!S || !ns || !ns.Settings || !T || !T.Player || !PlayOn || !S.startZoneOn || ProbeZoneWindOff) { ZoneWindBack(); return; }
             var st = ns.Settings; if (!ZoneWindOn) { WindOutMs = st.nightWindMs; ZoneWindOn = true; zoneSt = st; Debug.Log($"CW zone wind: on; the world's night wind {WindOutMs:0.0} m/s, the starting zone's {S.startZoneNightWindMs:0.0} m/s within {S.startZoneM:0} m of the crash, rising over {S.startZoneEdgeM:0} m more"); }
             float d = Flat(T.Player.transform.position - SpawnAt).magnitude; ZoneShare = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - S.startZoneM) / Mathf.Max(1f, S.startZoneEdgeM)));

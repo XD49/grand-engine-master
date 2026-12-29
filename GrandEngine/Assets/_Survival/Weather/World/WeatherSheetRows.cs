@@ -26,6 +26,17 @@ namespace GE.Survival.Weather
             H<LivingWindSettings>("wind.turn_spread_s", s => s.turnSpreadS, (s, v) => s.turnSpreadS = v);
             H<LivingWindSettings>("wind.drift_full_deg", s => s.driftFullDeg, (s, v) => s.driftFullDeg = v);
             H<LivingWindSettings>("wind.drift_none_deg", s => s.driftNoneDeg, (s, v) => s.driftNoneDeg = v);
+            Where<StormSettings>(() => new[] { WorldWeather.Storm });
+            H<StormSettings>("storm.quiet_min_min", s => s.quietMinMin, (s, v) => s.quietMinMin = v);
+            H<StormSettings>("storm.quiet_max_min", s => s.quietMaxMin, (s, v) => s.quietMaxMin = v);
+            H<StormSettings>("storm.front_min_min", s => s.frontMinMin, (s, v) => s.frontMinMin = v);
+            H<StormSettings>("storm.front_max_min", s => s.frontMaxMin, (s, v) => s.frontMaxMin = v);
+            H<StormSettings>("storm.blizzard_chance", s => s.blizzardChance, (s, v) => s.blizzardChance = v);
+            H<StormSettings>("storm.snow_chance", s => s.snowChance, (s, v) => s.snowChance = v);
+            H<StormSettings>("storm.front_top", s => s.frontTop, (s, v) => s.frontTop = v);
+            H<StormSettings>("storm.blizzard_from", s => s.blizzardFrom, (s, v) => s.blizzardFrom = v);
+            H<StormSettings>("storm.wind_ms", s => s.windMs, (s, v) => s.windMs = v);
+            H<StormSettings>("storm.fall_cm_h", s => s.fallCmH, (s, v) => s.fallCmH = v);
             SwStatic("world.weather", () => WorldWeather.On, v => WorldWeather.On = v); // WEATHER-WORLD-1, off: one steady wind for the whole world, as before
         }
     }

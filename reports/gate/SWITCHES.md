@@ -50,8 +50,8 @@
 ### The living wind
 
 - **Its name in the file:** `world.weather`
-- **What it does:** the wind wanders about 25 degrees either side of its home direction, not the same everywhere, and a few times a night it drops for some seconds and swings right round. Snow in the air, flames, smoke and the shelter behind walls follow it; drifts and the wreck's lay-out stay on the home direction. The rows `wind.*` tune it. The fire's own burning still takes the one wind at the player.
-- **Default: OFF.** Off is one steady wind for the whole world, as before. Every playground.
+- **What it does:** the wind wanders about 25 degrees either side of its home direction, not the same everywhere, and a few times a night it drops for some seconds and swings right round. Snow in the air, flames, smoke and the shelter behind walls follow it; drifts and the wreck's lay-out stay on the home direction. Storms come and go from the world's seed, and each biome takes its own share of wind and storm (table `biome_weather`; rows `storm.*`). The rows `wind.*` tune the turning. The fire's own burning still takes the one wind at the player.
+- **Default: OFF.** Off is one steady wind and no storms, as before. Every playground.
 - **To turn it on:** write `world.weather,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `world.weather,0`
 

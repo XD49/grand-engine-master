@@ -253,3 +253,13 @@ wind.first_turn_min,5,minutes (stand-in),0,60
 wind.turn_spread_s,2,seconds (stand-in),0,20
 wind.drift_full_deg,45,deg (stand-in),0,180
 wind.drift_none_deg,110,deg (stand-in),1,180
+storm.quiet_min_min,4,minutes of play (stand-in),0.5,120
+storm.quiet_max_min,12,minutes of play (stand-in),0.5,240
+storm.front_min_min,8,minutes of play (stand-in),1,120
+storm.front_max_min,16,minutes of play (stand-in),1,240
+storm.blizzard_chance,0.0833333,share of fronts (stand-in),0,1
+storm.snow_chance,0.5,share of fronts (stand-in),0,1
+storm.front_top,0.6,strength (stand-in),0,1
+storm.blizzard_from,0.7,strength (stand-in),0,1
+storm.wind_ms,15,m/s (stand-in),0,40
+storm.fall_cm_h,8,cm a game hour (stand-in),0,30

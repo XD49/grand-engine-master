@@ -7,6 +7,9 @@ using UnityEngine;
 
 namespace GE.Survival.FireScene
 {
+    // WEATHER-WORLD-1: the world's weather laid over this scene's own rule, at the player's place. night: how far the night's wind is up, 0..1; inS: this many seconds ahead. Not set (switch world.weather off) = the rule as it was
+    public interface IWorldSky { void Shape(float inS, float night, float nightWindMs, ref WeatherKind kind, ref float windMs, ref float fallCmH); float AirAddC { get; } }
+
     // NIGHT-1 (director 12-13): the first night, one scene, 20 min of day + 10 of night. The start: not dressed, ONE small dying fire
     // (a branch in embers) with one stick in it to take out as a torch; the start kit (NightSettings: the axe and one match); nothing
     // else. The dead forest stands about 40 m upwind, with thin snags on the way out; deadfall lies under every tree and comes back.
@@ -155,11 +158,12 @@ namespace GE.Survival.FireScene
         public int FreshPoints { get; private set; }
         public NightSettings Settings => settings;
         // COLD-ZERO-1: the starter area's fixed weather: its wind and snowfall on the weather kind, its own air by day and night
+        public static IWorldSky Sky; // WEATHER-WORLD-1; null = as before
         float windAddLast; // WARMTH-SWING-1: the wind add this scene wrote last
         void MildWeather(SnowRig snow)
         {
             var m = settings.mild;
-            var kindNow = m.kind; float windNow = m.windMs;
+            var kindNow = m.kind; float windNow = m.windMs; float fallSky = -1f;
             if (settings.freeDay && one.Clock != null)
             {
                 // FREE-DAY-1: day = the mild weather; dusk = calm and clear a few minutes; night = the night weather, its wind rising
@@ -169,6 +173,7 @@ namespace GE.Survival.FireScene
                 else if (night) { kindNow = settings.nightKind; windNow = Mathf.Lerp(settings.duskWindMs, settings.nightWindMs, Mathf.Clamp01((into - settings.duskCalmMin * 60f) / Mathf.Max(1f, settings.windRiseS))); Phase = "night"; }
                 else Phase = "day";
                 one.PhaseWord = Phase;
+                if (Sky != null) { float up = Phase == "night" ? Mathf.Clamp01((into - settings.duskCalmMin * 60f) / Mathf.Max(1f, settings.windRiseS)) : 0f; fallSky = kindNow == m.kind ? m.fallCmH : kindNow == settings.nightKind ? settings.nightFallCmH : 0f; Sky.Shape(0f, up, settings.nightWindMs, ref kindNow, ref windNow, ref fallSky); }
                 // the night look's blizzard (fog in, streaks thick) comes with the wind
                 GE.Survival.FireScene.LookTest.BlizzardShare = Phase == "night" && kindNow == WeatherKind.Blizzard ? Mathf.Clamp01((into - settings.duskCalmMin * 60f) / Mathf.Max(1f, settings.windRiseS)) : 0f;
                 if (snow.Weather.Kind != kindNow && (snow.Weather.Kind == m.kind || snow.Weather.Kind == settings.duskKind || snow.Weather.Kind == settings.nightKind)) snow.Weather.Set(snow.Settings.weather, kindNow);
@@ -177,10 +182,11 @@ namespace GE.Survival.FireScene
             if (snow.Weather.Kind != kindNow) { snow.Weather.FallSet = -1f; return; }
             var p = snow.Settings.weather.Get(kindNow);
             snow.Weather.WindAdd = windAddLast = windNow - (snow.Weather.WindMs / snow.LiveShare - windAddLast) + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f); /* WARMTH-SWING-1 (Lead's grant 12-28): the weather's wind BEFORE its add is its wind less the add this scene wrote last (the one its last step used). The add read back from the weather was wrong: the snow rig sets it to 0 after each step (StarterMild), so the wind stood one frame on the wanted wind and the next on the kind's own (blizzard 15 m/s) */ // PLAY-FIX-1 (3), the Lead's grant: on the weather's wind as it is blended this frame (was p.windMs, the kind's own: through the 6 s blend from dusk's clear to the night's blizzard the open wind stood near -14 m/s)
-            snow.Weather.FallSet = kindNow == m.kind ? m.fallCmH : kindNow == settings.nightKind ? settings.nightFallCmH : 0f; // dusk: none
+            snow.Weather.FallSet = fallSky >= 0f ? fallSky : kindNow == m.kind ? m.fallCmH : kindNow == settings.nightKind ? settings.nightFallCmH : 0f; // dusk: none
             if (one.Clock == null) { one.AirShiftC = m.dayAirC + ColdShiftC - p.airC; return; }
             // the air the rig will give (the weather's air + the clock's cooling) moved onto the area's own day/night air
             float want = AreaAirC(m, one.Clock.S, one.Clock.T, out float nightC); if (m.flatAir && m.nightArc) NightAirNow = nightC;
+            if (Sky != null) want += Sky.AirAddC;
             want += ColdShiftC; // FROZEN-1: the whole world colder, day and night
             one.AirShiftC = want - (snow.Weather.AirC + DayClock.Offset(snow.Settings.weather.calm.airC, one.Clock.Air, snow.Weather.NightSwing)); // PLAY-FIX-1 (3): the blended air and night swing of this frame (was p.airC, p.nightSwing: the air stood about 6 C too cold through the blend)
         }
@@ -198,10 +204,12 @@ namespace GE.Survival.FireScene
         {
             windMs = fallCmH = 0f; if (!settings || settings.hardWeather || !one || one.Snow == null || one.Snow.Weather == null) return false;
             var c = one.Clock; float T = c != null ? c.T : 0f, scale = c == null || c.Paused ? 0f : one.Snow.TimeScale, into = Time.time - nightFrom;
-            RuleAt(settings, c?.S, T, scale, wasNight, into, 0f, out var now, out _, out _); if (one.Snow.Weather.Kind != now) return false;
-            RuleAt(settings, c?.S, T, scale, wasNight, into, inS, out _, out windMs, out fallCmH);
+            RuleAt(settings, c?.S, T, scale, wasNight, into, 0f, out var now, out float w0, out float f0); if (Sky != null) Sky.Shape(0f, UpAt(settings, now, w0), settings.nightWindMs, ref now, ref w0, ref f0); if (one.Snow.Weather.Kind != now) return false;
+            RuleAt(settings, c?.S, T, scale, wasNight, into, inS, out var then, out windMs, out fallCmH); if (Sky != null) Sky.Shape(inS * scale, UpAt(settings, then, windMs), settings.nightWindMs, ref then, ref windMs, ref fallCmH);
             float gust = settings.mild.gustMs; if (gust > 0f) windMs += GustNow(gust, settings.mild.gustPeriodS, inS); return true;
         }
+        // how far the night's wind is up, 0..1, read back from RuleAt's wind
+        static float UpAt(NightSettings st, WeatherKind k, float windMs) => k == st.nightKind && k != st.mild.kind && k != st.duskKind ? Mathf.Clamp01(Mathf.InverseLerp(st.duskWindMs, st.nightWindMs, windMs)) : 0f;
         // clockT: the clock now; scale: clock seconds a second (0 = paused); night, into: it is night now, and for how long, s; inS: this far ahead, s
         public static void RuleAt(NightSettings st, DayClockSettings cs, float clockT, float scale, bool night, float into, float inS, out WeatherKind kind, out float windMs, out float fallCmH)
         {

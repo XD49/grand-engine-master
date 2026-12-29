@@ -72,6 +72,7 @@ namespace GE.Survival.Snow
         // LiveOffset (deg added at a place) and LiveStrength (x the wind) are set by WorldWeather only while the world stands and is played; null = as before,
         // so whatever is laid at a start still reads the home direction. WindToward is the one live value: at the player; WindTowardAt: at any place
         public System.Func<Vector3, float> LiveOffset; public System.Func<float> LiveStrength; public float LiveShare { get; private set; } = 1f; // LiveShare: what the wind's strength was multiplied with last
+        public float WindHeard = 1f; // x the wind that is heard here (WEATHER-WORLD-1: less among trees); LoopSfx reads it
         public Vector2 HomeToward => WeatherState.Toward(WindDeg);
         public float LiveDeg => LiveOffset == null || Host == null || !Host.Player ? WindDeg : Mathf.Repeat(WindDeg + LiveOffset(Host.Player.transform.position), 360f);
         public Vector2 WindToward => LiveOffset == null ? HomeToward : WeatherState.Toward(LiveDeg);
