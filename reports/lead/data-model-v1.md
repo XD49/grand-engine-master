@@ -5,7 +5,7 @@ Rule (director, 29 Dec): a new system is built for the whole game. One kind of t
 Decided so far: parts not types; modifiers rolled on finds and changeable at a bench; buildings plain; damage kinds bullet / blast / cut / crush; critical by aim; noise is a stat; rarity Normal 0 lines, Rare 1-2, Special 3-6, Unique fixed.
 
 ## Tab THINGS (every thing has one row)
-id | name | tier 1-8 | weight kg | stack | carried (pack / hands / hauled / fixed) | model | icon | sound set
+id | name | tier 1-8 | carry load kg (bulk: what the pack and hauling count) | real mass kg (what fire and physics use) | stack | carried (pack / hands / hauled / fixed) | model | icon | sound set
 
 ## Part tabs (a row only if the thing uses the part)
 | Part | Columns | Used today by |
@@ -48,3 +48,6 @@ final = (base + all flat) x (1 + all percent added together). Damage taken = dam
 1. Body slots: body, back, feet, climbing, lamp, two weapons, one quick use. Right?
 2. Does a tool wear out? (19 Dec: guns do not. The axe has a durability of 120 in code today.)
 3. Weapon and Tool as one Attack part: agreed?
+
+## Closed by the director, 29 Dec
+Body slots as listed. No durability on anything for now. Weapon and Tool are one part, Attack. Carry load and real mass are two columns and are meant to differ ("the weight is bigger in the backpack because the size").
