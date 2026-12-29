@@ -10,8 +10,13 @@ namespace GE.Survival.CrashWatch.EditorTools
     // 1 bare land + water + wind; 2 + where the site sits (and the old place); 3 + slide line and the eight pieces; 4 the land after the stamps, faces over 45 degrees marked.
     public static class CwLayerSheets
     {
-        const string Out = "../reports/world/crash-rebuild/";
+        static string Out => "../reports/world/crash-rebuild/" + (On12k ? OnCircle ? "land12k_centre/" : "land12k/" : "");
         const int N = 512, Gap = 16, Head = 34, Foot = 12, SheetW = Gap + 3 * (N + Gap), SheetH = Head + N + Foot; const float SteepDeg = 45f; static float Px = 0.625f;
+        // LAND-12K-1: with -cw12k the same sheets on the 12 km land, into land12k/; without it today's land. A copy of the settings, the asset is never touched
+        public static bool On12k = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw12k") >= 0;
+        static bool OnCircle => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCentre") >= 0; // the rule as it was: the crash may lie on the flat start circle
+        public static TerrainSettings LandSet(bool on) { if (OnCircle) CrashLayout.R.OffFlatM = 0f; var t = Object.Instantiate(AssetDatabase.LoadAssetAtPath<TerrainSettings>(CwScan.TerrainPath)); t.shape.valley.land12k = on; return t; }
+        public static Vector3 At(TerrainSettings t, int id) { var p = t.StartPlaceM(id); return new Vector3(p.x, 0f, p.y); }
         static Color[] col; static int CW = SheetW, CH = SheetH;
         static readonly Dictionary<char, string> Font = new Dictionary<char, string> {
             {'0',"111101101101111"},{'1',"010110010010111"},{'2',"111001111100111"},{'3',"111001111001111"},{'4',"101101111001001"},{'5',"111100111001111"},{'6',"111100111101111"},{'7',"111001001001001"},{'8',"111101111101111"},{'9',"111101111001111"},
@@ -41,12 +46,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             int code = 0; float o0 = CrashLayout.R.TypeSlideOdds, o1 = CrashLayout.R.TypeBrokenOdds, o2 = CrashLayout.R.TypeTumbledOdds, so = CrashLayout.R.SideLyingOdds;
             try
             {
-                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(CwScan.TerrainPath); var site = t.startSiteOn ? new Vector3(t.startSiteM.x, 0f, t.startSiteM.y) : Vector3.zero;
+                var t = LandSet(On12k);
                 CrashLayout.R.TypeSlideOdds = 0f; CrashLayout.R.TypeBrokenOdds = 0f; CrashLayout.R.TypeTumbledOdds = 1f; int want = 0, laid = 0, moved = 0;
                 for (int id = 1; id <= 12; id++)
                 {
-                    CrashLayout.R.SideLyingOdds = 0f; var g0 = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }; g0.Stamps = new LandStamps(); var up = CrashLayout.Make(g0, site, CrashLayout.WindTowardDeg(g0, site));
-                    CrashLayout.R.SideLyingOdds = 1f; var g = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }; g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site));
+                    CrashLayout.R.SideLyingOdds = 0f; var g0 = t.GameLand(id); g0.Stamps = new LandStamps(); var up = CrashLayout.Make(g0, At(t, id), CrashLayout.WindTowardDeg(g0, At(t, id)));
+                    CrashLayout.R.SideLyingOdds = 1f; var g = t.GameLand(id); g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, At(t, id), CrashLayout.WindTowardDeg(g, At(t, id)));
                     if (!l.Ok) { code = 1; Debug.Log($"CW sidecheck: seed {id:00}: NOT PLACED"); continue; }
                     float mv = up.Ok ? Vector2.Distance(up.Stand, l.Stand) : -1f; if (mv > 0.5f) moved++; want += l.SideWanted; laid += l.SideLaid;
                     Debug.Log($"CW sidecheck: seed {id:00}: rolled {l.SideWanted}, lie on a side {l.SideLaid}; his place {mv:0} m from where it is with all hulls upright; " + string.Join("; ", l.SideNotes) + SideFacts(l));
@@ -58,8 +63,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                     CrashLayout.R.SideWingFlatDeg = kase.wing; CrashLayout.R.SideBedTurnDeg = kase.turn; CrashLayout.R.SideOpenClearM = kase.clear; int w2 = 0, l2 = 0, back = 0, bad = 0, mv2 = 0; string who = "";
                     for (int id = 1; id <= 12; id++)
                     {
-                        CrashLayout.R.SideLyingOdds = 0f; var g0 = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }; g0.Stamps = new LandStamps(); var up = CrashLayout.Make(g0, site, CrashLayout.WindTowardDeg(g0, site));
-                        CrashLayout.R.SideLyingOdds = 1f; var g = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }; g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site));
+                        CrashLayout.R.SideLyingOdds = 0f; var g0 = t.GameLand(id); g0.Stamps = new LandStamps(); var up = CrashLayout.Make(g0, At(t, id), CrashLayout.WindTowardDeg(g0, At(t, id)));
+                        CrashLayout.R.SideLyingOdds = 1f; var g = t.GameLand(id); g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, At(t, id), CrashLayout.WindTowardDeg(g, At(t, id)));
                         int onSide = 0, hulls = 0; foreach (var q in l.Puts) { if (q.Side != null) onSide++; if (q.WalkIn) hulls++; }
                         w2 += l.SideWanted; l2 += l.SideLaid; int fell = l.SideWanted - l.SideLaid; back += fell; if (fell > 0) who += $" {id}:{fell}";
                         if (!l.Ok || l.Puts.Count != up.Puts.Count || hulls != 3 || onSide != l.SideLaid) { bad++; Debug.Log($"CW sidecheck fall back: seed {id:00} BAD: placed {l.Ok}, pieces {l.Puts.Count} of {up.Puts.Count}, walk-in hulls {hulls}, on a side {onSide} against {l.SideLaid} counted"); }
@@ -80,12 +85,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             int code = 0;
             try
             {
-                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(CwScan.TerrainPath); var site = t.startSiteOn ? new Vector3(t.startSiteM.x, 0f, t.startSiteM.y) : Vector3.zero;
+                var t = LandSet(On12k);
                 var seeds = new List<Seed>(); string winds = ""; int cw = 0, acw = 0, rcw = 0, racw = 0; var types = new int[3];
                 for (int id = 1; id <= 12; id++)
                 {
                     var sw = System.Diagnostics.Stopwatch.StartNew();
-                    var s = new Seed { Id = id, G = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }, Site = new Vector2(site.x, site.z) }; s.G.Stamps = new LandStamps();
+                    var site = At(t, id); var s = new Seed { Id = id, G = t.GameLand(id), Site = new Vector2(site.x, site.z) }; s.G.Stamps = new LandStamps();
                     float wind = CrashLayout.WindTowardDeg(s.G, site); winds += " seed " + id + ": " + wind.ToString("0") + ";"; s.Old = CrashLayout.Unmoved(s.G, site, wind); s.L = CrashLayout.Make(s.G, site, wind);
                     seeds.Add(s); var l = s.L; types[l.Type]++; if (l.OffWindDeg > 0f) cw++; else acw++; if (l.RolledOffWindDeg > 0f) rcw++; else racw++;
                     if (!l.Ok) { code = 1; Debug.Log($"CW layers: seed {id}: NOT PLACED within the {CrashLayout.SearchM:0} m limit"); }
@@ -101,7 +106,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     for (int ty = 0; ty < 3; ty++)
                     {
                         CrashLayout.R.TypeSlideOdds = ty == 0 ? 1f : 0f; CrashLayout.R.TypeBrokenOdds = ty == 1 ? 1f : 0f; CrashLayout.R.TypeTumbledOdds = ty == 2 ? 1f : 0f; string line = "";
-                        for (int id = 1; id <= 12; id++) { var g = new TerrainGen(id, t.shape) { Scale = TerrainOne.Scales[0] }; g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)); line += $" {id}: {(l.Ok ? $"{Mathf.Sqrt(l.ShiftUpM * l.ShiftUpM + l.ShiftRightM * l.ShiftRightM):0} m, {l.RoughM:0.0}" : "NOT PLACED")};"; if (!l.Ok) code = 1; }
+                        for (int id = 1; id <= 12; id++) { var g = t.GameLand(id); g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, At(t, id), CrashLayout.WindTowardDeg(g, At(t, id))); line += $" {id}: {(l.Ok ? $"{Mathf.Sqrt(l.ShiftUpM * l.ShiftUpM + l.ShiftRightM * l.ShiftRightM):0} m, {l.RoughM:0.0}" : "NOT PLACED")};"; if (!l.Ok) code = 1; }
                         Debug.Log($"CW layers: every seed forced to {names[ty]} (seed: move, unevenness):{line}");
                     }
                     CrashLayout.R.TypeSlideOdds = o0; CrashLayout.R.TypeBrokenOdds = o1; CrashLayout.R.TypeTumbledOdds = o2;
@@ -147,7 +152,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (lying.Count > 0) { Save("layer4_sidelying_closeup.png", Sheet(lying, 6), 1); string ids = ""; foreach (var s in lying) ids += " " + s.Id; Debug.Log("CW side: the side-lying close-up shows seeds" + ids); }
                     else Debug.Log("CW side: no seed of the twelve has a side-lying hull; no close-up of one");
                 }
-                Sections(seeds, t, site);
+                Sections(seeds, t);
                 { Seed st = null; foreach (var s in seeds) if (s.L.Ok && s.L.Shelf != null && (st == null || s.L.WakeLandWasDeg > st.L.WakeLandWasDeg)) st = s; if (st != null) ShelfCut(st); else Debug.Log("CW shelf: no seed of the twelve cuts a shelf; no cut across drawn"); }
                 Px = 0.625f; foreach (var s in seeds.GetRange(0, 3)) Sample(s, false);
                 for (int layer = 1; layer <= 4; layer++) Save($"layer{layer}_seeds123.png", Sheet(seeds.GetRange(0, 3), layer), 1);
@@ -224,13 +229,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             Debug.Log($"CW shelf: the cut across is seed {s.Id} (of the seeds with a shelf, the steepest land under the wake place: {l.WakeLandWasDeg:0.0} degrees); left of the picture = left of the slide looking up it; the picture shows {n * S:0} m");
         }
         // ONE SIDE-ON CUT PER TYPE: the land along the wake hull's line before (grey dashes) and after (white, filled) the crash, the hull's box on it (yellow), a 1.8 m figure, true scale (1 px = 5 cm both ways)
-        static void Sections(List<Seed> seeds, TerrainSettings ts, Vector3 site)
+        static void Sections(List<Seed> seeds, TerrainSettings ts)
         {
             const float S = 0.05f; const int W = 1400, Hh = 330; var picks = new List<Seed>(); for (int ty = 0; ty < 3; ty++) {
                 bool got = false; foreach (var s in seeds) if (s.L.Ok && s.L.WakePut != null && s.L.Type == ty) { picks.Add(s); got = true; break; }
                 if (got) continue; // no seed of the twelve lies as this type: the first seed that places when forced to it stands in
                 float o0 = CrashLayout.R.TypeSlideOdds, o1 = CrashLayout.R.TypeBrokenOdds, o2 = CrashLayout.R.TypeTumbledOdds; CrashLayout.R.TypeSlideOdds = ty == 0 ? 1f : 0f; CrashLayout.R.TypeBrokenOdds = ty == 1 ? 1f : 0f; CrashLayout.R.TypeTumbledOdds = ty == 2 ? 1f : 0f;
-                for (int id = 1; id <= 12 && !got; id++) { var g = new TerrainGen(id, ts.shape) { Scale = TerrainOne.Scales[0] }; g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)); if (l.Ok) { picks.Add(new Seed { Id = id, G = g, L = l }); got = true; Debug.Log($"CW cut: no seed of the twelve places as type {ty}; seed {id} forced to it stands in"); } }
+                for (int id = 1; id <= 12 && !got; id++) { var g = ts.GameLand(id); g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, At(ts, id), CrashLayout.WindTowardDeg(g, At(ts, id))); if (l.Ok) { picks.Add(new Seed { Id = id, G = g, L = l }); got = true; Debug.Log($"CW cut: no seed of the twelve places as type {ty}; seed {id} forced to it stands in"); } }
                 CrashLayout.R.TypeSlideOdds = o0; CrashLayout.R.TypeBrokenOdds = o1; CrashLayout.R.TypeTumbledOdds = o2;
             }
             var all = new Color[W * Hh * picks.Count]; int row = 0;
@@ -297,6 +302,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     var l = s.L; float m = CrashLayout.R.WaterMarginM; bool moved = l.ShiftUpM != 0f || l.ShiftRightM != 0f || Mathf.Abs(l.OffWindDeg - l.RolledOffWindDeg) > 0.5f;
                     float edge = layer == 3 ? 0.7f : 1.4f;
+                    if (On12k) for (int hk = 0; hk < 720; hk++) if (hk / 12 % 2 == 0) { var hc = s.Site + CrashLayout.Dir(hk * 0.5f) * 60f; float hx = (hc.x - s.C.x) / Px + N / 2, hy = (hc.y - s.C.y) / Px + N / 2; if (hx >= 0f && hx < N && hy >= 0f && hy < N) Disc(ox + hx, oy + hy, new Color(0.55f, 1f, 0.6f), 1f); } // the flat start circle (dashed green)
                     for (int j = 0; j < N; j++) for (int i = 0; i < N; i++)
                     {
                         var w = new Vector2(s.C.x + (i - N / 2) * Px, s.C.y + (j - N / 2) * Px);

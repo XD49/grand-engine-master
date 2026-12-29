@@ -5,7 +5,7 @@ using UnityEngine;
 namespace GE.Survival.Core
 {
     // What the hard ground is made of. Snow is NOT a kind: it is its own layer on top.
-    public enum GroundKind : byte { FrozenSoil = 0, Rock = 1, Rubble = 2, Ice = 3 }
+    public enum GroundKind : byte { FrozenSoil = 0, Rock = 1, Rubble = 2, Ice = 3, TornEarth = 4 } // TornEarth (crash rebuild 5b, Lead 12-29): frozen soil in every rule, only its colour differs; laid only where a landmark's stamps mark torn ground
 
     // What the walker and other movers ask of the ground: one grid (GroundData) or a streamed world answers it.
     public interface IGroundQuery

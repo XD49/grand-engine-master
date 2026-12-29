@@ -56,6 +56,28 @@ namespace GE.Survival.Terrain
     {
         readonly List<LandStamp> list = new List<LandStamp>(); float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
         public int Count => list.Count; public IReadOnlyList<LandStamp> List => list;
+        // TORN GROUND (CRASH-REBUILD-1 layer 5b): a landmark may say that the land it cut lies bare. 0 = no torn ground (as before). A point is torn where the stamps moved the land by
+        // TornFromM or more and the shaped land leans TornFromDeg or more, or where they cut TornDeepM or deeper whatever the lean. Torn ground has no born snow; it is torn earth (rock only where the world's own rock rule says rock).
+        // TornBareDeg / TornDustShare (5b, Lead 12-29): torn ground leaning this much or more is bare; flatter torn ground takes snow back in
+        // lumps and tongues, up to this share of the even cover (the lumps by Noise, so the edge into the snow is ragged, not feathered)
+        public float TornBareDeg, TornDustShare;
+        // smooth value noise 0..1 from a place (no seed: torn ground's lumps only), the same on every thread
+        public static float Noise(float x, float z)
+        {
+            int xi = Mathf.FloorToInt(x), zi = Mathf.FloorToInt(z); float fx = x - xi, fz = z - zi; fx = fx * fx * (3f - 2f * fx); fz = fz * fz * (3f - 2f * fz);
+            float a = H(xi, zi), b = H(xi + 1, zi), c = H(xi, zi + 1), d = H(xi + 1, zi + 1);
+            return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fz);
+        }
+        static float H(int x, int z) { unchecked { uint h = (uint)x * 374761393u + (uint)z * 668265263u; h = (h ^ (h >> 13)) * 1274126177u; return ((h ^ (h >> 16)) & 0xFFFFFF) / 16777215f; } }
+        public float TornFromM, TornFromDeg, TornDeepM, TornBuryShare; // TornBuryShare: a snow lie this high or higher (a drift) buries torn ground under what is over 1; 0 = never
+        // SNOW LIE (crash rebuild, layer 6): a landmark's own lie of the born snow on a grid: the share of the even cover at each point (1 = as everywhere, 0 = none, over 1 = a drift). 1 outside the grid. Where the share is under 0.05 the ground is kept bare as torn earth; torn ground holds no snow.
+        public float SX0, SZ0, SCell; public int SNx, SNz; public float[] SShare;
+        public float SnowShareAt(float x, float z)
+        {
+            if (SShare == null) return 1f; float fx = (x - SX0) / SCell, fz = (z - SZ0) / SCell; if (fx <= 0f || fz <= 0f || fx >= SNx - 1 || fz >= SNz - 1) return 1f;
+            int i = Mathf.Min((int)fx, SNx - 2), j = Mathf.Min((int)fz, SNz - 2); float u = fx - i, v = fz - j; int q = j * SNx + i;
+            return Mathf.Lerp(Mathf.Lerp(SShare[q], SShare[q + 1], u), Mathf.Lerp(SShare[q + SNx], SShare[q + SNx + 1], u), v);
+        }
         public void Add(LandStamp s)
         {
             s.Prepare(); list.Add(s); x0 = Mathf.Min(x0, s.x0); x1 = Mathf.Max(x1, s.x1); z0 = Mathf.Min(z0, s.z0); z1 = Mathf.Max(z1, s.z1);
