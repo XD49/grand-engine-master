@@ -209,3 +209,16 @@
 - [Landmarks built in layers](landmarks-built-in-layers.md) — 28 Dec DECIDED: crash (and later landmarks) judged in 9 layers, one at a time, each on seeds 1-3
 - [Wreck differs every seed](wreck-different-every-seed.md) — 28 Dec DECIDED: only the wake place + items beside it fixed; all else varies by seed; similar night kept by guard numbers
 - [Colour marks what he reacts with](colour-marks-what-he-reacts-with.md) — 28 Dec DECIDED: colour only on human-made things, loot, machines; nature muted; amends washed-out look
+- [Trunk workflow](trunk-workflow.md) — 29 Dec APPROVED: one play trunk merged daily, off switches, automatic gate, ownership map; office sets it up
+- [Campfire rock ring](campfire-rock-ring.md) — 29 Dec DECIDED: rock ring first (collision + simple fire-life bonus), then logs may tip and creep; tight hull camera goes in
+- [Weight: units + kilos](weight-units-and-kilos.md) — 29 Dec DECIDED: show counts and total kg, pieces stay physical with own kg, recipes + hauling speed by weight; test order hauling, crafting, biome
+- [Laptop travels, play only](laptop-travels-play-only.md) — 29 Dec: no coding work to the laptop; it only fetches the latest build for him on the new year trip
+- [Crafting round 1](crafting-round-1-12-29.md) — 29 Dec DECIDED: axe-bench-clothes-ammo, bench logs+metal by kg, 5 m reach incl. sledge, unlock by material + bench levels; processing required before he judges
+- [Molten metal + stolen machines](molten-metal-and-stolen-machines.md) — 29 Dec DECIDED: molten metal as poured batches; tech = machine stolen from a daughter, hauled home; every process built for later automation
+- [Biome 1 decisions](biome-1-dead-forest-decisions.md) — 29 Dec: forest = one procedural part of the low land, wind-sheltered, coat = whole forest by day; wreck list NOT approved, craft list first
+- [His order needs no lock check](his-order-needs-no-lock-check.md) — 29 Dec: liked-is-locked checks only for changes we start ourselves, never for a change he ordered
+- [LFS storage full](lfs-storage-full.md) — 29 Dec: 13.1 GB big files, 98% stills + raw art, game needs 0.2 GB; no new LFS files in commits; budget + clean-up undecided
+- [12 km land, whole game](land-12k-whole-game.md) — 29 Dec DECIDED: size A, whole game on 12 km behind switch land12k; he travels, no need to test often
+- [Fable only for the Lead](fable-only-for-lead.md) — 29 Dec: coders and other home sessions run on Opus; only the Lead on Fable
+- [Git: only what the game needs](git-only-what-the-game-needs.md) — 29 Dec: no stills, approval art, raw art, videos in git; ignore list + commit guard; new repo grand-engine-master
+- [Build systems properly once](build-systems-properly-once.md) — 29 Dec: shared functions, things opt in by data rows, never by name in code; agree the data model with him before building

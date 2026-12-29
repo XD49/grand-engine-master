@@ -1,0 +1,26 @@
+---
+name: build-systems-properly-once
+description: 29 Dec director: every system is built properly the first time, as shared functions that things opt into by data, so nothing is redone later; discuss the types first
+metadata:
+  type: feedback
+---
+
+29 Dec 2026, director's words: "every system.. when we make it please make it properly. so we dont have to redo like this again." He asked whether systems are coded as functions that each item chooses to use or not, instead of coding every piece separately.
+
+**Why:** the Lead found 117 places on the trunk where game code names one specific item (inventory stack sizes, tool bar), so every new item costs code edits. He does not want a second rework.
+
+**How to apply:** before a system is built, agree its data model with him (what types/parts exist, what columns). Things opt into shared functions by rows in the sheet, never by name in code. His own list to discuss: items, consumables, equipment (slots/modifiers), weapons (slots/modifiers), buildings, processors/bench. Lead's position (mine, not yet approved): these are parts one thing can have, not separate types; one stat list and one modifier system shared by all. See [[one-balance-spreadsheet]], [[systemic-game]], [[loot-modifiers-on-finds]], [[weapon-slots-direction]], [[plan-needs-approval]].
+
+**DECIDED 29 Dec (director's answers):**
+1. AGREED: one thing, many parts (not six types). Parts can be added later.
+2. Modifiers: rolled on finds AND changeable later (at a bench). Modifiers get their own discussion. His frame: every equipment has BASE STATS (his examples: attack power, critical rate, elemental damage) and a modifier is only an addition or multiplication on a base stat. Lead to propose the stat list.
+3. Buildings are PLAIN for now (no tiers, no modifiers). Factorio-style MODULES that make a processor faster may come later (= the slot system on a building).
+He also ordered an audit of the whole code for spots still coded piece by piece that should be systems.
+
+**29 Dec, later (director):**
+- NO "Worn" rarity: Normal is the lowest, "or else we will have too many". Ladder = Normal / Rare / Special / Unique.
+- Damage types, his list to consider: bullet, explosion (RPG), spread (shotgun?), slash (axe). Lead's answer (awaiting his word): shotgun = bullets, several at once, not its own kind; kinds = bullet, blast, cut, crush (pick/hammer); my earlier heat/shock kinds dropped for now.
+- His idea: the axe fells a tree through the HEALTH system, so rock and ore later use the same system and each tool is very effective against certain resources. Lead agrees: every target row says how much it takes from each damage kind; tree health comes from its thickness (keeps the physical rule). Not ordered.
+
+**RULE, 29 Dec, director's words: "When we build new system. We build it for the whole game. Not just random one off code we cant scale."** Standing rule for every order: a new system is built for the whole game (a shared function + rows things opt into), never as one-off code for one thing. Every coder order for a new mechanic says which table/part it uses; a one-off needs the Lead's stated reason (unique feel code).
+**APPROVED 29 Dec:** the conversion order 0-8 in reports/lead/system-audit-20261229.md, steps 0-2 to start now (0 table reader beside the sheet, 1 thing table, 2 recipe table). Each step through the office gate with before/after proof; once an area has its table nothing new is added the old way. Step 7 needs his pick of the real building system first.
