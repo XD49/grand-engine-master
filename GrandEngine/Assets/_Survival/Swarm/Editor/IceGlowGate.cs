@@ -52,7 +52,7 @@ namespace GE.Survival.Swarm.EditorTools
                 Say($"FORCED: a charger made 60 m from him; the sleeper's core taken by code (so the carried core is seen); vent and core held glowing. The switch at the start: {SwarmGlow.IceBlue}"); Check(!SwarmGlow.IceBlue, "the switch is OFF by default");
                 var p = rig.Host.Player.transform; br = SwarmBreaker.Make(p.position + p.forward * 60f, p.forward); sl.TakeNow(p); step = 1; wait = 0; return;
             }
-            if (step >= 1 && step <= 3) { Hold(); if (wait > 3) Time.timeScale = 0f; } // time stands while the colours are read: the glows fade by themselves, and one reading was dimmer than the other
+            if (step >= 1) { Hold(); if (wait > 3) Time.timeScale = 0f; } // time stands while the colours are read: the glows fade by themselves, and one reading was dimmer than the other
             if (!Frames(8)) return; wait = 0;
             if (step == 1)
             {
@@ -62,15 +62,20 @@ namespace GE.Survival.Swarm.EditorTools
             }
             if (step == 2)
             {
-                b = Look(); int blue = 0, bright = 0, lamp = 0, lamps = 0;
+                b = Look(); int blue = 0, bright = 0, lamp = 0, lamps = 0, his = 0, warm = 0;
                 for (int i = 0; i < a.Count; i++)
                 {
                     var x = a[i]; var y = b[i]; Color lx = x.Lamp ? x.C.linear : x.C, ly = y.Lamp ? y.C.linear : y.C; float ya = SwarmGlow.Bright(lx), yb = SwarmGlow.Bright(ly);
-                    bool isBlue = ly.b > ly.g && ly.g > ly.r; if (isBlue) blue++; if (Mathf.Abs(ya - yb) <= 0.02f * ya) bright++; if (x.Range > 0f) { lamps++; if (x.Range == y.Range && Mathf.Abs(x.Strength - y.Strength) <= 0.05f * Mathf.Max(0.1f, x.Strength)) lamp++; }
+                    bool isBlue = ly.b > ly.g && ly.g > ly.r; if (x.Name.StartsWith("carried")) { his++; if (ly.r > ly.g && ly.g > ly.b && x.C == y.C) warm++; } else if (isBlue) blue++; if (Mathf.Abs(ya - yb) <= 0.02f * ya) bright++; if (x.Range > 0f) { lamps++; if (x.Range == y.Range && Mathf.Abs(x.Strength - y.Strength) <= 0.05f * Mathf.Max(0.1f, x.Strength)) lamp++; }
                     Say($"  {x.Name}: {S(x.C)} -> {S(y.C)}, brightness {ya:0.000} -> {yb:0.000}{(x.Range > 0f ? $", strength {x.Strength:0.00} -> {y.Strength:0.00}, range {x.Range:0.0} -> {y.Range:0.0} m" : "")}");
                 }
-                Check(blue == a.Count, $"ON: {blue} of {a.Count} glows are blue"); Check(bright == a.Count, $"ON: {bright} of {a.Count} as bright as before (within 2 %)"); Check(lamp == lamps, $"ON: {lamp} of {lamps} lights keep their strength and range");
-                SwarmGlow.IceBlue = false; step = 3; return;
+                Check(blue == a.Count - his, $"ON: {blue} of {a.Count - his} glows on machines are blue"); Check(his == 2 && warm == his, $"ON: the core on his back and its light stay as they were ({warm} of {his})"); Check(bright == a.Count, $"ON: {bright} of {a.Count} as bright as before (within 2 %)"); Check(lamp == lamps, $"ON: {lamp} of {lamps} lights keep their strength and range");
+                sl.settings.carriedCoreWarm = 0f; step = 4; return;
+            }
+            if (step == 4)
+            {
+                int his = 0, blue = 0; foreach (var s in Look()) if (s.Name.StartsWith("carried")) { his++; Color l = s.Lamp ? s.C.linear : s.C; if (l.b > l.g && l.g > l.r) blue++; }
+                Check(his == 2 && blue == his, $"ON, sleeper.carried_core_warm 0: they turn blue too ({blue} of {his})"); sl.settings.carriedCoreWarm = 1f; SwarmGlow.IceBlue = false; step = 3; return;
             }
             c = Look(); int back = 0; for (int i = 0; i < a.Count; i++) { bool fix = a[i].Lamp || a[i].Name.StartsWith("swarm"); if (fix ? a[i].C == c[i].C : Mathf.Abs(SwarmGlow.Bright(a[i].C) - SwarmGlow.Bright(c[i].C)) < 0.02f * SwarmGlow.Bright(a[i].C) && c[i].C.r > c[i].C.b) back++; else Say($"  {a[i].Name}: {S(a[i].C)} then {S(c[i].C)}"); }
             Check(back == a.Count, $"OFF again: {back} of {a.Count} are back"); End(fails == 0 ? 0 : 1);

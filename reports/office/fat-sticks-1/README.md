@@ -79,6 +79,8 @@ method; 3 lines added above). `FireScene/WoodFireAway.cs`: only `Cm` became `Fir
 Own run on 7cf1c7fee: compile green; Fire, FireScene, Loop and Core tests 452 run, 444 passed, 0 failed (8 skipped, as on the trunk); all 8 fat-stick tests passed:
 6 fire tests and 2 save tests. The words steps are red only at the picture (above).
 
+Joint gate on 348d20092 (light-off-1 + loot-1 + ice-blue-glow + fat sticks, pushed 29 Dec): the FULL run was GATE GREEN, 810 run, 802 passed, 0 failed, every start, table and dump step green (reports/gate/348d20092.txt). The separate light run (reports/gate/348d20092-light.txt) was red only at PlayFix, which needs a screen; home runs PlayFix.
+
 ## Known gaps
 
 - Pieces burning when the switch is thrown keep their old fuel until they are gone.

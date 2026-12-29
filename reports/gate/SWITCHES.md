@@ -156,7 +156,7 @@
 ### Machines: ice blue glow
 
 - **Its name in the file:** `enemy.ice_blue_glow`
-- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core, its pulse ring, and the core on your back. Fires stay as they are.
+- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core and its pulse ring. The core on your back stays warm; the row `sleeper.carried_core_warm` set to 0 turns it blue too. Fires stay as they are.
 - **Default: OFF.** Off is the orange glow of today. Works in every playground (read as Play starts).
 - **To turn it on:** write `enemy.ice_blue_glow,1`
 - **To turn it off again:** delete the row, or write `enemy.ice_blue_glow,0`
@@ -168,6 +168,22 @@
 - **Default: OFF.** Off is how it is today: it leaves the snow as it was.
 - **To turn it on:** write `enemy.packs_snow,1`
 - **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
+
+### One weight: things weigh what they are
+
+- **Its name in the file:** `haul.one_weight`
+- **What it does:** a thing weighs its drawn size times what its material weighs (wood 500 kg a cubic metre, rock 2600; the list is `Tables/materials.csv`). In the pack: a stick 1.1 kg (was 2), a kindling 0.2 kg (was 0.5), a flake 0.2 kg (was 1). In the arms, on the sledge and dragged, wood weighs as thick as it is drawn: a branch 2.5 kg, a split log 8.4 kg, a trunk 155 kg (was 39), so a trunk drags much slower. The hand rock is drawn smaller, 14 x 9 x 12 cm, and still weighs 2 kg. How long wood burns does not change. The pack's limit and how many fit in one place do not change.
+- **Default: OFF.** Off means every weight and the hand rock's size are exactly as today.
+- **To turn it on:** write `haul.one_weight,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `haul.one_weight,0`
+
+### The Watcher: a storm and trees hide him
+
+- **Its name in the file:** `watch.poor_sight`
+- **What it does:** in a storm, or with three trees standing within 6 m of him, the Watcher sees him only poorly. It cannot lock on, and wanted falls. A storm is a blizzard whose own wind is 10 m/s or more; an ordinary night (6 m/s) does not hide him. Fog alone never hides him. The numbers are the rows `watch.hide_storm_wind_ms`, `watch.hide_trees_m` and `watch.hide_trees_n`.
+- **Default: OFF.** Off is how it is today: weather and trees make no difference to the Watcher. It does something only where the Watcher's gaze itself is on (`WatchGazeSettings`, off today).
+- **To turn it on:** write `watch.poor_sight,1`
+- **To turn it off again:** delete the row, or write `watch.poor_sight,0`
 
 ## Checked on 29 December
 
