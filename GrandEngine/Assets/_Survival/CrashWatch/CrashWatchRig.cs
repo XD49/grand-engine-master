@@ -245,13 +245,15 @@ namespace GE.Survival.CrashWatch
         readonly Dictionary<string, (double ms, int n)> tm = new Dictionary<string, (double ms, int n)>();
         void TmAdd(string k, System.Diagnostics.Stopwatch w) { tm.TryGetValue(k, out var v); tm[k] = (v.ms + w.Elapsed.TotalMilliseconds, v.n + 1); }
         public void TmSay(string when) { if (tm.Count == 0) return; string o = ""; foreach (var kv in tm) o += $" {kv.Key} {kv.Value.ms:0} ms in {kv.Value.n} call(s);"; tm.Clear(); Debug.Log($"CW timing ({when}): the crash rig's start steps, real ms on the main thread (LayStart holds LayCrash and SolidFloors if they ran inside it; steps spread over frames are not in here):{o}"); }
+        // the crash's own place: with the rebuild on, where the layout wakes him (the calm zone, the patrols, the sleepers and the Watcher's mountain are measured from it); off, the old wake spot as before
+        Vector3 Home(Vector3 old) { var l = RebuildOn(S) && S.crashOn ? CrashLayout.Current : null; return l != null && l.Ok && l.Seed == T.Seed && l.WakePut != null ? new Vector3(l.Stand.x, T.Gen.Height(l.Stand.x, l.Stand.y), l.Stand.y) : old; }
         void LayStart() { var tmS = System.Diagnostics.Stopwatch.StartNew(); LayStartIn(); TmAdd("LayStart", tmS); } // the timing probe (the Lead 12-28): black-start time by step
         void LayStartIn()
         {
             // ONE-WORLD-1: a new start in the same world lays the SAME crash world. The night scene takes its start place from where he stands at that moment;
             // 1.33 m off his first place gave a world 1.33 m off and 69 cover rocks for 73 (cw31, check 7). The crash world keeps the first start place of its seed.
             if (pinSeed != T.Seed) { pinSeed = T.Seed; pinAt = ns.StartAt; }
-            SpawnAt = pinAt; CrashLaid = false; HullNightLaid = false; HullNightGivenUp = false; WokeAtHull = false; WakeNote = ""; wakeWay = null; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
+            SpawnAt = Home(pinAt); CrashLaid = false; HullNightLaid = false; HullNightGivenUp = false; WokeAtHull = false; WakeNote = ""; wakeWay = null; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
             if (charRoot) Destroy(charRoot.gameObject); charRoot = null; TreesCleared = CharredStumps = CharredSnags = CharredTrunks = 0;
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
@@ -2136,7 +2138,7 @@ namespace GE.Survival.CrashWatch
         IEnumerator BuildWatcher()
         {
             building = true; Built = false; var g = T.Gen; var sw = System.Diagnostics.Stopwatch.StartNew(); var t0 = Time.realtimeSinceStartup;
-            Vector3 sp = ns.StartAt; float cell = Mathf.Max(16f, S.farCellM), R = S.searchRadiusM + 1000f, edge = T.LandEdgeM; var lm = T.LandMiddle; // the land's own middle and edge (today: home and 5 km edge, as before)
+            Vector3 sp = Home(ns.StartAt); float cell = Mathf.Max(16f, S.farCellM), R = S.searchRadiusM + 1000f, edge = T.LandEdgeM; var lm = T.LandMiddle; // the land's own middle and edge (today: home and 5 km edge, as before)
             float x0 = Mathf.Max(lm.x - edge, sp.x - R), x1 = Mathf.Min(lm.x + edge, sp.x + R), z0 = Mathf.Max(lm.y - edge, sp.z - R), z1 = Mathf.Min(lm.y + edge, sp.z + R);
             int nx = Mathf.FloorToInt((x1 - x0) / cell) + 1, nz = Mathf.FloorToInt((z1 - z0) / cell) + 1; var h = new float[nx * nz];
             for (int j = 0; j < nz; j++)

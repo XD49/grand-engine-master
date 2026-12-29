@@ -14,10 +14,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             int code = 0;
             try
             {
-                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(CwScan.TerrainPath); var site = t.startSiteOn ? new Vector3(t.startSiteM.x, 0f, t.startSiteM.y) : Vector3.zero;
+                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(CwScan.TerrainPath); 
                 foreach (int seed in new[] { 1, 2, 3 })
                 {
-                    var g = new TerrainGen(seed, t.shape) { Scale = TerrainOne.Scales[0] }; g.Stamps = new LandStamps();
+                    var site = CwLayerSheets.At(t, seed); var g = t.GameLand(seed); g.Stamps = new LandStamps();
                     float wind = CrashLayout.WindTowardDeg(g, site); var l = CrashLayout.Make(g, site, wind);
                     Debug.Log("CW layout: " + l.Describe()); if (!l.Ok) code = 1;
                     float maxUp = 0f, maxDown = 0f, steep = 0f; var c = l.WakePut.At + l.UpSlide * 45f;

@@ -336,6 +336,41 @@ Stand-ins (CrashLayout.R): DriftHours 3, DriftWindMs 12, DriftMaxShare 3, DriftM
 
 Not in layer 6: snow on top of the pieces (Art's skins carry it), drift against wood and small things, any change to the falling snow or the slow world drift.
 
+## The crash on the 12 km land (29 Dec; the 12 km land is a switch that is OFF)
+
+The new land has a flat calm circle, 60 m in radius, at the start. A search from its centre puts most wrecks on dead flat ground.
+
+The rule on the 12 km land:
+- The seed picks a first place 100 to 150 m from the start centre. The search runs from there.
+- The wake place is at least 70 m from the centre and at most 200 m from it.
+- No piece lies on bare land steeper than 25 degrees. This also holds when a hull is laid on its side.
+- These numbers are stand-ins in `CrashLayout.R` (OffFlatM, OffFlatSpareM, FirstPlaceLoM, FirstPlaceHiM). 0 in OffFlatM gives the old search.
+- Today's land uses none of this.
+
+What follows the crash: where he spawns, the cold's zero height and floor, and the Watcher's home. The sleepers come from the rule on this land, not from the list, and wait until the Watcher stands.
+
+Seeds 1 to 12, three ways (full lines in `land12k_numbers.txt`):
+
+| | today's land | 12 km, from the centre | 12 km, off the circle |
+|---|---|---|---|
+| seeds refused | 0 | 0 | 0 |
+| mean slope under the pieces, degrees | 1.3 to 8.8 | 0.0 to 11.1 | 1.7 to 14.5 |
+| seeds with a mean slope under 1 degree | 0 | 4 | 0 |
+| steepest bare land under a piece | 19.5 | 23.5 | 24.6 |
+| he wakes, m from the start centre | 12 to 76 | 12 to 55 | 70 to 175 |
+| the Watcher's line to his place is open | 8 of 12 | 12 of 12 | 12 of 12 |
+| steepest step he cannot avoid on foot | 7.0, and seed 3's far fire has no dry way found | 10.0 | 12.5 |
+
+The types per seed are the same in all three: slide 2; broken 3, 4, 9, 10, 11, 12; tumbled 1, 5, 6, 7, 8.
+
+Hulls on a side, every seed forced tumbled with both rolled: 19 of 24 lie on a side (23 before the 25 degree limit also held there).
+
+Weak points: seeds 4, 9 and 11 span 22 to 25 m of height between pieces; seed 8 is still nearly flat; seed 4 lies across a steep bank; the Watcher's eye is taken 600 m over the peak in the numbers (approximate).
+
+Play, rebuild on: seeds 1, 5 and 7 lay 8 of 8 pieces, he wakes in the hull, 3 of 3 sleepers stand. Kept-land restart on seed 1 passes. The other nine seeds have numbers and maps, not play.
+
+Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cwCentre]`; `CwProbe.RunAndQuit -cwSeed N -cwL5 -cw12k`. Sheets stay on disk: `land12k/`, `land12k_centre/`, `layer5_12k/`.
+
 ## Layer 7, terms agreed with Coder 4 for the dead forest (29 Dec; not built, waits for the Lead's go)
 
 - The forest (branch survival/land-12k-1, 3d52e6d96, switch deadForest OFF, not yet run in Unity) has two slots: T.Gen.Valley.Forest.Burnt(x, z) and KeepFree(x, z). Null when the switch is off.

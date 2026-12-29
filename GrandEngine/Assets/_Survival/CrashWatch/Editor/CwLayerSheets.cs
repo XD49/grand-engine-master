@@ -10,11 +10,12 @@ namespace GE.Survival.CrashWatch.EditorTools
     // 1 bare land + water + wind; 2 + where the site sits (and the old place); 3 + slide line and the eight pieces; 4 the land after the stamps, faces over 45 degrees marked.
     public static class CwLayerSheets
     {
-        static string Out => "../reports/world/crash-rebuild/" + (On12k ? "land12k/" : "");
+        static string Out => "../reports/world/crash-rebuild/" + (On12k ? OnCircle ? "land12k_centre/" : "land12k/" : "");
         const int N = 512, Gap = 16, Head = 34, Foot = 12, SheetW = Gap + 3 * (N + Gap), SheetH = Head + N + Foot; const float SteepDeg = 45f; static float Px = 0.625f;
         // LAND-12K-1: with -cw12k the same sheets on the 12 km land, into land12k/; without it today's land. A copy of the settings, the asset is never touched
         public static bool On12k = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw12k") >= 0;
-        public static TerrainSettings LandSet(bool on) { var t = Object.Instantiate(AssetDatabase.LoadAssetAtPath<TerrainSettings>(CwScan.TerrainPath)); t.shape.valley.land12k = on; return t; }
+        static bool OnCircle => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCentre") >= 0; // the rule as it was: the crash may lie on the flat start circle
+        public static TerrainSettings LandSet(bool on) { if (OnCircle) CrashLayout.R.OffFlatM = 0f; var t = Object.Instantiate(AssetDatabase.LoadAssetAtPath<TerrainSettings>(CwScan.TerrainPath)); t.shape.valley.land12k = on; return t; }
         public static Vector3 At(TerrainSettings t, int id) { var p = t.StartPlaceM(id); return new Vector3(p.x, 0f, p.y); }
         static Color[] col; static int CW = SheetW, CH = SheetH;
         static readonly Dictionary<char, string> Font = new Dictionary<char, string> {
@@ -301,6 +302,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     var l = s.L; float m = CrashLayout.R.WaterMarginM; bool moved = l.ShiftUpM != 0f || l.ShiftRightM != 0f || Mathf.Abs(l.OffWindDeg - l.RolledOffWindDeg) > 0.5f;
                     float edge = layer == 3 ? 0.7f : 1.4f;
+                    if (On12k) for (int hk = 0; hk < 720; hk++) if (hk / 12 % 2 == 0) { var hc = s.Site + CrashLayout.Dir(hk * 0.5f) * 60f; float hx = (hc.x - s.C.x) / Px + N / 2, hy = (hc.y - s.C.y) / Px + N / 2; if (hx >= 0f && hx < N && hy >= 0f && hy < N) Disc(ox + hx, oy + hy, new Color(0.55f, 1f, 0.6f), 1f); } // the flat start circle (dashed green)
                     for (int j = 0; j < N; j++) for (int i = 0; i < N; i++)
                     {
                         var w = new Vector2(s.C.x + (i - N / 2) * Px, s.C.y + (j - N / 2) * Px);

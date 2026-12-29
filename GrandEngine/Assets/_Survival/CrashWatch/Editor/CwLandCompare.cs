@@ -14,6 +14,18 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool Wet(TerrainGen g, Vector2 p) => g.WaterLevel(p.x, p.y) > g.BareHeight(p.x, p.y) + 0.05f;
         static float Slope(TerrainGen g, Vector2 p, float c = 2f) { float gx = (g.BareHeight(p.x + c, p.y) - g.BareHeight(p.x - c, p.y)) / (2f * c), gz = (g.BareHeight(p.x, p.y + c) - g.BareHeight(p.x, p.y - c)) / (2f * c); return Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg; }
         static float WetOnWay(TerrainGen g, Vector2 a, Vector2 b) { float len = Vector2.Distance(a, b), wet = 0f; int n = Mathf.Max(1, Mathf.CeilToInt(len)); for (int i = 0; i <= n; i++) if (Wet(g, Vector2.Lerp(a, b, i / (float)n))) wet += len / n; return wet; }
+        // the easiest dry way on foot from a to each b on the land as cut: the steepest 2 m step he cannot avoid, deg (999 = no dry way within 260 m of a). Straight lines tell nothing of a bank between two pieces
+        static float[] EasiestWay(TerrainGen g, Vector2 a, List<Vector2> to)
+        {
+            const float C = 2f; const int H = 130, W = 2 * H + 1; var h = new float[W * W]; var wet = new bool[W * W]; var need = new int[W * W]; for (int i = 0; i < W * W; i++) { var p = a + new Vector2(i % W - H, i / W - H) * C; h[i] = g.BareHeight(p.x, p.y); wet[i] = Wet(g, p); need[i] = int.MaxValue; }
+            var b = new List<int>[181]; for (int i = 0; i < b.Length; i++) b[i] = new List<int>(); int s0 = H * W + H; need[s0] = 0; b[0].Add(s0);
+            for (int v = 0; v < b.Length; v++) for (int n = 0; n < b[v].Count; n++)
+            {
+                int c = b[v][n]; if (need[c] != v) continue; int cx = c % W, cz = c / W;
+                for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { int x = cx + dx, z = cz + dz, q = z * W + x; if ((dx == 0 && dz == 0) || x < 0 || z < 0 || x >= W || z >= W || wet[q]) continue; int d = Mathf.Max(v, Mathf.CeilToInt(2f * Mathf.Rad2Deg * Mathf.Atan(Mathf.Abs(h[q] - h[c]) / (C * Mathf.Sqrt(dx * dx + dz * dz))))); if (d < need[q]) { need[q] = d; b[Mathf.Min(d, 180)].Add(q); } }
+            }
+            var r = new float[to.Count]; for (int k = 0; k < r.Length; k++) { int x = Mathf.RoundToInt((to[k].x - a.x) / C) + H, z = Mathf.RoundToInt((to[k].y - a.y) / C) + H; int m = x < 0 || z < 0 || x >= W || z >= W ? int.MaxValue : need[z * W + x]; r[k] = m == int.MaxValue ? 999f : m * 0.5f; } return r;
+        }
         // the Watcher's mountain by the rig's own rule (highest ground 500 to searchRadiusM out, 64 m cells, then 8 m), inside the land's edge
         static Vector3 Peak(TerrainGen g, Vector3 sp, float radius, Vector2 mid, float edge)
         {
@@ -46,9 +58,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             try
             {
                 float eyeOver = 0f; foreach (var a in System.Environment.GetCommandLineArgs()) if (a.StartsWith("-cwEyeOver=")) eyeOver = float.Parse(a.Substring(11), System.Globalization.CultureInfo.InvariantCulture);
-                foreach (bool on in new[] { false, true })
+                float offM = CrashLayout.R.OffFlatM; foreach (int run in new[] { 0, 1, 2 })
                 {
-                    var t = CwLayerSheets.LandSet(on); string land = on ? "12KM" : "TODAY"; int refused = 0, walkBad = 0;
+                    bool on = run > 0; var t = CwLayerSheets.LandSet(on); CrashLayout.R.OffFlatM = run == 2 ? offM : 0f; string land = run == 0 ? "TODAY" : run == 1 ? "12KM-CENTRE" : "12KM-OFF"; int refused = 0, walkBad = 0;
                     for (int id = 1; id <= 12; id++)
                     {
                         var sw = System.Diagnostics.Stopwatch.StartNew(); var g = t.GameLand(id); double made = sw.Elapsed.TotalSeconds; var site = CwLayerSheets.At(t, id); g.Stamps = new LandStamps(); var c0 = new Vector2(site.x, site.z);
@@ -65,10 +77,16 @@ namespace GE.Survival.CrashWatch.EditorTools
                             Vector2 mid = on ? new Vector2(0.5f * Land12k.WorldM, 0.5f * Land12k.WorldM) - g.Valley.SpawnM : Vector2.zero; var pk = Peak(g, site, S.searchRadiusM, mid, on ? Land12k.EdgeM : TerrainOne.EdgeM); var eye = pk + Vector3.up * eyeOver;
                             int seen = 0; foreach (var p in l.Puts) if (Seen(g, p.Centre.x, p.Centre.y, eye)) seen++;
                             Debug.Log($"CWCMP {land} seed {id:00} PLACED {tn[l.Type]}; moved {Mathf.Sqrt(l.ShiftUpM * l.ShiftUpM + l.ShiftRightM * l.ShiftRightM):0} m, turned {l.OffWindDeg - l.RolledOffWindDeg:+0;-0;0}; unevenness {l.RoughM:0.0} m; slope under the pieces mean {meanS / ns:0.0} most {maxS:0.0}, under the wake place {l.WakeLandWasDeg:0.0}, shelf {(l.Shelf != null ? "yes" : "no")}; water nearest the crash {l.ShapeToWaterM:0.0} m; dry walk to every piece {(bad == 0 ? "yes" : "NO:" + walk)}; fires in water {fireWet}; fires from the wake hull, m:{far} pieces over 60 m from the start {outside} of {ns}, farthest {farthest:0}; wind toward {wind:0}; Watcher: peak {pk.x:0},{pk.z:0}, {pk.y - g.Height(site.x, site.z):0} m up, {new Vector2(pk.x - site.x, pk.z - site.z).magnitude:0} m off, sees his place {(Seen(g, l.Stand.x, l.Stand.y, eye) ? "yes" : "NO")} and {seen} of {ns} pieces |{rel} land {made:0.0} s, layout {lay:0.0} s");
-                            Debug.Log($"CWCMP {land} seed {id:00} SLEEPERS {Sleepers(g, id, site, eye, S)}");
+                            { float near = float.MaxValue; int inC = 0, firesIn = 0; foreach (var p in l.Puts) { near = Mathf.Min(near, Vector2.Distance(p.Centre, c0) - p.Rad); if (Vector2.Distance(p.Centre, c0) < 60f) inC++; } foreach (var f in l.Fires) if (Vector2.Distance(f.At, c0) < 60f) firesIn++;
+                              float gLo = float.MaxValue, gHi = float.MinValue; foreach (var p in l.Puts) { float h = g.BareHeight(p.Centre.x, p.Centre.y); gLo = Mathf.Min(gLo, h); gHi = Mathf.Max(gHi, h); }
+                              Debug.Log($"CWCMP {land} seed {id:00} PLACE he wakes {Vector2.Distance(l.Stand, c0):0} m from the start centre, bearing {CrashLayout.Bearing(l.Stand - c0):0}; pieces in the 60 m circle {inC} of {l.Puts.Count}, fires in it {firesIn} of {l.Fires.Count}; the pieces span {gHi - gLo:0.0} m of height; the circle lies {g.BareHeight(c0.x, c0.y) - g.BareHeight(l.Stand.x, l.Stand.y):+0.0;-0.0} m against his place; dry walk to the circle {(WetOnWay(g, l.Stand, c0) == 0f ? "yes" : "NO")}"); }
+                            { var to = new List<Vector2>(); var nm = new List<string>(); foreach (var p in l.Puts) if (!p.Wake) { to.Add(p.Centre); nm.Add(p.Name); } foreach (var f in l.Fires) if (f.Kind == "far") { to.Add(f.At); nm.Add("far fire"); }
+                              var e = EasiestWay(g, l.Stand, to); int wk = 0; string over = ""; for (int k = 0; k < e.Length; k++) { if (e[k] > e[wk]) wk = k; if (e[k] > 35f) over += $" {nm[k]} {e[k]:0};"; } var keep = g.Stamps; g.Stamps = new LandStamps(); float bareS = 0f; foreach (var p in l.Puts) bareS = Mathf.Max(bareS, Slope(g, p.Centre)); g.Stamps = keep;
+                              Debug.Log($"CWCMP {land} seed {id:00} WAY on foot, the steepest 2 m step he cannot avoid: {e[wk]:0.0} deg, to {nm[wk]}{(over == "" ? "" : "; over 35:" + over)}; the bare land under the pieces is {bareS:0.0} deg at most"); }
+                            Debug.Log($"CWCMP {land} seed {id:00} SLEEPERS {Sleepers(g, id, new Vector3(l.Stand.x, 0f, l.Stand.y), eye, S)}");
                         }
                     }
-                    Debug.Log($"CWCMP {land} SUM: refused {refused}, seeds with a wet walk {walkBad}");
+                    CrashLayout.R.OffFlatM = offM; Debug.Log($"CWCMP {land} SUM: refused {refused}, seeds with a wet walk {walkBad}");
                 }
             }
             catch (System.Exception e) { Debug.LogError("CWCMP Exception " + e); code = 3; }

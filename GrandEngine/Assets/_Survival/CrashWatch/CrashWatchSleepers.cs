@@ -104,7 +104,7 @@ namespace GE.Survival.CrashWatch
         // places first (the rocks keep clear of them), bodies once the swarm can be made
         public static void Tick(CrashWatchRig r)
         {
-            var S = r.S; if (!S.sleepersOn || !r.CrashLaid || !r.CrashRoot) return;
+            var S = r.S; if (!S.sleepersOn || !r.CrashLaid || !r.CrashRoot) return; if (pickedFor != r.CrashRoot && r.T.Land12kOn && S.watcherOn && !r.Built) return; /* LAND-12K-1: the rule asks what the Watcher sees, so it waits for the Watcher's eye (today's list does not ask) */
             if (pickedFor != r.CrashRoot)
             {
                 pickedFor = r.CrashRoot; Spots.Clear(); Made.Clear(); Picked = true; firstRaidSet = false; if (table == null) Load();
