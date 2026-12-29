@@ -77,7 +77,19 @@ namespace GE.Survival.Hud.EditorTools
 
         // the brightness of the snow on a ring round a place, in a picture from above by day
         static float ringLight;
-        static IEnumerator SootStill(string name, Vector3 at, float ring)
+        // the same on a second ring, clean snow past the mark
+        static float cleanLight;
+        static float RingLight(Camera cam, Texture2D t, Vector3 at, float ring)
+        {
+            float sum = 0f;
+            for (int k = 0; k < 24; k++)
+            {
+                var v = cam.WorldToViewportPoint(Ground(at + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * ring));
+                sum += t.GetPixelBilinear(v.x, v.y).grayscale;
+            }
+            return sum / 24f;
+        }
+        static IEnumerator SootStill(string name, Vector3 at, float ring, float cleanRing = 2.2f)
         {
             float clock = O.Clock.T;
             O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f);
@@ -104,13 +116,8 @@ namespace GE.Survival.Hud.EditorTools
                 Directory.CreateDirectory(to);
                 File.WriteAllBytes(Path.Combine(to, name + (above ? "_above.png" : "_4m.png")), t.EncodeToPNG());
             }
-            float sum = 0f;
-            for (int k = 0; k < 24; k++)
-            {
-                var v = cam.WorldToViewportPoint(Ground(at + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * ring));
-                sum += t.GetPixelBilinear(v.x, v.y).grayscale;
-            }
-            ringLight = sum / 24f;
+            ringLight = RingLight(cam, t, at, ring);
+            cleanLight = RingLight(cam, t, at, cleanRing);
             cam.targetTexture = null;
             Object.Destroy(cam.gameObject);
             Object.Destroy(rt);
@@ -165,11 +172,14 @@ namespace GE.Survival.Hud.EditorTools
             var pit = Wood.W.Pits.Near(new Vector2(at.x, at.z));
             Say(pit != null && Vector2.Distance(pit.At, new Vector2(at.x, at.z)) < 1f, "the fire has its hole in the snow");
             if (pit == null) yield break;
-            // where soot must be seen: just outside the hole, inside the mark
-            float seen = pit.R * (1f + 0.3f * (set.ringX - 1f));
-            Say(SootRing(at, seen) > 0.3f, $"past the melted edge ({pit.R:0.00} m) there is soot: {SootRing(at, seen):0.00} at {seen:0.00} m");
+            // where soot must be seen: just outside the hole
+            var mid = Ground(new Vector3(pit.At.x, 0f, pit.At.y));
+            float seen = pit.R + 0.3f * set.edgeM;
+            Log("   past the edge: " + string.Join("  ", new[] { 0.1f, 0.25f, 0.5f, 0.75f, 1f, 1.5f }.Select(d => $"+{d:0.00} m {SootRing(mid, pit.R + d):0.00}")));
+            Say(SootRing(mid, seen) > 0.6f, $"just past the melted edge ({pit.R:0.00} m) the soot is strong: {SootRing(mid, seen):0.00} at {seen:0.00} m");
+            Say(SootRing(mid, pit.R + set.edgeM) < 0.5f * SootRing(mid, seen), $"it thins out past the edge: {SootRing(mid, pit.R + set.edgeM):0.00} at {pit.R + set.edgeM:0.00} m");
             Say(SootRing(at, 6f) < 0.01f, $"none at 6 m: {SootRing(at, 6f):0.00}");
-            yield return SootStill("fire_2_ten_minutes", at, seen);
+            yield return SootStill("fire_2_ten_minutes", mid, seen);
             Say(ringLight < 0.85f * clean, $"IN THE PICTURE the snow round the hole is darker: {ringLight:0.00} against {clean:0.00} clean");
 
             // 2. a burning stick dropped alone
@@ -187,12 +197,21 @@ namespace GE.Survival.Hud.EditorTools
                 Keep();
                 yield return null;
             }
-            float most = new[] { 0f, 0.2f, 0.3f }.Max(r => SootRing(stick.Mid, r));
-            Say(most > 0.2f && SootRing(stick.Mid, 1.5f) < 0.01f, $"a dropped torch leaves one small mark: soot at {SootRow(stick.Mid)}");
-            yield return SootStill("torch_mark", stick.Mid, 0.3f);
+            // it melts a small hole of its own: the mark must show past that
+            var stickPit = Wood.W.Pits.Near(new Vector2(stick.Mid.x, stick.Mid.z));
+            bool own = stickPit != null && Vector2.Distance(stickPit.At, new Vector2(stick.Mid.x, stick.Mid.z)) < 1f;
+            var markAt = own ? Ground(new Vector3(stickPit.At.x, 0f, stickPit.At.y)) : stick.Mid;
+            float past = own ? stickPit.R + 0.1f : 0.2f;
+            Say(SootRing(markAt, past) > 0.6f && SootRing(markAt, 2f) < 0.01f, $"a dropped torch leaves one small mark past its hole ({(own ? stickPit.R : 0f):0.00} m): soot at {SootRow(markAt)}");
+            yield return SootStill("torch_mark", markAt, past);
+            Say(ringLight < 0.8f * cleanLight, $"IN THE PICTURE the dropped torch's mark is plain: {ringLight:0.00} against {cleanLight:0.00} clean");
 
             // 2b. a torch burnt down to the hand and let go. FORCED: the hand's burning is not waited for, all but its last part is made ash
-            var down = Wood.W.MakeOf("stick", k0.cm, k0.len, 0f, he + up - half, he + up + half);
+            // well away from the fire and from the other stick: their soot must not be read as the mark
+            var by = Ground(he + new Vector3(-8f, 0f, 0f));
+            O.Move.Place(by, 270f);
+            yield return Kept(3);
+            var down = Wood.W.MakeOf("stick", k0.cm, k0.len, 0f, by + up - half, by + up + half);
             Wood.W.Pieces.Add(down);
             yield return Wait(0.2);
             bool held = Wood.TakeIntoHand(down);
@@ -221,16 +240,21 @@ namespace GE.Survival.Hud.EditorTools
             Say(!down.AnyHot, "it lies there dead");
             var end = down.S[0].At;
             float smudge = new[] { 0f, 0.2f }.Max(r => SootRing(end, r));
-            Say(smudge > 0.2f && smudge < 0.9f && SootRing(end, 1.2f) < 0.01f, $"let go it leaves the same small mark: soot at {SootRow(end)}");
-            yield return SootStill("torch_burnt_down_mark", end, 0.3f);
+            float clear = new[] { mid, markAt }.Min(q => Vector2.Distance(new Vector2(q.x, q.z), new Vector2(end.x, end.z)));
+            Say(clear > 6f, $"it lies {clear:0.0} m from the nearest fire");
+            Say(smudge > 0.9f && SootRing(end, 1.2f) < 0.01f, $"let go it leaves the same small mark: soot at {SootRow(end)}");
+            yield return SootStill("torch_burnt_down_mark", end, 0.2f);
+            Say(ringLight < 0.8f * cleanLight, $"IN THE PICTURE the burnt-down torch's mark is plain: {ringLight:0.00} against {cleanLight:0.00} clean");
+            O.Move.Place(he, 90f);
+            yield return Kept(2);
 
             // 3. a save and a load give the soot back, and the load writes nothing by itself
             string save = Path.Combine(Application.temporaryCachePath, "fire_soot.sav");
-            float before = SootRing(at, seen);
+            float before = SootRing(mid, seen);
             Log("   " + O.SaveDebug(save));
             Log("   " + O.LoadDebug(save));
             yield return Kept(4);
-            float after = SootRing(at, seen);
+            float after = SootRing(mid, seen);
             Say(after > before - 0.02f && after < before + 0.08f, $"a save and a load: {before:0.00} before, {after:0.00} after");
 
             // 4. he walks away while a fire burns: what it burnt without him is on the snow when he is back

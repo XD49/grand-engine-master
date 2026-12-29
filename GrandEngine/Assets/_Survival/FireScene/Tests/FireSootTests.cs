@@ -22,6 +22,24 @@ namespace GE.Survival.FireScene.Tests
         readonly List<(Vector2 at, float r, float a)> marks = new List<(Vector2, float, float)>();
         FireSootCount Count() => new FireSootCount(new FireSootSettings(), (at, r, a) => marks.Add((at, r, a)));
         float Sum => marks.Sum(m => m.a);
+        // the soot on the snow at a place, by the layer's own rule: full to half a mark's radius, thinning out to nothing at it
+        float Soot(Vector2 at)
+        {
+            at = new Vector2(Mathf.Round(at.x * 4f) / 4f, Mathf.Round(at.y * 4f) / 4f);
+            float sum = 0f;
+            foreach (var m in marks)
+            {
+                float f = Mathf.Clamp01((1f - (m.at - at).magnitude / m.r) * 2f);
+                sum += m.a * f * f * (3f - 2f * f);
+            }
+            return sum;
+        }
+        float Ring(Vector2 mid, float r)
+        {
+            float sum = 0f;
+            for (int k = 0; k < 24; k++) sum += Soot(mid + r * new Vector2(Mathf.Cos(k * Mathf.PI / 12f), Mathf.Sin(k * Mathf.PI / 12f)));
+            return sum / 24f;
+        }
 
         static WoodPiece Lay(WoodFire w, string kind, float cm, float len, Vector3 at, bool alight)
         {
@@ -63,17 +81,66 @@ namespace GE.Survival.FireScene.Tests
         }
 
         [Test]
-        public void ANightOfTenMinutesIsTheFullLookInARingWiderThanTheFire()
+        public void ANightOfTenMinutesIsTheFullLookJustPastTheEdgeOfTheHole()
         {
             var w = Fire3(out _);
-            float r = w.Groups.Max(g => g.Radius);
-            Assert.Greater(r, 0f);
             var c = Count();
             c.From(w);
             Burning(w, w.Pits, c, 600f);
-            Assert.AreEqual(1f, Sum, 0.06f);
-            Assert.GreaterOrEqual(marks.Min(m => m.r), 1.5f * r - 1e-3f);
-            Assert.AreEqual(1.5f * Mathf.Max(r, w.Pits.Pits[0].R), marks.Last().r, 0.05f, "past the edge of the hole it has melted");
+            var pit = w.Pits.Pits[0];
+            Assert.Greater(pit.R, 0.8f, "the hole has grown");
+            Debug.Log($"hole {pit.R:0.00} m; soot past its edge: " + string.Join("  ", new[] { 0.15f, 0.3f, 0.5f, 0.8f, 1.1f, 1.5f }.Select(d => $"+{d:0.00} m {Ring(pit.At, pit.R + d):0.00}")));
+            Assert.Greater(Ring(pit.At, pit.R + 0.15f), 0.85f);
+            Assert.Less(Ring(pit.At, pit.R + 0.15f), 1.05f, "no cell is told twice");
+            Assert.Greater(Ring(pit.At, pit.R + 0.15f), Ring(pit.At, pit.R + 0.5f) + 0.2f);
+            Assert.Greater(Ring(pit.At, pit.R + 0.4f), 0.3f);
+            Assert.Less(Ring(pit.At, pit.R + 0.9f), 0.12f);
+            Assert.AreEqual(0f, Ring(pit.At, pit.R + 1.6f), 1e-4f);
+        }
+
+        // at every minute the snow just past the edge is the darkest there is outside the hole
+        [Test]
+        public void TheRingGoesOutWithTheHole()
+        {
+            var w = Fire3(out _);
+            var c = Count();
+            float first = 0f;
+            for (int min = 1; min <= 10; min++)
+            {
+                Burning(w, w.Pits, c, 60f);
+                var pit = w.Pits.Pits[0];
+                if (min == 1) first = pit.R;
+                float edge = Ring(pit.At, pit.R + 0.15f);
+                Assert.Greater(edge, 0.8f * (0.1f * min - 0.05f), $"minute {min}");
+                for (float d = 0.4f; d < 1.6f; d += 0.2f) Assert.Less(Ring(pit.At, pit.R + d), edge, $"minute {min}, {d:0.0} m out");
+            }
+            Assert.Greater(w.Pits.Pits[0].R, first + 0.1f);
+        }
+
+        [Test]
+        public void TheRingIsRaggedAndReachesFurtherDownwind()
+        {
+            var w = Fire3(out _);
+            var c = Count();
+            Burning(w, w.Pits, c, 600f);
+            var pit = w.Pits.Pits[0];
+            var round = new List<float>();
+            for (int k = 0; k < 24; k++) round.Add(Soot(pit.At + (pit.R + 0.5f) * new Vector2(Mathf.Cos(k * Mathf.PI / 12f), Mathf.Sin(k * Mathf.PI / 12f))));
+            Assert.Greater(round.Max() - round.Min(), 0.25f);
+            float calm = Side(pit, 1f) - Side(pit, -1f);
+            marks.Clear();
+            w = Fire3(out _);
+            c = Count();
+            c.Wind = Vector2.right;
+            Burning(w, w.Pits, c, 600f);
+            Assert.Greater(Side(w.Pits.Pits[0], 1f) - Side(w.Pits.Pits[0], -1f), calm + 0.1f);
+        }
+        // the mean on one side of the hole, half a metre past its edge
+        float Side(FirePits.Pit pit, float x)
+        {
+            float sum = 0f;
+            for (int k = -4; k <= 4; k++) sum += Soot(pit.At + (pit.R + 0.5f) * new Vector2(x * Mathf.Cos(k * 0.15f), Mathf.Sin(k * 0.15f)));
+            return sum / 9f;
         }
 
         [Test]
@@ -99,8 +166,10 @@ namespace GE.Survival.FireScene.Tests
             Burning(w, w.Pits, c, 300f);
             foreach (var g in p.S) c.Burnt(p, g);
             Assert.Less(marks.Count, 5);
-            foreach (var m in marks) Assert.AreEqual(0.6f, m.a);
-            Assert.Greater(marks.Last().r, 1.15f * w.Pits.Pits[0].R, "it shows past the hole the stick has melted");
+            foreach (var m in marks) Assert.AreEqual(1.5f, m.a);
+            var pit = w.Pits.Pits[0];
+            Assert.Greater(Ring(pit.At, pit.R + 0.1f), 0.8f, "black past the hole the stick has melted");
+            Assert.AreEqual(0f, Ring(pit.At, pit.R + 1f), 1e-4f);
         }
 
         // burnt in the hand, then only its last part is left, dead
@@ -135,8 +204,8 @@ namespace GE.Survival.FireScene.Tests
             Assert.AreEqual(0, marks.Count, "none in the air");
             for (int k = 0; k < 5; k++) c.Look(w);
             Assert.AreEqual(1, marks.Count);
-            Assert.AreEqual(0.6f, marks[0].a);
-            Assert.AreEqual(0.35f, marks[0].r);
+            Assert.AreEqual(1.5f, marks[0].a);
+            Assert.AreEqual(0.5f, marks[0].r);
             Assert.AreEqual(p.S[0].At.x, marks[0].at.x, 1e-3f, "where its charred end lies");
         }
 
@@ -182,6 +251,20 @@ namespace GE.Survival.FireScene.Tests
         }
 
         [Test]
+        public void WoodBurntThroughInAFireDarkensItsRing()
+        {
+            var w = Fire3(out var last);
+            var c = Count();
+            w.Pits.Step(w, 1f, true);
+            c.Look(w);
+            for (int k = 0; k < 10; k++) foreach (var g in last.S) c.Burnt(last, g);
+            Assert.AreEqual(0, marks.Count, "told at the next look");
+            c.Look(w);
+            var pit = w.Pits.Pits[0];
+            Assert.AreEqual(10f * 0.98f * last.S.Sum(g => g.Kg0) / 12f, Ring(pit.At, pit.R + 0.1f), 0.1f);
+        }
+
+        [Test]
         public void AFireFarAwayCountsUntilItDiedOrUntilNow()
         {
             foreach (var (dies, now, min) in new[] { (400.0, 1000.0, 5f), (4000.0, 700.0, 10f), (100.0, 900.0, 0f) })
@@ -192,8 +275,8 @@ namespace GE.Survival.FireScene.Tests
                 page.Pieces.AddRange(w.Pieces);
                 page.Fires.Add(new WoodFireRig.FrozenFire { At = new Vector3(0.35f, 0f, 0.09f) - Vector3.one * 5f, DiesAt = dies });
                 Count().Back(page, Vector3.one * 5f, now);
-                Assert.AreEqual(min * 0.1f, Sum, 1e-4f, $"died at {dies}, back at {now}");
-                if (min > 0f) Assert.AreEqual(new Vector2(0.35f, 0.09f).x, marks[0].at.x, 1e-3f);
+                Assert.AreEqual(min * 0.1f, Soot(new Vector2(0.35f, 0.09f)), 0.02f, $"died at {dies}, back at {now}");
+                if (min == 0f) Assert.AreEqual(0, marks.Count);
             }
         }
 
