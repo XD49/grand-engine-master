@@ -31,6 +31,19 @@ namespace GE.Survival.Camp
             slitLight.type = LightType.Point; slitLight.range = 3f; slitLight.color = new Color(1f, 0.62f, 0.3f); slitLight.intensity = 0f; slitLight.shadows = LightShadows.None;
             steam.Play(); return steam;
         }
+        // ONE-F-1: F is the box's only while he looks at it more than at a loose thing or a piece of wood (the take's own rule: degrees off the aim, and 5 a metre); a hold begun on the box stays its own.
+        static GE.Survival.Loop.LoopInventory bag;
+        public static bool OwnsF(Camera cam, Transform body, Vector3 box, GE.Survival.FireScene.WoodFireRig wood, bool holding)
+        {
+            if (!bag) bag = Object.FindAnyObjectByType<GE.Survival.Loop.LoopInventory>(); if (!bag) return true;
+            if (!holding || !FKey.Owned)
+            {
+                if (wood && wood.Aimed != null && wood.AimedDirect) return false;
+                var f = cam.transform.forward; Vector2 F2(Vector3 v) => new Vector2(v.x, v.z);
+                if (bag.ItemAimed(out float loose) && loose < GE.Survival.FireScene.FireRig.AimCostOf(new Vector2(f.x, f.z).normalized, F2(cam.transform.position), F2(body.position), F2(box))) return false;
+            }
+            FKey.Own(); return true;
+        }
         static Material steamMat;
         // one material for every box's steam
         static Material SteamMat()

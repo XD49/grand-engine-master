@@ -78,6 +78,7 @@ namespace GE.Survival.Camp
         {
             aimed = null; var s = ex.settings; var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; if (!cam) return; var cf = cam.transform.forward; cf.y = 0f;
             foreach (var b in all) { if (!b.Root || b.OpenAt >= 0f || Flat(p.position - b.Box.At) > s.boxReachM) continue; var tc = b.Box.At - cam.transform.position; tc.y = 0f; if (Vector3.Angle(cf, tc) <= s.boxAimDeg) aimed = b; else b.Hold = 0f; }
+            if (aimed != null && !FKey.CoreOwns && !BoxParts.OwnsF(cam, p, aimed.Box.At, rig, Keyboard.current != null && Keyboard.current.fKey.isPressed)) { aimed.Hold = 0f; aimed = null; } // ONE-F-1
             if (aimed == null) return; var a = aimed; var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed && !FKey.CoreOwns; if (FKey.CoreOwns) { a.Hold = 0f; rig.Say(FKey.CoreWord, 0.3f); return; }
             if (T.Ground.SnowDepth(a.Box.At.x, a.Box.At.z) - s.boxSize.y >= -0.1f)
             {

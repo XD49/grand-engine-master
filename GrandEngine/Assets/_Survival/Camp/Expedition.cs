@@ -75,45 +75,33 @@ namespace GE.Survival.Camp
             for (int k = 0; k < settings.landmarkItems.Length; k++)
             {
                 // PLAY-FIX: beside the box, not in front of it (aimed at the box, hold F took the cobbles)
-                var at = new Vector3(near.x, 0f, near.z) + side * ((k % 2 == 0 ? 1f : -1f) * (settings.landmarkSideM + 0.4f * (k / 2))) - away * ((k % 2) * 0.35f); at.y = Surf(at.x, at.z) + settings.patchLiftM;
+                var at = new Vector3(near.x, 0f, near.z) + side * ((k % 2 == 0 ? 1f : -1f) * (settings.landmarkSideM + 0.4f * (k / 2))) - away * ((k % 2) * 0.35f); at.y = Surf(at.x, at.z);
                 var th = items.SetByHand(settings.landmarkItems[k], at, Random.Range(0f, 360f), 0); if (th) LandmarkItems++;
             }
         }
-        GameObject patch;
-        // the churned snow: a ragged disc laid on the surface as it is now, cooler and darker than the fresh snow, with thrown clods;
-        // gone once the player digs here (the real dig shows then)
+        // the churned snow round the box. It was a ragged darker sheet laid on the snow: from close it read as a torn sheet with a hard edge, and he walked through it.
+        // Now (Lead 12-29) the real snow itself is roughed up, lumps and hollows of a few cm that fade out to the snow as it lies, with the thrown clods on it
         void Patch(Vector3 at)
         {
-            patch = new GameObject("Dug-at patch"); patch.transform.SetParent(root, false);
-            int rings = 6, segs = 28; float R = settings.patchM * 0.5f; var v = new List<Vector3>(); var tri = new List<int>();
-            float lift = settings.patchLiftM; // over the far (coarser) ground mesh too, so it reads from ~30 m
-            v.Add(new Vector3(at.x, Surf(at.x, at.z) + lift, at.z));
-            for (int r = 1; r <= rings; r++) for (int s = 0; s < segs; s++)
+            var g = T.Ground; float R = settings.patchM * 0.5f, reach = R * 1.4f; g.Nearest(at.x, at.z, out int ci, out int cj); int cells = Mathf.CeilToInt(reach / g.Cell);
+            for (int cz = cj - cells; cz <= cj + cells; cz++) for (int cx = ci - cells; cx <= ci + cells; cx++)
             {
-                float a = s * Mathf.PI * 2f / segs, rag = r == rings ? 0.75f + 0.45f * Mathf.PerlinNoise(s * 0.61f, 3.3f) : 1f, rr = R * r / rings * rag;
-                float x = at.x + Mathf.Cos(a) * rr, z = at.z + Mathf.Sin(a) * rr; v.Add(new Vector3(x, Surf(x, z) + (r == rings ? lift * 0.4f : lift), z));
+                if (!g.InRange(cx, cz)) continue; float dx = (cx - ci) * g.Cell, dz = (cz - cj) * g.Cell, r = Mathf.Sqrt(dx * dx + dz * dz); if (r > reach) continue;
+                float rough = Mathf.PerlinNoise((at.x + dx) * 2.7f + 31.7f, (at.z + dz) * 2.7f + 17.3f) * 2f - 1f, d = rough * settings.patchLiftM * Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(R * 0.6f, reach, r));
+                g.AddSnow(cx, cz, Mathf.Max(d, -g.SnowAt(cx, cz)));
             }
-            for (int s = 0; s < segs; s++) { tri.Add(0); tri.Add(1 + (s + 1) % segs); tri.Add(1 + s); }
-            for (int r = 1; r < rings; r++) for (int s = 0; s < segs; s++)
-            {
-                int a0 = 1 + (r - 1) * segs + s, a1 = 1 + (r - 1) * segs + (s + 1) % segs, b0 = a0 + segs, b1 = a1 + segs;
-                tri.Add(a0); tri.Add(a1); tri.Add(b0); tri.Add(a1); tri.Add(b1); tri.Add(b0);
-            }
-            for (int i = 0; i < v.Count; i++) v[i] -= at; patch.transform.position = at;
-            var mesh = new Mesh { name = "dug-at patch" }; mesh.SetVertices(v); mesh.SetTriangles(tri, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
-            if (!patchMat) { patchMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "churned snow" }; patchMat.SetColor("_BaseColor", settings.patchColour); patchMat.SetFloat("_Smoothness", 0.05f); }
-            patch.AddComponent<MeshFilter>().sharedMesh = mesh; var mr = patch.AddComponent<MeshRenderer>(); mr.sharedMaterial = patchMat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            clods = new GameObject("clods"); clods.transform.SetParent(root, false); // gone once the player digs here (the real dig shows then)
             var rnd = new System.Random(Mathf.RoundToInt(at.x * 7f + at.z * 13f));
             for (int k = 0; k < 9; k++)
             {
                 float a = (float)rnd.NextDouble() * Mathf.PI * 2f, rr = R * (0.55f + 0.5f * (float)rnd.NextDouble()), sz = 0.14f + 0.16f * (float)rnd.NextDouble();
-                var p = at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * rr; p.y = Surf(p.x, p.z) + settings.patchLiftM + sz * 0.2f;
-                var cl = GameObject.CreatePrimitive(PrimitiveType.Sphere); cl.name = "clod"; Destroy(cl.GetComponent<Collider>()); cl.transform.SetParent(patch.transform, true);
+                var p = at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * rr; p.y = Surf(p.x, p.z) + sz * 0.2f;
+                var cl = GameObject.CreatePrimitive(PrimitiveType.Sphere); cl.name = "clod"; Destroy(cl.GetComponent<Collider>()); cl.transform.SetParent(clods.transform, true);
                 cl.transform.position = p; cl.transform.localScale = new Vector3(sz, sz * 0.55f, sz * 0.8f); cl.transform.rotation = Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f);
                 cl.GetComponent<MeshRenderer>().sharedMaterial = clodMat ? clodMat : (clodMat = ClodMat());
             }
         }
-        Material patchMat, clodMat;
+        GameObject clods; Material clodMat;
         // Lead 12-17: a thin steam wisp from the warm slit, 2-3 m, leaning with the wind; seen by day from 30-60 m, faintly lit by the
         // slit at night; it stops once the lamp is taken
         ParticleSystem steam; Light slitLight;
@@ -374,7 +362,7 @@ namespace GE.Survival.Camp
         {
             var kb = Keyboard.current; if (kb == null || !kb.zKey.isPressed || Time.time < scoopT) return; scoopT = Time.time + settings.scoopS;
             var p = one.Valley.Player.transform; var at = p.position + p.forward * 1.1f; ScoopAt(at, p.right);
-            if (patch && Flat(at - BoxAt) < settings.patchM) { Destroy(patch); patch = null; } // the real dig shows from here
+            if (clods && Flat(at - BoxAt) < settings.patchM) { Destroy(clods); clods = null; } // the real dig shows from here
         }
         // one scoop at `at`, thrown 1.8 m toward `side` (a probe calls it too). Returns the snow taken, m3-ish (sum of metres)
         public float ScoopAt(Vector3 at, Vector3 side)
@@ -449,6 +437,8 @@ namespace GE.Survival.Camp
             BoxDistNow = Flat(p.position - BoxAt); var cf = cam.transform.forward; cf.y = 0f; var tc = top - cam.transform.position; tc.y = 0f;
             BoxAimDegNow = Vector3.Angle(cf, tc); // flat, like the items' aim: the third-person camera looks over the shoulder, so the box at the feet is below its line
             if (BoxDistNow > settings.boxReachM || BoxAimDegNow > settings.boxAimDeg) { OpenHold = 0f; return; }
+            if (!fHooked) { fHooked = true; fPrev = GE.Survival.Loop.LoopInventory.FClaimed; GE.Survival.Loop.LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || FKey.Owned; }
+            if (!FKey.CoreOwns && !BoxParts.OwnsF(cam, p, BoxAt, rig, kb != null && kb.fKey.isPressed)) { OpenHold = 0f; return; } // ONE-F-1: he looks at a loose thing more than at the box: F and the prompt are its
             BoxAimed = true; bool hold = kb != null && kb.fKey.isPressed && !FKey.CoreOwns;
             if (FKey.CoreOwns) { OpenHold = 0f; if (rig) rig.Say(FKey.CoreWord, 0.3f); return; } // CORE-WORDS-1: this F is the core's, the line says so
             if (!Uncovered)
@@ -457,7 +447,7 @@ namespace GE.Survival.Camp
                 if (!hold) { if (rig) rig.Say("a buried box: hold F to dig it out", 0.3f); return; }
                 if (rig) rig.Say("digging...", 0.3f);
                 if (Time.time >= scoopT) { scoopT = Time.time + settings.scoopS; FKey.Acted(); var side = Vector3.Cross(Vector3.up, (BoxAt - p.position).normalized); if (ScoopAt(BoxAt, Random.value < 0.5f ? side : -side) > 0f) FScoops++; }
-                if (patch && Flat(p.position - BoxAt) < settings.patchM + 3f) { Destroy(patch); patch = null; }
+                if (clods && Flat(p.position - BoxAt) < settings.patchM + 3f) { Destroy(clods); clods = null; }
                 return;
             }
             if (!hold) { OpenHold = 0f; if (rig) rig.Say("the box: hold F to open it", 0.3f); return; }
@@ -507,6 +497,7 @@ namespace GE.Survival.Camp
             SetLamp(true);
         }
         public void SetLamp(bool on) { LampOn = on && HasLamp; if (lamp) lamp.enabled = LampOn; Sfx.Play(LampOn ? "lamp_on" : "lamp_off", one.Valley.Player.transform.position + Vector3.up, 0.6f); }
-        void OnDestroy() { FKey.CrossHas.Remove(OnCross); if (root) Destroy(root.gameObject); if (glowMat) Destroy(glowMat); if (boxMat) Destroy(boxMat); }
+        bool fHooked; System.Func<bool> fPrev; // ONE-F-1: while the box owns F the bag takes nothing with it
+        void OnDestroy() { if (fHooked) { GE.Survival.Loop.LoopInventory.FClaimed = fPrev; fHooked = false; } FKey.CrossHas.Remove(OnCross); if (root) Destroy(root.gameObject); if (glowMat) Destroy(glowMat); if (boxMat) Destroy(boxMat); }
     }
 }

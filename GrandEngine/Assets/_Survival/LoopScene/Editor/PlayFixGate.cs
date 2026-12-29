@@ -102,7 +102,7 @@ namespace GE.Survival.LoopScene.EditorTools
             float held = Time.time - to; yield return Seconds(0.25f);
             Shot("b4_box_opening", box - fromFire * 3.2f + side * 1.4f + Vector3.up * 1.9f, box + Vector3.up * 0.3f, "PLAY-FIX: the box opening: the lid swings up, a warm light from inside");
             GateInput.Hold(Key.F, false); yield return Seconds(0.6f);
-            Shot("b5_box_open", box - fromFire * 3.2f + side * 1.4f + Vector3.up * 1.9f, box + Vector3.up * 0.3f, "PLAY-FIX: the box open, the lamp taken");
+            Shot("b5_box_open", box - fromFire * 3.2f + side * 1.4f + Vector3.up * 1.9f, box + Vector3.up * 0.3f, $"PLAY-FIX: the box open, {(ex.HasLamp ? "the lamp taken" : "no lamp in it (light.box_lamp off)")}");
             PF($"box open: hold {held:0.00} s, lamp taken {ex.HasLamp}, said '{W.LastSay}', clunk clip {(Resources.Load<AudioClip>("Sfx/stone_clack_01") ? "found" : "MISSING")}, click clip {(Resources.Load<AudioClip>("Sfx/lamp_on") ? "found" : "MISSING")}");
             Check(ex.BoxOpen && ex.HasLamp == Expedition.BoxLamp, $"PLAYFIX hold F opens the box, a lamp in the hands only with light.box_lamp on ({ex.HasLamp})");
             ex.SetLamp(false);

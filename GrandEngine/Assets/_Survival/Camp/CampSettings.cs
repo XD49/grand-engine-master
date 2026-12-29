@@ -91,7 +91,7 @@ namespace GE.Survival.Camp
         public Color lampColour = new Color(1f, 0.86f, 0.62f);
         [Tooltip("FREE-DAY-1: the things lying on the snow by the buried box on arrival (item ids)")] public string[] landmarkItems = { "cobble", "cobble", "cobble" };
         [Tooltip("FREE-DAY-1 (Lead 12-17): the box's end stands this far out of the snow, m, tilted by boxTiltDeg")] public float boxOutM = 0.25f, boxTiltDeg = 18f;
-        [Tooltip("FREE-DAY-1: the churned patch over the box: width, m, and colour (darker, cooler than fresh snow)")] public float patchM = 2.2f, patchLiftM = 0.07f;
+        [Tooltip("FREE-DAY-1: the churned snow over the box: width, m; its lumps and hollows, m; the colour goes to the thrown clods")] public float patchM = 2.2f, patchLiftM = 0.07f;
         public Color patchColour = new Color(0.64f, 0.67f, 0.72f);
         [Tooltip("FREE-DAY-1 (Lead 12-17): the steam wisp from the box's slit: puffs a second, colour (alpha = how thick), share of the wind it leans with; the slit's light at night")]
         public float steamRate = 14f; public Color steamColour = new Color(0.98f, 0.99f, 1f, 0.26f); public float steamWindShare = 0.5f, slitNightLight = 0.8f, steamNightOver = 1.8f, steamNightLeft = 0.6f, steamNightM = 110f; // Lead 12-17: light, small, a tight group (the edge rock read as a black ball)
