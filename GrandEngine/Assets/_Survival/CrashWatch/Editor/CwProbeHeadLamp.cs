@@ -162,6 +162,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  FORCED: 23:00 and held there, calm, no machines; a wall {5 * GridWall.LevelH:0.0} m high and a block 1.0 m high stood up on open ground; the ground's spread there {rm.Spread * 100f:0} cm");
             IEnumerator Stand(float x, float z, float pitch) { T.Player.Teleport(rm.At(x, z) + Vector3.up * 0.1f, rm.Yaw); fc.Yaw = rm.Yaw; fc.Pitch = pitch; fc.ResetClip(); yield return Go(1.5f); }
 
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwLampSign") < 0) // the short run: only the bench, a found one and the sign
+            {
             // ---- U ----
             yield return Stand(4.5f, 0.5f, 8f); LampStill("0_dark_lamp_off"); int c0 = L().Clicks; yield return Tap(Key.U); Check22(L().On && L().Clicks == c0 + 1 && L().Centre.enabled && L().Pool.enabled, "the first U puts a cell in and turns it on: both lights burn"); Check22(Cells() == 1 && L().Power.Share > 0.99f, $"one cell gone, {Cells()} left; full");
             Check22(!Old(), "that U lit only the head light: the old hand light is not in this world (LIGHT-OFF-1)");
@@ -240,6 +242,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 CellPower.GateKinds["probe_better_cell"] = CellPower.ChargeOf(CellPower.PowerCell) * 2f; int took = 0; CellPower.TakeCell = kind => { if (kind != "probe_better_cell") return false; took++; return true; }; bool no2 = L().Refill(); L().Put(new HeadLamp.Kept { worn = true }); bool up = L().Refill(); Check22(!no2 && up && took == 1 && Mathf.Abs(L().LeftS - LampFullS * 2f) < 1f, $"a better cell of the same shape is refused while the lamp has charge, and fits the empty lamp: {L().LeftS / 60f:0} min of light instead of {LampFullS / 60f:0}");
                 CellPower.TakeCell = fromPack; CellPower.GateKinds.Remove("probe_better_cell"); L().Put(LampKept(lampOn, LampFullS));
             }
+            }
             // ---- one he finds: laid on the snow as the machines' drops are, taken by walking over it ----
             {
                 var sr = CrashWatchPatrol.I.Swarm; int Own() => inv.Inv.CountOf(HeadLamp.ThingId); if (L().On) L().Click(); SetCells(0); var at = T.Player.transform.position;
@@ -260,14 +263,14 @@ namespace GE.Survival.CrashWatch.EditorTools
                         var like = top.signs.Find(x => x.good && x.timed); own = new HudTopLook.Sign { name = HeadLamp.HudName, good = true, timed = true, plate = like != null ? like.plate : null, picture = disc }; top.signs.Add(own); top.Touch();
                     }
                     Say($"  the HUD's list {(own == null ? "has its own row for the head light" : "has NO row for the head light yet: FORCED a stand-in row, a plain disc for its picture")}; HudSigns.HeadLight is '{HudSigns.HeadLight}', the lamp says '{HeadLamp.HudName}'"); Check22(HudSigns.HeadLight == HeadLamp.HudName, "the HUD and the lamp call the sign by one name");
-                    yield return Stand(4.5f, 0.5f, 8f); var cam = Cam(); var rt = new RenderTexture(1920, 1080, 24); bool hid = hud.Hidden; var sc = hud.StillCam; hud.Hidden = false;
+                    yield return Stand(4.5f, 0.5f, 8f); var cam = Cam(); var rt = new RenderTexture(1920, 1080, 24); 
                     foreach (var (tag, share) in new[] { ("full", 1f), ("half", 0.5f), ("empty", 0f) })
                     {
                         if (share == 1f) { L().Put(new HeadLamp.Kept { worn = true }); SetCells(0); CellPower.DebugCells = 1; yield return Tap(Key.U); Check22(L().On && CellPower.DebugCells == 0, "a cell of lamp.debug_cells lights it"); } else if (share > 0f) L().Put(LampKept(true, LampFullS * share)); else { L().Put(LampKept(true, 0.5f)); yield return Go(1f); }
-                        yield return Go(1f); hud.StillCam = cam; var old = cam.targetTexture; cam.targetTexture = rt; for (int i = 0; i < 4; i++) yield return null; Canvas.ForceUpdateCanvases(); cam.Render(); RenderTexture.active = rt; var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; hud.StillCam = sc;
+                        yield return Go(1f); LoopInventory.StillCam = cam; LoopInventory.StillMode = true; var old = cam.targetTexture; cam.targetTexture = rt; for (int i = 0; i < 4; i++) yield return null; Canvas.ForceUpdateCanvases(); cam.Render(); RenderTexture.active = rt; var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; bool drawn = hud.GetComponentInChildren<Canvas>().renderMode == RenderMode.ScreenSpaceCamera; LoopInventory.StillMode = false; LoopInventory.StillCam = null; Check22(drawn, "the HUD is drawn into the picture");
                         string f = Path.GetFullPath(LampDir + $"seed{T.Seed}_8_sign_{tag}.png"); File.WriteAllBytes(f, tex.EncodeToPNG()); Object.DestroyImmediate(tex); Say($"  still {f}: {L().LeftS:0} of {L().Power.FullS:0} s left, light {(L().On ? "on" : "off")}");
                     }
-                    hud.Hidden = hid; if (own != null) { top.signs.Remove(own); top.Touch(); yield return null; Object.Destroy(disc); } rt.Release(); Object.Destroy(rt);
+                    if (own != null) { top.signs.Remove(own); top.Touch(); yield return null; Object.Destroy(disc); } rt.Release(); Object.Destroy(rt);
                 }
             }
             Object.Destroy(walls.gameObject); In5.End(); Time.captureFramerate = 0; CrashWatchPatrol.ProbeHold = false; O.Clock.Paused = false;
