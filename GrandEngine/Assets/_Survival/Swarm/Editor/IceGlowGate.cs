@@ -52,7 +52,7 @@ namespace GE.Survival.Swarm.EditorTools
                 Say($"FORCED: a charger made 60 m from him; the sleeper's core taken by code (so the carried core is seen); vent and core held glowing. The switch at the start: {SwarmGlow.IceBlue}"); Check(!SwarmGlow.IceBlue, "the switch is OFF by default");
                 var p = rig.Host.Player.transform; br = SwarmBreaker.Make(p.position + p.forward * 60f, p.forward); sl.TakeNow(p); step = 1; wait = 0; return;
             }
-            if (step >= 1 && step <= 3) Hold();
+            if (step >= 1 && step <= 3) { Hold(); if (wait > 3) Time.timeScale = 0f; } // time stands while the colours are read: the glows fade by themselves, and one reading was dimmer than the other
             if (!Frames(8)) return; wait = 0;
             if (step == 1)
             {

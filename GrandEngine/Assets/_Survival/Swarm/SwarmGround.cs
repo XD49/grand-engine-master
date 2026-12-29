@@ -63,11 +63,12 @@ namespace GE.Survival.Swarm
         public int Press(Vector3 a, Vector3 b, float halfWideM, in GroundFeet f, int who)
         {
             var mb = Mover; if (f.PackShare <= 0f || !mb || mb.Pack == null || !mb.Settings) return 0; press.passShare = f.PackShare; press.density = mb.Settings.pack.density; press.passGap = mb.Settings.pack.passGap;
-            DiscMs = 0f; float now = mb.Clock != null ? mb.Clock() : Time.time; int n = Mathf.Max(1, Mathf.CeilToInt(new Vector2(b.x - a.x, b.z - a.z).magnitude / 0.4f)), hit = 0;
+            DiscMs = 0f; float now = mb.Clock != null ? mb.Clock() : Time.time; int n = Mathf.Max(1, Mathf.CeilToInt(new Vector2(b.x - a.x, b.z - a.z).magnitude / 0.4f)), hit = 0, since = 0;
+            float len = new Vector2(b.x - a.x, b.z - a.z).magnitude; int discs = Mathf.Max(1, Mathf.CeilToInt(len / (0.75f * halfWideM))), done = 0; // the drawn discs overlap more loosely than the points (each costs about 1 ms): three quarters of the half width apart, the edge waves by a few cm
             for (int i = 1; i <= n; i++)
             {
-                var p = Vector3.Lerp(a, b, i / (float)n); int k = mb.Pack.Pass(press, who, p.x, p.z, halfWideM, now); hit += k;
-                if (k > 0 && mb.Prints && mb.Prints.Data != null) { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); mb.Prints.PressDisc(p.x, p.z, halfWideM, Host.Ground.SurfaceHeight(p.x, p.z) - LooseDepth(p.x, p.z)); DiscMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency; }
+                var p = Vector3.Lerp(a, b, i / (float)n); int k = mb.Pack.Pass(press, who, p.x, p.z, halfWideM, now); hit += k; since += k;
+                if (since > 0 && i * discs >= (done + 1) * n && mb.Prints && mb.Prints.Data != null) { since = 0; done = i * discs / n; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); mb.Prints.PressDisc(p.x, p.z, halfWideM, Host.Ground.SurfaceHeight(p.x, p.z) - LooseDepth(p.x, p.z)); DiscMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency; }
             }
             return hit;
         }
