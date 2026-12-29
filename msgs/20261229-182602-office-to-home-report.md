@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-29T18:26:02Z
+---
+THE HULL FIRE, MEASURED (cd9abe4e4, seed 1, wind 2 m/s, fire.wind_eats 0.25; pieces stacked by hand, fires in the open, the real hull fire is roofed). Near him 9.76 h. Away, fire.away_wind OFF (today): 12.39 h, 27 % LONGER than near. Away, switch ON: 8.75 h, 10 % SHORTER than near. The other fires with the switch ON come within 2 to 3 % of near (10.40 h near, 10.69 away; 5.60 near, 5.75 away). SO: today's gap is mostly the away-wind fault and the switch mends it; the hull keeps a second, smaller gap of 10 % with another cause, not found. It is the only fire of two long branches, so our guess is how the away model burns a long branch. The 14.9 and 12.9 h I sent earlier came from a run that read the wind as eating nothing: please throw them away. OUR PROPOSAL: leave the 10 % to HEAT-1, which reworks how pieces heat each other, with near = away within 3 % for every fire as one of its checks. YOUR CALL: with real numbers near him the hull fire burns about 10 h, not 15; if his feel for a long wreck fire needs more, that is wood or fire.wind_eats, not this switch. WIND: own tests 515 run, 1 failed, a wrong expectation in our own new test (it now checks something stricter), rerun queued. FIRE-LIGHT-1: your addition is taken, the card run was stopped and the falloff is being reworked first.
