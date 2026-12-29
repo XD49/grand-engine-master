@@ -13,6 +13,7 @@ namespace GE.Survival.FireScene
     // Two sources: every minute a fire burns (FirePits.BurnS near him, the frozen page's own times while he was away),
     // and the wood that has burnt right through (AshOut).
     // A burning stick that lies alone (a dropped torch) leaves one small mark and nothing more.
+    // Soot shows on snow only, and a fire melts its own hole: so every mark reaches past the melted edge (the pit's R).
     [Serializable]
     public sealed class FireSootSettings
     {
@@ -20,8 +21,8 @@ namespace GE.Survival.FireScene
         public float fullKg = 12f;
         public float ringX = 1.5f;
         public float ashM = 0.4f;
-        public float stick = 0.3f;
-        public float stickM = 0.15f;
+        public float stick = 0.6f;
+        public float stickM = 0.35f;
     }
 
     static class FireSootRows
@@ -54,6 +55,7 @@ namespace GE.Survival.FireScene
         {
             public float DoneS;
             public float R;
+            public float StickR;
         }
 
         readonly FireSootSettings set;
@@ -61,6 +63,7 @@ namespace GE.Survival.FireScene
         readonly Action<Vector2, float, float> add;
         readonly Dictionary<FirePits.Pit, Fire> fires = new Dictionary<FirePits.Pit, Fire>();
         readonly List<Spot> spots = new List<Spot>();
+        // the sticks that have lain burning alone
         readonly HashSet<int> alone = new HashSet<int>();
 
         public FireSootCount(FireSootSettings set, Action<Vector2, float, float> add)
@@ -83,29 +86,29 @@ namespace GE.Survival.FireScene
             {
                 if (!fires.TryGetValue(pit, out var f)) fires[pit] = f = new Fire();
                 if (!pit.Live) continue;
-                bool lone = false;
+                WoodPiece lone = null;
                 float r = 0f;
                 foreach (var g in w.Groups)
                 {
                     if (g.Held || g.Kw <= 0f || (Flat(g.At) - pit.At).magnitude > pit.R + 0.5f) continue;
                     var stick = g.Pieces == 1 ? Lone(w, g) : null;
                     if (stick == null) r = Mathf.Max(r, g.Radius);
-                    else
-                    {
-                        lone = true;
-                        if (alone.Add(stick.Id)) add(Flat(stick.Mid), set.stickM, set.stick);
-                    }
+                    else lone = stick;
                 }
                 if (r > 0f) f.R = r;
-                else if (lone)
+                else if (lone != null)
                 {
                     f.DoneS = pit.BurnS;
+                    // once; and again where its hole has grown out to the mark
+                    if (!alone.Add(lone.Id) && pit.R < 0.8f * f.StickR) continue;
+                    f.StickR = Mathf.Max(set.stickM, pit.R * set.ringX);
+                    add(Flat(lone.Mid), f.StickR, set.stick);
                     continue;
                 }
                 float amount = (pit.BurnS - f.DoneS) / 60f * set.perMin;
                 if (f.R <= 0f || amount < Least) continue;
                 f.DoneS = pit.BurnS;
-                add(pit.At, f.R * set.ringX, amount);
+                add(pit.At, Mathf.Max(f.R, pit.R) * set.ringX, amount);
             }
         }
 
@@ -157,7 +160,15 @@ namespace GE.Survival.FireScene
             float amount = s.Kg / Mathf.Max(0.01f, set.fullKg);
             if (amount < Least) return;
             spots.Remove(s);
-            add(s.At, set.ashM, amount);
+            add(s.At, Mathf.Max(set.ashM, HoleM(s.At) * set.ringX), amount);
+        }
+
+        // the melted hole of the fire here, 0 where there is none
+        float HoleM(Vector2 at)
+        {
+            float r = 0f;
+            foreach (var pit in fires.Keys) if ((pit.At - at).magnitude <= pit.R + 0.5f) r = Mathf.Max(r, pit.R);
+            return r;
         }
 
         // a page is back: its fires burnt on without a pit until they died or until now
@@ -186,32 +197,20 @@ namespace GE.Survival.FireScene
                     if (p.Kind != "stick") sticks = false;
                 }
                 if (n == 0 || n == 1 && sticks) continue;
-                add(at, r * set.ringX, (float)(s / 60.0) * set.perMin);
+                add(at, Mathf.Max(r, HoleM(at)) * set.ringX, (float)(s / 60.0) * set.perMin);
             }
         }
 
         static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
     }
 
-    // Behind snow.soot, off: nothing of this exists in the scene and nobody listens to the fire.
+    // Behind snow.soot (SnowSoot.On, read as Play starts), off: nothing of this exists in the scene and nobody listens to the fire.
     public sealed class FireSoot : MonoBehaviour
     {
         const float LookEveryS = 2f;
 
         public static readonly FireSootSettings S = new FireSootSettings();
         public static FireSoot I { get; private set; }
-        // the soot layer's own call, SnowSoot.Add(place, radius, amount): Coder 4's file, not here yet. This and On are the two lines to join
-        public static Action<Vector2, float, float> Layer;
-        static bool on;
-        public static bool On
-        {
-            get => on;
-            set
-            {
-                on = value;
-                if (Application.isPlaying) Match();
-            }
-        }
 
         FireSootCount count;
         WoodFireRig rig;
@@ -221,16 +220,16 @@ namespace GE.Survival.FireScene
         float nextLook;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Match()
+        public static void Match()
         {
-            if (on && !I) DontDestroyOnLoad(new GameObject("Fire soot", typeof(FireSoot)));
-            if (!on && I) Destroy(I.gameObject);
+            if (SnowSoot.On && !I) DontDestroyOnLoad(new GameObject("Fire soot", typeof(FireSoot)));
+            if (!SnowSoot.On && I) Destroy(I.gameObject);
         }
 
         void Awake()
         {
             I = this;
-            count = new FireSootCount(S, (at, r, amount) => Layer?.Invoke(at, r, amount));
+            count = new FireSootCount(S, (at, r, amount) => SnowSoot.Add(new Vector3(at.x, 0f, at.y), r, amount));
             AshOut.Hook = OnBurnt;
         }
 

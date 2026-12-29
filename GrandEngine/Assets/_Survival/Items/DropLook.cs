@@ -28,7 +28,7 @@ namespace GE.Survival.Items
         {
             if (row.shape == GreyShape.TwigBundle) return new Vector3(1f, Kindling, Kindling);
             if (row.shape != GreyShape.Pebble || Stone == 1f) return Vector3.one;
-            float tall = Mathf.Max(1f, StoneRound * row.size.x / Mathf.Max(0.01f, row.size.y));
+            float tall = Mathf.Max(1f, StoneRound * row.Size.x / Mathf.Max(0.01f, row.Size.y));
             return new Vector3(Stone, Stone * tall, Stone);
         }
     }

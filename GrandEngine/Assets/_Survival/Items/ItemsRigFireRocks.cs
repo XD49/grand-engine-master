@@ -16,7 +16,7 @@ namespace GE.Survival.Items
         void FireRocksFind(Vector3 c, float r, List<FireRocks.Stone> into)
         {
             if (!this || Table == null) return; int row = Table.rows.FindIndex(x => x.id == FireRockId); if (row < 0) return;
-            var size = Table.rows[row].size; float r2 = r * r;
+            var size = Table.rows[row].Size; float r2 = r * r;
             foreach (var th in Near(new Vector2(c.x, c.z)))
             {
                 if (!th || th.Row != row) continue; var at = th.transform.position; float dx = at.x - c.x, dz = at.z - c.z; if (dx * dx + dz * dz > r2) continue;
@@ -27,7 +27,7 @@ namespace GE.Survival.Items
         object FireRocksLay(Vector3 ground, float yaw)
         {
             if (!this || Table == null) return null; int row = Table.rows.FindIndex(x => x.id == FireRockId); if (row < 0) return null;
-            ground.y += Table.rows[row].size.y * 0.35f; // as LoopInventory.PutStone sets one
+            ground.y += Table.rows[row].Size.y * 0.35f; // as LoopInventory.PutStone sets one
             return SetByHand(FireRockId, ground, yaw, 300000 + ++fireRocksLaid);
         }
         void FireRocksUnlay(object t)

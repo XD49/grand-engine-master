@@ -11,16 +11,19 @@ The colour is one stand-in for all of them, in `Swarm/SwarmGlow.cs` (0.25, 0.65,
 | The small machines' eyes, bite wind-up and hit flash | |
 | The charger's vent and its two lights | |
 | A sleeper's core, its light and its pulse ring | |
-| **The core he carries on his back, and its light** | **Listed apart: this is loot in his hands, not a machine. The director may want it to stay warm.** |
+
+**What stays warm:** the core he carries on his back, and its light (the director, 29 December: final). One row sets it: `sleeper.carried_core_warm`, 1 = warm (default), 0 = blue like the machines.
 
 ## Proven
 
 By `gate.txt`, in the crash world, no window. The gate makes a charger, takes the core by code and stops time while it reads.
 
 - The switch is off by default. Off, all 10 glows it compares have the colours from before.
-- On, 13 of 13 glows are blue, 13 of 13 as bright as before (within 2 %), and all 4 lights keep their strength and range.
+- On, 11 of 11 glows on machines are blue. The core on his back and its light stay exactly as they were.
+- On, 13 of 13 are as bright as before (within 2 %), and all 4 lights keep their strength and range.
+- On, with `sleeper.carried_core_warm` at 0, the core on his back and its light turn blue too.
 - Off again, 13 of 13 are back.
-- Planted fault (`gate_red.txt`): with the switch held off the gate fails, 0 of 13 blue.
+- Planted fault (`gate_red.txt`): with the switch held off the gate fails, 0 of 11 blue.
 
 The first run failed on brightness. The glows fade by themselves, so its two readings were taken at different moments. The gate now stops time while it reads.
 
@@ -32,7 +35,6 @@ How it looks. No picture was made and no window was open.
 
 - Do the machines read as cold and dangerous in snow, fog and at night? Is it the right blue?
 - Can he still see a bite coming, and the charger's vent, against snow?
-- Should the core on his back be blue too, or stay warm?
 
 ## Lights this switch does not reach
 

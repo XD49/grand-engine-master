@@ -64,7 +64,8 @@ namespace GE.Survival.FireScene.Tests
             c.From(w);
             Burning(w, w.Pits, c, 600f);
             Assert.AreEqual(1f, Sum, 0.06f);
-            foreach (var m in marks) Assert.AreEqual(1.5f * r, m.r, 1e-3f);
+            Assert.GreaterOrEqual(marks.Min(m => m.r), 1.5f * r - 1e-3f);
+            Assert.AreEqual(1.5f * Mathf.Max(r, w.Pits.Pits[0].R), marks.Last().r, 0.05f, "past the edge of the hole it has melted");
         }
 
         [Test]
@@ -80,7 +81,7 @@ namespace GE.Survival.FireScene.Tests
         }
 
         [Test]
-        public void AStickThatBurnsAloneLeavesOneSmallMark()
+        public void AStickThatBurnsAloneLeavesASmallMarkPastItsHole()
         {
             var w = new WoodFire(new WoodFireSettings { throwP = 0f }) { Snow = new NoSnow() };
             var p = Lay(w, "stick", 2f, 0.7f, new Vector3(0f, 0.02f, 0f), true);
@@ -89,9 +90,9 @@ namespace GE.Survival.FireScene.Tests
             var c = Count();
             Burning(w, w.Pits, c, 300f);
             foreach (var g in p.S) c.Burnt(p, g);
-            Assert.AreEqual(1, marks.Count);
-            Assert.AreEqual(0.15f, marks[0].r);
-            Assert.AreEqual(0.3f, marks[0].a);
+            Assert.Less(marks.Count, 5);
+            foreach (var m in marks) Assert.AreEqual(0.6f, m.a);
+            Assert.Greater(marks.Last().r, 1.15f * w.Pits.Pits[0].R, "it shows past the hole the stick has melted");
         }
 
         [Test]

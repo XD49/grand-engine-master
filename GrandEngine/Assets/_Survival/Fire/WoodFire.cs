@@ -290,8 +290,9 @@ namespace GE.Survival.Fire
             return MakeOf(kind, cm, len, wet, a, b);
         }
         // HAUL-WEIGHT-1: kg in a cubic metre by kind (wood 500 as it always was; the haul rules write these where their switch is on).
-        // A lump is round: two thirds of the cylinder its thickness and length make
-        public float WoodKgM3 = 500f, RockKgM3 = 2600f, OreKgM3 = 4000f, MetalKgM3 = 7800f, PlankKgM3 = 500f, PlateKgM3 = 7800f;
+        // A lump is round: two thirds of the cylinder its thickness and length make. ONE-WEIGHT-1: they start from Tables/materials.csv
+        public float WoodKgM3 = Materials.KgM3("wood", 500f), RockKgM3 = Materials.KgM3("rock", 2600f), OreKgM3 = Materials.KgM3("ore", 4000f),
+            MetalKgM3 = Materials.KgM3("metal", 7800f), PlankKgM3 = Materials.KgM3("plank", 500f), PlateKgM3 = Materials.KgM3("plate", 7800f);
         public float DensityOf(string kind) => kind == "plank" ? PlankKgM3 : !WoodPiece.IsStone(kind) ? WoodKgM3 : (kind == "plate" || kind == "glow_scrap" ? PlateKgM3 : kind == "rock" ? RockKgM3 : kind == "ore" ? OreKgM3 : MetalKgM3) * 2f / 3f;
         public WoodPiece MakeOf(string kind, float cm, float len, float wet, Vector3 a, Vector3 b)
         {

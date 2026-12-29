@@ -7,18 +7,19 @@ namespace GE.Survival.Loop
 {
     // HAUL-WEIGHT-1 (the director, 29 Dec): "hauling is also all link to weight and speed". The numbers of the one rule.
     // The switch is byWeight. Off (the play world): hauling is as he played it. On (the playground): the rule below.
-    // Every number here is a stand-in of mine, not play-tested. Their rows are haul.* in Balance/numbers.csv.
+    // Every number here is a stand-in of mine, not play-tested. Their rows are haul.* in Balance/numbers.csv; the densities are in Tables/materials.csv.
     [Serializable]
     public sealed class HaulRules
     {
         [Tooltip("The switch. Off: hauling as it was before HAUL-WEIGHT-1")] public bool byWeight;
-        [Header("What a piece weighs, kg in a cubic metre")]
-        public float woodKgM3 = 500f;
-        public float rockKgM3 = 2600f;
-        public float oreKgM3 = 4000f;
-        public float metalKgM3 = 7800f;
-        public float plankKgM3 = 500f;
-        public float plateKgM3 = 7800f;
+        // What a piece weighs, kg in a cubic metre. ONE-WEIGHT-1 (home 12-29): one place, Tables/materials.csv (the rows
+        // haul.*_kg_m3 left numbers.csv); the numbers here are only what was used before the table had the row (the same).
+        public float woodKgM3 => GE.Survival.Fire.Materials.KgM3("wood", 500f);
+        public float rockKgM3 => GE.Survival.Fire.Materials.KgM3("rock", 2600f);
+        public float oreKgM3 => GE.Survival.Fire.Materials.KgM3("ore", 4000f);
+        public float metalKgM3 => GE.Survival.Fire.Materials.KgM3("metal", 7800f);
+        public float plankKgM3 => GE.Survival.Fire.Materials.KgM3("plank", 500f);
+        public float plateKgM3 => GE.Survival.Fire.Materials.KgM3("plate", 7800f);
         [Header("What a way of carrying takes of the weight (the hands take all of it)")]
         [Tooltip("The hands and arms hold this much, kg; a heavier piece is dragged")] public float handsKg = 40f;
         [Tooltip("The pack: this share of its weight counts")] public float packShare = 0.25f;
@@ -68,12 +69,6 @@ namespace GE.Survival.Loop
         public static readonly Row[] Rows =
         {
             R("haul.by_weight", r => r.byWeight ? 1f : 0f, (r, v) => r.byWeight = v > 0.5f),
-            R("haul.wood_kg_m3", r => r.woodKgM3, (r, v) => r.woodKgM3 = v),
-            R("haul.rock_kg_m3", r => r.rockKgM3, (r, v) => r.rockKgM3 = v),
-            R("haul.ore_kg_m3", r => r.oreKgM3, (r, v) => r.oreKgM3 = v),
-            R("haul.metal_kg_m3", r => r.metalKgM3, (r, v) => r.metalKgM3 = v),
-            R("haul.plank_kg_m3", r => r.plankKgM3, (r, v) => r.plankKgM3 = v),
-            R("haul.plate_kg_m3", r => r.plateKgM3, (r, v) => r.plateKgM3 = v),
             R("haul.hands_kg", r => r.handsKg, (r, v) => r.handsKg = v),
             R("haul.pack_share", r => r.packShare, (r, v) => r.packShare = v),
             R("haul.drag_share", r => r.dragShare, (r, v) => r.dragShare = v),

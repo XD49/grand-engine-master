@@ -52,6 +52,8 @@ Shader "GE/Survival/GroundVertexLit"
             half4 _GE_WxPk; // the BAND fix: x = share of the packed tint kept by day (0 = none, 1 = all), y = day feather of the packed edge 0..1
             half _GE_BareDay; // PIT-LIGHT (director 12-17): by day bare ground takes this share of the air-colour lift (0 = off, night 0)
             half4 _GE_Rock; half4 _GE_RockCol; // ROCK-1 (PULL-1, Lead 12-17): x/y = cos of the slope where bare rock starts / is full, z = on (0 = off: as before), w = how much of the day air lift the rock keeps off
+            float4 _GE_Soot; float4 _GE_SootWin; float4 _GE_SootFarWin; half4 _GE_SootCol; // SOOT-1 (Core/SnowSoot sets them): x = on (0 = off: as before), y = soot in a full byte, z/w = where the fine cells give way to the coarse, m
+            TEXTURE2D(_GE_SootNear); SAMPLER(sampler_GE_SootNear); TEXTURE2D(_GE_SootFar); SAMPLER(sampler_GE_SootFar);
             half4 _GE_Wx; // WX-DAY (the WX-0 port): rgb = the day air, a = how far flat open snow goes to it (0 = off: the look as before)
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; float2 uv1 : TEXCOORD1; };
@@ -85,6 +87,27 @@ Shader "GE/Survival/GroundVertexLit"
                 return lerp(lerp(Hash21(c), Hash21(c + float2(1, 0)), u.x), lerp(Hash21(c + float2(0, 1)), Hash21(c + 1), u.x), u.y);
             }
 
+            // SOOT-1: how black the snow is here, 0..1. Fine 0.25 m cells near him, 4 m averages past them; the edge is broken by noise of the world's own, so it never follows the cells
+            half Soot(float3 p)
+            {
+                float d = distance(p, _WorldSpaceCameraPos), nr = 1 - smoothstep(_GE_Soot.z, _GE_Soot.w, d); float2 off = abs(p.xz - _GE_SootWin.xy); nr *= max(off.x, off.y) < _GE_SootWin.z ? 1 : 0;
+                float k = 0;
+                if (nr > 0)
+                {
+                    float2 w = float2(ValueNoise(p.xz * 2.3 + 5.1), ValueNoise(p.xz * 2.3 + 41.7)) - 0.5;                        // the place read wanders by up to 0.12 m
+                    float s = SAMPLE_TEXTURE2D_LOD(_GE_SootNear, sampler_GE_SootNear, (p.xz + w * 0.24 + 0.125) * _GE_SootWin.w, 0).r * _GE_Soot.y;
+                    float nz = ValueNoise(p.xz * 1.7 + 9.3) * 0.5 + ValueNoise(p.xz * 6.1 + 23.9) * 0.32 + ValueNoise(p.xz * 17.0 + 3.7) * 0.18;
+                    k = saturate(s + (nz - 0.5) * 1.1 * saturate(s * 4) * saturate(1.7 - s)) * (0.88 + 0.12 * nz);
+                }
+                if (nr < 1)
+                {
+                    float2 uv = (p.xz - _GE_SootFarWin.xy) * _GE_SootFarWin.z; float f = 0;
+                    if (all(uv > 0) && all(uv < 1)) f = SAMPLE_TEXTURE2D_LOD(_GE_SootFar, sampler_GE_SootFar, uv, 0).r;
+                    k = lerp(saturate(f + (ValueNoise(p.xz * 0.31 + 2.2) - 0.5) * 0.5 * saturate(f * 3) * saturate(1.4 - f)), k, nr);
+                }
+                return k;
+            }
+
             half4 frag (Varyings i) : SV_Target
             {
                 half3 baseCol = i.color.rgb; half bare = 0; half pkShow = 0;
@@ -102,6 +125,7 @@ Shader "GE/Survival/GroundVertexLit"
                     pk *= 1.0 - smoothstep(_PackedNear, _PackedFar, distance(i.positionWS, _WorldSpaceCameraPos));
                     pkShow = pk * t;
                     baseCol = lerp(baseCol, _SnowColor.rgb * _Tint.rgb * lerp(half3(1, 1, 1), _PackedTint.rgb, pk), t); bare = 1 - t;
+                    if (_GE_Soot.x > 0) { half so = Soot(i.positionWS) * t; baseCol = lerp(baseCol, _GE_SootCol.rgb * _Tint.rgb, so * _GE_SootCol.a); pkShow *= 1 - so; } // SOOT-1: on the snow only, bare ground keeps its own look
                 }
                 // ROCK-1 (Lead 12-17 ruling 1): steep ground draws as dark bare rock (the snow does not hold there), so a wall reads as a
                 // wall: by the slope, its line broken by noise, faint strata along the height

@@ -14,10 +14,12 @@ ok     the carried core is there
   sleeper core light: (1.000, 0.420, 0.120) -> (0.403, 0.627, 0.761), brightness 0.319 -> 0.319, strength 0.00 -> 0.00, range 9.0 -> 9.0 m
   sleeper core: (16.200, 6.804, 1.944) -> (3.579, 9.306, 14.318), brightness 8.451 -> 8.451
   pulse ring: (1.000, 0.420, 0.080) -> (0.403, 0.627, 0.761), brightness 0.318 -> 0.318
-  carried core: (11.500, 4.830, 1.380) -> (2.541, 6.606, 10.164), brightness 5.999 -> 5.999
-  carried core light: (1.000, 0.420, 0.120) -> (0.403, 0.627, 0.761), brightness 0.319 -> 0.319, strength 8.40 -> 8.40, range 6.0 -> 6.0 m
-ok     ON: 13 of 13 glows are blue
+  carried core: (11.500, 4.830, 1.380) -> (11.500, 4.830, 1.380), brightness 5.999 -> 5.999
+  carried core light: (1.000, 0.420, 0.120) -> (1.000, 0.420, 0.120), brightness 0.319 -> 0.319, strength 8.40 -> 8.40, range 6.0 -> 6.0 m
+ok     ON: 11 of 11 glows on machines are blue
+ok     ON: the core on his back and its light stay as they were (2 of 2)
 ok     ON: 13 of 13 as bright as before (within 2 %)
 ok     ON: 4 of 4 lights keep their strength and range
+ok     ON, sleeper.carried_core_warm 0: they turn blue too (2 of 2)
 ok     OFF again: 13 of 13 are back
 RESULT ICE-BLUE gate: PASSED
