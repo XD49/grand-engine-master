@@ -21,3 +21,7 @@ The table is **one** finished map, not several, and the patrol is not the cause.
 **The run logs, per frame:** the four cells' heights and costs, the wanted way, the fan-out's part, the push from other machines (`Relax`, keep-apart), the wreck's body rule, and any side stop.
 
 **Mend to test:** sideways drift (not the way itself) may not carry a machine into a cell its own map rates dearer. Check that a machine never gets stuck because of it, and that the fan-out still spreads.
+
+## Corrected 30 December
+
+The "one real fault" above is only half right. When the ground is read again (`ReadCells`) the map is made once more anyway. Only the snow on the trail (`TrailReread`, with `enemy.trail_reread` on) has the fault. The results are in `README.md`.
