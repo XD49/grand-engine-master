@@ -18,12 +18,12 @@ namespace GE.Survival.CrashWatch.EditorTools
     {
         static bool CwHeadLamp => Arg("-cwHeadLamp");
         const string LampDir = "../reports/anim/headlamp-1/";
-        static void LampStill(string name)
+        static float LampStill(string name) // gives back the share of the picture that is flat bright, %: this picture's tones end at about 213, so 200 is a burnt patch
         {
             Directory.CreateDirectory(LampDir); var cam = Cam(); const int Wd = 1280, Ht = 720; var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
-            var px = tex.GetPixels32(); long sum = 0; int white = 0; foreach (var c in px) { int l = (c.r * 2 + c.g * 5 + c.b) / 8; sum += l; if (l > 245) white++; }
-            string file = Path.GetFullPath(LampDir + $"seed{T.Seed}_{name}.png"); File.WriteAllBytes(file, tex.EncodeToPNG()); Object.DestroyImmediate(tex); Say($"  still {file}: mean light {sum / (float)px.Length:0.0} of 255, burnt white {white * 100f / px.Length:0.00} %");
+            var px = tex.GetPixels32(); long sum = 0; int flat = 0; foreach (var c in px) { int l = (c.r * 2 + c.g * 5 + c.b) / 8; sum += l; if (l >= 200) flat++; }
+            string file = Path.GetFullPath(LampDir + $"seed{T.Seed}_{name}.png"); File.WriteAllBytes(file, tex.EncodeToPNG()); Object.DestroyImmediate(tex); Say($"  still {file}: mean light {sum / (float)px.Length:0.0} of 255, flat bright {flat * 100f / px.Length:0.00} %"); return flat * 100f / px.Length;
         }
         static float LampRenderMs(int n)
         {
@@ -77,8 +77,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ---- the place: open ground, a high wall and a low one ----
             var rm = new TightRoom { Name = "the lamp's ground", File = "lamp", Nx = 9, Nz = 10 }; var hull = r.HullFireAt; if (!TightFind(rm, r.WakeAt, hull, new List<Vector3>())) { Check22(false, "a flat free place for the walls"); In5.End(); yield break; }
             var sh = Shader.Find("Universal Render Pipeline/Lit"); lampWood = new Material(sh); lampWood.SetColor("_BaseColor", new Color(0.36f, 0.27f, 0.18f)); lampDark = new Material(sh); lampDark.SetColor("_BaseColor", new Color(0.15f, 0.11f, 0.07f));
-            var walls = new GameObject("HEADLAMP-1 walls (probe)").transform; LampWall(walls, rm, 0, 3, 9, 5); LampWall(walls, rm, 6, 8, 9, 1); Physics.SyncTransforms();
-            Say($"  FORCED: 23:00 and held there, calm, no machines; two walls stood up on open ground, {5 * GridWall.LevelH:0.0} m and {GridWall.LevelH:0.0} m high; the ground's spread there {rm.Spread * 100f:0} cm");
+            var walls = new GameObject("HEADLAMP-1 walls (probe)").transform; LampWall(walls, rm, 0, 3, 9, 5); { var b = GameObject.CreatePrimitive(PrimitiveType.Cube); b.name = "low block (probe)"; b.transform.SetParent(walls, false); var bp = rm.At(7f, 9.5f); bp.y = rm.BaseY + 0.5f; b.transform.SetPositionAndRotation(bp, rm.Rot); b.transform.localScale = new Vector3(3f, 1f, 2f); b.GetComponent<Renderer>().sharedMaterial = lampWood; } Physics.SyncTransforms(); // a block 2 m deep: he needs room to stand on what he climbs
+            Say($"  FORCED: 23:00 and held there, calm, no machines; a wall {5 * GridWall.LevelH:0.0} m high and a block 1.0 m high stood up on open ground; the ground's spread there {rm.Spread * 100f:0} cm");
             IEnumerator Stand(float x, float z, float pitch) { T.Player.Teleport(rm.At(x, z) + Vector3.up * 0.1f, rm.Yaw); fc.Yaw = rm.Yaw; fc.Pitch = pitch; fc.ResetClip(); yield return Go(1.5f); }
 
             // ---- U ----
@@ -92,7 +92,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             var sg = HeadLamp.Shining(); Check22(sg.On && sg.Kind == "light" && (sg.At - L().Lens.position).magnitude < 0.01f && Vector3.Angle(sg.Way, L().Centre.transform.forward) < 1f, $"the signal says: {sg.Kind}, on, at the lamp, its way, seen from {sg.FarM:0} m, {sg.WideDeg:0} deg wide");
 
             // ---- the pictures and the light at his feet ----
-            LampStill("1_standing"); fc.Pitch = 45f; yield return Go(1f); LampStill("2_looking_down"); fc.Pitch = 8f;
+            float f1 = LampStill("1_standing"); fc.Pitch = 45f; yield return Go(1f); float f2 = LampStill("2_looking_down"); Check22(f1 < 3f && f2 < 3f, $"the snow is not burnt to a flat patch: {f1:0.0} % of the picture standing, {f2:0.0} % looking down");
+            // the same three views, half as bright and twice as bright, for whoever judges the light
+            { var s = HeadLampSettings.Live; float n0 = s.nearLight, p0 = s.poolLight, c0b = s.centreLight; foreach (var (tag, m) in new[] { ("half", 0.5f), ("twice", 2f) }) { s.nearLight = n0 * m; s.poolLight = p0 * m; s.centreLight = c0b * m; fc.Pitch = 45f; yield return Go(1f); LampStill("look_down_" + tag); yield return Stand(4.5f, 0.5f, 8f); LampStill("look_standing_" + tag); yield return Stand(1.5f, 5.5f, 0f); LampStill("look_wall_" + tag); } s.nearLight = n0; s.poolLight = p0; s.centreLight = c0b; yield return Stand(1.5f, 5.5f, 0f); LampStill("look_wall_now"); yield return Stand(4.5f, 0.5f, 45f); }
             { var p = L().Pool.transform; var to = T.Player.transform.position + T.Player.transform.forward * 0.4f - p.position; float off = Vector3.Angle(p.forward, to); Check22(off < L().Pool.spotAngle * 0.5f && to.magnitude < L().Pool.range, $"the ground 40 cm before his feet is in the wide pool: {off:0} deg off its middle of {L().Pool.spotAngle * 0.5f:0}"); }
 
             // ---- the movements; U twice in each ----
@@ -113,7 +115,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Stand(4.5f, -1f, 8f); In5.Hold(Key.LeftShift, true); In5.Hold(Key.W, true); yield return Move("run", 2f, () => Speed() > 1.5f, null); In5.Hold(Key.W, false); In5.Hold(Key.LeftShift, false);
             yield return Stand(4.5f, 0f, 8f); In5.Hold(Key.W, true); yield return Go(0.4f); In5.Hold(Key.LeftCtrl, true); yield return Go(0.1f); In5.Hold(Key.LeftCtrl, false); yield return Move("tumble (Left Ctrl)", 1.8f, () => act && act.Now != GE.Survival.Move.MoveAct.Act.None, null); In5.Hold(Key.W, false); yield return Go(1f);
             // the low wall: Space
-            yield return Stand(7f, 7.6f, 8f); In5.Hold(Key.W, true); yield return Go(0.5f); In5.Hold(Key.Space, true); yield return Go(0.1f); In5.Hold(Key.Space, false); yield return Move("mantle (Space at the low wall)", 2.5f, () => (mix && mix.Climbing) || (act && act.Now == GE.Survival.Move.MoveAct.Act.Climb) || (free && free.OnWall), null); In5.Hold(Key.W, false);
+            yield return Stand(7f, 7.6f, 8f); In5.Hold(Key.W, true); yield return Go(0.5f); In5.Hold(Key.Space, true); yield return Go(0.1f); In5.Hold(Key.Space, false); Say($"  the block, as the game reads it: {(act ? act.LedgeNote : "no climber")}"); yield return Move("mantle (Space at the low block)", 2.5f, () => (mix && mix.Climbing) || (act && act.Now == GE.Survival.Move.MoveAct.Act.Climb) || (free && free.OnWall), null); In5.Hold(Key.W, false);
             // the high wall
             if (free) { bool gear = free.Gear; free.Gear = true; yield return Stand(1.5f, 8.4f, -10f); In5.Hold(Key.W, true); yield return Move("climb (the high wall)", 5f, () => free.OnWall, "4_on_the_wall"); In5.Hold(Key.W, false); free.Gear = gear; } else Check22(false, "climb: no climber");
             // hauling: the sledge's rope

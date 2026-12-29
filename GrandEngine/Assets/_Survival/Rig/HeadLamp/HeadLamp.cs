@@ -50,7 +50,7 @@ namespace GE.Survival.Rig
         public string Fitted { get; private set; } = "";
 
         PlayerRig rig; Transform head, gear, lens; Light centre, pool; Material lensMat; Quaternion bindToBody = Quaternion.identity;
-        Vector3 bobWay = Vector3.forward, wayNow; bool fresh = true; float near = 5f, sayT = -99f, flick = 1f; string say = ""; GameHud hud; float hudT;
+        Vector3 bobWay = Vector3.forward, wayNow; bool fresh = true; Quaternion standWas = Quaternion.identity; float centreC, poolC, ahead, sayT = -99f, flick = 1f; string say = ""; GameHud hud; float hudT;
         readonly RaycastHit[] hits = new RaycastHit[16];
 
         /// <summary>PlayerRig calls it once his body stands; with the switch off it does nothing</summary>
@@ -107,7 +107,9 @@ namespace GE.Survival.Rig
         {
             if (!On || !head) return;
             var s = HeadLampSettings.Live; float dt = Time.deltaTime; var body = rig.Mix.transform;
-            var fwd = body.forward; fwd.y = 0f; if (fwd.sqrMagnitude < 1e-4f) fwd = rig.Player.transform.forward; fwd.y = 0f; var stand = Quaternion.LookRotation(fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward);
+            var fwd = body.forward; fwd.y = 0f; if (fwd.sqrMagnitude < 1e-4f) fwd = rig.Player.transform.forward; fwd.y = 0f;
+            // his standing frame: which way he faces. Head over heels (the tumble) the body has none, so the last one stands
+            var stand = !fresh && body.up.y < 0.7f ? standWas : Quaternion.LookRotation(fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward); standWas = stand;
             // the head's own way, in his standing frame, its nod smoothed out
             var own = Quaternion.Inverse(stand) * HeadWay; bobWay = fresh ? own : Vector3.Slerp(bobWay, own, 1f - Mathf.Exp(-dt / Mathf.Max(0.001f, s.bobS)));
             // the crosshair's way, inside the head's turn; looked at from behind his back it fades to straight ahead
@@ -115,16 +117,21 @@ namespace GE.Survival.Rig
             float yaw = Mathf.Atan2(view.x, view.z) * Mathf.Rad2Deg, down = -Mathf.Asin(Mathf.Clamp(view.y, -1f, 1f)) * Mathf.Rad2Deg, back = Mathf.InverseLerp(170f, 110f, Mathf.Abs(yaw));
             var look = Quaternion.Euler(Mathf.Clamp(down, -s.upDeg, s.downDeg), Mathf.Clamp(yaw, -s.yawDeg, s.yawDeg) * back, 0f) * Vector3.forward;
             var way = stand * Vector3.Slerp(bobWay, look, s.viewShare);
-            wayNow = fresh ? way : Vector3.Slerp(wayNow, way, 1f - Mathf.Exp(-dt / Mathf.Max(0.001f, s.turnS)));
+            wayNow = fresh ? way : Vector3.RotateTowards(wayNow, Vector3.Slerp(wayNow, way, 1f - Mathf.Exp(-dt / Mathf.Max(0.001f, s.turnS))), s.turnDegS * Mathf.Deg2Rad * dt, 0f);
             var rot = Quaternion.LookRotation(wayNow, Vector3.up); var at = lens.position + wayNow * 0.03f;
-            centre.transform.SetPositionAndRotation(at, rot);
-            pool.transform.SetPositionAndRotation(at + wayNow * s.poolAheadM, Quaternion.AngleAxis(s.poolDownDeg, rot * Vector3.right) * rot);
-            // the nearest thing in the bright centre sets how bright it may be there
-            float n = s.centreM, off = Mathf.Tan(s.centreDeg * 0.4f * Mathf.Deg2Rad);
-            for (int k = 0; k < 5; k++) { var d = rot * new Vector3(k == 1 ? off : k == 2 ? -off : 0f, k == 3 ? off : k == 4 ? -off : 0f, 1f).normalized; n = Mathf.Min(n, Free(at, d, n)); }
-            near = fresh ? n : Mathf.Lerp(near, n, 1f - Mathf.Exp(-dt / 0.15f));
+            centre.transform.SetPositionAndRotation(at, rot); var down1 = Quaternion.AngleAxis(s.poolDownDeg, rot * Vector3.right) * rot;
+            // the nearest thing straight ahead, to the sides and above sets how bright the centre may be: near snow never burns white, far things still get all of it
+            float off = Mathf.Tan(s.centreDeg * 0.4f * Mathf.Deg2Rad), c = s.centreLight, front = s.centreM, cos;
+            for (int k = 0; k < 4; k++) { float d = Free(at, rot * new Vector3(k == 1 ? off : k == 2 ? -off : 0f, k == 3 ? off : 0f, 1f).normalized, s.centreM, out cos); if (k == 0) front = d; c = Mathf.Min(c, Most(s, d, cos)); }
+            // the wide pool: close to a wall it draws back from it, so the wall he climbs gets a wide patch and not a dot
+            float go = Mathf.Clamp(front - s.poolOffWallM, -s.poolOffWallM, s.poolAheadM), e = 1f - Mathf.Exp(-dt / 0.15f); ahead = fresh ? go : Mathf.Lerp(ahead, go, e);
+            float low = Free(at, down1 * Vector3.forward, s.poolM, out cos), p = Mathf.Min(s.poolLight, Mathf.Min(Most(s, low - Mathf.Min(0f, ahead), cos), Most(s, front - Mathf.Min(0f, ahead), 1f)));
+            centreC = fresh ? c : Mathf.Lerp(centreC, c, e); poolC = fresh ? p : Mathf.Lerp(poolC, p, e);
+            pool.transform.SetPositionAndRotation(at + wayNow * ahead, down1);
             Flicker(s); fresh = false; Show(flick);
         }
+        // the most a light may give a thing this far off that it meets at this slant
+        static float Most(HeadLampSettings s, float d, float cos) { float m = Mathf.Max(s.nearFromM, d); return s.nearLight * m * m / Mathf.Max(0.5f, cos); }
         void Flicker(HeadLampSettings s)
         {
             if (Share >= s.flickerShare) { flick = 1f; return; }
@@ -140,38 +147,28 @@ namespace GE.Survival.Rig
             {
                 centre.color = pool.color = c; centre.range = s.centreM; pool.range = s.poolM;
                 centre.spotAngle = s.centreDeg; centre.innerSpotAngle = s.centreDeg * 0.25f; pool.spotAngle = s.poolDeg; pool.innerSpotAngle = s.poolDeg * 0.2f;
-                float m = Mathf.Max(s.nearFromM, near); centre.intensity = Mathf.Min(s.centreLight, s.nearLight * m * m) * k; pool.intensity = s.poolLight * k;
+                centre.intensity = centreC * k; pool.intensity = poolC * k;
                 centre.shadows = s.shadow > 0.5f ? LightShadows.Soft : LightShadows.None; centre.shadowNearPlane = s.shadowNearM;
             }
             if (lensMat) lensMat.SetColor("_EmissionColor", c * (lit ? 6f * k : 0f));
         }
-        float Free(Vector3 at, Vector3 d, float max)
+        float Free(Vector3 at, Vector3 d, float max, out float cos)
         {
+            cos = 1f;
             int n = Physics.RaycastNonAlloc(at, d, hits, max, ~0, QueryTriggerInteraction.Ignore); float best = max; var me = rig.Player.transform;
-            for (int i = 0; i < n; i++) if (hits[i].distance < best && !hits[i].collider.transform.IsChildOf(me) && !GE.Survival.AnimMix.LedgeFind.Skip.Contains(hits[i].collider)) best = hits[i].distance;
+            for (int i = 0; i < n; i++) if (hits[i].distance < best && !hits[i].collider.transform.IsChildOf(me) && !GE.Survival.AnimMix.LedgeFind.Skip.Contains(hits[i].collider)) { best = hits[i].distance; cos = Mathf.Abs(Vector3.Dot(hits[i].normal, d)); }
             return best;
         }
 
         // ---------------- on the head ----------------
-        // The head's shape is read from the body's own mesh (the points the head bone holds), in the pose it was made in, so the strap fits this head and any later one.
+        // The strap's size is his head's, measured from Mannequin_v03's own points (rows lamp.strap_*); a new head needs new numbers there.
         bool Fit()
         {
             var a = rig.Mix.GetComponentInChildren<Animator>(); head = a && a.isHuman ? a.GetBoneTransform(HumanBodyBones.Head) : null; if (!head) return false;
             var made = rig.Settings.mix.body.transform; Transform madeHead = null; foreach (var t in made.GetComponentsInChildren<Transform>(true)) if (t.name == head.name) { madeHead = t; break; }
             if (!madeHead) return false; bindToBody = Quaternion.Inverse(madeHead.rotation) * made.rotation; // his own axes (up, ahead) seen from the bone
-            float up = HeadLampSettings.Live.strapUpM, front = 0.11f, rear = -0.1f, side = 0.085f; int seen = 0;
-            foreach (var r in rig.Mix.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                int b = Array.IndexOf(r.bones, head); if (b < 0 || !r.sharedMesh || !r.sharedMesh.isReadable) continue;
-                var v = r.sharedMesh.vertices; var w = r.sharedMesh.boneWeights; var bind = r.sharedMesh.bindposes[b]; var size = head.lossyScale; float f = -9f, bk = 9f, sd = 0f; int n = 0;
-                for (int i = 0; i < v.Length && i < w.Length; i++)
-                {
-                    if (w[i].boneIndex0 != b || w[i].weight0 < 0.5f) continue; var p = Quaternion.Inverse(bindToBody) * Vector3.Scale(bind.MultiplyPoint3x4(v[i]), size);
-                    if (Mathf.Abs(p.y - up) > 0.025f) continue; f = Mathf.Max(f, p.z); bk = Mathf.Min(bk, p.z); sd = Mathf.Max(sd, Mathf.Abs(p.x)); n++;
-                }
-                if (n >= 6) { front = f; rear = bk; side = sd; seen += n; }
-            }
-            Fitted = $"{(seen > 0 ? $"{seen} points of the head" : "the body's mesh gave no points: a plain head's size")}: {front * 100f:0.0} cm ahead, {-rear * 100f:0.0} cm behind, {side * 100f:0.0} cm to the side, {up * 100f:0} cm over the joint";
+            var hs = HeadLampSettings.Live; float up = hs.strapUpM, front = hs.strapAheadM, rear = -hs.strapBehindM, side = hs.strapSideM;
+            Fitted = $"{front * 100f:0.0} cm ahead, {-rear * 100f:0.0} cm behind, {side * 100f:0.0} cm to the side, {up * 100f:0} cm over the joint";
             gear = new GameObject("Head light (HEADLAMP-1)").transform; gear.SetParent(head, false); gear.localRotation = bindToBody; gear.localScale = Inv(head.lossyScale); gear.localPosition = Vector3.Scale(bindToBody * new Vector3(0f, up, 0f), Inv(head.lossyScale));
             if (rig.Settings.headLamp)
             {

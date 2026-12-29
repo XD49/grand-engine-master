@@ -22,6 +22,7 @@ namespace GE.Survival.Rig
             H<HeadLampSettings>("lamp.pool_light", s => s.poolLight, (s, v) => s.poolLight = v);
             H<HeadLampSettings>("lamp.pool_down_deg", s => s.poolDownDeg, (s, v) => s.poolDownDeg = v);
             H<HeadLampSettings>("lamp.pool_ahead_m", s => s.poolAheadM, (s, v) => s.poolAheadM = v);
+            H<HeadLampSettings>("lamp.pool_off_wall_m", s => s.poolOffWallM, (s, v) => s.poolOffWallM = v);
             H<HeadLampSettings>("lamp.centre_m", s => s.centreM, (s, v) => s.centreM = v);
             H<HeadLampSettings>("lamp.centre_deg", s => s.centreDeg, (s, v) => s.centreDeg = v);
             H<HeadLampSettings>("lamp.centre_light", s => s.centreLight, (s, v) => s.centreLight = v);
@@ -35,7 +36,11 @@ namespace GE.Survival.Rig
             H<HeadLampSettings>("lamp.down_deg", s => s.downDeg, (s, v) => s.downDeg = v);
             H<HeadLampSettings>("lamp.bob_s", s => s.bobS, (s, v) => s.bobS = v);
             H<HeadLampSettings>("lamp.turn_s", s => s.turnS, (s, v) => s.turnS = v);
+            H<HeadLampSettings>("lamp.turn_most_deg_s", s => s.turnDegS, (s, v) => s.turnDegS = v);
             H<HeadLampSettings>("lamp.strap_up_m", s => s.strapUpM, (s, v) => s.strapUpM = v);
+            H<HeadLampSettings>("lamp.strap_ahead_m", s => s.strapAheadM, (s, v) => s.strapAheadM = v);
+            H<HeadLampSettings>("lamp.strap_behind_m", s => s.strapBehindM, (s, v) => s.strapBehindM = v);
+            H<HeadLampSettings>("lamp.strap_side_m", s => s.strapSideM, (s, v) => s.strapSideM = v);
             H<HeadLampSettings>("lamp.red", s => s.red, (s, v) => s.red = v);
             H<HeadLampSettings>("lamp.green", s => s.green, (s, v) => s.green = v);
             H<HeadLampSettings>("lamp.blue", s => s.blue, (s, v) => s.blue = v);
