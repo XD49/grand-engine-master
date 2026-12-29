@@ -378,7 +378,7 @@ namespace GE.Survival.CrashWatch
         // Its chest (a ball 0.25 m, at 0.45 and 0.9 m over its feet) is pushed sideways out of any upright solid of the wreck; if it is still inside, the step is not taken.
         // Banks and floors are not walls here (the map closes banks; it stands ON floors). Nothing about when or whom it attacks
         static readonly Collider[] bodyHits = new Collider[16]; public int BodyPushes { get; private set; } public int BodyHeld { get; private set; }
-        // STEEL-PROTECTS (the director 12-28: "No, steel protects"): a bite needs a clear line from the machine to him; a wreck solid or a closed bank between them stops it
+        // STEEL-PROTECTS (the director 12-28: "No, steel protects"): a bite needs a clear line from the machine to him; a wreck solid (a snow plug is one) or a built bench between them stops it. A snow bank (COL_, BERM_) never stops a bite, open or closed to them
         public bool SteelBetween(Vector3 from, Vector3 to)
         {
             if (!r || !r.CrashRoot || (!r.InCrashBox(from) && !r.InCrashBox(to))) return false;
