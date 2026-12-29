@@ -631,7 +631,7 @@ namespace GE.Survival.Fire
                     g.Roofed = Roofs.Count > 0 && RoofedAt(g.At);
                     if (Snow != null) { float rs = SegR(p, i), c = Snow.SurfaceAt(new Vector2(g.At.x, g.At.z)) - g.At.y; g.Cover = Mathf.Clamp01(c / Mathf.Max(rs, s.coverMinM)); g.Buried = c >= rs + s.buryOverM; }
                 }
-                float snow = g.Roofed ? 0f : fell * side * (1f - 0.5f * (was + g.Cover));
+                float snow = NoFallOn(p, g) ? 0f : fell * side * (1f - 0.5f * (was + g.Cover)); // TRUNK-MERGE-1: sleeping wood asks ROOF-1's roof too (null hooks: g.Roofed, as before)
                 if (g.Roofed && g.Wet > s.roofDryTo) g.Water = Mathf.Max(s.roofDryTo * g.Kg, g.Water - s.roofDryPerS * g.Kg * t);
                 if (g.Charred && g.Cover > 0.5f) g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + snow, s.soakMaxWet * g.Kg));
                 else g.SnowKg = Mathf.Min(g.SnowKg + snow, s.snowCapKgM2 * side);

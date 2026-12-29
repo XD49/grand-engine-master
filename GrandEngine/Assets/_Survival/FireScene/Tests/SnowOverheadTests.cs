@@ -63,7 +63,7 @@ namespace GE.Survival.FireScene.Tests
             var r = new WoodFire(null) { Overhead = ray.At, OverheadStored = ray.AtStored }; var o = new WoodFire(null); var under = new List<WoodPiece>(); for (int k = 0; k < 12; k++) under.Add(Lay(r, -2f + 0.3f * k, -3f + 0.5f * k)); var beside = Lay(r, 7f, 0f); var was = Lay(o, 7f, 0f); int most = 0;
             for (int i = 0; i < 6000; i++) { int n = ray.Rays; t += Dt; r.Step(Dt, Vector2.zero, 0f, Fall); o.Step(Dt, Vector2.zero, 0f, Fall); most = Mathf.Max(most, ray.Rays - n); }
             float worst = 0f; foreach (var p in under) worst = Mathf.Max(worst, p.SnowKg); Debug.Log($"ROOF1 stored wood, 10 min of snow: beside the roof {beside.SnowKg * 1000f:0.0} g on it (no roof function {was.SnowKg * 1000f:0.0}), the most on 12 pieces under it {worst * 1000f:0.00} g; {ray.Rays} looks, at most {most} in a step");
-            Assert.Greater(was.SnowKg, 0.01f); Assert.AreEqual(was.SnowKg, beside.SnowKg); Assert.Less(worst, 0.02f * was.SnowKg); Assert.LessOrEqual(most, SnowOverhead.StoredLooks);
+            Assert.Greater(was.SnowKg, 0.01f); Assert.AreEqual(was.SnowKg, beside.SnowKg, was.SnowKg * 20f / 6000f, "beside the roof (TRUNK-MERGE-1: cold wood sleeps and takes its snow every 16 steps, its turn set by its id: up to one turn apart)"); Assert.Less(worst, 0.02f * was.SnowKg); Assert.LessOrEqual(most, SnowOverhead.StoredLooks);
         }
 
         // more stored wood than the answers once kept (4096 squares): once each is known to lie under the roof, none is told otherwise again
