@@ -1,0 +1,8 @@
+id,box,pool,item,least,most,chance
+first_power_cell,first,rare,power_cell,1,1,1
+first_lens,first,rare,lens,1,1,1
+buried_power_cell,buried,rare,power_cell,1,1,1
+buried_chip,buried,rare,chip,1,1,1
+buried_lens,buried,rare,lens,1,1,1
+buried_wire,buried,common,wire,1,3,1
+buried_moving_parts,buried,common,moving_parts,1,2,1

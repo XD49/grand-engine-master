@@ -105,6 +105,14 @@
 - **To turn it on:** write `light.box_lamp,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `light.box_lamp,0`
 
+### Things in the buried box
+
+- **Its name in the file:** `box.loot`
+- **What it does:** the buried box gives things. When it is opened they fall on the ground round it, and he picks them up like any other thing. The first box holds 1 power cell and 1 lens. It also lies 60 to 100 m from where he wakes at the crash, not round the old camp point. What a box holds is written in `StreamingAssets/Tables/box_pools.csv` and `box_items.csv`. The things are small grey boxes until their own looks are in.
+- **Default: OFF.** Off means the box lies where it did and opens empty.
+- **To turn it on:** write `box.loot,1`. Read as Play starts.
+- **To turn it off again:** delete the row, or write `box.loot,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.

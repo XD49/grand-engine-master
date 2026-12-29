@@ -120,9 +120,10 @@ namespace GE.Survival.Camp
             if (axe) foreach (var t in axe.Trees) if (Vector2.Distance(f, new Vector2(t.At.x, t.At.z)) < rr + WoodAxe.TrunkR(t) + 0.5f) return false;
             return true;
         }
-        public bool Reachable(Vector3 to, float clear)
+        public bool Reachable(Vector3 to, float clear) => Reachable(HomeAt, to, clear);
+        public bool Reachable(Vector3 home, Vector3 to, float clear)
         {
-            var home = HomeAt; float len = Vector2.Distance(new Vector2(home.x, home.z), new Vector2(to.x, to.z)); int n = Mathf.Max(1, Mathf.CeilToInt(len / 2f));
+            float len = Vector2.Distance(new Vector2(home.x, home.z), new Vector2(to.x, to.z)); int n = Mathf.Max(1, Mathf.CeilToInt(len / 2f));
             var prev = home;
             for (int i = 1; i <= n; i++) { var p = Vector3.Lerp(home, to, i / (float)n); if (Wet(p.x, p.z) || Steep(prev, p)) return false; prev = p; }
             for (int a = 0; a < 8 && clear > 0f; a++) { float r = a * Mathf.PI / 4f; if (Wet(to.x + Mathf.Sin(r) * clear, to.z + Mathf.Cos(r) * clear)) return false; }
