@@ -99,9 +99,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(good, $"4: {name}: {(through ? "22 m on with W" : wantDry ? "in the water and out on dry ground or ice" : "ends swimming, at the swimming depth")}"); Check22(hangMaxSw < 1f, $"4: {name}: never held too high over deep water for 1 s"); Check22(underSw == 0 && camUnderSw == 0 && underIceSw == 0, $"4: {name}: head and camera never under, never under the ice"); Check22(cb30.Health >= h0 - 0.5f && body.LastFallHurt * (body.Falls - f0) < 0.5f, $"4: {name}: no hurt");
         }
 
+        // the start's black holds every key dead until a fire burns within 8 m of him: a gate that carries him off before the lift keeps it black for good (12-30: cwSwim, 16 red lines)
+        static IEnumerator KeysLive() { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.KeysDead && UnityEditor.EditorApplication.timeSinceStartup - w0 < 600) yield return null; Check22(!CrashWatchRestart.KeysDead, "the start's black has lifted and his keys live before the gate moves him"); }
         static IEnumerator RunSw()
         {
-            fails22 = 0; keyLost = 0; yield return Up6(); var r = CrashWatchRig.I;
+            fails22 = 0; keyLost = 0; yield return Up6(); yield return KeysLive(); var r = CrashWatchRig.I;
             { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed || CrashWatchSleepers.Made.Count == 0) && Time.time - t < 240f) yield return null; }
             var wp = WorldPlayer.I; cb30 = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); var act = T.Player.GetComponent<MoveAct>(); pre = $"swim_seed{seed}_{(SwimOff ? "off_" : "")}";
             Say($"=== WATER-1 step A, the swim gate, seed {T.Seed}{(SwimOff ? " (-cwSwimOff: FORCED, swimming is off: how it was)" : "")} ===");
