@@ -15,6 +15,7 @@ namespace GE.Survival.FireScene
         public float reachM = 1.5f;      // a cobble counts within this of a burning piece's middle (flat), m
         public float most = 8f;          // cobbles counted at most
         public float atStart = 4f;       // stand-in source: loose cobbles laid near where he starts
+        public float shieldEach = 0.1f;  // FIRE-ROCKS-2 wind shield: shelter one cobble straight upwind within reachM gives the wood, x the cosine off the wind (0 = no shield)
     }
 
     public static class FireRocks
@@ -40,6 +41,30 @@ namespace GE.Survival.FireScene
             foreach (var q in rocks) { float dx = q.x - mid.x, dz = q.z - mid.z; if (dx * dx + dz * dz <= r2 && ++n >= most) break; }
             return n;
         }
+        // FIRE-ROCKS-2 rule 3, the wind shield (Lead 12-29): a cobble upwind of the wood keeps some wind off it. Each cobble within reachM
+        // of the point, flat, gives shieldEach x the cosine of its bearing off straight upwind (none from the side or downwind), the
+        // Most nearest-upwind counted. A full ring of eight round the fire gives about 2.4 x shieldEach. It is not cached (the cobbles move).
+        /// <summary>Where the wind blows to, flat (set by Tend from the wood's rig)</summary>
+        /// <summary>The ring's shelter at a point (x, z), 0 open .. 1</summary>
+        public static float RingShelter(Vector2 at, Vector2 windToward, IList<Vector3> rocks)
+        {
+            float each = Mathf.Max(0f, S.shieldEach), r2 = S.reachM * S.reachM; int most = Most; if (each <= 0f || most == 0 || rocks == null) return 0f;
+            var up = -windToward; if (up.sqrMagnitude < 1e-6f) return 0f; up.Normalize();
+            float sum = 0f; int n = 0;
+            foreach (var q in rocks)
+            {
+                float dx = q.x - at.x, dz = q.z - at.y, d2 = dx * dx + dz * dz; if (d2 > r2 || d2 < 1e-4f) continue;
+                float cos = (dx * up.x + dz * up.y) / Mathf.Sqrt(d2); if (cos <= 0f) continue;
+                sum += each * cos; if (++n >= most) break;
+            }
+            return Mathf.Clamp01(sum);
+        }
+        /// <summary>One helper for every shelter the wood asks (GridWoodSnow.ShelterAt, WindShelter's fire term): the ring joins the other
+        /// shelter by the larger of the two, so in a wall's lee it adds nothing. With the switch off: the shelter as given</summary>
+        // the wind's way at the spot now, through the one call (WIND-1): a turn of the wind moves which cobbles shield, never below what walls give
+        // home: the home wind's way (the fire's words count with it); the live shield takes the live way
+        public static float WithRing(float shelter, Vector2 at, bool home = false) => On && S.shieldEach > 0f && xz.Count > 0 ? Mathf.Max(shelter, RingShelter(at, FireWind.At(new Vector3(at.x, 0f, at.y), home).toward, xz)) : shelter;
+
         /// <summary>How many times longer it burns with n cobbles</summary>
         public static float Lasts(int n) => 1f + Mathf.Max(0f, S.lastsEach) * Mathf.Clamp(n, 0, Most);
 

@@ -92,7 +92,7 @@
 ### Cobbles round a campfire
 
 - **Its name in the file:** `fire.rocks`
-- **What it does:** cobbles set round a fire (F takes one, Q sets it down, as today) make it burn longer, a little more for each cobble close to it, up to eight. A cobble is solid to wood: a log that rolls or creeps into it stops there. A few loose cobbles lie near the start (a stand-in: real cobbles lie only on river gravel and at camp).
+- **What it does:** cobbles set round a fire (F takes one, Q sets it down, as today) make it burn longer, a little more for each cobble close to it, up to eight. A cobble is solid to wood: a log that rolls or creeps into it stops there. Cobbles on the windward side also keep some wind off the fire, so it burns a little steadier in a wind (none from the side or downwind; behind a wall they add nothing). A few loose cobbles lie near the start (a stand-in: real cobbles lie only on river gravel and at camp).
 - **Default: OFF.** Off means no cobble is laid or counted and the fire burns exactly as today.
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
@@ -184,6 +184,14 @@
 - **Default: OFF.** Off is how it is today: weather and trees make no difference to the Watcher. It does something only where the Watcher's gaze itself is on (`WatchGazeSettings`, off today).
 - **To turn it on:** write `watch.poor_sight,1`
 - **To turn it off again:** delete the row, or write `watch.poor_sight,0`
+
+### The wind eats a fire he has left
+
+- **Its name in the file:** `fire.away_wind`
+- **What it does:** a fire far from him (out of the world near him) burns down faster in a wind, as a fire near him does. Each piece of wood keeps the wind it had when he left, after its shelter (a wall, a snow bank, cobbles), so a sheltered fire lasts longer than one in the open.
+- **Default: OFF.** Off is how it is today: a fire he has left burns as if there were no wind eating it.
+- **To turn it on:** write `fire.away_wind,1`
+- **To turn it off again:** delete the row, or write `fire.away_wind,0`
 
 ## Checked on 29 December
 
