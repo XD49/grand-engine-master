@@ -96,13 +96,13 @@ The director: "many things on the ground is respawnable". So "comes back" is a r
 
 **When.** A "gone" row's time to come back is fixed when the thing is taken: taken-at + after, plus up to a quarter more from the id's hash so a cleared field does not pop back as one. It is a game time, kept in the row (the as-of time the row already has). The row ends in the first move-on jump at or after that time in which the place is away. "Away" = out of every player's ground window (512 m a side, `Terrain/TerrainSettings.cs:71`), so never in sight or reach; in co-op away from EVERY player. A row with its own "away" metres is checked the same way inside the window, plus "not in his picture", at a slow beat. Nothing far is ticked: the jump only compares the clock with the kept times.
 
-**Not a farm.** The time is fixed at the taking, so ten trips give what one wait gives. Saving and loading does not move the game clock. "Most in a place" counts what the player left lying, so a place does not fill up beside his pile.
+**Not a farm (accepted 29 Dec).** The time is fixed at the taking, so ten trips give what one wait gives. Saving and loading does not move the game clock. "Most in a place" counts what the player left lying, so a place does not fill up beside his pile.
 
-**A base.** Nothing comes back within a set distance of anything the player built (structure rows in the store, found by the page index; my pick 25 m, a sheet number). Its time waits and is not lost. Question 8.
+**A base (a rule, accepted 29 Dec).** Nothing comes back inside what the player built, nor within a set distance of it (structure rows in the store, found by the page index; the distance is a sheet number, my pick 25 m). Its time waits and is not lost. A spot he cleared and uses but built nothing on is question 8.
 
-**Dead wood under trees** refills today by its own rule: 3 pieces a tree a game day, more in wind over 6 m/s, landing 15 m or more from him and out of view, up to the tree's cap, never under a felled tree (`FireScene/Night/Deadfall.cs:45-55`, `Night/NightSettings.cs:118-122`). It moves ONTO this rule as its last user, as rows with the same numbers (new place, place = under its tree, away 15 m), behind its own switch, so the world ends with one regrow rule. One point is not the same: the wind extra. Near him the rule reads the live wind as today; far away it must use the weather's wind over the time away, which today's code never does, because it counts every tree's stock each frame (`Deadfall.cs:51`). To be compared in play before the old rule is removed.
+**Dead wood under trees** refills today by its own rule: 3 pieces a tree a game day, more in wind over 6 m/s, landing 15 m or more from him and out of view, up to the tree's cap, never under a felled tree (`FireScene/Night/Deadfall.cs:45-55`, `Night/NightSettings.cs:118-122`). Accepted 29 Dec: it moves ONTO this rule as its last user, as rows with the same numbers (new place, place = under its tree, away 15 m), behind its own switch, so the world ends with one regrow rule. One point is not the same: the wind extra. Near him the rule reads the live wind as today; far away it must use the weather's wind over the time away, which today's code never does, because it counts every tree's stock each frame (`Deadfall.cs:51`). To be compared in play before the old rule is removed.
 
-**Defaults: the home Lead's, not the director's.** The times are rows for him to judge in play; the numbers here are my place-holders.
+**What comes back: the director's, decided 29 Dec.** Which rows come back is ruled. The times and counts stay rows for the director to set in play; the numbers here are my place-holders.
 
 | Row | comes back | after | most in a place |
 |---|---|---|---|
@@ -144,7 +144,7 @@ The double writing ends only when home rules a step done. Until then a save made
 
 Unsure: the sizes in 3 are estimates. The Coder's counts (47 save files, 13 away files) I did not recount. I skimmed the grid building code only as far as its cells. I did not read how the Loop scenes keep their own state.
 
-**Questions for the director** (each changes what the player feels). Ruled 29 Dec: 1, 3, 4, 5, 6 and 7 as picked; 2 changed; 8 is new.
+**Questions for the director** (each changes what the player feels). Ruled 29 Dec: 1, 3, 4, 5, 6 and 7 as picked; 2 changed, and the table in 4b is the director's; 8 is open.
 
 | # | Question | My pick |
 |---|---|---|
@@ -155,4 +155,4 @@ Unsure: the sizes in 3 are estimates. The Coder's counts (47 save files, 13 away
 | 5 | How long does a killed enemy's body stay? | Three game days; the frozen dead stay for ever. |
 | 6 | Enemies you walked away from vanish today. Should the group be remembered and be there, the same size, when you return? | Yes. |
 | 7 | After an update that lays small finds differently, may new finds appear in a place you already emptied? | Yes for small finds; never for sleepers, boxes and bodies. |
-| 8 | Should things on the ground come back near your base? | No: nothing within 25 m of anything you built. A bare camp fire with nothing built does not stop it. |
+| 8 | Nothing comes back inside or beside what you built (ruled). On a spot you cleared and use but built nothing on, such as a bare camp fire place: should things come back there? | Yes. Only something built stops it. |
