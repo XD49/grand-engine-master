@@ -569,7 +569,7 @@ namespace GE.Survival.CrashWatch
         }
 
         // the land with this crash's own stamps on it, the same whether the place is only being tried or is really cut
-        LandStamps own;
+        LandStamps own; public LandStamps Own => own; // SOOT-1: its burnt stamps say where the soot lies
         public float H(TerrainGen g, float x, float z) { float b = g.BareHeight(x, z); return own == null ? b : own.Apply(x, z, b); }
         public float SlopeDeg(TerrainGen g, Vector2 p) { float gx = (H(g, p.x + 1f, p.y) - H(g, p.x - 1f, p.y)) * 0.5f, gz = (H(g, p.x, p.y + 1f) - H(g, p.x, p.y - 1f)) * 0.5f; return Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg; }
         void Stamp(TerrainGen g, LandStamp s) { Stamps.Add(s); own.Add(s); if (!planOnly) g.Stamps.Add(s); }

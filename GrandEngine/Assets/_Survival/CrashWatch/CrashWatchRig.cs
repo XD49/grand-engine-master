@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using GE.Survival.Core;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.One;
@@ -941,6 +942,29 @@ namespace GE.Survival.CrashWatch
             }
             SootNote = $"{moved} of {pts} points of {sheets} soot sheets hung more than {SootOverM * 100f:0} cm over the solid under them and are pressed down to it; the worst hung {most * 100f:0} cm ({worst}); {cut} soot faces within {SootCutM:0.0} m of the {cutAt.Count} fires are cut away"; Debug.Log("CW soot: " + SootNote);
         }
+        // SOOT-1: with the switch snow.soot on, the burn is soot on the snow (CrashSoot) and no sheet lies on it. Once in this land's life: the soot is in the save. It runs before the wood's floor is
+        // read, so a face taken off a sheet is gone for the wood too (no unseen floor is left over the snow). Faces that lie on the wreck's steel keep today's sheet. Off: nothing is touched
+        bool sootLaid; public string SootLaidNote { get; private set; } = "";
+        void SootOnSnow()
+        {
+            if (!SnowSoot.On || sootLaid || !crashRoot) return; sootLaid = true; var sw = System.Diagnostics.Stopwatch.StartNew(); int calls = 0, sheets = 0, off = 0, kept = 0;
+            if (Lay != null && Lay.Own != null) calls += CrashSoot.Stamps(Lay.Own.List);
+            Physics.SyncTransforms();
+            bool OnSteel(Vector3 w) { float top = G(w.x, w.z), y = -1e9f; bool steel = false; foreach (var h in Physics.RaycastAll(new Vector3(w.x, w.y + 0.05f, w.z), Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore)) if (h.collider.transform.IsChildOf(crashRoot) && h.point.y > y) { y = h.point.y; steel = !WalkBank(h.collider); } return steel && y > top + 0.01f; }
+            foreach (var mf in crashRoot.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!mf.name.StartsWith("SCORCH_") || !mf.sharedMesh || !mf.sharedMesh.isReadable) continue; sheets++; var m = mf.mesh; var v = m.vertices; var t = mf.transform; var w = new Vector3[v.Length]; for (int i = 0; i < v.Length; i++) w[i] = t.TransformPoint(v[i]);
+                var shape = new List<Vector3>(); int left = 0;
+                for (int k = 0; k < m.subMeshCount; k++)
+                {
+                    var tr = m.GetTriangles(k); var keep = new List<int>();
+                    for (int i = 0; i + 2 < tr.Length; i += 3) { Vector3 a = w[tr[i]], b = w[tr[i + 1]], c = w[tr[i + 2]]; shape.Add(a); shape.Add(b); shape.Add(c); if (OnSteel((a + b + c) / 3f)) { keep.Add(tr[i]); keep.Add(tr[i + 1]); keep.Add(tr[i + 2]); kept++; } else off++; }
+                    m.SetTriangles(keep, k); left += keep.Count;
+                }
+                calls += CrashSoot.Sheet(shape); if (left == 0) { var mr = mf.GetComponent<MeshRenderer>(); if (mr) mr.enabled = false; }
+            }
+            SootLaidNote = $"{calls} calls in {sw.Elapsed.TotalMilliseconds:0} ms; {sheets} sheets: {off} faces on the snow taken away, {kept} on the wreck's steel kept"; Debug.Log("CW soot on the snow: " + SootLaidNote);
+        }
         // PLAY-FIX-4 (2, the director 12-28: "it seem all wood are under the wreck 3D"): after the soot is pressed, every group of start wood (each crash fire, the pile, each lying piece) with a drawn
         // face over it: under a plate (the face over 35 cm above the ground) the pile or the lying piece goes sideways to open sky within 3 m; then, what a low face still covers is lifted onto it and held
         void WoodOntoSeen() { var tmS = System.Diagnostics.Stopwatch.StartNew(); WoodOntoSeenIn(); TmAdd("WoodOntoSeen", tmS); } // the timing probe (the Lead 12-28): black-start time by step
@@ -1859,7 +1883,7 @@ namespace GE.Survival.CrashWatch
                 d.y = G(now.x, now.z) - G(was.x, was.z); foreach (var pw in FireWood[i]) { if (pw == null || pw.Held) continue; Wood(WoodAsk.Shift(pw, d)); }
                 now.y = G(now.x, now.z); FirePoints[i] = now;
             }
-            SootPress(); topFor = null; if (HullNightLaid) { hearthSeen = false; HearthTick(); } // PLAY-FIX-3: the hull fire's wood is laid again now that the drawn model is whole
+            SootPress(); SootOnSnow(); topFor = null; if (HullNightLaid) { hearthSeen = false; HearthTick(); } // PLAY-FIX-3: the hull fire's wood is laid again now that the drawn model is whole
             { string hs = ""; foreach (var p in HullFireWood) { if (p == null) continue; float r = WoodFireRig.VisR(p); var m = (p.A + p.B) * 0.5f; hs += $" [{(m.y - r - LayY(m.x, m.z)) * 100f:+0;-0} cm over the top he sees, {(m.y - r - SeenY(m.x, m.z)) * 100f:+0;-0} over the solid floor]"; } Debug.Log($"CW hull fire height, 2 s on: the underside of each lit piece over the top he sees (solid floor, or a drawn face or soot sheet up to 1 m over it):{hs}; as laid: {HullFireNote}"); }
             if (HullNightLaid) HullOverLog();
             FloorFill(); PlateFloors(); WoodOntoSeen(); WoodUnderLog(); ModelWholeN++; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFeedOnce") >= 0) StartCoroutine(ProbeFeedOnce()); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwStickDrop") >= 0 && !stickDropRan) { stickDropRan = true; StartCoroutine(ProbeStickDrop()); }
