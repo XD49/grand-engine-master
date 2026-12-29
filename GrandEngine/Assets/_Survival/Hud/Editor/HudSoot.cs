@@ -191,6 +191,39 @@ namespace GE.Survival.Hud.EditorTools
             Say(most > 0.2f && SootRing(stick.Mid, 1.5f) < 0.01f, $"a dropped torch leaves one small mark: soot at {SootRow(stick.Mid)}");
             yield return SootStill("torch_mark", stick.Mid, 0.3f);
 
+            // 2b. a torch burnt down to the hand and let go. FORCED: the hand's burning is not waited for, all but its last part is made ash
+            var down = Wood.W.MakeOf("stick", k0.cm, k0.len, 0f, he + up - half, he + up + half);
+            Wood.W.Pieces.Add(down);
+            yield return Wait(0.2);
+            bool held = Wood.TakeIntoHand(down);
+            yield return Kept(1);
+            Burns(down);
+            // the writer looks every 2 s
+            double t2 = Time.timeAsDouble + 5;
+            while (Time.timeAsDouble < t2)
+            {
+                Burns(down);
+                Keep();
+                yield return null;
+            }
+            for (int i = 0; i < down.S.Length; i++)
+            {
+                down.S[i].S = i == 0 ? SegState.Cold : SegState.Ash;
+                down.S[i].Heat = 0f;
+                down.S[i].Kw = 0f;
+                if (i > 0) down.S[i].Kg = 0f;
+            }
+            Say(held && down.Held, "the burnt-down torch is in his hand");
+            var lies = O.Valley.Player.transform.position;
+            Say(SootRing(lies, 0.5f) < 0.01f, $"none falls from it while he holds it: {SootRing(lies, 0.5f):0.00}");
+            Wood.QTap();
+            yield return Kept(8);
+            Say(!down.AnyHot, "it lies there dead");
+            var end = down.S[0].At;
+            float smudge = new[] { 0f, 0.2f }.Max(r => SootRing(end, r));
+            Say(smudge > 0.2f && smudge < 0.9f && SootRing(end, 1.2f) < 0.01f, $"let go it leaves the same small mark: soot at {SootRow(end)}");
+            yield return SootStill("torch_burnt_down_mark", end, 0.3f);
+
             // 3. a save and a load give the soot back, and the load writes nothing by itself
             string save = Path.Combine(Application.temporaryCachePath, "fire_soot.sav");
             float before = SootRing(at, seen);

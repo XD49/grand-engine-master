@@ -65,6 +65,8 @@ namespace GE.Survival.FireScene
         readonly List<Spot> spots = new List<Spot>();
         // the sticks that have lain burning alone
         readonly HashSet<int> alone = new HashSet<int>();
+        // the sticks that have burnt in his hand and lie nowhere yet, and where each was at the last look
+        readonly Dictionary<int, Vector3> torches = new Dictionary<int, Vector3>();
 
         public FireSootCount(FireSootSettings set, Action<Vector2, float, float> add)
         {
@@ -77,6 +79,7 @@ namespace GE.Survival.FireScene
         {
             fires.Clear();
             spots.Clear();
+            torches.Clear();
             foreach (var p in w.Pits.Pits) fires[p] = new Fire { DoneS = p.BurnS };
         }
 
@@ -110,6 +113,39 @@ namespace GE.Survival.FireScene
                 f.DoneS = pit.BurnS;
                 add(pit.At, Mathf.Max(f.R, pit.R) * set.ringX, amount);
             }
+            foreach (var p in w.Pieces) Stub(w, p);
+        }
+
+        // A torch burnt down to the hand and let go is dead wood: no flame of it ever lies on the snow to be seen above.
+        // It leaves the same mark as one put down alight, once, where its charred end lies
+        void Stub(WoodFire w, WoodPiece p)
+        {
+            if (p.Kind != "stick") return;
+            if (p.Held)
+            {
+                if (Hot(p) || torches.ContainsKey(p.Id)) torches[p.Id] = p.Mid;
+                return;
+            }
+            if (!torches.TryGetValue(p.Id, out var was)) return;
+            torches[p.Id] = p.Mid;
+            // on his back, in the air, or still alight: later
+            if (p.Carried || (p.Mid - was).magnitude > 0.02f || Hot(p)) return;
+            torches.Remove(p.Id);
+            float kg = 0f;
+            float kg0 = 0f;
+            var at = Vector2.zero;
+            foreach (var g in p.S)
+            {
+                kg += g.Kg;
+                kg0 += g.Kg0;
+                at += Flat(g.At) * g.Kg;
+            }
+            // most of it is still there: a stick the wind blew out, not a torch at its end
+            if (kg <= 0f || kg > 0.5f * kg0 || alone.Contains(p.Id)) return;
+            at /= kg;
+            // laid in a fire it is that fire's wood
+            foreach (var g in w.Groups) if (!g.Held && g.Kw > 0f && (Flat(g.At) - at).magnitude < g.Radius + 0.5f) return;
+            add(at, set.stickM, set.stick);
         }
 
         // the only burning piece there, if it is a stick

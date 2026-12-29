@@ -95,6 +95,60 @@ namespace GE.Survival.FireScene.Tests
             Assert.Greater(marks.Last().r, 1.15f * w.Pits.Pits[0].R, "it shows past the hole the stick has melted");
         }
 
+        // burnt in the hand, then only its last part is left, dead
+        static WoodPiece Stub(WoodFire w, FireSootCount c, Vector3 at, int left)
+        {
+            var p = Lay(w, "stick", 2f, 0.7f, at, true);
+            p.Held = true;
+            c.Look(w);
+            for (int i = 0; i < p.S.Length; i++)
+            {
+                p.S[i].S = i < left ? SegState.Cold : SegState.Ash;
+                p.S[i].Kg = i < left ? p.S[i].Kg0 : 0f;
+                p.S[i].Heat = 0f;
+            }
+            c.Look(w);
+            p.Held = false;
+            return p;
+        }
+
+        [Test]
+        public void ATorchBurntDownToTheHandLeavesTheMarkOfOnePutDownOnce()
+        {
+            var w = new WoodFire(new WoodFireSettings { throwP = 0f }) { Snow = new NoSnow() };
+            var c = Count();
+            var p = Stub(w, c, new Vector3(5f, 0.02f, 0f), 1);
+            Assert.AreEqual(0, marks.Count, "none while he holds it");
+            var down = Vector3.down * 0.5f;
+            p.A += down;
+            p.B += down;
+            p.Layout();
+            c.Look(w);
+            Assert.AreEqual(0, marks.Count, "none in the air");
+            for (int k = 0; k < 5; k++) c.Look(w);
+            Assert.AreEqual(1, marks.Count);
+            Assert.AreEqual(0.6f, marks[0].a);
+            Assert.AreEqual(0.35f, marks[0].r);
+            Assert.AreEqual(p.S[0].At.x, marks[0].at.x, 1e-3f, "where its charred end lies");
+        }
+
+        [Test]
+        public void AStickTheWindBlewOutOrAStubLaidInAFireLeavesNoMarkOfATorch()
+        {
+            var w = new WoodFire(new WoodFireSettings { throwP = 0f }) { Snow = new NoSnow() };
+            var c = Count();
+            var p = Stub(w, c, new Vector3(5f, 0.02f, 0f), 99);
+            Assert.Greater(p.Kg, 0f);
+            c.Look(w);
+            Assert.AreEqual(0, marks.Count, "blown out, whole");
+            w = Fire3(out _);
+            c = Count();
+            c.From(w);
+            Stub(w, c, new Vector3(0.2f, 0.2f, 0.09f), 1);
+            c.Look(w);
+            Assert.AreEqual(0, marks.Count, "in a fire");
+        }
+
         [Test]
         public void WoodBurntThroughAddsUpByItsWeightAndWoodInTheHandLeavesNone()
         {
