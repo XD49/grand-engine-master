@@ -8,7 +8,7 @@ PASS today seed 1: the forest moves no ground and no water
 PASS today seed 1: it does change the wind
 PASS today seed 1: the start stands inside it (share 1.00)
 PASS today seed 1: about 600 m across: 553 m
-FAIL today seed 1: 62 % of its ground can carry trees
+  today seed 1: 62 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
 PASS today seed 1: 0 trees in water
 PASS today seed 1: no tree he can fell within 95 m of the start: nearest 95 m
 PASS today seed 1: the start itself is bare
@@ -18,6 +18,7 @@ PASS today seed 1: 76 % poles
 PASS today seed 1: asked for in parts: the same trees
 PASS today seed 1: a land made anew: the same trees
 PASS today seed 1: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 1: big rocks: allowed at all 668 of 668 points outside the forest; inside it 364 in the river, 152 on its bank, 235 away from it, 0 answered wrong (16 too near the 6 m line to judge)
 PASS today seed 1: none of the land's scattered trees stands in it (104 within 500 m before, 60 now)
 PASS today seed 2: no forest with the switch off
 PASS today seed 2: a forest with it on
@@ -28,7 +29,7 @@ PASS today seed 2: the forest moves no ground and no water
 PASS today seed 2: it does change the wind
 PASS today seed 2: the start stands inside it (share 1.00)
 PASS today seed 2: about 600 m across: 568 m
-FAIL today seed 2: 54 % of its ground can carry trees
+  today seed 2: 54 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
 PASS today seed 2: 0 trees in water
 PASS today seed 2: no tree he can fell within 95 m of the start: nearest 95 m
 PASS today seed 2: the start itself is bare
@@ -38,6 +39,7 @@ PASS today seed 2: 76 % poles
 PASS today seed 2: asked for in parts: the same trees
 PASS today seed 2: a land made anew: the same trees
 PASS today seed 2: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 2: big rocks: allowed at all 659 of 659 points outside the forest; inside it 351 in the river, 88 on its bank, 329 away from it, 0 answered wrong (17 too near the 6 m line to judge)
 PASS today seed 2: none of the land's scattered trees stands in it (82 within 500 m before, 45 now)
 PASS today seed 3: no forest with the switch off
 PASS today seed 3: a forest with it on
@@ -48,7 +50,7 @@ PASS today seed 3: the forest moves no ground and no water
 PASS today seed 3: it does change the wind
 PASS today seed 3: the start stands inside it (share 1.00)
 PASS today seed 3: about 600 m across: 559 m
-PASS today seed 3: 72 % of its ground can carry trees
+  today seed 3: 72 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
 PASS today seed 3: 0 trees in water
 PASS today seed 3: no tree he can fell within 95 m of the start: nearest 95 m
 PASS today seed 3: the start itself is bare
@@ -58,6 +60,7 @@ PASS today seed 3: 76 % poles
 PASS today seed 3: asked for in parts: the same trees
 PASS today seed 3: a land made anew: the same trees
 PASS today seed 3: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 3: big rocks: allowed at all 657 of 657 points outside the forest; inside it 566 in the river, 35 on its bank, 173 away from it, 0 answered wrong (4 too near the 6 m line to judge)
 PASS today seed 3: none of the land's scattered trees stands in it (81 within 500 m before, 46 now)
 PASS today seed 4: no forest with the switch off
 PASS today seed 4: a forest with it on
@@ -68,7 +71,7 @@ PASS today seed 4: the forest moves no ground and no water
 PASS today seed 4: it does change the wind
 PASS today seed 4: the start stands inside it (share 1.00)
 PASS today seed 4: about 600 m across: 562 m
-PASS today seed 4: 72 % of its ground can carry trees
+  today seed 4: 72 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
 PASS today seed 4: 0 trees in water
 PASS today seed 4: no tree he can fell within 95 m of the start: nearest 95 m
 PASS today seed 4: the start itself is bare
@@ -78,6 +81,7 @@ PASS today seed 4: 76 % poles
 PASS today seed 4: asked for in parts: the same trees
 PASS today seed 4: a land made anew: the same trees
 PASS today seed 4: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 4: big rocks: allowed at all 672 of 672 points outside the forest; inside it 637 in the river, 1 on its bank, 159 away from it, 0 answered wrong (2 too near the 6 m line to judge)
 PASS today seed 4: none of the land's scattered trees stands in it (77 within 500 m before, 47 now)
 PASS today seed 5: no forest with the switch off
 PASS today seed 5: a forest with it on
@@ -88,7 +92,7 @@ PASS today seed 5: the forest moves no ground and no water
 PASS today seed 5: it does change the wind
 PASS today seed 5: the start stands inside it (share 1.00)
 PASS today seed 5: about 600 m across: 563 m
-PASS today seed 5: 72 % of its ground can carry trees
+  today seed 5: 72 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
 PASS today seed 5: 0 trees in water
 PASS today seed 5: no tree he can fell within 95 m of the start: nearest 95 m
 PASS today seed 5: the start itself is bare
@@ -98,6 +102,7 @@ PASS today seed 5: 76 % poles
 PASS today seed 5: asked for in parts: the same trees
 PASS today seed 5: a land made anew: the same trees
 PASS today seed 5: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 5: big rocks: allowed at all 665 of 665 points outside the forest; inside it 503 in the river, 23 on its bank, 195 away from it, 0 answered wrong (4 too near the 6 m line to judge)
 PASS today seed 5: none of the land's scattered trees stands in it (89 within 500 m before, 47 now)
 PASS today seed 6: no forest with the switch off
 PASS today seed 6: a forest with it on
@@ -108,7 +113,7 @@ PASS today seed 6: the forest moves no ground and no water
 PASS today seed 6: it does change the wind
 PASS today seed 6: the start stands inside it (share 1.00)
 PASS today seed 6: about 600 m across: 545 m
-FAIL today seed 6: 54 % of its ground can carry trees
+  today seed 6: 54 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
 PASS today seed 6: 0 trees in water
 PASS today seed 6: no tree he can fell within 95 m of the start: nearest 95 m
 PASS today seed 6: the start itself is bare
@@ -118,6 +123,7 @@ PASS today seed 6: 75 % poles
 PASS today seed 6: asked for in parts: the same trees
 PASS today seed 6: a land made anew: the same trees
 PASS today seed 6: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 6: big rocks: allowed at all 680 of 680 points outside the forest; inside it 531 in the river, 3 on its bank, 296 away from it, 0 answered wrong (6 too near the 6 m line to judge)
 PASS today seed 6: none of the land's scattered trees stands in it (76 within 500 m before, 43 now)
 PASS today seed 7: no forest with the switch off
 PASS today seed 7: a forest with it on
@@ -128,7 +134,7 @@ PASS today seed 7: the forest moves no ground and no water
 PASS today seed 7: it does change the wind
 PASS today seed 7: the start stands inside it (share 1.00)
 PASS today seed 7: about 600 m across: 560 m
-PASS today seed 7: 86 % of its ground can carry trees
+  today seed 7: 86 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
 PASS today seed 7: 0 trees in water
 PASS today seed 7: no tree he can fell within 95 m of the start: nearest 95 m
 PASS today seed 7: the start itself is bare
@@ -138,6 +144,7 @@ PASS today seed 7: 76 % poles
 PASS today seed 7: asked for in parts: the same trees
 PASS today seed 7: a land made anew: the same trees
 PASS today seed 7: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 7: big rocks: allowed at all 670 of 670 points outside the forest; inside it 572 in the river, 35 on its bank, 169 away from it, 0 answered wrong (7 too near the 6 m line to judge)
 PASS today seed 7: none of the land's scattered trees stands in it (109 within 500 m before, 58 now)
 PASS today seed 8: no forest with the switch off
 PASS today seed 8: a forest with it on
@@ -148,7 +155,7 @@ PASS today seed 8: the forest moves no ground and no water
 PASS today seed 8: it does change the wind
 PASS today seed 8: the start stands inside it (share 1.00)
 PASS today seed 8: about 600 m across: 551 m
-FAIL today seed 8: 61 % of its ground can carry trees
+  today seed 8: 61 % of its ground can carry trees (no limit on today's land: Lead 29 Dec)
 PASS today seed 8: 0 trees in water
 PASS today seed 8: no tree he can fell within 95 m of the start: nearest 95 m
 PASS today seed 8: the start itself is bare
@@ -158,6 +165,7 @@ PASS today seed 8: 76 % poles
 PASS today seed 8: asked for in parts: the same trees
 PASS today seed 8: a land made anew: the same trees
 PASS today seed 8: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS today seed 8: big rocks: allowed at all 673 of 673 points outside the forest; inside it 504 in the river, 8 on its bank, 203 away from it, 0 answered wrong (2 too near the 6 m line to judge)
 PASS today seed 8: none of the land's scattered trees stands in it (64 within 500 m before, 33 now)
 PASS 12 km seed 1: no forest with the switch off
 PASS 12 km seed 1: a forest with it on
@@ -178,6 +186,7 @@ PASS 12 km seed 1: 76 % poles
 PASS 12 km seed 1: asked for in parts: the same trees
 PASS 12 km seed 1: a land made anew: the same trees
 PASS 12 km seed 1: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 1: big rocks: allowed at all 662 of 662 points outside the forest; inside it 0 in the river, 0 on its bank, 179 away from it, 0 answered wrong (0 too near the 6 m line to judge)
 PASS 12 km seed 1: none of the land's scattered trees stands in it (143 within 500 m before, 88 now)
 PASS 12 km seed 2: no forest with the switch off
 PASS 12 km seed 2: a forest with it on
@@ -198,6 +207,7 @@ PASS 12 km seed 2: 76 % poles
 PASS 12 km seed 2: asked for in parts: the same trees
 PASS 12 km seed 2: a land made anew: the same trees
 PASS 12 km seed 2: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 2: big rocks: allowed at all 684 of 684 points outside the forest; inside it 423 in the river, 32 on its bank, 314 away from it, 0 answered wrong (0 too near the 6 m line to judge)
 PASS 12 km seed 2: none of the land's scattered trees stands in it (107 within 500 m before, 53 now)
 PASS 12 km seed 3: no forest with the switch off
 PASS 12 km seed 3: a forest with it on
@@ -218,6 +228,7 @@ PASS 12 km seed 3: 76 % poles
 PASS 12 km seed 3: asked for in parts: the same trees
 PASS 12 km seed 3: a land made anew: the same trees
 PASS 12 km seed 3: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 3: big rocks: allowed at all 685 of 685 points outside the forest; inside it 425 in the river, 117 on its bank, 260 away from it, 0 answered wrong (29 too near the 6 m line to judge)
 PASS 12 km seed 3: none of the land's scattered trees stands in it (113 within 500 m before, 73 now)
 PASS 12 km seed 4: no forest with the switch off
 PASS 12 km seed 4: a forest with it on
@@ -238,6 +249,7 @@ PASS 12 km seed 4: 76 % poles
 PASS 12 km seed 4: asked for in parts: the same trees
 PASS 12 km seed 4: a land made anew: the same trees
 PASS 12 km seed 4: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 4: big rocks: allowed at all 688 of 688 points outside the forest; inside it 145 in the river, 0 on its bank, 178 away from it, 0 answered wrong (1 too near the 6 m line to judge)
 PASS 12 km seed 4: none of the land's scattered trees stands in it (138 within 500 m before, 87 now)
 PASS 12 km seed 5: no forest with the switch off
 PASS 12 km seed 5: a forest with it on
@@ -258,6 +270,7 @@ PASS 12 km seed 5: 76 % poles
 PASS 12 km seed 5: asked for in parts: the same trees
 PASS 12 km seed 5: a land made anew: the same trees
 PASS 12 km seed 5: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 5: big rocks: allowed at all 678 of 678 points outside the forest; inside it 514 in the river, 37 on its bank, 201 away from it, 0 answered wrong (5 too near the 6 m line to judge)
 PASS 12 km seed 5: none of the land's scattered trees stands in it (123 within 500 m before, 70 now)
 PASS 12 km seed 6: no forest with the switch off
 PASS 12 km seed 6: a forest with it on
@@ -278,6 +291,7 @@ PASS 12 km seed 6: 76 % poles
 PASS 12 km seed 6: asked for in parts: the same trees
 PASS 12 km seed 6: a land made anew: the same trees
 PASS 12 km seed 6: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 6: big rocks: allowed at all 679 of 679 points outside the forest; inside it 429 in the river, 61 on its bank, 175 away from it, 0 answered wrong (1 too near the 6 m line to judge)
 PASS 12 km seed 6: none of the land's scattered trees stands in it (157 within 500 m before, 111 now)
 PASS 12 km seed 7: no forest with the switch off
 PASS 12 km seed 7: a forest with it on
@@ -298,6 +312,7 @@ PASS 12 km seed 7: 77 % poles
 PASS 12 km seed 7: asked for in parts: the same trees
 PASS 12 km seed 7: a land made anew: the same trees
 PASS 12 km seed 7: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 7: big rocks: allowed at all 692 of 692 points outside the forest; inside it 621 in the river, 15 on its bank, 177 away from it, 0 answered wrong (2 too near the 6 m line to judge)
 PASS 12 km seed 7: none of the land's scattered trees stands in it (146 within 500 m before, 81 now)
 PASS 12 km seed 8: no forest with the switch off
 PASS 12 km seed 8: a forest with it on
@@ -318,5 +333,7 @@ PASS 12 km seed 8: 76 % poles
 PASS 12 km seed 8: asked for in parts: the same trees
 PASS 12 km seed 8: a land made anew: the same trees
 PASS 12 km seed 8: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 8: big rocks: allowed at all 668 of 668 points outside the forest; inside it 0 in the river, 0 on its bank, 173 away from it, 0 answered wrong (0 too near the 6 m line to judge)
 PASS 12 km seed 8: none of the land's scattered trees stands in it (143 within 500 m before, 84 now)
-GATE FAIL 4
+PASS the river rule was tried in the water (6585 points) and on the bank (607) over all lands
+GATE PASS
