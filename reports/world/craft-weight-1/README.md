@@ -1,18 +1,48 @@
 # CRAFT-WEIGHT-1: crafting by weight, unlocks, processing
 
-Branch `survival/craft-weight-1`, cut from `survival/craft-slice-1` 8ac2f858c, with `survival/haul-weight-1` 5043cf75e merged in.
-This page says what the slice has, what this order adds, the contract with hauling, and how the rule is shaped.
-The rules and their gate are written; the gate's result is in `gate_rules.txt` beside this page once it has run.
+Branch `survival/craft-weight-1`, with `survival/haul-weight-1` 6f40c9778 merged in. All numbers are stand-ins.
 
 ## Weak points first
 
-1. **Hauling by weight is not on Coder 6's branch yet.** The contract is agreed (29 Dec), the class is not written. My gate runs on a data-only stand-in for hauling. A playground start with real logs, rock and a sledge waits for that class.
-2. **The contract grew by two calls beyond the order's two questions.** `Put` (a bulk piece out of processing) and `PutItem` (a made thing lying at the bench). Coder 6 agreed to `Put`; `PutItem` and the id `glow_scrap` were sent on 29 Dec and are not answered.
-3. **The playground does not read numbers.csv today.** My pick: crafting reads its own `craftw.*` rows from the same file itself, in any world. In the sheet reader I added one line that gives the rows a home, nothing else.
-4. **The slice lives in the crash folder, which this order closes.** All new code is in a new folder `_Survival/Craft/` of mine, plus one small file `Core/CraftNumbers.cs`. The slice's files are not changed.
-5. **The level 2 group needs something to open.** I put one stand-in recipe there, a pick from planks + plate. It is my invention, not in any order; say if it should go.
-6. **Picking up the made clothes: not played yet.** My pick is to build it as ruled; I will say after the first playground run if it makes the clothes moment worse.
-7. **Open from the slice, parked by the Lead:** F picks up nothing on seed 2; the let-go toss of wood at the bench; the two mouse clicks never proved in batch.
+1. **Nobody has played it.** The gate walks and clicks with made keys in batch. Feel is not judged.
+2. **The gate helps itself.** It lays the logs, the sledge load, the fire and the last powder tin, and it carries the planks and the glowing scrap to the bench. Each line says so. The full haul by hand from start to end is not proved.
+3. **Eight rows of the approved list are only rows or half rows.**
+   - Fire, rock ring, hot food, sledge, shelter: the cost is in the sheet, nothing is made here. Their owners make them.
+   - Pickaxe, flashbang, binoculars: made at the bench, but they come out as grey boxes with no use yet. The playground gate does not make them.
+4. **No sleeper core lies in the playground,** so the flashbang row cannot open there.
+5. **`craft.on` = 0 giving clothes.cloth 3 in the play world is not proved here.** This branch's sheet still has the slice's 1; the office sets 0 and 3 on the trunk.
+6. **Planks look like one thick round log.** A wood piece is drawn round whatever its kind. That drawing is Coder 6's file; not changed.
+7. **The menu stands in the middle and covers the thing he works at.** Kept, because the order said to use the slice's menu.
+8. **The finished plate is hard to see:** a small dark piece on the dark ground plate.
+9. **Everything is grey box:** bench, sawing place, plates on the ground.
+10. **Still open from the slice:** F picks up nothing on seed 2 (next); the let-go toss at the bench; restart and death; seed 3.
+
+## Results
+
+| Check | Result |
+|---|---|
+| Rules gate (batch), 14 of 14 rows of the approved list | PASS, `gate_rules.txt` |
+| Playground gate (batch, made keys), all sections | PASS twice, 0 errors, `gate_playground.txt` |
+| Old playground gate with crafting off | 24 ok, 3 red: the free cursor at the old bench list, and two on setting a stone slab. The hauling page records the same three in batch on the trunk; I did not rerun the trunk myself |
+
+- The bench is refused at 29 kg of logs and made at 30.
+- Warm clothes are hidden, and appear with the sign only when the cloth is home.
+- 26.0 kg of logs give 20.8 kg of planks (x 0.8).
+- 11.0 kg of glowing scrap gives 7.7 kg of plate (x 0.7).
+- The frozen player was the playground's second pack script; fixed by Coder 6, not here. No second cause was seen.
+
+## Start in three lines
+
+1. Open `Survival_Playground`, press Play, wait about 6 s: scrap, stones and a dead man's bundle are laid by the camp.
+2. Tab, click BENCH: make the axe (stick + hand rock), then the bench (30 kg logs + 10 kg scrap), then the sawing place.
+3. Bring cloth and coat to the bench for clothes; logs to the saw for planks; scrap to a burning fire, then the bench, for plate. Left click opens a place.
+
+## My picks, to confirm
+
+- Pickaxe, flashbang and binoculars need bench level 2.
+- One core gives 4 flashbangs.
+- The axe the playground used to give is taken back, because the axe is the first thing he makes.
+- Picking the clothes up from the plate: one more F press. Built as ruled; whether it makes the moment worse needs a player.
 
 ## What the slice has (craft.on, crash world)
 
@@ -33,7 +63,7 @@ All of it counts items. Nothing has a weight.
 ## What this order adds
 
 1. **Recipes in kilos and counts.** Bulk (logs, rock, ore, metal, planks, plate) in kg. Loot (sticks, cloth, the coat, components) in counts. One table of recipe rows, all stand-ins.
-2. **Order of making.** Axe by hand (stick + rock). Bench by hand (30 kg logs + 10 kg metal). Sawing place by hand. At the bench: clothes (the dead man's coat + 4 cloth, no metal), then ammo.
+2. **Order of making.** Axe by hand (stick + hand rock). Bench by hand (30 kg logs + 10 kg metal). Sawing place by hand. At the bench: clothes (the dead man's coat + 4 cloth, no metal), then ammo.
 3. **Reach.** What lies within 5 m of the bench counts, on the ground or on the sledge. The menu reads "22 / 30 kg logs", "3 / 4 cloth".
 4. **Unlocks.** A recipe is hidden until its key material first comes within the bench's reach. Then it appears with a sign, seen and heard. Bench level 2 costs 40 kg planks and opens the next group. The state is saved.
 5. **Processing, as one rule.** A place takes kg of input and time, and gives kg of output with a loss share. Two first rows:
@@ -54,7 +84,7 @@ Crafting asks; it never reads a piece. One static class that Coder 6 owns, `GE.S
 | 4 | `float TakeKg(string material, float kg, Vector3 at, float r)` | takes whole pieces until at least kg; returns the kg taken. Too little there: takes nothing, returns 0 |
 | 5 | `int TakeCount(string item, int n, Vector3 at, float r)` | the same for counted items, all or nothing |
 | 6 | `void Put(string material, float kg, Vector3 at)` | one bulk piece of that weight lying at the point |
-| 7 | `void PutItem(string item, int n, Vector3 at)` | **sent, not answered:** n counted items lying at the point, picked up like loot |
+| 7 | `void PutItem(string item, int n, Vector3 at)` | n counted items lying at the point, picked up like loot |
 
 Coder 6's meanings:
 - "log" is every wood piece bigger than a stick. A felled stem is one piece, so 30 kg of logs can use up a 200 kg stem. It takes a piece that alone fits first where it can.
@@ -77,20 +107,11 @@ Ids: bulk `log`, `rock`, `ore`, `metal`, `plank`, `plate`, `glow_scrap`; counted
 
 ## The Lead's three rulings (29 Dec), as built
 
-- **Every processed thing has a use.** Logs to planks to bench level 2 (40 kg planks). Scrap to plate to ammo (2 kg plate, plus 1 powder tin and 1 kg scrap).
+- **Every processed thing has a use.** Logs to planks to bench level 2 (40 kg planks). Scrap to plate to ammo (2 kg plate + 1 powder tin).
 - **The sawing place** is made by hand from 20 kg logs + 5 kg scrap and needs the axe, which is not used up.
 - **Made things come out as items** at the bench's output point: the clothes, an ammo box. Putting them on or loading them is his second step. The +3 coat found at the wreck is not touched.
 - The axe and the bench stay hand-made and are outside the automation rule.
 
-## What I build next, in order
-
-1. The recipe table and the rule "enough of every line, then take, then make", with a gate on a data-only stand-in for hauling.
-2. Unlocks and bench levels, saved.
-3. The one processing rule with its two rows.
-4. The menu lines and the unlock sign, in the slice's look.
-5. The playground start, once Coder 6's pieces are on its branch.
-
 ## Open, with my pick
 
-- **Takes more than it needs.** Whole pieces are taken, so 30 kg of logs may eat 35 kg. My pick: the surplus is lost for now and the menu says what it will take. A later step could leave an off-cut.
-- **What "heated" means for plate.** My pick: the scrap lies within 2 m of a burning fire for the heating time, then within the bench's reach it is worked. Wood and fire rules are not touched; I only ask whether a fire burns there.
+- **What "heated" means for plate.** The scrap lies within 2 m of a burning fire for the heating time, then it is worked at the bench. Fire rules are not touched.

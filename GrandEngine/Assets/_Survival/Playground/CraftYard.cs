@@ -348,7 +348,7 @@ namespace GE.Survival.Playground
             if (!ListCanvas) BuildList(); if (!ListCanvas.gameObject.activeSelf) ListCanvas.gameObject.SetActive(true);
             Fill(); float reach = Book.Reach;
             title.text = Open == ListOf.Hand ? "BY HAND" : Open == ListOf.Bench ? (Book.BenchLevel > 1 ? "THE BENCH, LEVEL " + Book.BenchLevel : "THE BENCH") : "THE SAWING PLACE";
-            note.text = Open == ListOf.Hand ? $"uses what lies within {reach:0} m of you" : Open == ListOf.Bench ? $"uses what lies within {reach:0} m, on the ground or the sledge" : $"uses the logs within {SawPlace.Row.Reach(reach):0} m of its dark plate";
+            note.text = Open == ListOf.Hand ? $"uses what lies within {reach:0} m of you" : Open == ListOf.Bench ? $"within {reach:0} m, on the ground or the sledge" : $"uses the logs within {SawPlace.Row.Reach(reach):0} m of its dark plate";
             float H = 70f + rows.Count * RowH + 44f; panel.sizeDelta = new Vector2(W, H); ((RectTransform)foot.transform).anchoredPosition = new Vector2(0f, -(H - 34f));
             Vector2 m = Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
             for (int i = 0; i < MaxRows; i++)

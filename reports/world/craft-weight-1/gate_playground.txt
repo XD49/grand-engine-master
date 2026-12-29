@@ -1,0 +1,39 @@
+CRAFT yard: loaded what he had unlocked (bench level 2, bench True, sawing place True)
+CRAFT yard laid, stand 2: 36 kg of wreck scrap and rock at (262.00, 0.14, -22.50), 5 cloth, the coat, a powder tin, glass and a machine part at (262.00, 0.04, -38.50)
+LOOPC batch stand-in: input pumped once a frame, the cursor counts as taken, the axe by its gate hook
+LOOPC ok: 0: craft and weight are on, nothing is built, the bench level is 1
+LOOPC ok: 0: laid by the yard: 36.0 kg scrap, 5 cloth, 1 coat
+LOOPC ok: 0: he starts without the axe: it is the first thing he makes
+LOOPC ok: 1: Tab, a click on BENCH: the by-hand list is open (Hand): AXE [MAKE] | 2 / 1 stick | 15 / 1 hand rock ; BENCH [NOT YET] | 29 / 30 kg logs | 36 / 10 kg scrap metal ; SAWING PLACE [NOT YET] | no the axe | 29 / 20 kg logs | 36 / 5 kg scrap metal
+LOOPC ok: 1: 29 kg of logs (laid by the gate): BENCH [NOT YET] | 29 / 30 kg logs | 36 / 10 kg scrap metal
+LOOPC ok: 1: a click on it builds nothing and takes nothing
+LOOPC ok: 1: the axe is made by a click from a stick and rock: 1 in the pack; the line says 'nothing to strike in reach'
+LOOPC ok: 1: 30 kg: a click builds the bench at (262.94, 0.04, -26.68), logs left 0.0 kg, scrap 36.0 -> 26.0 kg
+LOOPC ok: after the bench is built: he can look (36.0 deg) and walk (2.35 m)
+LOOPC who holds him: inputs [Playground on True active True its player same its camera same]; keys GateKeyboard S False; walker move (0.00, -1.00), enabled True, held False, controller True; pack shown False, list None; cursor None, driven True; log in hands False, roped False, driving none; time scale 1, near him: body keep-out, Player
+LOOPC ok: 2: a click on the bench opens its list; warm clothes are not in it: HAMMER PLATE [NOT YET] | 0 / 10 kg glowing scrap
+LOOPC ok: 2: F closes the list
+LOOPC ok: 2: picked up with F at the finds: 5 cloth, 1 coat; no sign yet out there
+LOOPC ok: 2: home with the cloth: the sign 'NEW AT THE BENCH: Warm clothes' (1)
+LOOPC still 2_unlock_sign
+LOOPC ok: 2: the row: WARM CLOTHES [MAKE] | 1 / 1 the dead man's coat | 5 / 4 cloth
+LOOPC ok: 2: made by a click: the clothes lie at the bench's output point, 1 cloth left in the pack
+LOOPC ok: 2: F picks them up
+LOOPC ok: 3: 20 kg logs + 5 kg scrap (laid by the gate) and the axe: the sawing place stands; 'nothing to strike in reach'
+LOOPC ok: 3: there is a sledge in the yard
+LOOPC ok: 3: 52.0 kg of logs on the sledge count at the saw's input point (sledge and logs set there by the gate)
+LOOPC still 3_sawing_place
+LOOPC ok: 3: sawing: 26.0 kg of logs taken off the sledge, 20.8 kg of planks at the output point (x 0.8)
+LOOPC ok: 3: sawing: 26.0 kg of logs taken off the sledge, 20.8 kg of planks at the output point (x 0.8)
+LOOPC ok: 3: 41.6 kg of planks at the bench (carried by the gate): 'NEW AT THE BENCH: Bench, level 2'; BENCH, LEVEL 2 [MAKE] | 41.6 / 40 kg planks
+LOOPC still 1_bench_sledge_menu
+LOOPC ok: 3: 40 kg of planks: the bench is level 2; 'THE BENCH: level 2'
+LOOPC ok: 4: 11 kg of scrap by a burning fire (both laid by the gate): it heats by itself (0.00)
+LOOPC ok: 4: after 16 s more it is 11.0 kg of glowing scrap; '11 kg of glowing scrap: hammer it at the bench'
+LOOPC still 4_plate_step
+LOOPC ok: 4: hammered at the bench: 11.0 kg glowing scrap gives 7.7 kg of plate at the output point
+LOOPC still 4b_plate_made
+LOOPC ok: 5: a powder tin (laid by the gate): ammo appears and is made: one box at the output point, 5.7 kg of plate left
+LOOPC ok: 5: the bench's list at the end: WARM CLOTHES [NOT YET] | 0 / 1 the dead man's coat | 1 / 4 cloth ; RIFLE AMMO [NOT YET] | 0 / 1 powder tin | 5.7 / 2 kg plate ; HAMMER PLATE [NOT YET] | 0 / 10 kg glowing scrap
+LOOPC errors logged: 0
+LOOPC GATE PASSED

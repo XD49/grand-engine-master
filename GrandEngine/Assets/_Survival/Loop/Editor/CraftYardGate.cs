@@ -132,7 +132,8 @@ namespace GE.Survival.Loop.EditorTools
             Check(glow > 9.9f, $"4: after {Time.time - tb:0} s more it is {glow:0.0} kg of glowing scrap; '{rig.SayNow}'");
             float g = HaulStock.TakeKg("glow_scrap", glow - 0.01f, f, 2f); if (g > 0f) HaulStock.Put("glow_scrap", g, y.Bench.TransformPoint(new Vector3(1.2f, 0.3f, -1.3f)));
             yield return CyOpen(y, y.Bench, new Vector3(0.2f, 0f, -1.7f)); yield return Seconds(0.6f); float plate0 = HaulStock.KgNear("plate", y.BenchOut, 1.5f); CyShot(y, "4_plate_step"); yield return CyClick(y, "HAMMER PLATE"); yield return Seconds(g * CraftNumbers.Get("craftw.hammering.s_per_kg") + 1f);
-            float pl8 = HaulStock.KgNear("plate", y.BenchOut, 1.5f) - plate0; Check(Mathf.Abs(pl8 - g * CraftNumbers.Get("craftw.hammering.share")) < 0.1f, $"4: hammered at the bench: {g:0.0} kg glowing scrap gives {pl8:0.0} kg of plate at the output point"); CyShot(y, "4b_plate_made");
+            float pl8 = HaulStock.KgNear("plate", y.BenchOut, 1.5f) - plate0; Check(Mathf.Abs(pl8 - g * CraftNumbers.Get("craftw.hammering.share")) < 0.1f, $"4: hammered at the bench: {g:0.0} kg glowing scrap gives {pl8:0.0} kg of plate at the output point");
+            yield return GateInput.Tap(Key.F); yield return Aim(y.BenchOut + Vector3.up * 0.1f, 1f); yield return Seconds(0.4f); CyShot(y, "4b_plate_made"); yield return CyOpen(y, y.Bench, new Vector3(0.2f, 0f, -1.7f)); // the plate is seen with the list closed
 
             // ===== 5. ammo from plate, as a box =====
             HaulStock.PutItem("powder", 1, y.Bench.TransformPoint(new Vector3(-1f, 0f, -1.5f))); yield return Seconds(1.2f); yield return CyClick(y, "RIFLE AMMO");
