@@ -17,6 +17,23 @@ namespace GE.Survival.CrashWatch.EditorTools
     // reaches (climb.steep_walk_x) is still compared. Run: CwProbe.RunAndQuit -cwSeed 1 -cw41 -cw19 -cwSheetHomes -sheetDump <file>
     public static class SheetDump
     {
+        // a plain Play of one scene, no probe: what the rows and switches read there (a plain start, the playgrounds). Catches an area whose rows
+        // come too late for the switches read before the scene. -executeMethod GE.Survival.CrashWatch.EditorTools.SheetDump.RunScene
+        //   -dumpScene Assets/....unity -sheetDump <file> [-dumpWait 8] [-mySwitches <file>]
+        static string Arg(string n) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+        public static void RunScene()
+        {
+            string scene = Arg("-dumpScene"), to = Arg("-sheetDump"); float wait = float.Parse(Arg("-dumpWait") ?? "8", CultureInfo.InvariantCulture); double t0 = -1;
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scene);
+            EditorApplication.update += () =>
+            {
+                if (!EditorApplication.isPlaying) return; if (t0 < 0) t0 = EditorApplication.timeSinceStartup;
+                if (EditorApplication.timeSinceStartup - t0 < wait) return;
+                int n = Write(to); Debug.Log($"SHEET DUMP written: {n} lines to {to} ({scene}, plain Play)"); EditorApplication.Exit(0);
+            };
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+
         const BindingFlags S = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         static string F(float v) => v.ToString("R", CultureInfo.InvariantCulture);
 
