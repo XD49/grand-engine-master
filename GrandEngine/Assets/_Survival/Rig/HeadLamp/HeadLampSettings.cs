@@ -12,7 +12,7 @@ namespace GE.Survival.Rig
         // what one costs at the bench (CraftSlice.HeadLight); it is made empty
         public float costLens = 1f, costWire = 2f, costCloth = 2f;
         // the wide soft pool he walks by
-        public float poolM = 20f, poolDeg = 174f, poolLight = 24f, poolDownDeg = 10f, poolAheadM = 0.1f, poolSoft = 0.1f, poolNearLight = 1.3f;
+        public float poolM = 20f, poolDeg = 174f, poolLight = 14f, poolDownDeg = 0f, poolAheadM = 0.1f, poolSoft = 0.1f, poolNearLight = 0.45f;
         // the same pool on a wall right before him (he climbs): this far back into his head, this even, this bright at most
         public float wallBackM = 0.15f, wallSoft = 0.7f, wallLight = 3f;
         // the bright centre; nearLight: the most light the nearest thing in it gets (light / distance squared), so near snow never burns white

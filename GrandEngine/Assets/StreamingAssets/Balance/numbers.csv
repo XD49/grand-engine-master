@@ -216,11 +216,11 @@ lamp.flicker_low,0.15,share of the light in a flicker (HEADLAMP-1 stand-in; dire
 lamp.debug_cells,0,above 0 = he wears the lamp from the start and has this many cells (for test worlds without a bench),0,99
 lamp.pool_m,20,m the wide pool reaches (HEADLAMP-1 stand-in; director tunes),1,60
 lamp.pool_deg,174,degrees the wide pool in all (HEADLAMP-1 stand-in; director tunes),20,176
-lamp.pool_light,24,light of the wide pool (HEADLAMP-1 stand-in; director tunes),0,500
-lamp.pool_down_deg,10,degrees the pool points under the centre (HEADLAMP-1 stand-in; director tunes),0,80
+lamp.pool_light,14,light of the wide pool (HEADLAMP-1 stand-in; director tunes),0,500
+lamp.pool_down_deg,0,degrees the pool points under the centre (HEADLAMP-1 stand-in; director tunes),0,80
 lamp.pool_ahead_m,0.1,m the pool starts ahead of the lamp (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.pool_soft,0.1,share of the pool that is evenly bright (HEADLAMP-1 stand-in; director tunes),0,1
-lamp.pool_near_light,1.3,most light of the pool on near snow (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.pool_near_light,0.45,most light of the pool on near snow (HEADLAMP-1 stand-in; director tunes),0.01,20
 lamp.wall_back_m,0.15,m the pool draws back into his head at a wall (HEADLAMP-1 stand-in; director tunes),0,0.3
 lamp.wall_soft,0.7,share of the pool that is evenly bright at a wall (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.wall_light,3,most light of the pool on a wall right before him (HEADLAMP-1 stand-in; director tunes),0.01,20
