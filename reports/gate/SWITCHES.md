@@ -31,6 +31,22 @@
 - **To turn it on:** write `cam.tight,1`
 - **To turn it off again:** delete the row, or write `cam.tight,0`
 
+### The two brightest fires cast shadows
+
+- **Its name in the file:** `fire.shadow_brightest`
+- **What it does:** near him, the two brightest real fires cast shadows, all the time. A burning stick on the ground never does. When another fire becomes clearly brighter, one shadow fades out and the other fades in.
+- **Default: OFF.** Off is as before: the two fire lights nearest him cast, burning sticks too. Every playground.
+- **To turn it on:** write `fire.shadow_brightest,1`
+- **To turn it off again:** delete the row, or write `fire.shadow_brightest,0`
+
+### Fat sticks burn longer
+
+- **Its name in the file:** `fire.fat_sticks`
+- **What it does:** the fire counts sticks and kindling as thick as they are drawn by `drops.stick` and `drops.kindling` (1.6: a stick 3.2 cm, a kindling 1.6 cm, 2.56 times the wood), so they burn longer. A match lights wood thinner than `fire.match_cm` (2 cm): one kindling, not one stick. Branches, split logs and trunks stay as they are. How big they look, how they lie and how close they must be to catch do not change. With the drops rows at 1, nothing changes.
+- **Default: OFF.** Off is the fire as before: a stick 2 cm, a kindling 1 cm, a match up to 1.5 cm. Every playground.
+- **To turn it on:** write `fire.fat_sticks,1`. Wood lying cold takes the new fuel at once; wood already burning keeps what it has.
+- **To turn it off again:** delete the row, or write `fire.fat_sticks,0`
+
 ### Roofs keep the snow off
 
 - **Its name in the file:** `fire.roof`
@@ -42,9 +58,9 @@
 ### Fire words
 
 - **Its name in the file:** `fire.words`
-- **What it does:** the words a fire says when you look at it (how long it will last), shown with F12.
-- **Default: OFF.** With this off, F12 no longer shows fire words. Today F12 shows the old ones. Normal play (without F12) shows no fire words either way.
-- **To turn it on:** write `fire.words,1` (the new words, with F12). Works in every playground (read as Play starts).
+- **What it does:** the words a fire says when you look at it (whether it lasts the night). They stand on a small plate beside the fire, with no key to press.
+- **Default: OFF.** With this off, no fire says anything, with or without F12.
+- **To turn it on:** write `fire.words,1` (the words show by themselves; F12 is not needed). Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.words,0`
 
 ### Crafting slice
@@ -80,6 +96,70 @@
 - **Default: OFF.** Off means no cobble is laid or counted and the fire burns exactly as today.
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
+
+### Machines: slopes slow them all the way up
+
+- **Its name in the file:** `enemy.slope_every_frame`
+- **What it does:** a machine walking uphill stays slow for the whole climb, by your own slope rule. Today it slows for a moment at each metre and speeds up again.
+- **Default: OFF.** Off is how the machines walk today. On means they reach you later over hills.
+- **To turn it on:** write `enemy.slope_every_frame,1`
+- **To turn it off again:** delete the row, or write `enemy.slope_every_frame,0`
+
+### Machines: slopes as you feel them
+
+- **Its name in the file:** `enemy.slope_stretch`
+- **What it does:** the machines read how steep a slope is the same way your own body does. They are a little faster on slopes of about 35 to 42 degrees.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.slope_stretch,1`
+- **To turn it off again:** delete the row, or write `enemy.slope_stretch,0`
+
+### Machines: they find your trail
+
+- **Its name in the file:** `enemy.trail_reread`
+- **What it does:** every 3 seconds the machines look again at the snow within 12 m of you, so their way can follow a trail you have just packed. Their map also counts the snow in finer steps, so each pass makes your trail a little cheaper for them.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.trail_reread,1`
+- **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
+
+### Machines: deep water is closed
+
+- **Its name in the file:** `enemy.water_closes`
+- **What it does:** machines go round open water that is deeper than their belly. Today they walk along the bottom. The charger keeps out of it too: it goes round if it finds a dry way within 24 m, else it stops at the edge, faces you and waits, and its charge stops at the edge. It does not wind up at you across deep water. How deep it may wade is the row `enemy.charger_wade_m`.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.water_closes,1`
+- **To turn it off again:** delete the row, or write `enemy.water_closes,0`
+
+### Hand light from the start
+
+- **Its name in the file:** `light.hand_from_start`
+- **What it does:** the weak hand light he owned from the first minute, on U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec. Off means he has no light of his own from the start. A burning stick in the hand works as before.
+- **To turn it on:** write `light.hand_from_start,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.hand_from_start,0`
+
+### Lamp in the buried box
+
+- **Its name in the file:** `light.box_lamp`
+- **What it does:** opening the buried box puts a lamp in his hands that lights about 9 m round him, on and off with U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec ("clean slate. We have no light on us"). Off means the box still hums, steams, is dug out and opens with F, but nothing is in it. With this and the hand light both off, U does nothing.
+- **To turn it on:** write `light.box_lamp,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.box_lamp,0`
+
+### Machines: ice blue glow
+
+- **Its name in the file:** `enemy.ice_blue_glow`
+- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core, its pulse ring, and the core on your back. Fires stay as they are.
+- **Default: OFF.** Off is the orange glow of today. Works in every playground (read as Play starts).
+- **To turn it on:** write `enemy.ice_blue_glow,1`
+- **To turn it off again:** delete the row, or write `enemy.ice_blue_glow,0`
+
+### Machines: the charger packs the snow
+
+- **Its name in the file:** `enemy.packs_snow`
+- **What it does:** the charger presses the snow down where it walks and charges, and leaves a lane you can see and walk. The small machines leave no lane. How hard it presses is the row `enemy.charger_pack_share`.
+- **Default: OFF.** Off is how it is today: it leaves the snow as it was.
+- **To turn it on:** write `enemy.packs_snow,1`
+- **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
 
 ## Checked on 29 December
 

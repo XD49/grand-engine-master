@@ -21,7 +21,7 @@ namespace GE.Survival.Loop
     //   Bones are read through the humanoid Animator, so either body (plain or not) works; the grip frame comes from where the
     //   bones are (wrist, knuckles), not from any bone's local axes.
     [DefaultExecutionOrder(30100)] // after LoopSwing (30000) has posed the arms; Dig2Rig (-50) has posed its Pick before
-    public sealed class LoopGrip : MonoBehaviour
+    public sealed partial class LoopGrip : MonoBehaviour
     {
         [System.Serializable]
         public sealed class GripSettings
@@ -106,6 +106,7 @@ namespace GE.Survival.Loop
             if (!On || !Bones()) return;
             Wood();
             Axe();
+            HaulLate();
         }
 
         // ---------------- the hand's grip frame, from where the bones are ----------------
@@ -165,6 +166,7 @@ namespace GE.Survival.Loop
             bool back = dig.OnBack && !(drawn && !dig.Stowed && Time.time - drawnAt < Dig2Rig.StowAfterS);
             if (dig.OnBack) { backPos = pick.localPosition; backRot = pick.localRotation; } // Dig2Rig's back pose this frame
             if (handW < 0f) handW = back ? 0f : 1f;
+            if (Hauling && !(sw && sw.SwingT >= 0f)) back = true;
             bool swinging = sw && sw.SwingT >= 0f; // a swing out of the back (the quick draw) takes it out faster
             handW = Mathf.MoveTowards(handW, back ? 0f : 1f, Time.deltaTime / Mathf.Max(0.01f, settings.backBlendS * (swinging && !back ? 0.4f : 1f)));
             if (handW <= 0f) { lastT = -1f; return; }
@@ -236,6 +238,7 @@ namespace GE.Survival.Loop
             if (hw < 1f)
             {   // between the hand and the back: Dig2Rig's back pose (body-local) eased into the hand's
                 var bp = pick.parent ? pick.parent.TransformPoint(backPos) : backPos; var br = pick.parent ? pick.parent.rotation * backRot : backRot;
+                if (Weighing && uaL && spine) BackPose(out bp, out br);
                 handPos = Vector3.Lerp(bp, handPos, hw); handRot = Quaternion.Slerp(br, handRot, hw);
             }
             pick.SetPositionAndRotation(handPos, handRot);
@@ -391,7 +394,7 @@ namespace GE.Survival.Loop
             WoodTargetLocal = body.InverseTransformPoint(tR); WoodReachM = Vector3.Distance(uaR.position, tR); ArmM = Vector3.Distance(uaR.position, laR.position) + Vector3.Distance(laR.position, hR.position) + Vector3.Distance(hR.position, Fist(laR, hR, midR, idxR));
             var elbowOut = body.right * 0.35f - body.up * 0.45f - body.forward * 0.15f;
             // one hand: the arm on the piece's side (the hold keeps it where the camera looks, which may be left of the body)
-            bool useL = !both && uaL && laL && hL && body.InverseTransformPoint(tR).x < 0f; WoodLeftHand = useL;
+            bool useL = !both && uaL && laL && hL && (Weighing && rig.Dragged != null ? haulLeft : body.InverseTransformPoint(tR).x < 0f); WoodLeftHand = useL;
             if (useL) { var elbowL = -body.right * 0.35f - body.up * 0.45f - body.forward * 0.15f; Reach(uaL, laL, hL, tR - (Fist(laL, hL, midL, idxL) - hL.position), uaL.position + elbowL, w); WoodReachM = Vector3.Distance(uaL.position, tR); }
             else Reach(uaR, laR, hR, tR - (Fist(laR, hR, midR, idxR) - hR.position), uaR.position + elbowOut, w);
             if (alongAxis && !useL)

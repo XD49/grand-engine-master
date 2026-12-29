@@ -6,6 +6,8 @@
         "GE.Survival.Items",
         "GE.Survival.Terrain",
         "GE.Survival.FireScene",
+        "GE.Survival.Inventory",
+        "GE.Survival.Inventory.View",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
