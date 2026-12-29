@@ -74,10 +74,21 @@ namespace GE.Survival.LoopScene.EditorTools
         static string Steam(Camera cam, Vector3 eye, Vector3 at, string path, out int n, out float lighter, out int darker)
         {
             n = 0; lighter = 0f; darker = 0; ParticleSystemRenderer st = null; foreach (var r in Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None)) if (r.name == "Box steam" && Flat(r.transform.position, at) < 3f) st = r; if (!st) return "no steam there";
-            var p0 = cam.transform.position; var q0 = cam.transform.rotation; cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at + Vector3.up * 4f - eye)); Still(cam, path); var with = new Texture2D(2, 2); with.LoadImage(File.ReadAllBytes(path));
+            var p0 = cam.transform.position; var q0 = cam.transform.rotation; cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at + Vector3.up * 4f - eye)); Still(cam, path); Named(cam, path); var with = new Texture2D(2, 2); with.LoadImage(File.ReadAllBytes(path));
             st.enabled = false; string bare = path.Replace(".png", "_without.png"); Still(cam, bare); st.enabled = true; var none = new Texture2D(2, 2); none.LoadImage(File.ReadAllBytes(bare)); cam.transform.SetPositionAndRotation(p0, q0);
             var a = with.GetPixels32(); var b = none.GetPixels32(); int most = 0, x0 = 9999, x1 = 0, y0 = 9999, y1 = 0; for (int i = 0; i < a.Length; i++) { int d = Mathf.Max(Mathf.Abs(a[i].r - b[i].r), Mathf.Max(Mathf.Abs(a[i].g - b[i].g), Mathf.Abs(a[i].b - b[i].b))); if (d > most) most = d; if (d < 5) continue; n++; float up = a[i].r * 0.2126f + a[i].g * 0.7152f + a[i].b * 0.0722f - (b[i].r * 0.2126f + b[i].g * 0.7152f + b[i].b * 0.0722f); lighter += up; if (up < -4f) darker++; int x = i % with.width, y = i / with.width; x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y); }
             Object.DestroyImmediate(with); Object.DestroyImmediate(none); if (n > 0) lighter /= n; return $"{n} of 1440000 picture points change by 5 or more, the most by {most} of 255" + (n > 0 ? $", in {x1 - x0 + 1} by {y1 - y0 + 1} points; there it is {lighter:+0.0;-0.0} of 255 lighter than without it on average, {darker} points darker" : "");
+        }
+        // -blName x,y;x,y (points of the 1600 x 900 still from its top left): what is drawn there, by the boxes of the renderers the line of sight goes through, the nearest first
+        static void Named(Camera cam, string path)
+        {
+            if (Arg("-blName") == null) return; float h = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), w = h * 16f / 9f;
+            foreach (var pt in Arg("-blName").Split(';'))
+            {
+                var xy = pt.Split(','); float x = float.Parse(xy[0]) / 800f - 1f, y = 1f - float.Parse(xy[1]) / 450f; var ray = new Ray(cam.transform.position, cam.transform.rotation * new Vector3(x * w, y * h, 1f).normalized); var hits = new List<(float d, string s)>();
+                foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) if (r.enabled && r.gameObject.activeInHierarchy && r.bounds.IntersectRay(ray, out float d)) { string n = r.name; for (var u = r.transform.parent; u; u = u.parent) n = u.name + "/" + n; hits.Add((d, $"{d:0} m {n} ({r.bounds.size.x:0.0} by {r.bounds.size.y:0.0} by {r.bounds.size.z:0.0} m, {(r.sharedMaterial ? r.sharedMaterial.name + ", " + r.sharedMaterial.shader.name : "no material")})")); }
+                Say($"  {Path.GetFileName(path)} at {pt}: " + string.Join(" | ", hits.OrderBy(z => z.d).Take(14).Select(z => z.s)));
+            }
         }
         static void Still(Camera cam, string path)
         {
