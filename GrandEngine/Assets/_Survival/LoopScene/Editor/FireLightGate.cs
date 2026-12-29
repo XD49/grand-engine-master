@@ -76,7 +76,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 FL($"{tag} burnt out within 3 m, OFF -> ON: from above {100f * off.burnt:0.0} % -> {100f * on.burnt:0.0} %; his camera (whole picture) {100f * hisOff:0.00} % -> {100f * hisOn:0.00} %");
                 Check(Mathf.Abs(on.m5 - on.edge) <= 0.3f, $"FIRELIGHT {tag}: with the switch on the 5 % line lies on the warm edge within 0.3 m ({on.m5:0.00} m vs {on.edge:0.00} m)");
                 Check(on.n05 <= off.n05 * 1.02f + 0.002f && on.n1 <= off.n1 * 1.02f + 0.002f && on.n2 <= off.n2 * 1.02f + 0.002f, $"FIRELIGHT {tag}: near the fire ON is no brighter than OFF at 0.5 / 1 / 2 m");
-                Check(on.burnt <= off.burnt + 0.002f && hisOn <= hisOff + 0.0005f, $"FIRELIGHT {tag}: no more burnt out near the fire with the switch on")
+                Check(on.burnt <= off.burnt + 0.002f && hisOn <= hisOff + 0.0005f, $"FIRELIGHT {tag}: no more burnt out near the fire with the switch on");
             }
             FireLight.On = onWas; FireLight.S.edgeShare = levelWas; clk.Paused = false;
             GateInput.End(); EditorApplication.update -= GateInput.Tick;
