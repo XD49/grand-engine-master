@@ -129,6 +129,14 @@
 - **To turn it on:** write `enemy.packs_snow,1`
 - **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
 
+### The Watcher: a blizzard and trees hide him
+
+- **Its name in the file:** `watch.poor_sight`
+- **What it does:** in a blizzard, or with three trees standing within 6 m of him, the Watcher sees him only poorly. It cannot lock on, and wanted falls. Fog alone never hides him. The numbers are the rows `watch.hide_trees_m`, `watch.hide_trees_n` and `watch.hide_snow_cm_h`.
+- **Default: OFF.** Off is how it is today: weather and trees make no difference to the Watcher. It does something only where the Watcher's gaze itself is on (`WatchGazeSettings`, off today).
+- **To turn it on:** write `watch.poor_sight,1`
+- **To turn it off again:** delete the row, or write `watch.poor_sight,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
