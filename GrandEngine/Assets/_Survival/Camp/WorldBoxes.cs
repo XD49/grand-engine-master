@@ -51,7 +51,7 @@ namespace GE.Survival.Camp
                     if (b.Root ? d > near + 20f || !ground : d <= near && ground) { if (b.Root) Drop(b); else Make(b); }
                 }
             }
-            Keys(p); foreach (var b in all) if (b.Root) Tick(b);
+            Keys(p); if (Bodies > 0) BoxParts.LightSteam(one, ex.settings); foreach (var b in all) if (b.Root) Tick(b);
         }
         LootBox Add(BoxSite s) { var z = ex.settings.boxSize; var b = boxes.Add(s.Id, s.Kind, s.At, Mathf.Max(z.x, z.z) * 0.5f + 0.7f, open => Show(s.Id, open)); b.Here = false; return b; }
         void Show(int id, bool open) { var b = all.Find(x => x.Site.Id == id); if (b == null || !b.Root) return; if (open) { b.OpenAt = Time.time - 60f; if (!b.Lid) b.Lid = BoxParts.Lid(b.T, mat, out b.Inner); } else { Drop(b); Make(b); } }

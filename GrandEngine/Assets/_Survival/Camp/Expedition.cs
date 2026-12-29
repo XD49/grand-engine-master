@@ -126,7 +126,7 @@ namespace GE.Survival.Camp
             if (!steam) return;
             if (BoxOpen) { if (steam.isEmitting) steam.Stop(true, ParticleSystemStopBehavior.StopEmitting); if (slitLight) slitLight.enabled = false; return; }
             var w = one && one.Snow ? one.Snow.WindToward * (one.Snow.Weather != null ? one.Snow.Weather.WindMs : 0f) : Vector2.zero; float k = settings.steamWindShare;
-            BoxParts.Lean(steam, w * k);
+            BoxParts.Lean(steam, w * k); BoxParts.LightSteam(one, settings);
             if (slitLight) slitLight.intensity = settings.slitNightLight * (one && one.Clock != null ? 1f - one.Clock.Light : 0f);
         }
         Material ClodMat() { var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "snow clod" }; m.SetColor("_BaseColor", Color.Lerp(settings.patchColour, Color.white, 0.45f)); m.SetFloat("_Smoothness", 0.05f); return m; }

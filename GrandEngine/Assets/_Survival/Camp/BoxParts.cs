@@ -1,4 +1,5 @@
 using GE.Survival.Core;
+using GE.Survival.One;
 using GE.Survival.Terrain;
 using UnityEngine;
 
@@ -10,29 +11,46 @@ namespace GE.Survival.Camp
         /// <summary>The steam over the warm slit. big 1 = the first box's 2 to 3 m wisp, seen from 30 to 60 m; more = a wider and taller column, made to be seen from further</summary>
         public static ParticleSystem Steam(Transform root, Vector3 at, CampSettings s, float big, out Light slitLight)
         {
-            float wide = big, life = Mathf.Sqrt(big); // the column's height goes with life x rise = big
+            float wide = Mathf.Lerp(1f, big, 0.55f), life = Mathf.Sqrt(big); // the column's height goes with life x rise = big; it widens less than it grows, so a tall one stays thin
             var go = new GameObject("Box steam"); go.transform.SetParent(root, false); go.transform.position = at;
             var steam = go.AddComponent<ParticleSystem>(); steam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var m = steam.main; m.loop = true; m.playOnAwake = false; m.startLifetime = new ParticleSystem.MinMaxCurve(3.4f * life, 4.4f * life); m.startSpeed = 0f;
-            m.startSize = new ParticleSystem.MinMaxCurve(0.3f * wide, 0.45f * wide); m.startColor = s.steamColour; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = Mathf.CeilToInt(200 * life);
+            var m = steam.main; m.loop = true; m.playOnAwake = false; m.startLifetime = new ParticleSystem.MinMaxCurve(2.8f * life, 4.6f * life); m.startSpeed = 0f;
+            m.startSize = new ParticleSystem.MinMaxCurve(0.22f * wide, 0.42f * wide); m.startColor = s.steamColour; m.startRotation = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI); m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = Mathf.CeilToInt(200 * life);
             var e = steam.emission; e.rateOverTime = s.steamRate; var sh = steam.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.06f;
             var steamVel = steam.velocityOverLifetime; steamVel.enabled = true; steamVel.space = ParticleSystemSimulationSpace.World;
             steamVel.x = new ParticleSystem.MinMaxCurve(0f, 0f); steamVel.y = new ParticleSystem.MinMaxCurve(0.6f * life, 0.85f * life); steamVel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+            var turn = steam.rotationOverLifetime; turn.enabled = true; turn.z = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
+            var stir = steam.noise; stir.enabled = true; stir.strength = 0.35f * life; stir.frequency = 0.35f / life; stir.scrollSpeed = 0.3f; stir.damping = false; // the air stirs it: strands, not one lump
             var sz = steam.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 4.5f));
             var col = steam.colorOverLifetime; col.enabled = true; var gr = new Gradient();
-            gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0.75f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.45f, 0.55f), new GradientAlphaKey(0f, 1f) });
             col.color = gr;
-            var r = go.GetComponent<ParticleSystemRenderer>(); var sd = Shader.Find("Universal Render Pipeline/Particles/Simple Lit");
-            var tex = new Texture2D(32, 32, TextureFormat.RGBA32, false);
-            for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) { float d = new Vector2(x - 15.5f, y - 15.5f).magnitude / 15.5f; tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(1f - d) * Mathf.Clamp01(1f - d))); }
-            tex.Apply();
-            if (sd) { var mat = new Material(sd) { name = "box steam" }; mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f); mat.SetOverrideTag("RenderType", "Transparent");
-                mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); mat.SetInt("_ZWrite", 0);
-                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.renderQueue = 3000; mat.SetTexture("_BaseMap", tex); mat.SetColor("_BaseColor", Color.white); r.sharedMaterial = mat; }
+            var r = go.GetComponent<ParticleSystemRenderer>(); var mat = SteamMat(); if (mat) r.sharedMaterial = mat; r.receiveShadows = false;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             slitLight = new GameObject("slit light").AddComponent<Light>(); slitLight.transform.SetParent(go.transform, false); slitLight.transform.localPosition = Vector3.up * 0.4f;
             slitLight.type = LightType.Point; slitLight.range = 3f; slitLight.color = new Color(1f, 0.62f, 0.3f); slitLight.intensity = 0f; slitLight.shadows = LightShadows.None;
             steam.Play(); return steam;
+        }
+        static Material steamMat;
+        // one material for every box's steam
+        static Material SteamMat()
+        {
+            if (steamMat) return steamMat; var sd = Shader.Find("GE/BoxSteam"); if (!sd) { Debug.LogError("BOX steam: shader GE/BoxSteam missing"); return null; }
+            const int n = 64; var tex = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "steam puff" };
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f, d = Mathf.Sqrt(u * u + v * v); // ragged: soft at the rim, torn by two sizes of noise
+                float torn = Mathf.Clamp01((Mathf.PerlinNoise(x * 0.07f + 3.1f, y * 0.07f + 7.7f) * 0.7f + Mathf.PerlinNoise(x * 0.19f + 11.3f, y * 0.19f + 2.9f) * 0.3f - 0.3f) * 2.2f);
+                float a = Mathf.Clamp01((1f - d) * 1.5f); tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a * torn));
+            }
+            tex.Apply(); steamMat = new Material(sd) { name = "box steam", renderQueue = 3000 }; steamMat.SetTexture("_MainTex", tex); return steamMat;
+        }
+        /// <summary>The steam's light, once a frame: as bright as a falling flake (SnowIntensity's rule: the lit snow, never darker than the air); at night a little over the air, and a share of it is left by the fog near him</summary>
+        public static void LightSteam(OneRig one, CampSettings s)
+        {
+            var mat = SteamMat(); if (!mat || !one) return; var look = one.GetComponent<GE.Survival.WeatherLook.DayLook>(); var snow = one.GetComponent<GE.Survival.WeatherLook.SnowIntensity>();
+            float day = look ? look.Day : one.Clock != null ? one.Clock.Light : 1f; var c = snow && snow.Settings ? GE.Survival.WeatherLook.SnowIntensity.FlakeColour(snow.Settings, day) : RenderSettings.fogColor * 1.2f;
+            c *= Mathf.Lerp(s.steamNightOver, 1f, day); c.a = 1f; mat.SetColor("_Air", c); mat.SetFloat("_Leave", s.steamNightLeft * (1f - day)); mat.SetFloat("_LeaveM", s.steamNightM);
         }
         public static void Lean(ParticleSystem steam, Vector2 push)
         {
