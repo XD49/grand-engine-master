@@ -48,14 +48,14 @@ namespace GE.Survival.Camp
         {
             if (!settings || !camp || !ns) return;
             if (!one) { one = FindAnyObjectByType<OneRig>(); T = FindAnyObjectByType<TerrainOne>(); items = FindAnyObjectByType<ItemsRig>(); }
-            if (LootBoxes.On && !boxes && items && items.Table != null && T) { boxes = gameObject.AddComponent<LootBoxes>(); boxes.Begin(items, T); } // before the land is ready
+            if (LootBoxes.On && !boxes && items && items.Table != null && T) { boxes = gameObject.AddComponent<LootBoxes>(); boxes.Begin(items, T); world = gameObject.AddComponent<WorldBoxes>(); world.Begin(this, boxes, one, T, rig); } // before the land is ready
             if (!one || !T || !T.Ready || T.Ground == null || !ns.Done || one.Valley == null || !one.Valley.Player) return;
             if (!T.Settings || !T.Settings.startSiteOn) { if (root) Destroy(root.gameObject); return; } // the one switch: off = the old camp, no expedition
             // the director (12-17): snow keeps falling, always, at the new site (to show the cold): no clear or calm weather
             if (!ns.Settings.freeDay && one.Snow != null && one.Snow.Weather != null && (one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Clear || one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Calm)) one.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Snowfall);
             if (camp.StonesLaid != laidFor && camp.StonesLaid > 0) { laidFor = camp.StonesLaid; Lay(); }
             if (!root) return;
-            if (boxDue && CrashPlace != null && CrashPlace().wake is Vector3 wake) { boxDue = false; BoxRoundCrash(wake); }
+            if (boxDue && CrashPlace != null && CrashPlace().wake is Vector3 wake) { boxDue = false; BoxRoundCrash(wake); world.Lay(wake); }
             if (ns.House && ns.House.gameObject.activeSelf) ns.House.gameObject.SetActive(false); // the one far light is this one
             Glow(); Hum(); Dig(); Lamp(); SteamTick();
         }
@@ -116,38 +116,17 @@ namespace GE.Survival.Camp
         Material patchMat, clodMat;
         // Lead 12-17: a thin steam wisp from the warm slit, 2-3 m, leaning with the wind; seen by day from 30-60 m, faintly lit by the
         // slit at night; it stops once the lamp is taken
-        ParticleSystem steam; ParticleSystem.VelocityOverLifetimeModule steamVel; Light slitLight;
+        ParticleSystem steam; Light slitLight;
         void Steam(Transform slit)
         {
-            var go = new GameObject("Box steam"); go.transform.SetParent(root, false); go.transform.position = slit.position + Vector3.up * 0.05f;
-            steam = go.AddComponent<ParticleSystem>(); steam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var m = steam.main; m.loop = true; m.playOnAwake = false; m.startLifetime = new ParticleSystem.MinMaxCurve(3.4f, 4.4f); m.startSpeed = 0f;
-            m.startSize = new ParticleSystem.MinMaxCurve(0.3f, 0.45f); m.startColor = settings.steamColour; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 200;
-            var e = steam.emission; e.rateOverTime = settings.steamRate; var sh = steam.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.06f;
-            steamVel = steam.velocityOverLifetime; steamVel.enabled = true; steamVel.space = ParticleSystemSimulationSpace.World;
-            steamVel.x = new ParticleSystem.MinMaxCurve(0f, 0f); steamVel.y = new ParticleSystem.MinMaxCurve(0.6f, 0.85f); steamVel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
-            var sz = steam.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 4.5f));
-            var col = steam.colorOverLifetime; col.enabled = true; var gr = new Gradient();
-            gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0.75f, 0.6f), new GradientAlphaKey(0f, 1f) });
-            col.color = gr;
-            var r = go.GetComponent<ParticleSystemRenderer>(); var sd = Shader.Find("Universal Render Pipeline/Particles/Simple Lit");
-            var tex = new Texture2D(32, 32, TextureFormat.RGBA32, false);
-            for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) { float d = new Vector2(x - 15.5f, y - 15.5f).magnitude / 15.5f; tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(1f - d) * Mathf.Clamp01(1f - d))); }
-            tex.Apply();
-            if (sd) { var mat = new Material(sd) { name = "box steam" }; mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f); mat.SetOverrideTag("RenderType", "Transparent");
-                mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); mat.SetInt("_ZWrite", 0);
-                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.renderQueue = 3000; mat.SetTexture("_BaseMap", tex); mat.SetColor("_BaseColor", Color.white); r.sharedMaterial = mat; }
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            slitLight = new GameObject("slit light").AddComponent<Light>(); slitLight.transform.SetParent(go.transform, false); slitLight.transform.localPosition = Vector3.up * 0.4f;
-            slitLight.type = LightType.Point; slitLight.range = 3f; slitLight.color = new Color(1f, 0.62f, 0.3f); slitLight.intensity = 0f; slitLight.shadows = LightShadows.None;
-            steam.Play();
+            steam = BoxParts.Steam(root, slit.position + Vector3.up * 0.05f, settings, 1f, out slitLight);
         }
         void SteamTick()
         {
             if (!steam) return;
             if (BoxOpen) { if (steam.isEmitting) steam.Stop(true, ParticleSystemStopBehavior.StopEmitting); if (slitLight) slitLight.enabled = false; return; }
             var w = one && one.Snow ? one.Snow.WindToward * (one.Snow.Weather != null ? one.Snow.Weather.WindMs : 0f) : Vector2.zero; float k = settings.steamWindShare;
-            steamVel.x = new ParticleSystem.MinMaxCurve(w.x * k * 0.8f, w.x * k * 1.2f); steamVel.z = new ParticleSystem.MinMaxCurve(w.y * k * 0.8f, w.y * k * 1.2f);
+            BoxParts.Lean(steam, w * k);
             if (slitLight) slitLight.intensity = settings.slitNightLight * (one && one.Clock != null ? 1f - one.Clock.Light : 0f);
         }
         Material ClodMat() { var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "snow clod" }; m.SetColor("_BaseColor", Color.Lerp(settings.patchColour, Color.white, 0.45f)); m.SetFloat("_Smoothness", 0.05f); return m; }
@@ -167,9 +146,9 @@ namespace GE.Survival.Camp
             var c = ns.Camp;
             // the nearest wall: the bearing whose land rises most within 40 m
             float bestV = -1f; for (int b = 0; b < 32; b++) { var d = Dir(b * 11.25f); float v = 0f; for (float r = 4f; r <= 40f; r += 4f) v = Mathf.Max(v, (H(c.x + d.x * r, c.z + d.z * r) - c.y) / r); if (v > bestV) { bestV = v; WallDeg = b * 11.25f; } }
-            Maze(c); FarLight(c); if (boxes) boxes.Clear();
+            Maze(c); FarLight(c); if (boxes) { world.Clear(); boxes.Clear(); }
             // BOX-LOOT-1: in the crash world the first box lies round the crash, laid once he has his place there (still in the black); with box.loot off, or with no crash, round the camp as before
-            boxDue = boxes && CrashPlace != null && CrashPlace().crash; if (!boxDue) Box(c);
+            boxDue = boxes && CrashPlace != null && CrashPlace().crash; if (!boxDue) { Box(c); if (world) world.Lay(c); }
             Debug.Log($"PULL-1 laid: wall at {WallDeg:0} deg; maze {MazeN} boulders at {Flat(MazeAt - c):0} m; far light {Flat(LightAt - c):0} m at {Deg(LightAt - c):0} deg; {(boxDue ? "the box waits for the crash" : $"box {Flat(BoxAt - c):0} m at {Deg(BoxAt - c):0} deg under {SnowOverBoxM * 100f:0} cm of snow")}");
         }
         static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
@@ -280,7 +259,7 @@ namespace GE.Survival.Camp
         }
 
         // the box: 60-100 m out, well round from the light and off the wall, reachable from home, flat; laid on the bare ground under a hump
-        LootBoxes boxes; LootBox loot; bool boxDue; public LootBoxes Boxes => boxes; public LootBox Loot => loot;
+        LootBoxes boxes; WorldBoxes world; LootBox loot; bool boxDue; public WorldBoxes World => world; public LootBoxes Boxes => boxes; public LootBox Loot => loot;
         /// <summary>BOX-LOOT-1: is this a world with a crash, and where he wakes there (null: not laid yet). Set by LoopScene/World/CrashPlace.cs</summary>
         public static System.Func<(bool crash, Vector3? wake)> CrashPlace;
         public string BoxSpotNote { get; private set; } = "";
@@ -289,6 +268,7 @@ namespace GE.Survival.Camp
         void BoxRoundCrash(Vector3 c)
         {
             float lightDeg = Deg(LightAt - c); var found = new List<(float s, Vector3 p)>(); float from = settings.boxM.x, to = settings.boxM.z, most = Mathf.Max(to, settings.boxWidenM.y); var g = T.Ground;
+            int looked = 0, off = 0, wet = 0, steep = 0, noWay = 0, solid = 0; string what = ""; var hit = new Collider[1];
             while (true)
             {
                 found.Clear();
@@ -297,21 +277,24 @@ namespace GE.Survival.Camp
                     float deg = b * 5f; if (Off(deg, lightDeg) < 90f || Off(deg, WallDeg) < 40f) continue; var d = Dir(deg);
                     for (float m = from; m <= to; m += 5f)
                     {
-                        var p = c + d * m; p.y = H(p.x, p.z); if (!g.Contains(p.x - 5f, p.z - 5f) || !g.Contains(p.x + 5f, p.z + 5f) || Wet(p.x, p.z) || (T.Gen.Valley != null && T.Gen.Valley.WaterWithin(p.x, p.z, 10f)) || SlopeDeg(p.x, p.z) > 15f || !camp.Reachable(c, p, 2f)) continue;
+                        var p = c + d * m; p.y = H(p.x, p.z); looked++; if (!g.Contains(p.x - 5f, p.z - 5f) || !g.Contains(p.x + 5f, p.z + 5f)) { off++; continue; }
+                        if (Wet(p.x, p.z) || (T.Gen.Valley != null && T.Gen.Valley.WaterWithin(p.x, p.z, 10f))) { wet++; continue; }
+                        if (SlopeDeg(p.x, p.z) > 15f) { steep++; continue; }
+                        if (!camp.Reachable(c, p, 2f)) { noWay++; continue; }
                         found.Add((Mathf.Abs(m - settings.boxM.y) + Off(deg, lightDeg + 180f) * 0.1f, p));
                     }
                 }
                 found.Sort((a, b) => a.s != b.s ? a.s.CompareTo(b.s) : a.p.x != b.p.x ? a.p.x.CompareTo(b.p.x) : a.p.z.CompareTo(b.p.z));
                 foreach (var f in found)
                 {
-                    if (Physics.CheckSphere(new Vector3(f.p.x, Surf(f.p.x, f.p.z) + 1.5f, f.p.z), 1.2f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Physics.OverlapSphereNonAlloc(new Vector3(f.p.x, Surf(f.p.x, f.p.z) + 1.5f, f.p.z), 1.2f, hit, ~0, QueryTriggerInteraction.Ignore) > 0) { solid++; what = hit[0].name; continue; }
                     BoxSpotNote = $"box {Flat(f.p - c):0} m from where he wakes, {found.Count} spots passed the land's rule in {from:0} to {to:0} m";
                     if (from > settings.boxM.x) Debug.LogWarning($"PULL-1 box: no spot within {settings.boxM.z:0} m of the crash passes, the ring was widened: {BoxSpotNote}");
                     Debug.Log("PULL-1 " + BoxSpotNote); BoxAtSpot(c, f.p); return;
                 }
                 if (to >= most) break; from = to + 5f; to = Mathf.Min(most, to + Mathf.Max(5f, settings.boxWidenM.x));
             }
-            BoxSpotNote = $"no box: no spot passes within {most:0} m of the crash"; Debug.LogError("PULL-1 " + BoxSpotNote);
+            BoxSpotNote = $"no box: no spot passes within {most:0} m of the crash; {looked} looked at: off the ground's window {off}, water {wet}, steeper than 15 deg {steep}, no straight walk {noWay}, something solid on it {solid} (the last: {what})"; Debug.LogError("PULL-1 " + BoxSpotNote);
         }
         void Box(Vector3 c)
         {
@@ -344,14 +327,7 @@ namespace GE.Survival.Camp
             var sm = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "box slit" }; sm.SetColor("_BaseColor", new Color(1f, 0.62f, 0.28f) * 1.6f);
             var sr = slit.GetComponent<MeshRenderer>(); sr.sharedMaterial = sm; sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             // the hump: the box's height + buryM over it, feathered out to the snow as it lies
-            float want = settings.boxSize.y + settings.buryM, rIn = Mathf.Max(settings.boxSize.x, settings.boxSize.z) * 0.6f, rOut = rIn + settings.humpFeatherM;
-            g.Nearest(BoxAt.x, BoxAt.z, out int ci, out int cj); int n = Mathf.CeilToInt(rOut / g.Cell);
-            for (int j = cj - n; j <= cj + n; j++) for (int i = ci - n; i <= ci + n; i++)
-            {
-                if (!g.InRange(i, j)) continue; float r = Vector2.Distance(new Vector2(i - ci, j - cj) * g.Cell, Vector2.zero); if (r > rOut) continue;
-                float cur = g.SnowAt(i, j), tgt = Mathf.Lerp(want, cur, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rIn, rOut, r)));
-                if (tgt > cur) g.AddSnow(i, j, tgt - cur);
-            }
+            BoxParts.Hump(g, BoxAt, settings);
             // Lead 12-17: one end of the box stands 20-30 cm out of the snow (its slit with it), the rest under the hump
             box.transform.rotation = box.transform.rotation * Quaternion.Euler(0f, 0f, settings.boxTiltDeg);
             var tip = box.transform.TransformPoint(new Vector3(0.5f, 0.5f, 0f)); float outBy = g.SurfaceHeight(tip.x, tip.z) + settings.boxOutM - tip.y;
@@ -507,11 +483,7 @@ namespace GE.Survival.Camp
         void LidOn()
         {
             // the lid: a slab on the box's top, hinged on the buried end, swings up ~110 deg over 0.4 s (LidSwing)
-            var hinge = new GameObject("Box lid hinge").transform; hinge.SetParent(boxT, false); hinge.localPosition = new Vector3(-0.5f, 0.5f, 0f);
-            lid = GameObject.CreatePrimitive(PrimitiveType.Cube).transform; lid.name = "Box lid"; Destroy(lid.GetComponent<Collider>()); lid.SetParent(hinge, false);
-            lid.localPosition = new Vector3(0.5f, 0.04f, 0f); lid.localScale = new Vector3(1.02f, 0.08f, 1.02f); lid.GetComponent<MeshRenderer>().sharedMaterial = boxMat;
-            inner = new GameObject("Box inner light").AddComponent<Light>(); inner.transform.SetParent(boxT, false); inner.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-            inner.type = LightType.Point; inner.color = new Color(1f, 0.62f, 0.3f); inner.range = 3f; inner.intensity = 3f; inner.shadows = LightShadows.None;
+            lid = BoxParts.Lid(boxT, boxMat, out inner);
         }
         void LidSwing()
         {

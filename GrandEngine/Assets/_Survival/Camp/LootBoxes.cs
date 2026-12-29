@@ -10,15 +10,20 @@ using UnityEngine;
 namespace GE.Survival.Camp
 {
     // BOX-LOOT-1 (the director, 29 Dec: "we can have more box in the world giving more things"): what a box holds is data, StreamingAssets/Tables.
-    //   box_pools.csv: a kind of box, one of its pools, how many different rows of that pool it gives (least to most)
-    //   box_items.csv: a kind of box, the pool, the thing, how many (least to most), its chance against the other rows of the same pool
+    //   box_items.csv: the drop table's own four columns: source, item, count (2, or 1-3), chance (against the other rows of the same source)
+    //   box_pools.csv: a kind of box, a source it gives from, how many different rows of that source (least to most)
+    //   box_biomes.csv: a biome (LandBiome's word), the kind of box there, boxes a square km of dry land (least to most), the share on ledges and at cliff feet, how far
+    //     from each other and from the crash, the steepest ground. A biome with no row gets no box
+    //   box_kinds.csv: how far a kind's steam is made for, how near he is when it exists, what counts as a cliff beside it (this much up or down within that)
     // A new kind of box or a new thing in one is a row; no name of either stands in code. All numbers are stand-ins.
     static class BoxTables
     {
         static void Tables()
         {
-            TableReader.Define(new TableSpec("box_pools").Text("box", 40).Text("pool", 40).Whole("least", 0, 20).Whole("most", 0, 20));
-            TableReader.Define(new TableSpec("box_items").Text("box", 40).Text("pool", 40).Text("item", 60).Whole("least", 1, 99).Whole("most", 1, 99).Number("chance", 0f, 1000f));
+            TableReader.Define(new TableSpec("box_pools").Text("box", 40).Text("source", 60).Whole("least", 0, 20).Whole("most", 0, 20));
+            TableReader.Define(new TableSpec("box_items").Text("source", 60).Text("item", 60).Text("count", 9).Number("chance", 0f, 1000f));
+            TableReader.Define(new TableSpec("box_biomes").Text("box", 40).Number("least_km2", 0f, 50f).Number("most_km2", 0f, 50f).Number("ledge_share", 0f, 1f).Number("apart_m", 0f, 5000f).Number("crash_m", 0f, 5000f).Number("slope_deg", 1f, 45f));
+            TableReader.Define(new TableSpec("box_kinds").Number("steam_m", 10f, 1000f).Number("near_m", 20f, 230f).Number("cliff_m", 1f, 200f).Number("cliff_within_m", 2f, 60f));
         }
     }
 
@@ -26,6 +31,7 @@ namespace GE.Survival.Camp
     public sealed class LootBox
     {
         public int Id; public string Kind; public Vector3 At; public float DropM = 1.2f; public bool Open; public Action<bool> Show;
+        public bool Here = true; // its ground is there and he is near: its things may lie. The world's boxes come and go (WorldBoxes)
         public readonly Dictionary<int, ItemThing> Lying = new Dictionary<int, ItemThing>(); // by member number: the dropped things not picked up
     }
 
@@ -35,23 +41,13 @@ namespace GE.Survival.Camp
     public sealed class LootBoxes : MonoBehaviour
     {
         public static bool On; // my-switches box.loot (CampSheetRows), off: the box opens and nothing is in it
-        public const string PageKey = "boxes"; public const int MemberBase = 980000, MaxPer = 64; const int Per = 3;
-        public readonly List<LootBox> All = new List<LootBox>(); readonly Dictionary<int, Vector2> opened = new Dictionary<int, Vector2>();
-        public readonly List<string> StandIns = new List<string>(); // things with no row in the item table yet: grey boxes until the office's rows are in
+        public const string PageKey = "boxes", HumpKey = "boxes_hump"; public const int MemberBase = 980000, MaxPer = 64; const int Per = 3;
+        public readonly List<LootBox> All = new List<LootBox>(); readonly Dictionary<int, Vector2> opened = new Dictionary<int, Vector2>(), humps = new Dictionary<int, Vector2>();
         ItemsRig items; TerrainOne T; GroundData data; bool dirty; public int Reloads { get; private set; }
 
-        /// <summary>Called before the land is ready: the item table's worker reads its rows from then on, so none may be added later</summary>
         public void Begin(ItemsRig rig, TerrainOne land)
         {
-            items = rig; T = land;
-            foreach (var r in TableReader.Get("box_items").Rows)
-            {
-                string id = r.Text("item"); if (items.Table.Row(id) != null) continue;
-                if (T.Ready) { Debug.LogError($"BOXES: {id} has no row in the item table and the land is already made: it is not dropped"); continue; }
-                items.Table.rows.Add(new ItemRule { id = id, thing = id.Replace('_', ' '), place = Place.OpenFlat, shape = GreyShape.Box, size = new Vector3(0.16f, 0.1f, 0.12f), grey = 0.3f, carry = Carry.Pack, note = "BOX-LOOT-1 stand-in: no row in the item table yet" });
-                StandIns.Add(id);
-            }
-            if (StandIns.Count > 0) Debug.Log($"BOXES: {StandIns.Count} things have no row in the item table yet, a small grey box each: {string.Join(", ", StandIns)}");
+            items = rig; T = land; foreach (var r in TableReader.Get("box_items").Rows) if (items.Table.Row(r.Text("item")) == null) Debug.LogError($"BOXES: box_items row {r.Id}: {r.Text("item")} has no row in the item table; it cannot be dropped");
         }
 
         /// <summary>What a box gives: the same world seed, box and kind give the same things on every PC</summary>
@@ -62,23 +58,37 @@ namespace GE.Survival.Camp
             int Pick(int a, int b) => b <= a ? a : a + Mathf.Min(b - a, Mathf.FloorToInt(R() * (b - a + 1)));
             foreach (var p in TableReader.Get("box_pools").Rows)
             {
-                if (p.Text("box") != kind) continue; var left = new List<TableRow>(); foreach (var r in TableReader.Get("box_items").Rows) if (r.Text("box") == kind && r.Text("pool") == p.Text("pool") && r.Number("chance") > 0f) left.Add(r);
+                if (p.Text("box") != kind) continue; var left = new List<TableRow>(); foreach (var r in TableReader.Get("box_items").Rows) if (r.Text("source") == p.Text("source") && r.Number("chance") > 0f) left.Add(r);
                 for (int k = Pick(p.Whole("least"), p.Whole("most")); k > 0 && left.Count > 0; k--)
                 {
                     float sum = 0f; foreach (var r in left) sum += r.Number("chance"); float at = R() * sum; int i = 0; while (i < left.Count - 1 && (at -= left[i].Number("chance")) >= 0f) i++;
-                    got.Add((left[i].Text("item"), Pick(left[i].Whole("least"), left[i].Whole("most")))); left.RemoveAt(i);
+                    var c = CountOf(left[i]); got.Add((left[i].Text("item"), Pick(c.x, c.y))); left.RemoveAt(i);
                 }
             }
             return got;
         }
-        static ulong Mix(ulong z) { z += 0x9E3779B97F4A7C15UL; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL; z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL; return z ^ (z >> 31); }
+        /// <summary>A row's count cell: "2" is always two, "1-3" one to three. Anything else is said as an error and gives one</summary>
+        public static Vector2Int CountOf(TableRow r)
+        {
+            var p = r.Text("count").Split('-'); if (int.TryParse(p[0], out int a) && a > 0 && p.Length <= 2) { int b = a; if (p.Length == 1 || (int.TryParse(p[1], out b) && b >= a)) return new Vector2Int(a, b); }
+            Debug.LogError($"TABLE box_items row {r.Id}: count \"{r.Text("count")}\" is neither a number nor a range like 1-3; one is given"); return Vector2Int.one;
+        }
+        internal static ulong Mix(ulong z) { z += 0x9E3779B97F4A7C15UL; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL; z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL; return z ^ (z >> 31); }
 
         public LootBox Add(int id, string kind, Vector3 at, float dropM, Action<bool> show)
         {
             var b = new LootBox { Id = id, Kind = kind, At = at, DropM = dropM, Show = show }; All.Add(b); if (opened.ContainsKey(id)) dirty = true; return b;
         }
         /// <summary>The world is laid again from the start: no box, none opened (the camp has taken the things set by hand away)</summary>
-        public void Clear() { All.Clear(); opened.Clear(); dirty = false; }
+        public void Clear() { All.Clear(); opened.Clear(); humps.Clear(); dirty = false; }
+        /// <summary>Is the snow hump over this box still to be laid? Once laid the ground's pages carry it, dug or not</summary>
+        public bool HumpDue(LootBox b) { if (humps.ContainsKey(b.Id)) return false; humps[b.Id] = new Vector2(b.At.x, b.At.z); return true; }
+        /// <summary>He comes near a box of the world, or goes: its dropped things lie only while its ground is there</summary>
+        public void Near(LootBox b, bool here)
+        {
+            b.Here = here; if (here) { b.Open = opened.ContainsKey(b.Id); if (b.Open) Lay(b); return; }
+            foreach (var t in b.Lying.Values) if (t) { items.ByHand.Remove(t); Destroy(t.gameObject); } b.Lying.Clear();
+        }
 
         public void OpenBox(LootBox b)
         {
@@ -108,22 +118,28 @@ namespace GE.Survival.Camp
             {
                 bool want = opened.ContainsKey(b.Id); if (b.Open != want) { b.Open = want; b.Show?.Invoke(want); }
                 foreach (var kv in new List<KeyValuePair<int, ItemThing>>(b.Lying)) if (!kv.Value || !want || items.Taken.Contains(kv.Value.Key)) { if (kv.Value) { items.ByHand.Remove(kv.Value); Destroy(kv.Value.gameObject); } b.Lying.Remove(kv.Key); }
-                if (want) Lay(b);
+                if (want && b.Here) Lay(b);
             }
         }
         void OnDestroy() => Unhook();
         void Unhook() { if (data != null) { data.PageExported -= PageOut; data.PageImported -= PageIn; data.Reloading -= OnReloading; } data = null; }
-        void OnReloading() { opened.Clear(); dirty = true; Reloads++; }
+        void OnReloading() { opened.Clear(); humps.Clear(); dirty = true; Reloads++; }
         void PageOut(GroundData.Page p, int i0, int j0)
         {
-            float x0 = data.Origin.x + i0 * data.Cell, z0 = data.Origin.y + j0 * data.Cell; List<float> a = null;
-            foreach (var kv in opened) if (kv.Value.x >= x0 && kv.Value.x < x0 + p.W * data.Cell && kv.Value.y >= z0 && kv.Value.y < z0 + p.H * data.Cell) { (a ??= new List<float>()).Add(kv.Key); a.Add(kv.Value.x); a.Add(kv.Value.y); }
-            if (a != null) { (p.Extra ??= new Dictionary<string, float[]>())[PageKey] = a.ToArray(); p.Changed = true; }
+            Out(p, i0, j0, PageKey, opened); Out(p, i0, j0, HumpKey, humps);
         }
-        void PageIn(GroundData.Page p, int i0, int j0)
+        void Out(GroundData.Page p, int i0, int j0, string key, Dictionary<int, Vector2> of)
         {
-            if (p.Extra == null || !p.Extra.TryGetValue(PageKey, out var a)) return;
-            for (int k = 0; k + Per <= a.Length; k += Per) if (!opened.ContainsKey((int)a[k])) { opened[(int)a[k]] = new Vector2(a[k + 1], a[k + 2]); dirty = true; }
+            float x0 = data.Origin.x + i0 * data.Cell, z0 = data.Origin.y + j0 * data.Cell; List<float> a = null;
+            foreach (var kv in of) if (kv.Value.x >= x0 && kv.Value.x < x0 + p.W * data.Cell && kv.Value.y >= z0 && kv.Value.y < z0 + p.H * data.Cell) { (a ??= new List<float>()).Add(kv.Key); a.Add(kv.Value.x); a.Add(kv.Value.y); }
+            if (a != null) { (p.Extra ??= new Dictionary<string, float[]>())[key] = a.ToArray(); p.Changed = true; }
+        }
+        void PageIn(GroundData.Page p, int i0, int j0) { if (In(p, PageKey, opened)) dirty = true; In(p, HumpKey, humps); }
+        static bool In(GroundData.Page p, string key, Dictionary<int, Vector2> to)
+        {
+            if (p.Extra == null || !p.Extra.TryGetValue(key, out var a)) return false; bool any = false;
+            for (int k = 0; k + Per <= a.Length; k += Per) if (!to.ContainsKey((int)a[k])) { to[(int)a[k]] = new Vector2(a[k + 1], a[k + 2]); any = true; }
+            return any;
         }
     }
 }
