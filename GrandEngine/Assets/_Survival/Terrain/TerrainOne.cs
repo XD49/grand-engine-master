@@ -40,6 +40,8 @@ namespace GE.Survival.Terrain
         public static System.Func<GameObject, (FollowCamera cam, Walker player)> PlayerMaker;
         public Transform World => worldRoot;
         public int Seed { get; private set; }
+        /// <summary>asked as every land begins, before anything reads the seed (the kept land, its key, the map, a save): the seed to make in its place, so no land is made only to be thrown away. Nobody asking = the seed as it is</summary>
+        public static System.Func<TerrainOne, int> SeedAsk;
         public float GenerateMs { get; private set; }
         public float RingMs { get; private set; }
         public bool Ready { get; private set; }
@@ -138,6 +140,7 @@ namespace GE.Survival.Terrain
         // make the land from the seed and shape; `toStart` puts the walker at the start, else it keeps its place (live shaping)
         public void Rebuild(bool toStart)
         {
+            if (SeedAsk != null) Seed = SeedAsk(this);
             Ready = false;
             var keep = Player.transform.position;
             if (worldRoot) Destroy(worldRoot.gameObject);
