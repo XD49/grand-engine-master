@@ -195,7 +195,7 @@ One line of the "after" run is a mended test, not a mended game: the axe has a p
 
 ## Changed outside my folders, to be named
 
-`Fire/WoodFire.cs`, `FireScene/` (WoodFireRig, WoodFireDrag2, ArmfulSettings, WoodAxe, new WoodFireHaul), `CrashWatch/CrashWatchSheet.cs` (the haul rows and one line), `Core/FollowCamera.cs` and `FollowCameraClip.cs` (three numbers for the haul camera, all 0 = as before), `Loop/Editor/` (LoopTools: no picture without a graphics card; Gun4PlayTools; PlaygroundWorldGate).
+`Fire/WoodFire.cs`, `FireScene/` (WoodFireRig, WoodFireDrag2, ArmfulSettings, WoodAxe, new WoodFireHaul), `Loop/HaulSheetRows.cs` (the haul rows; `CrashWatchSheet.cs` is the trunk's again), `Core/FollowCamera.cs` and `FollowCameraClip.cs` (three numbers for the haul camera, all 0 = as before), `Loop/Editor/` (LoopTools: no picture without a graphics card; Gun4PlayTools; PlaygroundWorldGate).
 
 ## Next
 
@@ -275,3 +275,24 @@ The curve keeps his three points and goes on: 100 kg = 0.3, 200 kg = 0.15.
 - **Sticks from a log.** He said sticks are counted, with no weight in recipes. My pick: leave the lost weight as it is.
 
 The logs in `runs/` are on the PC only, not in git (rule of 29 Dec).
+
+## The trunk ba269c6f0 merged in (29 Dec)
+
+Weak points first:
+- The office gate script was not run: it makes a second checkout and D: had 9.8 GB free. Its steps ran in my own worktree instead.
+- The fire's step may be up to about 8% slower than the trunk's: one test took 78 to 90 s with hauling, 76 to 79 s without. That is near the noise.
+- `WindNearHeatSameAsEverywhere(2)` ran past its 180 s limit once (191 s, no wrong result) while other Unitys were running. Run again it took 84 and 78 s.
+
+The 34 haul rows load in the play world the new way (`Loop/HaulSheetRows.cs`). Proof: `sheet_rows_proof.csv`. The play world was started with the real numbers.csv and with a copy where all 34 values were changed; both times the game read the file's value for all 34.
+
+Green on c0e6ff8d8: 533 of 542 tests passed, 8 are skipped and 1 is the one above, green on the second run (Fire, FireScene, Hold, Haul, Items, Inventory, Core, Move); quiet start, walk, warmth rays, player rig, haul weight, haul ground, pack, the first night on seed 1.
+
+What hauling needs in `FireScene/WoodFireRig.cs`, all else is the trunk's:
+
+| line | what |
+|---|---|
+| 189 | `StoneKind()` as a third kind to draw |
+| 232 | a stone's drawn radius is its own |
+| 282 | with the weight rule on, a dragged load is not counted twice |
+| 438, 439 | the dragged load follows the hand when the weight rule is on |
+| 575 | a stone is drawn whole, with no fire parts |
