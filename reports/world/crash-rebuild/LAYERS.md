@@ -474,33 +474,36 @@ Director, 28 Dec: by a low chance, a hull can be found standing about the forest
 
 Loot that lies outside the outline needs its own check in its own layer: never on water or ice; if the place is wet, move to the nearest dry ground.
 
-## The 12 km land with the real models, 20 seeds (29 Dec)
+## The 12 km land with the real models, 20 seeds (30 Dec)
 
-OLD: made before the one wind (bf5859d3c). Most seeds have a new wind bearing since, so other crash places. A new table follows.
+Made on c32e9222d in the night of 30 Dec, with the one wind. It takes the place of the table of 29 Dec, which had other wind bearings and so other crash places.
 
-| Seed | Crash | Dry walk | Spread in height | Steepest step on foot | Steepest land under a piece | Felled trunks | Sleepers |
+| Seed | Crash | Dry walk to every piece | Spread in height | Steepest step on foot | Steepest land under a piece | Felled trunks | Sleepers |
 |---|---|---|---|---|---|---|---|
 | 1 | placed | yes | 5.8 m | 8.5° | 17.6° | 22 | 3 of 3 |
-| 2 | placed | yes | 3.5 m | 4.0° | 17.0° | 54 | 3 of 3 |
-| 3 | placed | yes | 4.6 m | 6.5° | 13.8° | 39 | 3 of 3 |
-| 4 | placed | yes | 24.8 m | 10.0° | 21.4° | 33 | 3 of 3 |
+| 2 | placed | yes | 8.1 m | 7.0° | 15.4° | 59 | 3 of 3 |
+| 3 | placed | yes | 5.1 m | 6.0° | 14.7° | 45 | 3 of 3 |
+| 4 | placed | yes | 25.0 m | 10.5° | 20.7° | 14 | 3 of 3 |
 | 5 | placed | yes | 11.2 m | 8.0° | 24.6° | 46 | 3 of 3 |
-| 6 | placed | yes | 10.8 m | 5.5° | 18.2° | 35 | 3 of 3 |
-| 7 | placed | yes | 8.8 m | 8.5° | 15.5° | 23 | 3 of 3 |
-| 8 | placed | yes | 2.0 m | 5.5° | 7.2° | 47 | 3 of 3 |
-| 9 | placed | yes | 23.1 m | 8.0° | 19.2° | 43 | 3 of 3 |
-| 10 | placed | yes | 5.4 m | 7.0° | 15.5° | 71 | 3 of 3 |
-| 11 | placed | yes | 21.6 m | 10.0° | 23.1° | 60 | 3 of 3 |
-| 12 | placed | yes | 13.5 m | 12.5° | 16.2° | 51 | 3 of 3 |
-| 19 | placed | yes | 12.4 m | 7.5° | 22.4° | 42 | 3 of 3 |
-| 21 | placed | yes | 20.6 m | 7.5° | 19.5° | 52 | 3 of 3 |
-| 24 | placed | yes | 2.4 m | 4.0° | 17.4° | 39 | 3 of 3 |
-| 28 | placed | yes | 13.6 m | 6.5° | 19.4° | 58 | 3 of 3 |
-| 31 | placed | yes | 5.7 m | 7.5° | 23.8° | 62 | 3 of 3 |
-| 40 | placed | yes | 1.8 m | 4.0° | 6.7° | 64 | 3 of 3 |
-| 85 | placed | yes | 6.4 m | 7.0° | 16.8° | 49 | 3 of 3 |
+| 6 | placed | yes | 12.6 m | 7.0° | 19.0° | 50 | 3 of 3 |
+| 7 | placed | yes | 14.6 m | 8.5° | 17.9° | 21 | 3 of 3 |
+| 8 | placed | yes | 2.4 m | 6.0° | 5.4° | 29 | 3 of 3 |
+| 9 | placed | yes | 22.9 m | 11.0° | 20.0° | 50 | 3 of 3 |
+| 10 | placed | yes | 33.7 m | 11.0° | 24.3° | 33 | 3 of 3 |
+| 11 | placed | yes | 11.6 m | 7.0° | 24.4° | 60 | 3 of 3 |
+| 12 | placed | yes | 26.7 m | 9.5° | 18.5° | 48 | 3 of 3 |
+| 19 | placed | yes | 2.4 m | 35.0° | 12.4° | 42 | 3 of 3 |
+| 21 | placed | yes | 3.8 m | 3.5° | 12.7° | 56 | 3 of 3 |
+| 24 | placed | yes | 2.9 m | 2.0° | 7.9° | 51 | 3 of 3 |
+| 28 | placed | yes | 9.9 m | 5.0° | 14.8° | 52 | 3 of 3 |
+| 31 | placed | yes | 3.7 m | 6.0° | 15.7° | 56 | 3 of 3 |
+| 40 | placed | yes | 6.6 m | **no dry way to the far fire** | 19.5° | **0** | 3 of 3 |
+| 85 | placed | yes | 1.4 m | 7.0° | 6.7° | 36 | 3 of 3 |
 | 91 | **refused** | - | - | - | - | no lane | 3 of 3 |
 
+- Seed 40: no tree stands along the lane, so no trunk lies felled. The limit is 10. It had 64 before the one wind. The check also finds no dry way to its far fire (127 m).
+- Seed 4 is the next lowest: 14 felled, from 31 trees.
+- Seed 19: the steepest step to the far fire is 35.0°, right at the limit of 35°.
 - Land numbers from `CwLandCompare.RunAndQuit -cwSeeds=...`, trunks and sleepers from a play run of each seed (`-cwLane -cw12k -cwNoForce -cwNoStills`).
 - Those play runs do not force the rebuild: `land12k` turns the crash rule on by itself, and no hand list is read there. `land12k` off: seed 8 is refused as before, and the land is the trunk's on seeds 1 to 8 (Land12kGate, trunk 7e582e781).
 - Seed 91: 9248 places and turns tried. 4359 fail on water or a guard, 4889 are too uneven. The least uneven has 9.00 m against a limit of 9 m. Out to 300 m none is better. At 9.5 m, 175 would pass the evenness.
