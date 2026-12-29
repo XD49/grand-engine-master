@@ -65,7 +65,7 @@ namespace GE.Survival.FireScene
             {
                 var p = W.Pieces[k]; if (Stays(p) || !In(p.Mid)) continue;
                 f ??= new FrozenPage { FrozenAt = g.PlayTime, ClockT = one.Clock != null ? one.Clock.T : 0f };
-                if (AwayWind) (f.WindMs ??= new List<float>()).Add(W.ShelteredWind(p)); // while the page is still in the window: its shelter can be read
+                if (AwayWind) (f.WindMs ??= new List<float>()).Add(W.ShelteredWind(p, FireWind.At(p.Mid).ms)); // while the page is still in the window: its shelter can be read; the wind there through the one call (WIND-1)
                 bodies?.Drop(p); W.Pieces.RemoveAt(k); p.A -= c; p.B -= c; p.Layout(); f.Pieces.Add(p); PiecesFrozen++;
             }
             if (f == null) { freezeMs += (Time.realtimeSinceStartup - t0) * 1000f; return; }
@@ -112,7 +112,7 @@ namespace GE.Survival.FireScene
             {
                 if (Stays(p) || !inPage(p.Mid)) continue;
                 var q = new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A - c, B = p.B - c, S = (WoodSeg[])p.S.Clone(), Id = p.Id, Side = p.Side };
-                f.Pieces.Add(q); if (AwayWind) (f.WindMs ??= new List<float>()).Add(W.ShelteredWind(p));
+                f.Pieces.Add(q); if (AwayWind) (f.WindMs ??= new List<float>()).Add(W.ShelteredWind(p, FireWind.At(p.Mid).ms));
             }
             if (f.Pieces.Count == 0) return;
             foreach (var gr in W.Groups)

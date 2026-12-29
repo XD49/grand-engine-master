@@ -496,8 +496,8 @@ namespace GE.Survival.Fire
         [NonSerialized] public int WindAsked;                // LAG-1: pieces whose wind was worked out in the last step
         /// <summary>WIND-1's eat: the burn-away x this at a piece with wMs of wind after its shelter (the away fire asks the same, fire.away_wind)</summary>
         public float WindEat(float wMs) => 1f + Mathf.Max(0f, Set.windEatPerMs) * Mathf.Min(wMs, 12f);
-        /// <summary>The wind at a piece now, after its shelter (the last step's wind; the away fire keeps it at the freeze)</summary>
-        public float ShelteredWind(WoodPiece p) => WindAt(p, lastWindMs);
+        /// <summary>The wind at a piece after its shelter, given the open wind there, m/s (the away fire keeps it at the freeze)</summary>
+        public float ShelteredWind(WoodPiece p, float openMs) => WindAt(p, openMs);
         float WindAt(WoodPiece p, float windMs) { if (Snow == null || p.Held) return windMs; WindAsked++; var m = p.Mid; return windMs * (1f - Mathf.Clamp01(Snow.ShelterAt(new Vector2(m.x, m.z)))); }
         // the same first distance test HeatPiece makes: with nothing passing it, no heat, touch or catch comes out of that pass whatever the wind
         // SMALL-DROPS-LOOK-1: the radius the fat look adds to a piece, m (null: none). Like SizeLook, it comes off every gap the fire counts

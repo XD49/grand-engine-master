@@ -31,7 +31,7 @@ namespace GE.Survival.FireScene
         /// <summary>ItemsRig: take a laid cobble away again; and is it still lying where it was laid</summary>
         public static System.Action<object> Unlay; public static System.Func<object, bool> Lies;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { laidFor = null; laid.Clear(); stones.Clear(); xz.Clear(); last.Clear(); hooked = null; askT = -1f; WindToward = Vector2.right; }
+        static void ResetStatics() { laidFor = null; laid.Clear(); stones.Clear(); xz.Clear(); last.Clear(); hooked = null; askT = -1f; }
 
         public static int Most => Mathf.Max(0, Mathf.RoundToInt(S.most));
         /// <summary>The cobbles counted for a point: those within reachM of it, flat, at most Most</summary>
@@ -45,7 +45,6 @@ namespace GE.Survival.FireScene
         // of the point, flat, gives shieldEach x the cosine of its bearing off straight upwind (none from the side or downwind), the
         // Most nearest-upwind counted. A full ring of eight round the fire gives about 2.4 x shieldEach. It is not cached (the cobbles move).
         /// <summary>Where the wind blows to, flat (set by Tend from the wood's rig)</summary>
-        public static Vector2 WindToward = Vector2.right;
         /// <summary>The ring's shelter at a point (x, z), 0 open .. 1</summary>
         public static float RingShelter(Vector2 at, Vector2 windToward, IList<Vector3> rocks)
         {
@@ -62,7 +61,8 @@ namespace GE.Survival.FireScene
         }
         /// <summary>One helper for every shelter the wood asks (GridWoodSnow.ShelterAt, WindShelter's fire term): the ring joins the other
         /// shelter by the larger of the two, so in a wall's lee it adds nothing. With the switch off: the shelter as given</summary>
-        public static float WithRing(float shelter, Vector2 at) => On && S.shieldEach > 0f && xz.Count > 0 ? Mathf.Max(shelter, RingShelter(at, WindToward, xz)) : shelter;
+        // the wind's way at the spot now, through the one call (WIND-1): a turn of the wind moves which cobbles shield, never below what walls give
+        public static float WithRing(float shelter, Vector2 at) => On && S.shieldEach > 0f && xz.Count > 0 ? Mathf.Max(shelter, RingShelter(at, FireWind.At(new Vector3(at.x, 0f, at.y)).toward, xz)) : shelter;
 
         /// <summary>How many times longer it burns with n cobbles</summary>
         public static float Lasts(int n) => 1f + Mathf.Max(0f, S.lastsEach) * Mathf.Clamp(n, 0, Most);
@@ -91,7 +91,6 @@ namespace GE.Survival.FireScene
         public static void Tend(WoodFireRig rig, WoodBodies bodies, Transform me, System.Func<float, float, float> ground, float sceneS)
         {
             if (!On || rig == null || rig.W == null || !me) return;
-            WindToward = rig.WindToward;
             LayStandIn(rig, me, ground, sceneS);
             if (Find == null || Time.time - askT < 0.25f && askT >= 0f) return; askT = Time.time;
             stones.Clear(); Find(me.position, 60f, stones); xz.Clear(); foreach (var s in stones) xz.Add(s.At);

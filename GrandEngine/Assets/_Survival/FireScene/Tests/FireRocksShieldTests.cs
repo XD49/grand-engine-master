@@ -11,8 +11,8 @@ namespace GE.Survival.FireScene.Tests
     public class FireRocksShieldTests
     {
         static readonly Vector2 East = Vector2.right; // the wind blows to +x, so upwind is -x
-        [SetUp] public void On() { FireRocks.On = true; FireRocks.SetNear(new Vector3[0]); FireRocks.WindToward = East; }
-        [TearDown] public void Off() { FireRocks.On = false; FireRocks.SetNear(new Vector3[0]); FireRocks.WindToward = Vector2.right; FireRocks.S.shieldEach = 0.1f; }
+        [SetUp] public void On() { FireRocks.On = true; FireRocks.SetNear(new Vector3[0]); FireWind.Source = _ => (East, 6f); }
+        [TearDown] public void Off() { FireRocks.On = false; FireRocks.SetNear(new Vector3[0]); FireWind.Source = null; FireRocks.S.shieldEach = 0.1f; }
 
         static float At(params Vector3[] rocks) => FireRocks.RingShelter(Vector2.zero, East, rocks);
         static List<Vector3> Round(int n, float m) { var l = new List<Vector3>(); for (int i = 0; i < n; i++) l.Add(Quaternion.Euler(0f, 360f * i / n, 0f) * Vector3.forward * m); return l; }
@@ -68,6 +68,20 @@ namespace GE.Survival.FireScene.Tests
             Assert.That(ringed, Is.LessThan(open), "three cobbles upwind: less wood eaten by the wind");
             Assert.That(offRing, Is.EqualTo(offNone), "switch off: the cobbles change nothing");
             Assert.That(offNone, Is.EqualTo(open), "with no cobble the switch changes nothing");
+        }
+
+        // WIND-1: the shield reads the wind's way through the one call, at the spot, now: a turn of the wind moves which cobble shields
+        [Test]
+        public void TheShieldFollowsTheWindTheOneCallGivesAtThePlace()
+        {
+            FireRocks.SetNear(new[] { new Vector3(-1f, 0f, 0f) }); // one cobble west of the spot
+            FireWind.Source = _ => (East, 6f); Assert.That(FireRocks.WithRing(0f, Vector2.zero), Is.EqualTo(0.1f).Within(1e-6f), "wind to the east: the west cobble is upwind");
+            FireWind.Source = _ => (-East, 6f); Assert.That(FireRocks.WithRing(0f, Vector2.zero), Is.EqualTo(0f), "the wind turned round: it is downwind now");
+            FireWind.Source = q => (q.x < 50f ? East : -East, 6f); // a wind that differs by place
+            Assert.That(FireRocks.WithRing(0f, Vector2.zero), Is.EqualTo(0.1f).Within(1e-6f), "here the wind blows east");
+            Assert.That(FireRocks.WithRing(0.3f, Vector2.zero), Is.EqualTo(0.3f), "a turn never takes away what walls give (the larger counts)");
+            FireWind.Source = null; FireWind.World = null; var w = FireWind.At(Vector3.zero);
+            Assert.That(w.toward, Is.EqualTo(Vector2.right)); Assert.That(w.ms, Is.EqualTo(0f), "no wind given: calm, blowing east");
         }
     }
 }

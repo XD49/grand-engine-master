@@ -164,6 +164,7 @@ namespace GE.Survival.FireScene
         {
             if (!one || !view) { Debug.LogError("WoodFireRig: needs the OneRig and the fire view settings"); enabled = false; return; }
             one.OwnFireKey = false;
+            FireWind.World = _ => (WindToward, WindMs); // WIND-1: the world's one wind, until a living wind sets FireWind.Source
             if (one.Snow) { one.Snow.OwnFire = false; one.Snow.ExtraHeat = HeatAtChest; }
             root = new GameObject("Wood fire").transform; root.SetParent(transform, false);
             woodMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); woodMat.EnableKeyword("_EMISSION"); woodMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
@@ -171,7 +172,7 @@ namespace GE.Survival.FireScene
             MakeHud(); MakeHold(); // FIRE2-HOLD: the hold bench's hands, hosted (WoodFireHold)
             if (!GetComponent<WoodAxe>()) gameObject.AddComponent<WoodAxe>(); // CUT-1: the axe (tool 5) and the standing trees
         }
-        void OnDestroy() { UnhookShift(); if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
+        void OnDestroy() { if (FireWind.World != null && FireWind.World.Target == (object)this) FireWind.World = null; UnhookShift(); if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
         // the director's switches (my-switches.csv, both off by default; reports/gate/SWITCHES.md): fire.roof = ROOF-1 (no snow falls under a roof: on the fire, stored wood, the ground);
         // fire.words = the fire's words (FIRE-STATUS-1/FIRE-WORDS-1; no key since FIRE-WORDS-SHOW-1). Off: none of the four roof questions is set (snow falls as before), and no fire words, no early count.

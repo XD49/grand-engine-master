@@ -133,7 +133,7 @@ namespace GE.Survival.FireScene.EditorTools
             {
                 var rig = go.AddComponent<WoodFireRig>(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w);
                 WoodFireRig.AwayWind = false; page.WindMs = null; off = Death(rig, page, nightS);
-                WoodFireRig.AwayWind = true; page.WindMs = new List<float>(); foreach (var p in w.Pieces) page.WindMs.Add(w.ShelteredWind(p)); on = Death(rig, page, nightS);
+                WoodFireRig.AwayWind = true; page.WindMs = new List<float>(); foreach (var p in w.Pieces) page.WindMs.Add(w.ShelteredWind(p, Wind)); on = Death(rig, page, nightS);
             }
             finally { WoodFireRig.AwayWind = false; Object.DestroyImmediate(go); }
             double live = -1; float end = nightS * 3f;
