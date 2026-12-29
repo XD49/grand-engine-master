@@ -1,0 +1,162 @@
+using System.Collections.Generic;
+using GE.Survival.Core;
+using UnityEngine;
+
+namespace GE.Survival.Swarm
+{
+    // SWARM-CLIMB-1 step 1 (enemy.climb_high, OFF): some machines climb a wall of any height, up, over and down again; the rest gnaw as they do today.
+    // Climbers have a map of their own, on which a wall's top and a roof are places to walk on and a side costs the time its climb takes. The gnawers' map is not touched.
+    public sealed partial class SwarmRig
+    {
+        // ---- who climbs: fixed at birth by the world's seed and its birth number; the share row only says where the line lies ----
+        public static int ClimbSeed = 1; // the world that owns the swarm may set its own (the playground has none)
+        int births; readonly float[] climbPick = new float[Max];
+        void ClimbBorn(int k) { uint h = (uint)ClimbSeed * 73856093u ^ (uint)(++births) * 2654435761u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; h *= 3266489917u; h ^= h >> 16; climbPick[k] = (h & 0xffffff) / 16777216f; high[k] = High.No; }
+        public bool Climber(int k) => settings.climbHigh && (climbPick[k] < settings.climbShare || high[k] >= High.Up);
+        public void ClimbCount(out int climbers, out int gnawers, out int onWalls) { climbers = gnawers = onWalls = 0; for (int k = 0; k < Count; k++) if (alive[k] != 0) { if (Climber(k)) climbers++; else gnawers++; if (high[k] >= High.Up) onWalls++; } }
+
+        // ---- the map of tops and sides ----
+        const byte Wall = 1, Roof = 2; byte[] kind, sideOk; float[] highTop; int[] roofId; float seenLip = -1f, seenWallM = -1f; int seenVer = int.MinValue; Flow mainHigh, toPlayerHigh;
+        readonly Queue<int> asks = new Queue<int>(), flood = new Queue<int>(); const int AsksAFrame = 12; int roofs;
+        static readonly int[] DX = { 1, -1, 0, 0 }, DZ = { 0, 0, 1, -1 }; static readonly Vector3[] DV = { Vector3.right, Vector3.left, Vector3.forward, Vector3.back };
+        public int SidesAsked { get; private set; } public int SidesOpen { get; private set; } public int SidesShut { get; private set; } public int HighClimbs { get; private set; } public int HighOver { get; private set; } public int RoofCells { get; private set; } // read-outs
+        public float LastUpS { get; private set; } public float LastUpM { get; private set; } public bool FacesKnown => asks.Count == 0;
+        bool IsUp(int c, int floor) => kind[c] == Wall || (kind[c] == Roof && roofId[c] != floor);
+        float HighY(int c, int floor) => IsUp(c, floor) ? highTop[c] : hgt[c];
+        // the roof over the place a map leads to (0 = none): under it the floor counts, not the roof
+        int FloorOf(Vector3 to) { if (!InWindow(to) || kind == null) return 0; int c = Idx(to); return kind[c] == Roof && to.y < highTop[c] - 1f ? roofId[c] : 0; }
+
+        void HighMaps(Vector3 me)
+        {
+            if (!settings.climbHigh) { if (kind != null) { kind = null; mainHigh = toPlayerHigh = null; asks.Clear(); for (int k = 0; k < Count; k++) if (high[k] == High.Walk) high[k] = High.No; else if (high[k] >= High.Up) Fall(k); } return; }
+            if (kind == null || kind.Length != wall.Length) { int n = wall.Length; kind = new byte[n]; sideOk = new byte[n]; highTop = new float[n]; roofId = new int[n]; faceBusy = new float[n]; mainHigh = new Flow(this) { High = true }; toPlayerHigh = new Flow(this) { High = true }; seenVer = int.MinValue; }
+            if (seenVer != wallsVer || seenLip != settings.climbLipM || seenWallM != settings.climbMaxM) Tops();
+            for (int i = 0; i < AsksAFrame && asks.Count > 0; i++) { Ask(asks.Dequeue()); if (asks.Count == 0) { mainHigh.WallsVer = toPlayerHigh.WallsVer = -1; } }
+            if (asks.Count > 0) return; // the sides first: the map waits for them
+            mainHigh.Want = FloorOf(Target); toPlayerHigh.Want = FloorOf(me); bool two = !FollowPlayer && Chasers > 0 && Host.Player;
+            Keep(mainHigh, Target, two ? 0.5f : 1f); if (two) Keep(toPlayerHigh, me, 0.5f);
+        }
+        // which cells are a wall's top or a roof reached from one, and which of their sides must be asked about
+        void Tops()
+        {
+            seenVer = wallsVer; seenLip = settings.climbLipM; seenWallM = settings.climbMaxM; asks.Clear(); flood.Clear(); roofs = RoofCells = SidesOpen = SidesShut = 0;
+            for (int c = 0; c < wall.Length; c++) { kind[c] = wall[c] == 1 ? Wall : (byte)0; highTop[c] = wall[c] == 1 ? wallTop[c] : 0f; sideOk[c] = 0; roofId[c] = 0; }
+            Physics.SyncTransforms();
+            for (int c = 0; c < wall.Length; c++) if (kind[c] == Wall && RoofAt(c, highTop[c], out float yt)) highTop[c] = Mathf.Max(highTop[c], yt); // a roof lying on the wall: its top is the roof's
+            for (int c = 0; c < wall.Length; c++)
+            {
+                if (kind[c] != Wall) continue; int cx = c % fnx, cz = c / fnx;
+                for (int d = 0; d < 4; d++)
+                {
+                    int s = c + DZ[d] * fnx + DX[d]; if (cx + DX[d] < 0 || cx + DX[d] >= fnx || cz + DZ[d] < 0 || cz + DZ[d] >= fnz || kind[s] != 0) continue; if (!RoofAt(s, highTop[c], out float y)) continue;
+                    int id = ++roofs; kind[s] = Roof; highTop[s] = y; roofId[s] = id; flood.Enqueue(s); // one roof: spread to every cell it covers
+                    while (flood.Count > 0)
+                    {
+                        int q = flood.Dequeue(), qx = q % fnx, qz = q / fnx; RoofCells++;
+                        for (int e = 0; e < 4; e++) { int t = q + DZ[e] * fnx + DX[e]; if (qx + DX[e] < 0 || qx + DX[e] >= fnx || qz + DZ[e] < 0 || qz + DZ[e] >= fnz || kind[t] != 0 || !RoofAt(t, highTop[q], out float y2)) continue; kind[t] = Roof; highTop[t] = y2; roofId[t] = id; flood.Enqueue(t); }
+                    }
+                }
+            }
+            for (int c = 0; c < wall.Length; c++) if (kind[c] != 0) asks.Enqueue(c); if (asks.Count == 0) mainHigh.WallsVer = toPlayerHigh.WallsVer = -1;
+        }
+        // something solid to stand on over this cell, about as high as the top beside it, with room under it
+        bool RoofAt(int c, float near, out float y)
+        {
+            var m = CellMid(c); y = 0f; float up = near + settings.maxStepM + 0.05f, d = SwarmFace.Ray(new Vector3(m.x, up, m.z), Vector3.down, settings.maxStepM * 2f + 0.1f); if (d < 0f) return false;
+            y = up - d; return y - hgt[c] > settings.climbWallM;
+        }
+        void Ask(int c)
+        {
+            if (kind[c] == 0) return; int cx = c % fnx, cz = c / fnx;
+            for (int d = 0; d < 4; d++)
+            {
+                int x = cx + DX[d], z = cz + DZ[d]; if (x < 0 || z < 0 || x >= fnx || z >= fnz) continue; int o = z * fnx + x; float foot = kind[o] != 0 ? highTop[o] : hgt[o]; if ((kind[o] == 0 && open[o] == 0) || highTop[c] - foot <= settings.maxStepM * fc) continue;
+                var f = CellMid(o); f.y = foot; bool ok = SwarmFace.Climbable(f, -DV[d], fc * 1.6f, highTop[c], settings.climbLipM, out _); SidesAsked++; if (ok) { sideOk[c] |= (byte)(1 << d); SidesOpen++; } else SidesShut++;
+            }
+        }
+        // a climber's step from a to its neighbour b, in the map's units: -1 = no way. Level ground to level ground: as everyone's
+        int StepHigh(int a, int b, int floor)
+        {
+            bool ua = IsUp(a, floor), ub = IsUp(b, floor); if (!ua && !ub) return wall[a] == 1 || wall[b] == 1 ? -1 : StepCost(a, b);
+            if ((ub && !ua && kind[a] == Roof) || (ua && !ub && (open[b] == 0 || kind[b] == Roof))) return -1; // no way between a roof's top and the floor under it
+            int dx = b % fnx - a % fnx, dz = b / fnx - a / fnx; float rise = HighY(b, floor) - HighY(a, floor); bool diag = dx != 0 && dz != 0; float run = Mathf.Max(0.5f, (settings.speedMs.x + settings.speedMs.y) * 0.5f) / fc;
+            if (rise <= settings.maxStepM * fc && rise >= -settings.maxStepM * fc) return (1 + Mathf.RoundToInt(Mathf.Max(0f, rise) * settings.climbCost)) * point;
+            if (diag) return -1; int side = dx > 0 ? 0 : dx < 0 ? 1 : dz > 0 ? 2 : 3;
+            if (rise > 0f) { if ((settings.climbMaxM > 0f && rise > settings.climbMaxM) || (sideOk[b] & (1 << (side ^ 1))) == 0) return -1; return (2 + Mathf.CeilToInt(rise / Mathf.Max(0.1f, settings.climbSpeedMs) * run)) * point; }
+            if (-rise <= settings.dropM) return 2 * point; if ((sideOk[a] & (1 << side)) == 0) return -1; return (2 + Mathf.CeilToInt(-rise / Mathf.Max(0.1f, settings.climbDownMs) * run)) * point;
+        }
+        // the map this one walks by: a climber's own, unless that one knows no way from here (then it goes, and gnaws, like the others)
+        Flow MapOf(int k, Flow plain)
+        {
+            if (!settings.climbHigh || mainHigh == null || Doing[k] == Mode.Go || Doing[k] == Mode.Drag || !Climber(k) || (HasRunTo[k] != 0 && Doing[k] == Mode.Run) || !InWindow(Pos[k])) return plain;
+            var h = plain == main ? mainHigh : toPlayerHigh; if (!h.Ready || asks.Count > 0) return plain; int c = Idx(Pos[k]);
+            return h.Cost[c] == int.MaxValue || (IsUp(c, h.Floor) && Pos[k].y < highTop[c] - 1f) ? plain : h;
+        }
+
+        // ---- the climb itself: to the foot, up the face, over the edge, along the top, down (climbed, or dropped off) ----
+        enum High : byte { No, Walk, Up, Top, Down, Fall }
+        readonly High[] high = new High[Max]; readonly Vector3[] highDir = new Vector3[Max]; readonly int[] highCell = new int[Max]; readonly float[] highT = new float[Max], highV = new float[Max], highFrom = new float[Max]; float[] faceBusy;
+        public bool OnWall(int k) => high[k] >= High.Up;
+        void Fall(int k) { high[k] = High.Fall; highV[k] = 0f; climbPitch[k] = 0f; }
+        float LandY(Vector3 p, float over) { float g = FeetY(Host.Ground, p.x, p.z), d = SwarmFace.Ray(p + Vector3.up * over, Vector3.down, over + Mathf.Max(0f, p.y - g)); return d >= 0f ? Mathf.Max(g, p.y + over - d) : g; }
+        // its way leads up a side: it takes that side (or the nearest free one beside it, at a crowded face). True = it is on its way there
+        bool TryFace(int k, Vector3 p, Vector2 f, Flow on)
+        {
+            if (on == null || !on.High || high[k] != High.No || f == Vector2.zero) return false; int a = Idx(p), dx = f.x > 0.1f ? 1 : f.x < -0.1f ? -1 : 0, dz = f.y > 0.1f ? 1 : f.y < -0.1f ? -1 : 0; if (dx != 0 && dz != 0) return false;
+            int b = a + dz * fnx + dx; if (IsUp(a, on.Floor) || !IsUp(b, on.Floor) || StepHigh(a, b, on.Floor) < 0) return false; int side = dx > 0 ? 0 : dx < 0 ? 1 : dz > 0 ? 2 : 3; float now = Time.time;
+            for (int r = 0; r <= Mathf.CeilToInt(settings.climbSpreadM / fc); r++) for (int s = -1; s <= 1; s += 2)
+                {
+                    int c = b + s * r * (dx != 0 ? fnx : 1), o = c - dz * fnx - dx; if (c < 0 || o < 0 || c >= wall.Length || o >= wall.Length || Mathf.Abs(c % fnx - b % fnx) > r || IsUp(o, on.Floor) || !IsUp(c, on.Floor) || faceBusy[c] > now || StepHigh(o, c, on.Floor) < 0) continue;
+                    if (r > 0 && !LineOpen(p, CellMid(o))) continue;
+                    faceBusy[c] = now + (BodyM.x + 0.2f) / Mathf.Max(0.1f, settings.climbSpeedMs) + 0.4f; high[k] = High.Walk; highCell[k] = c; highDir[k] = DV[side]; highT[k] = now; return true;
+                }
+            return false; // every side near is taken: it waits its turn, pressing on
+        }
+        // killed up on a wall: the shell drops to what is under it (-1 = lies)
+        readonly float[] cFall = new float[MaxCorpse]; void CorpseFalls(int i, float dt) { cFall[i] += 9.8f * dt; float land = LandY(cPos[i], 0.1f); cPos[i].y -= cFall[i] * dt; if (cPos[i].y <= land) { cPos[i].y = land; cFall[i] = -1f; } }
+        bool HighStep(int k, float dt)
+        {
+            if (high[k] == High.No) return false; var S = settings; var p = Pos[k]; var d = highDir[k]; float run = Mathf.Max(0.5f, speed[k] * snowK[k]), half = BodyM.x * 0.5f, now = Time.time;
+            switch (high[k])
+            {
+                case High.Walk:
+                {
+                    int c = highCell[k]; if (now - highT[k] > 4f || kind[c] == 0) { high[k] = High.No; return false; }
+                    var m = CellMid(c) - p; m.y = 0f; float along = Vector3.Dot(m, d); var off = m - d * along; float hit = SwarmFace.Ray(p + Vector3.up * 0.25f, d, fc * 2f);
+                    if (off.magnitude < 0.2f && hit >= 0f && hit <= half + 0.12f) { high[k] = High.Up; highT[k] = now; highFrom[k] = p.y; HighClimbs++; Sfx.Play("swarm_scrabble_wood", p, 0.8f, Random.Range(0.9f, 1.1f)); break; }
+                    var go = off.magnitude > 0.2f && hit >= 0f && hit < half + 0.3f ? off.normalized : (off * 2f + d).normalized; if (hit >= 0f && hit < half + 0.05f) go = off.normalized; p += go * Mathf.Min(run * dt, 0.5f); p.y = FeetY(Host.Ground, p.x, p.z); gait[k] += run * dt * S.stepsPerM * Mathf.PI * 2f; break;
+                }
+                case High.Up:
+                {
+                    float top = highTop[highCell[k]]; bool gone = kind[highCell[k]] == 0; if (gone) { Fall(k); break; } // broken under it
+                    p.y += S.climbSpeedMs * dt; climbPitch[k] = Mathf.MoveTowards(climbPitch[k], 80f, 400f * dt); gait[k] += dt * Mathf.PI * 2f * 3f; if (Random.value < dt * 2.2f) Sfx.Play("swarm_scrabble_wood", p, 0.55f, Random.Range(0.9f, 1.15f));
+                    if (p.y >= top) { p.y = top; LastUpS = now - highT[k]; LastUpM = top - highFrom[k]; high[k] = High.Top; highT[k] = now; highV[k] = 0f; }
+                    break;
+                }
+                case High.Top:
+                {
+                    climbPitch[k] = Mathf.MoveTowards(climbPitch[k], 0f, 300f * dt); var fl = MapOf(k, Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main); bool stood = highV[k] > 0f; // stood: it has had the top under it
+                    if (stood && InWindow(p) && fl.High) { var w = fl.Dir[Idx(p)]; if (w != Vector2.zero && IsUp(Idx(p), fl.Floor)) d = highDir[k] = new Vector3(w.x, 0f, w.y); }
+                    p += d * Mathf.Min(run, 2.5f) * dt; gait[k] += run * dt * S.stepsPerM * Mathf.PI * 2f; float under = SwarmFace.Ray(p + Vector3.up * 0.6f, Vector3.down, 1.2f);
+                    if (under >= 0f) { p.y = Mathf.MoveTowards(p.y, p.y + 0.6f - under, 4f * dt); highV[k] = 1f; break; }
+                    if (!stood && now - highT[k] < 1f) break; if (!stood) { Fall(k); break; }
+                    // over the far edge: a small drop is jumped, a high one climbed down, its back end to the wall it came over
+                    HighOver++; float land = LandY(p, 0.1f); if (p.y - land <= S.dropM) { Fall(k); break; } p += d * (half * 0.5f); high[k] = High.Down; break;
+                }
+                case High.Down:
+                {
+                    float land = LandY(p, 0.05f); climbPitch[k] = Mathf.MoveTowards(climbPitch[k], -80f, 400f * dt); gait[k] += dt * Mathf.PI * 2f * 4f; p.y -= S.climbDownMs * dt;
+                    if (SwarmFace.Ray(p + Vector3.up * 0.1f, -d, half + 0.6f) < 0f) { Fall(k); break; } if (p.y <= land) { p.y = land; high[k] = High.No; climbPitch[k] = 0f; }
+                    break;
+                }
+                case High.Fall:
+                {
+                    highV[k] += 9.8f * dt; float land = LandY(p, 0.1f); p.y -= highV[k] * dt; climbPitch[k] = Mathf.MoveTowards(climbPitch[k], 0f, 300f * dt);
+                    if (p.y <= land) { p.y = land; climbPitch[k] = 0f; int c = InWindow(p) ? Idx(p) : -1; bool up = c >= 0 && settings.climbHigh && kind != null && kind[c] != 0 && p.y > highTop[c] - 0.5f; high[k] = up ? High.Top : High.No; highV[k] = up ? 1f : 0f; }
+                    break;
+                }
+            }
+            Pos[k] = p; Vel[k] = Vector3.zero; if (d != Vector3.zero) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, S.turnDeg * dt * 2f); return true;
+        }
+    }
+}

@@ -40,6 +40,9 @@ namespace GE.Survival.Swarm
         // PILE-1 (director 12-20, Lead approved): at a wall too high to climb, the ones pressing one face pile up on each other, a ramp
         // leaning on the wall (widest at the foot); the top one goes over when its feet + the climb reach the wall top. Off: as before
         [Tooltip("PILE-1: the swarm climbs over each other at a wall too high to climb (off = as before)")] public bool pileOn = false;
+        // SWARM-CLIMB-1 step 1, off: SwarmClimb.cs
+        [Tooltip("SWARM-CLIMB-1: some climb a wall of any height, up, over and down (off = as before: over a low one, else round or gnaw)")] public bool climbHigh = false;
+        [Tooltip("SWARM-CLIMB-1: this share climbs, the rest gnaws (fixed for each at birth); up and down a face, m/s; a part standing out this far closes that side, m; no higher than this, m (0 = any height)")] public float climbShare = 0.5f, climbSpeedMs = 1f, climbDownMs = 2f, climbLipM = 0.5f, climbMaxM = 0f;
         [Tooltip("PILE-1: bodies a layer (this many pressing one wall face make one layer)")] public int pileLayerN = 3;
         [Tooltip("PILE-1: one layer of bodies is this high, m")] public float pileLayerM = 0.64f;
         [Tooltip("PILE-1: a pile up to this high (the top one's feet), m")] public float pileMaxM = 2.4f;
@@ -65,7 +68,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Fan-out fades from full beyond the far, to none inside the near, m from the target")] public Vector2 fanFadeM = new Vector2(5f, 14f);
     }
 
-    public sealed class SwarmRig : MonoBehaviour
+    public sealed partial class SwarmRig : MonoBehaviour
     {
         public SwarmSettings settings = new SwarmSettings();
         public static SwarmRig I { get; private set; }
@@ -129,7 +132,7 @@ namespace GE.Survival.Swarm
             if (k < 0) { if (Count >= Max) return -1; k = Count++; }
             PileReset(k); FromRaid[k] = RaidSpawn; Leaving[k] = false; Born[k] = at;
             Pos[k] = at; Vel[k] = Vector3.zero; yaw[k] = yawDeg; gait[k] = Random.value * 10f; speed[k] = Random.Range(settings.speedMs.x, settings.speedMs.y);
-            Hp[k] = Mathf.Max(1f, settings.hp); DownUntil[k] = 0f; Gen[k]++; climbT0[k] = 0f; climbPitch[k] = 0f; aimCell[k] = -1; Ring[k] = 0f; Look[k] = 0; Wind[k] = 0f; BackUntil[k] = 0f; HasRunTo[k] = 0; snowK[k] = 1f; RingDir[k] = (sbyte)(Random.value < 0.5f ? -1 : 1); hitT[k] = -9f; flinchK[k] = 0f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++; Lane[k] = Random.Range(-0.5f, 0.5f);
+            Hp[k] = Mathf.Max(1f, settings.hp); DownUntil[k] = 0f; Gen[k]++; climbT0[k] = 0f; climbPitch[k] = 0f; aimCell[k] = -1; Ring[k] = 0f; Look[k] = 0; Wind[k] = 0f; BackUntil[k] = 0f; HasRunTo[k] = 0; snowK[k] = 1f; RingDir[k] = (sbyte)(Random.value < 0.5f ? -1 : 1); hitT[k] = -9f; flinchK[k] = 0f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++; Lane[k] = Random.Range(-0.5f, 0.5f); ClimbBorn(k);
             return k;
         }
         public enum Shape { Clump, Line }
@@ -175,7 +178,7 @@ namespace GE.Survival.Swarm
             int n = fnx * fnz; hgt = new float[n]; open = new byte[n]; wall = new byte[n]; wallId = new int[n]; wallLow = new int[n]; wallTop = new float[n]; topAll = new float[n]; lowMin = new float[n]; climbBusy = new float[n]; climbClaim = new float[n]; claimBy = new int[n]; wallsSeen = int.MinValue;
             ReadGround(); Walls();
             hashHead = new int[n]; hashNext = new int[Max];
-            main = new Flow(this); toPlayer = new Flow(this);
+            main = new Flow(this); toPlayer = new Flow(this); kind = null; mainHigh = toPlayerHigh = null; asks.Clear();
         }
         public bool InWindow(Vector3 p) => hgt != null && p.x >= fo.x && p.z >= fo.y && p.x < fo.x + fnx * fc && p.z < fo.y + fnz * fc;
         // the same ground the one world reads (the host's GroundData: firm ground + snow); off its grid or blocked by the world = closed
@@ -198,7 +201,7 @@ namespace GE.Survival.Swarm
                     open[c] = (byte)(on ? 1 : 0); hgt[c] = on ? g.SurfaceHeight(wx, wz) : 0f;
                     if (settings.groundRules) { if (snowC == null || snowC.Length != open.Length) { snowC = new byte[open.Length]; SnowCostCells = 0; } if (snowC[c] != 0) SnowCostCells--; snowC[c] = SnowPrice(on ? SnowLeaves(gc, wx, wz, feet) : 1f); if (snowC[c] != 0) SnowCostCells++; } // ENEMY-GROUND-1: a cell where the snow halves the speed costs 2 more
                 }
-            if (main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); main.Stale = toPlayer.Stale = true; }
+            if (main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); main.Stale = toPlayer.Stale = true; if (mainHigh != null) { mainHigh.Built = toPlayerHigh.Built = main.Built; mainHigh.Stale = toPlayerHigh.Stale = true; } }
             wallsSeen = int.MinValue; // the low/high wall marks read the ground height
         }
         // ENEMY-GROUND-1 (home 12-29, "easier each pass"): with enemy.trail_reread on, the map counts in twelfths of a point, so a trail walked once, three
@@ -210,7 +213,7 @@ namespace GE.Survival.Swarm
         void PointUnit()
         {
             int want = settings.groundRules && settings.trailReread ? FinePoint : 1; if (want == point) return;
-            point = want; main.Stop(); toPlayer.Stop(); ReadGround(); // the old map's steps are in the other unit: read and made again
+            point = want; main.Stop(); toPlayer.Stop(); if (mainHigh != null) { mainHigh.Stop(); toPlayerHigh.Stop(); } ReadGround(); // the old map's steps are in the other unit: read and made again
         }
         // a step from cell a to its neighbour b: -1 = no way (a rock face up, a drop too high, closed ground), else its cost
         internal int StepCost(int a, int b)
@@ -245,7 +248,7 @@ namespace GE.Survival.Swarm
         // the wall cell the flow leads it into next (it gnaws that), or null
         public IBreakCell WallAhead(int k, out Vector3 at)
         {
-            at = Vector3.zero; if (!IsAlive(k) || !InWindow(Pos[k])) return null; if (pileOf[k] != null && pileOf[k].M.IndexOf(k) >= PileN) return null; /* PILE-1: up on the pile: no gnaw */ var f = FlowOf(k); if (f == Vector2.zero) return null;
+            at = Vector3.zero; if (!IsAlive(k) || !InWindow(Pos[k]) || high[k] != High.No) return null; if (settings.climbHigh && MapOf(k, main) != main && MapOf(k, Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main).High) return null; /* SWARM-CLIMB-1: a climber with a way over gnaws nothing */ if (pileOf[k] != null && pileOf[k].M.IndexOf(k) >= PileN) return null; /* PILE-1: up on the pile: no gnaw */ var f = FlowOf(k); if (f == Vector2.zero) return null;
             var ahead = Pos[k] + new Vector3(f.x, 0f, f.y) * (fc * 0.9f); if (!InWindow(ahead)) return null; int c = Idx(ahead);
             if (wall[c] != 1) return null; var mouth = Pos[k] + Vector3.up * 0.5f;
             var w = wallCells[wallId[c]];
@@ -264,7 +267,7 @@ namespace GE.Survival.Swarm
             readonly SwarmRig g; public int[] Cost; public Vector2[] Dir; int[] work; Vector2[] dwork;
             readonly List<int>[] buckets = new List<int>[64 * FinePoint]; int nb = 64; int cur, left, bi, row, phase; // phase 0 idle, 1 costs, 2 directions
             public Vector2Int Built = new Vector2Int(int.MinValue, 0), Doing; public int WallsVer = -1; public float T = -9f;
-            public double BuildMs, SliceMaxMs; double acc; public bool Stale; public int StaleMaps; // Stale: the ground changed while this map was being made
+            public double BuildMs, SliceMaxMs; double acc; public bool Stale; public int StaleMaps; public bool High; public int Want, Floor, built0; int Price(int a, int b) => High ? g.StepHigh(a, b, built0) : g.StepCost(a, b); /* SWARM-CLIMB-1: a climbers' map; Floor: the roof whose floor counts */ // Stale: the ground changed while this map was being made
             public bool Busy => phase != 0; public bool Ready => Built.x != int.MinValue || everBuilt; bool everBuilt;
             public Flow(SwarmRig g)
             {
@@ -274,7 +277,7 @@ namespace GE.Survival.Swarm
             public void Stop() { phase = 0; Built = new Vector2Int(int.MinValue, 0); T = -9f; }
             public void Begin(Vector2Int t)
             {
-                nb = 64 * g.point; Doing = t; Stale = false; WallsVer = g.wallsVer; for (int i = 0; i < work.Length; i++) work[i] = int.MaxValue; foreach (var b in buckets) b.Clear();
+                nb = 64 * g.point; Doing = t; built0 = Want; Stale = false; WallsVer = g.wallsVer; for (int i = 0; i < work.Length; i++) work[i] = int.MaxValue; foreach (var b in buckets) b.Clear();
                 int t0 = t.y * g.fnx + t.x; work[t0] = 0; buckets[0].Add(t0); cur = 0; left = 1; bi = 0; row = 0; phase = 1; acc = 0; SliceMaxMs = 0;
             }
             public void Step(double budgetMs)
@@ -293,7 +296,7 @@ namespace GE.Survival.Swarm
                         {
                             int x = cx + (d == 0 ? 1 : d == 1 ? -1 : 0), z = cz + (d == 2 ? 1 : d == 3 ? -1 : 0);
                             if (x < 0 || z < 0 || x >= fnx || z >= fnz) continue;
-                            int n = z * fnx + x, w = g.StepCost(n, c); if (w < 0) continue; w = Mathf.Clamp(w, 1, nb - g.point); int nc = cur + w;
+                            int n = z * fnx + x, w = Price(n, c); if (w < 0) continue; w = Mathf.Clamp(w, 1, nb - g.point); int nc = cur + w;
                             if (nc < work[n]) { work[n] = nc; buckets[nc % nb].Add(n); left++; }
                         }
                     }
@@ -311,8 +314,8 @@ namespace GE.Survival.Swarm
                             for (int dx = -1; dx <= 1; dx++)
                             {
                                 if (dx == 0 && dz == 0) continue; int xx = x + dx, zz = z + dz; if (xx < 0 || zz < 0 || xx >= fnx || zz >= fnz) continue;
-                                int v = work[zz * fnx + xx]; if (v >= best) continue; if (g.StepCost(c, zz * fnx + xx) < 0) continue;
-                                if (dx != 0 && dz != 0 && (g.StepCost(c, z * fnx + xx) < 0 || g.StepCost(c, zz * fnx + x) < 0)) continue;
+                                int v = work[zz * fnx + xx]; if (v >= best) continue; if (Price(c, zz * fnx + xx) < 0) continue;
+                                if (dx != 0 && dz != 0 && (Price(c, z * fnx + xx) < 0 || Price(c, zz * fnx + x) < 0)) continue;
                                 best = v; dir = new Vector2(dx, dz);
                             }
                         dwork[c] = dir.normalized;
@@ -321,17 +324,17 @@ namespace GE.Survival.Swarm
                 }
                 if (phase == 2 && row >= fnz)
                 {
-                    var t = Cost; Cost = work; work = t; var d = Dir; Dir = dwork; dwork = d; Built = Doing; everBuilt = true; phase = 0; if (Stale) { StaleMaps++; if (g.settings.steadyWay) Built = new Vector2Int(int.MinValue, 0); }
+                    var t = Cost; Cost = work; work = t; var d = Dir; Dir = dwork; dwork = d; Built = Doing; Floor = built0; everBuilt = true; phase = 0; if (Stale) { StaleMaps++; if (g.settings.steadyWay) Built = new Vector2Int(int.MinValue, 0); }
                 }
                 double ms = sw.Elapsed.TotalMilliseconds; acc += ms; SliceMaxMs = System.Math.Max(SliceMaxMs, ms); if (phase == 0) BuildMs = acc;
             }
         }
         Flow main, toPlayer;
-        void Keep(Flow f, Vector3 to)
+        void Keep(Flow f, Vector3 to, float share = 1f)
         {
             var tc = GateOldMove ? CellOf(to) : OpenNear(CellOf(to));
-            if (!f.Busy && (tc != f.Built || f.WallsVer != wallsVer) && Time.time - f.T >= settings.flowEveryS) { f.T = Time.time; f.Begin(tc); }
-            if (f.Busy) f.Step(settings.flowBudgetMs);
+            if (!f.Busy && (tc != f.Built || f.WallsVer != wallsVer || f.Want != f.Floor) && Time.time - f.T >= settings.flowEveryS) { f.T = Time.time; f.Begin(tc); }
+            if (f.Busy) f.Step(settings.flowBudgetMs * share);
         }
         Vector2 FlowOf(int k) { var f = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; return f.Ready ? f.Dir[Idx(Pos[k])] : Vector2.zero; }
         public Vector2 FlowAt(Vector3 p) => main != null && main.Ready ? main.Dir[Idx(p)] : Vector2.zero;
@@ -472,6 +475,7 @@ namespace GE.Survival.Swarm
             Keep(main, Target);
             Chasers = 0; for (int k = 0; k < Count; k++) if (alive[k] != 0 && Doing[k] == Mode.Chase) Chasers++;
             if (!FollowPlayer && Chasers > 0 && Host.Player) Keep(toPlayer, me);
+            HighMaps(me);
             Hash(); stuck = 0; float hardM = ApartM * S.hardShare; int hn = Mathf.Max(1, Mathf.CeilToInt(ApartM / fc));
             float apartM = ApartM, apart2 = apartM * apartM, turn = S.turnDeg * dt;
             for (int k = 0; k < Count; k++)
@@ -479,6 +483,7 @@ namespace GE.Survival.Swarm
                 if (alive[k] == 0 || Frozen) continue;
                 if (ThrowStep(k)) continue;
                 if (ClimbStep(k, dt)) continue;
+                if (HighStep(k, dt)) continue;
                 if (PileStep(k, dt)) continue;
                 var p = Pos[k]; var m = Doing[k]; var tgt = m == Mode.Chase ? me : m == Mode.Go || m == Mode.Drag ? Goal[k] : HasRunTo[k] != 0 ? RunTo[k] : Target;
                 bool back = m == Mode.Chase && Time.time < BackUntil[k]; // SWARM-5: hit and alive: it backs off a few metres, facing him, then comes again
@@ -497,7 +502,7 @@ namespace GE.Survival.Swarm
                 else if (m == Mode.Go || m == Mode.Drag || (dist < 6f && Mathf.Abs(tgt.y - p.y) < 1f && (GateOldMove || LineOpen(p, tgt)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else
                 {
-                    var fl = m == Mode.Chase && !FollowPlayer ? toPlayer : main;
+                    var fl = MapOf(k, m == Mode.Chase && !FollowPlayer ? toPlayer : main);
                     if (!fl.Ready) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                     else
                     {
@@ -512,7 +517,8 @@ namespace GE.Survival.Swarm
                     else if (tf.magnitude < 0.35f) { if (StartClimb(k, p, aimDir[k], ac)) { Vel[k] = Vector3.zero; continue; } aimCell[k] = -1; }
                     else { f = new Vector2(tf.x, tf.z).normalized; dist = Mathf.Max(dist, 1f); scramble = false; }
                 }
-                if (scramble || aimCell[k] >= 0 || !S.steadyWay) on = null; // SWARM-FLIP-1: only one that walks by its map; null = today's rule
+                if (!scramble && aimCell[k] < 0 && TryFace(k, p, f, on)) { Vel[k] = Vector3.zero; continue; } // SWARM-CLIMB-1
+                if (scramble || aimCell[k] >= 0 || !S.steadyWay || (on != null && on.High)) on = null; // SWARM-FLIP-1: only one that walks by its map; null = today's rule
                 var way = f; if (S.fanShare > 0f && !Leaving[k] && aimCell[k] < 0 && !ring && !back && (m == Mode.Run || m == Mode.Chase) && dist > S.fanFadeM.x && f != Vector2.zero && !scramble) f = Fan(k, p, f, new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist), dist, S);
                 float run = speed[k] * (m == Mode.Drag ? 0.45f : back ? 1f : 1f) * snowK[k];
                 if (S.groundRules && S.slopeEveryFrame && f != Vector2.zero) { float rs = g.SurfaceHeight(p.x + f.x * fc, p.z + f.y * fc) - g.SurfaceHeight(p.x, p.z); if (rs > 0f) run *= SlopeSpeed(rs); } // ENEMY-GROUND-1 office G1: the uphill rule on the run speed every frame (one cell ahead on its way)
@@ -648,7 +654,7 @@ namespace GE.Survival.Swarm
                     byte nb = SnowPrice(sh); if (nb == snowC[c]) continue;
                     SnowCostCells += (nb != 0 ? 1 : 0) - (snowC[c] != 0 ? 1 : 0); snowC[c] = nb; changed++;
                 }
-            TrailCellsChanged += changed; if (changed > 0 && main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); main.Stale = toPlayer.Stale = true; }
+            TrailCellsChanged += changed; if (changed > 0 && main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); main.Stale = toPlayer.Stale = true; if (mainHigh != null) { mainHigh.Built = toPlayerHigh.Built = main.Built; mainHigh.Stale = toPlayerHigh.Stale = true; } }
         }
         int snowNext;
         void SnowShares(GroundData g)
@@ -803,7 +809,7 @@ namespace GE.Survival.Swarm
         public readonly float[] DownUntil = new float[Max]; readonly float[] throwT0 = new float[Max]; readonly Vector3[] throwA = new Vector3[Max], throwB = new Vector3[Max];
         public int Thrown { get; private set; } float landSndT = -9f; // read-out (gates)
         public bool Downed(int k) => Time.time < DownUntil[k];
-        bool Air(int k) => climbT0[k] > 0f || Time.time < DownUntil[k] || pileOf[k] != null || Time.time < pileDropTo[k]; /* PILE-1: on a pile or dropping off one */
+        bool Air(int k) => climbT0[k] > 0f || high[k] >= High.Up || Time.time < DownUntil[k] || pileOf[k] != null || Time.time < pileDropTo[k]; /* PILE-1: on a pile or dropping off one */
         public void Throw(int k, Vector3 dir, float distM, float downS)
         {
             if (!IsAlive(k)) return; PileLeave(k, true); pileDropTo[k] = 0f; /* PILE-1: thrown off its place; the ones above it drop */
@@ -812,7 +818,7 @@ namespace GE.Survival.Swarm
             if (g != null && !g.Contains(b.x, b.z)) { b.x = Mathf.Clamp(b.x, g.Origin.x + 0.5f, g.Origin.x + g.SizeX - 0.5f); b.z = Mathf.Clamp(b.z, g.Origin.y + 0.5f, g.Origin.y + g.SizeZ - 0.5f); }
             /* never lands inside a wall or a closed cell: it falls short of it */
             for (int i = 0; i < 8 && InWindow(b) && (open[Idx(b)] == 0 || wall[Idx(b)] != 0); i++) b -= dir * (distM / 8f);
-            climbT0[k] = 0f; climbPitch[k] = 0f; aimCell[k] = -1; Vel[k] = Vector3.zero;
+            climbT0[k] = 0f; climbPitch[k] = 0f; aimCell[k] = -1; high[k] = High.No; Vel[k] = Vector3.zero;
             throwA[k] = a; throwB[k] = b; throwT0[k] = Time.time; DownUntil[k] = Time.time + ThrowFlightS + Mathf.Max(0f, downS); Thrown++;
         }
         bool ThrowStep(int k)
@@ -971,7 +977,7 @@ namespace GE.Survival.Swarm
         void Corpse(int k)
         {
             int i = corpseNext; corpseNext = (corpseNext + 1) % MaxCorpse; corpseN = Mathf.Min(MaxCorpse, corpseN + 1);
-            cPos[i] = Pos[k]; cYaw[i] = yaw[k]; cT[i] = 0f; cRoll[i] = Random.value < 0.5f ? 1f : -1f;
+            cPos[i] = Pos[k]; cYaw[i] = yaw[k]; cT[i] = 0f; cRoll[i] = Random.value < 0.5f ? 1f : -1f; cFall[i] = high[k] >= High.Up ? 0f : -1f;
             Debris(Pos[k] + Vector3.up * (BellyM + 0.1f), 5, Vel[k] * 0.4f + Vector3.up * 1.5f, 3.5f);
         }
         public void Debris(Vector3 at, int n, Vector3 baseVel, float spread)
@@ -985,7 +991,7 @@ namespace GE.Survival.Swarm
         void Dead(float dt)
         {
             var g = Host.Ground;
-            for (int i = 0; i < corpseN; i++) cT[i] += dt;
+            for (int i = 0; i < corpseN; i++) { cT[i] += dt; if (cFall[i] >= 0f) CorpseFalls(i, dt); }
             for (int i = 0; i < debrisN; i++)
             {
                 if (dT[i] > 3f) continue; dT[i] += dt; dVel[i] += Vector3.down * 9.8f * dt; var p = dPos[i] + dVel[i] * dt;

@@ -33,6 +33,13 @@ namespace GE.Survival.Swarm
             Sw<SwarmRig>("enemy.slope_every_frame", r => r.settings.slopeEveryFrame, (r, v) => r.settings.slopeEveryFrame = v);
             Sw<SwarmRig>("enemy.slope_stretch", r => r.settings.slopeStretch, (r, v) => r.settings.slopeStretch = v);
             Sw<SwarmRig>("enemy.steady_way", r => r.settings.steadyWay, (r, v) => r.settings.steadyWay = v); // SWARM-FLIP-1
+            // SWARM-CLIMB-1 step 1
+            Sw<SwarmRig>("enemy.climb_high", r => r.settings.climbHigh, (r, v) => r.settings.climbHigh = v);
+            H<SwarmRig>("enemy.climb_share", r => r.settings.climbShare, (r, v) => r.settings.climbShare = v);
+            H<SwarmRig>("enemy.climb_speed_ms", r => r.settings.climbSpeedMs, (r, v) => r.settings.climbSpeedMs = v);
+            H<SwarmRig>("enemy.climb_down_speed_ms", r => r.settings.climbDownMs, (r, v) => r.settings.climbDownMs = v);
+            H<SwarmRig>("enemy.climb_lip_m", r => r.settings.climbLipM, (r, v) => r.settings.climbLipM = v);
+            H<SwarmRig>("enemy.climb_max_m", r => r.settings.climbMaxM, (r, v) => r.settings.climbMaxM = v);
             Sw<SwarmRig>("enemy.trail_reread", r => r.settings.trailReread, (r, v) => r.settings.trailReread = v);
             Sw<SwarmRig>("enemy.water_closes", r => r.settings.waterCloses, (r, v) => { if (r.settings.waterCloses == v) return; r.settings.waterCloses = v; r.ReadGround(); }); // the map is read again
             SwStatic("enemy.ice_blue_glow", () => SwarmGlow.IceBlue, v => SwarmGlow.IceBlue = v); // ICE-BLUE, off: the orange glows as before
