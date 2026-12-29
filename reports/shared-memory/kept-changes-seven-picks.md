@@ -1,0 +1,19 @@
+---
+name: kept-changes-seven-picks
+description: 29 Dec DECIDED - seven rules for what the world remembers (saves, footprints, base, bodies, enemy groups), and many ground things DO respawn
+metadata:
+  type: project
+---
+
+29 Dec 2026, director on the office's page (branch office/kept-changes-design-1, reports/office/kept-changes-1/KEPT-CHANGES-DESIGN.md): "Seven pick = okay. However i think it doesnt always not generate new items. I think many things on the ground is respawnable"
+
+Decided:
+1. A changed land refuses old saves until release; after release old saves keep their old land.
+2. CHANGED BY HIM: not "nothing comes back". Many things on the ground respawn. Lead's reading (mine, to confirm with him): "comes back" is a column per thing/resource row, with a time; small ground finds yes; trees no ([[gathering-rules-12-16]]); sleepers come back at a new place ([[sleepers-many-and-respawn]]); boxes, bodies, wreck loot no.
+3. Old footprints fill with new snow while away.
+4. The base cannot be harmed while he is far away (for now).
+5. A killed enemy's body stays three game days; the frozen dead for ever.
+6. An enemy group he walked away from is remembered and is there, same size, on return.
+7. After an update, new small finds may appear in emptied places; never sleepers, boxes, bodies.
+
+**How to apply:** respawn must be a rule in the table, never per-item code ([[build-systems-properly-once]]). Which things respawn and how fast is HIS to judge in play ([[feel-is-the-directors-to-judge]]).

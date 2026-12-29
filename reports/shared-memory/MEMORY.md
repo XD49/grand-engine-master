@@ -227,3 +227,4 @@
 - [Feel is the director's to judge](feel-is-the-directors-to-judge.md) — 29 Dec: old feel locks are not limits on proposals; easy night is okay now; Lead says the effect, he judges
 - [One heat rule, all materials](one-heat-rule-all-materials.md) — 29 Dec APPROVED: every thing has a material, heat = 5th harm kind, temperature in the rule; wood + rocks first, rest per feature
 - [Charger ignores snow, packs it](charger-ignores-snow-packs-it.md) — 29 Dec DECIDED: never slowed by snow; packs a lane the player can use; shows its strength
+- [Kept changes: seven picks](kept-changes-seven-picks.md) — 29 Dec DECIDED: what the world remembers; many ground things respawn (a column per row), groups stay, base safe while away
