@@ -653,16 +653,57 @@ namespace GE.Survival.Loop
             if (!Pile(p, p.Mid, S.pileM + p.Len * 0.5f, out var at, out var top) || rig.HotGap(p) > S.pileM) return;
             // aimed past the fire, it only flies over it
             if (Flat(rig.Hold.TossLand - at).magnitude > 0.8f) return;
-            TorchRule.Across(at, top.B - top.A, Along(p, t, 1f) - Along(p, t, 0f), p.Len, t.Drawn, out var a, out var b);
-            var end = Vector3.Lerp(a, b, t.Drawn);
-            float y = rig.RestY(a, end, WoodFireRig.VisR(p), p) + WoodBodies.DropM;
-            if (p.Mid.y > y + 0.25f) return;
-            a.y = y;
-            b.y = y;
+            Vector3 a;
+            Vector3 b;
+            if (Rest(p, t, at, out var lie))
+            {
+                a = lie.A + Vector3.up * TouchDownM;
+                b = lie.B + Vector3.up * TouchDownM;
+                LastLie = $"on {lie.Logs} logs, the nearer {lie.MarginM * 100f:0} cm from where its weight hangs, tilted {lie.Slope * 100f:0} in 100";
+            }
+            else
+            {
+                // no place on this wood would hold it: over the top log, and it falls as it falls
+                TorchRule.Across(at, top.B - top.A, Along(p, t, 1f) - Along(p, t, 0f), p.Len, t.Drawn, out a, out b);
+                a.y = rig.RestY(a, Vector3.Lerp(a, b, t.Drawn), WoodFireRig.VisR(p), p) + WoodBodies.DropM;
+                b.y = a.y;
+                LastLie = "no place on the pile would hold it: laid over its top log";
+            }
+            if (p.Mid.y > (a.y + b.y) * 0.5f + 0.25f) return;
             t.Laid = true;
             Laids++;
             twin.Thaw();
             rig.Hold.PlaceInto(twin, (a + b) * 0.5f, Quaternion.FromToRotation(Vector3.up, t.HandAtA ? b - a : a - b));
+        }
+
+        // it is let go this little over the wood that holds it
+        const float TouchDownM = 0.01f;
+        // how the last thrown stick was laid (for the gate)
+        public string LastLie { get; private set; } = "";
+        readonly List<TorchRest.Log> logs = new List<TorchRest.Log>();
+
+        bool Rest(WoodPiece p, Torch t, Vector3 at, out TorchRest.Lie lie)
+        {
+            lie = default;
+            if (!one) one = FindAnyObjectByType<OneRig>();
+            if (!one || one.Valley == null || one.Valley.Ground == null) return false;
+            logs.Clear();
+            foreach (var q in rig.W.Pieces)
+            {
+                if (q == p || q.Held || q.Stone || Flat(q.Mid - at).magnitude > (q.Len + p.Len) * 0.5f + 0.3f) continue;
+                for (int i = 0; i < q.S.Length; i++)
+                {
+                    if (q.S[i].S == SegState.Ash) continue;
+                    WoodFire.SegEnds(q, i, out var from, out var to);
+                    bool hot = q.S[i].S == SegState.Burning || q.S[i].S == SegState.Ember;
+                    logs.Add(new TorchRest.Log { A = from, B = to, R = WoodFireRig.VisR(q, i), Hot = hot });
+                }
+            }
+            int front = FrontNow(p, t);
+            float body = (front + 1f) / p.S.Length * p.Len;
+            float hang = TorchRest.BalanceM(p, t.HandAtA);
+            float later = front > 0 ? TorchRest.BalanceM(p, t.HandAtA, 1) : hang;
+            return TorchRest.Find(logs, at, Along(p, t, 1f) - Along(p, t, 0f), p.Len, body, WoodFireRig.VisR(p), hang, later, one.Valley.Ground.SurfaceHeight, out lie);
         }
 
         // the middle of the hot wood within reach of a place, and the piece that lies on top there

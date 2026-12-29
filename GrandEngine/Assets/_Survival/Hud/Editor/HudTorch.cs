@@ -8,6 +8,7 @@ using GE.Survival.FireScene;
 using GE.Survival.Loop;
 using GE.Survival.Loop.EditorTools;
 using GE.Survival.One;
+using GE.Survival.Snow;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -22,6 +23,11 @@ namespace GE.Survival.Hud.EditorTools
             EditorSceneManager.OpenScene(SleeperStart.LoopScene);
             SleeperStart.Set(true);
             System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
+            // The run must be the same each time. The game goes on a fixed step from its first frame, and all waits count on the game's
+            // clock: before, they counted real seconds, so the frames in them, the wood's physics steps and the wind (it rises with the
+            // time since dusk) were other ones on every run
+            GateRun.Begin();
+            mostS = 7200;
             Begin("torch.txt", RunTorch());
         }
 
@@ -118,8 +124,9 @@ namespace GE.Survival.Hud.EditorTools
         }
 
         // The torch's pool on the snow, read from a picture through his own camera: the red (0-255) of the snow on rings round him,
-        // the mean of five pictures. The snow is found by rays: his body, wood and sky do not count
+        // the mean of 20 pictures over 3 s (five were too few for the flicker). The snow is found by rays: his body, wood and sky do not count
         static float[] poolRed;
+        const int PoolShots = 20;
         static readonly float[] poolAt = { 1f, 1.5f, 2f, 2.5f, 3f, 3.5f, 4f, 5f, 6f };
         static IEnumerator SnowPool(string name)
         {
@@ -128,12 +135,12 @@ namespace GE.Survival.Hud.EditorTools
             var sum = new float[poolAt.Length];
             var num = new int[poolAt.Length];
             var dark = new float[poolAt.Length];
-            for (int go = 0; go < 6; go++)
+            for (int go = 0; go <= PoolShots; go++)
             {
                 yield return Kept(0.15);
                 var fire = LoopTorch.I.HeldFire;
                 // the last picture is without the torch's lamp: what the night itself gives the snow
-                bool off = go == 5;
+                bool off = go == PoolShots;
                 if (off && fire) fire.Lamp.enabled = false;
                 var cam = new GameObject("torch pool").AddComponent<Camera>();
                 cam.CopyFrom(Camera.main);
@@ -182,6 +189,33 @@ namespace GE.Survival.Hud.EditorTools
             foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (l.type != LightType.Directional && l.enabled && (l.transform.position - body).magnitude < 8f) Log($"   a light near him: {l.name}, reach {l.range:0.0} m, strength {l.intensity:0.00}, {(l.transform.position - body).magnitude:0.0} m off");
         }
+        // The light flickers, and at the hand it gutters (each dip takes up to seven tenths of it), by noise read off the clock: one
+        // frame says nothing. The mean of 4 s, with the least and the most of it
+        static float lampReach;
+        static string lampWords = "";
+        static IEnumerator LampMean()
+        {
+            float reach = 0f;
+            float k = 0f;
+            float least = float.MaxValue;
+            float most = 0f;
+            int n = 0;
+            double to = NowS + 4;
+            while (NowS < to)
+            {
+                Keep();
+                yield return null;
+                if (!LoopTorch.I || !LoopTorch.I.HeldFire) continue;
+                reach += LoopTorch.I.LampReachM;
+                k += LoopTorch.I.LampK;
+                least = Mathf.Min(least, LoopTorch.I.LampK);
+                most = Mathf.Max(most, LoopTorch.I.LampK);
+                n++;
+            }
+            lampReach = n > 0 ? reach / n : 0f;
+            lampWords = n > 0 ? $"mean of {n} frames: reach {lampReach:0.0} m, strength {k / n:0.00} ({least:0.00} to {most:0.00})" : "no lamp seen";
+        }
+
         // how far out the snow is still redder than this, m
         static float PoolWide(float[] red, float over)
         {
@@ -212,6 +246,8 @@ namespace GE.Survival.Hud.EditorTools
             O.Clock.Set(DayClock.DayS(O.DaySettings.clock) + 60f);
             yield return Kept(4);
             yield return LookAt(spot + Vector3.right * 12f + Vector3.up * 1.2f);
+            // the flames' own shapes are drawn from Unity's dice
+            Random.InitState(1);
             var W = Wood.W;
             var ls = Object.FindAnyObjectByType<LoopRig>().settings;
             var found = WoodFire.Kinds.First(k => k.kind == "stick");
@@ -264,8 +300,9 @@ namespace GE.Survival.Hud.EditorTools
             float kwOn = p.S.Sum(s => s.Kw);
             Log($"a whole stick {full * 1000f:0} g; flame {kwOn:0.00} kW against {kwOff:0.00} kW with the switch off; the wind that blows it out: {TorchRule.OutAtMs(W, p):0.0} m/s; the wind now {Wood.WindMs:0.0} m/s");
             yield return LookAt(O.Valley.Player.transform.position + Vector3.right * 12f + Vector3.up * 1.2f);
-            float reachNew = T.LampReachM;
-            Say(reachNew > 0f, $"its light reaches {reachNew:0.0} m, strength {T.LampK:0.00}");
+            yield return LampMean();
+            float reachNew = lampReach;
+            Say(reachNew > 0f, $"its light, {lampWords}");
             yield return TorchStill("new");
             yield return Until(() => TorchRule.Left(p) < 0.55f || !TorchLit(p), 200);
             Say(TorchLit(p), $"half way at {Time.timeAsDouble - torchT0:0} s: drawn {DrawnM(p):0.00} m; {Parts(p)}");
@@ -282,7 +319,8 @@ namespace GE.Survival.Hud.EditorTools
             Say(handAt > 200 && handAt < 280, $"the front is at the hand at {handAt:0} s");
             Log($"at the hand: {Parts(p)}, the light and warmth down from {kwOn:0.00} kW");
             Say(p.S.Sum(s => s.Kw) < 0.3f * kwOn, "the flame has sunk to under a third");
-            Say(T.LampReachM > 0f && T.LampReachM < 0.6f * reachNew, $"its light reaches {T.LampReachM:0.0} m now, strength {T.LampK:0.00}, against {reachNew:0.0} m");
+            yield return LampMean();
+            Say(lampReach > 0f && lampReach < 0.6f * reachNew, $"its light at the hand, {lampWords}, against {reachNew:0.0} m");
             yield return TorchStill("at_the_hand");
             HeatedSign("at the hand", false);
             yield return SnowPool("at the hand");
@@ -372,66 +410,56 @@ namespace GE.Survival.Hud.EditorTools
             yield return Under(p, 60);
             Say(lit && !p.AnyHot, $"under the snow it dies in {Time.timeAsDouble - torchT0:0} s: {Parts(p)}");
 
-            // thrown into a fire
-            yield return StepOn();
-            var me = O.Valley.Player.transform;
-            var fireAt = Ground(me.position + Vector3.right * 1.6f);
+            // Thrown into a fire, five times: from five sides and distances, onto a pile turned another way each time, with less and less of
+            // the stick left. All must lie on it. The first is as long in the hand as the one throw of the runs before
+            var sides = new[] { 180f, 60f, 300f, 0f, 120f };
+            var fars = new[] { 1.6f, 2.4f, 3f, 3.6f, 2f };
+            var turns = new[] { 0f, 25f, 50f, 70f, 110f };
+            var lefts = new[] { 0.8f, 0.9f, 0.65f, 0.53f, 0.75f };
             var fire = new List<WoodPiece>();
-            for (int k = 0; k < 6; k++)
+            var fireAt = Vector3.zero;
+            int stayed = 0;
+            for (int go = 0; go < sides.Length; go++)
             {
-                var along = k / 3 == 0 ? Vector3.right : Vector3.forward;
-                var side = k / 3 == 0 ? Vector3.forward : Vector3.right;
-                var mid = fireAt + Vector3.up * (0.05f + 0.06f * (k / 3)) + side * (0.09f * (k % 3 - 1));
-                var l = W.MakeOf("log", 7f, 0.7f, 0f, mid - along * 0.35f, mid + along * 0.35f);
-                Alight(l);
-                W.Pieces.Add(l);
-                fire.Add(l);
-            }
-            p = TorchStick(found.cm, len);
-            yield return IntoHand(p);
-            yield return Kept(60);
-            was = Parts(p);
-            kg = p.Kg;
-            // aimed at the logs themselves: a point over them has the crosshair on the snow behind the fire, and the throw goes there
-            for (int go = 1; go <= 3; go++)
-            {
-                var core = Vector3.zero;
-                foreach (var l in fire) core += l.Mid / fire.Count;
-                yield return LookAt(core);
-                Say(Wood.ThrowTop(), $"thrown at the fire, throw {go}: the crosshair {Flat(Wood.AimPoint - core).magnitude:0.00} m from its middle, planned to land {Flat(Wood.Hold.TossLand - core).magnitude:0.00} m from it");
-                // it burns on in the air and in the fire's heat: only wood that did not burn away as heat is lost
-                float left0 = p.Kg;
-                float burnt = 0f;
-                float jump = 0f;
-                double thrownAt = Time.timeAsDouble;
-                while (p.Held && Time.timeAsDouble - thrownAt < 10)
+                foreach (var l in fire) W.Pieces.Remove(l);
+                if (go > 0) W.Pieces.Remove(p);
+                fire.Clear();
+                yield return StepOn();
+                fireAt = Ground(O.Valley.Player.transform.position + Vector3.right * 4f);
+                var from = Quaternion.Euler(0f, sides[go], 0f) * Vector3.right;
+                O.Move.Place(Ground(fireAt + from * fars[go]), sides[go] - 90f);
+                yield return Kept(2);
+                yield return LookAt(fireAt + Vector3.up * 0.1f);
+                fireAt = Ground(fireAt);
+                for (int k = 0; k < 6; k++)
                 {
-                    float was1 = p.Kg;
-                    Keep();
-                    yield return null;
-                    burnt += p.S.Sum(s => s.Kw) * Time.deltaTime / W.Set.kjPerKg * W.Set.burnSpeed / Mathf.Max(0.1f, W.Set.fuelLastsMul);
-                    jump = Mathf.Max(jump, was1 - p.Kg);
+                    var turn = Quaternion.Euler(0f, turns[go], 0f);
+                    var along = turn * (k / 3 == 0 ? Vector3.right : Vector3.forward);
+                    var side = turn * (k / 3 == 0 ? Vector3.forward : Vector3.right);
+                    var mid = fireAt + Vector3.up * (0.05f + 0.06f * (k / 3)) + side * (0.09f * (k % 3 - 1));
+                    var l = W.MakeOf("log", 7f, 0.7f, 0f, mid - along * 0.35f, mid + along * 0.35f);
+                    Alight(l);
+                    W.Pieces.Add(l);
+                    fire.Add(l);
                 }
-                float lost = left0 - p.Kg;
-                // the wind eats wood on top of the heat it gives (the fire's own rule): the most it can be here
-                float eaten = burnt * (1f + Mathf.Max(0f, W.Set.windEatPerMs) * Mathf.Min(Wood.WindMs, 12f));
-                float off = Flat(p.Mid - core).magnitude;
-                Say(lost > 0.8f * burnt - 0.01f * full && lost < 1.2f * eaten + 0.01f * full && jump < 0.02f * full, $"down after {Time.timeAsDouble - thrownAt:0.0} s: {lost * 1000f:0.0} g gone, the fire's own rule burns {burnt * 1000f:0.0} to {eaten * 1000f:0.0} g in that time, {jump * 1000f:0.0} g at most in one frame: {was} -> {Parts(p)}");
-                Log($"it lies {off:0.00} m from the fire's middle, {Wood.HotGap(p):0.00} m from hot wood; laid on a pile {T.Laids} times");
-                if (!W.Pieces.Contains(p) || Wood.HotGap(p) <= 0.05f || go == 3) break;
-                yield return IntoHand(p, false);
+                p = TorchStick(found.cm, len);
+                yield return IntoHand(p);
+                if (go == 0) yield return Kept(60);
+                else
+                {
+                    LoopTorch.S.burnGs = burnGs * 10f;
+                    yield return Until(() => TorchRule.Left(p) <= lefts[go] || !TorchLit(p), 60);
+                    LoopTorch.S.burnGs = burnGs;
+                    yield return Kept(8);
+                }
+                yield return ThrowOn(go + 1, p, fire, full);
+                if (lay) stayed++;
+                yield return TorchStill("thrown_" + (go + 1));
             }
-            yield return Kept(6);
-            Log($"6 s later: {Parts(p)}, the heat it takes from the fire {p.S.Max(s => s.QOther):0.00} kW");
-            if (W.Pieces.Contains(p))
-            {
-                float logs = fire.Where(l => W.Pieces.Contains(l)).Select(l => l.Mid.y).DefaultIfEmpty(-999f).Average();
-                Say(T.Laids > 0 && p.Mid.y > logs && Wood.HotGap(p) <= 0.05f, $"the thrown stick lies ON the pile: its middle {(p.Mid.y - logs) * 100f:0} cm over the logs' own, {Wood.HotGap(p):0.00} m from hot wood");
-            }
-            yield return TorchStill("thrown");
+            Say(stayed == sides.Length, $"{stayed} of {sides.Length} thrown sticks lie ON the pile 8 s after they came down");
             if (W.Pieces.Contains(p) && !p.Held && Wood.HotGap(p) > 0.05f)
             {
-                Log("no throw of three lay on it: laid on the fire by hand");
+                Log("the last throw did not stay on the pile: laid on the fire by hand for the next check");
                 yield return IntoHand(p, false);
                 Wood.FeedAll(W.Groups.Where(g => !g.Held).OrderBy(g => (g.At - fireAt).sqrMagnitude).First());
             }
@@ -507,6 +535,61 @@ namespace GE.Survival.Hud.EditorTools
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
         }
 
+        // one throw at the burning logs, and how the stick lies each second for 8 s after it came down
+        static bool lay;
+        static IEnumerator ThrowOn(int go, WoodPiece p, List<WoodPiece> fire, float full)
+        {
+            lay = false;
+            var W = Wood.W;
+            var T = LoopTorch.I;
+            string was = Parts(p);
+            // aimed at the logs themselves: a point over them has the crosshair on the snow behind the fire, and the throw goes there
+            var core = Vector3.zero;
+            foreach (var l in fire) core += l.Mid / fire.Count;
+            yield return LookAt(core);
+            float far = Flat(O.Valley.Player.transform.position - core).magnitude;
+            int laid = T.Laids;
+            Say(Wood.ThrowTop(), $"throw {go}, from {far:0.0} m, {TorchRule.Left(p) * 100f:0} in 100 of the stick left, wind {Wood.WindMs:0.0} m/s: the crosshair {Flat(Wood.AimPoint - core).magnitude:0.00} m from the fire's middle, planned to land {Flat(Wood.Hold.TossLand - core).magnitude:0.00} m from it");
+            // it burns on in the air and in the fire's heat: only wood that did not burn away as heat is lost
+            float left0 = p.Kg;
+            float burnt = 0f;
+            float jump = 0f;
+            double thrownAt = Time.timeAsDouble;
+            while (p.Held && Time.timeAsDouble - thrownAt < 10)
+            {
+                float was1 = p.Kg;
+                Keep();
+                yield return null;
+                burnt += p.S.Sum(s => s.Kw) * Time.deltaTime / W.Set.kjPerKg * W.Set.burnSpeed / Mathf.Max(0.1f, W.Set.fuelLastsMul);
+                jump = Mathf.Max(jump, was1 - p.Kg);
+            }
+            float lost = left0 - p.Kg;
+            // the wind eats wood on top of the heat it gives (the fire's own rule): the most it can be here
+            float eaten = burnt * (1f + Mathf.Max(0f, W.Set.windEatPerMs) * Mathf.Min(Wood.WindMs, 12f));
+            Say(lost > 0.8f * burnt - 0.01f * full && lost < 1.2f * eaten + 0.01f * full && jump < 0.02f * full, $"down after {Time.timeAsDouble - thrownAt:0.0} s: {lost * 1000f:0.0} g gone, the fire's own rule burns {burnt * 1000f:0.0} to {eaten * 1000f:0.0} g in that time, {jump * 1000f:0.0} g at most in one frame: {was} -> {Parts(p)}");
+            Log($"   laid {T.Laids - laid} times: {T.LastLie}");
+            Vector3 lies = default;
+            float up = 0f;
+            float gap = 0f;
+            for (int sec = 0; sec <= 8; sec++)
+            {
+                if (!W.Pieces.Contains(p)) break;
+                // the middle of the wood it has left: the burnt end may hang where it likes
+                var mine = p.S.Where(s => s.S != SegState.Ash).Select(s => s.At).ToArray();
+                if (mine.Length == 0) break;
+                var mid = mine.Aggregate(Vector3.zero, (a, b) => a + b) / mine.Length;
+                if (sec == 0) lies = mid;
+                float logs = fire.Where(l => W.Pieces.Contains(l)).Select(l => l.Mid.y).DefaultIfEmpty(-999f).Average();
+                float top = fire.Where(l => W.Pieces.Contains(l)).Select(l => l.Mid.y).DefaultIfEmpty(-999f).Max();
+                up = mid.y - logs;
+                gap = Wood.HotGap(p);
+                Log($"   {sec} s: its wood {up * 100f:0} cm over the logs' middle ({(mid.y - top) * 100f:0} over the highest's), {gap:0.00} m from hot wood, moved {(mid - lies).magnitude * 100f:0} cm, ends {(p.B.y - p.A.y) * 100f:0} cm apart in height; {Parts(p)}");
+                if (sec < 8) yield return Kept(1);
+            }
+            lay = W.Pieces.Contains(p) && T.Laids > laid && up > 0f && gap <= 0.05f;
+            Say(lay, $"throw {go}: the stick lies ON the pile after 8 s: its wood {up * 100f:0} cm over the logs' middle, {gap:0.00} m from hot wood; the heat it takes from the fire {p.S.Max(s => s.QOther):0.00} kW");
+        }
+
         static IEnumerator ToEmbers(Vector3 fireAt, bool burntDown)
         {
             var near = Wood.W.Pieces.Where(q => !q.Held && Flat(q.Mid - fireAt).magnitude < 2.5f).ToList();
@@ -529,7 +612,7 @@ namespace GE.Survival.Hud.EditorTools
                 if (near.Any(l => l.S.Any(s => s.S == SegState.Burning))) flames++;
                 if (LoopTorch.Quiet != "") quiet.Add(LoopTorch.Quiet);
             }
-            Log($"   to embers ({(burntDown ? "burnt down" : "wood still on them")}): a flame again in {flames} of {frames} frames; the word held back because: {(quiet.Count > 0 ? string.Join(", ", quiet) : "never")}; the last words \"{Wood.LastSay}\"");
+            Log($"   to embers ({(burntDown ? "burnt down" : "wood still on them")}): a flame again in {flames} of {frames} frames; the word held back because: {(quiet.Count > 0 ? string.Join(", ", quiet) : "never")}; the last words \"{Wood.LastSay}\"; wind {Wood.WindMs:0.0} m/s, {near.Count} pieces, the most heat one part takes from the others {near.SelectMany(l => l.S).Select(s => s.QOther).DefaultIfEmpty(0f).Max():0.00} kW");
         }
 
         // how long a stick would last, from 20 s of its burning
