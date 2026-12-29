@@ -113,6 +113,14 @@
 - **To turn it on:** write `enemy.water_closes,1`
 - **To turn it off again:** delete the row, or write `enemy.water_closes,0`
 
+### Machines: the charger packs the snow
+
+- **Its name in the file:** `enemy.packs_snow`
+- **What it does:** the charger presses the snow down where it walks and charges, and leaves a lane you can see and walk. The small machines leave no lane. How hard it presses is the row `enemy.charger_pack_share`.
+- **Default: OFF.** Off is how it is today: it leaves the snow as it was.
+- **To turn it on:** write `enemy.packs_snow,1`
+- **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.

@@ -16,6 +16,8 @@ namespace GE.Survival.Swarm
         public float SnowShare, SlopeShare;
         /// <summary>open water deeper than this (m) is closed; 0 = water never closes</summary>
         public float WaterCloseM;
+        /// <summary>how hard it packs the snow it walks on: the share of the loose snow one pass presses down (his own pass: his pack rule); 0 = leaves the snow as it is</summary>
+        public float PackShare;
         /// <summary>his SLOPE-50 stretch counts for it too</summary>
         public bool Stretch;
         /// <summary>used only where there is no mover to read the rules from: the uphill slowing per metre up a metre</summary>
@@ -40,6 +42,19 @@ namespace GE.Survival.Swarm
         }
         /// <summary>the water part of Closed, alone: for a kind that meets walls and rocks its own way (the charger breaks them) but is stopped by deep water like the rest</summary>
         public bool WaterCloses(float x, float z, in GroundFeet f) => f.WaterCloseM > 0f && Host.Ground.WaterDepth(x, z) > f.WaterCloseM;
+        readonly PackRules press = new PackRules();
+        /// <summary>it went from a to b: the snow under it is pressed, in the one snow layer, by his own pack rule and drawn by his own prints, only as hard as its kind packs. who = its own number (one pass each). Returns the points pressed</summary>
+        public int Press(Vector3 a, Vector3 b, float halfWideM, in GroundFeet f, int who)
+        {
+            var mb = Mover; if (f.PackShare <= 0f || !mb || mb.Pack == null || !mb.Settings) return 0; press.passShare = f.PackShare; press.density = mb.Settings.pack.density; press.passGap = mb.Settings.pack.passGap;
+            float now = mb.Clock != null ? mb.Clock() : Time.time; int n = Mathf.Max(1, Mathf.CeilToInt(new Vector2(b.x - a.x, b.z - a.z).magnitude / 0.4f)), hit = 0;
+            for (int i = 1; i <= n; i++)
+            {
+                var p = Vector3.Lerp(a, b, i / (float)n); int k = mb.Pack.Pass(press, who, p.x, p.z, halfWideM, now); hit += k;
+                if (k > 0 && mb.Prints && mb.Prints.Data != null) mb.Prints.PressDisc(p.x, p.z, halfWideM, Host.Ground.SurfaceHeight(p.x, p.z) - LooseDepth(p.x, p.z));
+            }
+            return hit;
+        }
         public float LooseDepth(float x, float z) { var mb = Mover; return mb && mb.Pack != null ? mb.Pack.LooseDepth(x, z) : Host.Ground.LooseDepth(x, z); }
         /// <summary>his own snow rule at a spot, 0.1..1, before any share</summary>
         public float SnowRule(float x, float z) => SnowRuleAt(LooseDepth(x, z));
