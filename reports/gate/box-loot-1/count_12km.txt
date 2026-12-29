@@ -1,0 +1,65 @@
+PASS seed 1: the 12 km land with its tiers
+PASS seed 1: and its forest
+seed 1: 52 boxes in the world, worked out in 1140 ms
+    dead_tree_forest: 0.25 km2 dry, 0.36 a km2, 1 wanted, 1 laid, 0 of them on a ledge or at a cliff's foot (0 wanted there)
+    tier_1: 56.12 km2 dry, 0.43 a km2, 24 wanted, 24 laid, 2 of them on a ledge or at a cliff's foot (12 wanted there)
+    tier_2: 26.76 km2 dry, 0.54 a km2, 14 wanted, 14 laid, 5 of them on a ledge or at a cliff's foot (7 wanted there)
+    tier_3: 15.83 km2 dry, 0.48 a km2, 7 wanted, 7 laid, 4 of them on a ledge or at a cliff's foot (4 wanted there)
+    tier_4: 13.11 km2 dry, 0.44 a km2, 6 wanted, 6 laid, 3 of them on a ledge or at a cliff's foot (3 wanted there)
+    summit: 0.07 km2 dry, no row in box_biomes.csv: no box
+    from the crash: nearest 397 m, 2 within 1 km, 6 within 2 km; box to nearest box: least 601 m, middle 964 m
+    all of them opened give: 38 chip, 30 lens, 42 moving_part, 38 power_cell, 44 wire
+PASS seed 1: none within 300 m of the crash, none within 600 m of another
+PASS seed 1: the crash put at 12 places in the forest: each biome with a least has it
+    the forest's box lies this far from the crash, m (* = nearer than the rule asks): 397, 484, 361, 387, 479, 312, 477, 558, 329, 459, 302, 336
+PASS seed 1: every box stands where he can get to, in the biome its row names
+PASS seed 1: asked again: the same boxes
+PASS seed 8: the 12 km land with its tiers
+PASS seed 8: and its forest
+seed 8: 45 boxes in the world, worked out in 827 ms
+    dead_tree_forest: 0.24 km2 dry, 0.39 a km2, 1 wanted, 1 laid, 0 of them on a ledge or at a cliff's foot (0 wanted there)
+    tier_1: 58.29 km2 dry, 0.38 a km2, 22 wanted, 22 laid, 7 of them on a ledge or at a cliff's foot (11 wanted there)
+    tier_2: 26.99 km2 dry, 0.37 a km2, 11 wanted, 11 laid, 3 of them on a ledge or at a cliff's foot (6 wanted there)
+    tier_3: 15.93 km2 dry, 0.38 a km2, 6 wanted, 6 laid, 3 of them on a ledge or at a cliff's foot (3 wanted there)
+    tier_4: 11.34 km2 dry, 0.43 a km2, 5 wanted, 5 laid, 3 of them on a ledge or at a cliff's foot (3 wanted there)
+    summit: 0.06 km2 dry, no row in box_biomes.csv: no box
+    from the crash: nearest 300 m, 1 within 1 km, 8 within 2 km; box to nearest box: least 606 m, middle 935 m
+    all of them opened give: 31 chip, 33 lens, 29 moving_part, 38 power_cell, 48 wire
+PASS seed 8: none within 300 m of the crash, none within 600 m of another
+PASS seed 8: the crash put at 12 places in the forest: each biome with a least has it
+    the forest's box lies this far from the crash, m (* = nearer than the rule asks): 300, 320, 394, 338, 364, 364, 317, 408, 331, 313, 342, 344
+PASS seed 8: every box stands where he can get to, in the biome its row names
+PASS seed 8: asked again: the same boxes
+PASS seed 21: the 12 km land with its tiers
+PASS seed 21: and its forest
+seed 21: 53 boxes in the world, worked out in 772 ms
+    dead_tree_forest: 0.24 km2 dry, 0.45 a km2, 1 wanted, 1 laid, 0 of them on a ledge or at a cliff's foot (0 wanted there)
+    tier_1: 55.53 km2 dry, 0.53 a km2, 29 wanted, 29 laid, 3 of them on a ledge or at a cliff's foot (15 wanted there)
+    tier_2: 28.57 km2 dry, 0.37 a km2, 10 wanted, 10 laid, 2 of them on a ledge or at a cliff's foot (5 wanted there)
+    tier_3: 15.69 km2 dry, 0.36 a km2, 6 wanted, 6 laid, 2 of them on a ledge or at a cliff's foot (3 wanted there)
+    tier_4: 12.84 km2 dry, 0.52 a km2, 7 wanted, 7 laid, 3 of them on a ledge or at a cliff's foot (3 wanted there)
+    summit: 0.06 km2 dry, no row in box_biomes.csv: no box
+    from the crash: nearest 373 m, 1 within 1 km, 8 within 2 km; box to nearest box: least 616 m, middle 887 m
+    all of them opened give: 35 chip, 43 lens, 39 moving_part, 41 power_cell, 41 wire
+PASS seed 21: none within 300 m of the crash, none within 600 m of another
+PASS seed 21: the crash put at 12 places in the forest: each biome with a least has it
+    the forest's box lies this far from the crash, m (* = nearer than the rule asks): 373, 328, 375, 327, 334, 334, 327, 310, 459, 345, 310, 315
+PASS seed 21: every box stands where he can get to, in the biome its row names
+PASS seed 21: asked again: the same boxes
+PASS seed 85: the 12 km land with its tiers
+PASS seed 85: and its forest
+seed 85: 55 boxes in the world, worked out in 712 ms
+    dead_tree_forest: 0.24 km2 dry, 0.42 a km2, 1 wanted, 1 laid, 0 of them on a ledge or at a cliff's foot (0 wanted there)
+    tier_1: 55.44 km2 dry, 0.53 a km2, 30 wanted, 30 laid, 2 of them on a ledge or at a cliff's foot (15 wanted there)
+    tier_2: 28.77 km2 dry, 0.37 a km2, 11 wanted, 11 laid, 3 of them on a ledge or at a cliff's foot (6 wanted there)
+    tier_3: 15.11 km2 dry, 0.51 a km2, 8 wanted, 8 laid, 4 of them on a ledge or at a cliff's foot (4 wanted there)
+    tier_4: 14.01 km2 dry, 0.35 a km2, 5 wanted, 5 laid, 2 of them on a ledge or at a cliff's foot (2 wanted there)
+    summit: 0.07 km2 dry, no row in box_biomes.csv: no box
+    from the crash: nearest 328 m, 2 within 1 km, 6 within 2 km; box to nearest box: least 610 m, middle 923 m
+    all of them opened give: 41 chip, 43 lens, 40 moving_part, 33 power_cell, 61 wire
+PASS seed 85: none within 300 m of the crash, none within 600 m of another
+PASS seed 85: the crash put at 12 places in the forest: each biome with a least has it
+    the forest's box lies this far from the crash, m (* = nearer than the rule asks): 328, 333, 324, 410, 325, 443, 385, 316, 408, 415, 337, 364
+PASS seed 85: every box stands where he can get to, in the biome its row names
+PASS seed 85: asked again: the same boxes
+GATE PASS
