@@ -118,6 +118,31 @@ namespace GE.Survival.FireScene.EditorTools
             return w;
         }
 
+        // HULL-WATCH (the Lead 12-30): the open copy of the hull fire, near him, its flame end beside its last hot wood, at the open
+        // wind and at the roofed hull's 0.5 m/s. Game hours from 20:00 (the 60 s settle counted in). Read only.
+        // Run: Unity -batchmode -nographics -executeMethod GE.Survival.FireScene.EditorTools.AwayWindMeasure.HullFlames -awayOut FILE
+        public static void HullFlames()
+        {
+            string to = SheetRows.Arg("-awayOut") ?? "hull-flames.txt";
+            var set = Sheet(out float nightS); float hourS = nightS / 12f; var sb = new StringBuilder();
+            float cm = HullCm(set, nightS);
+            sb.AppendLine($"HULL COPY FLAMES: {HullLit} branches of {cm:0.0} cm x {WreckLenM} m, open floor, stacked by hand, no snow; one game hour = {hourS:0.#} s");
+            foreach (float wind in new[] { Wind, 0.5f })
+            {
+                var w = Lay(set, HullLit, cm, true); double flameEnd = -1, allOut = -1; float kg0 = 0f; foreach (var p in w.Pieces) foreach (var s in p.S) kg0 += s.Kg;
+                for (float t = 0f; t < nightS * 3f; t += Dt)
+                {
+                    w.Step(Dt, Vector2.right, wind); bool burn = false, hot = false; foreach (var p in w.Pieces) foreach (var s in p.S) { if (s.S == SegState.Burning) burn = true; if (s.S == SegState.Burning || s.S == SegState.Ember) hot = true; }
+                    if (!burn && flameEnd < 0) { flameEnd = t + Dt; float kg = 0f; foreach (var p in w.Pieces) foreach (var s in p.S) kg += s.Kg; sb.AppendLine($"  wind {wind:0.0} m/s: flames end {flameEnd / hourS:0.00} h (clock {Face(flameEnd / hourS)}), wood left {kg / Mathf.Max(1e-6f, kg0) * 100f:0} % of {kg0:0.00} kg"); }
+                    if (!hot) { allOut = t + Dt; break; }
+                }
+                sb.AppendLine($"  wind {wind:0.0} m/s: last hot wood gone {(allOut < 0 ? "never in 3 nights" : $"{allOut / hourS:0.00} h (clock {Face(allOut / hourS)})")}");
+            }
+            File.WriteAllText(to, sb.ToString()); Debug.Log(sb.ToString());
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+        static string Face(double h) { double c = (StartHour + h) % 24.0; int hh = (int)c, mm = (int)((c - hh) * 60.0); return $"{hh:00}:{mm:00}"; }
+
         static bool Hot(WoodFire w) { foreach (var p in w.Pieces) foreach (var s in p.S) if (s.S == SegState.Burning || s.S == SegState.Ember) return true; return false; }
 
         // one fire: 60 s near him, then (a) away with the switch off, (b) on, both from that moment; (c) near him to the end. Seconds after the 60 s.
