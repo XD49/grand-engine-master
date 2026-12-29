@@ -70,6 +70,15 @@ namespace GE.Survival.LoopScene.EditorTools
             }
         }
 
+        // the box's steam from a man's eye 200 m off, filmed twice, with and without it: the share of the picture it changes and by how much (0 to 255)
+        static string Steam(Camera cam, Vector3 eye, Vector3 at, string path)
+        {
+            ParticleSystemRenderer st = null; foreach (var r in Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None)) if (r.name == "Box steam" && Flat(r.transform.position, at) < 3f) st = r; if (!st) return "no steam there";
+            var p0 = cam.transform.position; var q0 = cam.transform.rotation; cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at + Vector3.up * 4f - eye)); Still(cam, path); var with = new Texture2D(2, 2); with.LoadImage(File.ReadAllBytes(path));
+            st.enabled = false; string bare = path.Replace(".png", "_without.png"); Still(cam, bare); st.enabled = true; var none = new Texture2D(2, 2); none.LoadImage(File.ReadAllBytes(bare)); cam.transform.SetPositionAndRotation(p0, q0);
+            var a = with.GetPixels32(); var b = none.GetPixels32(); int n = 0, most = 0, x0 = 9999, x1 = 0, y0 = 9999, y1 = 0; for (int i = 0; i < a.Length; i++) { int d = Mathf.Max(Mathf.Abs(a[i].r - b[i].r), Mathf.Max(Mathf.Abs(a[i].g - b[i].g), Mathf.Abs(a[i].b - b[i].b))); if (d > most) most = d; if (d < 5) continue; n++; int x = i % with.width, y = i / with.width; x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y); }
+            Object.DestroyImmediate(with); Object.DestroyImmediate(none); return $"{n} of 1440000 picture points change by 5 or more, the most by {most} of 255" + (n > 0 ? $", in {x1 - x0 + 1} by {y1 - y0 + 1} points" : "");
+        }
         static void Still(Camera cam, string path)
         {
             var rt = new RenderTexture(1600, 900, 24); var was = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = was; var a = RenderTexture.active; RenderTexture.active = rt; var tx = new Texture2D(1600, 900, TextureFormat.RGB24, false); tx.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0); RenderTexture.active = a;
@@ -98,15 +107,15 @@ namespace GE.Survival.LoopScene.EditorTools
             IEnumerator Open() => OpenAt(box, () => ex.BoxOpen);
             // FORCED: set down far off; the land's window comes to him
             IEnumerator Far(float x, float z, System.Func<bool> there2) { one.Move.Place(new Vector3(x, t.Gen.Height(x, z) + 1.5f, z), 0f); float tf = Time.time; while (!there2() && Time.time - tf < 90f) yield return null; yield return Secs(2f); }
-            int byHand0 = items.ByHand.Count, free0 = Free(); Say("  FORCED: he is put 2 m from the box; warmth and health held full"); yield return Open(); Check(ex.BoxOpen, $"dug out and opened with F held, F kept down 1.5 s more ({ex.FScoops} scoops)");
+            int byHand0 = items.ByHand.Count, free0 = Free(); int Parts() => TableReader.Get("box_items").Rows.Select(r => r.Text("item")).Distinct().Sum(k => inv.Inv.CountOf(k)); int parts0 = Parts(); Say("  FORCED: he is put 2 m from the box; warmth and health held full"); yield return Open(); Check(ex.BoxOpen, $"dug out and opened with F held, F kept down 1.5 s more ({ex.FScoops} scoops)");
             if (!on) { Check(items.ByHand.Count == byHand0 && Free() == free0, $"off: the box is empty: things on the ground {byHand0} before, {items.ByHand.Count} after; free pack places {free0}, {Free()}"); yield break; }
-            var a = Lying(items, 0); string got = Words(a.Select(x => x.Id)), want = Arg("-blWant") ?? "lens:1;power_cell:2"; Check(got == want, $"the first box dropped {got}; wanted {want}"); Check(Free() == free0, $"nothing went into the pack by itself (free places {free0}, {Free()})");
+            var a = Lying(items, 0); string got = Words(a.Select(x => x.Id)), want = Arg("-blWant") ?? "lens:1;power_cell:2"; Check(got == want, $"the first box dropped {got}; wanted {want}"); Check(Parts() == parts0, $"none of the box's things went into the pack by itself ({parts0} parts before, {Parts()} after; free places {free0}, {Free()}: his F also lifts a loose stone at his feet)");
             foreach (var x in a) { float h = x.transform.position.y - t.Ground.SurfaceHeight(x.At.x, x.At.y); Check(Flat(x.transform.position, box) < 2.2f && Mathf.Abs(h) < 0.25f, $"{x.Id} lies {Flat(x.transform.position, box):0.0} m from the box, {h * 100f:0} cm over the snow"); }
             // one thing picked up by his own F
             if (a.Count > 0)
             {
-                var one1 = a.OrderBy(x => x.Id, System.StringComparer.Ordinal).Last(); string id1 = one1.Id; int had = inv.Inv.CountOf(id1); var spot = one1.transform.position; dirTo = (spot - box); dirTo.y = 0f; dirTo = -dirTo.normalized; yield return By(spot, 1.1f); yield return GateInput.LookAt(t.Camera, spot); yield return GateInput.Tap(Key.F); yield return Secs(0.6f);
-                Check(inv.Inv.CountOf(id1) == had + 1 && !Lying(items, 0).Any(x => x.Id == id1), $"F picks up the {id1}: {inv.Inv.CountOf(id1)} in the pack; still on the ground: {Words(Lying(items, 0).Select(x => x.Id))}");
+                var one1 = a.OrderBy(x => x.Id, System.StringComparer.Ordinal).Last(); string id1 = one1.Id; int had = inv.Inv.CountOf(id1), lay = a.Count(x => x.Id == id1); var spot = one1.transform.position; dirTo = (spot - box); dirTo.y = 0f; dirTo = -dirTo.normalized; yield return By(spot, 1.1f); yield return GateInput.LookAt(t.Camera, spot); yield return GateInput.Tap(Key.F); yield return Secs(0.6f);
+                Check(inv.Inv.CountOf(id1) == had + 1 && Lying(items, 0).Count(x => x.Id == id1) == lay - 1, $"F picks up the {id1}: {inv.Inv.CountOf(id1)} in the pack; still on the ground: {Words(Lying(items, 0).Select(x => x.Id))}");
             }
             if (ex.Loot == null) yield break; // no first box: said above
             string left0 = Words(Lying(items, 0).Select(x => x.Id));
@@ -115,7 +124,7 @@ namespace GE.Survival.LoopScene.EditorTools
             if (Arg("-blStill") != null)
             {
                 var from = Vector3.zero; for (int k = 0; k < 36 && from == Vector3.zero; k++) { var q = site.At + Quaternion.Euler(0f, k * 10f, 0f) * Vector3.forward * 200f; q.y = t.Gen.Height(q.x, q.z) + 1.8f; var top = new Vector3(site.At.x, t.Gen.Height(site.At.x, site.At.z) + 3f, site.At.z); bool see = true; for (float m = 0.03f; m < 0.97f && see; m += 0.02f) { var o = Vector3.Lerp(q, top, m); see = t.Gen.Height(o.x, o.z) + 0.8f < o.y; } if (see) from = q; }
-                if (from == Vector3.zero) Say("  no still: no open line to the box from 200 m"); else { yield return Far(from.x, from.z, () => ex.World.HasBody(id2)); float was = one.Clock.T; one.Clock.Set(600f); one.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Clear); yield return Secs(8f); yield return GateInput.LookAt(t.Camera, site.At + Vector3.up * 3f); yield return Secs(1f); Still(t.Camera.Cam, Arg("-blStill")); one.Clock.Set(was); Say($"  still from {Flat(p.position, site.At):0} m: {Arg("-blStill")}"); }
+                if (from == Vector3.zero) Say("  no still: no open line to the box from 200 m"); else { yield return Far(from.x, from.z, () => ex.World.HasBody(id2)); float was = one.Clock.T; one.Clock.Set(600f); one.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Clear); yield return Secs(8f); foreach (float far in new[] { 200f, 120f, 60f }) { var eye = Vector3.Lerp(site.At, from, far / 200f); eye.y = Mathf.Max(eye.y, t.Ground.SurfaceHeight(eye.x, eye.z) + 1.8f); Say($"  the steam from {far:0} m, clear day: {Steam(t.Camera.Cam, eye, site.At, Arg("-blStill").Replace(".png", $"_{far:0}.png"))}"); } one.Clock.Set(was); }
             }
             yield return Far(site.At.x + 25f, site.At.z, () => ex.World.HasBody(id2)); Check(ex.World.HasBody(id2) && b2 != null, $"near it, it has a body ({ex.World.Bodies} bodies in the world)"); if (!ex.World.HasBody(id2)) yield break; Say($"  the first box's things while its ground is away: {Lying(items, 0).Count} objects");
             dirTo = Vector3.left; yield return OpenAt(b2.At, () => b2.Open); var two = Lying(items, id2); string left1 = Words(two.Select(x => x.Id)), pick2 = Pick(site.Kind, t.Seed, id2); Check(b2.Open && two.Count > 0 && left1 == pick2, $"the second box ({site.Kind}), dug out and opened with F, dropped {left1}; the seed's pick is {pick2}");
