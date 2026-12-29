@@ -88,18 +88,18 @@ namespace GE.Survival.LoopScene.EditorTools
             if (step == 12 && now - stepAt > 8f)
             {
                 bool again = false; foreach (var s in axe.Trees) if ((new Vector2(s.At.x, s.At.z) - felledAt).magnitude < 0.2f) again = true; Check(!again && fw.Felled == 1 && fw.Real > 20, $"back again: {fw.Real} real, the felled one {(again ? "stands again" : "stays felled")}");
-                step = 13; stepAt = now; ProfileOn(); walkFrom = t.Player.transform.position; frames = longF = 0; sum = slow = 0f;
+                step = 13; stepAt = now; ProfileOn(); Cpu(true); walkFrom = t.Player.transform.position; frames = longF = 0; sum = slow = 0f;
             }
             // a walk of 40 s at 5 m/s from tree to tree towards the middle and on: what a frame costs while new trees come up round him
             if (step == 13)
             {
                 float s = now - stepAt; if (s > 2f) { float dt = Time.unscaledDeltaTime; frames++; sum += dt; slow = Mathf.Max(slow, dt); if (dt > 0.1f) longF++; float ours = fw.WorkMs + v.WorkMs; oursMax = Mathf.Max(oursMax, ours); if (ours > 20f) oursLong++; mostReal = Mathf.Max(mostReal, fw.Real); }
-                if (s > 42f) { Say($"  walking through it, 200 m at 5 m/s (FORCED: moved, no key): {1000f * sum / Mathf.Max(1, frames):0.0} ms a frame, slowest {1000f * slow:0} ms, {longF} frames over 100 ms of {frames}; the forest's own work {oursMax:0} ms at the most, over 20 ms in {oursLong} frames; most real trees at once {mostReal} (batch, home PC; no pass mark)"); Say($"  this gate's own step in the walk: {ownMax:0} ms at the most"); ProfileOff(); ToSlope(t); step = 14; stepAt = now; return; }
+                if (s > 42f) { Say($"  walking through it, 200 m at 5 m/s (FORCED: moved, no key): {1000f * sum / Mathf.Max(1, frames):0.0} ms a frame, slowest {1000f * slow:0} ms, {longF} frames over 100 ms of {frames}; the forest's own work {oursMax:0} ms at the most, over 20 ms in {oursLong} frames; most real trees at once {mostReal} (batch, home PC; no pass mark)"); Say($"  this gate's own step in the walk: {ownMax:0} ms at the most"); ProfileOff(); CpuSum(); ToSlope(t); step = 14; stepAt = now; return; }
                 var d = new Vector2(f.Centre.x - walkFrom.x, f.Centre.y - walkFrom.z).normalized; float go = Mathf.Max(0f, s - 2f) * 5f; float x = walkFrom.x + d.x * go, z = walkFrom.z + d.y * go; long own0 = System.Diagnostics.Stopwatch.GetTimestamp(); t.Player.Teleport(new Vector3(x, t.Ground.SurfaceHeight(x, z) + 0.1f, z), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg); ownMax = Mathf.Max(ownMax, (System.Diagnostics.Stopwatch.GetTimestamp() - own0) * 1000f / System.Diagnostics.Stopwatch.Frequency);
-                ProfileRead(false);
+                Cpu(false); ProfileRead(false);
             }
             if (step == 14 && now - stepAt > 10f) { Ends(t, $"on a slope of {t.Gen.SlopeDeg(p.x, p.z):0} degrees"); SlopeStill(t); LayFire(t); ClockTo(true); step = 15; stepAt = now; }
-            if (step == 15 && now - stepAt > 12f) { FireStills(t); snow = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow; snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Blizzard); Say("  FORCED for the fire's wind: a blizzard"); step = 16; stepAt = now; kgFrom = -1f; }
+            if (step == 15 && now - stepAt > 12f) { FireStills(t); snow = Object.FindAnyObjectByType<GE.Survival.One.OneRig>().Snow; nightRig = Object.FindAnyObjectByType<GE.Survival.FireScene.NightScene>(); if (nightRig) nightRig.enabled = false; snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Blizzard); snow.Weather.WindAdd = 0f; Say("  FORCED for the fire's wind: a blizzard, the night scene that sets the weather switched off"); step = 16; stepAt = now; kgFrom = -1f; }
             // the fire's own wind in a blizzard, 10 s with the forest's shelter, 10 s with that shelter taken away (the same fire, the same place)
             if (step == 16 || step == 17)
             {
@@ -108,7 +108,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 {
                     float w = windSum / Mathf.Max(1, windN), o = openSum / Mathf.Max(1, windN), eat = (kgFrom - FireKg()) / Mathf.Max(0.1f, Time.time - kgAt) * 60f; Check(windN > 20 && o > 5f, $"a fire burns in a real wind: {windN} readings, {o:0.0} m/s in the open");
                     if (step == 16) { windIn = w / Mathf.Max(0.1f, o); eatIn = eat; Say($"  the fire's own wind {w:0.0} m/s with the forest's shelter, it eats {eat:0.000} kg a minute"); hookWas = snow.StandShelter; snow.StandShelter = null; step = 17; stepAt = now; kgFrom = -1f; }
-                    else { snow.StandShelter = hookWas; float bare = w / Mathf.Max(0.1f, o); Say($"  the fire's own wind {w:0.0} m/s with that shelter taken away (FORCED), it eats {eat:0.000} kg a minute"); Check(windIn < 0.05f && bare > 0.2f, $"the forest shelters a fire: {100f * windIn:0} % of the open wind reaches it, {100f * bare:0} % without the forest's shelter"); snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm); step = 5; }
+                    else { snow.StandShelter = hookWas; float bare = w / Mathf.Max(0.1f, o); Say($"  the fire's own wind {w:0.0} m/s with that shelter taken away (FORCED), it eats {eat:0.000} kg a minute"); Check(windIn < 0.05f && bare > 0.2f, $"the forest shelters a fire: {100f * windIn:0} % of the open wind reaches it, {100f * bare:0} % without the forest's shelter"); snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm); if (nightRig) nightRig.enabled = true; step = 5; }
                 }
             }
         }
@@ -116,7 +116,7 @@ namespace GE.Survival.LoopScene.EditorTools
         static void Ends(TerrainOne t, string where)
         {
             var l = new List<Vector3>(); t.ForestView.Ends(l); int drawn = l.Count; fw.Ends(l); int bad0 = 0; float least = 1e9f; foreach (var q in l) { float under = Mathf.Min(t.Gen.Height(q.x, q.z), t.GroundTopAt(q)) - q.y; least = Mathf.Min(least, under); if (under < 0.1f) bad0++; }
-            Check(l.Count > 1000 && l.Count > drawn && bad0 == 0, $"no trunk's end shows {where}: {l.Count} rim points ({l.Count - drawn} of real trees), {bad0} less than 10 cm under the snow and the ground, the least {100f * least:0} cm");
+            Check(l.Count > 1000 && l.Count > drawn && bad0 == 0, $"no trunk's end shows {where}: {l.Count} rim points ({l.Count - drawn} of real trees), {bad0} less than 10 cm under the snow and the ground, the least {100f * least:0} cm"); t.ForestView.Feet(out int feet, out int wrong); Check(feet > 500 && wrong <= feet / 50, $"snow is piled round the trunks: {feet} piles, {wrong} of {feet * 16} points not lying on the snow as they should (red over {feet / 50})");
         }
         // big rocks standing in the forest away from the river: by name, as their owners' code calls them (a number, no pass mark until both rules ask the forest)
         static void BigRocks(TerrainOne t)
@@ -125,6 +125,24 @@ namespace GE.Survival.LoopScene.EditorTools
             { bool cover = x.name.StartsWith("CoverRock_") && !x.name.Contains("drift") && x.parent && x.parent.name == "CW cover rocks", bould = x.name.ToLowerInvariant().StartsWith("boulder") || x.name.StartsWith("Lone boulder"); if (!cover && !bould) continue; var q = x.position; if (f.Share(q.x, q.z) <= 0f) continue; bool no = !f.BigRockMayLie(q.x, q.z); if (cover) { c++; if (no) cBad++; } else { b++; if (no) bBad++; } }
             Say($"  big rocks in the forest: {c} cover rocks, {cBad} of them away from the river; {b} lone boulders near him, {bBad} away from the river");
         }
+        // was a long frame this thread's own work? its processor time against the clock, and how busy the whole PC was (Windows' own counters, 16 ms steps)
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern System.IntPtr GetCurrentThread();
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GetThreadTimes(System.IntPtr h, out long made, out long ended, out long kernel, out long user);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+        static long cpuT, cpuMain, cpuIdle, cpuAll, cpuOwn; static int cpuLong, cpuStarved, cpuFrames; static double cpuWallAll, cpuIdleSum, cpuAllSum, cpuOwnSum;
+        static int OtherUnity() { int n = 0; foreach (var q in System.Diagnostics.Process.GetProcessesByName("Unity")) n++; return n; }
+        static void Cpu(bool start)
+        {
+            long t = System.Diagnostics.Stopwatch.GetTimestamp(); GetThreadTimes(GetCurrentThread(), out _, out _, out long k, out long u); GetSystemTimes(out long idle, out long sk, out long su); long own = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.Ticks;
+            if (start) { cpuLong = cpuStarved = cpuFrames = 0; cpuWallAll = cpuIdleSum = cpuAllSum = cpuOwnSum = 0; Say($"  Unity programs running as the walk starts, this one and its helpers too: {OtherUnity()}"); }
+            else
+            {
+                double wall = (t - cpuT) * 1000.0 / System.Diagnostics.Stopwatch.Frequency, main = (k + u - cpuMain) / 1e4, id = (idle - cpuIdle) / 1e4, all = (sk + su - cpuAll) / 1e4, mine = (own - cpuOwn) / 1e4; cpuFrames++; cpuWallAll += wall; cpuIdleSum += id; cpuAllSum += all; cpuOwnSum += mine;
+                if (wall > 100.0) { cpuLong++; if (main < 0.5 * wall) cpuStarved++; Say($"  CPU long frame {wall:0} ms: this thread ran {main:0} ms of it; the PC {(all > 0 ? 100 * (1 - id / all) : 0):0} % busy, {(all > 0 ? 100 * mine / all : 0):0} % of it all this game"); }
+            }
+            cpuT = System.Diagnostics.Stopwatch.GetTimestamp(); cpuMain = k + u; cpuIdle = idle; cpuAll = sk + su; cpuOwn = own;
+        }
+        static void CpuSum() => Say($"  CPU over the walk: {cpuFrames} frames, {cpuLong} over 100 ms, in {cpuStarved} of them this thread ran less than half the time; the PC {(cpuAllSum > 0 ? 100 * (1 - cpuIdleSum / cpuAllSum) : 0):0} % busy, this game {(cpuAllSum > 0 ? 100 * cpuOwnSum / cpuAllSum : 0):0} % of all it has; Unity programs as it ends {OtherUnity()}");
         static float GroundTopAt(this TerrainOne t, Vector3 q) => t.Ground.Contains(q.x, q.z) ? t.Ground.SurfaceHeight(q.x, q.z) : 1e9f;
         static void ToSlope(TerrainOne t)
         {
@@ -138,7 +156,7 @@ namespace GE.Survival.LoopScene.EditorTools
             cam.transform.position = p0; cam.transform.rotation = r0; if (fc) fc.enabled = was;
         }
         // a real fire of the game's own wood, lit, 3 m from him on the trees' side: only its laying is forced
-        static readonly List<GE.Survival.Fire.WoodPiece> laid = new List<GE.Survival.Fire.WoodPiece>(); static Vector3 fireAt; static GE.Survival.Snow.SnowRig snow; static System.Func<Vector3, float> hookWas; static float kgFrom, kgAt, windSum, openSum, windIn, eatIn; static int windN;
+        static readonly List<GE.Survival.Fire.WoodPiece> laid = new List<GE.Survival.Fire.WoodPiece>(); static Vector3 fireAt; static GE.Survival.Snow.SnowRig snow; static GE.Survival.FireScene.NightScene nightRig; static System.Func<Vector3, float> hookWas; static float kgFrom, kgAt, windSum, openSum, windIn, eatIn; static int windN;
         static void LayFire(TerrainOne t)
         {
             var rig = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); var p = t.Player.transform.position; var f = t.Gen.Valley.Forest; float best = 1e9f; fireAt = p + Vector3.forward * 3f; laid.Clear();
