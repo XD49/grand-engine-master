@@ -21,6 +21,7 @@ namespace GE.Survival.Swarm.EditorTools
     //      shared ground call (SwarmGround): exactly equal. Each comparison is run once more with a planted fault and must then differ.
     //   E. the crash site's solids handed over (SwarmSolids) close exactly the cells its own rule closes today (read through reflection, taken back at once).
     //   F. read-outs, no judge: open water in reach (G4), the charger's time over deep snow (G5), the run-in to him with the new switches off and on.
+    //   G. each new switch alone, the other three off, does what it says ; enemy.water_closes in its own run (-egWater) on a seed with open water.
     // -egOff: the red run: groundRules (and the snow slowing) OFF on the gate's rig and on the patrol's (so banks are open to them). A and B must go red.
     // Bots prove no bugs only; how it looks needs a window.
     [InitializeOnLoad]
@@ -28,6 +29,7 @@ namespace GE.Survival.Swarm.EditorTools
     {
         static readonly bool on = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-enemyGround1") >= 0;
         static readonly bool off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-egOff") >= 0;
+        static readonly bool water = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-egWater") >= 0; static string Seed { get { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-cwSeed"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : "?"; } }
         const float Share = 0.5f;
         static readonly Stack<IEnumerator> job = new Stack<IEnumerator>(); static bool began; static int refused, fails; static readonly List<string> lines = new List<string>(); static bool done;
         static EnemyGroundGate()
@@ -47,7 +49,7 @@ namespace GE.Survival.Swarm.EditorTools
         static void Finish(int code)
         {
             done = true; Say($"RESULT ENEMY-GROUND-1 gate{(off ? " (RED RUN: groundRules OFF)" : "")}: {(code == 0 ? "PASSED" : code == 1 ? $"{fails} FAILED" : "EXCEPTION")}");
-            try { var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/enemy-ground-1")); Directory.CreateDirectory(dir); File.WriteAllLines(Path.Combine(dir, off ? "gate_red_ground_off.txt" : "gate.txt"), lines); } catch { }
+            try { var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/enemy-ground-1")); Directory.CreateDirectory(dir); File.WriteAllLines(Path.Combine(dir, water ? $"gate_water_seed{Seed}.txt" : off ? "gate_red_ground_off.txt" : "gate.txt"), lines); } catch { }
             EditorApplication.update -= Step; EditorApplication.Exit(code);
         }
         static float T0; static bool Waited(float s) => Time.realtimeSinceStartup - T0 >= s;
@@ -68,6 +70,7 @@ namespace GE.Survival.Swarm.EditorTools
             }
             yield return Wait(4f);
             var g = pat.Host.Ground; var me = pat.Host.Player.transform.position;
+            if (water) { yield return WaterSeed(pat, mb); Check(refused == 0, $"no SHEET REFUSED line in the run ({refused})"); yield break; }
             if (off) { pat.settings.slopeEveryFrame = true; Debug.Log("SHEET REFUSED (planted by the gate's red run)"); Say("FORCED (red run): one new switch ON and one SHEET REFUSED line planted"); }
             Say($"the patrol's swarm stands: groundRules {pat.settings.groundRules}, snow share {pat.settings.snowSlowShare}, slope share {pat.settings.slopeSlowShare}; slope every frame {pat.settings.slopeEveryFrame}, stretch {pat.settings.slopeStretch}, trail re-read {pat.settings.trailReread}, water closed {pat.settings.waterCloses} (the sheet's values: all new switches must be off)");
             Check(!pat.settings.slopeEveryFrame && !pat.settings.slopeStretch && !pat.settings.trailReread && !pat.settings.waterCloses, "every new switch is OFF in his game (the behaviour from before)");
@@ -85,6 +88,7 @@ namespace GE.Survival.Swarm.EditorTools
             var rig = MakeRig(pat, a0 + dir * (L * 0.5f) + side * 1.75f); // its map is read now: the trail is packed AFTER, so the way does not prefer it (trail re-read off)
             while (!rig.FlowReady || rig.WalkMs <= 0f) yield return null;
             float v0 = rig.WalkMs; rig.settings.speedMs = new Vector2(v0, v0);
+            var rt = MakeRig(pat, a0 + dir * (L * 0.5f) + side * 1.75f); One(rt, ""); while (!rt.FlowReady || rt.WalkMs <= 0f) yield return null; rt.settings.speedMs = new Vector2(v0, v0); // for the trail switch alone (G): its map too is read before the trail
             Say($"FORCED: the gate's rig: the patrol's settings, snow share {Share} (so the share shows), one speed {v0:0.00} m/s for both lanes, no fan-out, groundRules {rig.settings.groundRules}");
             int passes = 8; float now = 1e6f; for (int n = 0; n < passes; n++) { now += 500f; for (float s = -2f; s <= L + 2f; s += 0.4f) { var q = b0 + dir * s; mb.Pack.Pass(mb.Settings.pack, 7777, q.x, q.z, 1.4f, now, 1f); } }
             yield return null;
@@ -103,6 +107,8 @@ namespace GE.Survival.Swarm.EditorTools
                 Check(Mathf.Abs(ratioM - ratioP) <= 0.05f, $"slower by the share: the measured ratio is within 0.05 of the share's ({Mathf.Abs(ratioM - ratioP):0.000} off)");
             }
 
+            // ---- G. each switch alone (the red run leaves the switch off, so these go red) ----
+            yield return TrailAlone(rt, pat, a0, dir, side, L); Object.Destroy(rt.gameObject); RestoreI(pat); yield return HillsAlone(pat, mb, me, v0);
             if (!off) { yield return Charger(a0, dir, L); yield return RunIn(pat, v0, me); }
 
             // ---- B. a closed drift bank ----
@@ -142,16 +148,126 @@ namespace GE.Survival.Swarm.EditorTools
             float sum = 0f, dsum = 0f; int n = 0; for (float s = 2f; s <= L - 2f; s += 0.5f, n++) { var q = a + dir * s; float d = mb.Pack.LooseDepth(q.x, q.z); dsum += d; sum += Mathf.Lerp(1f, Mathf.Clamp(MoveRules.Ground(mb.Settings.ground, mb.Spec, d, GroundKind.FrozenSoil).Speed, 0.1f, 1f), share); }
             depth = dsum / n; return sum / n;
         }
+        static System.Func<Vector3, float> priced; static float price; // the snow points of the way walked, a point per square and metre (null = not asked)
         static IEnumerator Walk(SwarmRig rig, Vector3 a, Vector3 dir, float L, System.Action<float, float> got)
         {
-            rig.Clear(); rig.Target = a + dir * (L + 6f); yield return Wait(2f); /* the way to the new target is made first */ int k = rig.Spawn(a - dir * 1.5f, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg); float t0 = -1f, t = 0f, offM = 0f;
+            rig.Clear(); rig.Target = a + dir * (L + 6f); yield return Wait(2f); /* the way to the new target is made first */ int k = rig.Spawn(a - dir * 1.5f, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg); float t0 = -1f, t = 0f, offM = 0f; price = 0f; var lastP = rig.Pos[k];
             while (t < 60f && rig.IsAlive(k))
             {
+                if (priced != null && t0 >= 0f) price += priced(rig.Pos[k]) * Flat(rig.Pos[k] - lastP); lastP = rig.Pos[k];
                 var p = rig.Pos[k] - a; p.y = 0f; float along = Vector3.Dot(p, dir); offM = Mathf.Max(offM, (p - dir * along).magnitude);
                 if (t0 < 0f && along >= 2f) t0 = t; if (along >= 14f) { got(t0 >= 0f ? t - t0 : -1f, offM); rig.Clear(); yield break; }
                 t += Time.deltaTime; yield return null;
             }
             got(-1f, offM); rig.Clear();
+        }
+        // ---------------- G. each switch ALONE does what it says (29 Dec, Office Lead): one switch on the gate's rig, the other three off ----------------
+        // the planted fault: the red run leaves the switch off (the ground rules stay on for these rigs, so nothing else is missing); in the green run each
+        // "it works" question is also asked of the walk with the switch off, and must then say no
+        static void One(SwarmRig r, string which) { if (off) { which = ""; r.settings.groundRules = r.settings.snowSlows = true; } var s = r.settings; s.slopeEveryFrame = which == "slope_every_frame"; s.slopeStretch = which == "slope_stretch"; s.trailReread = which == "trail_reread"; s.waterCloses = which == "water_closes"; }
+        // trail_reread: this rig (rt) read its map BEFORE the trail was packed
+        static IEnumerator TrailAlone(SwarmRig rt, SwarmRig pat, Vector3 a, Vector3 dir, Vector3 side, float L)
+        {
+            var me = pat.Host.Player.transform.position; var mid = a + dir * (L * 0.5f) + side * 3.5f; float half = Mathf.Max(Mathf.Abs(mid.x - me.x), Mathf.Abs(mid.z - me.z)), keep = rt.settings.trailRereadM; rt.settings.trailRereadM = half;
+            var before = (byte[])((byte[])Get(rt, "snowC")).Clone(); var fo = (Vector2)Get(rt, "fo"); float fc = (float)Get(rt, "fc"); var open = (byte[])Get(rt, "open"); int r = Mathf.CeilToInt(half / fc), cx = Mathf.FloorToInt((me.x - fo.x) / fc), cz = Mathf.FloorToInt((me.z - fo.y) / fc);
+            bool Map(out string say)
+            {
+                var now = (byte[])Get(rt, "snowC"); int inCh = 0, outCh = 0, stale = 0, outStale = 0;
+                for (int z = 0; z < rt.Nz; z++) for (int x = 0; x < rt.Nx; x++)
+                    {
+                        int c = z * rt.Nx + x; if (open[c] == 0) continue; bool near = Mathf.Abs(x - cx) <= r && Mathf.Abs(z - cz) <= r; if (now[c] != before[c]) { if (near) inCh++; else outCh++; }
+                        byte fresh = (byte)Mathf.Clamp(Mathf.RoundToInt(rt.settings.snowCostShare * (1f / Mathf.Max(0.1f, rt.GroundCall.SnowRule(fo.x + (x + 0.5f) * fc, fo.y + (z + 0.5f) * fc)) - 1f) * 2f), 0, 20); if (now[c] != fresh) { if (near) stale++; else outStale++; }
+                    }
+                say = $"{inCh} cells inside its reach took the packed snow's cost, {stale} there still old; outside it {outCh} changed, {outStale} still old"; return inCh > 0 && stale == 0 && outCh == 0 && outStale > 0;
+            }
+            One(rt, ""); rt.settings.trailRereadM = half; yield return Wait(4f); bool m0 = Map(out string s0); float t0 = -1f, o0 = 0f, t1 = -1f, o1 = 0f, t2 = -1f, o2 = 0f; var w = a + side * 1.5f; float c0 = 0f, c1 = 0f;
+            // the snow points its map asks for the way it walked, with the snow as it lies now (the same price list for every walk)
+            priced = p => { float x = fo.x + (Mathf.Floor((p.x - fo.x) / fc) + 0.5f) * fc, z = fo.y + (Mathf.Floor((p.z - fo.y) / fc) + 0.5f) * fc; return Mathf.Clamp(Mathf.RoundToInt((1f / Mathf.Max(0.1f, rt.GroundCall.SnowRule(x, z)) - 1f) * 2f), 0, 20); };
+            { string cut = ""; var m = w + dir * (L * 0.5f); for (float q = -1f; q <= 4f; q += 0.5f) { var at = m + side * q; cut += $" {q:0.0} m: {rt.GroundCall.LooseDepth(at.x, at.z) * 100f:0} cm, {priced(at):0} point;"; } Say($"across the trail, from the walked line sideways: loose snow, and the points its map asks for that square:{cut}"); }
+            yield return Walk(rt, w, dir, L, (x, y) => { t0 = x; o0 = y; }); c0 = price;
+            One(rt, "trail_reread"); Say($"FORCED: enemy.trail_reread alone; its reach set to {half:0} m in place of {keep:0} (the lane is that far from him), so its edge cuts the packed trail in two; then 30 m more for the walk"); yield return Wait(4f); bool m1 = Map(out string s1);
+            Check(m1, $"enemy.trail_reread alone, the map: {s1}"); rt.settings.trailRereadM = half + 30f; yield return Wait(4f); while (!rt.FlowReady) yield return null; yield return Walk(rt, w, dir, L, (x, y) => { t1 = x; o1 = y; }); c1 = price; float keepC = rt.settings.snowCostShare; rt.settings.snowCostShare = 5f; yield return Wait(4f); yield return Walk(rt, w, dir, L, (x, y) => { t2 = x; o2 = y; }); rt.settings.snowCostShare = keepC; priced = null;
+            bool Way(float t, float c) => t > 0f && c < c0 * 0.7f; // the switch's own job: a way that costs its map less, now the trail is on the map
+            Check(Way(t1, c1), $"enemy.trail_reread alone, the way: sent through the snow 2 m beside the packed trail, its way now costs its map {c1:0.0} snow points where it cost {c0:0.0} ({o1:0.0} m off the straight line)");
+            Say($"read-out, is it quicker (12 m): switch off {t0:0.00} s; on {t1:0.00} s; on, with enemy.snow_cost_share at 5 in place of {keepC:0.#} {t2:0.00} s ({o2:0.0} m off the line)");
+            Check(!m0 && t0 > 0f && !Way(t0, c0), $"  planted fault: the switch left off is seen: {s0}; its way {o0:0.0} m off the line, 12 m in {t0:0.00} s");
+        }
+        // water_closes on a seed with open water on the patrol's map (-egWater, its own run)
+        static IEnumerator WaterSeed(SwarmRig pat, MoveBody mb)
+        {
+            Water(pat); var g = pat.Host.Ground; var S = pat.settings; var fo = (Vector2)Get(pat, "fo"); float fc = (float)Get(pat, "fc"); var open = (byte[])Get(pat, "open"); var hgt = (float[])Get(pat, "hgt"); int nx = pat.Nx, nz = pat.Nz; float belly = pat.BellyM;
+            var wd = new float[nx * nz]; for (int c = 0; c < wd.Length; c++) wd[c] = g.WaterDepth(fo.x + (c % nx + 0.5f) * fc, fo.y + (c / nx + 0.5f) * fc); Vector3 Mid(int c) { var q = new Vector3(fo.x + (c % nx + 0.5f) * fc, 0f, fo.y + (c / nx + 0.5f) * fc); q.y = g.SurfaceHeight(q.x, q.z); return q; }
+            // straight lines of cells: dry, open ground at both ends, water deeper than its belly between, no step too steep on the way (today a machine walks it)
+            var found = new List<(int a, int b, int wet)>();
+            foreach (var d in new[] { new Vector2Int(1, 0), new Vector2Int(0, 1), new Vector2Int(1, 1), new Vector2Int(1, -1) }) for (int z = 2; z < nz - 2; z++) for (int x = 2; x < nx - 2; x++)
+                    {
+                        int a = z * nx + x; if (open[a] == 0 || wd[a] > 0.01f) continue; int px = x, pz = z, wet = 0, dry = 0, last = a; bool deep = false;
+                        for (int n = 1; n <= 30; n++)
+                        {
+                            px += d.x; pz += d.y; if (px < 2 || pz < 2 || px >= nx - 2 || pz >= nz - 2) break; int c = pz * nx + px; float run = fc * (d.x != 0 && d.y != 0 ? 1.41f : 1f), rise = hgt[c] - hgt[last]; if (open[c] == 0 || rise > S.maxStepM * fc || rise < -S.dropM || (n == 1 && wd[c] > 0.01f) || (n == 3 && !deep && wd[c] <= 0.01f)) break;
+                            last = c; if (wd[c] > belly) { deep = true; wet++; dry = 0; } else if (wd[c] <= 0.01f) dry++; if (deep && dry >= 2) { if (wet >= 2) found.Add((a, c, wet)); break; }
+                        }
+                    }
+            found.Sort((p, q) => q.wet.CompareTo(p.wet)); Say($"straight lines over water deeper than a belly that a machine can walk today: {found.Count}"); if (found.Count == 0) { Check(false, "a place where a machine walks through deep water today"); yield break; }
+            // the first one (spread over the list) with a way round once the water is closed
+            var rig = MakeRig(pat, pat.Site); One(rig, "water_closes"); while (!rig.FlowReady || rig.WalkMs <= 0f) yield return null; float v0 = rig.WalkMs; int hit = -1, tries = Mathf.Min(24, found.Count);
+            for (int n = 0; n < tries && hit < 0; n++) { int i = n * found.Count / tries; rig.Target = Mid(found[i].b); yield return Wait(1.5f); while (!rig.FlowReady) yield return null; if (rig.Reachable(Mid(found[i].a))) hit = i; }
+            Object.Destroy(rig.gameObject); RestoreI(pat); yield return null; if (hit < 0) { Check(false, $"a way round the water once it is closed (none at {tries} places)"); yield break; }
+            var from = Mid(found[hit].a); var to = Mid(found[hit].b); var way = to - from; way.y = 0f; float len = way.magnitude; way /= len; Say($"the place: from {P(from)} to {P(to)}, {len:0} m apart, {found[hit].wet} cells of deep water between; the gate's own rig, one speed {v0:0.00} m/s; every other new switch off");
+            var res = new (bool In, float T, float Off, float Deep, int Frames)[2];
+            for (int n = 0; n < 2; n++)
+            {
+                rig = MakeRig(pat, pat.Site); One(rig, n == 0 ? "" : "water_closes"); rig.Target = to; while (!rig.FlowReady || rig.WalkMs <= 0f) yield return null; rig.settings.speedMs = new Vector2(v0, v0); yield return Wait(1.5f); int k = rig.Spawn(from, 0f); var w = res[n];
+                while (w.T < 120f && rig.IsAlive(k)) { var p = rig.Pos[k]; float dp = g.WaterDepth(p.x, p.z); w.Deep = Mathf.Max(w.Deep, dp); if (wd[Mathf.FloorToInt((p.z - fo.y) / fc) * nx + Mathf.FloorToInt((p.x - fo.x) / fc)] > belly) w.Frames++; var q = p - from; q.y = 0f; w.Off = Mathf.Max(w.Off, (q - way * Vector3.Dot(q, way)).magnitude); if (Flat(p - to) < 1.5f) { w.In = true; break; } w.T += Time.deltaTime; yield return null; }
+                res[n] = w; Object.Destroy(rig.gameObject); RestoreI(pat); yield return null; Say($"  enemy.water_closes {(n == 0 ? "OFF" : "ON")}: {(w.In ? "got there" : "did NOT get there")} in {w.T:0.0} s, {w.Off:0.0} m off the straight line at most, the deepest water it stood in {w.Deep:0.00} m, {w.Frames} frames in a map square whose middle is deeper than its belly ({belly:0.00} m)");
+            }
+            Check(res[0].In && res[0].Frames > 0, "switch OFF: it goes through the deep water, as today"); Check(res[1].In && res[1].Frames == 0, "switch ON, alone: it goes round and arrives, never in a square whose middle is deeper than its belly");
+            Check(!(res[0].In && res[0].Frames == 0), "  planted fault: the switch left off fails that same question");
+            // the charger as it is today: read-out only
+            var b = SwarmBreaker.Make(from, way); b.LeaveTo = to + way * 8f; float tt = 0f, wetM = 0f, sB = 0f; while (tt < 90f && b && sB < len) { var p = b.transform.position; wetM = Mathf.Max(wetM, g.WaterDepth(p.x, p.z)); var q = p - from; q.y = 0f; sB = Vector3.Dot(q, way); tt += Time.deltaTime; yield return null; }
+            Say($"read-out, the charger today on the same line: {(sB >= len ? "got across" : $"did not get across ({sB:0.0} of {len:0} m)")} in {tt:0.0} s, the deepest water it stood in {wetM:0.00} m"); if (b) Object.Destroy(b.gameObject);
+        }
+        // the two slope switches: one machine up a hill, watched frame by frame against the gate's own copy of the slope rule
+        struct Climb { public float T, Went, Rule; public int With, Plain, Cross; }
+        static IEnumerator HillsAlone(SwarmRig pat, MoveBody mb, Vector3 me, float v0)
+        {
+            var g = pat.Host.Ground; Vector3 a = default, dir = default; float best = 1f, bestDeg = 0f; const float L = 12f;
+            for (float rr = 10f; rr <= 160f; rr += 5f) for (int i = 0; i < 24; i++) for (int j = 0; j < 8; j++)
+                    {
+                        var c = me + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * rr; var d = Quaternion.Euler(0f, j * 45f, 0f) * Vector3.forward; float k = 0f, h0 = 0f, h1 = 0f; bool ok = true;
+                        for (float s = -2f; s <= L + 6f && ok; s += 1f)
+                        {
+                            var q = c + d * s; if (!g.Contains(q.x, q.z) || (pat.Blocked != null && pat.Blocked(q.x, q.z)) || g.WaterDepth(q.x, q.z) > 0.01f) { ok = false; break; }
+                            if (s < 0f || s >= L) continue; float r = g.SurfaceHeight(q.x + d.x, q.z + d.z) - g.SurfaceHeight(q.x, q.z); if (r < 0.1f || r > 0.45f) ok = false; if (s == 0f) h0 = g.SurfaceHeight(q.x, q.z); h1 = g.SurfaceHeight(q.x + d.x, q.z + d.z); k += OldSlope(pat.settings, mb, r, 1f, false) / L;
+                        }
+                        if (ok && k < best) { best = k; a = c; dir = d; bestDeg = Mathf.Atan2(h1 - h0, L) * Mathf.Rad2Deg; }
+                    }
+            if (best > 0.92f) { Check(false, $"a steady open hill 10 to 160 m from him that slows him by 8 % or more (the best leaves {best:0.00})"); yield break; }
+            Say($"the hill: {P(a)}, {L:0} m up at {bestDeg:0} deg on average; his slope rule leaves {best:0.00} of the speed; no snow slowing (share 0), one speed {v0:0.00} m/s, his slope stretch {mb.Stretch:0.00}");
+            var res = new Climb[3]; var names = new[] { "all switches OFF", "enemy.slope_every_frame alone", "enemy.slope_stretch alone" };
+            for (int n = 0; n < 3; n++)
+            {
+                var rig = MakeRig(pat, a + dir * (L * 0.5f)); rig.settings.snowSlowShare = 0f; One(rig, n == 0 ? "" : n == 1 ? "slope_every_frame" : "slope_stretch"); rig.Target = a + dir * (L + 5f); while (!rig.FlowReady || rig.WalkMs <= 0f) yield return null; rig.settings.speedMs = new Vector2(v0, v0); yield return Wait(1f);
+                var hgt = (float[])Get(rig, "hgt"); var fo = (Vector2)Get(rig, "fo"); float fc = (float)Get(rig, "fc"); int Cell(Vector3 p) => Mathf.FloorToInt((p.z - fo.y) / fc) * rig.Nx + Mathf.FloorToInt((p.x - fo.x) / fc);
+                int k = rig.Spawn(a - dir * 1.5f, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg); var c = new Climb { T = -1f }; float t = 0f, t0 = -1f; var was = rig.Pos[k]; float vWas = 0f; int frame = Time.frameCount; yield return null;
+                while (t < 60f && rig.IsAlive(k))
+                {
+                    if (Time.frameCount == frame) { yield return null; continue; } bool next = Time.frameCount == frame + 1; frame = Time.frameCount; float dt = Mathf.Min(Time.deltaTime, 0.05f); t += dt; var p = rig.Pos[k]; float v = Flat(rig.Vel[k]), along = Vector3.Dot(p - a, dir);
+                    if (t0 < 0f && along >= 1f) t0 = t;
+                    if (t0 >= 0f && next && v > 0.05f)
+                    {
+                        var f = rig.Vel[k]; f.y = 0f; f.Normalize(); float rs = g.SurfaceHeight(was.x + f.x * fc, was.z + f.z * fc) - g.SurfaceHeight(was.x, was.z); c.Went += Flat(p - was); c.Rule += v0 * (rs > 0f ? OldSlope(pat.settings, mb, rs, fc, false) : 1f) * dt;
+                        int i0 = Cell(was), i1 = Cell(p); float rise = hgt[i1] - hgt[i0];
+                        if (i0 != i1 && rise > 0f) { float plain = OldSlope(pat.settings, mb, rise, fc, false), with = OldSlope(pat.settings, mb, rise, fc, true), top = Mathf.Min(v0, vWas + 18f * dt); if (with - plain > 0.02f) { c.Cross++; if (Mathf.Abs(v / top - with) < 0.008f) c.With++; if (Mathf.Abs(v / top - plain) < 0.008f) c.Plain++; } }
+                    }
+                    was = p; vWas = v; if (along >= L - 1f) { c.T = t - t0; break; } yield return null;
+                }
+                res[n] = c; Object.Destroy(rig.gameObject); RestoreI(pat); yield return null;
+                Say($"  {names[n]}: the middle 10 m in {c.T:0.00} s; it went {c.Went:0.00} m where the rule on every frame gives {c.Rule:0.00} m; at {c.Cross} cell edges where the stretch matters its speed fitted the plain slope {c.Plain} times, the stretched slope {c.With} times");
+            }
+            bool Every(Climb c) => c.T > 0f && Mathf.Abs(c.Went / c.Rule - 1f) <= 0.03f; bool Stretched(Climb c) => c.Cross >= 4 && c.With >= 0.8f * c.Cross; float Of(Climb c) => c.Went / Mathf.Max(0.01f, c.Rule);
+            Check(Every(res[1]), $"enemy.slope_every_frame alone: up the hill it keeps to his slope rule all the way ({Of(res[1]):0.000} of it)"); Check(res[0].T > 0f && !Every(res[0]), $"  planted fault: the switch left off is seen ({Of(res[0]):0.000} of the rule: faster than it)");
+            Check(Stretched(res[2]), $"enemy.slope_stretch alone: at the cell edges the hill counts as less steep, by his stretch ({res[2].With} of {res[2].Cross})"); Check(res[0].T > 0f && !Stretched(res[0]), $"  planted fault: the switch left off is seen ({res[0].With} of {res[0].Cross}; the plain slope fits {res[0].Plain})");
         }
         // ---------------- D. the formulas from before (commit 4d1455807), against the shared call ----------------
         const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
