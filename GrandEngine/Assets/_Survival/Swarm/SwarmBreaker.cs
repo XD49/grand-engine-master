@@ -298,15 +298,13 @@ namespace GE.Survival.Swarm
             Go(State.Stunned);
         }
         // ENEMY-GROUND-1 office G5: the player's own snow and uphill rules at its feet, by its shares (both 0 = 1, as before)
-        GE.Survival.Move.MoveBody gMb; public float LastFeet { get; private set; } = 1f;
+        readonly SwarmGround ground = new SwarmGround(); public float LastFeet { get; private set; } = 1f;
+        public GroundFeet FeetData => new GroundFeet { SnowShare = settings.snowShare, SlopeShare = settings.slopeShare, Stretch = true }; // what it is to the ground (the shared ground call reads it)
         float Feet(Vector3 fwd)
         {
-            var S = settings; if ((S.snowShare <= 0f && S.slopeShare <= 0f) || host == null || host.Ground == null) return LastFeet = 1f;
-            if (!gMb && host.Player) gMb = host.Player.GetComponent<GE.Survival.Move.MoveBody>(); var mb = gMb; if (!mb || !mb.Settings || mb.Spec == null) return LastFeet = 1f;
-            var p = transform.position; float k = 1f;
-            if (S.snowShare > 0f) { float d = mb.Pack != null ? mb.Pack.LooseDepth(p.x, p.z) : host.Ground.LooseDepth(p.x, p.z); k *= Mathf.Lerp(1f, Mathf.Clamp(GE.Survival.Move.MoveRules.Ground(mb.Settings.ground, mb.Spec, d, GroundKind.FrozenSoil).Speed, 0.1f, 1f), Mathf.Clamp01(S.snowShare)); }
-            if (S.slopeShare > 0f) { float rise = host.Ground.SurfaceHeight(p.x + fwd.x, p.z + fwd.z) - host.Ground.SurfaceHeight(p.x, p.z); if (rise > 0f) { GE.Survival.Move.MoveRules.Slope(mb.Settings.slope, mb.Spec, Mathf.Atan2(rise, 1f) * Mathf.Rad2Deg / Mathf.Max(0.1f, mb.Stretch), out float sp, out _, out bool refused, out _); if (refused) sp = 0.25f; k *= Mathf.Lerp(1f, Mathf.Clamp(sp, 0.25f, 1f), Mathf.Clamp01(S.slopeShare)); } }
-            return LastFeet = k;
+            var f = FeetData; if ((f.SnowShare <= 0f && f.SlopeShare <= 0f) || host == null || host.Ground == null) return LastFeet = 1f;
+            ground.Host = host; if (!ground.HasRules) return LastFeet = 1f;
+            var p = transform.position; return LastFeet = ground.Speed(p.x, p.z, fwd.x, fwd.z, 1f, f);
         }
         float Wade { get { var p = transform.position; return host.Ground != null && host.Ground.WaterDepth(p.x, p.z) > 0.2f ? settings.wadeX : 1f; } } // ENV-1: open water only slows it
         void Move(Vector3 p) { if (host.Ground != null) p.y = host.Ground.SurfaceHeight(p.x, p.z); transform.position = p; }

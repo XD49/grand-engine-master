@@ -1,0 +1,18 @@
+=== ENEMY-GROUND-1 gate, batch True, RED RUN: groundRules OFF (gate rig and patrol)
+FORCED (red run): one new switch ON and one SHEET REFUSED line planted
+the patrol's swarm stands: groundRules True, snow share 1, slope share 1; slope every frame True, stretch False, trail re-read False, water closed False (the sheet's values: all new switches must be off)
+FAILED every new switch is OFF in his game (the behaviour from before)
+(no flat strip with 22 cm of loose snow; this one has at least 15 cm)
+FORCED (red run): the patrol's groundRules OFF, so drift banks read open
+lanes: deep (-4.1, -167.4) to (-4.1, -151.4), trail 3.5 m beside it; loose snow at the deep lane's middle 20 cm
+FORCED: the gate's rig: the patrol's settings, snow share 0.5 (so the share shows), one speed 2.18 m/s for both lanes, no fan-out, groundRules False
+FORCED: his trail packed by his own pack rule, by code (8 passes, 1.4 m wide). Loose snow along the lanes: deep 20 cm, trail 0 cm
+timed over the middle 12 m: deep 5.52 s (2.17 m/s, 0.0 m off its line at most), trail 5.52 s (2.17 m/s, 0.0 m off at most)
+deep / trail speed: measured 1.000; his rule at share 0.5: 0.877; his rule at share 1 (as if the share were ignored): 0.754
+FAILED the machine is slower in deep snow than on his packed trail
+FAILED slower by the share: the measured ratio is within 0.05 of the share's (0.123 off)
+bank 'COL_BERM_E_07' at (-23.7, -141.8), 8.5 x 15.2 m; sent from (-30.9, -141.8) to (-16.4, -141.8) (a straight line crosses it)
+after 6.1 s: it reached the far side; at most 0.0 m off the straight line; frames inside the bank's closed ground: 201 (e.g. at (-22.7, -141.8))
+FAILED the machine never stood inside the drift bank
+FAILED no SHEET REFUSED line in the run (1)
+RESULT ENEMY-GROUND-1 gate (RED RUN: groundRules OFF): 5 FAILED

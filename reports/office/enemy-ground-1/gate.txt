@@ -1,0 +1,31 @@
+=== ENEMY-GROUND-1 gate, batch True
+the patrol's swarm stands: groundRules True, snow share 1, slope share 1; slope every frame False, stretch False, trail re-read False, water closed False (the sheet's values: all new switches must be off)
+ok     every new switch is OFF in his game (the behaviour from before)
+ok     no scene hands over solids yet (0): only the older hook closes ground, as before
+ok     OFF = today, the map: 16384 cells, the shared call against the formulas from before: 0 differ in closed or open, 0 in height, 0 in snow cost
+ok       planted fault: one more closed cell is seen (1)
+ok       planted fault: 10 cm more snow in the old formula is seen (6697 cells)
+ok     OFF = today, the speeds: snow 0 of 2231 differ, uphill 0 of 200 rises differ, the charger's rule (shares 1) 63 of 2231 differ, by 0.0000001 at most (under a millionth is rounding): rise 0.237 m, was 0.5066458, now 0.5066459 (his slope stretch now 1.19)
+ok       planted fault: shares 0.9 in place of 1 are seen (uphill 200, charger 2219)
+ok     the charger's two shares are 0: the ground does not slow it, as before (0, 0)
+ok     the crash site's solids handed over (70 rock shapes, the wreck, the bench spot) close the same cells as its own rule: 0 of 16384 differ, 729 closed
+ok       planted fault: the wreck left out is seen (728 cells)
+ok     all handed solids taken back
+read-out, open water on the patrol's map: 0 of 16384 cells, 0 deeper than a machine's belly (63 cm; those close with enemy.water_closes on); the deepest 0.00 m
+(no flat strip with 22 cm of loose snow; this one has at least 15 cm)
+lanes: deep (-4.1, -167.4) to (-4.1, -151.4), trail 3.5 m beside it; loose snow at the deep lane's middle 20 cm
+FORCED: the gate's rig: the patrol's settings, snow share 0.5 (so the share shows), one speed 2.18 m/s for both lanes, no fan-out, groundRules True
+FORCED: his trail packed by his own pack rule, by code (8 passes, 1.4 m wide). Loose snow along the lanes: deep 20 cm, trail 0 cm
+timed over the middle 12 m: deep 6.30 s (1.90 m/s, 0.0 m off its line at most), trail 5.53 s (2.17 m/s, 0.0 m off at most)
+deep / trail speed: measured 0.877; his rule at share 0.5: 0.877; his rule at share 1 (as if the share were ignored): 0.754
+ok     the machine is slower in deep snow than on his packed trail
+ok     slower by the share: the measured ratio is within 0.05 of the share's (0.000 off)
+read-out, the charger walking 12 m of the deep lane: 5.5 s with its shares at 0 (today), 7.6 s at 1 (-1 = it did not get there)
+  one did not arrive in 75 s: sent from (-23.4, -109.2), stands at (-23.4, -122.1), 32.1 m from him; Run main ready True cost 78 wall 0 open 1, moving 1.64 m/s
+  one did not arrive in 75 s: sent from (-23.4, -109.2), stands at (-23.4, -122.1), 32.1 m from him; Run main ready True cost 75 wall 0 open 1, moving 1.37 m/s
+read-out, the run-in to him from 45 m (one speed; no bites: the gate's machines only run): new switches OFF: 5 of 6 came within 3 m, 38.3 s on average (-1.0, 30.7, 30.2, 64.4, 30.9, 35.2); all four ON: 5 of 6 came within 3 m, 40.3 s on average (-1.0, 31.4, 33.0, 71.8, 30.1, 35.3)
+bank 'COL_BERM_E_07' at (-23.7, -141.8), 8.5 x 15.2 m; sent from (-30.9, -141.8) to (-16.4, -141.8) (a straight line crosses it)
+after 10.5 s: it reached the far side; at most 6.0 m off the straight line; frames inside the bank's closed ground: 0
+ok     the machine never stood inside the drift bank
+ok     no SHEET REFUSED line in the run (0)
+RESULT ENEMY-GROUND-1 gate: PASSED
