@@ -18,6 +18,7 @@ namespace GE.Survival.Swarm
     [System.Serializable]
     public sealed class BreakerSettings
     {
+        [Tooltip("LOOT-1: what it leaves with the switch loot.parts on: the lists of this source (Tables/drop_lists.csv)")] public string dropSource = "charger";
         [Tooltip("Walk speed, m/s; it winds up when the player is within this, m")] public float walkMs = 2.2f, chargeFromM = 20f;
         [Tooltip("Wind-up time, s (killable only now: the vent is open)")] public float windS = 2.4f;
         [Tooltip("Charge speed, m/s; turn rate in the charge, deg/s (it turns badly); the charge ends after this far, m")] public float chargeMs = 12f, turnDeg = 14f, chargeM = 34f;
@@ -424,6 +425,7 @@ namespace GE.Survival.Swarm
             if (SwarmRig.I) SwarmRig.I.Debris(transform.position + Vector3.up, 16, Vector3.up * 3f, 4f);
             shellMat.SetColor("_BaseColor", new Color(0.09f, 0.09f, 0.09f)); body.localPosition = new Vector3(0f, 0.1f, 0f); body.localRotation = Quaternion.Euler(4f, 0f, 8f);
             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+            if (GroundDrops.On) GroundDrops.From(settings.dropSource, transform.position, host); // LOOT-1: it left nothing before
             Died?.Invoke(this); Debug.Log("BREAKER died");
             Destroy(gameObject, 12f);
         }

@@ -22,6 +22,8 @@ namespace GE.Survival.Items
     //   The four colours are home's stand-ins until the director has seen them on snow.
     // cells (LOOT-1): the kinds of battery, one row a kind, by thing id: how much charge a full one holds (100 is a stand-in; the unit is
     //   set by what drains it). One cell shape fits every device; a better cell is a new row with more charge. Nothing reads it yet.
+    // drop_lists, drops (LOOT-1 step 2): what a source leaves (DropTable reads them). A list belongs to a source and has one chance; when it
+    //   comes up, one of its items is picked by weight, least to most of it. To move an item, change its list; to change how often, the chance.
     static class ItemsTables
     {
         static void Tables()
@@ -30,7 +32,8 @@ namespace GE.Survival.Items
                 .Number("kg", 0f, 500f).Whole("stack", 1, 999)
                 .OptionalText("material", 40).Optional("volume_l", 0f, 100000f)
                 .Text("today", 10)
-                .OptionalWord("carried", "pack", "hands", "hauled", "fixed"));
+                .OptionalWord("carried", "pack", "hands", "hauled", "fixed")
+                .Optional("real_kg", 0f, 500f)); // ONE-WEIGHT-1 (home 12-29): the real weight beside the play weight, for a thing with no measured piece; read only with haul.one_weight on
             GE.Survival.Core.TableReader.Define(new GE.Survival.Core.TableSpec("materials")
                 .Optional("density", 0f, 30000f)
                 .Optional("bullet", 0f, 100f).Optional("blast", 0f, 100f).Optional("cut", 0f, 100f).Optional("crush", 0f, 100f).Optional("heat", 0f, 100f)
@@ -41,6 +44,9 @@ namespace GE.Survival.Items
             GE.Survival.Core.TableReader.Define(new GE.Survival.Core.TableSpec("rarities")
                 .Text("name", 30).Number("r", 0f, 1f).Number("g", 0f, 1f).Number("b", 0f, 1f));
             GE.Survival.Core.TableReader.Define(new GE.Survival.Core.TableSpec("cells").Number("charge", 0.01f, 1000000f));
+            GE.Survival.Core.TableReader.Define(new GE.Survival.Core.TableSpec("drop_lists").Text("source", 40).Number("chance", 0f, 1f));
+            GE.Survival.Core.TableReader.Define(new GE.Survival.Core.TableSpec("drops")
+                .Text("list", 40).Text("item", 40).Number("weight", 0f, 1000f).Whole("least", 1, 999).Whole("most", 1, 999));
         }
     }
 

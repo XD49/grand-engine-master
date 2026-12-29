@@ -360,6 +360,7 @@ namespace GE.Survival.Fire
                     }
                     else if (g.S == SegState.Ember) { g.Rate = 1f + s.emberFan * windF; g.Kw = s.kjPerKg * Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * Mathf.Clamp01(g.Heat) * g.Rate; } // only the outer glowing share: a log that went out early smoulders
                     else { g.Rate = 0f; g.Kw = 0f; }
+                    if (FuelHeat.Of != null) g.Kw *= FuelHeat.Of(p.Kind); // CHARCOAL-1: heat per kilo by kind (null: as before); the burn-off reads Rate, so the heat counts once
                     p.S[i] = g; if (g.Kw > 0f) live.Add((p, i));
                 }
             }
@@ -393,8 +394,8 @@ namespace GE.Survival.Fire
                 p.QAt = mid;
                 List<int> src = allIdx;
                 if (!OldPass) { src = cand; cand.Clear(); var lo = Vector3.Min(p.A, p.B) - Vector3.one * reachQ; var hi = Vector3.Max(p.A, p.B) + Vector3.one * reachQ; GridQuery(lo, hi, cand); cand.Sort(); }
-                if (wMs < 0f) { if (HotInReach(p, src)) pw[pk] = WindAt(p, windMs); wMs = pw[pk] >= 0f ? pw[pk] : windMs; windF = Mathf.Clamp01(wMs / 8f); }
-                HeatPiece(p, wMs, windF, windToward, src); if (Traces.Count > 0 && Traces.Contains(p)) traceWhy[p] = $"heat pass (far {far}, moved {moved})";
+                if (wMs < 0f) { if (HotInReach(p, src)) pw[pk] = WindAt(p, windMs); wMs = pw[pk] >= 0f ? pw[pk] : OpenAt(p, windMs); windF = Mathf.Clamp01(wMs / 8f); }
+                HeatPiece(p, wMs, windF, TowardAt(p, windToward), src); if (Traces.Count > 0 && Traces.Contains(p)) traceWhy[p] = $"heat pass (far {far}, moved {moved})";
             }
             PartMs[1] = sw.Elapsed.TotalMilliseconds - t0; t0 += PartMs[1];
             if (Snow != null) SnowCover(dt);
@@ -407,9 +408,9 @@ namespace GE.Survival.Fire
                 p.SeenStep = stepN;
                 if (p.Asleep) { pk++; if ((stepN + p.Id) % SnowTurn == 0) GiveSnow(p, true); continue; }
                 bool noCatch = HeldNeverCatch && (p.Held || p.Carried);
-                float wMs = pw[++pk]; if (wMs < 0f) wMs = windMs; // not asked: every part of it is cold with no heat reaching it, nothing below uses it
+                float wMs = pw[++pk]; if (wMs < 0f) wMs = OpenAt(p, windMs); // not asked: every part of it is cold with no heat reaching it, nothing below uses it
                 float coolW = s.coolKw * (1f + s.windCool * Mathf.Min(wMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * wMs;
-                float eat = 1f + Mathf.Max(0f, s.windEatPerMs) * Mathf.Min(wMs, 12f); if (LastsHook != null && p.AnyHot) eat /= Mathf.Max(1f, LastsHook(p)); // FIRE-ROCKS-1: burn-away only, as WIND-1's eat. WIND-1 (director 12-18): unsheltered wind eats the wood faster (burn-away only);
+                float eat = WindEat(wMs); if (LastsHook != null && p.AnyHot) eat /= Mathf.Max(1f, LastsHook(p)); // FIRE-ROCKS-1: burn-away only, as WIND-1's eat. WIND-1 (director 12-18): unsheltered wind eats the wood faster (burn-away only);
                 // with it on, wind no longer blows the flame off wood inside an established fire (a group of 1 kW or more, last step's); a fire under 1 kW is still blown out as before
                 float life = LifeS(p.FireCm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.FireCm) * keepW;
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;
@@ -494,7 +495,16 @@ namespace GE.Survival.Fire
         }
         // PERF-1: the heat reaching each segment of one piece from the live segments listed (indices into live, in live's order)
         [NonSerialized] public int WindAsked;                // LAG-1: pieces whose wind was worked out in the last step
-        float WindAt(WoodPiece p, float windMs) { if (Snow == null || p.Held) return windMs; WindAsked++; var m = p.Mid; return windMs * (1f - Mathf.Clamp01(Snow.ShelterAt(new Vector2(m.x, m.z)))); }
+        /// <summary>WIND-1's eat: the burn-away x this at a piece with wMs of wind after its shelter (the away fire asks the same, fire.away_wind)</summary>
+        public float WindEat(float wMs) => 1f + Mathf.Max(0f, Set.windEatPerMs) * Mathf.Min(wMs, 12f);
+        /// <summary>The wind at a piece after its shelter, given the open wind there, m/s (the away fire keeps it at the freeze)</summary>
+        public float ShelteredWind(WoodPiece p, float openMs) => WindAt(p, openMs);
+        /// <summary>WIND-1 (home 12-29): the wind at a place for the live step (the way it blows, flat, and m/s in the open); null: the one wind Step is given, as before</summary>
+        public Func<Vector3, (Vector2 toward, float ms)> WindHook;
+        float OpenAt(WoodPiece p, float windMs) => OpenAt(p.Mid, windMs);
+        float OpenAt(Vector3 at, float windMs) => WindHook != null ? Mathf.Max(0f, WindHook(at).ms) : windMs;
+        Vector2 TowardAt(WoodPiece p, Vector2 windToward) { if (WindHook == null) return windToward; var t = WindHook(p.Mid).toward; return t.sqrMagnitude > 1e-8f ? t.normalized : windToward; }
+        float WindAt(WoodPiece p, float windMs) { windMs = OpenAt(p, windMs); if (Snow == null || p.Held) return windMs; WindAsked++; var m = p.Mid; return windMs * (1f - Mathf.Clamp01(Snow.ShelterAt(new Vector2(m.x, m.z)))); }
         // the same first distance test HeatPiece makes: with nothing passing it, no heat, touch or catch comes out of that pass whatever the wind
         // SMALL-DROPS-LOOK-1: the radius the fat look adds to a piece, m (null: none). Like SizeLook, it comes off every gap the fire counts
         public static Func<WoodPiece, float> ExtraR;
@@ -836,7 +846,7 @@ namespace GE.Survival.Fire
             foreach (var g in Groups)
             {
                 g.At /= Mathf.Max(1e-6f, g.Kw);
-                g.WindMs = g.Held || Snow == null ? lastWindMs : lastWindMs * (1f - Mathf.Clamp01(Snow.ShelterAt(new Vector2(g.At.x, g.At.z))));
+                float gw = OpenAt(g.At, lastWindMs); g.WindMs = g.Held || Snow == null ? gw : gw * (1f - Mathf.Clamp01(Snow.ShelterAt(new Vector2(g.At.x, g.At.z))));
                 g.P = ThrowPower(g.Kw, g.WindMs);
             }
             for (int a = 0; a < hot.Count; a++) { var g = byRoot[Find(a)]; var hp = hot[a].p; var hs = hp.S[hot[a].i]; hs.P = g.P; hp.S[hot[a].i] = hs; }

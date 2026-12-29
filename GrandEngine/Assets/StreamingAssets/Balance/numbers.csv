@@ -57,6 +57,7 @@ fire.soot_ring_x,1.5,x the fire's own radius or its melted hole's if that is wid
 fire.soot_ash_m,0.4,m radius of the middle where the wood burnt through (stand-in),0.05,3
 fire.soot_stick,0.6,soot of one burning stick alone on the snow: a dropped torch (stand-in),0,4
 fire.soot_stick_m,0.35,m radius of that mark; more where its melted hole is wider (stand-in),0.05,3
+fire.rocks_shield_each,0.1,share,0,1
 fire.match_cm,2,cm (a match lights wood thinner than this; read only with fire.fat_sticks on; home's pick 29 Dec),0.5,5
 fire.wind_heat_ms,10,m/s (Lead stand-in; director tunes; was 6.2),0.5,50
 fire.warm_edge_m,2.4,m,0,20
@@ -216,6 +217,7 @@ haul.look_front_m,3,m,1,8
 haul.look_side_m,2.2,m,0,4
 haul.look_up_m,2.4,m,0.5,5
 haul.look_s,0.35,s,0.05,2
+haul.alone_kg_real,3,kg (only with haul.one_weight on; home 12-29),0.5,50
 drops.stick,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.kindling,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.stone,1,times,1,3
@@ -244,3 +246,14 @@ fire.shadow_min_kw,5,kW (stand-in; a burning stick is 1 to 3),0,100
 fire.shadow_area_m,30,m (stand-in),1,200
 fire.shadow_margin,0.25,share (stand-in),0,5
 fire.shadow_fade_s,0.8,seconds,0,10
+loot.light_strength,1.2,strength of the small light on a drop; works only with the switch loot.parts on (office stand-in),0,20
+loot.light_range_m,3.5,m; how far that light reaches over the snow (office stand-in),0,20
+loot.seen_m,30,m; how far its glint is seen through fog (office stand-in),0,200
+loot.most_lying,40,drops lying about at most; the oldest goes,1,200
+loot.take_m,1.3,m; a drop is taken by walking this near,0.2,5
+fire.charcoal_yield,0.25,share of the charred wood left (stand-in),0,1
+fire.charcoal_wait_s,60,seconds after the last glow (stand-in),2,3600
+fire.charcoal_heat_x,1.8,times the heat of the same weight of wood (stand-in),1,5
+fire.charcoal_lump_cm,6,cm as the fire counts it; drawn twice as thick (stand-in),2,20
+fire.charcoal_lump_m,0.2,m (stand-in),0.05,0.34
+fire.charcoal_near_m,1.5,m: a glow this near keeps the wood a fire's (stand-in),0.3,5

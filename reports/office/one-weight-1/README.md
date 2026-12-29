@@ -3,6 +3,28 @@
 Home, 29 Dec: every density in one place, and a weight counted from the drawn size times the density, behind a switch.
 Switch `haul.one_weight`, **default OFF** (OFF = every weight and every size as before).
 Branch office/one-weight-2: 96cc915c5 + ca358efce (step 1, the densities), b63cebe2e + 0fba5a6b7 (step 2, the switch), 93fd450d2 (test mends), and the commit with this page.
+Home's rulings of 29 Dec (branch office/one-weight-3): section "Home's rulings" below. All of it only with the switch on.
+
+## Home's rulings, 29 Dec (only with haul.one_weight ON)
+
+1. **Carried alone from 3 kg**, row `haul.alone_kg_real` (3). OFF keeps `pieceMaxKg` 2.
+2. **The 24 real weights** stand beside the play weights: a new column `real_kg` in things.csv. The play weight (`kg`) stays.
+   ON, a thing with a measured volume counts by volume (as before), a thing with `real_kg` weighs that, every other thing its
+   play weight. The pack screen, hold F and the sledge all read the same `CarrySettings.KgOf`.
+3. **The 500 limit stays.**
+
+**What he can DO differently on the first day** (not just a number), ON against OFF:
+
+| | OFF | ON | Why |
+|---|---|---|---|
+| **Metal from a wreck at the end of the first day** | 6 of 40 | **9 of 40** | the pack before the metal is 301, not 370 |
+| **Metal from a wreck straight from home** | 21 of 40 | **22 of 40** | the kit and small loot are 44, not 64 |
+
+**Branches:** OFF he carries 5 at a time; ON by volume alone it was 1 (a drawn branch is 2.5 kg, over 2 kg); with the 3 kg limit
+it is **5 at a time again** (12.5 kg in the arms, under the hands' 25 kg). So the ruling keeps what he can do today.
+
+Everything else in the list only moves a number: nothing else on the first day comes near the 500 limit, the hands' 25 kg or the
+one-hand 1.5 kg, and a worn coat, the guns in their places and the tool still weigh nothing in the game's rule.
 
 ## Step 1: every density in one place (no switch, nothing changes)
 
@@ -42,7 +64,7 @@ With `haul.one_weight` ON:
 |---|---|---|---|
 | twig | 0.02 | 0.08 | nothing |
 | stick | 0.11 | 1.1 | nothing (the arms count sticks by cost, not kg) |
-| branch | 0.63 | 2.5 | at 2 kg or more a piece is carried **alone** (`pieceMaxKg`): one branch at a time |
+| branch | 0.63 | 2.5 | under the ON limit of 3 kg (`haul.alone_kg_real`): an armful piece, 5 at a time |
 | split log | 2.1 | 8.6 | already carried alone |
 | round | 9.8 | 39 | over the hands' 25 kg (`handsMaxKg`): **dragged** |
 | trunk | 39 | 157 | dragged, much slower (below) |
@@ -62,16 +84,16 @@ counts a round rod. The groove a dragged piece ploughs follows kg per metre, so 
 
 ## Three loads, OFF against ON
 
-The pack, of 500. Unchanged things are summed in one number.
+The pack, of 500. ON = by volume and the 24 real weights (home's rulings); the middle column is ON by volume alone, as first sent.
 
-| Load | OFF | ON | What moves |
-|---|---|---|---|
-| **First day** (SYS-CARRY-1.md:75): 40 sticks, 20 kindling, 10 hand rocks, 8 metal, + 45 of the rest | 315 | 273 | sticks 80 -> 44, kindling 10 -> 4, rocks 20 -> 20 |
-| the same day, wood rules off (kindling as twig) | 325 | 273 | twig 20 -> 4 |
-| **Wood run**: pack 50 sticks + 20 kindling | 110 | 59 | sticks 100 -> 55, kindling 10 -> 4 |
-| wood run: the arms | 5 branches (3.1 kg) | 1 branch (2.5 kg) | a branch is carried alone |
-| wood run: dragged | trunk 39 kg | trunk 157 kg | the speed below |
-| **Raid kit**: 4 rifle mags, 2 injectors, 2 tins, flare, blanket, 10 sticks, 5 kindling, 2 hand rocks | 38.5 | 28.1 | sticks 20 -> 11, kindling 2.5 -> 1 |
+| Load | OFF | ON, volume only | ON | What moves |
+|---|---|---|---|---|
+| **First day** (SYS-CARRY-1.md:75 with its kit: 6 rifle mags, 2 injectors, a tin, matches; 40 sticks, 20 kindling, 10 hand rocks, 6 reeds, 3 tins, 3 bars, 8 cloth, 10 components, 5 powder, a flare, a blanket, a coat, 8 metal) | 315 | 273 | **260** | sticks 80 -> 44, kindling 10 -> 4, rocks 20 -> 20; rifle mags 6 -> 3, coat 5 -> 2.5, tins 3 -> 1.2, reeds 3 -> 1.8, injectors 2 -> 0.1, bars 1.5 -> 0.3, blanket 3 -> 2, flare 1 -> 0.3, matches 0 -> 0.2 |
+| the same day, wood rules off (kindling as twig) | 325 | 273 | **260** | twig 20 -> 4 |
+| **Wood run**: pack 50 sticks + 20 kindling | 110 | 59 | **59** | sticks 100 -> 55, kindling 10 -> 4 |
+| wood run: the arms | 5 branches (3.1 kg) | 1 branch (2.5 kg) | **5 branches (12.5 kg)** | the 3 kg limit |
+| wood run: dragged | trunk 39 kg | trunk 157 kg | **trunk 157 kg** | the speed below |
+| **Raid kit**: 4 rifle mags, 2 injectors, 2 tins, flare, blanket, 10 sticks, 5 kindling, 2 hand rocks | 38.5 | 28.1 | **21.3** | sticks 20 -> 11, kindling 2.5 -> 1; mags 4 -> 2, tins 2 -> 0.8, blanket 3 -> 2, injectors 2 -> 0.1, flare 1 -> 0.3 |
 
 **Drag speed** (the walk's share while dragging; Hold's default drag settings, half the weight on the ground, flat):
 
@@ -102,11 +124,12 @@ The pack, of 500. Unchanged things are summed in one number.
 | WoodFireHold.cs:347, the physics twin's mass | `p.Kg` | unchanged (physics keeps the fire's mass) |
 | the fire, its fuel and burn | `p.Kg` | unchanged |
 
-## Things with no real piece: play weight against a proposed real weight
+## Things with no real piece: play weight and real weight
 
-For home to rule. Not changed in the game. The source is the usual weight of the real thing (an estimate, not measured).
+Home ruled 29 Dec: all 24 as data, column `real_kg` in things.csv, read only with the switch on. The source is the usual weight of
+the real thing (an estimate, not measured).
 
-| Thing | Play | Proposed | Source |
+| Thing | Play (`kg`) | Real (`real_kg`) | Source |
 |---|---|---|---|
 | matches | 0 | 0.02 | a box of matches, about 20 g |
 | reeds (a bundle) | 0.5 | 0.3 | a hand bundle of dry reeds |

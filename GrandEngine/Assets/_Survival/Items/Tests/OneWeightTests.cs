@@ -32,7 +32,7 @@ namespace GE.Survival.Items.Tests
         public void OnlyMeasuredThingsHaveAVolumeAndEachNamesAMaterialWithADensity()
         {
             var t = Things; var measured = t.Rows.Where(r => r.Has("volume_l")).Select(r => r.Id).ToArray();
-            CollectionAssert.AreEquivalent(new[] { "stick", "kindling", "cobble", "flake", "twig" }, measured, "the pieces Coder 6 measured (reports/world/weights-1) and the small hand rock");
+            CollectionAssert.AreEquivalent(new[] { "stick", "kindling", "cobble", "flake", "twig", "charcoal" }, measured, "the pieces Coder 6 measured (reports/world/weights-1) and the small hand rock");
             foreach (var r in t.Rows) Assert.AreEqual(r.Has("volume_l"), r.Has("material"), $"{r.Id}: a volume and a material go together");
             foreach (var id in measured) Assert.Greater(Density(t[id].Text("material")), 0f, id);
         }
@@ -128,6 +128,35 @@ namespace GE.Survival.Items.Tests
             var p = Piece("stick"); float kg = p.Kg;
             ArmfulSettings.OneWeight = true; SizeLook.Set(true, 2f, 1f, 1f);
             Assert.AreEqual(kg, Piece("stick").Kg, 0f, "the fire's own mass does not move with the switch (a known gap: the fire keeps its thickness and fuel)");
+        }
+
+        // home's rulings 12-29: the real weight of the 24 things with no measured piece stands beside the play weight (real_kg), and a
+        // piece is carried alone from 3 kg (row haul.alone_kg_real), both only with the switch on
+        [Test]
+        public void TheTwentyFourRealWeightsStandBesideThePlayWeights()
+        {
+            var t = Things; int n = 0;
+            foreach (var r in t.Rows) if (r.Has("real_kg")) { n++; Assert.IsFalse(r.Has("volume_l"), $"{r.Id}: a measured thing counts by volume, not real_kg"); Assert.Greater(r.Number("kg"), 0f - 1e-6f, $"{r.Id}: its play weight stays"); }
+            Assert.AreEqual(24, n, "the 24 things of the list");
+            Assert.AreEqual(4f, t["rifle"].Number("real_kg"), 1e-6f, "rifle: 10 to play, 4 real"); Assert.AreEqual(10f, t["rifle"].Number("kg"), 1e-6f);
+            Assert.AreEqual(1.5f, t["axe"].Number("real_kg"), 1e-6f, "axe"); Assert.IsFalse(t["metal"].Has("real_kg"), "metal stays heavy on purpose");
+        }
+
+        [Test]
+        public void TheCarriedAloneLimitIsThreeKgOnlyWithTheSwitchOn()
+        {
+            var a = ScriptableObject.CreateInstance<ArmfulSettings>();
+            try
+            {
+                Assert.AreEqual(3f, Sheet("haul.alone_kg_real"), 1e-6f, "the row");
+                var branch = Piece("branch"); SizeLook.Set(true, 2f, 1f, 1f);
+                ArmfulSettings.OneWeight = false; Assert.AreEqual(2f, a.AloneKg, 0f, "off: 2 kg as before"); int off = a.CostOf(branch);
+                ArmfulSettings.OneWeight = true; Assert.AreEqual(3f, a.AloneKg, 0f, "on: 3 kg");
+                float kg = ArmfulSettings.KgOf(branch); Assert.That(kg, Is.InRange(2f, 3f), "a branch drawn twice as thick weighs 2 to 3 kg");
+                Assert.AreEqual(a.pieceCost, a.CostOf(branch), "on: a 2.5 kg branch goes in the armful again, not alone");
+                Assert.AreEqual(a.pieceCost, off, "off: the fire's light branch was an armful piece too");
+            }
+            finally { Object.DestroyImmediate(a); }
         }
     }
 }

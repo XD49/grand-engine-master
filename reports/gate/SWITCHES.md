@@ -100,10 +100,18 @@
 ### Cobbles round a campfire
 
 - **Its name in the file:** `fire.rocks`
-- **What it does:** cobbles set round a fire (F takes one, Q sets it down, as today) make it burn longer, a little more for each cobble close to it, up to eight. A cobble is solid to wood: a log that rolls or creeps into it stops there. A few loose cobbles lie near the start (a stand-in: real cobbles lie only on river gravel and at camp).
+- **What it does:** cobbles set round a fire (F takes one, Q sets it down, as today) make it burn longer, a little more for each cobble close to it, up to eight. A cobble is solid to wood: a log that rolls or creeps into it stops there. Cobbles on the windward side also keep some wind off the fire, so it burns a little steadier in a wind (none from the side or downwind; behind a wall they add nothing). A few loose cobbles lie near the start (a stand-in: real cobbles lie only on river gravel and at camp).
 - **Default: OFF.** Off means no cobble is laid or counted and the fire burns exactly as today.
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
+
+### Machines drop parts
+
+- **Its name in the file:** `loot.parts`
+- **What it does:** a killed machine leaves parts instead of machine scrap: wire, moving parts, power cells, and now and then a chip or a lens. The charger always leaves a chip or a lens. Each lies on the snow with a small light in its rarity's colour; walk over it to take it. What drops, how much and how often: `StreamingAssets/Tables/drop_lists.csv` and `drops.csv`. The lights: the rows starting `loot.`. Drops lying on the ground are not kept by a save.
+- **Default: OFF.** Off is how it is today: 1 kill in 5 leaves machine scrap, and the charger leaves nothing.
+- **To turn it on:** write `loot.parts,1`
+- **To turn it off again:** delete the row, or write `loot.parts,0`
 
 ### Machines: slopes slow them all the way up
 
@@ -172,7 +180,7 @@
 ### One weight: things weigh what they are
 
 - **Its name in the file:** `haul.one_weight`
-- **What it does:** a thing weighs its drawn size times what its material weighs (wood 500 kg a cubic metre, rock 2600; the list is `Tables/materials.csv`). In the pack: a stick 1.1 kg (was 2), a kindling 0.2 kg (was 0.5), a flake 0.2 kg (was 1). In the arms, on the sledge and dragged, wood weighs as thick as it is drawn: a branch 2.5 kg, a split log 8.4 kg, a trunk 155 kg (was 39), so a trunk drags much slower. The hand rock is drawn smaller, 14 x 9 x 12 cm, and still weighs 2 kg. How long wood burns does not change. The pack's limit and how many fit in one place do not change.
+- **What it does:** a thing weighs its drawn size times what its material weighs (wood 500 kg a cubic metre, rock 2600; the list is `Tables/materials.csv`). In the pack: a stick 1.1 kg (was 2), a kindling 0.2 kg (was 0.5), a flake 0.2 kg (was 1). In the arms, on the sledge and dragged, wood weighs as thick as it is drawn: a branch 2.5 kg, a split log 8.4 kg, a trunk 155 kg (was 39), so a trunk drags much slower. The hand rock is drawn smaller, 14 x 9 x 12 cm, and still weighs 2 kg. Things with nothing to measure weigh what the real thing does (column `real_kg` in `Tables/things.csv`: a rifle 4, an axe 1.5, a tin 0.4). A piece is carried alone in the arms from 3 kg (row `haul.alone_kg_real`), so a branch still goes five at a time. How long wood burns does not change. The pack's limit and how many fit in one place do not change.
 - **Default: OFF.** Off means every weight and the hand rock's size are exactly as today.
 - **To turn it on:** write `haul.one_weight,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `haul.one_weight,0`
@@ -185,6 +193,14 @@
 - **To turn it on:** write `watch.poor_sight,1`
 - **To turn it off again:** delete the row, or write `watch.poor_sight,0`
 
+### The wind eats a fire he has left
+
+- **Its name in the file:** `fire.away_wind`
+- **What it does:** a fire far from him (out of the world near him) burns down faster in a wind, as a fire near him does. Each piece of wood keeps the wind it had when he left, after its shelter (a wall, a snow bank, cobbles), so a sheltered fire lasts longer than one in the open.
+- **Default: OFF.** Off is how it is today: a fire he has left burns as if there were no wind eating it.
+- **To turn it on:** write `fire.away_wind,1`
+- **To turn it off again:** delete the row, or write `fire.away_wind,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
@@ -192,3 +208,11 @@
 - **A row turns a switch.** The crash world was started on seed 1 with the row `fire.cold_wood_sleeps,0`. The Console said `MY-SWITCHES fire.cold_wood_sleeps: on -> off` and `1 taken, 0 refused`, and the start check passed.
 - **Wrong rows are refused and the game still starts.** The test file was saved with a BOM and had a header line, `fire.no_such_switch,1`, `fire.cold_wood_sleeps,maybe` and `just words`. Each wrong row got its own refused line. The good row was taken (`already on`), and the start check passed.
 - **Changing numbers.csv by hand is a trap.** That file is tracked by git, so the fetch (its `checkout -f`) throws a hand edit away without a word. A `git pull` would instead stop with "your local changes would be overwritten" whenever the fetched commit also changes that file. So use this file, not numbers.csv, for your own settings.
+
+### Charcoal
+
+- **Its name in the file:** `fire.charcoal`
+- **What it does:** a minute after a fire's last glow, the charred wood left in it turns into black lumps of charcoal, a quarter of its weight. A fire that burnt everything leaves none. Pick the lumps up with F like any wood. A match does not light one, a burning fire does, and each kilo gives 1.8 times the heat of wood. A single charred stick is too little and stays a stick.
+- **Default: OFF.** Off is the fire of today: charred wood stays where it is.
+- **To turn it on:** write `fire.charcoal,1`
+- **To turn it off again:** delete the row, or write `fire.charcoal,0`
