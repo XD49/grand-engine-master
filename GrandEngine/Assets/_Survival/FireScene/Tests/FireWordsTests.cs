@@ -88,8 +88,8 @@ namespace GE.Survival.FireScene.Tests
         public void EachFireKeepsItsLastWords()
         {
             var m = new WoodFireRig.LastMemory(); Assert.IsFalse(m.Find(Vector3.zero, out _));
-            m.Keep(new WoodFireRig.LastMemory.Answer { At = Vector3.zero, Said = "a", Yes = true }); m.Keep(new WoodFireRig.LastMemory.Answer { At = Vector3.right * 1.6f, Said = "b", Embers = true });
-            Assert.IsTrue(m.Find(Vector3.right * 0.3f, out var x)); Assert.AreEqual("a", x.Said); Assert.IsTrue(x.Yes);
+            m.Keep(new WoodFireRig.LastMemory.Answer { At = Vector3.zero, Said = "a", Says = WoodFireRig.LastState.Yes }); m.Keep(new WoodFireRig.LastMemory.Answer { At = Vector3.right * 1.6f, Said = "b", Embers = true });
+            Assert.IsTrue(m.Find(Vector3.right * 0.3f, out var x)); Assert.AreEqual("a", x.Said); Assert.IsTrue(x.Says == WoodFireRig.LastState.Yes);
             Assert.IsTrue(m.Find(Vector3.right * 0.95f, out x)); Assert.AreEqual("b", x.Said, "the nearer one"); Assert.IsFalse(m.Find(Vector3.right * 5f, out _));
             m.Keep(new WoodFireRig.LastMemory.Answer { At = Vector3.right * 0.1f, Said = "c" }); Assert.AreEqual(2, m.Count); m.Find(Vector3.zero, out x); Assert.AreEqual("c", x.Said);
             for (int i = 0; i < 40; i++) m.Keep(new WoodFireRig.LastMemory.Answer { At = Vector3.forward * (10f + 3f * i), Said = "n" }); Assert.AreEqual(WoodFireRig.LastMemory.Most, m.Count); Assert.IsFalse(m.Find(Vector3.zero, out _));
@@ -97,7 +97,7 @@ namespace GE.Survival.FireScene.Tests
 
         // old words stand only on a fire that looks the same: not out, not without its flame, not down by more than a third
         [TestCase(9f, 3, true)] [TestCase(12f, 5, true)] [TestCase(6.1f, 1, true)] [TestCase(5.9f, 3, false)] [TestCase(9f, 0, false)] [TestCase(0f, 0, false)]
-        public void OldWordsStandOnlyOnTheSameFire(float kw, int flaming, bool stands) => Assert.AreEqual(stands, WoodFireRig.LastMemory.Stands(new WoodFireRig.LastMemory.Answer { Said = "a", Yes = true, Kw = 9f, Burning = 3 }, kw, flaming));
+        public void OldWordsStandOnlyOnTheSameFire(float kw, int flaming, bool stands) => Assert.AreEqual(stands, WoodFireRig.LastMemory.Stands(new WoodFireRig.LastMemory.Answer { Said = "a", Says = WoodFireRig.LastState.Yes, Kw = 9f, Burning = 3 }, kw, flaming));
         [Test] public void EmbersWordsGoOnceItFlames() => Assert.IsFalse(WoodFireRig.LastMemory.Stands(new WoodFireRig.LastMemory.Answer { Said = "a", Embers = true, Kw = 0.3f }, 2f, 1));
 
         // a fire over 0.5 kW with no flame: a branch laid on it that takes longer than 20 s to flame is still in the count
@@ -157,6 +157,34 @@ namespace GE.Survival.FireScene.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
+        // Lead 12-26, the guard: while the sticks burn under two logs, 'lasts' needs the count with the logs 30 cm apart too; after that the plain count
+        [Test]
+        public void WhileSticksBurnUnderTwoLogsLastsNeedsTheWiderCountToo()
+        {
+            var go = new GameObject("fire words"); go.SetActive(false);
+            try
+            {
+                var rig = go.AddComponent<WoodFireRig>(); var w = new WoodFire(null); w.Set.fuelLastsMul = 3f; typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); var sticks = new System.Collections.Generic.List<WoodPiece>();
+                WoodPiece Lay(float cm, Vector3 mid, Vector3 dir) { var p = w.MakeOf(WoodFire.KindOf(cm), cm, 1f, 0.1f, mid - dir * 0.5f, mid + dir * 0.5f); w.Pieces.Add(p); return p; }
+                for (int k = 0; k < 6; k++) sticks.Add(Lay(2.5f, new Vector3(0f, 0.015f, -0.35f + 0.14f * k), Vector3.right)); var a = Lay(20f, new Vector3(-0.115f, 0.13f, 0f), Vector3.forward); var b = Lay(20f, new Vector3(0.115f, 0.13f, 0f), Vector3.forward);
+                foreach (var p in sticks) for (int i = 0; i < p.S.Length; i++) w.Light(p, p.S[i].At, false);
+                float t = 0f; while (t < 120f && !(a.AnyBurning && b.AnyBurning)) { w.Step(Dt, Vector2.zero, 0f); t += Dt; } Assert.IsTrue(a.AnyBurning && b.AnyBurning, "the logs did not catch: the case proves nothing");
+                var g = Big(w); var tonight = rig.LastAll(g, 0f, 370f); var far = rig.LastAll(g, 0f, 1200f); Assert.IsTrue(far.Loose); Assert.NotNull(far.Wide); Assert.Greater(far.SureT, 1200f + rig.Last.yesPastS, "the plain count says no by itself: the case proves nothing");
+                Debug.Log($"FIREWORDS the guard: logs alight at {t:0} s; dawn in 370 s: plain {tonight.T:0} s, apart {(tonight.Wide != null ? tonight.Wide.T : -1f):0} s; dawn in 1200 s: plain {far.T:0} s, apart {far.Wide.T:0} s");
+                Assert.IsTrue(WoodFireRig.LastReaches(tonight, rig.Last.yesPastS), "a night the sticks and the logs' outsides alone outlast"); Assert.IsFalse(WoodFireRig.LastReaches(far, rig.Last.yesPastS), "beyond that the logs apart do not");
+                // Lead 12-27: then it is not a no, it cannot be judged yet; and a new yes out of that needs the whole margin
+                const WoodFireRig.LastState No = WoodFireRig.LastState.No, Yes = WoodFireRig.LastState.Yes, Unsure = WoodFireRig.LastState.Unsure; float past = rig.Last.yesPastS;
+                Assert.AreEqual(Yes, WoodFireRig.LastJudge(tonight, No, past)); foreach (var before in new[] { No, Yes, Unsure }) Assert.AreEqual(Unsure, WoodFireRig.LastJudge(far, before, past), $"only the guard falls short, before it said {before}");
+                Assert.AreEqual(rig.Last.unsure, WoodFireRig.LastWordsOf(far, Unsure, rig.Last)); var never = rig.LastAll(g, 0f, 86400f); Assert.AreEqual(No, WoodFireRig.LastJudge(never, Unsure, past), "the plain count falls short: a no, sticks or not");
+                WoodFireRig.LastSim Edge(float over, bool wide) => new WoodFireRig.LastSim { Horizon = 100f, T = 100f + over, Wide = wide ? new WoodFireRig.LastSim { Horizon = 100f, T = 50f } : null };
+                Assert.AreEqual(No, WoodFireRig.LastJudge(Edge(5f, false), Unsure, past), "the sticks are out, 5 s past dawn: no new yes on less than the margin"); Assert.AreEqual(Yes, WoodFireRig.LastJudge(Edge(5f, false), Yes, past)); Assert.AreEqual(Yes, WoodFireRig.LastJudge(Edge(past, false), Unsure, past)); Assert.AreEqual(Unsure, WoodFireRig.LastJudge(Edge(5f, true), Unsure, past)); Assert.AreEqual(No, WoodFireRig.LastJudge(Edge(5f, true), No, past));
+                var slow = rig.LastStart(g, 0f, 1200f); int frames = 0; while (!rig.LastDone(slow, 0.5f)) Assert.Less(++frames, 100000); Assert.AreEqual(far.T, slow.T, 0.01f); Assert.AreEqual(far.Wide.T, slow.Wide.T, 0.01f, "spread over frames it is the same answer");
+                rig.Last.apartM = 0f; Assert.IsTrue(WoodFireRig.LastReaches(rig.LastAll(g, 0f, 1200f), rig.Last.yesPastS), "off: the plain count"); rig.Last.apartM = 0.3f;
+                foreach (var p in sticks) w.Pieces.Remove(p); w.Step(Dt, Vector2.zero, 0f); var after = rig.LastAll(Big(w), 0f, 1200f); Assert.IsFalse(after.Loose); Assert.IsNull(after.Wide, "the sticks are gone: the plain count alone");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         // Lead 12-26: the snow that falls now is in the count. A small fire in snowfall against its count, and the same under a roof
         [Test]
         public void FallingSnowIsInTheCountAndARoofKeepsItOut()
@@ -210,7 +238,7 @@ namespace GE.Survival.FireScene.Tests
                 var cold = w.Make("branch", 0.1f, there + new Vector3(0f, 0.2f, -0.3f), there + new Vector3(0f, 0.2f, 0.3f)); w.Pieces.Add(cold); w.Step(1e-4f, Vector2.zero, 0f);
                 WoodGroup mine = null; foreach (var g in w.Groups) if (!g.Held && (mine == null || (g.At - here).sqrMagnitude < (mine.At - here).sqrMagnitude)) mine = g;
                 Assert.That(w.Groups.Count, Is.GreaterThan(1), "the test's fires are one fire"); Assert.IsTrue(WoodFireRig.LastEmbers(mine, rig.Last), "not embers: the case proves nothing"); var sim = rig.LastWhole(mine, 0f, 7200f); var twin = sim.F.Pieces.Find(p => p.Id == cold.Id);
-                string says = WoodFireRig.LastWordsOf(sim, false, rig.Last); Debug.Log($"FIREWORDS embers beside a fire with a cold branch on it: it says '{says}'; the branch is in the copy {twin != null}, caught there {twin != null && twin.S[0].Charred}, told as the neighbour's {sim.Others != null && sim.Others.Contains(cold.Id)}");
+                string says = WoodFireRig.LastWordsOf(sim, WoodFireRig.LastState.No, rig.Last); Debug.Log($"FIREWORDS embers beside a fire with a cold branch on it: it says '{says}'; the branch is in the copy {twin != null}, caught there {twin != null && twin.S[0].Charred}, told as the neighbour's {sim.Others != null && sim.Others.Contains(cold.Id)}");
                 Assert.IsNotNull(twin, "the branch is not in the copy: the case proves nothing"); Assert.IsTrue(System.Array.Exists(twin.S, s => s.Charred), "the neighbour did not light it: the case proves nothing"); Assert.AreEqual(rig.Last.embers, says);
             }
             finally { Object.DestroyImmediate(go); }
@@ -224,7 +252,7 @@ namespace GE.Survival.FireScene.Tests
             try
             {
                 var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, kw); var L = rig.Last;
-                string Say(out WoodFireRig.LastSim sim) { sim = rig.LastWhole(Big(w), 0f, 600f); return WoodFireRig.LastWordsOf(sim, false, L); }
+                string Say(out WoodFireRig.LastSim sim) { sim = rig.LastWhole(Big(w), 0f, 600f); return WoodFireRig.LastWordsOf(sim, WoodFireRig.LastState.No, L); }
                 Assert.IsTrue(WoodFireRig.LastEmbers(Big(w), L), $"{Kw(w):0.00} kW, {Big(w).Burning} flaming"); Assert.AreEqual(L.embers, Say(out _), "embers alone");
                 var at = Hottest(w); w.Pieces.Add(w.Make("branch", 0.1f, at + new Vector3(-0.3f, 0.04f, 0f), at + new Vector3(0.7f, 0.04f, 0f))); w.Step(Dt, Vector2.zero, 0f);
                 string fed = Say(out var s1); float t = 0f; while (Big(w) != null && Big(w).Burning == 0 && t < 120f) { w.Step(Dt, Vector2.zero, 0f); t += Dt; }

@@ -1,0 +1,34 @@
+WITH the log mend b153983fe 20 fires
+ margin flat 15 s
+  dawn in  180 s | plain: wrong yes 0 (0 fires), wrong no 34 of 1294 to 330 s, 10 later | A: wrong yes 0 (0 fires), wrong no 1294 of 1294 to 330 s, 252 later | milder: wrong yes 0 (0 fires), wrong no 34 of 1294 to 330 s, 10 later
+  dawn in  370 s | plain: wrong yes 0 (0 fires), wrong no 58 of 1294 to 330 s, 1 later | A: wrong yes 0 (0 fires), wrong no 1285 of 1294 to 330 s, 272 later | milder: wrong yes 0 (0 fires), wrong no 160 of 1294 to 330 s, 1 later
+  dawn in  450 s | plain: wrong yes 6 (1 fires), wrong no 56 of 1294 to 330 s, 4 later | A: wrong yes 0 (0 fires), wrong no 1268 of 1294 to 330 s, 270 later | milder: wrong yes 0 (0 fires), wrong no 444 of 1294 to 330 s, 4 later
+  dawn in  500 s | plain: wrong yes 22 (1 fires), wrong no 50 of 1294 to 330 s, 3 later | A: wrong yes 0 (0 fires), wrong no 1236 of 1294 to 330 s, 266 later | milder: wrong yes 0 (0 fires), wrong no 665 of 1294 to 330 s, 3 later
+  dawn in  550 s | plain: wrong yes 39 (1 fires), wrong no 33 of 1294 to 330 s, 4 later | A: wrong yes 0 (0 fires), wrong no 1202 of 1294 to 330 s, 264 later | milder: wrong yes 0 (0 fires), wrong no 854 of 1294 to 330 s, 4 later
+  dawn in  600 s | plain: wrong yes 56 (1 fires), wrong no 20 of 1294 to 330 s, 5 later | A: wrong yes 0 (0 fires), wrong no 1171 of 1294 to 330 s, 256 later | milder: wrong yes 0 (0 fires), wrong no 823 of 1294 to 330 s, 5 later
+  dawn in 1200 s | plain: wrong yes 60 (1 fires), wrong no 33 of 1294 to 330 s, 2 later | A: wrong yes 0 (0 fires), wrong no 1144 of 1294 to 330 s, 228 later | milder: wrong yes 0 (0 fires), wrong no 802 of 1294 to 330 s, 2 later
+ margin 10 %, at least 15 s (ruled)
+  dawn in  180 s | plain: wrong yes 0 (0 fires), wrong no 35 of 1294 to 330 s, 10 later | A: wrong yes 0 (0 fires), wrong no 1294 of 1294 to 330 s, 253 later | milder: wrong yes 0 (0 fires), wrong no 35 of 1294 to 330 s, 10 later
+  dawn in  370 s | plain: wrong yes 0 (0 fires), wrong no 60 of 1294 to 330 s, 3 later | A: wrong yes 0 (0 fires), wrong no 1285 of 1294 to 330 s, 272 later | milder: wrong yes 0 (0 fires), wrong no 180 of 1294 to 330 s, 3 later
+  dawn in  450 s | plain: wrong yes 6 (1 fires), wrong no 66 of 1294 to 330 s, 6 later | A: wrong yes 0 (0 fires), wrong no 1268 of 1294 to 330 s, 270 later | milder: wrong yes 0 (0 fires), wrong no 599 of 1294 to 330 s, 6 later
+  dawn in  500 s | plain: wrong yes 22 (1 fires), wrong no 50 of 1294 to 330 s, 6 later | A: wrong yes 0 (0 fires), wrong no 1236 of 1294 to 330 s, 267 later | milder: wrong yes 0 (0 fires), wrong no 829 of 1294 to 330 s, 6 later
+  dawn in  550 s | plain: wrong yes 39 (1 fires), wrong no 33 of 1294 to 330 s, 7 later | A: wrong yes 0 (0 fires), wrong no 1202 of 1294 to 330 s, 264 later | milder: wrong yes 0 (0 fires), wrong no 854 of 1294 to 330 s, 7 later
+  dawn in  600 s | plain: wrong yes 56 (1 fires), wrong no 30 of 1294 to 330 s, 8 later | A: wrong yes 0 (0 fires), wrong no 1171 of 1294 to 330 s, 257 later | milder: wrong yes 0 (0 fires), wrong no 823 of 1294 to 330 s, 8 later
+  dawn in 1200 s | plain: wrong yes 60 (1 fires), wrong no 43 of 1294 to 330 s, 9 later | A: wrong yes 0 (0 fires), wrong no 1144 of 1294 to 330 s, 232 later | milder: wrong yes 0 (0 fires), wrong no 804 of 1294 to 330 s, 9 later
+BEFORE the log mend 11 fires
+ margin flat 15 s
+  dawn in  180 s | plain: wrong yes 0 (0 fires), wrong no 0 of 710 to 330 s, 9 later | A: wrong yes 0 (0 fires), wrong no 710 of 710 to 330 s, 75 later | milder: wrong yes 0 (0 fires), wrong no 1 of 710 to 330 s, 9 later
+  dawn in  370 s | plain: wrong yes 1 (1 fires), wrong no 11 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 694 of 710 to 330 s, 70 later | milder: wrong yes 1 (1 fires), wrong no 52 of 710 to 330 s, 0 later
+  dawn in  450 s | plain: wrong yes 6 (2 fires), wrong no 50 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 670 of 710 to 330 s, 70 later | milder: wrong yes 1 (1 fires), wrong no 224 of 710 to 330 s, 0 later
+  dawn in  500 s | plain: wrong yes 27 (3 fires), wrong no 22 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 603 of 710 to 330 s, 70 later | milder: wrong yes 1 (1 fires), wrong no 279 of 710 to 330 s, 0 later
+  dawn in  550 s | plain: wrong yes 72 (5 fires), wrong no 0 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 536 of 710 to 330 s, 70 later | milder: wrong yes 1 (1 fires), wrong no 337 of 710 to 330 s, 0 later
+  dawn in  600 s | plain: wrong yes 139 (5 fires), wrong no 0 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 470 of 710 to 330 s, 68 later | milder: wrong yes 2 (1 fires), wrong no 272 of 710 to 330 s, 0 later
+  dawn in 1200 s | plain: wrong yes 147 (5 fires), wrong no 0 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 451 of 710 to 330 s, 80 later | milder: wrong yes 8 (1 fires), wrong no 267 of 710 to 330 s, 0 later
+ margin 10 %, at least 15 s (ruled)
+  dawn in  180 s | plain: wrong yes 0 (0 fires), wrong no 0 of 710 to 330 s, 9 later | A: wrong yes 0 (0 fires), wrong no 710 of 710 to 330 s, 75 later | milder: wrong yes 0 (0 fires), wrong no 2 of 710 to 330 s, 9 later
+  dawn in  370 s | plain: wrong yes 1 (1 fires), wrong no 15 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 694 of 710 to 330 s, 70 later | milder: wrong yes 1 (1 fires), wrong no 70 of 710 to 330 s, 0 later
+  dawn in  450 s | plain: wrong yes 6 (2 fires), wrong no 68 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 670 of 710 to 330 s, 70 later | milder: wrong yes 1 (1 fires), wrong no 302 of 710 to 330 s, 0 later
+  dawn in  500 s | plain: wrong yes 27 (3 fires), wrong no 22 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 603 of 710 to 330 s, 70 later | milder: wrong yes 1 (1 fires), wrong no 372 of 710 to 330 s, 0 later
+  dawn in  550 s | plain: wrong yes 72 (5 fires), wrong no 0 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 536 of 710 to 330 s, 70 later | milder: wrong yes 1 (1 fires), wrong no 338 of 710 to 330 s, 0 later
+  dawn in  600 s | plain: wrong yes 139 (5 fires), wrong no 0 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 470 of 710 to 330 s, 69 later | milder: wrong yes 2 (1 fires), wrong no 282 of 710 to 330 s, 0 later
+  dawn in 1200 s | plain: wrong yes 147 (5 fires), wrong no 0 of 710 to 330 s, 0 later | A: wrong yes 0 (0 fires), wrong no 451 of 710 to 330 s, 80 later | milder: wrong yes 8 (1 fires), wrong no 267 of 710 to 330 s, 0 later

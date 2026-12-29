@@ -48,6 +48,7 @@ namespace GE.Survival.Fire
     {
         public string Kind; public float Cm, Len; public string Name => WoodFire.NameHook?.Invoke(this) ?? WoodFire.NameOf(Kind); public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
         public bool Fixed; // LEAN-TO 1 (Coder 4): held in a structure by rule (frozen where it was put; the rest rule never moves it)
+        public float Side = -1f; // LOG-SIDE-1 (Lead grant 12-27): the side it lies on: the angle about its length that points down, 0 .. 360; -1 not known (WoodBodies writes it; saved)
         public bool Alone; // WORLD-CW-11 (Lead grant 12-22): carried one at a time, in empty arms, whatever it weighs (the crash's wreck wood; ArmfulSettings.CostOf)
         internal bool WasHeld; // DRY-1: picking it up shakes the snow off once
         // CARRY-1 (Lead 12-13): dragged by the player (Held stays false: it lies on the ground); its heat warms the body as hands only

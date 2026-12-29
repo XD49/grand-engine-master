@@ -11,7 +11,11 @@ using GE.Survival.Move;
 using GE.Survival.One;
 using GE.Survival.Snow;
 using GE.Survival.Swarm;
+using GE.Survival.Core;
 using UnityEngine;
+using static GE.Survival.Core.SheetRows;
+
+[assembly: SheetRowsFrom(typeof(GE.Survival.CrashWatch.CrashWatchSheet))]
 
 namespace GE.Survival.CrashWatch
 {
@@ -27,64 +31,18 @@ namespace GE.Survival.CrashWatch
     public sealed class CrashWatchSheet : MonoBehaviour
     {
         public const string FileName = "Balance/numbers.csv";
+        // SHEET-READER-1: the file's form, the rows and the my-switches file are read by GE.Survival.Core.SheetRows; these stay for the crash's callers
+        public static Sheet Parse(string text) => SheetRows.Parse(text); public static bool SwitchedOff => SheetRows.SwitchedOff; public static SortedDictionary<string, string> Snapshot() => SheetRows.Snapshot();
+        public static int HomeCount => SheetRows.HomeCount; public static int NameCount => SheetRows.NameCount; public const string MineFile = SheetRows.MineFile; public static IEnumerable<string> Switches => SheetRows.Switches;
         public static CrashWatchSheet I { get; private set; } public bool FlameDone { get; private set; } public bool NoFlameCheck => Data == null || Data.Refused; // START-FREEZE: the black waits for the flame check
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; }
 
-        // ---------------- the file ----------------
-        public sealed class Row { public string Name, Text, Unit; public float Value, Lo, Hi; public bool Ok; }
-        public sealed class Sheet
-        {
-            public string Date = "?"; public bool Refused; public readonly List<string> Faults = new List<string>(), Unknown = new List<string>(), NotInSheet = new List<string>();
-            public readonly Dictionary<string, Row> Numbers = new Dictionary<string, Row>(), Checks = new Dictionary<string, Row>();
-        }
-        static bool Num(string s, out float v) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
-        // reads the text and judges it. Fresh: the names the game has that no file has had yet (none now); any other missing name refuses the file
-        public static readonly HashSet<string> Fresh = new HashSet<string> { "zone.start.wind_night_ms", "zone.start.trees_n", "zone.start.trees_min_m", "zone.start.trees_max_m", "zone.start.trees_near_n", "zone.start.trees_near_m", "zone.start.lying_n", "zone.start.lying_min_m", "zone.start.lying_max_m", "zone.start.hull_fire_flame_h", "zone.start.near_fire_flame_h", "zone.start.fires_flame_min_h", "zone.start.fires_flame_max_h", "patrol.night_visits", "patrol.visit_stay_h", "patrol.sight_cone_deg", "patrol.sight_day_m", "patrol.sight_night_m", "patrol.sight_fog_share", "patrol.sight_fire_bonus_m", "patrol.sight_fire_near_m", "patrol.notice_s", "patrol.lose_s", "patrol.hear_shot_m", "patrol.look_s", "patrol.fire_see_m", "patrol.fire_near_m", "patrol.fire_look_s", "patrol.fire_search_m", "patrol.fire_search_min", "patrol.fire_search_max", "patrol.fire_search_look_s", "patrol.fire_visit_s", "patrol.fire_strength", "patrol.shot_strength", "patrol.shot_valid_s", "patrol.shot_near_m", "patrol.shot_search_m", "patrol.shot_search_min", "patrol.shot_search_max", "patrol.shot_search_look_s", "patrol.shot_visit_s", "patrol.route_points", "patrol.route_min_m", "patrol.route_max_m", "patrol.spawn_min_m", "patrol.spawn_max_m", "enemy.snow_slow_share", "enemy.slope_slow_share", "enemy.sink_share", "enemy.snow_cost_share", "patrol.alive_max", "patrol.remove_far_m", "patrol.remove_unseen_s", "zone.start.finds_near_m", "zone.start.finds_x" }; // NIGHT-FIX-1 (12-27): a last good file from before it is not refused for lacking it
         static float WindOut(NightSettings s) => CrashWatchRig.ZoneWindOn ? CrashWatchRig.WindOutMs : s.nightWindMs;
-        public static Sheet Parse(string text)
+        static void Rows() // SHEET-READER-1: called once by the Core reader (SheetRows), which finds it by the assembly line above
         {
-            var sh = new Sheet(); var seen = new HashSet<string>(); var lines = text.TrimStart('\uFEFF').Replace("\r", "").Split('\n');
-            if (lines.Length == 0 || lines[0].Trim() != "name,value,unit,lowest,highest") sh.Faults.Add("the first line is not name,value,unit,lowest,highest");
-            for (int i = 1; i < lines.Length; i++)
-            {
-                if (lines[i].Trim().Length == 0) continue; var c = lines[i].Split(',');
-                if (c.Length != 5) { sh.Faults.Add($"line {i + 1} has {c.Length} cells, not 5"); continue; }
-                string n = c[0].Trim(); if (!seen.Add(n)) { sh.Faults.Add($"{n} is there twice"); continue; }
-                if (n == "sheet.date") { sh.Date = c[1].Trim(); continue; }
-                var r = new Row { Name = n, Text = c[1].Trim(), Unit = c[2].Trim() }; bool check = n.StartsWith("check.", StringComparison.Ordinal);
-                if (!check && !names.Contains(n)) { sh.Unknown.Add(n); continue; }
-                if (check && !checkNames.Contains(n)) { sh.Unknown.Add(n); continue; }
-                if (!Num(r.Text, out r.Value)) sh.Faults.Add($"{n} is {(r.Text.Length == 0 ? "empty" : r.Text)}");
-                else if (!Num(c[3], out r.Lo) || !Num(c[4], out r.Hi)) sh.Faults.Add($"{n} has no lowest or highest");
-                else if (r.Value < r.Lo || r.Value > r.Hi) sh.Faults.Add($"{n} {r.Text} is outside {c[3]} to {c[4]}");
-                else r.Ok = true;
-                (check ? sh.Checks : sh.Numbers)[n] = r;
-            }
-            if (!seen.Contains("sheet.date")) sh.Faults.Add("sheet.date is gone");
-            foreach (var n in names) if (!seen.Contains(n)) { if (Fresh.Contains(n)) sh.NotInSheet.Add(n); else sh.Faults.Add($"{n} is gone"); }
-            foreach (var n in checkNames) if (!seen.Contains(n)) sh.Faults.Add($"{n} is gone");
-            sh.Refused = sh.Faults.Count > 0; return sh;
-        }
-
-        // ---------------- the table: each number and its home ----------------
-        sealed class Home { public string Name; public Type On; public Func<object, float> Get; public Action<object, float> Set; }
-        static readonly List<Home> homes = new List<Home>(); static readonly HashSet<string> names = new HashSet<string>(); static readonly HashSet<string> checkNames;
-        static void H<T>(string name, Func<T, float> get, Action<T, float> set) { homes.Add(new Home { Name = name, On = typeof(T), Get = o => get((T)o), Set = set == null ? (Action<object, float>)null : (o, v) => set((T)o, v) }); names.Add(name); }
-        static int R(float v) => Mathf.RoundToInt(v);
-        public static int HomeCount => homes.Count; public static int NameCount => names.Count;
-        static CrashWatchSheet()
-        {
+            Places(CrashPlaces);
             // the day, the air, the wind
-            H<DayClockSettings>("world.day_min", s => s.dayMin, (s, v) => s.dayMin = v);
-            H<DayClockSettings>("world.night_min", s => s.nightMin, (s, v) => s.nightMin = v);
-            H<DayClockSettings>("world.turn_min", s => s.turnMin, (s, v) => s.turnMin = v);
             H<CrashWatchSettings>("world.start_hour", s => s.startHour, (s, v) => s.startHour = v); // the crash's own hour (Systems, START-HOUR.md): Begin runs before the start is laid. The noon switch for tests (DayStartHour) sets the clock after it and is not the sheet's
-            H<NightSettings>("world.day_air_c", s => s.mild.dayAirC, (s, v) => s.mild.dayAirC = v);
-            H<NightSettings>("world.dusk_air_c", s => s.mild.nightDuskC, (s, v) => s.mild.nightDuskC = v);
-            H<NightSettings>("world.dawn_air_c", s => s.mild.nightDawnC, (s, v) => s.mild.nightDawnC = v);
-            H<CampSettings>("world.cold_shift_c", s => s.frozen.coldShiftC, (s, v) => s.frozen.coldShiftC = v);
-            H<NightSettings>("world.wind_day_ms", s => s.mild.windMs, (s, v) => s.mild.windMs = v);
-            H<NightSettings>("world.wind_dusk_ms", s => s.duskWindMs, (s, v) => s.duskWindMs = v);
             H<NightSettings>("world.wind_night_ms", s => WindOut(s), (s, v) => s.nightWindMs = v); // NIGHT-FIX-1: the wind of the zones outside the starting zone; while the rig writes the zone's wind into the night scene's number, the world's own is read from the rig
             H<CrashWatchSettings>("zone.start.wind_night_ms", s => s.startZoneNightWindMs, (s, v) => s.startZoneNightWindMs = v); // NIGHT-FIX-1: one row per zone; the starting zone is the first
             H<CrashWatchSettings>("zone.start.trees_n", s => s.hullTreesN, (s, v) => s.hullTreesN = v); // PLAY-FIX-1 (5)
@@ -101,38 +59,12 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("zone.start.near_fire_flame_h", s => s.nearFireFlameH, (s, v) => s.nearFireFlameH = v); // PLAY-FIX-6 (1)
             H<CrashWatchSettings>("zone.start.fires_flame_min_h", s => s.firesFlameMinH, (s, v) => s.firesFlameMinH = v); // PLAY-FIX-6 (2)
             H<CrashWatchSettings>("zone.start.fires_flame_max_h", s => s.firesFlameMaxH, (s, v) => s.firesFlameMaxH = v); // PLAY-FIX-6 (2)
-            H<NightSettings>("world.dusk_calm_min", s => s.duskCalmMin, (s, v) => s.duskCalmMin = v);
             // the cold
-            H<ColdSettings>("cold.rate", s => s.zeroK, (s, v) => s.zeroK = v);
-            H<ColdSettings>("cold.health_drain_x", s => s.healthDrainX, (s, v) => s.healthDrainX = v);
-            H<ColdSettings>("cold.health_back", s => s.healthBackPerS, (s, v) => s.healthBackPerS = v);
-            H<ColdSettings>("cold.health_back_from", s => s.healthBackFromW, (s, v) => s.healthBackFromW = v);
             H<CrashWatchSettings>("cold.coat_c", s => s.coatC, (s, v) => s.coatC = v);
-            H<CampSettings>("cold.clothes_c", s => s.frozen.clothesC, (s, v) => s.frozen.clothesC = v);
-            H<FeltSettings>("cold.wall_stops", s => s.shelterCut, (s, v) => s.shelterCut = v);
-            H<ColdSettings>("cold.wake_warmth", s => s.wakeWarmth, (s, v) => s.wakeWarmth = v);
-            H<ColdSettings>("cold.wake_health", s => s.wakeHealth, (s, v) => s.wakeHealth = v);
             // the fire
-            H<WoodFireSettings>("fire.burn_speed", s => s.burnSpeed, (s, v) => s.burnSpeed = v);
-            H<CampSettings>("fire.wood_lasts_x", s => s.fuelLastsMul, (s, v) => s.fuelLastsMul = v);
-            H<WoodFireSettings>("fire.wood_lasts_x", s => s.fuelLastsMul, (s, v) => s.fuelLastsMul = v); // the camp copied it into the fire as it woke, before the file was read
-            H<WoodFireSettings>("fire.life_s", s => s.lifeS, (s, v) => s.lifeS = v);
-            H<WoodFireSettings>("fire.life_pow", s => s.lifePow, (s, v) => s.lifePow = v);
-            H<WoodFireSettings>("fire.ember_share", s => s.emberShare, (s, v) => s.emberShare = v);
-            H<WoodFireSettings>("fire.ember_life_share", s => s.emberLifeShare, (s, v) => s.emberLifeShare = v);
-            H<CampSettings>("fire.wind_eats", s => s.wind.eatPerMs, (s, v) => s.wind.eatPerMs = v);
-            H<WoodFireSettings>("fire.wind_eats", s => s.windEatPerMs, null); // read back only: WindShelter writes it each frame from the line above
-            H<CampSettings>("fire.wind_heat_ms", s => s.wind.heatFallMs, (s, v) => s.wind.heatFallMs = v);
-            H<WoodFireSettings>("fire.warm_edge_m", s => s.warmEdgeM.x, (s, v) => s.warmEdgeM.x = v);
-            H<WoodFireSettings>("fire.warm_edge_per_kw", s => s.warmEdgeM.y, (s, v) => s.warmEdgeM.y = v);
             // what he carries and finds
-            H<LoopGun>("rifle.damage", g => g.rifleDamage, (g, v) => g.rifleDamage = v);
-            H<LoopGun>("rifle.rounds_per_s", g => g.rifleRps, (g, v) => g.rifleRps = v);
-            H<LoopGun>("rifle.magazine", g => g.Frames[3].MagSize, (g, v) => { g.rifleMag = R(v); g.Frames[3].MagSize = g.Frames[3].Mag = R(v); }); // the gun filled its magazine as it woke
-            H<LoopGun>("rifle.reload_s", g => g.rifleReloadS, (g, v) => { g.rifleReloadS = v; g.Frames[3].ReloadS = v; });
             H<CrashWatchSettings>("rifle.start_spare", s => s.startSpareMags, (s, v) => s.startSpareMags = R(v));
             H<CrashWatchSettings>("rifle.most_spare", s => s.spareMagsMax, (s, v) => s.spareMagsMax = R(v));
-            H<LoopGun>("axe.damage", g => g.axeDmg, (g, v) => g.axeDmg = v);
             H<CrashWatchSettings>("crash.ammo_cases", Cases, SetCases);
             H<CrashWatchSettings>("crash.case_magazines", CaseMags, SetCaseMags);
             H<CrashWatchSettings>("sleeper.box_magazines", s => s.sleeperBoxMags, (s, v) => s.sleeperBoxMags = R(v));
@@ -140,9 +72,6 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("pack.most_injectors", s => s.injectorsMost, (s, v) => s.injectorsMost = R(v));
             H<CrashWatchSettings>("soldier.injector_share", s => s.soldierInjector, (s, v) => s.soldierInjector = v);
             H<CrashWatchSettings>("soldier.food_share", s => s.soldierBar, (s, v) => s.soldierBar = v);
-            H<CampSettings>("soldier.cloth_least", s => s.frozen.scrapsPerBody.x, (s, v) => s.frozen.scrapsPerBody.x = R(v));
-            H<CampSettings>("soldier.cloth_most", s => s.frozen.scrapsPerBody.y, (s, v) => s.frozen.scrapsPerBody.y = R(v));
-            H<CampSettings>("clothes.cloth", s => s.frozen.scrapsForClothes, (s, v) => s.frozen.scrapsForClothes = R(v));
             H<CrashWatchSettings>("craft.on", s => s.craftOn ? 1f : 0f, (s, v) => s.craftOn = v > 0.5f); // CRAFT-SLICE-1
             H<CrashWatchSettings>("craft.bench_metal", s => s.craftBenchMetal, (s, v) => s.craftBenchMetal = R(v));
             H<CrashWatchSettings>("craft.bench_build_m", s => s.craftBenchBuildM, (s, v) => s.craftBenchBuildM = v);
@@ -156,7 +85,6 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("craft.metal_big_n", s => s.craftMetalBigN, (s, v) => s.craftMetalBigN = R(v));
             H<CrashWatchSettings>("craft.metal_big_gives", s => s.craftMetalBigGives, (s, v) => s.craftMetalBigGives = R(v));
             H<CrashWatchSettings>("craft.metal_big_strikes", s => s.craftMetalBigStrikes, (s, v) => s.craftMetalBigStrikes = R(v));
-            H<CampSettings>("clothes.cloth_no_coat", s => s.frozen.scrapsNoCoat, (s, v) => s.frozen.scrapsNoCoat = R(v));
             // the small machines
             H<CrashWatchSettings>("swarm.health", s => s.raidHp, (s, v) => s.raidHp = v);
             H<CrashWatchSettings>("swarm.health", s => s.patrolHp, (s, v) => s.patrolHp = v); // one machine, one health (director 12-25): raid and patrol
@@ -164,34 +92,11 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("patrol.bite", s => s.patrolBiteHurt, (s, v) => s.patrolBiteHurt = v);
             H<SwarmLife>("swarm.bite_every_s", RaidBiteEvery, (l, v) => l.settings.biteEveryS = v);
             H<CrashWatchSettings>("swarm.bite_every_s", s => s.patrolBiteEveryS, (s, v) => s.patrolBiteEveryS = v);
-            H<SwarmLife>("swarm.bite_wind_s", l => l.settings.biteWindS, (l, v) => l.settings.biteWindS = v);
-            H<SwarmRig>("swarm.speed_low", r => r.settings.walkShare.x, (r, v) => r.settings.walkShare.x = v);
-            H<SwarmRig>("swarm.speed_high", r => r.settings.walkShare.y, (r, v) => r.settings.walkShare.y = v);
-            H<SwarmRig>("enemy.snow_slow_share", r => r.settings.snowSlowShare, (r, v) => r.settings.snowSlowShare = v); // ENEMY-GROUND-1
-            H<SwarmRig>("enemy.slope_slow_share", r => r.settings.slopeSlowShare, (r, v) => r.settings.slopeSlowShare = v); // ENEMY-GROUND-1
-            H<SwarmRig>("enemy.sink_share", r => r.settings.sinkShare, (r, v) => r.settings.sinkShare = v); // ENEMY-GROUND-1
-            H<SwarmRig>("enemy.snow_cost_share", r => r.settings.snowCostShare, (r, v) => r.settings.snowCostShare = v); // ENEMY-GROUND-1
-            H<MoveSettings>("player.walk", s => s.player.walkSpeed, (s, v) => s.player.walkSpeed = v);
-            H<MoveSettings>("player.walk_x", s => s.climb.walkSpeedMul, (s, v) => s.climb.walkSpeedMul = v);
             // STEP-OVER-1: one angle: walking ends, climbing begins, and with it the walk limit, the slide on loose snow and rock, the ledge tops and the full arms
-            H<MoveSettings>("climb.from_deg", s => s.climb.handsFromDeg, (s, v) => { s.climb.handsFromDeg = v; s.climb.handsToDeg = Mathf.Max(50f, v); });
-            H<FreeClimbSettings>("climb.steep_walk_x", s => s.steepWalk, (s, v) => s.steepWalk = v);
-            H<MoveSettings>("player.run", s => s.player.sprintSpeed, (s, v) => s.player.sprintSpeed = v);
             H<CrashWatchSettings>("swarm.hunters", s => s.raidHuntTickets, (s, v) => s.raidHuntTickets = R(v));
             H<CrashWatchSettings>("swarm.biters", s => s.raidBiteTickets, (s, v) => s.raidBiteTickets = R(v));
             // the charger
-            H<BreakerSettings>("charger.health", s => s.hp, (s, v) => s.hp = v);
-            H<BreakerSettings>("charger.shell_share", s => s.armourX, (s, v) => s.armourX = v);
-            H<BreakerSettings>("charger.hit", s => s.hurt, (s, v) => s.hurt = v);
-            H<BreakerSettings>("charger.wind_s", s => s.windS, (s, v) => s.windS = v);
-            H<BreakerSettings>("charger.speed", s => s.chargeMs, (s, v) => s.chargeMs = v);
             // the raid, the patrol, the sleeper
-            H<RaidClockSettings>("raid.most_alive", s => s.maxAlive, (s, v) => s.maxAlive = R(v));
-            H<RaidClockSettings>("raid.charger_wave", s => s.breakerWave, (s, v) => s.breakerWave = R(v));
-            H<SleeperSettings>("raid.group", s => s.groupMax, (s, v) => s.groupMax = R(v));
-            H<SleeperSettings>("raid.sides", s => s.sidesMax, (s, v) => s.sidesMax = R(v));
-            H<SleeperSettings>("raid.spawn_near_m", s => s.spawnM.x, (s, v) => s.spawnM.x = v);
-            H<SleeperSettings>("raid.spawn_far_m", s => s.spawnM.y, (s, v) => s.spawnM.y = v);
             H<CrashWatchSettings>("patrol.machines", s => s.patrolN, (s, v) => s.patrolN = R(v));
             H<CrashWatchSettings>("patrol.after_wake_s", s => s.patrolAfterWakeS, (s, v) => s.patrolAfterWakeS = v);
             H<CrashWatchSettings>("patrol.after_axe_s", s => s.patrolAfterAxeS, (s, v) => s.patrolAfterAxeS = v);
@@ -234,17 +139,9 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("patrol.remove_unseen_s", s => s.removeUnseenS, (s, v) => s.removeUnseenS = v); // OWN-JOB-1
             H<CrashWatchSettings>("sleeper.count", s => s.sleeperN, (s, v) => s.sleeperN = R(v));
             H<CrashWatchSettings>("sleeper.thaw_s", s => s.sleeperThawS, (s, v) => s.sleeperThawS = v);
-            H<SleeperSettings>("sleeper.heat_none_c", s => s.stallC, (s, v) => s.stallC = v);
-            H<SleeperSettings>("sleeper.heat_full_c", s => s.fullC, (s, v) => s.fullC = v);
-            H<SleeperSettings>("sleeper.take_s", s => s.takeHoldS, (s, v) => s.takeHoldS = v);
             H<CrashWatchSettings>("sleeper.most_alive", s => s.sleeperMaxAlive, (s, v) => s.sleeperMaxAlive = R(v));
             H<CrashWatchSettings>("sleeper.charger_from", s => s.sleeperBreakerFrom, (s, v) => s.sleeperBreakerFrom = v);
             H<CrashWatchSettings>("sleeper.chargers", s => s.sleeperBreakersMax, (s, v) => s.sleeperBreakersMax = R(v));
-            for (int w = 0; w < 9; w++)
-            {
-                int i = w; H<RaidClockSettings>($"raid.wave{i + 1}_at_s", s => i < s.atS.Length ? s.atS[i] : float.NaN, (s, v) => { if (i < s.atS.Length) s.atS[i] = v; });
-                H<RaidClockSettings>($"raid.wave{i + 1}_machines", s => i < s.machines.Length ? s.machines[i] : float.NaN, (s, v) => { if (i < s.machines.Length) s.machines[i] = R(v); });
-            }
             MySwitches();
             checkNames = new HashSet<string> { "check.day_air_c", "check.night_air_c", "check.day_felt_c", "check.day_empty_s", "check.night_felt_c", "check.night_empty_s", "check.night_death_s", "check.night_hull_felt_c", "check.log_flame_still_min", "check.log_flame_hull_min", "check.warm_edge_10kw_m",
                 "check.rounds_start", "check.rounds_crash", "check.hits_small", "check.walk_ms", "check.run_ms", "check.swarm_fast_ms", "check.charger_hits_open", "check.raid_total", "check.raid_last_s", "check.thaw_25c_s" };
@@ -269,44 +166,16 @@ namespace GE.Survival.CrashWatch
         }
 
         // where each kind lives now
-        static IEnumerable<object> Live(Type t)
+        static IEnumerable<object> CrashPlaces(Type t)
         {
-            var one = FindAnyObjectByType<OneRig>();
             if (t == typeof(StaticSwitch)) yield break; // a switch on a static: set before the scene loads (EarlyStatics), not here
-            if (t == typeof(DayClockSettings)) { if (one) { if (one.DaySettings) yield return one.DaySettings.clock; if (one.Clock != null && (!one.DaySettings || one.Clock.S != one.DaySettings.clock)) yield return one.Clock.S; } }
             else if (t == typeof(CrashWatchRig)) { if (CrashWatchRig.I) yield return CrashWatchRig.I; }
             else if (t == typeof(CrashWatchSettings)) { if (CrashWatchRig.I) yield return CrashWatchRig.I.S; }
-            else if (t == typeof(NightSettings)) { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings; }
-            else if (t == typeof(ColdSettings)) { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings.cold; foreach (var b in FindObjectsByType<ColdBody>(FindObjectsSortMode.None)) yield return b.Cold; }
-            else if (t == typeof(CampSettings)) { var c = FindAnyObjectByType<CampRig>(); if (c && c.settings) yield return c.settings; }
-            else if (t == typeof(FeltSettings)) { var s = FindAnyObjectByType<SnowRig>(); if (s && s.Settings) yield return s.Settings.felt; }
-            else if (t == typeof(WoodFireSettings)) { var f = FindAnyObjectByType<WoodFireRig>(); if (f) { yield return f.Fire; if (f.W != null && f.W.Set != f.Fire) yield return f.W.Set; } }
-            else if (t == typeof(MoveSettings)) { var m = FindAnyObjectByType<MoveRig>(); if (m && m.Settings) yield return m.Settings; }
-            else if (t == typeof(FreeClimbSettings)) { var f = FindAnyObjectByType<FreeClimber>(FindObjectsInactive.Include); if (f && f.S) yield return f.S; }
-            else if (t == typeof(LoopGun)) { foreach (var g in FindObjectsByType<LoopGun>(FindObjectsSortMode.None)) if (g.Frames[3] != null) yield return g; }
-            else if (t == typeof(SwarmLife)) { foreach (var l in FindObjectsByType<SwarmLife>(FindObjectsSortMode.None)) yield return l; }
-            else if (t == typeof(SwarmRig)) { if (SwarmRig.I) yield return SwarmRig.I; }
             else if (t == typeof(SleeperSettings)) { foreach (var s in CrashWatchSleepers.Made) if (s) yield return s.settings; if (RaidClock.Plain != null) yield return RaidClock.Plain; }
-            else if (t == typeof(RaidClockSettings)) { if (RaidClock.I) yield return RaidClock.I.settings; }
-            else if (t == typeof(BreakerSettings)) { foreach (var b in SwarmBreaker.All) if (b) yield return b.settings; }
-        }
-
-        // every home as it is now, with or without a file (gates): name -> its value in each place it lives, one after the other
-        public static SortedDictionary<string, string> Snapshot()
-        {
-            var d = new SortedDictionary<string, string>(StringComparer.Ordinal); var live = new Dictionary<Type, List<object>>();
-            foreach (var h in homes)
-            {
-                if (!live.TryGetValue(h.On, out var l)) live[h.On] = l = new List<object>(Live(h.On)); string v = ""; foreach (var o in l) v += (v.Length > 0 ? " " : "") + h.Get(o).ToString("R", CultureInfo.InvariantCulture);
-                d[h.Name] = d.TryGetValue(h.Name, out var was) ? was + " | " + v : v;
-            }
-            return d;
         }
 
         // ---------------- the load ----------------
         public Sheet Data; public string From = ""; public int Written { get; private set; } readonly List<Action> undo = new List<Action>();
-        static string Arg(string name) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
-        public static bool SwitchedOff => Array.IndexOf(Environment.GetCommandLineArgs(), "-sheetOff") >= 0; // gates: the game without the file
         public static void Begin(CrashWatchRig r)
         {
             if (I || SwitchedOff) return; I = r.gameObject.AddComponent<CrashWatchSheet>(); I.r = r; I.Load(); I.LoadMine();
@@ -355,59 +224,11 @@ namespace GE.Survival.CrashWatch
             for (int i = undo.Count - 1; i >= 0; i--) undo[i](); undo.Clear(); if (I == this) I = null;
         }
 
-        // ---------------- MY-SWITCHES: the director's own switches ----------------
-        // GrandEngine/my-switches.csv, on his PC only (git ignores it; his fetch, checkout -f, leaves it alone). Read after numbers.csv, every start
-        // of the crash world (not with -sheetOff). A row: name,value (the sheet's five cells are taken too; the rest is not read). 1, on, yes or true
-        // turns a switch on; 0, off, no or false off. A name that is not in Switches, or a value that is none of those, is refused with one log line
-        // and the start goes on. No file: every switch at its default. The list below is the only list (reports/gate/SWITCHES.md must name the same).
-        public const string MineFile = "my-switches.csv";
-        static readonly List<Home> switches = new List<Home>();
-        sealed class StaticSwitch { public static readonly StaticSwitch One = new StaticSwitch(); }
-        static void SwStatic(string name, Func<bool> get, Action<bool> set) => Sw<StaticSwitch>(name, _ => get(), (_, v) => set(v));
-        static void Sw<T>(string name, Func<T, bool> get, Action<T, bool> set) => switches.Add(new Home { Name = name, On = typeof(T), Get = o => get((T)o) ? 1f : 0f, Set = (o, v) => set((T)o, v > 0.5f) });
         static void MySwitches()
         {
-            SwStatic("cam.tight", () => GE.Survival.Core.FollowCamera.TightOn, v => GE.Survival.Core.FollowCamera.TightOn = v); // CAM-TIGHT-1, off: his camera as before it
-            SwStatic("fire.roof", () => WoodFireRig.RoofOn, v => WoodFireRig.RoofOn = v); // ROOF-1, off: snow falls under roofs as before
-            SwStatic("fire.words", () => WoodFireRig.FireWordsOn, v => WoodFireRig.FireWordsOn = v); // FIRE-WORDS-1, off: no fire words (F12)
             SwStatic("craft.slice", () => CraftSlice.SwitchOn, v => CraftSlice.SwitchOn = v); // CRAFT-SLICE-1, off: the old bench (ghost by cloth, F on it)
-            Sw<WoodFireSettings>("fire.cold_wood_sleeps", s => s.coldWoodSleeps, (s, v) => s.coldWoodSleeps = v); // LAG-MEND-A, on by the home Lead's ruling of 29 Dec
         }
-        public static IEnumerable<string> Switches { get { foreach (var h in switches) yield return h.Name; } }
         public readonly Dictionary<string, float> Mine = new Dictionary<string, float>(); public readonly List<string> MineRefused = new List<string>(); public string MineFrom = "";
-        // the rows of the file: what is taken (name -> 1 or 0), and one line for each row refused; allowed: the switch names
-        public static Dictionary<string, float> ParseMine(string text, ICollection<string> allowed, List<string> refused)
-        {
-            var got = new Dictionary<string, float>(); var lines = text.TrimStart('\uFEFF').Replace("\r", "").Split('\n');
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string line = lines[i].Trim().TrimStart('\uFEFF'); if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal) || line.StartsWith("name,", StringComparison.Ordinal)) continue;
-                var c = line.Split(','); string n = c[0].Trim(), v = c.Length > 1 ? c[1].Trim().ToLowerInvariant() : "";
-                if (!allowed.Contains(n)) { refused.Add($"line {i + 1} \"{line}\": {n} is not a switch"); continue; }
-                if (v == "1" || v == "on" || v == "yes" || v == "true") got[n] = 1f;
-                else if (v == "0" || v == "off" || v == "no" || v == "false") got[n] = 0f;
-                else refused.Add($"line {i + 1} \"{line}\": {(v.Length == 0 ? "no value" : v)} is not 1 or 0");
-            }
-            return got;
-        }
-        static string MinePath() { string f = Arg("-mySwitches") ?? Path.Combine(Path.GetDirectoryName(Application.dataPath), MineFile); return !File.Exists(f) && File.Exists(f + ".txt") ? f + ".txt" : f; } // Notepad may add .txt
-        // the switches on a static (SwStatic) are read once as Play starts, before the scene loads: what they change is made before the crash world
-        // reads the file (the crash's land cut is made with the land), and they hold through restarts. Only rows in the file change them; Play's end puts back what was.
-        static readonly List<Action> earlyUndo = new List<Action>(); static bool earlyHooked;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void EarlyStatics()
-        {
-            EarlyUndo(); if (SwitchedOff) return; string f = MinePath(); if (!File.Exists(f)) return;
-            Dictionary<string, float> rows; try { rows = ParseMine(File.ReadAllText(f), new HashSet<string>(Switches), new List<string>()); } catch (Exception) { return; } // the refused lines are said at the crash world's start
-            foreach (var h in switches)
-            {
-                if (h.On != typeof(StaticSwitch) || !rows.TryGetValue(h.Name, out var v)) continue; float was = h.Get(StaticSwitch.One);
-                if (was == v) { Debug.Log($"MY-SWITCHES {h.Name}: already {(v > 0.5f ? "on" : "off")} (before the scene)"); continue; }
-                h.Set(StaticSwitch.One, v); var hh = h; earlyUndo.Add(() => hh.Set(StaticSwitch.One, was)); Debug.Log($"MY-SWITCHES {h.Name}: {(was > 0.5f ? "on" : "off")} -> {(v > 0.5f ? "on" : "off")} (before the scene)");
-            }
-            if (!earlyHooked) { Application.quitting += EarlyUndo; earlyHooked = true; }
-        }
-        static void EarlyUndo() { for (int i = earlyUndo.Count - 1; i >= 0; i--) earlyUndo[i](); earlyUndo.Clear(); }
         void LoadMine()
         {
             MineFrom = MinePath();
