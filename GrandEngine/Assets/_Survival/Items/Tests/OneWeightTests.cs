@@ -103,6 +103,17 @@ namespace GE.Survival.Items.Tests
             Assert.AreEqual(stick.Kg * 3.2f * 3.2f + stick.S[0].Water * stick.S.Length * 3.2f * 3.2f, ArmfulSettings.KgOf(stick), 1e-4f, "what is left of it counts");
         }
 
+        // LoopInventory's one-hand check reads FireKg: as drawn, a snow-soaked stick would pass oneHandMaxKg 1.5 and be refused from the pack
+        [Test]
+        public void OnTheOneHandCheckKeepsTheFiresMeasure()
+        {
+            SizeLook.Set(true, 2f, 1f, 1f); WoodFireRig.RadiusHook = p => p.Kind == "stick" ? 1.6f : 1f; ArmfulSettings.OneWeight = true;
+            var w = new WoodFire(new WoodFireSettings()); var soaked = w.Make("stick", 0.5f, Vector3.zero, Vector3.forward);
+            Assert.Greater(ArmfulSettings.KgOf(soaked), 1.5f, "as drawn, a soaked stick is over the one-hand 1.5 kg");
+            Assert.Less(ArmfulSettings.FireKg(soaked), 1.5f, "the fire's measure keeps it a one-hand piece, as today");
+            ArmfulSettings.OneWeight = false; Assert.AreEqual(ArmfulSettings.KgOf(soaked), ArmfulSettings.FireKg(soaked), 0f, "off they are one number");
+        }
+
         [Test]
         public void OnStoneStaysAsTheFireCountsIt()
         {

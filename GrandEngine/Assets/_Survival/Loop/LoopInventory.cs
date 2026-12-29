@@ -75,7 +75,9 @@ namespace GE.Survival.Loop
             if (WoodRules && p.Kind == "stick" && TryGetComponent<LoopWood>(out var lw) && lw.BundleOf(p) > 1) { why = $"a {p.Name} is carried in the arms, not the pack"; return false; } // BUILD-PLAY-1 note 4
             if (WoodRules && (p.Kind == "round" || p.Kind == "log" || p.Kind == "trunk")) { why = $"a {p.Name} is hauled, never in the pack (split a log at its end into sticks)"; return false; } // BUILD-PLAY-1 rule 2 (the closing paren above)
             if (p.Len > settings.oneHandMaxLenM) { why = $"the {p.Name} is too long for one hand ({p.Len:0.0} m): haul it"; return false; }
-            if (ArmfulSettings.KgOf(p) > settings.oneHandMaxKg) { why = $"the {p.Name} is too heavy for one hand ({ArmfulSettings.KgOf(p):0.0} kg): haul it"; return false; }
+            // ONE-WEIGHT-1: the fire's wood and water with the switch on too. As drawn, a snow-soaked stick (water over a third of its wood)
+            // would pass 1.5 kg and be refused, while the pack counts every stick the same (things.csv); which pieces go in stays as today.
+            if (ArmfulSettings.FireKg(p) > settings.oneHandMaxKg) { why = $"the {p.Name} is too heavy for one hand ({ArmfulSettings.FireKg(p):0.0} kg): haul it"; return false; }
             return true;
         }
         // F-CLAIM (Lead 12-19, for Coder 4's buried box "hold F to dig"): an aimed object sets this; while it returns true, tap F

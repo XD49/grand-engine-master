@@ -27,11 +27,13 @@ namespace GE.Survival.FireScene
         // squared, with the same density. One function for every piece, a standard stick or an odd one (a cut log, a burnt end: what is left
         // of it counts). Stone pieces are drawn as the fire counts them, so they stay. The fire and the physics keep the fire's mass.
         public static bool OneWeight;
-        public static float KgOf(WoodPiece p) => OneWeight ? DrawnKg(p) : p.Kg + p.S[0].Water * p.S.Length;
+        public static float KgOf(WoodPiece p) => OneWeight ? DrawnKg(p) : FireKg(p);
+        /// <summary>What the fire counts: its wood and water (KgOf with the switch off)</summary>
+        public static float FireKg(WoodPiece p) => p.Kg + p.S[0].Water * p.S.Length;
         /// <summary>What the piece weighs as drawn, kg (wood + water)</summary>
         public static float DrawnKg(WoodPiece p)
         {
-            float kg = p.Kg + p.S[0].Water * p.S.Length; if (p.Stone) return kg;
+            float kg = FireKg(p); if (p.Stone) return kg;
             float k = DrawnK(p.Kind, p); return kg * k * k;
         }
         /// <summary>How many times thicker a kind is drawn than the fire counts it (the land's wood size x the drops' look / the fire's own)</summary>

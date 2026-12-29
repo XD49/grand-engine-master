@@ -487,7 +487,7 @@ namespace GE.Survival.FireScene
             if (t != null) { Hold.Stow(t); t.Col.enabled = true; t.Held = false; }
             NextUp();
         }
-        public float DragKg => Dragged == null ? 0f : (Dragged.Kg + Dragged.S[0].Water * Dragged.S.Length) * dragLoad;
+        public float DragKg => Dragged == null ? 0f : ArmfulSettings.KgOf(Dragged) * dragLoad; // ONE-WEIGHT-1: off the same as before (wood + water); on, as drawn
 
         static float Hot(WoodSeg s) => s.S == SegState.Burning ? 2f : s.S == SegState.Ember ? 1f + s.Heat * 0.5f : s.Heat;
         // the warmth the fire gives the body (the snow rig adds it to the air)
