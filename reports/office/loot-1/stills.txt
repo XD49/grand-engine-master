@@ -1,0 +1,15 @@
+=== LOOT-1 gate, batch True
+FORCED: he is put in place, the clock is set, the drops are laid by code, machines are taken away
+ok     an open place far from every fire
+  the glint of the wire at 5 m from him: 0.070 m across, 7.7 pixels of 1080, 100 % strong
+  the glint of the chip at 5 m from him: 0.070 m across, 7.5 pixels of 1080, 100 % strong
+ok     5 m: wire 7.1 m from the camera at 36 % across, 47 % up, light on, chip 7.3 m from the camera at 46 % across, 50 % up, light on; his clock 22:00, Blizzard, fog (1.00, 14.00)
+  the glint of the wire at 12 m from him: 0.070 m across, 3.9 pixels of 1080, 100 % strong
+  the glint of the chip at 12 m from him: 0.070 m across, 3.8 pixels of 1080, 100 % strong
+ok     12 m: wire 13.9 m from the camera at 33 % across, 59 % up, light off, chip 14.1 m from the camera at 41 % across, 61 % up, light off; his clock 22:00, Blizzard, fog (1.00, 14.00)
+  the glint of the wire at 28 m from him: 0.070 m across, 1.8 pixels of 1080, 19 % strong
+  the glint of the chip at 28 m from him: 0.070 m across, 1.8 pixels of 1080, 17 % strong
+ok     28 m: wire 29.8 m from the camera at 31 % across, 67 % up, light off, chip 30.0 m from the camera at 35 % across, 68 % up, light off; his clock 22:00, Blizzard, fog (1.00, 14.00)
+ok     the glint keeps its real size at every distance: 0.070 to 0.070 m
+  one 1920 x 1080 picture drawn and waited for: 5.70 ms without the 40 drops, 5.98 ms with them (middle values of 175 each)
+RESULT LOOT-1 gate: PASSED

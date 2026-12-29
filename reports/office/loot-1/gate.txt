@@ -1,16 +1,24 @@
 === LOOT-1 gate, batch True
 ok     the switch is OFF by default
 ok     OFF = today: 300 forced kills leave 40 machine scraps, the count the old rule gives for the same draws (40), and nothing new is made
-ok     ON: 300 forced kills leave 97 drops and 0 machine scraps
-  what lies there: 10 chip, 6 lens, 27 moving_part, 26 power_cell, 28 wire
-ok     97 of 97 lie on the snow after 3 s
-ok     97 of 97 have their light on, 97 in the colour of their rarity
+ok     ON: 300 forced kills leave 98 drops and 0 machine scraps
+ok     ON: no machine leaves a component
+  what lies there: 9 chip, 4 lens, 32 moving_part, 26 power_cell, 27 wire
+ok     98 of 98 lie on the snow after 3 s
+ok     98 of 98 have their light on, 98 in the colour of their rarity
 ok     at most 40 lie about (40)
-  no machine of the patrol is alive: its real kill is not read
 ok     the charger killed leaves 1 thing: chip
 ok     wire 4 m away stays there
 ok     FORCED: he stands on it: wire in the pack 0 to 3, 0 left lying
 ok     FORCED: the pack full (38 fillers): the lens stays on the snow
 ok     room again: it is taken
+ok     the cost of 40 drops lying, 40 with their light on: 0.024 ms a frame for their own work (limit 0.2, the office's own)
+  the whole frame without drawing: 5.23 ms without them, 5.17 ms with them (it wavers more than they cost)
+ok     he took the rifle
+ok     FORCED: he is put on open ground
+  his aim fell on: Chunk 6,7 ground 5795 times, swarm hit 1 22 times, swarm hit 2 14 times, swarm hit 0 4 times, eye 2 times
+ok     IN PLAY: 3 drops from 21 kills, 0 against the table's things and amounts; by its chances about 6.7 are due: power_cell 1 times (1), moving_part 1 times (3), wire 1 times (4)
+ok     IN PLAY: 54 machines of the patrol came in 6 groups (nearest 1.0 m), 21 died by his rifle (5205 rounds, 45 hits)
+ok     IN PLAY: they left 8 things by the table's own chances (1 power_cell, 3 moving_part, 4 wire still lying, at most 0.4 m from where one died) and 0 machine scraps
 ok     OFF again: no more parts
 RESULT LOOT-1 gate: PASSED

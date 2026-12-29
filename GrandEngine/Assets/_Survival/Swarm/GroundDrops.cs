@@ -10,7 +10,7 @@ namespace GE.Survival.Swarm
     [System.Serializable]
     public sealed class GroundDropSettings
     {
-        [Tooltip("The small light on a drop: strength, how far it lights the snow, m (start values: the find light of the ammo box)")] public float lightStrength = 1.2f, lightRangeM = 3.5f;
+        [Tooltip("The small light on a drop: strength, how far it lights the snow, m (picked from pictures, 30 December: a faint patch, not a lamp)")] public float lightStrength = 0.05f, lightRangeM = 1f;
         [Tooltip("Its glint is seen through fog from this far, m")] public float seenM = 30f;
         [Tooltip("At most this many lie about; the oldest goes")] public int mostLying = 40;
         [Tooltip("Taken by walking within this, m (the machine scrap's own)")] public float takeM = 1.3f;

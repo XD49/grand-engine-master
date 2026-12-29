@@ -234,7 +234,7 @@ fire.shadow_min_kw,5,kW (stand-in; a burning stick is 1 to 3),0,100
 fire.shadow_area_m,30,m (stand-in),1,200
 fire.shadow_margin,0.25,share (stand-in),0,5
 fire.shadow_fade_s,0.8,seconds,0,10
-loot.light_strength,0.1,strength of the small light on a drop; works only with the switch loot.parts on (office stand-in),0,20
+loot.light_strength,0.05,strength of the small light on a drop; works only with the switch loot.parts on (office stand-in),0,20
 loot.light_range_m,1,m; how far that light reaches over the snow (office stand-in),0,20
 loot.seen_m,30,m; how far its glint is seen through fog (office stand-in),0,200
 loot.most_lying,40,drops lying about at most; the oldest goes,1,200
