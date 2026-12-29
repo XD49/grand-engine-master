@@ -23,7 +23,8 @@ namespace GE.Survival.CrashWatch
         public static float ShowOverride = -1f;     // a probe: the body's show share, whatever the hour (-1 = the settings)
         public static CrashWatchRig I { get; private set; }
         static bool hooked;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { hooked = false; I = null; BanksRemoved = 0; NanCaught = 0; /* 12-25: these two counted on through a second Play and a restart, so the rock bank was looked for only every 30th frame there */ }
+        static int AskSeed(TerrainOne t) { var s = I ? I.S : Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); return SwitchedOn(s) ? SeedFor(s, t.Land12kOn, t.Seed) : t.Seed; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { TerrainOne.SeedAsk = AskSeed; hooked = false; I = null; BanksRemoved = 0; NanCaught = 0; /* 12-25: these two counted on through a second Play and a restart, so the rock bank was looked for only every 30th frame there */ }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
