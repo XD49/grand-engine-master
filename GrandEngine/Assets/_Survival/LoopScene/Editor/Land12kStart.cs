@@ -253,7 +253,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (step == 2 && now - liftAt > 16f) { step = 4; Stills(t, "day"); ClockTo(true); }
                 if (step == 4 && now - liftAt > 22f) { step = forest ? 6 : 5; Stills(t, "night"); if (forest) IntoForest(t, now); }
                 if (step >= 6) ForestStep(t, now);
-                if (step == 5 && now - liftAt > 23f) { step = 3; Say($"errors in the start: {errors.Count}"); for (int k = 0; k < errors.Count && k < 12; k++) Say("  " + (errors[k].Length > 400 ? errors[k].Substring(0, 400) : errors[k])); Check(errors.Count == 0, "no error"); Done(); }
+                if (step == 5 && now - liftAt > 23f) { step = 3; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kSleepers") >= 0) SleeperWhy.Run(t, Say); Say($"errors in the start: {errors.Count}"); for (int k = 0; k < errors.Count && k < 12; k++) Say("  " + (errors[k].Length > 400 ? errors[k].Substring(0, 400) : errors[k])); Check(errors.Count == 0, "no error"); Done(); }
             }
             catch (System.Exception e) { Check(false, "exception " + e); Done(); }
         }
