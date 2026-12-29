@@ -109,6 +109,79 @@ namespace GE.Survival.Hud.EditorTools
             Object.Destroy(t);
         }
 
+        // The torch's pool on the snow, read from a picture through his own camera: the red (0-255) of the snow on rings round him,
+        // the mean of five pictures. The snow is found by rays: his body, wood and sky do not count
+        static float[] poolRed;
+        static readonly float[] poolAt = { 1f, 1.5f, 2f, 2.5f, 3f, 3.5f, 4f, 5f, 6f };
+        static IEnumerator SnowPool(string name)
+        {
+            O.Clock.Set(DayClock.DayS(O.DaySettings.clock) + 60f);
+            yield return Kept(0.5);
+            var sum = new float[poolAt.Length];
+            var num = new int[poolAt.Length];
+            var dark = new float[poolAt.Length];
+            for (int go = 0; go < 6; go++)
+            {
+                yield return Kept(0.15);
+                var fire = LoopTorch.I.HeldFire;
+                // the last picture is without the torch's lamp: what the night itself gives the snow
+                bool off = go == 5;
+                if (off && fire) fire.Lamp.enabled = false;
+                var cam = new GameObject("torch pool").AddComponent<Camera>();
+                cam.CopyFrom(Camera.main);
+                LookTest.PostOn(cam);
+                var rt = new RenderTexture(640, 360, 24);
+                cam.targetTexture = rt;
+                cam.aspect = 640f / 360f;
+                cam.Render();
+                if (off && fire) fire.Lamp.enabled = true;
+                RenderTexture.active = rt;
+                var t = new Texture2D(640, 360, TextureFormat.RGB24, false);
+                t.ReadPixels(new Rect(0, 0, 640, 360), 0, 0);
+                t.Apply();
+                RenderTexture.active = null;
+                var me = O.Valley.Player.transform.position;
+                for (int r = 0; r < poolAt.Length; r++)
+                {
+                    float red = 0f;
+                    int n = 0;
+                    for (int k = 0; k < 48; k++)
+                    {
+                        float a = k * Mathf.PI / 24f;
+                        var g = Ground(me + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * poolAt[r]);
+                        var v = cam.WorldToViewportPoint(g);
+                        if (v.z <= 0f || v.x < 0.01f || v.x > 0.99f || v.y < 0.01f || v.y > 0.99f) continue;
+                        var to = g - cam.transform.position;
+                        if (Physics.Raycast(cam.transform.position, to.normalized, to.magnitude - 0.3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                        red += t.GetPixel((int)(v.x * 640f), (int)(v.y * 360f)).r * 255f;
+                        n++;
+                    }
+                    if (off) dark[r] = n > 0 ? red / n : -1f;
+                    else if (n > 0)
+                    {
+                        sum[r] += red / n;
+                        num[r]++;
+                    }
+                }
+                cam.targetTexture = null;
+                Object.Destroy(cam.gameObject);
+                Object.Destroy(rt);
+                Object.Destroy(t);
+            }
+            poolRed = sum.Select((s, r) => num[r] > 0 ? s / num[r] : -1f).ToArray();
+            Log($"   the snow in the picture, {name}: red at " + string.Join(", ", poolAt.Select((m, r) => $"{m:0.0} m {poolRed[r]:0} (lamp off {dark[r]:0})")));
+            var body = O.Valley.Player.transform.position;
+            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                if (l.type != LightType.Directional && l.enabled && (l.transform.position - body).magnitude < 8f) Log($"   a light near him: {l.name}, reach {l.range:0.0} m, strength {l.intensity:0.00}, {(l.transform.position - body).magnitude:0.0} m off");
+        }
+        // how far out the snow is still redder than this, m
+        static float PoolWide(float[] red, float over)
+        {
+            float to = 0f;
+            for (int r = 0; r < red.Length; r++) if (red[r] >= over) to = poolAt[r];
+            return to;
+        }
+
         static IEnumerator RunTorch()
         {
             Say(!LoopTorch.On, "fire.torch is off as the game stands");
@@ -189,6 +262,8 @@ namespace GE.Survival.Hud.EditorTools
             yield return Until(() => TorchRule.Left(p) < 0.55f || !TorchLit(p), 200);
             Say(TorchLit(p), $"half way at {Time.timeAsDouble - torchT0:0} s: drawn {DrawnM(p):0.00} m; {Parts(p)}");
             yield return TorchStill("half");
+            yield return SnowPool("half way");
+            var redHalf = poolRed;
             yield return Until(() => T.Warnings > 0 || !TorchLit(p), 200);
             double warnAt = Time.timeAsDouble - torchT0;
             float health = Cold.Health;
@@ -200,6 +275,22 @@ namespace GE.Survival.Hud.EditorTools
             Say(p.S.Sum(s => s.Kw) < 0.3f * kwOn, "the flame has sunk to under a third");
             Say(T.LampReachM > 0f && T.LampReachM < 0.6f * reachNew, $"its light reaches {T.LampReachM:0.0} m now, strength {T.LampK:0.00}, against {reachNew:0.0} m");
             yield return TorchStill("at_the_hand");
+            yield return SnowPool("at the hand");
+            // the picture decides: the same rings on the snow, as the player sees them
+            var rings = Enumerable.Range(0, poolAt.Length).Where(r => redHalf[r] >= 0f && poolRed[r] >= 0f).ToArray();
+            Say(rings.Length >= 4, $"{rings.Length} rings of snow seen in both pictures");
+            if (rings.Length > 0)
+            {
+                float most = rings.Max(r => redHalf[r]);
+                float least = Mathf.Min(rings.Min(r => redHalf[r]), rings.Min(r => poolRed[r]));
+                float over = (most + least) * 0.5f;
+                float wide0 = PoolWide(redHalf, over);
+                float wide1 = PoolWide(poolRed, over);
+                float mean0 = rings.Average(r => redHalf[r]);
+                float mean1 = rings.Average(r => poolRed[r]);
+                Say(wide1 <= 0.75f * wide0 && mean1 <= 0.8f * mean0, $"IN THE PICTURE the pool on the snow is smaller at the hand: {wide1:0.0} m wide against {wide0:0.0} m (red over {over:0}), the snow {mean1:0} against {mean0:0}");
+            }
+            Say(T.Cracks >= 8, $"crackles over the last {LoopTorch.S.lowM * 100f:0} cm: {T.Cracks}");
             keepWell = false;
             Cold.Health = 80f;
             int hurts = T.Hurts;
@@ -339,11 +430,15 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(10);
             Say(!W.Pieces.Contains(p) || p.Kg < before - 0.02f * full && p.S.Any(s => s.QOther > 0.05f), $"it is fuel again: {before * 1000f:0} g -> {Parts(p)} in 10 s");
 
-            // a fire he stands at and looks at still says that it goes down
-            foreach (var l in W.Pieces.Where(q => !q.Held && Flat(q.Mid - fireAt).magnitude < 2.5f))
-                for (int i = 0; i < l.S.Length; i++)
-                    if (l.S[i].S == SegState.Burning) l.S[i].S = SegState.Ember;
-            yield return Until(() => Wood.LastSay.Contains("down to embers"), 3);
+            // A fire he stands at still says that it goes down. First as run 3 did it: embers with their wood still on them, to see if they flare up again
+            Wood.Say("-");
+            yield return ToEmbers(fireAt, false);
+            // then wood burnt down to its embers, which cannot flame again
+            if (!Wood.LastSay.Contains("down to embers"))
+            {
+                Wood.Say("-");
+                yield return ToEmbers(fireAt, true);
+            }
             Say(Wood.LastSay.Contains("down to embers"), $"the fire before him goes down and he is told: \"{Wood.LastSay}\"");
 
             // blown out, by the small fire's own rule
@@ -374,14 +469,18 @@ namespace GE.Survival.Hud.EditorTools
             int hurtsWas = T.Hurts;
             yield return IntoHand(p);
             torchT0 = Time.timeAsDouble;
-            yield return Kept(20);
-            Log($"a found stick, fire.fat_sticks on: {fat * 1000f:0} g, x{fat / full:0.00}; blown out at {TorchRule.OutAtMs(W, p):0.0} m/s, the wind now {Wood.WindMs:0.0}; {Parts(p)}");
-            yield return TorchStill("fat");
             Wood.Say("-");
             string told = "";
             yield return Until(() =>
             {
-                if (Wood.LastSay.StartsWith("the fire is")) told = Wood.LastSay;
+                if (Wood.LastSay.StartsWith("the fire")) told = Wood.LastSay;
+                return false;
+            }, 20);
+            Log($"a found stick, fire.fat_sticks on: {fat * 1000f:0} g, x{fat / full:0.00}; blown out at {TorchRule.OutAtMs(W, p):0.0} m/s, the wind now {Wood.WindMs:0.0}; {Parts(p)}");
+            yield return TorchStill("fat");
+            yield return Until(() =>
+            {
+                if (Wood.LastSay.StartsWith("the fire")) told = Wood.LastSay;
                 return T.Hurts > hurtsWas || !TorchLit(p);
             }, 900);
             Say(told == "", $"with the torch in his hand no far fire speaks up: \"{told}\"");
@@ -395,6 +494,31 @@ namespace GE.Survival.Hud.EditorTools
             Say(TorchHook.Step == null && TorchHook.Foot == null && TorchHook.Look == null && !LoopTorch.I, "off again: the hooks are empty, nothing of it is left");
             keepWell = false;
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
+        }
+
+        static IEnumerator ToEmbers(Vector3 fireAt, bool burntDown)
+        {
+            var near = Wood.W.Pieces.Where(q => !q.Held && Flat(q.Mid - fireAt).magnitude < 2.5f).ToList();
+            foreach (var l in near)
+                for (int i = 0; i < l.S.Length; i++)
+                {
+                    if (l.S[i].S != SegState.Burning) continue;
+                    l.S[i].S = SegState.Ember;
+                    if (burntDown) l.S[i].Kg = Mathf.Min(l.S[i].Kg, 0.9f * Wood.W.Set.emberShare * l.S[i].Kg0);
+                }
+            int flames = 0;
+            int frames = 0;
+            var quiet = new HashSet<string>();
+            double to = Time.timeAsDouble + 3;
+            while (Time.timeAsDouble < to && !Wood.LastSay.Contains("down to embers"))
+            {
+                Keep();
+                yield return null;
+                frames++;
+                if (near.Any(l => l.S.Any(s => s.S == SegState.Burning))) flames++;
+                if (LoopTorch.Quiet != "") quiet.Add(LoopTorch.Quiet);
+            }
+            Log($"   to embers ({(burntDown ? "burnt down" : "wood still on them")}): a flame again in {flames} of {frames} frames; the word held back because: {(quiet.Count > 0 ? string.Join(", ", quiet) : "never")}; the last words \"{Wood.LastSay}\"");
         }
 
         // how long a stick would last, from 20 s of its burning

@@ -57,6 +57,7 @@ fire.torch_pull_m,0.12,m the hand jerks back (stand-in),0,0.5
 fire.torch_low_m,0.2,m of stick before the hand where the flame starts to sink (stand-in),0.02,1
 fire.torch_low_kw,0.2,share of the flame left at the hand (stand-in),0,1
 fire.torch_low_reach,0.45,share of the light reach left at the hand (stand-in),0.1,1
+fire.torch_low_light,0.4,share of the light strength left at the hand (stand-in),0,1
 fire.torch_pile_m,0.3,m from hot wood where a thrown one lies down on the pile (stand-in),0,2
 fire.torch_word_m,8,m within which a fire going down is told (stand-in),0,100
 fire.match_cm,2,cm (a match lights wood thinner than this; read only with fire.fat_sticks on; home's pick 29 Dec),0.5,5

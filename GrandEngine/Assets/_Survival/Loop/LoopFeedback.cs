@@ -99,7 +99,7 @@ namespace GE.Survival.Loop
             {
                 if (st == 1 && fireState == 2) { if (tell) Word("the fire is down to embers: feed it", LoopSound.FireEmbers); }
                 else if (st == 0) { if (tell) Word("the fire is dead", LoopSound.FireDies); }
-                else if (st == 2) Word("the fire catches", LoopSound.FireCatches);
+                else if (st == 2) { if (tell) Word("the fire catches", LoopSound.FireCatches); }
             }
             fireState = st;
 

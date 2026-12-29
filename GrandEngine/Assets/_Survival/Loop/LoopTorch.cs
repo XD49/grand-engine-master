@@ -33,6 +33,7 @@ namespace GE.Survival.Loop
         // what is left of the flame at the hand, and of its light's reach
         public float lowKw = 0.2f;
         public float lowReach = 0.45f;
+        public float lowLight = 0.4f;
         // a throw that comes down this near to hot wood lies down on it
         public float pileM = 0.3f;
         // the words of a fire going down are for one he stands at
@@ -54,6 +55,7 @@ namespace GE.Survival.Loop
             SheetRows.H<TorchSettings>("fire.torch_low_m", s => s.lowM, (s, v) => s.lowM = v);
             SheetRows.H<TorchSettings>("fire.torch_low_kw", s => s.lowKw, (s, v) => s.lowKw = v);
             SheetRows.H<TorchSettings>("fire.torch_low_reach", s => s.lowReach, (s, v) => s.lowReach = v);
+            SheetRows.H<TorchSettings>("fire.torch_low_light", s => s.lowLight, (s, v) => s.lowLight = v);
             SheetRows.H<TorchSettings>("fire.torch_pile_m", s => s.pileM, (s, v) => s.pileM = v);
             SheetRows.H<TorchSettings>("fire.torch_word_m", s => s.wordM, (s, v) => s.wordM = v);
             SheetRows.SwStatic("fire.torch", () => LoopTorch.On, v => LoopTorch.On = v);
@@ -257,11 +259,15 @@ namespace GE.Survival.Loop
         public float LampReachM { get; private set; }
         public float LampK { get; private set; }
         public int Laids { get; private set; }
+        public int Cracks { get; private set; }
+        public FireView HeldFire { get; private set; }
+        // why the last word of a fire was held back ("" : it was not)
+        public static string Quiet { get; private set; } = "";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Match()
         {
-            if (on && !I) DontDestroyOnLoad(new GameObject("Torch", typeof(LoopTorch)));
+            if (on && !I) DontDestroyOnLoad(new GameObject("Torch", typeof(LoopTorch), typeof(LoopTorchLight)));
             if (!on && I) Destroy(I.gameObject);
         }
 
@@ -572,23 +578,27 @@ namespace GE.Survival.Loop
             float low = Low(t);
             if (low <= 0f || Time.time < nextCrack) return;
             nextCrack = Time.time + Mathf.Lerp(5f, 0.8f, low) * UnityEngine.Random.Range(0.7f, 1.3f);
+            Cracks++;
             Sfx.Play("wood_crack_01", Along(p, t, t.Drawn), Mathf.Lerp(0.12f, 0.35f, low), UnityEngine.Random.Range(1.5f, 1.9f));
         }
 
-        // the light, after the fire's own view has set it for this frame: near the end its pool on the snow draws in and it gutters
-        void LateUpdate()
+        // The light, when all else has set it for this frame: near the end its pool on the snow draws in and it gutters.
+        // Called by LoopTorchLight: the night look (LookTest, 6200) gives a held flame at least 9 m and 3 of strength whatever it burns
+        internal void Light()
         {
+            HeldFire = null;
             LampReachM = 0f;
             LampK = 0f;
             if (!rig || rig.Live == null || !Torches.TryGetValue(rig.Live, out var t) || !t.Alight) return;
             var v = HeldView(Along(rig.Live, t, t.Drawn));
             if (!v) return;
+            HeldFire = v;
             float low = Low(t);
             if (low > 0f)
             {
                 float dip = Mathf.Clamp01(Mathf.PerlinNoise(Time.time * 6f, 3.7f) * 2f - 0.9f);
                 v.Lamp.range *= Mathf.Lerp(1f, S.lowReach, low);
-                v.Lamp.intensity *= Mathf.Lerp(1f, 0.6f, low) * (1f - 0.7f * low * dip);
+                v.Lamp.intensity *= Mathf.Lerp(1f, S.lowLight, low) * (1f - 0.7f * low * dip);
             }
             LampReachM = v.Lamp.range;
             LampK = v.Lamp.intensity;
@@ -665,11 +675,21 @@ namespace GE.Survival.Loop
         static bool torchFire;
         static readonly RaycastHit[] seen = new RaycastHit[32];
 
-        // "the fire is down to embers" and "the fire is dead" are for a fire he stands at and sees, and never for a stick he carried.
+        // The words of a fire (it catches, it is down to embers, it is dead) are for one he stands at, or one near that he sees,
+        // and never for a stick he carried.
         // Asked every frame: a dead fire has no wood left to tell what it was. With fire.torch off the words come as before
         public static bool Tells(WoodFireRig r, Vector2 fire, int state)
         {
-            if (!on || !I) return true;
+            Quiet = Why(r, fire, state);
+            return Quiet == "";
+        }
+
+        // at arm's length he knows his fire without looking at it
+        const float AtItM = 3f;
+
+        static string Why(WoodFireRig r, Vector2 fire, int state)
+        {
+            if (!on || !I) return "";
             bool stick = false;
             bool wood = false;
             if (state > 0)
@@ -682,23 +702,32 @@ namespace GE.Survival.Loop
                 }
                 torchFire = stick && !wood;
             }
-            if (torchFire) return false;
+            if (torchFire) return "it is only a torch he put down";
             if (!I.one) I.one = FindAnyObjectByType<OneRig>();
-            if (!I.one || I.one.Valley == null || !I.one.Valley.Player || !I.one.Valley.Camera) return true;
+            if (!I.one || I.one.Valley == null || !I.one.Valley.Player || !I.one.Valley.Camera) return "";
             var me = I.one.Valley.Player.transform;
-            if (Vector2.Distance(new Vector2(me.position.x, me.position.z), fire) > S.wordM) return false;
+            float d = Vector2.Distance(new Vector2(me.position.x, me.position.z), fire);
+            if (d <= Mathf.Min(AtItM, S.wordM)) return "";
+            if (d > S.wordM) return $"it is {d:0.0} m away";
             var at = new Vector3(fire.x, I.one.Valley.Ground.SurfaceHeight(fire.x, fire.y) + 0.4f, fire.y);
             var cam = I.one.Valley.Camera.Cam;
             var on2 = cam.WorldToViewportPoint(at);
-            if (on2.z <= 0f || on2.x < 0f || on2.x > 1f || on2.y < 0f || on2.y > 1f) return false;
-            var to = at - cam.transform.position;
-            int n = Physics.RaycastNonAlloc(cam.transform.position, to.normalized, seen, to.magnitude - 0.3f, ~0, QueryTriggerInteraction.Ignore);
+            if (on2.z <= 0f || on2.x < 0f || on2.x > 1f || on2.y < 0f || on2.y > 1f) return "it is outside his view";
+            // his own eyes or the camera's: one of them is enough
+            string first = Behind(r, me, cam.transform.position, at);
+            return first == "" || Behind(r, me, me.position + Vector3.up * 1.6f, at) == "" ? "" : "it is behind " + first;
+        }
+
+        static string Behind(WoodFireRig r, Transform me, Vector3 eye, Vector3 at)
+        {
+            var to = at - eye;
+            int n = Physics.RaycastNonAlloc(eye, to.normalized, seen, to.magnitude - 0.3f, ~0, QueryTriggerInteraction.Ignore);
             for (int k = 0; k < n; k++)
             {
                 var h = seen[k].collider;
-                if (!h.GetComponent<HoldPiece>() && !h.transform.IsChildOf(me) && h != r.Hold.KeepOut) return false;
+                if (!h.GetComponentInParent<HoldPiece>() && !h.transform.IsChildOf(me) && h != r.Hold.KeepOut) return h.name;
             }
-            return true;
+            return "";
         }
 
         void Jerk(float k, string sound)
@@ -707,6 +736,16 @@ namespace GE.Survival.Loop
             jerkK = k;
             if (!one) one = FindAnyObjectByType<OneRig>();
             if (one && one.Valley != null && one.Valley.Player) Sfx.Play(sound, one.Valley.Player.transform.position + Vector3.up * 1.5f, 0.8f, 1f);
+        }
+    }
+
+    // after LookTest (6200), which sets every fire lamp again at night, the held one too
+    [DefaultExecutionOrder(6300)]
+    public sealed class LoopTorchLight : MonoBehaviour
+    {
+        void LateUpdate()
+        {
+            if (LoopTorch.I) LoopTorch.I.Light();
         }
     }
 }
