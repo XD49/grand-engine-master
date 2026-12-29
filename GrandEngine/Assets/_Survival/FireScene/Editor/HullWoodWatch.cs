@@ -77,7 +77,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (now >= nextT)
             {
                 nextT = now + EveryS;
-                Debug.Log($"HULLWATCH {Clock} gap {GapText()} | " + string.Join(" | ", wood.Select(p => $"{Name(p)}: {(Alive(p) ? State(p) + $", {Flat(p.Mid - laid[p]).magnitude * 100f:0} cm from laid, body {Body(p)}" : "gone")}")));
+                Debug.Log($"HULLWATCH {Clock} gap {GapText()} | " + string.Join(" | ", wood.Select(p => $"{Name(p)}: {(Alive(p) ? State(p) + $", {Flat(p.Mid - laid[p]).magnitude * 100f:0} cm from laid, body {Body(p)}" : "gone")}")) + " | " + Roof());
             }
         }
 
@@ -110,6 +110,14 @@ namespace GE.Survival.FireScene.EditorTools
             if (b != null && b.Awake) yield return "PHYSICS (its body awake" + (shrinkNow ? ", after a shrink" : "") + (movedNow.Any(q => q != p) ? ", the other branch moving too" : "") + ")";
             else if (b != null && b.Held) yield return "PHYSICS (its body held)";
             if (snowed) yield return "SNOW (snow landed on it)";
+        }
+
+        // fire.roof's proof: is anything asked over the fire (the hook), and how many of the branches' parts the fire model keeps falling snow off (WoodFire.NoFallOn), and the snow lying on them
+        static string Roof()
+        {
+            int under = 0, n = 0; float snow = 0f;
+            foreach (var p in wood) { if (!Alive(p)) continue; snow += p.SnowKg; for (int i = 0; i < p.S.Length; i++) { n++; if (fire.W.NoFallOn(p, p.S[i])) under++; } }
+            return $"ROOF hook {(fire.W.Overhead != null ? "on" : "OFF")}, parts kept from falling snow {under} of {n}, snow on the branches {snow * 1000f:0} g";
         }
 
         static string Body(WoodPiece p) { var b = fire.Bodies?.List.FirstOrDefault(x => x.P == p); return b == null ? "none" : b.Awake ? "awake" : b.Frozen ? "at rest" : "held"; }
