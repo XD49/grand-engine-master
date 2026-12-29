@@ -869,6 +869,8 @@ namespace GE.Survival.Terrain
             return Mathf.Max(0f, (RiverLevelAt(a) - RiverLevelAt(b)) / Mathf.Max(1f, (river[b] - river[a]).magnitude));
         }
         static float Hash01(Vector2 m) => Mathf.Repeat(Mathf.Sin(m.x * 12.9898f + m.y * 78.233f) * 43758.547f, 1f);
+        /// <summary>LAND-12K-1: a river's or creek's water stands here (world metres), not a pond's or lake's</summary>
+        public bool RunningAt(float x, float z) { var m = new Vector2(x + SpawnM.x, z + SpawnM.y); if (!Wet(m)) return false; var k = WaterKindAt(m); return k == PointWater.River || k == PointWater.Creek; }
         bool Wet(Vector2 m) => WaterLevelM(m.x, m.y, out _, out _, out _) > HeightM(m.x, m.y);
         float maxChannelHalf = -1f;
         float MaxChannelHalf()

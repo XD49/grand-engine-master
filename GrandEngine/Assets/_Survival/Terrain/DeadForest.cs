@@ -74,7 +74,11 @@ namespace GE.Survival.Terrain
         public static float BigRockBankM = 6f; // a stand-in (Lead 29 Dec); its row in numbers.csv is forest.big_rock_bank_m
         public bool BigRockMayLie(float x, float z)
         {
-            float bankM = BigRockBankM; if (Share(x, z) <= 0f) return true; var p = default(PointInfo); land.WaterNear(x, z, bankM + 1f, ref p); return p.Water != PointWater.None && p.Running && p.WaterDist <= bankM;
+            if (Share(x, z) <= 0f || land.RunningAt(x, z)) return true;
+            // running water that stands there, looked for on a 0.5 m grid: the land's nearest-water answer takes a lake's shore for the creek that runs into it, and once a dry line for water
+            float bankM = BigRockBankM; const float step = 0.5f; int n = Mathf.FloorToInt(bankM / step);
+            for (int j = -n; j <= n; j++) for (int i = -n; i <= n; i++) { float dx = i * step, dz = j * step; if (dx * dx + dz * dz <= bankM * bankM && land.RunningAt(x + dx, z + dz)) return true; }
+            return false;
         }
         public static Vector2Int CellOf(float x, float z) => new Vector2Int(Mathf.FloorToInt(x / CellM), Mathf.FloorToInt(z / CellM));
         bool Raw(int cx, int cz, out Vector2 p, out float pick)
