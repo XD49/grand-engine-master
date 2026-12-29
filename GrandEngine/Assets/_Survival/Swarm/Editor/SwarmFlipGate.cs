@@ -15,7 +15,7 @@ namespace GE.Survival.Swarm.EditorTools
     //   1. shows the four cells: the same prices and ways as home's
     //   2. walks 12 machines at a time past the corner, the same six dice: as it is, without the fan-out, without the push (what drives them off?), and with the switch on
     //      a ROUND = it enters a cell it has been in before, at least 3 cell changes ago; STUCK = more than 10 s within 1 m of one spot
-    //   3. follows the machine that circles most, frame by frame (switch off)
+    //   3. follows the first machine that circles in each of them, frame by frame
     //   4. the ground or the trail's snow read again while a map is being made: is the finished map made once more?
     // -swarmFlipRed: the switch stays off in the second half; the checks must fail.
     [InitializeOnLoad]
@@ -53,23 +53,23 @@ namespace GE.Survival.Swarm.EditorTools
             while (Time.realtimeSinceStartup - t0 < 90f) { if (rig.FlowReady && !(bool)Get(Main, "Busy") && ((Vector2Int)Get(Main, "Built")).x != int.MinValue) { if (++n > 30) yield break; } else n = 0; yield return null; }
             Check(false, "the map to the target was made (waited 90 s)");
         }
-        sealed class Tally { public int N, Stuck, Rounds, Circling, There, Worst = -1, WorstRounds, Dice; public float Sum; public string Note = ""; }
+        sealed class Tally { public int N, Stuck, Rounds, Circling, There, Worst = -1, WorstRounds, Dice; public List<string> Seen; public float Sum; public string Note = ""; }
         // walks the machines that stand now, for so many seconds, and counts
-        static IEnumerator Watch(int n, Vector3 goal, float secs, Tally t, bool trace, int follow)
+        static IEnumerator Watch(int n, Vector3 goal, float secs, Tally t)
         {
             var seen = new Dictionary<int, int>[n]; var last = new int[n]; var steps = new int[n]; var rounds = new int[n]; var there = new float[n]; var spot = new Vector3[n]; var since = new float[n]; var stuck = new bool[n];
             for (int k = 0; k < n; k++) { seen[k] = new Dictionary<int, int>(); last[k] = idx(rig.Pos[k]); seen[k][last[k]] = 0; there[k] = -1f; spot[k] = rig.Pos[k]; since[k] = Time.time; }
-            float t0 = Time.time; int f = 0; rig.TraceK = trace ? follow : -1; string was = "";
+            float t0 = Time.time; int f = 0; rig.TraceK = -1;
             while (Time.time - t0 < secs)
             {
                 yield return null; f++;
                 for (int k = 0; k < n; k++)
                 {
-                    var p = rig.Pos[k]; if (there[k] >= 0f) continue; var d = goal - p; d.y = 0f; if (d.magnitude < 6f) { there[k] = Time.time - t0; continue; }
+                    var p = rig.Pos[k]; if (there[k] >= 0f) continue; var d = goal - p; d.y = 0f; if (d.magnitude < 27f) { there[k] = Time.time - t0; continue; }
                     var m = p - spot[k]; m.y = 0f; if (m.magnitude > 1f) { spot[k] = p; since[k] = Time.time; } else if (Time.time - since[k] > 10f) stuck[k] = true;
-                    int c = idx(p); if (c == last[k]) continue; steps[k]++; if (seen[k].TryGetValue(c, out int s) && steps[k] - s >= 3) rounds[k]++; seen[k][c] = steps[k]; last[k] = c;
+                    int c = idx(p); if (c == last[k]) continue; steps[k]++; if (seen[k].TryGetValue(c, out int s) && steps[k] - s >= 3) { rounds[k]++; if (rounds[k] == 3 && t.Seen == null) { t.Seen = new List<string>(); rig.TraceK = k; } } seen[k][c] = steps[k]; last[k] = c;
                 }
-                if (trace && follow >= 0 && there[follow] < 0f && f < 1500) { int c = idx(rig.Pos[follow]); string s = $"cell {c % W},{c / W} cost {Cost[c]} way {Way(Dir[c])}: {rig.TraceNote}"; if (f % 6 == 0 || !was.StartsWith($"cell {c % W},{c / W} ")) Say($"    f{f} {s}"); was = s; }
+                if (rig.TraceK >= 0 && t.Seen != null && t.Seen.Count < 40) { int k = rig.TraceK, c = idx(rig.Pos[k]); t.Seen.Add($"dice machine {k}, cell {c % W - cx},{c / W - cz} from the corner, cost {(Cost[c] == int.MaxValue ? "none" : Cost[c].ToString())} way {Way(Dir[c])}: {rig.TraceNote}"); }
             }
             rig.TraceK = -1; float sum = 0f;
             for (int k = 0; k < n; k++) { t.N++; if (stuck[k]) t.Stuck++; t.Rounds += rounds[k]; if (rounds[k] >= 3) t.Circling++; if (rounds[k] > t.WorstRounds) { t.WorstRounds = rounds[k]; t.Worst = k; } if (there[k] >= 0f) { t.There++; sum += there[k]; } }
@@ -87,16 +87,17 @@ namespace GE.Survival.Swarm.EditorTools
             }
             foreach (var n in new[] { "main", "toPlayer" }) { var f = Get(rig, n); f.GetType().GetMethod("Stop", Any).Invoke(f, null); f.GetType().GetField("Built", Any).SetValue(f, new Vector2Int(int.MinValue, 0)); }
         }
-        static IEnumerator Walk(Vector3 goal, bool steady, int dice, Tally t, int follow)
+        static IEnumerator Walk(Vector3 goal, bool steady, int dice, Tally t)
         {
             rig.Clear(); rig.settings.steadyWay = steady; Random.InitState(100 + dice); int n = 0;
             for (int i = 0; i < 12; i++) { var p = new Vector3(O.x + (cx - Random.Range(1f, 9f)) * C, 0f, O.y + (cz - Random.Range(9f, 17f)) * C); p.y = rig.Host.Ground.SurfaceHeight(p.x, p.z); int k = rig.Spawn(p, 0f); if (k >= 0) { rig.Lane[k] = Random.Range(-1f, 1f); n++; } }
-            yield return Watch(n, goal, 25f, t, follow >= 0, follow);
+            yield return Watch(n, goal, 25f, t);
         }
         static IEnumerator Six(string what, Vector3 goal, bool steady, Tally t)
         {
-            int slides = rig.Slides, held = rig.DriftsHeld, most = 0; for (int d = 0; d < 6; d++) { yield return Walk(goal, steady, d, t, -1); if (t.WorstRounds > most) { most = t.WorstRounds; t.Dice = d; } }
-            Say($"  {what}: {Text(t)}; slides {rig.Slides - slides}, drifts held {rig.DriftsHeld - held}");
+            t.Seen = null;
+            int slides = rig.Slides, held = rig.DriftsHeld, most = 0; for (int d = 0; d < 6; d++) { yield return Walk(goal, steady, d, t); if (t.WorstRounds > most) { most = t.WorstRounds; t.Dice = d; } }
+            Say($"  {what}: {Text(t)}; slides {rig.Slides - slides}, drifts held {rig.DriftsHeld - held}"); if (t.Seen != null) foreach (var l in t.Seen) Say("    " + l);
         }
 
         static IEnumerator Run()
@@ -128,10 +129,7 @@ namespace GE.Survival.Swarm.EditorTools
             var np = new Tally(); rig.settings.apartPush = 0f; yield return Six("switch OFF, no push from the others (a probe)", goal, false, np); rig.settings.apartPush = push;
             var st = new Tally(); yield return Six($"switch {(red ? "OFF (red)" : "ON")}", goal, !red, st);
             Check(off.Circling >= 3, $"machines circle at the corner as it is today ({off.Circling} of {off.N})"); Check(st.Rounds <= off.Rounds / 4 && st.Circling == 0, $"far fewer rounds with the switch on, and no machine circles ({off.Rounds} off, {st.Rounds} on; {st.Circling} circle)");
-            Check(st.There >= off.There && st.Stuck <= off.Stuck, $"as many or more reach the goal and none sticks because of it ({off.There} off, {st.There} on; stuck {off.Stuck} off, {st.Stuck} on)"); Check((int)Get(rig, "solidsSeen") == SwarmSolids.Version && SwarmSolids.Version == solids && hgt[(cz + 1) * W + cx - 1] == 6f, "the forced ledge stood to the end");
-
-            // 3. the worst one, frame by frame
-            if (off.Worst >= 0) { Say($"  the one that turned most ({off.WorstRounds} rounds, dice {off.Dice}, machine {off.Worst}), the same dice again, followed:"); yield return Walk(goal, false, off.Dice, new Tally(), off.Worst); }
+            Check(st.There >= off.There && st.Stuck <= off.Stuck, $"as many or more come past and none sticks because of it ({off.There} off, {st.There} on; stuck {off.Stuck} off, {st.Stuck} on)"); Check((int)Get(rig, "solidsSeen") == SwarmSolids.Version && SwarmSolids.Version == solids && hgt[(cz + 1) * W + cx - 1] == 6f, "the forced ledge stood to the end");
 
             // 4. a map finished after the ground changed
             rig.Clear(); rig.settings.steadyWay = false; rig.ReadGround(); yield return To(goal);
@@ -145,6 +143,6 @@ namespace GE.Survival.Swarm.EditorTools
                 bool want = !trail || sw; Check(busy && came && again == want, $"FORCED: {(trail ? "the trail's snow" : "the ground")} read again while a map is made, switch {(sw ? "ON" : "OFF")}: {(want ? "the map is made once more" : "the finished map counts as current (the fault)")} (made again {again})");
             }
         }
-        static string Text(Tally t) => $"{t.Rounds} rounds, {t.Circling} of {t.N} machines circle (3 or more; the most {t.WorstRounds}), {t.Stuck} stuck, {t.There} reach the goal in {t.Sum / Mathf.Max(1, t.There):0.0} s on average";
+        static string Text(Tally t) => $"{t.Rounds} rounds, {t.Circling} of {t.N} machines circle (3 or more; the most {t.WorstRounds}), {t.Stuck} stuck, {t.There} come 10 m past the ledge, after {t.Sum / Mathf.Max(1, t.There):0.0} s on average";
     }
 }

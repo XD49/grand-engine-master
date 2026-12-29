@@ -901,13 +901,14 @@ namespace GE.Survival.Swarm
             for (int i = 1; i <= n; i++) { int b = Idx(p + d * (i / (float)n)); if (b == a) continue; if (StepCost(a, b) < 0 || wall[b] != 0) return false; a = b; }
             return true;
         }
-        // SWARM-FLIP-1: the step a to b is a drift off its way that it cannot undo: b is dearer on its own map, the step back up is closed, and
-        // its way from a does not lead over b (a diagonal way may cut both cells beside it)
+        // SWARM-FLIP-1: the step a to b is a drift off its way that it cannot undo: b is dearer on its own map and the step back up is closed. A diagonal
+        // way may cut the cells beside it, but not a dearer one from which the step on to where the way leads is closed (the low cell under a ledge)
         bool Drifts(Flow fl, int a, int b)
         {
-            if (!fl.Ready || fl.Cost[a] == int.MaxValue || fl.Cost[b] <= fl.Cost[a] || StepCost(b, a) >= 0) return false;
+            if (!fl.Ready || fl.Cost[a] == int.MaxValue || fl.Cost[b] <= fl.Cost[a]) return false;
             int dx = b % fnx - a % fnx, dz = b / fnx - a / fnx; var d = fl.Dir[a]; int wx = d.x > 0.1f ? 1 : d.x < -0.1f ? -1 : 0, wz = d.y > 0.1f ? 1 : d.y < -0.1f ? -1 : 0;
-            if ((dx == 0 || dx == wx) && (dz == 0 || dz == wz)) return false; DriftsHeld++; return true;
+            if ((dx == 0 || dx == wx) && (dz == 0 || dz == wz)) { int on = a + wz * fnx + wx; if (on == b || StepCost(b, on) >= 0) return false; } else if (StepCost(b, a) >= 0) return false;
+            DriftsHeld++; return true;
         }
         public int DriftsHeld; public int TraceK = -1; public string TraceNote = ""; // read-outs (gates)
         // fan-out: steer the lane's share sideways off the flow line, only where the side is open (else it squeezes back into the file)
