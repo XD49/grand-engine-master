@@ -70,11 +70,11 @@ git -C "$GW" checkout -q -f --detach "$COMMIT" > /dev/null 2>&1 || WHYC="git che
 if [ -n "$WHYC" ]; then say "RED   fresh-checkout ($((SECONDS - T0)) s): $WHYC"; say "GATE RED"; exit 1; fi
 say "GREEN fresh-checkout ($((SECONDS - T0)) s): $COMMIT checked out alone, nothing but git's files and Unity's Library cache"
 PROJ="$GW/GrandEngine"
-# SWITCHES.md and the game's own list of the director's switches (CrashWatchSheet's Sw rows) must name the same switches
-SWMD="$GW/reports/gate/SWITCHES.md"; SWCS="$GW/GrandEngine/Assets/_Survival/CrashWatch/CrashWatchSheet.cs"
+# SWITCHES.md and the game's own list of the director's switches (the Sw rows each area registers, SHEET-READER-1) must name the same switches
+SWMD="$GW/reports/gate/SWITCHES.md"
 if [ -f "$SWMD" ]; then
   A="$(tr -d '\r' < "$SWMD" | grep -o 'Its name in the file:\*\* `[^`]*`' | sed 's/.*`\(.*\)`/\1/' | sort -u)"
-  B="$(tr -d '\r' < "$SWCS" | grep -o 'Sw\(<[^>]*>\|Static\)("[^"]*"' | sed 's/.*("\(.*\)"/\1/' | sort -u)"
+  B="$(find "$GW/GrandEngine/Assets" -name '*.cs' -not -path '*/Tests/*' -exec cat {} + | tr -d '\r' | grep -o 'Sw\(<[^>]*>\|Static\)("[^"]*"' | sed 's/.*("\(.*\)"/\1/' | sort -u)"
   if [ "$A" = "$B" ]; then say "GREEN switches-list (0 s): SWITCHES.md and the game name the same $(echo "$B" | grep -c .) switches"
   else say "RED   switches-list (0 s): SWITCHES.md and the game's list differ: only on the page: $(comm -23 <(echo "$A") <(echo "$B") | tr '\n' ' ')only in the game: $(comm -13 <(echo "$A") <(echo "$B") | tr '\n' ' ')"; RED=1; fi
 fi

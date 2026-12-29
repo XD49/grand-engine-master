@@ -1,0 +1,53 @@
+using System.Collections.Generic;
+using UnityEngine;
+using GE.Survival.Core;
+using static GE.Survival.Core.SheetRows;
+using static UnityEngine.Object;
+
+[assembly: GE.Survival.Core.SheetRowsFrom(typeof(GE.Survival.Swarm.SwarmSheetRows))]
+
+namespace GE.Survival.Swarm
+{
+    // SHEET-READER-1: this area's rows of the balance sheet (numbers.csv) and its my-switches, moved here unchanged from CrashWatchSheet.
+    // A new row: one H<Settings>("area.name", get, set) line below (and the row in numbers.csv); a new kind of thing: one Where<Kind>(...) line saying where it lives now.
+    static class SwarmSheetRows
+    {
+        static void Rows()
+        {
+            Where<SwarmLife>(SwarmLifeLive);
+            Where<SwarmRig>(SwarmRigLive);
+            Where<RaidClockSettings>(RaidClockSettingsLive);
+            Where<BreakerSettings>(BreakerSettingsLive);
+            H<SwarmLife>("swarm.bite_wind_s", l => l.settings.biteWindS, (l, v) => l.settings.biteWindS = v);
+            H<SwarmRig>("swarm.speed_low", r => r.settings.walkShare.x, (r, v) => r.settings.walkShare.x = v);
+            H<SwarmRig>("swarm.speed_high", r => r.settings.walkShare.y, (r, v) => r.settings.walkShare.y = v);
+            H<SwarmRig>("enemy.snow_slow_share", r => r.settings.snowSlowShare, (r, v) => r.settings.snowSlowShare = v); // ENEMY-GROUND-1
+            H<SwarmRig>("enemy.slope_slow_share", r => r.settings.slopeSlowShare, (r, v) => r.settings.slopeSlowShare = v); // ENEMY-GROUND-1
+            H<SwarmRig>("enemy.sink_share", r => r.settings.sinkShare, (r, v) => r.settings.sinkShare = v); // ENEMY-GROUND-1
+            H<SwarmRig>("enemy.snow_cost_share", r => r.settings.snowCostShare, (r, v) => r.settings.snowCostShare = v); // ENEMY-GROUND-1
+            H<BreakerSettings>("charger.health", s => s.hp, (s, v) => s.hp = v);
+            H<BreakerSettings>("charger.shell_share", s => s.armourX, (s, v) => s.armourX = v);
+            H<BreakerSettings>("charger.hit", s => s.hurt, (s, v) => s.hurt = v);
+            H<BreakerSettings>("charger.wind_s", s => s.windS, (s, v) => s.windS = v);
+            H<BreakerSettings>("charger.speed", s => s.chargeMs, (s, v) => s.chargeMs = v);
+            H<RaidClockSettings>("raid.most_alive", s => s.maxAlive, (s, v) => s.maxAlive = R(v));
+            H<RaidClockSettings>("raid.charger_wave", s => s.breakerWave, (s, v) => s.breakerWave = R(v));
+            H<SleeperSettings>("raid.group", s => s.groupMax, (s, v) => s.groupMax = R(v));
+            H<SleeperSettings>("raid.sides", s => s.sidesMax, (s, v) => s.sidesMax = R(v));
+            H<SleeperSettings>("raid.spawn_near_m", s => s.spawnM.x, (s, v) => s.spawnM.x = v);
+            H<SleeperSettings>("raid.spawn_far_m", s => s.spawnM.y, (s, v) => s.spawnM.y = v);
+            H<SleeperSettings>("sleeper.heat_none_c", s => s.stallC, (s, v) => s.stallC = v);
+            H<SleeperSettings>("sleeper.heat_full_c", s => s.fullC, (s, v) => s.fullC = v);
+            H<SleeperSettings>("sleeper.take_s", s => s.takeHoldS, (s, v) => s.takeHoldS = v);
+            for (int w = 0; w < 9; w++)
+            {
+                int i = w; H<RaidClockSettings>($"raid.wave{i + 1}_at_s", s => i < s.atS.Length ? s.atS[i] : float.NaN, (s, v) => { if (i < s.atS.Length) s.atS[i] = v; });
+                H<RaidClockSettings>($"raid.wave{i + 1}_machines", s => i < s.machines.Length ? s.machines[i] : float.NaN, (s, v) => { if (i < s.machines.Length) s.machines[i] = R(v); });
+            }
+        }
+        static IEnumerable<SwarmLife> SwarmLifeLive() { foreach (var l in FindObjectsByType<SwarmLife>(FindObjectsSortMode.None)) yield return l; yield break; }
+        static IEnumerable<SwarmRig> SwarmRigLive() { if (SwarmRig.I) yield return SwarmRig.I; yield break; }
+        static IEnumerable<RaidClockSettings> RaidClockSettingsLive() { if (RaidClock.I) yield return RaidClock.I.settings; yield break; }
+        static IEnumerable<BreakerSettings> BreakerSettingsLive() { foreach (var b in SwarmBreaker.All) if (b) yield return b.settings; yield break; }
+    }
+}

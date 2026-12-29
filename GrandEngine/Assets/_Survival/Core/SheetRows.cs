@@ -28,7 +28,18 @@ namespace GE.Survival.Core
         // where each kind lives now: each area tells the reader; a switch on a static lives nowhere (it is set before the scene loads)
         static readonly List<Func<Type, IEnumerable<object>>> places = new List<Func<Type, IEnumerable<object>>>();
         public static void Places(Func<Type, IEnumerable<object>> where) => places.Add(where);
-        public static IEnumerable<object> Live(Type t) { if (t == typeof(StaticSwitch)) yield break; foreach (var p in places) foreach (var o in p(t)) yield return o; }
+        static readonly Dictionary<Type, Func<IEnumerable<object>>> where = new Dictionary<Type, Func<IEnumerable<object>>>();
+        public static void Where<T>(Func<IEnumerable<T>> live) where T : class
+        {
+            if (where.ContainsKey(typeof(T))) throw new InvalidOperationException($"SHEET {typeof(T).Name}: two areas say where it lives");
+            where[typeof(T)] = () => live();
+        }
+        public static IEnumerable<object> Live(Type t)
+        {
+            if (t == typeof(StaticSwitch)) yield break;
+            if (where.TryGetValue(t, out var w)) foreach (var o in w()) yield return o;
+            foreach (var p in places) foreach (var o in p(t)) yield return o;
+        }
 
         // ---------------- the file ----------------
         public sealed class Row { public string Name, Text, Unit; public float Value, Lo, Hi; public bool Ok; }

@@ -1,0 +1,51 @@
+using System.Collections.Generic;
+using UnityEngine;
+using GE.Survival.Core;
+using GE.Survival.Fire;
+using static GE.Survival.Core.SheetRows;
+using static UnityEngine.Object;
+
+[assembly: GE.Survival.Core.SheetRowsFrom(typeof(GE.Survival.FireScene.FireSceneSheetRows))]
+
+namespace GE.Survival.FireScene
+{
+    // SHEET-READER-1: this area's rows of the balance sheet (numbers.csv) and its my-switches, moved here unchanged from CrashWatchSheet.
+    // A new row: one H<Settings>("area.name", get, set) line below (and the row in numbers.csv); a new kind of thing: one Where<Kind>(...) line saying where it lives now.
+    static class FireSceneSheetRows
+    {
+        static void Rows()
+        {
+            Where<NightSettings>(NightSettingsLive);
+            Where<ColdSettings>(ColdSettingsLive);
+            Where<WoodFireSettings>(WoodFireSettingsLive);
+            H<NightSettings>("world.day_air_c", s => s.mild.dayAirC, (s, v) => s.mild.dayAirC = v);
+            H<NightSettings>("world.dusk_air_c", s => s.mild.nightDuskC, (s, v) => s.mild.nightDuskC = v);
+            H<NightSettings>("world.dawn_air_c", s => s.mild.nightDawnC, (s, v) => s.mild.nightDawnC = v);
+            H<NightSettings>("world.wind_day_ms", s => s.mild.windMs, (s, v) => s.mild.windMs = v);
+            H<NightSettings>("world.wind_dusk_ms", s => s.duskWindMs, (s, v) => s.duskWindMs = v);
+            H<NightSettings>("world.dusk_calm_min", s => s.duskCalmMin, (s, v) => s.duskCalmMin = v);
+            H<ColdSettings>("cold.rate", s => s.zeroK, (s, v) => s.zeroK = v);
+            H<ColdSettings>("cold.health_drain_x", s => s.healthDrainX, (s, v) => s.healthDrainX = v);
+            H<ColdSettings>("cold.health_back", s => s.healthBackPerS, (s, v) => s.healthBackPerS = v);
+            H<ColdSettings>("cold.health_back_from", s => s.healthBackFromW, (s, v) => s.healthBackFromW = v);
+            H<ColdSettings>("cold.wake_warmth", s => s.wakeWarmth, (s, v) => s.wakeWarmth = v);
+            H<ColdSettings>("cold.wake_health", s => s.wakeHealth, (s, v) => s.wakeHealth = v);
+            H<WoodFireSettings>("fire.burn_speed", s => s.burnSpeed, (s, v) => s.burnSpeed = v);
+            H<WoodFireSettings>("fire.wood_lasts_x", s => s.fuelLastsMul, (s, v) => s.fuelLastsMul = v); // the camp copied it into the fire as it woke, before the file was read
+            H<WoodFireSettings>("fire.life_s", s => s.lifeS, (s, v) => s.lifeS = v);
+            H<WoodFireSettings>("fire.life_pow", s => s.lifePow, (s, v) => s.lifePow = v);
+            H<WoodFireSettings>("fire.ember_share", s => s.emberShare, (s, v) => s.emberShare = v);
+            H<WoodFireSettings>("fire.ember_life_share", s => s.emberLifeShare, (s, v) => s.emberLifeShare = v);
+            H<WoodFireSettings>("fire.wind_eats", s => s.windEatPerMs, null); // read back only: WindShelter writes it each frame from the line above
+            H<WoodFireSettings>("fire.warm_edge_m", s => s.warmEdgeM.x, (s, v) => s.warmEdgeM.x = v);
+            H<WoodFireSettings>("fire.warm_edge_per_kw", s => s.warmEdgeM.y, (s, v) => s.warmEdgeM.y = v);
+            SwStatic("fire.roof", () => WoodFireRig.RoofOn, v => WoodFireRig.RoofOn = v); // ROOF-1, off: snow falls under roofs as before
+            SwStatic("fire.words", () => WoodFireRig.FireWordsOn, v => WoodFireRig.FireWordsOn = v); // FIRE-WORDS-1, off: no fire words (F12)
+            SwStatic("fire.log_turn", () => WoodBodies.LogTurnOn, v => WoodBodies.LogTurnOn = v); // LOG-SIDE-1, off: a log's body laid from straight up, as before
+            Sw<WoodFireSettings>("fire.cold_wood_sleeps", s => s.coldWoodSleeps, (s, v) => s.coldWoodSleeps = v); // LAG-MEND-A, on by the home Lead's ruling of 29 Dec
+        }
+        static IEnumerable<NightSettings> NightSettingsLive() { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings; yield break; }
+        static IEnumerable<ColdSettings> ColdSettingsLive() { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings.cold; foreach (var b in FindObjectsByType<ColdBody>(FindObjectsSortMode.None)) yield return b.Cold; yield break; }
+        static IEnumerable<WoodFireSettings> WoodFireSettingsLive() { var f = FindAnyObjectByType<WoodFireRig>(); if (f) { yield return f.Fire; if (f.W != null && f.W.Set != f.Fire) yield return f.W.Set; } yield break; }
+    }
+}

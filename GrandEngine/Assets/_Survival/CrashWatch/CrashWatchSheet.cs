@@ -42,16 +42,7 @@ namespace GE.Survival.CrashWatch
         {
             Places(CrashPlaces);
             // the day, the air, the wind
-            H<DayClockSettings>("world.day_min", s => s.dayMin, (s, v) => s.dayMin = v);
-            H<DayClockSettings>("world.night_min", s => s.nightMin, (s, v) => s.nightMin = v);
-            H<DayClockSettings>("world.turn_min", s => s.turnMin, (s, v) => s.turnMin = v);
             H<CrashWatchSettings>("world.start_hour", s => s.startHour, (s, v) => s.startHour = v); // the crash's own hour (Systems, START-HOUR.md): Begin runs before the start is laid. The noon switch for tests (DayStartHour) sets the clock after it and is not the sheet's
-            H<NightSettings>("world.day_air_c", s => s.mild.dayAirC, (s, v) => s.mild.dayAirC = v);
-            H<NightSettings>("world.dusk_air_c", s => s.mild.nightDuskC, (s, v) => s.mild.nightDuskC = v);
-            H<NightSettings>("world.dawn_air_c", s => s.mild.nightDawnC, (s, v) => s.mild.nightDawnC = v);
-            H<CampSettings>("world.cold_shift_c", s => s.frozen.coldShiftC, (s, v) => s.frozen.coldShiftC = v);
-            H<NightSettings>("world.wind_day_ms", s => s.mild.windMs, (s, v) => s.mild.windMs = v);
-            H<NightSettings>("world.wind_dusk_ms", s => s.duskWindMs, (s, v) => s.duskWindMs = v);
             H<NightSettings>("world.wind_night_ms", s => WindOut(s), (s, v) => s.nightWindMs = v); // NIGHT-FIX-1: the wind of the zones outside the starting zone; while the rig writes the zone's wind into the night scene's number, the world's own is read from the rig
             H<CrashWatchSettings>("zone.start.wind_night_ms", s => s.startZoneNightWindMs, (s, v) => s.startZoneNightWindMs = v); // NIGHT-FIX-1: one row per zone; the starting zone is the first
             H<CrashWatchSettings>("zone.start.trees_n", s => s.hullTreesN, (s, v) => s.hullTreesN = v); // PLAY-FIX-1 (5)
@@ -68,38 +59,12 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("zone.start.near_fire_flame_h", s => s.nearFireFlameH, (s, v) => s.nearFireFlameH = v); // PLAY-FIX-6 (1)
             H<CrashWatchSettings>("zone.start.fires_flame_min_h", s => s.firesFlameMinH, (s, v) => s.firesFlameMinH = v); // PLAY-FIX-6 (2)
             H<CrashWatchSettings>("zone.start.fires_flame_max_h", s => s.firesFlameMaxH, (s, v) => s.firesFlameMaxH = v); // PLAY-FIX-6 (2)
-            H<NightSettings>("world.dusk_calm_min", s => s.duskCalmMin, (s, v) => s.duskCalmMin = v);
             // the cold
-            H<ColdSettings>("cold.rate", s => s.zeroK, (s, v) => s.zeroK = v);
-            H<ColdSettings>("cold.health_drain_x", s => s.healthDrainX, (s, v) => s.healthDrainX = v);
-            H<ColdSettings>("cold.health_back", s => s.healthBackPerS, (s, v) => s.healthBackPerS = v);
-            H<ColdSettings>("cold.health_back_from", s => s.healthBackFromW, (s, v) => s.healthBackFromW = v);
             H<CrashWatchSettings>("cold.coat_c", s => s.coatC, (s, v) => s.coatC = v);
-            H<CampSettings>("cold.clothes_c", s => s.frozen.clothesC, (s, v) => s.frozen.clothesC = v);
-            H<FeltSettings>("cold.wall_stops", s => s.shelterCut, (s, v) => s.shelterCut = v);
-            H<ColdSettings>("cold.wake_warmth", s => s.wakeWarmth, (s, v) => s.wakeWarmth = v);
-            H<ColdSettings>("cold.wake_health", s => s.wakeHealth, (s, v) => s.wakeHealth = v);
             // the fire
-            H<WoodFireSettings>("fire.burn_speed", s => s.burnSpeed, (s, v) => s.burnSpeed = v);
-            H<CampSettings>("fire.wood_lasts_x", s => s.fuelLastsMul, (s, v) => s.fuelLastsMul = v);
-            H<WoodFireSettings>("fire.wood_lasts_x", s => s.fuelLastsMul, (s, v) => s.fuelLastsMul = v); // the camp copied it into the fire as it woke, before the file was read
-            H<WoodFireSettings>("fire.life_s", s => s.lifeS, (s, v) => s.lifeS = v);
-            H<WoodFireSettings>("fire.life_pow", s => s.lifePow, (s, v) => s.lifePow = v);
-            H<WoodFireSettings>("fire.ember_share", s => s.emberShare, (s, v) => s.emberShare = v);
-            H<WoodFireSettings>("fire.ember_life_share", s => s.emberLifeShare, (s, v) => s.emberLifeShare = v);
-            H<CampSettings>("fire.wind_eats", s => s.wind.eatPerMs, (s, v) => s.wind.eatPerMs = v);
-            H<WoodFireSettings>("fire.wind_eats", s => s.windEatPerMs, null); // read back only: WindShelter writes it each frame from the line above
-            H<CampSettings>("fire.wind_heat_ms", s => s.wind.heatFallMs, (s, v) => s.wind.heatFallMs = v);
-            H<WoodFireSettings>("fire.warm_edge_m", s => s.warmEdgeM.x, (s, v) => s.warmEdgeM.x = v);
-            H<WoodFireSettings>("fire.warm_edge_per_kw", s => s.warmEdgeM.y, (s, v) => s.warmEdgeM.y = v);
             // what he carries and finds
-            H<LoopGun>("rifle.damage", g => g.rifleDamage, (g, v) => g.rifleDamage = v);
-            H<LoopGun>("rifle.rounds_per_s", g => g.rifleRps, (g, v) => g.rifleRps = v);
-            H<LoopGun>("rifle.magazine", g => g.Frames[3].MagSize, (g, v) => { g.rifleMag = R(v); g.Frames[3].MagSize = g.Frames[3].Mag = R(v); }); // the gun filled its magazine as it woke
-            H<LoopGun>("rifle.reload_s", g => g.rifleReloadS, (g, v) => { g.rifleReloadS = v; g.Frames[3].ReloadS = v; });
             H<CrashWatchSettings>("rifle.start_spare", s => s.startSpareMags, (s, v) => s.startSpareMags = R(v));
             H<CrashWatchSettings>("rifle.most_spare", s => s.spareMagsMax, (s, v) => s.spareMagsMax = R(v));
-            H<LoopGun>("axe.damage", g => g.axeDmg, (g, v) => g.axeDmg = v);
             H<CrashWatchSettings>("crash.ammo_cases", Cases, SetCases);
             H<CrashWatchSettings>("crash.case_magazines", CaseMags, SetCaseMags);
             H<CrashWatchSettings>("sleeper.box_magazines", s => s.sleeperBoxMags, (s, v) => s.sleeperBoxMags = R(v));
@@ -107,9 +72,6 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("pack.most_injectors", s => s.injectorsMost, (s, v) => s.injectorsMost = R(v));
             H<CrashWatchSettings>("soldier.injector_share", s => s.soldierInjector, (s, v) => s.soldierInjector = v);
             H<CrashWatchSettings>("soldier.food_share", s => s.soldierBar, (s, v) => s.soldierBar = v);
-            H<CampSettings>("soldier.cloth_least", s => s.frozen.scrapsPerBody.x, (s, v) => s.frozen.scrapsPerBody.x = R(v));
-            H<CampSettings>("soldier.cloth_most", s => s.frozen.scrapsPerBody.y, (s, v) => s.frozen.scrapsPerBody.y = R(v));
-            H<CampSettings>("clothes.cloth", s => s.frozen.scrapsForClothes, (s, v) => s.frozen.scrapsForClothes = R(v));
             H<CrashWatchSettings>("craft.on", s => s.craftOn ? 1f : 0f, (s, v) => s.craftOn = v > 0.5f); // CRAFT-SLICE-1
             H<CrashWatchSettings>("craft.bench_metal", s => s.craftBenchMetal, (s, v) => s.craftBenchMetal = R(v));
             H<CrashWatchSettings>("craft.bench_build_m", s => s.craftBenchBuildM, (s, v) => s.craftBenchBuildM = v);
@@ -123,7 +85,6 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("craft.metal_big_n", s => s.craftMetalBigN, (s, v) => s.craftMetalBigN = R(v));
             H<CrashWatchSettings>("craft.metal_big_gives", s => s.craftMetalBigGives, (s, v) => s.craftMetalBigGives = R(v));
             H<CrashWatchSettings>("craft.metal_big_strikes", s => s.craftMetalBigStrikes, (s, v) => s.craftMetalBigStrikes = R(v));
-            H<CampSettings>("clothes.cloth_no_coat", s => s.frozen.scrapsNoCoat, (s, v) => s.frozen.scrapsNoCoat = R(v));
             // the small machines
             H<CrashWatchSettings>("swarm.health", s => s.raidHp, (s, v) => s.raidHp = v);
             H<CrashWatchSettings>("swarm.health", s => s.patrolHp, (s, v) => s.patrolHp = v); // one machine, one health (director 12-25): raid and patrol
@@ -131,34 +92,11 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("patrol.bite", s => s.patrolBiteHurt, (s, v) => s.patrolBiteHurt = v);
             H<SwarmLife>("swarm.bite_every_s", RaidBiteEvery, (l, v) => l.settings.biteEveryS = v);
             H<CrashWatchSettings>("swarm.bite_every_s", s => s.patrolBiteEveryS, (s, v) => s.patrolBiteEveryS = v);
-            H<SwarmLife>("swarm.bite_wind_s", l => l.settings.biteWindS, (l, v) => l.settings.biteWindS = v);
-            H<SwarmRig>("swarm.speed_low", r => r.settings.walkShare.x, (r, v) => r.settings.walkShare.x = v);
-            H<SwarmRig>("swarm.speed_high", r => r.settings.walkShare.y, (r, v) => r.settings.walkShare.y = v);
-            H<SwarmRig>("enemy.snow_slow_share", r => r.settings.snowSlowShare, (r, v) => r.settings.snowSlowShare = v); // ENEMY-GROUND-1
-            H<SwarmRig>("enemy.slope_slow_share", r => r.settings.slopeSlowShare, (r, v) => r.settings.slopeSlowShare = v); // ENEMY-GROUND-1
-            H<SwarmRig>("enemy.sink_share", r => r.settings.sinkShare, (r, v) => r.settings.sinkShare = v); // ENEMY-GROUND-1
-            H<SwarmRig>("enemy.snow_cost_share", r => r.settings.snowCostShare, (r, v) => r.settings.snowCostShare = v); // ENEMY-GROUND-1
-            H<MoveSettings>("player.walk", s => s.player.walkSpeed, (s, v) => s.player.walkSpeed = v);
-            H<MoveSettings>("player.walk_x", s => s.climb.walkSpeedMul, (s, v) => s.climb.walkSpeedMul = v);
             // STEP-OVER-1: one angle: walking ends, climbing begins, and with it the walk limit, the slide on loose snow and rock, the ledge tops and the full arms
-            H<MoveSettings>("climb.from_deg", s => s.climb.handsFromDeg, (s, v) => { s.climb.handsFromDeg = v; s.climb.handsToDeg = Mathf.Max(50f, v); });
-            H<FreeClimbSettings>("climb.steep_walk_x", s => s.steepWalk, (s, v) => s.steepWalk = v);
-            H<MoveSettings>("player.run", s => s.player.sprintSpeed, (s, v) => s.player.sprintSpeed = v);
             H<CrashWatchSettings>("swarm.hunters", s => s.raidHuntTickets, (s, v) => s.raidHuntTickets = R(v));
             H<CrashWatchSettings>("swarm.biters", s => s.raidBiteTickets, (s, v) => s.raidBiteTickets = R(v));
             // the charger
-            H<BreakerSettings>("charger.health", s => s.hp, (s, v) => s.hp = v);
-            H<BreakerSettings>("charger.shell_share", s => s.armourX, (s, v) => s.armourX = v);
-            H<BreakerSettings>("charger.hit", s => s.hurt, (s, v) => s.hurt = v);
-            H<BreakerSettings>("charger.wind_s", s => s.windS, (s, v) => s.windS = v);
-            H<BreakerSettings>("charger.speed", s => s.chargeMs, (s, v) => s.chargeMs = v);
             // the raid, the patrol, the sleeper
-            H<RaidClockSettings>("raid.most_alive", s => s.maxAlive, (s, v) => s.maxAlive = R(v));
-            H<RaidClockSettings>("raid.charger_wave", s => s.breakerWave, (s, v) => s.breakerWave = R(v));
-            H<SleeperSettings>("raid.group", s => s.groupMax, (s, v) => s.groupMax = R(v));
-            H<SleeperSettings>("raid.sides", s => s.sidesMax, (s, v) => s.sidesMax = R(v));
-            H<SleeperSettings>("raid.spawn_near_m", s => s.spawnM.x, (s, v) => s.spawnM.x = v);
-            H<SleeperSettings>("raid.spawn_far_m", s => s.spawnM.y, (s, v) => s.spawnM.y = v);
             H<CrashWatchSettings>("patrol.machines", s => s.patrolN, (s, v) => s.patrolN = R(v));
             H<CrashWatchSettings>("patrol.after_wake_s", s => s.patrolAfterWakeS, (s, v) => s.patrolAfterWakeS = v);
             H<CrashWatchSettings>("patrol.after_axe_s", s => s.patrolAfterAxeS, (s, v) => s.patrolAfterAxeS = v);
@@ -201,17 +139,9 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("patrol.remove_unseen_s", s => s.removeUnseenS, (s, v) => s.removeUnseenS = v); // OWN-JOB-1
             H<CrashWatchSettings>("sleeper.count", s => s.sleeperN, (s, v) => s.sleeperN = R(v));
             H<CrashWatchSettings>("sleeper.thaw_s", s => s.sleeperThawS, (s, v) => s.sleeperThawS = v);
-            H<SleeperSettings>("sleeper.heat_none_c", s => s.stallC, (s, v) => s.stallC = v);
-            H<SleeperSettings>("sleeper.heat_full_c", s => s.fullC, (s, v) => s.fullC = v);
-            H<SleeperSettings>("sleeper.take_s", s => s.takeHoldS, (s, v) => s.takeHoldS = v);
             H<CrashWatchSettings>("sleeper.most_alive", s => s.sleeperMaxAlive, (s, v) => s.sleeperMaxAlive = R(v));
             H<CrashWatchSettings>("sleeper.charger_from", s => s.sleeperBreakerFrom, (s, v) => s.sleeperBreakerFrom = v);
             H<CrashWatchSettings>("sleeper.chargers", s => s.sleeperBreakersMax, (s, v) => s.sleeperBreakersMax = R(v));
-            for (int w = 0; w < 9; w++)
-            {
-                int i = w; H<RaidClockSettings>($"raid.wave{i + 1}_at_s", s => i < s.atS.Length ? s.atS[i] : float.NaN, (s, v) => { if (i < s.atS.Length) s.atS[i] = v; });
-                H<RaidClockSettings>($"raid.wave{i + 1}_machines", s => i < s.machines.Length ? s.machines[i] : float.NaN, (s, v) => { if (i < s.machines.Length) s.machines[i] = R(v); });
-            }
             MySwitches();
             checkNames = new HashSet<string> { "check.day_air_c", "check.night_air_c", "check.day_felt_c", "check.day_empty_s", "check.night_felt_c", "check.night_empty_s", "check.night_death_s", "check.night_hull_felt_c", "check.log_flame_still_min", "check.log_flame_hull_min", "check.warm_edge_10kw_m",
                 "check.rounds_start", "check.rounds_crash", "check.hits_small", "check.walk_ms", "check.run_ms", "check.swarm_fast_ms", "check.charger_hits_open", "check.raid_total", "check.raid_last_s", "check.thaw_25c_s" };
@@ -238,24 +168,10 @@ namespace GE.Survival.CrashWatch
         // where each kind lives now
         static IEnumerable<object> CrashPlaces(Type t)
         {
-            var one = FindAnyObjectByType<OneRig>();
             if (t == typeof(StaticSwitch)) yield break; // a switch on a static: set before the scene loads (EarlyStatics), not here
-            if (t == typeof(DayClockSettings)) { if (one) { if (one.DaySettings) yield return one.DaySettings.clock; if (one.Clock != null && (!one.DaySettings || one.Clock.S != one.DaySettings.clock)) yield return one.Clock.S; } }
             else if (t == typeof(CrashWatchRig)) { if (CrashWatchRig.I) yield return CrashWatchRig.I; }
             else if (t == typeof(CrashWatchSettings)) { if (CrashWatchRig.I) yield return CrashWatchRig.I.S; }
-            else if (t == typeof(NightSettings)) { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings; }
-            else if (t == typeof(ColdSettings)) { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings.cold; foreach (var b in FindObjectsByType<ColdBody>(FindObjectsSortMode.None)) yield return b.Cold; }
-            else if (t == typeof(CampSettings)) { var c = FindAnyObjectByType<CampRig>(); if (c && c.settings) yield return c.settings; }
-            else if (t == typeof(FeltSettings)) { var s = FindAnyObjectByType<SnowRig>(); if (s && s.Settings) yield return s.Settings.felt; }
-            else if (t == typeof(WoodFireSettings)) { var f = FindAnyObjectByType<WoodFireRig>(); if (f) { yield return f.Fire; if (f.W != null && f.W.Set != f.Fire) yield return f.W.Set; } }
-            else if (t == typeof(MoveSettings)) { var m = FindAnyObjectByType<MoveRig>(); if (m && m.Settings) yield return m.Settings; }
-            else if (t == typeof(FreeClimbSettings)) { var f = FindAnyObjectByType<FreeClimber>(FindObjectsInactive.Include); if (f && f.S) yield return f.S; }
-            else if (t == typeof(LoopGun)) { foreach (var g in FindObjectsByType<LoopGun>(FindObjectsSortMode.None)) if (g.Frames[3] != null) yield return g; }
-            else if (t == typeof(SwarmLife)) { foreach (var l in FindObjectsByType<SwarmLife>(FindObjectsSortMode.None)) yield return l; }
-            else if (t == typeof(SwarmRig)) { if (SwarmRig.I) yield return SwarmRig.I; }
             else if (t == typeof(SleeperSettings)) { foreach (var s in CrashWatchSleepers.Made) if (s) yield return s.settings; if (RaidClock.Plain != null) yield return RaidClock.Plain; }
-            else if (t == typeof(RaidClockSettings)) { if (RaidClock.I) yield return RaidClock.I.settings; }
-            else if (t == typeof(BreakerSettings)) { foreach (var b in SwarmBreaker.All) if (b) yield return b.settings; }
         }
 
         // ---------------- the load ----------------
@@ -310,12 +226,7 @@ namespace GE.Survival.CrashWatch
 
         static void MySwitches()
         {
-            SwStatic("cam.tight", () => GE.Survival.Core.FollowCamera.TightOn, v => GE.Survival.Core.FollowCamera.TightOn = v); // CAM-TIGHT-1, off: his camera as before it
-            SwStatic("fire.roof", () => WoodFireRig.RoofOn, v => WoodFireRig.RoofOn = v); // ROOF-1, off: snow falls under roofs as before
-            SwStatic("fire.words", () => WoodFireRig.FireWordsOn, v => WoodFireRig.FireWordsOn = v); // FIRE-WORDS-1, off: no fire words (F12)
             SwStatic("craft.slice", () => CraftSlice.SwitchOn, v => CraftSlice.SwitchOn = v); // CRAFT-SLICE-1, off: the old bench (ghost by cloth, F on it)
-            SwStatic("fire.log_turn", () => WoodBodies.LogTurnOn, v => WoodBodies.LogTurnOn = v); // LOG-SIDE-1, off: a log's body laid from straight up, as before
-            Sw<WoodFireSettings>("fire.cold_wood_sleeps", s => s.coldWoodSleeps, (s, v) => s.coldWoodSleeps = v); // LAG-MEND-A, on by the home Lead's ruling of 29 Dec
         }
         public readonly Dictionary<string, float> Mine = new Dictionary<string, float>(); public readonly List<string> MineRefused = new List<string>(); public string MineFrom = "";
         void LoadMine()

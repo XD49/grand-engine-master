@@ -30,7 +30,7 @@ bash tools/studio/trunk-gate.sh --list                                # prints t
 ```
 
 - **`--tests "ASM;ASM" --baseline FILE`** adds an EditMode test step for those assemblies. The failed tests go to `reports/gate/<commit>-tests.txt`. With a baseline (that list from the trunk), only a failure NOT on it is red. The merges use it for the fire tests (`GE.Survival.Fire.Tests;GE.Survival.FireScene.Tests`).
-- **switches-list** (no Unity, always on): RED when `reports/gate/SWITCHES.md` and the game's own list of the director's switches (the `Sw` rows in CrashWatchSheet.cs) name different switches.
+- **switches-list** (no Unity, always on): RED when `reports/gate/SWITCHES.md` and the game's own list of the director's switches (the `Sw` rows in the game's code: each area registers its own, SHEET-READER-1) name different switches.
 
 - **Unity:** `UNITY` if set. Otherwise the version in `GrandEngine/ProjectSettings/ProjectVersion.txt` (6000.6.10f1), from the Unity Hub's usual folders, then the Hub's own other install folder.
 - **The gate never runs in your folder.** It tests the commit in its own checkout beside it (`<your folder>-gate`, or `TRUNK_GATE_DIR`).
