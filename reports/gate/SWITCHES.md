@@ -48,6 +48,14 @@
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
+### Logs keep their side
+
+- **Its name in the file:** `fire.log_turn`
+- **What it does:** when a log's body is made anew (after a load, or when wood comes back into play) it lies on the side it lay on before. It no longer stands on an edge and tips over.
+- **Default: OFF.** Off is how logs are laid today. The side is still saved; that changes nothing while the switch is off, and old saves still load.
+- **To turn it on:** write `fire.log_turn,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.log_turn,0`
+
 ### Cold wood sleeps
 
 - **Its name in the file:** `fire.cold_wood_sleeps`

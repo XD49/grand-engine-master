@@ -118,7 +118,7 @@ namespace GE.Survival.FireScene
                 var g = new GameObject("seg " + i); g.transform.SetParent(b.Go.transform, false);
                 var c = g.AddComponent<MeshCollider>(); c.sharedMesh = Prism(); c.convex = true; c.sharedMaterial = mat; b.Caps[i] = c;
             }
-            Shape(b, true); b.Rb.mass = Mathf.Max(MinKg, p.Kg); PoseFromModel(b);
+            Shape(b, true); b.Rb.mass = Mathf.Max(MinKg, p.Kg); float side = p.Side; PoseFromModel(b); if (LogTurnOn) b.Rb.rotation = b.Go.transform.rotation = OnSide(b.Rb.rotation, side); p.Side = SideOf(b.Rb.rotation); // LOG-SIDE-1 turn behind fire.log_turn
             List.Add(b); map[p] = b; return b;
         }
         // the collider of one segment: an 8-sided prism along y, 1 long, its flats 0.5 from the axis (scaled to the segment). Not a capsule:
@@ -154,17 +154,37 @@ namespace GE.Survival.FireScene
             }
             return shrank;
         }
+        // the turn that lays a body along the axis and keeps the side it lies on. Worked out from the axis alone, its side was lost at every wake:
+        // the eight-sided wood stood up on an edge, tipped over onto a flat again and went 1 to 6 cm, each time a stick under it burnt thinner (WoodRollTests)
+        // the director's switch fire.log_turn (my-switches.csv, off by default; reports/gate/SWITCHES.md). Off: a body is laid along its axis from straight up and not
+        // turned onto its kept side, as before LOG-SIDE-1 (the side is still written and saved: it changes nothing while off)
+        public static bool LogTurnOn;
+        static Quaternion Along(Quaternion now, Vector3 axis) => LogTurnOn ? Quaternion.FromToRotation(now * Vector3.up, axis) * now : Quaternion.FromToRotation(Vector3.up, axis);
+        // LOG-SIDE-1: a body made anew (a load, a page that comes back) lies on the side its log lay on, kept in the piece. On a slope or on
+        // other wood that is seldom level: begun on a level flat it tipped downhill at its next wake (LogSideTests, WoodRollTests).
+        // Not known (new wood, an old save): it begins on a level flat, not on an edge it would tip off
+        static Quaternion OnSide(Quaternion q, float side)
+        {
+            float a = SideOf(q); if (a < 0f) return q; // it stands on its end
+            return q * Quaternion.AngleAxis((side >= 0f ? side : Mathf.Round(a / 45f) * 45f) - a, Vector3.up);
+        }
+        // the angle about the body's length that points down, 0 .. 360; -1 when it stands on its end
+        static float SideOf(Quaternion q)
+        {
+            var down = Quaternion.Inverse(q) * Vector3.down; if (down.x * down.x + down.z * down.z < 1e-4f) return -1f;
+            return Mathf.Repeat(Mathf.Atan2(down.z, down.x) * Mathf.Rad2Deg, 360f);
+        }
         internal void PoseFromModel(WoodBody b)
         {
-            restDue = true; var axis = b.P.B - b.P.A; var rot = Quaternion.FromToRotation(Vector3.up, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
+            restDue = true; var axis = b.P.B - b.P.A; var rot = Along(b.Rb.rotation, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
             var at = (b.P.A + b.P.B) * 0.5f;
-            b.Go.transform.SetPositionAndRotation(at, rot); b.Rb.position = at; b.Rb.rotation = rot;
+            b.Go.transform.SetPositionAndRotation(at, rot); b.Rb.position = at; b.Rb.rotation = rot; b.P.Side = SideOf(rot);
             if (!b.Rb.isKinematic) { b.Rb.linearVelocity = Vector3.zero; b.Rb.angularVelocity = Vector3.zero; }
         }
         void ModelFromBody(WoodBody b)
         {
             var up = b.Rb.rotation * Vector3.up; var at = b.Rb.position; float h = b.P.Len * 0.5f;
-            b.P.A = at - up * h; b.P.B = at + up * h; b.P.Layout();
+            b.P.A = at - up * h; b.P.B = at + up * h; b.P.Side = SideOf(b.Rb.rotation); b.P.Layout();
             // PERF-1 (Coder 3): the model works out this piece's heat again on its next step (the rest moved it, maybe under 5 cm)
             w?.Moved(b.P);
         }
@@ -360,7 +380,7 @@ namespace GE.Survival.FireScene
             if (dA <= 0f && dB <= 0f) return;
             FloorHits++;
             a.y += dA; bb.y += dB; var axis = bb - a; float L = axis.magnitude; axis = L > 1e-6f ? axis / L : up;
-            var mid = (a + bb) * 0.5f; rb.position = mid; rb.rotation = Quaternion.FromToRotation(Vector3.up, axis); rb.transform.SetPositionAndRotation(mid, rb.rotation);
+            var mid = (a + bb) * 0.5f; rb.position = mid; rb.rotation = Along(rb.rotation, axis); rb.transform.SetPositionAndRotation(mid, rb.rotation);
             a = mid - axis * h; bb = mid + axis * h;
             for (int k = 0; k < 4; k++) { Contact(rb, a, dA > 0f); Contact(rb, bb, dB > 0f); }
         }
