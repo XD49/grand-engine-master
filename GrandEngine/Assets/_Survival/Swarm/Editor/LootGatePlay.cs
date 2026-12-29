@@ -84,15 +84,18 @@ namespace GE.Survival.Swarm.EditorTools
                 foreach (float side in new[] { 0.3f, 2.4f }) { Vector3 eye = p + Vector3.up * 1.7f, end = On(p + Dir(d) * 30f + Dir(d + 90f) * side) + Vector3.up * 0.25f; if (!g.Contains(end.x, end.z) || Physics.Linecast(eye + Dir(d), end, ~0, QueryTriggerInteraction.Ignore)) return false; for (int i = 1; i < 30; i++) { var q = Vector3.Lerp(eye, end, i / 30f); if (g.SurfaceHeight(q.x, q.z) > q.y - 0.05f) return false; } } return true; }
             for (int r = 2; r < 14 && deg < 0f; r++) for (int b = 0; b < 16 && deg < 0f; b++) { var q = On(home + Dir(b * 22.5f) * r * 5f); if (!Open(q) || wood && wood.W != null && wood.W.Groups.Any(x => x.Kw > 3f && (x.At - q).magnitude < 25f)) continue; for (int d = 0; d < 12; d++) if (Clear(q, d * 30f)) { at = q; deg = d * 30f; break; } }
             Check(deg >= 0f, "an open place far from every fire"); if (deg < 0f) yield break;
-            foreach (float m in new[] { 5f, 12f, 30f })
+            float widest = 0f, smallest = 9f;
+            foreach (float m in new[] { 5f, 12f, 28f })
             {
                 Clean(); one.Move.Place(at, deg); yield return Wait(1f); var f = Dir(deg); var rt = Dir(deg + 90f); GroundDrops.Lay("wire", 3, On(at + f * m + rt * (m > 5f ? 0.4f : 0.3f)), rig.Host, Vector3.zero); GroundDrops.Lay("chip", 1, On(at + f * m + rt * (m > 5f ? 2.4f : 1.7f)), rig.Host, Vector3.zero); yield return Wait(1.5f);
                 yield return Look(On(at + f * m + rt) + Vector3.up * 0.3f); Time.timeScale = 0f; for (int i = 0; i < 4; i++) yield return null;
                 var cam = one.Valley.Camera.Cam; string where = string.Join(", ", GroundDrops.I.All.Select(d => { var v = cam.WorldToViewportPoint(d.Root.position); return $"{d.Item} {(d.Root.position - cam.transform.position).magnitude:0.0} m from the camera at {v.x * 100f:0} % across, {v.y * 100f:0} % up, light {(d.Lamp.enabled ? "on" : "off")}"; }));
+                foreach (var d in GroundDrops.I.All) { float w = d.Glint.bounds.size.x, away = (d.Glint.transform.position - cam.transform.position).magnitude, px = w / away * PH / (2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)); widest = Mathf.Max(widest, w); smallest = Mathf.Min(smallest, w); var b = new MaterialPropertyBlock(); d.Glint.GetPropertyBlock(b); Say($"  the glint of the {d.Item} at {m:0} m from him: {w:0.000} m across, {px:0.0} pixels of {PH}, {(d.Glint.enabled ? b.GetColor("_Color").a * 100f : 0f):0} % strong"); }
                 Check(Lie() == 2, $"{m:0} m: {where}; his clock {one.Clock.Face}, {one.Snow.Weather.Kind}, fog {one.Snow.Weather.Fog}"); if (!dry) Render($"7_drops_{m:00}_m.png");
                 if (m < 6f && !dry) { float s0 = GroundDrops.S.lightStrength, r0 = GroundDrops.S.lightRangeM; foreach (var v in new[] { (0f, 1f), (0.3f, 1.5f), (0.6f, 1.5f), (0.6f, 2.5f) }) { foreach (var d in GroundDrops.I.All) { d.Lamp.enabled = v.Item1 > 0f; d.Lamp.intensity = v.Item1; d.Lamp.range = v.Item2; } Render($"7_drops_05_m_strength_{v.Item1:0.0}_range_{v.Item2:0.0}.png"); } foreach (var d in GroundDrops.I.All) { d.Lamp.enabled = true; d.Lamp.intensity = s0; d.Lamp.range = r0; } }
                 Time.timeScale = 1f;
             }
+            Check(widest < 0.08f && widest - smallest < 0.001f, $"the glint keeps its real size at every distance: {smallest:0.000} to {widest:0.000} m");
             yield return Forty(); yield return Look(On(at + Dir(deg) * 6f)); Time.timeScale = 0f; for (int i = 0; i < 4; i++) yield return null;
             if (!dry)
             {
