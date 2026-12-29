@@ -22,6 +22,8 @@ namespace GE.Survival.CrashWatch
             along.Normalize(); for (int k = -1; k <= 1; k++) { var q = at + along * (k * RifleLieLongM * 0.5f); float y = r.StandY(q.x, q.z); if (Mathf.Abs(y - at.y) > 0.12f || !r.StandFree(q.x, y, q.z, 1.0f, out _)) return false; } return true;
         }
         readonly System.Collections.Generic.Dictionary<string, int> sightBy = new System.Collections.Generic.Dictionary<string, int>(); // what stood between, for the log
+        /// <summary>a clear line as the picture has it: it begins at the camera's near plane. Seed 4: the bulkhead he wakes against stands 0.0 to 0.3 m before his camera, so it is not drawn and he sees through it</summary>
+        public static Vector3 NearPoint(Camera cm, Vector3 q) { var e = cm.transform.position; var d = (q - e).normalized; float c = Vector3.Dot(d, cm.transform.forward); return c > 0.05f ? e + d * (cm.nearClipPlane / c) : e; }
         bool SightClear(Vector3 eye, Vector3 q)
         {
             var d = q - eye; float len = d.magnitude; foreach (var h in Physics.RaycastAll(eye, d / len, len - 0.05f, ~0, QueryTriggerInteraction.Ignore)) if (h.collider.name != "body keep-out") { sightBy.TryGetValue(h.collider.name, out int n); sightBy[h.collider.name] = n + 1; return false; } return true;
@@ -31,7 +33,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!RifleInSight || !rifleLie || HasRifle || !r || !r.WokeAtHull || !one || one.Valley == null || !one.Valley.Player || Flat(one.Valley.Player.transform.position - r.HullBodyAt).magnitude > 1.5f) return;
             sightBy.Clear(); var sw = System.Diagnostics.Stopwatch.StartNew(); Physics.SyncTransforms(); var body = r.HullBodyAt; var eye = cm.transform.position; int asked = 0, seen = 0, free = 0;
-            bool InView(Vector3 q) { var v = cm.WorldToViewportPoint(q); return v.z > 0f && v.x > 0.12f && v.x < 0.88f && v.y > 0.08f && v.y < 0.95f && SightClear(eye, q); }
+            bool InView(Vector3 q) { var v = cm.WorldToViewportPoint(q); return v.z > 0f && v.x > 0.12f && v.x < 0.88f && v.y > 0.08f && v.y < 0.95f && SightClear(NearPoint(cm, q), q); }
             Vector3 to = default, line = default; int bestKind = 9; float far = 0f; var ahead = Flat(cm.transform.forward).normalized;
             for (float d = 1.5f; d <= 12.01f && bestKind > 0; d += 0.5f) for (int k = 0; k < 23 && bestKind > 0; k++)
             {
