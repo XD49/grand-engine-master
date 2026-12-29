@@ -403,7 +403,7 @@ Tools: `CwLandCompare.RunAndQuit -cwEyeOver=600`; `CwLayerSheets.Run -cw12k [-cw
 - Agreed with Coder 4: the answers are read once (a kept land's old workers may still ask), and the forest's bald spot round the start goes when the crash gives its shape. In his branch at 6c208a16c.
 - One Play gate and stills: `CwProbe.RunAndQuit -cwLane -cwSeed N [-cw12k] [-cwNoForest]`. The far cut: `-cwFarCut`.
 
-### Owed row for the numbers sheet (its file is with the office from 29 Dec)
+### In the numbers sheet since 29 Dec (was owed); read early by CrashWatchSheet.Early, the land is cut before the sheet loads
 - `crash.own_gouge_full_share,0.7,share,0,1`, home CrashLayout.R.OwnGougeFullShare.
 - The land is cut BEFORE the rig loads the sheet, so this number must be read at the land's making too. Written after it, it changes nothing.
 - A working version of both is in e53242ace (CrashWatchSheet.cs line 105 and `Early`, line 302).
@@ -441,3 +441,34 @@ Director, 28 Dec: by a low chance, a hull can be found standing about the forest
 ## Layer 8: rule noted, not built
 
 Loot that lies outside the outline needs its own check in its own layer: never on water or ice; if the place is wet, move to the nearest dry ground.
+
+## The 12 km land with the real models, 20 seeds (29 Dec)
+
+| Seed | Crash | Dry walk | Spread in height | Steepest step on foot | Steepest land under a piece | Felled trunks | Sleepers |
+|---|---|---|---|---|---|---|---|
+| 1 | placed | yes | 5.8 m | 8.5° | 17.6° | 22 | 3 of 3 |
+| 2 | placed | yes | 3.5 m | 4.0° | 17.0° | 54 | 3 of 3 |
+| 3 | placed | yes | 4.6 m | 6.5° | 13.8° | 39 | 3 of 3 |
+| 4 | placed | yes | 24.8 m | 10.0° | 21.4° | 33 | 3 of 3 |
+| 5 | placed | yes | 11.2 m | 8.0° | 24.6° | 46 | 3 of 3 |
+| 6 | placed | yes | 10.8 m | 5.5° | 18.2° | 35 | 3 of 3 |
+| 7 | placed | yes | 8.8 m | 8.5° | 15.5° | 23 | 3 of 3 |
+| 8 | placed | yes | 2.0 m | 5.5° | 7.2° | 47 | 3 of 3 |
+| 9 | placed | yes | 23.1 m | 8.0° | 19.2° | 43 | 3 of 3 |
+| 10 | placed | yes | 5.4 m | 7.0° | 15.5° | 71 | 3 of 3 |
+| 11 | placed | yes | 21.6 m | 10.0° | 23.1° | 60 | 3 of 3 |
+| 12 | placed | yes | 13.5 m | 12.5° | 16.2° | 51 | 3 of 3 |
+| 19 | placed | yes | 12.4 m | 7.5° | 22.4° | 42 | 3 of 3 |
+| 21 | placed | yes | 20.6 m | 7.5° | 19.5° | 52 | 3 of 3 |
+| 24 | placed | yes | 2.4 m | 4.0° | 17.4° | 39 | 3 of 3 |
+| 28 | placed | yes | 13.6 m | 6.5° | 19.4° | 58 | 3 of 3 |
+| 31 | placed | yes | 5.7 m | 7.5° | 23.8° | 62 | 3 of 3 |
+| 40 | placed | yes | 1.8 m | 4.0° | 6.7° | 64 | 3 of 3 |
+| 85 | placed | yes | 6.4 m | 7.0° | 16.8° | 49 | 3 of 3 |
+| 91 | **refused** | - | - | - | - | no lane | 3 of 3 |
+
+- Land numbers from `CwLandCompare.RunAndQuit -cwSeeds=...`, trunks and sleepers from a play run of each seed (`-cwLane -cw12k -cwNoForce -cwNoStills`).
+- Those play runs do not force the rebuild: `land12k` turns the crash rule on by itself, and no hand list is read there. `land12k` off: seed 8 is refused as before, and the land is the trunk's on seeds 1 to 8 (Land12kGate, trunk 7e582e781).
+- Seed 91: 9248 places and turns tried. 4359 fail on water or a guard, 4889 are too uneven. The least uneven has 9.00 m against a limit of 9 m. Out to 300 m none is better. At 9.5 m, 175 would pass the evenness.
+- A refused seed still plays: the crash is laid at its first place, the land is not cut, there is no lane, and the log has an error.
+- Proposed, not built: only when nothing passes at 9 m, take the least uneven place up to 9.5 m. No placed seed would move.
