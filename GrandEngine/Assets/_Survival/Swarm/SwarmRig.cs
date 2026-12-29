@@ -56,7 +56,7 @@ namespace GE.Survival.Swarm
         [Tooltip("SWARM-5: run speed = the player's walk speed x a share in this range per group (off: speedMs as set); the walk is read from the player's mover at the start")] public bool walkSpeed = true; public Vector2 walkShare = new Vector2(0.92f, 1.08f);
         [Tooltip("SWARM-5: snow slows them as it slows him (his own snow rule at their feet)")] public bool snowSlows = true;
         [Tooltip("ENEMY-GROUND-1 (Coder 3, Lead grant 12-28; off = as before): the ground rules of the player on the machines. Shares: 1 = as the player, 0 = none. Snow slowing; uphill slowing by his slope rule (in place of climbSlow); how deep the drawn body stands in loose snow (look only); the extra map cost of deep snow")] public bool groundRules = true; public float snowSlowShare = 1f, slopeSlowShare = 1f, sinkShare = 1f, snowCostShare = 1f;
-        [Tooltip("ENEMY-GROUND-1 office (all OFF = as before; each is a my-switches row enemy.*). slopeEveryFrame: the uphill slowing on the run speed every frame (off: one frame a cell, then it speeds back up). slopeStretch: the slope angle read through his SLOPE-50 stretch (his walk cap), as he reads it. trailReread: every trailRereadS s the deep-snow cost of the cells within trailRereadM of him is read again, so their way finds a trail he packed, and the map's prices are counted in twelfths (each pass makes it cheaper). waterCloses: open water deeper than their belly is closed ground (they go round)")] public bool slopeEveryFrame = false, slopeStretch = false, waterCloses = false, trailReread = false; public float trailRereadS = 3f, trailRereadM = 12f;
+        [Tooltip("ENEMY-GROUND-1 office (all OFF = as before; each is a my-switches row enemy.*). slopeEveryFrame: the uphill slowing on the run speed every frame (off: one frame a cell, then it speeds back up). slopeStretch: the slope angle read through his SLOPE-50 stretch (his walk cap), as he reads it. trailReread: every trailRereadS s the deep-snow cost of the cells within trailRereadM of him is read again, so their way finds a trail he packed, and the map's prices are counted in twelfths (each pass makes it cheaper). packsSnow: a kind that packs snow (GroundFeet.PackShare; today only the charger, the swarm packs none) leaves a lane. waterCloses: open water deeper than their belly is closed ground (they go round)")] public bool slopeEveryFrame = false, slopeStretch = false, waterCloses = false, trailReread = false, packsSnow = false; public float trailRereadS = 3f, trailRereadM = 12f;
         [Tooltip("SWARM-5: shells never come closer than this share of the keep-apart (a hard floor)")] public float hardShare = 0.8f;
         [Tooltip("SWARM-5: unused (SwarmLife's keep-out sets the ring now); circles at this, deg/s")] public float pressM = 2.5f, circleDegS = 28f;
         [Tooltip("Fan-out: how far each steers sideways off the flow line (0 = one file down the flow)")] [Range(0f, 1f)] public float fanShare = 0.4f;
@@ -1007,14 +1007,22 @@ namespace GE.Survival.Swarm
             return least;
         }
         static readonly Vector3[] hips = { new Vector3(-0.5f, 0f, 0.38f), new Vector3(0.5f, 0f, 0.38f), new Vector3(-0.5f, 0f, -0.38f), new Vector3(0.5f, 0f, -0.38f) };
+        // the glows of a machine; SwarmGlow (ICE-BLUE) gives them their colour when its switch changes
+        static readonly Color eyeC = new Color(1f, 0.45f, 0.15f), eyeE = new Color(2.4f, 0.8f, 0.22f), hotC = new Color(1f, 0.85f, 0.6f), hotE = new Color(9f, 4.5f, 1.6f), flashE = new Color(1.2f, 1.1f, 1f); bool glowIs;
+        void Glows()
+        {
+            if (glowIs == SwarmGlow.IceBlue || !eyeMat) return; glowIs = SwarmGlow.IceBlue;
+            eyeMat.SetColor("_BaseColor", SwarmGlow.Lamp(eyeC)); eyeMat.SetColor("_EmissionColor", SwarmGlow.Hdr(eyeE)); hotMat.SetColor("_BaseColor", SwarmGlow.Lamp(hotC)); hotMat.SetColor("_EmissionColor", SwarmGlow.Hdr(hotE)); flashMat.SetColor("_EmissionColor", SwarmGlow.Hdr(flashE));
+        }
         void Draw()
         {
+            Glows();
             if (!cube)
             {
                 var a = GameObject.CreatePrimitive(PrimitiveType.Cube); cube = a.GetComponent<MeshFilter>().sharedMesh; Destroy(a);
                 var b = GameObject.CreatePrimitive(PrimitiveType.Sphere); ball = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b);
-                bodyMat = Mat(new Color(0.16f, 0.16f, 0.17f), Color.black); legMat = Mat(new Color(0.10f, 0.10f, 0.11f), Color.black); eyeMat = Mat(new Color(1f, 0.45f, 0.15f), new Color(2.4f, 0.8f, 0.22f)); hotMat = Mat(new Color(1f, 0.85f, 0.6f), new Color(9f, 4.5f, 1.6f));
-                flashMat = Mat(new Color(0.85f, 0.85f, 0.82f), new Color(1.2f, 1.1f, 1f)); deadMat = Mat(new Color(0.09f, 0.09f, 0.095f), Color.black);
+                bodyMat = Mat(new Color(0.16f, 0.16f, 0.17f), Color.black); legMat = Mat(new Color(0.10f, 0.10f, 0.11f), Color.black); eyeMat = Mat(eyeC, eyeE); hotMat = Mat(hotC, hotE);
+                flashMat = Mat(new Color(0.85f, 0.85f, 0.82f), flashE); glowIs = false; deadMat = Mat(new Color(0.09f, 0.09f, 0.095f), Color.black);
                 rpBody = new RenderParams(bodyMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, receiveShadows = true };
                 rpLeg = new RenderParams(legMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off };
                 rpHot = new RenderParams(hotMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off };

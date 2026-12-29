@@ -39,6 +39,14 @@
 - **To turn it on:** write `fire.shadow_brightest,1`
 - **To turn it off again:** delete the row, or write `fire.shadow_brightest,0`
 
+### Fat sticks burn longer
+
+- **Its name in the file:** `fire.fat_sticks`
+- **What it does:** the fire counts sticks and kindling as thick as they are drawn by `drops.stick` and `drops.kindling` (1.6: a stick 3.2 cm, a kindling 1.6 cm, 2.56 times the wood), so they burn longer. A match lights wood thinner than `fire.match_cm` (2 cm): one kindling, not one stick. Branches, split logs and trunks stay as they are. How big they look, how they lie and how close they must be to catch do not change. With the drops rows at 1, nothing changes.
+- **Default: OFF.** Off is the fire as before: a stick 2 cm, a kindling 1 cm, a match up to 1.5 cm. Every playground.
+- **To turn it on:** write `fire.fat_sticks,1`. Wood lying cold takes the new fuel at once; wood already burning keeps what it has.
+- **To turn it off again:** delete the row, or write `fire.fat_sticks,0`
+
 ### Roofs keep the snow off
 
 - **Its name in the file:** `fire.roof`
@@ -128,6 +136,38 @@
 - **Default: OFF.** Off means a held burning stick burns as today.
 - **To turn it on:** write `fire.torch,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.torch,0`
+
+### Hand light from the start
+
+- **Its name in the file:** `light.hand_from_start`
+- **What it does:** the weak hand light he owned from the first minute, on U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec. Off means he has no light of his own from the start. A burning stick in the hand works as before.
+- **To turn it on:** write `light.hand_from_start,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.hand_from_start,0`
+
+### Lamp in the buried box
+
+- **Its name in the file:** `light.box_lamp`
+- **What it does:** opening the buried box puts a lamp in his hands that lights about 9 m round him, on and off with U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec ("clean slate. We have no light on us"). Off means the box still hums, steams, is dug out and opens with F, but nothing is in it. With this and the hand light both off, U does nothing.
+- **To turn it on:** write `light.box_lamp,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.box_lamp,0`
+
+### Machines: ice blue glow
+
+- **Its name in the file:** `enemy.ice_blue_glow`
+- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core, its pulse ring, and the core on your back. Fires stay as they are.
+- **Default: OFF.** Off is the orange glow of today. Works in every playground (read as Play starts).
+- **To turn it on:** write `enemy.ice_blue_glow,1`
+- **To turn it off again:** delete the row, or write `enemy.ice_blue_glow,0`
+
+### Machines: the charger packs the snow
+
+- **Its name in the file:** `enemy.packs_snow`
+- **What it does:** the charger presses the snow down where it walks and charges, and leaves a lane you can see and walk. The small machines leave no lane. How hard it presses is the row `enemy.charger_pack_share`.
+- **Default: OFF.** Off is how it is today: it leaves the snow as it was.
+- **To turn it on:** write `enemy.packs_snow,1`
+- **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
 
 ## Checked on 29 December
 

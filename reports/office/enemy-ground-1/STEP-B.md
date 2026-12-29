@@ -6,8 +6,8 @@ Branch `office/enemy-ground-2`, on trunk 9a46e28b2. Step A (how the machines met
 
 - **One shared ground call** (`Swarm/SwarmGround.cs`): "is this spot closed to a machine, and how slow is it there". The swarm machines and the charger both ask it. A machine type says what it is in numbers (`GroundFeet`); no type is named in the code. It reads the land only through the land's own calls.
 - **Scenes hand over their solids** (`SwarmSolids.Hand`). No scene does yet: the crash site still answers through its old hook, which keeps working.
-- **Four switches, all OFF**, in `reports/gate/SWITCHES.md`: `enemy.slope_every_frame`, `enemy.slope_stretch`, `enemy.trail_reread`, `enemy.water_closes`.
-- **Three number rows** in `numbers.csv`: `enemy.charger_snow_share` and `enemy.charger_slope_share`, both 0 as today (the director, 29 Dec: snow does not slow the charger, so its snow share stays 0), and `enemy.charger_wade_m`, 0.6, used only with `enemy.water_closes` on. **0.6 m is a stand-in:** the height of its body's underside over its feet.
+- **Five switches, all OFF**, in `reports/gate/SWITCHES.md`: `enemy.slope_every_frame`, `enemy.slope_stretch`, `enemy.trail_reread`, `enemy.water_closes`, `enemy.packs_snow`.
+- **Four number rows** in `numbers.csv`: `enemy.charger_snow_share` and `enemy.charger_slope_share`, both 0 as today (the director, 29 Dec: snow does not slow the charger, so its snow share stays 0), and `enemy.charger_wade_m`, 0.6, used only with `enemy.water_closes` on. **0.6 m is a stand-in:** the height of its body's underside over its feet. The fourth is `enemy.charger_pack_share`, see "The charger's lane".
 
 ## Proven by the gate
 
@@ -80,6 +80,28 @@ Seed 19, a 35 m line through a lake, deepest 0.68 m. (Seed 1 and seed 40 have no
 - **It does not wind up at him across deep water**, so a lake between them keeps him safe from its charge.
 - **What is left:** a lake that needs a longer way than 24 m stops it, even if a way exists. It also plans round water only, not round walls or rocks; if one holds it for 5 s on the way, it gives that way up.
 
+### The charger's lane (`enemy.packs_snow`)
+
+The director, 29 Dec: the charger is not slowed by snow, but it packs it for us. With the switch on it presses the snow where it walks and charges, with his own pressing code, in the one snow layer. A machine type says how hard it packs in one number (`GroundFeet.PackShare`); the swarm's is 0. The charger's is the row `enemy.charger_pack_share`, 0.9: the share of the loose snow one pass presses. **0.9 is a stand-in;** his own pass is 0.55.
+
+One charge through 60 cm of loose snow (seed 1, `gate_lane_seed1.txt`; the snow set to 60 cm by the gate, 20 cm lies there):
+
+| | switch off | switch on |
+|---|---|---|
+| Loose snow on its line, the first 22 m | 60 cm | 6 cm |
+| The surface at the lane's middle | as it was | 32 cm lower; the drawn cut is 38 cm |
+| His speed by his own snow rule (computed, not walked) | 0.82 m/s beside it | 2.01 m/s on it |
+| A swarm machine sent 3 m beside it, `enemy.trail_reread` on, 12 m | 19.1 s | 7.0 s, it goes over to the lane |
+| A frame during the charge, average (two charges with it on) | 4.8 ms | 5.2 and 5.6 ms |
+| The worst frame | 11.1 ms | 18.0 and 19.1 ms |
+
+- **The lane is about 2 m wide**, the width of its body.
+- **What it costs:** 0.88 and 0.95 ms a frame more at 60 frames a second, in two charges (4.28 before 29 Dec, evening, when it pressed every frame). It now presses once 1.5 m lies behind it (`packEveryM` in its settings; 0 = every frame) and the rest when it stops, and draws fewer, wider-spaced discs. Most of the cost was the ground and the prints being drawn again each frame. One press takes about 6 ms in its own frame, so that frame is longer. No window, so the picture's own cost is not in it.
+- **The gate measures the first 18 m of the lane.** Past about 22 m the snow it sets by code did not hold evenly (0 to 158 cm before any charge); why was not looked for.
+- **Past 22 m** the gate's 60 cm did not hold: 0 to 158 cm lay there by the time of the charge. Why was not looked into. The gate's own average (58 to 5.8 cm) includes that stretch.
+- **Saved:** after F5 and F9 the lane is there, its loose snow and its surface within 0.0 mm along 30 m (the gate saves, wipes and loads). F5 and F9 are the debug save of the loop scene (`One/OneRig.cs`).
+- **Only the charge was measured.** Walking presses through the same call.
+
 ## Measured, not judged
 
 - **Charger over 12 m of 20 cm snow:** 5.5 s today, 7.6 s with its shares at 1.
@@ -118,6 +140,7 @@ With one switch on at a time:
 - `enemy.slope_every_frame`: do machines slowed on a hill look heavy, or stalled?
 - `enemy.trail_reread`: is it good that they come along his own trail, sooner the more he has walked it?
 - `enemy.water_closes`: does the charger look right, standing at a lake's edge and facing him? Is it good that deep water keeps him safe from it?
+- `enemy.packs_snow`: does the lane read as made by something heavy? Is 0.9 right, and the width?
 
 ## Not proven
 
