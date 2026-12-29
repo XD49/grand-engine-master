@@ -48,3 +48,13 @@ They are outside `Swarm`, so nothing was changed.
 | The lighthouse | `FireScene/Night/NightLighthouse.cs:16` | warm white | the Lead |
 
 Fires keep their colour.
+
+## What the pictures show (29 December, one run on the graphics card)
+
+**Close up, the switch changes nothing he can see.** A hunting machine's eye is so bright that the picture clips it to white, warm or blue. The bite pictures and the white day picture are the same, pixel for pixel, OFF and ON. The blue shows only from about 12 m at night, where the fog dims the eye.
+
+Why: the hunting eye is (9, 4.5, 1.6) in `Swarm/SwarmRig.cs:1011`. At the same brightness the blue is about (2.2, 5.8, 8.9), and everything over 1 becomes white. The calm eye, about (0.5, 1.2, 1.9), should keep its blue, by the numbers; no picture shows it.
+
+So "as bright as before" and "blue up close" cannot both hold for the hunting eye. To be blue it must be about 7 times weaker, or have a white middle with a blue ring. That is for the director. Nothing was changed.
+
+Tool: `Swarm/Editor/IceBlueStills.cs`. The pictures are kept outside git.
