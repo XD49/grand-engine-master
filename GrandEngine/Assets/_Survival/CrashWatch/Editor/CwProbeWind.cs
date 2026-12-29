@@ -53,6 +53,20 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"RESULT cwWind seed {T.Seed} {(steady ? "steady" : "turning")} {(CrashWatchRig.ProbeZoneWindOff ? "open" : "zone")}: {(fails == 0 ? "PASS" : $"{fails} FAILED")}; never out {alive} (lowest {minKw:0.0} kW, {outS:0.0} s under 0.5 kW), the turn came {turned} ({maxOff:0} deg), the wall's shelter lost {lost}{sum}");
             sn.ExtraWalls.Remove(wall); Object.Destroy(wall.gameObject); CrashWatchRestart.ProbeFocus = false; Done(fails == 0 ? 0 : 1);
         }
+
+        // The night walk between the wreck's fires (LOCKED about -19): what he would feel every 4 m on the straight lines from the hull fire to each other fire within 90 m, read once a second
+        // through two minutes of full night. -cwWalkCold; run it with world.weather off and on: the two may differ by half a degree. A measure, not a judge
+        static bool CwWalkCold => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwWalkCold") >= 0;
+        static IEnumerator RunWalkCold()
+        {
+            CrashWatchRestart.ProbeFocus = true; var L = CrashWatchRestart.Lifts; { double w0 = EditorApplication.timeSinceStartup; while (L.Count < 1 && EditorApplication.timeSinceStartup - w0 < 600) yield return null; }
+            var N = Object.FindAnyObjectByType<NightScene>(); var cb = Object.FindAnyObjectByType<ColdBody>(); var r = CrashWatchRig.I; if (L.Count < 1 || T == null || !T.Player || N == null || r == null) { Say("RESULT cwWalkCold: 1 FAILED (the world did not come up)"); Done(1); yield break; }
+            CrashWatchPatrol.ProbeOff = true; var sn = O.Snow; var w = WorldWeather.I; var pts = new List<Vector3>(); foreach (var f in r.FirePoints) { float d = Flat(f - r.HullFireAt).magnitude; if (d < 12f || d > 90f) continue; for (float m = 6f; m < d - 6f; m += 4f) { var q = Vector3.Lerp(r.HullFireAt, f, m / d); q.y = T.Gen.Height(q.x, q.z); pts.Add(q); } }
+            O.Clock.Set(DayClock.DayS(O.Clock.S) + 1f); float dusk = N.Settings.duskCalmMin * 60f + N.Settings.windRiseS + 10f, t0 = Time.time; while (Time.time - t0 < dusk) { if (cb) { cb.Health = 100f; cb.Warmth = 100f; } yield return null; }
+            var all = new List<float>(); double air = 0, open = 0; int n = 0; float t1 = Time.time; while (Time.time - t1 < 120f) { if (cb) { cb.Health = 100f; cb.Warmth = 100f; } foreach (var q in pts) all.Add(sn.ReadingAt(q + Vector3.up * 0.02f).FeltC); air += sn.AirC; open += sn.Weather.WindMs; n++; yield return Seconds(1f); }
+            all.Sort(); double sum = 0; foreach (float f in all) sum += f; Say($"RESULT cwWalkCold seed {T.Seed}, world.weather {(w ? "ON" : "off")}: {pts.Count} places, he feels {sum / Mathf.Max(1, all.Count):0.00} C on average, middle {(all.Count > 0 ? all[all.Count / 2] : 0f):0.00}, coldest tenth {(all.Count > 0 ? all[all.Count / 10] : 0f):0.00}; open wind {open / n:0.00} m/s, air {air / n:0.00} C, {N.Phase}{(w ? $", storm {w.StrengthNow:0.00}" : "")}");
+            CrashWatchRestart.ProbeFocus = false; Done(0);
+        }
     }
 
     // The storms alone, no scene: 300 worlds of 10 hours of play each. -executeMethod GE.Survival.CrashWatch.EditorTools.CwStorms.RunAndQuit
