@@ -35,8 +35,8 @@ namespace GE.Survival.Loop
         WoodAxe.Standing plantedFor; bool ownInput;
         readonly Dictionary<WoodAxe.Standing, int> hits = new Dictionary<WoodAxe.Standing, int>(), seen = new Dictionary<WoodAxe.Standing, int>();
 
-        void OnEnable() { if (!WoodAxe.Guides.Contains(this)) WoodAxe.Guides.Add(this); }
-        void OnDisable() { WoodAxe.Guides.Remove(this); SwitchOff(); DropsOff(); WatchOff(); }
+        void OnEnable() { if (!WoodAxe.Guides.Contains(this)) WoodAxe.Guides.Add(this); LookWake(); }
+        void OnDisable() { WoodAxe.Guides.Remove(this); SwitchOff(); DropsOff(); WatchOff(); LookOff(); }
         // the axe's cut ring on a big stem: a log length (thick enough at its thin end)
         public void Needed(Vector3 near, float radiusM, List<NeededPiece> into)
         {

@@ -292,10 +292,10 @@ namespace GE.Survival.Loop.EditorTools
 
             // ===== 1. the switch: on here, off in the sheet the play world reads =====
             var file = System.IO.File.ReadAllText(System.IO.Path.Combine(Application.streamingAssetsPath, "Balance", "numbers.csv"));
-            var world = new HaulRules { byWeight = true };
+            var world = new HaulRules { byWeight = true, camera = true, lookBack = true };
             int rows = world.Read(file);
             Check(h.On && rig.OneRule, "1: the weight rule is on in the playground");
-            Check(rows == HaulRules.Rows.Length && !world.byWeight && world.parkM == 0f && world.dropStep == 0f, $"1: the play world's sheet has {rows} haul rows of {HaulRules.Rows.Length}, by weight {world.byWeight}, parking {world.parkM:0} m");
+            Check(rows == HaulRules.Rows.Length && !world.byWeight && world.parkM == 0f && world.dropStep == 0f && !world.camera && !world.lookBack, $"1: the play world's sheet has {rows} haul rows of {HaulRules.Rows.Length}, by weight {world.byWeight}, parking {world.parkM:0} m");
             Check(!new HaulRules().byWeight, "1: off is also the code's own default");
             var curve = move.Settings.windLoad.load;
             Check(curve.Length == 5 && curve[4].x == 200f, $"1: the load curve goes on to {curve[curve.Length - 1].x:0} kg (x{curve[curve.Length - 1].y:0.00})");

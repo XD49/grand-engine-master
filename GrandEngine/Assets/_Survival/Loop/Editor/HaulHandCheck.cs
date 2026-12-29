@@ -109,52 +109,107 @@ namespace GE.Survival.Loop.EditorTools
             r.cameraS = s0;
             yield return Seconds(0.5f);
         }
-        static bool HsScanning => System.Environment.GetEnvironmentVariable("GE_HAUL_ONLY") == "scan";
-        // the second try (the Lead, 29 Dec): near today's distance, raised and tilted down. "near" is that; "steep" is the nearest that shows the load's front edge
-        static IEnumerator HsTry(LoopHaul h, string name)
+        // the look back: the same walk, the key up, held and up again; the mouse is moved while it is held and must not turn him
+        static IEnumerator HsLook(LoopHaul h, string name)
         {
             var r = HaulRules.Live;
-            float b0 = r.cameraBack, u0 = r.cameraUp, d0 = r.cameraDown, s0 = r.cameraS;
-            var cam = O.Valley.Camera.Cam;
-            r.cameraS = 0.05f;
-            r.camera = true;
-            foreach (var (what, back, up, down) in new[] { ("near", 1f, 2f, 45f), ("steep", 3f, 0f, 75f) })
-            {
-                r.cameraBack = back;
-                r.cameraUp = up;
-                r.cameraDown = down;
-                yield return Seconds(0.6f);
-                var mid = h.Roped ? h.TheSledge.At + Vector3.up * 0.3f : W.Dragged.Mid;
-                Debug.Log($"LOOPC try {name} {what}: {Vector3.Distance(cam.transform.position, O.Valley.Player.transform.position + Vector3.up):0.0} m from him, the load's middle {cam.WorldToViewportPoint(mid)}");
-                yield return HsPlay(name + "_" + what);
-            }
-            r.camera = false;
-            r.cameraBack = b0;
-            r.cameraUp = u0;
-            r.cameraDown = d0;
-            yield return Seconds(0.5f);
-            r.cameraS = s0;
-        }
-        // the same spot with the haul camera on; the row is put back
-        static IEnumerator HsCam(LoopHaul h, string name, Vector3 load)
-        {
-            var r = HaulRules.Live;
-            float s = r.cameraS;
-            var cam = O.Valley.Camera.Cam;
-            var v0 = cam.WorldToViewportPoint(load);
-            r.cameraS = 0.1f;
-            r.camera = true;
-            yield return Seconds(0.8f);
-            load = h.Roped ? h.TheSledge.At + Vector3.up * 0.3f : W.Dragged != null ? W.Dragged.Mid : load;
-            var v1 = cam.WorldToViewportPoint(load);
-            Debug.Log($"LOOPC camera {name}: the load's middle in the picture (0 to 1 is in it, z behind him if negative): off {v0}, on {v1}");
-            Check(v1.z > 0f && v1.y > 0f && v1.y < 1f && v1.x > 0f && v1.x < 1f, $"{name}: with the camera's switch on the load's middle is in the picture");
-            yield return HsPlay(name + "_cam");
-            r.camera = false;
-            yield return Seconds(0.5f);
             var fc = O.Valley.Camera;
-            Check(fc.HaulBack == 0f && fc.HaulUp == 0f && fc.HaulDown == 0f, $"{name}: the camera's switch off again gives the camera back whole");
-            r.cameraS = s;
+            var pl = O.Valley.Player;
+            Vector3 Flat3(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);
+            GateInput.Middle(true);
+            yield return Seconds(0.5f);
+            Check(h.LookK == 0f, $"{name}: with haul.look_back off the key does nothing");
+            GateInput.Middle(false);
+            yield return Frames(3);
+            r.lookBack = true;
+
+            yield return HsPlay(name + "_released");
+            float yaw = fc.Yaw;
+            float pitch = fc.Pitch;
+            var a = pl.transform.position;
+            float t = Time.time;
+            yield return Seconds(1f);
+            var free = Flat3(pl.transform.position - a) / (Time.time - t);
+            GateInput.Middle(true);
+            yield return Seconds(1f);
+            a = pl.transform.position;
+            t = Time.time;
+            float off = 0f;
+            while (Time.time - t < 1f)
+            {
+                GateInput.MoveDelta(new Vector2(30f, 8f));
+                yield return null;
+                off = Mathf.Max(off, Mathf.Abs(Mathf.DeltaAngle(yaw, pl.Yaw)));
+            }
+            var held = Flat3(pl.transform.position - a) / (Time.time - t);
+            GateInput.MoveDelta(Vector2.zero);
+            yield return Frames(3);
+            yield return HsSeen(h, name);
+            Check(h.LookK == 1f, $"{name}: the key held, the picture is swung round");
+            Check(hsLoadIn && hsHimIn, $"{name}: the load's middle and his head are in the picture ({hsV})");
+            Check(off < 0.5f && Mathf.Abs(fc.Pitch - pitch) < 1f, $"{name}: the mouse, moved while the key is held, turns his way by at most {off:0.00} degrees");
+            Check(Vector3.Angle(free, held) < 3f && held.magnitude > free.magnitude * 0.97f, $"{name}: he walks on, {held.magnitude:0.00} m in a second held against {free.magnitude:0.00}, {Vector3.Angle(free, held):0.0} degrees off");
+            yield return HsPlay(name + "_held");
+            GateInput.Middle(false);
+            yield return Seconds(1f);
+            Check(h.LookK == 0f && Mathf.Abs(Mathf.DeltaAngle(fc.Yaw, yaw)) < 0.5f, $"{name}: released, the picture is back, his way {Mathf.DeltaAngle(fc.Yaw, yaw):0.00} degrees off");
+            a = pl.transform.position;
+            t = Time.time;
+            yield return Seconds(1f);
+            var after = Flat3(pl.transform.position - a) / (Time.time - t);
+            Debug.Log($"LOOPC look {name}: a second's walk before {free.magnitude:0.000} m, held {held.magnitude:0.000}, after {after.magnitude:0.000}");
+            yield return HsPlay(name + "_back");
+            r.lookBack = false;
         }
+        // the load let go while the key is still held, and the key with nothing in his hand
+        static IEnumerator HsLookLetGo(LoopHaul h, string name)
+        {
+            HaulRules.Live.lookBack = true;
+            var cam = O.Valley.Camera.Cam.transform;
+            GateInput.Middle(true);
+            yield return Seconds(1f);
+            Check(h.LookK == 1f, $"{name}: swung round before he lets go");
+            yield return GateInput.Tap(UnityEngine.InputSystem.Key.Q);
+            yield return Seconds(0.5f);
+            Check(!h.Roped && W.Dragged == null, $"{name}: Q lets go with the key held");
+            var ahead = Quaternion.Euler(0f, O.Valley.Camera.Yaw, 0f) * Vector3.forward;
+            float off = Vector3.Angle(Vector3.ProjectOnPlane(cam.forward, Vector3.up), ahead);
+            Check(h.LookK == 0f && off < 1f, $"{name}: the load let go, the picture looks ahead again with the key still held ({off:0.0} degrees off)");
+            GateInput.Middle(false);
+            yield return Frames(3);
+            HaulRules.Live.lookBack = false;
+        }
+        static string hsV;
+        static bool hsLoadIn;
+        static bool hsHimIn;
+        [DefaultExecutionOrder(31400)]
+        sealed class SeenWatch : MonoBehaviour
+        {
+            public LoopHaul Haul;
+            public bool Done;
+            // after every other script has had its turn: what the camera draws this frame
+            void LateUpdate()
+            {
+                var cam = O.Valley.Camera.Cam;
+                var load = Haul.Roped ? Haul.TheSledge.At + Vector3.up * 0.3f : W.Dragged.Mid;
+                var head = O.Valley.Player.transform.position + Vector3.up * 1.7f;
+                var v = cam.WorldToViewportPoint(load);
+                var m = cam.WorldToViewportPoint(head);
+                bool In(Vector3 p) => p.z > 0f && p.x > 0f && p.x < 1f && p.y > 0.08f && p.y < 1f;
+                hsLoadIn = In(v);
+                hsHimIn = In(m);
+                hsV = $"load {v}, head {m}, the camera {Vector3.Distance(cam.transform.position, head):0.0} m from his head";
+                Done = true;
+            }
+        }
+        static IEnumerator HsSeen(LoopHaul h, string name)
+        {
+            var w = new GameObject("seen watch").AddComponent<SeenWatch>();
+            w.Haul = h;
+            while (!w.Done) yield return null;
+            Debug.Log($"LOOPC look {name}: {hsV}");
+            Object.Destroy(w.gameObject);
+        }
+        static bool HsScanning => System.Environment.GetEnvironmentVariable("GE_HAUL_ONLY") == "scan";
     }
 }

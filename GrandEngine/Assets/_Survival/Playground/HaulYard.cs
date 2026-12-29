@@ -15,6 +15,8 @@ namespace GE.Survival.Playground
         PlaygroundWorld world;
         [Tooltip("SMALL-DROPS-LOOK-1, in play: 0 the thin look, 1 fat, 2 fatter")] [Range(0, 2)] public int fat = 1;
         int fatSet = -1;
+        [Tooltip("HAUL-WEIGHT-1, in play: the look back at the load, middle mouse button held")] public bool lookBack;
+        bool lookSet;
         LoopHaul haul;
         WoodAxe axe;
         float waited;
@@ -55,6 +57,11 @@ namespace GE.Survival.Playground
                 fatSet = fat;
                 HaulRules.Live.dropStep = fat;
             }
+            if (Laid && lookBack != lookSet)
+            {
+                lookSet = lookBack;
+                HaulRules.Live.lookBack = lookBack;
+            }
             if (Laid) return;
             waited += Time.deltaTime;
             if (waited < 5f && !haul.Big.Exists(t => t.Build == build)) return;
@@ -74,6 +81,8 @@ namespace GE.Survival.Playground
             if (rules.parkM <= 0f) rules.parkM = ParkM;
             if (rules.dropStep >= 1f) fat = Mathf.RoundToInt(rules.dropStep);
             fatSet = -1;
+            lookBack |= rules.lookBack;
+            lookSet = !lookBack;
             var c = world.Rig.CampAt;
             haul.MakeSledge(On(c + new Vector3(7.5f, 0f, 1f)), 0f);
             haul.Big.Add(ThickTree);

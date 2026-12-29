@@ -40,6 +40,13 @@ namespace GE.Survival.Loop
         [Tooltip("Looking this much further down, deg")] public float cameraDown = 4f;
         [Tooltip("In and out over this time, s")] public float cameraS = 0.8f;
 
+        [Header("Looking back at the load while a key is held (off until the director has judged it)")]
+        [Tooltip("The switch of its own")] public bool lookBack;
+        [Tooltip("The picture is taken from this far in front of him, m")] public float lookFront = 3f;
+        [Tooltip("...this far to his right, m")] public float lookSide = 2.2f;
+        [Tooltip("...and this high over his feet, m")] public float lookUp = 2.4f;
+        [Tooltip("Round and back over this time, s")] public float lookS = 0.35f;
+
         [Header("SMALL-DROPS-LOOK-1: how fat the small things that lie about are drawn (the look only)")]
         [Tooltip("0: as he played it, 1: fat, 2: fatter")] public float dropStep;
         public float stick1 = 1.6f;
@@ -86,6 +93,11 @@ namespace GE.Survival.Loop
             R("haul.camera_up_m", r => r.cameraUp, (r, v) => r.cameraUp = v),
             R("haul.camera_down_deg", r => r.cameraDown, (r, v) => r.cameraDown = v),
             R("haul.camera_s", r => r.cameraS, (r, v) => r.cameraS = v),
+            R("haul.look_back", r => r.lookBack ? 1f : 0f, (r, v) => r.lookBack = v > 0.5f),
+            R("haul.look_front_m", r => r.lookFront, (r, v) => r.lookFront = v),
+            R("haul.look_side_m", r => r.lookSide, (r, v) => r.lookSide = v),
+            R("haul.look_up_m", r => r.lookUp, (r, v) => r.lookUp = v),
+            R("haul.look_s", r => r.lookS, (r, v) => r.lookS = v),
             R("drops.step", r => r.dropStep, (r, v) => r.dropStep = v),
             R("drops.stick_1", r => r.stick1, (r, v) => r.stick1 = v),
             R("drops.stick_2", r => r.stick2, (r, v) => r.stick2 = v),

@@ -138,11 +138,11 @@ namespace GE.Survival.Loop.EditorTools
             else yield return HsPlay(name);
             var mid = (pl.transform.position + h.TheSledge.At) * 0.5f + Vector3.up * 0.7f;
             HsSide(name, mid, new Vector3(-4.6f, 0.9f, 0.6f));
-            if (!HsScanning) yield return HsTry(h, name);
-            if (!HsScanning) yield return HsCam(h, name, h.TheSledge.At + Vector3.up * 0.3f);
+            if (!HsScanning) yield return HsLook(h, name);
+            if (!HsScanning) yield return HsLookLetGo(h, name);
             GateInput.Hold(Key.W, false);
             yield return Seconds(0.5f);
-            yield return GateInput.Tap(Key.Q);
+            if (HsScanning) yield return GateInput.Tap(Key.Q);
             yield return Seconds(0.5f);
         }
         // what the wood's batch holds of the load, for when the sledge looks empty
@@ -284,11 +284,11 @@ namespace GE.Survival.Loop.EditorTools
             if (HsScanning) yield return HsScan(h, "6_drag_up_10");
             else yield return HsPlay("6_drag_up_10");
             HsSide("6_drag_up_10", (pl.transform.position + stem.Mid) * 0.5f + Vector3.up * 0.7f, new Vector3(-4.6f, 0.9f, 0.6f));
-            if (!HsScanning) yield return HsTry(h, "6_drag_up_10");
-            if (!HsScanning) yield return HsCam(h, "6_drag_up_10", stem.Mid);
+            if (!HsScanning) yield return HsLook(h, "6_drag_up_10");
+            if (!HsScanning) yield return HsLookLetGo(h, "6_drag_up_10");
             GateInput.Hold(Key.W, false);
             yield return Seconds(0.5f);
-            yield return GateInput.Tap(Key.Q);
+            if (HsScanning) yield return GateInput.Tap(Key.Q);
 
             if (haulOnly)
             {

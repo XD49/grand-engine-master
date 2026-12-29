@@ -5,13 +5,13 @@ The step A page (what existed before) is at the bottom.
 
 ## Weak points first
 
-1. **He still does not see what he pulls uphill, and no camera setting I tried is good enough.** The 9 m pull-back was refused: he becomes a dot. The second try, near him but higher and tilted down, does not work either (see "The haul camera, second try"). `haul.camera` stays 0. Seeing the load needs another idea, for example a key to look back; that is a design choice.
+1. **Without holding a key he does not see what he pulls uphill.** The look back shows it (see "The look back"), but it is unjudged and off. No fixed camera was good enough, so `haul.camera` stays 0.
 2. **The feel is unjudged.** All shares, limits and the two far points of the curve are my stand-ins.
 3. **Slope and loose snow are proven on the playground's own ramps only** (tables below). Loose snow was measured under the sledge, not under a dragged log.
 4. **Far piles as data work in the playground only** (`haul.park_m` 32 there, 0 in the sheet). A parked pile neither dries nor gets wet, and the crash world's wood refill counts pieces, so it must learn about parked ones first.
 5. **The rule on or off in the middle of a play is proven, a save is not.** Nothing here is kept in the world save.
 6. **The switch off is proven by the crash night and the old playground gate, not by every old gate.**
-7. **The pack's test sees the clicks and his steps, not the real mouse pointer.** Whether the pointer is free or hidden cannot be judged without a window.
+7. **The pack and the look back are not tried with a real mouse.** The one-minute checks are below. A laptop's touchpad often has no middle button.
 8. **The hand is on the rope and the log by calculation, not by a clip.** He uses one hand, the fingers do not close, and the log's end touches his hip. The axe's handle sticks out a little below his back.
 9. **Rock size.** Two kinds since `../small-drops-look-1/README.md`: the hand rock in the pack and the big one for the arms or the sledge. The river has no big rocks yet.
 
@@ -22,6 +22,19 @@ The step A page (what existed before) is at the bottom.
 3. Fell or break, then: **F** takes, **hold F** at a rock fills the arms, **Q** at the sledge lays it on, **hold Q** lays all on. **F** at the sledge's front takes the rope, **Q** lets it go. **F** at its back takes one off, **hold F** takes all off.
 
 To feel the old rules in the same place: start Unity with the environment variable `GE_HAUL=off`.
+
+## One-minute checks with a real mouse
+
+The pack. In the playground, wait until the axe is in the bar, then press Tab.
+
+1. **Click the matches, then click an empty place.** Right: the pointer stays visible, the matches move there, the number 5 goes with them.
+2. **Click "Bench" in the pack.** Right: the pack closes and W walks at once.
+3. **Press Tab, click the matches, then click outside the plate.** Right: they lie on the snow once, and Esc closes the pack once.
+
+What I am least sure of is the pointer in step 1. `Core/WalkerInput.cs` takes the mouse again on any left click while it runs. The pack switches it off, but no test without a window can show the pointer.
+
+The look back. While playing, tick `Look Back` on the `Haul Yard` component (it sits on the same object as `Playground World`), or set `haul.look_back` to 1 in numbers.csv before Play. Take the sledge's rope with F, hold W, then hold the middle mouse button.
+
 
 ## What is built
 
@@ -105,6 +118,25 @@ Only with `haul.by_weight` on. With it off the drag, the axe and the camera are 
 - A dragged tree alone could be shown from 4.4 m, by going back only. The sledge could not.
 
 
+### The look back
+
+`look_back/`, three sheets: the key up, held, up again. Hold the **middle mouse button** while the rope or a dragged log is in his hand. The picture swings round his right side in 0.35 s and looks back from 3 m in front of him. Letting go brings it back.
+
+| Place | Load in the picture | His speed, key up / held |
+|---|---|---|
+| Sledge, 10 degrees | yes, with the rope | 0.80 / 0.80 m/s |
+| Sledge, 20 degrees | yes, with the rope | 0.46 / 0.46 m/s |
+| Dragged tree, 10 degrees | yes, its near end behind him | 0.79 / 0.79 m/s |
+
+- He keeps his way: the mouse was moved while the key was held, and he turned 0.00 degrees.
+- **While it is held the mouse does nothing.** He walks blind and cannot steer with it.
+- F and the crosshair still mean what lies ahead of him, not what the picture shows.
+- With the row at 0 the key does nothing (checked in all three places).
+- Q lets go of the load while the key is held, and the picture is ahead of him again at once. It jumps there, it does not swing.
+- Not tried: in a narrow place, under a roof, among trees, and in the crash world with the row at 1. In the way of a wall it comes nearer to him.
+- `Core/` is not changed. `Loop/HaulLook.cs` keeps the camera's own place, draws the swung one, and puts the own one back first thing in the next frame. The key is one line at its top.
+
+
 ## Numbers (all stand-ins unless said)
 
 | Row | Value | |
@@ -120,6 +152,8 @@ Only with `haul.by_weight` on. With it off the drag, the axe and the camera are 
 | glowing scrap | the plate row | |
 | `haul.camera` | 0 (off) | 1 turns the haul camera on |
 | `haul.camera_back_m`, `_up_m`, `_down_deg`, `_s` | 7.2, 0.5, 4, 0.8 | further back, higher, further down, in and out over |
+| `haul.look_back` | 0 (off) | 1 turns the look back on |
+| `haul.look_front_m`, `_side_m`, `_up_m`, `_s` | 3, 2.2, 2.4, 0.35 | in front, to his right, over his feet, round and back over |
 
 ## Proof
 
@@ -155,6 +189,8 @@ One line of the "after" run is a mended test, not a mended game: the axe has a p
 
 **Crash night after the invisible-log mend (`-cw34`, seed 1, switch off):** PASS. Run again after the hand and the haul camera: PASS.
 
+**The look back:** `LoopTools.HaulStills` with `GE_HAUL_ONLY=up`, passed. After it was built, `HaulWeightGate`, `HaulGroundGate`, `FreeClimbGate.PackWorld` and the crash night (`-cw34`, seed 1, both switches off) passed too. The checks of the refused fixed cameras are out of the tests; `haul.camera` itself is still there at 0.
+
 **Old playground gate with `GE_HAUL=off`:** the haul and sledge parts pass with the old keys. Three lines are red: the free cursor at the bench list, and two about setting a stone slab. The trunk shows the same three without a window, so they are not from this branch.
 
 ## Changed outside my folders, to be named
@@ -167,7 +203,7 @@ One line of the "after" run is a mended test, not a mended game: the axe has a p
 2. Proof for the slope: done for the sledge and the drag (`LoopTools.HaulGroundGate`).
 3. The rope in his hand and the hand on the log: done.
 4. One owner for the playground's pack screen: done.
-5. Seeing the load uphill: waits for a design choice.
+5. Seeing the load uphill: the look back is built, off; the director judges it.
 6. Later: a two-hand grip with closed fingers, the length of the axe's handle.
 
 ---

@@ -181,6 +181,11 @@ haul.camera_back_m,7.2,m,0,10
 haul.camera_up_m,0.5,m,0,3
 haul.camera_down_deg,4,deg,0,40
 haul.camera_s,0.8,s,0.1,3
+haul.look_back,0,1 is on,0,1
+haul.look_front_m,3,m,1,8
+haul.look_side_m,2.2,m,0,4
+haul.look_up_m,2.4,m,0.5,5
+haul.look_s,0.35,s,0.05,2
 drops.step,0,0 off 1 fat 2 fatter,0,2
 drops.stick_1,1.6,times,1,4
 drops.stick_2,2.2,times,1,4
