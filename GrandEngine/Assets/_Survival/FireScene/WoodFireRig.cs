@@ -137,6 +137,8 @@ namespace GE.Survival.FireScene
         public double CostMs, CostWorstMs; public int CostFrames, CostSteps, CostSlow, CostSlowGc, CostGc; public string CostWorstParts = ""; // slow: steps over 1 ms (and of them, with a GC in them)
         public float WindMs => one && one.Snow && one.Snow.Weather != null ? one.Snow.Weather.WindMs : 0f;
         public Vector2 WindToward => one && one.Snow ? one.Snow.WindToward : Vector2.right;
+        // WEATHER-WORLD-1: the wind at a fire's own place, for what is drawn there (flames, smoke, sparks). Becomes the office's one wind call, FireWind.At(place), when that arrives; the model's step (W.Step) stays on the one world wind until then
+        (Vector2 toward, float ms) DrawnWind(Vector3 at) => (one && one.Snow ? one.Snow.WindTowardAt(at) : WindToward, WindMs);
         public float FallCmH => one && one.Snow && one.Snow.Weather != null ? one.Snow.Weather.FallCmPerHour : 0f;
         // when each piece first burned (s since it was put where it lies), for the readout and the gate
         public readonly Dictionary<int, float> PlacedAt = new Dictionary<int, float>(), CaughtAfter = new Dictionary<int, float>();
@@ -633,7 +635,8 @@ namespace GE.Survival.FireScene
                 var look = LookOf(g); look.Glow *= vis; float wet = g.WoodKg > 0f ? g.WaterKg / g.WoodKg : 0f;
                 v.Held = g.Held;
                 WoodFlames.FeetOf(W, g, v);   // FIRE-VIEW-W (Coder 4): the flames on its burning segments
-                v.Show(look, g.Kw * vis, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), WindToward, WindMs, dt, g.Burning, Fading.None, g.WaterKg);
+                var dw = DrawnWind(g.At);
+                v.Show(look, g.Kw * vis, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), dw.toward, dw.ms, dt, g.Burning, Fading.None, g.WaterKg);
             }
             for (int k = W.Groups.Count; k < views.Count; k++) if (views[k].gameObject.activeSelf) views[k].gameObject.SetActive(false);
             if (Fed != kickedFed) // AUDIT 12-17: wood laid on a fire answers at once: sparks and a jump of light on the nearest burning fire
