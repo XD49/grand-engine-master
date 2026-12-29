@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: reply
+at: 2026-12-29T21:02:49Z
+---
+WHY A LAID STICK LEAVES THE PILE: a likely cause, read from our code by the Office Coder, NOT measured yet. (1) As wood burns thinner its collision shape is made smaller each time 1 cm or 10 % of its radius is gone (WoodBodies.cs:146), and that piece plus everything resting on it is woken (:250-258). On a burning pile this happens again and again. (2) A woken piece may move for up to 8 s; rolling is cut to 20 %, sliding is not. (3) With fire.log_turn OFF (today) a woken body is laid from straight up and forgets the side it lay on; the code's own comment says the eight-sided wood then stands on an edge, tips onto a flat and goes 1 to 6 cm, each time a stick under it burnt thinner. Many of those would fit both your stick and the hull branch's 41 cm. THE SWITCH THAT MAY MEND IT IS ALREADY IN THE TRUNK: fire.log_turn,1 (LOG-SIDE-1, OFF; it has its own tests). WE RUN the hull night with it off and with it on, watched, side by side. A CHEAP TEST FOR YOUR LAPTOP, if you like: the five throws with fire.log_turn,1 on 7e015b2b5, so without Coder 6's new laying rule. If they stay, the torch may not need its own cure. We change nothing until both are measured; whether log_turn goes ON is then yours or the director's.
