@@ -89,6 +89,38 @@
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
 
+### Machines: slopes slow them all the way up
+
+- **Its name in the file:** `enemy.slope_every_frame`
+- **What it does:** a machine walking uphill stays slow for the whole climb, by your own slope rule. Today it slows for a moment at each metre and speeds up again.
+- **Default: OFF.** Off is how the machines walk today. On means they reach you later over hills.
+- **To turn it on:** write `enemy.slope_every_frame,1`
+- **To turn it off again:** delete the row, or write `enemy.slope_every_frame,0`
+
+### Machines: slopes as you feel them
+
+- **Its name in the file:** `enemy.slope_stretch`
+- **What it does:** the machines read how steep a slope is the same way your own body does. They are a little faster on slopes of about 35 to 42 degrees.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.slope_stretch,1`
+- **To turn it off again:** delete the row, or write `enemy.slope_stretch,0`
+
+### Machines: they find your trail
+
+- **Its name in the file:** `enemy.trail_reread`
+- **What it does:** every 3 seconds the machines look again at the snow within 12 m of you, so their way can follow a trail you have just packed. Their map also counts the snow in finer steps, so each pass makes your trail a little cheaper for them.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.trail_reread,1`
+- **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
+
+### Machines: deep water is closed
+
+- **Its name in the file:** `enemy.water_closes`
+- **What it does:** machines go round open water that is deeper than their belly. Today they walk along the bottom. The charger keeps out of it too: it goes round if it finds a dry way within 24 m, else it stops at the edge, faces you and waits, and its charge stops at the edge. It does not wind up at you across deep water. How deep it may wade is the row `enemy.charger_wade_m`.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.water_closes,1`
+- **To turn it off again:** delete the row, or write `enemy.water_closes,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.

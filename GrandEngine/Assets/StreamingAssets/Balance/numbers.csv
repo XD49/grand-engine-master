@@ -149,6 +149,9 @@ enemy.snow_slow_share,1,share of the player's snow slowing the machines get (ENE
 enemy.slope_slow_share,1,share of the player's uphill slowing the machines get (ENEMY-GROUND-1 Lead stand-in; director tunes),0,1
 enemy.sink_share,1,share of the player's sinking the machines are drawn with (ENEMY-GROUND-1 Lead stand-in; director tunes),0,2
 enemy.snow_cost_share,1,how much deep snow costs on the machines' map; 1 = a cell at half speed costs 2 more (ENEMY-GROUND-1 Lead stand-in; director tunes),0,5
+enemy.charger_snow_share,0,share of the player's snow slowing the charger gets; 0 = none as before (ENEMY-GROUND-1 office),0,1
+enemy.charger_slope_share,0,share of the player's uphill slowing the charger gets; 0 = none as before (ENEMY-GROUND-1 office),0,1
+enemy.charger_wade_m,0.6,how deep the charger may wade in m; works only with the switch enemy.water_closes on; its belly height (ENEMY-GROUND-1 office stand-in; director tunes),0,3
 patrol.remove_unseen_s,30,seconds unseen before it is taken out (OWN-JOB-1 Lead stand-in; director tunes),0,600
 sleeper.count,3,sleepers,0,3
 sleeper.thaw_s,120,seconds,5,1800

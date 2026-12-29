@@ -1,0 +1,62 @@
+=== ENEMY-GROUND-1 gate, batch True
+the patrol's swarm stands: groundRules True, snow share 1, slope share 1; slope every frame False, stretch False, trail re-read False, water closed False (the sheet's values: all new switches must be off)
+ok     every new switch is OFF in his game (the behaviour from before)
+ok     no scene hands over solids yet (0): only the older hook closes ground, as before
+ok     OFF = today, the map: 16384 cells, the shared call against the formulas from before: 0 differ in closed or open, 0 in height, 0 in snow cost
+ok       planted fault: one more closed cell is seen (1)
+ok       planted fault: 10 cm more snow in the old formula is seen (6698 cells)
+ok     OFF = today, the speeds: snow 0 of 2231 differ, uphill 0 of 200 rises differ, the charger's rule (shares 1) 62 of 2231 differ, by 0.0000001 at most (under a millionth is rounding): rise 0.237 m, was 0.5066458, now 0.5066459 (his slope stretch now 1.19)
+ok       planted fault: shares 0.9 in place of 1 are seen (uphill 200, charger 2218)
+ok     the charger's two shares are 0: the ground does not slow it, as before (0, 0)
+rocks: 70 shapes, 0 on the patrol's map, 0 of them over 0.5 m high; 0 cells there have a rock over their middle by its rule
+ok     at the rocks themselves: 253 places asked, 173 closed by its rule, 0 differ from the handed-over solids
+ok     the crash site's solids handed over (70 rock shapes, the wreck, the bench spot) close the same cells as its own rule: 0 of 16384 differ, 729 closed
+ok       planted fault: the wreck left out is seen (728 cells)
+ok     all handed solids taken back
+read-out, open water on the patrol's map: 0 of 16384 cells, 0 deeper than a machine's belly (63 cm; those close with enemy.water_closes on); the deepest 0.00 m
+(no flat strip with 22 cm of loose snow; this one has at least 15 cm)
+lanes: deep (-4.1, -167.4) to (-4.1, -151.4), trail 3.5 m beside it; loose snow at the deep lane's middle 20 cm
+FORCED: the gate's rig: the patrol's settings, snow share 0.5 (so the share shows), one speed 2.18 m/s for both lanes, no fan-out, groundRules True
+FORCED: his trail packed by his own pack rule, by code (8 passes, 1.4 m wide). Loose snow along the lanes: deep 20 cm, trail 0 cm
+timed over the middle 12 m: deep 6.30 s (1.90 m/s, 0.0 m off its line at most), trail 5.53 s (2.17 m/s, 0.0 m off at most)
+deep / trail speed: measured 0.878; his rule at share 0.5: 0.877; his rule at share 1 (as if the share were ignored): 0.754
+ok     the machine is slower in deep snow than on his packed trail
+ok     slower by the share: the measured ratio is within 0.05 of the share's (0.000 off)
+FORCED: enemy.trail_reread alone; the trail's snow put back, then packed again by his own pack rule while the switch is on; its reach set to 23 m in place of 12 (the lane is that far from him), so its edge cuts the trail in two; then 30 m more for the walks
+  after 0 passes: 20.0 cm loose on the trail; its map asks 0.667 snow points a metre there (in whole points: 1.000); 12 m from 2 m beside it 7.35 s (0.0 m off its line), from 3.5 m 7.35 s (0.0 m off)
+read-out, up to 3 s after its last reading: 99 cells inside its reach took the packed snow's cost, 6 there still old; outside it 0 changed, 76 still old; he moved 0.00 m since the test began, reach 23 cells; still old, cells from him: (6, -7) holds 7, the snow now gives 6; (7, -6) holds 8, the snow now gives 5; (7, -4) holds 8, the snow now gives 7; (4, 4) holds 8, the snow now gives 7; (10, 7) holds 4, the snow now gives 3; (11, 7) holds 6, the snow now gives 5;
+  such a square, loose/packed cm at its middle, once a second: (-17.8, -160.9) 16.07/17.40 16.07/17.40 16.07/17.40 16.07/17.40 16.07/17.40
+  such a square, loose/packed cm at its middle, once a second: (-16.8, -159.9) 14.00/19.70 14.00/19.70 14.00/19.70 14.00/19.70 14.00/19.70
+  such a square, loose/packed cm at its middle, once a second: (-16.8, -157.9) 18.82/15.80 18.82/15.80 18.82/15.80 18.82/15.80 18.82/15.80
+  such a square, loose/packed cm at its middle, once a second: (-19.8, -149.9) 19.02/15.00 19.02/15.00 19.02/15.00 19.02/15.00 19.02/15.00
+  such a square, loose/packed cm at its middle, once a second: (-13.8, -146.9) 9.53/15.00 9.53/15.00 9.53/15.00 9.53/15.00 9.37/15.00
+  such a square, loose/packed cm at its middle, once a second: (-12.8, -146.9) 13.42/15.00 13.42/15.00 13.38/15.00 13.38/15.00 13.32/15.00
+  after 1 passes: 9.0 cm loose on the trail; its map asks 0.250 snow points a metre there (in whole points: 0.000); 12 m from 2 m beside it 6.53 s (1.3 m off its line), from 3.5 m 7.34 s (0.0 m off)
+  after 3 passes: 1.8 cm loose on the trail; its map asks 0.083 snow points a metre there (in whole points: 0.000); 12 m from 2 m beside it 5.66 s (1.3 m off its line), from 3.5 m 5.66 s (2.8 m off)
+  after 6 passes: 0.2 cm loose on the trail; its map asks 0.000 snow points a metre there (in whole points: 0.000); 12 m from 2 m beside it 5.53 s (1.3 m off its line), from 3.5 m 5.53 s (2.8 m off)
+ok     enemy.trail_reread alone, one source: 15516 squares carry a snow price; with the bodies' own snow share at 0 the map has 0
+ok       planted fault: the switch left off fails that same question (9945 squares still priced)
+ok     enemy.trail_reread alone, the map: 107 cells inside its reach took the packed snow's cost, 0 there still old; outside it 0 changed, 77 still old; he moved 0.00 m since the test began, reach 23 cells
+ok     enemy.trail_reread alone, easier each pass: the price its map holds falls from 0 to 1 and from 1 to 3 passes and never rises after (0.667, 0.250, 0.083, 0.000; from 3 to 6 it falls too)
+ok       planted fault: the same snow priced in whole points, as today, fails that same question
+ok     enemy.trail_reread alone, the way: beside a 6-pass trail it goes over to it and arrives sooner (7.35 s with no trail, 5.53 s: 1.81 s, 25 % of 12 m)
+ok       planted fault: the switch left off fails that same question (7.34 s from 2 m, 7.33 s from 3.5 m, 8 passes)
+read-out: the switch off but its map read again by hand after 8 passes: 7.33 s from 2 m (what re-reading alone gives, in whole points)
+read-out, the way map's own work for one whole rebuild (spread over frames, 0.8 ms a frame at most): switch off 2.68 ms (most 2.72), on 3.12 ms (most 3.18); 10 rebuilds each, 16384 squares
+the hill: (-115.3, -62.3), 12 m up at 20 deg on average; his slope rule leaves 0.48 of the speed; no snow slowing (share 0), one speed 2.18 m/s, his slope stretch 1.19
+  all switches OFF: the middle 10 m in 4.92 s; it went 10.01 m where the rule on every frame gives 5.05 m; at 11 cell edges where the stretch matters its speed fitted the plain slope 11 times, the stretched slope 0 times
+  enemy.slope_every_frame alone: the middle 10 m in 9.79 s; it went 10.01 m where the rule on every frame gives 10.01 m; at 11 cell edges where the stretch matters its speed fitted the plain slope 0 times, the stretched slope 0 times
+  enemy.slope_stretch alone: the middle 10 m in 4.81 s; it went 10.00 m where the rule on every frame gives 4.94 m; at 11 cell edges where the stretch matters its speed fitted the plain slope 0 times, the stretched slope 11 times
+ok     enemy.slope_every_frame alone: up the hill it keeps to his slope rule all the way (1.000 of it)
+ok       planted fault: the switch left off is seen (1.983 of the rule: faster than it)
+ok     enemy.slope_stretch alone: at the cell edges the hill counts as less steep, by his stretch (11 of 11)
+ok       planted fault: the switch left off is seen (0 of 11; the plain slope fits 11)
+read-out, the charger walking 12 m of the deep lane: 5.5 s with its shares at 0 (today), 7.6 s at 1 (-1 = it did not get there)
+  one did not arrive in 75 s: sent from (-23.4, -109.2), stands at (-23.4, -122.1), 32.1 m from him; Run main ready True cost 75 wall 0 open 1, moving 1.64 m/s; the crash site's body rule held 0 steps, slid 43929, the last held at (0.0, 0.0); solids there: 'WING_Piece' at 0.45 m; 'swarm hit 0' at 0.45 m; 'WING_Piece' at 0.90 m; 'swarm hit 0' at 0.90 m; 'eye' at 0.90 m;
+  one did not arrive in 75 s: sent from (-23.4, -109.2), stands at (-23.4, -122.1), 32.1 m from him; Run main ready True cost 797 wall 0 open 1, moving 1.37 m/s; the crash site's body rule held 6639 steps, slid 72570, the last held at (-23.2, -152.9); solids there: 'WING_Piece' at 0.45 m; 'swarm hit 0' at 0.45 m; 'WING_Piece' at 0.90 m; 'swarm hit 0' at 0.90 m; 'eye' at 0.90 m;
+read-out, the run-in to him from 45 m (one speed; no bites: the gate's machines only run): new switches OFF: 5 of 6 came within 3 m, 37.8 s on average (-1.0, 30.5, 29.6, 63.7, 30.3, 35.1); all four ON: 5 of 6 came within 3 m, 40.2 s on average (-1.0, 31.3, 32.7, 71.0, 30.4, 35.6)
+bank 'COL_BERM_E_07' at (-23.7, -141.8), 8.5 x 15.2 m; sent from (-30.9, -141.8) to (-16.4, -141.8) (a straight line crosses it)
+after 11.9 s: it reached the far side; at most 7.1 m off the straight line; frames inside the bank's closed ground: 0
+ok     the machine never stood inside the drift bank
+ok     no SHEET REFUSED line in the run (0)
+RESULT ENEMY-GROUND-1 gate: PASSED

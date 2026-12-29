@@ -25,6 +25,13 @@ namespace GE.Survival.Swarm
             H<SwarmRig>("enemy.slope_slow_share", r => r.settings.slopeSlowShare, (r, v) => r.settings.slopeSlowShare = v); // ENEMY-GROUND-1
             H<SwarmRig>("enemy.sink_share", r => r.settings.sinkShare, (r, v) => r.settings.sinkShare = v); // ENEMY-GROUND-1
             H<SwarmRig>("enemy.snow_cost_share", r => r.settings.snowCostShare, (r, v) => r.settings.snowCostShare = v); // ENEMY-GROUND-1
+            H<BreakerSettings>("enemy.charger_snow_share", s => s.snowShare, (s, v) => s.snowShare = v); // ENEMY-GROUND-1 step B
+            H<BreakerSettings>("enemy.charger_slope_share", s => s.slopeShare, (s, v) => s.slopeShare = v); // ENEMY-GROUND-1 step B
+            H<BreakerSettings>("enemy.charger_wade_m", s => s.waterCloseM, (s, v) => s.waterCloseM = v); // ENEMY-GROUND-1: only with enemy.water_closes on
+            Sw<SwarmRig>("enemy.slope_every_frame", r => r.settings.slopeEveryFrame, (r, v) => r.settings.slopeEveryFrame = v);
+            Sw<SwarmRig>("enemy.slope_stretch", r => r.settings.slopeStretch, (r, v) => r.settings.slopeStretch = v);
+            Sw<SwarmRig>("enemy.trail_reread", r => r.settings.trailReread, (r, v) => r.settings.trailReread = v);
+            Sw<SwarmRig>("enemy.water_closes", r => r.settings.waterCloses, (r, v) => { if (r.settings.waterCloses == v) return; r.settings.waterCloses = v; r.ReadGround(); }); // the map is read again
             H<BreakerSettings>("charger.health", s => s.hp, (s, v) => s.hp = v);
             H<BreakerSettings>("charger.shell_share", s => s.armourX, (s, v) => s.armourX = v);
             H<BreakerSettings>("charger.hit", s => s.hurt, (s, v) => s.hurt = v);
