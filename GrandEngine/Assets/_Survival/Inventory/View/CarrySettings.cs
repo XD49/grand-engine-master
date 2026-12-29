@@ -42,7 +42,22 @@ namespace GE.Survival.Inventory
         [Tooltip("One of each kind. Systems' first table (reports/systems/sys-carry-1/weights.csv), not play-tested")]
         public List<Row> weights = new List<Row>();
 
-        Row Of(string id) => weights.Find(r => r.id == id);
+        // REWORK-1 1c (home 12-29): the rows come from the thing table (StreamingAssets/Tables/things.csv, Items/ItemsTables.cs), loaded as
+        // Play starts. The asset's weights are only the fallback when that table has no rows (refused with no last good copy, or outside
+        // Play): new things go in things.csv, not here. The table-wide numbers (otherKg, packPlaces, the limit) stay in this asset.
+        Row Of(string id)
+        {
+            var t = Things(); if (t == null) return weights.Find(r => r.id == id);
+            var tr = t[id]; if (tr == null || tr.Text("today") != "carry") return null; // a "fallback" row: the fallbacks give it, as today
+            if (!fromTable.TryGetValue(id, out var row) || row.kg != tr.Number("kg") || row.stack != tr.Whole("stack")) fromTable[id] = row = new Row(id, tr.Number("kg"), tr.Whole("stack"));
+            return row;
+        }
+        readonly Dictionary<string, Row> fromTable = new Dictionary<string, Row>();
+        static GE.Survival.Core.Table Things()
+        {
+            if (!Application.isPlaying) return null;
+            var t = GE.Survival.Core.TableReader.Get("things"); return t.Rows.Count > 0 ? t : null;
+        }
         public bool Knows(string id) => Of(id) != null;
         public float KgOf(string id) => Of(id)?.kg ?? otherKg;
         /// <summary>How many of a kind one place holds; 0: the table does not say</summary>
