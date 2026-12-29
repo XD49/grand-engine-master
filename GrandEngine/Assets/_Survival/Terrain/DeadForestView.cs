@@ -94,7 +94,7 @@ namespace GE.Survival.Terrain
                 {
                     float a = (i + 0.5f * Hash(tr.Cell, i)) * Mathf.PI * 2f / FootN; var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); float side = Vector2.Dot(d, lee), out1 = r0 + (0.22f + 0.9f * r0 + 0.16f * Hash(tr.Cell, 20 + i)) * (1f + 0.7f * Mathf.Max(0f, side)), hi = up * (0.65f + 0.35f * Hash(tr.Cell, 40 + i) + 0.3f * side);
                     var pi = tr.Pos + d * (r0 * 0.8f); var po = tr.Pos + d * out1; float yo = near && grid.Contains(po.x, po.y) ? grid.SurfaceHeight(po.x, po.y) : y + Vector2.Dot(gr, d) * out1;
-                    V.Add(new Vector3(pi.x, y + Vector2.Dot(gr, d) * r0 + hi, pi.y) - o); V.Add(new Vector3(po.x, yo - 0.03f, po.y) - o); var tilt = (flat * (out1 - r0) + new Vector3(d.x, 0f, d.y) * hi).normalized; Nm.Add(tilt); Nm.Add(flat);
+                    V.Add(new Vector3(pi.x, y + Vector2.Dot(gr, d) * r0 + hi, pi.y) - o); V.Add(new Vector3(po.x, yo - 0.03f, po.y) - o); var tilt = (flat * (out1 - r0) + new Vector3(d.x, 0f, d.y) * (0.45f * hi)).normalized; Nm.Add(tilt); Nm.Add(flat);
                     for (int e = 0; e < 2; e++) { Uv.Add(new Vector2(1f, 1f)); Uv1.Add(Vector2.zero); Cl.Add(Color.grey); }
                 }
                 for (int i = 0; i < FootN; i++) { int k = (i + 1) % FootN, a0 = b + 2 * i, a1 = a0 + 1, c0 = b + 2 * k, c1 = c0 + 1; IxF.Add(a0); IxF.Add(c0); IxF.Add(a1); IxF.Add(c0); IxF.Add(c1); IxF.Add(a1); }
