@@ -8,7 +8,7 @@ namespace GE.Survival.Weather
 {
     // WEATHER-WORLD-1: what the one weather is like at a place. Table biome_weather (StreamingAssets/Tables): a row per biome; a new biome is a new row.
     // wind_day / wind_night: x the world's wind; worst_strength: the storm is never stronger here; air_add_c: warmer or colder; sound: x the wind that is heard.
-    static class BiomeWeather
+    public static class BiomeWeather
     {
         public struct Here { public float Day, Night, Worst, AirC, Sound; public static Here Open => new Here { Day = 1f, Night = 1f, Worst = 1f, Sound = 1f }; }
         static void Tables() { TableReader.Define(new TableSpec("biome_weather").Number("wind_day", 0f, 3f).Number("wind_night", 0f, 3f).Number("worst_strength", 0f, 1f).Number("air_add_c", -30f, 30f).Number("sound", 0f, 2f)); }

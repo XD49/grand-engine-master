@@ -41,17 +41,56 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  the fire at ({spot.x:0.0}, {spot.z:0.0}), home shelter there without the wall {bestS:0.00}, with it {sn.FireShelterHomeAt(spot):0.00}; night {w.Night}, the first turn: lull {e.LullFrom:0}, turns {e.From:0}, back by {e.To:0} s into the night");
             float Mass() { float k = 0f; foreach (var p in mine) k += p.Kg; return k; } float Kw() { float k = 0f; foreach (var g in wf.W.Groups) if (Flat(g.At - spot).magnitude < 2f) k += g.Kw; return k; }
             string[] names = { "before", "lull", "turned", "after" }; var kg = new float[4]; var sec = new float[4]; var kwS = new float[4]; var she = new float[4]; var wind = new float[4]; float minKw = 999f, last = Mass(), lineT = -9f, maxOff = 0f, outS = 0f;
+            // -cwWindClip <folder>: 60 s of the turn from a camera that stands still, 30 pictures a second; the wall is drawn as a plain board
+            var ar = System.Environment.GetCommandLineArgs(); int cx = System.Array.IndexOf(ar, "-cwWindClip"); string clip = cx >= 0 && cx + 1 < ar.Length ? ar[cx + 1] : null; int shotN = 0; RenderTexture clipRt = null; Texture2D clipTex = null;
+            if (clip != null) { System.IO.Directory.CreateDirectory(clip); var board = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.Destroy(board.GetComponent<Collider>()); board.transform.SetParent(wall.transform, false); board.transform.localScale = wall.size; clipRt = new RenderTexture(1280, 720, 24); clipTex = new Texture2D(1280, 720, TextureFormat.RGB24, false); }
             while (w.IntoS < e.To + 45f && w.IntoS < nightS - 5f)
             {
-                yield return null; if (cb) { cb.Health = 100f; cb.Warmth = 100f; } if (Flat(T.Player.transform.position - body).magnitude > 0.4f) O.Move.Place(body, 0f);
+                yield return null;
+                if (clip != null && w.IntoS >= e.LullFrom - 12f && shotN < 1800)
+                {
+                    if (shotN == 0) { Time.captureFramerate = 30; if (T.Camera) T.Camera.enabled = false; Say($"  CLIP starts {w.IntoS:0} s into the night, 12 s before the lull; FORCED: night, open wind, the board, no first quiet minutes; the camera stands still"); }
+                    var cm = Cam(); var side = Vector3.Cross(Vector3.up, home3); var eye = spot + side * 4.2f - home3 * 0.6f; eye.y = Mathf.Max(T.Gen.Height(eye.x, eye.z), spot.y) + 1.7f; cm.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(spot + Vector3.up * 0.7f - eye));
+                    var was = cm.targetTexture; cm.targetTexture = clipRt; cm.Render(); RenderTexture.active = clipRt; clipTex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); clipTex.Apply(); RenderTexture.active = null; cm.targetTexture = was; System.IO.File.WriteAllBytes($"{clip}/f{shotN:0000}.jpg", clipTex.EncodeToJPG(90)); shotN++; if (shotN == 1800) { Time.captureFramerate = 0; Say($"  CLIP ends {w.IntoS:0} s into the night: 1800 pictures"); }
+                }
+                if (cb) { cb.Health = 100f; cb.Warmth = 100f; } if (Flat(T.Player.transform.position - body).magnitude > 0.4f) O.Move.Place(body, 0f);
                 int ph = w.IntoS < e.LullFrom ? 0 : w.IntoS < e.From ? 1 : w.IntoS < e.To ? 2 : 3; float dt = Time.deltaTime, m = Mass(), kw = Kw(), sh = sn.FireShelterAt(spot), off = Mathf.DeltaAngle(sn.WindDeg, Mathf.Atan2(sn.WindTowardAt(spot).x, sn.WindTowardAt(spot).y) * Mathf.Rad2Deg);
                 kg[ph] += last - m; last = m; sec[ph] += dt; kwS[ph] += kw * dt; she[ph] += sh * dt; wind[ph] += sn.Weather.WindMs * dt; minKw = Mathf.Min(minKw, kw); maxOff = Mathf.Max(maxOff, Mathf.Abs(off)); if (kw < 0.5f) outS += dt;
                 if (w.IntoS - lineT >= 5f) { lineT = w.IntoS; Say($"  WIND into {w.IntoS:0} {names[ph]}: off home {off:0} deg, open {sn.Weather.WindMs:0.0} m/s (x {sn.LiveShare:0.00}), shelter at the fire {sh:0.00}, {kw:0.0} kW, {m:0.00} kg left, storm {w.StrengthNow:0.00}, {sn.Weather.Kind}; him: air {sn.Now.AirC:0.0}, felt {sn.Now.FeltC:0.0}"); }
             }
             string sum = ""; for (int i = 0; i < 4; i++) if (sec[i] > 0.5f) sum += $" | {names[i]} ({sec[i]:0} s): {kg[i] / sec[i] * 60000f:0} g/min, {kwS[i] / sec[i]:0.0} kW, wind {wind[i] / sec[i]:0.0} m/s, shelter {she[i] / sec[i]:0.00}";
-            bool alive = Kw() > 0.5f && outS <= 0f, turned = steady || maxOff > 120f, lost = steady || (sec[2] > 0f && sec[0] > 0f && she[2] / sec[2] < she[0] / sec[0]); int fails = (alive ? 0 : 1) + (turned ? 0 : 1) + (lost ? 0 : 1);
+            bool alive = Kw() > 0.5f && outS <= 0f, turned = steady || maxOff > 120f, lost = steady || (sec[2] > 0f && sec[0] > 0f && she[2] / sec[2] < she[0] / sec[0] - 0.1f); // the swing alone moves it by 0.04 (the control of 12-30)
+             int fails = (alive ? 0 : 1) + (turned ? 0 : 1) + (lost ? 0 : 1);
             Say($"RESULT cwWind seed {T.Seed} {(steady ? "steady" : "turning")} {(CrashWatchRig.ProbeZoneWindOff ? "open" : "zone")}: {(fails == 0 ? "PASS" : $"{fails} FAILED")}; never out {alive} (lowest {minKw:0.0} kW, {outS:0.0} s under 0.5 kW), the turn came {turned} ({maxOff:0} deg), the wall's shelter lost {lost}{sum}");
             sn.ExtraWalls.Remove(wall); Object.Destroy(wall.gameObject); CrashWatchRestart.ProbeFocus = false; Done(fails == 0 ? 0 : 1);
+        }
+
+        // The dead forest: how the weather changes along a line out of it, and what he feels deep in it while the wind turns. -cwForestCold -cw12k -cwForest [-cwWindSteady]. FORCED: put there, night, no first quiet minutes, health held
+        static bool CwForestCold => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwForestCold") >= 0;
+        static IEnumerator RunForestCold()
+        {
+            bool steady = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwWindSteady") >= 0; CrashWatchRestart.ProbeFocus = true; var L = CrashWatchRestart.Lifts; { double w0 = EditorApplication.timeSinceStartup; while (L.Count < 1 && EditorApplication.timeSinceStartup - w0 < 900) yield return null; }
+            var N = Object.FindAnyObjectByType<NightScene>(); var cb = Object.FindAnyObjectByType<ColdBody>(); var w = WorldWeather.I; var v = T && T.Gen != null ? T.Gen.Valley : null; if (L.Count < 1 || !T.Player || N == null || w == null || v == null || v.Forest == null) { Say($"RESULT cwForestCold: 1 FAILED (world up {L.Count > 0}, weather {w != null}, forest {v != null && v.Forest != null})"); Done(1); yield break; }
+            CrashWatchPatrol.ProbeOff = true; var from = T.Player.transform.position; Vector3 deep = default, outd = default; bool found = false;
+            bool Dry(Vector3 q) => T.Gen.WaterLevel(q.x, q.z) < T.Gen.Height(q.x, q.z);
+            for (float m = 60f; m < 3000f && !found; m += 40f) for (int k = 0; k < 24 && !found; k++)
+            {
+                var q = from + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * m; if (v.Forest.Alive(q.x, q.z) < 0.98f || !Dry(q)) continue; bool all = true; for (int j = 0; j < 8 && all; j++) { var p = q + Quaternion.Euler(0f, j * 45f, 0f) * Vector3.forward * 70f; all = v.Forest.Alive(p.x, p.z) > 0.9f; } if (!all) continue;
+                for (int j = 0; j < 24; j++) { var d = Quaternion.Euler(0f, j * 15f, 0f) * Vector3.forward; var p = q + d * 500f; if (v.Forest.Alive(p.x, p.z) > 0.01f) continue; deep = q; outd = d; found = true; break; }
+            }
+            if (!found) { Say("RESULT cwForestCold: 1 FAILED (no place 70 m deep in the dead forest with an edge within 500 m, looked 3 km round him)"); Done(1); yield break; }
+            string row = ""; float last = -1f, worst = 0f, lo = 9f, hi = 0f; for (float m = 0f; m <= 500f; m += 2f) { var q = deep + outd * m; var h = BiomeWeather.At(T, q, null, 0f); if (last >= 0f) worst = Mathf.Max(worst, Mathf.Abs(h.Night - last) / 2f); last = h.Night; lo = Mathf.Min(lo, h.Night); hi = Mathf.Max(hi, h.Night); if (m % 25f < 1f) row += $" {m:0}:{h.Night:0.00}/{v.Forest.Alive(q.x, q.z):0.0}"; }
+            Say($"  the line out of the forest from ({deep.x:0}, {deep.z:0}), m: wind share / trees:{row}; the steepest change {worst:0.000} a metre");
+            WorldWeather.Wind.turnNotFirstMin = 0f; if (steady) WorldWeather.Wind.turnsNight = 0f; deep.y = T.Gen.Height(deep.x, deep.z); O.Move.Place(deep, 0f); yield return Seconds(25f); var sn = O.Snow; var ds = O.Clock.S; N.Settings.duskCalmMin = 0f; N.Settings.windRiseS = 5f; O.Clock.Set(DayClock.DayS(ds) + 1f); yield return Seconds(15f);
+            var e = LivingWind.TurnOf(new LivingWindSettings { turnNotFirstMin = 0f }, w.Seed, Mathf.Max(0, w.Night), 0, DayClock.NightS(ds)); var c0 = new List<float>(); var c1 = new List<float>(); float off = 0f, said = -99f;
+            while (w.IntoS < e.To + 20f)
+            {
+                yield return null; if (cb) { cb.Health = 100f; cb.Warmth = 100f; } if (Flat(T.Player.transform.position - deep).magnitude > 1f) O.Move.Place(deep, 0f); float chill = sn.Now.FeltC - sn.Now.AirC; off = Mathf.Max(off, Mathf.Abs(w.OffsetAt(deep))); (w.IntoS >= e.LullFrom && w.IntoS < e.To ? c1 : c0).Add(chill);
+                if (w.IntoS - said > 8f) { said = w.IntoS; Say($"  FOREST into {w.IntoS:0}: off home {w.OffsetAt(deep):0} deg, open {sn.Weather.WindMs:0.0} m/s, air {sn.Now.AirC:0.0}, felt {sn.Now.FeltC:0.0}, storm {w.StrengthNow:0.00}"); }
+            }
+            float Mid(List<float> a) { a.Sort(); return a.Count > 0 ? a[a.Count / 2] : 0f; } float m0 = Mid(c0), m1 = Mid(c1), a0 = c0.Count > 0 ? c0[0] : 0f, b0 = c0.Count > 0 ? c0[c0.Count - 1] : 0f, a1 = c1.Count > 0 ? c1[0] : 0f, b1 = c1.Count > 0 ? c1[c1.Count - 1] : 0f;
+            bool edge = hi - lo > 0.3f && worst < 0.02f, came = steady || off > 120f, still = Mathf.Abs(m1 - m0) < 1f; int bad = (edge ? 0 : 1) + (came ? 0 : 1) + (still ? 0 : 1);
+            Say($"RESULT cwForestCold seed {T.Seed} {(steady ? "steady" : "turning")}: {(bad == 0 ? "PASS" : bad + " FAILED")}; the edge is walked through, no step {edge} (share {lo:0.00} to {hi:0.00}); the turn came {came} ({off:0} deg); felt less air outside the turn {m0:0.0} C ({a0:0.0} to {b0:0.0}), in it {m1:0.0} C ({a1:0.0} to {b1:0.0}), steady {still}"); CrashWatchRestart.ProbeFocus = false; Done(bad == 0 ? 0 : 1);
         }
 
         // The night walk between the wreck's fires (LOCKED about -19): what he would feel every 4 m on the straight lines from the hull fire to each other fire within 90 m, read once a second
