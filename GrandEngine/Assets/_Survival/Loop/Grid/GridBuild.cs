@@ -155,17 +155,40 @@ namespace GE.Survival.Loop.Grid
         }
         public void Hold(Piece p) { Holding = p; }
         static string Name(Piece p) => p == Piece.Wall ? "WOOD WALL" : p == Piece.Floor ? "FLOOR" : p == Piece.Stair ? "STAIR" : p == Piece.Box ? "AMMO BOX" : p == Piece.Slab ? "STONE SLAB" : p == Piece.BigSlab ? "BIG SLAB (8 m, test)" : "";
-        string Cost(Piece p) => p == Piece.Wall ? $"{wallSticks} sticks, you have {inv.Inv.CountOf("stick")}" : p == Piece.Floor ? $"{floorSticks} sticks, you have {inv.Inv.CountOf("stick")}" : p == Piece.Stair ? $"{stairSticks} sticks, you have {inv.Inv.CountOf("stick")}" : p == Piece.Box ? $"{boxSticks} sticks, you have {inv.Inv.CountOf("stick")}" : $"{slabStones} stones, you have {inv.Inv.CountOf("cobble")}";
+        string Cost(Piece p) => p == Piece.Wall ? $"{wallSticks} sticks, you have {Have("stick")}" : p == Piece.Floor ? $"{floorSticks} sticks, you have {Have("stick")}" : p == Piece.Stair ? $"{stairSticks} sticks, you have {Have("stick")}" : p == Piece.Box ? $"{boxSticks} sticks, you have {Have("stick")}" : $"{slabStones} stones, you have {Have("cobble")}";
         string Need(Piece p) => p == Piece.Wall || p == Piece.Box || p == Piece.Floor || p == Piece.Stair ? "stick" : "cobble";
         int NeedN(Piece p) => p == Piece.Wall ? wallSticks : p == Piece.Box ? boxSticks : p == Piece.Floor ? floorSticks : p == Piece.Stair ? stairSticks : slabStones;
+
+        // the stick in his hand, if it is one to build with
+        GE.Survival.Fire.WoodPiece HandStick()
+        {
+            if (!rig || rig.Hands.Count > 1) return null;
+            if (!wood) wood = rig.GetComponent<LoopWood>();
+            return BuildSticks.Counts(rig.Live, wood ? wood.BundleOf(rig.Live) : 1) ? rig.Live : null;
+        }
+        LoopWood wood;
+        int Have(string id) => BuildSticks.Have(inv.Inv.CountOf(id), id == "stick" && HandStick() != null);
+        List<object> Pay(string id, int n)
+        {
+            var took = new List<object>();
+            var hand = id == "stick" ? HandStick() : null;
+            // the hand's first: taking from the pack puts a bar's stick back into its place
+            if (BuildSticks.HandPays(inv.Inv.CountOf(id), n, hand != null) && rig.PutAway(hand))
+            {
+                rig.W.Pieces.Remove(hand);
+                took.Add(hand);
+            }
+            while (took.Count < n) took.Add(inv.TakeOne(id));
+            return took;
+        }
 
         void Left()
         {
             // a box under the crosshair takes your carried ammo, whatever piece is held
             var box = AimedBox(); if (box != null) { Fill(box); return; }
             if (!aimHas || !aimOk) { Refuse(aimHas || aimWhy != "" ? aimWhy : "aim at the ground within reach"); return; }
-            if (inv.Inv.CountOf(Need(Holding)) < NeedN(Holding)) { Refuse($"the {Name(Holding).ToLowerInvariant()} needs {Cost(Holding)}"); return; }
-            var took = new List<object>(); for (int i = 0; i < NeedN(Holding); i++) took.Add(inv.TakeOne(Need(Holding)));
+            if (Have(Need(Holding)) < NeedN(Holding)) { Refuse($"the {Name(Holding).ToLowerInvariant()} needs {Cost(Holding)}"); return; }
+            var took = Pay(Need(Holding), NeedN(Holding));
             Object made = null;
             switch (Holding)
             {
@@ -188,14 +211,14 @@ namespace GE.Survival.Loop.Grid
             {
                 if (!CanTakeFloor(fl, out var whyF)) { Refuse(whyF); return; }
                 fl.S.Floors.Remove(fl); Give(fl, Piece.Floor); var fat = fl.transform.position; Destroy(fl.gameObject); Removed++;
-                Reshape(fl.S, fl.K, fl.Level - 1); Support(fl.S, fat); Say($"the floor unit taken up: its sticks back ({inv.Inv.CountOf("stick")} sticks)"); Sfx.Play("log_drop_snow", fat, 0.4f, 1.2f); Sfx.Play("pickup_rustle", Me, 0.35f, 1.1f); return;
+                Reshape(fl.S, fl.K, fl.Level - 1); Support(fl.S, fat); Say($"the floor unit taken up: its sticks back ({Have("stick")} sticks)"); Sfx.Play("log_drop_snow", fat, 0.4f, 1.2f); Sfx.Play("pickup_rustle", Me, 0.35f, 1.1f); return;
             }
             if (w != null)
             {
                 if (w.Blocking && !CanTake(w, out var why)) { Refuse(why); return; }
                 foreach (var s in Slabs) s.Walls.Remove(w); if (w.Stage < 3) Give(w, w.Stair ? Piece.Stair : Piece.Wall); Destroy(w.gameObject); Removed++;
                 ReshapeAround(w.S, w.K, w.Level); WindDrop(w); Support(w.S, w.transform.position);
-                Say(w.Stage < 3 ? $"the {(w.Stair ? "stair" : "wall piece")} taken down: its sticks back ({inv.Inv.CountOf("stick")} sticks)" : "the broken piece cleared"); Sfx.Play("log_drop_snow", w.Mid, 0.5f); Sfx.Play("pickup_rustle", Me, 0.35f, 1.1f); return;
+                Say(w.Stage < 3 ? $"the {(w.Stair ? "stair" : "wall piece")} taken down: its sticks back ({Have("stick")} sticks)" : "the broken piece cleared"); Sfx.Play("log_drop_snow", w.Mid, 0.5f); Sfx.Play("pickup_rustle", Me, 0.35f, 1.1f); return;
             }
             var sl = AimedSlab();
             if (sl != null)
@@ -337,7 +360,7 @@ namespace GE.Survival.Loop.Grid
             if (stairFace >= 0) { w.BeStair(stairFace, stairStepM, woodMat, floorMat); StairsLaid++; }
             ReshapeAround(s, k, lv); WindIn(w); Support(s, w.transform.position);
             Sfx.Play("log_drop_snow", w.Mid, 0.6f); Sfx.Play("wood_crack", w.Mid, 0.15f, 1.4f);
-            Say(w.Stair ? $"a stair set{(lv > 0 ? $" (level {lv + 1})" : "")}: {w.Steps} steps of {1f / w.Steps:0.00} m, up toward {(new[] { "+x", "-x", "+z", "-z" })[w.Face]} ({inv.Inv.CountOf("stick")} sticks left)" : $"a wood wall piece set{(lv > 0 ? $" (level {lv + 1})" : "")}: {w.ShapeName} ({inv.Inv.CountOf("stick")} sticks left)");
+            Say(w.Stair ? $"a stair set{(lv > 0 ? $" (level {lv + 1})" : "")}: {w.Steps} steps of {1f / w.Steps:0.00} m, up toward {(new[] { "+x", "-x", "+z", "-z" })[w.Face]} ({Have("stick")} sticks left)" : $"a wood wall piece set{(lv > 0 ? $" (level {lv + 1})" : "")}: {w.ShapeName} ({Have("stick")} sticks left)");
             return w;
         }
         // the swarm's question (BreakCells.PiecesHigh): standing pieces rising unbroken from the ground in the cell at this point
@@ -397,7 +420,7 @@ namespace GE.Survival.Loop.Grid
             Reshape(s, k, lv - 1); Support(s, f.transform.position);
             float up = topY - (s.Cells.TryGetValue(k, out var c) ? c.At.y : G(f.transform.position.x, f.transform.position.z));
             Sfx.Play("log_drop_snow", f.transform.position, 0.55f, 1.3f); Sfx.Play("wood_crack", f.transform.position, 0.12f, 1.6f);
-            Say($"a floor unit set, {up:0.0} m up: {(f.Dist == 0 ? "on a wall top" : $"{f.Dist} from a wall top ({floorReachN} at most)")} ({inv.Inv.CountOf("stick")} sticks left)");
+            Say($"a floor unit set, {up:0.0} m up: {(f.Dist == 0 ? "on a wall top" : $"{f.Dist} from a wall top ({floorReachN} at most)")} ({Have("stick")} sticks left)");
             return f;
         }
         // the floor steps from a capped unit a new unit at k would have (0: on a held wall top), -1: none in reach
