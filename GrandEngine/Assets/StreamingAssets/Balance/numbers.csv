@@ -47,6 +47,7 @@ fire.rock_lasts_each,0.05,share,0,1
 fire.rock_reach_m,1.5,m,0.1,5
 fire.rocks_most,8,cobbles,0,30
 fire.rocks_at_start,4,cobbles,0,30
+fire.match_cm,2,cm (a match lights wood thinner than this; read only with fire.fat_sticks on; home's pick 29 Dec),0.5,5
 fire.wind_heat_ms,10,m/s (Lead stand-in; director tunes; was 6.2),0.5,50
 fire.warm_edge_m,2.4,m,0,20
 fire.warm_edge_per_kw,0.74,m,0,10
@@ -149,6 +150,10 @@ enemy.snow_slow_share,1,share of the player's snow slowing the machines get (ENE
 enemy.slope_slow_share,1,share of the player's uphill slowing the machines get (ENEMY-GROUND-1 Lead stand-in; director tunes),0,1
 enemy.sink_share,1,share of the player's sinking the machines are drawn with (ENEMY-GROUND-1 Lead stand-in; director tunes),0,2
 enemy.snow_cost_share,1,how much deep snow costs on the machines' map; 1 = a cell at half speed costs 2 more (ENEMY-GROUND-1 Lead stand-in; director tunes),0,5
+enemy.charger_snow_share,0,share of the player's snow slowing the charger gets; 0 = none as before (ENEMY-GROUND-1 office),0,1
+enemy.charger_slope_share,0,share of the player's uphill slowing the charger gets; 0 = none as before (ENEMY-GROUND-1 office),0,1
+enemy.charger_wade_m,0.6,how deep the charger may wade in m; works only with the switch enemy.water_closes on; its belly height (ENEMY-GROUND-1 office stand-in; director tunes),0,3
+enemy.charger_pack_share,0.9,share of the loose snow one pass of the charger presses down; the player's pass is 0.55; works only with the switch enemy.packs_snow on (ENEMY-GROUND-1 office stand-in; director tunes),0,1
 patrol.remove_unseen_s,30,seconds unseen before it is taken out (OWN-JOB-1 Lead stand-in; director tunes),0,600
 sleeper.count,3,sleepers,0,3
 sleeper.thaw_s,120,seconds,5,1800

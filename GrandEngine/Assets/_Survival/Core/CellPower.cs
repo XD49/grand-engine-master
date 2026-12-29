@@ -12,22 +12,19 @@ namespace GE.Survival.Core
     public sealed class CellPower
     {
         public const string PowerCell = "power_cell";
-        /// <summary>What a full power cell holds while there is no table of cells. The unit is ours: 100 = 30 minutes of the head light (its drain is lamp.drain_per_s)</summary>
-        public const float NoTable = 100f;
         /// <summary>A gate's own made-up kinds; empty in the game</summary>
         public static readonly Dictionary<string, float> GateKinds = new Dictionary<string, float>();
-        // the kinds of cell are the rows of Tables/cells.csv (id, charge): a better cell is one more row there, no code
-        static Table Rows => TableReader.Spec("cells") != null ? TableReader.Get("cells") : null;
+        // the kinds of cell are the rows of Tables/cells.csv (id, charge): a better cell is one more row there, no code. The unit: 100 = 30 minutes of the head light (its drain is lamp.drain_per_s)
+        static Table Rows => TableReader.Get("cells");
         /// <summary>What a full cell of this kind holds; 0: there is no such cell</summary>
         public static float ChargeOf(string kind)
         {
             if (string.IsNullOrEmpty(kind)) return 0f; if (GateKinds.TryGetValue(kind, out float g)) return g;
-            var t = Rows; if (t == null || t.Rows.Count == 0) return kind == PowerCell ? NoTable : 0f;
-            var r = t[kind]; return r != null ? r.Number("charge") : 0f;
+            var r = Rows[kind]; return r != null ? r.Number("charge") : 0f;
         }
         static List<string> KindNames()
         {
-            var l = new List<string>(GateKinds.Keys); var t = Rows; if (t == null || t.Rows.Count == 0) l.Add(PowerCell); else foreach (var r in t.Rows) l.Add(r.Id); return l;
+            var l = new List<string>(GateKinds.Keys); foreach (var r in Rows.Rows) l.Add(r.Id); return l;
         }
 
         /// <summary>Takes one cell of this kind from what he carries; false: he has none of it. The inventory sets this once the item exists; until then (null) the granted cells are used</summary>

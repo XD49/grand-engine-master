@@ -68,6 +68,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Check22(!HeadLamp.SwitchOn && !L() && made == 0 && !Object.FindAnyObjectByType<HeadLamp>(), $"off: no head light exists after U was pressed ({made} things of it)"); In5.End(); yield break;
             }
             Check22(L() && L().Worn && !L().On && L().Power.Empty && CellPower.DebugCells == 2, "on: he wears a head light from the start (the stand-in for crafting it), switched off and with no cell in it; two cells granted"); if (!L()) { In5.End(); yield break; }
+            // the charge is the office's own table: the file is read here a second time, by hand, and must say what the lamp was told
+            { var tb = TableReader.Get("cells"); string file = Path.Combine(Application.streamingAssetsPath, "Tables/cells.csv"); float byHand = -1f; foreach (var line in File.ReadAllLines(file)) { var c = line.Trim().Split(','); if (c.Length > 1 && c[0] == CellPower.PowerCell) byHand = float.Parse(c[1], System.Globalization.CultureInfo.InvariantCulture); }
+              Check22(!tb.Refused && !tb.LastGood && byHand > 0f && CellPower.ChargeOf(CellPower.PowerCell) == byHand && CellPower.ChargeOf("no_such_cell") == 0f, $"a full cell's charge is read from Tables/cells.csv: the file says {byHand:0.##}, the lamp was told {CellPower.ChargeOf(CellPower.PowerCell):0.##} = {LampFullS / 60f:0.0} min of light; the table was {(tb.Refused ? "REFUSED" : "taken")}, {tb.Rows.Count} kinds of cell; a kind that is not in it holds nothing"); }
             Say("  the strap, read from his head: " + L().Fitted);
             var free = T.Player ? Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>() : null; var mix = Object.FindAnyObjectByType<GE.Survival.AnimMix.MixBody>(); var act = T.Player.GetComponent<GE.Survival.Move.MoveAct>(); var fc = T.Camera;
 
@@ -80,7 +83,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ---- U ----
             yield return Stand(4.5f, 0.5f, 8f); LampStill("0_dark_lamp_off"); int c0 = L().Clicks; yield return Tap(Key.U); Check22(L().On && L().Clicks == c0 + 1 && L().Centre.enabled && L().Pool.enabled, "the first U puts a cell in and turns it on: both lights burn"); Check22(CellPower.DebugCells == 1 && L().Power.Share > 0.99f, $"one cell gone, {CellPower.DebugCells} left; full");
-            var old = Old(); Say($"  the old hand light after the same U: {(old ? (old.enabled ? "ALSO ON (it goes with LIGHT-OFF-1)" : "off") : "not in this world")}");
+            Check22(!Old(), "that U lit only the head light: the old hand light is not in this world (LIGHT-OFF-1)");
             yield return Tap(Key.U); Check22(!L().On && !L().Centre.enabled && !L().Pool.enabled, "U turns it off: no light left"); bool oldOff = !Old() || !Old().enabled; Say($"  for the pictures and the rest: the old hand light is {(oldOff ? "off" : "ON")}");
 
             // ---- the battery ----
