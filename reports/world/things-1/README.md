@@ -1,8 +1,31 @@
-# THINGS-1: every thing that exists today (data only)
+# THINGS-1: every thing that exists today, in the agreed shape (data only)
 
-65 rows in `things.csv`. No game code changed, no look, no balance.
-Read on survival/haul-weight-1 at 4c9222322. Paths start at `GrandEngine/Assets/_Survival/`.
-Every value has its file and line. The line numbers were looked up by a script, not typed.
+Shaped to `reports/lead/data-model-v1.md` (THINGS tab) and `reports/office/table-reader-1/HOW-TO-WRITE-A-TABLE.md`. No game code reads or changes because of these files.
+
+| file | what | rows |
+|---|---|---|
+| `things.csv` | everything the game makes today | 51 |
+| `things_not_in_game.csv` | weight rows for things nothing makes yet, same columns | 14 |
+| `things_fuel.csv` | what burns | 10 |
+| `things_held.csv` | what goes in the hand | 21 |
+| `things_container.csv` | what holds things | 2 |
+| `things_hauled.csv` | what is weighed by its size | 9 |
+| `things_sources.csv` | not a table for the game: the wide list with every value's file and line, and every value that disagrees | 65 |
+
+## Empty on purpose
+- **tier, model, sound_set:** the game has none of these per thing today. Shapes are made in code, and sounds do not differ by thing.
+- **icon:** filled only where a picture exists in `Hud/Resources/HudLook.asset`.
+- **kg of the hauled things:** it depends on the size; `things_hauled.csv` has kg per m3 instead. `lump_share` is the part of its box a lump fills.
+- **second_hand, stows, clip_set:** not kept per thing in data today.
+
+## What was chosen for one value
+- Where files disagree, the tables hold **what the game uses today**: for the pack that is CarrySettings. The disagreements are still listed below, yours to rule.
+- `powder_tin` was "powder tin": an id may not have a space. When code moves to the table, that name changes too.
+- `pack` in `things_container.csv` has no row in `things.csv`: it is not a thing one can pick up today. A reader that checks ids across files will name it.
+- No durability column, by the director's decision.
+- Not run through the office's reader in Unity: ids, columns, numbers and yes/no were checked by a script against its page.
+
+The sources were read on survival/haul-weight-1 at 4c9222322. Paths start at `GrandEngine/Assets/_Survival/`. The line numbers were looked up by a script, not typed.
 
 ## Weak points first
 - Read from the files, not from a running game.
@@ -13,7 +36,7 @@ Every value has its file and line. The line numbers were looked up by a script, 
 - Magazine numbers saved in old gun scenes are named in the row; other scene values were not searched one by one.
 
 ## Two files disagree: yours to rule
-Both values are listed. I picked none. " | " in the csv keeps values and their lines in the same order.
+Both values are listed. " | " in `things_sources.csv` keeps values and their lines in the same order.
 
 | what | values | where |
 |---|---|---|
