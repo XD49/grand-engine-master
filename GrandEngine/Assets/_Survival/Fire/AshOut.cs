@@ -2,8 +2,8 @@ using System;
 
 namespace GE.Survival.Fire
 {
-    // ASH-1: a part of a piece has burnt out. The fire says where and how much wood it was; whoever listens lays the ash.
-    // Nobody listens while fire.ash_pile is off. It reads only: the fire never asks anything back.
+    // SOOT-1 (was ASH-1): a part of a piece has burnt out. The fire says where and how much wood it was; whoever listens marks the snow (FireScene/FireSoot).
+    // Nobody listens while snow.soot is off. It reads only: the fire never asks anything back.
     public static class AshOut
     {
         // the fire it happened in (the rig's own, or a forecast's copy), the piece, the part as it was just before it became ash

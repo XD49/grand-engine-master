@@ -1,0 +1,175 @@
+using System.Collections.Generic;
+using System.Linq;
+using GE.Survival.Fire;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace GE.Survival.FireScene.Tests
+{
+    // SOOT-1: what a fire tells the soot layer, and that listening changes nothing in the fire
+    public class FireSootTests
+    {
+        [TearDown] public void Off() => AshOut.Hook = null;
+
+        readonly List<(Vector2 at, float r, float a)> marks = new List<(Vector2, float, float)>();
+        FireSootCount Count() => new FireSootCount(new FireSootSettings(), (at, r, a) => marks.Add((at, r, a)));
+        float Sum => marks.Sum(m => m.a);
+
+        static WoodPiece Lay(WoodFire w, string kind, float cm, float len, Vector3 at, bool alight)
+        {
+            var p = w.MakeOf(kind, cm, len, 0f, at, at + Vector3.right * len);
+            for (int i = 0; alight && i < p.S.Length; i++)
+            {
+                p.S[i].S = SegState.Burning;
+                p.S[i].Heat = 1f;
+                p.S[i].Charred = true;
+            }
+            if (!w.Pieces.Contains(p)) w.Pieces.Add(p);
+            return p;
+        }
+
+        // the wood does not burn down here: only the minutes are looked at
+        static void Burning(WoodFire w, FirePits pits, FireSootCount c, float s)
+        {
+            for (float t = 0f; t < s; t += 1f)
+            {
+                pits.Step(w, 1f, true);
+                c.Look(w);
+            }
+        }
+
+        static WoodFire Fire3(out WoodPiece last)
+        {
+            var w = new WoodFire(new WoodFireSettings { throwP = 0f }) { Snow = new NoSnow() };
+            last = null;
+            for (int k = 0; k < 3; k++) last = Lay(w, "log", 8f, 0.7f, new Vector3(0f, 0.05f, 0.09f * k), true);
+            w.Step(0.1f, Vector2.right, 0f);
+            return w;
+        }
+
+        sealed class NoSnow : IWoodSnow
+        {
+            public float SurfaceAt(Vector2 xz) => 0f;
+            public float Melt(Vector2 xz, float radius, float metres) => 0f;
+            public float ShelterAt(Vector2 xz) => 0f;
+        }
+
+        [Test]
+        public void ANightOfTenMinutesIsTheFullLookInARingWiderThanTheFire()
+        {
+            var w = Fire3(out _);
+            float r = w.Groups.Max(g => g.Radius);
+            Assert.Greater(r, 0f);
+            var c = Count();
+            c.From(w);
+            Burning(w, w.Pits, c, 600f);
+            Assert.AreEqual(1f, Sum, 0.06f);
+            foreach (var m in marks) Assert.AreEqual(1.5f * r, m.r, 1e-3f);
+        }
+
+        [Test]
+        public void WhatBurntBeforeIsNotToldTwice()
+        {
+            var w = Fire3(out _);
+            var c = Count();
+            Burning(w, w.Pits, c, 300f);
+            marks.Clear();
+            c.From(w);
+            c.Look(w);
+            Assert.AreEqual(0, marks.Count);
+        }
+
+        [Test]
+        public void AStickThatBurnsAloneLeavesOneSmallMark()
+        {
+            var w = new WoodFire(new WoodFireSettings { throwP = 0f }) { Snow = new NoSnow() };
+            var p = Lay(w, "stick", 2f, 0.7f, new Vector3(0f, 0.02f, 0f), true);
+            w.Step(0.1f, Vector2.right, 0f);
+            Assert.AreEqual(1, w.Groups.Count);
+            var c = Count();
+            Burning(w, w.Pits, c, 300f);
+            foreach (var g in p.S) c.Burnt(p, g);
+            Assert.AreEqual(1, marks.Count);
+            Assert.AreEqual(0.15f, marks[0].r);
+            Assert.AreEqual(0.3f, marks[0].a);
+        }
+
+        [Test]
+        public void WoodBurntThroughAddsUpByItsWeightAndWoodInTheHandLeavesNone()
+        {
+            var w = new WoodFire(new WoodFireSettings());
+            var c = Count();
+            float kg = 0f;
+            for (int k = 0; k < 6; k++)
+            {
+                var p = Lay(w, "log", 8f, 0.7f, new Vector3(0f, 0.05f, 0.1f * k), false);
+                foreach (var g in p.S)
+                {
+                    c.Burnt(p, g);
+                    kg += g.Kg0;
+                }
+            }
+            Assert.AreEqual(0.98f * kg / 12f, Sum, 0.051f);
+            Assert.Greater(Sum, 0f);
+            marks.Clear();
+            var held = Lay(w, "log", 8f, 0.7f, Vector3.zero, false);
+            held.Held = true;
+            for (int k = 0; k < 20; k++) foreach (var g in held.S) c.Burnt(held, g);
+            Assert.AreEqual(0, marks.Count);
+        }
+
+        [Test]
+        public void AFireFarAwayCountsUntilItDiedOrUntilNow()
+        {
+            foreach (var (dies, now, min) in new[] { (400.0, 1000.0, 5f), (4000.0, 700.0, 10f), (100.0, 900.0, 0f) })
+            {
+                marks.Clear();
+                var w = Fire3(out _);
+                var page = new WoodFireRig.FrozenPage { FrozenAt = 100.0 };
+                page.Pieces.AddRange(w.Pieces);
+                page.Fires.Add(new WoodFireRig.FrozenFire { At = new Vector3(0.35f, 0f, 0.09f) - Vector3.one * 5f, DiesAt = dies });
+                Count().Back(page, Vector3.one * 5f, now);
+                Assert.AreEqual(min * 0.1f, Sum, 1e-4f, $"died at {dies}, back at {now}");
+                if (min > 0f) Assert.AreEqual(new Vector2(0.35f, 0.09f).x, marks[0].at.x, 1e-3f);
+            }
+        }
+
+        // the same fire with and without a listener: every number the same, bit for bit
+        [Test]
+        public void ListeningChangesNothingInTheFire()
+        {
+            float told = 0f;
+            var a = Burn(null, out int sa);
+            var b = Burn((w, p, g) => told += g.Kg, out int sb);
+            Assert.AreEqual(a, b);
+            Assert.AreEqual(sa, sb);
+            Assert.Greater(told, 0f, "the weight is read before it is set to 0");
+        }
+
+        static string Burn(System.Action<WoodFire, WoodPiece, WoodSeg> hook, out int steps)
+        {
+            AshOut.Hook = hook;
+            var w = new WoodFire(new WoodFireSettings { throwP = 0f });
+            for (int k = 0; k < 5; k++)
+            {
+                var at = new Vector3(0f, 0.03f + 0.025f * (k / 3), 0.03f * (k % 3));
+                var p = w.MakeOf("stick", 2f, 0.7f, 0f, at, at + Vector3.right * 0.7f);
+                for (int i = 0; i < p.S.Length; i++)
+                {
+                    p.S[i].S = SegState.Burning;
+                    p.S[i].Heat = 1f;
+                }
+                if (!w.Pieces.Contains(p)) w.Pieces.Add(p);
+            }
+            var o = new System.Text.StringBuilder();
+            for (steps = 0; steps < 60000 && w.Pieces.Count > 0; steps++)
+            {
+                w.Step(0.1f, Vector2.right, 0f);
+                if (steps % 50 != 0) continue;
+                foreach (var p in w.Pieces)
+                    foreach (var g in p.S) o.Append((int)g.S).Append(g.Kg.ToString("R")).Append(g.Heat.ToString("R")).Append(' ');
+            }
+            return o.ToString();
+        }
+    }
+}
