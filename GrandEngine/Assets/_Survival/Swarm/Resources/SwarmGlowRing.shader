@@ -41,8 +41,8 @@ Shader "GE/SwarmGlowRing"
                 float ring = smoothstep(1.0 - i.c.w - aa, 1.0 - i.c.w + aa, r) * (1.0 - smoothstep(1.0 - aa, 1.0 + aa, r)) * i.k.x * saturate(t * 12.0) * saturate(i.c.w * 1000.0); // very far off in fog the ball itself is blue: the ring gives way to it
                 float g = saturate((i.g.x - r) / (i.g.x - 1.0)); g = r > 1.0 - aa ? g * g * i.g.y * i.k.x * sqrt(t) * (1.0 - ring) : 0.0; // the air round it glows, so fog takes less of it
                 float4 far = float4((i.c.rgb * saturate(2.0 * sqrt(t)) + unity_FogColor.rgb * (1.0 - t)) * ring + i.c.rgb * g, ring);
-                // up close: no hard edge. The blue comes up softly over the white middle's edge, is brightest at the ball's edge and falls from there
-                float over = (r < 1.0 ? smoothstep(1.0 - i.c.w * 1.4, 1.0, r) : 1.0 - smoothstep(1.0, 1.25, r)) * i.k.x, h = saturate((i.g.x - r) / (i.g.x - 1.0)); h = (r < 1.0 ? over : h * h * i.k.x) * _Near.z * sqrt(t);
+                // up close: no hard edge. The blue comes up softly over the white middle and is full before the ball's edge (or a very bright ball shines through it, white), then falls
+                float over = (r < 1.0 ? smoothstep(1.0 - i.c.w * 1.4, 1.0 - i.c.w * 0.6, r) : 1.0 - smoothstep(1.0, 1.25, r)) * i.k.x, h = saturate((i.g.x - r) / (i.g.x - 1.0)); h = (r < 1.0 ? over : h * h * i.k.x) * _Near.z * sqrt(t);
                 return lerp(far, float4(i.c.rgb * h + unity_FogColor.rgb * (1.0 - t) * over, over), i.k.z);
             }
             ENDHLSL

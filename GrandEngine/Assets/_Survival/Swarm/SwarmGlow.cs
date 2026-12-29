@@ -31,7 +31,7 @@ namespace GE.Survival.Swarm
         {
             float size = Reach(d), near = Near(d), ring = r > 1f - RingShare && r <= 1f ? strength * Mathf.Clamp01(t * 12f) : 0f, h = Mathf.Clamp01((size - r) / Mathf.Max(0.01f, size - 1f)), g = h; g = r > 1f ? g * g * GlowStrength * strength * Mathf.Sqrt(t) : 0f;
             float S(float a, float b) { float x = Mathf.Clamp01((r - a) / (b - a)); return x * x * (3f - 2f * x); }
-            float over = (r < 1f ? S(1f - RingShare * 1.4f, 1f) : 1f - S(1f, 1.25f)) * strength; h = (r < 1f ? over : h * h * strength) * NearBright * Mathf.Sqrt(t);
+            float over = (r < 1f ? S(1f - RingShare * 1.4f, 1f - RingShare * 0.6f) : 1f - S(1f, 1.25f)) * strength; h = (r < 1f ? over : h * h * strength) * NearBright * Mathf.Sqrt(t);
             var c = RingColor; return Color.Lerp((c * Mathf.Min(1f, 2f * Mathf.Sqrt(t)) + fog * (1f - t)) * ring + c * g + under * (1f - ring), c * h + fog * ((1f - t) * over) + under * (1f - over), near);
         }
         /// <summary>a glow already in linear light (an emission colour, a vertex colour); may go over 1</summary>
