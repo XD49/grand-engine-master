@@ -28,6 +28,15 @@ namespace GE.Survival.Loop
         public float warnM = 0.08f;
         public float hurt = 2f;
         public float pullM = 0.12f;
+        // the end of the torch shows itself: this much of the stick before the hand the flame starts to sink
+        public float lowM = 0.2f;
+        // what is left of the flame at the hand, and of its light's reach
+        public float lowKw = 0.2f;
+        public float lowReach = 0.45f;
+        // a throw that comes down this near to hot wood lies down on it
+        public float pileM = 0.3f;
+        // the words of a fire going down are for one he stands at
+        public float wordM = 8f;
     }
 
     static class TorchSheetRows
@@ -42,6 +51,11 @@ namespace GE.Survival.Loop
             SheetRows.H<TorchSettings>("fire.torch_warn_m", s => s.warnM, (s, v) => s.warnM = v);
             SheetRows.H<TorchSettings>("fire.torch_hurt", s => s.hurt, (s, v) => s.hurt = v);
             SheetRows.H<TorchSettings>("fire.torch_pull_m", s => s.pullM, (s, v) => s.pullM = v);
+            SheetRows.H<TorchSettings>("fire.torch_low_m", s => s.lowM, (s, v) => s.lowM = v);
+            SheetRows.H<TorchSettings>("fire.torch_low_kw", s => s.lowKw, (s, v) => s.lowKw = v);
+            SheetRows.H<TorchSettings>("fire.torch_low_reach", s => s.lowReach, (s, v) => s.lowReach = v);
+            SheetRows.H<TorchSettings>("fire.torch_pile_m", s => s.pileM, (s, v) => s.pileM = v);
+            SheetRows.H<TorchSettings>("fire.torch_word_m", s => s.wordM, (s, v) => s.wordM = v);
             SheetRows.SwStatic("fire.torch", () => LoopTorch.On, v => LoopTorch.On = v);
         }
     }
@@ -144,12 +158,26 @@ namespace GE.Survival.Loop
             return kw;
         }
 
-        // The flame stands on the last bit of the stick. When less than that bit is free of the hand, the flame, its light and its
-        // warmth get smaller (shorter and lower, so by the square): whole until then, nothing when the torch is spent. The burning is not slower for it
-        public static float FlameShare(float freeM, float flameM, float handM)
+        // The end of the torch must be seen coming. nearM is the stick left before the flame burns the hand. Over the last lowM of it the
+        // flame, its light and its warmth sink to the share atHand, and from there to nothing when the torch is spent (handM on each side
+        // of the grip). The burning is not slower for it
+        public static float FlameShare(float nearM, float lowM, float handM, float atHand)
         {
-            float k = Mathf.Clamp01((freeM + handM) / Mathf.Max(0.01f, flameM + handM));
-            return k * k;
+            if (nearM >= 0f) return Mathf.Lerp(atHand, 1f, nearM / Mathf.Max(0.01f, lowM));
+            return atHand * Mathf.Clamp01(1f + nearM / Mathf.Max(0.01f, 2f * handM));
+        }
+
+        // a stick laid over a pile: the middle of the wood it has left over the place, level, across the piece on top (over), the way it
+        // came as far as that allows. a: the hand's end, b: the far end
+        public static void Across(Vector3 at, Vector3 over, Vector3 now, float len, float left, out Vector3 a, out Vector3 b)
+        {
+            over.y = 0f;
+            now.y = 0f;
+            var dir = over.sqrMagnitude > 1e-6f ? Vector3.Cross(Vector3.up, over.normalized) : now.normalized;
+            if (dir.sqrMagnitude < 1e-6f) dir = Vector3.forward;
+            if (Vector3.Dot(dir, now) < 0f) dir = -dir;
+            a = at - dir * (left * len * 0.5f);
+            b = a + dir * len;
         }
 
         // a small fire's own rule: the flame keeps if its own heat and its neighbours' cover the need, which grows with the wind
@@ -187,6 +215,12 @@ namespace GE.Survival.Loop
             public float Thin = 1f;
             public Color Wood;
             public bool HasWood;
+            // the share of the stick up to the hand and just past it: what the fist holds is always there to see
+            public float Fist;
+            // stick left before the flame burns the hand, m
+            public float NearM = 9f;
+            public int TossN;
+            public bool Laid;
         }
 
         public static readonly TorchSettings S = new TorchSettings();
@@ -216,6 +250,13 @@ namespace GE.Survival.Loop
         float jerkK;
         float nextTidy;
         readonly List<WoodPiece> gone = new List<WoodPiece>();
+        FireView[] views = new FireView[0];
+        float nextViews;
+        float nextCrack;
+        // the light as it left here last, for the gate: reach in m and strength
+        public float LampReachM { get; private set; }
+        public float LampK { get; private set; }
+        public int Laids { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Match()
@@ -281,7 +322,9 @@ namespace GE.Survival.Loop
             var g = p.S[i];
             g.Rate = w.Set.aloneBurn;
             float grip = GripM(p, t);
-            float share = grip >= 0f ? TorchRule.FlameShare(left * p.Len - grip, S.flameM, S.handM) : 1f;
+            t.NearM = grip >= 0f ? left * p.Len - grip - S.handM : 9f;
+            t.Fist = grip >= 0f ? Mathf.Clamp01((grip + S.handM) / p.Len) : 0f;
+            float share = TorchRule.FlameShare(t.NearM, S.lowM, S.handM, S.lowKw);
             g.Kw = Mathf.Lerp(t.Kw0, TorchRule.WholeKw(w, p), fade) * share;
             g.At = Along(p, t, Mathf.Max(0f, Mathf.Min(t.Drawn, 1f) - S.flameM * 0.5f / p.Len));
             bool keeps = TorchRule.Keeps(w, p, i, windMs);
@@ -393,7 +436,7 @@ namespace GE.Survival.Loop
             int front = FrontNow(p, t);
             if (part != TorchRule.Part(p, t.HandAtA, front)) return;
             float tip = t.Drawn;
-            float from = Mathf.Max(0f, tip - S.flameM / p.Len);
+            float from = GlowFrom(p, t);
             // the flame leaves the hand's end first and draws together at the far end
             if (t.Alight) from = Mathf.Min(from, Mathf.Lerp(t.FlameFrom, from, Mathf.Clamp01(t.FadeS / Mathf.Max(0.05f, S.fadeS))));
             at = Along(p, t, (from + tip) * 0.5f);
@@ -410,7 +453,7 @@ namespace GE.Survival.Loop
             // the thickness of the whole stick: the front eats its length, not its girth
             float whole = scale.x / Mathf.Sqrt(Mathf.Clamp(s.Kg0 > 0f ? s.Kg / s.Kg0 : 0f, 0.2f, 1f));
             float r = whole * (t.Alight ? Mathf.Lerp(t.Thin, 1f, Mathf.Clamp01(t.FadeS / Mathf.Max(0.05f, S.fadeS))) : Mathf.Sqrt(Mathf.Clamp(p.Kg / Mathf.Max(1e-5f, t.KgAtDrop), 0.2f, 1f)));
-            float tipFrom = Mathf.Max(0f, t.Drawn - S.flameM / p.Len);
+            float tipFrom = GlowFrom(p, t);
             // one colour from the hand to the front: each part of burnt wood has its own shade of crust otherwise
             if (j == 0 && front > 0 && s.S == SegState.Cold)
             {
@@ -442,6 +485,14 @@ namespace GE.Survival.Loop
             Set(p, t, j / (float)n, Mathf.Min((j + 1) / (float)n, tipFrom), r, ref at, ref scale);
         }
 
+        // where the alight end begins, as a share of the stick: the wood inside the fist never glows
+        static float GlowFrom(WoodPiece p, Torch t)
+        {
+            float from = Mathf.Max(0f, t.Drawn - S.flameM / p.Len);
+            if (t.Fist <= 0f) return from;
+            return Mathf.Max(from, Mathf.Min(t.Fist - 0.02f / p.Len, t.Drawn - 0.02f / p.Len));
+        }
+
         static void Set(WoodPiece p, Torch t, float from, float to, float wide, ref Vector3 at, ref Vector3 scale)
         {
             at = Along(p, t, (from + to) * 0.5f);
@@ -457,6 +508,7 @@ namespace GE.Survival.Loop
             float dt = Time.deltaTime;
             foreach (var kv in Torches)
             {
+                Thrown(kv.Key, kv.Value);
                 if (!kv.Value.Alight)
                 {
                     // back under the usual rules: it never looks longer than the parts it has left
@@ -464,7 +516,8 @@ namespace GE.Survival.Loop
                     TorchRule.Mark(kv.Key, kv.Value.HandAtA, kv.Value.Drawn);
                     continue;
                 }
-                float left = TorchRule.Left(kv.Key);
+                // the front may eat up to the fist, but the stick is never seen to end short of it: a gap showed under the hand
+                float left = Mathf.Max(TorchRule.Left(kv.Key), Mathf.Min(kv.Value.Drawn, kv.Value.Fist));
                 kv.Value.Drawn = Mathf.MoveTowards(kv.Value.Drawn, left, dt / Mathf.Max(0.05f, S.fadeS));
             }
             Hand();
@@ -490,7 +543,8 @@ namespace GE.Survival.Loop
                 warned = null;
                 return;
             }
-            float near = TorchRule.Left(p) * p.Len - GripM(p, t) - S.handM;
+            float near = t.NearM;
+            Crackle(p, t);
             if (near > S.warnM) return;
             if (warned != p)
             {
@@ -507,6 +561,144 @@ namespace GE.Survival.Loop
             if (!cold || !cold.Cold.healthOn) return;
             cold.Health = Mathf.Max(0f, cold.Health - S.hurt);
             if (cold.Health <= 0f) cold.Kill("the torch burned you");
+        }
+
+        // 0: a good torch, 1: the flame is at the hand
+        static float Low(Torch t) => t.Alight ? 1f - Mathf.Clamp01(t.NearM / Mathf.Max(0.01f, S.lowM)) : 0f;
+
+        // the dying torch is heard too: small cracks from the flame, more often the nearer it is (the stick's own crack, quiet and high: a stand-in)
+        void Crackle(WoodPiece p, Torch t)
+        {
+            float low = Low(t);
+            if (low <= 0f || Time.time < nextCrack) return;
+            nextCrack = Time.time + Mathf.Lerp(5f, 0.8f, low) * UnityEngine.Random.Range(0.7f, 1.3f);
+            Sfx.Play("wood_crack_01", Along(p, t, t.Drawn), Mathf.Lerp(0.12f, 0.35f, low), UnityEngine.Random.Range(1.5f, 1.9f));
+        }
+
+        // the light, after the fire's own view has set it for this frame: near the end its pool on the snow draws in and it gutters
+        void LateUpdate()
+        {
+            LampReachM = 0f;
+            LampK = 0f;
+            if (!rig || rig.Live == null || !Torches.TryGetValue(rig.Live, out var t) || !t.Alight) return;
+            var v = HeldView(Along(rig.Live, t, t.Drawn));
+            if (!v) return;
+            float low = Low(t);
+            if (low > 0f)
+            {
+                float dip = Mathf.Clamp01(Mathf.PerlinNoise(Time.time * 6f, 3.7f) * 2f - 0.9f);
+                v.Lamp.range *= Mathf.Lerp(1f, S.lowReach, low);
+                v.Lamp.intensity *= Mathf.Lerp(1f, 0.6f, low) * (1f - 0.7f * low * dip);
+            }
+            LampReachM = v.Lamp.range;
+            LampK = v.Lamp.intensity;
+        }
+
+        FireView HeldView(Vector3 tip)
+        {
+            for (int go = 0; go < 2; go++)
+            {
+                foreach (var v in views) if (v && v.Held && v.isActiveAndEnabled && v.Lamp && (v.transform.position - tip).sqrMagnitude < 1.5f) return v;
+                if (Time.time < nextViews) return null;
+                nextViews = Time.time + 0.5f;
+                views = FindObjectsByType<FireView>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            }
+            return null;
+        }
+
+        // ---------------- thrown at a fire ----------------
+        // A thrown stick flew against the logs and lay down at their foot. One that comes down at the hot wood he threw it at now lies
+        // down across the pile; from there it is the fire's wood and the fire's own physics
+        void Thrown(WoodPiece p, Torch t)
+        {
+            if (rig.Hands.Contains(p) || !p.Held)
+            {
+                t.TossN = rig.Hold.Tosses;
+                t.Laid = false;
+                return;
+            }
+            var twin = rig.TwinOf(p);
+            if (t.Laid || !twin || rig.Hold.Tosses == t.TossN || rig.Hold.IsGliding(twin)) return;
+            if (!twin.Frozen && twin.Body.linearVelocity.y > 0f) return;
+            if (!Pile(p, p.Mid, S.pileM + p.Len * 0.5f, out var at, out var top) || rig.HotGap(p) > S.pileM) return;
+            // aimed past the fire, it only flies over it
+            if (Flat(rig.Hold.TossLand - at).magnitude > 0.8f) return;
+            TorchRule.Across(at, top.B - top.A, Along(p, t, 1f) - Along(p, t, 0f), p.Len, t.Drawn, out var a, out var b);
+            var end = Vector3.Lerp(a, b, t.Drawn);
+            float y = rig.RestY(a, end, WoodFireRig.VisR(p), p) + WoodBodies.DropM;
+            if (p.Mid.y > y + 0.25f) return;
+            a.y = y;
+            b.y = y;
+            t.Laid = true;
+            Laids++;
+            twin.Thaw();
+            rig.Hold.PlaceInto(twin, (a + b) * 0.5f, Quaternion.FromToRotation(Vector3.up, t.HandAtA ? b - a : a - b));
+        }
+
+        // the middle of the hot wood within reach of a place, and the piece that lies on top there
+        bool Pile(WoodPiece self, Vector3 from, float reachM, out Vector3 at, out WoodPiece top)
+        {
+            at = Vector3.zero;
+            top = null;
+            int n = 0;
+            foreach (var q in rig.W.Pieces)
+            {
+                if (q == self || q.Held || q.Stone || !q.AnyHot) continue;
+                bool here = false;
+                foreach (var s in q.S)
+                {
+                    if (s.S != SegState.Burning && s.S != SegState.Ember) continue;
+                    if (Flat(s.At - from).magnitude > reachM) continue;
+                    at += s.At;
+                    n++;
+                    here = true;
+                }
+                if (here && (top == null || q.Mid.y > top.Mid.y)) top = q;
+            }
+            if (n > 0) at /= n;
+            return n > 0;
+        }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        // ---------------- the words of a fire ----------------
+        static bool torchFire;
+        static readonly RaycastHit[] seen = new RaycastHit[32];
+
+        // "the fire is down to embers" and "the fire is dead" are for a fire he stands at and sees, and never for a stick he carried.
+        // Asked every frame: a dead fire has no wood left to tell what it was. With fire.torch off the words come as before
+        public static bool Tells(WoodFireRig r, Vector2 fire, int state)
+        {
+            if (!on || !I) return true;
+            bool stick = false;
+            bool wood = false;
+            if (state > 0)
+            {
+                foreach (var p in r.W.Pieces)
+                {
+                    if (p.Held || !p.AnyHot || Vector2.Distance(new Vector2(p.Mid.x, p.Mid.z), fire) > p.Len * 0.5f + 1.6f) continue;
+                    if (I.Torches.ContainsKey(p) || p.Kind == "stick" && TorchRule.Marked(p, out _, out _)) stick = true;
+                    else wood = true;
+                }
+                torchFire = stick && !wood;
+            }
+            if (torchFire) return false;
+            if (!I.one) I.one = FindAnyObjectByType<OneRig>();
+            if (!I.one || I.one.Valley == null || !I.one.Valley.Player || !I.one.Valley.Camera) return true;
+            var me = I.one.Valley.Player.transform;
+            if (Vector2.Distance(new Vector2(me.position.x, me.position.z), fire) > S.wordM) return false;
+            var at = new Vector3(fire.x, I.one.Valley.Ground.SurfaceHeight(fire.x, fire.y) + 0.4f, fire.y);
+            var cam = I.one.Valley.Camera.Cam;
+            var on2 = cam.WorldToViewportPoint(at);
+            if (on2.z <= 0f || on2.x < 0f || on2.x > 1f || on2.y < 0f || on2.y > 1f) return false;
+            var to = at - cam.transform.position;
+            int n = Physics.RaycastNonAlloc(cam.transform.position, to.normalized, seen, to.magnitude - 0.3f, ~0, QueryTriggerInteraction.Ignore);
+            for (int k = 0; k < n; k++)
+            {
+                var h = seen[k].collider;
+                if (!h.GetComponent<HoldPiece>() && !h.transform.IsChildOf(me) && h != r.Hold.KeepOut) return false;
+            }
+            return true;
         }
 
         void Jerk(float k, string sound)

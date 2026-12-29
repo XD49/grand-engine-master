@@ -183,6 +183,8 @@ namespace GE.Survival.Hud.EditorTools
             float kwOn = p.S.Sum(s => s.Kw);
             Log($"a whole stick {full * 1000f:0} g; flame {kwOn:0.00} kW against {kwOff:0.00} kW with the switch off; the wind that blows it out: {TorchRule.OutAtMs(W, p):0.0} m/s; the wind now {Wood.WindMs:0.0} m/s");
             yield return LookAt(O.Valley.Player.transform.position + Vector3.right * 12f + Vector3.up * 1.2f);
+            float reachNew = T.LampReachM;
+            Say(reachNew > 0f, $"its light reaches {reachNew:0.0} m, strength {T.LampK:0.00}");
             yield return TorchStill("new");
             yield return Until(() => TorchRule.Left(p) < 0.55f || !TorchLit(p), 200);
             Say(TorchLit(p), $"half way at {Time.timeAsDouble - torchT0:0} s: drawn {DrawnM(p):0.00} m; {Parts(p)}");
@@ -195,7 +197,8 @@ namespace GE.Survival.Hud.EditorTools
             double handAt = Time.timeAsDouble - torchT0;
             Say(handAt > 200 && handAt < 280, $"the front is at the hand at {handAt:0} s");
             Log($"at the hand: {Parts(p)}, the light and warmth down from {kwOn:0.00} kW");
-            Say(p.S.Sum(s => s.Kw) < 0.6f * kwOn, "the light has shrunk with the flame");
+            Say(p.S.Sum(s => s.Kw) < 0.3f * kwOn, "the flame has sunk to under a third");
+            Say(T.LampReachM > 0f && T.LampReachM < 0.6f * reachNew, $"its light reaches {T.LampReachM:0.0} m now, strength {T.LampK:0.00}, against {reachNew:0.0} m");
             yield return TorchStill("at_the_hand");
             keepWell = false;
             Cold.Health = 80f;
@@ -208,6 +211,8 @@ namespace GE.Survival.Hud.EditorTools
             hurts = T.Hurts;
             yield return Kept(3);
             Say(T.Hurts == hurts, "a spent stub hurts no more");
+            float fist = Vector3.Distance(Wood.Hold.Mover.GripPoint, T.Torches[p].HandAtA ? p.A : p.B);
+            Say(DrawnM(p) > fist + 0.03f, $"the stub goes through the fist: {DrawnM(p) * 100f:0} cm drawn, the fist {fist * 100f:0} cm from its end");
             yield return TorchStill("spent");
             yield return TorchStill("spent_by_day", true);
             O.Clock.Set(DayClock.DayS(O.DaySettings.clock) + 60f);
@@ -293,15 +298,35 @@ namespace GE.Survival.Hud.EditorTools
                 foreach (var l in fire) core += l.Mid / fire.Count;
                 yield return LookAt(core);
                 Say(Wood.ThrowTop(), $"thrown at the fire, throw {go}: the crosshair {Flat(Wood.AimPoint - core).magnitude:0.00} m from its middle, planned to land {Flat(Wood.Hold.TossLand - core).magnitude:0.00} m from it");
-                yield return Until(() => !p.Held, 10);
+                // it burns on in the air and in the fire's heat: only wood that did not burn away as heat is lost
+                float left0 = p.Kg;
+                float burnt = 0f;
+                float jump = 0f;
+                double thrownAt = Time.timeAsDouble;
+                while (p.Held && Time.timeAsDouble - thrownAt < 10)
+                {
+                    float was1 = p.Kg;
+                    Keep();
+                    yield return null;
+                    burnt += p.S.Sum(s => s.Kw) * Time.deltaTime / W.Set.kjPerKg * W.Set.burnSpeed / Mathf.Max(0.1f, W.Set.fuelLastsMul);
+                    jump = Mathf.Max(jump, was1 - p.Kg);
+                }
+                float lost = left0 - p.Kg;
+                // the wind eats wood on top of the heat it gives (the fire's own rule): the most it can be here
+                float eaten = burnt * (1f + Mathf.Max(0f, W.Set.windEatPerMs) * Mathf.Min(Wood.WindMs, 12f));
                 float off = Flat(p.Mid - core).magnitude;
-                if (go == 1) Say(Mathf.Abs(p.Kg - kg) < 0.05f * full, $"it lands with the weight it had: {was} -> {Parts(p)}");
-                Log($"it lies {off:0.00} m from the fire's middle, {Wood.HotGap(p):0.00} m from hot wood");
+                Say(lost > 0.8f * burnt - 0.01f * full && lost < 1.2f * eaten + 0.01f * full && jump < 0.02f * full, $"down after {Time.timeAsDouble - thrownAt:0.0} s: {lost * 1000f:0.0} g gone, the fire's own rule burns {burnt * 1000f:0.0} to {eaten * 1000f:0.0} g in that time, {jump * 1000f:0.0} g at most in one frame: {was} -> {Parts(p)}");
+                Log($"it lies {off:0.00} m from the fire's middle, {Wood.HotGap(p):0.00} m from hot wood; laid on a pile {T.Laids} times");
                 if (!W.Pieces.Contains(p) || Wood.HotGap(p) <= 0.05f || go == 3) break;
                 yield return IntoHand(p, false);
             }
             yield return Kept(6);
             Log($"6 s later: {Parts(p)}, the heat it takes from the fire {p.S.Max(s => s.QOther):0.00} kW");
+            if (W.Pieces.Contains(p))
+            {
+                float logs = fire.Where(l => W.Pieces.Contains(l)).Select(l => l.Mid.y).DefaultIfEmpty(-999f).Average();
+                Say(T.Laids > 0 && p.Mid.y > logs && Wood.HotGap(p) <= 0.05f, $"the thrown stick lies ON the pile: its middle {(p.Mid.y - logs) * 100f:0} cm over the logs' own, {Wood.HotGap(p):0.00} m from hot wood");
+            }
             yield return TorchStill("thrown");
             if (W.Pieces.Contains(p) && !p.Held && Wood.HotGap(p) > 0.05f)
             {
@@ -313,6 +338,13 @@ namespace GE.Survival.Hud.EditorTools
             float before = p.Kg;
             yield return Kept(10);
             Say(!W.Pieces.Contains(p) || p.Kg < before - 0.02f * full && p.S.Any(s => s.QOther > 0.05f), $"it is fuel again: {before * 1000f:0} g -> {Parts(p)} in 10 s");
+
+            // a fire he stands at and looks at still says that it goes down
+            foreach (var l in W.Pieces.Where(q => !q.Held && Flat(q.Mid - fireAt).magnitude < 2.5f))
+                for (int i = 0; i < l.S.Length; i++)
+                    if (l.S[i].S == SegState.Burning) l.S[i].S = SegState.Ember;
+            yield return Until(() => Wood.LastSay.Contains("down to embers"), 3);
+            Say(Wood.LastSay.Contains("down to embers"), $"the fire before him goes down and he is told: \"{Wood.LastSay}\"");
 
             // blown out, by the small fire's own rule
             yield return StepOn();
@@ -345,7 +377,14 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(20);
             Log($"a found stick, fire.fat_sticks on: {fat * 1000f:0} g, x{fat / full:0.00}; blown out at {TorchRule.OutAtMs(W, p):0.0} m/s, the wind now {Wood.WindMs:0.0}; {Parts(p)}");
             yield return TorchStill("fat");
-            yield return Until(() => T.Hurts > hurtsWas || !TorchLit(p), 900);
+            Wood.Say("-");
+            string told = "";
+            yield return Until(() =>
+            {
+                if (Wood.LastSay.StartsWith("the fire is")) told = Wood.LastSay;
+                return T.Hurts > hurtsWas || !TorchLit(p);
+            }, 900);
+            Say(told == "", $"with the torch in his hand no far fire speaks up: \"{told}\"");
             double fatAt = Time.timeAsDouble - torchT0;
             Say(T.Hurts > hurtsWas && fatAt > 520 && fatAt < 700, $"the fat stick's front is at the hand at {fatAt:0} s ({fatAt / 60:0.0} min)");
             WoodFire.FatSticksOn = fatWas;

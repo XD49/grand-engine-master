@@ -97,10 +97,24 @@ namespace GE.Survival.Loop.Tests
         [Test]
         public void TheFlameShrinksAtTheHand()
         {
-            Assert.AreEqual(1f, TorchRule.FlameShare(0.5f, 0.12f, 0.06f), 1e-4f);
-            Assert.AreEqual(1f, TorchRule.FlameShare(0.12f, 0.12f, 0.06f), 1e-4f);
-            Assert.AreEqual(0.25f, TorchRule.FlameShare(0.03f, 0.12f, 0.06f), 1e-4f);
-            Assert.AreEqual(0f, TorchRule.FlameShare(-0.06f, 0.12f, 0.06f), 1e-4f);
+            Assert.AreEqual(1f, TorchRule.FlameShare(0.5f, 0.2f, 0.06f, 0.2f), 1e-4f);
+            Assert.AreEqual(1f, TorchRule.FlameShare(0.2f, 0.2f, 0.06f, 0.2f), 1e-4f);
+            Assert.AreEqual(0.6f, TorchRule.FlameShare(0.1f, 0.2f, 0.06f, 0.2f), 1e-4f);
+            Assert.AreEqual(0.2f, TorchRule.FlameShare(0f, 0.2f, 0.06f, 0.2f), 1e-4f);
+            Assert.AreEqual(0.1f, TorchRule.FlameShare(-0.06f, 0.2f, 0.06f, 0.2f), 1e-4f);
+            Assert.AreEqual(0f, TorchRule.FlameShare(-0.12f, 0.2f, 0.06f, 0.2f), 1e-4f);
+        }
+
+        // half a torch laid over a log that lies along x: across it, its wood (not its burnt half) over the place, the way it came
+        [Test]
+        public void AThrownStickLiesAcrossThePile()
+        {
+            var at = new Vector3(3f, 0.4f, 5f);
+            TorchRule.Across(at, new Vector3(1f, 0.3f, 0f), new Vector3(0.7f, -0.5f, -0.2f), 0.7f, 0.5f, out var a, out var b);
+            Assert.AreEqual(0f, (a + (b - a) * 0.25f - at).magnitude, 1e-4f);
+            Assert.AreEqual(0.7f, (b - a).magnitude, 1e-4f);
+            Assert.AreEqual(0f, b.x - a.x, 1e-4f);
+            Assert.Less(b.z, a.z);
         }
     }
 }
