@@ -12,3 +12,5 @@ metadata:
 
 **Why:** the trail it leaves is how the player SEES its strength; a systemic effect, not text.
 **How to apply:** build it as "any mover packs snow by its row" (weight/feet), not a charger special ([[build-systems-properly-once]]). Lead's reading, not his words: swarm machines may pack lightly by the same rule; ask before making that visible.
+
+**29 Dec, ice blue glow (office, enemy.ice_blue_glow OFF):** director DECIDED the sleeper core he carries on his back stays warm, not blue ("yes, the carry core stay warm as you rule"). He wants screenshots before judging whether it is the right blue; whether a bite can still be seen coming he judges in play.

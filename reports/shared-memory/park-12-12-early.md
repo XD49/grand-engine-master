@@ -2524,3 +2524,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - ORDERS OUT: office LOOT-1 step 2 with battery rows (inbox c0a828a43; ~1-1.5 h after glow + hiding; colours = my stand-ins white/blue/amber/red; asked whether any durability exists in code); Coder 5 shared cell part in HEADLAMP-1 (local 27b95960f, not run, waits for Unity behind CAM-TIGHT-2); Coder 4 BOX-LOOT-1 with biome rows + first box round the crash (three messages queued, not confirmed read; 12 km report first).
 - WAITING: office gate for fat sticks + LIGHT-OFF-1; ASH-1 push from Coder 6, then TORCH-1, HUD lamp sign; Coder 3 report.
 - OWED TO HIM: pack limit, big rocks to Coder 3 after berm, fat stick numbers, building systems question, real lamp model from Art; colours and steam 200 m are my stand-ins he has not judged.
+
+## Update 731 (29 Dec 2026, ~20:30 Bangkok; 730's "22:00" was a wrong guess)
+- Office built, all OFF, in its next gate with LIGHT-OFF-1 + item rows (office/loot-1 275be09f9) + fat sticks: charger lane (0.9 ms avg), ice blue glow (office/ice-blue-glow b8b624730), watch.poor_sight (4 checks failed, mended, unproven).
+- ICE BLUE GLOW: he wants PICTURES before judging the blue; bite visibility he judges in play; DECIDED: the carried core stays warm. Pictures ordered from the office (inbox e73cf8b44: 5 sets OFF/ON, not in git, they mail the place). I MUST OPEN THEM before showing him.
+- My rulings: tree-hiding rule stays (groups come from the dead forest, prove there); cell goes in only when a device is empty and never out (stand-in, told him); old Worn counter goes with the inventory rework.
+- Home: Coder 5 lamp local 326129750 (not run); Coder 4 box gate third run (first box 1 lens + 2 cells at 80 m passes seed 1), then 12 km report; Coder 6 torch first run going, ASH-1 push owed; Coder 3 tracing last stuck machines, gate part 17 written.
