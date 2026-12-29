@@ -52,10 +52,21 @@ namespace GE.Survival.LoopScene.EditorTools
         }
         static bool HasSoot(string path) { var b = File.ReadAllBytes(path); for (int i = 0; i + 4 < b.Length; i++) if (b[i] == 4 && b[i + 1] == 's' && b[i + 2] == 'o' && b[i + 3] == 'o' && b[i + 4] == 't') return true; return false; }
 
+        // the components that write soot as the game runs, by name (a branch may not have them yet); a new writer gets its name here
+        static readonly string[] writerNames = { "GE.Survival.FireScene.FireSoot" };
+        static List<MonoBehaviour> Writers() => Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(m => m && System.Array.IndexOf(writerNames, m.GetType().FullName) >= 0).ToList();
+
         static IEnumerator Run()
         {
             TerrainOne t; OneRig one; while (true) { t = Object.FindAnyObjectByType<TerrainOne>(); one = Object.FindAnyObjectByType<OneRig>(); if (t && t.Ready && one && one.Ready && blackUp != null && !(bool)blackUp.GetValue(null)) break; yield return null; }
             yield return Secs(3f); Check(SnowSoot.On == on, $"snow.soot is {(SnowSoot.On ? "on" : "off")}"); var g = t.Ground; var pl = t.Player.transform; var S = SnowSoot.S; string dir = Path.Combine(Application.temporaryCachePath, "soot"); Directory.CreateDirectory(dir); string sv = Path.Combine(dir, "a.bin"), clean = Path.Combine(dir, "clean.bin");
+            // the game's own soot writers: with the row off there must be none. With it on they are taken out and what they wrote is covered, before the clean save: from here on every mark is this gate's own
+            var writers = Writers(); if (!on) Check(writers.Count == 0, $"no soot writer in the scene ({writers.Count})");
+            else
+            {
+                Say($"  soot writers in the game: {(writers.Count == 0 ? "none" : string.Join(", ", writers.Select(w => w.GetType().Name)))}; {SnowSoot.Tiles} tiles written before the checks. TAKEN OUT and covered for this gate");
+                foreach (var w in writers) Object.Destroy(w); yield return null; SnowSoot.Cover(9f); yield return Secs(3f); Check(Writers().Count == 0 && SnowSoot.Tiles == 0, $"clean snow to start from, and nobody else writes in 3 s: {SnowSoot.Tiles} tiles");
+            }
             // flat, deep, unbroken snow away from the crash's own things
             Vector3 spot = Vector3.zero; float best = 1e9f; for (int k = 0; k < 400; k++) { float an = k * 2.4f, r = 130f + k * 0.15f, x = pl.position.x + Mathf.Cos(an) * r, z = pl.position.z + Mathf.Sin(an) * r; if (!g.Contains(x, z)) continue; float h = g.SurfaceHeight(x, z), rough = 0f, least = 9f; for (int q = 0; q < 12; q++) { float qx = x + Mathf.Cos(q * 0.52f) * 3f, qz = z + Mathf.Sin(q * 0.52f) * 3f; rough += Mathf.Abs(g.SurfaceHeight(qx, qz) - h); least = Mathf.Min(least, g.SnowDepth(qx, qz)); } if (Physics.CheckSphere(new Vector3(x, h + 2f, z), 1.8f)) rough += 5f; if (least > 0.25f && rough < best) { best = rough; spot = new Vector3(x, h, z); } }
             Check(best < 1e8f, $"flat deep snow found {Vector3.Distance(spot, pl.position):0} m from him"); Say("  " + one.SaveDebug(clean)); long len0 = new FileInfo(clean).Length;
@@ -63,7 +74,7 @@ namespace GE.Survival.LoopScene.EditorTools
             {
                 Check(!SnowSoot.Add(spot, 3f, 1f) && SnowSoot.Tiles == 0 && SnowSoot.Read(spot.x, spot.z) == 0f, "the call answers false and keeps nothing"); yield return Secs(1f); Check(Shader.GetGlobalVector("_GE_Soot") == Vector4.zero && Shader.GetGlobalTexture("_GE_SootNear") == null, "the shader is told nothing, no picture is made"); one.SaveDebug(sv); Check(!HasSoot(sv), "the save holds no soot"); yield break;
             }
-            Check(SnowSoot.Tiles == 0, $"nobody writes soot yet: {SnowSoot.Tiles} tiles"); float At(float m) => SnowSoot.Read(spot.x + m, spot.z);
+            float At(float m) => SnowSoot.Read(spot.x + m, spot.z);
             Check(SnowSoot.Add(spot, 3f, 1f), "the call answers true"); Check(At(0f) == 1f && At(1.25f) > 0.98f && At(2.25f) > 0.3f && At(2.25f) < 0.7f && At(3.25f) == 0f, $"full to half the radius, thinning to nothing at it: {At(0f):0.00} {At(1.25f):0.00} {At(2.25f):0.00} {At(3.25f):0.00} at 0, 1.25, 2.25, 3.25 m");
             for (int k = 0; k < 5; k++) SnowSoot.Add(spot, 3f, 1f); Check(At(0f) == 1f, $"six full marks on one place are still {At(0f):0.00}"); SnowSoot.Add(spot, 3f, 4f); Check(At(0f) > 3.9f, $"a mark of 4 on it: {At(0f):0.00}"); SnowSoot.Add(spot, 3f, 0.1f); Check(At(0f) > 3.9f, "a small one after it takes nothing away");
             var sp2 = spot + new Vector3(8f, 0f, 0f); float A2() { float s = 0f; int n = 0; for (float x = -0.5f; x <= 0.5f; x += 0.25f) for (float z = -0.5f; z <= 0.5f; z += 0.25f) { s += SnowSoot.Read(sp2.x + x, sp2.z + z); n++; } return s / n; } for (int k = 0; k < 150; k++) SnowSoot.Add(sp2, 1.5f, 1f / 300f); float half = A2(); Check(Mathf.Abs(half - 0.5f) < 0.08f, $"150 calls of 1/300 add up to {half:0.00} (a fire's slow ash)");
