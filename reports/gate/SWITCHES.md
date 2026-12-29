@@ -81,6 +81,14 @@
 - **To turn it on:** write `crash.forest_side,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.forest_side,0`
 
+### The rifle lies where he sees it on waking
+
+- **Its name in the file:** `crash.rifle_in_sight`
+- **What it does:** as the start's black lifts, the rifle goes to the nearest free place that his wake picture shows and that he can walk to: outside in a fire's light first, then outside, then on the hull's floor. If there is none, it stays where it lay.
+- **Default: OFF.** Off, it lies on the way in from the old wake spot, where the hull hides its beam as he wakes.
+- **To turn it on:** write `crash.rifle_in_sight,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.rifle_in_sight,0`
+
 ### Logs keep their side
 
 - **Its name in the file:** `fire.log_turn`
