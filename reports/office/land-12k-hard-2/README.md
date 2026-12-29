@@ -148,3 +148,27 @@ The plan says nothing about them.
 - The times in the start-search file are not start times: four runs shared the PC.
 - Not tested: forest, tiers, water sheets, the game's own start, anything on a laptop, any player build.
 - The merge of Coder 3's rule was tried in memory only; nothing was built from it.
+
+---
+
+## Added 29 Dec 2026, 14:25: second reading on 81a55e978 (asked for by home)
+
+Run in Unity 6000.6.10f1, batch, no graphics, under the shared lock (14:16 to 14:23), on `survival/land-12k-1` at **81a55e978**. This is my own check (`src/FableLandCheck.cs.txt`), not Coder 4's proof file; I did not read or copy its numbers.
+
+| Check | Result |
+|---|---|
+| `land12k` OFF at 81a55e978 = trunk aacd8391e, seeds 1 to 8, my 9 sums and the spawn place | **PASS, 8 of 8 seeds, all 9 sums equal** (`out/sums_unity_81a55e978.txt` against `out/sums_unity_trunk_aacd8391e.txt`) |
+| ON changes the land (asked: seeds 1 and 2; run: seeds 1 to 8) | **PASS**, 9 of 9 sums differ on every seed |
+| `keepNetOnDisk` works only for the 12 km land, in the code | **Yes.** `TerrainOne.cs:154`: `NetKeep.On = keepNet && settings.shape.valley.land12k && !have;` It is the only place that turns the keep on, and `NetKeep.Get` makes the net without a file when it is off. The field's own text now says the same. Its default is still on. |
+| An OFF run writes no new file in `Library/GE-net` | **PASS.** The folder was the same 4 files (name, size, time) before the checksum run, after it, and after a real start of today's land on seed 1 (Coder 4's start probe, quick). The start's own line: "its river net made, not kept". |
+| The same check can fail: a real ON start, seed 1 | It wrote `net_1_ecd2c5f6e6ae782b.bin` (35.9 MB) at 14:22. So the listing does show a new file when one is written. |
+
+Rows are in `out/kept_net_starts_81a55e978.txt`.
+
+**Finding 2 is partly out of date.** Its first lines say the crash rule is not on `survival/land-12k-1`. The crash rule has since been merged into the branch (crash-rebuild-clean, 12:31). What stays true: I have not run the merged rule on the 12 km land, and it cannot run on this PC without the Hauler files. The seeds to run at home are unchanged.
+
+Weak points of this reading:
+- The 4 files in `Library/GE-net` before the run were left by my own kept-net test at 13:00. The ON start removed the oldest of them (`net_7_2a19832a260f9ac0.bin`), so the keep seems to hold 4 files at most. I did not check that limit in the code.
+- The real starts were seed 1 only, in batch with no picture, with the quick option. Both ended with exit 0 and no error.
+- My checksum run sets the switch itself and does not go through `TerrainOne`, so only the two real starts test line 154.
+- The start probe printed "Unity programs on the PC now: 2" in both starts. My batch waited until no Unity.exe was running and held the lock; I did not find out what the second one was.

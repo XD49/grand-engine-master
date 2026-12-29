@@ -1,0 +1,65 @@
+=== today_seed1 ===
+  [25.2 s] BIOME valley seed 1: axis 23 deg, no pond, 0 oxbows, beaver yes, wind 258 deg; map 512x512 at 4 m in 3685 ms; Burned 20%, Side 66%, Spruce 7%, Open 3%, Wet 1%, River 0%, Ravine 0%, Water 3%
+  [25.2 s] TERRAIN seed 1: 1024x1024 points (1024 m at 0.5 m) generated in 5521 ms; ring 66 of 256 chunks drawn in 315 ms; far land 76 tiles in 1041 ms; the land is made, not kept; its river net made, not kept
+  [36.6 s] CW felt log (clock 1250): he at (8.2, -129.5) feels -38.7 C = air -27.0 - wind chill 11.7 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 5.0 m/s (its own added part -7.6), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 5.0 m/s, his shelter 0.00; the fire heat's share kept in the wind 1.00 (before the wind 0.0 C); wet 0.00; phase day; frames since the last row: mean 35232.6 ms, worst 35233 ms, 1 frames; seen: lights lit 2 (1 in reach of him), fire lamps 0, casting shadows 0; flakes alive 0; robots alive 0, dead or gone 0; nearest fire F1 2.7 m, 0.0 kW; free memory 16.91 GB of 63.7 GB (73 % in use), Unity holds 1.62 GB, graphics 0.00 GB
+  [46.7 s] CW solid floor: the wood's floor now knows the top of the wreck's low solids everywhere, on a 10 cm grid: 48466 spots of hull plate, 350122 of drift bank, 20304 of low debris, 182202 of soot sheet (273 blocks of 3.2 m); 2 soot sheets are solid 1 cm over their drawn face; read in 63 ms
+  [49.8 s] CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (170 ms); counts: thin free 19891, wide free 19259, thin reach 19764, wide reach 19162, gap cells 1; pile cell thin 13307, wide 13307; grid from (-41.34, -172.06)
+  [50.2 s] CW timing (as the black lifts): the crash rig's start steps, real ms on the main thread (LayStart holds LayCrash and SolidFloors if they ran inside it; steps spread over frames are not in here): LayCrash 1397 ms in 1 call(s); LayStart 1404 ms in 1 call(s); PlugMesh 96 ms in 3 call(s); LayPlugs 4044 ms in 3 call(s); SootPress 40 ms in 1 call(s); FloorFill 1 ms in 1 call(s); SolidFloors 71 ms in 1 call(s); PlateFloors 112 ms in 1 call(s); WoodOntoSeen 4 ms in 1 call(s); FillPockets 172 ms in 1 call(s); NoseGap 1 ms in 1 call(s);
+  [50.2 s] CW lift: the work done as the black lifts took 2275 ms (two frames before the picture, behind the black)
+BLACK 50.5 s from the press; the net 2.0 s, the land and its first window 5.5 s, near ground 0.3 s, far land 1.0 s; memory 188 MB managed, 757 MB in all
+PASS every water sheet hung before the first picture: 3 sheets, the last 35.0 s from the press
+PASS today's land makes its net and keeps no file: made, not kept
+  the net: made, not kept; Unity programs on the PC now: 2
+PASS the switch is off
+  he is at (-23.38, 15.20, -154.14), the start place (8.00, 0.00, -130.00), the land's middle (0.00, 0.00), its edge 5000 m from there
+PASS he is inside the edge
+PASS he stands on the ground: 0.12 m over it
+PASS he is within 210 m of the start place
+PASS he is not in water
+errors in the start: 0
+PASS no error
+PASS
+
+=== 12km_seed1 ===
+  [18.4 s] BIOME valley seed 1: axis -135 deg, no pond, 2 oxbows, beaver yes, wind 258 deg; map 1024x1024 at 4 m in 15287 ms; Burned 11%, Side 80%, Spruce 4%, Open 0%, Wet 0%, River 0%, Ravine 0%, Water 4%
+  [18.4 s] TERRAIN seed 1: 1024x1024 points (1024 m at 0.5 m) generated in 16654 ms; ring 64 of 256 chunks drawn in 596 ms; far land 76 tiles in 946 ms; the land is made, not kept; its river net made: not on the disk yet
+  [21.2 s] CW felt log (clock 1250): he at (-0.4, -0.4) feels -38.7 C = air -27.0 - wind chill 11.7 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 5.0 m/s (its own added part -7.6), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 5.0 m/s, his shelter 0.00; the fire heat's share kept in the wind 1.00 (before the wind 0.0 C); wet 0.00; phase day; frames since the last row: mean 19807.1 ms, worst 19807 ms, 1 frames; seen: lights lit 2 (1 in reach of him), fire lamps 0, casting shadows 0; flakes alive 0; robots alive -1, dead or gone -1; nearest fire F1 2.7 m, 0.0 kW; free memory 17.97 GB of 63.7 GB (71 % in use), Unity holds 1.64 GB, graphics 0.00 GB
+  [44.1 s] CW solid floor: the wood's floor now knows the top of the wreck's low solids everywhere, on a 10 cm grid: 32924 spots of hull plate, 350008 of drift bank, 17377 of low debris, 182724 of soot sheet (274 blocks of 3.2 m); 2 soot sheets are solid 1 cm over their drawn face; read in 70 ms
+  [47.6 s] CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (132 ms); counts: thin free 20070, wide free 19640, thin reach 19982, wide reach 19587, gap cells 2; pile cell thin 10039, wide 10039; grid from (-28.86, 23.76)
+  [47.8 s] CW timing (as the black lifts): the crash rig's start steps, real ms on the main thread (LayStart holds LayCrash and SolidFloors if they ran inside it; steps spread over frames are not in here): LayCrash 1445 ms in 1 call(s); LayStart 1453 ms in 1 call(s); PlugMesh 48 ms in 3 call(s); LayPlugs 3539 ms in 3 call(s); SootPress 41 ms in 1 call(s); FloorFill 1 ms in 1 call(s); SolidFloors 78 ms in 1 call(s); PlateFloors 118 ms in 1 call(s); WoodOntoSeen 3 ms in 1 call(s); FillPockets 134 ms in 1 call(s); NoseGap 1 ms in 1 call(s);
+  [47.8 s] CW lift: the work done as the black lifts took 2389 ms (two frames before the picture, behind the black)
+BLACK 48.3 s from the press; the net 10.3 s, the land and its first window 16.7 s, near ground 0.6 s, far land 0.9 s; memory 370 MB managed, 765 MB in all
+PASS every water sheet hung before the first picture: 9 sheets, the last 21.3 s from the press
+PASS a start keeps its net: made: not on the disk yet
+  the net: made: not on the disk yet; Unity programs on the PC now: 2
+PASS the switch is on
+  he is at (-10.64, 80.77, 41.83), the start place (0.00, 0.00, 0.00), the land's middle (250.00, -828.43), its edge 5900 m from there
+PASS he is inside the edge
+PASS he stands on the ground: 0.11 m over it
+PASS he is within 210 m of the start place
+PASS he is not in water
+errors in the start: 0
+PASS no error
+PASS
+
+=== Library/GE-net listings (size, time, name) from the batch ===
+GE-net before:
+  4618721 13:00:55 net_7_2a19832a260f9ac0.bin
+  35885939 13:01:20 net_7_2a66884ee58fce81.bin
+  35862714 13:02:02 net_8_070b7d5bc4615ee0.bin
+  4649420 13:01:38 net_8_c6b67f34f17d2f67.bin
+GE-net after the checksum run:
+  4618721 13:00:55 net_7_2a19832a260f9ac0.bin
+  35885939 13:01:20 net_7_2a66884ee58fce81.bin
+  35862714 13:02:02 net_8_070b7d5bc4615ee0.bin
+  4649420 13:01:38 net_8_c6b67f34f17d2f67.bin
+GE-net after a real start of today's land (land12k OFF), seed 1:
+  4618721 13:00:55 net_7_2a19832a260f9ac0.bin
+  35885939 13:01:20 net_7_2a66884ee58fce81.bin
+  35862714 13:02:02 net_8_070b7d5bc4615ee0.bin
+  4649420 13:01:38 net_8_c6b67f34f17d2f67.bin
+GE-net after a real start of the 12 km land (land12k ON), seed 1:
+  35872197 14:22:30 net_1_ecd2c5f6e6ae782b.bin
+  35885939 13:01:20 net_7_2a66884ee58fce81.bin
+  35862714 13:02:02 net_8_070b7d5bc4615ee0.bin
+  4649420 13:01:38 net_8_c6b67f34f17d2f67.bin
