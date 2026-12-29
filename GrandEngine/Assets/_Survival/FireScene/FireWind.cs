@@ -26,7 +26,7 @@ namespace GE.Survival.FireScene
         /// <summary>The wind at a place now: the way it blows (flat, length 1) and its strength in the open, m/s. home: the home wind (unset: the same as the live one)</summary>
         public static (Vector2 toward, float ms) At(Vector3 place, bool home = false)
         {
-            var w = home && HomeSource != null ? HomeSource(place) : Source != null ? Source(place) : World != null ? World(place) : (Vector2.right, 0f);
+            (Vector2 toward, float ms) w = home && HomeSource != null ? HomeSource(place) : Source != null ? Source(place) : World != null ? World(place) : (Vector2.right, 0f);
             if (w.toward.sqrMagnitude < 1e-8f) w.toward = Vector2.right; else w.toward.Normalize();
             w.ms = Mathf.Max(0f, w.ms); return w;
         }
