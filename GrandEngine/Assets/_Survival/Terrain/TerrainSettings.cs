@@ -70,6 +70,7 @@ namespace GE.Survival.Terrain
         [Tooltip("TERRAIN-1b: the ground is a window that follows the player (any distance; changes kept when you leave and come back). Off = the one patch above")] public bool streamWindow;
         [Tooltip("TERRAIN-1b: the window is this many chunks a side (16 x 32 m = 512 m)")] public int windowChunks = 16;
         [Tooltip("LAND-KEEP-1: a restart (Alt+R, a death) with the same seed and shape keeps the land's seed-made part (valley map, base ground, water sheets, far land); snow, digging, trails, trees, fires and all else are fresh. Off: the land is made again each time, as before")] public bool keepLandOnRestart = false; // OFF in the trunk (Lead 12-29) until one real window restart test on the home desktop
+        [Tooltip("LAND-12K-1 cut 2: a start takes its river net from this PC's disk when this very net was made here before (the same numbers, checked), else makes it and keeps it (about 35 MB, the newest 4). Off: the net is made at every start")] public bool keepNetOnDisk = true;
 
         public TerrainShape shape = new TerrainShape();
 

@@ -94,7 +94,7 @@ namespace GE.Survival.Terrain
             Seed = settings.newSeedEachPlay ? Random.Range(1, 1000000) : settings.seed;
             ViewOptions.Reset(); SetFogStep(settings.startSiteOn ? settings.fogStepAtStart : 0); // PULL-1: Night1's fog by default where the settings say
             Trees = new GameObject("Ruler trees").AddComponent<TerrainTrees>(); Trees.transform.SetParent(transform, false); Trees.Bind(this);
-            Rebuild(true, settings.keepLandOnRestart);
+            Rebuild(true, settings.keepLandOnRestart, settings.keepNetOnDisk);
             SetFog(0);
         }
 
@@ -143,7 +143,7 @@ namespace GE.Survival.Terrain
         // LAND-KEEP-1: everything the kept parts are made from
         string KeepKey() => Key() + "|" + bornSnowM + "|" + ValleyMap.SpruceIslands + ValleyMap.NoHangCut + ValleyMap.NoCrossCut + FarLand.FarSnow + "|" + JsonUtility.ToJson(settings) + "|" + JsonUtility.ToJson(judge) + "|" + LandStamps.KeyNow(); // the last part: what the landmarks' stamps depend on (CRASH-REBUILD-1)
         // keepLand: a scene's first land only (Awake): the keys that make the land again (End, F6, Home) and live shaping make it as before
-        void Rebuild(bool toStart, bool keepLand)
+        void Rebuild(bool toStart, bool keepLand, bool keepNet = false)
         {
             keepLand &= settings.shape.form == LandShape.Valley; bool have = keepLand && LandKeep.Open(KeepKey());
             Ready = false;
@@ -151,7 +151,7 @@ namespace GE.Survival.Terrain
             if (worldRoot) Destroy(worldRoot.gameObject);
             worldRoot = new GameObject("World").transform; worldRoot.SetParent(transform, false);
             float t0 = Time.realtimeSinceStartup;
-            NetKeep.On = keepLand && !have; // cut 2: a start's own land may take its river net from the disk
+            NetKeep.On = keepNet && !have; // cut 2: a start's own land may take its river net from the disk
             Gen = new TerrainGen(Seed, settings.shape, have ? LandKeep.Valley : null) { BornSnowM = settings.bornSnowM > 0f ? settings.bornSnowM : bornSnowM, BornPackedM = settings.bornSnowM > 0f ? settings.bornPackedM : 0f, Scale = WorldScale, KeepFloorM = KeepFloorM };
             NetKeep.On = false; settings.WithForest(Gen); if (Gen.Valley?.Forest != null) { if (!ForestView) { ForestView = new GameObject("Dead forest").AddComponent<DeadForestView>(); ForestView.transform.SetParent(transform, false); ForestView.Bind(this); } Debug.Log(Gen.Valley.Forest.Summary()); DeadForest.Tell(); }
             LandStamps.Fill(Gen, StartSite); // CRASH-REBUILD-1 (Coder 3, the Lead's grant 12-28): the landmarks' stamps go into the land before anything is made from it
