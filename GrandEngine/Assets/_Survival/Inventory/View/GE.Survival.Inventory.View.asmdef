@@ -1,8 +1,8 @@
 {
     "name": "GE.Survival.Inventory.View",
     "rootNamespace": "GE.Survival.Inventory",
-        "GE.Survival.Core",
     "references": [
+        "GE.Survival.Core",
         "GE.Survival.Inventory",
         "UnityEngine.UI"
     ],
