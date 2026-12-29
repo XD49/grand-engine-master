@@ -71,7 +71,7 @@ namespace GE.Survival.Terrain
         void NetFrame()
         {
             float tn = Time.realtimeSinceStartup;
-            net = new ValleyNet(Seed, S.land12k ? Land12k.Net(Seed) : NetSettingsOf(S.netJson)); var ns = net.S;
+            net = NetKeep.Get(Seed, S.land12k ? Land12k.Net(Seed) : NetSettingsOf(S.netJson)); var ns = net.S;
             netBuildMs = (Time.realtimeSinceStartup - tn) * 1000f;
             NetFillLakes();
             Cell = Mathf.Max(2f, S.mapCell); N = Mathf.Max(16, Mathf.RoundToInt((S.land12k ? S.land12kMapM : S.mapSize) / Cell));
