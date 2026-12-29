@@ -16,13 +16,21 @@ namespace GE.Survival.Terrain.EditorTools
         static ulong Ground(TerrainGen g, Vector2 c) { ulong h = H0; for (float z = -500f; z <= 500f; z += 10f) for (float x = -500f; x <= 500f; x += 10f) { h = Mix(h, g.Height(c.x + x, c.y + z)); h = Mix(h, g.WaterLevel(c.x + x, c.y + z)); } return h; }
         static ulong Winds(TerrainGen g, Vector2 c) { ulong h = H0; for (float z = -500f; z <= 500f; z += 25f) for (float x = -500f; x <= 500f; x += 25f) { var d = g.Valley.Wind(c.x + x, c.y + z, out float s); h = Mix(Mix(Mix(h, d.x), d.y), s); } return h; }
         static ulong Trees(IEnumerable<ForestTree> l) { ulong h = H0; foreach (var t in l) { h = Mix(Mix(Mix(Mix(h, t.Pos.x), t.Pos.y), t.ButtCm), t.HeightM); h = Mix(h, (int)t.Kind + (t.Burnt ? 10 : 0)); } return h; }
+        // -forestOnly "today 5,12km 3": these lands only (a look at one fault; the gate itself runs without it)
+        static bool Asked(bool big, int seed) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-forestOnly"); return i < 0 || i + 1 >= a.Length || a[i + 1].Split(',').Contains($"{(big ? "12km" : "today")} {seed}"); }
+        // what the land says of water round a point the rule and the search disagree on
+        static string Why(TerrainGen g, Vector2 q)
+        {
+            var i = g.Info(q.x, q.y, 7f); float most = -99f, d0 = 99f; string kind = "none"; for (float r = 0f; r <= 7.5f; r += 0.25f) for (int k = 0; k < 48; k++) { float a = k * Mathf.PI / 24f, x = q.x + r * Mathf.Cos(a), z = q.y + r * Mathf.Sin(a), wl = g.WaterLevel(x, z); if (wl == GE.Survival.Core.GroundData.NoWater) continue; float o = wl - g.Height(x, z); if (o > most) most = o; if (o > 0f && r < d0) { d0 = r; kind = g.Info(x, z, 2f).Water.ToString(); } }
+            return $" [the land's own answer: {i.Water}, running {i.Running}, {i.WaterDist:0.00} m; standing water in 7.5 m: {kind} at {d0:0.00} m, at its deepest {most:0.00} m over the ground]";
+        }
         public static void CheckAndQuit()
         {
             int bad = 0, rockWater = 0, rockBank = 0; var o = new List<string>(); void Say(string s) { o.Add(s); Debug.Log("FORG " + s); } void Check(bool ok, string s) { if (!ok) bad++; Say((ok ? "PASS " : "FAIL ") + s); }
             try
             {
                 var asset = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset"); Check(!asset.shape.valley.deadForest, "the asset's own switch is off");
-                foreach (bool big in new[] { false, true }) for (int seed = 1; seed <= 8; seed++)
+                foreach (bool big in new[] { false, true }) for (int seed = 1; seed <= 8; seed++) if (Asked(big, seed))
                 {
                     string w = $"{(big ? "12 km" : "today")} seed {seed}: "; var t = Object.Instantiate(asset); t.shape.valley.land12k = big; t.shape.valley.deadForest = false; var at = t.StartPlaceM(seed);
                     var g = t.GameLand(seed); Check(g.Valley.Forest == null, w + "no forest with the switch off"); ulong g0 = Ground(g, at), w0 = Winds(g, at);
@@ -55,7 +63,7 @@ namespace GE.Survival.Terrain.EditorTools
                         int outN = 0, outBad = 0, inWater = 0, inBank = 0, inFar = 0, edge = 0, wrong = 0; string first = ""; var ask = new List<Vector2>(); void One(Vector2 q) => ask.Add(q); void Judge(Vector2 q, float d)
                         {
                             bool may = f.BigRockMayLie(q.x, q.y); if (f.Share(q.x, q.y) <= 0f) { outN++; if (!may) outBad++; return; }
-                            if (d > bank - 0.75f && d < bank + 0.75f) { edge++; return; } bool want = d <= bank; if (d <= 0f) inWater++; else if (want) inBank++; else inFar++; if (may != want) { wrong++; if (first == "") first = $", the first at {q.x:0.0}, {q.y:0.0}: river {d:0.0} m off, the rule says {may}"; }
+                            if (d > bank - 0.75f && d < bank + 0.75f) { edge++; return; } bool want = d <= bank; if (d <= 0f) inWater++; else if (want) inBank++; else inFar++; if (may != want) { wrong++; if (wrong <= 4) first += $"; at {q.x:0.0}, {q.y:0.0}: river {d:0.0} m off, the rule says {may}{Why(g, q)}"; }
                         }
                         for (float z = -560f; z <= 560f; z += 40f) for (float x = -560f; x <= 560f; x += 40f) One(f.Centre + new Vector2(x, z));
                         var run = new List<Vector2>(); for (int k = 0; k < g.Valley.RiverPoints; k++) { var c = g.Valley.RiverWorld(k); if (f.Share(c.x, c.y) > 0f && g.Valley.RiverWetAt(k)) run.Add(c); }
