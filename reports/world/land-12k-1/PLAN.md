@@ -24,6 +24,16 @@ Numbers marked (study) are from `reports/world/land-12k-cost-1` and were measure
 - The detailed map is 4 km on the 12 km land.
 - 12 km is 12 km: the 0.75 scale of the old land does not apply to it.
 
+## Early stop on hard seeds (30 Dec, `3bd57a433`)
+- With the switch OFF the land is the trunk's, bit for bit (`proof/off_is_today_3bd57a433.txt`).
+- Wake place, start place and sleeper places are the same before and after on seeds 1, 2, 3, 5, 21, 85 and 91 (`early_stop/sleepers.txt`). Seed 91 comes to rest 2 cm away.
+- Seed 21 was run with the crash rebuild on: with it off the game refuses seed 21 and makes seed 1.
+- Seed 21's black: 135 s before, 54 s now, 31 s when its net is on the disk. No other editor was open at the start of these runs.
+- Seed 85 still has no place for its third sleeper, before and after. Cause not found yet.
+
+## Known faults
+- **Far camera:** a camera about 140 m from the player shows a pale, hard-edged slab of land near it. With the player standing there, and from his own camera, it is gone. Seen on seed 1 at one place; the mesh is not named. It does not matter in play; a film camera away from him would show it.
+
 ## Stages
 | # | Stage | Days | Its gate |
 |---|---|---|---|
