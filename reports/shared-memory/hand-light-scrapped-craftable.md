@@ -25,3 +25,5 @@ metadata:
 - Lead's reading: the held burning stick is a carried thing, not gear, and stays.
 
 **29 Dec, HEAD LIGHT APPROVED TO BUILD ("build it like this"):** Lead's proposal, all numbers stand-ins for him to judge: fixed to the head bone; wide soft pool ~15 m + brighter centre ~30 m; hands free (shoot, climb, haul); U on/off; crafted at the first bench from a wreck lamp part + cloth, right after axe and bench; wears only while ON, ~3 full nights of light, flickers near the end, breaks, craft a new one; enemies can see it. His addition: "we can also still turn it on and off, so we can plan how we use it. So it's like a switch with the battery on" = the wear is a battery that drains only while on. Ordered at Coder 5 as HEADLAMP-1.
+
+**29 Dec, later still:** recipe and battery changed by his decision in [[enemy-loot-middle-ingredient]]: 1 power cell + 1 lens + 2 wire + 2 cloth; a spent lamp stays and takes a new power cell (it no longer breaks). The first buried box holds 1 power cell + 1 lens.
