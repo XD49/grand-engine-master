@@ -332,7 +332,7 @@ namespace GE.Survival.FireScene
                 var gEnd = o + f * tl; // the line runs to the first ground hit (through any piece on the way: a stick lying over the twigs does not hide them)
                 foreach (var p in aimFrom)
                 {
-                    if (p.Held || p.AnyHot || p.AllAsh || p == Dragged || p.Cm > Fire.tinderCm || p.Cm > mCm + 1e-4f) continue;
+                    if (p.Held || p.AnyHot || p.AllAsh || p == Dragged || W.MatchTooThick(p) || p.Cm > mCm + 1e-4f) continue;
                     WoodFire.Closest(o, gEnd, p.A, p.B, out var c1, out var c2); float d = Vector3.Distance(c1, c2) - VisR(p);
                     if (d > line || Vector3.Distance(Flat(c2), Flat(me)) > reach || !DryAt(p, c2)) continue;
                     if (p.Cm < mCm - 1e-4f || d < mD) { mCm = p.Cm; mD = d; MatchPick = p; matchAt = c2; }
@@ -359,7 +359,7 @@ namespace GE.Survival.FireScene
             return bi >= 0 && p.S[bi].Wet < Fire.smotherWet * 0.5f;
         }
         // why the piece under the crosshair takes no match (the label, when nothing near the line does)
-        string NoMatch(WoodPiece a) => a == null || a.AnyHot || a.AllAsh ? "" : a.Cm > Fire.tinderCm ? ", too thick for a match" : !DryAt(a, AimPoint) ? ", too wet for a match" : "";
+        string NoMatch(WoodPiece a) => a == null || a.AnyHot || a.AllAsh ? "" : W.MatchTooThick(a) ? ", too thick for a match" : !DryAt(a, AimPoint) ? ", too wet for a match" : "";
 
         void Keys()
         {
@@ -370,7 +370,8 @@ namespace GE.Survival.FireScene
             if (GE.Survival.Core.OldHud.Tests && kb.f3Key.wasPressedThisFrame) Snow.InfoRowsShown = !Snow.InfoRowsShown; // FIRE2-GATE: the weather/snow/load rows (debug)
             if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
         }
-        float HandsKg { get { float k = 0f; foreach (var h in Hands) k += h.Kg; return k; } }
+        float HandsKg { get { float k = 0f; foreach (var h in Hands) k += HandKg(h); return k; } }
+        static float HandKg(WoodPiece h) => ArmfulSettings.OneWeight ? ArmfulSettings.KgOf(h) : h.Kg; // ONE-WEIGHT-1: off, the wood alone as before; on, as drawn (with its water)
         // what F may take (the aim label asks this too, so the label and F agree): a burning piece only if thin (a stick) or by a cold end
         // (3+ parts: a branch, a trunk); heavier than the hands carry: dragged by one end, with empty hands
         public bool CanTake(WoodPiece p, out string why)
@@ -383,7 +384,7 @@ namespace GE.Survival.FireScene
             if (Live != null && !ArmFits(p)) { why = $"the arms are full ({ArmLoad}/{ArmfulSettings.Live.budget}): Q set down, hold Q all"; return false; }
             if (p.AnyHot && p.Cm > brandMaxCm && ColdEnd(p) < 0) { why = $"the {p.Name} is burning: no cold end to take it by"; return false; }
             if (Heavy(p)) { if (Hands.Count > 0) { why = $"the {p.Name} needs both hands: put the rest down"; return false; } return true; }
-            if (HandsKg + p.Kg > handsMaxKg) { why = "the hands are full"; return false; }
+            if (HandsKg + HandKg(p) > handsMaxKg) { why = "the hands are full"; return false; }
             return true;
         }
         // HANDS-2 (Lead 12-13): drag only when longer than ArmfulSettings.dragFromLenM or heavier than handsMaxKg
@@ -486,7 +487,7 @@ namespace GE.Survival.FireScene
             if (t != null) { Hold.Stow(t); t.Col.enabled = true; t.Held = false; }
             NextUp();
         }
-        public float DragKg => Dragged == null ? 0f : (Dragged.Kg + Dragged.S[0].Water * Dragged.S.Length) * dragLoad;
+        public float DragKg => Dragged == null ? 0f : ArmfulSettings.KgOf(Dragged) * dragLoad; // ONE-WEIGHT-1: off the same as before (wood + water); on, as drawn
 
         static float Hot(WoodSeg s) => s.S == SegState.Burning ? 2f : s.S == SegState.Ember ? 1f + s.Heat * 0.5f : s.Heat;
         // the warmth the fire gives the body (the snow rig adds it to the air)

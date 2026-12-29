@@ -46,6 +46,8 @@ namespace GE.Survival.Fire
 
     public sealed class WoodPiece
     {
+        // FIRE-FAT-STICKS-1: the thickness the fire counts (burning, catching, fuel). Cm with fire.fat_sticks off; Cm, R, the look, the body and the gaps never change with it
+        public float FireCm => Cm * WoodFire.FireK(Kind);
         public string Kind; public float Cm, Len; public string Name => WoodFire.NameHook?.Invoke(this) ?? WoodFire.NameOf(Kind); public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
         // HAUL-WEIGHT-1: a rock, an ore lump or metal: hauled like wood, never warm and never burning. Read from the kind, so every copy has it
         public static bool IsStone(string kind) => kind == "rock" || kind == "ore" || kind == "metal" || kind == "plate" || kind == "glow_scrap";
@@ -116,6 +118,7 @@ namespace GE.Survival.Fire
         [Tooltip("Wet wood is slower to catch: heat needed x (1 + this x water/wood)")] public float wetSlow = 4f;
         [Tooltip("Above this water/wood it cannot burn")] public float smotherWet = 0.7f;
         [Tooltip("A match lights wood up to this thick, cm")] public float tinderCm = 1.5f;
+        [Tooltip("FIRE-FAT-STICKS-1, only with fire.fat_sticks on: a match lights wood thinner than this (the fire's thickness), cm. Home's pick 2.0: a fat kindling (1.6) lights, a fat stick (3.2) does not")] public float fatMatchCm = 2f;
         [Tooltip("Burning segments closer than this are one fire, m")] public float groupM = 0.5f;
         [Tooltip("Felt warmth: degrees per kW at 1 m")] public float feltCPerKw = 2.75f;
         [Tooltip("FAST-1 (director 12-17): the felt warmth reaches this many times farther (the same peak at the fire, a slower fall-off)")] public float feltReachMul = 2.5f;
@@ -287,12 +290,14 @@ namespace GE.Survival.Fire
             return MakeOf(kind, cm, len, wet, a, b);
         }
         // HAUL-WEIGHT-1: kg in a cubic metre by kind (wood 500 as it always was; the haul rules write these where their switch is on).
-        // A lump is round: two thirds of the cylinder its thickness and length make
-        public float WoodKgM3 = 500f, RockKgM3 = 2600f, OreKgM3 = 4000f, MetalKgM3 = 7800f, PlankKgM3 = 500f, PlateKgM3 = 7800f;
+        // A lump is round: two thirds of the cylinder its thickness and length make. ONE-WEIGHT-1: they start from Tables/materials.csv
+        public float WoodKgM3 = Materials.KgM3("wood", 500f), RockKgM3 = Materials.KgM3("rock", 2600f), OreKgM3 = Materials.KgM3("ore", 4000f),
+            MetalKgM3 = Materials.KgM3("metal", 7800f), PlankKgM3 = Materials.KgM3("plank", 500f), PlateKgM3 = Materials.KgM3("plate", 7800f);
         public float DensityOf(string kind) => kind == "plank" ? PlankKgM3 : !WoodPiece.IsStone(kind) ? WoodKgM3 : (kind == "plate" || kind == "glow_scrap" ? PlateKgM3 : kind == "rock" ? RockKgM3 : kind == "ore" ? OreKgM3 : MetalKgM3) * 2f / 3f;
         public WoodPiece MakeOf(string kind, float cm, float len, float wet, Vector3 a, Vector3 b)
         {
-            float r = cm / 200f, kg = Mathf.PI * r * r * len * DensityOf(kind); int n = Mathf.Max(1, Mathf.CeilToInt(len / 0.35f - 0.01f));
+            // FIRE-FAT-STICKS-1: the fuel follows the fire's thickness (FireK is 1 with the switch off)
+            float r = cm * FireK(kind) / 200f, kg = Mathf.PI * r * r * len * DensityOf(kind); int n = Mathf.Max(1, Mathf.CeilToInt(len / 0.35f - 0.01f));
             var p = new WoodPiece { Kind = kind, Cm = cm, Len = len, A = a, B = b, S = new WoodSeg[n], Id = ++nextId };
             for (int i = 0; i < n; i++) p.S[i] = new WoodSeg { Kg = kg / n, Kg0 = kg / n, Water = kg / n * wet };
             p.Layout(); return p;
@@ -315,7 +320,7 @@ namespace GE.Survival.Fire
         public LightResult Light(WoodPiece p, Vector3 near, bool match)
         {
             if (p == null || p.Stone || (HeldNeverCatch && (p.Held || p.Carried))) return LightResult.Nothing;
-            if (match && p.Cm > Set.tinderCm) return LightResult.TooThick;
+            if (match && MatchTooThick(p)) return LightResult.TooThick;
             int bi = 0; float bd = 1e9f; for (int i = 0; i < p.S.Length; i++) { float d = (p.S[i].At - near).sqrMagnitude; if (p.S[i].S != SegState.Ash && d < bd) { bd = d; bi = i; } }
             var s = p.S[bi]; if (s.Wet >= Set.smotherWet * 0.5f) return LightResult.TooWet;
             s.S = SegState.Burning; s.Heat = 1f; s.Charred = true; p.S[bi] = s; Rouse(p); return LightResult.Lit;
@@ -343,7 +348,7 @@ namespace GE.Survival.Fire
             {
                 float windF = Mathf.Clamp01(pw[++pk] / 8f); if (p.Asleep) continue;
                 p.Layout();
-                float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm);
+                float life = LifeS(p.FireCm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.FireCm);
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var g = p.S[i]; g.DryKgS = 0f;
@@ -406,10 +411,10 @@ namespace GE.Survival.Fire
                 float coolW = s.coolKw * (1f + s.windCool * Mathf.Min(wMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * wMs;
                 float eat = 1f + Mathf.Max(0f, s.windEatPerMs) * Mathf.Min(wMs, 12f); if (LastsHook != null && p.AnyHot) eat /= Mathf.Max(1f, LastsHook(p)); // FIRE-ROCKS-1: burn-away only, as WIND-1's eat. WIND-1 (director 12-18): unsheltered wind eats the wood faster (burn-away only);
                 // with it on, wind no longer blows the flame off wood inside an established fire (a group of 1 kW or more, last step's); a fire under 1 kW is still blown out as before
-                float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm) * keepW;
+                float life = LifeS(p.FireCm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.FireCm) * keepW;
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;
                 bool shake = p.Held && !p.WasHeld; p.WasHeld = p.Held;
-                float coolCm = Mathf.Pow(Mathf.Min(p.Cm, s.catchCapCm), 0.6f); // PERF S2: once a piece (was once a segment; same value)
+                float coolCm = Mathf.Pow(Mathf.Min(p.FireCm, s.catchCapCm), 0.6f); // PERF S2: once a piece (was once a segment; same value)
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var g = p.S[i]; if (g.S == SegState.Ash) continue;
@@ -446,7 +451,7 @@ namespace GE.Survival.Fire
                         else g.SnowKg = Mathf.Min(g.SnowKg + snowKgS * dt, s.snowCapKgM2 * side);
                         g.Heat = 0f; p.S[i] = g; continue;
                     }
-                    float wet = g.Wet, rate = Mathf.Max(1e-3f, g.Rate), self = s.selfShare * (g.S == SegState.Burning ? g.Kw / rate : g.Kw), cap = CatchCap(p.Cm, wet), cool = coolW * coolCm;
+                    float wet = g.Wet, rate = Mathf.Max(1e-3f, g.Rate), self = s.selfShare * (g.S == SegState.Burning ? g.Kw / rate : g.Kw), cap = CatchCap(p.FireCm, wet), cool = coolW * coolCm;
                     if (g.SnowKg > 0f && hj > 0f) { float m = Mathf.Min(g.SnowKg, hj / s.meltKjPerKg); g.SnowKg -= m; hj -= m * s.meltKjPerKg; g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + m * s.meltWetShare, s.soakMaxWet * g.Kg)); }
                     if (g.Water > 0f && hj > 0f) { float dk = Mathf.Min(g.Water, hj / s.dryKjPerKg); g.Water -= dk; g.DryKgS = dk / dt; }
                     else if (g.Roofed && g.S == SegState.Cold && g.Q <= 0f && g.Wet > s.roofDryTo) g.Water = Mathf.Max(s.roofDryTo * g.Kg, g.Water - s.roofDryPerS * g.Kg * dt);
@@ -493,6 +498,29 @@ namespace GE.Survival.Fire
         // the same first distance test HeatPiece makes: with nothing passing it, no heat, touch or catch comes out of that pass whatever the wind
         // SMALL-DROPS-LOOK-1: the radius the fat look adds to a piece, m (null: none). Like SizeLook, it comes off every gap the fire counts
         public static Func<WoodPiece, float> ExtraR;
+
+        // FIRE-FAT-STICKS-1 (the director 29 Dec, "Let the fat stick burn longer"): switch fire.fat_sticks, off = the fire as before. On, sticks and
+        // kindling burn as thick as the rows drops.stick and drops.kindling make them look (the same number, FireKHook, set by the loop) and hold that
+        // much more wood (x the number squared). Only the fire's count changes: Cm, R, the drawn size, the bodies and the gaps (ExtraR) stay as they are.
+        public static bool FatSticksOn;
+        public static Func<string, float> FireKHook;
+        public static float FireK(string kind) => FatSticksOn && FireKHook != null && (kind == "stick" || kind == "twig") ? Mathf.Max(0.1f, FireKHook(kind)) : 1f;
+        /// <summary>A match cannot light it: off, thicker than tinderCm (as before); on, the fire's thickness at fatMatchCm or more</summary>
+        public bool MatchTooThick(WoodPiece p) => FatSticksOn ? p.FireCm >= Set.fatMatchCm : p.Cm > Set.tinderCm;
+        /// <summary>FIRE-FAT-STICKS-1: cold, whole pieces take the fuel of the fire's thickness now (the switch or the drops rows changed); a piece
+        /// that has burned, charred or lost wood keeps what it has</summary>
+        public void FireThickAgain()
+        {
+            foreach (var p in Pieces)
+            {
+                if (p.Stone) continue;
+                float thin = Mathf.PI * p.R * p.R * p.Len * DensityOf(p.Kind), had = 0f; bool whole = true;
+                foreach (var g in p.S) { had += g.Kg0; if (g.S != SegState.Cold || g.Charred || g.Kg < g.Kg0 - 1e-6f) whole = false; }
+                if (!whole || thin <= 0f || had <= 0f) continue;
+                float k = FireK(p.Kind), m = thin * k * k / had; if (Mathf.Abs(m - 1f) < 1e-4f) continue;
+                for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Kg *= m; g.Kg0 *= m; g.Water *= m; p.S[i] = g; }
+            }
+        }
         static float Fat(WoodPiece p) => ExtraR != null ? ExtraR(p) : 0f;
         bool HotInReach(WoodPiece p, List<int> from)
         {
@@ -520,7 +548,7 @@ namespace GE.Survival.Fire
             {
                 var g = p.S[i]; g.Q = g.QOther = 0f; g.CanCatch = false; g.HotTouch = 0; byte hot = 0; if (g.S == SegState.Ash) { p.S[i] = g; continue; }
                 float q = 0f, qo = 0f; bool can = false; bool holds = s.emberHolds && s.sureCatchS > 0f && g.S == SegState.Cold && !g.Charred && g.Wet < s.smotherWet && !g.Buried && g.Cover < s.coverOutShare && wMs < s.windStripFullMs && !(HeldNeverCatch && (p.Held || p.Carried));
-                SegEnds(p, i, out var b0, out var b1); float side = p.Cm / 100f * p.Len / p.S.Length, along = Mathf.Min(1f, Mathf.Pow(s.alongFullCm / Mathf.Max(0.1f, p.Cm), s.alongPow));
+                SegEnds(p, i, out var b0, out var b1); float side = p.FireCm / 100f * p.Len / p.S.Length, along = Mathf.Min(1f, Mathf.Pow(s.alongFullCm / Mathf.Max(0.1f, p.FireCm), s.alongPow));
                 foreach (int ix in from)
                 {
                     var (lp, li) = live[ix];

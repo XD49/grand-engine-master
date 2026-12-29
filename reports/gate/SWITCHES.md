@@ -39,6 +39,14 @@
 - **To turn it on:** write `fire.shadow_brightest,1`
 - **To turn it off again:** delete the row, or write `fire.shadow_brightest,0`
 
+### Fat sticks burn longer
+
+- **Its name in the file:** `fire.fat_sticks`
+- **What it does:** the fire counts sticks and kindling as thick as they are drawn by `drops.stick` and `drops.kindling` (1.6: a stick 3.2 cm, a kindling 1.6 cm, 2.56 times the wood), so they burn longer. A match lights wood thinner than `fire.match_cm` (2 cm): one kindling, not one stick. Branches, split logs and trunks stay as they are. How big they look, how they lie and how close they must be to catch do not change. With the drops rows at 1, nothing changes.
+- **Default: OFF.** Off is the fire as before: a stick 2 cm, a kindling 1 cm, a match up to 1.5 cm. Every playground.
+- **To turn it on:** write `fire.fat_sticks,1`. Wood lying cold takes the new fuel at once; wood already burning keeps what it has.
+- **To turn it off again:** delete the row, or write `fire.fat_sticks,0`
+
 ### Roofs keep the snow off
 
 - **Its name in the file:** `fire.roof`
@@ -96,6 +104,86 @@
 - **Default: OFF.** Off is how it is today: 1 kill in 5 leaves machine scrap, and the charger leaves nothing.
 - **To turn it on:** write `loot.parts,1`
 - **To turn it off again:** delete the row, or write `loot.parts,0`
+
+### Machines: slopes slow them all the way up
+
+- **Its name in the file:** `enemy.slope_every_frame`
+- **What it does:** a machine walking uphill stays slow for the whole climb, by your own slope rule. Today it slows for a moment at each metre and speeds up again.
+- **Default: OFF.** Off is how the machines walk today. On means they reach you later over hills.
+- **To turn it on:** write `enemy.slope_every_frame,1`
+- **To turn it off again:** delete the row, or write `enemy.slope_every_frame,0`
+
+### Machines: slopes as you feel them
+
+- **Its name in the file:** `enemy.slope_stretch`
+- **What it does:** the machines read how steep a slope is the same way your own body does. They are a little faster on slopes of about 35 to 42 degrees.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.slope_stretch,1`
+- **To turn it off again:** delete the row, or write `enemy.slope_stretch,0`
+
+### Machines: they find your trail
+
+- **Its name in the file:** `enemy.trail_reread`
+- **What it does:** every 3 seconds the machines look again at the snow within 12 m of you, so their way can follow a trail you have just packed. Their map also counts the snow in finer steps, so each pass makes your trail a little cheaper for them.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.trail_reread,1`
+- **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
+
+### Machines: deep water is closed
+
+- **Its name in the file:** `enemy.water_closes`
+- **What it does:** machines go round open water that is deeper than their belly. Today they walk along the bottom. The charger keeps out of it too: it goes round if it finds a dry way within 24 m, else it stops at the edge, faces you and waits, and its charge stops at the edge. It does not wind up at you across deep water. How deep it may wade is the row `enemy.charger_wade_m`.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.water_closes,1`
+- **To turn it off again:** delete the row, or write `enemy.water_closes,0`
+
+### Hand light from the start
+
+- **Its name in the file:** `light.hand_from_start`
+- **What it does:** the weak hand light he owned from the first minute, on U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec. Off means he has no light of his own from the start. A burning stick in the hand works as before.
+- **To turn it on:** write `light.hand_from_start,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.hand_from_start,0`
+
+### Lamp in the buried box
+
+- **Its name in the file:** `light.box_lamp`
+- **What it does:** opening the buried box puts a lamp in his hands that lights about 9 m round him, on and off with U, as it was before 29 Dec.
+- **Default: OFF**, by the director's word of 29 Dec ("clean slate. We have no light on us"). Off means the box still hums, steams, is dug out and opens with F, but nothing is in it. With this and the hand light both off, U does nothing.
+- **To turn it on:** write `light.box_lamp,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `light.box_lamp,0`
+
+### Machines: ice blue glow
+
+- **Its name in the file:** `enemy.ice_blue_glow`
+- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core and its pulse ring. The core on your back stays warm; the row `sleeper.carried_core_warm` set to 0 turns it blue too. Fires stay as they are.
+- **Default: OFF.** Off is the orange glow of today. Works in every playground (read as Play starts).
+- **To turn it on:** write `enemy.ice_blue_glow,1`
+- **To turn it off again:** delete the row, or write `enemy.ice_blue_glow,0`
+
+### Machines: the charger packs the snow
+
+- **Its name in the file:** `enemy.packs_snow`
+- **What it does:** the charger presses the snow down where it walks and charges, and leaves a lane you can see and walk. The small machines leave no lane. How hard it presses is the row `enemy.charger_pack_share`.
+- **Default: OFF.** Off is how it is today: it leaves the snow as it was.
+- **To turn it on:** write `enemy.packs_snow,1`
+- **To turn it off again:** delete the row, or write `enemy.packs_snow,0`
+
+### One weight: things weigh what they are
+
+- **Its name in the file:** `haul.one_weight`
+- **What it does:** a thing weighs its drawn size times what its material weighs (wood 500 kg a cubic metre, rock 2600; the list is `Tables/materials.csv`). In the pack: a stick 1.1 kg (was 2), a kindling 0.2 kg (was 0.5), a flake 0.2 kg (was 1). In the arms, on the sledge and dragged, wood weighs as thick as it is drawn: a branch 2.5 kg, a split log 8.4 kg, a trunk 155 kg (was 39), so a trunk drags much slower. The hand rock is drawn smaller, 14 x 9 x 12 cm, and still weighs 2 kg. How long wood burns does not change. The pack's limit and how many fit in one place do not change.
+- **Default: OFF.** Off means every weight and the hand rock's size are exactly as today.
+- **To turn it on:** write `haul.one_weight,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `haul.one_weight,0`
+
+### The Watcher: a storm and trees hide him
+
+- **Its name in the file:** `watch.poor_sight`
+- **What it does:** in a storm, or with three trees standing within 6 m of him, the Watcher sees him only poorly. It cannot lock on, and wanted falls. A storm is a blizzard whose own wind is 10 m/s or more; an ordinary night (6 m/s) does not hide him. Fog alone never hides him. The numbers are the rows `watch.hide_storm_wind_ms`, `watch.hide_trees_m` and `watch.hide_trees_n`.
+- **Default: OFF.** Off is how it is today: weather and trees make no difference to the Watcher. It does something only where the Watcher's gaze itself is on (`WatchGazeSettings`, off today).
+- **To turn it on:** write `watch.poor_sight,1`
+- **To turn it off again:** delete the row, or write `watch.poor_sight,0`
 
 ## Checked on 29 December
 

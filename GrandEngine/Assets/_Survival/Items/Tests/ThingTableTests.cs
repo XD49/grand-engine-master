@@ -10,8 +10,8 @@ namespace GE.Survival.Items.Tests
 {
     // REWORK-1 1b: the thing table (StreamingAssets/Tables/things.csv) loads clean and reads exactly what the running game gives today:
     // its "carry" rows are the carry table's rows (CarrySettings.asset), row for row, same order, same kilos, same stack; its "fallback"
-    // rows carry the numbers the fallbacks give today (the thing dumps). material and volume stay "not set" until Coder 6's pieces.
-    // The materials table has its shape and no rows. Until step 1c moves the readers, this keeps the table and the asset from drifting apart.
+    // rows carry the numbers the fallbacks give today (the thing dumps). material and volume: set for Coder 6's measured pieces (ONE-WEIGHT-1).
+    // The materials table has its shape and (ONE-WEIGHT-1 step 1) the six densities. Until step 1c moves the readers, this keeps the table and the asset from drifting apart.
     public class ThingTableTests
     {
         static Table Load(string name) => TableReader.Parse(TableReader.Spec(name), File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Tables", name + ".csv")), name + ".csv");
@@ -83,12 +83,13 @@ namespace GE.Survival.Items.Tests
         {
             var carry = Carry(); var t = Load("things");
             var fb = t.Rows.Where(r => r.Text("today") == "fallback").ToList();
-            CollectionAssert.AreEquivalent(new[] { "boughs", "flake", "machine_scrap", "ammo_box", "powder_tin", "magazine" }, fb.Select(r => r.Id).ToArray());
+            // ONE-WEIGHT-1: twig, the kindling piece's pack name in the play world (LoopInventory.IdOf), so it weighs by volume with the switch on
+            CollectionAssert.AreEquivalent(new[] { "boughs", "flake", "machine_scrap", "ammo_box", "powder_tin", "magazine", "twig" }, fb.Select(r => r.Id).ToArray());
             foreach (var r in fb)
             {
                 Assert.IsFalse(carry.Knows(r.Id), $"{r.Id}: a fallback row must have no carry row (the reader would then skip a live number)");
                 Assert.AreEqual(carry.otherKg, r.Number("kg"), 0f, $"{r.Id}: kg is the carry table's fallback");
-                Assert.AreEqual(r.Id == "magazine" ? 6 : 5, r.Whole("stack"), $"{r.Id}: stack is what the packs give today (magazine: the crash world's 6)");
+                Assert.AreEqual(r.Id == "magazine" ? 6 : r.Id == "twig" ? 20 : 5, r.Whole("stack"), $"{r.Id}: stack is what the packs give today (magazine: the crash world's 6; twig: LoopSettings.stackTwig 20)");
             }
         }
 
@@ -108,16 +109,20 @@ namespace GE.Survival.Items.Tests
         }
 
         [Test]
-        public void MaterialAndVolumeAreNotSetYet()
+        public void MaterialAndVolumeAreSetOnlyForTheMeasuredPieces()
         {
-            foreach (var r in Load("things").Rows) { Assert.IsFalse(r.Has("material"), $"{r.Id}: material"); Assert.IsFalse(r.Has("volume_l"), $"{r.Id}: volume_l"); }
+            // ONE-WEIGHT-1 step 2: Coder 6's measured pieces (reports/world/weights-1) and the small hand rock; the rest stay not set (OneWeightTests)
+            var set = new[] { "stick", "kindling", "cobble", "flake", "twig" };
+            foreach (var r in Load("things").Rows) { Assert.AreEqual(set.Contains(r.Id), r.Has("material"), $"{r.Id}: material"); Assert.AreEqual(set.Contains(r.Id), r.Has("volume_l"), $"{r.Id}: volume_l"); }
         }
 
         [Test]
-        public void TheMaterialsTableHasItsShapeAndNoRows()
+        public void TheMaterialsTableHasItsShapeAndTheSixDensities()
         {
-            var t = Load("materials");
-            Assert.IsFalse(t.Refused, string.Join(" | ", t.Faults)); Assert.AreEqual(0, t.Rows.Count);
+            var t = Load("materials"); // ONE-WEIGHT-1 step 1: the densities moved in (Fire/Tests/MaterialsTests checks their numbers)
+            Assert.IsFalse(t.Refused, string.Join(" | ", t.Faults));
+            CollectionAssert.AreEqual(new[] { "wood", "rock", "ore", "metal", "plank", "plate" }, t.Rows.Select(r => r.Id).ToArray());
+            foreach (var r in t.Rows) { Assert.IsTrue(r.Has("density"), r.Id); Assert.IsTrue(r.Has("source"), r.Id); Assert.IsFalse(r.Has("bullet") || r.Has("heat"), $"{r.Id}: only the density is set"); }
             var cols = TableReader.Spec("materials").Columns.Select(c => c.Name).ToArray();
             CollectionAssert.AreEqual(new[] { "density", "bullet", "blast", "cut", "crush", "heat", "takes_heat", "holds_heat", "loses_heat", "at", "hit_sound", "debris", "source" }, cols);
             var one = TableReader.Parse(TableReader.Spec("materials"), "id,density,bullet,blast,cut,crush,heat,takes_heat,holds_heat,loses_heat,at,hit_sound,debris,source\nsteel,7850,,,,,,,,,soften:600;melt:1510,,,test\n", "m.csv");
