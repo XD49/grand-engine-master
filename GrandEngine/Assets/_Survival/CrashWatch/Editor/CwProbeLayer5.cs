@@ -130,6 +130,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             Vector3 P3(Vector2 v, float up) => new Vector3(v.x, r.GroundY(v.x, v.y) + up, v.y);
             { var gd = T.Ground; int tornN = 0, bareN = 0; for (int j = 0; j < gd.Nz; j++) for (int i = 0; i < gd.Nx; i++) { if (gd.KindAt(i, j) == GE.Survival.Core.GroundKind.TornEarth) tornN++; if (gd.SnowAt(i, j) < 0.01f) bareN++; } { var site = L.WakePut.Centre; int n = 480; float step = 0.5f; var tex = new Texture2D(n, n, TextureFormat.RGB24, false); for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) { float wx = site.x + (x - n / 2) * step, wz = site.y + (y - n / 2) * step; int gi = Mathf.RoundToInt((wx - gd.Origin.x) / gd.Cell), gj = Mathf.RoundToInt((wz - gd.Origin.y) / gd.Cell); Color c = Color.magenta; if (gd.InRange(gi, gj)) { var k = gd.KindAt(gi, gj); float sn = gd.SnowAt(gi, gj); c = k == GE.Survival.Core.GroundKind.TornEarth ? new Color(0.5f, 0.1f, 0f) : k == GE.Survival.Core.GroundKind.Rock ? new Color(0.2f, 0.2f, 0.25f) : sn < 0.01f ? new Color(0.9f, 0.8f, 0.2f) : Color.Lerp(new Color(0.55f, 0.6f, 0.7f), Color.white, Mathf.Clamp01(sn / 1f)); } foreach (var p in L.Puts) if (p.Inside(new Vector2(wx, wz), 0f)) c = Color.Lerp(c, Color.black, 0.5f); tex.SetPixel(x, y, c); } System.IO.File.WriteAllBytes($"Logs/l6map_seed{T.Seed}.png", tex.EncodeToPNG()); Object.DestroyImmediate(tex); }
               L5Say($"  the ground round him: {tornN} points of torn earth, {bareN} points with no snow, of {gd.Nx * gd.Nz}; {CrashLayout.SnowNote}"); }
+            // the ground is only drawn in full (torn earth, drifts) in a ring round him; a hull farther off is shown on the far land's plain white. He is stood 40 m past the hull, away from the wake place
+            System.Collections.IEnumerator GoNear(CrashLayout.Put p)
+            {
+                var d = (p.Centre - L.Stand).normalized; var at = p.Centre + d * 40f; for (int k = 0; k < 12 && T.Gen.WaterLevel(at.x, at.y) > T.Gen.Height(at.x, at.y); k++) at = p.Centre + CrashLayout.Dir(CrashLayout.Bearing(d) + (k + 1) * 30f) * 40f;
+                O.Move.Place(new Vector3(at.x, T.Gen.Height(at.x, at.y) + 0.5f, at.y), 0f); float t = Time.time; while (Time.time - t < 5f) { Keep(); yield return null; }
+                L5Say($"  FORCED for the stills of {p.Name}: he was put {Flat(T.Player.transform.position - new Vector3(p.Centre.x, 0f, p.Centre.y)).magnitude:0} m from it, so the ground there is drawn in full");
+            }
             bool fogPass = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwL5Fog") >= 0;
             for (int pass = 0; pass < (fogPass ? 3 : 2); pass++)
             {
@@ -156,9 +163,10 @@ namespace GE.Survival.CrashWatch.EditorTools
                     var cam = StCam(tgt, 12f, P3(front - w.Fwd * 6f - sideV * 8f, 0f), 1.7f); Shot($"4_nose_front_bank_a_{tag}", cam, tgt, $"the Nose's front and the bank ahead of it from {Flat(cam - tgt).magnitude:0} m, eye height 1.7 m"); yield return null;
                     cam = StCam(tgt, 12f, P3(front - w.Fwd * 6f + sideV * 8f, 0f), 1.7f); Shot($"4_nose_front_bank_b_{tag}", cam, tgt, "the same from the other side"); yield return null;
                 }
+                Vector3 wasAt = T.Player.transform.position; float wasYaw = T.Player.transform.eulerAngles.y;
                 foreach (var p in L.Puts)
                 {
-                    if (p.Side == null) continue; string key = p.Name.Substring(p.Name.IndexOf('_') + 1);
+                    if (p.Side == null) continue; if ((p.Centre - L.Stand).magnitude > 80f) yield return GoNear(p); string key = p.Name.Substring(p.Name.IndexOf('_') + 1);
                     var tgt = P3(p.Centre, 1.5f); var cam = StCam(tgt, 25f, P3(p.OpenAt - p.OpenOut * 6f, 0f), 1.7f); Shot($"5_side_{key}_outside_{tag}", cam, tgt, $"{key} on its side from {Flat(cam - tgt).magnitude:0} m, eye height 1.7 m, toward its open end"); yield return null;
                     var mouth = P3(p.OpenAt + p.OpenOut * 3f, 1.6f); Shot($"5_side_{key}_mouth_{tag}", mouth, P3(p.OpenAt - p.OpenOut * 4f, 1.4f), $"{key} on its side: standing 3 m out from its open end, eye height 1.6 m, looking in"); yield return null;
                     var inAt = p.OpenAt - p.OpenOut * 1.5f; float fl = Mathf.Max(r.GroundY(inAt.x, inAt.y), r.StandY(inAt.x, inAt.y)); var inside = new Vector3(inAt.x, fl + 1.5f, inAt.y);
@@ -167,9 +175,10 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
                 foreach (var p in L.Puts)
                 {   // one upright free hull too, so the upright ones are seen on their beds
-                    if (p.Side != null || p.Wake || !p.WalkIn) continue; string key = p.Name.Substring(p.Name.IndexOf('_') + 1);
+                    if (p.Side != null || p.Wake || !p.WalkIn) continue; if ((p.Centre - L.Stand).magnitude > 80f) yield return GoNear(p); string key = p.Name.Substring(p.Name.IndexOf('_') + 1);
                     var tgt = P3(p.Centre, 1.5f); var cam = StCam(tgt, 18f, P3(L.WakePut.Centre, 0f), 1.7f); Shot($"6_upright_{key}_{tag}", cam, tgt, $"{key} upright on its bed from {Flat(cam - tgt).magnitude:0} m, eye height 1.7 m"); yield return null;
                 }
+                if (Flat(T.Player.transform.position - wasAt).magnitude > 1f) { O.Move.Place(wasAt, wasYaw); float t = Time.time; while (Time.time - t < 4f) { Keep(); yield return null; } }
             }
             { var gd = T.Ground; int tn = 0, open = 0; double sn = 0, pk = 0; float snMax = 0f; for (int j = 0; j < gd.Nz; j++) for (int i = 0; i < gd.Nx; i++) if (gd.KindAt(i, j) == GE.Survival.Core.GroundKind.TornEarth) { tn++; var wp = new Vector2(gd.Origin.x + i * gd.Cell, gd.Origin.y + j * gd.Cell); bool und = false; foreach (var p in L.Puts) if (p.Inside(wp, 0f)) { und = true; break; } if (und) continue; open++; float s1 = gd.SnowAt(i, j); sn += s1; pk += gd.PackedAt(i, j); snMax = Mathf.Max(snMax, s1); } L5Say($"  at the end: {tn} points of torn earth, {open} of them not under a piece; on those the snow is {(open > 0 ? sn / open * 100.0 : 0):0.0} cm on average, {snMax * 100f:0.0} cm at most, packed {(open > 0 ? pk / open * 100.0 : 0):0.0} cm; a ground point is {gd.Cell:0.00} m"); }
             L5Say($"RESULT layer 5 stills seed {T.Seed}: taken"); Done(0);

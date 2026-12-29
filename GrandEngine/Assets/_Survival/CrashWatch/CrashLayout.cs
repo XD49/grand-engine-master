@@ -42,6 +42,7 @@ namespace GE.Survival.CrashWatch
             public static float TurnStepDeg = 10f, TurnCostPerDeg = 0.05f;        // the site search may also turn the slide inside the range above; each degree off the seed's own angle costs this much unevenness
             public static float NearFireM = 5f, NearFireDeg = -5f, SecondFireM = 14f, SecondFireDeg = 20f; // from the wake hull's open edge; degrees clockwise of up the slide
             public static float PileUpM = 0.5f, PileLeftM = 2.5f; // the wood pile, from the open edge
+            public static float OwnGougeFullShare = 0.7f; // STAND-IN (5b): a fallen hull's own gouge starts at the hull's middle, so the hull hides its near half; it keeps its full depth over this share of its length and runs out over the rest (0 = runs out from the middle on, as before)
             public static float GougeDeepM = 0.5f, GougeRimM = 2.5f, BankHighM = 1.0f, BankRimM = 3.0f, NoseBankHighM = 2.0f, NoseBankRimM = 5.5f, BedRimM = 3f;
             public static float WakeLandDeg = 25f;           // GUARD (director 12-29, stand-in): the site search takes land under the wake place (his place, its three fires, the pile) up to this steep; the crash cuts a shelf there
             public static float ShelfFromDeg = 10f, ShelfTiltDeg = 3f, ShelfSpareM = 1.5f, ShelfFillM = 0.6f; // THE SHELF (stand-ins): cut when the land under the pile or the near fire is steeper than the first; it leans at most the second; it holds the pile and the near fire with this much to spare; it is raised over the land by at most the last, sloping down from the bed's edge where more would be needed
@@ -82,13 +83,18 @@ namespace GE.Survival.CrashWatch
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Hook() { Current = null; LandStamps.Makers.Remove(maker); LandStamps.Makers.Add(maker); LandStamps.Keys.Remove(keyOf); LandStamps.Keys.Add(keyOf); }
         // what the crash's stamps depend on besides the seed and the land: the switches and the rolled odds. Kept land (LAND-KEEP-1) is only taken again when this is the same
         static readonly System.Func<string> keyOf = KeyOf;
-        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn) && CrashWatchRig.RebuildOn(s); return on ? $"crash rebuild {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}" : "crash as played"; }
+        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn) && CrashWatchRig.RebuildOn(s); return on ? $"crash rebuild {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}/{R.OwnGougeFullShare}" : "crash as played"; }
         static void CutLand(TerrainGen g, Vector3 site)
         {
             Current = null; var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); if (!CrashWatchRig.SwitchedOn(s) || (s && !s.crashOn) || !CrashWatchRig.RebuildOn(s)) return; // the one switch off: the land is not cut, the played crash site stands on it as before
             var camp = Resources.Load<GE.Survival.Camp.CampSettings>("Camp/CampSettings"); // the camp's own numbers when they can be read; its defaults else (36 bearings, 160 m, 25 degrees)
             float wind = camp ? WindTowardDeg(g, site, camp.bearings, camp.landLookM, camp.landSteepDeg) : WindTowardDeg(g, site);
-            Current = Make(g, site, wind); if (Current.Ok && Current.WakePut != null) g.CrashAt = Current.Stand; /* the cold's zero height and the fog's floor are read where he wakes */ Debug.Log("CW layout: " + Current.Describe()); if (g.Stamps != null) { g.Stamps.TornFromM = R.TornFromM; g.Stamps.TornFromDeg = R.TornFromDeg; g.Stamps.TornDeepM = R.TornDeepM; g.Stamps.TornBuryShare = R.TornBuryShare; g.Stamps.TornBareDeg = R.TornBareDeg; g.Stamps.TornDustShare = R.TornDustShare; SnowLie(g, Current); } /* layer 5b: the cut lies bare; layer 6: the snow's lie */
+            Current = Make(g, site, wind); if (Current.Ok && Current.WakePut != null) g.CrashAt = Current.Stand; /* the cold's zero height and the fog's floor are read where he wakes */ Debug.Log("CW layout: " + Current.Describe()); Dress(g, Current);
+        }
+        // layers 5b and 6 on a cut land: where the earth lies torn, and the snow's lie
+        public static void Dress(TerrainGen g, CrashLayout l)
+        {
+            if (g.Stamps != null) { g.Stamps.TornFromM = R.TornFromM; g.Stamps.TornFromDeg = R.TornFromDeg; g.Stamps.TornDeepM = R.TornDeepM; g.Stamps.TornBuryShare = R.TornBuryShare; g.Stamps.TornBareDeg = R.TornBareDeg; g.Stamps.TornDustShare = R.TornDustShare; SnowLie(g, l); } /* layer 5b: the cut lies bare; layer 6: the snow's lie */
         }
 
         // LAYER 6: the snow's lie on the crash site. The world's own born drift (Core/BornDrift: the live drift's rules, the total kept) is run on a patch round the pieces,
@@ -556,7 +562,9 @@ namespace GE.Survival.CrashWatch
             {
                 if (p == WakePut) continue; float w = p.F.GougeWidth * 0.5f, back = p.GougeM, deep = p.GougeDeep; var up = -p.Fwd;
                 if (p.Burnt) Stamp(g, new LandStamp { Name = "burnt ground of " + p.Name, Mode = LandStampMode.Add, A = p.G0 + up * (back + 4f), B = p.G0, HalfWidth = Mathf.Max(0.5f, w) + 2.5f, Rim = 4f, Tint = 0.9f });
-                Stamp(g, new LandStamp { Name = "gouge of " + p.Name, Mode = LandStampMode.Add, A = p.G0 + up * back, B = p.G0, HalfWidth = Mathf.Max(0.5f, w), Rim = SoftRim(g, p.G0 + up * back * 0.5f, p.G0, p.WalkIn ? R.GougeRimM : 2f, deep), Depth = 0f, DepthB = -deep, Tint = p.WalkIn ? 0f : 0.6f });
+                float gr = SoftRim(g, p.G0 + up * back * 0.5f, p.G0, p.WalkIn ? R.GougeRimM : 2f, deep), full = p.WalkIn ? Mathf.Clamp(R.OwnGougeFullShare, 0f, 0.95f) : 0f; int chain = full > 0f ? 10 + Puts.IndexOf(p) : 0; var joint = p.G0 + up * (back * full);
+                Stamp(g, new LandStamp { Name = "gouge of " + p.Name, Mode = LandStampMode.Add, Chain = chain, A = p.G0 + up * back, B = joint, HalfWidth = Mathf.Max(0.5f, w), Rim = gr, Depth = 0f, DepthB = -deep, Tint = p.WalkIn ? 0f : 0.6f });
+                if (full > 0f) Stamp(g, new LandStamp { Name = "gouge of " + p.Name, Mode = LandStampMode.Add, Chain = chain, A = joint, B = p.G0, HalfWidth = Mathf.Max(0.5f, w), Rim = gr, Depth = -deep, DepthB = -deep });
             }
             // a bed under each hull: the cut land drawn to one plane along the hull's long side, leaning with the land inside Art's limit.
             // It is worked out here, before the banks, so its soft rim answers to the land and the gouge alone; it is stamped after the banks, so the ground under a hull is always its bed.

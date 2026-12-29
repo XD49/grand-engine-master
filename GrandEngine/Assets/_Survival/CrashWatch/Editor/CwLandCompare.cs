@@ -52,6 +52,35 @@ namespace GE.Survival.CrashWatch.EditorTools
             return $"{put.Count} of {S.sleeperN} placed; {all} candidates: too steep {steepN}, water {wetN}, hidden from the Watcher {hidN}, pass {good}";
         }
 
+        // 5b: does each hull's own cut show? On its gouge (as wide as it is cut) and on the 4 m round the hull: how much of it is torn earth, how much of that he sees (under 4 cm of snow), how far the land moved, the snow's lie there.
+        //   -executeMethod GE.Survival.CrashWatch.EditorTools.CwLandCompare.Cuts [-cw12k]
+        static string Look(TerrainGen g, IEnumerable<Vector2> pts)
+        {
+            int n = 0, torn = 0, seen = 0, buried = 0; float moved = 0f, lie = 0f;
+            foreach (var p in pts) { float h = g.Height(p.x, p.y), gx = (g.Height(p.x + 0.5f, p.y) - g.Height(p.x - 0.5f, p.y)), gz = (g.Height(p.x, p.y + 0.5f) - g.Height(p.x, p.y - 0.5f)), sl = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg, sh = 1f, l = g.Stamps.SnowShareAt(p.x, p.y); var k = g.KindAt(p.x, p.y, h, sl, ref sh); n++; moved += Mathf.Abs(h - g.BareHeight(p.x, p.y)); lie += l; if (l >= CrashLayout.R.TornBuryShare) buried++; if (k == GE.Survival.Core.GroundKind.TornEarth) { torn++; if (sh * (g.BornSnowM > 0f ? g.BornSnowM : 0.2f) < 0.04f) seen++; } }
+            if (n == 0) return "none of it lies clear of the hull"; return $"torn {100 * torn / n} %, seen {100 * seen / n} %, moved {100f * moved / n:0} cm, lie {lie / n:0.0}, under a drift {100 * buried / n} %";
+        }
+        public static void Cuts()
+        {
+            int code = 0; try
+            {
+                bool on = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw12k") >= 0; var t = CwLayerSheets.LandSet(on);
+                for (int id = 1; id <= 12; id++)
+                {
+                    var g = t.GameLand(id); if (t.bornSnowM > 0f) g.BornSnowM = t.bornSnowM; var site = CwLayerSheets.At(t, id); g.Stamps = new LandStamps(); var l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)); if (!l.Ok) { Debug.Log($"CWCUT seed {id:00} REFUSED"); continue; } CrashLayout.Dress(g, l);
+                    foreach (var p in l.Puts)
+                    {
+                        if (!p.WalkIn) continue; var line = new List<Vector2>(); var ring = new List<Vector2>(); var fw = p.Fwd; var rt = new Vector2(fw.y, -fw.x); float w = Mathf.Max(0.5f, p.F.GougeWidth * 0.5f);
+                        for (float s = 0.5f; s < p.GougeM; s += 0.5f) for (float a = -w; a <= w; a += 0.5f) { var q = p.G0 - fw * s + rt * a; if (!p.Inside(q, 0.3f)) line.Add(q); }
+                        for (float x = -p.Rad - 5f; x <= p.Rad + 5f; x += 0.5f) for (float z = -p.Rad - 5f; z <= p.Rad + 5f; z += 0.5f) { var q = p.Centre + new Vector2(x, z); if (!p.Inside(q, 0.3f) && p.Inside(q, 4f)) ring.Add(q); }
+                        Debug.Log($"CWCUT {(on ? "12K" : "TODAY")} seed {id:00} {p.Name.Replace("Hauler_", "")}{(p.Side != null ? " on its side" : "")}{(p.Wake ? " (wake)" : "")}: GOUGE {p.GougeM:0} m: {Look(g, line)} | ROUND IT: {Look(g, ring)}");
+                    }
+                }
+            }
+            catch (System.Exception e) { code = 1; Debug.LogException(e); }
+            EditorApplication.Exit(code);
+        }
+
         public static void RunAndQuit()
         {
             int code = 0; var S = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); string[] tn = { "slide", "broken", "tumbled" };

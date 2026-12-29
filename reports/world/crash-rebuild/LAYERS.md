@@ -321,6 +321,17 @@ Behind the same switch (crashRebuild). With the switch OFF no point in the world
 
 Stand-ins (CrashLayout.R): TornFromM 0.25, TornDeepM 0.6, TornBareDeg 16, TornDustShare 0.45, TornBuryShare 1.6.
 
+### The fallen hulls' own cuts (mended 29 Dec)
+
+- The fault: a fallen hull's own gouge was measured from the hull's middle. The hull hid the deepest half and the rest faded to about 15 cm, so little of it was torn earth (seed 9 Tail 15 %, seed 12 Mid 10 %).
+- The mend: the gouge keeps its full depth over 70 % of its length and runs out over the rest (OwnGougeFullShare 0.7, a stand-in; 0 = as before). Seed 9 Tail is now 71 % torn, seed 12 Mid 69 %.
+- No piece and no site moved on 12 seeds, on today's land or the 12 km land.
+- How much of the gouge lies clear of snow (under 4 cm at the game's 35 cm cover) is less: 6 to 63 % on today's land, 8 to 96 % on the 12 km land.
+- Least torn after the mend: seed 1 Mid (26 %; 32 % on the 12 km land). The Tails of seeds 1 and 6 have gouges wholly under the hull, so the mend gives them nothing.
+- The numbers come from `CwLandCompare.Cuts` (add `-cw12k` for the 12 km land), lines `CWCUT`.
+- The stills: torn earth is only drawn on the detailed ground, 128 m round him (dropped past 176 m). Farther off the ground is the far land's plain white. A hull more than 80 m from his wake place is therefore taken with him put 40 m from it; the log says so (FORCED).
+- Not judged: how the cut comes in when he walks up to a far hull on a clear day.
+
 ## Layer 6: the snow drifts (Lead 12-29)
 
 Behind the same switch. Built with 5b in one pass.
