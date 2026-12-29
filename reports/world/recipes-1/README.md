@@ -1,8 +1,21 @@
 # RECIPES-1: every recipe that exists today
 
 29 Dec 2026, Coder 5. Data only; no game code changed.
-The table is [recipes.csv](recipes.csv): one row per recipe and place, 39 rows for 29 things.
-It is plain csv: one header row, the first column a unique id, no commas or quotes inside a cell. Where a recipe exists in several places the id ends in `_a`, `_b`, `_c` or `_d` (the letters below), and `recipe` holds the shared name.
+The table is [recipes.csv](recipes.csv): 42 rows for 29 things.
+It follows the office's `HOW-TO-WRITE-A-TABLE.md` and the RECIPES columns of `data-model-v1.md`. Nothing in the game reads it yet.
+
+| Column | What it holds |
+|---|---|
+| id | unique. Where a recipe exists in several places it ends in `_a` to `_e` |
+| inputs, outputs | a list of `thing:pieces` |
+| inputs_kg, outputs_kg | a list of `thing:kg`. Added to the model: some needs are by weight |
+| made_where | hand, bench, bench_2, in_place, fire, sawing_place |
+| seconds, strikes | the time, or the axe strikes |
+| tool | needed and kept |
+| unlocked_by | the thing that must come home first; empty = always shown |
+| condition | what a list cannot say: a distance, a size, what he wears |
+| output_rule | when the output is not a plain count |
+| recipe, where_in_code, source, note | the shared name, the branch and switch, the file and line, remarks |
 
 **Weak points first**
 - Nothing here was checked in play. It was read from the code.
@@ -17,16 +30,19 @@ It is plain csv: one header row, the first column a unique id, no commas or quot
 | Thing | A | B | C | D |
 |---|---|---|---|---|
 | Bench | 12 sticks | 4 thin dead wood pieces | 6 scrap metal | 30 kg logs + 10 kg scrap metal |
-| Warm clothes | 3 cloth | 6 cloth, no coat worn | the coat worn + 3 cloth + 2 metal (6 cloth without a coat) | 1 coat + 4 cloth, comes out as an item |
+| Warm clothes | 3 cloth | 6 cloth, no coat worn | the coat worn + 3 cloth + 2 metal (row e: 6 cloth + 2 metal without a coat) | 1 coat + 4 cloth, comes out as an item |
 | Rifle ammo | 1 powder tin + 1 metal, gives magazines | 1 powder + 2 kg plate, gives an ammo box | | |
 | Sledge | 4 logs + 6 reeds, at the bench | 40 kg logs + 6 sticks, row only | | |
 
 A bench built by hand is A or B by a setting, C is the craft slice, D is the weight playground.
-One stone cost also serves two sizes: the 4 m slab and the 8 m slab both take 3 stones.
+One stone cost also serves two sizes: the slab of 4 m radius and the one of 8 m radius both take 3 stones.
 
 ## Ids that must be settled in the thing table first
+- 23 ids used here have no row in THINGS-1 (`a4f9bac6c`): bench_2, binoculars, cloth, glass, hot_food, lean_to, machine_part, metal_big, post, post_wall_panel, powder, powder_tin, rock_ring, sawing_place, shelter, stone_slab, stone_slab_big, tin_can, wood, wood_box, wood_floor, wood_stair, wood_wall.
+- `wood` means any piece of the right size. A table of things has no such row: it needs a group, such as a tag.
+- Hot food is a state of a tin, not a thing of its own.
 - Cloth is `scrap` in the trunk and `cloth` in craft-weight-1.
-- Powder is `powder tin` in the trunk and `powder` in craft-weight-1.
+- Powder is `powder tin` in the trunk (the space is not allowed in an id, so `powder_tin` here) and `powder` in craft-weight-1.
 - A hand rock is `cobble` in both, and "stone" or "hand rock" on screen.
 - `metal` is counted in pieces in the trunk and in kg in craft-weight-1.
 - The coat is not a thing in the pack in the trunk. It is a warmth number on his body.
