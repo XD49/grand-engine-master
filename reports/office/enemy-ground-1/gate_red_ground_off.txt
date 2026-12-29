@@ -12,7 +12,7 @@ deep / trail speed: measured 1.000; his rule at share 0.5: 0.877; his rule at sh
 FAILED the machine is slower in deep snow than on his packed trail
 FAILED slower by the share: the measured ratio is within 0.05 of the share's (0.123 off)
 bank 'COL_BERM_E_07' at (-23.7, -141.8), 8.5 x 15.2 m; sent from (-30.9, -141.8) to (-16.4, -141.8) (a straight line crosses it)
-after 6.1 s: it reached the far side; at most 0.0 m off the straight line; frames inside the bank's closed ground: 201 (e.g. at (-22.7, -141.8))
+after 6.1 s: it reached the far side; at most 0.0 m off the straight line; frames inside the bank's closed ground: 202 (e.g. at (-22.7, -141.8))
 FAILED the machine never stood inside the drift bank
 FAILED no SHEET REFUSED line in the run (1)
 RESULT ENEMY-GROUND-1 gate (RED RUN: groundRules OFF): 5 FAILED
