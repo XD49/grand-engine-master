@@ -63,7 +63,7 @@ namespace GE.Survival.Camp
             var box = GameObject.CreatePrimitive(PrimitiveType.Cube); box.name = "Buried box"; b.T = box.transform; b.T.SetParent(b.Root, false); b.T.localScale = s.boxSize; b.T.SetPositionAndRotation(at + Vector3.up * (s.boxSize.y * 0.5f - 0.05f), Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, s.boxTiltDeg));
             if (!mat) { var c = new Color(0.46f, 0.465f, 0.47f); mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "world box" }; mat.SetColor("_BaseColor", c); mat.SetFloat("_Smoothness", 0.3f); mat.SetFloat("_Metallic", 0.1f); mat.EnableKeyword("_EMISSION"); mat.SetColor("_EmissionColor", c * s.boulderLift); }
             box.GetComponent<MeshRenderer>().sharedMaterial = mat; var tip = b.T.TransformPoint(new Vector3(0.5f, 0.5f, 0f)); b.T.position += Vector3.up * (at.y + s.boxSize.y + s.buryM + s.boxOutM - tip.y); // its end out of the hump, dug or not
-            b.Steam = BoxParts.Steam(b.Root, b.T.TransformPoint(new Vector3(0.3f, 0.6f, 0f)), s, Mathf.Max(1f, TableReader.Get("box_kinds")[b.Site.Kind].Number("steam_m") / 50f), out b.Slit); // 50 m: the first box's wisp is seen from 30 to 60
+            b.Steam = BoxParts.Steam(b.Root, b.T.TransformPoint(new Vector3(0.3f, 0.6f, 0f)), s, Mathf.Max(1f, TableReader.Get("box_kinds")[b.Site.Kind].Number("steam_m") / 50f), out b.Slit, s.steamFoot); // 50 m: the first box's wisp is seen from 30 to 60
             boxes.Near(b.Box, true); if (b.Box.Open) Show(b.Site.Id, true);
         }
         void Tick(Body b)

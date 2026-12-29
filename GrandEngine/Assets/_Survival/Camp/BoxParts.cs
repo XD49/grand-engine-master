@@ -9,21 +9,22 @@ namespace GE.Survival.Camp
     static class BoxParts
     {
         /// <summary>The steam over the warm slit. big 1 = the first box's 2 to 3 m wisp, seen from 30 to 60 m; more = a wider and taller column, made to be seen from further</summary>
-        public static ParticleSystem Steam(Transform root, Vector3 at, CampSettings s, float big, out Light slitLight)
+        public static ParticleSystem Steam(Transform root, Vector3 at, CampSettings s, float big, out Light slitLight, float foot = 1f)
         {
+            foot = Mathf.Clamp(foot, 1f, 4f); // how much thicker the column is at its foot: more puffs, some that die low, wider at birth and seen at once (1 = the thin wisp)
             float wide = Mathf.Lerp(1f, big, 0.55f), life = Mathf.Sqrt(big); // the column's height goes with life x rise = big; it widens less than it grows, so a tall one stays thin
             var go = new GameObject("Box steam"); go.transform.SetParent(root, false); go.transform.position = at;
             var steam = go.AddComponent<ParticleSystem>(); steam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var m = steam.main; m.loop = true; m.playOnAwake = false; m.startLifetime = new ParticleSystem.MinMaxCurve(2.8f * life, 4.6f * life); m.startSpeed = 0f;
-            m.startSize = new ParticleSystem.MinMaxCurve(0.22f * wide, 0.42f * wide); m.startColor = s.steamColour; m.startRotation = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI); m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = Mathf.CeilToInt(200 * life);
-            var e = steam.emission; e.rateOverTime = s.steamRate; var sh = steam.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.06f;
+            var m = steam.main; m.loop = true; m.playOnAwake = false; m.startLifetime = new ParticleSystem.MinMaxCurve(2.8f * life / foot, 4.6f * life); m.startSpeed = 0f;
+            m.startSize = new ParticleSystem.MinMaxCurve(0.22f * wide, 0.42f * wide); m.startColor = s.steamColour; m.startRotation = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI); m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = Mathf.CeilToInt(200 * life * foot);
+            var e = steam.emission; e.rateOverTime = s.steamRate * foot; var sh = steam.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.06f;
             var steamVel = steam.velocityOverLifetime; steamVel.enabled = true; steamVel.space = ParticleSystemSimulationSpace.World;
             steamVel.x = new ParticleSystem.MinMaxCurve(0f, 0f); steamVel.y = new ParticleSystem.MinMaxCurve(0.6f * life, 0.85f * life); steamVel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
             var turn = steam.rotationOverLifetime; turn.enabled = true; turn.z = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
             var stir = steam.noise; stir.enabled = true; stir.strength = 0.35f * life; stir.frequency = 0.35f / life; stir.scrollSpeed = 0.3f; stir.damping = false; // the air stirs it: strands, not one lump
-            var sz = steam.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 4.5f));
+            var sz = steam.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, Mathf.Min(foot, 3f), 1f, 4.5f));
             var col = steam.colorOverLifetime; col.enabled = true; var gr = new Gradient();
-            gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.45f, 0.55f), new GradientAlphaKey(0f, 1f) });
+            gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f / (foot * foot)), new GradientAlphaKey(0.45f, 0.55f), new GradientAlphaKey(0f, 1f) });
             col.color = gr;
             var r = go.GetComponent<ParticleSystemRenderer>(); var mat = SteamMat(); if (mat) r.sharedMaterial = mat; r.receiveShadows = false;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
