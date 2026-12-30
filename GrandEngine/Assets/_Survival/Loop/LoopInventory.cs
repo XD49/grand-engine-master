@@ -132,12 +132,13 @@ namespace GE.Survival.Loop
             if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld && !(haul && haul.PutKey()) && !PutStone()) rig.QTap(); qDownAt = -1f; }
             if (kb.gKey.wasPressedThisFrame) { int h0 = rig.Hands.Count; rig.ThrowTop(); if (rig.Hands.Count < h0) { LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.Throw, one.Valley.Player.transform.position + Vector3.up); } }
             if (kb.cKey.wasPressedThisFrame && Inv.CountOf(Match) > 0) StrikeMatch();
-            if (GE.Survival.Core.OldHud.Tests && kb.iKey.wasPressedThisFrame) rig.DebugShown = !rig.DebugShown;
+            if (GE.Survival.Core.OldHud.Tests && LoopModes.PackKey != Key.I && kb.iKey.wasPressedThisFrame) rig.DebugShown = !rig.DebugShown;
             if (GE.Survival.Core.OldHud.Tests && kb.f3Key.wasPressedThisFrame) one.Snow.InfoRowsShown = !one.Snow.InfoRowsShown;
             if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { rig.FullHelp = !rig.FullHelp; if (one.Dig) one.Dig.HideHud = !rig.FullHelp; }
             // TIER-0 point 5: Tab opens and closes the pack (B no longer does; Tab no longer swaps the hold mode: the mover is picked by
             // the weight, and the hold bench keeps its own debug override, F3 then Tab, there only)
-            if (kb.tabKey.wasPressedThisFrame) { PackShown = !PackShown; pickA = -1; Cursor.lockState = PackShown ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = PackShown; }
+            // MODES-1: with play.two_modes on Tab is the mode and the pack is on I; LoopModes has the keys
+            if (kb[LoopModes.PackKey].wasPressedThisFrame) { PackShown = !PackShown; pickA = -1; Cursor.lockState = PackShown ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = PackShown; }
             if (!DigitsTaken) for (int i = 0; i < Mathf.Min(10, Inv.BarSlots); i++) if (kb[DigitKey(i)].wasPressedThisFrame) Select(i); // GUN-PLAY-2: the weapon frames own 1-3 in GunPlay
         }
         static Key DigitKey(int i) => i == 9 ? Key.Digit0 : Key.Digit1 + i;
@@ -458,6 +459,8 @@ namespace GE.Survival.Loop
         // ---------------- LOOP-E: the bundle a death leaves (the axe, flakes, cobbles, reeds...) ----------------
         public sealed class Bundle { public Transform Go; public List<object> Things; }
         public readonly List<Bundle> Bundles = new List<Bundle>();
+        /// <summary>PACK-WINDOW-1 (play.one_window only): a make's give-back that found no room, laid before him as a bundle</summary>
+        public void DropThings(List<object> things) { var pl = one.Valley.Player.transform; var at = pl.position + pl.forward; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z); MakeBundle(at, things); }
         void MakeBundle(Vector3 at, List<object> things)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "Dropped bundle (LOOP-E)"; Destroy(g.GetComponent<Collider>());
@@ -569,7 +572,7 @@ namespace GE.Survival.Loop
             barRoot = Box(hud.transform, "bar", new Vector2(0.5f, 0f), new Vector2(0f, BarY), new Vector2(Inv.BarSlots * (U + G) - G, U), new Color(0, 0, 0, 0f));
             int cols = 5, rows = Mathf.CeilToInt(Inv.PackSlots / (float)cols);
             packRoot = Box(hud.transform, "pack", new Vector2(0.5f, 0f), new Vector2(0f, BarY + U + 30f), new Vector2(cols * (U + G) - G + 16f, rows * (U + G) - G + 40f), new Color(0.12f, 0.12f, 0.12f, 0.85f));
-            packTitle = Label(packRoot, font, 13, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(300f, 20f)); packTitle.text = "pack   (Tab closes; click two places to swap)";
+            packTitle = Label(packRoot, font, 13, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(300f, 20f));
             for (int i = 0; i < Inv.Size; i++)
             {
                 bool bar = i < Inv.BarSlots; int k = bar ? i : i - Inv.BarSlots;
@@ -656,6 +659,7 @@ namespace GE.Survival.Loop
             var mode = StillMode ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay; if (hud.renderMode != mode) hud.renderMode = mode;
             if (drawBy) hud.planeDistance = drawBy.nearClipPlane * 1.05f;
             bool off = loop && loop.RunOver; hud.enabled = !off;
+            packTitle.text = LoopModes.Active ? "pack   (I closes; click two places to swap)" : "pack   (Tab closes; click two places to swap)";
             packRoot.gameObject.SetActive(PackShown); CraftView();
             if (PackShown && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             {

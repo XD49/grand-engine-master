@@ -3,6 +3,7 @@
     "rootNamespace": "GE.Survival.Hud",
     "references": [
         "GE.Survival.Hud",
+        "GE.Survival.Rig",
         "GE.Survival.Core",
         "GE.Survival.Move",
         "GE.Survival.Fire",
@@ -17,6 +18,8 @@
         "GE.Survival.WatchGaze",
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.View",
+        "GE.Survival.Inventory.Make",
+        "GE.Survival.Camp",
         "Unity.InputSystem",
         "UnityEngine.UI"
     ],

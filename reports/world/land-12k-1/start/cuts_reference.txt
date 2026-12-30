@@ -1,0 +1,208 @@
+today seed 1 | start place 8,-130
+today seed 1 | net 2531789266050396126
+today seed 1 | window 1024x1024 at -256,-384
+today seed 1 | ground 15109603417663128994
+today seed 1 | snow 3567080997064889028
+today seed 1 | crust 12537369060893670264
+today seed 1 | ice 12523898646083846446
+today seed 1 | water 7042329684409363199
+today seed 1 | kind 7180513438473192323
+today seed 1 | far heights 331200478665196841
+today seed 1 | far water 16469770440371395145
+today seed 1 | water sheets 3 10322805993413830475
+today seed 1 | sheets with normals and triangles 3 15738905349150181348
+today seed 2 | start place 8,-130
+today seed 2 | net 14283164111262394901
+today seed 2 | window 1024x1024 at -256,-384
+today seed 2 | ground 821474590527352070
+today seed 2 | snow 13038851521048538848
+today seed 2 | crust 9628343300558110475
+today seed 2 | ice 8218689262457723028
+today seed 2 | water 766895005161289552
+today seed 2 | kind 8909524316867855235
+today seed 2 | far heights 8659350101923459143
+today seed 2 | far water 15404690287091304222
+today seed 2 | water sheets 6 14201021895528470452
+today seed 2 | sheets with normals and triangles 6 17426723447552167216
+today seed 3 | start place 8,-130
+today seed 3 | net 4776399931116305014
+today seed 3 | window 1024x1024 at -256,-384
+today seed 3 | ground 11228800397881094938
+today seed 3 | snow 2857347115268113482
+today seed 3 | crust 4413916056092969831
+today seed 3 | ice 11329604885463004627
+today seed 3 | water 7278629257844214235
+today seed 3 | kind 6832597406133846915
+today seed 3 | far heights 5974537927124137927
+today seed 3 | far water 11025017008310445221
+today seed 3 | water sheets 4 12137870525526179208
+today seed 3 | sheets with normals and triangles 4 5630680725371605454
+today seed 4 | start place 8,-130
+today seed 4 | net 1969594045090129286
+today seed 4 | window 1024x1024 at -256,-384
+today seed 4 | ground 14329169821467659139
+today seed 4 | snow 9224824022601087970
+today seed 4 | crust 232501439573903611
+today seed 4 | ice 1648175358217880415
+today seed 4 | water 13146974637598839122
+today seed 4 | kind 14015383533650772867
+today seed 4 | far heights 16064442856953482326
+today seed 4 | far water 11872245375203152052
+today seed 4 | water sheets 4 2643712733381395126
+today seed 4 | sheets with normals and triangles 4 3280585915551864176
+today seed 5 | start place 8,-130
+today seed 5 | net 7343021563485011527
+today seed 5 | window 1024x1024 at -256,-384
+today seed 5 | ground 9415209379840556604
+today seed 5 | snow 6919209718974787952
+today seed 5 | crust 16431022074633292297
+today seed 5 | ice 4908182348480164793
+today seed 5 | water 7487022336541673267
+today seed 5 | kind 11328258869892547459
+today seed 5 | far heights 12471967841380173597
+today seed 5 | far water 9439738564717190553
+today seed 5 | water sheets 3 7616202518179061103
+today seed 5 | sheets with normals and triangles 3 15703062499017444373
+today seed 6 | start place 8,-130
+today seed 6 | net 13371034308646787740
+today seed 6 | window 1024x1024 at -256,-384
+today seed 6 | ground 15676138293675108241
+today seed 6 | snow 10441161436643869955
+today seed 6 | crust 15082338170997016265
+today seed 6 | ice 3439836286660893079
+today seed 6 | water 12921782310087416979
+today seed 6 | kind 1219109810454987651
+today seed 6 | far heights 10038024349071198226
+today seed 6 | far water 7102479740801493570
+today seed 6 | water sheets 4 17035813146926292335
+today seed 6 | sheets with normals and triangles 4 898349655145806129
+today seed 7 | start place 8,-130
+today seed 7 | net 602973555668180057
+today seed 7 | window 1024x1024 at -256,-384
+today seed 7 | ground 15871364125157148204
+today seed 7 | snow 8425363228769283808
+today seed 7 | crust 13107929771466145129
+today seed 7 | ice 11979877138302748883
+today seed 7 | water 9937441133523180074
+today seed 7 | kind 11020099414300361603
+today seed 7 | far heights 7384466750538999371
+today seed 7 | far water 5682777791116734588
+today seed 7 | water sheets 5 2575379574405886081
+today seed 7 | sheets with normals and triangles 5 824543302199111747
+today seed 8 | start place 8,-130
+today seed 8 | net 11667590516893170790
+today seed 8 | window 1024x1024 at -256,-384
+today seed 8 | ground 7976194111146982721
+today seed 8 | snow 10471976853241762090
+today seed 8 | crust 10058004593466601055
+today seed 8 | ice 3898209945358889589
+today seed 8 | water 6600201076008416442
+today seed 8 | kind 14972378709772534659
+today seed 8 | far heights 7136764061957975439
+today seed 8 | far water 9632897056990269384
+today seed 8 | water sheets 2 992107982881065311
+today seed 8 | sheets with normals and triangles 2 8521133335677617450
+12km seed 1 | start place 0,0
+12km seed 1 | net 3370066151324332483
+12km seed 1 | window 1024x1024 at -256,-256
+12km seed 1 | ground 16155053439935981332
+12km seed 1 | snow 2580450233936869691
+12km seed 1 | crust 7884474104838158102
+12km seed 1 | ice 9062136059902257242
+12km seed 1 | water 7912219119598185855
+12km seed 1 | kind 6946325333630845827
+12km seed 1 | far heights 18064552760646005799
+12km seed 1 | far water 14411013806753569167
+12km seed 1 | water sheets 9 15436433705890819047
+12km seed 1 | sheets with normals and triangles 9 1563571925026054228
+12km seed 2 | start place 0,0
+12km seed 2 | net 10556152767257776837
+12km seed 2 | window 1024x1024 at -256,-256
+12km seed 2 | ground 1034656319948533346
+12km seed 2 | snow 12460645191947358455
+12km seed 2 | crust 7568204549305227869
+12km seed 2 | ice 13078765070479437239
+12km seed 2 | water 9678620899236944722
+12km seed 2 | kind 10388782535807927171
+12km seed 2 | far heights 2875023898211426200
+12km seed 2 | far water 15219345944122437387
+12km seed 2 | water sheets 10 1574850815308444953
+12km seed 2 | sheets with normals and triangles 10 14045316799517542639
+12km seed 3 | start place 0,0
+12km seed 3 | net 542249358247552759
+12km seed 3 | window 1024x1024 at -256,-256
+12km seed 3 | ground 9246133342850462052
+12km seed 3 | snow 6694685436295451951
+12km seed 3 | crust 184717303724649085
+12km seed 3 | ice 4135922365737272195
+12km seed 3 | water 363536412372173699
+12km seed 3 | kind 6311939018856399747
+12km seed 3 | far heights 1027237235157697410
+12km seed 3 | far water 8053251388799576102
+12km seed 3 | water sheets 13 3509217594498046848
+12km seed 3 | sheets with normals and triangles 13 2276552567265019542
+12km seed 4 | start place 0,0
+12km seed 4 | net 5617755815312600718
+12km seed 4 | window 1024x1024 at -256,-256
+12km seed 4 | ground 4941848188251972915
+12km seed 4 | snow 17796846438345937640
+12km seed 4 | crust 17840677809780266367
+12km seed 4 | ice 9645284259140165938
+12km seed 4 | water 7684345121221468382
+12km seed 4 | kind 14170417266845090691
+12km seed 4 | far heights 6866275116292562229
+12km seed 4 | far water 10222854801111693765
+12km seed 4 | water sheets 8 3086115129326735594
+12km seed 4 | sheets with normals and triangles 8 517965940568275912
+12km seed 5 | start place 0,0
+12km seed 5 | net 9966313081531784797
+12km seed 5 | window 1024x1024 at -256,-256
+12km seed 5 | ground 7544980419793457302
+12km seed 5 | snow 7194468699850789165
+12km seed 5 | crust 6271216273282434524
+12km seed 5 | ice 12900314548824029542
+12km seed 5 | water 12125018206783073324
+12km seed 5 | kind 11615072470370681731
+12km seed 5 | far heights 10170048050006993446
+12km seed 5 | far water 6730924978973422351
+12km seed 5 | water sheets 9 9891921010359311497
+12km seed 5 | sheets with normals and triangles 9 3174711069215251203
+12km seed 6 | start place 0,0
+12km seed 6 | net 12221516716347577440
+12km seed 6 | window 1024x1024 at -256,-256
+12km seed 6 | ground 15651447861139602568
+12km seed 6 | snow 14059508112662067415
+12km seed 6 | crust 18440035766144483702
+12km seed 6 | ice 10133288319968466499
+12km seed 6 | water 14628953362316286004
+12km seed 6 | kind 2338425604197385091
+12km seed 6 | far heights 4433822476683535864
+12km seed 6 | far water 15902295671376005412
+12km seed 6 | water sheets 4 5511618647327274633
+12km seed 6 | sheets with normals and triangles 4 7796018961318055251
+12km seed 7 | start place 0,0
+12km seed 7 | net 8786600785512852048
+12km seed 7 | window 1024x1024 at -256,-256
+12km seed 7 | ground 716411117821354477
+12km seed 7 | snow 1953843900917781270
+12km seed 7 | crust 5692996127467210367
+12km seed 7 | ice 12345996939851735487
+12km seed 7 | water 12028576343247913208
+12km seed 7 | kind 7173266037131772803
+12km seed 7 | far heights 15463701163884481301
+12km seed 7 | far water 3006164806235440976
+12km seed 7 | water sheets 8 15927517470887362074
+12km seed 7 | sheets with normals and triangles 8 5424303981201725042
+12km seed 8 | start place 0,0
+12km seed 8 | net 9365789196742459191
+12km seed 8 | window 1024x1024 at -256,-256
+12km seed 8 | ground 15828310593386437118
+12km seed 8 | snow 8652073006988152952
+12km seed 8 | crust 18108521271694624796
+12km seed 8 | ice 4135922365737272195
+12km seed 8 | water 363536412372173699
+12km seed 8 | kind 5350767567505785731
+12km seed 8 | far heights 9103858142746397844
+12km seed 8 | far water 15774756221316537957
+12km seed 8 | water sheets 9 182069710918072998
+12km seed 8 | sheets with normals and triangles 9 6384135941564644928

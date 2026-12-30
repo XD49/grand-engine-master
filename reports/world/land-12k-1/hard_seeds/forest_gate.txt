@@ -1,0 +1,99 @@
+PASS the asset's own switch is off
+PASS 12 km seed 19: no forest with the switch off
+PASS 12 km seed 19: a forest with it on
+  dead forest seed 19: middle 95,-95, 600 m across, 135 m from the start; 92 % of it can carry trees
+PASS 12 km seed 19: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 19: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 19: the forest moves no ground and no water
+PASS 12 km seed 19: it does change the wind
+PASS 12 km seed 19: the start stands inside it (share 1.00)
+PASS 12 km seed 19: about 600 m across: 568 m
+PASS 12 km seed 19: 92 % of its ground can carry trees
+PASS 12 km seed 19: 0 trees in water
+PASS 12 km seed 19: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 19: the start itself is bare
+PASS 12 km seed 19: 12160 live trees, 991 burnt, 5595 measured
+PASS 12 km seed 19: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 3.9 m for 95 in 100
+PASS 12 km seed 19: 76 % poles
+PASS 12 km seed 19: asked for in parts: the same trees
+PASS 12 km seed 19: a land made anew: the same trees
+PASS 12 km seed 19: the crash's shape: 39 trees within 14 m of the start with nothing burnt (145 of 145 points there are full forest), 1693 standing whole within 95 m, 0 where it keeps free, and the same trees again without it
+PASS 12 km seed 19: the burnt edge: the forest's share jumps 1.00 in half a metre with no distance given, 0.030 with it; none on burnt ground, all of it 30 m out
+PASS 12 km seed 19: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 19: big rocks: allowed at all 691 of 691 points outside the forest; inside it 814 in the river, 151 on its bank, 232 away from it, 0 answered wrong (15 too near the 6 m line to judge)
+PASS 12 km seed 19: none of the land's scattered trees stands in it (128 within 500 m before, 72 now)
+HARD LAND 12 km seed 19: all its checks pass
+PASS 12 km seed 24: no forest with the switch off
+PASS 12 km seed 24: a forest with it on
+  dead forest seed 24: middle -95,95, 600 m across, 135 m from the start; 85 % of it can carry trees
+PASS 12 km seed 24: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 24: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 24: the forest moves no ground and no water
+PASS 12 km seed 24: it does change the wind
+PASS 12 km seed 24: the start stands inside it (share 1.00)
+PASS 12 km seed 24: about 600 m across: 563 m
+PASS 12 km seed 24: 85 % of its ground can carry trees
+PASS 12 km seed 24: 0 trees in water
+PASS 12 km seed 24: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 24: the start itself is bare
+PASS 12 km seed 24: 10719 live trees, 970 burnt, 4990 measured
+PASS 12 km seed 24: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS 12 km seed 24: 77 % poles
+PASS 12 km seed 24: asked for in parts: the same trees
+PASS 12 km seed 24: a land made anew: the same trees
+PASS 12 km seed 24: the crash's shape: 34 trees within 14 m of the start with nothing burnt (145 of 145 points there are full forest), 1649 standing whole within 95 m, 0 where it keeps free, and the same trees again without it
+PASS 12 km seed 24: the burnt edge: the forest's share jumps 1.00 in half a metre with no distance given, 0.030 with it; none on burnt ground, all of it 30 m out
+PASS 12 km seed 24: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 24: big rocks: allowed at all 658 of 658 points outside the forest; inside it 0 in the river, 0 on its bank, 183 away from it, 0 answered wrong (0 too near the 6 m line to judge)
+PASS 12 km seed 24: none of the land's scattered trees stands in it (142 within 500 m before, 82 now)
+HARD LAND 12 km seed 24: all its checks pass
+PASS 12 km seed 31: no forest with the switch off
+PASS 12 km seed 31: a forest with it on
+  dead forest seed 31: middle -95,95, 600 m across, 135 m from the start; 85 % of it can carry trees
+PASS 12 km seed 31: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 31: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 31: the forest moves no ground and no water
+PASS 12 km seed 31: it does change the wind
+PASS 12 km seed 31: the start stands inside it (share 1.00)
+PASS 12 km seed 31: about 600 m across: 570 m
+PASS 12 km seed 31: 85 % of its ground can carry trees
+PASS 12 km seed 31: 0 trees in water
+PASS 12 km seed 31: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 31: the start itself is bare
+PASS 12 km seed 31: 11074 live trees, 910 burnt, 4620 measured
+PASS 12 km seed 31: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS 12 km seed 31: 75 % poles
+PASS 12 km seed 31: asked for in parts: the same trees
+PASS 12 km seed 31: a land made anew: the same trees
+PASS 12 km seed 31: the crash's shape: 37 trees within 14 m of the start with nothing burnt (145 of 145 points there are full forest), 1582 standing whole within 95 m, 0 where it keeps free, and the same trees again without it
+PASS 12 km seed 31: the burnt edge: the forest's share jumps 1.00 in half a metre with no distance given, 0.030 with it; none on burnt ground, all of it 30 m out
+PASS 12 km seed 31: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 31: big rocks: allowed at all 668 of 668 points outside the forest; inside it 535 in the river, 104 on its bank, 172 away from it, 0 answered wrong (1 too near the 6 m line to judge)
+PASS 12 km seed 31: none of the land's scattered trees stands in it (125 within 500 m before, 71 now)
+HARD LAND 12 km seed 31: all its checks pass
+PASS 12 km seed 40: no forest with the switch off
+PASS 12 km seed 40: a forest with it on
+  dead forest seed 40: middle 135,0, 600 m across, 135 m from the start; 76 % of it can carry trees
+PASS 12 km seed 40: the snow is x1.4 at 500 of 500 live trees; at the start as before (1.00, 1.00)
+PASS 12 km seed 40: no shelter and no deeper snow within 90 m of the start: the first night's ground is as it was
+PASS 12 km seed 40: the forest moves no ground and no water
+PASS 12 km seed 40: it does change the wind
+PASS 12 km seed 40: the start stands inside it (share 1.00)
+PASS 12 km seed 40: about 600 m across: 555 m
+PASS 12 km seed 40: 76 % of its ground can carry trees
+PASS 12 km seed 40: 0 trees in water
+PASS 12 km seed 40: no tree he can fell within 95 m of the start: nearest 95 m
+PASS 12 km seed 40: the start itself is bare
+PASS 12 km seed 40: 8939 live trees, 939 burnt, 4105 measured
+PASS 12 km seed 40: the nearest tree is 1.8 m away at the least, 2.8 m in the middle, 4.0 m for 95 in 100
+PASS 12 km seed 40: 77 % poles
+PASS 12 km seed 40: asked for in parts: the same trees
+PASS 12 km seed 40: a land made anew: the same trees
+PASS 12 km seed 40: the crash's shape: 42 trees within 14 m of the start with nothing burnt (145 of 145 points there are full forest), 1555 standing whole within 95 m, 0 where it keeps free, and the same trees again without it
+PASS 12 km seed 40: the burnt edge: the forest's share jumps 1.00 in half a metre with no distance given, 0.030 with it; none on burnt ground, all of it 30 m out
+PASS 12 km seed 40: the wind inside is steady: 0.15 to 0.15 of the weather's
+PASS 12 km seed 40: big rocks: allowed at all 673 of 673 points outside the forest; inside it 493 in the river, 18 on its bank, 223 away from it, 0 answered wrong (10 too near the 6 m line to judge)
+PASS 12 km seed 40: none of the land's scattered trees stands in it (108 within 500 m before, 64 now)
+HARD LAND 12 km seed 40: all its checks pass
+PASS the river rule was tried in the water (1842 points) and on the bank (273) over all lands
+GATE PASS

@@ -63,6 +63,7 @@ namespace GE.Survival.Hud
             s.Warmth = warmth;
             s.Healing = healing;
             s.Warming = warming;
+            s.Rising = warming;
             s.Climb = climb;
             if (tired) s.Tired = true;
             if (tired) s.TiredBack = 0.3f;

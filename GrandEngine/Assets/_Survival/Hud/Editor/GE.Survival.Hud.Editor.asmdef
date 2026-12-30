@@ -4,6 +4,7 @@
     "references": [
         "GE.Survival.Items",
         "GE.Survival.Hud",
+        "GE.Survival.Hud.World",
         "GE.Survival.Core",
         "GE.Survival.Move",
         "GE.Survival.Anim",
@@ -22,6 +23,8 @@
         "GE.Survival.WatchGaze",
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.View",
+        "GE.Survival.Inventory.Make",
+        "GE.Survival.Camp",
         "UnityEngine.UI",
         "Unity.InputSystem"
     ],

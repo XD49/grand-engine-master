@@ -123,9 +123,23 @@ namespace GE.Survival.Hud
         }
         Camera Eye => one != null && one.Valley != null && one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main;
 
+        bool barHidden;
+
         void Pack()
         {
-            if (view.Open != bag.PackShown) view.Show(bag.PackShown);
+            bool oneWin = GE.Survival.Inventory.OneWindow.On; // PACK-WINDOW-1 step 4: with the switch on the one window opens instead of the old pack; off: as before
+            if (view.Open != (bag.PackShown && !oneWin)) view.Show(bag.PackShown && !oneWin);
+            if (oneWin) Window(); else if (win) { if (win.Open) win.Show(false); if (win.Queue.Jobs.Count > 0) win.Queue.CancelAll(bag.Inv, make); } // switch off: what was queued goes back
+            // MODES-1: no bar in weapon mode. The pack and a list are in the same view: while one is open all of it shows
+            LoopModes.HasWeapon = patrol && patrol.HasRifle;
+            bool barShown = !LoopModes.WeaponOut || bag.PackShown || bag.ListText != "";
+            if (GE.Survival.Inventory.OneWindow.On && LoopModes.Active) hud.State.Mode = LoopModes.WeaponOut ? "FIGHT" : "WORK"; // PACK-WINDOW-1: the mode sign, the window's switch only
+            // only what this hid comes back: with the switch off nothing here touches the view
+            if (barShown == barHidden)
+            {
+                barHidden = !barShown;
+                view.Visible(barShown);
+            }
             for (int i = 0; i < view.Hands.Count; i++)
             {
                 view.Hands[i].Can = bag.HandCan(i);
@@ -143,10 +157,47 @@ namespace GE.Survival.Hud
                 view.AsideLoud = kg > carry.limitKg + 0.001f;
             }
             var m = Mouse.current;
+            if (oneWin && win && win.Open) return; // the window reads its own clicks (Window)
             if (m == null || !bag.PackShown && view.List == "") return;
+            if (HudBatteries.Over(m.position.ReadValue())) return;
             if (m.leftButton.wasPressedThisFrame) view.Press(m.position.ReadValue(), false);
             else if (m.rightButton.wasPressedThisFrame) view.Press(m.position.ReadValue(), true);
         }
+
+        // PACK-WINDOW-1 step 4: the one window, play.one_window only. I opens it (LoopModes.PackKey), Esc closes it; the bar stays below
+        OneWindowView win; WindowMake make; float feltC = float.NaN;
+        void Window()
+        {
+            if (!win)
+            {
+                win = hud.ShowWindow(bag.Inv);
+                win.NameOf = bag.ShownName; win.Moving = bag.HandBack; win.DropOut = bag.DropOut;
+                win.AboutOf = id => carry ? $"{carry.KgOf(id):0.##} kg each; {bag.Inv.StackOf(id)} to a place" : "";
+                win.WornByFlag = g => { var h = win.HoldsToday(g); return h == "clothes" && GE.Survival.Camp.FrozenDead.ClothesOn ? "clothes" : h == "head_lamp" && GE.Survival.Rig.HeadLamp.I && GE.Survival.Rig.HeadLamp.I.Worn ? "head_lamp" : h == "rifle" && patrol && patrol.HasRifle ? "rifle" : null; };
+                win.ChargeOf = g => win.Charged(g) && win.WornByFlag(g) == "head_lamp" ? GE.Survival.Rig.HeadLamp.I.Share : -1f; // the worn lamp's own cell (ShareOf is a pack thing's: 0 for any device)
+                win.Refused += why => Debug.Log("PACK-WINDOW-1: " + why);
+                make = new WindowMake(bag, () => Him ? Him.transform : null); win.World = make; win.HeldBack = make.HeldBack; win.ReachNow = () => make.Ask(win.Book);
+                win.Queue.Done = j => make.Give(j);
+            }
+            win.Queue.Tick(make.Ask(win.Book), Time.deltaTime); // the queue runs with the window shut too, and waits out of the station's reach
+            var kb = Keyboard.current;
+            if (bag.PackShown && kb != null && kb.escapeKey.wasPressedThisFrame) { bag.PackShown = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+            if (win.Open != bag.PackShown) win.Show(bag.PackShown);
+            if (!win.Open) return;
+            win.Weight = carry ? $"weight {kg:0.0} / {carry.limitKg:0} kg" : ""; // pack and bar; worn gear has no weight today (a note for us, not for him)
+            win.WeightLoud = carry && kg > carry.limitKg + 0.001f;
+            var snow = one != null ? one.Snow : null; if (snow && !float.IsNaN(snow.ShownFeltC)) feltC = snow.ShownFeltC;
+            win.FeelsLike = float.IsNaN(feltC) ? "" : $"feels like {feltC:0} \u00b0C";
+            int cells = bag.Inv.CountOf("power_cell");
+            win.GearLine = $"warmth from gear: {(GE.Survival.Camp.FrozenDead.ClothesOn ? "warm clothes on" : "none")}    spare cells: {cells}";
+            var m = Mouse.current; if (m == null) return;
+            win.Tick(new OneWindowView.Pointer { At = m.position.ReadValue(), LeftDown = m.leftButton.wasPressedThisFrame, LeftUp = m.leftButton.wasReleasedThisFrame, RightDown = m.rightButton.wasPressedThisFrame,
+                Shift = kb != null && kb.shiftKey.isPressed, Ctrl = kb != null && kb.ctrlKey.isPressed });
+        }
+
+        /// <summary>The small flame by the warmth bar is lit</summary>
+        public bool WarmthRises => rising;
+        bool rising;
 
         void Life()
         {
@@ -156,6 +207,9 @@ namespace GE.Survival.Hud
                 s.Life = cold.Health / 100f;
                 s.Warmth = cold.Warmth / 100f;
                 s.Warming = cold.HeatNow > 0.5f;
+                // the small flame: a fire warms him and his warmth goes up by it. On and off a little apart, so it does not flicker near 0
+                rising = s.Warming && cold.Warmth < 100f && cold.RateNow > (rising ? 0f : 0.05f);
+                s.Rising = rising;
             }
             // the guns' own damage has its own count: the bar shows whichever is nearer to the end
             if (gun && gun.Ready)
@@ -219,7 +273,8 @@ namespace GE.Survival.Hud
             s.Magazine = gun.Cur.MagSize;
             if (gun.AmmoOn) s.Spare = gun.FrameNow == GunFrame.Pistol ? gun.Mags : gun.FrameNow == GunFrame.Launcher ? gun.Shells : gun.RifleMags;
             s.Reload = gun.ReloadShare;
-            s.Aim = !gun.PanelOpen;
+            s.Aim = !gun.PanelOpen && !LoopModes.Changing;
+            if (LoopModes.WeaponOut) s.Injectors = bag.Inv.CountOf("injector");
         }
 
         void Watcher()
@@ -392,7 +447,7 @@ namespace GE.Survival.Hud
             // the building keys come with the help (H): only the cost stands here
             if (m == "" && grid) m = OldHud.Help ? grid.BuildLine : Cost(grid.BuildLine);
             if (m == "" && craft) m = craft.Hint;
-            if (m == "" && OldHud.Help && patrol && patrol.Armed && patrol.Gun && !patrol.Gun.enabled) m = "the same number key again: hands empty, the rifle out";
+            if (m == "" && OldHud.Help && !LoopModes.Active && patrol && patrol.Armed && patrol.Gun && !patrol.Gun.enabled) m = "the same number key again: hands empty, the rifle out";
             if (m == "" && OldHud.Help && fire && fire.Hands.Count > 0) m = "in the arms: " + fire.ArmWords() + (fire.Hands.Count > 1 ? "     Q down, hold Q all" : "     Q down");
             s.Message = m;
         }

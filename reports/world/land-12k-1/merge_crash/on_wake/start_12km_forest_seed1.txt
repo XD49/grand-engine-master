@@ -1,0 +1,63 @@
+=== 12km_forest_seed1 ===
+  [18.8 s] CW lane: the lane through the forest: 10 legs, 124 m long, 18 m wide; burnt within 91 m of his wake place and 9 fires; 123 trees stood along it, 22 lie felled, 22 broken stumps; 449 ms
+  [19.5 s] CW layout: the snow's lie: a patch 186 by 151 m, the wind toward 340 at 12 m/s for 3 h; the even cover 35 cm; deepest drift 105 cm; scoured bare 0.0% of the open patch, over twice the cover 6.4%; 678 ms
+  [23.6 s] BIOME valley seed 1: axis -135 deg, no pond, 2 oxbows, beaver yes, wind 258 deg; map 1024x1024 at 4 m in 15886 ms; Burned 11%, Side 80%, Spruce 4%, Open 0%, Wet 0%, River 0%, Ravine 0%, Water 4%
+  [23.6 s] TERRAIN seed 1: 1024x1024 points (1024 m at 0.5 m) generated in 22064 ms; ring 64 of 256 chunks drawn in 425 ms; far land 76 tiles in 1021 ms; the land is made, not kept; its river net made: not on the disk yet
+  [24.8 s] CW felt log (clock 1250): he at (109.0, 48.4) feels -27.0 C = air -27.0 - wind chill 0.0 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 5.0 m/s (its own added part -7.6), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.7 m/s, his shelter 1.00; the fire heat's share kept in the wind 1.00 (before the wind 0.0 C); wet 0.00; phase day; frames since the last row: mean 24808.6 ms, worst 24809 ms, 1 frames; seen: lights lit 2 (0 in reach of him), fire lamps 0, casting shadows 0; flakes alive 0; robots alive -1, dead or gone -1; nearest fire F7 10.3 m, 0.0 kW; free memory 6.69 GB of 31.1 GB (78 % in use), Unity holds 1.57 GB, graphics 0.34 GB
+  [54.1 s] CW solid floor: the wood's floor now knows the top of the wreck's low solids everywhere, on a 10 cm grid: 92852 spots of hull plate, 0 of drift bank, 3825 of low debris, 0 of soot sheet (77 blocks of 3.2 m); 0 soot sheets are solid 1 cm over their drawn face; read in 18 ms
+  [55.6 s] CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (177 ms); counts: thin free 20055, wide free 19746, thin reach 20005, wide reach 19721, gap cells 0; pile cell thin 8156, wide 8156; grid from (91.05, 30.42)
+  [55.9 s] CW timing (as the black lifts): the crash rig's start steps, real ms on the main thread (LayStart holds LayCrash and SolidFloors if they ran inside it; steps spread over frames are not in here): LayCrash 101 ms in 1 call(s); LayStart 111 ms in 1 call(s); PlugMesh 37 ms in 3 call(s); LayPlugs 3942 ms in 3 call(s); SootPress 2 ms in 1 call(s); FloorFill 1 ms in 1 call(s); SolidFloors 27 ms in 1 call(s); PlateFloors 63 ms in 1 call(s); WoodOntoSeen 3 ms in 1 call(s); FillPockets 180 ms in 1 call(s); NoseGap 1 ms in 1 call(s);
+  [55.9 s] CW lift: the work done as the black lifts took 823 ms (two frames before the picture, behind the black)
+BLACK 56.3 s from the press; the net 10.0 s, the land and its first window 22.1 s, near ground 0.4 s, far land 1.0 s; memory 366 MB managed, 808 MB in all
+PASS every water sheet hung before the first picture: 9 sheets, the last 25.9 s from the press
+PASS a start keeps its net: made: not on the disk yet
+  net size: 1308 by 1308 cells of 9.8 m, 183 river lines, 33 MB of numbers; 1 looks for a start, asked seed 1, used 1; made or read in 10.0 s, its erosion 4.8 s
+  the net: made: not on the disk yet; Unity programs on the PC now: 4
+PASS the switch is on
+  he is at (109.05, 83.58, 48.42), the start place (0.00, 0.00, 0.00), the land's middle (250.00, -828.43), its edge 5900 m from there
+PASS he is inside the edge
+PASS he stands on the ground: 0.27 m over it
+PASS he is within 210 m of the start place
+PASS he wakes where the game says the crash is: 0.0 m from it
+PASS he is not in water
+  [62.3 s] CW felt log (clock 1260): he at (109.0, 48.4) feels 19.1 C = air -13.8 - wind chill 0.0 + fire heat 32.9 + clothes 0.0 - wet 0.0; the weather's open wind 0.5 m/s (its own added part 0.0), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.4 m/s, his shelter 0.14; the fire heat's share kept in the wind 0.97 (before the wind 34.0 C); wet 0.00; phase dusk; frames since the last row: mean 152.4 ms, worst 23147 ms, 248 frames; seen: lights lit 14 (3 in reach of him), fire lamps 10, casting shadows 2; flakes alive 74; robots alive 0, dead or gone 0; nearest fire F7 10.3 m, 26.6 kW; free memory 6.60 GB of 31.1 GB (78 % in use), Unity holds 1.58 GB, graphics 0.33 GB
+  FORCED for the stills: the clock set to 11:48
+  the land's top 1110 m, 2813 m from where he wakes, 1026 m over it
+  FORCED for the stills: the clock set to 01:00
+  [72.8 s] CW long frame: 532 ms, 16.6 s after the black lifted (frame 1784; number 1 since the lift)
+  [72.8 s] CW felt log (clock 1500): he at (109.0, 48.4) feels 25.4 C = air -6.0 - wind chill 0.0 + fire heat 31.4 + clothes 0.0 - wet 0.0; the weather's open wind 1.2 m/s (its own added part -4.5), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 1.1 m/s, his shelter 0.14; the fire heat's share kept in the wind 0.93 (before the wind 34.0 C); wet 0.00; phase dusk; frames since the last row: mean 6.8 ms, worst 532 ms, 1531 frames; seen: lights lit 12 (3 in reach of him), fire lamps 11, casting shadows 2; flakes alive 2676; robots alive 0, dead or gone 0; nearest fire F7 10.3 m, 6.8 kW; free memory 6.55 GB of 31.1 GB (78 % in use), Unity holds 1.58 GB, graphics 0.52 GB
+  the land's top 1110 m, 2813 m from where he wakes, 1026 m over it
+PASS a forest on the land
+  FORCED for the forest: he is put at -50, -56, 190 m from where he wakes (109, 48)
+  FORCED for the stills: the clock set to 11:48
+  [79.4 s] CW long frame: 180 ms, 23.1 s after the black lifted (frame 2602; number 2 since the lift)
+  [79.4 s] CW long frame: 968 ms, 23.2 s after the black lifted (frame 2603; number 3 since the lift)
+  [83.5 s] CW felt log (clock 485): he at (-49.6, -56.1) feels -6.0 C = air -6.0 - wind chill 0.0 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 1.2 m/s (its own added part -3.0), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.2 m/s, his shelter 1.00; the fire heat's share kept in the wind 0.94 (before the wind 0.0 C); wet 0.00; phase day; frames since the last row: mean 8.4 ms, worst 968 ms, 1275 frames; seen: lights lit 12 (0 in reach of him), fire lamps 11, casting shadows 0; flakes alive 1502; robots alive 0, dead or gone 0; nearest fire F2 177.4 m, 8.7 kW; free memory 6.60 GB of 31.1 GB (78 % in use), Unity holds 1.58 GB, graphics 0.47 GB
+PASS the trees near him are the axe's own: 53 real, 47 within 17 m; 5477 drawn or held in 147 tiles
+PASS sheltered among the trees: 1.00; where he wakes gets none from them (0.00)
+  control: he wakes at 109, 48; the old start (0, 0) is whole forest (alive 1.00, 36 trees within 14 m)
+  he feels -6.0 C in the forest at midday, -6.0 C on the same spot without the trees' shelter; wind 0.2 of 1.2 m/s; snow 0.49 m deep here
+  felt at -6 C air in 1, 5 and 12 m/s of wind: in the forest -6.0, -6.0, -9.1 C; in the open -6.0, -12.4, -15.7 C (computed by the cold's own formula, the weather not forced)
+PASS steadier in the forest: a storm takes 3.1 C there, 9.7 C in the open
+PASS 0 of them unknown to the axe
+PASS no trunk's end shows where he is put: 32968 rim points (424 of real trees), 0 less than 10 cm under the snow and the ground, the least 13 cm
+PASS snow is piled round the trunks: 5473 piles, 4 of 87568 points not lying on the snow as they should (red over 109)
+  big rocks in the forest: 60 cover rocks, 60 of them away from the river; 2 lone boulders near him, 2 away from the river
+  standing in it: 7.2 ms a frame, slowest 28 ms (batch, home PC; no pass mark)
+  FORCED for the stills: the clock set to 01:00
+  [93.8 s] CW felt log (clock 1501): he at (-49.6, -56.1) feels -20.0 C = air -20.0 - wind chill 0.0 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 0.5 m/s (its own added part -0.7), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.1 m/s, his shelter 1.00; the fire heat's share kept in the wind 0.97 (before the wind 0.0 C); wet 0.00; phase dusk; frames since the last row: mean 7.7 ms, worst 512 ms, 1345 frames; seen: lights lit 14 (0 in reach of him), fire lamps 11, casting shadows 0; flakes alive 5384; robots alive 0, dead or gone 0; nearest fire F2 177.4 m, 8.1 kW; free memory 6.56 GB of 31.1 GB (78 % in use), Unity holds 1.58 GB, graphics 0.55 GB
+  FORCED for the stills: the clock set to 11:48
+PASS a pole to fell
+  the axe goes to a pole 20.5 cm, 7.5 m, 6 swings, 3.9 m off (FORCED: the strike is called, no key)
+PASS the felled pole lies as wood: 10 pieces more after 6 swings
+  [103.9 s] CW felt log (clock 485): he at (-49.6, -56.1) feels -6.0 C = air -6.0 - wind chill 0.0 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 1.2 m/s (its own added part -3.1), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.2 m/s, his shelter 1.00; the fire heat's share kept in the wind 0.94 (before the wind 0.0 C); wet 0.00; phase day; frames since the last row: mean 7.8 ms, worst 115 ms, 1285 frames; seen: lights lit 12 (0 in reach of him), fire lamps 11, casting shadows 0; flakes alive 1443; robots alive 0, dead or gone 0; nearest fire F2 177.4 m, 7.9 kW; free memory 6.58 GB of 31.1 GB (78 % in use), Unity holds 1.58 GB, graphics 0.55 GB
+PASS 1 tree felled, by the forest's own count
+PASS away from them they are drawn again: 0 real, 18 burnt ones with a body where he wakes
+  [118.4 s] CW felt log (clock 495): he at (-49.6, -56.1) feels -6.0 C = air -6.0 - wind chill 0.0 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 1.2 m/s (its own added part -3.8), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.2 m/s, his shelter 1.00; the fire heat's share kept in the wind 0.94 (before the wind 0.0 C); wet 0.00; phase day; frames since the last row: mean 12.6 ms, worst 2671 ms, 1162 frames; seen: lights lit 12 (0 in reach of him), fire lamps 11, casting shadows 0; flakes alive 5318; robots alive 0, dead or gone 0; nearest fire F2 177.4 m, 7.5 kW; free memory 6.62 GB of 31.1 GB (78 % in use), Unity holds 1.58 GB, graphics 0.53 GB
+PASS back again: 52 real, the felled one stays felled
+  Unity programs running as the walk starts, this one and its helpers too: 4
+  [128.5 s] CW felt log (clock 505): he at (-50.8, -95.8) feels -6.0 C = air -6.0 - wind chill 0.0 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 1.2 m/s (its own added part -3.8), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.2 m/s, his shelter 1.00; the fire heat's share kept in the wind 0.94 (before the wind 0.0 C); wet 0.00; phase day; frames since the last row: mean 8.1 ms, worst 35 ms, 1243 frames; seen: lights lit 12 (0 in reach of him), fire lamps 11, casting shadows 0; flakes alive 5359; robots alive 0, dead or gone 0; nearest fire F2 195.5 m, 7.1 kW; free memory 6.62 GB of 31.1 GB (78 % in use), Unity holds 1.58 GB, graphics 0.53 GB
+FAIL exception System.NullReferenceException: Object reference not set to an instance of an object
+  at GE.Survival.LoopScene.EditorTools.Land12kStart.ForestStep (GE.Survival.Terrain.TerrainOne t, System.Single now) [0x00000] in D:\Game Dev\GE-merge-12-13\GrandEngine\Assets\_Survival\LoopScene\Editor\Land12kStart.cs:75 
+  at GE.Survival.LoopScene.EditorTools.Land12kStart.Step () [0x00646] in D:\Game Dev\GE-merge-12-13\GrandEngine\Assets\_Survival\LoopScene\Editor\Land12kStart.cs:255 
+1 red
