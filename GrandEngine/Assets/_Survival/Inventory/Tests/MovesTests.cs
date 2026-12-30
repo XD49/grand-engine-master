@@ -14,7 +14,7 @@ namespace GE.Survival.Inventory.Tests
             v.Takes = (place, id) => place < v.Size ? id != "rifle" : id == "axe" || id == "rifle"; // the rifle is two-hand: only a weapon place
             return v;
         }
-        static object[] Fill(Inventory v, string id, int n, int place) { var l = new object[n]; for (int i = 0; i < n; i++) { l[i] = id + i; Moves.At(v, place).Id = id; Moves.At(v, place).Things.Add(l[i]); } return l; }
+        static object[] Fill(Inventory v, string id, int n, int place) { var l = new object[n]; for (int i = 0; i < n; i++) { l[i] = id + "@" + place + "." + i; Moves.At(v, place).Id = id; Moves.At(v, place).Things.Add(l[i]); } return l; }
         static void Fill(Inventory v, int lo, int hi) { for (int i = lo; i < hi; i++) Fill(v, "x" + i, 1, i); }
         static void Once(Inventory v, IEnumerable<object> expect, IEnumerable<object> outside = null)
         {
