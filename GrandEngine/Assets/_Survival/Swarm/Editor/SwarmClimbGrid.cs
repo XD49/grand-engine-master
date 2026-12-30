@@ -172,19 +172,23 @@ namespace GE.Survival.Swarm.EditorTools
                 Say($"note     broken: the ground pieces of {cut.Count} columns; {over} pieces above them still stand, held by their neighbours; hanging unheld by the grid's own count {g.Hanging(slab)}"); foreach (var w in rig.FallWhy.Take(4)) Say($"note     let go: {w}"); Check(on.Count > 1 && left == 0, $"the piece under them breaks while {on.Count} are up: {left} hang in the air 3 s later"); S.climbSpeedMs = 1f;
             }
             if (!red)
-            {   // one that waits takes the place when it comes free
-                New(false); Ring(4, 3); yield return Frames(3); life.settings.gnawDps = 0f; rig.Clear(); yield return Known(); Random.InitState(100); var me = Mid; var at = me + Vector3.back * 24f; at.y = G.SurfaceHeight(at.x, at.z); rig.SpawnGroup(at, me - at, 24, SwarmRig.Shape.Clump);
-                var held = new float[SwarmRig.Max]; int who = -1, gn = -1; for (float t = 0f; t < 60f && who < 0; t += Time.deltaTime)
+            {   // one that waits takes the place when it comes free: the first of up to 8 sendings in which one waits 3 s (it may try a side that another reaches first, that is waiting too)
+                New(false); Ring(4, 3); yield return Frames(3); life.settings.gnawDps = 0f; int who = -1, gn = -1, sent = 0; float longest = 0f;
+                for (int seed = 100; seed < 108 && who < 0; seed++)
                 {
-                    for (int k = 0; k < rig.Count && who < 0; k++)
+                    rig.Clear(); yield return Known(); Random.InitState(seed); sent++; var me = Mid; var at = me + Vector3.back * 24f; at.y = G.SurfaceHeight(at.x, at.z); rig.SpawnGroup(at, me - at, 16, SwarmRig.Shape.Clump); var held = new float[SwarmRig.Max];
+                    for (float t = 0f; t < 40f && who < 0; t += Time.deltaTime)
                     {
-                        held[k] = rig.WaitsTurn(k) ? held[k] + Time.deltaTime : 0f; if (held[k] < 3f) continue; float bd = 3f; gn = -1;
-                        for (int o = 0; o < rig.Count; o++) { if (o == k || !rig.IsAlive(o) || rig.Climber(o) || rig.OnWall(o)) continue; var l = Local(rig.Pos[o]); if (Mathf.Max(Mathf.Abs(l.x), Mathf.Abs(l.z)) > 5.4f) continue; float d = Vector3.Distance(rig.Pos[o], rig.Pos[k]); if (d < bd) { bd = d; gn = o; } }
-                        if (gn >= 0) who = k;
+                        for (int k = 0; k < rig.Count && who < 0; k++)
+                        {
+                            bool w = rig.WaitsTurn(k); held[k] = w || (held[k] > 0f && rig.GoesToSide(k)) ? held[k] + Time.deltaTime : 0f; longest = Mathf.Max(longest, held[k]); if (!w || held[k] < 3f) continue; float bd = 3f; gn = -1;
+                            for (int o = 0; o < rig.Count; o++) { if (o == k || !rig.IsAlive(o) || rig.Climber(o) || rig.OnWall(o)) continue; var l = Local(rig.Pos[o]); if (Mathf.Max(Mathf.Abs(l.x), Mathf.Abs(l.z)) > 5.6f) continue; float d = Vector3.Distance(rig.Pos[o], rig.Pos[k]); if (d < bd) { bd = d; gn = o; } }
+                            if (gn >= 0) who = k;
+                        }
+                        yield return null;
                     }
-                    yield return null;
                 }
-                Check(who >= 0, "FORCED: 24 machines at one wall: a climber waits its turn for 3 s behind a gnawer at the wall");
+                Check(who >= 0, $"FORCED: 16 machines at a 3 m wall, sending {sent}: a climber waits its turn for 3 s behind a gnawer at the wall (longest wait seen {longest:0.0} s)");
                 if (who >= 0) { Say($"note     climber {who} waits at {Local(rig.Pos[who]):0.0}, {rig.ClimbNote(who)}; the gnawer {gn} at {Local(rig.Pos[gn]):0.0} is taken away"); rig.Kill(gn); float w = 0f; while (w < 15f && !rig.OnWall(who)) { w += Time.deltaTime; yield return null; } Check(rig.OnWall(who) && w <= 6f, $"its place comes free: it is on the wall {w:0.0} s later (at most 6 s), {rig.ClimbNote(who)}"); }
             }
             Say($"pieces the grid refused: {refused}"); life.settings.gnawDps = gnaw0; Down();

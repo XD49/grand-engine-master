@@ -106,7 +106,14 @@ namespace GE.Survival.Swarm
         {
             if (!settings.climbHigh || mainHigh == null || Doing[k] == Mode.Go || Doing[k] == Mode.Drag || !Climber(k) || (HasRunTo[k] != 0 && Doing[k] == Mode.Run) || !InWindow(Pos[k])) return plain;
             var h = plain == main ? mainHigh : toPlayerHigh; if (!h.Ready || asks.Count > 0) return plain; int c = Idx(Pos[k]);
-            return h.Cost[c] == int.MaxValue || (IsUp(c, h.Floor) && Pos[k].y < highTop[c] - 1f) ? plain : h;
+            c = StandCell(k, h); return c < 0 || h.Cost[c] == int.MaxValue ? plain : h;
+        }
+        // the cell it stands on, for the climb map. A wall at an angle to the map takes only a part of a cell: one at its foot may stand in a cell that counts as the wall's top. Then the nearest cell on the ground beside it; -1 = none
+        int StandCell(int k, Flow h)
+        {
+            var p = Pos[k]; int c = Idx(p); if (!IsUp(c, h.Floor) || p.y >= highTop[c] - 1f) return c; int best = -1; float bd = 9e9f;
+            for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { int x = c % fnx + dx, z = c / fnx + dz; if (x < 0 || z < 0 || x >= fnx || z >= fnz) continue; int n = z * fnx + x; if (IsUp(n, h.Floor) || h.Cost[n] == int.MaxValue) continue; var d = CellMid(n) - p; d.y = 0f; if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = n; } }
+            return best;
         }
 
         // ---- the climb itself: to the foot, up the face, over the edge, along the top, down (climbed, or dropped off) ----
@@ -128,13 +135,14 @@ namespace GE.Survival.Swarm
         }
         readonly float[] walkMax = new float[Max]; readonly int[] walkLate = new int[Max], walkLost = new int[Max]; // the time it has to reach its side; read-outs: too late there, someone else first
         readonly float[] faceWhen = new float[Max]; // it waits its turn: it looked for a side just now, and others stood at every one it could reach (a side free but not to be reached is not waiting)
+        public bool GoesToSide(int k) => high[k] == High.Walk;
         public bool WaitsTurn(int k) => alive[k] != 0 && high[k] == High.No && Climber(k) && Time.time - faceWhen[k] < 1f && faceNo[k] >= 1000 && faceNo[k] % 1000 == 0;
         readonly int[] faceNo = new int[Max]; // read-out: the last time it found no side: taken x 1000 + not to be reached
         const int FaceLook = 3; // cells ahead on its way; it looks along the face twice as far as for a low wall (climbSpreadM)
         // its way leads up a side a few steps on: it takes the nearest one there with nobody at its foot (the others may stand and gnaw in front of it). True = it is on its way there
         bool TryFace(int k, Vector3 p, Vector2 f, Flow on)
         {
-            if (on == null || !on.High || high[k] != High.No || f == Vector2.zero) return false; int a = Idx(p), b = -1, dx = 0, dz = 0; if (IsUp(a, on.Floor)) return false;
+            if (on == null || !on.High || high[k] != High.No || f == Vector2.zero) return false; int a = StandCell(k, on), b = -1, dx = 0, dz = 0; if (a < 0 || IsUp(a, on.Floor)) return false;
             for (int i = 0; i <= FaceLook; i++)
             {
                 f = on.Dir[a]; dx = f.x > 0.1f ? 1 : f.x < -0.1f ? -1 : 0; dz = f.y > 0.1f ? 1 : f.y < -0.1f ? -1 : 0; if (dx == 0 && dz == 0) return false; int x = a % fnx + dx, z = a / fnx + dz; if (x < 0 || z < 0 || x >= fnx || z >= fnz) return false;

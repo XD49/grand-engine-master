@@ -506,7 +506,7 @@ namespace GE.Survival.Swarm
                     if (!fl.Ready) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                     else
                     {
-                        int c0 = Idx(p); f = fl.Dir[c0]; on = fl;
+                        int c0 = fl.High ? StandCell(k, fl) : Idx(p); f = fl.Dir[c0]; on = fl;
                         if (fl.Cost[c0] == int.MaxValue) { f = Escape(fl, p); scramble = true; if (f == Vector2.zero) stuck++; } // on a ledge or in a pocket: to the nearest reachable cell
                     }
                 }
