@@ -209,6 +209,14 @@
 - **To turn it on:** write `watch.poor_sight,1`
 - **To turn it off again:** delete the row, or write `watch.poor_sight,0`
 
+### He sees and hears that he is burning
+
+- **Its name in the file:** `fire.burn_signs`
+- **What it does:** while a fire burns him, the screen's rim goes red, fading inward into a soft dark shade, and beats, fire flares up once at the start, and he grunts. On embers it is weaker. It goes as soon as he steps out. Nothing warns him before it hurts, and the damage is not changed.
+- **Default: OFF.** Off is how it is today: only the small burning sign on the HUD.
+- **To turn it on:** write `fire.burn_signs,1`
+- **To turn it off again:** delete the row, or write `fire.burn_signs,0`
+
 ### The wind eats a fire he has left
 
 - **Its name in the file:** `fire.away_wind`

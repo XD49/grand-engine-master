@@ -1,0 +1,21 @@
+=== BURN-SIGN-1, batch True; FORCED: warmth and health held, he is moved by code; clock 20:04; the burn starts at 0.3 m
+ok     a fire burns near where he wakes, 1.1 m from his feet
+ok     he can walk up to it from 1.7 m
+ok     the switch starts OFF and nothing is made
+ok     OFF, standing in it: the rule burns him (10.0 a second, 11 kW round his feet), and there is no edge and no sound; the hurt edge as before
+ok     walking in: no sign before it hurts, down to 0.31 m from the flame (it hurts at 0.30 m)
+ok     it hurts: the edge is strong after 0.08 s (1.00 at the least)
+ok     it beats: 8 times in 4.5 s, between 0.00 and 1.00
+ok     it is strongest at the very rim (covers 0.65 to 0.91 there), fades all the way in, and is gone 12 % in (0.00 left)
+ok     it hurts: the first-tick sound 1 time, then 2 grunts in 4.5 s
+ok     while he burns the burn edge takes the dark hurt edge's place (0.00 of it left)
+ok     no words come: the message line says '', as before he burned
+ok     the rule meanwhile: 10.0 health a second, as with the switch off
+ok     stepped out of the flames: the edge is gone after 0.36 s and stays gone
+FORCED: every flame turned to embers
+ok     on embers the rule takes 1.0 health a second (the ember rate; a flame that licks up for a frame adds nothing)
+ok     on embers: the same signs, weaker (edge 0.50)
+ok     stepped out of the embers: the edge is gone after 0.18 s and stays gone
+ok     he burns again
+ok     switched off while he burns: the edge is gone
+RESULT BURN-SIGN-1: PASSED
