@@ -474,7 +474,7 @@ namespace GE.Survival.Fire
                             // DRY-1: it sits on the wood as snow; burnt wood buried in the snow lies in the slush its own heat made, and soaks as before
                             if (g.Charred && g.Cover > 0.5f) g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + snowKgS * dt, s.soakMaxWet * g.Kg));
                             else g.SnowKg = Mathf.Min(g.SnowKg + snowKgS * dt, s.snowCapKgM2 * side);
-                            { float h0 = g.Heat; g.Heat = Mathf.Max(0f, g.Heat + (g.Q - cool * g.Heat) * dt / cap);
+                            { float h0 = g.Heat; g.Heat = HeatRule.Catching(g.Heat, g.Q, cool, cap, dt); // HEAT-1: the shared step, unchanged
                               // SURE-CATCH: fresh wood touching a flame or hot embers never stalls short of ignition; burnt (charred) wood keeps the old rule, so two dying pieces cannot relight each other for ever; the wind's strip keeps its say (none of this at windStripFullMs: a lay in a gale still will not take)
                               if (g.HotTouch != 0 && !g.Charred && s.sureCatchS > 0f) g.Heat = Mathf.Max(g.Heat, h0 + dt * (1f - Mathf.InverseLerp(s.windStripFromMs, s.windStripFullMs, wMs)) / ((g.HotTouch == 1 ? s.sureCatchS : Mathf.Max(s.sureCatchS, s.sureCatchEmberS)) * (1f + s.wetSlow * Mathf.Max(0f, wet)))); }
                             if (!g.CanCatch) g.Heat = Mathf.Min(g.Heat, s.noContactHeatMax); // FOREST step 6: heat alone, under the threshold, never lights it
@@ -487,7 +487,7 @@ namespace GE.Survival.Fire
                             break;
                         case SegState.Ember:
                             if (g.Buried) self = 0f; // no air: the glow dies
-                            g.Heat = Mathf.Max(0f, g.Heat + (g.Q + self - cool * g.Heat - snowKw * s.emberSnowShare - coverKw) * dt / cap);
+                            g.Heat = HeatRule.Catching(g.Heat, g.Q, self, cool, cap, dt, snowKw, s.emberSnowShare, coverKw); // HEAT-1: the shared step, unchanged
                             g.Kg = Mathf.Max(0f, g.Kg - Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * dt * s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) * rate * eat);
                             if (g.HoldStep == stepN + 1 && !g.Buried) { g.Kg = Mathf.Max(g.Kg, 0.021f * g.Kg0); g.Heat = Mathf.Max(g.Heat, 0.3f); } // EMBER-HOLD: it lives until the wood on it takes
                             if (g.Kg <= 0.02f * g.Kg0) { AshOut.Burnt(this, p, g); g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; }
