@@ -62,7 +62,10 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             while (!CrashWatchRig.I.HullNightLaid || !FireSignals.Listed && Time.time < 60f) yield return 0.5f; yield return 5f;
             var pat = CrashWatchPatrol.I; CheckSg(FireSignals.Listed, "signals.list is on (by -mySwitches)");
-            if (!pat.Gun) { pat.GetType().GetMethod("TakeRifle", HidSg | BindingFlags.Public).Invoke(pat, null); yield return 3f; } var gun = pat.Gun; if (!gun) { CheckSg(false, "FORCED: he has the rifle"); yield break; }
+            // the gun's script is on him from the start, off and with empty hands: the rifle lies at the hull. Having it is what turns it on
+            float tg = Time.time; while ((!pat.Gun || !pat.Gun.Ready || !pat.Armed) && Time.time - tg < 30f) yield return 0.5f; var gun = pat.Gun;
+            if (gun && !pat.HasRifle) { typeof(CrashWatchPatrol).GetProperty("HasRifle").SetValue(pat, true); yield return 1f; }
+            if (!gun || !pat.HasRifle) { CheckSg(false, "FORCED: he has the rifle"); yield break; }
             Say("  SIGNALS FORCED: the rifle is in his hand, his shots are the check's");
             string[] what = { "the list on, no machine out", "the list on, machines out", "the list turned off during play", "the list turned on again" };
             for (int i = 0; i < 4; i++)
@@ -73,10 +76,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                     int r0 = raisedSg; float at0 = Time.time; ListSg(i == 3); yield return 3f;
                     CheckSg(FireSignals.Listed == (i == 3) && raisedSg == r0 && !RingShotSg(pat, at0), $"{what[i]}: turning it is not heard as a shot ({raisedSg - r0} raised)");
                 }
-                int s0 = gun.Shots, was = (int)shotsWasF.GetValue(pat), up = raisedSg; bool outNow = OutSg(pat); float t = Time.time; gun.GateFill(); yield return 0.5f;
+                int s0 = gun.Shots, was = (int)shotsWasF.GetValue(pat), up = raisedSg; bool outNow = OutSg(pat); float t = Time.time; gun.GateFill(); for (int k = 0; k < 40 && !gun.isActiveAndEnabled; k++) yield return 0.5f; // his hands may be busy with wood for a while
+                yield return 0.5f;
                 for (int k = 0; k < 20 && gun.Shots == s0; k++) { LoopGun.GateTrigger = true; yield return 0.1f; } LoopGun.GateTrigger = false; yield return 1f;
                 int fired = gun.Shots - s0, took = (int)shotsWasF.GetValue(pat) - was, raised = raisedSg - up; shotsSg += fired; bool ring = RingShotSg(pat, t);
-                CheckSg(fired > 0 && took == fired && (!outNow || raised == fired || ring), $"{what[i]}: {fired} fired, the patrol took {took}, raised as a place to search {raised}{(ring ? ", and they walk to it" : "")}; machines {(outNow ? "out" : "not out")}");
+                CheckSg(fired > 0 && took == fired && (!outNow || raised == fired || ring), $"{what[i]}: {fired} fired, the patrol took {took}, raised as a place to search {raised}{(ring ? ", and they walk to it" : "")}; machines {(outNow ? "out" : "not out")}{(fired > 0 ? "" : $"; the gun's script {(gun.isActiveAndEnabled ? "on" : "off")}, {gun.InMag} rounds, reloading {gun.Reloading}")}");
                 yield return 3f;
             }
         }
