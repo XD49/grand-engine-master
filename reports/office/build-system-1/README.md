@@ -826,6 +826,35 @@ No game was found that counts a truss by its depth.
 - **Order of placing** was tried on six builds, 12 random orders each, not proved.
 - **The hut** is the 5 by 5 of picture 11 with a flat roof per floor; the sloped roof was not counted.
 
+## 7f. Edge wear from the piece's place (the director's ask, 30 Dec; picture 18; NOT built)
+
+His words: "Can we add procedule edge decal too ? So event column doesnt look the same ?"
+
+**What it would be.** No decal objects. Each piece takes a seed from where it stands on its build's grid (square, level, kind), and its material uses that seed for:
+
+- edge wear: the long edges rubbed pale, in broken strokes;
+- chips: small bites out of the edges;
+- grain shift: the wood's lines moved, bent, a knot here or there;
+- frost creeping in from the edges, and snow on the top edges, each column with its own amount;
+- two or three mesh variants of each piece (a hair out of true, a little thinner at the top), picked and turned by the same seed.
+
+**The same after a save.** The seed is worked out from the piece's place, never rolled and never saved. A piece at the same place gets the same seed after a load, so the save (step 2) needs no new field. A piece taken down and set again on the same square looks as before; whether that is wanted is his call.
+
+**Does it keep the batching? Read in the game, 31 Dec.**
+
+- How pieces are drawn today (READ, `Loop/Grid/GridWall.cs`, `GridFloor.cs`, `GridBuild.cs`): every piece is a few plain boxes, each its own renderer, all sharing a handful of materials. Both render settings have Unity's SRP batcher ON and dynamic batching off (READ, `Settings/PC_RPAsset.asset`, `Mobile_RPAsset.asset`).
+- The usual way to give one renderer its own value (a property block) takes that renderer OUT of the SRP batcher. With hundreds of pieces that would cost; so that way is not proposed.
+- **Proposed: no per-piece value at all.** The shader works the seed out from the piece's own place in the world, which every draw already carries. The wall trial shader does this today for its plate pattern (READ, `Loop/Grid/MatTrial/WallPlate.shader:72`). All pieces keep sharing one material, and the batch stays whole.
+- The mesh variants do not break the SRP batcher either: it groups by shader and material, not by mesh. They do cost a little memory, and they would split GPU instancing if the pieces ever move to that.
+- NOT MEASURED: the frame time of the wear shader itself. It adds a few noise look-ups per pixel on every piece; on a build of some hundred pieces that is a guess of well under a millisecond on the office PC, unproven.
+
+**Weak.**
+- A build that is turned or moved keeps its look only if the seed is taken from the grid square and not from the raw world place; the shader then needs the build's origin and angle, which are per build, not per piece. One material per build would keep the batch inside a build.
+- Frost and snow on edges should follow the weather, not only the seed; the seed gives the pattern, the weather the amount. The link to the snow is not designed here.
+- Today's pieces are boxes without bevelled edges, so "edge" is found by distance to the box's faces in the shader. Real meshes later need the edges painted in or baked.
+
+**Days (guess): 3.5 to 5.** Shader with wear, chips and grain 1.5 to 2; frost and snow on edges 1; two or three mesh variants for wall, column and beam 1 to 1.5; a still check in the game and tuning 0.5. More for every further piece kind that gets its own variants.
+
 ## 8. Save, and co-op later
 
 - **Builds are not saved today** (READ (OC): no save code in `GridBuild.cs`; `One/OneSave.cs:8-11`). The whole system needs a save before it reaches the real land.
@@ -854,7 +883,8 @@ All days GUESSED. One switch, OFF (`grid.frame`); the building test scene first.
 | 12. Enemies (point 5), with half walls and low floors | Machines under the hut, gnawing its feet | 4.5 to 5.5 |
 | 13. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
 | 14. **The sloped roof** (7b), on four sides or two, walls grown up to it | A hut with a roof machines cannot walk | 4 to 5.5 |
-| Together | | 43 to 56 |
+| 15. **Edge wear from the piece's place** (7f; picture 18). NOT ordered: nothing is built before he has seen the picture | No two columns look the same; the same piece looks the same after a load | 3.5 to 5 |
+| Together, without step 15 | | 43 to 56 |
 
 - **Why doors come after health (step 7):** a door is gnawed and its state is saved; both exist by then.
 - **Why the sloped roof is last:** the flat roof does the work; the slope is look and one enemy rule.
@@ -936,6 +966,7 @@ In `office-stills/build-system-1/`, outside git. Each looked at. Pictures 2, 3, 
 14. `14_how_far_up_proposal`: HISTORY, the replaced proposal of 7d. Not the rule.
 15. `15_braces_reach`: a bare beam, a knee brace, a brace two long, trusses 1 m and 2 m deep, walls between two rows, a bare bridge and a walled hut, with the count and the calculation (`draw15.py`).
 16. `16_braces_towers`: a lone column, a tied pair, a braced pair and three braced columns, with their heights both ways (`draw15.py`).
+18. `18_edge_wear_old_new.png`: four columns as today (old) and four with edge wear, chips, grain shift, frost and snow from each one's place (new). A DRAWN SKETCH (`draw18.py`), not the game and not a shader; it shows the idea, not the final look.
 
 They show shapes and counts only. Thickness, colours and how the ghost looks are not decided by them.
 
