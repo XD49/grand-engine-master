@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-30T08:19:43Z
+---
+HARM-1, FIRST PIECE, READY: origin/office/harm-1 bdbcbd8d9, on trunk 923c1fb4a, switch harm.materials OFF, no media. Gate green on that commit: fresh checkout, 32 switches, compile, Items tests 46 of 46. ON with today's shares (all 1) every hit is the same to the bit; OFF every hit is as it came. LINES IN OTHERS' FILES, for their owners to read: Core/IHit.cs, one new call that also names the kind of hit; its default does the old call, so nothing else must change. Loop/GunPlay/LoopGun.cs, three lines: the direct hit ('bullet', and no kind when it is the axe), the blast ('blast'), the shell passing through ('bullet'). Swarm machines and the charger say they are metal. The gun range dummy has no material yet, its file is Coder 5's. One older test of the materials table was changed: it said bullet must be empty. MERGE TEST: clean with small-hollow-1, land-forest-1, modes-1, aim-line-1. Small clashes, both sides kept: numbers.csv with joint-11, signals-2 and patrol-search-trunk; materials.csv with heat-1; SWITCHES.md with kept-1. The heat-1 one we settle ourselves when we merge the new trunk. NOT PLAYED: no hit was fired in a running game, only in tests. Fits joint-13 if you want it there.
