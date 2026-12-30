@@ -13,7 +13,7 @@ using UnityEngine;
 namespace GE.Survival.Swarm.EditorTools
 {
     // CHARGER-WALLS-1: the charger against a wall of the grid's own pieces. A count: ten charges along each world axis at a wall square to the map and
-    // at one turned 30 degrees, at 30, 60 and 120 frames a second; the standing pieces are counted before and after each charge.
+    // at one turned 30 degrees, and at one post alone that its shoulder meets, at 30, 60 and 120 frames a second; the standing pieces are counted before and after each charge.
     //   -batchmode -nographics -executeMethod GE.Survival.Swarm.EditorTools.SwarmChargeGrid.Go -chargeOut <file> [-chargeCount: only counts, never fails on them]
     public static class SwarmChargeGrid
     {
@@ -46,10 +46,10 @@ namespace GE.Survival.Swarm.EditorTools
             rig.Clear(); if (slab == null) return; foreach (var f in slab.Floors) if (f) Object.DestroyImmediate(f.gameObject); foreach (var w in slab.Walls) if (w) Object.DestroyImmediate(w.gameObject); g.Slabs.Remove(slab); if (slab.View) Object.DestroyImmediate(slab.View.gameObject); if (slab.Root) Object.DestroyImmediate(slab.Root.gameObject); slab = null;
         }
         // a row of nine pieces, three cells out from the middle (no piece may stand on the slab stone itself) on the side it comes from, across the way of the charge, by the grid's own calls and its own rule
-        static int Row(bool alongX, float yaw, int cell)
+        static int Row(bool alongX, float yaw, int cell, bool post)
         {
             Down(); slab = g.SetSlab(new Vector3(Mathf.Floor(spot.x) + 0.5f, spot.y, Mathf.Floor(spot.z) + 0.5f), yaw, g.bigSlabR); int put = 0;
-            for (int i = -HalfRow; i <= HalfRow; i++) { var k = alongX ? new Vector2Int(cell, i) : new Vector2Int(i, cell); if (!g.PieceOk(slab, k, 0, out string why)) { Say($"note     the grid refuses a piece at {k}: {why}"); continue; } g.SetWall(slab, k, 0); put++; }
+            int half = post ? 0 : HalfRow; for (int i = -half; i <= half; i++) { var k = alongX ? new Vector2Int(cell, i) : new Vector2Int(i, cell); if (!g.PieceOk(slab, k, 0, out string why)) { Say($"note     the grid refuses a piece at {k}: {why}"); continue; } g.SetWall(slab, k, 0); put++; }
             Physics.SyncTransforms(); return put;
         }
         static int Standing() => slab.Walls.Count(w => w && w.Blocking);
@@ -62,19 +62,20 @@ namespace GE.Survival.Swarm.EditorTools
             var G = rig.Host.Ground; float best = 1e9f; var st = rig.Host.Player.transform.position;
             for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) { var c = st + new Vector3(i * 8f, 0f, j * 8f); float lo = 1e9f, hi = -1e9f; for (int a = -14; a <= 14; a += 2) for (int b = -14; b <= 14; b += 2) { if (!G.Contains(c.x + a, c.z + b)) { hi = 1e9f; continue; } float h = G.SurfaceHeight(c.x + a, c.z + b); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); } if (hi - lo < best - 0.01f) { best = hi - lo; spot = c; } }
             spot.y = G.SurfaceHeight(spot.x, spot.z); rig.Host.Player.Place(spot + new Vector3(16f, G.SurfaceHeight(spot.x + 16f, spot.z + 16f) - spot.y + 0.15f, 16f), 225f);
-            Say($"=== the siege scene, the spot {spot:0.0} (level to {best:0.00} m). FORCED: the pieces are free, his health is held, he stands 23 m off to the side, each charge is started by code along the axis, with no wind-up; a new wall for every charge");
-            foreach (int f in new[] { 30, 60, 120 }) foreach (float yaw in new[] { 0f, 30f }) foreach (bool alongX in new[] { true, false }) yield return Ten(f, yaw, alongX);
+            var axe = Object.FindAnyObjectByType<WoodAxe>(); int cut = 0; if (axe) foreach (var tr in axe.Trees) if (tr.Go) { var d = tr.Go.transform.position - spot; d.y = 0f; if (d.magnitude < 16f) { tr.Go.gameObject.SetActive(false); cut++; } }
+            Say($"=== the siege scene, the spot {spot:0.0} (level to {best:0.00} m). FORCED: the pieces are free, his health is held, he stands 23 m off to the side, {cut} trees within 16 m are taken away, each charge is started by code along the axis, with no wind-up; a new wall for every charge");
+            foreach (int f in new[] { 30, 60, 120 }) foreach (var (yaw, post) in new[] { (0f, false), (30f, false), (0f, true) }) foreach (bool alongX in new[] { true, false }) yield return Ten(f, yaw, alongX, post);
             Down();
         }
 
-        static IEnumerator Ten(int f, float yaw, bool alongX)
+        static IEnumerator Ten(int f, float yaw, bool alongX, bool post)
         {
-            fps = f; int before = 0, after = 0, broke = 0, rock = 0, other = 0, none = 0, ran = 0; var on = new List<string>(); string name = $"{(alongX ? "east-west (x)" : "north-south (z)")}, wall {(yaw == 0f ? "square" : $"turned {yaw:0}")}, {f} frames a second";
+            fps = f; int before = 0, after = 0, broke = 0, rock = 0, other = 0, none = 0, ran = 0; var on = new List<string>(); string name = $"{(alongX ? "east-west (x)" : "north-south (z)")}, {(post ? "one post, 0.60 to 0.80 m off its middle" : yaw == 0f ? "wall square" : $"wall turned {yaw:0}")}, {f} frames a second";
             for (int n = 0; n < Charges; n++)
             {
-                float side = n % 2 == 0 ? 1f : -1f; int cell = side > 0f ? -3 : 3, put = Row(alongX, yaw, cell); if (put != HalfRow * 2 + 1) { Check(false, $"{name}: the wall of {HalfRow * 2 + 1} pieces stands ({put})"); yield break; } yield return Frames(3);
+                float side = n % 2 == 0 ? 1f : -1f; int cell = side > 0f ? -3 : 3, put = Row(alongX, yaw, cell, post), want = post ? 1 : HalfRow * 2 + 1; if (put != want) { Check(false, $"{name}: the wall of {want} pieces stands ({put})"); yield break; } yield return Frames(3);
                 // one side then the other; 0.45 m left of the middle to 0.45 m right of it; a little further back each time, so the steps fall differently
-                float off = -0.45f + 0.1f * n, back = 8f + 0.05f * n; var way = (alongX ? Vector3.right : Vector3.forward) * side; var mid = g.CellWorld(slab, alongX ? new Vector2(cell, 0f) : new Vector2(0f, cell));
+                float off = post ? (n / 2 % 2 == 0 ? 1f : -1f) * (0.6f + 0.2f * n / (Charges - 1)) : -0.45f + 0.1f * n, back = 8f + 0.05f * n; var way = (alongX ? Vector3.right : Vector3.forward) * side; var mid = g.CellWorld(slab, alongX ? new Vector2(cell, 0f) : new Vector2(0f, cell));
                 var at = mid - way * back + (alongX ? Vector3.forward : Vector3.right) * off; at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z);
                 var b = SwarmBreaker.Make(at, way); yield return Frames(2); b.transform.position = at; int s0 = Standing();
                 var t = typeof(SwarmBreaker); t.GetField("yaw", Any).SetValue(b, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg); t.GetMethod("Go", Any).Invoke(b, new object[] { SwarmBreaker.State.Charge });
