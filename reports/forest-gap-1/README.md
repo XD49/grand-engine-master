@@ -55,7 +55,7 @@ With the one HUD on and F12 not pressed, **I found no debug line left in the cra
 | 5 Hammer | **Nowhere** | No way | Nothing | Office, not named |
 | 6 Crafting bench | Trunk, on (old: ghost + sticks). Switch `craft.slice`: at the wreck | Made by hand from 6 wreck metal. **Decided is logs + metal by kg: not built** | Grey box bench, plain list | Coder 3 / office rows |
 | 7 First clothes | Trunk, on (old: 3 cloth). Switch `craft.slice` | Bench: coat + cloth + 2 metal. **Decided is coat + 4 cloth** | Real words, a wrap on the body | Coder 3 |
-| 8 Planks and plate | Plate: heater-1 6edd74405. Planks: **nowhere** | Plate at the bench from 3 wreck metal (stand-in) | Plate: a list row | Plate Coder 5, then office; planks office |
+| 8 Planks and plate | Plate: heater-1 6edd74405. Planks: **nowhere** | Plate at the bench from 3 wreck metal (stand-in) **[code only]** | Plate: a list row | Plate Coder 5, then office; planks office |
 | 9 Head lamp | Switch `gear.head_lamp` + `craft.slice` | Bench: lens + 2 wire + 2 cloth. Its row shows only after he has held a lens. Lens: see row 17 | Real words, lamp on the head, battery sign | Coder 5 |
 
 ## The things
@@ -90,24 +90,42 @@ With the one HUD on and F12 not pressed, **I found no debug line left in the cra
 | 26 | Shelter | Builder in the trunk, not in the crash world. build-1 1a87d8031 brings it (`grid.frame` for the new pieces) | No way today; the wreck shelters him | Grey pieces | Office |
 | 27 | Rounds (firewood) | Trunk, on | Cut from a log with the axe | Real | Coder 6 |
 | 28 | Planks | **Nowhere** as a thing he makes | No way | Nothing | Office |
-| 29 | Metal plate | heater-1 | Bench, 3 wreck metal (stand-in) | List row | Coder 5, then office |
+| 29 | Metal plate | heater-1 | Bench, 3 wreck metal (stand-in) **[code only]** | List row | Coder 5, then office |
 | 30 | Charcoal | Switch `fire.charcoal` | Left by a fire that dies with wood in it | Real | Coder 6 |
 | 31 | Hot stone, carried | **Nowhere**; stones warm at a fire: switch `fire.hot_stones` | No way | Nothing | None (Coder 6's system) |
 | 32 | Rifle ammo | Switch `craft.slice` | Bench: 1 powder + 1 metal | Real words | Coder 3 |
 | 33 | Hot food | **Nowhere** in the crash world | No way | Nothing | None |
 | 34 | Flashbang | A table row only | No way | Nothing | None |
-| 35 | Snowshoes | snowshoes-1 7785d406a, in heater-1 (`gear.snowshoes`) | Bench: 4 sticks + 2 cloth (stand-in) | Real words | Coder 5 |
-| 36 | Shovel | shovel-1 1e45636b3, in heater-1 (`gear.shovel`) | Bench: 2 sticks + 1 plate (stand-in) | Real words, in both hands | Coder 5 |
-| 37 | Storage box | storage-box-1 e98310c41, in heater-1 | **Test key only** | No window yet | Coder 5; hammer and window office |
-| 38 | Hauler | **Nowhere** as decided. The old sledge is in the trunk | Old sledge: 4 logs + 6 reeds at the old bench. **With `craft.slice` on that bench is gone, so no way** | Grey sledge | Office |
+| 35 | Snowshoes | snowshoes-1 7785d406a, in heater-1 (`gear.snowshoes`) | Bench: 4 sticks + 2 cloth (stand-in) **[code only]** | Real words | Coder 5 |
+| 36 | Shovel | shovel-1 1e45636b3, in heater-1 (`gear.shovel`) | Bench: 2 sticks + 1 plate (stand-in) **[code only]** | Real words, in both hands | Coder 5 |
+| 37 | Storage box | storage-box-1 e98310c41, in heater-1 | **Test key only**; no recipe anywhere | No window yet | Coder 5; hammer and window office |
+| 38 | Hauler | **Nowhere** as decided. The old sledge is in the trunk | Old sledge: 4 logs + 6 reeds at the old bench **[code only]**. **With `craft.slice` on that bench is gone, so no way** | Grey sledge | Office |
 | 39 | Embers tin | forest-items-b-2 34edf8f5e, in heater-1 (`item.embers_tin`) | Empty tin held at a fire. Needs `item.eat`; heat-1, which it stands on, comes with the branch | Real words | Coder 6 |
-| 40 | Stone hearth | Same branch (`item.hearth`) | Through build mode, so not in the crash world yet | Hand rock shape, larger | Coder 6 |
+| 40 | Stone hearth | Same branch (`item.hearth`) | Through build mode, 40 kg of rock (stand-in) **[code only]**, so not in the crash world yet | Hand rock shape, larger | Coder 6 |
 | 41 | Frozen berries | Item only: forest-items-b-1 | No way | Nothing in the world | Item Coder 6; bush none |
-| 42 | Heater | heater-1 6edd74405 (`gear.heater`) | Bench: 1 plate + 8 wire + 6 moving parts + 1 chip (stand-in) | HUD sign with time left; its picture is the fire's, a stand-in | Coder 5 |
+| 42 | Heater | heater-1 6edd74405 (`gear.heater`) | Bench: 1 plate + 8 wire + 6 moving parts + 1 chip (stand-in) **[code only]** | HUD sign with time left; its picture is the fire's, a stand-in | Coder 5 |
 | 43 | The forest itself | forest-geo-1 5e6112150 (`land.biomes_by_land`) | - | - | Coder 4 |
 | 44 | Old cold hulls, ritual place | **Nowhere**, rule on paper (FOREST-RULE-1) | - | - | Office, placing |
 
 The row numbers are mine. They are not the director's count of 44.
+
+## Recipes that live in code only
+
+Rule from the Lead and the office, 31 Dec: no new recipe in code only. Cost, place and name go into the office's recipes.csv (pack-window-1, comes with joint-13). What it does stays in Core/BenchMakes.cs, joined by id. In the tables above these carry **[code only]**.
+
+| Recipe | Where | Its cost numbers |
+|---|---|---|
+| Snowshoes | Rig/Snowshoes/Snowshoes.cs | numbers.csv, `shoes.cost_*` |
+| Shovel | Loop/ShovelTool.cs | numbers.csv, `shovel.cost_*` |
+| Metal plate | Loop/ShovelTool.cs | numbers.csv, `plate.cost_metal` |
+| Heater | Loop/Heater.cs | numbers.csv, `heater.cost_*` |
+| Stone hearth (a build piece) | Loop/LoopHearth.cs | numbers.csv, `item.hearth_kg` |
+| Old sledge | Loop/LoopCraft.cs | the Loop's settings |
+
+- The first four are in BenchMakes. The hearth and the sledge are not.
+- **The storage box has no recipe anywhere.** It is a piece for the hammer, so it needs a cost row in the build pieces' table, not in recipes.csv.
+- The embers tin is filled at a fire. It is no recipe; its row is in hot_carry.csv.
+- In recipes.csv already: axe, head light, clothes, ammo, and (not shown) hammer and bench. In the trunk these too are in code until joint-13.
 
 ## What I am less sure of
 
