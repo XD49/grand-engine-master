@@ -252,12 +252,32 @@ lamp.flicker_hz,7,flickers a second at most (HEADLAMP-1 stand-in; director tunes
 lamp.flicker_low,0.15,share of the light in a flicker (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.debug_cells,0,above 0 = he wears the lamp from the start and has this many cells (for test worlds without a bench),0,99
 lamp.pool_m,20,m the wide pool reaches (HEADLAMP-1 stand-in; director tunes),1,60
-lamp.pool_deg,174,degrees the wide pool in all (HEADLAMP-1 stand-in; director tunes),20,176
-lamp.pool_light,14,light of the wide pool (HEADLAMP-1 stand-in; director tunes),0,500
-lamp.pool_down_deg,0,degrees the pool points under the centre (HEADLAMP-1 stand-in; director tunes),0,80
-lamp.pool_ahead_m,0.1,m the pool starts ahead of the lamp (HEADLAMP-1 stand-in; director tunes),0,1
-lamp.pool_soft,0.1,share of the pool that is evenly bright (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.pool_deg,76,degrees the forward cone in all (HEADLAMP-1 stand-in; director tunes),20,176
+lamp.pool_light,18,light of the forward cone (HEADLAMP-1 stand-in; director tunes),0,500
+lamp.pool_down_deg,8,degrees the pool points under the centre (HEADLAMP-1 stand-in; director tunes),0,80
+lamp.pool_ahead_m,1,m ahead of the lamp where the light starts; nearer things (his own hands and gun) stay out of it (HEADLAMP-2 stand-in; director tunes),0,2
+lamp.pool_soft,0.05,share of the pool that is evenly bright (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.pool_near_light,0.45,most light of the pool on near snow (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.wall_deg,174,degrees the cone opens to at a wall right before him (HEADLAMP-2 stand-in; director tunes),20,176
+lamp.glow_m,0.16,m the glow at the lens reaches round it (HEADLAMP-2 stand-in; director tunes),0.01,2
+lamp.glow_light,0.8,brightness of the glow at the lens (HEADLAMP-2 stand-in; director tunes),0,20
+lamp.glow_full,0.35,the glow at the lens is seen in full from here on; 1 = the eye is straight before him; 0 = square from the side (HEADLAMP-2 stand-in; director tunes),0.01,1
+lamp.glow_behind,0.15,the glow at the lens is gone from this far behind the side; 0 = already gone square from the side (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.foot_deg,90,degrees the cone opens to when he looks down on a wall (HEADLAMP-2 stand-in; director tunes),20,176
+lamp.foot_light,3,most light down the wall when he looks down on it (HEADLAMP-2 stand-in; director tunes),0.01,20
+lamp.meet_m,5,m ahead of him where the beam crosses his own line (the lamp hangs a little beside it) (HEADLAMP-2 stand-in; director tunes),1,60
+lamp.rest_s,1.5,seconds until the way his head is held counts as his stance and no longer turns the beam (HEADLAMP-2 stand-in; director tunes),0.1,20
+lamp.foot_ahead_m,0.4,m ahead of the lamp the light starts when he looks down on a wall; it then leaves his shoulders dark (HEADLAMP-2 stand-in; director tunes),0,0.5
+lamp.spill_m,3.5,m the weak wide light round his feet reaches (HEADLAMP-2 stand-in; director tunes),0.5,10
+lamp.spill_deg,120,degrees the weak wide light opens to (HEADLAMP-2 stand-in; director tunes),20,170
+lamp.spill_light,0.22,how strong the weak wide light is on the ground (HEADLAMP-2 stand-in; director tunes),0,5
+lamp.spill_wall_light,0.6,how strong the weak wide light is on a wall right before him (HEADLAMP-2 stand-in; director tunes),0,5
+lamp.spill_soft,0.4,share of the weak wide light that is even before it fades to its edge (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.spill_drop,0.3,share of the lamp's height the weak wide light starts lower so his hands and gun stay out of it (HEADLAMP-2 stand-in; director tunes),0,0.9
+lamp.spill_ahead_m,0.25,m ahead of the lamp the weak wide light starts (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.spill_aim_share,0.5,share of the weak wide light that is left while he aims (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.foot_off_m,0.15,m further off the wall the light starts when he looks down on a wall (HEADLAMP-2 stand-in; director tunes),0,0.5
+lamp.down_share,0.45,share of the bright middle that is left when he looks at the ground before his feet (HEADLAMP-2 stand-in; director tunes),0,1
 lamp.wall_back_m,0.15,m the pool draws back into his head at a wall (HEADLAMP-1 stand-in; director tunes),0,0.3
 lamp.wall_soft,0.7,share of the pool that is evenly bright at a wall (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.wall_light,3,most light of the pool on a wall right before him (HEADLAMP-1 stand-in; director tunes),0.01,20
