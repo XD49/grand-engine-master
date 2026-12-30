@@ -36,13 +36,13 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float pair = 1e9f, low = 1e9f, far = 0f; int bad = 0; for (int i = 0; i < w.Sites.Count; i++) { var s = w.Sites[i]; float d = (s.At - new Vector2(sp.x, sp.z)).magnitude; low = Mathf.Min(low, d); far = Mathf.Max(far, d); if (!CrashWatchThaw.Ground(r, s.Kind, s.At)) bad++; for (int k = i + 1; k < w.Sites.Count; k++) pair = Mathf.Min(pair, (s.At - w.Sites[k].At).magnitude); }
                 Say($"  {when}: {string.Join("; ", w.Sites.Select(s => $"{s.Kind.Id} {s.N + 1} at {s.At.x:0},{s.At.y:0} ({(s.At - new Vector2(sp.x, sp.z)).magnitude:0} m)"))}"); Check22(bad == 0, $"{when}: every site on even dry ground, off the sleepers ({bad} not)"); Check22(pair >= 80f, $"{when}: the nearest two {pair:0} m apart; {low:0} to {far:0} m from the crash");
             }
-            Places("as made"); foreach (var k in CrashWatchThaw.Kinds) Check22(w.Sites.Count(s => s.Kind == k) == k.Count, $"{k.Id}: {w.Sites.Count(s => s.Kind == k)} of {k.Count}");
+            Places("as made"); foreach (var k in CrashWatchThaw.Kinds) if (k.Count > 0) Check22(w.Sites.Count(s => s.Kind == k) == k.Count, $"{k.Id}: {w.Sites.Count(s => s.Kind == k)} of {k.Count}");
             var calls = new Dictionary<string, int>(); CrashWatchThaw.Calls = (s, at, much, dt) => { calls.TryGetValue(s.Kind.Id, out int n); calls[s.Kind.Id] = n + 1; };
             var W0 = r.Fire.W; var done = new List<ThawSite>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwThawFires") >= 0)
             {   // a small and a big fire, neither fed: the warmth at the ice, second by second; the time of every step is counted from it by the rule (the fire stands the same 0.9 m off the ice at all three)
-                float night = DayClock.NightS(O.Clock.S); var sites = w.Sites.Where(x => x.Kind.Id == "machine").Take(2).ToList(); int fi = 0; Vector3 Gd(Vector3 p) { p.y = r.GroundY(p.x, p.z); return p; }
-                foreach (var (what, twigs, sticks, logs, logM) in new[] { ("small", 6, 6, 2, 0.45f), ("big", 6, 10, 10, 1.1f) })
+                float night = DayClock.NightS(O.Clock.S); var sites = w.Sites.Where(x => x.Kind.Id == "machine").Take(2).Concat(w.Sites.Where(x => x.Kind.Id == "crate").Take(1)).ToList(); int fi = 0; Vector3 Gd(Vector3 p) { p.y = r.GroundY(p.x, p.z); return p; }
+                foreach (var (what, twigs, sticks, logs, logM) in new[] { ("small", 6, 6, 2, 0.45f), ("middle", 6, 8, 5, 0.7f), ("biggest", 6, 10, 12, 1.1f) })
                 {
                     var s = sites[fi++]; var k = s.Kind; var side = Quaternion.Euler(0f, s.FaceDeg, 0f) * Vector3.right; var c0 = new Vector3(s.At.x, 0f, s.At.y); var stand = Gd(c0 + side * (0.5f * k.Size.x + 3.6f)); T.Player.Teleport(stand + Vector3.up * 0.5f, s.FaceDeg - 90f);
                     yield return Until(() => CrashWatchThaw.Shown.Any(x => x.Site == s), 40f); yield return Wait(3f); T.Player.Teleport(Gd(stand) + Vector3.up * 0.3f, s.FaceDeg - 90f); yield return Wait(1.5f); var l = CrashWatchThaw.Shown.FirstOrDefault(x => x.Site == s); if (l == null) { Check22(false, "the site stands"); continue; }
@@ -50,11 +50,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                     void Lay(string kind, float len, float deg, float off, float up) { var dir = new Vector3(Mathf.Cos(deg * Mathf.Deg2Rad), 0f, Mathf.Sin(deg * Mathf.Deg2Rad)); var p0 = fs + dir * off + Vector3.up * up; var p = W0.Make(kind, 0.02f, p0 - dir * len * 0.5f, p0 + dir * len * 0.5f); W0.Pieces.Add(p); r.Fire.PlaceAt(p, p0, dir, true); foreach (var g in p.S) kg += g.Kg0; if (kind == "twig") tw.Add(p); }
                     for (int i = 0; i < twigs; i++) Lay("twig", 0.5f, i * 60f + 20f, 0.12f, 0.05f); for (int i = 0; i < sticks; i++) Lay("stick", 0.7f, i * 360f / sticks + 50f, 0.18f, 0.1f); for (int i = 0; i < logs; i++) Lay("log", logM, i * 360f / logs, 0.3f, 0.14f + 0.05f * (i / 4));
                     foreach (var p in tw) W0.Light(p, p.A, false); var need = CrashWatchThaw.Kinds.ToDictionary(x => x.Id, _ => 0f); var took = CrashWatchThaw.Kinds.ToDictionary(x => x.Id, _ => -1f); float t0 = Time.time, note = 0f, sum = 0f, last = t0, live = 0f; string tr = "";
-                    while (Time.time - t0 < 700f && took.Values.Any(v => v < 0f))
+                    while (Time.time - t0 < (what == "small" ? 640f : 400f) && took.Values.Any(v => v < 0f))
                     {
                         Keep(); s.Thaw = 0f; float now = Time.time, dt = now - last; last = now; float ic = CrashWatchThaw.IceC(r.Fire, l), kw = 0f; bool flame = false; foreach (var g in W0.Groups) if (!g.Held && Flat(g.At - fs).magnitude < 3f) { kw += g.Kw; if (g.Burning > 0) flame = true; } sum += ic * dt; if (flame) live = now - t0;
                         foreach (var x in CrashWatchThaw.Kinds) if (took[x.Id] < 0f) { need[x.Id] += ThawRule.Rate(x, ic, flame, night) * dt; if (need[x.Id] >= 1f) took[x.Id] = now - t0; }
-                        if (now - t0 >= note) { note += 30f; tr += $"{now - t0:0} s: {kw:0} kW {ic:0} C{(flame ? "" : " no flame")}; "; } if (!flame && now - t0 > 60f && now - t0 - live > 20f) break; yield return null;
+                        if (now - t0 >= note) { note += 15f; tr += $"{now - t0:0} s: {kw:0} kW {ic:0} C{(flame ? "" : " no flame")}; "; } if (!flame && now - t0 > 60f && now - t0 - live > 20f) break; yield return null;
                     }
                     Say($"  FIRE {what} ({kg:0.0} kg of wood, {logs} logs of {logM:0.00} m, not fed), {Flat(fs - c0).magnitude - 0.5f * k.Size.x:0.0} m off the ice: {tr}mean {sum / Mathf.Max(1f, Time.time - t0):0} C; flames to {live:0} s"); foreach (var x in CrashWatchThaw.Kinds) Say($"  TIME {what} {x.Id}: {(took[x.Id] >= 0f ? $"{took[x.Id] / 60f:0.0} minutes" : $"not done, {100f * need[x.Id]:0} % when it went out")}");
                 }
@@ -62,6 +62,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             foreach (var k in CrashWatchThaw.Kinds)
             {
+                if (k.Count == 0) continue;
                 var s = w.Sites.First(x => x.Kind == k); var at = new Vector3(s.At.x, 0f, s.At.y); look = at; var side = Quaternion.Euler(0f, s.FaceDeg, 0f) * Vector3.right; float out1 = 0.5f * k.Size.x + 0.9f;
                 Vector3 On(Vector3 p) { p.y = r.GroundY(p.x, p.z); return p; } var stand = On(at + side * (out1 + 1.7f)); T.Player.Teleport(stand + Vector3.up * 0.5f, s.FaceDeg - 90f);
                 yield return Until(() => CrashWatchThaw.Shown.Any(x => x.Site == s), 40f); yield return Wait(3f); stand = On(stand); T.Player.Teleport(stand + Vector3.up * 0.3f, s.FaceDeg - 90f); yield return Wait(1.5f);

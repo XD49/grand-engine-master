@@ -11,6 +11,7 @@ namespace GE.Survival.Thaw
     //   night (1 = a whole night, whatever a night lasts). The warmth is the fire's own, not capped as it is for his body: 11 degrees a kW at it. draws: how strongly the thaw calls the
     //   patrol, 0 = the site calls nobody (a fire there is still a fire). back_days: game days until it lies at another place.
     //   count, apart_m: how many in the world and how far apart; the placement rows (PLACE-1) take these two over.
+    //   The row "sleeper" gives only the thaw of the sleeper (switch thaw.sleeper_big_fire); its place, raid and core are its own.
     //   Every number is a stand-in for the director to tune.
     static class ThawTables
     {

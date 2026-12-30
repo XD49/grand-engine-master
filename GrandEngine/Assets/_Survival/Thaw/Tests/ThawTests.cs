@@ -47,16 +47,16 @@ namespace GE.Survival.Thaw.Tests
             var x = new ThawWorld(3, P(3)); Assert.IsTrue(x.Load(w.Save(), ks)); Assert.AreEqual(w.Save(), x.Save()); Assert.IsFalse(new ThawWorld(4, P(4)).Load(w.Save(), ks));
             w.Step(3 * Day, new Vector2(9999f, 0f), 80f); x.Step(3 * Day, new Vector2(9999f, 0f), 80f); Assert.AreEqual(w.Save(), x.Save(), "and goes on the same");
         }
-        [Test] public void TheTable_ThreeSteps_EachGivesThingsTheGameHas()
+        [Test] public void TheTable_FourSteps_EachGivesThingsTheGameHas()
         {
-            var all = ThawKind.All(); Assert.AreEqual(3, all.Count); var things = TableReader.Get("things"); 
+            var all = ThawKind.All(); Assert.AreEqual(4, all.Count); Assert.AreEqual(0, all.Find(k => k.Id == "sleeper").Count, "the sleeper is not laid by the sites"); var things = TableReader.Get("things"); 
             foreach (var k in all)
             {
-                Assert.Less(k.StallC, k.FullC, k.Id); Assert.Greater(k.TopSpeed, 1f, k.Id + ": a bigger fire must be faster"); Assert.IsNotEmpty(ThawGifts.Roll(k.Id, new System.Random(1)), k.Id);
+                Assert.Less(k.StallC, k.FullC, k.Id); Assert.Greater(k.TopSpeed, 1f, k.Id + ": a bigger fire must be faster"); if (k.Id != "sleeper") Assert.IsNotEmpty(ThawGifts.Roll(k.Id, new System.Random(1)), k.Id);
             }
             foreach (var g in TableReader.Get("thaw_gifts").Rows) { Assert.IsTrue(all.Any(k => k.Id == g.Text("site")), g.Id); Assert.IsTrue(things.Has(g.Text("item")), g.Id + ": " + g.Text("item")); Assert.LessOrEqual(g.Whole("least"), g.Whole("most"), g.Id);
             }
-            Assert.AreEqual(new[] { false, false, true }, all.Select(k => k.Draws > 0f).ToArray());
+            Assert.AreEqual(new[] { false, false, true, true }, all.Select(k => k.Draws > 0f).ToArray());
         }
     }
 }
