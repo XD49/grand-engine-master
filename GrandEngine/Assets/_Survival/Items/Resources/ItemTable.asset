@@ -27,6 +27,11 @@ MonoBehaviour:
     openPerHa: 0
     openTreeM: 2
     openSpacingM: 3
+    openPerHa12k: 0
+    footShare12k: 0.25
+    breakPerHa12k: 15
+    break12kDeg: 32
+    group12k: {x: 1, y: 3}
     perTree: 0
     tree: 0
     patch: {x: 3, y: 7}

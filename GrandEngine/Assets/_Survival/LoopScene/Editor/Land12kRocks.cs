@@ -33,6 +33,9 @@ namespace GE.Survival.LoopScene.EditorTools
             var placed = placer.Area(new Rect(me.x - 125f, me.y - 125f, 250f, 250f)); var cob = new List<Vector2>(); var other = new Dictionary<string, List<Vector2>>();
             foreach (var it in placed) { var p = new Vector2(it.At.x, it.At.z); if (it.Id == "cobble") cob.Add(p); else { if (!other.TryGetValue(it.Id, out var l)) other[it.Id] = l = new List<Vector2>(); l.Add(p); } }
             Say($"ROCKS {tag}: cobbles by the land's rule within 30 / 60 / 120 m: {Three(me, cob)}");
+            { var bank = new List<Vector2>(); var foot = new List<Vector2>(); var brk = new List<Vector2>(); var open = new List<Vector2>();
+              foreach (var it in placed) { if (it.Id != "cobble") continue; var p = new Vector2(it.At.x, it.At.z); (ItemPlacer.IsBreak(it.K) ? brk : ItemPlacer.IsFoot(it.K) ? foot : it.K >= (1 << 20) ? open : bank).Add(p); }
+              Say($"ROCKS {tag}:   by cause, within 30 / 60 / 120 m: on banks (gravel bars) {Three(me, bank)}; at a dead tree's foot {Three(me, foot)}; at the foot of a steep break {Three(me, brk)}; open ground {Three(me, open)}"); }
             { uint h = 2166136261u; void Mx(int v) { unchecked { h = (h ^ (uint)v) * 16777619u; } } foreach (var it in placed) { foreach (var ch in it.Id) Mx(ch); Mx(it.Cx); Mx(it.Cz); Mx(it.K); Mx(it.Member); Mx(Mathf.RoundToInt(it.At.x * 1000f)); Mx(Mathf.RoundToInt(it.At.z * 1000f)); }
               Say($"ROCKS {tag}: every placed thing within 125 m: {placed.Count}, their ids, keys and places hash {h:x8}"); }
             foreach (var kv in other) Say($"ROCKS {tag}:   {kv.Key} within 30 / 60 / 120 m: {Three(me, kv.Value)}");
