@@ -459,6 +459,8 @@ namespace GE.Survival.Loop
         // ---------------- LOOP-E: the bundle a death leaves (the axe, flakes, cobbles, reeds...) ----------------
         public sealed class Bundle { public Transform Go; public List<object> Things; }
         public readonly List<Bundle> Bundles = new List<Bundle>();
+        /// <summary>PACK-WINDOW-1 (play.one_window only): a make's give-back that found no room, laid before him as a bundle</summary>
+        public void DropThings(List<object> things) { var pl = one.Valley.Player.transform; var at = pl.position + pl.forward; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z); MakeBundle(at, things); }
         void MakeBundle(Vector3 at, List<object> things)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "Dropped bundle (LOOP-E)"; Destroy(g.GetComponent<Collider>());

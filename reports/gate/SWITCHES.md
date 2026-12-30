@@ -228,7 +228,7 @@
 ### Work mode and weapon mode
 
 - **Its name in the file:** `play.two_modes`
-- **What it does:** Tab changes between two modes; the pack opens and closes on I instead. While the pack or a list is open Tab does nothing. Work mode is the bar as it is; the rifle stays on his back, also with empty hands. In weapon mode the bar hides and the rifle is in his hands; 1 is the rifle, 5 (or U) the head lamp; 2, 3 and 4 only give a dull "no" for now. The change takes `mode.draw_s`. What he carries is laid at his feet. With `fire.torch` on, a burning stick laid down this way stays lit; without it a loose stick can go out in the wind. A burning stick in his hand is laid flat before him and a little to his right, the flame outward so he sees it, and it warms him there at once; no room on the right, then the left, then straight ahead. Known, not mended: with a built floor under him or at all three places, a step of more than 0.6 m there, or a wall in front of each, the stick is dropped as by Q and warms him as a fire only once it lies still, up to 8 s later.
+- **What it does:** Tab changes between two modes; the pack opens and closes on I instead. While the pack or a list is open Tab does nothing. Work mode is the bar as it is; the rifle stays on his back, also with empty hands. In weapon mode the bar hides and the rifle is in his hands; 1 is the rifle, 5 (or U) the head lamp; 2, 3 and 4 only give a dull "no" for now. The change takes `mode.draw_s`. What he carries is laid at his feet. With `fire.torch` on, a burning stick laid down this way stays lit; without it a loose stick can go out in the wind. A burning stick in his hand is laid flat before him and a little to his right, the flame outward so he sees it, and it warms him there at once. It keeps that place while it burns: it sinks with the snow but does not slide downhill; no room on the right, then the left, then straight ahead. Known, not mended: with a built floor under him or at all three places, a step of more than 0.6 m there, or a wall in front of each, the stick is dropped as by Q and warms him as a fire only once it lies still, up to 8 s later.
 - **Default: OFF.** Off is today: empty hands bring the rifle out, Tab is the pack.
 - **To turn it on:** write `play.two_modes,1`. Works in the play world (read as Play starts). It needs the crash site's part of MODES-1 (Coder 3).
 - **To turn it off again:** delete the row, or write `play.two_modes,0`
@@ -336,3 +336,11 @@
 - **Default: OFF.** Off is the building of today.
 - **To turn it on:** write `grid.frame,1`
 - **To turn it off again:** delete the row, or write `grid.frame,0`
+
+### One pack and make window
+
+- **Its name in the file:** `play.one_window`
+- **What it does:** work in progress on the one window he approved on 30 Dec (pack, equipment, make). So far, with it on, the pack shows 6 places to a row (30 places, 6 x 5), and moving a stack goes through the one new move rule that can never lose or double a thing. The equipment slots, the make list and its queue come in the next steps. No look of its own yet: the game's own pack style.
+- **Default: OFF.** Off means the pack ten to a row and the bench list, exactly as today.
+- **To turn it on:** write `play.one_window,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `play.one_window,0`
