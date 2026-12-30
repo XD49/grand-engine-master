@@ -15,6 +15,7 @@ namespace GE.Survival.Fire
         Light,  // the piece burns, along its whole length
         Embers, // what still flames of the piece goes down to its glowing share
         Take,   // the piece is taken out of the world
+        Char,   // the piece is burnt wood, cold: its bark is char, its wood is all there
     }
 
     public struct WoodAsk
@@ -29,6 +30,7 @@ namespace GE.Survival.Fire
         public static WoodAsk Again(WoodPiece p, Vector3 at, Vector3 dir) => new WoodAsk { Do = WoodDo.Again, P = p, At = at, Dir = dir, Settle = true };
         public static WoodAsk Light(WoodPiece p) => new WoodAsk { Do = WoodDo.Light, P = p };
         public static WoodAsk Embers(WoodPiece p) => new WoodAsk { Do = WoodDo.Embers, P = p };
+        public static WoodAsk Char(WoodPiece p) => new WoodAsk { Do = WoodDo.Char, P = p };
         public static WoodAsk Take(WoodPiece p) => new WoodAsk { Do = WoodDo.Take, P = p };
     }
 
@@ -64,6 +66,7 @@ namespace GE.Survival.Fire
                 case WoodDo.Embers:
                     bool any = false; for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; if (g.S != SegState.Burning) continue; g.S = SegState.Ember; g.Kg = Mathf.Min(g.Kg, W.Set.emberShare * g.Kg0); p.S[i] = g; any = true; } // down to its glowing share, so the fire's own rule keeps it an ember
                     return any ? p : null;
+                case WoodDo.Char: for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Charred = true; p.S[i] = g; } return p;
                 case WoodDo.Take: return W.Pieces.Remove(p) ? p : null;
             }
             return null;

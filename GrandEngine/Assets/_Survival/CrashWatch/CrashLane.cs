@@ -131,9 +131,17 @@ namespace GE.Survival.CrashWatch
 
         // ---- laid once under the crash root: one mesh for all, a capsule for each trunk. groundY is the snow's top
         public int Laid { get; private set; } public int Skipped { get; private set; }
+        // CRASH-LOGS-1: each laid trunk as it is drawn; one is taken out of the picture (and its shape off) while it is real wood
+        public sealed class Drawn { public Vector3 A, B; public float ButtCm, TopCm; public Collider Col; internal int From, N; public bool Shown = true; }
+        public readonly List<Drawn> Lying = new List<Drawn>(); Mesh all; List<int> allIx;
+        public void Show(Drawn d, bool on)
+        {
+            if (d.Shown == on || !all) return; d.Shown = on; if (d.Col) d.Col.enabled = on;
+            var ix = new List<int>(allIx.Count); int at = 0; foreach (var q in Lying) { if (q.Shown) continue; for (int i = at; i < q.From; i++) ix.Add(allIx[i]); at = q.From + q.N; } for (int i = at; i < allIx.Count; i++) ix.Add(allIx[i]); all.SetTriangles(ix, 0, false);
+        }
         public GameObject Build(Transform root, Func<float, float, float> groundY, Material mat)
         {
-            var go = new GameObject("Felled trees of the lane (no wood)"); go.transform.SetParent(root, true); go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); Laid = Skipped = 0;
+            var go = new GameObject("Felled trees of the lane (no wood)"); go.transform.SetParent(root, true); go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); Laid = Skipped = 0; Lying.Clear();
             var v = new List<Vector3>(); var nm = new List<Vector3>(); var ix = new List<int>(); float wk = SizeLook.Wood; var o = new Vector3(legs[0].B.x, groundY(legs[0].B.x, legs[0].B.y), legs[0].B.y); go.transform.position = o;
             foreach (var t in Trunks)
             {
@@ -142,11 +150,11 @@ namespace GE.Survival.CrashWatch
                 for (int i = 0; i <= n; i++) { float k = i / (float)n; var p = Vector2.Lerp(t.Foot, t.Tip, k); hang = Mathf.Max(hang, Mathf.Lerp(y0, y1, k) + up - groundY(p.x, p.y)); }
                 if (hang > R.FloatM) { Skipped++; continue; }
                 float r0 = t.ButtM * wk, r1 = t.TopM * wk; var a = new Vector3(t.Foot.x, y0 + up + r0 * 0.4f, t.Foot.y); var b = new Vector3(t.Tip.x, y1 + up + r1 * 0.4f, t.Tip.y); // a little more than a quarter of it lies in the snow
-                Pole(v, nm, ix, a - o, b - o, r0, r1);
-                var c = new GameObject("felled trunk"); c.transform.SetParent(go.transform, false); c.transform.SetPositionAndRotation(a, Quaternion.FromToRotation(Vector3.up, (b - a).normalized)); var cc = c.AddComponent<CapsuleCollider>(); cc.radius = 0.5f * (r0 + r1); cc.height = (b - a).magnitude; cc.center = Vector3.up * cc.height * 0.5f; Laid++;
+                int from = ix.Count; Pole(v, nm, ix, a - o, b - o, r0, r1);
+                var c = new GameObject("felled trunk"); c.transform.SetParent(go.transform, false); c.transform.SetPositionAndRotation(a, Quaternion.FromToRotation(Vector3.up, (b - a).normalized)); var cc = c.AddComponent<CapsuleCollider>(); cc.radius = 0.5f * (r0 + r1); cc.height = (b - a).magnitude; cc.center = Vector3.up * cc.height * 0.5f; Laid++; Lying.Add(new Drawn { A = a, B = b, ButtCm = t.ButtM * 200f, TopCm = t.TopM * 200f, Col = cc, From = from, N = ix.Count - from });
             }
             foreach (var s in Stubs) { float y = groundY(s.At.x, s.At.y), r = s.ButtM * wk; var foot = new Vector3(s.At.x, y - 0.6f, s.At.y); var ax = Quaternion.AngleAxis(s.LeanDeg, new Vector3(Mathf.Cos(s.LeanYaw * Mathf.Deg2Rad), 0f, -Mathf.Sin(s.LeanYaw * Mathf.Deg2Rad))) * Vector3.up; Pole(v, nm, ix, foot - o, foot + ax * (0.6f + s.HighM) - o, r, r * 0.86f); }
-            var m = new Mesh { name = "felled trees", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(v); m.SetNormals(nm); m.SetTriangles(ix, 0); m.RecalculateBounds(); go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = mat; return go;
+            var m = new Mesh { name = "felled trees", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(v); m.SetNormals(nm); m.SetTriangles(ix, 0); m.RecalculateBounds(); all = m; allIx = ix; go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = mat; return go;
         }
         static void Pole(List<Vector3> v, List<Vector3> nm, List<int> ix, Vector3 a, Vector3 b, float r0, float r1)
         {

@@ -23,11 +23,10 @@ namespace GE.Survival.Place
         }
         public static PlaceWorld World(int seed, GE.Survival.Terrain.TerrainGen g, Vector3 crash, Vector3 eye)
         {
-            var w = new PlaceWorld { Seed = seed, Land = g }; w.Points["first_crash"] = new Vector2(crash.x, crash.z); w.Eyes["watcher"] = (x, z) => CrashWatchRocks.LandSeen(g, eye, x, z); w.Grounds["forest"] = Forest(g) ?? ((x, z) => false); return w;
+            var w = new PlaceWorld { Seed = seed, Land = g }; w.Points["first_crash"] = new Vector2(crash.x, crash.z); w.Eyes["watcher"] = (x, z) => CrashWatchRocks.LandSeen(g, eye, x, z); w.Grounds["forest"] = Forest(g); return w;
         }
-        // TerrainGen.InForest(x, z) (FOREST-GEO-1), looked up by its name until that branch is in the trunk; then this becomes a plain call. Without it, or on a land with no forest, nothing is forest and a row that asks for it gets no place
-        static readonly System.Reflection.MethodInfo inForest = typeof(GE.Survival.Terrain.TerrainGen).GetMethod("InForest", new[] { typeof(float), typeof(float) });
-        public static System.Func<float, float, bool> Forest(GE.Survival.Terrain.TerrainGen g) => inForest == null ? null : (System.Func<float, float, bool>)System.Delegate.CreateDelegate(typeof(System.Func<float, float, bool>), g, inForest);
+        // TerrainGen.InForest is the one that knows (FOREST-GEO-1). On a land with no forest nothing is forest, and a row that asks for it gets no place
+        public static System.Func<float, float, bool> Forest(GE.Survival.Terrain.TerrainGen g) => g.InForest;
         static void Say(CrashWatchRig r)
         {
             var w = World(r.T.Seed, r.T.Gen, r.SpawnAt, r.EyeAt); var faults = new List<string>(); var sb = new StringBuilder(); string F(Vector2 p) => $" ({p.x - r.SpawnAt.x:0} east, {p.y - r.SpawnAt.z:0} north)";
