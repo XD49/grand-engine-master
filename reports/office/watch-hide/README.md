@@ -8,7 +8,7 @@ It works only where the Watcher's gaze itself is on (`WatchGazeSettings`, off to
 
 - **A storm** is blizzard weather with a wind of its own of 10 m/s or more (`watch.hide_storm_wind_ms`, office stand-in). An ordinary night is a blizzard by name, but has 6 m/s, so it does not hide him.
 - **Its own wind** is the wind before the crash zone calms it. A storm hides him in the crash zone too, where the wind at him is only 2 m/s.
-- **Trees:** 3 standing within 6 m of him (`watch.hide_trees_n`, `watch.hide_trees_m`, office stand-ins). A felled tree does not count.
+- **Trees:** 3 standing within 6 m of him (`watch.hide_trees_n`, `watch.hide_trees_m`, office stand-ins). A felled tree does not count, and a stump lower than 1.5 m hides nobody (`watch.hide_tree_min_m`, office stand-in).
 - **Fog alone never hides him** (the director, 25 December).
 
 ## Proven (seed 1, one run, no window: `gate.txt`)
@@ -18,7 +18,18 @@ It works only where the Watcher's gaze itself is on (`WatchGazeSettings`, off to
 - **An ordinary night does not hide him** (22:36). The Watcher locks on and he stays wanted. With the wind limit at 0, the same night does hide him, so the wind decides.
 - **Calm weather, a snowfall and thick fog do not hide him.** The calm and storm checks before nightfall ran at 20:04 (dusk), not at noon.
 - **Trees:** two do not hide him, three do, and he is free after 60 s. With one of the three felled he is in plain sight again.
+- **Stumps:** two trees and three stumps of 0.6 m do not hide him.
 - **The check can fail:** with the rule broken on purpose, 7 checks fail (`gate_red.txt`).
+
+## Proven in home's dead tree forest (30 December, seed 1, one run: `forest.txt`)
+
+The forest is not in `survival/trunk-next` yet. I merged home's `survival/land-soot-1` (`0355791a9`) with this branch on the office PC only and ran the check there, with the forest switched on by the check. That merge is not pushed.
+
+- **The forest hides him where it is thick enough.** He was put at 32 places: 11 had trees near, and he was hidden at 8 of those 11. Within 6 m stood 2 trees at the least, 4 in the middle, 10 at the most. At 1 place only the stumps would have made three.
+- **Among 3 of its trees**, 130 m from where he woke, the Watcher never locks on and he is free after 60 s. With the switch off, at the same place, it locks on and he stays wanted.
+- **He can cut his cover away:** with all but one felled he is in plain sight, and the forest does not put them back.
+- **The burnt trees where he wakes do not hide him.**
+- **The check can fail:** with the rule broken on purpose, 3 checks fail (`forest_red.txt`).
 
 ## Two weather findings, for whoever takes storms later
 
@@ -33,7 +44,8 @@ So the only storm possible today is a night with `world.wind_night_ms` at 10 or 
 
 ## Not proven
 
-- **Trees on today's land.** The land has no place with 3 trees within 6 m (the closest three stand within 8.5 m), so trees hide him nowhere yet. The check planted its own. To be proven once against home's dead tree forest.
+- **Trees on today's land.** The land has no place with 3 trees within 6 m (the closest three stand within 8.5 m), so trees hide him nowhere until the dead forest is in. The ordinary check plants its own.
+- **The forest in the real trunk.** The forest check (`-hideForest -cwForest`) must be run again once the forest is in `survival/trunk-next`. In the trial merge 22 hauler files (10 models, 12 textures) were missing, because they are not on the server. All the forest's own files were there.
 - **How it feels.** No window was open.
 
 ## What the director should look at
