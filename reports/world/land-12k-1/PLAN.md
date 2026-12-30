@@ -31,6 +31,12 @@ Numbers marked (study) are from `reports/world/land-12k-cost-1` and were measure
 - Seed 21's black: 135 s before, 54 s now, 31 s when its net is on the disk. No other editor was open at the start of these runs.
 - Seed 85 still has no place for its third sleeper, before and after. Cause not found yet.
 
+## Bad seeds on the 12 km land (Lead's rulings, 30 Dec)
+- **8**: stays on the list.
+- **91**: on the list until A is in.
+- **32**: on the list until A is in. The crash is refused there with the side rule ON and OFF (9.0 m against the 9 m limit).
+- This is a written list only. No code reads it yet. `BadCrashSeeds` in `CrashWatchRig.cs` is another list, for the old fixed crash point.
+
 ## Known faults
 - **Far camera:** a camera about 140 m from the player shows a pale, hard-edged slab of land near it. With the player standing there, and from his own camera, it is gone. Seen on seed 1 at one place; the mesh is not named. It does not matter in play; a film camera away from him would show it.
 
