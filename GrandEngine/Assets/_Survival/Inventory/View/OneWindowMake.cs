@@ -66,7 +66,7 @@ namespace GE.Survival.Inventory
             {
                 var rr = QueueRow(i); var o = new Row();
                 o.Rt = Group(win, "making " + i); Put(o.Rt, rr);
-                o.Name = Write(win, 15, TextAnchor.MiddleLeft, ink, default); // the window's own coordinates, as the bar and the cancel (inside the row it sat off the panel) Put(o.Name.rectTransform, new Rect(rr.x, rr.y, 190f, rr.height));
+                o.Name = Write(win, 15, TextAnchor.MiddleLeft, ink, default); Put(o.Name.rectTransform, new Rect(rr.x, rr.y, 190f, rr.height)); // the window's own coordinates, as the bar and the cancel (inside the row it sat off the panel)
                 o.Bar = Box(win, "time", C(20, 20, 20, 0.9f)).rectTransform; Put(o.Bar, new Rect(rr.x + 196f, rr.y + 8f, rr.width - 196f - 34f, 6f));
                 o.Fill = Box(win, "time done", ink).rectTransform; Put(o.Fill, new Rect(rr.x + 196f, rr.y + 8f, 0f, 6f));
                 o.Cancel = Box(win, "cancel", C(60, 30, 28, 0.9f)); Put(o.Cancel.rectTransform, CancelRect(i));
