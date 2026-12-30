@@ -40,7 +40,7 @@ namespace GE.Survival.Loop.EditorTools
             {
                 Read();
                 sb.AppendLine($"FIRE WEIGHT MEASURE (FIRE-WEIGHT-1): haul.one_weight off against on; wood drawn x{wood:0.##}, sticks x{dropStick:0.##}, kindling x{dropKindling:0.##}; wind {Wind:0} m/s, wet {Wet:0.0}, dt {Dt:0.0} s; fire.fat_sticks off");
-                Alone(sb); Catch(sb); Hull(sb); Fed(sb); Torch(sb); Words(sb);
+                Alone(sb); Keep(sb); Together(sb); Catch(sb); StartWarmth(sb); Hull(sb); Fed(sb); Torch(sb); Words(sb);
             }
             finally
             {
@@ -120,6 +120,60 @@ namespace GE.Survival.Loop.EditorTools
                 }
         }
 
+
+        // 1b. WHY a lone piece loses its flame (WoodFire.Step, the line "g.QOther + self - snowKw < need": a burning segment turns to embers when
+        // its own heat back (self = selfShare x its flame kW at full rate) and its neighbours' are under the keep need, KeepNeed(FireCm) x (1 + windKeep x wind))
+        static void Keep(StringBuilder sb)
+        {
+            sb.AppendLine("== 1b. the keep rule, one segment of a lone piece at the start of its burn: its own heat back (self) against what it needs to keep its flame (need), kW");
+            foreach (var kind in Four)
+                for (int o = 0; o < 2; o++)
+                {
+                    Mode(o == 1); var f = new WoodFire(Fs()); var p = Lay(f, kind, Vector3.zero, 0f); f.FireThickAgain(); var S = f.Set;
+                    float self = S.selfShare * S.kjPerKg * 2f * p.S[0].Kg0 / f.LifeS(p.LifeCm), need = f.KeepNeed(p.FireCm);
+                    sb.AppendLine($"  {Says[kind],-9} {OO(o)}: {p.FireCm:0.0} cm counted, {p.S[0].Kg0:0.000} kg a segment, burns {f.LifeS(p.LifeCm):0} s; self {self:0.000}  need calm {need:0.000}, in 2 m/s {need * (1f + S.windKeep * 2f):0.000}  -> {(self >= need * (1f + S.windKeep * 2f) ? "keeps" : self >= need ? "keeps in calm only" : "loses its flame")} alone");
+                }
+        }
+
+        // 1c. from how many pieces side by side (touching as drawn, all lit) does the flame hold
+        static void Together(StringBuilder sb)
+        {
+            sb.AppendLine("== 1c. pieces side by side, touching as drawn, all lit, wet as above: how long the flame lasts (calm / wind 2 m/s)");
+            foreach (var kind in new[] { "stick", "twig" })
+                for (int o = 0; o < 2; o++)
+                {
+                    var line = new StringBuilder();
+                    for (int n = 1; n <= 5; n++)
+                    {
+                        var r = new string[2];
+                        for (int wi = 0; wi < 2; wi++)
+                        {
+                            Mode(o == 1); var f = new WoodFire(Fs()); float gap = 2f * DrawnR(kind);
+                            for (int k = 0; k < n; k++) { var p = f.Make(kind, Wet, new Vector3(0f, gap * 0.5f, gap * k), new Vector3(Len(kind), gap * 0.5f, gap * k)); f.Pieces.Add(p); }
+                            f.FireThickAgain(); foreach (var p in f.Pieces) Burn(p);
+                            float t = 0f, end = 0f; while (t < 4f * 3600f) { f.Step(Dt, Vector2.right, wi == 0 ? 0f : Wind); t += Dt; if (Flame(f)) end = t; if (!Hot(f)) break; }
+                            r[wi] = Time(end);
+                        }
+                        line.Append($" | {n}: {r[0]} / {r[1]}");
+                    }
+                    sb.AppendLine($"  {Says[kind],-9} {OO(o)}:{line}");
+                }
+        }
+
+        // 2b. warmth to him from the small start alone (6 kindling, 6 sticks; one kindling lit with a match), at 1 m and 2 m from its middle
+        static void StartWarmth(StringBuilder sb)
+        {
+            sb.AppendLine("== 2b. warmth from the small start alone (6 kindling, 6 sticks, a match), C felt at 1 m / 2 m from its middle (no setting names his usual distance; both given)");
+            float[] at = { 30f, 60f, 120f, 180f, 300f, 600f, 900f, 1200f, 1800f };
+            for (int o = 0; o < 2; o++)
+            {
+                Mode(o == 1); var f = new WoodFire(Fs(0.01f)); var bed = Start(f, out _); f.FireThickAgain(); f.Light(bed[2], bed[2].S[0].At, true);
+                float t = 0f; int ai = 0; var row = new StringBuilder();
+                while (ai < at.Length) { f.Step(Dt, Vector2.right, Wind); t += Dt; if (t >= at[ai]) { row.Append($" | {Time(at[ai])} {f.FeltC(new Vector3(0f, 0.5f, 1f)):0.0} / {f.FeltC(new Vector3(0f, 0.5f, 2f)):0.0}"); ai++; } }
+                sb.AppendLine($"  {OO(o)}:{row}");
+            }
+        }
+
         // the small start, as the play world rests it: 6 kindling side by side, 6 sticks across on top
         static List<WoodPiece> Start(WoodFire f, out float top)
         {
@@ -141,7 +195,7 @@ namespace GE.Survival.Loop.EditorTools
                     var f = new WoodFire(Fs(0.01f)); var bed = Start(f, out float top);
                     var p = Lay(f, kind, new Vector3(0f, top + DrawnR(kind), 0f), 0f); f.FireThickAgain();
                     var lit = f.Light(bed[2], bed[2].S[0].At, true);
-                    float t = 0f, allKindling = -1f, allSticks = -1f, piece = -1f, whole = -1f, flameEnd = 0f, kwh = 0f;
+                    float t = 0f, allKindling = -1f, allSticks = -1f, piece = -1f, whole = -1f, flameEnd = 0f, kwh = 0f, pFlame = -1f, pHot = -1f;
                     while (t < 6f * 3600f)
                     {
                         f.Step(Dt, Vector2.right, Wind); t += Dt; kwh += Kw(f) * Dt / 3600f; if (Flame(f)) flameEnd = t;
@@ -149,9 +203,10 @@ namespace GE.Survival.Loop.EditorTools
                         if (allSticks < 0f && All(bed, 6, 12)) allSticks = t;
                         if (piece < 0f && Any(p)) piece = t;
                         if (whole < 0f && Every(p)) whole = t;
+                        if (Any(p)) pFlame = t; if (HotP(p)) pHot = t;
                         if (!Hot(f) && t > 60f) break;
                     }
-                    sb.AppendLine($"  {Says[kind],-9} {OO(o)}: match {lit}; all kindling flamed by {Time(allKindling)}, all sticks by {Time(allSticks)}; the {Says[kind]} first flames at {Time(piece)}, all along at {Time(whole)}; flame gone at {Time(flameEnd)}; {kwh:0.000} kWh");
+                    sb.AppendLine($"  {Says[kind],-9} {OO(o)}: match {lit}; all kindling flamed by {Time(allKindling)}, all sticks by {Time(allSticks)}; the {Says[kind]} first flames at {Time(piece)}, all along at {Time(whole)}; the {Says[kind]} itself flames until {Time(pFlame)} and glows until {Time(pHot)}; the fire's flame gone at {Time(flameEnd)}; {kwh:0.000} kWh");
                 }
             for (int o = 0; o < 2; o++)
             {
@@ -159,6 +214,7 @@ namespace GE.Survival.Loop.EditorTools
                 sb.AppendLine($"  a match {OO(o)}: one kindling {w.Light(tw, tw.S[0].At, true)}, one stick {w.Light(st, st.S[0].At, true)}, one split log {w.Light(lg, lg.S[0].At, true)}");
             }
         }
+        static bool HotP(WoodPiece p) { foreach (var s in p.S) if (s.S == SegState.Burning || s.S == SegState.Ember) return true; return false; }
         static bool Any(WoodPiece p) { foreach (var s in p.S) if (s.S == SegState.Burning) return true; return false; }
         static bool Every(WoodPiece p) { foreach (var s in p.S) if (s.S != SegState.Burning && s.S != SegState.Ember && s.S != SegState.Ash) return false; return true; }
         static bool All(List<WoodPiece> ps, int a, int b) { for (int i = a; i < b; i++) if (!Every(ps[i])) return false; return true; }
@@ -186,14 +242,14 @@ namespace GE.Survival.Loop.EditorTools
                 var f = new WoodFire(Fs(0.01f)); float r = cm / 200f * wood; var ps = new List<WoodPiece>();
                 for (int k = 0; k < cs.hullFireLit; k++) { var q = new Vector3(0f, r, (k - (cs.hullFireLit - 1) * 0.5f) * 2f * r); var p = f.MakeOf("branch", cm, cs.wreckWoodLenM, Wet, q - Vector3.right * cs.wreckWoodLenM * 0.5f, q + Vector3.right * cs.wreckWoodLenM * 0.5f); f.Pieces.Add(p); ps.Add(p); }
                 f.FireThickAgain(); float kg = 0f; foreach (var p in ps) { kg += Kg(p); Burn(p); }
-                float t = 0f, flameEnd = 0f, kwh = 0f; var felt = new StringBuilder(); float next = 3600f;
+                float t = 0f, flameEnd = 0f, kwh = 0f; var felt = new StringBuilder(); float next = 60f;
                 while (t < nightS * 1.5f)
                 {
                     f.Step(Dt, Vector2.right, Wind); t += Dt; kwh += Kw(f) * Dt / 3600f; if (Flame(f)) flameEnd = t;
-                    if (t >= next) { felt.Append($" {next / 3600f:0}h {f.FeltC(new Vector3(0f, 0.5f, 1f)):0.0}"); next += 3600f; }
+                    if (t >= next) { felt.Append($" | {next / 60f:0} min {f.FeltC(new Vector3(0f, 0.5f, 1f)):0.0} / {f.FeltC(new Vector3(0f, 0.5f, 2f)):0.0}"); next += next < 300f ? 60f : 120f; }
                     if (!Hot(f)) break;
                 }
-                sb.AppendLine($"  {OO(o)}: {kg:0.00} kg of wood; flames until {Time(flameEnd)} ({flameEnd / nightS * 100f:0}% of the night), glows until {Time(t)}; {kwh:0.00} kWh; warmth C at 1 m each hour:{felt}");
+                sb.AppendLine($"  {OO(o)}: {kg:0.00} kg of wood; flames until {Time(flameEnd)} ({flameEnd / nightS * 100f:0}% of the night), glows until {Time(t)}; {kwh:0.00} kWh; warmth C at 1 m / 2 m:{felt}");
             }
         }
 
