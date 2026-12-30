@@ -75,12 +75,21 @@ namespace GE.Survival.CrashWatch
         // a raid begins (or the patrol is cleared): no machine stays held by me
         void OwnRelease() { if (!Swarm) return; for (int k = 0; k < Swarm.Count; k++) { if (Swarm.IsAlive(k) && !Swarm.FromRaid[k] && ownGen[k] == Swarm.Gen[k]) { Swarm.Leaving[k] = false; Swarm.HasRunTo[k] = 0; } own[k] = Own.Job; } lookers = false; if (squad != Squad.Route) { squad = Squad.Route; squadT = Time.time; } }
 
+        // a gate's: with one site the list gives the same fire points in the same order as the rig's own fields, which the patrol read before
+        public static readonly bool ProbePlaces = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwPlaces") >= 0; public static int PlacesAsked, PlacesWrong;
+        void PlacesSame()
+        {
+            var was = new List<Vector3>(r.FirePoints); if (r.HullNightLaid) was.Add(r.HullFireAt); int i = 0; bool ok = true; foreach (var p in r.Places) if (p.Kind == PlaceKind.CrashFire || p.Kind == PlaceKind.HullFire) { ok &= i < was.Count && was[i] == p.At; i++; } ok &= i == was.Count;
+            if (r.HullNightLaid) ok &= r.PlaceNear(PlaceKind.Opening, r.HullBodyAt, out var o) && o.At == r.HullBodyAt && o.Out == Flat(r.WakeView).normalized;
+            PlacesAsked++; if (!ok) PlacesWrong++; if (!ok || PlacesAsked == 1 || PlacesAsked % 60 == 0) Debug.Log($"CWPROBE   PLACES: {(PlacesWrong == 0 ? "PASS" : "FAIL")} asked {PlacesAsked} times, {PlacesWrong} not the same as the rig's own fields; {r.Places.Count} entries, {was.Count} fires");
+        }
         // the fires that burn now (a crash fire or the hull fire with more than half a kW of wood within 2 m), read once a second
         void Burning()
         {
             if (Time.time - burnT < 1f) return; burnT = Time.time; burning.Clear(); if (!fire || fire.W == null) return;
             void Ask(Vector3 at) { float kw = 0f; foreach (var g in fire.W.Groups) if (Flat(g.At - at).magnitude < 2f) kw += g.Kw; if (kw > 0.5f) { burning.Add(at); Raise(Fire, at); /* the source: a burning fire is a point of interest, seen */ } }
-            for (int i = 0; i < r.FirePoints.Count; i++) Ask(r.FirePoints[i]); if (r.HullNightLaid) Ask(r.HullFireAt);
+            foreach (var p in r.Places) if (p.Kind == PlaceKind.CrashFire || p.Kind == PlaceKind.HullFire) Ask(p.At); // CRASH-KINDS: every site's fires, from the rig's one list
+            if (ProbePlaces) PlacesSame();
             if (SearchOn) foreach (var g in fire.W.Groups) if (!g.Held && g.Kw > 0.5f && !FireWithin(g.At, 2f, out _)) { burning.Add(g.At); Raise(Fire, g.At); } // PATROL-SEARCH-1: any fire is a signal, his own too, not only the wreck's
         }
         bool FireWithin(Vector3 p, float m, out Vector3 at) { at = p; float bd = m; bool any = false; foreach (var f in burning) { float d = Flat(f - p).magnitude; if (d < bd) { bd = d; at = f; any = true; } } return any; }
