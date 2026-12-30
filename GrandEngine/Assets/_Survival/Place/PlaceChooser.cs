@@ -8,7 +8,7 @@ namespace GE.Survival.Place
     {
         public PlaceRule Rule; public readonly List<Vector2> At = new List<Vector2>(); public readonly List<string> Dropped = new List<string>(); // the wishes given up, in order
         public readonly List<PlaceSpot> Spots = new List<PlaceSpot>(); // At with their numbers
-        public int MustsAsked, WaysAsked; public bool KeyShort => At.Count < Rule.Key;
+        public int Wanted, MustsAsked, WaysAsked; public bool KeyShort => At.Count < Rule.Key;
         internal Vector2[] All; internal int[] Order; internal sbyte[] Ok; internal Func<Vector2, bool> Must; // every spot of the row: a place that comes back is taken from the rest, in the same order
         internal bool Passes(int k) { if (Ok[k] == 0) { MustsAsked++; Ok[k] = (sbyte)(Must(All[k]) ? 1 : -1); } return Ok[k] > 0; }
 
@@ -34,33 +34,41 @@ namespace GE.Survival.Place
         static uint Salt(string id) { uint h = 2166136261u; foreach (char c in id) h = Mix(h, c); return h; }
         static float H01(int seed, uint row, int k, uint draw) => (Mix(Mix(Mix(Mix(2166136261u, unchecked((uint)seed)), row), (uint)k), draw) >> 8) / 16777216f;
 
+        /// <summary>Spot k of a row whose ring lies round several points: they take turns</summary>
+        public static Vector2 Spot(PlaceRule r, int seed, IReadOnlyList<Vector2> from, int k) => Spot(r, seed, from[k % from.Count], k);
+        /// <summary>How many places the row gets: count, or for a row with a rate that many for each km2 of its ground in the ring (share: how much of the ring is that ground), never under key, never over count</summary>
+        public static int HowMany(PlaceRule r, float share) => r.PerKm2 <= 0f ? r.Count : Mathf.Clamp(Mathf.RoundToInt(r.PerKm2 * share * Mathf.PI * (r.FromMaxM * r.FromMaxM - r.FromMinM * r.FromMinM) * 1e-6f), r.Key, r.Count);
+
         public static Vector2 Spot(PlaceRule r, int seed, Vector2 from, int k)
         {
             uint s = Salt(r.Id); float a = H01(seed, s, k, 1) * 2f * Mathf.PI, d = Mathf.Sqrt(Mathf.Lerp(r.FromMinM * r.FromMinM, r.FromMaxM * r.FromMaxM, H01(seed, s, k, 2)));
             return new Vector2(from.x + Mathf.Sin(a) * d, from.y + Mathf.Cos(a) * d);
         }
 
-        public static Placed Choose(PlaceRule r, int seed, Vector2 from, Func<Vector2, bool> must, Func<Vector2, float, float> way)
+        public static Placed Choose(PlaceRule r, int seed, Vector2 from, Func<Vector2, bool> must, Func<Vector2, float, float> way) => Choose(r, seed, new[] { from }, r.Count, must, (_, p, over) => way(p, over));
+        /// <summary>from: the points the ring lies round, one or more; count: how many are wanted (HowMany)</summary>
+        public static Placed Choose(PlaceRule r, int seed, IReadOnlyList<Vector2> from, int count, Func<Vector2, bool> must, Func<Vector2, Vector2, float, float> way)
         {
+            if (from.Count == 0) return new Placed { Rule = r, Wanted = count, All = new Vector2[0], Order = new int[0], Ok = new sbyte[0], Must = must };
             int n = r.Tries; uint salt = Salt(r.Id); var at = new Vector2[n]; var rank = new float[n]; var order = new int[n];
             for (int k = 0; k < n; k++) { at[k] = Spot(r, seed, from, k); rank[k] = H01(seed, salt, k, 3); order[k] = k; }
             Array.Sort(order, (a, b) => rank[a] != rank[b] ? rank[a].CompareTo(rank[b]) : a.CompareTo(b));
-            var ok = new sbyte[n]; var res = new Placed { Rule = r, All = at, Order = order, Ok = ok, Must = must }; var ways = new float[n]; for (int k = 0; k < n; k++) ways[k] = -1f; int bestDrop = 0;
+            var ok = new sbyte[n]; var res = new Placed { Rule = r, Wanted = count, All = at, Order = order, Ok = ok, Must = must }; var ways = new float[n]; for (int k = 0; k < n; k++) ways[k] = -1f; int bestDrop = 0;
             for (int drop = 0; drop <= r.Wishes.Count; drop++) // all wishes, then without the first, and so on; never without a must
             {
                 var won = new List<Vector2>(); var ids = new List<int>();
                 foreach (int k in order)
                 {
-                    if (won.Count >= r.Count) break; if (ok[k] < 0) continue; var p = at[k]; bool free = true;
+                    if (won.Count >= count) break; if (ok[k] < 0) continue; var p = at[k]; bool free = true;
                     foreach (var w in won) if ((p - w).sqrMagnitude < r.ApartM * r.ApartM) { free = false; break; }
-                    for (int i = drop; free && i < r.Wishes.Count; i++) if (r.Wishes[i].Kind == "turn") foreach (var w in won) if (Vector2.Angle(p - from, w - from) < r.Wishes[i].Value) { free = false; break; }
+                    for (int i = drop; free && i < r.Wishes.Count; i++) if (r.Wishes[i].Kind == "turn") foreach (var w in won) if (Vector2.Angle(p - from[k % from.Count], w - from[k % from.Count]) < r.Wishes[i].Value) { free = false; break; }
                     if (!free) continue;
                     if (!res.Passes(k)) continue;
-                    for (int i = drop; free && i < r.Wishes.Count; i++) if (r.Wishes[i].Kind == "way") { if (ways[k] < 0f) { res.WaysAsked++; ways[k] = way(p, r.Wishes[i].Value); } if (ways[k] > r.Wishes[i].Value) free = false; }
+                    for (int i = drop; free && i < r.Wishes.Count; i++) if (r.Wishes[i].Kind == "way") { if (ways[k] < 0f) { res.WaysAsked++; ways[k] = way(from[k % from.Count], p, r.Wishes[i].Value); } if (ways[k] > r.Wishes[i].Value) free = false; }
                     if (free) { won.Add(p); ids.Add(k); }
                 }
                 if (drop == 0 || won.Count > res.At.Count) { res.At.Clear(); res.At.AddRange(won); res.Spots.Clear(); foreach (int k in ids) res.Spots.Add(new PlaceSpot { Row = r.Id, Id = k, At = at[k] }); bestDrop = drop; } // a wish is given up only when that places more
-                if (res.At.Count >= r.Count) break;
+                if (res.At.Count >= count) break;
             }
             for (int i = 0; i < bestDrop; i++) res.Dropped.Add(r.Wishes[i].Word); return res;
         }

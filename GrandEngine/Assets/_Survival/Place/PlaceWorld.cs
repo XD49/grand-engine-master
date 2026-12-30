@@ -38,7 +38,8 @@ namespace GE.Survival.Place
     /// <summary>One world to place in: the seed, its land, the points and the eyes the rows may name</summary>
     public sealed class PlaceWorld
     {
-        public int Seed; public TerrainGen Land; public readonly Dictionary<string, Vector2> Points = new Dictionary<string, Vector2>(); public readonly Dictionary<string, Func<float, float, bool>> Eyes = new Dictionary<string, Func<float, float, bool>>();
+        public int Seed; public TerrainGen Land; public readonly Dictionary<string, Vector2> Points = new Dictionary<string, Vector2>(); public readonly Dictionary<string, Func<float, float, bool>> Eyes = new Dictionary<string, Func<float, float, bool>>(), Grounds = new Dictionary<string, Func<float, float, bool>>(); // Grounds: is this spot that ground
+        readonly Dictionary<string, Placed> done = new Dictionary<string, Placed>(); // a row is worked out once, and the rows it leans on before it: who asks first changes nothing
 
         public bool Must(PlaceRule r, Vector2 p, Func<float, float, bool> eye)
         {
@@ -49,10 +50,16 @@ namespace GE.Survival.Place
         /// <summary>null and why, when the row names a point or an eye this world does not have</summary>
         public Placed Place(PlaceRule r, out string why)
         {
-            why = null; Func<float, float, bool> eye = null;
-            if (!Points.TryGetValue(r.From, out var from)) { why = $"{r.Id}: there is no point \"{r.From}\" in this world"; return null; }
+            why = null; if (done.TryGetValue(r.Id, out var had) && had.Rule == r) return had; Func<float, float, bool> eye = null, ground = null; var from = new List<Vector2>(); var off = new List<Vector2>();
+            Placed Row(PlaceRule q, out string no) { var p = Place(q, out no); if (p == null) no = $"{r.Id} leans on {no}"; return p; }
+            var round = r.Above?.Find(q => q.Id == r.From); if (Points.TryGetValue(r.From, out var point)) from.Add(point); else if (round != null) { var p = Row(round, out why); if (p == null) return null; from.AddRange(p.At); }
+            else { why = $"{r.Id}: there is no point \"{r.From}\" in this world, and no row above it of that name"; return null; }
             if (r.SeenBy.Length > 0 && !Eyes.TryGetValue(r.SeenBy, out eye)) { why = $"{r.Id}: there is no eye \"{r.SeenBy}\" in this world"; return null; }
-            return PlaceChooser.Choose(r, Seed, from, p => Must(r, p, eye), (p, over) => LandAsk.WayDeg(Land, from, p, over));
+            if (r.Ground.Length > 0 && !Grounds.TryGetValue(r.Ground, out ground)) { why = $"{r.Id}: this world does not know the ground \"{r.Ground}\""; return null; }
+            if (r.ClearM > 0f && r.Above != null) foreach (var q in r.Above) { var p = Row(q, out why); if (p == null) return null; off.AddRange(p.At); }
+            float share = 1f; if (r.PerKm2 > 0f && ground != null && from.Count > 0) { int n = 0; for (int k = 0; k < r.Tries; k++) { var p = PlaceChooser.Spot(r, Seed, from, k); if (ground(p.x, p.y)) n++; } share = n / (float)r.Tries; }
+            bool Clear(Vector2 p) { foreach (var q in off) if ((q - p).sqrMagnitude < r.ClearM * r.ClearM) return false; return true; }
+            return done[r.Id] = PlaceChooser.Choose(r, Seed, from, PlaceChooser.HowMany(r, share), p => Clear(p) && (ground == null || ground(p.x, p.y)) && Must(r, p, eye), (a, p, over) => LandAsk.WayDeg(Land, a, p, over));
         }
     }
 }

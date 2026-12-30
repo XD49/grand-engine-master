@@ -9,10 +9,10 @@ namespace GE.Survival.Place.Tests
 {
     public class PlaceTests
     {
-        const string Head = "id,scope,count,key,tries,apart_m,from,from_min_m,from_max_m,slope_deg,slope_reach_m,water_m,seen_by,wishes,note\n";
+        const string Head = "id,scope,count,key,tries,apart_m,from,from_min_m,from_max_m,slope_deg,slope_reach_m,water_m,seen_by,wishes,ground,per_km2,clear_m,note\n";
         static PlaceRule Rule(string row) { var t = TableReader.Parse(TableReader.Spec("places"), Head + row, "test"); Assert.IsFalse(t.Refused, string.Join("\n", t.Faults)); var f = new List<string>(); var l = PlaceRule.All(t, f); Assert.IsEmpty(f); return l[0]; }
         static string Why(string row) { var t = TableReader.Parse(TableReader.Spec("places"), Head + row, "test"); if (t.Refused) return t.Faults[0]; var f = new List<string>(); Assert.IsEmpty(PlaceRule.All(t, f)); return f[0]; }
-        const string Row = "a,world,3,0,256,150,p,300,600,20,25,25,,way_25;turn_60,";
+        const string Row = "a,world,3,0,256,150,p,300,600,20,25,25,,way_25;turn_60,,,,";
         static readonly Vector2 C = new Vector2(1000f, -500f);
         static Placed Go(PlaceRule r, int seed, System.Func<Vector2, bool> must = null, System.Func<Vector2, float> way = null) => PlaceChooser.Choose(r, seed, C, must ?? (_ => true), (p, _) => way == null ? 0f : way(p));
 
@@ -27,7 +27,7 @@ namespace GE.Survival.Place.Tests
         }
         [Test] public void AnotherRowOrAnotherOrderChangesNothing()
         {
-            var t = TableReader.Parse(TableReader.Spec("places"), Head + "b,world,5,0,64,20,p,10,90,20,5,5,,,\n" + Row, "test"); var l = PlaceRule.All(t, new List<string>()); Assert.AreEqual(2, l.Count);
+            var t = TableReader.Parse(TableReader.Spec("places"), Head + "b,world,5,0,64,20,p,10,90,20,5,5,,,,,,\n" + Row, "test"); var l = PlaceRule.All(t, new List<string>()); Assert.AreEqual(2, l.Count);
             CollectionAssert.AreEqual(Go(Rule(Row), 7).At, Go(l[1], 7).At); Assert.AreEqual(5, Go(l[0], 7).At.Count);
         }
         [Test] public void RingSpacingAndTurnHold([NUnit.Framework.Range(1, 20)] int seed)
@@ -67,6 +67,25 @@ namespace GE.Survival.Place.Tests
             bool was = PlaceSwitch.Shadow; var on = PlaceSwitch.ShadowOn; PlaceSwitch.ShadowOn = null;
             try { PlaceSwitch.Shadow = true; typeof(PlaceSwitch).GetMethod("ResetStatics", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).Invoke(null, null); Assert.IsTrue(PlaceSwitch.Shadow); }
             finally { PlaceSwitch.Shadow = was; PlaceSwitch.ShadowOn = on; }
+        }
+
+        // ---- step 2: a rate for each km2 of its ground, and a ring round another row's places ----
+        static List<PlaceRule> Rules(string rows) { var t = TableReader.Parse(TableReader.Spec("places"), Head + rows, "test"); Assert.IsFalse(t.Refused, string.Join("\n", t.Faults)); var f = new List<string>(); var l = PlaceRule.All(t, f); Assert.IsEmpty(f); return l; }
+        [Test] public void ARateCountsTheGroundNotTheRing()
+        {
+            var r = Rules("box,world,20,2,512,50,p,0,1000,20,5,5,,,forest,2,,\n")[0]; Assert.AreEqual(6, PlaceChooser.HowMany(r, 1f)); Assert.AreEqual(3, PlaceChooser.HowMany(r, 0.5f)); // 3.14 km2 of ring
+            Assert.AreEqual(2, PlaceChooser.HowMany(r, 0f), "never under key"); Assert.AreEqual(20, PlaceChooser.HowMany(Rules("box,world,20,2,512,50,p,0,9000,20,5,5,,,forest,2,,\n")[0], 1f), "never over count"); Assert.AreEqual(3, PlaceChooser.HowMany(Rule(Row), 0.1f), "no rate: the count");
+        }
+        [Test] public void ARingRoundSeveralPointsServesEach()
+        {
+            var r = Rule("s,world,8,0,512,60,hull,100,300,20,5,5,,,,,,"); var hulls = new[] { C, C + new Vector2(2000f, 0f), C + new Vector2(0f, 2000f) }; var p = PlaceChooser.Choose(r, 7, hulls, 8, _ => true, (_, _, _) => 0f); Assert.AreEqual(8, p.At.Count); var near = new HashSet<int>();
+            foreach (var q in p.At) { int n = System.Array.FindIndex(hulls, h => (h - q).magnitude <= 300.1f); Assert.GreaterOrEqual(n, 0); Assert.GreaterOrEqual((hulls[n] - q).magnitude, 99.9f); near.Add(n); }
+            Assert.Greater(near.Count, 1); Assert.AreEqual(0, PlaceChooser.Choose(r, 7, new Vector2[0], 8, _ => true, (_, _, _) => 0f).At.Count, "no hull, no soldier, no error");
+        }
+        [Test] public void ARowKnowsOnlyTheRowsAboveIt() { var l = Rules(Row + "\n" + Row.Replace("a,world", "b,world") + "\n" + Row.Replace("a,world", "c,world") + "\n"); CollectionAssert.AreEqual(new[] { "a", "b" }, l[2].Above.Select(q => q.Id)); Assert.IsEmpty(l[0].Above); }
+        [Test] public void AGroundOrAPointThatIsNotThereIsSaid()
+        {
+            var w = new PlaceWorld { Seed = 1 }; Assert.IsNull(w.Place(Rules(Row)[0], out var why)); StringAssert.Contains("no point", why); w.Points["p"] = C; Assert.IsNull(w.Place(Rules(Row.Replace("turn_60,", "turn_60,forest"))[0], out why)); StringAssert.Contains("forest", why);
         }
     }
 }

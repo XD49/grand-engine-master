@@ -51,7 +51,7 @@ namespace GE.Survival.Place.EditorTools
                 {
                     Placed p = null; string why = null; double nm = Ms(() => p = w.Place(r, out why)); if (p == null) { Red($"seed {seed}: {why}"); continue; }
                     all += Key(p); for (int i = 0; i < p.At.Count; i++) Judge(w, r, p, i, seed, crash, eye); if (p.KeyShort) Red($"seed {seed} {r.Id}: {p.At.Count} placed, {r.Key} must exist");
-                    if (r.Id != "sleeper_first") { Say($"seed {seed} {r.Id}: {p.At.Count} of {r.Count}, dropped: {(p.Dropped.Count == 0 ? "none" : string.Join(" ", p.Dropped))}, {nm:0} ms"); continue; }
+                    if (r.Id != "sleeper_first") { Say($"seed {seed} {r.Id}: {p.At.Count} of {p.Wanted}, dropped: {(p.Dropped.Count == 0 ? "none" : string.Join(" ", p.Dropped))}, {nm:0} ms"); continue; }
                     sum.Today += today.Count; sum.New += p.At.Count; if (p.At.Count < today.Count) sum.Fewer++; sum.TodayMs += tm; sum.NewMs += nm; sum.TodayMost = System.Math.Max(sum.TodayMost, tm); sum.NewMost = System.Math.Max(sum.NewMost, nm);
                     string d = p.Dropped.Count == 0 ? "none" : string.Join(" ", p.Dropped); Add(sum.Dropped, d); Add(sum.Got, p.At.Count.ToString()); var c = new Vector2(crash.x, crash.z);
                     Say($"seed {seed}: today {today.Count} in {tm:0} ms:{Facts(w, S, crash, eye, today)} | new {p.At.Count} in {nm:0} ms, dropped: {d}:{Facts(w, S, crash, eye, p.At)}{(p.At.Count < today.Count ? " | FEWER THAN TODAY" : "")}");
@@ -81,11 +81,12 @@ namespace GE.Survival.Place.EditorTools
         // every must of the row, asked with today's own code
         static void Judge(PlaceWorld w, PlaceRule r, Placed p, int i, int seed, Vector3 crash, Vector3 eye)
         {
-            var g = w.Land; var q = p.At[i]; string bad = ""; var from = w.Points[r.From]; float d = (q - from).magnitude; if (d < r.FromMinM - 0.1f || d > r.FromMaxM + 0.1f) bad += $" {d:0} m from {r.From};";
+            var g = w.Land; var q = p.At[i]; string bad = ""; float d = float.MaxValue; bool ring = false; foreach (var from in From(w, r)) { float e = (q - from).magnitude; d = Mathf.Min(d, e); ring |= e >= r.FromMinM - 0.1f && e <= r.FromMaxM + 0.1f; } if (!ring) bad += $" {d:0} m from the nearest {r.From};"; if (r.ClearM > 0f) foreach (var u in r.Above) foreach (var o in w.Place(u, out _).At) if ((o - q).magnitude < r.ClearM) bad += $" {(o - q).magnitude:0} m from a {u.Id};";
             float st = CrashWatchSleepers.Steepest(g, q.x, q.y, r.SlopeReachM); if (st > r.SlopeDeg) bad += $" {st:0.0} degrees;"; float wd = g.Info(q.x, q.y, r.WaterM + 4f).WaterDist; if (wd <= r.WaterM) bad += $" water at {wd:0.0} m;";
             if (r.SeenBy == "watcher" && !CrashWatchRocks.LandSeen(g, eye, q.x, q.y)) bad += " not seen;"; for (int k = 0; k < i; k++) if ((p.At[k] - q).magnitude < r.ApartM) bad += $" {(p.At[k] - q).magnitude:0} m from place {k + 1};";
             if (bad.Length > 0) Red($"seed {seed} {r.Id} place {i + 1} breaks a must:{bad}");
         }
+        static List<Vector2> From(PlaceWorld w, PlaceRule r) => w.Points.TryGetValue(r.From, out var p) ? new List<Vector2> { p } : w.Place(r.Above.Find(q => q.Id == r.From), out _).At;
         static string Reaches(TerrainGen g, Vector2 p) { string s = "asked to"; foreach (float q in new[] { 5f, 10f, 20f, 25f, 27f, 29f, 33f, 40f, 64f }) { float d = g.Info(p.x, p.y, q).WaterDist; s += $" {q:0} m: {(d >= q ? "none" : d.ToString("0.0"))},"; } return s.TrimEnd(','); }
         static string Facts(PlaceWorld w, CrashWatchSettings S, Vector3 crash, Vector3 eye, List<Vector2> at)
         {

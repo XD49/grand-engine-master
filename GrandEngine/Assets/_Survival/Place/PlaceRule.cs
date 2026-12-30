@@ -27,7 +27,9 @@ namespace GE.Survival.Place
     public sealed class PlaceRule
     {
         public string Id; public int Count, Key, Tries; public float ApartM;
-        public string From; public float FromMinM, FromMaxM;               // the named point the ring lies round
+        public string From; public float FromMinM, FromMaxM;               // the named point the ring lies round; or an earlier row's id: a ring round each of its places
+        public string Ground; public float PerKm2, ClearM;                 // Ground: a ground the world can name (forest), empty = any. PerKm2 over 0: the count is that many for each km2 of the row's ground, count is then only the most and key the least
+        public List<PlaceRule> Above;                                      // the usable rows above it in the table: the ones ClearM keeps off, and the ones From may name
         public float SlopeDeg, SlopeReachM, WaterM; public string SeenBy;  // the musts; SeenBy empty: need not be seen
         public readonly List<PlaceWish> Wishes = new List<PlaceWish>();    // in the order they are dropped
 
@@ -42,12 +44,15 @@ namespace GE.Survival.Place
             .Number("water_m", 0f, 60f)
             .Text("seen_by", 40, true)
             .List("wishes", 4)
+            .Text("ground", 40, true)                       // empty: any ground
+            .Number("per_km2", 0f, 1000f, true, 0f)         // 0 or empty: count is the count
+            .Number("clear_m", 0f, 2000f, true, 0f)         // not nearer than this to a place of any row above it
             .Text("note", 200, true);                       // for the reader; a number nobody has decided says stand-in
 
         /// <summary>null and why, when the row says something the code does not know</summary>
         public static PlaceRule Read(TableRow r, out string why)
         {
-            why = null; var p = new PlaceRule { Id = r.Id, Count = r.Whole("count"), Key = r.Whole("key"), Tries = r.Whole("tries"), ApartM = r.Number("apart_m"), From = r.Text("from"), FromMinM = r.Number("from_min_m"), FromMaxM = r.Number("from_max_m"), SlopeDeg = r.Number("slope_deg"), SlopeReachM = r.Number("slope_reach_m"), WaterM = r.Number("water_m"), SeenBy = r.Text("seen_by") };
+            why = null; var p = new PlaceRule { Id = r.Id, Count = r.Whole("count"), Key = r.Whole("key"), Tries = r.Whole("tries"), ApartM = r.Number("apart_m"), From = r.Text("from"), FromMinM = r.Number("from_min_m"), FromMaxM = r.Number("from_max_m"), SlopeDeg = r.Number("slope_deg"), SlopeReachM = r.Number("slope_reach_m"), WaterM = r.Number("water_m"), SeenBy = r.Text("seen_by"), Ground = r.Text("ground"), PerKm2 = r.Number("per_km2"), ClearM = r.Number("clear_m") };
             if (!r.Has("scope")) why = "scope is empty (write world)";
             else if (p.Key > p.Count) why = $"key {p.Key} is over count {p.Count}";
             else if (p.Tries < p.Count) why = $"tries {p.Tries} is under count {p.Count}";
@@ -64,7 +69,7 @@ namespace GE.Survival.Place
         /// <summary>The table's rows in its order; a row that cannot be used is named in faults and left out</summary>
         public static List<PlaceRule> All(Table t, List<string> faults)
         {
-            var l = new List<PlaceRule>(); foreach (var r in t.Rows) { var p = Read(r, out var why); if (p != null) l.Add(p); else faults.Add(string.Format(CultureInfo.InvariantCulture, "TABLE places.csv refused row: line {0} (id {1}): {2}", r.Line, r.Id, why)); }
+            var l = new List<PlaceRule>(); foreach (var r in t.Rows) { var p = Read(r, out var why); if (p != null) { p.Above = l.GetRange(0, l.Count); l.Add(p); } else faults.Add(string.Format(CultureInfo.InvariantCulture, "TABLE places.csv refused row: line {0} (id {1}): {2}", r.Line, r.Id, why)); }
             return l;
         }
     }
