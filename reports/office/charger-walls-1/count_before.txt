@@ -1,0 +1,75 @@
+=== the siege scene, the spot (-42.1, 0.3, -35.8) (level to 0.00 m). FORCED: the pieces are free, his health is held, he stands 23 m off to the side, 11 trees within 16 m are taken away, each charge is started by code along the axis, with no wind-up; a new wall for every charge
+note     east-west (x), wall square, 30 frames a second, charge 1: -0.45 m off the middle, ran 4.80 m, ended on 'a wall' , pieces 9 -> 8
+note     east-west (x), wall square, 30 frames a second, charge 2: -0.35 m off the middle, ran 4.80 m, ended on 'a wall' , pieces 9 -> 8
+ROW | east-west (x), wall square, 30 frames a second | charges 10 | pieces before 90, after 80, broken 10 | charges that broke a piece 10 | stopped at a piece as at a rock 0 | went through or ended before 0 | ended on something else 0 | on:
+ok     east-west (x), wall square, 30 frames a second: every charge met the wall and nothing else
+note     north-south (z), wall square, 30 frames a second, charge 1: -0.45 m off the middle, ran 5.60 m, ended on 'a wall' , pieces 9 -> 8
+note     north-south (z), wall square, 30 frames a second, charge 2: -0.35 m off the middle, ran 5.60 m, ended on 'a wall' , pieces 9 -> 8
+ROW | north-south (z), wall square, 30 frames a second | charges 10 | pieces before 90, after 83, broken 7 | charges that broke a piece 7 | stopped at a piece as at a rock 3 | went through or ended before 0 | ended on something else 0 | on: col arm 1 x1, col arm 0 x2
+ok     north-south (z), wall square, 30 frames a second: every charge met the wall and nothing else
+note     east-west (x), wall turned 30, 30 frames a second, charge 1: -0.45 m off the middle, ran 4.00 m, ended on 'a wall' , pieces 9 -> 8
+note     east-west (x), wall turned 30, 30 frames a second, charge 2: -0.35 m off the middle, ran 4.40 m, ended on 'a wall' , pieces 9 -> 8
+ROW | east-west (x), wall turned 30, 30 frames a second | charges 10 | pieces before 90, after 80, broken 10 | charges that broke a piece 10 | stopped at a piece as at a rock 0 | went through or ended before 0 | ended on something else 0 | on:
+ok     east-west (x), wall turned 30, 30 frames a second: every charge met the wall and nothing else
+note     north-south (z), wall turned 30, 30 frames a second, charge 1: -0.45 m off the middle, ran 4.80 m, ended on 'a wall' , pieces 9 -> 8
+note     north-south (z), wall turned 30, 30 frames a second, charge 2: -0.35 m off the middle, ran 4.40 m, ended on 'a wall' , pieces 9 -> 8
+ROW | north-south (z), wall turned 30, 30 frames a second | charges 10 | pieces before 90, after 81, broken 9 | charges that broke a piece 9 | stopped at a piece as at a rock 1 | went through or ended before 0 | ended on something else 0 | on: col arm 1 x1
+ok     north-south (z), wall turned 30, 30 frames a second: every charge met the wall and nothing else
+note     east-west (x), one post, 0.60 to 0.80 m off its middle, 30 frames a second, charge 1: 0.60 m off the middle, ran 5.20 m, ended on 'a rock' col pole, pieces 1 -> 1
+note     east-west (x), one post, 0.60 to 0.80 m off its middle, 30 frames a second, charge 2: 0.62 m off the middle, ran 5.60 m, ended on 'a rock' col pole, pieces 1 -> 1
+ROW | east-west (x), one post, 0.60 to 0.80 m off its middle, 30 frames a second | charges 10 | pieces before 10, after 10, broken 0 | charges that broke a piece 0 | stopped at a piece as at a rock 10 | went through or ended before 0 | ended on something else 0 | on: col pole x10
+ok     east-west (x), one post, 0.60 to 0.80 m off its middle, 30 frames a second: every charge met the wall and nothing else
+note     north-south (z), one post, 0.60 to 0.80 m off its middle, 30 frames a second, charge 1: 0.60 m off the middle, ran 5.20 m, ended on 'a rock' col pole, pieces 1 -> 1
+note     north-south (z), one post, 0.60 to 0.80 m off its middle, 30 frames a second, charge 2: 0.62 m off the middle, ran 5.60 m, ended on 'a wall' , pieces 1 -> 0
+ROW | north-south (z), one post, 0.60 to 0.80 m off its middle, 30 frames a second | charges 10 | pieces before 10, after 5, broken 5 | charges that broke a piece 5 | stopped at a piece as at a rock 5 | went through or ended before 0 | ended on something else 0 | on: col pole x5
+ok     north-south (z), one post, 0.60 to 0.80 m off its middle, 30 frames a second: every charge met the wall and nothing else
+note     east-west (x), wall square, 60 frames a second, charge 1: -0.45 m off the middle, ran 4.80 m, ended on 'a wall' , pieces 9 -> 8
+note     east-west (x), wall square, 60 frames a second, charge 2: -0.35 m off the middle, ran 4.80 m, ended on 'a wall' , pieces 9 -> 8
+ROW | east-west (x), wall square, 60 frames a second | charges 10 | pieces before 90, after 80, broken 10 | charges that broke a piece 10 | stopped at a piece as at a rock 0 | went through or ended before 0 | ended on something else 0 | on:
+ok     east-west (x), wall square, 60 frames a second: every charge met the wall and nothing else
+note     north-south (z), wall square, 60 frames a second, charge 1: -0.45 m off the middle, ran 5.60 m, ended on 'a rock' col arm 0, pieces 9 -> 9
+note     north-south (z), wall square, 60 frames a second, charge 2: -0.35 m off the middle, ran 5.60 m, ended on 'a rock' col arm 0, pieces 9 -> 9
+ROW | north-south (z), wall square, 60 frames a second | charges 10 | pieces before 90, after 88, broken 2 | charges that broke a piece 2 | stopped at a piece as at a rock 8 | went through or ended before 0 | ended on something else 0 | on: col arm 0 x5, col arm 1 x3
+ok     north-south (z), wall square, 60 frames a second: every charge met the wall and nothing else
+note     east-west (x), wall turned 30, 60 frames a second, charge 1: -0.45 m off the middle, ran 4.00 m, ended on 'a wall' , pieces 9 -> 8
+note     east-west (x), wall turned 30, 60 frames a second, charge 2: -0.35 m off the middle, ran 4.60 m, ended on 'a wall' , pieces 9 -> 8
+ROW | east-west (x), wall turned 30, 60 frames a second | charges 10 | pieces before 90, after 80, broken 10 | charges that broke a piece 10 | stopped at a piece as at a rock 0 | went through or ended before 0 | ended on something else 0 | on:
+ok     east-west (x), wall turned 30, 60 frames a second: every charge met the wall and nothing else
+note     north-south (z), wall turned 30, 60 frames a second, charge 1: -0.45 m off the middle, ran 5.00 m, ended on 'a wall' , pieces 9 -> 8
+note     north-south (z), wall turned 30, 60 frames a second, charge 2: -0.35 m off the middle, ran 4.60 m, ended on 'a wall' , pieces 9 -> 8
+ROW | north-south (z), wall turned 30, 60 frames a second | charges 10 | pieces before 90, after 81, broken 9 | charges that broke a piece 9 | stopped at a piece as at a rock 1 | went through or ended before 0 | ended on something else 0 | on: col arm 1 x1
+ok     north-south (z), wall turned 30, 60 frames a second: every charge met the wall and nothing else
+note     east-west (x), one post, 0.60 to 0.80 m off its middle, 60 frames a second, charge 1: 0.60 m off the middle, ran 5.40 m, ended on 'a rock' col pole, pieces 1 -> 1
+note     east-west (x), one post, 0.60 to 0.80 m off its middle, 60 frames a second, charge 2: 0.62 m off the middle, ran 5.60 m, ended on 'a rock' col pole, pieces 1 -> 1
+ROW | east-west (x), one post, 0.60 to 0.80 m off its middle, 60 frames a second | charges 10 | pieces before 10, after 10, broken 0 | charges that broke a piece 0 | stopped at a piece as at a rock 10 | went through or ended before 0 | ended on something else 0 | on: col pole x10
+ok     east-west (x), one post, 0.60 to 0.80 m off its middle, 60 frames a second: every charge met the wall and nothing else
+note     north-south (z), one post, 0.60 to 0.80 m off its middle, 60 frames a second, charge 1: 0.60 m off the middle, ran 5.40 m, ended on 'a rock' col pole, pieces 1 -> 1
+note     north-south (z), one post, 0.60 to 0.80 m off its middle, 60 frames a second, charge 2: 0.62 m off the middle, ran 5.60 m, ended on 'a wall' , pieces 1 -> 0
+ROW | north-south (z), one post, 0.60 to 0.80 m off its middle, 60 frames a second | charges 10 | pieces before 10, after 7, broken 3 | charges that broke a piece 3 | stopped at a piece as at a rock 7 | went through or ended before 0 | ended on something else 0 | on: col pole x7
+ok     north-south (z), one post, 0.60 to 0.80 m off its middle, 60 frames a second: every charge met the wall and nothing else
+note     east-west (x), wall square, 120 frames a second, charge 1: -0.45 m off the middle, ran 4.90 m, ended on 'a wall' , pieces 9 -> 8
+note     east-west (x), wall square, 120 frames a second, charge 2: -0.35 m off the middle, ran 4.90 m, ended on 'a wall' , pieces 9 -> 8
+ROW | east-west (x), wall square, 120 frames a second | charges 10 | pieces before 90, after 80, broken 10 | charges that broke a piece 10 | stopped at a piece as at a rock 0 | went through or ended before 0 | ended on something else 0 | on:
+ok     east-west (x), wall square, 120 frames a second: every charge met the wall and nothing else
+note     north-south (z), wall square, 120 frames a second, charge 1: -0.45 m off the middle, ran 5.60 m, ended on 'a rock' col arm 0, pieces 9 -> 9
+note     north-south (z), wall square, 120 frames a second, charge 2: -0.35 m off the middle, ran 5.70 m, ended on 'a rock' col arm 0, pieces 9 -> 9
+ROW | north-south (z), wall square, 120 frames a second | charges 10 | pieces before 90, after 90, broken 0 | charges that broke a piece 0 | stopped at a piece as at a rock 10 | went through or ended before 0 | ended on something else 0 | on: col arm 0 x8, col arm 1 x2
+ok     north-south (z), wall square, 120 frames a second: every charge met the wall and nothing else
+note     east-west (x), wall turned 30, 120 frames a second, charge 1: -0.45 m off the middle, ran 4.10 m, ended on 'a wall' , pieces 9 -> 8
+note     east-west (x), wall turned 30, 120 frames a second, charge 2: -0.35 m off the middle, ran 4.70 m, ended on 'a wall' , pieces 9 -> 8
+ROW | east-west (x), wall turned 30, 120 frames a second | charges 10 | pieces before 90, after 80, broken 10 | charges that broke a piece 10 | stopped at a piece as at a rock 0 | went through or ended before 0 | ended on something else 0 | on:
+ok     east-west (x), wall turned 30, 120 frames a second: every charge met the wall and nothing else
+note     north-south (z), wall turned 30, 120 frames a second, charge 1: -0.45 m off the middle, ran 5.00 m, ended on 'a wall' , pieces 9 -> 8
+note     north-south (z), wall turned 30, 120 frames a second, charge 2: -0.35 m off the middle, ran 4.60 m, ended on 'a wall' , pieces 9 -> 8
+ROW | north-south (z), wall turned 30, 120 frames a second | charges 10 | pieces before 90, after 81, broken 9 | charges that broke a piece 9 | stopped at a piece as at a rock 1 | went through or ended before 0 | ended on something else 0 | on: col arm 1 x1
+ok     north-south (z), wall turned 30, 120 frames a second: every charge met the wall and nothing else
+note     east-west (x), one post, 0.60 to 0.80 m off its middle, 120 frames a second, charge 1: 0.60 m off the middle, ran 5.60 m, ended on 'a rock' col pole, pieces 1 -> 1
+note     east-west (x), one post, 0.60 to 0.80 m off its middle, 120 frames a second, charge 2: 0.62 m off the middle, ran 5.60 m, ended on 'a rock' col pole, pieces 1 -> 1
+ROW | east-west (x), one post, 0.60 to 0.80 m off its middle, 120 frames a second | charges 10 | pieces before 10, after 10, broken 0 | charges that broke a piece 0 | stopped at a piece as at a rock 10 | went through or ended before 0 | ended on something else 0 | on: col pole x10
+ok     east-west (x), one post, 0.60 to 0.80 m off its middle, 120 frames a second: every charge met the wall and nothing else
+note     north-south (z), one post, 0.60 to 0.80 m off its middle, 120 frames a second, charge 1: 0.60 m off the middle, ran 5.60 m, ended on 'a rock' col pole, pieces 1 -> 1
+note     north-south (z), one post, 0.60 to 0.80 m off its middle, 120 frames a second, charge 2: 0.62 m off the middle, ran 5.60 m, ended on 'a rock' col pole, pieces 1 -> 1
+ROW | north-south (z), one post, 0.60 to 0.80 m off its middle, 120 frames a second | charges 10 | pieces before 10, after 10, broken 0 | charges that broke a piece 0 | stopped at a piece as at a rock 10 | went through or ended before 0 | ended on something else 0 | on: col pole x10
+ok     north-south (z), one post, 0.60 to 0.80 m off its middle, 120 frames a second: every charge met the wall and nothing else
+ok     no exception while it played: 0
+RESULT the charger at the grid's walls: PASSED
