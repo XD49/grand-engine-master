@@ -21,3 +21,6 @@ So: power_cell is a COMMON part; rare list = chip + lens; one cell shape for eve
 Ordered: office (rows, chances, charger row, durability check), Coder 5 (shared cell part), Coder 4 (first box contents). Heater on cells waits for the heater slot build ([[heater-is-a-slot-heat-carriers]]).
 
 **29 Dec, Lead's stand-in rulings (NOT his words, he judges in play):** a cell goes into a device only when the device is empty and never comes out; so no part-used cells in the pack, one charge saved per device. Office's alternative if he wants to move cells between devices: a part-used cell keeps its charge and lies in its own slot. Office fact: nothing he carries wears out today; the old "Worn" counter (Inventory.cs, bar in LoopInventory.cs) is dead code, to go with the inventory rework.
+
+**30 Dec DECIDED (director):** "The head lamp battery can be shown like a durability bar on the inventory or equipment". So a device's battery charge is a small bar on its slot (inventory / equipment), the familiar durability-bar look; Lead's reading: the same bar for every battery device, no extra HUD gauge. Ordered at Coder 6 (Hud).
+Confirmed by the director 30 Dec ("Yes correct"): the same bar on every battery device and on a loose power cell in the pack.
