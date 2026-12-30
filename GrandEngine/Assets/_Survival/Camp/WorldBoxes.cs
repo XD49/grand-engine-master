@@ -44,7 +44,7 @@ namespace GE.Survival.Camp
             var p = one.Valley.Player.transform;
             if (Time.time >= nextLook)
             {
-                nextLook = Time.time + 0.5f; var f = ex.Loot; if (f != null) { bool here = T.Ground.Contains(f.At.x - 5f, f.At.z - 5f) && T.Ground.Contains(f.At.x + 5f, f.At.z + 5f); if (here != f.Here) boxes.Near(f, here); } // the first box's things too lie only while its ground is there
+                nextLook = Time.time + 0.5f; var f = ex.Loot; if (f != null) { bool here = T.Ground.Contains(f.At.x - 5f, f.At.z - 5f) && T.Ground.Contains(f.At.x + 5f, f.At.z + 5f); if (here != f.Here) { boxes.Near(f, here); if (here) f.Show?.Invoke(f.Open); } /* after a load far off, its page comes in only now: the lid follows what the page says */ } // the first box's things too lie only while its ground is there
                 foreach (var b in all)
                 {
                     float d = Flat(p.position - b.Site.At), near = TableReader.Get("box_kinds")[b.Site.Kind].Number("near_m"); bool ground = T.Ground.Contains(b.Site.At.x - 5f, b.Site.At.z - 5f) && T.Ground.Contains(b.Site.At.x + 5f, b.Site.At.z + 5f);
