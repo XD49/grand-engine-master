@@ -72,6 +72,23 @@ The numbers are stand-ins for the director. `wake` is the only column that makes
 - Still missing: today a patrol only exists near the first site. At a far site one must come from somewhere. I would bring it from outside his sight, as the first one does.
 - **The Watcher** does nothing about a wreck. It sees HIM there by the same sight rule as everywhere. Its resting beam points at the first site today (T CrashWatchRig.cs:2252); I would leave that alone.
 
+**The list of places the patrol reads** (asked for by the office, 30 Dec). Today CrashWatchOwnJob.cs:79-84 asks only at the first site's crash fires and its one hull fire. In its place the rig gives one list, `CrashWatchRig.Places`:
+
+| Field | What it is |
+|---|---|
+| Site | the site's number; 0 = the first |
+| Kind | crash fire, hull fire, hull, opening |
+| At | the point in the world |
+| Name | the row it came from (F7, Nose), for the log |
+| Out | which way an opening faces; empty for the rest |
+
+- **Who fills it:** the crash builder, once per site, when the site is laid. It takes a site's entries out and puts them in again when the site is laid anew. Nobody else writes to it.
+- **What it says:** where a thing CAN burn or be looked into. Whether a fire burns there now, and how hot, comes from the office's signals list, never from this one.
+- **Who reads it:** the office's signals step reads the two fire kinds. The patrol's search reads hulls and openings, for the site nearest to the signal.
+- **A cold or buried site** adds hulls and openings but no fires. A fire he lights himself is a signal like any other and needs no entry here.
+- **With one site** the fire entries are the same points in the same order as today, so the patrol must play the same. A second site adds entries, not code.
+- It can be built before step A, on the trunk, with the first site only.
+
 ## 5. Hours and clashes
 
 My own working time, Unity runs included. The runs are most of it.
