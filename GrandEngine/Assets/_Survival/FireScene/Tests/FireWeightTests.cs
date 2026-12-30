@@ -39,7 +39,7 @@ namespace GE.Survival.FireScene.Tests
         {
             SizeLook.Wood = 2f; WoodFireRig.RadiusHook = p => p.Kind == "stick" ? 1.6f : 1f;
             ArmfulSettings.OneWeight = false;
-            var f = Fire(out var stick, out var log, out var rock); float s0 = Kg(stick), l0 = Kg(log), r0 = Kg(rock), drawnStick = ArmfulSettings.KgOf(stick);
+            var f = Fire(out var stick, out var log, out var rock); float s0 = Kg(stick), l0 = Kg(log), r0 = Kg(rock), drawnStick = ArmfulSettings.DrawnKg(stick); // the drawn weight the pack read before the fire held it
             ArmfulSettings.OneWeight = true;
             f.Step(0.1f, Vector2.right, 2f);
             Assert.AreEqual(s0 * 3.2f * 3.2f, Kg(stick), s0 * 1e-4f, "the stick holds its drawn wood (x2 x1.6, squared)");
