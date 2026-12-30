@@ -1,2 +1,2 @@
 id,wind_from_deg,wind_fan_deg,shelter_reach_m,shelter_step_cells,shelter_eye_m,shelter_look_mean_m,shelter_mean_m,steep_mean_m,up_mean_m,over_mean_m,over_round_m,ice_least_ha,smooth_m,crumb_ha,crumb_rounds,start_biome,start_deep_m,start_steep_deg,start_shelter_deg,start_dry_m,start_river_m,start_river_ha,start_even_round_m
-land12k,315,15,600,4,2,50,100,100,200,100,1000,0.5,45,5,2,dead_tree_forest,80,20,10,60,85,25,60
+land12k,-1,15,600,4,2,50,100,100,200,100,1000,0.5,45,5,2,dead_tree_forest,80,20,10,60,85,25,60
