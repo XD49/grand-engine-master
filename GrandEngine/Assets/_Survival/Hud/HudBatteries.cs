@@ -50,7 +50,7 @@ namespace GE.Survival.Hud
 
         // stand-ins: the colours, and where they change
         static readonly Color full = C(228, 234, 240), low = C(232, 138, 40), last = C(214, 52, 38);
-        static readonly Color groove = C(22, 24, 27), dead = C(96, 26, 20);
+        static readonly Color groove = C(34, 38, 43), rim = C(6, 7, 9);
         const float LowAt = 0.3f, LastAt = 0.1f;
         /// <summary>The bar's colour: pale from full to half, then through orange to red</summary>
         public static Color Tint(float share)
@@ -59,23 +59,37 @@ namespace GE.Survival.Hud
             if (share <= LowAt) return Color.Lerp(last, low, (share - LastAt) / (LowAt - LastAt));
             return Color.Lerp(low, full, (share - LowAt) / (0.5f - LowAt));
         }
+        /// <summary>The thin line round the bar: dark, so it reads on any picture; red when nothing is left in it</summary>
+        public static Color Line(float share) => share > 0f ? rim : last;
         static Color C(int r, int g, int b, float a = 1f) => new Color(r / 255f, g / 255f, b / 255f, a);
 
-        // px at 1080 in a place of 69: under the count, which ends at 63
-        const float BarX = 6f, BarY = 63f, BarWide = 57f, BarHigh = 5f, Rim = 1f;
+        // stand-ins, px at 1080 in a place of 69: 7 high and a line of 1 round it, clear of the frame's frost
+        const float BarX = 6f, BarY = 55f, BarWide = 57f, BarHigh = 9f, Rim = 1f;
+        // the count is on the right at the same height: a digit of it, and the room before it
+        const float DigitWide = 12f, CountGap = 3f, BarLeast = 18f;
         const float Gap = 10f;
+        // a plain place of the pack panel's picture (1608 x 864, two px of it to one here) with the beams round it, px from its top left
+        static readonly Rect plain = new Rect(648f, 516f, 162f, 162f);
+        const float PictureWide = 1608f, PictureHigh = 864f, Beam = 6f;
+
+        /// <summary>How long the bar is in a place with this many things: it stops before the count</summary>
+        public static float WideBeside(int count)
+        {
+            if (count < 2) return BarWide;
+            return Mathf.Max(BarLeast, BarWide - CountGap - DigitWide * count.ToString().Length);
+        }
 
         sealed class Bar
         {
-            public RectTransform Back, Left;
+            public RectTransform Back, Track, Left;
             public Image BackInk, LeftInk;
-            public float Share = -1f;
+            public float Share = -1f, Wide = BarWide;
         }
         sealed class Slot
         {
             public RectTransform Rt;
             public Text Name;
-            public RawImage Icon;
+            public RawImage Icon, Frame;
             public Bar Bar;
         }
         readonly HudLook look;
@@ -86,6 +100,7 @@ namespace GE.Survival.Hud
         readonly List<Slot> slots = new List<Slot>();
         // where the worn places are now, screen px from the top left
         static readonly List<Rect> wornAt = new List<Rect>();
+        readonly Text title;
         int version = -1;
 
         public HudBatteries(HudLook look, InventoryView pack, RectTransform canvas, Material art)
@@ -97,6 +112,11 @@ namespace GE.Survival.Hud
             root.SetParent(canvas, false);
             root.anchorMin = root.anchorMax = root.pivot = new Vector2(0.5f, 1f);
             root.sizeDelta = Vector2.zero;
+            title = Letters(root, 15, TextAnchor.LowerCenter);
+            title.text = "WORN";
+            var r = title.rectTransform;
+            r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f);
+            r.pivot = new Vector2(0f, 1f);
         }
 
         /// <summary>A click here is on a worn device's place: it moves and drops nothing. The mouse's px, from the bottom left</summary>
@@ -128,7 +148,11 @@ namespace GE.Survival.Hud
             for (int i = 0; i < inv.Size; i++)
             {
                 var b = bars[i];
-                if (changed) b.Share = inv.Slots[i].Empty ? -1f : ShareOf(inv.Slots[i].Id);
+                if (changed)
+                {
+                    b.Share = inv.Slots[i].Empty ? -1f : ShareOf(inv.Slots[i].Id);
+                    b.Wide = WideBeside(inv.Slots[i].Count);
+                }
                 bool on = b.Share >= 0f && (pack.Open || i < inv.BarSlots);
                 Show(b, on);
                 if (!on) continue;
@@ -143,7 +167,8 @@ namespace GE.Survival.Hud
             if (pack.Open)
             {
                 var first = At(pack.PlaceRect(pack.Inv.BarSlots));
-                float x = At(pack.PlateRect).xMax + look.packBleed + Gap;
+                float x = At(pack.PlateRect).xMax + Beam + Gap;
+                Put(title.rectTransform, new Rect(x, first.y - Beam - 22f, pack.PackCell, 20f));
                 foreach (var d in devices)
                 {
                     var power = d.Worn();
@@ -157,12 +182,14 @@ namespace GE.Survival.Hud
                     s.Icon.enabled = picture;
                     s.Icon.texture = picture;
                     s.Icon.color = pack.Metal;
+                    if (s.Frame) s.Frame.color = pack.Metal;
                     s.Name.text = picture ? "" : pack.NameOf(d.Id);
                     s.Bar.Share = power.Share;
                     Lay(s.Bar, 0f, 0f);
                     n++;
                 }
             }
+            if (title.gameObject.activeSelf != n > 0) title.gameObject.SetActive(n > 0);
             for (int i = 0; i < slots.Count; i++)
                 if (slots[i].Rt.gameObject.activeSelf != i < n) slots[i].Rt.gameObject.SetActive(i < n);
         }
@@ -174,7 +201,7 @@ namespace GE.Survival.Hud
         public float DrawnWorn(int i) => root.gameObject.activeSelf && i < slots.Count && slots[i].Rt.gameObject.activeSelf ? Length(slots[i].Bar) : -1f;
         /// <summary>The worn places on the screen now, px from the top left</summary>
         public static IReadOnlyList<Rect> WornAt => wornAt;
-        static float Length(Bar b) => b.Left.sizeDelta.x / (BarWide - 2f * Rim);
+        static float Length(Bar b) => b.Left.sizeDelta.x / (b.Wide - 2f * Rim);
 
         // ---- the parts ----
         static float U => Screen.height / 1080f;
@@ -192,9 +219,13 @@ namespace GE.Survival.Hud
         // x, y: the top left of its place
         static void Lay(Bar b, float x, float y)
         {
-            Put(b.Back, new Rect(x + BarX, y + BarY, BarWide, BarHigh));
-            Put(b.Left, new Rect(Rim, Rim, (BarWide - 2f * Rim) * b.Share, BarHigh - 2f * Rim));
-            b.BackInk.color = b.Share > 0f ? groove : dead;
+            Put(b.Back, new Rect(x + BarX, y + BarY, b.Wide, BarHigh));
+            var inside = new Rect(Rim, Rim, b.Wide - 2f * Rim, BarHigh - 2f * Rim);
+            Put(b.Track, inside);
+            // it drains toward the left
+            inside.width *= b.Share;
+            Put(b.Left, inside);
+            b.BackInk.color = Line(b.Share);
             b.LeftInk.color = Tint(b.Share);
         }
         static Image Box(RectTransform parent, string name, Color c, Vector2 anchor)
@@ -212,8 +243,9 @@ namespace GE.Survival.Hud
         static Bar MakeBar(RectTransform parent, float across)
         {
             var b = new Bar();
-            b.BackInk = Box(parent, "battery", groove, new Vector2(across, 1f));
+            b.BackInk = Box(parent, "battery", rim, new Vector2(across, 1f));
             b.Back = b.BackInk.rectTransform;
+            b.Track = Box(b.Back, "track", groove, new Vector2(0f, 1f)).rectTransform;
             b.LeftInk = Box(b.Back, "left", full, new Vector2(0f, 1f));
             b.Left = b.LeftInk.rectTransform;
             return b;
@@ -221,26 +253,47 @@ namespace GE.Survival.Hud
         Slot MakeSlot()
         {
             var s = new Slot();
-            s.Rt = Box(root, "worn", C(96, 104, 114, 0.8f), new Vector2(0.5f, 1f)).rectTransform;
-            Fill(Box(s.Rt, "back", C(14, 16, 19, 0.9f), Vector2.zero).rectTransform, 1f);
+            s.Rt = new GameObject("worn").AddComponent<RectTransform>();
+            s.Rt.SetParent(root, false);
+            s.Rt.anchorMin = s.Rt.anchorMax = new Vector2(0.5f, 1f);
+            s.Rt.pivot = new Vector2(0f, 1f);
+            if (look.packPicture)
+            {
+                // the pack's own metal: one of its places cut out of the panel
+                var frame = new GameObject("frame").AddComponent<RawImage>();
+                frame.transform.SetParent(s.Rt, false);
+                frame.material = art;
+                frame.texture = look.packPicture;
+                frame.color = pack.Metal;
+                frame.raycastTarget = false;
+                frame.uvRect = new Rect(plain.x / PictureWide, 1f - plain.yMax / PictureHigh, plain.width / PictureWide, plain.height / PictureHigh);
+                Fill(frame.rectTransform, -Beam);
+                s.Frame = frame;
+            }
+            else Fill(Box(s.Rt, "back", C(14, 16, 19, 0.9f), Vector2.zero).rectTransform, 0f);
             s.Icon = new GameObject("icon").AddComponent<RawImage>();
             s.Icon.transform.SetParent(s.Rt, false);
             s.Icon.material = art;
             s.Icon.raycastTarget = false;
             Fill(s.Icon.rectTransform, 5f);
-            s.Name = new GameObject("name").AddComponent<Text>();
-            s.Name.transform.SetParent(s.Rt, false);
-            s.Name.font = look.font ? look.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             // the letters of a place in the pack
-            s.Name.fontSize = 14;
-            s.Name.alignment = TextAnchor.MiddleCenter;
-            s.Name.color = C(190, 208, 224);
-            s.Name.raycastTarget = false;
-            s.Name.verticalOverflow = VerticalWrapMode.Overflow;
-            s.Name.gameObject.AddComponent<Outline>().effectColor = look.outline;
+            s.Name = Letters(s.Rt, 14, TextAnchor.MiddleCenter);
             Fill(s.Name.rectTransform, 3f);
             s.Bar = MakeBar(s.Rt, 0f);
             return s;
+        }
+        Text Letters(RectTransform parent, int size, TextAnchor anchor)
+        {
+            var t = new GameObject("letters").AddComponent<Text>();
+            t.transform.SetParent(parent, false);
+            t.font = look.font ? look.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.fontSize = size;
+            t.alignment = anchor;
+            t.color = C(190, 208, 224);
+            t.raycastTarget = false;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.gameObject.AddComponent<Outline>().effectColor = look.outline;
+            return t;
         }
         static void Fill(RectTransform r, float inset)
         {

@@ -41,6 +41,23 @@ namespace GE.Survival.Loop.Tests
         }
 
         [Test]
+        public void TheLineRoundItIsRedOnlyWhenNothingIsLeft()
+        {
+            Assert.AreEqual(HudBatteries.Line(1f), HudBatteries.Line(0.01f));
+            Assert.Less(HudBatteries.Line(0.01f).r, 0.1f);
+            Assert.AreEqual(HudBatteries.Tint(0f), HudBatteries.Line(0f));
+        }
+
+        [Test]
+        public void TheBarStopsBeforeTheCount()
+        {
+            Assert.AreEqual(HudBatteries.WideBeside(0), HudBatteries.WideBeside(1));
+            Assert.Less(HudBatteries.WideBeside(3), HudBatteries.WideBeside(1));
+            Assert.Less(HudBatteries.WideBeside(12), HudBatteries.WideBeside(3));
+            Assert.Greater(HudBatteries.WideBeside(99999), 10f);
+        }
+
+        [Test]
         public void TheSwitchStartsOff() => Assert.IsFalse(HudBatteries.On);
     }
 }
