@@ -137,6 +137,11 @@ namespace GE.Survival.Hud.EditorTools
             O.Clock.Set(DayClock.DayS(O.DaySettings.clock) + 60f);
             yield return Kept(3);
             yield return ModeStick(true);
+            // the same stick once more with fire.log_turn: does wood that keeps its side stay where it was laid?
+            bool turnWas = WoodBodies.LogTurnOn;
+            WoodBodies.LogTurnOn = true;
+            yield return ModeStick(true, true);
+            WoodBodies.LogTurnOn = turnWas;
             LoopTorch.On = false;
             yield return Kept(1);
             yield return ModeStick(false);
@@ -165,13 +170,13 @@ namespace GE.Survival.Hud.EditorTools
         }
 
         // a burning stick in his hand, Tab: it lies at his feet and burns on
-        static IEnumerator ModeStick(bool torch)
+        static IEnumerator ModeStick(bool torch, bool turn = false)
         {
-            string of = torch ? "fire.torch on" : "fire.torch off";
+            string of = (torch ? "fire.torch on" : "fire.torch off") + (turn ? ", fire.log_turn on" : "");
             var p = TorchStick(2.5f, 0.7f);
             yield return IntoHand(p);
             yield return Kept(4);
-            if (torch) yield return TorchStill("stick_before");
+            if (torch && !turn) yield return TorchStill("stick_before");
             Log($"{of}, before Tab: {Parts(p)}; wind {Wood.WindMs:0.0} m/s");
             var hud = Object.FindAnyObjectByType<WorldHud>();
             Say(hud && hud.WarmthRises == (Cold.RateNow > 0f && Cold.Warmth < 100f), $"{of}, in his hand: the small flame by the bar is {(hud && hud.WarmthRises ? "lit" : "dark")}, warmth {Cold.Warmth:0} at {Cold.RateNow:+0.00;-0.00} a second, he feels {O.Snow.ShownFeltC:0.0} C");
@@ -201,6 +206,14 @@ namespace GE.Survival.Hud.EditorTools
                 Say(past > 0.35f && seen.z > 0f && seen.x > 0f && seen.x < 1f && seen.y > 0f && seen.y < 1f, $"{of}: the flame is in his sight, {past:0.00} m past his middle, on the screen at {seen.x:0.00}, {seen.y:0.00}");
             }
             double fell = tab;
+            var lay0 = p.Mid;
+            var me0 = O.Valley.Player.transform.position;
+            var ground = O.Valley.Ground;
+            float Rise(Vector3 d) => (ground.SurfaceHeight(lay0.x + d.x * 0.3f, lay0.z + d.z * 0.3f) - ground.SurfaceHeight(lay0.x - d.x * 0.3f, lay0.z - d.z * 0.3f)) / 0.6f;
+            var alongIt = Vector3.ProjectOnPlane(p.B - p.A, Vector3.up).normalized;
+            var acrossIt = Vector3.Cross(Vector3.up, alongIt);
+            int woke0 = Wood.Bodies.Rest.Woken;
+            Log($"{of}: the snow there rises {Rise(alongIt):0.00} along the stick, {Rise(acrossIt):0.00} across it");
             bool shown = false;
             foreach (int s in new[] { 1, 5, 20, 60 })
             {
@@ -209,6 +222,11 @@ namespace GE.Survival.Hud.EditorTools
                 float m = Vector3.Distance(p.Mid, O.Valley.Player.transform.position);
                 string words = $"{of}: {s} s after Tab it {(lit ? "burns" : "is OUT")}, {m:0.0} m from him; {Parts(p)}; cover {p.S.Max(q => q.Cover):0.00}, buried {p.S.Any(q => q.Buried)}; wind {Wood.WindMs:0.0} m/s";
                 // without the torch rules it is today's loose stick, and the wind may have it: said, not judged
+                var went = p.Mid - lay0;
+                var he = O.Valley.Player.transform.position - me0;
+                string way = $"{of}: since it was laid it went {Vector3.Dot(went, alongIt):0.00} m along itself, {Vector3.Dot(went, acrossIt):0.00} across, {went.y:0.00} up; he went {new Vector2(he.x, he.z).magnitude:0.00} m, {he.y:0.00} up; woken {Wood.Bodies.Rest.Woken - woke0} times, last: {Wood.Bodies.Rest.LastWakeWhy}";
+                if (turn && s == 60) Say(new Vector2(went.x, went.z).magnitude < 0.15f, way);
+                else Log(way);
                 if (torch) Say(lit, words);
                 else Log(words);
                 if (s < 5 || shown) continue;
@@ -220,7 +238,7 @@ namespace GE.Survival.Hud.EditorTools
                 Say(!p.Held, $"{of}: it counts as laid down {(from == NowS ? "within" : "after")} {NowS - fell:0.0} s; laid by force: {Wood.ForcedRests - forced}");
                 yield return Kept(4);
                 Log($"{of}: he feels {O.Snow.ShownFeltC:0.0} C, fire heat {O.Snow.Now.HeatC:0.0} C");
-                if (torch) yield return TorchStill("stick_after");
+                if (torch) yield return TorchStill(turn ? "stick_after_turn" : "stick_after");
             }
             Say(!OnHisBack && LoopModes.WeaponOut, "the rifle is still in his hands");
             bool took = Wood.TakeIntoHand(p);
