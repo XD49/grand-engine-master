@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
+using GE.Survival.Items;
 using GE.Survival.One;
 using UnityEngine;
 
@@ -46,15 +47,11 @@ namespace GE.Survival.Loop
         /// <summary>The pieces of rock of this weight each it takes</summary>
         public static int Pieces(float kg, float eachKg) => eachKg <= 0f ? 0 : Mathf.CeilToInt(kg / eachKg - 1e-3f);
 
-        public static float Radius(HearthSettings s, float fireR) => Mathf.Clamp(fireR + s.gapM, s.leastR, s.mostR);
+        /// <summary>acrossM: how deep a stone is, so that the ring stands round the fire and not in it</summary>
+        public static float Radius(HearthSettings s, float fireR, float acrossM) => Mathf.Clamp(fireR + Mathf.Max(s.gapM, acrossM * 0.5f), s.leastR, s.mostR);
 
-        /// <summary>One stone's size, m: wide along the ring, of its weight and density</summary>
-        public static Vector3 Size(float kg, float kgM3)
-        {
-            // 1.5 : 1 : 1.1 (along, high, across)
-            float a = Mathf.Pow(kg / Mathf.Max(1f, kgM3) / (1.5f * 1f * 1.1f), 1f / 3f);
-            return new Vector3(1.5f * a, a, 1.1f * a);
-        }
+        /// <summary>How much larger than the hand rock one stone is drawn: it weighs more, so it is that much bigger each way</summary>
+        public static float Larger(float kg, float handKg) => Mathf.Pow(Mathf.Max(0.01f, kg) / Mathf.Max(0.01f, handKg), 1f / 3f);
 
         public static Vector3 At(Vector3 middle, float r, int i, int n)
         {
@@ -95,8 +92,8 @@ namespace GE.Survival.Loop
         LoopInventory bag;
         WoodFireRig rig;
         OneRig one;
+        ItemsRig items;
         int made;
-        Material rock;
         Action<Vector3, float, List<FireRocks.Stone>> loose;
         Action<Vector3, float, List<FireRocks.Stone>> mine;
         Func<object, bool> looseLies;
@@ -123,7 +120,6 @@ namespace GE.Survival.Loop
             Clear();
             if (FireRocks.Find == mine) FireRocks.Find = loose;
             if (FireRocks.Lies == mineLies) FireRocks.Lies = looseLies;
-            if (rock) Destroy(rock);
             if (I == this) I = null;
         }
 
@@ -143,6 +139,7 @@ namespace GE.Survival.Loop
                 if (!bag) return;
                 rig = bag.GetComponent<WoodFireRig>();
                 one = FindAnyObjectByType<OneRig>();
+                items = FindAnyObjectByType<ItemsRig>();
             }
             // ItemsRig sets both anew when it starts
             if (FireRocks.Find != mine)
@@ -171,6 +168,11 @@ namespace GE.Survival.Loop
 
         // ---------------- the build mode's side ----------------
         static float EachKg => Mathf.Max(0.1f, HaulStock.HandRockKg);
+        int Stones => Mathf.Max(3, Mathf.RoundToInt(S.stones));
+        float StoneKg => S.kg / Stones;
+        ItemRule RockRow => items && items.Table != null ? items.Table.Row(RockId) : null;
+        // the hand rock as it is drawn on the land now, times what a hearth stone weighs more
+        Vector3 StoneSize => Vector3.Scale(RockRow.Size, DropLook.Of(RockRow)) * HearthRule.Larger(StoneKg, EachKg);
         public int Need => HearthRule.Pieces(S.kg, EachKg);
         float PackKg => bag && bag.Ready ? bag.Inv.CountOf(RockId) * EachKg : 0f;
         float HaveKg => PackKg + (bag && bag.Ready ? HaulStock.KgNear("rock", one.Valley.Player.transform.position, S.reachM) : 0f);
@@ -192,7 +194,7 @@ namespace GE.Survival.Loop
             at = default;
             r = 0f;
             why = "aim at a fire";
-            if (!bag || !bag.Ready || rig.W == null) return false;
+            if (!bag || !bag.Ready || rig.W == null || RockRow == null) return false;
             var me = one.Valley.Player.transform.position;
             WoodGroup best = null;
             float bestM = float.MaxValue;
@@ -206,7 +208,7 @@ namespace GE.Survival.Loop
             }
             if (best == null) return false;
             at = best.At;
-            r = HearthRule.Radius(S, best.Radius);
+            r = HearthRule.Radius(S, best.Radius, StoneSize.z);
             if (bestM > S.reachM)
             {
                 why = "too far from the fire";
@@ -247,9 +249,9 @@ namespace GE.Survival.Loop
         /// <summary>Lays the ring, paid or not (tests)</summary>
         public Hearth Set(Vector3 at, float r)
         {
-            int n = Mathf.Max(3, Mathf.RoundToInt(S.stones));
-            float each = S.kg / n;
-            var size = HearthRule.Size(each, Mathf.Max(1f, HeatRule.Of("rock").KgM3));
+            int n = Stones;
+            float each = StoneKg;
+            var size = StoneSize;
             var h = new Hearth { At = at, R = r, Root = new GameObject("stone hearth").transform };
             made++;
             for (int i = 0; i < n; i++)
@@ -258,13 +260,8 @@ namespace GE.Survival.Loop
                 p.y = one.Valley.Ground.SurfaceHeight(p.x, p.z) + size.y * 0.35f;
                 // no two alike: a few degrees, the same every time
                 float yaw = 360f * i / n + (i * 37 % 17 - 8);
-                var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                g.name = "hearth stone";
-                g.transform.SetParent(h.Root, false);
-                g.transform.SetPositionAndRotation(p, Quaternion.Euler(i * 23 % 11 - 5, yaw, i * 29 % 13 - 6));
-                g.transform.localScale = size;
-                Dress(g.GetComponent<MeshRenderer>());
-                h.Stones.Add(new FireRocks.Stone { At = p, Yaw = yaw, Size = size, Thing = g.transform, Kg = each, Key = $"hearth:{made}:{i}" });
+                var g = Rock(p, yaw, i, size, h.Root);
+                h.Stones.Add(new FireRocks.Stone { At = p, Yaw = yaw, Size = size, Thing = g, Kg = each, Key = $"hearth:{made}:{i}" });
             }
             All.Add(h);
             return h;
@@ -298,16 +295,25 @@ namespace GE.Survival.Loop
             return true;
         }
 
-        // stand-in look: plain grey stone
-        void Dress(MeshRenderer r)
+        // the hand rock's own shape and material (ItemShapes), larger: the ring is made of the rocks he carried. It is the hearth's now:
+        // no thing to pick up and no box for F
+        Transform Rock(Vector3 middle, float yaw, int i, Vector3 size, Transform root)
         {
-            if (!rock)
+            var row = RockRow;
+            var g = ItemShapes.Make(row, new PlacedItem { Id = RockId, Yaw = yaw, Member = i }, middle.y, middle);
+            foreach (var box in g.GetComponents<Collider>()) DestroyImmediate(box);
+            DestroyImmediate(g.GetComponent<ItemThing>());
+            g.name = "hearth stone";
+            var t = g.transform;
+            t.localScale = new Vector3(size.x / row.Size.x, size.y / row.Size.y, size.z / row.Size.z);
+            t.SetParent(root, true);
+            foreach (var r in g.GetComponentsInChildren<MeshRenderer>())
             {
-                rock = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "hearth stone (stand-in)" };
-                rock.SetColor("_BaseColor", new Color(0.3f, 0.3f, 0.31f));
-                rock.SetFloat("_Smoothness", 0.1f);
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                // the shape's middle lies over the thing's own point: put it where the ring wants it
+                t.position += middle - r.transform.position;
             }
-            r.sharedMaterial = rock;
+            return t;
         }
 
         static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));

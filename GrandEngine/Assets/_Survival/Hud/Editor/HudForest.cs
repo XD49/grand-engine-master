@@ -4,12 +4,14 @@ using GE.Survival.Core;
 using GE.Survival.CrashWatch;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
+using GE.Survival.Items;
 using GE.Survival.Loop;
 using GE.Survival.Loop.EditorTools;
 using GE.Survival.One;
 using GE.Survival.Snow;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GE.Survival.Hud.EditorTools
 {
@@ -24,6 +26,47 @@ namespace GE.Survival.Hud.EditorTools
             SleeperStart.Set(true);
             System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
             Begin("forest.txt", RunForest());
+        }
+
+        // The same with every switch of FOREST-ITEMS-B off: the switch file has play.two_modes,1 alone
+        public static void ForestOff()
+        {
+            EditorSceneManager.OpenScene(SleeperStart.LoopScene);
+            SleeperStart.Set(true);
+            System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
+            Begin("forest_off.txt", RunForestOff());
+        }
+
+        // Nothing in his hand: F takes a rock from the ground, a number key picks a bar place, the pack opens and closes. Real key
+        // presses. An error in the bag's keys, as in 45279b48a, stops them all, so each line here fails on it
+        static IEnumerator ForestEmptyHands(LoopInventory bag, Vector3 he)
+        {
+            bag.Inv.Selected = -1;
+            int before = errors.Count;
+            yield return Kept(1);
+            Say(errors.Count == before && bag.Inv.Selected < 0, $"empty hands for a second: {errors.Count - before} errors in it, {before} before it");
+            var items = Object.FindAnyObjectByType<ItemsRig>();
+            var th = items ? items.SetByHand("cobble", Ground(he + Vector3.right * 1.2f), 20f, 950) : null;
+            yield return Kept(1);
+            if (th) yield return CoalLook(th.transform.position);
+            yield return Kept(0.4);
+            int had = bag.Inv.CountOf("cobble");
+            Log($"   F would act on: {bag.AimNote()}");
+            yield return GateInput.Tap(Key.F);
+            yield return Kept(1);
+            Say(bag.Inv.CountOf("cobble") == had + 1, $"empty hands: F takes the rock ({had} before, {bag.Inv.CountOf("cobble")} now)");
+            bag.Inv.Selected = -1;
+            yield return GateInput.Tap(GateInput.Digit(1));
+            yield return Kept(0.5);
+            Say(bag.Inv.Selected == 1, $"empty hands: the key 2 picks the second bar place ({bag.Inv.Selected + 1})");
+            bag.Inv.Selected = -1;
+            yield return GateInput.Tap(LoopModes.PackKey);
+            yield return Kept(0.5);
+            bool open = bag.PackShown;
+            yield return GateInput.Tap(LoopModes.PackKey);
+            yield return Kept(0.5);
+            Say(open && !bag.PackShown, $"empty hands: {LoopModes.PackKeyName} opens the pack and closes it");
+            Say(errors.Count == before, $"empty hands: {errors.Count - before} errors in all of it");
         }
 
         // the thing alone in a bar place, and that place in his hand
@@ -52,9 +95,8 @@ namespace GE.Survival.Hud.EditorTools
             Say(eat.Rules.Fed, $"he is fed for {eat.Rules.Left:0} s more");
         }
 
-        static IEnumerator RunForest()
+        static IEnumerator ForestBegin()
         {
-            yield return Play(true);
             yield return Until(() =>
             {
                 O = Object.FindAnyObjectByType<OneRig>();
@@ -66,15 +108,17 @@ namespace GE.Survival.Hud.EditorTools
             GateInput.Begin();
             while (CrashWatchRestart.BlackUp) yield return null;
             yield return Wait(8);
-            Say(LoopEat.I && LoopEmbers.I && LoopHot.I && LoopHearth.I, "the four objects are in the scene (the switches are on)");
-            Say(FireRocks.On && HotStones.On, "fire.rocks and fire.hot_stones are on");
-            if (!LoopEat.I || !LoopEmbers.I || !LoopHot.I || !LoopHearth.I) yield break;
+        }
+
+        static Vector3 forestHe;
+        static IEnumerator ForestCalm()
+        {
             keepWell = true;
             foreach (var l in Object.FindObjectsByType<GE.Survival.Swarm.SwarmLife>(FindObjectsSortMode.None)) l.enabled = false;
             foreach (var death in Object.FindObjectsByType<CrashWatchDeath>(FindObjectsSortMode.None)) death.enabled = false;
             foreach (var n in Object.FindObjectsByType<NightScene>(FindObjectsSortMode.None)) n.enabled = false;
             var bag = Object.FindAnyObjectByType<LoopInventory>();
-            var he = Ground(O.Valley.Player.transform.position + new Vector3(60f, 0f, -30f));
+            var he = forestHe = Ground(O.Valley.Player.transform.position + new Vector3(60f, 0f, -30f));
             O.Move.Place(he, 90f);
             O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f);
             O.Snow.SetWeatherNow(WeatherKind.Clear);
@@ -85,6 +129,36 @@ namespace GE.Survival.Hud.EditorTools
                 s.Things.Clear();
                 s.Id = null;
             }
+        }
+
+        static IEnumerator RunForestOff()
+        {
+            yield return Play(true);
+            yield return ForestBegin();
+            Say(!LoopEat.On && !LoopEmbers.On && !LoopHearth.On && !HotCarry.On, "the three switches are off");
+            Say(!LoopEat.I && !LoopEmbers.I && !LoopHot.I && !LoopHearth.I, "none of their objects is in the scene");
+            yield return ForestCalm();
+            yield return ForestEmptyHands(Object.FindAnyObjectByType<LoopInventory>(), forestHe);
+            Say(LoopEmbers.Asked == 0, $"the embers tin's code was reached {LoopEmbers.Asked} times since Play started");
+            keepWell = false;
+            CursorGate.Driven = false;
+            Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
+        }
+
+        static IEnumerator RunForest()
+        {
+            yield return Play(true);
+            yield return ForestBegin();
+            Say(LoopEat.I && LoopEmbers.I && LoopHot.I && LoopHearth.I, "the four objects are in the scene (the switches are on)");
+            Say(FireRocks.On && HotStones.On, "fire.rocks and fire.hot_stones are on");
+            if (!LoopEat.I || !LoopEmbers.I || !LoopHot.I || !LoopHearth.I) yield break;
+            yield return ForestCalm();
+            var bag = Object.FindAnyObjectByType<LoopInventory>();
+            var he = forestHe;
+
+            // 0. nothing in his hand, as the game starts
+            yield return ForestEmptyHands(bag, he);
+            Say(LoopEmbers.Asked > 0, $"the embers tin was asked about F {LoopEmbers.Asked} times");
 
             // 1. eating
             yield return ForestEat(bag, "tin", "empty_tin");

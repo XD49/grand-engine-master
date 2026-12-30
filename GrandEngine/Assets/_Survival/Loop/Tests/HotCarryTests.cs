@@ -109,18 +109,19 @@ namespace GE.Survival.Loop.Tests
         }
 
         [Test]
-        public void AStoneIsAsBigAsItsWeight()
+        public void AStoneIsAsMuchLargerAsItsWeight()
         {
-            var s = HearthRule.Size(5f, 2600f);
-            Assert.AreEqual(5f, s.x * s.y * s.z * 2600f, 0.01f);
+            Assert.AreEqual(1f, HearthRule.Larger(2f, 2f), 1e-4f);
+            Assert.AreEqual(2.5f, Mathf.Pow(HearthRule.Larger(5f, 2f), 3f), 1e-3f);
         }
 
         [Test]
         public void TheRingTouchesTheFlames()
         {
             var set = new HearthSettings();
-            Assert.That(HearthRule.Radius(set, 0.6f) - 0.6f, Is.LessThanOrEqualTo(0.15f));
-            Assert.AreEqual(set.leastR, HearthRule.Radius(set, 0.1f));
+            Assert.That(HearthRule.Radius(set, 0.6f, 0.2f) - 0.6f, Is.LessThanOrEqualTo(0.15f));
+            Assert.AreEqual(set.leastR, HearthRule.Radius(set, 0.1f, 0.2f));
+            Assert.AreEqual(0.8f, HearthRule.Radius(set, 0.6f, 0.4f), 1e-4f, "a deep stone stands outside the fire");
         }
 
         [Test]
