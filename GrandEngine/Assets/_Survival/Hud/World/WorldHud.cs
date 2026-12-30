@@ -127,7 +127,9 @@ namespace GE.Survival.Hud
 
         void Pack()
         {
-            if (view.Open != bag.PackShown) view.Show(bag.PackShown);
+            bool oneWin = GE.Survival.Inventory.OneWindow.On; // PACK-WINDOW-1 step 4: with the switch on the one window opens instead of the old pack; off: as before
+            if (view.Open != (bag.PackShown && !oneWin)) view.Show(bag.PackShown && !oneWin);
+            if (oneWin) Window(); else if (win && win.Open) win.Show(false);
             // MODES-1: no bar in weapon mode. The pack and a list are in the same view: while one is open all of it shows
             LoopModes.HasWeapon = patrol && patrol.HasRifle;
             bool barShown = !LoopModes.WeaponOut || bag.PackShown || bag.ListText != "";
@@ -155,10 +157,39 @@ namespace GE.Survival.Hud
                 view.AsideLoud = kg > carry.limitKg + 0.001f;
             }
             var m = Mouse.current;
+            if (oneWin && win && win.Open) return; // the window reads its own clicks (Window)
             if (m == null || !bag.PackShown && view.List == "") return;
             if (HudBatteries.Over(m.position.ReadValue())) return;
             if (m.leftButton.wasPressedThisFrame) view.Press(m.position.ReadValue(), false);
             else if (m.rightButton.wasPressedThisFrame) view.Press(m.position.ReadValue(), true);
+        }
+
+        // PACK-WINDOW-1 step 4: the one window, play.one_window only. I opens it (LoopModes.PackKey), Esc closes it; the bar stays below
+        OneWindowView win; float feltC = float.NaN;
+        void Window()
+        {
+            if (!win)
+            {
+                win = hud.ShowWindow(bag.Inv);
+                win.NameOf = bag.ShownName; win.Moving = bag.HandBack; win.DropOut = bag.DropOut;
+                win.AboutOf = id => carry ? $"{carry.KgOf(id):0.##} kg each; {bag.Inv.StackOf(id)} to a place" : "";
+                win.WornByFlag = g => { var h = win.HoldsToday(g); return h == "clothes" && GE.Survival.Camp.FrozenDead.ClothesOn ? "clothes" : h == "head_lamp" && GE.Survival.Rig.HeadLamp.I && GE.Survival.Rig.HeadLamp.I.Worn ? "head_lamp" : h == "rifle" && patrol && patrol.HasRifle ? "rifle" : null; };
+                win.ChargeOf = g => win.Charged(g) && win.WornByFlag(g) == "head_lamp" ? HudBatteries.ShareOf("head_lamp") : -1f;
+                win.Refused += why => Debug.Log("PACK-WINDOW-1: " + why);
+            }
+            var kb = Keyboard.current;
+            if (bag.PackShown && kb != null && kb.escapeKey.wasPressedThisFrame) { bag.PackShown = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+            if (win.Open != bag.PackShown) win.Show(bag.PackShown);
+            if (!win.Open) return;
+            win.Weight = carry ? $"weight {kg:0.0} / {carry.limitKg:0} kg (pack and bar; worn gear has no weight today)" : "";
+            win.WeightLoud = carry && kg > carry.limitKg + 0.001f;
+            var snow = one != null ? one.Snow : null; if (snow && !float.IsNaN(snow.ShownFeltC)) feltC = snow.ShownFeltC;
+            win.FeelsLike = float.IsNaN(feltC) ? "" : $"feels like {feltC:0} \u00b0C";
+            int cells = bag.Inv.CountOf("power_cell");
+            win.GearLine = $"warmth from gear: {(GE.Survival.Camp.FrozenDead.ClothesOn ? "warm clothes on" : "none")}    spare cells: {cells}";
+            var m = Mouse.current; if (m == null) return;
+            win.Tick(new OneWindowView.Pointer { At = m.position.ReadValue(), LeftDown = m.leftButton.wasPressedThisFrame, LeftUp = m.leftButton.wasReleasedThisFrame, RightDown = m.rightButton.wasPressedThisFrame,
+                Shift = kb != null && kb.shiftKey.isPressed, Ctrl = kb != null && kb.ctrlKey.isPressed });
         }
 
         /// <summary>The small flame by the warmth bar is lit</summary>

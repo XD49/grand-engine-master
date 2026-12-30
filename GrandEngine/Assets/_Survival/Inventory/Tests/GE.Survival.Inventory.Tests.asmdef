@@ -4,6 +4,7 @@
     "references": [
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.Make",
+        "GE.Survival.Inventory.View",
         "GE.Survival.Core",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

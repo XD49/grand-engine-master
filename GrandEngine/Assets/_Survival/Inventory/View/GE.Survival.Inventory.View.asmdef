@@ -1,6 +1,7 @@
 {
     "name": "GE.Survival.Inventory.View",
     "rootNamespace": "GE.Survival.Inventory",
+        "GE.Survival.Inventory.Make",
     "references": [
         "GE.Survival.Core",
         "GE.Survival.Inventory",

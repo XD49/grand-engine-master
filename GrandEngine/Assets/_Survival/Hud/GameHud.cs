@@ -104,6 +104,17 @@ namespace GE.Survival.Hud
             return Pack;
         }
 
+        // PACK-WINDOW-1 step 4: the one window (play.one_window only; the caller asks nothing of this with the switch off), in the same canvas, the bar kept below it
+        public GE.Survival.Inventory.OneWindowView Window { get; private set; }
+        public GE.Survival.Inventory.OneWindowView ShowWindow(Inv inv)
+        {
+            if (Window) return Window;
+            Window = gameObject.AddComponent<GE.Survival.Inventory.OneWindowView>();
+            Window.IconOf = Picture; Window.Bar = Pack;
+            Window.Begin(inv, look.font, root, look.barTop);
+            return Window;
+        }
+
         // charcoal has no picture file yet: one drawn in code stands in
         Texture Picture(string id)
         {
