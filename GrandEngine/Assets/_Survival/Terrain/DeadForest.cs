@@ -9,7 +9,7 @@ namespace GE.Survival.Terrain
     // and seed on any valley land. Thin bare poles 2 to 5 m apart, broken snags and low stumps. The start stands inside it, off its
     // middle. Pure and thread-safe after it is made: where it lies, and the tree of a cell. It draws nothing and changes no ground.
     public enum ForestTreeKind : byte { Pole = 0, Snag = 1, Stump = 2, Fallen = 3 }
-    public struct ForestTree { public Vector2Int Cell; public Vector2 Pos; public ForestTreeKind Kind; public bool Burnt; public float ButtCm, TopCm, HeightM, LeanDeg, LeanYaw; }
+    public struct ForestTree { public Vector2Int Cell; public Vector2 Pos; public ForestTreeKind Kind; public bool Burnt, Broken; public float ButtCm, TopCm, HeightM, LeanDeg, LeanYaw; }
     // Fallen: Pos is its butt, HeightM how long it lies, LeanYaw the way it lies (0 = +z), one thickness all along (the game's lying wood has one)
     public sealed class DeadForest
     {
@@ -100,8 +100,10 @@ namespace GE.Survival.Terrain
                 t.Burnt = true; bool low = kind < 0.6f; t.Kind = low ? ForestTreeKind.Stump : ForestTreeKind.Snag; t.ButtCm = Mathf.Lerp(12f, 24f, a);
                 t.HeightM = low ? 0.3f + 0.5f * b : 1.3f + 1.7f * b; t.TopCm = t.ButtCm * (low ? 0.92f : 0.7f); t.LeanDeg = low ? 0f : 3f + 9f * l; return true;
             }
-            if (kind < K.PoleShare) { t.Kind = ForestTreeKind.Pole; t.ButtCm = Mathf.Lerp(K.PoleButtLo, K.PoleButtHi, a * a); t.TopCm = Mathf.Lerp(3f, 6f, b); t.HeightM = Mathf.Lerp(K.PoleHighLo, K.PoleHighHi, b); t.LeanDeg = l < K.LeanShare ? Mathf.Lerp(K.LeanLo, K.LeanHi, l / K.LeanShare) : 3f * l; if (Hash(c.x, c.y, 11) < K.FallenShare) Fall(ref t); }
-            else if (kind < K.PoleAndSnag) { t.Kind = ForestTreeKind.Snag; t.ButtCm = Mathf.Lerp(K.SnagButtLo, K.SnagButtHi, a); t.TopCm = t.ButtCm * 0.6f; t.HeightM = Mathf.Lerp(K.SnagHighLo, K.SnagHighHi, b); t.LeanDeg = 5f * l; }
+            if (kind < K.PoleShare) { t.Kind = ForestTreeKind.Pole; t.ButtCm = Mathf.Lerp(K.PoleButtLo, K.PoleButtHi, a * a); t.TopCm = Mathf.Min(0.6f * t.ButtCm, Mathf.Lerp(3f, 6f, b)); t.HeightM = Mathf.Lerp(K.PoleHighLo, K.PoleHighHi, 0.6f * b + 0.4f * a); t.LeanDeg = l < K.LeanShare ? Mathf.Lerp(K.LeanLo, K.LeanHi, l / K.LeanShare) : K.LeanUsual * (l - K.LeanShare) / Mathf.Max(0.01f, 1f - K.LeanShare);
+                if (Hash(c.x, c.y, 14) < K.BrokenShare) { float cut = Mathf.Lerp(K.BrokenLo, K.BrokenHi, Hash(c.x, c.y, 15)); t.Broken = true; t.TopCm = Mathf.Lerp(t.ButtCm, t.TopCm, cut); t.HeightM *= cut; } // the top snapped off: shorter, and thick where it broke
+                if (Hash(c.x, c.y, 11) < K.FallenShare) Fall(ref t); }
+            else if (kind < K.PoleAndSnag) { t.Kind = ForestTreeKind.Snag; t.ButtCm = Mathf.Lerp(K.SnagButtLo, K.SnagButtHi, a); t.Broken = true; t.TopCm = t.ButtCm * 0.6f; t.HeightM = Mathf.Lerp(K.SnagHighLo, K.SnagHighHi, b); t.LeanDeg = K.LeanUsual * l; }
             else { t.Kind = ForestTreeKind.Stump; t.ButtCm = Mathf.Lerp(K.StumpButtLo, K.StumpButtHi, a); t.TopCm = t.ButtCm * 0.9f; t.HeightM = Mathf.Lerp(K.StumpHighLo, K.StumpHighHi, b); }
             return true;
         }
@@ -123,7 +125,7 @@ namespace GE.Survival.Terrain
                     float w = Mathf.Min(u, lie); var q = t.Pos + d * w; float h = land.Height(q.x, q.y), off = h - Mathf.Lerp(h0, h1, w / lie);
                     ok = off < 0.15f && off > -0.35f && !land.WaterWithin(q.x, q.y, 0.5f) && (burnt == null || !burnt(q.x, q.y)) && (free == null || !free(q.x, q.y));
                 }
-                if (!ok) continue; t.Kind = ForestTreeKind.Fallen; t.HeightM = lie; t.LeanYaw = Mathf.Repeat(yaw, 360f); t.LeanDeg = 0f; t.ButtCm = t.TopCm = Mathf.Lerp(t.ButtCm, t.TopCm, 0.3f); return;
+                if (!ok) continue; t.Kind = ForestTreeKind.Fallen; t.HeightM = lie; t.LeanYaw = Mathf.Repeat(yaw, 360f); t.LeanDeg = 0f; t.Broken = false; t.ButtCm = t.TopCm = Mathf.Lerp(t.ButtCm, t.TopCm, 0.3f); return;
             }
         }
         public List<ForestTree> Near(float x, float z, float radiusM, List<ForestTree> into = null)

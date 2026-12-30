@@ -17,14 +17,39 @@ namespace GE.Survival.Terrain
         sealed class Tile { public GameObject Go; public Mesh Mesh; public List<ForestTree> Trees = new List<ForestTree>(); public List<float> FarY, LandY; public List<Vector4> Lie; public bool Dirty; public readonly List<int> Low = new List<int>(); public Mesh Feet; public float[] FeetY; public System.Threading.Tasks.Task<(List<ForestTree>, List<float>, List<float>, List<Vector4>)> Job; }
         readonly Dictionary<Vector2Int, Tile> tiles = new Dictionary<Vector2Int, Tile>(); readonly HashSet<Vector2Int> hidden = new HashSet<Vector2Int>();
         TerrainOne T; TerrainGen gen; Material bark; readonly List<Vector2Int> drop = new List<Vector2Int>();
-        static readonly List<Vector3> V = new List<Vector3>(), Nm = new List<Vector3>(); static readonly List<int> IxLive = new List<int>(), IxBurnt = new List<int>(); Material charred;
+        static readonly List<Vector3> V = new List<Vector3>(), Nm = new List<Vector3>(); static readonly List<Vector2> Bv = new List<Vector2>(); static readonly List<int> IxLive = new List<int>(), IxBurnt = new List<int>(); Material charred;
         public int TilesUp => tiles.Count; public int TreesUp { get { int n = 0; foreach (var t in tiles.Values) n += t.Trees.Count; return n; } }
         public DeadForest Forest => gen?.Valley?.Forest;
-        public Material Bark { get { if (!bark) { bark = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Dead forest bark" }; bark.SetColor("_BaseColor", new Color(0.115f, 0.105f, 0.1f)); bark.SetFloat("_Smoothness", 0.08f); } return bark; } }
+        public Material Bark { get { if (!bark) { bark = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Dead forest bark" }; bark.SetColor("_BaseColor", Color.white); bark.SetTexture("_BaseMap", barkMap = BarkMap(Forest?.K)); bark.SetFloat("_Smoothness", 0.08f); } return bark; } }
 
+        // BARK: eight tones side by side in one small picture, dark to pale and grey to brown by the forest's row, streaked along the trunk; a tree takes one by its cell, so one material draws them all
+        const int Tones = 8, ToneW = 16, ToneH = 64; Texture2D barkMap; MaterialPropertyBlock toneBlock; static readonly int idST = Shader.PropertyToID("_BaseMap_ST");
+        static Texture2D BarkMap(ForestRow k)
+        {
+            var m = new Texture2D(Tones * ToneW, ToneH, TextureFormat.RGBA32, 3, false) { name = "Dead forest bark", wrapModeU = TextureWrapMode.Clamp, wrapModeV = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear }; var px = new Color[Tones * ToneW * ToneH]; float lo = k != null ? k.BarkDark : 0.11f, hi = k != null ? k.BarkLight : 0.11f, br = k != null ? k.BarkBrown : 0f;
+            for (int t = 0; t < Tones; t++)
+            {
+                float v = Mathf.Lerp(lo, hi, t / (Tones - 1f)), warm = br * ((t * 5) % Tones) / (Tones - 1f); var c = new Color(v * (1f + 0.12f * warm), v * (1f - 0.04f * warm), v * (1f - 0.26f * warm));
+                for (int y = 0; y < ToneH; y++) for (int x = 0; x < ToneW; x++) { float s = Hash(new Vector2Int(t * 100 + x, y / 16), 5), f = Hash(new Vector2Int(t * 100 + x, y), 6); px[y * Tones * ToneW + t * ToneW + x] = c * (0.72f + 0.42f * s + 0.14f * f); px[y * Tones * ToneW + t * ToneW + x].a = 1f; }
+            }
+            m.SetPixels(px); m.Apply(true, true); return m;
+        }
+        static int ToneOf(in ForestTree t) => Mathf.Min(Tones - 1, (int)(Hash(t.Cell, 160) * Tones));
+        static Vector2 ToneUv(int tone, float around, float up) => new Vector2((tone + 0.1f + 0.8f * around) / Tones, 0.5f * up); // a picture's height is 2 m of trunk
+        /// <summary>A tree the axe planted wears the same tone as its drawn copy: its own parts' points get their place on the bark, and the tone is told per tree</summary>
+        public void Tone(Transform tree, in ForestTree t)
+        {
+            int tone = ToneOf(t); if (toneBlock == null) toneBlock = new MaterialPropertyBlock(); toneBlock.SetVector(idST, new Vector4(1f, 1f, (float)tone / Tones, 0f));
+            foreach (var f in tree.GetComponentsInChildren<MeshFilter>())
+            {
+                var m = f.sharedMesh; if (!m) continue; if (m.uv.Length != m.vertexCount) { var v = m.vertices; var uv = new Vector2[v.Length]; float sy = Mathf.Abs(f.transform.localScale.y); for (int i = 0; i < v.Length; i++) uv[i] = ToneUv(0, Around(v[i]), v[i].y * sy); m.uv = uv; }
+                var r = f.GetComponent<MeshRenderer>(); if (r) r.SetPropertyBlock(toneBlock);
+            }
+        }
+        static float Around(Vector3 d) => Mathf.Abs(Mathf.Atan2(d.z, d.x)) / Mathf.PI; // there and back: no seam where the trunk closes
         public Material Charred { get { if (!charred) { charred = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Dead forest charred" }; charred.SetColor("_BaseColor", new Color(0.045f, 0.04f, 0.038f)); charred.SetFloat("_Smoothness", 0.04f); } return charred; } }
         public void Bind(TerrainOne t) { T = t; I = this; Clear(); }
-        void OnDestroy() { Clear(); if (bark) Destroy(bark); if (charred) Destroy(charred); if (I == this) I = null; }
+        void OnDestroy() { Clear(); if (bark) Destroy(bark); if (barkMap) Destroy(barkMap); if (charred) Destroy(charred); if (I == this) I = null; }
         void Free(Tile t) { if (t.Go) Destroy(t.Go); if (t.Mesh) Destroy(t.Mesh); if (t.Feet) Destroy(t.Feet); }
         public void Clear() { foreach (var t in tiles.Values) Free(t); tiles.Clear(); hidden.Clear(); gen = null; }
         /// <summary>A cell's tree is drawn by someone else now (made real), or by nobody (felled): out of the tile, or back in</summary>
@@ -134,32 +159,38 @@ namespace GE.Survival.Terrain
         public void Ends(List<Vector3> into) { foreach (var t in tiles.Values) if (t.Mesh) { var v = t.Mesh.vertices; foreach (int b in t.Low) for (int i = 0; i < 6; i++) into.Add(v[b + i] + t.Go.transform.position); } }
         void Build(Tile t)
         {
-            t.Dirty = false; if (!t.Mesh) return; V.Clear(); Nm.Clear(); IxLive.Clear(); IxBurnt.Clear(); t.Low.Clear(); float flare = Forest != null ? Forest.K.FootFlare : 0f; var o = t.Go.transform.position;
+            t.Dirty = false; if (!t.Mesh) return; V.Clear(); Nm.Clear(); Bv.Clear(); IxLive.Clear(); IxBurnt.Clear(); t.Low.Clear(); float flare = Forest != null ? Forest.K.FootFlare : 0f; var o = t.Go.transform.position;
             for (int m = 0; m < t.Trees.Count; m++)
             {
                 var tr = t.Trees[m]; if (hidden.Contains(tr.Cell)) continue; var Ix = tr.Burnt ? IxBurnt : IxLive; float wk = SizeLook.Wood, hk = SizeLook.Tall, r0 = tr.ButtCm * 0.005f * wk, r1 = tr.TopCm * 0.005f * wk, h = tr.HeightM * hk;
-                bool near = T.Ground.Contains(tr.Pos.x, tr.Pos.y); float y = near ? T.Ground.SurfaceHeight(tr.Pos.x, tr.Pos.y) : t.FarY[m]; const int n = 6; int b = V.Count;
+                bool near = T.Ground.Contains(tr.Pos.x, tr.Pos.y); float y = near ? T.Ground.SurfaceHeight(tr.Pos.x, tr.Pos.y) : t.FarY[m]; const int n = 6; int b = V.Count, tone = ToneOf(tr); float turn(int i) => 1f - Mathf.Abs(2f * i / n - 1f);
                 if (tr.Kind == ForestTreeKind.Fallen)
                 {
                     var tip = Tip(tr); float yt = near && T.Ground.Contains(tip.x, tip.y) ? T.Ground.SurfaceHeight(tip.x, tip.y) : t.Lie[m].x; Vector3 A = new Vector3(tr.Pos.x, y + 0.6f * r0, tr.Pos.y) - o, B = new Vector3(tip.x, yt + 0.6f * r0, tip.y) - o; var ax = (B - A).normalized; var sd = Vector3.Cross(Vector3.up, ax).normalized; var up = Vector3.Cross(ax, sd);
-                    for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = sd * Mathf.Cos(a) + up * Mathf.Sin(a); V.Add(A + d * r0); V.Add(B + d * r0); Nm.Add(d); Nm.Add(d); }
-                    V.Add(A); Nm.Add(-ax); V.Add(B); Nm.Add(ax);
+                    for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = sd * Mathf.Cos(a) + up * Mathf.Sin(a); V.Add(A + d * r0); V.Add(B + d * r0); Nm.Add(d); Nm.Add(d); Bv.Add(ToneUv(tone, turn(i), 0f)); Bv.Add(ToneUv(tone, turn(i), tr.HeightM)); }
+                    V.Add(A); Nm.Add(-ax); V.Add(B); Nm.Add(ax); Bv.Add(ToneUv(tone, 0.5f, 0f)); Bv.Add(ToneUv(tone, 0.5f, 0f));
                     for (int i = 0; i < n; i++) { int k = (i + 1) % n, a0 = b + 2 * i, a1 = a0 + 1, c0 = b + 2 * k, c1 = c0 + 1; Ix.Add(a0); Ix.Add(c0); Ix.Add(a1); Ix.Add(c0); Ix.Add(c1); Ix.Add(a1); Ix.Add(b + 2 * n); Ix.Add(c0); Ix.Add(a0); Ix.Add(b + 2 * n + 1); Ix.Add(a1); Ix.Add(c1); }
                     continue;
                 }
                 var at = new Vector3(tr.Pos.x, y - 0.05f, tr.Pos.y) - o; var q = Lean(tr); var down = Vector3.up * -RootM(y - 0.05f, t.LandY[m], r0 * (1f + 1.6f * flare)); var knee = Vector3.up * Mathf.Min(0.4f, 0.6f * h); t.Low.Add(b);
                 // three rings: under the snow and wide, uneven as roots are; at the knee; at the top
-                for (int r = 0; r < 3; r++) for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); V.Add(at + q * (r == 0 ? d * (r0 * (1f + flare * (0.6f + Hash(tr.Cell, 60 + i)))) + down : r == 1 ? d * Mathf.Lerp(r0, r1, knee.y / h) + knee : d * r1 + Vector3.up * h)); Nm.Add(q * d); }
-                V.Add(at + q * (Vector3.up * h)); Nm.Add(q * Vector3.up);
+                for (int r = 0; r < 3; r++) for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); V.Add(at + q * (r == 0 ? d * (r0 * (1f + flare * (0.6f + Hash(tr.Cell, 60 + i)))) + down : r == 1 ? d * Mathf.Lerp(r0, r1, knee.y / h) + knee : d * r1 + Vector3.up * h)); Nm.Add(q * d); Bv.Add(ToneUv(tone, turn(i), r == 0 ? down.y : r == 1 ? knee.y : h)); }
+                V.Add(at + q * (Vector3.up * h)); Nm.Add(q * Vector3.up); Bv.Add(ToneUv(tone, 0.5f, h));
                 for (int i = 0; i < n; i++) { int k = (i + 1) % n; for (int r = 0; r < 2; r++) { int a0 = b + r * n + i, a1 = a0 + n, c0 = b + r * n + k, c1 = c0 + n; Ix.Add(a0); Ix.Add(a1); Ix.Add(c0); Ix.Add(c0); Ix.Add(a1); Ix.Add(c1); } Ix.Add(b + 3 * n); Ix.Add(b + 2 * n + k); Ix.Add(b + 2 * n + i); }
-                StubsOf(Forest.K, tr, V, Nm, Ix, at, q);
+                StubsOf(Forest.K, tr, V, Nm, Ix, at, q); while (Bv.Count < V.Count) Bv.Add(ToneUv(tone, 0.13f * (Bv.Count % 7), 0.3f * (Bv.Count % 5)));
             }
-            t.Mesh.Clear(); t.Mesh.SetVertices(V); t.Mesh.SetNormals(Nm); t.Mesh.subMeshCount = 2; t.Mesh.SetTriangles(IxLive, 0); t.Mesh.SetTriangles(IxBurnt, 1); t.Mesh.RecalculateBounds();
+            t.Mesh.Clear(); t.Mesh.SetVertices(V); t.Mesh.SetNormals(Nm); t.Mesh.SetUVs(0, Bv); t.Mesh.subMeshCount = 2; t.Mesh.SetTriangles(IxLive, 0); t.Mesh.SetTriangles(IxBurnt, 1); t.Mesh.RecalculateBounds();
         }
         // the broken-off branches: short thin cones up the trunk, how many and how long by the forest's row; the same ones whether the tree is drawn here or is the axe's own
         static void StubsOf(ForestRow row, in ForestTree tr, List<Vector3> v, List<Vector3> nm, List<int> ix, Vector3 at, Quaternion q)
         {
             if (row == null || tr.Burnt || tr.Kind == ForestTreeKind.Stump || tr.Kind == ForestTreeKind.Fallen) return; int n = Mathf.RoundToInt(Mathf.Lerp(row.StubLo, row.StubHi, Hash(tr.Cell, 70)) * (tr.Kind == ForestTreeKind.Snag ? 0.5f : 1f)); float h = tr.HeightM * SizeLook.Tall, r0 = tr.ButtCm * 0.005f * SizeLook.Wood, r1 = tr.TopCm * 0.005f * SizeLook.Wood;
+            if (tr.Broken) for (int s = 0; s < 4; s++)
+            {   // where it broke: splinters of uneven height standing round the edge
+                float a = (s + 0.7f * Hash(tr.Cell, 180 + s)) * Mathf.PI * 0.5f, hi = r1 * (0.8f + 5f * Hash(tr.Cell, 190 + s) * Hash(tr.Cell, 190 + s)); var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); var sd = new Vector3(-d.z, 0f, d.x); int b = v.Count; var low = Vector3.up * (h - 0.02f);
+                v.Add(at + q * (low + d * r1)); v.Add(at + q * (low + d * (0.1f * r1) + sd * (0.6f * r1))); v.Add(at + q * (low + d * (0.1f * r1) - sd * (0.6f * r1))); v.Add(at + q * (low + d * (0.75f * r1) + Vector3.up * hi)); nm.Add(q * d); nm.Add(q * sd); nm.Add(q * -sd); nm.Add(q * d);
+                for (int i = 0; i < 3; i++) { int j = (i + 1) % 3; ix.Add(b + i); ix.Add(b + 3); ix.Add(b + j); ix.Add(b + i); ix.Add(b + j); ix.Add(b + 3); }
+            }
             for (int s = 0; s < n; s++)
             {
                 float k = Mathf.Lerp(0.18f, 0.94f, (s + Hash(tr.Cell, 80 + s)) / n), a = Hash(tr.Cell, 100 + s) * Mathf.PI * 2f, r = Mathf.Lerp(r0, r1, k), len = Mathf.Lerp(row.StubLongLo, row.StubLongHi, Hash(tr.Cell, 120 + s)) * (1.1f - 0.6f * k), th = Mathf.Max(0.014f, 0.2f * r);

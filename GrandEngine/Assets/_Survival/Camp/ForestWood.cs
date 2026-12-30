@@ -21,6 +21,7 @@ namespace GE.Survival.Camp
         // a fallen trunk near him is the game's own lying wood (the kind a felled stem is): the axe cuts it to lengths as any. Untouched and left behind it goes back to being drawn; touched, it is his and the forest has lost it
         sealed class Lying { public WoodPiece P; public Vector3 A; public float Kg, T; }
         readonly Dictionary<Vector2Int, Lying> lying = new Dictionary<Vector2Int, Lying>(); WoodFireRig fire, asksOf; WoodAsks asks; public int LyingNear => lying.Count;
+        ForestLitter litter; public ForestLitter Litter => litter;
         WoodPiece Ask(in WoodAsk k) { if (asks == null || asksOf != fire) { var f = fire; asksOf = f; asks = new WoodAsks(() => f.W, f.PlaceAt, (p, settle) => f.Bodies?.Put(p, settle), f.PlacedAt, f.CaughtAfter); } return asks.Ask(k); }
         void LayNear(ForestTree t)
         {
@@ -51,7 +52,7 @@ namespace GE.Survival.Camp
             if (gen != T.Gen || build != axe.Builds) { foreach (var c in real.Keys) view.Hide(c, false); foreach (var c in felled) view.Hide(c, false); foreach (var kv in burnt) { view.Hide(kv.Key, false); if (kv.Value) Destroy(kv.Value.gameObject); } foreach (var c in lying.Keys) view.Hide(c, false); lying.Clear(); real.Clear(); felled.Clear(); burnt.Clear(); gen = T.Gen; build = axe.Builds; }
             if (!one) one = FindAnyObjectByType<GE.Survival.One.OneRig>(); if (one && one.Snow && one.Snow != told) { told = one.Snow; told.StandShelter = q => { var f = view ? view.Forest : null; return f != null ? f.K.FullShelter * f.Alive(q.x, q.z) : 0f; }; }
             if (!fire) fire = FindAnyObjectByType<WoodFireRig>(); if (!fire || fire.W == null) return;
-            var p = T.Player.transform.position; LiftFar(p, view); gone.Clear();
+            var p = T.Player.transform.position; litter ??= new ForestLitter(Ask); litter.Work(fire, T, view, p, felled); LiftFar(p, view); gone.Clear();
             foreach (var kv in real)
             {
                 var s = kv.Value; if (s.Falling && s.Go) { var rt = s.Go.Find("root"); if (rt) rt.gameObject.SetActive(false); } // what is under the snow stays there: it does not swing up with the falling trunk
@@ -68,7 +69,7 @@ namespace GE.Survival.Camp
                 if (made >= plantsAFrame) break; if (real.ContainsKey(t.Cell) || burnt.ContainsKey(t.Cell) || felled.Contains(t.Cell) || lying.ContainsKey(t.Cell) || !g.Contains(t.Pos.x, t.Pos.y)) continue;
                 if (t.Kind == ForestTreeKind.Fallen) { var tip = DeadForestView.Tip(t); if (!g.Contains(tip.x, tip.y)) continue; LayNear(t); view.Hide(t.Cell, true); made++; continue; }
                 var at = new Vector3(t.Pos.x, view.GroundY(t.Pos.x, t.Pos.y) - 0.05f, t.Pos.y); var s = axe.PlantAt(at, t.ButtCm, t.TopCm, t.HeightM, t.Burnt ? "charred snag" : t.Kind == ForestTreeKind.Stump ? "dead stump" : "dead tree");
-                view.Root(s.Go, at, t.ButtCm); view.Stubs(s.Go, t); s.Go.rotation = DeadForestView.Lean(t); foreach (var r in s.Go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = t.Burnt ? view.Charred : view.Bark;
+                view.Root(s.Go, at, t.ButtCm); view.Stubs(s.Go, t); s.Go.rotation = DeadForestView.Lean(t); foreach (var r in s.Go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = t.Burnt ? view.Charred : view.Bark; if (!t.Burnt) view.Tone(s.Go, t);
                 if (t.Burnt) { axe.Trees.Remove(s); burnt[t.Cell] = s.Go; s.Go = null; } else real[t.Cell] = s; view.Hide(t.Cell, true); made++;
             }
         }
