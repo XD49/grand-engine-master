@@ -306,6 +306,14 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(20);
             Log($"   20 s without the logs: {CoalSays(lumps)}");
             yield return CoalStill("8_lumps_alone_night", at, false);
+            float then = lumps.Sum(p => p.Kg);
+            for (int k = 2; k <= 6; k++)
+            {
+                yield return Kept(20);
+                Log($"   {k * 20} s without the logs: {CoalSays(lumps)}");
+            }
+            int flames = lumps.Count(p => p.AnyBurning);
+            Say(flames == lumps.Count, $"a heap alone keeps burning: {flames} of {lumps.Count} lumps in flame after 120 s; {(then - lumps.Sum(p => p.Kg)) * 1000f:0} g burnt in the last 100 s");
             keepWell = false;
             CursorGate.Driven = false;
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");

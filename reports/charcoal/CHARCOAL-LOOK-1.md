@@ -8,7 +8,9 @@
 
 **Third run (laptop, 2cd2fbf78): one line failed, the gate's own.** It read the sign after the HUD had cleared it; it now reads the words as drawn. The pictures: the plates under the lumps were wrong, the lumps glossy, the pack picture like stones, the night cracks washed out. By day the burning lumps are good.
 
-**This version is not proven yet.** It compiles and the plain tests pass. It has not run in Unity.
+**Fourth run (laptop, 31b1e4095): passed,** 16 pictures, no errors. It showed one real fault: eight lumps without the logs lost their flame within 20 s.
+
+**This version mends that and is not proven in Unity yet.** The looks are unchanged.
 
 ## The polish pass
 
@@ -31,7 +33,9 @@ Ten lumps, 1.38 kg, gave 12.9 kW: 9.3 kW a kilo. The wood gave 2.0. That is 4.7 
 
 **The Lead's stand-in ruling, 30 Dec:** about twice a log's power a kilo, and it burns longer.
 
-**In this version (stand-ins):** `fire.charcoal_heat_x` 2.3 and a new row `fire.charcoal_burn_cm` 12, the thickness the fire counts for burning only. Size and weight stay. It uses one line in `Fire/WoodFire.cs` (`FireCm`), the office's file, put in by the Lead's leave as its own commit, bbfd6910d. With nothing set, every wood kind burns as before to the last bit (`FuelHeatLineTests`).
+**In this version (stand-ins):** `fire.charcoal_heat_x` 2.3 and a new row `fire.charcoal_burn_cm` 12, the thickness the fire counts for burning only. Size and weight stay. The burn thickness is `WoodPiece.LifeCm` in `Fire/WoodFire.cs`, right below `FireCm`, read only where wood burns away: twice there and in `FireScene/WoodFireAway.cs`. Both are the office's files, changed by the Lead's leave. With nothing set, every wood kind burns as before to the last bit (`FuelHeatLineTests`).
+
+**Why the heap went out:** at first the 12 cm counted for everything. A lump then needed 1.08 kW to keep its flame, not 0.59, and took twice as long to catch.
 
 **Gap, older than this:** a fire he walks away from (`WoodFireAway.cs`) does not read the charcoal heat row. It counts the lumps' heat as plain wood's.
 
@@ -40,7 +44,17 @@ Ten lumps, 1.38 kg, gave 12.9 kW: 9.3 kW a kilo. The wood gave 2.0. That is 4.7 
 | power a kilo against a log | 4.7 times | 2.0 times |
 | life against a log | 0.38 | 1.15 |
 
-Six lumps on five sticks, both at heat 2.3: counted 12 cm thick the first catches after 14 s, gives at most 3.1 kW and is out after 71 minutes; counted 6 cm thick, 7 s, 9.2 kW and 14 minutes.
+Alone, all alight at once, no wind, in real minutes (`fire.wood_lasts_x` 3, as in the game):
+
+| what burns | weight | flames for | mean warmth while it flames |
+|---|---|---|---|
+| 7 lumps | 0.99 kg | 85 min (all seven for 50) | 1.8 kW |
+| 15 lumps | 2.12 kg | 69 min | 5.0 kW |
+| 2 split logs | 4.28 kg | 58 min | 4.3 kW |
+| 1 split log | 2.14 kg | goes out at once | |
+| the wreck's 2 branches | 0.83 kg | 7.5 min | 7.9 kW |
+
+A small heap burns weaker and so longer: the fire slows wood that little else heats.
 
 ## The run
 
