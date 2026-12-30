@@ -44,7 +44,7 @@ namespace GE.Survival.Loop.EditorTools
             var grip = sw.GetComponent<LoopGrip>(); int g0 = grip ? grip.Samples.Count : 0; int c0 = sw.Contacts.Count, n = 0, frames = 0; float t0 = Time.time, lastT = -1f, endAt = -1f; Vector3 lastHand = body0.InverseTransformPoint(hand.position), lastHips = body0.InverseTransformPoint(hips.position);
             Vector3 flMin = Vector3.one * 999f, flMax = -flMin, frMin = flMin, frMax = -flMin, plMin = flMin, plMax = -flMin, lfMin = flMin, lfMax = -flMin; float lfAtT = -1f, lfFar = 0f; int lfBlow = 0; Vector3 lf0 = Vector3.zero; bool lfHave = false; float worstHand = 0f, worstAt = 0f; string worstPart = "";
             // AXE-IN-1: which frames are inside, and the head's way back after every hit
-            GateInput.Mouse(true); bool said = false; int inTrunk = 0; var axeIn = new System.Text.StringBuilder(); var axeWay = new System.Text.StringBuilder(); var axeEnd = new System.Text.StringBuilder(); Vector3 headWas = Vector3.zero; bool headHad = false; var handL = an.GetBoneTransform(HumanBodyBones.LeftHand);
+            GateInput.Mouse(true); bool said = false; int inTrunk = 0; var axeIn = new System.Text.StringBuilder(); var axeWay = new System.Text.StringBuilder(); var axeEnd = new System.Text.StringBuilder(); Vector3 headWas = Vector3.zero, handWas = Vector3.zero; var lineWas = Quaternion.identity; bool headHad = false; float swungAt = -9f, endStep = 0f; string endStepAt = ""; var handL = an.GetBoneTransform(HumanBodyBones.LeftHand);
             while (Time.time - t0 < 90f)
             {
                 yield return null; Warm(); frames++;
@@ -54,7 +54,17 @@ namespace GE.Survival.Loop.EditorTools
                 if (mix.ChopW > 0.9f) { flMin = Vector3.Min(flMin, fl.position); flMax = Vector3.Max(flMax, fl.position); frMin = Vector3.Min(frMin, fr.position); frMax = Vector3.Max(frMax, fr.position); plMin = Vector3.Min(plMin, pl.position); plMax = Vector3.Max(plMax, pl.position); var lf = pl.InverseTransformPoint(fl.position); if (!lfHave) { lfHave = true; lf0 = lf; } lfMin = Vector3.Min(lfMin, lf); lfMax = Vector3.Max(lfMax, lf); if ((lf - lf0).magnitude > lfFar) { lfFar = (lf - lf0).magnitude; lfAtT = sw.SwingT; lfBlow = blows.Count; } }
                 // the Checker's note 3: away from the hit, is the axe's head inside the trunk? (the hit itself: from the strike's start to 0.15 s after it)
                 if (trunk.HasValue && grip && mix.ChopW > 0.5f && !(t >= sw.SwingUp - 0.02f && t <= sw.SwingUp + sw.SwingStrike + 0.15f) && Flat(grip.HeadAt - trunk.Value).magnitude < trunkR && grip.HeadAt.y > trunk.Value.y) { inTrunk++; axeIn.Append($" [after blow {n}: {Time.time - t0:0.00} s, {(t < 0f ? "no swing" : t < sw.SwingUp ? "wind-up" : t < sw.SwingUp + sw.SwingStrike ? "strike" : "way back")}, clock {t:0.000} (up {sw.SwingUp:0.000}, strike {sw.SwingStrike:0.000}, back {sw.SwingBack:0.000}), clip {mix.ChopClipS:0.000} s, {(trunkR - Flat(grip.HeadAt - trunk.Value).magnitude) * 100f:0.0} cm inside, {(grip.HasAim ? Vector3.Distance(grip.HeadAt, grip.AimAt) * 100f : -1f):0.0} cm from the aimed wood, arms carried {grip.CarryCm:0.0} cm]"); }
-                if (trunk.HasValue && grip) { if (t < 0f && n > 0 && headHad && mix.ChopW > 0.01f) axeEnd.Append($" {n}:{Time.time - t0:0.00} s={(Flat(grip.HeadAt - trunk.Value).magnitude - trunkR) * 100f:0.0}/{(grip.HeadAt - headWas).magnitude * 100f:0}"); headWas = grip.HeadAt; headHad = true; }
+                if (t >= 0f) swungAt = Time.time;
+                if (grip)
+                {
+                    var hl = Quaternion.Inverse(pl.rotation) * Quaternion.LookRotation(grip.HeadAt - hand.position); float hs = (grip.HeadAt - headWas).magnitude * 100f, hd = (hand.position - handWas).magnitude * 100f;
+                    if (t < 0f && n > 0 && headHad && Time.time - swungAt < 1.2f)
+                    {
+                        if (hs > endStep) { endStep = hs; endStepAt = $"after blow {n}, {Time.time - swungAt:0.00} s after the swing"; }
+                        axeEnd.Append($" {n}:{Time.time - swungAt:0.00}={(trunk.HasValue ? $"{(Flat(grip.HeadAt - trunk.Value).magnitude - trunkR) * 100f:0}" : "-")}/{hs:0}/{hd:0}/{Quaternion.Angle(lineWas, hl):0}/{grip.RawTurnDeg:0}/{grip.TwoW:0.00}/{grip.HandW01:0.00}/{mix.ChopW:0.00}");
+                    }
+                    headWas = grip.HeadAt; handWas = hand.position; lineWas = hl; headHad = true;
+                }
                 if (trunk.HasValue && grip && mix.ChopW > 0.5f && t >= sw.SwingUp) axeWay.Append($" {n}:{t - sw.SwingUp - sw.SwingStrike:+0.00;-0.00}={(Flat(grip.HeadAt - trunk.Value).magnitude - trunkR) * 100f:0.0}/{grip.CarryCm:0}");
                 lastHand = h; lastHips = hp; if (t >= 0f) lastT = t;
                 AxeGrab(sideFrom, sideAt, 42f, Path.Combine(dSide, $"f{frames - 1:00000}.jpg"));
@@ -72,7 +82,10 @@ namespace GE.Survival.Loop.EditorTools
                 if (endAt >= 0f && Time.time - endAt > afterS) break;
             }
             GateInput.Mouse(false);
-            if (trunk.HasValue) { log($"{cut}: the frames with the axe's head inside the trunk (its radius here {trunkR * 100f:0.0} cm):{(inTrunk == 0 ? " none" : axeIn.ToString())}"); log($"{cut}: the head's way from the strike on, blow:s from the hit=cm outside the bark (minus = inside)/cm the arms carried it:{axeWay}"); log($"{cut}: the head with no swing running, till the cut has left his body, after blow:time=cm outside the bark (minus = inside)/cm the head moved in that frame:{axeEnd}"); }
+            if (trunk.HasValue) { log($"{cut}: the frames with the axe's head inside the trunk (its radius here {trunkR * 100f:0.0} cm):{(inTrunk == 0 ? " none" : axeIn.ToString())}"); log($"{cut}: the head's way from the strike on, blow:s from the hit=cm outside the bark (minus = inside)/cm the arms carried it:{axeWay}"); }
+            // AXE-WHIP-1: after the last blow the head whipped round, up to 62 cm in a frame. 30 is my own limit: between two blows it moves 22
+            log($"{cut}: the 1.2 s after a swing, blow:s after it=cm outside the bark/cm the head moved in the frame/cm his right hand moved/deg the line from hand to head turned/deg the one-handed hold's own line turned before the easing/two hands' share/hand's share against the back/the cut's share of his body:{axeEnd}");
+            if (grip) Check(endStep > 0f && endStep < 30f, $"{cut}: after a swing the axe comes to rest without a whip: its head moves at most {endStep:0} cm in a frame ({endStepAt}; limit 30)");
             if (trunk.HasValue) Check(inTrunk == 0, $"{cut}: away from the hit the axe's head stays out of the trunk ({inTrunk} frames inside it; the hit is the strike and 0.15 s after it)");
             // the axe's head to the wood it was going for, in the frame of each hit (the grip's own measure)
             if (grip) { int bi = 0; for (int i = g0; i < grip.Samples.Count && bi < blows.Count; i++) { var sm = grip.Samples[i]; if (sm.Phase != "hit") continue; var b = blows[bi]; b.HeadCm = sm.HeadAimCm; b.EdgeCm = sm.EdgeAimCm; b.ReachM = sm.ArmToAimM; b.PalmCm = sm.PalmCm; b.TurnDeg = sm.HandTurnDeg; b.BendDeg = sm.HandBendDeg; b.LeftCm = sm.LeftCm; b.HandleDeg = sm.ClipHandleDeg; b.CarryCm = sm.CarryCm; blows[bi++] = b; } }

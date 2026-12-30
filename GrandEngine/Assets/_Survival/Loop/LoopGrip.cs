@@ -28,6 +28,7 @@ namespace GE.Survival.Loop
         {
             [Tooltip("The fist holds the handle this far from its butt, m (the Pick's handle is 0.9 m)")] public float gripAlong = 0.12f;
             [Tooltip("AXE-MIX, two hands: the left hand comes on and off the handle in this long, s; the sideways clip sweeps left to right, so the bit looks right")] public float twoHandS = 0.15f; public bool sideBitRight = false;
+            [Tooltip("AXE-WHIP-1: after a two-handed swing the handle turns back to the one-handed hold at most this fast, deg/s; it settles in this long, s; and lets go of the easing over this long once the cut has left his body, s")] public float backTurnDegS = 420f, backSettleS = 0.1f, backFreeS = 0.3f;
             [Tooltip("The forearm turns the hand at most this much about its own line, deg; then the wrist bends at most wristMax, deg")] public float twistMax = 180f, wristMax = 70f;
             [Tooltip("Over the strike the upper body leans toward the aimed point at most this much, deg (reach)")] public float leanMax = 38f;
             [Tooltip("The shoulder steers at most this much toward the aimed point over the strike, deg")] public float steerMax = 45f;
@@ -47,6 +48,21 @@ namespace GE.Survival.Loop
         public float HandW => handW;                      // 1 = in the hand, 0 = on the back
         public float PalmCm { get; private set; } = -1f;  // the palm's centre to the handle's axis, cm (-1: the axe is not in the hand)
         bool twoSide; // the last swing was the sideways one
+        // AXE-WHIP-1: the one-handed hold wants its own line for the handle in the very frame a two-handed swing ends, and the head whipped round (38 to 62 cm in a frame).
+        // So the handle's turn (against his body) goes on from where the swing left it, at a speed that has a limit
+        bool easeOn, rawHad; float easeFree; Quaternion easeQ = Quaternion.identity, rawWas = Quaternion.identity;
+        /// <summary>Gates: how far the one-handed hold's own line for the handle turned in this frame, before the easing, deg; the two hands' share; the hand's share against the back</summary>
+        public float RawTurnDeg { get; private set; } public float TwoW => twoW; public float HandW01 => handW;
+        bool Ease(float t, float hw, ref Quaternion rot)
+        {
+            var raw = Quaternion.Inverse(body.rotation) * rot; RawTurnDeg = rawHad ? Quaternion.Angle(rawWas, raw) : 0f; rawWas = raw; rawHad = true;
+            if (hw < 1f || !sw) easeOn = false;
+            if (!easeOn || (t >= 0f && twoW >= 1f)) return false;
+            float dt = Time.deltaTime, off = Quaternion.Angle(easeQ, raw); easeFree = t < 0f && sw.ChopLeft <= 0f ? Mathf.MoveTowards(easeFree, 1f, dt / Mathf.Max(0.01f, settings.backFreeS)) : 0f;
+            if (easeFree >= 1f && off < 1f) { easeOn = false; return false; }
+            easeQ = Quaternion.RotateTowards(easeQ, raw, Mathf.Min(settings.backTurnDegS * dt, off * (1f - Mathf.Exp(-dt / Mathf.Max(0.001f, settings.backSettleS * (1f - easeFree))))));
+            rot = body.rotation * easeQ; return true;
+        }
         public Vector3 HeadAt { get; private set; }       // the head's centre, world
         public Vector3 EdgeAt { get; private set; }       // the blade's edge, world
         public bool HasAim { get; private set; } public Vector3 AimAt { get; private set; }
@@ -245,6 +261,11 @@ namespace GE.Survival.Loop
                 if (Weighing && uaL && spine) BackPose(out bp, out br);
                 handPos = Vector3.Lerp(bp, handPos, hw); handRot = Quaternion.Slerp(br, handRot, hw);
             }
+            var rot0 = handRot;
+            if (Ease(t, hw, ref handRot))
+            {   // the hand turns with the handle, so the handle stays in the palm
+                hR.rotation = handRot * Quaternion.Inverse(rot0) * hR.rotation; Frame(laR, hR, idxR, midR, litR, true, out fdir, out across, out palm); D = handRot * Vector3.forward; handPos = Fist(laR, hR, midR, idxR) - D * ga;
+            }
             pick.SetPositionAndRotation(handPos, handRot);
             HeadAt = pick.TransformPoint(HeadLocal); EdgeAt = pick.TransformPoint(EdgeLocal);
             // AXE-MIX: on a clip the arm's pose is the clip's own, and the shoulder's steering above cannot always bring the head to the wood (44 to 57 cm off,
@@ -291,6 +312,7 @@ namespace GE.Survival.Loop
                 }
                 else Locals(oldQ, false);
             }
+            if (two && t >= 0f && twoW >= 1f && hw >= 1f) { easeQ = Quaternion.Inverse(body.rotation) * pick.rotation; easeOn = true; easeFree = 0f; } // AXE-WHIP-1: where the swing has the handle
             // what the grip did to the hand in all (its turn from the pose under it), and how far the hand is bent off the forearm's line now
             HandTurnDeg = turn2 >= 0f ? turn2 : Quaternion.Angle(handClip, hR.localRotation); HandBendDeg = turn2 >= 0f ? -1f : Vector3.Angle(hR.position - laR.position, fdir); // two hands: not measured (no finger bones: the hand's own line is not known)
             InHand = handW > 0.5f;

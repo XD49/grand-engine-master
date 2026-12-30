@@ -39,7 +39,8 @@ namespace GE.Survival.Loop
         [Tooltip("AXE-MIX, two hands: the sideways clip lunges a metre with the right foot; off = his legs stay his own (feet planted), only the upper body takes the clip")] public bool sideLegsFromClip = true;
         MixBody mix; float chopW, legsW = 1f; bool uOn, uHit, uChop; float uT, uUp, uStrike, uBack, uClip;
         /// <summary>The cut is a clip on this body (gates)</summary>
-        public bool ClipSwing => uOn && uChop;
+        public bool ClipSwing => uOn && uChop; /// <summary>How much of him the cut's clip still has (0 = none)</summary>
+        public float ChopLeft => chopW;
         LoopRig loop; OneRig one; Animator anim; Transform chest, spine, shR, uaL, uaR, body;
         static FieldInfo fT, fTool; static MethodInfo mTiming;
         public float FistPose { get; private set; } // gates: the right arm's angle off its animated pose this frame (+ forward)
