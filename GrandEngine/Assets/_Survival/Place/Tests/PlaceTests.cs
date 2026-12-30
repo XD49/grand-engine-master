@@ -95,6 +95,40 @@ namespace GE.Survival.Place.Tests
             f2 = 0; Assert.IsTrue(p.Next(ref f2, new[] { him }, null, 0f, 400f, out var wide)); Assert.GreaterOrEqual((wide - him).magnitude, 400f); f2 = 0; Assert.IsTrue(p.Next(ref f2, new[] { him }, null, 0f, 10f, out var own)); Assert.GreaterOrEqual((own - him).magnitude, 150f, "never less than the row's own spacing");
             f2 = 5; Assert.IsFalse(p.Next(ref f2, new Vector2[0], C, 5000f, 0f, out _)); Assert.AreEqual(5, f2); Assert.IsFalse(Places.Next("no_such_row", ref f2, used, null, 0f, 0f, out _)); Assert.AreEqual(0, Places.Wanted("no_such_row"));
         }
+        // ---- what the thaw sites build on (Coder 3, 31 Dec) ----
+        static void Made(int seed, System.Func<bool> stands) // a made world whose one row is laid by the chooser alone, without a land
+        {
+            var t = TableReader.Parse(TableReader.Spec("places"), Head + Row, "test"); Places.Make(new PlaceWorld { Seed = seed }, t, new List<string>(), stands);
+            ((Dictionary<string, Placed>)typeof(Places).GetField("lists", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null))["a"] = Go(Rule(Row), seed);
+        }
+        [Test] public void ThawTheSameSeedGivesTheSameOrderWhateverWasAsked([NUnit.Framework.Range(1, 5)] int seed)
+        {
+            System.Func<Vector2, bool> ground = q => Mathf.PerlinNoise(q.x * 0.01f + 50f, q.y * 0.01f + 50f) > 0.45f; List<Vector2> List(Placed p, int from) { var l = new List<Vector2>(); while (p.Next(ref from, new Vector2[0], null, 0f, 0f, out var at)) l.Add(at); return l; }
+            var all = List(Go(Rule(Row), seed, ground), 0); Assert.Greater(all.Count, 20); var two = Go(Rule(Row), seed, ground); int f = 40; two.Next(ref f, all, all[3], 250f, 300f, out _); two.NextSpare(all[0], 200f, new[] { 1, 2 }, out _); CollectionAssert.AreEqual(all, List(two, 0), "other questions before it change nothing");
+            int cut = 0; for (int i = 0; i < 7; i++) Assert.IsTrue(two.Next(ref cut, new Vector2[0], null, 0f, 0f, out _)); CollectionAssert.AreEqual(all.Skip(7), List(Go(Rule(Row), seed, ground), cut), "a saved from goes on in a new game's list");
+        }
+        [Test] public void ThawFromMovesPastEveryPlaceLookedAt()
+        {
+            var p = Go(Rule(Row), 7, q => q.x > C.x); int from = 0, asked = 0; var seen = new HashSet<Vector2>();
+            while (true) { int was = from; bool got = p.Next(ref from, new Vector2[0], C + Vector2.right * 400f, 150f, 0f, out var at); Assert.Less(++asked, 257, "asking again ends"); if (!got) { Assert.AreEqual(was, from, "none left: as it was, and the answer stays no"); break; } Assert.Greater(from, was); Assert.IsTrue(seen.Add(at), "no place twice"); }
+            Assert.Greater(seen.Count, 5); int end = p.Rule.Tries; Assert.IsFalse(p.Next(ref end, new Vector2[0], null, 0f, 0f, out _)); end = 9999; Assert.IsFalse(p.Next(ref end, new Vector2[0], null, 0f, 0f, out _), "a from of a longer list");
+        }
+        [Test] public void ThawReadyIsFalseOnANewLandUntilItsPlacesAreDone()
+        {
+            object first = new object(), second = new object(), stands = first; Places.Clear(); Assert.IsFalse(Places.Ready);
+            try
+            {
+                Made(3, () => stands == first); Assert.IsTrue(Places.Ready); Assert.AreEqual(3, Places.Wanted("a")); Assert.AreEqual(3, Places.Of("a").Count); stands = second; int from = 0; Assert.IsFalse(Places.Ready, "at once, before anybody clears it");
+                Assert.AreEqual(0, Places.Wanted("a")); Assert.AreEqual(0, Places.Of("a").Count); Assert.IsFalse(Places.Has("a")); Assert.IsFalse(Places.Next("a", ref from, new Vector2[0], null, 0f, 0f, out _)); Assert.IsFalse(Places.NextSpare("a", C, 0f, new int[0], out _));
+                Made(4, () => stands == second); Assert.IsTrue(Places.Ready); Assert.AreEqual(Go(Rule(Row), 4).At[0], Places.Of("a")[0].At, "the new land's own");
+            }
+            finally { Places.Clear(); }
+        }
+        [Test] public void ThawTheSleeperIsNoRowOfTheTable()
+        {
+            var t = TableReader.Parse(TableReader.Spec("places"), File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Tables/places.csv")), "places.csv"); Assert.IsFalse(t.Has("sleeper")); foreach (var id in new[] { "soldier", "crate", "machine" }) Assert.IsTrue(t.Has(id), id);
+            try { Made(3, null); Assert.AreEqual(0, Places.Wanted("sleeper")); int from = 0; Assert.IsFalse(Places.Next("sleeper", ref from, new Vector2[0], null, 0f, 0f, out _)); Assert.AreEqual(0, from); } finally { Places.Clear(); }
+        }
         [Test] public void ASpotHasATurnFromTheSeed()
         {
             var a = Go(Rule(Row), 7).Spots; var b = Go(Rule(Row), 7).Spots; for (int i = 0; i < a.Count; i++) { Assert.AreEqual(a[i].TurnDeg, b[i].TurnDeg); Assert.That(a[i].TurnDeg, Is.InRange(0f, 360f)); } Assert.AreNotEqual(a[0].TurnDeg, a[1].TurnDeg);

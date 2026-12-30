@@ -95,12 +95,12 @@ namespace GE.Survival.Place.EditorTools
         static void Why(PlaceWorld w, PlaceRule r, Placed p, int seed)
         {
             var g = w.Land; var from = From(w, r); if (from.Count == 0) return; System.Func<float, float, bool> ground = null; if (r.Ground.Length > 0) w.Grounds.TryGetValue(r.Ground, out ground); var off = new List<Vector2>(); if (r.ClearM > 0f) foreach (var u in r.Above) off.AddRange(w.Place(u, out _).At);
-            int noGround = 0, near = 0, wet = 0; var left = new List<Vector2>(); for (int k = 0; k < 4096; k++)
+            int noGround = 0, near = 0, wet = 0; var left = new List<Vector2>(); var leftK = new List<(int, Vector2)>(); for (int k = 0; k < 4096; k++)
             {
                 var q = PlaceChooser.Spot(r, seed, from, k); if (ground != null && !ground(q.x, q.y)) { noGround++; continue; } if (off.Exists(o => (o - q).magnitude < r.ClearM)) { near++; continue; }
-                if (g.WaterLevel(q.x, q.y) > g.Height(q.x, q.y) || !LandAsk.Dry(g, q.x, q.y, r.WaterM)) { wet++; continue; } left.Add(q);
+                if (g.WaterLevel(q.x, q.y) > g.Height(q.x, q.y) || !LandAsk.Dry(g, q.x, q.y, r.WaterM)) { wet++; continue; } left.Add(q); leftK.Add((k, q));
             }
-            string t = ""; foreach (float reach in new[] { 2f, 4f, 6f, 8f, 12f }) { var won = new List<Vector2>(); int n = 0; foreach (var q in left) if (g.SlopeDeg(q.x, q.y) <= r.SlopeDeg && LandAsk.Flat(g, q.x, q.y, reach, r.SlopeDeg)) { n++; if (!won.Exists(o => (o - q).magnitude < r.ApartM)) won.Add(q); } t += $" {reach:0} m: {n} (fit {won.Count}),"; }
+            Spares(w, r, p, seed, leftK); string t = ""; foreach (float reach in new[] { 2f, 4f, 6f, 8f, 12f }) { var won = new List<Vector2>(); int n = 0; foreach (var q in left) if (g.SlopeDeg(q.x, q.y) <= r.SlopeDeg && LandAsk.Flat(g, q.x, q.y, reach, r.SlopeDeg)) { n++; if (!won.Exists(o => (o - q).magnitude < r.ApartM)) won.Add(q); } t += $" {reach:0} m: {n} (fit {won.Count}),"; }
             { // the Level Designer's own question (tools/level/ld_gen8/forest_marks.py): the slope between the two neighbour cells of the net (9.8 m each way), then the mean over 40 m (5 x 5 cells); and the same with a level foot of 2 m under the thing
                 var won = new List<Vector2>(); var wonFoot = new List<Vector2>(); int n = 0, m = 0; var worst = new List<float>(); foreach (var q in left)
                 { if (MeanDeg(g, q) > r.SlopeDeg) continue; n++; worst.Add(CrashWatchSleepers.Steepest(g, q.x, q.y, 6f)); if (!won.Exists(o => (o - q).magnitude < r.ApartM)) won.Add(q); if (g.SlopeDeg(q.x, q.y) > r.SlopeDeg || !LandAsk.Flat(g, q.x, q.y, 2f, r.SlopeDeg)) continue; m++; if (!wonFoot.Exists(o => (o - q).magnitude < r.ApartM)) wonFoot.Add(q); }
@@ -113,6 +113,19 @@ namespace GE.Survival.Place.EditorTools
         {
             var h = new float[7, 7]; for (int j = 0; j < 7; j++) for (int i = 0; i < 7; i++) h[j, i] = g.Height(q.x + (i - 3) * CellM, q.y + (j - 3) * CellM);
             float sum = 0f; for (int j = 1; j < 6; j++) for (int i = 1; i < 6; i++) { float gx = (h[j, i + 1] - h[j, i - 1]) / (2f * CellM), gz = (h[j + 1, i] - h[j - 1, i]) / (2f * CellM); sum += Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg; } return sum / 25f;
+        }
+        // how often an emptied one can come back elsewhere before the list has to start again: as many stand as wanted, the oldest goes, its next place is apart_m from all that stand and from its old one. And how many fit side by side
+        static string Spare(PlaceRule r, List<Vector2> good, int want)
+        {
+            var side = new List<Vector2>(); foreach (var q in good) if (!side.Exists(o => (o - q).magnitude < r.ApartM)) side.Add(q);
+            var stand = new List<Vector2>(); int turns = 0; foreach (var q in good) { if (stand.Exists(o => (o - q).magnitude < r.ApartM)) continue; if (stand.Count >= want) { stand.RemoveAt(0); turns++; } stand.Add(q); }
+            return $"{good.Count} good, {side.Count} side by side, {turns} times elsewhere{(turns < 3 * want ? " SHORT" : "")}";
+        }
+        static void Spares(PlaceWorld w, PlaceRule r, Placed p, int seed, List<(int k, Vector2 at)> left)
+        {
+            var g = w.Land; List<Vector2> Mine(int most) { var l = new List<Vector2>(); foreach (var q in left) if (q.k < most && g.SlopeDeg(q.at.x, q.at.y) <= r.SlopeDeg && LandAsk.Flat(g, q.at.x, q.at.y, r.SlopeReachM, r.SlopeDeg)) l.Add(q.at); return l; }
+            List<Vector2> His(int most) { var l = new List<Vector2>(); foreach (var q in left) if (q.k < most && MeanDeg(g, q.at) <= r.SlopeDeg) l.Add(q.at); return l; }
+            Say($"seed {seed} {r.Id} spare: {p.Wanted} wanted, {3 * p.Wanted} spare asked; the row's slope, {r.Tries} spots: {Spare(r, Mine(r.Tries), p.Wanted)}; 4096 spots: {Spare(r, Mine(4096), p.Wanted)}; the Level Designer's slope, {r.Tries} spots: {Spare(r, His(r.Tries), p.Wanted)}; 4096 spots: {Spare(r, His(4096), p.Wanted)}");
         }
         static List<Vector2> From(PlaceWorld w, PlaceRule r) => w.Points.TryGetValue(r.From, out var p) ? new List<Vector2> { p } : w.Place(r.Above.Find(q => q.Id == r.From), out _).At;
         static string Reaches(TerrainGen g, Vector2 p) { string s = "asked to"; foreach (float q in new[] { 5f, 10f, 20f, 25f, 27f, 29f, 33f, 40f, 64f }) { float d = g.Info(p.x, p.y, q).WaterDist; s += $" {q:0} m: {(d >= q ? "none" : d.ToString("0.0"))},"; } return s.TrimEnd(','); }
