@@ -27,6 +27,9 @@ namespace GE.Survival.Loop.EditorTools
         public static void FireStatusGate() { GE.Survival.FireScene.WoodFireRig.RoofOn = GE.Survival.FireScene.WoodFireRig.FireWordsOn = true; GateGo(Switched(FireStatusRun()), PlaygroundTools.ScenePath, () => { GateInput.StopToTurn = true; PlaygroundTools.MakeScene(); }); } // TRUNK-MERGE-1: this gate measures ROOF-1 and the fire words, so it turns both switches on for its run
         static IEnumerator Switched(IEnumerator run) { try { while (run.MoveNext()) yield return run.Current; } finally { GE.Survival.FireScene.WoodFireRig.RoofOn = GE.Survival.FireScene.WoodFireRig.FireWordsOn = false; } }
 
+        // a "Lasts the night" is right only if the real flames went on at least to dawn (a "Will not last" is the safe side and never fails here)
+        static bool YesHolds(bool saidYes, float realFlamesLeftS, float dawnInS) => !saidYes || realFlamesLeftS >= dawnInS;
+
         // what a count goes by at one moment, kept so a jump in the counted end can be laid at one input's door (the Lead 12-26)
         sealed class CountIn
         {
@@ -172,6 +175,9 @@ namespace GE.Survival.Loop.EditorTools
             string Fulls() => $"the count with no cap: {Full(rig.LastWindAt(Fire())):0.0} min at the wind at the fire now ({rig.LastWindAt(Fire()):0.0} m/s); {Full(0f):0.0} min in no wind, {Full(windWant):0.0} min in the open wind of {windWant:0} m/s";
             string Line() => $"holds {rig.LastLeftS / 60f:0.0} min, dawn in {rig.LastToDawnS / 60f:0.0} min, wind at the fire {rig.LastWindAtFire:0.0} m/s (shelter {(Fire() != null ? rig.LastShelterAt(Fire().At) : 0f):0.00}), fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW";
 
+            // the judge of 7, tried first: a false yes must fail, also by one second, and at a fire that is out
+            Check(!YesHolds(true, 599f, 600f) && !YesHolds(true, 0f, 1f) && YesHolds(true, 600f, 600f) && YesHolds(false, 0f, 600f), "0: the judge of 7: a yes with flames for 599 s and dawn in 600 s fails, a yes at a fire that is out fails, a yes with 600 s passes, a no passes");
+
             // ===== 1. he does not look: no words; he looks from close by: words; from far: none =====
             // the first feeding in the calm before dusk, as a player lays a fire: sticks on the kindling, two logs on the sticks
             Feed(2, "the first feeding, before dusk", 6);
@@ -292,15 +298,7 @@ namespace GE.Survival.Loop.EditorTools
             Check(before2 == S.no && fed2 == S.yes, $"3: {burnt / 60f:0.0} min into the night, before the second feeding '{before2}' (holds {before2Left / 60f:0.0} min, dawn in {before2Dawn / 60f:0.0}); two more logs on, behind good walls: '{fed2}' ({Line()}; {Fulls()})");
             Shot("firestatus_2_fed_again_walls", null, null, "FIRE-STATUS-1: fed a second time behind walls");
 
-            // ===== 4. a gap opened: no again; closed: yes again =====
-            var gap = walls[0]; sn.ExtraWalls.Remove(gap); sn.ExtraShare.Remove(gap); gap.gameObject.SetActive(false); Physics.SyncTransforms();
-            float tg = Time.time; string gapWords = fed2; while (Time.time - tg < 20f && gapWords == fed2) { gapWords = rig.LastWords; yield return null; }
-            float gapS = Time.time - tg, gapLeft = rig.LastLeftS, gapWind = rig.LastWindAtFire; string gapWhy = rig.LastWhy;
-            Check(gapWords == S.no, $"4: the upwind wall taken away: '{gapWords}' after {gapS:0.0} s ('{gapWhy}'; wind at the fire {wallWind:0.0} -> {gapWind:0.0} m/s; holds {fed2Left / 60f:0.0} -> {gapLeft / 60f:0.0} min, dawn in {rig.LastToDawnS / 60f:0.0}; {Fulls()})");
-            Shot("firestatus_3_gap_opened", null, null, "FIRE-STATUS-1: the upwind wall gone");
-            gap.gameObject.SetActive(true); sn.ExtraWalls.Add(gap); sn.ExtraShare[gap] = 1f; Physics.SyncTransforms();
-            tg = Time.time; string closed = gapWords; while (Time.time - tg < 20f && closed == gapWords) { closed = rig.LastWords; yield return null; }
-            Check(closed == S.yes, $"4: the wall set again: '{closed}' after {Time.time - tg:0.0} s ('{rig.LastWhy}')");
+            var gap = walls[0]; // the upwind wall: 6 takes it away, and 4, which now comes after 7
 
             // ===== 4b. he looks away and back, five times: its words are there in the frame he looks (Lead 12-26); a fire he never looked at: how long it is silent =====
             {
@@ -343,12 +341,12 @@ namespace GE.Survival.Loop.EditorTools
             // 7 begins here: dawn put 2 min away, so this fire says yes; then he looks away while it burns down (the clock put back first)
             float hour7 = clock.T; clock.Set(Mathf.Repeat(GE.Survival.One.DayClock.CycleS(clock.S) - 120f, GE.Survival.One.DayClock.CycleS(clock.S))); yield return Counted(); string yes7 = rig.LastWords; float kw7 = Fire() != null ? Fire().Kw : 0f;
             yield return Aim(On(stand + across * 6f) + Vector3.up * 1.2f, 0.4f); yield return Frames(6); bool away7 = rig.LastFire == null; int drop7 = rig.LastDropped; clock.Set(hour7); clock.Paused = false;
-            float seen = 0f, c1b = 0f; bool out6 = false; int looked7 = 0, wrong7 = 0; string first7 = null; float now7 = 0f; int burning7 = 0; bool done7 = false;
+            float at7 = 0f, dawn7 = 0f; float seen = 0f, c1b = 0f; bool out6 = false; int looked7 = 0, wrong7 = 0; string first7 = null; float now7 = 0f; int burning7 = 0; bool done7 = false;
             IEnumerator Again7(float s) { float t7 = Time.time; var look7 = LookAtFire(); while (Time.time - t7 < s) { bool more = look7.MoveNext(); if (rig.LastFire != null) { looked7++; if (rig.LastWords == S.yes) wrong7++; if (first7 == null && rig.LastWords != "") first7 = rig.LastWords; } yield return more ? look7.Current : null; } }
             bool Flame() => rig.W.Pieces.Any(p => !p.Held && p.AnyBurning && Flat(p.Mid - lay).magnitude < 3f);
             while (seen < said * 2.5f + 120f) { float s0 = Time.time; yield return Burn(5f, 8f);
                 // 7: once it has fallen by half and still flames, he looks again (its time is counted in the burn), then away
-                if (!done7 && Fire() != null && Fire().Burning > 0 && Fire().Kw < kw7 * 0.5f) { done7 = true; now7 = Fire().Kw; burning7 = Fire().Burning; yield return Again7(3f); yield return Aim(On(stand + across * 6f) + Vector3.up * 1.2f, 0.4f); }
+                if (!done7 && Fire() != null && Fire().Burning > 0 && Fire().Kw < kw7 * 0.5f) { done7 = true; at7 = seen + Time.time - s0; dawn7 = rig.LastDawnInS(); now7 = Fire().Kw; burning7 = Fire().Burning; yield return Again7(3f); yield return Aim(On(stand + across * 6f) + Vector3.up * 1.2f, 0.4f); }
                 seen += Time.time - s0; if (Flame()) { c1b = seen; if (!out6) c1 = seen; } if (seen - c1 >= S.flameGoneS) out6 = true; /* out by the count's own rule: no flame for flameGoneS; a flame that comes back later is told apart */ { var f = Fire(); if (f != null && f.Kw >= S.outKw) h1 = seen; } if (seen - c1b >= S.flameGoneS && seen - h1 >= S.flameGoneS) break; }
             Debug.Log($"LOOPC FIRE-STATUS by heat (the glow counts): the count said {sim6.HeatS / 60f:0.0} min, the fire's heat fell under {S.outKw} kW after {h1 / 60f:0.0} min ({(sim6.HeatS > 0f ? Mathf.Abs(h1 - sim6.HeatS) / sim6.HeatS * 100f : 100f):0}% off)");
             Application.onBeforeRender -= why6.Look; why6.Tell(S.flameGoneS);
@@ -362,11 +360,45 @@ namespace GE.Survival.Loop.EditorTools
             clock.Paused = true;
             // ===== 7. it burnt down while he was away: it must not say "Lasts the night" (Lead 12-26) =====
             {
-                int part7 = looked7, dropped7 = rig.LastDropped - drop7; string firstPart7 = first7; first7 = null; yield return Again7(3f); S.earlyM = early7; float end7 = Fire() != null ? Fire().Kw : 0f;
-                Check(yes7 == S.yes && away7 && done7 && part7 > 0 && wrong7 == 0 && dropped7 > 0, $"7: it said '{yes7}' at {kw7:0.0} kW (the gate put dawn 2 min away for this), he looked away (no fire looked at: {away7}); at {now7:0.0} kW, {burning7} flaming, he looks again, {part7} frames, the old words dropped {dropped7} times, the first words '{firstPart7}'; and at the end, {end7:0.00} kW, {looked7 - part7} frames, '{first7}'; '{S.yes}' in {wrong7} frames of all");
+                int part7 = looked7, wrongA = wrong7, dropped7 = rig.LastDropped - drop7; string firstPart7 = first7; first7 = null; yield return Again7(3f); S.earlyM = early7; float end7 = Fire() != null ? Fire().Kw : 0f;
+                // OLD-CHECKS-1: at half its heat a fire of x3 wood can still last, so the words are judged by the real burn (its flames went on for left7 s after he looked)
+                float left7 = Mathf.Max(0f, c1 - at7); int wrongB = wrong7 - wrongA; bool okA = YesHolds(wrongA > 0, left7, dawn7), okB = YesHolds(wrongB > 0, 0f, Mathf.Max(1f, rig.LastDawnInS()));
+                Check(yes7 == S.yes && away7 && done7 && part7 > 0 && okA && okB && dropped7 > 0, $"7: it said '{yes7}' at {kw7:0.0} kW (the gate put dawn 2 min away for this), he looked away (no fire looked at: {away7}); at {now7:0.0} kW, {burning7} flaming, he looks again, {part7} frames, the old words dropped {dropped7} times, the first words '{firstPart7}', '{S.yes}' in {wrongA} frames, dawn {dawn7 / 60f:0.0} min away; the real fire flamed {left7 / 60f:0.0} min more, so a yes was {(YesHolds(true, left7, dawn7) ? "true" : "FALSE")}; and at the end, burnt out, {end7:0.00} kW, {looked7 - part7} frames, '{first7}', '{S.yes}' in {wrongB} frames");
             }
             yield return LookAtFire(); yield return Seconds(1f);
             Debug.Log($"LOOPC FIRE-STATUS at the end: clock {clock.Face}, the words '{rig.LastWords}', fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW");
+            // ===== 4. a gap opened: no again; closed: yes again =====
+            // (OLD-CHECKS-1: wood lasts x3 now, so four logs in 6 m/s outlast the longest night there is. This check stands last, on a fire of its own, and the gate
+            // blows harder for it alone, so its wind touches no other check's fire)
+            {
+                if (!gap.gameObject.activeSelf) { gap.gameObject.SetActive(true); sn.ExtraWalls.Add(gap); sn.ExtraShare[gap] = 1f; Physics.SyncTransforms(); } yield return Seconds(2.6f);
+                int old4 = logs.Count; IEnumerable<WoodPiece> New4() => logs.Skip(old4);
+                for (int i = 0; i < 6; i++)
+                {
+                    var at = lay + across * ((i % 3 - 1) * 0.1f) + Vector3.up * (0.12f + 0.03f * (i / 3)); var dir = (up * (i % 2 == 0 ? 1f : -1f) + across * ((i % 3 - 1) * 0.5f)).normalized;
+                    var p = rig.W.MakeOf("stick", ls.stickCm, ls.stickLenM, 0.1f, at - dir * (ls.stickLenM * 0.5f), at + dir * (ls.stickLenM * 0.5f)); rig.W.Pieces.Add(p); rig.PlaceAt(p, at, dir); rig.W.Light(p, at, false);
+                }
+                Feed(2, "a fire of its own for 4, on six sticks lit by the gate"); tc = Time.time; while (Time.time - tc < 150f && Hot(New4()) < 2) { Warm(); yield return null; }
+                Feed(2, "4, two more"); tc = Time.time; while (Time.time - tc < 90f && Hot(New4()) < 4) { Warm(); yield return null; }
+                yield return Burn(45f, 8f); clock.Paused = true; yield return LookAtFire();
+                if (Fire() == null || Hot(New4()) < 2) { Check(false, $"4: the fire of its own did not catch ({Hot(New4())} of 4 logs hot): not measured"); goto after4; }
+                float gapMs = windWant, hold4 = Full(rig.LastWindAt(Fire())) * 60f; while (gapMs < 30f && Full(gapMs * 0.9f) * 60f > (cyc - 60f) * 0.8f) gapMs += 3f; // 0.9: what the open gap lets through, at the least
+                float open4 = Full(gapMs * 0.9f) * 60f, want4 = Mathf.Min(Mathf.Sqrt(Mathf.Max(1f, hold4) * Mathf.Max(1f, open4)), cyc - 60f); clock.Set(Mathf.Repeat(cyc - want4, cyc));
+                Debug.Log($"LOOPC FIRE-STATUS 4, a fire of its own ({Hot(New4())} of 4 logs hot): THE GATE BLOWS {gapMs:0} m/s and SET THE CLOCK, dawn in {rig.LastDawnInS() / 60f:0.0} min (this wood holds {hold4 / 60f:0.0} min behind the walls, {Full(windWant):0.0} in the open at {windWant:0} m/s, {open4 / 60f:0.0} through the gap at {gapMs:0} m/s)");
+                HoldWind(gapMs); yield return Seconds(2.6f); yield return LookAtFire(); yield return Counted();
+                string had4 = rig.LastWords; float had4Left = rig.LastLeftS, had4Wind = rig.LastWindAtFire;
+                Check(had4 == S.yes, $"4: before the wall goes: '{had4}' ({Line()})");
+                sn.ExtraWalls.Remove(gap); sn.ExtraShare.Remove(gap); gap.gameObject.SetActive(false); Physics.SyncTransforms();
+                float tg = Time.time; string gapWords = had4; while (Time.time - tg < 20f && gapWords == had4) { gapWords = rig.LastWords; yield return null; }
+                float gapS = Time.time - tg, gapLeft = rig.LastLeftS, gapWind = rig.LastWindAtFire; string gapWhy = rig.LastWhy;
+                Check(gapWords == S.no, $"4: the upwind wall taken away: '{gapWords}' after {gapS:0.0} s ('{gapWhy}'; wind at the fire {had4Wind:0.0} -> {gapWind:0.0} m/s; holds {had4Left / 60f:0.0} -> {gapLeft / 60f:0.0} min, dawn in {rig.LastToDawnS / 60f:0.0}; {Fulls()})");
+                Shot("firestatus_3_gap_opened", null, null, "FIRE-STATUS-1: the upwind wall gone");
+                gap.gameObject.SetActive(true); sn.ExtraWalls.Add(gap); sn.ExtraShare[gap] = 1f; Physics.SyncTransforms();
+                tg = Time.time; string closed = gapWords; while (Time.time - tg < 20f && closed == gapWords) { closed = rig.LastWords; yield return null; }
+                Check(closed == S.yes, $"4: the wall set again: '{closed}' after {Time.time - tg:0.0} s ('{rig.LastWhy}')");
+                HoldWind(windWant); yield return Seconds(2.6f);
+                after4: ;
+            }
             // ===== the cost of counting a near fire before he looks, with 30 more fires lit round him by the gate (Lead 12-26: with 28 to 31). A number, no check =====
             {
                 var c0 = pl.position; for (int i = 0; i < 30; i++) { var at = On(c0 + across * ((i % 6 - 2.5f) * 1.7f) + up * ((i / 6 - 2f) * 1.7f)) + Vector3.up * 0.1f; for (int k = 0; k < 2; k++) { var dir = (k == 0 ? up : across); var p = rig.W.MakeOf("stick", ls.stickCm, ls.stickLenM, 0.1f, at - dir * (ls.stickLenM * 0.5f), at + dir * (ls.stickLenM * 0.5f)); rig.W.Pieces.Add(p); rig.PlaceAt(p, at + Vector3.up * (0.03f * k), dir); rig.W.Light(p, at, false); } }
