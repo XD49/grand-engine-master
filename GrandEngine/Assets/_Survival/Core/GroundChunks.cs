@@ -307,6 +307,7 @@ namespace GE.Survival.Core
             order.Clear(); foreach (var n in dirty) if (RectDist(n) <= NearAllM) order.Add(n);
             foreach (var n in order) { Rebuild(n % ChunksX, n / ChunksX, false); Rebuilds++; dirty.Remove(n); }
         }
+        public void FlushNearNow() { if (Data != null && filters != null && dirty.Count > 0) FlushNear(); } // SNOW-SQUARE: the fine snow moved a shared edge after this frame's redraws
         System.Comparison<int> byDist;
         float Dist(int n)
         {

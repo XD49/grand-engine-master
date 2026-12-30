@@ -81,25 +81,25 @@ namespace GE.Survival.LoopScene.EditorTools
                 var at = Flat(); pl.Teleport(at + new Vector3(-4f, 0.3f, -9f), 30f); yield return Hold(4f); at.y = d.SurfaceHeight(at.x, at.z); int n = pr.PressSole(at, new Vector3(0.3f, 0f, 0.95f).normalized, 0.16f, 0.07f, d.FirmHeight(at.x, at.z)); Say($"one footprint pressed: {n} fine points"); yield return Hold(1.5f);
                 foreach (bool old in new[] { true, false }) { Both(o, pr, old); yield return null; Noon(); yield return null; Both(o, pr, old); Say($"{(old ? "as it was" : "mended")}: {SnowJoints.Measure(pr, ch, at, 5f)}"); Shots(at, $"1_footprint_{(old ? "was" : "now")}"); }
             }
-            // 2. does he leave footprints where he walks: his own body pushed, no key
+            // 2. does he leave footprints where he walks: the W key held (a body pushed by its collider has no walking speed, and the feet print only at a walk)
             {
-                var at = Flat(); var from = at + new Vector3(-4f, 0f, 0f); from.y = d.SurfaceHeight(from.x, from.z) + 0.2f; pl.Teleport(from, 90f); yield return Hold(3f); int n0 = pr.PressedPoints; float t = Time.time; var p0 = pl.transform.position; while (Time.time - t < 4f) { Noon(); pl.Controller.Move(new Vector3(2f * Mathf.Min(0.1f, Time.deltaTime), 0f, 0f)); yield return null; }
+                var at = Flat(); var from = at + new Vector3(-4f, 0f, 0f); from.y = d.SurfaceHeight(from.x, from.z) + 0.2f; pl.Teleport(from, 90f); yield return Hold(3f); int n0 = pr.PressedPoints; float t = Time.time; var p0 = pl.transform.position; GateInput.Begin(); GateInput.Hold(UnityEngine.InputSystem.Key.W, true); float fast = 0f; while (Time.time - t < 4f) { Noon(); GateInput.Tick(); fast = Mathf.Max(fast, pl.Speed); yield return null; } GateInput.Hold(UnityEngine.InputSystem.Key.W, false); GateInput.Tick(); yield return null; GateInput.End(); Say($"the W key held 4 s: {fast:0.0} m/s at most"); at = (p0 + pl.transform.position) * 0.5f; at.y = d.SurfaceHeight(at.x, at.z);
                 yield return Hold(1f); int n1 = pr.PressedPoints; float went = (pl.transform.position - p0).magnitude; Check(n1 > n0, $"he walked {went:0.0} m over {d.LooseDepth(at.x, at.z) * 100f:0} cm loose snow and left {n1 - n0} pressed fine points"); Shots(at, "2_walked");
                 float deep = 0f; for (float x = -4f; x < 4f; x += 0.1f) for (float z = -0.5f; z <= 0.5f; z += 0.1f) deep = Mathf.Max(deep, pr.PressDepth(at.x + x, at.z + z)); Say($"the deepest print there {deep * 100f:0.0} cm");
             }
             // 3. a fed fire grown into a pit, once each way
             foreach (bool old in new[] { true, false })
             {
-                GroundChunks.OldSquare = old; string w = old ? "was" : "now"; var at = Flat(); pl.Teleport(at + new Vector3(-4f, 0.3f, -6f), 30f); yield return Hold(4f); at.y = d.SurfaceHeight(at.x, at.z); var fire = new List<GE.Survival.Fire.WoodPiece>(); float t = Time.time, next = 0f, look = 0f; var most = new SnowJoints.Apart(); int ms0 = pr.Rebuilds + ch.Rebuilds;
+                GroundChunks.OldSquare = old; string w = old ? "was" : "now"; var at = Flat(); pl.Teleport(at + new Vector3(-4f, 0.3f, -6f), 30f); yield return Hold(4f); at.y = d.SurfaceHeight(at.x, at.z); var fire = new List<GE.Survival.Fire.WoodPiece>(); float t = Time.time, next = 0f, look = 0f; int looks = 0, open = 0; var most = new SnowJoints.Apart(); int ms0 = pr.Rebuilds + ch.Rebuilds;
                 for (int k = 0; k < 6; k++) { float an = k * 1.05f; var p = at + new Vector3(Mathf.Cos(an), 0f, Mathf.Sin(an)) * 1.6f; pr.PressSole(p, new Vector3(-Mathf.Sin(an), 0f, Mathf.Cos(an)), 0.16f, 0.07f, d.FirmHeight(p.x, p.z)); }
                 while (Time.time - t < 200f)
                 {
                     float s = Time.time - t; Noon(); if (s >= next && fire.Count < 10) { next = s + 12f; var half = Quaternion.Euler(0f, fire.Count * 50f, 0f) * Vector3.right * 0.35f; var on = at + Vector3.up * (0.04f + 0.03f * fire.Count); var q = wood.W.MakeOf(fire.Count < 5 ? "stick" : "log", fire.Count < 5 ? 2f : 8f, fire.Count < 5 ? 0.7f : 0.45f, 0f, on - half, on + half); wood.W.Pieces.Add(q); fire.Add(q); }
                     foreach (var q in fire) for (int i = 0; i < q.S.Length; i++) { q.S[i].Kg = q.S[i].Kg0; if (q.S[i].S != GE.Survival.Fire.SegState.Burning) { q.S[i].S = GE.Survival.Fire.SegState.Burning; q.S[i].Heat = 1f; } }
-                    if (s >= look) { look = s + 1f; var g = SnowJoints.Measure(pr, ch, at, 6f); if (g.Fine > most.Fine) { most.Fine = g.Fine; most.FineAt = g.FineAt; } if (g.Ground > most.Ground) { most.Ground = g.Ground; most.GroundAt = g.GroundAt; } most.FineN = Mathf.Max(most.FineN, g.FineN); most.GroundN = Mathf.Max(most.GroundN, g.GroundN); if ((int)s % 40 == 0) Say($"   {w}, {s:0} s, {fire.Count} pieces: {g}"); }
+                    if (s >= look) { look = s + 1f; var g = SnowJoints.Measure(pr, ch, at, 6f); looks++; if (g.Fine > 5e-4f || g.Ground > 5e-4f) open++; if (g.Fine > most.Fine) { most.Fine = g.Fine; most.FineAt = g.FineAt; } if (g.Ground > most.Ground) { most.Ground = g.Ground; most.GroundAt = g.GroundAt; } most.FineN = Mathf.Max(most.FineN, g.FineN); most.GroundN = Mathf.Max(most.GroundN, g.GroundN); if ((int)s % 40 == 0) Say($"   {w}, {s:0} s, {fire.Count} pieces: {g}"); }
                     yield return null;
                 }
-                Say($"{w}: the widest in 200 s: {most}; {pr.Rebuilds + ch.Rebuilds - ms0} redraws"); if (!old) Check(most.Fine < 5e-4f && most.Ground < 5e-4f, "mended: no gap of half a millimetre between any two pieces while the fire grew");
+                Say($"{w}: an open edge in {open} of {looks} looks; the widest in 200 s: {most}; {pr.Rebuilds + ch.Rebuilds - ms0} redraws"); if (!old) Check(most.Fine < 5e-4f && most.Ground < 5e-4f, "mended: no gap of half a millimetre between any two pieces while the fire grew");
                 Shots(at, $"3_fire_pit_{w}"); foreach (var q in fire) wood.W.Pieces.Remove(q);
             }
             GroundChunks.OldSquare = false;

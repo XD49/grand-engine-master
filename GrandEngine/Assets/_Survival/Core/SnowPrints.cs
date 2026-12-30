@@ -461,6 +461,13 @@ namespace GE.Survival.Core
                 if (!near && LastTiles > LastNearTiles && sw.Elapsed.TotalMilliseconds >= BudgetMs) break; // at least one far tile a frame, as before
                 BuildOne(t); dirty.Remove(t); LastTiles++; if (near) LastNearTiles++;
             }
+            // SNOW-SQUARE: what those builds moved on a shared edge (the pieces beside them, the ground they stand on) is drawn in this same frame when it is near, or the edge stood open for one frame, as wide as the whole step (14 cm when a hollow becomes a pit)
+            for (int round = 0; round < 4 && !GroundChunks.OldSquare; round++)
+            {
+                Again(); bool held = chunks && chunks.ShiftedThisFrame; if (chunks && !held) chunks.FlushNearNow();
+                order.Clear(); foreach (var t in dirty) if (TileDist(t, span2) <= nearSq) order.Add(t); if (order.Count == 0) break;
+                foreach (var t in order) { BuildOne(t); dirty.Remove(t); LastTiles++; LastNearTiles++; }
+            }
             Again(); LastFlushMs = (float)sw.Elapsed.TotalMilliseconds;
         }
         void Again() { foreach (var t in again) dirty.Add(t); again.Clear(); }
