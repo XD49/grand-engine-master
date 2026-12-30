@@ -66,7 +66,7 @@ namespace GE.Survival.Inventory
             {
                 var rr = QueueRow(i); var o = new Row();
                 o.Rt = Group(win, "making " + i); Put(o.Rt, rr);
-                o.Name = Write(o.Rt, 15, TextAnchor.MiddleLeft, ink, default); Put(o.Name.rectTransform, new Rect(rr.x, rr.y, 190f, rr.height));
+                o.Name = Write(win, 15, TextAnchor.MiddleLeft, ink, default); // the window's own coordinates, as the bar and the cancel (inside the row it sat off the panel) Put(o.Name.rectTransform, new Rect(rr.x, rr.y, 190f, rr.height));
                 o.Bar = Box(win, "time", C(20, 20, 20, 0.9f)).rectTransform; Put(o.Bar, new Rect(rr.x + 196f, rr.y + 8f, rr.width - 196f - 34f, 6f));
                 o.Fill = Box(win, "time done", ink).rectTransform; Put(o.Fill, new Rect(rr.x + 196f, rr.y + 8f, 0f, 6f));
                 o.Cancel = Box(win, "cancel", C(60, 30, 28, 0.9f)); Put(o.Cancel.rectTransform, CancelRect(i));
@@ -138,7 +138,7 @@ namespace GE.Survival.Inventory
             queueTitle.text = Queue.Jobs.Count == 0 ? "MAKING: nothing" : Queue.Waiting ? $"MAKING: waiting, the {Book.StationOf(Queue.Jobs[0].Recipe.Station)?.Name ?? "station"} is out of reach" : "MAKING";
             for (int i = 0; i < rows.Count; i++)
             {
-                var o = rows[i]; bool has = i < Queue.Jobs.Count; o.Rt.gameObject.SetActive(has); o.Bar.gameObject.SetActive(has); o.Fill.gameObject.SetActive(has); o.Cancel.gameObject.SetActive(has);
+                var o = rows[i]; bool has = i < Queue.Jobs.Count; o.Rt.gameObject.SetActive(has); o.Name.gameObject.SetActive(has); o.Bar.gameObject.SetActive(has); o.Fill.gameObject.SetActive(has); o.Cancel.gameObject.SetActive(has);
                 if (!has) continue;
                 var j = Queue.Jobs[i]; o.Name.text = j.Recipe.Name + (i > 0 ? "  (next)" : ""); o.Name.color = i == 0 && Queue.Waiting ? moving : ink;
                 float done = j.Total > 0f ? Mathf.Clamp01(1f - j.Left / j.Total) : 1f; o.Fill.sizeDelta = new Vector2(o.Bar.sizeDelta.x * done, 6f);
