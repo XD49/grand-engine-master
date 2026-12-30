@@ -263,7 +263,7 @@ namespace GE.Survival.CrashWatch
             // 1.33 m off his first place gave a world 1.33 m off and 69 cover rocks for 73 (cw31, check 7). The crash world keeps the first start place of its seed.
             if (pinSeed != T.Seed) { pinSeed = T.Seed; pinAt = ns.StartAt; }
             SpawnAt = Home(pinAt); CrashLaid = false; HullNightLaid = false; HullNightGivenUp = false; WokeAtHull = false; WakeNote = ""; wakeWay = null; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
-            if (charRoot) Destroy(charRoot.gameObject); charRoot = null; TreesCleared = CharredStumps = CharredSnags = CharredTrunks = 0;
+            if (charRoot) Destroy(charRoot.gameObject); charRoot = null; TreesCleared = CharredStumps = CharredSnags = CharredTrunks = CharredUnder = 0; BurntLying.Clear(); burntUp.Clear();
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
             if (S.crashOn) LayCrash(); CrashWatchPatrol.Lay(this); CrashWatchSearch.Lay(this);
@@ -2090,7 +2090,9 @@ namespace GE.Survival.CrashWatch
             int hx = Mathf.RoundToInt(t.At.x * 7f) * 73856093 ^ Mathf.RoundToInt(t.At.z * 7f) * 19349663; float u = Mathf.Abs(hx % 1000) / 1000f, v = Mathf.Abs(hx / 1000 % 1000) / 1000f;
             Vector3 a = SiteAt, b = HullNightLaid ? HullFireAt : mid, ab = Flat(b - a); float k = ab.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(Flat(t.At - a), ab) / ab.sqrMagnitude) : 0f;
             bool sight = Flat(t.At - (a + ab * k)).magnitude < S.sightLineM;   // the clear sight line from the wake spot to the nose: low stumps only
-            bool lie = !sight && u < 0.2f && t.ButtCm >= 15f;
+            bool lie = !sight && u < 0.2f && t.ButtCm >= 15f; var lane = LaneNow; float wk = GE.Survival.Core.SizeLook.Wood, tall = GE.Survival.Core.SizeLook.Tall; Vector3 la = default, lb = default;
+            // CRASH-TRUNKS-1: by the lane a burnt trunk lies on the snow as the lane's do (it was one straight line to the bare land at its tip: over a rim it hung in the air), clear of what stands and lies there: turned further where it cannot lie, a stump where it can lie no way. Nothing burnt stands through a trunk
+            if (lane != null) { if (lie) lie = LayBurnt(lane, t.At, away, t.H * tall, t.ButtCm * 0.005f * wk, t.TopCm * 0.005f * wk, out la, out lb); if (!lie && UnderTrunk(lane, V2(t.At), t.ButtCm * 0.005f * wk)) { CharredUnder++; return; } }
             float h = lie ? t.H : sight || u < 0.6f ? Mathf.Min(0.3f + 0.5f * v, t.H * 0.5f) : Mathf.Min(1.3f + 1.7f * v, t.H * 0.7f);
             float top = lie ? t.TopCm : Mathf.Lerp(t.ButtCm, t.TopCm, h / Mathf.Max(0.1f, t.H));
             var st = axe13.PlantAt(t.At, t.ButtCm, top, h, lie ? "charred trunk" : h < 0.9f ? "charred stump" : "charred snag"); axe13.Trees.Remove(st);
@@ -2098,12 +2100,34 @@ namespace GE.Survival.CrashWatch
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = charMat;
             if (lie)
             {
-                var tip = t.At + away * t.H; tip.y = T.Gen.Height(tip.x, tip.z); var dir = (tip - t.At).normalized;
-                go.rotation = Quaternion.FromToRotation(Vector3.up, dir); go.position = t.At + Vector3.up * (t.ButtCm * 0.004f); CharredTrunks++; if (real) { var pic = go.gameObject; RealLogs().Add("burnt trunk", go.position, go.position + dir * h * GE.Survival.Core.SizeLook.Tall, t.ButtCm, t.TopCm, on => { if (pic) pic.SetActive(on); }); }
+                var tip = t.At + away * t.H; tip.y = T.Gen.Height(tip.x, tip.z); var dir = (tip - t.At).normalized; var foot = t.At + Vector3.up * (t.ButtCm * 0.004f); if (lane != null) { dir = (lb - la).normalized; foot = la; BurntLying.Add((la, lb, t.ButtCm * 0.005f * wk, t.TopCm * 0.005f * wk)); }
+                go.rotation = Quaternion.FromToRotation(Vector3.up, dir); go.position = foot; CharredTrunks++; if (real) { var pic = go.gameObject; RealLogs().Add("burnt trunk", go.position, go.position + dir * h * GE.Survival.Core.SizeLook.Tall, t.ButtCm, t.TopCm, on => { if (pic) pic.SetActive(on); }); }
             }
             else if (h >= 0.9f) { go.rotation = Quaternion.AngleAxis(3f + 9f * u, Vector3.Cross(Vector3.up, away)); CharredSnags++;
                 if (stands) { var lean = go.rotation; RealLogs().AddTree(st, () => { var s2 = axe13.PlantAt(t.At, t.ButtCm, top, h, "charred snag"); s2.Go.SetParent(charRoot, true); s2.Go.rotation = lean; foreach (var r in s2.Go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = charMat; return s2; }); axe13.Trees.Add(st); } }
             else CharredStumps++;
+            if (!lie && lane != null) burntUp.Add((V2(t.At), t.ButtCm * 0.005f * wk));
+        }
+        public readonly List<(Vector3 a, Vector3 b, float r0, float r1)> BurntLying = new List<(Vector3 a, Vector3 b, float r0, float r1)>(); readonly List<(Vector2 at, float r)> burntUp = new List<(Vector2 at, float r)>(); public int CharredUnder { get; private set; }
+        static Vector2 V2(Vector3 p) => new Vector2(p.x, p.z);
+        bool UnderTrunk(CrashLane lane, Vector2 p, float r) { foreach (var d in lane.Lying) if (CrashLane.Seg(p, V2(d.A), V2(d.B)) < r + d.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood + 0.03f) return true; foreach (var d in BurntLying) if (CrashLane.Seg(p, V2(d.a), V2(d.b)) < r + d.r0 + 0.03f) return true; return false; }
+        bool LayBurnt(CrashLane lane, Vector3 at, Vector3 away, float len, float r0, float r1, out Vector3 a, out Vector3 b)
+        {
+            a = b = at; var f = T.Gen.Valley?.Forest; var trees = f?.Near(at.x, at.z, len + 2f); int n = Mathf.Max(2, Mathf.CeilToInt(len * 2f));
+            for (int k = 0; k < 24; k++) // his way first, then 15 degrees further to each side in turn
+            {
+                var w = Quaternion.AngleAxis(15f * ((k + 1) / 2) * (k % 2 == 0 ? 1f : -1f), Vector3.up) * away; Vector3 At(float u) { var p = at + w * (len * u); p.y = GroundY(p.x, p.z); return p; }
+                Vector3 p0 = At(0f), p1 = At(1f); float up = 0f, hang = 0f; bool ok = true;
+                for (int i = 0; i <= n && ok; i++) { float u = i / (float)n; var p = At(u); up = Mathf.Max(up, p.y - Mathf.Lerp(p0.y, p1.y, u)); foreach (var q in Lay.Puts) if (q.Inside(V2(p), 0.5f)) { ok = false; break; } }
+                for (int i = 0; i <= n && ok; i++) { float u = i / (float)n; hang = Mathf.Max(hang, Mathf.Lerp(p0.y, p1.y, u) + up - At(u).y); } if (!ok || hang > lane.R.FloatM * 0.5f) continue;
+                Vector2 A = V2(p0), B = V2(p1); bool Near(Vector2 p, float r) => CrashLane.Seg(p, A, B) < r + r0 + 0.03f; bool Over(Vector2 c, Vector2 d, float r) { float X(Vector2 p, Vector2 q, Vector2 s) => (q.x - p.x) * (s.y - p.y) - (q.y - p.y) * (s.x - p.x); return Near(c, r) || Near(d, r) || CrashLane.Seg(A, c, d) < r + r0 || CrashLane.Seg(B, c, d) < r + r1 || (X(A, B, c) * X(A, B, d) < 0f && X(c, d, A) * X(c, d, B) < 0f); }
+                foreach (var s in lane.Stubs) if (Near(s.At, s.ButtM * GE.Survival.Core.SizeLook.Wood + 0.1f)) ok = false; foreach (var s in burntUp) if (Near(s.at, s.r)) ok = false;
+                foreach (var d in lane.Lying) if (Over(V2(d.A), V2(d.B), d.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood)) ok = false; foreach (var d in BurntLying) if (Over(V2(d.a), V2(d.b), d.r0)) ok = false;
+                if (ok && trees != null) foreach (var x in trees) if (x.Kind == GE.Survival.Terrain.ForestTreeKind.Fallen ? Over(x.Pos, GE.Survival.Terrain.DeadForestView.Tip(x), x.ButtCm * 0.005f) : Near(x.Pos, x.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood)) { ok = false; break; }
+                foreach (var fp in FirePoints) if (Near(V2(fp), 0.8f)) ok = false;
+                if (!ok) continue; a = p0 + Vector3.up * (up + r0 * 0.4f); b = p1 + Vector3.up * (up + r1 * 0.4f); return true;
+            }
+            return false;
         }
         // the world's own loose dead wood near the hull fire goes as it is made real; wood he has had in his hands is never touched
         void HullNightTick()
