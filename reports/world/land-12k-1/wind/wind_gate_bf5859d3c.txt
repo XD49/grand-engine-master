@@ -1,0 +1,61 @@
+commit bf5859d3cd8ad5e7e4d69eeb4bd3e6657a50d1dd, run 29 Dec 2026 17:09
+PASS the reference holds 12 lands
+PASS today seed 1: the camp's wind blows toward 170, the crash's toward 170, as before
+PASS today seed 2: the camp's wind blows toward 180, the crash's toward 180, as before
+PASS today seed 3: the camp's wind blows toward 180, the crash's toward 180, as before
+PASS today seed 4: the camp's wind blows toward 90, the crash's toward 90, as before
+PASS today seed 5: the camp's wind blows toward 330, the crash's toward 330, as before
+PASS today seed 6: the camp's wind blows toward 130, the crash's toward 130, as before
+PASS today seed 7: the camp's wind blows toward 180, the crash's toward 180, as before
+PASS today seed 8: the camp's wind blows toward 80, the crash's toward 80, as before
+PASS today seed 9: the camp's wind blows toward 180, the crash's toward 180, as before
+PASS today seed 10: the camp's wind blows toward 0, the crash's toward 0, as before
+PASS today seed 11: the camp's wind blows toward 270, the crash's toward 270, as before
+PASS today seed 12: the camp's wind blows toward 180, the crash's toward 180, as before
+  12 km seed 1: 7 of 36 bearings tied; the regional wind toward 258; before 340, now the camp 340 (82 off it), the crash 340
+  12 km seed 2: 13 of 36 bearings tied; the regional wind toward 285; before 230, now the camp 290 (5 off it), the crash 290
+  12 km seed 3: 17 of 36 bearings tied; the regional wind toward 185; before 180, now the camp 190 (5 off it), the crash 190
+  12 km seed 4: 22 of 36 bearings tied; the regional wind toward 317; before 180, now the camp 250 (67 off it), the crash 250
+  12 km seed 5: 3 of 36 bearings tied; the regional wind toward 249; before 310, now the camp 310 (61 off it), the crash 310
+  12 km seed 6: 22 of 36 bearings tied; the regional wind toward 73; before 310, now the camp 70 (3 off it), the crash 70
+  12 km seed 7: 6 of 36 bearings tied; the regional wind toward 54; before 220, now the camp 270 (144 off it), the crash 270
+  12 km seed 8: 22 of 36 bearings tied; the regional wind toward 237; before 180, now the camp 240 (3 off it), the crash 240
+  12 km seed 9: 36 of 36 bearings tied; the regional wind toward 347; before 180, now the camp 350 (3 off it), the crash 350
+  12 km seed 10: 16 of 36 bearings tied; the regional wind toward 198; before 180, now the camp 200 (2 off it), the crash 200
+  12 km seed 11: 10 of 36 bearings tied; the regional wind toward 355; before 210, now the camp 350 (5 off it), the crash 350
+  12 km seed 12: 18 of 36 bearings tied; the regional wind toward 10; before 180, now the camp 10 (0 off it), the crash 10
+  12 km seed 13: 17 of 36 bearings tied; the regional wind toward 285; before 290, now the camp 290 (5 off it), the crash 290
+  12 km seed 14: 19 of 36 bearings tied; the regional wind toward 198; before 210, now the camp 210 (12 off it), the crash 210
+  12 km seed 15: 24 of 36 bearings tied; the regional wind toward 40; before 180, now the camp 20 (20 off it), the crash 20
+  12 km seed 16: 19 of 36 bearings tied; the regional wind toward 228; before 270, now the camp 270 (42 off it), the crash 270
+  12 km seed 17: 16 of 36 bearings tied; the regional wind toward 52; before 180, now the camp 110 (58 off it), the crash 110
+  12 km seed 18: 12 of 36 bearings tied; the regional wind toward 85; before 210, now the camp 80 (5 off it), the crash 80
+  12 km seed 19: 15 of 36 bearings tied; the regional wind toward 180; before 320, now the camp 100 (80 off it), the crash 100
+  12 km seed 20: 14 of 36 bearings tied; the regional wind toward 235; before 200, now the camp 250 (15 off it), the crash 250
+  12 km seed 21: 30 of 36 bearings tied; the regional wind toward 249; before 180, now the camp 250 (1 off it), the crash 250
+  12 km seed 22: 25 of 36 bearings tied; the regional wind toward 192; before 210, now the camp 210 (18 off it), the crash 210
+  12 km seed 23: 17 of 36 bearings tied; the regional wind toward 236; before 230, now the camp 240 (4 off it), the crash 240
+  12 km seed 24: 10 of 36 bearings tied; the regional wind toward 73; before 180, now the camp 50 (23 off it), the crash 50
+  12 km seed 25: 22 of 36 bearings tied; the regional wind toward 241; before 180, now the camp 240 (1 off it), the crash 240
+  12 km seed 26: 29 of 36 bearings tied; the regional wind toward 170; before 180, now the camp 170 (0 off it), the crash 170
+  12 km seed 27: 22 of 36 bearings tied; the regional wind toward 221; before 180, now the camp 240 (19 off it), the crash 240
+  12 km seed 28: 14 of 36 bearings tied; the regional wind toward 20; before 180, now the camp 100 (80 off it), the crash 100
+  12 km seed 29: 18 of 36 bearings tied; the regional wind toward 287; before 260, now the camp 260 (27 off it), the crash 260
+  12 km seed 30: 25 of 36 bearings tied; the regional wind toward 114; before 180, now the camp 110 (4 off it), the crash 110
+  12 km seed 31: 5 of 36 bearings tied; the regional wind toward 58; before 210, now the camp 160 (102 off it), the crash 160
+  12 km seed 32: 7 of 36 bearings tied; the regional wind toward 191; before 300, now the camp 140 (51 off it), the crash 140
+  12 km seed 33: 16 of 36 bearings tied; the regional wind toward 116; before 180, now the camp 120 (4 off it), the crash 120
+  12 km seed 34: 17 of 36 bearings tied; the regional wind toward 18; before 190, now the camp 20 (2 off it), the crash 20
+  12 km seed 35: 22 of 36 bearings tied; the regional wind toward 68; before 220, now the camp 60 (8 off it), the crash 60
+  12 km seed 36: 25 of 36 bearings tied; the regional wind toward 126; before 200, now the camp 120 (6 off it), the crash 120
+  12 km seed 37: 23 of 36 bearings tied; the regional wind toward 293; before 180, now the camp 270 (23 off it), the crash 270
+  12 km seed 38: 14 of 36 bearings tied; the regional wind toward 184; before 180, now the camp 180 (4 off it), the crash 180
+  12 km seed 39: 16 of 36 bearings tied; the regional wind toward 265; before 260, now the camp 270 (5 off it), the crash 270
+  12 km seed 40: 5 of 36 bearings tied; the regional wind toward 164; before 310, now the camp 70 (94 off it), the crash 70
+  before, seeds per bearing of 40: 180 deg 18, 210 deg 5, 310 deg 3, 200 deg 2, 220 deg 2, 230 deg 2, 260 deg 2, 190 deg 1, 270 deg 1, 290 deg 1, 300 deg 1, 320 deg 1, 340 deg 1
+  now, seeds per bearing of 40: 240 deg 4, 270 deg 4, 250 deg 3, 20 deg 2, 70 deg 2, 100 deg 2, 110 deg 2, 120 deg 2, 210 deg 2, 290 deg 2, 350 deg 2, 10 deg 1, 50 deg 1, 60 deg 1, 80 deg 1, 140 deg 1, 160 deg 1, 170 deg 1, 180 deg 1, 190 deg 1, 200 deg 1, 260 deg 1, 310 deg 1, 340 deg 1
+  40 of 40 seeds have a tie for the pick to settle
+PASS 12 km: the bearing with the most seeds has 4 of 40 (before 18), 24 bearings used (before 13)
+PASS 12 km: with every bearing tied the pick is the nearest to the regional wind (0 are not)
+PASS 12 km: the camp and the crash read one wind (0 of 40 apart)
+GATE PASS

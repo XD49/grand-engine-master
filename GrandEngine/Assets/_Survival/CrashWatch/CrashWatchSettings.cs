@@ -14,6 +14,7 @@ namespace GE.Survival.CrashWatch
 
         [Header("The crash site (LD grey box CrashSite_v02)")]
         public bool crashOn = true;
+        [Tooltip("CRASH-REBUILD-1, the one switch. Off (default): the crash site as it has been played. On: the rebuilt crash: the land cut by the layout, Art's hauler pieces laid from it")] public bool crashRebuild = false;
         [Tooltip("The site's turn about the spawn, degrees. -1 = try every 15 degrees and take the flattest")] public float crashYawDeg = -1f;
         [Tooltip("How many of the model's fire points burn (PT_Fire_01..08)")] [Range(0, 8)] public int fires = 8;
         [Tooltip("WORLD-CW-6: how many of them are big log fires that last to the morning (the first one, the last one and others spread between)")] [Range(0, 8)] public int bigFires = 3;

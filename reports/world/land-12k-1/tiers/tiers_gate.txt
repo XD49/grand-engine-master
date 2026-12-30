@@ -1,0 +1,76 @@
+PASS today's land has no tiers
+  seed 1: km2 of tier 1 to 4: 56.7, 26.7, 15.9, 13.2; on foot 52.4, 22.1, 12.4, 11.3; made in 1124 ms; fingerprint 2672a4dd19ce77
+PASS seed 1: all four tiers, each over 10 km2
+PASS seed 1: each has over 1 km2 he can reach on foot
+PASS seed 1: 0 cells of tier 2 to 4 lie too low
+PASS seed 1: 0 cells lie nearer than the walk line less 300 m (the tower's own ground left out)
+PASS seed 1: home is tier 1, walk 0
+PASS seed 1: the tower's ground is 1040 m up and can be climbed to, 3224 m
+PASS seed 1: the summit is 6.6 ha
+PASS seed 1: the walk holds: 0 shorter than the straight line, 0 broken between neighbours
+PASS seed 1: the land made anew gives the same tiers
+  seed 2: km2 of tier 1 to 4: 55.5, 27.0, 15.9, 13.4; on foot 51.6, 22.8, 11.7, 11.2; made in 995 ms; fingerprint 4c67c0c7db214df8
+PASS seed 2: all four tiers, each over 10 km2
+PASS seed 2: each has over 1 km2 he can reach on foot
+PASS seed 2: 0 cells of tier 2 to 4 lie too low
+PASS seed 2: 0 cells lie nearer than the walk line less 300 m (the tower's own ground left out)
+PASS seed 2: home is tier 1, walk 0
+PASS seed 2: the tower's ground is 1044 m up and can be climbed to, 3801 m
+PASS seed 2: the summit is 6.8 ha
+PASS seed 2: the walk holds: 0 shorter than the straight line, 0 broken between neighbours
+PASS seed 2: the land made anew gives the same tiers
+  seed 3: km2 of tier 1 to 4: 57.2, 29.0, 14.3, 12.2; on foot 53.5, 24.1, 10.4, 10.2; made in 965 ms; fingerprint 639e816c2acb32d6
+PASS seed 3: all four tiers, each over 10 km2
+PASS seed 3: each has over 1 km2 he can reach on foot
+PASS seed 3: 0 cells of tier 2 to 4 lie too low
+PASS seed 3: 0 cells lie nearer than the walk line less 300 m (the tower's own ground left out)
+PASS seed 3: home is tier 1, walk 0
+PASS seed 3: the tower's ground is 1034 m up and can be climbed to, 3258 m
+PASS seed 3: the summit is 5.4 ha
+PASS seed 3: the walk holds: 0 shorter than the straight line, 0 broken between neighbours
+  seed 4: km2 of tier 1 to 4: 57.3, 27.8, 14.6, 12.6; on foot 53.1, 23.5, 11.0, 10.9; made in 1006 ms; fingerprint 1d7ed5b92786884d
+PASS seed 4: all four tiers, each over 10 km2
+PASS seed 4: each has over 1 km2 he can reach on foot
+PASS seed 4: 0 cells of tier 2 to 4 lie too low
+PASS seed 4: 0 cells lie nearer than the walk line less 300 m (the tower's own ground left out)
+PASS seed 4: home is tier 1, walk 0
+PASS seed 4: the tower's ground is 1033 m up and can be climbed to, 3402 m
+PASS seed 4: the summit is 5.9 ha
+PASS seed 4: the walk holds: 0 shorter than the straight line, 0 broken between neighbours
+  seed 5: km2 of tier 1 to 4: 59.3, 26.3, 13.8, 12.9; on foot 55.2, 22.2, 10.2, 10.9; made in 1051 ms; fingerprint dee030e1c7f7de3a
+PASS seed 5: all four tiers, each over 10 km2
+PASS seed 5: each has over 1 km2 he can reach on foot
+PASS seed 5: 0 cells of tier 2 to 4 lie too low
+PASS seed 5: 0 cells lie nearer than the walk line less 300 m (the tower's own ground left out)
+PASS seed 5: home is tier 1, walk 0
+PASS seed 5: the tower's ground is 1037 m up and can be climbed to, 3489 m
+PASS seed 5: the summit is 6.8 ha
+PASS seed 5: the walk holds: 0 shorter than the straight line, 0 broken between neighbours
+  seed 6: km2 of tier 1 to 4: 57.2, 26.9, 16.8, 12.1; on foot 53.5, 22.5, 13.0, 10.3; made in 1886 ms; fingerprint 83abe6b65543da5f
+PASS seed 6: all four tiers, each over 10 km2
+PASS seed 6: each has over 1 km2 he can reach on foot
+PASS seed 6: 0 cells of tier 2 to 4 lie too low
+PASS seed 6: 0 cells lie nearer than the walk line less 300 m (the tower's own ground left out)
+PASS seed 6: home is tier 1, walk 0
+PASS seed 6: the tower's ground is 1042 m up and can be climbed to, 3223 m
+PASS seed 6: the summit is 8.2 ha
+PASS seed 6: the walk holds: 0 shorter than the straight line, 0 broken between neighbours
+  seed 7: km2 of tier 1 to 4: 57.1, 27.5, 15.6, 12.1; on foot 52.8, 22.4, 11.7, 10.1; made in 1138 ms; fingerprint a901d3cddaf7d473
+PASS seed 7: all four tiers, each over 10 km2
+PASS seed 7: each has over 1 km2 he can reach on foot
+PASS seed 7: 0 cells of tier 2 to 4 lie too low
+PASS seed 7: 0 cells lie nearer than the walk line less 300 m (the tower's own ground left out)
+PASS seed 7: home is tier 1, walk 0
+PASS seed 7: the tower's ground is 1038 m up and can be climbed to, 3304 m
+PASS seed 7: the summit is 7.0 ha
+PASS seed 7: the walk holds: 0 shorter than the straight line, 0 broken between neighbours
+  seed 8: km2 of tier 1 to 4: 58.7, 27.0, 16.0, 11.4; on foot 54.2, 22.7, 12.1, 9.4; made in 1255 ms; fingerprint f701738f17f1ba9d
+PASS seed 8: all four tiers, each over 10 km2
+PASS seed 8: each has over 1 km2 he can reach on foot
+PASS seed 8: 0 cells of tier 2 to 4 lie too low
+PASS seed 8: 0 cells lie nearer than the walk line less 300 m (the tower's own ground left out)
+PASS seed 8: home is tier 1, walk 0
+PASS seed 8: the tower's ground is 1034 m up and can be climbed to, 3341 m
+PASS seed 8: the summit is 5.9 ha
+PASS seed 8: the walk holds: 0 shorter than the straight line, 0 broken between neighbours
+GATE PASS
