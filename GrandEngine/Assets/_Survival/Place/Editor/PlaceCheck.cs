@@ -10,12 +10,12 @@ using UnityEngine;
 namespace GE.Survival.Place.EditorTools
 {
     // PLACE-1 step 1: places.csv worked out over many seeds on both lands, beside today's sleepers, every place judged again with today's own questions.
-    //   -batchmode -nographics -executeMethod GE.Survival.Place.EditorTools.PlaceCheck.RunAndQuit [-pcSeeds=1-40] [-pcLand=both|12|old] [-pcTag=x]  ->  reports/office/place-1/check_<tag>.txt
+    //   -batchmode -nographics -executeMethod GE.Survival.Place.EditorTools.PlaceCheck.RunAndQuit [-pcSeeds=1-40] [-pcLand=both|12|old] [-pcTag=x] [-pcForest: the 12 km land with its forest where the land's own rule puts it (FOREST-GEO-1); without it the rows that ask for forest are left out]  ->  reports/office/place-1/check_<tag>.txt
     // RED (exit 1): a broken must, a row whose key count is not reached, another place the second time, a refused row, another answer than today's to the same question. Fewer than count, or than today: listed, not red.
     // The Watcher's eye is the stand-in of CwStartPlaces and PlaceMeasure, the same for both sides.
     public static class PlaceCheck
     {
-        static readonly List<string> lines = new List<string>(); static int red;
+        static readonly List<string> lines = new List<string>(); static int red; static bool forest;
         static void Say(string s) { lines.Add(s); Debug.Log("PLACE-1 check " + s); }
         static void Red(string s) { red++; Say("RED " + s); }
         static double Ms(System.Action a) { var sw = System.Diagnostics.Stopwatch.StartNew(); a(); return sw.Elapsed.TotalMilliseconds; }
@@ -24,11 +24,13 @@ namespace GE.Survival.Place.EditorTools
 
         public static void RunAndQuit()
         {
-            int a = 1, b = 40; string land = "both", tag = "office";
+            int a = 1, b = 40; string land = "both", tag = "office"; forest = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pcForest") >= 0;
             foreach (var x in System.Environment.GetCommandLineArgs()) { if (x.StartsWith("-pcTag=")) tag = x.Substring(7); if (x.StartsWith("-pcLand=")) land = x.Substring(8); if (x.StartsWith("-pcSeeds=")) { var q = x.Substring(9).Split('-'); a = int.Parse(q[0]); b = int.Parse(q[q.Length - 1]); } }
             try
             {
                 var faults = new List<string>(); var t = TableReader.Get("places"); var rules = PlaceRule.All(t, faults); if (t.Refused) Red("places.csv is refused: " + string.Join("; ", t.Faults)); foreach (var f in faults) Red(f);
+                if (!forest) rules.RemoveAll(r => r.Ground.Length > 0);
+                else { land = "12"; var on = typeof(TerrainGen).Assembly.GetType("GE.Survival.Terrain.LandGeo")?.GetField("On"); if (on == null || typeof(TerrainGen).GetMethod("InForest") == null) throw new System.Exception("this code has no forest by the land's rule"); on.SetValue(null, true); }
                 Say($"=== seeds {a} to {b}; rows: {string.Join(", ", rules.ConvertAll(r => r.Id))}");
                 foreach (bool on in new[] { true, false }) if (land == "both" || on == (land == "12")) OneLand(on, a, b, rules);
             }
@@ -39,7 +41,7 @@ namespace GE.Survival.Place.EditorTools
 
         static void OneLand(bool on12, int a, int b, List<PlaceRule> rules)
         {
-            var S = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); CrashLayout.ReadSheet(); var t = CwLayerSheets.LandSet(on12); var sum = new Sum { Land = on12 ? "12 km land" : "today's land" }; Say($"--- the {sum.Land}");
+            var S = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); CrashLayout.ReadSheet(); var t = CwLayerSheets.LandSet(on12); t.shape.valley.deadForest = forest; var byRow = new SortedDictionary<string, List<int>>(); var sum = new Sum { Land = on12 ? "12 km land" : "today's land" }; Say($"--- the {sum.Land}");
             var keep = new List<(int seed, string first)>();
             for (int seed = a; seed <= b; seed++)
             {
@@ -51,6 +53,7 @@ namespace GE.Survival.Place.EditorTools
                 {
                     Placed p = null; string why = null; double nm = Ms(() => p = w.Place(r, out why)); if (p == null) { Red($"seed {seed}: {why}"); continue; }
                     all += Key(p); for (int i = 0; i < p.At.Count; i++) Judge(w, r, p, i, seed, crash, eye); if (p.KeyShort) Red($"seed {seed} {r.Id}: {p.At.Count} placed, {r.Key} must exist");
+                    if (!byRow.TryGetValue(r.Id, out var got)) byRow[r.Id] = got = new List<int>(); got.Add(p.At.Count); if (forest && w.Points.TryGetValue("first_crash", out var home)) foreach (var q in p.At) Say($"   {r.Id} {(q - home).magnitude:0} m from the wreck, game x z {q.x:0} {q.y:0}");
                     if (r.Id != "sleeper_first") { Say($"seed {seed} {r.Id}: {p.At.Count} of {p.Wanted}, dropped: {(p.Dropped.Count == 0 ? "none" : string.Join(" ", p.Dropped))}, {nm:0} ms"); continue; }
                     sum.Today += today.Count; sum.New += p.At.Count; if (p.At.Count < today.Count) sum.Fewer++; sum.TodayMs += tm; sum.NewMs += nm; sum.TodayMost = System.Math.Max(sum.TodayMost, tm); sum.NewMost = System.Math.Max(sum.NewMost, nm);
                     string d = p.Dropped.Count == 0 ? "none" : string.Join(" ", p.Dropped); Add(sum.Dropped, d); Add(sum.Got, p.At.Count.ToString()); var c = new Vector2(crash.x, crash.z);
@@ -64,6 +67,7 @@ namespace GE.Survival.Place.EditorTools
                 var w = Make(t, S, on12, keep[i].seed, out _, out _); var parts = new List<string>(); for (int q = rules.Count - 1; q >= 0; q--) parts.Insert(0, Key(w.Place(rules[q], out _)));
                 if (string.Concat(parts) != keep[i].first) Red($"seed {keep[i].seed}: other places the second time"); else Say($"seed {keep[i].seed} again, made anew: the same places");
             }
+            foreach (var x in byRow) { x.Value.Sort(); Say($"=== {x.Key}: places a seed, least {x.Value[0]}, middle {x.Value[x.Value.Count / 2]}, most {x.Value[x.Value.Count - 1]}"); }
             Say($"=== the {sum.Land}, {sum.Seeds} seeds: today {sum.Today} places, new {sum.New}; new fewer than today on {sum.Fewer} seeds; how many a seed got: {Many(sum.Got)}; wishes dropped: {Many(sum.Dropped)}; time today {sum.TodayMs / System.Math.Max(1, sum.Seeds):0} ms on the mean, most {sum.TodayMost:0} (all threads); new {sum.NewMs / System.Math.Max(1, sum.Seeds):0}, most {sum.NewMost:0} (one thread)");
             Say($"=== the same question asked today's way and the new way on {sum.Asked} spots: water another answer on {sum.WaterExact} (by the short question alone it would be {sum.WaterShort}; today's own question overlooks water that the same question asked to 64 m finds on {sum.WaterFar}); steepness {sum.Flat}; the straight way {sum.Way}");
         }

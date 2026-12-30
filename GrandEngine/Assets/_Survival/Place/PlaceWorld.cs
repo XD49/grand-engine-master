@@ -8,8 +8,8 @@ namespace GE.Survival.Place
     /// <summary>What the land says of a spot. The same answers as today's sleeper search gives, asked the cheap way</summary>
     public static class LandAsk
     {
-        // no water nearer than m. Info's distance, but Info (the dear question) only when there is water within m + 4 and none found within m: a reach is searched in rings of 2 m,
-        // so water that begins less than 2 m inside a reach can be stepped over by the short question alone
+        // no water nearer than m. Info's distance, but Info (the dear question) only when there is water within m + 4 and none found within m: the land finds some water only when it is asked
+        // further than that water lies (measured 31 Dec: water at 13 m not found by a question to 25 m, found by one to 27 m), so the short question alone is not enough
         public static bool Dry(TerrainGen g, float x, float z, float m)
         {
             var v = g.Valley; if (v == null) return g.Info(x, z, m + 4f).WaterDist > m;
