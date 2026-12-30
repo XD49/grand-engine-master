@@ -161,6 +161,7 @@ enemy.charger_wade_m,0.6,how deep the charger may wade in m; works only with the
 enemy.charger_pack_share,0.9,share of the loose snow one pass of the charger presses down; the player's pass is 0.55; works only with the switch enemy.packs_snow on (ENEMY-GROUND-1 office stand-in; director tunes),0,1
 watch.hide_storm_wind_ms,10,m/s; a blizzard hides him from the Watcher only when its own wind is at least this (an ordinary night has 6; only with the switch watch.poor_sight on; office stand-in),0,50
 watch.hide_trees_m,6,m; trees standing within this of him count toward hiding him (only with the switch watch.poor_sight on; office stand-in),0,50
+watch.hide_tree_min_m,1.5,m; a tree lower than this is a stump and does not count toward hiding him (only with watch.poor_sight on; office stand-in),0,10
 watch.hide_trees_n,3,trees that near hide him from the Watcher; 0 = trees never do (only with watch.poor_sight on; office stand-in),0,50
 patrol.remove_unseen_s,30,seconds unseen before it is taken out (OWN-JOB-1 Lead stand-in; director tunes),0,600
 sleeper.count,3,sleepers,0,3

@@ -13,12 +13,12 @@ namespace GE.Survival.Swarm.Hide.EditorTools
 {
     // WATCH-HIDE gate, batch: add -hideGate -watchGaze to the quiet start (see EnemyGroundGate for the line). In the crash world: with the switch
     // off the gaze's hook is empty; on, a blizzard and three standing trees hide him, two trees, a felled one, snowfall and thick fog do not; and
-    // how long he stays wanted. -hideRed: the switch is never turned on, so every "hides him" check must go red.
+    // how long he stays wanted. -hideForest (with home's -cwForest, which puts the dead tree forest on): the same in that forest's own trees. -hideRed: the switch is never turned on, so every "hides him" check must go red.
     [InitializeOnLoad]
     public static class PoorSightGate
     {
         static bool Arg(string a) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), a) >= 0;
-        static readonly bool on = Arg("-hideGate"), red = Arg("-hideRed"); static readonly List<string> lines = new List<string>(); static int fails;
+        static readonly bool on = Arg("-hideGate"), red = Arg("-hideRed"), forest = Arg("-hideForest"); static readonly List<string> lines = new List<string>(); static int fails;
         static PoorSightGate() { if (on) EditorApplication.update += Step; }
         static void Say(string s) { lines.Add(s); Debug.Log("WATCHHIDE " + s); }
         static void Check(bool ok, string s) { if (!ok) fails++; Say((ok ? "ok     " : "FAILED ") + s); }
@@ -31,8 +31,8 @@ namespace GE.Survival.Swarm.Hide.EditorTools
         static readonly Stack<IEnumerator> stack = new Stack<IEnumerator>();
         static void End(int code)
         {
-            Say($"RESULT WATCH-HIDE gate{(red ? " (RED RUN)" : "")}: {(code == 0 ? "PASSED" : code == 1 ? $"{fails} FAILED" : "EXCEPTION")}"); EditorApplication.update -= Step;
-            try { var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/watch-hide")); Directory.CreateDirectory(dir); File.WriteAllLines(Path.Combine(dir, red ? "gate_red.txt" : "gate.txt"), lines); } catch { }
+            Say($"RESULT WATCH-HIDE {(forest ? "forest " : "")}gate{(red ? " (RED RUN)" : "")}: {(code == 0 ? "PASSED" : code == 1 ? $"{fails} FAILED" : "EXCEPTION")}"); EditorApplication.update -= Step;
+            try { var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/watch-hide")); Directory.CreateDirectory(dir); File.WriteAllLines(Path.Combine(dir, (forest ? "forest" : "gate") + (red ? "_red.txt" : ".txt")), lines); } catch { }
             EditorApplication.Exit(code);
         }
         static ColdBody body; static OneRig one; static GazeRig g; static WoodAxe axe; static TerrainTrees land; static Transform him;
@@ -49,6 +49,7 @@ namespace GE.Survival.Swarm.Hide.EditorTools
             var S = g.S; Say($"the gaze's own numbers: found gives {S.wantedFound:0} wanted; seen poorly it falls {S.fallPoor:0.0} a second = {S.wantedFound / S.fallPoor:0} s; not seen {S.fallNot:0.0} a second = {S.wantedFound / S.fallNot:0} s (the director: about 60 s in trees or a blizzard, 30 s behind hard cover)");
             Check(!PoorSight.On && !PoorSight.I && g.Poorly == null, "OFF = today: nothing is made and the gaze's hook is empty");
 
+            if (forest) { yield return Forest(); yield break; }
             // where trees stand close together in the world as it is
             var at = new List<Vector3>(); foreach (var t in axe.Trees) if (t.Go && !t.Falling) at.Add(t.At); int axes = at.Count; foreach (Transform c in land.transform) foreach (Transform t in c) if (t.gameObject.activeSelf) at.Add(t.position);
             int thick = 0, best = 0; float near = 1e9f; var p0 = him.position; foreach (var a in at) { int n = 0; foreach (var b in at) if (Flat(a - b).magnitude <= PoorSight.S.treesM) n++; best = Mathf.Max(best, n); if (n >= PoorSight.S.treesN) { thick++; near = Mathf.Min(near, Flat(a - p0).magnitude); } }
@@ -85,7 +86,9 @@ namespace GE.Survival.Swarm.Hide.EditorTools
             WoodAxe.Standing Plant(Vector3 off) { var q = him.position + off; q.y = gr.SurfaceHeight(q.x, q.z) - 0.05f; var t = axe.PlantAt(q, 28f, 10f, 7f, "gate tree"); made.Add(t); return t; }
             Plant(side * 4f); Plant(side * -4f); yield return Wait(0.6f); Check(!Poor(), "FORCED: two trees planted 4 m beside him: in plain sight");
             var third = Plant(Vector3.Cross(side, Vector3.up) * 4f); if (Vector3.Dot(Flat(third.At - him.position), Flat(g.Host.Eye - him.position)) > 0f) { axe.Trees.Remove(third); Object.Destroy(third.Go.gameObject); made.Remove(third); third = Plant(Vector3.Cross(Vector3.up, side) * 4f); }
-            yield return Wait(0.6f); int stand = made.FindAll(t => axe.Trees.Contains(t)).Count; Check(stand == 3, $"the {stand} planted trees stand"); Check(Poor(), "a third tree hides him"); yield return Hunt("among three trees", false);
+            made.Remove(third); axe.Trees.Remove(third); Object.Destroy(third.Go.gameObject); for (int i = -1; i <= 1; i++) { var q = him.position + Quaternion.Euler(0f, i * 40f, 0f) * side * 2.5f; q.y = gr.SurfaceHeight(q.x, q.z) - 0.05f; made.Add(axe.PlantAt(q, 22f, 20f, 0.6f, "gate stump")); }
+            yield return Wait(0.6f); Check(!Poor(), "FORCED: two trees and three stumps 0.6 m high: a stump hides nobody"); foreach (var t in made.GetRange(2, 3)) { axe.Trees.Remove(t); Object.Destroy(t.Go.gameObject); } made.RemoveRange(2, 3);
+            third = Plant(third.At - him.position); yield return Wait(0.6f); int stand = made.FindAll(t => axe.Trees.Contains(t)).Count; Check(stand == 3, $"the {stand} planted trees stand"); Check(Poor(), "a third tree hides him"); yield return Hunt("among three trees", false);
             third.Falling = true; third.FallT = 0f; third.FallDir = side; float w = Time.time; while (axe.Trees.Contains(third) && Time.time - w < 20f) { Keep(); yield return null; } yield return Wait(0.6f);
             Check(!axe.Trees.Contains(third) && !Poor(), "one of the three felled: in plain sight again");
             Transform lone = null; foreach (Transform c in land.transform) foreach (Transform t in c) if (t.gameObject.activeSelf) lone = t; if (lone && PoorSight.I) Check(PoorSight.I.TreesRound(lone.position, 1f) == 1, "a tree of the land's, not the axe's, is counted once");
@@ -100,6 +103,29 @@ namespace GE.Survival.Swarm.Hide.EditorTools
             GE.Survival.CrashWatch.CrashWatchRig.ProbeZoneWindOff = true; yield return Wait(0.5f); ns.nightWindMs = world0; GE.Survival.CrashWatch.CrashWatchRig.ProbeZoneWindOff = false;
             ns.duskCalmMin = calm0; one.Clock.Set(T0); Sky(WeatherKind.Calm); yield return Wait(1f);
             PoorSight.On = false; yield return Hunt("in the open, switched off", true);
+        }
+        // home's dead tree forest (LAND-12K-1): its trees near him are made the axe's own, so he is put among them and they are given time to stand
+        static IEnumerator Forest()
+        {
+            var ps = PoorSight.S; int Trees(float low) { int n = 0; float m2 = ps.treesM * ps.treesM; foreach (var t in axe.Trees) if (t.Go && !t.Falling && t.H >= low && Flat(t.At - him.position).sqrMagnitude <= m2) n++; return n; }
+            if (!red) { PoorSight.On = true; PoorSight.Make(); } var p0 = him.position; var gr = one.Valley.Ground; yield return Wait(4f);
+            Say($"where he wakes, on the burnt ground: {Trees(0f)} trees within {ps.treesM:0} m of the axe's own"); Check(!Poor(), "where he wakes the burnt trees do not hide him");
+            var counts = new List<int>(); int stumps = 0, bare = 0, hid = 0; Vector3 best = p0; bool got = false;
+            for (int r = 0; r < 4; r++) for (int a = 0; a < 8; a++)
+            {
+                var q = p0 + Quaternion.Euler(0f, a * 45f + r * 20f, 0f) * Vector3.forward * (130f + r * 35f); if (!gr.Contains(q.x, q.z)) continue; q.y = gr.SurfaceHeight(q.x, q.z);
+                one.Move.Place(q, 0f); yield return Wait(5f); int all = Trees(0f), tall = Trees(ps.treeMinM); if (all == 0) { bare++; continue; }
+                counts.Add(tall); if (all >= ps.treesN && tall < ps.treesN) stumps++; bool poor = Poor(); if (poor) hid++; if (!red && poor != (tall >= ps.treesN)) Check(false, $"at {Flat(him.position - p0).magnitude:0} m: {tall} trees that stand, hidden {poor}");
+                if (!got && tall >= ps.treesN && g.SightFree(him.position)) { got = true; best = him.position; }
+            }
+            counts.Sort(); Check(counts.Count >= 5, $"the forest stands: trees round {counts.Count} places of {counts.Count + bare} he was put at"); if (counts.Count == 0) yield break;
+            Say($"trees within {ps.treesM:0} m: {counts[0]} at the least, {counts[counts.Count / 2]} in the middle, {counts[counts.Count - 1]} at the most; at {stumps} places only the stumps would have made {ps.treesN}"); Check(hid > 0, $"he is hidden at {hid} of the {counts.Count} places with trees");
+            Check(got, "a place among the trees that the eye's line reaches"); if (!got) yield break;
+            one.Move.Place(best, 0f); yield return Wait(5f); int here = Trees(ps.treeMinM); Check(Poor(), $"FORCED: put there, {Flat(best - p0).magnitude:0} m from where he woke, {here} trees round him: hidden");
+            yield return Hunt("in the dead forest", false);
+            if (!red) { PoorSight.On = false; yield return Hunt("the same place, switched off", true); PoorSight.On = true; }
+            int left = 0; foreach (var t in new List<WoodAxe.Standing>(axe.Trees)) if (t.Go && !t.Falling && t.H >= ps.treeMinM && Flat(t.At - him.position).magnitude <= ps.treesM + 1f && ++left > ps.treesN - 1) { t.Falling = true; t.FallT = 0f; t.FallDir = Flat(t.At - him.position).normalized; }
+            yield return Wait(12f); Check(Trees(ps.treeMinM) < ps.treesN && !Poor(), $"all but {Trees(ps.treeMinM)} felled: in plain sight, and the forest does not put them back"); PoorSight.On = false;
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         // the gaze is called to him; how long until he is free (open: it must lock and hold him)
