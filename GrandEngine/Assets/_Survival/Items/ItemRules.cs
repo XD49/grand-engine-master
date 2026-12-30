@@ -39,6 +39,7 @@ namespace GE.Survival.Items
         [Tooltip("Tries per hectare; a try lands only where the land fits, so this is the count per hectare of fitting land")] public float perHa;
         [Tooltip("Bank rows (Lead 12-15): tries per metre of river line, sampled along the line and set into the row's band from the water's edge (either bank). Used instead of perHa when > 0")] public float perBankM;
         [Tooltip("COBBLE-OPEN (director 12-17): also this many single pieces per hectare lying on open flat ground (no water within 4 m, no tree within openTreeM), besides the row's own place. 0 = none")] public float openPerHa;
+        [Tooltip("FOREST-ROCKS-1 (director 12-30, \"i cant find any rocks\"): the open rule's pieces per hectare on the 12 km land (land12k on the net), in place of openPerHa; there a tree of the dead forest counts as a tree too. Today's land reads openPerHa only. 0 = none")] public float openPerHa12k;
         [Tooltip("COBBLE-OPEN: open pieces keep this far from a tree, m")] public float openTreeM = 2f;
         [Tooltip("OPEN-SPEED: open pieces keep this far from each other and from the row's own spots, m (0 = the row's spacingM)")] public float openSpacingM;
         [Tooltip("Tree rows: things per fitting tree (fraction = a chance)")] public float perTree;

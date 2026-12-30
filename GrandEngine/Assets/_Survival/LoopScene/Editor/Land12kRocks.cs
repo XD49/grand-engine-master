@@ -27,12 +27,14 @@ namespace GE.Survival.LoopScene.EditorTools
             if (rocksStep == 1 && !(rig.Settled && now - rocksAt > 4f) && now - rocksAt < 60f) return;
             var me = woke; var table = rig.Table; int rc = table.rows.FindIndex(r => r.id == "cobble"); var row = table.rows[rc];
             var land = new ValleyLandFacts(t.Gen); var placer = new ItemPlacer(table, land, t.Seed) { Hidden = new HashSet<string>(rig.Hidden) };
-            Say($"ROCKS {tag}: he woke at {me.x:0.0},{me.y:0.0}; the cobble row: place {row.place}, {row.perBankM} a metre of bank, band {row.minM}-{row.maxM} m, slope <= {row.maxSlopeDeg}, open ground {row.openPerHa} a hectare (tree {row.openTreeM} m), spacing {row.spacingM} m; hidden rows: {string.Join(",", rig.Hidden)}");
+            Say($"ROCKS {tag}: he woke at {me.x:0.0},{me.y:0.0}; the cobble row: place {row.place}, {row.perBankM} a metre of bank, band {row.minM}-{row.maxM} m, slope <= {row.maxSlopeDeg}, open ground {row.openPerHa} a hectare today, {row.openPerHa12k} on the 12 km land, this land reads {placer.OpenPerHa(row)} (tree {row.openTreeM} m), spacing {row.spacingM} m; hidden rows: {string.Join(",", rig.Hidden)}");
 
             // 1. what the rule gives (the placer, the same draws the rig uses)
             var placed = placer.Area(new Rect(me.x - 125f, me.y - 125f, 250f, 250f)); var cob = new List<Vector2>(); var other = new Dictionary<string, List<Vector2>>();
             foreach (var it in placed) { var p = new Vector2(it.At.x, it.At.z); if (it.Id == "cobble") cob.Add(p); else { if (!other.TryGetValue(it.Id, out var l)) other[it.Id] = l = new List<Vector2>(); l.Add(p); } }
             Say($"ROCKS {tag}: cobbles by the land's rule within 30 / 60 / 120 m: {Three(me, cob)}");
+            { uint h = 2166136261u; void Mx(int v) { unchecked { h = (h ^ (uint)v) * 16777619u; } } foreach (var it in placed) { foreach (var ch in it.Id) Mx(ch); Mx(it.Cx); Mx(it.Cz); Mx(it.K); Mx(it.Member); Mx(Mathf.RoundToInt(it.At.x * 1000f)); Mx(Mathf.RoundToInt(it.At.z * 1000f)); }
+              Say($"ROCKS {tag}: every placed thing within 125 m: {placed.Count}, their ids, keys and places hash {h:x8}"); }
             foreach (var kv in other) Say($"ROCKS {tag}:   {kv.Key} within 30 / 60 / 120 m: {Three(me, kv.Value)}");
 
             // 2. the ground near him by the rule's own tests, 1 m apart within 120 m (the bank rule) and the open rule as if it were on

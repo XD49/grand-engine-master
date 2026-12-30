@@ -28,7 +28,12 @@ namespace GE.Survival.Items
         {
             Table = table; Land = land; Seed = seed; idHash = new uint[table.rows.Count];
             for (int r = 0; r < idHash.Length; r++) idHash[r] = Fnv(table.rows[r].id);
+            if (land is ValleyLandFacts v && v.Gen != null) { Big = v.Gen.Shape.valley.land12k && v.Gen.Shape.valley.fromNet; forest = v.Gen.Valley?.Forest; }
         }
+        // FOREST-ROCKS-1: the 12 km land reads each row's openPerHa12k for its open rule (and the dead forest's trees keep the pieces off); today's land reads openPerHa as before
+        public bool Big { get; private set; }
+        readonly GE.Survival.Terrain.DeadForest forest; readonly List<GE.Survival.Terrain.ForestTree> forestBuf = new List<GE.Survival.Terrain.ForestTree>();
+        public float OpenPerHa(ItemRule row) => Big ? row.openPerHa12k : row.openPerHa;
 
         public float CellM => Table.cellM;
         // OPEN-SPEED (Lead 12-17): ids the host hides (ItemsRig.Hidden): their rows make no candidates and no things. Set before the
@@ -90,10 +95,10 @@ namespace GE.Survival.Items
                     if (Fits(row, at)) list.Add(new Cand { At = at, Rank = rank, K = k });
                 }
             }
-            if (row.openPerHa > 0f && !row.TreeRow) // COBBLE-OPEN: single pieces on open flat ground too, on their own draws (the row's own spots unchanged)
+            if (OpenPerHa(row) > 0f && !row.TreeRow) // COBBLE-OPEN: single pieces on open flat ground too, on their own draws (the row's own spots unchanged)
             {
                 var ro = new Rng(Seed, cx, cz, idHash[r], 3);
-                float tries = row.openPerHa * CellM * CellM / 10000f; int n = Mathf.FloorToInt(tries); if (ro.Next() < tries - n) n++;
+                float tries = OpenPerHa(row) * CellM * CellM / 10000f; int n = Mathf.FloorToInt(tries); if (ro.Next() < tries - n) n++;
                 for (int k = 0; k < n; k++)
                 {
                     var at = new Vector2((cx + ro.Next()) * CellM, (cz + ro.Next()) * CellM); float rank = ro.Next();
@@ -194,7 +199,9 @@ namespace GE.Survival.Items
         {
             var L = Land; float x = p.x, z = p.y;
             // the cheapest test first (the answer is the same in any order)
-            return !L.NearestTree(x, z, row.openTreeM, out _) && L.SlopeDeg(x, z) <= row.maxSlopeDeg && !L.WaterWithin(x, z, 4f);
+            if (!(!L.NearestTree(x, z, row.openTreeM, out _) && L.SlopeDeg(x, z) <= row.maxSlopeDeg && !L.WaterWithin(x, z, 4f))) return false;
+            if (Big && forest != null) { forestBuf.Clear(); if (forest.Near(x, z, row.openTreeM, forestBuf).Count > 0) return false; } // FOREST-ROCKS-1: not in a dead tree
+            return true;
         }
         public bool Fits(ItemRule row, Vector2 p)
         {
