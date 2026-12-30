@@ -31,7 +31,7 @@ namespace GE.Survival.FireScene
         public static bool OneBody = true; public static int BodyTongues = 5;   // PILE-2: one flame body + a few tongues over a lit pile (off = PILE-1's spikes)
 
         const int MaxTongues = 14;   // PILE-1: a wide pile takes more tongues (was 9)
-        FireSceneSettings s; Transform coals, wood; Light lamp, farLamp; float farK, farRange, farH; ParticleSystem smoke, steam, sparks;
+        FireSceneSettings s; Transform coals, wood; Light lamp; FireLightFollow follow; ParticleSystem smoke, steam, sparks;
         Material coalMat, woodMat; Transform glowQ; Renderer glowR; ParticleSystem.MainModule steamMain; ParticleSystem.ColorOverLifetimeModule smokeCol, steamCol; ParticleSystem.EmissionModule smokeEm, steamEm, sparkEm; ParticleSystem.MainModule smokeMain, sparkMain;
         ParticleSystem.VelocityOverLifetimeModule smokeVel, steamVel, sparkVel;
         readonly Transform[] tongue = new Transform[MaxTongues]; readonly Renderer[] tongueR = new Renderer[MaxTongues];
@@ -515,7 +515,6 @@ namespace GE.Survival.FireScene
               bool alive = !drowned && !oil && (H > 0.03f || look.Glow > 0.15f);
               if (alive && piecesV.Landed > 0) { sparks.Emit(6 + 5 * Mathf.Min(4, piecesV.Landed)); bump = 1f; }
               if (lamp) lamp.intensity *= 1f + 0.35f * bump * bump;
-              if (farK > 0f || farLamp) FarLamp();
               for (int k = 0; k < FirePieces.MaxLicks; k++)
               {
                   bool on = alive && !Cheap && k < piecesV.LickN; if (lick[k].gameObject.activeSelf != on) lick[k].gameObject.SetActive(on); if (!on) continue;
@@ -647,32 +646,15 @@ namespace GE.Survival.FireScene
                 lamp.color = Color.Lerp(lamp.color, new Color(1f, 0.45f, 0.16f), 0.6f * flameShare);
                 lamp.transform.localPosition = new Vector3(0f, Mathf.Clamp(0.3f * H, 0.15f, 0.5f), 0f);
             }
-            farK = 0f;
-            float fs = OnWood ? 1f : flameShare;   // a wood fire's whole light comes through the glow (its flame share is near 0): all of it follows
-            if (FireLight.On && PoolM > 0f && !dead && fs > 0f && lamp.enabled)
-            {   // FIRE-LIGHT-1: the near lamp turned down (never brighter than today at 0.5 / 1 / 2 m) and a high far lamp, so the light at
-                // the warm edge is the least he sees and falls off past it (FireLight.For); by the flame share on a fire without wood, so
-                // the coals' own glow below the flame is left as it is. Planned on the lamp without its flicker: both lamps keep it
-                var pl = FireLight.For(lamp.intensity / Mathf.Max(0.05f, flicker), lamp.range, lamp.transform.localPosition.y, PoolM, DayBoost()); LastPlan = pl;
-                lamp.intensity *= Mathf.Lerp(1f, pl.near, fs); farK = pl.farPerNear * fs; farRange = pl.farRange; farH = pl.farH;
-            }
+            // FIRE-LIGHT-1: what the switch needs from this frame; FireLightFollow plans and sets both lamps after the night look has
+            // lifted this one (it runs last). A wood fire's whole light comes through the glow (its flame share is near 0): all of it
+            // follows; a fire without wood follows by its flame share, so the coals' own glow below the flame is left as it is.
+            WarmthShare = dead ? 0f : OnWood ? 1f : flameShare; LastFlicker = flicker; LastDayBoost = DayBoost();
+            if (FireLight.On && !follow) { follow = gameObject.AddComponent<FireLightFollow>(); follow.View = this; }   // made only when the switch is first used
         }
+        [System.NonSerialized] public float WarmthShare, LastFlicker = 1f, LastDayBoost = 1f;
 
-        // FIRE-LIGHT-1: the far lamp follows the near one (its flicker, the day, a piece put on) at farK of its intensity; made only when
-        // the switch is first used, so with it off nothing changes
-        void FarLamp()
-        {
-            bool on = FireLight.On && farK > 0f && lamp && lamp.enabled;
-            if (on && !farLamp)
-            {
-                farLamp = new GameObject("Firelight far").AddComponent<Light>(); farLamp.transform.SetParent(transform, false);
-                farLamp.type = LightType.Point; farLamp.shadows = LightShadows.None; farLamp.renderMode = LightRenderMode.ForcePixel;
-            }
-            if (!farLamp) return; if (farLamp.enabled != on) farLamp.enabled = on; if (!on) return;
-            farLamp.intensity = Mathf.Min(FireLight.S.maxIntensity, lamp.intensity * farK); farLamp.range = farRange; farLamp.color = lamp.color;
-            farLamp.transform.localPosition = new Vector3(0f, farH, 0f);
-        }
-        public Light FarLight => farLamp;
+        public Light FarLight => follow ? follow.Far : null;
         [System.NonSerialized] public FireLight.Plan LastPlan;   // FIRE-LIGHT-1: the plan last used (for gates)
 
         // FLAME LOOK: the flame's height for the output. The class limits (2.5 / 8 / 22 kW) land on knee / waist / chest steps:

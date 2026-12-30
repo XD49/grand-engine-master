@@ -64,4 +64,30 @@ namespace GE.Survival.FireScene
         /// <summary>The light on the snow d m out: the near lamp (intensity nearI) and the far one as planned</summary>
         public static float Total(Plan p, float nearI, float r0, float h0, float d) => nearI * (FloorLight(d, Mathf.Max(0.05f, h0), r0) + p.farPerNear * FloorLight(d, p.farH, p.farRange));
     }
+
+    // FIRE-LIGHT-1: runs last in the frame (after FireView and after the night look, LookTest 6200, has lifted the fire's lamp), so the
+    // plan works on the lamp as it will be drawn: the near lamp turned down and a high far lamp, so the light at the warm edge is the
+    // least he sees and falls off past it (FireLight.For). Planned on the lamp without its flicker: both lamps keep it. Made by FireView
+    // only when the switch is first used; with it off it turns the far lamp off and changes nothing else.
+    [DefaultExecutionOrder(10000)]
+    public sealed class FireLightFollow : MonoBehaviour
+    {
+        public FireView View; Light far;
+        public Light Far => far;
+        void LateUpdate()
+        {
+            var v = View; var lamp = v ? v.Lamp : null; float fs = v ? v.WarmthShare : 0f;
+            if (!FireLight.On || !lamp || !lamp.enabled || fs <= 0f || v.PoolM <= 0f) { if (far && far.enabled) far.enabled = false; return; }
+            var pl = FireLight.For(lamp.intensity / Mathf.Max(0.05f, v.LastFlicker), lamp.range, lamp.transform.localPosition.y, v.PoolM, v.LastDayBoost); v.LastPlan = pl;
+            lamp.intensity *= Mathf.Lerp(1f, pl.near, fs);
+            float farI = Mathf.Min(FireLight.S.maxIntensity, lamp.intensity * pl.farPerNear * fs);
+            if (!far && farI > 1e-3f)
+            {
+                far = new GameObject("Firelight far").AddComponent<Light>(); far.transform.SetParent(transform, false);
+                far.type = LightType.Point; far.shadows = LightShadows.None; far.renderMode = LightRenderMode.ForcePixel;
+            }
+            if (!far) return;
+            far.enabled = farI > 1e-3f; far.intensity = farI; far.range = pl.farRange; far.color = lamp.color; far.transform.localPosition = new Vector3(0f, pl.farH, 0f);
+        }
+    }
 }
