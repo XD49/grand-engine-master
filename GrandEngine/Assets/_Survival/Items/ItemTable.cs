@@ -20,7 +20,7 @@ namespace GE.Survival.Items
         {
             new ItemRule { id = "cobble", thing = "Cobble", subs = S(), /* the sheet says River bank; the code tags bank land Spruce/Burned: the water fact decides */ place = Place.GravelBar, minM = 0f, maxM = 3f, maxSlopeDeg = 15f,
                 perBankM = 0.06f, note = "perBankM: a guess (Lead 12-15: bank things per metre of bank)", patch = new Vector2Int(3, 7), patchR = 1.5f, spacingM = 5f, shape = GreyShape.Pebble, size = new Vector3(0.18f, 0.11f, 0.15f), grey = 0.62f, /* Lead 12-17: read on the dark gravel from ~4 m (was 0.12 x 0.08 x 0.1, grey 0.25) */
-                footShare12k = 0.10f, gap12kM = 8f, footSlope12kDeg = 30f, breakPerHa12k = 40f, break12kDeg = 28f, group12k = new Vector2Int(1, 2), /* FOREST-ROCKS-1: the 12 km land's rocks by cause (director 12-30) */
+                footShare12k = 0.10f, gap12kM = 8f, footSlope12kDeg = 30f, breakPerHa12k = 40f, break12kDeg = 28f, group12k = new Vector2Int(1, 2), member12kR = 1.2f, bank12kR = 3.5f, /* FOREST-ROCKS-1: the 12 km land's rocks by cause (director 12-30) */
                 carry = Carry.Pack, seen = "Bar is half bare; dark stones", gives = "Hammer stone" },
             new ItemRule { id = "edge_rock", thing = "Edge rock", subs = S(), place = Place.WaterLine, minM = -0.6f, maxM = 0.4f, maxSlopeDeg = 40f,
                 perBankM = 0.05f, note = "perBankM: a guess (Lead 12-15: bank things per metre of bank)", spacingM = 10f, shape = GreyShape.HalfSunkRock, size = new Vector3(1.1f, 0.7f, 0.9f), grey = 0.2f,

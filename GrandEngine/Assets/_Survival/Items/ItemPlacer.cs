@@ -335,6 +335,7 @@ namespace GE.Survival.Items
             else if (c.K >= OpenK) count = 1;
             else count = row.patch.x + Mathf.FloorToInt(rng.Next() * (Mathf.Max(row.patch.y, row.patch.x) - row.patch.x + 1));
             bool water = row.place == Place.GravelBar || row.place == Place.WaterLine || row.place == Place.OutsideBend || row.place == Place.NearStill;
+            float spread = c.K >= FootK ? row.member12kR : Big && row.bank12kR > 0f ? row.bank12kR : row.patchR; int again = 0; // FOREST-ROCKS-1 (director 12-30, no heaps): wider groups on the 12 km land
             for (int m = 0; m < count; m++)
             {
                 float a = rng.Next() * Mathf.PI * 2f, u = rng.Next(), yaw = rng.Next() * 360f; Vector2 at;
@@ -343,14 +344,16 @@ namespace GE.Survival.Items
                     case Place.UnderTree: at = c.At + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Mathf.Lerp(row.minM, row.maxM, Mathf.Sqrt(u)); break;
                     case Place.OnTree: at = c.At + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Mathf.Lerp(row.minM, row.maxM, u); break;
                     case Place.TreeItself: at = c.At; break;
-                    default: at = m == 0 ? c.At : c.At + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (c.K >= FootK ? 0.6f : row.patchR) * Mathf.Sqrt(u); break; // FOREST-ROCKS-1: a cause's group lies close
+                    default: at = m == 0 ? c.At : c.At + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * spread * Mathf.Sqrt(u); break; // FOREST-ROCKS-1: a cause's group lies close
                 }
+                bool miss = false;
                 if (m > 0 && !row.TreeRow)
                 {
-                    if (!row.InSub(Land.Sub(at.x, at.y)) || Land.SlopeDeg(at.x, at.y) > row.maxSlopeDeg) continue;
-                    if (water && row.place != Place.WaterLine && Land.IsWater(at.x, at.y)) continue; // members stay on land
+                    if (!row.InSub(Land.Sub(at.x, at.y)) || Land.SlopeDeg(at.x, at.y) > row.maxSlopeDeg) miss = true;
+                    else if (water && row.place != Place.WaterLine && Land.IsWater(at.x, at.y)) miss = true; // members stay on land
                 }
-                if (c.K >= FootK && forest != null && InTrunk(row, at)) continue; // FOREST-ROCKS-1: no stone of a cause (tree foot, square, break), the first nor the rest, inside a dead tree
+                if (!miss && c.K >= FootK && forest != null && InTrunk(row, at)) miss = true;
+                if (miss) { if (Big && m > 0 && again < 3 * count) { again++; m--; } continue; } // FOREST-ROCKS-1: on the 12 km land a member that misses draws again (the wider group keeps its count); today's land as before // FOREST-ROCKS-1: no stone of a cause (tree foot, square, break), the first nor the rest, inside a dead tree
                 into.Add(new PlacedItem { Row = r, Id = row.id, Cx = cx, Cz = cz, K = c.K, Member = m, At = new Vector3(at.x, Land.Height(at.x, at.y), at.y), Yaw = yaw, Tree = c.At, HasTree = row.TreeRow });
             }
         }

@@ -18,6 +18,10 @@ namespace GE.Survival.Terrain
             FootFlare, StubLo, StubHi, StubLongLo, StubLongHi, FallenShare, FallenLongLo, FallenLongHi, FallenGapM,
             BrokenShare, BrokenLo, BrokenHi, LeanUsual, BarkDark, BarkLight, BarkBrown, LitterLo, LitterHi, LitterSkew, LitterOffM, LitterWideM, LitterBuried, LitterStick, LitterStickRate;
         public float PoleAndSnag; // the shares of poles and snags together: the rest are stumps
+        // FOREST-ROCKS-1 (director 12-30, "someplace have like 20 sticks under 1 tree. It just too much. I think have some around"): at most this many sticks (twigs: their own cap,
+        // 0 = off) in any circle of litter_area_m radius and within litter_area_m of one trunk, the sum of every tree's litter; what is over goes litter_spread_lo_m to _hi_m out
+        // from its tree onto free forest ground, so the total stays. 0 = off (the litter as before). Not readonly: the count tool tries other caps
+        public float LitterCapArea, LitterCapTree, LitterTwigCap, LitterAreaM, LitterSpreadLoM, LitterSpreadHiM;
         ForestRow(TableRow r)
         {
             Id = r.Id;
@@ -37,6 +41,7 @@ namespace GE.Survival.Terrain
             BarkDark = r.Number("bark_dark"); BarkLight = r.Number("bark_light"); BarkBrown = r.Number("bark_brown"); LitterLo = r.Number("litter_lo");
             LitterHi = r.Number("litter_hi"); LitterSkew = r.Number("litter_skew"); LitterOffM = r.Number("litter_off_m"); LitterWideM = r.Number("litter_wide_m");
             LitterBuried = r.Number("litter_buried"); LitterStick = r.Number("litter_stick_share"); LitterStickRate = r.Number("litter_stick_rate"); // FOREST-ROCKS-1 (director 12-30): the share of the ground's sticks that lie (1 = all, as before)
+            float Opt(string c) => r.Has(c) ? r.Number(c) : 0f; LitterCapArea = Opt("litter_cap_area"); LitterCapTree = Opt("litter_cap_tree"); LitterTwigCap = Opt("litter_twig_cap"); LitterAreaM = Opt("litter_area_m"); LitterSpreadLoM = Opt("litter_spread_lo_m"); LitterSpreadHiM = Opt("litter_spread_hi_m");
             PoleAndSnag = PoleShare + SnagShare;
         }
         /// <summary>A forest's row, or null with an error in the log when the table has none: then no forest stands</summary>

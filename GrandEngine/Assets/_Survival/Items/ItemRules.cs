@@ -46,6 +46,8 @@ namespace GE.Survival.Items
         [Tooltip("FOREST-ROCKS-1: a stone at a dead tree's foot lies on ground up to this steep (the roots hold it), deg")] public float footSlope12kDeg = 30f;
         [Tooltip("FOREST-ROCKS-1: a break is ground steeper than this, deg")] public float break12kDeg = 32f;
         [Tooltip("FOREST-ROCKS-1: pieces in one group by a cause (lowest, highest)")] public Vector2Int group12k = new Vector2Int(1, 3);
+        [Tooltip("FOREST-ROCKS-1 (director 12-30, no heaps): a cause's group spreads within this, m (0.6 before)")] public float member12kR = 0.6f;
+        [Tooltip("FOREST-ROCKS-1 (director 12-30, no heaps): on the 12 km land a patch (banks) spreads within this instead of patchR, m (0 = patchR, as before)")] public float bank12kR;
         [Tooltip("COBBLE-OPEN: open pieces keep this far from a tree, m")] public float openTreeM = 2f;
         [Tooltip("OPEN-SPEED: open pieces keep this far from each other and from the row's own spots, m (0 = the row's spacingM)")] public float openSpacingM;
         [Tooltip("Tree rows: things per fitting tree (fraction = a chance)")] public float perTree;
