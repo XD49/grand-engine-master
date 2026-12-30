@@ -52,3 +52,5 @@ lens,0.2,10,,,carry,pack,
 charcoal,0.57,50,charcoal,2.262,carry,pack,
 head_lamp,0.3,1,,,carry,pack,0.2
 twig,1,20,wood,0.396,fallback,pack,
+empty_tin,0.1,10,,,carry,pack,
+berries,0.1,20,,,carry,pack,
