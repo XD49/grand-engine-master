@@ -105,6 +105,14 @@
 - **To turn it on:** write `gear.head_lamp,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `gear.head_lamp,0`
 
+### His legs reach the ground under loose snow
+
+- **Its name in the file:** `anim.knee_reach`
+- **What it does:** his feet stand on the firm ground his body stands on, not on top of the loose snow. He stands and walks with straighter legs in fresh snow, instead of half squatting. Best seen standing still in untrodden snow, from the side. With it on, his hips also follow the ground more slowly, so they do not bob: the row `anim.knee_hips_s` in numbers.csv. Nobody has judged it in play yet.
+- **Default: OFF.** Off means his feet stand on top of the loose snow, as before.
+- **To turn it on:** write `anim.knee_reach,1` (read as Play starts). Works in every world with this body.
+- **To turn it off again:** delete the row, or write `anim.knee_reach,0`
+
 ### Machines drop parts
 
 - **Its name in the file:** `loot.parts`

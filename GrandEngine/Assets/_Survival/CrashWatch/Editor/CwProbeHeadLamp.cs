@@ -182,7 +182,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say("  the strap, read from his head: " + L().Fitted);
             var free = T.Player ? Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>() : null; var mix = Object.FindAnyObjectByType<GE.Survival.AnimMix.MixBody>(); var act = T.Player.GetComponent<GE.Survival.Move.MoveAct>(); var fc = T.Camera;
 
-            if (Arg("-cwFeetOld") && mix) { var pl = T.Player; mix.Ground = (x, z) => pl.Swimming ? pl.transform.position.y : T.Ground.SurfaceHeight(x, z); Say("  FORCED: his feet on the snow's top, as before KNEES-1"); }
+            if (Arg("-cwFeetOld") || Arg("-cwFeetNew")) { GE.Survival.Rig.PlayerRig.KneeReach = Arg("-cwFeetNew"); Say($"  FORCED: anim.knee_reach {(GE.Survival.Rig.PlayerRig.KneeReach ? "on" : "off")}"); }
             // ---- the place: open ground, a high wall and a low one ----
             var rm = new TightRoom { Name = "the lamp's ground", File = "lamp", Nx = 9, Nz = 10 }; var hull = r.HullFireAt; if (!TightFind(rm, r.WakeAt, hull, new List<Vector3>())) { Check22(false, "a flat free place for the walls"); In5.End(); yield break; }
             var sh = Shader.Find("Universal Render Pipeline/Lit"); lampWood = new Material(sh); lampWood.SetColor("_BaseColor", new Color(0.36f, 0.27f, 0.18f)); lampDark = new Material(sh); lampDark.SetColor("_BaseColor", new Color(0.15f, 0.11f, 0.07f));

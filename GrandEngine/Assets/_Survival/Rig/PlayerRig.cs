@@ -35,8 +35,10 @@ namespace GE.Survival.Rig
         float SurfaceY(float x, float z) => surfaceY != null ? surfaceY(x, z) : 0f;
         // WATER-1: the camera stays over the water, not over the bed; and his feet hang in it (no bed to reach for)
         float TopY(float x, float z) { float y = SurfaceY(x, z); return Player && Player.Ground is IWaterGround g && g.WaterDepth(x, z) > 0f && g.WaterLevel(x, z, out float l) ? Mathf.Max(y, l) : y; }
-        // KNEES-1: his feet stand where his body stands. He sinks through the loose snow, and feet set on its top were lifted to 14 cm over his body: his knees stayed bent
-        float FeetY(float x, float z) => !Player ? SurfaceY(x, z) : Player.Swimming ? Player.transform.position.y : Player.SupportHeight(x, z);
+        // KNEES-1: his feet stand where his body stands. He sinks through the loose snow, and feet set on its top were lifted to 14 cm over his body: his knees stayed bent. Off: as before, on the snow's top
+        /// <summary>anim.knee_reach</summary>
+        public static bool KneeReach;
+        float FeetY(float x, float z) => !Player || !KneeReach && !Player.Swimming ? SurfaceY(x, z) : Player.Swimming ? Player.transform.position.y : Player.SupportHeight(x, z);
         float FirmY(float x, float z) => firmY != null ? firmY(x, z) : SurfaceY(x, z);
 
         /// <summary>The camera, the walker and the keys, as children of `on` (the scene host's own object)</summary>
@@ -84,7 +86,7 @@ namespace GE.Survival.Rig
             MixCopy = Instantiate(Settings.mix); MixCopy.name = Settings.mix.name + " (Play copy)";
             var go = Instantiate(Settings.mix.body, Player.transform, false); go.name = "Mannequin_v03";
             var rifleMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "MixRifleProxy" }; rifleMat.SetColor("_BaseColor", Settings.rifleProxy);
-            Mix = go.AddComponent<MixBody>(); Mix.Bind(MixCopy, Player, Cam, rifleMat); Mix.Ground = FeetY;
+            Mix = go.AddComponent<MixBody>(); Mix.Bind(MixCopy, Player, Cam, rifleMat); Mix.Ground = FeetY; Mix.KneeReach = () => KneeReach;
             Climber = gameObject.AddComponent<MixClimber>(); Climber.S = MixCopy; Climber.Mix = Mix; Climber.Player = Player; Climber.Input = Input; Climber.World = true;
             Climber.ViewYaw = () => Cam.Yaw; Climber.GroundY = SurfaceY; Climber.FirmY = FirmY; Climber.SnowTopY = SurfaceY;
             if (Settings.freeClimb)

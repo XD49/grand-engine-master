@@ -15,8 +15,9 @@ namespace GE.Survival.CrashWatch.EditorTools
         const string KneeDir = "../reports/anim/knees-1/";
         sealed class KneeSum
         {
-            public int N, Under; public float L, R, Low = 999f, Toe, Jump, HipWas = -99f;
-            public string Tell() => N == 0 ? "not seen" : $"knees {L / N:0} / {R / N:0} deg on average, the most bent {Low:0}; his lower toe {Toe / N * 100f:0} cm over the firm layer on average, more than 6 cm inside it in {Under} of {N} frames; his hips jump at most {Jump * 100f:0.0} cm against his body in a frame";
+            public int N, Under; public float L, R, Low = 999f, Toe, Jump, HipWas = -99f, DropWas, BodyWas, JDrop, JBody, JClip; public readonly System.Collections.Generic.List<float> Jumps = new System.Collections.Generic.List<float>();
+            public float Nine { get { Jumps.Sort(); return Jumps.Count > 0 ? Jumps[Jumps.Count * 9 / 10] : 0f; } }
+            public string Tell() => N == 0 ? "not seen" : $"knees {L / N:0} / {R / N:0} deg on average, the most bent {Low:0}; his lower toe {Toe / N * 100f:0} cm over the firm layer on average, more than 6 cm inside it in {Under} of {N} frames; his hips jump at most {Jump * 100f:0.0} cm against his body in a frame, {Nine * 100f:0.0} in nine of ten (in the worst frame: {JDrop * 100f:0.0} by the hips' own drop, {JBody * 100f:0.0} by the drawn body, {JClip * 100f:0.0} by the clip)";
         }
         static void KneeStill(string name)
         {
@@ -46,9 +47,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             void See(KneeSum s)
             {
                 float a = Knee(true), b = Knee(false); s.N++; s.L += a; s.R += b; s.Low = Mathf.Min(s.Low, Mathf.Min(a, b)); float d = 9f; foreach (var t in new[] { HumanBodyBones.LeftToes, HumanBodyBones.RightToes }) { var q = B(t).position; d = Mathf.Min(d, q.y - g.FirmHeight(q.x, q.z)); }
-                s.Toe += d; if (d < -0.06f) s.Under++; float h = B(HumanBodyBones.Hips).position.y - pl.transform.position.y; if (s.HipWas > -90f) s.Jump = Mathf.Max(s.Jump, Mathf.Abs(h - s.HipWas)); s.HipWas = h;
+                s.Toe += d; if (d < -0.06f) s.Under++; float h = B(HumanBodyBones.Hips).position.y - pl.transform.position.y; float dr = -mix.HipDrop, bd = mix.transform.position.y - pl.transform.position.y; if (s.HipWas > -90f) { float j = Mathf.Abs(h - s.HipWas); s.Jumps.Add(j); if (j > s.Jump) { s.Jump = j; s.JDrop = dr - s.DropWas; s.JBody = bd - s.BodyWas; s.JClip = h - s.HipWas - s.JDrop - s.JBody; } } s.HipWas = h; s.DropWas = dr; s.BodyWas = bd;
             }
-            var now = mix.Ground; System.Func<float, float, float> was = (x, z) => pl.Swimming ? pl.transform.position.y : g.SurfaceHeight(x, z);
+            bool row = CrashWatchSheet.I && CrashWatchSheet.I.Mine.TryGetValue("anim.knee_reach", out var kr) && kr > 0.5f; void Reach(bool on) => GE.Survival.Rig.PlayerRig.KneeReach = on;
+            { bool shown = CrashWatchSheet.I && CrashWatchSheet.I.Mine.ContainsKey("anim.knee_hips_s"); Say($"  anim.knee_hips_s is {mix.Settings.kneeHipS:0.###}{(shown ? ", from the switches file" : "")}"); }
+            Check22(GE.Survival.Rig.PlayerRig.KneeReach == row, $"anim.knee_reach is as the file says ({(row ? "1" : "0 or no row")})");
+            { var q = pl.transform.position + pl.transform.forward * 6f; Reach(false); float off = mix.Ground(q.x, q.z); Reach(true); float on = mix.Ground(q.x, q.z); Check22(Mathf.Abs(off - g.SurfaceHeight(q.x, q.z)) < 1e-4f && Mathf.Abs(on - pl.SupportHeight(q.x, q.z)) < 1e-4f, $"off his feet get the snow's top as before, on they get the height he stands at ({(off - on) * 100f:0} cm apart 6 m ahead)"); }
             float Solid(float x, float z, float y) { float top = g.FirmHeight(x, z); foreach (var h in Physics.RaycastAll(new Vector3(x, y + 0.6f, z), Vector3.down, 1.6f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pl.transform)) top = Mathf.Max(top, h.point.y); return top; }
 
             Vector3 lt = default, rt = default; float Gap(Vector3 p, float w, float y) { var q = Quaternion.Euler(0f, w, 0f); var a = p + q * new Vector3(lt.x, 0f, lt.z); var b = p + q * new Vector3(rt.x, 0f, rt.z); return Mathf.Abs(Solid(a.x, a.z, y) - Solid(b.x, b.z, y)); }
@@ -78,17 +82,19 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
                 return false;
             }
-            var wf = Object.FindAnyObjectByType<WorldFeet>(); var std = new KneeSum[2]; var walk = new KneeSum[2];
-            foreach (var (place, a, b, lo, hi) in new[] { ("flat, loose snow", 0.1f, 0.3f, -4f, 4f), ("up a slope", 0.05f, 0.35f, 10f, 22f) })
-                for (int m = 0; m < 2; m++)
+            var wf = Object.FindAnyObjectByType<WorldFeet>(); var std = new KneeSum[3]; var walk = new KneeSum[3]; int[] lanes = new int[3];
+            int round = 0; foreach (var (place, a, b, lo, hi) in new[] { ("flat, loose snow", 0.1f, 0.3f, -4f, 4f), ("flat, loose snow", 0.1f, 0.3f, -4f, 4f), ("flat, loose snow", 0.1f, 0.3f, -4f, 4f), ("up a slope", 0.05f, 0.35f, 10f, 22f) })
+            {
+                round++; for (int m = 0; m < 2; m++)
                 {
-                    string how = m == 0 ? "before" : "after"; bool slope = lo > 0f; if (!Find(a, b, m == 1 && slope && laneDeg > 0f ? laneDeg - 1.5f : lo, m == 1 && slope && laneDeg > 0f ? laneDeg + 1.5f : hi)) { Say($"  {place}, {how}: no fresh lane within 90 m"); continue; }
-                    mix.Ground = m == 0 ? was : now; pl.Teleport(lane + Vector3.up * 0.1f, laneYaw); fc.Yaw = laneYaw; fc.Pitch = 8f; fc.ResetClip(); yield return go(2f); var st = new KneeSum(); for (int i = 0; i < 30; i++) { yield return go(0.001f); See(st); }
-                    Say($"  {place}, {how}: a fresh lane, {laneDeep * 100f:0} cm of loose snow, {laneDeg:0} deg up"); KneeLine($"{place}, {how}"); KneeStill($"{(lo < 0f ? "flat" : "slope")}_{how}_standing"); Say($"  {place}, {how}, standing: {st.Tell()}");
-                    var wk = new KneeSum(); int p0 = wf ? wf.Prints : 0; var from = pl.transform.position; In5.Hold(Key.W, true); yield return go(0.6f); for (int i = 0; i < 60; i++) { yield return go(0.001f); See(wk); if (i == 40) KneeStill($"{(lo < 0f ? "flat" : "slope")}_{how}_walking"); }
-                    In5.Hold(Key.W, false); yield return go(1f); var gone = pl.transform.position - from; gone.y = 0f; Say($"  {place}, {how}, walking {gone.magnitude:0.0} m: {wk.Tell()}; footprints pressed {(wf ? wf.Prints - p0 : -1)}"); if (lo < 0f) { std[m] = st; walk[m] = wk; }
+                    string how = m == 0 ? "before" : "after"; bool pics = round == 1 || round == 4; bool slope = lo > 0f; if (!Find(a, b, m > 0 && slope && laneDeg > 0f ? laneDeg - 1.5f : lo, m > 0 && slope && laneDeg > 0f ? laneDeg + 1.5f : hi)) { Say($"  {place}, {how}: no fresh lane within 90 m"); continue; }
+                    Reach(m > 0); pl.Teleport(lane + Vector3.up * 0.1f, laneYaw); fc.Yaw = laneYaw; fc.Pitch = 8f; fc.ResetClip(); yield return go(2f); var st = new KneeSum(); for (int i = 0; i < 30; i++) { yield return go(0.001f); See(st); }
+                    Say($"  {place}, {how}: a fresh lane, {laneDeep * 100f:0} cm of loose snow, {laneDeg:0} deg up"); KneeLine($"{place}, {how}"); if (pics) KneeStill($"{(lo < 0f ? "flat" : "slope")}_{how}_standing"); Say($"  {place}, {how}, standing: {st.Tell()}");
+                    var wk = new KneeSum(); int p0 = wf ? wf.Prints : 0; var from = pl.transform.position; In5.Hold(Key.W, true); yield return go(0.6f); for (int i = 0; i < 60; i++) { yield return go(0.001f); See(wk); if (i == 40 && pics) KneeStill($"{(lo < 0f ? "flat" : "slope")}_{how}_walking"); }
+                    In5.Hold(Key.W, false); yield return go(1f); var gone = pl.transform.position - from; gone.y = 0f; Say($"  {place}, {how}, walking {gone.magnitude:0.0} m: {wk.Tell()}; footprints pressed {(wf ? wf.Prints - p0 : -1)}"); if (lo < 0f) { lanes[m]++; void Add(KneeSum[] to, KneeSum k) { var t = to[m] ??= new KneeSum(); t.N += k.N; t.Under += k.Under; t.L += k.L; t.R += k.R; t.Low = Mathf.Min(t.Low, k.Low); t.Toe += k.Toe; t.Jumps.AddRange(k.Jumps); if (k.Jump > t.Jump) { t.Jump = k.Jump; t.JDrop = k.JDrop; t.JBody = k.JBody; t.JClip = k.JClip; } } Add(std, st); Add(walk, wk); }
                 }
-            mix.Ground = now;
+            }
+            Reach(row); for (int m = 0; m < 2; m++) if (walk[m] != null) Say($"  ALL FLAT LANES, {(m == 0 ? "before" : $"after, his hips follow in {mix.Settings.kneeHipS:0.00} s (before {mix.Settings.hipDampS:0.00})")}, {lanes[m]} lanes, walking: {walk[m].Tell()}");
             if (std[0] == null || std[1] == null) { Check22(false, "two fresh flat lanes"); yield break; }
             float A(KneeSum k) => Mathf.Min(k.L, k.R) / k.N;
             Check22(A(std[1]) >= 130f, $"standing on fresh loose snow his more bent knee is {A(std[1]):0} deg (before {A(std[0]):0}; on hard ground 146; 130 wanted, my own limit)");

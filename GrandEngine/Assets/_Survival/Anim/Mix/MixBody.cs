@@ -44,6 +44,7 @@ namespace GE.Survival.AnimMix
         public float PalmUpDeg { get; private set; }      // angle between the left palm's normal and the rifle's up, deg (0 = flat under it)
         public float LeftHandError { get; private set; } // m between the left wrist and its place on the rifle, after the IK
         public System.Func<float, float, float> Ground;  // the ground's height (the host's height map); boxes with colliders (steps) are found by a ray
+        public System.Func<bool> KneeReach; // KNEES-1: his feet reach under the loose snow: the hips follow in kneeHipS
         public bool LockedL => lockL.Planted; public bool LockedR => lockR.Planted;
         public int LockFrames { get; private set; } public int LockedFrames { get; private set; } public int Releases { get; private set; } public int PullReleases { get; private set; }
         public float HipDrop { get; private set; }
@@ -959,7 +960,7 @@ namespace GE.Survival.AnimMix
             float stepUp = s.groundFeet && Walker.Move.sqrMagnitude > 0.01f ? Mathf.Clamp(Mathf.Max(gl, gr) - bodyY, 0f, 0.35f) - StepHigh : 0f;
             float backFoot = hipWant;
             if (stepUp > 0f) hipWant = Mathf.Max(hipWant - stepUp, -HipsUp);
-            hip = Mathf.Lerp(hip, hipWant, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, s.hipDampS))); HipDrop = hip;
+            hip = Mathf.Lerp(hip, hipWant, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, KneeReach != null && KneeReach() ? s.kneeHipS : s.hipDampS))); HipDrop = hip;
             hips.position += Vector3.down * hip * feetW;
             // a foot goes up onto its step in full, down only as far as the hips let it (the trailing foot on a stair pushes off, it does not reach back down)
             // 2f: the foot's way up onto its ground and its way back out of a wall are eased (footRiseMs): the ground under a toe that swings over the side of a rock is 40 cm higher from one frame to the next
