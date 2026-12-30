@@ -3,6 +3,7 @@
     "rootNamespace": "GE.Survival.FireScene",
     "references": [
         "GE.Survival.Core",
+        "GE.Survival.Signals",
         "GE.Survival.Move",
         "GE.Survival.Dig",
         "GE.Survival.Dig2",

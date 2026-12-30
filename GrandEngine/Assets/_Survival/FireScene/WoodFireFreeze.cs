@@ -177,7 +177,7 @@ namespace GE.Survival.FireScene
         // TERRAIN-1b catch-up hook (empty: the Lead accepted a frozen fire as the interim). It is given the page's wood (now back
         // in the world), its fires as they were, where the page's corner is, and the game time it left and came back: room to burn
         // the fuel down, let a fire go out and let the snow that fell meanwhile bury the embers. No rule yet.
-        void OnPageBack(FrozenPage page, Vector3 corner, double frozenAt, double now) { CatchUp(page, corner, frozenAt, now); PageBack?.Invoke(page, corner); }
+        void OnPageBack(FrozenPage page, Vector3 corner, double frozenAt, double now) { CatchUp(page, corner, frozenAt, now); HollowsBack(page, corner, frozenAt, now); PageBack?.Invoke(page, corner); }
         public event System.Action<FrozenPage, Vector3> PageBack; // gates: a page's wood is back (its fires as they froze)
 
         // standing trees on ground outside the window: hidden (a falling one stays)

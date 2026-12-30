@@ -24,7 +24,7 @@ namespace GE.Survival.Camp
             var pits = rig.W.Pits.Pits;
             foreach (var p in pits)
             {
-                float r = p.R - settings.scorchInsetM; if (r < 0.2f) continue;
+                float r = p.R - settings.scorchInsetM; if (r < 0.2f || p.Hollow) continue; // SMALL-HOLLOW-1: no disc over a small hollow, it would lie on the snow top above it
                 if (!discs.TryGetValue(p, out var d)) { d = (Make(), -1f); discs[p] = d; }
                 Draw(p, d.mf, r); discs[p] = (d.mf, r); // redrawn each half second: the snow under it changes (melts, is put back)
             }

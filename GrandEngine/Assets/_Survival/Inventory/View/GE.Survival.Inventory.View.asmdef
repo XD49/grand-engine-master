@@ -4,6 +4,7 @@
     "references": [
         "GE.Survival.Core",
         "GE.Survival.Inventory",
+        "GE.Survival.Inventory.Make",
         "UnityEngine.UI"
     ],
     "includePlatforms": [],

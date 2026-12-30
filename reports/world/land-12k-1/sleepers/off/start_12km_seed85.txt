@@ -1,0 +1,37 @@
+=== 12km_seed85 ===
+  [72.3 s] BIOME valley seed 85: axis -180 deg, no pond, 2 oxbows, beaver yes, wind 175 deg; map 1024x1024 at 4 m in 68860 ms; Burned 10%, Side 84%, Spruce 4%, Open 1%, Wet 0%, River 0%, Ravine 0%, Water 2%
+  [72.3 s] TERRAIN seed 85: 1024x1024 points (1024 m at 0.5 m) generated in 70830 ms; ring 64 of 256 chunks drawn in 271 ms; far land 76 tiles in 924 ms; the land is made, not kept; its river net made: not on the disk yet
+  [75.4 s] CW felt log (clock 1250): he at (0.0, -0.5) feels -38.7 C = air -27.0 - wind chill 11.7 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 5.0 m/s (its own added part -7.6), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 5.0 m/s, his shelter 0.00; the fire heat's share kept in the wind 1.00 (before the wind 0.0 C); wet 0.00; phase day; frames since the last row: mean 73912.2 ms, worst 73912 ms, 1 frames; seen: lights lit 2 (1 in reach of him), fire lamps 0, casting shadows 0; flakes alive 0; robots alive -1, dead or gone -1; nearest fire F1 2.7 m, 0.0 kW; free memory 6.89 GB of 31.1 GB (77 % in use), Unity holds 1.59 GB, graphics 0.29 GB
+  [95.8 s] CW solid floor: the wood's floor now knows the top of the wreck's low solids everywhere, on a 10 cm grid: 32756 spots of hull plate, 350475 of drift bank, 17185 of low debris, 182703 of soot sheet (273 blocks of 3.2 m); 2 soot sheets are solid 1 cm over their drawn face; read in 74 ms
+  [100.2 s] CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (164 ms); counts: thin free 20042, wide free 19570, thin reach 19961, wide reach 19515, gap cells 0; pile cell thin 10841, wide 10841; grid from (-7.57, -60.60)
+  [100.6 s] CW timing (as the black lifts): the crash rig's start steps, real ms on the main thread (LayStart holds LayCrash and SolidFloors if they ran inside it; steps spread over frames are not in here): LayCrash 1590 ms in 1 call(s); LayStart 1602 ms in 1 call(s); PlugMesh 52 ms in 3 call(s); LayPlugs 4522 ms in 3 call(s); SootPress 52 ms in 1 call(s); FloorFill 1 ms in 1 call(s); SolidFloors 83 ms in 1 call(s); PlateFloors 131 ms in 1 call(s); WoodOntoSeen 5 ms in 1 call(s); FillPockets 166 ms in 1 call(s); NoseGap 1 ms in 1 call(s);
+  [100.6 s] CW lift: the work done as the black lifts took 3053 ms (two frames before the picture, behind the black)
+BLACK 101.0 s from the press; the net 63.7 s, the land and its first window 70.8 s, near ground 0.3 s, far land 0.9 s; memory 383 MB managed, 787 MB in all
+PASS every water sheet hung before the first picture: 8 sheets, the last 73.7 s from the press
+PASS a start keeps its net: made: not on the disk yet
+  net size: 1308 by 1308 cells of 9.8 m, 197 river lines, 33 MB of numbers; 2 looks for a start, asked seed 85, used 882573; made or read in 63.7 s, its erosion 4.8 s
+  the net: made: not on the disk yet; Unity programs on the PC now: 4
+PASS the switch is on
+  he is at (10.33, 72.33, -42.60), the start place (0.00, 0.00, 0.00), the land's middle (1661.77, 857.84), its edge 5900 m from there
+PASS he is inside the edge
+PASS he stands on the ground: 0.10 m over it
+PASS he is within 210 m of the start place
+  no crash place named by the land: the start place stands for it, 44 m from him
+PASS he is not in water
+  [101.0 s] CW long frame: 103 ms, 0.1 s after the black lifted (frame 38; number 1 since the lift)
+  [106.7 s] CW felt log (clock 1261): he at (10.3, -42.6) feels 19.6 C = air -13.8 - wind chill 0.0 + fire heat 33.4 + clothes 0.0 - wet 0.0; the weather's open wind 0.5 m/s (its own added part 0.0), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.2 m/s, his shelter 0.76; the fire heat's share kept in the wind 0.98 (before the wind 34.0 C); wet 0.00; phase dusk; frames since the last row: mean 139.8 ms, worst 15396 ms, 236 frames; seen: lights lit 13 (3 in reach of him), fire lamps 9, casting shadows 2; flakes alive 60; robots alive 0, dead or gone 0; nearest fire F7 9.5 m, 27.1 kW; free memory 6.73 GB of 31.1 GB (78 % in use), Unity holds 1.59 GB, graphics 0.28 GB
+  FORCED for the stills: the clock set to 11:48
+  [116.7 s] CW felt log (clock 486): he at (10.3, -42.6) feels 26.6 C = air -6.0 - wind chill 0.0 + fire heat 32.6 + clothes 0.0 - wet 0.0; the weather's open wind 1.2 m/s (its own added part -3.8), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.4 m/s, his shelter 0.76; the fire heat's share kept in the wind 0.96 (before the wind 34.0 C); wet 0.00; phase day; frames since the last row: mean 7.7 ms, worst 25 ms, 1312 frames; seen: lights lit 11 (3 in reach of him), fire lamps 9, casting shadows 2; flakes alive 2414; robots alive 0, dead or gone 0; nearest fire F7 9.5 m, 6.7 kW; free memory 6.77 GB of 31.1 GB (78 % in use), Unity holds 1.59 GB, graphics 0.28 GB
+  the land's top 1107 m, 3483 m from where he wakes, 1035 m over it
+  FORCED for the stills: the clock set to 01:00
+  [117.5 s] CW long frame: 496 ms, 16.5 s after the black lifted (frame 1593; number 2 since the lift)
+  the land's top 1107 m, 3483 m from where he wakes, 1035 m over it
+  [123.1 s] CW long frame: 142 ms, 22.2 s after the black lifted (frame 2306; number 3 since the lift)
+SLEEPERS seed 85: 2 of 3 placed; crash (0, -1), the Watcher's eye 2690 m away and 1268 m up; 1152 places looked at, 128 pass; turned away (one place can count more than once): over 20 degrees 949, water 89, not seen by the Watcher 28
+  places that pass, per 30 degrees from north by east: 29 30 23 6 0 0 0 0 0 18 13 9
+  still open by direction and distance after those placed: 400; of them over 20 degrees 400, water 0, not seen 18, pass 0; turned away by one test alone: steep 382 (the mildest 20.2 degrees), water 0, not seen 0
+  THREE PLACES EXIST under the same rule with another first pick: (-532 east, 94 north) (-52 east, 295 north) (245 east, 206 north)
+errors in the start: 1
+  SLEEPER-1 seed 85: no place found for sleeper 3 | UnityEngine.Debug:LogError (object)
+FAIL no error
+1 red

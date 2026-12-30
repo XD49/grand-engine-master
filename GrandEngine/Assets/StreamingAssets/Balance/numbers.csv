@@ -87,6 +87,14 @@ fire.match_cm,2,cm (a match lights wood thinner than this; read only with fire.f
 fire.wind_heat_ms,10,m/s (Lead stand-in; director tunes; was 6.2),0.5,50
 fire.warm_edge_m,2.4,m,0,20
 fire.warm_edge_per_kw,0.74,m,0,10
+fire.hollow_kw,2.5,kW: under this a fire melts a small hollow; hotter it goes over into the fire pit (fire.small_hollow; stand-in),0.1,50
+fire.hollow_start_m,0.1,m radius a small fire's hollow starts at (stand-in),0.05,0.5
+fire.hollow_m,0.25,m radius it grows to at 1 kW (hotter: up to the pit's 0.5) (stand-in),0.05,0.5
+fire.hollow_grow_s,180,seconds it takes to grow that wide at 1 kW (stand-in),1,3600
+fire.hollow_sink_s,60,seconds it takes to sink through the loose snow (stand-in),1,3600
+fire.hollow_edge_m,0.15,m its soft edge slopes over; it is never drawn under 0.15 (stand-in),0.15,1
+fire.hollow_hang_m,0.06,m deep at most while the wood is longer than the hollow and lies over its edge (stand-in),0,1
+fire.hollow_to_pit_s,60,seconds a fire grown hotter takes to turn its hollow into the fire pit (stand-in),1,600
 rifle.damage,10,health,1,500
 rifle.rounds_per_s,10,rounds,0.5,30
 rifle.magazine,45,rounds,1,200
@@ -340,6 +348,8 @@ check.hits_small,2,hits,1.98,2.02
 check.walk_ms,2.175,m/s,2.153,2.197
 check.run_ms,3.48,m/s,3.445,3.515
 check.swarm_fast_ms,2.349,m/s,2.326,2.372
+forest.big_rock_bank_m,6,m,0,30
+crash.own_gouge_full_share,0.7,share,0,1
 check.charger_hits_open,10,hits,9.9,10.1
 check.raid_total,84,machines,83.16,84.84
 check.raid_last_s,108,seconds,106.92,109.08
@@ -375,3 +385,25 @@ drop.beam_grow_cap_m,40,m; the rifle's drop beam stops widening past this far (t
 drop.rifle_rarity,0,the first rifle's rarity: 0 normal 1 rare 2 special 3 unique; its beam and its word take that row's colour in Tables/rarities.csv (the director 30 Dec: normal = white),0,3
 drop.beam_edge,0.75,how dark the soft edge behind the beam is by day so white reads on white fog; 0 = none (stand-in),0,1
 anim.knee_hips_s,0.2,s his hips take to follow the ground under his feet with anim.knee_reach on (KNEES-1 stand-in; director tunes; 0.08 without it),0.01,1
+search.circle_m,14,m from the thing they search (PATROL-SEARCH-1 stand-in; director tunes),4,40
+search.stop_s,4,seconds they stop and sweep (PATROL-SEARCH-1 stand-in; director tunes),0.5,30
+search.held_s,3,seconds without getting on before a machine gives its stop up (PATROL-SEARCH-1 stand-in; director tunes),0.5,30
+search.walk_s,30,seconds on the way to a stop at most (PATROL-SEARCH-1 stand-in; director tunes),1,120
+search.step_deg,40,degrees round the circle to the next stop (PATROL-SEARCH-1 stand-in; director tunes),5,180
+search.mouth_m,7,m out from the hull's open end where one looks in (PATROL-SEARCH-1 stand-in; director tunes),3,20
+search.for_s,120,seconds with nothing found before they leave (PATROL-SEARCH-1 stand-in; director tunes),10,900
+search.beam_deg,30,degrees wide; the light is what they see by in the dark (PATROL-SEARCH-1 stand-in; director tunes),5,120
+search.beam_sweep_deg,50,degrees the light swings each side at a stop (PATROL-SEARCH-1 stand-in; director tunes),0,120
+search.beam_follow_deg_s,25,degrees a second the light follows him while they notice (PATROL-SEARCH-1 stand-in; director tunes),0,360
+search.beam_bright,250,brightness of the light (PATROL-SEARCH-1 stand-in; director tunes),0,2000
+search.beam_haze,0.22,how strong the ray shows in the fog (PATROL-SEARCH-1 stand-in; director tunes),0,1
+search.sight_lit_m,30,m he is seen from in the dark when a fire lights him (PATROL-SEARCH-1 stand-in; director tunes),1,200
+search.sight_lamp_m,30,m he is seen from in the dark when his head light is on; 0 = it does not show him (PATROL-SEARCH-1 stand-in; director tunes),0,200
+search.sight_torch_m,30,m he is seen from in the dark with a burning stick in his hand; 0 = it does not show him (PATROL-SEARCH-1 stand-in; director tunes),0,200
+search.notice_lit_s,0.7,seconds to notice him by a fire or by day (PATROL-SEARCH-1 stand-in; director tunes),0,10
+search.notice_drain_s,2,seconds for a full noticing to drain (PATROL-SEARCH-1 stand-in; director tunes),0.1,30
+search.route_far_m,110,m from the wreck to the patrol's far route (PATROL-SEARCH-1 stand-in; director tunes),40,130
+search.route_along_m,150,m at most along the route when a signal comes (PATROL-SEARCH-1 stand-in; director tunes),0,2000
+search.crash_strength,1.5,how strong the crash draws them (a fire 1; a shot 2) (PATROL-SEARCH-1 stand-in; director tunes),0,10
+signals.fire_every_s,1,s: how often burning fires are written to the signals list (signals.list),0.1,10
+signals.shot_keep_s,3,s: how long a shot stays on the signals list (signals.list),0.5,60

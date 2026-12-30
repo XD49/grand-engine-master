@@ -1,0 +1,1 @@
+k_today_first: waited 1410 s; other Unity editors at the start 0, most during the run 1, samples with one 3 of 20
