@@ -20,7 +20,7 @@ namespace GE.Survival.Place.EditorTools
         static void Red(string s) { red++; Say("RED " + s); }
         static double Ms(System.Action a) { var sw = System.Diagnostics.Stopwatch.StartNew(); a(); return sw.Elapsed.TotalMilliseconds; }
 
-        sealed class Sum { public string Land; public int Seeds, Today, New, Fewer, Asked, WaterShort, WaterExact, Flat, Way; public double TodayMs, NewMs, TodayMost, NewMost; public readonly SortedDictionary<string, int> Dropped = new SortedDictionary<string, int>(), Got = new SortedDictionary<string, int>(); }
+        sealed class Sum { public string Land; public int Seeds, Today, New, Fewer, Asked, WaterShort, WaterExact, WaterFar, Flat, Way; public double TodayMs, NewMs, TodayMost, NewMost; public readonly SortedDictionary<string, int> Dropped = new SortedDictionary<string, int>(), Got = new SortedDictionary<string, int>(); }
 
         public static void RunAndQuit()
         {
@@ -65,7 +65,7 @@ namespace GE.Survival.Place.EditorTools
                 if (string.Concat(parts) != keep[i].first) Red($"seed {keep[i].seed}: other places the second time"); else Say($"seed {keep[i].seed} again, made anew: the same places");
             }
             Say($"=== the {sum.Land}, {sum.Seeds} seeds: today {sum.Today} places, new {sum.New}; new fewer than today on {sum.Fewer} seeds; how many a seed got: {Many(sum.Got)}; wishes dropped: {Many(sum.Dropped)}; time today {sum.TodayMs / System.Math.Max(1, sum.Seeds):0} ms on the mean, most {sum.TodayMost:0} (all threads); new {sum.NewMs / System.Math.Max(1, sum.Seeds):0}, most {sum.NewMost:0} (one thread)");
-            Say($"=== the same question asked today's way and the new way on {sum.Asked} spots: water another answer on {sum.WaterExact} (by the short question alone it would be {sum.WaterShort}); steepness {sum.Flat}; the straight way {sum.Way}");
+            Say($"=== the same question asked today's way and the new way on {sum.Asked} spots: water another answer on {sum.WaterExact} (by the short question alone it would be {sum.WaterShort}; today's own question overlooks water that the same question asked to 64 m finds on {sum.WaterFar}); steepness {sum.Flat}; the straight way {sum.Way}");
         }
         static void Add(SortedDictionary<string, int> d, string k) { d.TryGetValue(k, out int n); d[k] = n + 1; }
         static string Many(SortedDictionary<string, int> d) { var l = new List<string>(); foreach (var k in d) l.Add($"{k.Key}: {k.Value} seeds"); return string.Join(", ", l); }
@@ -86,6 +86,7 @@ namespace GE.Survival.Place.EditorTools
             if (r.SeenBy == "watcher" && !CrashWatchRocks.LandSeen(g, eye, q.x, q.y)) bad += " not seen;"; for (int k = 0; k < i; k++) if ((p.At[k] - q).magnitude < r.ApartM) bad += $" {(p.At[k] - q).magnitude:0} m from place {k + 1};";
             if (bad.Length > 0) Red($"seed {seed} {r.Id} place {i + 1} breaks a must:{bad}");
         }
+        static string Reaches(TerrainGen g, Vector2 p) { string s = "asked to"; foreach (float q in new[] { 5f, 10f, 20f, 25f, 27f, 29f, 33f, 40f, 64f }) { float d = g.Info(p.x, p.y, q).WaterDist; s += $" {q:0} m: {(d >= q ? "none" : d.ToString("0.0"))},"; } return s.TrimEnd(','); }
         static string Facts(PlaceWorld w, CrashWatchSettings S, Vector3 crash, Vector3 eye, List<Vector2> at)
         {
             string s = ""; var g = w.Land; foreach (var q in at) { float wd = g.Info(q.x, q.y, 64f).WaterDist; s += $" [{(q - new Vector2(crash.x, crash.z)).magnitude:0} m, {CrashWatchSleepers.Steepest(g, q.x, q.y, S.sleeperRayM):0} deg, water {(wd >= 64f ? "64+" : wd.ToString("0"))} m, way {CrashWatchSleepers.Way(g, crash, new Vector3(q.x, 0f, q.y), out _):0} deg{(CrashWatchRocks.LandSeen(g, eye, q.x, q.y) ? "" : ", NOT SEEN")}]"; }
@@ -97,7 +98,8 @@ namespace GE.Survival.Place.EditorTools
             var g = w.Land; var from = w.Points[r.From]; for (int k = 0; k < r.Tries; k++)
             {
                 var p = PlaceChooser.Spot(r, seed, from, k); sum.Asked++; float m = r.WaterM, wd = g.Info(p.x, p.y, m + 4f).WaterDist; bool dry = wd > m;
-                if (g.Valley != null && !g.Valley.WaterWithin(p.x, p.y, m) != dry) { sum.WaterShort++; Say($"seed {seed} spot {k}: the short question says {(dry ? "water" : "no water")} within {m:0} m, today's distance to it is {wd:0.00} m"); }
+                if (g.Valley != null && !g.Valley.WaterWithin(p.x, p.y, m) != dry) { sum.WaterShort++; Say($"seed {seed} spot {k}: the short question says {(dry ? "water" : "no water")} within {m:0} m, today's distance to it is {wd:0.00} m; {Reaches(g, p)}"); }
+                if (dry) { float far = g.Info(p.x, p.y, 64f).WaterDist; if (far <= m) { sum.WaterFar++; Say($"seed {seed} spot {k}: today's own question (asked to {m + 4f:0} m) finds no water within {m:0} m, the same question asked to 64 m finds it at {far:0.00} m; {Reaches(g, p)}"); } }
                 if (LandAsk.Dry(g, p.x, p.y, m) != dry) { sum.WaterExact++; Red($"seed {seed} spot {k}: water, another answer than today's ({wd:0.00} m)"); }
                 if (LandAsk.Flat(g, p.x, p.y, r.SlopeReachM, r.SlopeDeg) != (CrashWatchSleepers.Steepest(g, p.x, p.y, r.SlopeReachM) <= r.SlopeDeg)) { sum.Flat++; Red($"seed {seed} spot {k}: steepness, another answer than today's"); }
                 if (k % 4 == 0 && (LandAsk.WayDeg(g, from, p, S.sleeperWayDeg) <= S.sleeperWayDeg) != (CrashWatchSleepers.Way(g, crash, new Vector3(p.x, 0f, p.y), out _) <= S.sleeperWayDeg)) { sum.Way++; Red($"seed {seed} spot {k}: the straight way, another answer than today's"); }
