@@ -24,6 +24,18 @@ namespace GE.Survival.Place
             }
             return false;
         }
+        /// <summary>See Places.Next. The musts hold; the spacing is asked of used, the wishes are not asked</summary>
+        public bool Next(ref int from, IReadOnlyList<Vector2> used, Vector2? him, float awayM, float apartM, out Vector2 at)
+        {
+            float apart = Mathf.Max(Rule.ApartM, apartM); apart *= apart;
+            for (int i = Mathf.Max(0, from); i < Order.Length; i++)
+            {
+                int k = Order[i]; var p = All[k]; if (Ok[k] < 0 || him.HasValue && (p - him.Value).sqrMagnitude < awayM * awayM) continue; bool free = true;
+                for (int u = 0; free && u < used.Count; u++) free = (used[u] - p).sqrMagnitude >= apart;
+                if (free && Passes(k)) { at = p; from = i + 1; return true; }
+            }
+            at = default; return false;
+        }
     }
 
     /// <summary>The choice alone: spots and ranks from the seed, the row's musts, its spacing, its wishes. Knows no land: the caller answers must (the whole of it for one spot) and way (steepest step of the straight way from the row's point; may stop at the first over the given degrees)</summary>

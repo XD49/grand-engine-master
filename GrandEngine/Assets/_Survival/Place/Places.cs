@@ -14,6 +14,8 @@ namespace GE.Survival.Place
     ///   Places.Ready                      false until the land, the crash and the Watcher stand; then the lists are final
     ///   Places.Of(row)                    the row's places, in rank order. Fewer than its count when so few fit; never null
     ///   Places.NextSpare(row, him, notNearM, used, out spot)   the next place in rank order that is not in used, not within the row's spacing of one in used, and not within notNearM of him. False: none
+    ///   Places.Next(row, ref from, used, him, awayM, apartM, out at)   the same for a caller that keeps positions (Thaw's IThawPlaces.Next has this shape): reads the row's list on from "from" and moves it past the place taken. used: places that stand now, of any row; apartM may ask for more than the row's own spacing, never less. False: none, from is left as it was
+    ///   Places.Wanted(row)                how many the row is to have in this world
     /// used is the caller's: every Id of the row that stands now or has been used. The caller saves it. The same question gets the same answer on every machine.
     /// </summary>
     public static class Places
@@ -31,6 +33,8 @@ namespace GE.Survival.Place
             Clear(); Seed = w.Seed; foreach (var r in PlaceRule.All(t, faults)) { var p = w.Place(r, out var why); if (p == null) faults.Add("PLACE-1 " + why); else lists[r.Id] = p; } Ready = true;
         }
         public static IReadOnlyList<PlaceSpot> Of(string row) => lists.TryGetValue(row, out var p) ? p.Spots : none;
+        public static int Wanted(string row) => lists.TryGetValue(row, out var p) ? p.Wanted : 0;
+        public static bool Next(string row, ref int from, IReadOnlyList<Vector2> used, Vector2? him, float awayM, float apartM, out Vector2 at) { at = default; return lists.TryGetValue(row, out var p) && p.Next(ref from, used, him, awayM, apartM, out at); }
         public static bool Has(string row) => lists.ContainsKey(row);
         public static bool NextSpare(string row, Vector2 him, float notNearM, ICollection<int> used, out PlaceSpot spot) { spot = default; return lists.TryGetValue(row, out var p) && p.NextSpare(him, notNearM, used, out spot); }
     }

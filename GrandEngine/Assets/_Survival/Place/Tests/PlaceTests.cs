@@ -87,5 +87,13 @@ namespace GE.Survival.Place.Tests
         {
             var w = new PlaceWorld { Seed = 1 }; Assert.IsNull(w.Place(Rules(Row)[0], out var why)); StringAssert.Contains("no point", why); w.Points["p"] = C; Assert.IsNull(w.Place(Rules(Row.Replace("turn_60,", "turn_60,forest"))[0], out why)); StringAssert.Contains("forest", why);
         }
+        [Test] public void NextReadsTheListOnForOneThatKeepsPositions()
+        {
+            var r = Rule(Row); var p = Go(r, 7); var used = new List<Vector2>(); int from = 0, n = 0; while (p.Next(ref from, used, null, 0f, 0f, out var at)) { foreach (var q in used) Assert.GreaterOrEqual((q - at).magnitude, 150f); used.Add(at); Assert.Less(++n, 256); } Assert.Greater(n, 3);
+            int f2 = 0; Assert.IsTrue(Go(Rule(Row), 7).Next(ref f2, new Vector2[0], null, 0f, 0f, out var first)); Assert.AreEqual(used[0], first, "the same question, the same answer");
+            var him = used[0]; f2 = 0; Assert.IsTrue(p.Next(ref f2, new Vector2[0], him, 200f, 0f, out var far)); Assert.GreaterOrEqual((far - him).magnitude, 200f);
+            f2 = 0; Assert.IsTrue(p.Next(ref f2, new[] { him }, null, 0f, 400f, out var wide)); Assert.GreaterOrEqual((wide - him).magnitude, 400f); f2 = 0; Assert.IsTrue(p.Next(ref f2, new[] { him }, null, 0f, 10f, out var own)); Assert.GreaterOrEqual((own - him).magnitude, 150f, "never less than the row's own spacing");
+            f2 = 5; Assert.IsFalse(p.Next(ref f2, new Vector2[0], C, 5000f, 0f, out _)); Assert.AreEqual(5, f2); Assert.IsFalse(Places.Next("no_such_row", ref f2, used, null, 0f, 0f, out _)); Assert.AreEqual(0, Places.Wanted("no_such_row"));
+        }
     }
 }
