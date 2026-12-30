@@ -68,6 +68,8 @@ fire.soot_stick,1.5,soot of one burning stick alone on the snow: a dropped torch
 fire.soot_stick_m,0.5,m radius of that mark; black to half of it; more where its melted hole is wider (stand-in),0.05,3
 fire.rocks_shield_each,0.1,share,0,1
 mode.draw_s,0.5,s to change between work and weapon mode: no shot and no bar in it (stand-in; read only with play.two_modes on),0,3
+fire.stone_edge_m,0.15,m past the wood group's radius where a cobble touches its flames (HEAT-1 stand-in; read only with fire.hot_stones on),0,1
+fire.heat_kw_at_high,30,kW at which a wood fire burns at its row's fire_high (HEAT-1: above his fires as measured 12-30 - small 4.7 kW and big 26.1 kW in the FIRE-LIGHT window run - with room to grow; read only with fire.hot_stones on),1,500
 fire.torch_burn_g_s,0.375,grams of wood a second (stand-in; a found stick lasts about 4 minutes),0.01,50
 fire.torch_fade_s,3,seconds (stand-in),0.1,20
 fire.torch_flame_m,0.12,m of the stick alight (stand-in),0.02,1
@@ -383,3 +385,9 @@ plate.cost_metal,3,pieces of wreck metal for one metal plate at the bench (FORES
 box.slots,12,places a storage box has (FOREST-ITEMS-A stand-in; director tunes),1,60
 box.bench_reach_m,5,m from the bench within which it counts what a storage box holds (FOREST-ITEMS-A stand-in),0,20
 box.hand_reach_m,2.4,m from which he can use a storage box (FOREST-ITEMS-A stand-in),0.5,5
+item.eat_s,3,seconds standing still to eat (stand-in),0.2,20
+item.eat_hurt_wait_s,5,seconds after a hurt before food heals again (stand-in),0,60
+item.embers_fill_s,1.5,seconds F is held on a fire to fill the tin (stand-in),0.1,20
+item.hot_pack_share,0.5,share of a hot thing's warmth he feels from the pack; the heater gives all of it (stand-in),0,1
+item.hearth_kg,40,kg of rock a stone hearth takes (stand-in),6,400
+item.hearth_stones,8,stones it is laid of: fewer = heavier each = warm longer (stand-in),3,16

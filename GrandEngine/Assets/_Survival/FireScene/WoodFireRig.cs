@@ -270,6 +270,7 @@ namespace GE.Survival.FireScene
             HookShift(); HookFreeze(); // TERRAIN-1b: follow the host's window, freeze the pages that leave it
             if (bound != one.Valley.Ground) Setup();
             if (FireRocks.On) FireRocks.Tend(this, bodies, one.Valley.Player.transform, (x, z) => one.Valley.Ground.SurfaceHeight(x, z), SceneS); // FIRE-ROCKS-1: cobbles round the fire
+            if (HotStones.On && FireRocks.On && one.Snow) HotStones.Tend(W, FireRocks.NearStones, one.Snow.AirC, one.Valley.Ground.PlayTime); // HEAT-1: the cobbles take and keep the fire's heat
             if (!helpSet && Snow.HelpReady) { helpSet = true; ApplyHelp(); }
             if (one.Valley.Camera) one.Valley.Camera.LookDownMin = view.lookDownDeg;
             // FIRE2-GATE (Coder 4): the boom drops when looking down at the fire; the tool on the back while the hands hold wood; the debug rows off
@@ -492,7 +493,9 @@ namespace GE.Survival.FireScene
 
         static float Hot(WoodSeg s) => s.S == SegState.Burning ? 2f : s.S == SegState.Ember ? 1f + s.Heat * 0.5f : s.Heat;
         // the warmth the fire gives the body (the snow rig adds it to the air)
-        float HeatAtChest(Vector3 chest) => W == null ? 0f : FireRig.FeltCap(W.FeltC(chest), view.feltFireMaxC) * WindKeep(chest);
+        float HeatAtChest(Vector3 chest) => W == null ? 0f : FireRig.FeltCap(W.FeltC(chest) + StonesC(chest), view.feltFireMaxC) * WindKeep(chest);
+        // HEAT-1: what warm cobbles give back (0 with fire.hot_stones off, so the sum is today's to the bit)
+        float StonesC(Vector3 chest) => HotStones.On && one && one.Snow ? HotStones.FeltC(chest, one.Snow.AirC, W.Set.feltCPerKw) : 0f;
         // HARD-1 (Lead 12-13: the lean-to's lee keeps the fire's warmth, the windward side strips it): the felt fire heat x this.
         // The wind at the body after its shelter (the lean-to, a snow wall, the ground: the snow rig's upwind rays) strips the heat.
         // Off (FireWindStripPerMs 0) in every scene but the ones that set it.
@@ -738,7 +741,8 @@ namespace GE.Survival.FireScene
             else { handsText.text = (Hands.Count > 1 || ArmOk(Hands[0]) ? $"arms {ArmLoad}/{ArmfulSettings.Live.budget}, " : "") + $"{KgWords(HandsKg)}: {ArmWords()}     matches {Matches}"; }
             if (!DebugShown || !GE.Survival.Core.OldHud.Tests) { debugText.text = ""; return; }
             var o = new System.Text.StringBuilder($"FIRE-WOOD-1  {SceneS:0} s real   wind {WindMs:0.0} m/s   snow {FallCmH:0} cm/h   step {StepMs:0.000} ms   pieces {W.Pieces.Count}\n");
-            foreach (var g in W.Groups) o.Append(g.Held ? "torch: " : "fire: ").Append($"{g.Kw:0.0} kW  flame {g.FlameM:0.00} m  {g.Pieces} pieces, {g.Burning}/{g.Segs} burning  wood {g.WoodKg:0.0} kg  r {g.Radius:0.00} m\n");
+            foreach (var g in W.Groups) o.Append(g.Held ? "torch: " : "fire: ").Append($"{g.Kw:0.0} kW  flame {g.FlameM:0.00} m  {g.Pieces} pieces, {g.Burning}/{g.Segs} burning  wood {g.WoodKg:0.0} kg  r {g.Radius:0.00} m" + (HotStones.On ? $"  {HotStones.WoodFireC(Mathf.Max(0f, g.Kw - g.CarriedKw)):0} C" : "") + "\n"); // HEAT-1: wood SHOWS its fire's temperature (from its row), it does not read one
+            if (HotStones.On) o.Append($"warm cobbles {HotStones.Warm}\n");
             if (a != null)
             {
                 o.Append($"aimed: {a.Name} {a.Cm:0} cm {a.Kg:0.00} kg  water {a.Wet * 100f:0}%"); if (CaughtAfter.TryGetValue(a.Id, out var ca)) o.Append($"  caught after {ca:0.0} s"); o.Append('\n');
