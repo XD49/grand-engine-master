@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace GE.Survival.Inventory
 {
-    // LOOP-D (first loop, step D; Lead 12-17): the carried things, weightless. 30 places: the bar (the first barSlots, keys 1-0)
+    // LOOP-D (first loop, step D; Lead 12-17): the carried things. The bar (the first barSlots, keys 1-0; 10) and 30 pack places (PACK-WINDOW-1)
     // and the pack. Only one-hand things go in (the caller decides what fits: Loop's rules); logs and big pieces stay hauled.
     // A place holds one kind, up to that kind's stack. Each thing in it is kept as itself (a WoodPiece keeps its wood, water and
     // char), so what comes out is what went in. Pure data: no Unity objects, tested on its own.
@@ -34,7 +34,7 @@ namespace GE.Survival.Inventory
         public System.Func<string, int> StackOf = _ => 10;  // how many of a kind one place holds
         public int Version { get; private set; }            // bumps on every change (views redraw on it)
 
-        public Inventory(int barSlots = 10, int packSlots = 20)
+        public Inventory(int barSlots = 10, int packSlots = 30)
         {
             BarSlots = barSlots < 1 ? 1 : barSlots; PackSlots = packSlots < 0 ? 0 : packSlots;
             Slots = new Slot[BarSlots + PackSlots]; for (int i = 0; i < Slots.Length; i++) Slots[i] = new Slot();

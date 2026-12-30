@@ -1,0 +1,5 @@
+id,name,gives,gives_n,parts,station,tab,make_s,make_s_window,maker
+axe,Stone axe,axe,1,stick:1;cobble:1,hand,tools,0,3,loop_axe
+head_light,Head light,head_lamp,1,lens:1;wire:2;scrap:2,bench,light,0,3,crash_head_light
+clothes,Warm clothes,clothes,1,scrap:3;metal:2,bench,clothes,0,3,crash_clothes
+ammo,Rifle ammo,magazine,1,powder_tin:1;metal:1,bench,ammo,0,3,crash_ammo
