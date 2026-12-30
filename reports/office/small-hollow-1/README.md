@@ -45,3 +45,16 @@ The pick was a hollow growing from 0.1 to 0.25 m radius. A stick is 0.7 m long a
 1. Drop a burning stick on snow and watch it for a minute. Is the hollow the right size, and does it sink at the right speed?
 2. Keep adding sticks. Does the turn into the big pit look natural?
 3. The hollow is warm pink inside by day, from the stick's own light. Is that right?
+
+## The square line round the hollow (30 December)
+
+The line is not made by the hollow. One footprint pressed on untouched snow draws the same square with every switch off. Check: `HudGate.HollowSquare`; pictures in `office-stills/small-hollow-1/square`, `overview_contrast_up.png` shows ten of them side by side.
+
+There are two faults, both in the snow drawing in Core, which this branch does not touch:
+
+1. **The line by day** is a shadow. Where the fine snow layer takes over, the ordinary ground's points are sunk 0.3 m (`GroundChunks.cs:487`), and that sunken edge still casts a shadow. With the ground pieces casting none, or the sun's shadows off, the line is gone. With the fine layer casting none it stays. The drawn snow itself fits exactly there: 0.00 mm apart at every shared point, for the footprint, the bare bowl and one stick after 60 s.
+2. **The dark dashes** come only with the big pit. Under 1 mm apart when the hollow has just become a pit; a minute later up to 6.4 mm, at 48 of 72 points between the fine layer and the ground and at 57 of 1626 between fine tiles.
+
+Not shown: a line from real walking. He left no prints on the stretch he walked, so the footprint is the game's own press call (`PressSole`), made by the check.
+
+The pink in `4_he_was_away_day` is the light of a fire that still burns (1.13 kW), the same light as in the pictures with flames. Its flames were not drawn in that picture, a second or two after he came back; why is not found.
