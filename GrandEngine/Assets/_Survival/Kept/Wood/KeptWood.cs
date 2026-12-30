@@ -91,7 +91,8 @@ namespace GE.Survival.Kept.Wood
             {
                 if (p == null) return; d.Pieces++; if (!numbers.Add(p.Id)) d.NumberTwice++;
                 if (!ids.TryGetValue(p, out var b)) { late.Add((p, isLive)); return; }
-                if (s.TryGet(b.Id, out var row) && claimed.Add(row.Id)) { d.Same++; if (isLive) Place(row, p); return; }
+                // its row is a wood row with its number: an id whose row is another thing's (the store began again) is a lost row, never that thing's
+                if (s.TryGet(b.Id, out var row) && row.Has(KeptRow.PartWood) && row.PartInt(KeptRow.PartWood) == p.Id && claimed.Add(row.Id)) { d.Same++; if (isLive) Place(row, p); return; }
                 d.Lost++; claimed.Add(Make(s, p, now).Id);
             }
             for (int k = 0; k < livePieces.Count; k++) First(livePieces[k], true);

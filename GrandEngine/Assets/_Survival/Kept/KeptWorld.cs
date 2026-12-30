@@ -22,11 +22,15 @@ namespace GE.Survival.Kept
         // null while the switch is off
         public static KeptStore Store => On ? (store ??= new KeptStore()) : null;
 
-        // the land the store belongs to: a user names its world before it reads or writes; another land starts an empty store
+        // the land the store belongs to: a user names its world before it reads or writes; another land starts an empty store.
+        // A store that has no land yet (rows made in this Play before the first user named it: the fire's wood is made before the
+        // items come up) is this land's: it takes the name and keeps its rows. Without that its rows went and its ids were given out
+        // a second time. Another land: the rows go, and a user that keeps ids of its own is told (Loaded) so it forgets them
         public static KeptStore For(string worldKey)
         {
             if (!On) return null;
-            if (store == null || world != worldKey) { store = new KeptStore(); world = worldKey; Worlds++; }
+            if (store != null && world == null) { world = worldKey; Worlds++; return store; }
+            if (store == null || world != worldKey) { bool had = store != null; store = new KeptStore(); world = worldKey; Worlds++; if (had) RaiseLoaded(); }
             return store;
         }
 

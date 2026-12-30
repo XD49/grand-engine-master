@@ -107,6 +107,22 @@ namespace GE.Survival.Kept.Tests
         }
 
         [Test]
+        public void Wood_made_before_the_land_is_named_keeps_its_rows_and_another_land_forgets_the_ids()
+        {
+            // the fire makes its wood before the items name the land (KeptWorld.For): the store takes the name and keeps the rows
+            var f = Fire(); var a = Lay(f, "stick", 1f); var b = Lay(f, "log", 2f); ulong ia = KeptWood.IdOf(a), ib = KeptWood.IdOf(b);
+            var s = KeptWorld.For("seed 7");
+            Assert.AreSame(KeptWorld.Store, s); Assert.IsTrue(s.TryGet(ia, out _) && s.TryGet(ib, out _), "the rows made before the name stay");
+            ulong laid = s.Make(0, KeptId.Name("cobble"), 5f, 0f, 5f, 0f, 1, 0).Id; Assert.AreNotEqual(ia, laid); Assert.AreNotEqual(ib, laid);
+            var d = KeptWood.Look(s, f.Pieces, None, 1.0); Assert.AreEqual(2, d.Same); Assert.AreEqual(0, d.Lost); Assert.AreEqual(0, d.LateId);
+            // another land: an empty store, the wood's ids are forgotten, and no piece takes or moves another thing's row
+            var s2 = KeptWorld.For("seed 8"); Assert.AreNotSame(s, s2); Assert.AreEqual(0UL, KeptWood.IdOf(a));
+            var other = s2.Make(0, KeptId.Name("cobble"), 5f, 0f, 5f, 0f, 1, 0); float x = other.X;
+            d = KeptWood.Look(s2, f.Pieces, None, 2.0);
+            Assert.AreEqual(0, d.Same); Assert.AreEqual(0, d.Lost); Assert.AreEqual(2, d.LateId); Assert.AreEqual(x, other.X, "the other thing's row did not move"); Assert.AreEqual(2, WoodRows(s2));
+        }
+
+        [Test]
         public void An_error_in_the_hook_never_reaches_the_fire()
         {
             KeptWood.Unhook(); WoodFire.MadeHook = (w, p) => throw new InvalidOperationException("a broken hook");
