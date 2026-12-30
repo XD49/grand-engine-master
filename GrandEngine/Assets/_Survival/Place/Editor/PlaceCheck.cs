@@ -24,7 +24,7 @@ namespace GE.Survival.Place.EditorTools
 
         public static void RunAndQuit()
         {
-            int a = 1, b = 40; string land = "both", tag = "office"; forest = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pcForest") >= 0; why = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pcWhy") >= 0;
+            int a = 1, b = 40; string land = "both", tag = "office"; forest = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pcForest") >= 0; sayWhy = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pcWhy") >= 0;
             foreach (var x in System.Environment.GetCommandLineArgs()) { if (x.StartsWith("-pcTag=")) tag = x.Substring(7); if (x.StartsWith("-pcLand=")) land = x.Substring(8); if (x.StartsWith("-pcSeeds=")) { var q = x.Substring(9).Split('-'); a = int.Parse(q[0]); b = int.Parse(q[q.Length - 1]); } }
             try
             {
@@ -52,7 +52,7 @@ namespace GE.Survival.Place.EditorTools
                 foreach (var r in rules)
                 {
                     Placed p = null; string why = null; double nm = Ms(() => p = w.Place(r, out why)); if (p == null) { Red($"seed {seed}: {why}"); continue; }
-                    all += Key(p); for (int i = 0; i < p.At.Count; i++) Judge(w, r, p, i, seed, crash, eye); if (p.KeyShort) Red($"seed {seed} {r.Id}: {p.At.Count} placed, {r.Key} must exist"); if (why && r.Key > 0) Why(w, r, p, seed);
+                    all += Key(p); for (int i = 0; i < p.At.Count; i++) Judge(w, r, p, i, seed, crash, eye); if (p.KeyShort) Red($"seed {seed} {r.Id}: {p.At.Count} placed, {r.Key} must exist"); if (sayWhy && r.Key > 0) Why(w, r, p, seed);
                     if (!byRow.TryGetValue(r.Id, out var got)) byRow[r.Id] = got = new List<int>(); got.Add(p.At.Count); if (forest && w.Points.TryGetValue("first_crash", out var home)) foreach (var q in p.At) Say($"   {r.Id} {(q - home).magnitude:0} m from the wreck, game x z {q.x:0} {q.y:0}");
                     if (r.Id != "sleeper_first") { Say($"seed {seed} {r.Id}: {p.At.Count} of {p.Wanted}, dropped: {(p.Dropped.Count == 0 ? "none" : string.Join(" ", p.Dropped))}, {nm:0} ms"); continue; }
                     sum.Today += today.Count; sum.New += p.At.Count; if (p.At.Count < today.Count) sum.Fewer++; sum.TodayMs += tm; sum.NewMs += nm; sum.TodayMost = System.Math.Max(sum.TodayMost, tm); sum.NewMost = System.Math.Max(sum.NewMost, nm);
@@ -91,7 +91,7 @@ namespace GE.Survival.Place.EditorTools
             if (bad.Length > 0) Red($"seed {seed} {r.Id} place {i + 1} breaks a must:{bad}");
         }
         // for a row that must exist: of 4,096 spots of its ring, what they fail on (in this order), and how many of the rest pass the steepness at each reach; "fit" = how many of those stand far enough apart
-        static bool why;
+        static bool sayWhy;
         static void Why(PlaceWorld w, PlaceRule r, Placed p, int seed)
         {
             var g = w.Land; var from = From(w, r); if (from.Count == 0) return; System.Func<float, float, bool> ground = null; if (r.Ground.Length > 0) w.Grounds.TryGetValue(r.Ground, out ground); var off = new List<Vector2>(); if (r.ClearM > 0f) foreach (var u in r.Above) off.AddRange(w.Place(u, out _).At);
