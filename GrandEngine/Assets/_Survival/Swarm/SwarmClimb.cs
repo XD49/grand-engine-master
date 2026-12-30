@@ -142,7 +142,7 @@ namespace GE.Survival.Swarm
         // its way leads up a side a few steps on: it takes the nearest one there with nobody at its foot (the others may stand and gnaw in front of it). True = it is on its way there
         bool TryFace(int k, Vector3 p, Vector2 f, Flow on)
         {
-            if (on == null || !on.High || high[k] != High.No || f == Vector2.zero) return false; int a = StandCell(k, on), b = -1, dx = 0, dz = 0; if (a < 0 || IsUp(a, on.Floor)) return false;
+            if (on == null || !on.High || high[k] != High.No || f == Vector2.zero) return false; int a = StandCell(k, on), b = -1, dx = 0, dz = 0; if (a < 0 || IsUp(a, on.Floor)) return false; var eye = a == Idx(p) ? p : CellMid(a); // in a cell that is partly wall it looks from the ground beside it
             for (int i = 0; i <= FaceLook; i++)
             {
                 f = on.Dir[a]; dx = f.x > 0.1f ? 1 : f.x < -0.1f ? -1 : 0; dz = f.y > 0.1f ? 1 : f.y < -0.1f ? -1 : 0; if (dx == 0 && dz == 0) return false; int x = a % fnx + dx, z = a / fnx + dz; if (x < 0 || z < 0 || x >= fnx || z >= fnz) return false;
@@ -152,7 +152,7 @@ namespace GE.Survival.Swarm
             for (int r = 0; r <= Mathf.CeilToInt(settings.climbSpreadM * 2f / fc); r++) for (int s = -1; s <= 1; s += 2) for (int t = 0; t <= r * 2; t++) // t: a wall at an angle to the map steps in or out along its length
                 {
                     if (r == 0 && s > 0) continue; int c = b + s * r * (dx != 0 ? fnx : 1) + (t % 2 == 0 ? t / 2 : -(t + 1) / 2) * (dz * fnx + dx), o = c - dz * fnx - dx; if (c < 0 || o < 0 || c >= wall.Length || o >= wall.Length || Mathf.Abs(c % fnx - b % fnx) > r || Mathf.Abs(o % fnx - c % fnx) > 1 || IsUp(o, on.Floor) || !IsUp(c, on.Floor) || faceBusy[c] > now || StepHigh(o, c, on.Floor) < 0) continue;
-                    int q = c * 4 + (side ^ 1); if (FootTaken(k, sideAt[q] - sideIn[q] * 0.6f)) { taken++; continue; } if (o != Idx(p) && !LineOpen(p, CellMid(o)) && !LineOpen(p - sideIn[q] * 1.2f, CellMid(o))) { shut++; continue; } // or seen from a step back: that is how it walks along a wall, and round its corner
+                    int q = c * 4 + (side ^ 1); if (FootTaken(k, sideAt[q] - sideIn[q] * 0.6f)) { taken++; continue; } if (o != Idx(p) && !LineOpen(eye, CellMid(o)) && !LineOpen(eye - sideIn[q] * 1.2f, CellMid(o))) { shut++; continue; } // or seen from a step back: that is how it walks along a wall, and round its corner
                     faceBusy[c] = now + 3f; high[k] = High.Walk; highCell[k] = c; highDir[k] = sideIn[q]; highAt[k] = sideAt[q]; highT[k] = now; { var far = sideAt[q] - p; far.y = 0f; walkMax[k] = 3f + 1.5f * far.magnitude / Mathf.Max(0.5f, speed[k] * snowK[k]); } return true; // a side further off gets more time
                 }
             faceNo[k] = taken * 1000 + shut; faceWhen[k] = now; return false; // every side near is taken: it waits its turn, pressing on

@@ -188,8 +188,8 @@ namespace GE.Survival.Swarm.EditorTools
                         yield return null;
                     }
                     if (who < 0) { Say($"note     sending {seed}, {(take ? "gnawer taken away" : "nothing done")}: nobody waited 3 s"); continue; }
-                    Vector3 w0 = Local(rig.Pos[who]), g0 = Local(rig.Pos[gn]); if (take) rig.Kill(gn); float s = 0f; while (s < 15f && !rig.OnWall(who)) { s += Time.deltaTime; yield return null; } bool on = rig.OnWall(who); var u = Local(rig.Pos[who]); u.y = g0.y; float off = Vector3.Distance(u, g0); (take ? freed : left).Add(on ? s : 99f); if (take && on && off < 1f) there++;
-                    Say($"note     sending {seed}, {(take ? "gnawer taken away" : "nothing done")}: climber {who} waits at {w0:0.0}, the gnawer beside it at {g0:0.0}; {(on ? $"on the wall {s:0.0} s later, {off:0.0} m from where that gnawer stood" : "not on the wall in 15 s")}");
+                    Vector3 at0 = Local(rig.Pos[who]), g0 = Local(rig.Pos[gn]); if (take) rig.Kill(gn); float s = 0f; while (s < 15f && !rig.OnWall(who)) { s += Time.deltaTime; yield return null; } bool on = rig.OnWall(who); var u = Local(rig.Pos[who]); u.y = g0.y; float off = Vector3.Distance(u, g0); (take ? freed : left).Add(on ? s : 99f); if (take && on && off < 1f) there++;
+                    Say($"note     sending {seed}, {(take ? "gnawer taken away" : "nothing done")}: climber {who} waits at {at0:0.0}, the gnawer beside it at {g0:0.0}; {(on ? $"on the wall {s:0.0} s later, {off:0.0} m from where that gnawer stood" : "not on the wall in 15 s")}");
                 }
                 string T(List<float> l) => string.Join(", ", l.Select(v => v > 90f ? "over 15" : v.ToString("0.0"))); Say($"WAITING gnawer taken away: on the wall after {T(freed)} s, {there} of {freed.Count} at that gnawer's place | nothing done: after {T(left)} s");
                 Check(freed.Count >= 2 && freed.All(v => v <= 6f), $"FORCED: 16 machines at a 3 m wall: one that waited 3 s is on the wall within 6 s once the gnawer beside it is taken away ({freed.Count(v => v <= 6f)} of {freed.Count})");
