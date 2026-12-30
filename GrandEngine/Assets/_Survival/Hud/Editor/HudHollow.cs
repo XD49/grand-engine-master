@@ -379,7 +379,7 @@ namespace GE.Survival.Hud.EditorTools
                 }
             }
             FirePits.SmallOn = false;
-            Say(!Cold.Dead, "he lives");
+            Say(Cold.Deaths == 0, "he died no time");
             GateInput.Begin();
             yield return GateInput.Click();
             var feet = WorldFeet.I;
