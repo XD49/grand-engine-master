@@ -75,10 +75,9 @@ namespace GE.Survival.Terrain
             float tn = Time.realtimeSinceStartup;
             net = NetKeep.Get(Seed, S.land12k ? Land12k.Net(Seed) : NetSettingsOf(S.netJson)); var ns = net.S;
             netBuildMs = (Time.realtimeSinceStartup - tn) * 1000f;
-            if (LandGeo.On && S.land12k && S.deadForest) { Geo = new LandGeo(Seed, net); tiers = Geo.Tiers; } // before the lakes are filled: its facts are of the net as made
+            regionalDeg = WindTowardOf(S, Seed); if (LandGeo.On && S.land12k && S.deadForest) { Geo = new LandGeo(Seed, net, regionalDeg); tiers = Geo.Tiers; } // before the lakes are filled: its facts are of the net as made
             NetFillLakes();
             Cell = Mathf.Max(2f, S.mapCell); N = Mathf.Max(16, Mathf.RoundToInt((S.land12k ? S.land12kMapM : S.mapSize) / Cell));
-            regionalDeg = S.regionalWindDeg >= 0f ? S.regionalWindDeg : R(6) * 360f;
             float prx = Mathf.Lerp(S.netPondLong.x, S.netPondLong.y, R(9)), pry = Mathf.Lerp(S.netPondShort.x, S.netPondShort.y, R(10));
             var st = new Vector2(net.StartX, net.StartZ);
 

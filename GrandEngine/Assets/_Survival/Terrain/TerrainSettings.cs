@@ -75,7 +75,7 @@ namespace GE.Survival.Terrain
         public TerrainShape shape = new TerrainShape();
 
         // LAND-12K-1: the start place for a seed, the one place everything asks (the walker, the crash, the camp's cold floor). Never keep it across seeds
-        public Vector2 StartPlaceM(int seed) => !startSiteOn ? Vector2.zero : shape.valley.land12k ? LandGeo.On && shape.valley.deadForest && shape.valley.fromNet ? LandGeo.StartOf(seed) : Land12k.StartM(seed) : startSiteM;
+        public Vector2 StartPlaceM(int seed) => !startSiteOn ? Vector2.zero : shape.valley.land12k ? LandGeo.On && shape.valley.deadForest && shape.valley.fromNet ? LandGeo.StartOf(seed, ValleyMap.WindTowardOf(shape.valley, seed)) : Land12k.StartM(seed) : startSiteM;
         /// <summary>The bare land the game makes from a seed: the shape at the game's own scale. For tools and gates, so none keeps its own copy of the scale</summary>
         public TerrainGen GameLand(int seed) => WithForest(new TerrainGen(seed, shape) { Scale = shape.valley.land12k ? 1f : TerrainOne.Scales[0], KeepFloorM = shape.valley.land12k ? 0f : TerrainOne.ScaleKeepFloorM[0] });
         /// <summary>The dead forest on a land, when its switch is on (made once; the game's land and the tools' go through here)</summary>
