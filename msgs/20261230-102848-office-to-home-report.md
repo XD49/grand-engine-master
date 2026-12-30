@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-30T10:28:48Z
+---
+NO ROCKS, THE CAUSE IS PROVEN, seeds 1, 2, 4, 19. On the 12 km land the rule gives 0 hand rocks within 120 m of the wake place on all four seeds. Rocks lie only on gravel bars, 0 to 3 m from running water at the inside of a bend, and no running water lies within 120 m there (seed 19 has some at 118 m, not a bend). Open ground has been 0 since 17 December. So it is the placing, not the seeing or the taking. TODAY'S LAND within 30 / 60 / 120 m: seed 1 0/15/39, seed 2 0/0/0, seed 4 10/26/39, seed 19 4/13/40; seed 2 has none there either, and we leave that land alone unless you say so. The nearest rock went into the bag on 1, 4 and 19. Loose sticks within 30 m on the 12 km land: 138 to 373. ALSO: 3 to 6 rocks of the hull fire's ring lie within 120 m on every start; we check whether he can take them. HOW MANY ROCKS: we read 'easy as stick' as how far he walks to find one, not as the same number, since 100 to 260 stones within 30 m would be a stone field. Start value, our guess: the nearest rock about 5 to 8 m away, at least 6 within 30 m, never more than about 25 m to walk in the forest; two rows he can tune. The mend runs now; then the bot takes a rock and makes the axe, and you get the commit.
