@@ -232,11 +232,13 @@ for mat in VAL:
         print(f"   {mat:9} reading {mode}: column {col} m; a floor or beam out past a 2 m wall {out} m; a bridge between two 2 m columns {2 * out} m clear; a flat roof with nothing under it {2 * out} m clear")
 
 # --- R. TAKE-DOWN ROUNDED DOWN (his answer 6): what mending should cost. Three ways, each tried in 20 000 random orders.
-#   L "by lines" (this page until now): a piece holds exactly floor(cost x health share); a mend that lifts health across a line takes a stick.
+#   U "by lines, rounded UP" (DECIDED 30 Dec): a piece holds exactly ceil(cost x health share); a mend that lifts health across a line takes a stick.
+#   L "by lines, rounded down": a piece holds exactly floor(cost x health share); a mend that lifts health across a line takes a stick.
 #   A "pay first": the piece counts the wood in it as a fraction; a mend takes a stick BEFORE health may pass the wood in it.
-#   B "pay last" (THE PICK): the same count; mending runs ahead of the wood by up to one stick's worth, THEN takes a stick.
+#   B "pay last" (the pick while rounding was down; not needed now): the same count; mending runs ahead of the wood by up to one stick's worth, THEN takes a stick.
 #   In A and B: wood = what was paid, less cost x (health lost) / full health; take-down gives floor(wood).
 import random
+def bk(way, C, h, H): return -(-C * h // H) if way == "U" else C * h // H   # U: rounded up (his later answer, 30 Dec); L: rounded down
 def trial(way, C, H, rnd, steps=40):
     h = H; W = C * H; paid = C; got = 0; alive = True     # W = wood in the piece, in 1/H sticks
     for _ in range(steps):
@@ -244,14 +246,14 @@ def trial(way, C, H, rnd, steps=40):
         if not alive: paid += C; h = H; W = C * H; alive = True; continue
         if op == "d":
             d = rnd.randint(1, 12); d = min(d, h); h -= d; W -= C * d
-            if way == "L": W = (C * h // H) * H
+            if way in "UL": W = bk(way, C, h, H) * H
             if h == 0: alive = False
         elif op == "m":
             for _ in range(6):                               # one hit = 6 health, a point at a time
                 if h == H: break
-                if way == "L":
-                    if C * (h + 1) // H > C * h // H: paid += 1
-                    h += 1; W = (C * h // H) * H
+                if way in "UL":
+                    if bk(way, C, h + 1, H) > bk(way, C, h, H): paid += 1
+                    h += 1; W = bk(way, C, h, H) * H
                 elif way == "A":
                     if C * (h + 1) > W: paid += 1; W += H
                     h += 1
@@ -263,16 +265,16 @@ def trial(way, C, H, rnd, steps=40):
     return paid, got
 for C, H in ((1, 60), (2, 40), (3, 60), (4, 120)):
     row = []
-    for way in "LAB":
+    for way in "ULAB":
         rnd = random.Random(7); worst = max(g - p for p, g in (trial(way, C, H, rnd) for _ in range(20000)))
         # the bad case: one point of damage, mended, 60 times over on one piece
         h = H; W = C * H; paid = 0
         for _ in range(60):
             h -= 1; W -= C
-            if way == "L":
-                W = (C * h // H) * H
-                if C * (h + 1) // H > C * h // H: paid += 1
-                h += 1; W = (C * h // H) * H
+            if way in "UL":
+                W = bk(way, C, h, H) * H
+                if bk(way, C, h + 1, H) > bk(way, C, h, H): paid += 1
+                h += 1; W = bk(way, C, h, H) * H
             elif way == "A":
                 if C * (h + 1) > W: paid += 1; W += H
                 h += 1

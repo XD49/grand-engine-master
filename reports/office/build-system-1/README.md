@@ -12,8 +12,8 @@ A design. Nothing is built, no game file changed, nothing was run in the game.
 - **Placing pays at once**, from the pack and from what lies near you, as far as crafting reaches (5 m for now). A log is taken from your hands first, then the nearest. The logs that will go are outlined before you click.
 - **Every piece has health and a material.** The world acts on the material: a bite, the axe, a bullet, wind and the reach of 1 and 3 all read the same sheet row for "wood" or "rock".
 - **A damaged piece holds as far as a whole one** until it is gone. So what stands never depends on a number you cannot see.
-- **Take-down gives back by health, rounded down** (your answer). A wall of 3 sticks: all 3 only at full health, 2 from two thirds, 1 from one third.
-- **The hammer mends**, 10 health a second against 6 gnawed per machine. Mending costs wood by its share, taken after the work: a wall is 3 sticks for 60 health, so every 20 health mended takes one stick. A scratch is mended for nothing until scratches add up to a stick. No order of damage, mending and take-down gives back more than you paid.
+- **Take-down gives back by health, rounded up** (your answer). A standing piece always gives at least 1. A wall of 3 sticks: 3 above two thirds health, 2 above one third, else 1.
+- **The hammer mends**, 10 health a second against 6 gnawed per machine. A piece always holds exactly what take-down would give, so mending past one of those lines takes one stick and a one-log piece mends for nothing. No order of damage, mending and take-down gives back more than you paid.
 
 **What is new.** Four pieces and one way of counting.
 
@@ -72,23 +72,18 @@ A beam may rest on a wall top, and the wall then counts as its column. You do no
 | Window | A 1 by 1 opening in the second level, with a shutter. You shoot out; no body fits through | first |
 | Hatch and ladder | A floor square that opens, a ladder under it. One square of ground for any height; a stair needs one per metre. Machines cannot use it | first |
 | Stairs | Two side by side join into one wide stair. A turn is a floor square as a landing: no new piece | first |
-| Sloped roof | One piece; the game shapes slope, ridge and corners. Sides slope on all four, so no triangle wall is needed | last |
+| Sloped roof | One piece; the game shapes slope, ridge and corners. It slopes on all four sides, or on two with the end walls grown up to it (your idea) | last |
 | Gate 2 wide, railing, half wall | | later |
 
-**A flat roof is enough for the first build**, and you have it today. A sloped roof gives the look, and at 1 up per 1 square it is too steep for machines to walk on. It gives no more room inside and holds no further: it needs the same beams.
+**A flat roof is enough for the first build**, and you have it today. A sloped roof gives the look, and at 1 up per 1 square it is too steep for machines to walk on. It gives no more room inside and holds no further: it needs the same beams. Your idea is in: a wall under a roof grows up until it meets it, which also gives a two-sided roof with closed ends.
 
 **Turning, what you see, enemies, cold.** Each build turns in 15-degree steps. Every piece says its reach left on the ghost. Machines gather under a raised floor and gnaw the columns; what loses its hold creaks and falls. Wind and falling snow go through an open door, window or hatch and stop at a shut one, by the same test as a wall today.
 
-**Size (guesses).** About 32 to 41 days in thirteen steps, each of which you can play, all behind one switch that is off. Saving builds comes early, as step 2: they are not saved at all today. The hammer is step 3. A floor on columns on a slope is playable after about 8 days.
+**Size (guesses).** About 33 to 43 days in thirteen steps, each of which you can play, all behind one switch that is off. Saving builds comes early, as step 2: they are not saved at all today. The hammer is step 3. A floor on columns on a slope is playable after about 8 days.
 
-**Decided by your answers (30 December):** the rule above (1, 2, 3); the underside stays open and rock blocks close it (4); a floor may leave one square out for a standing tree (5); take-down rounds down (6); you may mend a piece while it is gnawed (7).
+**Decided by your answers (30 December):** the rule above (1, 2, 3); the underside stays open and rock blocks close it (4); a floor may leave one square out for a standing tree (5); take-down rounds up (6); you may mend a piece while it is gnawed (7); a flat roof first, the sloped one later (8); machines only gnaw a shut door (9). **No question is open.**
 
-**Two questions left**
-
-8. **The roof for the first build?** Our pick: flat, as today; the sloped roof comes last. The other way: the sloped roof before the enemies' step, about 3 to 4 days earlier work.
-9. **A shut door and the machines?** Our pick: they can only gnaw it, like a wall. The other way: they push it open after a while.
-
-Decided by us, not asked: a damaged piece holds as far as a whole one; no longest column (its cost is the limit); a fire burns only on the ground or on a rock block at first; a floor stops a bite from below; mending is paid by share, after the work.
+Decided by us, not asked: a damaged piece holds as far as a whole one; no longest column (its cost is the limit); a fire burns only on the ground or on a rock block at first; a floor stops a bite from below.
 
 Twelve rough pictures go with this page (shapes and counts only).
 
@@ -435,41 +430,29 @@ His words and the five fixed points: `origin/inbox msgs/20261230-132752-home-to-
 - The other way: a weak piece reaches less (under 40 %: one square less).
 - Against it: a bite on one column would drop a floor three squares off, and he could not tell why without reading numbers.
 
-**Take-down: back by health, rounded down (his answer 6).** `back_rounding` stays one value (`down`; `nearest` was our pick before his answer).
+**Take-down: back by health, rounded UP (his answer, 30 Dec: "round up is better").** `back` = cost x health share, rounded up; `back_rounding` stays one value.
 
-| Cost | Rounded down (decided) | Nearest, a half goes down |
-|---|---|---|
-| 1 (a 1 m column) | 1 only at full health; any scratch: 0 | 1 above 50 %; else 0 |
-| 2 (floor, beam, 2 m column) | 2 at full; 1 from 50 %; 0 below | 2 above 75 %; 1 above 25 %; else 0 |
-| 3 (wall, stair) | 3 at full; 2 from 67 %; 1 from 34 %; 0 below | 3 above 83 %; 2 above 50 %; 1 above 17 %; else 0 |
+| Cost | Rounded up (decided) |
+|---|---|
+| 1 (a 1 m column) | 1 at any health above 0 |
+| 2 (floor, beam, 2 m column) | 2 above 50 %; else 1 |
+| 3 (wall, stair) | 3 above 67 %; 2 above 33 %; else 1 |
 
-**What mending costs under rounding down.** WORKED OUT, `rules.py` part R: three ways, each in 20 000 random orders of damage, mending, take-down and building again, for costs 1 to 4.
-
-- **The page's rule until now ("by lines")** was: a piece holds exactly `back(health)`; a mend across a line takes a stick. Rounded down, the top line is full health itself. So one point of damage, mended, costs a whole stick, every time: 60 scratches cost 60 sticks. Not fair.
-- **The fix, one idea: the piece counts the wood in it as a fraction.**
-  - Built: wood = cost. Damage of `d` health takes `cost x d / full health` of it away.
-  - Take-down gives the whole sticks of it, rounded by `back_rounding`.
-  - Mending adds health; a stick paid adds 1 to the wood.
-- **When the stick is taken. Pick: after the work ("pay last").** Health may run ahead of the wood by up to one stick's worth; then the next hit takes a stick. With no stick to give, mending stops there.
-- The other way ("pay first"): the first mending hit takes a stick, and the next hits use it up.
-
-| | By lines (before) | Pay first | Pay last (pick) |
-|---|---|---|---|
-| A scratch on a 1-log piece, mended | 1 log | 1 log at once; the next 59 health are paid for | nothing yet; a log after 60 health mended |
-| 60 scratches mended, cost 1 / 2 / 3 / 4 | 60 / 60 / 60 / 60 | 1 / 3 / 3 / 2 | 1 / 3 / 3 / 2 |
-| Take-down at full health gives | the cost | the cost | the cost, or 1 less while a part of a stick is owed |
-| Most gained in any order tried | 0 | 0 | 0 |
-
-- **No gain, by reasoning too:** the wood count rises only by 1 per stick paid, falls with damage, and take-down gives at most the count. So paid in is always at least given back, in any order.
-- **Honest weak side of the pick:** a mended piece at full health can give one stick less than it cost, until the owed part is paid. The outline before take-down says what comes back, so it is seen before the click. With "pay first" full health always gives the full cost, but the scratch costs a log at once: the bad case home named.
-- **What stays unfair under rounding down, whatever mending costs:** an unmended scratch on a 1-log piece gives nothing at take-down. That is the rounding, not the mending. The Lead is asking him.
-- One more number saved per piece: the wood count (or the owed part, 0 to 1).
+- A standing piece always gives at least 1. A piece at 0 is gone and gives nothing.
+- **A piece always holds exactly `back(health)` materials** (unchanged rule).
+  - Damage lowers health, so `back` falls at a line.
+  - A mending hit that would lift health across a line takes one material first. Without it the mending stops at the line.
+  - Take-down gives `back`.
+- **A one-log piece has no line above 0, so it mends for nothing.** A scratch on any piece above its top line mends for nothing too.
+- **No gain, checked again.** WORKED OUT, `rules.py` part R, way U: 20 000 random orders of damage, mending, take-down and building again for costs 1 to 4: the most gained is 0. By reasoning: what a piece holds rises only by a stick paid, and take-down gives what it holds.
+- **Its weak side:** health pushed back and forth across one line costs a stick each time it is mended over it (a wall at 40 or 20 health). Under gnawing that is the price of mending a piece that is being eaten; it is not a loophole, and it never happens at the top.
+- Tried and not needed now (kept in the script, ways L, A, B): rounding down by lines made every mended scratch cost a stick; counting the wood as a fraction cured that. Rounding up cures it without a new number.
 - Today's take-back gives all at any health; under the switch it follows this.
 - What comes back goes into the pack; logs are laid at his feet.
 
 **Repair.** GUESSED numbers, his to tune.
 - `repair_hp_per_hit` = 6, one hit every 0.6 s: **10 health a second.** A wall from almost 0 takes 6 s; a rock block a minute.
-- Cost: by share, after the work (above). A wall: one stick per 20 health mended; a rock block: one cobble per 100.
+- Cost: one material at each line crossed (above). A wall from almost 0 to full: 2 sticks.
 - Gnawing is 6 a second per machine (READ). So he holds a piece against one machine (+4 a second), and loses it to two (-2). Both hands are on the hammer: he cannot shoot while mending. **This one number is the lever.**
 - DECIDED (answer 7): mending while gnawed is allowed. The other way, not chosen: no mending until the piece has had 3 quiet seconds.
 - A piece at 0 is gone; it is built again at full cost.
@@ -521,7 +504,7 @@ His words: "Can you propose other building modul we need too ? Doors and window 
 - **Size:** one square, levels 0 and 1 (2 m). He is 1.8 m: one level is too low.
 - **The opening:** the neighbours' arms end at the square's edges, so the opening is the square, 1.0 m, less two jambs: about 0.9 m. He is 0.7 m: he fits.
 - **The swing:** the door stands on the square's middle line. One leaf of 0.9 m, open at a right angle, would reach 0.4 m into the next square and hit what stands there. **Two half leaves of 0.45 m stay inside the square** (0.45 is under 0.5). They open away from him, both ways.
-- **Machines:** shut, it is a wall cell 2 m high: too high to climb (1.5 m), so they go round or gnaw it. They do not open it (question 9). Open, the square is open ground to them. Their map is made again at most every 0.2 s (READ `SwarmRig.cs:27`), so a door that opens or shuts is seen within that time. This settles the "not read" of the gate row below.
+- **Machines:** shut, it is a wall cell 2 m high: too high to climb (1.5 m), so they go round or gnaw it. They do not open it (decided, his answer 9). Open, the square is open ground to them. Their map is made again at most every 0.2 s (READ `SwarmRig.cs:27`), so a door that opens or shuts is seen within that time. This settles the "not read" of the gate row below.
 - **Saved:** open or shut, one bit on its row.
 - It replaces the 1-wide part of the gate row; the gate 2 wide stays "later".
 
@@ -545,7 +528,14 @@ His words: "Can you propose other building modul we need too ? Doors and window 
 **Roof.**
 - **Flat, today:** floor units on the wall tops. A unit is a full square and the wall under it is 0.375 m thick, so the eave lies 0.31 m outside the wall's face without any new piece. NOT READ: whether the arm under a floor rises from 0.875 to the full 1.0 m; if not, there is a slit of about 4 cm under a flat roof today.
 - **Sloped, one piece:** "roof". A roof square's height is its distance in squares to the roof's nearest edge, times the rise. That one sum gives the slope, the ridge and the corners, for any outline, also an L. At an L's inner corner the roof dips to the eave's height (picture 10); it is closed, but it is a valley. The result is a roof that slopes on all four sides.
-- **Why not a gable:** a roof that slopes on two sides needs a triangle wall under each end: two more shapes at 1 per 1, four at 1 per 2, and a rule for which end. Later, if he wants the look.
+- **His idea (30 Dec): "extend the wall up until it reach the roof".** Taken as one rule: **a wall's top takes the shape of what is above it.**
+  - It is today's rule taken further: a wall's arm already grows from 0.875 to 1.0 m when a piece stands on it (READ `GridWall.cs:7-11`).
+  - With one angle (1 per 1) the roof over a wall square is flat, or rises 1 m across the square. So a wall's top is flat, or one slope and its mirror. The game picks it from the roof above. It is no piece: it costs nothing, has no health of its own and belongs to the top wall piece. It is a body, so wind, snow and machines meet it as wall.
+  - **A two-sided roof with closed ends: yes.** The roof piece gets a second form on the ghost (R): it slopes two ways along a ridge. Then a square's height is its distance to the nearer of the two eave sides. The end walls grow up: whole squares, then the slope top. No triangle piece is built by hand.
+  - **A ridge over a square's middle** (an odd width, 5 or 7): there the roof would rise half a square and fall again, a third shape. Pick: the ridge square is flat, at the height the slopes reach. So a 5-wide roof goes 0 to 1, 1 to 2, flat at 2, and down; the wall under it is flat-topped. An even width (4, 6) has its ridge on the line between two squares and needs nothing. The same holds for the roof on four sides: its middle square is a flat cap (picture 10's "starts at 2").
+  - It also closes the slit under a flat roof, if there is one (the NOT READ above).
+  - He accepts that one angle is all: "multiple angle might not fit with 1 verticle height".
+  - Size: 1 to 1.5 days on top of the sloped roof's step.
 - **The eave and the gap:** the outer roof squares lie on the wall squares. Their low edge is at the wall top on the square's outer edge, and they are solid down to the wall top. So nothing is open between wall and roof.
 - **The rise:**
 
@@ -577,7 +567,7 @@ His words: "Can you propose other building modul we need too ? Doors and window 
 | Sloped roof, a square | 2 sticks | 40 | 3 to 4 |
 | Later: gate 2 wide | | | 1.5 to 2.5 |
 | Later: railing, half wall | | | 0.5 to 1 each |
-| Later: gable and its triangle walls | | | 1.5 to 2 |
+| With the sloped roof: the two-sided form, walls grown up to it | | | 1 to 1.5 |
 
 ## 8. Save, and co-op later
 
@@ -605,8 +595,8 @@ All days GUESSED. One switch, OFF (`grid.frame`); the building test scene first.
 | 10. Turning in 15-degree steps, the line-up toggle, which build he adds to; the angle is saved as a count of steps | Two builds at two angles | 2 to 2.5 |
 | 11. Enemies (point 5) | Machines under the hut, gnawing its feet | 4 to 5 |
 | 12. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
-| 13. **The sloped roof** (7b) | A hut with a roof machines cannot walk | 3 to 4 |
-| Together | | 32 to 41 |
+| 13. **The sloped roof** (7b), on four sides or two, walls grown up to it | A hut with a roof machines cannot walk | 4 to 5.5 |
+| Together | | 33 to 42.5 |
 
 - **Why doors come after health (step 7):** a door is gnawed and its state is saved; both exist by then.
 - **Why the sloped roof is last:** the flat roof does the work; the slope is look and one enemy rule.
@@ -626,7 +616,7 @@ Not counted: holes round trees (his answer 5: yes; in step 4, about half a day),
 
 **Whose files:** `Loop/Grid/` and `Swarm/` have owners at home; the fire's files are the Office Coder's. The office wrote none of this.
 
-## Decided, and the two questions left
+## Decided (no question is open)
 
 His answers of 30 December, in his words: "1. yes / 2. Yes.. but it should have range (forexample might be 4 m long before it wont accept any further or else we will always have 2 m column array). / 3. It should include corners too. ( i think we should study how valheim do structure integrity) / 4. Yes / 5. Yes / 6. Yes nearest whole number rounding down / 7. Yes"
 
@@ -637,22 +627,22 @@ His answers of 30 December, in his words: "1. yes / 2. Yes.. but it should have 
 | 3 | A floor's 1 counts corners; the Valheim study | point 1, "Valheim's rule beside ours" |
 | 4 | Open underside; rock blocks close it | point 5 |
 | 5 | A hole round a standing tree | point 2 |
-| 6 | Back at take-down rounded down (the Lead reads "rounding down" as down and is asking him about the 1-log scratch) | point 7a |
+| 6 | Back at take-down rounded UP (his later answer: "round up is better") | point 7a |
 | 7 | Mend while gnawed, 10 a second against 6 per machine | point 7a |
+| 8 | Flat roof first; the sloped one later, with his idea of walls grown up to it ("Ok sloped roof can come later (but i think your problem can be solved through extend the wall up until it reach the roof.") | point 7b |
+| 9 | A shut door is only gnawed ("No only gnawed through it") | point 7b |
 
-Left for him:
+No question is open.
 
-8. **The roof for the first build: flat, or sloped early?** Pick: flat; sloped last.
-9. **A shut door: only gnawed, or pushed open?** Pick: only gnawed.
-
-Decided by us, his to overrule: health changes nothing in the reach; no longest column; a fire only on the ground or a rock block at first; a floor stops a bite from below; mending paid by share after the work.
+Decided by us, his to overrule: health changes nothing in the reach; no longest column; a fire only on the ground or a rock block at first; a floor stops a bite from below; the ridge square of an odd-width roof is flat.
 
 ## Weak points
 
 - **Nothing was run in the game.** The builds are a model on squares, one level at a time.
 - **Readings of his sentences that are still ours** (the table in point 1): where 3 starts, a floor at a beam's end, 3 from each of two columns. The other two he has answered.
 - **The Valheim comparison is a model from guides, not their game.** Two readings of the sum differ by two to three times. How a corner touch passes support there is remembered, not sourced. I ran nothing in Valheim.
-- **The mending ways were tried in random orders and reasoned**, not proved by a checker; the piece sizes tried were cost 1 to 4.
+- **Take-down and mending were tried in random orders and reasoned**, not proved by a checker; the piece sizes tried were cost 1 to 4.
+- **Walls grown up to a roof** is a design on paper: how the wall's shape is made, and whether today's arm really meets a floor above, were not read beyond the two heights in `GridWall.cs`.
 - **A beam is 2 long and his number is 3.** So 3 is reached only by laying the first beam over the column. A player who lays it past the column gets 2. The ghost's count must make that plain.
 - **Nothing weighs anything.** A wall at the far end of a beam costs nothing.
 - **Walls at 1 sideways was not run in the script**, only reasoned: a door 1 or 2 wide stands, 3 wide falls in the middle.
