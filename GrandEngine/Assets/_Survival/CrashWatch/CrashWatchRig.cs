@@ -2026,6 +2026,7 @@ namespace GE.Survival.CrashWatch
             if (axeBundle != null) inv11.Bundles.Remove(axeBundle); // the Loop cleared its bundles (a new run): lay it again
             Transform pt = Find(crashRoot, "PT_Axe"), haft = Find(crashRoot, "MRK_Axe_Haft"), head = Find(crashRoot, "MRK_Axe_Head");
             if (!haft && !head) { axeNone = true; AxeNote = "the model has no axe marker (MRK_Axe_*): no axe laid"; Debug.LogWarning("CW axe: " + AxeNote); return; }
+            if (CrashFinds.Active(this)) { axeNone = true; if (haft) haft.gameObject.SetActive(false); if (head) head.gameObject.SetActive(false); AxeNote = "no axe is given: he makes it from a stick and a hand rock (crash.finds_by_rule)"; Debug.Log("CW axe: " + AxeNote); return; } // the director's ladder, step 3; the model's own drawn axe goes too, so none is seen that cannot be taken
             Vector3 src = pt ? pt.position : (haft ? haft : head).position; Vector3 wake = WakeAt; float d0 = Flat(src - wake).magnitude;
             Vector3 view = WokeAtHull ? WakeView : ModelFires.Count > 0 && Flat(ModelFires[0] - SpawnAt).sqrMagnitude > 0.01f ? Flat(ModelFires[0] - SpawnAt).normalized : Vector3.forward;
             Vector3 at = d0 <= S.axeWithinM ? src : wake + Quaternion.Euler(0f, 25f, 0f) * view * Mathf.Min(2.2f, S.axeWithinM); bool onWay = false;

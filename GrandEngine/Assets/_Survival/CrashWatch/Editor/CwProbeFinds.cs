@@ -55,8 +55,24 @@ namespace GE.Survival.CrashWatch.EditorTools
             // he can walk to each of them
             O.Move.Place(home, 0f); yield return Wait(4f); int cut = 0, seen = 0, inSight = 0; foreach (var x in CrashFinds.All) if (x.Near == "sight" || x.Near == "nose") { if (r.WayOnFoot(home, x.At) == null) { cut++; Say($"  no way on foot: {x.Row} at ({x.At.x:0.0}, {x.At.z:0.0})"); } if (x.Near == "sight") { inSight++; if (CrashFinds.Seen(x.At)) seen++; else Say($"  not in sight from the pile: {x.Row} at ({x.At.x:0.0}, {x.At.z:0.0})"); } yield return null; }
             Check22(cut == 0, $"{cut} with no way on foot from his place"); Check22(seen == inSight, $"{seen} of {inSight} in sight from the pile");
+            // step 3: no axe is given; rocks as easy to find as sticks; one picked up with F, an axe made
+            Check22(!r.AxeLaid && inv.Inv.CountOf("axe") == 0, $"no axe is given: {r.AxeNote}"); int axes = 0; foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) if (t.name.StartsWith("MRK_Axe_")) axes++; Check22(axes == 0, $"{axes} parts of a drawn axe lie about");
+            Say("  " + r.HullWoodNote); int close = 0; float nearest = 99f; CrashFinds.Thing rock = null; foreach (var x in CrashFinds.All) if (x.What == "rock") { float d = Flat(x.At - home).magnitude; if (d <= S.hullLyingMaxM) close++; if (d < nearest) { nearest = d; rock = x; } }
+            Check22(close >= Mathf.RoundToInt(S.hullLyingN * 0.5f), $"{close} hand rocks within {S.hullLyingMaxM:0} m of his place, the nearest {nearest:0.0} m; sticks asked there: {S.hullLyingN * 0.5f:0}");
+            if (rock != null && rock.Item)
+            {
+                int c0 = inv.Inv.CountOf("cobble");
+                for (int a = 0; a < 12 && inv.Inv.CountOf("cobble") == c0; a++)
+                {
+                    var from = rock.At + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 1.1f; from.y = r.GroundY(from.x, from.z); if (Physics.CheckCapsule(from + Vector3.up * 0.5f, from + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    var to = Flat(rock.At - from); float yw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; O.Move.Place(from, yw); if (T.Camera) { T.Camera.Yaw = yw; T.Camera.Pitch = 35f; } yield return Wait(0.6f);
+                    for (int k = 0; k < 2; k++) { if (T.Camera) { var d3 = rock.At + Vector3.up * 0.05f - Cam().transform.position; T.Camera.Yaw = Mathf.Atan2(d3.x, d3.z) * Mathf.Rad2Deg; T.Camera.Pitch = Mathf.Asin(Mathf.Clamp(-d3.normalized.y, -1f, 1f)) * Mathf.Rad2Deg; } yield return Wait(0.2f); } inv.TapF(); yield return Wait(0.3f);
+                }
+                Check22(inv.Inv.CountOf("cobble") > c0, "F picks up the nearest hand rock"); var craft = Object.FindAnyObjectByType<LoopCraft>(); Say("  FORCED: sticks put in his pack"); for (int i = 0; i < craft.settings.axeSticks; i++) inv.Inv.Add("stick", "gate stick");
+                Check22(craft.MakeAxe() && inv.Inv.CountOf("axe") == 1, "with a stick and that rock he makes the axe by hand");
+            }
             // the coat, taken as he takes it
-            var coat = se.Spots.Find(s => s.Row.name == "nose_coat"); if (coat != null) { float c0 = Camp.FrozenDead.CoatC; string got = se.Search(coat); Check22(Camp.FrozenDead.CoatC > c0, $"the coat is worn after the search ({got}), {Flat(coat.At - home).magnitude:0.0} m from his place"); }
+            var coat = se.Spots.Find(s => s.Row.name == "nose_coat"); if (coat != null) { float c0 = Camp.FrozenDead.CoatC; string got = se.Search(coat); Check22(Camp.FrozenDead.CoatC > c0, $"the coat is worn after the search ({got})"); Check22(Flat(coat.At - home).magnitude <= 7.6f, $"the coat lies {Flat(coat.At - home).magnitude:0.0} m from his place"); } else Check22(false, "the coat lies at the Nose");
             In5.End();
         }
     }

@@ -1,8 +1,8 @@
 id,what,holds,near,count,from_m,to_m,apart_m
-nose_coat,crew_slumped,coat,nose,1,2,12,2.5
+nose_coat,crew_slumped,coat,nose,1,1.5,5,2.5
 nose_tins,locker,tin x2,nose,1,2,14,2.5
 sight_metal,metal,,sight,10,4,32,1.5
-sight_rocks,rock,,sight,6,3,24,1.5
+sight_rocks,rock,,sight,8,4,15,1.5
 sight_cloth,cloth,,sight,3,5,30,2
 sight_bag,kit_bag,matches x2,sight,1,5,30,4
 sight_flare,crew_side,flare,sight,1,8,34,4
