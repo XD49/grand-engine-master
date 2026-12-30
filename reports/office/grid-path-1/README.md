@@ -9,7 +9,7 @@
 - **They can bite you through a gap or a thin wall** if you stand close to it.
 - **Wider gaps are a matter of luck.** Between 1 and 2.5 blocks they sometimes see the way in and sometimes not, depending on where the build stands. This is also true with straight grids, up to 2 blocks.
 - **Three things need mending in enemy code before any of this is safe:**
-  1. The charger sees walls well when it runs north or south, and badly when it runs east or west. This is wrong today, also with straight walls.
+  1. The charger often stops at your wall as if it were a rock, and the wall stays whole. This is wrong today, also with straight walls. We counted it: running north or south at a straight wall it broke a piece in 7 of 10 charges at 30 frames a second, in 2 of 10 at 60, and in none at 120. Running east or west it always broke the wall. A single post that it meets with its shoulder mostly survives.
   2. When a machine gnaws through the foot of a turned wall, too many pieces above fall with it.
   3. Solid foundations are new to them. As the code stands, a low foundation more than 4 blocks wide would stop them: they would neither climb it nor gnaw it.
 - **Wind and fire do not care about the angle.** They notice a narrow gap only if the wind happens to blow straight through it.
@@ -20,7 +20,7 @@
 
 ## For the coders
 
-Text study only; no game file changed and nothing run in the game for it.
+Text study only; no game file changed. Nothing was run in the game for it, except the charger count, added the same evening (`office/charger-walls-1`).
 
 - **READ** = seen in the code. **WORKED OUT** = the code's rule computed outside the game (`gap_numbers.py`, here). **MEASURED** = an earlier run. **GUESSED** = my judgement.
 - All lines are at trunk `db621ca97`, under `GrandEngine/Assets/_Survival`, unless marked **[P]** = the patrol's branch `a8dcfbfaa`.
@@ -41,12 +41,12 @@ Pieces: post 0.5 x 0.5 x 1.0; plank arm 0.375 thick (`GridWall.cs:18`); floor 0.
 
 | Gap (blocks) | Swarm, patrol, daughters | Charger running north-south | Charger running east-west | He |
 |---|---|---|---|---|
-| 0 to 0.25 | Shut on their map, body does not fit; gnaw or climb | Smashes one piece, stunned | Smashes only a piece in line with its nose; else crashes "on a rock", wall unhurt | No |
+| 0 to 0.25 | Shut on their map, body does not fit; gnaw or climb | Smashes one piece, or crashes "on a rock" with the wall unhurt: the faster the frames, the more often (MEASURED) | Smashes a wall in front of its nose; a wall end or post met by its shoulder: "a rock", unhurt (MEASURED) | No |
 | 0.25 to 0.5 | Same | Same | Same. Its **walk** (not its charge) can slip its whole body through | No |
 | 0.5 to 1 | Same | Same | Same | From about 0.8 |
 | 1 to 2.5 | Luck, see point 3; body fits from 1.05 | Fits only above 2 | As above | Yes |
 
-The swarm column is READ and WORKED OUT, the charger columns are READ, "body does not fit" just under 1.05 is GUESSED (the push works in steps, one may squeeze through). East-west and north-south mean the world's x and z axes.
+The swarm column is READ and WORKED OUT, the charger columns are READ, and MEASURED where they say so, "body does not fit" just under 1.05 is GUESSED (the push works in steps, one may squeeze through). East-west and north-south mean the world's x and z axes.
 
 ### 1. How each kind moves
 
@@ -60,8 +60,8 @@ The swarm column is READ and WORKED OUT, the charger columns are READ, "body doe
 **b. Charger.** READ. A straight line at him, no map.
 - Walks 2.2 m/s, winds up within 20 m, charges at 12 m/s on a locked line for up to 34 m, stunned 2.5 s after a crash.
 - One charge breaks one piece, whatever its strength (`SwarmBreaker.cs:206-213`). The angle of the wall does not matter to that.
-- **Fault:** the wall test widens each piece by 1 m along world x but by only 0.1 m along world z (`:391`). So its width counts only when it runs north-south.
-- **Fault:** what the first test misses is met by a second, angle-correct test (`:271-281`). That one knows `SwarmWallCell` (the swarm playground's wall) but not `GridWall`, so a real building piece there counts as "a rock": it crashes and the wall takes nothing.
+- **Fault:** the wall test widens each piece by 1 m along world x but by only 0.1 m along world z (`:391`). So its width counts only when it runs north-south, and its reach ahead only when it runs east-west. **Corrected 30 Dec:** the first version of this page said north-south was fine. It is not: there the first test reaches 0.1 m past the wall and the second one 0.25 m ahead of the nose, so the second often wins, more often the shorter the frame's step.
+- **Fault:** what the first test misses is met by a second, angle-correct test (`:271-281`). That one knows `SwarmWallCell` (the swarm playground's wall) but not `GridWall`, so a real building piece there counts as "a rock": it crashes and the wall takes nothing. MEASURED, 10 charges each at 30 / 60 / 120 frames a second, charges that broke a piece: straight wall north-south 7 / 2 / 0, east-west 10 / 10 / 10; wall turned 30 degrees north-south 9 / 9 / 9, east-west 10 / 10 / 10; one post met by the shoulder north-south 5 / 3 / 0, east-west 0 / 0 / 0.
 - While walking it asks only the first test (`:183-184`), and its move has no collision (`:379`). So east-west it can walk with its shoulders through a wall end.
 
 **c. Sleeper daughters.** READ. The same machines on the same map (`SwarmSleeper.cs:330-334`), plus chargers (`:335-339`). `CrashWatchSleepers.cs` only places the sleepers. The sleeper's own block is tested in its own axes, so it is angle-safe (`:134-138`).
@@ -173,5 +173,5 @@ Why not 45: at 45 the world box is fattest, and every fault above is there too.
 |---|---|
 | Does anyone stand for ever in a wedge? | `SwarmClimbGrid`: two rings turned 15, 30, 45 apart, gaps 0.25 to 2.5; count machines that neither move, gnaw nor climb for 10 s |
 | The wide low foundation | Same scene: a solid 6 x 6 block, 1 high, he stands on it |
-| Charger east-west | 10 charges along each world axis at a `GridWall` row; count smashed pieces |
+| Charger | DONE, see point 1b: `SwarmChargeGrid` on `office/charger-walls-1` |
 | Too many falling pieces | Gnaw one foot piece of a 3-high wall, square and turned 15, 30, 45; count what falls |
