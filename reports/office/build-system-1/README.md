@@ -4,7 +4,17 @@ A design. Nothing is built, no game file changed, nothing was run in the game.
 
 ## For the director
 
-**What stays.** Every piece sits in the middle of its 1 m square. Posts, walls, floors and the stair look and join as today. How far they hold changes, behind the switch. The land is never changed.
+**What stays.** Every piece sits in the middle of its 1 m square. Posts, walls, floors and the stair look and join as today. The land is never changed. All of this is behind a switch that is off.
+
+**The hammer (your decision, 30 December; picture 9)**
+
+- **Holding the hammer is build mode.** The grid shows, a ghost follows your aim, and a small menu picks the piece. Put it away and build mode ends. Pieces are never in the pack or on the bar. The bench is a hammer piece.
+- **Placing pays at once**, from the pack and from what lies within 2 m of you. A log is taken from your hands first, then the nearest. The logs that will go are outlined before you click.
+- **Every piece has health and a material.** The world acts on the material: a bite, the axe, a bullet, wind and the reach of 1 and 3 all read the same sheet row for "wood" or "rock".
+- **A damaged piece holds as far as a whole one** until it is gone. So what stands never depends on a number you cannot see.
+- **Take-down gives back by health.** A wall of 3 sticks: above 5/6 health all 3, above half 2, above 1/6 one.
+- **The hammer mends.** Each hit mends a little. Mending past one of those lines costs one stick, so you never get back more than you paid.
+- **Mending against gnawing:** you mend 10 health a second, one machine gnaws 6. You hold against one and lose to two, with both hands busy.
 
 **What is new.** Four pieces and one way of counting.
 
@@ -32,17 +42,6 @@ This replaces the flat 3 squares of 20 December.
 | A beam against a beam | Allowed. The count runs on from the column and never starts again |
 | A wall hanging sideways | 1 square, like a floor: a door 1 or 2 wide stands, 3 wide needs a beam (question 1) |
 
-**What it does**
-
-| Build | Result |
-|---|---|
-| One column alone | Holds a cross of 5 floor squares; a full 3 by 3 floor only if corners count (question 3). Never the walls |
-| 3 by 3 hut on a slope, walls on beams | 4 corner columns hold it. The fewest is 2, or 4 by question 2 |
-| 6 by 6 | 9 columns by eye and one beam line across the middle. The fewest is 5, or 6 by question 2 |
-| Off a cliff | Walls 3 squares out, floor 1 more |
-| Between two columns | 6 clear squares with beams, 2 with floor alone |
-| A platform on a tower | 1 square round the column, at any height |
-
 **What you have played that changes.** All behind the switch, so nothing changes until it is on.
 
 | Today | Under your rule |
@@ -63,19 +62,7 @@ This replaces the flat 3 squares of 20 December.
 
 A beam may rest on a wall top, and the wall then counts as its column. You do not need columns to roof a room built of walls. The first beam must lie on the wall top; a beam laid only inside the room falls.
 
-**On the land**
-
-| Where | What happens |
-|---|---|
-| Flat ground | As today. Columns are not needed |
-| Slopes of 10, 20, 35 degrees | The first piece fixes the level. A 3 by 3 hut stands on 4 columns of 1 and 2 m. A 6 by 6 needs columns up to 2, 3 and 5 m long |
-| Cliff edge | Beams 3 out, a floor 1 more |
-| Hollow | 6 clear squares of beam from rim to rim; wider needs a column in the hollow |
-| Rock step | Like a slope: columns or rock blocks below the step |
-| Frozen pond | A foot on ice or in water is refused. You bridge it from the shore |
-| Deep snow | A foot goes down to the earth under the snow, so melting never leaves it hanging |
-| Thick dead forest | A floor may leave a hole round a standing tree: 77 places in 100 take a 3 by 3, against 45 without the hole. A 6 by 6 still needs felling |
-| Wreck piece | You build beside it. It carries nothing |
+**On the land.** The first piece fixes the level; columns go down to the ground. A 3 by 3 hut stands on 4 columns on a 20 degree slope. Off a cliff: beams 3 out, a floor 1 more. Over a hollow: 6 clear squares. A foot on ice or in water is refused. In thick dead forest a floor may leave a hole round a standing tree.
 
 **Turning.** Our pick stays: each build turns freely in 15-degree steps. Two builds never share a piece; to join them you extend one. Raised floors do not change this pick.
 
@@ -85,19 +72,21 @@ A beam may rest on a wall top, and the wall then counts as its column. You do no
 
 **Cold and fire.** A floor is already a roof against falling snow where that switch is on. It gives no wind shelter today, and wood laid on a raised floor falls through it. Both are in the plan. Snow load: not worth it.
 
-**Size (guesses).** About 17 to 22 days in eight steps, each of which you can play, all behind one switch that is off. Saving builds comes early, as step 2: they are not saved at all today. A floor on columns on a slope is playable after about 5 days.
+**Size (guesses).** About 22 to 28 days in ten steps, each of which you can play, all behind one switch that is off. Saving builds comes early, as step 2: they are not saved at all today. The hammer is step 3. A floor on columns on a slope is playable after about 8 days.
 
-**Five questions for you**
+**Seven questions for you** (6 and 7 are new)
 
 1. **Walls sideways: 1 square too?** A wall piece with nothing under it would hold only beside a wall that stands. Today a wall row hangs sideways without end. Our pick: yes, 1; a wider opening takes a beam.
 2. **What holds a beam?** Our pick, as one sentence to build by: **"A beam holds if a column or a wall stands under its own row, at most 3 squares along."** The other way: "a beam also holds if it touches a beam that holds, counting on from that beam's column." With ours a hut needs a column at every corner, and a gnawed corner drops 2 walls. With the other a hut stands on 2 columns and loses nothing when both downhill columns are gnawed.
 3. **Does a floor's 1 square count corners?** With corners one column holds a 3 by 3 floor; without, a cross of 5. Our pick: no corners, as floors count today.
 4. **Open underside?** Machines walk under a raised floor; rock blocks close it. Our pick: yes.
 5. **A hole round a tree?** A floor may leave one square out for a standing tree. Our pick: yes.
+6. **What comes back at take-down?** Our pick: the nearest whole number, so a 1-log beam above half health gives its log back. Your stand-in was rounded down: then one scratch on a 1-log beam loses the log.
+7. **May you mend a piece while it is being gnawed?** Our pick: yes, at 10 a second against 6 per machine. The other way: no mending until the piece has had 3 quiet seconds.
 
-Decided by us, not asked: no longest column (its cost is the limit); a fire burns only on the ground or on a rock block at first; a floor stops a bite from below.
+Decided by us, not asked: a damaged piece holds as far as a whole one; no longest column (its cost is the limit); a fire burns only on the ground or on a rock block at first; a floor stops a bite from below.
 
-Eight rough pictures go with this page (shapes and counts only).
+Nine rough pictures go with this page (shapes and counts only).
 
 ---
 
@@ -364,6 +353,101 @@ What four builds would cost (WORKED OUT from these rows):
 - So the first shelter is sticks only, about two pack loads, as today. Slopes and height cost logs. That makes a tower a project by hauling, without a height rule.
 - Not known: how many logs he can carry or haul at once, and how long gathering takes. An "evening's work" cannot be checked from the code.
 
+## 7a. The hammer, health and repair (the director's decision, 30 Dec)
+
+His words and the five fixed points: `origin/inbox msgs/20261230-132752-home-to-office-order.md`.
+
+**What the code has today.** READ, `office/kept-2` worktree.
+
+| | Today |
+|---|---|
+| Health | A wall piece has 60 (`Loop/Grid/GridBuild.cs:49`, `GridWall.cs:20`). A stair is a wall piece, so 60 too (`GridWall.cs:110`). A floor unit has none: no `Hp` and no `Damage` in `GridFloor.cs` |
+| How damage shows | It leans below 70 %, cracks below 40 %, breaks at 0 (`GridWall.cs:198-201`) |
+| Material | None. A piece knows no material; "Material" in these files is only the look |
+| Bite | 6 health a second per machine on a wall cell (`Swarm/SwarmLife.cs:41, 483`): a wall is gone in 10 s. Floors are not bitten |
+| Charger | Smashes a wall or stair cell whole (`Swarm/SwarmBreaker.cs:210`). It meets a floor edge as "a rock" (OC) |
+| Lost support | A wall that loses its hold is broken at once (`GridBuild.cs:526`) |
+| Fire, wind | No fire touches a piece (OC). Walls and stairs shelter at share 1; floors not (OC) |
+| Take-back | Right mouse (`GridBuild.cs:147, 204-222`). It gives back the very sticks that were paid, all of them, at any health (`:234-237`). A broken piece gives nothing (`:219`) |
+| Paying | The pack, then a stick in his hand (OC, `Loop/Grid/BuildSticks.cs`). Nothing lying near pays. Pick-up reach is 2 m (`Items/ItemsRig.cs:37`) |
+
+**The material sheet: one table, ours.** `Tables/materials.csv` exists; no second table.
+
+- Columns today (READ on `office/harm-2 294fb43cd` and `office/heat-1 1dccc314d`): `id, density, bullet, blast, cut, crush, heat, takes_heat, holds_heat, loses_heat, at, hit_sound, debris, source`.
+- Rows: wood, rock, ore, metal, plank, plate, charcoal.
+- The four harm columns are a share of the hit, all 1 today (harm-1 `3dc0a22fb`: bullet, blast; harm-2: cut, crush). Read only with switch `harm.materials`. **A bite is `crush`**, the axe is `cut` (READ `Items/Harm.cs:13` on harm-2).
+- heat-1 fills `at` for wood (a fire at 600 to 900 C) and `takes_heat`, `holds_heat`, `loses_heat` for rock.
+- **Building adds three columns, nothing else:**
+
+| Column | wood | rock | Meaning |
+|---|---|---|---|
+| `reach_flat` | 1 | his | Squares a floor or wall holds past what holds it |
+| `reach_beam` | 3 | his | Squares along a beam past its column |
+| `wind_share` | 1 | 1 | How much of the wind a wall of it stops (today's fixed 1) |
+
+- A piece's row (the pieces table of step 1) names its material and its health. So the world asks the tag: damage = the hit x the material's share for that kind of hit, through `Harm`, as the Office Coder's work does for other targets.
+- Whether wood pieces burn is not in this plan ("fire that burns a build", not counted); the tag is where it will read.
+
+**Health per piece.** GUESSED stand-ins, his to tune; one column of the pieces table.
+
+| Piece | Health |
+|---|---|
+| Wall, post, stair | 60 (today) |
+| Floor unit | 40 |
+| Column, per metre | 120 |
+| Beam | 120 |
+| Rock block | 600 |
+
+**Health in the support rule. Pick: none.** A piece holds as far as a whole one until its health is 0; then it is gone and the rule runs as today.
+- The other way: a weak piece reaches less (under 40 %: one square less).
+- Against it: a bite on one column would drop a floor three squares off, and he could not tell why without reading numbers.
+
+**Take-down: back by health.** WORKED OUT. `back` = cost x health share.
+
+| Cost | Rounded down (home's stand-in) | Nearest, a half goes down (our pick) |
+|---|---|---|
+| 1 (a 1 m column) | 1 only at full health; any scratch: 0 | 1 above 50 %; else 0 |
+| 2 (floor, beam, 2 m column) | 2 at full; 1 from 50 %; 0 below | 2 above 75 %; 1 above 25 %; else 0 |
+| 3 (wall, stair) | 3 at full; 2 from 67 %; 1 from 34 %; 0 below | 3 above 83 %; 2 above 50 %; 1 above 17 %; else 0 |
+
+- Rounded down, half a 1-log column gives nothing, and one bite costs a log on any piece. Nearest reads fairer: a scratch costs work, not wood.
+- **The loophole, closed by one rule: a piece always holds exactly `back(health)` materials.**
+  - Damage lowers health, so `back` falls.
+  - A repair hit that would lift health across a line (where `back` rises by one) takes one material first. Without it the repair stops at the line.
+  - Take-down gives `back`.
+  - So paid in is always at least given back: place 3, bitten to 40 % (back 1), mend to full (pay 2), take down (get 3): paid 5, back 3. No order of damage, repair and take-down gives more than was paid.
+- With "nearest", a scratch above the top line is mended by hits alone. That is the fair part, and it gives nothing back that was not paid.
+- Today's take-back gives all at any health; under the switch it follows this.
+- What comes back goes into the pack; logs are laid at his feet.
+
+**Repair.** GUESSED numbers, his to tune.
+- `repair_hp_per_hit` = 6, one hit every 0.6 s: **10 health a second.** A wall from almost 0 takes 6 s; a rock block a minute.
+- Gnawing is 6 a second per machine (READ). So he holds a piece against one machine (+4 a second), and loses it to two (-2). Both hands are on the hammer: he cannot shoot while mending. **This one number is the lever.**
+- The other way (question 7): no mending until the piece has had `repair_quiet_s` = 3 seconds without a bite.
+- A piece at 0 is gone; it is built again at full cost.
+
+**Paying from what lies near.**
+- Reach: 2 m from his body, the pick-up reach (READ `ItemsRig.cs:37`). NOT READ: whether crafting uses the same number; home's order says it should be the same.
+- Order: the pack; then what he holds or hauls; then what lies near, the nearest to him first. Ties go to the lower id, so a load and a guest agree.
+- Never taken: a piece lying in a fire or burning, and anything in another build.
+- **He sees it first:** while the ghost shows, the pieces that will be taken are outlined, and the ghost's line says "2 logs: 1 carried, 1 near (3 in reach)". Short: the ghost is red and says "1 log short".
+
+**Build mode and the menu (picture 9).** GUESSED; every key is a stand-in, his to choose. NOT READ: which keys are free.
+
+| Action | Stand-in |
+|---|---|
+| Build mode | The hammer in the hand, from the work bar |
+| Next piece in the category | Mouse wheel |
+| The menu | Hold Q: four groups, a piece each on the wheel |
+| Place | Left mouse |
+| Take down | Right mouse (today's) |
+| Mend | Hold F on the aimed piece |
+
+- **Groups:** Frame (column 1, column 2, beam, rock block), Walls (post and wall, stair), Floors (floor unit), Camp (bench, ammo box).
+- **A menu entry shows** its cost and whether he can pay now ("3 sticks: 12 in pack").
+- **Health on a piece:** without the hammer, only the lean and the cracks as today, on every piece. With the hammer, the aimed piece shows a bar and one line: "wall, wood, 42 of 60. Back: 2 of 3 sticks. Mend: 1 stick".
+- The hammer is made by hand (stick + rock, home's stand-in). No bench is needed in reach (his 16 Dec ruling).
+
 ## 8. Save, and co-op later
 
 - **Builds are not saved today** (READ (OC): no save code in `GridBuild.cs`; `One/OneSave.cs:8-11`). The whole system needs a save before it reaches the real land.
@@ -378,16 +462,21 @@ All days GUESSED. One switch, OFF (`grid.frame`); the building test scene first.
 
 | Step | He can play | Days |
 |---|---|---|
-| 1. One level per build; pieces as rows of a table | Today's pieces on one level | 1 |
-| 2. **The save**: a build's origin, angle, level 0 and its pieces, each with kind, square, level, hit points and a length field | Today's builds are still there after a load | 2 |
-| 3. Columns 1 and 2: the foot reads the earth and sinks; a column top holds a floor; the length is saved | **A floor on columns on a slope** | 2 to 2.5 |
-| 4. The beam; reach as a value per material (floor 1, beam 3) in place of the flat 3; walls on beams; beams on wall tops; the ghost's words | A hut on a slope, an overhang, a bridge, a roof on beams | 3 |
-| 5. The rock block; the grid shown on the level's plane with a level key | A closed underside; building in the air without guessing | 2 to 3 |
-| 6. Turning in 15-degree steps, the line-up toggle, which build he adds to; the angle is saved as a count of steps | Two builds at two angles | 2 to 2.5 |
-| 7. Enemies (point 5) | Machines under the hut, gnawing its feet | 4 to 5 |
-| 8. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
-| Together | | 17 to 22 |
+| 1. One level per build; pieces as rows of a table with material and health | Today's pieces on one level | 1 |
+| 2. **The save**: a build's origin, angle, level 0 and its pieces, each with kind, square, level, health and a length field | Today's builds are still there after a load | 2 |
+| 3. **The hammer**: build mode on the bar, the menu, paying from the pack and from what lies near with the outline | He builds today's pieces with the hammer | 2.5 to 3 |
+| 4. Columns 1 and 2: the foot reads the earth and sinks; a column top holds a floor; the length is saved | **A floor on columns on a slope** | 2 to 2.5 |
+| 5. The beam; reach read from the material's row (1 and 3) in place of the flat 3; walls on beams; beams on wall tops; the ghost's words | A hut on a slope, an overhang, a bridge, a roof on beams | 3 |
+| 6. The rock block; the grid shown on the level's plane with a level key | A closed underside; building in the air without guessing | 2 to 3 |
+| 7. **Health on every piece, damage through the material's shares, take-down by health, mending** | He mends a bitten wall and takes a hut down for its wood | 2.5 to 3 |
+| 8. Turning in 15-degree steps, the line-up toggle, which build he adds to; the angle is saved as a count of steps | Two builds at two angles | 2 to 2.5 |
+| 9. Enemies (point 5) | Machines under the hut, gnawing its feet | 4 to 5 |
+| 10. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
+| Together | | 22 to 28 |
 
+- **Why the hammer is step 3:** every later piece is placed through it, so its menu and paying are tested with today's pieces first.
+- **Why health is step 7, before the enemies:** the machines of step 9 gnaw columns and floors, which have no health today.
+- Step 7 needs `harm.materials` (office/harm-1, harm-2) in trunk; if it is not, the step uses share 1 and reads the sheet later.
 - **Why the save is step 2:** columns add a length and turning adds an angle to what is saved. With the save in place first, each later step adds its own field and is tested through a save and a load. Done last, it would be written against four new kinds of piece at once.
 
 **Later, his choice (not in the plan, not ordered)**
@@ -401,15 +490,17 @@ Not counted: holes round trees if question 5 is yes (in step 4, about half a day
 
 **Whose files:** `Loop/Grid/` and `Swarm/` have owners at home; the fire's files are the Office Coder's. The office wrote none of this.
 
-## The five questions
+## The seven questions
 
 1. **Walls sideways: 1 square too?** Pick: yes.
 2. **Beam count round a corner, or a column under every straight line?** Pick: a column under every straight line (H-).
 3. **Does a floor's 1 count corners?** Pick: no.
 4. **Open underside?** Pick: yes; rock blocks close it.
 5. **A hole round a standing tree?** Pick: yes.
+6. **Back at take-down: nearest, or rounded down?** Pick: nearest.
+7. **Mend while gnawed?** Pick: yes, 10 a second against 6 per machine.
 
-Decided by us, his to overrule: no longest column; a fire only on the ground or a rock block at first; a floor stops a bite from below.
+Decided by us, his to overrule: health changes nothing in the reach; no longest column; a fire only on the ground or a rock block at first; a floor stops a bite from below.
 
 ## Weak points
 
@@ -424,6 +515,7 @@ Decided by us, his to overrule: no longest column; a fire only on the ground or 
 - **The other games' facts are the Office Coder's.** I read no source myself; their note says which numbers have one source only.
 - **The low uphill wall** is a sum, not a test: whether a machine steps onto a wall square at all was not read.
 - **The diagonal gap and the gate** rest on a fact not read: how and when the machines' map is read.
+- **The hammer part's numbers** (health per piece, 10 a second, the keys) are stand-ins. The crafting reach and the free keys were not read. `harm.materials` is on office branches, not in trunk.
 - **Not designed here:** how anything looks, the bench as a 1 x 2 piece beyond "it may start a build", doors, roofs that slope.
 
 ## Pictures
@@ -438,6 +530,7 @@ In `office-stills/build-system-1/` (SVG and PNG, 35 to 86 KB each as PNG). Each 
 6. `6_ghost_before_placing`: the ghost says a column's length and how much sinks, a beam's count, and why not.
 7. `7_what_falls`: a gnawed column: what holds, what falls, in what order.
 8. `8_roofs_from_above`: a 5 x 5 and a 6 x 6 room: the square that falls, and the two beams that hold the roof.
+9. `9_build_mode_menu`: his view with the hammer out: the bar, the menu's four groups, the ghost with its line, the outlined logs, a damaged wall's bar (PNG only, `draw9.py`).
 
 They show shapes and counts only. Thickness, colours and how the ghost looks are not decided by them.
 
