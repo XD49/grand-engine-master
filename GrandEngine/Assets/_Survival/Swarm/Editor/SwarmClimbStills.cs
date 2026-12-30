@@ -41,7 +41,7 @@ namespace GE.Survival.Swarm.EditorTools
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex); cam.transform.SetPositionAndRotation(p0, r0);
         }
         static int Who(string state, float over = 0f) { for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.ClimbNote(k).Contains(" " + state + " ") && rig.Pos[k].y > yMin + over) return k; return -1; }
-        static IEnumerator Start(int i, float hp, int n) { rig.Clear(); yard.StandIn(i); foreach (var p in yard.Pieces[i]) p.hp = hp; yMin = yard.Middle(i).y; yield return Frames(120); Random.InitState(100 + i); yard.Send(n); }
+        static IEnumerator Start(int i, float hp, int n, Vector3? him = null) { rig.Clear(); yard.StandIn(i); foreach (var p in yard.Pieces[i]) p.hp = hp; if (him.HasValue) rig.Host.Player.Place(him.Value, 0f); yMin = yard.Middle(i).y; yield return Frames(120); Random.InitState(100 + i); yard.Send(n); }
         static IEnumerator Until(System.Func<bool> ok, float s) { for (float t = 0f; t < s && !ok(); t += Time.deltaTime) yield return null; if (!ok()) { missed++; Debug.Log("CLIMBSTILLS a moment did not come"); } }
         static int Up() { rig.ClimbCount(out _, out _, out int u); return u; }
         static IEnumerator Run()
@@ -54,7 +54,7 @@ namespace GE.Survival.Swarm.EditorTools
             yield return Until(() => Who("Down") >= 0 && rig.Pos[Who("Down")].y < yMin + 4.5f, 20f); { int k = Mathf.Max(0, Who("Down")); var p = rig.Pos[k] + U * 0.7f; Picture("4_climbing_down_inside", p - S * 2.4f + E * 2f + U * 0.4f, p); Picture("4b_his_view_from_the_middle", m + U * 1.7f, p); }
             yield return Start(2, 1e5f, 12); m = yard.Middle(2); yield return Frames(30 * 20); Picture("5_the_wall_with_a_lip", m + S * 13f + E * 7f + U * 3f, m + S * 5.5f + U * 1.2f);
             yield return Start(3, 1e5f, 12); m = yard.Middle(3); yield return Frames(30 * 20); Picture("6_the_hut_he_is_inside", m + S * 9f + E * 7f + U * 4f, m + U * 1.2f);
-            rig.settings.climbSpeedMs = rig.settings.climbDownMs = 8f; yield return Start(3, 1e5f, 12); rig.Host.Player.Place(m - S * 6f + U * 0.1f, 180f); yield return Until(() => Who("Top") >= 0 && Mathf.Abs(rig.Pos[Who("Top")].z - m.z) < 1.5f, 40f); Picture("7_over_the_huts_roof", m + S * 5f + E * 8f + U * 5f, m + U * 2.5f);
+            rig.settings.climbSpeedMs = rig.settings.climbDownMs = 8f; yield return Start(3, 1e5f, 12, m - S * 6f + U * 0.1f); yield return Until(() => { for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.OnWall(k) && rig.Pos[k].y > yMin + 2.5f && Mathf.Abs(rig.Pos[k].z - m.z) < 2f) return true; return false; }, 40f); Picture("7_over_the_huts_roof", m + S * 5f + E * 8f + U * 5f, m + U * 2.5f);
         }
     }
 }
