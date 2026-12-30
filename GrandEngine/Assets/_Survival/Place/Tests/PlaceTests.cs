@@ -9,10 +9,10 @@ namespace GE.Survival.Place.Tests
 {
     public class PlaceTests
     {
-        const string Head = "id,scope,count,key,tries,apart_m,from,from_min_m,from_max_m,slope_deg,slope_reach_m,water_m,seen_by,wishes,ground,per_km2,clear_m,note\n";
+        const string Head = "id,scope,count,key,tries,apart_m,from,from_min_m,from_max_m,slope_deg,slope_reach_m,water_m,seen_by,wishes,ground,per_km2,clear_m,back_days,note\n";
         static PlaceRule Rule(string row) { var t = TableReader.Parse(TableReader.Spec("places"), Head + row, "test"); Assert.IsFalse(t.Refused, string.Join("\n", t.Faults)); var f = new List<string>(); var l = PlaceRule.All(t, f); Assert.IsEmpty(f); return l[0]; }
         static string Why(string row) { var t = TableReader.Parse(TableReader.Spec("places"), Head + row, "test"); if (t.Refused) return t.Faults[0]; var f = new List<string>(); Assert.IsEmpty(PlaceRule.All(t, f)); return f[0]; }
-        const string Row = "a,world,3,0,256,150,p,300,600,20,25,25,,way_25;turn_60,,,,";
+        const string Row = "a,world,3,0,256,150,p,300,600,20,25,25,,way_25;turn_60,,,,,";
         static readonly Vector2 C = new Vector2(1000f, -500f);
         static Placed Go(PlaceRule r, int seed, System.Func<Vector2, bool> must = null, System.Func<Vector2, float> way = null) => PlaceChooser.Choose(r, seed, C, must ?? (_ => true), (p, _) => way == null ? 0f : way(p));
 
@@ -27,7 +27,7 @@ namespace GE.Survival.Place.Tests
         }
         [Test] public void AnotherRowOrAnotherOrderChangesNothing()
         {
-            var t = TableReader.Parse(TableReader.Spec("places"), Head + "b,world,5,0,64,20,p,10,90,20,5,5,,,,,,\n" + Row, "test"); var l = PlaceRule.All(t, new List<string>()); Assert.AreEqual(2, l.Count);
+            var t = TableReader.Parse(TableReader.Spec("places"), Head + "b,world,5,0,64,20,p,10,90,20,5,5,,,,,,,\n" + Row, "test"); var l = PlaceRule.All(t, new List<string>()); Assert.AreEqual(2, l.Count);
             CollectionAssert.AreEqual(Go(Rule(Row), 7).At, Go(l[1], 7).At); Assert.AreEqual(5, Go(l[0], 7).At.Count);
         }
         [Test] public void RingSpacingAndTurnHold([NUnit.Framework.Range(1, 20)] int seed)
@@ -73,12 +73,12 @@ namespace GE.Survival.Place.Tests
         static List<PlaceRule> Rules(string rows) { var t = TableReader.Parse(TableReader.Spec("places"), Head + rows, "test"); Assert.IsFalse(t.Refused, string.Join("\n", t.Faults)); var f = new List<string>(); var l = PlaceRule.All(t, f); Assert.IsEmpty(f); return l; }
         [Test] public void ARateCountsTheGroundNotTheRing()
         {
-            var r = Rules("box,world,20,2,512,50,p,0,1000,20,5,5,,,forest,2,,\n")[0]; Assert.AreEqual(6, PlaceChooser.HowMany(r, 1f)); Assert.AreEqual(3, PlaceChooser.HowMany(r, 0.5f)); // 3.14 km2 of ring
-            Assert.AreEqual(2, PlaceChooser.HowMany(r, 0f), "never under key"); Assert.AreEqual(20, PlaceChooser.HowMany(Rules("box,world,20,2,512,50,p,0,9000,20,5,5,,,forest,2,,\n")[0], 1f), "never over count"); Assert.AreEqual(3, PlaceChooser.HowMany(Rule(Row), 0.1f), "no rate: the count");
+            var r = Rules("box,world,20,2,512,50,p,0,1000,20,5,5,,,forest,2,,,\n")[0]; Assert.AreEqual(6, PlaceChooser.HowMany(r, 1f)); Assert.AreEqual(3, PlaceChooser.HowMany(r, 0.5f)); // 3.14 km2 of ring
+            Assert.AreEqual(2, PlaceChooser.HowMany(r, 0f), "never under key"); Assert.AreEqual(20, PlaceChooser.HowMany(Rules("box,world,20,2,512,50,p,0,9000,20,5,5,,,forest,2,,,\n")[0], 1f), "never over count"); Assert.AreEqual(3, PlaceChooser.HowMany(Rule(Row), 0.1f), "no rate: the count");
         }
         [Test] public void ARingRoundSeveralPointsServesEach()
         {
-            var r = Rule("s,world,8,0,512,60,hull,100,300,20,5,5,,,,,,"); var hulls = new[] { C, C + new Vector2(2000f, 0f), C + new Vector2(0f, 2000f) }; var p = PlaceChooser.Choose(r, 7, hulls, 8, _ => true, (_, _, _) => 0f); Assert.AreEqual(8, p.At.Count); var near = new HashSet<int>();
+            var r = Rule("s,world,8,0,512,60,hull,100,300,20,5,5,,,,,,,"); var hulls = new[] { C, C + new Vector2(2000f, 0f), C + new Vector2(0f, 2000f) }; var p = PlaceChooser.Choose(r, 7, hulls, 8, _ => true, (_, _, _) => 0f); Assert.AreEqual(8, p.At.Count); var near = new HashSet<int>();
             foreach (var q in p.At) { int n = System.Array.FindIndex(hulls, h => (h - q).magnitude <= 300.1f); Assert.GreaterOrEqual(n, 0); Assert.GreaterOrEqual((hulls[n] - q).magnitude, 99.9f); near.Add(n); }
             Assert.Greater(near.Count, 1); Assert.AreEqual(0, PlaceChooser.Choose(r, 7, new Vector2[0], 8, _ => true, (_, _, _) => 0f).At.Count, "no hull, no soldier, no error");
         }
@@ -94,6 +94,22 @@ namespace GE.Survival.Place.Tests
             var him = used[0]; f2 = 0; Assert.IsTrue(p.Next(ref f2, new Vector2[0], him, 200f, 0f, out var far)); Assert.GreaterOrEqual((far - him).magnitude, 200f);
             f2 = 0; Assert.IsTrue(p.Next(ref f2, new[] { him }, null, 0f, 400f, out var wide)); Assert.GreaterOrEqual((wide - him).magnitude, 400f); f2 = 0; Assert.IsTrue(p.Next(ref f2, new[] { him }, null, 0f, 10f, out var own)); Assert.GreaterOrEqual((own - him).magnitude, 150f, "never less than the row's own spacing");
             f2 = 5; Assert.IsFalse(p.Next(ref f2, new Vector2[0], C, 5000f, 0f, out _)); Assert.AreEqual(5, f2); Assert.IsFalse(Places.Next("no_such_row", ref f2, used, null, 0f, 0f, out _)); Assert.AreEqual(0, Places.Wanted("no_such_row"));
+        }
+        [Test] public void ASpotHasATurnFromTheSeed()
+        {
+            var a = Go(Rule(Row), 7).Spots; var b = Go(Rule(Row), 7).Spots; for (int i = 0; i < a.Count; i++) { Assert.AreEqual(a[i].TurnDeg, b[i].TurnDeg); Assert.That(a[i].TurnDeg, Is.InRange(0f, 360f)); } Assert.AreNotEqual(a[0].TurnDeg, a[1].TurnDeg);
+        }
+        [Test] public void ATakenThingComesBackAfterItsDaysAndASaveKeepsWhen()
+        {
+            const float Day = 1800f; var g = new GroundData(new Vector2(100f, -50f), 21, 21, 1f); TakenThings.Use(g); g.PlayTime = 1234567.891; ulong stick = TakenThings.Id(-5, 1234567, 65535); Assert.AreNotEqual(stick, TakenThings.Id(-5, 1234567, 65534)); Assert.AreNotEqual(stick, TakenThings.Id(5, 1234567, 65535));
+            Assert.IsFalse(TakenThings.IsGone("berry_bush", 77, 20f, Day)); TakenThings.Take("berry_bush", 77, 105f, -45f); TakenThings.Take("stick", stick, 115f, -45f); Assert.IsTrue(TakenThings.IsGone("berry_bush", 77, 20f, Day)); Assert.IsFalse(TakenThings.IsGone("berry_bush", 78, 20f, Day)); Assert.IsFalse(TakenThings.IsGone("stick", 77, 20f, Day));
+            GroundData.Page Trip(GroundData.Page q) { var ms = new MemoryStream(); var w = new BinaryWriter(ms); q.Write(w); w.Flush(); ms.Position = 0; return GroundData.Page.Read(new BinaryReader(ms)); }
+            g.BeginSave(); var left = Trip(g.ExportPage(0, 0, 10, 10)); var right = Trip(g.ExportPage(10, 0, 10, 10)); g.EndSave(); Assert.AreEqual(9, left.Extra[TakenThings.PageKey].Length, "each page keeps its own"); Assert.AreEqual(9, right.Extra[TakenThings.PageKey].Length);
+            var h = new GroundData(new Vector2(100f, -50f), 21, 21, 1f); TakenThings.Use(h); Assert.AreEqual(0, TakenThings.Count, "another world"); h.PlayTime = g.PlayTime + 5 * Day; h.ImportPage(left, 0, 0); h.ImportPage(right, 10, 0); Assert.AreEqual(2, TakenThings.Count);
+            Assert.AreEqual(15.0, TakenThings.DaysLeft("berry_bush", 77, 20f, Day), 1e-5); Assert.IsTrue(TakenThings.IsGone("stick", stick, 20f, Day)); Assert.IsTrue(TakenThings.IsGone("stick", stick, 0f, Day), "0 = never");
+            h.PlayTime = g.PlayTime + 19.99 * Day; Assert.IsTrue(TakenThings.IsGone("berry_bush", 77, 20f, Day)); h.PlayTime = g.PlayTime + 20.01 * Day; Assert.IsFalse(TakenThings.IsGone("berry_bush", 77, 20f, Day)); Assert.AreEqual(1, TakenThings.Count);
+            TakenThings.Take("berry_bush", 77, 105f, -45f); h.ImportPage(left, 0, 0); Assert.AreEqual(20.0, TakenThings.DaysLeft("berry_bush", 77, 20f, Day), 1e-5, "an old page never overwrites a later taking");
+            h.RaiseReloading(); Assert.AreEqual(0, TakenThings.Count); var old = new GroundData(Vector2.zero, 9, 9, 1f); TakenThings.Use(old); old.BeginSave(); var none = old.ExportPage(0, 0, 9, 9); old.EndSave(); Assert.IsNull(none.Extra, "nothing taken, not one byte"); Assert.DoesNotThrow(() => old.ImportPage(none, 0, 0)); TakenThings.Use(null); Assert.IsFalse(TakenThings.InUse);
         }
     }
 }

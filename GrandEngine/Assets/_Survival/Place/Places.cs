@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GE.Survival.Place
 {
     /// <summary>One place. Id is the spot's number in its row: with the world's seed and the row's name it is always the same spot, so a save keeps the number, never the position</summary>
-    public struct PlaceSpot { public string Row; public int Id; public Vector2 At; } // At: world x, z
+    public struct PlaceSpot { public string Row; public int Id; public Vector2 At; public float TurnDeg; } // At: world x, z. TurnDeg: 0 to 360, from the seed
 
     /// <summary>
     /// The places of this world, for whoever stands things on them. Nothing is worked out until somebody asks.
@@ -16,6 +16,7 @@ namespace GE.Survival.Place
     ///   Places.NextSpare(row, him, notNearM, used, out spot)   the next place in rank order that is not in used, not within the row's spacing of one in used, and not within notNearM of him. False: none
     ///   Places.Next(row, ref from, used, him, awayM, apartM, out at)   the same for a caller that keeps positions (Thaw's IThawPlaces.Next has this shape): reads the row's list on from "from" and moves it past the place taken. used: places that stand now, of any row; apartM may ask for more than the row's own spacing, never less. False: none, from is left as it was
     ///   Places.Wanted(row)                how many the row is to have in this world
+    ///   Places.BackDays(row)              game days until a taken one is there again, for TakenThings.IsGone(row, (ulong)spot.Id, ...)
     /// used is the caller's: every Id of the row that stands now or has been used. The caller saves it. The same question gets the same answer on every machine.
     /// </summary>
     public static class Places
@@ -35,6 +36,7 @@ namespace GE.Survival.Place
         public static IReadOnlyList<PlaceSpot> Of(string row) => lists.TryGetValue(row, out var p) ? p.Spots : none;
         public static int Wanted(string row) => lists.TryGetValue(row, out var p) ? p.Wanted : 0;
         public static bool Next(string row, ref int from, IReadOnlyList<Vector2> used, Vector2? him, float awayM, float apartM, out Vector2 at) { at = default; return lists.TryGetValue(row, out var p) && p.Next(ref from, used, him, awayM, apartM, out at); }
+        public static float BackDays(string row) => lists.TryGetValue(row, out var p) ? p.Rule.BackDays : 0f;
         public static bool Has(string row) => lists.ContainsKey(row);
         public static bool NextSpare(string row, Vector2 him, float notNearM, ICollection<int> used, out PlaceSpot spot) { spot = default; return lists.TryGetValue(row, out var p) && p.NextSpare(him, notNearM, used, out spot); }
     }
