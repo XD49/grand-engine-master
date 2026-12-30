@@ -50,7 +50,11 @@ class Side:
     def Y(s, y): return s.oy - y * M
     def ground(s, pts, fill=GROUND, bottom=None):
         b = bottom if bottom is not None else s.p.h - 38
-        s.p.poly([(s.X(x), min(s.Y(y), b)) for x, y in pts] + [(s.X(pts[-1][0]), b), (s.X(pts[0][0]), b)], fill, INK, 1)
+        q = [(s.X(x), s.Y(y)) for x, y in pts]; out = [q[0]]
+        for (x0, y0), (x1, y1) in zip(q, q[1:]):   # the land is cut where it meets the base line, never bent
+            if y1 > b and y0 <= b: out.append((x0 + (x1 - x0) * (b - y0) / (y1 - y0), b)); break
+            out.append((x1, y1))
+        s.p.poly(out + [(out[-1][0], b), (q[0][0], b)], fill, INK, 1)
     def levels(s, x0, x1, ys, right=False):
         for y in ys: s.p.line(s.X(x0), s.Y(y), s.X(x1), s.Y(y), "#9bb7d4", 1, True); s.p.text(s.X(x1) + 6 if right else s.X(x0) - 46, s.Y(y) + 4, f"level {y}", 11, "#5c7fa3")
     def column(s, sq, top, length, g, col=WOOD, w=0.5):
@@ -90,7 +94,7 @@ legend(p, 455, [(WOOD, "column, beam, wall"), (FLOOR, "floor"), ("#b9aa97", "a f
 # ---------- 2. a cliff
 p = Pic("2_cliff_overhang", 900, 430, "2. Off a cliff: a beam goes 3 squares past the last column, a floor 1 more"); s = Side(p, 330, 190)
 g = lambda x: 0.0 if x <= 1.2 else -9.0
-s.ground([(-7, 0), (1.2, 0), (1.25, -4.6), (4, -5.0), (12, -5.0)]); s.levels(-3, 6.4, [1]); s.squares(-2, 6, 1)
+s.ground([(-7, 0), (1.2, 0), (1.25, -3.9), (4, -4.1), (12, -4.1)]); s.levels(-3, 6.4, [1]); s.squares(-2, 6, 1)
 s.column(-2, 1, 1, g); s.column(0, 1, 1, g)
 for b in (-2, 0, 2): s.beam(b, 1, 2)
 s.floor(4, 1, 1); s.wall(3, 1, 1); s.wall(-2, 1, 1)
