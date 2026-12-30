@@ -7,7 +7,7 @@ Switch `fire.burn_signs`, OFF. Number: `fire.burn_near_m` 0.6 (metres, stand-in)
 | | Screen edge | Words | Sound |
 |---|---|---|---|
 | Within 0.6 m of a flame that can burn him | faint orange, stronger on the fire's side | none | none |
-| Burning | strong orange, flickers a little | "burning: step out of the fire", on the message line, a soft dark patch behind it | first tick: `wood_catch_fire` and a grunt (`fall_grunt_hurt_light`); then `fire_small_loop` at his ears and a grunt about every 2 s |
+| Burning | strong orange, flickers a little | "burning: step out of the fire", on the message line, nearly white, a soft dark patch behind it | first tick: `wood_catch_fire` and a grunt (`fall_grunt_hurt_light`); then `fire_small_loop` at his ears and a grunt about every 2 s |
 | On embers (1 health a second) | about half as strong | the same | the same, quieter, a grunt about every 4 s |
 | Stepped out | gone in about 0.4 s | gone | gone |
 

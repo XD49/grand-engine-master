@@ -68,7 +68,7 @@ namespace GE.Survival.FireScene
             bool on = Edge > 0.001f; if (canvas.enabled != on) canvas.enabled = on; if (!on) return;
             float a = Edge * (Edge > NearFlame + 0.02f ? 0.86f + 0.14f * Mathf.PerlinNoise(Time.time * 7f, 0.5f) : 1f);
             Tint(ring, a * (1f - 0.65f * Mathf.Abs(Side))); Tint(left, a * Mathf.Max(0f, -Side)); Tint(right, a * Mathf.Max(0f, Side));
-            patch.color = new Color(0f, 0f, 0f, Words != "" ? 0.72f : 0f); // amber words on a wall lit by fire could not be read
+            patch.color = new Color(0f, 0f, 0f, Words != "" ? 0.85f : 0f); // words over flames need it
         }
         static void Tint(RawImage i, float a) => i.color = new Color(1f, 0.42f, 0.07f, a);
 
