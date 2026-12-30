@@ -12,7 +12,7 @@ namespace GE.Survival.LoopScene.EditorTools
     // LAND-12K-1: the menu's own start on the 12 km land (or today's, without -l12kOn): seconds of black, where they went, where he stands, the errors, one picture.
     // The land asset is changed in memory for this run only.
     //   -executeMethod GE.Survival.LoopScene.EditorTools.Land12kStart.RunAndQuit -l12kOut <folder> [-l12kOn] [-l12kSeed n] [-l12kForest [-l12kProfile]] [-l12kQuick] [-l12kDie: at the end he falls 14 m, dies, and the world must come back whole] [-l12kSecond: this start must read its net]
-    public static class Land12kStart
+    public static partial class Land12kStart
     {
         static float waterAt = -1f; static bool waterDark; static readonly bool quick = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kQuick") >= 0; // quick: the start's seconds alone
         static string dir, tag; static bool on, forest; static int seedWas, bad, step, lastF; static double t0; static float black0, liftAt; static readonly List<string> errors = new List<string>(); static System.Reflection.PropertyInfo blackUp;
@@ -279,6 +279,7 @@ namespace GE.Survival.LoopScene.EditorTools
                     Check(t.InsideEdge(p), "he is inside the edge"); Check(Mathf.Abs(p.y - g) < 3f, $"he stands on the ground: {p.y - g:0.00} m over it"); Check(new Vector2(p.x - t.StartSite.x, p.z - t.StartSite.z).magnitude < 210f, "he is within 210 m of the start place"); { float off = (new Vector2(p.x, p.z) - Wake(t)).magnitude; if (t.Gen.CrashAt.HasValue) Check(off < 5f, $"he wakes where the game says the crash is: {off:0.0} m from it"); else Say($"  no crash place named by the land: the start place stands for it, {off:0} m from him"); } Check(!(v.WaterLevel(p.x, p.z) > g + 0.1f), "he is not in water");
                 }
                 // the stills: the clock is set to midday, then to midnight, nothing else is forced; 6 s each for the light to settle
+                if (step == 1 && eyes && forest && now - liftAt > 8f) step = 40; if (step == 40) { EyesStep(t); return; }
                 if (step == 1 && quick && now - liftAt > 4f) { step = 5; liftAt -= 100f; }
                 if (step == 1 && now - liftAt > 10f) { step = 2; ClockTo(false); }
                 if (step == 2 && now - liftAt > 16f) { step = 4; Stills(t, "day"); ClockTo(true); }
