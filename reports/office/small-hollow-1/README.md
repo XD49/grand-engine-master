@@ -28,7 +28,7 @@ In play the fed fire jumped from 1.2 to 6.2 kW when the second stick caught, so 
 
 ## Not proven
 
-- Frame cost with ten small fires: not measured yet.
+- Frame cost with ten small fires: not measured yet. The mend for the slow frames (`5f8c3e46c`: fires lit together press their hollows in turn) is in and its tests are green (run on `5f8c3e46c`, FireScene tests: 274 passed, 0 failed, 8 skipped; ten fires: at most 2 presses in one step, each fire still about every half second). What it saves in frame time is not measured yet.
 - Snow much deeper or thinner than 14 cm, steep ground and ice were not tried in the play world.
 - In the play check he was kept warm and well, machines were off and the weather was clear.
 
