@@ -76,6 +76,13 @@ MonoBehaviour:
     picture: {fileID: 2800000, guid: 85aa37d36625deb42bbedcbcde646666, type: 3}
     timed: 1
     shown: 1
+  - name: heater
+    good: 1
+    hurts: 0
+    plate: {fileID: 2800000, guid: 8fa0b34c2db398347a655df8ba647422, type: 3}
+    picture: {fileID: 2800000, guid: f501ea7786985854f9e3fdcbf4226ad4, type: 3}
+    timed: 1
+    shown: 1
   ringMiddle: {x: 960, y: 60}
   ringAt:
     serializedVersion: 2

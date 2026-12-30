@@ -199,6 +199,14 @@
 - **To turn it on:** write `fire.light_follows_warmth,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.light_follows_warmth,0`
 
+### Hot stones
+
+- **Its name in the file:** `fire.hot_stones`
+- **What it does:** cobbles round a fire take its heat, keep it, and give it back: one in the flames gets hot in about a quarter of an hour, and out of the fire it stays warm for about an hour. Standing near warm cobbles warms you a little, on top of the fire. Walk away from a burning fire and its cobbles go on heating until the fire dies, then cool; they are still warm when you come back. It needs `fire.rocks,1` too (that one finds the cobbles).
+- **Default: OFF.** Off means no cobble takes or gives heat; the warmth you feel is the fire's alone, as today.
+- **To turn it on:** write `fire.hot_stones,1` (and `fire.rocks,1`).
+- **To turn it off again:** delete the row, or write `fire.hot_stones,0`
+
 ### Head light
 
 - **Its name in the file:** `gear.head_lamp`
@@ -206,6 +214,39 @@
 - **Default: OFF.** Off means no head light and no recipe. Every playground (a playground without the bench: `lamp.debug_cells,2` in numbers.csv puts one on him with two cells).
 - **To turn it on:** write `gear.head_lamp,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `gear.head_lamp,0`
+
+### Snowshoes
+
+- **Its name in the file:** `gear.snowshoes`
+- **What it does:** the bench makes a pair of snowshoes from 4 sticks and 2 cloth. He wears them at once. Wide feet spread his weight, so he sinks less in loose snow, walks faster in it, and packs a shallower trail. On a packed trail or bare ground they change nothing. They never wear out.
+- **Default: OFF.** Off means no recipe, and he sinks as before. It needs the bench: `craft.slice,1`. In deep fresh snow the shoes show on top of the snow and he half squats; with `anim.knee_reach,1` his legs are straighter and the snow hides the shoes.
+- **To turn it on:** write `gear.snowshoes,1`
+- **To turn it off again:** delete the row, or write `gear.snowshoes,0`
+
+### Shovel
+
+- **Its name in the file:** `gear.shovel`
+- **What it does:** the bench makes a metal plate from 3 wreck metal, and a shovel from 2 sticks and 1 plate. The shovel goes on the bar. With it in hand: press the left mouse to scoop snow, hold to load the blade, let go to throw it where you look, up to 3 m away. Snow thrown on a fire puts it out. It never wears out.
+- **Default: OFF.** Off means no recipe and no shovel. It needs the bench: `craft.slice,1`. For charcoal from the dead fire: `fire.charcoal,1`.
+- **To turn it on:** write `gear.shovel,1`
+- **To turn it off again:** delete the row, or write `gear.shovel,0`
+
+### Storage box
+
+- **Its name in the file:** `gear.storage_box`
+- **What it does:** a wooden box that stands in the world and holds 12 places of things. The bench counts and takes what is in a box within 5 m of it. Look at the box: F with a thing of the bar in hand puts all of that place in; F with empty hands takes the last thing out.
+- **Default: OFF.** Off means no box. For now `Ctrl` + `Page Down` sets one down in front of him, for tests and free: the hammer and its price in planks come with the building system.
+- **To turn it on:** write `gear.storage_box,1`
+- **To turn it off again:** delete the row, or write `gear.storage_box,0`
+
+### Heater
+
+- **Its name in the file:** `gear.heater`
+- **What it does:** the bench makes a heater from a metal plate, 8 wire, 6 moving parts and a chip. He wears it at once, at his left hip. It has one place for a hot thing: choose a tin of embers in the bar and press `J`. In the heater all its heat reaches him, from the pack only half. `J` with no hot thing chosen takes it out again. When it has gone cold the empty tin goes back to the pack. The heater itself never wears out.
+- **It needs:** something hot to put in, so `item.embers_tin,1` and what that needs.
+- **Default: OFF.** Off means no heater anywhere.
+- **To turn it on:** write `gear.heater,1`
+- **To turn it off again:** delete the row, or write `gear.heater,0`
 
 ### Battery bar
 
@@ -423,3 +464,30 @@
 - **Default: OFF.** Off is today: no store, no id is made, and the save is today's save byte for byte.
 - **To turn it on:** write `kept.store,1`
 - **To turn it off again:** delete the row, or write `kept.store,0`
+### Eating
+
+- **Its name in the file:** `item.eat`
+- **What it does:** he can eat. Take a food from the bar into the hand, stand still and click the left mouse; three seconds later it is eaten. For a while stamina and health come back, but no warmth: these are cold meals. A bite or a fall breaks it off and the food is not lost. An eaten tin leaves an empty tin. The foods and what they give are `StreamingAssets/Tables/foods.csv`.
+- **It needs:** in a world with a gun, `play.two_modes,1` as well: without it no bar place can be taken into the hand there.
+- **Default: OFF.** Off is today: a tin can be carried and not eaten.
+- **To turn it on:** write `item.eat,1`
+- **To turn it off again:** delete the row, or write `item.eat,0`
+
+### Tin of embers
+
+- **Its name in the file:** `item.embers_tin`
+- **What it does:** an empty food tin takes embers. The empty tin in the hand, aim at a fire that burns or glows, hold F. In the pack it warms him, less and less, until the embers are out; then it is an empty tin again. What can be carried hot is `StreamingAssets/Tables/hot_carry.csv`.
+- **It needs:** the row `embers` in `Tables/materials.csv` (without it the tin can not be filled and the Console says so), an empty tin (`item.eat,1`), and in a world with a gun `play.two_modes,1`.
+- **Set it before Play, not during it,** when the wind shelter switch is on too.
+- **Default: OFF.** Off is today: nothing hot can be carried.
+- **To turn it on:** write `item.embers_tin,1`
+- **To turn it off again:** delete the row, or write `item.embers_tin,0`
+
+### Stone hearth
+
+- **Its name in the file:** `item.hearth`
+- **What it does:** a ring of heavy stones built round a fire, paid by the weight of the rock. It takes the fire's heat and gives it back longer than a ring of cobbles. The loose ring is as before.
+- **It needs:** `fire.rocks,1` and `fire.hot_stones,1`, and the build mode's hook (B then offers it after the big slab).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `item.hearth,1`
+- **To turn it off again:** delete the row, or write `item.hearth,0`

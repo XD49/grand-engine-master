@@ -70,6 +70,9 @@ fire.rocks_shield_each,0.1,share,0,1
 fire.stone_edge_m,0.15,m past the wood group's radius where a cobble touches its flames (HEAT-1 stand-in; read only with fire.hot_stones on),0,1
 fire.heat_kw_at_high,30,kW at which a wood fire burns at its row's fire_high (HEAT-1: above his fires as measured 12-30 - small 4.7 kW and big 26.1 kW in the FIRE-LIGHT window run - with room to grow; read only with fire.hot_stones on),1,500
 mode.draw_s,0.5,s to change between work and weapon mode: no shot and no bar in it (stand-in; read only with play.two_modes on),0,3
+mode.draw_s,0.5,s to change between work and weapon mode: no shot and no bar in it (stand-in; read only with play.two_modes on),0,3
+fire.stone_edge_m,0.15,m past the wood group's radius where a cobble touches its flames (HEAT-1 stand-in; read only with fire.hot_stones on),0,1
+fire.heat_kw_at_high,30,kW at which a wood fire burns at its row's fire_high (HEAT-1: above his fires as measured 12-30 - small 4.7 kW and big 26.1 kW in the FIRE-LIGHT window run - with room to grow; read only with fire.hot_stones on),1,500
 fire.torch_burn_g_s,0.375,grams of wood a second (stand-in; a found stick lasts about 4 minutes),0.01,50
 fire.torch_fade_s,3,seconds (stand-in),0.1,20
 fire.torch_flame_m,0.12,m of the stick alight (stand-in),0.02,1
@@ -408,3 +411,24 @@ search.route_along_m,150,m at most along the route when a signal comes (PATROL-S
 search.crash_strength,1.5,how strong the crash draws them (a fire 1; a shot 2) (PATROL-SEARCH-1 stand-in; director tunes),0,10
 signals.fire_every_s,1,s: how often burning fires are written to the signals list (signals.list),0.1,10
 signals.shot_keep_s,3,s: how long a shot stays on the signals list (signals.list),0.5,60
+shoes.cost_stick,4,sticks for a pair of snowshoes (FOREST-ITEMS-A stand-in; director tunes),0,99
+shoes.cost_cloth,2,cloth for a pair of snowshoes (FOREST-ITEMS-A stand-in; director tunes),0,99
+shoes.kpa,4,kPa of his weight on the snow in snowshoes (real: about 4; boots 15 to 25; lower = he sinks less),0.5,30
+shoes.track_x,1.3,times as wide a print as in boots; the packed trail itself has points 50 cm apart and hardly shows it (FOREST-ITEMS-A stand-in),1,3
+shovel.cost_stick,2,sticks for a shovel (FOREST-ITEMS-A stand-in; director tunes),0,99
+shovel.cost_plate,1,metal plates for a shovel (FOREST-ITEMS-A stand-in; director tunes),0,99
+plate.cost_metal,3,pieces of wreck metal for one metal plate at the bench (FOREST-ITEMS-A stand-in; director tunes),1,99
+box.slots,12,places a storage box has (FOREST-ITEMS-A stand-in; director tunes),1,60
+box.bench_reach_m,5,m from the bench within which it counts what a storage box holds (FOREST-ITEMS-A stand-in),0,20
+box.hand_reach_m,2.4,m from which he can use a storage box (FOREST-ITEMS-A stand-in),0.5,5
+item.eat_s,3,seconds standing still to eat (stand-in),0.2,20
+item.eat_hurt_wait_s,5,seconds after a hurt before food heals again (stand-in),0,60
+item.embers_fill_s,1.5,seconds F is held on a fire to fill the tin (stand-in),0.1,20
+item.hot_pack_share,0.5,share of a hot thing's warmth he feels from the pack; the heater gives all of it (stand-in),0,1
+item.hearth_kg,40,kg of rock a stone hearth takes (stand-in),6,400
+item.hearth_stones,8,stones it is laid of: fewer = heavier each = warm longer (stand-in),3,16
+heater.cost_plate,1,metal plates for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99
+heater.cost_wire,8,wire for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99
+heater.cost_moving_part,6,moving parts for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99
+heater.cost_chip,1,chips for the heater (FOREST-ITEMS-A stand-in; director tunes),0,99
+heater.share,1,share of a hot thing's warmth he feels from the heater; the pack gives item.hot_pack_share (FOREST-ITEMS-A stand-in; director tunes),0,1

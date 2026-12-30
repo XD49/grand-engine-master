@@ -69,9 +69,10 @@ namespace GE.Survival.Move
         // what the ground under the feet gives: loose snow depth (packed snow counts as firm), the ground kind under it
         // S0-MOVE-3: the ground pressure of a load, kPa, and the share of the loose snow it sinks through (1 when no mass is set)
         public static float KPa(MoverSpec m) => m.massKg > 0f && m.contactM2 > 0f ? m.massKg * 9.81f / m.contactM2 / 1000f : float.PositiveInfinity;
-        public static float SinkShare(BearingRules b, MoverSpec m)
+        public static float SinkShare(BearingRules b, MoverSpec m) => SinkShare(b, KPa(m));
+        public static float SinkShare(BearingRules b, float p)
         {
-            float p = KPa(m); if (float.IsPositiveInfinity(p) || b == null || b.sinkByKPa == null || b.sinkByKPa.length == 0) return 1f;
+            if (float.IsPositiveInfinity(p) || b == null || b.sinkByKPa == null || b.sinkByKPa.length == 0) return 1f;
             return Mathf.Clamp01(b.sinkByKPa.Evaluate(p));
         }
 
