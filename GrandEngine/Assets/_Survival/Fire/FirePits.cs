@@ -34,6 +34,8 @@ namespace GE.Survival.Fire
             // SMALL-HOLLOW-1: Hollow = still a small fire's hollow, not a pit; Depth = its floor under the snow top; Fresh = snow that
             // fell into it and has not melted; Turn = how far it has gone over into a pit (0..1); Edge = its soft edge, m
             public bool Hollow; public float Depth, Fresh, Turn, Edge; internal float Top; internal bool Seen;
+            // how far its burnt wood reaches from its middle, m, and how far those pieces do, whole
+            internal float Hot, Wood;
         }
         public readonly List<Pit> Pits = new List<Pit>();
         float acc;
@@ -64,14 +66,14 @@ namespace GE.Survival.Fire
                 if (g.Held || g.Kw <= 0f) continue;
                 var xz = new Vector2(g.At.x, g.At.z); Pit best = null; float bd = float.MaxValue;
                 foreach (var p in Pits) { float d = Vector2.Distance(p.At, xz); if (d <= Reach(s, p, g.Kw) && d < bd) { bd = d; best = p; } }
-                if (best == null) { best = new Pit { At = xz, R = s.pitStartM }; Pits.Add(best); if (bowl != null && g.Kw < s.hollowKw) { best.Hollow = true; best.R = StartM(s, g.Kw); } }
+                if (best == null) { best = new Pit { At = xz, R = s.pitStartM }; Pits.Add(best); if (bowl != null && g.Kw < s.hollowKw) { best.Hollow = true; best.R = StartM(s, g.Kw); Span(w, best); best.R = Mathf.Max(best.R, Mathf.Min(best.Hot, s.pitStartM)); } }
                 if (best.Live) { best.Kw += g.Kw; continue; }
                 best.Live = true; best.Kw = g.Kw;
             }
             foreach (var p in Pits)
             {
                 if (!p.Live) { p.Kw = 0f; continue; }
-                if (p.Hollow && StepHollow(w, bowl, p, st)) continue;
+                if (p.Hollow) { Span(w, p); if (StepHollow(w, bowl, p, st)) continue; }
                 // a new pit clears its middle once (Lead 12-17: a snow lump in the middle of a fire is a bug; the edge only clears
                 // outward from pitStartM). Snow put on the fire later stays: the smother is the wood's own melt's business
                 if (!p.Inner && w.Snow is IWoodSnowRing r00) { r00.ClearRing(p.At, -1f, p.R); p.Inner = true; }
@@ -100,6 +102,19 @@ namespace GE.Survival.Fire
         // a small fire that has left its hollow melts another; anything else keeps today's reach
         static float Reach(WoodFireSettings s, Pit p, float kw) => p.Hollow && kw < s.hollowKw ? Mathf.Max(p.R, 0.15f) + 0.1f : p.R + 0.5f;
 
+        // the wood of a small fire: a stick longer than its hollow would hang over it by its ends
+        static void Span(WoodFire w, Pit p)
+        {
+            p.Hot = p.Wood = 0f; float near = p.R + 0.5f;
+            foreach (var q in w.Pieces)
+            {
+                if (q.Held || q.Carried || q.S.Length == 0) continue; float hs = 0.5f * q.Len / q.S.Length, hot = 0f, all = 0f;
+                if (Vector2.Distance(new Vector2(q.Mid.x, q.Mid.z), p.At) > near + q.Len) continue;
+                foreach (var g in q.S) { if (g.S == SegState.Ash) continue; float d = Vector2.Distance(new Vector2(g.At.x, g.At.z), p.At); all = Mathf.Max(all, d + hs); if (d < near && (g.Charred || g.S != SegState.Cold)) hot = Mathf.Max(hot, d + hs); }
+                if (hot > 0f) { p.Hot = Mathf.Max(p.Hot, hot); p.Wood = Mathf.Max(p.Wood, all); }
+            }
+        }
+
         // one step of a hollow; false: it is a pit now (or the snow layer cannot hold one), so today's rule does this step
         bool StepHollow(WoodFire w, IWoodSnowBowl bowl, Pit p, float st)
         {
@@ -108,7 +123,11 @@ namespace GE.Survival.Fire
             if (!p.Seen) { p.Seen = true; p.Top = top; if (p.Depth <= 0f) { p.Depth = bowl.BowlAt(p.At, out float r); if (p.Depth > 0f) p.R = Mathf.Clamp(r, p.R, s.pitStartM); } }
             p.BurnS += st; p.Fresh += Mathf.Max(0f, top - p.Top); // snow that fell or was thrown in: the wood's own melt takes it (Took), not the sinking
             float loose = bowl.LooseAt(p.At); p.Fresh = Mathf.Min(p.Fresh, loose);
-            p.Depth = Mathf.Min(loose, Mathf.Max(p.Depth, Mathf.Min(loose - p.Fresh, p.Depth + loose * st / Mathf.Max(0.1f, s.hollowSinkS))));
+            // wood longer than the hollow lies over its edge: the snow under it melts a little way down and no further
+            float most = p.Wood > p.R + 0.05f && p.Turn <= 0f ? Mathf.Min(loose, s.hollowHangM) : loose;
+            p.Depth = Mathf.Min(loose, Mathf.Max(p.Depth, Mathf.Min(most - p.Fresh, p.Depth + loose * st / Mathf.Max(0.1f, s.hollowSinkS))));
+            // as wide as the wood burns, at the pace it sinks
+            p.R = Mathf.Max(p.R, Mathf.Min(Mathf.Min(p.Hot, s.pitStartM), p.R + s.hollowM * st / Mathf.Max(0.1f, s.hollowSinkS)));
             if (p.Kw < s.hollowKw) p.R = Mathf.Max(p.R, Mathf.Min(MostM(s, p.Kw), p.R + (s.hollowM - s.hollowStartM) / Mathf.Max(0.1f, s.hollowGrowS) * Mathf.Max(1f, p.Kw) * st));
             else
             {
@@ -143,8 +162,8 @@ namespace GE.Survival.Fire
             var s = w.Set; if (!SmallOn || !(w.Snow is IWoodSnowBowl bowl) || kw <= 0f || kw >= s.hollowKw || s.pitSpeedUp <= 0f) return;
             Pit at = null; float bd = float.MaxValue;
             foreach (var p in Pits) { float d = Vector2.Distance(p.At, xz); if (d <= Reach(s, p, kw) && d < bd) { bd = d; at = p; } }
-            if (at == null) { at = new Pit { At = xz, R = StartM(s, kw), Hollow = true }; Pits.Add(at); }
-            if (!at.Hollow) return; at.Kw = kw; at.Live = true; float r = Mathf.Max(s.meltRadiusM, 0.1f), a = Mathf.PI * r * r;
+            if (at == null) { at = new Pit { At = xz, R = StartM(s, kw), Hollow = true }; Pits.Add(at); Span(w, at); at.R = Mathf.Max(at.R, Mathf.Min(at.Hot, s.pitStartM)); }
+            if (!at.Hollow) return; Span(w, at); at.Kw = kw; at.Live = true; float r = Mathf.Max(s.meltRadiusM, 0.1f), a = Mathf.PI * r * r;
             for (float left = Mathf.Min(burnedS, 3600f); left > 0f; left -= 2f) { float st = Mathf.Min(2f, left); if (!StepHollow(w, bowl, at, st)) return; Took(at.At, kw * s.meltShare * st / (s.meltKjPerKg * s.snowRho * a)); }
         }
         /// <summary>Burnt wood that came back (a load) lies in the hollow its fire had: read it from the snow, so it is not under snow</summary>

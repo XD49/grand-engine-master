@@ -60,6 +60,7 @@ namespace GE.Survival.FireScene
             H<WoodFireSettings>("fire.hollow_grow_s", s => s.hollowGrowS, (s, v) => s.hollowGrowS = v);
             H<WoodFireSettings>("fire.hollow_sink_s", s => s.hollowSinkS, (s, v) => s.hollowSinkS = v);
             H<WoodFireSettings>("fire.hollow_edge_m", s => s.hollowEdgeM, (s, v) => s.hollowEdgeM = v);
+            H<WoodFireSettings>("fire.hollow_hang_m", s => s.hollowHangM, (s, v) => s.hollowHangM = v);
             H<WoodFireSettings>("fire.hollow_to_pit_s", s => s.hollowToPitS, (s, v) => s.hollowToPitS = v);
             SwStatic("fire.rocks", () => FireRocks.On, v => FireRocks.On = v); // FIRE-ROCKS-1, off: no cobble is asked for, laid or counted; the fire as before
         }

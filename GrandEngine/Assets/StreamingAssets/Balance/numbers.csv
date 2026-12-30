@@ -84,6 +84,7 @@ fire.hollow_m,0.25,m radius it grows to at 1 kW (hotter: up to the pit's 0.5) (s
 fire.hollow_grow_s,180,seconds it takes to grow that wide at 1 kW (stand-in),1,3600
 fire.hollow_sink_s,60,seconds it takes to sink through the loose snow (stand-in),1,3600
 fire.hollow_edge_m,0.15,m its soft edge slopes over; it is never drawn under 0.15 (stand-in),0.15,1
+fire.hollow_hang_m,0.06,m deep at most while the wood is longer than the hollow and lies over its edge (stand-in),0,1
 fire.hollow_to_pit_s,60,seconds a fire grown hotter takes to turn its hollow into the fire pit (stand-in),1,600
 rifle.damage,10,health,1,500
 rifle.rounds_per_s,10,rounds,0.5,30

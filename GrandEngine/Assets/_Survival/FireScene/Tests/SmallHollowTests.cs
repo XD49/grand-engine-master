@@ -23,18 +23,19 @@ namespace GE.Survival.FireScene.Tests
 
         [SetUp] public void Make() { FirePits.SmallOn = true; Ground(); }
         [TearDown] public void Drop() { FirePits.SmallOn = false; if (go) Object.DestroyImmediate(go); }
-        void Ground(bool old = false)
+        void Ground(bool old = false, float len = 0.15f, int parts = 0)
         {
             if (go) Object.DestroyImmediate(go);
             g = new GroundData(Vector2.zero, 41, 41, 0.5f); for (int j = 0; j < 41; j++) for (int i = 0; i < 41; i++) g.SetGenerated(i, j, 0f, Snow, GroundKind.FrozenSoil);
             field = new SnowField(g, 2); go = new GameObject("prints"); prints = go.AddComponent<SnowPrints>(); prints.Bind(g, null, null, null, 5, 1.5f);
-            Fire(old);
+            Fire(old, len, parts);
         }
-        void Fire(bool old = false)
+        // a stub, so the numbers alone say how wide it gets; long: a whole stick; burning parts: from its first end, 0 = all
+        void Fire(bool old = false, float len = 0.15f, int parts = 0)
         {
             var s = new GridWoodSnow(field) { Prints = () => prints }; w = new WoodFire(new WoodFireSettings { throwP = 0f }) { Snow = old ? new Old { S = s } : (IWoodSnow)s };
-            float y = s.SurfaceAt(C) + 0.01f; stick = w.MakeOf("stick", 2f, 0.7f, 0f, new Vector3(C.x - 0.35f, y, C.y), new Vector3(C.x + 0.35f, y, C.y)); w.Pieces.Add(stick);
-            for (int i = 0; i < stick.S.Length; i++) { stick.S[i].S = SegState.Burning; stick.S[i].Heat = 1f; stick.S[i].Charred = true; }
+            float y = s.SurfaceAt(C) + 0.01f; stick = w.MakeOf("stick", 2f, len, 0f, new Vector3(C.x - 0.5f * len, y, C.y), new Vector3(C.x + 0.5f * len, y, C.y)); w.Pieces.Add(stick);
+            for (int i = 0; i < (parts > 0 ? parts : stick.S.Length); i++) { stick.S[i].S = SegState.Burning; stick.S[i].Heat = 1f; stick.S[i].Charred = true; }
             w.Step(0.1f, Vector2.right, 0f); Assert.AreEqual(1, w.Groups.Count, "one fire");
         }
         // the pits alone, half a second a step, at a heat we name
@@ -45,7 +46,7 @@ namespace GE.Survival.FireScene.Tests
 
         [Test] public void OffIsTodaysPitCellForCell()
         {
-            float[] Run(bool old) { Ground(old); for (float t = 0f; t < 60f; t += 0.1f) w.Step(0.1f, Vector2.right, 2f); return Grid(); }
+            float[] Run(bool old) { Ground(old, 0.7f); for (float t = 0f; t < 60f; t += 0.1f) w.Step(0.1f, Vector2.right, 2f); return Grid(); }
             FirePits.SmallOn = false; var today = Run(true); float r = Pit.R; var off = Run(false);
             Assert.AreEqual(r, Pit.R, 0f); Assert.IsFalse(Pit.Hollow); Assert.GreaterOrEqual(r, 0.5f); for (int k = 0; k < off.Length; k++) Assert.AreEqual(today[k], off[k], 0f, $"cell {k}");
             Assert.AreEqual(g.SurfaceHeight(C.x, C.y), Top(0f), 0f, "nothing is pressed"); Assert.AreEqual(0f, w.Pits.Drop(w, C), 0f);
@@ -70,23 +71,31 @@ namespace GE.Survival.FireScene.Tests
             Assert.Less(worst, 0.008f);
         }
 
+        [Test] public void AWholeBurningStickSinksAndATorchDoesNotHangOverADeepHole()
+        {
+            Ground(false, 0.7f); Burn(0.5f, 1f); Assert.AreEqual(0.35f, Pit.R, 0.06f, "as wide as the stick burns"); Burn(65f, 1f); Assert.AreEqual(Snow, Pit.Depth, 0.01f);
+            Ground(false, 0.7f, 1); Burn(200f, 1f); Debug.Log($"SMALL-HOLLOW torch: R {Pit.R:0.00} D {Pit.Depth:0.000}"); Assert.IsTrue(Pit.Hollow); Assert.AreEqual(0.06f, Pit.Depth, 0.005f, "its cold end lies on the edge");
+            for (int i = 1; i < stick.S.Length; i++) stick.S[i].S = SegState.Ash; Burn(70f, 1f); Assert.AreEqual(Snow, Pit.Depth, 0.01f, "burnt short it sinks in");
+        }
+
         // the profile he sees, every half second, from a stick to a campfire; the largest move of any drawn point, and of the hole's width
+        string when;
         void Grow(float toPitS, out float step, out float wide, out float kwAt, out float left)
         {
-            Ground(); w.Set.hollowToPitS = toPitS; step = wide = 0f; kwAt = 0f; left = 0f; const int N = 25; var last = new float[N]; float lastW = 0f; for (int k = 0; k < N; k++) last[k] = Top(k * 0.1f);
+            Ground(); w.Set.hollowToPitS = toPitS; step = wide = 0f; kwAt = 0f; left = 0f; const int N = 25; var last = new float[N]; float lastW = 0f; for (int k = 0; k < N; k++) last[k] = Top(k * 0.1f); when = ""; float gone = 0f;
             for (float t = 0f; t < 420f; t += 0.5f)
             {
                 float kw = Mathf.Min(6f, 0.5f + t * 0.02f); bool was = Pit != null && Pit.Hollow; Burn(0.5f, kw); if (kwAt == 0f && Pit.Turn > 0f) kwAt = kw;
-                float wd = 0f; for (int k = 0; k < N; k++) { float y = Top(k * 0.1f); step = Mathf.Max(step, Mathf.Abs(y - last[k])); last[k] = y; }
-                float half = 0.5f * (Snow + last[0]); for (int k = 1; k < N; k++) if (last[k] >= half) { wd = (k - Mathf.InverseLerp(half, last[k], last[k - 1]) * 0f - (last[k] - half) / Mathf.Max(1e-4f, last[k] - last[k - 1])) * 0.1f; break; }
+                float wd = 0f; for (int k = 0; k < N; k++) { float y = Top(k * 0.1f); if (Mathf.Abs(y - last[k]) > step) { step = Mathf.Abs(y - last[k]); when = $"at {t:0.0} s, {k * 0.1f:0.0} m out, {(Pit.Hollow ? $"hollow turned {Pit.Turn:0.00}" : "pit")} R {Pit.R:0.00}, over at {gone:0.0} s"; } last[k] = y; }
+                float half = 0.5f * (Snow + last[0]); for (int k = 1; k < N; k++) if (last[k] >= half) { wd = (k - (last[k] - half) / Mathf.Max(1e-4f, last[k] - last[k - 1])) * 0.1f; break; }
                 if (last[0] < Snow - 0.05f) { if (lastW > 0f) wide = Mathf.Max(wide, Mathf.Abs(wd - lastW)); lastW = wd; }
-                if (was && !Pit.Hollow) left = Mathf.Abs(Top(0f) - g.FirmHeight(C.x, C.y));
+                if (was && !Pit.Hollow) gone = t; if (was && !Pit.Hollow) left = Mathf.Abs(Top(0f) - g.FirmHeight(C.x, C.y));
             }
         }
         [Test] public void AGrowingFireGoesOverIntoTodaysPitWithNoJump()
         {
             Grow(60f, out float step, out float wide, out float kw, out float left);
-            Debug.Log($"SMALL-HOLLOW goes over at {kw:0.00} kW; largest move of a drawn point in half a second {step * 1000f:0.0} mm, of the hole's half width {wide * 1000f:0.0} mm");
+            Debug.Log($"SMALL-HOLLOW goes over at {kw:0.00} kW; largest move of a drawn point in half a second {step * 1000f:0.0} mm, of the hole's half width {wide * 1000f:0.0} mm; the largest {when}");
             Assert.AreEqual(2.5f, kw, 0.02f); Assert.IsFalse(Pit.Hollow); Assert.Greater(Pit.R, 0.5f, "today's pit, today's rule"); Assert.Less(step, 0.02f, "no jump down"); Assert.Less(wide, 0.05f, "no jump out"); Assert.Less(left, 0.005f, "the floor is the ground, not under it");
             for (float r = 0f; r < 0.5f; r += 0.1f) Assert.AreEqual(0f, Top(r), 0.03f, $"bare ground {r:0.0} m from the middle, as today");
             // the check can fail: gone over at once, it jumps
@@ -119,7 +128,7 @@ namespace GE.Survival.FireScene.Tests
         // a stick does not sink by itself: its pieces go down with the floor
         [Test] public void TheStickLiesOnTheHollowsFloor()
         {
-            Scene scene = default; WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; };
+            Ground(false, 0.7f); Scene scene = default; WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; };
             try
             {
                 float Floor(float x, float z) => g.SurfaceHeight(x, z) - w.Pits.Drop(w, new Vector2(x, z));

@@ -169,6 +169,7 @@ namespace GE.Survival.Fire
         [Tooltip("... in this many seconds at 1 kW")] public float hollowGrowS = 180f;
         [Tooltip("It sinks through the loose snow in this many seconds")] public float hollowSinkS = 60f;
         [Tooltip("Its soft edge, m (at least 0.15: the drawn points are 0.1 m apart)")] public float hollowEdgeM = 0.15f;
+        [Tooltip("Wood longer than the hollow is wide lies over its edge: it gets no deeper than this under it, m")] public float hollowHangM = 0.06f;
         [Tooltip("A fire grown hotter turns its hollow into today's pit over this many seconds")] public float hollowToPitS = 60f;
         [Tooltip("A burning segment this much under the snow has no air: it drops to embers and cannot flare again")] [Range(0f, 1f)] public float coverOutShare = 0.6f;
         [Tooltip("Snow against hot wood draws this much heat per m2 of its side when fully covered, kW")] public float coverKwM2 = 12f;
