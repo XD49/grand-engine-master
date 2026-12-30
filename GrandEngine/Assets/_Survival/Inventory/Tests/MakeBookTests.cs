@@ -84,7 +84,7 @@ namespace GE.Survival.Inventory.Tests
 
         [Test] public void ARowThatPointsAtNothingIsAFault()
         {
-            var r = TableReader.Parse(MakeTables.Recipes(), "id,name,gives,gives_n,parts,station,tab,make_s,make_s_window,maker,shown\nx,X,x,1,stick:1,forge,tools,0,3,,1\n", "recipes.csv");
+            var r = TableReader.Parse(MakeTables.Recipes(), "id,name,gives,gives_n,parts,station,tab,make_s,make_s_window,maker,shown,parts_no_coat\nx,X,x,1,stick:1,forge,tools,0,3,,1,\n", "recipes.csv");
             var b = MakeBook.From(r, T(MakeTables.Stations()), T(MakeTables.Tabs()), T(MakeTables.Slots()));
             Assert.That(b.Faults.Count, Is.EqualTo(1)); StringAssert.Contains("forge", b.Faults[0]);
         }
