@@ -244,3 +244,4 @@
 - [Day darker, loot brightest](day-darker-loot-brightest.md) — 30 Dec: day light a little darker so loot beams and enemy lights are the brightest things; three steps ordered at Coder 4
 - [Work mode / weapon mode](work-mode-weapon-mode.md) — 30 Dec TRY: one key switches; bar of 10 without guns (axe, torch) vs fixed fight keys, max 2 weapons, short draw, wake in work mode
 - [Overhang + bite eye picks](overhang-and-bite-eye-picks.md) — 30 Dec LOCKED: two floor pieces out stop climbers (lip 0.5 m); eye at the bite = small soft ring (3 m)
+- [Play switches: Lead adds](play-switches-lead-adds.md) — 30 Dec: Lead turns new features ON in his play file when presenting; keeps the not-yet-approved list for him
