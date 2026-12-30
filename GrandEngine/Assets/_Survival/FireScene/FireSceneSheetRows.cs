@@ -53,6 +53,14 @@ namespace GE.Survival.FireScene
             SwStatic("fire.fat_sticks", () => WoodFire.FatSticksOn, v => WoodFire.FatSticksOn = v); // FIRE-FAT-STICKS-1, off: the fire counts sticks and kindling as before
             SwStatic("fire.away_wind", () => WoodFireRig.AwayWind, v => WoodFireRig.AwayWind = v); // FIRE-AWAY-WIND: off, the away fire as before
             SwStatic("fire.burn_signs", () => BurnSigns.On, v => BurnSigns.On = v); // BURN-SIGN-1, off: no edge and no burn sound, as before
+            SwStatic("fire.small_hollow", () => FirePits.SmallOn, v => FirePits.SmallOn = v); // SMALL-HOLLOW-1, off: a small fire melts a 1 m pit at once, as before
+            H<WoodFireSettings>("fire.hollow_kw", s => s.hollowKw, (s, v) => s.hollowKw = v);
+            H<WoodFireSettings>("fire.hollow_start_m", s => s.hollowStartM, (s, v) => s.hollowStartM = v);
+            H<WoodFireSettings>("fire.hollow_m", s => s.hollowM, (s, v) => s.hollowM = v);
+            H<WoodFireSettings>("fire.hollow_grow_s", s => s.hollowGrowS, (s, v) => s.hollowGrowS = v);
+            H<WoodFireSettings>("fire.hollow_sink_s", s => s.hollowSinkS, (s, v) => s.hollowSinkS = v);
+            H<WoodFireSettings>("fire.hollow_edge_m", s => s.hollowEdgeM, (s, v) => s.hollowEdgeM = v);
+            H<WoodFireSettings>("fire.hollow_to_pit_s", s => s.hollowToPitS, (s, v) => s.hollowToPitS = v);
             SwStatic("fire.rocks", () => FireRocks.On, v => FireRocks.On = v); // FIRE-ROCKS-1, off: no cobble is asked for, laid or counted; the fire as before
         }
         static IEnumerable<NightSettings> NightSettingsLive() { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings; yield break; }

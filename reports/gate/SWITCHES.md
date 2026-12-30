@@ -265,6 +265,14 @@
 - **To turn it on:** write `fire.away_wind,1`
 - **To turn it off again:** delete the row, or write `fire.away_wind,0`
 
+### A small fire melts a small hollow
+
+- **Its name in the file:** `fire.small_hollow`
+- **What it does:** a burning stick or a few (under about 2.5 kW), dropped or thrown on snow, melts a small, soft, round hollow and sinks into it over a minute, instead of a hole 1 m wide at once. As the fire grows hotter the hollow widens slowly into the fire pit of today. The hollow of a dead fire stays. The numbers are the rows `fire.hollow_...` in the balance sheet.
+- **Default: OFF.** Off is how it is today: every fire on snow, one stick too, clears a hole 1 m wide at once.
+- **To turn it on:** write `fire.small_hollow,1`
+- **To turn it off again:** delete the row, or write `fire.small_hollow,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
