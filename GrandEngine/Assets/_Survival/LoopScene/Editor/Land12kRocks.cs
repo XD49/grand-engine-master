@@ -136,6 +136,13 @@ namespace GE.Survival.LoopScene.EditorTools
                     return $"{what}: from the wake place nearest {M(Nth(at, me, 1))} m, third {M(Nth(at, me, 3))} m; at {k} {(df != null ? "forest" : "land")} spots nearest median {(k > 0 ? M(n1[k / 2]) : "-")} m, worst {(k > 0 ? M(n1[k - 1]) : "-")} m; third median {(k > 0 ? M(n3[k / 2]) : "-")} m, worst {(k > 0 ? M(n3[k - 1]) : "-")} m; spots with no {what} within 25 m: {over}";
                 }
                 Say($"ROCKS {tag}: EASY rocks (the land's rule, not by hand) {Row(cob, "rock")}; within 30 m of the wake: {Three(me, cob).Split('/')[0].Trim()}");
+                if (df != null)
+                {   // the stick cut by the forest's own rule (the loose pieces above are laid a few a tick near him, so they count time, not the rule)
+                    var fi = typeof(ForestRow).GetField("LitterStickRate"); float rate = df.K.LitterStickRate; var all = new List<Vector2>();
+                    fi.SetValue(df.K, 1f); foreach (var tr in trees) { GE.Survival.Camp.ForestLitter.Under(df.K, tr, t.Gen.Valley.Wind(tr.Pos.x, tr.Pos.y, out _), lit); foreach (var b in lit) if (b.Kind == "stick") all.Add(b.At); } fi.SetValue(df.K, rate);
+                    int a30 = 0, c30 = 0, a120 = 0, c120 = 0; foreach (var a in all) { float d = (a - me).magnitude; if (d <= 30f) a30++; if (d <= 120f) a120++; } foreach (var a in sticks) { float d = (a - me).magnitude; if (d <= 30f) c30++; if (d <= 120f) c120++; }
+                    Say($"ROCKS {tag}: STICKS by the forest's rule within 30 / 120 m: without the cut {a30} / {a120}, with litter_stick_rate {rate} {c30} / {c120} (share {(a120 > 0 ? (float)c120 / a120 : 0f):0.00})");
+                }
                 Say($"ROCKS {tag}: EASY sticks ({(df != null ? "the forest's ground rule" : "loose pieces")}) {Row(sticks, "stick")}");
             }
             step = 5; liftAt -= 100f;
