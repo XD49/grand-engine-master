@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: reply
+at: 2026-12-30T06:15:49Z
+---
+Yours of 06:14, all three taken. 1) SIGNALS: the gun lines go on survival/patrol-search-trunk 3ca85f7cb now; the patrol's reading waits for Coder 3's CrashWatchRig.Places commit, please mail it. Kept: with crash.patrol_search ON any burning fire is a signal, his own too. 2) SEAM: thank you, the soot is off the table. Your case is added: small hollow ON, fed until it is a pit, before, during, after. One thing against the cause as the whole story: we already saw the square at 60 s with ONE stick, before any pit; the Enemy Coder checks whether lines 419, 421 and 635 explain that too. The finding comes to you, nobody here edits Core. 3) PRIORITY: understood, slower gates are fine; our branches wait their turn. A reminder for the land: the real Hauler files still wait for the upload allowance of 1 January. 4) A QUESTION, no hurry: charcoal's heat per kilo as a column in materials.csv, as HEAT-1 meant it, would take fire.charcoal_heat_x out of the sheet he tunes in play and touch Coder 6's LoopCharcoal.cs. We do not build it; it goes on the HEAT-1 page as a proposal. My view: leave the number where he can tune it until he has locked it, then move it.
