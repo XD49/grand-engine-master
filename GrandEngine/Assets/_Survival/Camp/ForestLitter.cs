@@ -31,7 +31,7 @@ namespace GE.Survival.Camp
             {
                 int k = 310 + 8 * i; float a = Hash(t.Cell, k) * Mathf.PI * 2f, u = Hash(t.Cell, k + 1), r = K.LitterWideM * 1.6f * u * u; var at = mid + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; // most near the middle, a few well out
                 var off = at - from; if (off.magnitude < r0 + 0.15f) at = from + (off.sqrMagnitude > 1e-4f ? off.normalized : way) * (r0 + 0.15f);
-                bool stick = Hash(t.Cell, k + 2) < K.LitterStick; string kind = stick ? "stick" : "twig"; float len = 0f, cm = 0f; foreach (var q in WoodFire.Kinds) if (q.kind == kind) { len = q.len; cm = q.cm; } // THE game's stick and kindling, its size and no other (director 29 Dec, Lead 30 Dec)
+                bool stick = Hash(t.Cell, k + 2) < K.LitterStick; if (stick && K.LitterStickRate < 1f && Hash(t.Cell, 9000 + i) >= K.LitterStickRate) continue; /* FOREST-ROCKS-1 (director 12-30, "around 0.7 of the current rate"): only this share of the sticks lies; the rest, their places and sizes as before */ string kind = stick ? "stick" : "twig"; float len = 0f, cm = 0f; foreach (var q in WoodFire.Kinds) if (q.kind == kind) { len = q.len; cm = q.cm; } // THE game's stick and kindling, its size and no other (director 29 Dec, Lead 30 Dec)
                 into.Add(new Bit { At = at, Yaw = lie + 140f * (Hash(t.Cell, k + 5) - 0.5f), LenM = len, Cm = cm, Kind = kind, SinkM = Hash(t.Cell, k + 6) < K.LitterBuried ? 0.3f + 0.4f * Hash(t.Cell, k + 7) : 0f });
             }
         }
