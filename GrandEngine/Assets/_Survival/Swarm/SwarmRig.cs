@@ -132,7 +132,7 @@ namespace GE.Survival.Swarm
             if (k < 0) { if (Count >= Max) return -1; k = Count++; }
             PileReset(k); FromRaid[k] = RaidSpawn; Leaving[k] = false; Born[k] = at;
             Pos[k] = at; Vel[k] = Vector3.zero; yaw[k] = yawDeg; gait[k] = Random.value * 10f; speed[k] = Random.Range(settings.speedMs.x, settings.speedMs.y);
-            Hp[k] = Mathf.Max(1f, settings.hp); DownUntil[k] = 0f; Gen[k]++; climbT0[k] = 0f; climbPitch[k] = 0f; aimCell[k] = -1; Ring[k] = 0f; Look[k] = 0; Wind[k] = 0f; BackUntil[k] = 0f; HasRunTo[k] = 0; snowK[k] = 1f; RingDir[k] = (sbyte)(Random.value < 0.5f ? -1 : 1); hitT[k] = -9f; flinchK[k] = 0f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++; Lane[k] = Random.Range(-0.5f, 0.5f); ClimbBorn(k);
+            Hp[k] = Mathf.Max(1f, settings.hp); walkLate[k] = walkLost[k] = 0; DownUntil[k] = 0f; Gen[k]++; climbT0[k] = 0f; climbPitch[k] = 0f; aimCell[k] = -1; Ring[k] = 0f; Look[k] = 0; Wind[k] = 0f; BackUntil[k] = 0f; HasRunTo[k] = 0; snowK[k] = 1f; RingDir[k] = (sbyte)(Random.value < 0.5f ? -1 : 1); hitT[k] = -9f; flinchK[k] = 0f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++; Lane[k] = Random.Range(-0.5f, 0.5f); ClimbBorn(k);
             return k;
         }
         public enum Shape { Clump, Line }
