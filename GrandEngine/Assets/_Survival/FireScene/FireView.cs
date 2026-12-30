@@ -31,7 +31,7 @@ namespace GE.Survival.FireScene
         public static bool OneBody = true; public static int BodyTongues = 5;   // PILE-2: one flame body + a few tongues over a lit pile (off = PILE-1's spikes)
 
         const int MaxTongues = 14;   // PILE-1: a wide pile takes more tongues (was 9)
-        FireSceneSettings s; Transform coals, wood; Light lamp; ParticleSystem smoke, steam, sparks;
+        FireSceneSettings s; Transform coals, wood; Light lamp; FireLightFollow follow; ParticleSystem smoke, steam, sparks;
         Material coalMat, woodMat; Transform glowQ; Renderer glowR; ParticleSystem.MainModule steamMain; ParticleSystem.ColorOverLifetimeModule smokeCol, steamCol; ParticleSystem.EmissionModule smokeEm, steamEm, sparkEm; ParticleSystem.MainModule smokeMain, sparkMain;
         ParticleSystem.VelocityOverLifetimeModule smokeVel, steamVel, sparkVel;
         readonly Transform[] tongue = new Transform[MaxTongues]; readonly Renderer[] tongueR = new Renderer[MaxTongues];
@@ -603,8 +603,8 @@ namespace GE.Survival.FireScene
         // 1 by day, 0 by night, from the air colour (the white day's air 0.82, the night's 0.19; the sun is no guide here: the
         // valley's moon (0.35) is stronger than its white-day sun (0.25))
         // FIRE-VIEW-W 2: how much daylight a wood fire competes with: the fog colour (Dayness) or the ambient light, whichever is brighter
-        public static float WoodDay() { var a = RenderSettings.ambientLight; return Mathf.Max(Dayness(), Mathf.Clamp01((0.2126f * a.r + 0.7152f * a.g + 0.0722f * a.b - 0.1f) / 0.3f)); }
-        public static float Dayness() { var a = RenderSettings.fogColor; return Mathf.Clamp01((0.2126f * a.r + 0.7152f * a.g + 0.0722f * a.b - 0.19f) / 0.6f); }
+        public static float WoodDay() { var a = RenderSettings.ambientLight; return Mathf.Max(Dayness(), Mathf.Clamp01(((0.2126f * a.r + 0.7152f * a.g + 0.0722f * a.b) / GE.Survival.WeatherLook.DayDim.Now - 0.1f) / 0.3f)); }
+        public static float Dayness() { var a = RenderSettings.fogColor; return Mathf.Clamp01(((0.2126f * a.r + 0.7152f * a.g + 0.0722f * a.b) / GE.Survival.WeatherLook.DayDim.Now - 0.19f) / 0.6f); } // DAY-DIM-1: the day as it is, not as it is dimmed: a fire keeps its own look
         // how much of a thing 40 m away still shows through the scene's fog (1 = clear air)
         static float Fog40()
         {
@@ -623,7 +623,7 @@ namespace GE.Survival.FireScene
         // PLAY-FIX 12-19: the warm edge of this fire, m (info for gates; the warm edge is fitted to where this light on the snow fades out)
         [System.NonSerialized] public float PoolM = -1f;
         // by day the pool on the snow is lost in the sun: brighten it with the sun (Lead: the pool must show a little by day too)
-        float DayBoost() { var sun = RenderSettings.sun; return sun && sun.enabled ? 1f + 1.6f * Mathf.Clamp01(sun.intensity) : 1f; }
+        float DayBoost() { var sun = RenderSettings.sun; return sun && sun.enabled ? 1f + 1.6f * Mathf.Clamp01(sun.intensity / GE.Survival.WeatherLook.DayDim.Light) : 1f; }
         void ShowLight(Burn.Look look, float kw, float H, float dying, float sputter, bool dead)
         {
             float rootKw = Mathf.Sqrt(kw), flameShare = Mathf.Clamp01(H / Mathf.Max(0.01f, s.lightFullFlameM));
@@ -646,7 +646,16 @@ namespace GE.Survival.FireScene
                 lamp.color = Color.Lerp(lamp.color, new Color(1f, 0.45f, 0.16f), 0.6f * flameShare);
                 lamp.transform.localPosition = new Vector3(0f, Mathf.Clamp(0.3f * H, 0.15f, 0.5f), 0f);
             }
+            // FIRE-LIGHT-1: what the switch needs from this frame; FireLightFollow plans and sets both lamps after the night look has
+            // lifted this one (it runs last). A wood fire's whole light comes through the glow (its flame share is near 0): all of it
+            // follows; a fire without wood follows by its flame share, so the coals' own glow below the flame is left as it is.
+            WarmthShare = dead ? 0f : OnWood ? 1f : flameShare; LastFlicker = flicker; LastDayBoost = DayBoost();
+            if (FireLight.On && !follow) { follow = gameObject.AddComponent<FireLightFollow>(); follow.View = this; }   // made only when the switch is first used
         }
+        [System.NonSerialized] public float WarmthShare, LastFlicker = 1f, LastDayBoost = 1f;
+
+        public Light FarLight => follow ? follow.Far : null;
+        [System.NonSerialized] public FireLight.Plan LastPlan;   // FIRE-LIGHT-1: the plan last used (for gates)
 
         // FLAME LOOK: the flame's height for the output. The class limits (2.5 / 8 / 22 kW) land on knee / waist / chest steps:
         // Small 0.35 -> 0.75 m, Steady 0.75 -> 1.25 m, Big 1.25 m up to 1.8 m; Ember shows no flame unless wood on it is lit

@@ -79,6 +79,22 @@ if [ -f "$SWMD" ]; then
   if [ "$A" = "$B" ]; then say "GREEN switches-list (0 s): SWITCHES.md and the game name the same $(echo "$B" | grep -c .) switches"
   else say "RED   switches-list (0 s): SWITCHES.md and the game's list differ: only on the page: $(comm -23 <(echo "$A") <(echo "$B") | tr '\n' ' ')only in the game: $(comm -13 <(echo "$A") <(echo "$B") | tr '\n' ' ')"; RED=1; fi
 fi
+# every sheet the game reads: each row has as many fields as its first line, no name twice, none empty (a text with a comma in it makes the game refuse the whole file)
+SHN=0; SHBAD=""
+for F in "$GW/GrandEngine/Assets/StreamingAssets/Balance/numbers.csv" "$GW/GrandEngine/Assets/StreamingAssets/Tables/"*.csv; do
+  if [ ! -s "$F" ]; then SHBAD="$SHBAD$(basename "$F") is not there or empty; "; continue; fi
+  SHN=$((SHN + 1)); SHBAD="$SHBAD$(tr -d '\r' < "$F" | awk -v f="$(basename "$F")" '
+    { if (open) line = line " " $0; else { line = $0; at = NR }
+      t = line; open = (f != "numbers.csv" && gsub(/"/, "\"", t) % 2); if (open) next
+      if (f != "numbers.csv") gsub(/"[^"]*"/, "q", line)          # the tables may put a text in quotes, numbers.csv may not
+      if (line ~ /^[ \t]*$/) next
+      n = split(line, c, ","); if (!w) { w = n; next }
+      if (n != w) { printf "%s line %d has %d fields, not %d; ", f, at, n, w; next }
+      k = c[1]; gsub(/^[ \t]+|[ \t]+$/, "", k); if (k in s) printf "%s line %d: %s is there twice; ", f, at, k; s[k] = 1 }
+    END { if (open) printf "%s line %d: a quote is never closed; ", f, at; if (!w) printf "%s is empty; ", f }')"
+done
+if [ -z "$SHBAD" ]; then say "GREEN sheet-rows (0 s): $SHN sheets, every row has the right number of fields"
+else say "RED   sheet-rows (0 s): $(echo "$SHBAD" | cut -c1-600)"; RED=1; fi
 if [ -f "$PROJ/Temp/UnityLockfile" ] && ! rm -f "$PROJ/Temp/UnityLockfile" 2>/dev/null; then say "RED   unity: another Unity has the gate's checkout open"; say "GATE RED"; exit 1; fi
 
 NOCODE=""; T_ALL=$SECONDS
@@ -96,6 +112,8 @@ while IFS='|' read -r NAME TMO ARGS PASS; do
   elif grep -q "Scripts have compiler errors" "$LOG"; then WHY="Scripts have compiler errors"
   elif grep -q "another Unity instance is running\|It looks like another Unity instance" "$LOG"; then WHY="another Unity has this project open"
   elif grep -q "^SHEET REFUSED" "$LOG"; then WHY="$(grep -m1 '^SHEET REFUSED' "$LOG" | cut -c1-200)"
+  elif grep -qE "^TABLE [^ ]+ refused" "$LOG"; then WHY="$(grep -m1 -E '^TABLE [^ ]+ refused' "$LOG" | cut -c1-200)"
+  elif [ "$NAME" = seed1-start ] && ! grep -qE "^SHEET .* loaded" "$LOG"; then WHY="the game never said it loaded numbers.csv"
   elif [ "$NAME" = seed1-start ] && grep -qE "^[A-Za-z0-9_.]*Exception: " "$LOG"; then WHY="exception: $(grep -m1 -E '^[A-Za-z0-9_.]*Exception: ' "$LOG" | cut -c1-200)"
   elif [ "$CODE" != 0 ]; then WHY="exit code $CODE$(grep -m1 -E '^(RESULT|.*FAILED)' "$LOG" | cut -c1-160 | sed 's/^/: /')"
   elif [ -n "$PASS" ] && ! grep -qF "$PASS" "$LOG"; then WHY="its pass line is missing ($PASS)"

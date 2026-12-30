@@ -39,6 +39,14 @@
 - **To turn it on:** write `snow.soot,1`
 - **To turn it off again:** delete the row, or write `snow.soot,0`
 
+### A darker day
+
+- **Its name in the file:** `look.day_dim`
+- **What it does:** the calm white day gets a little darker, so loot beams, enemy lights and fire stand out more. The sun, the sky's light, the fog, the snow and the falling flakes darken together. How bright it stays is the row `look.day_dim_x` (1 = as before). Night, a clear sky and a blizzard stay as they are, and it comes and goes with the daylight at dawn and dusk.
+- **Default: OFF.** Off is the day exactly as before. Every playground that has the day clock.
+- **To turn it on:** write `look.day_dim,1`
+- **To turn it off again:** delete the row, or write `look.day_dim,0`
+
 ### The two brightest fires cast shadows
 
 - **Its name in the file:** `fire.shadow_brightest`
@@ -76,7 +84,7 @@
 - **Its name in the file:** `craft.slice`
 - **What it does:** the first crafting slice: a bench at the wake hull, built by hand from wreck metal, with its own list (warm clothes, ammo), scrap and loose cloth and powder lying round the wreck, and the axe breaking big scrap.
 - **Default: OFF.** Off is the old bench as today: its ghost by the cloth, F on it.
-- **Not finished:** in some worlds a press of F picks nothing up, and the bench can't be used after it is built.
+- **Not finished:** in some worlds there is no place for the bench at the wreck, so it can't be built there.
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
@@ -146,6 +154,14 @@
 - **Default: OFF.** Off means no cobble is laid or counted and the fire burns exactly as today.
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
+
+### A fire's light reaches as far as its warmth
+
+- **Its name in the file:** `fire.light_follows_warmth`
+- **What it does:** a fire's light on the snow ends where its warmth ends, for a small fire and a big one alike. The warmth is not changed; only the light is moved (a bigger fire lights a wider ring of snow than today). Close to the fire the light is never brighter than today, and a little softer, so the snow, stones, logs and flames there are no longer washed out to flat yellow. The rows starting `fire.light_` tune it.
+- **Default: OFF.** Off means the fire's light is exactly as today.
+- **To turn it on:** write `fire.light_follows_warmth,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.light_follows_warmth,0`
 
 ### Head light
 
@@ -227,10 +243,18 @@
 - **To turn it on:** write `enemy.water_closes,1`
 - **To turn it off again:** delete the row, or write `enemy.water_closes,0`
 
+### Work mode and weapon mode
+
+- **Its name in the file:** `play.two_modes`
+- **What it does:** Tab changes between two modes; the pack opens and closes on I instead. While the pack or a list is open Tab does nothing. Work mode is the bar as it is; the rifle stays on his back, also with empty hands. In weapon mode the bar hides and the rifle is in his hands; 1 is the rifle, 5 (or U) the head lamp; 2, 3 and 4 only give a dull "no" for now. The change takes `mode.draw_s`. What he carries is laid at his feet. With `fire.torch` on, a burning stick laid down this way stays lit; without it a loose stick can go out in the wind. A burning stick in his hand is laid flat before him and a little to his right, the flame outward so he sees it, and it warms him there at once; no room on the right, then the left, then straight ahead. Known, not mended: with a built floor under him or at all three places, a step of more than 0.6 m there, or a wall in front of each, the stick is dropped as by Q and warms him as a fire only once it lies still, up to 8 s later.
+- **Default: OFF.** Off is today: empty hands bring the rifle out, Tab is the pack.
+- **To turn it on:** write `play.two_modes,1`. Works in the play world (read as Play starts). It needs the crash site's part of MODES-1 (Coder 3).
+- **To turn it off again:** delete the row, or write `play.two_modes,0`
+
 ### A burning stick is a torch
 
 - **Its name in the file:** `fire.torch`
-- **What it does:** a burning stick in the hand burns from its far end toward the hand, about 4 minutes for a whole found stick. Over the last 20 cm before the hand the flame sinks, its pool of light draws in and gutters, and it crackles more often. Near the hand it warns once, then hurts a little each second until he lets go. The small flame sign beside the thermometer is on while the torch burns well, in any wind, and goes out as the flame sinks. Dropped it is ordinary burning wood with the weight it has left. Thrown at a fire it lies down across the pile. With it on, "the fire catches", "the fire is down to embers" and "the fire is dead" are only said for a fire within 3 m of him, or one within 8 m that he sees, never for a torch he put down.
+- **What it does:** a burning stick in the hand burns from its far end toward the hand, about 4 minutes for a whole found stick. Over the last 20 cm before the hand the flame sinks, its pool of light draws in and gutters, and it crackles more often. Near the hand it warns once, then hurts a little each second until he lets go. The small flame sign beside the thermometer is on while the torch burns well, in any wind, and goes out as the flame sinks. A split stick stands the same wind as a found one, about 11 m/s in the hand (stand-in). Dropped it is ordinary burning wood with the weight it has left. Thrown at a fire it lies down across the pile. With it on, "the fire catches", "the fire is down to embers" and "the fire is dead" are only said for a fire within 3 m of him, or one within 8 m that he sees, never for a torch he put down.
 - **Default: OFF.** Off means a held burning stick burns as today.
 - **To turn it on:** write `fire.torch,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.torch,0`

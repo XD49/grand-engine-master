@@ -53,7 +53,7 @@ namespace GE.Survival.Hud
             if (s.Warmth < 0f) return;
             Show(HudParts.WarmGlass);
             if (s.Warmth > 0f) Fill(HudParts.Warm, s.Warmth, s.Warmth <= look.lifeLow);
-            Sign(HudParts.Flame, s.Warming);
+            Sign(HudParts.Flame, s.Rising);
             if (s.Warmth >= 0.98f) return;
             // the frost fills what the warmth has left, from the far end
             var frost = Show(HudParts.Frost);
