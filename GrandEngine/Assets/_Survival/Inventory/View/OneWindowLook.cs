@@ -66,6 +66,8 @@ namespace GE.Survival.Inventory
         int Rows => Mathf.CeilToInt(PackSlots / (float)Cols);
         /// <summary>A pack place, k = 0 .. PackSlots-1 (the inventory's place BarSlots + k)</summary>
         public Rect Pack(int k) => new Rect(GridX + k % (int)Cols * Pitch, GridY + k / (int)Cols * Pitch, Cell, Cell);
+        /// <summary>Where a thing is drawn: from its place, w x h squares (1 x 1 for all today; shaped gear later only gives a size)</summary>
+        public Rect PackThing(int k, int w, int h) { var a = Pack(k); return new Rect(a.x, a.y, Cell + (Mathf.Max(1, w) - 1) * Pitch, Cell + (Mathf.Max(1, h) - 1) * Pitch); }
         public Rect Weight => new Rect(GridX, GridY + Rows * Pitch + 2f, GridWide, 30f);
         public Rect Info => new Rect(Middle.x + Pad, Weight.yMax + 12f, Middle.width - 2f * Pad, Mathf.Max(60f, Top + Height - 60f - (Weight.yMax + 12f)));
         public Rect Help => new Rect(Middle.x + Pad, Top + Height - 46f, Middle.width - 2f * Pad, 38f); // two lines of key help

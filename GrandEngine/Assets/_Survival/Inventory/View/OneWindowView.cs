@@ -30,6 +30,8 @@ namespace GE.Survival.Inventory
         public Func<int, string> WornByFlag = _ => null;
         /// <summary>A gear slot's charge, 0 to 1, or below 0: none drawn</summary>
         public Func<int, float> ChargeOf = _ => -1f;
+        /// <summary>A thing's size in squares; 1 x 1 for every thing today (shaped gear: its own step)</summary>
+        public Func<string, Vector2Int> SizeOf = _ => Vector2Int.one;
         /// <summary>Lines written by the caller: the weight under the pack (and whether it stands out), feels like, the gear line</summary>
         public string Weight = "", FeelsLike = "", GearLine = "";
         public bool WeightLoud;
@@ -52,7 +54,7 @@ namespace GE.Survival.Inventory
 
         RectTransform root, dim, win, ghost; Text ghostText; RawImage ghostIcon;
         Font font; Text leftTitle, midTitle, count, rightTitle, weight, feels, gearLine, info, help;
-        sealed class Place { public RectTransform Rt; public Image Back; public Image[] Edge; public RawImage Icon; public Text Name, Count, Label; public RectTransform Charge, ChargeFill; }
+        sealed class Place { public RectTransform Thing; public RectTransform Rt; public Image Back; public Image[] Edge; public RawImage Icon; public Text Name, Count, Label; public RectTransform Charge, ChargeFill; }
         readonly List<Place> pack = new List<Place>(), gear = new List<Place>();
         int shownVersion = -1, shownPointed = -2; bool shownHolding;
 
@@ -208,6 +210,7 @@ namespace GE.Survival.Inventory
             var avName = Write(av.rectTransform, 16, TextAnchor.MiddleCenter, dimInk, default); Stretch(avName.rectTransform, 4f); avName.text = "him";
             for (int g = 0; g < Book.Slots.Count; g++) { var o = MakePlace(Look.Gear(g), true); o.Label = Write(win, 14, TextAnchor.UpperCenter, pale, Look.GearName(g)); o.Label.text = Book.Slots[g].Name; gear.Add(o); }
             for (int k = 0; k < Inv.PackSlots; k++) pack.Add(MakePlace(Look.Pack(k), false));
+            foreach (var o in pack) o.Thing.SetAsLastSibling(); // things over every square, so a bigger one is not hidden by the next square
             weight = Write(win, 20, TextAnchor.MiddleLeft, ink, Look.Weight);
             gearLine = Write(win, 18, TextAnchor.MiddleLeft, pale, Look.GearLine);
             var ib = Box(win, "pointed at", C(24, 27, 31, 0.9f)); Put(ib.rectTransform, Look.Info);
@@ -225,9 +228,10 @@ namespace GE.Survival.Inventory
             var o = new Place();
             o.Back = Box(win, "place", C(0, 0, 0, 0.3f)); o.Rt = o.Back.rectTransform; Put(o.Rt, at);
             o.Edge = Dashes(o.Rt, edge, isGear);
-            o.Icon = Picture(o.Rt, "icon"); o.Icon.color = pale; Stretch(o.Icon.rectTransform, 4f);
-            o.Name = Write(o.Rt, 13, TextAnchor.MiddleCenter, pale, default); Stretch(o.Name.rectTransform, 3f); o.Name.horizontalOverflow = HorizontalWrapMode.Wrap;
-            o.Count = Write(o.Rt, 18, TextAnchor.LowerRight, ink, default); Stretch(o.Count.rectTransform, 4f);
+            o.Thing = Box(win, "thing", C(0, 0, 0, 0)).rectTransform; Put(o.Thing, at); // the thing is drawn at its own rect (place and size), over the squares
+            o.Icon = Picture(o.Thing, "icon"); o.Icon.color = pale; Stretch(o.Icon.rectTransform, 4f);
+            o.Name = Write(o.Thing, 13, TextAnchor.MiddleCenter, pale, default); Stretch(o.Name.rectTransform, 3f); o.Name.horizontalOverflow = HorizontalWrapMode.Wrap;
+            o.Count = Write(o.Thing, 18, TextAnchor.LowerRight, ink, default); Stretch(o.Count.rectTransform, 4f);
             if (isGear)
             {
                 o.Charge = Box(o.Rt, "charge", C(20, 20, 20, 0.9f)).rectTransform; Low(o.Charge, at.width - 8f);
@@ -275,7 +279,7 @@ namespace GE.Survival.Inventory
             for (int g = 0; g < gear.Count; g++) DrawGear(g);
             if (shownVersion == Inv.Version && shownPointed == pointed && shownHolding == grab.Held) return;
             shownVersion = Inv.Version; shownPointed = pointed; shownHolding = grab.Held;
-            int used = 0; for (int k = 0; k < Inv.PackSlots; k++) { var s = Inv.Slots[Inv.BarSlots + k]; if (!s.Empty) used++; DrawPlace(pack[k], s, Inv.BarSlots + k, false); }
+            int used = 0; for (int k = 0; k < Inv.PackSlots; k++) { var s = Inv.Slots[Inv.BarSlots + k]; if (!s.Empty) used++; var z = s.Empty ? Vector2Int.one : SizeOf(s.Id); Put(pack[k].Thing, Look.PackThing(k, z.x, z.y)); DrawPlace(pack[k], s, Inv.BarSlots + k, false); }
             count.text = $"{used} / {Inv.PackSlots}";
             info.text = About(pointed);
         }
