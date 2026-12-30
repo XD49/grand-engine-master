@@ -22,6 +22,7 @@ namespace GE.Survival.Hud.EditorTools
     {
         public static void Hollow() => HollowBegin("small_hollow.txt", RunHollow());
         public static void HollowCost() => HollowBegin("small_hollow_cost.txt", RunHollowCost(), false);
+        public static void HollowBack() => HollowBegin("small_hollow_back.txt", RunHollowBack());
         public static void HollowSquare() => HollowBegin("small_hollow_square.txt", RunHollowSquare());
         static void HollowBegin(string to, IEnumerator run, bool fixedStep = true)
         {
@@ -340,6 +341,59 @@ namespace GE.Survival.Hud.EditorTools
 
         // the thin square line in the snow round a hollow: does the fine snow layer draw it for a footprint too, with every switch off?
         // By day, from the same eye as the other pictures. Then the light is changed bit by bit, to see what makes the line
+        // a stick that burned while he was away: are its flames drawn when he is back, with fire.small_hollow off and on? And why his own steps left no print
+        static IEnumerator RunHollowBack()
+        {
+            yield return HollowWorld();
+            var home = O.Valley.Player.transform.position;
+            var he = Ground(home + new Vector3(60f, 0f, -30f));
+            foreach (bool on in new[] { false, true })
+            {
+                FirePits.SmallOn = on;
+                string name = on ? "back_on" : "back_off";
+                var stand = Ground(he + new Vector3(0f, 0f, on ? 26f : 0f));
+                var away = stand + new Vector3(4f, 0f, 4f);
+                O.Move.Place(stand, 90f);
+                yield return Kept(3);
+                DropStick(Ground(away));
+                yield return Kept(15);
+                Log($"{name}, before he goes: {LightAt(away)}; {Tongues(away)}");
+                yield return HollowStill(name + "_0_before", Ground(away));
+                O.Move.Place(Ground(he + new Vector3(700f, 0f, 0f)), 90f);
+                yield return Kept(40);
+                bool back = false;
+                System.Action<WoodFireRig.FrozenPage, Vector3> came = (f, c) => { if (f.Fires.Any(q => (q.At + c - away).magnitude < 1.5f)) back = true; };
+                Wood.PageBack += came;
+                O.Move.Place(stand, 90f);
+                yield return Until(() => back, 30);
+                Wood.PageBack -= came;
+                Say(back, name + ": its page came back");
+                float t0 = Time.time;
+                foreach (float s in new[] { 1f, 3f, 6f, 12f, 25f })
+                {
+                    while (Time.time - t0 < s) yield return Kept(0.1);
+                    Log($"{name}, {Time.time - t0:0.0} s: {LightAt(away)}; {Tongues(away)}");
+                    yield return HollowStill($"{name}_{s:00}s", Ground(away));
+                }
+            }
+            FirePits.SmallOn = false;
+            var feet = WorldFeet.I;
+            O.Move.Place(Ground(he + new Vector3(0f, 0f, 12f)), 90f);
+            yield return Kept(3);
+            int prints = feet.Prints, lands = feet.Lands;
+            var w = GateInput.WalkTo(O.Valley.Camera, O.Valley.Player.transform, Ground(he + new Vector3(10f, 0f, 12f)), 0.6f, 30f);
+            while (w.MoveNext()) { Keep(); yield return w.Current; }
+            Log($"his steps: {feet.Lands - lands} landed, {feet.Prints - prints} prints; the last without one: {feet.LastWhy}; loose snow there {Loose(he + new Vector3(5f, 0f, 12f)) * 100f:0.0} cm");
+            Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
+        }
+        static float Loose(Vector3 p) => Fine.UntouchedTop(p.x, p.z) - O.Valley.Ground.FirmHeight(p.x, p.z);
+        static string Tongues(Vector3 at)
+        {
+            var v = Object.FindObjectsByType<FireView>(FindObjectsSortMode.None).OrderBy(q => (q.transform.position - at).sqrMagnitude).FirstOrDefault();
+            if (!v) return "no fire drawn";
+            var on = v.GetComponentsInChildren<MeshRenderer>().Where(r => r.name.IndexOf("tongue", System.StringComparison.OrdinalIgnoreCase) >= 0 || r.name.IndexOf("flame", System.StringComparison.OrdinalIgnoreCase) >= 0).ToArray();
+            return $"rank {v.NearRank}, {on.Length} flame cards: " + string.Join(", ", on.Select(r => $"{r.name} {r.transform.lossyScale.y * 100f:0} cm high, middle {(r.transform.position.y - Drawn(r.transform.position)[0]) * 100f:0} cm over the snow, {(new Vector2(r.transform.position.x - at.x, r.transform.position.z - at.z)).magnitude:0.00} m off"));
+        }
         static IEnumerator RunHollowSquare()
         {
             yield return HollowWorld();
