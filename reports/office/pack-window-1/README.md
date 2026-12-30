@@ -1,4 +1,4 @@
-# PACK-WINDOW-1: the one pack and make window (steps 1 to 3 of 6, and the two modes)
+# PACK-WINDOW-1: the one pack and make window (steps 1 to 4 of 6, and the two modes)
 
 Order: home 12-30, `msgs/20261230-132153-home-to-office-order.md`. The director approved the layout ("Agree.. approve this layout").
 Branch `office/pack-window-1`, from trunk `db621ca97`. Switch `play.one_window`, default OFF. With it off nothing changes.
@@ -10,8 +10,11 @@ Branch `office/pack-window-1`, from trunk `db621ca97`. Switch `play.one_window`,
 | 1 rows | `212a03a93` | Four tables in `StreamingAssets/Tables`: `recipes`, `stations`, `craft_tabs`, `gear_slots`. A new recipe, station, tab or slot is a new row. The pack defaults to 30 places. |
 | 2 reach | `ffbced9a9` | `Inventory/Make/Reach.cs`: one question, "what stations and materials are in reach", read by the list, the have / need numbers and the queue. Pay at the start, cancel gives everything back, and the queue waits out of reach. |
 | 3 moves | `e6a813836` | `Inventory/Moves.cs`: one move function for drag, split, swap, shift-click, drag out and ctrl-click. With the switch on, the pack draws 6 x 5 and its clicks go through it. |
+| 4 window | `f41d865a7`, `09a56b814` | `Inventory/View/OneWindowLook.cs` (where everything sits, from the slot rows) and `OneWindowView.cs` (draws it, reads the mouse). EQUIPMENT: the slots around a plain figure, dashed when empty, a charge bar on a DEVICE that holds a light. PACK: 6 x 5, the count, the weight line, a box for what the mouse points at (with "worn in X now" for gear), one line of key help. MAKE: the panel and its title only (step 5). I opens it, Esc shuts it, the bar of 10 stays below it. |
 
-What is playable with the switch on, so far: the pack 6 to a row, with click moves through the one move rule. Shift, ctrl and drag need the window's own input (step 4); today's view only gets plain clicks from its caller.
+What is playable with the switch on, so far: the one window on I. Drag, right click (split, or wear / take off on gear), shift click to the bar and back, ctrl click and drag out (dropped at his feet), all through the one move rule. The window gate `HudGate.Window` plays these with the virtual keyboard and mouse.
+
+Slots come from `gear_slots.csv`: name, side (left, right, under), order. A longer or shorter list moves the places, with no code change (a test adds two rows and checks nothing overlaps). Gear the game already tracks (warm clothes, the head light, the rifle) shows in its slot from the game's own flags. Moving a light into DEVICE in the window does not yet put it on his head: that is the head light's owner line, with the make side (step 5).
 
 ## The rows
 
@@ -111,6 +114,11 @@ Home (12-30, `msgs/20261230-134154`): I may change these, only behind `play.one_
 - `Hud/World/WorldHud.cs` `Pack()`: one line, the mode word into the HUD state, with the window's switch only.
 - `Hud/HudParts.cs`, `Hud/HudState.cs`, `Hud/GameHud.cs`: the `mode sign` part. Drawn only when the word is set, so it is never drawn with the switch off. It is made from the gun name's letters until the look has a part of that name.
 
+- `Hud/GameHud.cs`: `Window` and `ShowWindow(inv)` (6 lines), made only when the window's switch is on.
+- `Hud/World/WorldHud.cs` `Pack()`: with the switch on the old pack stays shut and the window opens instead (3 lines), and the mouse goes to the window (1 line); the new `Window()` method below it feeds the window its names, weights, feels-like and the worn flags. OFF: `oneWin` is false, so the first line is the old one and nothing else runs.
+- `Hud/World/GE.Survival.Hud.World.asmdef`: reads `GE.Survival.Camp` (for `FrozenDead.ClothesOn`, read only).
+- `Loop/Editor/GateInput.cs` (a gate tool): a right mouse button.
+
 **Still to change (one line each):**
 
 1. `CrashWatch/CraftSlice.cs` `Make(int)`: it pays and gives in one step. The window pays at the start, so it needs a give-only entry, `public void Give(string recipe)`, doing what `Make` does after `Spend` (clothes: `fd.SetClothes(true)`; head light: `HeadLamp.I.Wear()`; ammo: `pat.AddMags(mags)`).
@@ -120,9 +128,9 @@ Home (12-30, `msgs/20261230-134154`): I may change these, only behind `play.one_
 5. `CrashWatch/CraftSlice.cs` `OpenList()`: with the switch on, the bench click must not open the old list (`if (GE.Survival.Inventory.OneWindow.On) return;`).
 6. `Camp/FrozenDead.cs:154` `ClothPrice`: 3 cloth with a coat, 6 without. The row holds 3. The window's reader asks `ClothPrice` while that rule lives (read only).
 7. `Loop/LoopCraft.cs:128` `MakeAxe()`: pays and gives in one step. It needs a give-only entry (the axe to the first free bar place), as in 1.
-8. `Hud/World/WorldHud.cs:99-100`: the old BY HAND tiles (axe, bench) in the pack. With the switch on, not added (the make pane draws them).
-9. `Loop/LoopInventory.cs:135` (the I debug toggle) gives way under the switch. Tab and the number keys are already the modes' (modes-1), so no line there.
-10. `Loop/LoopInventory.cs` (the call to `InventoryView.Press`): pass shift and ctrl, and route drag and drop to `Moves`.
+8. `Hud/World/WorldHud.cs:99-100`: no change needed: with the switch on the old pack, and its BY HAND tiles, stays shut.
+9. `Loop/LoopInventory.cs:135` (I): no change needed: I still flips `PackShown`, and the HUD opens the window instead of the old pack.
+10. `Loop/LoopInventory.cs`: no change needed: the window reads the mouse itself and calls the public `HandBack` and `DropOut`.
 11. `Rig/HeadLamp/HeadLamp.cs`: `Worn` and `Power` are public already, so no change. The DEVICE slot's charge bar reads them.
 12. Gun frames (`Loop/GunPlay/LoopGun.cs:418`, Coder 5): the modes already take the rifle's frame. Pistol on 3: one line in `LoopModes` once decided (above).
 13. `One/OneRig.cs:172-175`: the debug weather keys 5 to 8 still fire beside the bar in work mode, as today. Not changed; noted.
@@ -141,6 +149,9 @@ Not in this job: building (the hammer's row waits hidden), and the torch wrap (n
 | the director's three answers (hammer and bench rows, pistol slot and keys, a mode file with tests, the key readers list) | | about 25 min |
 | reading modes-1, merging it, dropping my mode file, one switch, the comparison | | about 20 min |
 | the pistol key from the row, the mode sign | | about 25 min |
-| Unity test run of steps 1-3 | | queued on lock 2 after the clump run |
+| Unity test run of steps 1-3 | | about 10 min (GATE GREEN on `4f6c33a83`) |
+| 4 window: layout, view, mouse, HUD lines, tests | 2 days | about 60 min |
+| 4 window gate with stills | | about 20 min |
+| a Unity run lost to a broken reference line | | about 5 min |
 
 The precompile can't compile a new assembly. The new `GE.Survival.Inventory.Make` and the tests were compiled by hand with Unity's own compiler and the gate's response files, and both compile clean. The tests have not run in Unity yet.

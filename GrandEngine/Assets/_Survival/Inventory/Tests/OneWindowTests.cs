@@ -67,7 +67,7 @@ namespace GE.Survival.Inventory.Tests
                 V = new Inventory(10, 30) { StackOf = id => id == "stick" ? 5 : 10 };
                 Go = new GameObject("one window test", typeof(RectTransform)); W = Go.AddComponent<OneWindowView>();
                 W.ScreenPx = () => new Vector2(1920f, 1080f);
-                W.Begin(V, null, (RectTransform)Go.transform, BarTop, B);
+                W.BeginWith(V, null, (RectTransform)Go.transform, BarTop, B);
                 W.DropOut = (p, n) => Dropped.AddRange(Moves.Take(V, p, n, out _)); W.Refused += Said.Add;
                 W.Show(true);
             }

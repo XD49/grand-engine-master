@@ -59,7 +59,10 @@ namespace GE.Survival.Inventory
         float SW => ScreenPx().x; float SH => ScreenPx().y; float U => SH / 1080f;
 
         /// <summary>into: the one HUD's canvas (1080 px high). The inventory gets its gear places from the slot rows here</summary>
-        public void Begin(Inv inv, Font type, RectTransform into, float barTop, MakeBook book = null)
+        /// <summary>The game's window: the live rows (a caller outside the make assembly never names a MakeBook)</summary>
+        public void Begin(Inv inv, Font type, RectTransform into, float barTop) => BeginWith(inv, type, into, barTop, null);
+        /// <summary>With rows of the caller's own (the tests)</summary>
+        public void BeginWith(Inv inv, Font type, RectTransform into, float barTop, MakeBook book)
         {
             Inv = inv; Book = book ?? MakeBook.Live; font = type ? type : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Gear(inv, Book);
