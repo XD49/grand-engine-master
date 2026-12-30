@@ -7,7 +7,7 @@ if (-not (Test-Path $Unity)) { Write-Output "Unity is not at $Unity : add -Unity
 $open = @(Get-Process Unity -ErrorAction SilentlyContinue).Count
 if ($open -gt 0) { Write-Output "NOT STARTED: $open Unity process(es) running. Close Unity and start this again."; exit 3 }
 if (Test-Path $out) { Write-Output "NOT STARTED: $out is there already. Give another -Tag."; exit 4 }
-$load = [math]::Round(((Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 2 -MaxSamples 5).CounterSamples | Measure-Object CookedValue -Average).Average)
+$n = 0; $load = 0; 1..8 | ForEach-Object { $n += (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average; Start-Sleep 1 }; $load = [math]::Round($n / 8) # not Get-Counter: it fails on some PCs
 Write-Output "started $(Get-Date -Format HH:mm:ss); the processor was $load % busy before"
 $p = Start-Process -FilePath $Unity -PassThru -ArgumentList "-batchmode", "-nographics", "-projectPath", "`"$project`"", "-logFile", "`"$log`"", "-executeMethod", "GE.Survival.Place.EditorTools.PlaceMeasure.RunAndQuit", "-plTag=$Tag", "-plSeeds=$Seeds"
 $null = $p.Handle; $p.WaitForExit()

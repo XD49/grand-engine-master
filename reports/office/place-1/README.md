@@ -22,8 +22,8 @@ Office, 30 December. Ordered by home (mail `20261230-085419`), after the directo
 
 - The three sleepers stand at other places than today.
 - A sleeper then stands on a place that fits the rules. Today it stands on the best place of the ring: the flattest, nearest 400 m. That is a real change.
-- The black start gets about 1 to 4 seconds shorter with the things the game has today (estimate). It does not get under 20 seconds by this alone: most of what is left is the land itself, not the search.
-- A new common kind no longer makes the start longer. Many new rare kinds add a second or two to the first start of a new world, once (estimate).
+- The black start gets about 1.5 to 4.5 seconds shorter with the things the game has today (worked out from measured parts). It does not get under 20 seconds by this alone: most of what is left is the land itself, not the search.
+- A new common kind no longer makes the start longer. Many new rare kinds (300 things of 12 kinds were tried) add about half a second at the most to the first start of a new world, once (measured on the office PC).
 - The same seed gives the same world, on your PC and on a guest's.
 - Sticks, logs, stones and the wreck stay where they are today.
 
@@ -134,7 +134,7 @@ Read from the code of `origin/office/fast-start-1 5e1e54dad` (the trunk plus the
 
 | What | Who places it | By what rule | When | Cost |
 |---|---|---|---|---|
-| **Sticks, logs, stones, reeds and the rest of the items** | `Items/ItemPlacer.cs` (office) | 64 m cells; candidates from a hash of seed, cell and thing; a row per thing with sub-biome, steepest slope, near water or a tree; of two candidates too close the higher random rank stays | Near him, on a worker thread, as pages come in | 0.8 to 4.3 ms a cell, measured 15 Dec on today's land (`reports/session-log/2026-12-15 Coder 2 - ITEMS-1 step 3.md`) |
+| **Sticks, logs, stones, reeds and the rest of the items** | `Items/ItemPlacer.cs` (office) | 64 m cells; candidates from a hash of seed, cell and thing; a row per thing with sub-biome, steepest slope, near water or a tree; of two candidates too close the higher random rank stays | Near him, on a worker thread, as pages come in | Round the crash on the 12 km land 43 to 249 ms a cell on the mean, nearly all of it cobbles (step 0, section 4); 0.8 to 4.3 ms was measured 15 Dec on today's land (`reports/session-log/2026-12-15 Coder 2 - ITEMS-1 step 3.md`) |
 | **Dead forest** | `Terrain/DeadForest.cs` (home) | 3.4 m cells, one tree at most per cell, from the seed; its middle is chosen once from the start place | Its place once at the start; trees as drawn | About 5.5 s of the black start (office mail 08:49); which part of it costs that is not read |
 | **Cover rocks** | `CrashWatch/CrashWatchRocks.cs` (Coder 3) | Cells round the start; a spot per cell from the seed; refused if steep, bare by a noise field, not seen by the Watcher, cover already near, or near water; of two too close the higher rank stays, three rounds | Once, in the black | 6 s before, 0.8 s after the speed-up (measured, one run) |
 | **The three sleepers** | `CrashWatch/CrashWatchSleepers.cs` (Coder 3) | Today's land: the Level Designer's list per seed, each place checked (36 rays to 25 m, nothing over 20 degrees) and moved up to 20 m. 12 km land: a search of spots on rings 300 to 600 m round the crash, every 5 degrees; dry, flat, seen by the Watcher, away from the others and in another direction; the flattest nearest 400 m with the easiest straight way wins | Once, in the black | Seed 2: 55.3 s before, 3.2 s after (measured, one run). 12 km land, seed 85: two places of three, "no place found" (`reports/world/land-12k-1/early_stop/sleepers.txt`, 30 Dec 01:00, commit 3bd57a433). Seed 1 failed the same way in the logs of 29 Dec; in the log of 30 Dec it has three, taken from the Level Designer's list, which seed 85 is not on. No log of fast-start-1 itself names the sleepers' count; that branch changed the search's speed, not its rule |
@@ -210,14 +210,14 @@ This is the hard part. A cell cannot know whether it holds one of 24.
 
 **The exact check, and what waits for what.** A winner that fails the exact check is replaced by the next in rank. That swap can change later picks of the same row, and the picks of every row, district and cell below that asks about it ("300 m from any sleeper"). So nothing may be built on a list that can still change:
 
-- **A new world: the whole world's list is made final behind the black.** All rows, cheap rules, choice and exact checks, on many threads, before the first picture. With the game's kinds of today that is the first sleepers' row alone: it stops at the third that fits. With hundreds of rare things later it is a second or two, once per world (section 4).
+- **A new world: the whole world's list is made final behind the black.** All rows, cheap rules, choice and exact checks, on many threads, before the first picture. With the game's kinds of today that is the first sleepers' row alone: it stops at the third that fits. With hundreds of rare things later it is about half a second, once per world (section 4).
 - **A loaded save: the list is read from the save.** It is final at once and nothing is checked again.
 - **A guest: it gets the host's final list.** Until it has arrived the guest makes no cell or district whose row asks about a world row. Rows that ask about none (the items, the boxes of 3.8) do not wait.
 - **A row added by a game update to an old save** is made final at that load, behind the load's black, and asks only about rows above it. The old rows keep their saved places (question 2).
 - **So the player cannot get there first.** No walking speed matters, because no cell that asks is made before the list is final. This is the rule that keeps 3.1's promise: the world does not depend on timing.
 - **A sleeper that comes back in play** is the one change after that. Things already standing are not worked out again: the place is checked at that moment, by the host, against what stands there (a cover rock within the sleeper's free ground, a thing the player built), and the next reserve place is taken if it fails. It is play, and it is saved.
 
-Section 4 says what the first point costs. If step 0 measures more than a few seconds on one of his PCs, the answer is the one Valheim and Terraria give, a wait when a world is made, and that would be his choice to make then.
+Section 4 says what the first point costs. Step 0 measured half a second on one thread on the office PC, so no wait when a world is made is needed. His own PC is still to be measured.
 
 **The reserve list.** It serves every thaw site, not only the sleepers (3.9). The candidates that passed the cheap rules but were not taken stay on the list in rank order. A sleeper that comes back takes the next one that is not near the player and not near a used place (question 3). Which one was taken is a change by play, and is saved.
 
@@ -228,7 +228,7 @@ Section 4 says what the first point costs. If step 0 measures more than a few se
 - If the count is still not reached, the world has fewer, and the log says which row and how many.
 - **A check over many seeds** (a batch run, as the gate has them) lists for seeds 1 to N how many of each row were placed and which wish was dropped. The sheet is tuned on that list before a player meets the gap.
 
-Today's sleeper search shows the need: on the 12 km land every rule but the straight way is a must, and on seed 85 the third sleeper finds no place (the log of 30 Dec 01:00).
+Today's sleeper search shows the need: on the 12 km land every rule but the straight way is a must, and on seed 85 the third sleeper found no place in the log of 30 Dec 01:00 (it does on the land of step 0).
 
 **The first crash site is the one special case.** It is placed before everything, by today's rule. Other crash sites are an ordinary world-scope row with a count and their own rules ("cold" is a column of the row). No code may ask for "the" crash site; a rule asks for "the nearest crash site" or "the first one" by name.
 
@@ -309,7 +309,7 @@ What happens for one seed:
 6. **The work stops when three are taken.** The rest of the 256 are never checked; those that passed the cheap rules stay as the reserve list.
 7. If the 256 run out before three are taken, the row starts again without `way_25`, then without `turn_60`. If it is still short, the world has fewer and the log says so.
 
-**What differs from today, for the sleepers' owner.** Today's search checks every spot and takes the best: the flattest, nearest 400 m, with the easiest way. This row takes the first in rank order that fits. A sleeper then stands on a fitting place, not on the best place of the ring. That is what makes the cost small, and it is the same rule for a kind with a hundred places. If "nearest 400 m" matters, it is written as a narrower ring (350 to 450 m) with the wide ring as the fallback, which the must and wish columns can say. How many exact checks three sleepers need is not known until step 0 measures how many spots pass; section 4's figure for the sleepers rests on that.
+**What differs from today, for the sleepers' owner.** Today's search checks every spot and takes the best: the flattest, nearest 400 m, with the easiest way. This row takes the first in rank order that fits. A sleeper then stands on a fitting place, not on the best place of the ring. That is what makes the cost small, and it is the same rule for a kind with a hundred places. If "nearest 400 m" matters, it is written as a narrower ring (350 to 450 m) with the wide ring as the fallback, which the must and wish columns can say. Step 0 counted 15 to 100 exact checks for the three sleepers on nine seeds (section 4).
 
 "Many sleepers per world, not easy to find" is a second row, `sleeper`, with `where` and a count for the whole land and no ring round the crash. Its numbers are the director's; none are invented here.
 
@@ -406,10 +406,10 @@ His ruling: the sleeper is the top of a ladder of thaw sites; small ones come fi
 
 **The reserve list, widened to every thaw site.**
 - **It is not searched and not stored.** A row's candidates and ranks come from the seed (3.3). The winners stand; the rest that passed the cheap rules are the reserve, in rank order. The world's list already runs the cheap rules on all of them at creation, so the reserve costs nothing more.
-- **Coming back:** `back_days` after a site was thawed, the next reserve spot stands that is not near a player, not near a used place and not on something he built. A sleeper-size site gets its exact check at that moment, on a worker: about 4 spots x 16 ms (estimate, section 4). A small one gets none.
+- **Coming back:** `back_days` after a site was thawed, the next reserve spot stands that is not near a player, not near a used place and not on something he built. A sleeper-size site gets its exact check at that moment, on a worker: a few ms a spot when asked cheaply, and 4 to 10 spots pass for one that fits (section 4). A small one gets none.
 - **Why not a search when needed:** it would give another answer on another PC or after a load, and the seed's list is already there.
 - **Saved:** per site one row of about 60 bytes (place, state, time thawed, which rank it took). 300 sites are about 20 KB. The reserve is not saved.
-- **Cost at world creation (estimates from section 4):** one ladder step is one row: about 1,200 spots x 0.6 ms = 0.7 s on one thread, 0.05 s on many. Six steps: about 4 s on one thread, 0.3 s on many. Only sleeper-size winners add exact checks (3 winners: about 0.2 s). So many small sites are cheap; the cost grows with the number of steps, not of sites.
+- **Cost at world creation:** one ladder step is one row of about 1,200 spots. Twelve such rows with 25 places each took 0.4 to 0.5 s on one thread (section 4), so six steps cost about 0.25 s. A step with the sleeper's full rules costs more: the first sleepers' row took 0.02 to 0.16 s for three places. The cost grows with the number of steps, not of sites.
 - **If the reserve runs out** the site waits. The seed check of 3.3 lists how many reserve spots each row has.
 
 Not built today: nothing brings a sleeper back (READ `CrashWatch/CrashWatchSleepers.cs:11`).
@@ -472,46 +472,74 @@ He decided on 31 Dec that the biomes follow the land, with six special places la
 
 ## 4. Numbers
 
-Measured numbers are from one run each on the office PC. Everything else is an estimate with what it rests on. **Step 0 measures these before anything is built.**
+**Measured in step 0**, 31 Dec, on the 12 km land, on `office/fast-start-1` `8a898375d` with `office/forest-rocks-1` `0625a2034`. Office PC: i7-13700, 24 threads, 63 GB. No other Unity project ran (the "1" in the files is the check's own helper). Seeds 1, 2 and 19 were measured alone; seeds 4, 7, 21, 40, 85 and 91 afterwards, when other sessions may have started work. An earlier round gave the same within about a tenth, except single values of a few ms. No refused sheet, no exception. All lines: `step0_office.txt` and `step0_office_more_seeds.txt` in this folder.
 
-| What | Number | Kind |
-|---|---|---|
-| Black start today with the speed-up, second start, seeds 1, 2, 19 | 19.7, 25.1, 25.5 s | Measured (office mail 08:49) |
-| Of that: sleepers on seed 2 | 3.2 s | Measured |
-| Of that: cover rocks | about 0.8 s | Measured |
-| Of that, not placement: dead forest 5.5, valley map 3, far land 3, crash layout 1 to 4 s | | Measured (same mail) |
-| "A search that took no time" would leave on seeds 2 and 19 | about 21 and 22.6 s | Measured by the Enemy Coder (same mail) |
-| A cell of common things | 0.8 to 4.3 ms on a worker | Measured 15 Dec, today's land. On the 12 km land: not measured |
-| One reading of the land at a point with its water and biome | 0.29 to 0.60 ms | Measured 15 Dec, today's land |
-| One exact check of a spot (36 rays, water, sight, way) | at most about 16 ms on one thread | Estimate: 55.3 s on seed 2 for at most 3 x 1,152 spots |
-| Threads against one thread on the office PC | about 17 times | Measured on the sleeper search (55.3 to 3.2 s). The director's PC: not measured |
+| What | Seed 1 | Seed 2 | Seed 19 | The page's estimate before |
+|---|---|---|---|---|
+| One reading of a point: height, slope, sub-biome, tier, water within 25 m | 1.4, 4.2, 1.2, 0.0, 10.8 µs | 1.2, 3.3, 1.1, 0.0, 10.5 | 1.1, 3.3, 0.9, 0.0, 9.0 | 290 to 600 µs |
+| A rare row's cheap rules at a spot, stopped at the first that fails | 14 µs | 14 | 13 | 600 µs |
+| One exact check as today's code asks it, mean / middle / most | 25 / 4.5 / 240 ms | 132 / 38 / 569 | 47 / 6.5 / 591 | at most 16 ms |
+| Of that, the straight way, mean | 21 ms | 125 | 43 | not known |
+| The straight way asked from the heights alone, mean | 0.18 ms | 0.21 | 0.21 | |
+| Today's sleepers, on all threads | 1.1 s | 4.0 | 2.5 | 3.2 on seed 2 |
+| Today's cover rocks, on all threads | 0.5 s | 0.7 | 0.7 | about 0.8 |
+| The crash's layout | 1.3 s | 3.3 | 3.9 | 1 to 4 |
+| The land itself | 14.6 s | 14.0 | 14.3 | |
+| The dead forest's middle | 0.5 s | 0.9 | 0.2 | 5.5 for the forest |
+| Spots that pass every must of the sleepers | 1 in 4.1 | 1 in 7.3 | 1 in 9.5 | 1 in 4, a guess |
+| The new sleepers' row on ONE thread, today's questions | 0.21 s | 6.5 | 0.95 | 0.2 |
+| The same, asked cheaply | 0.12 s | 0.16 | 0.09 | |
+| The world's list, 12 rows of 25, one thread | 0.42 s | 0.46 | 0.40 | about 9, and 19 for the exact checks |
+| The same on all threads | 0.11 s | 0.14 | 0.11 | 1 to 2 |
+| A cell of items round the crash, mean / middle / most | 68 / 56 / 259 ms | 116 / 54 / 1428 | 107 / 57 / 2374 | 0.8 to 4.3 |
+| Of that, cobbles alone, mean | 67 ms | 111 | 105 | |
 
-**What the new system would cost (all estimates).**
+The world's list was tried with stand-in rules: 12 rows, 25 places each, dry, not steep, the 36 rays as the exact check. It had no sight line and no straight way. All 300 were placed on all nine seeds, with 519 to 592 exact checks on one thread, so under two a winner. One thread and all threads gave the same places.
 
-| What | Number | Rests on |
-|---|---|---|
-| The world's list, one row, whole land | 1,200 spots x 0.6 ms = about 0.7 s on one thread, about 0.05 s on many | The point reading above and 17 times |
-| The world's list, 12 rows | about 9 s on one thread, under 1 s on many, once per world | Same. 12 rows is a guess at the kinds home's order names |
-| The world's list with today's kinds (the first sleepers' row: 256 spots in the ring) | about 0.15 s on one thread | 256 x 0.6 ms |
-| The exact check of the first sleepers' row, behind the black, a new world | 3 winners x about 4 spots x 16 ms = about 0.2 s on one thread | The exact check above. 4 spots a winner is a guess: how many spots pass is not measured |
-| The exact check of all winners when the game has hundreds of rare things, behind the black, a new world, once | 300 winners x 4 spots x 16 ms = about 19 s on one thread, about 1 to 2 s on many | Same. 300 and 4 are guesses |
-| Per frame on the main thread | No placement work; only making the objects of a cell that comes in, as the items do today | Not measured here. Target: under 0.5 ms a frame; the long KEPT run now queued gives the items' real figure |
-| **Black start it would leave, second start, today's kinds** | **seed 1 about 19, seed 2 about 21.5, seed 19 about 23 s** | Today's figure less the sleepers and rocks, plus about 0.4 s for the list and its exact checks. Seed 1's own share of sleepers and rocks was not measured apart |
-| The same when the game has hundreds of rare things | A new world: 1 to 2 s more, once. A loaded save: as above, the list is read | The row above |
-| Memory | Under 1 MB: about 3,600 candidates of the world's rows at about 64 bytes, plus the cells near him as today | Count times size; not measured |
-| Save | About 20 KB: about 300 world-scope rows at about 60 bytes | The KEPT row's fields; the queued long run gives the real bytes a row |
+**What this leaves of the black start, second start, today's kinds** (worked out, not measured: today's figure less the sleepers and the cover rocks, plus the new row on one thread):
 
-**What this says plainly.** With the things the game has today, the placement system takes about 4 seconds out of the black start on seeds 2 and 19, and less on seed 1. Rare kinds added later give a part of that back on the first start of a new world. It does not reach home's target of under 20 seconds on those seeds. The seconds that are left belong to the dead forest, the valley map, the far land and the crash layout. Those are not searches for a place, and this plan does not touch them.
+| | Seed 1 | Seed 2 | Seed 19 |
+|---|---|---|---|
+| Today with the speed-up (office mail, 30 Dec) | 19.7 s | 25.1 s | 25.5 s |
+| With the placement system | about 18.2 s | about 20.6 s | about 22.4 s |
+
+**Still estimates:** memory under 1 MB; about 20 KB in the save for 300 things; no placement work on the main thread (target under 0.5 ms a frame).
+
+### Where the plan must change
+
+1. **The cheap questions are part of step 1.** Today's code asks for the exact distance to water every 50 m along the straight way. That is what costs 21 to 125 ms a spot on the mean. Asked from the heights alone, the yes or no was the same on all 2,304 spots of nine seeds. Water asked as "is any within 25 m" was the same on all but 3 of 2,304. Without this, seed 2 would take 6.5 s on one thread, longer than today. With it, no seed took more than 0.16 s.
+2. **The 3 spots that differ must be read before step 1 is called equal** (one each on seeds 4, 7 and 91). Until then the water question is not proven to be the same rule.
+3. **A row has to be able to pass more spots than it has.** The sleepers needed 15 to 100 exact checks for three places, not 12. The world's rows needed under two each.
+4. **The wish for a straight way is nearly always dropped.** It held on 2 of 9 seeds (21 and 91). The sleepers' owner and the director should know: on this land "an easy way there" is seldom to be had together with the musts. All nine seeds got three sleepers, also seed 85.
+5. **No waiting screen for the world's list is needed**, even on one thread (3.3).
+6. **Many threads help less than thought:** 3.3 to 4.5 times, not 17. Nothing in the plan rests on it any more.
+7. **Step 5 must not copy the items' cost.** A cell round the crash takes 43 to 249 ms on the mean and up to 2.8 s at the worst (seed 85), nearly all of it cobbles. It runs on a worker thread, not in the picture. The likely cause is that a cobble on a gravel bar asks for the exact distance to water at every spot; this was read in the code, not proven. It can be mended alone, in the items' own file, before step 5.
+
+### Found on the way, for others
+
+- **Today's sleepers' search could get most of this without the new system:** the straight way is worked out in `CrashWatchSleepers.Way`, and only its water count needs the dear question. That is Coder 3's file; the places would have to be proven the same.
+- **Seed 91: the crash's layout takes 153 s and finds no place.** It did so in both rounds (183 s the first time).
+- **Seeds 21, 85 and 91 take 22 to 24 s for the land**, where the others take 14.
+
+### The director's own PC: not measured yet
+
+One command, from the repository's top folder, with Unity closed and nothing heavy running:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File reports/office/place-1/measure.ps1 -Tag laptop
+```
+
+It writes `reports/office/place-1/step0_laptop.txt` and changes nothing in the game. On the office PC it took five and a half minutes once the project was imported. Two rows decide: the world's list on one thread (over about 3 s would bring back the question of a waiting screen), and the sleepers' row asked cheaply.
 
 ## 5. What changes for the player
 
 - **The three sleepers stand elsewhere** than today, on both lands. On today's land they come from the Level Designer's list; under the system they come from the rule, as they already do on the 12 km land.
-- **On the 12 km land a seed that today gets fewer than three sleepers gets three**, when a wish can be dropped (seed 85 in the log of 30 Dec: two of three).
+- **Three sleepers on every seed tried**, under today's search and under the new row (nine seeds). Seed 85 found two in the log of 30 Dec, and finds three now.
 - **Cover rocks**: the same places if the proof of step 4 holds; else they change and the step says so before it is switched on.
 - **Items**: nothing. Step 5 is refused if one id differs.
-- **The black start**: about 1 to 4 s shorter (section 4).
+- **The black start**: about 1.5 to 4.5 s shorter (section 4).
 - **A sleeper stands on a place that fits, not on the best place of its ring** (3.8).
-- **The first start of a new world, later**: when the game has many rare kinds, a second or two more behind the black, once per world (estimate). Nothing is worked out after the black lifts.
+- **The first start of a new world, later**: when the game has many rare kinds, up to about half a second more behind the black, once per world (section 4). Nothing is worked out after the black lifts.
 - **An old save**: keeps what it has. With every switch off the game is today's game.
 - **Later**: boxes, foundries and other crash sites appear by their rows when their content exists. That is new content, not this plan.
 
@@ -519,7 +547,7 @@ Measured numbers are from one run each on the office PC. Everything else is an e
 
 Each step is its own branch and its own switch, OFF. Off is today's game to the byte, proven each time by the same check as KEPT-1 (off: nothing made, nothing saved).
 
-**Step 0. Measure (no switch, no game change).** A batch check times, on seeds 1, 2 and 19 on the 12 km land: one point reading, one exact check, one cell of items, and each of today's placers. It replaces the estimates of section 4. A day.
+**Step 0. Measure (no switch, no game change). Done on the office PC, 31 Dec; the director's PC is left.** A batch check times, on seeds 1, 2 and 19 on the 12 km land: one point reading, one exact check, one cell of items, and each of today's placers. It replaces the estimates of section 4. A day.
 
 **Step 1. Sleepers alone, in shadow. Switch `place.shadow`.** New folder `Place/` (office): the candidates, the ranks, the choice, the must and wish rules, the world scope, and `Tables/places.csv` with one row, the first three sleepers, carrying today's numbers. With the switch on the system works out the three places and writes them to the log beside today's. Today's sleepers still stand where today's code puts them. No line in another owner's file.
 
@@ -542,17 +570,14 @@ Each step is its own branch and its own switch, OFF. Off is today's game to the 
 
 ## 7. Weak points and what is not known
 
-- **The costs in section 4 are estimates** until step 0. The point reading was measured on today's land, not the 12 km land.
-- **The speed-up by threads is the office PC's.** The director's PC was not measured.
+- **Section 4 is measured on the office PC only.** The director's PC was not measured.
 - **Why the dead forest costs 5.5 s was not read.** If it is a search for its middle, it could become a row; we did not check.
 - **The exact check on far land** uses the same land calls as near land. We did not test them at 5 km from the start.
-- **The whole world's list is final behind the black.** That is cheap with today's kinds and an estimate of 1 to 2 s with hundreds of rare things on the office PC's threads; on one thread it is about 19 s. Step 0 must measure it on the director's PC.
-- **Seed 85's missing sleeper** is from the log of 30 Dec 01:00 (commit 3bd57a433) and was not run again on fast-start-1 or land-forest-1. We found no newer log that names it.
+- **The world's list was measured with stand-in rules.** Real rows with a sight line or a long way to check cost more.
 - **Large things that shape the ground** (a base that flattens its site) must be known before the ground near them is made. The world's list is early enough for that, but the land's stamps (`Terrain/LandStamps.cs`) were not read closely.
 - **A sheet tuned in the middle of a save** moves common things; their taken ones are found again within 5 cm or counted as "no longer grows". That is today's behaviour of the items too.
 - **Valheim's saved positions, Minecraft's and Factorio's saves** are guessed, as marked.
 - **The numbers of candidates** (4 a district, 600 m, the `tries` of the example rows) are the design's first values, not tuned.
-- **How many spots pass the sleepers' rule is not known.** The saving on the sleepers rests on stopping at the third that fits; step 0 counts it.
 - **"Biome" for the boxes was read as the four tiers.** Since 31 Dec it means the land's own biomes (3.10); the boxes' rows then name those. "Range" is read as boxes per 600 m district. If the director means another thing by either, the row's `where` and `scope` change, not the system.
 - **The boxes' numbers in 3.8 are stand-ins.**
 - **Spawn types (3.9):** not read: whether an edge rock wears out, when swarm bodies are made beyond "from a sleeper", and the forest's litter code. `back_days` = 20 is a guess. The thaw ladder's rows are empty: his.
