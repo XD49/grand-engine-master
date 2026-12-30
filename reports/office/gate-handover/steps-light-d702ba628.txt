@@ -1,0 +1,3 @@
+compile|900|-quit|
+hand-light-off|900|-executeMethod GE.Survival.LoopScene.EditorTools.HandLightGate.RunAndQuit -hlOut <GATE_WORK>/light-d702ba628-off.txt|HAND LIGHT GATE
+hand-light-on|900|-executeMethod GE.Survival.LoopScene.EditorTools.HandLightGate.RunAndQuit -hlOut <GATE_WORK>/light-d702ba628-on.txt -hlOn -mySwitches <GATE_WORK>/sw-lights.csv|HAND LIGHT GATE
