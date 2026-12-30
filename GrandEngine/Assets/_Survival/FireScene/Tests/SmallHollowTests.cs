@@ -126,6 +126,34 @@ namespace GE.Survival.FireScene.Tests
             Assert.IsTrue(w.Pits.Took(C, 0.02f)); Burn(1f, 1f); Assert.AreEqual(d + 0.02f, Pit.Depth, 0.003f, "the wood's melt takes it"); w.Pits.Took(C, 1f); Burn(1f, 1f); Assert.AreEqual(d + 0.05f, Pit.Depth, 0.003f, "and no more than fell");
         }
 
+        // every press draws tiles again in its frame: ten fires dropped together take turns, and each keeps its half-second beat
+        sealed class Counts : IWoodSnow, IWoodSnowRing, IWoodSnowRim, IWoodSnowBowl
+        {
+            public GridWoodSnow S; public int Now; public readonly System.Collections.Generic.Dictionary<Vector2, int> Each = new System.Collections.Generic.Dictionary<Vector2, int>();
+            public float SurfaceAt(Vector2 p) => S.SurfaceAt(p); public float Melt(Vector2 p, float r, float m) => S.Melt(p, r, m); public float ShelterAt(Vector2 p) => 0f;
+            public void ClearRing(Vector2 p, float a, float b) => S.ClearRing(p, a, b); public void FeatherRim(Vector2 p, float a, float b) => S.FeatherRim(p, a, b);
+            public float LooseAt(Vector2 p) => S.LooseAt(p); public float BowlAt(Vector2 p, out float r) => S.BowlAt(p, out r); public float Sink(Vector2 p, float a, float b, float c, float d, float e) => S.Sink(p, a, b, c, d, e);
+            public bool Bowl(Vector2 p, float r, float d, float e) { Now++; Each.TryGetValue(p, out int n); Each[p] = n + 1; return S.Bowl(p, r, d, e); }
+        }
+        [Test] public void ManyFiresPressInTurnEachAtItsOwnBeat()
+        {
+            var c = new Counts { S = new GridWoodSnow(field) { Prints = () => prints } }; w = new WoodFire(new WoodFireSettings { throwP = 0f }) { Snow = c };
+            for (int k = 0; k < 10; k++)
+            {
+                float x = 4f + 2.5f * (k % 5), z = k < 5 ? 6f : 13f, y = c.SurfaceAt(new Vector2(x, z)) + 0.01f; var p = w.MakeOf("stick", 2f, 0.15f, 0f, new Vector3(x - 0.075f, y, z), new Vector3(x + 0.075f, y, z)); w.Pieces.Add(p);
+            }
+            int most = 0, all = 0; const int Steps = 400;
+            for (int t = 0; t < Steps; t++)
+            {
+                foreach (var p in w.Pieces) for (int i = 0; i < p.S.Length; i++) { p.S[i].Kg = p.S[i].Kg0; p.S[i].S = SegState.Burning; p.S[i].Heat = 1f; p.S[i].Charred = true; }
+                c.Now = 0; w.Step(0.1f, Vector2.right, 0f); most = Mathf.Max(most, c.Now); all += c.Now;
+            }
+            int live = 0; foreach (var p in w.Pits.Pits) if (p.Live && p.Hollow) live++; Debug.Log($"SMALL-HOLLOW ten fires: {live} hollows, {all} presses in {Steps} steps, at most {most} in one step");
+            Assert.AreEqual(10, live); Assert.LessOrEqual(most, 2, "never all in one step"); Assert.AreEqual(10, c.Each.Count);
+            foreach (var n in c.Each.Values) Assert.AreEqual(Steps / 5, n, 5, "each about every half second");
+            foreach (var p in w.Pits.Pits) Assert.AreEqual(p.Depth, Snow - prints.TopHeight(p.At.x, p.At.y), 0.01f, "drawn as deep as it is");
+        }
+
         // a stick does not sink by itself: its pieces go down with the floor
         [Test] public void TheStickLiesOnTheHollowsFloor()
         {

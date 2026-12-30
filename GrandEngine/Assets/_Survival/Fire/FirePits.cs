@@ -33,12 +33,12 @@ namespace GE.Survival.Fire
         public sealed class Pit { public Vector2 At; public float R, Kw, BurnS; public bool Live, Inner;
             // SMALL-HOLLOW-1: Hollow = still a small fire's hollow, not a pit; Depth = its floor under the snow top; Fresh = snow that
             // fell into it and has not melted; Turn = how far it has gone over into a pit (0..1); Edge = its soft edge, m
-            public bool Hollow; public float Depth, Fresh, Turn, Edge; internal float Top; internal bool Seen;
+            public bool Hollow; public float Depth, Fresh, Turn, Edge; internal float Top; internal bool Seen, Want;
             // how far its burnt wood reaches from its middle, m, and how far those pieces do, whole
             internal float Hot, Wood;
         }
         public readonly List<Pit> Pits = new List<Pit>();
-        float acc;
+        float acc; readonly List<Pit> wait = new List<Pit>(); int aStep; // SMALL-HOLLOW-1: the hollows still to press, and how many a step
 
         public static float EdgeSpeed(WoodFireSettings s, float kw, float r)
         {
@@ -57,7 +57,7 @@ namespace GE.Survival.Fire
 
         public void Step(WoodFire w, float dt, bool write)
         {
-            var s = w.Set; acc += dt; if (!write) return; float st = acc; acc = 0f;
+            var s = w.Set; acc += dt; if (!write) { Press(w, aStep); return; } Press(w, wait.Count); float st = acc; acc = 0f;
             if (s.pitSpeedUp <= 0f || w.Snow == null) return;
             foreach (var p in Pits) p.Live = false;
             var bowl = SmallOn ? w.Snow as IWoodSnowBowl : null;
@@ -73,7 +73,7 @@ namespace GE.Survival.Fire
             foreach (var p in Pits)
             {
                 if (!p.Live) { p.Kw = 0f; continue; }
-                if (p.Hollow) { Span(w, p); if (StepHollow(w, bowl, p, st)) continue; }
+                if (p.Hollow) { Span(w, p); if (StepHollow(w, bowl, p, st, p.Turn > 0f)) continue; }
                 // a new pit clears its middle once (Lead 12-17: a snow lump in the middle of a fire is a bug; the edge only clears
                 // outward from pitStartM). Snow put on the fire later stays: the smother is the wood's own melt's business
                 if (!p.Inner && w.Snow is IWoodSnowRing r00) { r00.ClearRing(p.At, -1f, p.R); p.Inner = true; }
@@ -83,7 +83,17 @@ namespace GE.Survival.Fire
                 if (w.Snow is IWoodSnowRing ring) ring.ClearRing(p.At, Mathf.Max(0f, r0 - 0.05f), p.R);
                 if (s.pitRimM > 0f && w.Snow is IWoodSnowRim rim) rim.FeatherRim(p.At, p.R, s.pitRimM);
             }
+            aStep = Mathf.CeilToInt(wait.Count * dt / Mathf.Max(dt, s.snowEveryS) - 0.001f); Press(w, aStep);
         }
+        // every press draws the snow's fine tiles round it again in that frame, so many fires do not press in the same one: they take
+        // turns over the steps until the next write, each at its own beat
+        void Press(WoodFire w, int most)
+        {
+            var bowl = SmallOn ? w.Snow as IWoodSnowBowl : null; int n = Mathf.Min(most, wait.Count);
+            for (int i = 0; i < n; i++) { var p = wait[i]; if (!p.Want) continue; p.Want = false; if (bowl != null && p.Hollow) Press(bowl, p); }
+            wait.RemoveRange(0, n);
+        }
+        static void Press(IWoodSnowBowl bowl, Pit p) { if (p.Depth > 0.005f && !bowl.Bowl(p.At, p.R, p.Depth, p.Edge)) p.Depth = 0f; }
 
         // ---- SMALL-HOLLOW-1 (home's order 29 Dec, point 2; home's PressBowl 2b14c9700) ----
         // One dropped burning stick melted a hole 1 m wide at once. With the switch on, a fire under hollowKw starts a small round
@@ -132,7 +142,7 @@ namespace GE.Survival.Fire
         }
 
         // one step of a hollow; false: it is a pit now (or the snow layer cannot hold one), so today's rule does this step
-        bool StepHollow(WoodFire w, IWoodSnowBowl bowl, Pit p, float st)
+        bool StepHollow(WoodFire w, IWoodSnowBowl bowl, Pit p, float st, bool atOnce)
         {
             if (bowl == null) { p.Hollow = false; p.R = Mathf.Max(p.R, w.Set.pitStartM); return false; }
             var s = w.Set; float top = w.Snow.SurfaceAt(p.At); p.Edge = Mathf.Max(LeastEdgeM, s.hollowEdgeM);
@@ -151,7 +161,8 @@ namespace GE.Survival.Fire
                 p.Depth = Mathf.Max(0f, p.Depth - bowl.Sink(p.At, r0, p.R, s.pitRimM, p.Turn, k)); p.Turn = k; top = w.Snow.SurfaceAt(p.At);
             }
             p.Top = top; if (p.Turn >= 1f - 1e-4f) { p.Hollow = false; p.R = s.pitStartM; p.Depth = 0f; return false; }
-            if (p.Depth > 0.005f && !bowl.Bowl(p.At, p.R, p.Depth, p.Edge)) p.Depth = 0f;
+            // going over into a pit the grid's snow sinks in this step, so the floor is pressed in it too
+            if (atOnce || p.Turn > 0f) { p.Want = false; Press(bowl, p); } else if (!p.Want) { p.Want = true; wait.Add(p); }
             return true;
         }
         /// <summary>How far a small fire's hollow lies under the snow top here, m (0: none)</summary>
@@ -180,7 +191,7 @@ namespace GE.Survival.Fire
             foreach (var p in Pits) { float d = Vector2.Distance(p.At, xz); if (d <= Reach(s, p, kw) && d < bd) { bd = d; at = p; } }
             if (at == null) { at = new Pit { At = xz, R = StartM(s, kw), Hollow = true }; Pits.Add(at); Born(w, at); }
             if (!at.Hollow) return; Span(w, at); at.Kw = kw; at.Live = true; float r = Mathf.Max(s.meltRadiusM, 0.1f), a = Mathf.PI * r * r;
-            for (float left = Mathf.Min(burnedS, 3600f); left > 0f; left -= 2f) { float st = Mathf.Min(2f, left); if (!StepHollow(w, bowl, at, st)) return; Took(at.At, kw * s.meltShare * st / (s.meltKjPerKg * s.snowRho * a)); }
+            for (float left = Mathf.Min(burnedS, 3600f); left > 0f; left -= 2f) { float st = Mathf.Min(2f, left); if (!StepHollow(w, bowl, at, st, true)) return; Took(at.At, kw * s.meltShare * st / (s.meltKjPerKg * s.snowRho * a)); }
         }
         /// <summary>Burnt wood that came back (a load) lies in the hollow its fire had: read it from the snow, so it is not under snow</summary>
         public void Found(WoodFire w, Vector2 xz)
