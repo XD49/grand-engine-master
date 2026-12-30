@@ -32,10 +32,14 @@ namespace GE.Survival.Terrain
         // the last lands' starts: StartPlaceM is asked before and after the land is made
         static readonly Dictionary<int, Vector2> starts = new Dictionary<int, Vector2>(); static readonly object gate = new object(); static Table rulesOf, factsOf, passesOf;
         public static string KeyNow() { if (!On) return ""; var sb = new System.Text.StringBuilder("geo"); foreach (var name in new[] { "biome_rules", "land_facts", "start_passes" }) { var spec = TableReader.Spec(name); foreach (var r in TableReader.Get(name).Rows) { sb.Append('|').Append(r.Id); foreach (var c in spec.Columns) if (c.Name != "id") sb.Append(',').Append(!r.Has(c.Name) ? "" : c.Kind == CellKind.Text ? r.Text(c.Name) : r.Number(c.Name).ToString("R", System.Globalization.CultureInfo.InvariantCulture)); } } return sb.ToString(); }
+        // the tables were read again: an old start may be wrong. Every land notes the tables it was made with, or the next question would throw its start away and cut the rivers again
+        static void Fresh() { lock (gate) { var a = TableReader.Get("biome_rules"); var b = TableReader.Get("land_facts"); var c = TableReader.Get("start_passes"); if (a != rulesOf || b != factsOf || c != passesOf) { starts.Clear(); rulesOf = a; factsOf = b; passesOf = c; } } }
+        /// <summary>How many lands' biomes were worked out this Play: one a start, for the gate</summary>
+        public static int Made { get; private set; } [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetMade() => Made = 0;
         /// <summary>The start of a seed's 12 km land; makes the net when this seed's land was not made yet (about as long as the land itself)</summary>
         public static Vector2 StartOf(int seed, float seedWindToward)
         {
-            lock (gate) { var a = TableReader.Get("biome_rules"); var b = TableReader.Get("land_facts"); var c = TableReader.Get("start_passes"); if (a != rulesOf || b != factsOf || c != passesOf) { starts.Clear(); rulesOf = a; factsOf = b; passesOf = c; } } // the tables were read again: an old start may be wrong
+            Fresh();
             lock (gate) if (starts.TryGetValue(seed, out var v)) return v; // asked often
             return new LandGeo(seed, NetKeep.Get(seed, Land12k.Net(seed)), seedWindToward).Start;
         }
@@ -45,7 +49,7 @@ namespace GE.Survival.Terrain
         /// <summary>From a net as it was made: before the valley map lifts the ground under its lakes to their ice. seedWindToward: the seed's regional wind, the bearing it blows toward</summary>
         public LandGeo(int seed, ValleyNet net, float seedWindToward)
         {
-            var sw = System.Diagnostics.Stopwatch.StartNew(); Net = net; N = net.N; var F = TableReader.Get("land_facts")["land12k"]; var rows = TableReader.Get("biome_rules").Rows; biome = new byte[N * N]; Ids = new string[rows.Count + 1]; Ids[0] = "";
+            Fresh(); Made++; var sw = System.Diagnostics.Stopwatch.StartNew(); Net = net; N = net.N; var F = TableReader.Get("land_facts")["land12k"]; var rows = TableReader.Get("biome_rules").Rows; biome = new byte[N * N]; Ids = new string[rows.Count + 1]; Ids[0] = "";
             if (F == null || rows.Count == 0) { Fault = "land_facts.csv or biome_rules.csv has no rows"; Debug.LogError("LAND GEO: " + Fault); Tiers = new LandTiers(net); Keep(seed); return; }
             WindFromDeg = F.Number("wind_from_deg"); if (WindFromDeg < 0f) WindFromDeg = Mathf.Repeat(seedWindToward + 180f, 360f);
             var rules = new Rule[rows.Count];
