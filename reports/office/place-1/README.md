@@ -582,3 +582,49 @@ Each step is its own branch and its own switch, OFF. Off is today's game to the 
 - **The boxes' numbers in 3.8 are stand-ins.**
 - **Spawn types (3.9):** not read: whether an edge rock wears out, when swarm bodies are made beyond "from a sleeper", and the forest's litter code. `back_days` = 20 is a guess. The thaw ladder's rows are empty: his.
 - **Type A at the same spot** means a stick lies again exactly where he took it. He asked for that; at a camp it can read as a dispenser.
+
+## 8. Step 1, built (31 Dec)
+
+The sheet `Tables/places.csv`, its chooser and the switch `place.shadow` (OFF, in `SWITCHES.md`). With the switch on, the game writes the sheet's places in its log beside today's sleepers. Nothing is placed by the sheet yet.
+
+**Proven**
+
+- **OFF is as today:** a real start on the 12 km land with its forest, seed 1, off and on: the three sleepers stand in the same places, no error, no refused sheet. Off, no object is made.
+- **The sheet's rules hold:** seeds 1 to 40 on both lands ([check_office.txt](check_office.txt)). Every place was judged again with today's own questions, and came out the same the second time.
+- 31 unit tests are green.
+
+| Seeds 1 to 40 | 12 km land | today's land |
+|---|---|---|
+| Sleepers' places now | 119 | 76 |
+| By the sheet | 120 | 112 |
+| Seeds with fewer than now | 0 | 4 (15, 22, 28, 39) |
+| All wishes kept | 5 seeds | 7 seeds |
+| Straight way dropped | 26 seeds | 13 seeds |
+| Straight way and direction dropped | 9 seeds | 20 seeds |
+| Search now, mean (all threads) | 1,381 ms | 171 ms |
+| By the sheet, mean (one thread) | 115 ms | 81 ms |
+
+- **The 4 seeds with fewer:** 38 of the 76 places of today's land cannot be seen by the Watcher. The row says "seen", so the sheet refuses them. Step 2 should switch the sleepers over on the 12 km land only.
+- **One row for a new kind** still holds while its conditions are in the sheet. A new condition is one column and its code.
+- **`key`:** how many of a kind must exist, 0 when empty. Too few is red in the check; the game refuses no world.
+
+**The two calls for others**
+
+- `Places.Ask()` once at the start, then wait for `Places.Ready`.
+- `Places.Of(row)`: the row's places, in order.
+- `Places.NextSpare(row, him, notNearM, used, out spot)`: the next free place not near him. The caller saves the numbers in `used`.
+
+**Water that the land's question overlooks (home's code, not changed)**
+
+- `Info(x, z, reach)` and `WaterWithin` find some water only when asked further than that water lies. Seed 5, spot 66: water at 2.7 m is not found by a question to 27 m and is found by one to 29 m.
+- Today's sleeper search asks to 29 m and keeps 25 m. It overlooks water inside that on 20 of 7,168 spots ([check_water.txt](check_water.txt)). The sheet asks the same way and gave the same answer on every spot.
+- None of the 427 places chosen in the 40-seed check was such a spot.
+- The likely cause, read and not proven: the river part of the search is skipped when the nearest river line is further than the asked reach.
+
+**Not proven**
+
+- The switch in a real start was tried on seed 1 only, and not on today's land.
+- The Watcher's eye in the check over seeds is a stand-in; the game's own eye was used in the real start.
+- The director's PC was not measured.
+
+**For the director:** nothing to see. The sheet only writes in the log.
