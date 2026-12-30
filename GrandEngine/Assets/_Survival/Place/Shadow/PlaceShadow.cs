@@ -12,7 +12,7 @@ namespace GE.Survival.Place
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Hook() { PlaceSwitch.ShadowOn = Begin; if (PlaceSwitch.Shadow) Begin(); Places.OnAsk += PlaceStart.Begin; if (Places.Asked) PlaceStart.Begin(); }
-        static void Begin() { var go = new GameObject("PLACE-1 shadow"); DontDestroyOnLoad(go); go.AddComponent<PlaceShadow>(); Places.Ask(); }
+        static PlaceShadow I; static void Begin() { Places.Ask(); if (I) return; /* the crash world's restart runs the start hooks again while this object lives on */ var go = new GameObject("PLACE-1 shadow"); DontDestroyOnLoad(go); I = go.AddComponent<PlaceShadow>(); }
 
         Transform doneFor;
         void Update()
@@ -43,7 +43,7 @@ namespace GE.Survival.Place
     // Places' starter: made only when a system has asked (Places.Ask). Works the lists out once for each crash world
     public sealed class PlaceStart : MonoBehaviour
     {
-        internal static void Begin() { var go = new GameObject("PLACE-1 places"); DontDestroyOnLoad(go); go.AddComponent<PlaceStart>(); }
+        static PlaceStart I; internal static void Begin() { if (I) { I.doneFor = null; return; } var go = new GameObject("PLACE-1 places"); DontDestroyOnLoad(go); I = go.AddComponent<PlaceStart>(); }
         Transform doneFor;
         void Update()
         {

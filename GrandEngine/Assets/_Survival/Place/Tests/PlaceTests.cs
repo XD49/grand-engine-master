@@ -60,5 +60,13 @@ namespace GE.Survival.Place.Tests
         }
         [Test] public void ARowThatIsNotThereGivesNothing() { Assert.AreEqual(0, Places.Of("no_such_row").Count); Assert.IsFalse(Places.NextSpare("no_such_row", C, 0f, new int[0], out _)); }
         [Test] public void EachSpotIsAskedOnce() { int n = 0; var r = Rule(Row); Go(r, 5, _ => { n++; return n % 40 == 0; }, _ => 90f); Assert.LessOrEqual(n, r.Tries); }
+
+        // the switch file is read at the same moment as the statics' reset, in no fixed order: the reset must leave the switch alone (it did not on 31 Dec)
+        [Test] public void The_reset_at_the_start_leaves_the_switch_as_it_is()
+        {
+            bool was = PlaceSwitch.Shadow; var on = PlaceSwitch.ShadowOn; PlaceSwitch.ShadowOn = null;
+            try { PlaceSwitch.Shadow = true; typeof(PlaceSwitch).GetMethod("ResetStatics", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).Invoke(null, null); Assert.IsTrue(PlaceSwitch.Shadow); }
+            finally { PlaceSwitch.Shadow = was; PlaceSwitch.ShadowOn = on; }
+        }
     }
 }

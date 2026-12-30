@@ -17,7 +17,7 @@ namespace GE.Survival.Place
     {
         static bool shadow; public static System.Action ShadowOn; // the shadow's own start (Place/Shadow); with the switch off it is never called
         public static bool Shadow { get => shadow; set { bool was = shadow; shadow = value; if (value && !was) ShadowOn?.Invoke(); } }
-        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { shadow = false; ShadowOn = null; }
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => ShadowOn = null; // never the switch itself: SheetRows.EarlyStatics sets it at this same moment, in no fixed order, and puts it back at the end of Play
     }
 
     /// <summary>A wish: kept while the count can be reached with it, dropped when it cannot. way_25: the straight way from the row's point has no step over 25 degrees; turn_60: at least 60 degrees from the others, seen from that point</summary>
