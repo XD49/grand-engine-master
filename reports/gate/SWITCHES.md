@@ -104,12 +104,6 @@
 - **To turn it on:** write `crash.wall_solid,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.wall_solid,0`
 
-### The snow banks at the wreck are lower and further off
-
-- **What it does:** the banks of snow and torn earth round the wreck are half as high, and none stands within 2.5 m of a hull. So nothing blocks the way in and out, or the view.
-- **Default: OFF.** Off, the banks are as Art made them: up to 2 m high, and some touch the hull's open ends.
-- **Start a new world after changing it.** The ground changes.
-
 ### The patrol searches with lights
 
 - **Its name in the file:** `crash.patrol_search`
