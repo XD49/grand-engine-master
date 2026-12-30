@@ -155,6 +155,22 @@
 - **To turn it on:** write `gear.head_lamp,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `gear.head_lamp,0`
 
+### Battery bar
+
+- **Its name in the file:** `hud.battery_bar`
+- **What it does:** a thin bar low in the place of anything with a battery, like a durability bar: pale when full, orange, then red when low, dark red when empty. Loose power cells and a spare head light show it in the pack and the hotbar. The head light on his head shows it in one small place to the right of the open pack. That place is only for looking: a click there does nothing. No number and no new gauge.
+- **Default: OFF.** Off means no bar and no place beside the pack. The head light itself needs `gear.head_lamp,1`.
+- **To turn it on:** write `hud.battery_bar,1`
+- **To turn it off again:** delete the row, or write `hud.battery_bar,0`
+
+### His legs reach the ground under loose snow
+
+- **Its name in the file:** `anim.knee_reach`
+- **What it does:** his feet stand on the firm ground his body stands on, not on top of the loose snow. He stands and walks with straighter legs in fresh snow, instead of half squatting. Best seen standing still in untrodden snow, from the side. With it on, his hips also follow the ground more slowly, so they do not bob: the row `anim.knee_hips_s` in numbers.csv. Nobody has judged it in play yet.
+- **Default: OFF.** Off means his feet stand on top of the loose snow, as before.
+- **To turn it on:** write `anim.knee_reach,1` (read as Play starts). Works in every world with this body.
+- **To turn it off again:** delete the row, or write `anim.knee_reach,0`
+
 ### Machines drop parts
 
 - **Its name in the file:** `loot.parts`
@@ -186,6 +202,14 @@
 - **Default: OFF.** Off is how the machines walk today.
 - **To turn it on:** write `enemy.trail_reread,1`
 - **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
+
+### Machines: some climb high walls
+
+- **Its name in the file:** `enemy.climb_high`
+- **What it does:** about half of the machines climb a wall of any height: up, over the top and down the other side. The other half gnaws at it. A part of the wall that stands out half a metre or more stops the climbers there. How many climb, how fast, and how wide such a lip must be: the rows starting `enemy.climb_`.
+- **Default: OFF.** Off is how it is today: they go over a wall up to 1.5 m high, and go round or gnaw at a higher one.
+- **To turn it on:** write `enemy.climb_high,1`. In the swarm playground: Alt+T, the panel on the left.
+- **To turn it off again:** delete the row, or write `enemy.climb_high,0`
 
 ### Machines: they do not turn back at a ledge
 
@@ -262,7 +286,7 @@
 ### The Watcher: a storm and trees hide him
 
 - **Its name in the file:** `watch.poor_sight`
-- **What it does:** in a storm, or with three trees standing within 6 m of him, the Watcher sees him only poorly. It cannot lock on, and wanted falls. A storm is a blizzard whose own wind is 10 m/s or more; an ordinary night (6 m/s) does not hide him. Fog alone never hides him. The numbers are the rows `watch.hide_storm_wind_ms`, `watch.hide_trees_m` and `watch.hide_trees_n`.
+- **What it does:** in a storm, or with three trees standing within 6 m of him (a stump under 1.5 m does not count), the Watcher sees him only poorly. It cannot lock on, and wanted falls. A storm is a blizzard whose own wind is 10 m/s or more; an ordinary night (6 m/s) does not hide him. Fog alone never hides him. The numbers are the rows `watch.hide_storm_wind_ms`, `watch.hide_trees_m`, `watch.hide_trees_n` and `watch.hide_tree_min_m` (lower ones are stumps and do not count).
 - **Default: OFF.** Off is how it is today: weather and trees make no difference to the Watcher. It does something only where the Watcher's gaze itself is on (`WatchGazeSettings`, off today).
 - **To turn it on:** write `watch.poor_sight,1`
 - **To turn it off again:** delete the row, or write `watch.poor_sight,0`
