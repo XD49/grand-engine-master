@@ -50,7 +50,7 @@ namespace GE.Survival.Fire.Tests
             float cool = HeatRule.TimeS(r, kg, 0f);
             Assert.That(cool, Is.InRange(30f * 60f, 3f * 3600f), "out of the fire it keeps warm for about an hour");
             float c = HeatRule.Step(-10f, r, kg, 750f, 1f, -10f, tau);
-            Assert.AreEqual(to + (-10f - to) * UnityEngine.Mathf.Exp(-1f), c, 0.05f, "one time constant: 63 % of the way");
+            Assert.AreEqual(to + (-10f - to) * UnityEngine.UnityEngine.Mathf.Exp(-1f), c, 0.05f, "one time constant: 63 % of the way");
         }
 
         [Test]
@@ -104,9 +104,9 @@ namespace GE.Survival.Fire.Tests
             float F() => (float)(r.NextDouble() * 4.0 - 1.0);
             for (int k = 0; k < 20000; k++)
             {
-                float h = Mathf.Abs(F()), q = F() * 3f, self = F(), cool = Mathf.Abs(F()), cap = 0.5f + Mathf.Abs(F()) * 40f, dt = 0.1f, snow = Mathf.Abs(F()), cover = Mathf.Abs(F());
-                Assert.AreEqual(Mathf.Max(0f, h + (q - cool * h) * dt / cap), HeatRule.Catching(h, q, cool, cap, dt));
-                Assert.AreEqual(Mathf.Max(0f, h + (q + self - cool * h - snow * 0.12f - cover) * dt / cap), HeatRule.Catching(h, q + self, cool, cap, dt, snow * 0.12f, cover));
+                float h = UnityEngine.Mathf.Abs(F()), q = F() * 3f, self = F(), cool = UnityEngine.Mathf.Abs(F()), cap = 0.5f + UnityEngine.Mathf.Abs(F()) * 40f, dt = 0.1f, snow = UnityEngine.Mathf.Abs(F()), cover = UnityEngine.Mathf.Abs(F());
+                Assert.AreEqual(UnityEngine.Mathf.Max(0f, h + (q - cool * h) * dt / cap), HeatRule.Catching(h, q, cool, cap, dt));
+                Assert.AreEqual(UnityEngine.Mathf.Max(0f, h + (q + self - cool * h - snow * 0.12f - cover) * dt / cap), HeatRule.Catching(h, q + self, cool, cap, dt, snow * 0.12f, cover));
             }
         }
     }
