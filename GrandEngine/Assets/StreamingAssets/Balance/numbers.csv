@@ -304,6 +304,7 @@ fire.shadow_area_m,30,m (stand-in),1,200
 fire.shadow_margin,0.25,share (stand-in),0,5
 fire.shadow_fade_s,0.8,seconds,0,10
 crash.low_berm_share,0.5,how much of a bank's height is left with crash.low_berm on (stand-in),0,1
+crash.low_berm_ahead_share,0.15,the same for the bank ahead of a rebuilt hull: its row is 2.0 m but the bed leaves 0.4 to 0.7 m of it today (stand-in),0,1
 crash.low_berm_clear_m,2.5,m: no bank stands this near a hull with crash.low_berm on (stand-in),0,10
 crash.low_berm_ease_m,2.5,m more until a bank has its height again (stand-in),0.1,10
 crash.low_berm_rock_m,10,m: no lone boulder or edge rock stands this near a hull with crash.low_berm on (stand-in),0,40

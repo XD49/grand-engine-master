@@ -646,7 +646,7 @@ namespace GE.Survival.CrashWatch
             foreach (var p in Puts)
             {
                 if (!p.WalkIn || p.Side != null) continue; /* a hull on its side rolled there: it pushed no bank ahead */ var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var a = p.W(p.F.DugA); var b = p.W(p.F.DugB); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + LowBerm.AheadM);
-                if (!CrashBerm.Find("ahead", p.Name, out var ab)) continue; float hi = LowBerm.High(ab.HighAt(H01(Seed, Puts.IndexOf(p), 34))), rim = SoftRim(g, a + ahead, b + ahead, ab.Falloff, hi);
+                if (!CrashBerm.Find("ahead", p.Name, out var ab)) continue; float hi = LowBerm.HighAhead(ab.HighAt(H01(Seed, Puts.IndexOf(p), 34))), rim = SoftRim(g, a + ahead, b + ahead, ab.Falloff, hi);
                 Stamp(g, CrashBerm.Stamp(ab, "bank ahead of " + p.Name, a + ahead, b + ahead, hi, rim)); Banks.Add((a + ahead, b + ahead, ab.Half + rim));
             }
             // THE SHELF (director 12-29): on steep land the crash cuts a flat place beside the wake hull's open end for the pile and the near fire.

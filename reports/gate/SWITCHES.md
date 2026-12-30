@@ -118,7 +118,7 @@
 - **Its name in the file:** `crash.low_berm`
 - **What it does:** the banks of snow and torn earth round the wreck are half as high, and none stands within 2.5 m of a hull. So nothing blocks the way in and out, or the view.
 - **Default: OFF.** Off, the banks are as Art made them: up to 2 m high, and some touch the hull's open ends.
-- **Its numbers:** `crash.low_berm_share`, `crash.low_berm_clear_m`, `crash.low_berm_ease_m` in the numbers table.
+- **Its numbers:** `crash.low_berm_share`, `crash.low_berm_ahead_share`, `crash.low_berm_clear_m`, `crash.low_berm_ease_m` in the numbers table.
 - **Start a new world after changing it.** The ground changes.
 - **To turn it on:** write `crash.low_berm,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.low_berm,0`

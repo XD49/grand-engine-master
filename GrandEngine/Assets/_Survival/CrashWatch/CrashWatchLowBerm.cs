@@ -8,14 +8,16 @@ namespace GE.Survival.CrashWatch
     // Today's wreck: Art's banks are bent, drawn and solid shape by the same sum. The rebuild: the ground's own berm (CrashBerm) gets the lower crest and stands that much further out: ahead of the hull, and to both sides of the track.
     public static class LowBerm
     {
-        public static bool On; public static float Share = 0.5f, ClearM = 2.5f, EaseM = 2.5f, RockM = 10f;
-        public static void ReadSheet() { Share = CrashWatchSheet.Early("crash.low_berm_share", Share); ClearM = CrashWatchSheet.Early("crash.low_berm_clear_m", ClearM); EaseM = CrashWatchSheet.Early("crash.low_berm_ease_m", EaseM); RockM = CrashWatchSheet.Early("crash.low_berm_rock_m", RockM); }
+        public static bool On; public static float Share = 0.5f, AheadShare = 0.15f, ClearM = 2.5f, EaseM = 2.5f, RockM = 10f;
+        public static void ReadSheet() { Share = CrashWatchSheet.Early("crash.low_berm_share", Share); AheadShare = CrashWatchSheet.Early("crash.low_berm_ahead_share", AheadShare); ClearM = CrashWatchSheet.Early("crash.low_berm_clear_m", ClearM); EaseM = CrashWatchSheet.Early("crash.low_berm_ease_m", EaseM); RockM = CrashWatchSheet.Early("crash.low_berm_rock_m", RockM); }
         /// <summary>how far ahead of a hull its own bank's crest lies, m</summary>
         public static float AheadM => 1.5f + (On ? ClearM : 0f);
         /// <summary>how much further out from the track a side bank's crest lies, m</summary>
         public static float AsideM => On ? ClearM : 0f;
         public static float High(float m) => On ? m * Share : m;
-        public static string Key => On ? $"/low berm {Share}/{ClearM}" : "";
+        /// <summary>the crest of a bank ahead of a hull. Its row (2.0 m) is not what stands today: the hull's bed cuts it down to 0.37 to 0.70 m. Moved out of the bed it stands whole, so it has a share of its own.</summary>
+        public static float HighAhead(float m) => On ? m * AheadShare : m;
+        public static string Key => On ? $"/low berm {Share}/{AheadShare}/{ClearM}" : "";
     }
     public sealed partial class CrashWatchRig
     {
