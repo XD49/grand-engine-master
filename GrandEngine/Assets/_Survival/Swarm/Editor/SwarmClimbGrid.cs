@@ -1,0 +1,141 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GE.Survival.FireScene;
+using GE.Survival.Loop.Grid;
+using GE.Survival.Loop.GunPlay;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GE.Survival.Swarm.EditorTools
+{
+    // SWARM-CLIMB-1 on the pieces HE places (the director 30 Dec: "Can we test with the grid wall?"): the siege scene, a slab, and wall, floor and
+    // stair pieces set by GridBuild's own calls and its own rules (PieceOk, FloorOk), square to the swarm's map and turned 30 degrees off it.
+    //   -batchmode -nographics -executeMethod GE.Survival.Swarm.EditorTools.SwarmClimbGrid.Go [-climbRed]
+    public static class SwarmClimbGrid
+    {
+        const string Scene = "Assets/_Survival/Loop/Siege/Scenes/Survival_SiegePlay.unity";
+        static bool red; static int fails, seen, exc; static string exc1; static double t0; static readonly List<string> lines = new List<string>(); static readonly Stack<IEnumerator> job = new Stack<IEnumerator>();
+        static SwarmRig rig; static SwarmLife life; static GridBuild g; static LoopGun gun; static GridBuild.Slab slab; static Vector3 spot; static float gnaw0;
+        static void Say(string s) { lines.Add(s); Debug.Log("CLIMBGRID " + s); } static void Check(bool ok, string s) { if (!ok) fails++; Say($"{(ok ? "ok    " : "FAILED")} {s}"); }
+        public static void Go()
+        {
+            red = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-climbRed") >= 0; EditorSceneManager.OpenScene(Scene); t0 = EditorApplication.timeSinceStartup; fails = exc = 0; seen = -1; exc1 = ""; lines.Clear(); job.Clear(); job.Push(Run());
+            Application.logMessageReceived += (m, s, t) => { if (t == LogType.Exception && exc++ == 0) exc1 = m + " " + s; };
+            EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        static void Step()
+        {
+            if (EditorApplication.timeSinceStartup - t0 > 2700) { Check(false, "in time"); End(); return; } if (!EditorApplication.isPlaying || Time.frameCount == seen) return; seen = Time.frameCount; Time.captureFramerate = 30;
+            var cb = Object.FindAnyObjectByType<ColdBody>(); if (cb) { cb.Hold = true; cb.Warmth = cb.Health = 100f; } if (gun) gun.GateHeal();
+            try { while (job.Count > 0) { var j = job.Peek(); if (!j.MoveNext()) { job.Pop(); continue; } if (j.Current is IEnumerator i) { job.Push(i); continue; } return; } End(); } catch (System.Exception e) { Check(false, "EXCEPTION " + e); End(); }
+        }
+        static void End()
+        {
+            EditorApplication.update -= Step; Check(exc == 0, $"no exception while it played: {exc} {exc1}"); Say($"RESULT climbing on the grid's pieces{(red ? " (RED RUN: the switch stays off)" : "")}: {(fails == 0 ? "PASSED" : fails + " FAILED")}");
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/climb-grid-1")); Directory.CreateDirectory(dir); File.WriteAllLines(Path.Combine(dir, red ? "gate_red.txt" : "gate.txt"), lines); Time.captureFramerate = 0; EditorApplication.Exit(fails == 0 ? 0 : 1);
+        }
+        static IEnumerator Frames(int n) { while (n-- > 0) yield return null; }
+        static IEnumerator Known() { yield return Frames(5); int n = 0; while (rig.settings.climbHigh && !rig.FacesKnown && n++ < 900) yield return null; yield return Frames(90); }
+
+        // ---- building, by the grid's own calls ----
+        static string why = ""; static int refused;
+        static GridWall Put(int x, int z, int lv, int stair = -1) { var k = new Vector2Int(x, z); bool ok = stair >= 0 ? g.StairOk(slab, k, lv, out why) : g.PieceOk(slab, k, lv, out why); if (!ok) { refused++; Say($"note     the grid refuses a piece at {k}, level {lv}: {why}"); return null; } return g.SetWall(slab, k, lv, stair); }
+        static void Lay(IEnumerable<Vector2Int> cells, int lv)
+        {
+            var left = cells.ToList(); bool more = true;
+            while (more && left.Count > 0) { more = false; foreach (var k in left.ToArray()) { float top = g.BaseY(slab, k, lv); if (!g.PieceAt(slab, k, lv - 1)) foreach (var d in GridWall.D4) { var f = g.FloorAt(slab, k + d, lv); if (f) top = f.TopY; } if (!g.FloorOk(slab, k, lv, top, out why)) continue; g.SetFloor(slab, k, lv, top); left.Remove(k); more = true; } }
+            if (left.Count > 0) { refused++; Say($"note     the grid refuses {left.Count} floor pieces, the first at {left[0]}: {why}"); }
+        }
+        static IEnumerable<Vector2Int> Square(int r, bool ring) { for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (!ring || Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) == r) yield return new Vector2Int(x, z); }
+        static void Ring(int r, int high, System.Func<int, int, int, bool> hole = null) { for (int lv = 0; lv < high; lv++) foreach (var k in Square(r, true)) if (hole == null || !hole(k.x, k.y, lv)) Put(k.x, k.y, lv); }
+        static void Down()
+        {
+            rig.Clear(); if (slab == null) return; foreach (var f in slab.Floors) if (f) Object.DestroyImmediate(f.gameObject); foreach (var w in slab.Walls) if (w) Object.DestroyImmediate(w.gameObject); g.Slabs.Remove(slab); if (slab.View) Object.DestroyImmediate(slab.View.gameObject); if (slab.Root) Object.DestroyImmediate(slab.Root.gameObject); slab = null;
+        }
+        static Vector3 Mid { get { var m = g.CellWorld(slab, Vector2.zero); m.y = rig.Host.Ground.SurfaceHeight(m.x, m.z); return m; } }
+        // turned: the slab off the swarm's map by a third of a cell and 30 degrees, as he will set it; else square to it, cell on cell
+        static void New(bool turned) { Down(); var at = new Vector3(Mathf.Floor(spot.x) + 0.5f, spot.y, Mathf.Floor(spot.z) + 0.5f); if (turned) at += new Vector3(0.37f, 0f, 0.21f); slab = g.SetSlab(at, turned ? 30f : 0f, g.bigSlabR); rig.Host.Player.Place(Mid + Vector3.up * 0.15f, 180f); Physics.SyncTransforms(); }
+        static Vector3 Local(Vector3 p) => Quaternion.Euler(0f, -slab.Yaw, 0f) * (p - Mid);
+
+        // ---- watching, measured as in the test yard's own check ----
+        sealed class Seen { public int Send, Climbers, Up, Over, In, Walked, MaxUp, Gnaws, Broken, Held, NoFeet, OneFoot, FarBody, Falls, Bad; public float HighY, LongS, FirstS = -1f; }
+        static readonly Collider[] near = new Collider[48]; static bool Touch(Vector3 p, float m) { int n = Physics.OverlapSphereNonAlloc(p, m, near, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (SwarmFace.Solid(near[i])) return true; return false; }
+        static IEnumerator Watch(string name, int r, float secs, Seen s, bool gnaws = false, Vector3? him = null, int n = 12)
+        {
+            rig.Clear(); life.settings.gnawDps = gnaws ? gnaw0 : 0f; if (him.HasValue) rig.Host.Player.Place(him.Value, 0f); BreakBase = slab.Walls.Count(w => w && !w.Blocking); yield return Known(); Random.InitState(100);
+            var me = Mid; var at = new Vector3(me.x, 0f, me.z - 24f); at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z); s.Send = rig.SpawnGroup(at, me - at, n, SwarmRig.Shape.Clump); for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climber(k)) s.Climbers++;
+            int u0 = rig.HighClimbs, o0 = rig.HighOver, f0 = rig.HighFalls, g0 = life.Gnaws; var up = new float[SwarmRig.Max]; var was = new bool[SwarmRig.Max]; var In = new HashSet<int>(); var walk = new HashSet<int>(); rig.FallWhy.Clear();
+            for (float t = 0f; t < secs; t += Time.deltaTime)
+            {
+                int now = 0; for (int k = 0; k < rig.Count; k++)
+                {
+                    if (!rig.IsAlive(k)) continue; var p = rig.Pos[k]; float gy = rig.Host.Ground.SurfaceHeight(p.x, p.z); var d = Local(p); float y = p.y - Mid.y;
+                    if (rig.OnWall(k))
+                    {
+                        now++; was[k] = true; up[k] += Time.deltaTime; s.LongS = Mathf.Max(s.LongS, up[k]); s.HighY = Mathf.Max(s.HighY, y); if (s.FirstS < 0f) s.FirstS = t;
+                        if (rig.Holds(k) && p.y - gy > 0.5f) { s.Held++; int on = 0; for (int l = 0; l < 4; l++) if (Touch(rig.DrawnFoot(k, l), 0.2f)) on++; if (on == 0) s.NoFeet++; else if (on == 1) s.OneFoot++; bool rolls = rig.EdgeRoll(k) > 0.05f && rig.EdgeRoll(k) < 0.95f; if (!Touch(rig.DrawnMid(k), rolls ? 0.65f : 0.9f)) s.FarBody++; }
+                    }
+                    else { up[k] = 0f; if (Mathf.Abs(d.x) < r - 0.6f && Mathf.Abs(d.z) < r - 0.6f && y < 1f) (was[k] ? In : walk).Add(k); }
+                    if (p.y < gy - 0.3f || (!rig.OnWall(k) && p.y > gy + 1.6f)) s.Bad++;
+                }
+                s.MaxUp = Mathf.Max(s.MaxUp, now); yield return null;
+            }
+            s.Up = rig.HighClimbs - u0; s.Over = rig.HighOver - o0; s.Falls = rig.HighFalls - f0; s.Gnaws = life.Gnaws - g0; s.In = In.Count; s.Walked = walk.Count; s.Broken = slab.Walls.Count(w => w && !w.Blocking) - BreakBase; foreach (var w in rig.FallWhy.Take(4)) Say($"note     let go: {w}");
+            Say($"ROW | {name} | lip row {rig.settings.climbLipM:0.00} | sides open {rig.SidesOpen}, shut {rig.SidesShut} | climbers {s.Climbers} of {s.Send} | up {s.Up} | over {s.Over} | in over the wall {s.In} | in by walking {s.Walked} | fell {s.Falls} | on the wall at once {s.MaxUp}, highest {s.HighY:0.0} m | gnawed {s.Gnaws}, broken {s.Broken} | {s.Held} body-frames up: no foot {s.NoFeet}, one foot {s.OneFoot}, body far {s.FarBody} | first up {s.FirstS:0.0} s, longest {s.LongS:0.0} s | in the air or under {s.Bad}");
+            for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climber(k) && !In.Contains(k) && !walk.Contains(k)) { var d = Local(rig.Pos[k]); Say($"note     climber {k} is not in: {d:0.0} from the middle, {rig.ClimbNote(k)}"); break; }
+        }
+        static int BreakBase; static bool Clean(Seen s) => s.Held > 0 && s.Falls == 0 && s.NoFeet == 0 && s.OneFoot == 0 && s.FarBody == 0 && s.Bad == 0;
+
+        // how far a floor's edge stands out from the face under it, asked with rays every 5 cm along the south side
+        static void Measure(string name, int r, int lv, float outM)
+        {
+            var q = Quaternion.Euler(0f, slab.Yaw, 0f); float y = Mid.y + lv - 0.04f - 0.03f; var post = new List<float>(); var panel = new List<float>(); Physics.SyncTransforms();
+            for (float x = -r + 0.3f; x <= r - 0.3f; x += 0.05f)
+            {
+                var from = Mid + q * new Vector3(x, 0f, -r - outM - 2f); float a = SwarmFace.Ray(new Vector3(from.x, y, from.z), q * Vector3.forward, 6f), b = SwarmFace.Ray(new Vector3(from.x, Mid.y + lv - 0.5f, from.z), q * Vector3.forward, 6f); if (a < 0f || b < 0f) continue;
+                var c = g.PieceAt(slab, new Vector2Int(Mathf.RoundToInt(x), -r), lv - 1); (c && c.HasPole && Mathf.Abs(x - Mathf.Round(x)) < 0.24f ? post : panel).Add(b - a);
+            }
+            string Of(List<float> l) => l.Count == 0 ? "none" : $"{l.Min():0.0000} to {l.Max():0.0000} m ({l.Count} rays)"; Say($"MEASURED {name}: the floor's edge stands out from a panel {Of(panel)}, from a post {Of(post)}");
+        }
+        static void Snow(float m, int sign) { var G = rig.Host.Ground; for (int i = -9; i <= 9; i++) for (int j = -9; j <= -5; j++) { var p = Mid + new Vector3(i, 0f, j); int a = Mathf.RoundToInt((p.x - G.Origin.x) / G.Cell), b = Mathf.RoundToInt((p.z - G.Origin.y) / G.Cell); G.ChangeSnow(a, b, sign * m); } typeof(SwarmRig).GetMethod("ReadGround", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(rig, null); }
+
+        static IEnumerator Run()
+        {
+            float w0 = Time.realtimeSinceStartup; while (!(rig = Object.FindAnyObjectByType<SwarmRig>()) || rig.Host == null || !rig.Host.Ready || !rig.Host.Player || !(g = Object.FindAnyObjectByType<GridBuild>()) || !(gun = Object.FindAnyObjectByType<LoopGun>()) || !gun.Ready) { if (Time.realtimeSinceStartup - w0 > 300f) { Check(false, "the siege scene came up"); yield break; } yield return null; }
+            yield return Frames(150); life = rig.GetComponent<SwarmLife>(); var S = rig.settings; gnaw0 = life.settings.gnawDps; foreach (var o in SwarmBreaker.All.ToArray()) Object.Destroy(o.gameObject); rig.Clear();
+            // flat ground near the start, 24 m clear to the south
+            var G = rig.Host.Ground; float best = 1e9f; var st = rig.Host.Player.transform.position; for (int i = -4; i <= 4; i++) for (int j = -3; j <= 3; j++) { var c = st + new Vector3(i * 8f, 0f, j * 8f); float lo = 1e9f, hi = -1e9f; for (int a = -10; a <= 10; a += 2) for (int b = -28; b <= 10; b += 2) { if (!G.Contains(c.x + a, c.z + b)) { hi = 1e9f; continue; } float h = G.SurfaceHeight(c.x + a, c.z + b); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); } if (hi - lo < best - 0.01f) { best = hi - lo; spot = c; } } spot.y = G.SurfaceHeight(spot.x, spot.z);
+            Say($"=== the siege scene, the spot {spot:0.0} (level to {best:0.00} m). FORCED: the pieces are free, his health is held, he is moved by code; the climb row {S.climbSpeedMs:0.0} m/s; in every row but 'pieces break' the gnawing does no damage"); Check(!S.climbHigh, "the switch starts OFF"); S.climbHigh = !red;
+
+            foreach (bool turned in new[] { false, true }) foreach (int high in new[] { 3, 6 })
+                {
+                    New(turned); Ring(4, high); yield return Frames(3); var s = new Seen(); string n = $"{high} m wall, {(turned ? "slab turned 30 deg" : "slab square to the map")}"; yield return Watch(n, 4, high == 6 ? 50f : 40f, s); Check(s.Climbers > 0 && s.In == s.Climbers && s.Gnaws > 0, $"{n}: all climbers get in to him, the others gnaw"); Check(Clean(s) && s.Over == s.Up, $"{n}: two feet or more always on it, none falls");
+                }
+            foreach (int outN in new[] { 1, 2 }) foreach (bool turned in new[] { false, true })
+                {
+                    New(turned); Ring(4, 3); Put(2, -3, 0); Put(2, -3, 1); Put(2, -3, 2); Lay(Square(outN == 1 ? 4 : 5, true).Concat(Square(4, true)).Distinct(), 3); yield return Frames(3); string n = $"3 m wall, floor {(outN == 1 ? "on the wall tops (one piece out)" : "one further (two pieces out)")}, {(turned ? "turned" : "square")}"; Measure(n, 4, 3, outN - 0.5f);
+                    foreach (float lip in new[] { 0.5f, 0.25f, 0.2f }) { S.climbLipM = lip; var s = new Seen(); yield return Watch(n, 4, 35f, s); if (outN == 2) Check(!red && s.Climbers > 0 && s.Up == 0, $"{n}, row {lip:0.00}: none climbs"); else if (s.Up > 0) Check(Clean(s), $"{n}, row {lip:0.00}: those that climb hold on"); } S.climbLipM = 0.5f;
+                }
+            foreach (bool turned in new[] { false, true })
+            {
+                New(turned); Ring(2, 3); Lay(Square(2, false), 3); yield return Frames(3); string n = $"a hut 5 x 5, 3 m, roofed, {(turned ? "turned" : "square")}";
+                foreach (float lip in new[] { 0.5f, 0.25f, 0.2f }) { S.climbLipM = lip; var s = new Seen(); yield return Watch(n + ", he is inside", 2, 35f, s); Check(!red && s.In == 0, $"{n}, row {lip:0.00}: nobody comes in over its walls"); s = new Seen(); S.climbSpeedMs = S.climbDownMs = 8f; yield return Watch(n + ", he stands behind it (FORCED climb 8 m/s)", 2, 25f, s, false, Mid + new Vector3(0f, 0.15f, 7f)); S.climbSpeedMs = 1f; S.climbDownMs = 2f; rig.Host.Player.Place(Mid + Vector3.up * 0.15f, 180f); } S.climbLipM = 0.5f;
+            }
+            { New(true); Ring(4, 3, (x, z, lv) => x == 0 && z == -4 && lv < 2); yield return Frames(3); var s = new Seen(); yield return Watch("3 m wall with a doorway 1 wide, 2 high", 4, 35f, s); Check(s.Walked + s.In >= s.Send - 1, "a doorway: they come in through it"); }
+            { New(true); Ring(4, 3, (x, z, lv) => x == 0 && z == -4 && lv == 1); yield return Frames(3); var s = new Seen(); yield return Watch("3 m wall with a window (its middle piece out)", 4, 40f, s); Check(!red && s.Up > 0, "a wall with a window: climbers still climb"); }
+            { New(true); Ring(4, 3); Put(0, -5, 0, 2); yield return Frames(3); var s = new Seen(); yield return Watch("3 m wall with a stair against its outside", 4, 40f, s); Check(!red && s.In > 0, "a stair outside: climbers still get in"); }
+            { New(true); Ring(4, 3); Snow(1.5f, 1); yield return Frames(3); Say($"FORCED: 1.5 m of snow banked against the south side: the snow stands {G.SurfaceHeight(Mid.x, Mid.z - 5.5f) - Mid.y:0.00} m over his floor"); var s = new Seen(); yield return Watch("3 m wall, 1.5 m of snow against it", 4, 40f, s); Check(!red && s.In > 0 && s.Falls == 0, "snow against the wall: climbers climb what is left of it"); Snow(1.5f, -1); }
+            { New(true); Ring(4, 3); yield return Frames(3); var s = new Seen(); yield return Watch("3 m wall, pieces break", 4, 60f, s, true); Check(!red && s.Up > 0 && s.Broken > 0 && s.Bad == 0, "the wall as he will meet it: some over, some through"); }
+            {   // the pieces under two of them broken
+                New(true); Ring(4, 3); yield return Frames(3); life.settings.gnawDps = 0f; S.climbSpeedMs = 0.4f; rig.Clear(); yield return Known(); Random.InitState(5); var me = Mid; var at = me + Vector3.back * 24f; at.y = G.SurfaceHeight(at.x, at.z); rig.SpawnGroup(at, me - at, 12, SwarmRig.Shape.Clump); int up = 0; for (float t = 0f; t < 30f && up < 2; t += Time.deltaTime) { rig.ClimbCount(out _, out _, out up); yield return null; } yield return Frames(45);
+                var on = new List<int>(); var cut = new HashSet<Vector2Int>(); for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.OnWall(k) && rig.Pos[k].y > Mid.y + 0.4f) { on.Add(k); GridWall w = null; float d = 9f; foreach (var q in slab.Walls) if (q && q.Blocking && q.Level == 0) { var v = q.transform.position - rig.Pos[k]; v.y = 0f; if (v.magnitude < d) { d = v.magnitude; w = q; } } if (w) cut.Add(w.K); }
+                foreach (var k in cut) { var w = g.PieceAt(slab, k, 0); if (w) w.Damage(1e9f); } yield return Frames(90); int left = 0; foreach (int k in on) if (rig.IsAlive(k)) { var p = rig.Pos[k]; if (p.y > G.SurfaceHeight(p.x, p.z) + 0.4f && !Touch(p, 0.9f)) left++; } int over = slab.Walls.Count(w => w && w.Blocking && w.Level > 0 && cut.Contains(w.K));
+                Say($"note     broken: the ground pieces of {cut.Count} columns; {over} pieces above them still stand, held by their neighbours; hanging unheld by the grid's own count {g.Hanging(slab)}"); foreach (var w in rig.FallWhy.Take(4)) Say($"note     let go: {w}"); Check(on.Count > 1 && left == 0, $"the piece under them breaks while {on.Count} are up: {left} hang in the air 3 s later"); S.climbSpeedMs = 1f;
+            }
+            Say($"pieces the grid refused: {refused}"); life.settings.gnawDps = gnaw0; Down();
+        }
+    }
+}
