@@ -35,24 +35,26 @@ Office, 30 December. Ordered by home (mail `20261230-085419`), after the directo
 2. **You tune the sheet while a save exists.** My pick: an old save keeps the places of its rare things, and only a new world gets the new sheet. The other way: old saves move their rare things, also ones the player has already found.
 3. **A sleeper comes back.** My pick: at the next spot of the world's reserve list that is not near you and not near a used place, wherever that is. The other way: always the nearest free spot to you, which makes it easy to find.
 
-**Spawn types (30 Dec, your words: "How many types of spawn and respawn be?").** Five. Every thing gets one, in one column of the sheet.
+**Spawn types (30 Dec, your words: "How many types of spawn and respawn be?").** Six. Every thing gets one, in one column of the sheet.
 
-| Type | What is in it today | Comes back? |
+| Type | What is in it | Comes back? |
 |---|---|---|
-| **A. Ground pickup** | Sticks, twigs, cobbles, reeds, grass tufts, bark, spruce boughs | **Yes.** At the same spot, 20 days after you took it, the next time you come back to that ground. Never in front of you |
-| **B. Worked resource** | Trees, log jams, big rocks, boulders | No. It stays until used up. (Trees: "at the end", your word of 18 Dec, not now) |
+| **A. Ground pickup** | Sticks, twigs, cobbles, reeds, grass tufts, bark, boughs; later a mushroom | **Yes.** Same spot, 20 days after you took it, while you are away |
+| **B. Worked resource** | Trees, log jams, big rocks, boulders | No. It stays until used up (trees: "at the end", your word of 18 Dec) |
 | **C. Find** | Dead machines, crash debris, later boxes and loot | No. Once |
-| **D. Guarded site** | Sleepers, later foundries and other crash sites | A set count per world. A sleeper comes back at a spare place (question 3); the rest never move |
-| **E. Roaming enemy** | Swarm, patrols | Not placed. Made by its own rule, without end |
+| **D. Thaw site** | From a small quiet one (your frozen soldier) up to the sleeper. Many per world | **Yes, all.** At a spare place of the same kind, after its days (yours to set) |
+| **E. Landmark** | The first crash site; later foundries, other crash sites, the tower | No. Set once when the world is made |
+| **F. Roaming enemy** | Swarm, patrols | Not placed. Made by its own rule, without end |
 
-- **Just on the ground.** A is as simple as you asked: no causes, no new spots. A stick lies where the seed put it; taken, it lies there again later.
-- **No heaps.** Type A has a cap per small area, so no tree has 20 sticks under it. The Office Coder builds that for sticks and rocks now.
-- **Not spawned at all:** what you made, laid or dropped (it stays where you left it, for good), and what a machine drops when it dies (it lies until taken).
+- **Just on the ground.** A is as simple as you asked: no causes, no new spots, and a cap per small area so no tree has 20 sticks under it.
+- **A pickup can be tied to the ground.** A row already says where: which ground, how steep, how near water or a tree. "No sunlight" for a mushroom would be: under thick living spruces. It costs almost nothing and you can see why it grows there. In the dead forest there is no shade, so none grows there.
+- **Thaw sites are a ladder you fill in.** Each step is a row: its size, whether it draws the Watcher, how many per world, days until it is back. A small one needs only dry, even ground; the sleeper keeps today's full rules. The sheet has the columns; the steps and numbers are yours.
+- **Not spawned at all:** what you made, laid or dropped (it stays for good), and what a machine drops when it dies.
 - **To add a new thing, pick its type.** The type says when it is placed, what is saved and whether it returns. Then it gets its row of numbers.
 
 **One question for you on this.**
 
-4. **How many days until a taken stick or rock is back?** My pick: 20 game days (about 10 hours of play), one number for all of type A. Shorter makes sticks feel endless; a camp you cleared should stay cleared a good while.
+4. **How many days until a taken stick or rock is back?** My pick: 20 game days (about 10 hours of play), one number for all of type A. Shorter makes sticks feel endless.
 
 The rest of this page is for the coders.
 
@@ -217,7 +219,7 @@ This is the hard part. A cell cannot know whether it holds one of 24.
 
 Section 4 says what the first point costs. If step 0 measures more than a few seconds on one of his PCs, the answer is the one Valheim and Terraria give, a wait when a world is made, and that would be his choice to make then.
 
-**The reserve list.** The candidates that passed the cheap rules but were not taken stay on the list in rank order. A sleeper that comes back takes the next one that is not near the player and not near a used place (question 3). Which one was taken is a change by play, and is saved.
+**The reserve list.** It serves every thaw site, not only the sleepers (3.9). The candidates that passed the cheap rules but were not taken stay on the list in rank order. A sleeper that comes back takes the next one that is not near the player and not near a used place (question 3). Which one was taken is a change by play, and is saved.
 
 **No fitting spot.** A row's rules are marked **must** or **wish** in the sheet.
 
@@ -259,7 +261,7 @@ One table, `Tables/places.csv`, read by the sheet reader that exists (SHEET-READ
 - `apart_m` (from its own kind), `apart_from` and its metres (from kinds above it)
 - `must_*`: steepest slope, reach of the flat test, least distance to water, least and most distance from the start or the nearest crash site, seen by the Watcher
 - `wish_*` in the order they are dropped: the straight way, the direction from the others, the liked distance
-- `spawn`: the spawn type, A to E (3.9); for type A also `back_days` and `cap_per_area`
+- `spawn`: the spawn type, A to F (3.9); for A and D `back_days`, for A `cap_per_area`, for D `step` and `draws_watcher`
 - `after` (a sleeper coming back: how far from the player at least)
 - `list`: for a thing with contents, which list of `drop_lists.csv` fills it
 
@@ -352,59 +354,102 @@ The box next to the start comes out of the same row as every other. No rule in t
 
 ### 3.9 Spawn types (30 Dec; replaces "things that come back")
 
-The director's words and home's proposal A to E: `origin/inbox msgs/20261230-125241-home-to-office-order.md`. His answer to A to E is pending. Causes, new spots, rounds and folding are withdrawn.
+The director's words and home's six types: `origin/inbox msgs/20261230-125241-…` and `…-125716-home-to-office-order.md`. His answer to the six is pending. Causes, new spots, rounds and folding are withdrawn.
 
-One sheet column, `spawn`, values A to E. READ = seen in the code (`office/kept-2` worktree for `Items/`, trunk `db621ca97` else).
+One sheet column, `spawn`, values A to F. READ = seen in the code (`Items/` on `office/kept-2`, the rest on trunk `db621ca97`).
 
 | Type | Worked out | Saved | Comes back |
 |---|---|---|---|
 | A. Ground pickup | Near him, as he walks (cell scope), with a cap per small area | A "taken" row with its time, only while it is gone | Same spot, `back_days` after it was taken, when its square is next made |
 | B. Worked resource | Near him, as he walks | A "used up" row, kept | No |
-| C. Find | Near him (common) or once per world (rare, with a count) | A "taken" or "opened" row, kept | No |
-| D. Guarded site | Once, when the world is made (world scope, 3.3) | Its place, once; its state | Only a sleeper, at the next spot of the reserve list (3.3). Not built today (READ `CrashWatch/CrashWatchSleepers.cs:11`) |
-| E. Roaming enemy | When its behaviour rule fires | Nothing by this system | Made anew by its rule |
+| C. Find | Near him (common) or once per world (rare) | A "taken" or "opened" row, kept | No |
+| D. Thaw site | Once when the world is made, each step of the ladder its own row | Its place, its state, the time it was thawed | Yes: at the next reserve spot of its row, `back_days` after |
+| E. Landmark | Once when the world is made (3.3) | Its place, once | No |
+| F. Roaming enemy | When its behaviour rule fires | Nothing by this system | Made anew by its rule |
 
-**The rule for A, picked.**
+#### A: the rule, picked
 
 | | Same spot after N days | The square counts as fresh after N days |
 |---|---|---|
-| What it needs | The taken row's own time, which is saved today (`AsOf`, `Kept/KeptSave.cs`) | One time per square: from the first take, or the last? Either needs a new row or a scan of the square's rows |
-| What he sees | Things return one by one, each N days after he took it | All return at once; taking one stick late can delay or hasten the rest |
-| Predictable | Yes | Less |
+| What it needs | The taken row's own time, saved today (`AsOf`, `Kept/KeptSave.cs`) | One time per square (first take, or last?): a new row or a scan |
+| What he sees | Things return one by one, each N days after he took it | All return at once; one late take shifts the rest |
 
 **Pick: the same spot, one number, `back_days` = 20** (a game day is 30 minutes of play, READ `FireScene/Settings/NightDaySettings.asset`).
-- **When:** a square's things are worked out when he comes near it (3.2). At that moment a taken row older than `back_days` is dropped, and the thing lies there again. So it returns only while he is away, or behind a load's black screen. No camera test, nothing pops up.
-- **A spot that no longer fits stays empty:** its tree was felled, or something he made lies within 2 m. The row waits.
-- **The cap** (`cap_per_area`) is applied when the seed lays the square, so coming back can never exceed it.
-- **Save:** 63 bytes per taken thing, gone again when it returns. 500 taken things are about 31 KB.
+- **When:** a square's things are worked out when he comes near it (3.2). A taken row older than `back_days` is dropped then, and the thing lies there again. So it returns only while he is away, or behind a load's black. No camera test.
+- **A spot that no longer fits stays empty:** its tree was felled, or something he made lies within 2 m.
+- **The cap** (`cap_per_area`) is applied when the seed lays the square, so coming back never exceeds it.
+- **Save:** 63 bytes per taken thing, gone when it returns. 500 taken are about 31 KB.
 
-**Every thing of today, one type each.** The item rows are READ from `Items/ItemTable.cs`.
+#### A: conditions of the ground
+
+**What a row can ask today** (READ `Items/ItemRules.cs:12-25, 35-48`; tested in `Items/ItemPlacer.cs:194-229`):
+- which sub-biome (`subs`): Burned, River, Wet, Spruce, Open, Side, Ravine;
+- steepest slope (`maxSlopeDeg`);
+- its place, one of ten: gravel bar, water line, outside of a bend, near still water, under a tree, on a tree, the tree itself, wind-blown knoll, far from shelter, open flat;
+- the tree's kind: live spruce, burnt dead, dead snag;
+- distance to its own kind (`spacingM`), group size (`patch`), and for open pieces distance to a tree.
+
+**Shade, for "no sunlight, like a mushroom": three ways.**
+
+| | Cost per candidate | What he sees | Dead forest |
+|---|---|---|---|
+| The slope faces away from the sun | The slope test's height readings again; no new call. But NOT FOUND: a fixed sun direction to face away from | Nothing he can read: under snow a north slope looks like any slope | Works, unseen |
+| Under thick living trees: at least K live spruces within R m | A few cached tree-cell lookups (`Items/LandFacts.cs:145-180`); the "under a tree" place does one already | Mushrooms in the dark under spruces. Reads at once | **No shade.** The tree's kind comes from the ground: live spruce only in Spruce, bare trunks in Burned (READ `LandFacts.cs:155`). No mushrooms there |
+| Under an overhang or at a cliff's foot | Several height readings toward the sun per candidate; the dearest. The land is a height per point (`Height(x, z)`), so a true overhang cannot exist; only "steep ground just south" | Reads right at a rock wall, but such spots are few | Works |
+
+**Pick: under thick living trees.** One new place value, `Shade`, with K and R in the row's two metre columns. The other two can be added later as more values of the same column.
+
+#### D: thaw sites
+
+His ruling: the sleeper is the top of a ladder of thaw sites; small ones come first, may draw no Watcher, and all come back. The ladder is his. The sheet makes room, one row per step:
+
+| Column | Small one (his frozen soldier) | Sleeper |
+|---|---|---|
+| `step` (size) | his | his |
+| `draws_watcher` | no (his words: "might not") | yes |
+| Place rules | Light: dry, on the land, slope, 2 m of even ground, not on a tree, distance to its own kind. All cheap, no exact check | Today's full ones: 36 rays, seen by the Watcher, room for the raid, the straight way (3.8) |
+| `count` per world | his | his (three round the first crash today) |
+| `back_days` | his | his |
+| `list` (what it gives) | his | his |
+
+**The reserve list, widened to every thaw site.**
+- **It is not searched and not stored.** A row's candidates and ranks come from the seed (3.3). The winners stand; the rest that passed the cheap rules are the reserve, in rank order. The world's list already runs the cheap rules on all of them at creation, so the reserve costs nothing more.
+- **Coming back:** `back_days` after a site was thawed, the next reserve spot stands that is not near a player, not near a used place and not on something he built. A sleeper-size site gets its exact check at that moment, on a worker: about 4 spots x 16 ms (estimate, section 4). A small one gets none.
+- **Why not a search when needed:** it would give another answer on another PC or after a load, and the seed's list is already there.
+- **Saved:** per site one row of about 60 bytes (place, state, time thawed, which rank it took). 300 sites are about 20 KB. The reserve is not saved.
+- **Cost at world creation (estimates from section 4):** one ladder step is one row: about 1,200 spots x 0.6 ms = 0.7 s on one thread, 0.05 s on many. Six steps: about 4 s on one thread, 0.3 s on many. Only sleeper-size winners add exact checks (3 winners: about 0.2 s). So many small sites are cheap; the cost grows with the number of steps, not of sites.
+- **If the reserve runs out** the site waits. The seed check of 3.3 lists how many reserve spots each row has.
+
+Not built today: nothing brings a sleeper back (READ `CrashWatch/CrashWatchSleepers.cs:11`).
+
+#### Every thing of today, one type each
+
+The item rows are READ from `Items/ItemTable.cs`.
 
 | Thing | Type | Note |
 |---|---|---|
-| Cobble (gravel bar; on 12 km also tree feet, slope breaks, open ground) | A | The rocks of a break group are A like the rest; the cap stops heaps |
+| Cobble (gravel bar; on 12 km also tree feet, slope breaks, open ground) | A | Rocks of a break group are A like the rest; the cap stops heaps |
 | Dead twigs, reed heads, grass tufts, charred bark, spruce boughs | A | Bark and boughs sit on a tree: felled tree, no return |
 | Forest sticks and logs lying on the ground [forest branch] | A | Today nothing brings them back (home read `Camp/ForestLitter.cs`) |
 | Edge rock (struck for flakes) | B | NOT READ: whether it wears out |
-| Log jam | B | |
-| Dead trees, live trees, stumps, snags | B | 16 Dec: no. 18 Dec: "at the end trees have to grow back too". So B now, his to move later |
+| Log jam; dead trees, live trees, stumps, snags | B | Trees: 16 Dec no, 18 Dec "at the end trees have to grow back too". B now, his to move |
 | Lone boulder; the sleepers' cover rocks | B | Never used up today |
-| Dead machine (`machine` row) | C | |
+| Dead machine (`machine` row) | C | His to move to D if it becomes something to thaw |
 | Crash debris, wreck pieces, the wreck's fires | C | Made with their crash site; a burnt-out fire does not return |
-| The first three sleepers | D | |
-| The first crash site | D | The one special case: placed first (3.3) |
-| Swarm bodies | E | READ: they come from a sleeper (`Swarm/SwarmSleeper.cs`). NOT READ: home's "every night" |
-| Patrols | E | NOT READ: I found no patrol code in this checkout |
+| The first three sleepers | D | The top step |
+| The first crash site | E | The one special case: placed first (3.3) |
+| Swarm bodies | F | READ: they come from a sleeper (`Swarm/SwarmSleeper.cs`). NOT READ: home's "every night" |
+| Patrols | F | NOT READ: no patrol code found in this checkout |
 
 **Fits none: not spawned.**
 - **What he made, laid or dropped** (a stick or log he put down, a wall, a fire): never cleaned up, never returned. It has a made id (KEPT-2).
-- **Salvage a machine drops** (`Tables/drops.csv`, `drop_lists.csv`): made by the death, not placed. Once lying it is a loose thing like a dropped stick. Sheet value: `drop`.
-- **Ponds and rivers:** land, not things. They come from the seed with the land.
+- **Salvage a machine drops** (`Tables/drops.csv`, `drop_lists.csv`): made by the death, then a loose thing like a dropped stick. Sheet value: `drop`.
+- **Ponds and rivers:** land, not things.
 - **No meat exists** in today's tables (READ `Tables/things.csv`).
 
-**Tuning and co-op.** A new `back_days` applies at once to old saves, since only the time is saved. In co-op the host's clock and store decide.
+**Tuning and co-op.** A new `back_days` applies at once to old saves, since only the time is saved. The host's clock and store decide.
 
-**Withdrawn with this:** the 16 Dec idea that twigs appear with the wind where trees stand. If he still wants wind to matter, it is a later rule on top of A, not part of it.
+**Withdrawn with this:** the 16 Dec idea that twigs appear with the wind where trees stand. If he still wants it, it is a later rule on top of A.
 
 ## 4. Numbers
 
@@ -491,5 +536,5 @@ Each step is its own branch and its own switch, OFF. Off is today's game to the 
 - **How many spots pass the sleepers' rule is not known.** The saving on the sleepers rests on stopping at the third that fits; step 0 counts it.
 - **"Biome" for the boxes is read as the four tiers, and "range" as boxes per 600 m district.** If the director means another thing by either, the row's `where` and `scope` change, not the system.
 - **The boxes' numbers in 3.8 are stand-ins.**
-- **Spawn types (3.9):** home's A to E wait for the director's answer. Not read: whether an edge rock wears out, where and when swarm bodies and patrols are made beyond "from a sleeper", and the forest's litter code. `back_days` = 20 is a guess.
+- **Spawn types (3.9):** home's six types wait for the director's answer. Not read: whether an edge rock wears out, where and when swarm bodies and patrols are made beyond "from a sleeper", and the forest's litter code. `back_days` = 20 is a guess. The thaw ladder's rows are empty: his. No fixed sun direction was found, and the shade rule gives nothing in the dead forest.
 - **Type A at the same spot** means a stick lies again exactly where he took it. He asked for that; at a camp it can read as a dispenser.
