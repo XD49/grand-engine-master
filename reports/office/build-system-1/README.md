@@ -30,6 +30,7 @@ A design. Nothing is built, no game file changed, nothing was run in the game.
 3. **Along a log beam: 10 m from its column**: the column's own square and 9 more. This is further than Valheim's log beam (8 m, the likelier reading). You confirmed the 10 on 30 December; you tune it after playing.
 4. **A beam holds only with a column or a wall under its own row.** A beam against a beam does not count. So no column every 2 m: 18 clear squares between two columns.
 5. **A wall hangs sideways 1 square**, like a floor: a door 1 or 2 wide stands, 3 wide needs a beam.
+6. **A wall stands on a beam, a wall, a column or a rock block, never on a plain floor.** The same goes for a column and a stair.
 
 This replaces the flat 3 squares of 20 December. A floor laid alone stays at 1 (your answer of 30 December): only a beam reaches far.
 
@@ -794,8 +795,8 @@ In `office-stills/build-system-1/` (SVG and PNG, 35 to 86 KB each as PNG). Each 
 3. `3_deck_over_hollow`: 18 clear squares of beam between two columns.
 4. `4_the_rule`: his rule as four small drawings.
 5. `5_two_builds_from_above`: a straight and a turned build on the machines' 1 m map: 5 columns close 5 map squares straight, 11 turned 30 degrees.
-6. `6_ghost_before_placing`: the ghost says a column's length and how much sinks, a beam's count, and why not.
-7. `7_what_falls`: a gnawed column: what holds, what falls, in what order.
+6. `6_ghost_before_placing`: the ghost says a column's length and how much sinks, a beam's count (9 past its column), and why not. Drawn again for the 10 m reach.
+7. `7_what_falls`: a 20 m row on two end columns, one gnawed: 10 m holds, 10 m falls, in what order. Drawn again for the 10 m reach.
 8. `8_roofs_from_above`: a 5 x 5 and a 6 x 6 room: the square that falls, the one beam that holds the 5 x 5 roof (corners counted), the two for the 6 x 6, and a 12 x 12 on three beam lines with no column inside. Drawn again for the 10 m beam reach, as were pictures 2, 3, 4 and 12.
 9. `9_build_mode_menu`: his view with the hammer out: the bar, the menu's four groups, the ghost with its line, the outlined logs, a damaged wall's bar (PNG only, `draw9.py`).
 10. `10_how_pieces_join`: from above: the wall family straight, at a corner, a T and a cross; a door and a window in line; a door in a corner refused; stairs side by side; the roof's heights (PNG only, `draw10.py`).

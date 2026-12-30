@@ -168,29 +168,34 @@ p.text(ox + 11 * M, oy + 8.3 * M, f"turned 30: 5 columns close {n2} map squares"
 p.text(ox + 7.1 * M, oy + 1.2 * M, "the gap between", 12, mid=True); p.text(ox + 7.1 * M, oy + 1.55 * M, "two builds is", 12, mid=True); p.text(ox + 7.1 * M, oy + 1.9 * M, "never square", 12, mid=True)
 legend(p, 505, [(WOOD, "a column, in the middle of its square"), ("#f1c9c5", "closed on the machines' map; the rest under the floor is open to them")]); p.save()
 
-# ---------- 6. the ghost
-p = Pic("6_ghost_before_placing", 900, 430, "6. What he is shown before he clicks"); s = Side(p, 120, 190)
+# ---------- 6. the ghost   (30 Dec: beam reach 10 m; pictures 6 and 7 drawn smaller)
+M = 34
+p = Pic("6_ghost_before_placing", 900, 430, "6. What he is shown before he clicks"); s = Side(p, 110, 150)
 t = math.tan(math.radians(20)); g = lambda x: -(x - 1) * t - 0.2
-s.ground([(-2, g(-2)), (16, g(16))]); s.levels(0, 13.5, [1]); s.squares(0, 13, 1)
-s.column(1, 1, 2, g); s.beam(1, 1, 2); s.beam(3, 1, 2)
-s.note(2.5, 1.45, "1", GHOST); s.note(3.5, 1.45, "2", GHOST); s.note(4.5, 1.45, "3", GHOST)
-s.p.rect(s.X(5) + 1, s.Y(1), 2 * M - 2, 0.22 * M, "#f6d5d2", BAD, 2, True); s.note(5.1, 2.2, "beam: 5 past the column (3 at most): set a column", BAD, 13, mid=False)
-x0 = 6.25; s.p.rect(s.X(x0), s.Y(0.78), 0.5 * M, 3.3 * M, "#cfe9d6", GHOST, 2, True)
-s.p.poly([(s.X(x0), s.Y(g(x0))), (s.X(x0 + 0.5), s.Y(g(x0 + 0.5))), (s.X(x0 + 0.5), s.Y(-3)), (s.X(x0), s.Y(-3))], "#a9cdb3", GHOST, 1, True)
-s.note(7.2, 0.2, "column: 2 + 2 = 4 m", GHOST, 13, mid=False); s.note(7.2, -0.2, "0.9 m of it in the ground", GHOST, 13, mid=False)
+s.ground([(-2, g(-2)), (19, g(19))]); s.levels(0, 16.5, [1]); s.squares(0, 16, 1)
+s.column(1, 1, 2, g)
+for b in range(1, 11, 2): s.beam(b, 1, 2)
+for i in range(9): s.note(2.5 + i, 1.45, str(i + 1), GHOST)
+s.p.rect(s.X(11) + 1, s.Y(1), 2 * M - 2, 0.22 * M, "#f6d5d2", BAD, 2, True); s.note(9.0, 2.3, "beam: 11 past the column (9 at most): set a column", BAD, 13, mid=False)
+x0 = 12.25; gb = g(x0 + 0.25) - 0.3; s.p.rect(s.X(x0), s.Y(0.78), 0.5 * M, (0.78 - gb) * M, "#cfe9d6", GHOST, 2, True)
+s.p.poly([(s.X(x0), s.Y(g(x0))), (s.X(x0 + 0.5), s.Y(g(x0 + 0.5))), (s.X(x0 + 0.5), s.Y(gb)), (s.X(x0), s.Y(gb))], "#a9cdb3", GHOST, 1, True)
+s.note(13.2, 0.2, "column: 5.5 m", GHOST, 13, mid=False); s.note(13.2, -0.3, "0.3 m of it in the ground", GHOST, 13, mid=False)
 legend(p, 415, [("#cfe9d6", "it fits: length, how much sinks, how far from its support"), ("#f6d5d2", "it does not: why, in words")]); p.save()
 
 # ---------- 7. what falls
-p = Pic("7_what_falls", 900, 430, "7. A foot is gnawed: what falls, and in what order"); s = Side(p, 250, 230)
-t = math.tan(math.radians(20)); g = lambda x: -(x) * t
-s.ground([(-5, g(-5)), (13, g(13))])
-s.column(0, 0, 1, g); s.p.rect(s.X(6.25), s.Y(0), 0.5 * M, 3 * M, None, BAD, 2, True); s.note(6.5, -1.4, "X", BAD, 20)
-s.beam(0, 0, 2); s.beam(2, 0, 2); s.beam(4, 0, 2, '#f6d5d2'); s.beam(6, 0, 2, '#f6d5d2')
-for i in range(8): s.wall(i, 0, 1, WOOD if i <= 3 else "#f6d5d2")
-s.note(7, 1.4, "1st", BAD, 15); s.note(5, 1.4, "2nd", BAD, 15)
-s.note(2.0, 1.9, "holds: 3 squares past the column that is left", GHOST, 13)
-s.note(8.6, 1.3, "creaks 0.6 s, then falls,", BAD, 13, mid=False); s.note(8.6, 0.95, "nearest the break first,", BAD, 13, mid=False); s.note(8.6, 0.6, "a beam every 0.3 s; walls go with it", BAD, 13, mid=False)
+p = Pic("7_what_falls", 900, 430, "7. A column is gnawed: a 20 m row on two end columns loses 10 m"); s = Side(p, 90, 250)
+t = math.tan(math.radians(6)); g = lambda x: -(x) * t - 0.6
+s.ground([(-2, g(-2)), (23, g(23))])
+s.column(0, 0, 1, g); s.p.rect(s.X(19.25), s.Y(0), 0.5 * M, (-g(19.5)) * M, None, BAD, 2, True); s.note(19.5, -1.6, "X", BAD, 20)
+for b in range(0, 20, 2): s.beam(b, 0, 2, WOOD if b < 10 else '#f6d5d2')
+for i in range(20): s.wall(i, 0, 1, WOOD if i <= 9 else "#f6d5d2")
+for k, lab in enumerate(("1st", "2nd", "3rd", "4th", "5th")): s.note(19 - 2 * k, 1.5, lab, BAD, 14)
+s.note(5.0, 1.5, "holds: the column's square and 9 more", GHOST, 13)
+for i in range(9): s.note(1.5 + i, -0.75, str(i + 1), GHOST, 12)
+s.note(10.2, 3.6, "creaks 0.6 s, then falls, nearest the break first,", BAD, 13, mid=False); s.note(10.2, 3.1, "a beam every 0.3 s; walls and the floors beside go with it", BAD, 13, mid=False)
+s.note(0, 3.6, "Columns 10 m apart or closer back each other up:", INK, 13, mid=False); s.note(0, 3.1, "then one gnawed column drops nothing.", INK, 13, mid=False)
 legend(p, 415, [(WOOD, "holds"), ("#f6d5d2", "falls"), (BAD, "the gnawed column")]); p.save()
+M = 46
 # ---------- 8. roofs from above
 p = Pic("8_roofs_from_above", 1260, 470, "8. Roofs from above: where a beam goes so the roof holds")
 WALL = "#a98250"
