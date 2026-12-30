@@ -1,0 +1,1749 @@
+{
+ "start": [
+  743,
+  575
+ ],
+ "split": "15 5 2 2",
+ "rules": "both",
+ "wrong": [],
+ "off_way": true,
+ "tiers_km2": [
+  58.9,
+  24.2,
+  15.9,
+  13.8
+ ],
+ "rings": {
+  "height_counted": [
+   10.5,
+   25.2,
+   37.9
+  ],
+  "straight": [
+   0.0,
+   1.6,
+   24.3,
+   30.7,
+   32.6
+  ]
+ },
+ "first": {
+  "kind": "Burning ground",
+  "no": 1,
+  "zone": 0,
+  "at": [
+   744,
+   430
+  ],
+  "middle": [
+   741,
+   435
+  ],
+  "ha": 15.0,
+  "from_start_m": 1370,
+  "nearest_edge_m": 1111,
+  "height_counted_km": 2.4,
+  "up": 122,
+  "lands": {
+   "Bare ridges": 61,
+   "Sheltered high slopes": 33
+  },
+  "from_gate": 2585
+ },
+ "areas": {
+  "Burning ground": 25,
+  "Clear ice lakes": 6,
+  "Iron ridges": 33,
+  "Dead air hollows": 16,
+  "Geyser fields": 14,
+  "Lightning crown": 9
+ },
+ "counts": {
+  "daughter": 24,
+  "war": 24,
+  "ritual": 10,
+  "nest": 12,
+  "rebel": 8,
+  "crash": 8
+ },
+ "states": {
+  "crippled": 6,
+  "running": 12,
+  "dead": 6
+ },
+ "types": {
+  "The Cut": {
+   "crippled": 2,
+   "running": 3,
+   "dead": 3
+  },
+  "Still Lake": {
+   "running": 3,
+   "crippled": 3,
+   "dead": 1
+  },
+  "Great Step": {
+   "running": 1,
+   "dead": 2,
+   "crippled": 1
+  },
+  "Lone Hill": {
+   "running": 1
+  },
+  "Closed Bowl": {
+   "running": 1
+  },
+  "Wind Gap": {
+   "running": 1
+  },
+  "White Table": {
+   "running": 1
+  },
+  "Long Spur": {
+   "running": 1
+  }
+ },
+ "within": {
+  "1 km": [],
+  "2 km": [
+   [
+    1093,
+    1209,
+    "Ritual place"
+   ],
+   [
+    1293,
+    1383,
+    "War dead The Cut"
+   ],
+   [
+    1324,
+    1372,
+    "Daughter The Cut running"
+   ],
+   [
+    1414,
+    1686,
+    "Older crash site"
+   ],
+   [
+    1680,
+    1777,
+    "Daughter Still Lake running"
+   ],
+   [
+    1915,
+    2015,
+    "War dead Still Lake"
+   ],
+   [
+    1979,
+    2228,
+    "Ritual place"
+   ]
+  ]
+ },
+ "gate_from_start": 1558,
+ "near": {
+  "Daughter": {
+   "m": 1324,
+   "walk": 1372,
+   "what": {
+    "layer": "daughter",
+    "kind": 17,
+    "at": [
+     746,
+     710
+    ],
+    "walk": 1372,
+    "tier": 1,
+    "rail": true,
+    "state": "running",
+    "why": "picked",
+    "first": true,
+    "phen": null,
+    "land": "Open snowfield",
+    "m": 1324,
+    "tier_ground": 1,
+    "on_foot": true
+   }
+  },
+  "War dead": {
+   "m": 1293,
+   "walk": 1383,
+   "what": {
+    "layer": "war",
+    "at": [
+     721,
+     705
+    ],
+    "by": 17,
+    "off": 0,
+    "phen": null,
+    "land": "Open snowfield",
+    "m": 1293,
+    "walk": 1383,
+    "tier_ground": 1,
+    "on_foot": true
+   }
+  },
+  "Ritual place": {
+   "m": 1093,
+   "walk": 1209,
+   "what": {
+    "layer": "ritual",
+    "at": [
+     840,
+     630
+    ],
+    "sees": [
+     "massif",
+     "daughter"
+    ],
+    "phen": null,
+    "land": "Frozen river and lake flats",
+    "m": 1093,
+    "walk": 1209,
+    "tier_ground": 1,
+    "on_foot": true
+   }
+  },
+  "Scavenger nest": {
+   "m": 2030,
+   "walk": 2185,
+   "what": {
+    "layer": "nest",
+    "at": [
+     929,
+     484
+    ],
+    "at_heat": 3,
+    "phen": "Iron ridges",
+    "land": "Dead tree forest",
+    "m": 2030,
+    "walk": 2185,
+    "tier_ground": 1,
+    "on_foot": true
+   }
+  },
+  "Old rebel base": {
+   "m": 3661,
+   "walk": 3808,
+   "what": {
+    "layer": "rebel",
+    "at": [
+     812,
+     942
+    ],
+    "over": 14,
+    "share": 100,
+    "away": 438,
+    "phen": null,
+    "land": "Dead tree forest",
+    "m": 3661,
+    "walk": 3808,
+    "tier_ground": 1,
+    "on_foot": true
+   }
+  },
+  "Older crash site": {
+   "m": 1414,
+   "walk": 1686,
+   "what": {
+    "layer": "crash",
+    "at": [
+     886,
+     556
+    ],
+    "warm": false,
+    "phen": null,
+    "land": "Frozen river and lake flats",
+    "m": 1414,
+    "walk": 1686,
+    "tier_ground": 1,
+    "on_foot": true
+   }
+  }
+ },
+ "share": {
+  "Daughter": {
+   "Dead air hollows": 4,
+   "none": 7,
+   "Geyser fields": 3,
+   "Iron ridges": 3,
+   "Clear ice lakes": 3,
+   "Burning ground": 3,
+   "Lightning crown": 1
+  },
+  "War dead": {
+   "Dead air hollows": 2,
+   "none": 14,
+   "Geyser fields": 2,
+   "Burning ground": 4,
+   "Iron ridges": 1,
+   "Lightning crown": 1
+  },
+  "Ritual place": {
+   "none": 9,
+   "Iron ridges": 1
+  },
+  "Scavenger nest": {
+   "Burning ground": 4,
+   "Geyser fields": 4,
+   "Iron ridges": 4
+  },
+  "Old rebel base": {
+   "none": 2,
+   "Lightning crown": 1,
+   "Iron ridges": 4,
+   "Geyser fields": 1
+  },
+  "Older crash site": {
+   "none": 8
+  }
+ },
+ "land": {
+  "Daughter": {
+   "Drift hollows": 5,
+   "Crown shelves": 2,
+   "Storm coast": 4,
+   "Bare ridges": 2,
+   "Dead tree forest": 1,
+   "Frozen river and lake flats": 5,
+   "Sheltered high slopes": 2,
+   "Open high slopes": 2,
+   "Open snowfield": 1
+  },
+  "War dead": {
+   "Drift hollows": 1,
+   "Bare ridges": 2,
+   "Storm coast": 4,
+   "Dead tree forest": 5,
+   "Crown basins": 1,
+   "Cliffs and scree": 1,
+   "Open snowfield": 3,
+   "Sheltered high slopes": 2,
+   "Open high slopes": 3,
+   "Crown shelves": 1,
+   "Frozen river and lake flats": 1
+  },
+  "Ritual place": {
+   "Crown basins": 4,
+   "Frozen river and lake flats": 2,
+   "Drift hollows": 2,
+   "Dead tree forest": 2
+  },
+  "Scavenger nest": {
+   "Drift hollows": 2,
+   "Storm coast": 3,
+   "Open snowfield": 1,
+   "Frozen river and lake flats": 1,
+   "Sheltered high slopes": 3,
+   "Dead tree forest": 2
+  },
+  "Old rebel base": {
+   "Dead tree forest": 2,
+   "Bare ridges": 4,
+   "Storm coast": 2
+  },
+  "Older crash site": {
+   "Frozen river and lake flats": 3,
+   "Open snowfield": 2,
+   "Storm coast": 1,
+   "Dead tree forest": 2
+  }
+ },
+ "info": {
+  "calm_ha": 671,
+  "sees_top_pct": 73,
+  "sees_daughter_pct": 29,
+  "daughters_with_a_lookout": 21
+ },
+ "marks": [
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    200,
+    498
+   ],
+   "walk": 6487,
+   "tier": 1,
+   "rail": true,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": "Dead air hollows",
+   "land": "Drift hollows",
+   "m": 5377,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 27,
+   "at": [
+    538,
+    688
+   ],
+   "walk": 2515,
+   "tier": 2,
+   "rail": true,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": null,
+   "land": "Crown shelves",
+   "m": 2295,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    916,
+    1208
+   ],
+   "walk": 6659,
+   "tier": 1,
+   "rail": true,
+   "state": "running",
+   "why": "far",
+   "first": false,
+   "phen": "Geyser fields",
+   "land": "Storm coast",
+   "m": 6433,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    294,
+    182
+   ],
+   "walk": 6238,
+   "tier": 1,
+   "rail": true,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": "Geyser fields",
+   "land": "Storm coast",
+   "m": 5850,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    606,
+    1144
+   ],
+   "walk": 6501,
+   "tier": 1,
+   "rail": true,
+   "state": "running",
+   "why": "far",
+   "first": false,
+   "phen": "Dead air hollows",
+   "land": "Drift hollows",
+   "m": 5738,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    460,
+    1082
+   ],
+   "walk": 8053,
+   "tier": 1,
+   "rail": true,
+   "state": "running",
+   "why": "far",
+   "first": false,
+   "phen": "Dead air hollows",
+   "land": "Drift hollows",
+   "m": 5693,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 47,
+   "at": [
+    500,
+    996
+   ],
+   "walk": 6185,
+   "tier": 4,
+   "rail": true,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": "Iron ridges",
+   "land": "Bare ridges",
+   "m": 4766,
+   "tier_ground": 4,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    448,
+    90
+   ],
+   "walk": 5726,
+   "tier": 1,
+   "rail": true,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": "Geyser fields",
+   "land": "Storm coast",
+   "m": 5565,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    262,
+    334
+   ],
+   "walk": 5734,
+   "tier": 1,
+   "rail": true,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": null,
+   "land": "Dead tree forest",
+   "m": 5274,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    896,
+    750
+   ],
+   "walk": 2518,
+   "tier": 1,
+   "rail": true,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": null,
+   "land": "Drift hollows",
+   "m": 2279,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    940,
+    1048
+   ],
+   "walk": 5210,
+   "tier": 1,
+   "rail": true,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": "Clear ice lakes",
+   "land": "Frozen river and lake flats",
+   "m": 5023,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    622,
+    290
+   ],
+   "walk": 3307,
+   "tier": 1,
+   "rail": true,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": null,
+   "land": "Frozen river and lake flats",
+   "m": 3036,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    1126,
+    640
+   ],
+   "walk": 4335,
+   "tier": 1,
+   "rail": true,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": "Dead air hollows",
+   "land": "Drift hollows",
+   "m": 3809,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    762,
+    1166
+   ],
+   "walk": 6755,
+   "tier": 1,
+   "rail": true,
+   "state": "running",
+   "why": "far",
+   "first": false,
+   "phen": "Clear ice lakes",
+   "land": "Frozen river and lake flats",
+   "m": 5797,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    852,
+    922
+   ],
+   "walk": 3711,
+   "tier": 1,
+   "rail": true,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": "Clear ice lakes",
+   "land": "Frozen river and lake flats",
+   "m": 3566,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 38,
+   "at": [
+    1102,
+    510
+   ],
+   "walk": 4001,
+   "tier": 3,
+   "rail": true,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": "Burning ground",
+   "land": "Sheltered high slopes",
+   "m": 3577,
+   "tier_ground": 3,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 37,
+   "at": [
+    464,
+    552
+   ],
+   "walk": 3783,
+   "tier": 3,
+   "rail": false,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": "Burning ground",
+   "land": "Open high slopes",
+   "m": 2745,
+   "tier_ground": 3,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 27,
+   "at": [
+    1146,
+    386
+   ],
+   "walk": 4634,
+   "tier": 2,
+   "rail": true,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": "Burning ground",
+   "land": "Open high slopes",
+   "m": 4364,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 27,
+   "at": [
+    656,
+    802
+   ],
+   "walk": 2723,
+   "tier": 2,
+   "rail": true,
+   "state": "dead",
+   "why": "dead",
+   "first": false,
+   "phen": "Iron ridges",
+   "land": "Bare ridges",
+   "m": 2383,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 48,
+   "at": [
+    300,
+    768
+   ],
+   "walk": 7088,
+   "tier": 4,
+   "rail": true,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": "Lightning crown",
+   "land": "Crown shelves",
+   "m": 4737,
+   "tier_ground": 4,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 27,
+   "at": [
+    1224,
+    622
+   ],
+   "walk": 5336,
+   "tier": 2,
+   "rail": true,
+   "state": "crippled",
+   "why": "struck",
+   "first": false,
+   "phen": "Iron ridges",
+   "land": "Storm coast",
+   "m": 4738,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 28,
+   "at": [
+    948,
+    674
+   ],
+   "walk": 2523,
+   "tier": 2,
+   "rail": true,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": null,
+   "land": "Sheltered high slopes",
+   "m": 2232,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 18,
+   "at": [
+    628,
+    448
+   ],
+   "walk": 1777,
+   "tier": 1,
+   "rail": true,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": null,
+   "land": "Frozen river and lake flats",
+   "m": 1680,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "daughter",
+   "kind": 17,
+   "at": [
+    746,
+    710
+   ],
+   "walk": 1372,
+   "tier": 1,
+   "rail": true,
+   "state": "running",
+   "why": "picked",
+   "first": true,
+   "phen": null,
+   "land": "Open snowfield",
+   "m": 1324,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    195,
+    469
+   ],
+   "by": 17,
+   "off": 8,
+   "phen": "Dead air hollows",
+   "land": "Drift hollows",
+   "m": 5472,
+   "walk": 6215,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    554,
+    670
+   ],
+   "by": 27,
+   "off": 6,
+   "phen": null,
+   "land": "Bare ridges",
+   "m": 2074,
+   "walk": 2530,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    890,
+    1213
+   ],
+   "by": 18,
+   "off": 3,
+   "phen": "Geyser fields",
+   "land": "Storm coast",
+   "m": 6419,
+   "walk": 6745,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    272,
+    196
+   ],
+   "by": 18,
+   "off": 5,
+   "phen": null,
+   "land": "Storm coast",
+   "m": 5927,
+   "walk": 6291,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    582,
+    1159
+   ],
+   "by": 17,
+   "off": 2,
+   "phen": "Dead air hollows",
+   "land": "Dead tree forest",
+   "m": 5939,
+   "walk": 6784,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    448,
+    1106
+   ],
+   "by": 17,
+   "off": 3,
+   "phen": "Burning ground",
+   "land": "Bare ridges",
+   "m": 5955,
+   "walk": 8156,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    475,
+    991
+   ],
+   "by": 47,
+   "off": 0,
+   "phen": null,
+   "land": "Crown basins",
+   "m": 4852,
+   "walk": 6424,
+   "tier_ground": 4,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    474,
+    95
+   ],
+   "by": 18,
+   "off": 3,
+   "phen": "Geyser fields",
+   "land": "Storm coast",
+   "m": 5394,
+   "walk": 5607,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    246,
+    353
+   ],
+   "by": 17,
+   "off": 4,
+   "phen": null,
+   "land": "Dead tree forest",
+   "m": 5337,
+   "walk": 5652,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    899,
+    772
+   ],
+   "by": 17,
+   "off": 2,
+   "phen": null,
+   "land": "Cliffs and scree",
+   "m": 2464,
+   "walk": 2682,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    961,
+    1067
+   ],
+   "by": 18,
+   "off": 4,
+   "phen": null,
+   "land": "Dead tree forest",
+   "m": 5276,
+   "walk": 5477,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    611,
+    315
+   ],
+   "by": 17,
+   "off": 3,
+   "phen": null,
+   "land": "Open snowfield",
+   "m": 2859,
+   "walk": 3070,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    1110,
+    656
+   ],
+   "by": 17,
+   "off": 3,
+   "phen": null,
+   "land": "Dead tree forest",
+   "m": 3685,
+   "walk": 4164,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    773,
+    1191
+   ],
+   "by": 18,
+   "off": 3,
+   "phen": null,
+   "land": "Open snowfield",
+   "m": 6046,
+   "walk": 6852,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    874,
+    908
+   ],
+   "by": 18,
+   "off": 5,
+   "phen": null,
+   "land": "Dead tree forest",
+   "m": 3508,
+   "walk": 3677,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    1122,
+    520
+   ],
+   "by": 38,
+   "off": 3,
+   "phen": "Burning ground",
+   "land": "Sheltered high slopes",
+   "m": 3755,
+   "walk": 4194,
+   "tier_ground": 3,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    438,
+    547
+   ],
+   "by": 37,
+   "off": 3,
+   "phen": "Burning ground",
+   "land": "Open high slopes",
+   "m": 3003,
+   "walk": 3919,
+   "tier_ground": 3,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    1149,
+    408
+   ],
+   "by": 27,
+   "off": 2,
+   "phen": "Burning ground",
+   "land": "Open high slopes",
+   "m": 4304,
+   "walk": 4644,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    654,
+    777
+   ],
+   "by": 27,
+   "off": 6,
+   "phen": "Iron ridges",
+   "land": "Open high slopes",
+   "m": 2164,
+   "walk": 2552,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    278,
+    754
+   ],
+   "by": 48,
+   "off": 5,
+   "phen": "Lightning crown",
+   "land": "Crown shelves",
+   "m": 4885,
+   "walk": 7000,
+   "tier_ground": 4,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    1246,
+    608
+   ],
+   "by": 27,
+   "off": 5,
+   "phen": null,
+   "land": "Storm coast",
+   "m": 4942,
+   "walk": 5585,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    926,
+    668
+   ],
+   "by": 28,
+   "off": 3,
+   "phen": null,
+   "land": "Sheltered high slopes",
+   "m": 2013,
+   "walk": 2327,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    611,
+    431
+   ],
+   "by": 18,
+   "off": 3,
+   "phen": null,
+   "land": "Frozen river and lake flats",
+   "m": 1915,
+   "walk": 2015,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "war",
+   "at": [
+    721,
+    705
+   ],
+   "by": 17,
+   "off": 0,
+   "phen": null,
+   "land": "Open snowfield",
+   "m": 1293,
+   "walk": 1383,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "ritual",
+   "at": [
+    568,
+    911
+   ],
+   "sees": [
+    "massif"
+   ],
+   "phen": null,
+   "land": "Crown basins",
+   "m": 3714,
+   "walk": 5623,
+   "tier_ground": 4,
+   "on_foot": true
+  },
+  {
+   "layer": "ritual",
+   "at": [
+    387,
+    621
+   ],
+   "sees": [
+    "massif"
+   ],
+   "phen": null,
+   "land": "Crown basins",
+   "m": 3519,
+   "walk": 5563,
+   "tier_ground": 4,
+   "on_foot": true
+  },
+  {
+   "layer": "ritual",
+   "at": [
+    376,
+    844
+   ],
+   "sees": [
+    "massif"
+   ],
+   "phen": null,
+   "land": "Crown basins",
+   "m": 4461,
+   "walk": 7555,
+   "tier_ground": 4,
+   "on_foot": true
+  },
+  {
+   "layer": "ritual",
+   "at": [
+    506,
+    228
+   ],
+   "sees": [
+    "massif"
+   ],
+   "phen": null,
+   "land": "Frozen river and lake flats",
+   "m": 4120,
+   "walk": 4269,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "ritual",
+   "at": [
+    322,
+    257
+   ],
+   "sees": [
+    "daughter"
+   ],
+   "phen": null,
+   "land": "Drift hollows",
+   "m": 5173,
+   "walk": 5538,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "ritual",
+   "at": [
+    667,
+    388
+   ],
+   "sees": [
+    "massif"
+   ],
+   "phen": null,
+   "land": "Drift hollows",
+   "m": 1979,
+   "walk": 2228,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "ritual",
+   "at": [
+    840,
+    630
+   ],
+   "sees": [
+    "massif",
+    "daughter"
+   ],
+   "phen": null,
+   "land": "Frozen river and lake flats",
+   "m": 1093,
+   "walk": 1209,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "ritual",
+   "at": [
+    781,
+    833
+   ],
+   "sees": [
+    "daughter"
+   ],
+   "phen": null,
+   "land": "Dead tree forest",
+   "m": 2557,
+   "walk": 2653,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "ritual",
+   "at": [
+    950,
+    952
+   ],
+   "sees": [
+    "massif"
+   ],
+   "phen": null,
+   "land": "Dead tree forest",
+   "m": 4217,
+   "walk": 4545,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "ritual",
+   "at": [
+    286,
+    480
+   ],
+   "sees": [
+    "massif"
+   ],
+   "phen": "Iron ridges",
+   "land": "Crown basins",
+   "m": 4576,
+   "walk": 5161,
+   "tier_ground": 4,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    909,
+    275
+   ],
+   "at_heat": 1,
+   "phen": "Burning ground",
+   "land": "Drift hollows",
+   "m": 3361,
+   "walk": 3678,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    50,
+    581
+   ],
+   "at_heat": 5,
+   "phen": "Geyser fields",
+   "land": "Storm coast",
+   "m": 6794,
+   "walk": 7922,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    434,
+    254
+   ],
+   "at_heat": 3,
+   "phen": "Iron ridges",
+   "land": "Open snowfield",
+   "m": 4368,
+   "walk": 4783,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    1099,
+    737
+   ],
+   "at_heat": 1,
+   "phen": "Burning ground",
+   "land": "Drift hollows",
+   "m": 3835,
+   "walk": 4319,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    416,
+    1192
+   ],
+   "at_heat": 5,
+   "phen": "Geyser fields",
+   "land": "Storm coast",
+   "m": 6846,
+   "walk": 8509,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    788,
+    326
+   ],
+   "at_heat": 3,
+   "phen": "Iron ridges",
+   "land": "Frozen river and lake flats",
+   "m": 2481,
+   "walk": 2667,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    1064,
+    430
+   ],
+   "at_heat": 1,
+   "phen": "Burning ground",
+   "land": "Sheltered high slopes",
+   "m": 3453,
+   "walk": 3698,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    309,
+    284
+   ],
+   "at_heat": 5,
+   "phen": "Geyser fields",
+   "land": "Dead tree forest",
+   "m": 5123,
+   "walk": 5474,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    1017,
+    606
+   ],
+   "at_heat": 3,
+   "phen": "Iron ridges",
+   "land": "Sheltered high slopes",
+   "m": 2703,
+   "walk": 3185,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    598,
+    1069
+   ],
+   "at_heat": 1,
+   "phen": "Burning ground",
+   "land": "Sheltered high slopes",
+   "m": 5047,
+   "walk": 5742,
+   "tier_ground": 3,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    60,
+    727
+   ],
+   "at_heat": 5,
+   "phen": "Geyser fields",
+   "land": "Storm coast",
+   "m": 6860,
+   "walk": 8498,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "nest",
+   "at": [
+    929,
+    484
+   ],
+   "at_heat": 3,
+   "phen": "Iron ridges",
+   "land": "Dead tree forest",
+   "m": 2030,
+   "walk": 2185,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "rebel",
+   "at": [
+    972,
+    1064
+   ],
+   "over": 10,
+   "share": 100,
+   "away": 351,
+   "phen": null,
+   "land": "Dead tree forest",
+   "m": 5294,
+   "walk": 5535,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "rebel",
+   "at": [
+    330,
+    788
+   ],
+   "over": 19,
+   "share": 100,
+   "away": 353,
+   "phen": "Lightning crown",
+   "land": "Bare ridges",
+   "m": 4556,
+   "walk": 7223,
+   "tier_ground": 4,
+   "on_foot": true
+  },
+  {
+   "layer": "rebel",
+   "at": [
+    890,
+    1182
+   ],
+   "over": 2,
+   "share": 100,
+   "away": 360,
+   "phen": "Iron ridges",
+   "land": "Storm coast",
+   "m": 6123,
+   "walk": 6443,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "rebel",
+   "at": [
+    474,
+    116
+   ],
+   "over": 7,
+   "share": 100,
+   "away": 360,
+   "phen": "Geyser fields",
+   "land": "Storm coast",
+   "m": 5216,
+   "walk": 5399,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "rebel",
+   "at": [
+    230,
+    354
+   ],
+   "over": 8,
+   "share": 100,
+   "away": 370,
+   "phen": "Iron ridges",
+   "land": "Bare ridges",
+   "m": 5476,
+   "walk": 6491,
+   "tier_ground": 2,
+   "on_foot": true
+  },
+  {
+   "layer": "rebel",
+   "at": [
+    442,
+    1116
+   ],
+   "over": 5,
+   "share": 100,
+   "away": 377,
+   "phen": "Iron ridges",
+   "land": "Bare ridges",
+   "m": 6070,
+   "walk": 8199,
+   "tier_ground": 3,
+   "on_foot": true
+  },
+  {
+   "layer": "rebel",
+   "at": [
+    1128,
+    424
+   ],
+   "over": 17,
+   "share": 100,
+   "away": 412,
+   "phen": "Iron ridges",
+   "land": "Bare ridges",
+   "m": 4054,
+   "walk": 4391,
+   "tier_ground": 3,
+   "on_foot": true
+  },
+  {
+   "layer": "rebel",
+   "at": [
+    812,
+    942
+   ],
+   "over": 14,
+   "share": 100,
+   "away": 438,
+   "phen": null,
+   "land": "Dead tree forest",
+   "m": 3661,
+   "walk": 3808,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "crash",
+   "at": [
+    886,
+    556
+   ],
+   "warm": false,
+   "phen": null,
+   "land": "Frozen river and lake flats",
+   "m": 1414,
+   "walk": 1686,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "crash",
+   "at": [
+    908,
+    148
+   ],
+   "warm": false,
+   "phen": null,
+   "land": "Frozen river and lake flats",
+   "m": 4488,
+   "walk": 4857,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "crash",
+   "at": [
+    1186,
+    876
+   ],
+   "warm": false,
+   "phen": null,
+   "land": "Open snowfield",
+   "m": 5251,
+   "walk": 5805,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "crash",
+   "at": [
+    714,
+    97
+   ],
+   "warm": false,
+   "phen": null,
+   "land": "Storm coast",
+   "m": 4695,
+   "walk": 5154,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "crash",
+   "at": [
+    106,
+    750
+   ],
+   "warm": false,
+   "phen": null,
+   "land": "Dead tree forest",
+   "m": 6476,
+   "walk": 8120,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "crash",
+   "at": [
+    839,
+    322
+   ],
+   "warm": true,
+   "phen": null,
+   "land": "Frozen river and lake flats",
+   "m": 2653,
+   "walk": 3028,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "crash",
+   "at": [
+    468,
+    321
+   ],
+   "warm": false,
+   "phen": null,
+   "land": "Open snowfield",
+   "m": 3670,
+   "walk": 3866,
+   "tier_ground": 1,
+   "on_foot": true
+  },
+  {
+   "layer": "crash",
+   "at": [
+    1036,
+    924
+   ],
+   "warm": false,
+   "phen": null,
+   "land": "Dead tree forest",
+   "m": 4468,
+   "walk": 5010,
+   "tier_ground": 1,
+   "on_foot": true
+  }
+ ]
+}

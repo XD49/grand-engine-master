@@ -1,5 +1,5 @@
 # BIOME-LAYERS-1: maps E and F and the counts, seed 1. python phenom_draw.py <bio> <foundry> <daughters file> <split> <out> <file of density_spread.py>   (LANDS set)
-import sys; X_=sys.argv.pop(6); from geo_draw import *; from phenom import *; from collections import Counter
+import sys; X_=sys.argv.pop(6) if __name__=='__main__' else None; from geo_draw import *; from phenom import *; from collections import Counter
 PC={1:(206,74,24),2:(0,150,205),3:(138,30,30),4:(108,44,156),5:(0,128,84),6:(236,190,0)}; LETTER={1:'B',2:'I',3:'R',4:'D',5:'G',6:'L'}
 SC={'running':(196,44,30),'crippled':(240,150,60),'dead':(66,68,76)}; NESTC,REBC=(250,224,90),(70,150,70)
 def hatch(p,yy,xx):   # which pixels carry the mark
@@ -47,20 +47,21 @@ def page2(name,title,land,O,C,home,A,old,l3=None,gate=None,notes=()):
         y+=80
     for s in notes: T(g,20,y,s,25); y+=34
     im.crop((0,0,W,y+12)).save(f'{OUT}/{name}.png')
-f=facts(1); N=f['L'].shape[0]; B=geo(f)[0]; home=start(f,B)[0]; C=f['C']; L=f['L']; O,A,o,R,F_,Zn,seam=place(f,B,home,1); K,J=kept(1); old=J['start']; ha=C*C/1e4
-ss=json.load(open(X_)); ALL=ss['moved']['all']; gate=json.load(open(f'{FND}/f1.json'))['gate']; DD=[q for q in ALL if q['layer']=='daughter']
-for b in PLACE: v=[q for q in DD if q['kind']==b]; m=min(v,key=lambda q:q['walk']); [q.update(first=q is m) for q in v]
-L3=[q for q in ALL if q['layer'] in('daughter','nest','rebel')]; I=np.indices(B.shape); D=lambda a:np.hypot(I[0]-a[0],I[1]-a[1])*C
-for q in L3:   # what she stands in: the phenomenon that covers most of her ground, if it covers a tenth of it. Her ground: 250 m round a daughter, 100 m round a nest or a base
-    r=D(q['at'])<=(250 if q['layer']=='daughter' else 100); r&=L; c={p:float((O[r]==p).mean()) for p in PH}; p=max(c,key=c.get); q['phen']=PH[p] if c[p]>=.1 else None; q['phen_share']=round(c[p]*100); q['spot_in']=PH.get(int(O[tuple(q['at'])])); q['land']=NAME[int(B[tuple(q['at'])])]; q['from_new_start_m']=round(float(D(home)[tuple(q['at'])])); q['mark']=q['state']+' daughter' if q['layer']=='daughter' else {'nest':'scavenger nest','rebel':'old rebel base'}[q['layer']]
-def share(m): return dict(km2=round(float((m&L).sum()*ha/100),1),special_pct=round(float((m&L&(O>0)).sum()/(m&L).sum()*100),1),each={PH[p]:round(float((m&(O==p)).sum()/(m&L).sum()*100),1) for p in PH})
-hi=f['h']-f['h'][home]; V=dict(height_counted={'within 1 km':share(R<1000),'to 2 km':share((R>=1000)&(Zn==0)),'2 to 4 km':share((R>=1000)&(Zn==1)),'4 to 6 km':share((R>=1000)&(Zn==2)),'beyond 6 km':share(Zn==3)},straight={k:share((R>=a)&(R<b)) for k,a,b in(('within 1 km',0,1e3),('1 to 2 km',1e3,2e3),('2 to 4 km',2e3,4e3),('4 to 6 km',4e3,6e3),('beyond 6 km',6e3,1e9))},all_land=share(L),tier1=share(K//10==1))
-LP={PH[p]:{NAME[b]:[round(float(((O==p)&(B==b)).sum()*ha)),sum(1 for a in A if a['no']==p and max(a['lands'],key=a['lands'].get)==NAME[b])] for b in NAME if ((O==p)&(B==b)).any()} for p in PH}
-TR=Counter((q['land'],q['phen'] or 'none',q['mark']) for q in L3); near=sorted(A,key=lambda a:a['nearest_edge_m']); f0=O*0; w0=A[0]['middle']; lab,_=label(O==A[0]['no']); m0=lab==lab[tuple(A[0]['at'])]
-out=dict(seed=1,start=home,placing=o,rings=V,areas=A,land_x_phenomenon_ha_and_areas=LP,triples=[[*k,v] for k,v in sorted(TR.items(),key=lambda v:-v[1])],marks=L3,first_ice_share_pct=round(float((f['wet'][m0]).mean()*100)),ice_share_all_pct=round(float(f['wet'][O==2].mean()*100)),first_walk_from_start_straight=A[0]['from_start_m'],second=[near[1]['kind'],near[1]['nearest_edge_m'],near[1]['from_start_m']],coal_km2=round(float(seam.sum()*ha/100),1),coal_in_burning_pct=round(float(seam[O==1].mean()*100)),coal_all_pct=round(float(seam[L].mean()*100)),daughter_near_start=min(q['from_new_start_m'] for q in L3 if q['layer']=='daughter'),states=Counter(q['mark'] for q in L3))
-json.dump(out,open(f'{OUT}/numbers.json','w'),indent=1,default=lambda v:v.item() if hasattr(v,'item') else list(v))
-base_=tint(np.where(K==50,50,B),f['up'],L,C,{**COL,50:SUM}); wash=Image.blend(base_,Image.new('RGB',base_.size,(255,255,255)),.18); e=layer(wash,O)
-page2('E_phenomena_seed1','E. Map B with the special places, seed 1',e,O,C,home,A,old,notes=['Circles are straight distance from the new start.','High ground counts as farther: 100 m up counts as 1 km.'])
-page2('F_machines_seed1','F. Map E with the machines, seed 1',Image.blend(layer(wash,O,.8),Image.new('RGB',base_.size,(255,255,255)),.12),O,C,home,A,old,L3,gate,["The daughters were placed for today's start, not the new one."])
-print(json.dumps({k:out[k] for k in out if k not in('areas','marks')},indent=0,default=lambda v:v.item() if hasattr(v,'item') else list(v))); c=Counter(a['kind'] for a in A); print(c)
-for p in PH: a=[x for x in A if x['no']==p]; z=sorted(x['ha'] for x in a); print(PH[p],len(a),round(sum(z)),'ha; least',z[0],'mid',z[len(z)//2],'most',z[-1],'nearest edge',min(x['nearest_edge_m'] for x in a))
+if __name__=='__main__':
+    f=facts(1); N=f['L'].shape[0]; B=geo(f)[0]; home=start(f,B)[0]; C=f['C']; L=f['L']; O,A,o,R,F_,Zn,seam=place(f,B,home,1); K,J=kept(1); old=J['start']; ha=C*C/1e4
+    ss=json.load(open(X_)); ALL=ss['moved']['all']; gate=json.load(open(f'{FND}/f1.json'))['gate']; DD=[q for q in ALL if q['layer']=='daughter']
+    for b in PLACE: v=[q for q in DD if q['kind']==b]; m=min(v,key=lambda q:q['walk']); [q.update(first=q is m) for q in v]
+    L3=[q for q in ALL if q['layer'] in('daughter','nest','rebel')]; I=np.indices(B.shape); D=lambda a:np.hypot(I[0]-a[0],I[1]-a[1])*C
+    for q in L3:   # what she stands in: the phenomenon that covers most of her ground, if it covers a tenth of it. Her ground: 250 m round a daughter, 100 m round a nest or a base
+        r=D(q['at'])<=(250 if q['layer']=='daughter' else 100); r&=L; c={p:float((O[r]==p).mean()) for p in PH}; p=max(c,key=c.get); q['phen']=PH[p] if c[p]>=.1 else None; q['phen_share']=round(c[p]*100); q['spot_in']=PH.get(int(O[tuple(q['at'])])); q['land']=NAME[int(B[tuple(q['at'])])]; q['from_new_start_m']=round(float(D(home)[tuple(q['at'])])); q['mark']=q['state']+' daughter' if q['layer']=='daughter' else {'nest':'scavenger nest','rebel':'old rebel base'}[q['layer']]
+    def share(m): return dict(km2=round(float((m&L).sum()*ha/100),1),special_pct=round(float((m&L&(O>0)).sum()/(m&L).sum()*100),1),each={PH[p]:round(float((m&(O==p)).sum()/(m&L).sum()*100),1) for p in PH})
+    hi=f['h']-f['h'][home]; V=dict(height_counted={'within 1 km':share(R<1000),'to 2 km':share((R>=1000)&(Zn==0)),'2 to 4 km':share((R>=1000)&(Zn==1)),'4 to 6 km':share((R>=1000)&(Zn==2)),'beyond 6 km':share(Zn==3)},straight={k:share((R>=a)&(R<b)) for k,a,b in(('within 1 km',0,1e3),('1 to 2 km',1e3,2e3),('2 to 4 km',2e3,4e3),('4 to 6 km',4e3,6e3),('beyond 6 km',6e3,1e9))},all_land=share(L),tier1=share(K//10==1))
+    LP={PH[p]:{NAME[b]:[round(float(((O==p)&(B==b)).sum()*ha)),sum(1 for a in A if a['no']==p and max(a['lands'],key=a['lands'].get)==NAME[b])] for b in NAME if ((O==p)&(B==b)).any()} for p in PH}
+    TR=Counter((q['land'],q['phen'] or 'none',q['mark']) for q in L3); near=sorted(A,key=lambda a:a['nearest_edge_m']); f0=O*0; w0=A[0]['middle']; lab,_=label(O==A[0]['no']); m0=lab==lab[tuple(A[0]['at'])]
+    out=dict(seed=1,start=home,placing=o,rings=V,areas=A,land_x_phenomenon_ha_and_areas=LP,triples=[[*k,v] for k,v in sorted(TR.items(),key=lambda v:-v[1])],marks=L3,first_ice_share_pct=round(float((f['wet'][m0]).mean()*100)),ice_share_all_pct=round(float(f['wet'][O==2].mean()*100)),first_walk_from_start_straight=A[0]['from_start_m'],second=[near[1]['kind'],near[1]['nearest_edge_m'],near[1]['from_start_m']],coal_km2=round(float(seam.sum()*ha/100),1),coal_in_burning_pct=round(float(seam[O==1].mean()*100)),coal_all_pct=round(float(seam[L].mean()*100)),daughter_near_start=min(q['from_new_start_m'] for q in L3 if q['layer']=='daughter'),states=Counter(q['mark'] for q in L3))
+    json.dump(out,open(f'{OUT}/numbers.json','w'),indent=1,default=lambda v:v.item() if hasattr(v,'item') else list(v))
+    base_=tint(np.where(K==50,50,B),f['up'],L,C,{**COL,50:SUM}); wash=Image.blend(base_,Image.new('RGB',base_.size,(255,255,255)),.18); e=layer(wash,O)
+    page2('E_phenomena_seed1','E. Map B with the special places, seed 1',e,O,C,home,A,old,notes=['Circles are straight distance from the new start.','High ground counts as farther: 100 m up counts as 1 km.'])
+    page2('F_machines_seed1','F. Map E with the machines, seed 1',Image.blend(layer(wash,O,.8),Image.new('RGB',base_.size,(255,255,255)),.12),O,C,home,A,old,L3,gate,["The daughters were placed for today's start, not the new one."])
+    print(json.dumps({k:out[k] for k in out if k not in('areas','marks')},indent=0,default=lambda v:v.item() if hasattr(v,'item') else list(v))); c=Counter(a['kind'] for a in A); print(c)
+    for p in PH: a=[x for x in A if x['no']==p]; z=sorted(x['ha'] for x in a); print(PH[p],len(a),round(sum(z)),'ha; least',z[0],'mid',z[len(z)//2],'most',z[-1],'nearest edge',min(x['nearest_edge_m'] for x in a))

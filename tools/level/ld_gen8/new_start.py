@@ -1,0 +1,4 @@
+# BIOME-LAYERS-2: a copy of the seed 1 land with height, walks and distance counted from the forest start. The folders are those of my scratch space (S)
+import pickle,os,json,numpy as np,cross
+S=os.environ['S']; d=pickle.load(open(S+'/lands13/d1.pkl','rb')); c=d['cell']; cross.C=c; old=d['t'].copy(); i0=d['i']; t,k=cross.walkdist(d); print('same walks for the old start:',float(np.abs(t-old)[d['L']&(d['k']==1)].max()),(k==d['k']).mean())
+i=(743,575); up=float(d['up'][i]); d['i']=i; d['st']=type(d['st'])(((i[1]+.5)*c,(i[0]+.5)*c)); d['h0']=d['h0']+up; d['up']=d['up']-up; d['t'],d['k']=cross.walkdist(d); X,Z=(d[a].reshape(d['L'].shape) for a in 'XZ'); d['D']=np.hypot(X-d['st'][0],Z-d['st'][1]); p=d['S']['peak']; d['S']=dict(d['S'],peakD=np.hypot(p[0]-d['st'][0],p[1]-d['st'][1])); print('X at i',X[i],d['st'],'up',up,'t old start',d['t'][i0],d['k'][i]); pickle.dump(d,open(S+'/newst/land/d1.pkl','wb'))

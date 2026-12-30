@@ -583,3 +583,10 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Page: reports/level/biome-layers-1. Rule in phenom.py, maps and counts in phenom_draw.py. Pictures are NOT in git.
 - Rings count height: 100 m up = 1 km farther (my guess). Machines and tiers still count from today's start.
 - Open: the first special place on seed 1 lies 280 m from the mother's gate, and a nest stands 320 m from the new start.
+
+## 31 Dec, BIOME-LAYERS-2
+- Page: reports/level/biome-layers-2. Map G is NOT in git. Kinds in machines.py, map and counts in machines_draw.py, start moved by new_start.py.
+- Tiers, walks and daughters now count from the forest start (743, 575). Seed 1 holds 15/5/2/2 with all rules kept.
+- Order to rebuild: new_start, biomes12, spots24, tier1_spots, density_place with 15 5 2 2, daughter_rail, machines_draw.
+- Map B still needs the old land folder (heights from today's start). Do not run geo.py on the new-start land.
+- No front line, no dead towns. War dead lie before every daughter's gate. Weak: rebels 3.7 km out, ritual places mostly high.

@@ -20,7 +20,7 @@ def ground(f,B,s):   # where each may lie, and how well each spot suits it
     V={1:part,2:ice+size/40,3:rel/40-sh/40,4:-rel/40+sh/40,5:-st/14-f['water']/1400,6:h/100-sh/20}
     for p in M: M[p]=BC(np.pad(M[p],4),np.ones((3,3)),iterations=3)[4:-4,4:-4]&L; M[p]=BD(M[p],iterations=3)&L if p in(3,4,6) else M[p]
     return M,{p:mean(v,L,150,C) for p,v in V.items()},seam,info
-def place(f,B,st,s):
+def place(f,B,st,s,away=None):   # away=(cell, m): the best spot of the first place keeps this far from that cell, as from the mother's gate
     C=f['C']; ha=C*C/1e4; L=f['L']; M,V,seam,info=ground(f,B,s); I=np.indices(L.shape); R=np.hypot(I[0]-st[0],I[1]-st[1])*C; F_=R/1000+np.maximum(f['h']-f['h'][st],0)/UPKM; Zn=np.digitize(F_,ZONE); Zn[(R<ZONE[0]*1000)]=0
     O=np.zeros(L.shape,int); A=[]; free=L&(R>=NEAR); far={p:np.full(L.shape,1e9) for p in PH}; dead={p:np.zeros(L.shape,bool) for p in PH}
     def grow(p,i,top,m): # the ground of kind p that hangs together with i, nearest first, up to top ha
@@ -37,6 +37,7 @@ def place(f,B,st,s):
     best=[]   # the first place: the land picks between the two mildest. The one with more of its ground in one piece there wins
     for p in(1,2):
         m=(R>=NEAR)&(R<=FIRST[1]+100)&M[p]; c=m&(R>=FIRST[0])&(R<=FIRST[1])
+        if away: c&=np.hypot(I[0]-away[0][0],I[1]-away[0][1])*C>=away[1]
         if c.any(): i=np.unravel_index(np.where(c,V[p],-1e9).argmax(),L.shape); best.append((round(grow(p,i,200,m).sum()*ha,1),-p,i,grow(p,i,SIZE[0],m)))
     first=[(PH[-b[1]],b[0]) for b in best]; b=max(best,key=lambda b:b[:2]); put(-b[1],b[3],b[2],0); short={}
     for z in(1,2,3):

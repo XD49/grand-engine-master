@@ -1,7 +1,7 @@
 # every spot of a seed that could hold one more place of each type, with each rule measured apart: spots24.py <bio> <out> <seed>
 import sys,json,pickle,time; a=sys.argv; sys.argv=['x','a','b']; import numpy as np; import eight as E; from biomes12 import field; from eight import *
 s=int(a[3]); t0=time.time(); d=field('n',s); k=np.load(f'{a[1]}/b{s}.npz')['k']; J=json.load(open(f'{a[1]}/b{s}.json'))['eight']; c=d['cell']; F=forms(d); W=d['k']==1; t=d['t']; share={n:uniform_filter((k==n).astype('f4'),int(520/c)|1) for n in(1,2,3,4)}; kw=np.where(np.isfinite(t),d['k'],0); q0=mothergate(d); C={}; N={}
-for b,(name,kind,least) in PLACES.items():
+for b,(name,kind,least) in [v for v in PLACES.items() if v[0]<100]:
     v=np.where((k==b//10)&W&(share[b//10]>=.4),F[kind],-999.); g=10; j=((v.shape[0]-1224)//2)%g; n=(v.shape[0]-j)//g; w=v[j:j+n*g,j:j+n*g].reshape(n,g,n,g).transpose(0,2,1,3).reshape(n,n,-1); A=w.argmax(-1); u=w.max(-1); zz,xx=np.nonzero(u>=least*.4); r=[]; tot=len(zz)
     pk=sorted([(float(v[z,x]),int(z),int(x)) for z,x in zip(j+zz*g+A[zz,xx]//g,j+xx*g+A[zz,xx]%g)],reverse=True)
     if len(pk)>400:
