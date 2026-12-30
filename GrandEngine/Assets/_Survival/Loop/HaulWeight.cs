@@ -110,7 +110,7 @@ namespace GE.Survival.Loop
             curveWas = null;
             if (!rig || rig.W == null) return;
             rig.OneRule = false;
-            rig.W.WoodKgM3 = 500f;
+            rig.W.WoodKgM3 = GE.Survival.Fire.Materials.KgM3("wood", 500f); // ONE-WEIGHT-1: back to the table's wood
             if (one == null || one.Valley == null || !one.Valley.Player) return;
             if (TheSledge != null && !closing) for (int i = 0; TheSledge.Load.Count > 0; i++) Unload(i);
             one.Valley.Player.SetLoad(dragKey, 0f);

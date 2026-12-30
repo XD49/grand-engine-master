@@ -1,0 +1,6 @@
+=== LOOT-1 gate, batch True
+ok     the switch is OFF by default
+ok     OFF = today: 300 forced kills leave 40 machine scraps, the count the old rule gives for the same draws (40), and nothing new is made
+FAILED ON: 300 forced kills leave 0 drops and 0 machine scraps
+FAILED nothing was laid: the rest cannot be read
+RESULT LOOT-1 gate (RED RUN): 2 FAILED

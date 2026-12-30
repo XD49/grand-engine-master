@@ -77,7 +77,7 @@ namespace GE.Survival.Camp
             foreach (var q in rig.W.Groups) { if (q.Held || q.Kw <= 0f) continue; float d2 = (q.At - chest).sqrMagnitude, sc = q.Kw / Mathf.Max(0.25f, d2); if (sc > best) { best = sc; g = q; } }
             if (g == null) return KeepNow = 1f;
             float cut = snow.Settings.felt.shelterCut;
-            float wFire = open * (1f - cut * Mathf.Clamp01(snow.FireShelterAt(g.At)));
+            float wFire = open * (1f - cut * Mathf.Clamp01(GE.Survival.FireScene.FireRocks.WithRing(snow.FireShelterAt(g.At), new Vector2(g.At.x, g.At.z)))); // FIRE-ROCKS-2: the ring's shield
             float wBody = open * (1f - cut * Mathf.Clamp01(snow.ShelterAt(chest - Vector3.up * 1.2f, 1f)));
             var to = new Vector2(chest.x - g.At.x, chest.z - g.At.z); float cos = to.sqrMagnitude > 1e-4f ? Vector2.Dot(to.normalized, snow.WindToward) : 0f;
             float w = 0.5f * (wFire + wBody) * (1f - S.downwindLean * Mathf.Max(0f, cos));

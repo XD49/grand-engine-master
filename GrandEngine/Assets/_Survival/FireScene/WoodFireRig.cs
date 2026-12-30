@@ -164,6 +164,7 @@ namespace GE.Survival.FireScene
         {
             if (!one || !view) { Debug.LogError("WoodFireRig: needs the OneRig and the fire view settings"); enabled = false; return; }
             one.OwnFireKey = false;
+            FireWind.World = _ => (WindToward, WindMs); // WIND-1: the world's one wind, until a living wind sets FireWind.Source
             if (one.Snow) { one.Snow.OwnFire = false; one.Snow.ExtraHeat = HeatAtChest; }
             root = new GameObject("Wood fire").transform; root.SetParent(transform, false);
             woodMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); woodMat.EnableKeyword("_EMISSION"); woodMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
@@ -171,7 +172,7 @@ namespace GE.Survival.FireScene
             MakeHud(); MakeHold(); // FIRE2-HOLD: the hold bench's hands, hosted (WoodFireHold)
             if (!GetComponent<WoodAxe>()) gameObject.AddComponent<WoodAxe>(); // CUT-1: the axe (tool 5) and the standing trees
         }
-        void OnDestroy() { UnhookShift(); if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
+        void OnDestroy() { if (FireWind.World != null && FireWind.World.Target == (object)this) FireWind.World = null; UnhookShift(); if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
         // the director's switches (my-switches.csv, both off by default; reports/gate/SWITCHES.md): fire.roof = ROOF-1 (no snow falls under a roof: on the fire, stored wood, the ground);
         // fire.words = the fire's words (FIRE-STATUS-1/FIRE-WORDS-1; no key since FIRE-WORDS-SHOW-1). Off: none of the four roof questions is set (snow falls as before), and no fire words, no early count.
@@ -370,7 +371,8 @@ namespace GE.Survival.FireScene
             if (GE.Survival.Core.OldHud.Tests && kb.f3Key.wasPressedThisFrame) Snow.InfoRowsShown = !Snow.InfoRowsShown; // FIRE2-GATE: the weather/snow/load rows (debug)
             if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
         }
-        float HandsKg { get { float k = 0f; foreach (var h in Hands) k += h.Kg; return k; } }
+        float HandsKg { get { float k = 0f; foreach (var h in Hands) k += HandKg(h); return k; } }
+        static float HandKg(WoodPiece h) => ArmfulSettings.OneWeight ? ArmfulSettings.KgOf(h) : h.Kg; // ONE-WEIGHT-1: off, the wood alone as before; on, as drawn (with its water)
         // what F may take (the aim label asks this too, so the label and F agree): a burning piece only if thin (a stick) or by a cold end
         // (3+ parts: a branch, a trunk); heavier than the hands carry: dragged by one end, with empty hands
         public bool CanTake(WoodPiece p, out string why)
@@ -383,7 +385,7 @@ namespace GE.Survival.FireScene
             if (Live != null && !ArmFits(p)) { why = $"the arms are full ({ArmLoad}/{ArmfulSettings.Live.budget}): Q set down, hold Q all"; return false; }
             if (p.AnyHot && p.Cm > brandMaxCm && ColdEnd(p) < 0) { why = $"the {p.Name} is burning: no cold end to take it by"; return false; }
             if (Heavy(p)) { if (Hands.Count > 0) { why = $"the {p.Name} needs both hands: put the rest down"; return false; } return true; }
-            if (HandsKg + p.Kg > handsMaxKg) { why = "the hands are full"; return false; }
+            if (HandsKg + HandKg(p) > handsMaxKg) { why = "the hands are full"; return false; }
             return true;
         }
         // HANDS-2 (Lead 12-13): drag only when longer than ArmfulSettings.dragFromLenM or heavier than handsMaxKg
@@ -486,7 +488,7 @@ namespace GE.Survival.FireScene
             if (t != null) { Hold.Stow(t); t.Col.enabled = true; t.Held = false; }
             NextUp();
         }
-        public float DragKg => Dragged == null ? 0f : (Dragged.Kg + Dragged.S[0].Water * Dragged.S.Length) * dragLoad;
+        public float DragKg => Dragged == null ? 0f : ArmfulSettings.KgOf(Dragged) * dragLoad; // ONE-WEIGHT-1: off the same as before (wood + water); on, as drawn
 
         static float Hot(WoodSeg s) => s.S == SegState.Burning ? 2f : s.S == SegState.Ember ? 1f + s.Heat * 0.5f : s.Heat;
         // the warmth the fire gives the body (the snow rig adds it to the air)
@@ -597,7 +599,7 @@ namespace GE.Survival.FireScene
                     float scorch = s.S == SegState.Cold ? Mathf.Clamp01(s.Heat) * 0.7f + (s.Charred ? 0.5f : 0f) : 1f;
                     var col = s.S == SegState.Ash ? Ash : Color.Lerp(wood, Char, Mathf.Clamp01(scorch));
                     // SIZZLE (4): burnt wood out of the fire is matte black under a grey crust; water darkens it only a little (it does not go brown)
-                    if (s.S == SegState.Cold && s.Charred) col = Color.Lerp(Color.Lerp(Char, Crust, 0.15f + 0.7f * Mathf.Repeat(p.Id * 0.618f + i * 0.377f, 1f)), Char, Mathf.Clamp01(s.Wet / 0.5f) * 0.2f + Mathf.Clamp01(s.Heat) * 0.5f);
+                    if (s.S == SegState.Cold && s.Charred) col = p.Kind == "charcoal" ? Char : Color.Lerp(Color.Lerp(Char, Crust, 0.15f + 0.7f * Mathf.Repeat(p.Id * 0.618f + i * 0.377f, 1f)), Char, Mathf.Clamp01(s.Wet / 0.5f) * 0.2f + Mathf.Clamp01(s.Heat) * 0.5f);
                     float flick = 0.75f + 0.5f * Mathf.PerlinNoise(t * 4f, p.Id * 1.7f + i);
                     var em = WoodFlames.Glow(s, flick, ref col);   // FIRE-VIEW-W 2 (Coder 4): the burning wood's look is the view's
                     if (inst)

@@ -38,6 +38,17 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  seed {T.Seed}: he wakes facing {yaw0:0} deg; the rifle lies {to.magnitude:0.0} m off, {Mathf.Abs(off):0} deg to his {(off > 0f ? "RIGHT" : "LEFT")}; of the beam in his picture as he wakes: {n0} of {all0} points{(n0 > 0 ? " (heights, m:" + s0 + ")" : "")}; {px} points of the picture are the beam's; {pat.RifleSightNote}");
             // nothing of it in sight: the picture read point by point, what solid stands there and how far off (over 6 m: "far")
             if (n0 == 0) for (float vy = 0.9f; vy > 0f; vy -= 0.13f) { string row = ""; for (float vx = 0.05f; vx < 1f; vx += 0.1f) { var ray = Cam().ViewportPointToRay(new Vector3(vx, vy, 0f)); ray.origin = CrashWatchPatrol.NearPoint(Cam(), ray.GetPoint(5f)); string nm = "-"; float bd = 60f; foreach (var h in Physics.RaycastAll(ray, 60f, ~0, QueryTriggerInteraction.Ignore)) if (h.distance < bd && h.collider.name != "body keep-out") { bd = h.distance; nm = h.collider.name; } row += $" | {nm.Replace("HULL_", "H_").Replace("COL_BERM_", "B_")} {bd:0.0}"; } Say($"  picture height {vy:0.00}, left to right:{row}"); }
+            // -cwLook: FORCED: the same picture by noon in the day's own fog and at the night's middle, and the beam from 12 and 30 m off, by day and by night, with the edge and without
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwLook") >= 0) foreach (bool night in new[] { false, true })
+            {
+                float day = GE.Survival.One.DayClock.DayS(O.Clock.S); O.Clock.Set(night ? day + 60f : day * 0.5f); yield return Seconds(4f); string w = night ? "night" : "noon"; ShotOwn($"look_{w}_wake", "FORCED hour; the game's own camera where he woke"); Say($"  {w}, where he woke: {BeamPixels(Cam())} points are the beam's; its colour {CrashWatchPatrol.DropBeam}");
+                var fc = T.Camera; var cam = Cam(); var at2 = pat.RifleAt; float edge = r.S.dropBeamEdge; foreach (float d in new[] { 12f, 30f }) foreach (float ed in new[] { edge, 0f })
+                {
+                    r.S.dropBeamEdge = ed; if (fc) fc.enabled = false; Vector3 eye = at2; for (int k = 0; k < 72; k++) { var e = at2 + Quaternion.Euler(0f, k * 5f, 0f) * Vector3.forward * d; e.y = T.Gen.Height(e.x, e.z) + 1.9f; if (k == 0) eye = e; if (!Physics.Linecast(e, at2 + Vector3.up * 1.2f, ~0, QueryTriggerInteraction.Ignore)) { eye = e; break; } }
+                    for (int f = 0; f < 3; f++) { cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at2 + Vector3.up * 3f - eye)); yield return null; } cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at2 + Vector3.up * 3f - eye)); int n = BeamPixels(cam); ShotOwn($"look_{w}_{d:0}m_edge{ed:0.0}", "FORCED hour and camera"); Say($"  {w}, {d:0} m off, edge {ed:0.0}: {n} points are the beam's");
+                }
+                r.S.dropBeamEdge = edge; if (fc) fc.enabled = true; yield return null;
+            }
             var an = pl.transform.root.GetComponentInChildren<Animator>(); Animator hu = null; foreach (var a in pl.transform.root.GetComponentsInChildren<Animator>()) if (a.isHuman) { hu = a; break; } int good = 0;
             for (int k = 0; k < (CwTurnAll ? 24 : 0); k++)
             {

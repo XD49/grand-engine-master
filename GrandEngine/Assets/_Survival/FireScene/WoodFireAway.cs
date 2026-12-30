@@ -17,12 +17,17 @@ namespace GE.Survival.FireScene
     // then (the pile lies as it froze; Lead 12-14: the away formula must give what the live fire would show).
     // Left out while away: the snow that falls on it, the wind changing (the wind at the freeze holds), wetness and drying, new
     // pieces catching (a fire never spreads while away) and thrown embers.
+    // fire.away_wind (home's ruling, 12-29; OFF = as before): the wind eats the wood away as it does near him, with the model's own
+    // eat (WoodFire.WindEat, not a copy), at each piece's wind after its shelter (the walls, the drift, the cobble ring) kept at the freeze.
     public sealed partial class WoodFireRig
     {
         public int AwayPagesBack { get; private set; }
         public int AwayFiresOut { get; private set; }
         public int AwayFiresResumed { get; private set; }
         public double LastAwayS { get; private set; }
+        /// <summary>The switch fire.away_wind (my-switches.csv), off by default</summary>
+        public static bool AwayWind;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetAwayWind() { AwayWind = false; }
 
         const double AwayStepS = 2.0;         // game seconds a pile step
         const int MaxSteps = 7200;        // the death search stops here (4 game hours at AwayStepS): a fire that lasts longer dies "later"
@@ -39,9 +44,10 @@ namespace GE.Survival.FireScene
         }
 
         // one segment moved on by h game seconds with the heat reaching it held: q (all), qo (from other pieces)
-        void SegStep(ref WoodSeg g, float cm, float h, float q, float qo, float lasts = 1f)
+        void SegStep(ref WoodSeg g, float cm, float h, float q, float qo, float lasts = 1f, float eat = 1f)
         {
-            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) / Mathf.Max(1f, lasts)); // WOOD-PLENTY-1: as the near fire; FIRE-ROCKS-1: lasts
+            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) / Mathf.Max(1f, lasts));
+            if (eat != 1f) bs *= eat; // fire.away_wind: the wind's eat, as near him (eat 1: as before, to the last bit) // WOOD-PLENTY-1: as the near fire; FIRE-ROCKS-1: lasts
             float k0 = Mathf.Max(1e-6f, g.Kg0), eKg = s.emberShare * k0, rate = Mathf.Max(1e-3f, g.Rate), was = g.Kg;
             float need = W.KeepNeed(cm) * (1f + s.windKeep * W.WindNow);
             if (g.S == SegState.Burning)
@@ -95,6 +101,7 @@ namespace GE.Survival.FireScene
             int nf = f.Fires.Count, n = Math.Max(1, (int)Math.Ceiling(dt / AwayStepS)); float h = (float)(dt / n);
             var fireN = new float[nf]; var pieceN = new float[pl.Segs.Length]; var alive = new bool[nf];
             var lasts = FireRocks.Away(f.Pieces); // FIRE-ROCKS-1: null with its switch off
+            var eat = AwayEat(f); // fire.away_wind: null with its switch off
             for (int step = 0; step < n && dt > 0; step++)
             {
                 Array.Clear(fireN, 0, nf); foreach (var (k, i) in pl.Hot) pieceN[k] = 0f;
@@ -107,7 +114,7 @@ namespace GE.Survival.FireScene
                         var g = pl.Segs[k][i]; if (!IsHot(g)) continue; int fi = pl.FireOf[k][i]; float own = SegKw(g, cm);
                         float all0 = fi >= 0 ? pl.Fire0[fi] : 0f, allN = fi >= 0 ? fireN[fi] - own : 0f, oth0 = fi >= 0 ? pl.Fire0[fi] - pl.Piece0[k] : 0f, othN = fi >= 0 ? fireN[fi] - pieceN[k] : 0f;
                         float q = all0 > 1e-4f ? g.Q * Mathf.Clamp(allN / all0, 0f, 1.5f) : 0f, qo = oth0 > 1e-4f ? g.QOther * Mathf.Clamp(othN / oth0, 0f, 1.5f) : 0f;
-                        SegStep(ref g, cm, h, q, qo, lasts != null ? lasts[k] : 1f); pl.Segs[k][i] = g;
+                        SegStep(ref g, cm, h, q, qo, lasts != null ? lasts[k] : 1f, eat != null ? eat[k] : 1f); pl.Segs[k][i] = g;
                         if (IsHot(g)) { any = true; if (fi >= 0 && lastHot != null) lastHot[fi] = pl.T + (step + 1) * (double)h; }
                     }
                 }
@@ -116,6 +123,15 @@ namespace GE.Survival.FireScene
             pl.T += dt;
             foreach (var (k, i) in pl.Hot) if (IsHot(pl.Segs[k][i]) && pl.FireOf[k][i] >= 0) alive[pl.FireOf[k][i]] = true;
             return alive;
+        }
+
+        // fire.away_wind: each piece's eat from the wind it had at the freeze (an older page or save without it: the open wind of the freeze)
+        float[] AwayEat(FrozenPage f)
+        {
+            if (!AwayWind || W.Set.windEatPerMs <= 0f) return null;
+            var e = new float[f.Pieces.Count]; bool kept = f.WindMs != null && f.WindMs.Count == f.Pieces.Count;
+            for (int k = 0; k < e.Length; k++) e[k] = W.WindEat(kept ? f.WindMs[k] : W.WindNow);
+            return e;
         }
 
         // the fire each hot segment belongs to: the nearest of the page's fires (all relative to the page's corner)
@@ -156,7 +172,7 @@ namespace GE.Survival.FireScene
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     if (!IsHot(p.S[i])) continue;
-                    var g = pl.Segs[kp][i]; float was = p.S[i].Kg; g.Kw = SegKw(g, p.FireCm); p.S[i] = g;
+                    var g = pl.Segs[kp][i]; float was = p.S[i].Kg; g.Kw = SegKw(g, p.FireCm); AshOut.BurntAway(W, p, p.S[i], g); p.S[i] = g;
                     int k = pl.FireOf[kp][i]; if (k >= 0) { kw[k] += g.Kw; lost[k] += was - g.Kg; }
                 }
             }

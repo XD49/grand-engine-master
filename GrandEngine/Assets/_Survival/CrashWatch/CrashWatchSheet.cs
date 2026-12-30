@@ -159,6 +159,9 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("patrol.remove_unseen_s", s => s.removeUnseenS, (s, v) => s.removeUnseenS = v); // OWN-JOB-1
             H<CrashWatchSettings>("sleeper.count", s => s.sleeperN, (s, v) => s.sleeperN = R(v));
             H<CrashWatchSettings>("sleeper.thaw_s", s => s.sleeperThawS, (s, v) => s.sleeperThawS = v);
+            H<CrashWatchSettings>("drop.beam_grow_cap_m", s => s.dropBeamGrowCapM, (s, v) => s.dropBeamGrowCapM = v);
+            H<CrashWatchSettings>("drop.rifle_rarity", s => s.dropRifleRarity, (s, v) => s.dropRifleRarity = v);
+            H<CrashWatchSettings>("drop.beam_edge", s => s.dropBeamEdge, (s, v) => s.dropBeamEdge = v);
             H<CrashWatchSettings>("sleeper.most_alive", s => s.sleeperMaxAlive, (s, v) => s.sleeperMaxAlive = R(v));
             H<CrashWatchSettings>("sleeper.charger_from", s => s.sleeperBreakerFrom, (s, v) => s.sleeperBreakerFrom = v);
             H<CrashWatchSettings>("sleeper.chargers", s => s.sleeperBreakersMax, (s, v) => s.sleeperBreakersMax = R(v));

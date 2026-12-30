@@ -14,6 +14,13 @@ namespace GE.Survival.Core
         static void Rows()
         {
             SwStatic("cam.tight", () => GE.Survival.Core.FollowCamera.TightOn, v => GE.Survival.Core.FollowCamera.TightOn = v); // CAM-TIGHT-1, off: his camera as before it
+            SwStatic("snow.soot", () => SnowSoot.On, v => SnowSoot.On = v); // SOOT-1, off: no soot on the snow
+            Where<SootSettings>(() => new[] { SnowSoot.S });
+            H<SootSettings>("snow.soot_fade_calm_day", s => s.fadeCalmDay, (s, v) => s.fadeCalmDay = v);
+            H<SootSettings>("snow.soot_fade_blizzard_day", s => s.fadeBlizzardDay, (s, v) => s.fadeBlizzardDay = v);
+            H<SootSettings>("snow.soot_darkest", s => s.dark, (s, v) => s.dark = v);
+            H<SootSettings>("snow.soot_uneven", s => s.uneven, (s, v) => s.uneven = v);
+            H<SootSettings>("snow.soot_on_bare_ground", s => s.onBare, (s, v) => s.onBare = v);
         }
     }
 }

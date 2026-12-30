@@ -3,6 +3,7 @@
     "rootNamespace": "GE.Survival.Loop.Tests",
     "references": [
         "GE.Survival.Loop",
+        "GE.Survival.Fire",
         "GE.Survival.Inventory",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

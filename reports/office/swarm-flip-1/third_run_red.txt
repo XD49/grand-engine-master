@@ -1,0 +1,180 @@
+=== SWARM-FLIP-1 gate, batch True, RED RUN
+ok     the switch is OFF by default
+ok     home's spot lies on the map
+  the map: 128 x 128 cells of 1.0 m, a step costs 1 on flat ground; fan share 0.40, up to 0.9 m up and 2.5 m down a step
+  the ground rules (enemy.ground_rules) are on in this world; on for this gate's own rig, so that snow has a price
+  FORCED ledge, the goal 37 cells north:  NE 37 N h 0.85  SE 40 N h 0.45  SW 45 NE h 0.00  NW 46 S h -0.10
+ok     the four cells have home's prices and ways (37 N, 40 N, 45 NE, 46 S)
+  switch OFF, as it is: 925 rounds, 9 of 72 machines circle (3 or more; the most 213), 1 stuck, 65 come 10 m past the ledge, after 18.4 s on average; slides 3400, drifts held 0
+    dice machine 11, cell -2,0 from the corner, cost 47 way SE: 
+    dice machine 11, cell -2,0 from the corner, cost 47 way SE: at (118.40, -302.99) way (0.7, -0.7) fan (0.00, 0.00) push (-1.12, -0.50) hard (0.000, 0.000) moved (-0.001, -0.001) slides 4
+    dice machine 11, cell -2,0 from the corner, cost 47 way SE: at (118.40, -302.99) way (0.7, -0.7) fan (0.00, 0.00) push (-1.11, -0.49) hard (0.000, 0.000) moved (-0.001, -0.002) slides 4
+    dice machine 11, cell -2,0 from the corner, cost 47 way SE: at (118.39, -302.99) way (0.7, -0.7) fan (0.00, 0.00) push (-1.11, -0.48) hard (0.000, 0.000) moved (-0.001, -0.002) slides 4
+    dice machine 11, cell -2,0 from the corner, cost 47 way SE: at (118.39, -303.00) way (0.7, -0.7) fan (0.00, 0.00) push (-1.10, -0.47) hard (0.000, 0.000) moved (-0.001, -0.002) slides 4
+    dice machine 11, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.00) way (0.7, -0.7) fan (0.00, 0.00) push (-1.10, -0.45) hard (0.000, 0.000) moved (-0.001, -0.002) slides 4
+    dice machine 11, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.00) way (1.0, 0.0) fan (0.00, 0.00) push (-1.09, -0.44) hard (0.000, 0.000) moved (0.000, -0.003) slides 4
+    dice machine 11, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.00) way (1.0, 0.0) fan (0.00, 0.00) push (-1.09, -0.43) hard (0.000, 0.000) moved (0.000, -0.002) slides 4
+    dice machine 11, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.08, -0.41) hard (0.000, 0.000) moved (0.001, -0.002) slides 4
+    dice machine 11, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.08, -0.40) hard (0.000, 0.000) moved (0.001, -0.002) slides 4
+    dice machine 11, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.08, -0.40) hard (0.000, 0.000) moved (0.002, -0.003) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.08, -0.39) hard (0.000, 0.000) moved (0.004, -0.003) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (-1.08, -0.38) hard (0.000, 0.000) moved (0.004, -0.002) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (-1.09, -0.38) hard (0.000, 0.000) moved (0.003, -0.001) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (-1.09, -0.38) hard (0.000, 0.000) moved (0.002, 0.000) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (-1.09, -0.39) hard (0.000, 0.000) moved (0.002, 0.000) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (-1.09, -0.41) hard (0.000, 0.000) moved (0.002, 0.002) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (-1.09, -0.43) hard (0.000, 0.000) moved (0.002, 0.002) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.42, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (-1.09, -0.46) hard (0.000, 0.000) moved (0.001, 0.004) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.42, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (-1.09, -0.50) hard (0.000, 0.000) moved (0.001, 0.004) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.42, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (-1.09, -0.53) hard (0.000, 0.000) moved (0.000, 0.004) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.42, -303.00) way (0.7, 0.7) fan (0.00, 0.00) push (-1.09, -0.57) hard (0.000, 0.000) moved (0.000, 0.004) slides 4
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.42, -303.00) way (0.7, 0.7) fan (0.00, 0.00) push (-1.08, -0.60) hard (0.000, 0.000) moved (0.000, 0.003) slides 4
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.42, -303.00) way (0.0, -1.0) fan (0.00, 0.00) push (-1.08, -0.63) hard (0.000, 0.000) moved (0.000, 0.002) slides 4
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.42, -302.99) way (0.0, -1.0) fan (0.00, 0.00) push (-1.08, -0.65) hard (0.000, 0.000) moved (0.000, 0.002) slides 4
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.42, -302.99) way (0.0, -1.0) fan (0.00, 0.00) push (-1.07, -0.67) hard (0.000, 0.000) moved (0.000, 0.002) slides 4
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.42, -302.99) way (0.0, -1.0) fan (0.00, 0.00) push (-1.07, -0.68) hard (0.000, 0.000) moved (-0.001, 0.001) slides 4
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.42, -302.99) way (0.0, -1.0) fan (0.00, 0.00) push (-1.06, -0.69) hard (0.000, 0.000) moved (-0.001, 0.000) slides 4
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.42, -302.99) way (0.0, -1.0) fan (0.00, 0.00) push (-1.05, -0.70) hard (0.000, 0.000) moved (-0.001, -0.001) slides 4
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.42, -302.99) way (0.0, -1.0) fan (0.00, 0.00) push (-1.04, -0.70) hard (0.000, 0.000) moved (-0.001, -0.001) slides 4
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.41, -302.99) way (0.0, -1.0) fan (0.00, 0.00) push (-1.03, -0.70) hard (0.000, 0.000) moved (-0.002, -0.002) slides 4
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.41, -302.99) way (0.0, -1.0) fan (0.00, 0.00) push (-1.02, -0.68) hard (0.000, 0.000) moved (-0.002, -0.003) slides 4
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.41, -303.00) way (0.0, -1.0) fan (0.00, 0.00) push (-1.01, -0.67) hard (0.000, 0.000) moved (-0.002, -0.002) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.00) way (0.0, -1.0) fan (0.00, 0.00) push (-1.00, -0.66) hard (0.000, 0.000) moved (-0.001, -0.002) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.00) way (0.7, 0.7) fan (0.00, 0.00) push (-0.99, -0.66) hard (0.000, 0.000) moved (-0.001, -0.002) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.00) way (0.7, 0.7) fan (0.00, 0.00) push (-0.99, -0.65) hard (0.000, 0.000) moved (-0.001, -0.001) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.00) way (0.7, 0.7) fan (0.00, 0.00) push (-0.98, -0.65) hard (0.000, 0.000) moved (-0.001, -0.001) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (-0.97, -0.65) hard (0.000, 0.000) moved (-0.001, 0.000) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (-0.97, -0.66) hard (0.000, 0.000) moved (0.000, 0.000) slides 4
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (-0.97, -0.68) hard (0.000, 0.000) moved (0.000, 0.001) slides 4
+  switch OFF, no fan-out (a probe): 158 rounds, 9 of 72 machines circle (3 or more; the most 56), 0 stuck, 71 come 10 m past the ledge, after 17.9 s on average; slides 25114, drifts held 0
+    dice machine 6, cell -2,0 from the corner, cost 47 way SE: at (119.92, -288.46) way (0.0, 1.0) fan (0.00, 0.00) push (-0.01, -0.01) hard (0.000, 0.000) moved (0.000, 0.010) slides 181
+    dice machine 6, cell -2,0 from the corner, cost 47 way SE: at (118.40, -302.99) way (0.7, -0.7) fan (0.00, 0.00) push (-1.13, -0.28) hard (0.000, 0.000) moved (-0.002, -0.002) slides 3524
+    dice machine 6, cell -2,0 from the corner, cost 47 way SE: at (118.40, -303.00) way (0.7, -0.7) fan (0.00, 0.00) push (-1.14, -0.28) hard (0.000, 0.000) moved (-0.002, -0.004) slides 3525
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.40, -303.00) way (0.7, -0.7) fan (0.00, 0.00) push (-1.15, -0.28) hard (0.000, 0.000) moved (-0.001, -0.005) slides 3526
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.00) way (1.0, 0.0) fan (0.00, 0.00) push (-1.17, -0.27) hard (0.000, 0.000) moved (0.000, -0.003) slides 3527
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.20, -0.27) hard (0.000, 0.000) moved (0.001, -0.002) slides 3528
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.22, -0.27) hard (0.000, 0.000) moved (0.001, -0.002) slides 3529
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.40, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.25, -0.27) hard (0.000, 0.000) moved (0.002, -0.002) slides 3530
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.40, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.28, -0.27) hard (0.000, 0.000) moved (0.001, -0.001) slides 3531
+    dice machine 6, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.31, -0.27) hard (0.000, 0.000) moved (0.001, -0.001) slides 3532
+    dice machine 6, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (-1.34, -0.27) hard (0.000, 0.000) moved (0.001, -0.001) slides 3533
+    dice machine 6, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (-1.36, -0.27) hard (0.000, 0.000) moved (0.001, 0.000) slides 3534
+    dice machine 6, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (-1.39, -0.27) hard (0.000, 0.000) moved (0.001, 0.000) slides 3535
+    dice machine 6, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (-1.43, -0.28) hard (0.000, 0.000) moved (0.000, 0.001) slides 3536
+    dice machine 6, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (-1.46, -0.29) hard (0.000, 0.000) moved (0.000, 0.001) slides 3537
+    dice machine 6, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (-1.48, -0.29) hard (0.000, 0.000) moved (0.000, 0.002) slides 3538
+    dice machine 6, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (-1.50, -0.30) hard (0.000, 0.000) moved (-0.001, 0.002) slides 3539
+    dice machine 6, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (-1.52, -0.31) hard (0.000, 0.000) moved (-0.001, 0.003) slides 3540
+    dice machine 6, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (-1.54, -0.32) hard (0.000, 0.000) moved (-0.001, 0.003) slides 3541
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.40, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (-1.55, -0.32) hard (0.000, 0.000) moved (-0.002, 0.004) slides 3542
+    dice machine 6, cell -2,0 from the corner, cost 47 way SE: at (118.40, -303.00) way (1.0, 0.0) fan (0.00, 0.00) push (-1.56, -0.33) hard (0.000, 0.000) moved (-0.002, 0.003) slides 3543
+    dice machine 6, cell -2,0 from the corner, cost 47 way SE: at (118.40, -303.00) way (0.7, -0.7) fan (0.00, 0.00) push (-1.57, -0.35) hard (0.000, 0.000) moved (-0.002, 0.003) slides 3544
+    dice machine 6, cell -2,0 from the corner, cost 47 way SE: at (118.39, -303.00) way (0.7, -0.7) fan (0.00, 0.00) push (-1.59, -0.35) hard (0.000, 0.000) moved (-0.002, 0.002) slides 3545
+    dice machine 6, cell -2,0 from the corner, cost 47 way SE: at (118.39, -302.99) way (0.7, -0.7) fan (0.00, 0.00) push (-1.60, -0.36) hard (0.000, 0.000) moved (-0.002, 0.001) slides 3546
+    dice machine 6, cell -2,0 from the corner, cost 47 way SE: at (118.39, -302.99) way (0.7, -0.7) fan (0.00, 0.00) push (-1.61, -0.36) hard (0.000, 0.000) moved (-0.002, 0.000) slides 3547
+    dice machine 6, cell -2,0 from the corner, cost 47 way SE: at (118.39, -302.99) way (0.7, -0.7) fan (0.00, 0.00) push (-1.62, -0.37) hard (0.000, 0.000) moved (-0.002, 0.000) slides 3548
+    dice machine 6, cell -2,0 from the corner, cost 47 way SE: at (118.39, -302.99) way (0.7, -0.7) fan (0.00, 0.00) push (-1.62, -0.37) hard (0.000, 0.000) moved (-0.002, -0.001) slides 3549
+    dice machine 6, cell -2,0 from the corner, cost 47 way SE: at (118.38, -302.99) way (0.7, -0.7) fan (0.00, 0.00) push (-1.63, -0.36) hard (0.000, 0.000) moved (-0.003, -0.003) slides 3550
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.38, -303.00) way (0.7, -0.7) fan (0.00, 0.00) push (-1.64, -0.36) hard (0.000, 0.000) moved (-0.004, -0.005) slides 3551
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.38, -303.00) way (1.0, 0.0) fan (0.00, 0.00) push (-1.67, -0.35) hard (0.000, 0.000) moved (-0.002, -0.003) slides 3552
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.38, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.69, -0.34) hard (0.000, 0.000) moved (-0.001, -0.003) slides 3553
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.38, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.72, -0.33) hard (0.000, 0.000) moved (-0.001, -0.003) slides 3554
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.37, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.74, -0.32) hard (0.000, 0.000) moved (-0.002, -0.003) slides 3555
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.37, -303.01) way (1.0, 0.0) fan (0.00, 0.00) push (-1.76, -0.32) hard (0.000, 0.000) moved (-0.001, -0.002) slides 3556
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.37, -303.02) way (1.0, 0.0) fan (0.00, 0.00) push (-1.78, -0.32) hard (0.000, 0.000) moved (-0.001, -0.002) slides 3557
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.37, -303.02) way (1.0, 0.0) fan (0.00, 0.00) push (-1.79, -0.31) hard (0.000, 0.000) moved (-0.001, -0.002) slides 3558
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.37, -303.02) way (1.0, 0.0) fan (0.00, 0.00) push (-1.80, -0.31) hard (0.000, 0.000) moved (-0.001, -0.002) slides 3559
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.37, -303.02) way (1.0, 0.0) fan (0.00, 0.00) push (-1.81, -0.31) hard (0.000, 0.000) moved (-0.002, -0.002) slides 3560
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.36, -303.02) way (1.0, 0.0) fan (0.00, 0.00) push (-1.82, -0.30) hard (0.000, 0.000) moved (-0.001, -0.002) slides 3561
+    dice machine 6, cell -2,-1 from the corner, cost 46 way E: at (118.36, -303.03) way (1.0, 0.0) fan (0.00, 0.00) push (-1.83, -0.30) hard (0.000, 0.000) moved (-0.003, -0.004) slides 3562
+  switch OFF, no push from the others (a probe): 549 rounds, 13 of 72 machines circle (3 or more; the most 246), 6 stuck, 60 come 10 m past the ledge, after 17.4 s on average; slides 10, drifts held 0
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (119.68, -286.61) way (0.0, 1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.000, 0.011) slides 10204
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (-0.001, 0.000) moved (0.005, -0.003) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (-0.001, 0.000) moved (0.009, -0.002) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.03) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (-0.001, 0.000) moved (0.005, -0.001) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.03) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (-0.001, 0.000) moved (0.007, 0.000) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.03) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (-0.001, 0.000) moved (0.006, 0.001) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.03) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.006, 0.002) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.42, -303.03) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.008, 0.003) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.42, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.006, 0.003) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.42, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.006, 0.004) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.42, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.009, 0.007) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.43, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.009, 0.007) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.43, -303.00) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.010, 0.009) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.44, -302.99) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (-0.001, 0.000) moved (0.012, 0.011) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.44, -302.98) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (-0.001, 0.000) moved (0.007, 0.006) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.45, -302.98) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (-0.001, 0.000) moved (0.008, 0.005) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.45, -302.97) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.006, 0.003) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.45, -302.97) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.007, 0.003) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.45, -302.97) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.006, 0.001) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.46, -302.97) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.005, 0.000) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.46, -302.97) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.004, -0.001) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.46, -302.97) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.003, -0.001) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.46, -302.97) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.004, -0.002) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.46, -302.97) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.003, -0.003) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.47, -302.97) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.003, -0.003) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.47, -302.98) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.003, -0.005) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.47, -302.98) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.003, -0.008) slides 28519
+    dice machine 11, cell -1,0 from the corner, cost 46 way S: at (118.47, -302.99) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.002, -0.006) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.48, -302.99) way (0.0, -1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.002, -0.006) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.48, -303.00) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.002, -0.004) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.48, -303.00) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.002, -0.004) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.48, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.003, -0.004) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.48, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.003, -0.003) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.49, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.004, -0.002) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.49, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.004, -0.001) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.49, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.005, 0.000) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.50, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.006, 0.001) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.50, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.006, 0.002) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.51, -303.02) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.012, 0.007) slides 28519
+    dice machine 11, cell -1,-1 from the corner, cost 45 way NE: at (118.51, -303.01) way (0.7, 0.7) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.009, 0.007) slides 28519
+  switch OFF (red): 626 rounds, 7 of 72 machines circle (3 or more; the most 209), 0 stuck, 65 come 10 m past the ledge, after 18.2 s on average; slides 2103, drifts held 0
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (119.50, -286.09) way (0.0, 1.0) fan (0.00, 0.00) push (0.00, 0.00) hard (0.000, 0.000) moved (0.000, 0.009) slides 28521
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.00) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.85, 0.30) hard (0.000, 0.000) moved (-0.001, -0.005) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.38, -303.01) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.85, 0.29) hard (0.000, 0.000) moved (0.000, -0.003) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.38, -303.01) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.86, 0.28) hard (0.000, 0.000) moved (0.000, -0.004) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.38, -303.01) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.86, 0.27) hard (0.000, 0.000) moved (0.001, -0.002) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.02) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.87, 0.27) hard (0.000, 0.000) moved (0.001, -0.002) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.02) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.88, 0.26) hard (0.000, 0.000) moved (0.002, -0.002) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.02) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.89, 0.26) hard (0.000, 0.000) moved (0.003, -0.002) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.02) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.91, 0.25) hard (0.000, 0.000) moved (0.003, -0.001) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.02) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.92, 0.25) hard (0.000, 0.000) moved (0.003, -0.001) slides 28595
+    dice machine 8, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.02) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.94, 0.25) hard (0.000, 0.000) moved (0.003, -0.001) slides 28595
+    dice machine 8, cell -1,-1 from the corner, cost 45 way NE: at (118.40, -303.02) way (0.7, 0.7) fan (0.15, -0.19) push (-0.95, 0.25) hard (0.000, 0.000) moved (0.004, 0.000) slides 28595
+    dice machine 8, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.02) way (0.7, 0.7) fan (0.15, -0.19) push (-0.97, 0.24) hard (0.000, 0.000) moved (0.003, 0.000) slides 28595
+    dice machine 8, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.02) way (0.7, 0.7) fan (0.15, -0.19) push (-0.98, 0.24) hard (0.000, 0.000) moved (0.003, 0.001) slides 28595
+    dice machine 8, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.02) way (0.7, 0.7) fan (0.15, -0.19) push (-0.99, 0.24) hard (0.000, 0.000) moved (0.003, 0.002) slides 28595
+    dice machine 8, cell -1,-1 from the corner, cost 45 way NE: at (118.41, -303.02) way (0.7, 0.7) fan (0.15, -0.19) push (-0.99, 0.23) hard (0.000, 0.000) moved (0.004, 0.003) slides 28595
+    dice machine 8, cell -1,-1 from the corner, cost 45 way NE: at (118.42, -303.02) way (0.7, 0.7) fan (0.15, -0.19) push (-1.00, 0.23) hard (0.000, 0.000) moved (0.003, 0.003) slides 28595
+    dice machine 8, cell -1,-1 from the corner, cost 45 way NE: at (118.42, -303.02) way (0.7, 0.7) fan (0.15, -0.19) push (-1.00, 0.22) hard (0.000, 0.000) moved (0.003, 0.004) slides 28595
+    dice machine 8, cell -1,-1 from the corner, cost 45 way NE: at (118.42, -303.01) way (0.7, 0.7) fan (0.15, -0.19) push (-1.00, 0.22) hard (0.000, 0.000) moved (0.003, 0.005) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.43, -303.01) way (0.7, 0.7) fan (0.15, -0.19) push (-1.00, 0.22) hard (0.000, 0.000) moved (0.003, 0.007) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.43, -303.00) way (0.0, -1.0) fan (-0.24, 0.03) push (-1.00, 0.21) hard (0.000, 0.000) moved (0.003, 0.006) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.43, -302.99) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.99, 0.21) hard (0.000, 0.000) moved (0.002, 0.005) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.44, -302.99) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.98, 0.20) hard (0.000, 0.000) moved (0.001, 0.004) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.44, -302.98) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.97, 0.19) hard (0.000, 0.000) moved (0.000, 0.004) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.44, -302.98) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.95, 0.18) hard (0.000, 0.000) moved (0.000, 0.003) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.44, -302.98) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.94, 0.17) hard (0.000, 0.000) moved (-0.001, 0.002) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.44, -302.98) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.91, 0.16) hard (0.000, 0.000) moved (-0.001, 0.001) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.43, -302.98) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.90, 0.15) hard (0.000, 0.000) moved (-0.001, 0.000) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.43, -302.98) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.88, 0.14) hard (0.000, 0.000) moved (-0.003, -0.001) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.43, -302.98) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.85, 0.12) hard (0.000, 0.000) moved (-0.004, -0.002) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.43, -302.98) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.82, 0.11) hard (0.000, 0.000) moved (-0.004, -0.002) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.42, -302.98) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.79, 0.10) hard (0.000, 0.000) moved (-0.003, -0.002) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.42, -302.98) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.77, 0.09) hard (0.000, 0.000) moved (-0.003, -0.003) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.42, -302.99) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.75, 0.08) hard (0.000, 0.000) moved (-0.003, -0.003) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.41, -302.99) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.72, 0.07) hard (0.000, 0.000) moved (-0.005, -0.005) slides 28595
+    dice machine 8, cell -1,0 from the corner, cost 46 way S: at (118.41, -302.99) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.69, 0.06) hard (0.000, 0.000) moved (-0.004, -0.005) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.40, -303.00) way (0.0, -1.0) fan (-0.24, 0.03) push (-0.66, 0.05) hard (0.000, 0.000) moved (-0.004, -0.004) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.40, -303.00) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.64, 0.04) hard (0.000, 0.000) moved (-0.004, -0.006) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.40, -303.01) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.61, 0.03) hard (0.000, 0.000) moved (-0.002, -0.004) slides 28595
+    dice machine 8, cell -2,-1 from the corner, cost 46 way E: at (118.39, -303.01) way (1.0, 0.0) fan (-0.03, -0.24) push (-0.59, 0.02) hard (0.000, 0.000) moved (-0.002, -0.004) slides 28595
+ok     machines circle at the corner as it is today (9 of 72)
+FAILED far fewer rounds with the switch on, and no machine circles (925 off, 626 on; 7 circle)
+ok     as many or more come past and none sticks because of it (65 off, 65 on; stuck 1 off, 0 on)
+ok     the forced ledge stood to the end
+ok     FORCED: the ground read again while a map is made, switch OFF: the map is made once more (made again True)
+ok     FORCED: the ground read again while a map is made, switch ON: the map is made once more (made again True)
+ok     FORCED: the trail's snow read again while a map is made, switch OFF: the finished map counts as current (the fault) (made again False)
+FAILED FORCED: the trail's snow read again while a map is made, switch ON: the map is made once more (made again False)
+RESULT SWARM-FLIP-1 gate (RED RUN: the switch stays off): 2 FAILED

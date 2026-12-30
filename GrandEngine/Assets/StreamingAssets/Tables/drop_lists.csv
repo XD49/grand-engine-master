@@ -1,0 +1,5 @@
+id,source,chance
+small_common,small_machine,0.2
+small_cell,small_machine,0.066667
+small_rare,small_machine,0.05
+charger_sure,charger,1
