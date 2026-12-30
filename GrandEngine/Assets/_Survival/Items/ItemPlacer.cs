@@ -210,7 +210,7 @@ namespace GE.Survival.Items
                     if (!forest.TreeInCell(new Vector2Int(fx, fz), out var t)) continue; var tp = t.Pos; /* the tree */
                     if (Mathf.FloorToInt(tp.x / CellM) != cx || Mathf.FloorToInt(tp.y / CellM) != cz) continue; // the tree's own cell places it
                     float a = ro.Next() * Mathf.PI * 2f, d = ro.Next(), rank = ro.Next(); int kk = k++; if (!FootHolds(row, r, t)) continue;
-                    float r0 = t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood;
+                    float r0 = Mathf.Max(t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood, TrunkReachM(forest.K, t) + StoneHalfM(row) - 0.2f); // FOREST-ROCKS-1: start past the flared foot and the stone's half size (with the 0.25 below), so the trunk test does not refuse every side of a thick tree
                     for (int q = 0; q < 4; q++) // the drawn side first, then round the tree (on a slope the roots hold it on one side)
                     {
                         float aq = a + q * Mathf.PI * 0.5f; var at = tp + new Vector2(Mathf.Cos(aq), Mathf.Sin(aq)) * (r0 + 0.25f + 0.6f * d);
