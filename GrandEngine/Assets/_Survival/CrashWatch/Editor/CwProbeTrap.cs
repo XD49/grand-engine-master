@@ -20,6 +20,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             foreach (float y in floors)
             {
                 pl.Teleport(new Vector3(x, y + 0.03f, z), 0f); yield return Seconds(1f); { var me = pl.transform.position; var on = new HashSet<string>(); foreach (var c in Physics.OverlapCapsule(me + Vector3.up * 0.35f, me + Vector3.up * 1.6f, 0.75f, ~0, QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(pl.transform)) on.Add(c.name); Say($"  set down at {y:0.00}, a second later at ({me.x:0.00}, {me.y:0.00}, {me.z:0.00}); round him: {string.Join(", ", on)}"); ShotOwn($"trap_{y:0.0}", "where he is held"); }
+                {   // what stands round him: from his middle line out, at four heights, front and back faces: distance, lean of the face (0 = floor, 90 = wall, 180 = roof), b = seen from its back
+                    bool bf = Physics.queriesHitBackfaces; Physics.queriesHitBackfaces = true; var me = pl.transform.position;
+                    string Hit(Vector3 o, Vector3 d, float m) { string best = "-"; float bd = m; foreach (var h in Physics.RaycastAll(o, d, m, ~0, QueryTriggerInteraction.Ignore)) if (h.distance < bd && !h.collider.transform.IsChildOf(pl.transform) && h.collider.name != "body keep-out") { bd = h.distance; best = $"{h.distance:0.00}/{Vector3.Angle(h.normal, Vector3.up):0} {h.collider.name}"; } return best; }
+                    Say($"  under his feet: {Hit(me + Vector3.up * 0.5f, Vector3.down, 6f)} (from 0.5 m up); over his head: {Hit(me + Vector3.up * 0.5f, Vector3.up, 8f)}");
+                    foreach (float up in new[] { 0.05f, 0.4f, 1.0f, 1.6f }) { string s = ""; for (int k = 0; k < 16; k++) s += $" {k * 22.5f:0}:{Hit(me + Vector3.up * up, Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward, 1.5f)}"; Say($"  round him at {up:0.00} m:{s}"); }
+                    Physics.queriesHitBackfaces = bf;
+                }
                 bool away = false; foreach (bool jump in new[] { false, true })
                 {
                     if (away) break; int left = 0; float best = 0f; string row = "";
