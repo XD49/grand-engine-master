@@ -44,3 +44,25 @@ Each line gives my best reading and what failed.
 | cwNoHull | without `-cw38`: 2 failed, with no standing spot in the hull (forced) the first black never lifts in 400 s (also on the rerun, 420 s). **With `-cw38`** (rerun on ba269c6f0, 172 s): **PASS**. The black lifts as ready, the hull night is given up, the rifle is in his hands, W walks him 4.6 m, and Alt+R lifts again. | **old check, run without its switch:** it needs `-cw38`. Not a game fault. |
 
 Not counted as checks: ItemsTools.Proof (pictures), and warmth-rays / cw32, which is green in the gate.
+
+## 30 Dec: six of them run in a window
+
+The first three on survival/old-gates-1 `8050e389f`, the others on trunk-next `b6aaa6ebb`, each once; the mended checks on this branch. The head lines above ("nothing was mended") are from 29 Dec. No game code is changed: only `FireStatusGate.cs` and `PlateGate.cs`.
+
+| check | result | reading |
+|---|---|---|
+| TrailWorldGate | passed | |
+| PlaygroundWorldGate | passed | |
+| SleeperWorldGate | **red**, 1 aim line: the rifle at most 13 deg off the view, limit 12, 0.20 s after he sets off | not mended, goes to home. From reading the code: the chest hold fades in over 0.2 s |
+| AxeWorldGate | **red**, 1 line: the axe's head 1 frame inside the trunk away from the hit (20 cm tree) | not mended, goes to home. The side film seems to show it on the way back up; the gate does not say which frame |
+| PlateGate | was red, 2 lines; **passed** at `9e91ffd64` | old check: it counted presses over a fixed 50 deg, the game's limit is 60 now. It reads the game's limit |
+| FireStatusGate | was red, section 4, then section 7; **passed** at `53d3df8e1` | old check: wood lasts x3 now, see below |
+
+FireStatusGate, what changed:
+- **4 (the gap):** four logs in 6 m/s outlast the longest night (29 min), so no "Will not last" could come. It now stands last, on a fire of its own, and the gate blows harder for it alone.
+- **7 (he looks again at a fire that burnt down):** it took it that a fire at half its heat cannot last to dawn. A "Lasts the night" is now red only if the real flames ended before dawn. The judging line is tried first in every run: a yes one second too long fails. A whole run with a false yes was not made.
+
+What is weak:
+- 7 was easy in the green run: dawn was 0.5 min away when he looked again, and the fire flamed 18.7 min more. How hard it is changes from run to run.
+- 4 ran at the gate's highest wind, 30 m/s, and the wood still held 24.9 min against dawn in 29. It passed, with not much room.
+- One green run each.

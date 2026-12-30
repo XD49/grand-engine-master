@@ -273,7 +273,7 @@ namespace GE.Survival.Swarm
             var S = settings; var site = rig.Target; RoleCount[0] = RoleCount[1] = RoleCount[2] = 0; var all = BreakCells.All;
             for (int k = 0; k < rig.Count; k++)
             {
-                if (!rig.IsAlive(k) || rig.Leaving[k]) continue; int r = RoleOf(k); rig.HasRunTo[k] = 0; // one that leaves: SwarmLeave says where
+                if (!rig.IsAlive(k) || rig.Leaving[k]) continue; int r = RoleOf(k); if (r == 1 && rig.Climber(k)) r = 0; /* SWARM-CLIMB-1: a climber does not gnaw */ rig.HasRunTo[k] = 0; // one that leaves: SwarmLeave says where
                 if (rig.Doing[k] != SwarmRig.Mode.Run || Holds(k)) continue;
                 if (r == 1)
                 {
@@ -467,9 +467,10 @@ namespace GE.Survival.Swarm
         }
 
         // ---- walls: gnaw the cell the flow leads into ----
+        public int GnawingNow { get; private set; } // SWARM-CLIMB-1 read-out (the panel)
         void Gnaw(float dt)
         {
-            if (BreakCellsEmpty()) return;
+            GnawingNow = 0; if (BreakCellsEmpty()) return;
             for (int k = 0; k < rig.Count; k++)
             {
                 if (!rig.IsAlive(k) || rig.Doing[k] == SwarmRig.Mode.Drag || rig.Downed(k)) continue; /* PULSE-1: stunned by the blast: no gnaw */
@@ -480,7 +481,7 @@ namespace GE.Survival.Swarm
                     if (d.magnitude < 1.4f * rig.SizeK) { w = wallOf[k]; at = c; }
                 }
                 if (w == null) continue;
-                w.Damage(GE.Survival.Items.Harm.Take(settings.gnawDps * dt, w, GE.Survival.Items.Harm.Crush)); Gnaws++; // HARM-2: gnawing crushes; off, as it came
+                w.Damage(GE.Survival.Items.Harm.Take(settings.gnawDps * dt, w, GE.Survival.Items.Harm.Crush)); Gnaws++; GnawingNow++; // HARM-2: gnawing crushes; off, as it came
                 if (!w.Blocking) BreakAbove(w, at);
                 if (Random.value < dt * 2f) rig.Debris(at, 1, Vector3.zero, 1.2f);
                 if (Time.time - gnawSndT > 0.45f) { gnawSndT = Time.time; Sfx.Play("wall_smash_wood", at, 0.25f, Random.Range(1.6f, 2f)); } // placeholder gnaw

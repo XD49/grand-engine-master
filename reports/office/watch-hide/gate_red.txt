@@ -13,6 +13,7 @@ FAILED FORCED: a storm by day hides him (20:04, phase dusk, weather Blizzard, wi
 FAILED in the storm by day: it never locks and he is free after 130 s (seen well 130 s, poorly 0 s, not at all 0 s; wanted 100 at most; 1 locks)
 ok     a calm day: in plain sight (20:04, phase dusk, weather Calm, wind at him 0.5 m/s, the storm's own -1.0)
 ok     FORCED: two trees planted 4 m beside him: in plain sight
+ok     FORCED: two trees and three stumps 0.6 m high: a stump hides nobody
 ok     the 3 planted trees stand
 FAILED a third tree hides him
 FAILED among three trees: it never locks and he is free after 130 s (seen well 130 s, poorly 0 s, not at all 0 s; wanted 100 at most; 1 locks)
