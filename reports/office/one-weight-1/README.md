@@ -36,7 +36,7 @@ one-hand 1.5 kg, and a worn coat, the guns in their places and the tool still we
 - **Left where they are**, as they belong to others or to old code (no reader in the play world):
   - `HoldRig.WoodKgM3` 500: saved in Survival_Hold.unity (Coder 6's Hold).
   - `TrunkSettings.dryKgM3`: the old FireRig/Haul code.
-  - `ItemShapes.FrozenLogKgM3` 700: the frozen log, a wet wood, not one of the six.
+  - `ItemShapes.FrozenLogKgM3` 700: the frozen log, a wet wood, not one of the six. **Moved 30 Dec (office/one-weight-4):** it is now the row `wood_frozen` 700, read by ItemShapes; the log jam weighs the same to the bit (Items/Tests/OneWeightTests: TheLogJamWeighsAsBeforeWithItsDensityInTheTable).
 
 ## Step 2: the switch
 

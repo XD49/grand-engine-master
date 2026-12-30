@@ -6,3 +6,4 @@ metal,7800,,,,,,,,,,,,ONE-WEIGHT-1: was numbers.csv haul.metal_kg_m3 (steel)
 plank,500,,,,,,,,,,,,ONE-WEIGHT-1: was numbers.csv haul.plank_kg_m3 (HAUL-WEIGHT-1 stand-in)
 plate,7800,,,,,,,,,,,,ONE-WEIGHT-1: was numbers.csv haul.plate_kg_m3 (steel plate)
 charcoal,250,,,,,,,,,,,,CHARCOAL-1 stand-in (home 12-30): wood charcoal in the lump is about 200-300
+wood_frozen,700,,,,,,,,,,,,ONE-WEIGHT remainder (home 12-30): was ItemShapes.FrozenLogKgM3 (a guess: wet frozen spruce; the log jam)
