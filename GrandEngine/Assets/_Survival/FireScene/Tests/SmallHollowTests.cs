@@ -74,7 +74,8 @@ namespace GE.Survival.FireScene.Tests
         [Test] public void AWholeBurningStickSinksAndATorchDoesNotHangOverADeepHole()
         {
             Ground(false, 0.7f); Burn(0.5f, 1f); Assert.AreEqual(0.35f, Pit.R, 0.06f, "as wide as the stick burns"); Burn(65f, 1f); Assert.AreEqual(Snow, Pit.Depth, 0.01f);
-            Ground(false, 0.7f, 1); Burn(200f, 1f); Debug.Log($"SMALL-HOLLOW torch: R {Pit.R:0.00} D {Pit.Depth:0.000}"); Assert.IsTrue(Pit.Hollow); Assert.AreEqual(0.06f, Pit.Depth, 0.005f, "its cold end lies on the edge");
+            Ground(false, 0.7f, 1); Burn(65f, 1f); Assert.AreEqual(0.35f, Pit.R, 0.06f, "a torch lies in the middle of it"); Assert.AreEqual(C.x, Pit.At.x, 0.03f); Assert.AreEqual(Snow, Pit.Depth, 0.01f);
+            Ground(false, 1.6f, 1); Burn(200f, 1f); Debug.Log($"SMALL-HOLLOW long one: R {Pit.R:0.00} D {Pit.Depth:0.000}"); Assert.IsTrue(Pit.Hollow); Assert.AreEqual(0.06f, Pit.Depth, 0.005f, "its cold end lies on the edge");
             for (int i = 1; i < stick.S.Length; i++) stick.S[i].S = SegState.Ash; Burn(70f, 1f); Assert.AreEqual(Snow, Pit.Depth, 0.01f, "burnt short it sinks in");
         }
 

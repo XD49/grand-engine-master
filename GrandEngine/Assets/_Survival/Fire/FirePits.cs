@@ -66,7 +66,7 @@ namespace GE.Survival.Fire
                 if (g.Held || g.Kw <= 0f) continue;
                 var xz = new Vector2(g.At.x, g.At.z); Pit best = null; float bd = float.MaxValue;
                 foreach (var p in Pits) { float d = Vector2.Distance(p.At, xz); if (d <= Reach(s, p, g.Kw) && d < bd) { bd = d; best = p; } }
-                if (best == null) { best = new Pit { At = xz, R = s.pitStartM }; Pits.Add(best); if (bowl != null && g.Kw < s.hollowKw) { best.Hollow = true; best.R = StartM(s, g.Kw); Span(w, best); best.R = Mathf.Max(best.R, Mathf.Min(best.Hot, s.pitStartM)); } }
+                if (best == null) { best = new Pit { At = xz, R = s.pitStartM }; Pits.Add(best); if (bowl != null && g.Kw < s.hollowKw) { best.Hollow = true; best.R = StartM(s, g.Kw); Born(w, best); } }
                 if (best.Live) { best.Kw += g.Kw; continue; }
                 best.Live = true; best.Kw = g.Kw;
             }
@@ -101,6 +101,22 @@ namespace GE.Survival.Fire
         public static float MostM(WoodFireSettings s, float kw) => Mathf.Lerp(s.hollowM, s.pitStartM, Hot(s, kw));
         // a small fire that has left its hollow melts another; anything else keeps today's reach
         static float Reach(WoodFireSettings s, Pit p, float kw) => p.Hollow && kw < s.hollowKw ? Mathf.Max(p.R, 0.15f) + 0.1f : p.R + 0.5f;
+
+        // a new hollow lies under the middle of its wood, not under the end that burns, and is as wide as the wood burns
+        const float MiddleM = 0.25f;
+        static void Born(WoodFire w, Pit p)
+        {
+            float x0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue;
+            foreach (var q in w.Pieces)
+            {
+                if (q.Held || q.Carried || q.S.Length == 0 || Vector2.Distance(new Vector2(q.Mid.x, q.Mid.z), p.At) > 0.5f + q.Len) continue; bool his = false;
+                foreach (var g in q.S) if (g.S != SegState.Ash && (g.Charred || g.S != SegState.Cold) && Vector2.Distance(new Vector2(g.At.x, g.At.z), p.At) < 0.3f) his = true;
+                if (!his) continue; var h = 0.5f * q.Len / q.S.Length * (q.B - q.A).normalized;
+                foreach (var g in q.S) if (g.S != SegState.Ash) { x0 = Mathf.Min(x0, g.At.x - Mathf.Abs(h.x)); x1 = Mathf.Max(x1, g.At.x + Mathf.Abs(h.x)); z0 = Mathf.Min(z0, g.At.z - Mathf.Abs(h.z)); z1 = Mathf.Max(z1, g.At.z + Mathf.Abs(h.z)); }
+            }
+            if (x0 <= x1) p.At += Vector2.ClampMagnitude(new Vector2(0.5f * (x0 + x1), 0.5f * (z0 + z1)) - p.At, MiddleM);
+            Span(w, p); p.R = Mathf.Max(p.R, Mathf.Min(p.Hot, w.Set.pitStartM));
+        }
 
         // the wood of a small fire: a stick longer than its hollow would hang over it by its ends
         static void Span(WoodFire w, Pit p)
@@ -162,7 +178,7 @@ namespace GE.Survival.Fire
             var s = w.Set; if (!SmallOn || !(w.Snow is IWoodSnowBowl bowl) || kw <= 0f || kw >= s.hollowKw || s.pitSpeedUp <= 0f) return;
             Pit at = null; float bd = float.MaxValue;
             foreach (var p in Pits) { float d = Vector2.Distance(p.At, xz); if (d <= Reach(s, p, kw) && d < bd) { bd = d; at = p; } }
-            if (at == null) { at = new Pit { At = xz, R = StartM(s, kw), Hollow = true }; Pits.Add(at); Span(w, at); at.R = Mathf.Max(at.R, Mathf.Min(at.Hot, s.pitStartM)); }
+            if (at == null) { at = new Pit { At = xz, R = StartM(s, kw), Hollow = true }; Pits.Add(at); Born(w, at); }
             if (!at.Hollow) return; Span(w, at); at.Kw = kw; at.Live = true; float r = Mathf.Max(s.meltRadiusM, 0.1f), a = Mathf.PI * r * r;
             for (float left = Mathf.Min(burnedS, 3600f); left > 0f; left -= 2f) { float st = Mathf.Min(2f, left); if (!StepHollow(w, bowl, at, st)) return; Took(at.At, kw * s.meltShare * st / (s.meltKjPerKg * s.snowRho * a)); }
         }

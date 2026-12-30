@@ -91,7 +91,9 @@ namespace GE.Survival.Hud.EditorTools
         static WoodPiece DropStick(Vector3 at)
         {
             var k = WoodFire.Kinds.First(q => q.kind == "stick");
-            return HollowPiece("stick", k.cm, k.len, Ground(at) + Vector3.up * 0.1f);
+            at = Ground(at);
+            at.y = Wood.SnowTop(at.x, at.z) + k.cm * 0.005f + 0.01f;
+            return HollowPiece("stick", k.cm, k.len, at);
         }
         // by day and by night, from a man's eye 2.2 m off and from close above
         static IEnumerator HollowStill(string name, Vector3 at)
@@ -191,12 +193,12 @@ namespace GE.Survival.Hud.EditorTools
             var k0 = WoodFire.Kinds.First(k => k.kind == "stick");
             foreach (bool thrown in new[] { false, true })
             {
-                O.Move.Place(Ground(he + new Vector3(thrown ? -14f : -6f, 0f, 0f)), 270f);
+                O.Move.Place(Ground(he + (thrown ? new Vector3(12f, 0f, -14f) : new Vector3(-6f, 0f, 0f))), thrown ? 90f : 270f);
                 yield return Kept(3);
                 var p = TorchStick(k0.cm, k0.len);
                 yield return IntoHand(p);
                 yield return Kept(6);
-                yield return LookAt(O.Valley.Player.transform.position + Vector3.left * (thrown ? 6f : 2f));
+                yield return LookAt(O.Valley.Player.transform.position + (thrown ? Vector3.right * 6f : Vector3.left * 2f));
                 if (thrown) Say(Wood.ThrowTop(), "the torch is thrown at the snow");
                 else Wood.SetDown();
                 yield return Until(() => !p.Held, 10);
@@ -207,7 +209,7 @@ namespace GE.Survival.Hud.EditorTools
                 {
                     float gap = OverSnow(p);
                     if (sec >= 10) { worst = Mathf.Max(worst, gap); least = Mathf.Min(least, gap); }
-                    if (sec % 30 == 0) Log($"   {(thrown ? "thrown" : "laid")}, {sec} s: {Hole(p.Mid)}; {gap * 100f:0.0} cm over the drawn snow, moved {(p.Mid - at).magnitude * 100f:0} cm; {Parts(p)}");
+                    if (sec % 30 == 0) Log($"   {(thrown ? "thrown" : "laid")}, {sec} s: {Hole(p.Mid)}; {gap * 100f:0.0} cm over the drawn snow, moved {(p.Mid - at).magnitude * 100f:0} cm; {LooseHere(p.Mid) * 100f:0} cm loose snow there; {Parts(p)}");
                     if (sec == 60) yield return HollowStill(thrown ? "2_torch_thrown_60s" : "2_torch_laid_60s", p.Mid);
                     yield return Kept(10);
                 }
@@ -265,6 +267,7 @@ namespace GE.Survival.Hud.EditorTools
                 foreach (var p in fire) Wood.W.Pieces.Remove(p);
             }
 
+            Vector3 nearAt = default, awayAt = default;
             // 4. he goes away while a stick burns, against one he stood by
             LoopTorch.On = false;
             {
@@ -304,12 +307,15 @@ namespace GE.Survival.Hud.EditorTools
                 Say(pages > 0 && ha != null && ha.Hollow, "the fire he left has a small hollow");
                 Say(ha != null && Mathf.Abs(ha.R - nr) < 0.03f && Mathf.Abs(ha.Depth - nd) < 0.05f, $"as wide and deep as the one he stood by: {(ha != null ? ha.R : 0f):0.00} against {nr:0.00} m, {(ha != null ? ha.Depth * 100f : 0f):0} against {nd * 100f:0} cm");
                 yield return HollowStill("4_he_was_away", away);
+                // FORCED: the near one put out, for the load
+                for (int i = 0; i < pn.S.Length; i++) { pn.S[i].S = SegState.Cold; pn.S[i].Heat = 0f; pn.S[i].Kw = 0f; }
+                nearAt = pn.Mid;
+                awayAt = away;
+                yield return Kept(3);
             }
 
-            // 5. a save and a load: the dead stick's hollow stays
+            // 5. a save and a load: a dead stick's hollow stays, a burning one's too
             {
-                O.Move.Place(he, 90f);
-                yield return Kept(3);
                 var h1 = HoleOf(stickAt);
                 var mid = h1 != null ? new Vector3(h1.At.x, 0f, h1.At.y) : stickAt;
                 var y0 = Drawn(mid);
@@ -319,9 +325,12 @@ namespace GE.Survival.Hud.EditorTools
                 yield return Kept(4);
                 Log($"after a load: the first stick's {Hole(stickAt)}; it was {stickR:0.00} m, {stickD * 100f:0} cm");
                 Say(Mathf.Abs(Drawn(mid)[0] - y0[0]) < 0.02f, $"a save and a load leave the drawn hollow: {(Drawn(mid)[0] - y0[0]) * 100f:0.0} cm moved");
-                var lies = Wood.W.Pieces.Where(q => (q.Mid - stickAt).magnitude < 0.5f).ToArray();
-                Say(lies.Length > 0 && lies.All(q => OverSnow(q) < 0.06f && OverSnow(q) > -0.04f), $"what is left of the stick lies in it: {string.Join(", ", lies.Select(q => $"{OverSnow(q) * 100f:0.0} cm"))} over the drawn snow");
-                yield return HollowStill("5_after_a_load", stickAt);
+                foreach (var (who, at) in new[] { ("the dead stick", nearAt), ("the burning stick", awayAt) })
+                {
+                    var lies = Wood.W.Pieces.Where(q => Vector2.Distance(new Vector2(q.Mid.x, q.Mid.z), new Vector2(at.x, at.z)) < 0.5f).ToArray();
+                    Say(lies.Length > 0 && HoleOf(at) != null && lies.All(q => OverSnow(q) < 0.06f && OverSnow(q) > -0.04f), $"after the load {who} lies in its hollow: {string.Join(", ", lies.Select(q => $"{OverSnow(q) * 100f:0.0} cm"))} over the drawn snow; {Hole(at)}");
+                }
+                yield return HollowStill("5_after_a_load", nearAt);
             }
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
         }
