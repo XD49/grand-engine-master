@@ -69,6 +69,7 @@ namespace GE.Survival.Hud.EditorTools
             }, 400);
             while (CrashWatchRestart.BlackUp) yield return null;
             GateInput.Begin();
+            CursorGate.Driven = Application.isBatchMode; // no window in batch mode: the mouse counts as his, as the gates that drive him do
             yield return Wait(8);
             yield return GateInput.Click();
             keepWell = true;
@@ -152,7 +153,7 @@ namespace GE.Survival.Hud.EditorTools
             // FIGHT: Tab with the rifle, the sign follows, I does not open the window while the rifle is out... (the bar hides in fight mode)
             yield return GateInput.Tap(LoopModes.SwitchKey);
             yield return Kept(2);
-            Say(LoopModes.WeaponOut && Sign == "FIGHT", $"Tab: the sign says {Sign}");
+            Say(LoopModes.WeaponOut && Sign == "FIGHT", $"Tab: the sign says {Sign}{(LoopModes.RefusedWhy != "" ? $" (refused: {LoopModes.RefusedWhy})" : "")}");
             yield return WindowStill("sign_fight");
             yield return GateInput.Tap(LoopModes.SwitchKey);
             yield return Kept(2);
@@ -165,6 +166,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(bag.PackShown && H.Pack.Open && !Win.Open, $"switch off again: {LoopModes.PackKey} opens the old pack, the window stays shut");
             yield return GateInput.Tap(LoopModes.PackKey);
             keepWell = false;
+            CursorGate.Driven = false;
             GateInput.End();
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
         }
