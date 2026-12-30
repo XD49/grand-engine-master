@@ -208,7 +208,7 @@ namespace GE.Survival.Swarm
                         var cell = CellAt(nose);
                         if (cell != null)
                         {
-                            Bounds cb = cell.Bounds; cell.Damage(1e6f); Smashed++; Sfx.Play("breaker_hit", cb.center, 1f, 0.85f); Sfx.Play("wall_smash_wood", cb.center, 1f, 0.8f);
+                            Bounds cb = cell.Bounds; cell.Damage(Mathf.Max(1e6f, GE.Survival.Items.Harm.Take(1e6f, cell, GE.Survival.Items.Harm.Crush))); Smashed++; /* HARM-2: a smash crushes and stays a sure break */ Sfx.Play("breaker_hit", cb.center, 1f, 0.85f); Sfx.Play("wall_smash_wood", cb.center, 1f, 0.8f);
                             if (SwarmRig.I) SwarmRig.I.Debris(cb.center, 10, fwd * 4f + Vector3.up * 2f, 3f);
                             Debug.Log($"BREAKER smashed a wall cell at {cb.center.x:0.0},{cb.center.z:0.0} after a {ChargeRan:0.0} m charge");
                             Crash("a wall", cb.center, fwd, false); break; // MOVE-1: it smashes it (as before) and the crash stuns it

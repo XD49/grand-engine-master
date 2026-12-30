@@ -480,7 +480,7 @@ namespace GE.Survival.Swarm
                     if (d.magnitude < 1.4f * rig.SizeK) { w = wallOf[k]; at = c; }
                 }
                 if (w == null) continue;
-                w.Damage(settings.gnawDps * dt); Gnaws++;
+                w.Damage(GE.Survival.Items.Harm.Take(settings.gnawDps * dt, w, GE.Survival.Items.Harm.Crush)); Gnaws++; // HARM-2: gnawing crushes; off, as it came
                 if (!w.Blocking) BreakAbove(w, at);
                 if (Random.value < dt * 2f) rig.Debris(at, 1, Vector3.zero, 1.2f);
                 if (Time.time - gnawSndT > 0.45f) { gnawSndT = Time.time; Sfx.Play("wall_smash_wood", at, 0.25f, Random.Range(1.6f, 2f)); } // placeholder gnaw
@@ -500,7 +500,7 @@ namespace GE.Survival.Swarm
                     var c = all[j]; if (c == null || !c.Blocking || under.Contains(c)) continue; var b = c.Bounds;
                     bool overXZ = b.min.x < ub.max.x - 0.05f && b.max.x > ub.min.x + 0.05f && b.min.z < ub.max.z - 0.05f && b.max.z > ub.min.z + 0.05f;
                     if (!overXZ || b.min.y < ub.max.y - 0.15f || b.min.y > ub.max.y + 0.15f) continue; // rests on it
-                    c.Damage(1e6f); under.Add(c); CascadeBreaks++;
+                    c.Damage(GE.Survival.Items.Harm.Take(1e6f, c, GE.Survival.Items.Harm.Crush)); under.Add(c); CascadeBreaks++; // HARM-2: the cascade crushes
                     rig.Debris(b.center, 4, Vector3.zero, 1.6f);
                 }
             }

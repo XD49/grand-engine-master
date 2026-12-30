@@ -13,11 +13,12 @@ namespace GE.Survival.Loop.Grid
     // share 1) and the swarm (an IBreakCell). Damage: under 70% it leans, under 40% it leans more and cracks, at 0 it falls apart:
     // a low stump, no colliders, not Blocking; the neighbours re-shape. Heard: fist_thud_wood as it is hit, wood_crack at each stage,
     // wood_crack + log_drop_snow when it breaks.
-    public sealed class GridWall : MonoBehaviour, IBreakCell, ICapped
+    public sealed class GridWall : MonoBehaviour, IBreakCell, ICapped, GE.Survival.Items.IMaterial
     {
         public const float Pole = 0.5f, PoleH = 1f, Arm = 0.375f, ArmH = 0.875f, LevelH = 1f;
         public static readonly Vector2Int[] D4 = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down }; // +x, -x, +z, -z (the slab's axes)
         public float MaxHp = 60f;
+        public string Material => "plank"; // HARM-2: what it is made of (Tables/materials.csv): every grid wall piece is plank wood today
         public float Hp { get; private set; }
         public int Stage { get; private set; } // 0 whole, 1 leaning, 2 cracked, 3 broken
         public GridBuild.Slab S; public Vector2Int K; public int Level;
