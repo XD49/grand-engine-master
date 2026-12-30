@@ -382,6 +382,7 @@ namespace GE.Survival.Hud
         void Message()
         {
             var s = hud.State;
+            if (BurnSigns.Words != "") { s.Message = BurnSigns.Words; s.MessageLoud = true; return; } // BURN-SIGN-1: nothing else is as pressing
             string m = fire ? fire.SayNow : "";
             if (m == "" && gun && gun.Ready && gun.isActiveAndEnabled) m = gun.LineNow;
             // the building keys come with the help (H): only the cost stands here

@@ -245,7 +245,7 @@ namespace GE.Survival.FireScene
             float hurt = 1f - Health / 100f, bpm = Mathf.Lerp(70f, 130f, hurt);
             beatPh = Mathf.Repeat(beatPh + Time.deltaTime * bpm / 60f, 1f);
             float thump = Mathf.Exp(-beatPh * 9f) + 0.6f * Mathf.Exp(-Mathf.Repeat(beatPh - 0.22f, 1f) * 11f);
-            HurtShown = Mathf.Clamp01(0.25f + 0.75f * hurt) * (0.7f + 0.3f * Mathf.Clamp01(thump));
+            HurtShown = Mathf.Clamp01(0.25f + 0.75f * hurt) * (0.7f + 0.3f * Mathf.Clamp01(thump)) * BurnSigns.DarkShare; // BURN-SIGN-1: the orange edge takes the dark one's place while he burns; 1 with the switch off
             var old = GUI.color; GUI.color = new Color(1f, 1f, 1f, HurtShown); GUI.DrawTexture(full, vignette, ScaleMode.StretchToFill, true); GUI.color = old;
         }
         void Gasp(float dt)

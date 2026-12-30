@@ -17,6 +17,10 @@ namespace GE.Survival.FireScene
         public float UnderKw { get; private set; }
         public float BurnPerS { get; private set; }
         public bool OnEmbers { get; private set; }
+        // BURN-SIGN-1: how far the feet are from the nearest flaming and the nearest ember surface (the rule's own measure), m, and where that is
+        public float FlameGap { get; private set; } = Far; public float EmberGap { get; private set; } = Far;
+        public Vector2 FlameSpot { get; private set; } public Vector2 EmberSpot { get; private set; }
+        public const float Far = 1e9f;
 
         void Start()
         {
@@ -28,12 +32,13 @@ namespace GE.Survival.FireScene
         {
             // STAM-1: the warmth lowers the stamina bar's top
             if (body && one && one.Move && one.Move.PlayerBody) one.Move.PlayerBody.Warmth = body.Warmth;
-            InFire = false; UnderKw = 0f; BurnPerS = 0f; if (!ns || !ns.settings || !body || !rig || rig.W == null || !one || !one.Valley.Player) return;
+            InFire = false; UnderKw = 0f; BurnPerS = 0f; FlameGap = EmberGap = Far; if (!ns || !ns.settings || !body || !rig || rig.W == null || !one || !one.Valley.Player) return;
             var at = one.Valley.Player.transform.position; var feet = new Vector2(at.x, at.z);
             var st = ns.settings;
-            InFire = FlameAtFeet(rig.W.Pieces, at, st.fireBurnTouchM, st.fireBurnNearM, out float kw); UnderKw = kw;
-            OnEmbers = EmberAtFeet(rig.W.Pieces, at, st.fireBurnTouchM);
+            InFire = FlameAtFeet(rig.W.Pieces, at, st.fireBurnTouchM, st.fireBurnNearM, out float kw, out float fg, out var fs); UnderKw = kw; FlameGap = fg; FlameSpot = fs;
+            OnEmbers = EmberAtFeet(rig.W.Pieces, at, st.fireBurnTouchM, out float eg, out var es); EmberGap = eg; EmberSpot = es;
             BurnPerS = Rate(st, InFire, UnderKw, OnEmbers);
+            if (BurnSigns.On) BurnSigns.Tell(this, st, one, body);
             if (BurnPerS > 0f && !body.Dying && !body.Hold)
             {
                 body.Health = Mathf.Max(0f, body.Health - BurnPerS * Time.deltaTime);
@@ -44,9 +49,10 @@ namespace GE.Survival.FireScene
         }
 
         // BURN-2: do the feet stand in a flame? kwNear = the kW of the flaming segments within nearM of the feet (flat, within 1.2 m up or down)
-        public static bool FlameAtFeet(System.Collections.Generic.IList<WoodPiece> pieces, Vector3 feet, float touchM, float nearM, out float kwNear)
+        public static bool FlameAtFeet(System.Collections.Generic.IList<WoodPiece> pieces, Vector3 feet, float touchM, float nearM, out float kwNear) => FlameAtFeet(pieces, feet, touchM, nearM, out kwNear, out _, out _);
+        public static bool FlameAtFeet(System.Collections.Generic.IList<WoodPiece> pieces, Vector3 feet, float touchM, float nearM, out float kwNear, out float least, out Vector2 spot)
         {
-            bool touch = false; kwNear = 0f; var f = new Vector2(feet.x, feet.z);
+            bool touch = false; kwNear = 0f; least = Far; spot = default; var f = new Vector2(feet.x, feet.z);
             foreach (var p in pieces)
             {
                 if (p.Held || !p.AnyBurning) continue;
@@ -58,15 +64,17 @@ namespace GE.Survival.FireScene
                     float y = Mathf.Lerp(a.y, b.y, t); if (Mathf.Abs(y - feet.y) > 1.2f) continue;
                     float gap = Vector2.Distance(f, a2 + ab * t) - p.R;
                     if (gap <= touchM) touch = true;
+                    if (gap < least) { least = gap; spot = a2 + ab * t; }
                     if (gap <= nearM) kwNear += g.Kw;
                 }
             }
             return touch;
         }
         // EMBER-BURN (director 12-14, "ember hurt a little"): do the feet touch an ember segment (the flame's touch test, embers only)?
-        public static bool EmberAtFeet(System.Collections.Generic.IList<WoodPiece> pieces, Vector3 feet, float touchM)
+        public static bool EmberAtFeet(System.Collections.Generic.IList<WoodPiece> pieces, Vector3 feet, float touchM) => EmberAtFeet(pieces, feet, touchM, out _, out _);
+        public static bool EmberAtFeet(System.Collections.Generic.IList<WoodPiece> pieces, Vector3 feet, float touchM, out float least, out Vector2 spot)
         {
-            var f = new Vector2(feet.x, feet.z);
+            least = Far; spot = default; var f = new Vector2(feet.x, feet.z);
             foreach (var p in pieces)
             {
                 if (p.Held || !p.AnyHot) continue;
@@ -76,10 +84,10 @@ namespace GE.Survival.FireScene
                     WoodFire.SegEnds(p, i, out var a, out var b);
                     var a2 = new Vector2(a.x, a.z); var ab = new Vector2(b.x, b.z) - a2; float t = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector2.Dot(f - a2, ab) / ab.sqrMagnitude) : 0f;
                     float y = Mathf.Lerp(a.y, b.y, t); if (Mathf.Abs(y - feet.y) > 1.2f) continue;
-                    if (Vector2.Distance(f, a2 + ab * t) - p.R <= touchM) return true;
+                    float gap = Vector2.Distance(f, a2 + ab * t) - p.R; if (gap < least) { least = gap; spot = a2 + ab * t; }
                 }
             }
-            return false;
+            return least <= touchM;
         }
         // the burn: the flames' line, or the small ember burn when the feet touch embers, whichever is more
         public static float Rate(NightSettings st, bool touch, float kw, bool onEmbers) => Mathf.Max(Rate(st, touch, kw), onEmbers ? st.emberBurnHpPerS : 0f);

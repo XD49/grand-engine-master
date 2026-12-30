@@ -201,6 +201,14 @@
 - **To turn it on:** write `watch.poor_sight,1`
 - **To turn it off again:** delete the row, or write `watch.poor_sight,0`
 
+### He sees and hears that he is burning
+
+- **Its name in the file:** `fire.burn_signs`
+- **What it does:** within 0.6 m of a flame that can burn him, a faint orange edge comes on the screen, stronger on the fire's side. While he burns the edge is strong, the words "burning: step out of the fire" stand on the message line, he grunts, and fire crackles at his ears. On embers all of it is weaker. The damage is not changed. The number is the row `fire.burn_near_m`.
+- **Default: OFF.** Off is how it is today: only the small burning sign on the HUD.
+- **To turn it on:** write `fire.burn_signs,1`
+- **To turn it off again:** delete the row, or write `fire.burn_signs,0`
+
 ### The wind eats a fire he has left
 
 - **Its name in the file:** `fire.away_wind`
