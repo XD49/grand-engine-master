@@ -325,6 +325,8 @@ check.hits_small,2,hits,1.98,2.02
 check.walk_ms,2.175,m/s,2.153,2.197
 check.run_ms,3.48,m/s,3.445,3.515
 check.swarm_fast_ms,2.349,m/s,2.326,2.372
+forest.big_rock_bank_m,6,m,0,30
+crash.own_gouge_full_share,0.7,share,0,1
 check.charger_hits_open,10,hits,9.9,10.1
 check.raid_total,84,machines,83.16,84.84
 check.raid_last_s,108,seconds,106.92,109.08

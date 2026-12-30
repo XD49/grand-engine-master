@@ -55,7 +55,7 @@ namespace GE.Survival.CrashWatch
             if (S.sightTorchM > m && fire && fire.W != null) foreach (var g in fire.W.Groups) if (g.Held && g.Kw > 0.1f && Flat(g.At - me).magnitude < 2f) { m = S.sightTorchM; by = "a burning stick in his hand"; break; }
             return m;
         }
-        Vector3 Wreck() => r.PlaceNear(PlaceKind.HullFire, r.SpawnAt, out var h) ? h.At : r.SpawnAt;
+        Vector3 Wreck() => r.PlaceNear(PlaceKind.HullFire, r.SiteAt, out var h) ? h.At : r.SiteAt;
         bool Mouth(Vector3 near, out Vector3 at, out Vector3 way) { bool any = r.PlaceNear(PlaceKind.Opening, near, out var o); at = o.At; way = o.Out; return any; } // CRASH-KINDS: the opening nearest to where they search
 
         void RingRound(Interest kind, Vector3 at, string why)

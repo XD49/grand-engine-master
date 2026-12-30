@@ -64,7 +64,7 @@ namespace GE.Survival.CrashWatch
             var S = r.S; if (table == null) Load(); var crash = r.SpawnAt;
             bool Far(Vector3 p) { if (avoid != null) foreach (var a in avoid) if (new Vector2(p.x - a.x, p.z - a.z).magnitude < S.sleeperApartM) return false; return true; }
             bool Good(float x, float z, out float steep) { steep = Steepest(r, x, z, S.sleeperRayM); return steep <= S.sleeperRayDeg && Dry(r, x, z, S.sleeperWaterM); }
-            if (S.sleeperUseList && table != null && table.TryGetValue(seed, out var v))
+            if (S.sleeperUseList && !r.T.Land12kOn /* the list was counted on today's land */ && table != null && table.TryGetValue(seed, out var v))
             {
                 int n = (v.Length - 2) / 6;
                 for (int pass = 0; pass < 2; pass++) for (int i = 0; i < n; i++)
@@ -104,13 +104,13 @@ namespace GE.Survival.CrashWatch
         // places first (the rocks keep clear of them), bodies once the swarm can be made
         public static void Tick(CrashWatchRig r)
         {
-            var S = r.S; if (!S.sleepersOn || !r.CrashLaid || !r.CrashRoot) return;
+            var S = r.S; if (!S.sleepersOn || !r.CrashLaid || !r.CrashRoot) return; if (pickedFor != r.CrashRoot && r.T.Land12kOn && S.watcherOn && !r.Built) return; /* LAND-12K-1: the rule asks what the Watcher sees, so it waits for the Watcher's eye (today's list does not ask) */
             if (pickedFor != r.CrashRoot)
             {
                 pickedFor = r.CrashRoot; Spots.Clear(); Made.Clear(); Picked = true; firstRaidSet = false; if (table == null) Load();
                 var avoid = new List<Vector3> { r.SpawnAt }; float keep = S.sleeperApartM; // the crash itself counts as a place to keep off
                 string crashNote = "the seed is not on the list";
-                if (!S.sleeperUseList) crashNote = "placed by the rule on the game's own ground (the Level Designer's list is off)"; else if (table != null && table.TryGetValue(r.T.Seed, out var v)) crashNote = $"the list's crash is at ({v[0]:0}, {v[1]:0}), the game's at ({r.SpawnAt.x:0}, {r.SpawnAt.z:0}): {new Vector2(v[0] - r.SpawnAt.x, v[1] - r.SpawnAt.z).magnitude:0} m apart";
+                if (!S.sleeperUseList || r.T.Land12kOn) crashNote = "placed by the rule on the game's own ground (the Level Designer's list is off, or is of another land)"; else if (table != null && table.TryGetValue(r.T.Seed, out var v)) crashNote = $"the list's crash is at ({v[0]:0}, {v[1]:0}), the game's at ({r.SpawnAt.x:0}, {r.SpawnAt.z:0}): {new Vector2(v[0] - r.SpawnAt.x, v[1] - r.SpawnAt.z).magnitude:0} m apart";
                 for (int i = 0; i < Mathf.Max(0, S.sleeperN); i++) { var s = Place(r, r.T.Seed, avoid); if (!s.Ok) { Debug.LogError($"SLEEPER-1 seed {r.T.Seed}: no place found for sleeper {i + 1}"); break; } Spots.Add(s); avoid.Add(s.At); }
                 var sb = new System.Text.StringBuilder($"SLEEPER-1 seed {r.T.Seed}: {Spots.Count} places; {crashNote}");
                 for (int i = 0; i < Spots.Count; i++) { var s = Spots[i]; var d = s.At - r.SpawnAt; sb.Append($"\n  place {i + 1}: {new Vector2(d.x, d.z).magnitude:0} m from the crash ({d.x:0} east, {d.z:0} north), {s.At.y - r.SpawnAt.y:+0;-0} m in height; {(s.Easy ? "easy" : "NOT easy")}; steepest within {S.sleeperRayM:0} m on the game's ground {s.SteepDeg:0.0} degrees; the straight way there: {s.WayDeg:0.0} degrees at its steepest{(s.WayDeg > 25f ? " (OVER 25)" : "")}, lake ice {s.IceM:0} m{(s.IceM > 0f ? " (CROSSES ICE)" : "")}; {s.Note}"); }
