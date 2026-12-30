@@ -2,13 +2,47 @@
 
 Branch `office/build-1`, from `origin/survival/trunk-next` db621ca97.
 
-**Status, 30 Dec 23:30: steps 1 and 2 are written and committed, NOT pushed. No Unity run of this branch has happened yet:** the Unity lock has been held by others all evening, and the runs are queued. Everything below that is not marked "checked" is unproven until those runs are green. Outside Unity the code compiles and the count matches the page's script.
+**Status, 31 Dec 03:30: steps 1 and 2 have run in Unity and are green on aed2d2fc8 (the commits after it change only this page and the switch page); see "The Unity runs of 31 Dec" below.** The trunk moved to 221d21481 meanwhile and is merged in once (5d9307374); it changed nothing in Loop/Grid or Loop/BuildPlay.
 
 | Commit | What |
 |---|---|
 | cb38d0e9e | The count, its two sheets, the switch `grid.frame` (off) |
 | a4c46f400 | Step 1: one level per build, half-metre steps, wall / stair / floor from `pieces.csv`. Also the OWNERS.md row |
 | c857702d0, 2f4b4c9a5 | Step 2: the builds in the save |
+| 708e81fa0 | Step 2 fix: a land page that gets builds is marked as changed, or the save leaves it out (seed 1 lost its builds) |
+| e235e2e7d | Step 3, part 1: the hammer's arithmetic (`Frame/HammerRule.cs`), read by nothing yet |
+| 5d9307374 | The trunk 221d21481 merged in |
+| c72e2682f, 24cf06c7d | A tool that takes game stills of step 1 |
+| a7a8bb023 | A check that really places with the switch off (`GridOffSameGate`) |
+| 590c1ee72 | `pieces.csv` gets `kg` and `wind_share` for the two building tiers (director, 31 Dec). Nothing reads them |
+| aef8b28cf | F5 and F9 on fixed ground tell the builder: two events in `One/OneRig.cs` (home's yes of 30 Dec; the file is Coder 4's) |
+| 051bff133 | With the switch on the builder is also in the seeded world, Survival_Loop (home's yes of 30 Dec) |
+| cef2a49c3, 40c93a433, aed2d2fc8 | Changes to the checks only |
+
+## The Unity runs of 31 Dec
+
+All through the office runner, one Unity at a time, in batch mode. The stills run alone used the graphics card (no window).
+
+| Check | Result |
+|---|---|
+| Compile, the switch list (38 switches), the crash world's start on seed 1 | green |
+| Unit tests: Frame, Core, Loop | green, 219 of 219 |
+| Step 1 on the grid pad (`GridFrameGate`) | green |
+| Save on the grid pad (`GridSaveGate`), with F5 and F9 themselves | green |
+| Save in the seeded world, seed 1 and seed 19 (`GridSaveWorldGate`) | green on both |
+| Off equals today, by really placing (`GridOffSameGate`), seeds 1 and 19 | the same to the letter, 350 lines each |
+
+**Off equals today.** `GridOffSameGate` never touches the switch and uses only calls the builder had before BUILD-1. On a slope of the seeded world it lays a slab, a row of walls at three levels, floors, stairs with every face, hurts one piece and breaks one, and asks the rule about a strip of squares at four levels before and after. It writes every square, every answer with its words, and every piece's place, turn and health with all digits. Run on the trunk 221d21481 (plus this one tool) and on this branch, the two files are identical on seeds 1 and 19, four refusals each included. **The pieces are set through the build code, not by a real click:** his aim and the paying from the pack are not in this proof.
+
+**The four old grid checks** (grid-play, grid-2, grid-floor, grid-stair) are red on the trunk itself (db621ca97) and red in the same way on this branch: with the numbers blanked, every pass and fail line is the same. They are not mended here. Since when they are red was not quick to see.
+
+**Found: the snow's look breaks on the grid pad under the runner.** `Weather/Look/SnowIntensity.cs` (home's) gets a place that is not a number, every frame, and Unity logs about a thousand errors ("transform.position assign attempt for 'Falling snow'", "Invalid worldAABB"). The three snow objects end up out of bounds; no build piece does. This is probably why the old grid checks are red (a real click finds no square); that was not proven. The two grid pad checks of this branch count those errors apart, check that nothing of a build is out of bounds, and still fail on any other error.
+
+**Two bugs the runs found, both mended:**
+- Seed 1 lost its builds on load. The save writes only changed land pages, and the builds stood on untouched land. A page that gets builds is now marked as changed (708e81fa0).
+- "Exactly as it stood" failed once by 0.00000012 m on one piece's height. The kept numbers were the same to the bit; Unity's own transform gave the place back with another last digit. The check now says what it means: every kept number to the bit, a piece's place in the scene within 0.002 mm.
+
+**Stills of the game, outside git:** `D:/Game Dev/Grand Engine Master/office-stills/build-1/seed19/` and `seed1/`: `step1_on_side.png` (tops in one line, pieces uphill sunk, downhill squares empty where refused), `step1_off_side.png` (tops step with the land), `step1_both.png`, `_other_side` views, and `stills.txt` with every square's answer. Seed 19: 4 walls stand, 4 squares refused. Seed 1: 5 stand, 3 refused.
 
 Since home's mail of 30 Dec the office owns Loop/Grid and Loop/BuildPlay, so steps 1 and 2 change `GridBuild.cs`, `GridWall.cs` and `GridFloor.cs`. All of it sits behind `grid.frame`, which is OFF.
 
@@ -87,7 +121,7 @@ Checked against `origin/survival/trunk-next` db621ca97 before the first edit.
 What is written for a build: frame or not, where its first piece stands, its angle, its radius, its level 0, then each piece with kind, square, level, health, full health, a length, and three numbers of its kind (a stair's side, an ammo box's magazines). A version number comes first.
 
 - **In the seeded, moving world** the builds go with the land page under their first piece, the way the wood does. The game's own save (F5 and F9 with the debug keys) then holds them, with no change to the save's code or format. When that page leaves the window its builds leave the scene and are kept with it; they are set again when it comes back.
-- **On fixed ground** (the Playground, the grid pad) there is a builds file beside the save: `SaveBuilds` and `LoadBuilds`. Nothing calls them yet, see the question below.
+- **On fixed ground** (the Playground, the grid pad) there is a builds file beside the save. F5 and F9 write and read it, through two events in `One/OneRig.cs` (`DebugSaved`, `DebugLoaded`). With the switch off no file is written or read.
 - A load first takes away every standing build, then sets the saved ones. So what was built after the save goes, and what was broken after it stands again.
 - A piece's health, a broken piece's stump, a stair's side and a box's magazines come back. A floor that was already falling is not saved. Sounds and the "piece set" lines are held back during a load.
 
@@ -95,7 +129,7 @@ What is written for a build: frame or not, where its first piece stands, its ang
 
 | Case | What happens |
 |---|---|
-| Saved and loaded with the switch on, seeds 1 and 19 | Meant: exactly what stood. Places may differ by a hundredth of a millimetre on the moving land, because a place is written relative to its page. Health, squares and levels are exact. Queued, not run |
+| Saved and loaded with the switch on, seeds 1 and 19 | Meant: exactly what stood. Places may differ by a hundredth of a millimetre on the moving land, because a place is written relative to its page. Health, squares and levels are exact. Run on both seeds, green: the largest difference of a place 0.000004 m after a walk of 300 m away and back |
 | Saved with the switch off | No builds are written. The save is today's save, and a load leaves the standing builds alone, as today |
 | Saved with the switch on, loaded with it off | The load works as today. The builds stay as they stand at that moment: none lost, none brought back. With the switch on again the same save brings them back |
 | Saved with the switch off, loaded with it on | The save holds no builds, so none stand after the load. This is the one case where the switch takes something away |
@@ -105,25 +139,27 @@ What is written for a build: frame or not, where its first piece stands, its ang
 | Step | How he turns it on | What to try | What he would see |
 |---|---|---|---|
 | 1 | `grid.frame,1` in `my-switches.csv` | In the Playground lay a slab on a gentle slope and set walls up and down the slope. Then do the same with the switch off | On: all wall tops in one line, pieces uphill sunk in the snow, squares downhill refused with the column words. Off: tops step with the ground, as today |
-| 2 | The same switch | Nothing yet in the Playground: F5 and F9 there do not call the builds file. In the seeded world the builder is not in the scene | Nothing until one of the two is decided |
+| 2 | The same switch | In the Playground: build, F5, smash a wall and build another, F9. In the crash world (now with the builder, B picks a piece): the same, and walk far away and back | After F9 exactly what stood at F5: the new piece gone, the smashed one whole |
+| The builder in the crash world | The same switch | Start the crash world, press B | The build pieces of the grid pad, in the seeded world. Not tried by hand: other keys or the gun may clash there |
 
-Still for step 1, drawn from the rule and not a game picture (the office may not open a game window): `D:/Game Dev/Grand Engine Master/office-stills/build-1/step1-one-level-drawn.png`. Step 2 has no picture: it changes nothing he sees until a load.
+Stills: see "The Unity runs of 31 Dec". The older drawn picture `step1-one-level-drawn.png` is drawn from the rule, not from the game.
 
-## Found on the way: two things that need a word
+## Found on the way, and answered by home (30 Dec)
 
-1. **The builder is in no scene with the seeded world.** `GridBuild` is in Survival_Playground, Survival_GridPlay, Survival_IcePlay and Survival_SiegePlay. It is not in Survival_Loop or the Terrain scenes, the only ones with seeds. So "seeds 1 and 19" can only be checked by a check that adds the builder to Survival_Loop itself, and that is what `GridSaveWorldGate` does. He cannot build in the seeded world today.
-2. **F5 and F9 in the Playground belong to OneRig** (`One/OneRig.cs`, Coder 4's). For the builds to be saved there, OneRig has to tell the builder "saved to this path" and "loaded from this path": two lines. I did not touch it.
+1. **The builder was in no scene with the seeded world.** Home said yes: with `grid.frame` on, `Loop/Grid/GridBuildHome.cs` adds it to Survival_Loop when the world is up. Off, nothing is added; both are checked on seeds 1 and 19. The scene's name is in that file, not in a sheet.
+2. **F5 and F9 in the Playground belong to OneRig.** Home said yes to two lines; it became four (a comment, the event line, and one call each in the fixed-ground save and load). The moving world's save needed none.
 
 ## Weak points of steps 1 and 2
 
-- Nothing here has run in Unity. The two new checks were written blind.
+- Nobody has played any of it. Every check sets pieces through the build code; no check clicks.
+- The builder in the crash world is proven to be there and to save. How its keys (B, R, the mouse) sit with the rest of that world was not tried.
+- `pieces.csv` can carry stick and plank pieces as rows, but the count takes one material's reach for a whole build. A build mixing the two tiers is not handled.
 - Level 0 reads the top of the snow, as today's pieces do. The page wants the earth; that comes with columns in step 4. Until then snowfall can change a square's foot between two pieces.
 - With the switch on he can build on less of a slope than today, because downhill squares are refused until columns exist.
 - A piece in the air by up to 25 cm at its low edge is allowed. That is the same number as "flat here".
 - The swarm still gets its height in pieces. A sunk piece stands lower over the ground than it counts.
 - Old Loop editor tools that read `Level` are only right for builds of today.
 - A falling floor and a box's "being refilled" state are not saved. Counters for checks are put back after a load, the damage total of a piece is not.
-- In `GridSaveWorldGate` the walk away and back moves him by placing, 150 m at a time. If the window does not follow a placed player the check goes red for that reason and not for the save.
 - The Frame assembly is still referenced by nobody. The builder finds the switch by its name in Core's list. In the editor that works; in a built player the switch may be missing, and then he builds as today.
 - A build is kept with the page of its first piece only. A build that reaches over a page edge leaves the scene whole when that one page leaves.
 
