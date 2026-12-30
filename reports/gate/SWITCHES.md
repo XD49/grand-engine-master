@@ -163,6 +163,14 @@
 - **To turn it on:** write `fire.light_follows_warmth,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.light_follows_warmth,0`
 
+### Hot stones
+
+- **Its name in the file:** `fire.hot_stones`
+- **What it does:** cobbles round a fire take its heat, keep it, and give it back: one in the flames gets hot in about a quarter of an hour, and out of the fire it stays warm for about an hour. Standing near warm cobbles warms you a little, on top of the fire. Walk away from a burning fire and its cobbles go on heating until the fire dies, then cool; they are still warm when you come back. It needs `fire.rocks,1` too (that one finds the cobbles).
+- **Default: OFF.** Off means no cobble takes or gives heat; the warmth you feel is the fire's alone, as today.
+- **To turn it on:** write `fire.hot_stones,1` (and `fire.rocks,1`).
+- **To turn it off again:** delete the row, or write `fire.hot_stones,0`
+
 ### Head light
 
 - **Its name in the file:** `gear.head_lamp`
@@ -354,3 +362,52 @@
 - **Default: OFF.** Off, nothing is worked out. The table itself is read at the start, as every table is.
 - **To turn it on:** write `place.shadow,1`
 - **To turn it off again:** delete the row, or write `place.shadow,0`
+
+### Eating
+
+- **Its name in the file:** `item.eat`
+- **What it does:** he can eat. Take a food from the bar into the hand, stand still and click the left mouse; three seconds later it is eaten. For a while stamina and health come back, but no warmth: these are cold meals. A bite or a fall breaks it off and the food is not lost. An eaten tin leaves an empty tin. The foods and what they give are `StreamingAssets/Tables/foods.csv`.
+- **It needs:** in a world with a gun, `play.two_modes,1` as well: without it no bar place can be taken into the hand there.
+- **Default: OFF.** Off is today: a tin can be carried and not eaten.
+- **To turn it on:** write `item.eat,1`
+- **To turn it off again:** delete the row, or write `item.eat,0`
+
+### Tin of embers
+
+- **Its name in the file:** `item.embers_tin`
+- **What it does:** an empty food tin takes embers. The empty tin in the hand, aim at a fire that burns or glows, hold F. In the pack it warms him, less and less, until the embers are out; then it is an empty tin again. What can be carried hot is `StreamingAssets/Tables/hot_carry.csv`.
+- **It needs:** the row `embers` in `Tables/materials.csv` (without it the tin can not be filled and the Console says so), an empty tin (`item.eat,1`), and in a world with a gun `play.two_modes,1`.
+- **Set it before Play, not during it,** when the wind shelter switch is on too.
+- **Default: OFF.** Off is today: nothing hot can be carried.
+- **To turn it on:** write `item.embers_tin,1`
+- **To turn it off again:** delete the row, or write `item.embers_tin,0`
+
+### Berry bush
+
+- **Its name in the file:** `item.berry_bush`
+- **What it does:** a low bush whose tips stand out of the snow. F with the bush aimed takes all its berries; the bush stays, bare, until the berries are back. What a bush gives is `StreamingAssets/Tables/bushes.csv`. The look is a grey stand-in.
+- **It needs:** the forest (`land.biomes_by_land,1`). Where bushes stand, how many and after how many game days the berries are back are the row `berry_bush` of `StreamingAssets/Tables/places.csv`; on a land without forest there is no bush. Eating the berries is `item.eat,1`.
+- **Saved:** a picked bush is still bare after a load, and its days go on from when it was picked (played time).
+- **Default: OFF.** Off is today: no bush anywhere.
+- **To turn it on:** write `item.berry_bush,1`
+- **To turn it off again:** delete the row, or write `item.berry_bush,0`
+
+### Hot stone in the pack
+
+- **Its name in the file:** `item.hot_stone`
+- **What it does:** a hand rock that lies hot at a fire (over 60 C) is taken hot with F. It warms him from the pack, weaker than the tin of embers but longer, and is an ordinary hand rock again once it is cold. The hottest it is carried at is `start_c` of its row in `StreamingAssets/Tables/hot_carry.csv` (250 C, stand-in). While hot it can not be set down.
+- **It needs:** `fire.rocks,1` and `fire.hot_stones,1`.
+- **Not saved yet:** how hot it is.
+- **Set it before Play, not during it,** when the wind shelter switch is on too.
+- **Default: OFF.** Off is today: a warm rock is taken as a cold one.
+- **To turn it on:** write `item.hot_stone,1`
+- **To turn it off again:** delete the row, or write `item.hot_stone,0`
+
+### Stone hearth
+
+- **Its name in the file:** `item.hearth`
+- **What it does:** a ring of heavy stones built round a fire, paid by the weight of the rock. It takes the fire's heat and gives it back longer than a ring of cobbles. The loose ring is as before.
+- **It needs:** `fire.rocks,1` and `fire.hot_stones,1`, and the build mode's hook (B then offers it after the big slab).
+- **Default: OFF.** Off is today.
+- **To turn it on:** write `item.hearth,1`
+- **To turn it off again:** delete the row, or write `item.hearth,0`
