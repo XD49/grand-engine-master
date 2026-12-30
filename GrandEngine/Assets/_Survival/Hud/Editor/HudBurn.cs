@@ -41,6 +41,7 @@ namespace GE.Survival.Hud.EditorTools
             if (embers && rig) foreach (var p in rig.W.Pieces) for (int i = 0; i < p.S.Length; i++) if (p.S[i].S == SegState.Burning) p.S[i].S = SegState.Ember;
         }
         static IEnumerator Wait(float s) { float u = Time.time + s; while (Time.time < u) yield return null; }
+        static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
         static Vector3 Me => one.Valley.Player.transform.position;
         static string Line => hud.Written(HudParts.Message);
         static BurnSigns B => BurnSigns.I; static float Edge => B ? B.Edge : 0f; static float Crackle => B ? B.Crackle : 0f;
@@ -86,7 +87,7 @@ namespace GE.Survival.Hud.EditorTools
             Say($"the rule meanwhile: {h.BurnPerS:0.0} health a second"); if (pics != null) yield return Snap("night_2_burning");
             yield return Out("the flames", far);
             // the side
-            for (int s = -1; s <= 1; s += 2) { float at = 0.45f; for (float m = 1.2f; m > 0.1f && h.FlameGap > at; m -= 0.02f) { Stand(m, 90f * s); yield return null; } yield return Wait(1f); Check(h.BurnPerS <= 0f && Edge > 0.05f && B.Side * s > 0.7f, $"the fire {h.FlameGap:0.00} m to his {(s > 0 ? "right" : "left")}: the faint edge is on that side ({(B ? B.Side : 0f):0.00})"); if (pics != null) yield return Snap(s > 0 ? "night_1_near_fire_right" : "night_1_near_fire_left"); }
+            for (int s = -1; s <= 1; s += 2) { float at = 0.45f; for (float m = 1.2f; m > 0.1f && h.FlameGap > at; m -= 0.02f) { Stand(m, 90f * s); yield return null; } yield return Turn(90f * s); Check(h.BurnPerS <= 0f && Edge > 0.05f && B.Side * s > 0.7f, $"the fire {h.FlameGap:0.00} m to his {(s > 0 ? "right" : "left")}: the faint edge is on that side ({(B ? B.Side : 0f):0.00})"); if (pics != null) yield return Snap(s > 0 ? "night_1_near_fire_right" : "night_1_near_fire_left"); }
             // embers
             Stand(far); yield return Wait(1f); embers = true; yield return Wait(1f); Say("FORCED: every flame turned to embers"); int t1 = B ? B.FirstTicks : 0; Stand(0.05f); yield return Wait(3f);
             Check(h.OnEmbers && !h.InFire && Mathf.Abs(h.BurnPerS - st.emberBurnHpPerS) < 0.01f, $"on embers the rule takes {h.BurnPerS:0.0} health a second");
@@ -95,14 +96,17 @@ namespace GE.Survival.Hud.EditorTools
             if (pics != null)
             {
                 one.Clock.Set(DayClock.DayS(one.DaySettings.clock) * 0.5f); yield return Wait(8f); Say($"FORCED: the clock set to {one.Clock.Face}"); foreach (var p in rig.W.Pieces) for (int i = 0; i < p.S.Length; i++) if (p.S[i].S == SegState.Ember) p.S[i].S = SegState.Burning;
-                for (float m = 1.2f; m > 0.1f && h.FlameGap > 0.45f; m -= 0.02f) { Stand(m, 90f); yield return null; } yield return Wait(1f); yield return Snap("day_1_near_fire_right"); Stand(0.05f); yield return Wait(1.5f); Check(h.BurnPerS > 0f, "by day he burns"); yield return Snap("day_2_burning");
+                for (float m = 1.2f; m > 0.1f && h.FlameGap > 0.45f; m -= 0.02f) { Stand(m, 90f); yield return null; } yield return Turn(90f); yield return Snap("day_1_near_fire_right"); Stand(0.05f); yield return Wait(1.5f); Check(h.BurnPerS > 0f, "by day he burns"); yield return Snap("day_2_burning");
                 embers = true; yield return Wait(2f); yield return Snap("day_3_embers"); embers = false; Stand(far); yield return Wait(2f); yield return Snap("day_4_stepped_out");
             }
             BurnSigns.On = false; Stand(0.05f); yield return Wait(1.5f); Check(Edge == 0f && Crackle == 0f && Line != BurnSigns.Say, "switched off again while he burns: all signs are gone");
         }
+        // the flame nearest to him, which may not be the one he walked up to, is put at this angle of his view
+        static IEnumerator Turn(float turn) { yield return null; var d = h.FlameSpot - new Vector2(Me.x, Me.z); one.Move.Place(Me, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg - turn); yield return Wait(1f); }
         static IEnumerator Out(string of, float far)
         {
             Stand(far); float t = Time.time, gone = -1f; while (Time.time - t < 3f) { yield return null; if (Edge == 0f && Crackle == 0f && Line != BurnSigns.Say) { if (gone < 0f) gone = Time.time - t; } else gone = -1f; }
+            Say($"read-out: he stands {Flat(Me - fire):0.00} m from the flame he walked to; the nearest flame is {(h.FlameGap > 99f ? "none" : $"{h.FlameGap:0.00} m from his feet, {Vector2.Distance(h.FlameSpot, new Vector2(fire.x, fire.z)):0.00} m from that one")}, embers {(h.EmberGap > 99f ? "none" : $"{h.EmberGap:0.00} m")}; edge {Edge:0.00}, crackle {Crackle:0.00}, line '{Line}'");
             Check(gone >= 0f && gone <= 1f && h.BurnPerS <= 0f, $"stepped out of {of}: every sign is gone after {gone:0.00} s and stays gone");
         }
         static IEnumerator Snap(string name)
