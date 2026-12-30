@@ -16,7 +16,10 @@ namespace GE.Survival.AnimMix
         {
             Where<FreeClimbSettings>(FreeClimbSettingsLive);
             H<FreeClimbSettings>("climb.steep_walk_x", s => s.steepWalk, (s, v) => s.steepWalk = v);
+            Where<MixSettings>(MixSettingsLive);
+            H<MixSettings>("anim.knee_hips_s", s => s.kneeHipS, (s, v) => s.kneeHipS = v);
         }
+        static IEnumerable<MixSettings> MixSettingsLive() { var m = FindAnyObjectByType<MixBody>(FindObjectsInactive.Include); if (m && m.Settings) yield return m.Settings; yield break; }
         static IEnumerable<FreeClimbSettings> FreeClimbSettingsLive() { var f = FindAnyObjectByType<FreeClimber>(FindObjectsInactive.Include); if (f && f.S) yield return f.S; yield break; }
     }
 }

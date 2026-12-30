@@ -21,6 +21,7 @@ namespace GE.Survival.Swarm.Hide
         public float stormMs = 10f;   // a blizzard hides him only from this much wind of its own on, m/s: an ordinary night is a blizzard by name with 6 (stand-in)
         public float treesM = 6f;     // trees standing within this of him, m (stand-in)
         public int treesN = 3;        // this many of them hide him (stand-in)
+        public float treeMinM = 1.5f; // a lower one is a stump and hides nobody, m: the dead forest's stumps are the axe's trees too (stand-in)
     }
 
     static class PoorSightRows
@@ -31,6 +32,7 @@ namespace GE.Survival.Swarm.Hide
             H<PoorSightSettings>("watch.hide_storm_wind_ms", s => s.stormMs, (s, v) => s.stormMs = v);
             H<PoorSightSettings>("watch.hide_trees_m", s => s.treesM, (s, v) => s.treesM = v);
             H<PoorSightSettings>("watch.hide_trees_n", s => s.treesN, (s, v) => s.treesN = R(v));
+            H<PoorSightSettings>("watch.hide_tree_min_m", s => s.treeMinM, (s, v) => s.treeMinM = v);
             SwStatic("watch.poor_sight", () => PoorSight.On, v => PoorSight.On = v);
         }
     }
@@ -83,7 +85,7 @@ namespace GE.Survival.Swarm.Hide
         {
             int n = 0; float m2 = m * m; if (!axe) axe = FindAnyObjectByType<WoodAxe>(); if (!land) land = FindAnyObjectByType<TerrainTrees>();
             bool In(Vector3 q) { float x = q.x - p.x, z = q.z - p.z; return x * x + z * z <= m2; }
-            if (axe) foreach (var t in axe.Trees) if (t.Go && !t.Falling && In(t.At)) n++;
+            if (axe) foreach (var t in axe.Trees) if (t.Go && !t.Falling && t.H >= S.treeMinM && In(t.At)) n++;
             if (land) foreach (Transform cell in land.transform) foreach (Transform t in cell) if (t.gameObject.activeSelf && In(t.position)) n++;
             return n;
         }
