@@ -52,9 +52,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                     foreach (var p in tw) W0.Light(p, p.A, false); var need = CrashWatchThaw.Kinds.ToDictionary(x => x.Id, _ => 0f); var took = CrashWatchThaw.Kinds.ToDictionary(x => x.Id, _ => -1f); float t0 = Time.time, note = 0f, sum = 0f, last = t0, live = 0f; string tr = "";
                     while (Time.time - t0 < (what == "small" ? 640f : 400f) && took.Values.Any(v => v < 0f))
                     {
-                        Keep(); s.Thaw = 0f; float now = Time.time, dt = now - last; last = now; float ic = CrashWatchThaw.IceC(r.Fire, l), kw = 0f; bool flame = false; foreach (var g in W0.Groups) if (!g.Held && Flat(g.At - fs).magnitude < 3f) { kw += g.Kw; if (g.Burning > 0) flame = true; } sum += ic * dt; if (flame) live = now - t0;
-                        foreach (var x in CrashWatchThaw.Kinds) if (took[x.Id] < 0f) { need[x.Id] += ThawRule.Rate(x, ic, flame, night) * dt; if (need[x.Id] >= 1f) took[x.Id] = now - t0; }
-                        if (now - t0 >= note) { note += 15f; tr += $"{now - t0:0} s: {kw:0} kW {ic:0} C{(flame ? "" : " no flame")}; "; } if (!flame && now - t0 > 60f && now - t0 - live > 20f) break; yield return null;
+                        Keep(); s.Thaw = 0f; float now = Time.time, dt = now - last; last = now; float ic = CrashWatchThaw.IceC(r.Fire, l), icS = CrashWatchThaw.FireC(W0, fs - side * 2.2f), kw = 0f; bool flame = false; foreach (var g in W0.Groups) if (!g.Held && Flat(g.At - fs).magnitude < 3f) { kw += g.Kw; if (g.Burning > 0) flame = true; } sum += ic * dt; if (flame) live = now - t0;
+                        foreach (var x in CrashWatchThaw.Kinds) if (took[x.Id] < 0f) { need[x.Id] += ThawRule.Rate(x, x.Id == "sleeper" ? icS : ic, flame, night) * dt; if (need[x.Id] >= 1f) took[x.Id] = now - t0; }
+                        if (now - t0 >= note) { note += 15f; tr += $"{now - t0:0} s: {kw:0} kW {ic:0} C ({icS:0} at the sleeper's 2.2 m){(flame ? "" : " no flame")}; "; } if (!flame && now - t0 > 60f && now - t0 - live > 20f) break; yield return null;
                     }
                     Say($"  FIRE {what} ({kg:0.0} kg of wood, {logs} logs of {logM:0.00} m, not fed), {Flat(fs - c0).magnitude - 0.5f * k.Size.x:0.0} m off the ice: {tr}mean {sum / Mathf.Max(1f, Time.time - t0):0} C; flames to {live:0} s"); foreach (var x in CrashWatchThaw.Kinds) Say($"  TIME {what} {x.Id}: {(took[x.Id] >= 0f ? $"{took[x.Id] / 60f:0.0} minutes" : $"not done, {100f * need[x.Id]:0} % when it went out")}");
                 }
