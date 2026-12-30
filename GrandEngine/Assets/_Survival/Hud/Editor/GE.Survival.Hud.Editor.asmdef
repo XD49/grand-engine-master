@@ -24,6 +24,7 @@
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.View",
         "GE.Survival.Inventory.Make",
+        "GE.Survival.Camp",
         "UnityEngine.UI",
         "Unity.InputSystem"
     ],

@@ -54,6 +54,9 @@ namespace GE.Survival.Inventory.Tests
             var b = Book(); var s = Sheet();
             var axe = b.RecipeOf("axe"); Assert.That(axe.Station, Is.EqualTo("hand")); Assert.That(PartOf(axe, "stick"), Is.EqualTo(1)); Assert.That(PartOf(axe, "cobble"), Is.EqualTo(1));
             var cl = b.RecipeOf("clothes"); Assert.That(PartOf(cl, "scrap"), Is.EqualTo((int)s["clothes.cloth"])); Assert.That(PartOf(cl, "metal"), Is.EqualTo((int)s["craft.clothes_metal"]));
+            Assert.That(cl.PartsNoCoat.Find(p => p.Id == "scrap").N, Is.EqualTo((int)s["clothes.cloth_no_coat"]), "without the coat: today's no-coat price");
+            Assert.That(cl.PartsNoCoat.Find(p => p.Id == "metal").N, Is.EqualTo((int)s["craft.clothes_metal"]));
+            foreach (var r in b.Recipes) if (r.Id != "clothes") Assert.That(r.PartsNoCoat, Is.Empty, r.Id + ": one price only");
             var am = b.RecipeOf("ammo"); Assert.That(PartOf(am, "powder_tin"), Is.EqualTo((int)s["craft.ammo_powder"])); Assert.That(PartOf(am, "metal"), Is.EqualTo((int)s["craft.ammo_metal"]));
             var hl = b.RecipeOf("head_light"); Assert.That(PartOf(hl, "lens"), Is.EqualTo((int)s["lamp.cost_lens"])); Assert.That(PartOf(hl, "wire"), Is.EqualTo((int)s["lamp.cost_wire"])); Assert.That(PartOf(hl, "scrap"), Is.EqualTo((int)s["lamp.cost_cloth"]));
             foreach (var r in b.Recipes) if (r.Station != "hand") Assert.That(r.Station, Is.EqualTo("bench"), r.Id);
@@ -61,11 +64,11 @@ namespace GE.Survival.Inventory.Tests
             var ha = b.RecipeOf("hammer"); Assert.That(ha.Station, Is.EqualTo("hand")); Assert.That(PartOf(ha, "stick"), Is.EqualTo(1)); Assert.That(PartOf(ha, "cobble"), Is.EqualTo(1));
         }
 
-        [Test] public void TheHammerWaitsHiddenAndTheBenchStaysUntilItWorks()
+        [Test] public void TheHammerAndTheBenchAreBuildsNotInTheList()
         {
             var b = Book(); var listed = b.Listed().ConvertAll(r => r.Id);
             CollectionAssert.DoesNotContain(listed, "hammer", "no tool that does nothing: hidden until build mode exists");
-            CollectionAssert.Contains(listed, "bench", "he can still get a bench with the switch on");
+            CollectionAssert.DoesNotContain(listed, "bench", "the bench is a build (a hammer piece, director): built by hand at the hull until the hammer exists");
             foreach (var id in new[] { "axe", "head_light", "clothes", "ammo" }) CollectionAssert.Contains(listed, id);
             CollectionAssert.DoesNotContain(b.Recipes.ConvertAll(r => r.Id), "torch_wrap", "no torch wrap thing exists today: no row");
         }

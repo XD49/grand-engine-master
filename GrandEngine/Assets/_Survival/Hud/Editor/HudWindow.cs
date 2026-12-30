@@ -90,8 +90,7 @@ namespace GE.Survival.Hud.EditorTools
             if (!cs && CrashWatchRig.I) { CraftSlice.SwitchOn = true; CraftSlice.Lay(CrashWatchRig.I); yield return Kept(1); cs = CraftSlice.I; Log("   --   craft.slice turned on for the bench and the ammo"); }
             Say(cs, "the crash site's crafting is in this world");
             if (!cs) { yield return Shut(bag); yield break; }
-            yield return MakeTile("bench");
-            Say(Win.Queue.Jobs.Count == 0 && Win.Said.Contains("by hand"), $"the bench tile says how it is built today: \"{Win.Said}\"");
+            Say(Win.TileOf("bench") < 0 && !Win.Book.Listed().Exists(k => k.Id == "bench"), "no bench tile: the bench is a build, built by hand at the hull until the hammer exists");
             yield return GateInput.Tap(Key.I);
             int need = 0; for (int i = 0; i < 12 && !cs.CanBuildBench; i++) { Lay(v, CraftSlice.Metal, 1, v.BarSlots); need++; if (i == 0) { O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5); } }
             bool built = cs.BuildBench(); yield return Kept(2);
@@ -115,6 +114,28 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(4);
             Say(Win.Queue.Jobs.Count == 0 && Count(v, CrashWatchPatrol.MagId) == mags0 + 1, $"back at the bench: it ended, magazines {mags0} to {Count(v, CrashWatchPatrol.MagId)}");
             yield return WindowStill("make_ammo_done");
+
+            // the warm clothes show the price that holds now: today's rule, 3 cloth with the coat worn, 6 without (both in the sheet)
+            var fd = GE.Survival.Camp.FrozenDead.I; var cl = Win.Book.RecipeOf("clothes");
+            if (fd && cl != null)
+            {
+                yield return ClickRect(Win.TabRect(Win.TabOf("clothes")));
+                GateInput.At(MouseAt(Win.TileRect(Win.TileOf("clothes")))); yield return Frames(4);
+                int sheetCoat = cl.Parts.Find(p => p.Id == CraftSlice.Cloth).N, sheetNone = cl.PartsNoCoat.Find(p => p.Id == CraftSlice.Cloth).N; // Part is a struct: 0 when missing
+                Say(sheetCoat == fd.settings.frozen.scrapsForClothes && sheetNone == fd.settings.frozen.scrapsNoCoat, $"the sheet's two cloth prices are today's: {sheetCoat} with the coat, {sheetNone} without");
+                Say(Win.PartsWritten.Contains($"/ {fd.ClothPrice}"), $"the clothes show the price that holds now ({fd.ClothPrice} cloth): \"{Win.PartsWritten.Replace("\n", " / ")}\"");
+                yield return WindowStill("make_clothes_price");
+            }
+            else Log("   --   no frozen dead in this world: the clothes price not checked");
+
+            // the make side filled: three ammo in the queue
+            for (int i = 0; i < 3; i++) { Lay(v, CraftSlice.Powder, 1, v.BarSlots); Lay(v, CraftSlice.Metal, 1, v.BarSlots); }
+            yield return ClickRect(Win.TabRect(Win.TabOf("ammo")));
+            for (int i = 0; i < 3; i++) yield return MakeTile("ammo");
+            yield return Kept(0.5);
+            Say(Win.Queue.Jobs.Count == 3, $"three ammo in the queue: \"{Win.QueueWritten.Replace("\n", " / ")}\"");
+            yield return WindowStill("make_queue_filled");
+            float tq = Time.time; while (Win.Queue.Jobs.Count > 0 && Time.time - tq < 20f) yield return null;
             yield return Shut(bag);
         }
 
@@ -130,6 +151,31 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(0.5);
             Say(Win.Open, "the window is open for the hard part");
             if (!Win.Open) { yield return Shut(bag); yield break; }
+
+            // a worn head lamp with its charge bar (gear.head_lamp, off as the game stands: on for this part)
+            var lamp = GE.Survival.Rig.HeadLamp.I;
+            if (!lamp && WorldPlayer.I && WorldPlayer.I.Rig) { GE.Survival.Rig.HeadLamp.SwitchOn = true; GE.Survival.Rig.HeadLamp.Begin(WorldPlayer.I.Rig); lamp = GE.Survival.Rig.HeadLamp.I; Log("   --   gear.head_lamp turned on for the worn lamp"); }
+            int dev = Win.SlotIndex("device_1");
+            if (lamp)
+            {
+                lamp.Wear(new CellPower.Kept { kind = CellPower.PowerCell, charge = CellPower.ChargeOf(CellPower.PowerCell) * 0.6f }); yield return Kept(0.5);
+                float drawn = Win.ChargeDrawn(dev);
+                Say(Mathf.Abs(drawn - lamp.Share) < 0.05f && drawn > 0.3f, $"the worn lamp in DEVICE shows its charge: {drawn:0.00} drawn, {lamp.Share:0.00} in the cell");
+                yield return WindowStill("window_lamp_worn");
+            }
+            else Say(false, "a head lamp to wear");
+
+            // a thing being dragged: the still is taken with the mouse held halfway
+            int ds = Lay(v, "stick", 2, v.BarSlots), de = ds >= 0 ? EmptyPack(v) : -1;
+            if (ds >= 0 && de >= 0)
+            {
+                yield return Point(ds); GateInput.Mouse(true); yield return Frames(3);
+                GateInput.At(Vector2.Lerp(MouseOn(ds), MouseOn(de), 0.6f)); yield return Frames(3);
+                yield return WindowStill("window_dragging");
+                GateInput.At(MouseOn(de)); yield return Frames(3); GateInput.Mouse(false); yield return Frames(3);
+                Say(v.Slots[de].Count == 2, "the dragged sticks landed");
+                Clear(v, new List<int> { de });
+            }
 
             // over the limit: the heaviest kind the table knows, place after place, until the weight line goes loud
             string heavy = "metal"; foreach (var id in new[] { "stone", "log", "metal", "cobble" }) if (carry && carry.KgOf(id) > carry.KgOf(heavy)) heavy = id;

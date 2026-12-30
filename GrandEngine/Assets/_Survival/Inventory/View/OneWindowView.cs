@@ -328,6 +328,8 @@ namespace GE.Survival.Inventory
         /// <summary>A gear slot's row, read by the caller (which knows the game's flags): what it holds today, and whether it shows a charge</summary>
         public string HoldsToday(int g) => g >= 0 && g < Book.Slots.Count ? Book.Slots[g].HoldsToday : null;
         public int SlotIndex(string id) => Book.Slots.FindIndex(s => s.Id == id);
+        /// <summary>The charge bar drawn in a gear slot, 0 to 1, or -1: none drawn (read-out)</summary>
+        public float ChargeDrawn(int g) => g >= 0 && g < gear.Count && gear[g].ChargeFill.gameObject.activeSelf ? gear[g].ChargeFill.sizeDelta.x / Mathf.Max(1f, gear[g].Rt.sizeDelta.x - 8f) : -1f;
         public bool Charged(int g) => g >= 0 && g < Book.Slots.Count && Book.Slots[g].Charge;
 
         // ---- small makers, as InventoryView's ----

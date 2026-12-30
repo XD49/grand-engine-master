@@ -17,7 +17,11 @@ namespace GE.Survival.Hud
     {
         readonly LoopInventory bag;
         readonly System.Func<Transform> him;
-        public WindowMake(LoopInventory bag, System.Func<Transform> him) { this.bag = bag; this.him = him; Reach.InPack = id => id == "powder_tin" ? CraftSlice.Powder : id; }
+        public WindowMake(LoopInventory bag, System.Func<Transform> him) { this.bag = bag; this.him = him; Reach.InPack = id => id == "powder_tin" ? CraftSlice.Powder : id; Reach.PartsOf = PartsNow; }
+
+        // today's rule (FrozenDead.ClothPrice): without the coat worn the warm clothes take the no-coat price; the sheet holds both
+        static bool NoCoat { get { var fd = FrozenDead.I; return fd && fd.settings && fd.settings.frozen != null && fd.ClothPrice != fd.settings.frozen.scrapsForClothes; } }
+        static System.Collections.Generic.List<Part> PartsNow(Recipe k) => k.PartsNoCoat.Count > 0 && NoCoat ? k.PartsNoCoat : k.Parts;
 
         // the crash site's three loose kinds, by the row's id
         static int KindOf(string id) => id == CraftSlice.Metal ? 0 : id == CraftSlice.Cloth ? 1 : id == "powder_tin" || id == CraftSlice.Powder ? 2 : -1;

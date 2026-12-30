@@ -11,7 +11,8 @@ namespace GE.Survival.Inventory
     public sealed class OneWindowLook
     {
         public const float Wide = 1710f, High = 885f, Top = 30f, LeftWide = 477f, RightWide = 540f, Pad = 18f, Head = 46f;
-        public const float GearCell = 64f, GearPitch = 72f, AvatarWide = 150f, AvatarHigh = 344f, Cell = 60f, Pitch = 66f, Cols = 6;
+        public const float GearCell = 64f, GearPitch = 86f, UnderPitch = 90f, AvatarWide = 150f, AvatarHigh = 408f, // pitch: the box and its name under it (22 px), not on the next box's edge
+                            Cell = 60f, Pitch = 66f, Cols = 6;
         public const float TileWide = 160f, TileHigh = 96f, TileGap = 10f, TabHigh = 34f, MarkWide = 74f, MarkHigh = 26f, QueueHigh = 120f;
 
         /// <summary>The window's height: the approved one, or less, so it ends above the bar (which stays at the bottom of the screen)</summary>
@@ -48,8 +49,8 @@ namespace GE.Survival.Inventory
             string side = Side(slots[i]); int k = Rank(i);
             if (side == "left") return new Rect(Cx - AvatarWide * 0.5f - 18f - GearCell, GearY0 + k * GearPitch, GearCell, GearCell);
             if (side == "right") return new Rect(Cx + AvatarWide * 0.5f + 18f, GearY0 + k * GearPitch, GearCell, GearCell);
-            int n = SideCount("under"); float across = n * (GearPitch + 18f) - 18f - (GearPitch - GearCell);
-            return new Rect(Cx - across * 0.5f + k * (GearPitch + 18f), UnderY, GearCell, GearCell);
+            int n = SideCount("under"); float across = n * UnderPitch - (UnderPitch - GearCell);
+            return new Rect(Cx - across * 0.5f + k * UnderPitch, UnderY, GearCell, GearCell);
         }
         // the row under him: below the avatar and below the longer side column (a longer slot list pushes it down, never into a column)
         float UnderY => GearY0 + Mathf.Max(AvatarHigh, Mathf.Max(SideCount("left"), SideCount("right")) * GearPitch) + 40f;

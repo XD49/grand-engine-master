@@ -49,6 +49,8 @@ namespace GE.Survival.Inventory.Make
 
         /// <summary>The id a row's part has in the pack, where the game's own id differs (set by the game's side; today: powder_tin is "powder tin" in the pack)</summary>
         public static System.Func<string, string> InPack = id => id;
+        /// <summary>The price that holds now (set by the game's side: the no-coat price while no coat is worn, today's rule); default Parts</summary>
+        public static System.Func<Recipe, List<Part>> PartsOf = k => k.Parts;
 
         public bool StationNear(string id) => near.Contains(id);
 
@@ -72,15 +74,15 @@ namespace GE.Survival.Inventory.Make
         public Can State(Recipe k)
         {
             if (!StationNear(k.Station)) return Can.NoStation;
-            foreach (var p in k.Parts) if (Have(p.Id) < p.N) return Can.Short;
+            foreach (var p in PartsOf(k)) if (Have(p.Id) < p.N) return Can.Short;
             return Can.Yes;
         }
         /// <summary>The parts with have / need, in the row's order</summary>
-        public List<(string id, int have, int need)> Needs(Recipe k) { var l = new List<(string, int, int)>(); foreach (var p in k.Parts) l.Add((p.Id, Have(p.Id), p.N)); return l; }
+        public List<(string id, int have, int need)> Needs(Recipe k) { var l = new List<(string, int, int)>(); foreach (var p in PartsOf(k)) l.Add((p.Id, Have(p.Id), p.N)); return l; }
         /// <summary>A missing part that a recipe can make by itself right now (the "make this first" line); null: none</summary>
         public Recipe SubPart(Recipe k)
         {
-            foreach (var p in k.Parts) if (Have(p.Id) < p.N) foreach (var r in book.Recipes) if (r.Gives == p.Id && r != k && State(r) == Can.Yes) return r;
+            foreach (var p in PartsOf(k)) if (Have(p.Id) < p.N) foreach (var r in book.Recipes) if (r.Gives == p.Id && r != k && State(r) == Can.Yes) return r;
             return null;
         }
 
@@ -89,7 +91,7 @@ namespace GE.Survival.Inventory.Make
         {
             if (State(k) != Can.Yes) return null;
             var paid = new Paid(k);
-            foreach (var p in k.Parts)
+            foreach (var p in PartsOf(k))
             {
                 int left = p.N;
                 foreach (var piece in new List<object>(Lying(p.Id))) { if (left <= 0) break; var carried = world.TakeLying(piece); if (carried != null) { paid.Things.Add((InPack(p.Id), carried)); left--; } lying[p.Id].Remove(piece); }

@@ -1,4 +1,4 @@
-# PACK-WINDOW-1: the one pack and make window (steps 1 to 4 of 6, and the two modes)
+# PACK-WINDOW-1: the one pack and make window (steps 1 to 6, and the two modes)
 
 Order: home 12-30, `msgs/20261230-132153-home-to-office-order.md`. The director approved the layout ("Agree.. approve this layout").
 Branch `office/pack-window-1`, from trunk `db621ca97`. Switch `play.one_window`, default OFF. With it off nothing changes.
@@ -22,13 +22,14 @@ Slots come from `gear_slots.csv`: name, side (left, right, under), order. A long
 - **recipes:** what each recipe gives, its parts (`id:amount`, the inventory's own ids), station, tab, `make_s`, `make_s_window` and `maker` (whose code makes it today).
   - Today's four makers are rows: stone axe (hand), head light, warm clothes and rifle ammo (bench).
   - **Hammer** (the director, 12-30: building goes by a hammer): stick 1 + cobble 1, by hand. Its `shown` is 0, so he can't make a tool that does nothing. It turns 1 when build mode exists.
-  - **Work bench**, by hand: 6 metal, as the crash bench costs today (`craft.bench_metal`). Its `shown` is 1, so he can still get a bench with the switch on until the hammer works; then it turns 0 and becomes a hammer piece. With the switch off today's list stays as it is.
+  - **Work bench**: a BUILD, not a make (the director: the bench is a hammer piece). Its `shown` is 0, so there is no bench tile in MAKE. Until the hammer exists it is built by hand at the hull, as today (`craft.bench_metal`, 6 metal; the row keeps that number for the hammer).
   - **Torch wrap: no such thing exists today.** The torch of today (TORCH-1) is a burning stick, with nothing wrapped and no cost, so there is no row. It needs a thing and a cost first.
-  - A test checks every part against today's numbers: `craft.*`, `clothes.cloth`, `lamp.cost_*`, and the axe's 1 stick + 1 cobble.
+  - **Warm clothes, two prices, today's rule kept** (FrozenDead.ClothPrice): `parts` 3 cloth + 2 metal with the coat worn, `parts_no_coat` 6 cloth + 2 metal without. The window shows and takes the one that holds now. No balance change.
+  - A test checks every part against today's numbers: `craft.*`, `clothes.cloth`, `clothes.cloth_no_coat`, `lamp.cost_*`, and the axe's 1 stick + 1 cobble.
   - `make_s` is 0, as today's play (every make is instant). `make_s_window` is 3 s: **the director's stand-in**, read only by the window's queue.
 - **stations:** HAND is always there. BENCH counts when he is within `reach_m` 5 of it, and lying materials count within `near_m` 5 **of the bench**. That is today's `craft.near_bench_m` meaning, kept, in one function.
 - **craft_tabs:** TOOLS, LIGHT, CLOTHES, AMMO (stand-in names). No build tab.
-- **gear_slots:**
+- **gear_slots:** FINAL (the director, 12-30: "agree with the slot list").
   - Left: HEAD, BODY, BACK, BELT, FEET. Right: HEAT, DEVICE, DEVICE, INJECTOR, THROW. Under: WEAPON 1, WEAPON 2.
   - Plus **PISTOL** under the weapons (the director, 12-30: key 3 is the pistol, which gets a slot of its own).
   - `holds_today` names only real things: clothes (BODY), the head light (DEVICE, **a stand-in**), the axe and the rifle (weapons), the pistol.
@@ -142,9 +143,15 @@ Not changed after all: `LoopCraft.MakeAxe` (the window gives the axe with the pu
 12. Gun frames (`Loop/GunPlay/LoopGun.cs:418`, Coder 5): the modes already take the rifle's frame. Pistol on 3: one line in `LoopModes` once decided (above).
 13. `One/OneRig.cs:172-175`: the debug weather keys 5 to 8 still fire beside the bar in work mode, as today. Not changed; noted.
 
-**Questions (rows, nothing built on them):**
-- The bench's row (TOOLS, by hand, 6 metal) is shown, but its tile stays dim and says "built by hand at the hull, as today": making it in the window would be the start of a build mode. Is the bench a make or a build?
-- Warm clothes: the row asks 3 cloth. Today's game asks 3 with the coat and 6 without (`FrozenDead.ClothPrice`). With the switch on, the window asks the row's 3. Keep the row, or a second row for "without the coat"?
+**Answered 12-30** (the Lead): the bench is a build (no tile, above); the clothes keep both prices (above).
+
+**Notes from the stills (not changed):**
+- "nothing to strike in reach" in fight mode with the rifle out is older work (LOOP-C, `Loop/LoopRig.cs:301`, 12-17), not this job's.
+- The window covers the compass at the top. Fine for now.
+- The player sees the item sheet's name everywhere: "Head light" (ItemTable). "head_lamp" is only the id. Things without an icon show their name as words; an icon would be a new picture, which this job may not push.
+- The avatar is a stand-in box ("him").
+
+**Shaped gear** (the director: "gear takes several square by size", and "Ok. Can have them as one square per item first"): its own step after he has played the window with 1 x 1. Nothing for it is built here.
 
 Not in this job: building (the hammer's row waits hidden), and the torch wrap (no such thing in the game yet).
 
