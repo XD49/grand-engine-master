@@ -19,7 +19,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (!wallWatch || T == null || !T.Player || Time.timeScale == 0f) return; var pl = T.Player; var me = pl.transform.position; string act = pl.TryGetComponent(out GE.Survival.Move.MoveAct ma) ? ma.Now.ToString() : "-";
             wallSteps.Add($"t {Time.time:0.00} ({me.x:0.00}, {me.y:0.00}, {me.z:0.00}) {act}"); if (wallSteps.Count > 60) wallSteps.RemoveAt(0);
             bool bf = Physics.queriesHitBackfaces; Physics.queriesHitBackfaces = true; bool now = false; string side = "";
-            bool Near(Vector3 d, out string n) { n = ""; foreach (var h in Physics.RaycastAll(me + Vector3.up, d, 0.24f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pl.transform) && h.collider.name != "body keep-out") { n = $"{h.collider.name} {h.distance:0.00}"; return true; } return false; }
+            bool Near(Vector3 d, out string n) { n = ""; foreach (var h in Physics.RaycastAll(me + Vector3.up, d, 0.24f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pl.transform) && h.collider.name != "body keep-out" && !h.collider.GetComponentInParent<GE.Survival.Swarm.SwarmRig>() /* a machine against him is not a wall (30 Dec: ten false readings) */) { n = $"{h.collider.name} {h.distance:0.00}"; return true; } return false; }
             for (int k = 0; k < 8 && !now; k++) { var d = Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward; if (Near(d, out var a) && Near(-d, out var b)) { now = true; side = a + " | " + b; } }
             Physics.queriesHitBackfaces = bf; if (now && !inWall) { inWallN++; Say($"  IN A WALL ({inWallN}): {side}; his last steps:"); for (int i = Mathf.Max(0, wallSteps.Count - 60); i < wallSteps.Count; i += i < wallSteps.Count - 12 ? 6 : 1) Say("  IN A WALL    " + wallSteps[i]); }
             inWall = now;
@@ -42,13 +42,18 @@ namespace GE.Survival.CrashWatch.EditorTools
         // -cwFuzz <n>: from those places on the roof, n walks of 7 s with a new heading every 0.25 to 0.9 s, running or not, jumping or not, always turned back toward the place: how a hunted player scrambles. Seeded
         static IEnumerator RunFuzz(string hull, List<Vector3> starts, int n, float dx, float dz, GE.Survival.FireScene.ColdBody cold)
         {
-            var pl = T.Player; var rnd = new System.Random(7); float R() => (float)rnd.NextDouble(); int held = 0, done = 0; var r = CrashWatchRig.I; if (starts.Count == 0) { Say("RESULT cwFuzz: 1 FAILED: no place on the roof"); Done(1); yield break; }
+            var pl = T.Player; var rnd = new System.Random(7); float R() => (float)rnd.NextDouble(); int held = 0, done = 0; var r = CrashWatchRig.I; CrashWatchPatrol.ProbeOff = true; CrashWatchPatrol.Lay(r); yield return null; if (starts.Count == 0) { Say("RESULT cwFuzz: 1 FAILED: no place on the roof"); Done(1); yield break; }
             for (int i = 0; i < n; i++)
             {
-                var s0 = starts[rnd.Next(starts.Count)]; float yaw = R() * 360f; pl.Teleport(s0 + Vector3.up * 0.05f, yaw); T.Camera.ResetView(yaw); wallSteps.Clear(); yield return Seconds(0.15f); if (cold) { cold.Hold = true; cold.Warmth = cold.Health = 100f; } float t = Time.time, next = 0f; bool jump = false, run = false; In5.Hold(Key.W, true); int net0 = r.WallOuts;
+                var s0 = starts[rnd.Next(starts.Count)]; float yaw = R() * 360f; pl.Teleport(s0 + Vector3.up * 0.05f, yaw); T.Camera.ResetView(yaw); wallSteps.Clear(); yield return Seconds(0.15f); if (cold) { cold.Hold = true; cold.Warmth = cold.Health = 100f; } float t = Time.time, next = 0f; bool jump = false, run = false, slow = i % 2 == 1; /* every other walk: small steps to a point, as one who looks for a thing under him (cw40 came into the wall so) */ float goA = R() * 360f, goM = R() * 1.6f; In5.Hold(Key.W, true); int net0 = r.WallOuts;
                 while (Time.time - t < 7f)
                 {
-                    if (Time.time > next) { next = Time.time + 0.25f + R() * 0.65f; var me = pl.transform.position; float home = Mathf.Atan2(dx - me.x, dz - me.z) * Mathf.Rad2Deg; yaw = new Vector2(dx - me.x, dz - me.z).magnitude > 1.2f ? home + (R() - 0.5f) * 90f : R() * 360f; T.Camera.ResetView(yaw); jump = R() < 0.4f; bool wr = R() < 0.4f; if (wr != run) { run = wr; In5.Hold(Key.LeftShift, run); } In5.Hold(Key.Space, jump); }
+                    if (slow)
+                    {
+                        var me = pl.transform.position; var go = new Vector3(dx, 0f, dz) + Quaternion.Euler(0f, goA, 0f) * Vector3.forward * goM; var to = Flat(go - me); if (to.magnitude < 0.3f) { goA = R() * 360f; goM = R() * 1.6f; }
+                        yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 180f * Time.deltaTime); T.Camera.ResetView(yaw); if (Time.time > next) { jump = !jump; next = Time.time + (jump ? 0.06f + R() * 0.2f : 0.05f + R() * 0.25f); } In5.Hold(Key.W, jump);
+                    }
+                    else if (Time.time > next) { next = Time.time + 0.25f + R() * 0.65f; var me = pl.transform.position; float home = Mathf.Atan2(dx - me.x, dz - me.z) * Mathf.Rad2Deg; yaw = new Vector2(dx - me.x, dz - me.z).magnitude > 1.2f ? home + (R() - 0.5f) * 90f : R() * 360f; T.Camera.ResetView(yaw); jump = R() < 0.4f; bool wr = R() < 0.4f; if (wr != run) { run = wr; In5.Hold(Key.LeftShift, run); } In5.Hold(Key.Space, jump); }
                     In5.Tick(); yield return null;
                 }
                 In5.Hold(Key.W, false); In5.Hold(Key.Space, false); In5.Hold(Key.LeftShift, false); In5.Tick(); yield return Seconds(1.2f); done++;

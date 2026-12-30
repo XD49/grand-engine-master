@@ -126,7 +126,7 @@ namespace GE.Survival.CrashWatch
         // where a visit may appear: out of his sight, spawnMinM to spawnMaxM from him, on the fine ground. The plan's routes' far ends (and on outward from them) first, then a ring round him
         bool OwnSpawnPlace(int route, Vector3 me, out Vector3 at, out Vector3 toward)
         {
-            var g = r.T.Ground; float lo = Mathf.Min(S.spawnMinM, S.spawnMaxM), hi = Mathf.Max(S.spawnMinM, S.spawnMaxM);
+            var g = r.T.Ground; float lo = SearchOn ? S.routeFarM * 0.7f : Mathf.Min(S.spawnMinM, S.spawnMaxM), hi = SearchOn ? S.routeFarM * 1.15f : Mathf.Max(S.spawnMinM, S.spawnMaxM); /* PATROL-SEARCH-1: on its far route */
             bool Ok(Vector3 c) { float d = Flat(c - me).magnitude; if (d < lo || d > hi) return false; if (g != null && !(g.Contains(c.x - 6f, c.z - 6f) && g.Contains(c.x + 6f, c.z + 6f))) return false; c.y = G(c.x, c.z); return !SeesAt(c) && !UnderRock(c.x, c.z); }
             for (int i = 0; i < Routes.Length; i++)
             {

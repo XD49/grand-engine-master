@@ -242,3 +242,19 @@ fire.shadow_fade_s,0.8,seconds,0,10
 crash.low_berm_share,0.5,how much of a bank's height is left with crash.low_berm on (stand-in),0,1
 crash.low_berm_clear_m,2.5,m: no bank stands this near a hull with crash.low_berm on (stand-in),0,10
 crash.low_berm_ease_m,2.5,m more until a bank has its height again (stand-in),0.1,10
+search.circle_m,14,m from the thing they search (PATROL-SEARCH-1 stand-in; director tunes),4,40
+search.stop_s,4,seconds they stop and sweep (PATROL-SEARCH-1 stand-in; director tunes),0.5,30
+search.step_deg,40,degrees round the circle to the next stop (PATROL-SEARCH-1 stand-in; director tunes),5,180
+search.mouth_m,7,m out from the hull's open end where one looks in (PATROL-SEARCH-1 stand-in; director tunes),3,20
+search.for_s,120,seconds with nothing found before they leave (PATROL-SEARCH-1 stand-in; director tunes),10,900
+search.beam_deg,30,degrees wide; the light is what they see by in the dark (PATROL-SEARCH-1 stand-in; director tunes),5,120
+search.beam_sweep_deg,50,degrees the light swings each side at a stop (PATROL-SEARCH-1 stand-in; director tunes),0,120
+search.beam_follow_deg_s,25,degrees a second the light follows him while they notice (PATROL-SEARCH-1 stand-in; director tunes),0,360
+search.beam_bright,60,brightness of the light (PATROL-SEARCH-1 stand-in; director tunes),0,2000
+search.beam_haze,0.22,how strong the ray shows in the fog (PATROL-SEARCH-1 stand-in; director tunes),0,1
+search.sight_lit_m,30,m he is seen from in the dark when a fire lights him (PATROL-SEARCH-1 stand-in; director tunes),1,200
+search.notice_lit_s,0.7,seconds to notice him by a fire or by day (PATROL-SEARCH-1 stand-in; director tunes),0,10
+search.notice_drain_s,2,seconds for a full noticing to drain (PATROL-SEARCH-1 stand-in; director tunes),0.1,30
+search.route_far_m,110,m from the wreck to the patrol's far route (PATROL-SEARCH-1 stand-in; director tunes),40,130
+search.route_along_m,150,m at most along the route when a signal comes (PATROL-SEARCH-1 stand-in; director tunes),0,2000
+search.crash_strength,1.5,how strong the crash draws them (a fire 1, a shot 2) (PATROL-SEARCH-1 stand-in; director tunes),0,10
