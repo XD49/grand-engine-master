@@ -1,0 +1,317 @@
+# PLACE-1: one placement system for the whole game (a plan, nothing is built)
+
+Office, 30 December. Ordered by home (mail `20261230-085419`), after the director's words: "find a way to search and put sleeper better" and "Show me the plan". This page changes no game file.
+
+## For the director
+
+**What is wrong today.** Each kind of thing finds its own place with its own code. The sleepers search the land round the crash while the screen is black. That search took up to 55 seconds; with yesterday's speed-up it takes about 3. On the big land it can still fail: on seed 1 it found no place for the second sleeper. Every new kind of thing would bring one more search like it.
+
+**The plan in one line.** One system places everything, from one sheet, by rule and seed.
+
+**How it works.**
+
+- The land is cut into squares. The seed gives every square a few possible spots for each kind of thing, and every spot gets a rank number.
+- A row of the sheet says what a kind needs: which biome, how flat, how far from water, how far from its own kind, and how many.
+- A common thing, like a stick or a cover rock, is decided square by square, only near you, as you walk. Nothing is searched.
+- A rare thing with a count, like the 24 foundries, is decided once for the whole world when the world is made. The best-ranked spots that fit win. The next ones wait on a reserve list.
+- A sleeper that comes back takes the next spot on that reserve list.
+- The first crash site stays the one special case. It is placed first, and everything else may ask where it is.
+- Only two things are saved: the places of the rare things, and what you changed. All the rest is worked out again from the seed.
+
+**What you will notice in play.**
+
+- The three sleepers stand at other places than today.
+- The black start gets about 1 to 4 seconds shorter (estimate). It does not get under 20 seconds by this alone: most of what is left is the land itself, not the search.
+- A new kind of thing no longer makes the start longer.
+- The same seed gives the same world, on your PC and on a guest's.
+- Sticks, logs, stones and the wreck stay where they are today.
+
+**What other games do.** We read four. Minecraft does what this plan does for common things: one spot per square from the seed, no search. Valheim does a real search for its rare places, up to 100,000 tries each, once when the world is made. Factorio never searches: each square is worked out alone when you get near it. Terraria tries a set number of times and accepts fewer. This plan takes the square from Minecraft and Factorio, and the "once per world" list from Valheim, but with a few hundred spots to look at where Valheim has 100,000 tries.
+
+**Three questions for you.**
+
+1. **A kind has no fitting spot left** (say only 22 of 24 foundries fit). My pick: the rules marked "wish" in the sheet are dropped one by one, the rules marked "must" never, and if it is still short the world has fewer. A check over many seeds tells you before a player sees it. The other ways: always fewer, or always 24 even on bad ground.
+2. **You tune the sheet while a save exists.** My pick: an old save keeps the places of its rare things, and only a new world gets the new sheet. The other way: old saves move their rare things, also ones the player has already found.
+3. **A sleeper comes back.** My pick: at the next spot of the world's reserve list that is not near you and not near a used place, wherever that is. The other way: always the nearest free spot to you, which makes it easy to find.
+
+The rest of this page is for the coders.
+
+---
+
+## 1. How other games do it
+
+Each claim has its source. **Read** = the page was fetched and read today. **Guessed** = from memory or inferred, not on a page we read. Iron Gate, Mojang and Re-Logic have no developer text on this that we found; for those the best sources are modding documents and wikis written from the game's code.
+
+### Valheim
+
+| Claim | Source | |
+|---|---|---|
+| The world is made once from the seed; locations are placed then | [Jötunn modding docs, Zones and Locations](https://valheim-modding.github.io/Jotunn/tutorials/zones.html) (modders reading the game's code, not Iron Gate) | read |
+| For each kind it picks a random 64 m zone and checks it, up to 100,000 times, 200,000 for a "prioritized" kind | same | read |
+| At most one location per zone | same | read |
+| The checks: biome and biome edge or middle, least and most distance from the world's middle, height, forest or not, how uneven the ground is (10 points in the location's circle), distance from a similar location; up to 20 tries inside the zone to fit the ground | same | read |
+| If the wanted number cannot be placed the game writes a warning; the world has fewer | same (the warning is read; "has fewer" follows from it) | read / guessed |
+| The buildings are made only when a player comes near | same | read |
+| The list of places is kept in the world file | not on a page we read | guessed |
+| Placing locations is slow enough that a mod exists only to speed it up, and its worlds differ from the game's for the same seed | [World Gen Accelerator](https://thunderstore.io/c/valheim/p/warpalicious/World_Gen_Accelerator/) (a mod's own page; no times given) | read |
+
+**Home's claim** ("places all locations once at world creation by cheap rules and saves positions, spawning when near"): right on once, and on spawning when near. **Wrong on "cheap rules"**: it is a search by random tries, up to 100,000 or 200,000 for each kind, and it is the slow part. "Saves positions" is likely but we could not read it anywhere.
+
+### Minecraft
+
+| Claim | Source | |
+|---|---|---|
+| Common structures ("random spread"): the world is cut into squares of `spacing` chunks; each square gets one try at a random spot inside it, kept `separation` away from the square's edge; a `salt` number keeps kinds apart | [Minecraft Wiki, Structure set](https://minecraft.wiki/w/Structure_set) (community); [Microsoft Learn, structure sets](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/worldgenreference/examples/jigsawstructuresets) (official, Bedrock) | read |
+| No search for a better spot: the try is taken or dropped | same two pages (neither names a search) | read |
+| If the biome at the spot is wrong for the picked structure, another structure of the same set is picked | Minecraft Wiki, Structure set | read |
+| A set can have a chance below 1, and a zone that keeps it away from another set (outposts 10 chunks from a village) | same | read |
+| Villages: one try per 34 x 34 chunks, at least 8 apart | same | read |
+| Rare with a count (strongholds, "concentric rings"): a fixed 128 in eight rings round the world's middle, 3, 6, 10, 15, 21, 28, 36 and 9 | [Minecraft Wiki, Stronghold](https://minecraft.wiki/w/Stronghold); Structure set | read |
+| Each stronghold then looks for a liked biome within 112 blocks, in steps of 4; if none is found the first spot is used anyway | Minecraft Wiki, Structure set | read |
+| The spot comes from the world seed | not said outright on the pages we read | guessed |
+| Whether places are saved or worked out again each time | not on a page we read | guessed: not answered |
+
+**Home's claim** ("one candidate per big square from the seed plus a biome check, no search"): right for common structures. Two things to add. A wrong biome does not leave the square empty at once: another structure of the set is tried. And the rare counted thing is done another way: a fixed number on rings, a small search near each, and the first spot kept when the search finds nothing.
+
+### Factorio
+
+| Claim | Source | |
+|---|---|---|
+| A piece of the map is made only when needed (a player or a radar comes near) | [Factorio Wiki, Map generator](https://wiki.factorio.com/Map_generator) (community) | read |
+| Every thing has a chance and a richness worked out at each point from noise; there is no list of places and no search | [Friday Facts 258](https://factorio.com/blog/post/fff-258) (developers) | read |
+| "The terrain generator can't know anything about what is already placed": a place depends on x and y alone | [Friday Facts 390](https://factorio.com/blog/post/fff-390) (developers) | read |
+| An amount per region all the same ("spot noise"): the map is cut into regions; each makes random points, sorts them by how good they are, and takes points until the region's wanted amount is reached | Friday Facts 258 | read |
+| The start is a special case with its own rules: only the four basic ores, always a lake, no enemies near | Friday Facts 258; Factorio Wiki, Map generator | read |
+| Enemy bases grow with distance from the start; new ones appear later at a chunk scored from a list of candidates | [Factorio Wiki, Enemies](https://wiki.factorio.com/Enemies) (community) | read |
+| Map making runs on many threads; one chunk fell from 18.35 ms to 2.83 ms in their rework | Friday Facts 390 | read |
+| Made chunks are kept in the save | not on a page we read | guessed |
+
+**Home's claim** ("makes the land square by square as explored"): right. What matters more for us: nothing in it ever asks what was placed elsewhere, and a count is still reached, region by region. That is the pattern section 2 uses for boxes.
+
+### Terraria (our fourth)
+
+| Claim | Source | |
+|---|---|---|
+| The whole world is made at creation in about 110 named passes, each started from the seed again | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) (community, written from the 1.4.4.9 code) | read |
+| A counted thing: it tries to place 21, 32 or 42 hellforges by world size, and "the resulting number can be lower if some placement attempts fail" | same | read |
+| The world is saved whole | not on the page | guessed |
+
+Also read: Don't Starve drops a set piece that does not fit and starts the whole layout again, up to five times, when rooms have no space ([Don't Starve Wiki, World Generation](https://dontstarve.wiki.gg/wiki/World_Generation), community). No Man's Sky: we found no developer text on placement that we could read, so it is not used here.
+
+### What we take from them
+
+1. **A square and a spot from the seed, no search** (Minecraft, Factorio) for everything common.
+2. **A count per region without a list** (Factorio's spot noise): candidates in a region, sorted, taken until the amount is reached.
+3. **Rare things once per world** (Valheim, Minecraft's strongholds, Terraria), but from a short ranked list, not from 100,000 tries.
+4. **Every one of them accepts "fewer" or "the first spot anyway"** when nothing fits. None of them guarantees a count on any land. That is question 1.
+5. **The start is a special case in all of them.**
+
+## 2. Our game today
+
+Read from the code of `origin/office/fast-start-1 5e1e54dad` (the trunk plus the 12 km land and the speed-up). "Not read" means we name it from a comment or a log line and did not study its code.
+
+| What | Who places it | By what rule | When | Cost |
+|---|---|---|---|---|
+| **Sticks, logs, stones, reeds and the rest of the items** | `Items/ItemPlacer.cs` (office) | 64 m cells; candidates from a hash of seed, cell and thing; a row per thing with sub-biome, steepest slope, near water or a tree; of two candidates too close the higher random rank stays | Near him, on a worker thread, as pages come in | 0.8 to 4.3 ms a cell, measured 15 Dec on today's land (`reports/session-log/2026-12-15 Coder 2 - ITEMS-1 step 3.md`) |
+| **Dead forest** | `Terrain/DeadForest.cs` (home) | 3.4 m cells, one tree at most per cell, from the seed; its middle is chosen once from the start place | Its place once at the start; trees as drawn | About 5.5 s of the black start (office mail 08:49); which part of it costs that is not read |
+| **Cover rocks** | `CrashWatch/CrashWatchRocks.cs` (Coder 3) | Cells round the start; a spot per cell from the seed; refused if steep, bare by a noise field, not seen by the Watcher, cover already near, or near water; of two too close the higher rank stays, three rounds | Once, in the black | 6 s before, 0.8 s after the speed-up (measured, one run) |
+| **The three sleepers** | `CrashWatch/CrashWatchSleepers.cs` (Coder 3) | Today's land: the Level Designer's list per seed, each place checked (36 rays to 25 m, nothing over 20 degrees) and moved up to 20 m. 12 km land: a search of spots on rings 300 to 600 m round the crash, every 5 degrees; dry, flat, seen by the Watcher, away from the others and in another direction; the flattest nearest 400 m with the easiest straight way wins | Once, in the black | Seed 2: 55.3 s before, 3.2 s after (measured, one run). Seed 1, 12 km land: "no place found for sleeper 2" (`reports/world/land-12k-1/start_circle/start_12km_seed1.txt`) |
+| **The start place and first crash site** | `Terrain/Land12k.cs` `StartM` (home), `CrashWatch/CrashWatchRig.cs` | The river net's own level start circle for the seed; the wreck's pieces and its fires at the layout's fixed places | Once | Crash layout 1 to 4 s (office mail 08:49); not read |
+| **Trees near a sleeper, dead trees round the hull** | `CrashWatchSleepers.cs`, `CrashWatchRig.cs` | The land's own trees within a distance become real ones; by rule and seed round the hull | When the fine ground is there | Not measured |
+| **Ammo cases** | `CrashWatch/CrashWatchPatrol.cs` | The Level Designer's five places at the crash | Once | Small; not measured |
+| **Machines of the first night** | `CrashWatch/CrashWatchPatrol.cs` | They walk in on the Level Designer's route A; that is behaviour, not a place | In play | - |
+| **Water** | The land itself (`Terrain/`, the river net) | River, pond and oxbows are part of the land's shape from the seed | With the land | Valley map 3 s (office mail 08:49) |
+| **The Watcher's far land** | `Terrain/FarLand.cs` | Drawn coarse from the same land | Once | About 3 s (office mail 08:49) |
+
+**What already works the target's way and stays.**
+
+- **The items placer is the target for common things.** It has cells, candidates from the seed, a row per thing, rank against rank for spacing, a worker thread, and it runs only near him. We do not invent a second one: step 5 lifts its core out so other kinds can use it, and the items must come out the same to the last id.
+- **The dead forest** is the same idea with its own small cell and is part of the land. It stays.
+- **Water** is the land. It stays.
+- **The first crash site** with its pieces, fires and five ammo cases is the one special case. It stays.
+- **The patrol's route** is behaviour. It stays.
+
+**What moves onto the one system.**
+
+- **Sleepers**: first, and alone (step 1).
+- **Cover rocks**: the rule is already "cell, spot, rank"; only its sight test reaches far. They move when the sleepers are proven, with the same places as the proof.
+- **Trees near a sleeper**: they follow the sleeper's place and stay as they are.
+- **Later kinds** as their content comes: boxes by biome, daughter foundries, other crash sites, loot on cliffs, bases and outposts. None of these is in the game yet; we invent none of their numbers.
+
+## 3. The design
+
+Home's proposal holds: cells, candidates from the seed, a rule table, cheap rules first and the exact check on the winner, work near the player, the result saved. Three points need changing or adding.
+
+- **"Worked out only near the player" cannot hold for a thing with a count for the whole world.** Which 24 spots win depends on all the spots of the land. So there are three scopes, not one (3.2).
+- **"The result saved" should mean two small things, not everything.** Common things are worked out again from the seed each time, as the items are today (3.6).
+- **Rules that ask about other things need an order.** A row may only ask about kinds above it in the sheet (3.4).
+
+### 3.1 One mechanism
+
+Everything is placed by the same four steps:
+
+1. **Candidates.** A scope (below) gets K spots for a kind from a hash of seed, kind and scope. Each spot gets a rank from the same hash.
+2. **Cheap rules.** Each candidate is tested by the row's rules that read the land at the spot.
+3. **Choice.** Candidates that pass are taken in rank order until the row's count is reached. One within the row's spacing of a taken one is skipped.
+4. **Exact check.** Only a taken one gets the dear test on the real ground (today's 36 rays, the straight way, the sight line). If it fails, the next in rank takes its turn.
+
+No step asks what was loaded first, where the player walked, or the time. The same seed and the same sheet give the same places.
+
+### 3.2 Three scopes
+
+| Scope | For | Size | Worked out | Saved |
+|---|---|---|---|---|
+| **Cell** | Common things: items, cover rocks, loot on cliffs | 64 m (the items' cell) | Near him, on worker threads, as the pages come | No |
+| **District** | A range per place: "2 to 5 boxes here, by biome" | About 600 m, the size of a sub-biome | When he comes within one district of it, on worker threads | No |
+| **World** | A count for the world: 24 foundries (3 of each of 8 types), sleepers, the other crash sites, later bases | The whole 12 km land | Once when a world is made (3.3) | Yes |
+
+The district is Factorio's region: its count comes from the seed and the row's range for the biome, and its candidates are ranked and taken until the count is reached. A district needs only itself and, for spacing, its eight neighbours.
+
+A cell is the same with "count" replaced by "all that pass". This is what `ItemPlacer` does today.
+
+### 3.3 The world scope: rare things with a count
+
+This is the hard part. A cell cannot know whether it holds one of 24.
+
+**The world's list.** When a world is made, each world-scope row gets candidates over the whole land: a few per district, each with a rank. The cheap rules run on all of them. Then the choice of 3.1 runs once per row, in the sheet's order. For "3 of each of 8 types" each type is its own count of 3; a type's rules say where it may stand.
+
+**The size of it.** The 12 km land is about 109 km2 (a circle of 5.9 km). At 600 m that is about 300 districts. With 4 candidates a district, a row looks at about 1,200 spots, where Valheim makes up to 100,000 tries. These figures are the design's; the cost is in section 4.
+
+**The exact check.** The winners of all rows, some hundreds of spots at most, get the exact ground check on worker threads right after the start, the nearest first. A winner that fails is replaced by the next in rank. So that this never shows, **no world-scope thing may stand within 150 m of the start** except the first crash site; the row for the first three sleepers already keeps 300 m.
+
+**The reserve list.** The candidates that passed but were not taken stay on the list in rank order. A sleeper that comes back takes the next one that is not near the player and not near a used place (question 3). Which one was taken is a change by play, and is saved.
+
+**No fitting spot.** A row's rules are marked **must** or **wish** in the sheet.
+
+- A **must** is never dropped: dry, on the land, not steeper than the thing can stand on, not inside another thing.
+- A **wish** only ranks, or is dropped in the order written when the count is not reached: "nearest 400 m", "seen by the Watcher", "an easy straight way".
+- If the count is still not reached, the world has fewer, and the log says which row and how many.
+- **A check over many seeds** (a batch run, as the gate has them) lists for seeds 1 to N how many of each row were placed and which wish was dropped. The sheet is tuned on that list before a player meets the gap.
+
+Today's sleeper search shows the need: on the 12 km land every rule but the straight way is a must, and on seed 1 the second sleeper finds no place.
+
+**The first crash site is the one special case.** It is placed before everything, by today's rule. Other crash sites are an ordinary world-scope row with a count and their own rules ("cold" is a column of the row). No code may ask for "the" crash site; a rule asks for "the nearest crash site" or "the first one" by name.
+
+### 3.4 Which rule can live in a cell
+
+| Rule | Reads | Lives in |
+|---|---|---|
+| Biome, sub-biome, height tier | The land at the spot | Cell |
+| Slope, flat within 25 m, a cliff near | The land within a short reach | Cell |
+| Distance to water, to a tree | The land within a short reach | Cell |
+| Distance from the start or the first crash site | A point known from the seed | Cell (the point is fixed before any cell is made) |
+| Spacing from its own kind, up to a cell's size | The neighbours' candidates, which are pure | Cell, with its 8 neighbours (the items do this) |
+| A count for a district, a range per biome | The district's candidates | District |
+| "Far from each other", hundreds of metres | All winners of the row | World |
+| "In another direction than the others" (the sleepers' rule) | All winners of the row, and the crash site | World |
+| A count for the world | All candidates of the row | World |
+| Seen by the Watcher | The Watcher's eye and all the land between | World for rare things. For cover rocks: a sight map on a coarse grid made once round each crash site (today's code makes one at 15 m), which the cells then read |
+| The straight way from the crash | All the land between | World, and only as a wish on a winner: today it only ranks |
+| Not near the player now (a sleeper coming back) | Play | Neither: decided at that moment by the host, and saved |
+
+**The order.** The sheet is read top to bottom: the first crash site, then the Watcher's eye and its sight map, then the world rows, then districts and cells. A row may ask only about rows above it. So "300 m from any sleeper" in the cover rocks' row is allowed, and a circle of rows asking about each other cannot be written.
+
+### 3.5 The sheet
+
+One table, `Tables/places.csv`, read by the sheet reader that exists (SHEET-READER-1). One row per kind and biome. The columns, as a first cut:
+
+- `kind`, `scope` (cell, district, world), `biome` or tier, `sub` (sub-biomes allowed)
+- `count_min`, `count_max` (district and world; for a cell, a density)
+- `apart_m` (from its own kind), `apart_from` and its metres (from kinds above it)
+- `must_*`: steepest slope, reach of the flat test, least distance to water, least and most distance from the start or the nearest crash site
+- `wish_*` in the order they are dropped: seen by the Watcher, the straight way, the liked distance
+- `after` (a sleeper coming back: how far from the player at least)
+
+The items keep `items.csv` until step 5; no row of today's sheets changes. Whether the two sheets become one is a later choice and nothing the player sees.
+
+### 3.6 Ids, and what is saved
+
+This is where KEPT-1 comes in (`office/kept-1 a4f4640c2`, design `reports/office/kept-changes-1/KEPT-CHANGES-DESIGN.md`).
+
+- **Every placed thing gets a grown id**: a hash of its layer, its kind, the 0.25 m cell it was born in, and its rank among equal things there. The seed makes the place, the place makes the id. The items have this today, in shadow.
+- **A common thing (cell and district scope) is not saved.** It is worked out again from the seed. Only a change is saved, as a row in the one store: "this id is gone" when he took it. A row and its thing find each other within 5 cm, so a later land update that moves a thing a hair does not bring it back.
+- **A world-scope thing is saved once**: its row holds the id, the kind and the settled place. This is the only part of placement that is saved, and it is small (section 4). It makes the second start free of the world's list, and it keeps an old save's rare things where they are when the sheet is tuned (question 2).
+- **A sleeper that came back** is two rows: the old place is gone, the reserve place now stands. This needs one new state on a row ("stands though the seed alone would not put it there"); the store has room for it.
+- **What the player made or laid** has a made id (KEPT-2, on `office/kept-2`, in shadow).
+
+### 3.7 Co-op
+
+The host decides. The world's list is made on the host and sent as its saved rows (a few hundred). Cells and districts are worked out on each PC from the seed and the sheet; a hash per cell tells a guest that it got the same as the host, and the host's list wins where it differs. Not built in any step below; the design only keeps it possible.
+
+## 4. Numbers
+
+Measured numbers are from one run each on the office PC. Everything else is an estimate with what it rests on. **Step 0 measures these before anything is built.**
+
+| What | Number | Kind |
+|---|---|---|
+| Black start today with the speed-up, second start, seeds 1, 2, 19 | 19.7, 25.1, 25.5 s | Measured (office mail 08:49) |
+| Of that: sleepers on seed 2 | 3.2 s | Measured |
+| Of that: cover rocks | about 0.8 s | Measured |
+| Of that, not placement: dead forest 5.5, valley map 3, far land 3, crash layout 1 to 4 s | | Measured (same mail) |
+| "A search that took no time" would leave on seeds 2 and 19 | about 21 and 22.6 s | Measured by the Enemy Coder (same mail) |
+| A cell of common things | 0.8 to 4.3 ms on a worker | Measured 15 Dec, today's land. On the 12 km land: not measured |
+| One reading of the land at a point with its water and biome | 0.29 to 0.60 ms | Measured 15 Dec, today's land |
+| One exact check of a spot (36 rays, water, sight, way) | at most about 16 ms on one thread | Estimate: 55.3 s on seed 2 for at most 3 x 1,152 spots |
+| Threads against one thread on the office PC | about 17 times | Measured on the sleeper search (55.3 to 3.2 s). The director's PC: not measured |
+
+**What the new system would cost (all estimates).**
+
+| What | Number | Rests on |
+|---|---|---|
+| The world's list, one row, whole land | 1,200 spots x 0.6 ms = about 0.7 s on one thread, about 0.05 s on many | The point reading above and 17 times |
+| The world's list, 12 rows | about 9 s on one thread, under 1 s on many, once per world | Same. 12 rows is a guess at the kinds home's order names |
+| The part of it that must be in the black (the start's district and its 8 neighbours) | about 0.3 s on one thread | 9 districts x 4 x 12 spots x 0.6 ms |
+| The exact check of all winners, after the black | 300 winners x 4 spots x 16 ms = about 19 s on one thread, about 1 to 2 s on many, in the background | The exact check above. 300 and 4 are guesses |
+| Per frame on the main thread | No placement work; only making the objects of a cell that comes in, as the items do today | Not measured here. Target: under 0.5 ms a frame; the long KEPT run now queued gives the items' real figure |
+| **Black start it would leave, second start** | **seed 1 about 19, seed 2 about 21.5, seed 19 about 23 s** | Today's figure less the sleepers and rocks, plus 0.3 s; on a saved world the list is read, not made. Seed 1's own share of sleepers and rocks was not measured apart |
+| Memory | Under 1 MB: about 3,600 candidates of the world's rows at about 64 bytes, plus the cells near him as today | Count times size; not measured |
+| Save | About 20 KB: about 300 world-scope rows at about 60 bytes | The KEPT row's fields; the queued long run gives the real bytes a row |
+
+**What this says plainly.** The placement system takes about 4 seconds out of the black start on seeds 2 and 19, and less on seed 1. It does not reach home's target of under 20 seconds on those seeds. The seconds that are left belong to the dead forest, the valley map, the far land and the crash layout. Those are not searches for a place, and this plan does not touch them.
+
+## 5. What changes for the player
+
+- **The three sleepers stand elsewhere** than today, on both lands. On today's land they come from the Level Designer's list; under the system they come from the rule, as they already do on the 12 km land.
+- **On the 12 km land a seed that today gets fewer than three sleepers gets three**, when a wish can be dropped (seed 1 today: the second finds no place).
+- **Cover rocks**: the same places if the proof of step 4 holds; else they change and the step says so before it is switched on.
+- **Items**: nothing. Step 5 is refused if one id differs.
+- **The black start**: about 1 to 4 s shorter (section 4).
+- **The first start of a new world**: a second or two of work on other threads in the first minute. He should not feel it; step 1 measures the frames.
+- **An old save**: keeps what it has. With every switch off the game is today's game.
+- **Later**: boxes, foundries and other crash sites appear by their rows when their content exists. That is new content, not this plan.
+
+## 6. The steps
+
+Each step is its own branch and its own switch, OFF. Off is today's game to the byte, proven each time by the same check as KEPT-1 (off: nothing made, nothing saved).
+
+**Step 0. Measure (no switch, no game change).** A batch check times, on seeds 1, 2 and 19 on the 12 km land: one point reading, one exact check, one cell of items, and each of today's placers. It replaces the estimates of section 4. A day.
+
+**Step 1. Sleepers alone, in shadow. Switch `place.shadow`.** New folder `Place/` (office): the candidates, the ranks, the choice, the must and wish rules, the world scope, and `Tables/places.csv` with one row, the first three sleepers, carrying today's numbers. With the switch on the system works out the three places and writes them to the log beside today's. Today's sleepers still stand where today's code puts them. No line in another owner's file.
+
+- **How old and new are compared:** a batch check over seeds 1 to 40 on both lands lists, per seed and sleeper: the old place and the new, and for each the steepness, the water distance, whether the Watcher sees it, the straight way, the distance from the crash and from the others. It counts the seeds where the old finds fewer than three and where the new does, and which wish was dropped. The same seed run twice, and with the candidates worked out in another order, must give the same places to the last digit.
+- **What proves it:** every new place passes every must of today's rule; no seed has fewer sleepers than today; the time is under today's.
+
+**Step 2. Sleepers for real. Switch `place.sleepers`.** `CrashWatchSleepers.Place()` keeps its shape (seed, places to avoid) and asks the system when the switch is on. This is **one line in Coder 3's file**, sent to him first. The director plays it; the places differ, as he was told.
+
+**Step 3. The world's list is saved, and a sleeper can come back. Switch `place.saved`.** The world-scope rows go into the KEPT store, with the reserve list and the new row state. Needs `kept.store`. Coming back itself is the Enemy side's to build; this step gives it the one call.
+
+**Step 4. Cover rocks. Switch `place.rocks`.** The rocks' rule becomes a cell-scope row. Proof: the same rocks at the same places as today on seeds 1, 2, 4, 19, 40, 91, as FAST-START-1 was proven. If they cannot be the same, the step stops and says so.
+
+**Step 5. The items' core becomes the system's cell scope. Switch `place.items`.** The code moves; the items do not. Proof: KEPT-1's land check, every grown id of seeds 1 to 8 the same.
+
+**Step 6. District scope, with the first real row that needs it** (boxes by biome), when the director's numbers for it exist.
+
+**Step 7 and on.** Foundries, other crash sites, loot on cliffs, bases: a row each when the content exists. Co-op: the host sends its list.
+
+**Lines needed in other owners' files, in all steps:** step 2, one line in `CrashWatch/CrashWatchSleepers.cs`; step 4, one in `CrashWatch/CrashWatchRocks.cs`; `Tables/places.csv` is new. Nothing in `Terrain/`, `One/` or `Core/`: the system only reads the land through calls that exist (`Height`, `Info`, `Sub`, `SlopeDeg`, `Water`).
+
+## 7. Weak points and what is not known
+
+- **The costs in section 4 are estimates** until step 0. The point reading was measured on today's land, not the 12 km land.
+- **The speed-up by threads is the office PC's.** The director's PC was not measured.
+- **Why the dead forest costs 5.5 s was not read.** If it is a search for its middle, it could become a row; we did not check.
+- **The exact check on far land** uses the same land calls as near land. We did not test them at 5 km from the start.
+- **Large things that shape the ground** (a base that flattens its site) must be known before the ground near them is made. The world's list is early enough for that, but the land's stamps (`Terrain/LandStamps.cs`) were not read closely.
+- **A sheet tuned in the middle of a save** moves common things; their taken ones are found again within 5 cm or counted as "no longer grows". That is today's behaviour of the items too.
+- **Valheim's saved positions, Minecraft's and Factorio's saves** are guessed, as marked.
+- **The numbers of candidates** (4 a district, 600 m, 150 m free round the start) are the design's first values, not tuned.
