@@ -30,7 +30,7 @@ namespace GE.Survival.Camp
             if (!T || !T.Ready || !axe || !view || view.Forest == null) return;
             // a new land or a restart: the axe has made its stand anew, so nothing planted here is left
             if (gen != T.Gen || build != axe.Builds) { foreach (var c in real.Keys) view.Hide(c, false); foreach (var c in felled) view.Hide(c, false); foreach (var kv in burnt) { view.Hide(kv.Key, false); if (kv.Value) Destroy(kv.Value.gameObject); } real.Clear(); felled.Clear(); burnt.Clear(); gen = T.Gen; build = axe.Builds; }
-            if (!one) one = FindAnyObjectByType<GE.Survival.One.OneRig>(); if (one && one.Snow && one.Snow != told) { told = one.Snow; told.StandShelter = q => { var f = view ? view.Forest : null; return f != null ? DeadForest.FullShelter * f.Alive(q.x, q.z) : 0f; }; }
+            if (!one) one = FindAnyObjectByType<GE.Survival.One.OneRig>(); if (one && one.Snow && one.Snow != told) { told = one.Snow; told.StandShelter = q => { var f = view ? view.Forest : null; return f != null ? f.K.FullShelter * f.Alive(q.x, q.z) : 0f; }; }
             var p = T.Player.transform.position; gone.Clear();
             foreach (var kv in real)
             {

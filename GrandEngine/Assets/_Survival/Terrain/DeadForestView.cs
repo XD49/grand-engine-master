@@ -68,7 +68,7 @@ namespace GE.Survival.Terrain
             var l = new List<ForestTree>(); var y = new List<float>(); var land = new List<float>(); var lie = new List<Vector4>(); for (int j = 0; j < TileCells; j++) for (int i = 0; i < TileCells; i++) if (f.TreeInCell(new Vector2Int(k.x * TileCells + i, k.y * TileCells + j), out var tr)) { l.Add(tr); y.Add(FarGroundY(g, f, tr.Pos.x, tr.Pos.y)); float hh = g.Height(tr.Pos.x, tr.Pos.y); land.Add(hh); var w = g.Valley.Wind(tr.Pos.x, tr.Pos.y, out _); lie.Add(new Vector4(g.Height(tr.Pos.x + 0.6f, tr.Pos.y) - hh, g.Height(tr.Pos.x, tr.Pos.y + 0.6f) - hh, w.x, w.y)); }
             return (l, y, land, lie);
         }
-        static float FarGroundY(TerrainGen g, DeadForest f, float x, float z) => g.Height(x, z) + g.BornSnowM * (f != null ? 1f + (DeadForest.SnowMul - 1f) * f.Alive(x, z) : 1f);
+        static float FarGroundY(TerrainGen g, DeadForest f, float x, float z) => g.Height(x, z) + g.BornSnowM * (f != null ? 1f + (f.K.SnowMul - 1f) * f.Alive(x, z) : 1f);
         /// <summary>The trees within a radius, from the tiles already placed: nothing is worked out again. False = a tile there is not placed yet</summary>
         public bool Near(float x, float z, float radiusM, List<ForestTree> into)
         {

@@ -589,7 +589,7 @@ namespace GE.Survival.Terrain
             float h = HeightM(mx, mz); if (wl != GroundData.NoWater && wl > h) return wl;
             iceM = 0f; snowShare = Smooth(0f, S.shoreLipH, h - near); if (Forest != null) snowShare = ForestSnow(x, z, snowShare); return wl;
         }
-        float ForestSnow(float x, float z, float share) => share * (1f + (DeadForest.SnowMul - 1f) * Forest.Alive(x, z)); // LAND-12K-1: deeper snow among the trees
+        float ForestSnow(float x, float z, float share) => share * (1f + (Forest.K.SnowMul - 1f) * Forest.Alive(x, z)); // LAND-12K-1: deeper snow among the trees
         // the level of a water body whose bank this is (just past its shore), or NoWater
         float ShoreLevelM(float x, float z)
         {
@@ -931,7 +931,7 @@ namespace GE.Survival.Terrain
             float k = Smooth(0f, Mathf.Max(1f, S.windBlendM), above);
             var dir = Vector2.Lerp(down, reg, k); if (dir.sqrMagnitude < 1e-6f) dir = reg; dir.Normalize();
             share = WindGain(above) * WindShare(Sub(x, z));
-            if (Forest != null) { float fs = Forest.Alive(x, z); if (fs > 0f) share = Mathf.Lerp(share, DeadForest.WindShare, fs); } // LAND-12K-1: the trees hold the wind
+            if (Forest != null) { float fs = Forest.Alive(x, z); if (fs > 0f) share = Mathf.Lerp(share, Forest.K.WindShare, fs); } // LAND-12K-1: the trees hold the wind
             return dir;
         }
         float WindGain(float above) => 1f + S.windGainPer100m * above / 100f;

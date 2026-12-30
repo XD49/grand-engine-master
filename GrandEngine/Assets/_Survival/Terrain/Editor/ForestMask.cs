@@ -10,7 +10,6 @@ namespace GE.Survival.Terrain.EditorTools
     //   -executeMethod GE.Survival.Terrain.EditorTools.ForestMask.RunAndQuit -maskOut <folder> -maskSeed n [-maskBig]
     public static class ForestMask
     {
-        const float MaxSlopeDeg = 32f; // DeadForest's own limit (private there); the mask is checked against the forest's trees below
         static string Arg(string n) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
         public static void RunAndQuit()
         {
@@ -19,7 +18,7 @@ namespace GE.Survival.Terrain.EditorTools
             {
                 string dir = Arg("-maskOut"); Directory.CreateDirectory(dir); int seed = int.Parse(Arg("-maskSeed")); bool big = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-maskBig") >= 0; string tag = $"{(big ? "12km" : "today")}_seed{seed}"; var o = new List<string>();
                 var t = Object.Instantiate(AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset")); t.shape.valley.land12k = big; t.shape.valley.deadForest = true;
-                var at = t.StartPlaceM(seed); var g = t.GameLand(seed); var v = g.Valley; var f = v.Forest; f.Burnt = (x, z) => false; f.KeepFree = null;
+                var at = t.StartPlaceM(seed); var g = t.GameLand(seed); var v = g.Valley; var f = v.Forest; f.Burnt = (x, z) => false; f.KeepFree = null; float MaxSlopeDeg = f.K.MaxSlopeDeg;
                 int Kind(float x, float z)
                 {
                     if (f.Share(x, z) <= 0f) return 0; float h = v.Height(x, z); if (v.WaterLevel(x, z) > h) return 1;

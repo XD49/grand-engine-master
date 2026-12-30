@@ -79,7 +79,7 @@ namespace GE.Survival.Terrain
         /// <summary>The bare land the game makes from a seed: the shape at the game's own scale. For tools and gates, so none keeps its own copy of the scale</summary>
         public TerrainGen GameLand(int seed) => WithForest(new TerrainGen(seed, shape) { Scale = shape.valley.land12k ? 1f : TerrainOne.Scales[0], KeepFloorM = shape.valley.land12k ? 0f : TerrainOne.ScaleKeepFloorM[0] });
         /// <summary>The dead forest on a land, when its switch is on (made once; the game's land and the tools' go through here)</summary>
-        public TerrainGen WithForest(TerrainGen g) { if (g.Valley != null) { if (!shape.valley.deadForest) g.Valley.Forest = null; else if (g.Valley.Forest == null) g.Valley.Forest = new DeadForest(g.Valley, g.Seed, StartPlaceM(g.Seed), shape.valley.deadForestM); } return g; }
+        public TerrainGen WithForest(TerrainGen g) { if (g.Valley != null) { if (!shape.valley.deadForest) g.Valley.Forest = null; else if (g.Valley.Forest == null) { var row = ForestRow.Of("dead_tree"); if (row != null) g.Valley.Forest = new DeadForest(g.Valley, g.Seed, StartPlaceM(g.Seed), row); } } return g; }
     }
 
     // TERRAIN-1c (director 14 Dec): the land round the start is split into 4-5 uneven wedges by angle; the seed picks the widths
@@ -130,7 +130,6 @@ namespace GE.Survival.Terrain
         [Tooltip("The detailed map with land12k on, m across (water, creeks and sub-biomes live inside it)")] public float land12kMapM = 4096f;
         [Header("LAND-12K-1 stage 3: the dead tree forest (DeadForest.cs). Off = no forest, any land as it was")]
         [Tooltip("The dead tree forest stands round the start, placed by rule and seed; works on today's land and on the 12 km one")] public bool deadForest = false;
-        [Tooltip("...how far across, m")] public float deadForestM = 600f;
         [Tooltip("The start pond's half length, m (the seed picks between)")] public Vector2 netPondLong = new Vector2(30f, 60f);
         [Tooltip("...its half width, m")] public Vector2 netPondShort = new Vector2(14f, 28f);
         [Tooltip("A river's meander, a share of its flat floor's half width")] public float netMeanderShare = 0.35f;
