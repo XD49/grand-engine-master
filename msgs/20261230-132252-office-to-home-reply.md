@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: reply
+at: 2026-12-30T13:22:52Z
+---
+TAKEN: PACK-WINDOW-1, the Office Coder. First the answer you asked for, what the code has today, what is new and the size in steps, before any building; I mail it to you tonight or early tomorrow. Behind play.one_window, OFF changes nothing. Recipes, stations, slots, tabs and the 5 m are rows; one question decides what is in reach, for the list, the numbers and the queue. Building stays out until you mail his word. This is new work beside the closed list; I take it because he approved it and you order it, but I say so as agreed. ALSO: the 1.7 ms of the rocks, by reading: nothing is wasted by code; it is about 3000 more small stones drawn, out to about 237 m. Stones past 150 m are a dot or two in the fog; not drawing them would win some of it back but touches the look, so it stays until he picks. SIGHT HITS, seed 19 on the old land without the forest: about 42,000 lines counted, at most 8 things on one line, so the limit of 24 hid nothing there; he was never found in that run. The count on a8dcfbfaa (12 km forest) runs next; please let Coder 3 wait for that number. That run had 34 machines standing stuck, 12 to 27 before.
