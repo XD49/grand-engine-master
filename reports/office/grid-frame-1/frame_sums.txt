@@ -1,0 +1,30 @@
+1. FEWEST COLUMNS that hold the whole floor (reach 3), the cheapest such set
+floor  slope | columns  their lengths (m)   wood, m  parts of 2 m + of 1 m | deepest sink of a foot, m | drop under the downhill edge, m
+3 x 3  10    | 1        [1]                      1      0 + 1                 | 0.96                      | 0.53
+3 x 3  20    | 1        [1]                      1      0 + 1                 | 0.91                      | 1.09
+3 x 3  35    | 1        [1]                      1      0 + 1                 | 0.82                      | 2.10
+6 x 6  10    | 3        [1, 1, 1]                3      0 + 3                 | 0.96                      | 1.06
+6 x 6  20    | 3        [1, 1, 3]                5      1 + 3                 | 1.09                      | 2.18
+6 x 6  35    | 3        [1, 2, 4]                7      3 + 1                 | 1.02                      | 4.20
+
+2. A COLUMN UNDER EVERY CORNER AND EVERY 3rd SQUARE OF THE EDGE (a frame he would build by eye)
+3 x 3  10: 4 columns [1, 1, 1, 1], wood 4 m, tallest 1 m, deepest sink 0.96 m, holds all: True
+3 x 3  20: 4 columns [1, 1, 2, 2], wood 6 m, tallest 2 m, deepest sink 1.18 m, holds all: True
+3 x 3  35: 4 columns [1, 1, 2, 2], wood 6 m, tallest 2 m, deepest sink 0.82 m, holds all: True
+6 x 6  10: 9 columns [1, 1, 1, 1, 1, 1, 2, 2, 2], wood 12 m, tallest 2 m, deepest sink 1.07 m, holds all: True
+6 x 6  20: 9 columns [1, 1, 1, 2, 2, 2, 3, 3, 3], wood 18 m, tallest 3 m, deepest sink 1.09 m, holds all: True
+6 x 6  35: 9 columns [1, 1, 1, 3, 3, 3, 5, 5, 5], wood 27 m, tallest 5 m, deepest sink 1.32 m, holds all: True
+
+3. THE FOOT: a column of whole metres over ground that is not. Sink of the foot's uphill edge, any place on the slope
+10 degrees: the ground drops 0.09 m across a straight foot, 0.12 m across a foot turned 45; the foot sinks at most 1.09 m (1.12 m turned)
+20 degrees: the ground drops 0.18 m across a straight foot, 0.26 m across a foot turned 45; the foot sinks at most 1.18 m (1.26 m turned)
+35 degrees: the ground drops 0.35 m across a straight foot, 0.50 m across a foot turned 45; the foot sinks at most 1.35 m (1.50 m turned)
+
+4. THE DEAD FOREST: share of places, in per cent, that take the build (20,000 places each)
+patch (thick) | build  | walls on the ground: all squares free | floor 1 m up: stumps may stay under it | and one hole left round a tree | and two holes
+thinnest  0.35 | 3 x 3  |    68 |    70 |    89 |    98
+thinnest  0.35 | 6 x 6  |    24 |    27 |    51 |    74
+normal    0.72 | 3 x 3  |    41 |    45 |    77 |    95
+normal    0.72 | 6 x 6  |     3 |     4 |    15 |    34
+thickest  0.95 | 3 x 3  |    26 |    31 |    68 |    92
+thickest  0.95 | 6 x 6  |     0 |     0 |     3 |    13
