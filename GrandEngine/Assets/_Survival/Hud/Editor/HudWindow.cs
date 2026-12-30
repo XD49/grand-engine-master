@@ -118,6 +118,68 @@ namespace GE.Survival.Hud.EditorTools
             yield return Shut(bag);
         }
 
+        static int EmptyPack(GE.Survival.Inventory.Inventory v) { for (int i = v.BarSlots; i < v.Size; i++) if (v.Slots[i].Empty) return i; return -1; }
+        static void Clear(GE.Survival.Inventory.Inventory v, List<int> places) { foreach (int i in places) while (!v.Slots[i].Empty) v.TakeFrom(i); }
+
+        // PACK-WINDOW-1 step 6: as he will use it. Over the 500 kg, a full pack, the window open while the swarm bites, Tab refused while
+        // it is open. What is laid here is taken away again after.
+        static IEnumerator WindowHard(LoopInventory bag)
+        {
+            var v = bag.Inv; var carry = Resources.Load<CarrySettings>("CarrySettings");
+            if (!bag.PackShown) yield return GateInput.Tap(Key.I);
+            yield return Kept(0.5);
+            Say(Win.Open, "the window is open for the hard part");
+            if (!Win.Open) { yield return Shut(bag); yield break; }
+
+            // over the limit: the heaviest kind the table knows, place after place, until the weight line goes loud
+            string heavy = "metal"; foreach (var id in new[] { "stone", "log", "metal", "cobble" }) if (carry && carry.KgOf(id) > carry.KgOf(heavy)) heavy = id;
+            int per = Mathf.Max(1, v.StackOf != null ? v.StackOf(heavy) : 1); var laid = new List<int>();
+            for (int i = 0; i < 40 && !Win.WeightLoud; i++) { int at = Lay(v, heavy, per, v.BarSlots); if (at < 0) break; laid.Add(at); yield return Frames(2); }
+            yield return Kept(0.3);
+            Say(Win.WeightLoud && Win.Weight.Contains("500"), $"over the limit the weight line is loud: \"{Win.Weight}\" ({laid.Count} places of {heavy})");
+            yield return WindowStill("window_over_limit");
+
+            // a full pack: shift from the bar is a no, said in the window
+            while (true) { int at = EmptyPack(v); if (at < 0) break; Lay(v, "stick", 1, at); laid.Add(at); }
+            int bar = -1; for (int i = 0; i < v.BarSlots; i++) if (v.Slots[i].Empty) { bar = i; break; }
+            if (bar >= 0) { Lay(v, "cobble", 1, bar); laid.Add(bar); }
+            yield return Kept(0.3);
+            Say(Win.CountWritten.StartsWith("30"), $"the count reads \"{Win.CountWritten}\"");
+            if (bar >= 0)
+            {
+                yield return ClickWith(bar, Key.LeftShift);
+                Say(v.Slots[bar].Count == 1 && Win.Said.Contains("full"), $"a full pack: shift click on the bar is a no, \"{Win.Said}\"");
+            }
+            yield return WindowStill("window_full_pack");
+            Clear(v, laid); yield return Kept(0.3);
+            Say(!Win.WeightLoud && EmptyPack(v) >= 0, $"taken away again: \"{Win.Weight}\"");
+
+            // Tab while the window is open: nothing
+            yield return GateInput.Tap(LoopModes.SwitchKey); yield return Kept(1);
+            Say(!LoopModes.WeaponOut && Win.Open, "Tab with the window open does not draw the rifle");
+
+            // the swarm called on him while the window is open: it stays usable, Esc still shuts it
+            var life = Object.FindAnyObjectByType<GE.Survival.Swarm.SwarmLife>();
+            Say(life, "the swarm is in this world");
+            if (!life) { yield return Shut(bag); yield break; }
+            life.enabled = true;
+            int called = life.Call(O.Valley.Player.transform.position, 400f), b0 = life.Bites;
+            float t0 = Time.time; while (Time.time - t0 < 40f && life.Bites == b0) yield return null;
+            Say(life.Bites > b0 && Win.Open, $"called {called} of the swarm: {life.Bites - b0} bite(s) in {Time.time - t0:0} s, the window still open");
+            yield return WindowStill("window_attacked");
+            int a = Lay(v, "stick", 2, v.BarSlots), e = a >= 0 ? EmptyPack(v) : -1;
+            if (a >= 0 && e >= 0)
+            {
+                yield return DragTo(a, MouseOn(e));
+                Say(v.Slots[e].Count == 2 && v.Slots[a].Empty, "while bitten a drag still moves the sticks");
+                Clear(v, new List<int> { a, e });
+            }
+            yield return GateInput.Tap(Key.Escape); yield return Frames(3);
+            Say(!Win.Open && !bag.PackShown, "Esc shuts it while bitten");
+            life.enabled = false;
+            yield return Kept(1);
+        }
+
         static IEnumerator RunWindow()
         {
             Say(!OneWindow.On, "play.one_window is off as the game stands");
@@ -216,15 +278,18 @@ namespace GE.Survival.Hud.EditorTools
             else Say(Cursor.lockState == CursorLockMode.Locked, $"the cursor is locked again ({Cursor.lockState})");
 
             yield return WindowMakes(bag);
+            yield return WindowHard(bag);
 
             // FIGHT: Tab with the rifle, the sign follows, I does not open the window while the rifle is out... (the bar hides in fight mode)
             yield return GateInput.Tap(LoopModes.SwitchKey);
             yield return Kept(2);
             Say(LoopModes.WeaponOut && Sign == "FIGHT", $"Tab: the sign says {Sign}{(LoopModes.RefusedWhy != "" ? $" (refused: {LoopModes.RefusedWhy})" : "")}");
+            Say(!BarShown, "FIGHT: the bar of 10 hides");
             yield return WindowStill("sign_fight");
             yield return GateInput.Tap(LoopModes.SwitchKey);
             yield return Kept(2);
             Say(!LoopModes.WeaponOut && Sign == "WORK", $"Tab back: the sign says {Sign}");
+            Say(BarShown, "WORK: the bar of 10 is back");
 
             // the switch off again: the old pack is back, the window is shut
             OneWindow.On = false;
