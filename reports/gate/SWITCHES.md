@@ -328,3 +328,12 @@
 - **Default: OFF.** Off is the fire of today: charred wood stays where it is.
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
+
+### Eating
+
+- **Its name in the file:** `item.eat`
+- **What it does:** he can eat. Take a food from the bar into the hand, stand still and click the left mouse; three seconds later it is eaten. For a while stamina and health come back, but no warmth: these are cold meals. A bite or a fall breaks it off and the food is not lost. An eaten tin leaves an empty tin. The foods and what they give are `StreamingAssets/Tables/foods.csv`.
+- **It needs:** in a world with a gun, `play.two_modes,1` as well: without it no bar place can be taken into the hand there.
+- **Default: OFF.** Off is today: a tin can be carried and not eaten.
+- **To turn it on:** write `item.eat,1`
+- **To turn it off again:** delete the row, or write `item.eat,0`

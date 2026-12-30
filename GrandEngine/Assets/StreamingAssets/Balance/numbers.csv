@@ -373,3 +373,5 @@ drop.beam_grow_cap_m,40,m; the rifle's drop beam stops widening past this far (t
 drop.rifle_rarity,0,the first rifle's rarity: 0 normal 1 rare 2 special 3 unique; its beam and its word take that row's colour in Tables/rarities.csv (the director 30 Dec: normal = white),0,3
 drop.beam_edge,0.75,how dark the soft edge behind the beam is by day so white reads on white fog; 0 = none (stand-in),0,1
 anim.knee_hips_s,0.2,s his hips take to follow the ground under his feet with anim.knee_reach on (KNEES-1 stand-in; director tunes; 0.08 without it),0.01,1
+item.eat_s,3,seconds standing still to eat (stand-in),0.2,20
+item.eat_hurt_wait_s,5,seconds after a hurt before food heals again (stand-in),0,60
