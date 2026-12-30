@@ -17,12 +17,12 @@ namespace GE.Survival.Swarm.EditorTools
     public static class SwarmClimbGrid
     {
         const string Scene = "Assets/_Survival/Loop/Siege/Scenes/Survival_SiegePlay.unity";
-        static bool red; static int fails, seen, exc; static string exc1; static double t0; static readonly List<string> lines = new List<string>(); static readonly Stack<IEnumerator> job = new Stack<IEnumerator>();
+        static bool red; static string pics; static int fails, seen, exc; static string exc1; static double t0; static readonly List<string> lines = new List<string>(); static readonly Stack<IEnumerator> job = new Stack<IEnumerator>();
         static SwarmRig rig; static SwarmLife life; static GridBuild g; static LoopGun gun; static GridBuild.Slab slab; static Vector3 spot; static float gnaw0;
         static void Say(string s) { lines.Add(s); Debug.Log("CLIMBGRID " + s); } static void Check(bool ok, string s) { if (!ok) fails++; Say($"{(ok ? "ok    " : "FAILED")} {s}"); }
         public static void Go()
         {
-            red = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-climbRed") >= 0; EditorSceneManager.OpenScene(Scene); t0 = EditorApplication.timeSinceStartup; fails = exc = 0; seen = -1; exc1 = ""; lines.Clear(); job.Clear(); job.Push(Run());
+            red = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-climbRed") >= 0; { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-climbOut"); pics = i < 0 ? null : a[i + 1]; if (pics != null) Directory.CreateDirectory(pics); } EditorSceneManager.OpenScene(Scene); t0 = EditorApplication.timeSinceStartup; fails = exc = 0; seen = -1; exc1 = ""; lines.Clear(); job.Clear(); job.Push(Run());
             Application.logMessageReceived += (m, s, t) => { if (t == LogType.Exception && exc++ == 0) exc1 = m + " " + s; };
             EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -35,7 +35,7 @@ namespace GE.Survival.Swarm.EditorTools
         static void End()
         {
             EditorApplication.update -= Step; Check(exc == 0, $"no exception while it played: {exc} {exc1}"); Say($"RESULT climbing on the grid's pieces{(red ? " (RED RUN: the switch stays off)" : "")}: {(fails == 0 ? "PASSED" : fails + " FAILED")}");
-            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/climb-grid-1")); Directory.CreateDirectory(dir); File.WriteAllLines(Path.Combine(dir, red ? "gate_red.txt" : "gate.txt"), lines); Time.captureFramerate = 0; EditorApplication.Exit(fails == 0 ? 0 : 1);
+            if (pics == null) { var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/climb-grid-1")); Directory.CreateDirectory(dir); File.WriteAllLines(Path.Combine(dir, red ? "gate_red.txt" : "gate.txt"), lines); } Time.captureFramerate = 0; EditorApplication.Exit(fails == 0 ? 0 : 1);
         }
         static IEnumerator Frames(int n) { while (n-- > 0) yield return null; }
         static IEnumerator Known() { yield return Frames(5); int n = 0; while (rig.settings.climbHigh && !rig.FacesKnown && n++ < 900) yield return null; yield return Frames(90); }
@@ -76,7 +76,7 @@ namespace GE.Survival.Swarm.EditorTools
                     if (rig.OnWall(k))
                     {
                         now++; was[k] = true; up[k] += Time.deltaTime; s.LongS = Mathf.Max(s.LongS, up[k]); s.HighY = Mathf.Max(s.HighY, y); if (s.FirstS < 0f) s.FirstS = t;
-                        if (rig.Holds(k) && p.y - gy > 0.5f) { s.Held++; int on = 0; for (int l = 0; l < 4; l++) if (Touch(rig.DrawnFoot(k, l), 0.2f)) on++; if (on == 0) s.NoFeet++; else if (on == 1) s.OneFoot++; if (on < 2 && notes++ < 6) Say($"note     {on} feet on: {d:0.00} from the middle, {rig.ClimbNote(k)}, roll {rig.EdgeRoll(k):0.00}"); bool rolls = rig.EdgeRoll(k) > 0.05f && rig.EdgeRoll(k) < 0.95f; if (!Touch(rig.DrawnMid(k), rolls ? 0.65f : 0.9f)) s.FarBody++; }
+                        if (rig.Holds(k) && p.y - gy > 0.5f) { s.Held++; int on = 0; for (int l = 0; l < 4; l++) if (Touch(rig.DrawnFoot(k, l), 0.2f)) on++; if (on == 0) s.NoFeet++; else if (on == 1) s.OneFoot++; if (on < 2 && notes++ < 6) Say($"note     {on} feet on: {d:0.00} from the middle, {rig.ClimbNote(k)}, roll {rig.EdgeRoll(k):0.00}"); bool rolls = rig.EdgeRoll(k) > 0.05f && rig.EdgeRoll(k) < 0.95f; if (!Touch(rig.DrawnMid(k), rolls ? 0.65f : 0.9f)) { if (s.FarBody++ < 4) Say($"note     body far: {d:0.00} from the middle, {rig.ClimbNote(k)}, body {rig.DrawnMid(k).y - p.y:0.00} over its feet, he is {Vector3.Distance(p, rig.Host.Player.transform.position):0.0} m off"); } }
                     }
                     else { up[k] = 0f; if (Mathf.Abs(d.x) < r - 0.6f && Mathf.Abs(d.z) < r - 0.6f && Mathf.Abs(p.y - rig.Host.Player.transform.position.y) < 1f) (was[k] ? In : walk).Add(k); }
                     if (p.y < gy - 0.3f || (!rig.OnWall(k) && p.y > gy + 1.6f)) s.Bad++;
@@ -102,6 +102,40 @@ namespace GE.Survival.Swarm.EditorTools
         }
         static void Snow(float m, int sign) { var G = rig.Host.Ground; for (int i = -9; i <= 9; i++) for (int j = -9; j <= -5; j++) { var p = Mid + new Vector3(i, 0f, j); int a = Mathf.RoundToInt((p.x - G.Origin.x) / G.Cell), b = Mathf.RoundToInt((p.z - G.Origin.y) / G.Cell); G.ChangeSnow(a, b, sign * m); } rig.ReadGround(); }
 
+        // ---- pictures (-climbOut <folder>): the same buildings, turned as he will set them; his own camera, put where the line says ----
+        static void Picture(string name, Vector3 from, Vector3 at)
+        {
+            Say($"picture {name}: camera {Local(from):0.0} looks at {Local(at):0.0} from the middle, on the wall {Ups()}"); if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return; const int W = 1600, H = 900; var cam = rig.Host.Camera.GetComponent<Camera>(); var p0 = cam.transform.position; var r0 = cam.transform.rotation; cam.transform.position = from; cam.transform.LookAt(at);
+            var rt = RenderTexture.GetTemporary(W, H, 24); cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = null; RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(Path.Combine(pics, name + ".png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex); cam.transform.SetPositionAndRotation(p0, r0);
+        }
+        static int Ups() { rig.ClimbCount(out _, out _, out int u); return u; }
+        static int Who(string state, float over) { for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.ClimbNote(k).Contains(" " + state + " ") && rig.Pos[k].y > Mid.y + over) return k; return -1; }
+        static IEnumerator Until(System.Func<bool> ok, float s, string what) { for (float t = 0f; t < s && !ok(); t += Time.deltaTime) yield return null; Check(ok(), $"the moment came: {what}"); }
+        static IEnumerator Send(Vector3? him = null) { rig.Clear(); life.settings.gnawDps = 0f; if (him.HasValue) rig.Host.Player.Teleport(him.Value, 0f); yield return Known(); Random.InitState(100); var me = Mid; var at = me + Vector3.back * 24f; at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z); rig.SpawnGroup(at, me - at, 12, SwarmRig.Shape.Clump); }
+        static IEnumerator Stills()
+        {
+            ShaderUtil.allowAsyncCompilation = false;
+            var q = Quaternion.Euler(0f, 30f, 0f); Vector3 L(float x, float y, float z) => Mid + q * new Vector3(x, y, z); var S = rig.settings;
+            foreach (int high in new[] { 3, 6 })
+            {
+                New(true); Ring(4, high); yield return Frames(3); yield return Send(); yield return Until(() => Ups() >= 3 && Who("Up", high * 0.4f) >= 0, 40f, "three on the wall"); Picture($"{high}m_1_from_outside", L(5f, 3f, -14f), L(0f, high * 0.45f, -4f));
+                { int k = Mathf.Max(0, Who("Up", 0.8f)); var p = rig.Pos[k] + Vector3.up * 0.6f; Picture($"{high}m_2_close", p + q * new Vector3(2.2f, 0.5f, -2.2f), p); }
+                yield return Until(() => Who("Down", 1f) >= 0 && rig.Pos[Who("Down", 1f)].y < Mid.y + high - 0.8f, 30f, "one coming down inside"); { int k = Mathf.Max(0, Who("Down", 1f)); Picture($"{high}m_3_from_where_he_stands", L(0f, 1.7f, 0f), rig.Pos[k]); }
+            }
+            foreach (int outN in new[] { 1, 2 }) foreach (float lip in new[] { 0.5f, 0.25f })
+                {
+                    New(true); Ring(4, 3); Put(2, -3, 0); Put(2, -3, 1); Put(2, -3, 2); Lay(Square(outN == 1 ? 4 : 5, true).Concat(Square(4, true)).Distinct(), 3); S.climbLipM = lip; yield return Frames(3); yield return Send(); string n = $"floor_{outN}_out_row_{lip * 100f:00}"; bool climb = outN == 1 && lip > 0.3f;
+                    if (climb) yield return Until(() => Ups() >= 3 && Who("Up", 1f) >= 0, 40f, n + ": three on the wall"); else { yield return Frames(30 * 20); Check(Ups() == 0, n + ": nobody on the wall"); } Picture(n, L(5f, 2.4f, -12f), L(0f, 1.5f, -4f));
+                }
+            foreach (float lip in new[] { 0.5f, 0.25f }) foreach (bool roof in new[] { false, true })
+                {
+                    New(true); Ring(2, 3); Lay(Square(2, false), 3); S.climbLipM = lip; yield return Frames(3); yield return Send(roof ? Mid + Vector3.up * 3.25f : (Vector3?)null); string n = $"hut_he_is_{(roof ? "on_the_roof" : "inside")}_row_{lip * 100f:00}";
+                    if (roof && lip > 0.3f) yield return Until(() => Ups() >= 2, 40f, n + ": two up"); else { yield return Frames(30 * 18); Check(Ups() == 0, n + ": nobody on the wall"); } Picture(n, L(6f, 4.5f, -9f), L(0f, 1.6f, 0f));
+                }
+            S.climbLipM = 0.5f;
+        }
+
         static IEnumerator Run()
         {
             float w0 = Time.realtimeSinceStartup; while (!(rig = Object.FindAnyObjectByType<SwarmRig>()) || rig.Host == null || !rig.Host.Ready || !rig.Host.Player || !(g = Object.FindAnyObjectByType<GridBuild>()) || !(gun = Object.FindAnyObjectByType<LoopGun>()) || !gun.Ready) { if (Time.realtimeSinceStartup - w0 > 300f) { Check(false, "the siege scene came up"); yield break; } yield return null; }
@@ -110,6 +144,7 @@ namespace GE.Survival.Swarm.EditorTools
             var G = rig.Host.Ground; float best = 1e9f; var st = rig.Host.Player.transform.position; for (int i = -4; i <= 4; i++) for (int j = -3; j <= 3; j++) { var c = st + new Vector3(i * 8f, 0f, j * 8f); float lo = 1e9f, hi = -1e9f; for (int a = -10; a <= 10; a += 2) for (int b = -28; b <= 10; b += 2) { if (!G.Contains(c.x + a, c.z + b)) { hi = 1e9f; continue; } float h = G.SurfaceHeight(c.x + a, c.z + b); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); } if (hi - lo < best - 0.01f) { best = hi - lo; spot = c; } } spot.y = G.SurfaceHeight(spot.x, spot.z);
             Say($"=== the siege scene, the spot {spot:0.0} (level to {best:0.00} m). FORCED: the pieces are free, his health is held, he is moved by code; the climb row {S.climbSpeedMs:0.0} m/s; in every row but 'pieces break' the gnawing does no damage"); Check(!S.climbHigh, "the switch starts OFF"); S.climbHigh = !red;
 
+            if (pics != null) { yield return Stills(); life.settings.gnawDps = gnaw0; Down(); yield break; }
             foreach (bool turned in new[] { false, true }) foreach (int high in new[] { 3, 6 })
                 {
                     New(turned); Ring(4, high); yield return Frames(3); var s = new Seen(); string n = $"{high} m wall, {(turned ? "slab turned 30 deg" : "slab square to the map")}"; yield return Watch(n, 4, high == 6 ? 50f : 40f, s); Check(s.Climbers > 0 && s.In == s.Climbers && s.Gnaws > 0, $"{n}: all climbers get in to him, the others gnaw"); Check(Clean(s) && s.Over == s.Up, $"{n}: two feet or more always on it, none falls");

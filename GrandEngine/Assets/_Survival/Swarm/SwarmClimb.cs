@@ -184,7 +184,8 @@ namespace GE.Survival.Swarm
         Vector3 FootOn(int k, Vector3 at)
         {
             if (!Holds(k)) return at; float r; if (high[k] != High.Top) { var i = high[k] == High.Down ? -highDir[k] : highDir[k]; r = SwarmFace.Ray(at - i * 0.3f, i, 0.8f); if (r >= 0f) return Mathf.Abs(r - 0.3f) < 0.12f ? at : at + i * (r - 0.33f); }
-            r = SwarmFace.Ray(at + Vector3.up * 0.3f, Vector3.down, 0.7f); return r < 0f || Mathf.Abs(r - 0.3f) < 0.12f ? at : at + Vector3.up * (0.33f - r);
+            r = SwarmFace.Ray(at + Vector3.up * 0.3f, Vector3.down, 0.7f); for (int i = 1; r < 0f && i <= 2; i++) { var b = Vector3.Lerp(at, new Vector3(Pos[k].x, at.y, Pos[k].z), i * 0.3f); float u = SwarmFace.Ray(b + Vector3.up * 0.3f, Vector3.down, 0.7f); if (u >= 0f) { at = b; r = u; } } // past the top's end: it steps nearer to its body
+            return r < 0f || Mathf.Abs(r - 0.3f) < 0.12f ? at : at + Vector3.up * (0.33f - r);
         }
         // killed up on a wall: the shell drops to what is under it (-1 = lies)
         readonly float[] cFall = new float[MaxCorpse]; void CorpseFalls(int i, float dt) { cFall[i] += 9.8f * dt; float land = LandY(cPos[i], 0.1f); cPos[i].y -= cFall[i] * dt; if (cPos[i].y <= land) { cPos[i].y = land; cFall[i] = -1f; } }
@@ -205,6 +206,7 @@ namespace GE.Survival.Swarm
                     float top = edgeN[k].y; bool gone = kind[highCell[k]] == 0; if (gone) { Fall(k, "the wall under it is gone"); break; } // broken under it
                     float mid = MidM; if (p.y < top - mid)
                     {
+                        var aside = highAt[k] - p; aside.y = 0f; aside -= d * Vector3.Dot(aside, d); aside = Vector3.ClampMagnitude(aside, 0.5f * dt); p += aside; edgeN[k] += aside; if (edgeFar[k]) edgeF[k] += aside; // to the middle of its side: there all its feet have a face
                         p.y += S.climbSpeedMs * dt; climbPitch[k] = Mathf.MoveTowards(climbPitch[k], 80f, 400f * dt); if (SwarmFace.Ray(p, d, half + 0.65f) >= 0f) highV[k] = p.y; else if (p.y - highV[k] > 1.3f) { Fall(k, "nothing to hold on to"); break; } // a window is climbed past, a hole is not
                         if (p.y > top - mid - 0.6f) { float e = Vector3.Dot(edgeN[k] - p, d); if (e < half) p -= d * Mathf.Min(1.5f * dt, half - e); edgeOut[k] = Vector3.Dot(edgeN[k] - p, d); } // out, round a floor's edge
                         if (p.y >= top - mid) { float t = SwarmFace.TopAt(edgeN[k] + d * 0.1f, top + 0.5f, p.y); if (float.IsNaN(t)) { Fall(k, "its top is gone"); break; } if (Mathf.Abs(t - top) > 0.02f) { edgeN[k].y = t; FindFar(k, edgeN[k], d); } }
@@ -240,7 +242,7 @@ namespace GE.Survival.Swarm
                     }
                     float land = LandY(p, 0.05f); climbPitch[k] = Mathf.MoveTowards(climbPitch[k], -80f, 400f * dt); gait[k] += dt * Mathf.PI * 2f * 4f; p.y -= S.climbDownMs * dt;
                     if (p.y <= land) { p.y = land; high[k] = High.No; climbPitch[k] = 0f; break; }
-                    float bk = SwarmFace.Ray(p + Vector3.up * 0.1f, -d, half + 0.6f); if (bk < 0f) bk = SwarmFace.Ray(p + new Vector3(d.z, 0f, -d.x) * 0.06f + Vector3.up * 0.1f, -d, half + 0.6f); if (bk >= 0f) highV[k] = p.y; else if (highV[k] - p.y > 1.3f) { Fall(k, "no wall behind it on the way down"); break; } if (bk < half + OffM) p += d * Mathf.Min(3f * dt, half + OffM - Mathf.Max(0f, bk)); else if (p.y < highFrom[k] - MidM - half) p -= d * Mathf.Min(1.5f * dt, bk - half - OffM); // under a floor that stands out: back to the wall
+                    float bk = SwarmFace.Ray(p + Vector3.up * 0.1f, -d, half + 0.6f); if (bk < 0f) bk = SwarmFace.Ray(p + new Vector3(d.z, 0f, -d.x) * 0.06f + Vector3.up * 0.1f, -d, half + 0.6f); if (bk >= 0f) highV[k] = p.y; else if (highV[k] - p.y > 1.3f) { Fall(k, "no wall behind it on the way down"); break; } if (bk >= 0f && bk < half + OffM) p += d * Mathf.Min(3f * dt, half + OffM - bk); else if (bk >= 0f && p.y < highFrom[k] - MidM - half) p -= d * Mathf.Min(1.5f * dt, bk - half - OffM); // under a floor that stands out: back to the wall
                     break;
                 }
                 case High.Fall:
