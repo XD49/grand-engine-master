@@ -88,16 +88,19 @@ namespace GE.Survival.Loop.EditorTools
                 Debug.Log($"LOOPC     an open way to walk: {(open ? "found" : "NOT found")} at {way:0} deg (12 m with nothing in it, the ground level)");
                 // walking and aiming: the rifle stays along the view
                 float worst = 0f; GateInput.Hold(Key.W, true); float until = Time.time + 2.5f; Vector3 from = pl.position;
-                string worstAt = ""; float nextS = 0f, keepTop = 0f; var series = new System.Text.StringBuilder();
+                string worstAt = ""; float nextS = 0f, keepTop = 0f, sideTop = 0f, upTop = 0f, sideStep = 0f, sideWas = 999f; var series = new System.Text.StringBuilder(); var first = new System.Text.StringBuilder(); // AIM-LINE-1: sideways and up/down apart, and every frame of the first 0.6 s
                 while (Time.time < until)
                 {
                     float ang = held ? Vector3.Angle(held.forward, cam.transform.forward) : 0f, tw = Time.time - (until - 2.5f);
                     var bf = mix.transform.forward; bf.y = 0f; var vf = cam.transform.forward; vf.y = 0f;
+                    var hf = held ? held.forward : Vector3.forward; var cf = cam.transform.forward; float side = Mathf.DeltaAngle(Mathf.Atan2(cf.x, cf.z) * Mathf.Rad2Deg, Mathf.Atan2(hf.x, hf.z) * Mathf.Rad2Deg), upD = (Mathf.Asin(Mathf.Clamp(hf.y, -1f, 1f)) - Mathf.Asin(Mathf.Clamp(cf.y, -1f, 1f))) * Mathf.Rad2Deg;
+                    sideTop = Mathf.Max(sideTop, Mathf.Abs(side)); upTop = Mathf.Max(upTop, Mathf.Abs(upD)); if (sideWas < 900f) sideStep = Mathf.Max(sideStep, Mathf.Abs(side - sideWas)); sideWas = side; if (tw < 0.6f) first.Append($"[{tw:0.00} {mix.State} side {side:+0.0;-0.0} up {upD:+0.0;-0.0} chest {mix.AimKeepDeg:+0;-0}] ");
                     if (ang > worst) { worst = ang; worstAt = $"{tw:0.00} s after W, state {mix.State}, aiming {mix.Aiming}, on his back {mix.RifleStowed}, rifle out {wp.RifleOut}, body {Vector3.SignedAngle(vf, bf, Vector3.up):+0;-0} deg off the view, aim layer {mix.AimLayerW:0.00}, hands layer {mix.HandsLayerW:0.00}, on his hands {(rig.Body ? rig.Body.Hands : false)}, slope {(rig.Body ? rig.Body.SlopeDeg : 0f):0} deg, gait {mix.Gait:0.00}, speed {rig.Player.Speed:0.00} m/s"; }
                     keepTop = Mathf.Max(keepTop, Mathf.Abs(mix.AimKeepDeg)); if (tw >= nextS) { nextS += 0.25f; series.Append($"{ang:0} "); }
                     yield return null;
                 }
                 Debug.Log($"LOOPC     walking and aiming, rifle off the view every 0.25 s, deg: {series}; the chest turned back by at most {keepTop:0} deg; worst at {worstAt}");
+                Debug.Log($"LOOPC     walking and aiming, the parts: sideways at most {sideTop:0.0} deg, up and down at most {upTop:0.0} deg; the rifle turns sideways against the view by at most {sideStep:0.0} deg in one frame; the first 0.6 s, every frame: {first}");
                 GateInput.Hold(Key.W, false); yield return Seconds(0.4f);
                 Check(Vector3.Distance(from, pl.position) > 1.5f, $"2: W walks him while aiming ({Vector3.Distance(from, pl.position):0.0} m)");
                 Check(worst < 12f, $"2: walking and aiming, the rifle stays along the view (at most {worst:0} deg off; limit 12; it was 24 to 25 before the chest was held)");

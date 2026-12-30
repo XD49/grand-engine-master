@@ -753,17 +753,22 @@ namespace GE.Survival.AnimMix
         // SLEEPER-1 (the red line 'the rifle while walking and aiming'): the walk clips swing his hips, and the chest, both arms and the
         // rifle with them: 4 to 24 deg to the left once a step. While he aims and walks the chest is turned back about the up axis, so
         // the rifle keeps the line it has when he stands and aims (that standing line is remembered, so nothing jumps as he sets off)
-        float aimKeepW, aimStandErr; public float AimKeepDeg { get; private set; }
+        // AIM-LINE-1: the hold is whole from the first frame he moves. It starts from the line the rifle had in the frame before, and eases to the standing line
+        // over 0.2 s, so nothing jumps (it used to fade in over those 0.2 s, and the walk's first swing got through: 13 deg)
+        float aimKeepW, aimStandErr, aimFrom, aimFromT = 9f, aimShownYaw; bool aimShown, aimMoved; public float AimKeepDeg { get; private set; }
         void AimKeep(float aimYaw)
         {
             var s = Settings; float dt = Time.deltaTime; AimKeepDeg = 0f;
             bool can = s.aimKeep > 0f && AimW > 0.99f && stowW <= 0f && relaxW <= 0f && reachT < 0f && HandsLayerW <= 0f && haveHandR && handR && chestB;
-            if (!can) { aimKeepW = 0f; return; }
+            if (!can) { aimKeepW = 0f; aimShown = aimMoved = false; return; }
             var f = handR.rotation * s.gripRot * Vector3.forward; f.y = 0f; if (f.sqrMagnitude < 0.04f) return;
             float err = Mathf.DeltaAngle(aimYaw, Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg); bool mv = State == "Move" || State == "CrouchMove" || turnT >= 0f /* TURN-AIM: a turn step swings his chest too: the rifle went 15 to 18 deg off the view in it */;
             if (!mv && aimKeepW <= 0f && turnT < 0f) aimStandErr = Mathf.Clamp(Mathf.Lerp(aimStandErr, err, 1f - Mathf.Exp(-dt / 0.15f)), -10f, 10f);
-            aimKeepW = Mathf.MoveTowards(aimKeepW, mv ? 1f : 0f, dt / 0.2f);
-            float corr = Mathf.Clamp(aimStandErr - err, -35f, 35f) * Mathf.SmoothStep(0f, 1f, aimKeepW) * s.aimKeep;
+            if (mv && !aimMoved) { aimFrom = aimShown ? Mathf.DeltaAngle(aimYaw, aimShownYaw) : err; aimFromT = 0f; } aimMoved = mv; aimFromT += dt;
+            aimKeepW = mv ? 1f : Mathf.MoveTowards(aimKeepW, 0f, dt / 0.2f);
+            float line = Mathf.LerpAngle(aimFrom, aimStandErr, Mathf.SmoothStep(0f, 1f, aimFromT / 0.2f));
+            float corr = Mathf.Clamp(Mathf.DeltaAngle(err, line), -35f, 35f) * Mathf.SmoothStep(0f, 1f, aimKeepW) * s.aimKeep;
+            aimShown = true; aimShownYaw = aimYaw + err + corr;
             if (Mathf.Abs(corr) < 0.01f) return;
             chestB.rotation = Quaternion.AngleAxis(corr, Vector3.up) * chestB.rotation; AimKeepDeg = corr;
         }
