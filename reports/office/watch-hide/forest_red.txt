@@ -1,0 +1,13 @@
+=== WATCH-HIDE gate, batch True
+the gaze's own numbers: found gives 60 wanted; seen poorly it falls 1.0 a second = 60 s; not seen 2.0 a second = 30 s (the director: about 60 s in trees or a blizzard, 30 s behind hard cover)
+ok     OFF = today: nothing is made and the gaze's hook is empty
+where he wakes, on the burnt ground: 0 trees within 6 m of the axe's own
+ok     where he wakes the burnt trees do not hide him
+ok     the forest stands: trees round 11 places of 32 he was put at
+trees within 6 m: 2 at the least, 4 in the middle, 10 at the most; at 1 places only the stumps would have made 3
+FAILED he is hidden at 0 of the 11 places with trees
+ok     a place among the trees that the eye's line reaches
+FAILED FORCED: put there, 130 m from where he woke, 3 trees round him: hidden
+FAILED in the dead forest: it never locks and he is free after 130 s (seen well 130 s, poorly 0 s, not at all 0 s; wanted 100 at most; 1 locks)
+ok     all but 1 felled: in plain sight, and the forest does not put them back
+RESULT WATCH-HIDE forest gate (RED RUN): 3 FAILED

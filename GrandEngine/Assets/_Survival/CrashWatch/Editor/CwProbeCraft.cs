@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -27,6 +28,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  lying: scrap metal {cs.Lying(0)}, cloth {cs.Lying(1)}, powder tins {cs.Lying(2)}, plates {cs.Plates.Count}, in {cs.Chunks} drawn squares; the bench's spot: {cs.BenchNote}, {Flat(cs.BenchAt - r.HullFireAt).magnitude:0.0} m from the hull fire, facing {cs.BenchYaw:0} degrees ({r.BenchSpotNote})");
             Check22(cs.Lying(0) >= S.craftMetalSmallN / 2 && cs.Plates.Count >= 1, "small scrap and at least one plate found ground to lie on");
             O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); O.Snow.SetWeatherNow(WeatherKind.Calm); Say("  FORCED: the clock set to 13:00 and calm weather (for stills by day); he is kept warm and is put beside each thing; no patrol is waited for");
+            { float tw = Time.realtimeSinceStartup; while (CrashWatchRestart.KeysDead && Time.realtimeSinceStartup - tw < 180f) yield return null; Say($"  waited {Time.realtimeSinceStartup - tw:0.0} s for the first black screen to lift (the game drops every key until then)"); Check22(!CrashWatchRestart.KeysDead, "the first black screen is up and his keys live"); }
             In5.Begin(); Time.captureFramerate = 30;
             void Keep() { cb.Warmth = 100f; cb.Health = 100f; }
             IEnumerator Wait(float s) { float until = Time.time + s; while (Time.time < until) { Keep(); In5.Tick(); yield return null; } }
@@ -43,14 +45,14 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (list) { lc.renderMode = RenderMode.ScreenSpaceOverlay; lc.worldCamera = null; Canvas.ForceUpdateCanvases(); }
                 File.WriteAllBytes(outDir + pre + name + ".png", tex.EncodeToPNG()); Object.Destroy(tex); Say($"  still {name}: the top line says '{W.LastSay}'"); yield return Wait(0.2f);
             }
-            bool aimed = false;
+            bool aimed = false; string noStand = "";
             IEnumerator Aim(Vector3 at, float dist, System.Func<bool> offered)
             {
-                aimed = false;
+                aimed = false; noStand = "";
                 for (int a = 0; a < 12 && !aimed; a++)
                 {
-                    var from = at + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * dist; from.y = r.GroundY(from.x, from.z);
-                    if (Mathf.Abs(from.y - at.y) > 0.8f || Physics.CheckCapsule(from + Vector3.up * 0.5f, from + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    var from = at + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * dist; from.y = r.SeenY(from.x, from.z); float foot = r.SeenY(at.x, at.z); // the floor he stands on (a hull floor lies over the ground), compared with the floor under the aimed thing, not with the point aimed at
+                    if (Mathf.Abs(from.y - foot) > 0.8f) { noStand += $"{a * 30} deg: floor {(from.y - foot) * 100f:+0;-0} cm off; "; continue; } if (Physics.CheckCapsule(from + Vector3.up * 0.5f, from + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) { noStand += $"{a * 30} deg: no room; "; continue; }
                     var to = Flat(at - from); float yw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; O.Move.Place(from, yw); if (T.Camera) { T.Camera.Yaw = yw; T.Camera.Pitch = 35f; }
                     yield return Wait(0.6f);
                     for (int k = 0; k < 3 && !aimed; k++) { if (T.Camera) { var d3 = at - Cam().transform.position; T.Camera.Yaw = Mathf.Atan2(d3.x, d3.z) * Mathf.Rad2Deg; T.Camera.Pitch = Mathf.Asin(Mathf.Clamp(-d3.normalized.y, -1f, 1f)) * Mathf.Rad2Deg; } yield return Wait(0.3f); aimed = offered(); }
@@ -58,6 +60,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             int Nearest(int kind, Vector3 to) { int b = -1; float bd = 1e9f; for (int i = 0; i < cs.Pieces.Count; i++) { var p = cs.Pieces[i]; if (p.Gone || p.Kind != kind) continue; float d = Flat(p.At - to).sqrMagnitude; if (d < bd) { bd = d; b = i; } } return b; }
             int Metal() => inv.Inv.CountOf(CraftSlice.Metal);
+            // what the game's keyboard reads: every keyboard, which one is current, and whether the crash's key filter drops keys (it drops them from any keyboard)
+            string KeyTrace() { var b = new System.Text.StringBuilder(); foreach (var d in InputSystem.devices) if (d is Keyboard k) b.Append($"{k.name}#{k.deviceId}{(k == Keyboard.current ? "*" : "")} on {k.enabled} F {k.fKey.isPressed} last {k.lastUpdateTime:0.000}; "); return $"keys dead {CrashWatchRestart.KeysDead}, dropped {CrashWatchRestart.KeysDropped}, black up {CrashWatchRestart.BlackUp}, he dies {cb.Dying}, warmth {cb.Warmth:0}, health {cb.Health:0}, now {Time.realtimeSinceStartupAsDouble:0.000}: {b}"; }
+            string BenchTrace()
+            {
+                var me = pt.position; var mid = cs.BenchAt + Vector3.up * 0.6f; var ray = T.Camera ? T.Camera.AimRay : new Ray(Cam().transform.position, Cam().transform.forward); var tr = cs.BenchSolid.transform;
+                bool cross = new Bounds(new Vector3(0f, 0.5f, 0f), new Vector3(CraftSlice.BenchLongM + 0.3f, 1.2f, CraftSlice.BenchDeepM + 0.3f)).IntersectRay(new Ray(tr.InverseTransformPoint(ray.origin), tr.InverseTransformVector(ray.direction)));
+                return $"he stands {Flat(me - mid).magnitude:0.00} m from it (feet {(me.y - cs.BenchAt.y) * 100f:+0;-0} cm from its foot), the crosshair's ray {(cross ? "meets" : "MISSES")} it, a lying piece aimed: {cs.Aimed}{(cs.Aimed >= 0 ? $" (kind {cs.Pieces[cs.Aimed].Kind}, {Flat(cs.Pieces[cs.Aimed].At - cs.BenchAt).magnitude:0.00} m from the bench)" : "")}, pack shown {inv.PackShown}, lies dead {CrashWatchDeath.Down}, offered {cs.BenchAimed}";
+            }
             int CountGone() { int g = 0; foreach (var p in cs.Pieces) if (p.Gone) g++; return g; }
             int magsStart = inv.Inv.CountOf(CrashWatchPatrol.MagId); var lay0 = new[] { cs.Lying(0), cs.Lying(1), cs.Lying(2), cs.Plates.Count, cs.Pieces.Count };
 
@@ -68,7 +78,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             int i1 = Nearest(0, r.WakeAt); yield return Aim(cs.Pieces[i1].At + Vector3.up * 0.05f, 1.2f, () => cs.Aimed == i1);
             Check22(aimed, $"a piece of scrap metal {Flat(cs.Pieces[i1].At - r.WakeAt).magnitude:0} m from where he wakes is offered under the crosshair ('{W.LastSay}')");
             yield return Still("1_scrap_offered"); int m0 = Metal(), all0 = inv.Inv.Total; var wf1 = Object.FindFirstObjectByType<WoodFireRig>(); int hands0 = wf1 ? wf1.Hands.Count : -1; bool core0 = GE.Survival.Core.FKey.CoreOwns; int aim0 = cs.Aimed; string top0 = W.LastSay; string fr = ""; int fp0 = cs.FPresses;
-            { In5.Hold(Key.F, true); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; var kb = Keyboard.current; fr += $"[down {i}: frame {Time.frameCount}, F used in frame {GE.Survival.Core.FKey.ActedFrame}, key seen {(kb != null && kb.fKey.isPressed)}, aims {cs.Aimed}, core {GE.Survival.Core.FKey.CoreOwns}, pack shown {inv.PackShown}, lies dead {CrashWatchDeath.Down}, claimed {(LoopInventory.FClaimed != null && LoopInventory.FClaimed())}] "; }
+            { In5.Hold(Key.F, true); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; var kb = Keyboard.current; fr += $"[down {i}: frame {Time.frameCount}, F used in frame {GE.Survival.Core.FKey.ActedFrame}, key seen {(kb != null && kb.fKey.isPressed)}, aims {cs.Aimed}, {KeyTrace()}, core {GE.Survival.Core.FKey.CoreOwns}, pack shown {inv.PackShown}, lies dead {CrashWatchDeath.Down}, claimed {(LoopInventory.FClaimed != null && LoopInventory.FClaimed())}] "; }
               In5.Hold(Key.F, false); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; fr += $"[up {i}: frame {Time.frameCount}, F used in frame {GE.Survival.Core.FKey.ActedFrame}, aims {cs.Aimed}] "; } }
             yield return Wait(0.3f);
             Say($"  the tap of F, frame by frame: {fr}; search place aimed: {(CrashWatchSearch.I && CrashWatchSearch.I.Aimed != null)}; the slice saw {cs.FPresses - fp0} press of F ({cs.FPressNote})");
@@ -120,14 +130,23 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (!cs.BenchBuilt) { Check22(false, "the bench was not built: the bench steps, the restart and the death are NOT run"); Time.captureFramerate = 0; In5.End(); yield break; }
             // ---- 4 the bench ----
             var fd = FrozenDead.I; var pat = CrashWatchPatrol.I; var bAt = cs.BenchAt + Vector3.up * 0.85f; Check22(cs.BenchSpotKnown && r.BenchSolids.Contains(cs.BenchSolid), $"the bench stands on the crash's reserved spot ({Flat(cs.BenchSolid.bounds.center - r.BenchSpotAt).magnitude:0.00} m from it) and the crash was told its solid ({r.BenchSolids.Count} solid); footprint {CraftSlice.BenchLongM:0.0} m by {CraftSlice.BenchDeepM:0.0} m, top {CraftSlice.BenchTopM:0.00} m");
-            yield return Aim(bAt, 1.7f, () => cs.BenchAimed); Check22(aimed, $"the bench is offered under the crosshair ('{W.LastSay}')"); yield return Still("4_bench");
+            string bt = ""; int bn = 0; yield return Aim(bAt, 1.7f, () => { if (!cs.BenchAimed) bt += $"[try {++bn}: {BenchTrace()}] "; return cs.BenchAimed; }); Say($"  the bench's tries: {(bt == "" ? "none refused; " : bt)}now {BenchTrace()}; standing places passed over: {(noStand == "" ? "none" : noStand)}"); Check22(aimed, $"the bench is offered under the crosshair ('{W.LastSay}')"); yield return Still("4_bench");
             // ---- 4a the walk from his wake place to the bench, and its feet ----
             {
                 var rot = Quaternion.Euler(0f, cs.BenchYaw, 0f); var goal = cs.BenchAt + rot * Vector3.forward * 0.9f; float sx = cs.BenchAt.x, sz = cs.BenchAt.z;
                 Say($"  the spot's height {cs.BenchAt.y:0.00}: the solid floor there {r.StandY(sx, sz):0.00}, the fine ground {r.GroundY(sx, sz):0.00}, the drawn old model's top face {r.ModelTop(sx, sz):0.00} ({(r.ModelTop(sx, sz) - cs.BenchAt.y) * 100f:+0;-0} cm from the spot); his wake place is at {r.WakeAt.y:0.00} ({(cs.BenchAt.y - r.WakeAt.y) * 100f:+0;-0} cm from it to the spot)");
                 var w0 = r.WakeAt; { var to = Flat(goal - w0); O.Move.Place(w0, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg); } yield return Wait(0.6f); float y0 = pt.position.y, tw = Time.time, d0 = Flat(goal - pt.position).magnitude; In5.Hold(Key.W, true);
                 while (Time.time - tw < 10f && Flat(goal - pt.position).magnitude > 0.3f) { var to = Flat(goal - pt.position); if (T.Camera) { T.Camera.Yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; T.Camera.Pitch = 15f; } Keep(); In5.Tick(); yield return null; }
-                In5.Hold(Key.W, false); float took = Time.time - tw; yield return Wait(0.6f); float left = Flat(goal - pt.position).magnitude, feet = pt.position.y - cs.BenchAt.y;
+                Say("  the floor from the bench's middle out to where he stands (cm from the bench's foot; the solid floor / the fine ground): " + string.Join(", ", Enumerable.Range(0, 7).Select(q => { var at = cs.BenchAt + rot * Vector3.forward * (q * 0.3f); return $"{q * 0.3f:0.0} m {(r.StandY(at.x, at.z) - cs.BenchAt.y) * 100f:+0;-0}/{(r.GroundY(at.x, at.z) - cs.BenchAt.y) * 100f:+0;-0}"; })));
+                In5.Hold(Key.W, false); float took = Time.time - tw; yield return Wait(0.6f);
+                {   // what holds him up: every solid under his body, with its height over the bench's foot
+                    var cc = pt.GetComponent<CharacterController>(); var me = pt.position; string under = ""; float rad = cc ? cc.radius : 0.35f;
+                    foreach (var h in Physics.SphereCastAll(me + Vector3.up * 1.2f, rad, Vector3.down, 1.8f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pt) && h.distance > 0f) under += $"{h.collider.name} touched {(h.point.y - cs.BenchAt.y) * 100f:+0;-0} cm, {Flat(h.point - me).magnitude * 100f:0} cm aside, slope {Vector3.Angle(h.normal, Vector3.up):0} deg; ";
+                    string line = ""; foreach (var h in Physics.RaycastAll(me + Vector3.up * 1f, Vector3.down, 2f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pt)) line += $"{h.collider.name} {(h.point.y - cs.BenchAt.y) * 100f:+0;-0} cm; ";
+                    Say($"  under his body (round {rad * 100f:0} cm, skin {(cc ? cc.skinWidth * 100f : -1f):0} cm, grounded {(cc ? cc.isGrounded.ToString() : "?")}, feet {(me.y - cs.BenchAt.y) * 100f:+0;-0} cm): {under}straight down: {line}the game's own floor there {(r.StandY(me.x, me.z) - cs.BenchAt.y) * 100f:+0;-0} cm");
+                    string cor = ""; foreach (var c in new[] { (-1f, 1f, "front left"), (1f, 1f, "front right"), (-1f, -1f, "back left"), (1f, -1f, "back right") }) { var q = cs.BenchAt + rot * new Vector3(c.Item1 * CraftSlice.BenchLongM * 0.5f, 0f, c.Item2 * CraftSlice.BenchDeepM * 0.5f); cor += $"{c.Item3} {(r.SeenY(q.x, q.z) - cs.BenchAt.y) * 100f:+0;-0} cm; "; }
+                    Say("  the floor at the bench's four corners, against its foot: " + cor);
+                } float left = Flat(goal - pt.position).magnitude, feet = pt.position.y - cs.BenchAt.y;
                 Check22(left < 0.45f && Mathf.Abs(feet) < 0.25f, $"he walks (W held) from his wake place to 0.9 m in front of the bench: {d0:0.0} m in {took:0.0} s, ends {left:0.00} m from that place, his feet {feet * 100f:+0;-0} cm from the bench's foot height (he rose {(pt.position.y - y0) * 100f:+0;-0} cm on the way), {Flat(cs.BenchAt - pt.position).magnitude:0.00} m from the bench's middle");
                 if (T.Camera) { var d3 = cs.BenchAt + Vector3.up * 0.1f - Cam().transform.position; T.Camera.Yaw = Mathf.Atan2(d3.x, d3.z) * Mathf.Rad2Deg; T.Camera.Pitch = Mathf.Asin(Mathf.Clamp(-d3.normalized.y, -1f, 1f)) * Mathf.Rad2Deg; }
                 yield return Wait(0.4f); yield return Still("4a_bench_feet_after_the_walk");

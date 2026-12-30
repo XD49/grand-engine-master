@@ -18,7 +18,7 @@ namespace GE.Survival.Swarm
         {
             if (!rig) { rig = GetComponent<SwarmRig>(); life = GetComponent<SwarmLife>(); }
             if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
-            if (!built) { built = true; if (wallRow) Walls(); }
+            if (!built) { built = true; if (wallRow) Walls(); gameObject.AddComponent<SwarmClimbYard>(); /* SWARM-CLIMB-1: builds nothing until asked */ }
             var kb = Keyboard.current; if (kb == null || !(kb.leftAltKey.isPressed || kb.rightAltKey.isPressed)) return;
             if (kb.digit1Key.wasPressedThisFrame) Send(SwarmRig.Shape.Clump, 12, 0f);
             if (kb.digit2Key.wasPressedThisFrame) Send(SwarmRig.Shape.Line, 10, 0f);

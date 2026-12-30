@@ -316,7 +316,7 @@ namespace GE.Survival.CrashWatch
             if (kb.fKey.wasPressedThisFrame) { FPresses++; FPressNote = $"aimed {Aimed}, list open {ListOpen}, core {FKey.CoreOwns}, F used this frame {FKey.ActedFrame == Time.frameCount}"; } // for the gate: what a press of F met
             if (ListOpen)
             {
-                if (kb.escapeKey.wasPressedThisFrame || kb.fKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame || (mouse != null && mouse.rightButton.wasPressedThisFrame)) { if (kb.fKey.wasPressedThisFrame) { tookFrame = Time.frameCount; FKey.Acted(); } CloseList(); return; }
+                if (kb.escapeKey.wasPressedThisFrame || kb.fKey.wasPressedThisFrame || kb[GE.Survival.Loop.LoopModes.PackKey].wasPressedThisFrame /* MODES-1: the pack's key, Tab as the game stands */ || (mouse != null && mouse.rightButton.wasPressedThisFrame)) { if (kb.fKey.wasPressedThisFrame) { tookFrame = Time.frameCount; FKey.Acted(); } CloseList(); return; }
                 if (mouse != null && mouse.leftButton.wasPressedThisFrame && Time.frameCount > openedFrame + 1)
                 {
                     Vector2 m = mouse.position.ReadValue();

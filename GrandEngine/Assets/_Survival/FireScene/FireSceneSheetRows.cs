@@ -20,6 +20,7 @@ namespace GE.Survival.FireScene
             Where<WoodFireSettings>(WoodFireSettingsLive);
             Where<FireRocksSettings>(() => new[] { FireRocks.S }); // FIRE-ROCKS-1: one set, the game's own
             Where<HotStonesSettings>(() => new[] { HotStones.S }); // HEAT-1: one set, the game's own
+            Where<FireLightSettings>(() => new[] { FireLight.S }); // FIRE-LIGHT-1: one set, the game's own
             H<NightSettings>("world.day_air_c", s => s.mild.dayAirC, (s, v) => s.mild.dayAirC = v);
             H<NightSettings>("world.dusk_air_c", s => s.mild.nightDuskC, (s, v) => s.mild.nightDuskC = v);
             H<NightSettings>("world.dawn_air_c", s => s.mild.nightDawnC, (s, v) => s.mild.nightDawnC = v);
@@ -52,6 +53,12 @@ namespace GE.Survival.FireScene
             H<FireRocksSettings>("fire.rocks_shield_each", s => s.shieldEach, (s, v) => s.shieldEach = v); // FIRE-ROCKS-2: wind shield per upwind cobble
             H<WoodFireSettings>("fire.match_cm", s => s.fatMatchCm, (s, v) => s.fatMatchCm = v); // FIRE-FAT-STICKS-1: read only with fire.fat_sticks on
             SwStatic("fire.fat_sticks", () => WoodFire.FatSticksOn, v => WoodFire.FatSticksOn = v); // FIRE-FAT-STICKS-1, off: the fire counts sticks and kindling as before
+            H<FireLightSettings>("fire.light_range_x", s => s.rangeX, (s, v) => s.rangeX = v); // FIRE-LIGHT-1: the far light's range = its distance to the warm edge x this
+            H<FireLightSettings>("fire.light_edge_seen", s => s.edgeLight, (s, v) => s.edgeLight = v); // FIRE-LIGHT-1: the light on the snow at the warm edge (lamp units): the least he sees
+            H<FireLightSettings>("fire.light_far_height_x", s => s.farHeightX, (s, v) => s.farHeightX = v); // FIRE-LIGHT-1: the falloff: the far light's height = the warm edge x this
+            H<FireLightSettings>("fire.light_near_most", s => s.nearMost, (s, v) => s.nearMost = v); // FIRE-LIGHT-1: the near strength: at most this share of today's light at 0.5 / 1 / 2 m
+            H<FireLightSettings>("fire.light_max_intensity", s => s.maxIntensity, (s, v) => s.maxIntensity = v);
+            SwStatic("fire.light_follows_warmth", () => FireLight.On, v => FireLight.On = v); // FIRE-LIGHT-1, off: the fire's light as before
             SwStatic("fire.away_wind", () => WoodFireRig.AwayWind, v => WoodFireRig.AwayWind = v); // FIRE-AWAY-WIND: off, the away fire as before
             SwStatic("fire.burn_signs", () => BurnSigns.On, v => BurnSigns.On = v); // BURN-SIGN-1, off: no edge and no burn sound, as before
             SwStatic("fire.rocks", () => FireRocks.On, v => FireRocks.On = v); // FIRE-ROCKS-1, off: no cobble is asked for, laid or counted; the fire as before

@@ -4,6 +4,7 @@
     "references": [
         "GE.Survival.Items",
         "GE.Survival.Hud",
+        "GE.Survival.Hud.World",
         "GE.Survival.Core",
         "GE.Survival.Move",
         "GE.Survival.Anim",

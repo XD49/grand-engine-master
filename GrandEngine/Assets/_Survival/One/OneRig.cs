@@ -134,7 +134,7 @@ namespace GE.Survival.One
             fog.a = 1f; RenderSettings.fogColor = fog; RenderSettings.ambientLight = amb;
             if (look.Cam) look.Cam.backgroundColor = fog;
             if (look.Sun) { look.Sun.color = sunCol; look.Sun.intensity = sunI; look.Sun.shadowStrength = shadow; look.Sun.transform.rotation = sunRot; }
-            LastAir = fog;
+            LastAir = fog; LitFrame = Time.frameCount;
         }
         public ClearLight LastClear { get; private set; }
         Material skyInst;
@@ -162,6 +162,8 @@ namespace GE.Survival.One
             urp.shadowDistance = baseShadowDist; urp.cascade4Split = baseSplit; shadowsTaken = false;
         }
         public Color LastAir { get; private set; }
+        public int LitFrame { get; private set; } = -1; // the frame ApplyLight last set the light whole (DAY-DIM-1 scales it once, never twice)
+        public Light Sun => look ? look.Sun : null;
 
 
         void Keys()
