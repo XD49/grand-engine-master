@@ -15,6 +15,7 @@ namespace GE.Survival.Swarm
     [System.Serializable]
     public sealed class SwarmSettings
     {
+        [Tooltip("HARM-1: what a machine is made of (a row of Tables/materials.csv): its share of each kind of hit, with harm.materials on")] public string material = "metal";
         [Tooltip("Run speed on the snow, m/s (min, max); a group shares one speed so clumps and lines hold together")] public Vector2 speedMs = new Vector2(4.2f, 5.4f);
         [Tooltip("Turn rate toward the flow, deg/s")] public float turnDeg = 360f;
         [Tooltip("Keep this far apart, m, and how hard")] public float apartM = 0.9f, apartPush = 6f;
@@ -1100,6 +1101,7 @@ namespace GE.Survival.Swarm
         {
             public SwarmRig Rig; public int K = -1;
             public void Hit(float dmg, Vector3 point, bool weakPoint) { if (Rig) Rig.HitAgent(K, dmg, point, weakPoint); }
+            public void Hit(float dmg, Vector3 point, bool weakPoint, string kind) { if (Rig) Rig.HitAgent(K, GE.Survival.Items.Harm.Take(dmg, Rig.settings.material, kind), point, weakPoint); } // HARM-1: off, the hit as it came
         }
         readonly List<Proxy> pool = new List<Proxy>(); CharacterController ignored; readonly List<int> near = new List<int>(); float[] nearD;
         public int CollidersOn { get; private set; }

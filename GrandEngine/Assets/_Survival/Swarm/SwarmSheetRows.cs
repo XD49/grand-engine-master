@@ -52,6 +52,11 @@ namespace GE.Survival.Swarm
             H<SleeperSettings>("raid.spawn_near_m", s => s.spawnM.x, (s, v) => s.spawnM.x = v);
             H<SleeperSettings>("raid.spawn_far_m", s => s.spawnM.y, (s, v) => s.spawnM.y = v);
             H<SleeperSettings>("sleeper.heat_none_c", s => s.stallC, (s, v) => s.stallC = v);
+            SwStatic("harm.materials", () => GE.Survival.Items.Harm.On, v => GE.Survival.Items.Harm.On = v); // HARM-1, off: every hit as before; on: the target takes its material's share (all 1 today)
+            H<SleeperSettings>("core.blast_kill_m", s => s.blastKillM, (s, v) => s.blastKillM = v); // HARM-1: the core blast's rings, today's numbers (no damage number: inside, a machine dies)
+            H<SleeperSettings>("core.blast_throw_m", s => s.blastPushM, (s, v) => s.blastPushM = v);
+            H<SleeperSettings>("core.blast_throw_dist_m", s => s.blastThrowM, (s, v) => s.blastThrowM = v);
+            H<SleeperSettings>("core.blast_down_s", s => s.blastDownS, (s, v) => s.blastDownS = v);
             H<SleeperSettings>("sleeper.heat_full_c", s => s.fullC, (s, v) => s.fullC = v);
             H<SleeperSettings>("sleeper.take_s", s => s.takeHoldS, (s, v) => s.takeHoldS = v);
             H<SwarmRig>("enemy.glow_near_m", _ => SwarmGlow.NearM, (_, v) => SwarmGlow.NearM = v);

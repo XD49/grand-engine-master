@@ -18,6 +18,7 @@ namespace GE.Survival.Swarm
     [System.Serializable]
     public sealed class BreakerSettings
     {
+        [Tooltip("HARM-1: what the charger is made of (a row of Tables/materials.csv): its share of each kind of hit, with harm.materials on; the shell share stays on top")] public string material = "metal";
         [Tooltip("LOOT-1: what it leaves with the switch loot.parts on: the lists of this source (Tables/drop_lists.csv)")] public string dropSource = "charger";
         [Tooltip("Walk speed, m/s; it winds up when the player is within this, m")] public float walkMs = 2.2f, chargeFromM = 20f;
         [Tooltip("Wind-up time, s (killable only now: the vent is open)")] public float windS = 2.4f;
@@ -410,6 +411,7 @@ namespace GE.Survival.Swarm
         }
 
         public static float Takes(BreakerSettings S, float dmg, bool open) => open ? dmg : dmg * S.armourX; // the health one hit costs it
+        public void Hit(float dmg, Vector3 point, bool weakPoint, string kind) => Hit(GE.Survival.Items.Harm.Take(dmg, settings.material, kind), point, weakPoint); // HARM-1: off, the hit as it came
         public void Hit(float dmg, Vector3 point, bool weakPoint)
         {
             if (Now == State.Dead) return; var S = settings;
