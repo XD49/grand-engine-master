@@ -14,6 +14,9 @@ namespace GE.Survival.FireScene
         [Tooltip("Cost of a stick")] public int stickCost = 3;
         [Tooltip("Cost of any other piece under pieceMaxKg (a branch, a split log, a small round, a thin pole length)")] public int pieceCost = 6;
         [Tooltip("A piece this heavy or more (wood + its water) is carried alone, in empty arms, kg")] public float pieceMaxKg = 2f;
+        [Tooltip("ONE-WEIGHT-1 ruling 1 (home 12-29): with haul.one_weight on, a piece this heavy or more is carried alone (row haul.alone_kg_real), kg")] public float pieceMaxKgReal = 3f;
+        /// <summary>The carried-alone limit of the moment: pieceMaxKgReal with haul.one_weight on, else pieceMaxKg</summary>
+        public float AloneKg => OneWeight ? pieceMaxKgReal : pieceMaxKg;
         [Tooltip("HANDS-2: a piece longer than this is dragged by one end, never carried (or heavier than the rig's handsMaxKg), m")] public float dragFromLenM = 2.5f;
         [Tooltip("Q held this long drops the whole armful (or feeds it to the fire the crosshair is on), s")] public float allHoldS = 0.5f;
         [Tooltip("Hold Q with the crosshair this near a fire's middle: the armful is laid on that fire, m")] public float feedReachM = 1.6f;
@@ -47,7 +50,7 @@ namespace GE.Survival.FireScene
             if (p.Stone || p.Kind == "plank") return StoneCost != null ? StoneCost(p) : 0; // HAUL-WEIGHT-1: by weight (null: alone in empty arms)
             if (p.Kind == "twig") return twigCost;
             if (p.Kind == "stick") return stickCost;
-            return KgOf(p) < pieceMaxKg ? pieceCost : 0;
+            return KgOf(p) < AloneKg ? pieceCost : 0;
         }
     }
 }

@@ -26,10 +26,18 @@
 ### Tight camera
 
 - **Its name in the file:** `cam.tight`
-- **What it does:** his camera in tight places (the hull, a hut, under any roof). It stays inside the room instead of going out through a gap in the wall. A low roof presses it down. It keeps the top of his head in the picture. It does not feel his own body's keep-out shape as a wall. It takes the other shoulder when a strut is in the way, but not while you are turning. Out in the open nothing changes.
+- **What it does:** his camera in tight places (the hull, a hut, under any roof). It stays inside the room instead of going out through a gap in the wall. A low roof presses it down. It keeps the top of his head in the picture. It does not feel his own body's keep-out shape as a wall. It always stays over his right shoulder, at one distance to the side: when something is in the way it only moves nearer and back out. When he touches a wall and there is no room there, it slides in toward his head and never goes into the wall; very near his head he fades out. Out in the open, looking down no longer moves it further to the side.
 - **Default: OFF.** Off is his camera exactly as it was before this change, everywhere. Every playground.
 - **To turn it on:** write `cam.tight,1`
 - **To turn it off again:** delete the row, or write `cam.tight,0`
+
+### Soot on the snow
+
+- **Its name in the file:** `snow.soot`
+- **What it does:** soot is a mark in the snow itself, not a sheet or a heap laid on it. Fires, torches and the crash can blacken the snow. New snow covers it slowly, for now at the same pace in calm weather and in a blizzard (rows `snow.soot_fade_calm_day` and `snow.soot_fade_blizzard_day`, where 0 = never fades). Digging the snow away takes the soot with it. On bare ground soot shows as charred earth, about half as strong as on snow (row `snow.soot_on_bare_ground`, where 0 = none there). The crash's torn earth is left as it is.
+- **Default: OFF.** Off is the snow exactly as before. Every playground, but it only fades where the day clock runs.
+- **To turn it on:** write `snow.soot,1`
+- **To turn it off again:** delete the row, or write `snow.soot,0`
 
 ### The two brightest fires cast shadows
 
@@ -72,6 +80,30 @@
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
+### The rifle lies where he sees it on waking
+
+- **Its name in the file:** `crash.rifle_in_sight`
+- **What it does:** as the start's black lifts, the rifle goes to the nearest free place that his wake picture shows and that he can walk to: outside in a fire's light first, then outside, then on the hull's floor. If there is none, it stays where it lay.
+- **Default: OFF.** Off, it lies on the way in from the old wake spot, where the hull hides its beam as he wakes.
+- **To turn it on:** write `crash.rifle_in_sight,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.rifle_in_sight,0`
+
+### Out of the hull's wall
+
+- **Its name in the file:** `crash.wall_out`
+- **What it does:** if he hangs inside the wreck's double wall, where his body cannot be, and has not moved for about a second, he is set back on the last place he stood free.
+- **Default: OFF.** Off, he can hang between the two skins of the hull with no way out, and freeze there (seen once, seed 1, the mid hull).
+- **To turn it on:** write `crash.wall_out,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.wall_out,0`
+
+### The hull's walls are solid
+
+- **Its name in the file:** `crash.wall_solid`
+- **What it does:** the hulls' walls are two skins with an empty gap of 12 to 26 cm between them. This fills the gap with solid pieces, so he cannot slip into it. Nothing looks different.
+- **Default: OFF.** Off, he can end inside the wall and hang there.
+- **To turn it on:** write `crash.wall_solid,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.wall_solid,0`
+
 ### Logs keep their side
 
 - **Its name in the file:** `fire.log_turn`
@@ -92,7 +124,7 @@
 ### Cobbles round a campfire
 
 - **Its name in the file:** `fire.rocks`
-- **What it does:** cobbles set round a fire (F takes one, Q sets it down, as today) make it burn longer, a little more for each cobble close to it, up to eight. A cobble is solid to wood: a log that rolls or creeps into it stops there. A few loose cobbles lie near the start (a stand-in: real cobbles lie only on river gravel and at camp).
+- **What it does:** cobbles set round a fire (F takes one, Q sets it down, as today) make it burn longer, a little more for each cobble close to it, up to eight. A cobble is solid to wood: a log that rolls or creeps into it stops there. Cobbles on the windward side also keep some wind off the fire, so it burns a little steadier in a wind (none from the side or downwind; behind a wall they add nothing). A few loose cobbles lie near the start (a stand-in: real cobbles lie only on river gravel and at camp).
 - **Default: OFF.** Off means no cobble is laid or counted and the fire burns exactly as today.
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
@@ -104,6 +136,22 @@
 - **Default: OFF.** Off means the fire's light is exactly as today.
 - **To turn it on:** write `fire.light_follows_warmth,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.light_follows_warmth,0`
+
+### Head light
+
+- **Its name in the file:** `gear.head_lamp`
+- **What it does:** he wears a small lamp on a strap round his head. U turns it on and off. The battery runs down only while it is on, for three nights of light when full. In the last tenth it flickers, then it goes dark and stays on his head. U on the empty lamp puts in a new power cell, if he has one. Nothing on it wears or breaks. He has none at the start: the bench makes it from 1 lens, 2 wire and 2 cloth. The recipe shows once he has held a lens. The bench list is there only with `craft.slice,1` too. The new lamp is worn at once and is empty: U takes a power cell from the pack.
+- **Default: OFF.** Off means no head light and no recipe. Every playground (a playground without the bench: `lamp.debug_cells,2` in numbers.csv puts one on him with two cells).
+- **To turn it on:** write `gear.head_lamp,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `gear.head_lamp,0`
+
+### Machines drop parts
+
+- **Its name in the file:** `loot.parts`
+- **What it does:** a killed machine leaves parts instead of machine scrap: wire, moving parts, power cells, and now and then a chip or a lens. The charger always leaves a chip or a lens. Each lies on the snow with a small light in its rarity's colour; walk over it to take it. What drops, how much and how often: `StreamingAssets/Tables/drop_lists.csv` and `drops.csv`. The lights: the rows starting `loot.`. Drops lying on the ground are not kept by a save.
+- **Default: OFF.** Off is how it is today: 1 kill in 5 leaves machine scrap, and the charger leaves nothing.
+- **To turn it on:** write `loot.parts,1`
+- **To turn it off again:** delete the row, or write `loot.parts,0`
 
 ### Machines: slopes slow them all the way up
 
@@ -129,6 +177,14 @@
 - **To turn it on:** write `enemy.trail_reread,1`
 - **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
 
+### Machines: they do not turn back at a ledge
+
+- **Its name in the file:** `enemy.steady_way`
+- **What it does:** machines spread out and push each other as they walk. Today that can shove one off a low ledge it cannot step back up, so it walks back round and falls off again. With this on it is not pushed off there. Their map is also made again when the snow on your trail changed while it was being made.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.steady_way,1`
+- **To turn it off again:** delete the row, or write `enemy.steady_way,0`
+
 ### Machines: deep water is closed
 
 - **Its name in the file:** `enemy.water_closes`
@@ -136,6 +192,22 @@
 - **Default: OFF.** Off is how the machines walk today.
 - **To turn it on:** write `enemy.water_closes,1`
 - **To turn it off again:** delete the row, or write `enemy.water_closes,0`
+
+### A burning stick is a torch
+
+- **Its name in the file:** `fire.torch`
+- **What it does:** a burning stick in the hand burns from its far end toward the hand, about 4 minutes for a whole found stick. Over the last 20 cm before the hand the flame sinks, its pool of light draws in and gutters, and it crackles more often. Near the hand it warns once, then hurts a little each second until he lets go. The small flame sign beside the thermometer is on while the torch burns well, in any wind, and goes out as the flame sinks. Dropped it is ordinary burning wood with the weight it has left. Thrown at a fire it lies down across the pile. With it on, "the fire catches", "the fire is down to embers" and "the fire is dead" are only said for a fire within 3 m of him, or one within 8 m that he sees, never for a torch he put down.
+- **Default: OFF.** Off means a held burning stick burns as today.
+- **To turn it on:** write `fire.torch,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.torch,0`
+
+### A thrown torch rests on two logs
+
+- **Its name in the file:** `fire.torch_two_logs`
+- **What it does:** only with `fire.torch` on. A burning stick thrown on a fire is laid where a log holds it on each side of its weight.
+- **Default: OFF.** Off lays it over the top log at the middle of the hot wood. In the test of 30 Dec that kept more sticks on the fire than this rule did.
+- **To turn it on:** write `fire.torch_two_logs,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.torch_two_logs,0`
 
 ### Hand light from the start
 
@@ -156,7 +228,7 @@
 ### Machines: ice blue glow
 
 - **Its name in the file:** `enemy.ice_blue_glow`
-- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core and its pulse ring. The core on your back stays warm; the row `sleeper.carried_core_warm` set to 0 turns it blue too. Fires stay as they are.
+- **What it does:** every glow on a machine turns from orange to one ice blue, as bright as before: the small machines' eyes, bite wind-up and hit flash, the charger's vent and lights, and a sleeper's core and its pulse ring. The bright middle stays white; a blue ring and a blue glow lie round it (rows `enemy.glow_ring_share`, `enemy.glow_size`, `enemy.glow_strength`, `enemy.glow_ring_bright`). Up close the ring is soft and the glow narrower, so you still see the machine (rows `enemy.glow_near_m`, `enemy.glow_near_size`, `enemy.glow_near_bright`; `enemy.glow_near_m,0` keeps the plain ring). The core on your back stays warm and becomes a small glow on the back itself (rows `sleeper.carried_glow_m`, `sleeper.carried_glow_strength`) in place of today's big ball and lamp; the row `sleeper.carried_core_warm` set to 0 turns it blue too. Fires stay as they are.
 - **Default: OFF.** Off is the orange glow of today. Works in every playground (read as Play starts).
 - **To turn it on:** write `enemy.ice_blue_glow,1`
 - **To turn it off again:** delete the row, or write `enemy.ice_blue_glow,0`
@@ -172,7 +244,7 @@
 ### One weight: things weigh what they are
 
 - **Its name in the file:** `haul.one_weight`
-- **What it does:** a thing weighs its drawn size times what its material weighs (wood 500 kg a cubic metre, rock 2600; the list is `Tables/materials.csv`). In the pack: a stick 1.1 kg (was 2), a kindling 0.2 kg (was 0.5), a flake 0.2 kg (was 1). In the arms, on the sledge and dragged, wood weighs as thick as it is drawn: a branch 2.5 kg, a split log 8.4 kg, a trunk 155 kg (was 39), so a trunk drags much slower. The hand rock is drawn smaller, 14 x 9 x 12 cm, and still weighs 2 kg. How long wood burns does not change. The pack's limit and how many fit in one place do not change.
+- **What it does:** a thing weighs its drawn size times what its material weighs (wood 500 kg a cubic metre, rock 2600; the list is `Tables/materials.csv`). In the pack: a stick 1.1 kg (was 2), a kindling 0.2 kg (was 0.5), a flake 0.2 kg (was 1). In the arms, on the sledge and dragged, wood weighs as thick as it is drawn: a branch 2.5 kg, a split log 8.4 kg, a trunk 155 kg (was 39), so a trunk drags much slower. The hand rock is drawn smaller, 14 x 9 x 12 cm, and still weighs 2 kg. Things with nothing to measure weigh what the real thing does (column `real_kg` in `Tables/things.csv`: a rifle 4, an axe 1.5, a tin 0.4). A piece is carried alone in the arms from 3 kg (row `haul.alone_kg_real`), so a branch still goes five at a time. How long wood burns does not change. The pack's limit and how many fit in one place do not change.
 - **Default: OFF.** Off means every weight and the hand rock's size are exactly as today.
 - **To turn it on:** write `haul.one_weight,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `haul.one_weight,0`
@@ -185,6 +257,22 @@
 - **To turn it on:** write `watch.poor_sight,1`
 - **To turn it off again:** delete the row, or write `watch.poor_sight,0`
 
+### He sees and hears that he is burning
+
+- **Its name in the file:** `fire.burn_signs`
+- **What it does:** while a fire burns him, the screen's rim goes red, fading inward into a soft dark shade, and beats, fire flares up once at the start, and he grunts. On embers it is weaker. It goes as soon as he steps out. Nothing warns him before it hurts, and the damage is not changed.
+- **Default: OFF.** Off is how it is today: only the small burning sign on the HUD.
+- **To turn it on:** write `fire.burn_signs,1`
+- **To turn it off again:** delete the row, or write `fire.burn_signs,0`
+
+### The wind eats a fire he has left
+
+- **Its name in the file:** `fire.away_wind`
+- **What it does:** a fire far from him (out of the world near him) burns down faster in a wind, as a fire near him does. Each piece of wood keeps the wind it had when he left, after its shelter (a wall, a snow bank, cobbles), so a sheltered fire lasts longer than one in the open.
+- **Default: OFF.** Off is how it is today: a fire he has left burns as if there were no wind eating it.
+- **To turn it on:** write `fire.away_wind,1`
+- **To turn it off again:** delete the row, or write `fire.away_wind,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
@@ -192,3 +280,11 @@
 - **A row turns a switch.** The crash world was started on seed 1 with the row `fire.cold_wood_sleeps,0`. The Console said `MY-SWITCHES fire.cold_wood_sleeps: on -> off` and `1 taken, 0 refused`, and the start check passed.
 - **Wrong rows are refused and the game still starts.** The test file was saved with a BOM and had a header line, `fire.no_such_switch,1`, `fire.cold_wood_sleeps,maybe` and `just words`. Each wrong row got its own refused line. The good row was taken (`already on`), and the start check passed.
 - **Changing numbers.csv by hand is a trap.** That file is tracked by git, so the fetch (its `checkout -f`) throws a hand edit away without a word. A `git pull` would instead stop with "your local changes would be overwritten" whenever the fetched commit also changes that file. So use this file, not numbers.csv, for your own settings.
+
+### Charcoal
+
+- **Its name in the file:** `fire.charcoal`
+- **What it does:** a minute after a fire's last glow, the charred wood left in it turns into black lumps of charcoal, a quarter of its weight. A fire that burnt everything leaves none. Pick the lumps up with F like any wood. A match does not light one, a burning fire does, and each kilo gives 1.8 times the heat of wood. A single charred stick is too little and stays a stick.
+- **Default: OFF.** Off is the fire of today: charred wood stays where it is.
+- **To turn it on:** write `fire.charcoal,1`
+- **To turn it off again:** delete the row, or write `fire.charcoal,0`

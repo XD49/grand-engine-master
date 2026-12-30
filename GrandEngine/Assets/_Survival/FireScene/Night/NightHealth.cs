@@ -34,6 +34,7 @@ namespace GE.Survival.FireScene
             InFire = FlameAtFeet(rig.W.Pieces, at, st.fireBurnTouchM, st.fireBurnNearM, out float kw); UnderKw = kw;
             OnEmbers = EmberAtFeet(rig.W.Pieces, at, st.fireBurnTouchM);
             BurnPerS = Rate(st, InFire, UnderKw, OnEmbers);
+            if (BurnSigns.On) BurnSigns.Tell(BurnPerS > 0f && !body.Dying, Rate(st, InFire, UnderKw) <= 0f); // BURN-SIGN-1
             if (BurnPerS > 0f && !body.Dying && !body.Hold)
             {
                 body.Health = Mathf.Max(0f, body.Health - BurnPerS * Time.deltaTime);

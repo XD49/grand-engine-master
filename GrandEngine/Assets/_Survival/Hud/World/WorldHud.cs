@@ -185,6 +185,8 @@ namespace GE.Survival.Hud
                 // told is where it blows to; shown is where it comes from
                 if (eye) s.WindFromDeg = Mathf.DeltaAngle(eye.transform.eulerAngles.y, snow.WindDeg + 180f);
                 body.HeatC = snow.Now.HeatC;
+                // a good torch in the hand lights the sign in any wind; it goes out as the flame sinks near the hand
+                if (LoopTorch.I) body.HeatC = Mathf.Max(body.HeatC, top.heatedOnC * LoopTorch.I.WarmShare);
                 body.Blocked = snow.Now.Shelter;
                 if (one.Clock != null) s.Light = Mathf.Clamp01(one.Clock.Light);
             }
@@ -352,7 +354,10 @@ namespace GE.Survival.Hud
                 return;
             }
             string what = a.Stone ? a.Name : $"{a.Name}, {WoodFireRig.State(a)}";
-            if (haul && haul.On && HaulStock.Material(a) != null) what += ", " + HaulRules.Kg(ArmfulSettings.KgOf(a));
+            // a cold lump needs no more words
+            bool coal = CharcoalLook.Is(a) && !a.AnyHot;
+            if (coal) what = a.Name;
+            if (!coal && haul && haul.On && HaulStock.Material(a) != null) what += ", " + HaulRules.Kg(ArmfulSettings.KgOf(a));
             bool take = fire.Dragged == null && (bag.OneHand(a, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(a)) || fire.CanTake(a, out _)); // ONE-WORLD-1 (the Lead 12-26): no take prompt while he drags a tree; F only answers "Q lets the tree go" then
             Say(s, take ? "F" : null, take ? "take " + what : what);
             s.PromptAt = EndNearCross(a.A, a.B); // PLAY-FIX-6 (5; the director 12-28): at the end he looks at, not at the middle

@@ -21,6 +21,7 @@ namespace GE.Survival.Rig
         [Header("The assets the player is made of")]
         [Tooltip("The move rules (stamina, slopes, snow). The scene's MoveRig must use this same asset")] public MoveSettings move;
         [Tooltip("The body (the Mixamo set) and its climbs")] public MixSettings mix;
+        [Tooltip("HEADLAMP-1: the head light's model. Its middle is the strap's middle, +Z ahead, +Y up; a child named lens is where the light comes from. Empty = the grey stand-in built by code")] public GameObject headLamp;
         [Tooltip("The free climb (gear, slopes from 42 degrees)")] public FreeClimbSettings freeClimb;
 
         [Header("Stand-ins")]

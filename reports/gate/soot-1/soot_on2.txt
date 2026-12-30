@@ -1,0 +1,60 @@
+=== seed 1, snow.soot ON ===
+PASS snow.soot is on
+PASS flat deep snow found 150 m from him
+  saved (debug, world): 721 KB, 14 pages
+PASS nobody writes soot yet: 0 tiles
+PASS the call answers true
+PASS full to half the radius, thinning to nothing at it: 1.00 1.00 0.59 0.00 at 0, 1.25, 2.25, 3.25 m
+PASS six full marks on one place are still 1.00
+PASS a mark of 4 on it: 3.98
+PASS a small one after it takes nothing away
+PASS 150 calls of 1/300 add up to 0.47 (a fire's slow ash)
+PASS 10 cm of snow dug away takes its soot: 3.98 to 0.00
+  an ordinary game day here has 23 % blizzard (every night, Blizzard): it covers 0.72, so a full fire ring lasts 1.4 ordinary days and the crash is fully black for 4.2 and gone after 5.6
+PASS calm, FORCED row 100: 0.328 covered in 0.00337 of a day, the row says 0.337
+PASS a row of 0 never fades: 0.000 covered in 0.00334 of a day, the row says 0.000
+PASS blizzard, FORCED row 200: 0.672 covered in 0.00334 of a day, the row says 0.669
+  with the rows as they are: a full fire ring (1) is gone after 3.0 calm days or 0.50 days of blizzard; the crash (4) is still fully black after 9.1 calm days and gone after 12.1, or 2.0 days of blizzard
+PASS the crash's 4 after a week of calm: 1.69, still full black
+  saved (debug, world): 1718 KB, 34 pages
+PASS the save holds the soot: 3996 bytes for 2 tiles of 32 m; the clean save holds none
+PASS FORCED: all covered
+  loaded (debug save)
+PASS the load gives every cell back, the mark 900 m off too (2 tiles)
+  loaded (debug save)
+PASS a save from before it: clean snow
+  one fire writing every frame: 0.124 ms a frame on average, 1.94 the most (the main thread; the graphics card not measured)
+  still fire_0_before.png
+  still fire_1_fresh.png
+  still fire_2_after_1_day.png
+  still fire_3_after_3_days.png
+  still torch_2m.png
+  2 scorch sheets over 50 by 122 m round (-7, -107)
+  the eye at 60 m, 1.8 m up: (14, -164), sees 43 of 121 points of the scorched snow
+  the eye at 60 m, 14.0 m up: (-56, -142), sees 85 of 121 points of the scorched snow
+  the eye at 200 m, 1.8 m up: (-200, -55), sees 109 of 121 points of the scorched snow
+  the eye at 200 m, 14.0 m up: (-206, -125), sees 111 of 121 points of the scorched snow
+  still crash_60m_1_sheets_as_today.png
+  still crash_60m_from_14m_up_1_sheets_as_today.png
+  still crash_200m_1_sheets_as_today.png
+  still crash_200m_from_14m_up_1_sheets_as_today.png
+  1853 calls of 1.8 m wrote it in 33 ms, 10 tiles
+  still crash_60m_2_soot.png
+  still crash_60m_from_14m_up_2_soot.png
+  still crash_200m_2_soot.png
+  still crash_200m_from_14m_up_2_soot.png
+  still bank_0_1_clean.png
+  still bank_0_2_soot.png
+  BERM_E_07, 0.69 m over the ground's snow: GE/Survival/GroundVertexLit, its cover (1.00, 1.00); brightness 0.70 clean, 0.29 with soot
+  still bank_1_1_clean.png
+  still bank_1_2_soot.png
+  BERM_W_06, 0.47 m over the ground's snow: GE/Survival/GroundVertexLit, its cover (1.00, 1.00); brightness 0.70 clean, 0.23 with soot
+  still bank_2_1_clean.png
+  still bank_2_2_soot.png
+  BERM_Wedge_Nose_Open, 1.64 m over the ground's snow: GE/Survival/GroundVertexLit, its cover (1.00, 1.00); brightness 0.59 clean, 0.35 with soot
+  still bank_3_1_clean.png
+  still bank_3_2_soot.png
+  BERM_W_05, 0.83 m over the ground's snow: GE/Survival/GroundVertexLit, its cover (1.00, 1.00); brightness 0.64 clean, 0.22 with soot
+PASS soot shows on 4 of 4 drift banks
+PASS no error in the log (0)
+SOOT GATE PASS
