@@ -1,0 +1,36 @@
+=== 12km_seed85 ===
+  [7.9 s] CW layout: the snow's lie: a patch 150 by 170 m, the wind toward 160 at 12 m/s for 3 h; the even cover 35 cm; deepest drift 105 cm; scoured bare 0.0% of the open patch, over twice the cover 7.1%; 543 ms
+  [11.2 s] BIOME valley seed 85: axis -180 deg, no pond, 2 oxbows, beaver yes, wind 175 deg; map 1024x1024 at 4 m in 5281 ms; Burned 10%, Side 84%, Spruce 4%, Open 1%, Wet 0%, River 0%, Ravine 0%, Water 2%
+  [11.2 s] TERRAIN seed 85: 1024x1024 points (1024 m at 0.5 m) generated in 9871 ms; ring 64 of 256 chunks drawn in 291 ms; far land 76 tiles in 934 ms; the land is made, not kept; its river net read from the disk in 92 ms
+  [12.7 s] CW felt log (clock 1250): he at (77.2, -3.7) feels -38.7 C = air -27.0 - wind chill 11.7 + fire heat 0.0 + clothes 0.0 - wet 0.0; the weather's open wind 5.0 m/s (its own added part -7.6), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 5.0 m/s, his shelter 0.00; the fire heat's share kept in the wind 1.00 (before the wind 0.0 C); wet 0.00; phase day; frames since the last row: mean 12731.6 ms, worst 12732 ms, 1 frames; seen: lights lit 2 (1 in reach of him), fire lamps 0, casting shadows 0; flakes alive 0; robots alive -1, dead or gone -1; nearest fire F7 10.3 m, 0.0 kW; free memory 7.09 GB of 31.1 GB (77 % in use), Unity holds 1.49 GB, graphics 0.34 GB
+  [32.2 s] CW solid floor: the wood's floor now knows the top of the wreck's low solids everywhere, on a 10 cm grid: 94102 spots of hull plate, 0 of drift bank, 3648 of low debris, 0 of soot sheet (75 blocks of 3.2 m); 0 soot sheets are solid 1 cm over their drawn face; read in 19 ms
+  [34.0 s] CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (144 ms); counts: thin free 20134, wide free 19893, thin reach 20102, wide reach 19883, gap cells 0; pile cell thin 12435, wide 12435; grid from (59.22, -21.68)
+  [34.3 s] CW timing (as the black lifts): the crash rig's start steps, real ms on the main thread (LayStart holds LayCrash and SolidFloors if they ran inside it; steps spread over frames are not in here): LayCrash 125 ms in 1 call(s); LayStart 134 ms in 1 call(s); PlugMesh 57 ms in 3 call(s); LayPlugs 3114 ms in 3 call(s); SootPress 2 ms in 1 call(s); FloorFill 1 ms in 1 call(s); SolidFloors 27 ms in 1 call(s); PlateFloors 63 ms in 1 call(s); WoodOntoSeen 3 ms in 1 call(s); FillPockets 146 ms in 1 call(s); NoseGap 1 ms in 1 call(s);
+  [34.3 s] CW lift: the work done as the black lifts took 695 ms (two frames before the picture, behind the black)
+BLACK 34.6 s from the press; the net 0.1 s, the land and its first window 9.9 s, near ground 0.3 s, far land 0.9 s; memory 247 MB managed, 801 MB in all
+PASS every water sheet hung before the first picture: 8 sheets, the last 12.4 s from the press
+PASS a start keeps its net: read from the disk in 92 ms
+  net size: 1308 by 1308 cells of 9.8 m, 197 river lines, 33 MB of numbers; 2 looks for a start, asked seed 85, used 882573; made or read in 0.1 s, its erosion 0.0 s
+  the net: read from the disk in 92 ms; Unity programs on the PC now: 4
+PASS the switch is on
+  he is at (77.22, 72.71, -3.68), the start place (0.00, 0.00, 0.00), the land's middle (1661.77, 857.84), its edge 5900 m from there
+PASS he is inside the edge
+PASS he stands on the ground: 0.27 m over it
+PASS he is within 210 m of the start place
+PASS he wakes where the game says the crash is: 0.0 m from it
+PASS he is not in water
+  [40.7 s] CW felt log (clock 1261): he at (77.2, -3.7) feels 19.2 C = air -13.8 - wind chill 0.0 + fire heat 33.1 + clothes 0.0 - wet 0.0; the weather's open wind 0.5 m/s (its own added part 0.0), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.4 m/s, his shelter 0.27; the fire heat's share kept in the wind 0.97 (before the wind 34.0 C); wet 0.00; phase dusk; frames since the last row: mean 107.0 ms, worst 14611 ms, 264 frames; seen: lights lit 14 (3 in reach of him), fire lamps 8, casting shadows 2; flakes alive 39; robots alive 0, dead or gone 0; nearest fire F7 10.3 m, 25.7 kW; free memory 6.85 GB of 31.1 GB (77 % in use), Unity holds 1.49 GB, graphics 0.33 GB
+  FORCED for the stills: the clock set to 11:48
+  the land's top 1107 m, 3437 m from where he wakes, 1035 m over it
+  FORCED for the stills: the clock set to 01:00
+  [51.2 s] CW long frame: 516 ms, 16.5 s after the black lifted (frame 1788; number 1 since the lift)
+  [51.2 s] CW felt log (clock 1500): he at (77.2, -3.7) feels 25.8 C = air -6.0 - wind chill 0.0 + fire heat 31.8 + clothes 0.0 - wet 0.0; the weather's open wind 1.2 m/s (its own added part -4.5), the zone's night wind now 2.0 m/s (zone share 1.00, on True), the wind at his body 0.9 m/s, his shelter 0.27; the fire heat's share kept in the wind 0.94 (before the wind 34.0 C); wet 0.00; phase dusk; frames since the last row: mean 6.9 ms, worst 516 ms, 1519 frames; seen: lights lit 12 (3 in reach of him), fire lamps 8, casting shadows 2; flakes alive 2669; robots alive 0, dead or gone 0; nearest fire F7 10.3 m, 6.4 kW; free memory 6.91 GB of 31.1 GB (77 % in use), Unity holds 1.49 GB, graphics 0.53 GB
+  the land's top 1107 m, 3437 m from where he wakes, 1035 m over it
+  [56.8 s] CW long frame: 147 ms, 22.2 s after the black lifted (frame 2568; number 2 since the lift)
+SLEEPERS seed 85: 3 of 3 placed; crash (77, -4), the Watcher's eye 2642 m away and 1257 m up; 1152 places looked at, 136 pass; turned away (one place can count more than once): over 20 degrees 936, water 99, not seen by the Watcher 32
+  places that pass, per 30 degrees from north by east: 27 25 12 8 0 2 1 0 6 25 17 13
+  still open by direction and distance after those placed: 336; of them over 20 degrees 333, water 0, not seen 24, pass 3; turned away by one test alone: steep 309 (the mildest 21.9 degrees), water 0, not seen 0
+  THREE PLACES EXIST under the same rule with another first pick: (-300 east, 0 north) (-190 east, 329 north) (218 east, 311 north)
+errors in the start: 0
+PASS no error
+PASS

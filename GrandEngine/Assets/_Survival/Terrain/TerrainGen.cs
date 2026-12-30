@@ -64,7 +64,7 @@ namespace GE.Survival.Terrain
 
         const float TwoPi = Mathf.PI * 2f;
 
-        public TerrainGen(int seed, TerrainShape shape)
+        public TerrainGen(int seed, TerrainShape shape, ValleyMap keptValley = null) // LAND-KEEP-1: a valley already made from this seed and shape
         {
             Seed = seed; Shape = Copy(shape);
             int n = Mathf.Clamp(Shape.wedges, 4, 5); Wedges = n;
@@ -102,7 +102,7 @@ namespace GE.Survival.Terrain
             lobe = Noise.Hash01(seed, 5, 67, 13) * TwoPi;
             BasinCentre = new Vector2(Mathf.Cos(lobe), Mathf.Sin(lobe)) * Shape.homeBasin.startOffset * Mathf.Max(10f, Shape.homeBasin.meanRadius);
             // BIOME-1: the valley land (the default): its own coarse map; the camera looks up the valley from the pond
-            if (Shape.form == LandShape.Valley) { Valley = new ValleyMap(seed, Shape.valley); Axis = Valley.Up; OutletDir = -Valley.Up; }
+            if (Shape.form == LandShape.Valley) { Valley = keptValley ?? new ValleyMap(seed, Shape.valley); Axis = Valley.Up; OutletDir = -Valley.Up; }
         }
         public readonly ValleyMap Valley; // null on the wedge land
         readonly float o17, lobe;
@@ -174,7 +174,12 @@ namespace GE.Survival.Terrain
             float k = (KeepFloorM + (r - KeepFloorM) / Scale) / r; x *= k; z *= k;
         }
         float Back(float metresAtSource) => metresAtSource * Scale; // a length out past the floor, back to the land's metres
-        public float Height(float x, float z) => Valley != null ? Valley.Height(x, z) : Sample(x, z).Height;
+        // CRASH-REBUILD-1 (Coder 3, the Lead's grant 12-28): the land's height is the bare land shaped by the landmarks' stamps (LandStamps.cs). No stamps = the bare land, bit for bit.
+        public LandStamps Stamps;
+        /// Where he wakes, world xz, set by the crash's stamp maker (inside LandStamps.Fill). The cold's zero height and the fog's floor are read there. Not set = the start place, as before.
+        public Vector2? CrashAt;
+        public float BareHeight(float x, float z) => Valley != null ? Valley.Height(x, z) : SampleBare(x, z).Height;
+        public float Height(float x, float z) { float h = BareHeight(x, z); return Stamps != null && Stamps.Count > 0 ? Stamps.Apply(x, z, h) : h; }
         // POINT-1: one read: sub-biome, height, slope (1 m steps), the nearest water and its facts, the wind's share. On the old
         // wedge land (no valley) there is no water and no wind share (1)
         public PointInfo Info(float x, float z, float maxWaterM = 64f)
@@ -183,7 +188,8 @@ namespace GE.Survival.Terrain
             if (Valley == null) { p.Sub = Sample(x, z).Sub; return p; }
             p.Sub = Valley.Sub(x, z); Valley.WaterNear(x, z, maxWaterM, ref p); Valley.Wind(x, z, out p.WindExposure); return p;
         }
-        public LandPoint Sample(float x, float z) { if (Valley != null) return new LandPoint { Height = Valley.Height(x, z), Sub = Valley.Sub(x, z), Basin = 1f }; Src(ref x, ref z); return SampleAt(x, z); }
+        LandPoint SampleBare(float x, float z) { Src(ref x, ref z); return SampleAt(x, z); }
+        public LandPoint Sample(float x, float z) { if (Valley != null) return new LandPoint { Height = Height(x, z), Sub = Valley.Sub(x, z), Basin = 1f }; float wx = x, wz = z; Src(ref x, ref z); var p = SampleAt(x, z); if (Stamps != null && Stamps.Count > 0) p.Height = Stamps.Apply(wx, wz, p.Height); return p; }
         // BIOME-1: open water's level here (GroundData.NoWater when dry): the pond, oxbows and the beaver pond. No snow is born on it.
         public float WaterLevel(float x, float z) => Valley != null ? Valley.WaterLevel(x, z) : GroundData.NoWater;
         public float WaterLevel(float x, float z, out float iceM, out float snowShare) { iceM = 0f; snowShare = 1f; return Valley != null ? Valley.WaterLevel(x, z, out iceM, out snowShare) : GroundData.NoWater; }
@@ -339,6 +345,30 @@ namespace GE.Survival.Terrain
         public float BornPackedM; // SNOW-N1 (Lead 12-17): the crust under the loose, m (Night1's make-up); a shore's thinner snow keeps the same share
         public float PackedShare => BornSnowM > 0f ? Mathf.Clamp01(BornPackedM / BornSnowM) : 0f;
         public float BornSnow(GroundKind k) => k == GroundKind.Rock ? 0f : BornSnowM;
+        // the kind at a point of the shaped land: the slope's kind, or torn ground where a landmark's stamps say so (LandStamps.Torn*); torn ground takes its snow share to 0
+        public GroundKind KindAt(float x, float z, float h, float slopeDeg, ref float snowShare)
+        {
+            var st = Stamps; if (st == null || st.Count == 0) return KindFor(slopeDeg);
+            float lie = st.SnowShareAt(x, z); bool torn = false; float nz = 0.5f;
+            if (st.TornFromM > 0f && st.Covers(x, z))
+            {
+                // the rim of the torn ground is ragged: the depth the land must have moved swings by a noise of 2 to 3 m lumps with a finer break
+                nz = LandStamps.Noise(x * 0.4f, z * 0.4f) * 0.65f + LandStamps.Noise(x * 1.3f + 31.7f, z * 1.3f + 11.3f) * 0.35f;
+                float d = h - BareHeight(x, z), ad = Mathf.Abs(d);
+                torn = (ad >= st.TornFromM * (0.35f + 1.5f * nz) && slopeDeg >= st.TornFromDeg) || (st.TornDeepM > 0f && d <= -st.TornDeepM);
+            }
+            if (!torn && lie >= 0.05f) { snowShare *= lie; return KindFor(slopeDeg); } // a lie under 0.05 is ground the landmark keeps bare (under its pieces): torn earth too
+            float sh = 0f;
+            if (lie >= 0.05f)
+            {
+                // flat torn ground takes snow back in lumps and tongues (a second noise, so they cross the rim); the steep faces stay bare
+                float flat = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(st.TornBareDeg * 0.5f, Mathf.Max(0.1f, st.TornBareDeg), slopeDeg));
+                float lump = LandStamps.Noise(x * 0.55f + 7.1f, z * 0.55f + 3.9f) * 0.7f + LandStamps.Noise(x * 1.7f, z * 1.7f + 5.5f) * 0.3f;
+                sh = st.TornDustShare * flat * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.38f, 0.6f, lump)) * Mathf.Min(1f, lie);
+                if (st.TornBuryShare > 0f && lie >= st.TornBuryShare) sh = Mathf.Max(sh, lie - 1f); // a deep drift buries it
+            }
+            snowShare *= sh; return slopeDeg >= Shape.rockFromDeg ? GroundKind.Rock : GroundKind.TornEarth;
+        }
         public GroundKind KindFor(float slopeDeg) => slopeDeg >= Shape.rockFromDeg ? GroundKind.Rock : slopeDeg >= Shape.rubbleFromDeg ? GroundKind.Rubble : GroundKind.FrozenSoil;
 
         // ---- the patch held in one grid (TERRAIN-1: one 0.5 m grid for the 1 km patch; data streaming comes at ~1.5-2 km) ----
@@ -362,7 +392,7 @@ namespace GE.Survival.Terrain
                     int il = i > 0 ? i - 1 : i, ir = i < n - 1 ? i + 1 : i, jb = j > 0 ? j - 1 : j, jf = j < n - 1 ? j + 1 : j;
                     float gx = (hs[j * n + ir] - hs[j * n + il]) / ((ir - il) * cell), gz = (hs[jf * n + i] - hs[jb * n + i]) / ((jf - jb) * cell);
                     float deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
-                    var kd = KindFor(deg); float wl = WaterLevel(origin.x + i * cell, origin.y + j * cell, out float iceM, out float snowSh);
+                    float wl = WaterLevel(origin.x + i * cell, origin.y + j * cell, out float iceM, out float snowSh); var kd = KindAt(origin.x + i * cell, origin.y + j * cell, hs[j * n + i], deg, ref snowSh);
                     SetPoint(d, i, j, hs[j * n + i], kd, wl, iceM, snowSh);
                 }
             });

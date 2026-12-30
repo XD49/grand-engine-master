@@ -4,7 +4,10 @@
     "references": [
         "GE.Survival.Core",
         "GE.Survival.World",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.Burst",
+        "Unity.Collections",
+        "Unity.Mathematics"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
