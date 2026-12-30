@@ -139,6 +139,9 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("patrol.remove_unseen_s", s => s.removeUnseenS, (s, v) => s.removeUnseenS = v); // OWN-JOB-1
             H<CrashWatchSettings>("sleeper.count", s => s.sleeperN, (s, v) => s.sleeperN = R(v));
             H<CrashWatchSettings>("sleeper.thaw_s", s => s.sleeperThawS, (s, v) => s.sleeperThawS = v);
+            H<CrashWatchSettings>("drop.beam_grow_cap_m", s => s.dropBeamGrowCapM, (s, v) => s.dropBeamGrowCapM = v);
+            H<CrashWatchSettings>("drop.rifle_rarity", s => s.dropRifleRarity, (s, v) => s.dropRifleRarity = v);
+            H<CrashWatchSettings>("drop.beam_edge", s => s.dropBeamEdge, (s, v) => s.dropBeamEdge = v);
             H<CrashWatchSettings>("sleeper.most_alive", s => s.sleeperMaxAlive, (s, v) => s.sleeperMaxAlive = R(v));
             H<CrashWatchSettings>("sleeper.charger_from", s => s.sleeperBreakerFrom, (s, v) => s.sleeperBreakerFrom = v);
             H<CrashWatchSettings>("sleeper.chargers", s => s.sleeperBreakersMax, (s, v) => s.sleeperBreakersMax = R(v));
@@ -226,6 +229,9 @@ namespace GE.Survival.CrashWatch
 
         static void MySwitches()
         {
+            SwStatic("crash.rifle_in_sight", () => CrashWatchPatrol.RifleInSight, v => CrashWatchPatrol.RifleInSight = v); // RIFLE-IN-SIGHT-1, off: the rifle lies on the way in from the old wake spot
+            SwStatic("crash.wall_solid", () => CrashWatchRig.WallSolidOn, v => CrashWatchRig.WallSolidOn = v); // WALL-SOLID-1, off: nothing between the two skins of a hull's wall
+            SwStatic("crash.wall_out", () => CrashWatchRig.WallOutOn, v => CrashWatchRig.WallOutOn = v); // WALL-OUT-1, off: he can hang in the hull's double wall with no way out
             SwStatic("craft.slice", () => CraftSlice.SwitchOn, v => CraftSlice.SwitchOn = v); // CRAFT-SLICE-1, off: the old bench (ghost by cloth, F on it)
         }
         public readonly Dictionary<string, float> Mine = new Dictionary<string, float>(); public readonly List<string> MineRefused = new List<string>(); public string MineFrom = "";

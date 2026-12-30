@@ -199,7 +199,7 @@ namespace GE.Survival.CrashWatch
         static void Lift(string when, bool ready, string state)
         {
             var lsw = System.Diagnostics.Stopwatch.StartNew(); LockAtLift(when); if (Behind && CrashWatchPatrol.I) CrashWatchPatrol.I.WreckReadNow();
-            { var pt = CrashWatchPatrol.I; var cm = Camera.main; if (pt && cm) pt.BeamSeenFrom(cm.transform.position, when); }
+            { var pt = CrashWatchPatrol.I; var cm = Camera.main; if (pt && cm) pt.RifleToSight(cm); if (pt && cm) pt.BeamSeenFrom(cm.transform.position, when); }
             var r = CrashWatchRig.I; if (r) r.GapsFinal("as the black lifts: " + when);
             var pat = CrashWatchPatrol.I; var cb = FindAnyObjectByType<ColdBody>(); int drawn = pat ? pat.BodyRifleDrawn() : -1; bool gunOff = pat && (!pat.Gun || !pat.Gun.enabled);
             var f = new LiftFact { When = when, Ready = ready, Forced = CrashWatchPatrol.ProbeRifleInHand, GunDrawn = drawn, HandsEmpty = pat && !pat.HasRifle && drawn == 0 && gunOff, Felt = cb ? cb.FeltNow : -99f, NearKw = NearKw };

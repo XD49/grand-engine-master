@@ -88,6 +88,30 @@
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
+### The rifle lies where he sees it on waking
+
+- **Its name in the file:** `crash.rifle_in_sight`
+- **What it does:** as the start's black lifts, the rifle goes to the nearest free place that his wake picture shows and that he can walk to: outside in a fire's light first, then outside, then on the hull's floor. If there is none, it stays where it lay.
+- **Default: OFF.** Off, it lies on the way in from the old wake spot, where the hull hides its beam as he wakes.
+- **To turn it on:** write `crash.rifle_in_sight,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.rifle_in_sight,0`
+
+### Out of the hull's wall
+
+- **Its name in the file:** `crash.wall_out`
+- **What it does:** if he hangs inside the wreck's double wall, where his body cannot be, and has not moved for about a second, he is set back on the last place he stood free.
+- **Default: OFF.** Off, he can hang between the two skins of the hull with no way out, and freeze there (seen once, seed 1, the mid hull).
+- **To turn it on:** write `crash.wall_out,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.wall_out,0`
+
+### The hull's walls are solid
+
+- **Its name in the file:** `crash.wall_solid`
+- **What it does:** the hulls' walls are two skins with an empty gap of 12 to 26 cm between them. This fills the gap with solid pieces, so he cannot slip into it. Nothing looks different.
+- **Default: OFF.** Off, he can end inside the wall and hang there.
+- **To turn it on:** write `crash.wall_solid,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.wall_solid,0`
+
 ### Logs keep their side
 
 - **Its name in the file:** `fire.log_turn`
@@ -168,6 +192,22 @@
 - **Default: OFF.** Off is how the machines walk today.
 - **To turn it on:** write `enemy.water_closes,1`
 - **To turn it off again:** delete the row, or write `enemy.water_closes,0`
+
+### A burning stick is a torch
+
+- **Its name in the file:** `fire.torch`
+- **What it does:** a burning stick in the hand burns from its far end toward the hand, about 4 minutes for a whole found stick. Over the last 20 cm before the hand the flame sinks, its pool of light draws in and gutters, and it crackles more often. Near the hand it warns once, then hurts a little each second until he lets go. The small flame sign beside the thermometer is on while the torch burns well, in any wind, and goes out as the flame sinks. Dropped it is ordinary burning wood with the weight it has left. Thrown at a fire it lies down across the pile. With it on, "the fire catches", "the fire is down to embers" and "the fire is dead" are only said for a fire within 3 m of him, or one within 8 m that he sees, never for a torch he put down.
+- **Default: OFF.** Off means a held burning stick burns as today.
+- **To turn it on:** write `fire.torch,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.torch,0`
+
+### A thrown torch rests on two logs
+
+- **Its name in the file:** `fire.torch_two_logs`
+- **What it does:** only with `fire.torch` on. A burning stick thrown on a fire is laid where a log holds it on each side of its weight.
+- **Default: OFF.** Off lays it over the top log at the middle of the hot wood. In the test of 30 Dec that kept more sticks on the fire than this rule did.
+- **To turn it on:** write `fire.torch_two_logs,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.torch_two_logs,0`
 
 ### Hand light from the start
 

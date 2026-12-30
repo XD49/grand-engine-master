@@ -288,6 +288,8 @@ namespace GE.Survival.Hold
             if (Dragging) return p + Quaternion.Euler(0f, dragYaw, 0f) * DragHand;
             float bend = Mathf.Clamp01((cam.Pitch - 20f) / 35f);
             var h = p + rot * new Vector3(0.15f, Mathf.Lerp(1.05f, 0.4f, bend), Hold.handInReach ? Hold.handForwardM : 0.75f); // HAND-HOLD: in arm reach (Hold.handInReach; off = the old 0.75 m)
+            // TORCH-1: the hand jerks back and up from the flame
+            if (HandPull > 0f) h += rot * new Vector3(0f, 0.5f * HandPull, -HandPull);
             // HOLD-FEEL 5: pointing, the arm reaches toward the crosshair (up to PointReachM) so the tip lands on it when it can
             if (Pointing && Mover.Piece)
             {
@@ -297,6 +299,8 @@ namespace GE.Survival.Hold
             }
             return h;
         }
+        // TORCH-1: how far the hand is pulled back now, m (0: not)
+        public static float HandPull;
         public static readonly Vector3 DragHand = new Vector3(-0.62f, 0.75f, -0.1f);
         // dragging, the hands turn with the view only as fast as the trunk can follow (a 4 m trunk does not swing round in a
         // flick of the mouse): at most DragTurnDeg a second, and not while the grip already lags

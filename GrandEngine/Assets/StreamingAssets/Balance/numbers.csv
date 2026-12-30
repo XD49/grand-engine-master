@@ -62,6 +62,19 @@ fire.soot_ash_m,0.4,m radius of the middle where the wood burnt through (stand-i
 fire.soot_stick,1.5,soot of one burning stick alone on the snow: a dropped torch (over 1 = wider black and lasts longer) (stand-in),0,4
 fire.soot_stick_m,0.5,m radius of that mark; black to half of it; more where its melted hole is wider (stand-in),0.05,3
 fire.rocks_shield_each,0.1,share,0,1
+fire.torch_burn_g_s,0.375,grams of wood a second (stand-in; a found stick lasts about 4 minutes),0.01,50
+fire.torch_fade_s,3,seconds (stand-in),0.1,20
+fire.torch_flame_m,0.12,m of the stick alight (stand-in),0.02,1
+fire.torch_hand_m,0.06,m from the grip where it burns the hand (stand-in),0,0.5
+fire.torch_warn_m,0.08,m before the hand (stand-in),0,0.5
+fire.torch_hurt,2,health a second (stand-in),0,50
+fire.torch_pull_m,0.12,m the hand jerks back (stand-in),0,0.5
+fire.torch_low_m,0.2,m of stick before the hand where the flame starts to sink (stand-in),0.02,1
+fire.torch_low_kw,0.2,share of the flame left at the hand (stand-in),0,1
+fire.torch_low_reach,0.45,share of the light reach left at the hand (stand-in),0.1,1
+fire.torch_low_light,0.4,share of the light strength left at the hand (stand-in),0,1
+fire.torch_pile_m,0.3,m from hot wood where a thrown one lies down on the pile (stand-in),0,2
+fire.torch_word_m,8,m within which a fire going down is told (stand-in),0,100
 fire.match_cm,2,cm (a match lights wood thinner than this; read only with fire.fat_sticks on; home's pick 29 Dec),0.5,5
 fire.wind_heat_ms,10,m/s (Lead stand-in; director tunes; was 6.2),0.5,50
 fire.warm_edge_m,2.4,m,0,20
@@ -240,12 +253,32 @@ lamp.flicker_hz,7,flickers a second at most (HEADLAMP-1 stand-in; director tunes
 lamp.flicker_low,0.15,share of the light in a flicker (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.debug_cells,0,above 0 = he wears the lamp from the start and has this many cells (for test worlds without a bench),0,99
 lamp.pool_m,20,m the wide pool reaches (HEADLAMP-1 stand-in; director tunes),1,60
-lamp.pool_deg,174,degrees the wide pool in all (HEADLAMP-1 stand-in; director tunes),20,176
-lamp.pool_light,14,light of the wide pool (HEADLAMP-1 stand-in; director tunes),0,500
-lamp.pool_down_deg,0,degrees the pool points under the centre (HEADLAMP-1 stand-in; director tunes),0,80
-lamp.pool_ahead_m,0.1,m the pool starts ahead of the lamp (HEADLAMP-1 stand-in; director tunes),0,1
-lamp.pool_soft,0.1,share of the pool that is evenly bright (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.pool_deg,76,degrees the forward cone in all (HEADLAMP-1 stand-in; director tunes),20,176
+lamp.pool_light,18,light of the forward cone (HEADLAMP-1 stand-in; director tunes),0,500
+lamp.pool_down_deg,8,degrees the pool points under the centre (HEADLAMP-1 stand-in; director tunes),0,80
+lamp.pool_ahead_m,1,m ahead of the lamp where the light starts; nearer things (his own hands and gun) stay out of it (HEADLAMP-2 stand-in; director tunes),0,2
+lamp.pool_soft,0.05,share of the pool that is evenly bright (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.pool_near_light,0.45,most light of the pool on near snow (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.wall_deg,174,degrees the cone opens to at a wall right before him (HEADLAMP-2 stand-in; director tunes),20,176
+lamp.glow_m,0.16,m the glow at the lens reaches round it (HEADLAMP-2 stand-in; director tunes),0.01,2
+lamp.glow_light,0.8,brightness of the glow at the lens (HEADLAMP-2 stand-in; director tunes),0,20
+lamp.glow_full,0.35,the glow at the lens is seen in full from here on; 1 = the eye is straight before him; 0 = square from the side (HEADLAMP-2 stand-in; director tunes),0.01,1
+lamp.glow_behind,0.15,the glow at the lens is gone from this far behind the side; 0 = already gone square from the side (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.foot_deg,90,degrees the cone opens to when he looks down on a wall (HEADLAMP-2 stand-in; director tunes),20,176
+lamp.foot_light,3,most light down the wall when he looks down on it (HEADLAMP-2 stand-in; director tunes),0.01,20
+lamp.meet_m,5,m ahead of him where the beam crosses his own line (the lamp hangs a little beside it) (HEADLAMP-2 stand-in; director tunes),1,60
+lamp.rest_s,1.5,seconds until the way his head is held counts as his stance and no longer turns the beam (HEADLAMP-2 stand-in; director tunes),0.1,20
+lamp.foot_ahead_m,0.4,m ahead of the lamp the light starts when he looks down on a wall; it then leaves his shoulders dark (HEADLAMP-2 stand-in; director tunes),0,0.5
+lamp.spill_m,3.5,m the weak wide light round his feet reaches (HEADLAMP-2 stand-in; director tunes),0.5,10
+lamp.spill_deg,120,degrees the weak wide light opens to (HEADLAMP-2 stand-in; director tunes),20,170
+lamp.spill_light,0.22,how strong the weak wide light is on the ground (HEADLAMP-2 stand-in; director tunes),0,5
+lamp.spill_wall_light,0.6,how strong the weak wide light is on a wall right before him (HEADLAMP-2 stand-in; director tunes),0,5
+lamp.spill_soft,0.4,share of the weak wide light that is even before it fades to its edge (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.spill_drop,0.3,share of the lamp's height the weak wide light starts lower so his hands and gun stay out of it (HEADLAMP-2 stand-in; director tunes),0,0.9
+lamp.spill_ahead_m,0.25,m ahead of the lamp the weak wide light starts (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.spill_aim_share,0.5,share of the weak wide light that is left while he aims (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.foot_off_m,0.15,m further off the wall the light starts when he looks down on a wall (HEADLAMP-2 stand-in; director tunes),0,0.5
+lamp.down_share,0.45,share of the bright middle that is left when he looks at the ground before his feet (HEADLAMP-2 stand-in; director tunes),0,1
 lamp.wall_back_m,0.15,m the pool draws back into his head at a wall (HEADLAMP-1 stand-in; director tunes),0,0.3
 lamp.wall_soft,0.7,share of the pool that is evenly bright at a wall (HEADLAMP-1 stand-in; director tunes),0,1
 lamp.wall_light,3,most light of the pool on a wall right before him (HEADLAMP-1 stand-in; director tunes),0.01,20
@@ -312,7 +345,18 @@ loot.most_lying,40,drops lying about at most; the oldest goes,1,200
 loot.take_m,1.3,m; a drop is taken by walking this near,0.2,5
 fire.charcoal_yield,0.25,share of the charred wood left (stand-in),0,1
 fire.charcoal_wait_s,60,seconds after the last glow (stand-in),2,3600
-fire.charcoal_heat_x,1.8,times the heat of the same weight of wood (stand-in),1,5
+fire.charcoal_heat_x,2.3,times the heat of the same weight of wood (stand-in),1,5
+fire.charcoal_burn_cm,12,cm the fire counts a lump as while it burns: thicker burns slower; not its size (stand-in),2,30
 fire.charcoal_lump_cm,6,cm as the fire counts it; drawn twice as thick (stand-in),2,20
 fire.charcoal_lump_m,0.2,m (stand-in),0.05,0.34
 fire.charcoal_near_m,1.5,m: a glow this near keeps the wood a fire's (stand-in),0.3,5
+fire.charcoal_grey,0.28,how light a lump's black is: 0 = pure black; 1 = white (stand-in; read as the world opens),0.02,1
+fire.charcoal_ash_grey,0.66,how light the ash on it is (stand-in; read as the world opens),0.02,1
+fire.charcoal_ash_share,0.4,more = more of a lump under ash (stand-in; read as the world opens),0,1
+fire.charcoal_uneven,0.3,share a lump is drawn smaller or bigger than its weight says (stand-in),0,0.6
+fire.charcoal_crust,0.2,how much light a glowing lump's crust takes at night; 1 = as by day (stand-in),0,1
+fire.charcoal_glow,3,times the glow of burning wood in a lump's cracks (stand-in),0,10
+fire.charcoal_flame,0.25,flame height against the same heat of wood (stand-in),0,1
+drop.beam_grow_cap_m,40,m; the rifle's drop beam stops widening past this far (the Lead 30 Dec; 0 = no cap),0,1000
+drop.rifle_rarity,0,the first rifle's rarity: 0 normal 1 rare 2 special 3 unique; its beam and its word take that row's colour in Tables/rarities.csv (the director 30 Dec: normal = white),0,3
+drop.beam_edge,0.75,how dark the soft edge behind the beam is by day so white reads on white fog; 0 = none (stand-in),0,1
