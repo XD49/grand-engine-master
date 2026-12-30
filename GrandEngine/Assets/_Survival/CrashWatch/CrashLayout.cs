@@ -45,6 +45,7 @@ namespace GE.Survival.CrashWatch
             public static float PileUpM = 0.5f, PileLeftM = 2.5f; // the wood pile, from the open edge
             public static float OwnGougeFullShare = 0.7f; // STAND-IN (5b), owed to the balance sheet as crash.own_gouge_full_share (LAYERS.md): a fallen hull's own gouge starts at the hull's middle, so the hull hides its near half; it keeps its full depth over this share of its length and runs out over the rest (0 = runs out from the middle on, as before)
             public static float GougeDeepM = 0.5f, GougeRimM = 2.5f, BedRimM = 3f; // the berms' numbers: Tables/berms.csv
+            public static float FireOffPieceLoM = 3f, FireOffPieceHiM = 5f; // CRASH-FIRES-1 (Lead 12-30, from the director's words): with crash.fires_at_wreck on, a fire stands this far off the piece it belongs to
             public static float ForestFanDeg = 90f; // CRASH-FOREST-SIDE-1 (stand-in): with crash.forest_side on, the first place tried lies within this fan, half each side of the line from the start centre to the dead forest's middle
             public static float WakeLandDeg = 25f;           // GUARD (director 12-29, stand-in): the site search takes land under the wake place (his place, its three fires, the pile) up to this steep; the crash cuts a shelf there
             public static float ShelfFromDeg = 10f, ShelfTiltDeg = 3f, ShelfSpareM = 1.5f, ShelfFillM = 0.6f; // THE SHELF (stand-ins): cut when the land under the pile or the near fire is steeper than the first; it leans at most the second; it holds the pile and the near fire with this much to spare; it is raised over the land by at most the last, sloping down from the bed's edge where more would be needed
@@ -89,7 +90,8 @@ namespace GE.Survival.CrashWatch
         // what the crash's stamps depend on besides the seed and the land: the switches and the rolled odds. Kept land (LAND-KEEP-1) is only taken again when this is the same
         static readonly System.Func<string> keyOf = KeyOf;
         public static void ReadSheet() { R.OwnGougeFullShare = CrashWatchSheet.Early("crash.own_gouge_full_share", R.OwnGougeFullShare); } // the land is cut before the rig loads the sheet
-        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn), all = CrashWatchRig.RebuildOn(s, false); /* the land's own settings are in the key beside this, so its 12 km switch is not asked here */ if (on) ReadSheet(); return on ? $"crash rebuild{(all ? "" : " on the 12 km land only")} {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}/{R.OwnGougeFullShare}/{R.FireDryM}/{R.EvenLastM}/{CrashTables.Key("crash_lanes")}/{CrashTables.Key("crash_fires")}/{CrashTables.Key("berms")}/{(s ? s.noTreeM : 0f)}{(ForestSideOn ? $"/forest side {R.ForestFanDeg}" : "")}" : "crash as played"; }
+        public static bool FiresAtWreckOn; // CRASH-FIRES-1, off: the fires stand by their rows, up the slide
+        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn), all = CrashWatchRig.RebuildOn(s, false); /* the land's own settings are in the key beside this, so its 12 km switch is not asked here */ if (on) ReadSheet(); return on ? $"crash rebuild{(all ? "" : " on the 12 km land only")} {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}/{R.OwnGougeFullShare}/{R.FireDryM}/{R.EvenLastM}/{CrashTables.Key("crash_lanes")}/{CrashTables.Key("crash_fires")}/{CrashTables.Key("berms")}/{(s ? s.noTreeM : 0f)}{(ForestSideOn ? $"/forest side {R.ForestFanDeg}" : "")}{(FiresAtWreckOn ? $"/fires at the wreck {R.FireOffPieceLoM}/{R.FireOffPieceHiM}" : "")}" : "crash as played"; }
         public CrashLane Lane; // layer 7: null without a forest
         static void CutLand(TerrainGen g, Vector3 site)
         {
@@ -520,8 +522,42 @@ namespace GE.Survival.CrashWatch
         //   name: as the sheet and the settings know it (F1 to F8). kind: what the notes call it. The hull's own fire is a mark on the hull model, no row
         static List<TableRow> FireRows(string from) { var l = new List<TableRow>(); foreach (var r in TableReader.Get("crash_fires").Rows) if (r.Text("from") == from) l.Add(r); return l; }
         void FiresAtWake(float upDeg) { foreach (var r in FireRows("open_edge")) Fires.Add(new FirePlace { Kind = r.Text("kind"), Name = r.Text("name"), AtWake = true, At = OpenEdge + Dir(upDeg + r.Number("bearing_deg")) * r.Number("dist_m") }); }
+        // CRASH-FIRES-1: the same fires with the same names (so the same hours and wood), but each belongs to a piece of the wreck. The two other hulls get one each, the far one goes to the outermost piece without a fire,
+        // each of the rest to the piece that lies farthest from any fire. The old wake fire is never lit on a rebuilt crash, so it is handed out last and takes no lit one's piece.
+        public string[] FireOf; // which piece each fire belongs to, by the fires' order; null: no piece
+        void FiresAtPieces()
+        {
+            var rows = FireRows("line"); int first = Fires.Count, far0 = first + rows.Count; foreach (var r in rows) Fires.Add(new FirePlace { Kind = r.Text("kind"), Name = r.Text("name") }); foreach (var r in FireRows("stand")) Fires.Add(new FirePlace { Kind = r.Text("kind"), Name = r.Text("name") });
+            FireOf = new string[Fires.Count]; var free = new List<Put>(); foreach (var p in Puts) if (!p.Wake) free.Add(p); var set = new List<Vector2>(); for (int k = 0; k < first; k++) set.Add(Fires[k].At);
+            void Give(int k, Put p)
+            {   // a side of the piece picked by the seed; the first of 12 round it that is clear of every piece and of the fires already given
+                float a0 = 360f * H01(Seed, 60 + k, 1), off = Mathf.Lerp(R.FireOffPieceLoM, R.FireOffPieceHiM, H01(Seed, 60 + k, 2)); var at = Vector2.zero; bool ok = false;
+                for (int n = 0; n < 12 && !ok; n++)
+                {
+                    var d = Dir(a0 + (n % 2 == 0 ? 1 : -1) * ((n + 1) / 2) * 30f); float m = 0f; while (m < 40f && p.Inside(p.Centre + d * m, off)) m += 0.25f; var q = p.Centre + d * m; ok = Vector2.Distance(q, Pile) >= 4f;
+                    foreach (var o in Puts) if (o.Inside(q, 2.5f)) ok = false; foreach (var o in set) if (Vector2.Distance(o, q) < 5f) ok = false; if (ok || n == 0) at = q;
+                }
+                var f = Fires[k]; f.At = at; Fires[k] = f; FireOf[k] = p.Name; set.Add(at); free.Remove(p);
+            }
+            Put Best(System.Func<Put, float> of) { Put b = null; float m = float.MinValue; foreach (var p in free) { float v = of(p); if (v > m) { m = v; b = p; } } return b; }
+            Put Lonely() => Best(p => { float m = float.MaxValue; foreach (var q in set) m = Mathf.Min(m, Vector2.Distance(q, p.Centre)); return m; });
+            var order = new List<int>(); for (int k = first; k < far0; k++) if (Fires[k].Name != UnlitName) order.Add(k); int next = 0;
+            foreach (var p in Puts.ToArray()) if (p.WalkIn && !p.Wake && next < order.Count) Give(order[next++], p);
+            for (int k = far0; k < Fires.Count && free.Count > 0; k++) Give(k, Best(p => Vector2.Distance(p.Centre, Stand)));
+            while (next < order.Count && free.Count > 0) Give(order[next++], Lonely());
+            for (int k = first; k < far0; k++) if (Fires[k].Name == UnlitName && free.Count > 0) Give(k, Lonely());
+        }
+        public const string UnlitName = "F1"; // the fire at the old wake spot (NIGHT-FIX-1: he wakes at the hull, so it is not lit)
+        // the nearest place to where it stands that is clear, dry and (when asked) on a dry way from him
+        bool FireNear(int k, float outM, System.Func<Vector2, bool> way)
+        {
+            var c = Fires[k].At; for (float m = 0f; m <= outM; m += 0.5f) { int n = m == 0f ? 1 : Mathf.CeilToInt(m * 8f); for (int a = 0; a < n; a++) { var q = c + Dir(a * 360f / n) * m; if (!FireClear(k, q) || !FireDry(q) || (way != null && !way(q))) continue; var f = Fires[k]; f.MovedM += m; f.At = q; Fires[k] = f; return true; } } return false;
+        }
+        /// <summary>How far a fire stands from the edge of the piece it belongs to, m; -1: it belongs to none</summary>
+        public float FireOffM(int k) { if (FireOf == null || k >= FireOf.Length || FireOf[k] == null) return -1f; foreach (var p in Puts) if (p.Name == FireOf[k]) { float m = 0f; while (m < 60f && !p.Inside(Fires[k].At, m)) m += 0.1f; return m; } return -1f; }
         void FiresAlong()
         {
+            if (FiresAtWreckOn) { FiresAtPieces(); return; }
             int k = 0; foreach (var r in FireRows("line")) { float j = r.Number("jitter_m"); Fires.Add(new FirePlace { Kind = r.Text("kind"), Name = r.Text("name"), At = PathAt(r.Number("up_m") + Jit(Seed, 20 + k, 11, j), r.Number("right_m") + Jit(Seed, 20 + k, 13, j)) }); k++; }
             foreach (var r in FireRows("stand"))
             {   // as far from his place as ever; on a curved line it lies on the line, not off beside it
@@ -782,6 +818,7 @@ namespace GE.Survival.CrashWatch
         {
             for (int k = 1; k < Fires.Count; k++)
             {
+                if (FireOf != null) { if (Fires[k].AtWake) continue; var walk = Reach(160f); if (!walk(Fires[k].At) && !FireNear(k, 12f, walk)) Notes.Add($"the fire {Fires[k].Name} at {FireOf[k]} has NO dry way"); continue; }
                 var f = Fires[k]; if (f.Kind != "far" || f.AtWake) continue; var ok = Reach(160f); if (ok(f.At)) continue; var to = f.At - Stand; float m = to.magnitude, b = Bearing(to); bool found = false;
                 for (float a = 3f; a <= 180f && !found; a += 3f) for (int s = -1; s <= 1 && !found; s += 2) { var q = Stand + Dir(b + s * a) * m; if (FireClear(k, q) && FireDry(q) && ok(q)) { float d = Vector2.Distance(q, f.At); f.At = q; f.MovedM += d; Fires[k] = f; found = true; FarFireNote = $"the far fire had no dry way: moved {s * a:+0;-0} deg round the crash, {d:0} m, still {m:0} m from him"; } }
                 if (!found) FarFireNote = "the far fire has NO dry way, on any side at its distance"; Notes.Add(FarFireNote);
@@ -798,6 +835,7 @@ namespace GE.Survival.CrashWatch
         {
             for (int k = 1; k < Fires.Count; k++)
             {
+                if (FireOf != null) { if (!Fires[k].AtWake && !(FireClear(k, Fires[k].At) && FireDry(Fires[k].At))) FireNear(k, 12f, null); continue; } // a fire of a piece stays by its piece
                 var f = Fires[k]; if (f.AtWake) continue; var from = f.At; float side = Vector2.Dot(f.At - WakePut.At, RightUp) >= 0f ? 1f : -1f; // the wake place's fires never move
                 for (int n = 0; n < 40; n++)
                 {
@@ -819,7 +857,9 @@ namespace GE.Survival.CrashWatch
             for (int k = 0; k < Fires.Count; k++) { float d = Vector2.Distance(Stand, Fires[k].At); if (Fires[k].Kind == "ring" && d >= 40f && d <= 70f) ringN++; if (d >= 100f && d <= 130f) farN++; for (int j = 0; j < k; j++) minPair = Mathf.Min(minPair, Vector2.Distance(Fires[j].At, Fires[k].At)); }
             void Range(string what, float v, float lo, float hi) { if (v < lo - 0.05f || v > hi + 0.05f) { Ok = false; Notes.Add($"OUT OF RANGE: {what} {v:0.0} (rule {lo:0.#} to {hi:0.#})"); } }
             Range("fires at the start", Fires.Count, 8, 10); Range("his place to the hull fire, m", standFire, 1.2f, 1.5f); Range("near fire from the open edge, m", nearM, 4f, 6f); Range("second fire from the open edge, m", secM, 12f, 16f);
-            Range("fires in the middle ring (40 to 70 m)", ringN, 3, 5); Range("far fires (100 to 130 m)", farN, 0, 1); Range("nearest two fires, m", minPair, 4f, 45f); Range("the pile from his place, m", pileM, 5f, 7f);
+            if (FireOf == null) { Range("fires in the middle ring (40 to 70 m)", ringN, 3, 5); Range("far fires (100 to 130 m)", farN, 0, 1); }
+            else for (int k = 1; k < Fires.Count; k++) if (!Fires[k].AtWake) Range($"the fire {Fires[k].Name} from its piece {FireOf[k]}, m", FireOffM(k), 2.4f, 15f);
+            Range("nearest two fires, m", minPair, 4f, 45f); Range("the pile from his place, m", pileM, 5f, 7f);
             foreach (var f in Fires) if (f.Kind != "hull" && Vector2.Distance(f.At, Pile) < 4f) { Ok = false; Notes.Add("OUT OF RANGE: a fire stands under 4 m from the pile"); }
             foreach (var f in Fires) if (!f.AtWake && !FireDry(f.At)) { Ok = false; Notes.Add($"OUT OF RANGE: the {f.Kind} fire has no dry ground within {R.FireSeekM:0} m"); }
             // GUARD of layer 4 (director 12-29): the crash may lie on steep land, up to R.WakeLandDeg under the wake place; the shelf makes the ground for the fire and the pile
@@ -848,7 +888,7 @@ namespace GE.Survival.CrashWatch
             sb.Append(Rolled() + "\n");
             sb.Append($"seed {Seed}: wind blows toward {WindToward:0}, the slide heads {SlideDeg:0}; he wakes at ({Stand.x:0.0}, {Stand.y:0.0}) in {R.WakeHull}, land unevenness {RoughM:0.0} m, {Vector2.Distance(Stand, HullFire):0.00} m from its fire, {Vector2.Distance(Stand, Site):0.0} m from the start site{(ShiftUpM != 0f || ShiftRightM != 0f ? $" (the whole site shifted {ShiftUpM:0} m upwind, {ShiftRightM:0} m right, to lie dry and even)" : "")}; {(Ok ? "IN RANGE" : "NOT IN RANGE")}");
             foreach (var p in Puts) sb.Append($"\n   {p.Name} at ({p.At.x:0.0}, {p.At.y:0.0}) turned {Mathf.Repeat(p.Yaw, 360f):0}, {Vector2.Dot(p.At - WakePut.At, UpSlide):0} m up the slide and {Vector2.Dot(p.At - WakePut.At, RightUp):0} m right; sunk {p.Sink * 100f:0} cm, pivot height {p.PivotY:0.00}{(p.BedA != p.BedB ? $", bed leans {p.PitchDeg:0.0} degrees" : "")}");
-            for (int k = 0; k < Fires.Count; k++) { var f = Fires[k]; var d = f.At - HullFire; sb.Append($"\n   fire {k + 1} ({f.Kind}) at ({f.At.x:0.0}, {f.At.y:0.0}): {Vector2.Distance(Stand, f.At):0.0} m from his place, {(k == 0 ? "-" : $"{Mathf.DeltaAngle(WindToward + 180f, Bearing(d)):+0;-0} degrees off upwind from the hull fire")}, {(k == 0 ? "-" : $"{Vector2.Distance(OpenEdge, f.At):0.0} m from the open edge")}{(f.MovedM > 0.01f ? $", moved {f.MovedM:0.0} m clear" : "")}"); }
+            for (int k = 0; k < Fires.Count; k++) { var f = Fires[k]; var d = f.At - HullFire; sb.Append($"\n   fire {k + 1} ({f.Kind}) at ({f.At.x:0.0}, {f.At.y:0.0}): {Vector2.Distance(Stand, f.At):0.0} m from his place, {(k == 0 ? "-" : $"{Mathf.DeltaAngle(WindToward + 180f, Bearing(d)):+0;-0} degrees off upwind from the hull fire")}, {(k == 0 ? "-" : $"{Vector2.Distance(OpenEdge, f.At):0.0} m from the open edge")}{(f.MovedM > 0.01f ? $", moved {f.MovedM:0.0} m clear" : "")}{(FireOf != null && FireOf[k] != null ? $"; {FireOffM(k):0.0} m off {FireOf[k].Replace("Hauler_", "")}" : "")}"); }
             sb.Append($"\n   the pile at ({Pile.x:0.0}, {Pile.y:0.0}), {Vector2.Distance(Stand, Pile):0.0} m from his place; {Stamps.Count} stamps ({Banks.Count} banks)");
             foreach (var n in Notes) sb.Append("\n   " + n);
             return sb.ToString();
