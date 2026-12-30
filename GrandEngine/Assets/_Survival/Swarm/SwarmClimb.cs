@@ -112,7 +112,7 @@ namespace GE.Survival.Swarm
         // ---- the climb itself: to the foot, up the face, over the edge, along the top, down (climbed, or dropped off) ----
         enum High : byte { No, Walk, Up, Top, Down, Fall }
         readonly High[] high = new High[Max]; readonly Vector3[] highDir = new Vector3[Max], highAt = new Vector3[Max]; readonly int[] highCell = new int[Max]; readonly float[] highT = new float[Max], highV = new float[Max], highFrom = new float[Max]; float[] faceBusy;
-        public string ClimbNote(int k) { if (!InWindow(Pos[k])) return $"off the map at {Pos[k]:0.0}"; int c = Idx(Pos[k]); var pl = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; var f = MapOf(k, pl); var h = pl == main ? mainHigh : toPlayerHigh; return $"{Doing[k]} {high[k]} look {Look[k]} run-to {HasRunTo[k]} at {Pos[k]:0.00} {(f.High ? "climb map" : "plain map")} cost {f.Cost[c]} way {f.Dir[c]:0.0} (climb map cost {(h != null ? h.Cost[c] : -1)}) speed {Vel[k].magnitude:0.0}"; } // gates
+        public string ClimbNote(int k) { if (!InWindow(Pos[k])) return $"off the map at {Pos[k]:0.0}"; int c = Idx(Pos[k]); var pl = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; var f = MapOf(k, pl); var h = pl == main ? mainHigh : toPlayerHigh; return $"{Doing[k]} {high[k]} look {Look[k]} run-to {HasRunTo[k]} at {Pos[k]:0.00} {(f.High ? "climb map" : "plain map")} cost {f.Cost[c]} way {f.Dir[c]:0.0} (climb map cost {(h != null ? h.Cost[c] : -1)}) speed {Vel[k].magnitude:0.0}, sides taken {faceNo[k] / 1000}, not to be reached {faceNo[k] % 1000}"; } // gates
         public bool OnWall(int k) => high[k] >= High.Up;
         public int HighFalls; /* read-out: let go of a wall (it broke, or a small drop) */ public readonly System.Collections.Generic.List<string> FallWhy = new System.Collections.Generic.List<string>(); void Fall(int k, string why) { HighFalls++; if (FallWhy.Count < 40) FallWhy.Add($"{why}: machine {k} at {Pos[k]:0.00}, way {highDir[k]:0.0}, far edge {(edgeFar[k] ? edgeF[k].ToString("0.00") : "none")}, round it {edgeA[k]:0.00}"); high[k] = High.Fall; highV[k] = 0f; climbPitch[k] = 0f; }
         float LandY(Vector3 p, float over) { float g = FeetY(Host.Ground, p.x, p.z), d = SwarmFace.Ray(p + Vector3.up * over, Vector3.down, over + Mathf.Max(0f, p.y - g)); return d >= 0f ? Mathf.Max(g, p.y + over - d) : g; }
@@ -126,6 +126,7 @@ namespace GE.Survival.Swarm
                 }
             return false;
         }
+        readonly int[] faceNo = new int[Max]; // read-out: the last time it found no side: taken x 1000 + not to be reached
         const int FaceLook = 3; // cells ahead on its way; it looks along the face twice as far as for a low wall (climbSpreadM)
         // its way leads up a side a few steps on: it takes the nearest one there with nobody at its foot (the others may stand and gnaw in front of it). True = it is on its way there
         bool TryFace(int k, Vector3 p, Vector2 f, Flow on)
@@ -136,14 +137,14 @@ namespace GE.Survival.Swarm
                 f = on.Dir[a]; dx = f.x > 0.1f ? 1 : f.x < -0.1f ? -1 : 0; dz = f.y > 0.1f ? 1 : f.y < -0.1f ? -1 : 0; if (dx == 0 && dz == 0) return false; int x = a % fnx + dx, z = a / fnx + dz; if (x < 0 || z < 0 || x >= fnx || z >= fnz) return false;
                 int n = z * fnx + x; if (IsUp(n, on.Floor)) { if ((dx != 0 && dz != 0) || StepHigh(a, n, on.Floor) < 0) return false; b = n; break; } a = n;
             }
-            if (b < 0) return false; int side = dx > 0 ? 0 : dx < 0 ? 1 : dz > 0 ? 2 : 3; float now = Time.time;
+            if (b < 0) return false; int taken = 0, shut = 0; int side = dx > 0 ? 0 : dx < 0 ? 1 : dz > 0 ? 2 : 3; float now = Time.time;
             for (int r = 0; r <= Mathf.CeilToInt(settings.climbSpreadM * 2f / fc); r++) for (int s = -1; s <= 1; s += 2) for (int t = 0; t <= r * 2; t++) // t: a wall at an angle to the map steps in or out along its length
                 {
                     if (r == 0 && s > 0) continue; int c = b + s * r * (dx != 0 ? fnx : 1) + (t % 2 == 0 ? t / 2 : -(t + 1) / 2) * (dz * fnx + dx), o = c - dz * fnx - dx; if (c < 0 || o < 0 || c >= wall.Length || o >= wall.Length || Mathf.Abs(c % fnx - b % fnx) > r || Mathf.Abs(o % fnx - c % fnx) > 1 || IsUp(o, on.Floor) || !IsUp(c, on.Floor) || faceBusy[c] > now || StepHigh(o, c, on.Floor) < 0) continue;
-                    int q = c * 4 + (side ^ 1); if (FootTaken(k, sideAt[q] - sideIn[q] * 0.6f) || (o != Idx(p) && !LineOpen(p, CellMid(o)))) continue;
+                    int q = c * 4 + (side ^ 1); if (FootTaken(k, sideAt[q] - sideIn[q] * 0.6f)) { taken++; continue; } if (o != Idx(p) && !LineOpen(p, CellMid(o)) && !LineOpen(p - sideIn[q] * 1.2f, CellMid(o))) { shut++; continue; } // or seen from a step back: that is how it walks along a wall, and round its corner
                     faceBusy[c] = now + 3f; high[k] = High.Walk; highCell[k] = c; highDir[k] = sideIn[q]; highAt[k] = sideAt[q]; highT[k] = now; return true;
                 }
-            return false; // every side near is taken: it waits its turn, pressing on
+            faceNo[k] = taken * 1000 + shut; return false; // every side near is taken: it waits its turn, pressing on
         }
         const float OffM = 0.05f; float FeetReach(int k, float level) => Mathf.Lerp(level, BodyM.x * 0.5f + OffM, Mathf.Abs(climbPitch[k]) / 80f); // from the body's middle to its feet: on a face it hugs it
         // ---- over an edge: the body's middle goes round it in a quarter turn, its front feet already past the edge, its back feet still before it ----
