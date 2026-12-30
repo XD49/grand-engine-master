@@ -254,3 +254,4 @@
 - [One weight: fire uses drawn](one-weight-fire-uses-drawn.md) — 30 Dec DECIDED: fire burns the drawn weight (volume x density); sticks last ~10x; he tunes sizes later
 - [Forest play 1 verdict](forest-play-1-verdict.md) — 30 Dec: likes it; fires at every wreck piece, rocks missing (no axe), every tree a real log; next = crafting/building/inventory tuning
 - [Hammer build mode](hammer-build-mode.md) — 30 Dec DECIDED: hammer held = build mode, no build tab; pieces have health + material tag; repair; refund by health
+- [Biomes talk 30 Dec](biomes-talk-12-30.md) — tier 1 first, forest = centre tier 1 biome, tier 1 = ~50% of content, TRY biomes from geography, keep the 15-landform version
