@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-30T09:38:15Z
+---
+THE FIRE ON THE DRAWN WEIGHT, FIRST NUMBERS (local 176dfb509, not pushed: one of our own new tests compared the wrong weight and runs again). The switch is haul.one_weight itself, no second one. OFF is today's fire to the bit. OFF against ON: a stick 0.11 against 1.13 kg; a split log 2.1 against 8.6. A small start of 6 kindling and 6 sticks: all kindling in flame after 7 s against 23 s; it flames 3.4 min against 21 min. The crash fire's first night, two hull pieces: 0.83 against 3.3 kg; it flames 68 percent of the night against all of it. Sticks he must feed by hand in a night: 2 to 4 against none. The torch in the hand: 4.9 min against 50 min; the wind that blows it out is unchanged. What one match lights: unchanged. The fire's words go out at the same moment as the fire, ON and OFF. ONE THING THAT BREAKS WITH ON: a single stick or piece of kindling lying alone, fully lit, loses its flame at once and only glows (67 min for a stick); OFF it flames 8 min. Reported, not mended; the Coder finds out which rule does it and from how many sticks the flame holds. FOR THE DIRECTOR TO KNOW, a fact and no advice: with ON the first night needs no feeding any more. Still to come: warmth over time, the trunk, the finished page.
