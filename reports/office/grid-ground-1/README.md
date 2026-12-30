@@ -9,7 +9,7 @@ Office, 30 December. Ordered by home (mail `20261230-115555`). A study from the 
 - **Today you cannot build on a slope steeper than about 10 to 14 degrees.** With your idea you can.
 - **Snow, footprints and packed trails ride along.** They lie on the ground as a layer and move up or down with it.
 - **Some things do not follow by themselves:** sticks, stones and logs already lying there, trees, the wreck's pieces, a burning fire, and the enemies' map. Each would float, sink or be buried. The simple rule: a square with something on it does not move.
-- **A step in the ground is not a wall.** The ground cannot make a upright face. A half-metre step comes out as a short bank, half a metre long and 45 degrees steep. You walk up it, and so do the machines. A one-metre step comes out as a 63-degree bank: closed to you and to them.
+- **A step in the ground is not a wall.** The ground cannot make an upright face. A half-metre step comes out as a short bank, half a metre long and 45 degrees steep. You walk up it, and so do the machines. A one-metre step comes out as a 63-degree bank: closed to you and to them.
 - **Snapping every square near a piece (your shape a) does not give a flat floor under a big build.** On a 20-degree slope a 6 by 6 build stands on 5 different levels. That is the nature of a slope, not a fault of the code.
 - **One flat floor under a whole build moves a lot of earth.** A 6 by 6 build on a 20-degree slope would cut 1.4 m into the hill and move 64 cubic metres. On 10 degrees it is 0.7 m and 31 cubic metres.
 - **Posts and walls already standing do not move with the ground.** So a square that carries a piece must never change. The first piece on a square fixes its level.
@@ -49,11 +49,11 @@ So a changed square is not a new layer to invent. The question is who reads the 
 
 **Can it be done per 1 m square?** READ: yes, per 0.5 m point. A 1 m square is 3 x 3 points with its edges, or 2 x 2 if the square lies between points.
 
-**A limit that matters for the look.** READ: between points the height is bilinear (`GroundData.cs:71, 495-503`). WORKED OUT: there is no upright face. Two neighbouring points at different levels give a ramp 0.5 m long: 0.25 m = 27 degrees, 0.5 m = 45 degrees, 1.0 m = 63 degrees. A square of 1 m then has at most 0.5 m of flat top beside a riser. The dig scenes have a finer ground over the same data (`Dig2/FineGround.cs:105`, used by the grid at `GridBuild.cs:243`); I did not read how fine it is or what it costs.
+**A limit that matters for the look.** READ: between points the height is bilinear (`GroundData.cs:70, 495-503`). WORKED OUT: there is no upright face. Two neighbouring points at different levels give a ramp 0.5 m long: 0.25 m = 27 degrees, 0.5 m = 45 degrees, 1.0 m = 63 degrees. A square of 1 m then has at most 0.5 m of flat top beside a riser. The dig scenes have a finer ground over the same data (`Dig2/FineGround.cs:105`, used by the grid at `GridBuild.cs:243`); I did not read how fine it is or what it costs.
 
 **What one change costs.** 
-- READ: the change itself is one dictionary write and one event (`GroundData.cs:293-297`).
-- READ: the drawn chunk (32 m) and its collider are made again: at once for a player's edit (`Core/GroundChunks.cs:326-331`), the collider "4-5 ms a chunk (laptop)" (`:382`, a comment, not a run of ours).
+- READ: the change itself is one dictionary write and one event (`GroundData.cs:292-297`).
+- READ: the drawn chunk (32 m) and its collider are made again: at once for a player's edit (`Core/GroundChunks.cs:326-331`), the collider "4-5 ms a chunk (laptop)" (`:382`, a comment in the code, not a run of ours).
 - MEASURED, old: "worst chunk rebuild" 18 to 27 ms on 10 Dec (`reports/session-log/2026-12-10 Coder 4 - S0-MOVE*.md`), in the valley scene of that day, before the PERF work. Not the real land of today.
 - **Not measured: a levelled 5 x 5 m box on the real land.** The test: as `Core/Tests/PerfChunkTests.cs:31-32, 93-119` digs a 3 x 3 patch, level a 5 x 5 m box on `TerrainOne`'s window, call `FlushTracked`, time the frame; once inside one chunk and once on a corner of four.
 - Memory: 4 floats a changed point (`GroundData.cs:53-59`), plus the dictionary's own cost. GUESSED: under 100 bytes a point, so 500 squares (about 2,000 points) under 200 KB.
@@ -66,7 +66,7 @@ So a changed square is not a new layer to invent. The question is who reads the 
 |---|---|---|
 | The drawn ground and its collider | Yes | READ `GroundChunks.cs:129` hears every change |
 | Snow depth and its drawing | Yes | READ `GroundData.cs:147-161`: the surface is ground plus snow, one layer per point. The snow rides up or down, its depth unchanged |
-| Footprints and packed trails | Yes | READ: packed and loose are numbers of the same point (`:77-80`); the fine prints hear changes (`Core/SnowPrints.cs:56`) |
+| Footprints and packed trails | Yes | READ: packed and loose are numbers of the same point (`:82`); the fine prints hear changes (`Core/SnowPrints.cs:56`) |
 | Drifting snow | Yes | READ `Snow/ValleyDrift.cs:76, 118` reads `GroundAt`. GUESSED: snow will gather at the foot of risers |
 | The player | Yes | He walks on the collider (`Core/Walker.cs:135`) |
 | Fire wood, held and laid pieces | Partly | READ `Core/RestRule.cs:22-40`: a piece wakes and settles when its ground is "dug, levelled or melted". But in the fire scene ground that **rises** under a piece buries it (`:36-38`, `FireScene/WoodBodies.cs:86`) |
@@ -85,7 +85,7 @@ So a changed square is not a new layer to invent. The question is who reads the 
 
 READ.
 - The window's changes are in the save already: `Terrain/TerrainOne.cs:271-277` (`WriteWindow`), `GroundWindow.cs:216-250`. A page with any change is kept whole.
-- One page costs (`GroundData.cs:385-395`): 2 floats for every point's snow = 64 x 64 x 8 = 32,768 bytes, plus 20 bytes for each changed point, plus its water if it has some.
+- One page costs (`GroundData.cs:386-395`): 2 floats for every point's snow = 64 x 64 x 8 = 32,768 bytes, plus 20 bytes for each changed point, plus its water if it has some.
 
 WORKED OUT, 500 changed squares:
 - About 2,000 changed points x 20 bytes = **40 KB**.
@@ -98,7 +98,7 @@ WORKED OUT, 500 changed squares:
 GUESSED, from what was read.
 - **The order of changes matters.** Whether a square may move depends on what stands on it at that moment. So the host must decide and send each change; a guest must not work it out for itself.
 - **Send heights, not rules.** The result of a levelling is a few points with a height each. Sent as numbers, both PCs hold the same ground whatever their floats do.
-- **A guest that joins late** needs the host's changed pages. The page format for the save (`GroundData.cs:385`) can carry them.
+- **A guest that joins late** needs the host's changed pages. The page format for the save (`GroundData.cs:386`) can carry them.
 - **Loose things that wake and fall** (`RestRule`) are physics and will not land the same on two PCs. The host owns where they come to rest.
 - Nothing in the ground layer itself stands in the way: it is small, sparse data keyed by world point.
 
@@ -140,7 +140,7 @@ WORKED OUT by `slope_sums.py` on a plane, squares of 1 m along the world's axes.
 - **The 1 m cap of (b) never bites.** A square that snaps to the nearest half metre of its own middle moves 0.25 m there and at most 0.53 m at a corner, on any of the three slopes. The cap only matters for (c).
 - **Neither (a) nor (b) gives a level floor under a build.** They give a stair. Building pieces stand a whole metre high (`Loop/Grid/GridWall.cs:18`) on the level of their own square (`GridBuild.cs:281-286`), so walls on a stair of half steps stand at half heights beside each other. That is look question 2.
 - **(c) is the level floor, and it is dear.** At 20 degrees a 6 x 6 floor cuts 1.42 m and leaves a bank of up to 56 degrees above it. At 35 degrees it is 2.73 m. With a 1 m cap, one level carries a 6 x 6 build up to about 14 degrees and a 3 x 3 build up to about 25 (WORKED OUT: half the build's width times the slope).
-- **Today's rule** (5 heights of a square within 0.25 m, `GridBuild.cs:14, 46`) passes a square up to 14 degrees when it lies along the slope and 10 degrees when turned 45. Past that he cannot build at all today.
+- **Today's rule** (5 heights of a square within 0.25 m, `GridBuild.cs:14, 48`) passes a square up to 14 degrees when it lies along the slope and 10 degrees when turned 45. Past that he cannot build at all today.
 
 **When a riser becomes a wall.**
 
