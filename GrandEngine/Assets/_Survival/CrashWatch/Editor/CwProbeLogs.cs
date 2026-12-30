@@ -18,10 +18,11 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void GSay(string s) => Say(s); static void GGate(bool ok, string s) { if (!ok) logsBad++; Say($"  {(ok ? "PASS" : "FAIL")} {s}"); }
         static IEnumerator RunLogs()
         {
-            logsBad = 0; CrashWatchRig.PlayOn = true; yield return Up6(); var r = CrashWatchRig.I; var L = r ? r.Lay : null; if (T == null || !r || !r.CrashLaid || L == null || L.Lane == null) { Say("FAIL the crash world with its lane did not come up"); Done(2); yield break; }
-            CrashWatchPatrol.ProbeOff = true; if (CrashWatchPatrol.I) CrashWatchPatrol.Lay(r); var cb = Object.FindAnyObjectByType<ColdBody>(); var axe = Object.FindAnyObjectByType<WoodAxe>(); var fire = Object.FindAnyObjectByType<WoodFireRig>(); var lane = L.Lane;
+            logsBad = 0; CrashWatchRig.PlayOn = true; CrashWatchPatrol.ProbeOff = false; CrashWatchPatrol.ProbeHold = true; /* the rifle is handed out (the start's black waits for it), no machine comes */ yield return Up6(); var r = CrashWatchRig.I; var L = r ? r.Lay : null; if (T == null || !r || !r.CrashLaid || L == null || L.Lane == null) { Say("FAIL the crash world with its lane did not come up"); Done(2); yield break; }
+            var cb = Object.FindAnyObjectByType<ColdBody>(); var axe = Object.FindAnyObjectByType<WoodAxe>(); var fire = Object.FindAnyObjectByType<WoodFireRig>(); var lane = L.Lane;
             IEnumerator Wait(float s) { float t = Time.time; while (Time.time - t < s) { if (cb) { cb.Warmth = 100f; cb.Health = 100f; } yield return null; } }
             { float t = Time.time; while (!r.HullNightLaid && Time.time - t < 60f) yield return Wait(0.5f); } yield return Wait(20f);
+            { float t = Time.realtimeSinceStartup; while (CrashWatchRestart.KeysDead && Time.realtimeSinceStartup - t < 240f) yield return Wait(0.5f); GGate(!CrashWatchRestart.KeysDead, $"the start's black has lifted and his keys live"); var pt = CrashWatchPatrol.I; if (pt && pt.Swarm) pt.Swarm.Clear(); }
             var pl = T.Player.transform; var logs = r.LogsNow; string on = CrashLogs.On ? "ON" : "OFF"; Vector2 mid = L.PathAt(35f, 0f);
             { float best = -1f; for (float s = 10f; s < lane.LongM; s += 5f) { var c = L.PathAt(s, 0f); int n = 0; foreach (var d in lane.Lying) if (CrashLane.Seg(c, V2(d.A), V2(d.B)) < 18f) n++; if (n > best) { best = n; mid = c; } } Say($"  the fullest place of the lane is {Vector2.Distance(mid, L.Stand):0} m from him, {best} felled trunks within 18 m"); }
             GGate(CrashLogs.On == (logs != null), $"seed {T.Seed}: crash.real_logs is {on}, the logs' own script is {(logs ? "there" : "not there")}");
