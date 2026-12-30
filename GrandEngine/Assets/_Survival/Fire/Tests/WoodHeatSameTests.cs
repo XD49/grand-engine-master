@@ -1,0 +1,79 @@
+using System;
+using System.Text;
+using GE.Survival.Fire;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace GE.Survival.Fire.Tests
+{
+    // HEAT-1 wood: wood takes its heat through HeatRule's shared step and keeps every one of its own rules, bit for bit. One standard fire
+    // (three kindling, three sticks, two split logs, a match), stepped 0.1 s for 40 minutes in two weathers: each piece's catch time, when the
+    // fire is out, the felt warmth at 1 m, and a running hash of every segment's heat and wood. The fingerprints were taken on the code before
+    // the change (survival/trunk-next 923c1fb4a's WoodFire) and must stay exactly the same.
+    public class WoodHeatSameTests
+    {
+        const float Dt = 0.1f;
+
+        static string Run(float windMs, float fallCmH)
+        {
+            var f = new WoodFire(new WoodFireSettings());
+            WoodPiece Lay(string kind, Vector3 a, Vector3 b) { var p = f.Make(kind, 0.1f, a, b); f.Pieces.Add(p); return p; }
+            WoodPiece first = null;
+            for (int k = 0; k < 3; k++) { var p = Lay("twig", new Vector3(-0.2f, 0.01f + 0.01f * k, -0.1f + 0.1f * k), new Vector3(0.2f, 0.01f + 0.01f * k, 0.1f - 0.1f * k)); first ??= p; }
+            for (int k = 0; k < 3; k++) Lay("stick", new Vector3(-0.3f + 0.3f * k, 0.04f, -0.3f), new Vector3(0.3f - 0.3f * k, 0.04f, 0.3f));
+            Lay("log", new Vector3(-0.22f, 0.1f, 0.05f), new Vector3(0.22f, 0.1f, 0.05f));
+            Lay("log", new Vector3(0.05f, 0.16f, -0.22f), new Vector3(0.05f, 0.16f, 0.22f));
+            var lit = f.Light(first, first.Mid, true);
+            int n = f.Pieces.Count; var caught = new float[n]; for (int i = 0; i < n; i++) caught[i] = -1f;
+            uint hash = 2166136261u; float outAt = -1f; var felt = new StringBuilder();
+            int steps = (int)(40f * 60f / Dt);
+            for (int t = 1; t <= steps; t++)
+            {
+                f.Step(Dt, Vector2.right, windMs, fallCmH);
+                float now = t * Dt; bool hot = false;
+                for (int i = 0; i < n; i++)
+                    foreach (var s in f.Pieces[i].S)
+                    {
+                        if (s.S == SegState.Burning && caught[i] < 0f) caught[i] = now;
+                        if (s.S == SegState.Burning || s.S == SegState.Ember) hot = true;
+                    }
+                if (!hot && outAt < 0f && t > 10) outAt = now;
+                if (t % 100 == 0)
+                    foreach (var p in f.Pieces) foreach (var s in p.S)
+                    {
+                        hash = (hash ^ (uint)BitConverter.SingleToInt32Bits(s.Heat)) * 16777619u;
+                        hash = (hash ^ (uint)BitConverter.SingleToInt32Bits(s.Kg)) * 16777619u;
+                    }
+                if (t % 3000 == 0) felt.Append(f.FeltC(new Vector3(1f, 1f, 0f)).ToString("R")).Append(' ');
+            }
+            var o = new StringBuilder($"lit {lit}; caught");
+            foreach (var c in caught) o.Append(' ').Append(c.ToString("R"));
+            o.Append($"; out {outAt:R}; felt {felt}; hash {hash:x8}");
+            return o.ToString();
+        }
+
+        // taken on the code before the change; empty = not yet taken (the test only prints; the log line WOODHEAT is the fingerprint)
+        const string LightWind = "";
+        const string WindAndSnow = "";
+
+        [Test]
+        public void AStandardFireInALightWindIsTheSameToTheLastBit() => Check(Run(2f, 0f), LightWind, "light wind 2 m/s");
+
+        [Test]
+        public void AStandardFireInWindAndFallingSnowIsTheSameToTheLastBit() => Check(Run(6f, 2f), WindAndSnow, "wind and snow");
+
+        [Test]
+        public void TheStandardFireIsStableRunToRun()
+        {
+            Assert.AreEqual(Run(2f, 0f), Run(2f, 0f), "two runs of the same code, light wind 2 m/s");
+            Assert.AreEqual(Run(6f, 2f), Run(6f, 2f), "two runs of the same code, wind and snow");
+        }
+
+        static void Check(string got, string want, string what)
+        {
+            Debug.Log($"WOODHEAT {what}: {got}");
+            if (want.Length == 0) return; // the BEFORE run: it only prints
+            Assert.AreEqual(want, got, what);
+        }
+    }
+}

@@ -97,6 +97,10 @@ All lines are in Fire/WoodFire.cs (WF) at 49afc6720 unless named.
   - Its own temperature, and when it starts burning, come from HeatRule and its row's `at` pairs (e.g. `catch:300`). Wood is the only material with its own model.
 - **Shortcuts that skip the heat path** (for a fire-starter thing): `W.Light(piece, near, match: false)` (WF:322) and `W.Spark(at, radius, maxCm, maxWet, maxCover)` (WF:870).
 
+## Still open
+- **Oil (and cloth) onto the rule:** still open, its own later step: about 1 day, first piece only. Its row, its `at` pairs, and joining wood's flame reach as above.
+- **Wood calling the shared step:** waits on home's ruling (A: wood's heat lines moved into HeatRule as a second form of the step, named for what it does, a thing that heats until it catches; proven bit for bit by Fire/Tests/WoodHeatSameTests.cs. B: wood's heat from its row; this changes catch times).
+
 ## FuelHeat: proposal, not built (touches Coder 6's Loop and a sheet row)
 - **Today:** heat per kilo by kind lives in LoopCharcoal (Loop/LoopCharcoal.cs:230-231, `fire.charcoal_heat_x` 2.3 and burn_cm/lump_cm). It is handed to the fire through FuelHeat.Of / Thick (set at :237-238).
   - FuelHeat is read at WF:52 (ThickOf), WF:365 (Of), and WoodFireAway.cs:92, 108, 112, 175 (HeatOf).

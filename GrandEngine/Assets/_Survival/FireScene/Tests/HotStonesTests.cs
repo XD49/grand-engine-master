@@ -138,5 +138,22 @@ namespace GE.Survival.FireScene.Tests
             Assert.AreEqual(1, HotStones.Warm, "one cobble, not two");
             Assert.AreEqual(Rock(c0, HotStones.WoodFireC(10f), 1f, 600f, 1800f), HotStones.C(key, -10f), 0.5f, "charged 10 min, then cooled 20");
         }
+
+        [Test]
+        public void FiftyWarmCobblesInViewCostPerFrame()
+        {
+            HotStones.On = true; var w = FireAt(Vector3.zero, 10f);
+            var l = new List<FireRocks.Stone>();
+            for (int k = 0; k < 50; k++) { float an = k * 0.1257f, r = 0.4f + 0.05f * (k % 10); l.Add(new FireRocks.Stone { At = new Vector3(Mathf.Cos(an) * r, 0f, Mathf.Sin(an) * r), Thing = new object(), Kg = 2f }); }
+            for (int i = 0; i < 200; i++) HotStones.Tend(w, l, -10f, i / 60.0); // warm up, and the cobbles take heat
+            Assert.AreEqual(50, HotStones.Warm);
+            const int frames = 3000; float sink = 0f;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < frames; i++) { HotStones.Tend(w, l, -10f, (200 + i) / 60.0); sink += HotStones.FeltC(new Vector3(1f, 0f, 0f), -10f, 2.75f); }
+            sw.Stop();
+            double us = sw.Elapsed.TotalMilliseconds * 1000.0 / frames;
+            Debug.Log($"HOTSTONES COST 50 cobbles: {us:F2} us per frame (Tend + one felt warmth), {frames} frames, check {sink:F0}");
+            Assert.Less(us, 2000.0, "far under a frame's budget");
+        }
     }
 }
