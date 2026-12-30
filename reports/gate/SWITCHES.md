@@ -280,3 +280,11 @@
 - **Default: OFF.** Off is the fire of today: charred wood stays where it is.
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
+
+### One store for kept changes (shadow)
+
+- **Its name in the file:** `kept.store`
+- **What it does:** nothing he can see yet. The things he picks up are also written into the new store of kept changes, each under its own lasting id, and at every save the store is compared with today's list. A difference is said in the Console (`KEPT items: the store and today's list differ`). The game still goes by today's list alone. The save gets one more part at its end, the store's things; a save made with the switch off still loads.
+- **Default: OFF.** Off is today: no store, no id is made, and the save is today's save byte for byte.
+- **To turn it on:** write `kept.store,1`
+- **To turn it off again:** delete the row, or write `kept.store,0`
