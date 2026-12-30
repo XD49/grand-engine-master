@@ -22,6 +22,7 @@ namespace GE.Survival.Hud.EditorTools
     {
         public static void Hollow() => HollowBegin("small_hollow.txt", RunHollow());
         public static void HollowCost() => HollowBegin("small_hollow_cost.txt", RunHollowCost(), false);
+        public static void HollowSquare() => HollowBegin("small_hollow_square.txt", RunHollowSquare());
         static void HollowBegin(string to, IEnumerator run, bool fixedStep = true)
         {
             EditorSceneManager.OpenScene(SleeperStart.LoopScene);
@@ -335,6 +336,84 @@ namespace GE.Survival.Hud.EditorTools
                 yield return HollowStill("5_after_a_load", nearAt);
             }
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
+        }
+
+        // the thin square line in the snow round a hollow: does the fine snow layer draw it for a footprint too, with every switch off?
+        // By day, from the same eye as the other pictures. Then the light is changed bit by bit, to see what makes the line
+        static IEnumerator RunHollowSquare()
+        {
+            yield return HollowWorld();
+            Say(!FirePits.SmallOn, "fire.small_hollow is off");
+            var home = O.Valley.Player.transform.position;
+            var he = Ground(home + new Vector3(60f, 0f, -30f));
+            O.Move.Place(he, 90f);
+            yield return Kept(4);
+            var bare = Ground(he + new Vector3(4f, 0f, 4f));
+            yield return HollowStill("sq0_bare_snow", bare);
+            var foot = Ground(he + new Vector3(8f, 0f, 4f));
+            Fine.PressSole(foot, Vector3.forward, 0.16f, 0.07f, O.Valley.Ground.FirmHeight(foot.x, foot.z));
+            yield return Kept(2);
+            yield return HollowStill("sq1_one_footprint", foot);
+            int n = Fine.PressBowl(bare, 0.35f, 0.14f, 0.15f);
+            Log($"PressBowl alone, no fire: {n} points");
+            yield return Kept(2);
+            yield return HollowStill("sq2_bowl_alone", bare);
+
+            var chunks = O.Valley.Chunks.GetComponentsInChildren<MeshRenderer>(true);
+            var prints = Fine.GetComponentsInChildren<MeshRenderer>(true).Where(r => !chunks.Contains(r)).ToArray();
+            Log($"{chunks.Length} ground pieces ({chunks[0].shadowCastingMode}, material {chunks[0].sharedMaterial.name}), {prints.Length} fine pieces ({prints[0].shadowCastingMode}, {prints[0].sharedMaterial.name}, {(prints[0].sharedMaterial == chunks[0].sharedMaterial ? "the same" : "another")} material)");
+            var cast = chunks.Select(r => r.shadowCastingMode).ToArray();
+            foreach (var r in chunks) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            yield return HollowStill("sq3_ground_casts_no_shadow", bare);
+            for (int i = 0; i < chunks.Length; i++) chunks[i].shadowCastingMode = cast[i];
+            foreach (var r in prints) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            yield return HollowStill("sq4_fine_casts_no_shadow", bare);
+            foreach (var r in prints) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            var sun = RenderSettings.sun;
+            var sh = sun.shadows;
+            sun.shadows = LightShadows.None;
+            yield return HollowStill("sq5_no_sun_shadow", bare);
+            sun.shadows = sh;
+            Fine.ProbeJoin(false);
+            yield return Kept(1);
+            yield return HollowStill("sq6_no_sheets", bare);
+            Fine.ProbeJoin(true);
+
+            // his own steps: he walks past
+            var from = Ground(he + new Vector3(0f, 0f, 12f));
+            var to = Ground(he + new Vector3(10f, 0f, 12f));
+            O.Move.Place(from, 90f);
+            yield return Kept(3);
+            var w = GateInput.WalkTo(O.Valley.Camera, O.Valley.Player.transform, to, 0.6f, 30f);
+            while (w.MoveNext()) { Keep(); yield return w.Current; }
+            yield return Kept(2);
+            yield return HollowStill("sq7_his_own_steps", Ground(he + new Vector3(5f, 0f, 12f)));
+
+            // a stick left alone: its light and flame when he is back, and ten seconds on
+            FirePits.SmallOn = true;
+            O.Move.Place(Ground(he + new Vector3(0f, 0f, 26f)), 90f);
+            yield return Kept(3);
+            var away = Ground(he + new Vector3(4f, 0f, 30f));
+            DropStick(away);
+            yield return Kept(15);
+            Log("before he goes: " + LightAt(away));
+            O.Move.Place(Ground(he + new Vector3(700f, 0f, 0f)), 90f);
+            yield return Kept(40);
+            O.Move.Place(Ground(he + new Vector3(0f, 0f, 26f)), 90f);
+            yield return Until(() => Wood.W.Pieces.Any(q => (q.Mid - away).magnitude < 1f), 30);
+            for (int s = 0; s <= 30; s++)
+            {
+                if (s < 5 || s % 5 == 0) Log($"back, {s} s: " + LightAt(away));
+                yield return Kept(1);
+            }
+            Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
+        }
+        static string LightAt(Vector3 at)
+        {
+            var g = Wood.W.Groups.OrderBy(q => (q.At - at).sqrMagnitude).FirstOrDefault();
+            var v = Object.FindObjectsByType<FireView>(FindObjectsSortMode.None).Where(q => q.Lamp).OrderBy(q => (q.transform.position - at).sqrMagnitude).FirstOrDefault();
+            string fire = g != null && (g.At - at).magnitude < 1f ? $"{g.Kw:0.00} kW, flame {g.FlameM:0.00} m, {g.Burning} of {g.Segs} parts burn" : "no fire";
+            return fire + (v ? $"; its light {(v.Lamp.enabled ? "on" : "off")} {v.Lamp.intensity:0.00}, colour {v.Lamp.color}, {v.Feet.Count} flame feet" : "; no light");
         }
 
         // ten small fires kept burning, the switch off and on by turns: the frame's middle, ms. A reading; run alone on the PC
