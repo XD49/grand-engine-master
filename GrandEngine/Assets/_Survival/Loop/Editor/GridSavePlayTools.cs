@@ -100,6 +100,11 @@ namespace GE.Survival.Loop.EditorTools
             var o = O; var pl = o.Valley.Player; gun.SetRush(false); Time.captureFramerate = 30; yield return Seconds(2f);
             Vector3 On(float x, float z) => new Vector3(x, o.Valley.Ground.SurfaceHeight(x, z), z);
             pl.Place(On(0f, -30f) + Vector3.up * 0.2f, 0f); yield return Frames(4);
+            // the grid pad logs 'Invalid worldAABB' errors by itself under the runner (the trunk's own grid checks too): they are counted apart, and
+            // left out of this check's error count only when nothing of a build is what is out of bounds
+            int aabb = 0; void Bounds(string m, string st, LogType ty) { if (m.StartsWith("Invalid worldAABB") || m.StartsWith("Invalid localAABB")) aabb++; }
+            Application.logMessageReceived += Bounds; yield return Seconds(4f);
+            Debug.Log($"LOOPC GRIDSAVE before any build is set: {errors} errors logged, {aabb} of them 'Invalid worldAABB' ({firstError})");
 
             int n = GridSaveBuild(g, On(12f, -12f), On(-12f, -12f), out var A, out var B); yield return Seconds(2f);
             var then = GridLook(g);
@@ -137,6 +142,17 @@ namespace GE.Survival.Loop.EditorTools
             var a99 = (float[])a1.Clone(); a99[0] = 99f; int no = g.Restore(a99, Vector3.zero, out why);
             Check(no == -1 && why.Contains("version") && GridSame(hurt, GridLook(g), out _) == "", $"numbers of another version are refused, nothing set: \"{why}\"");
             FrameSwitchSet(false);
+            Application.logMessageReceived -= Bounds;
+            var far = new List<string>(); bool ours = false;
+            foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                var q = tr.position; if (!(float.IsNaN(q.x) || float.IsNaN(q.y) || float.IsNaN(q.z) || q.sqrMagnitude > 1e10f)) continue;
+                bool mine = tr.GetComponentInParent<GridWall>() || tr.GetComponentInParent<GridFloor>() || g.Slabs.Any(sl => sl.Root && tr.IsChildOf(sl.Root)) || g.Boxes.Any(bx => bx.Root && tr.IsChildOf(bx.Root));
+                ours |= mine; if (far.Count < 6) far.Add($"{tr.name}{(tr.parent ? " under " + tr.root.name : "")} at ({q.x:0.#}, {q.y:0.#}, {q.z:0.#}){(mine ? " (OF A BUILD)" : "")}");
+            }
+            Debug.Log($"LOOPC GRIDSAVE 'Invalid worldAABB' errors: {aabb} of {errors} logged; out of bounds now: {(far.Count == 0 ? "nothing" : string.Join("; ", far))}");
+            Check(!ours, "nothing of a build is out of bounds");
+            if (!ours) errors -= Mathf.Min(errors, aabb); // the pad's own, not the save's
             Done();
         }
 
