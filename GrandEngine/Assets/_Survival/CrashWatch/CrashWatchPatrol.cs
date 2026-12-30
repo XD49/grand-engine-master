@@ -210,6 +210,13 @@ namespace GE.Survival.CrashWatch
             MirrorMags(); HoldFTick();
             AxeHook();
             if (!HasRifle) { if (Gun.enabled) RifleAway(); BodyRifle(false); return; } // it lies in the hull: his hands are empty
+            // MODES-1 (play.two_modes): the mode alone says where the rifle is, in his hands or on his back; full arms and the draw time are LoopModes' own
+            if (LoopModes.Active)
+            {
+                if (Gun.enabled && !LoopModes.WeaponOut) RifleAway();
+                else if (!Gun.enabled && LoopModes.WeaponOut) { Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); }
+                return;
+            }
             // the hands: empty = the rifle out; a bar slot picked = the rifle away, the Loop as before
             var kb = Keyboard.current;
             if (Gun.enabled)
@@ -693,7 +700,7 @@ namespace GE.Survival.CrashWatch
             if (!Armed || !inv || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 15 }; st.normal.textColor = new Color(1f, 1f, 1f, 0.8f);
             var c = CaseInReach(); if (RifleInReach()) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "a rifle: F to take", st); else if (c != null) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "an ammo case: F to take", st);
-            if (!Gun.enabled && HasRifle) GUI.Label(new Rect(0f, Screen.height - 44f, Screen.width, 22f), "the same number key again: hands empty, the rifle out", st);
+            if (!Gun.enabled && HasRifle && !LoopModes.Active) GUI.Label(new Rect(0f, Screen.height - 44f, Screen.width, 22f), "the same number key again: hands empty, the rifle out", st);
         }
     }
 }
