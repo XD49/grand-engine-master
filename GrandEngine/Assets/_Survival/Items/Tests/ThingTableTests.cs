@@ -122,7 +122,7 @@ namespace GE.Survival.Items.Tests
             var t = Load("materials"); // ONE-WEIGHT-1 step 1: the densities moved in (Fire/Tests/MaterialsTests checks their numbers)
             Assert.IsFalse(t.Refused, string.Join(" | ", t.Faults));
             CollectionAssert.AreEqual(new[] { "wood", "rock", "ore", "metal", "plank", "plate", "charcoal" }, t.Rows.Select(r => r.Id).ToArray());
-            foreach (var r in t.Rows) { Assert.IsTrue(r.Has("density"), r.Id); Assert.IsTrue(r.Has("source"), r.Id); Assert.IsFalse(r.Has("bullet") || r.Has("heat"), $"{r.Id}: only the density is set"); }
+            foreach (var r in t.Rows) { Assert.IsTrue(r.Has("density"), r.Id); Assert.IsTrue(r.Has("source"), r.Id); Assert.IsFalse(r.Has("heat"), $"{r.Id}: no heat harm is set"); } // HARM-1: bullet and blast are set to 1 on every row (Items/Tests/HarmTests checks them)
             var cols = TableReader.Spec("materials").Columns.Select(c => c.Name).ToArray();
             CollectionAssert.AreEqual(new[] { "density", "bullet", "blast", "cut", "crush", "heat", "takes_heat", "holds_heat", "loses_heat", "at", "hit_sound", "debris", "source" }, cols);
             var one = TableReader.Parse(TableReader.Spec("materials"), "id,density,bullet,blast,cut,crush,heat,takes_heat,holds_heat,loses_heat,at,hit_sound,debris,source\nsteel,7850,,,,,,,,,soften:600;melt:1510,,,test\n", "m.csv");
