@@ -98,7 +98,65 @@ namespace GE.Survival.FireScene.Tests
             Assert.AreEqual(0f, Ring(pit.At, pit.R + 1.6f), 1e-4f);
         }
 
-        // SOOT-RING-1: at the balance sheet's numbers five minutes leave a grey ring that is gone at about 3 m, darker downwind
+        static FireSootSettings Rows() => new FireSootSettings { perMin = 0.075f, most = 0.75f, edgeM = 2f };
+
+        // SOOT-RING-1, the Lead's ruling: one night leaves dark grey, never solid black, and more nights no more
+        [Test]
+        public void ANightLeavesDarkGreyAndThreeNightsNoMore()
+        {
+            var w = Fire3(out _);
+            var c = new FireSootCount(Rows(), (at, r, a) => marks.Add((at, r, a)), Soot);
+            c.From(w);
+            Burning(w, w.Pits, c, 600f);
+            var pit = w.Pits.Pits[0];
+            Assert.AreEqual(0.73f, Ring(pit.At, pit.R + 0.15f), 0.06f);
+            Burning(w, w.Pits, c, 1200f);
+            for (float d = 0f; d < 3f; d += 0.25f) Assert.Less(Ring(pit.At, pit.R + d), 0.77f, $"{d:0.00} m out");
+        }
+
+        // new snow hides it: a fire that burns on brings it back, at its own pace
+        [Test]
+        public void WhatNewSnowHidComesBackSlowly()
+        {
+            var w = Fire3(out _);
+            var c = new FireSootCount(Rows(), (at, r, a) => marks.Add((at, r, a)), Soot);
+            c.From(w);
+            Burning(w, w.Pits, c, 900f);
+            marks.Clear();
+            Burning(w, w.Pits, c, 120f);
+            var pit = w.Pits.Pits[0];
+            Assert.That(Ring(pit.At, pit.R + 0.15f), Is.InRange(0.08f, 0.35f), "two minutes");
+            Burning(w, w.Pits, c, 600f);
+            Assert.AreEqual(0.73f, Ring(pit.At, pit.R + 0.15f), 0.08f);
+        }
+
+        // the ring is round, no corners: how far the grey reaches is about the same every way, in calm air
+        [Test]
+        public void TheRingIsRound()
+        {
+            var w = Fire3(out _);
+            var c = new FireSootCount(Rows(), (at, r, a) => marks.Add((at, r, a)), Soot);
+            c.From(w);
+            Burning(w, w.Pits, c, 600f);
+            var pit = w.Pits.Pits[0];
+            var far = new List<float>();
+            for (int k = 0; k < 12; k++)
+            {
+                // a sector of 30 degrees: its mean reach
+                float sum = 0f;
+                for (int j = 0; j < 6; j++)
+                {
+                    float a = (k * 30f + j * 5f) * Mathf.Deg2Rad;
+                    float d = 0f;
+                    while (d < 4f && Soot(pit.At + (pit.R + d) * new Vector2(Mathf.Cos(a), Mathf.Sin(a))) > 0.3f) d += 0.05f;
+                    sum += d;
+                }
+                far.Add(sum / 6f);
+            }
+            Assert.Less(far.Max() - far.Min(), 0.6f, string.Join(" ", far.Select(x => x.ToString("0.00"))));
+        }
+
+        // SOOT-RING-1: five minutes at twice that pace leave a grey ring that is gone at about 3 m, darker downwind
         [Test]
         public void FiveMinutesLeaveAGreyRingThatFadesOutToThreeMetres()
         {

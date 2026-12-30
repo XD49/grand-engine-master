@@ -170,8 +170,8 @@ namespace GE.Survival.Hud.EditorTools
                 if (m == 2) yield return SootStill("fire_1_two_minutes", at, 1.2f);
                 if (m != 5) continue;
                 yield return SootStill("fire_1_five_minutes", at, 2f, 4.5f);
-                Say(SootRing(at, 2f) > 0.2f && SootRing(at, 3f) < 0.5f * SootRing(at, 2f), $"five minutes: grey at 2 m ({SootRing(at, 2f):0.00}), thinning out at 3 m ({SootRing(at, 3f):0.00})");
-                Say(ringLight < 0.93f * cleanLight, $"IN THE PICTURE the snow at 2 m is darker by day: {ringLight:0.00} against {cleanLight:0.00} clean");
+                Say(SootRing(at, 2f) > 0.1f && SootRing(at, 3f) < 0.5f * SootRing(at, 2f), $"five minutes: grey at 2 m ({SootRing(at, 2f):0.00}), thinning out at 3 m ({SootRing(at, 3f):0.00})");
+                Say(ringLight < 0.96f * cleanLight, $"IN THE PICTURE the snow at 2 m is darker by day: {ringLight:0.00} against {cleanLight:0.00} clean");
             }
             var pit = Wood.W.Pits.Near(new Vector2(at.x, at.z));
             Say(pit != null && Vector2.Distance(pit.At, new Vector2(at.x, at.z)) < 1f, "the fire has its hole in the snow");

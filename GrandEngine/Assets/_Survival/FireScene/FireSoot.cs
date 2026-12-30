@@ -20,6 +20,8 @@ namespace GE.Survival.FireScene
     public sealed class FireSootSettings
     {
         public float perMin = 0.1f;
+        // the darkest a ring gets, however long its fire burns (1 = the full look; 4 = as much as the layer holds)
+        public float most = 4f;
         public float fullKg = 12f;
         public float edgeM = 0.8f;
         public float ragged = 0.35f;
@@ -35,6 +37,7 @@ namespace GE.Survival.FireScene
         {
             SheetRows.Where<FireSootSettings>(() => new[] { FireSoot.S });
             SheetRows.H<FireSootSettings>("fire.soot_per_min", s => s.perMin, (s, v) => s.perMin = v);
+            SheetRows.H<FireSootSettings>("fire.soot_most", s => s.most, (s, v) => s.most = v);
             SheetRows.H<FireSootSettings>("fire.soot_full_kg", s => s.fullKg, (s, v) => s.fullKg = v);
             SheetRows.H<FireSootSettings>("fire.soot_edge_m", s => s.edgeM, (s, v) => s.edgeM = v);
             SheetRows.H<FireSootSettings>("fire.soot_ragged", s => s.ragged, (s, v) => s.ragged = v);
@@ -74,6 +77,8 @@ namespace GE.Survival.FireScene
         readonly FireSootSettings set;
         // place, radius, amount (1 = the full look)
         readonly Action<Vector2, float, float> add;
+        // the soot that lies at a cell now; not given: what was told
+        readonly Func<Vector2, float> lies;
         readonly Dictionary<FirePits.Pit, Fire> fires = new Dictionary<FirePits.Pit, Fire>();
         readonly List<Spot> spots = new List<Spot>();
         // where the wind blows to, its length 0 to 1 = calm to full lean
@@ -83,10 +88,11 @@ namespace GE.Survival.FireScene
         // the sticks that have burnt in his hand and lie nowhere yet, and where each was at the last look
         readonly Dictionary<int, Vector3> torches = new Dictionary<int, Vector3>();
 
-        public FireSootCount(FireSootSettings set, Action<Vector2, float, float> add)
+        public FireSootCount(FireSootSettings set, Action<Vector2, float, float> add, Func<Vector2, float> lies = null)
         {
             this.set = set;
             this.add = add;
+            this.lies = lies;
         }
 
         // what has burnt until now is not told (the start, and a load: the soot it left is in the save)
@@ -226,6 +232,8 @@ namespace GE.Survival.FireScene
         // brings every cell round a fire up to the fire's tone at that place. quiet (tell false): only noted as told
         void Paint(Fire f, Vector2 mid, float hole, bool tell)
         {
+            float grew = f.Tone - f.Painted;
+            float full = Mathf.Min(f.Tone, set.most);
             f.Painted = f.Tone;
             f.PaintedR = hole;
             if (f.Tone <= 0f) return;
@@ -240,29 +248,59 @@ namespace GE.Survival.FireScene
                 for (int x = x0; x <= x1; x++)
                 {
                     var at = new Vector2(x * Cell, z * Cell);
-                    float want = f.Tone * Share(at - mid, hole, mid);
+                    float share = Share(at - mid, hole, mid);
+                    float want = full * share;
                     f.Told.TryGetValue((x, z), out float had);
+                    float more = want - had;
+                    if (tell && lies != null)
+                    {
+                        // what new snow has hidden comes back at the fire's own pace, and no other soot there takes it over its darkest
+                        more = Mathf.Min(want - lies(at), Mathf.Max(more, grew * share));
+                    }
                     // the layer's own step is 1/64
-                    if (want - had < 1f / 64f) continue;
+                    if (more < 1f / 64f) continue;
                     f.Told[(x, z)] = want;
                     // a mark one cell wide at the cell's own place: that cell alone, by just this much
-                    if (tell) add(at, Cell, want - had);
+                    if (tell) add(at, Cell, more);
                 }
             }
         }
 
         // how much of a fire's tone falls at a place: all of it to a little past the hole's edge, then thinning out to nothing
-        float Share(Vector2 off, float hole, Vector2 seed)
+        float Share(Vector2 off, float hole, Vector2 mid)
         {
             float d = off.magnitude;
             if (d <= hole) return 1f;
-            float turn = Mathf.Atan2(off.y, off.x);
-            // three waves of uneven length round the hole, its own for every fire: tongues and bays, no circle
-            float waves = 0.5f * Mathf.Sin(3f * turn + seed.x * 1.7f) + 0.3f * Mathf.Sin(5f * turn + seed.y * 2.3f) + 0.2f * Mathf.Sin(9f * turn + (seed.x + seed.y) * 3.1f);
+            // frayed by the place's own noise, about 1 m and 0.4 m wide: many small tongues round the whole ring. Waves round the hole
+            // (three, five and nine of them) made corners of it once the ring was wide: it read as a slanted square
+            var at = mid + off;
+            float waves = 1.2f * (Noise(at * 0.9f) - 0.5f) + 0.8f * (Noise(at * 2.2f + new Vector2(9.3f, 4.7f)) - 0.5f);
             float wide = set.edgeM * (1f + set.ragged * waves) * (1f + set.downwind * Vector2.Dot(off / d, Wind));
             if (wide <= 0f) return 0f;
             float k = Mathf.Clamp01(((d - hole) / wide - 0.25f) / 0.75f);
             return 1f - k * k * (3f - 2f * k);
+        }
+
+        // smooth noise, 0 to 1, one lump a metre
+        static float Noise(Vector2 p)
+        {
+            int x = Mathf.FloorToInt(p.x);
+            int y = Mathf.FloorToInt(p.y);
+            float u = p.x - x;
+            float v = p.y - y;
+            u = u * u * (3f - 2f * u);
+            v = v * v * (3f - 2f * v);
+            return Mathf.Lerp(Mathf.Lerp(Lot(x, y), Lot(x + 1, y), u), Mathf.Lerp(Lot(x, y + 1), Lot(x + 1, y + 1), u), v);
+        }
+
+        static float Lot(int x, int y)
+        {
+            unchecked
+            {
+                uint h = (uint)x * 374761393u + (uint)y * 668265263u;
+                h = (h ^ (h >> 13)) * 1274126177u;
+                return ((h ^ (h >> 16)) & 0xffff) / 65535f;
+            }
         }
 
         // the fire whose hole this place lies in or beside
@@ -347,7 +385,7 @@ namespace GE.Survival.FireScene
         void Awake()
         {
             I = this;
-            count = new FireSootCount(S, (at, r, amount) => SnowSoot.Add(new Vector3(at.x, 0f, at.y), r, amount));
+            count = new FireSootCount(S, (at, r, amount) => SnowSoot.Add(new Vector3(at.x, 0f, at.y), r, amount), at => SnowSoot.Read(at.x, at.y));
             AshOut.Hook = OnBurnt;
         }
 

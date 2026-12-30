@@ -12,10 +12,10 @@ using UnityEngine;
 
 namespace GE.Survival.Hud.EditorTools
 {
-    // SOOT-RING-1, the look: one campfire fed for one whole night (10 minutes), then pictures at noon the way he sees it.
+    // SOOT-RING-1, the look: one campfire fed for one whole night (10 minutes), then pictures at noon and at dusk the way he sees it.
     // Needs snow.soot on as Play starts: -mySwitches <a file with snow.soot,1>. Pictures go to GE_SOOT_OUT, outside git.
     // game_*: the game's own picture. eyes_*: from the height of his eyes, without him in it. The number is minutes burnt, then metres away.
-    // At 5 minutes the tone is what a whole night leaves at half the soot a minute; only the melted hole is smaller.
+    // A run with no window has no game_* pictures: only his eyes.
     // FORCED: the fire is kept fed, he is kept well, the night's own snowfall and machines are off.
     public static partial class HudGate
     {
@@ -69,29 +69,46 @@ namespace GE.Survival.Hud.EditorTools
                 if (pit == null) yield break;
                 var mid = Ground(new Vector3(pit.At.x, 0f, pit.At.y));
                 Log($"   {m} min: hole {pit.R:0.00} m; soot past its edge: " + string.Join("  ", new[] { 0f, 0.5f, 1f, 1.5f, 2f, 2.5f }.Select(d => $"+{d:0.0} m {SootRing(mid, pit.R + d):0.00}")));
-                if (m == 5 || m == 10) yield return SootSights($"{m}min", mid);
+                if (m < 10) continue;
+                yield return SootSights($"{m}min", mid);
+                // the near rim: how much of its line is the black on the bare ground in the hole
+                float bare = SnowSoot.S.onBare;
+                foreach (float b in new[] { 0.5f, 0f })
+                {
+                    SnowSoot.S.onBare = b;
+                    yield return SootSights($"rim_bare{b * 100f:0}", mid, false);
+                }
+                SnowSoot.S.onBare = bare;
             }
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
         }
 
-        // noon, clear: the fire from 6 m and from 3 m
-        static IEnumerator SootSights(string name, Vector3 fire)
+        // a white day at noon, and dusk (half the daylight gone): the fire from 6 m and from 3 m
+        static IEnumerator SootSights(string name, Vector3 fire, bool all = true)
         {
             string to = System.Environment.GetEnvironmentVariable("GE_SOOT_OUT");
             if (string.IsNullOrEmpty(to)) yield break;
             Directory.CreateDirectory(to);
             float clock = O.Clock.T;
-            O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f);
-            O.Snow.SetWeatherNow(WeatherKind.Clear);
-            foreach (float m in new[] { 6f, 3f })
+            O.Snow.SetWeatherNow(WeatherKind.Calm);
+            var day = O.DaySettings.clock;
+            foreach (string when in all ? new[] { "noon", "dusk" } : new[] { "noon" })
             {
-                O.Move.Place(Ground(fire + Vector3.left * m), 90f);
-                O.Valley.Camera.ResetView(90f);
-                yield return Kept(2);
-                yield return Shot();
-                File.WriteAllBytes(Path.Combine(to, $"game_{name}_{m:0}m.png"), shot.EncodeToPNG());
-                SootEyes(Path.Combine(to, $"eyes_{name}_{m:0}m.png"), fire);
+                foreach (float m in all ? new[] { 6f, 3f } : new[] { 3f })
+                {
+                    O.Clock.Set(when == "noon" ? DayClock.DayS(day) * 0.5f : DayClock.DayS(day) - DayClock.TurnS(day) * 0.5f);
+                    O.Move.Place(Ground(fire + Vector3.left * m), 90f);
+                    O.Valley.Camera.ResetView(90f);
+                    yield return Kept(2);
+                    if (!Application.isBatchMode)
+                    {
+                        yield return Shot();
+                        File.WriteAllBytes(Path.Combine(to, $"game_{name}_{when}_{m:0}m.png"), shot.EncodeToPNG());
+                    }
+                    SootEyes(Path.Combine(to, $"eyes_{name}_{when}_{m:0}m.png"), fire);
+                }
             }
+            O.Snow.SetWeatherNow(WeatherKind.Clear);
             O.Clock.Set(clock);
         }
 
