@@ -28,7 +28,9 @@ MonoBehaviour:
     openTreeM: 2
     openSpacingM: 3
     openPerHa12k: 0
-    footShare12k: 0.25
+    footShare12k: 0.15
+    gap12kM: 6
+    footSlope12kDeg: 30
     breakPerHa12k: 40
     break12kDeg: 28
     group12k: {x: 1, y: 2}

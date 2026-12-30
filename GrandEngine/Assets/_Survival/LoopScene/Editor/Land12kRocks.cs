@@ -156,7 +156,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 }
                 if (df != null && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kSweep") >= 0)
                 {   // Lead 12-30, close the gaps: the same placer with other values of the cobble row, on this seed's own trees; the time each takes
-                    var combos = new (float s, float g)[] { (row.footShare12k, row.gap12kM), (0.25f, 0f), (0.10f, 6f), (0.10f, 8f), (0.10f, 10f), (0.15f, 6f), (0.15f, 8f), (0.15f, 10f), (0.20f, 6f), (0.20f, 8f), (0.20f, 10f) };
+                    var combos = new (float s, float g)[] { (row.footShare12k, row.gap12kM), (0.25f, 0f), (0.10f, 5f), (0.10f, 6f), (0.10f, 8f), (0.15f, 5f), (0.15f, 8f), (0.20f, 5f), (0.20f, 6f), (0.20f, 8f) };
                     foreach (var cb in combos)
                     {
                         var tb = Object.Instantiate(table); tb.rows[rc].footShare12k = cb.s; tb.rows[rc].gap12kM = cb.g; var pz = new ItemPlacer(tb, land, t.Seed) { Hidden = new HashSet<string>(rig.Hidden) };
