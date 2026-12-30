@@ -1,0 +1,52 @@
+numbers: floor reach 3; rule 2: a beam line 4 out past a support, 8 between two; rule 3: 100 at the ground, -10 a metre up, -25 a square sideways (-12 along a beam), holds from 10
+
+A. HUT 3 x 3 on 20 degrees, 4 corner columns (1, 1, 2, 2 m), 4 beams, walls on all 8 edge squares
+   rule 1 reach           : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
+   rule 2 reach and span  : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
+   rule 3 fading strength : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
+A2. the same hut on ONE column under a corner
+   rule 1 reach           : beam squares 7 of 8, floors 1 of 1, walls 7 of 8
+   rule 2 reach and span  : beam squares 4 of 8, floors 1 of 1, walls 4 of 8
+   rule 3 fading strength : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
+A3. the same hut on ONE column under the middle (the floor's square)
+   rule 1 reach           : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
+   rule 2 reach and span  : beam squares 0 of 8, floors 1 of 1, walls 0 of 8
+   rule 3 fading strength : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
+   fewest columns for the whole hut, rule 1 reach: 1 at ((0, 1),)
+   fewest columns for the whole hut, rule 2 reach and span: 2 at ((0, 0), (2, 1))
+   fewest columns for the whole hut, rule 3 fading strength: 1 at ((0, 0),)
+
+B. 6 x 6 on 20 degrees, 9 columns by eye, beams round the edge (10), walls on the edge (20), 16 floors inside
+   rule 1 reach           : beam squares 20 of 20, floors 16 of 16, walls 20 of 20   ALL HOLD
+   rule 2 reach and span  : beam squares 20 of 20, floors 16 of 16, walls 20 of 20   ALL HOLD
+   rule 3 fading strength : beam squares 20 of 20, floors 16 of 16, walls 20 of 20   ALL HOLD
+B2. the same on the 4 corner columns only
+   rule 1 reach           : beam squares 20 of 20, floors 12 of 16, walls 20 of 20
+   rule 2 reach and span  : beam squares 20 of 20, floors 16 of 16, walls 20 of 20   ALL HOLD
+   rule 3 fading strength : beam squares 20 of 20, floors 14 of 16, walls 20 of 20
+   fewest columns for the whole 6 x 6, rule 1 reach: 3 at ((0, 0), (1, 5), (5, 2))
+   fewest columns for the whole 6 x 6, rule 2 reach and span: 3 at ((0, 0), (1, 5), (5, 0))
+
+C. OFF A CLIFF: a line straight out past the last column (at x = 0), one square wide
+   rule 1 reach           : floors alone reach 3 m out; beams reach 2 m out (walls may stand that far); beams then floors: a deck 3 m out
+   rule 2 reach and span  : floors alone reach 3 m out; beams reach 4 m out (walls may stand that far); beams then floors: a deck 7 m out
+   rule 3 fading strength : floors alone reach 3 m out; beams reach 6 m out (walls may stand that far); beams then floors: a deck 6 m out
+
+D. A BRIDGE between two columns of 2 m: the longest clear gap between them, one square wide
+   rule 1 reach           : floors alone 6 m, beams 6 m
+   rule 2 reach and span  : floors alone 6 m, beams 8 m
+   rule 3 fading strength : floors alone 4 m, beams 10 m
+
+E. A TOWER: a platform on one column stack; how far its floor reaches from the column
+   rule 1 reach           : 1 m high: 3, 2 m high: 3, 3 m high: 3, 5 m high: 3, 8 m high: 3
+   rule 2 reach and span  : 1 m high: 3, 2 m high: 3, 3 m high: 3, 5 m high: 3, 8 m high: 3
+   rule 3 fading strength : 1 m high: 3, 2 m high: 2, 3 m high: 2, 5 m high: 1, 8 m high: 0
+
+F. ONE FOOT GNAWED: the hut of A without its downhill corner column (2, 2)
+   rule 1 reach           : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
+   rule 2 reach and span  : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
+   rule 3 fading strength : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
+F2. both downhill columns gone
+   rule 1 reach           : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
+   rule 2 reach and span  : beam squares 6 of 8, floors 1 of 1, walls 6 of 8
+   rule 3 fading strength : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
