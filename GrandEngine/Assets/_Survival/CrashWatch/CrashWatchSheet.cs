@@ -246,6 +246,7 @@ namespace GE.Survival.CrashWatch
             SwStatic("crash.rifle_in_sight", () => CrashWatchPatrol.RifleInSight, v => CrashWatchPatrol.RifleInSight = v); // RIFLE-IN-SIGHT-1, off: the rifle lies on the way in from the old wake spot
             SwStatic("crash.wall_solid", () => CrashWatchRig.WallSolidOn, v => CrashWatchRig.WallSolidOn = v); // WALL-SOLID-1, off: nothing between the two skins of a hull's wall
             SwStatic("crash.wall_out", () => CrashWatchRig.WallOutOn, v => CrashWatchRig.WallOutOn = v); // WALL-OUT-1, off: he can hang in the hull's double wall with no way out
+            SwStatic("crash.bench_always", () => CrashWatchRig.BenchAlways, v => CrashWatchRig.BenchAlways = v); // BENCH-ALWAYS-1, off: on some seeds the bench has no place
             SwStatic("crash.finds_by_rule", () => CrashFinds.ByRule, v => CrashFinds.ByRule = v); // WRECK-FINDS-1, off: the typed list of finds and ammo cases, whose places do not follow the hulls
             SwStatic("craft.slice", () => CraftSlice.SwitchOn, v => CraftSlice.SwitchOn = v); // CRAFT-SLICE-1, off: the old bench (ghost by cloth, F on it)
         }

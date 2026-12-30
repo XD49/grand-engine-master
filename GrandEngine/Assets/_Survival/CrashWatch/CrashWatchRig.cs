@@ -1923,7 +1923,7 @@ namespace GE.Survival.CrashWatch
         }
         void PickBenchSpot(Vector3 body, Vector3 fAt)
         {
-            benchRig = this; BenchSolids.Clear(); BenchSpotSet = false;
+            benchRig = this; BenchSolids.Clear(); BenchSpotSet = false; BenchChoice = 0;
             if (benchLaid.TryGetValue(LayKey, out var kept)) { BenchSpotAt = kept.at; BenchSpotYaw = kept.yaw; BenchSpotSet = true; BenchSpotNote = $"kept from this seed's first lay at ({kept.at.x:0.0}, {kept.at.z:0.0})"; Debug.Log("CW bench spot: " + BenchSpotNote); return; }
             float WayD(Vector3 c) { float bestD = 1e9f; if (wakeWay != null) for (int k = 1; k < wakeWay.Count; k++) { var a = Flat(wakeWay[k - 1]); var bb = Flat(wakeWay[k]) - a; float L2 = bb.sqrMagnitude, t = L2 > 1e-4f ? Mathf.Clamp01(Vector3.Dot(Flat(c) - a, bb) / L2) : 0f; bestD = Mathf.Min(bestD, (Flat(c) - a - bb * t).magnitude); } return bestD; }
             // the axe is laid a moment later (AxeTick): on his way out, or beside him at 2.2 m, or at the model's own axe point if that is near: all three are kept clear here
@@ -1942,6 +1942,7 @@ namespace GE.Survival.CrashWatch
                 ok++; bool sky = OpenSky(q.x, q.z); float score = (sky ? 10f : 0f) + Mathf.Abs(rr - 3f) + k * 0.001f; if (score < best) { best = score; at = q; roofed = !sky; }
             }
             string counts = $"{tried} spots tried 2 to 4 m from his place: {ok} fit; refused: not on his floor {noFloor}, near the hull fire, the pile, the axe or a site fire {nearThing}, on his way out {onWay}, no room for it {noRoom}, no standing room in front {noFront}, a wall between it and him {unseen}";
+            if (best > 1e8f && BenchAlways) { BenchOther(body, fAt, 2, "choice 1: " + counts); return; } // BENCH-ALWAYS-1
             if (best > 1e8f) { BenchSpotNote = "NO bench spot found. " + counts; Debug.LogWarning("CW bench spot: " + BenchSpotNote); return; }
             // the Lead 12-28 (Coder 5's find: 14 cm under the floor he sees on seed 1): the spot's height is the floor he STANDS on there: the higher of the solid floor and the fine ground (the old read started from the coarse land). A drawn face over it is only named in the note
             float ySolid = at.y, yFine = G(at.x, at.z), yBase = Mathf.Max(ySolid, yFine), yDrawn = ModelTop(at.x, at.z, yBase + 0.6f, true); at.y = yBase;

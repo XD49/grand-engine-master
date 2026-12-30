@@ -78,7 +78,7 @@ namespace GE.Survival.CrashWatch
                 // what he would stand on there: the hull's floor inside it, the snow outside
                 if (!sky) { if (!Physics.Raycast(new Vector3(q.x, y + 1.5f, q.z), Vector3.down, out var f, 1.7f, ~0, QueryTriggerInteraction.Ignore) || f.normal.y < 0.85f) { no[4]++; continue; } y = Mathf.Max(y, f.point.y); }
                 else { float a = y, b = y; for (int k = 0; k < 8; k++) { float e = r.GroundY(q.x + Mathf.Sin(k * Mathf.PI / 4f) * 0.6f, q.z + Mathf.Cos(k * Mathf.PI / 4f) * 0.6f); a = Mathf.Min(a, e); b = Mathf.Max(b, e); } if (b - a > LevelM) { no[3]++; continue; } }
-                q.y = y; float clear = Mathf.Max(S.findClearM, 1.5f), c = Mathf.Min(Flat(r.HullFireAt - q).magnitude, Flat(r.HullBodyAt - q).magnitude, Flat(r.PileAt - q).magnitude); foreach (var fp in r.FirePoints) c = Mathf.Min(c, Flat(fp - q).magnitude);
+                q.y = y; float clear = Mathf.Max(S.findClearM, 1.5f), c = Mathf.Min(Flat(r.HullFireAt - q).magnitude, Flat(r.HullBodyAt - q).magnitude, Flat(r.PileAt - q).magnitude); foreach (var fp in r.FirePoints) c = Mathf.Min(c, Flat(fp - q).magnitude); if (r.BenchSpotSet) c = Mathf.Min(c, Flat(r.BenchSpotAt - q).magnitude); // nor where the bench goes
                 if (c < clear || DistSeg(q, r.HullBodyAt, r.PileAt) < (near == "nose" ? 0.6f : WayHalfM)) { no[5]++; continue; }
                 bool close = false; foreach (var o in All) if (Flat(o.At - q).magnitude < apart) { close = true; break; } if (close) { no[6]++; continue; }
                 float half = row.Text("what") == "plate" ? 0.75f : 0.3f; if (Physics.CheckCapsule(q + Vector3.up * (half + 0.15f), q + Vector3.up * Mathf.Max(half + 0.2f, 0.9f), half, ~0, QueryTriggerInteraction.Ignore)) { no[7]++; continue; }

@@ -80,6 +80,15 @@
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
+### The bench always has a place
+
+- **Its name in the file:** `crash.bench_always`
+- **What it does:** in some worlds the wreck has no free place for the bench. With this on, a second place is looked for (in or beside the hull, up to 7 m from where he wakes), then a third (in the open round the wood pile).
+- **Default: OFF.** Off is as today: in those worlds the bench can't be built.
+- **Needs:** `craft.slice,1`
+- **To turn it on:** write `crash.bench_always,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.bench_always,0`
+
 ### The crash's trees are real wood
 
 - **Its name in the file:** `crash.real_logs`
