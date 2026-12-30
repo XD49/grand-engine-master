@@ -275,7 +275,7 @@ namespace GE.Survival.LoopScene.EditorTools
         static void Done() { LandGeo.On = geoWas; EditorApplication.update -= Step; Application.logMessageReceived -= Heard; var land = LoopSceneTools.Land(); land.seed = seedWas; land.shape.valley.land12k = false; land.shape.valley.deadForest = false; SleeperStart.Set(false); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kDie") >= 0) Check(sawBlack, "the death and restart asked for did run"); Say(bad == 0 ? "PASS" : $"{bad} red"); EditorApplication.Exit(bad == 0 ? 0 : 1); }
         static void Step()
         {
-            if (EditorApplication.timeSinceStartup - t0 > 900) { Check(false, "timeout"); Done(); return; }
+            if (EditorApplication.timeSinceStartup - t0 > (framesOnly ? 1500 : 900)) { Check(false, "timeout"); Done(); return; }
             if (!EditorApplication.isPlaying || Time.frameCount == lastF) return; lastF = Time.frameCount; float now = Time.realtimeSinceStartup;
             try
             {
@@ -291,6 +291,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 }
                 // the stills: the clock is set to midday, then to midnight, nothing else is forced; 6 s each for the light to settle
                 if (step == 1 && eyes && forest && now - liftAt > 8f) step = 40; if (step == 40) { EyesStep(t); return; }
+                if (step == 1 && framesOnly && forest && now - liftAt > 8f) step = 19; if (step == 19 && t && t.Ready && !black) { FramesStep(t, now); return; } // FOREST-GEO-1: what a frame costs, Land12kFrames.cs
                 if (step == 1 && rocks && now - liftAt > 6f) step = 50; if (step == 50) { RocksStep(t, now); return; } // FOREST-ROCKS-1
                 if (step == 1 && quick && now - liftAt > 4f) { step = 5; liftAt -= 100f; }
                 if (step == 1 && now - liftAt > 10f) { step = 2; ClockTo(false); }
