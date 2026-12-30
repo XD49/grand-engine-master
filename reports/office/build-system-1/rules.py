@@ -179,3 +179,12 @@ hb, hf = ruleH({c: 2 for c in edge}, bm, fl); print(f"   5 x 5 room with two bea
 n = 8; edge = {(i, j) for i in range(n) for j in range(n) if i in (0, n - 1) or j in (0, n - 1)}
 bm = [((i, j), (i + 1, j)) for j in (2, 5) for i in (0, 2, 4, 6)]; fl = {(i, j) for i in range(n) for j in range(n)} - {s for b in bm for s in b}
 hb, hf = ruleH({c: 2 for c in edge}, bm, fl); print(f"   8 x 8 room (6 clear) with two beam lines across: beam squares {len(hb)} of 16, roof {len(hf)} of {len(fl)}")
+n = 6; edge = {(i, j) for i in range(n) for j in range(n) if i in (0, n - 1) or j in (0, n - 1)}
+bm = [((0, 2), (1, 2)), ((2, 2), (3, 2))]; fl = {(i, j) for i in range(n) for j in range(n)} - {s for b in bm for s in b}
+for nm, r in (("H", ruleH), ("H-", ruleHs)):
+    hb, hf = r({c: 2 for c in edge}, bm, fl); print(f"   6 x 6 room (4 clear) with two beams from one wall, rule {nm}: beam squares {len(hb)} of 4, roof {len(hf)} of {len(fl)}")
+n = 5; edge = {(i, j) for i in range(n) for j in range(n) if i in (0, n - 1) or j in (0, n - 1)}
+bm = [((0, 2), (1, 2)), ((2, 2), (3, 2))]; fl = {(i, j) for i in range(n) for j in range(n)} - {s for b in bm for s in b}
+hb, hf = ruleHs({c: 2 for c in edge}, bm, fl); print(f"   5 x 5 room with two beams, rule H-: beam squares {len(hb)} of 4, roof {len(hf)} of {len(fl)}")
+bm = [((1, 2), (2, 2))]; fl = {(i, j) for i in range(n) for j in range(n)} - {s for b in bm for s in b}
+hb, hf = ruleH({c: 2 for c in edge}, bm, fl); print(f"   5 x 5 room with ONE beam laid inside, not on a wall top: beam squares {len(hb)} of 2, roof {len(hf)} of {len(fl)}")

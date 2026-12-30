@@ -84,3 +84,7 @@ G. A ROOM: walls round the edge, a roof of floor units over all of it; roof squa
    a platform on ONE post: his rule 5 squares, today 25
    5 x 5 room with two beams across the middle: beam squares 4 of 4, roof 21 of 21
    8 x 8 room (6 clear) with two beam lines across: beam squares 16 of 16, roof 48 of 48
+   6 x 6 room (4 clear) with two beams from one wall, rule H: beam squares 4 of 4, roof 32 of 32
+   6 x 6 room (4 clear) with two beams from one wall, rule H-: beam squares 4 of 4, roof 32 of 32
+   5 x 5 room with two beams, rule H-: beam squares 4 of 4, roof 21 of 21
+   5 x 5 room with ONE beam laid inside, not on a wall top: beam squares 0 of 2, roof 23 of 23

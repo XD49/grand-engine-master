@@ -4,7 +4,7 @@ A design. Nothing is built, no game file changed, nothing was run in the game.
 
 ## For the director
 
-**What stays.** Every piece sits in the middle of its 1 m square. Posts, walls, floors, the stair and their rules are as you played them. The land is never changed.
+**What stays.** Every piece sits in the middle of its 1 m square. Posts, walls, floors and the stair look and join as today. How far they hold changes, behind the switch. The land is never changed.
 
 **What is new.** Four pieces and one way of counting.
 
@@ -52,6 +52,17 @@ This replaces the flat 3 squares of 20 December.
 | A floor 3 squares out past a wall | 1 square |
 | A wall row hanging sideways any length | 1 square, if question 1 is yes |
 
+**Roofs: the biggest change to your play (picture 8).** A roof square holds on a wall top or 1 square from one. So a room 2 squares clear inside needs nothing; wider needs beams.
+
+| Room, outside | Clear inside | Beams for the roof |
+|---|---|---|
+| 3 by 3, 4 by 4 | 1, 2 | none |
+| 5 by 5 | 3 | 2, in one line from a wall |
+| 6 by 6 | 4 | 2, in one line from a wall |
+| 8 by 8 | 6 | 8, in two lines wall to wall |
+
+A beam may rest on a wall top, and the wall then counts as its column. You do not need columns to roof a room built of walls. The first beam must lie on the wall top; a beam laid only inside the room falls.
+
 **On the land**
 
 | Where | What happens |
@@ -72,19 +83,19 @@ This replaces the flat 3 squares of 20 December.
 
 **Cold and fire.** A floor is already a roof against falling snow where that switch is on. It gives no wind shelter today, and wood laid on a raised floor falls through it. Both are in the plan. Snow load: not worth it.
 
-**Size (guesses).** About 17 to 22 days in eight steps, each of which you can play, all behind one switch that is off. The first, a floor on columns on a slope, is about 3 days.
+**Size (guesses).** About 17 to 22 days in eight steps, each of which you can play, all behind one switch that is off. Saving builds comes early, as step 2: they are not saved at all today. A floor on columns on a slope is playable after about 5 days.
 
 **Five questions for you**
 
 1. **Walls sideways: 1 square too?** A wall piece with nothing under it would hold only beside a wall that stands. Today a wall row hangs sideways without end. Our pick: yes, 1; a wider opening takes a beam.
-2. **A beam joined to a beam: does the count run on round the corner?** If yes, a hut stands on 2 columns and still stands with both downhill columns gnawed. If each straight line needs its own column, it needs 4, and a gnawed corner drops 2 walls. Our pick: each straight line needs its own column. It is the harder game and easy to see.
+2. **What holds a beam?** Our pick, as one sentence to build by: **"A beam holds if a column or a wall stands under its own row, at most 3 squares along."** The other way: "a beam also holds if it touches a beam that holds, counting on from that beam's column." With ours a hut needs a column at every corner, and a gnawed corner drops 2 walls. With the other a hut stands on 2 columns and loses nothing when both downhill columns are gnawed.
 3. **Does a floor's 1 square count corners?** With corners one column holds a 3 by 3 floor; without, a cross of 5. Our pick: no corners, as floors count today.
 4. **Open underside?** Machines walk under a raised floor; rock blocks close it. Our pick: yes.
 5. **A hole round a tree?** A floor may leave one square out for a standing tree. Our pick: yes.
 
 Decided by us, not asked: no longest column (its cost is the limit); a fire burns only on the ground or on a rock block at first; a floor stops a bite from below.
 
-Seven rough pictures go with this page (shapes and counts only).
+Eight rough pictures go with this page (shapes and counts only).
 
 ---
 
@@ -144,7 +155,7 @@ WORKED OUT, `rules.py` (output `rules.txt`). H = his rule with the count running
 | Hut loses both downhill columns | nothing falls | 4 walls and their beams |
 
 - **The 6 x 6** needs something under its middle: one beam line across (two beams) holds all 16 inner floors with the 9 columns.
-- **H- is our pick for question 2.** Under H a hut stands on its two uphill columns alone, so gnawing a foot costs nothing; under H- every gnawed corner shows.
+- **H- is our pick for question 2.** As a sentence to build by: "a beam holds if a column or a wall stands under its own row, at most 3 squares along." Under H a hut stands on its two uphill columns alone, so gnawing a foot costs nothing; under H- every gnawed corner shows.
 
 ### What stands today and would fall
 
@@ -156,12 +167,14 @@ WORKED OUT (`rules.txt`, part G). Today = flat 3 (READ `:55`).
 | 5 x 5 outside (3 clear) | 25 of 25 | 24: the middle falls |
 | 6 x 6 outside (4 clear) | 36 of 36 | 32 |
 | 8 x 8 outside (6 clear) | 64 of 64 | 48 |
-| The 5 x 5 with two beams across | | all |
-| The 8 x 8 with two beam lines across | | all |
+| The 5 x 5 or 6 x 6 with two beams in one line from a wall top | | all |
+| The 8 x 8 with two beam lines across (8 beams) | | all |
+| A 5 x 5 with one beam laid inside, on no wall top | | the beam falls |
 | A platform on one post | 25 squares | 5 |
 | A floor out past a wall | 3 | 1 |
 | A wall row hanging sideways (question 1) | any length | 1 |
 
+- **A beam may rest on a wall top; the wall counts as its column** (OUR READING: he roofs rooms built of walls). The beam takes the place of the floor unit on that wall top.
 - Builds are not saved (point 8), so nothing built before the switch is carried into it. In a running game the switch would crumble what no longer holds.
 
 ### His rule beside the others
@@ -327,16 +340,18 @@ All days GUESSED. One switch, OFF (`grid.frame`); the building test scene first.
 | Step | He can play | Days |
 |---|---|---|
 | 1. One level per build; pieces as rows of a table | Today's pieces on one level | 1 |
-| 2. Columns 1 and 2: the foot reads the earth and sinks; a column top holds a floor | **A floor on columns on a slope** | 2 |
-| 3. The beam; reach as a value per material (floor 1, beam 3) in place of the flat 3; walls on beams; the ghost's words | A hut on a slope, an overhang, a bridge | 3 |
-| 4. The rock block; the grid shown on the level's plane with a level key | A closed underside; building in the air without guessing | 2 to 3 |
-| 5. Turning in 15-degree steps, the line-up toggle, which build he adds to | Two builds at two angles | 2 |
-| 6. Enemies (point 5) | Machines under the hut, gnawing its feet | 4 to 4.5 |
-| 7. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
-| 8. The save | It is still there after a load | 2 to 3 |
+| 2. **The save**: a build's origin, angle, level 0 and its pieces, each with kind, square, level, hit points and a length field | Today's builds are still there after a load | 2 |
+| 3. Columns 1 and 2: the foot reads the earth and sinks; a column top holds a floor; the length is saved | **A floor on columns on a slope** | 2 to 2.5 |
+| 4. The beam; reach as a value per material (floor 1, beam 3) in place of the flat 3; walls on beams; beams on wall tops; the ghost's words | A hut on a slope, an overhang, a bridge, a roof on beams | 3 |
+| 5. The rock block; the grid shown on the level's plane with a level key | A closed underside; building in the air without guessing | 2 to 3 |
+| 6. Turning in 15-degree steps, the line-up toggle, which build he adds to; the angle is saved as a count of steps | Two builds at two angles | 2 to 2.5 |
+| 7. Enemies (point 5) | Machines under the hut, gnawing its feet | 4 to 4.5 |
+| 8. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
 | Together | | 17 to 21.5 |
 
-Not counted: holes round trees if question 2 is yes (in step 3, about half a day), fire that burns a build, enemies on floors, co-op.
+- **Why the save is step 2:** columns add a length and turning adds an angle to what is saved. With the save in place first, each later step adds its own field and is tested through a save and a load. Done last, it would be written against four new kinds of piece at once.
+
+Not counted: holes round trees if question 5 is yes (in step 4, about half a day), fire that burns a build, enemies on floors, co-op.
 
 **Whose files:** `Loop/Grid/` and `Swarm/` have owners at home; the fire's files are the Office Coder's. The office wrote none of this.
 
@@ -374,6 +389,7 @@ In `office-stills/build-system-1/` (SVG and PNG, 35 to 86 KB each as PNG). Each 
 5. `5_two_builds_from_above`: a straight and a turned build on the machines' 1 m map: 5 columns close 5 map squares straight, 11 turned 30 degrees.
 6. `6_ghost_before_placing`: the ghost says a column's length and how much sinks, a beam's count, and why not.
 7. `7_what_falls`: a gnawed column: what holds, what falls, in what order.
+8. `8_roofs_from_above`: a 5 x 5 and a 6 x 6 room: the square that falls, and the two beams that hold the roof.
 
 They show shapes and counts only. Thickness, colours and how the ghost looks are not decided by them.
 

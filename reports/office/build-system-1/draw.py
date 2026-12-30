@@ -50,7 +50,7 @@ class Side:
     def Y(s, y): return s.oy - y * M
     def ground(s, pts, fill=GROUND, bottom=None):
         b = bottom if bottom is not None else s.p.h - 38
-        s.p.poly([(s.X(x), s.Y(y)) for x, y in pts] + [(s.X(pts[-1][0]), b), (s.X(pts[0][0]), b)], fill, INK, 1)
+        s.p.poly([(s.X(x), min(s.Y(y), b)) for x, y in pts] + [(s.X(pts[-1][0]), b), (s.X(pts[0][0]), b)], fill, INK, 1)
     def levels(s, x0, x1, ys, right=False):
         for y in ys: s.p.line(s.X(x0), s.Y(y), s.X(x1), s.Y(y), "#9bb7d4", 1, True); s.p.text(s.X(x1) + 6 if right else s.X(x0) - 46, s.Y(y) + 4, f"level {y}", 11, "#5c7fa3")
     def column(s, sq, top, length, g, col=WOOD, w=0.5):
@@ -178,10 +178,28 @@ p = Pic("7_what_falls", 900, 430, "7. A foot is gnawed: what falls, and in what 
 t = math.tan(math.radians(20)); g = lambda x: -(x) * t
 s.ground([(-5, g(-5)), (13, g(13))])
 s.column(0, 0, 1, g); s.p.rect(s.X(6.25), s.Y(0), 0.5 * M, 3 * M, None, BAD, 2, True); s.note(6.5, -1.4, "X", BAD, 20)
-s.beam(0, 0, 2); s.beam(2, 0, 2); s.beam(4, 0, 2); s.beam(6, 0, 2)
+s.beam(0, 0, 2); s.beam(2, 0, 2); s.beam(4, 0, 2, '#f6d5d2'); s.beam(6, 0, 2, '#f6d5d2')
 for i in range(8): s.wall(i, 0, 1, WOOD if i <= 3 else "#f6d5d2")
 s.note(7, 1.4, "1st", BAD, 15); s.note(5, 1.4, "2nd", BAD, 15)
 s.note(2.0, 1.9, "holds: 3 squares past the column that is left", GHOST, 13)
 s.note(8.6, 1.3, "creaks 0.6 s, then falls,", BAD, 13, mid=False); s.note(8.6, 0.95, "nearest the break first,", BAD, 13, mid=False); s.note(8.6, 0.6, "a beam every 0.3 s; walls go with it", BAD, 13, mid=False)
 legend(p, 415, [(WOOD, "holds"), ("#f6d5d2", "falls"), (BAD, "the gnawed column")]); p.save()
+# ---------- 8. roofs from above
+p = Pic("8_roofs_from_above", 900, 470, "8. Roofs from above: where a beam goes so the roof holds")
+WALL = "#a98250"
+def room(ox, oy, n, beams, title, note):
+    for i in range(n):
+        for j in range(n):
+            edge = i in (0, n - 1) or j in (0, n - 1)
+            p.rect(ox + i * M, oy + j * M, M, M, WALL if edge else FLOOR, INK, 1)
+    for (i, j) in beams: p.rect(ox + i * M + 2, oy + j * M + 12, 2 * M - 4, M - 24, WOOD, INK, 2)
+    p.text(ox + n * M / 2, oy - 12, title, 14, mid=True, bold=True); p.text(ox + n * M / 2, oy + n * M + 20, note, 12, mid=True)
+ox = 40; room(ox, 90, 5, [], "5 x 5, no beam", "the middle square falls"); p.rect(ox + 2 * M, 90 + 2 * M, M, M, "#f6d5d2", BAD, 2, True); p.text(ox + 2.5 * M, 90 + 2.6 * M, "falls", 12, BAD, mid=True)
+ox = 320; room(ox, 90, 5, [(0, 2), (2, 2)], "5 x 5, 2 beams", "2 beams from one wall: all holds")
+for k, lab in enumerate("123"): p.text(ox + (1.5 + k) * M, 90 + 2.62 * M, lab, 13, GHOST, mid=True)
+ox = 600; room(ox, 68, 6, [(0, 2), (2, 2)], "6 x 6, 2 beams", "2 beams from one wall: all holds")
+for k, lab in enumerate("123"): p.text(ox + (1.5 + k) * M, 68 + 2.62 * M, lab, 13, GHOST, mid=True)
+p.text(14, 400, "The first beam lies on the wall top: the wall is its column. Every floor square is then 1 from a wall top or a beam.", 13)
+p.text(14, 420, "An 8 x 8 room (6 clear inside) takes two beam lines of 4 beams each.", 13)
+legend(p, 455, [(WALL, "wall top, with a floor unit on it"), (FLOOR, "floor unit over the room"), (WOOD, "beam, 2 long")]); p.save()
 print(sorted(os.listdir(OUT)))
