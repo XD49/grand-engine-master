@@ -127,6 +127,8 @@ namespace GE.Survival.Swarm
             return false;
         }
         readonly float[] walkMax = new float[Max]; readonly int[] walkLate = new int[Max], walkLost = new int[Max]; // the time it has to reach its side; read-outs: too late there, someone else first
+        readonly float[] faceWhen = new float[Max]; // it waits its turn: it looked for a side just now, and others stood at every one it could reach (a side free but not to be reached is not waiting)
+        public bool WaitsTurn(int k) => alive[k] != 0 && high[k] == High.No && Climber(k) && Time.time - faceWhen[k] < 1f && faceNo[k] >= 1000 && faceNo[k] % 1000 == 0;
         readonly int[] faceNo = new int[Max]; // read-out: the last time it found no side: taken x 1000 + not to be reached
         const int FaceLook = 3; // cells ahead on its way; it looks along the face twice as far as for a low wall (climbSpreadM)
         // its way leads up a side a few steps on: it takes the nearest one there with nobody at its foot (the others may stand and gnaw in front of it). True = it is on its way there
@@ -145,7 +147,7 @@ namespace GE.Survival.Swarm
                     int q = c * 4 + (side ^ 1); if (FootTaken(k, sideAt[q] - sideIn[q] * 0.6f)) { taken++; continue; } if (o != Idx(p) && !LineOpen(p, CellMid(o)) && !LineOpen(p - sideIn[q] * 1.2f, CellMid(o))) { shut++; continue; } // or seen from a step back: that is how it walks along a wall, and round its corner
                     faceBusy[c] = now + 3f; high[k] = High.Walk; highCell[k] = c; highDir[k] = sideIn[q]; highAt[k] = sideAt[q]; highT[k] = now; { var far = sideAt[q] - p; far.y = 0f; walkMax[k] = 3f + 1.5f * far.magnitude / Mathf.Max(0.5f, speed[k] * snowK[k]); } return true; // a side further off gets more time
                 }
-            faceNo[k] = taken * 1000 + shut; return false; // every side near is taken: it waits its turn, pressing on
+            faceNo[k] = taken * 1000 + shut; faceWhen[k] = now; return false; // every side near is taken: it waits its turn, pressing on
         }
         const float OffM = 0.05f; float FeetReach(int k, float level) => Mathf.Lerp(level, BodyM.x * 0.5f + OffM, Mathf.Abs(climbPitch[k]) / 80f); // from the body's middle to its feet: on a face it hugs it
         // ---- over an edge: the body's middle goes round it in a quarter turn, its front feet already past the edge, its back feet still before it ----

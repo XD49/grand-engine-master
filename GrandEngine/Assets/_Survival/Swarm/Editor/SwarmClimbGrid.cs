@@ -61,7 +61,7 @@ namespace GE.Survival.Swarm.EditorTools
         static Vector3 Local(Vector3 p) => Quaternion.Euler(0f, -slab.Yaw, 0f) * (p - Mid);
 
         // ---- watching, measured as in the test yard's own check ----
-        sealed class Seen { public int Send, Climbers, Up, Over, In, Walked, MaxUp, Gnaws, Broken, Held, NoFeet, OneFoot, FarBody, Falls, Bad; public float HighY, LongS, FirstS = -1f; }
+        sealed class Seen { public int Send, Climbers, Up, Over, In, Walked, MaxUp, Gnaws, Broken, Held, NoFeet, OneFoot, FarBody, Falls, Bad, Waits; public float HighY, LongS, FirstS = -1f; }
         static readonly Collider[] near = new Collider[48]; static bool Touch(Vector3 p, float m) { int n = Physics.OverlapSphereNonAlloc(p, m, near, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (SwarmFace.Solid(near[i])) return true; return false; }
         static IEnumerator Watch(string name, int r, float secs, Seen s, bool gnaws = false, Vector3? him = null, int n = 12)
         {
@@ -85,7 +85,8 @@ namespace GE.Survival.Swarm.EditorTools
             }
             s.Up = rig.HighClimbs - u0; s.Over = rig.HighOver - o0; s.Falls = rig.HighFalls - f0; s.Gnaws = life.Gnaws - g0; s.In = In.Count; s.Walked = walk.Count; s.Broken = slab.Walls.Count(w => w && !w.Blocking) - BreakBase; foreach (var w in rig.FallWhy.Take(4)) Say($"note     let go: {w}");
             Say($"ROW | {name} | lip row {rig.settings.climbLipM:0.00} | sides open {rig.SidesOpen}, shut {rig.SidesShut} | climbers {s.Climbers} of {s.Send} | up {s.Up} | over {s.Over} | in over the wall {s.In} | in by walking {s.Walked} | fell {s.Falls} | on the wall at once {s.MaxUp}, highest {s.HighY:0.0} m | gnawed {s.Gnaws}, broken {s.Broken} | {s.Held} body-frames up: no foot {s.NoFeet}, one foot {s.OneFoot}, body far {s.FarBody} | first up {s.FirstS:0.0} s, longest {s.LongS:0.0} s | in the air or under {s.Bad}");
-            for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climber(k) && !In.Contains(k) && !walk.Contains(k)) { var d = Local(rig.Pos[k]); Say($"note     climber {k} is not in: {d:0.0} from the middle, {rig.ClimbNote(k)}"); break; }
+            for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climber(k) && !In.Contains(k) && !walk.Contains(k)) { bool w = rig.WaitsTurn(k); if (w) s.Waits++; var d = Local(rig.Pos[k]); Say($"note     climber {k} is not in, {(w ? "it waits its turn (others stand at every place in its reach)" : "NOT waiting its turn")}: {d:0.0} from the middle, {rig.ClimbNote(k)}"); }
+            if (s.Waits > 0) Say($"note     waits its turn: {s.Waits} of {s.Climbers} climbers");
         }
         static int BreakBase; static bool Clean(Seen s) => s.Held > 0 && s.Falls == 0 && s.NoFeet == 0 && s.OneFoot == 0 && s.FarBody == 0 && s.Bad == 0;
 
@@ -147,7 +148,7 @@ namespace GE.Survival.Swarm.EditorTools
             if (pics != null) { yield return Stills(); life.settings.gnawDps = gnaw0; Down(); yield break; }
             foreach (bool turned in new[] { false, true }) foreach (int high in new[] { 3, 6 })
                 {
-                    New(turned); Ring(4, high); yield return Frames(3); var s = new Seen(); string n = $"{high} m wall, {(turned ? "slab turned 30 deg" : "slab square to the map")}"; yield return Watch(n, 4, high == 6 ? 50f : 40f, s); Check(s.Climbers > 0 && s.In == s.Climbers && s.Gnaws > 0, $"{n}: all climbers get in to him, the others gnaw"); Check(Clean(s) && s.Over == s.Up, $"{n}: two feet or more always on it, none falls");
+                    New(turned); Ring(4, high); yield return Frames(3); var s = new Seen(); string n = $"{high} m wall, {(turned ? "slab turned 30 deg" : "slab square to the map")}"; yield return Watch(n, 4, high == 6 ? 50f : 40f, s); Check(s.In > 0 && s.In + s.Waits == s.Climbers && s.Waits * 5 <= s.Climbers && s.Gnaws > 0, $"{n}: the climbers get in to him ({s.In} of {s.Climbers}), waits its turn: {s.Waits} of {s.Climbers} (the Office Lead's rule: at most 1 in 5, and only while others hold every place in reach); the others gnaw"); Check(Clean(s) && s.Over == s.Up, $"{n}: two feet or more always on it, none falls");
                 }
             foreach (int outN in new[] { 1, 2 }) foreach (bool turned in new[] { false, true })
                 {
@@ -169,6 +170,22 @@ namespace GE.Survival.Swarm.EditorTools
                 var on = new List<int>(); var cut = new HashSet<Vector2Int>(); for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.OnWall(k) && rig.Pos[k].y > Mid.y + 0.4f) { on.Add(k); GridWall w = null; float d = 9f; foreach (var q in slab.Walls) if (q && q.Blocking && q.Level == 0) { var v = q.transform.position - rig.Pos[k]; v.y = 0f; if (v.magnitude < d) { d = v.magnitude; w = q; } } if (w) cut.Add(w.K); }
                 foreach (var k in cut) { var w = g.PieceAt(slab, k, 0); if (w) w.Damage(1e9f); } yield return Frames(90); int left = 0; foreach (int k in on) if (rig.IsAlive(k)) { var p = rig.Pos[k]; if (p.y > G.SurfaceHeight(p.x, p.z) + 0.4f && !Touch(p, 0.9f)) left++; } int over = slab.Walls.Count(w => w && w.Blocking && w.Level > 0 && cut.Contains(w.K));
                 Say($"note     broken: the ground pieces of {cut.Count} columns; {over} pieces above them still stand, held by their neighbours; hanging unheld by the grid's own count {g.Hanging(slab)}"); foreach (var w in rig.FallWhy.Take(4)) Say($"note     let go: {w}"); Check(on.Count > 1 && left == 0, $"the piece under them breaks while {on.Count} are up: {left} hang in the air 3 s later"); S.climbSpeedMs = 1f;
+            }
+            if (!red)
+            {   // one that waits takes the place when it comes free
+                New(false); Ring(4, 3); yield return Frames(3); life.settings.gnawDps = 0f; rig.Clear(); yield return Known(); Random.InitState(100); var me = Mid; var at = me + Vector3.back * 24f; at.y = G.SurfaceHeight(at.x, at.z); rig.SpawnGroup(at, me - at, 24, SwarmRig.Shape.Clump);
+                var held = new float[SwarmRig.Max]; int who = -1, gn = -1; for (float t = 0f; t < 60f && who < 0; t += Time.deltaTime)
+                {
+                    for (int k = 0; k < rig.Count && who < 0; k++)
+                    {
+                        held[k] = rig.WaitsTurn(k) ? held[k] + Time.deltaTime : 0f; if (held[k] < 3f) continue; float bd = 3f; gn = -1;
+                        for (int o = 0; o < rig.Count; o++) { if (o == k || !rig.IsAlive(o) || rig.Climber(o) || rig.OnWall(o)) continue; var l = Local(rig.Pos[o]); if (Mathf.Max(Mathf.Abs(l.x), Mathf.Abs(l.z)) > 5.4f) continue; float d = Vector3.Distance(rig.Pos[o], rig.Pos[k]); if (d < bd) { bd = d; gn = o; } }
+                        if (gn >= 0) who = k;
+                    }
+                    yield return null;
+                }
+                Check(who >= 0, "FORCED: 24 machines at one wall: a climber waits its turn for 3 s behind a gnawer at the wall");
+                if (who >= 0) { Say($"note     climber {who} waits at {Local(rig.Pos[who]):0.0}, {rig.ClimbNote(who)}; the gnawer {gn} at {Local(rig.Pos[gn]):0.0} is taken away"); rig.Kill(gn); float w = 0f; while (w < 15f && !rig.OnWall(who)) { w += Time.deltaTime; yield return null; } Check(rig.OnWall(who) && w <= 6f, $"its place comes free: it is on the wall {w:0.0} s later (at most 6 s), {rig.ClimbNote(who)}"); }
             }
             Say($"pieces the grid refused: {refused}"); life.settings.gnawDps = gnaw0; Down();
         }
