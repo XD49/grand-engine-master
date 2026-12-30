@@ -132,9 +132,10 @@ namespace GE.Survival.Inventory.Tests
                 r.W.Tick(new OneWindowView.Pointer { At = new Vector2(r.W.PlaceRect(12).center.x, 1080f - r.W.PlaceRect(12).center.y), LeftDown = true });
                 r.W.Show(false); r.W.Show(true); r.W.Tick(new OneWindowView.Pointer { At = new Vector2(30f, 540f), LeftUp = true });
                 Assert.That(r.Dropped, Is.Empty); Assert.That(r.V.Slots[12].Count, Is.EqualTo(3), "closing forgot the grab");
-                var all = new List<object>(a); for (int i = 10; i < 40; i++) if (i != 12) all.AddRange(r.Fill("x" + i, 1, i)); var b = r.Fill("cobble", 2, 0);
-                r.Click(0, shift: true); Assert.That(r.V.Slots[0].Count, Is.EqualTo(2), "a full pack takes nothing"); Assert.That(r.Said, Is.Not.Empty);
-                all.AddRange(b); r.Once(all);
+                var all = new List<object>(a); for (int i = 0; i < 40; i++) if (i != 12) all.AddRange(r.Fill("x" + i, 1, i));
+                r.Click(12, shift: true); Assert.That(r.V.Slots[12].Count, Is.EqualTo(3), "a full bar takes nothing from a full pack"); Assert.That(r.Said, Is.Not.Empty);
+                r.Click(12, right: true); Assert.That(r.V.Slots[12].Count, Is.EqualTo(3), "nowhere to split into"); Assert.That(r.Said.Count, Is.GreaterThanOrEqualTo(2));
+                r.Once(all);
             } finally { Gone(r); }
         }
     }
