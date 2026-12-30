@@ -26,6 +26,7 @@ namespace GE.Survival.Terrain.EditorTools
             var i = g.Info(q.x, q.y, 7f); float most = -99f, d0 = 99f; string kind = "none"; for (float r = 0f; r <= 7.5f; r += 0.25f) for (int k = 0; k < 48; k++) { float a = k * Mathf.PI / 24f, x = q.x + r * Mathf.Cos(a), z = q.y + r * Mathf.Sin(a), wl = g.WaterLevel(x, z); if (wl == GE.Survival.Core.GroundData.NoWater) continue; float o = wl - g.Height(x, z); if (o > most) most = o; if (o > 0f && r < d0) { d0 = r; kind = g.Info(x, z, 2f).Water.ToString(); } }
             return $" [the land's own answer: {i.Water}, running {i.Running}, {i.WaterDist:0.00} m; standing water in 7.5 m: {kind} at {d0:0.00} m, at its deepest {most:0.00} m over the ground]";
         }
+        static float Seg(Vector2 p, Vector2 a, Vector2 b) { var d = b - a; return (p - a - d * Mathf.Clamp01(Vector2.Dot(p - a, d) / d.sqrMagnitude)).magnitude; }
         public static void CheckAndQuit()
         {
             int bad = 0, rockWater = 0, rockBank = 0; var o = new List<string>(); void Say(string s) { o.Add(s); Debug.Log("FORG " + s); } void Check(bool ok, string s) { if (!ok) bad++; Say((ok ? "PASS " : "FAIL ") + s); }
@@ -54,6 +55,15 @@ namespace GE.Survival.Terrain.EditorTools
                     Check(gap.Count > 1000, w + $"{live.Count} live trees, {l.Count - live.Count} burnt, {gap.Count} measured"); if (gap.Count == 0) continue;
                     Check(gap[0] >= f.K.MinGapM - 0.001f && gap[gap.Count / 2] >= 2f && gap[gap.Count / 2] <= 5f && gap[gap.Count * 95 / 100] <= 5f, w + $"the nearest tree is {gap[0]:0.0} m away at the least, {gap[gap.Count / 2]:0.0} m in the middle, {gap[gap.Count * 95 / 100]:0.0} m for 95 in 100");
                     float poles = live.Count(q => q.Kind == ForestTreeKind.Pole) / (float)live.Count; Check(poles > 0.6f && poles < 0.85f, w + $"{100f * poles:0} % poles");
+                    {   // the fallen ones: clear of every standing tree and of each other, off the water, close to the ground all along
+                        var down = live.Where(q => q.Kind == ForestTreeKind.Fallen).ToList(); int touch = 0, cross = 0, wetN = 0, air = 0; foreach (var a in down)
+                        {
+                            var tip = DeadForestView.Tip(a); foreach (var b in f.Near(a.Pos.x, a.Pos.y, a.HeightM + 1f)) if (b.Cell != a.Cell && b.Kind != ForestTreeKind.Fallen && Seg(b.Pos, a.Pos, tip) < f.K.FallenGapM - 0.001f) touch++;
+                            foreach (var b in down) if (b.Cell != a.Cell && (b.Pos - a.Pos).sqrMagnitude < 400f) for (float u = 0f; u <= b.HeightM; u += 0.25f) if (Seg(Vector2.Lerp(b.Pos, DeadForestView.Tip(b), u / b.HeightM), a.Pos, tip) < 0.3f) { cross++; break; }
+                            for (float u = 0f; u <= a.HeightM; u += 0.5f) { var q = Vector2.Lerp(a.Pos, tip, u / a.HeightM); float h = g.Height(q.x, q.y), off = h - Mathf.Lerp(g.Height(a.Pos.x, a.Pos.y), g.Height(tip.x, tip.y), u / a.HeightM); if (g.WaterLevel(q.x, q.y) > h) wetN++; if (off > 0.3f || off < -0.5f) air++; }
+                        }
+                        Check(down.Count > 10 && touch == 0 && cross == 0 && wetN == 0 && air == 0, w + $"{down.Count} fallen trunks: {touch} touch a standing tree, {cross} lie across another, {wetN} points in water, {air} points off the ground");
+                    }
                     // the same trees however they are asked for, and from a land made anew
                     var parts = new HashSet<Vector2Int>(); for (float z = -450f; z <= 450f; z += 60f) for (float x = -450f; x <= 450f; x += 60f) foreach (var q in f.Near(f.Centre.x + x, f.Centre.y + z, 50f)) parts.Add(q.Cell); Check(l.All(q => parts.Contains(q.Cell)), w + "asked for in parts: the same trees");
                     var f2 = t.GameLand(seed).Valley.Forest; Check(Trees(f2.Near(f.Centre.x, f.Centre.y, 430f)) == Trees(l), w + "a land made anew: the same trees");

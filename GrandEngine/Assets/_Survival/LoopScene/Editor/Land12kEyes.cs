@@ -82,7 +82,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 foreach (var s in spots)
                 {
                     pl.Teleport(s.name == "1_wake" ? wakeAt : new Vector3(s.at.x, t.Gen.Height(s.at.x, s.at.y) + 1f, s.at.y), s.yaw); t.Camera.ResetView(s.yaw); ClockQuiet(); for (var it = Wait(clear ? 7f : 12f); it.MoveNext();) { if (sn.Weather.Kind != kind) sn.SetWeatherNow(kind); yield return null; }
-                    var fc = t.Camera; var cam = fc ? fc.Cam : Camera.main; Still(cam, $"seed{t.Seed}_{(clear ? "clear" : "fog")}_{s.name}"); var p = pl.transform.position; Say($"  still {(clear ? "clear" : "fog")} {s.name}: he stands at {p.x:0}, {p.z:0}, {(new Vector2(p.x, p.z) - wake).magnitude:0} m from where he wakes; fog {RenderSettings.fogStartDistance:0} to {RenderSettings.fogEndDistance:0} m; trees within 30 m {f.Near(p.x, p.z, 30f).Count}"); if (!clear && s.name[0] > '1') Ends(t, $"at {s.name}");
+                    var fc = t.Camera; var cam = fc ? fc.Cam : Camera.main; Still(cam, $"seed{t.Seed}_{(clear ? "clear" : "fog")}_{s.name}"); var p = pl.transform.position; Say($"  still {(clear ? "clear" : "fog")} {s.name}: he stands at {p.x:0}, {p.z:0}, {(new Vector2(p.x, p.z) - wake).magnitude:0} m from where he wakes; fog {RenderSettings.fogStartDistance:0} to {RenderSettings.fogEndDistance:0} m; trees within 30 m {f.Near(p.x, p.z, 30f).Count}, fallen ones {f.Near(p.x, p.z, 30f).FindAll(q => q.Kind == ForestTreeKind.Fallen).Count}, of them {fw.LyingNear} his own wood"); if (!clear && s.name[0] > '1') Ends(t, $"at {s.name}");
                 }
             }
             t.SetFogStep(fog0); if (eyesNight) eyesNight.enabled = true;

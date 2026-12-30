@@ -8,8 +8,9 @@ namespace GE.Survival.Terrain
     // LAND-12K-1 stage 3 (the director 12-29): the dead tree forest, the first part of the low land, about 600 m across, placed by rule
     // and seed on any valley land. Thin bare poles 2 to 5 m apart, broken snags and low stumps. The start stands inside it, off its
     // middle. Pure and thread-safe after it is made: where it lies, and the tree of a cell. It draws nothing and changes no ground.
-    public enum ForestTreeKind : byte { Pole = 0, Snag = 1, Stump = 2 }
+    public enum ForestTreeKind : byte { Pole = 0, Snag = 1, Stump = 2, Fallen = 3 }
     public struct ForestTree { public Vector2Int Cell; public Vector2 Pos; public ForestTreeKind Kind; public bool Burnt; public float ButtCm, TopCm, HeightM, LeanDeg, LeanYaw; }
+    // Fallen: Pos is its butt, HeightM how long it lies, LeanYaw the way it lies (0 = +z), one thickness all along (the game's lying wood has one)
     public sealed class DeadForest
     {
         public const float CellM = 3.4f;          // one tree at most per cell
@@ -99,10 +100,31 @@ namespace GE.Survival.Terrain
                 t.Burnt = true; bool low = kind < 0.6f; t.Kind = low ? ForestTreeKind.Stump : ForestTreeKind.Snag; t.ButtCm = Mathf.Lerp(12f, 24f, a);
                 t.HeightM = low ? 0.3f + 0.5f * b : 1.3f + 1.7f * b; t.TopCm = t.ButtCm * (low ? 0.92f : 0.7f); t.LeanDeg = low ? 0f : 3f + 9f * l; return true;
             }
-            if (kind < K.PoleShare) { t.Kind = ForestTreeKind.Pole; t.ButtCm = Mathf.Lerp(K.PoleButtLo, K.PoleButtHi, a * a); t.TopCm = Mathf.Lerp(3f, 6f, b); t.HeightM = Mathf.Lerp(K.PoleHighLo, K.PoleHighHi, b); t.LeanDeg = l < K.LeanShare ? Mathf.Lerp(K.LeanLo, K.LeanHi, l / K.LeanShare) : 3f * l; }
+            if (kind < K.PoleShare) { t.Kind = ForestTreeKind.Pole; t.ButtCm = Mathf.Lerp(K.PoleButtLo, K.PoleButtHi, a * a); t.TopCm = Mathf.Lerp(3f, 6f, b); t.HeightM = Mathf.Lerp(K.PoleHighLo, K.PoleHighHi, b); t.LeanDeg = l < K.LeanShare ? Mathf.Lerp(K.LeanLo, K.LeanHi, l / K.LeanShare) : 3f * l; if (Hash(c.x, c.y, 11) < K.FallenShare) Fall(ref t); }
             else if (kind < K.PoleAndSnag) { t.Kind = ForestTreeKind.Snag; t.ButtCm = Mathf.Lerp(K.SnagButtLo, K.SnagButtHi, a); t.TopCm = t.ButtCm * 0.6f; t.HeightM = Mathf.Lerp(K.SnagHighLo, K.SnagHighHi, b); t.LeanDeg = 5f * l; }
             else { t.Kind = ForestTreeKind.Stump; t.ButtCm = Mathf.Lerp(K.StumpButtLo, K.StumpButtHi, a); t.TopCm = t.ButtCm * 0.9f; t.HeightM = Mathf.Lerp(K.StumpHighLo, K.StumpHighHi, b); }
             return true;
+        }
+        // a pole the wind has laid down: only where it lies clear of every place a tree may stand (asked by the cells' own numbers, not by the trees: no tree's answer hangs on another's),
+        // on ground without a hump or a hollow under it, off the water and off the crash's ground. Of two that could lie near each other the one with the lower number may. Else it stands
+        const int FallCells = 3;
+        void Fall(ref ForestTree t)
+        {
+            var c = t.Cell; float mine = Hash(c.x, c.y, 11), lie = t.HeightM * Mathf.Lerp(K.FallenLongLo, K.FallenLongHi, Hash(c.x, c.y, 12)); Span<Vector2> feet = stackalloc Vector2[(2 * FallCells + 1) * (2 * FallCells + 1)]; int n = 0;
+            for (int j = -FallCells; j <= FallCells; j++) for (int i = -FallCells; i <= FallCells; i++) { if ((i == 0 && j == 0) || !Raw(c.x + i, c.y + j, out var q, out _)) continue; if (Hash(c.x + i, c.y + j, 11) < mine) return; feet[n++] = q; }
+            float yaw0 = 360f * Hash(c.x, c.y, 13); var burnt = Burnt; var free = KeepFree; float h0 = land.Height(t.Pos.x, t.Pos.y);
+            for (int k = 0; k < 12; k++)
+            {
+                float yaw = yaw0 + 30f * k, rad = yaw * Mathf.Deg2Rad; var d = new Vector2(Mathf.Sin(rad), Mathf.Cos(rad)); bool ok = true;
+                for (int i = 0; ok && i < n; i++) { var v = feet[i] - t.Pos; float u = Mathf.Clamp(Vector2.Dot(v, d), 0f, lie); if ((v - d * u).sqrMagnitude < K.FallenGapM * K.FallenGapM) ok = false; }
+                if (!ok) continue; var tip = t.Pos + d * lie; float h1 = land.Height(tip.x, tip.y); if (Mathf.Abs(h1 - h0) > 0.45f * lie) continue;
+                for (float u = 1f; ok && u <= lie + 0.5f; u += 1f)
+                {
+                    float w = Mathf.Min(u, lie); var q = t.Pos + d * w; float h = land.Height(q.x, q.y), off = h - Mathf.Lerp(h0, h1, w / lie);
+                    ok = off < 0.15f && off > -0.35f && !land.WaterWithin(q.x, q.y, 0.5f) && (burnt == null || !burnt(q.x, q.y)) && (free == null || !free(q.x, q.y));
+                }
+                if (!ok) continue; t.Kind = ForestTreeKind.Fallen; t.HeightM = lie; t.LeanYaw = Mathf.Repeat(yaw, 360f); t.LeanDeg = 0f; t.ButtCm = t.TopCm = Mathf.Lerp(t.ButtCm, t.TopCm, 0.3f); return;
+            }
         }
         public List<ForestTree> Near(float x, float z, float radiusM, List<ForestTree> into = null)
         {

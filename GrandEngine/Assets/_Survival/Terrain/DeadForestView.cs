@@ -14,7 +14,7 @@ namespace GE.Survival.Terrain
         [Tooltip("Drawn within this of the player, m (the fog hides a thin pole long before)")] public float drawM = 140f;
         [Tooltip("Tiles made in one frame at most")] public int tilesAFrame = 2;
         const int AtWork = 6; // tiles asked of the worker threads at once: where the trees stand is the dear part, and it is pure
-        sealed class Tile { public GameObject Go; public Mesh Mesh; public List<ForestTree> Trees = new List<ForestTree>(); public List<float> FarY, LandY; public List<Vector4> Lie; public bool Dirty; public Mesh Feet; public float[] FeetY; public System.Threading.Tasks.Task<(List<ForestTree>, List<float>, List<float>, List<Vector4>)> Job; }
+        sealed class Tile { public GameObject Go; public Mesh Mesh; public List<ForestTree> Trees = new List<ForestTree>(); public List<float> FarY, LandY; public List<Vector4> Lie; public bool Dirty; public readonly List<int> Low = new List<int>(); public Mesh Feet; public float[] FeetY; public System.Threading.Tasks.Task<(List<ForestTree>, List<float>, List<float>, List<Vector4>)> Job; }
         readonly Dictionary<Vector2Int, Tile> tiles = new Dictionary<Vector2Int, Tile>(); readonly HashSet<Vector2Int> hidden = new HashSet<Vector2Int>();
         TerrainOne T; TerrainGen gen; Material bark; readonly List<Vector2Int> drop = new List<Vector2Int>();
         static readonly List<Vector3> V = new List<Vector3>(), Nm = new List<Vector3>(); static readonly List<int> IxLive = new List<int>(), IxBurnt = new List<int>(); Material charred;
@@ -65,9 +65,10 @@ namespace GE.Survival.Terrain
         // on a worker thread: the tile's trees, and the ground under each from the land itself (used where the near ground does not reach)
         static (List<ForestTree>, List<float>, List<float>, List<Vector4>) Place(TerrainGen g, DeadForest f, Vector2Int k)
         {
-            var l = new List<ForestTree>(); var y = new List<float>(); var land = new List<float>(); var lie = new List<Vector4>(); for (int j = 0; j < TileCells; j++) for (int i = 0; i < TileCells; i++) if (f.TreeInCell(new Vector2Int(k.x * TileCells + i, k.y * TileCells + j), out var tr)) { l.Add(tr); y.Add(FarGroundY(g, f, tr.Pos.x, tr.Pos.y)); float hh = g.Height(tr.Pos.x, tr.Pos.y); land.Add(hh); var w = g.Valley.Wind(tr.Pos.x, tr.Pos.y, out _); lie.Add(new Vector4(g.Height(tr.Pos.x + 0.6f, tr.Pos.y) - hh, g.Height(tr.Pos.x, tr.Pos.y + 0.6f) - hh, w.x, w.y)); }
+            var l = new List<ForestTree>(); var y = new List<float>(); var land = new List<float>(); var lie = new List<Vector4>(); for (int j = 0; j < TileCells; j++) for (int i = 0; i < TileCells; i++) if (f.TreeInCell(new Vector2Int(k.x * TileCells + i, k.y * TileCells + j), out var tr)) { l.Add(tr); y.Add(FarGroundY(g, f, tr.Pos.x, tr.Pos.y)); float hh = g.Height(tr.Pos.x, tr.Pos.y); land.Add(hh); if (tr.Kind == ForestTreeKind.Fallen) { var tip = Tip(tr); lie.Add(new Vector4(FarGroundY(g, f, tip.x, tip.y), 0f, 0f, 0f)); continue; } /* where its tip lies on the far ground */ var w = g.Valley.Wind(tr.Pos.x, tr.Pos.y, out _); lie.Add(new Vector4(g.Height(tr.Pos.x + 0.6f, tr.Pos.y) - hh, g.Height(tr.Pos.x, tr.Pos.y + 0.6f) - hh, w.x, w.y)); }
             return (l, y, land, lie);
         }
+        public static Vector2 Tip(in ForestTree t) => t.Pos + new Vector2(Mathf.Sin(t.LeanYaw * Mathf.Deg2Rad), Mathf.Cos(t.LeanYaw * Mathf.Deg2Rad)) * t.HeightM;
         static float FarGroundY(TerrainGen g, DeadForest f, float x, float z) => g.Height(x, z) + g.BornSnowM * (f != null ? 1f + (f.K.SnowMul - 1f) * f.Alive(x, z) : 1f);
         /// <summary>The trees within a radius, from the tiles already placed: nothing is worked out again. False = a tile there is not placed yet</summary>
         public bool Near(float x, float z, float radiusM, List<ForestTree> into)
@@ -79,7 +80,7 @@ namespace GE.Survival.Terrain
         // THE FOOT (Lead 29 Dec: no trunk may look like a cut cylinder standing on the snow): a low pile of snow round every trunk, uneven,
         // longer on the lee side, in the ground's own material so it shades as the snow round it. Made for every tree of a tile, also the ones
         // the axe stands (a felled one's stump keeps it). It follows the snow: where that is dug, trodden or melted the pile sinks with it.
-        const float FootShade = 0.72f; const int FootN = 8; int feetAt; float feetNext; MaterialPropertyBlock feetBlock; static readonly List<Vector2> Uv = new List<Vector2>(), Uv1 = new List<Vector2>(); static readonly List<Color> Cl = new List<Color>(); static readonly List<int> IxF = new List<int>();
+        const float FootShade = 0.55f; const int FootN = 8; int feetAt; float feetNext; MaterialPropertyBlock feetBlock; static readonly List<Vector2> Uv = new List<Vector2>(), Uv1 = new List<Vector2>(); static readonly List<Color> Cl = new List<Color>(); static readonly List<int> IxF = new List<int>();
         static float Hash(Vector2Int c, int k) { unchecked { uint h = (uint)(c.x * 73856093 ^ c.y * 19349663 ^ k * 83492791); h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; return (h & 0xffff) / 65535f; } }
         void FeetOf(Tile t)
         {
@@ -88,8 +89,8 @@ namespace GE.Survival.Terrain
             V.Clear(); Nm.Clear(); Uv.Clear(); Uv1.Clear(); Cl.Clear(); IxF.Clear(); var grid = T.Ground; var plain = (T.Chunks && T.Chunks.Look != null ? T.Chunks.Look.snow : new Color(0.9f, 0.91f, 0.94f)).linear; var rim = plain * FootShade; rim.a = plain.a; // the snow's own colour at the edge, darker against the trunk: a contact that shows by day and by a fire at night alike
             for (int m = 0; m < t.Trees.Count; m++)
             {
-                var tr = t.Trees[m]; bool near = grid.Contains(tr.Pos.x, tr.Pos.y); float y = near ? grid.SurfaceHeight(tr.Pos.x, tr.Pos.y) : t.FarY[m]; t.FeetY[m] = y; float snow = y - t.LandY[m]; if (snow < 0.05f) continue;
-                float r0 = tr.ButtCm * 0.005f * SizeLook.Wood, up = Mathf.Min(0.45f * tr.HeightM * SizeLook.Tall, Mathf.Clamp01(snow / 0.3f) * (0.09f + 0.10f * Hash(tr.Cell, 99) + 0.35f * r0)); var L = t.Lie[m]; var gr = new Vector2(L.x, L.y) / 0.6f; var flat = new Vector3(-gr.x, 1f, -gr.y).normalized; var lee = new Vector2(L.z, L.w).normalized; int b = V.Count;
+                var tr = t.Trees[m]; bool near = grid.Contains(tr.Pos.x, tr.Pos.y); float y = near ? grid.SurfaceHeight(tr.Pos.x, tr.Pos.y) : t.FarY[m]; t.FeetY[m] = y; float snow = y - t.LandY[m]; if (snow < 0.05f || tr.Kind == ForestTreeKind.Fallen) continue;
+                float r0 = tr.ButtCm * 0.005f * SizeLook.Wood, up = Mathf.Min(0.45f * tr.HeightM * SizeLook.Tall, Mathf.Clamp01(snow / 0.3f) * (0.12f + 0.16f * Hash(tr.Cell, 99) + 0.6f * r0)); var L = t.Lie[m]; var gr = new Vector2(L.x, L.y) / 0.6f; var flat = new Vector3(-gr.x, 1f, -gr.y).normalized; var lee = new Vector2(L.z, L.w).normalized; int b = V.Count;
                 for (int i = 0; i < FootN; i++)
                 {
                     float a = (i + 0.5f * Hash(tr.Cell, i)) * Mathf.PI * 2f / FootN; var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); float side = Vector2.Dot(d, lee), out1 = r0 + (0.22f + 0.9f * r0 + 0.16f * Hash(tr.Cell, 20 + i)) * (1f + 0.7f * Mathf.Max(0f, side)), hi = up * (0.65f + 0.35f * Hash(tr.Cell, 40 + i) + 0.3f * side);
@@ -114,35 +115,66 @@ namespace GE.Survival.Terrain
         }
         /// <summary>How far a trunk goes on under its foot, m: through the snow, 0.3 m into the ground, and the fall of a steep slope across its width</summary>
         public static float RootM(float footY, float landY, float r0) => Mathf.Max(0f, footY - landY) + 0.3f + 0.7f * r0;
-        static Mesh rootMesh;
+        static Mesh rootMesh; static float rootFlare; public const int RootLow = 16; // the first 16 points of the root: lower rim and snow line in turn
         // the part under the snow of a tree the axe planted: a unit tube, drawn only (no collider, and the axe's own trunk is as it was)
         public GameObject Root(Transform tree, Vector3 foot, float buttCm)
         {
-            const int n = 8; if (!rootMesh)
+            const int n = 8; float flare = Forest != null ? Forest.K.FootFlare : 0f; if (!rootMesh || rootFlare != flare)
             {
                 var v = new List<Vector3>(); var nm = new List<Vector3>(); var ix = new List<int>();
-                for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); v.Add(d - Vector3.up); v.Add(d); nm.Add(d); nm.Add(d); }
-                for (int i = 0; i < n; i++) { int k = (i + 1) % n; ix.AddRange(new[] { 2 * i, 2 * i + 1, 2 * k, 2 * k, 2 * i + 1, 2 * k + 1 }); }
+                for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); float k1 = 1f + flare * (0.6f + Hash(new Vector2Int(i, 7), 3)); v.Add(d * k1 - Vector3.up); v.Add(d * Mathf.Lerp(1.03f, k1, 0.4f)); nm.Add(d); nm.Add(d); }
+                for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); v.Add(d * 1.03f + Vector3.up * 0.5f); nm.Add(d); } rootFlare = flare;
+                for (int i = 0; i < n; i++) { int k = (i + 1) % n; ix.AddRange(new[] { 2 * i, 2 * i + 1, 2 * k, 2 * k, 2 * i + 1, 2 * k + 1, 2 * i + 1, 2 * n + i, 2 * k + 1, 2 * k + 1, 2 * n + i, 2 * n + k }); }
                 rootMesh = new Mesh { name = "tree root" }; rootMesh.SetVertices(v); rootMesh.SetNormals(nm); rootMesh.SetTriangles(ix, 0); rootMesh.RecalculateBounds();
             }
-            float r0 = buttCm * 0.005f * SizeLook.Wood; var go = new GameObject("root"); go.transform.SetParent(tree, false); go.transform.localScale = new Vector3(r0, RootM(foot.y, T.Gen.Height(foot.x, foot.z), r0), r0);
+            float r0 = buttCm * 0.005f * SizeLook.Wood; var go = new GameObject("root"); go.transform.SetParent(tree, false); go.transform.localScale = new Vector3(r0, RootM(foot.y, T.Gen.Height(foot.x, foot.z), r0 * (1f + 1.6f * flare)), r0);
             go.AddComponent<MeshFilter>().sharedMesh = rootMesh; go.AddComponent<MeshRenderer>(); return go;
         }
         /// <summary>The gates: the lower rim points of every trunk drawn here, in the world, read from the meshes themselves</summary>
-        public void Ends(List<Vector3> into) { foreach (var t in tiles.Values) if (t.Mesh) { var v = t.Mesh.vertices; for (int b = 0; b + 13 <= v.Length; b += 13) for (int i = 0; i < 12; i += 2) into.Add(v[b + i] + t.Go.transform.position); } }
+        public void Ends(List<Vector3> into) { foreach (var t in tiles.Values) if (t.Mesh) { var v = t.Mesh.vertices; foreach (int b in t.Low) for (int i = 0; i < 6; i++) into.Add(v[b + i] + t.Go.transform.position); } }
         void Build(Tile t)
         {
-            t.Dirty = false; if (!t.Mesh) return; V.Clear(); Nm.Clear(); IxLive.Clear(); IxBurnt.Clear(); var o = t.Go.transform.position;
+            t.Dirty = false; if (!t.Mesh) return; V.Clear(); Nm.Clear(); IxLive.Clear(); IxBurnt.Clear(); t.Low.Clear(); float flare = Forest != null ? Forest.K.FootFlare : 0f; var o = t.Go.transform.position;
             for (int m = 0; m < t.Trees.Count; m++)
             {
                 var tr = t.Trees[m]; if (hidden.Contains(tr.Cell)) continue; var Ix = tr.Burnt ? IxBurnt : IxLive; float wk = SizeLook.Wood, hk = SizeLook.Tall, r0 = tr.ButtCm * 0.005f * wk, r1 = tr.TopCm * 0.005f * wk, h = tr.HeightM * hk;
-                float y = T.Ground.Contains(tr.Pos.x, tr.Pos.y) ? T.Ground.SurfaceHeight(tr.Pos.x, tr.Pos.y) : t.FarY[m]; var at = new Vector3(tr.Pos.x, y - 0.05f, tr.Pos.y) - o; var q = Lean(tr); int b = V.Count; const int n = 6; var down = Vector3.up * -RootM(y - 0.05f, t.LandY[m], r0);
-                for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); V.Add(at + q * (d * r0 + down)); V.Add(at + q * (d * r1 + Vector3.up * h)); Nm.Add(q * d); Nm.Add(q * d); }
+                bool near = T.Ground.Contains(tr.Pos.x, tr.Pos.y); float y = near ? T.Ground.SurfaceHeight(tr.Pos.x, tr.Pos.y) : t.FarY[m]; const int n = 6; int b = V.Count;
+                if (tr.Kind == ForestTreeKind.Fallen)
+                {
+                    var tip = Tip(tr); float yt = near && T.Ground.Contains(tip.x, tip.y) ? T.Ground.SurfaceHeight(tip.x, tip.y) : t.Lie[m].x; Vector3 A = new Vector3(tr.Pos.x, y + 0.6f * r0, tr.Pos.y) - o, B = new Vector3(tip.x, yt + 0.6f * r0, tip.y) - o; var ax = (B - A).normalized; var sd = Vector3.Cross(Vector3.up, ax).normalized; var up = Vector3.Cross(ax, sd);
+                    for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = sd * Mathf.Cos(a) + up * Mathf.Sin(a); V.Add(A + d * r0); V.Add(B + d * r0); Nm.Add(d); Nm.Add(d); }
+                    V.Add(A); Nm.Add(-ax); V.Add(B); Nm.Add(ax);
+                    for (int i = 0; i < n; i++) { int k = (i + 1) % n, a0 = b + 2 * i, a1 = a0 + 1, c0 = b + 2 * k, c1 = c0 + 1; Ix.Add(a0); Ix.Add(c0); Ix.Add(a1); Ix.Add(c0); Ix.Add(c1); Ix.Add(a1); Ix.Add(b + 2 * n); Ix.Add(c0); Ix.Add(a0); Ix.Add(b + 2 * n + 1); Ix.Add(a1); Ix.Add(c1); }
+                    continue;
+                }
+                var at = new Vector3(tr.Pos.x, y - 0.05f, tr.Pos.y) - o; var q = Lean(tr); var down = Vector3.up * -RootM(y - 0.05f, t.LandY[m], r0 * (1f + 1.6f * flare)); var knee = Vector3.up * Mathf.Min(0.4f, 0.6f * h); t.Low.Add(b);
+                // three rings: under the snow and wide, uneven as roots are; at the knee; at the top
+                for (int r = 0; r < 3; r++) for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); V.Add(at + q * (r == 0 ? d * (r0 * (1f + flare * (0.6f + Hash(tr.Cell, 60 + i)))) + down : r == 1 ? d * Mathf.Lerp(r0, r1, knee.y / h) + knee : d * r1 + Vector3.up * h)); Nm.Add(q * d); }
                 V.Add(at + q * (Vector3.up * h)); Nm.Add(q * Vector3.up);
-                for (int i = 0; i < n; i++) { int k = (i + 1) % n, a0 = b + 2 * i, a1 = a0 + 1, c0 = b + 2 * k, c1 = c0 + 1; Ix.Add(a0); Ix.Add(a1); Ix.Add(c0); Ix.Add(c0); Ix.Add(a1); Ix.Add(c1); Ix.Add(b + 2 * n); Ix.Add(c1); Ix.Add(a1); }
+                for (int i = 0; i < n; i++) { int k = (i + 1) % n; for (int r = 0; r < 2; r++) { int a0 = b + r * n + i, a1 = a0 + n, c0 = b + r * n + k, c1 = c0 + n; Ix.Add(a0); Ix.Add(a1); Ix.Add(c0); Ix.Add(c0); Ix.Add(a1); Ix.Add(c1); } Ix.Add(b + 3 * n); Ix.Add(b + 2 * n + k); Ix.Add(b + 2 * n + i); }
+                StubsOf(Forest.K, tr, V, Nm, Ix, at, q);
             }
             t.Mesh.Clear(); t.Mesh.SetVertices(V); t.Mesh.SetNormals(Nm); t.Mesh.subMeshCount = 2; t.Mesh.SetTriangles(IxLive, 0); t.Mesh.SetTriangles(IxBurnt, 1); t.Mesh.RecalculateBounds();
         }
+        // the broken-off branches: short thin cones up the trunk, how many and how long by the forest's row; the same ones whether the tree is drawn here or is the axe's own
+        static void StubsOf(ForestRow row, in ForestTree tr, List<Vector3> v, List<Vector3> nm, List<int> ix, Vector3 at, Quaternion q)
+        {
+            if (row == null || tr.Burnt || tr.Kind == ForestTreeKind.Stump || tr.Kind == ForestTreeKind.Fallen) return; int n = Mathf.RoundToInt(Mathf.Lerp(row.StubLo, row.StubHi, Hash(tr.Cell, 70)) * (tr.Kind == ForestTreeKind.Snag ? 0.5f : 1f)); float h = tr.HeightM * SizeLook.Tall, r0 = tr.ButtCm * 0.005f * SizeLook.Wood, r1 = tr.TopCm * 0.005f * SizeLook.Wood;
+            for (int s = 0; s < n; s++)
+            {
+                float k = Mathf.Lerp(0.18f, 0.94f, (s + Hash(tr.Cell, 80 + s)) / n), a = Hash(tr.Cell, 100 + s) * Mathf.PI * 2f, r = Mathf.Lerp(r0, r1, k), len = Mathf.Lerp(row.StubLongLo, row.StubLongHi, Hash(tr.Cell, 120 + s)) * (1.1f - 0.6f * k), th = Mathf.Max(0.014f, 0.2f * r);
+                var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); var way = (d + Vector3.up * (0.7f * Hash(tr.Cell, 140 + s) - 0.1f)).normalized; var sd = Vector3.Cross(Vector3.up, d); var up = Vector3.Cross(way, sd).normalized; var root = Vector3.up * (k * h) + d * (0.7f * r); int b = v.Count;
+                for (int i = 0; i < 3; i++) { float e = i * Mathf.PI * 2f / 3f; var c = sd * Mathf.Cos(e) + up * Mathf.Sin(e); v.Add(at + q * (root + c * th)); nm.Add(q * c); } v.Add(at + q * (root + way * (len + 0.3f * r))); nm.Add(q * way);
+                for (int i = 0; i < 3; i++) { int j = (i + 1) % 3; ix.Add(b + i); ix.Add(b + 3); ix.Add(b + j); ix.Add(b + i); ix.Add(b + j); ix.Add(b + 3); }
+            }
+        }
+        /// <summary>The branch stubs of a tree the axe planted: drawn only, they fall with it</summary>
+        public void Stubs(Transform tree, in ForestTree t)
+        {
+            var v = new List<Vector3>(); var nm = new List<Vector3>(); var ix = new List<int>(); StubsOf(Forest?.K, t, v, nm, ix, Vector3.zero, Quaternion.identity); if (v.Count == 0) return;
+            var m = new Mesh { name = "stubs" }; m.SetVertices(v); m.SetNormals(nm); m.SetTriangles(ix, 0); m.RecalculateBounds(); var go = new GameObject("stubs"); go.transform.SetParent(tree, false); go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>(); go.AddComponent<OwnMesh>().Mine = m;
+        }
+        sealed class OwnMesh : MonoBehaviour { public Mesh Mine; void OnDestroy() { if (Mine) Destroy(Mine); } }
         public static Quaternion Lean(in ForestTree t) => Quaternion.AngleAxis(t.LeanDeg, new Vector3(Mathf.Cos(t.LeanYaw * Mathf.Deg2Rad), 0f, Mathf.Sin(t.LeanYaw * Mathf.Deg2Rad)));
     }
 }

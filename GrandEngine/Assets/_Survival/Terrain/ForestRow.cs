@@ -14,7 +14,8 @@ namespace GE.Survival.Terrain
             WaterOffM, Thick, ThickVary, PatchM, ThickLo, ThickHi, PoleShare, SnagShare,
             PoleButtLo, PoleButtHi, PoleHighLo, PoleHighHi, LeanShare, LeanLo, LeanHi, SnagButtLo,
             SnagButtHi, SnagHighLo, SnagHighHi, StumpButtLo, StumpButtHi, StumpHighLo, StumpHighHi, BurntStandShare,
-            BurntFadeM, StartClearM, StartBurntM, FullShelter, WindShare, SnowMul;
+            BurntFadeM, StartClearM, StartBurntM, FullShelter, WindShare, SnowMul,
+            FootFlare, StubLo, StubHi, StubLongLo, StubLongHi, FallenShare, FallenLongLo, FallenLongHi, FallenGapM;
         public float PoleAndSnag; // the shares of poles and snags together: the rest are stumps
         ForestRow(TableRow r)
         {
@@ -29,6 +30,8 @@ namespace GE.Survival.Terrain
             StumpButtHi = r.Number("stump_butt_hi_cm"); StumpHighLo = r.Number("stump_high_lo_m"); StumpHighHi = r.Number("stump_high_hi_m"); BurntStandShare = r.Number("burnt_stand_share");
             BurntFadeM = r.Number("burnt_fade_m"); StartClearM = r.Number("start_clear_m"); StartBurntM = r.Number("start_burnt_m"); FullShelter = r.Number("shelter");
             WindShare = r.Number("wind_share"); SnowMul = r.Number("snow_mul");
+            FootFlare = r.Number("foot_flare"); StubLo = r.Number("stub_lo"); StubHi = r.Number("stub_hi"); StubLongLo = r.Number("stub_long_lo_m"); StubLongHi = r.Number("stub_long_hi_m");
+            FallenShare = r.Number("fallen_share"); FallenLongLo = r.Number("fallen_long_lo"); FallenLongHi = r.Number("fallen_long_hi"); FallenGapM = r.Number("fallen_gap_m");
             PoleAndSnag = PoleShare + SnagShare;
         }
         /// <summary>A forest's row, or null with an error in the log when the table has none: then no forest stands</summary>
@@ -51,6 +54,8 @@ namespace GE.Survival.Terrain
             .Number("snag_butt_hi_cm", 3f, 80f).Number("snag_high_lo_m", 0.5f, 15f).Number("snag_high_hi_m", 0.5f, 15f).Number("stump_butt_lo_cm", 3f, 80f)
             .Number("stump_butt_hi_cm", 3f, 80f).Number("stump_high_lo_m", 0.1f, 2f).Number("stump_high_hi_m", 0.1f, 2f).Number("burnt_stand_share", 0f, 1f)
             .Number("burnt_fade_m", 1f, 200f).Number("start_clear_m", 0f, 200f).Number("start_burnt_m", 0f, 300f).Number("shelter", 0f, 1f)
-            .Number("wind_share", 0f, 1f).Number("snow_mul", 1f, 4f));
+            .Number("wind_share", 0f, 1f).Number("snow_mul", 1f, 4f)
+            .Number("foot_flare", 0f, 2f).Number("stub_lo", 0f, 12f).Number("stub_hi", 0f, 12f).Number("stub_long_lo_m", 0.05f, 3f).Number("stub_long_hi_m", 0.05f, 3f)
+            .Number("fallen_share", 0f, 1f).Number("fallen_long_lo", 0.1f, 1f).Number("fallen_long_hi", 0.1f, 1f).Number("fallen_gap_m", 0.1f, 2f));
     }
 }
