@@ -195,9 +195,27 @@ Short. 1 = flat 3 for all (20 Dec, GRID-FRAME-1). 2 = "reach and span" (floors 3
 - **Where rule 2 is better:** one place. A bridge of 8 against 6, and a 6 x 6 standing on its corner columns. It costs one more number ("between two columns: 8") on top of his two. Not proposed.
 - **Rule 3** would need colours to read; not proposed.
 
-### Other games
+### What the research on other games gives this page
 
-Taken out of this page. The Office Coder writes the research on Valheim's building and Minecraft's fences as its own page (`office/build-research-1`); what it changes here is taken in when it arrives.
+Method only. The facts are the Office Coder's (BUILD-RESEARCH-1: `build-research-facts.md` in the notes folder, each fact there with its link or marked as remembered; the page `office/build-research-1` follows). I read none of the sources myself. **(OC)** = from that note.
+
+| Their method (OC) | What it means here |
+|---|---|
+| Valheim: a support number per piece, full on the ground, losing a share per piece; wood loses 1/8 going up and 1/5 sideways; a piece falls at its material's floor value | His rule is the same idea made countable: a reach per material, sideways only, and no loss with height. That keeps "a floor on any wall height" |
+| Valheim: stone holds a lot but loses everything in one sideways step | Our rock block is the same: it carries everything and reaches nowhere |
+| Valheim: one piece holds any number of others; weight plays no part | The same weak point as ours ("nothing weighs anything"). They ship with it |
+| Valheim: support shown as a colour, blue on the ground through to red. Players' complaints in two forum threads: the rule is never explained, colours feel unreliable, pieces fall that look held, a roof turns red before it is done | The reason to show a count and a sentence on the ghost ("2 of 3"), and to let him predict a roof before he lays it (picture 8). Thin: two threads |
+| Valheim: posts and stone blocks may stand partly sunk in the land; players drive posts into a slope and floor on top | Our column and rock block do exactly this. A known, liked way to build on slopes |
+| Valheim: pieces turn in steps of 22.5 degrees (sources are mod pages) | Ours is 15: it gives 30, 45, 60 and 90. 22.5 gives 45 and 90 only. No reason to change the pick |
+| Valheim: building only within 20 m of a workbench | Our bench starts a build's grid. How far a grid reaches past its pieces is one number of ours (4 m today, READ `:48`) |
+| Valheim: a flat wood floor is not shelter; only roof pieces are | Ours differs: a floor unit is a roof today (READ (OC), point 6). His to say if that stays |
+| Minecraft fence: a post, and an arm toward every neighbour it joins; straight, corner, T and cross are one post with 1 to 4 arms | This is our post and wall today (READ `GridWall.cs:7-18`). Nothing to change |
+| Minecraft: players' complaints are about joining that differs between families (fences, walls, gates) | For us: column, wall, post and rock block must all join each other by one rule. In the order as part of step 3 |
+| Minecraft: a fence is 1 block to the eye but 1.5 high for bodies, so nothing jumps it | Ours: machines step up 0.9 m and climb from 1.5 m (READ `Swarm/SwarmRig.cs:35`). See the next line |
+| Minecraft: on stepped ground a fence one step lower than the ground beside it stands only half as high there, and mobs get over it | **A point for our slopes. GUESSED, not tested:** a wall 1 high stands less than 1 m over the ground uphill of it (0.82 m at 10 degrees, 0.64 at 20, 0.30 at 35, one square away). Under 0.9 m a machine may step onto it. On the uphill side he needs walls 2 high, and the enemy step must test this |
+
+- **On home's "similar to Valheim":** alike in that support comes from the ground through columns and beams, per material, and that posts sink into the land. Unlike: Valheim has no square grid and no whole levels, its support fades with height, and it is read by colour, not counted.
+- **Not settled by the research (OC):** Valheim's exact formula (two sources disagree), and what players think beyond two forum threads.
 
 **How he sees it.** What, not how it looks.
 - **Before placing (picture 6):** the ghost says the level; for a column its length in parts and how much of it sinks; for a beam or floor its count from the support ("4 of 4"); and when it does not fit, why, in words, with what to do ("5 past the column (3 at most): set a column").
@@ -221,7 +239,7 @@ Foot and column sums are WORKED OUT in GRID-FRAME-1 (`frame_sums.txt`), forest s
 | Landscape | How a build starts | What the columns do | Refused, and what he is told |
 |---|---|---|---|
 | Flat ground | As today; walls straight on the ground | Not needed | As today |
-| Slope 10 / 20 / 35 (picture 1) | First piece fixes level 0 | Whole metres down to the lowest ground under the foot; the rest sinks: at most 1.1 / 1.2 / 1.35 m (1.5 m turned 45). 3 x 3 hut: 4 columns of 1 and 2 m. 6 x 6: 9 columns and a beam line across, tallest 2 / 3 / 5 m | A wall straight on the slope, as today "not flat here"; add "set a column or a rock block" |
+| Slope 10 / 20 / 35 (picture 1) | First piece fixes level 0 | Whole metres down to the lowest ground under the foot; the rest sinks: at most 1.1 / 1.2 / 1.35 m (1.5 m turned 45). 3 x 3 hut: 4 columns of 1 and 2 m. 6 x 6: 9 columns and a beam line across, tallest 2 / 3 / 5 m | A wall straight on the slope, as today "not flat here"; add "set a column or a rock block". Uphill a 1-high wall is low (see the research table in point 1) |
 | Cliff edge (picture 2) | On the top | Beams 3 past the last column, walls that far; a floor 1 more: a deck 4 m out. A column from the overhang goes down to the ground below, however deep | The next beam: "5 past the column (3 at most): set a column" |
 | Hollow (picture 3) | On one rim | 6 clear squares of beam rim to rim; wider: a column in the hollow, as long as it is deep | Nothing new |
 | Rock step | On the upper side, or below with columns up to it | As a slope: the foot finds the lowest ground. A rock block under the step's edge sinks up to its own depth | A wall on the step's edge: "not flat here" |
@@ -279,6 +297,7 @@ Built on GRID-PATH-1 and GRID-FRAME-1 point 4. New facts READ (OC).
 | Rock skirt | Neither climbed nor gnawed when wide (fault 3) | Rock tops as ground height on their map | 1.5 |
 | A bite through the floor | In reach at 1.35 m sideways and under 1.5 m of height, with no test for a floor (`Swarm/SwarmLife.cs:24, 344`): a body under a floor 1 m up bites him on it; 2 m up is safe | A floor between them stops the bite (question 5) | 0.5 |
 | The charger and a floor | A floor edge 1 m up that hangs past its walls is "a rock": it crashes and is stunned, the floor unhurt (`Swarm/SwarmBreaker.cs:272-282`) | The charger knows floor, beam and column as pieces it smashes; rides on the Office Coder's charger mend | 0.5 to 1 |
+| A 1-high wall seen from uphill | GUESSED: under 0.9 m over the uphill ground it may be stepped onto (0.82 / 0.64 / 0.30 m at 10 / 20 / 35 degrees) | A test in the enemy step; walls 2 high uphill if it is so | in the 4 to 4.5 |
 | Climbing | Stairs and walls are climbed or gnawed, never walked (`:40-42`); high climbing is behind a switch, off | Nothing for this plan | 0 |
 | Two levels on one map square | One height per square | Not in the plan: they stay on the ground | 0 |
 | Together | | | 4 to 4.5 |
@@ -375,7 +394,8 @@ Decided by us, his to overrule: no longest column; a fire only on the ground or 
 - **The facts marked READ (OC)** I took from the Office Coder's note and did not check in the code.
 - **Costs and days are guesses.** Gathering and hauling rates were not read.
 - **The forest sums** are for the dead forest only.
-- **The other games** are not in this page any more; the research page is not in yet.
+- **The other games' facts are the Office Coder's.** I read no source myself; their note says which numbers have one source only.
+- **The low uphill wall** is a sum, not a test: whether a machine steps onto a wall square at all was not read.
 - **Not designed here:** how anything looks, the bench as a 1 x 2 piece beyond "it may start a build", doors, roofs that slope.
 
 ## Pictures
