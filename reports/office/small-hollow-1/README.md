@@ -26,9 +26,20 @@ The home Lead's snow call (`SnowPrints.PressBowl`) draws the hollow in the fine 
 
 In play the fed fire jumped from 1.2 to 6.2 kW when the second stick caught, so it began to turn there and not at exactly 2.5 kW.
 
+## Frame cost with ten small fires
+
+Measured alone on the office PC, 30 December, `HudGate.HollowCost`: ten fires, the switch off and on in turn, four times each. Before the mend `6d6474ceb`, after it `4b0a2cccb` (fires lit together press their hollows in turn, `5f8c3e46c`).
+
+| ms | off, middle | on, middle | off, 1 in 100 over | on, 1 in 100 over |
+|---|---|---|---|---|
+| Before | 9.64 | 9.85 | 19.6 | 24.9 |
+| After | 9.67 | 9.91 | 18.6 | 20.7 |
+
+So the switch costs about 0.2 ms on a middle frame, as before, and 2.1 ms on the slowest 1 in 100, down from 5.3. Before, 85 of the 93 slowest frames were ones that built the drawn snow again; after, none. The tiles built at once went from 54 at most to 22. Tests of the mend (`5f8c3e46c`): 274 passed, 0 failed, 8 skipped.
+
 ## Not proven
 
-- Frame cost with ten small fires: not measured yet. The mend for the slow frames (`5f8c3e46c`: fires lit together press their hollows in turn) is in and its tests are green (run on `5f8c3e46c`, FireScene tests: 274 passed, 0 failed, 8 skipped; ten fires: at most 2 presses in one step, each fire still about every half second). What it saves in frame time is not measured yet.
+- The frame cost is one run of each commit, in the editor on the office PC.
 - Snow much deeper or thinner than 14 cm, steep ground and ice were not tried in the play world.
 - In the play check he was kept warm and well, machines were off and the weather was clear.
 
