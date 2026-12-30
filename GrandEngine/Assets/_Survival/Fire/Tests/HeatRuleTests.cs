@@ -96,5 +96,18 @@ namespace GE.Survival.Fire.Tests
             Assert.AreEqual(0.0405f, a, 0.001f);
             Assert.AreEqual(0f, HeatRule.AreaM2(0f, 2600f));
         }
+
+        [Test]
+        public void TheCatchingStepIsWoodsOldLineToTheLastBit()
+        {
+            var r = new System.Random(7);
+            float F() => (float)(r.NextDouble() * 4.0 - 1.0);
+            for (int k = 0; k < 20000; k++)
+            {
+                float h = Mathf.Abs(F()), q = F() * 3f, self = F(), cool = Mathf.Abs(F()), cap = 0.5f + Mathf.Abs(F()) * 40f, dt = 0.1f, snow = Mathf.Abs(F()), cover = Mathf.Abs(F());
+                Assert.AreEqual(Mathf.Max(0f, h + (q - cool * h) * dt / cap), HeatRule.Catching(h, q, cool, cap, dt));
+                Assert.AreEqual(Mathf.Max(0f, h + (q + self - cool * h - snow * 0.12f - cover) * dt / cap), HeatRule.Catching(h, q + self, cool, cap, dt, snow * 0.12f, cover));
+            }
+        }
     }
 }

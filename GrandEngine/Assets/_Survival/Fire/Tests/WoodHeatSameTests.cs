@@ -56,9 +56,9 @@ namespace GE.Survival.Fire.Tests
             return o.ToString();
         }
 
-        // taken on the code before the change; empty = not yet taken (the test only prints; the log line WOODHEAT is the fingerprint)
-        const string LightWind = "";
-        const string WindAndSnow = "";
+        // taken on the code before the change: run of 9e4f0ccf1 (30 Dec 14:03, gate folder's WoodFire.cs and HeatRule.cs = the commit's blobs). The fire is not out at 40 min (embers): out -1
+        const string LightWind = "lit Lit; caught 0.1 6 6 8.3 8.3 8.3 17 17; out -1; felt 52.4692154 44.72752 24.6512413 24.6512413 24.6512413 21.1449413 11.0410118 5.51810837 ; hash a05d9652";
+        const string WindAndSnow = "lit Lit; caught 0.1 6.9 6.9 9.3 9.400001 9.400001 16.6 16.6; out -1; felt 32.9025764 32.9025764 32.9025764 32.9025764 32.9025764 32.9025764 13.9680338 4.48364735 ; hash e36c4469";
 
         [Test]
         public void AStandardFireInALightWindIsTheSameToTheLastBit() => Check(Run(2f, 0f), LightWind, "light wind 2 m/s");

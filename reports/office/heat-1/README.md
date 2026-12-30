@@ -21,7 +21,7 @@ Branch office/heat-1, on survival/trunk-next 923c1fb4a.
 - **Away (step 3):** when a burning fire's page leaves the window (WoodFireFreeze.OnPageOut), the cobbles it was charging go on taking its heat, as it was then, until the fire dies (WoodFireAway's DiesAt, game time). From that moment they cool.
   - If he only walked off and the fire burns on in the window, it charges them live.
   - A cobble taken into the pack only cools.
-- **Wood SHOWS a temperature but does not READ one.** The fire debug readout shows each fire's temperature, but only when the switch is on. Wood's own 0..1 heat and all its rules below are untouched.
+- **Wood SHOWS a temperature but does not READ one.** The fire debug readout shows each fire's temperature, but only when the switch is on. Wood takes its heat through HeatRule's catching step (below), bit for bit as before.
 - **Off = today:**
   - every new call is behind HotStones.On;
   - numbers.csv has two new rows (`fire.stone_edge_m`, `fire.heat_kw_at_high`), read only with the switch on;
@@ -30,6 +30,7 @@ Branch office/heat-1, on survival/trunk-next 923c1fb4a.
 ## Tests
 - Fire/Tests/HeatRuleTests.cs: 9.
 - FireScene/Tests/HotStonesTests.cs: 9 (5 for keeping heat, 4 for away).
+- **Cost, measured:** 50 warm cobbles in view cost **62 µs a frame** for HotStones.Tend plus one felt-warmth reading. That is HotStonesTests.FiftyWarmCobblesInViewCostPerFrame, 3 000 frames, in the editor's batch run of 7078973fa on the office PC. A 60 fps frame is 16 667 µs, so this is about 0.4 % of one. With the switch off it costs nothing.
 - Run of 49afc6720: Fire + FireScene + Items, 439 run, 431 passed, 0 failed (the 8 known CribStills picture skips).
 
 ## Gaps (named, not built)
@@ -37,7 +38,7 @@ Branch office/heat-1, on survival/trunk-next 923c1fb4a.
 - A cobble whose page leaves without its fire's page (the fire just across a page border) only cools.
 - Ids: two cobbles with one key (camp stones set with one member number) each fall back to their thing. Their number is then lost when their page goes. Made ids (maker + counter) end this.
 
-## Wood's special rules (wood keeps its own model; the shared rule does not drive it)
+## Wood's special rules (wood keeps its own model; only its heat line goes through the shared catching step)
 All lines are in Fire/WoodFire.cs (WF) at 49afc6720 unless named.
 - WF:317 heat to catch = catchKjPerCm × min(cm, catchCapCm) × (1 + wetSlow × water/wood)
 - WF:468 a cold segment warms: Heat += (Q − cool × Heat) · dt / cap; cooling coolKw × wind × cm^0.6 (WF:414, 421)
@@ -99,7 +100,28 @@ All lines are in Fire/WoodFire.cs (WF) at 49afc6720 unless named.
 
 ## Still open
 - **Oil (and cloth) onto the rule:** still open, its own later step: about 1 day, first piece only. Its row, its `at` pairs, and joining wood's flame reach as above.
-- **Wood calling the shared step:** waits on home's ruling (A: wood's heat lines moved into HeatRule as a second form of the step, named for what it does, a thing that heats until it catches; proven bit for bit by Fire/Tests/WoodHeatSameTests.cs. B: wood's heat from its row; this changes catch times).
+
+## Wood on the shared step (home 30 Dec: way A, identical)
+- **What changed:** wood's two heat lines moved into HeatRule as a second kind of step, `HeatRule.Catching`, which wood now calls.
+  - This step is for a thing that heats until it catches; cloth and oil may use it later.
+  - Its heat is 0 cold .. 1 catches, not degrees: heat + (in − cool × heat [− the snow on it − the snow round it]) × dt / what it takes to catch, never below 0.
+  - The calls are at WoodFire.cs:468 (cold wood) and :481 (embers).
+- **Proof, bit for bit:** Fire/Tests/WoodHeatSameTests.cs. One standard fire (three kindling, three sticks, two split logs, a match), 40 minutes at 0.1 s, in two weathers (a light wind of 2 m/s; a wind of 6 m/s with falling snow).
+  - It records each piece's catch time, when the fire is out, the felt warmth at 1 m every 5 minutes, and a running hash of every segment's heat and wood.
+  - The BEFORE fingerprint was taken on the code before the move, and the test asserts it; two runs of one code give the same hash.
+  - HeatRuleTests also checks the step against the old lines on 20 000 random inputs.
+- **The honest limit:** wood's materials row feeds nothing yet.
+  - What it takes to catch, how it cools and what comes in are still WoodFireSettings' numbers and wood's own flame reach. The row's holds/takes/loses cells are empty for wood.
+  - The away copy (WoodFireAway.cs:70) keeps its exact solve for long gaps; it is the same law, taken in one jump.
+  - Wood's own rules listed above (reach, drying, snow, embers, catch) are untouched.
+- **B, a proposal; it stays here until the director asks for fires to feel different:** wood's heat from its row: holds_heat × the piece's kg × the degrees up to a catch temperature in its `at` cell (e.g. `catch:300`).
+  - What the player would feel:
+    - a thick piece takes longer to catch by its weight, where today only its thickness up to 20 cm counts;
+    - wet wood would take its water's heat by weight (today: × (1 + 4 × wet));
+    - kindling and sticks would catch at slightly different times;
+    - a hot stone or a hot ember bed would warm wood by its temperature, so a cobble ring would help a fire start.
+  - The standard fire's catch times and burn-out would move, so it is not bit for bit, and it needs new numbers he signs.
+  - About 1-2 days, first piece only.
 
 ## FuelHeat: proposal, not built (touches Coder 6's Loop and a sheet row)
 - **Today:** heat per kilo by kind lives in LoopCharcoal (Loop/LoopCharcoal.cs:230-231, `fire.charcoal_heat_x` 2.3 and burn_cm/lump_cm). It is handed to the fire through FuelHeat.Of / Thick (set at :237-238).

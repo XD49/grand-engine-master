@@ -101,5 +101,15 @@ namespace GE.Survival.Fire
             c = Step(c, m, kg, sourceC, exposure, airC, on);
             return Step(c, m, kg, 0f, 0f, airC, awayS - on);
         }
+
+        // HEAT-1 (home 12-30, way A): the second kind of step, for a thing that heats until it catches. Wood uses it today; cloth and oil
+        // may later. Its heat is not degrees: 0 cold .. 1 it catches. One forward step of dt: what comes in, less what it loses (in
+        // proportion to its heat) and anything else taken off, over what it takes to catch; never below 0. The numbers are the thing's
+        // own (wood's are WoodFireSettings'); its materials row feeds nothing here yet.
+        /// <summary>A thing heating until it catches: heat 0..1 after dt, from inKw coming in, coolKw x heat lost, capKj to catch</summary>
+        public static float Catching(float heat, float inKw, float coolKw, float capKj, float dt) => Mathf.Max(0f, heat + (inKw - coolKw * heat) * dt / capKj);
+
+        /// <summary>The same, with two more kW taken off after the cooling (wood's embers: the snow on them and the snow lying round them)</summary>
+        public static float Catching(float heat, float inKw, float coolKw, float capKj, float dt, float lessKw, float lessKw2) => Mathf.Max(0f, heat + (inKw - coolKw * heat - lessKw - lessKw2) * dt / capKj);
     }
 }
