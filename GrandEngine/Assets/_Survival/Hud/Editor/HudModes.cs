@@ -173,6 +173,8 @@ namespace GE.Survival.Hud.EditorTools
             Log($"{of}, before Tab: {Parts(p)}; wind {Wood.WindMs:0.0} m/s");
             yield return GateInput.Tap(LoopModes.SwitchKey);
             Say(LoopModes.WeaponOut && Wood.Live != p, $"{of}: Tab lays it down and draws: " + ModeNow());
+            double fell = NowS;
+            bool shown = false;
             foreach (int s in new[] { 1, 5, 20, 60 })
             {
                 yield return Kept(s == 1 ? 1 : s == 5 ? 4 : s == 20 ? 15 : 40);
@@ -182,7 +184,16 @@ namespace GE.Survival.Hud.EditorTools
                 // without the torch rules it is today's loose stick, and the wind may have it: said, not judged
                 if (torch) Say(lit, words);
                 else Log(words);
-                if (torch && s == 5) yield return TorchStill("stick_after");
+                if (s < 5 || shown) continue;
+                // it warms him as a fire on the ground only once the hold has laid it to rest (WoodFireHold: 8 s at most), and the number
+                // on the screen is a 3 s average: the picture waits for both
+                shown = true;
+                double from = NowS;
+                while (p.Held && NowS - from < 12) yield return Kept(0.1);
+                Say(!p.Held, $"{of}: it counts as laid down {(from == NowS ? "within" : "after")} {NowS - fell:0.0} s; laid by force so far: {Wood.ForcedRests}");
+                yield return Kept(4);
+                Log($"{of}: he feels {O.Snow.ShownFeltC:0.0} C, fire heat {O.Snow.Now.HeatC:0.0} C");
+                if (torch) yield return TorchStill("stick_after");
             }
             Say(!OnHisBack && LoopModes.WeaponOut, "the rifle is still in his hands");
             bool took = Wood.TakeIntoHand(p);
