@@ -164,6 +164,7 @@ namespace GE.Survival.FireScene
         {
             if (!one || !view) { Debug.LogError("WoodFireRig: needs the OneRig and the fire view settings"); enabled = false; return; }
             one.OwnFireKey = false;
+            FireWind.World = _ => (WindToward, WindMs); // WIND-1: the world's one wind, until a living wind sets FireWind.Source
             if (one.Snow) { one.Snow.OwnFire = false; one.Snow.ExtraHeat = HeatAtChest; }
             root = new GameObject("Wood fire").transform; root.SetParent(transform, false);
             woodMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); woodMat.EnableKeyword("_EMISSION"); woodMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
@@ -171,7 +172,7 @@ namespace GE.Survival.FireScene
             MakeHud(); MakeHold(); // FIRE2-HOLD: the hold bench's hands, hosted (WoodFireHold)
             if (!GetComponent<WoodAxe>()) gameObject.AddComponent<WoodAxe>(); // CUT-1: the axe (tool 5) and the standing trees
         }
-        void OnDestroy() { UnhookShift(); if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
+        void OnDestroy() { if (FireWind.World != null && FireWind.World.Target == (object)this) FireWind.World = null; UnhookShift(); if (woodMat) Destroy(woodMat); CharcoalLook.Drop(lumpMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
         // the director's switches (my-switches.csv, both off by default; reports/gate/SWITCHES.md): fire.roof = ROOF-1 (no snow falls under a roof: on the fire, stored wood, the ground);
         // fire.words = the fire's words (FIRE-STATUS-1/FIRE-WORDS-1; no key since FIRE-WORDS-SHOW-1). Off: none of the four roof questions is set (snow falls as before), and no fire words, no early count.
@@ -186,7 +187,7 @@ namespace GE.Survival.FireScene
             shown.Clear(); views.Clear(); Hands.Clear(); PlacedAt.Clear(); CaughtAfter.Clear(); Dragged = null; dry?.Destroy(); dry = new WoodDryView(root);
             caps.Clear(); draw?.Dispose(); draw = null; slotOf.Clear(); dirtyWood.Clear(); wasInst = false;
             if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
-            draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat }, StoneKind());
+            draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat }, StoneKind(), LumpKind());
             W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; FireRocks.Hook(W); SnowRoof = null; GroundRoof = null; if (RoofOn) { SnowRoof = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null) { Wood = W }; W.Overhead = SnowRoof.At; W.OverheadStored = SnowRoof.AtStored; GroundRoof = new GroundRoof(SnowRoof); } Matches = startMatches; SceneS = 0f; // ROOF-1 behind fire.roof: off, nothing over the fire or the ground is asked (snow falls as before)
             bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => { float h = g.SurfaceHeight(x, z); var over = FloorOver; return over != null ? Mathf.Max(h, over(x, z)) : h; }, () => Dragged, (x, z) => g.SurfaceHeight(x, z)); bodies.Rest.Hook(bound); // HULL-SOLID-1 (Lead grant 12-28): FloorOver, when a scene sets it, names a solid floor that lies over the ground at a spot (a hull plate at a fire); not set = the ground alone, as before
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
@@ -370,7 +371,8 @@ namespace GE.Survival.FireScene
             if (GE.Survival.Core.OldHud.Tests && kb.f3Key.wasPressedThisFrame) Snow.InfoRowsShown = !Snow.InfoRowsShown; // FIRE2-GATE: the weather/snow/load rows (debug)
             if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
         }
-        float HandsKg { get { float k = 0f; foreach (var h in Hands) k += h.Kg; return k; } }
+        float HandsKg { get { float k = 0f; foreach (var h in Hands) k += HandKg(h); return k; } }
+        static float HandKg(WoodPiece h) => ArmfulSettings.OneWeight ? ArmfulSettings.KgOf(h) : h.Kg; // ONE-WEIGHT-1: off, the wood alone as before; on, as drawn (with its water)
         // what F may take (the aim label asks this too, so the label and F agree): a burning piece only if thin (a stick) or by a cold end
         // (3+ parts: a branch, a trunk); heavier than the hands carry: dragged by one end, with empty hands
         public bool CanTake(WoodPiece p, out string why)
@@ -383,7 +385,7 @@ namespace GE.Survival.FireScene
             if (Live != null && !ArmFits(p)) { why = $"the arms are full ({ArmLoad}/{ArmfulSettings.Live.budget}): Q set down, hold Q all"; return false; }
             if (p.AnyHot && p.Cm > brandMaxCm && ColdEnd(p) < 0) { why = $"the {p.Name} is burning: no cold end to take it by"; return false; }
             if (Heavy(p)) { if (Hands.Count > 0) { why = $"the {p.Name} needs both hands: put the rest down"; return false; } return true; }
-            if (HandsKg + p.Kg > handsMaxKg) { why = "the hands are full"; return false; }
+            if (HandsKg + HandKg(p) > handsMaxKg) { why = "the hands are full"; return false; }
             return true;
         }
         // HANDS-2 (Lead 12-13): drag only when longer than ArmfulSettings.dragFromLenM or heavier than handsMaxKg
@@ -486,7 +488,7 @@ namespace GE.Survival.FireScene
             if (t != null) { Hold.Stow(t); t.Col.enabled = true; t.Held = false; }
             NextUp();
         }
-        public float DragKg => Dragged == null ? 0f : (Dragged.Kg + Dragged.S[0].Water * Dragged.S.Length) * dragLoad;
+        public float DragKg => Dragged == null ? 0f : ArmfulSettings.KgOf(Dragged) * dragLoad; // ONE-WEIGHT-1: off the same as before (wood + water); on, as drawn
 
         static float Hot(WoodSeg s) => s.S == SegState.Burning ? 2f : s.S == SegState.Ember ? 1f + s.Heat * 0.5f : s.Heat;
         // the warmth the fire gives the body (the snow rig adds it to the air)
@@ -512,6 +514,7 @@ namespace GE.Survival.FireScene
         static readonly Color Grain = new Color(0.82f, 0.68f, 0.48f);
         void EndGrain(WoodPiece p, int i, Quaternion rot, Vector3 axis, float r, WoodSeg s, Color col, Color em, int sl = 0)
         {
+            if (CharcoalLook.Is(p)) return;
             if (Instanced)
             {
                 var ax = axis.sqrMagnitude > 1e-8f ? axis.normalized : Vector3.right; bool none = p.Cm < 5f || p.Kind == "trunk";
@@ -597,16 +600,23 @@ namespace GE.Survival.FireScene
                     float scorch = s.S == SegState.Cold ? Mathf.Clamp01(s.Heat) * 0.7f + (s.Charred ? 0.5f : 0f) : 1f;
                     var col = s.S == SegState.Ash ? Ash : Color.Lerp(wood, Char, Mathf.Clamp01(scorch));
                     // SIZZLE (4): burnt wood out of the fire is matte black under a grey crust; water darkens it only a little (it does not go brown)
-                    if (s.S == SegState.Cold && s.Charred) col = Color.Lerp(Color.Lerp(Char, Crust, 0.15f + 0.7f * Mathf.Repeat(p.Id * 0.618f + i * 0.377f, 1f)), Char, Mathf.Clamp01(s.Wet / 0.5f) * 0.2f + Mathf.Clamp01(s.Heat) * 0.5f);
+                    if (s.S == SegState.Cold && s.Charred) col = p.Kind == "charcoal" ? Char : Color.Lerp(Color.Lerp(Char, Crust, 0.15f + 0.7f * Mathf.Repeat(p.Id * 0.618f + i * 0.377f, 1f)), Char, Mathf.Clamp01(s.Wet / 0.5f) * 0.2f + Mathf.Clamp01(s.Heat) * 0.5f);
+                    bool lump = CharcoalLook.Is(p);
+                    if (lump) col = CharcoalLook.Tint(p, s);
                     float flick = 0.75f + 0.5f * Mathf.PerlinNoise(t * 4f, p.Id * 1.7f + i);
                     var em = WoodFlames.Glow(s, flick, ref col);   // FIRE-VIEW-W 2 (Coder 4): the burning wood's look is the view's
+                    TorchHook.Draw(p, i, ref s.At, ref scl, ref col, ref em); // TORCH-1
+                    if (lump) em *= CharcoalLook.S.glow;
+                    if (lump && !inst) ShowLump(tr, p, i);
                     if (inst)
                     {
-                        draw.Set(sl + i, 0, Matrix4x4.TRS(s.At, rot, scl), col, em);
+                        if (lump) DrawLump(sl + i, p, i, Matrix4x4.identity, col, em);
+                        else draw.Set(sl + i, 0, Matrix4x4.TRS(s.At, rot, scl), col, em);
                         int cs = sl + p.S.Length + 2 + i;
-                        if (dry != null && dry.CapPose(p, i, out var cm)) draw.Set(cs, 1, cm, WoodDryView.SnowCol, Color.black); else draw.Hide(cs);
+                        if (dry != null && dry.CapPose(p, i, out var cm)) draw.Set(cs, 1, lump ? CharcoalLook.Cap(p, s.At, r, cm) : cm, WoodDryView.SnowCol, Color.black); else draw.Hide(cs);
                     }
-                    else { mpb.SetColor(BaseId, col); mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb); }
+                    else { if (!lump) { tr.position = s.At; tr.localScale = scl; } mpb.SetColor(BaseId, col); // TORCH-1: the drawn place and size as the torch gives them (the same values when it gives none); a lump keeps its own pose
+                    mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb); }
                     if (i == 0 || i == p.S.Length - 1) EndGrain(p, i, rot, axis, r, s, col, em, sl);
                 }
             }
@@ -633,6 +643,7 @@ namespace GE.Survival.FireScene
                 var look = LookOf(g); look.Glow *= vis; float wet = g.WoodKg > 0f ? g.WaterKg / g.WoodKg : 0f;
                 v.Held = g.Held;
                 WoodFlames.FeetOf(W, g, v);   // FIRE-VIEW-W (Coder 4): the flames on its burning segments
+                CharcoalLook.Low(W, g, v, ref look);
                 v.Show(look, g.Kw * vis, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), WindToward, WindMs, dt, g.Burning, Fading.None, g.WaterKg);
             }
             for (int k = W.Groups.Count; k < views.Count; k++) if (views[k].gameObject.activeSelf) views[k].gameObject.SetActive(false);

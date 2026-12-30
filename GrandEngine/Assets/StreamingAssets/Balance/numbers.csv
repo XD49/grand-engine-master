@@ -34,6 +34,11 @@ cold.health_back_from,50,points,0,100
 cold.coat_c,3,°C,0,30
 cold.clothes_c,6,°C,0,30
 cold.wall_stops,0.85,share,0,1
+snow.soot_fade_calm_day,0.33,soot a day,0,4
+snow.soot_fade_blizzard_day,0.33,soot a day,0,16
+snow.soot_darkest,0.86,share of the snow's white hidden by the blackest soot,0,1
+snow.soot_uneven,0.45,share of the soot missing at the palest flecks,0,1
+snow.soot_on_bare_ground,0.5,share of its strength on snow (0 = none on bare ground),0,1
 cold.wake_warmth,30,points,1,100
 cold.wake_health,50,points,1,100
 fire.burn_speed,3,times,0.1,60
@@ -47,6 +52,28 @@ fire.rock_lasts_each,0.05,share,0,1
 fire.rock_reach_m,1.5,m,0.1,5
 fire.rocks_most,8,cobbles,0,30
 fire.rocks_at_start,4,cobbles,0,30
+fire.soot_per_min,0.1,soot a fire leaves per burning minute (1 = the full look; a night is 10 minutes) (stand-in),0,4
+fire.soot_full_kg,12,kg of wood burnt through for 1 more in the middle (stand-in),0.1,500
+fire.soot_edge_m,0.8,m past the edge of the fire's melted hole over which its soot thins out to nothing (the Lead's stand-in),0.1,6
+fire.soot_ragged,0.35,share by which that width swings round the hole: 0 = a clean circle (stand-in),0,0.9
+fire.soot_downwind,0.3,share by which that width grows downwind and shrinks upwind (stand-in),0,0.9
+fire.soot_ash_m,0.4,m radius of the middle where the wood burnt through (stand-in),0.05,3
+fire.soot_stick,1.5,soot of one burning stick alone on the snow: a dropped torch (over 1 = wider black and lasts longer) (stand-in),0,4
+fire.soot_stick_m,0.5,m radius of that mark; black to half of it; more where its melted hole is wider (stand-in),0.05,3
+fire.rocks_shield_each,0.1,share,0,1
+fire.torch_burn_g_s,0.375,grams of wood a second (stand-in; a found stick lasts about 4 minutes),0.01,50
+fire.torch_fade_s,3,seconds (stand-in),0.1,20
+fire.torch_flame_m,0.12,m of the stick alight (stand-in),0.02,1
+fire.torch_hand_m,0.06,m from the grip where it burns the hand (stand-in),0,0.5
+fire.torch_warn_m,0.08,m before the hand (stand-in),0,0.5
+fire.torch_hurt,2,health a second (stand-in),0,50
+fire.torch_pull_m,0.12,m the hand jerks back (stand-in),0,0.5
+fire.torch_low_m,0.2,m of stick before the hand where the flame starts to sink (stand-in),0.02,1
+fire.torch_low_kw,0.2,share of the flame left at the hand (stand-in),0,1
+fire.torch_low_reach,0.45,share of the light reach left at the hand (stand-in),0.1,1
+fire.torch_low_light,0.4,share of the light strength left at the hand (stand-in),0,1
+fire.torch_pile_m,0.3,m from hot wood where a thrown one lies down on the pile (stand-in),0,2
+fire.torch_word_m,8,m within which a fire going down is told (stand-in),0,100
 fire.match_cm,2,cm (a match lights wood thinner than this; read only with fire.fat_sticks on; home's pick 29 Dec),0.5,5
 fire.wind_heat_ms,10,m/s (Lead stand-in; director tunes; was 6.2),0.5,50
 fire.warm_edge_m,2.4,m,0,20
@@ -155,12 +182,25 @@ enemy.charger_snow_share,0,share of the player's snow slowing the charger gets; 
 enemy.charger_slope_share,0,share of the player's uphill slowing the charger gets; 0 = none as before (ENEMY-GROUND-1 office),0,1
 enemy.charger_wade_m,0.6,how deep the charger may wade in m; works only with the switch enemy.water_closes on; its belly height (ENEMY-GROUND-1 office stand-in; director tunes),0,3
 enemy.charger_pack_share,0.9,share of the loose snow one pass of the charger presses down; the player's pass is 0.55; works only with the switch enemy.packs_snow on (ENEMY-GROUND-1 office stand-in; director tunes),0,1
+watch.hide_storm_wind_ms,10,m/s; a blizzard hides him from the Watcher only when its own wind is at least this (an ordinary night has 6; only with the switch watch.poor_sight on; office stand-in),0,50
+watch.hide_trees_m,6,m; trees standing within this of him count toward hiding him (only with the switch watch.poor_sight on; office stand-in),0,50
+watch.hide_trees_n,3,trees that near hide him from the Watcher; 0 = trees never do (only with watch.poor_sight on; office stand-in),0,50
 patrol.remove_unseen_s,30,seconds unseen before it is taken out (OWN-JOB-1 Lead stand-in; director tunes),0,600
 sleeper.count,3,sleepers,0,3
 sleeper.thaw_s,120,seconds,5,1800
 sleeper.heat_none_c,10,°C,0,100
 sleeper.heat_full_c,40,°C,1,150
 sleeper.take_s,1.2,seconds,0,20
+enemy.glow_ring_share,0.35,share of the eye's radius that is the blue ring; the middle stays white; works only with the switch enemy.ice_blue_glow on (office start value),0.05,0.9
+enemy.glow_size,3,how far the blue glow reaches from the middle of the eye in eye radiuses; only with enemy.ice_blue_glow on (office start value),1.1,10
+enemy.glow_strength,3,how strong the blue glow round the eye is; 0 = only the ring; only with enemy.ice_blue_glow on (office start value),0,5
+enemy.glow_ring_bright,0.45,how bright the ring and glow are; about 1 and more starts to turn white on the screen; only with enemy.ice_blue_glow on (office start value),0.05,2
+enemy.glow_near_m,3,up to this many metres from the camera the eye's ring is soft and its glow narrower; far off (3 times this) the plain ring; 0 = never; only with enemy.ice_blue_glow on (office start value),0,10
+enemy.glow_near_size,1.7,how far the blue glow reaches up close in eye radiuses; only with enemy.ice_blue_glow on (office start value),1.1,10
+enemy.glow_near_bright,1.8,how bright the ring and glow are up close against far off; only with enemy.ice_blue_glow on (office start value),0.1,5
+sleeper.carried_glow_m,0.3,how wide the warm glow of the core on his back is in metres; works only with the switch enemy.ice_blue_glow on (office start value),0.1,0.45
+sleeper.carried_glow_strength,1,how strong the warm glow of the core on his back is; only with enemy.ice_blue_glow on (office start value),0,3
+sleeper.carried_core_warm,1,1 = the core on his back keeps its warm colour; 0 = it turns ice blue like the machines; works only with the switch enemy.ice_blue_glow on (home stand-in until the director answers),0,1
 sleeper.most_alive,40,machines,1,200
 sleeper.charger_from,0.75,share,0,1
 sleeper.chargers,1,chargers,0,10
@@ -183,12 +223,6 @@ raid.wave8_machines,15,machines,0,60
 raid.wave9_at_s,108,seconds,0,1800
 raid.wave9_machines,16,machines,0,60
 haul.by_weight,0,1 is on,0,1
-haul.wood_kg_m3,500,kg/m3,200,1000
-haul.rock_kg_m3,2600,kg/m3,500,5000
-haul.ore_kg_m3,4000,kg/m3,500,8000
-haul.metal_kg_m3,7800,kg/m3,500,12000
-haul.plank_kg_m3,500,kg/m3,200,1000
-haul.plate_kg_m3,7800,kg/m3,500,12000
 haul.hands_kg,40,kg,5,100
 haul.pack_share,0.25,times,0,1
 haul.drag_share,0.35,times,0,1
@@ -209,9 +243,72 @@ haul.look_front_m,3,m,1,8
 haul.look_side_m,2.2,m,0,4
 haul.look_up_m,2.4,m,0.5,5
 haul.look_s,0.35,s,0.05,2
+haul.alone_kg_real,3,kg (only with haul.one_weight on; home 12-29),0.5,50
 drops.stick,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.kindling,1.6,times (the director 29 Dec; 1 = the thin look),1,4
 drops.stone,1,times,1,3
+lamp.drain_per_s,0.05556,charge the head light uses in a second of light; a power cell of 100 gives 30 min (HEADLAMP-1 stand-in; director tunes),0.00001,100
+lamp.flicker_share,0.1,share of the battery left when it starts to flicker (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.flicker_hz,7,flickers a second at most (HEADLAMP-1 stand-in; director tunes),0.5,30
+lamp.flicker_low,0.15,share of the light in a flicker (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.debug_cells,0,above 0 = he wears the lamp from the start and has this many cells (for test worlds without a bench),0,99
+lamp.pool_m,20,m the wide pool reaches (HEADLAMP-1 stand-in; director tunes),1,60
+lamp.pool_deg,76,degrees the forward cone in all (HEADLAMP-1 stand-in; director tunes),20,176
+lamp.pool_light,18,light of the forward cone (HEADLAMP-1 stand-in; director tunes),0,500
+lamp.pool_down_deg,8,degrees the pool points under the centre (HEADLAMP-1 stand-in; director tunes),0,80
+lamp.pool_ahead_m,1,m ahead of the lamp where the light starts; nearer things (his own hands and gun) stay out of it (HEADLAMP-2 stand-in; director tunes),0,2
+lamp.pool_soft,0.05,share of the pool that is evenly bright (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.pool_near_light,0.45,most light of the pool on near snow (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.wall_deg,174,degrees the cone opens to at a wall right before him (HEADLAMP-2 stand-in; director tunes),20,176
+lamp.glow_m,0.16,m the glow at the lens reaches round it (HEADLAMP-2 stand-in; director tunes),0.01,2
+lamp.glow_light,0.8,brightness of the glow at the lens (HEADLAMP-2 stand-in; director tunes),0,20
+lamp.glow_full,0.35,the glow at the lens is seen in full from here on; 1 = the eye is straight before him; 0 = square from the side (HEADLAMP-2 stand-in; director tunes),0.01,1
+lamp.glow_behind,0.15,the glow at the lens is gone from this far behind the side; 0 = already gone square from the side (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.foot_deg,90,degrees the cone opens to when he looks down on a wall (HEADLAMP-2 stand-in; director tunes),20,176
+lamp.foot_light,3,most light down the wall when he looks down on it (HEADLAMP-2 stand-in; director tunes),0.01,20
+lamp.meet_m,5,m ahead of him where the beam crosses his own line (the lamp hangs a little beside it) (HEADLAMP-2 stand-in; director tunes),1,60
+lamp.rest_s,1.5,seconds until the way his head is held counts as his stance and no longer turns the beam (HEADLAMP-2 stand-in; director tunes),0.1,20
+lamp.foot_ahead_m,0.4,m ahead of the lamp the light starts when he looks down on a wall; it then leaves his shoulders dark (HEADLAMP-2 stand-in; director tunes),0,0.5
+lamp.spill_m,3.5,m the weak wide light round his feet reaches (HEADLAMP-2 stand-in; director tunes),0.5,10
+lamp.spill_deg,120,degrees the weak wide light opens to (HEADLAMP-2 stand-in; director tunes),20,170
+lamp.spill_light,0.22,how strong the weak wide light is on the ground (HEADLAMP-2 stand-in; director tunes),0,5
+lamp.spill_wall_light,0.6,how strong the weak wide light is on a wall right before him (HEADLAMP-2 stand-in; director tunes),0,5
+lamp.spill_soft,0.4,share of the weak wide light that is even before it fades to its edge (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.spill_drop,0.3,share of the lamp's height the weak wide light starts lower so his hands and gun stay out of it (HEADLAMP-2 stand-in; director tunes),0,0.9
+lamp.spill_ahead_m,0.25,m ahead of the lamp the weak wide light starts (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.spill_aim_share,0.5,share of the weak wide light that is left while he aims (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.foot_off_m,0.15,m further off the wall the light starts when he looks down on a wall (HEADLAMP-2 stand-in; director tunes),0,0.5
+lamp.down_share,0.45,share of the bright middle that is left when he looks at the ground before his feet (HEADLAMP-2 stand-in; director tunes),0,1
+lamp.wall_back_m,0.15,m the pool draws back into his head at a wall (HEADLAMP-1 stand-in; director tunes),0,0.3
+lamp.wall_soft,0.7,share of the pool that is evenly bright at a wall (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.wall_light,3,most light of the pool on a wall right before him (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.centre_soft,0.16,share of the bright centre that is evenly bright (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.centre_up_deg,4,degrees the bright centre points over the crosshair (HEADLAMP-1 stand-in; director tunes),0,20
+lamp.cost_lens,1,lenses for one head light (HEADLAMP-1 stand-in; director tunes),0,99
+lamp.cost_wire,2,wire for one head light (HEADLAMP-1 stand-in; director tunes),0,99
+lamp.cost_cloth,2,cloth for one head light (HEADLAMP-1 stand-in; director tunes),0,99
+lamp.centre_m,60,m the bright centre reaches (HEADLAMP-1 stand-in; director tunes),1,100
+lamp.centre_deg,40,degrees the bright centre in all (HEADLAMP-1 stand-in; director tunes),5,120
+lamp.centre_light,1850,light of the bright centre (HEADLAMP-1 stand-in; director tunes),0,5000
+lamp.near_light,0.85,most light on the nearest thing it shines at (HEADLAMP-1 stand-in; director tunes),0.01,20
+lamp.near_from_m,0.5,m: nearer than this does not dim it more (HEADLAMP-1 stand-in; director tunes),0.1,20
+lamp.shadow,1,1 = the centre casts shadows (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.shadow_near_m,0.5,m from the lamp where shadows start (HEADLAMP-1 stand-in; director tunes),0.05,5
+lamp.view_share,0.85,0 = the head's own way; 1 = the crosshair's way (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.yaw_deg,60,degrees it turns from the body to a side (HEADLAMP-1 stand-in; director tunes),0,120
+lamp.up_deg,60,degrees it looks up at most (HEADLAMP-1 stand-in; director tunes),0,89
+lamp.down_deg,50,degrees it looks down at most (HEADLAMP-1 stand-in; director tunes),0,89
+lamp.bob_s,0.3,seconds that smooth out the head's nod (HEADLAMP-1 stand-in; director tunes),0,3
+lamp.turn_s,0.06,seconds the beam trails (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.turn_most_deg_s,300,degrees a second the beam turns at most (HEADLAMP-1 stand-in; director tunes),30,3000
+lamp.strap_up_m,0.13,m the strap sits over the head's joint (HEADLAMP-1 stand-in; director tunes),0,0.3
+lamp.strap_ahead_m,0.135,m from the head's joint to his forehead (measured from his model),0.03,0.25
+lamp.strap_behind_m,0.074,m from the head's joint to its back (measured from his model),0.03,0.25
+lamp.strap_side_m,0.077,m from the head's joint to its side (measured from his model),0.03,0.2
+lamp.red,1,colour of the light (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.green,0.95,colour of the light (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.blue,0.86,colour of the light (HEADLAMP-1 stand-in; director tunes),0,1
+lamp.seen_from_m,40,m a lit lamp is seen from (nothing reads it yet) (HEADLAMP-1 stand-in; director tunes),0,500
 check.day_air_c,-6,°C,-6.06,-5.94
 check.night_air_c,-20.5,°C,-20.705,-20.295
 check.day_felt_c,-6,°C,-6.06,-5.94
@@ -237,3 +334,29 @@ fire.shadow_min_kw,5,kW (stand-in; a burning stick is 1 to 3),0,100
 fire.shadow_area_m,30,m (stand-in),1,200
 fire.shadow_margin,0.25,share (stand-in),0,5
 fire.shadow_fade_s,0.8,seconds,0,10
+loot.light_strength,0.05,strength of the small light on a drop; works only with the switch loot.parts on (office stand-in),0,20
+loot.light_range_m,1,m; how far that light reaches over the snow (office stand-in),0,20
+loot.seen_m,30,m; how far its glint is seen through fog (office stand-in),0,200
+loot.glint_min_px,3,pixels of a 1080-line picture; its glint is never drawn narrower than this however far off (another height: the same share),0,20
+loot.glint_far_strength,1,share; how strong the glint still is at loot.seen_m (office stand-in),0,1
+loot.glint_core,0.7,share of its width; far off the glint has a white core this wide and its colour round it; near him it is all colour; 0 = all colour everywhere (office stand-in),0,1
+loot.glint_twinkle,0.3,share of the glint that slowly comes and goes; 0 = steady (office stand-in),0,1
+loot.most_lying,40,drops lying about at most; the oldest goes,1,200
+loot.take_m,1.3,m; a drop is taken by walking this near,0.2,5
+fire.charcoal_yield,0.25,share of the charred wood left (stand-in),0,1
+fire.charcoal_wait_s,60,seconds after the last glow (stand-in),2,3600
+fire.charcoal_heat_x,2.3,times the heat of the same weight of wood (stand-in),1,5
+fire.charcoal_burn_cm,12,cm the fire counts a lump as while it burns: thicker burns slower; not its size (stand-in),2,30
+fire.charcoal_lump_cm,6,cm as the fire counts it; drawn twice as thick (stand-in),2,20
+fire.charcoal_lump_m,0.2,m (stand-in),0.05,0.34
+fire.charcoal_near_m,1.5,m: a glow this near keeps the wood a fire's (stand-in),0.3,5
+fire.charcoal_grey,0.28,how light a lump's black is: 0 = pure black; 1 = white (stand-in; read as the world opens),0.02,1
+fire.charcoal_ash_grey,0.66,how light the ash on it is (stand-in; read as the world opens),0.02,1
+fire.charcoal_ash_share,0.4,more = more of a lump under ash (stand-in; read as the world opens),0,1
+fire.charcoal_uneven,0.3,share a lump is drawn smaller or bigger than its weight says (stand-in),0,0.6
+fire.charcoal_crust,0.2,how much light a glowing lump's crust takes at night; 1 = as by day (stand-in),0,1
+fire.charcoal_glow,3,times the glow of burning wood in a lump's cracks (stand-in),0,10
+fire.charcoal_flame,0.25,flame height against the same heat of wood (stand-in),0,1
+drop.beam_grow_cap_m,40,m; the rifle's drop beam stops widening past this far (the Lead 30 Dec; 0 = no cap),0,1000
+drop.rifle_rarity,0,the first rifle's rarity: 0 normal 1 rare 2 special 3 unique; its beam and its word take that row's colour in Tables/rarities.csv (the director 30 Dec: normal = white),0,3
+drop.beam_edge,0.75,how dark the soft edge behind the beam is by day so white reads on white fog; 0 = none (stand-in),0,1

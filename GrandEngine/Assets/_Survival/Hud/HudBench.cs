@@ -15,6 +15,8 @@ namespace GE.Survival.Hud
         [Range(-0.01f, 20f)] public float windMs = 8f;
         [Tooltip("Where the wind comes from: 0 ahead, 90 right")] [Range(-180f, 180f)] public float windFrom = -90f;
         public bool burning, frostbite, wet = true, oiled, tooHeavy, heated = true, sheltered = true, fedHot = true, fedCold;
+        public bool headLight;
+        public float headLightLeftS = 90f, headLightFullS = 300f;
         [Range(0f, 90f)] public float oilLeftS = 45f;
         public float fedLeftS = 240f, fedFullS = 300f;
         [Range(-0.01f, 1f)] public float wanted = 0.35f;
@@ -39,7 +41,7 @@ namespace GE.Survival.Hud
             life = warmth = climb = reload = promptHold = injectorWaitS = windMs = wanted = -1f;
             felt = -100f;
             healing = warming = aim = tired = lockedOn = blind = false;
-            burning = frostbite = wet = oiled = tooHeavy = heated = sheltered = fedHot = fedCold = false;
+            burning = frostbite = wet = oiled = tooHeavy = heated = sheltered = fedHot = fedCold = headLight = false;
             gun = promptKey = promptWord = message = fireWords = "";
             rounds = magazine = spare = injectors = -1;
         }
@@ -76,6 +78,7 @@ namespace GE.Survival.Hud
             if (sheltered) s.Sign(HudSigns.Sheltered);
             if (fedHot) s.Sign(HudSigns.FedHot, fedLeftS, fedFullS);
             if (fedCold) s.Sign(HudSigns.FedCold, fedLeftS, fedFullS);
+            if (headLight) s.Sign(HudSigns.HeadLight, headLightLeftS, headLightFullS);
             s.Light = light;
             s.Wanted = wanted;
             s.LockedOn = lockedOn;

@@ -96,9 +96,16 @@ namespace GE.Survival.Hud
             Pack.PackBleed = look.packBleed;
             Pack.SlotPicture = look.slotPicture;
             Pack.SlotBleed = look.slotBleed;
-            Pack.IconOf = id => look.ThingPicture(id);
+            Pack.IconOf = Picture;
             Pack.Begin(inv, look.font, root);
             return Pack;
+        }
+
+        // charcoal has no picture file yet: one drawn in code stands in
+        Texture Picture(string id)
+        {
+            var p = look.ThingPicture(id);
+            return p ? p : id == HudCoal.Id ? HudCoal.Picture : null;
         }
 
         // ---- making it ----

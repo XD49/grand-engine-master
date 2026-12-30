@@ -75,7 +75,9 @@ namespace GE.Survival.Loop
             if (WoodRules && p.Kind == "stick" && TryGetComponent<LoopWood>(out var lw) && lw.BundleOf(p) > 1) { why = $"a {p.Name} is carried in the arms, not the pack"; return false; } // BUILD-PLAY-1 note 4
             if (WoodRules && (p.Kind == "round" || p.Kind == "log" || p.Kind == "trunk")) { why = $"a {p.Name} is hauled, never in the pack (split a log at its end into sticks)"; return false; } // BUILD-PLAY-1 rule 2 (the closing paren above)
             if (p.Len > settings.oneHandMaxLenM) { why = $"the {p.Name} is too long for one hand ({p.Len:0.0} m): haul it"; return false; }
-            if (ArmfulSettings.KgOf(p) > settings.oneHandMaxKg) { why = $"the {p.Name} is too heavy for one hand ({ArmfulSettings.KgOf(p):0.0} kg): haul it"; return false; }
+            // ONE-WEIGHT-1: the fire's wood and water with the switch on too. As drawn, a snow-soaked stick (water over a third of its wood)
+            // would pass 1.5 kg and be refused, while the pack counts every stick the same (things.csv); which pieces go in stays as today.
+            if (ArmfulSettings.FireKg(p) > settings.oneHandMaxKg) { why = $"the {p.Name} is too heavy for one hand ({ArmfulSettings.FireKg(p):0.0} kg): haul it"; return false; }
             return true;
         }
         // F-CLAIM (Lead 12-19, for Coder 4's buried box "hold F to dig"): an aimed object sets this; while it returns true, tap F
@@ -98,7 +100,7 @@ namespace GE.Survival.Loop
                 if (Vector3.Distance(c1, c2) <= WoodFireRig.VisR(a) + pad) { what = a.Name; return true; }
             }
             var it = ItemAimed(out _);
-            if (it) { var row = items.Table.rows[it.Row]; if (Inv.HasRoom(InvId(row)) && Passes(ray, it.transform.position, Mathf.Max(row.size.x, row.size.y, row.size.z) * 0.5f * GE.Survival.Items.DropLook.Of(row).z + pad)) { what = InvId(row); return true; } }
+            if (it) { var row = items.Table.rows[it.Row]; if (Inv.HasRoom(InvId(row)) && Passes(ray, it.transform.position, Mathf.Max(row.Size.x, row.Size.y, row.Size.z) * 0.5f * GE.Survival.Items.DropLook.Of(row).z + pad)) { what = InvId(row); return true; } }
             if (BundleAimed(out var b) && Passes(ray, b.Go.position, 0.2f + pad)) { what = "the bundle"; return true; }
             if (rig.DipAimed) { what = "the fire, for the stick in his hand"; return true; }
             if (craft && craft.BenchOnCrosshair(out _)) { what = "the bench"; return true; }
@@ -211,8 +213,8 @@ namespace GE.Survival.Loop
             var pl = one.Valley.Player.transform; var me = pl.position; var d = rig.AimPoint - me; d.y = 0f;
             float reach = Mathf.Min(rig.pickReachM, settings ? settings.stoneDownM : 2f), near = 0.7f;
             if (d.sqrMagnitude < 1e-4f) { d = pl.forward; d.y = 0f; }
-            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
-            float yaw = Random.Range(0f, 360f); at.y -= rig.StoneDent(at, items.Table.rows[row].size, yaw); // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
+            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].Size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
+            float yaw = Random.Range(0f, 360f); at.y -= rig.StoneDent(at, items.Table.rows[row].Size, yaw); // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
             Inv.TakeFrom(Inv.Selected); StonesDown++;
             LastStone = items.SetByHand(id, at, yaw, 100000 + StonesDown);
             Say($"{id} put down ({Inv.CountOf(id)} left)"); return true;

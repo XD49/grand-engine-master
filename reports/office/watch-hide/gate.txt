@@ -1,0 +1,28 @@
+=== WATCH-HIDE gate, batch True
+the gaze's own numbers: found gives 60 wanted; seen poorly it falls 1.0 a second = 60 s; not seen 2.0 a second = 30 s (the director: about 60 s in trees or a blizzard, 30 s behind hard cover)
+ok     OFF = today: nothing is made and the gaze's hook is empty
+the world as it is: 78 trees stand (18 the axe can fell, 60 of the land's); 0 of them have 3 or more within 6 m, itself counted (the most is 1)
+read-out: the closest three trees anywhere here stand within 8.5 m of one of them
+ok     an open place in the eye's sight, no tree within 15 m
+FORCED: he is put there, 100 m from where he woke; kept warm and whole by code
+ok     ON: the gaze's hook is filled
+ok     in the open, the weather as it is (Clear, 0.0 cm an hour): in plain sight
+ok     FORCED: fog as thick as a blizzard's (full at 14 m), 0.2 cm an hour: fog alone does not hide him
+ok     FORCED: a snowfall (0.2 cm an hour): in plain sight
+ok     FORCED: a storm by day hides him (20:04, phase dusk, weather Blizzard, wind at him 15.0 m/s, the storm's own 15.0)
+ok     in the storm by day: it never locks and he is free after 60 s (seen well 0 s, poorly 60 s, not at all 0 s; wanted 60 at most; 0 locks)
+ok     a calm day: in plain sight (20:04, phase dusk, weather Calm, wind at him 0.5 m/s, the storm's own 0.5)
+ok     FORCED: two trees planted 4 m beside him: in plain sight
+ok     the 3 planted trees stand
+ok     a third tree hides him
+ok     among three trees: it never locks and he is free after 60 s (seen well 0 s, poorly 60 s, not at all 0 s; wanted 60 at most; 0 locks)
+ok     one of the three felled: in plain sight again
+ok     a tree of the land's, not the axe's, is counted once
+ok     FORCED clock: an ordinary night does not hide him (22:36, phase night, weather Blizzard, wind at him 2.0 m/s, the storm's own 6.0)
+ok     on an ordinary night, the switch on: it locks on him and he stays wanted (seen well 15 s, poorly 0 s, not at all 0 s; wanted 66 at most; 1 locks)
+ok     the same night with watch.hide_storm_wind_ms at 0: hidden, so the wind is what decides
+ok     FORCED: the world's night wind at 12 m/s: hidden, though the zone keeps it calm round him (22:36, phase night, weather Blizzard, wind at him 2.0 m/s, the storm's own 12.0)
+ok     on a stormy night in the starting zone: it never locks and he is free after 60 s (seen well 0 s, poorly 60 s, not at all 0 s; wanted 60 at most; 0 locks)
+after it: 22:36, phase night, weather Blizzard, wind at him 2.0 m/s, the storm's own 12.0
+ok     in the open, switched off: it locks on him and he stays wanted (seen well 15 s, poorly 0 s, not at all 0 s; wanted 66 at most; 1 locks)
+RESULT WATCH-HIDE gate: PASSED

@@ -48,8 +48,11 @@ namespace GE.Survival.FireScene
             H<FireRocksSettings>("fire.rock_reach_m", s => s.reachM, (s, v) => s.reachM = v);
             H<FireRocksSettings>("fire.rocks_most", s => s.most, (s, v) => s.most = R(v));
             H<FireRocksSettings>("fire.rocks_at_start", s => s.atStart, (s, v) => s.atStart = R(v));
+            H<FireRocksSettings>("fire.rocks_shield_each", s => s.shieldEach, (s, v) => s.shieldEach = v); // FIRE-ROCKS-2: wind shield per upwind cobble
             H<WoodFireSettings>("fire.match_cm", s => s.fatMatchCm, (s, v) => s.fatMatchCm = v); // FIRE-FAT-STICKS-1: read only with fire.fat_sticks on
             SwStatic("fire.fat_sticks", () => WoodFire.FatSticksOn, v => WoodFire.FatSticksOn = v); // FIRE-FAT-STICKS-1, off: the fire counts sticks and kindling as before
+            SwStatic("fire.away_wind", () => WoodFireRig.AwayWind, v => WoodFireRig.AwayWind = v); // FIRE-AWAY-WIND: off, the away fire as before
+            SwStatic("fire.burn_signs", () => BurnSigns.On, v => BurnSigns.On = v); // BURN-SIGN-1, off: no edge and no burn sound, as before
             SwStatic("fire.rocks", () => FireRocks.On, v => FireRocks.On = v); // FIRE-ROCKS-1, off: no cobble is asked for, laid or counted; the fire as before
         }
         static IEnumerable<NightSettings> NightSettingsLive() { var ns = FindAnyObjectByType<NightScene>(); if (ns && ns.Settings) yield return ns.Settings; yield break; }

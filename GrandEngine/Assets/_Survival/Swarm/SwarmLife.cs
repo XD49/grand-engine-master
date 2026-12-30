@@ -40,6 +40,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Drags a piece this far from the fire, m; at most this many dragged at once; a biter rests this long after, s")] public float dragM = 4.5f; public int dragsMax = 4; public float biteRestS = 10f;
         [Tooltip("Gnaw damage per second on a wall cell")] public float gnawDps = 6f;
         [Tooltip("Chance a kill leaves a scrap; at most this many lie about; taken within this, m")] [Range(0f, 1f)] public float scrapChance = 0.2f; public int scrapsMax = 40; public float scrapTakeM = 1.3f;
+        [Tooltip("LOOT-1: what a kill leaves with the switch loot.parts on: the lists of this source (Tables/drop_lists.csv)")] public string dropSource = "small_machine";
         [Tooltip("Footprints per frame at most; one every this many metres walked")] public int stampsPerFrame = 40; public float stampEveryM = 0.7f;
         [Tooltip("The swarm bed: full loudness at this many near ones, within this, m")] public float bedFullAt = 20f, bedNearM = 45f, bedVol = 0.9f;
         [Tooltip("Under the legs: the insect bed, quietly, this share of the legs' loudness (Sound 12-19: layered)")] public float bedUnderX = 0.3f;
@@ -513,6 +514,7 @@ namespace GE.Survival.Swarm
             if (tGen[k] == rig.Gen[k] && huntOf[k] >= 0) Drop(k, true);
             chaseTo[k] = 0f; nearOf[k] = -1; // the slot's next body starts out of reach // SWARM-5: a dead holder's hunt ticket comes back after refillS
             if (dragging[k] != null) { var p = dragging[k]; if (fire) fire.PlaceAt(p, p.Mid, p.B - p.A, true); Let(k); }
+            if (GroundDrops.On) { GroundDrops.From(settings.dropSource, at, rig.Host); return; } // LOOT-1: the parts, in the scrap's place
             if (Random.value >= settings.scrapChance || scraps.Count >= settings.scrapsMax) return;
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "scrap (swarm)"; Destroy(go.GetComponent<Collider>());
             if (!scrapMat) { scrapMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); scrapMat.SetColor("_BaseColor", new Color(0.30f, 0.29f, 0.27f)); scrapMat.SetFloat("_Metallic", 0.6f); scrapMat.SetFloat("_Smoothness", 0.45f); }

@@ -15,7 +15,7 @@ namespace GE.Survival.CrashWatch
     // from a probe). Off: Attach returns before anything is made - the world is as before.
     // A scale test: grey-box models (LD CrashSite_v02, Art Watcher_v04), no gaze, no head turn, no gameplay.
     [DefaultExecutionOrder(7000)]
-    public sealed class CrashWatchRig : MonoBehaviour
+    public sealed partial class CrashWatchRig : MonoBehaviour
     {
         public static bool ProbeKeepBank; public static bool ProbeHearthOff; /* a probe (the fire-alone night): the hull fire's wood is carried into the open, so the rule that holds it where it lies in the hull must let go (it pulled the wood back 58 m every step: the Checker's find, 12-25) */
         public static bool ForceOn;                 // a probe's switch (the asset on disk stays off)
@@ -1781,7 +1781,7 @@ namespace GE.Survival.CrashWatch
             SootPress(); topFor = null; if (HullNightLaid) { hearthSeen = false; HearthTick(); } // PLAY-FIX-3: the hull fire's wood is laid again now that the drawn model is whole
             { string hs = ""; foreach (var p in HullFireWood) { if (p == null) continue; float r = WoodFireRig.VisR(p); var m = (p.A + p.B) * 0.5f; hs += $" [{(m.y - r - LayY(m.x, m.z)) * 100f:+0;-0} cm over the top he sees, {(m.y - r - SeenY(m.x, m.z)) * 100f:+0;-0} over the solid floor]"; } Debug.Log($"CW hull fire height, 2 s on: the underside of each lit piece over the top he sees (solid floor, or a drawn face or soot sheet up to 1 m over it):{hs}; as laid: {HullFireNote}"); }
             if (HullNightLaid) HullOverLog();
-            FloorFill(); PlateFloors(); WoodOntoSeen(); WoodUnderLog(); ModelWholeN++; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFeedOnce") >= 0) StartCoroutine(ProbeFeedOnce()); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwStickDrop") >= 0 && !stickDropRan) { stickDropRan = true; StartCoroutine(ProbeStickDrop()); }
+            FloorFill(); WallSolid(); PlateFloors(); WoodOntoSeen(); WoodUnderLog(); ModelWholeN++; if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFeedOnce") >= 0) StartCoroutine(ProbeFeedOnce()); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwStickDrop") >= 0 && !stickDropRan) { stickDropRan = true; StartCoroutine(ProbeStickDrop()); }
             { topFor = null; string fs = ""; for (int i = 0; i < FirePoints.Count; i++) { var f = FirePoints[i]; float mt = ModelTop(f.x, f.z); float wy = -1e9f; if (i < FireWood.Count) foreach (var p in FireWood[i]) wy = Mathf.Max(wy, (p.A.y + p.B.y) * 0.5f); string fn = i < FireNames.Count ? FireNames[i] : "?", ms = mt < -1e8f ? "none" : mt.ToString("0.00"), ws = wy < -1e8f ? "none" : wy.ToString("0.00"); fs += $" [{fn}: ground {G(f.x, f.z):0.00}, drawn model {ms}, wood top {ws}]"; } Debug.Log("CW fire spot, 2 s on (the model read again):" + fs); }
             Debug.Log($"CW wake fires, 2 s on: {a:0.0} kW burns within 8 m of his hull place:{sb}; {b:0.0} kW within 8 m of the old wake spot");
             // what lies ahead of him as he wakes (a body-wide sweep at knee and at chest height, 4 m): the first thing W would walk him into
@@ -2225,7 +2225,7 @@ namespace GE.Survival.CrashWatch
             if (PlayOn && one != null && S && BanksRemoved == 0) BankOffTick();
             ZoneWindTick();
             if (PlayOn && one != null && S && MazeRemoved == 0) MazeOffTick();
-            JumpLate(); NanGuard();
+            JumpLate(); WallOutLate(); NanGuard();
             if (ProbeClearAir) { RenderSettings.fogStartDistance = 4000f; RenderSettings.fogEndDistance = 30000f; }
             if (!Built || hideWatcher) return;
             float day = one && one.Clock != null ? one.Clock.Light : 1f;

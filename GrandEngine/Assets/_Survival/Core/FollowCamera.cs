@@ -94,7 +94,7 @@ namespace GE.Survival.Core
         }
         Vector3 PoseFor(float k, Quaternion rot, float run, CameraSettings s)
         {
-            float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k) + HaulUp, right = Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k);
+            float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k) + HaulUp, right = Clip != null && TightOn ? s.right : Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k); // CAM-TIGHT-2: with cam.tight on the side is one number
             var pivot = TargetAt + Vector3.up * up + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * right;
             float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run) + HaulBack;
             var head = TargetAt + Vector3.up * Mathf.Min(up, Target.Settings != null ? Target.Settings.height * 0.9f : 1.6f);

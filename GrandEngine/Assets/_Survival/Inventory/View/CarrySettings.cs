@@ -59,7 +59,29 @@ namespace GE.Survival.Inventory
             var t = GE.Survival.Core.TableReader.Get("things"); return t.Rows.Count > 0 ? t : null;
         }
         public bool Knows(string id) => Of(id) != null;
-        public float KgOf(string id) => Of(id)?.kg ?? otherKg;
+        public float KgOf(string id) => OneWeight && (ByVolume(id, out float kg) || RealKg(id, out kg)) ? kg : Of(id)?.kg ?? otherKg;
+
+        // ONE-WEIGHT-1 (home 12-29, switch haul.one_weight): on, a thing whose row names a material and a volume weighs volume x the
+        // material's density (Tables/materials.csv), counted, never typed: the litres are the drawn thing's, measured. A row with no volume
+        // (no model to measure) keeps its typed kg. A "fallback" row with a volume counts too (twig: kindling goes into the pack under that
+        // name). Off: the typed kg as before. Stacks, the limit and the top are not touched.
+        public static bool OneWeight;
+        public static bool ByVolume(string id, out float kg)
+        {
+            kg = 0f; var t = Things(); var tr = t?[id];
+            if (tr == null || !tr.Has("material") || !tr.Has("volume_l")) return false;
+            var m = GE.Survival.Core.TableReader.Get("materials")[tr.Text("material")];
+            if (m == null || !m.Has("density")) return false;
+            kg = tr.Number("volume_l") / 1000f * m.Number("density"); return true;
+        }
+        // ONE-WEIGHT-1 ruling 2 (home 12-29): a thing with no measured piece weighs its real_kg column (the usual weight of the real thing),
+        // only with the switch on; the play weight (kg) stays beside it. A row with neither keeps its typed kg.
+        public static bool RealKg(string id, out float kg)
+        {
+            kg = 0f; var tr = Things()?[id];
+            if (tr == null || !tr.Has("real_kg")) return false;
+            kg = tr.Number("real_kg"); return true;
+        }
         /// <summary>How many of a kind one place holds; 0: the table does not say</summary>
         public int StackOf(string id) => Of(id)?.stack ?? 0;
         public float Weigh(Inv inv)
