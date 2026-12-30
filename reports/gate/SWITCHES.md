@@ -265,6 +265,15 @@
 - **To turn it on:** write `fire.away_wind,1`
 - **To turn it off again:** delete the row, or write `fire.away_wind,0`
 
+### Signals: one list of what can be seen and heard
+
+- **Its name in the file:** `signals.list`
+- **What it does:** fires and shots are written to one list, and whoever wants to notice them reads it there. Nothing in play should change. How often fires are written is the row `signals.fire_every_s`; how long a shot stays is `signals.shot_keep_s`.
+- **Not finished, leave it OFF:** the gun does not write its shots yet and the patrol does not read the list yet. With it on now, a shot no longer makes the next raiders come sooner.
+- **Default: OFF.** Off is how it is today.
+- **To turn it on:** write `signals.list,1`
+- **To turn it off again:** delete the row, or write `signals.list,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.

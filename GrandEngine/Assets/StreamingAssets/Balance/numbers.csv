@@ -359,3 +359,5 @@ fire.charcoal_flame,0.25,flame height against the same heat of wood (stand-in),0
 drop.beam_grow_cap_m,40,m; the rifle's drop beam stops widening past this far (the Lead 30 Dec; 0 = no cap),0,1000
 drop.rifle_rarity,0,the first rifle's rarity: 0 normal 1 rare 2 special 3 unique; its beam and its word take that row's colour in Tables/rarities.csv (the director 30 Dec: normal = white),0,3
 drop.beam_edge,0.75,how dark the soft edge behind the beam is by day so white reads on white fog; 0 = none (stand-in),0,1
+signals.fire_every_s,1,s: how often burning fires are written to the signals list (signals.list),0.1,10
+signals.shot_keep_s,3,s: how long a shot stays on the signals list (signals.list),0.5,60

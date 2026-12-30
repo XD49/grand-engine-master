@@ -245,12 +245,14 @@ namespace GE.Survival.Swarm
             Sfx.Play("core_whine_rise", rig.Pos[k] + Vector3.up * 0.5f, settings.callVol, Random.Range(2.2f, 2.6f));
         }
         // gunfire: a shot while some are in reach of him speeds up the refills (each wait cut to gunRefillX of what is left)
-        GE.Survival.Loop.GunPlay.LoopGun gun; int shotsSeen = -1; public int GunCuts { get; private set; }
+        GE.Survival.Loop.GunPlay.LoopGun gun; int shotsSeen = -1; bool shotsListed; public int GunCuts { get; private set; }
         void Gun(float now)
         {
-            if (!gun) { if (Time.frameCount % 60 == 0) gun = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>(); if (!gun) return; }
-            if (shotsSeen < 0) { shotsSeen = gun.Shots; return; }
-            if (gun.Shots == shotsSeen) return; shotsSeen = gun.Shots;
+            bool listed = GE.Survival.Signals.Signals.On; if (listed != shotsListed) { shotsListed = listed; shotsSeen = -1; } // SIGNALS-1: the shots come from the signals list
+            if (!listed && !gun) { if (Time.frameCount % 60 == 0) gun = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>(); if (!gun) return; }
+            int shots = listed ? GE.Survival.Signals.Signals.Made(GE.Survival.Signals.SignalKind.Shot) : gun.Shots;
+            if (shotsSeen < 0) { shotsSeen = shots; return; }
+            if (shots == shotsSeen) return; shotsSeen = shots;
             bool anyIn = false; for (int k = 0; k < rig.Count && !anyIn; k++) if (rig.IsAlive(k) && now < chaseTo[k]) anyIn = true;
             if (!anyIn) return;
             foreach (var pl in pools) for (int i = 0; i < pl.Refill.Count; i++) { pl.Refill[i] = now + (pl.Refill[i] - now) * settings.gunRefillX; GunCuts++; }
