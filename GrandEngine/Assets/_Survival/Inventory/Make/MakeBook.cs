@@ -30,7 +30,13 @@ namespace GE.Survival.Inventory.Make
 
     static class MakeSheetRows
     {
-        static void Rows() => SheetRows.SwStatic("play.one_window", () => GE.Survival.Inventory.OneWindow.On, v => GE.Survival.Inventory.OneWindow.On = v); // the value lives in Inventory/Moves.cs (the view reads it)
+        static void Rows() => SheetRows.SwStatic("play.one_window", () => GE.Survival.Inventory.OneWindow.On, v => { if (v) Keys(); GE.Survival.Inventory.OneWindow.On = v; }); // the value lives in Inventory/Moves.cs (the view reads it)
+        // the fight keys read from the slot rows; a slot without a row has no key
+        static void Keys()
+        {
+            GE.Survival.Inventory.OneWindow.KeyOf = id => { var b = MakeBook.Live; var g = b?.Slots.Find(x => x.Id == id); return g == null ? 0 : g.Key; };
+            GE.Survival.Inventory.OneWindow.GearOf = id => { var b = MakeBook.Live; return b == null ? -1 : b.Slots.FindIndex(x => x.Id == id); };
+        }
     }
 
     public struct Part { public string Id; public int N; }

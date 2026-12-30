@@ -67,17 +67,17 @@ These have no weight in the pack's count today. No kilos are invented for them.
 | Work mode | the bar of 10, keys 1 to 0 | the bar as it is | same |
 | Fight key 1 | weapon 1 | the rifle (the one weapon there is) | same: WEAPON 1 now holds the rifle in the slot row |
 | Fight key 2 | weapon 2 | a dull "no" (no second weapon yet) | same while WEAPON 2 is empty |
-| Fight key 3 | **pistol** | **injector** (a dull "no") | **differs** |
+| Fight key 3 | **pistol** | injector (a dull "no") | **changed with the window's switch:** the key is read from the pistol's slot row (3). No pistol in the slot: nothing happens. The injector isn't built, so it gets no key with the window's switch on. Off: modes-1 as it was |
 | Fight key 4 | throw | throwable (a dull "no") | same |
-| Fight keys 5 to 0 | idle | **5 (or U) = the head lamp**, 6 to 0 idle | **differs at 5** |
-| To fight | draws the weapon last held, none = empty hands | always the rifle (if he has it) | same today (only one weapon) |
+| Fight keys 5 to 0 | idle (our stand-in, not his word) | 5 (or U) = the head lamp, 6 to 0 idle | kept (the Lead, 12-30) |
+| To fight | draws the weapon last held, none = empty hands | always the rifle (if he has it) | the rifle now; "last held" comes when a second weapon can be drawn |
 | Back to work | the last bar thing | the bar place he had comes back to his hand | same |
-| What he carries | keep what a tool switch does today (the log stays in his arms) | **laid at his feet**; a burning stick laid lit beside him | **differs** |
+| What he carries | (our stand-in) | laid at his feet; a burning stick laid lit beside him | kept as modes-1 has it (the Lead, 12-30) |
 | Change time | not said | `mode.draw_s` 0.5 s, no shot and no bar meanwhile | extra |
-| Mode sign | a small sign in the game's UI style | the bar hides in fight mode and the rifle is in his hands; no word sign | **differs: no sign yet** |
-| Names | work / fight | work / weapon | words only |
+| Mode sign | a small sign in the game's UI style | no word sign | **added with the window's switch:** WORK / FIGHT just above the bar plate's left end, in the HUD's own letters (the gun name's font, size and colour). Not looked at on screen yet |
+| Names | work / fight | work / weapon (in the code only) | the sign says WORK / FIGHT, the only place he reads it |
 
-- **Left as modes-1 has them** until the Lead or the director says: key 3, the lamp on 5, and laying what he carries. The slot rows already say 3 = pistol and 4 = throw, as values, so the change is one line in `LoopModes` (`Injector` to the pistol slot, `Lamp` off) once decided.
+- **The pistol, once one can be in its slot:** today nothing puts a pistol in a gear slot (the window's slots come in step 4), so key 3 does nothing yet. With a pistol in the slot it says that drawing comes with the window. Drawing it is the gun frames' `SetFrame(GunFrame.Pistol)`, in the gun frames' file.
 - **Both arms full of a carried log, today without the modes:** a number key marks that bar place as picked and says so, but the log stays in his arms (`LoopInventory.Select`, then `StowHand` puts away only a piece that came from the bar). With the modes it is laid at his feet (above).
 - **I** is taken today by the test HUD's debug toggle (`LoopInventory.cs:135`, `OldHud.Tests && kb.iKey` → `rig.DebugShown`). With the modes on, the pack is on I as well. Under the switch the debug toggle gives way: one line, listed below.
 
@@ -106,6 +106,10 @@ Home (12-30, `msgs/20261230-134154`): I may change these, only behind `play.one_
 
 **Changed so far:**
 - Coder 6, `Loop/LoopModes.cs` (from modes-1): the field `active` becomes `own`, plus `active => own || OneWindow.On`; `Own` for the switch row's reader; one line in `ResetStatics` so turning the window's switch tells the modes. OFF: `OneWindow.On` is false, so `active == own`, the same as before.
+
+- Coder 6, `Loop/LoopModes.cs` `ReadKeys`: with the window's switch on, `Pistol(kb)` takes the place of the injector's "no" (one line), plus the small `Pistol` method under it (the key and the gear place from the slot row; no pistol: return).
+- `Hud/World/WorldHud.cs` `Pack()`: one line, the mode word into the HUD state, with the window's switch only.
+- `Hud/HudParts.cs`, `Hud/HudState.cs`, `Hud/GameHud.cs`: the `mode sign` part. Drawn only when the word is set, so it is never drawn with the switch off. It is made from the gun name's letters until the look has a part of that name.
 
 **Still to change (one line each):**
 
@@ -136,6 +140,7 @@ Not in this job: building (the hammer's row waits hidden), and the torch wrap (n
 | hand compile of the new assembly and tests | | about 5 min |
 | the director's three answers (hammer and bench rows, pistol slot and keys, a mode file with tests, the key readers list) | | about 25 min |
 | reading modes-1, merging it, dropping my mode file, one switch, the comparison | | about 20 min |
+| the pistol key from the row, the mode sign | | about 25 min |
 | Unity test run of steps 1-3 | | queued on lock 2 after the clump run |
 
 The precompile can't compile a new assembly. The new `GE.Survival.Inventory.Make` and the tests were compiled by hand with Unity's own compiler and the gate's response files, and both compile clean. The tests have not run in Unity yet.

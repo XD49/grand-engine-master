@@ -131,6 +131,7 @@ namespace GE.Survival.Hud
             // MODES-1: no bar in weapon mode. The pack and a list are in the same view: while one is open all of it shows
             LoopModes.HasWeapon = patrol && patrol.HasRifle;
             bool barShown = !LoopModes.WeaponOut || bag.PackShown || bag.ListText != "";
+            if (GE.Survival.Inventory.OneWindow.On && LoopModes.Active) hud.State.Mode = LoopModes.WeaponOut ? "FIGHT" : "WORK"; // PACK-WINDOW-1: the mode sign, the window's switch only
             // only what this hid comes back: with the switch off nothing here touches the view
             if (barShown == barHidden)
             {

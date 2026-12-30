@@ -204,11 +204,21 @@ namespace GE.Survival.Loop
             if (!r.Weapon) return;
             // the first weapon is the one in his hands; the second place is empty, and nothing to throw or inject is built yet
             if (kb[LoopModes.SecondWeapon].wasPressedThisFrame) No("no second weapon");
-            if (kb[LoopModes.Injector].wasPressedThisFrame) No("the injector is not built in this world");
+            if (GE.Survival.Inventory.OneWindow.On) Pistol(kb); // PACK-WINDOW-1 (the director 12-30): the pistol's key from its slot row; the injector gets no key
+            else if (kb[LoopModes.Injector].wasPressedThisFrame) No("the injector is not built in this world");
             if (kb[LoopModes.Throwable].wasPressedThisFrame) No("nothing to throw");
             if (!kb[LoopModes.Lamp].wasPressedThisFrame) return;
             if (HeadLamp.I && HeadLamp.I.Worn) HeadLamp.I.Click();
             else No("no lamp on his head");
+        }
+
+        // PACK-WINDOW-1: the pistol's key (3 in the slot row). No pistol in its slot: nothing happens. Drawing it comes with the window's slots
+        void Pistol(Keyboard kb)
+        {
+            int k = GE.Survival.Inventory.OneWindow.KeyOf("pistol"), g = GE.Survival.Inventory.OneWindow.GearOf("pistol");
+            if (k < 1 || k > 9 || !kb[Key.Digit1 + (k - 1)].wasPressedThisFrame) return;
+            if (g < 0 || g >= bag.Inv.Gear.Length || bag.Inv.Gear[g].Empty) return;
+            No("the pistol is in its slot; drawing it comes with the window");
         }
 
         void Switch(ModeRule r)
