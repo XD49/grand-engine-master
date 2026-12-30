@@ -209,7 +209,7 @@ namespace GE.Survival.Items
                 {
                     if (!forest.TreeInCell(new Vector2Int(fx, fz), out var t)) continue; var tp = t.Pos;
                     if (Mathf.FloorToInt(tp.x / CellM) != cx || Mathf.FloorToInt(tp.y / CellM) != cz) continue; // the tree's own cell places it
-                    float pick = ro.Next(), a = ro.Next() * Mathf.PI * 2f, d = ro.Next(), rank = ro.Next(); int kk = k++; if (pick >= row.footShare12k) continue;
+                    float a = ro.Next() * Mathf.PI * 2f, d = ro.Next(), rank = ro.Next(); int kk = k++; if (!FootHolds(row, r, t)) continue;
                     float r0 = t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood; var at = tp + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (r0 + 0.25f + 0.6f * d);
                     if (FitsCause(row, at) && !InTrunk(at)) list.Add(new Cand { At = at, Rank = rank, K = FootK + kk });
                 }
@@ -225,6 +225,17 @@ namespace GE.Survival.Items
                     if (brk) list.Add(new Cand { At = at, Rank = rank, K = BreakK + k });
                 }
             }
+        }
+        // FOREST-ROCKS-1 (Lead 12-30, close the gaps): a tree holds a group by its own draw (footShare12k), or, when no tree within gap12kM holds one by its
+        // draw, the tree with the lowest second draw within half that holds one anyway. Each draw is the tree's own (seed, its forest cell), so any page gives the same answer
+        float TreeDraw(ItemRule row, int r, in GE.Survival.Terrain.ForestTree t, int sub) => new Rng(Seed, t.Cell.x, t.Cell.y, idHash[r], sub).Next();
+        readonly List<GE.Survival.Terrain.ForestTree> gapBuf = new List<GE.Survival.Terrain.ForestTree>();
+        bool FootHolds(ItemRule row, int r, in GE.Survival.Terrain.ForestTree t)
+        {
+            if (TreeDraw(row, r, t, 11) < row.footShare12k) return true; if (row.gap12kM <= 0f) return false;
+            gapBuf.Clear(); forest.Near(t.Pos.x, t.Pos.y, row.gap12kM, gapBuf); float mine = TreeDraw(row, r, t, 12), half2 = row.gap12kM * row.gap12kM * 0.25f;
+            foreach (var o in gapBuf) { if (o.Cell == t.Cell) continue; if (TreeDraw(row, r, o, 11) < row.footShare12k) return false; if ((o.Pos - t.Pos).sqrMagnitude <= half2 && TreeDraw(row, r, o, 12) < mine) return false; }
+            return true;
         }
         bool InTrunk(Vector2 p) { forestBuf.Clear(); foreach (var t in forest.Near(p.x, p.y, 0.6f, forestBuf)) if ((t.Pos - p).magnitude < t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood + 0.1f) return true; return false; }
         bool FitsCause(ItemRule row, Vector2 p) => Land.SlopeDeg(p.x, p.y) <= row.maxSlopeDeg && !Land.IsWater(p.x, p.y) && !Land.WaterWithin(p.x, p.y, 1f);
