@@ -70,6 +70,9 @@ namespace GE.Survival.Terrain
             .Number("broken_share", 0f, 1f).Number("broken_at_lo", 0.1f, 1f).Number("broken_at_hi", 0.1f, 1f).Number("lean_usual_deg", 0f, 20f)
             .Number("bark_dark", 0.02f, 1f).Number("bark_light", 0.02f, 1f).Number("bark_brown", 0f, 1f).Number("litter_lo", 0f, 40f)
             .Number("litter_hi", 0f, 40f).Number("litter_skew", 0.2f, 8f).Number("litter_off_m", 0f, 6f).Number("litter_wide_m", 0.1f, 5f)
-            .Number("litter_buried", 0f, 1f).Number("litter_stick_share", 0f, 1f).Number("litter_stick_rate", 0f, 1f));
+            .Number("litter_buried", 0f, 1f).Number("litter_stick_share", 0f, 1f).Number("litter_stick_rate", 0f, 1f)
+            // FOREST-ROCKS-1 (director 12-30, "20 sticks under 1 tree"): the litter caps; empty = not set = 0 = off (the litter as before)
+            .Optional("litter_cap_area", 0f, 40f, whole: true).Optional("litter_cap_tree", 0f, 40f, whole: true).Optional("litter_twig_cap", 0f, 40f, whole: true)
+            .Optional("litter_area_m", 0f, 10f).Optional("litter_spread_lo_m", 0f, 30f).Optional("litter_spread_hi_m", 0f, 30f));
     }
 }
