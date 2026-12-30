@@ -233,11 +233,24 @@ namespace GE.Survival.CrashWatch
                     if (off) { good++; nearest = Mathf.Min(nearest, c); if (low.Length < 200) low += $" {c:0} m out {l.RoughM:0.0};"; } else { bool onC = false; foreach (var k in l.Kernel()) if (Vector2.Distance(k, l.Site) < R.OffFlatM + R.OffFlatSpareM) onC = true; if (onC) near++; else lean++; }
                 }
             }
-            return $"out to {searchM:0} m: {all} places and turns; water, or a guard fails {wet}; over {EvenEnoughM:0} m uneven {rough}; even but he would wake on the start circle {near}; even but a piece on land over {R.WakeLandDeg:0} deg {lean}; GOOD {good}{(good > 0 ? $", the nearest {nearest:0} m out:{low}" : "")}; too uneven only, the least {least:0.00} m at {leastC:0} m out; would pass (evenness) at 9.5 / 10 / 10.5 / 11 / 11.5 / 12 m: {string.Join(" / ", by)}";
+            Refusals = new Dictionary<string, int>(); string why = "";
+            try
+            {
+                for (int j = -n; j <= n; j++) for (int i = -n; i <= n; i++)
+                {
+                    float up = j * SearchStepM, right = i * SearchStepM, c = Mathf.Sqrt(up * up + right * right); if (c > searchM + 0.5f || c < R.OffFlatM) continue;
+                    for (float turn = -R.SlideOffWindHiDeg; turn <= R.SlideOffWindHiDeg + 0.01f; turn += R.TurnStepDeg) if (Mathf.Abs(turn) >= R.SlideOffWindLoDeg - 0.01f) Plan(g, site, windToward, up, right, turn, false, 0, R.EvenLastM);
+                }
+                foreach (var kv in Refusals) why += $" [{kv.Value} x {kv.Key}]";
+            }
+            finally { Refusals = null; }
+            return $"out to {searchM:0} m: {all} places and turns; water, or a guard fails {wet}; over {EvenEnoughM:0} m uneven {rough}; even but he would wake on the start circle {near}; even but a piece on land over {R.WakeLandDeg:0} deg {lean}; GOOD {good}{(good > 0 ? $", the nearest {nearest:0} m out:{low}" : "")}; too uneven only, the least {least:0.00} m at {leastC:0} m out; would pass (evenness) at 9.5 / 10 / 10.5 / 11 / 11.5 / 12 m: {string.Join(" / ", by)}; the guards at {R.EvenLastM:0} m:{why}";
         }
         // the whole wake place (his place, its fires, the pile) lies off the flat start circle, with the spare; and no piece lies on land over WakeLandDeg (the site is on land up to 25 degrees)
         bool OffFlat(TerrainGen g) { foreach (var p in Puts) { var c = p.Centre; float gx = (g.BareHeight(c.x + 2f, c.y) - g.BareHeight(c.x - 2f, c.y)) * 0.25f, gz = (g.BareHeight(c.x, c.y + 2f) - g.BareHeight(c.x, c.y - 2f)) * 0.25f; if (Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg > R.WakeLandDeg) return false; } /* the bare land, before the cut */ foreach (var k in Kernel()) if (Vector2.Distance(k, Site) < R.OffFlatM + R.OffFlatSpareM) return false; return true; }
         public CrashLayout Finish(TerrainGen g) { if (Ok && WakePut != null) FarFireWay(); Cut(g); Check(g); return this; }
+        // which guard refuses the places that are even enough (CwLandCompare -cwWhy): null = not counted
+        public static Dictionary<string, int> Refusals; static void Tally(string s) { Refusals.TryGetValue(s, out int n); Refusals[s] = n + 1; }
         // one candidate place: the pieces and fires placed, the stamps and fire moves worked out WITHOUT touching the land, so its true shape is known before anything is cut
         static CrashLayout Plan(TerrainGen g, Vector3 site, float windToward, float up, float right, float offWind, bool measure = false, int sideMask = 0, float even = EvenEnoughM)
         {
@@ -247,7 +260,8 @@ namespace GE.Survival.CrashWatch
             float rough = l.Rough(g); if (rough > even && !measure) { l.RoughM = rough; return l; } // too uneven: never taken, so its shape is not worked out
             int notes = l.Notes.Count; l.planOnly = true; l.Cut(g); l.planOnly = false; l.MoveFires(); l.Outline(); l.ShapeToWaterM = l.ShapeClear();
             bool ok = dry && l.ShapeToWaterM >= R.WaterMarginM + GridSlackM;
-            if (ok && !measure) { l.Check(g); if (!l.Ok) { ok = false; l.Ok = true; } } // a place whose guards fail is never taken
+            if (Refusals != null && !measure) Tally(dry ? $"even enough, the finished shape {(ok ? "dry" : "under the water margin")}" : "wet");
+            if (ok && !measure) { int c0 = l.Notes.Count; l.Check(g); if (!l.Ok) { ok = false; l.Ok = true; if (Refusals != null) for (int k = c0; k < l.Notes.Count; k++) Tally(System.Text.RegularExpressions.Regex.Replace(l.Notes[k], "[0-9]+[.][0-9]", "n")); } else if (Refusals != null) Tally("PASSES EVERY GUARD"); } // a place whose guards fail is never taken
             if (!measure) { l.Stamps.Clear(); l.Banks.Clear(); } l.Notes.RemoveRange(notes, l.Notes.Count - notes); // a measured layout (the maps' old place) keeps its stamps to be drawn; it is never cut into the land
             if (ok) l.RoughM = rough; return l;
         }
