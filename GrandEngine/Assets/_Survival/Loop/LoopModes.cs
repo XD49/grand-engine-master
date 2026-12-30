@@ -299,8 +299,9 @@ namespace GE.Survival.Loop
         }
         readonly List<Laid> laid = new List<Laid>();
 
-        // A burning stick melts the snow under it, and on a slope loose wood then goes downhill, some 0.4 m in a minute. One that Tab laid
-        // sinks where it lies: with every centimetre it has gone it is put back over its place, on the snow as it is now.
+        // The Lead's ruling: a burning stick laid by Tab rests where it is laid. As loose wood it is woken by the snow it melts and by its own
+        // burning thinner, and on a slope it then goes downhill, some 0.4 m in a minute. So each time it is awake or has moved it is stilled over
+        // its place again, before it is drawn, on the snow as it is now: it goes down with the snow and nowhere else.
         // Once it is out, taken up or put elsewhere it is loose wood again
         void KeepLaid()
         {
@@ -310,25 +311,37 @@ namespace GE.Survival.Loop
                 var p = l.P;
                 var gone = p.Mid - l.At;
                 gone.y = 0f;
-                if (p.Held || p.Carried || !p.AnyHot || gone.magnitude > 0.3f)
+                bool there = wood.Bodies != null && one != null && one.Valley != null && one.Valley.Ground != null && wood.W.Pieces.Contains(p);
+                if (!there || p.Held || p.Carried || !p.AnyHot || gone.magnitude > 0.3f)
                 {
                     laid.RemoveAt(i);
                     continue;
                 }
-                if (gone.magnitude < 0.01f) continue;
-                if (wood.Bodies == null || one == null || one.Valley == null || one.Valley.Ground == null || !wood.W.Pieces.Contains(p))
-                {
-                    laid.RemoveAt(i);
-                    continue;
-                }
+                var body = wood.Bodies.Of(p);
+                if (gone.magnitude < 0.001f && (body == null || !body.Awake)) continue;
                 // still first: a body that is awake writes its own place over the one given here
                 wood.Bodies.Put(p, false);
-                var half = l.Way * (p.Len * 0.5f);
-                p.A = OnSnow(l.At - half, p);
-                p.B = OnSnow(l.At + half, p);
-                p.Layout();
+                LayOnSnow(p, l);
                 wood.Bodies.Put(p, false);
+                wood.W.Moved(p);
             }
+        }
+
+        // both ends on the snow, its length kept, and lifted where the snow between them is higher
+        void LayOnSnow(Fire.WoodPiece p, Laid l)
+        {
+            var half = l.Way * (p.Len * 0.5f);
+            var way = (OnSnow(l.At + half, p) - OnSnow(l.At - half, p)).normalized;
+            var mid = l.At;
+            mid.y = -1e6f;
+            for (int k = -2; k <= 2; k++)
+            {
+                var off = way * (p.Len * 0.25f * k);
+                mid.y = Mathf.Max(mid.y, OnSnow(l.At + off, p).y - off.y);
+            }
+            p.A = mid - way * (p.Len * 0.5f);
+            p.B = mid + way * (p.Len * 0.5f);
+            p.Layout();
         }
 
         Vector3 OnSnow(Vector3 at, Fire.WoodPiece p)
