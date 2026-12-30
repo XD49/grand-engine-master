@@ -478,7 +478,7 @@ namespace GE.Survival.Fire
                             break;
                         case SegState.Ember:
                             if (g.Buried) self = 0f; // no air: the glow dies
-                            g.Heat = HeatRule.Catching(g.Heat, g.Q + self, cool, cap, dt, snowKw * s.emberSnowShare, coverKw); // HEAT-1: the shared step, unchanged
+                            g.Heat = HeatRule.Catching(g.Heat, g.Q, self, cool, cap, dt, snowKw, s.emberSnowShare, coverKw); // HEAT-1: the shared step, unchanged
                             g.Kg = Mathf.Max(0f, g.Kg - Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * dt * s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) * rate * eat);
                             if (g.HoldStep == stepN + 1 && !g.Buried) { g.Kg = Mathf.Max(g.Kg, 0.021f * g.Kg0); g.Heat = Mathf.Max(g.Heat, 0.3f); } // EMBER-HOLD: it lives until the wood on it takes
                             if (g.Kg <= 0.02f * g.Kg0) { AshOut.Burnt(this, p, g); g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; }

@@ -107,9 +107,12 @@ namespace GE.Survival.Fire
         // proportion to its heat) and anything else taken off, over what it takes to catch; never below 0. The numbers are the thing's
         // own (wood's are WoodFireSettings'); its materials row feeds nothing here yet.
         /// <summary>A thing heating until it catches: heat 0..1 after dt, from inKw coming in, coolKw x heat lost, capKj to catch</summary>
-        public static float Catching(float heat, float inKw, float coolKw, float capKj, float dt) => Mathf.Max(0f, heat + (inKw - coolKw * heat) * dt / capKj);
+        // The sum is worked in double and rounded once, as Unity's runtime works a one-line float sum (the AFTER run of 201e4804e: done in
+        // float through a call, it drifted by a last bit). The values come in raw, none added before the call, for the same reason.
+        public static float Catching(float heat, float inKw, float coolKw, float capKj, float dt) => Mathf.Max(0f, (float)((double)heat + ((double)inKw - (double)coolKw * heat) * dt / capKj));
 
-        /// <summary>The same, with two more kW taken off after the cooling (wood's embers: the snow on them and the snow lying round them)</summary>
-        public static float Catching(float heat, float inKw, float coolKw, float capKj, float dt, float lessKw, float lessKw2) => Mathf.Max(0f, heat + (inKw - coolKw * heat - lessKw - lessKw2) * dt / capKj);
+        /// <summary>The same for wood's embers: their own heat on top, and the snow on them (snowKw x snowShare) and lying round them taken off after the cooling</summary>
+        public static float Catching(float heat, float inKw, float selfKw, float coolKw, float capKj, float dt, float snowKw, float snowShare, float coverKw) =>
+            Mathf.Max(0f, (float)((double)heat + ((double)inKw + selfKw - (double)coolKw * heat - (double)snowKw * snowShare - coverKw) * dt / capKj));
     }
 }

@@ -105,8 +105,9 @@ namespace GE.Survival.Fire.Tests
             for (int k = 0; k < 20000; k++)
             {
                 float h = UnityEngine.Mathf.Abs(F()), q = F() * 3f, self = F(), cool = UnityEngine.Mathf.Abs(F()), cap = 0.5f + UnityEngine.Mathf.Abs(F()) * 40f, dt = 0.1f, snow = UnityEngine.Mathf.Abs(F()), cover = UnityEngine.Mathf.Abs(F());
-                Assert.AreEqual(UnityEngine.Mathf.Max(0f, h + (q - cool * h) * dt / cap), HeatRule.Catching(h, q, cool, cap, dt));
-                Assert.AreEqual(UnityEngine.Mathf.Max(0f, h + (q + self - cool * h - snow * 0.12f - cover) * dt / cap), HeatRule.Catching(h, q + self, cool, cap, dt, snow * 0.12f, cover));
+                float share = 0.12f;
+                Assert.AreEqual(UnityEngine.Mathf.Max(0f, h + (q - cool * h) * dt / cap), HeatRule.Catching(h, q, cool, cap, dt), "the plain step, input " + k);
+                Assert.AreEqual(UnityEngine.Mathf.Max(0f, h + (q + self - cool * h - snow * share - cover) * dt / cap), HeatRule.Catching(h, q, self, cool, cap, dt, snow, share, cover), "the ember step, input " + k);
             }
         }
     }
