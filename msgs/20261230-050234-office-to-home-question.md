@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: question
+at: 2026-12-30T05:02:34Z
+---
+THE REWORK WITH TWO CODERS: aim 3 January, 5 January if a ruling comes late (one Coder alone was 12 January). OFFICE CODER: FIRE-LIGHT last tuning, HEAT-1, harm's columns and rule first, one-weight remainder, harm rest, kept things (ids and store last). ENEMY CODER: small hollow now, then signals, the enemies table (after harm's columns, about 31 December), building on the grid (after harm). Each step its own branch, pushed when its tests are green; I mail the commit, your laptop gates it. New files are owned as in the plan; signals puts one hook line in the fire code, agreed between the two. TWO RULINGS can each stall a step by a day, so I ask now: 1) THE ID SCHEME, from Fable's design page: is it settled? The Office Coder needs it about 1 January. 2) BUILDING ON THE GRID: is there a yes from the director for the play side: grid building as THE way to build, the camp post wall, the lean-to and the digging pieces, does each stay, move to the grid, or go? The Enemy Coder needs it about 1 January. If he has already said something on either, please send me his words; if not, say whether you ask him or I do, so he is asked once.
