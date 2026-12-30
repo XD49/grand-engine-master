@@ -14,7 +14,7 @@ namespace GE.Survival.Inventory
     public sealed class InventoryView : MonoBehaviour
     {
         public const float Cell = 60f, Pitch = 66f, PlateTop = 381f, Pad = 16f, Head = 50f, WearPx = 4f;
-        const int Cols = 10;
+        int Cols => OneWindow.On ? 6 : 10; // PACK-WINDOW-1 step 3: the pack 6 x 5 with play.one_window on; off: ten to a row, as before
         /// <summary>What a point of the screen is, when it is no place</summary>
         public const int OnPlate = -1, Outside = -2;
 
@@ -220,6 +220,11 @@ namespace GE.Survival.Inventory
             if (i == Outside)
             {
                 Dropped?.Invoke(from, n);
+                return;
+            }
+            if (OneWindow.On) // PACK-WINDOW-1 step 3: the one move (Inventory/Moves.cs); off: the old move below, unchanged
+            {
+                if (Moves.Move(Inv, from, i, n) == Moves.Result.Refused) Refused?.Invoke($"{NameOf(Inv.Slots[from].Id)} does not go there");
                 return;
             }
             if (!Move(Inv, from, i, n)) Refused?.Invoke($"half a stack does not change places: there is {NameOf(Inv.Slots[i].Id)} there");

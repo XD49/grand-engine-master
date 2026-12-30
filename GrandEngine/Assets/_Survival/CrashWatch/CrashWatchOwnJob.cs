@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GE.Survival.FireScene;
 using GE.Survival.Swarm;
 using UnityEngine;
 
@@ -87,11 +88,16 @@ namespace GE.Survival.CrashWatch
         void Burning()
         {
             if (Time.time - burnT < 1f) return; burnT = Time.time; burning.Clear(); if (!fire || fire.W == null) return;
-            void Ask(Vector3 at) { float kw = 0f; foreach (var g in fire.W.Groups) if (Flat(g.At - at).magnitude < 2f) kw += g.Kw; if (kw > 0.5f) { burning.Add(at); Raise(Fire, at); /* the source: a burning fire is a point of interest, seen */ } }
+            bool listed = FireSignals.Listed; float now = Time.time; // SIGNALS-1 (signals.list): the same questions, asked of the list; off, the wood itself is asked as before
+            void Ask(Vector3 at) { float kw = 0f; if (listed) kw = FireSignals.KwNear(at, 2f, now); else foreach (var g in fire.W.Groups) if (Flat(g.At - at).magnitude < 2f) kw += g.Kw; if (kw > 0.5f) { burning.Add(at); Raise(Fire, at); /* the source: a burning fire is a point of interest, seen */ } }
             foreach (var p in r.Places) if (p.Kind == PlaceKind.CrashFire || p.Kind == PlaceKind.HullFire) Ask(p.At); // CRASH-KINDS: every site's fires, from the rig's one list
             if (ProbePlaces) PlacesSame();
-            if (SearchOn) foreach (var g in fire.W.Groups) if (!g.Held && g.Kw > 0.5f && !FireWithin(g.At, 2f, out _)) { burning.Add(g.At); Raise(Fire, g.At); } // PATROL-SEARCH-1: any fire is a signal, his own too, not only the wreck's
+            if (SearchOn && listed) { int n = burning.Count; FireSignals.AddOthers(0.5f, 2f, now, burning); for (int i = n; i < burning.Count; i++) Raise(Fire, burning[i]); }
+            else if (SearchOn) foreach (var g in fire.W.Groups) if (!g.Held && g.Kw > 0.5f && !FireWithin(g.At, 2f, out _)) { burning.Add(g.At); Raise(Fire, g.At); } // PATROL-SEARCH-1: any fire is a signal, his own too, not only the wreck's
         }
+        // SIGNALS-1: his shots so far, from the list when it is on, else the gun's own count. Turned during play, the count begins afresh, so old shots are not heard as a new one
+        bool shotsListed;
+        int ShotCount() { bool l = FireSignals.Listed; if (l != shotsListed) { shotsListed = l; shotsWas = -1; } return FireSignals.Shots(Gun.Shots); }
         bool FireWithin(Vector3 p, float m, out Vector3 at) { at = p; float bd = m; bool any = false; foreach (var f in burning) { float d = Flat(f - p).magnitude; if (d < bd) { bd = d; at = f; any = true; } } return any; }
         public bool OwnDark => (one != null && one.Clock != null && one.Clock.Night) || (r && r.FogShare(S.sightDayM) >= S.sightFogShare);
         public float OwnSightM(Vector3 me) { Burning(); float m = OwnDark ? S.sightNightM : S.sightDayM; if (FireWithin(me, S.sightFireNearM, out _)) m += S.sightFireBonusM; return m; }
@@ -207,7 +213,7 @@ namespace GE.Survival.CrashWatch
         {
             var me = Me(); float now = Time.time;
             if (ownPendN > 0 && now >= ownPendT) OwnSpawn(ownPendN, ownPendRoute);
-            if (Gun) { if (shotsWas < 0 || Gun.Shots < shotsWas) shotsWas = Gun.Shots; else if (Gun.Shots != shotsWas) { shotsWas = Gun.Shots; Raise(Shot, me); /* the source: his shot is a point of interest, heard */ } }
+            if (Gun) { int shots = ShotCount(); if (shotsWas < 0 || shots < shotsWas) shotsWas = shots; else if (shots != shotsWas) { shotsWas = shots; Raise(Shot, me); /* the source: his shot is a point of interest, heard */ } }
             if (ProbeShot && !probeShotDone && Patrol1AtS >= 0f && now - WokeAt - Patrol1AtS > 60f && now >= probeShotT) { probeShotT = now + 20f; probeShotDone = OwnHeard > 0 || ++probeShotN > 60; if (!probeShotDone) { Debug.Log($"CW own job: PROBE a shot from his place (number {probeShotN}; again every 20 s until one on its job hears it)"); OwnHear(me); } }
             float sightM = OwnSightM(me); bool down = cb && cb.Dying; int alive = 0; Vector3 mid = Vector3.zero;
             for (int k = 0; k < Swarm.Count; k++)

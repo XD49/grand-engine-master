@@ -26,6 +26,7 @@ Ruled by the home Lead, 29 Dec 2026 (reversible). Later on 29 Dec (home order RE
 | Haul | Coder 6 | `TrunkRig.cs` |
 | Hold | Coder 6 | `HoldPiece.cs` |
 | Items | office Coder (REWORK-1, from Coder 6, 29 Dec) | `ItemsRig.cs` |
+| Kept | office (KEPT-1, 30 Dec: the one store of kept changes; switch `kept.store`) | `KeptStore.cs`, `KeptSave.cs` |
 | WatchBeam | Lead holds, owner named after 1 Jan | |
 | CrashWatch, without the sheet reader | Coder 3 | `CrashWatchRig.cs` |
 | WatchGaze | Coder 3 | `GazeRig.cs` |
