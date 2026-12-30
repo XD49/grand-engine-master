@@ -27,7 +27,7 @@ namespace GE.Survival.Loop
         {
             SheetRows.Where<ModeSettings>(() => new[] { LoopModes.S });
             SheetRows.H<ModeSettings>("mode.draw_s", s => s.drawS, (s, v) => s.drawS = v);
-            SheetRows.SwStatic("play.two_modes", () => LoopModes.Active, v => LoopModes.Active = v);
+            SheetRows.SwStatic("play.two_modes", () => LoopModes.Own, v => LoopModes.Active = v);
         }
     }
 
@@ -52,15 +52,17 @@ namespace GE.Survival.Loop
 
         public static readonly ModeSettings S = new ModeSettings();
         static readonly ModeRule rule = new ModeRule();
-        static bool active;
+        static bool own;
+        public static bool Own => own; // play.two_modes as its row says
+        static bool active => own || GE.Survival.Inventory.OneWindow.On; // PACK-WINDOW-1: play.one_window implies the two modes
 
         /// <summary>play.two_modes</summary>
         public static bool Active
         {
-            get => active;
+            get => active; // own switch or play.one_window
             set
             {
-                active = value;
+                own = value;
                 if (Application.isPlaying) Match();
             }
         }
@@ -85,6 +87,7 @@ namespace GE.Survival.Loop
             HasWeapon = false;
             Refusals = 0;
             RefusedWhy = "";
+            GE.Survival.Inventory.OneWindow.Turned = () => { if (Application.isPlaying) Match(); }; // PACK-WINDOW-1
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

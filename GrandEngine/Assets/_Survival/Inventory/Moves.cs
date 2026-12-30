@@ -5,7 +5,8 @@ namespace GE.Survival.Inventory
 {
     /// <summary>play.one_window (PACK-WINDOW-1): the one pack and make window. Off: the old pack panel and the bench list, unchanged.
     /// The sheet row lives in Inventory/Make (MakeSheetRows); the value lives here so the pack's view can read it</summary>
-    public static class OneWindow { public static bool On; }
+    // play.one_window. It implies the two modes (play.two_modes, Loop/LoopModes.cs), which ask On and hear Turned
+    public static class OneWindow { public static bool On { get => on; set { if (on == value) return; on = value; Turned?.Invoke(); } } static bool on; public static System.Action Turned; }
 
     // PACK-WINDOW-1 step 3: the ONE move. Every way a thing moves in the window (drag, right-click split, shift-click to the bar and
     // back, drag out or ctrl-click to drop) goes through here, and none of them can lose or double a thing:

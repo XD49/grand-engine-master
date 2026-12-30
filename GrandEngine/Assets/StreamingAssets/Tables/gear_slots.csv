@@ -9,6 +9,6 @@ device_1,DEVICE,right,2,head_lamp,1,0
 device_2,DEVICE,right,3,,1,0
 injector,INJECTOR,right,4,,0,0
 throw,THROW,right,5,,0,4
-weapon_1,WEAPON 1,under,1,axe,0,1
-weapon_2,WEAPON 2,under,2,rifle,0,2
+weapon_1,WEAPON 1,under,1,rifle,0,1
+weapon_2,WEAPON 2,under,2,,0,2
 pistol,PISTOL,under,3,pistol,0,3

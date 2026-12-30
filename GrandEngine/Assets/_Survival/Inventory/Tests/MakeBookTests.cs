@@ -86,6 +86,15 @@ namespace GE.Survival.Inventory.Tests
             Assert.That(b.Faults.Count, Is.EqualTo(1)); StringAssert.Contains("forge", b.Faults[0]);
         }
 
+        [Test] public void TheFightKeysComeFromTheRows()
+        {
+            var b = Book();
+            Assert.That(b.Slots[b.SlotOfKey(1)].Id, Is.EqualTo("weapon_1")); Assert.That(b.Slots[b.SlotOfKey(2)].Id, Is.EqualTo("weapon_2"));
+            Assert.That(b.Slots[b.SlotOfKey(3)].Id, Is.EqualTo("pistol")); Assert.That(b.Slots[b.SlotOfKey(4)].Id, Is.EqualTo("throw"));
+            for (int k = 5; k <= 9; k++) Assert.That(b.SlotOfKey(k), Is.EqualTo(-1), $"key {k} has no slot");
+            Assert.That(b.Slots[b.SlotOfKey(1)].HoldsToday, Is.EqualTo("rifle"), "1 is the rifle, as in the two modes (MODES-1)");
+        }
+
         [Test] public void TwoSlotsOnOneKeyIsAFault()
         {
             var g = TableReader.Parse(MakeTables.Slots(), "id,name,side,order,holds_today,charge,key\na,A,under,1,,0,3\nb,B,under,2,,0,3\n", "gear_slots.csv");
