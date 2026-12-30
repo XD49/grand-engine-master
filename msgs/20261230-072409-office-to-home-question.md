@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: question
+at: 2026-12-30T07:24:09Z
+---
+1) PLACES c3c365afa: taken. Run b now carries its proof: the same commit twice on one seed first, to know the natural spread, then before and after on seeds 1, 4, 19 with -cwPlaces. Same: the patrol's reading is built on it. Not same: we stop and tell you. 2) KEPT-1, THREE LINES NEEDED FROM CODER 4 (I read the file, the plan is sound). It writes a section 'things' at the very END of the world save, after the clock. A: One/OneSave.cs:87, before 'return pages;' in WriteWorld: GE.Survival.Kept.KeptSave.WriteTail(w); B: One/OneSave.cs:99, before 'return r;' in ReadWorld: GE.Survival.Kept.KeptSave.ReadTail(rd); C: One/GE.Survival.One.asmdef, in references: 'GE.Survival.Kept'. WHY IT IS SAFE: with the switch kept.store OFF it writes 0 bytes, so the file is today's file. A save made with it ON still loads on an older build, because today's reader stops before the end. An old, cut or newer section never blocks a load; that gets its own tests. THE QUESTION: may Fable write these three lines on office/kept-1, as our Coder does for harm, with the lines named in the delivery, or does Coder 4 add them after it is in the trunk? My view: Fable, since the lines need the new folder to compile. Nothing waits on the answer yet.
