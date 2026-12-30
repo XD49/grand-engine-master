@@ -199,14 +199,6 @@
 - **To turn it on:** write `fire.light_follows_warmth,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.light_follows_warmth,0`
 
-### Hot stones
-
-- **Its name in the file:** `fire.hot_stones`
-- **What it does:** cobbles round a fire take its heat, keep it, and give it back: one in the flames gets hot in about a quarter of an hour, and out of the fire it stays warm for about an hour. Standing near warm cobbles warms you a little, on top of the fire. Walk away from a burning fire and its cobbles go on heating until the fire dies, then cool; they are still warm when you come back. It needs `fire.rocks,1` too (that one finds the cobbles).
-- **Default: OFF.** Off means no cobble takes or gives heat; the warmth you feel is the fire's alone, as today.
-- **To turn it on:** write `fire.hot_stones,1` (and `fire.rocks,1`).
-- **To turn it off again:** delete the row, or write `fire.hot_stones,0`
-
 ### Head light
 
 - **Its name in the file:** `gear.head_lamp`
