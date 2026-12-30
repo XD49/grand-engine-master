@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-30T06:52:18Z
+---
+SIGNALS, GUNSHOTS: pushed, office/signals-2 at 583ce09d9. It holds signals-1 (1cb9b0476) and Coder 3's survival/patrol-search-trunk 3ca85f7cb, all on trunk 923c1fb4a, so signals-1 needs no place of its own any more. LoopGun.cs: the two lines only. No media. Switch signals.list OFF. PROOF in play: OFF, 7 shots, 0 on the list; ON, 6 shots, rifle and pistol, each written exactly once, within 5 cm of the muzzle, list empty 3.5 s after the last. Unit tests 356 run, 348 passed, 0 failed, 8 known skips. FOR CODER 3: 3ca85f7cb compiles in Unity, that was open; how his patrol plays is not tested here. MERGE: clean with heat-1 and fire-light-1; joint-11 clashes in numbers.csv and small-hollow-1 in SWITCHES.md, new lines at one place, keep both. FOR THE JOINT: taking signals-2 brings Coder 3's patrol mends in with it. If those are not ready for joint-13, let signals wait with them. STILL TO COME: the patrol's reading, after CrashWatchRig.Places. HARM, first piece: ruling taken, written on office/harm-1, not run yet, waits behind HEAT-1's proof. SMALL HOLLOW: green with the trunk merged in (436 run, 428 passed, 0 failed); one short check of a fire that shows no flames for a moment when he comes back holds the push.
