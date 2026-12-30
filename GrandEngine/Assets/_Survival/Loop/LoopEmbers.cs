@@ -52,6 +52,8 @@ namespace GE.Survival.Loop
         public static LoopEmbers I { get; private set; }
 
         public int Filled { get; private set; }
+        /// <summary>How often a hand was looked at for a tin to fill, this Play: with the switch off never (the gate reads it)</summary>
+        public static int Asked { get; private set; }
 
         List<HotKind> kinds;
         LoopInventory bag;
@@ -62,6 +64,9 @@ namespace GE.Survival.Loop
         // F must come up before it fills again
         bool spent;
         bool gateHold;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Asked = 0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Match()
@@ -172,6 +177,7 @@ namespace GE.Survival.Loop
         // What is in his hand can take embers, and he aims at some within reach. hot: it is a tin with embers in it already
         bool CanFill(out HotKind kind, out HotThing hot)
         {
+            Asked++;
             kind = null;
             hot = null;
             if (!bag || !bag.Ready || !man || rig.Live != null || rig.Hands.Count > 0 || rig.Dragged != null) return false;
