@@ -16,7 +16,7 @@ namespace GE.Survival.Terrain
             SnagButtHi, SnagHighLo, SnagHighHi, StumpButtLo, StumpButtHi, StumpHighLo, StumpHighHi, BurntStandShare,
             BurntFadeM, StartClearM, StartBurntM, FullShelter, WindShare, SnowMul,
             FootFlare, StubLo, StubHi, StubLongLo, StubLongHi, FallenShare, FallenLongLo, FallenLongHi, FallenGapM,
-            BrokenShare, BrokenLo, BrokenHi, LeanUsual, BarkDark, BarkLight, BarkBrown, LitterLo, LitterHi, LitterSkew, LitterOffM, LitterWideM, LitterBuried, LitterStick;
+            BrokenShare, BrokenLo, BrokenHi, LeanUsual, BarkDark, BarkLight, BarkBrown, LitterLo, LitterHi, LitterSkew, LitterOffM, LitterWideM, LitterBuried, LitterStick, LitterStickRate;
         public float PoleAndSnag; // the shares of poles and snags together: the rest are stumps
         ForestRow(TableRow r)
         {
@@ -36,7 +36,7 @@ namespace GE.Survival.Terrain
             BrokenShare = r.Number("broken_share"); BrokenLo = r.Number("broken_at_lo"); BrokenHi = r.Number("broken_at_hi"); LeanUsual = r.Number("lean_usual_deg");
             BarkDark = r.Number("bark_dark"); BarkLight = r.Number("bark_light"); BarkBrown = r.Number("bark_brown"); LitterLo = r.Number("litter_lo");
             LitterHi = r.Number("litter_hi"); LitterSkew = r.Number("litter_skew"); LitterOffM = r.Number("litter_off_m"); LitterWideM = r.Number("litter_wide_m");
-            LitterBuried = r.Number("litter_buried"); LitterStick = r.Number("litter_stick_share");
+            LitterBuried = r.Number("litter_buried"); LitterStick = r.Number("litter_stick_share"); LitterStickRate = r.Number("litter_stick_rate"); // FOREST-ROCKS-1 (director 12-30): the share of the ground's sticks that lie (1 = all, as before)
             PoleAndSnag = PoleShare + SnagShare;
         }
         /// <summary>A forest's row, or null with an error in the log when the table has none: then no forest stands</summary>
@@ -65,6 +65,6 @@ namespace GE.Survival.Terrain
             .Number("broken_share", 0f, 1f).Number("broken_at_lo", 0.1f, 1f).Number("broken_at_hi", 0.1f, 1f).Number("lean_usual_deg", 0f, 20f)
             .Number("bark_dark", 0.02f, 1f).Number("bark_light", 0.02f, 1f).Number("bark_brown", 0f, 1f).Number("litter_lo", 0f, 40f)
             .Number("litter_hi", 0f, 40f).Number("litter_skew", 0.2f, 8f).Number("litter_off_m", 0f, 6f).Number("litter_wide_m", 0.1f, 5f)
-            .Number("litter_buried", 0f, 1f).Number("litter_stick_share", 0f, 1f));
+            .Number("litter_buried", 0f, 1f).Number("litter_stick_share", 0f, 1f).Number("litter_stick_rate", 0f, 1f));
     }
 }

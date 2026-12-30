@@ -1,0 +1,55 @@
+# FOREST-ROCKS-1: rocks on the 12 km land, sticks at 0.7 (office Coder, 30 Dec)
+
+Director, playing survival/play-forest-1 835e42435 (12 km land and dead forest on): "i cant find any rocks. So i cant make axe yet". Then: "rocks should be around and find easy as stick" and "reduce the number of stick laying around abit. Around 0.7 of the current rate."
+Branch office/forest-rocks-1 from 835e42435. Tool: `LoopScene/Editor/Land12kRocks.cs`, the start with `-l12kRocks` (lines "L12S ROCKS"). Seeds 1, 2, 4 and 19, both lands.
+
+## Cause (proven by the counts, before the mend)
+Hand rocks (cobbles) lie only on gravel bars: the inside of a bend of running water, 0-3 m from its edge. The open-ground value has been 0 since WOOD-PLENTY-1 (17 Dec). On the 12 km land no running water comes within 120 m of where he wakes on any of the four seeds, so the rule gave **0 rocks within 120 m**. It was the placing, not the seeing or the taking: on today's land every placed rock was made, lay on the ground, was active and went into his bag.
+
+## Mend (12 km land only; today's land reads none of it)
+Rocks by cause, in small groups, kept out of trunks and water, 3 m apart (the open rule's spacing). Rows in the item table, cobble row (`Items/Resources/ItemTable.asset`, `ItemTable.Default()`, fields `Items/ItemRules.cs:42-46`):
+- `footShare12k` 0.25: the chance a dead tree has a group at its foot (a fallen one: at its roots).
+- `breakPerHa12k` 40 and `break12kDeg` 28: tries per hectare kept only at the foot of ground steeper than 28 deg within 3 m.
+- `group12k` 1-2: stones in one group.
+- the gravel bars as before. `openPerHa12k` stays 0 (no even scatter).
+Code: `Items/ItemPlacer.cs` `Causes` (line 203), `FitsCause`, `InTrunk`; `OpenPerHa` (line 36) reads the 12 km value only on the 12 km land.
+Tried and dropped: foot 0.12 with groups of 1-2 left forest spots farther from a rock (median nearest rock seed 19 3.5 to 7.7 m, seed 2 5.9 to 8.4 m).
+
+Sticks: Coder 4's forest table, home allowed this one thing:
+- `StreamingAssets/Tables/forests.csv`: new column `litter_stick_rate` (column 63) = 0.7 on the dead_tree row.
+- `Terrain/ForestRow.cs`: the field (line 19), its read (line 39), its sheet check 0-1 (line 68).
+- `Camp/ForestLitter.cs:34`: a stick bit lies only when its own draw is under the rate. The rest of the litter, places and sizes unchanged.
+
+## Today's land: the same to the last item
+Every placed thing within 125 m of the wake, their ids, keys and places hashed: seed 1 f0f05c9e, seed 2 6faf6c87, seed 4 40203535, seed 19 23a3dfe2, the same before and after.
+
+## Counts, 12 km land (rule rocks, not the hand-laid ones)
+| seed | rocks within 30 / 60 / 120 m, before | after | after by cause: tree foot / steep break / bars (120 m) | sticks by the forest's rule within 120 m, without the cut / with 0.7 |
+|---|---|---|---|---|
+| 1 | 0 / 0 / 0 | 28 / 100 / 494 | 490 / 4 / 0 | 2787 / 1975 (0.71) |
+| 2 | 0 / 0 / 0 | 37 / 122 / 526 | 526 / 0 / 0 | 2853 / 2037 (0.71) |
+| 4 | 0 / 0 / 0 | 44 / 192 / 799 | 797 / 2 / 0 | 2984 / 2125 (0.71) |
+| 19 | 0 / 0 / 0 | 17 / 85 / 559 | 555 / 4 / 0 | 2750 / 1951 (0.71) |
+
+Today's land, unchanged: seed 1 0 / 15 / 39, seed 2 0 / 0 / 0, seed 4 10 / 26 / 39, seed 19 4 / 13 / 40 (all bars).
+Loose stick pieces near him (laid a few a tick, so they count time, not the rule): 12 km seed 1 155 to 138 within 30 m, seed 2 373 to 359, seed 4 146 to 132, seed 19 138 to 130.
+
+## How easy, in metres (12 km land, after)
+"Find easy as stick": at the wake the nearest rock no farther than the nearest stick; at a forest spot a rock within about twice a stick's way (at least 4 m). 20 random forest spots within 90 m of the wake, each within 4 m of a dead tree.
+| seed | wake: nearest rock / nearest stick | spots: nearest rock median / worst | nearest stick median / worst | spots with a rock within twice a stick's way | spots with no rock within 25 m |
+|---|---|---|---|---|---|
+| 1 | 11.2 / 14.9 m | 10.4 / 26.5 m | 3.5 / 5.8 m | 8 of 20 | 1 |
+| 2 | 13.4 / 15.2 m | 5.9 / >35 m | 2.2 / 7.4 m | 9 of 20 | 2 |
+| 4 | 4.1 / 15.6 m | 3.4 / 6.7 m | 2.7 / 6.0 m | 16 of 20 | 0 |
+| 19 | 4.2 / 17.6 m | 3.5 / 12.2 m | 3.5 / 15.4 m | 18 of 20 | 0 |
+- At the wake the test holds on all four seeds. He wakes in a small clearing (the nearest stick is 15-18 m off), so no rock was pushed into it.
+- The far spots are not empty kinds of ground: all are thick dead forest (6 to 23 dead trees within 10 m), slopes 0-34 deg, no water. They are far because a stone lies at only a quarter of the trees, and on seeds 1 and 2 those come in clumps. `footShare12k` is the row to raise if he wants rocks nearer there. Steep breaks give few rocks (0-4 a seed within 120 m): little 12 km ground near the wake is steeper than 28 deg.
+- Start values are our guess; both are rows he tunes.
+
+## Proof (the bot, each start, both lands, all four seeds)
+- The nearest rule rock goes into his bag the hand's way (12 km: 4 to 13 m from the wake).
+- A ring rock laid by hand goes into his bag the hand's way and counts for the axe (no second fault; on the 12 km land the nearest is 65 to 98 m from the wake).
+- A loose stick 3-10 m away goes into his bag, the axe can be made, and it is made: axes 1, on every start.
+- His bag at the start: matches. A fire needs kindling and sticks (both lie near him) and a match.
+
+Gate (Items and Terrain tests): 69 run, 69 passed. The one red step is the start tool's own "he is not in water" check on today's seed 19, red before the mend too.

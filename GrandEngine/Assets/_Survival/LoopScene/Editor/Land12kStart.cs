@@ -288,6 +288,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 }
                 // the stills: the clock is set to midday, then to midnight, nothing else is forced; 6 s each for the light to settle
                 if (step == 1 && eyes && forest && now - liftAt > 8f) step = 40; if (step == 40) { EyesStep(t); return; }
+                if (step == 1 && rocks && now - liftAt > 6f) step = 50; if (step == 50) { RocksStep(t, now); return; } // FOREST-ROCKS-1
                 if (step == 1 && quick && now - liftAt > 4f) { step = 5; liftAt -= 100f; }
                 if (step == 1 && now - liftAt > 10f) { step = 2; ClockTo(false); }
                 if (step == 2 && now - liftAt > 16f) { step = 4; Stills(t, "day"); ClockTo(true); }
