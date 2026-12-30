@@ -16,7 +16,7 @@ namespace GE.Survival.FireScene
     public sealed class HotStonesSettings
     {
         public float edgeM = 0.15f;      // past the wood group's own radius, a cobble this close touches its flames, m
-        public float kwAtHigh = 30f;     // a wood fire of this kW burns at the row's fire_high (stand-in: well above his normal fire, to be measured)
+        public float kwAtHigh = 30f;     // a wood fire of this kW burns at the row's fire_high (above his fires as measured 12-30: small 4.7 kW, big 26.1 kW)
         public float keepC = 0.5f;       // a cobble within this of the air forgets its number, C
         public float stoneKg = 2f;       // when the thing gives no weight, kg (things.csv cobble)
         public float fireSameM = 0.5f;   // a frozen fire this close to the group a cobble last took heat from is that fire, m
