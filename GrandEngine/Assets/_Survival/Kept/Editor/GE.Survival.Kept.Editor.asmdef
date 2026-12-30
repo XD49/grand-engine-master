@@ -1,0 +1,22 @@
+{
+    "name": "GE.Survival.Kept.Editor",
+    "rootNamespace": "GE.Survival.Kept.EditorTools",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Terrain",
+        "GE.Survival.Items",
+        "GE.Survival.One",
+        "GE.Survival.Kept"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,69 @@
+the items of seeds 1 to 8, 16 x 16 placement cells of 64 m round the spawn; id cell 0.25 m; a row pairs within 5 cm
+PASS kind cobble: its 24-bit name today is the low part of its kind name
+PASS kind edge_rock: its 24-bit name today is the low part of its kind name
+PASS kind log_jam: its 24-bit name today is the low part of its kind name
+PASS kind reeds: its 24-bit name today is the low part of its kind name
+PASS kind twigs: its 24-bit name today is the low part of its kind name
+PASS kind boughs: its 24-bit name today is the low part of its kind name
+PASS kind dead_tree: its 24-bit name today is the low part of its kind name
+PASS kind charred_bark: its 24-bit name today is the low part of its kind name
+PASS kind grass: its 24-bit name today is the low part of its kind name
+PASS kind machine: its 24-bit name today is the low part of its kind name
+PASS kind boulder: its 24-bit name today is the low part of its kind name
+seed 1: 877 things; fullest 0.25 m cell: 2 things, 2 equal ones (cobble); things that share a cell with an equal one 18; closest equal pair: grass at (-395.778, -246.068) and (-395.703, -246.048), 7.79 cm apart; 9 s
+PASS seed 1: every grown id is its own (877 things, 0 came twice)
+PASS seed 1: a thing seen from two squares has one id (19 seen twice)
+PASS seed 1: a second run gives the same ids (110 things of the middle squares, asked in the other order)
+PASS seed 1: the same ids with the things in a shuffled order
+PASS seed 1: save, load, save gives the same bytes (293 rows, 18479 bytes)
+PASS seed 1: with every birth place nudged 1 mm the rows pair as before (293 of 293 with their own thing; 7 of 877 things got another id, 1 rows took a new id; dropped 0)
+seed 2: 546 things; fullest 0.25 m cell: 2 things, 2 equal ones (cobble); things that share a cell with an equal one 6; closest equal pair: cobble at (-29.406, -94.956) and (-29.459, -94.955), 5.36 cm apart; 7 s
+PASS seed 2: every grown id is its own (546 things, 0 came twice)
+PASS seed 2: a thing seen from two squares has one id (16 seen twice)
+PASS seed 2: a second run gives the same ids (115 things of the middle squares, asked in the other order)
+PASS seed 2: the same ids with the things in a shuffled order
+PASS seed 2: save, load, save gives the same bytes (182 rows, 11486 bytes)
+PASS seed 2: with every birth place nudged 1 mm the rows pair as before (182 of 182 with their own thing; 2 of 546 things got another id, 1 rows took a new id; dropped 0)
+seed 3: 416 things; fullest 0.25 m cell: 2 things, 2 equal ones (cobble); things that share a cell with an equal one 16; closest equal pair: cobble at (511.435, 501.893) and (511.453, 501.906), 2.20 cm apart; 7 s
+PASS seed 3: every grown id is its own (416 things, 0 came twice)
+PASS seed 3: a thing seen from two squares has one id (12 seen twice)
+PASS seed 3: a second run gives the same ids (78 things of the middle squares, asked in the other order)
+PASS seed 3: the same ids with the things in a shuffled order
+PASS seed 3: save, load, save gives the same bytes (139 rows, 8777 bytes)
+PASS seed 3: with every birth place nudged 1 mm the rows pair as before (139 of 139 with their own thing; 3 of 416 things got another id, 2 rows took a new id; dropped 0)
+seed 4: 725 things; fullest 0.25 m cell: 2 things, 2 equal ones (reeds); things that share a cell with an equal one 10; closest equal pair: grass at (366.161, -239.042) and (366.137, -238.969), 7.73 cm apart; 8 s
+PASS seed 4: every grown id is its own (725 things, 0 came twice)
+PASS seed 4: a thing seen from two squares has one id (13 seen twice)
+PASS seed 4: a second run gives the same ids (119 things of the middle squares, asked in the other order)
+PASS seed 4: the same ids with the things in a shuffled order
+PASS seed 4: save, load, save gives the same bytes (242 rows, 15266 bytes)
+PASS seed 4: with every birth place nudged 1 mm the rows pair as before (242 of 242 with their own thing; 5 of 725 things got another id, 1 rows took a new id; dropped 0)
+seed 5: 396 things; fullest 0.25 m cell: 2 things, 2 equal ones (cobble); things that share a cell with an equal one 4; closest equal pair: cobble at (142.585, -204.688) and (142.638, -204.716), 6.04 cm apart; 7 s
+PASS seed 5: every grown id is its own (396 things, 0 came twice)
+PASS seed 5: a thing seen from two squares has one id (10 seen twice)
+PASS seed 5: a second run gives the same ids (58 things of the middle squares, asked in the other order)
+PASS seed 5: the same ids with the things in a shuffled order
+PASS seed 5: save, load, save gives the same bytes (132 rows, 8336 bytes)
+PASS seed 5: with every birth place nudged 1 mm the rows pair as before (132 of 132 with their own thing; 1 of 396 things got another id, 1 rows took a new id; dropped 0)
+seed 6: 302 things; fullest 0.25 m cell: 2 things, 2 equal ones (cobble); things that share a cell with an equal one 2; closest equal pair: cobble at (-357.185, 278.486) and (-357.176, 278.569), 8.40 cm apart; 7 s
+PASS seed 6: every grown id is its own (302 things, 0 came twice)
+PASS seed 6: a thing seen from two squares has one id (8 seen twice)
+PASS seed 6: a second run gives the same ids (72 things of the middle squares, asked in the other order)
+PASS seed 6: the same ids with the things in a shuffled order
+PASS seed 6: save, load, save gives the same bytes (101 rows, 6383 bytes)
+PASS seed 6: with every birth place nudged 1 mm the rows pair as before (101 of 101 with their own thing; 0 of 302 things got another id, 0 rows took a new id; dropped 0)
+seed 7: 577 things; fullest 0.25 m cell: 2 things, 2 equal ones (cobble); things that share a cell with an equal one 16; closest equal pair: cobble at (55.767, -173.621) and (55.783, -173.627), 1.71 cm apart; 7 s
+PASS seed 7: every grown id is its own (577 things, 0 came twice)
+PASS seed 7: a thing seen from two squares has one id (21 seen twice)
+PASS seed 7: a second run gives the same ids (162 things of the middle squares, asked in the other order)
+PASS seed 7: the same ids with the things in a shuffled order
+PASS seed 7: save, load, save gives the same bytes (193 rows, 12179 bytes)
+PASS seed 7: with every birth place nudged 1 mm the rows pair as before (193 of 193 with their own thing; 2 of 577 things got another id, 0 rows took a new id; dropped 0)
+seed 8: 386 things; fullest 0.25 m cell: 2 things, 2 equal ones (cobble); things that share a cell with an equal one 6; closest equal pair: cobble at (417.878, -384.122) and (417.944, -384.246), 14.11 cm apart; 7 s
+PASS seed 8: every grown id is its own (386 things, 0 came twice)
+PASS seed 8: a thing seen from two squares has one id (11 seen twice)
+PASS seed 8: a second run gives the same ids (73 things of the middle squares, asked in the other order)
+PASS seed 8: the same ids with the things in a shuffled order
+PASS seed 8: save, load, save gives the same bytes (129 rows, 8147 bytes)
+PASS seed 8: with every birth place nudged 1 mm the rows pair as before (129 of 129 with their own thing; 1 of 386 things got another id, 0 rows took a new id; dropped 0)
+KEPT land: PASS (fails 0, errors 0, done)
