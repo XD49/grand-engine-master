@@ -9,6 +9,7 @@ namespace GE.Survival.Items
     {
         public int Row, Cx, Cz, K, Member; public string Id; public Vector3 At; public float Yaw;
         public Vector2 Tree; public bool HasTree; // tree things: the trunk they belong to (world xz)
+        public ulong Grown; // KEPT-1: its grown id (0 with kept.store off: none is made)
         // the stable name: placement cell + thing + spot + member. Step 5 keys "picked up" on it.
         public string Key => $"{Cx}:{Cz}:{Id}:{K}.{Member}";
     }
