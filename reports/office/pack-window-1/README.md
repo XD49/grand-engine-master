@@ -151,7 +151,16 @@ Not changed after all: `LoopCraft.MakeAxe` (the window gives the axe with the pu
 - The player sees the item sheet's name everywhere: "Head light" (ItemTable). "head_lamp" is only the id. Things without an icon show their name as words; an icon would be a new picture, which this job may not push.
 - The avatar is a stand-in box ("him").
 
-**Shaped gear** (the director: "gear takes several square by size", and "Ok. Can have them as one square per item first"): its own step after he has played the window with 1 x 1. Nothing for it is built here.
+**Shaped gear** (the director: "gear takes several square by size", and "Ok. Can have them as one square per item first"): its own step after he has played the window with 1 x 1. The only thing done now: the pack draws each thing on its own rect from its place and its size (`SizeOf`, 1 x 1 for all today), not one picture per square, so the drawing is not done twice.
+
+What shaped gear changes, in short:
+- **Moving:** a place becomes a top-left corner and a size. A drop must check every square the thing covers is free (or is the thing itself); a swap only when both fit. Shift-click needs a find-a-free-area search, not the first empty place.
+- **The bar:** home's pick holds: a bar place takes any one thing, whatever its size. Going back to the pack must find an area big enough, or say "no room".
+- **Saving:** a saved place gains a size and a turned flag. Old saves have neither: read them as 1 x 1 at their place, then a one-time repack moves anything that now overlaps; what cannot fit is dropped at the player's feet, with a line telling him.
+- **Splitting and stacks:** only things of 1 x 1 stack. Shaped gear does not split. A split looks for a free 1 x 1 place.
+- **The 500 kg count:** does not change. It is weight, not squares.
+- **A full pack:** "full" becomes "no area big enough", even with free squares left. The words must say which.
+- **Days:** about 3 working days (moving and the bar 1, saving and the repack 1, the window, the tests and the gate 1), after he has played the 1 x 1 window.
 
 Not in this job: building (the hammer's row waits hidden), and the torch wrap (no such thing in the game yet).
 
