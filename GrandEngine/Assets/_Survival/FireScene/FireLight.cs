@@ -19,9 +19,9 @@ namespace GE.Survival.FireScene
     public sealed class FireLightSettings
     {
         [Tooltip("The far light's range = its distance to the snow at the warm edge x this (a point light fades to nothing at its range)")] public float rangeX = 1.3f;
-        [Tooltip("The light on the snow at the warm edge, lamp units (intensity x 1 / d^2 x cos): the least he sees on the night snow (fitted on the card: the seen end on the warm edge)")] public float edgeLight = 0.06f;
+        [Tooltip("The light on the snow at the warm edge, lamp units (intensity x 1 / d^2 x cos): the least he sees on the night snow (fitted on the card: the seen end on the warm edge)")] public float edgeLight = 0.048f;
         [Tooltip("The far light's height over the fire = the warm edge x this: higher is a flatter, broader pool (the falloff)")] public float farHeightX = 0.5f;
-        [Tooltip("Near the fire (0.5, 1, 2 m) at most this share of today's light, the far light counted in (below 1 mends the burnt-out yellow)")] public float nearMost = 0.7f;
+        [Tooltip("Near the fire (0.5, 1, 2 m) at most this share of today's light, the far light counted in (below 1 mends the burnt-out yellow)")] public float nearMost = 0.6f;
         [Tooltip("The far light at most this intensity (a huge fire stays a fire, not a flood lamp)")] public float maxIntensity = 60f;
     }
 

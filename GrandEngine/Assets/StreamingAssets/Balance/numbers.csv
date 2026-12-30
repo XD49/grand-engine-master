@@ -48,9 +48,9 @@ fire.rock_reach_m,1.5,m,0.1,5
 fire.rocks_most,8,cobbles,0,30
 fire.rocks_at_start,4,cobbles,0,30
 fire.light_range_x,1.3,x the far light's distance to the warm edge (only with fire.light_follows_warmth on),1.05,3
-fire.light_edge_seen,0.06,lamp units: the light on the snow at the warm edge (intensity x 1/d2 x cos); the least he sees on the night snow (only with fire.light_follows_warmth on),0.005,1
+fire.light_edge_seen,0.048,lamp units: the light on the snow at the warm edge (intensity x 1/d2 x cos); the least he sees on the night snow (only with fire.light_follows_warmth on),0.005,1
 fire.light_far_height_x,0.5,x the warm edge (only with fire.light_follows_warmth on),0.1,2
-fire.light_near_most,0.7,share of today's light near the fire (only with fire.light_follows_warmth on),0.1,1
+fire.light_near_most,0.6,share of today's light near the fire (only with fire.light_follows_warmth on),0.1,1
 fire.light_max_intensity,60,far light intensity (only with fire.light_follows_warmth on),1,500
 fire.match_cm,2,cm (a match lights wood thinner than this; read only with fire.fat_sticks on; home's pick 29 Dec),0.5,5
 fire.wind_heat_ms,10,m/s (Lead stand-in; director tunes; was 6.2),0.5,50

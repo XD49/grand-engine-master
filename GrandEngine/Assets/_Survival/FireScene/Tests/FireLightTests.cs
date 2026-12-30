@@ -9,7 +9,7 @@ namespace GE.Survival.FireScene.Tests
     // of today's (that comes first); the warm edge itself is left as it is. Off by default.
     public class FireLightTests
     {
-        [TearDown] public void Reset() { FireLight.On = false; var s = FireLight.S; s.edgeLight = 0.06f; s.rangeX = 1.3f; s.farHeightX = 0.5f; s.nearMost = 0.7f; s.maxIntensity = 60f; }
+        [TearDown] public void Reset() { FireLight.On = false; var s = FireLight.S; s.edgeLight = 0.048f; s.rangeX = 1.3f; s.farHeightX = 0.5f; s.nearMost = 0.6f; s.maxIntensity = 60f; }
         // today's lamp as FireView lights a fire: range and height over a spread of piles and flames (the last two: a wood fire's, small and big)
         static readonly (float r0, float h0)[] Today = { (2.2f, 0.15f), (3f, 0.3f), (4.5f, 0.5f), (6f, 0.9f), (6.5f, 0.9f), (15.3f, 0.9f) };
         static readonly float[] Kw = { 1f, 2.5f, 4.7f, 8f, 18f, 26f, 40f };
