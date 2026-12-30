@@ -155,7 +155,7 @@ namespace GE.Survival.Loop.Grid
             if (g.SaveExport)
             {
                 // a save reads the page: a copy of what stands on it now, nothing taken away; builds an older save left in the page go
-                if (any) { var copy = Capture(c, on); (page.Extra ??= new Dictionary<string, float[]>())[BuildsKey] = copy; BuildsSaved += Mathf.RoundToInt(copy[2]); }
+                if (any) { var copy = Capture(c, on); (page.Extra ??= new Dictionary<string, float[]>())[BuildsKey] = copy; page.Changed = true; BuildsSaved += Mathf.RoundToInt(copy[2]); } // a save writes a page only when it is changed
                 else page.Extra?.Remove(BuildsKey);
                 return;
             }

@@ -36,7 +36,8 @@ namespace GE.Survival.Loop.EditorTools
         }
 
         // what stands, in a fixed order: a line of words per build and piece (what must be the same to the letter) and its numbers (places, health)
-        sealed class GridShot { public readonly List<string> Keys = new List<string>(); public readonly List<float> Nums = new List<float>(); public int Builds, Pieces; }
+        sealed class GridShot { public readonly List<string> Keys = new List<string>(); public readonly List<float> Nums = new List<float>(); public readonly List<string> NumOf = new List<string>(); public int Builds, Pieces; }
+        static string gridWorst = "";
         static GridShot GridLook(GridBuild g)
         {
             var blocks = new List<(string key, List<(string k, float[] n)> lines, float[] n)>();
@@ -51,7 +52,7 @@ namespace GE.Survival.Loop.EditorTools
             }
             blocks.Sort((x, y) => string.CompareOrdinal(x.key, y.key));
             var shot = new GridShot { Builds = blocks.Count };
-            foreach (var b in blocks) { shot.Keys.Add(b.key); shot.Nums.AddRange(b.n); foreach (var (k, n) in b.lines) { shot.Keys.Add("  " + k); shot.Nums.AddRange(n); shot.Pieces++; } }
+            foreach (var b in blocks) { shot.Keys.Add(b.key); shot.Nums.AddRange(b.n); for (int q = 0; q < b.n.Length; q++) shot.NumOf.Add(b.key + " #" + q); foreach (var (k, n) in b.lines) { shot.Keys.Add("  " + k); shot.Nums.AddRange(n); for (int q = 0; q < n.Length; q++) shot.NumOf.Add(k + " #" + q); shot.Pieces++; } }
             return shot;
         }
         // "" when the same; else the first line that differs. off: the largest difference of a number (m, or health)
@@ -61,13 +62,13 @@ namespace GE.Survival.Loop.EditorTools
             if (a.Keys.Count != b.Keys.Count) return $"{a.Keys.Count} lines then, {b.Keys.Count} now";
             for (int i = 0; i < a.Keys.Count; i++) if (a.Keys[i] != b.Keys[i]) return $"then \"{a.Keys[i].Trim()}\", now \"{b.Keys[i].Trim()}\"";
             if (a.Nums.Count != b.Nums.Count) return "not the same numbers";
-            for (int i = 0; i < a.Nums.Count; i++) off = Mathf.Max(off, Mathf.Abs(a.Nums[i] - b.Nums[i]));
+            gridWorst = ""; for (int i = 0; i < a.Nums.Count; i++) { float d = Mathf.Abs(a.Nums[i] - b.Nums[i]); if (d > off) { off = d; gridWorst = $"{a.NumOf[i]}: {a.Nums[i].ToString("R", CultureInfo.InvariantCulture)} then, {b.Nums[i].ToString("R", CultureInfo.InvariantCulture)} now"; } }
             return off < 0.0005f ? "" : $"a number is {off:0.0000} off";
         }
         static void GridSaveSameCheck(string what, GridShot then, GridBuild g, bool exact = false)
         {
             var now = GridLook(g); string d = GridSame(then, now, out float off);
-            Check(d == "" && (!exact || off == 0f), $"{what}: {now.Builds} builds, {now.Pieces} pieces, every one the same as it stood; the largest difference of a place or a health {off.ToString("0.0#####", CultureInfo.InvariantCulture)}{(d == "" ? "" : "  (" + d + ")")}");
+            Check(d == "" && (!exact || off == 0f), $"{what}: {now.Builds} builds, {now.Pieces} pieces, every one the same as it stood; the largest difference of a place or a health {off.ToString("0.0########", CultureInfo.InvariantCulture)}{(d == "" ? "" : "  (" + d + ")")}{(off > 0f ? "  [largest: " + gridWorst + "]" : "")}");
         }
 
         // a frame build and a build of today with every kind of piece; returns how many pieces went in
