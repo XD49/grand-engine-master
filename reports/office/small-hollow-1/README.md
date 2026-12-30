@@ -55,6 +55,8 @@ There are two faults, both in the snow drawing in Core, which this branch does n
 1. **The line by day** is a shadow. Where the fine snow layer takes over, the ordinary ground's points are sunk 0.3 m (`GroundChunks.cs:487`), and that sunken edge still casts a shadow. With the ground pieces casting none, or the sun's shadows off, the line is gone. With the fine layer casting none it stays. The drawn snow itself fits exactly there: 0.00 mm apart at every shared point, for the footprint, the bare bowl and one stick after 60 s.
 2. **The dark dashes** come only with the big pit. Under 1 mm apart when the hollow has just become a pit; a minute later up to 6.4 mm, at 48 of 72 points between the fine layer and the ground and at 57 of 1626 between fine tiles.
 
-Not shown: a line from real walking. He left no prints on the stretch he walked, so the footprint is the game's own press call (`PressSole`), made by the check.
+Real walking draws it too: eleven real footprints, every switch off, have the line along both sides (`back2/steps_day.png`, `back2/overview.png`).
 
-The pink in `4_he_was_away_day` is the light of a fire that still burns (1.13 kW), the same light as in the pictures with flames. Its flames were not drawn in that picture, a second or two after he came back; why is not found.
+The pink in the old `4_he_was_away_day` is the light of a fire that still burns. Its flames were missing because the check had put him back 138 m up in the air: flames turn to the game's camera, and that one was far above. Put back on the ground, the flames stand from the first second, with the switch off and on (`HudGate.HollowBack`; pictures in `back2` and `final`).
+
+After the merge of trunk `923c1fb4a`: `HudGate.Hollow` passed with 0 errors; unit tests 436, passed 428, failed 0, skipped 8.
