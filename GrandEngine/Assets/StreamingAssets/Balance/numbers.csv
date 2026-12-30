@@ -380,4 +380,4 @@ search.notice_lit_s,0.7,seconds to notice him by a fire or by day (PATROL-SEARCH
 search.notice_drain_s,2,seconds for a full noticing to drain (PATROL-SEARCH-1 stand-in; director tunes),0.1,30
 search.route_far_m,110,m from the wreck to the patrol's far route (PATROL-SEARCH-1 stand-in; director tunes),40,130
 search.route_along_m,150,m at most along the route when a signal comes (PATROL-SEARCH-1 stand-in; director tunes),0,2000
-search.crash_strength,1.5,how strong the crash draws them (a fire 1, a shot 2) (PATROL-SEARCH-1 stand-in; director tunes),0,10
+search.crash_strength,1.5,how strong the crash draws them (a fire 1; a shot 2) (PATROL-SEARCH-1 stand-in; director tunes),0,10
