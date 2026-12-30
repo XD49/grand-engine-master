@@ -39,6 +39,14 @@
 - **To turn it on:** write `snow.soot,1`
 - **To turn it off again:** delete the row, or write `snow.soot,0`
 
+### A darker day
+
+- **Its name in the file:** `look.day_dim`
+- **What it does:** the calm white day gets a little darker, so loot beams, enemy lights and fire stand out more. The sun, the sky's light, the fog, the snow and the falling flakes darken together. How bright it stays is the row `look.day_dim_x` (1 = as before). Night, a clear sky and a blizzard stay as they are, and it comes and goes with the daylight at dawn and dusk.
+- **Default: OFF.** Off is the day exactly as before. Every playground that has the day clock.
+- **To turn it on:** write `look.day_dim,1`
+- **To turn it off again:** delete the row, or write `look.day_dim,0`
+
 ### The two brightest fires cast shadows
 
 - **Its name in the file:** `fire.shadow_brightest`

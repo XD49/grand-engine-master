@@ -34,6 +34,7 @@ cold.health_back_from,50,points,0,100
 cold.coat_c,3,°C,0,30
 cold.clothes_c,6,°C,0,30
 cold.wall_stops,0.85,share,0,1
+look.day_dim_x,0.8,how bright the calm day looks (1 = as before),0.3,1
 snow.soot_fade_calm_day,0.33,soot a day,0,4
 snow.soot_fade_blizzard_day,0.33,soot a day,0,16
 snow.soot_darkest,0.86,share of the snow's white hidden by the blackest soot,0,1
