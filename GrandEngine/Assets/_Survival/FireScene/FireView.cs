@@ -603,8 +603,8 @@ namespace GE.Survival.FireScene
         // 1 by day, 0 by night, from the air colour (the white day's air 0.82, the night's 0.19; the sun is no guide here: the
         // valley's moon (0.35) is stronger than its white-day sun (0.25))
         // FIRE-VIEW-W 2: how much daylight a wood fire competes with: the fog colour (Dayness) or the ambient light, whichever is brighter
-        public static float WoodDay() { var a = RenderSettings.ambientLight; return Mathf.Max(Dayness(), Mathf.Clamp01((0.2126f * a.r + 0.7152f * a.g + 0.0722f * a.b - 0.1f) / 0.3f)); }
-        public static float Dayness() { var a = RenderSettings.fogColor; return Mathf.Clamp01((0.2126f * a.r + 0.7152f * a.g + 0.0722f * a.b - 0.19f) / 0.6f); }
+        public static float WoodDay() { var a = RenderSettings.ambientLight; return Mathf.Max(Dayness(), Mathf.Clamp01(((0.2126f * a.r + 0.7152f * a.g + 0.0722f * a.b) / GE.Survival.WeatherLook.DayDim.Now - 0.1f) / 0.3f)); }
+        public static float Dayness() { var a = RenderSettings.fogColor; return Mathf.Clamp01(((0.2126f * a.r + 0.7152f * a.g + 0.0722f * a.b) / GE.Survival.WeatherLook.DayDim.Now - 0.19f) / 0.6f); } // DAY-DIM-1: the day as it is, not as it is dimmed: a fire keeps its own look
         // how much of a thing 40 m away still shows through the scene's fog (1 = clear air)
         static float Fog40()
         {
@@ -623,7 +623,7 @@ namespace GE.Survival.FireScene
         // PLAY-FIX 12-19: the warm edge of this fire, m (info for gates; the warm edge is fitted to where this light on the snow fades out)
         [System.NonSerialized] public float PoolM = -1f;
         // by day the pool on the snow is lost in the sun: brighten it with the sun (Lead: the pool must show a little by day too)
-        float DayBoost() { var sun = RenderSettings.sun; return sun && sun.enabled ? 1f + 1.6f * Mathf.Clamp01(sun.intensity) : 1f; }
+        float DayBoost() { var sun = RenderSettings.sun; return sun && sun.enabled ? 1f + 1.6f * Mathf.Clamp01(sun.intensity / GE.Survival.WeatherLook.DayDim.Light) : 1f; }
         void ShowLight(Burn.Look look, float kw, float H, float dying, float sputter, bool dead)
         {
             float rootKw = Mathf.Sqrt(kw), flameShare = Mathf.Clamp01(H / Mathf.Max(0.01f, s.lightFullFlameM));
