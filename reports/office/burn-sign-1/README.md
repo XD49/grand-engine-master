@@ -20,7 +20,14 @@ Reworked after the director's word (30 Dec): no warning near a fire and no words
 
 ## Proven (gate.txt, gate_red.txt; in the wreck's own fire, health held, he is moved by code)
 
-RESULTS
+Gate PASSED; red run (the switch stays off) 9 FAILED, as it should.
+
+- Switch off: the rule burns him 10.0 health a second, no edge, no sound, the old dark hurt edge as before. The same 10.0 with the switch on.
+- Walking in: no sign down to 0.30 m from the flame, where the burn starts.
+- Burning: the edge is strong after 0.08 s and stays; 8 beats in 4.5 s; first-tick sound once, 2 grunts in 4.5 s. No words come.
+- Stepped out: gone after 0.35 s, and it stays gone. Switched off while he burns: gone.
+- Embers: 1.0 health a second, edge 0.55 against 1.00.
+- Pictures looked at: by night the red rim and the black band stand out from the orange walls at the strongest and at the weakest moment.
 
 ## Not proven
 
@@ -32,6 +39,7 @@ RESULTS
 
 ## For the director to look at
 
+- At the top of each beat the red covers about a third of the screen. The middle, where he is, stays clear. Too much?
 - Is the beat plain enough by night, and not too much by day?
 - Are the flare and the grunts right?
 
