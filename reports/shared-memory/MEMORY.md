@@ -247,3 +247,4 @@
 - [Play switches: Lead adds](play-switches-lead-adds.md) — 30 Dec: Lead turns new features ON in his play file when presenting; keeps the not-yet-approved list for him
 - [Present play only when ready](present-play-only-when-ready.md) — 30 Dec: no playtest offers or running relays until the Lead judges the version ready; then present once
 - [No hand placing](no-hand-placing.md) — 30 Dec: every thing in the world comes from the designed placement rules; no first-X special cases; boxes = biome rule
+- [Lead may assign office work](office-lead-may-assign.md) — 30 Dec: no per-job yes needed for office work from decided designs; size it to the office token card
