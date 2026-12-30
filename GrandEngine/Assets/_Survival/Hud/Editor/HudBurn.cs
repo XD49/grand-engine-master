@@ -43,7 +43,8 @@ namespace GE.Survival.Hud.EditorTools
         static IEnumerator Wait(float s) { float u = Time.time + s; while (Time.time < u) yield return null; }
         static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
         static Vector3 Me => one.Valley.Player.transform.position;
-        static string Line => hud.Written(HudParts.Message);
+        // only what is on the screen: a hidden part keeps its old text
+        static string Line { get { foreach (var n in hud.OnScreen) if (n == HudParts.Message) return hud.Written(n); return ""; } }
         static BurnSigns B => BurnSigns.I; static float Edge => B ? B.Edge : 0f; static float Crackle => B ? B.Crackle : 0f;
         // turn: where the fire is from his view, degrees: 0 ahead, 90 to his right
         static void Stand(float m, float turn = 0f) { var q = fire + dir * m; q.y = wake.y; one.Move.Place(q, Mathf.Atan2(-dir.x, -dir.z) * Mathf.Rad2Deg - turn); }
@@ -87,7 +88,7 @@ namespace GE.Survival.Hud.EditorTools
             Say($"the rule meanwhile: {h.BurnPerS:0.0} health a second"); if (pics != null) yield return Snap("night_2_burning");
             yield return Out("the flames", far);
             // the side
-            for (int s = -1; s <= 1; s += 2) { float at = 0.45f; for (float m = 1.2f; m > 0.1f && h.FlameGap > at; m -= 0.02f) { Stand(m, 90f * s); yield return null; } yield return Turn(90f * s); Check(h.BurnPerS <= 0f && Edge > 0.05f && B.Side * s > 0.7f, $"the fire {h.FlameGap:0.00} m to his {(s > 0 ? "right" : "left")}: the faint edge is on that side ({(B ? B.Side : 0f):0.00})"); if (pics != null) yield return Snap(s > 0 ? "night_1_near_fire_right" : "night_1_near_fire_left"); }
+            for (int s = -1; s <= 1; s += 2) { float at = 0.45f; for (float m = 1.2f; m > 0.1f && h.FlameGap > at; m -= 0.02f) { Stand(m, 90f * s); yield return null; } yield return Turn(90f * s); Where(); Check(h.BurnPerS <= 0f && Edge > 0.05f && B.Side * s > 0.7f, $"the fire {h.FlameGap:0.00} m to his {(s > 0 ? "right" : "left")}: the faint edge is on that side ({(B ? B.Side : 0f):0.00})"); if (pics != null) yield return Snap(s > 0 ? "night_1_near_fire_right" : "night_1_near_fire_left"); }
             // embers
             Stand(far); yield return Wait(1f); embers = true; yield return Wait(1f); Say("FORCED: every flame turned to embers"); int t1 = B ? B.FirstTicks : 0; Stand(0.05f); yield return Wait(3f);
             Check(h.OnEmbers && !h.InFire && Mathf.Abs(h.BurnPerS - st.emberBurnHpPerS) < 0.01f, $"on embers the rule takes {h.BurnPerS:0.0} health a second");
@@ -103,6 +104,7 @@ namespace GE.Survival.Hud.EditorTools
         }
         // the flame nearest to him, which may not be the one he walked up to, is put at this angle of his view
         static IEnumerator Turn(float turn) { yield return null; var d = h.FlameSpot - new Vector2(Me.x, Me.z); one.Move.Place(Me, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg - turn); yield return Wait(1f); }
+        static void Where() { var c = one.Valley.Camera; var d = h.FlameSpot - new Vector2(Me.x, Me.z); float a = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; Say($"read-out: the nearest flame lies {Mathf.DeltaAngle(c.transform.eulerAngles.y, a):0} degrees off the camera's own facing, {Mathf.DeltaAngle(c.Yaw, a):0} off the look he steers, {Mathf.DeltaAngle(one.Valley.Player.transform.eulerAngles.y, a):0} off his body; middle of the wood {d.magnitude:0.00} m off"); }
         static IEnumerator Out(string of, float far)
         {
             Stand(far); float t = Time.time, gone = -1f; while (Time.time - t < 3f) { yield return null; if (Edge == 0f && Crackle == 0f && Line != BurnSigns.Say) { if (gone < 0f) gone = Time.time - t; } else gone = -1f; }
