@@ -10,6 +10,7 @@ namespace GE.Survival.Fire
         public static Func<string, float> Of;
         // how many times its own thickness the fire counts a kind as while it burns: thicker burns slower. Not its size, its weight, nor how it catches. Null: every kind 1.
         public static Func<string, float> Thick;
+        public static float HeatOf(string kind) => Of == null ? 1f : Of(kind);
         public static float ThickOf(string kind) => Thick == null ? 1f : Thick(kind);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
