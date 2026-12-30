@@ -102,6 +102,7 @@ namespace GE.Survival.Core
         public float bloom = 1.2f;
         public float exposure = 0.55f;
         public Color snow = new Color(0.9f, 0.91f, 0.94f);
+        [Tooltip("Torn earth (crash rebuild 5b): ground a landmark tore open; dark cold brown-black, not pure black")] public Color tornEarth = new Color(0.43f, 0.39f, 0.365f, 0f); // alpha 0 = no pressed film on it (GroundVertexLit, FAST-1)
         public Color frozenSoil = new Color(0.66f, 0.6f, 0.53f);   // SMOOTH-1: grey-brown frozen earth, not near-black
         public Color rubble = new Color(0.67f, 0.64f, 0.6f);
         public Color rock = new Color(0.6f, 0.58f, 0.55f);

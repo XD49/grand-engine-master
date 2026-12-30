@@ -34,9 +34,9 @@ one-hand 1.5 kg, and a worn coat, the guns in their places and the tool still we
 - Every reader now asks `Fire/Materials.cs` (`Materials.KgM3`): HaulRules (sledge and drag), WoodFire (the fire's wood and stones),
   HaulWeight (the switch-off reset), ItemShapes (the hand rock). If a row is missing, the old number stays and the Console says so once.
 - **Left where they are**, as they belong to others or to old code (no reader in the play world):
-  - `HoldRig.WoodKgM3` 500: saved in Survival_Hold.unity (Coder 6's Hold).
-  - `TrunkSettings.dryKgM3`: the old FireRig/Haul code.
-  - `ItemShapes.FrozenLogKgM3` 700: the frozen log, a wet wood, not one of the six.
+  - `HoldRig.WoodKgM3` 500: saved in Survival_Hold.unity (Coder 6's Hold). **Moved 30 Dec (home's yes; office/one-weight-5):** Hold/HoldRig.cs:25 is now a read-only property that reads the row `wood` (500), so the saved copy in the scene no longer counts; a piece is as thick as before to the bit (Hold/Tests/HoldDensityRowTests).
+  - `TrunkSettings.dryKgM3`: the old FireRig/Haul code. **Moved 30 Dec (home's yes; office/one-weight-5):** Haul/TrunkRules.cs:21 is now a read-only property that reads its own row `wood_dry_trunk` (360, not wood's 500); a trunk weighs the same to the bit (Haul/Tests/TrunkDensityRowTests). Its readers: Haul/TrunkRig.cs:150/154, FireScene/FireRig.cs:462/1038, FireScene/FireRigTrunksAndOil.cs:45/88.
+  - `ItemShapes.FrozenLogKgM3` 700: the frozen log, a wet wood, not one of the six. **Moved 30 Dec (office/one-weight-5):** it is now the row `wood_frozen` 700, read by ItemShapes; the log jam weighs the same to the bit (Items/Tests/OneWeightTests: TheLogJamWeighsAsBeforeWithItsDensityInTheTable).
 
 ## Step 2: the switch
 

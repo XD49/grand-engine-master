@@ -653,20 +653,22 @@ namespace GE.Survival.Core
         // to tell it that the land shifted or a kind changed (the generator writes kinds without an event).
         public sealed class KeptColour
         {
-            const byte Off = 255; byte[] kinds; internal Color[] Linear; int w, h; Color soil, rubble, rock, ice;
+            const byte Off = 255; byte[] kinds; internal Color[] Linear; int w, h; Color soil, rubble, rock, ice, torn; Vector2 org; bool anyTorn;
             public int Made { get; private set; } // times the colour was made (the tests read it)
             internal void Check(GroundData d, LookSettings look, int i0, int j0, int cw, int ch)
             {
                 int kw = cw + 2, len = kw * (ch + 2);
-                bool same = Linear != null && w == cw && h == ch && soil.Equals(look.frozenSoil) && rubble.Equals(look.rubble) && rock.Equals(look.rock) && ice.Equals(look.ice);
+                bool same = Linear != null && w == cw && h == ch && soil.Equals(look.frozenSoil) && rubble.Equals(look.rubble) && rock.Equals(look.rock) && ice.Equals(look.ice) && torn.Equals(look.tornEarth);
                 if (kinds == null || kinds.Length != len) { kinds = new byte[len]; same = false; }
                 for (int y = 0, p = 0; y < ch + 2; y++) for (int x = 0; x < kw; x++, p++)
                 {
                     int gi = i0 + x - 1, gj = j0 + y - 1; byte now = d.InRange(gi, gj) ? (byte)d.KindAt(gi, gj) : Off;
                     if (kinds[p] != now) { kinds[p] = now; same = false; }
                 }
+                if (same && anyTorn && org != d.Origin) same = false; // torn earth's tones hang on the place
                 if (same) return;
-                w = cw; h = ch; soil = look.frozenSoil; rubble = look.rubble; rock = look.rock; ice = look.ice; Made++;
+                org = d.Origin; anyTorn = System.Array.IndexOf(kinds, (byte)GroundKind.TornEarth) >= 0;
+                w = cw; h = ch; soil = look.frozenSoil; rubble = look.rubble; rock = look.rock; ice = look.ice; torn = look.tornEarth; Made++;
                 if (Linear == null || Linear.Length != cw * ch) Linear = new Color[cw * ch];
                 for (int y = 0; y < ch; y++) for (int x = 0; x < cw; x++) Linear[y * cw + x] = ToLinear(GroundColourAt(d, look, i0 + x, j0 + y));
             }
@@ -679,7 +681,7 @@ namespace GE.Survival.Core
         static float Lin(float v) => v <= 0.04045f ? v / 12.92f : (float)System.Math.Pow((v + 0.055) / 1.055, 2.4);
 
         public static Color KindColour(LookSettings look, GroundKind k) =>
-            k == GroundKind.Rock ? look.rock : k == GroundKind.Rubble ? look.rubble : k == GroundKind.Ice ? look.ice : look.frozenSoil;
+            k == GroundKind.Rock ? look.rock : k == GroundKind.Rubble ? look.rubble : k == GroundKind.Ice ? look.ice : k == GroundKind.TornEarth ? look.tornEarth : look.frozenSoil;
 
         public const float PackedCoverDepth = 0.02f; // packed snow this thick hides the ground's colour fully
         // the ground colour averaged over the 3 x 3 neighbours, then covered by snow (the whole colour, per vertex: SnowPrints)
@@ -689,14 +691,32 @@ namespace GE.Survival.Core
         // the bare ground colour: the kinds averaged over the 3 x 3 neighbours
         public static Color GroundColourAt(GroundData d, LookSettings look, int i, int j)
         {
-            Color sum = Color.clear; int c = 0;
+            Color sum = Color.clear; int c = 0; bool tornHere = d.InRange(i, j) && d.KindAt(i, j) == GroundKind.TornEarth; // torn earth does not blend with its neighbours: a hard rim, not a grey halo
             for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
             {
                 int ii = i + di, jj = j + dj; if (!d.InRange(ii, jj)) continue;
-                sum += KindColour(look, d.KindAt(ii, jj)); c++;
+                if (tornHere ? (di != 0 || dj != 0) : d.KindAt(ii, jj) == GroundKind.TornEarth) continue;
+                var k = d.KindAt(ii, jj); var kc = KindColour(look, k);
+                if (k == GroundKind.TornEarth)
+                {
+                    // TORN EARTH (crash rebuild 5b): two or three nearby tones by the place (clods of 1 to 2 m and a grain per point), so it
+                    // reads as earth, not as one flat dark; alpha is kept (0 = no pressed film)
+                    float wx = d.Origin.x + ii * d.Cell, wz = d.Origin.y + jj * d.Cell;
+                    float t = TornNoise(wx * 0.6f, wz * 0.6f) * 0.6f + TornNoise(wx * 2.3f + 9.1f, wz * 2.3f + 4.7f) * 0.4f;
+                    float m = t < 0.42f ? 0.55f : t < 0.6f ? 1f : 1.5f; m = Mathf.Lerp(m, 0.6f + 0.9f * t, 0.25f);
+                    kc = new Color(kc.r * m, kc.g * m * (t > 0.62f ? 0.98f : 1f), kc.b * m * (t > 0.62f ? 0.94f : 1.03f), kc.a);
+                }
+                sum += kc; c++;
             }
             return sum / c;
         }
+
+        static float TornNoise(float x, float z)
+        {
+            int xi = Mathf.FloorToInt(x), zi = Mathf.FloorToInt(z); float fx = x - xi, fz = z - zi; fx = fx * fx * (3f - 2f * fx); fz = fz * fz * (3f - 2f * fz);
+            return Mathf.Lerp(Mathf.Lerp(TornHash(xi, zi), TornHash(xi + 1, zi), fx), Mathf.Lerp(TornHash(xi, zi + 1), TornHash(xi + 1, zi + 1), fx), fz);
+        }
+        static float TornHash(int x, int z) { unchecked { uint h = (uint)x * 374761393u + (uint)z * 668265263u; h = (h ^ (h >> 13)) * 1274126177u; return ((h ^ (h >> 16)) & 0xFFFFFF) / 16777215f; } }
 
         // how much snow covers the ground here, 0..1 (1 = the ground colour is hidden)
         public static float CoverAt(GroundData d, LookSettings look, int i, int j)

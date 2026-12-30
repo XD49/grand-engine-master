@@ -1,0 +1,71 @@
+PASS today seed 1, made here: 13 of 13 sums as before the cuts
+PASS today seed 1: the first start makes its net (made: not on the disk yet)
+PASS today seed 1: the second start: read from the disk in 13 ms
+PASS today seed 1, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS today seed 1, one bit wrong in the file: made: its file is broken
+PASS today seed 1, after the broken file: 13 of 13 sums as before the cuts
+PASS today seed 1: a net setting changed by a hundredth is another file
+PASS today seed 2, made here: 13 of 13 sums as before the cuts
+PASS today seed 2: the first start makes its net (made: not on the disk yet)
+PASS today seed 2: the second start: read from the disk in 14 ms
+PASS today seed 2, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS today seed 3, made here: 13 of 13 sums as before the cuts
+PASS today seed 3: the first start makes its net (made: not on the disk yet)
+PASS today seed 3: the second start: read from the disk in 15 ms
+PASS today seed 3, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS today seed 4, made here: 13 of 13 sums as before the cuts
+PASS today seed 4: the first start makes its net (made: not on the disk yet)
+PASS today seed 4: the second start: read from the disk in 15 ms
+PASS today seed 4, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS today seed 5, made here: 13 of 13 sums as before the cuts
+PASS today seed 5: the first start makes its net (made: not on the disk yet)
+PASS today seed 5: the second start: read from the disk in 11 ms
+PASS today seed 5, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS today seed 6, made here: 13 of 13 sums as before the cuts
+PASS today seed 6: the first start makes its net (made: not on the disk yet)
+PASS today seed 6: the second start: read from the disk in 12 ms
+PASS today seed 6, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS today seed 7, made here: 13 of 13 sums as before the cuts
+PASS today seed 7: the first start makes its net (made: not on the disk yet)
+PASS today seed 7: the second start: read from the disk in 15 ms
+PASS today seed 7, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS today seed 8, made here: 13 of 13 sums as before the cuts
+PASS today seed 8: the first start makes its net (made: not on the disk yet)
+PASS today seed 8: the second start: read from the disk in 12 ms
+PASS today seed 8, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS 12km seed 1, made here: 13 of 13 sums as before the cuts
+PASS 12km seed 1: the first start makes its net (made: not on the disk yet)
+PASS 12km seed 1: the second start: read from the disk in 59 ms
+PASS 12km seed 1, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS 12km seed 1, one bit wrong in the file: made: its file is broken
+PASS 12km seed 1, after the broken file: 13 of 13 sums as before the cuts
+PASS 12km seed 1: a net setting changed by a hundredth is another file
+PASS 12km seed 2, made here: 13 of 13 sums as before the cuts
+PASS 12km seed 2: the first start makes its net (made: not on the disk yet)
+PASS 12km seed 2: the second start: read from the disk in 57 ms
+PASS 12km seed 2, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS 12km seed 3, made here: 13 of 13 sums as before the cuts
+PASS 12km seed 3: the first start makes its net (made: not on the disk yet)
+PASS 12km seed 3: the second start: read from the disk in 54 ms
+PASS 12km seed 3, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS 12km seed 4, made here: 13 of 13 sums as before the cuts
+PASS 12km seed 4: the first start makes its net (made: not on the disk yet)
+PASS 12km seed 4: the second start: read from the disk in 63 ms
+PASS 12km seed 4, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS 12km seed 5, made here: 13 of 13 sums as before the cuts
+PASS 12km seed 5: the first start makes its net (made: not on the disk yet)
+PASS 12km seed 5: the second start: read from the disk in 60 ms
+PASS 12km seed 5, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS 12km seed 6, made here: 13 of 13 sums as before the cuts
+PASS 12km seed 6: the first start makes its net (made: not on the disk yet)
+PASS 12km seed 6: the second start: read from the disk in 59 ms
+PASS 12km seed 6, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS 12km seed 7, made here: 13 of 13 sums as before the cuts
+PASS 12km seed 7: the first start makes its net (made: not on the disk yet)
+PASS 12km seed 7: the second start: read from the disk in 85 ms
+PASS 12km seed 7, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+PASS 12km seed 8, made here: 13 of 13 sums as before the cuts
+PASS 12km seed 8: the first start makes its net (made: not on the disk yet)
+PASS 12km seed 8: the second start: read from the disk in 63 ms
+PASS 12km seed 8, its net from the disk, its sheets from other threads: 13 of 13 sums as before the cuts
+GATE PASS
