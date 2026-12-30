@@ -178,10 +178,17 @@ namespace GE.Survival.CrashWatch
         // The search stops SearchPastM beyond the first ring that holds a good place. The middle of the wake hull's line sits on the start site, so a line turned clockwise and one turned anticlockwise get the same ground to try.
         public const float SearchM = 200f, SearchStepM = 10f, EvenEnoughM = 9f, SearchPastM = 30f, GridSlackM = 1.5f; public float RoughM, EvenM = EvenEnoughM; // EvenM: the unevenness this place was allowed
         // EVERY SEED MUST PLACE (12-30, seeds 32 and 91: the least uneven place there is just over 9 m): only when no place is even enough, the limit goes up by half metres to R.EvenLastM and the first that gives a place is taken
+        [System.ThreadStatic] static bool nearWide;
         public static CrashLayout Make(TerrainGen g, Vector3 site, float windToward, float searchM = SearchM)
         {
-            var l = MakeAt(g, site, windToward, searchM, EvenEnoughM, out float least);
-            for (float even = EvenEnoughM + 0.5f; !l.Ok && even <= R.EvenLastM + 0.01f; even += 0.5f) { if (least > even) continue; var m = MakeAt(g, site, windToward, searchM, even, out _); if (m.Ok) { m.Notes.Add($"no place within {EvenEnoughM:0.0} m of unevenness: taken at {m.RoughM:0.0} m, the limit raised to {even:0.0}"); return m; } }
+            var l = MakeAt(g, site, windToward, searchM, EvenEnoughM, out _);
+            if (l.Ok) return l;
+            try
+            {   // refused: first the next hull a little further up the slide, so its bank keeps off the wake place's second fire (seeds 32, 91: that alone refused every place); then rougher ground, by half metres
+                nearWide = true;
+                for (float even = EvenEnoughM; even <= R.EvenLastM + 0.01f; even += 0.5f) { var m = MakeAt(g, site, windToward, searchM, even, out _); if (m.Ok) { m.Notes.Add($"refused at first: the next hull set {m.NearS:0.0} m up the slide{(even > EvenEnoughM ? $", and no place within {EvenEnoughM:0.0} m of unevenness: taken at {m.RoughM:0.0} m, the limit raised to {even:0.0}" : "")}"); return m; } }
+            }
+            finally { nearWide = false; }
             return l;
         }
         static CrashLayout MakeAt(TerrainGen g, Vector3 site, float windToward, float searchM, float even, out float leastRough)
@@ -233,7 +240,7 @@ namespace GE.Survival.CrashWatch
                     if (off) { good++; nearest = Mathf.Min(nearest, c); if (low.Length < 200) low += $" {c:0} m out {l.RoughM:0.0};"; } else { bool onC = false; foreach (var k in l.Kernel()) if (Vector2.Distance(k, l.Site) < R.OffFlatM + R.OffFlatSpareM) onC = true; if (onC) near++; else lean++; }
                 }
             }
-            Refusals = new Dictionary<string, int>(); string why = "";
+            Refusals = new Dictionary<string, int>(); string why = ""; nearWide = true; // counted with the next hull set clear of the second fire
             try
             {
                 for (int j = -n; j <= n; j++) for (int i = -n; i <= n; i++)
@@ -243,7 +250,7 @@ namespace GE.Survival.CrashWatch
                 }
                 foreach (var kv in Refusals) why += $" [{kv.Value} x {kv.Key}]";
             }
-            finally { Refusals = null; }
+            finally { Refusals = null; nearWide = false; }
             return $"out to {searchM:0} m: {all} places and turns; water, or a guard fails {wet}; over {EvenEnoughM:0} m uneven {rough}; even but he would wake on the start circle {near}; even but a piece on land over {R.WakeLandDeg:0} deg {lean}; GOOD {good}{(good > 0 ? $", the nearest {nearest:0} m out:{low}" : "")}; too uneven only, the least {least:0.00} m at {leastC:0} m out; would pass (evenness) at 9.5 / 10 / 10.5 / 11 / 11.5 / 12 m: {string.Join(" / ", by)}; the guards at {R.EvenLastM:0} m:{why}";
         }
         // the whole wake place (his place, its fires, the pile) lies off the flat start circle, with the spare; and no piece lies on land over WakeLandDeg (the site is on land up to 25 degrees)
@@ -541,6 +548,10 @@ namespace GE.Survival.CrashWatch
             {
                 // GUARD: the next hull's own front bank stays clear of the wake place's second fire, so that fire never has to move
                 var hf = CrashPieces.FactsOf(others[0]); float fireS = -wf.AlongLo + WakeFiresReach(), need = hf == null ? 0f : fireS + R.FireOffBankM + 0.6f + SideFalloff * 1.2f + 1.5f + hf.LowAlongHi + 1f;
+                if (hf != null && nearWide)
+                {   // CRASH-WOOD-NEAR (2): the bank ahead of that hull is wider than a side bank, and a turned hull reaches further down the slide. Asked only for a seed that got no place without it, so no other crash moves
+                    float turn = Shape == 2 ? Mathf.Lerp(R.FanTurnLoDeg, R.FanTurnHiDeg, H01(Seed, 41, 3)) : R.HullTurnDeg; need = fireS + R.FireOffBankM + WidestAhead + 1.5f + hf.LowAlongHi + 1f + Mathf.Sin(turn * Mathf.Deg2Rad) * 0.5f * (hf.LowAcrossHi - hf.LowAcrossLo);
+                }
                 if (NearS < need) { NearS = need; Gap1 = need; FarS = NearS + Gap2; }
                 LineLen = FarS + 26f;
             }
