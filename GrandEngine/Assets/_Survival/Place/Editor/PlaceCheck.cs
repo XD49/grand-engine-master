@@ -101,14 +101,14 @@ namespace GE.Survival.Place.EditorTools
                 if (g.WaterLevel(q.x, q.y) > g.Height(q.x, q.y) || !LandAsk.Dry(g, q.x, q.y, r.WaterM)) { wet++; continue; } left.Add(q);
             }
             string t = ""; foreach (float reach in new[] { 2f, 4f, 6f, 8f, 12f }) { var won = new List<Vector2>(); int n = 0; foreach (var q in left) if (g.SlopeDeg(q.x, q.y) <= r.SlopeDeg && LandAsk.Flat(g, q.x, q.y, reach, r.SlopeDeg)) { n++; if (!won.Exists(o => (o - q).magnitude < r.ApartM)) won.Add(q); } t += $" {reach:0} m: {n} (fit {won.Count}),"; }
-            { // the Level Designer's own question (tools/level/ld_gen8/forest_marks.py): the slope between the two neighbour cells of the net (9.77 m each way), then the mean over 40 m (5 x 5 cells); and the same with a level foot of 2 m under the thing
+            { // the Level Designer's own question (tools/level/ld_gen8/forest_marks.py): the slope between the two neighbour cells of the net (9.8 m each way), then the mean over 40 m (5 x 5 cells); and the same with a level foot of 2 m under the thing
                 var won = new List<Vector2>(); var wonFoot = new List<Vector2>(); int n = 0, m = 0; var worst = new List<float>(); foreach (var q in left)
                 { if (MeanDeg(g, q) > r.SlopeDeg) continue; n++; worst.Add(CrashWatchSleepers.Steepest(g, q.x, q.y, 6f)); if (!won.Exists(o => (o - q).magnitude < r.ApartM)) won.Add(q); if (g.SlopeDeg(q.x, q.y) > r.SlopeDeg || !LandAsk.Flat(g, q.x, q.y, 2f, r.SlopeDeg)) continue; m++; if (!wonFoot.Exists(o => (o - q).magnitude < r.ApartM)) wonFoot.Add(q); }
                 worst.Sort(); t = t.TrimEnd(',') + $"; mean over 40 m as the Level Designer measures it: {n} (fit {won.Count}), with a level foot of 2 m too: {m} (fit {wonFoot.Count}); the steepest 1 m step within 6 m on his spots: half under {(n > 0 ? worst[n / 2] : 0f):0} degrees, the worst {(n > 0 ? worst[n - 1] : 0f):0};";
             }
             Say($"seed {seed} {r.Id} why: {p.At.Count} placed, key {r.Key}; of 4096 spots {noGround} not on its ground, {near} too near another kind, {wet} at water, {left.Count} left; of these no step over {r.SlopeDeg:0} degrees within{t.TrimEnd(',', ';')}; the row asks {r.SlopeReachM:0} m and {r.Tries} spots");
         }
-        const float CellM = 5000f / 512f; // the net's cell
+        const float CellM = Land12k.WorldM / 1224f; // the 12 km net's cell
         static float MeanDeg(TerrainGen g, Vector2 q)
         {
             var h = new float[7, 7]; for (int j = 0; j < 7; j++) for (int i = 0; i < 7; i++) h[j, i] = g.Height(q.x + (i - 3) * CellM, q.y + (j - 3) * CellM);
