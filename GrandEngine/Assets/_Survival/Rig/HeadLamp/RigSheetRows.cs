@@ -27,8 +27,8 @@ namespace GE.Survival.Rig
             H<HeadLampSettings>("lamp.wall_deg", s => s.wallDeg, (s, v) => s.wallDeg = v);
             H<HeadLampSettings>("lamp.glow_m", s => s.glowM, (s, v) => s.glowM = v);
             H<HeadLampSettings>("lamp.glow_light", s => s.glowLight, (s, v) => s.glowLight = v);
-            H<HeadLampSettings>("lamp.tail_m", s => s.tailM, (s, v) => s.tailM = v);
-            H<HeadLampSettings>("lamp.tail_light", s => s.tailLight, (s, v) => s.tailLight = v);
+            H<HeadLampSettings>("lamp.glow_full", s => s.glowFull, (s, v) => s.glowFull = v);
+            H<HeadLampSettings>("lamp.glow_behind", s => s.glowBehind, (s, v) => s.glowBehind = v);
             H<HeadLampSettings>("lamp.foot_deg", s => s.footDeg, (s, v) => s.footDeg = v);
             H<HeadLampSettings>("lamp.foot_light", s => s.footLight, (s, v) => s.footLight = v);
             H<HeadLampSettings>("lamp.meet_m", s => s.meetM, (s, v) => s.meetM = v);

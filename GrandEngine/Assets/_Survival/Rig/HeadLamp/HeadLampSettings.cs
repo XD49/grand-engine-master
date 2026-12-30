@@ -25,8 +25,8 @@ namespace GE.Survival.Rig
         public float centreM = 60f, centreDeg = 40f, centreLight = 1850f, centreSoft = 0.16f, centreUpDeg = 4f, downShare = 0.45f, nearLight = 0.85f, nearFromM = 0.5f, shadow = 1f, shadowNearM = 0.5f;
         // where it points: viewShare 0 = only the head's own way, 1 = only the crosshair's; the head turns this far from the body; eased over these seconds
         public float viewShare = 0.85f, yawDeg = 60f, upDeg = 60f, downDeg = 50f, bobS = 0.3f, restS = 1.5f, meetM = 5f, turnS = 0.06f, turnDegS = 300f;
-        // the lamp itself, seen: the glow at the lens, the small point on the battery behind (0 light = none of it)
-        public float glowM = 0.16f, glowLight = 0.8f, tailM = 0.04f, tailLight = 2f;
+        // the lamp itself, seen: the glow at the lens (0 light = none of it). In full from this share of straight before him (1 = straight on, 0 = square from the side), none from this far behind the side
+        public float glowM = 0.16f, glowLight = 0.8f, glowFull = 0.35f, glowBehind = 0.15f;
         /// <summary>His head at the strap's height, m from its middle, every 15 degrees from the front round to the back, one side (cut from Mannequin_v03, both sides are alike)</summary>
         public static readonly float[] HeadShape = { 0.105f, 0.094f, 0.090f, 0.083f, 0.074f, 0.072f, 0.074f, 0.074f, 0.078f, 0.090f, 0.097f, 0.097f, 0.105f };
         // on the head: the strap's middle over the head bone's joint

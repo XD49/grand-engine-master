@@ -50,7 +50,7 @@ namespace GE.Survival.Rig
         public Vector3 HeadWay => head ? head.rotation * bindToBody * Vector3.forward : Vector3.forward;
         public string Fitted { get; private set; } = "";
 
-        PlayerRig rig; Transform head, gear, lens; Light centre, pool, spill; Material lensMat; Transform tail, lensGlow, tailGlow; Material glowMat, tailMat; Quaternion bindToBody = Quaternion.identity;
+        PlayerRig rig; Transform head, gear, lens; Light centre, pool, spill; Material lensMat; Transform lensGlow; Material glowMat; Quaternion bindToBody = Quaternion.identity;
         Vector3 bobWay = Vector3.forward, restWay = Vector3.forward, wayNow; bool fresh = true, relit = true; float even, footing, coneDeg = 60f; Quaternion standWas = Quaternion.identity; float centreC, poolC, ahead, sayT = -99f, flick = 1f; string say = ""; GameHud hud; float hudT;
         readonly RaycastHit[] hits = new RaycastHit[16];
 
@@ -62,7 +62,7 @@ namespace GE.Survival.Rig
             if (!l.Fit()) { Debug.LogError("HEADLAMP: his body has no head bone; no lamp"); Destroy(l); return; }
             l.gear.gameObject.SetActive(false); CellPower.DebugCells = Mathf.RoundToInt(HeadLampSettings.Live.debugCells); if (CellPower.DebugCells > 0) l.Wear(); // lamp.debug_cells: a test world without a bench
         }
-        void OnDestroy() { if (gear) Destroy(gear.gameObject); if (centre) Destroy(centre.gameObject); if (pool) Destroy(pool.gameObject); if (spill) Destroy(spill.gameObject); foreach (var m in new UnityEngine.Object[] { lensMat, glowMat, tailGlowMat, tailMat }) if (m) Destroy(m); foreach (var t in new[] { lensGlow, tailGlow }) if (t) Destroy(t.gameObject); if (I == this) I = null; }
+        void OnDestroy() { if (gear) Destroy(gear.gameObject); if (centre) Destroy(centre.gameObject); if (pool) Destroy(pool.gameObject); if (spill) Destroy(spill.gameObject); foreach (var m in new UnityEngine.Object[] { lensMat, glowMat }) if (m) Destroy(m); if (lensGlow) Destroy(lensGlow.gameObject); if (I == this) I = null; }
 
         // ---------------- having one ----------------
         /// <summary>He has had a lens in his pack since this world began: the bench shows the recipe from then on, also when the lens is gone</summary>
@@ -171,26 +171,30 @@ namespace GE.Survival.Rig
                 centre.intensity = centreC * k; pool.intensity = poolC * k;
                 centre.shadows = s.shadow > 0.5f ? LightShadows.Soft : LightShadows.None; centre.shadowNearPlane = s.shadowNearM;
             }
-            if (lensMat) lensMat.SetColor("_EmissionColor", c * (lit ? 6f * k : 0f)); if (tailMat) tailMat.SetColor("_EmissionColor", c * (lit ? s.tailLight * k : 0f));
-            if (lensGlow) { lensGlow.gameObject.SetActive(lit && s.glowLight > 0f); tailGlow.gameObject.SetActive(lit && s.tailLight > 0f); glowMat.SetColor("_Color", new Color(c.r * s.glowLight, c.g * s.glowLight, c.b * s.glowLight, k)); tailGlowMat.SetColor("_Color", new Color(c.r * s.tailLight, c.g * s.tailLight, c.b * s.tailLight, k)); }
+            if (lensMat) lensMat.SetColor("_EmissionColor", c * (lit ? 6f * k : 0f));
+            glowC = new Color(c.r * s.glowLight, c.g * s.glowLight, c.b * s.glowLight, lit ? k : 0f); Glow();
         }
         // ---------------- the lamp itself, seen (HEADLAMP-2) ----------------
-        // a soft glow at the lens (his head hides its middle from behind) and a small point on the battery at the back of the strap. Neither lights anything
-        Material tailGlowMat;
+        // a soft glow at the lens on his brow; it lights nothing. Seen by an eye before him, a little from the side, not at all from behind (the director 12-30: no light at the back of his head; there was a small point on the battery)
+        Color glowC; float glowSeen;
+        void Glow() { if (!lensGlow) return; float a = glowC.a * glowSeen; lensGlow.gameObject.SetActive(a > 0.001f && glowC.maxColorComponent > 0f); glowMat.SetColor("_Color", new Color(glowC.r, glowC.g, glowC.b, a)); }
         void Seen(HeadLampSettings s, Vector3 at, Vector3 eye)
         {
             if (!lensGlow) return;
             void Face(Transform t, Vector3 p, float r, float near) { var to = eye - p; float m = to.magnitude; if (m < 0.01f) return; t.SetPositionAndRotation(p + to / m * Mathf.Min(near, m * 0.5f), Quaternion.LookRotation(-to)); t.localScale = Vector3.one * (r * 2f); }
-            Face(lensGlow, lens.position, s.glowM, 0.01f); Face(tailGlow, tail ? tail.position : gear.TransformPoint(new Vector3(0f, 0f, -s.strapBehindM - 0.03f)), s.tailM, 0.03f);
+            Face(lensGlow, lens.position, s.glowM, 0.01f);
+            glowSeen = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-s.glowBehind, s.glowFull, Vector3.Dot(gear.forward, (eye - lens.position).normalized))); Glow();
         }
-        /// <summary>For a gate's camera: turns the glows to this eye</summary>
+        /// <summary>For a gate: the settings changed, take them up at once</summary>
+        public void Relight() => Show(1f);
+        /// <summary>For a gate's camera: turns the glow to this eye</summary>
         public void FaceEye(Vector3 eye) { if (On) Seen(HeadLampSettings.Live, lens.position + wayNow * 0.03f, eye); }
         void MakeSeen()
         {
             var gs = Shader.Find("GE/NoFogGlow"); if (!gs) { Debug.LogError("HEADLAMP: a glow shader is missing; the lamp shows no point"); return; }
-            glowMat = new Material(gs) { name = "head light glow" }; tailGlowMat = new Material(gs) { name = "head light back glow" };
+            glowMat = new Material(gs) { name = "head light glow" };
             Transform Flat(string name, Mesh mesh, Material m) { var g = GameObject.CreatePrimitive(PrimitiveType.Quad); g.name = name; DestroyImmediate(g.GetComponent<Collider>()); if (mesh) g.GetComponent<MeshFilter>().sharedMesh = mesh; var r = g.GetComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; g.SetActive(false); return g.transform; }
-            lensGlow = Flat("Head light, glow at the lens", null, glowMat); tailGlow = Flat("Head light, point at the back", null, tailGlowMat);
+            lensGlow = Flat("Head light, glow at the lens", null, glowMat);
         }
         float Free(Vector3 at, Vector3 d, float max, out float cos)
         {
@@ -212,7 +216,7 @@ namespace GE.Survival.Rig
             gear = new GameObject("Head light (HEADLAMP-1)").transform; gear.SetParent(head, false); gear.localRotation = bindToBody; gear.localScale = Inv(head.lossyScale); gear.localPosition = Vector3.Scale(bindToBody * new Vector3(0f, up, 0f), Inv(head.lossyScale));
             if (rig.Settings.headLamp)
             {
-                var m = Instantiate(rig.Settings.headLamp, gear, false); foreach (var t in m.GetComponentsInChildren<Transform>()) if (t.name == "lens") lens = t; else if (t.name == "tail") tail = t; if (!lens) lens = m.transform;
+                var m = Instantiate(rig.Settings.headLamp, gear, false); foreach (var t in m.GetComponentsInChildren<Transform>()) if (t.name == "lens") lens = t; if (!lens) lens = m.transform;
                 var lr = lens.GetComponent<Renderer>(); if (lr) lensMat = lr.material; // its own copy: it glows with the light
             }
             else StandIn(front, rear, side);
@@ -238,7 +242,6 @@ namespace GE.Survival.Rig
             Part(PrimitiveType.Cube, "case", new Vector3(0f, 0f, front + Off + 0.005f), Vector3.zero, new Vector3(0.055f, 0.042f, 0.05f), grey); // both boxes reach 2 cm into the head: his brow falls away to the sides and left a slit
             Part(PrimitiveType.Cube, "battery", new Vector3(0f, 0f, rear - Off - 0.002f), Vector3.zero, new Vector3(0.06f, 0.036f, 0.044f), grey);
             lens = Part(PrimitiveType.Cylinder, "lens", new Vector3(0f, 0f, front + Off + 0.032f), new Vector3(90f, 0f, 0f), new Vector3(0.032f, 0.004f, 0.032f), lensMat);
-            tailMat = new Material(lensMat) { name = "head light back point" }; tail = Part(PrimitiveType.Cube, "tail", new Vector3(0f, 0f, rear - Off - 0.026f), Vector3.zero, new Vector3(0.016f, 0.012f, 0.006f), tailMat);
         }
         static Vector3 Inv(Vector3 s) => new Vector3(1f / Mathf.Max(1e-5f, s.x), 1f / Mathf.Max(1e-5f, s.y), 1f / Mathf.Max(1e-5f, s.z));
         Transform Part(PrimitiveType t, string name, Vector3 at, Vector3 turn, Vector3 size, Material m)

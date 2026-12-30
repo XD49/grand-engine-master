@@ -224,8 +224,8 @@ lamp.pool_near_light,0.45,most light of the pool on near snow (HEADLAMP-1 stand-
 lamp.wall_deg,174,degrees the cone opens to at a wall right before him (HEADLAMP-2 stand-in; director tunes),20,176
 lamp.glow_m,0.16,m the glow at the lens reaches round it (HEADLAMP-2 stand-in; director tunes),0.01,2
 lamp.glow_light,0.8,brightness of the glow at the lens (HEADLAMP-2 stand-in; director tunes),0,20
-lamp.tail_m,0.04,m the small point at the back of his head reaches (HEADLAMP-2 stand-in; director tunes),0.01,1
-lamp.tail_light,2,brightness of the small point at the back of his head (HEADLAMP-2 stand-in; director tunes),0,20
+lamp.glow_full,0.35,the glow at the lens is seen in full from here on; 1 = the eye is straight before him; 0 = square from the side (HEADLAMP-2 stand-in; director tunes),0.01,1
+lamp.glow_behind,0.15,the glow at the lens is gone from this far behind the side; 0 = already gone square from the side (HEADLAMP-2 stand-in; director tunes),0,1
 lamp.foot_deg,90,degrees the cone opens to when he looks down on a wall (HEADLAMP-2 stand-in; director tunes),20,176
 lamp.foot_light,3,most light down the wall when he looks down on it (HEADLAMP-2 stand-in; director tunes),0.01,20
 lamp.meet_m,5,m ahead of him where the beam crosses his own line (the lamp hangs a little beside it) (HEADLAMP-2 stand-in; director tunes),1,60

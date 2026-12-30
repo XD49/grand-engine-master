@@ -55,6 +55,11 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             var cam = Cam(); var p0 = cam.transform.position; var r0 = cam.transform.rotation; cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(to - at)); HeadLamp.I.FaceEye(at); LampStill(name); cam.transform.SetPositionAndRotation(p0, r0); HeadLamp.I.FaceEye(p0);
         }
+        static void LampTones(Vector3 at, Vector3 to, out Color32[] px)
+        {
+            var cam = Cam(); var p0 = cam.transform.position; var r0 = cam.transform.rotation; cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(to - at)); HeadLamp.I.FaceEye(at); var rt = RenderTexture.GetTemporary(640, 360, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(640, 360, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 640, 360), 0, 0); tex.Apply(); px = tex.GetPixels32(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(tex); cam.transform.SetPositionAndRotation(p0, r0); HeadLamp.I.FaceEye(p0);
+        }
         // a thing that stands: a board 2 m by 2 m, square to him, this far ahead
         static void LampBoards()
         {
@@ -187,8 +192,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (!Arg("-cwLampSign"))
             { // ---- HEADLAMP-2: before and after, open ground, the turn, the glow from the side ----
                 IEnumerator StandO(float yaw, float pitch) { T.Player.Teleport(rm.At(4.5f, 0.5f) + Vector3.up * 0.1f, rm.Yaw + yaw); fc.Yaw = rm.Yaw + yaw; fc.Pitch = pitch; fc.ResetClip(); yield return Go(1.5f); }
-                var s = HeadLampSettings.Live; L().Put(LampKept(true, LampFullS)); float gl = s.glowLight, tl = s.tailLight, pd = s.poolDeg, pl = s.poolLight, pw = s.poolDownDeg, ps = s.poolSoft, pn = s.poolNearLight, pa = s.poolAheadM, sl = s.spillLight;
-                void Now() { s.glowLight = gl; s.tailLight = tl; s.poolDeg = pd; s.poolLight = pl; s.poolDownDeg = pw; s.poolSoft = ps; s.poolNearLight = pn; s.poolAheadM = pa; s.spillLight = sl; } void Was() { s.spillLight = 0f; s.glowLight = s.tailLight = 0f; s.poolDeg = 174f; s.poolLight = 14f; s.poolDownDeg = 0f; s.poolSoft = 0.1f; s.poolNearLight = 0.45f; s.poolAheadM = 0.1f; }
+                var s = HeadLampSettings.Live; L().Put(LampKept(true, LampFullS)); float gl = s.glowLight, pd = s.poolDeg, pl = s.poolLight, pw = s.poolDownDeg, ps = s.poolSoft, pn = s.poolNearLight, pa = s.poolAheadM, sl = s.spillLight;
+                void Now() { s.glowLight = gl; s.poolDeg = pd; s.poolLight = pl; s.poolDownDeg = pw; s.poolSoft = ps; s.poolNearLight = pn; s.poolAheadM = pa; s.spillLight = sl; } void Was() { s.spillLight = 0f; s.glowLight = 0f; s.poolDeg = 174f; s.poolLight = 14f; s.poolDownDeg = 0f; s.poolSoft = 0.1f; s.poolNearLight = 0.45f; s.poolAheadM = 0.1f; }
                 foreach (var (place, yaw) in new[] { ("walls", 0f), ("open", 180f) })
                 {
                     Was(); yield return StandO(yaw, 8f); LampStill($"9_{place}_before"); LampBeam(place + ", as it was"); Now(); yield return StandO(yaw, 8f); float burnt = LampStill($"9_{place}_after"); LampBeam(place + ", now"); Check22(burnt < 0.5f, $"{place}: the near snow is not burnt ({burnt:0.0} % of the picture)");
@@ -198,7 +203,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                     { var me = T.Player.transform; Say($"  the lamp hangs {Vector3.Dot(L().Lens.position - me.position, me.right) * 100f:0} cm to the right of his own line"); } Now();
                 }
                 yield return StandO(0f, 8f); var way0 = L().Centre.transform.forward; fc.Yaw -= 50f; yield return Go(1f); float swung = Vector3.Angle(way0, L().Centre.transform.forward); LampStill("9_view_turned_left"); Check22(swung > 35f, $"the view turned 50 deg left: the beam swung {swung:0} deg with it");
-                yield return StandO(0f, 8f); { var h0 = L().Lens.position; var b = T.Player.transform; LampFrom("9_from_the_side", h0 + b.right * 3.2f + Vector3.up * 0.3f, h0 + b.forward * 1.2f - Vector3.up * 0.4f); LampFrom("9_head_side", h0 + b.right * 0.7f - b.forward * 0.25f + Vector3.up * 0.35f, h0 - b.forward * 0.1f); LampFrom("9_head_behind", h0 - b.forward * 0.9f + b.right * 0.25f + Vector3.up * 0.3f, h0 - b.forward * 0.1f); }
+                yield return StandO(0f, 8f); { var h0 = L().Lens.position; var b = T.Player.transform; LampFrom("9_from_the_side", h0 + b.right * 3.2f + Vector3.up * 0.3f, h0 + b.forward * 1.2f - Vector3.up * 0.4f); // from every side of his head, by the way his head points: near, and from 3 m
+                  var hw = L().HeadWay; hw.y = 0f; hw.Normalize(); var hc = h0 - hw * 0.12f; Vector3 Eye(float deg, float m) => hc + Quaternion.Euler(0f, deg, 0f) * hw * m + Vector3.up * (0.12f * m); LampFrom("9_head_side_with_breath", Eye(90f, 0.9f), hc); var breaths = new List<Renderer>(); foreach (var r2 in Object.FindObjectsByType<ParticleSystemRenderer>()) if (r2.enabled && r2.sharedMaterial && r2.sharedMaterial.name == "breath") { r2.enabled = false; breaths.Add(r2); } Say($"  FORCED: his breath is not drawn in the pictures of his head ({breaths.Count} taken away); with it: 9_head_side_with_breath");
+                  foreach (var (tag, deg) in new[] { ("front", 0f), ("front_right", 45f), ("side", 90f), ("behind_right", 135f), ("behind", 180f), ("behind_left", 225f) }) { LampFrom("9_head_" + tag, Eye(deg, 0.9f), hc); LampFrom("9_far_" + tag, Eye(deg, 3f), hc); }
+                  float Glows(float deg) { Now(); L().Relight(); LampTones(Eye(deg, 1.5f), hc, out var with); s.glowLight = 0f; L().Relight(); LampTones(Eye(deg, 1.5f), hc, out var no); Now(); L().Relight(); int top = 0; for (int i = 0; i < no.Length; i++) top = Mathf.Max(top, with[i].g - no[i].g); return top; }
+                  float gF = Glows(0f), gS = Glows(90f), gB = Mathf.Max(Glows(180f), Mathf.Max(Glows(135f), Glows(225f))); Check22(gF > 40f && gB <= 3f, $"the glow is seen from before him and not from behind: it brightens the picture by at most {gF:0} of 255 from the front, {gS:0} square from the side, {gB:0} from behind (straight and 45 deg to both sides)"); foreach (var r2 in breaths) r2.enabled = true; }
                 if (Arg("-cwLampLook")) foreach (var (tag, deg, down, light, sh2, g2) in new[] { ("a_wider", 80f, 8f, 18f, 1f, 1f), ("b_brighter", 62f, 6f, 30f, 2f, 2f), ("c_dimmer", 62f, 6f, 10f, 3f, 1f), ("d_higher", 62f, 2f, 24f, 5f, 3f) })
                 { Now(); s.poolDeg = deg; s.poolDownDeg = down; s.poolLight = light; s.poolNearLight = pn * light / pl; s.glowLight = gl * g2; yield return StandO(0f, 8f); LampStill("try_" + tag); LampBeam("try " + tag); }
                 Now(); L().Put(new HeadLamp.Kept { worn = true }); if (Arg("-cwLampLook")) { Object.Destroy(walls.gameObject); In5.End(); Time.captureFramerate = 0; yield break; }
