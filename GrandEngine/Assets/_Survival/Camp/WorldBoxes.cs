@@ -54,7 +54,9 @@ namespace GE.Survival.Camp
             Keys(p); if (Bodies > 0) BoxParts.LightSteam(one, ex.settings); foreach (var b in all) if (b.Root) Tick(b);
         }
         LootBox Add(BoxSite s) { var z = ex.settings.boxSize; var b = boxes.Add(s.Id, s.Kind, s.At, Mathf.Max(z.x, z.z) * 0.5f + 0.7f, open => Show(s.Id, open)); b.Here = false; return b; }
-        void Show(int id, bool open) { var b = all.Find(x => x.Site.Id == id); if (b == null || !b.Root) return; if (open) { b.OpenAt = Time.time - 60f; if (!b.Lid) b.Lid = BoxParts.Lid(b.T, mat, out b.Inner); } else { Drop(b); Make(b); } }
+        /// <summary>Does its body stand with the lid up? (gate: the looks, beside what the save says)</summary>
+        public bool LooksOpen(int id) { var b = all.Find(x => x.Site.Id == id); return b != null && b.Root && b.OpenAt >= 0f && b.Lid; }
+        void Show(int id, bool open) { var b = all.Find(x => x.Site.Id == id); if (b == null || !b.Root) return; if (open) { b.OpenAt = Mathf.Max(0f, Time.time - 60f); if (!b.Lid) b.Lid = BoxParts.Lid(b.T, mat, out b.Inner); } else { Drop(b); Make(b); } }
         void Drop(Body b) { boxes.Near(b.Box, false); Destroy(b.Root.gameObject); b.Root = null; b.Lid = null; b.OpenAt = -1f; b.Hold = 0f; if (aimed == b) aimed = null; Bodies--; }
         void Make(Body b)
         {

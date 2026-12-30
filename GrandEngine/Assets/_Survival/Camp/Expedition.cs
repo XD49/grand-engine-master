@@ -467,7 +467,7 @@ namespace GE.Survival.Camp
         void ShowOpen(bool open)
         {
             if (!boxT || open == BoxOpen) return;
-            if (open) { openT = Time.time - 60f; LidOn(); return; }
+            if (open) { openT = Mathf.Max(0f, Time.time - 60f); LidOn(); return; } // never under 0: that reads as shut (a load in the first minute of a run)
             openT = -1f; if (lid) Destroy(lid.parent.gameObject); if (inner) Destroy(inner.gameObject); lid = null; inner = null; if (steam) steam.Play(); if (slitLight) slitLight.enabled = true; if (hum) hum.volume = settings.humVol * Sfx.Master;
         }
         void LidOn()
