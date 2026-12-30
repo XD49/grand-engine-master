@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.Thaw.Tests",
     "rootNamespace": "GE.Survival.Thaw.Tests",
-    "references": ["GE.Survival.Core", "GE.Survival.Items", "GE.Survival.Thaw", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["GE.Survival.Core", "GE.Survival.Thaw", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": [
         "Editor"
     ],

@@ -75,10 +75,20 @@ namespace GE.Survival.CrashWatch
         {
             if (!fire || fire.W == null) return false; foreach (var g in fire.W.Groups) { if (g.Burning <= 0 || g.Held || g.Kw - g.CarriedKw <= 0.05f) continue; var d = g.At - l.Root.position; d.y = 0f; if (d.magnitude <= FlameM + g.Radius) return true; } return false;
         }
-        // the warmest of the block's four sides at half its height: he may set the fire on any side
-        static float IceC(WoodFireRig fire, Look l)
+        // the warmest of the block's four sides: he may set the fire on any side. The fire's own output there, falling off as its warm pool does (WoodFire.PoolFeltC),
+        // but WITHOUT the cap of 70 degrees that is for his body (warmGroupMaxC): under that cap a small fire and a big one read the same. Several fires add up; a carried torch does not count
+        public static float IceC(WoodFireRig fire, Look l)
         {
-            var z = l.Site.Kind.Size; float c = 0f; for (int i = 0; i < 4; i++) { var side = i < 2 ? l.Root.right * ((i == 0 ? 0.5f : -0.5f) * z.x) : l.Root.forward * ((i == 2 ? 0.5f : -0.5f) * z.z); c = Mathf.Max(c, fire.W.FeltC(l.Root.position + side + Vector3.up * (z.y * 0.5f))); } return c;
+            var z = l.Site.Kind.Size; float c = 0f; for (int i = 0; i < 4; i++) c = Mathf.Max(c, FireC(fire.W, l.Root.position + (i < 2 ? l.Root.right * ((i == 0 ? 0.5f : -0.5f) * z.x) : l.Root.forward * ((i == 2 ? 0.5f : -0.5f) * z.z)))); return c;
+        }
+        static float FireC(GE.Survival.Fire.WoodFire w, Vector3 at)
+        {
+            float c = 0f; foreach (var g in w.Groups)
+            {
+                if (g.Held) continue; float kw = Mathf.Max(0f, g.Kw - g.CarriedKw), edge = w.WarmEdgeM(g); var d = at - g.At; d.y = 0f; float m = d.magnitude; if (edge <= 0f || m >= edge) continue;
+                c += w.Set.feltCPerKw * 4f * kw * (1f - Mathf.Pow(m / edge, Mathf.Max(1f, w.Set.warmPoolPow)));
+            }
+            return c;
         }
         // ---- what he reads: plain words, no numbers; never over another line ----
         static void Words(CrashWatchRig r, Vector3 him)
@@ -88,7 +98,7 @@ namespace GE.Survival.CrashWatch
             {
                 if (l.Site.Thawed) continue; var d = l.Root.position - him; d.y = 0f; if (d.magnitude > WordM + 0.5f * l.Site.Kind.Size.z) continue;
                 var to = l.Root.position - cam.transform.position; to.y = 0f; var look = cam.transform.forward; look.y = 0f; if (Vector3.Angle(look, to) > 30f) continue; // he faces it; how far he looks down does not matter
-                string w = l.Site.Kind.Word, say = l.Site.Rate > 0f ? $"{w}: the ice is melting" : l.Site.IceC > 0f ? $"{w}: this fire is too weak or too far off to melt the ice" : l.Site.Thaw > 0f ? $"{w}: half in the ice still, the fire is out" : $"{w}, shut in ice: a fire beside it melts it";
+                string w = l.Site.Kind.Word, say = l.Site.Rate > 0f ? (ThawRule.Speed(l.Site.Kind, l.Site.IceC) < 1f ? $"{w}: the ice melts slowly, a bigger fire is faster" : $"{w}: the ice is melting") : l.Site.IceC > 0f ? $"{w}: this fire is too weak or too far off to melt the ice" : l.Site.Thaw > 0f ? $"{w}: half in the ice still, the fire is out" : $"{w}, shut in ice: a fire beside it melts it";
                 if (say == mine && now.Length > 0 && Time.unscaledTime < saidAt + 0.3f) return; mine = say; saidAt = Time.unscaledTime; fire.Say(say, 0.5f); return;
             }
         }

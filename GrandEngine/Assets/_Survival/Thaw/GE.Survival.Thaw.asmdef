@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.Thaw",
     "rootNamespace": "GE.Survival.Thaw",
-    "references": ["GE.Survival.Core", "GE.Survival.Items"],
+    "references": ["GE.Survival.Core"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

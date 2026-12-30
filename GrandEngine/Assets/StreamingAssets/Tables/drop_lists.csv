@@ -3,11 +3,3 @@ small_common,small_machine,0.2
 small_cell,small_machine,0.066667
 small_rare,small_machine,0.05
 charger_sure,charger,1
-thaw_soldier_cloth,thaw_soldier,1
-thaw_soldier_ammo,thaw_soldier,1
-thaw_soldier_coat,thaw_soldier,0.35
-thaw_crate_lens,thaw_crate,1
-thaw_crate_wire,thaw_crate,1
-thaw_machine_core,thaw_machine,1
-thaw_machine_wire,thaw_machine,1
-thaw_machine_part,thaw_machine,1

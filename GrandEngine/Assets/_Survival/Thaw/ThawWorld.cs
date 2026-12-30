@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using GE.Survival.Core;
-using GE.Survival.Items;
 using UnityEngine;
 
 namespace GE.Survival.Thaw
@@ -11,15 +10,29 @@ namespace GE.Survival.Thaw
     /// <summary>One step of the ladder: a row of Tables/thaw_sites.csv</summary>
     public sealed class ThawKind
     {
-        public string Id, Word, Model, Gifts; public Vector3 Size; public float StallC, FullC, Nights, Draws, BackDays, ApartM; public int Count;
-        public static ThawKind Of(TableRow r) => new ThawKind { Id = r.Id, Word = r.Text("word"), Model = r.Text("model"), Gifts = r.Text("gifts"), Size = new Vector3(r.Number("x_m"), r.Number("y_m"), r.Number("z_m")), StallC = r.Number("stall_c"), FullC = r.Number("full_c"), Nights = r.Number("nights"), Draws = r.Number("draws"), BackDays = r.Number("back_days"), ApartM = r.Number("apart_m"), Count = r.Whole("count") };
+        public string Id, Word, Model; public Vector3 Size; public float StallC, FullC, TopSpeed, Nights, Draws, BackDays, ApartM; public int Count;
+        public static ThawKind Of(TableRow r) => new ThawKind { Id = r.Id, Word = r.Text("word"), Model = r.Text("model"), Size = new Vector3(r.Number("x_m"), r.Number("y_m"), r.Number("z_m")), StallC = r.Number("stall_c"), FullC = r.Number("full_c"), TopSpeed = r.Number("top_speed"), Nights = r.Number("nights"), Draws = r.Number("draws"), BackDays = r.Number("back_days"), ApartM = r.Number("apart_m"), Count = r.Whole("count") };
         public static List<ThawKind> All() { var l = new List<ThawKind>(); foreach (var r in TableReader.Get("thaw_sites").Rows) l.Add(Of(r)); return l; }
+    }
+
+    public static class ThawGifts
+    {
+        public static List<(string item, int n)> Roll(string site, System.Random rng)
+        {
+            var l = new List<(string, int)>(); foreach (var r in TableReader.Get("thaw_gifts").Rows)
+            {
+                if (r.Text("site") != site) continue; double u = rng.NextDouble(); int n = rng.Next(r.Whole("least"), Mathf.Max(r.Whole("least"), r.Whole("most")) + 1); if (u < r.Number("chance")) l.Add((r.Text("item"), n));
+            }
+            return l;
+        }
     }
 
     public static class ThawRule
     {
-        /// <summary>The one thaw rule, the sleeper's own shape (SwarmSleeper.ThawRate): the share thawed in a second at this warmth. No flame, no thaw; what is thawed stays thawed</summary>
-        public static float Rate(ThawKind k, float iceC, bool flame, float nightS) => !flame ? 0f : Mathf.Clamp01((iceC - k.StallC) / Mathf.Max(0.1f, k.FullC - k.StallC)) / Mathf.Max(1f, k.Nights * nightS);
+        /// <summary>How fast it thaws at this warmth, 1 = as its nights say: none up to stall, then evenly up to the top speed at full</summary>
+        public static float Speed(ThawKind k, float iceC) => k.TopSpeed * Mathf.Clamp01((iceC - k.StallC) / Mathf.Max(0.1f, k.FullC - k.StallC));
+        /// <summary>The one thaw rule: the share thawed in a second at this warmth. No flame, no thaw; what is thawed stays thawed. (The sleeper keeps its own, SwarmSleeper.ThawRate, until the director's balance talk)</summary>
+        public static float Rate(ThawKind k, float iceC, bool flame, float nightS) => !flame ? 0f : Speed(k, iceC) / Mathf.Max(1f, k.Nights * nightS);
     }
 
     /// <summary>Where sites lie. The office's placement (PLACE-1) answers this; SeededPlaces stands in until it does. The same seed gives the same places in the same order</summary>
@@ -86,7 +99,7 @@ namespace GE.Survival.Thaw
         {
             s.IceC = iceC; s.Rate = s.Thawed ? 0f : ThawRule.Rate(s.Kind, iceC, flame, nightS); if (s.Rate <= 0f || dt <= 0f) return false;
             s.Thaw = Mathf.Min(1f, s.Thaw + s.Rate * dt); if (!s.Thawed) return false;
-            s.Left.Clear(); foreach (var d in DropTable.Roll(s.Kind.Gifts, new System.Random(unchecked(Seed * 9176 + SeededPlaces.Name(s.Kind.Id) + s.N * 7919 + s.Come * 104729)))) s.Left.Add((d.Item, d.Count));
+            s.Left.Clear(); foreach (var d in ThawGifts.Roll(s.Kind.Id, new System.Random(unchecked(Seed * 9176 + SeededPlaces.Name(s.Kind.Id) + s.N * 7919 + s.Come * 104729)))) s.Left.Add(d);
             return true;
         }
         public void Empty(ThawSite s, float dayS) { if (s.Emptied) return; s.Emptied = true; s.BackAtS = NowS + s.Kind.BackDays * (double)dayS; }
