@@ -9,10 +9,10 @@ namespace GE.Survival.Place.Tests
 {
     public class PlaceTests
     {
-        const string Head = "id,scope,count,key,tries,apart_m,from,from_min_m,from_max_m,slope_deg,slope_reach_m,water_m,seen_by,wishes\n";
+        const string Head = "id,scope,count,key,tries,apart_m,from,from_min_m,from_max_m,slope_deg,slope_reach_m,water_m,seen_by,wishes,note\n";
         static PlaceRule Rule(string row) { var t = TableReader.Parse(TableReader.Spec("places"), Head + row, "test"); Assert.IsFalse(t.Refused, string.Join("\n", t.Faults)); var f = new List<string>(); var l = PlaceRule.All(t, f); Assert.IsEmpty(f); return l[0]; }
         static string Why(string row) { var t = TableReader.Parse(TableReader.Spec("places"), Head + row, "test"); if (t.Refused) return t.Faults[0]; var f = new List<string>(); Assert.IsEmpty(PlaceRule.All(t, f)); return f[0]; }
-        const string Row = "a,world,3,0,256,150,p,300,600,20,25,25,,way_25;turn_60";
+        const string Row = "a,world,3,0,256,150,p,300,600,20,25,25,,way_25;turn_60,";
         static readonly Vector2 C = new Vector2(1000f, -500f);
         static Placed Go(PlaceRule r, int seed, System.Func<Vector2, bool> must = null, System.Func<Vector2, float> way = null) => PlaceChooser.Choose(r, seed, C, must ?? (_ => true), (p, _) => way == null ? 0f : way(p));
 
@@ -27,7 +27,7 @@ namespace GE.Survival.Place.Tests
         }
         [Test] public void AnotherRowOrAnotherOrderChangesNothing()
         {
-            var t = TableReader.Parse(TableReader.Spec("places"), Head + "b,world,5,0,64,20,p,10,90,20,5,5,,\n" + Row, "test"); var l = PlaceRule.All(t, new List<string>()); Assert.AreEqual(2, l.Count);
+            var t = TableReader.Parse(TableReader.Spec("places"), Head + "b,world,5,0,64,20,p,10,90,20,5,5,,,\n" + Row, "test"); var l = PlaceRule.All(t, new List<string>()); Assert.AreEqual(2, l.Count);
             CollectionAssert.AreEqual(Go(Rule(Row), 7).At, Go(l[1], 7).At); Assert.AreEqual(5, Go(l[0], 7).At.Count);
         }
         [Test] public void RingSpacingAndTurnHold([NUnit.Framework.Range(1, 20)] int seed)
@@ -51,6 +51,14 @@ namespace GE.Survival.Place.Tests
             StringAssert.Contains("wish", Why(Row.Replace("way_25", "pretty_25"))); StringAssert.Contains("key", Why(Row.Replace("world,3,0", "world,3,4"))); StringAssert.Contains("tries", Why(Row.Replace(",256,", ",2,")));
             StringAssert.Contains("from_max_m", Why(Row.Replace("300,600", "600,300"))); StringAssert.Contains("scope", Why(Row.Replace("world", ""))); StringAssert.Contains("not one of", Why(Row.Replace("world", "moon")));
         }
+        [Test] public void ASpareIsTheNextThatIsFreeAndNotNearHim()
+        {
+            var r = Rule(Row); var p = Go(r, 7); var used = p.Spots.Select(s => s.Id).ToList(); var all = new List<Vector2>(p.At); Assert.AreEqual(3, p.Spots.Count); for (int i = 0; i < 3; i++) { Assert.AreEqual(p.At[i], p.Spots[i].At); Assert.AreEqual(p.At[i], PlaceChooser.Spot(r, 7, C, p.Spots[i].Id)); }
+            Assert.IsTrue(p.NextSpare(C + new Vector2(0f, 450f), 200f, used, out var a)); Assert.IsTrue(Go(Rule(Row), 7).NextSpare(C + new Vector2(0f, 450f), 200f, used, out var b)); Assert.AreEqual(a.Id, b.Id, "the same question, the same answer");
+            Assert.GreaterOrEqual((a.At - C - new Vector2(0f, 450f)).magnitude, 200f); int n = 0; while (p.NextSpare(C, 0f, used, out var s)) { foreach (var q in all) Assert.GreaterOrEqual((s.At - q).magnitude, 150f); used.Add(s.Id); all.Add(s.At); Assert.Less(++n, 256); }
+            Assert.Greater(n, 3); Assert.IsFalse(p.NextSpare(C, 5000f, new int[0], out _)); Assert.IsFalse(Go(r, 7, _ => false).NextSpare(C, 0f, new int[0], out _));
+        }
+        [Test] public void ARowThatIsNotThereGivesNothing() { Assert.AreEqual(0, Places.Of("no_such_row").Count); Assert.IsFalse(Places.NextSpare("no_such_row", C, 0f, new int[0], out _)); }
         [Test] public void EachSpotIsAskedOnce() { int n = 0; var r = Rule(Row); Go(r, 5, _ => { n++; return n % 40 == 0; }, _ => 90f); Assert.LessOrEqual(n, r.Tries); }
     }
 }

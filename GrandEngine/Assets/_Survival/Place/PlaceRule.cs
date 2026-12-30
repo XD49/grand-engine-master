@@ -41,7 +41,8 @@ namespace GE.Survival.Place
             .Number("slope_deg", 1f, 90f).Number("slope_reach_m", 0f, 60f)
             .Number("water_m", 0f, 60f)
             .Text("seen_by", 40, true)
-            .List("wishes", 4);
+            .List("wishes", 4)
+            .Text("note", 200, true);                       // for the reader; a number nobody has decided says stand-in
 
         /// <summary>null and why, when the row says something the code does not know</summary>
         public static PlaceRule Read(TableRow r, out string why)

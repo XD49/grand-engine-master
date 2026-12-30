@@ -11,7 +11,7 @@ namespace GE.Survival.Place
     public sealed class PlaceShadow : MonoBehaviour
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void Hook() { PlaceSwitch.ShadowOn = Begin; if (PlaceSwitch.Shadow) Begin(); }
+        static void Hook() { PlaceSwitch.ShadowOn = Begin; if (PlaceSwitch.Shadow) Begin(); Places.OnAsk += PlaceStart.Begin; if (Places.Asked) PlaceStart.Begin(); }
         static void Begin() { var go = new GameObject("PLACE-1 shadow"); DontDestroyOnLoad(go); go.AddComponent<PlaceShadow>(); }
 
         Transform doneFor;
@@ -35,6 +35,19 @@ namespace GE.Survival.Place
             }
             sb.Append($"PLACE-1 shadow seed {w.Seed}: today's sleepers, unchanged:"); foreach (var s in CrashWatchSleepers.Spots) sb.Append(F(new Vector2(s.At.x, s.At.z)));
             Debug.Log(sb.ToString()); foreach (var f in faults) Debug.LogError(f);
+        }
+    }
+
+    // Places' starter: made only when a system has asked (Places.Ask). Works the lists out once for each crash world
+    public sealed class PlaceStart : MonoBehaviour
+    {
+        internal static void Begin() { var go = new GameObject("PLACE-1 places"); DontDestroyOnLoad(go); go.AddComponent<PlaceStart>(); }
+        Transform doneFor;
+        void Update()
+        {
+            var r = CrashWatchRig.I; if (!r || !r.CrashRoot) { if (Places.Ready) Places.Clear(); doneFor = null; return; }
+            if (doneFor == r.CrashRoot) return; if (Places.Ready) Places.Clear(); if (!r.CrashLaid || r.S.watcherOn && !r.Built) return; doneFor = r.CrashRoot;
+            var faults = new List<string>(); var sw = System.Diagnostics.Stopwatch.StartNew(); Places.Make(PlaceShadow.World(r.T.Seed, r.T.Gen, r.SpawnAt, r.EyeAt), TableReader.Get("places"), faults); Debug.Log($"PLACE-1 seed {r.T.Seed}: the places are worked out in {sw.Elapsed.TotalMilliseconds:0} ms"); foreach (var f in faults) Debug.LogError(f);
         }
     }
 }
