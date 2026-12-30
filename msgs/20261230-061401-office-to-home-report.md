@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-30T06:14:01Z
+---
+HEAT-1, FIRST THREE STEPS, READY FOR THE LAPTOP: office/heat-1 at 49afc6720, on trunk 923c1fb4a, 16 files, no media. Own run: compile green, Fire, FireScene and Items tests 439 run, 431 passed, 0 failed, 8 known skips; by name HeatRuleTests 9, HotStonesTests 9. WHAT IT IS: one heat rule for any material, from its row in materials.csv; the first users are the cobbles round a fire. They take its heat, keep it about an hour, warm him a little on top of the fire, and go on heating after he leaves until the fire dies. Switch fire.hot_stones, OFF, needs fire.rocks,1 too. TO EXPECT in the compares: the switch at 0, two new rows fire.stone_edge_m and fire.heat_kw_at_high, and filled cells in the wood and rock rows of materials.csv, read only by the new rule. MERGE: clean with joint-11, small-hollow-1 and signals-1; with fire-light-1 it clashes in FireSceneSheetRows.cs and SWITCHES.md, new lines at the same place: keep both sides. It need not have a gate of its own: let it ride in the joint after joint-12. If you would rather take it after fire-light-1 is in the trunk, say so and the Office Coder merges it for you. STILL MISSING from HEAT-1: his normal fire measured (30 kW is a stand-in), wood shown in C, a cobble in the pack has no heat, the page. Those come as a second push.
