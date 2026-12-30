@@ -22,7 +22,7 @@ namespace GE.Survival.Kept.EditorTools
     // Each writes reports/office/kept-1/<name>.txt and ends with a line KEPT <name>: PASS or FAIL.
     public static class KeptCheck
     {
-        const string ScenePath = "Assets/_Survival/Scenes/Survival_Terrain1b.unity", SettingsPath = "Assets/_Survival/Settings/TerrainSettings.asset";
+        const string ScenePath = "Assets/_Survival/Scenes/Survival_Terrain1b.unity", WoodScenePath = "Assets/_Survival/Scenes/Survival_Terrain1bWood.unity", SettingsPath = "Assets/_Survival/Settings/TerrainSettings.asset";
         static string Out => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/kept-1"));
         static int errors, fails; static readonly List<string> lines = new List<string>(); static string name;
         static void Log(string s) { lines.Add(s); Debug.Log("KEPT check " + s); }
@@ -161,7 +161,7 @@ namespace GE.Survival.Kept.EditorTools
             if (phase == 0)
             {
                 if (seeds.Count == 0) { running = false; return; }
-                seed = seeds.Dequeue(); EditorSceneManager.OpenScene(ScenePath);
+                seed = seeds.Dequeue(); EditorSceneManager.OpenScene(madeRun ? WoodScenePath : ScenePath); // the made check needs a fire for its wood: the same land with a fire rig
                 var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); t.newSeedEachPlay = false; t.seed = seed; t.shape.valley.fromNet = true; t.streamWindow = true; // in memory only
                 if (land12k) { var f = t.shape.valley.GetType().GetField("land12k"); if (f == null) { Check("this build has the 12 km land", false); running = false; return; } object v = t.shape.valley; f.SetValue(v, true); if (t.shape.valley.GetType().IsValueType) { var sf = t.shape.GetType().GetField("valley"); object sh = t.shape; sf.SetValue(sh, v); if (t.shape.GetType().IsValueType) t.GetType().GetField("shape").SetValue(t, sh); } }
                 KeptWorld.On = on; KeptWorld.Made = madeRun; run = null; stack.Clear(); T = null; R = null; t0 = EditorApplication.timeSinceStartup; phase = 1;
@@ -302,10 +302,11 @@ namespace GE.Survival.Kept.EditorTools
                 if (new Vector2(goal.x - mid.x, goal.z - mid.y).magnitude > edge - 300f) { var to = new Vector3(mid.x - home.x, 0f, mid.y - home.z); goal = home + (to.sqrMagnitude > 1f ? to.normalized : dir) * Mathf.Min(outM[stop], Mathf.Max(0f, to.magnitude)); }
                 yield return Wait(WalkTo(goal)); yield return Wait(Settle());
                 var here = T.Player.transform.position; var made = Made(); made.Sort((a, b) => (a.transform.position - here).sqrMagnitude.CompareTo((b.transform.position - here).sqrMagnitude));
-                int took = 0, can = 0; foreach (var th in made) if (th.Grown != 0) can++; foreach (var th in made) { if (took >= 12) break; ulong id = th.Grown; string key = th.Key; var at = th.transform.position; if (id != 0 && R.Take(th)) { ids[id] = key; took++; farthest = Mathf.Max(farthest, new Vector2(at.x - home.x, at.z - home.z).magnitude); } }
+                int took = 0, can = 0, refused = 0; string refusedSay = ""; foreach (var th in made) if (th.Grown != 0) can++; foreach (var th in made) { if (took >= 12) break; ulong id = th.Grown; string key = th.Key; var at = th.transform.position; if (id == 0) continue; if (R.Take(th)) { ids[id] = key; took++; farthest = Mathf.Max(farthest, new Vector2(at.x - home.x, at.z - home.z).magnitude); } else { refused++; if (refused <= 4) refusedSay += (refusedSay == "" ? "" : ", ") + key; } }
                 yield return Wait(Frames(3));
                 Log($"seed {seed}, stop {stop + 1}: {new Vector2(here.x - home.x, here.z - home.z).magnitude:0} m from the start, {made.Count} things made, {can} of them with an id, took {took} (in all {ids.Count})");
-                Check($"seed {seed}, stop {stop + 1}: took every thing with an id it found, up to 12 ({took} of {Mathf.Min(12, can)}), and at least one", took >= 1 && took == Mathf.Min(12, can));
+                // a thing the pack itself refuses (full, or a kind it has no room for) is the game's answer, not the store's: it is counted apart and named. A stop passes with none taken only when the pack refused every thing there
+                Check($"seed {seed}, stop {stop + 1}: took every thing with an id it found that the pack would hold, up to 12 ({took} of {Mathf.Min(12, can - refused)}; the pack refused {refused}{(refused > 0 ? ": " + refusedSay : "")}), and at least one unless the pack refused all", took == Mathf.Min(12, can - refused) && (took >= 1 || (can > 0 && refused == can)));
                 Count($"stop {stop + 1}, after picking", true);
                 // a save at every stop
                 long b0 = KeptWorld.BytesWritten; double t0 = EditorApplication.timeSinceStartup, c0 = R.KeptCompareMs; last = Save(); saves++;
