@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
+using GE.Survival.Loop;
+using GE.Survival.Loop.EditorTools;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GE.Survival.CrashWatch.EditorTools
 {
@@ -33,6 +36,20 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             if (!logs) { Say($"RESULT logs seed {T.Seed} OFF: {logsBad} FAIL"); Done(logsBad == 0 ? 0 : 1); yield break; }
 
+            // 1b the same places in the same run, real and drawn by turns: what the real ones cost, the drawing with it when there is a window
+            foreach (var (name, at) in new[] { ("the wake place", L.Stand), ("the lane", mid) })
+            {
+                O.Move.Place(new Vector3(at.x, r.GroundY(at.x, at.y), at.y), CrashLayout.Bearing(L.UpSlide)); var sums = new float[2]; var ns = new int[2]; var all = new[] { new List<float>(), new List<float>() }; int real = 0;
+                for (int turn = 0; turn < 6; turn++)
+                {
+                    int k = turn % 2; logs.Paused = k == 1; yield return Wait(8f); if (k == 0) real = Mathf.Max(real, logs.RealNow);
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 8f;) { if (cb) { cb.Warmth = 100f; cb.Health = 100f; } yield return null; float x = Time.unscaledDeltaTime * 1000f; sums[k] += x; ns[k]++; all[k].Add(x); }
+                }
+                logs.Paused = false; foreach (var a in all) a.Sort();
+                Say($"  frame by turns at {name} ({(Application.isBatchMode ? "no window" : $"with a window, {Screen.width} x {Screen.height}")}): {real} trunks real mean {sums[0] / ns[0]:0.00} ms, middle {all[0][ns[0] / 2]:0.00}, slowest in a hundred {all[0][(int)(ns[0] * 0.99f)]:0.00}; all drawn mean {sums[1] / ns[1]:0.00}, middle {all[1][ns[1] / 2]:0.00}, slowest in a hundred {all[1][(int)(ns[1] * 0.99f)]:0.00}");
+            }
+            if (HasArg("-cwFrameOnly")) { Say($"RESULT logs seed {T.Seed} ON, the frame time only: {logsBad} FAIL"); Done(logsBad == 0 ? 0 : 1); yield break; }
+
             // 2 near ones real, far ones drawn, none both, none lost
             string Both() { int two = 0, none = 0; foreach (var l in logs.Logs) { if (l.His) continue; bool real = l.P != null && fire.W.Pieces.Contains(l.P); bool drawn = false; foreach (var d in lane.Lying) if ((d.A - l.A).sqrMagnitude < 1e-4f) drawn = d.Shown && d.Col.enabled; if (l.Name == "burnt trunk") continue; if (real && drawn) two++; if (!real && !drawn) none++; } return two + none == 0 ? "" : $"{two} both real and drawn, {none} neither"; }
             GGate(logs.RealNow > 0 && Both() == "", $"in the lane {logs.RealNow} trunks are real, {logs.HisNow} his; {(Both() == "" ? "each trunk is real or drawn, never both" : Both())}");
@@ -56,16 +73,44 @@ namespace GE.Survival.CrashWatch.EditorTools
                 O.Move.Place(new Vector3(mid.x, r.GroundY(mid.x, mid.y), mid.y), 0f); yield return Wait(3f);
             }
             else Say("  no burnt tree stands on this seed: not tried");
+            // with the real keys: one dragged by its end (F, W), one cut (the axe from the bar, the left mouse)
+            CrashLogs.Log dragged = null, keyCut = null; Vector3 dragAt = default;
+            {
+                var cam = T.Camera; var inv = Object.FindAnyObjectByType<LoopInventory>(); var craft = Object.FindAnyObjectByType<LoopCraft>(); Time.captureFramerate = 30; Pump32(true); GateInput.Begin(); yield return null; yield return GateInput.Click(); yield return Wait(0.5f);
+                bool keep = true; IEnumerator Alive() { while (keep) { cb.Warmth = 100f; cb.Health = 100f; yield return null; } } r.StartCoroutine(Alive());
+                var near = new List<CrashLogs.Log>(); foreach (var l in logs.Logs) if (l.P != null && !l.His) near.Add(l); near.Sort((a, b) => Flat(a.P.Mid - pl.position).sqrMagnitude.CompareTo(Flat(b.P.Mid - pl.position).sqrMagnitude)); string whyD = "", whyC = "";
+                foreach (var l in near)
+                {
+                    if (dragged != null || l.P == null || l.P.Len < 2.6f) continue; var p = l.P; var ax = Flat(p.B - p.A).normalized; var by = p.A - ax * 0.7f; by.y = r.GroundY(by.x, by.z); O.Move.Place(by, CrashLayout.Bearing(V2(ax))); yield return Wait(0.6f);
+                    yield return GateInput.LookAt(cam, Vector3.Lerp(p.A, p.B, 0.06f), 1.5f, 200); yield return Wait(0.2f); var was = p.Mid; yield return GateInput.Tap(Key.F); yield return Wait(0.4f); bool got = fire.Dragged == p || p.Held || p.Carried; if (!got) { whyD += $" [{l.ButtCm:0} cm: '{fire.LastSay}']"; continue; }
+                    var to = pl.position - ax * 6f; yield return GateInput.LookAt(cam, to + Vector3.up * 1.2f, 4f, 200); yield return GateInput.HoldFor(Key.W, 5f); yield return GateInput.Tap(Key.F); yield return Wait(0.4f); if (fire.Dragged == p || p.Held || p.Carried) { yield return GateInput.Tap(Key.Q); yield return Wait(0.4f); }
+                    yield return Wait(3f); float moved = Flat(p.Mid - was).magnitude; bool loose = !(fire.Dragged == p || p.Held || p.Carried); if (moved > 1f && loose) { dragged = l; dragAt = p.Mid; GGate(l.His, $"F takes a trunk of {l.ButtCm:0} cm, {p.Kg:0} kg by its end and W drags it {moved:0.0} m; let go it lies there and is his ({l.His})"); } else whyD += $" [{l.ButtCm:0} cm: taken, moved {moved:0.0} m, let go {loose}]";
+                }
+                if (dragged == null) GGate(false, $"no trunk could be dragged with the keys:{whyD}");
+                if (inv.Inv.CountOf("axe") == 0) { inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", 999)); Say("  FORCED: an axe put into his pack"); } yield return Wait(0.3f); int slot = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "axe") slot = i;
+                foreach (var l in near)
+                {
+                    if (keyCut != null || slot < 0 || l.P == null || l.His || l.ButtCm < 15f) continue; var p = l.P; var ax = Flat(p.B - p.A).normalized; var side = new Vector3(ax.z, 0f, -ax.x); var spot = Vector3.Lerp(p.A, p.B, 0.3f); var by = spot + side * 1.1f; by.y = r.GroundY(by.x, by.z); O.Move.Place(by, CrashLayout.Bearing(V2(-side))); yield return Wait(0.6f);
+                    if (!craft.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(slot)); yield return Wait(1.2f); } yield return GateInput.LookAt(cam, spot, 1.2f, 200); yield return Wait(0.3f); int o0 = axe.RoundsOff, s0 = axe.SwingsCut; bool aimed = axe.OnPiece == p;
+                    GateInput.Mouse(true); float tc = Time.time; while (axe.RoundsOff == o0 && Time.time - tc < 25f && !(Time.time - tc > 6f && axe.SwingsCut == s0)) yield return null; GateInput.Mouse(false); yield return Wait(1f);
+                    if (axe.RoundsOff > o0 && l.His) { keyCut = l; GGate(true, $"the axe from the bar and the left mouse cut a trunk of {l.ButtCm:0} cm: a length off after {axe.SwingsCut - s0} strikes in {Time.time - tc - 1f:0} s, it is his"); } else whyC += $" [{l.ButtCm:0} cm: axe in hand {craft.AxeInHand}, aimed at it {aimed}, {axe.SwingsCut - s0} strikes, his {l.His}]";
+                }
+                if (keyCut == null) GGate(false, $"no trunk could be cut with the keys (axe in bar place {slot}):{whyC}");
+                keep = false; GateInput.End(); Pump32(false); Time.captureFramerate = 0; O.Move.Place(new Vector3(mid.x, r.GroundY(mid.x, mid.y), mid.y), 0f); yield return Wait(9f);
+            }
             // what lies within 30 m of him, by kind: the same before the save and after the load
             string Near() { var n = new SortedDictionary<string, (int n, float kg)>(); foreach (var p in fire.W.Pieces) { if (p.Held || p.Carried || Flat(p.Mid - pl.position).magnitude > 30f || (p.Kind != "trunk" && p.Kind != "log" && p.Kind != "round")) continue; n.TryGetValue(p.Kind, out var a); n[p.Kind] = (a.n + 1, a.kg + p.Kg); } string s = ""; foreach (var kv in n) s += $" {kv.Value.n} {kv.Key} {kv.Value.kg:0} kg;"; return s; }
             int Twice() { int n = 0; var ps = fire.W.Pieces; for (int i = 0; i < ps.Count; i++) if (ps[i].Kind == "trunk") for (int j = i + 1; j < ps.Count; j++) if (ps[j].Kind == "trunk" && (ps[i].Mid - ps[j].Mid).magnitude < 0.3f && Mathf.Abs(ps[i].Len - ps[j].Len) < 0.1f) n++; return n; }
             string n1 = Near(); int his1 = logs.HisNow, real1 = logs.RealNow; Say("  " + O.SaveDebug(f1)); yield return Wait(2f);
             Say("  " + O.LoadDebug(f1)); yield return Wait(10f); string n2 = Near();
-            GGate(cut.His && cut.P == null && !Shown(lane, cut) && Twice() == 0, $"loaded after the cut: the cut trunk is still his ({cut.His}) and not drawn again ({!Shown(lane, cut)}); {Twice()} trunks lie twice; his {his1} before, {logs.HisNow} now (the {real1} that were real at the save stay real wood)");
+            GGate(cut.His && cut.P == null && !Shown(lane, cut) && Twice() == 0, $"loaded after the cut: the cut trunk is still his ({cut.His}) and not drawn again ({!Shown(lane, cut)}); {Twice()} trunks lie twice; his {his1} before, {logs.HisNow} now");
+            GGate(logs.HisNow == his1 && logs.WaitingNow == 0 && logs.RealNow == real1, $"the untouched ones are matched with their wood again: {real1} real at the save, {logs.RealNow} now, {logs.WaitingNow} not found");
+            if (dragged != null) { WoodPiece at = null; foreach (var p in fire.W.Pieces) if (Flat(p.Mid - dragAt).magnitude < 0.6f && p.Kind == "trunk") at = p; GGate(at != null && dragged.His && !Shown(lane, dragged), $"the dragged trunk lies where he left it ({(at != null ? $"{Flat(at.Mid - dragAt).magnitude:0.00} m off" : "not there")}) and is not drawn at its old place"); }
             GGate(n1 == n2, $"the wood within 30 m, before:{n1} after:{n2}"); GGate(Both() == "", $"after the load {(Both() == "" ? "each trunk is real or drawn, never both" : Both())}");
             if (tree != null) GGate(tree.His && (tree.S == null || !tree.S.Go), "the felled burnt tree does not stand again");
+            O.Move.Place(new Vector3(away.x, r.GroundY(away.x, away.y), away.y), 0f); yield return Wait(12f); { int still = 0; foreach (var l in logs.Logs) if (!l.His && (l.P != null || l.Waits)) still++; GGate(still == 0 && Both() == "", $"90 m to the side after the load: {still} untouched ones still real; {(Both() == "" ? "all drawn again" : Both())}"); }
             Say("  " + O.LoadDebug(f0)); yield return Wait(10f);
-            GGate(!(tree != null && (tree.His || tree.S == null || !tree.S.Go || !axe.Trees.Contains(tree.S))) && Twice() == 0 && Both() == "", $"the save from before the cut: the burnt tree stands again, {Twice()} trunks lie twice, {(Both() == "" ? "none both real and drawn" : Both())}; {logs.HisNow} trunks real for good ({real0} were real at that save)");
+            GGate(logs.HisNow == 0 && logs.WaitingNow == 0 && !(tree != null && (tree.His || tree.S == null || !tree.S.Go || !axe.Trees.Contains(tree.S))) && Twice() == 0 && Both() == "", $"the save from before the cut: the burnt tree stands again, {Twice()} trunks lie twice, {(Both() == "" ? "none both real and drawn" : Both())}; {logs.HisNow} his, {logs.RealNow} real ({real0} at that save)");
             Say($"RESULT logs seed {T.Seed} ON: {logsBad} FAIL; the worst frame of laying and lifting {worstWork:0.00} ms"); Done(logsBad == 0 ? 0 : 1);
         }
         static bool Shown(CrashLane lane, CrashLogs.Log l) { foreach (var d in lane.Lying) if ((d.A - l.A).sqrMagnitude < 1e-4f) return d.Shown; return false; }
