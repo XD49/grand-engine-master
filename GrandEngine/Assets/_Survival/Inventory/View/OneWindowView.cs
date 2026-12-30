@@ -256,7 +256,9 @@ namespace GE.Survival.Inventory
             return l.ToArray();
         }
 
-        void LateUpdate()
+        void LateUpdate() => Draw();
+        /// <summary>Writes what the window shows now (each frame; tests call it, edit mode has no frames)</summary>
+        public void Draw()
         {
             if (Inv == null || !root || !Open) return;
             string no = Said; help.text = no.Length > 0 ? no : HelpLine; help.color = no.Length > 0 ? moving : dimInk;

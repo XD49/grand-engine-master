@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using GE.Survival.Core;
 using GE.Survival.CrashWatch;
@@ -57,6 +58,7 @@ namespace GE.Survival.Hud.EditorTools
 
         static Vector2 MouseAt(Rect r) => new Vector2(r.center.x, Screen.height - r.center.y);
         static IEnumerator ClickRect(Rect r) { GateInput.At(MouseAt(r)); yield return Frames(3); yield return GateInput.Click(); }
+        static IEnumerator Shut(LoopInventory bag) { if (bag.PackShown) { yield return GateInput.Tap(Key.Escape); yield return Frames(3); } }
         static IEnumerator MakeTile(string recipe) { yield return ClickRect(Win.TabRect(Win.TabOf(recipe))); yield return ClickRect(Win.TileRect(Win.TileOf(recipe))); }
 
         // PACK-WINDOW-1 step 5: the MAKE side by mouse. An axe by hand with a cancel in the middle, then one again to the end; the bench
@@ -84,16 +86,17 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(4);
             Say(Win.Queue.Jobs.Count == 0 && Count(v, "axe") == axes0 + 1, $"made to the end: axes {axes0} to {Count(v, "axe")}");
 
-            // the bench, built by hand at the hull as today
+            // the bench, built by hand at the hull as today. The crash site's crafting is behind craft.slice (off as the game stands): on for this part
+            if (!cs && CrashWatchRig.I) { CraftSlice.SwitchOn = true; CraftSlice.Lay(CrashWatchRig.I); yield return Kept(1); cs = CraftSlice.I; Log("   --   craft.slice turned on for the bench and the ammo"); }
             Say(cs, "the crash site's crafting is in this world");
-            if (!cs) yield break;
+            if (!cs) { yield return Shut(bag); yield break; }
             yield return MakeTile("bench");
             Say(Win.Queue.Jobs.Count == 0 && Win.Said.Contains("by hand"), $"the bench tile says how it is built today: \"{Win.Said}\"");
             yield return GateInput.Tap(Key.I);
             int need = 0; for (int i = 0; i < 12 && !cs.CanBuildBench; i++) { Lay(v, CraftSlice.Metal, 1, v.BarSlots); need++; if (i == 0) { O.Move.Place(Ground(cs.BenchAt + new Vector3(2.5f, 0f, 0f)), 270f); yield return Kept(1.5); } }
             bool built = cs.BuildBench(); yield return Kept(2);
             Say(built && cs.BenchBuilt, $"the bench built by hand ({cs.BenchNote})");
-            if (!cs.BenchBuilt) yield break;
+            if (!cs.BenchBuilt) { yield return Shut(bag); yield break; }
             Lay(v, CraftSlice.Powder, 2, v.BarSlots); Lay(v, CraftSlice.Metal, 2, v.BarSlots);
             int mags0 = Count(v, CrashWatchPatrol.MagId), powder0 = Count(v, CraftSlice.Powder);
             yield return GateInput.Tap(Key.I); yield return Kept(0.5);
@@ -112,6 +115,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(4);
             Say(Win.Queue.Jobs.Count == 0 && Count(v, CrashWatchPatrol.MagId) == mags0 + 1, $"back at the bench: it ended, magazines {mags0} to {Count(v, CrashWatchPatrol.MagId)}");
             yield return WindowStill("make_ammo_done");
+            yield return Shut(bag);
         }
 
         static IEnumerator RunWindow()

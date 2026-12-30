@@ -80,7 +80,7 @@ namespace GE.Survival.Inventory.Tests
                 r.Wo.stations.Add(new StationAt { Id = "bench", At = BenchAt }); r.Me = BenchAt;
                 r.Put("scrap", 1); r.Wo.lying.Add(("scrap", "lying scrap", BenchAt + Vector3.forward)); r.Put("metal", 2);
                 r.Point("clothes");
-                r.W.SendMessage("LateUpdate");
+                r.W.Draw();
                 string t = r.W.PartsWritten;
                 StringAssert.Contains("2 / 3", t, "one in the pack and one lying by the bench");
                 StringAssert.Contains("<color=", t, "the missing cloth stands out"); StringAssert.Contains("2 / 2", t);
@@ -113,7 +113,7 @@ namespace GE.Survival.Inventory.Tests
                 r.Tick(1f); float left = r.W.Queue.Jobs[0].Left;
                 r.Me = BenchAt + new Vector3(30f, 0f, 0f); r.Tick(5f);
                 Assert.That(r.W.Queue.Waiting, Is.True); Assert.That(r.W.Queue.Jobs[0].Left, Is.EqualTo(left), "out of reach: it waits, keeping its time");
-                r.W.SendMessage("LateUpdate"); StringAssert.Contains("waiting", r.W.QueueWritten);
+                r.W.Draw(); StringAssert.Contains("waiting", r.W.QueueWritten);
                 r.Me = BenchAt; r.Tick(5f);
                 Assert.That(r.Made, Is.EqualTo(new[] { "clothes" }));
             } finally { Gone(r); }
