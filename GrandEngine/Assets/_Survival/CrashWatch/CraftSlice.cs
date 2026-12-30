@@ -385,7 +385,7 @@ namespace GE.Survival.CrashWatch
         public struct Cost { public string Id, Word; public int Have, Want; public bool Met => Have >= Want; }
         public sealed class Recipe { public string Name, Gives, Blocked = ""; public readonly List<Cost> Costs = new List<Cost>(); public bool Done; public bool Ready { get { if (Done || Blocked.Length > 0) return false; foreach (var c in Costs) if (!c.Met) return false; return true; } } }
         int LyingBy(string id) { if (S.craftNearBenchM <= 0f) return 0; int kind = System.Array.IndexOf(Ids, id), n = 0; if (kind < 0) return 0; foreach (int i in Near(BenchAt, S.craftNearBenchM)) if (Pieces[i].Kind == kind) n++; return n; }
-        public int Have(string id) => Pack(id) + LyingBy(id);
+        public int Have(string id) => Pack(id) + LyingBy(id) + BenchMakes.InStores(id, BenchAt); // FOREST-ITEMS: a storage box in reach counts (none stands: 0)
         Cost C(string id, string word, int want) => new Cost { Id = id, Word = word, Have = Have(id), Want = want };
         int MagSize { get { var pat = CrashWatchPatrol.I; return pat && pat.Gun && pat.Gun.Frames != null && pat.Gun.Frames.Length > 3 ? Mathf.Max(1, pat.Gun.Frames[3].MagSize) : 45; } }
         int AmmoMags => Mathf.Max(1, Mathf.RoundToInt(S.craftAmmoRounds / (float)MagSize));
@@ -428,6 +428,7 @@ namespace GE.Survival.CrashWatch
             {
                 if (c.Id == "coat") continue; int left = c.Want, kind = System.Array.IndexOf(Ids, c.Id);
                 if (S.craftNearBenchM > 0f && kind >= 0) foreach (int i in new List<int>(Near(BenchAt, S.craftNearBenchM))) { if (left <= 0) break; if (Pieces[i].Kind == kind) { Remove(i); left--; } }
+                while (left > 0 && BenchMakes.TakeFromStore(c.Id, BenchAt)) left--; // then a storage box, then the pack
                 for (; left > 0; left--) inv.TakeOne(c.Id);
             }
         }

@@ -169,6 +169,14 @@
 - **To turn it on:** write `gear.shovel,1`
 - **To turn it off again:** delete the row, or write `gear.shovel,0`
 
+### Storage box
+
+- **Its name in the file:** `gear.storage_box`
+- **What it does:** a wooden box that stands in the world and holds 12 places of things. The bench counts and takes what is in a box within 5 m of it. Look at the box: F with a thing of the bar in hand puts all of that place in; F with empty hands takes the last thing out.
+- **Default: OFF.** Off means no box. For now `Ctrl` + `Page Down` sets one down in front of him, for tests and free: the hammer and its price in planks come with the building system.
+- **To turn it on:** write `gear.storage_box,1`
+- **To turn it off again:** delete the row, or write `gear.storage_box,0`
+
 ### Battery bar
 
 - **Its name in the file:** `hud.battery_bar`

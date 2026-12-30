@@ -18,7 +18,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     // the mouse is never locked in a batch run), the charcoal's wait.
     public static partial class CwProbe
     {
-        static bool CwShovel => Arg("-cwShovel");
+        static bool CwShovel => Arg("-cwShovel"); static string shovelStills = "shovel-1";
 
         static IEnumerator ShovelGo(float s)
         {
@@ -42,7 +42,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         static void ShovelStill(string name, float right, float up)
         {
-            const string dir = "../reports/anim/shovel-1/";
+            string dir = $"../reports/anim/{shovelStills}/";
             Directory.CreateDirectory(dir);
             var cam = Cam(); var p0 = cam.transform.position; var r0 = cam.transform.rotation; var old = cam.targetTexture;
             var me = T.Player.transform;
