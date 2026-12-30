@@ -66,6 +66,9 @@ namespace GE.Survival.WeatherLook
             if (a == null || a.Length == 0) return 0f; if (a.Length == 1) return a[0];
             float x = Mathf.Clamp01(t) * (a.Length - 1); int i = Mathf.Min(a.Length - 2, (int)x); return Mathf.Lerp(a[i], a[i + 1], x - i);
         }
+        float goodFall, goodWind;
+        // SNOW-NAN-1: the number itself while it is one, else the last good one
+        public static float Sure(float v, ref float good) { if (float.IsNaN(v) || float.IsInfinity(v)) return good; good = v; return v; }
         // jump to the weather's intensity now (stills)
         public void Snap() { Value = Raw; }
 
@@ -76,6 +79,7 @@ namespace GE.Survival.WeatherLook
             var cam = rig.Valley.Camera ? rig.Valley.Camera.Cam : null; if (!cam) return;
             var w = rig.Snow.Weather; float dt = Time.deltaTime, t = Time.time;
             float fall = ForceFallCmH >= 0f ? ForceFallCmH : w.FallCmPerHour, wind = w.WindMs;
+            fall = Sure(fall, ref goodFall); wind = Sure(wind, ref goodWind); // SNOW-NAN-1: a number that is no number never reaches the flakes, and Value never stays stuck on one
             Raw = IntensityOf(s, fall, wind);
             Value = !started ? Raw : Mathf.Lerp(Value, Raw, s.easeS > 0f ? 1f - Mathf.Exp(-dt / s.easeS) : 1f); started = true;
             float v = Value;

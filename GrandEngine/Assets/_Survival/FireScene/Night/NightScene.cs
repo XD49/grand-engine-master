@@ -121,7 +121,7 @@ namespace GE.Survival.FireScene
         void Weather(SnowRig snow)
         {
             if (settings.hardWeather) { snow.SetWeatherNow(settings.startWeather); snow.Weather.WindAdd = settings.startWindMs; snow.Weather.FallSet = -1f; one.AirShiftC = settings.airShiftC; }
-            else { snow.SetWeatherNow(settings.mild.kind); MildWeather(snow); }
+            else { snow.SetWeatherNow(settings.mild.kind); wroteWind = false; MildWeather(snow); }
             var si = FindAnyObjectByType<GE.Survival.WeatherLook.SnowIntensity>(); if (si) { si.NearOn = settings.hardWeather || settings.mild.nearSnow; si.FogValue = settings.hardWeather || settings.mild.fogFallCmH <= 0f || !si.Settings ? -1f : GE.Survival.WeatherLook.SnowIntensity.IntensityOf(si.Settings, settings.mild.fogFallCmH, settings.mild.fogWindMs); }
             rig.FireWindStripPerMs = settings.fireWindStripPerMs; rig.FireWindKeepMin = settings.fireWindKeepMin;
             // C10: the feet make the track (no body-wide trench)
@@ -156,6 +156,13 @@ namespace GE.Survival.FireScene
         public NightSettings Settings => settings;
         // COLD-ZERO-1: the starter area's fixed weather: its wind and snowfall on the weather kind, its own air by day and night
         float windAddLast; // WARMTH-SWING-1: the wind add this scene wrote last
+        bool wroteWind;
+        // SNOW-NAN-1 (Coder 3, 12-31): a pad with a wind of its own (Loop's BuildPlayRules, which holds 0 or 6 m/s) writes the add after
+        // this scene. Both then worked the weather's wind out of the other's add, and the wind grew 1.6 times a frame until it was not a
+        // number (about 190 frames). Where someone else has written the add since, the wind is theirs. On the window host the snow rig
+        // itself rewrites the add each step (StarterMild): there it is always ours, as before
+        public static bool WindIsOurs(bool windowHost, bool wrote, float lastWritten, float addNow) => windowHost || !wrote || addNow == lastWritten;
+        public static float AddFor(float want, float windNow, float lastWritten) => want - (windNow - lastWritten);
         void MildWeather(SnowRig snow)
         {
             var m = settings.mild;
@@ -176,7 +183,7 @@ namespace GE.Survival.FireScene
             // a debug weather key (Alt) or a gate changed the kind: that weather's own snowfall, its wind as set, the area's air kept
             if (snow.Weather.Kind != kindNow) { snow.Weather.FallSet = -1f; return; }
             var p = snow.Settings.weather.Get(kindNow);
-            snow.Weather.WindAdd = windAddLast = windNow - (snow.Weather.WindMs - windAddLast) + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f); /* WARMTH-SWING-1 (Lead's grant 12-28): the weather's wind BEFORE its add is its wind less the add this scene wrote last (the one its last step used). The add read back from the weather was wrong: the snow rig sets it to 0 after each step (StarterMild), so the wind stood one frame on the wanted wind and the next on the kind's own (blizzard 15 m/s) */ // PLAY-FIX-1 (3), the Lead's grant: on the weather's wind as it is blended this frame (was p.windMs, the kind's own: through the 6 s blend from dusk's clear to the night's blizzard the open wind stood near -14 m/s)
+            if (WindIsOurs(snow.Host is GE.Survival.Core.IWindowSave, wroteWind, windAddLast, snow.Weather.WindAdd)) { wroteWind = true; snow.Weather.WindAdd = windAddLast = AddFor(windNow, snow.Weather.WindMs, windAddLast) + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f); } /* WARMTH-SWING-1 (Lead's grant 12-28): the weather's wind BEFORE its add is its wind less the add this scene wrote last (the one its last step used). The add read back from the weather was wrong: the snow rig sets it to 0 after each step (StarterMild), so the wind stood one frame on the wanted wind and the next on the kind's own (blizzard 15 m/s) */ // PLAY-FIX-1 (3), the Lead's grant: on the weather's wind as it is blended this frame (was p.windMs, the kind's own: through the 6 s blend from dusk's clear to the night's blizzard the open wind stood near -14 m/s)
             snow.Weather.FallSet = kindNow == m.kind ? m.fallCmH : kindNow == settings.nightKind ? settings.nightFallCmH : 0f; // dusk: none
             if (one.Clock == null) { one.AirShiftC = m.dayAirC + ColdShiftC - p.airC; return; }
             // the air the rig will give (the weather's air + the clock's cooling) moved onto the area's own day/night air
