@@ -147,6 +147,7 @@ namespace GE.Survival.Loop
         void Update()
         {
             if (!Find()) return;
+            KeepLaid();
             // some of them are made at run time
             if (!haul) haul = bag.GetComponent<LoopHaul>();
             if (!craft) craft = bag.GetComponent<LoopCraft>();
@@ -281,9 +282,59 @@ namespace GE.Survival.Loop
                 twin.Freeze();
                 var outward = side == 0f ? right : (right * side + ahead * 0.4f).normalized;
                 wood.PlaceAt(p, at, BurnsAtB(p) ? outward : -outward);
+                laid.RemoveAll(l => l.P == p);
+                // on other wood it belongs to that heap: only one that lies on the snow is kept in its place
+                float snow = Mathf.Max(OnSnow(p.Mid, p).y, OnSnow(p.A, p).y, OnSnow(p.B, p).y);
+                if (p.Mid.y - snow < WoodBodies.DropM + 0.04f) laid.Add(new Laid { P = p, At = p.Mid, Way = (p.B - p.A).normalized });
                 return true;
             }
             return false;
+        }
+
+        sealed class Laid
+        {
+            public Fire.WoodPiece P;
+            public Vector3 At;
+            public Vector3 Way;
+        }
+        readonly List<Laid> laid = new List<Laid>();
+
+        // A burning stick melts the snow under it, and on a slope loose wood then goes downhill, some 0.4 m in a minute. One that Tab laid
+        // sinks where it lies: with every centimetre it has gone it is put back over its place, on the snow as it is now.
+        // Once it is out, taken up or put elsewhere it is loose wood again
+        void KeepLaid()
+        {
+            for (int i = laid.Count - 1; i >= 0; i--)
+            {
+                var l = laid[i];
+                var p = l.P;
+                var gone = p.Mid - l.At;
+                gone.y = 0f;
+                if (p.Held || p.Carried || !p.AnyHot || gone.magnitude > 0.3f)
+                {
+                    laid.RemoveAt(i);
+                    continue;
+                }
+                if (gone.magnitude < 0.01f) continue;
+                if (wood.Bodies == null || one == null || one.Valley == null || one.Valley.Ground == null || !wood.W.Pieces.Contains(p))
+                {
+                    laid.RemoveAt(i);
+                    continue;
+                }
+                // still first: a body that is awake writes its own place over the one given here
+                wood.Bodies.Put(p, false);
+                var half = l.Way * (p.Len * 0.5f);
+                p.A = OnSnow(l.At - half, p);
+                p.B = OnSnow(l.At + half, p);
+                p.Layout();
+                wood.Bodies.Put(p, false);
+            }
+        }
+
+        Vector3 OnSnow(Vector3 at, Fire.WoodPiece p)
+        {
+            at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + WoodFireRig.VisR(p);
+            return at;
         }
 
         const float FeetM = 0.8f;
