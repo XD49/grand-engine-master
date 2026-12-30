@@ -113,6 +113,14 @@
 - **To turn it on:** write `gear.head_lamp,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `gear.head_lamp,0`
 
+### Battery bar
+
+- **Its name in the file:** `hud.battery_bar`
+- **What it does:** a thin bar low in the place of anything with a battery, like a durability bar: pale when full, orange, then red when low, dark red when empty. Loose power cells and a spare head light show it in the pack and the hotbar. The head light on his head shows it in one small place to the right of the open pack. That place is only for looking: a click there does nothing. No number and no new gauge.
+- **Default: OFF.** Off means no bar and no place beside the pack. The head light itself needs `gear.head_lamp,1`.
+- **To turn it on:** write `hud.battery_bar,1`
+- **To turn it off again:** delete the row, or write `hud.battery_bar,0`
+
 ### Machines drop parts
 
 - **Its name in the file:** `loot.parts`

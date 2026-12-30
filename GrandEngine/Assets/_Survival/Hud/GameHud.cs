@@ -15,6 +15,8 @@ namespace GE.Survival.Hud
         public HudLook look;
         public readonly HudState State = new HudState();
         public InventoryView Pack { get; private set; }
+        /// <summary>The bars of things with a battery (hud.battery_bar)</summary>
+        public HudBatteries Batteries { get; private set; }
         /// <summary>Everything on the bottom edge stands this much higher, screen px (a test panel lies there)</summary>
         public float LiftPx;
         /// <summary>All of it away, whatever is told (a run is over)</summary>
@@ -98,6 +100,7 @@ namespace GE.Survival.Hud
             Pack.SlotBleed = look.slotBleed;
             Pack.IconOf = id => look.ThingPicture(id);
             Pack.Begin(inv, look.font, root);
+            Batteries = new HudBatteries(look, Pack, root, Art);
             return Pack;
         }
 
@@ -219,6 +222,7 @@ namespace GE.Survival.Hud
             if (laid != look.Version) Lay();
             Canvas();
             if (Pack) Pack.LiftPx = LiftPx;
+            Batteries?.Draw();
             foreach (var s in all)
             {
                 s.On = false;

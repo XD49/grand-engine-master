@@ -144,6 +144,7 @@ namespace GE.Survival.Hud
             }
             var m = Mouse.current;
             if (m == null || !bag.PackShown && view.List == "") return;
+            if (HudBatteries.Over(m.position.ReadValue())) return;
             if (m.leftButton.wasPressedThisFrame) view.Press(m.position.ReadValue(), false);
             else if (m.rightButton.wasPressedThisFrame) view.Press(m.position.ReadValue(), true);
         }
