@@ -1,0 +1,26 @@
+=== BURN-SIGN-1, batch True; FORCED: warmth and health held, he is moved by code; clock 20:04; the burn starts at 0.3 m, the faint edge at 0.6 m
+ok     a fire burns near where he wakes, 1.1 m from his feet
+ok     he can walk up to it from 1.6 m
+ok     the switch starts OFF and nothing is made
+ok     OFF, standing in it: the rule burns him (10.0 a second, 11 kW round his feet), and there is no edge, no word, no sound; the hurt edge as before
+ok     ON, 1.2 m from the flame: no sign
+ok     walking in: the edge comes 0.60 m from the flame, before it hurts (0.30 m), and not sooner
+ok     before it hurts: the edge is faint (0.32 of 1), no word and no sound
+ok     it hurts: the words 'burning: step out of the fire' stand there after 0.00 s and stay
+ok     it hurts: the edge is strong after 0.07 s (0.85 at the least)
+ok     it hurts: the first-tick sound 1 time, then the crackle (volume 0.75) and 2 grunts in 4.5 s
+ok     while he burns the orange takes the dark hurt edge's place (0.00 of it left)
+the rule meanwhile: 10.0 health a second
+read-out: he stands 1.60 m from the flame he walked to; the nearest flame is 1.22 m from his feet, 0.39 m from that one, embers none; edge 0.00, crackle 0.00, line ''
+ok     stepped out of the flames: every sign is gone after 0.39 s and stays gone
+read-out: the nearest flame lies -78 degrees off the camera's own facing, -84 off the look he steers, -84 off his body; middle of the wood 0.43 m off
+ok     the fire 0.41 m to his left: the faint edge is on that side (-0.98)
+read-out: the nearest flame lies 99 degrees off the camera's own facing, 93 off the look he steers, 93 off his body; middle of the wood 0.41 m off
+ok     the fire 0.39 m to his right: the faint edge is on that side (0.99)
+FORCED: every flame turned to embers
+ok     on embers the rule takes 1.0 health a second (the ember rate; a flame that licks up for a frame adds nothing)
+ok     on embers: the same signs, weaker (edge 0.45, crackle 0.30, the words stand there)
+read-out: he stands 1.60 m from the flame he walked to; the nearest flame is none, embers 1.22 m; edge 0.00, crackle 0.00, line 'the fire is down to embers: feed it'
+ok     stepped out of the embers: every sign is gone after 0.30 s and stays gone
+ok     switched off again while he burns: all signs are gone
+RESULT BURN-SIGN-1: PASSED
