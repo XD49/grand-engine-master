@@ -173,6 +173,32 @@ namespace GE.Survival.Loop.Tests
             Assert.AreEqual(7.3f, Most(2.5f), 0.1f, "a split stick");
         }
 
+        // from the hand to his feet: in the very next step of the fire it warms him no less than it did in his hand
+        [Test]
+        public void LaidAtHisFeetItWarmsHimAtOnce()
+        {
+            var w = new WoodFire(new WoodFireSettings());
+            var chest = new Vector3(0f, 1.2f, 0f);
+            var p = w.MakeOf("stick", 2f, 0.7f, 0.1f, new Vector3(0f, 1.2f, 0.5f), new Vector3(0f, 1.6f, 1f));
+            for (int i = 0; i < p.S.Length; i++)
+            {
+                p.S[i].S = SegState.Burning;
+                p.S[i].Heat = 1f;
+                p.S[i].Charred = true;
+            }
+            p.Held = true;
+            w.Pieces.Add(p);
+            w.Step(0.1f, Vector2.right, 0f);
+            float hand = w.FeltC(chest);
+            p.Held = false;
+            p.A = new Vector3(-0.35f, 0.02f, 0.8f);
+            p.B = new Vector3(0.35f, 0.02f, 0.8f);
+            p.Layout();
+            Assert.GreaterOrEqual(w.FeltC(chest), hand - 0.01f, "before the next step");
+            w.Step(0.1f, Vector2.right, 0f);
+            Assert.Greater(w.FeltC(chest), hand + 2f, "one step later");
+        }
+
         // frame by frame at 60 and at 20 frames a second: the draw is never over early
         [TestCase(60)]
         [TestCase(20)]

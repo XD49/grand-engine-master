@@ -244,7 +244,7 @@ namespace GE.Survival.Loop
             if (!fromBar && (wood.Hands.Count > 0 || wood.Dragged != null))
             {
                 var lit = new List<Fire.WoodPiece>(wood.Hands);
-                if (wood.DropAll() > 0) LoopSound.Play(LoopSound.PutDown, Me);
+                if (LayLit() || wood.DropAll() > 0) LoopSound.Play(LoopSound.PutDown, Me);
                 if (LoopTorch.I) foreach (var p in lit) LoopTorch.I.KeepLit(p);
                 place = -1;
             }
@@ -253,6 +253,52 @@ namespace GE.Survival.Loop
             if (bag.Inv.Selected < 0) return;
             bag.HandBack(bag.Inv.Selected, -1);
             bag.Inv.Selected = -1;
+        }
+
+        // A dropped stick counts as held until it lies still (WoodFireHold, 8 s at most), and a held one warms the hands only. So a
+        // burning stick is laid flat before his feet by the rule that lays wood on a fire: it warms him as a fire from the next step on.
+        // False: not a lone burning stick, or no plain ground there (a built floor, a drop, a steep bank): it falls, as before
+        bool LayLit()
+        {
+            var p = wood.Live;
+            if (p == null || wood.Dragged != null || wood.Hands.Count != 1 || !p.AnyHot) return false;
+            var twin = wood.TwinOf(p);
+            if (!twin || one == null || one.Valley == null || !one.Valley.Player || one.Valley.Ground == null) return false;
+            var him = one.Valley.Player.transform;
+            var ahead = him.forward;
+            ahead.y = 0f;
+            if (ahead.sqrMagnitude < 0.01f) return false;
+            ahead.Normalize();
+            var at = him.position + ahead * FeetM;
+            float ground = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+            float here = one.Valley.Ground.SurfaceHeight(him.position.x, him.position.z);
+            // he sinks into soft snow, so his feet may be well under it; over it he stands on something built
+            if (him.position.y > here + 0.3f || Mathf.Abs(ground - here) > StepM) return false;
+            if (WoodFireRig.FloorOver != null && WoodFireRig.FloorOver(at.x, at.z) > ground) return false;
+            at.y = ground;
+            if (Walled(at + Vector3.up * 0.3f)) return false;
+            // out of the hand first: PutAway alone would toss it to where he looks
+            wood.Hold.LetFall(twin, Vector3.zero);
+            wood.PutAway(p);
+            twin.Freeze();
+            wood.PlaceAt(p, at, Vector3.Cross(Vector3.up, ahead));
+            return true;
+        }
+
+        const float FeetM = 0.8f;
+        const float StepM = 0.6f;
+
+        // something solid between his chest and that spot; the wood in his own hand is none
+        bool Walled(Vector3 to)
+        {
+            var from = Me;
+            var way = to - from;
+            foreach (var hit in Physics.RaycastAll(from, way.normalized, way.magnitude, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider.transform.IsChildOf(one.Valley.Player.transform)) continue;
+                if (!hit.collider.GetComponentInParent<GE.Survival.Hold.HoldPiece>()) return true;
+            }
+            return false;
         }
 
         void BarBack(int place)

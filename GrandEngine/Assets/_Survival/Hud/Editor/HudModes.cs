@@ -143,6 +143,8 @@ namespace GE.Survival.Hud.EditorTools
             LoopTorch.On = true;
 
             yield return ModeClimb();
+            // Unity's own sign-in to its servers fails now and then; it is not the game
+            errors.RemoveAll(e => e.Contains("UnityConnectWebRequestException"));
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
             GateInput.End();
         }
@@ -171,9 +173,20 @@ namespace GE.Survival.Hud.EditorTools
             yield return Kept(4);
             if (torch) yield return TorchStill("stick_before");
             Log($"{of}, before Tab: {Parts(p)}; wind {Wood.WindMs:0.0} m/s");
+            int forced = Wood.ForcedRests;
+            float hand = O.Snow.Now.HeatC;
+            float least = hand;
+            double tab = NowS;
             yield return GateInput.Tap(LoopModes.SwitchKey);
+            // the heat on him, every frame for 1 s: from the hand to the ground it never dips
+            while (NowS - tab < 1)
+            {
+                least = Mathf.Min(least, O.Snow.Now.HeatC);
+                yield return null;
+            }
+            Say(least > hand - 0.5f && O.Snow.Now.HeatC > hand + 2f && !p.Held, $"{of}: fire heat {hand:0.0} C in his hand, never under {least:0.0} C, {O.Snow.Now.HeatC:0.0} C 1 s after Tab; held {p.Held}, it slopes {Vector3.Angle(p.B - p.A, Vector3.ProjectOnPlane(p.B - p.A, Vector3.up)):0} deg");
             Say(LoopModes.WeaponOut && Wood.Live != p, $"{of}: Tab lays it down and draws: " + ModeNow());
-            double fell = NowS;
+            double fell = tab;
             bool shown = false;
             foreach (int s in new[] { 1, 5, 20, 60 })
             {
@@ -190,7 +203,7 @@ namespace GE.Survival.Hud.EditorTools
                 shown = true;
                 double from = NowS;
                 while (p.Held && NowS - from < 12) yield return Kept(0.1);
-                Say(!p.Held, $"{of}: it counts as laid down {(from == NowS ? "within" : "after")} {NowS - fell:0.0} s; laid by force so far: {Wood.ForcedRests}");
+                Say(!p.Held, $"{of}: it counts as laid down {(from == NowS ? "within" : "after")} {NowS - fell:0.0} s; laid by force: {Wood.ForcedRests - forced}");
                 yield return Kept(4);
                 Log($"{of}: he feels {O.Snow.ShownFeltC:0.0} C, fire heat {O.Snow.Now.HeatC:0.0} C");
                 if (torch) yield return TorchStill("stick_after");
