@@ -515,7 +515,7 @@ namespace GE.Survival.CrashWatch
                 float cm = BuildSmallFire(at, outHour, n); FirePlan.Add($"{n} pieces of {cm:0.0} cm: flames planned to {Mathf.FloorToInt(outHour):00}:{Mathf.RoundToInt((outHour - Mathf.Floor(outHour)) * 60f):00}");
             }
             // layer 7: the trees the hauler felled in the dead forest, laid once with the pieces; no wood in them
-            if (L0.Lane != null) { L0.Lane.Build(crashRoot, (x, z) => T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z) + T.Gen.BornSnowM, CharMat()); Physics.SyncTransforms(); }
+            if (L0.Lane != null) { L0.Lane.Build(crashRoot, (x, z) => T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z) + T.Gen.BornSnowM, CharMat()); Physics.SyncTransforms(); if (CrashLogs.On) { var ln = L0.Lane; foreach (var d in ln.Lying) { var q = d; RealLogs().Add("felled trunk", q.A, q.B, q.ButtCm, q.TopCm, on => ln.Show(q, on)); } } }
             return true;
         } // the timing probe (the Lead 12-28): black-start time by step
         void LayCrashIn()
@@ -2061,6 +2061,8 @@ namespace GE.Survival.CrashWatch
         // Any other tree near the crash (the camp's own stand, the land's scatter) still goes, or it would stand among the forest's in a place nobody asked for; on burnt ground it leaves a charred part, in the live forest nothing
         CrashLane LaneNow => Lay != null ? Lay.Lane : null; readonly HashSet<WoodAxe.Standing> forestTrees = new HashSet<WoodAxe.Standing>();
         Transform charRoot; Material charMat; WoodAxe axe13; float treeT; readonly List<Vector3> charredAt = new List<Vector3>(); public int CharredTwice { get; private set; } bool charSaid;
+        // CRASH-LOGS-1 (crash.real_logs): the felled and burnt trunks as real wood, the burnt trees that stand as the axe's own; made with the crash, gone with it
+        CrashLogs logs; public CrashLogs LogsNow => logs; CrashLogs RealLogs() { if (!logs) { logs = crashRoot.gameObject.AddComponent<CrashLogs>(); if (!fire) fire = FindAnyObjectByType<WoodFireRig>(); logs.Begin(k => Wood(k), () => T ? T.Ground : null, fire, T.Player.transform); } return logs; }
         public bool HullTree(WoodAxe.Standing t) => hullTrees.Contains(t); // one of the few trees the hull night plants for him to cut
         void TreeZoneTick()
         {
@@ -2070,7 +2072,7 @@ namespace GE.Survival.CrashWatch
             var lane = LaneNow; forestTrees.Clear(); if (lane != null && GE.Survival.Camp.ForestWood.I) foreach (var s in GE.Survival.Camp.ForestWood.I.Standing) forestTrees.Add(s);
             for (int i = axe13.Trees.Count - 1; i >= 0; i--)
             {
-                var t = axe13.Trees[i]; if (forestTrees.Contains(t)) continue; if (t == null || t.Falling || !t.Go || t.Swings > 0 || hullTrees.Contains(t) || ZoneDist(t.At) > S.noTreeM) continue;
+                var t = axe13.Trees[i]; if (forestTrees.Contains(t) || (logs && logs.Has(t))) continue; if (t == null || t.Falling || !t.Go || t.Swings > 0 || hullTrees.Contains(t) || ZoneDist(t.At) > S.noTreeM) continue;
                 var go = t.Go; axe13.Trees.RemoveAt(i); t.Go = null; Destroy(go.gameObject);
                 // a tree laid AGAIN at a charred place: taken away, nothing new. After a restart the camp planted twice (Camp/CampRig.cs:105 through Loop/LoopRig.NewForest: this clearing took the list's first tree away, which reads there as a new forest), and each lay left its charred parts: 10 parts more than at a first start (the office, 044c93a59)
                 bool twice = false; foreach (var c in charredAt) if (Flat(c - t.At).sqrMagnitude < 0.01f) { twice = true; break; } if (twice) { CharredTwice++; Debug.Log($"CW charred stand: a '{t.Name}' laid again at ({t.At.x:0.0}, {t.At.z:0.0}), {Time.timeSinceLevelLoad:0.0} s after the scene loaded: taken away, no second charred part ({CharredTwice} so far)"); continue; }
@@ -2092,14 +2094,15 @@ namespace GE.Survival.CrashWatch
             float h = lie ? t.H : sight || u < 0.6f ? Mathf.Min(0.3f + 0.5f * v, t.H * 0.5f) : Mathf.Min(1.3f + 1.7f * v, t.H * 0.7f);
             float top = lie ? t.TopCm : Mathf.Lerp(t.ButtCm, t.TopCm, h / Mathf.Max(0.1f, t.H));
             var st = axe13.PlantAt(t.At, t.ButtCm, top, h, lie ? "charred trunk" : h < 0.9f ? "charred stump" : "charred snag"); axe13.Trees.Remove(st);
-            var go = st.Go; st.Go = null; if (!go) return; go.SetParent(charRoot, true);
+            bool real = CrashLogs.On && crashRoot, stands = real && !lie && h >= 0.9f; var go = st.Go; if (!stands) st.Go = null; if (!go) return; go.SetParent(charRoot, true);
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = charMat;
             if (lie)
             {
                 var tip = t.At + away * t.H; tip.y = T.Gen.Height(tip.x, tip.z); var dir = (tip - t.At).normalized;
-                go.rotation = Quaternion.FromToRotation(Vector3.up, dir); go.position = t.At + Vector3.up * (t.ButtCm * 0.004f); CharredTrunks++;
+                go.rotation = Quaternion.FromToRotation(Vector3.up, dir); go.position = t.At + Vector3.up * (t.ButtCm * 0.004f); CharredTrunks++; if (real) { var pic = go.gameObject; RealLogs().Add("burnt trunk", go.position, go.position + dir * h * GE.Survival.Core.SizeLook.Tall, t.ButtCm, t.TopCm, on => { if (pic) pic.SetActive(on); }); }
             }
-            else if (h >= 0.9f) { go.rotation = Quaternion.AngleAxis(3f + 9f * u, Vector3.Cross(Vector3.up, away)); CharredSnags++; }
+            else if (h >= 0.9f) { go.rotation = Quaternion.AngleAxis(3f + 9f * u, Vector3.Cross(Vector3.up, away)); CharredSnags++;
+                if (stands) { var lean = go.rotation; RealLogs().AddTree(st, () => { var s2 = axe13.PlantAt(t.At, t.ButtCm, top, h, "charred snag"); s2.Go.SetParent(charRoot, true); s2.Go.rotation = lean; foreach (var r in s2.Go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = charMat; return s2; }); axe13.Trees.Add(st); } }
             else CharredStumps++;
         }
         // the world's own loose dead wood near the hull fire goes as it is made real; wood he has had in his hands is never touched
