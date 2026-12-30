@@ -73,16 +73,16 @@ namespace GE.Survival.FireScene
             return depthM < 0.03f || p.UntouchedTop(xz.x, xz.y) - p.TopHeight(xz.x, xz.y) > 0.5f * depthM; // nothing new to press: is it there
         }
         readonly System.Collections.Generic.List<(long K, float M, float Packed)> took = new System.Collections.Generic.List<(long K, float M, float Packed)>();
-        public float Sink(Vector2 xz, float r, float rimM, float k0, float k1)
+        public float Sink(Vector2 xz, float r0, float r1, float rimM, float k0, float k1)
         {
-            var D = field.Data; float c = D.Cell, r2 = r + Mathf.Max(0.01f, rimM), had = LooseAt(xz); took.Clear();
+            var D = field.Data; float c = D.Cell, r2 = r1 + Mathf.Max(0.01f, rimM), had = LooseAt(xz); took.Clear();
             int i0 = Mathf.Max(0, Mathf.FloorToInt((xz.x - r2 - D.Origin.x) / c)), i1 = Mathf.Min(D.Nx - 1, Mathf.CeilToInt((xz.x + r2 - D.Origin.x) / c));
             int j0 = Mathf.Max(0, Mathf.FloorToInt((xz.y - r2 - D.Origin.y) / c)), j1 = Mathf.Min(D.Nz - 1, Mathf.CeilToInt((xz.y + r2 - D.Origin.y) / c));
             int a0 = int.MaxValue, b0 = int.MaxValue, a1 = -1, b1 = -1;
             for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
             {
                 float dx = D.Origin.x + i * c - xz.x, dz = D.Origin.y + j * c - xz.y, d = Mathf.Sqrt(dx * dx + dz * dz); if (d > r2) continue;
-                float gone = 1f - Mathf.SmoothStep(0f, 1f, (d - r) / Mathf.Max(0.01f, rimM)), was = 1f - k0 * gone, now = 1f - k1 * gone; if (was <= 1e-4f) continue;
+                float was = 1f - k0 * (1f - Mathf.SmoothStep(0f, 1f, (d - r0) / Mathf.Max(0.01f, rimM))), now = 1f - k1 * (1f - Mathf.SmoothStep(0f, 1f, (d - r1) / Mathf.Max(0.01f, rimM))); if (was <= 1e-4f) continue;
                 int n = D.Index(i, j); float t = field.DepthOf(n) * (1f - Mathf.Max(0f, now) / was); if (t <= 0f) continue;
                 float l = D.LooseAt(i, j); D.AddSnowQuiet(i, j, -t); l -= D.LooseAt(i, j); if (l > 0f) took.Add((((long)i << 32) | (uint)j, l, 0f));
                 if (i < a0) a0 = i; if (j < b0) b0 = j; if (i > a1) a1 = i; if (j > b1) b1 = j;

@@ -23,9 +23,9 @@ namespace GE.Survival.Fire
         float BowlAt(Vector2 xz, out float radiusM);
         /// <summary>Press the hollow: depthM is the whole depth under the snow top. False: the snow takes none here (too steep)</summary>
         bool Bowl(Vector2 xz, float radiusM, float depthM, float edgeM);
-        /// <summary>Take the grid's snow down from share k0 to share k1 of the way to a pit of radius r with a rim of rimM, the floor of
+        /// <summary>Take the grid's snow down from share k0 of the way to a pit of radius r0 to share k1 of one of r1, both with a rim of rimM, the floor of
         /// what is pressed there staying where it is. Returns the loose snow taken in the middle, m</summary>
-        float Sink(Vector2 xz, float r, float rimM, float k0, float k1);
+        float Sink(Vector2 xz, float r0, float r1, float rimM, float k0, float k1);
     }
 
     public sealed class FirePits
@@ -131,8 +131,8 @@ namespace GE.Survival.Fire
             if (p.Kw < s.hollowKw) p.R = Mathf.Max(p.R, Mathf.Min(MostM(s, p.Kw), p.R + (s.hollowM - s.hollowStartM) / Mathf.Max(0.1f, s.hollowGrowS) * Mathf.Max(1f, p.Kw) * st));
             else
             {
-                float k = Mathf.Min(1f, p.Turn + st / Mathf.Max(0.1f, s.hollowToPitS)); p.R += (s.pitStartM - p.R) * (k - p.Turn) / Mathf.Max(1e-4f, 1f - p.Turn);
-                p.Depth = Mathf.Max(0f, p.Depth - bowl.Sink(p.At, p.R, s.pitRimM, p.Turn, k)); p.Turn = k; top = w.Snow.SurfaceAt(p.At);
+                float k = Mathf.Min(1f, p.Turn + st / Mathf.Max(0.1f, s.hollowToPitS)), r0 = p.R; p.R += (s.pitStartM - p.R) * (k - p.Turn) / Mathf.Max(1e-4f, 1f - p.Turn);
+                p.Depth = Mathf.Max(0f, p.Depth - bowl.Sink(p.At, r0, p.R, s.pitRimM, p.Turn, k)); p.Turn = k; top = w.Snow.SurfaceAt(p.At);
             }
             p.Top = top; if (p.Turn >= 1f - 1e-4f) { p.Hollow = false; p.R = s.pitStartM; p.Depth = 0f; return false; }
             if (p.Depth > 0.005f && !bowl.Bowl(p.At, p.R, p.Depth, p.Edge)) p.Depth = 0f;
