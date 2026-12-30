@@ -25,8 +25,8 @@ A3. the same hut on ONE column under the middle (the floor's square)
    fewest columns for the whole hut, rule 3 fading strength: 1 at ((0, 0),)
 
 B. 6 x 6 on 20 degrees, 9 columns by eye, beams round the edge (10), walls on the edge (20), 16 floors inside
-   rule H  his rule (pick): beam squares 20 of 20, floors 15 of 16, walls 20 of 20
-   rule H- straight only  : beam squares 20 of 20, floors 15 of 16, walls 20 of 20
+   rule H  his rule (pick): beam squares 20 of 20, floors 16 of 16, walls 20 of 20   ALL HOLD
+   rule H- straight only  : beam squares 20 of 20, floors 16 of 16, walls 20 of 20   ALL HOLD
    rule 1 flat 3 (20 Dec) : beam squares 20 of 20, floors 16 of 16, walls 20 of 20   ALL HOLD
    rule 2 reach and span  : beam squares 20 of 20, floors 16 of 16, walls 20 of 20   ALL HOLD
    rule 3 fading strength : beam squares 20 of 20, floors 16 of 16, walls 20 of 20   ALL HOLD
@@ -36,8 +36,8 @@ B2. the same on the 4 corner columns only
    rule 1 flat 3 (20 Dec) : beam squares 20 of 20, floors 12 of 16, walls 20 of 20
    rule 2 reach and span  : beam squares 20 of 20, floors 16 of 16, walls 20 of 20   ALL HOLD
    rule 3 fading strength : beam squares 20 of 20, floors 14 of 16, walls 20 of 20
-   fewest columns for the whole 6 x 6, rule H  his rule (pick): 5 at ((0, 0), (1, 2), (1, 5), (3, 3), (5, 2))
-   fewest columns for the whole 6 x 6, rule H- straight only: 6 at ((0, 1), (1, 2), (2, 0), (2, 5), (3, 3), (5, 1))
+   fewest columns for the whole 6 x 6, rule H  his rule (pick): 4 at ((0, 0), (1, 5), (2, 2), (5, 2))
+   fewest columns for the whole 6 x 6, rule H- straight only: 5 at ((0, 1), (2, 0), (2, 2), (2, 5), (5, 1))
    fewest columns for the whole 6 x 6, rule 1 flat 3 (20 Dec): 3 at ((0, 0), (1, 5), (5, 2))
    fewest columns for the whole 6 x 6, rule 2 reach and span: 3 at ((0, 0), (1, 5), (5, 0))
 
@@ -81,10 +81,29 @@ G. A ROOM: walls round the edge, a roof of floor units over all of it; roof squa
    5 x 5 outside (3 x 3 clear inside): his rule 24 of 25, today 25 of 25
    6 x 6 outside (4 x 4 clear inside): his rule 32 of 36, today 36 of 36
    8 x 8 outside (6 x 6 clear inside): his rule 48 of 64, today 64 of 64
-   a platform on ONE post: his rule 5 squares, today 25
+   a platform on ONE post: his rule 9 squares, today 25
    5 x 5 room with two beams across the middle: beam squares 4 of 4, roof 21 of 21
    8 x 8 room (6 clear) with two beam lines across: beam squares 16 of 16, roof 48 of 48
    6 x 6 room (4 clear) with two beams from one wall, rule H: beam squares 4 of 4, roof 32 of 32
    6 x 6 room (4 clear) with two beams from one wall, rule H-: beam squares 4 of 4, roof 32 of 32
    5 x 5 room with two beams, rule H-: beam squares 4 of 4, roof 21 of 21
    5 x 5 room with ONE beam laid inside, not on a wall top: beam squares 0 of 2, roof 23 of 23
+
+G2. ROOMS under the decided rule (H-, corners count): the fewest beams, searched
+   5 x 5 outside (3 clear): 1 beam(s), for example (((0, 1), (1, 1)),)
+   6 x 6 outside (4 clear): 2 beam(s), for example (((0, 2), (1, 2)), ((2, 2), (3, 2)))
+   7 x 7 outside (5 clear): 2 beam(s), for example (((0, 3), (1, 3)), ((2, 3), (3, 3)))
+   8 x 8 outside (6 clear): more than 3 beams
+   8 x 8 with two beam lines across (8 beams): True
+   a platform on ONE post, corners counted: 9 squares (3 x 3)
+
+V. VALHEIM (a model, 2 m pieces) beside OURS (1 m squares), all in metres
+   ours: column any height; floor out 1; beam out 3 (4 with the column's own square); bridge 6 clear; flat roof 2 clear with nothing, 6 with beams from the walls
+   wood      reading S: column 16 m; a floor or beam out past a 2 m wall 6 m; a bridge between two 2 m columns 12 m clear; a flat roof with nothing under it 12 m clear
+   wood      reading M: column 36 m; a floor or beam out past a 2 m wall 18 m; a bridge between two 2 m columns 36 m clear; a flat roof with nothing under it 36 m clear
+   core wood reading S: column 20 m; a floor or beam out past a 2 m wall 8 m; a bridge between two 2 m columns 16 m clear; a flat roof with nothing under it 16 m clear
+   core wood reading M: column 52 m; a floor or beam out past a 2 m wall 26 m; a bridge between two 2 m columns 52 m clear; a flat roof with nothing under it 52 m clear
+R. cost 1, health 60: L: most gained 0, 60 scratches mended cost 60, then take-down gives 1; A: most gained 0, 60 scratches mended cost 1, then take-down gives 1; B: most gained 0, 60 scratches mended cost 1, then take-down gives 1
+R. cost 2, health 40: L: most gained 0, 60 scratches mended cost 60, then take-down gives 2; A: most gained 0, 60 scratches mended cost 3, then take-down gives 2; B: most gained 0, 60 scratches mended cost 3, then take-down gives 2
+R. cost 3, health 60: L: most gained 0, 60 scratches mended cost 60, then take-down gives 3; A: most gained 0, 60 scratches mended cost 3, then take-down gives 3; B: most gained 0, 60 scratches mended cost 3, then take-down gives 3
+R. cost 4, health 120: L: most gained 0, 60 scratches mended cost 60, then take-down gives 4; A: most gained 0, 60 scratches mended cost 2, then take-down gives 4; B: most gained 0, 60 scratches mended cost 2, then take-down gives 4

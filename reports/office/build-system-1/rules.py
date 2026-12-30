@@ -16,6 +16,7 @@
 # In every rule a wall holds if what it stands on holds.
 import itertools
 D4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+D8 = D4 + ((1, 1), (1, -1), (-1, 1), (-1, -1))   # his answer of 30 Dec: a floor's 1 square counts corners too (beams stay along their row)
 OUT, SPAN = 4, 8
 UP, SIDE, SIDE_BEAM, MIN = 10, 25, 12, 10
 def bfs(start, cells, lim):
@@ -79,7 +80,7 @@ def rule3(cols, beams, floors):
 NOBEAM, BEAM = 1, 3
 def his_floors(cols, held, floors):
     out = {f for f in floors if f in cols}
-    return out | {f for f in floors if any((f[0] + d[0], f[1] + d[1]) in held or (f[0] + d[0], f[1] + d[1]) in cols for d in D4)} if NOBEAM == 1 else out
+    return out | {f for f in floors if any((f[0] + d[0], f[1] + d[1]) in held or (f[0] + d[0], f[1] + d[1]) in cols for d in D8)} if NOBEAM == 1 else out
 def ruleH(cols, beams, floors):
     live = [tuple(b) for b in beams]
     while True:
@@ -188,3 +189,95 @@ bm = [((0, 2), (1, 2)), ((2, 2), (3, 2))]; fl = {(i, j) for i in range(n) for j 
 hb, hf = ruleHs({c: 2 for c in edge}, bm, fl); print(f"   5 x 5 room with two beams, rule H-: beam squares {len(hb)} of 4, roof {len(hf)} of {len(fl)}")
 bm = [((1, 2), (2, 2))]; fl = {(i, j) for i in range(n) for j in range(n)} - {s for b in bm for s in b}
 hb, hf = ruleH({c: 2 for c in edge}, bm, fl); print(f"   5 x 5 room with ONE beam laid inside, not on a wall top: beam squares {len(hb)} of 2, roof {len(hf)} of {len(fl)}")
+
+# --- G2. after his answers of 30 Dec: corners count for a floor's 1; a beam needs a column or wall under its own row (H-)
+print("\nG2. ROOMS under the decided rule (H-, corners count): the fewest beams, searched")
+def room_ok(n, bm):
+    edge = {(i, j) for i in range(n) for j in range(n) if i in (0, n - 1) or j in (0, n - 1)}; bs = {s for b in bm for s in b}
+    fl = {(i, j) for i in range(n) for j in range(n)} - bs; hb, hf = ruleHs({c: 2 for c in edge}, bm, fl); return len(hb) == len(bs) and len(hf) == len(fl)
+for n in (5, 6, 7, 8):
+    cand = [((i, j), (i + 1, j)) for j in range(1, n - 1) for i in range(0, n - 1)] + [((i, j), (i, j + 1)) for i in range(1, n - 1) for j in range(0, n - 1)]
+    found = None
+    for k in range(0, 5 if n < 8 else 4):
+        for bm in itertools.combinations(cand, k):
+            sq = [s for b in bm for s in b]
+            if len(sq) == len(set(sq)) and room_ok(n, list(bm)): found = bm; break
+        if found is not None: break
+    print(f"   {n} x {n} outside ({n - 2} clear): " + (f"{len(found)} beam(s), for example {found}" if found is not None else f"more than {4 if n < 8 else 3} beams"))
+print("   8 x 8 with two beam lines across (8 beams):", room_ok(8, [((i, j), (i + 1, j)) for j in (2, 5) for i in (0, 2, 4, 6)]))
+print("   a platform on ONE post, corners counted:", len(ruleHs({(0, 0): 1}, [], {(i, j) for i in range(-4, 5) for j in range(-4, 5)})[1]), "squares (3 x 3)")
+
+# --- V. VALHEIM beside ours, in metres. A MODEL of their rule from the numbers in BUILD-RESEARCH-1, not their code.
+#   Their pieces are 2 m (pole, beam, floor). A piece on the ground has its material's max. Each piece further on loses a share:
+#   going up `up`, going sideways `side`. It holds while it has more than `min`. The sources disagree on how the loss adds up:
+#   reading S (subtracting): each piece loses max x share.   reading M (multiplying): each piece keeps (1 - share) of the last.
+VAL = {"wood": (100, 10, 1 / 8, 1 / 5), "core wood": (140, 10, 1 / 10, 1 / 6)}
+def links(mx, mn, start, share, mode):
+    k = 0; s = start
+    while True:
+        s = s - mx * share if mode == "S" else s * (1 - share)
+        if s <= mn: return k
+        k += 1
+def first_up(mx, share, mode): return mx - mx * share if mode == "S" else mx * (1 - share)
+def valheim(mat, mode):
+    mx, mn, up, side = VAL[mat]
+    col = 2 * (1 + links(mx, mn, mx, up, mode))                       # poles stacked from the ground
+    out = 2 * links(mx, mn, first_up(mx, up, mode), side, mode)       # pieces past the one lying on a 2 m wall or pole
+    return col, out
+print("\nV. VALHEIM (a model, 2 m pieces) beside OURS (1 m squares), all in metres")
+print("   ours: column any height; floor out 1; beam out 3 (4 with the column's own square); bridge 6 clear; flat roof 2 clear with nothing, 6 with beams from the walls")
+for mat in VAL:
+    for mode in "SM":
+        col, out = valheim(mat, mode)
+        print(f"   {mat:9} reading {mode}: column {col} m; a floor or beam out past a 2 m wall {out} m; a bridge between two 2 m columns {2 * out} m clear; a flat roof with nothing under it {2 * out} m clear")
+
+# --- R. TAKE-DOWN ROUNDED DOWN (his answer 6): what mending should cost. Three ways, each tried in 20 000 random orders.
+#   L "by lines" (this page until now): a piece holds exactly floor(cost x health share); a mend that lifts health across a line takes a stick.
+#   A "pay first": the piece counts the wood in it as a fraction; a mend takes a stick BEFORE health may pass the wood in it.
+#   B "pay last" (THE PICK): the same count; mending runs ahead of the wood by up to one stick's worth, THEN takes a stick.
+#   In A and B: wood = what was paid, less cost x (health lost) / full health; take-down gives floor(wood).
+import random
+def trial(way, C, H, rnd, steps=40):
+    h = H; W = C * H; paid = C; got = 0; alive = True     # W = wood in the piece, in 1/H sticks
+    for _ in range(steps):
+        op = rnd.choice("dmmt")
+        if not alive: paid += C; h = H; W = C * H; alive = True; continue
+        if op == "d":
+            d = rnd.randint(1, 12); d = min(d, h); h -= d; W -= C * d
+            if way == "L": W = (C * h // H) * H
+            if h == 0: alive = False
+        elif op == "m":
+            for _ in range(6):                               # one hit = 6 health, a point at a time
+                if h == H: break
+                if way == "L":
+                    if C * (h + 1) // H > C * h // H: paid += 1
+                    h += 1; W = (C * h // H) * H
+                elif way == "A":
+                    if C * (h + 1) > W: paid += 1; W += H
+                    h += 1
+                else:
+                    h += 1
+                    if C * h - W >= H: paid += 1; W += H
+        else:
+            got += max(0, W // H); alive = False
+    return paid, got
+for C, H in ((1, 60), (2, 40), (3, 60), (4, 120)):
+    row = []
+    for way in "LAB":
+        rnd = random.Random(7); worst = max(g - p for p, g in (trial(way, C, H, rnd) for _ in range(20000)))
+        # the bad case: one point of damage, mended, 60 times over on one piece
+        h = H; W = C * H; paid = 0
+        for _ in range(60):
+            h -= 1; W -= C
+            if way == "L":
+                W = (C * h // H) * H
+                if C * (h + 1) // H > C * h // H: paid += 1
+                h += 1; W = (C * h // H) * H
+            elif way == "A":
+                if C * (h + 1) > W: paid += 1; W += H
+                h += 1
+            else:
+                h += 1
+                if C * h - W >= H: paid += 1; W += H
+        row.append(f"{way}: most gained {worst}, 60 scratches mended cost {paid}, then take-down gives {max(0, W // H)}")
+    print(f"R. cost {C}, health {H}: " + "; ".join(row))
