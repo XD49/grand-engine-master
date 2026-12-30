@@ -36,20 +36,26 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             if (!logs) { Say($"RESULT logs seed {T.Seed} OFF: {logsBad} FAIL"); Done(logsBad == 0 ? 0 : 1); yield break; }
 
+            int drawn = 0; System.Action<UnityEngine.Rendering.ScriptableRenderContext, Camera> onCam = (c, m) => { if (m.cameraType == CameraType.Game && m.targetTexture == null) drawn++; };
+            if (!Application.isBatchMode) { var gv = UnityEditor.EditorWindow.GetWindow(typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.GameView")); gv.Show(); gv.maximized = true; gv.Focus(); Application.runInBackground = true; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return Wait(3f); }
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += onCam;
             // 1b the same places in the same run, real and drawn by turns: what the real ones cost, the drawing with it when there is a window
             foreach (var (name, at) in new[] { ("the wake place", L.Stand), ("the lane", mid) })
             {
-                O.Move.Place(new Vector3(at.x, r.GroundY(at.x, at.y), at.y), CrashLayout.Bearing(L.UpSlide)); var sums = new float[2]; var ns = new int[2]; var all = new[] { new List<float>(), new List<float>() }; int real = 0;
+                O.Move.Place(new Vector3(at.x, r.GroundY(at.x, at.y), at.y), CrashLayout.Bearing(L.UpSlide)); var sums = new float[2]; var ns = new int[2]; var all = new[] { new List<float>(), new List<float>() }; int real = 0; drawn = 0; int f0a = Time.frameCount;
                 for (int turn = 0; turn < 6; turn++)
                 {
                     int k = turn % 2; logs.Paused = k == 1; yield return Wait(8f); if (k == 0) real = Mathf.Max(real, logs.RealNow);
                     for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 8f;) { if (cb) { cb.Warmth = 100f; cb.Health = 100f; } yield return null; float x = Time.unscaledDeltaTime * 1000f; sums[k] += x; ns[k]++; all[k].Add(x); }
                 }
-                logs.Paused = false; foreach (var a in all) a.Sort();
-                Say($"  frame by turns at {name} ({(Application.isBatchMode ? "no window" : $"with a window, {Screen.width} x {Screen.height}")}): {real} trunks real mean {sums[0] / ns[0]:0.00} ms, middle {all[0][ns[0] / 2]:0.00}, slowest in a hundred {all[0][(int)(ns[0] * 0.99f)]:0.00}; all drawn mean {sums[1] / ns[1]:0.00}, middle {all[1][ns[1] / 2]:0.00}, slowest in a hundred {all[1][(int)(ns[1] * 0.99f)]:0.00}");
+                int fr = Time.frameCount - f0a, dr = drawn; logs.Paused = false; foreach (var a in all) a.Sort();
+                Say($"  frame by turns at {name} ({(Application.isBatchMode ? "no window" : $"with a window, {Screen.width} x {Screen.height}")}; the game's camera drew {dr} times in {fr} frames): {real} trunks real mean {sums[0] / ns[0]:0.00} ms, middle {all[0][ns[0] / 2]:0.00}, slowest in a hundred {all[0][(int)(ns[0] * 0.99f)]:0.00}; all drawn mean {sums[1] / ns[1]:0.00}, middle {all[1][ns[1] / 2]:0.00}, slowest in a hundred {all[1][(int)(ns[1] * 0.99f)]:0.00}");
             }
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= onCam;
+            if (!Application.isBatchMode) GGate(drawn > 0, "the game view was really drawn, so the times hold the drawing");
             if (HasArg("-cwFrameOnly")) { Say($"RESULT logs seed {T.Seed} ON, the frame time only: {logsBad} FAIL"); Done(logsBad == 0 ? 0 : 1); yield break; }
 
+            yield return Wait(8f);
             // 2 near ones real, far ones drawn, none both, none lost
             string Both() { int two = 0, none = 0; foreach (var l in logs.Logs) { if (l.His) continue; bool real = l.P != null && fire.W.Pieces.Contains(l.P); bool drawn = false; foreach (var d in lane.Lying) if ((d.A - l.A).sqrMagnitude < 1e-4f) drawn = d.Shown && d.Col.enabled; if (l.Name == "burnt trunk") continue; if (real && drawn) two++; if (!real && !drawn) none++; } return two + none == 0 ? "" : $"{two} both real and drawn, {none} neither"; }
             GGate(logs.RealNow > 0 && Both() == "", $"in the lane {logs.RealNow} trunks are real, {logs.HisNow} his; {(Both() == "" ? "each trunk is real or drawn, never both" : Both())}");

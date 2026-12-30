@@ -60,10 +60,10 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             if (!running) return;
             if (EditorApplication.isPlaying && !hush) { hush = Object.FindAnyObjectByType<GE.Survival.Camp.PlayLog>(); if (hush) { hush.enabled = false; if (Time.timeScale == 0f) { Time.timeScale = 1f; AudioListener.volume = 1f; Say("the play log had paused the game before the gate could stop it: let go"); } } } // the play log pauses the game when someone clicks another window: a gate stood still for 25 minutes (12-25; the same line as WatchBeamTools)
-            if (EditorApplication.timeSinceStartup - t0 > (Cw30 || CwSwim || CwIce || Cw40 || Cw22 || CwBerm || CwRound || CwRoofs ? 3000 : 1500)) { Say("TIMEOUT"); Done(2); return; }
+            if (EditorApplication.timeSinceStartup - t0 > (Cw30 || CwSwim || CwIce || Cw40 || Cw22 || CwBerm || CwLogs || CwRound || CwRoofs ? 3000 : 1500)) { Say("TIMEOUT"); Done(2); return; }
             if (stop22) { if (EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode) return; stop22 = false; Next22(); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return; WallWatch();
-            try { if (CwCoreF) { if (cb30) { cb30.Hold = true; cb30.Warmth = cb30.Health = 100f; } } if (Cw30 || CwSwim || CwIce || Cw40 || CwCoreF) GE.Survival.Loop.EditorTools.GateInput.Tick(); if (CwSwim || CwIce) LookSw(); if (PatrolNight || Cw34 || Cw35) Guard(); if (Cw35) Keep35(); var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
+            try { if (CwCoreF) { if (cb30) { cb30.Hold = true; cb30.Warmth = cb30.Health = 100f; } } if (Cw30 || CwSwim || CwIce || Cw40 || CwCoreF || CwLogs) GE.Survival.Loop.EditorTools.GateInput.Tick(); if (CwSwim || CwIce) LookSw(); if (PatrolNight || Cw34 || Cw35) Guard(); if (Cw35) Keep35(); var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
             catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
