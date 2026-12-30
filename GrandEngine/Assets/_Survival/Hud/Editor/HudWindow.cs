@@ -31,6 +31,7 @@ namespace GE.Survival.Hud.EditorTools
         }
 
         static OneWindowView Win => H ? H.Window : null;
+        static string Sign => H ? H.Written(HudParts.ModeSign) : ""; // what the sign shows (the state is cleared after each draw)
         static IEnumerator WindowStill(string name)
         {
             yield return Kept(0.5);
@@ -76,11 +77,11 @@ namespace GE.Survival.Hud.EditorTools
             var bag = Object.FindAnyObjectByType<LoopInventory>();
             var v = bag.Inv;
 
-            // switch off: I opens the old pack, and no window is made
-            yield return GateInput.Tap(Key.I);
-            Say(bag.PackShown && H.Pack.Open && !Win, "off: I opens the old pack, no window");
-            yield return GateInput.Tap(Key.I);
-            Say(!bag.PackShown, "off: I closes it");
+            // switch off: today's pack key opens the old pack, and no window is made
+            yield return GateInput.Tap(LoopModes.PackKey);
+            Say(bag.PackShown && H.Pack.Open && !Win, $"off: {LoopModes.PackKey} opens the old pack, no window");
+            yield return GateInput.Tap(LoopModes.PackKey);
+            Say(!bag.PackShown, $"off: {LoopModes.PackKey} closes it");
 
             OneWindow.On = true;
             yield return Kept(1);
@@ -103,7 +104,7 @@ namespace GE.Survival.Hud.EditorTools
             int nSticks = Count(v, "stick"), nCells = Count(v, CellPower.PowerCell), nCobble = Count(v, "cobble");
 
             // the mode sign, window shut
-            Say(H.State.Mode == "WORK" && !LoopModes.WeaponOut, $"the sign says {H.State.Mode} in work mode");
+            Say(Sign == "WORK" && !LoopModes.WeaponOut, $"the sign says {Sign} in work mode");
             yield return WindowStill("sign_work");
 
             // I opens the one window; the old pack stays shut; the bar of 10 is below it
@@ -145,22 +146,24 @@ namespace GE.Survival.Hud.EditorTools
             yield return GateInput.Tap(Key.Escape);
             GateInput.Mouse(false); yield return Frames(3);
             Say(!bag.PackShown && !Win.Open && v.Slots[empty].Count == 2, "Esc shut the window mid-drag and nothing moved");
-            Say(Cursor.lockState == CursorLockMode.Locked, $"the cursor is locked again ({Cursor.lockState})");
+            if (Application.isBatchMode) Log($"   --   the cursor: not checked in batch mode, there is no window to lock it to ({Cursor.lockState})");
+            else Say(Cursor.lockState == CursorLockMode.Locked, $"the cursor is locked again ({Cursor.lockState})");
 
             // FIGHT: Tab with the rifle, the sign follows, I does not open the window while the rifle is out... (the bar hides in fight mode)
             yield return GateInput.Tap(LoopModes.SwitchKey);
             yield return Kept(2);
-            Say(LoopModes.WeaponOut && H.State.Mode == "FIGHT", $"Tab: the sign says {H.State.Mode}");
+            Say(LoopModes.WeaponOut && Sign == "FIGHT", $"Tab: the sign says {Sign}");
             yield return WindowStill("sign_fight");
             yield return GateInput.Tap(LoopModes.SwitchKey);
             yield return Kept(2);
-            Say(!LoopModes.WeaponOut && H.State.Mode == "WORK", $"Tab back: the sign says {H.State.Mode}");
+            Say(!LoopModes.WeaponOut && Sign == "WORK", $"Tab back: the sign says {Sign}");
 
             // the switch off again: the old pack is back, the window is shut
             OneWindow.On = false;
-            yield return GateInput.Tap(Key.I);
-            Say(bag.PackShown && H.Pack.Open && !Win.Open, "switch off again: I opens the old pack, the window stays shut");
-            yield return GateInput.Tap(Key.I);
+            yield return Frames(3);
+            yield return GateInput.Tap(LoopModes.PackKey);
+            Say(bag.PackShown && H.Pack.Open && !Win.Open, $"switch off again: {LoopModes.PackKey} opens the old pack, the window stays shut");
+            yield return GateInput.Tap(LoopModes.PackKey);
             keepWell = false;
             GateInput.End();
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
