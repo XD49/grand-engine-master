@@ -354,10 +354,12 @@ namespace GE.Survival.Hud.EditorTools
             Fine.PressSole(foot, Vector3.forward, 0.16f, 0.07f, O.Valley.Ground.FirmHeight(foot.x, foot.z));
             yield return Kept(2);
             yield return HollowStill("sq1_one_footprint", foot);
+            Log("one footprint: " + Seam(foot));
             int n = Fine.PressBowl(bare, 0.35f, 0.14f, 0.15f);
             Log($"PressBowl alone, no fire: {n} points");
             yield return Kept(2);
             yield return HollowStill("sq2_bowl_alone", bare);
+            Log("PressBowl alone: " + Seam(bare));
 
             var chunks = O.Valley.Chunks.GetComponentsInChildren<MeshRenderer>(true);
             var prints = Fine.GetComponentsInChildren<MeshRenderer>(true).Where(r => !chunks.Contains(r)).ToArray();
@@ -388,6 +390,38 @@ namespace GE.Survival.Hud.EditorTools
             while (w.MoveNext()) { Keep(); yield return w.Current; }
             yield return Kept(2);
             yield return HollowStill("sq7_his_own_steps", Ground(he + new Vector3(5f, 0f, 12f)));
+            Log("his own steps: " + Seam(Ground(he + new Vector3(5f, 0f, 12f))));
+
+            // the hollow under a real fire, fed until it is today's pit: the seam before, during and after, measured on the drawn meshes
+            FirePits.SmallOn = true;
+            O.Move.Place(Ground(he + new Vector3(0f, 0f, -20f)), 90f);
+            yield return Kept(4);
+            var fed = Ground(he + new Vector3(4f, 0f, -20f));
+            yield return HollowStill("sq8_fed_0_before", fed);
+            var first = DropStick(fed);
+            foreach (int s in new[] { 5, 30, 60 })
+            {
+                yield return Kept(s == 5 ? 5 : s == 30 ? 25 : 30);
+                yield return HollowStill($"sq8_fed_1_one_stick_{s}s", fed);
+                Log($"one stick, {s} s: {Hole(first.Mid)}; {Seam(fed)}");
+            }
+            bool half = false, over = false;
+            var fire = new List<WoodPiece> { first };
+            var kind = WoodFire.Kinds.First(k => k.kind == "stick");
+            for (int s = 0; s < 240 && !over; s += 10)
+            {
+                if (s % 20 == 0 && fire.Count < 8) fire.Add(HollowPiece("stick", kind.cm, kind.len, first.Mid + Vector3.up * (0.05f + 0.02f * fire.Count), fire.Count * 50f));
+                yield return Fed(fire, 10);
+                var h = HoleOf(fed);
+                if (h == null) continue;
+                Log($"fed, {s + 10} s, {fire.Count} sticks: {Hole(fed)}; {Seam(fed)}");
+                if (!half && h.Hollow && h.Turn > 0.3f) { half = true; yield return HollowStill("sq8_fed_2_half_over", fed); }
+                if (!h.Hollow) { over = true; yield return HollowStill("sq8_fed_3_just_a_pit", fed); }
+            }
+            yield return Fed(fire, 60);
+            Say(over, "the fed fire went over into a pit");
+            yield return HollowStill("sq8_fed_4_pit", fed);
+            Log($"the pit in the end: {Seam(fed)}");
 
             // a stick left alone: its light and flame when he is back, and ten seconds on
             FirePits.SmallOn = true;
@@ -407,6 +441,62 @@ namespace GE.Survival.Hud.EditorTools
                 yield return Kept(1);
             }
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
+        }
+        // the drawn meshes within 2.5 m: the largest step between two fine tiles at a point both draw, and between a fine tile and the
+        // ground piece at a ground point both draw (the ground sinks its points under the fine layer, those are left out), in mm; and
+        // how far their normals lean apart there, deg, and their bend (uv1.x)
+        static string Seam(Vector3 at)
+        {
+            var chunkFilters = O.Valley.Chunks.GetComponentsInChildren<MeshFilter>(true);
+            var isChunk = new HashSet<MeshFilter>(chunkFilters);
+            var seen = new Dictionary<Vector2Int, List<(MeshFilter mf, float y, Vector3 n, float bend)>>();
+            void Read(MeshFilter mf, bool ground)
+            {
+                var m = mf ? mf.sharedMesh : null;
+                if (!m || m.vertexCount == 0) return;
+                var b = m.bounds; b.center += mf.transform.position; b.Expand(new Vector3(5f, 999f, 5f));
+                if (!b.Contains(at)) return;
+                var vs = m.vertices; var ns = m.normals; var uv = new List<Vector2>(); m.GetUVs(1, uv);
+                for (int i = 0; i < vs.Length; i++)
+                {
+                    var p = mf.transform.TransformPoint(vs[i]);
+                    if (Mathf.Abs(p.x - at.x) > 2.5f || Mathf.Abs(p.z - at.z) > 2.5f) continue;
+                    if (ground && p.y < O.Valley.Ground.SurfaceHeight(p.x, p.z) - 0.2f) continue;
+                    var k = new Vector2Int(Mathf.RoundToInt((p.x - O.Valley.Ground.Origin.x) / Fine.Fine), Mathf.RoundToInt((p.z - O.Valley.Ground.Origin.y) / Fine.Fine));
+                    if (!seen.TryGetValue(k, out var l)) seen[k] = l = new List<(MeshFilter, float, Vector3, float)>();
+                    l.Add((mf, p.y, ns.Length > i ? ns[i] : Vector3.up, uv.Count > i ? uv[i].x : 0f));
+                }
+            }
+            foreach (var mf in chunkFilters) Read(mf, true);
+            foreach (var mf in Fine.GetComponentsInChildren<MeshFilter>(true)) if (!isChunk.Contains(mf) && mf.name.StartsWith("Snow prints ")) Read(mf, false);
+            var step = new float[2]; var lean = new float[2]; var bend = new float[2]; var n = new int[2]; var over1 = new int[2]; var where = new Vector2Int[2];
+            foreach (var kv in seen)
+                for (int a = 0; a < kv.Value.Count; a++)
+                    for (int c = a + 1; c < kv.Value.Count; c++)
+                    {
+                        var p = kv.Value[a]; var q = kv.Value[c];
+                        if (p.mf == q.mf || (isChunk.Contains(p.mf) && isChunk.Contains(q.mf))) continue;
+                        int g = isChunk.Contains(p.mf) || isChunk.Contains(q.mf) ? 1 : 0;
+                        float d = Mathf.Abs(p.y - q.y);
+                        n[g]++;
+                        if (d > 0.001f) over1[g]++;
+                        if (d > step[g]) { step[g] = d; where[g] = kv.Key; }
+                        lean[g] = Mathf.Max(lean[g], Vector3.Angle(p.n, q.n));
+                        bend[g] = Mathf.Max(bend[g], Mathf.Abs(p.bend - q.bend));
+                    }
+            string One(int g) => $"{n[g]} shared points, {over1[g]} over 1 mm apart, most {step[g] * 1000f:0.00} mm, normals {lean[g]:0.0} deg, bend {bend[g]:0.000}";
+            return $"SEAM fine to fine: {One(0)}; fine to ground: {One(1)}";
+        }
+        // FORCED: the wood keeps burning and loses nothing
+        static IEnumerator Fed(List<WoodPiece> fire, double s)
+        {
+            double to = Time.timeAsDouble + s;
+            while (Time.timeAsDouble < to)
+            {
+                foreach (var p in fire) for (int i = 0; i < p.S.Length; i++) { p.S[i].Kg = p.S[i].Kg0; if (p.S[i].S != SegState.Burning) { p.S[i].S = SegState.Burning; p.S[i].Heat = 1f; } }
+                Keep();
+                yield return null;
+            }
         }
         static string LightAt(Vector3 at)
         {
