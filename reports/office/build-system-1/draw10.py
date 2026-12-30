@@ -126,7 +126,7 @@ d.text((X(1.35), Y(0.9)), "ladder:\n1 square", fill=INK, font=fs)
 d.polygon([(X(0), Y(2.08)), (X(2.5), Y(4.58)), (X(5), Y(2.08))], outline=INK, fill=None)
 d.line((X(0), Y(2.08), X(2.5), Y(4.58)), fill=ROOF, width=7); d.line((X(5), Y(2.08), X(2.5), Y(4.58)), fill=ROOF, width=7)
 d.text((X(2.9), Y(4.5)), "1 up per 1 square: machines cannot walk it", fill=ROOF, font=fs)
-d.line((X(-0.0), Y(2.08), X(0.5 - t), Y(2.08)), fill=INK, width=2); d.text((X(-0.8), Y(3.1)), "eave: 0.31 m\npast the wall", fill=INK, font=fs)
+d.line((X(-0.0), Y(2.08), X(0.5 - t), Y(2.08)), fill=INK, width=2); d.text((X(5.15), Y(2.75)), "eave: 0.31 m\npast the wall", fill=INK, font=fs)
 # outside stair on the right going up to nothing here: a stair to the door? show a stair beside
 for i in range(4): rect(5.6 + i * 0.25, 0, 5.85 + i * 0.25, 0.25 * (i + 1), STAIR)
 d.text((X(5.6), Y(1.0) - 34), "stair: 1 m up\nin 1 square", fill=INK, font=fs)
