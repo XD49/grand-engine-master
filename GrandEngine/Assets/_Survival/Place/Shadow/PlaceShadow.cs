@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using GE.Survival.Core;
 using GE.Survival.CrashWatch;
+using GE.Survival.Terrain;
 using UnityEngine;
 
 namespace GE.Survival.Place
@@ -46,12 +47,12 @@ namespace GE.Survival.Place
     public sealed class PlaceStart : MonoBehaviour
     {
         static PlaceStart I; internal static void Begin() { if (I) { I.doneFor = null; return; } var go = new GameObject("PLACE-1 places"); DontDestroyOnLoad(go); I = go.AddComponent<PlaceStart>(); }
-        Transform doneFor;
+        Transform doneFor; TerrainGen doneGen;
         void Update()
         {
-            var r = CrashWatchRig.I; if (!r || !r.CrashRoot) { if (Places.Ready) Places.Clear(); doneFor = null; return; }
-            if (doneFor == r.CrashRoot) return; if (Places.Ready) Places.Clear(); if (!r.CrashLaid || r.S.watcherOn && !r.Built) return; doneFor = r.CrashRoot;
-            var faults = new List<string>(); var sw = System.Diagnostics.Stopwatch.StartNew(); Places.Make(PlaceShadow.World(r.T.Seed, r.T.Gen, r.SpawnAt, r.EyeAt), TableReader.Get("places"), faults); Debug.Log($"PLACE-1 seed {r.T.Seed}: the places are worked out in {sw.Elapsed.TotalMilliseconds:0} ms"); foreach (var f in faults) Debug.LogError(f);
+            var r = CrashWatchRig.I; if (!r || !r.CrashRoot) { Places.Clear(); doneFor = null; return; }
+            if (doneFor == r.CrashRoot && doneGen == r.T.Gen) return; Places.Clear(); if (!r.CrashLaid || r.S.watcherOn && !r.Built) return; var root = doneFor = r.CrashRoot; var gen = doneGen = r.T.Gen;
+            var faults = new List<string>(); var sw = System.Diagnostics.Stopwatch.StartNew(); Places.Make(PlaceShadow.World(r.T.Seed, r.T.Gen, r.SpawnAt, r.EyeAt), TableReader.Get("places"), faults, () => root && CrashWatchRig.I && CrashWatchRig.I.CrashRoot == root && CrashWatchRig.I.T.Gen == gen); Debug.Log($"PLACE-1 seed {r.T.Seed}: the places are worked out in {sw.Elapsed.TotalMilliseconds:0} ms"); foreach (var f in faults) Debug.LogError(f);
         }
     }
 }
