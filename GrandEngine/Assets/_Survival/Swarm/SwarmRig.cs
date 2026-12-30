@@ -61,6 +61,7 @@ namespace GE.Survival.Swarm
         [Tooltip("SWARM-5: unused (SwarmLife's keep-out sets the ring now); circles at this, deg/s")] public float pressM = 2.5f, circleDegS = 28f;
         [Tooltip("Fan-out: how far each steers sideways off the flow line (0 = one file down the flow)")] [Range(0f, 1f)] public float fanShare = 0.4f;
         [Tooltip("Fan-out: the most a lane turns off the straight line at share 1, deg")] public float fanDeg = 60f;
+        [Tooltip("SWARM-FLIP-1, off: a machine is not pushed off a ledge into a cell its own map rates dearer when it could not step back up; and a map finished after the ground changed is made again")] public bool steadyWay;
         [Tooltip("Fan-out fades from full beyond the far, to none inside the near, m from the target")] public Vector2 fanFadeM = new Vector2(5f, 14f);
     }
 
@@ -197,7 +198,7 @@ namespace GE.Survival.Swarm
                     open[c] = (byte)(on ? 1 : 0); hgt[c] = on ? g.SurfaceHeight(wx, wz) : 0f;
                     if (settings.groundRules) { if (snowC == null || snowC.Length != open.Length) { snowC = new byte[open.Length]; SnowCostCells = 0; } if (snowC[c] != 0) SnowCostCells--; snowC[c] = SnowPrice(on ? SnowLeaves(gc, wx, wz, feet) : 1f); if (snowC[c] != 0) SnowCostCells++; } // ENEMY-GROUND-1: a cell where the snow halves the speed costs 2 more
                 }
-            if (main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); }
+            if (main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); main.Stale = toPlayer.Stale = true; }
             wallsSeen = int.MinValue; // the low/high wall marks read the ground height
         }
         // ENEMY-GROUND-1 (home 12-29, "easier each pass"): with enemy.trail_reread on, the map counts in twelfths of a point, so a trail walked once, three
@@ -263,7 +264,7 @@ namespace GE.Survival.Swarm
             readonly SwarmRig g; public int[] Cost; public Vector2[] Dir; int[] work; Vector2[] dwork;
             readonly List<int>[] buckets = new List<int>[64 * FinePoint]; int nb = 64; int cur, left, bi, row, phase; // phase 0 idle, 1 costs, 2 directions
             public Vector2Int Built = new Vector2Int(int.MinValue, 0), Doing; public int WallsVer = -1; public float T = -9f;
-            public double BuildMs, SliceMaxMs; double acc;
+            public double BuildMs, SliceMaxMs; double acc; public bool Stale; public int StaleMaps; // Stale: the ground changed while this map was being made
             public bool Busy => phase != 0; public bool Ready => Built.x != int.MinValue || everBuilt; bool everBuilt;
             public Flow(SwarmRig g)
             {
@@ -273,7 +274,7 @@ namespace GE.Survival.Swarm
             public void Stop() { phase = 0; Built = new Vector2Int(int.MinValue, 0); T = -9f; }
             public void Begin(Vector2Int t)
             {
-                nb = 64 * g.point; Doing = t; WallsVer = g.wallsVer; for (int i = 0; i < work.Length; i++) work[i] = int.MaxValue; foreach (var b in buckets) b.Clear();
+                nb = 64 * g.point; Doing = t; Stale = false; WallsVer = g.wallsVer; for (int i = 0; i < work.Length; i++) work[i] = int.MaxValue; foreach (var b in buckets) b.Clear();
                 int t0 = t.y * g.fnx + t.x; work[t0] = 0; buckets[0].Add(t0); cur = 0; left = 1; bi = 0; row = 0; phase = 1; acc = 0; SliceMaxMs = 0;
             }
             public void Step(double budgetMs)
@@ -320,7 +321,7 @@ namespace GE.Survival.Swarm
                 }
                 if (phase == 2 && row >= fnz)
                 {
-                    var t = Cost; Cost = work; work = t; var d = Dir; Dir = dwork; dwork = d; Built = Doing; everBuilt = true; phase = 0;
+                    var t = Cost; Cost = work; work = t; var d = Dir; Dir = dwork; dwork = d; Built = Doing; everBuilt = true; phase = 0; if (Stale) { StaleMaps++; if (g.settings.steadyWay) Built = new Vector2Int(int.MinValue, 0); }
                 }
                 double ms = sw.Elapsed.TotalMilliseconds; acc += ms; SliceMaxMs = System.Math.Max(SliceMaxMs, ms); if (phase == 0) BuildMs = acc;
             }
@@ -486,7 +487,7 @@ namespace GE.Survival.Swarm
                 if (back) { var aw = p - me; aw.y = 0f; aw = aw.sqrMagnitude > 1e-4f ? aw.normalized : Quaternion.Euler(0f, yaw[k], 0f) * Vector3.back; tgt = p + aw * 3f; }
                 bool own = m == Mode.Run && HasRunTo[k] != 0;
                 var to = tgt - p; to.y = 0f; float dist = to.magnitude;
-                Vector2 f; bool scramble = false; float stopAt = back ? 0.1f : ring ? 0.15f : own ? 0.3f : m == Mode.Run || m == Mode.Chase ? S.reachM : 0.2f;
+                Vector2 f; Flow on = null; bool scramble = false; float stopAt = back ? 0.1f : ring ? 0.15f : own ? 0.3f : m == Mode.Run || m == Mode.Chase ? S.reachM : 0.2f;
                 if (!InWindow(p)) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist); // off the flow window (a carried core far away): straight at the target
                 // straight at it near the end, only on a clear line (SWARM-2 stuck fix: the target, him or the fire spot, a few metres the
                 // other side of a sleeper's block: the straight line ran them into the block and they stood there)
@@ -500,7 +501,7 @@ namespace GE.Survival.Swarm
                     if (!fl.Ready) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                     else
                     {
-                        int c0 = Idx(p); f = fl.Dir[c0];
+                        int c0 = Idx(p); f = fl.Dir[c0]; on = fl;
                         if (fl.Cost[c0] == int.MaxValue) { f = Escape(fl, p); scramble = true; if (f == Vector2.zero) stuck++; } // on a ledge or in a pocket: to the nearest reachable cell
                     }
                 }
@@ -511,7 +512,8 @@ namespace GE.Survival.Swarm
                     else if (tf.magnitude < 0.35f) { if (StartClimb(k, p, aimDir[k], ac)) { Vel[k] = Vector3.zero; continue; } aimCell[k] = -1; }
                     else { f = new Vector2(tf.x, tf.z).normalized; dist = Mathf.Max(dist, 1f); scramble = false; }
                 }
-                if (S.fanShare > 0f && !Leaving[k] && aimCell[k] < 0 && !ring && !back && (m == Mode.Run || m == Mode.Chase) && dist > S.fanFadeM.x && f != Vector2.zero && !scramble) f = Fan(k, p, f, new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist), dist, S);
+                if (scramble || aimCell[k] >= 0 || !S.steadyWay) on = null; // SWARM-FLIP-1: only one that walks by its map; null = today's rule
+                var way = f; if (S.fanShare > 0f && !Leaving[k] && aimCell[k] < 0 && !ring && !back && (m == Mode.Run || m == Mode.Chase) && dist > S.fanFadeM.x && f != Vector2.zero && !scramble) f = Fan(k, p, f, new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist), dist, S);
                 float run = speed[k] * (m == Mode.Drag ? 0.45f : back ? 1f : 1f) * snowK[k];
                 if (S.groundRules && S.slopeEveryFrame && f != Vector2.zero) { float rs = g.SurfaceHeight(p.x + f.x * fc, p.z + f.y * fc) - g.SurfaceHeight(p.x, p.z); if (rs > 0f) run *= SlopeSpeed(rs); } // ENEMY-GROUND-1 office G1: the uphill rule on the run speed every frame (one cell ahead on its way)
                 if (ring) run = Mathf.Min(run, 0.6f + dist * 2.5f); // eases onto its place on the ring, then walks round with it (never stands)
@@ -582,14 +584,14 @@ namespace GE.Survival.Swarm
                         if (aimCell[k] < 0) AimFree(k, p, v, b, Time.time); // busy: the nearest free one along the wall (this frame it slides)
                     }
                     if (a != b && (StepCost(a, b) < 0 || wall[b] != 0) && GateOldMove) { v = Vector3.zero; np = p; }
-                    else if (a != b && (StepCost(a, b) < 0 || wall[b] != 0))
+                    else if (a != b && (StepCost(a, b) < 0 || wall[b] != 0 || (on != null && Drifts(on, a, b))))
                     {   // a rock face up / a drop too high / a standing wall cell (gnawed till it falls): no way here. SWARM-2: slide along it
                         // (the part of the move along x or z that stays open) instead of standing still against it
                         var vx = new Vector3(v.x, 0f, 0f); var vz = new Vector3(0f, 0f, v.z); bool slid = false;
                         foreach (var vs in Mathf.Abs(v.x) >= Mathf.Abs(v.z) ? new[] { vx, vz } : new[] { vz, vx })
                         {
                             var q = p + vs * dt; if (!InWindow(q)) continue; int qb = Idx(q);
-                            if (qb == a || (StepCost(a, qb) >= 0 && wall[qb] == 0)) { v = vs; np = q; slid = true; Slides++; break; }
+                            if (qb == a || (StepCost(a, qb) >= 0 && wall[qb] == 0 && !(on != null && Drifts(on, a, qb)))) { v = vs; np = q; slid = true; Slides++; break; }
                         }
                         if (!slid) { v = Vector3.zero; np = p; }
                     }
@@ -599,8 +601,9 @@ namespace GE.Survival.Swarm
                 {   // on top of the step the ground allowed, unless it would put it into a closed cell
                     var q2 = np + held;
                     if (!InWindow(np) || !InWindow(q2)) np = q2;
-                    else { int a2 = Idx(np), b2 = Idx(q2); if (a2 == b2 || (StepCost(a2, b2) >= 0 && wall[b2] == 0)) np = q2; }
+                    else { int a2 = Idx(np), b2 = Idx(q2); if (a2 == b2 || (StepCost(a2, b2) >= 0 && wall[b2] == 0 && !(on != null && Drifts(on, a2, b2)))) np = q2; }
                 }
+                if (k == TraceK) TraceNote = $"at ({Pos[k].x:0.00}, {Pos[k].z:0.00}) way ({way.x:0.0}, {way.y:0.0}) fan ({f.x - way.x:0.00}, {f.y - way.y:0.00}) push ({push.x * S.apartPush:0.00}, {push.z * S.apartPush:0.00}) hard ({hard.x:0.000}, {hard.z:0.000}) moved ({np.x - Pos[k].x:0.000}, {np.z - Pos[k].z:0.000}) slides {Slides}";
                 Vel[k] = v; p = np;
                 if (!g.Contains(p.x, p.z)) { p.x = Mathf.Clamp(p.x, g.Origin.x + 0.5f, g.Origin.x + g.SizeX - 0.5f); p.z = Mathf.Clamp(p.z, g.Origin.y + 0.5f, g.Origin.y + g.SizeZ - 0.5f); }
                 if (BodyRule != null) p = BodyRule(Pos[k], p);
@@ -645,7 +648,7 @@ namespace GE.Survival.Swarm
                     byte nb = SnowPrice(sh); if (nb == snowC[c]) continue;
                     SnowCostCells += (nb != 0 ? 1 : 0) - (snowC[c] != 0 ? 1 : 0); snowC[c] = nb; changed++;
                 }
-            TrailCellsChanged += changed; if (changed > 0 && main != null) main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0);
+            TrailCellsChanged += changed; if (changed > 0 && main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); main.Stale = toPlayer.Stale = true; }
         }
         int snowNext;
         void SnowShares(GroundData g)
@@ -898,6 +901,16 @@ namespace GE.Survival.Swarm
             for (int i = 1; i <= n; i++) { int b = Idx(p + d * (i / (float)n)); if (b == a) continue; if (StepCost(a, b) < 0 || wall[b] != 0) return false; a = b; }
             return true;
         }
+        // SWARM-FLIP-1: the step a to b is a drift off its way that it cannot undo: b is dearer on its own map and the step back up is closed. A diagonal
+        // way may cut the cells beside it, but not a dearer one from which the step on to where the way leads is closed (the low cell under a ledge)
+        bool Drifts(Flow fl, int a, int b)
+        {
+            if (!fl.Ready || fl.Cost[a] == int.MaxValue || fl.Cost[b] <= fl.Cost[a]) return false;
+            int dx = b % fnx - a % fnx, dz = b / fnx - a / fnx; var d = fl.Dir[a]; int wx = d.x > 0.1f ? 1 : d.x < -0.1f ? -1 : 0, wz = d.y > 0.1f ? 1 : d.y < -0.1f ? -1 : 0;
+            if ((dx == 0 || dx == wx) && (dz == 0 || dz == wz)) { int on = a + wz * fnx + wx; if (on == b || StepCost(b, on) >= 0) return false; } else if (StepCost(b, a) >= 0) return false;
+            DriftsHeld++; return true;
+        }
+        public int DriftsHeld; public int TraceK = -1; public string TraceNote = ""; // read-outs (gates)
         // fan-out: steer the lane's share sideways off the flow line, only where the side is open (else it squeezes back into the file)
         public int FanTried, FanShut, FanOut; // read-outs (gates)
         readonly float[] fanHold = new float[Max];

@@ -145,6 +145,14 @@
 - **To turn it on:** write `enemy.trail_reread,1`
 - **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
 
+### Machines: they do not turn back at a ledge
+
+- **Its name in the file:** `enemy.steady_way`
+- **What it does:** machines spread out and push each other as they walk. Today that can shove one off a low ledge it cannot step back up, so it walks back round and falls off again. With this on it is not pushed off there. Their map is also made again when the snow on your trail changed while it was being made.
+- **Default: OFF.** Off is how the machines walk today.
+- **To turn it on:** write `enemy.steady_way,1`
+- **To turn it off again:** delete the row, or write `enemy.steady_way,0`
+
 ### Machines: deep water is closed
 
 - **Its name in the file:** `enemy.water_closes`

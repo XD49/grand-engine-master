@@ -32,6 +32,7 @@ namespace GE.Survival.Swarm
             H<BreakerSettings>("enemy.charger_wade_m", s => s.waterCloseM, (s, v) => s.waterCloseM = v); // ENEMY-GROUND-1: only with enemy.water_closes on
             Sw<SwarmRig>("enemy.slope_every_frame", r => r.settings.slopeEveryFrame, (r, v) => r.settings.slopeEveryFrame = v);
             Sw<SwarmRig>("enemy.slope_stretch", r => r.settings.slopeStretch, (r, v) => r.settings.slopeStretch = v);
+            Sw<SwarmRig>("enemy.steady_way", r => r.settings.steadyWay, (r, v) => r.settings.steadyWay = v); // SWARM-FLIP-1
             Sw<SwarmRig>("enemy.trail_reread", r => r.settings.trailReread, (r, v) => r.settings.trailReread = v);
             Sw<SwarmRig>("enemy.water_closes", r => r.settings.waterCloses, (r, v) => { if (r.settings.waterCloses == v) return; r.settings.waterCloses = v; r.ReadGround(); }); // the map is read again
             SwStatic("enemy.ice_blue_glow", () => SwarmGlow.IceBlue, v => SwarmGlow.IceBlue = v); // ICE-BLUE, off: the orange glows as before
