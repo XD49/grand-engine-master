@@ -75,6 +75,9 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("craft.on", s => s.craftOn ? 1f : 0f, (s, v) => s.craftOn = v > 0.5f); // CRAFT-SLICE-1
             H<CrashWatchSettings>("craft.bench_metal", s => s.craftBenchMetal, (s, v) => s.craftBenchMetal = R(v));
             H<CrashWatchSettings>("craft.bench_build_m", s => s.craftBenchBuildM, (s, v) => s.craftBenchBuildM = v);
+            H<CrashWatchSettings>("crash.bench_wide_m", s => s.benchWideM, (s, v) => s.benchWideM = v); // BENCH-WIDE-1
+            H<CrashWatchSettings>("crash.bench_far_m", s => s.benchFarM, (s, v) => s.benchFarM = v);
+            H<CrashWatchSettings>("crash.bench_level_m", s => s.benchLevelM, (s, v) => s.benchLevelM = v);
             H<CrashWatchSettings>("craft.clothes_metal", s => s.craftClothesMetal, (s, v) => s.craftClothesMetal = R(v));
             H<CrashWatchSettings>("craft.ammo_powder", s => s.craftAmmoPowder, (s, v) => s.craftAmmoPowder = R(v));
             H<CrashWatchSettings>("craft.ammo_metal", s => s.craftAmmoMetal, (s, v) => s.craftAmmoMetal = R(v));
@@ -232,6 +235,7 @@ namespace GE.Survival.CrashWatch
             SwStatic("crash.rifle_in_sight", () => CrashWatchPatrol.RifleInSight, v => CrashWatchPatrol.RifleInSight = v); // RIFLE-IN-SIGHT-1, off: the rifle lies on the way in from the old wake spot
             SwStatic("crash.wall_solid", () => CrashWatchRig.WallSolidOn, v => CrashWatchRig.WallSolidOn = v); // WALL-SOLID-1, off: nothing between the two skins of a hull's wall
             SwStatic("crash.wall_out", () => CrashWatchRig.WallOutOn, v => CrashWatchRig.WallOutOn = v); // WALL-OUT-1, off: he can hang in the hull's double wall with no way out
+            SwStatic("crash.bench_wide", () => CrashWatchRig.BenchWideOn, v => CrashWatchRig.BenchWideOn = v); // BENCH-WIDE-1, off: 120 spots 2 to 4 m from his place, none of them checked for level
             SwStatic("craft.slice", () => CraftSlice.SwitchOn, v => CraftSlice.SwitchOn = v); // CRAFT-SLICE-1, off: the old bench (ghost by cloth, F on it)
         }
         public readonly Dictionary<string, float> Mine = new Dictionary<string, float>(); public readonly List<string> MineRefused = new List<string>(); public string MineFrom = "";

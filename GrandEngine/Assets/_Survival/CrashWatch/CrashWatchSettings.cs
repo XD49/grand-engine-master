@@ -120,6 +120,9 @@ namespace GE.Survival.CrashWatch
         [Tooltip("CRAFT-SLICE-1, warm clothes: metal beside the cloth (the cloth is clothes.cloth). STAND-IN")] public int craftClothesMetal = 2;
         [Tooltip("CRAFT-SLICE-1 (the Lead 12-28): the bench is built by hand from this much wreck metal. STAND-IN")] public int craftBenchMetal = 6;
         [Tooltip("CRAFT-SLICE-1 (the Lead 12-28): he builds the bench only within this many metres of its reserved spot. STAND-IN")] public float craftBenchBuildM = 5f;
+        [Tooltip("BENCH-WIDE-1 (switch crash.bench_wide): a roofed bench place is looked for this far from where he wakes, m. STAND-IN")] public float benchWideM = 8f;
+        [Tooltip("BENCH-WIDE-1: with none that near, the first level place this far out, m. STAND-IN")] public float benchFarM = 15f;
+        [Tooltip("BENCH-WIDE-1: the floor under the bench may differ by this much from its highest to its lowest point, m. STAND-IN")] public float benchLevelM = 0.12f;
         [Tooltip("CRAFT-SLICE-1, ammo: powder and metal in, rounds out (whole magazines of the rifle's size)")] public int craftAmmoPowder = 1, craftAmmoMetal = 1, craftAmmoRounds = 45;
         [Tooltip("CRAFT-SLICE-1 STAND-IN (not answered): materials lying within this of the bench count as well as the pack, m. 0 = the pack only")] public float craftNearBenchM = 5f;
         [Tooltip("CRAFT-SLICE-1 STAND-IN (not answered): by hand, without the bench, only the axe and the bench are made. Off = the list opens anywhere from the pack (not built)")] public bool craftHandAxeBenchOnly = true;

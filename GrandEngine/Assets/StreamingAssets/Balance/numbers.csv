@@ -366,3 +366,6 @@ drop.beam_grow_cap_m,40,m; the rifle's drop beam stops widening past this far (t
 drop.rifle_rarity,0,the first rifle's rarity: 0 normal 1 rare 2 special 3 unique; its beam and its word take that row's colour in Tables/rarities.csv (the director 30 Dec: normal = white),0,3
 drop.beam_edge,0.75,how dark the soft edge behind the beam is by day so white reads on white fog; 0 = none (stand-in),0,1
 anim.knee_hips_s,0.2,s his hips take to follow the ground under his feet with anim.knee_reach on (KNEES-1 stand-in; director tunes; 0.08 without it),0.01,1
+crash.bench_wide_m,8,m from where he wakes that a roofed bench place is looked for (BENCH-WIDE-1 stand-in; director tunes),2,30
+crash.bench_far_m,15,m from where he wakes that any level bench place is looked for (BENCH-WIDE-1 stand-in; director tunes),2,30
+crash.bench_level_m,0.12,m the floor under the bench may differ from its highest to its lowest point (BENCH-WIDE-1 stand-in; director tunes),0.02,1

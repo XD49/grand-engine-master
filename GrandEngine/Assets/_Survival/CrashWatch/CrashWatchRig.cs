@@ -1837,13 +1837,13 @@ namespace GE.Survival.CrashWatch
             float WayD(Vector3 c) { float bestD = 1e9f; if (wakeWay != null) for (int k = 1; k < wakeWay.Count; k++) { var a = Flat(wakeWay[k - 1]); var bb = Flat(wakeWay[k]) - a; float L2 = bb.sqrMagnitude, t = L2 > 1e-4f ? Mathf.Clamp01(Vector3.Dot(Flat(c) - a, bb) / L2) : 0f; bestD = Mathf.Min(bestD, (Flat(c) - a - bb * t).magnitude); } return bestD; }
             // the axe is laid a moment later (AxeTick): on his way out, or beside him at 2.2 m, or at the model's own axe point if that is near: all three are kept clear here
             Vector3 axeA = WokeAtHull ? WakeAt + Quaternion.Euler(0f, 25f, 0f) * WakeView * Mathf.Min(2.2f, S.axeWithinM) : body, axeB = body; { Transform pt = Find(crashRoot, "PT_Axe"), haft = Find(crashRoot, "MRK_Axe_Haft"), head = Find(crashRoot, "MRK_Axe_Head"); if (pt || haft || head) axeB = pt ? pt.position : (haft ? haft : head).position; }
+            bool NearAny(Vector3 q) { bool near = Flat(q - fAt).magnitude < 1.8f || Flat(q - PileAt).magnitude < 1.8f || (AxeLaid && Flat(q - AxeAt).magnitude < 1.2f) || Flat(q - axeA).magnitude < 1.2f || Flat(q - axeB).magnitude < 1.2f; for (int i = 0; i < FirePoints.Count && i < FireWood.Count && !near; i++) if (FireWood[i].Count > 0 && Flat(FirePoints[i] - q).magnitude < 2.5f) near = true; return near; }
             float best = 1e9f; Vector3 at = default; int tried = 0, noFloor = 0, nearThing = 0, onWay = 0, noRoom = 0, noFront = 0, unseen = 0, ok = 0; bool roofed = false;
             for (float rr = 2f; rr <= 4.01f; rr += 0.5f) for (int k = 0; k < 24; k++)
             {
                 var q = body + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * rr; if (T.Ground == null || !T.Ground.Contains(q.x, q.z)) continue; q.y = StandY(q.x, q.z); tried++;
                 if (Mathf.Abs(q.y - body.y) > 0.5f) { noFloor++; continue; }
-                bool near = Flat(q - fAt).magnitude < 1.8f || Flat(q - PileAt).magnitude < 1.8f || (AxeLaid && Flat(q - AxeAt).magnitude < 1.2f) || Flat(q - axeA).magnitude < 1.2f || Flat(q - axeB).magnitude < 1.2f; for (int i = 0; i < FirePoints.Count && i < FireWood.Count && !near; i++) if (FireWood[i].Count > 0 && Flat(FirePoints[i] - q).magnitude < 2.5f) near = true;
-                if (near) { nearThing++; continue; }
+                if (NearAny(q)) { nearThing++; continue; }
                 if (WayD(q) < 1.2f) { onWay++; continue; }
                 if (!StandFree(q.x, q.y, q.z, 1.8f, out _)) { noRoom++; continue; }
                 var front = q + Flat(body - q).normalized * 0.9f; front.y = StandY(front.x, front.z); if (Mathf.Abs(front.y - q.y) > 0.35f || !StandFree(front.x, front.y, front.z, 1.8f, out _)) { noFront++; continue; }
@@ -1851,12 +1851,19 @@ namespace GE.Survival.CrashWatch
                 ok++; bool sky = OpenSky(q.x, q.z); float score = (sky ? 10f : 0f) + Mathf.Abs(rr - 3f) + k * 0.001f; if (score < best) { best = score; at = q; roofed = !sky; }
             }
             string counts = $"{tried} spots tried 2 to 4 m from his place: {ok} fit; refused: not on his floor {noFloor}, near the hull fire, the pile, the axe or a site fire {nearThing}, on his way out {onWay}, no room for it {noRoom}, no standing room in front {noFront}, a wall between it and him {unseen}";
+            var toHim = Flat(body - at); string wide = ""; float bump = best > 1e8f ? 99f : BenchUneven(at, toHim);
+            if (BenchWideOn && bump > S.benchLevelM)
+            {   // BENCH-WIDE-1: no place, or not a level one
+                if (WideBench(body, NearAny, WayD, out var wAt, out var wFace, out bool wRoof, out float wBump, out wide) && wBump < bump) { wide += $"; it stands in for {(best > 1e8f ? "no place at all" : $"the old place at ({at.x:0.0}, {at.z:0.0}), {bump * 100f:0} cm uneven")}"; at = wAt; toHim = wFace; roofed = wRoof; bump = wBump; best = 0f; }
+                wide = " " + wide + "."; if (bump > S.benchLevelM) Debug.LogWarning("CW bench spot:" + wide);
+            }
+            counts += "." + wide;
             if (best > 1e8f) { BenchSpotNote = "NO bench spot found. " + counts; Debug.LogWarning("CW bench spot: " + BenchSpotNote); return; }
             // the Lead 12-28 (Coder 5's find: 14 cm under the floor he sees on seed 1): the spot's height is the floor he STANDS on there: the higher of the solid floor and the fine ground (the old read started from the coarse land). A drawn face over it is only named in the note
             float ySolid = at.y, yFine = G(at.x, at.z), yBase = Mathf.Max(ySolid, yFine), yDrawn = ModelTop(at.x, at.z, yBase + 0.6f, true); at.y = yBase;
             string hNote = $"; its height is the floor he stands on: {(at.y - ySolid) * 100f:0} cm over the old read (the fine ground lies {(yFine - ySolid) * 100f:0} cm over it; {(yDrawn > -1e8f ? $"a drawn face of the model lies {(yDrawn - at.y) * 100f:0} cm over the spot" : "no drawn face over it")}), {(at.y - body.y) * 100f:0} cm against his own feet";
-            var to = Flat(body - at); BenchSpotAt = at; BenchSpotYaw = Mathf.Repeat(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 360f); BenchSpotSet = true; benchLaid[LayKey] = (at, BenchSpotYaw);
-            BenchSpotNote = $"reserved at ({at.x:0.0}, {at.z:0.0}), {Flat(at - body).magnitude:0.0} m from his place, {Flat(at - fAt).magnitude:0.0} m from the hull fire, {Flat(at - PileAt).magnitude:0.0} m from the pile, {WayD(at):0.0} m off his way out, {(roofed ? "under the hull's roof" : "under open sky (no roofed spot had room)")}, facing him ({BenchSpotYaw:0} degrees){(AxeLaid ? $", {Flat(at - AxeAt).magnitude:0.0} m from the axe" : ", the axe not laid yet")}{hNote}. {counts}";
+            var to = toHim; BenchSpotAt = at; BenchSpotYaw = Mathf.Repeat(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 360f); BenchSpotSet = true; benchLaid[LayKey] = (at, BenchSpotYaw);
+            BenchSpotNote = $"reserved at ({at.x:0.0}, {at.z:0.0}), {Flat(at - body).magnitude:0.0} m from his place, {Flat(at - fAt).magnitude:0.0} m from the hull fire, {Flat(at - PileAt).magnitude:0.0} m from the pile, {WayD(at):0.0} m off his way out, {(roofed ? "under the hull's roof" : "under open sky (no roofed spot had room)")}, facing him ({BenchSpotYaw:0} degrees), {bump * 100f:0} cm uneven under it{(AxeLaid ? $", {Flat(at - AxeAt).magnitude:0.0} m from the axe" : ", the axe not laid yet")}{hNote}. {counts}";
             Debug.Log("CW bench spot: " + BenchSpotNote);
         }
         IEnumerator LayHullNight()

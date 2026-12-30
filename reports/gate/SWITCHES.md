@@ -88,6 +88,15 @@
 - **To turn it on:** write `crash.rifle_in_sight,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `crash.rifle_in_sight,0`
 
+### A bench place on every seed
+
+- **Its name in the file:** `crash.bench_wide`
+- **What it does:** if the old search finds no place for the bench at the hull, or only an uneven one, a wider search looks for a level place he can walk to, up to 15 m from where he wakes. It may stand outside the hull. A level old place stays where it is.
+- **Default: OFF.** Off, some seeds have no bench place (seed 19), and on seed 2 the bench stands half in the snow bank.
+- **Not finished:** compiled, not run yet.
+- **To turn it on:** write `crash.bench_wide,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.bench_wide,0`
+
 ### Out of the hull's wall
 
 - **Its name in the file:** `crash.wall_out`
