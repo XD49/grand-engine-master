@@ -79,7 +79,9 @@ A beam may rest on a wall top, and the wall then counts as its column. You do no
 
 **Turning.** Our pick stays: each build turns freely in 15-degree steps. Two builds never share a piece; to join them you extend one. Raised floors do not change this pick.
 
-**Enemies.** The space under a raised floor is open to them. They gather under you and gnaw the columns; what loses its hold creaks and falls, nearest the break first. Today they could bite you through a floor 1 m up; the plan closes that.
+**What you see.** Every piece says its reach left, in words and a colour, on the ghost before you place and on standing pieces while you hold one. Colours are yours to choose.
+
+**Enemies.** About 4 to 5 days in their code. The space under a raised floor is open to them. They gather under you and gnaw the columns; what loses its hold creaks and falls, nearest the break first. Today they could bite you through a floor 1 m up; the plan closes that.
 
 **Cold and fire.** A floor is already a roof against falling snow where that switch is on. It gives no wind shelter today, and wood laid on a raised floor falls through it. Both are in the plan. Snow load: not worth it.
 
@@ -197,7 +199,7 @@ Short. 1 = flat 3 for all (20 Dec, GRID-FRAME-1). 2 = "reach and span" (floors 3
 
 ### What the research on other games gives this page
 
-Method only. The facts are the Office Coder's (BUILD-RESEARCH-1: `build-research-facts.md` in the notes folder, each fact there with its link or marked as remembered; the page `office/build-research-1` follows). I read none of the sources myself. **(OC)** = from that note.
+Method only. The facts are the Office Coder's (BUILD-RESEARCH-1: `fca230d26:reports/office/build-research-1/README.md`, each fact there with its source or marked as remembered). I read none of the sources myself. **(OC)** = from that note.
 
 | Their method (OC) | What it means here |
 |---|---|
@@ -210,14 +212,25 @@ Method only. The facts are the Office Coder's (BUILD-RESEARCH-1: `build-research
 | Valheim: building only within 20 m of a workbench | Our bench starts a build's grid. How far a grid reaches past its pieces is one number of ours (4 m today, READ `:48`) |
 | Valheim: a flat wood floor is not shelter; only roof pieces are | Ours differs: a floor unit is a roof today (READ (OC), point 6). His to say if that stays |
 | Minecraft fence: a post, and an arm toward every neighbour it joins; straight, corner, T and cross are one post with 1 to 4 arms | This is our post and wall today (READ `GridWall.cs:7-18`). Nothing to change |
-| Minecraft: players' complaints are about joining that differs between families (fences, walls, gates) | For us: column, wall, post and rock block must all join each other by one rule. In the order as part of step 3 |
+| Minecraft: players' complaints are about joining that differs between families (fences, walls, gates) | For us: column, wall, post and rock block must all join each other by one rule. In the order with the columns |
 | Minecraft: a fence is 1 block to the eye but 1.5 high for bodies, so nothing jumps it | Ours: machines step up 0.9 m and climb from 1.5 m (READ `Swarm/SwarmRig.cs:35`). See the next line |
 | Minecraft: on stepped ground a fence one step lower than the ground beside it stands only half as high there, and mobs get over it | **A point for our slopes. GUESSED, not tested:** a wall 1 high stands less than 1 m over the ground uphill of it (0.82 m at 10 degrees, 0.64 at 20, 0.30 at 35, one square away). Under 0.9 m a machine may step onto it. On the uphill side he needs walls 2 high, and the enemy step must test this |
 
 - **On home's "similar to Valheim":** alike in that support comes from the ground through columns and beams, per material, and that posts sink into the land. Unlike: Valheim has no square grid and no whole levels, its support fades with height, and it is read by colour, not counted.
-- **Not settled by the research (OC):** Valheim's exact formula (two sources disagree), and what players think beyond two forum threads.
+- **How sure (OC), carried over:**
+  - Valheim's material numbers: three pages agree, none is the maker's; the fan wiki could not be read.
+  - **Valheim's formula is unsure** (two sources disagree on how the loss adds up). Nothing in this page rests on it.
+  - One source only: no weight limit, the cap by a piece's own material, the 50 pieces per 0.5 s, the column heights.
+  - The 22.5-degree step: mod pages only.
+  - Players' views: thin. Two forum threads from 2021, a feedback site, bug titles.
+  - The Minecraft step leak: read from a search summary only.
+- **Left out on purpose:** smoke, rain wear, free placement, a hoe. Each would be a new system.
 
-**How he sees it.** What, not how it looks.
+**How he sees it.** What must be readable, not how it looks; colours are his to choose.
+- **Reach left, in words and a colour, before and after placing** (taken from the research: Valheim shows a colour only, and players cannot read it).
+  - On the ghost: what this piece will have left once placed ("reach left: 1").
+  - On standing pieces, while he holds a piece: each shows its reach left. Three states must be told apart at a glance: more can go on from here; this is the end (reach left 0); this would not hold.
+  - The words carry the number; the colour only repeats it.
 - **Before placing (picture 6):** the ghost says the level; for a column its length in parts and how much of it sinks; for a beam or floor its count from the support ("4 of 4"); and when it does not fit, why, in words, with what to do ("5 past the column (3 at most): set a column").
 - **After placing:** a piece at the end of its count (a floor at 1, a beam at 3) is the one that falls first. Whether that is shown on the piece is his to say; the count is known to the game for every piece.
 - **Today:** the game already says "2 from a wall top (3 at most)" when a floor is set (READ `Loop/Grid/GridBuild.cs:423`), and the refusal reasons in words (`:296-320`).
@@ -247,6 +260,12 @@ Foot and column sums are WORKED OUT in GRID-FRAME-1 (`frame_sums.txt`), forest s
 | Deep snow | Level 0 from the earth, not the snow | The foot goes through the snow to the earth | Nothing; the snow round a foot is left as it lies |
 | Thick dead forest [F] | Anywhere a first piece fits | Only column squares must be free on the ground; a floor may leave a hole round a tree | A floor or beam on a square a trunk stands in: "a tree stands there: leave the square open, or fell it" |
 | Wreck piece | Beside it | Columns and rock blocks as on any ground | A square a wreck piece fills; a beam resting on the wreck: "the wreck carries nothing" (rock is the only foundation) |
+
+**A wall run that goes uphill.** WORKED OUT from the level plan; the leak itself is GUESSED (see the research table).
+- A build has whole levels. Going uphill, the ground rises through them, so a wall run steps up one level every 5.7 / 2.7 / 1.4 squares at 10 / 20 / 35 degrees.
+- Just before each step the low piece's top is close to the ground on its uphill side: from 1 m down to nearly 0. That is Minecraft's step leak.
+- **Pick: no rule that moves or raises a piece by itself.** The ghost and a standing wall piece say how high the top stands over the highest ground beside it ("0.4 m over the ground here"). He sets a second piece on top where it is low. One more thing to read, no special case.
+- The same holds for a wall along the uphill side of a build (0.82 / 0.64 / 0.30 m at one square).
 
 **The forest in numbers.** WORKED OUT (GRID-FRAME-1). Places in 100 that take the build:
 
@@ -298,9 +317,10 @@ Built on GRID-PATH-1 and GRID-FRAME-1 point 4. New facts READ (OC).
 | A bite through the floor | In reach at 1.35 m sideways and under 1.5 m of height, with no test for a floor (`Swarm/SwarmLife.cs:24, 344`): a body under a floor 1 m up bites him on it; 2 m up is safe | A floor between them stops the bite (question 5) | 0.5 |
 | The charger and a floor | A floor edge 1 m up that hangs past its walls is "a rock": it crashes and is stunned, the floor unhurt (`Swarm/SwarmBreaker.cs:272-282`) | The charger knows floor, beam and column as pieces it smashes; rides on the Office Coder's charger mend | 0.5 to 1 |
 | A 1-high wall seen from uphill | GUESSED: under 0.9 m over the uphill ground it may be stepped onto (0.82 / 0.64 / 0.30 m at 10 / 20 / 35 degrees) | A test in the enemy step; walls 2 high uphill if it is so | in the 4 to 4.5 |
+| Two pieces set diagonally | WORKED OUT: the posts stand 1.41 m apart, the opening between their corners is 0.71 m. He needs about 0.8 m, a machine about 1.05 m (GRID-PATH-1): closed to both bodies. NOT READ: whether their map lets a path cut between two wall squares that touch at a corner | A test first. If the map takes it as open: no cut between two wall squares | 0 to 0.5 |
 | Climbing | Stairs and walls are climbed or gnawed, never walked (`:40-42`); high climbing is behind a switch, off | Nothing for this plan | 0 |
 | Two levels on one map square | One height per square | Not in the plan: they stay on the ground | 0 |
-| Together | | | 4 to 4.5 |
+| Together | | | 4 to 5 |
 
 ## 6. Cold, wind, fire, snow
 
@@ -364,11 +384,18 @@ All days GUESSED. One switch, OFF (`grid.frame`); the building test scene first.
 | 4. The beam; reach as a value per material (floor 1, beam 3) in place of the flat 3; walls on beams; beams on wall tops; the ghost's words | A hut on a slope, an overhang, a bridge, a roof on beams | 3 |
 | 5. The rock block; the grid shown on the level's plane with a level key | A closed underside; building in the air without guessing | 2 to 3 |
 | 6. Turning in 15-degree steps, the line-up toggle, which build he adds to; the angle is saved as a count of steps | Two builds at two angles | 2 to 2.5 |
-| 7. Enemies (point 5) | Machines under the hut, gnawing its feet | 4 to 4.5 |
+| 7. Enemies (point 5) | Machines under the hut, gnawing its feet | 4 to 5 |
 | 8. A fire on a rock block; wood lies on a floor | A hearth in the hut | 1 to 2 |
-| Together | | 17 to 21.5 |
+| Together | | 17 to 22 |
 
 - **Why the save is step 2:** columns add a length and turning adds an angle to what is saved. With the save in place first, each later step adds its own field and is tested through a save and a load. Done last, it would be written against four new kinds of piece at once.
+
+**Later, his choice (not in the plan, not ordered)**
+
+| Thing | What it would be | Days (guess) |
+|---|---|---|
+| A gate piece | Sits in the middle of a square and joins as a wall does. Open, it has no body and he walks through; closed, it is a wall piece that is gnawed. Under the reach rule it holds and carries as a wall, open or shut. The machines' map must read an open gate as an open square and be told when it changes (NOT READ: when their map is read again) | 1.5 to 2.5 |
+| A bench range | Building only within some distance of the bench. Valheim's is about 20 m (OC). Ours today: the bench starts a grid, he reaches 9 m (READ (OC) `:48`), a grid reaches 4 m past its pieces | not priced |
 
 Not counted: holes round trees if question 5 is yes (in step 4, about half a day), fire that burns a build, enemies on floors, co-op.
 
@@ -396,6 +423,7 @@ Decided by us, his to overrule: no longest column; a fire only on the ground or 
 - **The forest sums** are for the dead forest only.
 - **The other games' facts are the Office Coder's.** I read no source myself; their note says which numbers have one source only.
 - **The low uphill wall** is a sum, not a test: whether a machine steps onto a wall square at all was not read.
+- **The diagonal gap and the gate** rest on a fact not read: how and when the machines' map is read.
 - **Not designed here:** how anything looks, the bench as a 1 x 2 piece beyond "it may start a build", doors, roofs that slope.
 
 ## Pictures
