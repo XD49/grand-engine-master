@@ -3,6 +3,7 @@ using System.IO;
 using GE.Survival.Core;
 using GE.Survival.CrashWatch;
 using GE.Survival.Fire;
+using GE.Survival.FireScene;
 using GE.Survival.Inventory;
 using GE.Survival.Loop;
 using GE.Survival.Loop.EditorTools;
@@ -116,7 +117,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(Win.CountWritten.Contains("/ 30"), $"the count reads \"{Win.CountWritten}\"");
             yield return WindowStill("window_open");
             yield return Point(lamp);
-            Say(Win.Pointed == lamp && Win.InfoWritten.Length > 0, $"pointing at the lamp: the box says \"{Win.InfoWritten.Replace('\n', ' / ')}\"");
+            Say(Win.Pointed == lamp && Win.InfoWritten.Length > 0, $"pointing at the lamp: the box says \"{Win.InfoWritten.Replace("\n", " / ")}\"");
             yield return WindowStill("window_pointed_lamp");
             int rifleSlot = v.Size + Win.SlotIndex("weapon_1");
             yield return Point(rifleSlot);
