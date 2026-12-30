@@ -417,6 +417,7 @@ namespace GE.Survival.Fire
                 float life = LifeS(p.LifeCm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.FireCm) * keepW;
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;
                 bool shake = p.Held && !p.WasHeld; p.WasHeld = p.Held;
+                if (TorchHook.Burns(this, p, dt, wMs)) continue; // TORCH-1 (after the held bookkeeping, so a torch let go is not taken as just picked up)
                 float coolCm = Mathf.Pow(Mathf.Min(p.FireCm, s.catchCapCm), 0.6f); // PERF S2: once a piece (was once a segment; same value)
                 for (int i = 0; i < p.S.Length; i++)
                 {

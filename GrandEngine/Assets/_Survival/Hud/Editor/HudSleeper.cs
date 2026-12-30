@@ -42,8 +42,8 @@ namespace GE.Survival.Hud.EditorTools
         }
         static IEnumerator Kept(double s)
         {
-            double to = UnityEditor.EditorApplication.timeSinceStartup + s;
-            while (UnityEditor.EditorApplication.timeSinceStartup < to)
+            double to = NowS + s;
+            while (NowS < to)
             {
                 Keep();
                 yield return null;
@@ -51,8 +51,8 @@ namespace GE.Survival.Hud.EditorTools
         }
         static IEnumerator Until(System.Func<bool> ok, double s)
         {
-            double to = UnityEditor.EditorApplication.timeSinceStartup + s;
-            while (!ok() && UnityEditor.EditorApplication.timeSinceStartup < to)
+            double to = NowS + s;
+            while (!ok() && NowS < to)
             {
                 Keep();
                 yield return null;

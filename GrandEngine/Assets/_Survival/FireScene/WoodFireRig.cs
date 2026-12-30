@@ -605,6 +605,7 @@ namespace GE.Survival.FireScene
                     if (lump) col = CharcoalLook.Tint(p, s);
                     float flick = 0.75f + 0.5f * Mathf.PerlinNoise(t * 4f, p.Id * 1.7f + i);
                     var em = WoodFlames.Glow(s, flick, ref col);   // FIRE-VIEW-W 2 (Coder 4): the burning wood's look is the view's
+                    TorchHook.Draw(p, i, ref s.At, ref scl, ref col, ref em); // TORCH-1
                     if (lump) em *= CharcoalLook.S.glow;
                     if (lump && !inst) ShowLump(tr, p, i);
                     if (inst)
@@ -614,7 +615,8 @@ namespace GE.Survival.FireScene
                         int cs = sl + p.S.Length + 2 + i;
                         if (dry != null && dry.CapPose(p, i, out var cm)) draw.Set(cs, 1, lump ? CharcoalLook.Cap(p, s.At, r, cm) : cm, WoodDryView.SnowCol, Color.black); else draw.Hide(cs);
                     }
-                    else { mpb.SetColor(BaseId, col); mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb); }
+                    else { if (!lump) { tr.position = s.At; tr.localScale = scl; } mpb.SetColor(BaseId, col); // TORCH-1: the drawn place and size as the torch gives them (the same values when it gives none); a lump keeps its own pose
+                    mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb); }
                     if (i == 0 || i == p.S.Length - 1) EndGrain(p, i, rot, axis, r, s, col, em, sl);
                 }
             }

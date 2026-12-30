@@ -61,6 +61,19 @@ fire.soot_ash_m,0.4,m radius of the middle where the wood burnt through (stand-i
 fire.soot_stick,1.5,soot of one burning stick alone on the snow: a dropped torch (over 1 = wider black and lasts longer) (stand-in),0,4
 fire.soot_stick_m,0.5,m radius of that mark; black to half of it; more where its melted hole is wider (stand-in),0.05,3
 fire.rocks_shield_each,0.1,share,0,1
+fire.torch_burn_g_s,0.375,grams of wood a second (stand-in; a found stick lasts about 4 minutes),0.01,50
+fire.torch_fade_s,3,seconds (stand-in),0.1,20
+fire.torch_flame_m,0.12,m of the stick alight (stand-in),0.02,1
+fire.torch_hand_m,0.06,m from the grip where it burns the hand (stand-in),0,0.5
+fire.torch_warn_m,0.08,m before the hand (stand-in),0,0.5
+fire.torch_hurt,2,health a second (stand-in),0,50
+fire.torch_pull_m,0.12,m the hand jerks back (stand-in),0,0.5
+fire.torch_low_m,0.2,m of stick before the hand where the flame starts to sink (stand-in),0.02,1
+fire.torch_low_kw,0.2,share of the flame left at the hand (stand-in),0,1
+fire.torch_low_reach,0.45,share of the light reach left at the hand (stand-in),0.1,1
+fire.torch_low_light,0.4,share of the light strength left at the hand (stand-in),0,1
+fire.torch_pile_m,0.3,m from hot wood where a thrown one lies down on the pile (stand-in),0,2
+fire.torch_word_m,8,m within which a fire going down is told (stand-in),0,100
 fire.match_cm,2,cm (a match lights wood thinner than this; read only with fire.fat_sticks on; home's pick 29 Dec),0.5,5
 fire.wind_heat_ms,10,m/s (Lead stand-in; director tunes; was 6.2),0.5,50
 fire.warm_edge_m,2.4,m,0,20
