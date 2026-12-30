@@ -35,18 +35,18 @@ namespace GE.Survival.FireScene
         static bool IsHot(in WoodSeg g) => g.S == SegState.Burning || g.S == SegState.Ember;
 
         // the kW the model gives a segment at its state and rates (as in its step 1)
-        float SegKw(in WoodSeg g, float cm)
+        float SegKw(in WoodSeg g, float lifeCm)
         {
-            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare);
+            var s = W.Set; float life = W.LifeS(lifeCm), eLife = Mathf.Max(1f, life * s.emberLifeShare);
             if (g.S == SegState.Burning) return s.kjPerKg * 2f * Mathf.Sqrt(g.Kg0 * g.Kg) / life * g.Rate;
             if (g.S == SegState.Ember) return s.kjPerKg * Mathf.Min(g.Kg, s.emberShare * g.Kg0) / eLife * Mathf.Clamp01(g.Heat) * g.Rate;
             return 0f;
         }
 
         // one segment moved on by h game seconds with the heat reaching it held: q (all), qo (from other pieces)
-        void SegStep(ref WoodSeg g, float cm, float h, float q, float qo, float lasts = 1f, float eat = 1f)
+        void SegStep(ref WoodSeg g, float cm, float lifeCm, float h, float q, float qo, float lasts = 1f, float eat = 1f)
         {
-            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) / Mathf.Max(1f, lasts));
+            var s = W.Set; float life = W.LifeS(lifeCm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) / Mathf.Max(1f, lasts));
             if (eat != 1f) bs *= eat; // fire.away_wind: the wind's eat, as near him (eat 1: as before, to the last bit) // WOOD-PLENTY-1: as the near fire; FIRE-ROCKS-1: lasts
             float k0 = Mathf.Max(1e-6f, g.Kg0), eKg = s.emberShare * k0, rate = Mathf.Max(1e-3f, g.Rate), was = g.Kg;
             float need = W.KeepNeed(cm) * (1f + s.windKeep * W.WindNow);
@@ -54,7 +54,7 @@ namespace GE.Survival.FireScene
             {
                 float r = Mathf.Sqrt(g.Kg) - Mathf.Sqrt(k0) / life * bs * rate * h;
                 g.Kg = Mathf.Max(eKg, r > 0f ? r * r : 0f); if (was > 0f) g.Water *= g.Kg / was; g.Heat = 1f;
-                float self = s.selfShare * SegKw(g, cm) / rate;
+                float self = s.selfShare * SegKw(g, lifeCm) / rate;
                 if (g.Kg <= eKg || qo + self < need) g.S = SegState.Ember;
                 return;
             }
@@ -71,7 +71,7 @@ namespace GE.Survival.FireScene
             g.Heat = (float)Math.Min(2.0, Math.Max(0.0, H));
             if (g.Kg <= 0.02f * k0) { g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; g.Heat = 0f; }
             else if (g.Heat < 0.3f) { g.S = SegState.Cold; g.Heat = 0f; g.Kw = 0f; g.Charred = true; }
-            else if (g.Kg > eKg && qo + s.selfShare * SegKw(g, cm) >= need * 1.2f && g.Wet < s.smotherWet) { g.S = SegState.Burning; g.Heat = 1f; }
+            else if (g.Kg > eKg && qo + s.selfShare * SegKw(g, lifeCm) >= need * 1.2f && g.Wet < s.smotherWet) { g.S = SegState.Burning; g.Heat = 1f; }
         }
 
         // the frozen pile, stepped: segs[k][i] = piece k's segments (moved in place), fireOf[k][i] = its fire (-1: none)
@@ -89,7 +89,7 @@ namespace GE.Survival.FireScene
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     pl.FireOf[k][i] = NearestFire(f, p.S[i].At - corner);
-                    float kw = SegKw(p.S[i], p.FireCm); pl.Piece0[k] += kw; if (pl.FireOf[k][i] >= 0) pl.Fire0[pl.FireOf[k][i]] += kw;
+                    float kw = SegKw(p.S[i], p.LifeCm); pl.Piece0[k] += kw; if (pl.FireOf[k][i] >= 0) pl.Fire0[pl.FireOf[k][i]] += kw;
                     if (IsHot(p.S[i])) pl.Hot.Add((k, i));
                 }
             }
@@ -105,16 +105,16 @@ namespace GE.Survival.FireScene
             for (int step = 0; step < n && dt > 0; step++)
             {
                 Array.Clear(fireN, 0, nf); foreach (var (k, i) in pl.Hot) pieceN[k] = 0f;
-                foreach (var (k, i) in pl.Hot) { float kw = SegKw(pl.Segs[k][i], f.Pieces[k].FireCm); pieceN[k] += kw; int fi = pl.FireOf[k][i]; if (fi >= 0) fireN[fi] += kw; }
+                foreach (var (k, i) in pl.Hot) { float kw = SegKw(pl.Segs[k][i], f.Pieces[k].LifeCm); pieceN[k] += kw; int fi = pl.FireOf[k][i]; if (fi >= 0) fireN[fi] += kw; }
                 bool any = false;
                 foreach (var (k, i) in pl.Hot)
                 {
-                    float cm = f.Pieces[k].FireCm;
+                    float cm = f.Pieces[k].FireCm, lifeCm = f.Pieces[k].LifeCm;
                     {
-                        var g = pl.Segs[k][i]; if (!IsHot(g)) continue; int fi = pl.FireOf[k][i]; float own = SegKw(g, cm);
+                        var g = pl.Segs[k][i]; if (!IsHot(g)) continue; int fi = pl.FireOf[k][i]; float own = SegKw(g, lifeCm);
                         float all0 = fi >= 0 ? pl.Fire0[fi] : 0f, allN = fi >= 0 ? fireN[fi] - own : 0f, oth0 = fi >= 0 ? pl.Fire0[fi] - pl.Piece0[k] : 0f, othN = fi >= 0 ? fireN[fi] - pieceN[k] : 0f;
                         float q = all0 > 1e-4f ? g.Q * Mathf.Clamp(allN / all0, 0f, 1.5f) : 0f, qo = oth0 > 1e-4f ? g.QOther * Mathf.Clamp(othN / oth0, 0f, 1.5f) : 0f;
-                        SegStep(ref g, cm, h, q, qo, lasts != null ? lasts[k] : 1f, eat != null ? eat[k] : 1f); pl.Segs[k][i] = g;
+                        SegStep(ref g, cm, lifeCm, h, q, qo, lasts != null ? lasts[k] : 1f, eat != null ? eat[k] : 1f); pl.Segs[k][i] = g;
                         if (IsHot(g)) { any = true; if (fi >= 0 && lastHot != null) lastHot[fi] = pl.T + (step + 1) * (double)h; }
                     }
                 }
@@ -172,7 +172,7 @@ namespace GE.Survival.FireScene
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     if (!IsHot(p.S[i])) continue;
-                    var g = pl.Segs[kp][i]; float was = p.S[i].Kg; g.Kw = SegKw(g, p.FireCm); p.S[i] = g;
+                    var g = pl.Segs[kp][i]; float was = p.S[i].Kg; g.Kw = SegKw(g, p.LifeCm); p.S[i] = g;
                     int k = pl.FireOf[kp][i]; if (k >= 0) { kw[k] += g.Kw; lost[k] += was - g.Kg; }
                 }
             }

@@ -47,7 +47,9 @@ namespace GE.Survival.Fire
     public sealed class WoodPiece
     {
         // FIRE-FAT-STICKS-1: the thickness the fire counts (burning, catching, fuel). Cm with fire.fat_sticks off; Cm, R, the look, the body and the gaps never change with it
-        public float FireCm => Cm * WoodFire.FireK(Kind) * FuelHeat.ThickOf(Kind);
+        public float FireCm => Cm * WoodFire.FireK(Kind);
+        // CHARCOAL-1: the thickness it burns away as. Catching and keeping its flame read FireCm: a slow fuel is not a hard one to keep lit
+        public float LifeCm => FireCm * FuelHeat.ThickOf(Kind);
         public string Kind; public float Cm, Len; public string Name => WoodFire.NameHook?.Invoke(this) ?? WoodFire.NameOf(Kind); public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
         // HAUL-WEIGHT-1: a rock, an ore lump or metal: hauled like wood, never warm and never burning. Read from the kind, so every copy has it
         public static bool IsStone(string kind) => kind == "rock" || kind == "ore" || kind == "metal" || kind == "plate" || kind == "glow_scrap";
@@ -348,7 +350,7 @@ namespace GE.Survival.Fire
             {
                 float windF = Mathf.Clamp01(pw[++pk] / 8f); if (p.Asleep) continue;
                 p.Layout();
-                float life = LifeS(p.FireCm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.FireCm);
+                float life = LifeS(p.LifeCm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.FireCm);
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var g = p.S[i]; g.DryKgS = 0f;
@@ -412,7 +414,7 @@ namespace GE.Survival.Fire
                 float coolW = s.coolKw * (1f + s.windCool * Mathf.Min(wMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * wMs;
                 float eat = WindEat(wMs); if (LastsHook != null && p.AnyHot) eat /= Mathf.Max(1f, LastsHook(p)); // FIRE-ROCKS-1: burn-away only, as WIND-1's eat. WIND-1 (director 12-18): unsheltered wind eats the wood faster (burn-away only);
                 // with it on, wind no longer blows the flame off wood inside an established fire (a group of 1 kW or more, last step's); a fire under 1 kW is still blown out as before
-                float life = LifeS(p.FireCm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.FireCm) * keepW;
+                float life = LifeS(p.LifeCm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.FireCm) * keepW;
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;
                 bool shake = p.Held && !p.WasHeld; p.WasHeld = p.Held;
                 float coolCm = Mathf.Pow(Mathf.Min(p.FireCm, s.catchCapCm), 0.6f); // PERF S2: once a piece (was once a segment; same value)

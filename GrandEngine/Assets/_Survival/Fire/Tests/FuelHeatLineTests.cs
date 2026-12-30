@@ -45,13 +45,14 @@ namespace GE.Survival.Fire.Tests
             Assert.That(kg2, Is.EqualTo(kg1).Within(1e-6f), "the wood burns away at the same pace in the step");
         }
 
-        // the line in WoodPiece.FireCm: with nothing set, and with only charcoal set, every wood kind burns as before to the last bit
+        // the line in WoodPiece.LifeCm: with nothing set, and with only charcoal set, every wood kind burns as before to the last bit
         static List<float> Burnt(string kind)
         {
             var f = Pile();
             var p = f.Make(kind, 0.1f, new Vector3(-0.25f, 0.2f, 0f), new Vector3(0.25f, 0.2f, 0f));
             f.Pieces.Add(p);
             Assert.That(p.FireCm, Is.EqualTo(p.Cm * WoodFire.FireK(kind)), kind + ": the thickness the fire counts");
+            Assert.That(p.LifeCm, Is.EqualTo(p.FireCm), kind + ": and burns away as");
             return Run(f, 60f);
         }
 
@@ -70,13 +71,14 @@ namespace GE.Survival.Fire.Tests
         }
 
         [Test]
-        public void AKindCountedTwiceAsThickKeepsItsSizeAndWeight()
+        public void AKindThatBurnsAsTwiceAsThickKeepsItsSizeWeightAndCatching()
         {
             var f = new WoodFire(new WoodFireSettings());
             var a = f.Make("log", 0.1f, Vector3.zero, Vector3.forward * 0.45f);
             FuelHeat.Thick = kind => kind == "log" ? 2f : 1f;
             var b = f.Make("log", 0.1f, Vector3.zero, Vector3.forward * 0.45f);
-            Assert.That(b.FireCm, Is.EqualTo(2f * b.Cm));
+            Assert.That(b.LifeCm, Is.EqualTo(2f * b.Cm));
+            Assert.That(b.FireCm, Is.EqualTo(a.FireCm));
             Assert.That(b.Cm, Is.EqualTo(a.Cm));
             Assert.That(b.R, Is.EqualTo(a.R));
             Assert.That(b.Kg, Is.EqualTo(a.Kg));
