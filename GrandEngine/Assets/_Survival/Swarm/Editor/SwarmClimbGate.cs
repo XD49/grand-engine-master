@@ -54,7 +54,7 @@ namespace GE.Survival.Swarm.EditorTools
                 r.MaxUp = Mathf.Max(r.MaxUp, now); yield return null;
             }
             for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climber(k) && !In.Contains(k)) { r.Out.Add(k); if (i < 2 && !him.HasValue) Say($"note     climber {k} is not in: {(rig.Pos[k] - m):0.0} from the middle, role {life.RoleOf(k)}, {rig.ClimbNote(k)}"); }
-            r.Up = rig.HighClimbs - u0; r.Over = rig.HighOver - o0; r.Falls = rig.HighFalls - f0; r.Gnaws = life.Gnaws - g0; r.InByWall = In.Count; r.UpS = rig.LastUpS; r.UpM = rig.LastUpM; foreach (var p in yard.Pieces[i]) if (p.Down) r.Broken++;
+            r.Up = rig.HighClimbs - u0; r.Over = rig.HighOver - o0; r.Falls = rig.HighFalls - f0; { var m0 = yard.Middle(i); foreach (var w in rig.FallWhy) Say($"note     let go (building middle {m0:0.00}): {w}"); rig.FallWhy.Clear(); } r.Gnaws = life.Gnaws - g0; r.InByWall = In.Count; r.UpS = rig.LastUpS; r.UpM = rig.LastUpM; foreach (var p in yard.Pieces[i]) if (p.Down) r.Broken++;
         }
         static string Tell(Seen r) => $"{r.Send} sent, {r.Climbers} of them climbers; went up {r.Up} times, over {r.Over}, {r.InByWall} machines got in over the wall; most on the wall at once {r.MaxUp}, highest {r.HighY:0.0} m; gnawed {r.Gnaws} frames, {r.Broken} pieces broken; {r.First}; longest on a wall {r.LongS:0.0} s; body-frames under the ground or in the air {r.Bad}";
 
