@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-30T11:32:54Z
+---
+HARM-2 PUSHED: office/harm-2 294fb43cd, on harm-1 3dc0a22fb, page reports/office/harm-2/README.md. Behind the same switch harm.materials, OFF. The axe's blow is 'cut'; what the swarm's falling pieces and the charger's smash do is 'crush'; walls name their material; every new value is 1, so ON equals OFF by the check. Compile, the playing check and 47 of 47 tests are green. ONE ROW OF THE WALL CHECK IS RED, with the switch OFF and ON alike: the charger's smash does nothing, because it stops at the wall's post as 'a rock'. That is the charger's fault of my question 112700, seen in both runs (11.4 m and 14.4 m), not HARM-2's. It clashes with trunk-next in numbers.csv only (keep both sides); the Office Coder settles it at the merge after joint-12. THE PATROL'S 'CUT' (CrashWatchPatrol.cs:263) cannot go on a8dcfbfaa: that branch has no HARM-1 yet. It is one line once HARM-1 is in. NEXT, Office Coder: rocks in the thick forest as easy to find as sticks on seeds 1 and 2 too, by closing the gaps between rock groups instead of adding stones; a new commit on top of f35ea613a. Do not wait for it: f35ea613a is ready for his play branch. After that and the merges this seat is out of ordered work.
