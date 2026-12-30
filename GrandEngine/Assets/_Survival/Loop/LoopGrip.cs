@@ -46,6 +46,7 @@ namespace GE.Survival.Loop
         public bool InHand { get; private set; }          // the axe drawn in the hand (weight > 0.5)
         public float HandW => handW;                      // 1 = in the hand, 0 = on the back
         public float PalmCm { get; private set; } = -1f;  // the palm's centre to the handle's axis, cm (-1: the axe is not in the hand)
+        bool twoSide; // the last swing was the sideways one
         public Vector3 HeadAt { get; private set; }       // the head's centre, world
         public Vector3 EdgeAt { get; private set; }       // the blade's edge, world
         public bool HasAim { get; private set; } public Vector3 AimAt { get; private set; }
@@ -188,6 +189,9 @@ namespace GE.Survival.Loop
                 }
             }
             lastT = t;
+            // AXE-IN-1: while the left hand comes off after a sideways swing the blade still faces as that swing had it. It turned a quarter round the handle in the one
+            // frame the swing ended, and that put the head in the trunk
+            if (t >= 0f) twoSide = side;
             // AXE-MIX, two hands: on a clip swing both hands hold the handle. The clip's own pose is kept here, before anything below turns the arms
             twoW = Mathf.MoveTowards(twoW, sw && sw.ClipSwing && t >= 0f ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, settings.twoHandS)); float tw2 = Mathf.SmoothStep(0f, 1f, twoW) * hw;
             bool two = tw2 > 0f && uaL && laL && hL; if (two) Locals(keepQ, true);
@@ -271,7 +275,7 @@ namespace GE.Survival.Loop
                 if (d2.sqrMagnitude > 1e-4f)
                 {
                     d2.Normalize(); var clipLine = d2; CarryCm = 0f;
-                    Quaternion Rot() { var y = Vector3.Cross(d2, side ? (settings.sideBitRight ? body.up : -body.up) : body.right); if (y.sqrMagnitude < 1e-4f) y = Vector3.ProjectOnPlane(body.up, d2); return Quaternion.LookRotation(d2, y.normalized); }
+                    Quaternion Rot() { var y = Vector3.Cross(d2, twoSide ? (settings.sideBitRight ? body.up : -body.up) : body.right); if (y.sqrMagnitude < 1e-4f) y = Vector3.ProjectOnPlane(body.up, d2); return Quaternion.LookRotation(d2, y.normalized); }
                     if (HasAim && steer > 0f)
                     {
                         var dlt = (AimAt - (pL - d2 * settings.gripAlong + Rot() * HeadLocal)) * steer;

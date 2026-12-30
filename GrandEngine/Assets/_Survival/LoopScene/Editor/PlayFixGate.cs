@@ -260,6 +260,7 @@ namespace GE.Survival.LoopScene.EditorTools
             fcam.enabled = true;
             PF($"{tag} light: range {range:0.0} m, intensity {inten:0.00}; seen end on the snow (median of 8 rays) {m10:0.0} m at 10%, {m5:0.0} m at 5%; warm edge {edge:0.0} m; profile{prof}");
             Check(Mathf.Abs(m5 - edge) < Mathf.Max(0.8f, 0.2f * edge), $"PLAYFIX {tag}: the lit pool ends near the warm edge (seen, 5% above the dark, {m5:0.0} m vs warm {edge:0.0} m)");
+            if (FireLight.On) Check(Mathf.Abs(m5 - edge) <= 0.3f, $"PLAYFIX {tag}: FIRE-LIGHT-1 on, the 5% line lies on the warm edge within 0.3 m ({m5:0.00} m vs warm {edge:0.00} m)");
             var sd = Vector3.Cross(Vector3.up, Vector3.forward);
             Shot($"n_{tag}_side", at - Vector3.forward * (edge + 4f) + sd * 2f + Vector3.up * 2.6f, at + Vector3.forward * 1.5f, $"PLAY-FIX {tag} fire {kw:0.0} kW at night, eye height-ish; poles at the warm edge {edge:0.0} m");
             foreach (var mk in marks) Object.Destroy(mk);

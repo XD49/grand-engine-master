@@ -13,6 +13,7 @@ ok     FORCED: a storm by day hides him (20:04, phase dusk, weather Blizzard, wi
 ok     in the storm by day: it never locks and he is free after 60 s (seen well 0 s, poorly 60 s, not at all 0 s; wanted 60 at most; 0 locks)
 ok     a calm day: in plain sight (20:04, phase dusk, weather Calm, wind at him 0.5 m/s, the storm's own 0.5)
 ok     FORCED: two trees planted 4 m beside him: in plain sight
+ok     FORCED: two trees and three stumps 0.6 m high: a stump hides nobody
 ok     the 3 planted trees stand
 ok     a third tree hides him
 ok     among three trees: it never locks and he is free after 60 s (seen well 0 s, poorly 60 s, not at all 0 s; wanted 60 at most; 0 locks)

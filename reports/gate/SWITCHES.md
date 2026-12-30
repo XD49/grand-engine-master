@@ -39,6 +39,14 @@
 - **To turn it on:** write `snow.soot,1`
 - **To turn it off again:** delete the row, or write `snow.soot,0`
 
+### A darker day
+
+- **Its name in the file:** `look.day_dim`
+- **What it does:** the calm white day gets a little darker, so loot beams, enemy lights and fire stand out more. The sun, the sky's light, the fog, the snow and the falling flakes darken together. How bright it stays is the row `look.day_dim_x` (1 = as before). Night, a clear sky and a blizzard stay as they are, and it comes and goes with the daylight at dawn and dusk.
+- **Default: OFF.** Off is the day exactly as before. Every playground that has the day clock.
+- **To turn it on:** write `look.day_dim,1`
+- **To turn it off again:** delete the row, or write `look.day_dim,0`
+
 ### The two brightest fires cast shadows
 
 - **Its name in the file:** `fire.shadow_brightest`
@@ -76,7 +84,7 @@
 - **Its name in the file:** `craft.slice`
 - **What it does:** the first crafting slice: a bench at the wake hull, built by hand from wreck metal, with its own list (warm clothes, ammo), scrap and loose cloth and powder lying round the wreck, and the axe breaking big scrap.
 - **Default: OFF.** Off is the old bench as today: its ghost by the cloth, F on it.
-- **Not finished:** in some worlds a press of F picks nothing up, and the bench can't be used after it is built.
+- **Not finished:** in some worlds there is no place for the bench at the wreck, so it can't be built there.
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
@@ -147,6 +155,14 @@
 - **To turn it on:** write `fire.rocks,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.rocks,0`
 
+### A fire's light reaches as far as its warmth
+
+- **Its name in the file:** `fire.light_follows_warmth`
+- **What it does:** a fire's light on the snow ends where its warmth ends, for a small fire and a big one alike. The warmth is not changed; only the light is moved (a bigger fire lights a wider ring of snow than today). Close to the fire the light is never brighter than today, and a little softer, so the snow, stones, logs and flames there are no longer washed out to flat yellow. The rows starting `fire.light_` tune it.
+- **Default: OFF.** Off means the fire's light is exactly as today.
+- **To turn it on:** write `fire.light_follows_warmth,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.light_follows_warmth,0`
+
 ### Head light
 
 - **Its name in the file:** `gear.head_lamp`
@@ -154,6 +170,22 @@
 - **Default: OFF.** Off means no head light and no recipe. Every playground (a playground without the bench: `lamp.debug_cells,2` in numbers.csv puts one on him with two cells).
 - **To turn it on:** write `gear.head_lamp,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `gear.head_lamp,0`
+
+### Battery bar
+
+- **Its name in the file:** `hud.battery_bar`
+- **What it does:** a thin bar low in the place of anything with a battery, like a durability bar: pale when full, orange, then red when low, dark red when empty. Loose power cells and a spare head light show it in the pack and the hotbar. The head light on his head shows it in one small place to the right of the open pack. That place is only for looking: a click there does nothing. No number and no new gauge.
+- **Default: OFF.** Off means no bar and no place beside the pack. The head light itself needs `gear.head_lamp,1`.
+- **To turn it on:** write `hud.battery_bar,1`
+- **To turn it off again:** delete the row, or write `hud.battery_bar,0`
+
+### His legs reach the ground under loose snow
+
+- **Its name in the file:** `anim.knee_reach`
+- **What it does:** his feet stand on the firm ground his body stands on, not on top of the loose snow. He stands and walks with straighter legs in fresh snow, instead of half squatting. Best seen standing still in untrodden snow, from the side. With it on, his hips also follow the ground more slowly, so they do not bob: the row `anim.knee_hips_s` in numbers.csv. Nobody has judged it in play yet.
+- **Default: OFF.** Off means his feet stand on top of the loose snow, as before.
+- **To turn it on:** write `anim.knee_reach,1` (read as Play starts). Works in every world with this body.
+- **To turn it off again:** delete the row, or write `anim.knee_reach,0`
 
 ### Machines drop parts
 
@@ -187,6 +219,14 @@
 - **To turn it on:** write `enemy.trail_reread,1`
 - **To turn it off again:** delete the row, or write `enemy.trail_reread,0`
 
+### Machines: some climb high walls
+
+- **Its name in the file:** `enemy.climb_high`
+- **What it does:** about half of the machines climb a wall of any height: up, over the top and down the other side. The other half gnaws at it. A part of the wall that stands out half a metre or more stops the climbers there. How many climb, how fast, and how wide such a lip must be: the rows starting `enemy.climb_`.
+- **Default: OFF.** Off is how it is today: they go over a wall up to 1.5 m high, and go round or gnaw at a higher one.
+- **To turn it on:** write `enemy.climb_high,1`. In the swarm playground: Alt+T, the panel on the left.
+- **To turn it off again:** delete the row, or write `enemy.climb_high,0`
+
 ### Machines: they do not turn back at a ledge
 
 - **Its name in the file:** `enemy.steady_way`
@@ -203,10 +243,18 @@
 - **To turn it on:** write `enemy.water_closes,1`
 - **To turn it off again:** delete the row, or write `enemy.water_closes,0`
 
+### Work mode and weapon mode
+
+- **Its name in the file:** `play.two_modes`
+- **What it does:** Tab changes between two modes; the pack opens and closes on I instead. While the pack or a list is open Tab does nothing. Work mode is the bar as it is; the rifle stays on his back, also with empty hands. In weapon mode the bar hides and the rifle is in his hands; 1 is the rifle, 5 (or U) the head lamp; 2, 3 and 4 only give a dull "no" for now. The change takes `mode.draw_s`. What he carries is laid at his feet. With `fire.torch` on, a burning stick laid down this way stays lit; without it a loose stick can go out in the wind. A burning stick in his hand is laid flat before him and a little to his right, the flame outward so he sees it, and it warms him there at once; no room on the right, then the left, then straight ahead. Known, not mended: with a built floor under him or at all three places, a step of more than 0.6 m there, or a wall in front of each, the stick is dropped as by Q and warms him as a fire only once it lies still, up to 8 s later.
+- **Default: OFF.** Off is today: empty hands bring the rifle out, Tab is the pack.
+- **To turn it on:** write `play.two_modes,1`. Works in the play world (read as Play starts). It needs the crash site's part of MODES-1 (Coder 3).
+- **To turn it off again:** delete the row, or write `play.two_modes,0`
+
 ### A burning stick is a torch
 
 - **Its name in the file:** `fire.torch`
-- **What it does:** a burning stick in the hand burns from its far end toward the hand, about 4 minutes for a whole found stick. Over the last 20 cm before the hand the flame sinks, its pool of light draws in and gutters, and it crackles more often. Near the hand it warns once, then hurts a little each second until he lets go. The small flame sign beside the thermometer is on while the torch burns well, in any wind, and goes out as the flame sinks. Dropped it is ordinary burning wood with the weight it has left. Thrown at a fire it lies down across the pile. With it on, "the fire catches", "the fire is down to embers" and "the fire is dead" are only said for a fire within 3 m of him, or one within 8 m that he sees, never for a torch he put down.
+- **What it does:** a burning stick in the hand burns from its far end toward the hand, about 4 minutes for a whole found stick. Over the last 20 cm before the hand the flame sinks, its pool of light draws in and gutters, and it crackles more often. Near the hand it warns once, then hurts a little each second until he lets go. The small flame sign beside the thermometer is on while the torch burns well, in any wind, and goes out as the flame sinks. A split stick stands the same wind as a found one, about 11 m/s in the hand (stand-in). Dropped it is ordinary burning wood with the weight it has left. Thrown at a fire it lies down across the pile. With it on, "the fire catches", "the fire is down to embers" and "the fire is dead" are only said for a fire within 3 m of him, or one within 8 m that he sees, never for a torch he put down.
 - **Default: OFF.** Off means a held burning stick burns as today.
 - **To turn it on:** write `fire.torch,1`. Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.torch,0`
@@ -262,7 +310,7 @@
 ### The Watcher: a storm and trees hide him
 
 - **Its name in the file:** `watch.poor_sight`
-- **What it does:** in a storm, or with three trees standing within 6 m of him, the Watcher sees him only poorly. It cannot lock on, and wanted falls. A storm is a blizzard whose own wind is 10 m/s or more; an ordinary night (6 m/s) does not hide him. Fog alone never hides him. The numbers are the rows `watch.hide_storm_wind_ms`, `watch.hide_trees_m` and `watch.hide_trees_n`.
+- **What it does:** in a storm, or with three trees standing within 6 m of him (a stump under 1.5 m does not count), the Watcher sees him only poorly. It cannot lock on, and wanted falls. A storm is a blizzard whose own wind is 10 m/s or more; an ordinary night (6 m/s) does not hide him. Fog alone never hides him. The numbers are the rows `watch.hide_storm_wind_ms`, `watch.hide_trees_m`, `watch.hide_trees_n` and `watch.hide_tree_min_m` (lower ones are stumps and do not count).
 - **Default: OFF.** Off is how it is today: weather and trees make no difference to the Watcher. It does something only where the Watcher's gaze itself is on (`WatchGazeSettings`, off today).
 - **To turn it on:** write `watch.poor_sight,1`
 - **To turn it off again:** delete the row, or write `watch.poor_sight,0`

@@ -34,6 +34,7 @@ cold.health_back_from,50,points,0,100
 cold.coat_c,3,°C,0,30
 cold.clothes_c,6,°C,0,30
 cold.wall_stops,0.85,share,0,1
+look.day_dim_x,0.8,how bright the calm day looks (1 = as before),0.3,1
 snow.soot_fade_calm_day,0.33,soot a day,0,4
 snow.soot_fade_blizzard_day,0.33,soot a day,0,16
 snow.soot_darkest,0.86,share of the snow's white hidden by the blackest soot,0,1
@@ -52,6 +53,11 @@ fire.rock_lasts_each,0.05,share,0,1
 fire.rock_reach_m,1.5,m,0.1,5
 fire.rocks_most,8,cobbles,0,30
 fire.rocks_at_start,4,cobbles,0,30
+fire.light_range_x,1.3,x the far light's distance to the warm edge (only with fire.light_follows_warmth on),1.05,3
+fire.light_edge_seen,0.048,lamp units: the light on the snow at the warm edge (intensity x 1/d2 x cos); the least he sees on the night snow (only with fire.light_follows_warmth on),0.005,1
+fire.light_far_height_x,0.5,x the warm edge (only with fire.light_follows_warmth on),0.1,2
+fire.light_near_most,0.6,share of today's light near the fire (only with fire.light_follows_warmth on),0.1,1
+fire.light_max_intensity,60,far light intensity (only with fire.light_follows_warmth on),1,500
 fire.soot_per_min,0.1,soot a fire leaves per burning minute (1 = the full look; a night is 10 minutes) (stand-in),0,4
 fire.soot_full_kg,12,kg of wood burnt through for 1 more in the middle (stand-in),0.1,500
 fire.soot_edge_m,0.8,m past the edge of the fire's melted hole over which its soot thins out to nothing (the Lead's stand-in),0.1,6
@@ -61,6 +67,7 @@ fire.soot_ash_m,0.4,m radius of the middle where the wood burnt through (stand-i
 fire.soot_stick,1.5,soot of one burning stick alone on the snow: a dropped torch (over 1 = wider black and lasts longer) (stand-in),0,4
 fire.soot_stick_m,0.5,m radius of that mark; black to half of it; more where its melted hole is wider (stand-in),0.05,3
 fire.rocks_shield_each,0.1,share,0,1
+mode.draw_s,0.5,s to change between work and weapon mode: no shot and no bar in it (stand-in; read only with play.two_modes on),0,3
 fire.torch_burn_g_s,0.375,grams of wood a second (stand-in; a found stick lasts about 4 minutes),0.01,50
 fire.torch_fade_s,3,seconds (stand-in),0.1,20
 fire.torch_flame_m,0.12,m of the stick alight (stand-in),0.02,1
@@ -181,8 +188,14 @@ enemy.charger_snow_share,0,share of the player's snow slowing the charger gets; 
 enemy.charger_slope_share,0,share of the player's uphill slowing the charger gets; 0 = none as before (ENEMY-GROUND-1 office),0,1
 enemy.charger_wade_m,0.6,how deep the charger may wade in m; works only with the switch enemy.water_closes on; its belly height (ENEMY-GROUND-1 office stand-in; director tunes),0,3
 enemy.charger_pack_share,0.9,share of the loose snow one pass of the charger presses down; the player's pass is 0.55; works only with the switch enemy.packs_snow on (ENEMY-GROUND-1 office stand-in; director tunes),0,1
+enemy.climb_share,0.5,share of the machines that climb high walls; the rest gnaws; works only with the switch enemy.climb_high on (SWARM-CLIMB-1 stand-in; director tunes),0,1
+enemy.climb_speed_ms,1,how fast they climb up a wall in m/s; works only with enemy.climb_high on (SWARM-CLIMB-1 stand-in; director tunes),0.1,6
+enemy.climb_down_speed_ms,2,how fast they climb down a wall in m/s; drops up to 2.5 m are jumped; works only with enemy.climb_high on (SWARM-CLIMB-1 stand-in; director tunes),0.1,10
+enemy.climb_lip_m,0.5,a part of a wall standing out this far in m stops them there; works only with enemy.climb_high on (SWARM-CLIMB-1 stand-in; director tunes),0.1,2
+enemy.climb_max_m,0,the highest wall they climb in m; 0 = any height; works only with enemy.climb_high on (SWARM-CLIMB-1 stand-in; director tunes),0,50
 watch.hide_storm_wind_ms,10,m/s; a blizzard hides him from the Watcher only when its own wind is at least this (an ordinary night has 6; only with the switch watch.poor_sight on; office stand-in),0,50
 watch.hide_trees_m,6,m; trees standing within this of him count toward hiding him (only with the switch watch.poor_sight on; office stand-in),0,50
+watch.hide_tree_min_m,1.5,m; a tree lower than this is a stump and does not count toward hiding him (only with watch.poor_sight on; office stand-in),0,10
 watch.hide_trees_n,3,trees that near hide him from the Watcher; 0 = trees never do (only with watch.poor_sight on; office stand-in),0,50
 patrol.remove_unseen_s,30,seconds unseen before it is taken out (OWN-JOB-1 Lead stand-in; director tunes),0,600
 sleeper.count,3,sleepers,0,3
@@ -381,3 +394,4 @@ search.notice_drain_s,2,seconds for a full noticing to drain (PATROL-SEARCH-1 st
 search.route_far_m,110,m from the wreck to the patrol's far route (PATROL-SEARCH-1 stand-in; director tunes),40,130
 search.route_along_m,150,m at most along the route when a signal comes (PATROL-SEARCH-1 stand-in; director tunes),0,2000
 search.crash_strength,1.5,how strong the crash draws them (a fire 1; a shot 2) (PATROL-SEARCH-1 stand-in; director tunes),0,10
+anim.knee_hips_s,0.2,s his hips take to follow the ground under his feet with anim.knee_reach on (KNEES-1 stand-in; director tunes; 0.08 without it),0.01,1
