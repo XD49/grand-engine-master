@@ -35,11 +35,11 @@ namespace GE.Survival.Items
         {
             var g = T != null ? T.Ground : null; if (g == keepData) return;
             UnhookKeep(); keepData = g;
-            if (g != null) { g.PageExported += OnPageOut; g.PageImported += OnPageIn; g.Reloading += OnReloading; }
+            if (g != null) { g.PageExported += OnPageOut; g.PageImported += OnPageIn; g.Reloading += OnReloading; g.Saving += KeptOnSaving; }
         }
         void UnhookKeep()
         {
-            if (keepData != null) { keepData.PageExported -= OnPageOut; keepData.PageImported -= OnPageIn; keepData.Reloading -= OnReloading; }
+            if (keepData != null) { keepData.PageExported -= OnPageOut; keepData.PageImported -= OnPageIn; keepData.Reloading -= OnReloading; keepData.Saving -= KeptOnSaving; }
             keepData = null;
         }
 
@@ -86,9 +86,10 @@ namespace GE.Survival.Items
                 if (takenAt.ContainsKey(key)) continue;
                 takenAt[key] = t; Taken.Add(key); KeptIn++; dropTaken = true;
             }
+            if (GE.Survival.Kept.KeptWorld.On) KeptPageIn(a, PageRect(keepData, page, i0, j0)); // KEPT-1: nothing with kept.store off
         }
 
-        void OnReloading() { takenAt.Clear(); Taken.Clear(); Reloads++; ClearAll(); if (T != null) takenSeed = T.Seed; }
+        void OnReloading() { takenAt.Clear(); Taken.Clear(); Reloads++; ClearAll(); KeptReloading(); if (T != null) takenSeed = T.Seed; }
 
         // ITEMS-TAKEN-1: the taken list belongs to ONE land. A thing's key is its placement cell, kind and number, with no seed in it,
         // so on another seed the same key names another thing: left alone, the list of the old land took things out of the new one (and

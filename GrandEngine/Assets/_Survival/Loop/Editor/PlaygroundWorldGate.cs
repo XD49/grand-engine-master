@@ -51,8 +51,16 @@ namespace GE.Survival.Loop.EditorTools
             WoodPiece lg = null; foreach (var p in rig.W.Pieces) if (p.Kind == "trunk" && !p.Held && Flat(p.Mid - pw.LogPile).magnitude < 2.2f) { lg = p; break; }
             Check(lg != null, $"1: a log lies on the log pile ({(lg != null ? $"{lg.Len:0.0} m, {lg.Cm:0} cm, {lg.Kg:0} kg" : "none")})");
             if (lg == null) { Done(); yield break; }
-            yield return Walk(Beside(lg, 1.6f), 0.4f, 90f);
-            yield return TakeLog(lg);
+            // the pile is thrown at random: the first log of the list may lie under another, which the crosshair then meets from every side. The top one first, then the rest
+            foreach (var p in rig.W.Pieces.Where(p => p.Kind == "trunk" && !p.Held && Flat(p.Mid - pw.LogPile).magnitude < 2.2f).OrderByDescending(p => p.Mid.y).ToList())
+            {
+                lg = p;
+                yield return Walk(Beside(lg, 1.6f), 0.4f, 90f);
+                yield return TakeLog(lg);
+                if (tookLog) break;
+                Debug.Log($"LOOPC the log #{p.Id} was not taken {takeNote}");
+            }
+            if (!tookLog) Debug.Log("LOOPC no log taken: the checks of the full hands, the haul and the refused climb below are red for that reason alone");
             bool dragged = rig.Dragged == lg, arms = rig.Hands.Contains(lg);
             Check(tookLog, $"1: F on the log: {(dragged ? "dragged by its end" : arms ? "across his arms" : "not taken")} {takeNote}");
             yield return Seconds(3.0f);
@@ -215,6 +223,8 @@ namespace GE.Survival.Loop.EditorTools
                 Check(slab != null && inv.Inv.CountOf("cobble") == stones0 - grid.slabStones, $"5: left mouse sets the slab: {slab?.Cells.Count} cells ({slab?.ValidN} flat), stones {stones0} -> {inv.Inv.CountOf("cobble")}; '{grid.LastLine}'");
                 if (slab != null)
                 {
+                    // hands empty first: a chosen bar place of sticks puts one of them in his hand, and the wall counts only what is in the pack
+                    if (inv.Inv.Selected >= 0) { yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); yield return Frames(6); }
                     for (int i = inv.Inv.CountOf("stick"); i < grid.wallSticks; i++) inv.Inv.Add("stick", rig.W.MakeOf("stick", ls.stickCm, ls.stickLenM, 0f, pl.position, pl.position + Vector3.right)); // set by the gate if the pack is short
                     grid.Hold(GridBuild.Piece.Wall);
                     var ck = slab.Cells.Values.Where(c => c.Valid).OrderBy(c => ((Vector2)c.K - new Vector2(0f, 2f)).sqrMagnitude).Select(c => (Vector2)c.K).DefaultIfEmpty(new Vector2(0f, 2f)).First(); // a flat cell (his own tracks in the snow can spoil one)

@@ -15,6 +15,8 @@ namespace GE.Survival.Hud
         public HudLook look;
         public readonly HudState State = new HudState();
         public InventoryView Pack { get; private set; }
+        /// <summary>The bars of things with a battery (hud.battery_bar)</summary>
+        public HudBatteries Batteries { get; private set; }
         /// <summary>Everything on the bottom edge stands this much higher, screen px (a test panel lies there)</summary>
         public float LiftPx;
         /// <summary>All of it away, whatever is told (a run is over)</summary>
@@ -98,7 +100,19 @@ namespace GE.Survival.Hud
             Pack.SlotBleed = look.slotBleed;
             Pack.IconOf = Picture;
             Pack.Begin(inv, look.font, root);
+            Batteries = new HudBatteries(look, Pack, root, Art);
             return Pack;
+        }
+
+        // PACK-WINDOW-1 step 4: the one window (play.one_window only; the caller asks nothing of this with the switch off), in the same canvas, the bar kept below it
+        public GE.Survival.Inventory.OneWindowView Window { get; private set; }
+        public GE.Survival.Inventory.OneWindowView ShowWindow(Inv inv)
+        {
+            if (Window) return Window;
+            Window = gameObject.AddComponent<GE.Survival.Inventory.OneWindowView>();
+            Window.IconOf = Picture; Window.Bar = Pack;
+            Window.Begin(inv, look.font, root, look.barTop);
+            return Window;
         }
 
         // charcoal has no picture file yet: one drawn in code stands in
@@ -121,6 +135,24 @@ namespace GE.Survival.Hud
             cs.matchWidthOrHeight = 1f;
             root = (RectTransform)canvas.transform;
         }
+        // PACK-WINDOW-1: the mode sign. Until the look has a part of that name, it is the gun name's letters (same font, size and colour),
+        // just above the bar plate's left end. A part named "mode sign" in the look takes its place
+        void ModeSignPart()
+        {
+            if (byName.ContainsKey(HudParts.ModeSign)) return;
+            var name = look.Of(HudParts.GunName); var bar = look.Of(HudParts.BarPlate);
+            if (name == null || bar == null || name.fontPx <= 0) return;
+            var b = look.Full(bar);
+            var p = new HudLook.Part { name = HudParts.ModeSign, color = name.color, warn = name.warn, fontPx = name.fontPx, align = TextAnchor.MiddleLeft,
+                at = new Rect(b.xMin + 6f, b.yMin - name.fontPx - 8f, 200f, name.fontPx + 4f), across = bar.across, up = bar.up };
+            var s = new Shown { P = p, Now = p.at };
+            s.Rt = new GameObject(p.name).AddComponent<RectTransform>();
+            s.Rt.SetParent(root, false);
+            s.Words = Letters(s.Rt.gameObject, p);
+            s.Rt.gameObject.SetActive(false);
+            all.Add(s); byName[p.name] = s;
+        }
+
         void Lay()
         {
             laid = look.Version;
@@ -153,6 +185,7 @@ namespace GE.Survival.Hud
             }
             foreach (var s in all)
                 if (look.Parent(s.P) != null) s.In = byName[s.P.parent];
+            ModeSignPart();
             if (!Pack) return;
             // the pack and the bar's things over the plates
             Pack.ToFront();
@@ -226,6 +259,7 @@ namespace GE.Survival.Hud
             if (laid != look.Version) Lay();
             Canvas();
             if (Pack) Pack.LiftPx = LiftPx;
+            Batteries?.Draw();
             foreach (var s in all)
             {
                 s.On = false;

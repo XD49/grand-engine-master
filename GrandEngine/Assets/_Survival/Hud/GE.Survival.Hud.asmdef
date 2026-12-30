@@ -2,6 +2,7 @@
     "name": "GE.Survival.Hud",
     "rootNamespace": "GE.Survival.Hud",
     "references": [
+        "GE.Survival.Core",
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.View",
         "UnityEngine.UI"

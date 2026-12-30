@@ -1,0 +1,4 @@
+id,high_m,high_vary,half_m,falloff_m,run_lo_m,run_hi_m,gap_lo_m,gap_hi_m
+side,1,0.2,0.4,3,12,19,5,8
+ahead,1.2,0,0.6,3.6,0,0,0,0
+ahead_hauler_nose,2,0,1,5.5,0,0,0,0

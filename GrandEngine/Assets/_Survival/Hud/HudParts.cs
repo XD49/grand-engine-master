@@ -14,6 +14,7 @@ namespace GE.Survival.Hud
         public const string PromptPlate = "prompt plate", PromptKey = "prompt key", PromptWord = "prompt word", PromptHoldPlate = "prompt hold plate", PromptHold = "prompt hold";
         public const string FirePlate = "fire words plate", FireWords = "fire words";
         public const string Aim = "aim", Message = "message";
+        public const string ModeSign = "mode sign"; // PACK-WINDOW-1: WORK / FIGHT by the bar, with play.one_window only
     }
 
     public sealed partial class GameHud
@@ -24,6 +25,7 @@ namespace GE.Survival.Hud
             DrawLife(s);
             DrawGun(s);
             DrawInjector(s);
+            if (!string.IsNullOrEmpty(s.Mode)) Write(HudParts.ModeSign, s.Mode); // PACK-WINDOW-1
             // the middle of the screen is the pack's while it is open
             if (!Pack || !Pack.Open)
             {
@@ -53,7 +55,7 @@ namespace GE.Survival.Hud
             if (s.Warmth < 0f) return;
             Show(HudParts.WarmGlass);
             if (s.Warmth > 0f) Fill(HudParts.Warm, s.Warmth, s.Warmth <= look.lifeLow);
-            Sign(HudParts.Flame, s.Warming);
+            Sign(HudParts.Flame, s.Rising);
             if (s.Warmth >= 0.98f) return;
             // the frost fills what the warmth has left, from the far end
             var frost = Show(HudParts.Frost);

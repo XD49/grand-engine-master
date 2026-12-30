@@ -13,6 +13,7 @@ namespace GE.Survival.Items
     {
         public string Key, Id; public int Row; public float MassKg;
         public int Cx, Cz, K, Member; public Vector2 At; // step 5: what a taken thing is kept by (its key's parts, where it was placed)
+        public ulong Grown; public float BornY; // KEPT-1: its grown id and the height it was born at (0 with kept.store off)
         // a later mob (or a hit) wakes a rock: kinematic until then
         public void Disturb() { var rb = GetComponent<Rigidbody>(); if (rb) rb.isKinematic = false; }
     }
@@ -65,7 +66,7 @@ namespace GE.Survival.Items
         // the worker's side
         readonly object gate = new object(); readonly List<Vector2Int> pending = new List<Vector2Int>(); Vector2 focus; bool working, stop; TerrainGen workGen; int workEpoch; int seed;
         Thread worker;
-        struct Result { public int Epoch; public Vector2Int Cell; public List<PlacedItem> Items; }
+        struct Result { public int Epoch; public Vector2Int Cell; public List<PlacedItem> Items; public ItemIds.Born Born; /* KEPT-1: null with kept.store off */ }
         readonly ConcurrentQueue<Result> done = new ConcurrentQueue<Result>();
         Result? building; int buildAt; Transform buildHolder;
 
@@ -107,7 +108,7 @@ namespace GE.Survival.Items
         }
         void OnDestroy()
         {
-            Unhook(this); UnhookKeep();
+            Unhook(this); UnhookKeep(); KeptUnhook();
             if (CellsBuilt > 0) Debug.Log($"ITEMS rig: {CellsBuilt} cells made, worker slowest cell {WorkerMsMax:0.0} ms, point calls {CallsAll} ({(float)CallsAll / CellsBuilt:0.0} a cell made, most in one cell {CallsMax}), main thread most in a frame {MaxFrameNote}, busy frames {BusyFrames} (over 1 ms {FramesOver1Ms}), slowest single step {StepMaxNote}, steps a GC ran in {StepsWithGc} (slowest {StepGcMsMax:0.00} ms)");
             lock (gate) { stop = true; Monitor.PulseAll(gate); }
             ClearAll();
@@ -116,7 +117,7 @@ namespace GE.Survival.Items
         void ClearAll()
         {
             foreach (var h in made.Values) if (h) Destroy(h.gameObject);
-            made.Clear(); asked.Clear(); rocksBy.Clear(); Things = ByHand.Count; // the things set by hand stay building = null; steps.Clear(); stepAt = 0; if (buildHolder) Destroy(buildHolder.gameObject); buildHolder = null;
+            made.Clear(); asked.Clear(); rocksBy.Clear(); KeptCleared(); Things = ByHand.Count; // the things set by hand stay building = null; steps.Clear(); stepAt = 0; if (buildHolder) Destroy(buildHolder.gameObject); buildHolder = null;
             while (done.TryDequeue(out _)) { }
             lock (gate) pending.Clear();
         }
@@ -124,7 +125,7 @@ namespace GE.Survival.Items
         // ---- the worker ----
         void Work()
         {
-            ItemPlacer placer = null; ValleyLandFacts land = null; int placerEpoch = -1;
+            ItemPlacer placer = null; ValleyLandFacts land = null; int placerEpoch = -1; ItemIds ids = null; bool idsBad = false; // KEPT-1: ids only with kept.store on
             while (true)
             {
                 Vector2Int cell; int ep; TerrainGen g; int sd; HashSet<string> hid;
@@ -139,11 +140,13 @@ namespace GE.Survival.Items
                 try
                 {
                     var sw = System.Diagnostics.Stopwatch.StartNew();
-                    if (placer == null || placerEpoch != ep) { land = new ValleyLandFacts(g); placer = new ItemPlacer(Table, land, sd) { Hidden = hid }; placerEpoch = ep; }
-                    int c0 = land.InfoCalls; var items = placer.Cell(cell.x, cell.y); int calls = land.InfoCalls - c0;
+                    if (placer == null || placerEpoch != ep) { land = new ValleyLandFacts(g); placer = new ItemPlacer(Table, land, sd) { Hidden = hid }; placerEpoch = ep; ids = null; idsBad = false; }
+                    if (!idsBad && GE.Survival.Kept.KeptWorld.On != (ids != null)) { ids = GE.Survival.Kept.KeptWorld.On ? new ItemIds(placer) : null; if (ids != null && !ids.Ok) { Debug.LogError("KEPT items: the placement cell is not a whole number of 0.25 m cells; no ids"); ids = null; idsBad = true; } }
+                    ItemIds.Born born = null;
+                    int c0 = land.InfoCalls; var items = ids != null ? ids.Cell(cell.x, cell.y, out born) : placer.Cell(cell.x, cell.y); int calls = land.InfoCalls - c0;
                     CallsAll += calls; if (calls > CallsMax) CallsMax = calls;
                     float ms = (float)sw.Elapsed.TotalMilliseconds; WorkerMsLast = ms; if (ms > WorkerMsMax) WorkerMsMax = ms;
-                    done.Enqueue(new Result { Epoch = ep, Cell = cell, Items = items });
+                    done.Enqueue(new Result { Epoch = ep, Cell = cell, Items = items, Born = born });
                 }
                 catch (System.Exception e) { Debug.LogException(e); }
                 finally { lock (gate) working = false; }
@@ -162,7 +165,7 @@ namespace GE.Survival.Items
                 if (worker == null) { worker = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "ITEMS-1 placer" }; worker.Start(); }
             }
             if (gen.Valley == null) return;
-            HookKeep(); if (dropTaken) DropTaken();
+            HookKeep(); if (dropTaken) DropTaken(); KeptTick();
             float t0 = Time.realtimeSinceStartup; int gcFrame0 = System.GC.CollectionCount(0); float stepsMs = 0f, holderMs = 0f;
             var p = T.WorldPos(T.Player.transform.position); var p2 = new Vector2(p.x, p.z); float cm = Table.cellM;
             int r = Mathf.CeilToInt(radiusM / cm), cx = Mathf.FloorToInt(p.x / cm), cz = Mathf.FloorToInt(p.z / cm);
@@ -172,7 +175,7 @@ namespace GE.Survival.Items
             if (drop != null)
             {
                 lock (gate) foreach (var c in drop) pending.Remove(c);
-                foreach (var c in drop) { asked.Remove(c); if (made.TryGetValue(c, out var h)) { if (h) { Things -= h.childCount; Destroy(h.gameObject); } made.Remove(c); } rocksBy.Remove(c); }
+                foreach (var c in drop) { asked.Remove(c); if (made.TryGetValue(c, out var h)) { if (h) { Things -= h.childCount; Destroy(h.gameObject); } made.Remove(c); } rocksBy.Remove(c); KeptCellOut(c); }
             }
             // ask for the cells within reach
             bool more = false;
@@ -191,7 +194,7 @@ namespace GE.Survival.Items
                 {
                     if (!done.TryDequeue(out var res)) break;
                     if (res.Epoch != epoch || !asked.Contains(res.Cell) || made.ContainsKey(res.Cell)) continue;
-                    building = res; buildAt = 0; float th0 = Time.realtimeSinceStartup;
+                    building = res; buildAt = 0; KeptCellIn(res.Cell, res.Born); float th0 = Time.realtimeSinceStartup;
                     buildHolder = new GameObject($"items {res.Cell.x},{res.Cell.y}").transform; buildHolder.SetParent(transform, false);
                     holderMs += (Time.realtimeSinceStartup - th0) * 1000f;
                 }
@@ -261,7 +264,7 @@ namespace GE.Survival.Items
             }
             float y = SurfaceY(it.At.x, it.At.z);
             var go = ItemShapes.Make(row, it, y, T.LocalPos(new Vector3(it.At.x, y, it.At.z)), steps);
-            go.transform.SetParent(holder, true);
+            go.transform.SetParent(holder, true); if (it.Grown != 0) KeptStamp(go, it);
             return true;
         }
     
@@ -406,7 +409,7 @@ namespace GE.Survival.Items
         {
             if (!t || t.Row < 0 || t.Row >= Table.rows.Count) return false;
             var row = Table.rows[t.Row]; if (!Pack.Add(row)) return false;
-            Remember(t); TakenCount++; Things--; ByHand.Remove(t); Destroy(t.gameObject);
+            Remember(t); KeptTaken(t); TakenCount++; Things--; ByHand.Remove(t); Destroy(t.gameObject);
             Debug.Log($"ITEMS took {row.thing} -> {ItemsPack.Into(row)} (pack: {Pack})");
             return true;
         }

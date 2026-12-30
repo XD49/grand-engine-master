@@ -107,10 +107,10 @@ namespace GE.Survival.Loop
             bool hands = HandsOnly, m = HasMatches;
             { var ex = rig.ExtraHelpText(); if (ex.Contains("to chop")) rig.SetExtraHelp("axe", null); if (ex.Contains("the tool bar")) rig.SetExtraHelp("tools", null); } // WoodAxe adds them once (its 5 key is off here)
             rig.SetExtraHelp("loopaxe", hands ? null : "the axe: its bar key puts it in the hand, hold left mouse to chop (thin dead trees fall; a burnt one in a few strikes)");
-            if (craft) rig.SetExtraHelp("byhand", "Tab: the pack, and BY HAND: the axe (a stick + a stone), the bench (a ghost, then thin dead wood carried to it)");
+            if (craft) rig.SetExtraHelp("byhand", LoopModes.PackKeyName + ": the pack, and BY HAND: the axe (a stick + a stone), the bench (a ghost, then thin dead wood carried to it)");
             rig.SetExtraHelp("loop", "hold left mouse on a thin dead or burnt tree: punch it down by hand (it falls whole: drag it home by one end, F)");
             bool inv = GetComponent<LoopInventory>();
-            if (inv) rig.SetExtraHelp("inventory", "F: a one-hand thing into the inventory (bigger: into the arms)   hold F: all of that kind in reach   1-0: one from the bar in the hand   Tab: the pack");
+            if (inv) rig.SetExtraHelp("inventory", "F: a one-hand thing into the inventory (bigger: into the arms)   hold F: all of that kind in reach   1-0: one from the bar in the hand   " + LoopModes.PackKeyName + ": the pack" + (LoopModes.Active ? "   Tab: the weapon, or back to work" : ""));
             string t;
             if (rig.FullHelp)
             {
@@ -122,7 +122,7 @@ namespace GE.Survival.Loop
             else
             {
                 t = WoodFireRig.ShortHelp; if (!m) t = t.Replace("    C match", "");
-                if (inv) t = t.Replace("    H help", "    hold F all    1-0 bar    Tab pack    H help");
+                if (inv) t = t.Replace("    H help", "    hold F all    1-0 bar    " + LoopModes.PackKeyName + " pack    H help");
                 var liM = GetComponent<LoopInventory>(); // CAMP-ANYWHERE-1 follow-up (a): the left mouse says what it does with the matches selected
                 if (MouseHint != null) t = t.Replace("    H help", "    " + MouseHint() + "    H help"); else // GUN-PLAY-3: the playground's own words (no "punch a thin tree")
                 t = t.Replace("    H help", liM && liM.MatchInHand ? "    hold left mouse: strike a match on laid kindling    H help" : craft && craft.AxeInHand ? "    hold left mouse: chop    H help" : "    hold left mouse: punch a thin tree down    H help");

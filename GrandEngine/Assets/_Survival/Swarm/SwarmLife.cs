@@ -245,12 +245,14 @@ namespace GE.Survival.Swarm
             Sfx.Play("core_whine_rise", rig.Pos[k] + Vector3.up * 0.5f, settings.callVol, Random.Range(2.2f, 2.6f));
         }
         // gunfire: a shot while some are in reach of him speeds up the refills (each wait cut to gunRefillX of what is left)
-        GE.Survival.Loop.GunPlay.LoopGun gun; int shotsSeen = -1; public int GunCuts { get; private set; }
+        GE.Survival.Loop.GunPlay.LoopGun gun; int shotsSeen = -1; bool shotsListed; public int GunCuts { get; private set; }
         void Gun(float now)
         {
-            if (!gun) { if (Time.frameCount % 60 == 0) gun = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>(); if (!gun) return; }
-            if (shotsSeen < 0) { shotsSeen = gun.Shots; return; }
-            if (gun.Shots == shotsSeen) return; shotsSeen = gun.Shots;
+            bool listed = GE.Survival.Signals.Signals.On; if (listed != shotsListed) { shotsListed = listed; shotsSeen = -1; } // SIGNALS-1: the shots come from the signals list
+            if (!listed && !gun) { if (Time.frameCount % 60 == 0) gun = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>(); if (!gun) return; }
+            int shots = listed ? GE.Survival.Signals.Signals.Made(GE.Survival.Signals.SignalKind.Shot) : gun.Shots;
+            if (shotsSeen < 0) { shotsSeen = shots; return; }
+            if (shots == shotsSeen) return; shotsSeen = shots;
             bool anyIn = false; for (int k = 0; k < rig.Count && !anyIn; k++) if (rig.IsAlive(k) && now < chaseTo[k]) anyIn = true;
             if (!anyIn) return;
             foreach (var pl in pools) for (int i = 0; i < pl.Refill.Count; i++) { pl.Refill[i] = now + (pl.Refill[i] - now) * settings.gunRefillX; GunCuts++; }
@@ -273,7 +275,7 @@ namespace GE.Survival.Swarm
             var S = settings; var site = rig.Target; RoleCount[0] = RoleCount[1] = RoleCount[2] = 0; var all = BreakCells.All;
             for (int k = 0; k < rig.Count; k++)
             {
-                if (!rig.IsAlive(k) || rig.Leaving[k]) continue; int r = RoleOf(k); rig.HasRunTo[k] = 0; // one that leaves: SwarmLeave says where
+                if (!rig.IsAlive(k) || rig.Leaving[k]) continue; int r = RoleOf(k); if (r == 1 && rig.Climber(k)) r = 0; /* SWARM-CLIMB-1: a climber does not gnaw */ rig.HasRunTo[k] = 0; // one that leaves: SwarmLeave says where
                 if (rig.Doing[k] != SwarmRig.Mode.Run || Holds(k)) continue;
                 if (r == 1)
                 {
@@ -467,9 +469,10 @@ namespace GE.Survival.Swarm
         }
 
         // ---- walls: gnaw the cell the flow leads into ----
+        public int GnawingNow { get; private set; } // SWARM-CLIMB-1 read-out (the panel)
         void Gnaw(float dt)
         {
-            if (BreakCellsEmpty()) return;
+            GnawingNow = 0; if (BreakCellsEmpty()) return;
             for (int k = 0; k < rig.Count; k++)
             {
                 if (!rig.IsAlive(k) || rig.Doing[k] == SwarmRig.Mode.Drag || rig.Downed(k)) continue; /* PULSE-1: stunned by the blast: no gnaw */
@@ -480,7 +483,7 @@ namespace GE.Survival.Swarm
                     if (d.magnitude < 1.4f * rig.SizeK) { w = wallOf[k]; at = c; }
                 }
                 if (w == null) continue;
-                w.Damage(settings.gnawDps * dt); Gnaws++;
+                w.Damage(settings.gnawDps * dt); Gnaws++; GnawingNow++;
                 if (!w.Blocking) BreakAbove(w, at);
                 if (Random.value < dt * 2f) rig.Debris(at, 1, Vector3.zero, 1.2f);
                 if (Time.time - gnawSndT > 0.45f) { gnawSndT = Time.time; Sfx.Play("wall_smash_wood", at, 0.25f, Random.Range(1.6f, 2f)); } // placeholder gnaw

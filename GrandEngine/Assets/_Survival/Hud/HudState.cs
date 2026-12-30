@@ -13,7 +13,9 @@ namespace GE.Survival.Hud
         public float Life = None;
         public float Warmth = None;
         /// <summary>Life, or warmth, goes up now: its sign is lit</summary>
-        public bool Healing, Warming;
+        public bool Healing, Rising;
+        /// <summary>A fire warms him: its light is on the metal</summary>
+        public bool Warming;
 
         // ---- the glass beside him, 0 to 1: while he climbs, and on the ground when it is not full ----
         public float Climb = None;
@@ -66,6 +68,9 @@ namespace GE.Survival.Hud
         public string FireWords;
         public Vector2? FireWordsAt;
 
+        // ---- PACK-WINDOW-1: the mode sign's word (WORK / FIGHT); null: not drawn ----
+        public string Mode;
+
         // ---- the one line of words ----
         public string Message;
         /// <summary>It warns (over the weight limit)</summary>
@@ -86,12 +91,12 @@ namespace GE.Survival.Hud
         public void Clear()
         {
             WindHereMs = Life = Warmth = Climb = TiredBack = WindMs = Light = Wanted = Reload = InjectorWaitS = PromptHold = None;
-            Healing = Warming = LockedOn = Blind = Aim = MessageLoud = false;
+            Healing = Rising = Warming = LockedOn = Blind = Aim = MessageLoud = false;
             Felt = null;
             Tired = null;
             Signs.Clear();
             ClimbAt = PromptAt = FireWordsAt = null;
-            Gun = PromptKey = PromptWord = Message = FireWords = null;
+            Gun = PromptKey = PromptWord = Message = FireWords = Mode = null;
             Rounds = Magazine = Spare = Injectors = -1;
         }
     }

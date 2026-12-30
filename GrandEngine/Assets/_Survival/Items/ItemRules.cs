@@ -39,6 +39,15 @@ namespace GE.Survival.Items
         [Tooltip("Tries per hectare; a try lands only where the land fits, so this is the count per hectare of fitting land")] public float perHa;
         [Tooltip("Bank rows (Lead 12-15): tries per metre of river line, sampled along the line and set into the row's band from the water's edge (either bank). Used instead of perHa when > 0")] public float perBankM;
         [Tooltip("COBBLE-OPEN (director 12-17): also this many single pieces per hectare lying on open flat ground (no water within 4 m, no tree within openTreeM), besides the row's own place. 0 = none")] public float openPerHa;
+        [Tooltip("FOREST-ROCKS-1 (director 12-30, \"i cant find any rocks\"): the open rule's pieces per hectare on the 12 km land (land12k on the net), in place of openPerHa; there a tree of the dead forest counts as a tree too. Today's land reads openPerHa only. 0 = none")] public float openPerHa12k;
+        [Tooltip("FOREST-ROCKS-1 (director 12-30: \"rocks should be around and find easy as stick\", by cause, not an even scatter): on the 12 km land, the chance a dead-forest tree has a small group at its foot (fallen: at its roots). 0 = none")] public float footShare12k;
+        [Tooltip("FOREST-ROCKS-1: on the 12 km land, tries per hectare that keep only at the foot of a steep break or rock face (flat enough here, steeper than break12kDeg within 3 m). 0 = none")] public float breakPerHa12k;
+        [Tooltip("FOREST-ROCKS-1 (Lead 12-30, close the gaps): the land in squares this wide; a square whose dead trees hold no group by their own chance gives one to one of its trees, m. 0 = off")] public float gap12kM;
+        [Tooltip("FOREST-ROCKS-1: a stone at a dead tree's foot lies on ground up to this steep (the roots hold it), deg")] public float footSlope12kDeg = 30f;
+        [Tooltip("FOREST-ROCKS-1: a break is ground steeper than this, deg")] public float break12kDeg = 32f;
+        [Tooltip("FOREST-ROCKS-1: pieces in one group by a cause (lowest, highest)")] public Vector2Int group12k = new Vector2Int(1, 3);
+        [Tooltip("FOREST-ROCKS-1 (director 12-30, no heaps): a cause's group spreads within this, m (0.6 before)")] public float member12kR = 0.6f;
+        [Tooltip("FOREST-ROCKS-1 (director 12-30, no heaps): on the 12 km land a patch (banks) spreads within this instead of patchR, m (0 = patchR, as before)")] public float bank12kR;
         [Tooltip("COBBLE-OPEN: open pieces keep this far from a tree, m")] public float openTreeM = 2f;
         [Tooltip("OPEN-SPEED: open pieces keep this far from each other and from the row's own spots, m (0 = the row's spacingM)")] public float openSpacingM;
         [Tooltip("Tree rows: things per fitting tree (fraction = a chance)")] public float perTree;
