@@ -96,6 +96,7 @@ namespace GE.Survival.Rig
                 Free.S = FreeCopy; Free.Climber = Climber; Free.Cam = Cam;
             }
             HeadLamp.Begin(this); // HEADLAMP-1: only with gear.head_lamp on
+            Snowshoes.Begin(this); // FOREST-ITEMS-A: only with gear.snowshoes on
         }
 
         void Update()

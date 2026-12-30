@@ -1,0 +1,24 @@
+using System;
+using System.Collections.Generic;
+
+namespace GE.Survival.Core
+{
+    // FOREST-ITEMS (Coder 5): the bench's further recipes, as a list anyone can add to. A thing registers one row; the bench (CrashWatch.CraftSlice) shows it while Shown
+    // says so, counts and takes its parts, and calls Made. Nothing here knows a thing by name. With the list empty the bench is as before.
+    public static class BenchMakes
+    {
+        public struct Part { public string Id, Word; public int N; public Part(string id, string word, float n) { Id = id; Word = word; N = (int)Math.Round(n); } }
+        public sealed class Row
+        {
+            public string Id = "", Name = "", Gives = "", Said = "";      // the thing's id; what the bench writes; what is said when it is made
+            public Func<bool> Shown = () => false, Done = () => false;    // on the list now; he has it already (a thing he wears once)
+            public Func<Part[]> Parts = () => Array.Empty<Part>();
+            public Func<string> Blocked = () => "";                       // why it cannot be made now, in his words ("" = it can)
+            public Action Made;
+        }
+        static readonly List<Row> all = new List<Row>();
+        /// <summary>One row a thing: a second one with the same id takes the first one's place</summary>
+        public static void Add(Row r) { all.RemoveAll(x => x.Id == r.Id); all.Add(r); }
+        public static void Shown(List<Row> into) { into.Clear(); foreach (var r in all) if (r.Shown()) into.Add(r); }
+    }
+}
