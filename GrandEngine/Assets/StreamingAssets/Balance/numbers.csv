@@ -52,9 +52,9 @@ fire.rock_lasts_each,0.05,share,0,1
 fire.rock_reach_m,1.5,m,0.1,5
 fire.rocks_most,8,cobbles,0,30
 fire.rocks_at_start,4,cobbles,0,30
-fire.soot_per_min,0.1,soot a fire leaves per burning minute (1 = the full look; a night is 10 minutes) (stand-in),0,4
+fire.soot_per_min,0.15,soot a fire leaves per burning minute (1 = the full look; a night is 10 minutes) (stand-in),0,4
 fire.soot_full_kg,12,kg of wood burnt through for 1 more in the middle (stand-in),0.1,500
-fire.soot_edge_m,0.8,m past the edge of the fire's melted hole over which its soot thins out to nothing (the Lead's stand-in),0.1,6
+fire.soot_edge_m,2,m past the edge of the fire's melted hole over which its soot thins out to nothing (stand-in),0.1,6
 fire.soot_ragged,0.35,share by which that width swings round the hole: 0 = a clean circle (stand-in),0,0.9
 fire.soot_downwind,0.3,share by which that width grows downwind and shrinks upwind (stand-in),0,0.9
 fire.soot_ash_m,0.4,m radius of the middle where the wood burnt through (stand-in),0.05,3

@@ -98,6 +98,26 @@ namespace GE.Survival.FireScene.Tests
             Assert.AreEqual(0f, Ring(pit.At, pit.R + 1.6f), 1e-4f);
         }
 
+        // SOOT-RING-1: at the balance sheet's numbers five minutes leave a grey ring that is gone at about 3 m, darker downwind
+        [Test]
+        public void FiveMinutesLeaveAGreyRingThatFadesOutToThreeMetres()
+        {
+            var w = Fire3(out _);
+            var c = new FireSootCount(new FireSootSettings { perMin = 0.15f, edgeM = 2f }, (at, r, a) => marks.Add((at, r, a)));
+            Burning(w, w.Pits, c, 300f);
+            var mid = w.Pits.Pits[0].At;
+            Assert.AreEqual(0.73f, Ring(mid, 1f), 0.1f);
+            Assert.AreEqual(0.46f, Ring(mid, 2f), 0.1f);
+            Assert.Less(Ring(mid, 3f), 0.05f);
+            marks.Clear();
+            w = Fire3(out _);
+            c.From(w);
+            c.Wind = Vector2.right;
+            Burning(w, w.Pits, c, 300f);
+            var pit = w.Pits.Pits[0];
+            Assert.Greater(Side(pit, 1f, 1f), 1.5f * Side(pit, -1f, 1f));
+        }
+
         // at every minute the snow just past the edge is the darkest there is outside the hole
         [Test]
         public void TheRingGoesOutWithTheHole()
@@ -135,11 +155,11 @@ namespace GE.Survival.FireScene.Tests
             Burning(w, w.Pits, c, 600f);
             Assert.Greater(Side(w.Pits.Pits[0], 1f) - Side(w.Pits.Pits[0], -1f), calm + 0.1f);
         }
-        // the mean on one side of the hole, half a metre past its edge
-        float Side(FirePits.Pit pit, float x)
+        // the mean on one side of the hole, this far past its edge
+        float Side(FirePits.Pit pit, float x, float past = 0.5f)
         {
             float sum = 0f;
-            for (int k = -4; k <= 4; k++) sum += Soot(pit.At + (pit.R + 0.5f) * new Vector2(x * Mathf.Cos(k * 0.15f), Mathf.Sin(k * 0.15f)));
+            for (int k = -4; k <= 4; k++) sum += Soot(pit.At + (pit.R + past) * new Vector2(x * Mathf.Cos(k * 0.15f), Mathf.Sin(k * 0.15f)));
             return sum / 9f;
         }
 
