@@ -30,6 +30,8 @@ namespace GE.Survival.Items
         readonly Dictionary<(int, int), Born> born = new Dictionary<(int, int), Born>();
         public bool Ok { get; }
         public int CellsMade { get; private set; }
+        // the cost, counted on the worker thread: the ids of a cell's things (the 3 x 3 cells round it are placed for them), beside the placing today's build does anyway
+        public static long WorkerTicks, PlacerTicks; public static int WorkerCells;
 
         public ItemIds(ItemPlacer p)
         {
@@ -79,7 +81,7 @@ namespace GE.Survival.Items
         // a placement cell's things, each with its id, and what is born in the cell's own square
         public List<PlacedItem> Cell(int cx, int cz, out Born here)
         {
-            here = BornIn(cx, cz); var raw = Raw(cx, cz); var items = new List<PlacedItem>(raw.Count);
+            long w0 = System.Diagnostics.Stopwatch.GetTimestamp(); var raw = Raw(cx, cz); long w1 = System.Diagnostics.Stopwatch.GetTimestamp(); here = BornIn(cx, cz); var items = new List<PlacedItem>(raw.Count);
             foreach (var it0 in raw)
             {
                 var it = it0; SquareOf(it.At.x, it.At.z, out int sx, out int sz);
@@ -87,6 +89,7 @@ namespace GE.Survival.Items
                 b.ByOwner.TryGetValue((it.Cx, it.Cz, kinds[it.Row], it.K, it.Member), out it.Grown);
                 items.Add(it);
             }
+            System.Threading.Interlocked.Add(ref WorkerTicks, System.Diagnostics.Stopwatch.GetTimestamp() - w1); System.Threading.Interlocked.Add(ref PlacerTicks, w1 - w0); System.Threading.Interlocked.Increment(ref WorkerCells);
             return items;
         }
     }
@@ -113,6 +116,8 @@ namespace GE.Survival.Items
         HashSet<uint> keptHidden; bool keptDirty, keptLoadedHooked;
         public KeptDiff KeptLast; public int KeptCompares, KeptDiffSaves; // the last compare, how many were made, how many found a difference
         public int KeptPairedNewId, KeptDroppedRows;
+        public double KeptMs, KeptCompareMs; // the store's cost on the main thread so far: pairing, rows, pages in / the compares at a save
+        static double KeptSince(long t0) => (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 
         static (uint, int, int) KeptKey(uint kind, float x, float z) => (kind & 0xFFFFFF, System.BitConverter.SingleToInt32Bits(x), System.BitConverter.SingleToInt32Bits(z));
         double KeptNow => T != null && T.Ground != null ? T.Ground.PlayTime : 0.0;
@@ -134,12 +139,12 @@ namespace GE.Survival.Items
         void KeptCleared() { keptBorn.Clear(); keptHidden = null; }
         void KeptPairCell(Vector2Int cell, ItemIds.Born b)
         {
-            var s = KeptStoreNow; if (s == null) return;
+            var s = KeptStoreNow; if (s == null) return; long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             if (keptHidden == null) { keptHidden = new HashSet<uint>(); foreach (string id in hidden) keptHidden.Add(KeptId.Name(id)); }
             float cm = Table.cellM; keptBuf.Clear();
             var res = KeptPair.Pair(s, ItemIds.Layer, cell.x * cm, cell.y * cm, (cell.x + 1) * cm, (cell.y + 1) * cm, b.Things, keptHidden.Count > 0 ? k => keptHidden.Contains(k) : (System.Func<uint, bool>)null, keptBuf);
             foreach (var r in keptBuf) keptDropped.Add(KeptKey(r.Kind, r.BornX, r.BornZ));
-            KeptPairedNewId += res.NewId; KeptDroppedRows += res.Dropped;
+            KeptPairedNewId += res.NewId; KeptDroppedRows += res.Dropped; KeptMs += KeptSince(t0);
         }
         void KeptTick()
         {
@@ -152,7 +157,7 @@ namespace GE.Survival.Items
         void KeptTaken(ItemThing t)
         {
             var s = KeptStoreNow; if (s == null || t.Grown == 0) return; // laid by hand: not seed-grown, no row in this piece
-            s.MarkGone(t.Grown, ItemIds.Layer, KeptId.Name(t.Id), t.At.x, t.BornY, t.At.y, KeptNow);
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); s.MarkGone(t.Grown, ItemIds.Layer, KeptId.Name(t.Id), t.At.x, t.BornY, t.At.y, KeptNow); KeptMs += KeptSince(t0);
         }
 
         // ---- today's list comes in with a page / a load ----
@@ -169,8 +174,8 @@ namespace GE.Survival.Items
         void KeptPageIn(float[] a, Rect page)
         {
             var s = KeptStoreNow; if (s == null) return;
-            foreach (var t in Decode(a)) KeptEnsure(s, t);
-            keptPagesIn.Add(page); KeptSeen(s, page);
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); foreach (var t in Decode(a)) KeptEnsure(s, t);
+            keptPagesIn.Add(page); KeptSeen(s, page); KeptMs += KeptSince(t0);
         }
         // the rows born on a page that has come in are on today's list from now on (or they are a difference)
         void KeptSeen(KeptStore s, Rect page)
@@ -197,7 +202,7 @@ namespace GE.Survival.Items
         void KeptOnSaving()
         {
             if (KeptStoreNow == null) return;
-            KeptTick(); KeptLast = KeptCompare(); KeptCompares++;
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); KeptTick(); KeptLast = KeptCompare(); KeptCompares++; KeptCompareMs += KeptSince(t0);
             if (KeptLast.Differences > 0) { KeptDiffSaves++; Debug.LogWarning($"KEPT items: the store and today's list differ: {KeptLast}; first: {KeptLast.First}"); }
         }
         public KeptDiff KeptCompare()

@@ -33,7 +33,7 @@ namespace GE.Survival.Kept.EditorTools
         {
             Application.logMessageReceived -= OnLog; if (why != "done") fails++;
             bool ok = fails == 0 && errors == 0;
-            Log($"KEPT {(name.StartsWith("scene") ? "scene" : name)}: {(ok ? "PASS" : "FAIL")} (fails {fails}, errors {errors}, {why})");
+            Log($"KEPT {(name.StartsWith("scene") ? "scene" : name.StartsWith("long") ? "long" : name)}: {(ok ? "PASS" : "FAIL")} (fails {fails}, errors {errors}, {why})");
             Directory.CreateDirectory(Out); File.WriteAllText(Path.Combine(Out, name + ".txt"), string.Join("\n", lines) + "\n");
             return ok;
         }
@@ -129,12 +129,15 @@ namespace GE.Survival.Kept.EditorTools
         static bool StartsWith(byte[] a, byte[] head) { if (a.Length < head.Length) return false; for (int k = 0; k < head.Length; k++) if (a[k] != head[k]) return false; return true; }
 
         // ================= in Play =================
-        const double LimitS = 600; // a seed
+        static double LimitS = 600; // a seed
         static IEnumerator run; static readonly Stack<IEnumerator> stack = new Stack<IEnumerator>(); static bool running, on; static double t0;
         static readonly Queue<int> seeds = new Queue<int>(); static int seed; static bool wasOn; static int phase; // 0 start the next seed, 1 in Play, 2 leaving Play
 
         public static void Scene() => Play("scene", true);
         public static void Off() => Play("off", false);
+        // KEPT-1 gaps: one long run a seed: many things taken, also far out, several saves and loads in a row, the store's cost. -keptLand12k: the 12 km land
+        public static void Long() { longRun = true; Play("long", true); }
+        static bool longRun, land12k;
         static void Play(string n, bool switchOn)
         {
             if (EditorApplication.isPlaying) { Debug.LogError("KEPT check: stop Play first"); return; }
@@ -142,7 +145,8 @@ namespace GE.Survival.Kept.EditorTools
             var args = System.Environment.GetCommandLineArgs();
             for (int k = 0; k < args.Length - 1; k++) if (args[k] == "-keptSeeds") { var p = args[k + 1].Split('-'); int.TryParse(p[0], out a); b = a; if (p.Length > 1) int.TryParse(p[1], out b); }
             for (int s = a; s <= b; s++) seeds.Enqueue(s);
-            if (switchOn) name = $"scene_seeds_{a}-{b}"; // the file; the last line still says which
+            land12k = System.Array.IndexOf(args, "-keptLand12k") >= 0; if (longRun) { name = $"long_seeds_{a}-{b}{(land12k ? "_12k" : "")}"; LimitS = 2400; } else LimitS = 600;
+            if (switchOn && !longRun) name = $"scene_seeds_{a}-{b}"; // the file; the last line still says which
             wasOn = KeptWorld.On; running = true; phase = 0;
             Log($"switch kept.store {(on ? "ON" : "OFF")}, seeds {a} to {b}");
             EditorApplication.update += Step;
@@ -156,13 +160,14 @@ namespace GE.Survival.Kept.EditorTools
                 if (seeds.Count == 0) { running = false; return; }
                 seed = seeds.Dequeue(); EditorSceneManager.OpenScene(ScenePath);
                 var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); t.newSeedEachPlay = false; t.seed = seed; t.shape.valley.fromNet = true; t.streamWindow = true; // in memory only
+                if (land12k) { var f = t.shape.valley.GetType().GetField("land12k"); if (f == null) { Check("this build has the 12 km land", false); running = false; return; } object v = t.shape.valley; f.SetValue(v, true); if (t.shape.valley.GetType().IsValueType) { var sf = t.shape.GetType().GetField("valley"); object sh = t.shape; sf.SetValue(sh, v); if (t.shape.GetType().IsValueType) t.GetType().GetField("shape").SetValue(t, sh); } }
                 KeptWorld.On = on; run = null; stack.Clear(); T = null; R = null; t0 = EditorApplication.timeSinceStartup; phase = 1;
                 EditorApplication.isPlaying = true; return;
             }
             if (EditorApplication.timeSinceStartup - t0 > LimitS) { Check($"seed {seed}: done in {LimitS:0} s", false); Leave(); return; }
             if (!EditorApplication.isPlaying) return;
             if (KeptWorld.On != on) KeptWorld.On = on; // a personal switches file must not turn the check's switch
-            run ??= on ? SeedOn() : SeedOff();
+            run ??= longRun ? SeedLong() : on ? SeedOn() : SeedOff();
             try
             {
                 if (stack.Count == 0) stack.Push(run);
@@ -259,6 +264,81 @@ namespace GE.Survival.Kept.EditorTools
             Compare("after loading today's file", ids.Count, ids);
             int paired = 0; foreach (var row in s.Rows) if (row.Paired) paired++;
             Log($"seed {seed}: rows {s.Count}, paired {paired}; rows that took a new id {R.KeptPairedNewId}, dropped {R.KeptDroppedRows}; ids made {KeptWorld.IdsMade}");
+        }
+        // the long run: stops ever farther out, a dozen things taken at each, a save after each, a load after every second one
+        static IEnumerator SeedLong()
+        {
+            yield return Ready();
+            var s = R.KeptStoreNow; var home = T.Player.transform.position;
+            Check($"seed {seed}: the land is seed {T.Seed}, the ground is a window, the store is there and empty", T.Seed == seed && T.Windowed && s != null && s.Count == 0);
+            if (s == null || !T.Windowed) yield break;
+            // where the land ends (the 12 km land says so itself; today's land: stay within 400 m)
+            Vector2 mid = Vector2.zero; float edge = 450f; bool big = false;
+            var pm = T.GetType().GetProperty("LandMiddle"); var pe = T.GetType().GetProperty("LandEdgeM"); var po = T.GetType().GetProperty("Land12kOn");
+            if (pm != null && pe != null && po != null && (bool)po.GetValue(T)) { mid = (Vector2)pm.GetValue(T); edge = (float)pe.GetValue(T); big = true; }
+            Check($"seed {seed}: the land is {(big ? "the 12 km land" : "today's land")} (asked: {(land12k ? "12 km" : "today's")}); its middle {mid.x:0}, {mid.y:0} from the start, its edge {edge:0} m from the middle", big == land12k);
+            float[] outM = big ? new[] { 0f, 150f, 500f, 1200f, 2200f, 3500f } : new[] { 0f, 80f, 160f, 240f, 320f, 400f };
+            var ids = new Dictionary<ulong, string>(); int saves = 0, loads = 0, diffs = 0, compares = 0, frames = 0, sectionBytes = 0, saveBytes = 0, plainBytes = 0; double worstMs = 0, saveMsMax = 0; float farthest = 0f;
+            double ms0 = R.KeptMs; long wt0 = ItemIds.WorkerTicks, pt0 = ItemIds.PlacerTicks; int wc0 = ItemIds.WorkerCells; double tStart = EditorApplication.timeSinceStartup;
+            // every frame from here: what the store cost on the main thread in that frame
+            double lastMs = R.KeptMs; void Frame() { double d = R.KeptMs - lastMs; lastMs = R.KeptMs; frames++; if (d > worstMs) worstMs = d; }
+            IEnumerator Wait(IEnumerator inner) { var st = new Stack<IEnumerator>(); st.Push(inner); while (st.Count > 0) { var top = st.Peek(); if (!top.MoveNext()) { st.Pop(); continue; } if (top.Current is IEnumerator i2) { st.Push(i2); continue; } Frame(); yield return null; } }
+            void Count(string when, bool withIds, bool whole = true)
+            {
+                var d = R.KeptCompare(); compares++; diffs += d.Differences; int held = 0; foreach (var kv in ids) if (s.TryGet(kv.Key, out var row) && row.Is(KeptState.Gone)) held++;
+                int shown = 0; if (withIds) foreach (var th in Made()) if (th.Grown != 0 && ids.ContainsKey(th.Grown)) shown++;
+                Check($"seed {seed}, {when}: 0 differences ({d}); rows under their own id {held} of {ids.Count}; taken things made again {shown}", d.Differences == 0 && d.NoLongerGrows == 0 && d.Same == d.Listed && (whole ? d.Rows == ids.Count && d.Same + d.Far == ids.Count : d.Rows == d.Listed) && (!withIds || held == ids.Count) && shown == 0);
+                if (d.Differences > 0) Log("   first: " + d.First);
+            }
+            byte[] last = null;
+            for (int stop = 0; stop < outM.Length; stop++)
+            {
+                // the way out: a new direction each stop, turned to the land's middle when it would leave the land
+                float ang = stop * 67f * Mathf.Deg2Rad; var dir = new Vector3(Mathf.Sin(ang), 0f, Mathf.Cos(ang)); var goal = home + dir * outM[stop];
+                if (new Vector2(goal.x - mid.x, goal.z - mid.y).magnitude > edge - 300f) { var to = new Vector3(mid.x - home.x, 0f, mid.y - home.z); goal = home + (to.sqrMagnitude > 1f ? to.normalized : dir) * Mathf.Min(outM[stop], Mathf.Max(0f, to.magnitude)); }
+                yield return Wait(WalkTo(goal)); yield return Wait(Settle());
+                var here = T.Player.transform.position; var made = Made(); made.Sort((a, b) => (a.transform.position - here).sqrMagnitude.CompareTo((b.transform.position - here).sqrMagnitude));
+                int took = 0; foreach (var th in made) { if (took >= 12) break; ulong id = th.Grown; string key = th.Key; var at = th.transform.position; if (id != 0 && R.Take(th)) { ids[id] = key; took++; farthest = Mathf.Max(farthest, new Vector2(at.x - home.x, at.z - home.z).magnitude); } }
+                yield return Wait(Frames(3));
+                Log($"seed {seed}, stop {stop + 1}: {new Vector2(here.x - home.x, here.z - home.z).magnitude:0} m from the start, {made.Count} things made, took {took} (in all {ids.Count})");
+                Count($"stop {stop + 1}, after picking", true);
+                // a save at every stop
+                long b0 = KeptWorld.BytesWritten; double t0 = EditorApplication.timeSinceStartup, c0 = R.KeptCompareMs; last = Save(); saves++;
+                sectionBytes = (int)(KeptWorld.BytesWritten - b0); saveBytes = last.Length; plainBytes = last.Length - sectionBytes; saveMsMax = System.Math.Max(saveMsMax, R.KeptCompareMs - c0);
+                Log($"seed {seed}, stop {stop + 1}: save {saves}: {last.Length} bytes, of them the things section {sectionBytes} ({(ids.Count > 0 ? sectionBytes / (float)ids.Count : 0f):0.0} a row, {ids.Count} rows); the compare at the save {R.KeptCompareMs - c0:0.00} ms; the whole save {(EditorApplication.timeSinceStartup - t0) * 1000.0:0} ms");
+                // a load after every second stop, and a save straight after it: the same section
+                if (stop % 2 == 1)
+                {
+                    bool ok = Load(last, out bool tail); loads++; yield return Wait(Settle()); yield return Wait(Frames(5));
+                    Check($"seed {seed}, stop {stop + 1}: load {loads} (section read: {tail})", ok && tail);
+                    Count($"stop {stop + 1}, after load {loads}", true);
+                    var again = Save(); saves++;
+                    Check($"seed {seed}, stop {stop + 1}: save, load, save gives the same section ({sectionBytes} bytes)", SameTail(again, last, sectionBytes)); last = again;
+                }
+            }
+            // home again, far from the last stops: their pages are gone, the first ones are back
+            yield return Wait(WalkTo(home)); yield return Wait(Settle());
+            Count("back at the start", true);
+            // three saves and loads in a row, nothing done between
+            for (int k = 0; k < 3; k++)
+            {
+                var a1 = Save(); saves++; bool ok = Load(a1, out bool tail); loads++; yield return Wait(Settle()); yield return Wait(Frames(5));
+                var a2 = Save(); saves++;
+                Check($"seed {seed}, in a row {k + 1}: save, load (section read: {tail}), save: the same section", ok && tail && SameTail(a2, a1, sectionBytes));
+                Count($"in a row {k + 1}", true);
+            }
+            // today's file (switch off) of this whole state loads with the switch on
+            KeptWorld.On = false; var plain = Save(); KeptWorld.On = true; { bool ok = Load(plain, out bool tail); loads++; yield return Wait(Settle()); yield return Wait(Frames(5)); Check($"seed {seed}: today's file of all this ({plain.Length} bytes) loads with the switch on (section read: {tail})", ok && !tail); }
+            Count("after loading today's file (the store holds what the pages in the window gave)", false, false);
+            int paired = 0, waiting = 0; foreach (var row in s.Rows) { if (row.Paired) paired++; else waiting++; }
+            double sec = EditorApplication.timeSinceStartup - tStart, mainMs = R.KeptMs - ms0; int cells = ItemIds.WorkerCells - wc0;
+            double idMs = (ItemIds.WorkerTicks - wt0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency, placeMs = (ItemIds.PlacerTicks - pt0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            Check($"seed {seed}: at least 60 things taken ({ids.Count}), the farthest {farthest:0} m from the start", ids.Count >= 60 && (!big || farthest > 3000f));
+            Check($"seed {seed}: differences counted over {compares} compares, {saves} saves, {loads} loads: {diffs}; compares at a save that found one: {R.KeptDiffSaves}", diffs == 0 && R.KeptDiffSaves == 0);
+            Log($"seed {seed}: rows {s.Count}, paired {paired}, waiting {waiting}; rows that took a new id at a pairing {R.KeptPairedNewId}, dropped {R.KeptDroppedRows}; ids made {KeptWorld.IdsMade}");
+            Log($"seed {seed}: COST main thread: {mainMs:0.00} ms over {frames} frames = {(frames > 0 ? mainMs / frames : 0):0.0000} ms a frame, the worst frame {worstMs:0.000} ms; the compare at a save, the worst {saveMsMax:0.00} ms");
+            Log($"seed {seed}: COST worker thread (never the frame): ids {idMs:0} ms for {cells} cells = {(cells > 0 ? idMs / cells : 0):0.00} ms a cell, beside {(cells > 0 ? placeMs / cells : 0):0.00} ms a cell for the placing itself");
+            Log($"seed {seed}: COST save: {saveBytes} bytes, of them the things section {sectionBytes} = {(ids.Count > 0 ? sectionBytes / (float)ids.Count : 0f):0.0} bytes a taken thing ({(saveBytes > 0 ? 100f * sectionBytes / saveBytes : 0f):0.00} % of the file); the run {sec:0} s");
         }
         static bool SameTail(byte[] a, byte[] b, int n) { if (n <= 0 || a.Length < n || b.Length < n) return false; for (int k = 1; k <= n; k++) if (a[a.Length - k] != b[b.Length - k]) return false; return true; }
 
