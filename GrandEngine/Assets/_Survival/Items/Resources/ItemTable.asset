@@ -28,8 +28,8 @@ MonoBehaviour:
     openTreeM: 2
     openSpacingM: 3
     openPerHa12k: 0
-    footShare12k: 0.15
-    gap12kM: 6
+    footShare12k: 0.1
+    gap12kM: 8
     footSlope12kDeg: 30
     breakPerHa12k: 40
     break12kDeg: 28
