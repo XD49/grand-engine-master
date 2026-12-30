@@ -23,13 +23,23 @@ namespace GE.Survival.FireScene.Tests
         }
 
         [Test]
-        public void ItIsDullGreyBlackWithALittleAsh()
+        public void ItIsDullGreyWithAshThatShows()
         {
             var all = Enumerable.Range(0, 64 * 64).Select(k => CharcoalLook.Grey(k % 64, k / 64)).ToList();
-            Assert.Greater(all.Min(), 0.11f, "nowhere pure black");
-            Assert.Less(all.Max(), 0.5f);
-            float ash = all.Count(g => g > 0.3f) / (float)all.Count;
-            Assert.That(ash, Is.InRange(0.03f, 0.35f), $"ash on {ash:0.00} of it");
+            Assert.Greater(all.Min(), 0.2f, "nowhere near black");
+            Assert.Less(all.Max(), 0.8f);
+            float ash = all.Count(g => g > 0.47f) / (float)all.Count;
+            Assert.That(ash, Is.InRange(0.15f, 0.5f), $"ash on {ash:0.00} of it");
+        }
+
+        [Test]
+        public void ItGlowsInTheCracksAndTheCrustStaysDark()
+        {
+            var all = Enumerable.Range(0, 64 * 64).Select(k => CharcoalLook.Crack(k % 64, k / 64)).ToList();
+            float bright = all.Count(g => g > 0.5f) / (float)all.Count;
+            float dark = all.Count(g => g < 0.1f) / (float)all.Count;
+            Assert.That(bright, Is.InRange(0.08f, 0.35f), $"bright on {bright:0.00} of it");
+            Assert.Greater(dark, 0.4f, $"dark on {dark:0.00} of it");
         }
     }
 }

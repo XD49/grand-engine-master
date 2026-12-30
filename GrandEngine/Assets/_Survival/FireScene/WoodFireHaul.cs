@@ -104,6 +104,39 @@ namespace GE.Survival.FireScene
             var dir = axis.sqrMagnitude > 1e-8f ? axis.normalized : Vector3.right;
             draw.Set(slot, CharcoalLook.Draw, m * CharcoalLook.Pose(p, p.S[i].At, dir, VisR(p, i), axis.magnitude / p.S.Length, stoneFit), col, em);
         }
+        // a lump has no sawn ends: their two places hold the dark where it touches the ground. None on a lump that lies on another
+        void DrawContact(int slot, WoodPiece p, float r)
+        {
+            var at = p.S[0].At;
+            float y = bound.SurfaceHeight(at.x, at.z);
+            if (p.Held || p.AllAsh || CharcoalLook.S.contact <= 1f || at.y - r > y + 0.04f)
+            {
+                draw.Hide(slot);
+                draw.Hide(slot + 1);
+                return;
+            }
+            const float d = 0.12f;
+            float overX = bound.SurfaceHeight(at.x + d, at.z) - bound.SurfaceHeight(at.x - d, at.z);
+            float overZ = bound.SurfaceHeight(at.x, at.z + d) - bound.SurfaceHeight(at.x, at.z - d);
+            var up = new Vector3(-overX, 2f * d, -overZ).normalized;
+            var axis = p.B - p.A;
+            for (int k = 0; k < 2; k++)
+            {
+                var m = CharcoalLook.Contact(p, new Vector3(at.x, y, at.z), up, axis, r, axis.magnitude, k, stoneFit);
+                draw.Set(slot + k, CharcoalLook.Draw, m, CharcoalLook.ContactTint(k), Color.black);
+            }
+        }
+        // the instanced drawing switched off: the same shape as an object of its own
+        void ShowLump(Transform tr, WoodPiece p, int i)
+        {
+            var axis = p.B - p.A;
+            var dir = axis.sqrMagnitude > 1e-8f ? axis.normalized : Vector3.right;
+            var m = CharcoalLook.Pose(p, p.S[i].At, dir, VisR(p, i), axis.magnitude / p.S.Length, stoneFit);
+            tr.GetComponent<MeshFilter>().sharedMesh = stoneMesh;
+            tr.GetComponent<Renderer>().sharedMaterial = lumpMat;
+            tr.SetPositionAndRotation(m.GetColumn(3), m.rotation);
+            tr.localScale = m.lossyScale;
+        }
 
         /// <summary>Out of the hands or let go of the drag, without setting it down; the next in the arms comes up</summary>
         public void LeaveHands(WoodPiece p)
@@ -193,7 +226,7 @@ namespace GE.Survival.FireScene
                 var s = p.S[i];
                 float r = VisR(p, i);
                 var col = ColdCol(p, i);
-                if (CharcoalLook.Is(p)) DrawLump(sl + i, p, i, m, CharcoalLook.Tint(s), Color.black);
+                if (CharcoalLook.Is(p)) DrawLump(sl + i, p, i, m, CharcoalLook.Tint(p, s), Color.black);
                 else draw.Set(sl + i, 0, m * Matrix4x4.TRS(s.At, rot, new Vector3(r * 2f, segLen * 0.5f * (s.S == SegState.Ash ? 0.6f : 1f), r * 2f)), col, Color.black);
                 draw.Hide(sl + n + 2 + i);
             }

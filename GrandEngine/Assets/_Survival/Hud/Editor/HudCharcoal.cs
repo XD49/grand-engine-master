@@ -251,12 +251,30 @@ namespace GE.Survival.Hud.EditorTools
                 Wood.AimTest = mine;
                 yield return Kept(0.3);
             }
+            var sign = Object.FindAnyObjectByType<GameHud>();
+            Say(sign && sign.State.PromptKey == "F" && sign.State.PromptWord == "take charcoal", $"the sign says 'F take charcoal' ('{(sign ? sign.State.PromptKey + " " + sign.State.PromptWord : "no HUD")}')");
             yield return CoalScreen("3_aimed_at_a_lump");
             int had = bag.Inv.CountOf(CharcoalRule.Kind);
             yield return GateInput.Tap(Key.F);
             yield return Kept(1);
             Say(bag.Inv.CountOf(CharcoalRule.Kind) == had + 1 && !Wood.W.Pieces.Any(p => p == mine && !p.Held && !p.Carried), "F: one lump more in the pack, and it is off the ground");
             Wood.AimTest = null;
+            // two more, so that the square has a number to show (one thing shows none, wood too)
+            foreach (var p in CoalLumps(at).OrderBy(p => (p.Mid - O.Valley.Player.transform.position).magnitude).Take(6))
+            {
+                if (bag.Inv.CountOf(CharcoalRule.Kind) >= had + 3) break;
+                yield return CoalLook(p.Mid);
+                yield return Kept(0.4);
+                if (Wood.Aimed == null || Wood.Aimed.Kind != CharcoalRule.Kind) continue;
+                yield return GateInput.Tap(Key.F);
+                yield return Kept(1);
+            }
+            int have = bag.Inv.CountOf(CharcoalRule.Kind);
+            int square = System.Array.FindIndex(bag.Inv.Slots.ToArray(), s => s.Id == CharcoalRule.Kind);
+            var pack = Object.FindAnyObjectByType<GE.Survival.Inventory.InventoryView>();
+            string written = pack && square >= 0 ? pack.Written(square) : "no square";
+            Say(have == had + 3, $"three lumps are in the pack ({have - had})");
+            Say(have > 1 && written == "|" + have, $"square {square + 1} shows a picture and the number {have} ('{written}')");
             yield return GateInput.Tap(Key.Tab);
             yield return Kept(1);
             yield return CoalScreen("4_in_the_pack");
