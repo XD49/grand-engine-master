@@ -296,6 +296,7 @@
 
 - **Its name in the file:** `signals.any_fire`
 - **What it does:** a patrol on its route walks up to a fire that is not the crash's too, such as one he lit elsewhere, and looks at it as it looks at the crash's fires. He is seen from no farther beside such a fire than before.
+- **Good to know:** they walk to the fire nearest to them. While the crash's own fires burn one of those is nearly always nearer, so his fire draws them mostly once the crash has burnt out.
 - **When it does nothing:** with `crash.patrol_search` on, a patrol already comes to any fire.
 - **Default: OFF.** Off is how it is today: the patrol visits the crash's fires only. It works with `signals.list` on or off.
 - **To turn it on:** write `signals.any_fire,1`
