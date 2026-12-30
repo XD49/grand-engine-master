@@ -135,8 +135,8 @@ namespace GE.Survival.Swarm
         readonly Vector3[] edgeN = new Vector3[Max], edgeND = new Vector3[Max], edgeF = new Vector3[Max]; readonly bool[] edgeFar = new bool[Max]; readonly float[] edgeOut = new float[Max], edgeA = new float[Max];
         readonly Vector3[] drawnFoot = new Vector3[Max * 4], drawnMid = new Vector3[Max]; public Vector3 DrawnFoot(int k, int l) => drawnFoot[k * 4 + l]; public Vector3 DrawnMid(int k) => drawnMid[k]; public float EdgeRoll(int k) => edgeA[k]; public bool Holds(int k) => high[k] >= High.Up && high[k] != High.Fall;
         float MidM => BellyM + BodyM.z * 0.5f; // from its feet to the body's middle
-        // how far under (p + 0.6 m) something solid is; a second look a little further on: pieces of a wall stand a finger apart
-        static float Under(Vector3 p, Vector3 d, float len) { float u = SwarmFace.Ray(p + Vector3.up * 0.6f, Vector3.down, len); return u >= 0f ? u : SwarmFace.Ray(p + d * 0.06f + Vector3.up * 0.6f, Vector3.down, len); }
+        // how far under (p + 0.6 m) something solid is; a second look a little further on, a third a little aside: pieces of a wall stand a finger apart
+        static float Under(Vector3 p, Vector3 d, float len) { float u = SwarmFace.Ray(p + Vector3.up * 0.6f, Vector3.down, len); if (u < 0f) u = SwarmFace.Ray(p + d * 0.06f + Vector3.up * 0.6f, Vector3.down, len); return u >= 0f ? u : SwarmFace.Ray(p + new Vector3(d.z, 0f, -d.x) * 0.06f + Vector3.up * 0.6f, Vector3.down, len); }
         // does the top end within a body's length ahead of 'from' (a place on the top)? Then where
         bool FindFar(int k, Vector3 from, Vector3 d)
         {
@@ -204,12 +204,12 @@ namespace GE.Survival.Swarm
                 {
                     if (edgeA[k] < 1f)
                     {
-                        if (SwarmFace.Ray(edgeF[k] - d * 0.05f + Vector3.up * 0.3f, Vector3.down, 0.8f) < 0f) { Fall(k, "the far edge is gone"); break; } // broken under it
+                        if (Under(edgeF[k] - d * 0.05f, d, 1.1f) < 0f) { Fall(k, "the far edge is gone"); break; } // broken under it
                         edgeA[k] = Mathf.Min(1f, edgeA[k] + S.climbDownMs * dt / MidM); float q = edgeA[k] * Mathf.PI * 0.5f; var e = edgeF[k] + d * ((half + OffM + 0.02f) * Mathf.Sin(q)); p.x = e.x; p.z = e.z; p.y = edgeF[k].y - MidM * (1f - Mathf.Cos(q)); climbPitch[k] = -80f * edgeA[k]; gait[k] += dt * Mathf.PI * 2f * 4f; break;
                     }
                     float land = LandY(p, 0.05f); climbPitch[k] = Mathf.MoveTowards(climbPitch[k], -80f, 400f * dt); gait[k] += dt * Mathf.PI * 2f * 4f; p.y -= S.climbDownMs * dt;
                     if (p.y <= land) { p.y = land; high[k] = High.No; climbPitch[k] = 0f; break; }
-                    float bk = SwarmFace.Ray(p + Vector3.up * 0.1f, -d, half + 0.6f); if (bk < 0f && p.y < highFrom[k] - 0.6f) { Fall(k, "no wall behind it on the way down"); break; } if (bk < half + OffM) p += d * Mathf.Min(3f * dt, half + OffM - Mathf.Max(0f, bk));
+                    float bk = SwarmFace.Ray(p + Vector3.up * 0.1f, -d, half + 0.6f); if (bk < 0f) bk = SwarmFace.Ray(p + new Vector3(d.z, 0f, -d.x) * 0.06f + Vector3.up * 0.1f, -d, half + 0.6f); if (bk < 0f && p.y < highFrom[k] - 0.6f) { Fall(k, "no wall behind it on the way down"); break; } if (bk < half + OffM) p += d * Mathf.Min(3f * dt, half + OffM - Mathf.Max(0f, bk));
                     break;
                 }
                 case High.Fall:
