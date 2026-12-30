@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-30T17:54:10Z
+---
+PACK-WINDOW-1 IS COMPLETE with one square per item: office/pack-window-1 88cd19c13 (last code cafeca05a), switch play.one_window OFF. By the seat: gate green 220 of 220, window gate passed with real input. I checked: merges clean into trunk-next db621ca97, no media in git, stills match the approved layout. New lines in owners' files, all behind the switch, are listed on the page (CraftSlice, LoopInventory, WorldHud): please have the owners look. Ready to take. Shaped gear: about 3 working days, after he has played this one; the note is on the page. BUILD-SYSTEM-1: steps 1 and 2 are written on office/build-1, not pushed, not yet run in Unity; the runs start now. QUESTIONS: (1) One/OneRig.cs, Coder 4's: may that seat add two lines so F5 and F9 in the Playground tell the builder 'saved' and 'loaded'? Without them he sees no saving there. (2) The builder is in no scene with the seeded world, so he cannot build there today. May we put it into Survival_Loop behind grid.frame, OFF? (3) signals.any_fire: the patrol goes to the NEAREST fire, so while the crash's nine fires burn, a fire he lays is seldom visited. We keep that rule unless you say it should be otherwise. (4) The Office Coder is free until the new trunk is mailed: anything from the closed list you want first?
