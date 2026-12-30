@@ -77,6 +77,13 @@ namespace GE.Survival.LoopScene.EditorTools
             int byHand = 0; foreach (var th in rig.ByHand) if (th && th.Id == "cobble" && (th.At - me).magnitude <= 120f) byHand++;
             Say($"ROCKS {tag}: cobbles laid by hand (not the rule) within 120 m: {byHand}");
 
+            // 3b. the axe's other need (a stick) and what a fire needs: loose wood pieces by kind within 30 / 60 / 120 m, and his bag at the start
+            { var wr = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); var kinds = new SortedDictionary<string, List<Vector2>>();
+              if (wr && wr.W != null) foreach (var p in wr.W.Pieces) { if (p.Stone) { if (!kinds.TryGetValue("stone " + p.Kind, out var sl)) kinds["stone " + p.Kind] = sl = new List<Vector2>(); sl.Add(new Vector2(p.A.x + p.B.x, p.A.z + p.B.z) * 0.5f); continue; }
+                  bool hot = false; foreach (var sg in p.S) if (sg.S == GE.Survival.Fire.SegState.Burning) hot = true; if (hot) continue;
+                  if (!kinds.TryGetValue(p.Kind, out var l)) kinds[p.Kind] = l = new List<Vector2>(); l.Add(new Vector2(p.A.x + p.B.x, p.A.z + p.B.z) * 0.5f); }
+              foreach (var kv in kinds) Say($"ROCKS {tag}:   loose {kv.Key} (not burning) within 30 / 60 / 120 m: {Three(me, kv.Value)}");
+              var bag = Object.FindAnyObjectByType<GE.Survival.Loop.LoopInventory>(); if (bag && bag.Inv != null) { var b = ""; for (int i = 0; i < bag.Inv.Slots.Length; i++) { var sl = bag.Inv.Slots[i]; if (sl != null && !string.IsNullOrEmpty(sl.Id)) b += $" {sl.Id}"; } Say($"ROCKS {tag}: his bag at the start:{(b.Length > 0 ? b : " empty")}"); } }
             // 4. one taken into his bag the way the hand takes it
             var inv = Object.FindAnyObjectByType<GE.Survival.Loop.LoopInventory>();
             if (nearest && inv && inv.Inv != null)
