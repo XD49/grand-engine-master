@@ -35,6 +35,27 @@ Office, 30 December. Ordered by home (mail `20261230-085419`), after the directo
 2. **You tune the sheet while a save exists.** My pick: an old save keeps the places of its rare things, and only a new world gets the new sheet. The other way: old saves move their rare things, also ones the player has already found.
 3. **A sleeper comes back.** My pick: at the next spot of the world's reserve list that is not near you and not near a used place, wherever that is. The other way: always the nearest free spot to you, which makes it easy to find.
 
+**Things that come back (added 30 Dec, your question: "How does this placement work with the respawn rules for stuffs that randomly spawn on the ground? Where does the stick and rock fit into that?").**
+
+- **A taken stick or rock comes back somewhere else.** It returns at another of its square's possible spots, so nothing reads as a dispenser. It comes back only while you are far away and not looking, or the screen is black, so nothing pops up in front of you.
+- **Sticks** come back only where dead trees still stand, faster in wind. That is real: wind breaks dead branches off. If you fell the trees round your hut, the sticks there stop coming, so a home slowly pushes you outward.
+- **Rocks** come back only where something real could bring them, at the speed of a game:
+  - at the foot of a steep break, where frost splits stones off (real);
+  - at a tree's foot, where frost pushes buried stones up (real, but in nature it takes years);
+  - on a river's gravel at the thaw (real; waits until we have a thaw).
+  - On flat open ground no rock comes back.
+- **Never comes back:** boxes, the rare things (the sleepers keep their own reserve list), anything you built, and the trees, for now.
+- **An example (guesses):** you strip every stick within 60 m of your hut and live there 30 days.
+  - About 490 sticks lie in that circle in thick forest. They are all back by about day 21.
+  - A small fire fed on sticks might burn about 300 in those 30 days.
+  - Even without coming back, the circle alone would last about 49 nights. So coming back matters for long worlds and for building, not the first weeks.
+- **The save:** taking a thing already saves the time it was taken, so coming back adds nothing per thing. 500 taken things are about 31 KB, 5,000 about 310 KB.
+
+**Two questions for you on coming back.**
+
+4. **How long until a stick comes back?** My pick: 20 game days (about 10 hours of play). A home ground slowly fills again, but a camp you just cleared stays cleared for a good while. The other way: 3 days, which makes sticks feel endless.
+5. **When a square's spots are all used, may it get new spots?** My pick: yes, a fresh set from the seed, so a long world never runs dry. The other way: it comes back only at spots it had before, so a heavily used square ends up empty.
+
 The rest of this page is for the coders.
 
 ---
@@ -252,9 +273,10 @@ The items keep `items.csv` until step 5; no row of today's sheets changes. Wheth
 This is where KEPT-1 comes in (`office/kept-1 a4f4640c2`, design `reports/office/kept-changes-1/KEPT-CHANGES-DESIGN.md`).
 
 - **Every placed thing gets a grown id**: a hash of its layer, its kind, the 0.25 m cell it was born in, and its rank among equal things there. The seed makes the place, the place makes the id. The items have this today, in shadow.
-- **A common thing (cell and district scope) is not saved.** It is worked out again from the seed. Only a change is saved, as a row in the one store: "this id is gone" when he took it. A row and its thing find each other within 5 cm, so a later land update that moves a thing a hair does not bring it back.
+- **A common thing (cell and district scope) is not saved.** It is worked out again from the seed. Only a change is saved, as a row in the one store: "this id is gone" when he took it, with the time he took it. A kind that comes back (3.9) fills its cell again later at another spot; the gone row stays. A row and its thing find each other within 5 cm, so a later land update that moves a thing a hair does not bring it back.
 - **A world-scope thing is saved once**: its row holds the id, the kind and the settled place. This is the only part of placement that is saved, and it is small (section 4). It makes the second start free of the world's list, and it keeps an old save's rare things where they are when the sheet is tuned (question 2).
 - **A sleeper that came back** is two rows: the old place is gone, the reserve place now stands. This needs one new state on a row ("stands though the seed alone would not put it there"); the store has room for it.
+- **What came back** (3.9) is not saved: the seed, the gone row's time and the rank say where it lies.
 - **What the player made or laid** has a made id (KEPT-2, on `office/kept-2`, in shadow).
 
 ### 3.7 Co-op
@@ -328,6 +350,104 @@ The box next to the start comes out of the same row as every other. No rule in t
 - **It is made with its cell**, on the items' stream. A sleeper is made by its own code when the swarm can be made.
 
 **What a sleeper needs that a box does not:** the world's list, the Watcher's sight, room for the raid (the cover rocks keep 28 m off it), trees turned real near it, and a reserve place to come back at.
+
+### 3.9 Things that come back (added 30 Dec)
+
+The director's rulings are home's mail of 30 Dec (`origin/inbox msgs/20261230-124615-home-to-office-order.md`):
+- 16 Dec: twigs and branches appear when the wind blows, where trees still stand.
+- 18 Dec: "sticks and rocks must regenerate" and "at the end trees have to grow back too".
+
+Today nothing brings an item back (home read the code). The forest's litter (`Camp/ForestLitter.cs`, 12 km land) says it in its header: what he took or burnt never comes back. This section adds the rule to the same sheet, for both: the items (`Items/ItemPlacer.cs`) and the forest's litter.
+
+#### Where a thing comes back: three ways judged
+
+| | A. Home's idea: the next candidate of the same cell by rank | B. The same spot after a long time | C. The cell keeps a count and re-rolls with a new round number |
+|---|---|---|---|
+| Reads as a dispenser? | No. It comes back at another of the cell's spots, a few metres off. | Yes, at a camp: the stick lies again where he took it. | No. New spots each round. |
+| Clear of what he built, his fires, his paths? | Yes. Each candidate gets the cell's cheap rules again, plus one new rule: nothing he made or laid and no fire within 2 m. This uses the store's made rows, which have an index by 32 m page. | Same check. A spot he built on simply never comes back. | Same check. |
+| The cell has no free candidate? | The cell has only a few candidates per kind (3.1). When all ranks are used, it needs a fallback. | Never runs out, but a built-on spot stays empty for good. | Never runs out: a new round gives new candidates. |
+| Does an unseen thing pop up in view? | No. A cell is filled again only when out of view (the rule below), in every way. | Same | Same |
+| What untouched things do | Stay | Stay | Stay, if only the missing ones are drawn from the new round. If the whole cell is laid anew, they move. |
+| Save | The gone row's own time is enough (below). | Same | One row per cell (round, count, time). The cell's gone rows can fold into it once it has refilled. |
+
+**Pick: A, with C as its fallback.**
+- A taken thing comes back at the next free candidate of its cell by rank.
+- When the cell's ranks are used up, the cell moves to round 2: the seed plus the round number gives it fresh candidates.
+- Once every taken thing of a cell has come back, its gone rows fold into one cell row ("round r, full since time t").
+
+B is ruled out: it reads as a dispenser exactly where he lives.
+
+**Not looking.** A cell is filled only at a moment when nobody sees it:
+- its middle is farther than the row's `back_away_m` from every player, and outside every camera's view;
+- or the screen is black (a load; a sleep if one comes).
+
+Each PC's own check is enough for today's single player. In co-op the host asks the guests (3.7).
+
+**Paths.** Nothing records where he walks. GUESS: the 2 m rule round made things covers his door and fire. A record of walked ground would cost save size and is not proposed.
+
+#### Causes: what is real, what is our invention
+
+The 12 km rocks already come from three cause groups in `ItemPlacer` (tree feet, slope breaks, open ground; `FootK`, `BreakK`). The comes-back rule uses the same groups.
+
+| Kind | Cause | Real? |
+|---|---|---|
+| Sticks and twigs | Dead trees standing within the litter's reach; faster in wind | Real: wind breaks dead branches off standing trees. REMEMBERED. The speed is ours. A cell with no standing tree left gets no sticks back: he can strip his home ground. |
+| Rocks at a slope break (`BreakK`) | Frost splits stones off a rock face or steep break; they fall to its foot | Real: freeze and thaw wedge rock apart, and screes grow from it, mostly in spring and autumn. REMEMBERED. The speed is ours. |
+| Rocks at a tree's foot (`FootK`) | Frost heave lifts buried stones to the top | Real, but slow: millimetres to centimetres a year, so stones surface over years. REMEMBERED. Days is our invention. |
+| Rocks on a river's gravel | River ice pushes and carries stones at break-up | Real, once a year at the thaw. REMEMBERED. We have no thaw yet, so this row waits. |
+| Rocks on flat open ground | None | Nothing real brings a stone up there in days. It does not come back. |
+
+#### Numbers (all GUESSES, one sheet row each)
+
+A game day is 30 minutes of play: day 20, night 10 (`FireScene/Settings/NightDaySettings.asset`). READ.
+
+| Kind | Days until back | The most per cell | `back_away_m` | Cause needed |
+|---|---|---|---|---|
+| Stick (items and litter) | 20, halved for each day of strong wind | What the seed laid there, never more | 40 | A standing dead tree within the litter's reach |
+| Twig / kindling | 10, halved in strong wind | What the seed laid | 40 | Same |
+| Cobble at a slope break | 40 | What the seed laid | 60 | The break group |
+| Cobble at a tree's foot | 60 | What the seed laid | 60 | The foot group, with the tree still standing |
+| Cobble on open ground | never | none | none | none |
+| River gravel | at the thaw, once a year | What the seed laid | 60 | Waits for a thaw |
+| Boxes, rare world things, sleepers | never: the world list and its reserve stay as 3.3 | none | none | none |
+| Trees | never, for now | none | none | none |
+
+**Worked example.** He strips every stick within 60 m of his hut on day 1 and lives there 30 days, in thick forest.
+- **Sticks in the circle.** The forest's rule lays about 1,950 to 2,040 sticks within 120 m on 12 km seeds 1, 2 and 19 (my rock runs on acc030fd0, `litter_stick_rate` 0.7). That is measured. A quarter of the area gives about **490 within 60 m** (estimate).
+- **What comes back.** All 490 are back by about day 21, each cell when he isn't looking at it, if the trees still stand. Over the 30 days he can gather about 980.
+- **What his fire burns.** GUESS: 10 fire sticks a night (one 0.11 kg stick a minute of the 10-minute night). That is about 300 in 30 days. Not measured: step 0 should measure a night's fire.
+- **Without coming back,** the circle alone lasts about 49 nights.
+- **So** coming back matters for long worlds and for building (BUILD-SYSTEM-1 wall 3, floor 2, stair 3 sticks), not for the first weeks. If he fells the trees round his hut, his circle stops refilling, which is the push outward the director wants.
+
+#### Save size
+
+Counted from the Kept store's row as written today (`Kept/KeptSave.cs`, `office/kept-1`, not yet in trunk). READ.
+- **One grown "gone" row is 63 bytes:** id 8, kind 4, place 16, turn 4, state 2, count 4, `AsOf` 8, layer and birth place 16, parts count 1.
+- **The row already has a time.** `AsOf` is the game time it was taken, so coming back needs **no new bytes per row**. The sheet's days-until-back plus `AsOf` says when the cell may refill.
+- **Sizes:**
+
+  | Taken things | Size |
+  |---|---|
+  | 500 | about 31 KB |
+  | 5,000 | about 310 KB |
+
+  Before any packing. One folded cell row (A's round, count and time) replaces all the gone rows of a full cell.
+- **What came back is not saved.** It is the seed, the gone row's time and the rank. If he takes it again, it gets its own gone row, born at its new spot.
+
+#### A tuned sheet, an old save, co-op
+
+- **New days until back:** they apply at once to old gone rows, since only `AsOf` is saved.
+- **New candidate counts or spacing:** ranks move. Gone rows find their thing within 5 cm as today (3.6); a gone row with no thing is dropped (the thing no longer grows). What came back may lie at another spot after the change. That is accepted: it is common ground litter.
+- **Co-op:**
+  - The host's clock and store decide.
+  - A cell refills only when no player is near it or sees it. The host asks the guests' cameras.
+  - The host sends gone rows and folded cell rows as it sends the store today.
+
+#### Never touched by this
+- Rare things and the sleepers' reserve list (3.3).
+- Boxes.
+- Anything he made or laid.
+- Trees, until the director's "at the end" comes.
 
 ## 4. Numbers
 
