@@ -1057,7 +1057,7 @@ namespace GE.Survival.Swarm
                 float fl = flinchK[k] > 0f ? Mathf.Sin(Mathf.Clamp01((now - hitT[k]) / 0.24f) * Mathf.PI) * flinchK[k] * S.flinchDeg : 0f; // SWARM-4: it rears back from a hit it lives through
                 // SWARM-5: a hunter carries its head up and its eye burns hot; a biter winding up rears higher and draws back, the eye flaring
                 bool hot = Look[k] == 1 || Look[k] == 2; float wd = Wind[k], headUp = hot ? 9f : 0f, wr = Mathf.SmoothStep(0f, 1f, wd) * 26f;
-                var rot = Quaternion.Euler(-l2 * 25f - fl - headUp - wr + (Doing[k] == Mode.Drag ? 12f : 0f) - climbPitch[k], yaw[k], DownRoll(k, now)); var c = Pos[k] + Vector3.up * (belly + bm.z * 0.5f + bob * z + wd * 0.08f * z - sinkM[k]) + rot * Vector3.forward * ((l2 * 0.35f - wd * 0.18f) * z);
+                var rot = Quaternion.Euler(-l2 * 25f - fl - headUp - wr + (Doing[k] == Mode.Drag ? 12f : 0f) - climbPitch[k], yaw[k], DownRoll(k, now)); var c = Pos[k] + Vector3.up * (belly + bm.z * 0.5f + bob * z + wd * 0.08f * z - sinkM[k]) + rot * Vector3.forward * ((l2 * 0.35f - wd * 0.18f) * z); var cMid = c; if (high[k] >= High.Up) { cMid = Pos[k] + Vector3.up * MidM; c += EdgeMid(k, cMid) - cMid; drawnMid[k] = c; } // SWARM-CLIMB-1
                 bool flash = now - hitT[k] < 0.09f;
                 (flash ? ds.Flash : ds.Body).Add(Matrix4x4.TRS(c, rot, new Vector3(bm.y, bm.z, bm.x)));
                 // a hunter backing off (Look 3): its eye gutters (dim, flickering) while it backs away facing him
@@ -1070,7 +1070,7 @@ namespace GE.Survival.Swarm
                     var ry = Quaternion.Euler(0f, yaw[k], 0f);
                     var foot = Pos[k] + ry * new Vector3(h.x * bm.y * 1.7f, 0f, h.z * bm.x * 1.25f + sw * strideM * 0.5f) + Vector3.up * (up * liftM - sinkM[k]);
                     // a knee: the spike bends up and out (two segments)
-                    var ku = Vector3.up; if (high[k] >= High.Up) { ry = Quaternion.Euler(-climbPitch[k], yaw[k], 0f); ku = ry * Vector3.up; foot = c + ry * new Vector3(h.x * bm.y * 1.7f, up * liftM - FeetReach(k, belly + bm.z * 0.5f), h.z * bm.x * 1.25f + sw * strideM * 0.5f); } // SWARM-CLIMB-1: its feet are on the face
+                    var ku = Vector3.up; if (high[k] >= High.Up) { ry = Quaternion.Euler(-climbPitch[k], yaw[k], 0f); ku = ry * Vector3.up; foot = c + ry * new Vector3(h.x * bm.y * 1.7f, up * liftM - FeetReach(k, belly + bm.z * 0.5f), h.z * bm.x * 1.25f + sw * strideM * 0.5f); foot = drawnFoot[k * 4 + l] = EdgeFoot(k, cMid, Quaternion.Euler(0f, yaw[k], 0f) * new Vector3(h.x * bm.y * 1.7f, 0f, 0f), h.z * bm.x * 1.25f + sw * strideM * 0.5f, up * liftM, foot); } // SWARM-CLIMB-1: its feet are on the face, or on both sides of an edge
                     var knee = (hip + foot) * 0.5f + ku * (0.16f * z) + ry * new Vector3(Mathf.Sign(h.x) * 0.12f * z, 0f, 0f);
                     Seg(ds.Leg, hip, knee, 0.05f * z); Seg(ds.Leg, knee, foot, 0.035f * z);
                 }

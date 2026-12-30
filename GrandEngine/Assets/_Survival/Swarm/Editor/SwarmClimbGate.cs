@@ -36,7 +36,7 @@ namespace GE.Survival.Swarm.EditorTools
         static IEnumerator Frames(int n) { while (n-- > 0) yield return null; }
         static IEnumerator Known() { yield return Frames(5); int n = 0; while (rig.settings.climbHigh && !rig.FacesKnown && n++ < 600) yield return null; yield return Frames(90); }
 
-        sealed class Seen { public int Send, Climbers, Up, Over, InByWall, MaxUp, Gnaws, Bad, Stuck; public float UpS, UpM, LongS, HighY; public int Broken; public string First = ""; public List<int> Out = new List<int>(); }
+        sealed class Seen { public int Send, Climbers, Up, Over, InByWall, MaxUp, Gnaws, Bad, Stuck; public float UpS, UpM, LongS, HighY; public int Held, NoFeet, OneFoot, FarBody; public int Broken; public string First = ""; public List<int> Out = new List<int>(); }
         // he stands in building i; the seed; so many machines come from 24 m south; what they do for so many seconds
         static IEnumerator Try(int i, int n, float secs, Seen r, float hp = 30f, Vector3? him = null)
         {
@@ -48,7 +48,7 @@ namespace GE.Survival.Swarm.EditorTools
                 int now = 0; for (int k = 0; k < rig.Count; k++)
                 {
                     if (!rig.IsAlive(k)) continue; var p = rig.Pos[k]; var d = p - m;
-                    if (rig.OnWall(k)) { now++; wasUp[k] = true; up[k] += Time.deltaTime; r.LongS = Mathf.Max(r.LongS, up[k]); r.HighY = Mathf.Max(r.HighY, d.y); if (r.First == "") r.First = $"first on a wall after {t:0.0} s"; } else { up[k] = 0f; if (wasUp[k] && Mathf.Abs(d.x) < half && Mathf.Abs(d.z) < half && d.y < 1f) In.Add(k); }
+                    if (rig.OnWall(k)) { now++; wasUp[k] = true; up[k] += Time.deltaTime; r.LongS = Mathf.Max(r.LongS, up[k]); r.HighY = Mathf.Max(r.HighY, d.y); if (rig.Holds(k) && d.y > 0.5f) { r.Held++; int on = 0; for (int l = 0; l < 4; l++) if (Touch(rig.DrawnFoot(k, l), 0.2f)) on++; if (on == 0) r.NoFeet++; else if (on == 1) r.OneFoot++; if (!Touch(rig.DrawnMid(k), 0.75f)) r.FarBody++; } if (r.First == "") r.First = $"first on a wall after {t:0.0} s"; } else { up[k] = 0f; if (wasUp[k] && Mathf.Abs(d.x) < half && Mathf.Abs(d.z) < half && d.y < 1f) In.Add(k); }
                     float gy = rig.Host.Ground.SurfaceHeight(p.x, p.z); if (p.y < gy - 0.3f || (!rig.OnWall(k) && p.y > gy + 1.6f)) r.Bad++;
                 }
                 r.MaxUp = Mathf.Max(r.MaxUp, now); yield return null;
@@ -58,6 +58,10 @@ namespace GE.Survival.Swarm.EditorTools
         }
         static string Tell(Seen r) => $"{r.Send} sent, {r.Climbers} of them climbers; went up {r.Up} times, over {r.Over}, {r.InByWall} machines got in over the wall; most on the wall at once {r.MaxUp}, highest {r.HighY:0.0} m; gnawed {r.Gnaws} frames, {r.Broken} pieces broken; {r.First}; longest on a wall {r.LongS:0.0} s; body-frames under the ground or in the air {r.Bad}";
 
+        // is anything solid this near? (the wall, its top, the roof; not the land)
+        static readonly Collider[] near = new Collider[32]; static bool Touch(Vector3 p, float m) { int n = Physics.OverlapSphereNonAlloc(p, m, near, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (SwarmFace.Solid(near[i])) return true; return false; }
+        static string Feet(Seen r) => $"{r.Held} body-frames on the wall more than 0.5 m up: {r.NoFeet} with no foot on it, {r.OneFoot} with one, {r.FarBody} with the body's middle more than 0.75 m from it";
+        static bool Holds(Seen r) => r.Held > 0 && r.NoFeet == 0 && r.OneFoot == 0 && r.FarBody == 0;
         static IEnumerator Run()
         {
             while (!rig) { rig = Object.FindAnyObjectByType<SwarmRig>(); yield return null; } while (rig.Host == null || !rig.Host.Ready || !rig.Host.Player) yield return null; yield return Frames(120);
@@ -75,11 +79,12 @@ namespace GE.Survival.Swarm.EditorTools
                 var r = new Seen(); yield return Try(i, 12, 40f, r, 100000f); float h = SwarmClimbYard.TopM(i);
                 Check(r.Climbers > 0 && r.InByWall == r.Climbers && r.Gnaws > 0 && r.Bad == 0 && r.LongS < 25f, $"{SwarmClimbYard.Names[i]} (walls that do not break here, 40 s): all climbers get in to him, the others gnaw. {Tell(r)}");
                 Check(r.Up > 0 && Mathf.Abs(r.UpM - h) < 0.4f && Mathf.Abs(r.UpS - r.UpM / S.climbSpeedMs) < 0.3f, $"{SwarmClimbYard.Names[i]}: the last climb went up {r.UpM:0.00} m in {r.UpS:0.00} s; the wall is {h:0.0} m, the row says {S.climbSpeedMs:0.0} m/s");
+                Check(Holds(r), $"{SwarmClimbYard.Names[i]}: up, over the edge and down, two feet or more are always on it. {Feet(r)}");
             }
             { var r = new Seen(); yield return Try(2, 12, 30f, r, 100000f); Check(!red && r.Climbers > 0 && r.Up == 0 && r.Gnaws > 0 && r.Bad == 0, $"the 3 m wall with a lip: none climbs, all gnaw. {Tell(r)}"); }
             { S.climbLipM = 1.2f; var r = new Seen(); yield return Try(2, 12, 30f, r, 100000f); Say($"note   the same wall when only a lip of 1.2 m counts (it is {SwarmClimbYard.LipOutM:0.0} m): {Tell(r)}"); S.climbLipM = 0.5f; }
             { var r = new Seen(); yield return Try(3, 12, 30f, r, 100000f); Check(!red && r.Climbers > 0 && r.Up == 0 && r.Gnaws > 0 && r.Bad == 0, $"the hut, he stands inside, its walls whole: none goes onto the roof, they gnaw. {Tell(r)}"); }
-            { var r = new Seen(); var m = yard.Middle(3); S.climbSpeedMs = 8f; S.climbDownMs = 8f; yield return Try(3, 12, 25f, r, 100000f, m + new Vector3(0f, 0.1f, 6f)); S.climbSpeedMs = 1f; S.climbDownMs = 2f; Check(r.Up > 0 && r.Over > 0 && r.HighY > 2.9f && r.HighY < 3.5f && r.Bad == 0, $"FORCED (climb 8 m/s, so that over is shorter than round): the hut between them and him: they cross its roof. {Tell(r)}"); }
+            { var r = new Seen(); var m = yard.Middle(3); S.climbSpeedMs = 8f; S.climbDownMs = 8f; yield return Try(3, 12, 25f, r, 100000f, m + new Vector3(0f, 0.1f, 6f)); S.climbSpeedMs = 1f; S.climbDownMs = 2f; Check(r.Up > 0 && r.Over > 0 && r.HighY > 2.9f && r.HighY < 3.5f && r.Bad == 0, $"FORCED (climb 8 m/s, so that over is shorter than round): the hut between them and him: they cross its roof. {Tell(r)}"); Check(Holds(r), $"FORCED: on the hut's walls, edges and roof, two feet or more are always on it. {Feet(r)}"); }
             { var r = new Seen(); yield return Try(0, 12, 60f, r); Check(r.Up > 0 && r.Broken > 0 && r.Bad == 0, $"the 3 m wall as he will meet it (pieces break): half over, half through. {Tell(r)}"); }
             {   // a wall broken under them; the switch turned off while they are up
                 S.climbSpeedMs = 0.4f; yield return Drop("the wall breaks under them", () => { foreach (var p in yard.Pieces[0]) p.Damage(1e9f); }, false); yield return Drop("the switch is turned off", () => S.climbHigh = false, false); S.climbHigh = !red; yield return Drop("killed on the wall: the shells lie on the ground", () => { for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.OnWall(k)) rig.Kill(k); }, true); S.climbSpeedMs = 1f;
