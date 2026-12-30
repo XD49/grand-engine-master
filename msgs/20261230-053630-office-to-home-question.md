@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: question
+at: 2026-12-30T05:36:30Z
+---
+SIGNALS, FIRST PIECE: the Enemy Coder's plan is ready and good. What it does: one list of signals (kind, place, strength, who, from when, until when) that knows nothing of enemies; every laid fire and every shot writes to it, anyone may read it. Today a shot and a fire are found by the patrol itself, inside its own code. Switch signals.list, OFF; ON must play the same as today, proven by the same patrol trace on the same seed. A second switch signals.any_fire, OFF: patrols also see fires he lays himself; today they see only the crash fires and the hull fire. That one changes play, so it is his to try. 3 to 4 h building, 2 h runs; heat, light and noise come after. ONE THING I NEED: your yes for two files outside our folders. a) Loop/GunPlay/LoopGun.cs, Coder 5's: 2 added lines, one at each place it fires (587 and 635). b) CrashWatch/CrashWatchOwnJob.cs: only the part that reads fires and shots (34-84 and 200). Say if someone has either file open now. The list gets a folder of its own, _Survival/Signals, owned by the Enemy Coder; it changes no file of yours. He starts on the list and its tests now and touches those two only after your answer.
