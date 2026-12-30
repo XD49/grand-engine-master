@@ -389,7 +389,7 @@ One sheet column, `spawn`, values A to F. READ = seen in the code (`Items/` on `
 - the tree's kind: live spruce, burnt dead, dead snag;
 - distance to its own kind (`spacingM`), group size (`patch`), and for open pieces distance to a tree.
 
-No new condition is proposed here: he discusses biomes after building and crafting.
+No new condition is proposed here. What his biomes of 31 Dec would need is in 3.10.
 
 #### D: thaw sites
 
@@ -443,6 +443,32 @@ The item rows are READ from `Items/ItemTable.cs`.
 **Tuning and co-op.** A new `back_days` applies at once to old saves, since only the time is saved. The host's clock and store decide.
 
 **Withdrawn with this:** the 16 Dec idea that twigs appear with the wind where trees stand. If he still wants it, it is a later rule on top of A.
+
+### 3.10 The director's biomes of 31 Dec: what the rules cannot ask yet
+
+He decided on 31 Dec that the biomes follow the land, with six special places laid over them as a second layer and the machines' mark as a third (`origin/main`: `reports/shared-memory/biomes-talk-12-30.md`, `progression-by-biome-lessons.md`; maps and rules in `reports/level/biome-geo-1` and `biome-layers-1`). They are studies in the Level Designer's tools, not in the game. **Nothing here is built or ordered.** This only says whether the rows of 3.5 could carry it.
+
+**What fits as it is.** The game already has one call that says which biome a point is in (`Terrain/LandBiome.cs`). When that call answers with the new biomes, a row that wants one writes its name in `where`. A new kind is then one row, no code. In the boxes' example `tier1` to `tier4` become biome names. The tiers stay as the strength layer, so a row must be able to ask for both.
+
+**What is missing.** Each is a condition or a column to write once. After that every kind can use it in its row.
+
+| Missing | Who needs it | What it takes |
+|---|---|---|
+| **The new biomes in the game's land** | every row with a biome | Not the placer's work: the land's owner makes the map, `LandBiome` answers from it. It needs three facts the game's land does not hold today: shelter towards the wind, height over the mean of 1 km round, distance to the land's edge |
+| **A second layer in the row**: `special`, beside `where` and the tier | things found only on an iron ridge, or only where burning ground lies in the forest | One column, and a second map with one answer a point |
+| **More of them farther out**: a share or count for each ring of distance, with height counted as distance (100 m up = 1 km, the Level Designer's guess) | the special places' approved gradient; anything that should thicken outward | One distance, "how far out", worked out from the start, and counts by ring. Today a row has one count and a nearest and farthest distance; five rows, one a ring, would do it badly |
+| **At most so far from** another kind | what must lie at a daughter, a nest or a battleground (the third layer) | `apart_from` only keeps things away. It needs its opposite, `near_to` with metres |
+| **The state of the thing beside it** (running, crippled, dead) | the machines' mark | A word on the kind above it. Open: the third layer's content is still being talked about |
+| **Size of the ground it lies on**: ice of 3 ha or more, the largest piece of a biome | clear ice lakes, the start | The size of the patch a point is in, kept with the map |
+| **Seen from home**, not only seen by the Watcher | lightning crown, "seen from home from the first night" | `must_seen` takes the name of the place that looks |
+
+**One thing the placer should not do: the special places themselves.** They are areas of 10 to 120 ha that grow over the land and share it out by percent. The placer puts things at points. The areas belong with the land's biome map; the placer then reads them like any biome. Coal lying open, hollows and ridges are rules of that map too, not columns here.
+
+**One clash for the director.** He chose for this plan: a kind that finds no place gets fewer, never a forced one. He also wants progression as a ladder of key items, each teaching one thing in its biome, and a least amount of every biome on every seed. A key item that a seed leaves out would stop the ladder. Fewer is right for foundries and boxes; for a key item it is not. **Question: may a row be marked "key", so that a world without it is not accepted?** What then happens (its wishes and its metres give way first, or the seed is refused when the world is made) is a second choice. A check over many seeds would show how often it matters.
+
+**Smaller points.** The start moves by 0.6 to 2.5 km in the study. Rows measure from the crash site, so they follow it. The open snowfield as the place where machines gather is type F, not placed; only what they guard or leave behind would be a row.
+
+**The steps do not change.** Step 1 is the sleepers, which ask for none of this. The columns `special`, `near_to` and the rings come with the first real row that needs them (step 6).
 
 ## 4. Numbers
 
@@ -527,7 +553,7 @@ Each step is its own branch and its own switch, OFF. Off is today's game to the 
 - **Valheim's saved positions, Minecraft's and Factorio's saves** are guessed, as marked.
 - **The numbers of candidates** (4 a district, 600 m, the `tries` of the example rows) are the design's first values, not tuned.
 - **How many spots pass the sleepers' rule is not known.** The saving on the sleepers rests on stopping at the third that fits; step 0 counts it.
-- **"Biome" for the boxes is read as the four tiers, and "range" as boxes per 600 m district.** If the director means another thing by either, the row's `where` and `scope` change, not the system.
+- **"Biome" for the boxes was read as the four tiers.** Since 31 Dec it means the land's own biomes (3.10); the boxes' rows then name those. "Range" is read as boxes per 600 m district. If the director means another thing by either, the row's `where` and `scope` change, not the system.
 - **The boxes' numbers in 3.8 are stand-ins.**
 - **Spawn types (3.9):** not read: whether an edge rock wears out, when swarm bodies are made beyond "from a sleeper", and the forest's litter code. `back_days` = 20 is a guess. The thaw ladder's rows are empty: his.
 - **Type A at the same spot** means a stick lies again exactly where he took it. He asked for that; at a camp it can read as a dispenser.
