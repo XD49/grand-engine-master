@@ -245,3 +245,5 @@
 - [Work mode / weapon mode](work-mode-weapon-mode.md) — 30 Dec TRY: one key switches; bar of 10 without guns (axe, torch) vs fixed fight keys, max 2 weapons, short draw, wake in work mode
 - [Overhang + bite eye picks](overhang-and-bite-eye-picks.md) — 30 Dec LOCKED: two floor pieces out stop climbers (lip 0.5 m); eye at the bite = small soft ring (3 m)
 - [Play switches: Lead adds](play-switches-lead-adds.md) — 30 Dec: Lead turns new features ON in his play file when presenting; keeps the not-yet-approved list for him
+- [Present play only when ready](present-play-only-when-ready.md) — 30 Dec: no playtest offers or running relays until the Lead judges the version ready; then present once
+- [No hand placing](no-hand-placing.md) — 30 Dec: every thing in the world comes from the designed placement rules; no first-X special cases; boxes = biome rule
