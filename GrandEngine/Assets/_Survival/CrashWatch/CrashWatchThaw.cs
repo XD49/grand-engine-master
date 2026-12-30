@@ -17,11 +17,11 @@ namespace GE.Survival.CrashWatch
         public static bool On;
         /// <summary>Switch thaw.sleeper_big_fire, OFF: the sleeper on the same rule, by the row "sleeper" of the table (count 0: it is no site of this file, only its thaw reads the row). The rows sleeper.thaw_s, heat_none_c and heat_full_c are not read then</summary>
         public static bool SleeperOn { get => SwarmSleeper.ThawBy != null; set => SwarmSleeper.ThawBy = value ? SleeperRate : (System.Func<SwarmSleeper, float>)null; }
-        static ThawKind sleeper;
+        static ThawKind sleeper; static bool said;
         static float SleeperRate(SwarmSleeper s)
         {
             if (sleeper == null) { sleeper = ThawKind.All().Find(k => k.Id == "sleeper"); if (sleeper == null) { Debug.LogError("THAW: no row \"sleeper\" in thaw_sites.csv: the sleeper thaws as before"); SleeperOn = false; return SwarmSleeper.ThawRate(s.settings, s.FaceC); } }
-            var r = CrashWatchRig.I; bool live = r && r.Fire && r.Fire.W != null && r.One && r.One.Clock != null; if (!live) return SwarmSleeper.ThawRate(s.settings, s.FaceC);
+            var r = CrashWatchRig.I; bool live = r && r.Fire && r.Fire.W != null && r.One && r.One.Clock != null; if (!said) { said = true; Debug.Log(live ? $"THAW the sleeper thaws by its row: from {sleeper.StallC:0} C, full at {sleeper.FullC:0} C, top speed {sleeper.TopSpeed:0.0}" : "THAW the sleeper switch is on, but there is no fire or clock to read: it thaws as before"); } if (!live) return SwarmSleeper.ThawRate(s.settings, s.FaceC);
             return ThawRule.Rate(sleeper, s.GateFaceC >= 0f ? s.GateFaceC : FireC(r.Fire.W, s.Front), true, DayClock.NightS(r.One.Clock.S)); // asked only while its fire is lit
         }
         /// <summary>The placement's answer for this world; null = the stand-in rule below</summary>
@@ -37,7 +37,7 @@ namespace GE.Survival.CrashWatch
         public sealed class Look { public ThawSite Site; public int Come; public Transform Root, Ice; public Material IceMat; public BoxCollider Body; public CrashWatchSearch.Spot Spot; public Renderer[] In; }
         public static readonly List<Look> Shown = new List<Look>();
         static Transform madeFor; static float next, clockWas, saidAt; static Material grey, dark; static string mine = "";
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { World = null; Kinds = null; Shown.Clear(); madeFor = null; next = saidAt = 0f; clockWas = -1f; mine = ""; Thawed = Emptied = 0; grey = dark = null; Places = null; Allowed = null; Calls = null; sleeper = null; SwarmSleeper.ThawBy = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { World = null; Kinds = null; Shown.Clear(); madeFor = null; next = saidAt = 0f; clockWas = -1f; mine = ""; Thawed = Emptied = 0; grey = dark = null; Places = null; Allowed = null; Calls = null; sleeper = null; said = false; } // not ThawBy: the switches are read before this runs, and it would wipe the one just set
 
         // even dry ground all over the block's own circle, off the wreck and off the sleepers: read from the land itself, so it needs no loaded ground
         public static bool Ground(CrashWatchRig r, ThawKind k, Vector2 q)
