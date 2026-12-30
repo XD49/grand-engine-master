@@ -48,8 +48,15 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Check22(pat.BodyRifleDrawn() > 0, "and it is still drawn on him");
             }
             // the craft list: the pack's key closes it and opens the pack; with the modes on Tab leaves it alone
-            Core.CursorGate.Driven = false; var cs = CraftSlice.I; if (cs) { var by = cs.BenchAt + Vector3.forward * 1.3f; by.y = CrashWatchRig.I.SeenY(by.x, by.z); T.Player.Teleport(by + Vector3.up * 0.1f, T.Player.Yaw); yield return Go(0.6f); cs.OpenList(); yield return Go(0.3f); }
-            Check22(cs && cs.ListOpen, "FORCED: he stands by the bench and its list is opened by the gate's own call");
+            // FORCED: the metal in his pack and where he stands; the bench is built by the game's own by-hand row. Needs craft.slice,1 in the -mySwitches file, on both sides
+            Core.CursorGate.Driven = false; var cs = CraftSlice.I; Check22(CraftSlice.On && cs, "the crafting slice runs in this world (this gate needs craft.slice,1)"); inv.Inv.Selected = -1;
+            if (CraftSlice.On && cs)
+            {
+                for (int i = 0; i < CrashWatchRig.I.S.craftBenchMetal; i++) inv.Inv.Add(CraftSlice.Metal, CraftSlice.Metal);
+                for (int a = 0; a < 12 && !cs.BenchBuilt; a++) { var by = cs.BenchAt + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 2.2f; by.y = CrashWatchRig.I.GroundY(by.x, by.z); O.Move.Place(by, a * 30f + 180f); yield return Go(0.4f); inv.ByHand(1); yield return Go(0.4f); }
+                Check22(cs.BenchBuilt, $"FORCED: the bench stands (can he build it: {cs.CanBuildBench}; {cs.BenchNeeds})"); yield return Go(0.4f); cs.OpenList(); yield return Go(0.3f);
+                Check22(cs.ListOpen, $"FORCED: its list is opened by the gate's own call, he stands {Flat(T.Player.transform.position - cs.BenchAt).magnitude:0.0} m from it");
+            }
             if (cs && cs.ListOpen)
             {
                 bool outWas = LoopModes.WeaponOut; if (want) { yield return Tap(Key.Tab); yield return Go(0.4f); Check22(cs.ListOpen && !inv.PackShown && LoopModes.WeaponOut == outWas, $"Tab on the open list: it stays open, no pack, no change of mode (list {cs.ListOpen}, pack {inv.PackShown}, {Is()})"); }
