@@ -80,6 +80,30 @@
 - **To turn it on:** write `craft.slice,1` (read as Play starts)
 - **To turn it off again:** delete the row, or write `craft.slice,0`
 
+### The rifle lies where he sees it on waking
+
+- **Its name in the file:** `crash.rifle_in_sight`
+- **What it does:** as the start's black lifts, the rifle goes to the nearest free place that his wake picture shows and that he can walk to: outside in a fire's light first, then outside, then on the hull's floor. If there is none, it stays where it lay.
+- **Default: OFF.** Off, it lies on the way in from the old wake spot, where the hull hides its beam as he wakes.
+- **To turn it on:** write `crash.rifle_in_sight,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.rifle_in_sight,0`
+
+### Out of the hull's wall
+
+- **Its name in the file:** `crash.wall_out`
+- **What it does:** if he hangs inside the wreck's double wall, where his body cannot be, and has not moved for about a second, he is set back on the last place he stood free.
+- **Default: OFF.** Off, he can hang between the two skins of the hull with no way out, and freeze there (seen once, seed 1, the mid hull).
+- **To turn it on:** write `crash.wall_out,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.wall_out,0`
+
+### The hull's walls are solid
+
+- **Its name in the file:** `crash.wall_solid`
+- **What it does:** the hulls' walls are two skins with an empty gap of 12 to 26 cm between them. This fills the gap with solid pieces, so he cannot slip into it. Nothing looks different.
+- **Default: OFF.** Off, he can end inside the wall and hang there.
+- **To turn it on:** write `crash.wall_solid,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `crash.wall_solid,0`
+
 ### Logs keep their side
 
 - **Its name in the file:** `fire.log_turn`
