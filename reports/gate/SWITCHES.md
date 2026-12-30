@@ -79,6 +79,14 @@
 - **To turn it on:** write `fire.words,1` (the words show by themselves; F12 is not needed). Works in every playground (read as Play starts).
 - **To turn it off again:** delete the row, or write `fire.words,0`
 
+### Smoke keeps its orange
+
+- **Its name in the file:** `fire.smoke_keeps_hue`
+- **What it does:** at night the foot of the smoke and steam over a big fire stays orange. With this off it turns yellow-green, more so the bigger the fire. Fires under 11 kW look exactly the same either way.
+- **Default: OFF.**
+- **To turn it on:** write `fire.smoke_keeps_hue,1`. Works in every playground (read as Play starts).
+- **To turn it off again:** delete the row, or write `fire.smoke_keeps_hue,0`
+
 ### Crafting slice
 
 - **Its name in the file:** `craft.slice`

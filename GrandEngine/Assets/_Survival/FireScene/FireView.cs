@@ -571,7 +571,7 @@ namespace GE.Survival.FireScene
         readonly GradientColorKey[] smokeKeys = new GradientColorKey[5], steamKeys = new GradientColorKey[5];
         readonly Gradient smokeGrad = new Gradient(), steamGrad = new Gradient();
         Color steamLit; Vector4 honestWas = new Vector4(-1f, 0f, 0f, 0f);
-        static readonly Color FireOnSmoke = new Color(1f, 0.55f, 0.25f);
+        bool hueWas; // the sums are in SmokeLight.cs
         void Honest(ref Color sc, Color steamC, float day, float kw, float H, float colK)
         {
             // the night grey: smoke lit only by the night sky is a shade darker than the sky behind it (steam about the same);
@@ -581,24 +581,13 @@ namespace GE.Survival.FireScene
             float fire = (1f - day) * (H > 0.03f ? 0.9f * Mathf.Sqrt(Mathf.Min(kw, 40f) / 14f) : 0f);   // the firelight on the foot
             float v = 1.2f * (0.55f + 0.6f * colK) * 6f;                                                   // about how high a puff gets in its life, m
             float t0 = Mathf.Clamp((0.4f + 1.0f * H) / v, 0.04f, 0.35f);
-            sc = Lit(baseS, fire); steamLit = Lit(baseT, fire);
+            sc = SmokeLight.Head(baseS, fire, t0); steamLit = SmokeLight.Head(baseT, fire, t0);
             var key = new Vector4(fire, t0, lum, day);
-            if ((key - honestWas).sqrMagnitude < 1e-5f) return;   // the gradients only when the light changes
+            if (hueWas == SmokeLight.KeepsHue && (key - honestWas).sqrMagnitude < 1e-5f) return;   // the gradients only when the light changes
             honestWas = key;
-            Keys(smokeKeys, baseS, sc, fire, t0); smokeGrad.SetKeys(smokeKeys, puffAlpha); smokeCol.color = smokeGrad;
-            Keys(steamKeys, baseT, steamLit, fire, t0); steamGrad.SetKeys(steamKeys, puffAlpha); steamCol.color = steamGrad;
-        }
-        static readonly float[] keyAt = new float[5];
-        static Color Lit(Color b, float fire) => new Color(Mathf.Min(1f, b.r + FireOnSmoke.r * fire), Mathf.Min(1f, b.g + FireOnSmoke.g * fire), Mathf.Min(1f, b.b + FireOnSmoke.b * fire), b.a);
-        static void Keys(GradientColorKey[] k, Color b, Color top, float fire, float t0)
-        {
-            var at = keyAt; at[0] = 0f; at[1] = t0; at[2] = 2f * t0; at[3] = 4f * t0; at[4] = 1f;
-            for (int n = 0; n < 5; n++)
-            {
-                float u = at[n] / t0, g = 1f / (1f + u * u);
-                var c = Lit(new Color(b.r, b.g, b.b), fire * g);
-                k[n] = new GradientColorKey(new Color(top.r > 1e-4f ? c.r / top.r : 1f, top.g > 1e-4f ? c.g / top.g : 1f, top.b > 1e-4f ? c.b / top.b : 1f), at[n]);
-            }
+            hueWas = SmokeLight.KeepsHue;
+            SmokeLight.Keys(smokeKeys, baseS, sc, fire, t0); smokeGrad.SetKeys(smokeKeys, puffAlpha); smokeCol.color = smokeGrad;
+            SmokeLight.Keys(steamKeys, baseT, steamLit, fire, t0); steamGrad.SetKeys(steamKeys, puffAlpha); steamCol.color = steamGrad;
         }
         // 1 by day, 0 by night, from the air colour (the white day's air 0.82, the night's 0.19; the sun is no guide here: the
         // valley's moon (0.35) is stronger than its white-day sun (0.25))
