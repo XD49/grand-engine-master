@@ -252,7 +252,10 @@ namespace GE.Survival.Hud.EditorTools
                 yield return Kept(0.3);
             }
             var sign = Object.FindAnyObjectByType<GameHud>();
-            Say(sign && sign.State.PromptKey == "F" && sign.State.PromptWord == "take charcoal", $"the sign says 'F take charcoal' ('{(sign ? sign.State.PromptKey + " " + sign.State.PromptWord : "no HUD")}')");
+            // the words as drawn: the HUD's state is empty again once it has drawn
+            string Drawn(string part) => sign && sign.OnScreen.Contains(part) ? sign.Written(part) : "";
+            string says = (Drawn(HudParts.PromptKey) + " " + Drawn(HudParts.PromptWord)).Trim();
+            Say(says == "F take charcoal", $"the sign says 'F take charcoal' ('{says}')");
             yield return CoalScreen("3_aimed_at_a_lump");
             int had = bag.Inv.CountOf(CharcoalRule.Kind);
             yield return GateInput.Tap(Key.F);

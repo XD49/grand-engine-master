@@ -514,11 +514,7 @@ namespace GE.Survival.FireScene
         static readonly Color Grain = new Color(0.82f, 0.68f, 0.48f);
         void EndGrain(WoodPiece p, int i, Quaternion rot, Vector3 axis, float r, WoodSeg s, Color col, Color em, int sl = 0)
         {
-            if (CharcoalLook.Is(p))
-            {
-                if (Instanced) DrawContact(sl + p.S.Length, p, r);
-                return;
-            }
+            if (CharcoalLook.Is(p)) return;
             if (Instanced)
             {
                 var ax = axis.sqrMagnitude > 1e-8f ? axis.normalized : Vector3.right; bool none = p.Cm < 5f || p.Kind == "trunk";

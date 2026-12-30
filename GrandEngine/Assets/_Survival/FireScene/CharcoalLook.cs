@@ -17,7 +17,7 @@ namespace GE.Survival.FireScene
         public float ashGrey = 0.66f;
         public float ashShare = 0.4f;
         public float uneven = 0.3f;
-        public float contact = 1.25f;
+        public float crust = 0.2f;
         public float glow = 3f;
         public float flame = 0.25f;
     }
@@ -31,7 +31,7 @@ namespace GE.Survival.FireScene
             SheetRows.H<CharcoalLookSettings>("fire.charcoal_ash_grey", s => s.ashGrey, (s, v) => s.ashGrey = v);
             SheetRows.H<CharcoalLookSettings>("fire.charcoal_ash_share", s => s.ashShare, (s, v) => s.ashShare = v);
             SheetRows.H<CharcoalLookSettings>("fire.charcoal_uneven", s => s.uneven, (s, v) => s.uneven = v);
-            SheetRows.H<CharcoalLookSettings>("fire.charcoal_contact", s => s.contact, (s, v) => s.contact = v);
+            SheetRows.H<CharcoalLookSettings>("fire.charcoal_crust", s => s.crust, (s, v) => s.crust = v);
             SheetRows.H<CharcoalLookSettings>("fire.charcoal_glow", s => s.glow, (s, v) => s.glow = v);
             SheetRows.H<CharcoalLookSettings>("fire.charcoal_flame", s => s.flame, (s, v) => s.flame = v);
         }
@@ -79,21 +79,10 @@ namespace GE.Survival.FireScene
         public static Color Tint(WoodPiece p, in WoodSeg s)
         {
             float own = 0.75f + 0.5f * Mathf.Repeat(p.Id * 0.618f + 0.3f, 1f);
+            // by night the fire's own light would wash the cracks out: a glowing lump's crust takes little of it
+            if (s.S == SegState.Burning || s.S == SegState.Ember) own *= Mathf.Lerp(S.crust, 1f, FireView.WoodDay());
             return Color.white * (own * Mathf.Lerp(1f, 0.7f, Mathf.Clamp01(s.Wet / 0.5f)));
         }
-
-        // the dark where it touches the snow, a stand-in for a soft shadow: its own shape pressed flat, twice (k 0 the dark inner one, 1 the paler rim)
-        public static Matrix4x4 Contact(WoodPiece p, Vector3 ground, Vector3 up, Vector3 dir, float r, float len, int k, Matrix4x4 fit)
-        {
-            var size = Size(p.Id);
-            float wide = k == 0 ? S.contact : 1f + 2.2f * (S.contact - 1f);
-            float thick = k == 0 ? 0.024f : 0.014f;
-            var along = Vector3.ProjectOnPlane(dir, up);
-            if (along.sqrMagnitude < 1e-6f) along = Vector3.ProjectOnPlane(Vector3.forward, up);
-            var turn = Quaternion.AngleAxis(Mathf.Repeat(p.Id * 53f, 50f) - 25f, up) * Quaternion.LookRotation(along, up);
-            return Matrix4x4.TRS(ground, turn, new Vector3(2f * r * size.x * wide, thick, len * size.z * wide)) * fit;
-        }
-        public static Color ContactTint(int k) => Color.white * (k == 0 ? 0.4f : 1.25f);
 
         // charcoal burns with little flame. The wood in the same fire keeps its own; a lump under it shows none
         public static void Low(WoodFire w, WoodGroup g, FireView v, ref Burn.Look look)
@@ -187,7 +176,8 @@ namespace GE.Survival.FireScene
             // the glow's picture lies as the greys do: the shader has one tiling for both
             mat.SetTextureScale("_BaseMap", new Vector2(3f, 3f));
             mat.SetTexture("_EmissionMap", hot);
-            mat.SetFloat("_Smoothness", 0.22f);
+            // dull: a gloss makes it read as polished coal
+            mat.SetFloat("_Smoothness", 0.04f);
             return mat;
         }
         public static void Drop(Material mat)

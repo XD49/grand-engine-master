@@ -6,17 +6,19 @@
 
 **Second run (laptop, a1c85015a): passed.** The pictures showed lumps nearly black, no shadow, a wordy sign, no picture in the pack, and flat orange lumps with tall flames.
 
-**The polish pass (this version) is not proven yet.** It compiles and the plain tests pass. It has not run in Unity.
+**Third run (laptop, 2cd2fbf78): one line failed, the gate's own.** It read the sign after the HUD had cleared it; it now reads the words as drawn. The pictures: the plates under the lumps were wrong, the lumps glossy, the pack picture like stones, the night cracks washed out. By day the burning lumps are good.
+
+**This version is not proven yet.** It compiles and the plain tests pass. It has not run in Unity.
 
 ## The polish pass
 
 All numbers are stand-ins.
 
 1. **Greys:** the dull grey 0.17 to 0.28, the ash 0.42 to 0.66, the ash share 0.25 to 0.4. Each lump is also a little lighter or darker than the next.
-2. **Contact dark:** a dark patch and a paler rim under each lump that lies on the ground (`fire.charcoal_contact` 1.25, 1 = none). It is hard edged, not a soft shadow. The lumps were already set to cast real shadows.
+2. **Contact dark:** taken out. A soft one needs a see-through material in the instanced drawing, which a build may strip, so it is not cheap.
 3. **Sign:** "F take charcoal" for a cold lump, no other word.
-4. **Pack:** a picture of three lumps drawn in code. A square shows its number from two up, as it does for wood; the last run took one lump, so none was shown.
-5. **Burning:** bright cracks in a dark crust (`fire.charcoal_glow` 3). Flames a quarter as high as wood's (`fire.charcoal_flame` 0.25). In a fire with wood the lumps show no flame of their own.
+4. **Pack:** a picture of three near-black lumps with a little ash grey, drawn in code. A square shows its number from two up, as it does for wood.
+5. **Burning:** bright cracks in a dark crust (`fire.charcoal_glow` 3). At night a glowing lump's crust takes a fifth of the light (`fire.charcoal_crust` 0.2), so the cracks are what shows; by day nothing changed. Flames a quarter as high as wood's (`fire.charcoal_flame` 0.25). In a fire with wood the lumps show no flame of their own. The gloss went from 0.22 to 0.04.
 6. **Mended:** with the instanced drawing off a lump keeps its shape, and its pictures and material go when the rig goes.
 
 ## The heat of charcoal, a question
@@ -27,7 +29,16 @@ Ten lumps, 1.38 kg, gave 12.9 kW: 9.3 kW a kilo. The wood gave 2.0. That is 4.7 
 - 2.6 times is a side effect of `fire.charcoal_lump_cm` 6. The fire burns a thin piece faster: its life goes with thickness to the power 1.6, and (11 / 6)^1.6 = 2.64.
 - So a lump gives 1.8 times the heat of its weight in wood in all, but over in 0.38 of a log's time.
 
-**Proposal, not built:** a new row `fire.charcoal_burn_cm` 11, the thickness the fire counts for burning only. The same ten lumps would give about 4.9 kW and last as long as a log. Size and weight stay. To check when built: a lump may then catch more slowly.
+**The Lead's stand-in ruling, 30 Dec:** about twice a log's power a kilo, and it burns longer.
+
+**Tried at home, NOT in this version:** `fire.charcoal_heat_x` 2.3 and a new row `fire.charcoal_burn_cm` 12, the thickness the fire counts for burning only. It needs one line in `Fire/WoodFire.cs` (`FireCm`), the office's file. Size and weight stay.
+
+| the plain tests | now (6 cm, 1.8) | with the line (12 cm, 2.3) |
+|---|---|---|
+| power a kilo against a log | 4.7 times | 2.0 times |
+| life against a log | 0.38 | 1.15 |
+
+Six lumps on five sticks, both at heat 2.3: counted 12 cm thick the first catches after 14 s, gives at most 3.1 kW and is out after 71 minutes; counted 6 cm thick, 7 s, 9.2 kW and 14 minutes.
 
 ## The run
 

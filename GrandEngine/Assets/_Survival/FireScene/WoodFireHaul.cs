@@ -104,28 +104,6 @@ namespace GE.Survival.FireScene
             var dir = axis.sqrMagnitude > 1e-8f ? axis.normalized : Vector3.right;
             draw.Set(slot, CharcoalLook.Draw, m * CharcoalLook.Pose(p, p.S[i].At, dir, VisR(p, i), axis.magnitude / p.S.Length, stoneFit), col, em);
         }
-        // a lump has no sawn ends: their two places hold the dark where it touches the ground. None on a lump that lies on another
-        void DrawContact(int slot, WoodPiece p, float r)
-        {
-            var at = p.S[0].At;
-            float y = bound.SurfaceHeight(at.x, at.z);
-            if (p.Held || p.AllAsh || CharcoalLook.S.contact <= 1f || at.y - r > y + 0.04f)
-            {
-                draw.Hide(slot);
-                draw.Hide(slot + 1);
-                return;
-            }
-            const float d = 0.12f;
-            float overX = bound.SurfaceHeight(at.x + d, at.z) - bound.SurfaceHeight(at.x - d, at.z);
-            float overZ = bound.SurfaceHeight(at.x, at.z + d) - bound.SurfaceHeight(at.x, at.z - d);
-            var up = new Vector3(-overX, 2f * d, -overZ).normalized;
-            var axis = p.B - p.A;
-            for (int k = 0; k < 2; k++)
-            {
-                var m = CharcoalLook.Contact(p, new Vector3(at.x, y, at.z), up, axis, r, axis.magnitude, k, stoneFit);
-                draw.Set(slot + k, CharcoalLook.Draw, m, CharcoalLook.ContactTint(k), Color.black);
-            }
-        }
         // the instanced drawing switched off: the same shape as an object of its own
         void ShowLump(Transform tr, WoodPiece p, int i)
         {

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace GE.Survival.Hud
 {
-    // CHARCOAL: three broken lumps in greys, the pack's and the bar's picture of charcoal, drawn in code. A stand-in until the Artist's file is in HudLook.things.
+    // CHARCOAL: three broken lumps, near black with a little ash grey, the pack's and the bar's picture of charcoal, drawn in code. A stand-in until the Artist's file is in HudLook.things.
     public static class HudCoal
     {
         public const string Id = "charcoal";
@@ -59,14 +59,28 @@ namespace GE.Survival.Hud
                     var b = Corner(n, (c + 1) % Corners);
                     if (Side(top, a, at) < 0f || Side(a, b, at) < 0f || Side(b, top, at) < 0f) continue;
                     float rim = Side(a, b, at) / (b - a).magnitude;
-                    if (rim < 0.012f) return 0.08f;
                     var face = ((a + b) * 0.5f - top).normalized;
                     float light = 0.5f + 0.5f * Vector2.Dot(face, new Vector2(-0.6f, 0.8f));
-                    return Mathf.Lerp(0.2f, 0.62f, light);
+                    // the lit edge is pale, so that black lumps stand off the dark plate
+                    if (rim < 0.012f) return Mathf.Lerp(0.05f, 0.45f, light);
+                    // a little ash, more on the faces that look up
+                    if (Ash(at) > 0.8f - 0.25f * light) return Mathf.Lerp(0.3f, 0.52f, light);
+                    return Mathf.Lerp(0.07f, 0.27f, light);
                 }
             }
             return -1f;
         }
+        // smooth noise from 0 to 1, patches about a tenth of the picture wide
+        static float Ash(Vector2 at)
+        {
+            var p = at * 11f;
+            int i = Mathf.FloorToInt(p.x);
+            int j = Mathf.FloorToInt(p.y);
+            float u = p.x - i;
+            float v = p.y - j;
+            return Mathf.Lerp(Mathf.Lerp(Dot(i, j), Dot(i + 1, j), u), Mathf.Lerp(Dot(i, j + 1), Dot(i + 1, j + 1), u), v);
+        }
+        static float Dot(int i, int j) => Mathf.Repeat(i * 0.618f + j * 0.377f + i * j * 0.719f, 1f);
         static Vector2 Corner(int n, int c)
         {
             float turn = (c + 0.35f * Mathf.Repeat(n * 0.377f + c * 0.618f, 1f)) / Corners * 2f * Mathf.PI + n;

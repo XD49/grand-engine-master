@@ -255,6 +255,6 @@ fire.charcoal_grey,0.28,how light a lump's black is: 0 = pure black; 1 = white (
 fire.charcoal_ash_grey,0.66,how light the ash on it is (stand-in; read as the world opens),0.02,1
 fire.charcoal_ash_share,0.4,more = more of a lump under ash (stand-in; read as the world opens),0,1
 fire.charcoal_uneven,0.3,share a lump is drawn smaller or bigger than its weight says (stand-in),0,0.6
-fire.charcoal_contact,1.25,the dark under a lump: times the lump's own width; 1 = none (stand-in),1,2
+fire.charcoal_crust,0.2,how much light a glowing lump's crust takes at night; 1 = as by day (stand-in),0,1
 fire.charcoal_glow,3,times the glow of burning wood in a lump's cracks (stand-in),0,10
 fire.charcoal_flame,0.25,flame height against the same heat of wood (stand-in),0,1
