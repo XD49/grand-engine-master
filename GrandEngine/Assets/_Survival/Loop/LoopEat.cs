@@ -270,20 +270,23 @@ namespace GE.Survival.Loop
             bag.Inv.TakeFrom(place);
             Eaten++;
             string left = Menu.Leaves(food);
-            if (left != null) Leave(left);
+            if (left != null) Leave(bag, one, left);
             Sfx.Play("effort_breath", Mouth, 0.5f);
             rig.Say($"ate the {Menu.Name(food)}: strength and health come back for {Rules.Left:0} s");
         }
 
+        static int laid;
+
         // what is left goes in the pack; with no room it lies at his feet
-        void Leave(string id)
+        public static void Leave(LoopInventory bag, OneRig one, string id)
         {
             if (bag.Inv.Add(id, id) >= 0) return;
             var items = FindAnyObjectByType<ItemsRig>();
             if (!items || items.Table == null || items.Table.Row(id) == null) return;
-            var at = walker.transform.position + walker.transform.forward * 0.6f;
+            var man = one.Valley.Player.transform;
+            var at = man.position + man.forward * 0.6f;
             at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z);
-            items.SetByHand(id, at, 0f, 200000 + Eaten);
+            items.SetByHand(id, at, 0f, 200000 + ++laid);
         }
 
         // ---- the body the rules work on ----

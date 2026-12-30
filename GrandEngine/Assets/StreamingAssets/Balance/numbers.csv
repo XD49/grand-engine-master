@@ -377,3 +377,7 @@ drop.beam_edge,0.75,how dark the soft edge behind the beam is by day so white re
 anim.knee_hips_s,0.2,s his hips take to follow the ground under his feet with anim.knee_reach on (KNEES-1 stand-in; director tunes; 0.08 without it),0.01,1
 item.eat_s,3,seconds standing still to eat (stand-in),0.2,20
 item.eat_hurt_wait_s,5,seconds after a hurt before food heals again (stand-in),0,60
+item.embers_fill_s,1.5,seconds F is held on a fire to fill the tin (stand-in),0.1,20
+item.hot_pack_share,0.5,share of a hot thing's warmth he feels from the pack; the heater gives all of it (stand-in),0,1
+item.hearth_kg,40,kg of rock a stone hearth takes (stand-in),6,400
+item.hearth_stones,8,stones it is laid of: fewer = heavier each = warm longer (stand-in),3,16
