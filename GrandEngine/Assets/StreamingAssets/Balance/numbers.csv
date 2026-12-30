@@ -327,7 +327,7 @@ search.notice_lit_s,0.7,seconds to notice him by a fire or by day (PATROL-SEARCH
 search.notice_drain_s,2,seconds for a full noticing to drain (PATROL-SEARCH-1 stand-in; director tunes),0.1,30
 search.route_far_m,110,m from the wreck to the patrol's far route (PATROL-SEARCH-1 stand-in; director tunes),40,130
 search.route_along_m,150,m at most along the route when a signal comes (PATROL-SEARCH-1 stand-in; director tunes),0,2000
-search.crash_strength,1.5,how strong the crash draws them (a fire 1, a shot 2) (PATROL-SEARCH-1 stand-in; director tunes),0,10
+search.crash_strength,1.5,how strong the crash draws them (a fire 1; a shot 2) (PATROL-SEARCH-1 stand-in; director tunes),0,10
 loot.light_strength,0.05,strength of the small light on a drop; works only with the switch loot.parts on (office stand-in),0,20
 loot.light_range_m,1,m; how far that light reaches over the snow (office stand-in),0,20
 loot.seen_m,30,m; how far its glint is seen through fog (office stand-in),0,200
