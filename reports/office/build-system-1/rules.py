@@ -77,7 +77,7 @@ def rule3(cols, beams, floors):
             v = st[c] - (SIDE_BEAM if (q in bs and c in bs) else SIDE)
             if v >= MIN and v > st.get(q, -1): st[q] = v; todo.append(q)
     return {s for s in bs if s in st}, {s for s in floors if s in st}
-NOBEAM, BEAM = 1, 3
+NOBEAM, BEAM = 1, 9   # 30 Dec, later: a beam reaches further than Valheim (stand-in 10 m of beam from its column: its own square and 9 more); floors stay 1
 def his_floors(cols, held, floors):
     out = {f for f in floors if f in cols}
     return out | {f for f in floors if any((f[0] + d[0], f[1] + d[1]) in held or (f[0] + d[0], f[1] + d[1]) in cols for d in D8)} if NOBEAM == 1 else out
@@ -133,7 +133,7 @@ print("\nC. OFF A CLIFF: a line straight out past the last column (at x = 0), on
 for rn, r in RULES:
     bm = fm = 0
     for nb in range(0, 8):
-        for nf in range(0, 8):
+        for nf in range(0, 3):
             for lay in (0, 1):                  # 0: the first beam starts past the column; 1: a beam lies on the column and goes on out
                 beams = [((-3 - lay, 0), (-2 - lay, 0)), ((-1 - lay, 0), (0 - lay, 0))] + [((1 - lay + 2 * i, 0), (2 - lay + 2 * i, 0)) for i in range(nb)]
                 last = 2 * nb - lay if nb else 0; fl = {(last + 1 + i, 0) for i in range(nf)}
@@ -205,6 +205,16 @@ for n in (5, 6, 7, 8):
         if found is not None: break
     print(f"   {n} x {n} outside ({n - 2} clear): " + (f"{len(found)} beam(s), for example {found}" if found is not None else f"more than {4 if n < 8 else 3} beams"))
 print("   8 x 8 with two beam lines across (8 beams):", room_ok(8, [((i, j), (i + 1, j)) for j in (2, 5) for i in (0, 2, 4, 6)]))
+def lined(n):   # full beam lines wall to wall on every third row from row 2 (n even)
+    rows = list(range(2, n - 1, 3)); bm = [((i, j), (i + 1, j)) for j in rows for i in range(0, n, 2)]; return rows, bm, room_ok(n, bm)
+for n in (8, 10, 12, 20):
+    rows, bm, ok = lined(n); print(f"   {n} x {n} outside ({n - 2} clear) with full beam lines on rows {rows} ({len(bm)} beams): holds {ok}")
+# what one gnawed support drops, under the decided rule: a long row on its supports
+for name, cols, n in (("a row of 10 beam squares on ONE column at its end", [0], 10), ("the same row on two columns, one at each end", [0, 9], 10), ("a row of 20 on two end columns", [0, 19], 20), ("a row of 19 on ONE column in its middle", [9], 19)):
+    bm = [((i, 0), (i + 1, 0)) for i in range(0, n - 1, 2)] if n % 2 == 0 else [((i, 0), (i + 1, 0)) for i in range(1, n - 1, 2)]
+    bs = {q for b in bm for q in b}; hb, _ = ruleHs({(c, 0): 1 for c in cols}, bm, set())
+    drop = [len(bs) - len(ruleHs({(c, 0): 1 for c in cols if c != g}, bm, set())[0]) for g in cols]
+    print(f"   {name}: {len(hb)} of {len(bs)} beam squares hold; one column gnawed drops {drop} squares (and every wall on them)")
 print("   a platform on ONE post, corners counted:", len(ruleHs({(0, 0): 1}, [], {(i, j) for i in range(-4, 5) for j in range(-4, 5)})[1]), "squares (3 x 3)")
 
 # --- V. VALHEIM beside ours, in metres. A MODEL of their rule from the numbers in BUILD-RESEARCH-1, not their code.
@@ -225,7 +235,7 @@ def valheim(mat, mode):
     out = 2 * links(mx, mn, first_up(mx, up, mode), side, mode)       # pieces past the one lying on a 2 m wall or pole
     return col, out
 print("\nV. VALHEIM (a model, 2 m pieces) beside OURS (1 m squares), all in metres")
-print("   ours: column any height; floor out 1; beam out 3 (4 with the column's own square); bridge 6 clear; flat roof 2 clear with nothing, 6 with beams from the walls")
+print(f"   ours: column any height; floor out 1; beam out {BEAM} ({BEAM + 1} with the column's own square); bridge {2 * BEAM} clear; flat roof 2 clear with nothing, {2 * BEAM} with beams from the walls")
 for mat in VAL:
     for mode in "SM":
         col, out = valheim(mat, mode)
