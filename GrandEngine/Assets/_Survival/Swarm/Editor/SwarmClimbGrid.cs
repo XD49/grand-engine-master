@@ -132,7 +132,7 @@ namespace GE.Survival.Swarm.EditorTools
             foreach (float lip in new[] { 0.5f, 0.25f }) foreach (bool roof in new[] { false, true })
                 {
                     New(true); Ring(2, 3); Lay(Square(2, false), 3); S.climbLipM = lip; yield return Frames(3); yield return Send(roof ? Mid + Vector3.up * 3.25f : (Vector3?)null); string n = $"hut_he_is_{(roof ? "on_the_roof" : "inside")}_row_{lip * 100f:00}";
-                    if (roof && lip > 0.3f) yield return Until(() => Ups() >= 2, 40f, n + ": two up"); else { yield return Frames(30 * 18); Check(Ups() == 0, n + ": nobody on the wall"); } Picture(n, L(6f, 4.5f, -9f), L(0f, 1.6f, 0f));
+                    if (roof && lip > 0.3f) yield return Until(() => Ups() >= 2 && Who("Top", 2.8f) >= 0, 40f, n + ": two up, one of them on the roof"); else { yield return Frames(30 * 18); Check(Ups() == 0, n + ": nobody on the wall"); } Picture(n, L(6f, 4.5f, -9f), L(0f, 1.6f, 0f));
                 }
             S.climbLipM = 0.5f;
         }
