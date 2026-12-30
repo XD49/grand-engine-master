@@ -63,7 +63,7 @@ d.line((630, 372, 650, 372), fill=INK, width=2); d.line((640, 362, 640, 382), fi
 # the menu, left
 M = (40, 80, 330, 290); d.rectangle(M, fill="white", outline=INK, width=2)
 d.text((52, 86), "menu (hold a key)", fill=INK, font=fs)
-groups = [("Frame", ["column 1", "column 2", "beam", "rock block"]), ("Walls", ["wall", "stair"]), ("Floors", ["floor"]), ("Camp", ["bench", "ammo box"])]
+groups = [("Frame", ["column 1", "column 2", "beam", "brace", "rock block"]), ("Walls", ["wall", "stair"]), ("Floors", ["floor"]), ("Camp", ["bench", "ammo box"])]
 y = 110
 for gi, (gname, items) in enumerate(groups):
     d.text((52, y), gname, fill=INK, font=f)

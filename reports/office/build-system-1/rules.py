@@ -77,7 +77,7 @@ def rule3(cols, beams, floors):
             v = st[c] - (SIDE_BEAM if (q in bs and c in bs) else SIDE)
             if v >= MIN and v > st.get(q, -1): st[q] = v; todo.append(q)
     return {s for s in bs if s in st}, {s for s in floors if s in st}
-NOBEAM, BEAM = 1, 9   # 30 Dec, later: a beam reaches further than Valheim (stand-in 10 m of beam from its column: its own square and 9 more); floors stay 1
+NOBEAM, BEAM = 1, 3   # 30 Dec, later: a beam reaches further than Valheim (stand-in 10 m of beam from its column: its own square and 9 more); floors stay 1
 def his_floors(cols, held, floors):
     out = {f for f in floors if f in cols}
     return out | {f for f in floors if any((f[0] + d[0], f[1] + d[1]) in held or (f[0] + d[0], f[1] + d[1]) in cols for d in D8)} if NOBEAM == 1 else out

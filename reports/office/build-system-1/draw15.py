@@ -10,8 +10,8 @@ f, fs, fb = F(15), F(13), F(23)
 INK, WOOD, COL, BR, GRID, OK, NO, GROUND = "#222", "#c9a56b", "#a98250", "#7a4f2a", "#d5dde6", "#2e9e4f", "#c8362e", "#8a7f72"
 out = sys.argv[1]
 # ---------- 15: reach
-W, H = 1250, 900; im = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(im); S = 44
-d.text((20, 12), "15. PROPOSAL: a low reach for a bare beam, more earned with braces (wood)", fill=INK, font=fb)
+W, H = 1250, 1380; im = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(im); S = 44
+d.text((20, 12), "15. DECIDED: a low reach for a bare beam, more earned with braces (wood)", fill=INK, font=fb)
 d.text((20, 44), "Count rule (W1) in green; the frame calculation (W2) in grey. Lengths in metres of beam from the column.", fill=INK, font=fs)
 def row(gy, title, L, deep, braces, w1, w2, note="", nb=0):
     ox = 330; X = lambda x: ox + x * S; Y = lambda y: gy - y * S * 0.62
@@ -29,12 +29,33 @@ row(310, "A knee brace, 1 by 1", 5, 0, [((0, 1), (1, 2))], 5, 5, "the count star
 row(450, "A brace two long", 6, 0, [((0, 0), (2, 2))], 6, 6, "two braces in one line")
 row(610, "A truss 1 m deep", 8, 1, alt(8, 2) + back(1, 3), 8, 8, "two beam rows, a brace in every bay,\non a braced base (two columns)", nb=1)
 row(800, "A truss 2 m deep", 12, 2, alt(12, 2) + [((i, 3), (i + 1, 4)) if i % 2 else ((i, 4), (i + 1, 3)) for i in range(12)] + back(2, 4), 12, 13, "three rows on three columns;\na fourth row adds nothing", nb=2)
-d.text((20, 835), "One brace missing in the first bay: back to the bare beam (4 m, both ways). Missing in the last bay: no loss. On ONE column a truss reaches no further than", fill=NO, font=fs)
-d.text((20, 853), "a bare beam: the column breaks first (calculated: 3 m). A long reach needs a strong base.", fill=NO, font=fs)
+# ---- added for the decided rule: walls as braces, a bridge, a walled hut
+gy = 1010; ox = 330; X = lambda x: ox + x * S; Y = lambda y: gy - y * S * 0.62
+d.text((20, Y(3) - 4), "Walls between two rows", fill=INK, font=f); d.text((20, Y(3) + 18), "a wall fills its bay like a brace,\nbut is heavy: 5 m, under the truss's 8", fill="#555", font=fs)
+d.line((X(-1.8), gy, X(8), gy), fill=GROUND, width=4)
+for k in (0, 1): d.rectangle((X(-k) - 7, Y(3), X(-k) + 7, gy), fill=COL, outline=INK)
+for (a, b) in back(1, 3): d.line((X(a[0]), Y(a[1]), X(b[0]), Y(b[1])), fill=BR, width=5)
+for i in range(5): d.rectangle((X(i) - 20, Y(3) + 5, X(i) + 20, Y(2) - 5), fill="#dcc7a0", outline=INK)
+for dd in (0, 1): d.rectangle((X(-1) - 7, Y(2 + dd) - 5, X(4.5), Y(2 + dd) + 5), fill=WOOD, outline=INK)
+d.text((X(4.5) + 12, Y(3) - 20), "5 m", fill=OK, font=f); d.text((X(4.5) + 12, Y(3) + 2), "calculated: 7 m", fill="#666", font=fs)
+gy = 1150; d.text((20, Y(2) - 4), "A bridge, bare", fill=INK, font=f); d.text((20, Y(2) + 18), "held at both ends: one square more\nthan 4 and 4. One end gnawed: 4 m stays", fill="#555", font=fs)
+d.line((X(-0.8), gy, X(9), gy), fill=GROUND, width=4)
+for k in (0, 8): d.rectangle((X(k) - 7, Y(2), X(k) + 7, gy), fill=COL, outline=INK)
+d.rectangle((X(0) - 7, Y(2) - 5, X(8) + 7, Y(2) + 5), fill=WOOD, outline=INK); d.rectangle((X(3.6), Y(2) - 5, X(4.4), Y(2) + 5), fill="#bfe3c8", outline=OK)
+d.text((X(8) + 22, Y(2) - 20), "8 m between columns", fill=OK, font=f); d.text((X(8) + 22, Y(2) + 2), "calculated: 10 m. Trussed on braced ends: 16, 24 (picture 3)", fill="#666", font=fs)
+gy = 1345; d.text((20, gy - 150), "A walled hut, no brace", fill=INK, font=f); d.text((20, gy - 128), "5 by 5 on a slope: 5 floors stand.\nWith walls not counted as braces: 2.\nIts walls brace its corner posts", fill="#555", font=fs)
+d.line((X(-1), gy, X(7), gy - 50), fill=GROUND, width=4)
+for fl in range(3):
+    for i in range(5): d.rectangle((X(i) + 1, gy - 75 - fl * 34 - 30, X(i + 1) - 1, gy - 75 - fl * 34), fill="#dcc7a0", outline=INK)
+for fl in range(4): d.rectangle((X(0), gy - 75 - fl * 34 + 0, X(5), gy - 75 - fl * 34 + 4), fill=WOOD, outline=INK)
+d.rectangle((X(0), gy - 71, X(0) + 10, gy - 5), fill=COL, outline=INK); d.rectangle((X(5) - 10, gy - 71, X(5), gy - 38), fill=COL, outline=INK)
+d.text((X(5) + 20, gy - 170), "3 of its 5 floors drawn", fill="#666", font=fs)
+d.text((20, 835), "One brace missing in the first bay: back to the bare beam (4 m, both ways). Missing in the last bay: 1 m less. On ONE column a truss reaches only as far as", fill=NO, font=fs)
+d.text((20, 853), "a knee brace, 5 m (calculated: 3 m, the column bends first). A long reach needs a strong base.", fill=NO, font=fs)
 im.save(os.path.join(out, "15_braces_reach.png"))
 # ---------- 16: towers
 W, H = 1250, 640; im = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(im); S = 16; GY = 520
-d.text((20, 12), "16. PROPOSAL: how high. A lone column, tied, braced, and a wider base (wood)", fill=INK, font=fb)
+d.text((20, 12), "16. DECIDED: how high. A lone column, tied, braced, and a wider base (wood)", fill=INK, font=fb)
 d.text((20, 44), "Count rule (W1) in green; the frame calculation with a sideways push (W2) in grey.", fill=INK, font=fs)
 def tw(ox, title, cols, h, ties, braced, w1, w2, lines):
     d.text((ox, 78), title, fill=INK, font=f)

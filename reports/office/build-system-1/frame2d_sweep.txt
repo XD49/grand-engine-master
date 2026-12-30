@@ -1,0 +1,35 @@
+as in frame2d.txt
+   bare 4; knee 5; knee2 6; truss1 on 2 col 8; truss2 on 3 col 13; truss1 on 1 col 3; bridge bare 10; bridge truss1 18; bridge truss2 21; lone 9; tied pair /2m 12; braced pair 24; braced three 25; wall 2m on bare tip 2; wall on truss1 8; walls 1 high, 2 rows 7; walls 2 high, 2 rows 8; walls 2 high, 3 rows 10
+wood 0.6 as strong
+   bare 3; knee 4; knee2 4; truss1 on 2 col 6; truss2 on 3 col 10; truss1 on 1 col 2; bridge bare 7; bridge truss1 15; bridge truss2 17; lone 7; tied pair /2m 8; braced pair 17; braced three 18; wall 2m on bare tip 1; wall on truss1 6; walls 1 high, 2 rows 5; walls 2 high, 2 rows 6; walls 2 high, 3 rows 7
+wood 1.6 as strong
+   bare 5; knee 6; knee2 7; truss1 on 2 col 11; truss2 on 3 col 17; truss1 on 1 col 4; bridge bare 12; bridge truss1 22; bridge truss2 25; lone 12; tied pair /2m 17; braced pair 31; braced three 33; wall 2m on bare tip 3; wall on truss1 10; walls 1 high, 2 rows 9; walls 2 high, 2 rows 11; walls 2 high, 3 rows 12
+columns half as strong
+   bare 4; knee 4; knee2 4; truss1 on 2 col 9; truss2 on 3 col 11; truss1 on 1 col 2; bridge bare 10; bridge truss1 17; bridge truss2 19; lone 6; tied pair /2m 11; braced pair 16; braced three 17; wall 2m on bare tip 2; wall on truss1 8; walls 1 high, 2 rows 7; walls 2 high, 2 rows 6; walls 2 high, 3 rows 8
+columns twice as strong
+   bare 4; knee 5; knee2 6; truss1 on 2 col 8; truss2 on 3 col 13; truss1 on 1 col 5; bridge bare 10; bridge truss1 21; bridge truss2 23; lone 13; tied pair /2m 12; braced pair 34; braced three 37; wall 2m on bare tip 2; wall on truss1 7; walls 1 high, 2 rows 7; walls 2 high, 2 rows 10; walls 2 high, 3 rows 10
+push 0.10
+   bare 4; knee 5; knee2 6; truss1 on 2 col 8; truss2 on 3 col 13; truss1 on 1 col 3; bridge bare 10; bridge truss1 18; bridge truss2 21; lone 15; tied pair /2m 24; braced pair 36; braced three 38; wall 2m on bare tip 2; wall on truss1 8; walls 1 high, 2 rows 7; walls 2 high, 2 rows 8; walls 2 high, 3 rows 10
+push 0.50
+   bare 4; knee 5; knee2 6; truss1 on 2 col 8; truss2 on 3 col 13; truss1 on 1 col 3; bridge bare 10; bridge truss1 18; bridge truss2 21; lone 6; tied pair /2m 7; braced pair 17; braced three 18; wall 2m on bare tip 2; wall on truss1 8; walls 1 high, 2 rows 7; walls 2 high, 2 rows 8; walls 2 high, 3 rows 10
+brace ends 10 times stiffer
+   bare 4; knee 5; knee2 6; truss1 on 2 col 8; truss2 on 3 col 13; truss1 on 1 col 3; bridge bare 10; bridge truss1 18; bridge truss2 21; lone 9; tied pair /2m 12; braced pair 24; braced three 25; wall 2m on bare tip 2; wall on truss1 8; walls 1 high, 2 rows 7; walls 2 high, 2 rows 8; walls 2 high, 3 rows 10
+ORDER: is the first never more than the second? (a tie counts as kept)
+   bare <= knee: kept in all
+   knee <= knee2: kept in all
+   knee2 <= truss1 on 2 col: kept in all
+   truss1 on 2 col <= truss2 on 3 col: kept in all
+   truss1 on 1 col <= truss1 on 2 col: kept in all
+   bridge bare <= bridge truss1: kept in all
+   bridge truss1 <= bridge truss2: kept in all
+   bare <= bridge bare: kept in all
+   lone <= braced pair: kept in all
+   braced pair <= braced three: kept in all
+   wall 2m on bare tip <= wall on truss1: kept in all
+   walls 1 high, 2 rows <= truss1 on 2 col: kept in all
+   walls 2 high, 2 rows <= truss2 on 3 col: kept in all
+   walls 2 high, 3 rows <= truss2 on 3 col: kept in all
+EXTRA, first setting:
+   bridge trussed 1 m deep, each end on 2 braced columns: 24 m; 2 m deep on 2 braced columns: 26 m; 2 m deep on 3: 26 m
+   walls side by side as a tower (posts as strong as columns, each 1 by 1 wall weighs 3): two: 21 m; three: 22 m
+PART: two columns braced only in part: only above 4 m: 12 m; only above 2 m: 14 m; the lowest brace missing: 17 m; braced only up to 8 m: 16 m

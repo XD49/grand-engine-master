@@ -1,0 +1,92 @@
+THE COUNT RULE WITH BRACES. Wood: bare beam 4 m, lone column 8 m. Lengths in m of beam from the column's square; heights in m.
+A. Out from a column
+bare beam: 4   calculation: 4
+knee brace 1 by 1: 5   calculation: 5
+brace two long: 6   calculation: 6
+three braces in a line, 3 m column (only two count, so this line does not reach the beam's count): 4   calculation: 6
+truss 1 m deep on 2 braced columns: 8   calculation: 8
+truss 2 m deep on 3 braced columns: 12   calculation: 13
+truss 3 m deep on 3 braced columns: 12   calculation: 13
+truss 2 m deep on 2 braced columns: 8   calculation: 10
+truss 1 m deep on ONE column (its first brace is a knee brace): 5   (ABOVE: the one case, see the page)
+   calculation: 3. ABOVE THE CALCULATION, the one case: two rows are heavier than one and the lone column bends. The count never takes reach away when a piece is added.
+1 m truss, the first brace missing: 4   calculation: 4
+1 m truss, the middle (bay 5 of 7) brace missing: 6   calculation: 8
+1 m truss, the last (bay 7) brace missing: 7   calculation: 10
+   the standing 8 m truss, gnawed: first bay's brace: 11 of 39 pieces fall (8 beam piece(s), 3 brace piece(s))
+   the standing 8 m truss, gnawed: the brace of bay 5: 5 of 39 pieces fall (4 beam piece(s), 1 brace piece(s))
+   the standing 8 m truss, gnawed: the column under the support: 10 of 34 pieces fall (7 beam piece(s), 3 brace piece(s))
+   the standing 8 m truss, gnawed: the base's lowest brace: 10 of 39 pieces fall (7 beam piece(s), 3 brace piece(s))
+B. Between two columns (m from column to column)
+bridge, bare, WITHOUT the both-ends bonus: 7   calculation: 10
+bridge, bare: 8   calculation: 10
+bridge, trussed 1 m deep, on lone columns (each end counts as a knee brace): 8   calculation: 18
+bridge, trussed 2 m deep, on lone columns: 8   calculation: 21
+bridge, trussed 1 m deep, each end on 2 braced columns: 16   calculation: 24
+bridge, trussed 2 m deep, each end on 2 braced columns: 16   calculation: 26
+bridge, trussed 2 m deep, each end on 3 braced columns: 24   calculation: 26
+   the 8 m bridge, one end column gnawed: 5 of 13 pieces fall (5 beam piece(s)); 4 m of its deck still stands
+   the 8 m bridge (trussed), one end column gnawed: 13 of 32 pieces fall (9 beam piece(s), 4 brace piece(s)); 4 m of its deck still stands
+C. Up
+lone column: 8   calculation: 9
+two columns tied by a beam every 2 m (a tie earns nothing): 8   calculation: 11
+two columns, a brace every metre: 16   calculation: 24
+three columns braced: 24   calculation: 25
+four columns braced: 24   calculation: 27
+two WALLS side by side (a wall fills its bay, and is heavy): 10   calculation: 21
+three WALLS side by side: 16   calculation: 22
+a lone wall: 8
+two columns braced up to 8 m, bare above: 12   calculation: 16
+two columns braced only above 4 m: 12   calculation: 12
+two columns braced only above 2 m: 14   calculation: 14
+two columns, the lowest brace missing: 15   calculation: 17
+   the 16 m braced pair, gnawed: its lowest brace: 4 of 79 pieces fall (4 column piece(s))
+   the 16 m braced pair, gnawed: a brace half way up: 4 of 79 pieces fall (4 column piece(s))
+   the 16 m braced pair, gnawed: one foot: 55 of 79 pieces fall (47 column piece(s), 8 brace piece(s))
+D. A 2 m wall with a roof beam on it, on the furthest square that carries it (m from the column)
+on a bare beam: 2   calculation: 2
+on a knee brace: 3   calculation: 3
+on a truss 1 m deep: 6   calculation: 9
+on a truss 2 m deep: 10   calculation: 12
+E. Walls as braces: beam rows with WALLS between them and no brace
+walls 1 m high between 2 rows, on 2 braced columns: 5   calculation: 7
+walls 2 m high between 2 rows (no row between): 4   calculation: 8
+walls 2 m high, 3 rows, on 3 braced columns: 8   calculation: 10
+the same rows, walls NOT counted as braces: 4
+for comparison, the real truss: 1 m deep: 8   calculation: 8
+for comparison, the real truss: 2 m deep: 12   calculation: 13
+the 1 m rows with doors in place of walls: 4
+the 1 m rows with windows in place of walls: 4
+HALF walls (0.5 m) between two rows half a metre apart, one column: 4
+F. Huts, 5 by 5 on a slope (half a metre a square), 6 columns, a door and a window, NO brace
+   1 floor(s) (182 pieces): all stands; with walls NOT counted as braces: all stands
+   2 floor(s) (296 pieces): all stands; with walls NOT counted as braces: all stands
+   3 floor(s) (410 pieces): all stands; with walls NOT counted as braces: 9 fall: 6 beam piece(s), 3 wall piece(s)
+   4 floor(s) (524 pieces): all stands; with walls NOT counted as braces: 64 fall: 27 beam piece(s), 11 floor piece(s), 26 wall piece(s)
+   5 floors: all stands
+   6 floors: 12 fall: 6 beam piece(s), 6 wall piece(s)
+   two floors, the column at (0, 0) gnawed: 5 of 291 fall (3 beam piece(s), 2 wall piece(s))
+   two floors, the column at (4, 0) gnawed: 5 of 295 fall (3 beam piece(s), 2 wall piece(s))
+   two floors, the column at (0, 2) gnawed: 3 of 291 fall (3 beam piece(s))
+G. Builds he has played, at the 4 m beam (walls on the edge, a flat roof of floor squares; n by n outside)
+   room 3 by 3: roof alone holds; beam lines across to hold it: 0
+   room 4 by 4: roof alone holds; beam lines across to hold it: 0
+   room 5 by 5: roof alone loses its middle; beam lines across to hold it: 1
+   room 6 by 6: roof alone loses its middle; beam lines across to hold it: 1
+   room 7 by 7: roof alone loses its middle; beam lines across to hold it: 1
+   room 8 by 8: roof alone loses its middle; beam lines across to hold it: 2
+   room 9 by 9: roof alone loses its middle; beam lines across to hold it: 2
+   room 10 by 10: roof alone loses its middle; beam lines across to hold it: 3, each with one column under its middle (3 columns)
+   room 12 by 12: roof alone loses its middle; beam lines across to hold it: 4, each with one column under its middle (4 columns)
+H. Small pieces: half steps and sideways walls
+   a 1.5 m column, a beam at 1.5 m: 4 m of beam; a floor 1 past its end holds, 2 past falls
+   a wall hanging sideways from a standing wall: 1 square holds, 2 squares falls
+   a wall on a plain floor: falls
+I. Order of placing (12 random orders each; a piece is placed only when it would hold)
+   truss 1 m deep: True
+   bare bridge 8 m: True
+   trussed bridge: True
+   braced pair 16 m: True
+   two-floor hut: True
+   wall rows: True
+J. Never above the calculation: TRUE for every row that has one

@@ -1,4 +1,4 @@
-numbers: rule H: 1 without a beam, 9 along a wood beam; rules 1 to 3: floor reach 3; rule 2: a beam line 4 out past a support, 8 between two; rule 3: 100 at the ground, -10 a metre up, -25 a square sideways (-12 along a beam), holds from 10
+numbers: rule H: 1 without a beam, 3 along a wood beam; rules 1 to 3: floor reach 3; rule 2: a beam line 4 out past a support, 8 between two; rule 3: 100 at the ground, -10 a metre up, -25 a square sideways (-12 along a beam), holds from 10
 
 A. HUT 3 x 3 on 20 degrees, 4 corner columns (1, 1, 2, 2 m), 4 beams, walls on all 8 edge squares
    rule H  his rule (pick): beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
@@ -7,7 +7,7 @@ A. HUT 3 x 3 on 20 degrees, 4 corner columns (1, 1, 2, 2 m), 4 beams, walls on a
    rule 2 reach and span  : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
    rule 3 fading strength : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
 A2. the same hut on ONE column under a corner
-   rule H  his rule (pick): beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
+   rule H  his rule (pick): beam squares 6 of 8, floors 1 of 1, walls 6 of 8
    rule H- straight only  : beam squares 2 of 8, floors 1 of 1, walls 2 of 8
    rule 1 flat 3 (20 Dec) : beam squares 7 of 8, floors 1 of 1, walls 7 of 8
    rule 2 reach and span  : beam squares 4 of 8, floors 1 of 1, walls 4 of 8
@@ -18,7 +18,7 @@ A3. the same hut on ONE column under the middle (the floor's square)
    rule 1 flat 3 (20 Dec) : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
    rule 2 reach and span  : beam squares 0 of 8, floors 1 of 1, walls 0 of 8
    rule 3 fading strength : beam squares 8 of 8, floors 1 of 1, walls 8 of 8   ALL HOLD
-   fewest columns for the whole hut, rule H  his rule (pick): 1 at ((0, 0),)
+   fewest columns for the whole hut, rule H  his rule (pick): 2 at ((0, 0), (0, 1))
    fewest columns for the whole hut, rule H- straight only: 4 at ((0, 0), (0, 1), (1, 2), (2, 0))
    fewest columns for the whole hut, rule 1 flat 3 (20 Dec): 1 at ((0, 1),)
    fewest columns for the whole hut, rule 2 reach and span: 2 at ((0, 0), (2, 1))
@@ -36,21 +36,21 @@ B2. the same on the 4 corner columns only
    rule 1 flat 3 (20 Dec) : beam squares 20 of 20, floors 12 of 16, walls 20 of 20
    rule 2 reach and span  : beam squares 20 of 20, floors 16 of 16, walls 20 of 20   ALL HOLD
    rule 3 fading strength : beam squares 20 of 20, floors 14 of 16, walls 20 of 20
-   fewest columns for the whole 6 x 6, rule H  his rule (pick): 3 at ((0, 0), (0, 1), (2, 2))
-   fewest columns for the whole 6 x 6, rule H- straight only: 5 at ((0, 0), (0, 1), (0, 5), (2, 2), (5, 1))
+   fewest columns for the whole 6 x 6, rule H  his rule (pick): 4 at ((0, 0), (1, 5), (2, 2), (5, 2))
+   fewest columns for the whole 6 x 6, rule H- straight only: 5 at ((0, 1), (2, 0), (2, 2), (2, 5), (5, 1))
    fewest columns for the whole 6 x 6, rule 1 flat 3 (20 Dec): 3 at ((0, 0), (1, 5), (5, 2))
    fewest columns for the whole 6 x 6, rule 2 reach and span: 3 at ((0, 0), (1, 5), (5, 0))
 
 C. OFF A CLIFF: a line straight out past the last column (at x = 0), one square wide
-   rule H  his rule (pick): floors alone reach 1 m out; beams reach 9 m out (walls may stand that far); beams then floors: a deck 10 m out
-   rule H- straight only  : floors alone reach 1 m out; beams reach 9 m out (walls may stand that far); beams then floors: a deck 10 m out
+   rule H  his rule (pick): floors alone reach 1 m out; beams reach 3 m out (walls may stand that far); beams then floors: a deck 4 m out
+   rule H- straight only  : floors alone reach 1 m out; beams reach 3 m out (walls may stand that far); beams then floors: a deck 4 m out
    rule 1 flat 3 (20 Dec) : floors alone reach 3 m out; beams reach 3 m out (walls may stand that far); beams then floors: a deck 3 m out
    rule 2 reach and span  : floors alone reach 3 m out; beams reach 4 m out (walls may stand that far); beams then floors: a deck 6 m out
    rule 3 fading strength : floors alone reach 3 m out; beams reach 6 m out (walls may stand that far); beams then floors: a deck 6 m out
 
 D. A BRIDGE between two columns of 2 m: the longest clear gap between them, one square wide
-   rule H  his rule (pick): floors alone 2 m, beams 18 m
-   rule H- straight only  : floors alone 2 m, beams 18 m
+   rule H  his rule (pick): floors alone 2 m, beams 6 m
+   rule H- straight only  : floors alone 2 m, beams 6 m
    rule 1 flat 3 (20 Dec) : floors alone 6 m, beams 6 m
    rule 2 reach and span  : floors alone 6 m, beams 8 m
    rule 3 fading strength : floors alone 4 m, beams 10 m
@@ -96,17 +96,17 @@ G2. ROOMS under the decided rule (H-, corners count): the fewest beams, searched
    8 x 8 outside (6 clear): more than 3 beams
    8 x 8 with two beam lines across (8 beams): True
    8 x 8 outside (6 clear) with full beam lines on rows [2, 5] (8 beams): holds True
-   10 x 10 outside (8 clear) with full beam lines on rows [2, 5, 8] (15 beams): holds True
-   12 x 12 outside (10 clear) with full beam lines on rows [2, 5, 8] (18 beams): holds True
-   20 x 20 outside (18 clear) with full beam lines on rows [2, 5, 8, 11, 14, 17] (60 beams): holds True
-   a row of 10 beam squares on ONE column at its end: 10 of 10 beam squares hold; one column gnawed drops [10] squares (and every wall on them)
-   the same row on two columns, one at each end: 10 of 10 beam squares hold; one column gnawed drops [0, 0] squares (and every wall on them)
-   a row of 20 on two end columns: 20 of 20 beam squares hold; one column gnawed drops [10, 10] squares (and every wall on them)
-   a row of 19 on ONE column in its middle: 18 of 18 beam squares hold; one column gnawed drops [18] squares (and every wall on them)
+   10 x 10 outside (8 clear) with full beam lines on rows [2, 5, 8] (15 beams): holds False
+   12 x 12 outside (10 clear) with full beam lines on rows [2, 5, 8] (18 beams): holds False
+   20 x 20 outside (18 clear) with full beam lines on rows [2, 5, 8, 11, 14, 17] (60 beams): holds False
+   a row of 10 beam squares on ONE column at its end: 4 of 10 beam squares hold; one column gnawed drops [10] squares (and every wall on them)
+   the same row on two columns, one at each end: 8 of 10 beam squares hold; one column gnawed drops [6, 6] squares (and every wall on them)
+   a row of 20 on two end columns: 8 of 20 beam squares hold; one column gnawed drops [16, 16] squares (and every wall on them)
+   a row of 19 on ONE column in its middle: 6 of 18 beam squares hold; one column gnawed drops [18] squares (and every wall on them)
    a platform on ONE post, corners counted: 9 squares (3 x 3)
 
 V. VALHEIM (a model, 2 m pieces) beside OURS (1 m squares), all in metres
-   ours: column any height; floor out 1; beam out 9 (10 with the column's own square); bridge 18 clear; flat roof 2 clear with nothing, 18 with beams from the walls
+   ours: column any height; floor out 1; beam out 3 (4 with the column's own square); bridge 6 clear; flat roof 2 clear with nothing, 6 with beams from the walls
    wood      reading S: column 16 m; a floor or beam out past a 2 m wall 6 m; a bridge between two 2 m columns 12 m clear; a flat roof with nothing under it 12 m clear
    wood      reading M: column 36 m; a floor or beam out past a 2 m wall 18 m; a bridge between two 2 m columns 36 m clear; a flat roof with nothing under it 36 m clear
    core wood reading S: column 20 m; a floor or beam out past a 2 m wall 8 m; a bridge between two 2 m columns 16 m clear; a flat roof with nothing under it 16 m clear
