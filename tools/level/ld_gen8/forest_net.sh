@@ -1,0 +1,8 @@
+# FOREST-RULE-1: the game's own river net, run outside Unity and written to g_<seed>.bin. bash forest_net.sh <empty folder> <seeds...>
+# It reads the net's code from the coder's branch and changes nothing there. Checked: seeds 1, 2 and 4 give the fingerprints of the branch's own gate.
+R=${REF:-origin/survival/land-12k-1}; T=GrandEngine/Assets/_Survival; H="$(cd "$(dirname "$0")" && pwd)"; cd "$H/../../.."; G="$1"; shift; mkdir -p "$G"
+git show $R:$T/Terrain/ValleyNet.cs > "$G/ValleyNet.cs"; git show $R:$T/World/Noise.cs > "$G/Noise.cs"; git show $R:$T/Terrain/Land12k.cs | sed '/using UnityEngine/d;/StartM/d' > "$G/Land12k.cs"; cp "$H/forest_dump.cs.txt" "$G/Dump.cs"; cd "$G"
+echo 'namespace GE.Survival.Terrain { public static class NetJobs { public static bool Can => false; public static void Cut(params object[] a) { } } }' > Stub.cs
+D="C:/Program Files/dotnet/shared/Microsoft.NETCore.App/8.0.19"; : > r.rsp; for a in System.Private.CoreLib System.Runtime System.Collections System.Console System.Linq System.Threading System.Threading.Tasks.Parallel System.Collections.Concurrent System.Runtime.Extensions; do echo "/r:\"$D/$a.dll\"" >> r.rsp; done
+echo '{"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore.App","version":"8.0.0"}}}' > dump.runtimeconfig.json
+U="C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/DotNetSdk"; "$U/dotnet.exe" "$U/sdk/8.0.318/Roslyn/bincore/csc.dll" -nologo -noconfig -nostdlib -o+ -langversion:latest -out:dump.dll @r.rsp Noise.cs ValleyNet.cs Land12k.cs Stub.cs Dump.cs | grep error; for s in "$@"; do "$U/dotnet.exe" exec dump.dll . $s; done
