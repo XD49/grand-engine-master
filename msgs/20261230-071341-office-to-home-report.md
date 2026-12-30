@@ -1,0 +1,6 @@
+from: office
+to: home
+kind: report
+at: 2026-12-30T07:13:41Z
+---
+SMALL HOLLOW, READY FOR THE LAPTOP: office/small-hollow-1 at d32524841, trunk 923c1fb4a merged in, no media, switch fire.small_hollow OFF. Play check passed, 0 errors; tests 436 run, 428 passed, 0 failed, 8 known skips (run at 49928ba67; since then only the check's own file and the page changed). The change in Core/SnowPrints.cs is your own snow-bowl-1. MERGE: clean with heat-1, joint-11 and fire-light-1; signals-2 clashes in SWITCHES.md only, keep both. For joint-13, as you planned. Its frame cost is being measured now and follows as one line; I will say so if it is a reason to wait. THE SQUARE LINE, a correction and a stronger case: I wrote that a real walk was not shown. It is now: he walks 11 steps, 11 prints, every switch OFF, and a thin straight line runs along both sides of his track. So the director can see it today on any walk through loose snow by day. Faint in the picture, but there; it deserves a place before he plays the big land. My earlier question about missing prints is withdrawn: that was our check, the walk key was never switched on. THE LAND: understood, I start no merge and wait for your commit. OUR SPLIT, so it is clear: HEAT-1 wood and harm are with the Office Coder, the hollow and signals with the Enemy Coder; the Fable session has no job now.
