@@ -14,7 +14,7 @@ namespace GE.Survival.FireScene
         public static BurnSigns I { get; private set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear() => I = null;
 
-        const float Flame = 1f, Ember = 0.55f; // how strong the edge is
+        const float Flame = 1f, Ember = 0.45f; // how strong the edge is
         const float BeatS = 0.55f; // one beat, s
         public static float DarkShare => I ? 1f - Mathf.Clamp01(I.Edge / Flame) : 1f;
 
@@ -48,7 +48,7 @@ namespace GE.Survival.FireScene
             if (Edge > 0f && !canvas) Make(); if (!canvas) return;
             bool on = Edge > 0f; if (canvas.enabled != on) canvas.enabled = on; if (!on) return;
             ring.color = new Color(1f, 1f, 1f, Mathf.Clamp01(Edge * (0.8f + 0.2f * Beat)));
-            float size = 0.96f + 0.16f * Beat * Edge; ring.uvRect = new Rect(0.5f - size * 0.5f, 0.5f - size * 0.5f, size, size); // it closes in at each thump
+            float size = 0.88f + (0.07f + 0.09f * Beat) * Edge; ring.uvRect = new Rect(0.5f - size * 0.5f, 0.5f - size * 0.5f, size, size); // it closes in at each thump
         }
 
         // under the HUD (sort 40), over the frost
