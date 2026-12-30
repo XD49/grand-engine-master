@@ -1,0 +1,20 @@
+TRUNK GATE 28f616cbe (KEPT-1: mend the batch check's log filter (a comment had cut the line)), 2026-12-30 14:59, Unity 6000.6.10f1
+GREEN fresh-checkout (8 s): 28f616cbe checked out alone, nothing but git's files and Unity's Library cache
+GREEN switches-list (0 s): SWITCHES.md and the game name the same 32 switches
+GREEN compile (140 s)
+GREEN kept-off (58 s)
+GREEN tests (30 s): 62 run, 62 passed, 0 failed
+all steps: 228 s; logs in reports/gate/logs/28f616cbe/
+GATE GREEN
+TRUNK GATE 28f616cbe (KEPT-1: mend the batch check's log filter (a comment had cut the line)), 2026-12-30 15:18, Unity 6000.6.10f1
+GREEN fresh-checkout (9 s): 28f616cbe checked out alone, nothing but git's files and Unity's Library cache
+GREEN switches-list (0 s): SWITCHES.md and the game name the same 32 switches
+GREEN kept-scene-1-4 (296 s)
+all steps: 296 s; logs in reports/gate/logs/28f616cbe/
+GATE GREEN
+TRUNK GATE 28f616cbe (KEPT-1: mend the batch check's log filter (a comment had cut the line)), 2026-12-30 15:24, Unity 6000.6.10f1
+GREEN fresh-checkout (11 s): 28f616cbe checked out alone, nothing but git's files and Unity's Library cache
+GREEN switches-list (0 s): SWITCHES.md and the game name the same 32 switches
+GREEN kept-scene-5-8 (252 s)
+all steps: 252 s; logs in reports/gate/logs/28f616cbe/
+GATE GREEN

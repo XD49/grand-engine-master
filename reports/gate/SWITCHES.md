@@ -246,7 +246,7 @@
 ### Work mode and weapon mode
 
 - **Its name in the file:** `play.two_modes`
-- **What it does:** Tab changes between two modes; the pack opens and closes on I instead. While the pack or a list is open Tab does nothing. Work mode is the bar as it is; the rifle stays on his back, also with empty hands. In weapon mode the bar hides and the rifle is in his hands; 1 is the rifle, 5 (or U) the head lamp; 2, 3 and 4 only give a dull "no" for now. The change takes `mode.draw_s`. What he carries is laid at his feet. With `fire.torch` on, a burning stick laid down this way stays lit; without it a loose stick can go out in the wind. A burning stick in his hand is laid flat before him and a little to his right, the flame outward so he sees it, and it warms him there at once; no room on the right, then the left, then straight ahead. Known, not mended: with a built floor under him or at all three places, a step of more than 0.6 m there, or a wall in front of each, the stick is dropped as by Q and warms him as a fire only once it lies still, up to 8 s later.
+- **What it does:** Tab changes between two modes; the pack opens and closes on I instead. While the pack or a list is open Tab does nothing. Work mode is the bar as it is; the rifle stays on his back, also with empty hands. In weapon mode the bar hides and the rifle is in his hands; 1 is the rifle, 5 (or U) the head lamp; 2, 3 and 4 only give a dull "no" for now. The change takes `mode.draw_s`. What he carries is laid at his feet. With `fire.torch` on, a burning stick laid down this way stays lit; without it a loose stick can go out in the wind. A burning stick in his hand is laid flat before him and a little to his right, the flame outward so he sees it, and it warms him there at once. It keeps that place while it burns: it sinks with the snow but does not slide downhill; no room on the right, then the left, then straight ahead. Known, not mended: with a built floor under him or at all three places, a step of more than 0.6 m there, or a wall in front of each, the stick is dropped as by Q and warms him as a fire only once it lies still, up to 8 s later.
 - **Default: OFF.** Off is today: empty hands bring the rifle out, Tab is the pack.
 - **To turn it on:** write `play.two_modes,1`. Works in the play world (read as Play starts). It needs the crash site's part of MODES-1 (Coder 3).
 - **To turn it off again:** delete the row, or write `play.two_modes,0`
@@ -331,6 +331,23 @@
 - **To turn it on:** write `fire.away_wind,1`
 - **To turn it off again:** delete the row, or write `fire.away_wind,0`
 
+### A small fire melts a small hollow
+
+- **Its name in the file:** `fire.small_hollow`
+- **What it does:** a burning stick or a few (under about 2.5 kW), dropped or thrown on snow, melts a small, soft, round hollow and sinks into it over a minute, instead of a hole 1 m wide at once. As the fire grows hotter the hollow widens slowly into the fire pit of today. The hollow of a dead fire stays. The numbers are the rows `fire.hollow_...` in the balance sheet.
+- **Default: OFF.** Off is how it is today: every fire on snow, one stick too, clears a hole 1 m wide at once.
+- **To turn it on:** write `fire.small_hollow,1`
+- **To turn it off again:** delete the row, or write `fire.small_hollow,0`
+
+### Signals: one list of what can be seen and heard
+
+- **Its name in the file:** `signals.list`
+- **What it does:** fires and shots are written to one list, and whoever wants to notice them reads it there. Nothing in play should change. How often fires are written is the row `signals.fire_every_s`; how long a shot stays is `signals.shot_keep_s`.
+- **Who reads it:** a raid (shots) and the patrol (fires and shots). Off, both find them their own way, as before.
+- **Default: OFF.** Off is how it is today.
+- **To turn it on:** write `signals.list,1`
+- **To turn it off again:** delete the row, or write `signals.list,0`
+
 ## Checked on 29 December
 
 - **The fetch leaves the file alone.** On 29 Dec a `GrandEngine/my-switches.csv` was written, then `git checkout -f --detach origin/survival/sleeper-1` was run (the fetch this page gave then). Afterwards the file was there, unchanged. The safe pair above replaces that command now.
@@ -354,3 +371,19 @@
 - **Default: OFF.** Off, nothing is worked out. The table itself is read at the start, as every table is.
 - **To turn it on:** write `place.shadow,1`
 - **To turn it off again:** delete the row, or write `place.shadow,0`
+
+### One pack and make window
+
+- **Its name in the file:** `play.one_window`
+- **What it does:** work in progress on the one window he approved on 30 Dec (pack, equipment, make). So far, with it on, the pack shows 6 places to a row (30 places, 6 x 5), and moving a stack goes through the one new move rule that can never lose or double a thing. The equipment slots, the make list and its queue come in the next steps. No look of its own yet: the game's own pack style.
+- **Default: OFF.** Off means the pack ten to a row and the bench list, exactly as today.
+- **To turn it on:** write `play.one_window,1` (read as Play starts)
+- **To turn it off again:** delete the row, or write `play.one_window,0`
+
+### One store for kept changes (shadow)
+
+- **Its name in the file:** `kept.store`
+- **What it does:** nothing he can see yet. The things he picks up are also written into the new store of kept changes, each under its own lasting id, and at every save the store is compared with today's list. A difference is said in the Console (`KEPT items: the store and today's list differ`). The game still goes by today's list alone. The save gets one more part at its end, the store's things; a save made with the switch off still loads.
+- **Default: OFF.** Off is today: no store, no id is made, and the save is today's save byte for byte.
+- **To turn it on:** write `kept.store,1`
+- **To turn it off again:** delete the row, or write `kept.store,0`

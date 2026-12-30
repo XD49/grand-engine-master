@@ -1,0 +1,82 @@
+switch kept.store ON, seeds 5 to 8
+PASS seed 5: the land is seed 5, the ground is a window, the store is there and empty
+PASS seed 5: every made thing carries its grown id (200 things, 0 without, 0 twice)
+seed 5: took 8 things, the farthest 12 m from the start; ids made 0 (a taken grown thing needs none)
+PASS seed 5: at least three things taken
+PASS seed 5, after picking: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 5, after picking: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+seed 5: walked 904 m away; things written into leaving pages 8
+PASS seed 5, away, the pages gone: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 5, back again: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 5, back again: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+PASS seed 5: the save is today's bytes (58763) plus the things section (524 bytes); the switch turned off writes nothing more
+PASS seed 5: the compare ran at the save and found nothing (1 compares, 0 with a difference)
+PASS seed 5: the save with the section loads (section read: True)
+PASS seed 5, after the load: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 5, after the load: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+PASS seed 5: save, load, save gives the same section (524 bytes)
+PASS seed 5: a save written with the switch off (today's file) loads with it on (section read: False)
+PASS seed 5, after loading today's file: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 5, after loading today's file: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+seed 5: rows 8, paired 8; rows that took a new id 8, dropped 0; ids made 0
+PASS seed 6: the land is seed 6, the ground is a window, the store is there and empty
+PASS seed 6: every made thing carries its grown id (135 things, 0 without, 0 twice)
+seed 6: took 8 things, the farthest 60 m from the start; ids made 0 (a taken grown thing needs none)
+PASS seed 6: at least three things taken
+PASS seed 6, after picking: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 6, after picking: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+seed 6: walked 904 m away; things written into leaving pages 8
+PASS seed 6, away, the pages gone: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 6, back again: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 6, back again: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+PASS seed 6: the save is today's bytes (116221) plus the things section (524 bytes); the switch turned off writes nothing more
+PASS seed 6: the compare ran at the save and found nothing (1 compares, 0 with a difference)
+PASS seed 6: the save with the section loads (section read: True)
+PASS seed 6, after the load: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 6, after the load: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+PASS seed 6: save, load, save gives the same section (524 bytes)
+PASS seed 6: a save written with the switch off (today's file) loads with it on (section read: False)
+PASS seed 6, after loading today's file: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 6, after loading today's file: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+seed 6: rows 8, paired 8; rows that took a new id 8, dropped 0; ids made 0
+PASS seed 7: the land is seed 7, the ground is a window, the store is there and empty
+PASS seed 7: every made thing carries its grown id (350 things, 0 without, 0 twice)
+seed 7: took 8 things, the farthest 46 m from the start; ids made 0 (a taken grown thing needs none)
+PASS seed 7: at least three things taken
+PASS seed 7, after picking: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 7, after picking: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+seed 7: walked 904 m away; things written into leaving pages 8
+PASS seed 7, away, the pages gone: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 7, back again: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 7, back again: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+PASS seed 7: the save is today's bytes (148999) plus the things section (524 bytes); the switch turned off writes nothing more
+PASS seed 7: the compare ran at the save and found nothing (1 compares, 0 with a difference)
+PASS seed 7: the save with the section loads (section read: True)
+PASS seed 7, after the load: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 7, after the load: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+PASS seed 7: save, load, save gives the same section (524 bytes)
+PASS seed 7: a save written with the switch off (today's file) loads with it on (section read: False)
+PASS seed 7, after loading today's file: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 7, after loading today's file: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+seed 7: rows 8, paired 8; rows that took a new id 8, dropped 0; ids made 0
+PASS seed 8: the land is seed 8, the ground is a window, the store is there and empty
+PASS seed 8: every made thing carries its grown id (170 things, 0 without, 0 twice)
+seed 8: took 8 things, the farthest 63 m from the start; ids made 0 (a taken grown thing needs none)
+PASS seed 8: at least three things taken
+PASS seed 8, after picking: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 8, after picking: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+seed 8: walked 904 m away; things written into leaving pages 8
+PASS seed 8, away, the pages gone: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 8, back again: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 8, back again: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+PASS seed 8: the save is today's bytes (349953) plus the things section (524 bytes); the switch turned off writes nothing more
+PASS seed 8: the compare ran at the save and found nothing (1 compares, 0 with a difference)
+PASS seed 8: the save with the section loads (section read: True)
+PASS seed 8, after the load: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 8, after the load: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+PASS seed 8: save, load, save gives the same section (524 bytes)
+PASS seed 8: a save written with the switch off (today's file) loads with it on (section read: False)
+PASS seed 8, after loading today's file: 0 differences between the store and today's list (store rows 8, today's list 8: same 8, only on the list 0, only in the store 0, wrong id 0; not compared: far 0, laid by hand 0, no longer grows 0; waiting for a pair 0)
+PASS seed 8, after loading today's file: every taken thing has its row under its own id (8 of 8), and no thing with a gone row is made (0)
+seed 8: rows 8, paired 8; rows that took a new id 8, dropped 0; ids made 0
+KEPT scene: PASS (fails 0, errors 0, done)
