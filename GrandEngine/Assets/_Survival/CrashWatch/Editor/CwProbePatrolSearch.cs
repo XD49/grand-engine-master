@@ -36,7 +36,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             Vector3 at = mode == "steel" ? hide : mode == "break" ? open : r.HullBodyAt; Say($"=== PATROL-SEARCH-1 {mode}, seed {seed}, the switch {(CrashWatchPatrol.SearchOn ? "ON" : "OFF")}: he is held at ({at.x:0.0}, {at.y:0.0}, {at.z:0.0}), {Flat(at - fire).magnitude:0.0} m from the hull fire; the hidden place is seen from {hideSees} of 36 places on their circle, the open one from {openSees}; a bite takes {r.S.patrolBiteHurt:0} ===");
             float t0 = Time.time, lastFeed = -99f, firstAt = -1f, circleAt = -1f, attackAt = -1f, attackAt2 = -1f, seenT = 0f, worst = 0f, line = -99f; int fed = 0, noCause = 0, broke0 = 0, stage = 0, bites0 = -1, shots = 0; string end = "the time ran out"; var stood = new HashSet<int>(); var stopAt = new List<float>(); var wasStand = new bool[GE.Survival.Swarm.SwarmRig.Max]; var was = new bool[GE.Survival.Swarm.SwarmRig.Max]; var peak = new float[GE.Survival.Swarm.SwarmRig.Max]; float stageT = 0f; bool bad = false;
-            var still = new Vector3[GE.Survival.Swarm.SwarmRig.Max]; var stillT = new float[GE.Survival.Swarm.SwarmRig.Max]; int stuck = 0; float limit = 460f;
+            var still = new Vector3[GE.Survival.Swarm.SwarmRig.Max]; var stillT = new float[GE.Survival.Swarm.SwarmRig.Max]; int stuck = 0; float limit = 460f, eyesAt = -99f; int eyes = 0;
             while (Time.time - t0 < limit)
             {
                 if (cb) { cb.Health = 100f; cb.Warmth = 100f; } if (Flat(T.Player.transform.position - at).magnitude > 0.4f) O.Move.Place(at, 0f);
@@ -52,6 +52,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (Flat(p - still[k]).magnitude > 0.8f || pat.Stands(k) || fl > 0f || pat.Attacks(k)) { still[k] = p; stillT[k] = Time.time; } else if (Time.time - stillT[k] > 10f) { stuck++; stillT[k] = Time.time; Say($"  STUCK: machine {k} stays at ({p.x:0.0}, {p.z:0.0}), {Flat(p - fire).magnitude:0} m from the fire, state {pat.HuntNow}"); }
                 }
                 if (any && firstAt < 0f) firstAt = Time.time - t0; if (pat.HuntNow == "Ring" && circleAt < 0f) circleAt = Time.time - t0;
+                // from his own eyes: the nearest machine with a clear line to him, as it comes on, sweeps or notices him
+                if (sw && eyes < 6 && Time.time - eyesAt > 6f) { int nk = -1; float nd = 26f; for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k) && !sw.FromRaid[k]) { float q = Flat(sw.Pos[k] - at).magnitude; if (q > 2f && q < nd && Clear(sw.Pos[k] + Vector3.up * eyeUp, at + Vector3.up * 1.6f)) { nd = q; nk = k; } } if (nk >= 0) { eyes++; eyesAt = Time.time; Shot($"psearch_{mode}_s{seed}_eyes{eyes}", at + Vector3.up * 1.6f, sw.Pos[nk] + Vector3.up * 0.8f, $"FORCED: his eyes, machine {nd:0} m off, noticing {pat.FillOf(nk) * 100f:0} %"); } }
                 if (circleAt >= 0f && shots < 3 && Time.time - t0 > circleAt + 4f + shots * 9f) { shots++; var m = fire + Quaternion.Euler(0f, 140f * shots, 0f) * Vector3.forward * 26f; m.y = T.Ground.SurfaceHeight(m.x, m.z) + 5f; Shot($"psearch_{mode}_s{seed}_{shots}", m, fire + Vector3.up, "FORCED camera: the circle, from 26 m"); }
                 if (Time.time - line > 15f) { line = Time.time; Say($"  {O.Clock.Face} t {Time.time - t0:0}: {pat.HuntNow}; fire {kw:0} kW; bites {(pat.Life ? pat.Life.Bites - Mathf.Max(0, bites0) : 0)};{say}"); }
                 if (mode == "break")
