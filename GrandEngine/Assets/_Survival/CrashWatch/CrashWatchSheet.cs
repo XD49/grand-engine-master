@@ -82,6 +82,8 @@ namespace GE.Survival.CrashWatch
             H<CrashWatchSettings>("search.beam_bright", s => s.beamBright, (s, v) => s.beamBright = v);
             H<CrashWatchSettings>("search.beam_haze", s => s.beamHaze, (s, v) => s.beamHaze = v);
             H<CrashWatchSettings>("search.sight_lit_m", s => s.sightLitM, (s, v) => s.sightLitM = v);
+            H<CrashWatchSettings>("search.sight_lamp_m", s => s.sightLampM, (s, v) => s.sightLampM = v);
+            H<CrashWatchSettings>("search.sight_torch_m", s => s.sightTorchM, (s, v) => s.sightTorchM = v);
             H<CrashWatchSettings>("search.notice_lit_s", s => s.noticeLitS, (s, v) => s.noticeLitS = v);
             H<CrashWatchSettings>("search.notice_drain_s", s => s.noticeDrainS, (s, v) => s.noticeDrainS = v);
             H<CrashWatchSettings>("search.route_far_m", s => s.routeFarM, (s, v) => s.routeFarM = v);

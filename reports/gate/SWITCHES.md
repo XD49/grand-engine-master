@@ -126,7 +126,7 @@
 ### The patrol searches with lights
 
 - **Its name in the file:** `crash.patrol_search`
-- **What it does:** a fire, a shot or the crash draws the patrol. They circle it, stop, and sweep it with lights. In the dark they see only what is in their light, or what a fire lights. He has a moment to get out of the light before they are sure. Once sure, they always attack. With nothing found for 2 minutes they leave.
+- **What it does:** a fire, a shot or the crash draws the patrol. They circle it, stop, and sweep it with lights. In the dark they see only what is in their light, or what a fire or his own light shows. He has a moment to get out of the light before they are sure. Once sure, they always attack. With nothing found for 2 minutes they leave.
 - **Default: OFF.** Off, the patrol walks its short route by the clock and carries no light.
 - **Its numbers:** the rows that begin with `search.` in the numbers table. All are first guesses.
 - **To turn it on:** write `crash.patrol_search,1`
