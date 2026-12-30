@@ -30,7 +30,7 @@ namespace GE.Survival.LoopScene.EditorTools
             Say($"ROCKS {tag}: he woke at {me.x:0.0},{me.y:0.0}; the cobble row: place {row.place}, {row.perBankM} a metre of bank, band {row.minM}-{row.maxM} m, slope <= {row.maxSlopeDeg}, open ground {row.openPerHa} a hectare today, {row.openPerHa12k} on the 12 km land, this land reads {placer.OpenPerHa(row)} (tree {row.openTreeM} m), spacing {row.spacingM} m; hidden rows: {string.Join(",", rig.Hidden)}");
 
             // 1. what the rule gives (the placer, the same draws the rig uses)
-            var placed = placer.Area(new Rect(me.x - 125f, me.y - 125f, 250f, 250f)); var cob = new List<Vector2>(); var other = new Dictionary<string, List<Vector2>>();
+            var swA = System.Diagnostics.Stopwatch.StartNew(); var placed = placer.Area(new Rect(me.x - 125f, me.y - 125f, 250f, 250f)); swA.Stop(); Say($"ROCKS {tag}: the land's rule for the 250 m square around him took {swA.Elapsed.TotalMilliseconds:0} ms (all rows; the rig makes it a page at a time)"); var cob = new List<Vector2>(); var other = new Dictionary<string, List<Vector2>>();
             foreach (var it in placed) { var p = new Vector2(it.At.x, it.At.z); if (it.Id == "cobble") cob.Add(p); else { if (!other.TryGetValue(it.Id, out var l)) other[it.Id] = l = new List<Vector2>(); l.Add(p); } }
             Say($"ROCKS {tag}: cobbles by the land's rule within 30 / 60 / 120 m: {Three(me, cob)}");
             { var bank = new List<Vector2>(); var foot = new List<Vector2>(); var brk = new List<Vector2>(); var open = new List<Vector2>();
@@ -153,6 +153,18 @@ namespace GE.Survival.LoopScene.EditorTools
                     }
                     Say($"ROCKS {tag}: FIND at the wake place the nearest rock {M(rw)} m against the nearest stick {M(sw)} m: {(rw <= sw ? "no farther" : "farther")}; at {spots.Count} spots a rock within twice a stick's way (at least 4 m): {twice}");
                     foreach (var f in far) Say($"ROCKS {tag}:   a far spot: {f}");
+                }
+                if (df != null && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-l12kSweep") >= 0)
+                {   // Lead 12-30, close the gaps: the same placer with other values of the cobble row, on this seed's own trees; the time each takes
+                    var combos = new (float s, float g)[] { (row.footShare12k, row.gap12kM), (0.25f, 0f), (0.10f, 5f), (0.10f, 6f), (0.10f, 8f), (0.15f, 5f), (0.15f, 8f), (0.20f, 5f), (0.20f, 6f), (0.20f, 8f) };
+                    foreach (var cb in combos)
+                    {
+                        var tb = Object.Instantiate(table); tb.rows[rc].footShare12k = cb.s; tb.rows[rc].gap12kM = cb.g; var pz = new ItemPlacer(tb, land, t.Seed) { Hidden = new HashSet<string>(rig.Hidden) };
+                        var sw = System.Diagnostics.Stopwatch.StartNew(); var pl = pz.Area(new Rect(me.x - 125f, me.y - 125f, 250f, 250f)); sw.Stop(); Object.DestroyImmediate(tb);
+                        var cl = new List<Vector2>(); foreach (var it in pl) if (it.Id == "cobble") cl.Add(new Vector2(it.At.x, it.At.z));
+                        int twice = 0, over = 0; float worst = 0f; foreach (var c in spots) { float r1 = Nth(cl, c, 1), s1 = Nth(sticks, c, 1); if (r1 <= 2f * Mathf.Max(s1, 2f)) twice++; if (r1 > 25f) over++; worst = Mathf.Max(worst, r1); }
+                        Say($"ROCKS {tag}: SWEEP foot {cb.s:0.00} gap {cb.g:0} m: rocks within 30 / 60 / 120 m {Three(me, cl)}; wake rock {M(Nth(cl, me, 1))} m (stick {M(Nth(sticks, me, 1))} m); spots with a rock within twice a stick's way {twice} of {spots.Count}; past 25 m {over}; worst {M(worst)} m; {sw.Elapsed.TotalMilliseconds:0} ms");
+                    }
                 }
                 Say($"ROCKS {tag}: EASY sticks ({(df != null ? "the forest's ground rule" : "loose pieces")}) {Row(sticks, "stick")}");
             }

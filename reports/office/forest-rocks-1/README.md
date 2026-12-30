@@ -53,3 +53,23 @@ Loose stick pieces near him (laid a few a tick, so they count time, not the rule
 - His bag at the start: matches. A fire needs kindling and sticks (both lie near him) and a match.
 
 Gate (Items and Terrain tests): 69 run, 69 passed. The one red step is the start tool's own "he is not in water" check on today's seed 19, red before the mend too.
+
+## Close the gaps (Lead 12-30, on top of f35ea613a)
+At 0.25 per tree the far spots were thick forest: the trees that hold rocks came in clumps, and on slopes over 15 deg a tree's foot was refused. Changes (12 km land only):
+- `gap12kM` 8: the land in 8 m squares; a square whose dead trees hold no group by their own draw gives one to its tree with the lowest second draw. Each tree's draws are its own (seed, forest cell); a square is worked out once and kept, so any page gives the same land.
+- `footSlope12kDeg` 30: a stone at a tree's foot may lie on ground up to 30 deg (the roots hold it); four sides of the tree are tried, the drawn side first.
+- `footShare12k` 0.10 (was 0.25). `group12k` 1-2, breaks and bars as before.
+- Code: `Items/ItemPlacer.cs` `FootHolds`, `TreeDraw`, `Causes`; fields `Items/ItemRules.cs`.
+- Tried and dropped: an 8 m search round each tree (4 to 15 s per 250 m square in the tool).
+
+Chosen from a sweep of nine pairs on each seed's own trees in one run (acc030fd0, the `-l12kSweep` lines; the pair 0.10 / 8 m is one of them):
+| seed | rocks within 30 / 60 / 120 m | wake: rock / stick | spots with a rock within twice a stick's way | past 25 m | worst spot |
+|---|---|---|---|---|---|
+| 1 | 42 / 181 / 817 | 13.0 / 14.9 m | 18 of 20 | 0 | 5.5 m |
+| 2 | 46 / 214 / 868 | 10.7 / 15.2 m | 17 of 20 | 0 | 7.5 m |
+| 4 | 51 / 224 / 945 | 4.1 / 15.6 m | 16 of 20 | 0 | 5.6 m |
+| 19 | 37 / 166 / 867 | 4.2 / 17.6 m | 17 of 20 | 0 | 5.7 m |
+- Rocks within 120 m: 817 to 945, a little above the asked ~800. Every pair with 16 of 20 or more on all four seeds lies there or higher; 0.25 with no squares (673 to 778) reaches only 9 to 16 of 20. `footShare12k` lower or `gap12kM` higher thins them; both are rows he tunes.
+- Same run: today's land's four fingerprints the same (f0f05c9e, 6faf6c87, 40203535, 23a3dfe2); the bot takes a rock and a stick and makes the axe on all eight starts; Items and Terrain tests 69 of 69.
+
+Time: the game places items on its own background thread, one 64 m cell at a time (`Items/ItemsRig.cs:125-150`); the main thread only makes shapes, 2 ms a frame. The tool's times are the same placer over a whole 250 m square in one go, one pair after another on one thread in the editor: 0.7 to 3.3 s at 0.10 / 8 m, against 0.4 to 1.9 s at 0.25 without squares and 0.36 to 0.65 s on today's land. What grows in the game is the number of shapes (about 1,000 to 2,000 placed things within 125 m of the wake on the 12 km land), made at 2 ms a frame.

@@ -207,11 +207,15 @@ namespace GE.Survival.Items
                 var ro = new Rng(Seed, cx, cz, idHash[r], 5); var lo = DeadForest.CellOf(cx * CellM, cz * CellM); var hi = DeadForest.CellOf((cx + 1) * CellM - 0.001f, (cz + 1) * CellM - 0.001f); int k = 0;
                 for (int fz = lo.y; fz <= hi.y; fz++) for (int fx = lo.x; fx <= hi.x; fx++)
                 {
-                    if (!forest.TreeInCell(new Vector2Int(fx, fz), out var t)) continue; var tp = t.Pos;
+                    if (!forest.TreeInCell(new Vector2Int(fx, fz), out var t)) continue; var tp = t.Pos; /* the tree */
                     if (Mathf.FloorToInt(tp.x / CellM) != cx || Mathf.FloorToInt(tp.y / CellM) != cz) continue; // the tree's own cell places it
-                    float pick = ro.Next(), a = ro.Next() * Mathf.PI * 2f, d = ro.Next(), rank = ro.Next(); int kk = k++; if (pick >= row.footShare12k) continue;
-                    float r0 = t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood; var at = tp + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (r0 + 0.25f + 0.6f * d);
-                    if (FitsCause(row, at) && !InTrunk(at)) list.Add(new Cand { At = at, Rank = rank, K = FootK + kk });
+                    float a = ro.Next() * Mathf.PI * 2f, d = ro.Next(), rank = ro.Next(); int kk = k++; if (!FootHolds(row, r, t)) continue;
+                    float r0 = t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood;
+                    for (int q = 0; q < 4; q++) // the drawn side first, then round the tree (on a slope the roots hold it on one side)
+                    {
+                        float aq = a + q * Mathf.PI * 0.5f; var at = tp + new Vector2(Mathf.Cos(aq), Mathf.Sin(aq)) * (r0 + 0.25f + 0.6f * d);
+                        if (FitsCause(row, at, row.footSlope12kDeg) && !InTrunk(at)) { list.Add(new Cand { At = at, Rank = rank, K = FootK + kk }); break; }
+                    }
                 }
             }
             if (row.breakPerHa12k > 0f)
@@ -220,14 +224,36 @@ namespace GE.Survival.Items
                 for (int k = 0; k < n; k++)
                 {
                     var at = new Vector2((cx + ro.Next()) * CellM, (cz + ro.Next()) * CellM); float rank = ro.Next();
-                    if (!FitsCause(row, at)) continue; bool brk = false;
+                    if (!FitsCause(row, at, row.maxSlopeDeg)) continue; bool brk = false;
                     for (int q = 0; q < 8 && !brk; q++) { float a = q * Mathf.PI * 0.25f; for (float m = 1f; m <= 3f && !brk; m += 1f) if (Land.SlopeDeg(at.x + Mathf.Cos(a) * m, at.y + Mathf.Sin(a) * m) >= row.break12kDeg) brk = true; }
                     if (brk) list.Add(new Cand { At = at, Rank = rank, K = BreakK + k });
                 }
             }
         }
+        // FOREST-ROCKS-1 (Lead 12-30, close the gaps): a tree holds a group by its own draw (footShare12k); and the land is cut in squares of gap12kM: a square
+        // whose trees hold none by their draw gives one to its tree with the lowest second draw. Each draw is the tree's own (seed, its forest cell) and a
+        // square's answer is kept, so any page gives the same answer and each square is worked out once
+        float TreeDraw(int r, in GE.Survival.Terrain.ForestTree t, int sub) => new Rng(Seed, t.Cell.x, t.Cell.y, idHash[r], sub).Next();
+        readonly Dictionary<Vector3Int, Vector2Int> squareGives = new Dictionary<Vector3Int, Vector2Int>(); // (square, row) -> the forest cell of its tree that holds one (or none)
+        static readonly Vector2Int NoTree = new Vector2Int(int.MinValue, int.MinValue);
+        bool FootHolds(ItemRule row, int r, in GE.Survival.Terrain.ForestTree t)
+        {
+            if (TreeDraw(r, t, 11) < row.footShare12k) return true; float g = row.gap12kM; if (g <= 0f) return false;
+            var sq = new Vector2Int(Mathf.FloorToInt(t.Pos.x / g), Mathf.FloorToInt(t.Pos.y / g));
+            var key = new Vector3Int(sq.x, sq.y, r); if (!squareGives.TryGetValue(key, out var give))
+            {
+                give = NoTree; float best = 2f; bool any = false; var lo = GE.Survival.Terrain.DeadForest.CellOf(sq.x * g, sq.y * g); var hi = GE.Survival.Terrain.DeadForest.CellOf((sq.x + 1) * g - 0.001f, (sq.y + 1) * g - 0.001f);
+                for (int fz = lo.y; fz <= hi.y && !any; fz++) for (int fx = lo.x; fx <= hi.x && !any; fx++)
+                {
+                    if (!forest.TreeInCell(new Vector2Int(fx, fz), out var o)) continue; if (Mathf.FloorToInt(o.Pos.x / g) != sq.x || Mathf.FloorToInt(o.Pos.y / g) != sq.y) continue;
+                    if (TreeDraw(r, o, 11) < row.footShare12k) { any = true; break; } float d2 = TreeDraw(r, o, 12); if (d2 < best) { best = d2; give = o.Cell; }
+                }
+                if (any) give = NoTree; if (squareGives.Count > 20000) squareGives.Clear(); squareGives[key] = give;
+            }
+            return give == t.Cell;
+        }
         bool InTrunk(Vector2 p) { forestBuf.Clear(); foreach (var t in forest.Near(p.x, p.y, 0.6f, forestBuf)) if ((t.Pos - p).magnitude < t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood + 0.1f) return true; return false; }
-        bool FitsCause(ItemRule row, Vector2 p) => Land.SlopeDeg(p.x, p.y) <= row.maxSlopeDeg && !Land.IsWater(p.x, p.y) && !Land.WaterWithin(p.x, p.y, 1f);
+        bool FitsCause(ItemRule row, Vector2 p, float maxDeg) => Land.SlopeDeg(p.x, p.y) <= maxDeg && !Land.IsWater(p.x, p.y) && !Land.WaterWithin(p.x, p.y, 1f);
         public bool FitsOpen(ItemRule row, Vector2 p)
         {
             var L = Land; float x = p.x, z = p.y;
