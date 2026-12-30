@@ -17,7 +17,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static partial class CwProbe
     {
         const BindingFlags HidSg = BindingFlags.NonPublic | BindingFlags.Instance;
-        static readonly FieldInfo burningF = typeof(CrashWatchPatrol).GetField("burning", HidSg), burnTF = typeof(CrashWatchPatrol).GetField("burnT", HidSg), shotsWasF = typeof(CrashWatchPatrol).GetField("shotsWas", HidSg), pointsF = typeof(CrashWatchPatrol).GetField("points", HidSg), ringKindF = typeof(CrashWatchPatrol).GetField("ringKind", HidSg), ringTF = typeof(CrashWatchPatrol).GetField("ringT", HidSg);
+        static readonly FieldInfo burningF = typeof(CrashWatchPatrol).GetField("burning", HidSg), burnTF = typeof(CrashWatchPatrol).GetField("burnT", HidSg), shotsWasF = typeof(CrashWatchPatrol).GetField("shotsWas", HidSg), pointsF = typeof(CrashWatchPatrol).GetField("points", HidSg), ringKindF = typeof(CrashWatchPatrol).GetField("ringKind", HidSg), ringTF = typeof(CrashWatchPatrol).GetField("ringT", HidSg), squadTF = typeof(CrashWatchPatrol).GetField("squadT", HidSg);
         static readonly List<(Vector3 at, float since, bool said)> differs = new List<(Vector3, float, bool)>();
         static int askedSg, firesSg, mostSg, longSg, raisedSg, shotsSg, wrongSg; static float shotUntilSg, saidSg, worstSg; static bool doneSg; static IEnumerator scriptSg; static float waitSg;
 
@@ -25,7 +25,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             if (HasArg("-cwAnyFire")) AnyFireWatch(); if (!HasArg("-cwSignals")) return;
             differs.Clear(); askedSg = firesSg = mostSg = longSg = raisedSg = shotsSg = wrongSg = 0; shotUntilSg = saidSg = worstSg = waitSg = 0f; doneSg = false; scriptSg = ShotsSg();
-            if (burningF == null || burnTF == null || shotsWasF == null || pointsF == null || ringKindF == null || ringTF == null) { Say("SIGNALS FAIL: a field of the patrol has another name now"); return; }
+            if (burningF == null || burnTF == null || shotsWasF == null || pointsF == null || ringKindF == null || ringTF == null || squadTF == null || curF == null || squadF == null) { Say("SIGNALS FAIL: a field of the patrol has another name now"); return; }
             EditorApplication.update += TickSg; EditorApplication.quitting += () => SumSg("RESULT SIGNALS");
         }
 
@@ -77,7 +77,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     // the shot before this is a real one and they may set off for it only seconds later: wait for that, so it is not taken for a shot the turning made.
                     // Once they walk to it a second shot from the same place stays in the list of places, and is counted there
                     for (int k = 0; k < 30 && WaitsSg(pat); k++) yield return 0.5f;
-                    bool waits = WaitsSg(pat); int r0 = raisedSg; float at0 = Time.time; ringFromSg = ringKindF.GetValue(pat); ListSg(i == 3); yield return 3f; bool set = !waits && SetOffSg(pat, at0);
+                    bool waits = WaitsSg(pat); int r0 = raisedSg; float at0 = Time.time; ringFromSg = KindSg(pat); ListSg(i == 3); yield return 3f; bool set = !waits && SetOffSg(pat, at0);
                     CheckSg(FireSignals.Listed == (i == 3) && raisedSg == r0 && !set, $"{what[i]}: turning it is not heard as a shot ({raisedSg - r0} raised, {(set ? "they set off for one" : "none set off for one")}{(waits ? "; the shot before still waits in the list" : "")})");
                     if (i == 4) { ListSg(true); yield break; }
                 }
@@ -85,15 +85,18 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return 0.5f;
                 for (int k = 0; k < 20 && gun.Shots == s0; k++) { LoopGun.GateTrigger = true; yield return 0.1f; } LoopGun.GateTrigger = false; yield return 1f;
                 int fired = gun.Shots - s0, took = (int)shotsWasF.GetValue(pat) - was, raised = raisedSg - up; shotsSg += fired; bool ring = RingShotSg(pat, t);
-                CheckSg(fired > 0 && took == fired && (!outNow || raised == fired || ring), $"{what[i]}: {fired} fired, the patrol took {took}, raised as a place to search {raised}{(ring ? ", and they walk to it" : "")}; machines {(outNow ? "out" : "not out")}{(fired > 0 ? "" : $"; the gun's script {(gun.isActiveAndEnabled ? "on" : "off")}, {gun.InMag} rounds, reloading {gun.Reloading}")}");
+                bool asleep = !CrashWatchPatrol.SearchOn && !outNow && was < 0 && took == 0; /* the old patrol counts no shot before its first machines are made, list or no list */
+                CheckSg(fired > 0 && (took == fired || asleep) && (!outNow || raised == fired || ring), $"{what[i]}: {fired} fired, the patrol took {took}, raised as a place to search {raised}{(ring ? ", and they walk to it" : "")}; machines {(outNow ? "out" : "not out")}{(asleep ? ", the old patrol does not count yet" : "")}{(fired > 0 ? "" : $"; the gun's script {(gun.isActiveAndEnabled ? "on" : "off")}, {gun.InMag} rounds, reloading {gun.Reloading}")}");
                 yield return 3f;
             }
         }
         // a shot raised and not yet walked to
-        static bool WaitsSg(CrashWatchPatrol pat) { if (ringKindF.GetValue(pat) == (object)CrashWatchPatrol.Shot) return false; foreach (var x in (List<(Interest kind, Vector3 at, float until, bool said)>)pointsF.GetValue(pat)) if (x.kind == CrashWatchPatrol.Shot && x.until > Time.time) return true; return false; }
+        // what they walk to now: the new patrol keeps it in its ring, the old one (crash.patrol_search off) in its squad's job
+        static object KindSg(CrashWatchPatrol pat) => CrashWatchPatrol.SearchOn ? ringKindF.GetValue(pat) : squadF.GetValue(pat).ToString() != "Route" ? curF.GetValue(pat) : null;
+        static bool WaitsSg(CrashWatchPatrol pat) { if (KindSg(pat) == (object)CrashWatchPatrol.Shot) return false; foreach (var x in (List<(Interest kind, Vector3 at, float until, bool said)>)pointsF.GetValue(pat)) if (x.kind == CrashWatchPatrol.Shot && x.until > Time.time) return true; return false; }
         static bool SetOffSg(CrashWatchPatrol pat, float after) => RingShotSg(pat, after) && ringFromSg != (object)CrashWatchPatrol.Shot;
         static object ringFromSg;
-        static bool RingShotSg(CrashWatchPatrol pat, float after) => ringKindF.GetValue(pat) == (object)CrashWatchPatrol.Shot && (float)ringTF.GetValue(pat) >= after;
+        static bool RingShotSg(CrashWatchPatrol pat, float after) => KindSg(pat) == (object)CrashWatchPatrol.Shot && (float)(CrashWatchPatrol.SearchOn ? ringTF : squadTF).GetValue(pat) >= after;
         // the switch itself: its assembly is not one of this gate's, so by name
         static void ListSg(bool on) { foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies()) { var t = a.GetType("GE.Survival.Signals.Signals"); if (t != null) t.GetField("On").SetValue(null, on); } }
     }
