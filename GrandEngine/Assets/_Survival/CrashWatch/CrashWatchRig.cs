@@ -2078,7 +2078,7 @@ namespace GE.Survival.CrashWatch
                 Charred(t);
             }
         }
-        Material CharMat() { if (!charMat) charMat = CharBark.Make(); return charMat; } // CHAR-BARK-1
+        Material CharMat() { if (!charMat) { charMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Charred wood (CW-13a stand-in)", color = new Color(0.045f, 0.04f, 0.038f) }; charMat.SetFloat("_Smoothness", 0.04f); } return charMat; }
         void Charred(WoodAxe.Standing t)
         {
             if (!charRoot) { charRoot = new GameObject("Charred stand (CW-13a, stand-in look)").transform; charRoot.SetParent(crashRoot ? crashRoot : transform, true); }
@@ -2093,7 +2093,7 @@ namespace GE.Survival.CrashWatch
             float top = lie ? t.TopCm : Mathf.Lerp(t.ButtCm, t.TopCm, h / Mathf.Max(0.1f, t.H));
             var st = axe13.PlantAt(t.At, t.ButtCm, top, h, lie ? "charred trunk" : h < 0.9f ? "charred stump" : "charred snag"); axe13.Trees.Remove(st);
             var go = st.Go; st.Go = null; if (!go) return; go.SetParent(charRoot, true);
-            foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.sharedMaterial = charMat; var mf = r.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh && mf.sharedMesh.isReadable) mf.sharedMesh = CharBark.Skin(mf.sharedMesh); }
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = charMat;
             if (lie)
             {
                 var tip = t.At + away * t.H; tip.y = T.Gen.Height(tip.x, tip.z); var dir = (tip - t.At).normalized;
