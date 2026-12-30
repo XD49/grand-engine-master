@@ -20,6 +20,30 @@ namespace GE.Survival.Camp
         public int Lying { get { int n = 0; foreach (var l in laid.Values) foreach (var d in l) if (d != null) n++; return n; } } public int Swept { get; private set; }
         public ForestLitter(Asking a) { ask = a; }
         LitterField field;
+        // LITTER-BACK-1 (forest.litter_back, off): what he took lies there again after BackDays game days, at its own place, the next time he comes from outside LayM; what he took is kept in the save (Place/TakenThings, kind "litter", the tree's cell and the piece's number under it).
+        // A piece that only rolled or was carried off a few metres and still lies there is the same piece: no second one is laid beside it. Off: nothing here runs, no list is kept and not one byte is saved
+        public sealed class Numbers { public static readonly Numbers[] All = { new Numbers() }; } // where the sheet finds BackDays
+        public static bool Back; public static float BackDays = 20f; const float StillHereM = 10f;
+        readonly Dictionary<ulong, WoodPiece> moved = new Dictionary<ulong, WoodPiece>(); GE.Survival.Core.GroundData kept; GE.Survival.One.OneRig one; bool reloaded; float dayS;
+        void Reloading() => reloaded = true;
+        void BackReady(GE.Survival.Core.GroundData g, WoodFire W)
+        {
+            if (kept != g) { if (kept != null) kept.Reloading -= Reloading; kept = g; g.Reloading += Reloading; GE.Survival.Place.TakenThings.Use(g); moved.Clear(); reloaded = false; }
+            if (!one) one = Object.FindAnyObjectByType<GE.Survival.One.OneRig>(); dayS = one && one.DaySettings ? GE.Survival.One.DayClock.CycleS(one.DaySettings.clock) : 0f;
+            if (!reloaded) return; reloaded = false; // a load: what lies untouched is taken up and laid again by the loaded list
+            foreach (var l in laid.Values) foreach (var d in l) if (d != null && Untouched(d, W)) ask(WoodAsk.Take(d.P)); laid.Clear();
+        }
+        static bool Untouched(Down d, WoodFire W) => !(d.P.Held || d.P.AnyHot || d.P.Kg < d.Kg - 0.01f || (d.P.A - d.A).sqrMagnitude > 0.04f || !W.Pieces.Contains(d.P));
+        static ulong Id(Vector2Int cell, int i) => GE.Survival.Place.TakenThings.Id(cell.x, cell.y, i);
+        void Took(Vector2Int cell, int i, Down d) { ulong id = Id(cell, i); GE.Survival.Place.TakenThings.Take("litter", id, d.A.x, d.A.z); moved[id] = d.P; }
+        bool Gone(Vector2Int cell, int i, Vector2 at, WoodFire W)
+        {
+            ulong id = Id(cell, i); if (dayS <= 0f || GE.Survival.Place.TakenThings.DaysLeft("litter", id, BackDays, dayS) > 0.0) return dayS > 0f || GE.Survival.Place.TakenThings.TakenAt("litter", id, out _);
+            if (moved.TryGetValue(id, out var q)) { if (!q.Held && (new Vector2(q.Mid.x, q.Mid.z) - at).sqrMagnitude < StillHereM * StillHereM && W.Pieces.Contains(q)) return true; moved.Remove(id); }
+            return GE.Survival.Place.TakenThings.IsGone("litter", id, BackDays, dayS);
+        }
+        /// <summary>ForestWood calls it as it goes</summary>
+        public void Drop() { if (kept != null) kept.Reloading -= Reloading; kept = null; }
         // FOREST-ROCKS-1: the capped litter of this land: the trees from the placed tiles, dry and outside every trunk
         public static LitterField Field(ForestRow K, TerrainOne T, DeadForestView view)
         {
@@ -50,13 +74,14 @@ namespace GE.Survival.Camp
         public void Work(WoodFireRig fire, TerrainOne T, DeadForestView view, Vector3 p, HashSet<Vector2Int> felled)
         {
             var W = fire.W; if (W != builtFor || gen != T.Gen) { builtFor = W; gen = T.Gen; laid.Clear(); used.Clear(); seen = 0; Swept = 0; field = null; }
+            if (Back) BackReady(T.Ground, W);
             Sweep(view); var K = view.Forest.K; gone.Clear();
             foreach (var kv in laid)
             {
                 bool any = false; for (int i = 0; i < kv.Value.Length; i++)
                 {
                     var d = kv.Value[i]; if (d == null) continue;
-                    if (d.P.Held || d.P.AnyHot || d.P.Kg < d.Kg - 0.01f || (d.P.A - d.A).sqrMagnitude > 0.04f || !W.Pieces.Contains(d.P)) { used.TryGetValue(kv.Key, out int u); used[kv.Key] = u | 1 << i; kv.Value[i] = null; continue; }
+                    if (d.P.Held || d.P.AnyHot || d.P.Kg < d.Kg - 0.01f || (d.P.A - d.A).sqrMagnitude > 0.04f || !W.Pieces.Contains(d.P)) { if (Back) Took(kv.Key, i, d); else { used.TryGetValue(kv.Key, out int u); used[kv.Key] = u | 1 << i; } kv.Value[i] = null; continue; }
                     any = true;
                 }
                 var c = (new Vector2(kv.Key.x, kv.Key.y) + new Vector2(0.5f, 0.5f)) * DeadForest.CellM; if ((c - new Vector2(p.x, p.z)).sqrMagnitude < LiftM * LiftM) continue;
@@ -70,7 +95,7 @@ namespace GE.Survival.Camp
                 var l = new Down[bits.Count]; laid[t.Cell] = l; used.TryGetValue(t.Cell, out int u);
                 for (int i = 0; i < l.Length; i++)
                 {
-                    if ((u & 1 << i) != 0) continue; var b = bits[i]; if (T.Gen.Valley.WaterWithin(b.At.x, b.At.y, 0.3f)) continue;
+                    if (Back ? Gone(t.Cell, i, bits[i].At, W) : (u & 1 << i) != 0) continue; var b = bits[i]; if (T.Gen.Valley.WaterWithin(b.At.x, b.At.y, 0.3f)) continue;
                     var dir = Quaternion.Euler(0f, b.Yaw, 0f) * Vector3.forward; var q = ask(WoodAsk.Lay(b.Kind, b.Cm, b.LenM, new Vector3(b.At.x, 0f, b.At.y), dir, false, false)); if (q == null) continue; made++;
                     // half under the snow: one end goes down into it, the middle stays where it shows
                     if (b.SinkM > 0f) { var A = q.A; var B = q.B; A.y = g.SurfaceHeight(A.x, A.z) - b.SinkM * 0.35f * b.LenM; B.y = Mathf.Max(B.y, g.SurfaceHeight(B.x, B.z) + q.R + 0.1f * b.LenM); ask(WoodAsk.Put(q, A, B, false, false)); }

@@ -400,6 +400,16 @@
 - **To turn it on:** write `fire.charcoal,1`
 - **To turn it off again:** delete the row, or write `fire.charcoal,0`
 
+### Sticks and kindling come back in the forest
+
+- **Its name in the file:** `forest.litter_back`
+- **What it does:** a stick or a kindling he took from under a dead tree lies there again after `forest.litter_back_days` game days (numbers.csv, 20), at its own place. It is laid the next time he comes there from more than 34 m off, never while he stands by it. A piece that only rolled a little and still lies there is not laid twice.
+- **It needs:** the forest (`land.biomes_by_land,1`). The big logs, the standing trees and the wood outside the forest are as before.
+- **Saved:** what he took stays taken after a load, and its days go on (played time).
+- **Default: OFF.** Off is today: what he took does not come back until the game starts anew, and nothing of it is saved.
+- **To turn it on:** write `forest.litter_back,1`
+- **To turn it off again:** delete the row, or write `forest.litter_back,0`
+
 ### Places from the table, written down only
 
 - **Its name in the file:** `place.shadow`
