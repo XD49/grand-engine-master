@@ -86,12 +86,17 @@ namespace GE.Survival.Loop.EditorTools
             yield return Seconds(3f); // the pieces settle, the snow under them is drawn
 
             var cam = o.Valley.Camera.Cam; float tops = A.Level0 + 1f;
-            GridStill(cam, new Vector3(at.x, tops + 0.6f, at.z - 9f), new Vector3(at.x, tops - 0.4f, at.z), Path.Combine(dir, "step1_on_side.png"));
-            notes.Add("step1_on_side.png: the switch ON, seen from the side: the wall tops are in one line; uphill the pieces stand sunk, downhill squares are empty where the rule refuses them.");
-            GridStill(cam, new Vector3(at2.x, at2.y + 1.6f, at2.z - 9f), new Vector3(at2.x, at2.y + 0.6f, at2.z), Path.Combine(dir, "step1_off_side.png"));
-            notes.Add("step1_off_side.png: the switch OFF on the same slope: each piece on its own ground, the tops step with the land (today).");
-            GridStill(cam, new Vector3(at.x - 11f, tops + 3.5f, at.z - 6f), new Vector3(at.x, tops - 0.5f, at.z + 7f), Path.Combine(dir, "step1_both.png"));
+            float fov0 = cam.fieldOfView; cam.fieldOfView = 42f;
+            foreach (var (side, tag) in new[] { (1f, ""), (-1f, "_other_side") })
+            {
+                GridStill(cam, new Vector3(at.x, tops + 0.9f, at.z + side * 6.5f), new Vector3(at.x, tops - 0.5f, at.z), Path.Combine(dir, $"step1_on_side{tag}.png"));
+                GridStill(cam, new Vector3(at2.x, at2.y + 1.9f, at2.z + side * 6.5f), new Vector3(at2.x, at2.y + 0.5f, at2.z), Path.Combine(dir, $"step1_off_side{tag}.png"));
+            }
+            notes.Add("step1_on_side.png (and _other_side): the switch ON, seen from the side: the wall tops are in one line; uphill the pieces stand sunk, downhill squares are empty where the rule refuses them.");
+            notes.Add("step1_off_side.png (and _other_side): the switch OFF on the same slope: each piece on its own ground, the tops step with the land (today).");
+            GridStill(cam, new Vector3(at.x - 8f, tops + 3f, at.z - 5f), new Vector3(at.x + 1f, tops - 0.5f, at.z + 7f), Path.Combine(dir, "step1_both.png"));
             notes.Add("step1_both.png: both rows from above: the near one ON, the far one OFF.");
+            cam.fieldOfView = fov0;
             File.WriteAllLines(Path.Combine(dir, "stills.txt"), notes);
             Debug.Log("LOOPC GRIDSTILL notes:\n" + string.Join("\n", notes));
             Done();
