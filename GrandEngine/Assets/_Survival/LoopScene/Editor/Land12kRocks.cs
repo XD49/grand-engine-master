@@ -96,6 +96,48 @@ namespace GE.Survival.LoopScene.EditorTools
                 Check(took && inv.Inv.CountOf("cobble") == was + 1, $"ROCKS {tag}: the nearest made cobble ({best:0} m from where he woke) goes into his bag: cobbles {was} to {inv.Inv.CountOf("cobble")}");
             }
             else Say($"ROCKS {tag}: no made cobble within 120 m to take");
+
+            // 4b. the ring rocks laid by hand at the hull fire: does the hand take one, and does it count for the axe (Lead 12-30)
+            if (inv && inv.Inv != null)
+            {
+                ItemThing ring = null; float rb = float.MaxValue; foreach (var th in rig.ByHand) if (th && th.Id == "cobble") { float d = (th.At - me).magnitude; if (d < rb) { rb = d; ring = th; } }
+                if (ring)
+                {
+                    int was = inv.Inv.CountOf("cobble"); var m = typeof(GE.Survival.Loop.LoopInventory).GetMethod("StoreItem", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    bool took = m != null && (bool)m.Invoke(inv, new object[] { ring, true });
+                    Check(took && inv.Inv.CountOf("cobble") == was + 1, $"ROCKS {tag}: a ring rock laid by hand ({rb:0} m from where he woke) goes into his bag the hand's way: cobbles {was} to {inv.Inv.CountOf("cobble")}");
+                }
+                else Say($"ROCKS {tag}: no ring rock laid by hand to take");
+                // 4c. the axe: a loose stick into the bag the hand's way, then the axe made from the bag
+                var wr = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); GE.Survival.Fire.WoodPiece stick = null; float sb = float.MaxValue;
+                if (wr && wr.W != null) foreach (var p in wr.W.Pieces) { if (p.Stone || p.Held || p.Carried || p.Kind != "stick" || p.AnyHot) continue; float d = (new Vector2(p.Mid.x, p.Mid.z) - me).magnitude; if (d < sb) { sb = d; stick = p; } }
+                bool stored = stick != null && inv.Store(stick); var craft = Object.FindAnyObjectByType<GE.Survival.Loop.LoopCraft>();
+                Say($"ROCKS {tag}: a loose stick ({(stick != null ? sb.ToString("0") : "none")} m from where he woke) into his bag: {(stored ? "yes" : "no")}; his bag now: {inv.Inv.CountOf("stick")} stick, {inv.Inv.CountOf("cobble")} cobble; the axe can be made: {(craft && craft.CanAxe ? "yes" : "no")}");
+                if (inv.Inv.CountOf("cobble") > 0) Check(craft && craft.MakeAxe() && inv.Inv.CountOf("axe") > 0, $"ROCKS {tag}: the axe made from his bag (a stick and a cobble he took): axes {(craft ? craft.AxesMade : 0)}");
+            }
+
+            // 5. how EASY (Lead 12-30, "find easy as stick"): metres to the nearest and the third rock and stick, from the wake place and from 20 forest spots
+            {
+                var sticks = new List<Vector2>(); var lit = new List<GE.Survival.Camp.ForestLitter.Bit>(); var trees = new List<ForestTree>();
+                if (df != null) { df.Near(me.x, me.y, 125f, trees); foreach (var tr in trees) { GE.Survival.Camp.ForestLitter.Under(df.K, tr, t.Gen.Valley.Wind(tr.Pos.x, tr.Pos.y, out _), lit); foreach (var b in lit) if (b.Kind == "stick") sticks.Add(b.At); } }
+                else { var wr = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); if (wr && wr.W != null) foreach (var p in wr.W.Pieces) if (!p.Stone && p.Kind == "stick") sticks.Add(new Vector2(p.Mid.x, p.Mid.z)); }
+                const float Far = 35f; float Nth(List<Vector2> at, Vector2 c, int n) { var d = new List<float>(); foreach (var a in at) { float m = (a - c).magnitude; if (m <= Far) d.Add(m); } d.Sort(); return d.Count >= n ? d[n - 1] : float.PositiveInfinity; }
+                string M(float v) => float.IsInfinity(v) ? $">{Far:0}" : v.ToString("0.0");
+                var spots = new List<Vector2>(); var rnd = new System.Random(t.Seed * 7919 + 17); var tn = new List<ForestTree>();
+                for (int tries = 0; tries < 4000 && spots.Count < 20; tries++)
+                {
+                    float a = (float)rnd.NextDouble() * Mathf.PI * 2f, r = 90f * Mathf.Sqrt((float)rnd.NextDouble()); var c = me + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                    if (land.IsWater(c.x, c.y)) continue; if (df != null) { tn.Clear(); if (df.Near(c.x, c.y, 4f, tn).Count == 0) continue; } spots.Add(c);
+                }
+                string Row(List<Vector2> at, string what)
+                {
+                    var n1 = new List<float>(); var n3 = new List<float>(); int over = 0; foreach (var c in spots) { float a = Nth(at, c, 1), b = Nth(at, c, 3); n1.Add(a); n3.Add(b); if (a > 25f) over++; }
+                    n1.Sort(); n3.Sort(); int k = n1.Count;
+                    return $"{what}: from the wake place nearest {M(Nth(at, me, 1))} m, third {M(Nth(at, me, 3))} m; at {k} {(df != null ? "forest" : "land")} spots nearest median {(k > 0 ? M(n1[k / 2]) : "-")} m, worst {(k > 0 ? M(n1[k - 1]) : "-")} m; third median {(k > 0 ? M(n3[k / 2]) : "-")} m, worst {(k > 0 ? M(n3[k - 1]) : "-")} m; spots with no {what} within 25 m: {over}";
+                }
+                Say($"ROCKS {tag}: EASY rocks (the land's rule, not by hand) {Row(cob, "rock")}; within 30 m of the wake: {Three(me, cob).Split('/')[0].Trim()}");
+                Say($"ROCKS {tag}: EASY sticks ({(df != null ? "the forest's ground rule" : "loose pieces")}) {Row(sticks, "stick")}");
+            }
             step = 5; liftAt -= 100f;
         }
     }
