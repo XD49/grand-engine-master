@@ -23,5 +23,19 @@ namespace GE.Survival.FireScene
 
         /// <summary>The gun's one line at each place it fires. It stands here because the gun's assembly knows this one already</summary>
         public static void Shot(object by, Vector3 at, float now) { if (Sig.On) Sig.Once(SignalKind.Shot, by, at, 1f, now, Sig.Set.shotKeepS); }
+
+        // For a listener that already knows this assembly (the patrol, which does not read the list yet)
+        /// <summary>The shots so far: the list's count when it is on, else the gun's own. The two do not start together: begin afresh when the switch is turned</summary>
+        public static int Shots(int gunShots) => Sig.On ? Sig.Made(SignalKind.Shot) : gunShots;
+        /// <summary>All burning wood within m of a place, kW, measured flat, a torch in a hand too</summary>
+        public static float KwNear(Vector3 at, float m, float now) => Sig.Sum(SignalKind.Fire, at, m, now);
+        /// <summary>Where a fire over minKw burns that is in no hand and not within apartM of a place already in at: each is added to it, so a heap of groups is one fire</summary>
+        public static void AddOthers(float minKw, float apartM, float now, List<Vector3> at)
+        {
+            Sig.Near(SignalKind.Fire, Vector3.zero, 1e6f, now, all);
+            foreach (var s in all) if (!s.Carried && s.Strength > minKw && !Within(at, s.At, apartM)) at.Add(s.At);
+        }
+        static readonly List<Signal> all = new List<Signal>();
+        static bool Within(List<Vector3> list, Vector3 p, float m) { foreach (var q in list) { float x = q.x - p.x, z = q.z - p.z; if (x * x + z * z < m * m) return true; } return false; }
     }
 }

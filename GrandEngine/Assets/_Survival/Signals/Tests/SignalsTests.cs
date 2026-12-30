@@ -75,6 +75,30 @@ namespace GE.Survival.Signals.Tests
                 FireSignals.Tell(a, fires, t); Assert.AreEqual(want, Sig.Sum(SignalKind.Fire, new Vector3(3f, 0f, 3f), 2f, t), 1e-3f); Assert.AreEqual(12, Sig.Live);
             }
         }
+        // the search patrol's own rule for any other fire (CrashWatchOwnJob, Burning), written out here beside the list's
+        [Test] public void TheOtherFiresAreThePatrolsOwnOnes()
+        {
+            var rnd = new System.Random(11);
+            for (int t = 0; t < 200; t++)
+            {
+                Sig.Clear(); FireSignals.Clear(); var fires = Enumerable.Range(0, 12).Select(_ => new WoodGroup { At = new Vector3((float)rnd.NextDouble() * 12f, (float)rnd.NextDouble(), (float)rnd.NextDouble() * 12f), Kw = (float)rnd.NextDouble() * 1.2f, Held = rnd.Next(4) == 0 }).ToList();
+                var place = new Vector3(6f, 0f, 6f); var want = new List<Vector3> { place }; var have = new List<Vector3> { place };
+                foreach (var g in fires) if (!g.Held && g.Kw > 0.5f && !want.Any(q => { var d = q - g.At; d.y = 0f; return d.magnitude < 2f; })) want.Add(g.At);
+                FireSignals.Tell(a, fires, t); FireSignals.AddOthers(0.5f, 2f, t, have); CollectionAssert.AreEqual(want, have);
+            }
+        }
+        [Test] public void AFireOnTheEdgeOfTheRule()
+        {
+            var at = new List<Vector3>(); FireSignals.Tell(a, new List<WoodGroup> { G(0f, 0.4f), G(10f, 0.3f), G(11f, 0.3f), G(20f, 5f, true), G(30f, 1f), G(32.1f, 1f) }, 0f); FireSignals.AddOthers(0.5f, 2f, 0f, at);
+            Assert.AreEqual(2, at.Count, "a weak one, two weak ones and one in a hand are no fire to visit; two strong ones 2.1 m apart are two");
+            Assert.AreEqual(0.6f, FireSignals.KwNear(new Vector3(10f, 0f, 0f), 2f, 0f), 1e-4f, "at a listed place the weak ones add up"); Assert.AreEqual(5f, FireSignals.KwNear(new Vector3(20f, 0f, 0f), 2f, 0f), 1e-4f, "there a torch counts too, as today");
+        }
+        [Test] public void NoFireNoPlace() { var at = new List<Vector3>(); FireSignals.AddOthers(0.5f, 2f, 0f, at); Assert.AreEqual(0, at.Count); Assert.AreEqual(0f, FireSignals.KwNear(Vector3.zero, 2f, 0f)); }
+        [Test] public void ShotsAreTheGunsOwnCountWhenOff()
+        {
+            FireSignals.Shot(a, Vector3.zero, 0f); Assert.AreEqual(7, FireSignals.Shots(7)); Assert.AreEqual(0, Sig.Made(SignalKind.Shot));
+            Sig.On = true; try { FireSignals.Shot(a, Vector3.zero, 0f); Assert.AreEqual(1, FireSignals.Shots(7)); } finally { Sig.On = false; }
+        }
         [Test] public void WhatThirtyFiresCost()
         {
             var fires = Enumerable.Range(0, 30).Select(i => G(i * 3f, 2f, i == 0)).ToList(); for (int i = 0; i < 50; i++) FireSignals.Tell(a, fires, i);
