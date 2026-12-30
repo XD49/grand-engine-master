@@ -70,6 +70,7 @@ git -C "$GW" checkout -q -f --detach "$COMMIT" > /dev/null 2>&1 || WHYC="git che
 if [ -n "$WHYC" ]; then say "RED   fresh-checkout ($((SECONDS - T0)) s): $WHYC"; say "GATE RED"; exit 1; fi
 say "GREEN fresh-checkout ($((SECONDS - T0)) s): $COMMIT checked out alone, nothing but git's files and Unity's Library cache"
 PROJ="$GW/GrandEngine"
+RED=0
 # SWITCHES.md and the game's own list of the director's switches (the Sw rows each area registers, SHEET-READER-1) must name the same switches
 SWMD="$GW/reports/gate/SWITCHES.md"
 if [ -f "$SWMD" ]; then
@@ -80,7 +81,7 @@ if [ -f "$SWMD" ]; then
 fi
 if [ -f "$PROJ/Temp/UnityLockfile" ] && ! rm -f "$PROJ/Temp/UnityLockfile" 2>/dev/null; then say "RED   unity: another Unity has the gate's checkout open"; say "GATE RED"; exit 1; fi
 
-RED=0; NOCODE=""; T_ALL=$SECONDS
+NOCODE=""; T_ALL=$SECONDS
 while IFS='|' read -r NAME TMO ARGS PASS; do
   [ -z "$NAME" ] && continue
   LOG="$LOGDIR/$NAME.log"; rm -f "$LOG"; T0=$SECONDS
