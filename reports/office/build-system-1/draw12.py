@@ -58,5 +58,5 @@ row(565, "A bridge between two columns", ("clear gap, beams from both sides",), 
 row(720, "A flat roof with nothing under it", ("clear width inside the walls", "ours with beams from the walls: 18 m"), [(2, "2 m")] + vv(o, mul=2, floor_only=True))
 d.text((20, 880), "Valheim's bars are a model, not their code: 2 m pieces; a piece on the ground has 100 (wood) or 140 (core wood) and each piece further on loses 1/8 or 1/10 going up, 1/5 or 1/6 sideways;", fill=INK, font=fs)
 d.text((20, 898), "it holds above 10. Two guides disagree whether the loss is subtracted or multiplied, so both are drawn. One guide's column heights (16 m wood) fit 'subtracted'.", fill=INK, font=fs)
-d.text((20, 922), "Theirs: height uses up reach, so a tall build is earned with better wood, and a floor reaches as far as a beam. Ours: a count you can say, the same at any height; only a beam reaches far (10 m, a stand-in).", fill=INK, font=fs)
+d.text((20, 922), "Theirs: height uses up reach, so a tall build is earned with better wood, and a floor reaches as far as a beam. Ours: a count you can say, the same at any height; only a beam reaches far (10 m, his value).", fill=INK, font=fs)
 im.save(os.path.join(out, "12_valheim_beside_ours.png")); print("ok", V)

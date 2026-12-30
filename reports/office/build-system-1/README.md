@@ -27,7 +27,7 @@ A design. Nothing is built, no game file changed, nothing was run in the game.
 
 1. A piece holds if what it stands on holds.
 2. **Without a beam: 1 square** past what holds it, corners too. One column holds a floor of 3 by 3.
-3. **Along a log beam: 10 m from its column**: the column's own square and 9 more. This is further than Valheim's log beam (8 m, the likelier reading). The 10 is a stand-in until you confirm it.
+3. **Along a log beam: 10 m from its column**: the column's own square and 9 more. This is further than Valheim's log beam (8 m, the likelier reading). You confirmed the 10 on 30 December; you tune it after playing.
 4. **A beam holds only with a column or a wall under its own row.** A beam against a beam does not count. So no column every 2 m: 18 clear squares between two columns.
 5. **A wall hangs sideways 1 square**, like a floor: a door 1 or 2 wide stands, 3 wide needs a beam.
 
@@ -123,13 +123,13 @@ Thirteen rough pictures go with this page (shapes and counts only).
 | Piece | Reach | Counted |
 |---|---|---|
 | Floor, wood | 1 | squares, corners too (8 ways; his answer 3), from a column top, a wall top, a rock block or a beam that holds |
-| Beam, wood (a log) | 10 m (stand-in) | from its column: the column's own square and 9 more, along the beam's own straight row (his answer 2). A column, wall top or rock block must stand under that row |
+| Beam, wood (a log) | 10 m (decided) | from its column: the column's own square and 9 more, along the beam's own straight row (his answer 2). A column, wall top or rock block must stand under that row |
 | Wall hanging sideways, wood | 1 | squares from a wall piece that stands on something (his answer 1). Along its row only: a wall has no corner neighbour |
 | Column, wall, stair, rock block | none | hold if what is under them holds |
 
 - **One value per material** (a row of the materials table), in metres: `reach_flat` for lying on its own (wood 1), `reach_beam` for a beam of it (wood 10, counted from the column with its own square).
 - **His range, read:** "might be 4 m long before it wont accept any further or else we will always have 2 m column array". 4 m is the column's square plus 3: two beams of 2. That was 4 m until his later answer.
-- **His later answer (30 Dec):** "Can we adjust our structure reach to more than valheim level ? However only have our beam reach it. Laying floor only should keep the reach to max 1." So `reach_flat` stays 1 and `reach_beam` goes to 10 m, the Lead's stand-in until he confirms: the column's square and 9 more, five beams of 2; between two columns 18 clear. Valheim's likelier reading gives 6 m for wood and 8 m for core wood.
+- **His later answer (30 Dec):** "Can we adjust our structure reach to more than valheim level ? However only have our beam reach it. Laying floor only should keep the reach to max 1." So `reach_flat` stays 1 and `reach_beam` goes to 10 m, which he confirmed ("I think lets have it at 10m first. Agree"; he tunes it after playing): the column's square and 9 more, five beams of 2; between two columns 18 clear. Valheim's likelier reading gives 6 m for wood and 8 m for core wood.
 - **What carries what:** ground carries rock block, column, wall. Rock block and column carry everything. A beam carries walls, columns and stairs. A wall top carries a floor or a beam. A floor carries nothing but him and a box.
 - **Height:** no limit on a stack, as today (READ `Loop/Grid/GridBuild.cs:296-320`).
 - **Replaces:** `floorReachN = 3` (READ `:55, 457-470`) and the sideways-unlimited `Held` chain for walls (READ `:343-353`).
@@ -464,7 +464,7 @@ His words and the five fixed points: `origin/inbox msgs/20261230-132752-home-to-
 | Column | wood | rock | Meaning |
 |---|---|---|---|
 | `reach_flat` | 1 | his | Metres a floor (corners too) or a wall holds past what holds it |
-| `reach_beam` | 10 | stand-in, his to confirm | Metres of beam from its column, the column's own square counted (his answer 2; "more than valheim", 30 Dec) |
+| `reach_beam` | 10 | his (confirmed 30 Dec, tuned after playing) | Metres of beam from its column, the column's own square counted (his answer 2; "more than valheim", 30 Dec) |
 | `wind_share` | 1 | 1 | How much of the wind a wall of it stops (today's fixed 1) |
 
 - A piece's row (the pieces table of step 1) names its material and its health. So the world asks the tag: damage = the hit x the material's share for that kind of hit, through `Harm`, as the Office Coder's work does for other targets.
@@ -751,7 +751,7 @@ His answers of 30 December, in his words: "1. yes / 2. Yes.. but it should have 
 | | Decided | Where |
 |---|---|---|
 | 1 | Walls sideways: 1 | point 1 |
-| 2 | A column or wall under every straight beam row (H-); range first 4 m, then (30 Dec) "more than valheim", only for beams: 10 m as a stand-in; a floor alone stays 1. No half step along the ground | point 1, `reach_beam`, 7c |
+| 2 | A column or wall under every straight beam row (H-); range first 4 m, then (30 Dec) "more than valheim", only for beams: 10 m, confirmed ("lets have it at 10m first"); a floor alone stays 1. No half step along the ground | point 1, `reach_beam`, 7c |
 | 3 | A floor's 1 counts corners; the Valheim study | point 1, "Valheim's rule beside ours" |
 | 4 | Open underside; rock blocks close it | point 5 |
 | 5 | A hole round a standing tree | point 2 |
