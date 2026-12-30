@@ -1,0 +1,38 @@
+W2: a 2D frame calculation. Reach = the longest that has no piece over its strength. Lengths from the column's middle.
+ON ONE COLUMN
+1. bare beam out from a 2 m column: 4 m
+2. with a knee brace 1 by 1: 5 m; with a brace two long (2 by 2): 6 m
+3. truss, a brace in every bay: 1 m deep 3 m; 2 m deep (two layers) 2 m; 3 m deep 2 m
+10. a wall and roof (3 q) on the tip: bare 2 m; knee brace 3 m; truss 1 m deep 2 m; truss 2 m deep 2 m
+ON A STRONG BASE (three columns, braced)
+1. bare beam out from a 2 m column: 4 m
+2. with a knee brace 1 by 1: 5 m; with a brace two long (2 by 2): 6 m
+3. truss, a brace in every bay: 1 m deep 9 m; 2 m deep (two layers) 13 m; 3 m deep 13 m
+10. a wall and roof (3 q) on the tip: bare 2 m; knee brace 3 m; truss 1 m deep 9 m; truss 2 m deep 12 m
+4. the 1 m truss of 9 m on the strong base, the brace of the first bay missing: worst piece at 2.24 of its strength; gnawed out of the standing truss, 26 of 45 pieces come down; built so from the start it reaches 4 m
+4. the 1 m truss of 9 m on the strong base, the brace of the middle bay missing: worst piece at 1.16 of its strength; gnawed out of the standing truss, 25 of 45 pieces come down; built so from the start it reaches 8 m
+4. the 1 m truss of 9 m on the strong base, the brace of the last bay missing: worst piece at 0.74 of its strength; gnawed out of the standing truss, 0 of 45 pieces come down; built so from the start it reaches 10 m
+5. bridge between two columns: bare 10 m; trussed 1 m deep 18 m
+TOWERS, with a sideways push of 0.25 of the weight:
+6. lone column: 9 m
+7. two columns 1 m apart, tied by a beam every 2 m: 12 m; tied every 5 m: 8 m
+7. two columns 2 m apart, tied by a beam every 2 m: 11 m; tied every 5 m: 8 m
+8. two columns 1 m apart, a brace in every metre: 24 m
+9. three columns, base 2 m wide, braced: 25 m; four columns, base 3 m: 27 m
+   the braced pair at 24 m, its lowest brace gnawed: 71 of 71 pieces come down
+   the braced pair at 24 m, one foot gnawed: 71 of 71 pieces come down
+   the braced pair at 24 m, a brace half way up taken out: 0 of 71 pieces come down
+11. the hut's section (4 m between columns, 1 floor(s) of 2 m walls, floors and roof loaded), no brace: worst piece at 0.29 of its strength, with the push 0.41
+11. the hut's section (4 m between columns, 2 floor(s) of 2 m walls, floors and roof loaded), no brace: worst piece at 0.29 of its strength, with the push 0.65
+11. the hut's section (4 m between columns, 3 floor(s) of 2 m walls, floors and roof loaded), no brace: worst piece at 0.29 of its strength, with the push 0.95
+   the two-floor hut, its downhill foot gnawed: 21 of 22 pieces come down
+COST: one solve of a 2D frame here (dense, numpy), by size:
+   85 pieces, 162 numbers to solve: 10 ms
+   420 pieces, 765 numbers to solve: 245 ms
+   1670 pieces, 3015 numbers to solve: 1091 ms
+BASE: the truss's reach by how many columns are braced together under it (columns: 1 m deep, 2 m deep)
+   1 column(s): 3 m, 2 m
+   2 column(s): 8 m, 10 m
+   3 column(s): 9 m, 13 m
+   4 column(s): 10 m, 13 m
+   a brace three long (3 by 3 from a 3 m column): 6 m

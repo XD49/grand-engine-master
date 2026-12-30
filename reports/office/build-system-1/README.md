@@ -110,6 +110,22 @@ You asked what happens to a wall on the far end of an overhanging beam, how far 
 - **Like Valheim?** It takes their idea, that going out and up uses up support. But it stays a count you can see, and a column on the ground still costs nothing up to its limit.
 - **Cost:** about 2.5 to 3.5 days more, inside the column and beam steps.
 
+**PROPOSAL, not decided: real structure, with braces (your words of 30 December; pictures 15, 16).** This opens the 10 m again and replaces the numbers of the proposal above.
+
+One new piece, a **brace**: a diagonal, 1 out by 1 up, placed where a wall would go.
+
+- **A bare beam reaches 4 m.** A lone column stands 8 m. A hut needs no brace.
+- **A knee brace** from the column to the beam: 5 m. Two in a line: 6 m.
+- **A truss:** two beam rows with a brace in every bay reach 8 m, three rows 12 m. It needs a base as strong: 4 m of reach for each column braced together under it.
+- **A braced tower:** two columns with a brace in every metre stand 16 m, three stand 24 m.
+- **One missing brace** near the support brings a truss back to 4 m. A machine that gnaws it drops more than half the truss.
+- **A beam tying two columns, with no brace, earns nothing.**
+- I checked this against a real frame calculation on the same builds. The order is the same everywhere, and the count is never more generous than the calculation.
+- **Could the game calculate it for real, with a colour per piece?** It could, but I would not: three times the days (15 to 25 against 7 to 9), a wait on big bases, and falls nobody can explain. Medieval Engineers did this and players called it too sensitive.
+- **My pick:** the count in the game, the calculation on paper to set its numbers.
+- **One idea to add:** a wall counts as a brace for the bay it fills. A walled hut is then braced without the player knowing the word.
+- **Cost:** about 6.5 to 8.5 days more.
+
 **A flat roof is enough for the first build**, and you have it today. A sloped roof gives the look, and at 1 up per 1 square it is too steep for machines to walk on. It gives no more room inside and holds no further: it needs the same beams. Your idea is in: a wall under a roof grows up until it meets it, which also gives a two-sided roof with closed ends.
 
 **Turning, what you see, enemies, cold.** Each build turns in 15-degree steps. Every piece says its reach left on the ghost. Machines gather under a raised floor and gnaw the columns; what loses its hold creaks and falls. Wind and falling snow go through an open door, window or hatch and stop at a shut one, by the same test as a wall today.
@@ -120,7 +136,7 @@ You asked what happens to a wall on the far end of an overhanging beam, how far 
 
 Decided by us, not asked: a damaged piece holds as far as a whole one; no longest column (its cost is the limit); a fire burns only on the ground or on a rock block at first; a floor stops a bite from below.
 
-Fourteen rough pictures go with this page (shapes and counts only).
+Sixteen rough pictures go with this page (shapes and counts only).
 
 ---
 
@@ -769,6 +785,114 @@ WORKED OUT on paper: `rules_up.py`, output `rules_up.txt`. Whole metres, no floo
 
 **Weak.** The model has no floors, no half steps and no walls hanging sideways. A wall is a column here. How a floor square spends the count (1, like a square out) is GUESSED and not run.
 
+## 7e. PROPOSAL, not decided: real structure, braces and trusses (his words, 30 Dec; pictures 15, 16)
+
+His words: "I want it to reflect real structural integrity of the column and beam system. I think it rewards people to build stronger base too." and "Should we be able to reward people who known how to build truss ?.. so can horizontal canteliver can be archiver longer with truss system. Forexample. Then we might not need to set high reach at the begining. But rewards people who know structure".
+
+This opens the 10 m again and replaces the numbers of 7d. Two ways were put through the same builds. WORKED OUT on paper: `frame2d.py`, output `frame2d.txt` (way 2). Way 1's numbers are counted by hand from its two rules; no script. Nothing was played.
+
+### Way 1: a count, with one new piece
+
+The new piece is a **brace**, a diagonal 1 out by 1 up. The bare wood beam drops to **4 m** (`reach_beam` 4: the column's square and 3 more). A lone column stands **8 m**.
+
+| Rule | What it says |
+|---|---|
+| B1, the knee brace | Where a brace from a column, wall or rock block meets a beam, the beam counts from there. One brace: 5 m. Two in one line: 6 m. A third adds nothing. The brace's foot must be on something that stands on the ground, never on a beam |
+| B2, braced together counts as one | Beam rows one above another with a brace in every bay reach as far as all of them together: 2 rows 8 m, 3 rows 12 m, never more than 3. Columns side by side with a brace in every metre stand as high as all together: 2 columns 16 m, 3 columns 24 m. It counts from the support up to the first bay with no brace; past it the count is a bare one |
+| B2, the base | A truss reaches no further than its base allows: 4 m for each column braced together under it. Two rows on one column still reach 4 m |
+| Load | What stands on a beam takes its height off the reach: a 2 m wall on the tip of a bare beam leaves 2 m |
+
+B2 is one rule for trusses, towers and bases, so the three things he named need two rules and no special pattern. A tie beam with no brace adds nothing.
+
+### Way 2: calculated
+
+A 2D frame calculation: every piece has a weight, a stiffness and a strength, joints are stiff, feet are held in the ground, and a piece fails when push or pull and bending together pass its strength, or it buckles. The beam's strength was set so a bare beam reaches 4 m; every other number follows. Towers get a sideways push of a quarter of their weight, both ways. A failed piece is taken out and the rest is calculated again until it stands.
+
+### The builds, both ways (wood; m of beam from the column, or m high)
+
+| Build | Way 1 | Way 2 | One piece gnawed (way 2 unless said) |
+|---|---|---|---|
+| Bare beam on a column | 4 | 4 | The column: all falls |
+| Knee brace 1 by 1 | 5 | 5 | The brace: back to 4, 1 m falls (way 1) |
+| Brace two long | 6 | 6 | A three-long brace: also 6 |
+| Truss 1 m deep, on 2 braced columns | 8 | 8 (9 on 3 columns, 10 on 4) | |
+| Truss 2 m deep, on 3 braced columns | 12 | 13 (10 on 2 columns; 13 on 4) | |
+| Truss 3 m deep | 12 | 13 | A fourth row adds nothing in both |
+| Truss on ONE column | 4 | 3 (2 for the deeper one) | The column bends and fails first |
+| 1 m truss, first bay's brace missing | 4 | 4 | Gnawed out of a standing 9 m truss: 26 of 45 pieces fall |
+| The same, middle bay | 6 | 8 | 25 of 45 fall |
+| The same, last bay | 7 | no loss | Nothing falls |
+| Bridge, bare, between two columns | 7 | 10 | |
+| Bridge, trussed 1 m deep | 15 | 18 | |
+| Lone column | 8 | 9 | The foot: all |
+| Two columns tied every 2 m | 8 | 11 to 12 | |
+| Two columns tied every 5 m | 8 | 8 | A tie alone does little |
+| Two columns, a brace every metre | 16 | 24 | The lowest brace or a foot: all 71 pieces. A brace half way up: none |
+| Three columns braced (base 2 m) | 24 | 25 | |
+| Four columns braced (base 3 m) | 24 | 27 | |
+| A 2 m wall and roof on the tip, bare | 2 | 2 | |
+| The same on a knee brace | 3 | 3 | |
+| The same on a truss 1 m, 2 m deep | 6, 10 | 9, 12 | |
+| Hut, 4 m between columns on a slope, 1, 2, 3 floors, no brace | stands | worst piece at 0.41, 0.65, 0.95 of its strength | The downhill foot of the two-floor hut: 21 of 22 pieces |
+
+**Does way 1 rank the builds as the calculation does?** Yes, in every row: bare, knee, long brace, truss, deeper truss; lone, braced pair, wider base. Its numbers are equal or lower, never higher, so nothing way 1 allows fails in way 2. Where they differ:
+
+- **Bridges** are 30 % short in way 1 (7 against 10). A beam held at both ends is worth more than two overhangs. A "held from both sides" bonus, as in 7d, would close it.
+- **A tie with no brace** gives nothing in way 1 and up to a third in way 2.
+- **The base width** matters little in way 2 (24, 25, 27) because its feet are held in the ground. Real feet in soil would tip, so a wide base is worth more than this calculation says. Way 1's 16 and 24 are nearer that.
+- **A truss on one column is worse than a bare beam** in way 2 (3 against 4): it is heavier and the column is the weak piece. True, and nobody would guess it.
+- **A three-floor hut with no brace** is at 0.95 of its strength in way 2. A fourth floor would not stand.
+
+### Judged
+
+| | Way 1, the count | Way 2, calculated |
+|---|---|---|
+| A player who knows nothing | Builds a hut with no brace: 4 m beams, columns to 8 m, floors and walls as decided | Builds a hut too, but three floors is the edge and he cannot see why |
+| A player who knows structure | Is paid for a knee brace, a truss, a braced tower, a braced base | Is paid for everything real, including what way 1 misses |
+| Cheating | The brace's foot must stand on the ground's own pieces, so braces cannot be chained. Rows and columns stop at 3. A truss costs about five times the wood of a beam for three times the reach | Hard to cheat, but it can be tuned by adding stiff pieces that draw load away, which reads as magic |
+| Readable | The ghost says "4 m", "braced: 8 m", "one brace missing here". A number per piece | A colour per piece (share of its strength). Honest, but a piece added far away changes every colour, and "why did that fall" has no short answer |
+| Cost in play | The count of today, a few more passes. Nothing to measure | Here, in Python: 85 pieces 10 ms, 420 pieces 0.25 s, 1,670 pieces 1.1 s for ONE solve in 2D. The game needs 3D (twice the numbers per joint), four push directions, and one more solve for every piece that fails in a collapse. GUESSED for C# with a sparse solver: fine at 100 pieces, tens of ms at 500, a visible wait at 2,000 unless each build is solved apart and off the main thread |
+| The same on every machine | Whole numbers: yes | Fractions: the same on one kind of PC. Across machines a piece at 0.999 can be 1.001. In co-op only the host could decide |
+| Stable | A piece holds or does not; placing order does not matter (7d's check) | A piece near 1.0 flips with any small change. Needs a margin and a "creaking" band |
+| Days (GUESSED) | 6.5 to 8.5: the brace piece 2 to 3, the two rules in the support pass 2 to 3, ghost words 1, tests 1.5 | 15 to 25 and open-ended: the 3D solver, collapse, speed, the colour view, and tuning every material so a first hut stands |
+
+**My pick: way 1 in the game, way 2 kept on paper** as the check that sets way 1's numbers, as it did here. It gives him what he asked for (a low start, structure rewarded, a strong base rewarded) in a rule he can read off the ghost, for a third of the days and none of the risk. Way 2's extra truth is mostly in cases players will not meet or will not understand.
+
+**One more thing I would take from way 2:** a wall counts as a brace for the bay it fills. It is true (a closed wall stiffens a frame), and it means a walled hut is braced without the player knowing the word.
+
+### The brace as a piece (short)
+
+| Question | Answer |
+|---|---|
+| Sizes on a grid of 1 m by 0.5 m | Needed: 1 out by 1 up. Not needed for any rule here: 1 out by 0.5 up. It is the line of a low roof, so it can wait for the roof step. 2 out by 1 up is two of those |
+| Placing | It fills the bay a wall would fill: between two posts, one level high, leaning either way (R turns it). So a wall or a brace per bay, not both |
+| Joining | Its ends meet a column, a wall end or a beam at the grid's corners. It counts only when both ends meet a piece |
+| Machines | Not walked on and not climbed. It has health and is gnawed like a column; the gnawed brace is what the tables above take out |
+| Walking under | A knee brace on a 2 m column leaves 1.5 m under its middle; he is 1.8 m. So a brace has no body for walking: he and the machines pass through its bay. Bullets and bites still meet it |
+| Save | One more kind of piece with a lean (2 values). No new field beyond that |
+
+### Other games (looked up 30 Dec; how sure)
+
+| Game | What it does | How sure |
+|---|---|---|
+| 7 Days to Die | A count: a block holds sideways as many blocks as its max load divided by their mass. Straight down holds without end. No brace | Fairly: community wiki and player guides |
+| Medieval Engineers | Calculated from weight and material. A colour view exists, in creative mode only, by design. Players reported it as "super sensitive" | Fairly for the colour view; the method is from player reports |
+| Valheim | A count with a colour per piece (section 1). A diagonal beam is only a beam | As in section 1 |
+| Conan Exiles | A count from foundations. Has diagonal support beams; players reported they gave stability only from a foundation and broke after restarts | Low: forum posts only |
+| RuneScape: Dragonwilds | A count. An angled beam passes stability only if it ends on a post or a foundation | Low: one guide |
+| Bridge-building games | Calculated, with stress colours, in 2D, as the whole game | From memory, not looked up |
+
+No game was found that counts a truss by its depth. Both games with a diagonal piece ask what B1 asks: its foot on something grounded.
+
+### Weak
+
+- Way 2 is 2D, with stiff joints and feet held in the ground. Its numbers hang on one setting, the beam's strength, and on the push of a quarter. Other settings move the numbers; the order of the builds was the same in the few I tried by hand but that was not run as a sweep.
+- Way 1 has no script. Its numbers follow from the rules by hand, and floors, half steps and sideways walls were not counted through it.
+- The gnaw results for way 1 are stated only where the rule gives them at once.
+- The hut is one section of it, 4 m between columns, not the whole 5 by 5.
+- 7d's "tied columns stand 20 m" does not survive this: a tie with no brace earns nothing here.
+- The days for way 2 are a guess with a wide range; no C# was written.
+
 ## 8. Save, and co-op later
 
 - **Builds are not saved today** (READ (OC): no save code in `GridBuild.cs`; `One/OneSave.cs:8-11`). The whole system needs a save before it reaches the real land.
@@ -875,6 +999,8 @@ In `office-stills/build-system-1/` (SVG and PNG, 35 to 86 KB each as PNG). Each 
 12. `12_valheim_beside_ours`: the five builds as lengths to one scale: ours, Valheim wood and core wood, both readings (PNG only, `draw12.py`).
 13. `13_half_steps`: a wall beside a half wall and a wall a half step up; a floor at 0.5 with a half stair and a 0.5 gap; the 20 degree hut in whole metres and in half steps (PNG only, `draw13.py`).
 14. `14_how_far_up_proposal`: the proposal's four cases side by side with their heights, and the four-column tower (PNG only, `draw14.py`).
+15. `15_braces_reach`: a bare beam, a knee brace, a brace two long, and a truss 1 m and 2 m deep, each with its reach by the count and by the calculation (PNG only, `draw15.py`).
+16. `16_braces_towers`: a lone column, a tied pair, a braced pair and three braced columns, with their heights both ways (PNG only, `draw15.py`).
 
 They show shapes and counts only. Thickness, colours and how the ghost looks are not decided by them.
 
