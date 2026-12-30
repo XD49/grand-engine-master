@@ -5,6 +5,7 @@ using System.Reflection;
 using GE.Survival.CrashWatch;
 using GE.Survival.FireScene;
 using GE.Survival.Loop;
+using GE.Survival.Loop.EditorTools;
 using GE.Survival.LoopScene.EditorTools;
 using GE.Survival.One;
 using GE.Survival.Terrain;
