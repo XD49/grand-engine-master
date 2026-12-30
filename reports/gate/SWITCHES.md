@@ -185,6 +185,15 @@
 - **To turn it on:** write `gear.storage_box,1`
 - **To turn it off again:** delete the row, or write `gear.storage_box,0`
 
+### Heater
+
+- **Its name in the file:** `gear.heater`
+- **What it does:** the bench makes a heater from a metal plate, 8 wire, 6 moving parts and a chip. He wears it at once, at his left hip. It has one place for a hot thing: choose a tin of embers in the bar and press `J`. In the heater all its heat reaches him, from the pack only half. `J` with no hot thing chosen takes it out again. When it has gone cold the empty tin goes back to the pack. The heater itself never wears out.
+- **It needs:** something hot to put in, so `item.embers_tin,1` and what that needs.
+- **Default: OFF.** Off means no heater anywhere.
+- **To turn it on:** write `gear.heater,1`
+- **To turn it off again:** delete the row, or write `gear.heater,0`
+
 ### Battery bar
 
 - **Its name in the file:** `hud.battery_bar`

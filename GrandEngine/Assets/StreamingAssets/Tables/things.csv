@@ -52,9 +52,10 @@ lens,0.2,10,,,carry,pack,
 charcoal,0.57,50,charcoal,2.262,carry,pack,
 head_lamp,0.3,1,,,carry,pack,0.2
 twig,1,20,wood,0.396,fallback,pack,
-snowshoes,2,1,,,carry,pack,2
-shovel,3,1,,,carry,pack,2
-plate,4,10,,,carry,pack,3
+snowshoes,2,1,,,carry,pack,
+shovel,3,1,,,carry,pack,
+plate,4,10,,,carry,pack,
 empty_tin,0.1,10,,,carry,pack,
 berries,0.1,20,,,carry,pack,
 embers_tin,0.6,1,,,carry,pack,
+heater,5,1,,,carry,pack,
