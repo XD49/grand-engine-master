@@ -302,9 +302,10 @@ namespace GE.Survival.Kept.EditorTools
                 if (new Vector2(goal.x - mid.x, goal.z - mid.y).magnitude > edge - 300f) { var to = new Vector3(mid.x - home.x, 0f, mid.y - home.z); goal = home + (to.sqrMagnitude > 1f ? to.normalized : dir) * Mathf.Min(outM[stop], Mathf.Max(0f, to.magnitude)); }
                 yield return Wait(WalkTo(goal)); yield return Wait(Settle());
                 var here = T.Player.transform.position; var made = Made(); made.Sort((a, b) => (a.transform.position - here).sqrMagnitude.CompareTo((b.transform.position - here).sqrMagnitude));
-                int took = 0; foreach (var th in made) { if (took >= 12) break; ulong id = th.Grown; string key = th.Key; var at = th.transform.position; if (id != 0 && R.Take(th)) { ids[id] = key; took++; farthest = Mathf.Max(farthest, new Vector2(at.x - home.x, at.z - home.z).magnitude); } }
+                int took = 0, can = 0; foreach (var th in made) if (th.Grown != 0) can++; foreach (var th in made) { if (took >= 12) break; ulong id = th.Grown; string key = th.Key; var at = th.transform.position; if (id != 0 && R.Take(th)) { ids[id] = key; took++; farthest = Mathf.Max(farthest, new Vector2(at.x - home.x, at.z - home.z).magnitude); } }
                 yield return Wait(Frames(3));
-                Log($"seed {seed}, stop {stop + 1}: {new Vector2(here.x - home.x, here.z - home.z).magnitude:0} m from the start, {made.Count} things made, took {took} (in all {ids.Count})");
+                Log($"seed {seed}, stop {stop + 1}: {new Vector2(here.x - home.x, here.z - home.z).magnitude:0} m from the start, {made.Count} things made, {can} of them with an id, took {took} (in all {ids.Count})");
+                Check($"seed {seed}, stop {stop + 1}: took every thing with an id it found, up to 12 ({took} of {Mathf.Min(12, can)}), and at least one", took >= 1 && took == Mathf.Min(12, can));
                 Count($"stop {stop + 1}, after picking", true);
                 // a save at every stop
                 long b0 = KeptWorld.BytesWritten; double t0 = EditorApplication.timeSinceStartup, c0 = R.KeptCompareMs; last = Save(); saves++;
@@ -337,11 +338,11 @@ namespace GE.Survival.Kept.EditorTools
             int paired = 0, waiting = 0; foreach (var row in s.Rows) { if (row.Paired) paired++; else waiting++; }
             double sec = EditorApplication.timeSinceStartup - tStart, mainMs = R.KeptMs - ms0; int cells = ItemIds.WorkerCells - wc0;
             double idMs = (ItemIds.WorkerTicks - wt0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency, placeMs = (ItemIds.PlacerTicks - pt0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-            Check($"seed {seed}: at least 40 things taken ({ids.Count}; the high land has few things to take), the farthest {farthest:0} m from the start", ids.Count >= 40 && (!big || farthest > 3000f));
+            Check($"seed {seed}: {ids.Count} things taken in all, the farthest {farthest:0} m from the start (the big land: over 3000 m)", ids.Count >= outM.Length && (!big || farthest > 3000f));
             Check($"seed {seed}: differences counted over {compares} compares, {saves} saves, {loads} loads: {diffs}; compares at a save that found one: {R.KeptDiffSaves}", diffs == 0 && R.KeptDiffSaves == 0);
             Log($"seed {seed}: rows {s.Count}, paired {paired}, waiting {waiting}; rows that took a new id at a pairing {R.KeptPairedNewId}, dropped {R.KeptDroppedRows}; ids made {KeptWorld.IdsMade}");
             Log($"seed {seed}: COST main thread: {mainMs:0.00} ms over {frames} frames = {(frames > 0 ? mainMs / frames : 0):0.0000} ms a frame, the worst frame {worstMs:0.000} ms; the compare at a save, the worst {saveMsMax:0.00} ms");
-            Log($"seed {seed}: COST worker thread (never the frame): ids {idMs:0} ms for {cells} cells = {(cells > 0 ? idMs / cells : 0):0.00} ms a cell, beside {(cells > 0 ? placeMs / cells : 0):0.00} ms a cell for the placing itself");
+            Log($"seed {seed}: COST worker thread (never the frame): {idMs + placeMs:0} ms for {cells} cells = {(cells > 0 ? (idMs + placeMs) / cells : 0):0.00} ms a cell, for the cell's things with their ids; this holds the placing of the cells round it, which the ids ask for, so it is not the ids' own share (the game off the store was not timed here)");
             Log($"seed {seed}: COST save: {saveBytes} bytes, of them the things section {sectionBytes} = {(ids.Count > 0 ? sectionBytes / (float)ids.Count : 0f):0.0} bytes a taken thing ({(saveBytes > 0 ? 100f * sectionBytes / saveBytes : 0f):0.00} % of the file); the run {sec:0} s");
         }
         // KEPT-2: made and laid things
