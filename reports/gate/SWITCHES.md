@@ -204,7 +204,7 @@
 ### He sees and hears that he is burning
 
 - **Its name in the file:** `fire.burn_signs`
-- **What it does:** within 0.6 m of a flame that can burn him, a faint orange edge comes on the screen, stronger on the fire's side. While he burns the edge is strong, the words "burning: step out of the fire" stand on the message line, he grunts, and fire crackles at his ears. On embers all of it is weaker. The damage is not changed. The number is the row `fire.burn_near_m`.
+- **What it does:** while a fire burns him, a deep red edge with a black band inside it beats on the screen, fire flares up once at the start, and he grunts. On embers it is weaker. It goes as soon as he steps out. Nothing warns him before it hurts, and the damage is not changed.
 - **Default: OFF.** Off is how it is today: only the small burning sign on the HUD.
 - **To turn it on:** write `fire.burn_signs,1`
 - **To turn it off again:** delete the row, or write `fire.burn_signs,0`

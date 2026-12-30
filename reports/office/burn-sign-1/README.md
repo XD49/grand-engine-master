@@ -1,38 +1,38 @@
-# BURN-SIGN-1: he sees and hears that he is burning
+# BURN-SIGN-1: it shows when a fire hurts him
 
-Switch `fire.burn_signs`, OFF. Number: `fire.burn_near_m` 0.6 (metres, stand-in). Code: `FireScene/Night/BurnSigns.cs`.
+Switch `fire.burn_signs`, OFF. No number rows. Code: `FireScene/Night/BurnSigns.cs`.
+
+Reworked after the director's word (30 Dec): no warning near a fire and no words; it only has to be clear when he is hurt.
 
 ## What it looks and sounds like, switched on
 
-| | Screen edge | Words | Sound |
-|---|---|---|---|
-| Within 0.6 m of a flame that can burn him | faint orange, stronger on the fire's side | none | none |
-| Burning | strong orange, flickers a little | "burning: step out of the fire", on the message line, nearly white, a soft dark patch behind it | first tick: `wood_catch_fire` and a grunt (`fall_grunt_hurt_light`); then `fire_small_loop` at his ears and a grunt about every 2 s |
-| On embers (1 health a second) | about half as strong | the same | the same, quieter, a grunt about every 4 s |
-| Stepped out | gone in about 0.4 s | gone | gone |
+| | Screen edge | Sound |
+|---|---|---|
+| Near a fire, not hurt | none | none |
+| Burning | a deep red rim with a black band inside it, beating about twice a second and closing in at each beat | first tick: `wood_catch_fire` and a grunt (`fall_grunt_hurt_light`); then a grunt about every 2 s |
+| On embers (1 health a second) | the same, about half as strong | the same, quieter, a grunt about every 4 s |
+| Stepped out | gone in about 0.4 s | no new sound |
 
-No new sound file. The burn rule and its damage are not changed; it now also tells how far the nearest flame is.
+- Red and black, not orange: by night the walls are orange from the fire, and an orange edge was lost on them.
+- The fire loop at his ears is out: the campfire beside him sounds the same, so it did not tell him that HE burns.
+- The edge no longer leans to the fire's side: he stands in it.
+- No new sound file. The burn rule and its damage are not changed.
 
 ## Proven (gate.txt, gate_red.txt; in the wreck's own fire, health held, he is moved by code)
 
-- The faint edge comes 0.60 m from the flame, the burn at 0.30 m. No word or sound before it hurts.
-- When it hurts the words come at once and the edge is strong within 0.2 s.
-- All signs are gone within 1 s of stepping out, of flames and of embers.
-- Switch off: no edge, no words, no sound; the rule burns him at the same 10 health a second. Switched off while he burns, all signs go.
-- Red run (the switch never turned on): 9 checks fail, as they should.
+RESULTS
 
 ## Not proven
 
-- How it sounds. The check only counts that the sounds are started and how loud; nobody has listened.
-- His own walking into the fire by keys, and the damage taking his health down while the signs show (health was held).
-- The dark hurt edge going out while the orange stands: read from its number, not seen in a picture.
+- How it sounds. The check only counts that the sounds are started; nobody has listened.
+- His own walking into the fire by keys, and his health falling while the edge shows (health was held).
+- The dark hurt edge going out while the burn edge stands: read from its number, not seen in a picture.
 - The cost per frame was not measured.
-- Burning oil on the ground gives none of these signs: it hurts by another rule.
-- One thin stick burning alone gives no sign, because the burn rule does not hurt him there.
+- Burning oil on the ground gives no signs: it hurts by another rule.
 
 ## For the director to look at
 
-- By night, close to the fire: is the faint edge enough? The walls are orange from the fire too, so it shows much less than by day.
-- Are the grunts and the crackle right, or too much?
+- Is the beat plain enough by night, and not too much by day?
+- Are the flare and the grunts right?
 
-Pictures (not in git): `office-stills/burn-sign-1`, ten, by night and by day; two of them with the switch off, to compare.
+Pictures (not in git): `office-stills/burn-sign-1`, by night at the strongest and the weakest moment of the beat beside one with the switch off, and by day.
