@@ -886,7 +886,7 @@ No game was found that counts a truss by its depth. Both games with a diagonal p
 
 ### Weak
 
-- Way 2 is 2D, with stiff joints and feet held in the ground. Its numbers hang on one setting, the beam's strength, and on the push of a quarter. Other settings move the numbers; the order of the builds was the same in the few I tried by hand but that was not run as a sweep.
+- Way 2 is 2D, with stiff joints and feet held in the ground. Its numbers hang on one setting, the beam's strength, and on the push of a quarter. Other settings would move the numbers. Whether they keep the order of the builds was NOT run: only this one setting was.
 - Way 1 has no script. Its numbers follow from the rules by hand, and floors, half steps and sideways walls were not counted through it.
 - The gnaw results for way 1 are stated only where the rule gives them at once.
 - The hut is one section of it, 4 m between columns, not the whole 5 by 5.
