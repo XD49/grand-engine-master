@@ -276,7 +276,12 @@ namespace GE.Survival.Loop.EditorTools
               Debug.Log($"LOOPC FIRE-STATUS the count's step: 0.1 s (the fire's own) last flame {a.FlameS:0} s, heat {a.HeatS:0} s, {a.Ms:0} ms; 0.5 s: {b.FlameS:0} s, {b.HeatS:0} s, {b.Ms:0} ms; 1 s: {c.FlameS:0} s, {c.HeatS:0} s, {c.Ms:0} ms"); }
             // the hour for the gap check: the dawn must fall between what this wood holds behind the walls and what it holds in the open wind.
             // Where the night's own hour does not, the gate sets the clock (and says so)
-            float cyc = GE.Survival.One.DayClock.CycleS(clock.S), lw = Full(rig.LastWindAt(Fire())) * 60f, lo = Full(windWant) * 60f, dawnNow = rig.LastDawnInS(); string hour = $"the night's own hour: dawn in {dawnNow / 60f:0.0} min";
+            // (OLD-CHECKS-1: the game's wood lasts x3, so in 6 m/s it can outlast the longest night there is; then the gate blows harder for this
+            // check only, until the wood in the open wind falls short of that night. 0.9: what an open gap lets through, at the least)
+            float cyc = GE.Survival.One.DayClock.CycleS(clock.S), gapMs = windWant;
+            while (gapMs < 30f && Full(gapMs * 0.9f) * 60f > (cyc - 60f) * 0.8f) gapMs += 3f;
+            if (gapMs > windWant) { HoldWind(gapMs); yield return Seconds(2.6f); Debug.Log($"LOOPC FIRE-STATUS THE GATE BLOWS {gapMs:0} m/s for the gap check: in {windWant:0} m/s this wood holds {Full(windWant):0.0} min, the longest dawn is {(cyc - 60f) / 60f:0.0} min away"); }
+            float lw = Full(rig.LastWindAt(Fire())) * 60f, lo = Full(gapMs * 0.9f) * 60f, dawnNow = rig.LastDawnInS(); string hour = $"the night's own hour: dawn in {dawnNow / 60f:0.0} min";
             if (!(lo < dawnNow * 0.85f && dawnNow * 1.15f < lw))
             {
                 float want = Mathf.Min(Mathf.Sqrt(Mathf.Max(1f, lw) * Mathf.Max(1f, lo)), cyc - 60f); clock.Set(Mathf.Repeat(cyc - want, cyc));
@@ -301,6 +306,7 @@ namespace GE.Survival.Loop.EditorTools
             gap.gameObject.SetActive(true); sn.ExtraWalls.Add(gap); sn.ExtraShare[gap] = 1f; Physics.SyncTransforms();
             tg = Time.time; string closed = gapWords; while (Time.time - tg < 20f && closed == gapWords) { closed = rig.LastWords; yield return null; }
             Check(closed == S.yes, $"4: the wall set again: '{closed}' after {Time.time - tg:0.0} s ('{rig.LastWhy}')");
+            if (gapMs > windWant) { HoldWind(windWant); yield return Seconds(2.6f); yield return LookAtFire(); yield return Counted(); } // the night's own wind again for all that follows
 
             // ===== 4b. he looks away and back, five times: its words are there in the frame he looks (Lead 12-26); a fire he never looked at: how long it is silent =====
             {
