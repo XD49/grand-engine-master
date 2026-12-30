@@ -72,8 +72,9 @@ namespace GE.Survival.CrashWatch
             var q = ringAt + Quaternion.Euler(0f, ringDeg[k], 0f) * Vector3.forward * S.searchCircleM; q.y = G(q.x, q.z); return q;
         }
         bool Blocked(Vector3 p) { quiet = true; bool b = RockAt(p.x, p.z); quiet = false; return b; }
+        readonly Vector3[] movedAt = new Vector3[SwarmRig.Max]; readonly float[] movedT = new float[SwarmRig.Max]; // when it last got on, to see one that is held up
         readonly Vector3[] ringGoal = new Vector3[SwarmRig.Max]; readonly bool[] hasGoal = new bool[SwarmRig.Max];
-        void NextPlace(int k, bool first) { atMouth[k] = !first && k == firstMine && r.HullNightLaid && Flat(ringAt - r.HullBodyAt).magnitude < S.searchCircleM && stops[k] % 3 == 1; if (!first && !atMouth[k]) ringDeg[k] += S.searchStepDeg; ringGoal[k] = RingGoal(k, atMouth[k]); hasGoal[k] = true; goT[k] = Time.time; standing[k] = false; Swarm.Leaving[k] = false; }
+        void NextPlace(int k, bool first) { atMouth[k] = !first && k == firstMine && r.HullNightLaid && Flat(ringAt - r.HullBodyAt).magnitude < S.searchCircleM && stops[k] % 3 == 1; if (!first && !atMouth[k]) ringDeg[k] += S.searchStepDeg; ringGoal[k] = RingGoal(k, atMouth[k]); hasGoal[k] = true; goT[k] = movedT[k] = Time.time; movedAt[k] = Swarm.Pos[k]; standing[k] = false; Swarm.Leaving[k] = false; }
         int firstMine;
 
         /// <summary>does it see him now? In the dark: he is in its light, or a fire or his own light shows him and he is in its front cone. By day the front cone</summary>
@@ -137,8 +138,8 @@ namespace GE.Survival.CrashWatch
             {
                 if (!standing[k])
                 {
-                    Swarm.RunTo[k] = ringGoal[k]; Swarm.HasRunTo[k] = 1; Swarm.Leaving[k] = false; ahead += 35f * Mathf.Sin(now * 1.1f + k * 2f);
-                    if (Flat(ringGoal[k] - p).magnitude < 1.6f) { standing[k] = true; stopT[k] = now; SearchStops++; if (atMouth[k]) SearchMouth++; stops[k]++; } else if (now - goT[k] > 14f) { SearchSkips++; stops[k]++; NextPlace(k, false); }
+                    Swarm.RunTo[k] = ringGoal[k]; Swarm.HasRunTo[k] = 1; Swarm.Leaving[k] = false; ahead += 35f * Mathf.Sin(now * 1.1f + k * 2f); if (Flat(p - movedAt[k]).magnitude > 0.8f) { movedAt[k] = p; movedT[k] = now; }
+                    if (Flat(ringGoal[k] - p).magnitude < 1.6f) { standing[k] = true; stopT[k] = now; SearchStops++; if (atMouth[k]) SearchMouth++; stops[k]++; } else if (now - goT[k] > 14f || now - movedT[k] > S.searchHeldS) { SearchSkips++; stops[k]++; NextPlace(k, false); }
                 }
                 else
                 {

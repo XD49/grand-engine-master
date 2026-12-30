@@ -71,6 +71,7 @@ namespace GE.Survival.CrashWatch
             // PATROL-SEARCH-1
             H<CrashWatchSettings>("search.circle_m", s => s.searchCircleM, (s, v) => s.searchCircleM = v);
             H<CrashWatchSettings>("search.stop_s", s => s.searchStopS, (s, v) => s.searchStopS = v);
+            H<CrashWatchSettings>("search.held_s", s => s.searchHeldS, (s, v) => s.searchHeldS = v);
             H<CrashWatchSettings>("search.step_deg", s => s.searchStepDeg, (s, v) => s.searchStepDeg = v);
             H<CrashWatchSettings>("search.mouth_m", s => s.searchMouthM, (s, v) => s.searchMouthM = v);
             H<CrashWatchSettings>("search.for_s", s => s.searchForS, (s, v) => s.searchForS = v);
