@@ -552,7 +552,7 @@ namespace GE.Survival.CrashWatch
         void MakeSwarm()
         {
             var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>(); CrashWatchSheet.Made(Swarm); CrashWatchSheet.Made(Life);
-            Swarm.Host = r.T; Swarm.Blocked = RockAt; Swarm.FloorOver = r.FloorTop; Swarm.BodyRule = BodyOut; Life.SolidBetween = SteelBetween; RocksOnMap = -1; Swarm.FollowPlayer = false; Swarm.SetSite(r.SpawnAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
+            Swarm.Host = r.T; Swarm.Blocked = RockAt; Swarm.FloorOver = r.FloorTop; Swarm.BodyRule = BodyOut; Life.SolidBetween = SteelBetween; RocksOnMap = -1; Swarm.FollowPlayer = false; Swarm.SetSite(r.SiteAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
             hpWas = Swarm.settings.hp; biteHurtWas = Life.settings.biteHurt; biteEveryWas = Life.settings.biteEveryS; reachWas = Life.settings.reachM; bedFullWas = Life.settings.bedFullAt; farFullWas = Life.settings.farFullAt; bedNearWas = Life.settings.bedNearM; huntWas = Life.settings.huntTickets; biteTicketsWas = Life.settings.biteTickets;
         }
         void Live()
@@ -603,10 +603,10 @@ namespace GE.Survival.CrashWatch
         {
             if (!Swarm) MakeSwarm(); Live(); if (S.ownJobOn) return OwnSpawn(n, route);
             var at = RoutePoint(route, S.patrolSpawnM, out var toward); LastSpawnAt = at;
-            int made = Swarm.SpawnGroup(at, toward, n, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false; UnmarkWalkedOff(); routeNow = Mathf.Clamp(route, 0, Routes.Length - 1); wp = 0; while (wp < Routes[routeNow].Length - 1 && Flat(Ld(Routes[routeNow][wp]) - r.SpawnAt).magnitude >= Flat(at - r.SpawnAt).magnitude - 2f) wp++;
+            int made = Swarm.SpawnGroup(at, toward, n, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false; UnmarkWalkedOff(); routeNow = Mathf.Clamp(route, 0, Routes.Length - 1); wp = 0; while (wp < Routes[routeNow].Length - 1 && Flat(Ld(Routes[routeNow][wp]) - r.SiteAt).magnitude >= Flat(at - r.SiteAt).magnitude - 2f) wp++;
             // heard: Sound's wave cue from their bearing (a one-shot is heard to 45 m, so it sounds 20 m out on the line to them)
             if (S.patrolCueVol > 0f && one && one.Valley != null && one.Valley.Player) { var me = one.Valley.Player.transform.position; var d = Flat(at - me); if (d.sqrMagnitude > 1f) { GE.Survival.Core.Sfx.Play("wave_cue_legs", me + d.normalized * Mathf.Min(20f, d.magnitude) + Vector3.up, S.patrolCueVol); Cues++; } }
-            Debug.Log($"CW-17 patrol: {made} of {n} on route {"ABC"[Mathf.Clamp(route, 0, 2)]}, {Flat(at - r.SpawnAt).magnitude:0} m from the wake spot, at {(one.Clock != null ? one.Clock.Face : "-")}, {Time.time - WokeAt:0} s after waking");
+            Debug.Log($"CW-17 patrol: {made} of {n} on route {"ABC"[Mathf.Clamp(route, 0, 2)]}, {Flat(at - r.SiteAt).magnitude:0} m from the wake spot, at {(one.Clock != null ? one.Clock.Face : "-")}, {Time.time - WokeAt:0} s after waking");
             return made;
         }
         // where they go after the route. CW-18: the crash fires are many now and spread over the field, so "the strongest fire" could be
@@ -614,7 +614,7 @@ namespace GE.Survival.CrashWatch
         // them) when one burns within patrolToFireM of him, else for him
         Vector3 Strongest()
         {
-            Vector3 me = one != null && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SpawnAt; Vector3 best = me; float bd = S.patrolToFireM;
+            Vector3 me = one != null && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SiteAt; Vector3 best = me; float bd = S.patrolToFireM;
             for (int i = 0; i < r.FireWood.Count && i < r.FirePoints.Count; i++) { float kw = 0f; foreach (var p in r.FireWood[i]) foreach (var g in p.S) kw += g.Kw; float d = Flat(r.FirePoints[i] - me).magnitude; if (kw > 0.5f && d < bd) { bd = d; best = r.FirePoints[i]; } }
             if (r.HullNightLaid) { float kw = 0f; foreach (var p in r.HullFireWood) foreach (var g in p.S) kw += g.Kw; float d = Flat(r.HullFireAt - me).magnitude; if (kw > 0.5f && d < bd) { bd = d; best = r.HullFireAt; } }
             return best;
@@ -628,15 +628,15 @@ namespace GE.Survival.CrashWatch
             RocksTick(); WreckTick(); if (ProbeHold) return; // a probe steers the swarm itself
             if (Swarm)
             {
-                Vector3 me = one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SpawnAt; Vector3 want = r.SpawnAt; SwarmSleeper near = null;
+                Vector3 me = one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SiteAt; Vector3 want = r.SiteAt; SwarmSleeper near = null;
                 foreach (var sl in CrashWatchSleepers.Made) { if (!sl || sl.Taken) continue; bool mine = (Swarm.Site - sl.transform.position).sqrMagnitude < 1f; if (Flat(sl.transform.position - me).magnitude < (mine ? 110f : 90f)) { want = sl.transform.position; near = sl; break; } }
-                if ((Swarm.Site - want).sqrMagnitude > 1f) { Swarm.SetSite(want); Swarm.FollowPlayer = false; Swarm.Target = near ? near.FireSpot : r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; if (near) SiteOuts++; else SiteBacks++; Debug.Log(near ? "CW-17 patrol: he is at a sleeper, the swarm's map is round it" : "CW-17 patrol: the swarm's map is round the crash again"); }
+                if ((Swarm.Site - want).sqrMagnitude > 1f) { Swarm.SetSite(want); Swarm.FollowPlayer = false; Swarm.Target = near ? near.FireSpot : r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SiteAt; if (near) SiteOuts++; else SiteBacks++; Debug.Log(near ? "CW-17 patrol: he is at a sleeper, the swarm's map is round it" : "CW-17 patrol: the swarm's map is round the crash again"); }
             }
             float now = Time.time - WokeAt, hour = Evening(one.Clock.HourNow);
             if (AxeAtS < 0f && r.AxeTaken) AxeAtS = now;
             bool late = hour >= Evening(S.noSpawnAfterHour);
             // SLEEPER-FIX-1 (Coder 4 12-24): a patrol that comes due while the swarm's map is round a sleeper found its crash route off the map: 0 of 3 were made and it never came again. It is HELD until the map is the crash's again (he is past 110 m from the sleeper), then made
-            bool held = (Swarm && (Swarm.Site - r.SpawnAt).sqrMagnitude > 1f) || (!S.ownJobOn && !RouteOnGround(0)); /* and the fine ground must lie under the route's start: it follows him, and a body is not made off it (the gate found 0 of 3 the frame the map came back) */ if (held && !heldSaid && Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { heldSaid = true; PatrolsHeld++; Debug.Log($"CW-17 patrol: due {now:0} s after waking, HELD: the swarm's map is round a sleeper or the fine ground is not under the route's start"); }
+            bool held = (Swarm && (Swarm.Site - r.SiteAt).sqrMagnitude > 1f) || (!S.ownJobOn && !RouteOnGround(0)); /* and the fine ground must lie under the route's start: it follows him, and a body is not made off it (the gate found 0 of 3 the frame the map came back) */ if (held && !heldSaid && Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { heldSaid = true; PatrolsHeld++; Debug.Log($"CW-17 patrol: due {now:0} s after waking, HELD: the swarm's map is round a sleeper or the fine ground is not under the route's start"); }
             if (Patrol1AtS < 0f && !held && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { Patrol1AtS = now; SpawnPatrol(S.patrolN, 0); visitFirstH = hour; Visits = 1; }
             // PLAY-FIX-6 (4; the director 12-28: "More enemy through out the night"): the night from the first visit to its end (12 h after the start hour) is cut into nightVisits equal parts, one visit at the start of each;
             // the same machines, the same number. The later ones come by route B or C (by seed and turn; A if that route's start is off the fine ground). Each visit loses him visitStayH game hours after it came
@@ -650,7 +650,7 @@ namespace GE.Survival.CrashWatch
             if (!Swarm) return;
             Live();
             if (S.ownJobOn) { OwnJobTick(); return; } // OWN-JOB-1: their own job, their own sight; none leaves by the clock
-            if (!Left && hour >= leaveAtH) { Left = true; Life.Lost = true; { var e = RoutePoint(0, 9999f, out _); var o = Flat(e - r.SpawnAt); Swarm.Target = e + (o.sqrMagnitude > 1f ? o.normalized : Vector3.forward) * 150f; } MarkWalkedOff(); Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
+            if (!Left && hour >= leaveAtH) { Left = true; Life.Lost = true; { var e = RoutePoint(0, 9999f, out _); var o = Flat(e - r.SiteAt); Swarm.Target = e + (o.sqrMagnitude > 1f ? o.normalized : Vector3.forward) * 150f; } MarkWalkedOff(); Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
             if (Left) GoneTick();
             if (!Left && Time.time - strongT > 0.5f)
             {
@@ -671,7 +671,7 @@ namespace GE.Survival.CrashWatch
             if (standDone || !S.standOn) return;
             if (!axe) { axe = FindAnyObjectByType<WoodAxe>(); return; }
             if (ns == null || !ns.Done || ns.Fall == null || r.T.Ground == null) return;
-            if (!r.T.Ground.Contains(r.SpawnAt.x, r.SpawnAt.z) || Time.time < standNext) return; standNext = Time.time + 1f; standTries++;
+            if (!r.T.Ground.Contains(r.SiteAt.x, r.SiteAt.z) || Time.time < standNext) return; standNext = Time.time + 1f; standTries++;
             var rng = new System.Random(r.T.Seed * 131 + 17); var g = r.T.Ground; Vector3 best = Vector3.zero; float bs = float.MaxValue, bestRise = 0f; int tried = 0;
             float lo = Mathf.Min(S.standM.x, S.standM.y), hi = Mathf.Max(S.standM.x, S.standM.y), a0 = (float)rng.NextDouble() * 360f;
             // a place every tree of which lies in the ring (measured as the cleared zone measures), on the gentlest ground found
@@ -680,11 +680,11 @@ namespace GE.Survival.CrashWatch
                 float ang = a0 + k * 5f; var d = Quaternion.Euler(0f, ang, 0f) * Vector3.forward;
                 for (float m = lo; m <= hi + 60f; m += 5f)
                 {
-                    var p = r.SpawnAt + d * m; if (!g.Contains(p.x, p.z)) break; float z = r.ZoneDist(p); if (m == lo) standRays++;
+                    var p = r.SiteAt + d * m; if (!g.Contains(p.x, p.z)) break; float z = r.ZoneDist(p); if (m == lo) standRays++;
                     if (z < lo + 12f || z > hi - 12f) continue; tried++;
                     float y = r.T.Gen.Height(p.x, p.z), slope = 0f; // the bare ground's own rise: gentle ground, and no farther from where he wakes than it must be
                     foreach (var o in new[] { Vector3.forward, Vector3.right, Vector3.back, Vector3.left }) { var q = p + o * 10f; slope = Mathf.Max(slope, Mathf.Abs(r.T.Gen.Height(q.x, q.z) - y)); }
-                    if (float.IsNaN(slope) || float.IsNaN(y)) continue; float score = slope + Flat(p - r.SpawnAt).magnitude * 0.02f; if (score < bs) { bs = score; bestRise = slope; best = new Vector3(p.x, G(p.x, p.z), p.z); }
+                    if (float.IsNaN(slope) || float.IsNaN(y)) continue; float score = slope + Flat(p - r.SiteAt).magnitude * 0.02f; if (score < bs) { bs = score; bestRise = slope; best = new Vector3(p.x, G(p.x, p.z), p.z); }
                 }
             }
             if (bs == float.MaxValue) { StandNote = $"no place found in the ring (try {standTries}: {standRays} of 72 lines had ground at {lo:0} m, {tried} places in the ring): no stand planted"; if (standTries >= 20) { standDone = true; Debug.LogWarning("CW-17 stand: " + StandNote); } standRays = 0; return; }
@@ -703,7 +703,7 @@ namespace GE.Survival.CrashWatch
                     Stand.Add(tree); ns.Fall.Add(tree, true); break;
                 }
             }
-            StandNote = $"{Stand.Count} thin dead trees ({butt:0} cm at the butt, {h:0.0} m) around a spot {Flat(best - r.SpawnAt).magnitude:0} m from the wake spot, {r.ZoneDist(best):0} m from the nearest crash fire; ground rise over 10 m there {bestRise:0.0} m; {tried} places looked at";
+            StandNote = $"{Stand.Count} thin dead trees ({butt:0} cm at the butt, {h:0.0} m) around a spot {Flat(best - r.SiteAt).magnitude:0} m from the wake spot, {r.ZoneDist(best):0} m from the nearest crash fire; ground rise over 10 m there {bestRise:0.0} m; {tried} places looked at";
             Debug.Log("CW-17 stand: " + StandNote);
         }
 
