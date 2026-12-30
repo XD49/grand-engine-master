@@ -16,3 +16,5 @@ Lead's stand-ins (not his words): refund = share of health, rounded down; repair
 
 **Why:** the pack and bar stay free of piece items; logs (hauled, never in the pack) can pay for beams; one way to build, repair and remove.
 **How to apply:** never propose a build tab or crafted building pieces. Related: [[crafting-mechanic-12-16]], [[inventory-direction-12-16]], [[work-mode-weapon-mode]].
+
+**30 Dec night:** the director saw the office's finished BUILD-SYSTEM-1 plan and drawings in the office chat and typed "Start this plan" (office mail 153658): office/build-system-1 a850d8549, fourteen steps, 43-56 days (office guess), all behind switch grid.frame OFF. He then asked the Lead "can we let office continue do it?" (building was a home coder's job; OWNERS had Loop/Grid + BuildPlay as "Lead holds"). Lead ruled YES: the office owns Loop/Grid and BuildPlay for this job; OWNERS.md to be updated with the next trunk move. The Lead has NOT read the plan a850d8549 yet.
