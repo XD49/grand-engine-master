@@ -48,7 +48,7 @@ namespace GE.Survival.Place.EditorTools
             double tiers = Ms(() => { var _ = g.Valley.Tiers; }); var site = CwLayerSheets.At(t, seed); g.Stamps = new LandStamps(); double layout = Ms(() => l = CrashLayout.Make(g, site, CrashLayout.WindTowardDeg(g, site)));
             var at = l.Ok ? new Vector2(l.Stand.x, l.Stand.y) : new Vector2(site.x, site.z); var L = new Land { Seed = seed, G = g, S = S, Crash = new Vector3(at.x, g.Height(at.x, at.y), at.y), Mid = new Vector2(0.5f * Land12k.WorldM, 0.5f * Land12k.WorldM) - g.Valley.SpawnM }; L.Eye = Eye(L);
             Say($"the land: {bare:0} ms the first time, {bare2:0} the second; with the dead forest {wood:0} (so the forest's middle costs {wood - bare2:0}); the four tiers {tiers:0} ms; the crash's layout {layout:0} ms, its place {(l.Ok ? "found" : "NOT found")}");
-            Today(L); Point(L); Exact(L); Items(L); Ring(L); World(L);
+            Today(L); Point(L); Exact(L); Fast(L); Items(L); Ring(L, false); Ring(L, true); World(L);
         }
         // the Watcher's stand-in eye, as CwStartPlaces has it
         static Vector3 Eye(Land L)
@@ -81,6 +81,22 @@ namespace GE.Survival.Place.EditorTools
             Say($"one point, one thread, {N} places over the whole land, microseconds: height {h * 1000:0.0}, slope {sl * 1000:0.0}, sub-biome {sub * 1000:0.0}, tier {ti * 1000:0.0}, water here {wl * 1000:0.0}, water within 4 m {w4 * 1000:0.0}, within 25 m {w25 * 1000:0.0}; the whole point call with water to 4 m {i4 * 1000:0.0}, to 29 m {i29 * 1000:0.0}, to 64 m {i64 * 1000:0.0}; a rare row's cheap rules, stopped at the first that fails {all * 1000:0.0} ({c + (f > 0 ? 0 : 1)})");
         }
 
+        // the same two questions asked cheaply: the straight way's steepest 2 m step from the heights alone (today's also counts the metres near water, which no rule asks), stopped at the first over it; and water within a reach as yes or no
+        static float WayFast(TerrainGen g, Vector3 a, Vector2 b, float stopOver)
+        {
+            float len = new Vector2(b.x - a.x, b.y - a.z).magnitude, worst = 0f; int n = Mathf.Max(1, Mathf.CeilToInt(len / 2f)); float h0 = g.Height(a.x, a.z);
+            for (int i = 1; i <= n; i++) { float h = g.Height(Mathf.Lerp(a.x, b.x, i / (float)n), Mathf.Lerp(a.z, b.y, i / (float)n)); worst = Mathf.Max(worst, Mathf.Atan(Mathf.Abs(h - h0) / (len / n)) * Mathf.Rad2Deg); h0 = h; if (worst > stopOver) return worst; }
+            return worst;
+        }
+        static void Fast(Land L)
+        {
+            var S = L.S; var g = L.G; var way = new List<double>(); var dry = new List<double>(); int wayOff = 0, dryOff = 0; for (int k = 0; k < RingN; k++)
+            {
+                var p = RingSpot(L, k); bool a = false, b = false; double w = Ms(() => a = WayFast(g, L.Crash, p, S.sleeperWayDeg) <= S.sleeperWayDeg), d = Ms(() => b = !g.Valley.WaterWithin(p.x, p.y, S.sleeperWaterM)); if (k >= 4) { way.Add(w); dry.Add(d); }
+                if (a != (CrashWatchSleepers.Way(g, L.Crash, new Vector3(p.x, 0f, p.y), out _) <= S.sleeperWayDeg)) wayOff++; if (b != (g.Info(p.x, p.y, S.sleeperWaterM + 4f).WaterDist > S.sleeperWaterM)) dryOff++;
+            }
+            Say($"the same questions asked cheaply, one thread, all {RingN} spots of the ring: the straight way from the heights alone {Spread(way)}, another answer than today's on {wayOff} spots; water within {S.sleeperWaterM:0} m as yes or no {Spread(dry)}, another answer on {dryOff}");
+        }
         static void Exact(Land L)
         {
             var S = L.S; var g = L.G; var rays = new List<double>(); var stop = new List<double>(); var dry = new List<double>(); var seen = new List<double>(); var way = new List<double>(); var whole = new List<double>(); var far = new List<double>();
@@ -96,7 +112,11 @@ namespace GE.Survival.Place.EditorTools
         static void Items(Land L)
         {
             var table = Resources.Load<ItemTable>("ItemTable"); var hidden = new HashSet<string> { "boughs" }; /* CampSettings.hideItemIds, as the game */ var land = new ValleyLandFacts(L.G); var placer = new ItemPlacer(table, land, L.Seed) { Hidden = hidden }; placer.CellOf(L.Crash.x, L.Crash.z, out int cx, out int cz);
-            var row = new List<double>(); int things = 0; for (int z = -5; z < 5; z++) for (int x = -5; x < 5; x++) { int a = x, b = z; row.Add(Ms(() => things += placer.Cell(cx + a, cz + b).Count)); }
+            var row = new List<double>(); int things = 0; for (int z = -5; z < 5; z++) for (int x = -5; x < 5; x++) { int a = x, b = z; row.Add(Ms(() => things += placer.Cell(cx + a, cz + b).Count)); } var rowAt = row.ToArray();
+            var first = new List<string>(); foreach (var q in table.rows) first.Add(q.id); var cost = new List<(string id, double ms, int n)>(); int slow = 0; for (int i = 1; i < 100; i++) if (rowAt[i] > rowAt[slow]) slow = i;
+            foreach (var id in new HashSet<string>(first)) { if (hidden.Contains(id)) continue; var only = new HashSet<string>(first); only.Remove(id); var one = new ItemPlacer(table, new ValleyLandFacts(L.G), L.Seed) { Hidden = only }; int n = 0; double ms = Ms(() => { for (int z = -5; z < 5; z++) for (int x = -5; x < 5; x++) n += one.Cell(cx + x, cz + z).Count; }); cost.Add((id, ms, n)); }
+            cost.Sort((p, q) => q.ms.CompareTo(p.ms)); string by = ""; for (int i = 0; i < Mathf.Min(6, cost.Count); i++) by += $" {cost[i].id} {cost[i].ms / 100.0:0.00} ms ({cost[i].n} things);"; double alone = Ms(() => new ItemPlacer(table, new ValleyLandFacts(L.G), L.Seed) { Hidden = hidden }.Cell(cx - 5 + slow % 10, cz - 5 + slow / 10));
+            Say($"those 100 cells by kind, each kind alone on a fresh placer, ms a cell on the mean, the dearest first:{by} the slowest cell was number {slow + 1} in the order, {rowAt[slow]:0} ms; made alone and first {alone:0} ms");
             var lone = new List<double>(); int there = 0; for (int k = 0; k < 40; k++) { var p = Any(L, k, 30); placer.CellOf(p.x, p.y, out int x, out int z); lone.Add(Ms(() => there += placer.Cell(x, z).Count)); }
             Say($"one cell of items (64 m, all rows, one thread; hidden rows: {string.Join(", ", hidden)}): the 100 cells round the crash, in the dead forest, in order: {Spread(row)}, {things} things; 40 lone cells anywhere, each with its neighbours' spots to work out: {Spread(lone)}, {there} things");
         }
@@ -104,11 +124,11 @@ namespace GE.Survival.Place.EditorTools
         const int RingN = 256;
         static Vector2 RingSpot(Land L, int k) { var m = L.S.sleeperRingM; float a = H01(L.Seed, 40, k, 0, 1) * 2f * Mathf.PI, d = Mathf.Sqrt(Mathf.Lerp(m.x * m.x, m.y * m.y, H01(L.Seed, 40, k, 0, 2))); return new Vector2(L.Crash.x + Mathf.Cos(a) * d, L.Crash.z + Mathf.Sin(a) * d); }
         // the sleepers' row of the page: 256 spots of the ring by rank, the cheap rules, the exact check only on a spot whose turn it is, the first three that fit; the wishes dropped one by one
-        static void Ring(Land L)
+        static void Ring(Land L, bool cheaply)
         {
             var S = L.S; var g = L.G; int cheap = 0, dry = 0, flat = 0, seen = 0, easy = 0, land = 0, all = 0; var order = new int[RingN]; for (int k = 0; k < RingN; k++) order[k] = k; System.Array.Sort(order, (a, b) => H01(L.Seed, 40, a, 0, 3).CompareTo(H01(L.Seed, 40, b, 0, 3)));
             bool Near(Vector2 p, out bool dryHere) { dryHere = g.Valley.WaterLevel(p.x, p.y) <= g.Height(p.x, p.y); return dryHere && g.SlopeDeg(p.x, p.y) <= S.sleeperRayDeg; }
-            for (int k = 0; k < RingN; k++) // every spot, every rule: what each lets through by itself
+            if (!cheaply) for (int k = 0; k < RingN; k++) // every spot, every rule: what each lets through by itself
             {
                 var p = RingSpot(L, k); bool c = Near(p, out bool d0), d = g.Info(p.x, p.y, S.sleeperWaterM + 4f).WaterDist > S.sleeperWaterM, f = CrashWatchSleepers.Steepest(g, p.x, p.y, S.sleeperRayM, S.sleeperRayDeg) <= S.sleeperRayDeg, s = CrashWatchRocks.LandSeen(g, L.Eye, p.x, p.y); if (d0) land++; if (c) cheap++; if (d) dry++; if (f) flat++; if (s) seen++;
                 if (c && d && f && s) { all++; if (CrashWatchSleepers.Way(g, L.Crash, new Vector3(p.x, 0f, p.y), out _) <= S.sleeperWayDeg) easy++; }
@@ -122,14 +142,14 @@ namespace GE.Survival.Place.EditorTools
                     foreach (int k in order)
                     {
                         if (won.Count >= S.sleeperN) break; if (state[k] < 0) continue; var p = RingSpot(L, k); bool no = (p - c0).magnitude < S.sleeperApartM; foreach (var w in won) if ((p - w).magnitude < S.sleeperApartM || wish < 2 && Vector2.Angle(p - c0, w - c0) < S.sleeperTurnDeg) no = true; if (no) continue;
-                        if (state[k] == 0) { cheaps++; if (!Near(p, out _)) { state[k] = -1; continue; } checks++; state[k] = (sbyte)(g.Info(p.x, p.y, S.sleeperWaterM + 4f).WaterDist > S.sleeperWaterM && CrashWatchSleepers.Steepest(g, p.x, p.y, S.sleeperRayM, S.sleeperRayDeg) <= S.sleeperRayDeg && CrashWatchRocks.LandSeen(g, L.Eye, p.x, p.y) ? 1 : -1); if (state[k] < 0) continue; }
-                        if (wish == 0) { if (way[k] < 0f) { ways++; way[k] = CrashWatchSleepers.Way(g, L.Crash, new Vector3(p.x, 0f, p.y), out _); } if (way[k] > S.sleeperWayDeg) continue; }
+                        if (state[k] == 0) { cheaps++; if (!Near(p, out _)) { state[k] = -1; continue; } checks++; state[k] = (sbyte)((cheaply ? !g.Valley.WaterWithin(p.x, p.y, S.sleeperWaterM) : g.Info(p.x, p.y, S.sleeperWaterM + 4f).WaterDist > S.sleeperWaterM) && CrashWatchSleepers.Steepest(g, p.x, p.y, S.sleeperRayM, S.sleeperRayDeg) <= S.sleeperRayDeg && CrashWatchRocks.LandSeen(g, L.Eye, p.x, p.y) ? 1 : -1); if (state[k] < 0) continue; }
+                        if (wish == 0) { if (way[k] < 0f) { ways++; way[k] = cheaply ? WayFast(g, L.Crash, p, S.sleeperWayDeg) : CrashWatchSleepers.Way(g, L.Crash, new Vector3(p.x, 0f, p.y), out _); } if (way[k] > S.sleeperWayDeg) continue; }
                         won.Add(p);
                     }
                 }
             });
-            Say($"the sleepers' rule on the row's {RingN} spots of the ring ({S.sleeperRingM.x:0} to {S.sleeperRingM.y:0} m): dry at the spot {land}, and not steep there {cheap}; by itself: no water within {S.sleeperWaterM:0} m {dry}, nothing over {S.sleeperRayDeg:0} degrees within {S.sleeperRayM:0} m {flat}, seen by the Watcher {seen}; EVERY must {all} = 1 in {(all > 0 ? (float)RingN / all : 0f):0.0}; of those with a straight way of {S.sleeperWayDeg:0} degrees or less {easy}");
-            Say($"the row's choice on ONE thread: {won.Count} of {S.sleeperN} placed in {ms:0.0} ms, wishes dropped: {dropped}; {cheaps} spots read by the cheap rules, {checks} exact checks, {ways} straight ways");
+            if (!cheaply) Say($"the sleepers' rule on the row's {RingN} spots of the ring ({S.sleeperRingM.x:0} to {S.sleeperRingM.y:0} m): dry at the spot {land}, and not steep there {cheap}; by itself: no water within {S.sleeperWaterM:0} m {dry}, nothing over {S.sleeperRayDeg:0} degrees within {S.sleeperRayM:0} m {flat}, seen by the Watcher {seen}; EVERY must {all} = 1 in {(all > 0 ? (float)RingN / all : 0f):0.0}; of those with a straight way of {S.sleeperWayDeg:0} degrees or less {easy}");
+            string at = ""; foreach (var w in won) at += $" ({w.x:0}, {w.y:0})"; Say($"the row's choice on ONE thread{(cheaply ? ", asked cheaply" : "")}: {won.Count} of {S.sleeperN} placed in {ms:0.0} ms, wishes dropped: {dropped}; {cheaps} spots read by the cheap rules, {checks} exact checks, {ways} straight ways; the places:{at}");
         }
 
         // the whole world's list of rare things: 12 rows alike, 4 spots a row in each 600 m district, 25 taken of each, 300 m from its own kind, the 36 rays on whoever's turn it is
