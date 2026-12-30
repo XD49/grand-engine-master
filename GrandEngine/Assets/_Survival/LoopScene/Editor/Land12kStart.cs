@@ -156,7 +156,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (s > 15f)
                 {
                     float w = windSum / Mathf.Max(1, windN), o = openSum / Mathf.Max(1, windN), eat = (kgFrom - FireKg()) / Mathf.Max(0.1f, Time.time - kgAt) * 60f; Check(windN > 20 && o > 5f, $"a fire burns in a real wind: {windN} readings, {o:0.0} m/s in the open");
-                    if (step == 16) { windIn = w / Mathf.Max(0.1f, o); eatIn = eat; Say($"  the fire's own wind {w:0.0} m/s with the forest's shelter, it eats {eat:0.000} kg a minute"); hookWas = snow.StandShelter; snow.StandShelter = null; Say($"  what else shelters the fire there: the land and walls {snow.FireShelterAt(fireAt):0.00}, the forest {Mathf.Clamp01(hookWas != null ? hookWas(fireAt) : 0f):0.00}"); step = 17; stepAt = now; kgFrom = -1f; }
+                    if (step == 16) { windIn = w / Mathf.Max(0.1f, o); eatIn = eat; Say($"  the fire's own wind {w:0.0} m/s with the forest's shelter, it eats {eat:0.000} kg a minute"); hookWas = snow.StandShelter; snow.StandShelter = null; Say($"  what else shelters the fire there: the land and walls {snow.FireShelterAt(fireAt):0.00}, the forest {Mathf.Clamp01(hookWas != null ? hookWas(fireAt) : 0f):0.00}, the drifted snow and a ring of stones {DriftShelter():0.00}"); step = 17; stepAt = now; kgFrom = -1f; }
                     else { snow.StandShelter = hookWas; float bare = w / Mathf.Max(0.1f, o); Say($"  the fire's own wind {w:0.0} m/s with that shelter taken away (FORCED), it eats {eat:0.000} kg a minute"); Check(windIn < 0.05f && bare > 0.2f, $"the forest shelters a fire: {100f * windIn:0} % of the open wind reaches it, {100f * bare:0} % without the forest's shelter"); snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm); if (nightRig) nightRig.enabled = true; step = 5; }
                 }
             }
@@ -228,6 +228,8 @@ namespace GE.Survival.LoopScene.EditorTools
             }
             Say($"  FORCED for the fire: 7 branches laid alight at {fireAt.x:0}, {fireAt.z:0}, {FireKg():0.0} kg");
         }
+        // the part of the fire's own shelter the rays above do not know: the drift window's horizon and the cobble ring
+        static float DriftShelter() { var g = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>().W.Snow as GE.Survival.FireScene.GridWoodSnow; if (g == null) return -1f; var was = g.RayShelter; g.RayShelter = null; float v = g.ShelterAt(new Vector2(fireAt.x, fireAt.z)); g.RayShelter = was; return v; }
         static float FireKg() { float k = 0f; foreach (var w in laid) k += w.Kg; return k; }
         static GE.Survival.Fire.WoodGroup FireGroup() { var rig = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); foreach (var g in rig.W.Groups) if ((new Vector2(g.At.x - fireAt.x, g.At.z - fireAt.z)).magnitude < 1.5f) return g; return null; }
         static void FireStills(TerrainOne t)
