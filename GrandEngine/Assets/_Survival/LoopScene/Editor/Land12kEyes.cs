@@ -44,7 +44,7 @@ namespace GE.Survival.LoopScene.EditorTools
         {
             IEnumerator Wait(float s) { float a = Time.time; while (Time.time - a < s) yield return null; }
             var pl = t.Player; var f = t.Gen.Valley.Forest; var o = Object.FindAnyObjectByType<GE.Survival.One.OneRig>(); var sn = o.Snow; var wakeAt = pl.transform.position; float wakeYaw = t.Camera.Yaw; var wake = new Vector2(wakeAt.x, wakeAt.z); var dir = (f.Centre - wake).normalized;
-            WoodNear(t, wake); ClockTo(false); eyesNight = Object.FindAnyObjectByType<GE.Survival.FireScene.NightScene>(); if (eyesNight) eyesNight.enabled = false; Say("  FORCED through all of this: warmth and health full, the night scene off, the weather held");
+            fw = GE.Survival.Camp.ForestWood.I; WoodNear(t, wake); ClockTo(false); eyesNight = Object.FindAnyObjectByType<GE.Survival.FireScene.NightScene>(); if (eyesNight) eyesNight.enabled = false; Say("  FORCED through all of this: warmth and health full, the night scene off, the weather held");
             // the walk: his own body pushed at 2.5 m/s, no key: hulls, trunks and banks stop him. Out the way he looks first, then to the live forest and 60 m into it
             sn.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm);
             {
