@@ -287,7 +287,7 @@
 
 - **Its name in the file:** `signals.list`
 - **What it does:** fires and shots are written to one list, and whoever wants to notice them reads it there. Nothing in play should change. How often fires are written is the row `signals.fire_every_s`; how long a shot stays is `signals.shot_keep_s`.
-- **Not finished:** the patrol does not read the list yet; it sees fires and hears shots its own way, on or off.
+- **Who reads it:** a raid (shots) and the patrol (fires and shots). Off, both find them their own way, as before.
 - **Default: OFF.** Off is how it is today.
 - **To turn it on:** write `signals.list,1`
 - **To turn it off again:** delete the row, or write `signals.list,0`

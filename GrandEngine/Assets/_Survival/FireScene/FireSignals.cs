@@ -24,7 +24,11 @@ namespace GE.Survival.FireScene
         /// <summary>The gun's one line at each place it fires. It stands here because the gun's assembly knows this one already</summary>
         public static void Shot(object by, Vector3 at, float now) { if (Sig.On) Sig.Once(SignalKind.Shot, by, at, 1f, now, Sig.Set.shotKeepS); }
 
-        // For a listener that already knows this assembly (the patrol, which does not read the list yet)
+        // For a listener that already knows this assembly (the patrol)
+        /// <summary>Is the list kept now (signals.list)?</summary>
+        public static bool Listed => Sig.On;
+        /// <summary>How often the fires are written, s: a listener may be this late</summary>
+        public static float FiresEveryS => Mathf.Max(0.1f, Sig.Set.fireEveryS);
         /// <summary>The shots so far: the list's count when it is on, else the gun's own. The two do not start together: begin afresh when the switch is turned</summary>
         public static int Shots(int gunShots) => Sig.On ? Sig.Made(SignalKind.Shot) : gunShots;
         /// <summary>All burning wood within m of a place, kW, measured flat, a torch in a hand too</summary>
