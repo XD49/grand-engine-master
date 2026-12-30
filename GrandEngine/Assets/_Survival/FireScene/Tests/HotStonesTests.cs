@@ -9,7 +9,8 @@ namespace GE.Survival.FireScene.Tests
     public class HotStonesTests
     {
         readonly object a = new object(), b = new object();
-        [TearDown] public void End() { HotStones.On = false; }
+        [SetUp] public void Begin() { HotStones.Forget(); }
+        [TearDown] public void End() { HotStones.On = false; HotStones.Forget(); }
 
         static WoodFire FireAt(Vector3 at, float kw, float radius = 0.3f)
         {

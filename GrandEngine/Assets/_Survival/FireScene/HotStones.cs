@@ -27,7 +27,9 @@ namespace GE.Survival.FireScene
         struct Kept { public float C, S, Kg; public Vector3 At; }
         static readonly Dictionary<object, Kept> kept = new Dictionary<object, Kept>();
         static readonly List<object> drop = new List<object>();
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { kept.Clear(); drop.Clear(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Forget(); }
+        /// <summary>Drops every kept number (a new world, a load, a test)</summary>
+        public static void Forget() { kept.Clear(); drop.Clear(); }
 
         /// <summary>A cobble's temperature now, C (the air when it has no number)</summary>
         public static float C(object thing, float airC) => thing != null && kept.TryGetValue(thing, out var k) ? k.C : airC;
