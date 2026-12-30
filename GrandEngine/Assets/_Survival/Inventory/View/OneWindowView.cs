@@ -314,6 +314,7 @@ namespace GE.Survival.Inventory
         public RectTransform WindowRt => win;
         /// <summary>A gear slot's row, read by the caller (which knows the game's flags): what it holds today, and whether it shows a charge</summary>
         public string HoldsToday(int g) => g >= 0 && g < Book.Slots.Count ? Book.Slots[g].HoldsToday : null;
+        public int SlotIndex(string id) => Book.Slots.FindIndex(s => s.Id == id);
         public bool Charged(int g) => g >= 0 && g < Book.Slots.Count && Book.Slots[g].Charge;
 
         // ---- small makers, as InventoryView's ----
