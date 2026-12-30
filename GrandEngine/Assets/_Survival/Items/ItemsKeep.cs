@@ -88,7 +88,18 @@ namespace GE.Survival.Items
             }
         }
 
-        void OnReloading() { takenAt.Clear(); Taken.Clear(); Reloads++; ClearAll(); }
+        void OnReloading() { takenAt.Clear(); Taken.Clear(); Reloads++; ClearAll(); if (T != null) takenSeed = T.Seed; }
+
+        // ITEMS-TAKEN-1: the taken list belongs to ONE land. A thing's key is its placement cell, kind and number, with no seed in it,
+        // so on another seed the same key names another thing: left alone, the list of the old land took things out of the new one (and
+        // was written into the new land's pages). Another seed empties it; the same seed made again (a restart, a scale step) keeps it.
+        int takenSeed = int.MinValue;
+        public void TakenForSeed(int seed)
+        {
+            if (seed == takenSeed) return;
+            bool first = takenSeed == int.MinValue; takenSeed = seed;
+            if (!first) { takenAt.Clear(); Taken.Clear(); dropTaken = false; }
+        }
 
         // things made before their page came in (a load): take away the ones now taken
         void DropTaken()
