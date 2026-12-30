@@ -92,7 +92,7 @@ def roof(x, y, n, m, cut=None):
             sh = [ROOF, "#cd8a63", "#e3b598", "#f3ddd0"][min(k, 3)]
             d.rectangle((x + cx * C, y + cz * C, x + cx * C + C, y + cz * C + C), fill=sh, outline=INK); d.text((x + cx * C + C / 2 - 4, y + cz * C + C / 2 - 8), str(k), fill=INK, font=fs)
 roof(rx, y3, 5, 5); d.text((rx, y3 + 5 * C + 6), "5 x 5: eave 0, the peak square starts at 2", fill=INK, font=fs)
-roof(rx + 6 * C, y3, 6, 4); d.text((rx + 6 * C, y3 + 4 * C + 6), "6 x 4: a ridge of two squares at 1", fill=INK, font=fs)
+roof(rx + 6 * C, y3, 6, 4); d.text((rx + 6 * C, y3 + 4 * C + 6), "6 x 4: the ridge runs along the middle", fill=INK, font=fs)
 roof(rx + 13 * C, y3, 5, 5, cut=lambda a, b: a >= 3 and b >= 3); d.text((rx + 13 * C, y3 + 5 * C + 6), "an L: the same sum; the inner corner dips to 0", fill=INK, font=fs)
 d.text((rx, y3 + 5 * C + 30), "0 = on the wall squares, solid down to the wall top: nothing open between wall and roof.", fill=INK, font=fs)
 im.save(os.path.join(out, "10_how_pieces_join.png"))
