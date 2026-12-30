@@ -302,6 +302,7 @@ namespace GE.Survival.Hud.EditorTools
                 yield return Kept(40);
                 O.Move.Place(Ground(he + new Vector3(0f, 0f, 26f)), 90f);
                 yield return Until(() => pages > 0, 30);
+                O.Move.Place(Ground(he + new Vector3(0f, 0f, 26f)), 90f); // the ground here is loaded only now: the first height was the far one's
                 yield return Kept(1);
                 var left = Wood.W.Pieces.FirstOrDefault(q => Vector2.Distance(new Vector2(q.Mid.x, q.Mid.z), new Vector2(away.x, away.z)) < 0.5f);
                 Say(left != null && OverSnow(left) < 0.06f && OverSnow(left) > -0.04f, $"a second after he is back its stick lies on the floor: {(left != null ? OverSnow(left) * 100f : -99f):0.0} cm over the drawn snow");
@@ -367,6 +368,7 @@ namespace GE.Survival.Hud.EditorTools
                 O.Move.Place(stand, 90f);
                 yield return Until(() => back, 30);
                 Wood.PageBack -= came;
+                O.Move.Place(Ground(stand), 90f); // the ground here is loaded only now: the first height was the far one's, 138 m up
                 Say(back, name + ": its page came back");
                 float t0 = Time.time;
                 foreach (float s in new[] { 1f, 3f, 6f, 12f, 25f })
@@ -377,6 +379,9 @@ namespace GE.Survival.Hud.EditorTools
                 }
             }
             FirePits.SmallOn = false;
+            Say(!Cold.Dead, "he lives");
+            GateInput.Begin();
+            yield return GateInput.Click();
             var feet = WorldFeet.I;
             O.Move.Place(Ground(he + new Vector3(0f, 0f, 12f)), 90f);
             yield return Kept(3);
@@ -384,6 +389,8 @@ namespace GE.Survival.Hud.EditorTools
             var w = GateInput.WalkTo(O.Valley.Camera, O.Valley.Player.transform, Ground(he + new Vector3(10f, 0f, 12f)), 0.6f, 30f);
             while (w.MoveNext()) { Keep(); yield return w.Current; }
             Log($"his steps: {feet.Lands - lands} landed, {feet.Prints - prints} prints; the last without one: {feet.LastWhy}; loose snow there {Loose(he + new Vector3(5f, 0f, 12f)) * 100f:0.0} cm");
+            GateInput.End();
+            yield return HollowStill("steps", Ground(he + new Vector3(5f, 0f, 12f)));
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
         }
         static float Loose(Vector3 p) => Fine.UntouchedTop(p.x, p.z) - O.Valley.Ground.FirmHeight(p.x, p.z);
