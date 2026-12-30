@@ -142,7 +142,8 @@ namespace GE.Survival.Hud.EditorTools
             // a full pack: shift from the bar is a no, said in the window
             while (true) { int at = EmptyPack(v); if (at < 0) break; Lay(v, "stick", 1, at); laid.Add(at); }
             int bar = -1; for (int i = 0; i < v.BarSlots; i++) if (v.Slots[i].Empty) { bar = i; break; }
-            if (bar >= 0) { Lay(v, "cobble", 1, bar); laid.Add(bar); }
+            string lone = "lens"; foreach (var id in new[] { "lens", "wire", "scrap", "rope" }) if (Count(v, id) == 0) { lone = id; break; } // a kind the pack holds none of: nothing to stack on
+            if (bar >= 0) { Lay(v, lone, 1, bar); laid.Add(bar); }
             yield return Kept(0.3);
             Say(Win.CountWritten.StartsWith("30"), $"the count reads \"{Win.CountWritten}\"");
             if (bar >= 0)
@@ -163,9 +164,12 @@ namespace GE.Survival.Hud.EditorTools
             Say(life, "the swarm is in this world");
             if (!life) { yield return Shut(bag); yield break; }
             life.enabled = true;
-            int called = life.Call(O.Valley.Player.transform.position, 400f), b0 = life.Bites;
+            var me = O.Valley.Player.transform.position; var sw = GE.Survival.Swarm.SwarmRig.I; int made = 0;
+            if (sw) { var from = Ground(me + new Vector3(12f, 0f, 0f)); made = sw.SpawnGroup(from, me - from, 4, GE.Survival.Swarm.SwarmRig.Shape.Line); } // as the crash watch sends a group
+            yield return Frames(2);
+            int called = life.Call(me, 60f), b0 = life.Bites;
             float t0 = Time.time; while (Time.time - t0 < 40f && life.Bites == b0) yield return null;
-            Say(life.Bites > b0 && Win.Open, $"called {called} of the swarm: {life.Bites - b0} bite(s) in {Time.time - t0:0} s, the window still open");
+            Say(life.Bites > b0 && Win.Open, $"{made} sent 12 m off, {called} called on him: {life.Bites - b0} bite(s) in {Time.time - t0:0} s, the window still open");
             yield return WindowStill("window_attacked");
             int a = Lay(v, "stick", 2, v.BarSlots), e = a >= 0 ? EmptyPack(v) : -1;
             if (a >= 0 && e >= 0)
