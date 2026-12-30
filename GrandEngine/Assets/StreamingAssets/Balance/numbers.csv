@@ -239,3 +239,6 @@ fire.shadow_min_kw,5,kW (stand-in; a burning stick is 1 to 3),0,100
 fire.shadow_area_m,30,m (stand-in),1,200
 fire.shadow_margin,0.25,share (stand-in),0,5
 fire.shadow_fade_s,0.8,seconds,0,10
+crash.low_berm_share,0.5,how much of a bank's height is left with crash.low_berm on (stand-in),0,1
+crash.low_berm_clear_m,2.5,m: no bank stands this near a hull with crash.low_berm on (stand-in),0,10
+crash.low_berm_ease_m,2.5,m more until a bank has its height again (stand-in),0.1,10

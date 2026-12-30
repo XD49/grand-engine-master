@@ -594,6 +594,7 @@ namespace GE.Survival.CrashWatch
             }
             foreach (var t in all) if (target.TryGetValue(t, out var p)) { if (targetR.TryGetValue(t, out var pr)) t.rotation = pr; t.position = p; } // parents first (the list is in that order)
             if (S.hullEndUnderM > 0f) { foreach (var k in new[] { "Mid", "Nose", "Tail" }) { hullQ[k] = tilt.TryGetValue(k, out var q0) ? q0 : Quaternion.identity; FitHull(all, k); } }
+            LowBermHulls(); if (lowHulls.Count > 0) Debug.Log("CW low berm: " + LowBermNote);
             foreach (var t in drape)
             {
                 var mf = t.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh || !mf.sharedMesh.isReadable) { if (t.name.StartsWith("COL_")) Debug.LogError("CRASHWATCH solid drift shape cannot be read: " + t.name); continue; }
@@ -614,7 +615,7 @@ namespace GE.Survival.CrashWatch
                     }
                     tl = nt;
                 }
-                for (int i = 0; i < vl.Count; i++) { var w = t.TransformPoint(vl[i]); w.y = G(w.x, w.z) + (w.y - baseY) + lift; vl[i] = t.InverseTransformPoint(w); }
+                for (int i = 0; i < vl.Count; i++) { var w = t.TransformPoint(vl[i]); w.y = G(w.x, w.z) + (lift > 0f ? w.y - baseY : LowBermUp(w, w.y - baseY)) + lift; vl[i] = t.InverseTransformPoint(w); }
                 var m = new Mesh { name = mf.sharedMesh.name + " (draped)", indexFormat = IndexFormat.UInt32 }; m.SetVertices(vl); m.SetTriangles(tl, 0); if (vl.Count == v0) { var src = mf.sharedMesh; if (src.uv.Length == v0) m.uv = src.uv; if (src.uv2.Length == v0) m.uv2 = src.uv2; if (src.colors32.Length == v0) m.colors32 = src.colors32; } else if (isBank) Debug.LogWarning("CRASHWATCH bank cut into smaller faces, its snow marks are lost: " + t.name); m.RecalculateBounds(); m.RecalculateNormals(); mf.sharedMesh = m;
                 if (lift > 0f) SootBands(t, m, vl, tl);
                 if (t.name.StartsWith("COL_") || ((Solid(t.name) || (isBank && S.banksSolid)) && !(isBank && colShapes))) { var mc = t.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = m; SolidParts++; } // CW-18: a bank he can stand on

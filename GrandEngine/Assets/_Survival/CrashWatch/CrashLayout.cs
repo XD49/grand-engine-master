@@ -87,8 +87,8 @@ namespace GE.Survival.CrashWatch
         public static bool ForestSideOn = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashForestSide") >= 0; public Vector2 FirstTry; // FirstTry: the first place tried, world xz
         // what the crash's stamps depend on besides the seed and the land: the switches and the rolled odds. Kept land (LAND-KEEP-1) is only taken again when this is the same
         static readonly System.Func<string> keyOf = KeyOf;
-        public static void ReadSheet() { R.OwnGougeFullShare = CrashWatchSheet.Early("crash.own_gouge_full_share", R.OwnGougeFullShare); } // the land is cut before the rig loads the sheet
-        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn), all = CrashWatchRig.RebuildOn(s, false); /* the land's own settings are in the key beside this, so its 12 km switch is not asked here */ if (on) ReadSheet(); return on ? $"crash rebuild{(all ? "" : " on the 12 km land only")} {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}/{R.OwnGougeFullShare}/{R.FireDryM}/{CrashTables.Key("crash_lanes")}/{CrashTables.Key("crash_fires")}/{CrashTables.Key("berms")}/{(s ? s.noTreeM : 0f)}{(ForestSideOn ? $"/forest side {R.ForestFanDeg}" : "")}" : "crash as played"; }
+        public static void ReadSheet() { R.OwnGougeFullShare = CrashWatchSheet.Early("crash.own_gouge_full_share", R.OwnGougeFullShare); if (LowBerm.On) LowBerm.ReadSheet(); } // the land is cut before the rig loads the sheet
+        static string KeyOf() { var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings"); bool on = CrashWatchRig.SwitchedOn(s) && (!s || s.crashOn), all = CrashWatchRig.RebuildOn(s, false); /* the land's own settings are in the key beside this, so its 12 km switch is not asked here */ if (on) ReadSheet(); return on ? $"crash rebuild{(all ? "" : " on the 12 km land only")} {R.OffFlatM}/{R.OffFlatSpareM}/{R.FirstPlaceLoM}/{R.FirstPlaceHiM}/{R.TypeSlideOdds}/{R.TypeBrokenOdds}/{R.TypeTumbledOdds}/{R.SideLyingOdds}/{R.SideOpenClearM}/{R.SideBedTurnDeg}/{R.SideWingFlatDeg}/{R.DriftHours}/{R.DriftWindMs}/{R.DriftMaxShare}/{R.DriftMarginM}/{R.DriftEdgeM}/{R.DriftWallEaseM}/{R.DriftFireClearM}/{R.DriftWayHalfM}/{R.DriftFloorShare}/{R.TornFromM}/{R.TornFromDeg}/{R.TornBuryShare}/{R.TornBareDeg}/{R.TornDustShare}/{R.TornDeepM}/{R.OwnGougeFullShare}/{R.FireDryM}/{CrashTables.Key("crash_lanes")}/{CrashTables.Key("crash_fires")}/{CrashTables.Key("berms")}/{(s ? s.noTreeM : 0f)}{(ForestSideOn ? $"/forest side {R.ForestFanDeg}" : "")}{LowBerm.Key}" : "crash as played"; }
         public CrashLane Lane; // layer 7: null without a forest
         static void CutLand(TerrainGen g, Vector3 site)
         {
@@ -357,7 +357,7 @@ namespace GE.Survival.CrashWatch
         {
             foreach (var p in Puts) if (Clash(p, q, gap)) return false;
             Vector2 ga = q.G0 - q.Fwd * q.GougeM, gb = q.G0; float gw = Mathf.Max(0.5f, q.F.GougeWidth * 0.5f) + R.GougeRimM, m = R.WaterMarginM + GridSlackM;
-            var mid = q.W((q.F.DugA + q.F.DugB) * 0.5f); var ahead = q.Fwd * (q.F.LowAlongHi - Vector2.Dot(mid - q.At, q.Fwd) + 1.5f); Vector2 ba = q.W(q.F.DugA) + ahead, bb = q.W(q.F.DugB) + ahead; float br = WidestAhead;
+            var mid = q.W((q.F.DugA + q.F.DugB) * 0.5f); var ahead = q.Fwd * (q.F.LowAlongHi - Vector2.Dot(mid - q.At, q.Fwd) + LowBerm.AheadM); Vector2 ba = q.W(q.F.DugA) + ahead, bb = q.W(q.F.DugB) + ahead; float br = WidestAhead;
             foreach (var k in Kernel()) if (q.Inside(k, R.KernelClearM) || SegDist(k, ga, gb) < gw + 0.75f || SegDist(k, ba, bb) < br + R.FireOffBankM + 0.25f) return false;
             for (float s = 0f; s <= LineLen; s += 3f) if (q.Inside(PathAt(s, 0f), WakePut.F.GougeWidth * 0.5f + 1f)) return false; // never across the wake hull's own line
             foreach (var p in Puts)
@@ -410,7 +410,7 @@ namespace GE.Survival.CrashWatch
         // the bank a sliding hull pushed up ahead of its dug-in edge: its two ends and how far it reaches (plain rim)
         void BankAhead(Put p, out Vector2 a, out Vector2 b, out float reach)
         {
-            var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + 1.5f); 
+            var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + LowBerm.AheadM); 
             a = p.W(p.F.DugA) + ahead; b = p.W(p.F.DugB) + ahead; reach = CrashBerm.Find("ahead", p.Name, out var bs) ? bs.Reach : 0f;
         }
         // a hull laid on a side: Art's model for it, turned; the pivot stands over its bed, so its "sink" is under zero
@@ -633,7 +633,7 @@ namespace GE.Survival.CrashWatch
                     float len = sb.RunLo + H01(Seed, run, 31) * (sb.RunHi - sb.RunLo), gap = sb.GapLo + H01(Seed, run, 32) * (sb.GapHi - sb.GapLo), s1 = Mathf.Min(s + len, far - 4f); run++;
                     if (Mathf.Abs((s + s1) * 0.5f - midS) > 17f + len * 0.5f)
                     {
-                        float hi = sb.HighAt(H01(Seed, run, 33)); var a = PathAt(s, side * off); var b = PathAt(s1, side * off); float brim = SoftRim(g, a, b, sb.Falloff, hi);
+                        float hi = LowBerm.High(sb.HighAt(H01(Seed, run, 33))); var a = PathAt(s, side * off); var b = PathAt(s1, side * off); float brim = SoftRim(g, a, b, sb.Falloff, hi);
                         bool hits = false; foreach (var kp in Kernel()) if (SegDist(kp, a, b) < sb.Half + brim + R.FireOffBankM + 0.25f) hits = true; // GUARD: no bank at the wake place's fires or pile
                         if (Type != 0) foreach (var hp in Puts) { if (!hp.WalkIn || hp.Wake) continue; foreach (var e in Edge(hp, 3f)) if (SegDist(e, a, b) < sb.Half + brim + 1f) hits = true; for (int e = 0; e <= 4; e++) if (hp.Inside(Vector2.Lerp(a, b, e / 4f), 1f)) hits = true; } // nor where a fallen hull lies
                         foreach (var hp in Puts) if (hp.Side != null) for (float k = 0f; k <= R.SideOpenClearM; k += 1f) if (SegDist(hp.OpenAt + hp.OpenOut * k, a, b) < sb.Half + brim) hits = true; // nor out from a side-lying hull's open end
@@ -645,8 +645,8 @@ namespace GE.Survival.CrashWatch
             // the snow and soil each hull pushed ahead of its dug-in edge
             foreach (var p in Puts)
             {
-                if (!p.WalkIn || p.Side != null) continue; /* a hull on its side rolled there: it pushed no bank ahead */ var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var a = p.W(p.F.DugA); var b = p.W(p.F.DugB); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + 1.5f);
-                if (!CrashBerm.Find("ahead", p.Name, out var ab)) continue; float hi = ab.HighAt(H01(Seed, Puts.IndexOf(p), 34)), rim = SoftRim(g, a + ahead, b + ahead, ab.Falloff, hi);
+                if (!p.WalkIn || p.Side != null) continue; /* a hull on its side rolled there: it pushed no bank ahead */ var mid = p.W((p.F.DugA + p.F.DugB) * 0.5f); var a = p.W(p.F.DugA); var b = p.W(p.F.DugB); var ahead = p.Fwd * (p.F.LowAlongHi - Vector2.Dot(mid - p.At, p.Fwd) + LowBerm.AheadM);
+                if (!CrashBerm.Find("ahead", p.Name, out var ab)) continue; float hi = LowBerm.High(ab.HighAt(H01(Seed, Puts.IndexOf(p), 34))), rim = SoftRim(g, a + ahead, b + ahead, ab.Falloff, hi);
                 Stamp(g, CrashBerm.Stamp(ab, "bank ahead of " + p.Name, a + ahead, b + ahead, hi, rim)); Banks.Add((a + ahead, b + ahead, ab.Half + rim));
             }
             // THE SHELF (director 12-29): on steep land the crash cuts a flat place beside the wake hull's open end for the pile and the near fire.
