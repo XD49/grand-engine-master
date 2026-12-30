@@ -33,11 +33,20 @@ namespace GE.Survival.Inventory
         public int Selected;                                // the bar place in the hand (0..BarSlots-1)
         public System.Func<string, int> StackOf = _ => 10;  // how many of a kind one place holds
         public int Version { get; private set; }            // bumps on every change (views redraw on it)
+        // PACK-WINDOW-1 step 3: the gear places (the window's equipment slots), after the bar and the pack in Moves' numbering; each holds one
+        // thing. Not in RoomFor, CountOf or Total: nothing lands there by itself and nothing there is spent. Empty unless the window sets them
+        public Slot[] Gear = new Slot[0];
+        public void SetGear(int n) { Gear = new Slot[n < 0 ? 0 : n]; for (int i = 0; i < Gear.Length; i++) Gear[i] = new Slot(); Version++; }
+        /// <summary>May a place (Moves' number) take a kind: the caller's rule (two-hand things off the bar and out of the pack, a gear slot's own
+        /// kinds). By default the bar and the pack take anything and the gear places nothing</summary>
+        public System.Func<int, string, bool> Takes;
+        internal void Changed() => Version++;
 
         public Inventory(int barSlots = 10, int packSlots = 30)
         {
             BarSlots = barSlots < 1 ? 1 : barSlots; PackSlots = packSlots < 0 ? 0 : packSlots;
             Slots = new Slot[BarSlots + PackSlots]; for (int i = 0; i < Slots.Length; i++) Slots[i] = new Slot();
+            Takes = (place, id) => place >= 0 && place < Slots.Length;
         }
         public int Size => Slots.Length;
         public Slot SelectedSlot => Slots[Selected];

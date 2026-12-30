@@ -28,12 +28,9 @@ namespace GE.Survival.Inventory.Make
         static void Tables() { TableReader.Define(Recipes()); TableReader.Define(Stations()); TableReader.Define(Tabs()); TableReader.Define(Slots()); }
     }
 
-    /// <summary>play.one_window: the one pack and make window (PACK-WINDOW-1). Off: the old pack panel and the bench list, unchanged</summary>
-    public static class OneWindow { public static bool On; }
-
     static class MakeSheetRows
     {
-        static void Rows() => SheetRows.SwStatic("play.one_window", () => OneWindow.On, v => OneWindow.On = v);
+        static void Rows() => SheetRows.SwStatic("play.one_window", () => GE.Survival.Inventory.OneWindow.On, v => GE.Survival.Inventory.OneWindow.On = v); // the value lives in Inventory/Moves.cs (the view reads it)
     }
 
     public struct Part { public string Id; public int N; }
