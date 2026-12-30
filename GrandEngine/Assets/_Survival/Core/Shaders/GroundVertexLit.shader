@@ -52,6 +52,7 @@ Shader "GE/Survival/GroundVertexLit"
             half4 _GE_WxPk; // the BAND fix: x = share of the packed tint kept by day (0 = none, 1 = all), y = day feather of the packed edge 0..1
             half _GE_BareDay; // PIT-LIGHT (director 12-17): by day bare ground takes this share of the air-colour lift (0 = off, night 0)
             half4 _GE_Rock; half4 _GE_RockCol; // ROCK-1 (PULL-1, Lead 12-17): x/y = cos of the slope where bare rock starts / is full, z = on (0 = off: as before), w = how much of the day air lift the rock keeps off
+            half _GE_SootBare; // SOOT-2: how strong soot is on bare ground, a share of its strength on snow (0 = none there)
             float4 _GE_Soot; float4 _GE_SootWin; float4 _GE_SootFarWin; half4 _GE_SootCol; // SOOT-1 (Core/SnowSoot sets them): x = on (0 = off: as before), y = soot in a full byte, z/w = where the fine cells give way to the coarse, m
             TEXTURE2D(_GE_SootNear); SAMPLER(sampler_GE_SootNear); TEXTURE2D(_GE_SootFar); SAMPLER(sampler_GE_SootFar);
             half4 _GE_Wx; // WX-DAY (the WX-0 port): rgb = the day air, a = how far flat open snow goes to it (0 = off: the look as before)
@@ -110,7 +111,7 @@ Shader "GE/Survival/GroundVertexLit"
 
             half4 frag (Varyings i) : SV_Target
             {
-                half3 baseCol = i.color.rgb; half bare = 0; half pkShow = 0;
+                half3 baseCol = i.color.rgb; half bare = 0; half pkShow = 0; half soot = 0;
                 if (i.cover.y > 0.5)
                 {
                     float2 q = i.positionWS.xz * _EdgeScale;
@@ -125,7 +126,7 @@ Shader "GE/Survival/GroundVertexLit"
                     pk *= 1.0 - smoothstep(_PackedNear, _PackedFar, distance(i.positionWS, _WorldSpaceCameraPos));
                     pkShow = pk * t;
                     baseCol = lerp(baseCol, _SnowColor.rgb * _Tint.rgb * lerp(half3(1, 1, 1), _PackedTint.rgb, pk), t); bare = 1 - t;
-                    if (_GE_Soot.x > 0) { half so = Soot(i.positionWS) * t; baseCol = lerp(baseCol, _GE_SootCol.rgb * _Tint.rgb, so * _GE_SootCol.a); pkShow *= 1 - so; } // SOOT-1: on the snow only, bare ground keeps its own look
+                    if (_GE_Soot.x > 0) { soot = Soot(i.positionWS); half so = soot * t; baseCol = lerp(baseCol, _GE_SootCol.rgb * _Tint.rgb, so * _GE_SootCol.a); pkShow *= 1 - so; } // SOOT-1: on the snow; bare ground below
                 }
                 // ROCK-1 (Lead 12-17 ruling 1): steep ground draws as dark bare rock (the snow does not hold there), so a wall reads as a
                 // wall: by the slope, its line broken by noise, faint strata along the height
@@ -145,9 +146,12 @@ Shader "GE/Survival/GroundVertexLit"
                     half strata = 0.88 + 0.2 * ValueNoise(pw.xz * 0.12 + float2(pw.y * 0.09, 3.3));
                     baseCol = lerp(baseCol, _GE_RockCol.rgb * strata, rk); bare = max(bare, rk); rockK = rk;
                 }
+                // SOOT-2 (Lead 12-30): bare ground under soot is charred earth. Not on steep rock, and not on a ground colour with alpha 0 (the crash's torn earth keeps its own dark)
+                half burnt = soot * bare * (1 - rockK) * saturate(i.color.a) * saturate(_GE_SootBare * 5);
                 // FAST-1: trodden snow down to the ground keeps a pressed film: a soft grey-blue, not the dark soil
                 if (_GE_Rock.z > 0) { half trod = bare * (1 - rockK) * 0.85 * (1 - smoothstep(30.0, 60.0, distance(i.positionWS, _WorldSpaceCameraPos))); baseCol = lerp(baseCol, _SnowColor.rgb * half3(0.74, 0.79, 0.88), trod); bare *= 1 - trod; }
                 float3 n = normalize(i.normalWS);
+                if (burnt > 0) { baseCol = lerp(baseCol, lerp(i.color.rgb, _GE_SootCol.rgb * _Tint.rgb, _GE_SootCol.a * _GE_SootBare), burnt); bare = max(bare, burnt); } // the earth's own colour darkened and flattened, with no pressed snow film over it; no sheen
                 // with the world position URP fades the sun's shadow out at the shadow distance (as Lit does); without it, ground past
                 // the distance sampled a junk cascade: thin dark lines up far walls (TERRAIN-1)
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS), i.positionWS, half4(1, 1, 1, 1));
