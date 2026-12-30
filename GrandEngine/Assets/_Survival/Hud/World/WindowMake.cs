@@ -16,7 +16,8 @@ namespace GE.Survival.Hud
     public sealed class WindowMake : IWorldNear
     {
         readonly LoopInventory bag;
-        public WindowMake(LoopInventory bag) { this.bag = bag; Reach.InPack = id => id == "powder_tin" ? CraftSlice.Powder : id; }
+        readonly System.Func<Transform> him;
+        public WindowMake(LoopInventory bag, System.Func<Transform> him) { this.bag = bag; this.him = him; Reach.InPack = id => id == "powder_tin" ? CraftSlice.Powder : id; }
 
         // the crash site's three loose kinds, by the row's id
         static int KindOf(string id) => id == CraftSlice.Metal ? 0 : id == CraftSlice.Cloth ? 1 : id == "powder_tin" || id == CraftSlice.Powder ? 2 : -1;
@@ -39,7 +40,7 @@ namespace GE.Survival.Hud
         }
         public void DropAtFeet(string id, object thing) => bag.DropThings(new List<object> { thing });
 
-        Vector3 Me => WorldPlayer.I ? WorldPlayer.I.transform.position : Vector3.zero;
+        Vector3 Me { get { var t = him != null ? him() : null; return t ? t.position : Vector3.zero; } } // the walker: WorldPlayer sits on the terrain's root, not on him
         public Reach Ask(MakeBook book) => Reach.Ask(book, bag.Inv, this, Me);
 
         /// <summary>Why the game holds a recipe back though its parts are there, or ""</summary>

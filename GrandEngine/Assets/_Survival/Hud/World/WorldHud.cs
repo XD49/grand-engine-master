@@ -176,7 +176,7 @@ namespace GE.Survival.Hud
                 win.WornByFlag = g => { var h = win.HoldsToday(g); return h == "clothes" && GE.Survival.Camp.FrozenDead.ClothesOn ? "clothes" : h == "head_lamp" && GE.Survival.Rig.HeadLamp.I && GE.Survival.Rig.HeadLamp.I.Worn ? "head_lamp" : h == "rifle" && patrol && patrol.HasRifle ? "rifle" : null; };
                 win.ChargeOf = g => win.Charged(g) && win.WornByFlag(g) == "head_lamp" ? HudBatteries.ShareOf("head_lamp") : -1f;
                 win.Refused += why => Debug.Log("PACK-WINDOW-1: " + why);
-                make = new WindowMake(bag); win.World = make; win.HeldBack = make.HeldBack; win.ReachNow = () => make.Ask(win.Book);
+                make = new WindowMake(bag, () => Him ? Him.transform : null); win.World = make; win.HeldBack = make.HeldBack; win.ReachNow = () => make.Ask(win.Book);
                 win.Queue.Done = j => make.Give(j);
             }
             win.Queue.Tick(make.Ask(win.Book), Time.deltaTime); // the queue runs with the window shut too, and waits out of the station's reach
