@@ -214,7 +214,7 @@ namespace GE.Survival.Items
                     for (int q = 0; q < 4; q++) // the drawn side first, then round the tree (on a slope the roots hold it on one side)
                     {
                         float aq = a + q * Mathf.PI * 0.5f; var at = tp + new Vector2(Mathf.Cos(aq), Mathf.Sin(aq)) * (r0 + 0.25f + 0.6f * d);
-                        if (FitsCause(row, at, row.footSlope12kDeg) && !InTrunk(at)) { list.Add(new Cand { At = at, Rank = rank, K = FootK + kk }); break; }
+                        if (FitsCause(row, at, row.footSlope12kDeg) && !InTrunk(row, at)) { list.Add(new Cand { At = at, Rank = rank, K = FootK + kk }); break; }
                     }
                 }
             }
@@ -252,7 +252,37 @@ namespace GE.Survival.Items
             }
             return give == t.Cell;
         }
-        bool InTrunk(Vector2 p) { forestBuf.Clear(); foreach (var t in forest.Near(p.x, p.y, 0.6f, forestBuf)) if ((t.Pos - p).magnitude < t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood + 0.1f) return true; return false; }
+        // FOREST-ROCKS-1 (Lead 12-30, rocks inside trunks): a stone's middle stays out of every dead tree as the game draws it: a standing tree's foot with its root flare
+        // (DeadForestView.Root: the snow-line rim is Lerp(1.03, 1 + 1.6 flare, 0.4) times the trunk's radius), a fallen tree all along where it lies, plus the stone's own half size.
+        // The old test asked only within 0.6 m of a tree's middle with the bare radius: a fallen pole's length and the flare were missed
+        public static float TrunkReachM(GE.Survival.Terrain.ForestRow k, in GE.Survival.Terrain.ForestTree t)
+        {
+            float r0 = t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood; if (t.Kind == GE.Survival.Terrain.ForestTreeKind.Fallen) return r0;
+            float flare = k != null ? k.FootFlare : 0f; return r0 * Mathf.Max(1f, Mathf.Lerp(1.03f, 1f + 1.6f * flare, 0.4f));
+        }
+        /// <summary>How far a place lies outside a dead tree's drawn trunk, m (below 0 = inside)</summary>
+        public static float OutsideTrunkM(GE.Survival.Terrain.ForestRow k, in GE.Survival.Terrain.ForestTree t, Vector2 p)
+        {
+            float d; if (t.Kind == GE.Survival.Terrain.ForestTreeKind.Fallen) { var tip = GE.Survival.Terrain.DeadForestView.Tip(t); var ab = tip - t.Pos; float u = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - t.Pos, ab) / ab.sqrMagnitude) : 0f; d = (p - (t.Pos + ab * u)).magnitude; }
+            else d = (p - t.Pos).magnitude;
+            return d - TrunkReachM(k, t);
+        }
+        /// <summary>The farthest a dead tree's trunk reaches from its middle (a fallen pole's whole length), m: the search radius for OutsideTrunkM</summary>
+        public static float TrunkSearchM(GE.Survival.Terrain.ForestRow k) => k == null ? 2f : Mathf.Max(k.PoleHighHi * Mathf.Max(1f, k.FallenLongHi), 2f) + 1f;
+        public static float StoneHalfM(ItemRule row) { var s = row.Size * GE.Survival.Core.SizeLook.Rock; return 0.5f * Mathf.Max(s.x, s.z); }
+        readonly Dictionary<Vector2Int, List<GE.Survival.Terrain.ForestTree>> trunksNear = new Dictionary<Vector2Int, List<GE.Survival.Terrain.ForestTree>>(); // 16 m squares -> the trees whose trunk may reach in
+        bool InTrunk(ItemRule row, Vector2 p)
+        {
+            const float sq = 16f; var key = new Vector2Int(Mathf.FloorToInt(p.x / sq), Mathf.FloorToInt(p.y / sq)); var k = forest.K;
+            if (!trunksNear.TryGetValue(key, out var list))
+            {   // once a square: the trees near it, the standing ones only where their foot can reach the square (a fallen pole reaches far)
+                if (trunksNear.Count > 4096) trunksNear.Clear(); float half = 0.5f * sq, far = TrunkSearchM(k); var c = new Vector2((key.x + 0.5f) * sq, (key.y + 0.5f) * sq);
+                forestBuf.Clear(); forest.Near(c.x, c.y, half * 1.415f + far, forestBuf); list = new List<GE.Survival.Terrain.ForestTree>();
+                foreach (var t in forestBuf) if (t.Kind == GE.Survival.Terrain.ForestTreeKind.Fallen || (t.Pos - c).magnitude <= half * 1.415f + 3f) list.Add(t);
+                trunksNear[key] = list;
+            }
+            float h = StoneHalfM(row); foreach (var t in list) if (OutsideTrunkM(k, t, p) < h) return true; return false;
+        }
         bool FitsCause(ItemRule row, Vector2 p, float maxDeg) => Land.SlopeDeg(p.x, p.y) <= maxDeg && !Land.IsWater(p.x, p.y) && !Land.WaterWithin(p.x, p.y, 1f);
         public bool FitsOpen(ItemRule row, Vector2 p)
         {
@@ -319,8 +349,8 @@ namespace GE.Survival.Items
                 {
                     if (!row.InSub(Land.Sub(at.x, at.y)) || Land.SlopeDeg(at.x, at.y) > row.maxSlopeDeg) continue;
                     if (water && row.place != Place.WaterLine && Land.IsWater(at.x, at.y)) continue; // members stay on land
-                    if (c.K >= FootK && forest != null && InTrunk(at)) continue; // FOREST-ROCKS-1: never inside a dead tree
                 }
+                if (c.K >= FootK && forest != null && InTrunk(row, at)) continue; // FOREST-ROCKS-1: no stone of a cause (tree foot, square, break), the first nor the rest, inside a dead tree
                 into.Add(new PlacedItem { Row = r, Id = row.id, Cx = cx, Cz = cz, K = c.K, Member = m, At = new Vector3(at.x, Land.Height(at.x, at.y), at.y), Yaw = yaw, Tree = c.At, HasTree = row.TreeRow });
             }
         }

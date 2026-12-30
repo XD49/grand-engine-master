@@ -73,10 +73,10 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (!byAt.TryGetValue(Vector2Int.RoundToInt(p * 10f), out var th)) { missing++; continue; }
                 made++; if (th.gameObject.activeInHierarchy) live++;
                 var tp = th.transform.position; float g = t.Ground.SurfaceHeight(tp.x, tp.z); if (tp.y > g - 0.1f && tp.y < g + 0.5f) onGround++;
-                if (df != null && df.Near(tp.x, tp.z, 0.4f, near).Count > 0) inTree++; near.Clear();
+                if (df != null) { float hs = ItemPlacer.StoneHalfM(row); df.Near(tp.x, tp.z, ItemPlacer.TrunkSearchM(df.K), near); foreach (var tr in near) if (ItemPlacer.OutsideTrunkM(df.K, tr, new Vector2(tp.x, tp.z)) < hs) { inTree++; break; } } near.Clear();
                 float d = (p - me).magnitude; if (th.gameObject.activeInHierarchy && d < best) { best = d; nearest = th; }
             }
-            Say($"ROCKS {tag}: of those within 120 m the rig made {made}, not made {missing} (pages further than {rig.radiusM} m are not made), active {live}, on the ground (0.1 m under to 0.5 m over) {onGround}, inside a dead tree's trunk {inTree}; hidden in rock {rig.HiddenInRock}");
+            Say($"ROCKS {tag}: of those within 120 m the rig made {made}, not made {missing} (pages further than {rig.radiusM} m are not made), active {live}, on the ground (0.1 m under to 0.5 m over) {onGround}, inside a dead tree (its middle within a trunk's drawn radius, the foot's flare and a fallen tree's length counted, plus the stone's half size) {inTree}; hidden in rock {rig.HiddenInRock}");
             int byHand = 0; foreach (var th in rig.ByHand) if (th && th.Id == "cobble" && (th.At - me).magnitude <= 120f) byHand++;
             Say($"ROCKS {tag}: cobbles laid by hand (not the rule) within 120 m: {byHand}");
 
