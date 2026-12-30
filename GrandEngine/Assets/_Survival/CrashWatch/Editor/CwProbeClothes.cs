@@ -233,7 +233,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     var me = pl.position; var nx = left.OrderBy(x => Flat(x.At - me).magnitude).First(); left.Remove(nx);
                     int s0 = inv.Inv.CountOf("scrap"); var to = Flat(nx.At - pl.position).normalized; var by = nx.At - to * 4f; by.y = r.GroundY(by.x, by.z); yield return Go32(by, 0.8f, 60f); yield return GateInput.LookAt(cam, nx.At, 2f, 200); See32($"2_cloth_on_the_dead_{searched + 1}"); yield return null; int m0 = teach ? teach.Strips : -1;
-                    yield return Search32(nx, "cloth"); searched++; See32($"3_found_{searched}"); yield return null; Check22(teach && teach.Strips < m0, $"3: the cloth on him is gone once taken ({m0} -> {(teach ? teach.Strips : -1)} marked)"); Check22(search.LastSaid.Contains("warm clothes"), $"3: the line says what the cloth is for: '{search.LastSaid}'");
+                    yield return Search32(nx, "cloth"); searched++; See32($"3_found_{searched}"); yield return null; if (Dead30) break; /* he died at it: the end says so, the cloth is not judged */ Check22(teach && teach.Strips < m0, $"3: the cloth on him is gone once taken ({m0} -> {(teach ? teach.Strips : -1)} marked)"); Check22(search.LastSaid.Contains("warm clothes"), $"3: the line says what the cloth is for: '{search.LastSaid}'");
                     if (!Dead30 && inv.Inv.CountOf("scrap") < need) { var out1 = sp; out1.y = r.GroundY(out1.x, out1.z); yield return Go32(out1, 1.5f, 60f); } // out of the wreck the way he came in
                     Say($"    scraps {s0} -> {inv.Inv.CountOf("scrap")}; the pack holds {inv.Inv.Total} things; '{search.LastSaid}'");
                 }
