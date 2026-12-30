@@ -135,10 +135,12 @@ namespace GE.Survival.Swarm
         readonly Vector3[] edgeN = new Vector3[Max], edgeND = new Vector3[Max], edgeF = new Vector3[Max]; readonly bool[] edgeFar = new bool[Max]; readonly float[] edgeOut = new float[Max], edgeA = new float[Max];
         readonly Vector3[] drawnFoot = new Vector3[Max * 4], drawnMid = new Vector3[Max]; public Vector3 DrawnFoot(int k, int l) => drawnFoot[k * 4 + l]; public Vector3 DrawnMid(int k) => drawnMid[k]; public float EdgeRoll(int k) => edgeA[k]; public bool Holds(int k) => high[k] >= High.Up && high[k] != High.Fall;
         float MidM => BellyM + BodyM.z * 0.5f; // from its feet to the body's middle
+        // how far under (p + 0.6 m) something solid is; a second look a little further on: pieces of a wall stand a finger apart
+        static float Under(Vector3 p, Vector3 d, float len) { float u = SwarmFace.Ray(p + Vector3.up * 0.6f, Vector3.down, len); return u >= 0f ? u : SwarmFace.Ray(p + d * 0.06f + Vector3.up * 0.6f, Vector3.down, len); }
         // does the top end within a body's length ahead of 'from' (a place on the top)? Then where
         bool FindFar(int k, Vector3 from, Vector3 d)
         {
-            bool Top(float m) => SwarmFace.Ray(from + d * m + Vector3.up * 0.6f, Vector3.down, 0.9f) >= 0f; float a = 0.03f, b = BodyM.x; edgeFar[k] = false; if (!Top(a) || Top(b)) return false;
+            bool Top(float m) => Under(from + d * m, d, 0.9f) >= 0f; float a = 0.03f, b = BodyM.x; edgeFar[k] = false; if (!Top(a) || Top(b)) return false;
             for (int i = 0; i < 6; i++) { float m = (a + b) * 0.5f; if (Top(m)) a = m; else b = m; } edgeF[k] = from + d * a; edgeFar[k] = true; return true;
         }
         // where its middle is along the way over: n = metres past the near edge, f = metres past the far one (less than 0 = not there yet; on a face, the metres below the edge)
@@ -191,7 +193,7 @@ namespace GE.Survival.Swarm
                     climbPitch[k] = Mathf.MoveTowards(climbPitch[k], 0f, 300f * dt); var fl = MapOf(k, Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main); bool stood = highV[k] > 0f; // stood: it has had the top under it
                     if (stood && InWindow(p) && fl.High) { var w = fl.Dir[Idx(p)]; if (w != Vector2.zero && IsUp(Idx(p), fl.Floor)) { var was = d; d = highDir[k] = new Vector3(w.x, 0f, w.y); if (Vector3.Dot(was, d) < 0.99f) edgeFar[k] = false; } }
                     if (stood && !edgeFar[k]) FindFar(k, p, d);
-                    p += d * Mathf.Min(run, 2.5f) * dt; gait[k] += run * dt * S.stepsPerM * Mathf.PI * 2f; float under = SwarmFace.Ray(p + Vector3.up * 0.6f, Vector3.down, 1.2f);
+                    p += d * Mathf.Min(run, 2.5f) * dt; gait[k] += run * dt * S.stepsPerM * Mathf.PI * 2f; float under = Under(p, d, 1.2f);
                     bool end = edgeFar[k] && Vector3.Dot(edgeF[k] - p, d) <= 0f; if (end) p += d * Vector3.Dot(edgeF[k] - p, d);
                     if (under >= 0f && !end) { p.y = Mathf.MoveTowards(p.y, p.y + 0.6f - under, 4f * dt); highV[k] = 1f; break; }
                     if (!stood && now - highT[k] < 1f) break; if (!stood) { Fall(k, "no top under it after the near edge"); break; }
@@ -206,7 +208,8 @@ namespace GE.Survival.Swarm
                         edgeA[k] = Mathf.Min(1f, edgeA[k] + S.climbDownMs * dt / MidM); float q = edgeA[k] * Mathf.PI * 0.5f; var e = edgeF[k] + d * ((half + OffM + 0.02f) * Mathf.Sin(q)); p.x = e.x; p.z = e.z; p.y = edgeF[k].y - MidM * (1f - Mathf.Cos(q)); climbPitch[k] = -80f * edgeA[k]; gait[k] += dt * Mathf.PI * 2f * 4f; break;
                     }
                     float land = LandY(p, 0.05f); climbPitch[k] = Mathf.MoveTowards(climbPitch[k], -80f, 400f * dt); gait[k] += dt * Mathf.PI * 2f * 4f; p.y -= S.climbDownMs * dt;
-                    float bk = SwarmFace.Ray(p + Vector3.up * 0.1f, -d, half + 0.6f); if (bk < 0f && p.y < highFrom[k] - 0.6f) { Fall(k, "no wall behind it on the way down"); break; } if (bk < half + OffM) p += d * Mathf.Min(3f * dt, half + OffM - Mathf.Max(0f, bk)); if (p.y <= land) { p.y = land; high[k] = High.No; climbPitch[k] = 0f; }
+                    if (p.y <= land) { p.y = land; high[k] = High.No; climbPitch[k] = 0f; break; }
+                    float bk = SwarmFace.Ray(p + Vector3.up * 0.1f, -d, half + 0.6f); if (bk < 0f && p.y < highFrom[k] - 0.6f) { Fall(k, "no wall behind it on the way down"); break; } if (bk < half + OffM) p += d * Mathf.Min(3f * dt, half + OffM - Mathf.Max(0f, bk));
                     break;
                 }
                 case High.Fall:
