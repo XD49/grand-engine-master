@@ -252,3 +252,4 @@
 - [Lead checks broken things only](lead-checks-broken-only.md) — 30 Dec DECIDED: no look judgements or look orders from the Lead; check a fault is not a feature first (stick rolling, embers, fat sticks)
 - [Placement system](placement-system.md) — 30 Dec: one placement system for the whole game; office writes the plan page, director approves before any build
 - [One weight: fire uses drawn](one-weight-fire-uses-drawn.md) — 30 Dec DECIDED: fire burns the drawn weight (volume x density); sticks last ~10x; he tunes sizes later
+- [Forest play 1 verdict](forest-play-1-verdict.md) — 30 Dec: likes it; fires at every wreck piece, rocks missing (no axe), every tree a real log; next = crafting/building/inventory tuning
