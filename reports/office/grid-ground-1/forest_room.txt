@@ -1,0 +1,11 @@
+share of places that are FREE, in per cent (20,000 random places each; a build's squares all free)
+thick  trees per 100 m2 | tree within  | one square  3 x 3 build  6 x 6 build
+ 0.35          3.0     | on the square|        95          69          24
+ 0.35          3.0     | 1 m          |        76          43          10
+ 0.35          3.0     | 2 m          |        46          20           3
+ 0.72          6.2     | on the square|        90          41           3
+ 0.72          6.2     | 1 m          |        53          12           0
+ 0.72          6.2     | 2 m          |        14           1           0
+ 0.95          8.2     | on the square|        86          26           0
+ 0.95          8.2     | 1 m          |        39           2           0
+ 0.95          8.2     | 2 m          |         3           0           0

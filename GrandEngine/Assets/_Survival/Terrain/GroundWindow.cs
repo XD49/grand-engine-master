@@ -49,19 +49,34 @@ namespace GE.Survival.Terrain
         public Vector2 Offset => new Vector2((offI - startI) * cell, (offJ - startJ) * cell);
 
         // a window of pages x pages pages of `page` points, centred on the start
-        public GroundWindow(TerrainGen g, int page, int pages, float cellSize)
+        public GroundWindow(TerrainGen g, int page, int pages, float cellSize, LandKeep.GroundCopy copy = null)
         {
             gen = g; Page = page; Pages = pages; cell = cellSize;
             int n = page * pages;
             var origin = new Vector2(-n * 0.5f * cell, -n * 0.5f * cell);
             Data = new GroundData(origin, n, n, cell);
             startI = offI = -n / 2; startJ = offJ = -n / 2;
-            Generate(0, 0, n, n);
+            if (copy != null) PutBase(copy); else Generate(0, 0, n, n);
             worker = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "GroundWindow ahead" };
             worker.Start();
             worker2 = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "GroundWindow ahead 2" };
             worker2.Start();
             MakeAhead();
+        }
+
+        // LAND-KEEP-1: the window's generated points as they stand (only right after the land is made: nothing has changed a point yet)
+        public LandKeep.GroundCopy CopyBase()
+        {
+            var c = LandKeep.GroundCopy.Of(Data); c.OffI = offI; c.OffJ = offJ; c.Shifts = Shifts;
+            return c;
+        }
+        // the copy into this new window: the window stands where the copy was taken (its points are copied in, never shared)
+        void PutBase(LandKeep.GroundCopy c)
+        {
+            float t0 = Time.realtimeSinceStartup;
+            if (c.OffI != offI || c.OffJ != offJ) { Data.Shift((int)(c.OffI - offI), (int)(c.OffJ - offJ)); offI = c.OffI; offJ = c.OffJ; }
+            c.Into(Data);
+            Shifts = c.Shifts; LastGenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
 
         void Work()
@@ -105,8 +120,8 @@ namespace GE.Survival.Terrain
             {
                 int k = (j + 1) * W + i + 1;
                 float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
-                m.H[j * Page + i] = hs[k]; m.K[j * Page + i] = gen.KindFor(Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg);
-                float wl = gen.WaterLevel((bi + i + 1) * cell, (bj + j + 1) * cell, out float iceM, out float snowSh);
+                m.H[j * Page + i] = hs[k];
+                float wl = gen.WaterLevel((bi + i + 1) * cell, (bj + j + 1) * cell, out float iceM, out float snowSh); m.K[j * Page + i] = gen.KindAt((bi + i + 1) * cell, (bj + j + 1) * cell, hs[k], Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg, ref snowSh);
                 if (wl > hs[k]) { if (m.W == null) { m.W = new float[Page * Page]; m.I = new float[Page * Page]; for (int w = 0; w < m.W.Length; w++) m.W[w] = GroundData.NoWater; } m.W[j * Page + i] = wl; m.I[j * Page + i] = iceM; }
                 // OFFICE-SNOW-RELOAD-1: every point's snow share, dry land too (the shore's snow lip), as Generate -> SetPoint reads it.
                 // It was kept only on the water points of a page with water, so every dry point there came back with share 0: no born
@@ -160,7 +175,7 @@ namespace GE.Survival.Terrain
                     int k = (j + 1) * W + i + 1;
                     float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
                     float deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
-                    var kd = gen.KindFor(deg); float wl = gen.WaterLevel(WorldX(i0 + i), WorldZ(j0 + j), out float iceM, out float snowSh);
+                    float wl = gen.WaterLevel(WorldX(i0 + i), WorldZ(j0 + j), out float iceM, out float snowSh); var kd = gen.KindAt(WorldX(i0 + i), WorldZ(j0 + j), hs[k], deg, ref snowSh);
                     gen.SetPoint(d, i0 + i, j0 + j, hs[k], kd, wl, iceM, snowSh);
                 }
             });

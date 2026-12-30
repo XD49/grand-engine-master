@@ -30,7 +30,7 @@ namespace GE.Survival.Swarm.EditorTools
         static void End(int code)
         {
             Say($"RESULT LOOT-1 gate{(red ? " (RED RUN)" : "")}: {(code == 0 ? "PASSED" : code == 1 ? $"{fails} FAILED" : "EXCEPTION")}"); EditorApplication.update -= Step;
-            try { var to = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/loot-1")); Directory.CreateDirectory(to); File.WriteAllLines(Path.Combine(to, stills ? "stills.txt" : red ? "gate_red.txt" : "gate.txt"), lines); } catch { }
+            try { var to = Path.GetFullPath(Path.Combine(Application.dataPath, Arg("-signalShots") ? "../../reports/office/signals-1" : "../../reports/office/loot-1")); Directory.CreateDirectory(to); File.WriteAllLines(Path.Combine(to, stills ? "stills.txt" : red ? "gate_red.txt" : "gate.txt"), lines); } catch { }
             EditorApplication.Exit(code);
         }
         static ColdBody body; static OneRig one; static SwarmRig rig; static SwarmLife life; static LoopInventory inv;
@@ -51,6 +51,7 @@ namespace GE.Survival.Swarm.EditorTools
             body = Object.FindAnyObjectByType<ColdBody>(); yield return Wait(5f); var me = one.Valley.Player.transform; var gr = rig.Host.Ground;
             Vector3 Spot(float right, float ahead) { var p = me.position + me.right * right + me.forward * ahead; p.y = gr.SurfaceHeight(p.x, p.z); return p; }
             if (stills) { yield return Stills(); yield break; }
+            if (Arg("-signalShots")) { yield return SignalShots(); yield break; } // SIGNALS-1, alone
             if (Arg("-lootPlay")) { GroundDrops.On = true; GroundDrops.Lay("wire", 1, Spot(0f, 8f), rig.Host, Vector3.zero); yield return Cost(); yield return PatrolShot(); yield break; } // these two alone
             var far = Spot(0f, 8f); const int N = 300;
 

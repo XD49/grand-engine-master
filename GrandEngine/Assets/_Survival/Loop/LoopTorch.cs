@@ -760,7 +760,7 @@ namespace GE.Survival.Loop
             float body = (front + 1f) / p.S.Length * p.Len;
             float hang = TorchRest.BalanceM(p, t.HandAtA);
             float later = front > 0 ? TorchRest.BalanceM(p, t.HandAtA, 1) : hang;
-            return TorchRest.Find(logs, at, Along(p, t, 1f) - Along(p, t, 0f), p.Len, body, WoodFireRig.VisR(p), hang, later, one.Valley.Ground.SurfaceHeight, out lie);
+            return TorchRest.Find(logs, at, Along(p, t, 1f) - Along(p, t, 0f), p.Len, body, WoodFireRig.VisR(p), hang, later, rig.SnowTop, out lie);
         }
 
         // the middle of the hot wood within reach of a place, and the piece that lies on top there

@@ -180,9 +180,9 @@ namespace GE.Survival.Swarm
                         if (wary) { var w = Shore(to, dist, now); if (w == Vector3.zero) { yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 60f * dt); break; } to = w; } else way.Clear(); // no way in reach: it stands at the edge, facing him
                         float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, 60f * dt);
                         if (Hunting && !fresh && !over && dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
-                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * Wade * Feet(fwd) * dt;
-                        if (wary && CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null && !Dry(fwd, S.walkMs * dt)) break; // still turning at the edge: no step into it (a wall ahead is met as before)
-                        if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { var was0 = transform.position; Move(next); Tread(was0); Steps(S.walkMs * Wade * Feet(fwd) * dt, 0.55f); }
+                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * Wade * Feet(fwd) * dt; bool wall = SwarmRam.Ahead(transform.position, fwd, S.bodyM, S.walkMs * Wade * Feet(fwd) * dt + 0.1f) != null; // CHARGER-WALLS-1: the charge's own question; walking it breaks nothing
+                        if (wary && !wall && !Dry(fwd, S.walkMs * dt)) break; // still turning at the edge: no step into it (a wall ahead is met as before)
+                        if (!wall) { var was0 = transform.position; Move(next); Tread(was0); Steps(S.walkMs * Wade * Feet(fwd) * dt, 0.55f); }
                         else if (Hunting && !fresh && dist <= S.chargeFromM * 1.6f) { Go(State.WindUp); WindT = now; if (Whine.clip) Whine.Play(); } // a wall in the way: it winds up to smash it
                         break;
                     }
@@ -205,7 +205,7 @@ namespace GE.Survival.Swarm
                         ChargeTurned = Mathf.Abs(Mathf.DeltaAngle(chargeYaw0, yaw));
                         var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float step = S.chargeMs * Wade * Feet(fwd) * dt;
                         var nose = transform.position + fwd * (S.bodyM.z * 0.5f + 0.4f + step);
-                        var cell = CellAt(nose);
+                        var cell = SwarmRam.Ahead(transform.position, fwd, S.bodyM, 0.4f + step + AheadM); // CHARGER-WALLS-1: a wall piece first, over its whole width and as far ahead as the rocks are looked for
                         if (cell != null)
                         {
                             Bounds cb = cell.Bounds; cell.Damage(Mathf.Max(1e6f, GE.Survival.Items.Harm.Take(1e6f, cell, GE.Survival.Items.Harm.Crush))); Smashed++; /* HARM-2: a smash crushes and stays a sure break */ Sfx.Play("breaker_hit", cb.center, 1f, 0.85f); Sfx.Play("wall_smash_wood", cb.center, 1f, 0.8f);
@@ -259,6 +259,7 @@ namespace GE.Survival.Swarm
             if (Whine && Whine.isPlaying) Whine.volume = 0f; Go(State.Stunned); stunFor = SwarmRig.ThrowFlightS + Mathf.Max(0.1f, downS); Blasted++;
         }
         bool sparedNow; public int Spared { get; private set; } // KNOCK-FIX read-out: charges that met him guarded and did not knock him down
+        const float AheadM = 0.25f; // the look ahead of the ram reaches this far past it, m
         static readonly Collider[] near = new Collider[16];
         string Ahead(Vector3 nose, Vector3 fwd, out Vector3 at)
         {
@@ -270,13 +271,13 @@ namespace GE.Survival.Swarm
                 if (host.Ground.SurfaceHeight(n.x, n.z) - host.Ground.SurfaceHeight(b.x, b.z) > S.crashRiseM * 0.5f) { at = n; return "a rock face"; }
             }
             float gy = host.Ground != null ? host.Ground.SurfaceHeight(nose.x, nose.z) : transform.position.y; // a solid thing: a rock, a block, a crate, at its chest height
-            var c = new Vector3(nose.x, gy + 0.85f, nose.z); int hits = Physics.OverlapBoxNonAlloc(c, new Vector3(half * 0.9f, 0.4f, 0.25f), near, Quaternion.LookRotation(fwd), ~0, QueryTriggerInteraction.Ignore);
+            var c = new Vector3(nose.x, gy + 0.85f, nose.z); int hits = Physics.OverlapBoxNonAlloc(c, new Vector3(half * 0.9f, 0.4f, AheadM), near, Quaternion.LookRotation(fwd), ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < hits; i++)
             {
                 var h = near[i]; if (!h || h.attachedRigidbody || h.transform.IsChildOf(transform) || h is CharacterController || h is TerrainCollider || h.GetComponentInParent<GroundChunks>() || h.GetComponentInParent<Walker>()) continue; // the ground itself is no rock (a side slope reaches into this box): its faces are found above
                 if (SwarmRig.I && h.transform.IsChildOf(SwarmRig.I.transform)) continue;
                 var tr = TreeOf(h); if (tr != null && (tr.Falling || tr.ButtCm < S.treeSmashCm)) { if (!tr.Falling) SmashTree(tr, fwd); continue; } // 12-23: a thin tree goes down, it charges on
-                if (h.GetComponentInParent<SwarmWallCell>()) continue; // (anything with a rigidbody is skipped above: loose wood, a held piece, the hold's body keep-out that follows him) // wall cells: smashed (above), not crashed into whole
+                if (h.GetComponentInParent<IBreakCell>() != null) continue; // (anything with a rigidbody is skipped above: loose wood, a held piece, the hold's body keep-out that follows him) // wall cells: smashed (above), not crashed into whole
                 at = h is MeshCollider mc && !mc.convex ? c : h.ClosestPoint(transform.position); /* ClosestPoint takes no non-convex mesh */ LastCrashOn = h.name;
                 if (h.GetComponentInParent<SwarmSleeper>()) return "a sleeper";
                 return tr != null || h.name.ToLower().Contains("tree") || h.name.ToLower().Contains("trunk") ? "a tree" : "a rock";
@@ -382,18 +383,6 @@ namespace GE.Survival.Swarm
         {
             gait += m * 1.4f; for (int i = 0; i < legs.Count; i++) { var l = legs[i]; var lp = l.localPosition; lp.y = 0.45f + Mathf.Max(0f, Mathf.Sin(gait * Mathf.PI + (i == 0 || i == 3 ? 0f : Mathf.PI))) * 0.25f; l.localPosition = lp; }
             stepT += m; if (stepT > 1.6f) { stepT = 0f; Sfx.Play("breaker_step", transform.position, loud, Random.Range(0.8f, 0.95f)); }
-        }
-        // the first standing wall cell the point (grown by the body's half width) is in
-        IBreakCell CellAt(Vector3 p)
-        {
-            float half = settings.bodyM.x * 0.5f; var all = BreakCells.All; IBreakCell best = null; float bd = float.MaxValue;
-            for (int i = 0; i < all.Count; i++)
-            {
-                var c = all[i]; if (c == null || !c.Blocking) continue; var b = c.Bounds; b.Expand(new Vector3(half * 2f, 4f, 0.2f));
-                if (!b.Contains(new Vector3(p.x, b.center.y, p.z))) continue;
-                var d = c.Bounds.center - p; d.y = 0f; if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = c; } // the one dead ahead of the ram
-            }
-            return best;
         }
         void HitPlayer(Vector3 fwd)
         {

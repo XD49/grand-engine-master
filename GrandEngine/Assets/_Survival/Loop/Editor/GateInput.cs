@@ -15,7 +15,7 @@ namespace GE.Survival.Loop.EditorTools
     public static class GateInput
     {
         static Keyboard kb; static Mouse ms; static readonly HashSet<Key> down = new HashSet<Key>();
-        static bool lmb, mmb; static Vector2 pos, delta; static bool dirty;
+        static bool lmb, mmb, rmb; static Vector2 pos, delta; static bool dirty;
         public static bool On => kb != null;
 
         public static void Begin()
@@ -24,7 +24,7 @@ namespace GE.Survival.Loop.EditorTools
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             kb = InputSystem.AddDevice<Keyboard>("GateKeyboard"); ms = InputSystem.AddDevice<Mouse>("GateMouse");
-            pos = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f); down.Clear(); lmb = false; mmb = false; delta = Vector2.zero; dirty = true; Tick();
+            pos = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f); down.Clear(); lmb = false; mmb = false; rmb = false; delta = Vector2.zero; dirty = true; Tick();
         }
         public static void End()
         {
@@ -38,12 +38,13 @@ namespace GE.Survival.Loop.EditorTools
             if (dirty || delta != Vector2.zero)
             {
                 InputSystem.QueueStateEvent(kb, new KeyboardState(down.ToArray()));
-                InputSystem.QueueStateEvent(ms, new MouseState { position = pos, delta = delta, buttons = (ushort)((lmb ? 1 : 0) | (mmb ? 4 : 0)) });
+                InputSystem.QueueStateEvent(ms, new MouseState { position = pos, delta = delta, buttons = (ushort)((lmb ? 1 : 0) | (rmb ? 2 : 0) | (mmb ? 4 : 0)) });
                 dirty = false; delta = Vector2.zero;
             }
         }
         public static void Hold(Key k, bool on) { if (on ? down.Add(k) : down.Remove(k)) dirty = true; }
         public static void Mouse(bool on) { if (lmb != on) { lmb = on; dirty = true; } }
+        public static void Right(bool on) { if (rmb != on) { rmb = on; dirty = true; } } // PACK-WINDOW-1: right click splits / wears
         public static void Middle(bool on) { if (mmb != on) { mmb = on; dirty = true; } }
         public static void MoveDelta(Vector2 d) { delta += d; }
         public static void At(Vector2 screen) { pos = screen; dirty = true; }

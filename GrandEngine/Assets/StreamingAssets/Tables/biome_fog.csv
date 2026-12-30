@@ -1,0 +1,7 @@
+id,calm_near_m,calm_far_m,snowfall_near_m,snowfall_far_m,blizzard_near_m,blizzard_far_m,clear_near_m,clear_far_m
+dead_tree_forest,180,850,40,220,18,30,180,850
+tier_1,180,850,40,220,18,30,180,850
+tier_2,180,850,180,850,56,850,180,850
+tier_3,180,850,180,850,56,850,180,850
+tier_4,180,850,180,850,56,850,180,850
+summit,180,850,180,850,56,850,180,850

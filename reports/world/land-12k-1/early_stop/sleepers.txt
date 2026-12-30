@@ -1,0 +1,39 @@
+seed 1 plain: exit 0; L12S   he is at (-10.64, 80.77, 41.83), the start place (0.00, 0.00, 0.00), the land's middle (250.00, -828.43), its edge 5900 m from there SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (0, 0): 130 m apart 
+seed 1 now: exit 0; L12S   he is at (-10.64, 80.77, 41.83), the start place (0.00, 0.00, 0.00), the land's middle (250.00, -828.43), its edge 5900 m from there SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (0, 0): 130 m apart 
+PASS seed 1: wake, start and sleeper places the same
+seed 2 plain: exit 0; L12S   he is at (-10.11, 74.09, 42.47), the start place (0.00, 0.00, 0.00), the land's middle (-1181.37, 857.84), its edge 5900 m from there SLEEPER-1 seed 2: 3 places; the list's crash is at (8, -130), the game's at (0, 0): 131 m apart 
+seed 2 now: exit 0; L12S   he is at (-10.11, 74.09, 42.47), the start place (0.00, 0.00, 0.00), the land's middle (-1181.37, 857.84), its edge 5900 m from there SLEEPER-1 seed 2: 3 places; the list's crash is at (8, -130), the game's at (0, 0): 131 m apart 
+PASS seed 2: wake, start and sleeper places the same
+seed 3 plain: exit 0; L12S   he is at (-42.45, 82.47, -10.82), the start place (0.00, 0.00, 0.00), the land's middle (504.90, 779.41), its edge 5900 m from there SLEEPER-1 seed 3: 3 places; the list's crash is at (8, -130), the game's at (0, 0): 130 m apart 
+seed 3 now: exit 0; L12S   he is at (-42.45, 82.47, -10.82), the start place (0.00, 0.00, 0.00), the land's middle (504.90, 779.41), its edge 5900 m from there SLEEPER-1 seed 3: 3 places; the list's crash is at (8, -130), the game's at (0, 0): 130 m apart 
+PASS seed 3: wake, start and sleeper places the same
+seed 5 plain: exit 0; L12S   he is at (-10.56, 82.75, 42.61), the start place (0.00, 0.00, 0.00), the land's middle (897.06, 661.76), its edge 5900 m from there SLEEPER-1 seed 5: 3 places; the list's crash is at (8, -130), the game's at (0, 0): 131 m apart 
+seed 5 now: exit 0; L12S   he is at (-10.56, 82.75, 42.61), the start place (0.00, 0.00, 0.00), the land's middle (897.06, 661.76), its edge 5900 m from there SLEEPER-1 seed 5: 3 places; the list's crash is at (8, -130), the game's at (0, 0): 131 m apart 
+PASS seed 5: wake, start and sleeper places the same
+seed 21 plain: exit 0; L12S   he is at (26.11, 80.81, -32.19), the start place (0.00, 0.00, 0.00), the land's middle (250.00, -828.43), its edge 5900 m from there SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (0, 2): 132 m apart 
+seed 21 now: exit 0; L12S   he is at (26.11, 80.81, -32.19), the start place (0.00, 0.00, 0.00), the land's middle (250.00, -828.43), its edge 5900 m from there SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (0, 2): 132 m apart 
+PASS seed 21: wake, start and sleeper places the same
+seed 85 plain: exit 1; L12S   he is at (10.33, 72.33, -42.60), the start place (0.00, 0.00, 0.00), the land's middle (1661.77, 857.84), its edge 5900 m from there SLEEPER-1 seed 85: 2 places; the seed is not on the list SLEEPER-1 seed 85: no place found for sleeper 3 
+seed 85 now: exit 1; L12S   he is at (10.33, 72.33, -42.60), the start place (0.00, 0.00, 0.00), the land's middle (1661.77, 857.84), its edge 5900 m from there SLEEPER-1 seed 85: 2 places; the seed is not on the list SLEEPER-1 seed 85: no place found for sleeper 3 
+PASS seed 85: wake, start and sleeper places the same
+seed 91 plain: exit 0; L12S   he is at (-17.67, 74.10, 35.55), the start place (0.00, 0.00, 0.00), the land's middle (-828.43, -750.00), its edge 5900 m from there SLEEPER-1 seed 91: 3 places; the seed is not on the list 
+seed 91 now: exit 0; L12S   he is at (-17.69, 74.11, 35.54), the start place (0.00, 0.00, 0.00), the land's middle (-828.43, -750.00), its edge 5900 m from there SLEEPER-1 seed 91: 3 places; the seed is not on the list 
+FAIL seed 91: wake, start and sleeper places NOT the same or not read
+commit 3bd57a4337c7e9848102af9d4e63fe2821b41414, 30 Dec 2026 00:59
+sleeper COORDINATES (added 30 Dec 01:01, from the same logs; the lines above compared only their number):
+PASS seed 1: 3 sleeper boxes, 4 lines of the places list
+PASS seed 2: 3 sleeper boxes, 4 lines of the places list
+PASS seed 3: 3 sleeper boxes, 4 lines of the places list
+PASS seed 5: 3 sleeper boxes, 4 lines of the places list
+PASS seed 21: 3 sleeper boxes, 4 lines of the places list
+PASS seed 85: 2 sleeper boxes, 3 lines of the places list
+PASS seed 91: 3 sleeper boxes, 4 lines of the places list
+seed 91's FAIL above: only where he came to rest differs, by 2 cm (-17.67, 74.10, 35.55 / -17.69, 74.11, 35.54); land, start and sleepers are the same
+PASS seed 21, rebuild on (the seed 21 lines above are seed 1: refused with the rebuild off), sleeper coordinates before and after:
+CW ammo box: at a sleeper, (-292.2, -503.1), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (242.6, -232.6), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (48.0, 331.1), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+SLEEPER-1 seed 21: 3 places; the list's crash is at (8, -130), the game's at (-96, -23): 149 m apart
+  place 1: 380 m from the crash (142 east, 352 north), +6 m in height; easy; steepest within 25 m on the game's ground 11.0 degrees; the straight way there: 14.
+  place 2: 520 m from the crash (-195 east, -482 north), -28 m in height; NOT easy; steepest within 25 m on the game's ground 2.6 degrees; the straight way ther
+  place 3: 400 m from the crash (339 east, -212 north), +8 m in height; NOT easy; steepest within 25 m on the game's ground 9.3 degrees; the straight way there:
