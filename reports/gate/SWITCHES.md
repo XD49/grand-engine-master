@@ -161,6 +161,14 @@
 - **To turn it on:** write `gear.snowshoes,1`
 - **To turn it off again:** delete the row, or write `gear.snowshoes,0`
 
+### Shovel
+
+- **Its name in the file:** `gear.shovel`
+- **What it does:** the bench makes a metal plate from 3 wreck metal, and a shovel from 2 sticks and 1 plate. The shovel goes on the bar. With it in hand: press the left mouse to scoop snow, hold to load the blade, let go to throw it where you look, up to 3 m away. Snow thrown on a fire puts it out. It never wears out.
+- **Default: OFF.** Off means no recipe and no shovel. It needs the bench: `craft.slice,1`. For charcoal from the dead fire: `fire.charcoal,1`.
+- **To turn it on:** write `gear.shovel,1`
+- **To turn it off again:** delete the row, or write `gear.shovel,0`
+
 ### Battery bar
 
 - **Its name in the file:** `hud.battery_bar`
